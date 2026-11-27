@@ -15,6 +15,11 @@
           "specialization": "",
           "uuid": "Compendium.warhammer-dbc.talents.Item.x4C4FheBkX5nS2Wt",
           "count": 3
+        },
+        {
+          "id": "dbc13s02",
+          "kind": "xp",
+          "value": 20000
         }
       ]
     },
