@@ -61,16 +61,22 @@ describe("rollTempHazardTest", () => {
     expect(actor.getFlag("warhammer-dbc", "tempHazardTestAt")).toBe(1000);
   });
 
-  it("экстремальный холод, провал — +1 Усталости", async () => {
-    globalThis.game.scenes.current = { getFlag: () => ({ temp: -40 }) }; // −20 к T
+  // Холод (книга, стр. 483): «тест Т с модификаторами по усмотрению ГМа»,
+  // период — «по решению ГМа». Своей таблицы холода у системы нет
+  // (решение Сергея 27.11.2026): кнопка ничего не катает, только подсказывает.
+  it.each([-40, -10, 0])("холод %i°C — автоматического теста нет, решает ГМ", async temp => {
+    globalThis.game.scenes.current = { getFlag: () => ({ temp }) };
     const actor = makeActor({ t: 30, fatigue: 2 });
-    captured.nextRoll = 90; // 30−20=10 порог, 90>10 провал
-    globalThis.game.time.worldTime = 500;
+    captured.nextRoll = 90;
+    const infos = [], orig = globalThis.ui.notifications.info;
+    globalThis.ui.notifications.info = m => infos.push(String(m));
 
-    await rollTempHazardTest(actor);
+    try { await rollTempHazardTest(actor); } finally { globalThis.ui.notifications.info = orig; }
 
-    expect(captured.chat[0].content).toContain("Провал");
-    expect(actor.system.fatigue.value).toBe(3);
+    expect(captured.chat).toHaveLength(0);
+    expect(actor.system.fatigue.value).toBe(2);
+    expect(actor.getFlag("warhammer-dbc", "tempHazardTestAt")).toBeUndefined();
+    expect(infos.join(" ")).toMatch(/ГМ/);
   });
 
   it("кулдаун ещё не истёк — предупреждение, тест не катается", async () => {
@@ -97,7 +103,7 @@ describe("rollTempHazardTest", () => {
     expect(captured.chat).toHaveLength(1);
   });
 
-  describe("Сопротивление (Cold/Heat) и Закалённый Кокон проходят через сбор модификаторов (3-edc4 п.7, 3-b530)", () => {
+  describe("Сопротивление (Heat) и Закалённый Кокон проходят через сбор модификаторов (3-edc4 п.7, 3-b530)", () => {
     const resistance = spec => ({ type: "talent", name: `Resistance / Сопротивление (${spec})`, system: { specialization: spec } });
     const cocoon = () => ({
       type: "talent", name: "Tempered Cocoon / Закалённый Кокон", system: {},
@@ -113,15 +119,6 @@ describe("rollTempHazardTest", () => {
       await rollTempHazardTest(actor);
       expect(captured.chat[0].content).toContain("Сопротивление (Heat)");
       expect(captured.chat[0].content).toContain("Успех");
-    });
-
-    it("Resistance (Heat) не помогает от Холода (мутация: тег жары/холода различается)", async () => {
-      globalThis.game.scenes.current = { getFlag: () => ({ temp: -40 }) };
-      const actor = makeActor({ t: 50 });
-      actor.items = [resistance("Heat")];
-      captured.nextRoll = 40; // 50−20 = 30 → провал
-      await rollTempHazardTest(actor);
-      expect(captured.chat[0].content).toContain("Провал");
     });
 
     it("Закалённый Кокон: +10 и Преимущество — два броска, лучший", async () => {

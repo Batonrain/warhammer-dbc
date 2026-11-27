@@ -44,10 +44,12 @@ export const WEATHER_GROUPS = [
 // Подпись строки виджета: планета → «Погода», пустота/корабль → «Локация».
 export function weatherRowLabel(key) { return weatherMeta(key).grp === "void" ? "Локация" : "Погода"; }
 
-// ── Температура: Жара (корбук стр. 483) + симметричная шкала Холода ────────
-// Жара — точная таблица книги. Холод — «по усмотрению ГМа» (значения дизайнер-
-// ские, зеркалят суровость жары). test — модификатор к тесту T (порог), freq —
+// ── Температура: Жара (корбук стр. 483) ──────────────────────────────────
+// Жара — точная таблица книги: test — модификатор к тесту T (порог), freq —
 // как часто тест; tone — цвет индикатора; kind — hot|cold|ok.
+// Холод книга цифрами не даёт («тест Т с модификаторами по усмотрению ГМа»,
+// период «по решению ГМа»), поэтому своей таблицы холода нет (решение Сергея
+// 27.11.2026, «всё по книге»): мороз только подписан, тест назначает ГМ.
 const HEAT_TABLE = [
   { min: 65, kind: "hot", test: -20, freq: "каждый Ход",     label: "Внутри горящего здания" },
   { min: 60, kind: "hot", test: -15, freq: "каждую минуту",  label: "Улица горящего города" },
@@ -58,19 +60,13 @@ const HEAT_TABLE = [
   { min: 35, kind: "hot", test:  10, freq: "раз в 4 часа",   label: "Тепловая волна" },
   { min: 30, kind: "hot", test:  15, freq: "раз в 8 часов",  label: "Жаркий день без тени" }
 ];
-const COLD_TABLE = [
-  { max: -40, kind: "cold", test: -20, freq: "каждый Ход",     label: "Криоген / открытый космос" },
-  { max: -30, kind: "cold", test: -15, freq: "каждую минуту",  label: "Полярная ночь ледяного мира" },
-  { max: -20, kind: "cold", test: -10, freq: "раз в 5 минут",  label: "Лютый мороз, буран" },
-  { max: -10, kind: "cold", test:  -5, freq: "раз в 30 минут", label: "Сильный мороз" },
-  { max:   0, kind: "cold", test:   0, freq: "каждый час",     label: "Мороз" },
-  { max:  10, kind: "cold", test:  10, freq: "раз в 8 часов",  label: "Пронизывающий холод" }
-];
+/** Ниже нуля — только подпись «холод» для ГМа, без механики. */
+const FROST_MAX = 0;
 
 export function tempEffect(t) {
   const c = Number(t);
   for (const row of HEAT_TABLE) if (c >= row.min) return { ...row, active: true };
-  for (const row of COLD_TABLE) if (c <= row.max) return { ...row, active: true };
+  if (c <= FROST_MAX) return { kind: "cold", test: null, freq: "", label: "Холод — тест T, модификатор и частоту назначает ГМ", active: false };
   return { kind: "ok", test: null, freq: "", label: "Комфортная зона", active: false };
 }
 // Цвет по температуре (плавный: синий холод → бирюза норма → красный жар).

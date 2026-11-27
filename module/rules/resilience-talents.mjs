@@ -322,7 +322,8 @@ export function resistanceTestSpec(ctx) {
   if (ctx.poisonTest) return "poison";
   if (ctx.psychicThreat) return "psychic";
   if (ctx.stunTest) return "stun";
-  // Тест на Жару/Холод Окружения (combat/temperature-hazard.mjs, 3-edc4 п.7).
+  // Тест на Жару Окружения (combat/temperature-hazard.mjs, 3-edc4 п.7); coldTest —
+  // тег для теста Холода, его модификатор и частоту назначает ГМ (книга).
   if (ctx.coldTest) return "cold";
   if (ctx.heatTest) return "heat";
   // Тест заражения болезнью (combat/disease-infection.mjs, wdbc-dbveg).

@@ -202,8 +202,8 @@ function _widgetHTML(v) {
   // Тест на Жару/Холод (wdbc-1rno) — раньше temp.test был только отображением
   // (constants/environment.mjs::tempEffect подключён исключительно сюда),
   // теперь combat/temperature-hazard.mjs::rollTempHazardTest катает его по-настоящему
-  // (T+модификатор, провал — Усталость+1), кнопка появляется, только пока
-  // температура вне комфортной зоны — виджет открыт всем игрокам, не только ГМу.
+  // (T+модификатор, провал — Усталость+1), кнопка появляется только в жаре
+  // (холод книга отдаёт ГМу) — виджет открыт всем игрокам, не только ГМу.
   const tempBtn = v.temp.active
     ? `<button type="button" class="wh-env-w-temp-btn" title="Тест T (${tSign})">🎲</button>` : "";
   rows.push(`<div class="wh-env-w-row" style="--c:${v.temp.tone}">

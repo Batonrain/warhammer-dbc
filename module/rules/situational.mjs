@@ -129,8 +129,9 @@ function foresightBonus(actor, charKey) {
 
 // Закалённый Кокон (Талант Геносемени, geneseed.core.temperedCocoon; 3-b530):
 // «ещё +10 на все тесты против жара, холода и вакуума». Теги теста ставит
-// combat/temperature-hazard.mjs (heatTest / coldTest) и combat/vacuum.mjs
-// (vacuumTest, Преимущество там же).
+// combat/temperature-hazard.mjs (heatTest) и combat/vacuum.mjs (vacuumTest,
+// Преимущество там же); coldTest — для теста Холода, который назначает ГМ
+// (своего автоматического теста Холода у системы нет, книга, стр. 483).
 export const TEMPERED_COCOON_CAP = "geneseed.core.temperedCocoon";
 function temperedCocoonBonus(actor, ctx) {
   if (!(ctx?.heatTest || ctx?.coldTest || ctx?.vacuumTest)) return 0;
