@@ -249,7 +249,8 @@
             }
           ]
         }
-      ]
+      ],
+      "builtinFoamSealant": true
     }
   },
   "_stats": {

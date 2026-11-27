@@ -115,6 +115,7 @@ import { assassinStrikeAvailable }                    from "./assassin-strike.mj
 import { tankHunterForAttack }                        from "./tank-hunter.mjs";
 import { clobberOfferFor, clobberOfferHtml }          from "./clobber.mjs";
 import { resolveGrenadeCooking }                       from "./grenade-cooking.mjs";
+import { armStrengthBonusFor } from "../rules/power-harness.mjs";
 import { terrorSniperEligible }                       from "../rules/terror-sniper.mjs";
 import { misfireCandidates, hasTargetSelection }      from "../rules/target-selection.mjs";
 import { laserDotOffered }                            from "../rules/laser-sight.mjs";
@@ -1642,7 +1643,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   const dtLabel = DAMAGE_TYPES[ammoDmgType || effDmgType] || ammoDmgType || effDmgType;
   // Упор Копья/Глефы (стойка Частокол): урон от T.b цели вместо своего S.b, если он выше.
   const braceTb = braceOn ? (Number(meleeTypeTargetActor?.system?.characteristics?.t?.bonus) || 0) : 0;
-  const sb      = Math.max(chars.s?.bonus ?? 0, braceTb);
+  // Силовая Сбруя (rules/power-harness.mjs): Unnatural S (4) только в силе рук — рукопашный урон оружием.
+  const harnessSb = armStrengthBonusFor(actor, item, { isMelee });
+  const sb      = Math.max((chars.s?.bonus ?? 0) + harnessSb, braceTb);
 
   // Бонус Силы в рукопашной: Могучее ×2, Сдержанное = 0, Обратный хват ½
   const sbHalf = !!opts.gripSbHalf;
@@ -2536,7 +2539,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
       // переиспользует уже существующий data-primitive без нового атрибута).
       wp: {
         ...wp,
-        ignoreDomeShields: isMelee && techOpts.technique === "saw",
+        // Купол не срабатывает и против рукопашной атаки гранатой (стр. 240).
+        ignoreDomeShields: isMelee && (techOpts.technique === "saw" || sys.weaponType === "grenade"),
         stunManeuver: isMelee && techOpts.technique === "stun",
         primitive: (isMelee && techOpts.technique === "stun") ? false : wp.primitive
       },

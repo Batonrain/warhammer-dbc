@@ -352,7 +352,14 @@
             }
           ]
         }
-      ]
+      ],
+      "integratedShield": {
+        "shieldType": "deflector",
+        "ratingMax": 35,
+        "overload": 0,
+        "nature": "technological"
+      },
+      "builtinFoamSealant": true
     }
   },
   "_stats": {

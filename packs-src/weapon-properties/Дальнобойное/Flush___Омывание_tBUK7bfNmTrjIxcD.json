@@ -5,7 +5,7 @@
   "folder": "xxMPmGqXM8wjzNqb",
   "system": {
     "description": "Омывает цель волной пламени/жидкости. Игнорирует укрытия цели и бонусные AP от Защиты щитов.",
-    "reminder": "🌊 Омывание: игнор укрытий и бонус AP щитов",
+    "reminder": "🌊 Омывание: игнор укрытий и AP ручных щитов",
     "category": "ranged",
     "hasRating": false,
     "hasRating2": false,

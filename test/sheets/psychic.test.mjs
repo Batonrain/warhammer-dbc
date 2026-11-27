@@ -688,7 +688,7 @@ describe("psychic manifestation", () => {
   // и раньше считал warpSoak верно — но кнопка «Применить урон» его не несла:
   // клик уходил в applyDamageToActor с warpSoak по умолчанию false, и цель
   // защищалась бронёй/Стойкостью как обычно. Тест бьёт по самой кнопке.
-  it("Варп-Оружие на психосиле кладёт warpSoak/ignoreShield в кнопку «Применить урон»", async () => {
+  it("Варп-Оружие на психосиле кладёт warpSoak в кнопку «Применить урон», силовые щиты не обходит", async () => {
     const a = actor();
     const power = item({ system: {
       testChar: "wp", powerType: "attack", testMod: 0,
@@ -704,7 +704,7 @@ describe("psychic manifestation", () => {
 
     const card = captured.chat[0].content;
     expect(card).toContain('data-warp-soak="1"');
-    expect(card).toContain('data-ignore-shield="1"');
+    expect(card).toContain('data-ignore-shield="0"');
   });
 
   it("callback диалога передаёт значения формы в психотест", async () => {

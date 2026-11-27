@@ -2534,6 +2534,7 @@ export function registerHooks() {
           ignoreShield: ds.ignoreShield === "1",
           // Flush/Spray (05-01): «игнорирует укрытия цели».
           ignoreCover:  ds.ignoreCover  === "1",
+          ignoreHandShield: ds.ignoreHandShield === "1",
           // Урон падения (combat/fall-damage.mjs) — броня не учитывается.
           ignoreArmour: ds.ignoreArmour === "1",
           ignoreDomeShields: ds.ignoreDomeShield === "1",

@@ -47,20 +47,42 @@ export function wraithboneRegenIgnoresBreach(item) {
 }
 
 /**
+ * Герметизирующая Пена (стр. 231): «Броня не теряет свойства Sealed и Void при
+ * пробитии». Встроена в силовую броню корбука («Броня имеет модификации
+ * Thermal, Foam Sealant…», стр. 233) — флаг builtinFoamSealant на броне, — или
+ * поставлена модом Foam Sealant на эту броню. Сверка Основной книги, пачка 3.
+ * @param {object} item   броня
+ * @param {object} [actor] носитель (по умолчанию — владелец брони)
+ */
+export function foamSealantKeepsSeal(item, actor = item?.parent) {
+  if (item?.getFlag?.("warhammer-dbc", "builtinFoamSealant") ?? item?.flags?.["warhammer-dbc"]?.builtinFoamSealant) return true;
+  if (!item?.id) return false;
+  for (const m of actor?.items ?? []) {
+    if (m?.type === "armorMod" && m.system?.installedOn === item.id && /Foam Sealant|Герметизирующая Пена/i.test(m.name ?? "")) return true;
+  }
+  return false;
+}
+
+/** Пробитая броня всё равно держит Sealed/Void: Регенерация Психокости у псайкера или Пена. */
+export function armourKeepsSealOnBreach(item, actor = item?.parent) {
+  return wraithboneRegenIgnoresBreach(item) || foamSealantKeepsSeal(item, actor);
+}
+
+/**
  * Остаток запаса воздуха в секундах прямо сейчас. Пробитая броня (wdbc-k0ff)
  * теряет герметичность немедленно — 0 независимо от таймера (кроме Wraithbone
  * Regeneration в руках псайкера — см. выше). Не запущенный таймер — полный
  * запас (ничего ещё не тратилось).
  */
 export function voidAirRemainingSeconds(item) {
-  if (item?.system?.breached && !wraithboneRegenIgnoresBreach(item)) return 0;
+  if (item?.system?.breached && !armourKeepsSealOnBreach(item)) return 0;
   const total = voidAirTotalHours(item?.system?.quality) * SECONDS_PER_HOUR;
   return supplyRemaining(supplyStartedAt(item, FLAG), game.time.worldTime, total);
 }
 
 /** Загерметизировать (начать расход запаса) — уже запущенный/пробитый таймер не трогает. */
 export async function sealVoidArmour(item) {
-  if (item?.system?.breached && !wraithboneRegenIgnoresBreach(item)) return;
+  if (item?.system?.breached && !armourKeepsSealOnBreach(item)) return;
   await startSupplyTimer(item, FLAG);
 }
 

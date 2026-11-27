@@ -5,7 +5,7 @@
   "system": {
     "description": "",
     "notes": "",
-    "armorType": "power",
+    "armorType": "simple",
     "stacks": false,
     "maxAgility": 40,
     "equipped": false,
@@ -125,7 +125,11 @@
     "default": 0,
     "TcTwVVgsrGiUR4X7": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "armStrengthUnnatural": 4
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

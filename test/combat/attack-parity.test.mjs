@@ -397,14 +397,16 @@ describe("Fanning / Быстрый Курок (wdbc-fy33): opts.rofCapOverride �
 });
 
 describe("щит", () => {
-  it("Омывание — игнор щита — уходит в кнопку применения урона", async () => {
+  it("Омывание — игнор AP ручного щита (не силового поля) — уходит в кнопку применения урона", async () => {
     const weapon = weaponFor({ weaponProps: [{ key: "flush", rating: 0, rating2: 0 }] });
     const actor  = actorFor({ items: [weapon] });
     captured.dice = [23, 6];
 
     await _executeAttackRoll(actor, weapon, "bs", 45, "single", null, {});
 
-    expect(applyAttr("ignore-shield")).toBe("1");
+    // Сверка Основной книги, пачка 3: Омывание не отключает силовые щиты (стр. 202).
+    expect(applyAttr("ignore-shield")).toBe("0");
+    expect(applyAttr("ignore-hand-shield")).toBe("1");
     expect(applyAttr("penetration")).toBe("4");
     expect(applyAttr("damage")).toBe("11");
   });

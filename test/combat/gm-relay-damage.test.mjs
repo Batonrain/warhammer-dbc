@@ -39,7 +39,8 @@ describe("релей урона приёма (ГМ)", () => {
   it("партнёр по Борьбе (флаг у инициатора): ГМ применяет урон к цели с теми же полями", async () => {
     world(mine({ grapplePartnerUuid: "Actor.foe" }), actor("Actor.foe"));
     expect(await relay({ kind: "applyDamage", source: "grapple", damage: dmg() })).toBe(true);
-    expect(applied).toEqual([["Actor.foe", dmg()]]);
+    // Урон приёма Борьбы помечен: купол и сквозной щит против него не срабатывают (стр. 240).
+    expect(applied).toEqual([["Actor.foe", { ...dmg(), grappleAttack: true }]]);
   });
 
   it("партнёр по Борьбе (флаг только у цели) — тоже", async () => {

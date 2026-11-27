@@ -456,7 +456,8 @@ async function _performTargetWrite(target, op, initiator) {
   }
   if (op.kind === "applyDamage") {
     const { applyDamageToActor } = await import("./damage.mjs");
-    return applyDamageToActor(target, op.damage);
+    // Приём Борьбы: купол и сквозной щит против него не срабатывают (стр. 240).
+    return applyDamageToActor(target, op.source === "grapple" ? { ...op.damage, grappleAttack: true } : op.damage);
   }
   if (op.kind === "grantCognition") {
     // Потолок ½I.b за Раунд считается только в бою: вне боя Раунда нет (как «раз в Ход» у Разгона).

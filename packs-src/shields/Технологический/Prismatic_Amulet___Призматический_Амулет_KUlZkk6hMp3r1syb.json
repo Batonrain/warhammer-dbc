@@ -3,7 +3,7 @@
   "type": "forcefield",
   "folder": "AnN2qDXTrN7Qt3MS",
   "system": {
-    "description": "Чародейский сквозной щит в виде амулета. Перегрузка: луч многоцветного пламени в атакующего — 2d10 E, Pen 0, Warp Weapon.",
+    "description": "Чародейский сквозной щит в виде амулета. Перегрузка: луч многоцветного пламени в атакующего — 2d10 E, Pen 0, Warp Weapon. Работает только у персонажа под Покровительством Тзинча.",
     "notes": "",
     "shieldNature": "warp",
     "shieldType": "penetrating",
@@ -30,7 +30,11 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "shieldPatron": "tzeentch"
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

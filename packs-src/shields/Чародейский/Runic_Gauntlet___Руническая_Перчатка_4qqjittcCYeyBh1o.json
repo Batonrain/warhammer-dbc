@@ -3,7 +3,7 @@
   "type": "forcefield",
   "folder": "IRQ8ooDLYqL9rtA6",
   "system": {
-    "description": "Чародейский сквозной щит. Порог перегрузки — «−».",
+    "description": "Чародейский дефлектор, не перегружается. Даёт щит только в руку, на которую надета (основная рука персонажа).",
     "notes": "",
     "shieldNature": "warp",
     "shieldType": "deflector",
@@ -27,7 +27,11 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "shieldHand": "main"
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

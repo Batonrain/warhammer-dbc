@@ -270,8 +270,22 @@ async function advanceRestClock(hours, actor) {
  * медленнее), каждая такая единица требует 2 вызовов этой функции —
  * flags.warhammer-dbc.slowFatigueParity считает чётность вызова.
  */
+/**
+ * Жёсткая броня (Hard, стр. 228): «Сон и отдых в этой броне не может снимать
+ * последний оставшийся уровень Усталости». Надетый предмет брони со свойством
+ * Hard, не убранный в хранение. Сверка Основной книги, пачка 3.
+ */
+export function wearsHardArmour(actor) {
+  return [...(actor?.items ?? [])].some(i => i?.type === "armor" && i.system?.equipped && !i.system?.stored
+    && (i.system?.properties ?? []).includes("hard"));
+}
+
 export async function fatiguePeriodRest(actor) {
   const current = actor.system.fatigue?.value ?? 0;
+  if (current === 1 && wearsHardArmour(actor)) {
+    ui.notifications.info(`${actor.name}: в Жёсткой броне отдых не снимает последний уровень Усталости — снимите броню.`);
+    return;
+  }
   if (current <= 0) {
     ui.notifications.info(gangreneFatigueExtra(actor)
       ? `${actor.name}: снимать нечего — осталась только Усталость Гангрены, она держится до излечения.`
@@ -328,12 +342,14 @@ export async function fatigueSleep(actor) {
   const current = actor.system.fatigue?.value ?? 0;
   const { threshold } = fatigueThreshold(actor);
   const hours = sleepHours(actor);
+  // Жёсткая броня: последний уровень Усталости сон не снимает.
+  const hardKeeps = current > 0 && wearsHardArmour(actor) ? 1 : 0;
 
   // Без сознания снимается любое (не только обморок от Усталости) — как и
   // было: проспав полноценный сон, персонаж просыпается. conditionRemoveFields
   // гасит и таймер обморока — updateWorldTime от сдвига ниже его не найдёт.
   await actor.update({
-    "system.fatigue.value": 0,
+    "system.fatigue.value": hardKeeps,
     "system.fatigue.max": threshold,
     ...conditionRemoveFields("unconscious")
   });
@@ -352,7 +368,9 @@ export async function fatigueSleep(actor) {
     content: `<div class="wh-roll-result">
       <div class="roll-header">${rollIcon("spark","#4dffa6")}${esc(actor.name)} — Полноценный сон (${hours} ч.)</div>
       <div class="roll-outcome">
-        <span class="roll-success">Вся Усталость снята (было: <b>${current}</b>).</span>
+        <span class="roll-success">${hardKeeps
+          ? `Усталость снята до 1 (было: <b>${current}</b>): в Жёсткой броне последний уровень не снимается.`
+          : `Вся Усталость снята (было: <b>${current}</b>).`}</span>
       </div>
       ${gangreneNote}
       <div class="roll-threshold" style="font-size:0.85em;">${clockLine}</div>

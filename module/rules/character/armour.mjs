@@ -16,6 +16,7 @@ import { qualityEffects } from "../../constants/quality.mjs";
 import { fieldModeEffects } from "../../constants/drukhari-armor-fields.mjs";
 import { isFeatureEnabled } from "../../constants/features.mjs";
 import { PA_TABLES } from "../../constants/power-armour-lore.mjs";
+import { foamSealantKeepsSeal } from "../void-air.mjs";
 
 /**
  * @param {object} actor  актор — для надетых предметов
@@ -121,8 +122,10 @@ export function prepareArmourDerived(actor, system) {
     // system.isPsyker — актора, который сейчас в prepareDerivedData (не
     // item.parent.system: тот же документ, но ещё не факт, что уже
     // проставлен во встроенном предмете на подставных тестовых акторах).
+    // Герметизирующая Пена (встроенная или модом) — то же исключение
+    // (rules/void-air.mjs::foamSealantKeepsSeal, сверка Основной книги, пачка 3).
     const armorIgnoresBreach = s.breached
-      && (s.properties || []).includes("wraithboneRegen") && !!system.isPsyker;
+      && (((s.properties || []).includes("wraithboneRegen") && !!system.isPsyker) || foamSealantKeepsSeal(item, actor));
     if ((s.properties || []).includes("sealed") && (!s.breached || armorIgnoresBreach)) {
       for (const k of Object.keys(ap)) { if (ap[k] > 0) sealedCoverage[k] = true; }
     }

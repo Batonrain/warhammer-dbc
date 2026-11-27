@@ -324,6 +324,7 @@ function applyDamageSection(hits, { wp, pen, damageType, damageSubtype = "", wea
     data-primitive="${wp.primitive ? 1 : 0}"
     data-ignore-shield="${wp.ignoreShield ? 1 : 0}"
     data-ignore-cover="${wp.ignoreCover ? 1 : 0}"
+    data-ignore-hand-shield="${wp.ignoreHandShield ? 1 : 0}"
     data-ignore-dome-shield="${wp.ignoreDomeShields ? 1 : 0}"
     data-stun-maneuver="${wp.stunManeuver ? 1 : 0}"
     data-warp-soak="${wp.warpSoak ? 1 : 0}"

@@ -206,7 +206,7 @@ export function aggregateAuto(props) {
     duelingParry: false, stepByStep: false, impulse: false, prismaRating: 0, throughShot: false, changeRating: 0,
     powerField: false, reinforced: false, reliabilityScore: 0, recharge: false,
     extraHits: null, multiStrikeRating: 0, stormRating: 0, ammoMult: 1, scatter: false,
-    maximal: false, ignoreShield: false, ignoreCover: false, lance: false, taintedCorB: false,
+    maximal: false, ignoreShield: false, ignoreHandShield: false, ignoreCover: false, lance: false, taintedCorB: false,
     spray: false, forcePR: false, deflagrate: false, deflagrateRating: 0,
     warpSoak: false, sanctified: false,
     // Незримое (wdbc-1rno.2) — гейт Уклонения/Парирования читает
@@ -294,6 +294,7 @@ export function aggregateAuto(props) {
     if (au.maximal)       a.maximal = true;
     if (au.ignoreShield)  a.ignoreShield = true;
     if (au.ignoreCover)   a.ignoreCover = true;
+    if (au.ignoreHandShield) a.ignoreHandShield = true;
     if (au.lance)         a.lance = true;
     if (au.taintedCorB)   a.taintedCorB = true;
     if (au.spray)         a.spray = true;
