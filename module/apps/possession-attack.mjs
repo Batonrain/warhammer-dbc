@@ -185,10 +185,16 @@ export async function leavePossessionHost(actor) {
       rolls.push(r);
       charRolls[k] = r.total;
     }
-    const cor = await new Roll("1d10").evaluate();
-    rolls.push(cor);
-    upd["system.corruption.value"] = (Number(host.system?.corruption?.value) || 0) + cor.total;
-    lines.push(`Порча +${cor.total}.`);
+    // «Начиная с Cor 90, персонаж более не может получать Порчу от … атак
+    // Одержимостью» (книга, «Порча»).
+    const hostCor = Number(host.system?.corruption?.value) || 0;
+    if (hostCor >= 90) lines.push("Порча не растёт: у хоста Cor 90+.");
+    else {
+      const cor = await new Roll("1d10").evaluate();
+      rolls.push(cor);
+      upd["system.corruption.value"] = hostCor + cor.total;
+      lines.push(`Порча +${cor.total}.`);
+    }
   }
   await host.update(upd);
   // Урон в Характеристики — через единственную точку (combat/char-damage.mjs,

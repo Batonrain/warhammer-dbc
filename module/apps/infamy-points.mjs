@@ -384,7 +384,7 @@ export async function spendInfamy(actor, key, { godKey, ipFullPath, ipMax, meta,
     if (clearNeg) upd["system.wounds.critical"] = 0;
     lines.push(`Исцеление: восстановлено <b>${healed}</b> Ран${clearNeg ? ", сняты Отрицательные Раны" : ""}.`);
   } else if (key === "recover") {
-    Object.assign(upd, conditionRemoveFields("stunned"));
+    for (const k of ["stunned", "dazed", "shocked"]) Object.assign(upd, conditionRemoveFields(k));
     lines.push("Приход в себя: снято Оглушение / Ступор / Шок.");
   } else if (key === "success" && patron.successBonusDice && cor >= (patron.successBonusDiceCor ?? Infinity)) {
     const r = await new Roll(patron.successBonusDice).evaluate(); rolls.push(r);
