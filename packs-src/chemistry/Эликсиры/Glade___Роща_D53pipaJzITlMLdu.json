@@ -9,7 +9,7 @@
     "deliveryMethod": "liquid",
     "quantity": 1,
     "weight": 0,
-    "availability": 3,
+    "availability": 4,
     "quality": "common",
     "duration": "10",
     "effect": "Исцеляет все яды и болезни и на 10 Раундов даёт иммунитет к ядам и болезням.",

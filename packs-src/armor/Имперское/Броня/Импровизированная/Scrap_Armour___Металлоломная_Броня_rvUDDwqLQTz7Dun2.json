@@ -16,7 +16,7 @@
     "leftLeg": 4,
     "rightLeg": 4,
     "quality": "common",
-    "availability": 0,
+    "availability": -2,
     "weight": 30,
     "properties": [
       "conductive",

@@ -10,7 +10,7 @@
     "modGroup": "reinforcement",
     "requirement": "Любая. Установка: Tech-Use+0 или Trade (Armourer)+20 (если не с бронёй).",
     "installedOn": "",
-    "weight": 0,
+    "weight": 2,
     "availability": 0,
     "quality": "common",
     "activatable": false,

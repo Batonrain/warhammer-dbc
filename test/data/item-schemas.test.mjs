@@ -306,7 +306,8 @@ const TYPES = {
         testChar2: "", testMod2: 0, penaltyMods: "", breakMod: 0,
         periodCharDamage: { stat: "", formula: "" },
         // При зависимости не восстанавливается урон в эти Характеристики (task-56da).
-        blocksRecovery: ""
+        blocksRecovery: "",
+        penaltyDisorder: { name: "", severity: 0 }
       },
       statMods:            { ws: 0, bs: 0, s: 0, t: 0, ag: 0, int: 0, per: 0, wp: 0, fel: 0 },
       afterEffectStatMods: { ws: 0, bs: 0, s: 0, t: 0, ag: 0, int: 0, per: 0, wp: 0, fel: 0 },
@@ -704,7 +705,7 @@ const TYPES = {
       stored: false,
       coverVsSubtype: "", coverVsSubtypeAP: 0,
       overloadDamageFormula: "", overloadFatigueFormula: "", overloadRepairTest: "",
-      overloadRetaliateFormula: "", overloadRetaliatePen: 0,
+      overloadRetaliateFormula: "", overloadRetaliatePen: 0, overloadRetaliateWarp: false,
       bookSource: "",
       // Снаряжение Легиона — см. комментарий у gear выше.
       legion: false

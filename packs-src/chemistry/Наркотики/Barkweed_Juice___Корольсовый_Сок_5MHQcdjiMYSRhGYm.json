@@ -13,10 +13,10 @@
     "quality": "common",
     "duration": "T.b",
     "effect": "T.b Раундов: Lightning Reflexes + Rapid Reaction + Unnatural Ag (+1) + Unnatural W (+1).",
-    "afterEffect": "Наносит 1d5 урона в A.",
+    "afterEffect": "Наносит 1d5 урона в T.",
     "afterEffectDice": "",
     "afterEffectCharDamage": {
-      "stat": "ag",
+      "stat": "t",
       "formula": "1d5"
     },
     "hasAfterEffect": true,

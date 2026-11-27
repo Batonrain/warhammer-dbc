@@ -529,10 +529,11 @@ async function _applyShieldOverload(shieldItem, actor, s, { attackerUuid = "", i
     if (attackerActor) {
       const retRoll = await new Roll(s.overloadRetaliateFormula).evaluate();
       overloadRolls.push(retRoll);
-      overloadExtraHtml += `<div class="roll-threshold" style="color:#c07000;">Перегрузка бьёт лучом в атакующего (${esc(attackerActor.name)}): <b>${retRoll.total}</b> E, Pen ${s.overloadRetaliatePen}, Незримое.</div>`;
+      const retWarp = !!s.overloadRetaliateWarp;
+      overloadExtraHtml += `<div class="roll-threshold" style="color:#c07000;">Перегрузка бьёт лучом в атакующего (${esc(attackerActor.name)}): <b>${retRoll.total}</b> E, Pen ${s.overloadRetaliatePen}, ${retWarp ? "Варп-Оружие" : "Незримое"}.</div>`;
       await applyDamageToActor(attackerActor, {
         rawDamage: retRoll.total, penetration: Number(s.overloadRetaliatePen) || 0,
-        damageType: "energy", hitLocation: "Торс",
+        damageType: "energy", hitLocation: "Торс", warpSoak: retWarp,
         attackerUuid: actor.uuid, attackerName: actor.name,
         weaponName: `${shieldItem.name}: Перегрузка`, weaponUuid: shieldItem.uuid,
         isRetaliation: true

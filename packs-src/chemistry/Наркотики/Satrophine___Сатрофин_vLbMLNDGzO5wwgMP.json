@@ -13,11 +13,11 @@
     "quality": "common",
     "duration": "60",
     "effect": "1 час: +30 к S, T, A и P.",
-    "afterEffect": "1d5 Усталость; в начале каждого периода частоты — 1d5 урона в W и не восстанавливает W сверхъест.; при 0 W — анабиоз под контролем ГМа.",
+    "afterEffect": "1 Усталости и тест T+0 (от яда) или 1d5 Порчи.",
     "afterEffectDice": "",
     "afterEffectCharDamage": {
-      "stat": "wp",
-      "formula": "1d5"
+      "stat": "",
+      "formula": ""
     },
     "hasAfterEffect": true,
     "addiction": {

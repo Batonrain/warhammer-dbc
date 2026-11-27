@@ -87,7 +87,13 @@ export class DrugData extends foundry.abstract.TypeDataModel {
         }, { label: "Урон в Характеристику за период без дозы" }),
         // Какие Характеристики не восстанавливают урон, пока зависимость есть
         // (task-56da; нотация rules/char-loss.mjs::recoveryTargets: "int,per,wp,fel").
-        blocksRecovery: new StringField({ initial: "", label: "Не восстанавливает урон в (при зависимости)" })
+        blocksRecovery: new StringField({ initial: "", label: "Не восстанавливает урон в (при зависимости)" }),
+        // Ментальное расстройство, пока зависимость есть (Чисторазум: «Мания
+        // Преследования» тяжести 0) — rules/drug-withdrawal.mjs::withdrawalDisorders.
+        penaltyDisorder: new SchemaField({
+          name:     text("Расстройство"),
+          severity: num(0, "Тяжесть расстройства")
+        }, { label: "Расстройство при зависимости" })
       }, { label: "Зависимость" }),
       statMods:            statMods("Правки характеристик"),
       afterEffectStatMods: statMods("Правки характеристик от пост-эффекта"),

@@ -3,9 +3,9 @@
   "type": "forcefield",
   "folder": "AnN2qDXTrN7Qt3MS",
   "system": {
-    "description": "Технологический сквозной щит в виде амулета.",
+    "description": "Чародейский сквозной щит в виде амулета. Перегрузка: луч многоцветного пламени в атакующего — 2d10 E, Pen 0, Warp Weapon.",
     "notes": "",
-    "shieldNature": "technological",
+    "shieldNature": "warp",
     "shieldType": "penetrating",
     "ratingMin": 1,
     "ratingMax": 60,
@@ -16,8 +16,11 @@
     "status": "inactive",
     "quality": "common",
     "availability": 4,
-    "weight": 3,
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Силовые щиты» стр. 242)"
+    "weight": 0.5,
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Силовые щиты» стр. 242)",
+    "overloadRetaliateFormula": "2d10",
+    "overloadRetaliatePen": 0,
+    "overloadRetaliateWarp": true
   },
   "_id": "KUlZkk6hMp3r1syb",
   "img": "systems/warhammer-dbc/assets/item-icons/forcefield.svg",

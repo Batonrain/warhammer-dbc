@@ -121,7 +121,14 @@
     "propRatings": {
       "gorget": 6
     },
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Силовая броня», стр. 235)"
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Силовая броня», стр. 235)",
+    "apSecond": {
+      "head": 3,
+      "body": 5,
+      "arms": 4,
+      "legs": 4,
+      "kind": "super"
+    }
   },
   "_id": "ovzODalDK0Y7sDmI",
   "img": "systems/warhammer-dbc/assets/item-icons/armor.svg",

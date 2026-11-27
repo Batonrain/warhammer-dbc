@@ -21,7 +21,8 @@
     "properties": [
       "conductive",
       "hard",
-      "primitive"
+      "primitive",
+      "heavy"
     ],
     "strengthBonus": 0,
     "wpBonus": 0,

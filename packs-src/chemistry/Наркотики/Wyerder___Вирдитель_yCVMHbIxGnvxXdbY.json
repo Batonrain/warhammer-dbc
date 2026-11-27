@@ -9,7 +9,7 @@
     "deliveryMethod": "liquid",
     "quantity": 1,
     "weight": 0,
-    "availability": 1,
+    "availability": 0,
     "quality": "common",
     "duration": "",
     "effect": "Не псайкер: Ступор 2d5 минут. Псайкер: W.b+5 минут не может манифестировать психосилы; 2 Феномена (бросок без модификаторов, перебрасывает 75+).",

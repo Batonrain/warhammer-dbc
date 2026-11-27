@@ -6,7 +6,7 @@
     "description": "Чародейский сквозной щит. Порог перегрузки — «−».",
     "notes": "",
     "shieldNature": "warp",
-    "shieldType": "penetrating",
+    "shieldType": "deflector",
     "ratingMin": 1,
     "ratingMax": 80,
     "overloadThreshold": 0,
@@ -16,7 +16,7 @@
     "status": "inactive",
     "quality": "common",
     "availability": 4,
-    "weight": 3,
+    "weight": 0.5,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Силовые щиты» стр. 242)"
   },
   "_id": "4qqjittcCYeyBh1o",

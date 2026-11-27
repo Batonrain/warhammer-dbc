@@ -43,8 +43,8 @@
     "afterEffectStatMods": {
       "ws": 0,
       "bs": 0,
-      "s": -20,
-      "t": -20,
+      "s": 0,
+      "t": 0,
       "ag": 0,
       "int": 0,
       "per": 0,
