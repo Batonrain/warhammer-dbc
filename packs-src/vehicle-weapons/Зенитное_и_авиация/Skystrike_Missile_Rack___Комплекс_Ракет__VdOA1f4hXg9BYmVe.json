@@ -56,7 +56,8 @@
       "hArc": "360°",
       "vArc": "",
       "standard": false,
-      "reloads": 10
+      "reloads": 10,
+      "sourceSize": 2
     }
   },
   "_id": "VdOA1f4hXg9BYmVe",

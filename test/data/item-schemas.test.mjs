@@ -434,7 +434,7 @@ const TYPES = {
       },
       vehicleMount: {
         isMounted: false, operator: "gunner", stationId: "", mount: "turret",
-        hArc: "360°", vArc: "", standard: false, reloads: 10
+        hArc: "360°", vArc: "", standard: false, reloads: 10, sourceSize: null
       },
       drukhari: false,
       // Ручной щит — рукопашное оружие, дающее AP на прикрываемые зоны

@@ -70,7 +70,8 @@
       "hArc": "360°",
       "vArc": "",
       "standard": false,
-      "reloads": 0
+      "reloads": 0,
+      "sourceSize": 3
     },
     "bookSource": "DoomBC — Машины (R:2 Morbus, Стрелок)"
   },

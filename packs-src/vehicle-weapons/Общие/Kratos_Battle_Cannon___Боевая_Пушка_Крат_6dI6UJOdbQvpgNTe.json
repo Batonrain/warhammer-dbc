@@ -63,7 +63,8 @@
       "hArc": "360°",
       "vArc": "",
       "standard": false,
-      "reloads": 48
+      "reloads": 48,
+      "sourceSize": 4
     },
     "bookSource": "DoomBC — Машины (R:4 Kratos, Стрелок)"
   },

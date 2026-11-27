@@ -165,7 +165,11 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
         hArc:      new StringField({ initial: "360°", label: "Сектор по горизонтали" }),
         vArc:      new StringField({ initial: "", label: "Сектор по вертикали" }),
         standard:  new BooleanField({ initial: false, label: "Штатное" }),
-        reloads:   num(10, "Боекомплект")
+        reloads:   num(10, "Боекомплект"),
+        // Размер машины, с которой снято орудие (наименьший из машин, что его несут; Книга
+        // Машин). null — неизвестно. Читает Ординатор: «оружие техники Размером 3 и меньше»
+        // (решение Сергея 27.11.2026, rules/secutor-talents.mjs::ordinatorGunRefusal).
+        sourceSize: new NumberField({ initial: null, nullable: true, integer: true, label: "Размер машины-носителя" })
       }, { label: "Установка на технику" }),
       drukhari:     new BooleanField({ initial: false, label: "Друкхари" }),
       // Ручной щит (корбук стр. 215). В template.json объявлены не были.
