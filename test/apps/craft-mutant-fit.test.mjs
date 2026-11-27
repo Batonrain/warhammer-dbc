@@ -38,11 +38,11 @@ describe("таблица Банка доводки", () => {
 });
 
 describe("Мастерская: проект с галочкой «Доводка под мутанта»", () => {
-  it("+10 к Пределу и Банк 25 вместо табличных 150 у брони R3", () => {
+  it("+10 к Пределу и Банк 25 вместо табличных 200 у брони R3 (книга 09-00)", () => {
     const plain = app()._resolve(app().projects[0]);
     const a = app({ mutantFit: true });
     const fit = a._resolve(a.projects[0]);
-    expect(plain.bank).toBe(150);
+    expect(plain.bank).toBe(200);
     expect(fit.bank).toBe(25);
     expect(fit.combined.limit - plain.combined.limit).toBe(10);
   });
