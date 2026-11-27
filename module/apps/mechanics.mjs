@@ -2395,7 +2395,8 @@ export async function applyMechEntry(actor, entry, sourceItem, fromChoice = fals
     // equipEntryId — какая именно запись Механики это выдала; читает
     // syncGrantedEquipment ниже, чтобы не плодить дубли и опознавать «своё»
     // при пересинхронизации по активности источника (импланты — installed/disabled).
-    data.flags = { ...(data.flags || {}), [FLAG]: { ...(data.flags?.[FLAG] || {}), grantedByItem: sourceItem.id, equipEntryId: entry.id } };
+    data.flags = { ...(data.flags || {}), [FLAG]: { ...(data.flags?.[FLAG] || {}), grantedByItem: sourceItem.id, equipEntryId: entry.id,
+      ...grantedInstallFlag(entry, data) } };
     // Многократный Талант (system.hasRating — Enemy и т.п.), уже взятый
     // раньше, не задваивается: createOrRankTalent поднимает ему ранг вместо
     // создания второго предмета. Для любых других выдач — обычное создание.
@@ -2964,7 +2965,10 @@ export async function syncGrantedEquipment(sourceItem) {
     const qty = Math.max(1, parseInt(e.equipQty) || 1);
     if ("quantity" in (data.system || {})) data.system.quantity = qty;
     if (data.type === "disease") data.system.active = true;
-    data.flags = { ...(data.flags || {}), [FLAG]: { ...(data.flags?.[FLAG] || {}), grantedByItem: sourceItem.id, equipEntryId: e.id } };
+    // Качество и «сразу установлен» — как у разовой выдачи (applyMechEntry).
+    if (e.equipQuality && e.equipQuality !== "common" && "quality" in (data.system || {})) data.system.quality = e.equipQuality;
+    data.flags = { ...(data.flags || {}), [FLAG]: { ...(data.flags?.[FLAG] || {}), grantedByItem: sourceItem.id, equipEntryId: e.id,
+      ...grantedInstallFlag(e, data) } };
     toCreate.push(data);
   }
   if (toCreate.length) await actor.createEmbeddedDocuments("Item", toCreate);
@@ -3348,6 +3352,16 @@ export async function setMutationsSuppressed(sourceItem, suppressed) {
 //
 // Разовых записей (Порча, Раны, Слаженность, выдача предмета/Черты/Таланта,
 // Код) это не касается: повтор бросил бы кубик заново и выдал второй предмет.
+/**
+ * equipInstall (только в JSON пака, редактора нет — как equipBudgetMin):
+ * выданный имплант сразу «хирургически установлен» (флаг installed, читает
+ * rules/item-gates.mjs::isImplantActive). Фрейм Паладина: бионика фрейма — его
+ * тело, а не запчасти в рюкзаке (решение Сергея 27.11.2026).
+ */
+export function grantedInstallFlag(entry, data) {
+  return entry?.equipInstall && data?.type === "implant" ? { installed: true } : {};
+}
+
 export const DURABLE_MECH_KINDS = new Set(["characteristic", "weight", "movement", "poolMax", "armour", "absorption"]);
 
 /**

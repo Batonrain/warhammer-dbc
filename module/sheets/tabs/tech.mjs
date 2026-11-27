@@ -13,6 +13,7 @@ import { ironModForQuality, leastQuality } from "../../constants/implant-mechani
 import { _degWord, resolveCharFormula, esc } from "../../helpers/utils.mjs";
 import { syncItemEffectsDisabled } from "../../apps/effects.mjs";
 import { collectTestMods } from "../../rules/roll-mods.mjs";
+import { frameMiracleCognitionExtra, frameCompensatorMod, frameLitanyRatingMod } from "../../rules/frames.mjs";
 import { postTestCard, rollStatLine } from "../../helpers/test-card.mjs";
 import { resolveWeaponPropsList, buildTargetEffectButtons, buildPropertyChatBlock,
          aggregateAuto, applyDamageDiceMods } from "../../combat/weapon-properties.mjs";
@@ -122,7 +123,8 @@ export async function activateTechMiracle(actor, item) {
   // Катушки Электрожреца без одежды: Компенсатор и Люминен (rules/electropriest.mjs).
   const coilsTech = coilsTechBonus(actor, item);
   // Омнимнезис добавляет к цене ⚙ переброса (ниже) — поэтому let.
-  let   cogCost  = baseCogCost * (noosphereLord ? 2 : 1);
+  // Фрейм Технопровидца: +1 ⚙ к цене активации Ноо-/Аниматеургии (rules/frames.mjs).
+  let   cogCost  = (baseCogCost + frameMiracleCognitionExtra(actor, item)) * (noosphereLord ? 2 : 1);
   // Цена активации Техночуда — Когниция И Энергия («2К+3Э»): Ноосфера удваивает обе.
   let   enCost   = (sys.energyCost || 0) * (noosphereLord ? 2 : 1);
   const cog      = actor.system.cognition || { value: 0, max: 0 };
@@ -150,7 +152,8 @@ export async function activateTechMiracle(actor, item) {
   const slavoExtra = (sys.extraTypes || []).find(e => e.type === "slavoslovie");
   const isSlavo = sys.miracleType === "slavoslovie" || !!slavoExtra;
   if (isSlavo && !sys.compiled) {
-    const x = sys.miracleType === "slavoslovie" ? (sys.rating || 1) : (slavoExtra?.x || 1);
+    // Фрейм Технопровидца: рейтинг Славословий (кроме Кибертеургии) +1 (rules/frames.mjs).
+    const x = (sys.miracleType === "slavoslovie" ? (sys.rating || 1) : (slavoExtra?.x || 1)) + frameLitanyRatingMod(actor, item);
     // Вотивная Месса и Рекомпиляция (rules/technomystic-talents.mjs, Sahara 3-2501):
     // быстрые способы компиляции за ⚙ вместо X×5 минут. Предлагаются, только если
     // Талант есть и ⚙ хватает; отказ — обычная компиляция ниже.
@@ -231,7 +234,8 @@ export async function activateTechMiracle(actor, item) {
   if (compX > 0 && enCost > 0 && malagra.autoFailComp) {
     compLine = `<div class="roll-threshold" style="font-size:0.85em;">Компенсатор (X${compX}): Йовекс — провал без броска, цена ${enCost} ⚡</div>`;
   } else if (compX > 0 && enCost > 0) {
-    const compBonus = (actor.system.techCompBonus || 0) + coilsTech.test;
+    // Фрейм Эксплоратора: −20 на тесты Компенсатора (rules/frames.mjs).
+    const compBonus = (actor.system.techCompBonus || 0) + coilsTech.test + frameCompensatorMod(actor);
     const tTot   = actor.system.characteristics?.t?.total ?? 0;
     const compTh = tTot - 10 * compX + compBonus;
     // Electrovigour (wdbc-u0by): «Преимущество на тесты Т на Техночудеса с

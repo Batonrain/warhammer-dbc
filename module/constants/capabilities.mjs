@@ -6876,7 +6876,7 @@ export const CAPABILITIES = {
   },
   "trait.elitnyeArhetipy.sekutor.paladinFrame": {
     label: "Фрейм почти полностью заменяет тело, оставляя головной и спинной мозг. Оборудован всеми кибернетическими чувствами Best.Q,",
-    source: "Paladin Frame / Фрейм Паладина", reader: "ЧАСТИЧНО (21.11.2026): запись Конструктора kind:talent выдаёт Stonewall / Стена; бионика Best.Q — Хирургикон вручную"
+    source: "Paladin Frame / Фрейм Паладина", reader: "записи Конструктора на Черте: kind:talent выдаёт Stonewall / Стена; kind:equipment с equipInstall выдаёт и сразу ставит бионику Best.Q (глаза ×2, слух, нюх, руки ×2 + руки-оружие ×2, ноги ×2) — apps/mechanics.mjs::grantedInstallFlag (27.11.2026). Вручную: винтовки на баллистических мехадендритах"
   },
   "trait.elitnyeArhetipy.sekutor.structuralAnalysis": {
     label: "Церебральные импланты позволяют определять слабые места в любой структуре и поражать их. Проводя одиночную Избирательную атаку,",
@@ -6971,7 +6971,7 @@ export const CAPABILITIES = {
   // ── Черты: packs-src/traits/Элитные_архетипы\Тех_Ассасин — Фаза 2, capability-документация ──
   "trait.elitnyeArhetipy.tehAssasin.assassinFrame": {
     label: "Фрейм почти полностью заменяет тело, оставляя только головной и спинной мозг, биологические глаза и уши.",
-    source: "Assassin Frame / Фрейм Ассасина", reader: "ЧАСТИЧНО (19.11.2026): записи Конструктора на Черте — testMod +10 S, +10 A, +20 Карабканье, сами; остальное пишет в чат кнопка-памятка, считает ГМ"
+    source: "Assassin Frame / Фрейм Ассасина", reader: "записи Конструктора на Черте — testMod +10 S, +10 A, +20 Карабканье (сами), +20 Атлетика-прыжки (галочка), Талант Sprint; Haywire −4 для бионики — rules/tech-assassin.mjs::assassinFrameHaywireReduction → combat/damage.mjs::_applyHaywire (27.11.2026). Вручную: скрытые полости"
   },
   "trait.elitnyeArhetipy.tehAssasin.paradoxVeil": {
     label: "Наполовину технологическое, наполовину демоническое устройство стирает его с восприятия любых технологических сенсоров и Ноосферы: микрофоны…",
@@ -7050,7 +7050,7 @@ export const CAPABILITIES = {
   },
   "trait.elitnyeArhetipy.elektrozhrets.powerFromFlesh": {
     label: "Все эффекты Архетипа (включая бонусы к Характеристикам) действуют только с фреймом Хоминис и теряются при установке другого Фрейма.",
-    source: "Power From Flesh / Сила Из Плоти", reader: "module/rules/electropriest.mjs::electropriestActive/otherFrameInstalled → rules/archetype-suppression.mjs → apps/mechanics.mjs::syncArchetypeSuppression (флаги на Талантах/Чертах и бонусах Архетипа)"
+    source: "Power From Flesh / Сила Из Плоти", reader: "module/rules/electropriest.mjs::electropriestActive/otherFrameInstalled (Черты-фреймы архетипов + установленный имплант-фрейм, кроме Хоминис — rules/frames.mjs::nonHominisFrameInstalled) → rules/archetype-suppression.mjs → apps/mechanics.mjs::syncArchetypeSuppression (флаги на Талантах/Чертах и бонусах Архетипа)"
   },
   // ── Дары Богов Хаоса (wdbc-1rno) — активные/условные способности без
   // подходящего поля Конструктора, заглушка данными, reader пуст сознательно ──

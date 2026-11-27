@@ -377,7 +377,7 @@ function detectCategory(body, full) {
   // Импланты — по полю category (как фильтр Конструктора implantCategory).
   const ic = [];
   if (hasWord(t, "мехадендрит")) ic.push("mechadendrite");
-  if (hasWord(t, "кибернетик") && hasWord(t, "механикум")) ic.push("mechOther", "mechFocus", "mechEnergy");
+  if (hasWord(t, "кибернетик") && hasWord(t, "механикум")) ic.push("mechOther", "mechFocus", "mechEnergy", "mechFrame");
   else if (hasWord(t, "кибернетик") && hasWord(t, "скитари")) ic.push("skitarii");
   else if (hasWord(t, "кибернетик")) ic.push("cybernetic");
   if (hasWord(t, "бионик")) ic.push("bionic", "bionic-arm", "bionic-leg");

@@ -128,6 +128,7 @@ import { initForceMoveHud } from "./module/combat/force-move-menu.mjs";
 import { registerDevourerMovementAction } from "./module/combat/devourer.mjs";
 import { valourOnEquip } from "./module/combat/valourous-accord.mjs";
 import { suppressibleArchetypeOf } from "./module/rules/archetype-suppression.mjs";
+import { isFrameItem } from "./module/rules/frames.mjs";
 import { initTearOpenHud } from "./module/combat/tear-open.mjs";
 import { initFreeAttackHooks } from "./module/combat/free-attack.mjs";
 import { initPathLimitHooks } from "./module/combat/path-limit.mjs";
@@ -3287,6 +3288,8 @@ Hooks.on("preUpdateItem", (item, changed) => {
 const ARCH_SUPPRESS_TRIGGERS = /^(machine|fleshmetal|mechanoid|механоид|hominis frame|assassin frame|paladin frame|masterpiece frame|power from flesh)\b/i;
 function _archSuppressRelevant(item) {
   if (item?.type === "eliteArchetype") return true;
+  // Имплант-фрейм Кибернетики Механикум (rules/frames.mjs): любой, кроме Хоминис, гасит Электрожреца.
+  if (isFrameItem(item)) return true;
   if (!["trait", "talent", "mutation"].includes(item?.type)) return false;
   return ARCH_SUPPRESS_TRIGGERS.test(String(item.name || "").trim()) || !!suppressibleArchetypeOf(item);
 }
@@ -3300,6 +3303,10 @@ for (const hook of ["createItem", "deleteItem"]) {
 Hooks.on("updateItem", (item, changes, _o, userId) => {
   if (userId !== game.user.id || !(item?.parent instanceof Actor)) return;
   valourOnEquip(item, changes).catch(e => console.error("Warhammer DBC | Соглашение Доблести:", e));
+  // Фрейм установлен/извлечён/повреждён (флаги installed/disabled) — пересчёт подавления.
+  if (isFrameItem(item) && changes?.flags?.["warhammer-dbc"]) {
+    syncArchetypeSuppression(item.parent).catch(e => console.error("Warhammer DBC | подавление Архетипа:", e));
+  }
 });
 // Загрузка мира: условия подавления могли смениться без события предмета —
 // новая версия системы (Фрейм Хоминис стал обязательным, PR #588), истёкший

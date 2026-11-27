@@ -10,6 +10,7 @@ import { pickReroll, applyReverse } from "../rules/reroll-pick.mjs";
 import { resonanceCap, resonanceAfterHits, multiplyDamageDice } from "../rules/resonance.mjs";
 import { sizeOf } from "../rules/predicates.mjs";
 import { cognisDecision, hasMechanicumImplants } from "../rules/cognis.mjs";
+import { dominusCognisBonusAvailable, spendCognisCognition } from "../rules/frames.mjs";
 import { hasHitLocationShift } from "../rules/hit-location-shift.mjs";
 import { criticalOutcome } from "../rules/roll-outcome.mjs";
 import { critLineHtml } from "../rules/test-kind-widget.mjs";
@@ -584,12 +585,14 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     const cg = cognisDecision({
       implants: hasMechanicumImplants(actor),
       onVehicle: item.parent?.type === "vehicle" || actor.type === "vehicle",
-      isGM: !!game.user?.isGM, charKey, cognition: actor.system?.cognition?.value
+      // Фрейм Доминус: +1 бонусная ⚙ в Ход только на Cognis-оружие (rules/frames.mjs).
+      isGM: !!game.user?.isGM, charKey,
+      cognition: (Number(actor.system?.cognition?.value) || 0) + (dominusCognisBonusAvailable(actor) ? 1 : 0)
     });
     if (cg.warn) ui.notifications?.warn?.(`⚠️ ${cg.warn}`);
     // Переигровка той же атаки (forcedRoll/skipAmmo) Когницию уже оплатила — ни отказа, ни второго списания.
     if (cg.blocked && !replay) return;
-    if (cg.spend && !replay) await actor.update({ "system.cognition.value": (Number(actor.system.cognition?.value) || 0) - cg.spend });
+    if (cg.spend && !replay) await spendCognisCognition(actor, cg.spend);
   }
   // Окрась Всё в Красный (Талант Берсерка Кхорна): 8 на любом кубике урона — Экстремальный Урон (rollExtremeDamage).
   if (isMelee && paintItRedApplies(actor, item)) wp.paintItRed = true;

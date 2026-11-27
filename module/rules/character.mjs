@@ -54,6 +54,7 @@ import { applyParasiteFusion, fusedParasite, fuseParasiteCharacteristic } from "
 import { woundLevel } from "./wound-tier.mjs";
 import { rageCharBonus, woundedBeastBonus } from "./rage.mjs";
 import { woundsMaxMods as runtWoundsMaxMods } from "./runt.mjs";
+import { frameWoundsMods, frameAbsorbTbMod } from "./frames.mjs";
 import { soundConstitutionWoundsMods, hasResilienceTalent, armourMongerBonus } from "./resilience-talents.mjs";
 import { prepareFinalPools } from "./character/final-pools.mjs";
 import { prepareMovementDerived } from "./character/movement.mjs";
@@ -842,7 +843,9 @@ export function prepareCharacterDerived(actor, system) {
         // Дар Одержимого «Гигант»: +10 к максимуму Ран, пока демон проявлен.
         ...(possessionGiantWounds ? [{ label: "Дар «Гигант» (Одержимый)", value: possessionGiantWounds }] : []),
         // Отвращение к Порядку (Зверолюд): −2 Раны за каждую бионику/кибернетику (выше).
-        ...(system.orderRejection?.wounds ? [{ label: "Отвращение к Порядку", value: system.orderRejection.wounds }] : [])
+        ...(system.orderRejection?.wounds ? [{ label: "Отвращение к Порядку", value: system.orderRejection.wounds }] : []),
+        // Фреймы Механикум (rules/frames.mjs): Лексмеханик −3, Максимус +10.
+        ...frameWoundsMods(actor)
       ];
       system.wounds.maxMods = woundsMods;
       system.wounds.effectiveMax = woundsMods.length
@@ -987,9 +990,11 @@ export function prepareCharacterDerived(actor, system) {
     // урона типа chemical — иммунитет, пока закрыты все 6 локаций.
     system.sealedFullSuit = Object.values(sealedCoverage).every(Boolean);
 
+    // Фрейм Лексмеханика: T.b в расчёте поглощения урона −2 (rules/frames.mjs).
+    const absorbTb = Math.max(0, tb + frameAbsorbTbMod(actor));
     system.absorption = {
-      ...Object.fromEntries(Object.keys(AP_LOCATIONS).map(k => [k, armorAP[k] + tb])),
-      toughnessBonus: tb,
+      ...Object.fromEntries(Object.keys(AP_LOCATIONS).map(k => [k, armorAP[k] + absorbTb])),
+      toughnessBonus: absorbTb,
       armorOnly:      armorAP,
       wornOnly,
       vsType:         armorVsType,

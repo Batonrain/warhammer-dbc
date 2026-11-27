@@ -98,7 +98,7 @@ describe("класс предмета (для Талантов)", () => {
   it("имплант-техника — тип cybernetic или Имплант Кибернетики, Бионики, Псибернетики, Механикус и Скитариев (решение владельца 26.10.2026)", () => {
     expect(itemClass({ type: "cybernetic", system: {} }).cybernetic).toBe(true);
     for (const category of ["cybernetic", "bionic", "bionic-arm", "bionic-leg", "psybernetic",
-      "mechanicus", "mechEnergy", "mechFocus", "mechOther", "mechadendrite", "skitarii"]) {
+      "mechanicus", "mechEnergy", "mechFocus", "mechOther", "mechFrame", "mechadendrite", "skitarii"]) {
       expect(itemClass({ type: "implant", system: { category } }).cybernetic, category).toBe(true);
     }
   });

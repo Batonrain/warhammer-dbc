@@ -7,6 +7,7 @@
 //  на соответствующий слот листа.
 // ════════════════════════════════════════════════════════════════════════
 
+import { dominusDiscount, markDominusHalfActionUsed } from "../rules/frames.mjs";
 import { SQUAD_LEAD_TYPES, SQUAD_MEMBER_TYPES, SQUAD_TYPE_LABEL,
          SQUAD_POSTS, SQUAD_POST_ORDER,
          RISK_LEVELS, COHESION_LIMIT, COHESION_START_CAP, COHESION_EVENTS,
@@ -390,8 +391,9 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
     // Команда отдаётся голосом — не Физическое действие: Беспомощный командир
     // (связанный, но в сознании) по-прежнему командует («Статусы»,
     // wdbc-x1nz.2.88). Оглушение/Без сознания запрещают и её — это Действие.
-    context.shortApGate  = apSpendGate(previewCommander, this._commandApCost("short",  previewCommander).cost, { physical: false });
-    context.detailApGate = apSpendGate(previewCommander, this._commandApCost("detail", previewCommander).cost, { physical: false });
+    // Доп. полудействие Фрейма Доминус снимает 1 ОД с цены Команды (rules/frames.mjs).
+    context.shortApGate  = apSpendGate(previewCommander, dominusDiscount(previewCommander, this._commandApCost("short",  previewCommander).cost).cost, { physical: false });
+    context.detailApGate = apSpendGate(previewCommander, dominusDiscount(previewCommander, this._commandApCost("detail", previewCommander).cost).cost, { physical: false });
 
     const shortKey = sys.shortCommand?.key || "inspire";
     const shortDef = SHORT_COMMANDS.find(c => c.key === shortKey) || SHORT_COMMANDS[0];
@@ -967,13 +969,17 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
     let protegeTriggered = false;
     if (kind !== "presence" && !extra.free) {
       const rollerDoc = rollerDocForPatch;
-      const { actionType, cost } = this._commandApCost(kind, rollerDoc, recipientUuid);
+      const { actionType, cost: baseCost } = this._commandApCost(kind, rollerDoc, recipientUuid);
       protegeTriggered = kind === "short" && protegeFreeCommandActive(rollerDoc, recipientUuid);
+      // Фрейм Доминус: доп. полудействие в Ход на командование (rules/frames.mjs).
+      const dominus = dominusDiscount(rollerDoc, baseCost);
+      const cost = dominus.cost;
       // physical:false — приказ голосом, см. shortApGate выше (wdbc-x1nz.2.88).
       if (!await spendActionPoints(rollerDoc, cost, { physical: false })) {
         ui.notifications.warn(`${roller.name || "Отдающий"}: не хватает ОД на ${actionType} (нужно ${cost}).`);
         return;
       }
+      if (dominus.used && rollerDoc) await markDominusHalfActionUsed(rollerDoc);
       // Протеже закрепляет любимчика (если ещё не выбран) и пенальти −30
       // другим — списывается сразу после траты ОД, независимо от исхода
       // броска (действие потрачено в любом случае).

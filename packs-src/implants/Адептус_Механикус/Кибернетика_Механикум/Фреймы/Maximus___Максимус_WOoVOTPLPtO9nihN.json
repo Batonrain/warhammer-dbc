@@ -1,0 +1,134 @@
+{
+  "name": "Maximus / Максимус",
+  "type": "implant",
+  "img": "systems/warhammer-dbc/assets/item-icons/implant.svg",
+  "system": {
+    "description": "R:4. Фрейм.",
+    "notes": "Ставится поверх другого фрейма (кроме Фактор и Хоминис) — Хирургикон не даст поставить его первым. Сами: штрафы нижнего фрейма сняты, +10 Ран, Размер +1, Nimble (10), Unnatural T (+2), +5 к максимуму ⚡ и ⚙ (rules/frames.mjs); галочкой — +20 к социальным тестам через Ноосферу. Вручную: требование For.Lore (Mechanicum) +30, +1 к Качеству всей бионики и кибернетики, ходит пешком только на ногах Двусоставные/Гусеницы/Арахнид/Серпентин/Репульсоры; Размер — «если персонаж уже не больше».",
+    "category": "mechFrame",
+    "quality": "common",
+    "effect": "Фрейм Максимус доступен лишь самым почтенным и высокопоставленным Магосам, являясь развитием одного из низших фреймов. Каждый Максимус уникален, но их легко узнать по большому размеру, мастерски сработанной отделке, и невероятному величию Ноосферной формы. Фрейм можно установить только на жреца с For.Lore(Mechanicum)+30. Максимус устанавливается не вместо, а поверх одного из других фреймов (кроме Фактор и Хоминис), сохраняя бонусы оригинального фрейма, но нивелируя штрафы. Он также дает +10 Ран, Размер 1 (если персонаж уже не больше), Трейты Nimble (10) и Unnatural T (+2), +5 к максимуму⚡ и +5 к максимуму⚙. Вся его бионика и кибернетика получает +1 к Качеству за счет протоколов оптимизации фрейма. Он также получает бонус +20 на все социальные взаимодействия через Ноосферу. Этот Фрейм не может передвигаться пешком, кроме как на бионических ногах вариаций Двусоставные, Гусеницы, Арахнид Шасси, Серпентин Шасси, или Репульсоры.",
+    "installed": "Всё тело",
+    "linkedWeapon": "",
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "charBonuses": [],
+      "charValueBonuses": [],
+      "armourAll": 0,
+      "apHead": 0,
+      "apBody": 0,
+      "apArms": 0,
+      "apLegs": 0,
+      "fearRating": 0,
+      "sizeMod": 0,
+      "initMod": 0,
+      "speedMod": 0
+    },
+    "shield": {
+      "enabled": false,
+      "shieldNature": "technological",
+      "shieldType": "deflector",
+      "ratingMin": 1,
+      "ratingMax": 10,
+      "overloadThreshold": 0,
+      "isSpecialRating": false,
+      "currentRating": 0,
+      "equipped": false,
+      "status": "inactive"
+    },
+    "bookSource": "DoomBC — Основная книга, БИОНИКА И КИБЕРНЕТИКА (стр. 273-274)",
+    "techClass": "electric",
+    "availability": 4
+  },
+  "folder": "cLq0tI1jkszp88r7",
+  "_id": "WOoVOTPLPtO9nihN",
+  "effects": [],
+  "sort": 1000000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "migratedEffect": true,
+      "mechanics": [
+        {
+          "id": "GAO6jo9ftG5IEmC9",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "r4C659ApiBkXhP8u",
+              "kind": "trait",
+              "sourceName": "Size (+1) / Размер (+1)",
+              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.ySokBeSIy4vlLkgo",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "poor",
+                  "common",
+                  "good",
+                  "best"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "QJovskSlWcFA4tKo",
+              "kind": "trait",
+              "sourceName": "Nimble (10) / Проворный",
+              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.sQOJSi6NUWddbAQH",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "poor",
+                  "common",
+                  "good",
+                  "best"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "4MksZguh2mte5w7d",
+              "kind": "trait",
+              "sourceName": "Unnatural T (+2) / Сверхъест. Стойкость",
+              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.j0Xv1MHT9vPrGRXc",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "poor",
+                  "common",
+                  "good",
+                  "best"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "l8j3iGl88hsueNCT",
+              "kind": "testMod",
+              "modScope": "social",
+              "modValueMode": "flat",
+              "value": 20,
+              "label": "Фрейм Максимус: социальное через Ноосферу",
+              "modAuto": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!WOoVOTPLPtO9nihN"
+}

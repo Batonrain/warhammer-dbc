@@ -87,7 +87,8 @@ describe("данные паков: заполнено ровно там, где 
   // Гемункульские, Ферментный Чан) заполнены из «R N» в описании, сверено с Книгой Аэльдари:
   // Ответвления, стр. 149 — 204 + 39 = 243. Без поля остались 26: 7 стартовой кибернетики людей
   // и 19 органов геносемени Астартес (книга молчит, решение за владельцем).
-  it("ключ availability присутствует ровно у 243 имплантов, из них 17 — законный 0", async () => {
+  // 27.11.2026: +10 Фреймов Механикум («Арсенал», стр. 273–274, R у каждого) — 253.
+  it("ключ availability присутствует ровно у 253 имплантов, из них 17 — законный 0", async () => {
     const fs = await import("node:fs");
     const path = await import("node:path");
     const root = path.resolve(import.meta.dirname, "../../packs-src/implants");
@@ -109,7 +110,7 @@ describe("данные паков: заполнено ровно там, где 
       if (sys.availability === 0) zeros++;
     }
     expect(files.length).toBeGreaterThan(250);
-    expect(withKey).toBe(243);
+    expect(withKey).toBe(253);
     expect(zeros).toBe(17);
   });
 });
