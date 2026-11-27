@@ -506,7 +506,14 @@ async function createMinionActor(master, state) {
     const name = mutationByRoll(roll.total);
     const data = await mutationItemData(name).catch(() => null);
     mutationRolls.push({ roll, name, ok: !!data });
-    if (data) docs.push(data);
+    // Документ пака несёт folder — имя папки компендиума, а не ID папки мира:
+    // без чистки валидация Item молча роняет мутацию из пачки (живая проверка
+    // 27.11.2026, Sahara 584-x). Тот же приём, что combat/archmagus.mjs.
+    if (data) {
+      const item = foundry.utils.deepClone(data);
+      delete item.folder; delete item.folderParent; delete item._id;
+      docs.push(item);
+    }
   }
   if (docs.length) await actor.createEmbeddedDocuments("Item", docs);
   if (mutationRolls.length) {
