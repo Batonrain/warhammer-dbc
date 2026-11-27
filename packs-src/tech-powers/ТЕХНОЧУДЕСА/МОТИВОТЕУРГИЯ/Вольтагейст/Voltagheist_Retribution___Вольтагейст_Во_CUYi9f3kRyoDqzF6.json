@@ -13,8 +13,8 @@
     "iron": "",
     "cost": 750,
     "rating": 1,
-    "cognitionCost": 1,
-    "energyCost": 0,
+    "cognitionCost": 0,
+    "energyCost": 1,
     "sustainCost": 0,
     "sustainAction": "free",
     "testSkill": "techUse",
@@ -35,7 +35,7 @@
         "key": "radiationSourced"
       }
     ],
-    "effect": "[Железо: Ferric Lure Implants, Luminen Capacitors · Цена: 1К · Процесс: Нет · Тип: Незримое, Пассивное, Стрельба] Треб.: T 50, Tech-Use+30, Voltagheist Vestments. Успешное отражение Вольтагейст Щитом (не Капеллой) даёт 1 заряд (до 5). Потратив все заряды (X): авто-стрелковое попадание Xd10+I.b E(Ls), Pen 0, Extreme (11−X), Rad (Xd5). Засекающие радиацию видят луч и Избегают (игнор Незримое).",
+    "effect": "[Железо: Ferric Lure Implants, Luminen Capacitors · Цена: 1Э · Процесс: Нет · Тип: Незримое, Пассивное, Стрельба] Треб.: T 50, Tech-Use+30, Voltagheist Vestments. Успешное отражение Вольтагейст Щитом (не Капеллой) даёт 1 заряд (до 5). Потратив все заряды (X): авто-стрелковое попадание Xd10+I.b E(Ls), Pen 0, Extreme (11−X), Rad (Xd5). Засекающие радиацию видят луч и Избегают (игнор Незримое).",
     "harmful": true,
     "effects": {
       "charBonusStat": "",

@@ -508,7 +508,7 @@ export async function castRitual(R, actor, {
   // Общий сбор модификаторов (wdbc-ct65.3): Порог ритуала считался целиком
   // ритуальной арифметикой (ritualThreshold), мимо реестра правил — Усталость
   // Ритуалиста и его Черты в него не попадали.
-  const ruleMods = collectTestMods(actor, { kind: "skill", char: "wp" });
+  const ruleMods = collectTestMods(actor, { kind: "skill", char: d.testChar || "wp" });
   const threshold = d.threshold + ruleMods.total;
   // Dominator / Покоритель (wdbc-u0by): «Преимущество на тесты Демонического
   // Владычества» — безусловно для R.type==="dominion", авто (кнопка «Провести

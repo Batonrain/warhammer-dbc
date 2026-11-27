@@ -217,13 +217,16 @@ export async function activateTechMiracle(actor, item) {
   // ── Компенсатор (X): тест Т−(10×X) снижает цену в ⚡ на 1 за Успех ─────────
   // Мод. Качества Железа НЕ применяется. Бонус имплантов (Печь/Инферния/Solar).
   let compLine = "";
-  let compX = sys.miracleType === "compensator" ? (sys.rating || 0) : 0;
+  // X = 0 — законный рейтинг (тест T−0, у 10 чудес книги), поэтому признак
+  // Компенсатора — сам тип, а не X > 0.
   const compExtra = (sys.extraTypes || []).find(e => e.type === "compensator");
+  const hasComp = sys.miracleType === "compensator" || !!compExtra;
+  let compX = sys.miracleType === "compensator" ? (sys.rating || 0) : 0;
   if (compExtra) compX = Math.max(compX, compExtra.x || 0);
   // Малагра: снимок до траты зарядов — Катушка активна, пока заряды есть.
   let malagra = malagraMiracleMods(actor, item);
   // Йовекс — «может»: при Компенсаторе спрашиваем, стоит ли +1d10 потери снижения цены.
-  if (malagra.autoFailComp && compX > 0 && enCost > 0) {
+  if (malagra.autoFailComp && hasComp && enCost > 0) {
     const take = await foundry.applications.api.DialogV2.confirm({
       window: { title: `Йовекс — ${actor.name}` },
       content: `<p>Усилить «${esc(item.name)}»: урон +1d10, Pen +${malagra.pen}? Тогда тест Компенсатора проваливается сам (цена ${enCost} ⚡).</p>`,
@@ -231,9 +234,9 @@ export async function activateTechMiracle(actor, item) {
     });
     if (!take) malagra = malagraMiracleMods(actor, item, { iovex: false });
   }
-  if (compX > 0 && enCost > 0 && malagra.autoFailComp) {
+  if (hasComp && enCost > 0 && malagra.autoFailComp) {
     compLine = `<div class="roll-threshold" style="font-size:0.85em;">Компенсатор (X${compX}): Йовекс — провал без броска, цена ${enCost} ⚡</div>`;
-  } else if (compX > 0 && enCost > 0) {
+  } else if (hasComp && enCost > 0) {
     // Фрейм Эксплоратора: −20 на тесты Компенсатора (rules/frames.mjs).
     const compBonus = (actor.system.techCompBonus || 0) + coilsTech.test + frameCompensatorMod(actor);
     const tTot   = actor.system.characteristics?.t?.total ?? 0;

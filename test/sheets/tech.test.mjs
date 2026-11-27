@@ -238,6 +238,23 @@ describe("activateTechMiracle", () => {
     expect(captured.chat[0].content).toContain("3→1");
   });
 
+  it("Компенсатор (0): тест T−0 всё равно бросается (у 10 чудес книги X=0)", async () => {
+    const a = actor({ system: { energy: { value: 2, max: 6, maxTotal: 6 } } });
+    const miracle = item({ system: {
+      miracleType: "compensator",
+      rating: 0,
+      cognitionCost: 1,
+      energyCost: 3,
+      testSkill: "techUse"
+    } });
+    captured.dice = [20, 30];
+
+    await activateTechMiracle(a, miracle);
+
+    expect(captured.chat[0].content).toContain("Компенсатор (X0)");
+    expect(captured.chat[0].content).toContain("3→0");
+  });
+
   it("Железо требует установленный технофокус", async () => {
     const a = actor();
     const miracle = item({ system: { iron: "Печь", cognitionCost: 0, energyCost: 0 } });
