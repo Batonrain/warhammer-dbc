@@ -1371,7 +1371,10 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     const a = this._journeyNav(); if (!a) { ui.notifications?.warn("Навигация: нет Проводника."); return; }
     const pcs = (game.actors ?? []).filter(x => x.type === "character" && x.hasPlayerOwner && x.id !== a.id);
     const charOf = (x, k) => Number(x?.system?.characteristics?.[k]?.total) || 0;
-    const best = [...pcs].sort((x, y) => charOf(y, "inf") - charOf(x, "inf"))[0];
+    // По умолчанию встречную сторону ведёт Хозяин Проводника (system.masterUuid),
+    // а не самый влиятельный персонаж мира (живая проверка 27.11.2026, Sahara 584-7155).
+    const best = pcs.find(x => x.uuid === a.system?.masterUuid)
+      ?? [...pcs].sort((x, y) => charOf(y, "inf") - charOf(x, "inf"))[0];
     const mode0 = guideLoyaltyDefaultMode(a);
     const modes = [["inf", "Inf персонажей против Inf демона"], ["wp", "W против W (демон сломлен и принуждён)"],
       ["loyalty", "Лояльность (демон — Миньон)"]];

@@ -1952,8 +1952,16 @@ export async function applyDamageToActor(actor, damageData) {
     if (pfNote.noRanged && !melee)                    propNotes.push("Стержни: без AP от стрелковой атаки");
     if (pfNote.noJointCalled && hitLocation === "Сочленение / Шея") propNotes.push("Стержни: без AP в Сочленение");
     if (pfNote.noEyeCalled  && hitLocation === "Глаз (Голова)")     propNotes.push("Открытый шлем: без AP в Глаз");
-    if (!pfNote.noJointCalled && hitLocation === "Сочленение / Шея")
-      propNotes.push(pfNote.noJointReduction ? "Мягкая: без сочленений, полный AP" : "Сочленение: AP÷3");
+    if (!pfNote.noJointCalled && hitLocation === "Сочленение / Шея") {
+      // Подпись по тем же слоям, что расчёт resolveArmorAbsorptionAP: смесь
+      // Мягкой с Жёсткой — не «полный AP», а лучшее из ÷3 и AP Мягкой
+      // (Скрытые Сочленения; живая проверка 27.11.2026, Sahara task-36b1).
+      const jl = absorption.layers?.[armorKey];
+      const soft = Array.isArray(jl) ? jl.some(l => l.nullers?.isSoft) : !!pfNote.noJointReduction;
+      const hard = Array.isArray(jl) && jl.some(l => !l.nullers?.isSoft);
+      propNotes.push(soft && !hard ? "Мягкая: без сочленений, полный AP"
+        : soft ? "Сочленение: лучшее из AP÷3 и AP Мягкой (Скрытые Сочленения)" : "Сочленение: AP÷3");
+    }
     if (!pfNote.noEyeCalled && hitLocation === "Глаз (Голова)")
       propNotes.push(pfNote.isPowerArmor ? "Силовой шлем: 4 AP на глаза" : "Глаз: AP шлема проигнорирован");
     if (primitive && pfNote.blocksPrimitiveDouble)    propNotes.push("Примитивная броня: без бонуса AP примитивного оружия");
