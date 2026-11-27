@@ -33,7 +33,8 @@
     "loadedAmmoId": "",
     "weaponProps": [
       {
-        "key": "flame"
+        "key": "flame",
+        "rating": "2d10"
       },
       {
         "key": "force"

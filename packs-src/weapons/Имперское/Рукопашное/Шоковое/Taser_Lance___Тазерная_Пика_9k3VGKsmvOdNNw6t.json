@@ -27,10 +27,22 @@
     "availability": 1,
     "weight": 1.3,
     "attackBonus": 0,
-    "special": "Копьё; Хват 1р [2р]; Досягаемость 5–8. Моды: 6), Contained, Shocking. Arc (6/2d10",
+    "special": "Копьё; Хват 1р [2р]; Досягаемость 5–8.",
     "equipped": false,
     "loadedAmmoId": "",
-    "weaponProps": [],
+    "weaponProps": [
+      {
+        "key": "arc",
+        "rating": 6,
+        "rating2": "2d10+6"
+      },
+      {
+        "key": "contained"
+      },
+      {
+        "key": "shocking"
+      }
+    ],
     "needsRecharge": false,
     "legacyWeapon": false,
     "sacred": false,

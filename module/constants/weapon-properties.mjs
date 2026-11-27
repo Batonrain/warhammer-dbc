@@ -134,9 +134,9 @@ export const WEAPON_PROPERTIES = {
 
   blinding: {
     key: "blinding", label: "Ослепляющее", en: "Blinding", rating: true, cat: "both",
-    desc: "При попадании цель проходит тест Per−10×X, иначе Ослеплена на 1 раунд за каждую ст. провала.",
+    desc: "При попадании цель проходит тест Per−10×X, иначе Ослеплена на 1 раунд за каждую нечётную ст. провала (1, 3, 5…).",
     reminder: "🌫️ Ослепляющее (X): цель — тест Per−10×X или Ослепление",
-    auto: { targetEffect: { condition: "blinded", testChar: "per", testPerRating: -10, levelPerDoP: true, rounds: true } }
+    auto: { targetEffect: { condition: "blinded", testChar: "per", testPerRating: -10, levelPerDoP: "odd", rounds: true } }
   },
 
   carbine: {

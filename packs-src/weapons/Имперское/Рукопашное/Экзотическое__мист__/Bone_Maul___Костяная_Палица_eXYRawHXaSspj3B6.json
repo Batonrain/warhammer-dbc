@@ -47,7 +47,7 @@
     "rof_full": 0,
     "damage": "2d10+2",
     "damageType": "impact",
-    "penetration": 0,
+    "penetration": 2,
     "quality": "common",
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Рукопашное оружие», стр. 219)",
     "availability": 2,

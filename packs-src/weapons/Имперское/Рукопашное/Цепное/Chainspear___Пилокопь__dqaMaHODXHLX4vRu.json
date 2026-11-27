@@ -9,7 +9,7 @@
     "weaponClass": "melee",
     "weaponType": "chain",
     "range": 7,
-    "balance": 1,
+    "balance": 0,
     "grips": "2р (1р, Бл, 1р+Об)",
     "profileLabel": "Копьё",
     "profiles": [

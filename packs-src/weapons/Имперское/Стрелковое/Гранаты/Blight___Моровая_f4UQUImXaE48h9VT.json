@@ -35,7 +35,8 @@
         "rating": 6
       },
       {
-        "key": "linger"
+        "key": "linger",
+        "rating": "1d10"
       },
       {
         "key": "toxic",

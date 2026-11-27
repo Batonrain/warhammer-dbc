@@ -68,7 +68,7 @@ import { _performSwerve, applyStructureLoss } from "./combat/vehicle.mjs";
 import { performWalkerParry, performWalkerDodge, standUpFromTipOver, showTipOverDialog } from "./combat/walker.mjs";
 import { maybeGrantEnjoymentPain }       from "./combat/enjoyment.mjs";
 import { saddleTest, applyFall, showMountedDodgeDialog, resolveHitAllocation, ironMountTest, clearDragonKnight, showMountDamageTest } from "./combat/mount.mjs";
-import { resolveWeaponPropsList, aggregateAuto, hasWeaponPropertyImmunity, isDiceRating, resolveLingerRounds } from "./combat/weapon-properties.mjs";
+import { resolveWeaponPropsList, aggregateAuto, hasWeaponPropertyImmunity, isDiceRating, resolveLingerRounds, levelFromDoP } from "./combat/weapon-properties.mjs";
 import { conditionLevelField, CONDITIONS_DEF } from "./constants/conditions.mjs";
 import { conditionApplyFields, setFatigue } from "./sheets/tabs/conditions.mjs";
 import { rollHallucinogenicEffect } from "./combat/hallucinogenic.mjs";
@@ -4294,7 +4294,7 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
   const condition = ds.wpCondition || "";
   const testChar  = ds.wpTestChar  || "";
   const testMod   = parseInt(ds.wpTestMod || "0");
-  const perDoP    = ds.wpLevelPerDop === "1";
+  const perDoP    = ds.wpLevelPerDop === "1" || ds.wpLevelPerDop === "odd";
   const useRounds = ds.wpRounds === "1";
   const fixedRnd  = parseInt(ds.wpFixedRounds || "0");
   // Истинная Гниль: цели, обычно не иммунные к яду, получают 2d10 вместо 1d10.
@@ -4492,7 +4492,7 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
     const resistedConds = [];
     for (const cond of conditionsToApply) {
       const levelField = conditionLevelField(cond);
-      const lvl = levelField ? (perDoP ? deg : (fixedRnd || 1)) : null;
+      const lvl = levelField ? (perDoP ? levelFromDoP(ds.wpLevelPerDop, deg) : (fixedRnd || 1)) : null;
       const cur = levelField ? (actor.system.conditions?.[levelField] ?? 0) : 0;
       // Истинная Гниль: трупный яд травит и тех, у кого иммунитет к Отравлению
       // (Daemonic/Machine/Stuff of Nightmares) — проверку иммунитета пропускаем.

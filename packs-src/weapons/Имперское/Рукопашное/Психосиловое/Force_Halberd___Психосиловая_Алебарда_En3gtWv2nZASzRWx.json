@@ -87,6 +87,9 @@
     "weaponProps": [
       {
         "key": "force"
+      },
+      {
+        "key": "imprecise"
       }
     ],
     "needsRecharge": false,

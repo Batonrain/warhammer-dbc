@@ -24,7 +24,7 @@
     "penetration": 0,
     "quality": "common",
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Рукопашное оружие», стр. 215)",
-    "availability": 3,
+    "availability": 4,
     "weight": 0.5,
     "attackBonus": 0,
     "special": "Любой; Хват Л; Досягаемость 0–1. AP: все зоны. Защита: всё тело. Легион-вариант: +1 R, +1 Dmg, +1 Pen, +1 AP и модификация Hardened (или ещё +1 AP, если Hardened уже в профиле).",

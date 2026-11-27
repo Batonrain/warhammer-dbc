@@ -124,6 +124,16 @@ export function resolvePropRating(rating, prValue, { deg, rollData, x } = {}) {
   return mechFormulaTotalSafe(withSuccesses, { ...rollData, pr: prValue });
 }
 
+/**
+ * Уровень (раунды) состояния от числа Провалов цели. mode — значение
+ * data-wp-level-per-dop: "odd" — по одному за каждый НЕЧЁТНЫЙ Провал
+ * (1, 3, 5…, Blinding по книге), иначе — по одному за каждый Провал.
+ */
+export function levelFromDoP(mode, deg) {
+  const d = Math.max(0, Number(deg) || 0);
+  return mode === "odd" ? Math.ceil(d / 2) : d;
+}
+
 /** Рейтинг — кубик («1d5», «2d10»), а не число. */
 export function isDiceRating(r) {
   return typeof r === "string" && /^\s*\d*d\d+\s*$/i.test(r);
@@ -576,7 +586,7 @@ export function buildTargetEffectButtons(props, { hit, ammoName = "", forceActor
         `data-wp-condition="${te.condition ?? ""}"`,
         `data-wp-test-char="${te.testChar ?? ""}"`,
         `data-wp-test-mod="${testMod}"`,
-        `data-wp-level-per-dop="${te.levelPerDoP ? 1 : 0}"`,
+        `data-wp-level-per-dop="${te.levelPerDoP === "odd" ? "odd" : te.levelPerDoP ? 1 : 0}"`,
         `data-wp-rounds="${te.rounds ? 1 : 0}"`,
         `data-wp-fixed-rounds="${te.fixedRounds ?? 0}"`,
         `data-wp-damage="${te.damageFromRating ? (p.rating || "") : (te.damageFromRating2 ? (p.rating2 || te.damage || "") : (te.damage ?? ""))}"`,

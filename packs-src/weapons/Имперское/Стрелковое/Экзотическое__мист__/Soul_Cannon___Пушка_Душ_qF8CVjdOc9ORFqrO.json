@@ -23,7 +23,7 @@
     "penetration": 0,
     "quality": "common",
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 188-198)",
-    "availability": 5,
+    "availability": 3,
     "weight": 55,
     "attackBonus": 0,
     "special": "Flame: 2d10",
@@ -31,7 +31,8 @@
     "loadedAmmoId": "",
     "weaponProps": [
       {
-        "key": "flame"
+        "key": "flame",
+        "rating": "2d10"
       },
       {
         "key": "shocking"
