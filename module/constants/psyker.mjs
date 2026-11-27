@@ -15,16 +15,18 @@ export const PSY_NATURES = {
     normalPhenMod: 0,
     ignoresOwnPhenomena: false, isChaos: false
   },
+  // Несвязанный/Демонический (книга стр. 289): «от +1 до +5» / «от +1 до +4» к
+  // эPR — псайкер выбирает сам, как Древнее Мастерство (core-5 п.5).
   unbound: {
     label: "Несвязанный",
-    pushBonusType: "roll", pushFormula: "1d5",
+    pushBonusType: "choice", pushChoiceMax: 5,
     pushPhenType: "perPoint", pushPhenValue: 5,
     normalPhenMod: 10,
     ignoresOwnPhenomena: false, isChaos: false
   },
   daemonic: {
     label: "Демонический",
-    pushBonusType: "roll", pushFormula: "1d5",
+    pushBonusType: "choice", pushChoiceMax: 4,
     pushPhenType: "perPoint", pushPhenValue: 10,
     normalPhenMod: 10,
     ignoresOwnPhenomena: true, isChaos: true
@@ -99,7 +101,9 @@ export const PSY_PATHS = {
   psychofocus:   { label: "Психофокус",            req: "психофокус в руке/контакте с кожей",         testMod: 0,  ePR: 0, phenMod: 0,  focusTest: true, note: "Свободное действие, тест W+0 (1/ход, в свой Ход): Успех +10, Крит. успех +15, Крит. провал −10 к этому психотесту. Качество привязанного на листе предмета-фокуса: Good.Q — +5 к бонусу на силах резонирующей Дисциплины; Best.Q — то же и крит. провал не штрафует." },
   incantation:   { label: "Инкантация",            req: "Талант Blasphemous Incantation",             testMod: 0,  ePR: 1, phenMod: 20, talent: "Blasphemous Incantation", note: "Полудействие→полное действие при манифестации." },
   meditation:    { label: "Медитация",             req: "Талант Meditation",                          testMod: 0,  ePR: 3, phenMod: 0,  talent: "Meditation", note: "Требует концентрации; развеивается при Оглушении." },
-  corpus:        { label: "Телесная Конверсия",     req: "Талант Corpus Conversion",                   testMod: 0,  ePR: 0, phenMod: 0,  dynamicTestMod: "t", woundCost: 1, talent: "Corpus Conversion", note: "Ценой 1 Раны: +T.b к психотесту (или +1d10 урона — вручную)." },
+  // Книга стр. 291: «после успешного психотеста … +T.b дополнительных Успехов … и 1d10 урона в T»;
+  // Астартес, демоны и Одержимые не способны (core-5 п.3). Выбор Пути в окне = «беру, если успех».
+  corpus:        { label: "Телесная Конверсия",     req: "Талант Corpus Conversion",                   testMod: 0,  ePR: 0, phenMod: 0,  corpusConversion: true, talent: "Corpus Conversion", note: "Только при успехе: +T.b Успехов, 1d10 урона в T. Провал ничего не стоит. Не для Астартес, демонов и Одержимых." },
   sacrifice:     { label: "Жертва",                req: "Талант Sacrifice",                           testMod: 0,  ePR: 0, phenMod: 0,  talent: "Sacrifice", note: "Ритуал 1d5 мин: +1 эПР за каждый нечётный Успех Forbidden Lore (Warp) (вручную)." },
   unholy:        { label: "Нечестивые Символы",     req: "Scholastic Lore (Occult) +0",                testMod: -10, ePR: 0, phenMod: 0, note: "Символы на союзнике/объекте; −10 к психотесту (на объекте — −20, вручную). Манифестация через символы — 3 полных Хода." },
   familiar:      { label: "Псайбер-Фамильяр",       req: "связанный псайбер-фамильяр",                 testMod: 0,  ePR: 0, phenMod: 0,  note: "Дальность считается от фамильяра." },

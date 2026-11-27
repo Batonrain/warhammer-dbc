@@ -3,6 +3,9 @@
 //  Псайкана и Силы навигатора. Функции принимают актора, а не лист.
 // ════════════════════════════════════════════════════════════════════════════
 
+import { isAstartes } from "../../rules/legacy-weapon.mjs";
+import { isDaemonActor } from "../../rules/predicates.mjs";
+import { applyCharDamage } from "../../combat/char-damage.mjs";
 import { CHARACTERISTICS } from "../../constants/characteristics.mjs";
 import { SKILLS_DEF } from "../../constants/skills.mjs";
 import { DAMAGE_TYPES } from "../../constants/items.mjs";
@@ -32,7 +35,6 @@ import { triggerAttackAnimation } from "../../integrations/autoanimations.mjs";
 import { ruleRollModsHtml, ruleRerollsHtml } from "../../rules/roll-mods.mjs";
 import { rollD100WithReroll } from "../../rules/test-kind-widget.mjs";
 import { syncItemEffectsDisabled } from "../../apps/effects.mjs";
-import { woundLossUpdates } from "../../rules/wounds.mjs";
 import { autoModsTotal, autoTestMods } from "../../rules/roll-mods.mjs";
 import { nailsForcePeril } from "../../rules/khorne-berserker.mjs";
 import { resolveTest } from "../../rules/resolve-test.mjs";
@@ -208,6 +210,8 @@ export async function learnSigilliteRune(actor, item) {
  */
 export function pathAvailable(actor, path) {
   if (path?.flag && !hasRuleFlag(actor, path.flag)) return false;
+  // Телесная Конверсия: «Укрепленная плоть Астартес, эфемерные тела демонов…» — не способны.
+  if (path?.corpusConversion && (isAstartes(actor) || isDaemonActor(actor) || actor?.system?.possessed)) return false;
   if (path?.talent && ![...(actor?.items ?? [])].some(i =>
     (i?.type === "talent" || i?.type === "trait") && itemHasName(i, path.talent))) return false;
   return true;
@@ -373,6 +377,7 @@ export function showManifestDialog(actor, item, extraOpts = {}) {
     pushBonusType: NATx.pushBonusType || "fixed",
     pushBonus:     NATx.pushBonus || 0,
     pushFormula:   NATx.pushFormula || "",
+    pushChoiceMax: NATx.pushChoiceMax || 0,
     pushPhenType:  NATx.pushPhenType || "flat",
     pushPhenValue: NATx.pushPhenValue || 0
   };
@@ -541,11 +546,10 @@ export function showManifestDialog(actor, item, extraOpts = {}) {
         <div class="pm-row">
           <label>Манифест. PR</label>
           <select id="psy-pr" class="pm-input">${prOptions}</select>
-          ${isEldar ? `
+          ${(isEldar || natData.pushBonusType === "choice") ? `
           <label class="pm-push-lbl">Усиление</label>
-          <select id="psy-push-bonus" class="pm-input">
-            <option value="1">+1</option><option value="2">+2</option>
-            <option value="3">+3</option><option value="4">+4</option>
+          <select id="psy-push-bonus" class="pm-input" title="Бонус к эPR в Усиленном режиме — на выбор (книга, «Природа Дара»)">
+            ${Array.from({ length: natData.pushChoiceMax || 4 }, (_, i) => `<option value="${i + 1}">+${i + 1}</option>`).join("")}
           </select>` : ""}
         </div>
         ${prWarn}
@@ -800,6 +804,13 @@ export function wirePsyManifestPreview(html, m) {
   recalc();
 }
 
+/** +10 к Феноменам, пока поддерживается хотя бы одна психосила (книга стр. 289). */
+export const SUSTAIN_PHEN_MOD = 10;
+/** Поддерживает ли актор какую-то психосилу, кроме `item`. */
+export function actorSustainsOtherPower(actor, item) {
+  return [...(actor?.items ?? [])].some(i => i?.type === "psychicPower" && i.system?.isSustained && i !== item && (i.id == null || i.id !== item?.id));
+}
+
 export async function executePsychotest(actor, item, opts) {
   const sys      = item.system;
   const psy      = actor.system.psyker || {};
@@ -980,6 +991,13 @@ export async function executePsychotest(actor, item, opts) {
     phenMod += woundPhen;
     talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;color:#a33;">Рана в Реальности (аура): +${woundPhen} к броску Феномена.</div>`);
   }
+  // Книга стр. 289: «Пока псайкер поддерживает хотя бы одну психосилу, он получает +10 на все
+  // Феномены» (core-5 п.4). Сама манифестируемая сила не в счёт; «бесплатные» (Цикл, Рана в
+  // Реальности) — в счёт: поддержание есть, просто без цены в тPR.
+  if (actorSustainsOtherPower(actor, item)) {
+    phenMod += SUSTAIN_PHEN_MOD;
+    talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;">Феномены: поддержание +${SUSTAIN_PHEN_MOD} (поддерживается другая психосила).</div>`);
+  }
   if (resurgenceLine) talentLines.push(resurgenceLine);
   const pathLabel = PATH.label || "";
   // Динамический бонус Пути от характеристики (Телесная Конверсия: +T.b)
@@ -1122,6 +1140,17 @@ export async function executePsychotest(actor, item, opts) {
   // Варп-Танцор (Чернокнижник): второй бросок A, берётся худший.
   ({ success, deg } = await eliteManifestRoll(actor, item, opts, { success, deg, rv, threshold, charVal }, talentLines, allRolls));
 
+  // Телесная Конверсия (книга стр. 291): только после успеха — +T.b Успехов и 1d10 урона в T.
+  // Дубль Феномена решается по самому броску — добавленные Успехи на него не влияют.
+  if (PATH.corpusConversion && success && pathAvailable(actor, PATH)) {
+    const tb = Number(actor.system.characteristics?.t?.bonus) || 0;
+    deg += tb;
+    const cr = await new Roll("1d10").evaluate();
+    allRolls.push(cr);
+    const dmg = await applyCharDamage(actor, "t", cr.total);
+    talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;color:#8b0000;">${rollIcon("blood","#ff6b6b")}Телесная Конверсия: +${tb} Успехов, ${cr.total} урона в T (${dmg.before} → ${dmg.after}).</div>`);
+  }
+
   // ── Будет ли Феномен — решается СРАЗУ после психотеста ────────────────────
   // Раньше определялось ниже, прямо перед броском Феномена. Вынесено сюда
   // ради Исчислений (Sahara 3-28): «сразу после психотеста, но до бросков на
@@ -1225,10 +1254,6 @@ export async function executePsychotest(actor, item, opts) {
   // призванные клинки на лист, Лезвие — усиление на одно оружие, Точный Телекинез — руки.
   if (success) await runPsychicSummon(actor, item, { epr: ePR });
 
-  // Телесная Конверсия — цена в Ранах (платится при использовании Пути)
-  if (PATH.woundCost && !opts.reroll) {
-    Object.assign(actorUpdates, woundLossUpdates(actor.system, PATH.woundCost));
-  }
 
   // ── Цена в Рунах (wdbc-fsl9) ──────────────────────────────────────────────
   // Списывается ПОСЛЕ броска, потому что размер возврата зависит от исхода:
@@ -1562,12 +1587,6 @@ export async function executePsychotest(actor, item, opts) {
     warpShockSection = `<div class="roll-threshold" style="font-size:0.82em;color:#5a4a30;">Варп-Шок: псайкер-Хаосит Порчи за свой Феномен не получает.</div>`;
   }
 
-  // Цена Конверсии в чат
-  let conversionLine = "";
-  if (PATH.woundCost) {
-    conversionLine = `<div class="roll-threshold" style="font-size:0.85em;color:#8b0000;">${rollIcon("blood","#ff6b6b")}Телесная Конверсия: −${PATH.woundCost} Раны.</div>`;
-  }
-
   // ── Тест Сопротивления ЦЕЛИ (wdbc-5vf4) ────────────────────────────────────
   // Книжный формат «Психотест X vs Y+N» — при успешной манифестации цель
   // защищается СВОИМ тестом Y+N (см. sys.resistChar/resistMod, психика-power.mjs).
@@ -1707,7 +1726,7 @@ export async function executePsychotest(actor, item, opts) {
     outcome: outcomeHtml(success, success
       ? `Манифестация удалась — ${deg} ${_degWord(deg)}`
       : `Психотест провален — ${deg} ${_degWord(deg)}`),
-    sections: [conversionLine, mentalRageSection, bluntedSection, resistSection, bladeShieldSection, damageSection, charDamageSection,
+    sections: [mentalRageSection, bluntedSection, resistSection, bladeShieldSection, damageSection, charDamageSection,
                attackPropsSection, signatureFreeHtml(actor, item, { success, rerollable: signatureRerollable, freeSpent: !!opts.signatureFreeSpent }), phenSection, warpShockSection,
                success ? psychicEchoButtonHtml(actor) : ""]
   }, { rolls: allRolls, flags: signatureRerollable
