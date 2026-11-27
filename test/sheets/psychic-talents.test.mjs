@@ -362,11 +362,11 @@ describe("Психическая Точность", () => {
     expect(chatText()).toContain('data-hit-location="П. Рука"');
   });
 
-  it("не хватает эPR (после снятия меньше 1) — выбор не применяется, место Торс", async () => {
+  it("не хватает эPR (после снятия меньше 1) — выбор не применяется, место по кубику", async () => {
     const p = shoot();
-    await cast(a(), p, opts(2, "normal", { precision: "part", precisionLoc: "Голова" }));
+    await cast(a(), p, opts(2, "normal", { precision: "part", precisionLoc: "П. Рука" }));
     expect(epr(p)).toBe(2);
-    expect(chatText()).toContain('data-hit-location="Торс"');
+    expect(chatText()).toContain('data-hit-location="Голова"');   // бросок 01 → 10 → Голова
     expect(chatText()).toContain("не применена");
   });
 
@@ -375,8 +375,33 @@ describe("Психическая Точность", () => {
     await cast(a(), p1, opts(9, "normal", { precision: "part", precisionLoc: "Голова" }));
     expect(epr(p1)).toBe(9);
     const p2 = shoot();
-    await cast(actor(), p2, opts(9, "normal", { precision: "part", precisionLoc: "Голова" }));
+    await cast(actor(), p2, opts(9, "normal", { precision: "part", precisionLoc: "П. Рука" }));
     expect(epr(p2)).toBe(9);
+    expect(chatText()).toContain('data-hit-location="Голова"');   // без Таланта — по кубику (01 → 10)
+  });
+});
+
+// Книга стр. 289: Психический Снаряд — как одиночный выстрел, Обстрел/Шторм — как
+// очереди: место попадания по перевёрнутому кубику психотеста (core-5 п.2).
+describe("Место попадания психострельбы", () => {
+  const shoot = (extra = {}) => power({ powerType: "psychicShoot", damage: "1d10+PR", damageType: "energy", penetration: 0, ...extra });
+  const castRv = async (p, rv, o = opts(3, "normal")) => {
+    captured.chat.length = 0; captured.rolls.length = 0; captured.nextRoll = rv;
+    await executePsychotest(actor(), p, o);
+  };
+  it("бросок 50 → 05 → Голова; 27 → 72 → П. Нога", async () => {
+    await castRv(shoot(), 50);
+    expect(chatText()).toContain('data-hit-location="Голова"');
+    await castRv(shoot(), 27);
+    expect(chatText()).toContain('data-hit-location="П. Нога"');
+  });
+  it("Шторм: первые два попадания в место по кубику, остальные в Торс (как очередь)", async () => {
+    await castRv(shoot({ shootSubtype: "storm" }), 27);            // Порог 55, 27 → 3 Успеха → 3 попадания
+    const locs = [...chatText().matchAll(/data-hit-location="([^"]+)"/g)].map(m => m[1]);
+    expect(locs).toEqual(["П. Нога", "П. Нога", "Торс"]);
+  });
+  it("не стрелковая атака — Торс, как раньше", async () => {
+    await castRv(power({ powerType: "attack", damage: "1d10+PR", damageType: "energy", penetration: 0 }), 27);
     expect(chatText()).toContain('data-hit-location="Торс"');
   });
 });

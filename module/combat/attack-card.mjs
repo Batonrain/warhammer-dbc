@@ -951,6 +951,7 @@ export function attackCard({
   ammo = null, band = null, suppression = null, allGunsBlazing = null,
   corVal = 0, corEffects = [],
   soulBurnActorId = null,
+  soulBurnWeaponId = "",
   // Вторичные цели Очереди (стр. 35, wdbc-x1nz.2.55): [{name, distanceM}]
   // токенов ≤2м от основной цели — только подсказка, само распределение
   // попаданий делает стол через уже существующие кнопки «Применить урон».
@@ -1307,7 +1308,7 @@ export function attackCard({
         : ""}</div>` : "",
       soulBurnActorId ? `
     <div class="roll-wprop-effects">
-      <button class="wh-soulburn-btn" type="button" data-attacker-id="${soulBurnActorId}">
+      <button class="wh-soulburn-btn" type="button" data-attacker-id="${soulBurnActorId}" data-weapon-id="${esc(soulBurnWeaponId || "")}">
         Выжигание Души (выберите токен цели)
       </button>
     </div>` : "",

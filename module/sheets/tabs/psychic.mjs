@@ -3,6 +3,9 @@
 //  Псайкана и Силы навигатора. Функции принимают актора, а не лист.
 // ════════════════════════════════════════════════════════════════════════════
 
+import { hitLocation as rollHitLocation, locationForHit } from "../../combat/attack-outcome.mjs";
+import { psyResistDataset } from "../../rules/psy-resist.mjs";
+import { hasUnnaturalCharacteristic } from "../../rules/unnatural-characteristic.mjs";
 import { isAstartes } from "../../rules/legacy-weapon.mjs";
 import { isDaemonActor } from "../../rules/predicates.mjs";
 import { applyCharDamage } from "../../combat/char-damage.mjs";
@@ -947,7 +950,9 @@ export async function executePsychotest(actor, item, opts) {
   const precisionKey = (hasPsychicPrecision(actor) && isPsychicShooting(sys)) ? String(opts.precision || "") : "";
   const precisionCut = precisionCost(precisionKey, ePR);
   let hitLoc = "Торс";
+  let hitLocChosen = false;   // Психическая Точность назвала место — кубик не читаем
   if (precisionCut) {
+    hitLocChosen = true;
     ePR -= precisionCut;
     hitLoc = HIT_LOCATIONS.find(l => l.label === opts.precisionLoc)?.label ?? "Торс";
     talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;">Психическая Точность: эPR −${precisionCut}, попадание — <b>${esc(hitLoc)}</b>${precisionKey === "fine" ? " (сочленение/глаза)" : ""}.</div>`);
@@ -1126,6 +1131,10 @@ export async function executePsychotest(actor, item, opts) {
     talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;">⚜ Переброс психотеста (Ключевая Сила): ${esc(opts.rerollNote || "")}. Результат прежней карточки заменён этим; те же модификаторы, поддержание и Феномен пересчитаны. Разовые траты первой попытки (ОД, Рун, Очки Возрождения/Проводника) заново не платились.</div>`);
   }
   const { roll, rv, rerollNote: ruleRerollNote } = await rollD100WithReroll(opts.ruleReroll ?? null);
+  // Психострельба (книга стр. 289, core-5 п.2): Снаряд — как одиночный выстрел,
+  // Обстрел/Шторм — как очереди: место попадания по перевёрнутому кубику
+  // психотеста (attack-outcome.mjs::hitLocation). Психическая Точность перекрывает.
+  if (!hitLocChosen && isPsychicShooting(sys)) hitLoc = rollHitLocation({ rv, hit: true }).label;
   if (ruleRerollNote) talentLines.push(ruleRerollNote);
   let success = rv <= threshold;
   let deg  = Math.floor(Math.abs(rv - threshold) / 10) + 1;
@@ -1377,7 +1386,10 @@ export async function executePsychotest(actor, item, opts) {
         allRolls.push(dmgRoll);
         if (h === 0) firstHitTotal = dmgRoll.total;
         // Экстремальный урон (стр. 166-170) — тот же расчёт, что у оружия.
-        const ext = await rollExtremeDamage(dmgRoll, { wp, damageType: atk.damageType, hitLocation: hitLoc, attacker: actor });
+        // Очередь (Обстрел/Шторм): первые два попадания — в место по кубику, остальные в Торс
+        // (attack-outcome.mjs::locationForHit, как у оружия); Точность — все в названное место.
+        const hLoc = hitLocChosen ? hitLoc : locationForHit(h, { label: hitLoc, hitsCount: hits });
+        const ext = await rollExtremeDamage(dmgRoll, { wp, damageType: atk.damageType, hitLocation: hLoc, attacker: actor });
         if (ext.exRoll) allRolls.push(ext.exRoll);
         const extStr = ext.hasExtreme ? `
               <div class="roll-extreme-block">
@@ -1390,7 +1402,7 @@ export async function executePsychotest(actor, item, opts) {
               <button class="wh-apply-dmg-btn" type="button"
                 data-damage="${dmgRoll.total}" data-penetration="${pen}"
                 data-damage-type="${atk.damageType}" data-damage-subtype="${atk.damageSubtype}"
-                data-hit-location="${esc(hitLoc)}"
+                data-hit-location="${esc(hLoc)}"
                 data-weapon-name="${item.name}" data-attacker="${actor.name}" data-attacker-uuid="${actor.uuid}"
                 data-psychic="1" data-psy-power-type="${esc(item.system?.powerType || "")}"
                 data-psy-indirect="${isIndirectPower(item.system) ? 1 : ""}"
@@ -1401,7 +1413,7 @@ export async function executePsychotest(actor, item, opts) {
                 data-lance="${wp.lance ? 1 : 0}"
                 data-sanctified="${wp.sanctified ? 1 : 0}"
                 data-has-extreme="${ext.hasExtreme ? 1 : 0}">
-                ${dmgRoll.total} → ${esc(hitLoc)}
+                ${dmgRoll.total} → ${esc(hLoc)}
               </button>
             </div>${extStr}`);
       }
@@ -1618,13 +1630,14 @@ export async function executePsychotest(actor, item, opts) {
            data-target-token-uuid="${esc(targetToken?.document?.uuid || "")}"
            data-item-uuid="${esc(item.uuid)}"
            data-psy-indirect="${isIndirectPower(item.system) ? 1 : ""}"
+           ${psyResistDataset({ deg, success, threshold, unnatural: hasUnnaturalCharacteristic(actor, cast.key) })}
            data-label="${esc(`Сопротивление: ${item.name}`)}">
            📨 Запросить тест Сопротивления у ${esc(targetActor.name)}
          </button>`
       : `<div class="roll-threshold" style="font-size:0.78em;opacity:0.8;">Наведите цель (T на токене сцены) до манифестации — тогда кнопка откроет тест сразу у неё.</div>`;
     resistSection = `
         <div class="psy-resist-section roll-threshold">
-          Цель делает тест Сопротивления: <b>${resistAbbr} ${resistModTxt}</b>
+          Цель делает встречный тест Сопротивления: <b>${resistAbbr} ${resistModTxt}</b> против ${deg} Успехов псайкера (Порог ${threshold})
           ${resistBtn}
         </div>`;
   }

@@ -2637,6 +2637,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
       sixthSenseBypassAvailable, musicOfBattleBypassAvailable,
       // Выжигание Души: Психосиловое оружие в руках псайкера при попадании.
       soulBurnActorId: (hit && wp.forcePR && isPsyker) ? actor.id : null,
+      // «каждым оружием не более 1 раза в Раунд» — оружие едет в кнопке (rules/soul-burn.mjs).
+      soulBurnWeaponId: (hit && wp.forcePR && isPsyker) ? (item.id || "") : "",
       defense: {
         // Карабин (wdbc-z56a, стр. 40): «Винтовка» в рукопашной даёт цели
         // +30 на Уклонение, Карабин — только +10 (весь остальной стрелковый

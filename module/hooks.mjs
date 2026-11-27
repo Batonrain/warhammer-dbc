@@ -61,6 +61,11 @@ import { rollPacifismTest } from "./combat/pacifism.mjs";
 import { rollHordePsychTest, rollHordeFlameTest } from "./combat/horde-psych.mjs";
 import { secondaryCritHtml } from "./combat/secondary-crit.mjs";
 import { applyCharDamageButton } from "./combat/char-damage-button.mjs";
+import { psyResistSide } from "./rules/psy-resist.mjs";
+import { soulBurnUsedThisRound, markSoulBurn, SOUL_BURN_WEAPONS_FLAG } from "./rules/soul-burn.mjs";
+import { roundTag as soulBurnRoundTag } from "./combat/kenetai-state.mjs";
+import { resolveOpposed } from "./rules/test-kind.mjs";
+import { hasUnnaturalCharacteristic } from "./rules/unnatural-characteristic.mjs";
 import { hordeHitEvasionBlock }          from "./rules/horde-single-target.mjs";
 import { inPariahVoid }                  from "./rules/null-zones.mjs";
 import { ROUND_DAMAGE_FLAG }            from "./combat/horde-damage.mjs";
@@ -362,7 +367,11 @@ export function registerHooks() {
   registerDelegatedTestOpener("genericTest", async (executorActor, effectTargetActor, payload) => {
     const sheet = executorActor.sheet;
     const { testKind, skillKey, charKey, label, hideCharSelect, presetModifier, onFailItemUuid, psychicThreat,
-            casterUuid, psychicIndirect } = payload;
+            casterUuid, psychicIndirect, opposedSide, casterName } = payload;
+    // Сопротивление психосиле — встречный тест против Успехов псайкера (core-5 п.1).
+    const opposedRequest = opposedSide
+      ? { initiatorName: casterName || "Псайкер", initiatorUuid: casterUuid || "", initiatorSide: opposedSide, safe: false }
+      : null;
     // Контекст Сопротивления психосиле (rules/resolve-test.mjs, область psychicThreat).
     // Кастер едет как ctx.targetActor — «против кого» этот тест: иначе диалог
     // сопротивляющегося подставил бы первую цель сцены, и условие «Ненавистный
@@ -388,7 +397,7 @@ export function registerHooks() {
       // наложения Состояния цели ПРИ ПРОВАЛЕ (Choir of Poxes), см. _runTest.
       return sheet._rollCharacteristic(label, meta?.abbr ?? charKey, total, charKey, !!hideCharSelect,
         { effectTargetActor, presetModifier: Number(presetModifier) || 0, onFailItemUuid: onFailItemUuid || null,
-          rollContext: psyContext });
+          rollContext: psyContext, opposedRequest });
     }
     if (typeof sheet?._rollSkill !== "function") {
       return ui.notifications?.warn(`У актора «${executorActor.name}» нет обычного листа персонажа — тест навыка так не открыть.`);
@@ -569,7 +578,11 @@ export function registerHooks() {
           // Кастер и Непрямая сила — для Неповиновения (rules/hatred.mjs):
           // «Ненавистный» ли кастер и не «непрямая» ли сила.
           casterUuid: d.casterUuid || "",
-          psychicIndirect: d.psyIndirect === "1"
+          psychicIndirect: d.psyIndirect === "1",
+          // Встречный тест (книга стр. 25/289, core-5 п.1): Успехи и Порог псайкера
+          // с карточки (rules/psy-resist.mjs); старая карточка без них — тест одиночный.
+          opposedSide: psyResistSide(d),
+          casterName: requesterActor?.name || ""
         };
         if (activeOwnerOf(targetActor)) {
           await requestDelegatedTest({
@@ -4186,7 +4199,7 @@ export function registerHooks() {
     html.querySelectorAll(".wh-soulburn-btn").forEach(btn => {
       btn.addEventListener("click", async (ev) => {
         ev.preventDefault();
-        await _resolveSoulBurn(ev.currentTarget.dataset.attackerId);
+        await _resolveSoulBurn(ev.currentTarget.dataset.attackerId, { weaponId: ev.currentTarget.dataset.weaponId || "" });
       });
     });
 
@@ -4745,7 +4758,7 @@ function _resolveActorById(id) {
     ?? null;
 }
 
-export async function _resolveSoulBurn(attackerId) {
+export async function _resolveSoulBurn(attackerId, { weaponId = "" } = {}) {
   const attacker = _resolveActorById(attackerId);
   if (!attacker) return ui.notifications.warn("⚠️ Не найден псайкер-источник.");
 
@@ -4756,12 +4769,18 @@ export async function _resolveSoulBurn(attackerId) {
                  ?? selected[0]?.actor;
   if (!target) return ui.notifications.warn("⚠️ Отметьте или выберите токен цели!");
 
-  await _executeSoulBurn(attacker, target);
+  await _executeSoulBurn(attacker, target, { weaponId });
 }
 
 // Опозный тест W+tPR×5 vs W+tPR×5. При победе псайкера — d10 непоглощаемого
 // E Dmg за каждый чистый Успех, напрямую в Раны цели (минуя броню и T.b).
-export async function _executeSoulBurn(attacker, target) {
+export async function _executeSoulBurn(attacker, target, { weaponId = "" } = {}) {
+  // «каждым оружием не более 1 раза в Раунд (не Ход!)» (книга стр. 289, core-5 п.1).
+  const sbTag = soulBurnRoundTag();
+  const sbState = attacker.getFlag?.("warhammer-dbc", SOUL_BURN_WEAPONS_FLAG) ?? null;
+  if (soulBurnUsedThisRound(sbState, sbTag, weaponId)) {
+    return ui.notifications.warn(`⚠️ ${attacker.name}: Выжигание Души этим оружием — не больше 1 раза в Раунд.`);
+  }
   // Марионетка (Странная Неуязвимость, субмутация 9, wdbc-1rno.24): «Выжигания
   // Души… бесполезны против него» — тест не бросается вовсе.
   if (hasFleshmetalFlag(target, "soulBurnImmunity")) {
@@ -4770,6 +4789,7 @@ export async function _executeSoulBurn(attacker, target) {
   // Оккультный Клинок (Кенетаи): не в один Раунд с Выжиганием Души.
   const kenetaiBlock = await kenetaiSoulBurnGate(attacker);
   if (kenetaiBlock) return ui.notifications.warn(`⚠️ ${kenetaiBlock}`);
+  if (sbTag) await attacker.setFlag?.("warhammer-dbc", SOUL_BURN_WEAPONS_FLAG, markSoulBurn(sbState, sbTag, weaponId));
   // Божественная Защита цели (wdbc-nzzgn): на 10 по d10 эффект игнорируется.
   if (await tryDivineProtection(target, "Выжигание Души")) return;
   const allRolls = [];
@@ -4798,6 +4818,7 @@ export async function _executeSoulBurn(attacker, target) {
   const pRv   = pRoll.total;
   const pSucc = pRv <= pEff;
   const pDoS  = pSucc ? Math.floor((pEff - pRv) / 10) + 1 : 0;
+  const pDeg  = Math.floor(Math.abs(pEff - pRv) / 10) + 1;
 
   // Встречный бросок цели. Диалога с галочками у Выжигания Души нет, поэтому
   // Неповиновение (Defiance: Преимущество на встречные тесты против выжигания
@@ -4809,10 +4830,14 @@ export async function _executeSoulBurn(attacker, target) {
   allRolls.push(...tRolls);
   const tSucc = tRv <= tEff;
   const tDoS  = tSucc ? Math.floor((tEff - tRv) / 10) + 1 : 0;
+  const tDeg  = Math.floor(Math.abs(tEff - tRv) / 10) + 1;
 
-  // Чистые Успехи псайкера над целью
-  let net = 0;
-  if (pSucc) net = tSucc ? (pDoS - tDoS) : pDoS;
+  // Встречный тест (стр. 25): больше Успехов (или меньше Провалов) побеждает с
+  // разницей; ничья — по Порогу; Сверхъестественная W — общим resolveOpposed.
+  const sbResult = resolveOpposed(
+    { deg: pDeg, success: pSucc, threshold: pEff, unnatural: hasUnnaturalCharacteristic(attacker, "wp") },
+    { deg: tDeg, success: tSucc, threshold: tEff, unnatural: hasUnnaturalCharacteristic(target, "wp") });
+  const net = sbResult.winner === "mine" ? sbResult.margin : 0;
   const burned = net > 0;
 
   let dmgNote = "";
@@ -4849,12 +4874,12 @@ export async function _executeSoulBurn(attacker, target) {
     icon: rollIcon("fire","#ff8a3a"), title: `Выжигание Души → ${esc(target.name)}`,
     lines: [
       rollStatLine({ label: "Псайкер W+tPR×5", threshold: pEff, rv: pRv }) +
-        (pSucc ? `<span class="roll-success">(успех, ${pDoS} ст.)</span>` : `<span class="roll-failure">(провал)</span>`),
+        (pSucc ? `<span class="roll-success">(успех, ${pDoS} ст.)</span>` : `<span class="roll-failure">(провал, ${pDeg} ст.)</span>`),
       rollStatLine({ label: "Цель W+tPR×5", threshold: tEff, rv: tRv }) +
-        (tSucc ? `<span class="roll-success">(успех, ${tDoS} ст.)</span>` : `<span class="roll-failure">(провал)</span>`)
+        (tSucc ? `<span class="roll-success">(успех, ${tDoS} ст.)</span>` : `<span class="roll-failure">(провал, ${tDeg} ст.)</span>`)
     ],
     outcome: burned
-      ? `<span class="roll-failure">Душа выжжена — ${net} чист. Успех(ов)!</span>`
+      ? `<span class="roll-failure">Псайкер победил с ${net} Успех(ами) — душа выжжена!</span>`
       : `<span class="roll-success">Цель устояла</span>`,
     sections: [
       rerollNote,

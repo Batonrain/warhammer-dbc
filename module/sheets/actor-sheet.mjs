@@ -3450,7 +3450,13 @@ export class WarhammerCharacterSheet
     // источник несёт такую запись (живьём, см. rules/on-target-fail.mjs).
     // На успехе цели — не звать вовсе, книга ничего не накладывает.
     let onFailNote = "";
-    if (!outcome.success && onFailItemUuid) {
+    // Встречный тест сопротивления психосиле (core-5 п.1): Состояние ложится,
+    // когда цель ПРОИГРАЛА сравнение с Успехами псайкера, а не только провалила свой тест.
+    const targetLost = opposedRequest && onFailItemUuid
+      ? resolveOpposed(opposedRequest.initiatorSide, { deg: outcome.deg, success: outcome.success, threshold: baseEff,
+          unnatural: hasUnnaturalCharacteristic(this.actor, charKey) }).winner === "mine"
+      : !outcome.success;
+    if (targetLost && onFailItemUuid) {
       const applied = await applyOnTargetFailConditions(onFailItemUuid, effectActor);
       if (applied.length) {
         onFailNote = `<div class="roll-threshold">${applied.map(a =>

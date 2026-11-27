@@ -89,24 +89,24 @@ describe("Выжигание Души: Неповиновение бросает
   });
 
   it("без Defiance — один бросок цели, как раньше", async () => {
-    captured.dice = [10, 90, 1, 1, 1, 1, 1, 1, 1];
+    captured.dice = [10, 31, 1, 1, 1, 1, 1, 1, 1, 1];   // встречный: 7 Успехов против 1 Провала → 8
     await _executeSoulBurn(caster("ork"), victim([hatred(hated)]));
     expect(d100Rolls()).toHaveLength(2);
-    expect(captured.rolls.filter(f => /^\d+d10$/.test(f))).toEqual(["7d10"]);
+    expect(captured.rolls.filter(f => /^\d+d10$/.test(f))).toEqual(["8d10"]);
   });
 
   it("Defiance, но кастер не из Ненавистных — один бросок цели", async () => {
-    captured.dice = [10, 90, 1, 1, 1, 1, 1, 1, 1];
+    captured.dice = [10, 31, 1, 1, 1, 1, 1, 1, 1, 1];   // встречный: 7 Успехов против 1 Провала → 8
     await _executeSoulBurn(caster("human"), victim([hatred(hated), defiance()]));
     expect(d100Rolls()).toHaveLength(2);
-    expect(captured.rolls.filter(f => /^\d+d10$/.test(f))).toEqual(["7d10"]);
+    expect(captured.rolls.filter(f => /^\d+d10$/.test(f))).toEqual(["8d10"]);
   });
 
   it("худший из двух не берётся: оба броска цели провальны — результат цели провал, а урон полный", async () => {
-    // цель 80 и 95 при пороге 30: переброс не спасает, чистых Успехов 7
-    captured.dice = [10, 80, 95, 1, 1, 1, 1, 1, 1, 1];
+    // цель 31 и 95 при пороге 30: переброс не спасает (лучший 31 — 1 Провал), перевес 7+1 = 8
+    captured.dice = [10, 31, 95, 1, 1, 1, 1, 1, 1, 1, 1];
     await _executeSoulBurn(caster("ork"), victim([hatred(hated), defiance()]));
     expect(d100Rolls()).toHaveLength(3);
-    expect(captured.rolls.filter(f => /^\d+d10$/.test(f))).toEqual(["7d10"]);
+    expect(captured.rolls.filter(f => /^\d+d10$/.test(f))).toEqual(["8d10"]);
   });
 });

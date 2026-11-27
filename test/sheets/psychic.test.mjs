@@ -755,8 +755,12 @@ describe("тест Сопротивления цели (wdbc-5vf4)", () => {
 
     const card = captured.chat[0].content;
     expect(card).toContain("Манифестация удалась");
-    expect(card).toContain("Цель делает тест Сопротивления");
+    // Встречный тест (core-5 п.1): Успехи и Порог псайкера едут в кнопке.
+    expect(card).toContain("Цель делает встречный тест Сопротивления");
     expect(card).toContain("<b>T -5</b>");
+    expect(card).toContain(`data-caster-deg="3"`);          // Порог 55, бросок 30 → 3 Успеха
+    expect(card).toContain(`data-caster-threshold="55"`);
+    expect(card).toContain(`data-caster-success="1"`);
     expect(card).toContain('class="psy-resist-request-btn"');
     expect(card).toContain('data-target-uuid="Actor.target-1"');
     expect(card).toContain('data-caster-uuid="Actor.caster-1"');

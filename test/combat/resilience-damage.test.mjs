@@ -118,9 +118,10 @@ describe("Выжигание Души против Укреплённой Душ
     id: "psy1", name: "Псайкер", uuid: "Actor.psy1", type: "character", items: [], getFlag: () => undefined,
     system: { characteristics: { wp: { total: 60 } }, psyker: { currentRating: 2 } }
   });
-  // псайкер бросает 10 (успех, 7 Успехов при W+tPR×5 = 70), цель — 90 (провал при 30)
+  // псайкер бросает 10 (успех, 7 Успехов при W+tPR×5 = 70), цель — 31 (1 Провал при 30):
+  // встречный тест — перевес 7+1 = 8 (core-5 п.1, Провалы проигравшего в счёт)
   async function burn(target) {
-    captured.dice = [10, 90, 1, 1, 1, 1, 1, 1, 1];
+    captured.dice = [10, 31, 1, 1, 1, 1, 1, 1, 1, 1];
     await _executeSoulBurn(caster(), target);
     return captured.rolls.filter(f => /d10$/.test(f) && f !== "1d100");
   }
@@ -131,14 +132,14 @@ describe("Выжигание Души против Укреплённой Душ
     }
   });
 
-  it("без Таланта: 7 кубиков (по Успеху)", async () => {
+  it("без Таланта: 8 кубиков (по перевесу)", async () => {
     const formulas = await burn(victim([]));
-    expect(formulas).toEqual(["7d10"]);
+    expect(formulas).toEqual(["8d10"]);
   });
 
-  it("с Талантом: ½ I.b (I.b 6 → 3) кубиков сняты — 4d10", async () => {
+  it("с Талантом: ½ I.b (I.b 6 → 3) кубиков сняты — 5d10", async () => {
     const formulas = await burn(victim([talent("Hardened Soul / Укреплённая Душа")]));
-    expect(formulas).toEqual(["4d10"]);
+    expect(formulas).toEqual(["5d10"]);
     expect(captured.chat.at(-1).content).toContain("Укреплённая Душа: −3 куб.");
   });
 
