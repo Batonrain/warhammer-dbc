@@ -20,7 +20,7 @@
     "sustainRange": "PR×15м",
     "sustainable": true,
     "sustainCost": 1,
-    "sustainAction": "free",
+    "sustainAction": "full",
     "damage": "PRd10",
     "damageType": "impact",
     "damageSubtype": "crushing",

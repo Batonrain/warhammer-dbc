@@ -35,8 +35,9 @@ describe("Усмирение Варпа", () => {
     expect(bad.peril.label).toBe("Бормотание");
   });
 
-  it("Феномен «Варп-Безумие» (72–74) сам вызывает Прорыв", () => {
-    expect(calmWarpResult("phenomenon", { phenTotal: 73 }).perilTriggered).toBe(true);
+  it("Феномен «Варп-Безумие» (72–74) Прорыва не вызывает — Прорыв с 75+ (книга, стр. 126)", () => {
+    expect(calmWarpResult("phenomenon", { phenTotal: 73 }).perilTriggered).toBe(false);
+    expect(calmWarpResult("phenomenon", { phenTotal: 75 }).perilTriggered).toBe(true);
   });
 
   it("переброс Прорыва — по таблице Прорывов", () => {

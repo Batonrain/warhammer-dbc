@@ -22,7 +22,7 @@
     "sustainAction": "free",
     "damage": "2d10",
     "damageType": "rending",
-    "penetration": 0,
+    "penetration": "ceil(PR/2)",
     "weaponProps": [],
     "charDamageStat": "",
     "charDamageFormula": "",

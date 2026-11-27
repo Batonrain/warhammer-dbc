@@ -49,10 +49,11 @@ describe("subPathTotals — одна суб-механика", () => {
     expect(r.phenMod).toBe(0);
   });
 
-  it("только Нечестивые Символы: −20 Феномен, эPR не трогает", () => {
+  it("только Нечестивые Символы: −10 к психотесту (книга), Феномен и эPR не трогает", () => {
     const r = subPathTotals("sigillite", ["unholy"]);
     expect(r.ePR).toBe(0);
-    expect(r.phenMod).toBe(-20);
+    expect(r.testMod).toBe(-10);
+    expect(r.phenMod).toBe(0);
   });
 });
 
@@ -63,29 +64,32 @@ describe("subPathTotals — комбинации складываются кум
     expect(r.phenMod).toBe(20);
   });
 
-  it("Инкантация + Нечестивые Символы: Феномен +20−20=0 (книжный пример из тикета)", () => {
+  it("Инкантация + Нечестивые Символы: Феномен +20, психотест −10", () => {
     const r = subPathTotals("sigillite", ["incantation", "unholy"]);
     expect(r.ePR).toBe(1);
-    expect(r.phenMod).toBe(0);
+    expect(r.phenMod).toBe(20);
+    expect(r.testMod).toBe(-10);
   });
 
-  it("Медитация + Нечестивые Символы: эPR +3, Феномен −20", () => {
+  it("Медитация + Нечестивые Символы: эPR +3, психотест −10", () => {
     const r = subPathTotals("sigillite", ["meditation", "unholy"]);
     expect(r.ePR).toBe(3);
-    expect(r.phenMod).toBe(-20);
+    expect(r.testMod).toBe(-10);
+    expect(r.phenMod).toBe(0);
   });
 
-  it("все три сразу: эPR 1+3=4, Феномен 20−20=0", () => {
+  it("все три сразу: эPR 1+3=4, Феномен +20, психотест −10", () => {
     const r = subPathTotals("sigillite", ["incantation", "meditation", "unholy"]);
     expect(r.ePR).toBe(4);
-    expect(r.phenMod).toBe(0);
+    expect(r.phenMod).toBe(20);
+    expect(r.testMod).toBe(-10);
     expect(r.labels).toEqual(["Инкантация", "Медитация", "Нечестивые Символы"]);
   });
 
   it("порядок отметок не важен — сумма та же", () => {
     const r = subPathTotals("sigillite", ["unholy", "incantation", "meditation"]);
     expect(r.ePR).toBe(4);
-    expect(r.phenMod).toBe(0);
+    expect(r.phenMod).toBe(20);
   });
 });
 
@@ -110,11 +114,11 @@ describe("subPathTotals — защита от рассинхрона данны�
 });
 
 describe("pathManifestAction — ступень действия манифестации по Пути Силы", () => {
-  it("Инкантация: Полудействие → Полное; прочие ступени не трогает", () => {
+  it("Инкантация: на ступень дольше — Свободное → Полудействие → Полное; Полное и Реакцию не трогает", () => {
     expect(pathManifestAction("half", "incantation")).toBe("full");
     expect(pathManifestAction("", "incantation")).toBe("full");
     expect(pathManifestAction("full", "incantation")).toBe("full");
-    expect(pathManifestAction("free", "incantation")).toBe("free");
+    expect(pathManifestAction("free", "incantation")).toBe("half");
     expect(pathManifestAction("reaction", "incantation")).toBe("reaction");
   });
   it("Руны Сигиллитов: Инкантация действует только отмеченным подпутём", () => {

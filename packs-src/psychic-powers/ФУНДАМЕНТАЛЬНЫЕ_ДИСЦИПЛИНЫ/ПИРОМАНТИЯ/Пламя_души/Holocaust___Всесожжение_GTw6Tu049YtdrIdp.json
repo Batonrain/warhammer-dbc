@@ -20,7 +20,7 @@
     "sustainRange": "PR×5м",
     "sustainable": true,
     "sustainCost": 1,
-    "sustainAction": "free",
+    "sustainAction": "full",
     "damage": "",
     "damageType": "energy",
     "damageSubtype": "flame",

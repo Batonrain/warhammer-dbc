@@ -19,7 +19,7 @@
     "range": "PR×20м (Аура)",
     "sustainable": true,
     "sustainCost": 1,
-    "sustainAction": "free",
+    "sustainAction": "half",
     "damage": "",
     "damageType": "energy",
     "penetration": 0,

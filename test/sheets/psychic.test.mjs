@@ -87,6 +87,13 @@ describe("psychic cast attribute resolver", () => {
     });
   });
 
+  it("Техномантия бросается от Навыка Logic(I), а не от голого I (06-07, стр. 223)", () => {
+    const a = actor();
+    a.system.skills = { ...(a.system.skills || {}), logic: { total: 47 } };
+    expect(resolvePsyCastAttr(a, { discipline: "technomancy", testChar: "int" })).toEqual({ key: "logic", val: 47, abbr: "Логика" });
+    expect(resolvePsyCastAttr(a, { discipline: "technomancy", testChar: "cor" }).key).toBe("cor");
+  });
+
   it("явная Псинаука использует навык", () => {
     expect(resolvePsyCastAttr(actor(), { testChar: "psyniscience" }).val).toBe(52);
   });

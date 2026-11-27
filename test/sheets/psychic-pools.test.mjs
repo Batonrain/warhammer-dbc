@@ -1128,3 +1128,35 @@ describe("Ключевые Силы: переброс снимает Порчу 
     expect(plain()).toContain("Порча Варп-Шока, уже начисленная карточкой манифестации, остаётся");
   });
 });
+
+// ── Варп-Шок: Порчу за Феномен получают только не-Хаоситы (книга, «Феномены и Прорывы») ───────
+describe("Варп-Шок: еретик-псайкер не получает Порчу за свой Феномен", () => {
+  it("лоялист: дубль на психотесте → Феномен → +1 Порчи", async () => {
+    const a = actor([], { cor: 10 });
+    await cast(a, power(), opts(9, "normal"), [33, 20]);
+    expect(a.system.corruption.value).toBe(11);
+  });
+  it("еретик (alignment heretic) со Связанным даром: тот же Феномен Порчи не даёт", async () => {
+    const a = actor([], { cor: 10 });
+    a.system.alignment = "heretic";
+    await cast(a, power(), opts(9, "normal"), [33, 20]);
+    expect(a.system.corruption.value).toBe(10);
+    expect(plain()).not.toContain("Варп-Шок: +");
+  });
+});
+
+// ── тPR 0: новые психосилы манифестировать нельзя (книга, стр. 289) ───────
+describe("тPR 0: манифестация не бросается", () => {
+  it("все PR ушли на поддержание — ни броска, ни карточки", async () => {
+    const a = actor([], { cor: 10 });
+    Object.assign(a.system.psyker, { rating: 3, currentRating: 0, sustain: 3 });
+    await cast(a, power(), opts(1, "normal"), [30]);
+    expect(captured.chat.length).toBe(0);
+  });
+  it("тPR 1 — бросок есть", async () => {
+    const a = actor([], { cor: 10 });
+    Object.assign(a.system.psyker, { rating: 3, currentRating: 1, sustain: 2 });
+    await cast(a, power(), opts(1, "normal"), [30]);
+    expect(captured.chat.length).toBeGreaterThan(0);
+  });
+});

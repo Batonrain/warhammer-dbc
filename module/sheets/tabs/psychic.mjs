@@ -94,6 +94,11 @@ export function resolvePsyCastAttr(actor, sys) {
   if (key === "psyniscience") {
     return { key, val: actor.system.skills?.psyniscience?.total ?? -20, abbr: "Псинаука" };
   }
+  // Техномантия: «Logic(I) вместо W» (06-07, стр. 223) — Навык, не голая I.
+  if (sys.discipline === "technomancy" && key === "int") {
+    const logic = actor.system.skills?.logic?.total;
+    return { key: "logic", val: logic ?? ((actor.system.characteristics?.int?.total ?? 0) - 20), abbr: "Логика" };
+  }
   if (key === "cor") {
     // Психотест на Порчу (колдовство/демонология): бросок против значения Порчи.
     return { key, val: actor.system.corruption?.value ?? 0, abbr: "Порча" };
@@ -354,7 +359,7 @@ export function showManifestDialog(actor, item, extraOpts = {}) {
           <div class="pm-input pm-wide" style="border:none;background:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;">
             <label style="display:flex;gap:4px;align-items:center;"><input type="checkbox" id="psy-sub-incantation"/> Инкантация (+1 эPR, +20 Феномен, действие→полное)</label>
             <label style="display:flex;gap:4px;align-items:center;"><input type="checkbox" id="psy-sub-meditation"/> Медитация (+3 эPR, концентрация)</label>
-            <label style="display:flex;gap:4px;align-items:center;"><input type="checkbox" id="psy-sub-unholy"/> Нечестивые Символы (−20 Феномен)</label>
+            <label style="display:flex;gap:4px;align-items:center;"><input type="checkbox" id="psy-sub-unholy"/> Нечестивые Символы (−10 к психотесту)</label>
           </div>
         </div>`;
 
@@ -386,7 +391,7 @@ export function showManifestDialog(actor, item, extraOpts = {}) {
   // Именно autoMods, а НЕ collectTestMods: галочки правил у психотеста уже
   // есть свои (ruleRollModsHtml ниже) и приезжают отдельным числом из
   // диалога — общий сбор сложил бы их второй раз.
-  const fatigue = autoModsTotal(resolveTest({ actor, kind: "power", power: item, char: cast.key }).autoMods);
+  const fatigue = autoModsTotal(resolveTest({ actor, kind: "power", power: item, char: cast.key === "logic" ? "int" : cast.key }).autoMods);
   // Сдержанность (Безопасный) и Дитя Варпа (Усиленный) — Таланты, меняющие эПР;
   // тот же расчёт, что в executePsychotest (rules/psyker.mjs), иначе окно и
   // бросок разошлись бы в числе.
@@ -491,8 +496,8 @@ export function showManifestDialog(actor, item, extraOpts = {}) {
   // сила лежит в контексте целиком — по ней область и находит нужную
   // (rules/resolve-test.mjs).
   const ruleCtx = {
-    kind: "power", power: item, char: cast.key,
-    skill: cast.key === "psyniscience" ? "psyniscience" : undefined,
+    kind: "power", power: item, char: cast.key === "logic" ? "int" : cast.key,
+    skill: cast.key === "psyniscience" || cast.key === "logic" ? cast.key : undefined,
     targetActor: [...(game.user?.targets ?? [])][0]?.actor ?? null
   };
   const ruleMods = ruleRollModsHtml(actor, ruleCtx);
@@ -841,6 +846,12 @@ export async function executePsychotest(actor, item, opts) {
   // только за Очко Бесчестия, метка живёт до начала следующего Хода. Нет Очка —
   // манифестации нет (spendCapabilityCost уже сказал об этом игроку).
   const prCeiling = manifestPrCeiling(actor, item, { combatId: isEncounterActive() ? game.combat.id : null });
+  // тPR 0 (всё ушло на поддержание): «не может манифестировать новые психосилы» (стр. 289) —
+  // кроме Психического Возрождения. Переброс уже манифестированной силы не останавливается.
+  if (!opts.warpGifted && !opts.reroll && Number(psy.rating) > 0 && prCeiling.max <= 0 && !prCeiling.canResurge) {
+    ui.notifications.warn(`⚠️ ${actor.name}: тPR = 0 — все PR уходят на поддержание, новые психосилы манифестировать нельзя.`);
+    return;
+  }
   let resurgenceLine = "";
   if (!opts.warpGifted && prCeiling.canResurge && (opts.mPR || 0) > prCeiling.max) {
     const paid = opts.reroll || await spendCapabilityCost(actor, { pool: "infamy", amount: 1 }, "Психическое Возрождение");
@@ -1074,7 +1085,7 @@ export async function executePsychotest(actor, item, opts) {
   // автоматических штрафов — несколько уровней Усталости, выключенная силовая
   // броня, Перевес инвентаря. Порог считался верно, врала подпись, и понять
   // по карточке, откуда взялось число, было нельзя.
-  const bodyMods = autoTestMods(actor, { kind: "power", power: item, char: cast.key });
+  const bodyMods = autoTestMods(actor, { kind: "power", power: item, char: cast.key === "logic" ? "int" : cast.key });
   const fatigue = bodyMods.total;
   // Складываем тем же счётчиком, что и атака: галочка «ополовинить штраф»
   // делит сумму, только если она в минус, и округляет в пользу игрока.
@@ -1529,7 +1540,9 @@ export async function executePsychotest(actor, item, opts) {
   // снимает ровно столько (combat/psyker-pools.mjs::returnWarpShock), а не пересчитывает заново — Порча других
   // источников и прежние ручные правки не трогаются.
   let warpShockApplied = 0;
-  if ((phenomena && !NAT.isChaos) || forcedPeril) {
+  // Хаосит — Демонический дар или еретик (alignment, как в rules/perfect-sorcerer.mjs).
+  const chaosPsyker = NAT.isChaos || actor.system?.alignment === "heretic";
+  if ((phenomena && !chaosPsyker) || forcedPeril) {
     let corrAmt = 1;
     if (perilTriggered) {
       const corrRoll = await new Roll("1d5").evaluate();
@@ -1545,6 +1558,8 @@ export async function executePsychotest(actor, item, opts) {
     warpShockSection = `<div class="psy-warpshock">🌀 Варп-Шок: <b>+${corrAmt} Порчи</b>${gaze ? ` (Взгляд в Бездну −${gaze})` : ""}${perilTriggered ? " (1d5 — за Прорыв)" : ""}. Не-Хаоситы в радиусе PR×5 м от Прорыва: тест W+0 или +1 Порчи.</div>`;
   } else if (phenomena && NAT.isChaos) {
     warpShockSection = `<div class="roll-threshold" style="font-size:0.82em;color:#5a4a30;">Демонический дар игнорирует негативные эффекты собственных Феноменов (но не Прорывов).</div>`;
+  } else if (phenomena) {
+    warpShockSection = `<div class="roll-threshold" style="font-size:0.82em;color:#5a4a30;">Варп-Шок: псайкер-Хаосит Порчи за свой Феномен не получает.</div>`;
   }
 
   // Цена Конверсии в чат

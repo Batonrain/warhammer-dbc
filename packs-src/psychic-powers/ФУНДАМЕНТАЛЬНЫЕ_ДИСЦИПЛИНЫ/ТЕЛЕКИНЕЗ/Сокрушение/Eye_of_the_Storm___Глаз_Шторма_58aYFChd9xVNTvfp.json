@@ -19,7 +19,7 @@
     "range": "PR×5м (Аура)",
     "sustainable": true,
     "sustainCost": 1,
-    "sustainAction": "free",
+    "sustainAction": "half",
     "damage": "2d10+3*PR",
     "damageType": "impact",
     "damageSubtype": "crushing",

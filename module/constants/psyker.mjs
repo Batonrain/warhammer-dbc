@@ -101,10 +101,10 @@ export const PSY_PATHS = {
   meditation:    { label: "Медитация",             req: "Талант Meditation",                          testMod: 0,  ePR: 3, phenMod: 0,  talent: "Meditation", note: "Требует концентрации; развеивается при Оглушении." },
   corpus:        { label: "Телесная Конверсия",     req: "Талант Corpus Conversion",                   testMod: 0,  ePR: 0, phenMod: 0,  dynamicTestMod: "t", woundCost: 1, talent: "Corpus Conversion", note: "Ценой 1 Раны: +T.b к психотесту (или +1d10 урона — вручную)." },
   sacrifice:     { label: "Жертва",                req: "Талант Sacrifice",                           testMod: 0,  ePR: 0, phenMod: 0,  talent: "Sacrifice", note: "Ритуал 1d5 мин: +1 эПР за каждый нечётный Успех Forbidden Lore (Warp) (вручную)." },
-  unholy:        { label: "Нечестивые Символы",     req: "Scholastic Lore (Occult) +0",                testMod: 0,  ePR: 0, phenMod: -20, note: "Символы на объекте/персонаже; штраф к броску Феноменов." },
+  unholy:        { label: "Нечестивые Символы",     req: "Scholastic Lore (Occult) +0",                testMod: -10, ePR: 0, phenMod: 0, note: "Символы на союзнике/объекте; −10 к психотесту (на объекте — −20, вручную). Манифестация через символы — 3 полных Хода." },
   familiar:      { label: "Псайбер-Фамильяр",       req: "связанный псайбер-фамильяр",                 testMod: 0,  ePR: 0, phenMod: 0,  note: "Дальность считается от фамильяра." },
   personal:      { label: "Личный Фокус",           req: "Scholastic Lore (Occult) +10",               testMod: 0,  ePR: 0, phenMod: 0,  note: "Личный фокус из материала псайкера; применим только к нему." },
-  choir:         { label: "Психический Хор",        req: "Forbidden Lore (Warp) +0",                   testMod: 0,  ePR: 0, phenMod: 0,  note: "Хормейстер: +1 к 6PR за каждого Хориста (см. правила)." },
+  choir:         { label: "Психический Хор",        req: "Forbidden Lore (Warp) +0",                   testMod: 0,  ePR: 0, phenMod: 0,  note: "Хормейстер: +1 к бPR за каждого Хориста (см. правила)." },
   runeFate:      { label: "Руна Судьбы",            req: "Руна Судьбы касается кожи (при бPR 6+ — привязана к ауре)", testMod: 0, ePR: 0, phenMod: 0,
                    runeMode: true, phenOnly66: true,
                    note: "Только Безопасный/Обычный режим; Феномен лишь на 66 в Обычном. Нельзя силы из Божественных Дисциплин и силы, манифестируемые броском на Порчу. Снижает цену действия манифестации/поддержания на 1 ступень (Полное→Полудействие→Свободное). Снижение до Свободного — только для первой психосилы в раунде." },
@@ -191,7 +191,7 @@ export function pathManifestAction(action, pathKey = "", subKeys = [], { firstIn
   const a = action || "half";
   const incantation = pathKey === "incantation"
     || (!!PSY_PATHS[pathKey]?.subPaths?.includes("incantation") && Array.isArray(subKeys) && subKeys.includes("incantation"));
-  if (incantation) return a === "half" ? "full" : a;
+  if (incantation) return a === "free" ? "half" : a === "half" ? "full" : a;
   if (pathKey === "runeFate") return a === "full" ? "half" : (a === "half" && firstInRound) ? "free" : a;
   return a;
 }

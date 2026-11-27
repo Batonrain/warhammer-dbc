@@ -19,7 +19,7 @@
     "range": "Неогранич.",
     "sustainable": true,
     "sustainCost": 1,
-    "sustainAction": "free",
+    "sustainAction": "full",
     "damage": "",
     "damageType": "energy",
     "penetration": 0,
