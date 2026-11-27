@@ -11,9 +11,13 @@
 //
 //  Что считает система:
 //   • Бег и Прыжок — кнопки отказывают (combat/movement-actions.mjs);
-//   • Натиск — не дальше Полного Движения (SPD×2), Бег на листе урезан до
-//     той же дальности (rules/character/movement.mjs, heavyBodyMovementCap) —
-//     у Гиганта именно так и выходит «не больше SPD×3 в Ход»;
+//   • Облитератор: Натиск — не дальше Полного Движения (SPD×2), Бег на листе
+//     урезан до той же дальности (rules/character/movement.mjs,
+//     heavyBodyMovementCap);
+//   • Гигант (книга, стр. 114): Натиск разрешён (SPD×3), но вся сумма
+//     движения за Ход — не больше SPD×3 (heavyBodyTurnCap ограничивает лимит
+//     пути rules/movement-path.mjs::grantMoveAllowance; телепорт в путь не
+//     входит и так);
 //   • броня — Облитератору нельзя надеть никакую, кроме поглощённой
 //     Самоперековыванием (метка Живого Арсенала на броне) — sheets/tabs/
 //     gear.mjs::equipItem; уже надетую на старых листах не снимаем;
@@ -27,8 +31,8 @@ import { itemHasName } from "./predicates.mjs";
 import { mutilatorActive, ARSENAL_FLAG } from "./obliterator-talents.mjs";
 
 export const HEAVY_BODIES = Object.freeze([
-  { names: ["Fleshmetal Body", "Тело Из Плотеметалла"], label: "Тело Из Плотеметалла", noArmour: true, mutilator: true },
-  { names: ["Lumbering Giant", "Громыхающий Гигант"], label: "Громыхающий Гигант", noArmour: false, mutilator: false }
+  { names: ["Fleshmetal Body", "Тело Из Плотеметалла"], label: "Тело Из Плотеметалла", noArmour: true, mutilator: true, cap: "move" },
+  { names: ["Lumbering Giant", "Громыхающий Гигант"], label: "Громыхающий Гигант", noArmour: false, mutilator: false, cap: "spd3" }
 ]);
 
 /** Черта тяжёлого тела у актора (первая найденная) или null. */
@@ -43,9 +47,22 @@ export function heavyBodyLimitsRun(actor) {
   return !!body && !(body.mutilator && mutilatorActive(actor));
 }
 
-/** Натиск и Бег — не дальше Полного Движения. */
-export function heavyBodyMovementCap({ halfMove, move, charge, run }) {
-  return { halfMove, move, charge: Math.min(charge, move), run: Math.min(run, move) };
+/**
+ * Дистанции листа под тяжёлым телом: Облитератор — Натиск и Бег не дальше
+ * Полного Движения; Гигант — ничто не дальше SPD×3 (Натиск целиком).
+ * Без тела (старый вызов) — как у Облитератора.
+ */
+export function heavyBodyMovementCap({ halfMove, move, charge, run }, body = null) {
+  const lim = body?.cap === "spd3" ? halfMove * 3 : move;
+  return { halfMove, move: Math.min(move, lim), charge: Math.min(charge, lim), run: Math.min(run, lim) };
+}
+
+/** Потолок суммы движения за Ход в метрах (Гигант — SPD×3) или null — нет. */
+export function heavyBodyTurnCap(actor) {
+  const body = heavyBodyOf(actor);
+  if (body?.cap !== "spd3") return null;
+  const spd = Number(actor?.system?.movement?.halfMove) || 0;
+  return spd > 0 ? spd * 3 : null;
 }
 
 /**

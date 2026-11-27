@@ -99,7 +99,9 @@ export const TALENT_MOVES = Object.freeze([
     moves: [{
       id: "leap", label: "Прыжок-телепорт к добыче (считается Натиском)", mode: "teleport",
       distance: { unlimited: true }, cost: { trophy: 1 }, needAp: 2,
-      condition: "Достойная трофея добыча (выцельте её) в пределах Unnatural Senses; нужен Трейт Mistwalker; достойна ли добыча — решает ГМ.",
+      // «телепортироваться Трейтом Mistwalker» — тот же «раз в Раунд», что у Туманоходца.
+      limit: { unit: "round", shareWith: "mistwalker.mist" },
+      condition: "Достойная трофея добыча (выцельте её) в пределах Unnatural Senses; нужен Трейт Mistwalker; достойна ли добыча — решает ГМ. Тратит «раз в Раунд» Туманоходца: в этом Раунде больше ни Прыжка, ни телепорта Туманоходца.",
       note: "Очко Трофеев списывается само; токен встаёт в базовый контакт с добычей; База «Натиск» выбрана — 2 ОД спишутся на броске атаки."
     }]
   },
@@ -197,4 +199,9 @@ export function talentMoveDegree(meters, halfMove) {
 }
 
 /** Ключ флага «раз в Раунд/бой» для Движения по Таланту. */
-export const talentMoveLimitKey = (defId, moveId) => `talentMove.${defId}.${moveId}`;
+/**
+ * Ключ счётчика «раз в …». limit.shareWith — общий счётчик с другим Движением («<defId>.<moveId>»):
+ * Туманный Прыжок телепортирует «Трейтом Mistwalker» и тратит его «раз в Раунд» (книга, #595/#596).
+ */
+export const talentMoveLimitKey = (defId, moveId, move = null) =>
+  move?.limit?.shareWith ? `talentMove.${move.limit.shareWith}` : `talentMove.${defId}.${moveId}`;

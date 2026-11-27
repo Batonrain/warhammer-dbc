@@ -6149,7 +6149,7 @@ export const CAPABILITIES = {
   },
   "trait.warpGifted": {
     label: "Врождённая психосила.",
-    source: "Warp Gifted / Одарённый Варпом", reader: "module/combat/warp-gifted.mjs::useWarpGifted (кнопка Черты: психосила, Характеристика теста W или другая по решению ГМа, подтверждение без Daemonic) → module/sheets/tabs/psychic.mjs::executePsychotest (opts.castChar, opts.warpGifted); rules/warp-gifted.mjs"
+    source: "Warp Gifted / Одарённый Варпом", reader: "module/combat/warp-gifted.mjs::useWarpGifted (кнопка Черты: психосила, Характеристика теста W или другая по решению ГМа, без Daemonic — отказ) → module/sheets/tabs/psychic.mjs::executePsychotest (opts.castChar, opts.warpGifted); rules/warp-gifted.mjs"
   },
   "trait.warpInstability": {
     label: "Может быть изгнан в Варп при уроне.",

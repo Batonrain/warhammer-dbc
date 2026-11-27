@@ -2,7 +2,8 @@
 // Одарённый Варпом (rules/warp-gifted.mjs): кнопка Черты — выбрать свою
 // психосилу и Характеристику теста (W по книге, другая — по решению ГМа) и
 // манифестировать её тестом Характеристика+5×X с PR X, без Феноменов.
-// Без Daemonic Черта не положена — кнопка спрашивает подтверждение.
+// Без Daemonic Черта не положена (книга: «Только персонажи с Трейтом Daemonic
+// могут иметь этот Трейт») — кнопка отказывает, без «всё равно» (#595/#596).
 
 import { esc } from "../helpers/utils.mjs";
 import { CHARACTERISTICS } from "../constants/characteristics.mjs";
@@ -11,6 +12,10 @@ import { warpGiftedRating, warpGiftedPowers, warpGiftedCastOpts, warpGiftedAllow
 
 export async function useWarpGifted(actor) {
   if (!actor) return false;
+  if (!warpGiftedAllowed(actor)) {
+    ui.notifications.warn(`${actor.name}: «Одарённый Варпом» работает только у персонажа с Трейтом Daemonic — по книге без него этой Черты быть не может.`);
+    return false;
+  }
   const x = warpGiftedRating(actor);
   if (!x) {
     ui.notifications.warn(`${actor.name}: у Черты «Одарённый Варпом» не задан рейтинг X — впишите его на листе Черты.`);
@@ -20,14 +25,6 @@ export async function useWarpGifted(actor) {
   if (!powers.length) {
     ui.notifications.warn(`${actor.name}: нет психосилы до PR${WARP_GIFTED_MAX_POWER_PR} — перетащите её на лист.`);
     return false;
-  }
-  if (!warpGiftedAllowed(actor)) {
-    const ok = await foundry.applications.api.DialogV2.confirm({
-      window: { title: "Одарённый Варпом" },
-      content: `<p>Черту «Одарённый Варпом» может иметь только персонаж с Трейтом Daemonic, а у «${esc(actor.name)}» его нет.</p><p>Манифестировать всё равно (решение ГМа)?</p>`,
-      rejectClose: false
-    });
-    if (!ok) return false;
   }
   const powerOpts = powers.map((p, i) => `<option value="${esc(p.id)}"${i === 0 ? " selected" : ""}>${esc(p.name)}</option>`).join("");
   const charOpts = WARP_GIFTED_CAST_CHARS.map(k =>

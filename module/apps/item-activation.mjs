@@ -12,10 +12,13 @@
 //    clearActivationsOnSceneEnd()               — «🎬 Новая сцена»/«⏻ Сессия»
 //      (apps/game-session.mjs); срочные (seconds) не трогает.
 //    clearExpiredActivations(worldTime)         — updateWorldTime (hooks.mjs):
-//      снять срочные активации, чей срок вышел.
+//      снять срочные активации, чей срок вышел; с продлением (renew) — вместо
+//      снятия карточка «Вернуться / Потратить …» (Боевая форма Вампира, #595).
+//    resolveActivationRenew(item, choice)       — кнопка этой карточки.
 // ════════════════════════════════════════════════════════════════════════
 
-import { ACTIVATED_FLAG, activationState, activationData, endsWithCombat, endsWithScene, activationExpired } from "../rules/item-activation.mjs";
+import { ACTIVATED_FLAG, activationState, activationData, endsWithCombat, endsWithScene, activationExpired,
+         activationExpiryAction } from "../rules/item-activation.mjs";
 import { combatOfActor } from "../combat/actor-combat.mjs";
 import { worldAndTokenActors } from "../migrations/unlinked-tokens.mjs";
 import { esc } from "../helpers/utils.mjs";
@@ -36,7 +39,7 @@ async function postCard(actor, title, text) {
  * Включить предмет до конца боя или сцены.
  * @returns {Promise<string|undefined>} строка — отказ (цена не списывается)
  */
-export async function activateItemUntil(item, { label = "", text = "", sceneOnly = false, seconds = 0 } = {}) {
+export async function activateItemUntil(item, { label = "", text = "", sceneOnly = false, seconds = 0, renew = null } = {}) {
   const actor = item?.actor ?? item?.parent ?? null;
   const name = label || item?.name || "Способность";
   if (!actor) return ui.notifications?.warn(`«${name}»: нет персонажа-владельца.`) || "нет владельца";
@@ -50,7 +53,8 @@ export async function activateItemUntil(item, { label = "", text = "", sceneOnly
   // sceneOnly — «до конца сцены» (Атраментар): конец боя активацию не снимает.
   const combat = sceneOnly || dur ? null : combatOfActor(actor);
   await item.setFlag(NS, ACTIVATED_FLAG, activationData({
-    combatId: combat?.started ? combat.id : "", at: now, until: dur ? now + dur : 0
+    combatId: combat?.started ? combat.id : "", at: now, until: dur ? now + dur : 0,
+    renew: renew ? { ...renew, seconds: dur } : null
   }));
   const term = dur
     ? `Действует ${Math.round(dur / 60)} мин. игрового времени (снимется само, когда «Летоисчисление» дойдёт до срока) или до возврата кнопкой.`
@@ -99,7 +103,53 @@ export async function clearActivationsOnSceneEnd() {
 export async function clearExpiredActivations(worldTime) {
   for (const actor of worldAndTokenActors()) {
     for (const item of activatedItems(actor)) {
-      if (activationExpired(activationState(item), worldTime)) await deactivateItem(item);
+      const state = activationState(item);
+      if (!activationExpired(state, worldTime)) continue;
+      const what = activationExpiryAction(state);
+      if (what === "deactivate") await deactivateItem(item);
+      else if (what === "offer") await offerActivationRenew(item, state);
     }
   }
+}
+
+/** Карточка выбора по сроку: «Вернуться» или «Потратить <цена>» (форма держится до выбора). */
+async function offerActivationRenew(item, state) {
+  const actor = item.actor ?? item.parent;
+  await item.setFlag(NS, ACTIVATED_FLAG, { ...state, pending: true });
+  if (!actor) return;
+  const price = state.renew.label || `${state.renew.amount}`;
+  const uuid = esc(item.uuid ?? "");
+  await ChatMessage.create(ChatMessage.applyRollMode({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="wh-roll-result">
+      <div class="roll-header">${esc(item.name)} — ${esc(actor.name)}</div>
+      <div class="roll-threshold">Срок вышел: нужно вернуться в обычную форму или потратить ещё ${esc(price)}. Пока выбора нет, форма держится.</div>
+      <div class="wh-crit-pills">
+        <button type="button" class="wh-activation-renew-btn" data-item-uuid="${uuid}" data-choice="back">↩ Вернуться</button>
+        <button type="button" class="wh-activation-renew-btn" data-item-uuid="${uuid}" data-choice="renew">Потратить ${esc(price)}</button>
+      </div>
+    </div>`
+  }, game.settings.get("core", "rollMode")));
+}
+
+/**
+ * Кнопка карточки продления. "back" — снять активацию; "renew" — списать цену
+ * и начать новый срок той же длины от текущего времени. Не хватило — форма
+ * остаётся, выбор ждёт (можно нажать «Вернуться»).
+ */
+export async function resolveActivationRenew(item, choice) {
+  const state = activationState(item);
+  if (!state?.pending || !state.renew) {
+    return ui.notifications?.warn(`«${item?.name ?? ""}»: выбор уже сделан.`);
+  }
+  if (choice === "back") return deactivateItem(item);
+  if (choice !== "renew") return;
+  const actor = item.actor ?? item.parent;
+  const { spendCapabilityCost } = await import("../combat/capability-cost.mjs");
+  if (!await spendCapabilityCost(actor, { pool: state.renew.pool, amount: state.renew.amount }, "Боевая форма — продление")) return;
+  const now = Number(game.time?.worldTime) || 0;
+  const seconds = Number(state.renew.seconds) || Math.max(0, Number(state.until) - Number(state.at));
+  // pending: false явно — setFlag в Foundry сливает объект, пропуск ключа его не снимет.
+  await item.setFlag(NS, ACTIVATED_FLAG, { ...state, pending: false, at: now, until: now + seconds });
+  if (actor) await postCard(actor, `${item.name} — ${actor.name}`, `Форма продлена ещё на ${Math.round(seconds / 60)} мин. игрового времени.`);
 }

@@ -3098,6 +3098,20 @@ export function registerHooks() {
     // поэтому в отличие от wh-wprop-apply-btn выше не нужен выбор токена.
     // Урон в Характеристики (крит-строка — у цели карточки, психосила — у
     // выделенного токена): combat/char-damage-button.mjs, task-174e/task-5820.
+    // Срок срочной активации с продлением (Боевая форма Вампира, #595):
+    // «Вернуться» / «Потратить 3 Жажды» — apps/item-activation.mjs.
+    html.querySelectorAll(".wh-activation-renew-btn").forEach(btn => {
+      btn.addEventListener("click", async (ev) => {
+        ev.preventDefault();
+        const ds = ev.currentTarget.dataset;
+        const item = await fromUuid(ds.itemUuid || "").catch(() => null);
+        if (!item) return ui.notifications.warn("Предмет не найден.");
+        if (!item.isOwner) return ui.notifications.warn("Выбор делает владелец персонажа или ГМ.");
+        const { resolveActivationRenew } = await import("./apps/item-activation.mjs");
+        await resolveActivationRenew(item, ds.choice);
+      });
+    });
+
     html.querySelectorAll(".wh-char-dmg-btn").forEach(btn => {
       if (btn.closest(".wh-dance-of-pain") && cardOnceUsed(message, "danceOfPainUsed")) btn.disabled = true;
       btn.addEventListener("click", async (ev) => {

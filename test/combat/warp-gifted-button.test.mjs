@@ -47,10 +47,17 @@ describe("Одарённый Варпом: Daemonic и Характеристи�
     expect(calls[0].opts).toMatchObject({ mPR: 2, castChar: "per", warpGifted: true });
   });
 
-  it("без Daemonic: спрашивает; «нет» — психотеста нет", async () => {
-    captured.confirmAnswer = false;
-    expect(await useWarpGifted(actor({ daemonic: false }))).toBe(false);
-    expect(captured.dialog?.content ?? "").toMatch(/Daemonic/);
+  // Книга: «Только персонажи с Трейтом Daemonic могут иметь этот Трейт» —
+  // жёсткий отказ, без «всё равно» (решение Сергея 27.11.2026, #595/#596).
+  it("без Daemonic: отказ без вопроса, психотеста нет", async () => {
+    captured.confirmAnswer = true;
+    captured.dialog = null;
+    const warns = [], orig = globalThis.ui.notifications.warn;
+    globalThis.ui.notifications.warn = m => warns.push(String(m));
+    try { expect(await useWarpGifted(actor({ daemonic: false }))).toBe(false); }
+    finally { globalThis.ui.notifications.warn = orig; }
+    expect(captured.dialog).toBeNull();
+    expect(warns.join(" ")).toMatch(/Daemonic/);
     expect(calls).toEqual([]);
   });
 });
