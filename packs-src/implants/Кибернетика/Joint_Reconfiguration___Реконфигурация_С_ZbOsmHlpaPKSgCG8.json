@@ -7,19 +7,14 @@
     "notes": "",
     "category": "cybernetic",
     "quality": "common",
-    "effect": "Бионические суставы: +10 A (макс. 1 Раунд перебросов выбраться из Захвата); двигается через узкие проходы. Poor.Q −15 vs −10; Good.Q −5 vs −10; Best.Q без штрафов.",
+    "effect": "Бионические суставы: +10 к A, но −10 к S и −5 к T; раз в Раунд переброс Уклонения или попытки выбраться из Захвата/пут по A; протискивается в проходы вдвое уже. Poor.Q −15 S, −10 T; Good.Q −5 S, −3 T; Best.Q без штрафов.",
     "installed": "",
     "linkedWeapon": "",
     "effects": {
       "charBonusStat": "",
       "charBonusValue": 0,
       "charBonuses": [],
-      "charValueBonuses": [
-        {
-          "stat": "ag",
-          "value": 10
-        }
-      ],
+      "charValueBonuses": [],
       "armourAll": 0,
       "apHead": 0,
       "apBody": 0,
@@ -48,54 +43,7 @@
   },
   "folder": "HeTDZy6ybZTzf4rM",
   "_id": "ZbOsmHlpaPKSgCG8",
-  "effects": [
-    {
-      "name": "Joint Reconfiguration / Реконфигурация Суставов (перенесено)",
-      "system": {
-        "changes": [
-          {
-            "key": "system.characteristics.ag.totalFx",
-            "type": "add",
-            "value": 10,
-            "phase": "initial",
-            "priority": 0
-          }
-        ]
-      },
-      "_id": "5Y6gdUPSG0dltu6C",
-      "img": "systems/warhammer-dbc/assets/item-icons/implant.svg",
-      "type": "base",
-      "disabled": false,
-      "start": null,
-      "duration": {
-        "value": null,
-        "units": "seconds",
-        "expiry": null,
-        "expired": false
-      },
-      "description": "",
-      "origin": null,
-      "tint": "#ffffff",
-      "transfer": true,
-      "statuses": [],
-      "showIcon": 1,
-      "folder": null,
-      "sort": 0,
-      "flags": {},
-      "_stats": {
-        "coreVersion": "14.365",
-        "systemId": "warhammer-dbc",
-        "systemVersion": "0.1.0",
-        "createdTime": 1786122014972,
-        "modifiedTime": 1786122014972,
-        "lastModifiedBy": "4Q6l1C4FQOMQVofr",
-        "compendiumSource": null,
-        "duplicateSource": null,
-        "exportSource": null
-      },
-      "_key": "!items.effects!ZbOsmHlpaPKSgCG8.5Y6gdUPSG0dltu6C"
-    }
-  ],
+  "effects": [],
   "sort": 0,
   "ownership": {
     "default": 0,
@@ -103,7 +51,133 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "mechanics": [
+        {
+          "id": "jointReconfGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "jointAg0000001",
+              "kind": "characteristic",
+              "group": null,
+              "charKey": "ag",
+              "field": "total",
+              "op": "add",
+              "value": 10,
+              "label": "Реконфигурация Суставов: +10 к A"
+            },
+            {
+              "id": "jointComS00001",
+              "kind": "characteristic",
+              "group": null,
+              "charKey": "s",
+              "field": "total",
+              "op": "subtract",
+              "value": 10,
+              "label": "Реконфигурация Суставов: −10 к S",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "common"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "jointComT00001",
+              "kind": "characteristic",
+              "group": null,
+              "charKey": "t",
+              "field": "total",
+              "op": "subtract",
+              "value": 5,
+              "label": "Реконфигурация Суставов: −5 к T",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "common"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "jointPoorS0001",
+              "kind": "characteristic",
+              "group": null,
+              "charKey": "s",
+              "field": "total",
+              "op": "subtract",
+              "value": 15,
+              "label": "Реконфигурация Суставов (Poor.Q): −15 к S",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "poor"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "jointPoorT0001",
+              "kind": "characteristic",
+              "group": null,
+              "charKey": "t",
+              "field": "total",
+              "op": "subtract",
+              "value": 10,
+              "label": "Реконфигурация Суставов (Poor.Q): −10 к T",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "poor"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "jointGoodS0001",
+              "kind": "characteristic",
+              "group": null,
+              "charKey": "s",
+              "field": "total",
+              "op": "subtract",
+              "value": 5,
+              "label": "Реконфигурация Суставов (Good.Q): −5 к S",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "good"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "jointGoodT0001",
+              "kind": "characteristic",
+              "group": null,
+              "charKey": "t",
+              "field": "total",
+              "op": "subtract",
+              "value": 3,
+              "label": "Реконфигурация Суставов (Good.Q): −3 к T",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "good"
+                ],
+                "negateQuality": false
+              }
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

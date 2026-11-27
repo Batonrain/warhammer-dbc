@@ -11,7 +11,7 @@
     "weight": 0,
     "availability": 3,
     "quality": "common",
-    "duration": "1d10",
+    "duration": "10",
     "effect": "1d10 Раундов: Trait Regeneration (5) — в конце каждого Хода прекращает Кровотечение и лечит раны.",
     "afterEffect": "",
     "afterEffectDice": "",
@@ -99,7 +99,8 @@
       "charDamageStat": "",
       "charDamageAmount": 0
     },
-    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Эликсиры» стр. 284)"
+    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Эликсиры» стр. 284)",
+    "durationUnit": "rounds"
   },
   "folder": "QwXR2r5BwSg9Txjm",
   "_id": "ka73erWCqeFIPaqN",

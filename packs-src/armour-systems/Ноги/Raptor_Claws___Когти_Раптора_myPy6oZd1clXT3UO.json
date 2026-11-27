@@ -5,7 +5,7 @@
   "folder": "dkSLGHWWgFKBAlrr",
   "system": {
     "description": "Когти вместо сабатонов: атака ногами (Хв. Ног) 1d10+4 R, Pen 2, Reinforced, Tearing; хват ногами/атаки в Борьбе. Любой ландшафт Трудный пешком, но Трудный — обычный при взлёте/приземлении; +20 Карабканье. Только для обычной силовой брони.",
-    "notes": "Встроенное оружие (атака ногами) — не эффект схемы armorMod; +20 Карабканье не смоделировано: нет отдельного ключа Навыка «Карабканье» в реестре (Acrobatics/Athletics — не точное совпадение, не гадаю).",
+    "notes": "Механизировано (сверка core, пачка 4): +20 на тесты Карабканья — запись Конструктора, сама. Не смоделировано: атака ногами (встроенное оружие) и Трудный ландшафт пешком.",
     "category": "powerSystem",
     "modGroup": "legs",
     "requirement": "Установка: Tech-Use+0 или Trade (Armourer)+20 (если не с бронёй).",
@@ -38,7 +38,28 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "raptorClimbGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "raptorClimb0001",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "climbing",
+              "value": 20,
+              "modValueMode": "flat",
+              "modAuto": true,
+              "label": "Когти Раптора: +20 Карабканье"
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

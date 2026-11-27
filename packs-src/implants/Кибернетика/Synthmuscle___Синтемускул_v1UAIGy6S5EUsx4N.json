@@ -7,18 +7,13 @@
     "notes": "",
     "category": "cybernetic",
     "quality": "common",
-    "effect": "Электрофибры в мышцы: Trait Unnatural S (4). Poor.Q боль, нельзя выбрать мышцу; Good.Q −1 Ag; Best.Q без штрафа Ag.",
+    "effect": "Электрофибры в мышцы: Trait Unnatural S (2). Poor.Q: можно не использовать, но за каждый час использования 1 Усталости; Good.Q: Unnatural S (4) и −10 к A; Best.Q: как Good.Q, без штрафа к A.",
     "installed": "",
     "linkedWeapon": "",
     "effects": {
       "charBonusStat": "",
       "charBonusValue": 0,
-      "charBonuses": [
-        {
-          "stat": "s",
-          "value": 2
-        }
-      ],
+      "charBonuses": [],
       "charValueBonuses": [],
       "armourAll": 0,
       "apHead": 0,
@@ -48,54 +43,7 @@
   },
   "folder": "HeTDZy6ybZTzf4rM",
   "_id": "v1UAIGy6S5EUsx4N",
-  "effects": [
-    {
-      "name": "Synthmuscle / Синтемускул (перенесено)",
-      "img": "systems/warhammer-dbc/assets/item-icons/implant.svg",
-      "disabled": true,
-      "system": {
-        "changes": [
-          {
-            "key": "system.characteristics.s.bonusFx",
-            "type": "add",
-            "value": 2,
-            "phase": "initial",
-            "priority": 0
-          }
-        ]
-      },
-      "_id": "d5YLWOMJdq2kmyEg",
-      "type": "base",
-      "start": null,
-      "duration": {
-        "value": null,
-        "units": "seconds",
-        "expiry": null,
-        "expired": false
-      },
-      "description": "",
-      "origin": null,
-      "tint": "#ffffff",
-      "transfer": true,
-      "statuses": [],
-      "showIcon": 1,
-      "folder": null,
-      "sort": 0,
-      "flags": {},
-      "_stats": {
-        "coreVersion": "14.365",
-        "systemId": "warhammer-dbc",
-        "systemVersion": "0.1.0",
-        "createdTime": 1786993505765,
-        "modifiedTime": 1786993505765,
-        "lastModifiedBy": "4Q6l1C4FQOMQVofr",
-        "compendiumSource": null,
-        "duplicateSource": null,
-        "exportSource": null
-      },
-      "_key": "!items.effects!v1UAIGy6S5EUsx4N.d5YLWOMJdq2kmyEg"
-    }
-  ],
+  "effects": [],
   "sort": 0,
   "ownership": {
     "default": 0,
@@ -103,7 +51,62 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "mechanics": [
+        {
+          "id": "synthmuscleGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "synthUnS000001",
+              "kind": "characteristic",
+              "group": null,
+              "charKey": "s",
+              "field": "bonus",
+              "op": "add",
+              "value": 2,
+              "label": "Синтемышцы: Unnatural S (2)"
+            },
+            {
+              "id": "synthGoodUnS001",
+              "kind": "characteristic",
+              "group": null,
+              "charKey": "s",
+              "field": "bonus",
+              "op": "add",
+              "value": 2,
+              "label": "Синтемышцы (Good.Q/Best.Q): Unnatural S до (4)",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "good",
+                  "best"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "synthGoodAg0001",
+              "kind": "characteristic",
+              "group": null,
+              "charKey": "ag",
+              "field": "total",
+              "op": "subtract",
+              "value": 10,
+              "label": "Синтемышцы (Good.Q): −10 к A",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "good"
+                ],
+                "negateQuality": false
+              }
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

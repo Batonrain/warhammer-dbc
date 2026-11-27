@@ -11,7 +11,7 @@
     "weight": 0,
     "availability": -2,
     "quality": "common",
-    "duration": "",
+    "duration": "1",
     "effect": "Лёгкое успокоение: +5 к сопротивлению Запугиванию/Подавлению/Страху на 1 час.",
     "afterEffect": "",
     "afterEffectDice": "",
@@ -102,7 +102,9 @@
       "charDamageStat": "",
       "charDamageAmount": 0
     },
-    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 280)"
+    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 280)",
+    "durationUnit": "hours",
+    "testMods": "fear=5; suppression=5"
   },
   "folder": "9yEMAbbNXEXq8KDs",
   "_id": "NtPwpZyebEJvdt4o",

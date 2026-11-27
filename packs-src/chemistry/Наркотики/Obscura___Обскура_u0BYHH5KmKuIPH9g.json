@@ -46,10 +46,10 @@
       "s": 0,
       "t": 0,
       "ag": 0,
-      "int": -10,
-      "per": -10,
-      "wp": -10,
-      "fel": -10
+      "int": 0,
+      "per": 0,
+      "wp": 0,
+      "fel": 0
     },
     "specialEffects": {
       "removesBleedingLevels": 0,
@@ -99,7 +99,11 @@
       "charDamageStat": "",
       "charDamageAmount": 0
     },
-    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 280)"
+    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 280)",
+    "durationUnit": "minutes",
+    "afterEffectTestMods": "basedon:int,basedon:per,basedon:wp,basedon:fel=-10",
+    "afterEffectDuration": "1d5",
+    "afterEffectDurationUnit": "hours"
   },
   "folder": "9yEMAbbNXEXq8KDs",
   "_id": "u0BYHH5KmKuIPH9g",

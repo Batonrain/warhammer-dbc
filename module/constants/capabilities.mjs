@@ -8152,6 +8152,11 @@ export const CAPABILITIES = {
     source: "Trait: From Beyond / Не От Мира Сего",
     reader: "module/rules/mind-immunity.mjs mindImmunityBlocksPower() — module/hooks.mjs (гейт «Тест Сопротивления», спрашивает «пустить силу?»)"
   },
+  "soak.bodyTbPlusOne": {
+    label: "+1 к T.b в расчёте поглощения урона торсом (не к значению T)",
+    source: "Implant: Bionic Heart / Бионическое Сердце (Good.Q и Best.Q)",
+    reader: "module/combat/damage.mjs::applyDamageToActor — tb += 1 при попадании в торс"
+  },
   "poison.immune": {
     label: "Иммунитет к ядам: Toxic не травит (ни теста, ни Отравления, ни урона), яды-препараты не действуют",
     source: "Abominable Physiology / Изуверская Физиология (Нага)",

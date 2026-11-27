@@ -159,6 +159,8 @@ describe("источники по умолчанию", () => {
                 "daemonInevitability",
                 // darkApostle (Тёмный Апостол, Sahara 1-54b9) — Литания Слаанеш: +30 на Командование Апостола.
                 "darkApostle", "devourerOfKnowledge", "dreadnought",
+                // drugActive (сверка core, пачка 4) — «+X на тесты» действующего препарата.
+                "drugActive",
                 // drugWithdrawal (wdbc-gyqf2, 25.10.2026) — штраф зависимого наркотика, пока доза просрочена.
                 "drugWithdrawal",
                 // eliteMech2 (21.11.2026) — пачка элитных архетипов mech2 (rules/mech2-sources.mjs).

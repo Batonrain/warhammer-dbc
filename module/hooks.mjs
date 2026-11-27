@@ -177,6 +177,7 @@ import { planFleshmetalRegen, FLESHMETAL_CAPABILITY, FLESHMETAL_FLAG }
 import { hasRuleFlag as hasFleshmetalFlag } from "./rules/flags.mjs";
 import { ALCHEM_MONSTER, mustRerollSuccess } from "./rules/replicant.mjs";
 import { poisonImmunitySource } from "./apps/naga-traits.mjs";
+import { drugRoundTick } from "./combat/drug-expiry.mjs";
 import { recalcAllAdvanceCosts } from "./sheets/tabs/advance.mjs";
 import { absorbPainDamage } from "./sheets/tabs/pain.mjs";
 import { liftDivineProtection, wakeDivineProtected } from "./sheets/tabs/death.mjs";
@@ -5722,6 +5723,7 @@ function _attachFateContextMenu(message, html) {
         if (combatant.actor) await clearExpiredTempGrants(combatant.actor, { worldTime: game.time.worldTime, combat });
       return;
     }
+    const drugTicked = new Set();
     for (const combatant of combat.combatants ?? []) {
       if (combatant.actor) await clearExpiredTempGrants(combatant.actor, { worldTime: game.time.worldTime, combat });
       // Око Вызова (wdbc-1rno): в бою срок меряется РАУНДАМИ — боевой Раунд
@@ -5738,6 +5740,13 @@ function _attachFateContextMenu(message, html) {
       // Контроль чужого токена (wdbc-ux8a) — "round"-длительность меряется
       // живым Раундом того же боя, тот же такт, что temp-grant выше.
       if (combatant.actor) await sweepExpiredControl(combatant.actor, { worldTime: game.time.worldTime, combat });
+      // Препараты со сроком в Раундах (сверка core, пачка 4): Раунд worldTime не
+      // двигает, поэтому их срок в бою считает этот такт (combat/drug-expiry.mjs).
+      // Один актор с двумя токенами в бою — один такт.
+      if (combatant.actor && !drugTicked.has(combatant.actor.uuid)) {
+        drugTicked.add(combatant.actor.uuid);
+        await drugRoundTick(combatant.actor);
+      }
     }
   });
   // Культивация (Мейстер): пациент теряет Аблативные Раны Вируса Жизни — +1 Культивации, вклад сжимается.

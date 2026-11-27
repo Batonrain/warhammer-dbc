@@ -13,11 +13,11 @@
     "quality": "common",
     "duration": "60",
     "effect": "1 час: +30 на тесты A и P; +10 к Инициативе. При непоглощённом уроне — тест T+0 или своё действие на агрессию.",
-    "afterEffect": "Наносит 1d10 урона в P.",
+    "afterEffect": "Попадание со свойством Toxic (2), считающееся пробившим броню; Отравление от него идёт часами, а не Раундами.",
     "afterEffectDice": "",
     "afterEffectCharDamage": {
-      "stat": "per",
-      "formula": "1d10"
+      "stat": "",
+      "formula": ""
     },
     "hasAfterEffect": true,
     "addiction": {
@@ -34,9 +34,9 @@
       "bs": 0,
       "s": 0,
       "t": 0,
-      "ag": 30,
+      "ag": 0,
       "int": 0,
-      "per": 30,
+      "per": 0,
       "wp": 0,
       "fel": 0
     },
@@ -99,7 +99,9 @@
       "charDamageStat": "",
       "charDamageAmount": 0
     },
-    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 281)"
+    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 281)",
+    "durationUnit": "minutes",
+    "testMods": "basedon:ag=30; basedon:per=30; initiative=10"
   },
   "folder": "9yEMAbbNXEXq8KDs",
   "_id": "VJc8zoWBzxfaLpeC",

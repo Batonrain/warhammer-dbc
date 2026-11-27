@@ -49,7 +49,7 @@
       "ag": 0,
       "int": 0,
       "per": 0,
-      "wp": -20,
+      "wp": 0,
       "fel": 0
     },
     "specialEffects": {
@@ -100,7 +100,11 @@
       "charDamageStat": "",
       "charDamageAmount": 0
     },
-    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 283)"
+    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 283)",
+    "durationUnit": "minutes",
+    "afterEffectTestMods": "basedon:wp=-20",
+    "afterEffectDuration": "1",
+    "afterEffectDurationUnit": "hours"
   },
   "folder": "9yEMAbbNXEXq8KDs",
   "_id": "cTSITE3KqwW2hGkc",

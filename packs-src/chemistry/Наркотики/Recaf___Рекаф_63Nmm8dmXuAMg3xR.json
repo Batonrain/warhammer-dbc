@@ -11,8 +11,8 @@
     "weight": 0,
     "availability": -4,
     "quality": "common",
-    "duration": "",
-    "effect": "8 часов: штраф Усталости с −10 до −5; игнор штрафов нехватки сна; −10 vs наркотики/Усталость; +10 vs одержимость/психоз.",
+    "duration": "8",
+    "effect": "8 часов: штраф Усталости −5 вместо −10, игнор штрафов нехватки сна; −10 на тесты против ядов и наркотиков и на тесты W (кроме психотестов и встречных против одержимости и психосил).",
     "afterEffect": "",
     "afterEffectDice": "",
     "afterEffectCharDamage": {
@@ -102,7 +102,9 @@
       "charDamageStat": "",
       "charDamageAmount": 0
     },
-    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 280)"
+    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 280)",
+    "durationUnit": "hours",
+    "testMods": "poison=-10; basedon:wp=-10"
   },
   "folder": "9yEMAbbNXEXq8KDs",
   "_id": "63Nmm8dmXuAMg3xR",

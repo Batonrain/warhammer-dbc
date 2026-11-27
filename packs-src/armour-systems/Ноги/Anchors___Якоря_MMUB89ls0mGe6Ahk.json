@@ -5,7 +5,7 @@
   "folder": "dkSLGHWWgFKBAlrr",
   "system": {
     "description": "Якоря в подошвах: на твёрдой поверхности своб. действием выпустить/втянуть. Выпущены: нельзя двигаться/сдвинуть, всегда надёжная опора; +50 на Карабканье (но дистанция вдвое).",
-    "notes": "+50 Карабканье не смоделировано: условно (якоря выпущены, своё действие на переключение) и та же неточность ключа Навыка «Карабканье», что у Когтей Раптора.",
+    "notes": "Механизировано (сверка core, пачка 4): +50 на Карабканье — галочка в окне теста Карабканья, когда якоря выпущены. Дистанцию вдвое и «нельзя сдвинуть» отыгрывает ГМ.",
     "category": "powerSystem",
     "modGroup": "legs",
     "requirement": "Установка: Tech-Use+0 или Trade (Armourer)+20 (если не с бронёй).",
@@ -38,7 +38,28 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "anchorsClimGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "anchorsClimb001",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "climbing",
+              "value": 50,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Якоря выпущены: +50 Карабканье (дистанция вдвое)"
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

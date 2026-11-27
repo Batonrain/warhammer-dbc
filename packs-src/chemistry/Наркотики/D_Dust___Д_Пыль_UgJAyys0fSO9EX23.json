@@ -99,7 +99,8 @@
       "charDamageStat": "",
       "charDamageAmount": 0
     },
-    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 284)"
+    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 284)",
+    "durationUnit": "rounds"
   },
   "folder": "9yEMAbbNXEXq8KDs",
   "_id": "UgJAyys0fSO9EX23",

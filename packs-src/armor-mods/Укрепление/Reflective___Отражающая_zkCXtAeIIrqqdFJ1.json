@@ -5,7 +5,7 @@
   "folder": "3S2DLJENpK7spDrg",
   "system": {
     "description": "Зеркальная поверхность: +3 AP против E(Ls) и −15 на Stealth. Не работает, если броня в грязи/крови.",
-    "notes": "Механизировано (wdbc-q0q8): +3 AP против E(Ls) — эффект system.absorption.vsSubtype.laser. НЕ механизировано: −15 Stealth (у Модификаций брони нет общего поля скилл-мода, в отличие от Свойств брони) и условие «не работает в грязи/крови» (нет состояния «грязная/окровавленная броня») — решает ГМ.",
+    "notes": "Механизировано (wdbc-q0q8): +3 AP против E(Ls) — эффект system.absorption.vsSubtype.laser. −15 на Stealth — запись Конструктора (сверка core, пачка 4). Условие «не работает в грязи/крови» решает ГМ.",
     "category": "armor",
     "modGroup": "reinforcement",
     "requirement": "Любая. Установка: Tech-Use+0 или Trade (Armourer)+20 (если не с бронёй).",
@@ -88,7 +88,26 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "mechanics": [
+        {
+          "id": "reflectSteaGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "reflectStealth1",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "value": -15,
+              "modValueMode": "flat",
+              "modAuto": true,
+              "label": "Отражающая: −15 на Stealth",
+              "skillKey": "stealth"
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

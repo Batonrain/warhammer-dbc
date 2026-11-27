@@ -103,7 +103,9 @@
       "charDamageStat": "",
       "charDamageAmount": 0
     },
-    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 283)"
+    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 283)",
+    "durationUnit": "minutes",
+    "testMods": "skill:charm,skill:command,skill:deceive,skill:inquiry,skill:interrogate=-10"
   },
   "folder": "9yEMAbbNXEXq8KDs",
   "_id": "JNd60Tp0sWWRV84K",

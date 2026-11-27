@@ -13,7 +13,7 @@
     "quality": "common",
     "duration": "2*Per.b",
     "effect": "2×P.b Ходов: Unnatural Senses (P.b) (+30), +1 Реакция. Союзники вне радиуса — Linguistics+20, чтобы разобрать речь.",
-    "afterEffect": "1d5 Усталость; до 4 Провалов на ментальные тесты в течение времени.",
+    "afterEffect": "Теряет слух, нюх и осязание на 2d5 Раундов.",
     "afterEffectDice": "",
     "afterEffectCharDamage": {
       "stat": "",
@@ -36,7 +36,7 @@
       "t": 0,
       "ag": 0,
       "int": 0,
-      "per": 30,
+      "per": 0,
       "wp": 0,
       "fel": 0
     },
@@ -99,7 +99,11 @@
       "charDamageStat": "",
       "charDamageAmount": 0
     },
-    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 281)"
+    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 281)",
+    "durationUnit": "rounds",
+    "testMods": "basedon:per=30",
+    "afterEffectDuration": "2d5",
+    "afterEffectDurationUnit": "rounds"
   },
   "folder": "9yEMAbbNXEXq8KDs",
   "_id": "1eA7MaQFUi0PQNXw",

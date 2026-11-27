@@ -49,6 +49,8 @@ import { conditionApplyFields } from "../sheets/tabs/conditions.mjs";
 import { conditionLevelField } from "../constants/conditions.mjs";
 import { isFrontArcHit, resolveAttackerToken } from "./facing.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
+/** Бионическое Сердце Good.Q/Best.Q: +1 T.b поглощения торсом (constants/capabilities.mjs). */
+export const BODY_TB_BONUS_CAPABILITY = "soak.bodyTbPlusOne";
 import { BONELESS_CAP, bonelessDamage, isFractureCrit } from "../rules/boneless.mjs";
 import { hasPugilistTalent, rollingWithPunchesBonus } from "../rules/pugilist-talents.mjs";
 import { hardenedSoulSoakBonus, hasResilienceTalent, trueGritDamage, HUNKER_DOWN_FLAG } from "../rules/resilience-talents.mjs";
@@ -1200,6 +1202,10 @@ export async function applyDamageToActor(actor, damageData) {
       tb -= Math.min(felling, Math.max(0, unnaturalT));
       tb  = Math.max(0, tb);
     }
+    // Бионическое Сердце Good.Q/Best.Q (книга, стр. 259): «+1 к T.b в расчёте
+    // поглощения урона торсом» — только торс и только T.b, не значение T
+    // (сверка core, пачка 4; раньше имплант давал +1 к T любого Качества).
+    if (armorKey === "body" && hasRuleFlag(actor, BODY_TB_BONUS_CAPABILITY)) tb += 1;
     // Пестигор Плакальщик: T.b ×2 в течение 1 Раунда после применения (wdbc-gao07).
     tb = mournerTb(actor, tb);
     // Daemonic (X): психосилы, Force/Sanctified/Warp Weapon, Демоническое и

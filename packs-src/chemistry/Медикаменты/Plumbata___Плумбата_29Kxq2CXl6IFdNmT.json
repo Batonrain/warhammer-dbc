@@ -99,7 +99,9 @@
       "charDamageStat": "",
       "charDamageAmount": 0
     },
-    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Медикаменты» стр. 279)"
+    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Медикаменты» стр. 279)",
+    "afterEffectDuration": "1d5",
+    "afterEffectDurationUnit": "hours"
   },
   "_id": "29Kxq2CXl6IFdNmT",
   "effects": [],

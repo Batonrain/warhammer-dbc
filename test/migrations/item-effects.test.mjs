@@ -843,7 +843,7 @@ describe("предметы packs-src", () => {
 // packs-src, здесь таблица осталась источником переноса для розданных копий.
 describe("перенос числовой росписи имплантов", () => {
   it("имплант, чьё число жило только в коде, получает эффект", async () => {
-    const item = itemDoc({ type: "implant", name: "Synthmuscle / Синтемускул" });
+    const item = itemDoc({ type: "implant", name: "Sicarian EFM / Сикарианские ЭФМ" });
 
     expect(await migrateItemEffects(item)).toBe(true);
 

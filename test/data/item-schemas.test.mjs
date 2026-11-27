@@ -298,6 +298,9 @@ const TYPES = {
       stored: false,
       quality: "common", duration: "", gameMinutes: 0, effect: "", afterEffect: "",
       afterEffectDice: "", afterEffectCharDamage: { stat: "", formula: "" },
+      // Сроки в единицах книги и «+X на тесты» (сверка core, пачка 4).
+      durationUnit: "", afterEffectDuration: "", afterEffectDurationUnit: "",
+      testMods: "", afterEffectTestMods: "",
       hasAfterEffect: false,
       addiction: {
         hasAddiction: false, isAddicted: false, minDose: 0, testChar: "t",

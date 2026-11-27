@@ -36,6 +36,7 @@ import { PATRON_RULES } from "./library/patronage.mjs";
 import { BEASTMAN_SHAMAN_RULES } from "./library/beastman-shaman.mjs";
 import { addictionPenaltyRules } from "./addiction.mjs";
 import { withdrawalRulesOf } from "./drug-withdrawal.mjs";
+import { drugTestModRules } from "./drug-effects.mjs";
 import { SYNESTHESIA_RULES } from "./library/synesthesia.mjs";
 import { TARGET_SOCIAL_TALENT_RULES } from "./library/target-social-talents.mjs";
 import { situationalRules } from "./situational.mjs";
@@ -337,6 +338,11 @@ registerRuleSource("addiction", a => addictionPenaltyRules(a));
 // константы календаря), поэтому круга через sources.mjs не замыкает.
 registerRuleSource("drugWithdrawal", a =>
   withdrawalRulesOf(a, (typeof game !== "undefined" ? game.time?.worldTime : null) ?? 0));
+
+// Действующий препарат «+X на тесты» (сверка core, пачка 4): Потрошитель «+30 на
+// все тесты A и P (не бонус к самим Характеристикам)», пост-эффект Мортиса «–20
+// на все тесты W». Не правка Характеристики — Бонусы (A.b, T.b) не меняются.
+registerRuleSource("drugActive", a => drugTestModRules(a?.items));
 
 // Монозависимый (Черта Миньона): ломка без субстанции — −10 ко всем тестам,
 // когда вышел срок 1d10+W.b дней, и ещё −5 за каждый следующий день

@@ -99,7 +99,8 @@
       "charDamageStat": "",
       "charDamageAmount": 0
     },
-    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 282)"
+    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 282)",
+    "durationUnit": "hours"
   },
   "folder": "9yEMAbbNXEXq8KDs",
   "_id": "9PmiI3TorewKz1AL",
