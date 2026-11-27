@@ -19,11 +19,14 @@
     "availability": 4,
     "weight": 190,
     "properties": [
-      "gorget"
+      "gorget",
+      "hard",
+      "heavy",
+      "sealed"
     ],
     "strengthBonus": 20,
     "wpBonus": 0,
-    "special": "Бронированный горжет частично защищает голову.",
+    "special": "Бронированный горжет частично защищает голову. Встроены модификации Thermal, Foam Sealant, Thrusters и Cooler, когитатор Good.Q.",
     "isRig": true,
     "rig": {
       "comfort": "normal",
@@ -129,6 +132,20 @@
   "flags": {
     "warhammer-dbc": {
       "mechanics": [
+        {
+          "id": "PwrArmCoolerGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "PwrArmCoolerEnt1",
+              "kind": "burningGrace",
+              "when": {
+                "negate": false,
+                "conditions": []
+              }
+            }
+          ]
+        },
         {
           "id": "rgwfM8Ms8YZ82EAACJ",
           "operator": "AND",

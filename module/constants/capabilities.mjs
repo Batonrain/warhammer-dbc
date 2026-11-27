@@ -2108,7 +2108,7 @@ export const CAPABILITIES = {
   // ── Пилот
   "pilot.core.aceOperator": {
     label: "Персонаж может потратить Очко Бесчестия, чтобы уменьшить число Провалов на вождение техники на A.b, потенциально превращая Провал в Успех,",
-    source: "Ace Operator / Ас Оператор", reader: "module/combat/ace-operator.mjs::aceOperatorButtonHtml/useAceOperator ← combat/vehicle.mjs (Вираж, Трудный Ландшафт)"
+    source: "Ace Operator / Ас Оператор", reader: "module/combat/ace-operator.mjs::aceOperatorButtonHtml/useAceOperator ← combat/vehicle.mjs (Вираж, Трудный Ландшафт, встречный Вираж против Тарана — обе стороны)"
   },
   "pilot.core.dive": {
     label: "Находясь на Высокой высоте, пилот может вместо Виража спуститься на Приземную высоту и избежать всех атак по нему,",
@@ -3930,7 +3930,7 @@ export const CAPABILITIES = {
   },
   "elite.talantyAstartes.poveliteliNochi.theLongNightmare": {
     label: "Когда ГМ посылает персонажу пророческий сон с его смертью, он может пройти тест W+20 и при Успехе растянуть сон на 2 часа за каждый Успех,",
-    source: "The Long Nightmare / Долгий Кошмар", reader: ""
+    source: "The Long Nightmare / Долгий Кошмар", reader: "packs-src Долгий Кошмар: kind:\"script\" → combat/trait-test.mjs::rollTraitTest (W+20, часы сна = 2×Успехи на карточке)"
   },
   // ── Таланты_одержимых\Дары___Движение — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite.talantyOderzhimyh.daryDvizhenie.beastLegs": {

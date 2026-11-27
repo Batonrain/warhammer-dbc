@@ -18,10 +18,14 @@
     "quality": "common",
     "availability": 2,
     "weight": 200,
-    "properties": [],
+    "properties": [
+      "hard",
+      "heavy",
+      "sealed"
+    ],
     "strengthBonus": 20,
     "wpBonus": 0,
-    "special": "Автоматика +5 вместо +10. Тесты на ремонт и обслуживание получают +30.",
+    "special": "Автоматика +5 вместо +10. Тесты на ремонт и обслуживание получают +30. Встроены модификации Thermal, Foam Sealant, Thrusters и Cooler, когитатор Good.Q.",
     "isRig": true,
     "rig": {
       "comfort": "normal",
@@ -121,7 +125,26 @@
     "default": 0,
     "TcTwVVgsrGiUR4X7": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "PwrArmCoolerGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "PwrArmCoolerEnt1",
+              "kind": "burningGrace",
+              "when": {
+                "negate": false,
+                "conditions": []
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

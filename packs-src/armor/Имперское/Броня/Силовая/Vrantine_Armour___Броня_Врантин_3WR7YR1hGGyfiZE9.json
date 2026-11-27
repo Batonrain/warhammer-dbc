@@ -18,10 +18,14 @@
     "quality": "common",
     "availability": 5,
     "weight": 35,
-    "properties": [],
+    "properties": [
+      "hard",
+      "heavy",
+      "sealed"
+    ],
     "strengthBonus": 15,
     "wpBonus": 0,
-    "special": "Латы Сестёр Тишины. Не увеличивает Размер, нет штрафа. Снять/надеть 15/5 мин. Выключенная — обычная Max.A 35. Включённая: +20 К; полудействием вкл/выкл поле Парии (аура до 1 м). Иммунна к Haywire; Поддерживаемый Источник Питания; нельзя ставить др. системы в ранец.",
+    "special": "Латы Сестёр Тишины. Не увеличивает Размер, нет штрафа. Снять/надеть 15/5 мин. Выключенная — обычная Max.A 35. Включённая: +20 К; полудействием вкл/выкл поле Парии (аура до 1 м). Иммунна к Haywire; Поддерживаемый Источник Питания; нельзя ставить др. системы в ранец. Встроены модификации Thermal, Foam Sealant, Thrusters и Cooler, когитатор Good.Q.",
     "isRig": true,
     "rig": {
       "comfort": "normal",
@@ -121,7 +125,26 @@
     "default": 0,
     "TcTwVVgsrGiUR4X7": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "PwrArmCoolerGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "PwrArmCoolerEnt1",
+              "kind": "burningGrace",
+              "when": {
+                "negate": false,
+                "conditions": []
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

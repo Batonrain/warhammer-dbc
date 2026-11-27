@@ -9,7 +9,8 @@ import { isDendriteShield, testudoMountBlock, DENDRITE_SHIELD_FLAG } from "../..
 import { _reloadWeapon } from "../../combat/reload.mjs";
 import { _toggleShield, _rollShieldActivation, _repairShield } from "../../combat/shield.mjs";
 import { on, esc } from "../../helpers/utils.mjs";
-import { canEquipInHands, handsOccupied, getHeldHand, setHeldHand, isWristMounted } from "../../rules/hands.mjs";
+import { canEquipInHands, handsOccupied, getHeldHand, setHeldHand, isWristMounted, weaponHandsRequired } from "../../rules/hands.mjs";
+import { terminatorWeaponBan } from "../../rules/terminator-armour.mjs";
 import { heavyBodyArmourBan } from "../../rules/heavy-body.mjs";
 import { brokenChainsArmourBan } from "../../rules/wild-psyker-talents.mjs";
 import { rollInfoguard as _rollInfoguard } from "../../apps/infoguard.mjs";
@@ -76,6 +77,11 @@ export async function equipItem(item, equipped) {
     ui.notifications?.warn(`${item.name}: не хватает рук (свободно ${free} из ${max}) — сначала снимите что-то с рук.`);
     return;
   }
+  // Терминаторская броня (стр. 235): в руках — только совместимое оружие. Только НОВОЕ взятие
+  // и только то, что занимает руки (встроенное/наплечное/наручное не ограничено).
+  const weaponBan = equipped && item.type === "weapon" && item.parent && !item.system.equipped
+    && weaponHandsRequired(item, item.parent) > 0 ? terminatorWeaponBan(item.parent, item) : "";
+  if (weaponBan) { ui.notifications?.warn(`${item.name}: ${weaponBan}`); return; }
   // Тяжёлое тело (rules/heavy-body.mjs): Облитератор брони не носит — только НОВОЕ надевание.
   // Порванные Цепи (Дикий Псайкер, rules/wild-psyker-talents.mjs): без жёсткой и силовой брони.
   const armourBan = equipped && item.parent

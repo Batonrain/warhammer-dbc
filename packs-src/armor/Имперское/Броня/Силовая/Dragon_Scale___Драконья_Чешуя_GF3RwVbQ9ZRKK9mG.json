@@ -18,10 +18,14 @@
     "quality": "common",
     "availability": 2,
     "weight": 65,
-    "properties": [],
+    "properties": [
+      "hard",
+      "heavy",
+      "sealed"
+    ],
     "strengthBonus": 20,
     "wpBonus": 0,
-    "special": "Древняя силовая броня Механикум. Носят только персонажи с Имплантами Механикум (питается от Катушки Потенции, без батареи). Даёт Трейт Nimble (10), не подавляет Трейты, совместима с имплантами/мутациями.",
+    "special": "Древняя силовая броня Механикум. Носят только персонажи с Имплантами Механикум (питается от Катушки Потенции, без батареи). Даёт Трейт Nimble (10), не подавляет Трейты, совместима с имплантами/мутациями. Встроены модификации Thermal, Foam Sealant, Thrusters и Cooler, когитатор Good.Q.",
     "isRig": true,
     "rig": {
       "comfort": "normal",
@@ -124,6 +128,20 @@
   "flags": {
     "warhammer-dbc": {
       "mechanics": [
+        {
+          "id": "PwrArmCoolerGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "PwrArmCoolerEnt1",
+              "kind": "burningGrace",
+              "when": {
+                "negate": false,
+                "conditions": []
+              }
+            }
+          ]
+        },
         {
           "id": "rgGF3RwVbQ9ZRKK9mG",
           "operator": "AND",

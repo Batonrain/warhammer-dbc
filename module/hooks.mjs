@@ -4075,7 +4075,10 @@ export function registerHooks() {
 
     // Ас Оператор (combat/ace-operator.mjs): −A.b Провалов вождения за Очко Бесчестия, раз на карточку.
     html.querySelectorAll(".wh-ace-operator-btn").forEach(btn => {
-      if (cardOnceUsed(message, "aceOperatorUsed")) btn.disabled = true;
+      // Встречный Вираж против Тарана: метка у каждой стороны своя (combat/ace-operator.mjs::aceOperatorOnceKey).
+      const onceKey = btn.dataset.kind !== "swerveRam" ? "aceOperatorUsed"
+        : (btn.dataset.side === "ram" ? "aceOperatorUsedRam" : "aceOperatorUsedSwerve");
+      if (cardOnceUsed(message, onceKey)) btn.disabled = true;
       btn.addEventListener("click", async ev => {
         ev.preventDefault();
         const el = ev.currentTarget;

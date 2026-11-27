@@ -20,10 +20,14 @@
     "quality": "common",
     "availability": 5,
     "weight": 800,
-    "properties": [],
+    "properties": [
+      "hard",
+      "heavy",
+      "sealed"
+    ],
     "strengthBonus": 30,
     "wpBonus": 0,
-    "special": "Серые Рыцари. Сверхброня. Второй профиль AP: 3/5/4/4. +10 аблативных Ран. Штраф −15 к Ловкости. Щит-дефлектор как Mk III/Mk IV. AP против Варп-Оружия; +30 на встречные тесты против психосил и демонической одержимости. Иммунитет к Демоническому Присутствию + Трейт Fear (2); только трофей.",
+    "special": "Серые Рыцари. Сверхброня. Второй профиль AP: 3/5/4/4. +10 аблативных Ран. Штраф −15 к Ловкости. Щит-дефлектор как Mk III/Mk IV. AP против Варп-Оружия; +30 на встречные тесты против психосил и демонической одержимости. Иммунитет к Демоническому Присутствию + Трейт Fear (2); только трофей. Встроены модификации Thermal, Foam Sealant, Thrusters и Cooler, когитатор Good.Q.",
     "isRig": true,
     "rig": {
       "comfort": "normal",
@@ -217,6 +221,20 @@
                 "conditions": []
               },
               "poolTarget": "ablativeWounds"
+            }
+          ]
+        },
+        {
+          "id": "PwrArmCoolerGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "PwrArmCoolerEnt1",
+              "kind": "burningGrace",
+              "when": {
+                "negate": false,
+                "conditions": []
+              }
             }
           ]
         },

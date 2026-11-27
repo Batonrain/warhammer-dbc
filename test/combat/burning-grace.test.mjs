@@ -267,3 +267,26 @@ describe("processConditionTurnEnd: Cooler/Морозное Сердце гаси
     expect(actor.system.wounds.value).toBeLessThan(5);
   });
 });
+
+// wdbc-x1nz.4: у силовой брони корбука Охладитель встроен (стр. 233) — запись
+// kind:"burningGrace" лежит на самой броне, без отдельной модификации.
+describe("встроенный Охладитель силовой брони", () => {
+  function powerArmour({ equipped = true, active = true } = {}) {
+    return {
+      name: "Mk VII Aquila / Мк VII Аквила", type: "armor",
+      system: { equipped, active, armorType: "power", body: 10 },
+      flags: { "warhammer-dbc": { mechanics: burningGraceMechanics } },
+      getFlag(scope, key) { return this.flags?.[scope]?.[key]; }
+    };
+  }
+  it("надетая включённая броня — источник способности", () => {
+    const a = powerArmour();
+    expect(burningGraceSourceItem(makeActor({ items: [a] }))).toBe(a);
+  });
+  it("выключенная броня — системы не работают", () => {
+    expect(burningGraceSourceItem(makeActor({ items: [powerArmour({ active: false })] }))).toBeNull();
+  });
+  it("снятая броня — нет", () => {
+    expect(burningGraceSourceItem(makeActor({ items: [powerArmour({ equipped: false })] }))).toBeNull();
+  });
+});

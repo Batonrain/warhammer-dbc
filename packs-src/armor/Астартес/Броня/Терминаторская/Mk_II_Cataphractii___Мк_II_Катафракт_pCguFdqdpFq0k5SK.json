@@ -21,11 +21,14 @@
     "availability": 4,
     "weight": 1200,
     "properties": [
-      "gorget"
+      "gorget",
+      "hard",
+      "heavy",
+      "sealed"
     ],
     "strengthBonus": 30,
     "wpBonus": 0,
-    "special": "Сверхброня. Второй профиль AP: 3/5/5/5. +10 аблативных Ран. Штраф −25 к Ловкости. Нельзя Бежать, обзор 120°. Неперегружаемый щит-купол 1–50.",
+    "special": "Сверхброня. Второй профиль AP: 3/5/5/5. +10 аблативных Ран. Штраф −25 к Ловкости. Нельзя Бежать, обзор 120°. Неперегружаемый щит-купол 1–50. Встроены модификации Thermal, Foam Sealant, Thrusters и Cooler, когитатор Good.Q.",
     "isRig": true,
     "rig": {
       "comfort": "normal",
@@ -229,6 +232,20 @@
                 "conditions": []
               },
               "poolTarget": "ablativeWounds"
+            }
+          ]
+        },
+        {
+          "id": "PwrArmCoolerGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "PwrArmCoolerEnt1",
+              "kind": "burningGrace",
+              "when": {
+                "negate": false,
+                "conditions": []
+              }
             }
           ]
         },

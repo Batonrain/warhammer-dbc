@@ -444,6 +444,10 @@ export function burningGraceSourceItem(actor) {
   }
   for (const armor of actor?.items ?? []) {
     if (armor.type !== "armor" || !armor.system?.equipped) continue;
+    // Силовая броня корбука (стр. 233): «Броня имеет модификации Thermal, Foam Sealant,
+    // Thrusters и Cooler» — встроенный Охладитель записан прямо на броне (wdbc-x1nz.4).
+    // Выключенная броня (active === false) «все её системы выключаются» — не действует.
+    if (armor.system?.active !== false && _hasMechKind(armor, "burningGrace")) return armor;
     for (const mod of getInstalledArmorMods(actor, armor)) {
       if (_hasMechKind(mod, "burningGrace")) return mod;
     }

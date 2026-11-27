@@ -3,12 +3,15 @@
 // уменьшить число Провалов на вождение техники на A.b, потенциально превращая Провал в Успех, но не
 // больше 1 Успеха.» Кнопка на проваленных карточках Виража и Трудного Ландшафта (combat/vehicle.mjs):
 // Очко платит водитель, раз на карточку; новая карточка пересчитывает последствия.
+// Встречный Вираж против Тарана (584-a-b): кнопка у каждой стороны, чей Operate провален, — у водителя
+// Виража и у водителя таранящей машины; новая карточка заново сравнивает стороны (resolveOpposed).
 
 import { esc, _degWord } from "../helpers/utils.mjs";
 import { postTestCard, outcomeHtml } from "../helpers/test-card.mjs";
 import { runCardOnce } from "./card-once.mjs";
 import { actorHasInfamyPoint, actorInfamyPath, spendFromInfamyPool } from "../apps/infamy-points.mjs";
 import { hasItemNamed } from "../rules/req-atom.mjs";
+import { resolveOpposed } from "../rules/test-kind.mjs";
 
 /** Одно Очко Бесчестия общей точкой пула (временный запас первым, Пустота Парии запрещает). */
 async function spendInfamyPoint(actor, what) {
@@ -27,14 +30,55 @@ export function aceOperatorLeft(failures, agilityBonus) {
   return Math.max(0, (Number(failures) || 0) - Math.max(0, Number(agilityBonus) || 0));
 }
 
-/** Кнопка для проваленной карточки вождения. kind: "terrain" | "swerve". */
-export function aceOperatorButtonHtml(driver, vehicle, { kind, failures, hits = 1, walker = false } = {}) {
+/** Сторона теста вождения по броску и Порогу: {success, deg}. */
+export function driveSide(rv, threshold) {
+  const r = Number(rv) || 0, t = Number(threshold) || 0;
+  const success = r <= t;
+  return { success, deg: Math.floor(Math.abs(t - r) / 10) + 1, threshold: t };
+}
+
+/** Сторона после Аса Оператора: Провалов меньше на A.b; ноль — Успех на 1 Успех. */
+export function aceOperatorSide(side, agilityBonus) {
+  if (side.success) return side;
+  const left = aceOperatorLeft(side.deg, agilityBonus);
+  return left === 0 ? { ...side, success: true, deg: 1 } : { ...side, deg: left };
+}
+
+/**
+ * Встречный Вираж против Тарана после Аса Оператора одной из сторон.
+ * side — "swerve" (водитель Виража) или "ram" (водитель таранящей машины).
+ * @returns {{swerve:object, ram:object, swerveWins:boolean}}
+ */
+export function aceOperatorRamContest({ mineRv, mineTh, ramRv, ramTh }, side, agilityBonus) {
+  let swerve = driveSide(mineRv, mineTh), ram = driveSide(ramRv, ramTh);
+  if (side === "swerve") swerve = aceOperatorSide(swerve, agilityBonus);
+  else ram = aceOperatorSide(ram, agilityBonus);
+  const res = resolveOpposed(swerve, ram);
+  return { swerve, ram, swerveWins: swerve.success && res.winner === "mine" };
+}
+
+/**
+ * Кнопка для проваленной карточки вождения. kind: "terrain" | "swerve" | "swerveRam".
+ * Для swerveRam: side ("swerve"/"ram"), mine/ram — {rv, threshold} обеих сторон, target — машина,
+ * совершавшая Вираж (у кнопки таранящего vehicle — сам таран).
+ */
+export function aceOperatorButtonHtml(driver, vehicle, { kind, failures, hits = 1, walker = false, side = "", mine = null, ram = null, target = null } = {}) {
   if (!driver || !vehicle || !(failures > 0) || !hasAceOperator(driver)) return "";
   const ab = Number(driver.system?.characteristics?.ag?.bonus) || 0;
+  const contest = kind === "swerveRam"
+    ? ` data-side="${side}" data-mine-rv="${mine?.rv}" data-mine-th="${mine?.threshold}" data-ram-rv="${ram?.rv}" data-ram-th="${ram?.threshold}" data-target-uuid="${esc(target?.uuid ?? vehicle.uuid)}"`
+    : "";
+  const who = kind === "swerveRam" ? (side === "ram" ? ` (таранящий: ${esc(driver.name)})` : ` (Вираж: ${esc(driver.name)})`) : "";
   return `<div class="roll-defense-section"><button type="button" class="wh-ace-operator-btn"
     data-driver-uuid="${esc(driver.uuid)}" data-vehicle-uuid="${esc(vehicle.uuid)}" data-kind="${kind}"
-    data-failures="${failures}" data-hits="${hits}" data-walker="${walker ? 1 : 0}"
-    title="Потратить Очко Бесчестия: Провалов меньше на A.b (${ab}), не больше 1 Успеха">⚜ Ас Оператор: Очко Бесчестия → −${ab} Провалов</button></div>`;
+    data-failures="${failures}" data-hits="${hits}" data-walker="${walker ? 1 : 0}"${contest}
+    title="Потратить Очко Бесчестия: Провалов меньше на A.b (${ab}), не больше 1 Успеха">⚜ Ас Оператор${who}: Очко Бесчестия → −${ab} Провалов</button></div>`;
+}
+
+/** Метка «уже использован» на карточке: во встречном с Тараном — своя у каждой стороны. */
+export function aceOperatorOnceKey(ds) {
+  if (ds?.kind !== "swerveRam") return "aceOperatorUsed";
+  return ds.side === "ram" ? "aceOperatorUsedRam" : "aceOperatorUsedSwerve";
 }
 
 export async function useAceOperator(message, ds) {
@@ -42,14 +86,26 @@ export async function useAceOperator(message, ds) {
   const vehicle = await fromUuid(ds.vehicleUuid).catch(() => null);
   if (!driver || !vehicle) return ui.notifications.warn("⚠️ Водитель или машина не найдены.");
   if (!driver.isOwner && !game.user.isGM) return ui.notifications.warn("⚠️ Тратить Очко может только владелец водителя.");
-  return runCardOnce(message, "aceOperatorUsed", async () => {
+  const onceKey = aceOperatorOnceKey(ds);
+  return runCardOnce(message, onceKey, async () => {
     if (!(await spendInfamyPoint(driver, "Ас Оператор"))) return false;
     const failures = Number(ds.failures) || 0;
     const ab = Number(driver.system?.characteristics?.ag?.bonus) || 0;
     const left = aceOperatorLeft(failures, ab);
     const head = `Ас Оператор (${esc(driver.name)}): Провалов ${failures} − A.b ${ab}`;
     let outcome, sections = [];
-    if (ds.kind === "swerve") {
+    if (ds.kind === "swerveRam") {
+      const { swerve, ram, swerveWins } = aceOperatorRamContest(
+        { mineRv: ds.mineRv, mineTh: ds.mineTh, ramRv: ds.ramRv, ramTh: ds.ramTh }, ds.side, ab);
+      const mineSide = ds.side === "ram" ? ram : swerve;
+      const sideText = mineSide.success
+        ? `${head} — Успех, 1 Успех.`
+        : `${head} — всё ещё Провал, ${mineSide.deg} ${_degWord(mineSide.deg)}.`;
+      const score = `Вираж: ${swerve.success ? "Успех" : "Провал"} ${swerve.deg} ${_degWord(swerve.deg)}; `
+        + `Таран: ${ram.success ? "Успех" : "Провал"} ${ram.deg} ${_degWord(ram.deg)}.`;
+      outcome = outcomeHtml(ds.side === "ram" ? !swerveWins : swerveWins,
+        `${sideText} ${score} ${swerveWins ? "Вираж выигрывает встречный — Таран мимо." : "Таран попадает."}`);
+    } else if (ds.kind === "swerve") {
       outcome = left === 0
         ? outcomeHtml(true, `${head} — Вираж удался, 1 Успех: снимает одно попадание.`)
         : outcomeHtml(false, `${head} — всё ещё Провал, ${left} ${_degWord(left)}.`);

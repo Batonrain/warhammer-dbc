@@ -18,10 +18,14 @@
     "quality": "common",
     "availability": 3,
     "weight": 35,
-    "properties": [],
+    "properties": [
+      "hard",
+      "heavy",
+      "sealed"
+    ],
     "strengthBonus": 10,
     "wpBonus": 0,
-    "special": "Адепта Сороритас. +4 к S.b в расчёте подъёмного веса. Не увеличивает Размер, нет штрафа. Снять/надеть 15/5 мин. Выключенная — обычная броня с Max.A 50.",
+    "special": "Адепта Сороритас. +4 к S.b в расчёте подъёмного веса. Не увеличивает Размер, нет штрафа. Снять/надеть 15/5 мин. Выключенная — обычная броня с Max.A 50. Встроены модификации Thermal, Foam Sealant, Thrusters и Cooler, когитатор Good.Q.",
     "isRig": true,
     "rig": {
       "comfort": "normal",
@@ -124,6 +128,20 @@
   "flags": {
     "warhammer-dbc": {
       "mechanics": [
+        {
+          "id": "PwrArmCoolerGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "PwrArmCoolerEnt1",
+              "kind": "burningGrace",
+              "when": {
+                "negate": false,
+                "conditions": []
+              }
+            }
+          ]
+        },
         {
           "id": "rgulWLfkBgrYXzJuXW",
           "operator": "AND",

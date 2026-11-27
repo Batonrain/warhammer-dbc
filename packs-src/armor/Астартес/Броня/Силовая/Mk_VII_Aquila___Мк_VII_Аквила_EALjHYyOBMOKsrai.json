@@ -18,10 +18,14 @@
     "quality": "common",
     "availability": 3,
     "weight": 180,
-    "properties": [],
+    "properties": [
+      "hard",
+      "heavy",
+      "sealed"
+    ],
     "strengthBonus": 20,
     "wpBonus": 0,
-    "special": "Финальная модель Ереси: системы Mk IV + упрощённое производство, мономолекулярные заклёпки. Основная модель Лоялистов в 41-м тыс.; у Хаоса — с грабежом/трофеями, заменяет Mk V.",
+    "special": "Финальная модель Ереси: системы Mk IV + упрощённое производство, мономолекулярные заклёпки. Основная модель Лоялистов в 41-м тыс.; у Хаоса — с грабежом/трофеями, заменяет Mk V. Встроены модификации Thermal, Foam Sealant, Thrusters и Cooler, когитатор Good.Q.",
     "isRig": true,
     "rig": {
       "comfort": "normal",
@@ -124,6 +128,20 @@
   "flags": {
     "warhammer-dbc": {
       "mechanics": [
+        {
+          "id": "PwrArmCoolerGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "PwrArmCoolerEnt1",
+              "kind": "burningGrace",
+              "when": {
+                "negate": false,
+                "conditions": []
+              }
+            }
+          ]
+        },
         {
           "id": "rgEALjHYyOBMOKsrai",
           "operator": "AND",

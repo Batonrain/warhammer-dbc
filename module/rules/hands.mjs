@@ -30,6 +30,7 @@ import { runtForbidsOneHand } from "./runt.mjs";
 import { ironGardenHandsDiscount, ironGardenSharesHand } from "./iron-garden.mjs";
 import { livingArsenalOneHand, isShoulderWeapon } from "./obliterator-talents.mjs";
 import { precisionTelekinesisArms } from "./telekinetic-blades.mjs";
+import { equippedTerminatorArmour } from "./terminator-armour.mjs";
 
 const NS = "warhammer-dbc";
 const BASE_HANDS = 2;
@@ -185,7 +186,7 @@ export function weaponHandsRequired(item, actor = item?.parent) {
   if (isShoulderWeapon(item)) return 0;
   const auto = effectiveAuto(item, actor);
   if (auto.independent || auto.wrist || auto.digital) return 0;
-  if (sys.weaponClass === "melee") return MELEE_GRIP_HANDS[currentMeleeGrip(item)] ?? 1;
+  if (sys.weaponClass === "melee") return terminatorOneHand(actor, MELEE_GRIP_HANDS[currentMeleeGrip(item)] ?? 1);
   // Стационарное: класс решает РАНЬШЕ данных (wdbc-7utm). У станкового хват
   // «2р» описывает, как за него берутся, а не сколько рук оно отнимает у
   // бюджета — оружие стоит на станке. Пока поле grips было пустым, сюда
@@ -194,8 +195,17 @@ export function weaponHandsRequired(item, actor = item?.parent) {
   // и запас расходятся намеренно.
   if (sys.weaponClass === "stationary") return RANGED_CLASS_HANDS.stationary;
   const gripHands = effectiveRangedGripHands(item, actor, auto);
-  if (gripHands != null) return gripHands;
-  return RANGED_CLASS_HANDS[sys.weaponClass] ?? 1;
+  if (gripHands != null) return terminatorOneHand(actor, gripHands);
+  return terminatorOneHand(actor, RANGED_CLASS_HANDS[sys.weaponClass] ?? 1);
+}
+
+/**
+ * Терминаторская броня (корбук, стр. 235): «Может использовать двуручное оружие
+ * одной рукой как двумя» — в бюджете рук двуручное занимает одну руку, а хват и
+ * профиль атаки остаются двуручными (штрафов одноручного хвата нет).
+ */
+function terminatorOneHand(actor, hands) {
+  return hands === 2 && equippedTerminatorArmour(actor) ? 1 : hands;
 }
 
 /** Рука предмета (left/right/null) — heldHand, с фолбэком на старые флаги. */

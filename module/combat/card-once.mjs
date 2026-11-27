@@ -25,6 +25,8 @@ export const CARD_ONCE_FLAGS = [
   "horrorSplitDone",
   // Бастион против Тарана, Ас Оператор, Избавление Аркхана (остаток Талантов, 20.11.2026).
   "ramBastionUsed", "aceOperatorUsed", "arkhanUsed",
+  // Ас Оператор во встречном Вираже против Тарана — своя метка у каждой стороны (Sahara 584-a-b).
+  "aceOperatorUsedRam", "aceOperatorUsedSwerve",
   "tipOfSpearUsed", "mistSaviorSwapped", "infamyFailSuccessUsed", "attackRerolled", "legionSurgeryUsed",
   // Повелитель Червей: поддержание Роя за Ход решено (combat/worm-master.mjs, Sahara 584-1d5-r).
   "wormUpkeepDone",

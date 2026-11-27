@@ -20,10 +20,14 @@
     "quality": "common",
     "availability": 4,
     "weight": 1000,
-    "properties": [],
+    "properties": [
+      "hard",
+      "heavy",
+      "sealed"
+    ],
     "strengthBonus": 30,
     "wpBonus": 0,
-    "special": "Сверхброня. Второй профиль AP: 3/5/4/4. +10 аблативных Ран. Штраф −20 к Ловкости. Обзор 180°. Неперегружаемый щит-дефлектор 1–35. Есть уменьшенная мортальная версия (400 кг, R 5).",
+    "special": "Сверхброня. Второй профиль AP: 3/5/4/4. +10 аблативных Ран. Штраф −20 к Ловкости. Обзор 180°. Неперегружаемый щит-дефлектор 1–35. Есть уменьшенная мортальная версия (400 кг, R 5). Встроены модификации Thermal, Foam Sealant, Thrusters и Cooler, когитатор Good.Q.",
     "isRig": true,
     "rig": {
       "comfort": "normal",
@@ -217,6 +221,20 @@
                 "conditions": []
               },
               "poolTarget": "ablativeWounds"
+            }
+          ]
+        },
+        {
+          "id": "PwrArmCoolerGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "PwrArmCoolerEnt1",
+              "kind": "burningGrace",
+              "when": {
+                "negate": false,
+                "conditions": []
+              }
             }
           ]
         },

@@ -36,8 +36,9 @@ export function traitTestLabel(char, mod = 0) {
  * @param {number} [o.mod=0]       поправка теста из текста Черты
  * @param {string} [o.icon]
  * @param {string} [o.title]       что за тест («Зверь: встреча с опасностью»)
- * @param {string} [o.success]     исход при Успехе — текст для карточки
- * @param {string} [o.failure]     исход при Провале — текст для карточки
+ * @param {string|function(number):string} [o.success] исход при Успехе — текст для карточки
+ *                                 (или функция от числа Успехов)
+ * @param {string|function(number):string} [o.failure] исход при Провале — то же
  * @returns {Promise<{success:boolean, deg:number, threshold:number, rv:number}>}
  */
 export async function rollTraitTest(actor, { char = "wp", mod = 0, icon = "🎲", title = "", success = "", failure = "" } = {}) {
@@ -49,9 +50,13 @@ export async function rollTraitTest(actor, { char = "wp", mod = 0, icon = "🎲"
   const rv = roll.total;
   const { success: ok, deg } = testOutcome(rv, threshold);
   const label = traitTestLabel(char, m);
+  // Исход может зависеть от числа Успехов («2 часа за каждый Успех», Долгий Кошмар) — тогда
+  // success/failure передаются функцией от Степеней, чтобы игрок не умножал сам.
+  const say = (t) => (typeof t === "function" ? t(deg) : t);
+  const sText = say(success), fText = say(failure);
   const outcomeText = ok
-    ? `<span class="roll-success">Успех — ${deg} ${_degWord(deg)}${success ? `. ${esc(success)}` : ""}</span>`
-    : `<span class="roll-failure">Провал — ${deg} ${_degWord(deg)}${failure ? `. ${esc(failure)}` : ""}</span>`;
+    ? `<span class="roll-success">Успех — ${deg} ${_degWord(deg)}${sText ? `. ${esc(sText)}` : ""}</span>`
+    : `<span class="roll-failure">Провал — ${deg} ${_degWord(deg)}${fText ? `. ${esc(fText)}` : ""}</span>`;
   await postTestCard(actor, {
     icon, title: `${esc(title || "Тест")} — ${esc(actor?.name ?? "")}`,
     threshold: rollStatLine({ label, base, parts: [m ? `${m > 0 ? "+" : ""}${m}` : null, ...rm.parts], threshold, rv }),

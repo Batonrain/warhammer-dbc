@@ -20,8 +20,9 @@
 //  Тесты Acrobatics в такой броне проваливаются без броска — правило
 //  core.terminatorNoAcrobatics (rules/library/core.mjs).
 //  Прыжок запрещён в окне Прыжка и при вставании (combat/movement-actions.mjs).
-//  Честно НЕ покрыто: ограничение набора оружия в руках (его система не
-//  проверяет вовсе, поэтому и «любое оружие» Черты снимать нечего).
+//  Набор оружия в руках — terminatorWeaponBan (внизу файла, гейт взятия в
+//  sheets/tabs/gear.mjs::equipItem); «двуручное одной рукой как двумя» —
+//  rules/hands.mjs::weaponHandsRequired.
 //
 //  Черта опознаётся по имени ИЛИ по записи Конструктора kind:"capability"
 //  прямо на предмете — без hasRuleFlag: эти функции зовёт пересчёт листа, а
@@ -93,4 +94,37 @@ export function terminatorDodgeVerdict(actor) {
     return { blocked: false, penalty: GRACEFUL_GIANT_DODGE_PENALTY, note: "Изящный Гигант −10" };
   }
   return { blocked: true, penalty: 0, reason: "Терминаторская броня не позволяет Уклоняться" };
+}
+
+// ── Оружие в руках (wdbc-hdibp, 584-43ee) ──────────────────────────────────
+// Корбук, стр. 235: «Может использовать в руках только: Combi-Bolter, Storm
+// Bolter, Plasma Blaster, Volkite Charger, Reaper Autocannon, Rotor Cannon,
+// Soulreaper Cannon, Assault Cannon, Storm Shield, Силовое и Психосиловое
+// оружие». Изящный Гигант снимает ограничение («может использовать любое
+// оружие, а не ограниченный набор совместимого»). Силовое/Психосиловое — по
+// типу оружия (weaponType "power"/"psychic"), остальное — по английской
+// половине имени, как и сама броня (у предметов нет признака совместимости).
+export const TERMINATOR_HAND_WEAPONS = ["Combi-Bolter", "Storm Bolter", "Plasma Blaster",
+  "Volkite Charger", "Reaper Autocannon", "Rotor Cannon", "Soulreaper Cannon", "Assault Cannon", "Storm Shield"];
+const TERMINATOR_HAND_TYPES = new Set(["power", "psychic"]);
+
+/** Годится ли оружие в руки Терминатора (без учёта Черты). */
+export function isTerminatorHandWeapon(item) {
+  if (item?.type !== "weapon") return true;
+  if (TERMINATOR_HAND_TYPES.has(item.system?.weaponType)) return true;
+  const en = String(item.name ?? "").split(" / ")[0].trim().toLowerCase();
+  return TERMINATOR_HAND_WEAPONS.some(n => en === n.toLowerCase() || en.startsWith(`${n.toLowerCase()} (`));
+}
+
+/**
+ * Причина отказа взять оружие в руки ("" — можно). Проверяет только оружие,
+ * которое занимает руки (решает вызывающий — sheets/tabs/gear.mjs::equipItem):
+ * встроенное, наплечное и наручное этим правилом не ограничены.
+ */
+export function terminatorWeaponBan(actor, item) {
+  if (item?.type !== "weapon" || !equippedTerminatorArmour(actor) || hasGracefulGiant(actor)) return "";
+  if (isTerminatorHandWeapon(item)) return "";
+  return "в Терминаторской броне в руках можно держать только Комби-Болтер, Шторм Болтер, Плазменный Бластер, "
+    + "Волькитовый Разрядник, Автопушку Жнец, Роторную Пушку, Пушку Жнец Душ, Штурмовую Пушку, Штормовой Щит, "
+    + "силовое и психосиловое оружие (стр. 235; Черта «Изящный Гигант» снимает ограничение).";
 }
