@@ -91,24 +91,51 @@ def src_zip(path):
 
 
 def src_docx(path):
-    """[(метка, текст)] — абзацы и таблицы docx одним куском."""
-    import docx
-    d = docx.Document(path)
-    buf = []
-    for p in d.paragraphs:
-        buf.append(p.text)
-    # Объединённая ячейка возвращается python-docx на каждую покрытую
-    # позицию — без отсева её текст размножается и даёт ложные «дыры».
-    for t in d.tables:
-        seen = set()
-        for row in t.rows:
-            for c in row.cells:
-                key = id(c._tc)
-                if key in seen:
-                    continue
-                seen.add(key)
-                buf.append(c.text)
-    return [(os.path.basename(path), "\n".join(buf))]
+    """[(метка, текст)] — все абзацы docx по порядку документа.
+
+    Абзацы берутся прямо из word/document.xml, включая абзацы ВНУТРИ таблиц и
+    вложенных таблиц: python-docx отдаёт через d.tables только верхний
+    уровень, а корбук прячет в таблицы-в-таблицах целые разделы (мутации,
+    Дары, Уровни Бесчестия) — их текст терялся, и сверка в обратную сторону
+    (JSON → исходник) показывала ложные «лишние» куски. Порядок документа
+    заодно держит таблицы на месте, а не в хвосте файла."""
+    with zipfile.ZipFile(path) as z:
+        xml = z.read("word/document.xml").decode("utf-8", "replace")
+    # Надписи (textbox) вложены прямо в абзац: стопка абзацев, а не regex
+    # «от <w:p> до </w:p>» — иначе хвост внешнего абзаца после надписи
+    # теряется. Запасная копия надписи (mc:Fallback, VML) пропускается.
+    xml = re.sub(r"(?s)<mc:Fallback>.*?</mc:Fallback>", "", xml)
+    paras, stack = [], []
+    for m in re.finditer(r"(?s)<w:p[ >/]|</w:p>|<w:(?:tab|br|cr)\b[^>]*/>|<w:t(?:\s[^>]*)?>(.*?)</w:t>", xml):
+        tok = m.group(0)
+        if tok.startswith("<w:p"):
+            if not tok.endswith("/"):
+                stack.append([])
+        elif tok == "</w:p>":
+            if stack:
+                paras.append("".join(stack.pop()))
+        elif stack:
+            stack[-1].append(m.group(1) if m.group(1) is not None else " ")
+    return [(os.path.basename(path), docx_unhyphen(unescape("\n".join(paras))))]
+
+
+DOCX_BREAK = re.compile(r"([А-Яа-яЁёA-Za-z]+)-[ \t]*\n?[ \t]*([а-яёa-z]+)")
+
+
+def docx_unhyphen(text):
+    """Склеить переносы вёрстки, запечённые в .docx («Чер-нокнижник»).
+
+    DoomBC_*.docx (вернулись вместо PDF 27.11.2026) несут переносы строк
+    колонок прямо в тексте рана, без перевода строки — HYPHEN из src_pdf их не
+    видит, и каждый абзац с переносом числится «дырой» (на корбуке так
+    набегало ~2600 ложных слов). Склеиваем «а-б», только если слитное «аб»
+    встречается в том же документе без дефиса: законные составные («из-за»,
+    «демон-принц») слитной формы не имеют и остаются как есть."""
+    vocab = set(w.lower() for w in WORD.findall(DOCX_BREAK.sub(" ", text)))
+    def glue(m):
+        fused = m.group(1) + m.group(2)
+        return fused if fused.lower() in vocab else m.group(0)
+    return DOCX_BREAK.sub(glue, text)
 
 
 MD_IMAGE_DATA = re.compile(r"^\[image\d+\]:\s*<data:[^>]*>\s*$", re.MULTILINE)
@@ -135,7 +162,14 @@ def load_source(slug):
     folder, name = SOURCES[slug]
     path = os.path.join(folder, name)
     if not os.path.exists(path):
-        return None, path
+        # 27.11.2026: после потери sources/ владелец вернул Core/Machines/Chaos
+        # как .docx (тот же текст, что в PDF, но правленый документ, а не
+        # снимок). Нет PDF — берём .docx с тем же именем (без хвостового
+        # пробела, как в «DoomBC_Core .pdf»).
+        alt = os.path.join(folder, os.path.splitext(name)[0].strip() + ".docx")
+        if not os.path.exists(alt):
+            return None, path
+        path = alt
     ext = os.path.splitext(path)[1].lower()
     if ext == ".pdf":
         return src_pdf(path), path
