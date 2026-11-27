@@ -2678,13 +2678,31 @@ export async function applyMechEntry(actor, entry, sourceItem, fromChoice = fals
 }
 
 /** Диалог выбора одной записи из ИЛИ-группы при получении предмета. */
+/** Подсказка у варианта ИЛИ, доступного только при создании персонажа (entry.creationOnly). */
+export const CREATION_ONLY_HINT = "Берётся только при создании персонажа";
+
+/**
+ * Строки окна выбора ИЛИ. Вариант с creationOnly (Адаптация Ветерана: Черты
+ * псайкеров — «только при создании персонажа», задача 4-d16e) вне создания
+ * виден серым и не выбирается; при создании (creation) — как все.
+ */
+export function mechChoiceRowsHtml(entries, { creation = false } = {}) {
+  const locked = e => !creation && !!e?.creationOnly;
+  const first = entries.findIndex(e => !locked(e));
+  return entries.map((e, i) => {
+    const off = locked(e);
+    return `<label class="grant-choice-row"${off ? ` title="${esc(CREATION_ONLY_HINT)}" style="opacity:0.45;cursor:not-allowed;"` : ""}>
+      <input type="radio" name="mech-choice" value="${i}" ${i === first ? "checked" : ""}${off ? " disabled" : ""}/>
+      <span>${esc(describeMechEntry(e))}${off ? ` — <i>${esc(CREATION_ONLY_HINT.toLowerCase())}</i>` : ""}</span></label>`;
+  }).join("");
+}
+
 function showMechChoiceDialog(item, entries) {
   if (_activeMechCollector) return _activeMechCollector.choose(item, entries);
   return new Promise(resolve => {
     let resolved = false;
-    const rows = entries.map((e, i) => `<label class="grant-choice-row">
-      <input type="radio" name="mech-choice" value="${i}" ${i === 0 ? "checked" : ""}/>
-      <span>${esc(describeMechEntry(e))}</span></label>`).join("");
+    // Окно Dialog открывается только вне Мастера создания (там выбор собирает коллектор).
+    const rows = mechChoiceRowsHtml(entries, { creation: false });
     new Dialog({
       title: `Выбор — ${item.name}`,
       content: `<div class="wh-grant-choice">
@@ -2695,7 +2713,7 @@ function showMechChoiceDialog(item, entries) {
           callback: html => {
             if (resolved) return;
             resolved = true;
-            const idx = parseInt(html.find('input[name="mech-choice"]:checked').val());
+            const idx = parseInt(html.find('input[name="mech-choice"]:checked:not(:disabled)').val());
             resolve(entries[idx] ?? null);
           }
         },
