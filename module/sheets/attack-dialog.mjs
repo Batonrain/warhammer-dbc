@@ -122,8 +122,10 @@ import { hasPsalmOfGuidance, isCognisWeapon } from "../rules/psalm-of-guidance.m
 export const ELITE_ATTACK_AUTO_MODS = [
   "vitkis.warSeer.hit", "vitkis.bookOfBattle", "gladiator.bestiarius",
   "kenetai.sharedConsciousness", "secutor.sustainedAssault", "secutor.gunzerker",
-  "archmagos.concordax", "astartes.boon."
+  "archmagos.concordax", "astartes.boon.", "frame.dominus.bs"
 ];
+// frame.dominus.bs — Фрейм Доминус: −20 к BS естественными руками (rules/frames.mjs,
+// живая проверка 27.11.2026). Комментарии внутри списка нельзя: сторож читает его как JSON.
 
 // Локус Сокрушения (стр. 31): раз в Раунд любая рукопашная атака (с оружием
 // и голыми руками) считается имеющей Базу «Полная Атака» — см. meleeBaseKey
