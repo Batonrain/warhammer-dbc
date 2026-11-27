@@ -1106,16 +1106,14 @@ async function _rollVaultContest(actor) {
 }
 
 /**
- * Дальность Вольта (Отскока) в клетках — Пружинящая Стойка (стр. 15,
- * wdbc-x1nz.2.66.8) даёт ей SPD+2 вместо обычного SPD−2 движения. halfMove
- * уже несёт готовый −2 (module/rules/character/movement.mjs — общий для
- * ЛЮБОГО движения), поэтому здесь нужно снять этот минус и прибавить свою
- * книжную +2 — то есть +4 к уже посчитанному halfMove, только для Вольта.
+ * Дальность Вольта в клетках — Полудвижение. Пружинящая Стойка «уменьшает
+ * свою SPD на 2 в расчете движения, но увеличивает на 2 в расчете Отскока»
+ * (книга, «Стойки»): Вольт — действие движения, его −2 уже в halfMove
+ * (module/rules/character/movement.mjs). Прибавка +2 Отскоку — в
+ * combat/recoil-pool.mjs (recoilSpdMeters).
  */
 export function vaultHalfMove(actor) {
-  const halfMove = actor.system.movement?.halfMove;
-  // Поправка +4 привязана к SPD (−2 Стойки уже в нём): множитель Черты Полудвижения её бы сломал.
-  return actor.system?.meleeStance === "springing" ? spdMeters(actor) + 4 : halfMove;
+  return actor.system.movement?.halfMove;
 }
 
 /** Перебежка: SPD×2 от самого SPD, а не от Полного Движения (у Черт-множителей оно SPD×3 и больше). */
