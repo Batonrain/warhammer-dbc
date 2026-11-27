@@ -980,6 +980,7 @@ export async function applyDamageToActor(actor, damageData) {
     felling = 0,     // Разящее (X): −X к Сверхъест. Стойкости цели
     primitive = false, // Примитивное: броня цели ×2 (макс +6)
     ignoreShield = false, // Омывание (Flush) / Варп-Оружие: игнор щита
+    ignoreCover = false,  // Омывание (Flush) / Спрей: «игнорирует укрытия цели» (05-01)
     ignoreDomeShields = false, // Приём Пила (стр. 14, wdbc-x1nz.2.67): игнор щитов-куполов
     stunManeuver = false, // Приём Оглушить (стр. 14, wdbc-x1nz.2.66.3): непоглощённый урон → Оглушение вместо Ран
     warpSoak = false,  // Варп-Оружие: поглощение по W.b вместо AP+T.b
@@ -1327,7 +1328,9 @@ export async function applyDamageToActor(actor, damageData) {
       // Больший, а не сумма: это одна и та же стена, и сложить её с собой
       // значило бы дать двойную защиту тому, кто и стоял за ней, и отскочил в неё.
       const declaredCover = Math.max(recoilCover, regionAp);
-      const combinedCoverBase = Math.max(coverApForLocation(system.cover, armorKey, declaredCover, { hunker }), manualCover);
+      const coverBeforeFlush = Math.max(coverApForLocation(system.cover, armorKey, declaredCover, { hunker }), manualCover);
+      if (ignoreCover && coverBeforeFlush > 0) coverWearNote = `Омывание: укрытие (${coverBeforeFlush} AP) проигнорировано`;
+      const combinedCoverBase = ignoreCover ? 0 : coverBeforeFlush;
       coverFromRecoil = recoilCover > 0 && combinedCoverBase === recoilCover && manualCover < recoilCover && regionAp < recoilCover;
       // Взрывы и Окружение (стр. 36, wdbc-x1nz.2.63): укрытие вдвое эффективнее
       // против любого Взрывного, втрое — против взрывов X Dmg, вчетверо —

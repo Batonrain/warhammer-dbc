@@ -67,3 +67,19 @@ describe("aggregateAuto — Дуга (Arc) с дайс-рейтингом rating
     expect(wp.arcDamage).toBe(0);
   });
 });
+
+describe("arcCountFromHits — дуга за каждый кубик урона X+ (сверка core, 05-01)", async () => {
+  const { arcCountFromHits } = await import("../../module/rules/arc-extra.mjs");
+  it("два кубика 9+ из трёх при Arc (9) — две дуги", () => {
+    expect(arcCountFromHits([{ total: 25, dmgDice: [9, 10, 3] }], 9)).toBe(2);
+  });
+  it("итог урона выше X, но кубы ниже — дуги нет", () => {
+    expect(arcCountFromHits([{ total: 20, dmgDice: [6, 4] }], 9)).toBe(0);
+  });
+  it("кубы считаются по всем попаданиям", () => {
+    expect(arcCountFromHits([{ dmgDice: [9] }, { dmgDice: [10, 2] }], 9)).toBe(2);
+  });
+  it("без рейтинга — 0", () => {
+    expect(arcCountFromHits([{ dmgDice: [10] }], 0)).toBe(0);
+  });
+});

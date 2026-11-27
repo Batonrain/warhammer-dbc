@@ -428,6 +428,17 @@ registerRuleSource("gladiatorArena", (a, ctx) => gladiatorRules(a, ctx));
 // Скрытые Узоры (Ворон): Пси-Чутьё по Ворону в Стойке — только Критическим Успехом.
 registerRuleSource("ravenHiddenPatterns", (a, ctx) => hiddenPatternsRules(a, ctx));
 
+// Артиллерия (Ordnance, 05-01): «все остальные атаки этого же существа или машины
+// до начала следующего Хода стрелка получают штраф –30». Метку ставит combat/attack.mjs
+// после выстрела, снимает начало Хода (rules/turn-flags.mjs).
+registerRuleSource("ordnanceRecoil", a => {
+  if (!a?.getFlag?.("warhammer-dbc", "ordnanceFired")) return [];
+  return [{
+    id: "weapon.ordnanceRecoil", label: "Артиллерия: отдача после выстрела", when: {},
+    effects: [{ kind: "rollBonus", target: "attack", value: -30, auto: true, label: "Артиллерия: отдача после выстрела" }]
+  }];
+});
+
 registerRuleSource("daemonInevitability", a => {
   if (!a?.getFlag?.("warhammer-dbc", "inevitabilityPenalty")) return [];
   return [{

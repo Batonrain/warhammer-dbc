@@ -743,7 +743,7 @@ export function openAttackDialog(ctx) {
               meleeShot: f.meleeShot,
               hiddenAttack: f.hiddenAttack,
               targetSurprised: f.targetSurprised,
-              shortRange: f.shortRange || f.pointBlank, pointBlank: f.pointBlank, maximal: f.maximal, plasmaBlast: f.plasmaBlast, bandIdx: f.bandIdx,
+              shortRange: f.shortRange || f.pointBlank, pointBlank: f.pointBlank, maximal: f.maximal, twinVolley: f.twinVolley, plasmaBlast: f.plasmaBlast, bandIdx: f.bandIdx,
               // forceMelee идёт в бросок вместе с профилем: окно считает вид
               // теста из ОБОИХ (attack-dialog.mjs: attackIsMelee(sys,
               // {forceMelee, profile})), и если сюда отдать только профиль,
@@ -765,6 +765,7 @@ export function openAttackDialog(ctx) {
               gripProps: sel.gDef ? sel.gDef.addProps : [],
               gripDmgFlat: sel.gDef ? sel.gDef.dmgFlat : 0,
               gripDiceDrop: sel.gDef ? (sel.gDef.diceDrop || 0) : 0,
+              gripDiceDropLone: sel.gDef?.diceDropLone ?? 4,
               suppressionRof: f.suppressionRof || "",
               // Пила (стр. 14, wdbc-x1nz.2.66.2) — тот же слот, что у Обратного
               // Хвата: sbHalf сюда приходит true либо от Хвата, либо от Приёма.
@@ -797,6 +798,7 @@ export function openAttackDialog(ctx) {
               // Оружия») — галочка диалога, «лежащую» цель attack.mjs
               // определяет сам по статусу Повержен.
               targetAgainstWall: f.targetAgainstWall,
+              braceCharge: f.braceCharge,
               // Сабля, Верховая Атака (core.json, «Типы Рукопашного Оружия») —
               // галочка диалога отменяет +20 Базы (уже в threshold), сюда
               // едет только чтобы attack.mjs мог напомнить про вторую атаку

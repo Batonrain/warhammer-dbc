@@ -9,6 +9,7 @@
     "weaponClass": "melee",
     "weaponType": "lowtech",
     "range": 7,
+    "rangeMin": 5,
     "balance": 0,
     "grips": "2р (1р, Бл, 1р+Об)",
     "profileLabel": "Копьё",

@@ -182,7 +182,7 @@ import { absorbPainDamage } from "./sheets/tabs/pain.mjs";
 import { liftDivineProtection, wakeDivineProtected } from "./sheets/tabs/death.mjs";
 import { processConditionTurnStart, processConditionTurnEnd, sweepApplierTurnEnd } from "./combat/condition-ticks.mjs";
 import { processVacuumTurnStart } from "./combat/vacuum.mjs";
-import { sweepConditionDurations, onConditionEffectExpired } from "./combat/condition-effects.mjs";
+import { sweepConditionDurations, onConditionEffectExpired, applyConditionWithDuration } from "./combat/condition-effects.mjs";
 import { sweepTimedEffects, onTimedEffectExpired, clearDreadWailFear } from "./combat/timed-effects.mjs";
 import { conditionExpiryLine, postConditionCard, setBurningDamageFormula, rollConditionCharTest } from "./combat/condition-ticks.mjs";
 import { applyRadHit, resolveCombatRadiation } from "./combat/radiation.mjs";
@@ -2532,6 +2532,8 @@ export function registerHooks() {
           felling:      parseInt(ds.felling || "0"),
           primitive:    ds.primitive    === "1",
           ignoreShield: ds.ignoreShield === "1",
+          // Flush/Spray (05-01): «игнорирует укрытия цели».
+          ignoreCover:  ds.ignoreCover  === "1",
           // Урон падения (combat/fall-damage.mjs) — броня не учитывается.
           ignoreArmour: ds.ignoreArmour === "1",
           ignoreDomeShields: ds.ignoreDomeShield === "1",
@@ -2543,6 +2545,7 @@ export function registerHooks() {
           opportunistFloor: ds.opportunistFloor === "1",
           warpSoak:     ds.warpSoak     === "1",
           lance:        ds.lance        === "1",
+          meltaActive:  ds.melta        === "1",
           sanctified:   ds.sanctified   === "1",
           // Свойства, дающие Орде дополнительные попадания; на прочих целях
           // они не читаются и ни на что не влияют.
@@ -3001,6 +3004,12 @@ export function registerHooks() {
         const arcPen = ds.arcPen !== undefined && ds.arcPen !== "" ? Number(ds.arcPen) || 0 : 0;
         hitIds.add(target.id);
         button.dataset.arcHit = [...hitIds].join(",");
+        // Несколько дуг одной атаки (кубы X+): кнопка гаснет, когда отработаны все.
+        if (ds.arcLeft !== undefined) {
+          const left = Math.max(0, (Number(ds.arcLeft) || 1) - 1);
+          button.dataset.arcLeft = String(left);
+          if (left <= 0) button.disabled = true;
+        }
         await applyDamageToActor(target.actor, {
           rawDamage: arcDamage, penetration: arcPen, damageType: "energy", damageSubtype: "electrical", hitLocation: "Торс",
           weaponName: ds.weaponName || "", attackerName: ds.attacker || "", attackerUuid: ds.attackerUuid || ""
@@ -4207,6 +4216,17 @@ export function breachFirstWarning(label, actor, messageId) {
   return `⚠️ ${label}: сначала примените урон этой атаки к ${targetActor?.name ?? actor?.name ?? "цели"} — ${tail}`;
 }
 
+/**
+ * Grav (05-01): модификатор теста S — −(20×Размер)−(3×AP на торсе). AP торса —
+ * без T.b (absorption.body хранит AP + T.b, documents/actor.mjs).
+ */
+export function gravTestMod(actor) {
+  const size = Math.max(0, Number(actor?.system?.sizeTotal ?? actor?.system?.size) || 0);
+  const abs = actor?.system?.absorption ?? {};
+  const torsoAP = Math.max(0, Number(abs.armorOnly?.body ?? ((Number(abs.body) || 0) - (Number(abs.toughnessBonus) || 0))) || 0);
+  return 0 - (20 * size + 3 * torsoAP);
+}
+
 export async function _applyWeaponPropEffect(ds, { messageId = "", force = false } = {}) {
   // forceActorUuid (wdbc-z5mn) — цель уже известна на 100% (Встречная атака:
   // Shocking у Электродуги бьёт по нападающему, не по выбранному на сцене
@@ -4397,6 +4417,19 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
 
   const allRolls = [];
 
+  // Grav (05-01): «Цели Размером 4+ иммунны»; тест S−(20×Размер)−(3×AP на торсе);
+  // при провале — 1d10+Провалы I(Cr) в случайную ногу (в торс, если цель уже лежит).
+  const gravSize = Math.max(0, Number(actor.system?.sizeTotal ?? actor.system?.size) || 0);
+  if (kind === "grav" && actor.type !== "vehicle" && gravSize >= 4) {
+    return ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="wh-roll-result"><div class="roll-header">${label} → ${esc(actor.name)}</div>
+        <div class="roll-threshold">Размер ${gravSize}: цели Размером 4+ иммунны к Граву</div></div>`
+    });
+  }
+  const gravWasProne = !!actor.system?.conditions?.prone;
+  const gravMod = (kind === "grav" && actor.type !== "vehicle") ? gravTestMod(actor) : 0;
+
   // Тест сопротивления цели (если задана характеристика)
   let resisted = false, deg = 1;
   let resistThreshold = "", resistOutcome = "";
@@ -4424,7 +4457,7 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
     }
     const pyroCoverMod = pyroEnemy
       ? pyromaniacCoverPenalty(coverApForToken(actor.getActiveTokens?.()?.[0] ?? null)) : 0;
-    const threshold = charTotal + testMod + resistMods.total + pyroCoverMod;
+    const threshold = charTotal + testMod + gravMod + resistMods.total + pyroCoverMod;
     // Преимущество против яда (Крепкий как Камень, rules/squat-traits.mjs):
     // дважды, берётся лучший — тот же бросок, что у Кубика диалога.
     let { rv, rolls: resistRolls, rerollNote } =
@@ -4462,7 +4495,7 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
     // перечисляются в подсказке ячейки Порога, как в боевых карточках.
     resistThreshold = rollStatLine({
       label: testChar.toUpperCase(), base: charTotal,
-      parts: [testMod !== 0 ? `${testMod >= 0 ? "+" : ""}${testMod}` : "", ...resistMods.parts, pyroCoverMod ? `Пироман: в укрытии ${pyroCoverMod}` : ""],
+      parts: [testMod !== 0 ? `${testMod >= 0 ? "+" : ""}${testMod}` : "", gravMod ? `Грав: Размер и AP торса ${gravMod}` : "", ...resistMods.parts, pyroCoverMod ? `Пироман: в укрытии ${pyroCoverMod}` : ""],
       threshold, rv
     }) + alchemNote;
     resistOutcome = rerollNote + (resisted
@@ -4476,6 +4509,9 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
   const conditionsToApply = [];
   if (kind === "grav") conditionsToApply.push("prone", "pinned");
   else if (condition && deg >= minDoP) conditionsToApply.push(condition);
+  // Concussive (05-01): «На S.b+ Провалов ее также Сбивает с ног» — S.b цели.
+  if (propKey === "concussive" && condition === "stunned" && deg >= 1
+      && deg >= (Number(actor.system?.characteristics?.s?.bonus) || 0)) conditionsToApply.push("prone");
 
   let appliedNote = "";
   let ignitedNow = false;   // Загорание реально наложено этим тестом (для второго шага Поджигателя)
@@ -4490,6 +4526,7 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
     const immune = [];
     const resistedNotes = [];
     const resistedConds = [];
+    const timedConds = [];
     for (const cond of conditionsToApply) {
       const levelField = conditionLevelField(cond);
       const lvl = levelField ? (perDoP ? levelFromDoP(ds.wpLevelPerDop, deg) : (fixedRnd || 1)) : null;
@@ -4509,6 +4546,15 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
       // оружия карточке неизвестен — ответный сбив Стеной тут не предлагается.
       const resist = await offerStatusResist(actor, cond, { source: label });
       if (resist.resisted) { resistedNotes.push(resist.note); resistedConds.push(cond); continue; }
+      // Состояние без счётчика, но со сроком в Раундах по Провалам (Toxic, 05-01:
+      // «Отравление на 1 Раунд за каждый нечётный Провал») — срок ведёт эффект
+      // (combat/condition-effects.mjs), снимается сам.
+      if (!levelField && perDoP && useRounds && cond === condition) {
+        const n = Math.max(1, levelFromDoP(ds.wpLevelPerDop, deg));
+        timedConds.push({ cond, n });
+        applied.push(`${CONDITIONS_DEF[cond]?.label || label} (раундов: ${n})`);
+        continue;
+      }
       Object.assign(update, fields);
       if (cond === "burning") ignitedNow = true;
       // Танец Пламени: первый тест Паники от Горения у этой цели — с −40.
@@ -4528,6 +4574,7 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
       if (flag) update[`flags.warhammer-dbc.${UNTIL_TURN_END_FLAG}`] = flag;
     }
     if (Object.keys(update).length) await actor.update(update);
+    for (const { cond, n } of timedConds) await applyConditionWithDuration(actor, cond, { value: n, unit: "rounds" });
     if (applied.length) appliedNote = `<div class="roll-threshold">Состояние: <b>${applied.join(", ")}</b>${ds.wpUntilOwnTurnEnd === "1" ? " — до конца своего следующего Хода" : ""}</div>`;
     // Связывающее: связанная цель выбирается тестом в свой Ход, союзник режет путы (combat/snare.mjs).
     if (propKey === "snare" && applied.length && actor.system?.conditions?.helpless) {
@@ -4601,10 +4648,17 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
     const rolledDmg = dmgRoll.total;
     const dmg = condition === "poisoned" ? snakeEaterHalve(actor, rolledDmg) : rolledDmg;
     const snakeNote = dmg !== rolledDmg ? ` (Пожиратель Змей: ${rolledDmg} → ${dmg})` : "";
-    const loss = await applyWoundLoss(actor, dmg);
-    const { currentWounds, newWounds, newCritical, gotCritical } = loss;
-    dmgNote = `<div class="roll-threshold">${rollIcon("burst","#ffb84d")}Доп. урон (минуя броню): <b>${dmg}</b>${poisonerNote}${snakeNote} → Раны ${currentWounds} → ${newWounds}${gotCritical ? ` | Крит. раны: <b>${newCritical}</b>` : ""}</div>`
-      + await secondaryCritHtml(actor, loss, critCtx);
+    if (condition === "burning") {
+      // Flame (X), стр. 31 (решение Сергея 27.11.2026, вопрос 11): рейтинг —
+      // только урон Горения за раунд, сразу при поджигании он не бьёт. Бросок
+      // остаётся — по нему Cooler/Морозное Сердце сверяют порог «не больше 1d10».
+      dmgNote = `<div class="roll-threshold">${rollIcon("burst","#ffb84d")}Горение: <b>${dmgFormula}</b> за раунд в начале Хода цели (сразу урона нет)</div>`;
+    } else {
+      const loss = await applyWoundLoss(actor, dmg);
+      const { currentWounds, newWounds, newCritical, gotCritical } = loss;
+      dmgNote = `<div class="roll-threshold">${rollIcon("burst","#ffb84d")}Доп. урон (минуя броню): <b>${dmg}</b>${poisonerNote}${snakeNote} → Раны ${currentWounds} → ${newWounds}${gotCritical ? ` | Крит. раны: <b>${newCritical}</b>` : ""}</div>`
+        + await secondaryCritHtml(actor, loss, critCtx);
+    }
     // Горение (wdbc-3pv5): у Огня (Flame) этот же dmg — рейтинг-бросок
     // свойства (damageFromRating), ровно то число, с которым Cooler/Морозное
     // Сердце сравнивают книжный порог «пламя наносит не больше 1d10» —
@@ -4639,6 +4693,23 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
     const { currentWounds, newWounds, newCritical, gotCritical } = loss;
     dmgNote = `<div class="roll-threshold">${rollIcon("burst","#ffb84d")}Доп. урон (минуя броню, ${rating}×${provalyMult}+${provalyAdd}+${deg} Провалы): <b>${dmg}</b>${snakeNote} → Раны ${currentWounds} → ${newWounds}${gotCritical ? ` | Крит. раны: <b>${newCritical}</b>` : ""}</div>`
       + await secondaryCritHtml(actor, loss, critCtx);
+  }
+
+  // Grav: урон 1d10+Провалы I(Cr) — обычным попаданием через броню, отдельной карточкой.
+  if (kind === "grav" && !resisted && actor.type !== "vehicle") {
+    const gRoll = await new Roll(`1d10 + ${deg}`).evaluate();
+    allRolls.push(gRoll);
+    let hitLocation = "Торс";
+    if (!gravWasProne) {
+      const legRoll = await new Roll("1d2").evaluate();
+      allRolls.push(legRoll);
+      hitLocation = legRoll.total === 1 ? "П. Нога" : "Л. Нога";
+    }
+    dmgNote += `<div class="roll-threshold">${rollIcon("burst","#ffb84d")}Грав: <b>${gRoll.total}</b> I(Cr) Dmg (1d10+${deg} Провалы) → ${hitLocation}; поглощение — карточкой ниже</div>`;
+    await applyDamageToActor(actor, {
+      rawDamage: gRoll.total, penetration: 0, damageType: "impact", damageSubtype: "crushing",
+      hitLocation, weaponName: label, melee: false
+    });
   }
 
   await postTestCard(actor, {

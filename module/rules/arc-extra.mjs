@@ -28,6 +28,22 @@ export function chainArcCount(dieResults, chainRating) {
   return (dieResults ?? []).filter(v => Number(v) >= x).length;
 }
 
+/**
+ * Arc (X/Y), 05-01: «Если несколько кубиков выбрасывают X+, дуга выпускается
+ * за каждый» — по кубам урона всех попаданий атаки (hit.dmgDice). Попадание без
+ * записанных кубов (старые пути) считается по итогу урона, как раньше: одна дуга.
+ */
+export function arcCountFromHits(hits, rating) {
+  const x = Number(rating) || 0;
+  if (x <= 0) return 0;
+  let n = 0;
+  for (const h of hits ?? []) {
+    if (Array.isArray(h?.dmgDice)) n += chainArcCount(h.dmgDice, x);
+    else if ((Number(h?.total) || 0) >= x) n += 1;
+  }
+  return n;
+}
+
 /** Список id уже поражённых дугами этой атаки (из data-атрибута кнопки). */
 export function parseArcHitIds(raw) {
   return String(raw ?? "").split(",").map(s => s.trim()).filter(Boolean);

@@ -388,11 +388,14 @@ describe("источник: свойства оружия (hooks.mjs::_applyWeap
 
   it("Гравитационное (grav): Стена гасит падение", async () => {
     const a = person({ talents: [STONEWALL], s: 50, t: 50 });
+    a.system.size = 0;   // Грав: Размер 4+ иммунен (05-01) — берём человека
     globalThis.fromUuid = async () => a;
-    captured.dice = [95, 10];
+    captured.dice = [95, 10, 3, 1];   // тест, Стена, урон Грава 1d10, нога 1d2
     await _applyWeaponPropEffect(ds({ wpKind: "grav", wpCondition: "", wpLabel: "Гравитационное", wpKey: "graviton" }));
     expect(a.system.conditions.prone).toBeFalsy();
     expect(a.system.conditions.pinned).toBe(true);        // Прижата Стеной не гасится
+    expect(chatText()).toContain("I(Cr) Dmg (1d10+");      // урон Грава в ногу (05-01)
+    expect(chatText()).toContain("П. Нога");
   });
 
   it("Оглушающее без Таланта: накладывается без вопросов", async () => {

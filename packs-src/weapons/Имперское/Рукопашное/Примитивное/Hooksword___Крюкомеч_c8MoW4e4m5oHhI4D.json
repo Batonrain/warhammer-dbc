@@ -8,6 +8,7 @@
     "weaponClass": "melee",
     "weaponType": "lowtech",
     "range": 3,
+    "rangeMin": 2,
     "balance": 1,
     "grips": "1р (Мх)",
     "profileLabel": "Меч",
@@ -33,7 +34,7 @@
       },
       {
         "label": "Кулак",
-        "range": "1",
+        "range": 0,
         "damage": "1d5-1",
         "damageType": "rending",
         "penetration": 0,

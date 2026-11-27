@@ -22,8 +22,13 @@
     "rangeMod": 0,
     "rangeMultiplier": 1,
     "special": "Flame; −1 кубик урона; поджог машины при непоглощённом уроне в корпус/башню (1d10:10+)",
-    "properties": [],
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Специальные Боеприпасы: Снаряды для Автопушки», стр. 204)"
+    "properties": [
+      {
+        "key": "flame"
+      }
+    ],
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Специальные Боеприпасы: Снаряды для Автопушки», стр. 204)",
+    "damageDiceMod": -1
   },
   "_id": "GWLRatdA0rPj3RLP",
   "effects": [],

@@ -613,9 +613,12 @@ export async function applyDamageToVehicle(actor, damageData) {
   const critLine = gotCrit ? (() => {
     const locKey = LOCATION_LABEL_TO_KEY[vehicleLocation] || "hull";
     // Укреплённая Броня: отрицательная Структура для крита вдвое (окр.▲).
-    const critLevel = tf.critHalved ? Math.ceil(newCrit / 2) : newCrit;
+    // Melta на Короткой и ближе её игнорирует (05-01, Melta).
+    const halved = tf.critHalved && !damageData.meltaActive;
+    const critLevel = halved ? Math.ceil(newCrit / 2) : newCrit;
     const ce = getVehicleCrit(locKey, critLevel);
-    const note = tf.critHalved ? ` <span style="opacity:.75;font-size:0.85em;">(Укреплённая: ${newCrit}→${critLevel})</span>` : "";
+    const meltaNote = (tf.critHalved && damageData.meltaActive) ? ` <span style="opacity:.75;font-size:0.85em;">(Мельта: Укреплённая не действует)</span>` : "";
+    const note = meltaNote + (halved ? ` <span style="opacity:.75;font-size:0.85em;">(Укреплённая: ${newCrit}→${critLevel})</span>` : "");
     return `
     <div class="dmg-critical-block">
       <b>Критический Эффект — ${ce.label} (${ce.level}${critLevel >= 10 ? "+" : ""})</b>${note}

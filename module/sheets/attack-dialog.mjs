@@ -1429,6 +1429,12 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
       <input type="checkbox" id="atk-plasma-blast"/>
       <span>${rollIcon("bolt","#ffb84d")}Мастерство Плазмы: ${(Number(wp.blastRating) || 0) > 0 ? "+2 к радиусу Взрыва" : "Взрыв (2)"} (только в Максимальном режиме)</span>
     </label>` : ""}` : "";
+  // Спаренное (05-01): удвоить расход ради двух бросков — выбор стрелка, по умолчанию да.
+  const twinVolleyHtml = (!isMelee && wp.extraHits === "twinLinked") ? `
+    <label class="attack-mod-check" title="Книга: Спаренное может удвоить расход боеприпасов, чтобы сделать 2 броска атаки и выбрать один; если обе успешны — +1 попадание.">
+      <input type="checkbox" id="atk-twin-volley" checked/>
+      <span>${rollIcon("bolt","#ffb84d")}Спаренный залп (×2 расход, 2 броска, лучший; +1 попадание, если оба успешны)</span>
+    </label>` : "";
   const rechargeWarnHtml = (!isMelee && sys.needsRecharge)
     ? `<div class="atk-recharge-warn">${rollIcon("bolt","#6fe6ff")}Оружие на подзарядке — стрельба раз в 2 хода.</div>`
     : "";
@@ -1483,6 +1489,17 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   const targetAgainstWallHtml = meleeTypeBonusWeapon ? `
     <label class="attack-mod-check" title="Типы Рукопашного Оружия: по лежащей или прижатой к стене цели Молот/Топор наносят +1d10 Dmg и получают Concussive/Felling (или +1 к рейтингу, если уже было). «Лежащая» цель определяется автоматически (Повержен); эта галочка — только для «прижата к стене», решает ГМ на глаз.">
       <input type="checkbox" id="atk-target-against-wall"/> Цель прижата к стене (+1d10, ${sys.meleeCategory === "Молот" ? "Concussive" : "Felling"} +1)
+    </label>` : "";
+  // Упор Копья/Глефы (core.json, «Типы Рукопашного Оружия»): пеший персонаж
+  // в стойке Частокол бьёт Свободной Атакой того, кто совершает по нему
+  // Натиск, до его удара: +1d10 Dmg и T.b цели вместо своего S.b, если выше.
+  // Сам момент Натиска система не ловит — Свободную Атаку игрок открывает сам,
+  // а галочка считает урон.
+  const braceAvailable = isMelee && (sys.meleeCategory === "Копьё" || sys.meleeCategory === "Глефа")
+    && (actor.system.meleeStance === "rapidstrike") && !actor.system?.mount?.uuid;
+  const braceHtml = braceAvailable ? `
+    <label class="attack-mod-check" title="Стойка Частокол: Свободная Атака по цели, которая совершает Натиск на персонажа, до её удара. +1d10 Dmg, урон от T.b цели вместо своего S.b, если он выше.">
+      <input type="checkbox" id="atk-brace-charge"/> Упор против Натиска (+1d10, T.b цели)
     </label>` : "";
   // Рапира (core.json, «Типы Рукопашного Оружия»): «при проведении Выпада
   // может проигнорировать +1 к Rng, чтобы уменьшить штраф на Избирательные
@@ -1753,7 +1770,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     isMelee,
     item,
     makeMods,
-    maximalHtml,
+    maximalHtml: maximalHtml + twinVolleyHtml,
     mountHtml,
     offHtml,
     oneVsHundredHtml,
@@ -1770,7 +1787,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     techSectionsHtml,
     wideBurstHtml: wideBurstHtml + doubleTapHtml + onThisMarkHtml + batpackHtml + talentTogglesHtml(actor, item, { isMelee, wProps, sys }),
     confinedSpaceHtml,
-    targetAgainstWallHtml,
+    targetAgainstWallHtml: targetAgainstWallHtml + braceHtml,
     rapierIgnoreRngHtml,
     sabreSecondAttackHtml,
     legacyCleavingHtml,

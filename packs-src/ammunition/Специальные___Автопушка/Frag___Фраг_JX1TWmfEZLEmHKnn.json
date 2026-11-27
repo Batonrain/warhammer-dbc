@@ -22,8 +22,17 @@
     "rangeMod": 0,
     "rangeMultiplier": 1,
     "special": "Blast (3); −1 кубик урона; убирает Accurate",
-    "properties": [],
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Специальные Боеприпасы: Снаряды для Автопушки», стр. 204)"
+    "properties": [
+      {
+        "key": "blast",
+        "rating": 3
+      }
+    ],
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Специальные Боеприпасы: Снаряды для Автопушки», стр. 204)",
+    "removeProps": [
+      "accurate"
+    ],
+    "damageDiceMod": -1
   },
   "_id": "JX1TWmfEZLEmHKnn",
   "effects": [],

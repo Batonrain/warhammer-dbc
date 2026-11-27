@@ -328,3 +328,22 @@ describe("performUnarmedRiposte: только владелец, один уда�
     expect(strikes()).toBe(0);
   });
 });
+
+// Сверка core, пачка 2: Hefty (?) (05-01) — удар оружием без штрафа атаки, без
+// Primitive, тип урона из скобок.
+describe("Прикладистое (Hefty)", () => {
+  it("Hefty (I(Cr)): attackMod 0, без Primitive, I(Cr)", () => {
+    const p = improvisedMeleeProfile(gun("basic", { weaponProps: [{ key: "hefty" }] }));
+    expect(p).toMatchObject({ attackMod: 0, damageType: "impact", damageSubtype: "crushing" });
+    expect(p.weaponProps.map(e => e.key)).not.toContain("primitive");
+  });
+  it("Hefty (R): урон R", () => {
+    const p = improvisedMeleeProfile(gun("heavy", { weaponProps: [{ key: "hefty", heftyType: "rending" }] }));
+    expect(p).toMatchObject({ attackMod: 0, damageType: "rending" });
+  });
+  it("без Hefty — книжные −10 и Primitive", () => {
+    const p = improvisedMeleeProfile(gun("basic"));
+    expect(p.attackMod).toBe(-10);
+    expect(p.weaponProps.map(e => e.key)).toContain("primitive");
+  });
+});

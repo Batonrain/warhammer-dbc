@@ -26,7 +26,7 @@ import { resolveWeaponProps, resolveWeaponPropsList, aggregateAuto,
 import { hitCount, hitLocation, locationForHit, meleeStrengthBonus,
          attackPenetration, damageFormulaFor, bonusDamageDice,
          attackHitOutcome }                          from "./attack-outcome.mjs";
-import { effectiveDamage, mergeExtraProps, weaponOffEffects } from "./attack-weapon.mjs";
+import { effectiveDamage, mergeExtraProps, weaponOffEffects, dropDamageDice } from "./attack-weapon.mjs";
 import { attackIsMelee, FIRED_BRACED_FLAG, firedBracedHeavyIds,
          profileHasOwnFire, sysWithProfileFire, authoredProfileIndex, profileFireUpdate } from "./weapon-profiles.mjs";
 import { isBraced } from "./brace-weapon.mjs";
@@ -222,7 +222,9 @@ export async function rollExtremeDamage(dmgRoll, { wp, damageType, hitLocation =
   // Командира (rules/squad-roles.mjs::minionCanCauseExtremeDamage). Гасится
   // ДО броска d5 — не получивший способность миньон вообще не откатывает
   // Крит. Эффект, не только прячет его в карточке.
-  if (hasExtreme && attacker && !minionCanCauseExtremeDamage(attacker)) hasExtreme = false;
+  // Исключение (05-01, Extreme): оружие со свойством Extreme (X) «наносит
+  // Экстремальный Урон даже в руках маловажных персонажей» — гейт не для него.
+  if (hasExtreme && attacker && !wp.extremeProp && !minionCanCauseExtremeDamage(attacker)) hasExtreme = false;
   let extremeLevel = 0, critEffect = null, exRoll = null;
   if (hasExtreme) {
     // Трата Очка — в момент Экстремального Урона, а не при нажатии «Бросок»
@@ -355,7 +357,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   const gripDmgFlat = Number(opts.gripDmgFlat) || 0;
   // Хват «1р» у двуручного: −1 кубик урона (или −4), стр. 39.
   const gripDiceDrop = Number(opts.gripDiceDrop) || 0;
-  const eff = effectiveDamage({ sys, profile: P, gripDmgFlat, gripDiceDrop });
+  const gripDiceDropLone = opts.gripDiceDropLone ?? 4;
+  const eff = effectiveDamage({ sys, profile: P, gripDmgFlat, gripDiceDrop, gripDiceDropLone });
   let   effDamage  = eff.damage;
   // Адаптивная Отрава Наги (rules/naga-traits.mjs): «Укус Наги использует
   // кубик 1d10 вместо 1d5» — тот же сдвиг, что в Борьбе (grapple.mjs::_doBite).
@@ -379,6 +382,11 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     const ammoOv = ammoOverrides(loadedAmmo?.system);
     if (ammoOv.damage !== null)      effDamage = ammoOv.damage;
     if (ammoOv.penetration !== null) effPen0   = ammoOv.penetration;
+    // «Убирает 1 кубик урона» (Диаволо, Фраг автопушки, стр. 204): отрицательные
+    // «Кубы урона» боеприпаса снимают кубики базы — тем же правилом, что хват 1р
+    // (−1 кубик, а у единственного — −4). Положительные идут доп. кубами ниже.
+    const ammoDiceDrop = Math.max(0, -(Number(loadedAmmo?.system?.damageDiceMod) || 0));
+    if (ammoDiceDrop) effDamage = dropDamageDice(effDamage, ammoDiceDrop);
   }
   // Тандем: у встроенного оружия свойства СВОИ, даже пустые — иначе оно подхватило бы свойства тяжёлого носителя.
   const _propSource = (P && Array.isArray(P.weaponProps) && (P.weaponProps.length || P.tandem))
@@ -406,7 +414,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // выключенным, даже если окно атаки обошли (другие пути до броска).
   const fieldOff = fieldDisablesWeapon(actor, item);
   const off = weaponOffEffects({
-    sys, entries: _mergedEntries, on: !!opts.weaponOff || fieldOff, basePen: effPen0, gripDmgFlat, gripDiceDrop
+    sys, entries: _mergedEntries, on: !!opts.weaponOff || fieldOff, basePen: effPen0, gripDmgFlat, gripDiceDrop, gripDiceDropLone
   });
   _mergedEntries = off.entries;
   // Прочая электрика ближнего боя (экзотика «тех» и т.п.) своей строки в
@@ -516,6 +524,10 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   const meleeType = sys.meleeCategory;
   const meleeTypeBonusOn = isMelee && (meleeType === "Молот" || meleeType === "Топор")
     && (!!meleeTypeTargetActor?.system?.conditions?.prone || !!opts.targetAgainstWall);
+  // Копьё (стр. 41): «При Натиске верхом … или Верховой Атаке копьё получает +1d10 Dmg».
+  const spearMountedOn = isMelee && meleeType === "Копьё"
+    && (baseIsMountedAttack(opts.baseKey) || (baseIsCharge(opts.baseKey) && !!actor.system?.mount?.uuid));
+  const braceOn = isMelee && !!opts.braceCharge && (meleeType === "Копьё" || meleeType === "Глефа");
   if (meleeTypeBonusOn) {
     const propKey = meleeType === "Молот" ? "concussive" : "felling";
     const typeEntry = _mergedEntries.find(x => x.key === propKey);
@@ -622,6 +634,15 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // rules/maximal-mode.mjs): правится в том же wp.blastRating, откуда берут радиус шаблон, рассеивание
   // и счёт попаданий по Орде, и ДО ×1.5 Тесного помещения ниже (оно множит уже итоговый радиус оружия).
   const maximalOn  = !!(opts.maximal && wp.maximal);
+  // Спаренное (Twin-Linked, 05-01): «Оно МОЖЕТ удвоить расход боеприпасов, чтобы
+  // сделать 2 броска атаки и выбрать один из них. Если обе атаки успешны,
+  // выбранная наносит +1 попадание». Галочка «Спаренный залп» в окне атаки,
+  // по умолчанию включена (opts.twinVolley !== false). Выключена — один бросок,
+  // одинарный расход, без бонуса.
+  if (wp.extraHits === "twinLinked" && !isMelee) {
+    wp.twinVolley = opts.twinVolley !== false;
+    if (!wp.twinVolley) { wp.ammoMult = Math.max(1, (wp.ammoMult || 2) / 2); wp.twinBothHit = false; }
+  }
   const masteryBlast = plasmaMasteryBonus(actor, { isMelee, sys, maximalOn, blastChosen: !!opts.plasmaBlast }).blast;
   const baseBlastRating = Number(wp.blastRating) || 0;
   if (maximalOn) wp.blastRating = maximalBlastRating({ blast: baseBlastRating, maximalOn, masteryBlast });
@@ -843,6 +864,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   }
   // Мельта/Рассеивание зависят от дистанции — флаг приходит из диалога
   const shortRange = !!opts.shortRange;
+  // Melta (05-01): на Короткой и ближе ещё и «игнорирует Трейт техники
+  // Reinforced Armour» — флаг едет на кнопку урона (combat/vehicle.mjs).
+  wp.meltaActive = !!(wp.meltaShort && shortRange);
   // Выбранная полоса дальности (у оружия со своими бонусами по дистанции).
   const bandList = Array.isArray(sys.rangeBands) ? sys.rangeBands : [];
   const band     = bandList[Number(opts.bandIdx)] || null;
@@ -905,11 +929,30 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     roll = main;
     quadOther = { roll: other, hit: otherOutcome.success, deg: otherOutcome.deg };
   }
+  // Спаренный залп: второй d100 против того же порога, разбор — по лучшему;
+  // +1 попадание — только если успешны оба (hitCount читает wp.twinBothHit).
+  // Распыление попадает без броска — его сочетание со Спаренным своё (defense.mjs).
+  let twinOther = null;
+  const twinReplayRv = opts.forcedRoll != null ? Number(opts.twinOtherRv) : NaN;
+  if (wp.twinVolley && !wp.spray && !quadOther && (opts.forcedRoll == null || twinReplayRv > 0)) {
+    const secondRoll = await new Roll(twinReplayRv > 0 ? String(twinReplayRv) : "1d100").evaluate();
+    const probe = r => attackHitOutcome({ rv: r.total, threshold, isMelee, wp, forceHit: opts.forceHit,
+      forceFail: handOfKhorneBlocksRangedAttack(item), fixedSuccessDeg: opts.fixedSuccessDeg });
+    const o1 = probe(roll), o2 = probe(secondRoll);
+    const secondIsBetter = (o2.success && !o1.success) || (o2.success && o1.success && o2.deg > o1.deg);
+    const [main, other, otherOutcome] = secondIsBetter ? [secondRoll, roll, o1] : [roll, secondRoll, o2];
+    roll = main;
+    twinOther = { roll: other, hit: otherOutcome.success };
+    wp.twinBothHit = o1.success && o2.success;
+  } else if (wp.twinVolley && !wp.spray && opts.forcedRoll != null) {
+    // Переигровка старого сообщения без записанного второго броска — бонуса нет.
+    wp.twinBothHit = false;
+  }
   // Двойная Судьба (Ворон, rules/twin-fate.mjs): переброс WS за Очко хуже
   // исходного — остаётся исходный бросок, Очко возвращается.
   let twinFateNote = "";
   const twinRv = Number(opts.twinFate?.rv);
-  if (twinRv > 0 && opts.forcedRoll == null && !quadOther) {
+  if (twinRv > 0 && opts.forcedRoll == null && !quadOther && !twinOther) {
     const probe = v => attackHitOutcome({ rv: v, threshold, isMelee, wp, forceHit: opts.forceHit, fixedSuccessDeg: opts.fixedSuccessDeg });
     if (twinFateWorse(probe(twinRv), probe(roll.total))) {
       const worse = roll.total;
@@ -1597,7 +1640,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
 
   const corVal   = Number(actor.system?.corruption?.value ?? 0);
   const dtLabel = DAMAGE_TYPES[ammoDmgType || effDmgType] || ammoDmgType || effDmgType;
-  const sb      = chars.s?.bonus ?? 0;
+  // Упор Копья/Глефы (стойка Частокол): урон от T.b цели вместо своего S.b, если он выше.
+  const braceTb = braceOn ? (Number(meleeTypeTargetActor?.system?.characteristics?.t?.bonus) || 0) : 0;
+  const sb      = Math.max(chars.s?.bonus ?? 0, braceTb);
 
   // Бонус Силы в рукопашной: Могучее ×2, Сдержанное = 0, Обратный хват ½
   const sbHalf = !!opts.gripSbHalf;
@@ -1889,6 +1934,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     (hit && bloodOffering.sanctified) ? `🩸 Кровавое Подношение: +${bloodOffering.dmg} Dmg (½Cor.b, уже в сумме) и свойство Освящённое — метка израсходована.` : "",
     bileSpit.pen ? `🧪 Жёлчный Плевок: +${bileSpit.pen} к Pen (1d5, уже в Pen).` : "",
     dirgeOn ? "🎼 Песнь Отчаянья: урон звукового оружия уменьшен до 0, свойство Оглушающее (3) до начала следующего Хода." : "",
+    twinOther ? `🔫 Спаренный залп: второй бросок ${twinOther.roll.total} — ${twinOther.hit ? "успех" : "промах"}; разбор — по лучшему, ${wp.twinBothHit ? "оба успешны: +1 попадание" : "+1 попадание только при двух успехах"}. Расход ×2.` : "",
+    (wp.extraHits === "twinLinked" && !isMelee && !wp.twinVolley) ? "🔫 Спаренное: без залпа — один бросок, одинарный расход." : "",
     quadOther ? `🔫 Квад: вторая атака — бросок ${quadOther.roll.total}, ${quadOther.hit ? `попала (${quadOther.deg} Усп.${quadHitsExtra ? `, +${quadHitsExtra} попад.` : ""})` : "промах"}; основной разбор — по лучшему из двух.` : "",
     sabotageOn ? `🔧 Саботаж: удар по оружию цели «${sabotageWeapon.name}» — урона существу нет.` : ""
   ].filter(Boolean).join("<br>");
@@ -1932,17 +1979,18 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   const bonusDice = superiorityN + (focusFireBonusOn && hit ? 2 : 0) + tyranthikosDice + bringItDownDice + raptorDice + (batpackOn && hit ? BATPACK_BONUS_DICE : 0) + bonusDamageDice({
     wp, rofMode, hit, deg, shortRange, maximal: maximalOn, band,
     pointBlank: !!opts.pointBlank, meleeShot: !!opts.meleeShot,
-    ammoDice: ammoSys?.damageDiceMod,
+    ammoDice: Math.max(0, Number(ammoSys?.damageDiceMod) || 0),
     aimed,
     confinedSpace: confinedSpaceOn, damageType: effDmgType,
     meleeTypeBonusDie: meleeTypeBonusOn
-  });
+  }) + ((spearMountedOn || braceOn) && hit ? 1 : 0);
 
   const damageRolls = [];
   // Хищник Небес (Раптор, rules/die-swap.mjs): Натиск, пока персонаж в воздухе.
   const skyPredatorOn = chargeFromFlight && hasRuleFlag(actor, SKY_PREDATOR);
   const allRolls    = [roll];
   if (quadOther) allRolls.push(quadOther.roll);
+  if (twinOther) allRolls.push(twinOther.roll);
   if (owgdHand) allRolls.push(owgdHand.roll);
   if (betrayalRoll) allRolls.push(betrayalRoll);
   if (dishonorableRoll) allRolls.push(dishonorableRoll);
@@ -1988,11 +2036,15 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
       const hitFormula = resonanceNow > 1 ? multiplyDamageDice(dmgFormula, resonanceNow) : dmgFormula;
       let dmgRoll = await new Roll(hitFormula).evaluate();
       allRolls.push(dmgRoll);
-      // Артиллерия (стр. 169): при прямом попадании бросает урон 2 раза и
-      // выбирает лучший результат.
+      // Артиллерия (05-01): «При прямом попадании (центром шаблона взрыва при
+      // попадании по площади) это орудие бросает на урон 2 раза и выбирает
+      // лучший». Попадание атаки и есть прямое — по цели; прочим в шаблоне
+      // идёт первый бросок (ordnanceSplash, отдельная кнопка карточки).
+      let ordnanceSplash = null;
       if (wp.doubleDamageRoll) {
         const second = await new Roll(hitFormula).evaluate();
         allRolls.push(second);
+        if (wp.blastRating > 0) ordnanceSplash = { first: dmgRoll.total, second: second.total };
         if (second.total > dmgRoll.total) dmgRoll = second;
       }
       // Замена кубика на Успехи (стр. 34, wdbc-x1nz.2.49): «атакующий может
@@ -2075,6 +2127,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
       damageRolls.push({ total, extremeLevel, hasExtreme, critEffect: shownCrit, bonusNote, deflagrateNote, msPenalty,
         baseDieResult, swapDice, skyPredator: skyPredatorOn, successes: deg, cleavingRoll: !!wp.legacyCleavingRollActive,
         sparksDice: sparksOn ? activeDieResults(dmgRoll) : [],
+        dmgDice: activeDieResults(dmgRoll),
+        ordnanceSplash,
         opportunistFloor: !!wp.legacyOpportunistFloor, resonance: resonanceNow });
     }
   }
@@ -2456,6 +2510,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
       await actor.setFlag("warhammer-dbc", FIRED_BRACED_FLAG, [...fired, String(item.id)]);
   }
 
+  // Артиллерия (05-01): прочие атаки до начала следующего Хода −30 (rules/sources.mjs).
+  if (!isMelee && wp.ordnance && typeof actor.setFlag === "function") await actor.setFlag("warhammer-dbc", "ordnanceFired", true);
+
   const needsRecharge = !isMelee && (wp.recharge || maximalOn);
   if (needsRecharge) await item.update({ "system.needsRecharge": true, "system.rechargeTurnsRemaining": 1 });
 
@@ -2739,7 +2796,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     runic: runic.used ? { dmg: runic.dmg, pen: runic.pen } : (opts.talentPaid?.runic ?? undefined),
     momentumMiss: momentumMissPaid || undefined, bloodOffering: ((hit || opts.talentPaid?.bloodOffering) && bloodOffering.sanctified) ? bloodOffering : undefined,
     resonanceStart: resonantTarget ? resonanceStart : opts.talentPaid?.resonanceStart },
-    quadOtherRv: quadOther?.roll.total };
+    quadOtherRv: quadOther?.roll.total, twinOtherRv: twinOther?.roll.total, twinVolley: wp.twinVolley };
   messageData.flags = foundry.utils.mergeObject(messageData.flags || {}, {
     "warhammer-dbc": { attack: {
       actorId: actor.id, itemId: item.id, charKey, rv,

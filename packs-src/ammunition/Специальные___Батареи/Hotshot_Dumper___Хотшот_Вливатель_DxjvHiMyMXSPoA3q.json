@@ -21,8 +21,16 @@
     "rangeMod": 0,
     "rangeMultiplier": 1,
     "special": "+1d10 урона, Tearing; −2 Надёжность; 1 выстрел; несовместим с хотшот-оружием",
-    "properties": [],
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Специальные Боеприпасы: Батареи», стр. 204)"
+    "properties": [
+      {
+        "key": "tearing"
+      },
+      {
+        "key": "veryUnreliable"
+      }
+    ],
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Специальные Боеприпасы: Батареи», стр. 204)",
+    "damageDiceMod": 1
   },
   "_id": "DxjvHiMyMXSPoA3q",
   "effects": [],

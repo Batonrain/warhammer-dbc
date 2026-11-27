@@ -155,6 +155,7 @@ export function readAttackForm(form, ammoConds) {
     // (attack-dialog.mjs::targetAgainstWallHtml); «лежащая» цель определяется
     // автоматически, эта галочка нужна только для «прижата к стене».
     targetAgainstWall: el("#atk-target-against-wall")?.checked || false,
+    braceCharge: el("#atk-brace-charge")?.checked || false,
     // Рапира, Выпад (core.json, «Типы Рукопашного Оружия») — галочка видна
     // только этому подтипу (attack-dialog.mjs::rapierIgnoreRngHtml); эффект
     // (−10 к штрафу Избирательной атаки) считается в thresholdParts живьём
@@ -222,6 +223,8 @@ export function readAttackForm(form, ammoConds) {
     changeSoulless: on("#atk-change-soulless"),
     weaponOff:  on("#atk-weaponoff"),
     maximal:    on("#atk-maximal"),
+    // Спаренный залп: галочки нет в форме (не Спаренное) — undefined, атака решает сама.
+    twinVolley: el("#atk-twin-volley") ? on("#atk-twin-volley") : undefined,
     plasmaBlast: on("#atk-plasma-blast"),
     bandIdx:    Number(el("#atk-band")?.value ?? -1),
     stanceKey, baseKey, maneuverKey, gripKey: gripKeySel, profIdx: profIdxSel, length: lengthSel

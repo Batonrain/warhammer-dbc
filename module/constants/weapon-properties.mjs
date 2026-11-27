@@ -298,7 +298,7 @@ export const WEAPON_PROPERTIES = {
     key: "flush", label: "Омывание", en: "Flush", rating: false, cat: "ranged",
     desc: "Омывает цель волной пламени/жидкости. Игнорирует укрытия цели и бонусные AP от Защиты щитов.",
     reminder: "🌊 Омывание: игнор укрытий и бонус AP щитов",
-    auto: { ignoreShield: true }
+    auto: { ignoreShield: true, ignoreCover: true }
   },
 
   force: {
@@ -661,7 +661,7 @@ export const WEAPON_PROPERTIES = {
     key: "spray", label: "Спрей", en: "Spray", rating: false, cat: "ranged",
     desc: "Атака по каплевидному шаблону (конус 30°). Попадает автоматически по всем на пути; цель отменяет попадание броском A+0 (без Реакции), при успехе — Отскок как при Уклонении, если её база полностью накрыта. Имеет свойство Flush: игнорирует укрытия и AP от щитов. Заклинивает на 9 первого кубика урона (8-9, если Unreliable или хуже; не заклинивает, если Reliable или лучше).",
     reminder: "🔥 Распыление: авто-попадание по конусу; Flush (игнор укрытий/щитов); клин на 9 первого кубика урона",
-    auto: { spray: true, ignoreShield: true }
+    auto: { spray: true, ignoreShield: true, ignoreCover: true }
   },
 
   storm: {
@@ -694,7 +694,7 @@ export const WEAPON_PROPERTIES = {
     key: "toxic", label: "Токсичное", en: "Toxic", rating: true, rating2: true, rating2Dice: true, cat: "both",
     desc: "Попадания этого оружия отравляют жертву. При пробитии брони цель должна пройти тест на T−10×X, или получает 1d10 непоглощаемого C(Tx) Dmg (или книжный нестандартный урон, если указан) и получает Отравление на 1 Раунд за каждый нечётный Провал.",
     reminder: "☠️ Токсичное (X): при непоглощ. уроне — тест T−10×X или Отравление + урон яда",
-    auto: { targetEffect: { condition: "poisoned", testChar: "t", testPerRating: -10, onBreach: true, damage: "1d10", damageFromRating2: true } }
+    auto: { targetEffect: { condition: "poisoned", testChar: "t", testPerRating: -10, onBreach: true, damage: "1d10", damageFromRating2: true, levelPerDoP: "odd", rounds: true } }
   },
 
   tainted: {

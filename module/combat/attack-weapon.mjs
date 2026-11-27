@@ -18,7 +18,7 @@ function withFlat(damage, flat) {
  * один)». Снимается кубик первого броска формулы: «2d10+5» → «1d10+5»,
  * «1d10+5» → «1d10+5-4». Формулу без кубиков не трогаем.
  */
-export function dropDamageDice(damage, n = 1) {
+export function dropDamageDice(damage, n = 1, lonePenalty = 4) {
   const drop = Math.max(0, Number(n) || 0);
   if (!drop || !damage) return damage;
   const m = String(damage).match(/^(\s*)(\d*)d(\d+)/i);
@@ -28,7 +28,7 @@ export function dropDamageDice(damage, n = 1) {
   const lost = count - left;
   const rest = String(damage).slice(m[0].length);
   let out = `${m[1]}${left}d${m[3]}${rest}`;
-  if (drop > lost) out = withFlat(out, -4 * (drop - lost));
+  if (drop > lost) out = withFlat(out, -(Number(lonePenalty) || 0) * (drop - lost));
   return out;
 }
 
@@ -38,10 +38,10 @@ export function dropDamageDice(damage, n = 1) {
  * Профиль переопределяет всё, что в нём указано. Пробитие он задаёт всегда, даже
  * когда поля нет: у профилей-захватов в книге Пробитие 0, а не «как у оружия».
  */
-export function effectiveDamage({ sys, profile = null, gripDmgFlat = 0, gripDiceDrop = 0 }) {
+export function effectiveDamage({ sys, profile = null, gripDmgFlat = 0, gripDiceDrop = 0, gripDiceDropLone = 4 }) {
   const flat = Number(gripDmgFlat) || 0;
   return {
-    damage:      withFlat(dropDamageDice((profile && profile.damage) ? profile.damage : sys.damage, gripDiceDrop), flat),
+    damage:      withFlat(dropDamageDice((profile && profile.damage) ? profile.damage : sys.damage, gripDiceDrop, gripDiceDropLone), flat),
     damageType:  (profile && profile.damageType) ? profile.damageType : sys.damageType,
     // Подвид урона (wdbc-q0q8) — тот же приём, что damageType выше: профиль
     // переопределяет, если у него свой подвид указан.
@@ -126,7 +126,7 @@ const OFF_DROPS = { chain: ["tearing"], shock: ["shocking"], power: ["powerField
  *
  * @returns {{entries: object[], damage: ?string, dmgMod: number, penMod: number, note: string}}
  */
-export function weaponOffEffects({ sys, entries, on, basePen = 0, gripDmgFlat = 0, gripDiceDrop = 0 }) {
+export function weaponOffEffects({ sys, entries, on, basePen = 0, gripDmgFlat = 0, gripDiceDrop = 0, gripDiceDropLone = 4 }) {
   const type  = sys.weaponType || "";
   const quiet = { entries: entries.map(e => ({ ...e })), damage: null, dmgMod: 0, penMod: 0, note: "" };
   if (!on || !Object.hasOwn(OFF_DROPS, type)) return quiet;
@@ -152,7 +152,7 @@ export function weaponOffEffects({ sys, entries, on, basePen = 0, gripDmgFlat = 
   const offPen = Number(off.penetration) || 0;
   return {
     entries: kept,
-    damage:  withFlat(dropDamageDice(off.damage, gripDiceDrop), Number(gripDmgFlat) || 0),
+    damage:  withFlat(dropDamageDice(off.damage, gripDiceDrop, gripDiceDropLone), Number(gripDmgFlat) || 0),
     dmgMod:  0,
     penMod:  offPen - basePen,
     note:    `Оружие выключено: работает как «${off.name}» (${off.damage}, Проб. ${offPen}).`

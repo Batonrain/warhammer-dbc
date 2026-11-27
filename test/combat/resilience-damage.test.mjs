@@ -196,12 +196,15 @@ describe("Пожиратель Змей и Сопротивление: Toxic (_a
     expect(a.system.wounds.value).toBe(23);
   });
 
-  it("урон не-яда (Flame) Пожиратель Змей не режет", async () => {
+  // Flame (X): рейтинг — только урон Горения (вопрос 11, 27.11.2026), сразу
+  // при поджигании Раны не снимаются — Пожирателю Змей резать нечего.
+  it("Огонь (Flame) при поджигании урона сразу не наносит — Пожиратель Змей не при чём", async () => {
     const a = victimActor([talent("Snake Eater / Пожиратель Змей")]);
     globalThis.fromUuid = async () => a;
     captured.dice = [99, 7];
     await _applyWeaponPropEffect(toxic({ wpCondition: "burning", wpLabel: "Огонь", wpKey: "flame" }));
-    expect(a.system.wounds.value).toBe(23);
+    expect(a.system.wounds.value).toBe(30);
+    expect(captured.chat.at(-1).content).toContain("сразу урона нет");
   });
 
   it("Сопротивление (Poison): +10 к Порогу теста против яда; на Оглушение — нет", async () => {

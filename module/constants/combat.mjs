@@ -471,12 +471,17 @@ export function gripEffects(key, isSecondary = false, opts = {}) {
   const dmgFlat = (g.dmgFlat || 0) + (isSecondary ? (g.secDmg || 0) : 0);
   // balMod (wdbc-x1nz.2.68) — относительный мод поверх system.balance оружия
   // (1р вторичный: −1), в отличие от balSet — абсолютной подмены (Бл/Хв).
-  const balMod  = isSecondary ? (g.secBal || 0) : 0;
+  // opts.spear — правило Копья (стр. 41): в Одноручном хвате вместо −4 за
+  // единственный кубик лишь −1 Dmg, но Баланс −2 вместо −1; в Обратном хвате
+  // нет ½S.b.
+  const spear = !!opts.spear;
+  const balMod  = isSecondary ? ((spear && key === "1р") ? -2 : (g.secBal || 0)) : 0;
   const diceDrop = isSecondary ? (g.secDiceDrop || 0) : 0;
+  const diceDropLone = (spear && key === "1р") ? 1 : 4;
   return {
-    ws, dmgFlat, diceDrop,
+    ws, dmgFlat, diceDrop, diceDropLone,
     addProps: g.addProp ? [g.addProp] : [],
-    sbHalf: !!g.sbHalf,
+    sbHalf: !!g.sbHalf && !(spear && key === "Об"),
     balSet: (g.balSet ?? null),
     balMod,
     label: g.label,

@@ -9,6 +9,7 @@
     "weaponClass": "melee",
     "weaponType": "power",
     "range": 5,
+    "rangeMin": 4,
     "balance": -2,
     "grips": "2р",
     "profileLabel": "Молот",

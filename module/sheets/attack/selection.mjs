@@ -61,6 +61,8 @@ export function buildSelection(v) {
     trainingFor,
     wp,
   } = v;
+  // Копьё (стр. 41): свои поправки Одноручного и Обратного хвата — gripEffects opts.spear.
+  const isSpear = isMelee && sys?.meleeCategory === "Копьё";
 
 
   // ── Доступность Стойки/Хвата/Базы/Приёма (стр. 14-15, 62 Melee Training) ─
@@ -222,7 +224,7 @@ export function buildSelection(v) {
   const hasRecklessCharge = hasRuleFlag(actor, MELEE_BASES.recklessCharge.requiresCapability) || hasBerserkerTalent(actor, "recklessCharge");
   function computeBaseOptions(stanceKeyNow, gKeyNow) {
     const noCharge = MELEE_STANCES[stanceKeyNow]?.noCharge === true;
-    const gDefNow = GRIPS[gKeyNow] ? gripEffects(gKeyNow, gKeyNow !== primGrip) : null;
+    const gDefNow = GRIPS[gKeyNow] ? gripEffects(gKeyNow, gKeyNow !== primGrip, { spear: isSpear }) : null;
     const cheapShotActive = !!(wp.cheapShot || gDefNow?.addProps?.includes("cheapShot"));
     return Object.entries(MELEE_BASES).map(([key, def]) => {
       let allowed = (!fullAttackForced || key === "fullatk") && (!forcedBaseKey || key === forcedBaseKey);
@@ -311,9 +313,9 @@ export function buildSelection(v) {
     const gDefRaw = isMelee
       ? (GRIPS[gKey] ? gripEffects(gKey, gKey !== primGrip,
           // Прикладный Хват: штык в «1р» — WS −10 вместо −5
-          (gKey === "1р" && stockGripActive(actor, item)) ? { secWs: STOCK_GRIP_SECONDARY_WS }
+          (gKey === "1р" && stockGripActive(actor, item)) ? { secWs: STOCK_GRIP_SECONDARY_WS, spear: isSpear }
             // Могущество: двуручное одной рукой без штрафа WS вторичного хвата.
-            : (gKey === "1р" && potenceGripActive(actor, item)) ? { secWs: 0 } : {}) : null)
+            : (gKey === "1р" && potenceGripActive(actor, item)) ? { secWs: 0, spear: isSpear } : { spear: isSpear }) : null)
       : (RANGED_GRIPS[gKey] ? rangedGripEffects(gKey) : null);
 
     // Запрещённый Приём (Cheap Shot, стр. 166): тратит Реакцию вместо
@@ -438,7 +440,7 @@ export function buildSelection(v) {
 
     const note = [
       prof ? `Профиль: ${prof.label || "доп."}${prof.damage ? ` (${prof.damage})` : ""}` : "",
-      gDef ? `Хват: ${gDef.label}${gDef.ws ? ` · WS ${gDef.ws >= 0 ? "+" : ""}${gDef.ws}` : ""}${gDef.diceDrop ? " · −1 кубик урона" : ""}${gDef.dmgFlat ? ` · урон ${gDef.dmgFlat >= 0 ? "+" : ""}${gDef.dmgFlat}` : ""}${gDef.sbHalf ? " · ½S.b" : ""} — ${gDef.note}` : "",
+      gDef ? `Хват: ${gDef.label}${gDef.ws ? ` · WS ${gDef.ws >= 0 ? "+" : ""}${gDef.ws}` : ""}${gDef.diceDrop ? (gDef.diceDropLone === 1 ? " · −1 кубик урона (Копьё: −1 Dmg за единственный)" : " · −1 кубик урона") : ""}${gDef.dmgFlat ? ` · урон ${gDef.dmgFlat >= 0 ? "+" : ""}${gDef.dmgFlat}` : ""}${gDef.sbHalf ? " · ½S.b" : ""} — ${gDef.note}` : "",
       reverseGripThrust ? `Выпад в Обратном хвате: без штрафа WS${reverseThrustFullAtk ? ", Полная Атака — полный S.b + ещё ½S.b (окр.▲) урона сверху" : ""}` : "",
       berserkBon ? `Натиск Берсерка: +${berserkBon} к приёму при Натиске (уже в Базе)` : "",
       maneuverCapBonus ? `Щупальце: +${maneuverCapBonus} на приём Захват` : "",

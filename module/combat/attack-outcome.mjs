@@ -108,7 +108,9 @@ export function hitCount({ hit, isMelee, rofMode, deg, wp, sys = {}, isSwift = f
   }
   // Шторм (X) — попадания и потолок RoF умножаются на X; Спаренное/Квад — +1 при успехе.
   if (wp.extraHits === "storm")                          count *= (wp.stormRating || 2);
-  else if (wp.extraHits === "twinLinked" && count > 0)   count += 1;
+  // Спаренное: +1 — только когда оба броска залпа успешны (wp.twinBothHit, combat/attack.mjs);
+  // пути без залпа (не задано) — как раньше.
+  else if (wp.extraHits === "twinLinked" && count > 0 && wp.twinBothHit !== false) count += 1;
   return { count, label };
 }
 

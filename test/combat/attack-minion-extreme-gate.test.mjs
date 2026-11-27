@@ -62,4 +62,20 @@ describe("Маловажный NPC (миньон) без Командовани�
 
     expect(card()).toContain("Экстремальный урон");
   });
+
+  // Сверка core, пачка 2: Extreme (X) «наносит Экстремальный Урон даже в руках
+  // маловажных персонажей» (05-01) — гейт Командования для такого оружия не действует.
+  it("миньон без Командования с оружием Extreme (9) — Экстремальный Урон проходит", async () => {
+    const weapon = weaponFor({ damage: "1d10+5", weaponProps: [{ key: "extreme", rating: 9 }] });
+    const actor  = actorFor({ items: [weapon] });
+    actor.type = "minion";
+    actor.uuid = "Actor.min1";
+    actor.getFlag = () => undefined;
+    captured.dice = [10, 9, 3];
+    globalThis.game.actors = [];
+
+    await _executeAttackRoll(actor, weapon, "bs", 45, "single", null, {});
+
+    expect(card()).toContain("Экстремальный урон");
+  });
 });

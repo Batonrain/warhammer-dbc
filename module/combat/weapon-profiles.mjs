@@ -172,9 +172,46 @@ export function canStrikeWithGun(item, { isIntegralAttack } = {}) {
  * `generated`. Второе поле нужно, чтобы такой профиль было видно отличить от
  * авторского: сохранять его в предмет нельзя, он выводится заново каждый раз.
  */
+/**
+ * Hefty (?) / Прикладистое (05-01): «При его использовании как рукопашного, оно
+ * не получает обычные штрафы на атаку в рукопашной, теряет свойство Primitive,
+ * и меняет тип урона на указанный в скобках». Тип — поле heftyType у свойства
+ * на предмете ("rending" — Hefty (R)); без него — I(Cr), как у книжных Hefty (I(Cr)).
+ * Огринизированное «получает свойство Hefty (I(Cr))».
+ * @returns {?{damageType: string, damageSubtype: string}} null — свойства нет
+ */
+export function heftyStrike(sys) {
+  const props = Array.isArray(sys?.weaponProps) ? sys.weaponProps : [];
+  const p = props.find(e => e?.key === "hefty") ?? props.find(e => e?.key === "ogryned");
+  if (!p) return null;
+  const t = p.key === "hefty" ? String(p.heftyType || "") : "";
+  if (t === "rending") return { damageType: "rending", damageSubtype: "" };
+  if (t === "energy")  return { damageType: "energy",  damageSubtype: "" };
+  return { damageType: "impact", damageSubtype: "crushing" };
+}
+
 export function improvisedMeleeProfile(item, opts = {}) {
   if (!canStrikeWithGun(item, opts)) return null;
   const p = improvisedRow(item?.system);
+  const hefty = heftyStrike(item?.system);
+  if (hefty) {
+    const typeLbl = hefty.damageType === "rending" ? "R" : hefty.damageType === "energy" ? "E" : "I(Cr)";
+    return {
+      label: IMPROVISED_MELEE_LABEL,
+      melee: true,
+      generated: true,
+      meleeCategory: p.like,
+      range: p.range,
+      damage: p.damage,
+      damageType: hefty.damageType,
+      damageSubtype: hefty.damageSubtype,
+      penetration: 0,
+      weaponProps: [{ key: "imprecise" }],
+      balance: p.balance,
+      attackMod: 0,
+      note: `Прикладистое — как ${p.like}, досягаемость ${p.range}, Баланс ${p.balance}, без штрафа атаки и без Primitive, урон ${typeLbl}.`
+    };
+  }
   return {
     label: IMPROVISED_MELEE_LABEL,
     melee: true,

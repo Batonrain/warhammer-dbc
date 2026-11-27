@@ -32,9 +32,6 @@
     "weaponProps": [
       {
         "key": "melta"
-      },
-      {
-        "key": "legion"
       }
     ],
     "needsRecharge": false,
