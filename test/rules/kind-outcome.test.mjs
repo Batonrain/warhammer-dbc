@@ -733,16 +733,16 @@ describe("applyAssistedMasteryCrit — Ассистенты дотянули д�
     expect(it1.getFlag("test", "n")).toBe(2);
   });
 
-  it("скрипт «по Крит. Провалу» при броске 97 на успехе не запускается второй раз", async () => {
+  it("скрипт «по Крит. Провалу» при броске 97 при Пределе 100 не запускается второй раз", async () => {
     const eF = { id: "e1", kind: "script", scriptTrigger: "critFailure", code: 'await item.setFlag("test","n",(item.getFlag("test","n")||0)+1);' };
     const it1 = scriptItem("it1", eF);
     const a = actorWithItems([masteryTrade, it1]);
     registerRuleSource("s", () => [{
       id: "r", effects: [{ kind: "scriptTrigger", target: "skill:dodge", side: "critFailure", itemId: "it1", entryId: "e1" }]
     }]);
-    // Порог 100, бросок 97: успех (1 Успех) и одновременно натуральный Крит. Провал (96+).
+    // Порог 100, бросок 97: натуральный Крит. Провал (96+) — Провал при любом Пределе (стр. 25).
     const o = await resolveKindOutcome(a, { kind: "base", baseEff: 100, rv: 97, ctx: skillCtx(a) });
-    expect(o.success).toBe(true);
+    expect(o.success).toBe(false);
     expect(it1.getFlag("test", "n")).toBe(1);
     await applyAssistedMasteryCrit(a, o, SK, 5);
     expect(it1.getFlag("test", "n")).toBe(1);

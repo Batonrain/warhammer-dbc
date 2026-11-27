@@ -92,9 +92,10 @@ describe("Sky Predator / Хищник Небес", () => {
     expect(activeDieResults(roll)).toEqual([7]);
   });
 
-  it("swapDiceFor: обычно один кубик, у Хищника Небес два", () => {
+  it("swapDiceFor: обычно один кубик, у Хищника Небес два — наименьшие", () => {
     expect(swapDiceFor([3, 8, 5])).toEqual([3]);
-    expect(swapDiceFor([3, 8, 5], { skyPredator: true })).toEqual([3, 8]);
+    expect(swapDiceFor([3, 8, 5], { skyPredator: true })).toEqual([3, 5]);
+    expect(swapDiceFor([9, 2])).toEqual([2]);
   });
 
   it("isChargeFromFlight: Натиск и в воздухе", () => {

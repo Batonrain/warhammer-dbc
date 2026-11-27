@@ -49,7 +49,7 @@ describe("Наследие Предательства: нат. 100 на попа
     expect(card()).not.toContain("Применить урон");
   });
 
-  it("нет союзника рядом — попадание остаётся по исходной цели как обычно", async () => {
+  it("нет союзника рядом — нат. 100 остаётся Критическим Провалом (стр. 25)", async () => {
     const weapon = weaponFor({ weaponClass: "melee", damage: "1d10+3", legacy: { historyName: "Наследие Предательства" } });
     const actor  = actorFor({ items: [weapon] });
     const attackerToken = withAttackerToken(actor, { x: 0, y: 0 });
@@ -61,7 +61,7 @@ describe("Наследие Предательства: нат. 100 на попа
     captured.dice = [100, 5];
     await _executeAttackRoll(actor, weapon, "ws", 100, "melee", null, {});
 
-    expect(card()).toContain("Применить урон");
+    expect(card()).not.toContain("Применить урон");
     expect(card()).not.toContain("Наследие Предательства");
   });
 

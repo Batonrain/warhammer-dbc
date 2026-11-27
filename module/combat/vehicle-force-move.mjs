@@ -29,7 +29,7 @@ import { spendActionPoints } from "./action-economy.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
 import { rollD100WithReroll } from "../rules/test-kind-widget.mjs";
-import { unnaturalRating, unnaturalDegreeBonus } from "../rules/unnatural-characteristic.mjs";
+import { unnaturalRating, unnaturalDegreeBonus, unnaturalSuccessBonus } from "../rules/unnatural-characteristic.mjs";
 import { findGroupEntry, specChar } from "../constants/skill-specializations.mjs";
 import { skillValue } from "../rules/mount.mjs";
 import { esc } from "../helpers/utils.mjs";
@@ -95,7 +95,8 @@ export async function useVehiclePushContest(actor, pilot, { mode = "push", sizeD
     disadvantage ? { rolls: 2, mode: "keepWorst", label: "Помеха (Массивная техника)" } : null
   );
   const atkOutcome = testOutcome(atkRoll.rv, atk.threshold);
-  const atkDeg = atkOutcome.success ? atkOutcome.deg : 0;
+  // Сверхъестественная Сила толкающего — как пилоту его Unnatural A (стр. 26).
+  const atkDeg = atkOutcome.success ? atkOutcome.deg + unnaturalSuccessBonus(actor, "s", true) : 0;
 
   const def = pilotOperateThreshold(pilot, sizeDiff);
   const defRoll = await new Roll("1d100").evaluate();

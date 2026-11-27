@@ -8,7 +8,7 @@
 // теперь импортируют apps/combat-модули (единая точка наложения/снятия), а
 // sheet-helpers.mjs тянет за собой тяжёлые модули листа (race-library.mjs и
 // т.п.) с побочными эффектами при импорте (Hooks.once вне заглушки Foundry).
-import { CONDITIONS_DEF } from "../../constants/conditions.mjs";
+import { CONDITIONS_DEF, ROUND_TICK_CONDITIONS } from "../../constants/conditions.mjs";
 import { isImmuneToCondition } from "../../rules/condition-guards.mjs";
 import { isMirroredCondition, mirrorClearPatch, isMirrorClearable }
   from "../../rules/condition-mirrors.mjs";
@@ -374,6 +374,31 @@ export async function fatigueSleep(actor) {
 // полей (Состояние + другие system.*/flags.*) в один вызов actor.update.
 // addCondition/removeCondition — те же пары полей, но уже отправленные.
 
+
+// ── «N Раундов», наложенное в СВОЙ Ход (книга, «Длительность Эффектов») ──────
+// Счётчик Раундов Состояния уменьшается в КОНЦЕ Хода носителя
+// (combat/condition-ticks.mjs::processConditionTurnEnd). Наложенное противником
+// в его Ход так и кончается «в конце следующего Хода противника»: Ход носителя
+// между ними входит в срок. Но наложенное в свой же Ход («активировал растяжку
+// гранаты») по книге кончается в конце СЛЕДУЮЩЕГО своего Хода — значит, конец
+// текущего Хода этот срок не трогает. Метка ставится здесь, в единственных
+// точках наложения, и снимается концом Хода.
+export const ROUND_OWN_TURN_FLAG = "roundCondOwnTurn";
+const ROUND_TICK_KEYS = new Set(ROUND_TICK_CONDITIONS.map(c => c.key).filter(k => k !== "suffocating"));
+
+/** Носитель сейчас ходит (его Ход в активном бою). */
+function isActorsTurn(actor) {
+  const cur = globalThis.game?.combat?.combatant?.actor;
+  if (!cur || !actor) return false;
+  return cur === actor || (cur.uuid != null && cur.uuid === actor.uuid);
+}
+
+/** Патч метки «наложено в свой Ход» для Состояния со счётчиком Раундов (иначе {}). */
+export function roundOwnTurnMarkFields(actor, key) {
+  if (!ROUND_TICK_KEYS.has(key) || !isActorsTurn(actor)) return {};
+  return { [`flags.${NS}.${ROUND_OWN_TURN_FLAG}.${key}`]: true };
+}
+
 /**
  * Патч { "system.conditions.<key>": true, [.<levelField>]: level } — если у
  * Состояния нет счётчика или level не передан, второе поле не пишется.
@@ -402,6 +427,7 @@ export function conditionApplyFields(key, level = null, actor = null) {
   const fields = { [`system.conditions.${key}`]: true };
   if (def.hasLevel && def.levelField && level != null) {
     fields[`system.conditions.${def.levelField}`] = Number(level) || 0;
+    if ((Number(level) || 0) > 0) Object.assign(fields, roundOwnTurnMarkFields(actor, key));
   }
   // Врасплох (стр. 12, wdbc-x1nz.2.26): «не получает Реакции в этот Раунд» —
   // не только на СВОЁМ Ходу (там 0 Реакций даёт resetActionEconomy), но и
@@ -518,7 +544,9 @@ export function conditionAdjustFields(actor, key, delta) {
   }
   const cur  = Number(actor.system.conditions?.[def.levelField]) || 0;
   const next = Math.max(0, cur + delta);
-  return { [`system.conditions.${key}`]: next > 0, [`system.conditions.${def.levelField}`]: next };
+  const out = { [`system.conditions.${key}`]: next > 0, [`system.conditions.${def.levelField}`]: next };
+  if (delta > 0) Object.assign(out, roundOwnTurnMarkFields(actor, key));
+  return out;
 }
 
 /**

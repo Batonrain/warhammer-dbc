@@ -548,6 +548,23 @@ export function creationBonusRolls(raceKey) {
   return Number(raceDef(raceKey)?.bonusRolls) || 0;
 }
 
+/** n бросков 2d10 по порядку (сырые кубики комплекта Генерации). */
+export function rollCharDice(n) {
+  const d = () => 1 + Math.floor(Math.random() * 10);
+  return Array.from({ length: Math.max(0, Number(n) || 0) }, () => d() + d());
+}
+
+/**
+ * Комплект Генерации из уже брошенных кубиков (книга, стр. 3: «бросает 2d10
+ * 9+<Бонусные Броски> раз… 9 старших»): берутся первые 9+bonus бросков, из них
+ * 9 старших. Тот же комплект при смене числа Бонусных Бросков («Рядовой»)
+ * не перебрасывается, а пересчитывается из тех же кубиков.
+ */
+export function charSetFromDice(dice = [], bonusRolls = 0) {
+  const vals = dice.slice(0, 9 + Math.max(0, Number(bonusRolls) || 0)).sort((a, b) => b - a).slice(0, 9);
+  return { vals, sum: vals.reduce((s, v) => s + v, 0) };
+}
+
 /** Один комплект метода «Генерация»: 9 (+бонус) бросков 2d10, берём 9 старших. */
 export function rollCharSet(bonusRolls = 0) {
   const d = () => 1 + Math.floor(Math.random() * 10);

@@ -8,7 +8,7 @@
 //  сняли. Счётная часть без Foundry — rules/horde-damage.mjs.
 // ════════════════════════════════════════════════════════════════════════════
 
-import { hordeExtraHits, hordeMagnitudeLoss, needsMassDamageTest, massDamageThreshold }
+import { hordeExtraHits, hordeMagnitudeLoss, hordeAbsorptionVsPen, needsMassDamageTest, massDamageThreshold }
   from "../rules/horde-damage.mjs";
 import { itemHasName } from "../rules/predicates.mjs";
 import { lockIfCrossedHalf, LAST_HIT_FLAG } from "./horde-psych.mjs";
@@ -76,15 +76,21 @@ export async function applyDamageToHorde(horde, damageData = {}) {
     rawDamage = 0, damageType = "impact", attackerName = "", weaponName = "",
     blast = 0, flame = false, powerField = false, spray = false, weaponRange = 0,
     devastating = 0, melee = false, burst = false, attackerUuid = "",
-    psychological = false, sourceMessageId = ""
+    psychological = false, sourceMessageId = "", penetration = 0
   } = damageData;
 
   const sys = horde.system ?? {};
   const derived = sys.derived ?? {};
-  // Поглощение Орды: ручное поле (броня без предмета + бонус Стойкости) плюс AP
-  // тела надетой брони. Пробитие в счёт не идёт — у толпы нет зон брони, и
-  // правило требует всего лишь «пробить Поглощение».
-  const absorption = Number(derived.absorptionTotal ?? sys.absorption) || 0;
+  // Поглощение Орды: ручное поле (бонус Стойкости и броня без предмета) плюс AP
+  // тела надетой брони. Книга (Орды): урон снижается Бронёй и Бонусом Стойкости
+  // по обычным правилам — значит, Пробитие снижает AP брони-предмета (до 0),
+  // как у одиночки. Ручное поле Пробитие не трогает: в нём Стойкость.
+  const absorption = hordeAbsorptionVsPen({
+    manual: Number(sys.absorption) || 0,
+    armourAP: Number(derived.armourAP) || 0,
+    total: derived.absorptionTotal,
+    penetration
+  });
 
   const attacker = resolveAttacker(attackerUuid);
   const { hits, notes } = hordeExtraHits({
@@ -123,7 +129,7 @@ export async function applyDamageToHorde(horde, damageData = {}) {
   }
 
   await postHordeDamageCard(horde, {
-    rawDamage, absorption, damageType, attackerName, weaponName,
+    rawDamage, absorption, penetration: Number(penetration) || 0, armourAP: Number(derived.armourAP) || 0, damageType, attackerName, weaponName,
     hits, notes, talent, devastating, pierced, magLoss, before, after, psychological
   });
 
@@ -204,7 +210,7 @@ async function postHordeDamageCard(horde, d) {
         · Место: <b>Торс</b> · Тип: <b>${dtLabel}</b> · Урон: <b>${d.rawDamage}</b>
       </div>`,
       `<div class="dmg-absorption-detail">
-        Поглощение Орды: <b>${d.absorption}</b>
+        Поглощение Орды: <b>${d.absorption}</b>${d.penetration > 0 && d.armourAP > 0 ? ` (Пробитие ${d.penetration} против брони ${d.armourAP})` : ""}
         <div class="dmg-tb-note">Пробившее попадание стоит 1 Магнитуды — величина урона роли не играет.</div>
       </div>`
     ],

@@ -1,5 +1,6 @@
 // module/combat/damage.mjs
 
+import { isJointLocation } from "../rules/joint-hits.mjs";
 import { chainShieldIntercept } from "./wild-psyker.mjs";
 import { AURA_OF_CHAOS_FLAG, auraOfChaosPhenomenon } from "../rules/twin-spirit.mjs";
 import { anointedShieldBonus, ANOINTED_SHIELD_FLAG } from "../rules/terminator-talents.mjs";
@@ -374,6 +375,11 @@ export const LOCATION_TO_ARMOR = {
   "Л. Нога":          "leftLeg",
   "Нога":             "rightLeg",
   "Сочленение / Шея": "head",
+  // Сочленения конечностей (rules/joint-hits.mjs): броня той самой конечности, AP÷3.
+  "Сочленение / П. Рука": "rightArm",
+  "Сочленение / Л. Рука": "leftArm",
+  "Сочленение / П. Нога": "rightLeg",
+  "Сочленение / Л. Нога": "leftLeg",
   "Глаз (Голова)":    "head"
 };
 
@@ -1717,7 +1723,7 @@ export async function applyDamageToActor(actor, damageData) {
   // теста, в отличие от Жнеца выше. Сочленение — только Избирательная атака
   // «Сочленение / Шея» (attack-outcome.mjs).
   let butcherBleedNote = "";
-  if (reaperWeaponItem && hitLocation === "Сочленение / Шея" && itemHasName(reaperWeaponItem, "Нартеций")
+  if (reaperWeaponItem && isJointLocation(hitLocation) && itemHasName(reaperWeaponItem, "Нартеций")
       && reaperWeaponItem.parent && hasRuleFlag(reaperWeaponItem.parent, "medic.core.butcher")) {
     const bleed = conditionApplyFields("bleeding", null, actor);
     if (Object.keys(bleed).length) {
@@ -1950,9 +1956,9 @@ export async function applyDamageToActor(actor, damageData) {
     if (damageSubtype && pfNote.tripleApVsSubtype?.[damageSubtype])
       propNotes.push(`AP брони ×3 против ${DAMAGE_SUBTYPES[damageSubtype]?.label || damageSubtype}`);
     if (pfNote.noRanged && !melee)                    propNotes.push("Стержни: без AP от стрелковой атаки");
-    if (pfNote.noJointCalled && hitLocation === "Сочленение / Шея") propNotes.push("Стержни: без AP в Сочленение");
+    if (pfNote.noJointCalled && isJointLocation(hitLocation)) propNotes.push("Стержни: без AP в Сочленение");
     if (pfNote.noEyeCalled  && hitLocation === "Глаз (Голова)")     propNotes.push("Открытый шлем: без AP в Глаз");
-    if (!pfNote.noJointCalled && hitLocation === "Сочленение / Шея") {
+    if (!pfNote.noJointCalled && isJointLocation(hitLocation)) {
       // Подпись по тем же слоям, что расчёт resolveArmorAbsorptionAP: смесь
       // Мягкой с Жёсткой — не «полный AP», а лучшее из ÷3 и AP Мягкой
       // (Скрытые Сочленения; живая проверка 27.11.2026, Sahara task-36b1).

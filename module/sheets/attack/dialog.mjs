@@ -764,6 +764,8 @@ export function openAttackDialog(ctx) {
               weaponOff: f.weaponOff, gripKey: sel.gKey,
               gripProps: sel.gDef ? sel.gDef.addProps : [],
               gripDmgFlat: sel.gDef ? sel.gDef.dmgFlat : 0,
+              gripDiceDrop: sel.gDef ? (sel.gDef.diceDrop || 0) : 0,
+              suppressionRof: f.suppressionRof || "",
               // Пила (стр. 14, wdbc-x1nz.2.66.2) — тот же слот, что у Обратного
               // Хвата: sbHalf сюда приходит true либо от Хвата, либо от Приёма.
               gripSbHalf: !!((sel.gDef && sel.gDef.sbHalf) || (sel.mDef && sel.mDef.sbHalf)),

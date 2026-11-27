@@ -14,6 +14,7 @@
 
 import { IMPROVEMENT_BONUS, IMPROVEMENTS, SKILL_RANKS } from "../constants/characteristics.mjs";
 import { AP_LOCATIONS } from "../constants/effect-keys.mjs";
+import { naturalMachineOverlap } from "./natural-machine-armour.mjs";
 import { HAEM_STAGES, isHaemonculus } from "../constants/haemonculus.mjs";
 import { SKILLS_DEF, GROUP_SKILLS_DEF }   from "../constants/skills.mjs";
 import { carryRow }                        from "../helpers/utils.mjs";
@@ -952,7 +953,11 @@ export function prepareCharacterDerived(actor, system) {
     // в фазе "initial", то есть ДО этого расчёта, тем же приёмом, что и
     // encumbrance.indexBonus. Ложится рядом с traitArmourAll: после снятия
     // шлема, поэтому естественная броня головы вместе с ним не теряется.
-    const baseFxArmor = system.armorBonus || {};
+    // Естественная Броня и Машина не складываются (книга, Natural Armour (X)):
+    // из общей суммы канала снимается меньшая из двух на каждой локации.
+    const naMachOverlap = naturalMachineOverlap(actor);
+    const baseFxArmor = Object.fromEntries(Object.keys(AP_LOCATIONS).map(k =>
+      [k, (Number(system.armorBonus?.[k]) || 0) - (naMachOverlap[k] || 0)]));
     // Бронник (глава 3, rules/resilience-talents.mjs): пока отмечено «броня
     // обслужена сегодня» (флаг гаснет в полночь по Календарю), +2 AP на всех
     // участках — тем же складываемым каналом, что надбавка эффектов, без

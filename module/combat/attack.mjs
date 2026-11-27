@@ -1,3 +1,4 @@
+import { isJointAim, JOINT_AIM_ARMOR_KEY, aimZoneOf } from "../rules/joint-hits.mjs";
 import { hasOverheats, resolveOverheat } from "./overheats.mjs";
 import { CHARACTERISTICS }                         from "../constants/characteristics.mjs";
 import { reliableSoldierChoice } from "../apps/reliable-soldier.mjs";
@@ -16,7 +17,7 @@ import { criticalOutcome } from "../rules/roll-outcome.mjs";
 import { critLineHtml } from "../rules/test-kind-widget.mjs";
 import { WEAPON_CLASSES, DAMAGE_TYPES }            from "../constants/items.mjs";
 import { MELEE_STANCES, parseGrips }                from "../constants/combat.mjs";
-import { _getAmmoSpent, _buildAmmoModString, esc }  from "../helpers/utils.mjs";
+import { _getAmmoSpent, _buildAmmoModString, esc, suppressionRofOf }  from "../helpers/utils.mjs";
 import { getCriticalEffect }                        from "../../critical-tables.mjs";
 import { resolveWeaponProps, resolveWeaponPropsList, aggregateAuto,
          jamThreshold, sprayJamFace, sprayJams, buildPropertyChatBlock, visibleWeaponProps,
@@ -352,7 +353,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // Выбранный профиль атаки (стр. 207-221) и хват (стр. 39) переопределяют урон.
   const P = opts.profile || null;
   const gripDmgFlat = Number(opts.gripDmgFlat) || 0;
-  const eff = effectiveDamage({ sys, profile: P, gripDmgFlat });
+  // Хват «1р» у двуручного: −1 кубик урона (или −4), стр. 39.
+  const gripDiceDrop = Number(opts.gripDiceDrop) || 0;
+  const eff = effectiveDamage({ sys, profile: P, gripDmgFlat, gripDiceDrop });
   let   effDamage  = eff.damage;
   // Адаптивная Отрава Наги (rules/naga-traits.mjs): «Укус Наги использует
   // кубик 1d10 вместо 1d5» — тот же сдвиг, что в Борьбе (grapple.mjs::_doBite).
@@ -403,7 +406,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // выключенным, даже если окно атаки обошли (другие пути до броска).
   const fieldOff = fieldDisablesWeapon(actor, item);
   const off = weaponOffEffects({
-    sys, entries: _mergedEntries, on: !!opts.weaponOff || fieldOff, basePen: effPen0, gripDmgFlat
+    sys, entries: _mergedEntries, on: !!opts.weaponOff || fieldOff, basePen: effPen0, gripDmgFlat, gripDiceDrop
   });
   _mergedEntries = off.entries;
   // Прочая электрика ближнего боя (экзотика «тех» и т.п.) своей строки в
@@ -432,7 +435,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // Шокер (rules/gunsmith-talents.mjs, Sahara 3-9d40): Избирательное попадание
   // Гальванического оружия в голову получает Shocking — синтетически, только
   // для этого выстрела, тем же приёмом, что Касание Боли выше.
-  const shockerOn = shockerGrantsShocking(actor, { item, isMelee, aimValue: aimTarget?.value });
+  const shockerOn = shockerGrantsShocking(actor, { item, isMelee, aimValue: aimZoneOf(aimTarget?.value) });
   if (shockerOn && !_mergedEntries.some(x => x.key === "shocking")) {
     _mergedEntries.push({ key: "shocking" });
   }
@@ -441,12 +444,12 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // карточки одно на всю атаку, поэтому оговорка «только первое» — строкой в
   // карточке (damageTalentNotes ниже). Своё Concussive у оружия не трогаем.
   const wallopRating = wallopConcussiveRating(actor, {
-    isMelee, aimValue: aimTarget?.value, shortRange: !!opts.shortRange,
+    isMelee, aimValue: aimZoneOf(aimTarget?.value), shortRange: !!opts.shortRange,
     wp: { scatter: _mergedEntries.some(x => x.key === "scatter") }
   });
   // Поджигатель (там же): Избирательный выстрел Фосфорным оружием — эффект по месту; кнопки
   // свойств несут зону (data-wp-igniter), а Blinding/Flame считаются в hooks.mjs::_applyWeaponPropEffect.
-  const igniter = igniterZone(actor, { item, isMelee, aimValue: aimTarget?.value }) || "";
+  const igniter = igniterZone(actor, { item, isMelee, aimValue: aimZoneOf(aimTarget?.value) }) || "";
   // Симфония (Воин Ноты, rules/battle-music.mjs): музыка на 6+ Успехов — Felling (Успехи−5) и Precise.
   const symphony = hasItemNamed(actor, "Symphony", ["talent"])
     ? symphonyProps(musicDeg(actor, { combat: game.combat?.started ? game.combat : null, now: game.time?.worldTime ?? 0 }),
@@ -937,9 +940,16 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // hand-of-khorne.mjs::isHandOfKhorneWeapon, занимает ли оно бронзовую руку
   // ПРЯМО СЕЙЧАС), не с actor/item отдельным флагом.
   const handOfKhorneForceFail = !isMelee && handOfKhorneBlocksRangedAttack(item);
+  // Наследие Предательства (стр. 427): нат. 100 «попадает по случайному
+  // союзнику» — частное правило Истории сильнее общего «96–100 всегда
+  // Провал» (стр. 25). Есть союзник рядом — бросок попадает (по нему, ниже);
+  // нет — обычный Критический Провал.
+  const betrayalAllyToken = (rv === 100 && legacyHistoryIs(item, "Наследие Предательства"))
+    ? betrayalRandomAllyToken({ isMelee, attackerToken, targetToken }) : null;
   const { success: hit, deg: rolledDeg, auto: autoHitKind } = attackHitOutcome({
     rv, threshold, isMelee, wp,
-    forceHit: opts.forceHit, forceFail: handOfKhorneForceFail, fixedSuccessDeg: opts.fixedSuccessDeg
+    forceHit: opts.forceHit || !!betrayalAllyToken, forceFail: handOfKhorneForceFail, fixedSuccessDeg: opts.fixedSuccessDeg,
+    crit: opts.crit
   });
   // Наследие Бойни (H1, стр. 426): +20/−30 уже сложены в порог ДО этого
   // броска (sheets/attack/selection.mjs для рукопашной ветки, sheets/attack/
@@ -1011,7 +1021,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // Строка причины — и доступность кнопки, и её подпись разом; пусто = кнопки
   // нет. aimTarget?.value — тот же параметр, что уже определяет
   // Избирательность атаки везде выше по функции.
-  const reactionKnockdownReason = (isMelee && hit && sys.meleeCategory === "Посох" && aimTarget?.value === "leg")
+  const reactionKnockdownReason = (isMelee && hit && sys.meleeCategory === "Посох" && aimZoneOf(aimTarget?.value) === "leg")
     ? "Посох: Избирательное попадание в Ногу"
     : (isMelee && hit && sys.meleeCategory === "Крюк" && deg >= 3)
       ? "Крюк: 3+ Успеха на попадание"
@@ -1230,7 +1240,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // посчитанным (combat/hidden-joints.mjs), эта функция сама тест не бросает.
   // "Сочленение / Шея" всегда маппится на armorKey "head" (LOCATION_TO_ARMOR).
   let hiddenJoints = null;
-  if (aimTarget?.value === "joint" && hasHiddenJoints(defenderActor, "head")) {
+  if (isJointAim(aimTarget?.value) && hasHiddenJoints(defenderActor, JOINT_AIM_ARMOR_KEY[aimTarget.value])) {
     hiddenJoints = { outcome: opts.hiddenJointsOutcome || null };
   }
 
@@ -1247,7 +1257,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // без стороны, см. AIM_LOCATIONS в attack-outcome.mjs) — книга не различает
   // сторону конечности, обе считаются «конечностью».
   if (isMelee && hit && sys.meleeCategory === "Кнут"
-    && ["П. Рука", "Л. Рука", "П. Нога", "Л. Нога", "Рука", "Нога"].includes(hitLocLabel)
+    && ["П. Рука", "Л. Рука", "П. Нога", "Л. Нога", "Рука", "Нога",
+        "Сочленение / П. Рука", "Сочленение / Л. Рука", "Сочленение / П. Нога", "Сочленение / Л. Нога"].includes(hitLocLabel)
     && !wProps.some(p => p.key === "snare")) {
     wProps.push(...resolveWeaponPropsList([{ key: "snare", rating: -2 }]));
   }
@@ -1264,7 +1275,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // extraHits (техника исключена: у неё locForHit целит в части машины).
   // Двойной Выстрел (rules/gunner-talents.mjs): 1-е попадание — Торс, 2-е —
   // Голова, остальные отброшены (hitsCount ниже). Жёстко, до Избеганий.
-  const doubleTapOn = doubleTapActive(actor, { opts, isMelee, rofMode, aimValue: aimTarget?.value, targetIsVehicle });
+  const doubleTapOn = doubleTapActive(actor, { opts, isMelee, rofMode, aimValue: aimZoneOf(aimTarget?.value), targetIsVehicle });
   // Крещендо (Воин Ноты): Избирательная Быстрая/Молниеносная — первые ½A.b (▲) попаданий в выбранное место.
   const crescendoAimed = crescendoAimedHits(actor, { aimed: !!aimTarget?.value, technique: opts.isSwift ? "swift" : opts.isLightning ? "lightning" : "" });
   const locForHit = (i) => {
@@ -1445,7 +1456,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   if (!isMelee && rofMode !== "melee" && !infiniteAmmo && !magazineless) {
     // Контролируемая Очередь (rules/gunner-talents.mjs): расчётный RoF — не меньше половины и не меньше
     // попаданий+1 (без бонусных от Storm/Twin-linked).
-    let ammoRof = _getAmmoSpent({ system: fanningSys }, rofMode);
+    let ammoRof = _getAmmoSpent({ system: fanningSys }, rofMode, opts.suppressionRof);
     if (controlledBurstApplies(actor, { toggles, isMelee, rofMode, wideBurst })) {
       const naturalHits = wp.extraHits === "storm" ? Math.ceil(hitsCountBase / (wp.stormRating || 2))
         : wp.extraHits === "twinLinked" ? Math.max(0, hitsCountBase - 1) : hitsCountBase;
@@ -1752,7 +1763,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   const mightyShot = mightyShotDamage(actor, { isMelee, bsBonus: chars.bs?.bonus, wp });
   // Ку де Гра (rules/rogue-talents.mjs): ×2 урона по сочленениям/глазам Оглушённой или Лежащей цели.
   const coupDeGrace = hit && coupDeGraceActive({
-    actor, weapon: item, gripKey: opts.gripKey, aimValue: aimTarget?.value, targetActor: defenderActor, isMelee });
+    actor, weapon: item, gripKey: opts.gripKey, aimValue: aimZoneOf(aimTarget?.value), targetActor: defenderActor, isMelee });
   const skullBonus = skullOfferingBonus(actor, { isMelee, combatId: combatIdOf(actor) });
   // Димахер (Гладиатор): с двумя рукопашными — +очки Момента к урону каждого попадания.
   const dimacherus = dimacherusBonus(actor, { isMelee, momentum: momentumOf(actor) });
@@ -1774,7 +1785,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   const applied = appliedPhysicsShift(actor, { blastRating: wp.blastRating, bsBonus: chars.bs?.bonus });
   // Стрельба на Насыщение (rules/gunner-talents.mjs): половина непопавших выстрелов очереди — в укрытие цели.
   const saturationShots = saturationFireCoverShots(actor, { rofMode, isMelee, rof: burstRofUsed ?? _getAmmoSpent({ system: hitCountSys }, rofMode), hits: hit ? hitsCountBase : 0 });
-  const welderOn = hit && welderMarksHit(actor, { wProps, aimValue: aimTarget?.value, targetIsVehicle });
+  const welderOn = hit && welderMarksHit(actor, { wProps, aimValue: aimZoneOf(aimTarget?.value), targetIsVehicle });
   // Искры: кнопка «Искры» на каждом попадании дугового оружия (attack-card.mjs).
   const sparksOn = hit && sparksAvailable(actor, { item, isMelee });
   wp.welderMark = welderOn;
@@ -1796,7 +1807,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // (конвейер урона метит жертву; убийство в том же Раунде дарит Страх (2) на 1 Раунд).
   wp.finalExecution = isMelee && !!opts.finalExecution;
   // Подрезать Сухожилья (combat/hamstring.mjs): Избирательное попадание рукопашной в Ногу не Приёмом Быстрой/Молниеносной — метка на кнопку урона.
-  wp.hamstring = hamstringArmed(actor, { isMelee, hit, aimValue: aimTarget?.value,
+  wp.hamstring = hamstringArmed(actor, { isMelee, hit, aimValue: aimZoneOf(aimTarget?.value),
     technique: opts.isSwift ? "swift" : opts.isLightning ? "lightning" : opts.techniqueOpts?.technique });
   wp.negWoundsBonus = hit ? crackShotBonus(actor, { isMelee }) + cripplingStrikeBonus(actor, { isMelee }) : 0;
   // Штыковая Атака (rules/run-and-gun.mjs): попадание Приёмом даёт свободный выстрел в упор — метка + кнопки на карточке.
@@ -2098,11 +2109,11 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // ВМЕСТО исходной цели. rv (roll.total) — тот же сырой d100, что дал сам
   // hit. Союзника и геометрию (контакт в рукопашной / 3м от цели в
   // стрелковой — разные книжные условия для каждой ветки Истории) считает
-  // combat/legacy-weapon-betrayal.mjs. Нет подходящего союзника рядом —
-  // книга это не разбирает, попадание остаётся по исходной цели как обычно.
+  // combat/legacy-weapon-betrayal.mjs (выбран выше, до исхода броска). Нет
+  // подходящего союзника — нат. 100 остаётся Критическим Провалом (стр. 25).
   const betrayalHits = [];
-  if (hit && rv === 100 && legacyHistoryIs(item, "Наследие Предательства")) {
-    const allyToken = betrayalRandomAllyToken({ isMelee, attackerToken, targetToken });
+  if (hit && betrayalAllyToken) {
+    const allyToken = betrayalAllyToken;
     const allyActor = allyToken?.actor ?? allyToken?.document?.actor ?? null;
     if (allyActor) {
       for (const d of hits) betrayalHits.push({ total: d.total, loc: d.loc, targetName: allyActor.name, targetUuid: allyActor.uuid });
@@ -2220,9 +2231,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // Штраф теста Подавления зависит от RoF (полуавтомат −10 / автомат −20,
   // module/combat/suppression.mjs), не от класса оружия. Импульсное (стр. 73
   // Книги Аэльдари) добавляет ещё −10 цели.
-  const supCap      = sys.rof_full || sys.rof_semi || 1;
+  const supCap      = suppressionRofOf(sys, opts.suppressionRof) || 1;
   const suppression = (rofMode === "suppression" && hit)
-    ? { testMod: suppressionTestMod(sys) - (wp.impulse ? 10 : 0),
+    ? { testMod: suppressionTestMod(sys, opts.suppressionRof) - (wp.impulse ? 10 : 0),
         hits: Math.min(Math.ceil(deg / 2), supCap), cap: supCap }
     : null;
 
@@ -2518,7 +2529,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
         defenderTokenUuid: targetToken?.document?.uuid ?? targetToken?.uuid ?? "", baseKey: opts.baseKey || ""
       }),
       // Снайпер Ужаса (rules/terror-sniper.mjs): Избирательное попадание Accurate-оружием после Прицеливания.
-      terrorSniperOffer: terrorSniperEligible(actor, { isMelee, hit, accurate: wp.accurate, aimValue: aimTarget?.value, aiming })
+      terrorSniperOffer: terrorSniperEligible(actor, { isMelee, hit, accurate: wp.accurate, aimValue: aimZoneOf(aimTarget?.value), aiming })
         ? { targetTokenUuid: targetToken?.document?.uuid ?? targetToken?.uuid ?? "" } : null,
       sbEff, sbHalf, reverseThrustBonus, taintedAdd, vehicleSide: opts.vehicleSide || "",
       ammo: isMelee ? null : {

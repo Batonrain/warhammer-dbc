@@ -123,7 +123,13 @@ export function readAttackForm(form, ammoConds) {
     // предполагает обычное личное оружие; для Интегрированного/турели
     // Коляски (штраф ниже/отсутствует) поле правится руками.
     mountRangedMod: parseInt(el("#atk-mount-ranged")?.value) || 0,
-    rofMode:    el(ROF)?.value,
+    // Стрельба на Подавление (стр. 34): RoF выбирает стрелок — полуавтомат
+    // (цели Подавление −10) или автомат (−20). Пилюля полуавтомата —
+    // «suppressionSemi», дальше по конвейеру это обычный режим "suppression"
+    // с suppressionRof: "semi".
+    rofMode:    el(ROF)?.value === "suppressionSemi" ? "suppression" : el(ROF)?.value,
+    suppressionRof: el(ROF)?.value === "suppressionSemi" ? "semi"
+      : el(ROF)?.value === "suppression" ? "full" : "",
     rofBonus:   attr(ROF, "bonus"),
     // Fanning / Быстрый Курок (wdbc-fy33): RoF Длинной очереди 2..BS.b по
     // выбору — 0 значит «поля в форме нет» (Талант неактивен для этого броска).

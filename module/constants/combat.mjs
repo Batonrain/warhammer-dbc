@@ -345,6 +345,9 @@ export const MELEE_CONTESTS = {
 //     secWs    — доп. мод WS, только если хват вторичный (не основной для оружия).
 //     dmgFlat  — плоский мод урона (всегда, напр. Кл −2).
 //     secDmg   — плоский мод урона, только как вторичный хват (напр. 2р +3).
+//     secDiceDrop — сколько кубиков урона теряется, только как вторичный хват
+//       (1р у двуручного: −1 кубик, а если кубик один — −4; читает
+//       combat/attack-weapon.mjs::dropDamageDice).
 //     addProp  — добавляемое особое свойство (precise / cheapShot).
 //     sbHalf   — S.b в расчёте урона считается как ½ (▲).
 //     balSet   — Баланс оружия принудительно ставится в это значение (для парирования).
@@ -355,7 +358,7 @@ export const MELEE_CONTESTS = {
 //       (Об → Финт) либо только как вторичный (2р → Оглушить/Повалить),
 //       читает gripManeuverBonus() ниже (wdbc-x1nz.2.68).
 export const GRIPS = {
-  "1р":  { label: "Одноручный (1р)",  ws: 0,   secWs: -5, secRngMod: +1, secBal: -1, note: "Занимает 1 руку. Как вторичный хват двуручного: −1 кубик урона (или −4, если кубик один), Баланс −1, WS −5, +1 Rng." },
+  "1р":  { label: "Одноручный (1р)",  ws: 0,   secWs: -5, secRngMod: +1, secBal: -1, secDiceDrop: 1, note: "Занимает 1 руку. Как вторичный хват двуручного: −1 кубик урона (или −4, если кубик один), Баланс −1, WS −5, +1 Rng." },
   "2р":  { label: "Двуручный (2р)",   ws: 0,   secDmg: +3, secManeuverBonus: { stun: 10, knockdown: 10 }, note: "Занимает 2 руки. Как вторичный хват одноручного: +3 урона, +10 к приёмам Оглушить/Повалить." },
   "Об":  { label: "Обратный (Об)",    ws: -10, sbHalf: true, rngMod: -2, maneuverBonus: { feint: 10 }, note: "−10 WS (Финт +10, Выпад — без штрафа), урон ½S.b (▲), −2 Rng (мин 0). Можно метать оружие (Rng S.b×1, BS −10)." },
   "Бл":  { label: "Ближний (Бл)",     ws: 0,   addProp: "precise", balSet: -2, rngMod: -2, note: "Свойство Precise, −2 Rng (мин 0), Баланс −2, нельзя в Борьбе." },
@@ -461,7 +464,7 @@ export function meleeEffectiveRange(baseRange, gripKey, maneuverKey = "standard"
 // isSecondary — хват отличается от основного (первого в профиле оружия).
 export function gripEffects(key, isSecondary = false, opts = {}) {
   const g = GRIPS[key];
-  if (!g) return { ws: 0, dmgFlat: 0, addProps: [], sbHalf: false, label: "", note: "", balSet: null, balMod: 0 };
+  if (!g) return { ws: 0, dmgFlat: 0, diceDrop: 0, addProps: [], sbHalf: false, label: "", note: "", balSet: null, balMod: 0 };
   // opts.secWs — подмена вторичного WS (Прикладный Хват: штык в «1р» — −10 вместо −5).
   const secWs   = opts.secWs ?? (g.secWs || 0);
   const ws      = (g.ws || 0) + (isSecondary ? secWs : 0);
@@ -469,8 +472,9 @@ export function gripEffects(key, isSecondary = false, opts = {}) {
   // balMod (wdbc-x1nz.2.68) — относительный мод поверх system.balance оружия
   // (1р вторичный: −1), в отличие от balSet — абсолютной подмены (Бл/Хв).
   const balMod  = isSecondary ? (g.secBal || 0) : 0;
+  const diceDrop = isSecondary ? (g.secDiceDrop || 0) : 0;
   return {
-    ws, dmgFlat,
+    ws, dmgFlat, diceDrop,
     addProps: g.addProp ? [g.addProp] : [],
     sbHalf: !!g.sbHalf,
     balSet: (g.balSet ?? null),
