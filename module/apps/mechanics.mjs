@@ -2691,7 +2691,7 @@ export function mechChoiceRowsHtml(entries, { creation = false } = {}) {
   const first = entries.findIndex(e => !locked(e));
   return entries.map((e, i) => {
     const off = locked(e);
-    return `<label class="grant-choice-row"${off ? ` title="${esc(CREATION_ONLY_HINT)}" style="opacity:0.45;cursor:not-allowed;"` : ""}>
+    return `<label class="grant-choice-row${off ? " is-locked" : ""}"${off ? ` title="${esc(CREATION_ONLY_HINT)}"` : ""}>
       <input type="radio" name="mech-choice" value="${i}" ${i === first ? "checked" : ""}${off ? " disabled" : ""}/>
       <span>${esc(describeMechEntry(e))}${off ? ` — <i>${esc(CREATION_ONLY_HINT.toLowerCase())}</i>` : ""}</span></label>`;
   }).join("");

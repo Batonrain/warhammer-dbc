@@ -819,6 +819,8 @@ function buildGetDataUncached(actor) {
     stored:    !!i.system.stored,
     armorType: i.system.armorType  ?? "simple",
     isPower:   ["power", "aspect"].includes(i.system.armorType),
+    // Подпись качества после названия (Common не выводится).
+    qualityTag: { poor: "Poor", good: "Good", best: "Best" }[i.system.quality] || "",
     head:      i.system.head       ?? 0,
     body:      i.system.body       ?? 0,
     leftArm:   i.system.leftArm    ?? 0,
