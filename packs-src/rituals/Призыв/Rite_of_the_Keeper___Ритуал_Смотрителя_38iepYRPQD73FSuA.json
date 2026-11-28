@@ -22,6 +22,7 @@
     "testChar": "int",
     "testMod": 0,
     "failureType": "binding",
+    "failureKind": "custom",
     "aversionPerFail": 5
   },
   "_id": "38iepYRPQD73FSuA",

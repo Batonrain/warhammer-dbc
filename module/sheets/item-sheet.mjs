@@ -90,7 +90,7 @@ import { getItemMechanics, blankMechGroup, blankMechEntry, buildMechanicsTabHtml
          REQ_SOURCE_KINDS } from "../apps/mechanics.mjs";
 import { specOptions }                               from "../constants/skill-specializations.mjs";
 import { buildEliteReqHtml, activateEliteReqListeners } from "../apps/elite-req-builder.mjs";
-import { RITUAL_ITEM_TYPES, RITUAL_TYPES }            from "../constants/rituals.mjs";
+import { RITUAL_ITEM_TYPES, RITUAL_TYPES, RITUAL_FAILURE_KINDS } from "../constants/rituals.mjs";
 import { openCompendiumBrowser }                     from "../apps/compendium-browser.mjs";
 import { runBestQChoice }                            from "../apps/implant-bestq-choice.mjs";
 import { wingPositionShieldUpdate }                  from "../rules/wing-shield.mjs";
@@ -1827,6 +1827,8 @@ export class WarhammerItemSheet
     if (this.item.type === "ritual") {
       context.ritualItemTypes     = RITUAL_ITEM_TYPES;
       context.ritualFailureTypes  = RITUAL_TYPES;
+      // Вид Цены Ошибки (core-8 п.1.1) — список для выпадашки «Цена Ошибки» (вёрстка — роль UI).
+      context.ritualFailureKinds  = RITUAL_FAILURE_KINDS;
       context.ritualTest          = ritualTestContext(this.item);
       context.ritualReqHtml       = buildRequirementsHtml(this.item, "req", context.isGM);
       // Вилка «0—0» — ритуал проводится в одиночку: ассистентов у него не

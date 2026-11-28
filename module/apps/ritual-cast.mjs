@@ -11,14 +11,15 @@
 //  (они проверяются по каждому помощнику отдельно, гейта на них не бывает,
 //  см. checkRequirements в module/apps/mechanics.mjs).
 //
-//  Сдвиг Завесы при Отвращении Варпа — привилегированная запись: у не-ГМ
-//  `veilShift` (module/constants/scene-nexus.mjs) тихо не срабатывает,
-//  поэтому по умолчанию не-ГМ шлёт его сокет-релеем (action:"veilShift",
-//  обработчик — warhammer-dbc.mjs), а ГМ — напрямую.
+//  Отвращение Варпа Завесу не двигает — в таблице книги (стр. 395) о Завесе
+//  ни слова (core-8 п.1.2, решение Сергея 28.11.2026, вопрос 20). Таблицу
+//  провала выбирает вид Цены Ошибки предмета (constants/rituals.mjs::
+//  ritualFailureKind), последствия ложатся на лист кнопками (core-8 п.1.3,
+//  rules/ritual-consequences.mjs + combat/psy-phen-fx.mjs).
 // ════════════════════════════════════════════════════════════════════════
 
 import { RITUAL_TYPES_MAP, RITUAL_SUMMON_MODS, CURSE_FAMILIARITY, CURSE_SYMPATHY,
-         lookupAversion, buildRitualSkills, ritualSkillOption, ritualDegrees, charAbbr,
+         lookupAversion, ritualFailureKind, perFailMod, buildRitualSkills, ritualSkillOption, ritualDegrees, charAbbr,
          applyRitualItem } from "../constants/rituals.mjs";
 import { isSoulBindingRitual } from "../rules/soul-binding.mjs";
 import { soulBindingButtonHtml } from "../combat/soul-binding.mjs";
@@ -31,7 +32,6 @@ import { ringWeaveBonus } from "../rules/runic-weave.mjs";
 import { hasRubricOfAhriman, ritualPerilPick } from "../rules/rubric-sorcerer.mjs";
 import { ritualVoidBreak, VOID_RITUAL_TEXT } from "../rules/null-zones.mjs";
 import { ritualVeilGate, ritualVeilMessage } from "../rules/veil-steps.mjs";
-import { veilShift } from "../constants/scene-nexus.mjs";
 import { checkRequirements, getItemRequirements } from "./mechanics.mjs";
 import { veilIcon } from "../constants/veil-icons.mjs";
 import { CONDITIONS_DEF } from "../constants/conditions.mjs";
@@ -40,6 +40,9 @@ import { defaultBindArmigerWeaponFn } from "./armiger-weapon.mjs";
 import { defaultBindDemonMountFn } from "./demon-mount.mjs";
 import { isHerdSpiritsRitual } from "./herd-spirits-summon.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { phenFxFor, phenFxHtml } from "../combat/psy-phen-fx.mjs";
+import { ritualParticipants, failureCentersOnAssistant, failureEachPhenomenon, parseCostCorruption, aversionFx }
+  from "../rules/ritual-consequences.mjs";
 import { hasDominator, isOwnArmiger } from "../rules/dominator.mjs";
 import { pickReroll } from "../rules/reroll-pick.mjs";
 import { hasEruditeInfernal, hasFallbacks, hasInstructor } from "../rules/occultist-talents.mjs";
@@ -312,7 +315,7 @@ export async function chooseFallbackSacrifice({ actor, victims, ritualName }) {
  * лист актора, которому состояние действительно принадлежит (module/hooks.mjs
  * ловит dragstart, module/sheets/actor-sheet.mjs — drop).
  */
-function conditionPillsHtml(item) {
+function conditionPillsHtml(item, heading = "Накладывает") {
   const list = item?.system?.conditionsGranted || [];
   const pills = list.map(c => {
     const def = CONDITIONS_DEF[c.key];
@@ -324,13 +327,40 @@ function conditionPillsHtml(item) {
       title="Перетащите на лист актора, подверженного состоянию">
       ${def.svg || def.icon} ${esc(def.label)}${lvlTxt}${noteTxt}</span>`;
   }).filter(Boolean).join("");
-  return pills ? `<div class="wh-ritual-conditions"><b>Накладывает:</b> ${pills}</div>` : "";
+  return pills ? `<div class="wh-ritual-conditions"><b>${esc(heading)}:</b> ${pills}</div>` : "";
 }
 
-// Сдвиг Завесы: ГМ — напрямую, иначе — сокет-релей (см. заголовок файла).
-async function defaultVeilShiftFn(delta, note) {
-  if (game.user?.isGM) { await veilShift(delta, note); return; }
-  game.socket?.emit("system.warhammer-dbc", { action: "veilShift", userId: game.user?.id, delta, note });
+/**
+ * Кнопки последствий (формат psy-phen-fx.mjs) на участников ритуала. Записи «на
+ * себя» получает каждый цель-участник отдельной строкой — так Ритуалист после
+ * броска выбирает, на кого центрировать выброс (если книга это разрешает);
+ * записи «выделенным» — одним набором.
+ * @param {object[]} fxList
+ * @param {{uuid:string,name:string,lead:boolean}[]} targets
+ */
+function consequenceButtons(fxList, targets) {
+  if (!fxList?.length || !targets?.length) return "";
+  const onSelf = f => f.who === "self" || f.self;
+  const selfFx = fxList.filter(onSelf);
+  const otherFx = fxList.filter(f => !onSelf(f));
+  const out = [];
+  if (otherFx.length) out.push(phenFxHtml(otherFx, targets[0].uuid));
+  if (selfFx.length) {
+    if (targets.length === 1) out.push(phenFxHtml(selfFx, targets[0].uuid, { selfWord: "Ритуалисту" }));
+    else {
+      out.push(`<div class="rf-text">Главный Ритуалист выбирает, на ком центрировать (после броска):</div>`);
+      for (const t of targets) {
+        out.push(`<div class="rf-text"><b>${esc(t.name)}</b>${t.lead ? " (Ритуалист)" : ""}:</div>${phenFxHtml(selfFx, t.uuid, { selfWord: "" })}`);
+      }
+    }
+  }
+  return out.join("");
+}
+
+/** Кого может задеть выброс провала: Ритуалист, а при книжной оговорке — и ассистенты. */
+function failureTargets(R, actor, item) {
+  const all = ritualParticipants(actor, R?.assistantList);
+  return failureCentersOnAssistant(item?.system?.failureCost) ? all : all.slice(0, 1);
 }
 
 /**
@@ -353,10 +383,17 @@ async function warprodD100(R, allRolls) {
 async function ritualCostSection(R, actor, item, success, allRolls) {
   const out = [];
   const text = ritualCostText(item, success);
+  // Порча строки Цены (core-8 п.1.3): «+1d5 Порчи до максимума в 60» — кнопкой
+  // на каждого, кого касается (Ритуалист или все участники), с потолком; в
+  // строке этот кубик не бросается, чтобы не было двух разных чисел.
+  const corr = text ? parseCostCorruption(text) : null;
   if (text) {
     const pieces = [];
-    for (const p of splitCostDice(text)) {
+    const parts = splitCostDice(text);
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
       if (p.text !== undefined) { pieces.push(esc(p.text)); continue; }
+      if (corr && /^\s*Порчи/i.test(parts[i + 1]?.text ?? "")) { pieces.push(esc(p.raw)); continue; }
       let r;
       try { r = await new Roll(p.formula).evaluate(); } catch { pieces.push(esc(p.raw)); continue; }
       allRolls.push(r);
@@ -369,6 +406,19 @@ async function ritualCostSection(R, actor, item, success, allRolls) {
     const goat = scapegoatFor(actor, R.name || item?.name);
     const who = goat ? ` — ложится на <b>${esc(goat.name)}</b> (Козёл Отпущения)` : "";
     out.push(`<div class="roll-threshold" style="font-size:0.85em;"><b>${success ? "Цена" : "Цена ошибки"}</b>${who}: ${pieces.join("")}</div>`);
+    if (corr) {
+      const all = ritualParticipants(actor, R?.assistantList);
+      const targets = goat ? [{ uuid: goat.uuid, name: goat.name || "Козёл Отпущения", lead: false }]
+        : (corr.who === "all" ? all : all.slice(0, 1));
+      const limit = corr.cap ? ` (до ${corr.cap})` : (corr.eligibleMax ? ` (если Cor ≤ ${corr.eligibleMax})` : "");
+      const fxs = targets.map(t => ({
+        kind: "cor", who: "self", formula: corr.formula, cap: corr.cap, eligibleMax: corr.eligibleMax,
+        warprod: !!R?.warprod, source: success ? "Цена ритуала" : "Цена Ошибки ритуала",
+        text: `☠ ${t.name}: +${corr.formula} Порчи${limit}`
+      }));
+      const btns = fxs.map((fx, i) => phenFxHtml([fx], targets[i].uuid)).join("");
+      if (btns) out.push(btns);
+    }
     if (goat) await actor.unsetFlag?.("warhammer-dbc", SCAPEGOAT_FLAG);
   }
   const mask = divineMaskGod(actor, globalThis.game?.time?.worldTime ?? 0);
@@ -389,38 +439,61 @@ async function ritualCostSection(R, actor, item, success, allRolls) {
 }
 
 /** Резолюция провала: Отвращение Варпа / Феномен / Прорыв / «Что Посеешь…» / ничего. */
-async function ritualFailure(R, failures, prMax, allRolls, veilShiftFn, actor = null) {
-  const kind = RITUAL_TYPES_MAP[R.type]?.failure || "phenomenon";
-  if (kind === "none") return "";
+async function ritualFailure(R, failures, prMax, allRolls, actor = null, item = null) {
+  const kind = ritualFailureKind(R);
+  // «Нет» — ничего; «своя» — никакой таблицы, только текст Цены Ошибки (его
+  // печатает ritualCostSection, кубики в нём бросаются там же).
+  if (kind === "none" || kind === "custom") return "";
+  const targets = actor ? failureTargets(R, actor, item) : [];
   const prBonus = R.psyker ? Math.min(R.psykerBonus || 0, prMax) : 0;
-  const extra = Math.max(0, failures - 1) * (R.aversionPerFail || 5) + prBonus;
+  // «Феномен за каждый Провал» (Окно в Будущее, Третий Глаз Рау'Кереса) —
+  // столько бросков, сколько Провалов, без надбавки за Провал.
+  const each = kind === "phenomenon" && failureEachPhenomenon(item?.system?.failureCost);
+  const extra = (each ? 0 : Math.max(0, failures - 1) * perFailMod(R.aversionPerFail)) + prBonus;
   const extraTxt = extra ? ` +${extra}` : "";
 
   if (kind === "aversion") {
     const { roll: aRoll, note: wpNote } = await warprodD100(R, allRolls);
     const total = aRoll.total + extra;
     const a = lookupAversion(total);
-    if (a.veil) await veilShiftFn(a.veil, `Отвращение Варпа: ${a.name}`);
     return `<div class="wh-ritual-fail wv-tier-torn">
       <div class="rf-title">${veilIcon("spiral")} Отвращение Варпа: ${aRoll.total}${extraTxt} = <b>${total}</b> → ${esc(a.name)}</div>${wpNote}
       <div class="rf-text">${esc(a.text)}</div>
-      ${a.veil ? `<div class="rf-veil">Завеса истончается на +${a.veil}.</div>` : ""}</div>`;
+      ${consequenceButtons(aversionFx(a), targets)}</div>`;
   }
   if (kind === "curse") {
+    // Проклятье ложится на Ритуалиста (пилюли тех же Состояний, что ритуал
+    // накладывает на цель); при ассистентах — тест Scholastic Lore (Occult) −20
+    // кнопкой, чтобы перенаправить (обработчик — module/hooks.mjs).
+    const assists = targets.length ? ritualParticipants(actor, R.assistantList).filter(p => !p.lead) : [];
+    const redirect = assists.length
+      ? `<button type="button" class="wh-ritual-curse-redirect" data-actor-uuid="${esc(actor.uuid)}"
+          data-assistants="${esc(assists.map(a => a.name).join(", "))}">🎲 Перенаправить на ассистента: Scholastic Lore (Occult) −20</button>`
+      : "";
     return `<div class="wh-ritual-fail wv-tier-torn">
       <div class="rf-title">${veilIcon("demon")} «Что Посеешь…»</div>
-      <div class="rf-text">Вырвавшиеся энергии проклинают самого Ритуалиста. При наличии ассистентов проклятье падает на главного Ритуалиста, но он может пройти Scholastic Lore (Occult) −20, чтобы перенаправить его на ассистента.</div></div>`;
+      <div class="rf-text">Вырвавшиеся энергии проклинают самого Ритуалиста. При наличии ассистентов проклятье падает на главного Ритуалиста, но он может пройти Scholastic Lore (Occult) −20, чтобы перенаправить его на ассистента.</div>
+      ${conditionPillsHtml(item, "Проклятье на Ритуалиста")}${redirect}</div>`;
   }
-  // phenomenon / breach
+  if (each) {
+    const blocks = [];
+    for (let i = 0; i < Math.max(1, failures); i++) blocks.push(await phenomenonBlock(R, kind, extra, extraTxt, allRolls, actor, targets));
+    return blocks.join("");
+  }
+  return phenomenonBlock(R, kind, extra, extraTxt, allRolls, actor, targets);
+}
+
+/** Один бросок Феномена/Прорыва провала с кнопками последствий. */
+async function phenomenonBlock(R, kind, extra, extraTxt, allRolls, actor, targets) {
   const { roll: fRoll, note: wpNote } = await warprodD100(R, allRolls);
   let total = fRoll.total + extra;
-  const asBreach = kind === "breach" || total >= 75;
+  const asBreach = kind === "peril" || kind === "breach" || total >= 75;
   // Рубрика Аримана / Душесвязанный (Колдун Рубрики, остаток PR #596): на Прорыв — два броска,
   // берётся меньший (rules/rubric-sorcerer.mjs::ritualPerilPick; как rollPeril у психосил).
   let twoRollNote = "";
   if (asBreach && actor && (hasRubricOfAhriman(actor) || hasRuleFlag(actor, "psychic.perilTwoRolls"))) {
     const second = await new Roll("1d100").evaluate(); allRolls.push(second);
-    const pick = ritualPerilPick(total, second.total + extra, kind === "breach" ? 0 : 75);
+    const pick = ritualPerilPick(total, second.total + extra, (kind === "peril" || kind === "breach") ? 0 : 75);
     twoRollNote = `<div class="rf-text">${hasRubricOfAhriman(actor) ? "Рубрика Аримана" : "Душесвязанный"}: второй бросок на Прорыв ${second.total}${extraTxt} = ${second.total + extra} — взят ${pick.keep}, отброшен ${pick.drop}.</div>`;
     total = pick.keep;
   }
@@ -430,7 +503,8 @@ async function ritualFailure(R, failures, prMax, allRolls, veilShiftFn, actor = 
   const failLabel = asBreach ? `${veilIcon("storm")} Варп-Прорыв` : `${veilIcon("star")} Психический Феномен`;
   return `<div class="wh-ritual-fail wv-tier-thin">
     <div class="rf-title">${failLabel}: ${fRoll.total}${extraTxt} = <b>${total}</b> → ${esc(nm)}</div>${wpNote}${twoRollNote}
-    ${tx ? `<div class="rf-text">${esc(tx)}</div>` : ""}</div>`;
+    ${tx ? `<div class="rf-text">${esc(tx)}</div>` : ""}
+    ${consequenceButtons(phenFxFor(nm, { peril: asBreach }), targets)}</div>`;
 }
 
 /**
@@ -447,7 +521,7 @@ async function ritualFailure(R, failures, prMax, allRolls, veilShiftFn, actor = 
  *   null — отменено отказом Завесы или подтверждением требований.
  */
 export async function castRitual(R, actor, {
-  item = null, confirmUnmet = confirmUnmetRequirements, veilShiftFn = defaultVeilShiftFn,
+  item = null, confirmUnmet = confirmUnmetRequirements,
   spawnDemonFn = defaultSpawnDemonFn, bindWeaponFn = defaultBindArmigerWeaponFn,
   bindMountFn = defaultBindDemonMountFn, isOwnArmigerFn = isOwnArmiger,
   veilGateFn = ritualVeilGate, confirmVeil = confirmVeilTooThick,
@@ -558,7 +632,7 @@ export async function castRitual(R, actor, {
   }
   R.warprod = hasWarprod(actor);
   const failHtml = success ? ""
-    : fallbackHtml + (ignoreFailure ? "" : await ritualFailure(R, Math.abs(deg), d.prMax, allRolls, veilShiftFn, actor));
+    : fallbackHtml + (ignoreFailure ? "" : await ritualFailure(R, Math.abs(deg), d.prMax, allRolls, actor, item));
   const costHtml = ignoreFailure ? "" : await ritualCostSection(R, actor, item, success, allRolls);
   const condHtml = success ? conditionPillsHtml(item) : "";
   // Токен демона — только движковый тип "summon" (действительно материализует

@@ -22,6 +22,7 @@
     "testChar": "int",
     "testMod": -30,
     "failureType": "binding",
+    "failureKind": "aversion",
     "aversionPerFail": 5,
     "rollPaths": [
       {

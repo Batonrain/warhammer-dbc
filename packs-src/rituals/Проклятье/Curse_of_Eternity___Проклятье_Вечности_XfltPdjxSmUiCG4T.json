@@ -22,6 +22,7 @@
     "testChar": "int",
     "testMod": -80,
     "failureType": "curse",
+    "failureKind": "curse",
     "aversionPerFail": 5,
     "rollPaths": [
       {

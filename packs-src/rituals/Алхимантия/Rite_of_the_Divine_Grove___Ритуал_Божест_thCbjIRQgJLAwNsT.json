@@ -22,6 +22,7 @@
     "testChar": "int",
     "testMod": 0,
     "failureType": "gate",
+    "failureKind": "custom",
     "aversionPerFail": 5,
     "rollPaths": [
       {

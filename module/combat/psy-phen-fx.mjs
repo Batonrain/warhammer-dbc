@@ -10,11 +10,22 @@
 //
 //  Демонический дар «игнорирует негативные эффекты собственных Феноменов (но
 //  не Прорывов)» — у Феномена кнопки на самого псайкера ему не выдаются.
+//
+//  Те же кнопки несёт карточка ритуала (core-8 п.1.3, apps/ritual-cast.mjs):
+//  Феномен/Прорыв провала, строки Отвращения Варпа (rules/ritual-consequences.mjs::
+//  aversionFx) и Порча Цены. Для них у записей есть необязательные поля:
+//    cor    — cap (потолок «до максимума в N», у кого не ниже — ничего),
+//             eligibleMax («с Cor 1-N»), warprod (Варпоотвод: два броска, меньший),
+//             source (заголовок карточки);
+//    damage — pen, damageType, warp, ignoreShield, rollLocation (место попадания
+//             броском, а не Торс), name (подпись источника урона);
+//    любая  — text (подпись кнопки вместо стандартной).
 // ════════════════════════════════════════════════════════════════════════════
 
 import { esc } from "../helpers/utils.mjs";
 import { critPillsHtml, applyCritEffectPill } from "./crit-effect-parser.mjs";
 import { charDamageButtonHtml } from "./char-damage-button.mjs";
+import { cappedCorruptionGain } from "../rules/ritual-consequences.mjs";
 
 const NS = "warhammer-dbc";
 export const NO_MANIFEST_FLAG = "noManifestUntil";
@@ -50,21 +61,21 @@ export function phenFxFor(label, { peril = false, daemonicNature = false } = {})
 }
 
 /** Кнопки эффектов для карточки. actorUuid — псайкер. */
-export function phenFxHtml(fxList, actorUuid) {
+export function phenFxHtml(fxList, actorUuid, { selfWord = "псайкеру" } = {}) {
   if (!fxList?.length) return "";
   const parts = [];
   for (const f of fxList) {
     if (f.kind === "cond" && f.who === "self") { parts.push(critPillsHtml([{ key: f.key, formula: f.formula }], actorUuid)); continue; }
     if (f.kind === "charDmg") { parts.push(charDamageButtonHtml({ formula: f.formula, keys: f.keys }, { actorUuid, source: "Варп-Прорыв" })); continue; }
-    const label = {
-      cor: `☠ +${f.formula} Порчи ${f.who === "selected" ? "выделенным" : "псайкеру"}`,
-      fear: `😱 Тест Страха (${f.rating}) ${f.self ? "псайкеру" : "выделенным"}`,
+    const label = f.text || ({
+      cor: `☠ +${f.formula} Порчи ${f.who === "selected" ? "выделенным" : selfWord}`.trim(),
+      fear: `😱 Тест Страха (${f.rating}) ${f.self ? selfWord : "выделенным"}`,
       damage: `🩸 ${f.label || f.formula}`,
       rage: "😡 Ярость выделенным (1 Раунд)",
       noManifest: "⛔ Запрет манифестации на 1 час",
       test: `🎲 Тест ${f.label}: W${f.mod}+${f.perBpr}×бPR`,
       cond: `Оглушение выделенным ${f.formula ?? ""} Р.`
-    }[f.kind] ?? f.kind;
+    }[f.kind] ?? f.kind);
     const note = f.note ? ` <i>(${esc(f.note)})</i>` : "";
     parts.push(`<button type="button" class="wh-psyfx-btn" data-actor-uuid="${esc(actorUuid)}" data-fx="${esc(JSON.stringify(f))}">${esc(label)}${note}</button>`);
   }
@@ -83,12 +94,26 @@ async function card(actor, title, line) {
     content: `<div class="wh-roll-result"><div class="roll-header">${esc(title)} — ${esc(actor.name)}</div><div class="roll-threshold">${line}</div></div>` });
 }
 
-async function addCorruption(actor, formula) {
-  const r = await new Roll(String(formula)).evaluate();
+async function addCorruption(actor, formula, { cap = 0, eligibleMax = 0, warprod = false, source = "" } = {}) {
   const cur = Number(actor.system?.corruption?.value) || 0;
-  const next = Math.min(100, cur + r.total);
+  const title = source || "Порча Варпа";
+  if (cappedCorruptionGain(cur, 1, { cap, eligibleMax }) === 0 && (cap || eligibleMax)) {
+    await card(actor, title, `Порча ${cur} — ${cap ? `не ниже предела ${cap}` : `выше ${eligibleMax}`}, ничего не прибавляется.`);
+    return;
+  }
+  const r = await new Roll(String(formula)).evaluate();
+  let rolled = r.total;
+  let note = "";
+  if (warprod) {
+    const r2 = await new Roll(String(formula)).evaluate();
+    rolled = Math.min(r.total, r2.total);
+    note = ` (Варпоотвод: ${r.total} / ${r2.total})`;
+  }
+  const gain = cappedCorruptionGain(cur, rolled, { cap, eligibleMax });
+  const next = cur + gain;
   await actor.update({ "system.corruption.value": next });
-  await card(actor, "Порча Варпа", `+${r.total} Порчи (${cur} → ${next}).`);
+  const capNote = gain < rolled ? `, выпало ${rolled}, предел Cor ${cap || 100}` : "";
+  await card(actor, title, `+${gain} Порчи${note}${capNote} (${cur} → ${next}).`);
 }
 
 /**
@@ -99,7 +124,10 @@ export async function runPhenFx(fx, psyker, selected = []) {
   const targets = (fx.who === "self" || fx.self) ? [psyker] : selected;
   if (!targets.length) return ui.notifications?.warn("Выделите токены тех, на кого действует эффект.");
   switch (fx.kind) {
-    case "cor": for (const a of targets) await addCorruption(a, fx.formula); break;
+    case "cor":
+      for (const a of targets) await addCorruption(a, fx.formula,
+        { cap: Number(fx.cap) || 0, eligibleMax: Number(fx.eligibleMax) || 0, warprod: !!fx.warprod, source: fx.source || "" });
+      break;
     case "cond": for (const a of targets) await applyCritEffectPill(a, { key: fx.key, formula: fx.formula }); break;
     case "fear": {
       const { rollAbominableFear } = await import("./plague-marine.mjs");
@@ -121,8 +149,16 @@ export async function runPhenFx(fx, psyker, selected = []) {
     case "damage": {
       const r = await new Roll(String(fx.formula)).evaluate();
       const { applyDamageToActor } = await import("./damage.mjs");
-      await applyDamageToActor(psyker, { rawDamage: r.total, penetration: 0, damageType: "impact", damageSubtype: "",
-        hitLocation: "Торс", weaponName: "Фурии", warpSoak: true, melee: false });
+      let hitLocation = "Торс";
+      if (fx.rollLocation) {
+        const { hitLocation: locate } = await import("./attack-outcome.mjs");
+        const loc = await new Roll("1d100").evaluate();
+        hitLocation = locate({ rv: loc.total, hit: true }).label;
+      }
+      await applyDamageToActor(psyker, { rawDamage: r.total, penetration: Number(fx.pen) || 0,
+        damageType: fx.damageType || "impact", damageSubtype: "",
+        hitLocation, weaponName: fx.name || "Фурии", warpSoak: fx.warp ?? true,
+        ignoreShield: !!fx.ignoreShield, melee: false });
       break;
     }
     case "test": {

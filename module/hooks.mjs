@@ -3144,6 +3144,26 @@ export function registerHooks() {
       });
     });
 
+    // Провал ритуала Проклятья (core-8 п.1.3, «Что Посеешь…»): Ритуалист
+    // проходит Scholastic Lore (Occult) −20, чтобы перенаправить проклятье на
+    // ассистента. Кнопка — apps/ritual-cast.mjs::ritualFailure.
+    html.querySelectorAll(".wh-ritual-curse-redirect").forEach(btn => {
+      btn.addEventListener("click", async (ev) => {
+        ev.preventDefault();
+        const ds = ev.currentTarget.dataset;
+        const doc = ds.actorUuid ? await fromUuid(ds.actorUuid).catch(() => null) : null;
+        const actor = doc?.actor ?? doc;
+        if (!actor) return ui.notifications.warn("Ритуалист карточки не найден.");
+        const { rollSkillCard } = await import("./combat/astartes-elite-ui.mjs");
+        await rollSkillCard(actor, {
+          group: "scholasticLore", spec: /^(occult|оккультизм)$/i, mod: -20,
+          icon: "🎲", title: "Перенаправить проклятье",
+          success: `Проклятье падает на ассистента по выбору Ритуалиста (${esc(ds.assistants || "ассистенты")})`,
+          failure: "Проклятье остаётся на Ритуалисте"
+        });
+      });
+    });
+
     html.querySelectorAll(".wh-char-dmg-btn").forEach(btn => {
       if (btn.closest(".wh-dance-of-pain") && cardOnceUsed(message, "danceOfPainUsed")) btn.disabled = true;
       btn.addEventListener("click", async (ev) => {

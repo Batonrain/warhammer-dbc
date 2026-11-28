@@ -22,7 +22,8 @@
     "testChar": "int",
     "testMod": -30,
     "failureType": "blessing",
-    "aversionPerFail": 5
+    "failureKind": "phenomenon",
+    "aversionPerFail": 0
   },
   "_id": "upsjWcdmCxfhWvUQ",
   "effects": [],

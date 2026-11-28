@@ -22,6 +22,7 @@
     "testChar": "int",
     "testMod": -20,
     "failureType": "blessing",
+    "failureKind": "aversion",
     "aversionPerFail": 10,
     "rollPaths": [
       {

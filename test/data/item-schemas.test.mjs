@@ -725,7 +725,7 @@ const TYPES = {
     pack: "rituals",
     defaults: {
       description: "", notes: "", source: "", bookSource: "",
-      ritualType: "summon", failureType: "", record: 0, assistMin: 0, assistMax: 0,
+      ritualType: "summon", failureType: "", failureKind: "", record: 0, assistMin: 0, assistMax: 0,
       veilMin: 0, aversionPerFail: 5,
       noTest: false, asMinion: false, asWeapon: false, asMount: false, veilThinner: false, startDestabilize: false,
       demonName: "", demonInf: 0, demonGod: "",
