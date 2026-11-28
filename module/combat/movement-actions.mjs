@@ -60,6 +60,7 @@ import { unnaturalRating, unnaturalDegreeBonus } from "../rules/unnatural-charac
 import { resolveTest } from "../rules/resolve-test.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { NO_RUN_CAP, RUBRICAE } from "../rules/rubricae.mjs";
+import { crawlerMoveBan, markCrawlerMove } from "../rules/crawler.mjs";
 import { isRoundCapabilityAvailable, markRoundCapabilityUsed } from "../apps/game-session.mjs";
 import { raceMatches } from "../rules/race.mjs";
 import { isGrappled, manifestedGift } from "../rules/predicates.mjs";
@@ -491,12 +492,16 @@ export async function declareCharge(actor) {
   if (chargeFailedThisRound(actor)) {
     return ui.notifications.warn(`⚠️ ${actor.name}: тест Подавления (Прикрывающий Огонь) в этом Раунде уже провален — Натиск не удался.`);
   }
+  // Ползун (core-12-m п.9): Бег или Натиск — раз в 2 Раунда.
+  const crawlerCharge = crawlerMoveBan(actor);
+  if (crawlerCharge) return ui.notifications.warn(`⚠️ ${crawlerCharge}`);
   const { coveringFireChargeCheck } = await import("./covering-fire.mjs");
   if (!await coveringFireChargeCheck(actor)) {
     await markChargeFailed(actor);
     return ui.notifications.warn(`⚠️ ${actor.name}: тест Подавления (Прикрывающий Огонь) провален — Натиск не удался.`);
   }
   await markChargeChecked(actor);   // окно атаки с Базой «Натиск» в этом Раунде проверку не повторяет
+  await markCrawlerMove(actor);
   await actor.update({ "system.meleeBase": "charge",
                        [`flags.warhammer-dbc.${FAST_MOVE_FLAG}`]: true });
   await markMovedThisTurn(actor);
@@ -679,6 +684,9 @@ export async function declareRun(actor) {
   if (heavyRunBan) return ui.notifications.warn(`⚠️ ${heavyRunBan}`);
   // Рубрикант (rules/rubricae.mjs): «не может совершать Бег».
   if (hasAbility(actor, NO_RUN_CAP, RUBRICAE, "trait")) return ui.notifications.warn("⚠️ Не может совершать Бег.");
+  // Ползун (core-12-m п.9): Бег или Натиск — раз в 2 Раунда.
+  const crawlerBan = crawlerMoveBan(actor);
+  if (crawlerBan) return ui.notifications.warn(`⚠️ ${crawlerBan}`);
   const runStanceKey = actor.system?.meleeStance || "standard";
   if (MELEE_STANCES[runStanceKey]?.noRun) {
     return ui.notifications.warn(`⚠️ Недоступно в Стойке «${MELEE_STANCES[runStanceKey].label}».`);
@@ -697,6 +705,7 @@ export async function declareRun(actor) {
   // wdbc-x1nz.2.97 п.4: Бег без обеих стоп — тот же бросок (раньше не было).
   if (_bothFeetLost(actor) && !await _rollWalkOnStumps(actor, "Бег")) return;
   await actor.setFlag("warhammer-dbc", "running", true);
+  await markCrawlerMove(actor);
   await actor.setFlag("warhammer-dbc", FAST_MOVE_FLAG, true);
   await markMovedThisTurn(actor);
   await markMoveDegreeThisTurn(actor, "full");

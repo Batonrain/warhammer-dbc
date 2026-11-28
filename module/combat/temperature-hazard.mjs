@@ -45,6 +45,8 @@ import { collectTestMods } from "../rules/roll-mods.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
 import { TEMPERED_COCOON_CAP } from "../rules/situational.mjs";
 import { storedFatigueLocks } from "../rules/fatigue-locks.mjs";
+import { hasStuffOfNightmares } from "../rules/stuff-of-nightmares.mjs";
+import { isItemActive } from "../apps/effects.mjs";
 import { addLockedFatigue, releaseFatigueLock } from "../sheets/tabs/conditions.mjs";
 import { applyCharDamage } from "./char-damage.mjs";
 import { radiationSceneOf } from "./radiation-scene.mjs";
@@ -68,6 +70,8 @@ export function temperatureImmunity(actor) {
   if (hasRuleFlag(actor, BURNING_BODY_CAPABILITY)) return "Пылающее Тело — иммунитет к экстремальным температурам";
   // Замена Крови «Магма» (wdbc-1rno.15): «иммунен к эффектам экстремального холода или жары».
   if (bloodReplacementSub(actor) === 8) return "Замена Крови (Магма) — иммунитет к экстремальным температурам";
+  // Stuff of Nightmares (core-12-m п.9): «иммунитет к… экстремальным температурам».
+  if (hasStuffOfNightmares(actor, isItemActive)) return "Существо из Кошмаров — иммунитет к экстремальным температурам";
   return "";
 }
 

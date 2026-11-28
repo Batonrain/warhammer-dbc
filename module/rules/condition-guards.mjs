@@ -28,6 +28,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { entryWhenOk } from "./mech-when.mjs";
+import { hasStuffOfNightmares } from "./stuff-of-nightmares.mjs";
 import { flattenMechEntries } from "./fatigue-grace.mjs";
 import { isInRage } from "./rage.mjs";
 import { hasOrdinator } from "./secutor-talents.mjs";
@@ -94,6 +95,9 @@ export function conditionImmunities(actor, isActive = () => true) {
     .map(({ entry }) => String(entry.condKey).trim()));
 }
 
+/** Состояния, к которым невосприимчив носитель Stuff of Nightmares. */
+export const SON_IMMUNE_CONDITIONS = ["bleeding", "haemorrhaging", "stunned"];
+
 /** Невосприимчив ли актор к этому Состоянию (гасит ЛЮБОЙ путь наложения). */
 export function isImmuneToCondition(actor, key, isActive = () => true) {
   if (!actor || !key) return false;
@@ -104,6 +108,9 @@ export function isImmuneToCondition(actor, key, isActive = () => true) {
   // Ординатор (Секутор): «не может быть сбит с ног» — исключение (рукопашный приём
   // того, кто больше Размером) знает только combat/status-resist.mjs::statusApplyFields.
   if (key === "prone" && hasOrdinator(actor)) return true;
+  // Stuff of Nightmares (core-12-m п.9): «иммунитет к… Кровотечению и
+  // Обескровливанию; не может быть Оглушён».
+  if (SON_IMMUNE_CONDITIONS.includes(key) && hasStuffOfNightmares(actor, isActive)) return true;
   return conditionImmunities(actor, isActive).has(key);
 }
 

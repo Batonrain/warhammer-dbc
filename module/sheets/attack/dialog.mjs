@@ -505,7 +505,7 @@ export function openAttackDialog(ctx) {
           if (isMelee && baseIsCharge(sel.baseKey) && !sabreSecond && !freeShot && !freeMelee.skipChargeGate) {
             chargeGate = await chargeAttackGate(actor);
             if (!chargeGate.ok) {
-              ui.notifications.warn(`⚠️ ${actor.name}: тест Подавления (Прикрывающий Огонь) провален — Натиск не удался.`);
+              ui.notifications.warn(chargeGate.reason ? `⚠️ ${actor.name}: ${chargeGate.reason}` : `⚠️ ${actor.name}: тест Подавления (Прикрывающий Огонь) провален — Натиск не удался.`);
               return false;
             }
           }
