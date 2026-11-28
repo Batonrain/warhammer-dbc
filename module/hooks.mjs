@@ -2286,6 +2286,18 @@ export function registerHooks() {
     });
 
     // Варп-Замок (Талант Псайканы, combat/warp-lock.mjs): «игнорировать Феномен/Прорыв» с карточки манифестации.
+    // Лабиринт Трещин и Чёрный Язык (core-9): заменить Феномен/Прорыв этой карточки.
+    for (const [sel, key, fn] of [[".wh-labyrinth-btn", "labyrinthUsed", "handleLabyrinthClick"], [".wh-black-tongue-btn", "blackTongueUsed", "handleBlackTongueClick"]]) {
+      html.querySelectorAll(sel).forEach(btn => {
+        if (cardOnceUsed(message, key)) btn.disabled = true;
+        btn.addEventListener("click", async ev => {
+          ev.preventDefault();
+          const el = ev.currentTarget;
+          const mod = await import("./combat/runic-weaves.mjs");
+          if (await mod[fn](message, el)) el.disabled = true;
+        });
+      });
+    }
     html.querySelectorAll(".wh-warplock-btn").forEach(btn => {
       if (cardOnceUsed(message, WARP_LOCK_CARD_FLAG)) btn.disabled = true;
       btn.addEventListener("click", async ev => {

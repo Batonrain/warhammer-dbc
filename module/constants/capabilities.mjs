@@ -7903,9 +7903,9 @@ export const CAPABILITIES = {
     reader: "module/combat/runic-weaves.mjs::crownOfThornsRetaliation ← module/sheets/actor-sheet.mjs::_maybePostOpposedComparison (opposedRequest.psychic из hooks.mjs genericTest); запись в псайкера — gm-relay op crownOfThorns (core-9)"
   },
   "runicWeave.labyrinthOfCracks": {
-    label: "Аннулирует Феномен/Прорыв ценой психического урона и призыва враждебного демона; выгорает после 9 применений — таблица Феноменов (psyker-tables.mjs) не имеет исхода «аннулирован», не автоматизировано",
+    label: "Кнопка под Феноменом/Прорывом карточки манифестации: аннулировать его — 1d5+эPR непоглощаемого E в голову и случайный враждебный демон из Бестиария (Феномен — низший, 1 заряд; Прорыв — 1d5 зарядов, на 3-4 высший зверь, на 5 герольд); после 9 зарядов вязь выгорает",
     source: "Руническая Вязь «Лабиринт Трещин» (Core, стр. 434)",
-    reader: ""
+    reader: "module/combat/runic-weaves.mjs::labyrinthButtonsHtml/handleLabyrinthClick (module/rules/runic-weave.mjs::labyrinthOutcome) ← module/sheets/tabs/psychic.mjs (Феномен), module/hooks.mjs (.wh-labyrinth-btn) — core-9"
   },
   "runicWeave.shieldOfInevitability": {
     label: "Полностью нивелирует штраф W от демонического присутствия (ауры Daemonic Presence): штраф не выдаётся",

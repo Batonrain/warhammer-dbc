@@ -19,6 +19,8 @@ const NS = "warhammer-dbc";
 export const CARD_ONCE_FLAGS = [
   // Демоническое Владычество после Призыва (apps/demonic-dominion.mjs): свободное действие брошено.
   "dominionRolled",
+  // Лабиринт Трещин / Чёрный Язык (core-9, combat/runic-weaves.mjs): Феномен этой карточки уже заменён.
+  "labyrinthUsed", "blackTongueUsed",
   // Танец Пламени: цель с этой карточки уже выбрана (rules/fire-dance.mjs).
   "fireDanceUsed",
   // Ритуал Связывания Души: встречный тест с карточки ритуала брошен (combat/soul-binding.mjs).

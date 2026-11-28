@@ -19,7 +19,7 @@ import { SKILLS_DEF } from "../../constants/skills.mjs";
 import { DAMAGE_TYPES } from "../../constants/items.mjs";
 import { hasRuleFlag } from "../../rules/flags.mjs";
 import { owlFeatherBonus, OWL_FEATHER_BONUS, churningStreamPhenomena } from "../../rules/runic-weave.mjs";
-import { applyBloodScript, churningStreamNear } from "../../combat/runic-weaves.mjs";
+import { applyBloodScript, churningStreamNear, labyrinthButtonsHtml, blackTongueButtonsHtml } from "../../combat/runic-weaves.mjs";
 import { isPossessedByParasite } from "../../rules/parasite-trait.mjs";
 import { isMentalActionBlocked, itemHasName } from "../../rules/predicates.mjs";
 import { rageBlocksMental } from "../../rules/rage.mjs";
@@ -1670,6 +1670,8 @@ export async function executePsychotest(actor, item, opts) {
     phenSection += calmWarpButtonsHtml(actor, { phenMod, peril: perilTriggered, powerUuid: item.uuid });
     // Варп-Замок (Талант Псайканы, пачка I2): игнорировать выпавший Феномен/Прорыв ценой 1d5 E в голову.
     phenSection += warpLockButtonsHtml(actor);
+    // Лабиринт Трещин (руническая вязь) и Чёрный Язык (Фетиш) — core-9.
+    phenSection += labyrinthButtonsHtml(actor, { peril: perilTriggered, ePR }) + blackTongueButtonsHtml(actor);
   } else if (opts.mode === "safe") {
     phenSection = `<div class="roll-threshold" style="font-size:0.85em;">Безопасный режим — Феномены не вызываются.</div>`;
   } else {

@@ -262,3 +262,19 @@ export function breakwaterAvailable({ discipline, usedTag, tag }) {
   if (String(discipline || "").toLowerCase() !== "telekinesis") return false;
   return !tag || usedTag !== tag;
 }
+
+// ── Лабиринт Трещин (стр. 434, core-9) ───────────────────────────────────────
+// «При Феномене или Прорыве можно аннулировать результат и вместо этого
+// получить 1d5+эPR психосилы непоглощаемого E Dmg, и призвать одного случайного
+// низшего демона в 9 м». 9 зарядов (выгорает); «Прорыв стоит 1d5 зарядов, на
+// 3-4 призывает высшего зверя, а на 5 — герольда». Кнопка под Феноменом
+// карточки манифестации (sheets/tabs/psychic.mjs → combat/runic-weaves.mjs).
+export const LABYRINTH_KEY = "runicWeave.labyrinthOfCracks";
+export const LABYRINTH_USES = 9;
+
+/** Цена и призыв Лабиринта: Феномен — 1 заряд и низший демон; Прорыв — d5 зарядов и ранг по d5. */
+export function labyrinthOutcome({ peril = false, d5 = 1 } = {}) {
+  if (!peril) return { charges: 1, rank: "lesser" };
+  const n = Math.max(1, Math.min(5, Number(d5) || 1));
+  return { charges: n, rank: n === 5 ? "herald" : n >= 3 ? "greaterBeast" : "lesser" };
+}

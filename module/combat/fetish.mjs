@@ -166,8 +166,7 @@ export async function useFetish(item) {
       break;
     }
     case "blackTongue":
-      lines.push(`Выпавший Феномен или Прорыв заменён Прорывом «Тёмный Призыв»: является демон бога, враждебного ${src.patron ? `покровителю ${esc(src.name)} (${esc(src.patron)})` : `покровителю ${esc(src.name)}`}.`);
-      break;
+      return ui.notifications?.warn("Чёрный Язык срабатывает кнопкой под выпавшим Феноменом или Прорывом.") || "кнопка на Феномене";
     case "riftShard": {
       const picked = await pickRiftPowers(src);
       if (!picked) return "отменено";

@@ -198,3 +198,37 @@ describe("Волнолом: раз в Раунд отменить силу Те�
     } finally { foundry.applications.api.DialogV2.wait = prev; }
   });
 });
+
+const { labyrinthOutcome } = await import("../../module/rules/runic-weave.mjs");
+const { labyrinthButtonsHtml, handleLabyrinthClick, blackTongueButtonsHtml } = await import("../../module/combat/runic-weaves.mjs");
+
+describe("Лабиринт Трещин: аннулировать Феномен/Прорыв", () => {
+  it("правило: Феномен — 1 заряд и низший; Прорыв — d5 зарядов, 3-4 высший зверь, 5 герольд", () => {
+    expect(labyrinthOutcome({})).toEqual({ charges: 1, rank: "lesser" });
+    expect(labyrinthOutcome({ peril: true, d5: 2 })).toEqual({ charges: 2, rank: "lesser" });
+    expect(labyrinthOutcome({ peril: true, d5: 4 })).toEqual({ charges: 4, rank: "greaterBeast" });
+    expect(labyrinthOutcome({ peril: true, d5: 5 })).toEqual({ charges: 5, rank: "herald" });
+  });
+  it("кнопка: урон 1d5+эPR, заряд вязи, выгорание на 9", async () => {
+    const weave = weaveWith("runicWeave.labyrinthOfCracks");
+    weave.flags["warhammer-dbc"].runeUses = 8;
+    weave.update = async d => { for (const [k, v] of Object.entries(d)) weave.flags["warhammer-dbc"][k.split(".").pop()] = v; };
+    const system = { wounds: { value: 15, max: 15, critical: 0 } };
+    const actor = { uuid: "Actor.l", name: "Псайкер", type: "character", isOwner: true, system, items: [weave], getFlag: () => undefined,
+      update: async d => { if ("system.wounds.value" in d) system.wounds.value = d["system.wounds.value"]; } };
+    expect(labyrinthButtonsHtml(actor, { ePR: 3 })).toContain("wh-labyrinth-btn");
+    expect(labyrinthButtonsHtml({ ...actor, items: [] }, {})).toBe("");
+    globalThis.fromUuid = async () => actor;
+    const message = { id: "m1", isOwner: true, flags: {}, getFlag: () => undefined, setFlag: async () => {} };
+    captured.dice = [2];
+    await handleLabyrinthClick(message, { dataset: { actorUuid: "Actor.l", peril: "0", epr: "3" } });
+    expect(system.wounds.value).toBe(10);
+    expect(weave.flags["warhammer-dbc"].runeBurnedOut).toBe(true);
+    expect(captured.chat.at(-1).content).toContain("Лабиринт Трещин");
+  });
+  it("Чёрный Язык: кнопка только при Фетише с Зарядами и снимком", () => {
+    const f = c => ({ id: "bt", flags: { "warhammer-dbc": { fetish: { key: "blackTongue", charges: c, source: { patron: "khorne" } } } } });
+    expect(blackTongueButtonsHtml({ uuid: "A", items: [f(2)] })).toContain("wh-black-tongue-btn");
+    expect(blackTongueButtonsHtml({ uuid: "A", items: [f(0)] })).toBe("");
+  });
+});

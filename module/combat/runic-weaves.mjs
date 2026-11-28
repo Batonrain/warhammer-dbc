@@ -10,7 +10,8 @@ import { rollIcon } from "../constants/roll-icons.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { CROWN_OF_THORNS_KEY, CROWN_OF_THORNS_DAMAGE, crownOfThornsTriggers, FENRIS_KEY, FENRIS_RATING, fenrisApplies,
          BLOOD_SCRIPT_KEY, CHURNING_STREAM_KEY, CHURNING_STREAM_RADIUS,
-         FLESH_OF_FLESH_FLAG, hasSoulForFleshOfFlesh, fleshOfFleshWeaveOn, BREAKWATER_KEY, BREAKWATER_FLAG, breakwaterAvailable } from "../rules/runic-weave.mjs";
+         FLESH_OF_FLESH_FLAG, hasSoulForFleshOfFlesh, fleshOfFleshWeaveOn, BREAKWATER_KEY, BREAKWATER_FLAG, breakwaterAvailable,
+         LABYRINTH_KEY, LABYRINTH_USES, labyrinthOutcome, weaveItemWithKey, RUNE_USES_FLAG, RUNE_BURNED_FLAG } from "../rules/runic-weave.mjs";
 
 /**
  * Корона Шипов: псайкер проиграл встречный тест на W носителю вязи —
@@ -126,4 +127,97 @@ export async function offerBreakwater(target, { discipline = "", label = "Пси
       : `Эффекты «${esc(label)}» на ${esc(target.name)} отменены; на прочих целях сила действует.`} Тест Сопротивления не нужен.</div>
     </div>`, { sound: false });
   return true;
+}
+
+// ── Лабиринт Трещин и Чёрный Язык: кнопки под Феноменом/Прорывом ─────────────
+
+/** Случайный демон Бестиария этого ранга (и Бога, если задан). Имя или "". */
+export async function randomBestiaryDemon(rank, god = "") {
+  const pack = game.packs?.get("warhammer-dbc.bestiary");
+  if (!pack) return "";
+  const index = await pack.getIndex({ fields: ["system.rank", "system.allegiance", "system.isDaemon"] });
+  const pool = [...index].filter(e => e.system?.rank === rank && (!god || e.system?.allegiance === god));
+  return pool.length ? pool[Math.floor(Math.random() * pool.length)].name : "";
+}
+
+async function spawnHostileDemon(rank, god, nearUuid) {
+  const name = await randomBestiaryDemon(rank, god);
+  if (!name) return "демона подходящего ранга нет в Бестиарии — Мастер выставляет вручную";
+  const { defaultSpawnDemonFn } = await import("../apps/demon-summon.mjs");
+  await defaultSpawnDemonFn(name, nearUuid);
+  return `является <b>${esc(name)}</b> (враждебен; токен — рядом с выбранным токеном)`;
+}
+
+/** Кнопка Лабиринта Трещин под Феноменом/Прорывом ("" — вязи нет). */
+export function labyrinthButtonsHtml(actor, { peril = false, ePR = 0 } = {}) {
+  if (!hasRuleFlag(actor, LABYRINTH_KEY)) return "";
+  return `<div class="roll-threshold wh-owner-only" data-actor-uuid="${esc(actor.uuid)}">
+    <button type="button" class="wh-labyrinth-btn" data-actor-uuid="${esc(actor.uuid)}" data-peril="${peril ? 1 : 0}" data-epr="${Number(ePR) || 0}"
+      title="Лабиринт Трещин: аннулировать ${peril ? "Прорыв (1d5 зарядов вязи)" : "Феномен (1 заряд)"} — 1d5+эPR непоглощаемого E в голову и враждебный демон">
+      ${rollIcon("shield", "#9d7cd8")}Лабиринт Трещин: аннулировать ${peril ? "Прорыв" : "Феномен"}
+    </button></div>`;
+}
+
+export async function handleLabyrinthClick(message, btn) {
+  const actor = await fromUuid(btn.dataset.actorUuid).catch(() => null);
+  if (!actor?.isOwner) { ui.notifications?.warn("Лабиринт Трещин применяет владелец псайкера (или ГМ)."); return false; }
+  const weave = weaveItemWithKey(actor, LABYRINTH_KEY);
+  if (!weave) { ui.notifications?.warn("Вязь «Лабиринт Трещин» выгорела или снята."); return false; }
+  const peril = btn.dataset.peril === "1";
+  const ePR = Number(btn.dataset.epr) || 0;
+  const { runCardOnce } = await import("./card-once.mjs");
+  return runCardOnce(message, "labyrinthUsed", async () => {
+    const rolls = [];
+    let d5 = 1;
+    if (peril) { const r = await new Roll("1d5").evaluate(); rolls.push(r); d5 = r.total; }
+    const out = labyrinthOutcome({ peril, d5 });
+    const dmgRoll = await new Roll(`1d5 + ${ePR}`).evaluate(); rolls.push(dmgRoll);
+    const { applyWoundLoss } = await import("../rules/wounds.mjs");
+    const res = await applyWoundLoss(actor, dmgRoll.total);
+    const used = (Number(weave.flags?.["warhammer-dbc"]?.[RUNE_USES_FLAG]) || 0) + out.charges;
+    const burned = used >= LABYRINTH_USES;
+    await weave.update({ [`flags.warhammer-dbc.${RUNE_USES_FLAG}`]: used, ...(burned ? { [`flags.warhammer-dbc.${RUNE_BURNED_FLAG}`]: true } : {}) });
+    const demon = await spawnHostileDemon(out.rank, "", actor.uuid);
+    const { postTestCard } = await import("../helpers/test-card.mjs");
+    await postTestCard(actor, { icon: `${rollIcon("shield", "#9d7cd8")} `, title: `Лабиринт Трещин — ${esc(actor.name)}`,
+      lines: [
+        `${peril ? "Прорыв" : "Феномен"} аннулирован${peril ? ` (1d5 = ${d5}: зарядов вязи ${out.charges})` : ""}.`,
+        `<b>${dmgRoll.total}</b> (1d5+эPR) непоглощаемого E Dmg в голову (Раны ${res.currentWounds} → ${res.newWounds}${res.gotCritical ? `, крит. ${res.newCritical}` : ""}).`,
+        `Призыв в 9 м: ${demon}.`,
+        burned ? "Вязь выгорела и больше не действует." : `Заряды вязи: ${LABYRINTH_USES - used} из ${LABYRINTH_USES}.`
+      ].map(l => `<div class="roll-threshold">${l}</div>`) }, { rolls });
+  }, "С этой карточки Лабиринт Трещин уже применён.");
+}
+
+/** Кнопка Чёрного Языка (Фетиш с Зарядами у псайкера) под Феноменом/Прорывом. */
+export function blackTongueButtonsHtml(actor) {
+  const f = [...(actor?.items ?? [])].find(i => i?.flags?.["warhammer-dbc"]?.fetish?.key === "blackTongue"
+    && i.flags["warhammer-dbc"].fetish.source && Number(i.flags["warhammer-dbc"].fetish.charges) > 0);
+  if (!f) return "";
+  return `<div class="roll-threshold wh-owner-only" data-actor-uuid="${esc(actor.uuid)}">
+    <button type="button" class="wh-black-tongue-btn" data-actor-uuid="${esc(actor.uuid)}" data-item-id="${esc(f.id)}"
+      title="Фетиш Чёрный Язык: 1 Заряд — заменить выпавшее Прорывом «Тёмный Призыв»">
+      ${rollIcon("skull", "#c9a35a")}Чёрный Язык: заменить на «Тёмный Призыв» (1 Заряд)
+    </button></div>`;
+}
+
+export async function handleBlackTongueClick(message, btn) {
+  const actor = await fromUuid(btn.dataset.actorUuid).catch(() => null);
+  if (!actor?.isOwner) { ui.notifications?.warn("Чёрный Язык применяет владелец псайкера (или ГМ)."); return false; }
+  const item = actor.items.get(btn.dataset.itemId);
+  const d = item?.flags?.["warhammer-dbc"]?.fetish;
+  if (!d || !(Number(d.charges) > 0)) { ui.notifications?.warn("У Чёрного Языка нет Зарядов."); return false; }
+  const { runCardOnce } = await import("./card-once.mjs");
+  return runCardOnce(message, "blackTongueUsed", async () => {
+    await item.setFlag("warhammer-dbc", "fetish", { ...d, charges: Number(d.charges) - 1 });
+    const { OPPOSED_GODS } = await import("../constants/chaos-patron.mjs");
+    const god = OPPOSED_GODS[d.source?.patron] || "";
+    const demon = await spawnHostileDemon("lesser", god, actor.uuid);
+    const { postTestCard } = await import("../helpers/test-card.mjs");
+    await postTestCard(actor, { icon: `${rollIcon("skull", "#c9a35a")} `, title: `Чёрный Язык — ${esc(actor.name)}`,
+      lines: [
+        `Выпавшее заменено Прорывом «Тёмный Призыв»: ${demon}. Демон враждебен, но атаку вызвавшего не ставит в приоритет.`,
+        `Заряды Фетиша: ${Number(d.charges) - 1}.`
+      ].map(l => `<div class="roll-threshold">${l}</div>`) });
+  }, "С этой карточки Чёрный Язык уже применён.");
 }
