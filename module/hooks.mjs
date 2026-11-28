@@ -6350,9 +6350,14 @@ function _attachFateContextMenu(message, html) {
     // По ДОКУМЕНТАМ токенов: у них уже конечные координаты, а токен холста ещё едет
     // анимацией — первый дальний прыжок цели не снимал поддержание (QA core-6 6d).
     const { tokenDocEdgeDistance } = await import("./rules/token-distance.mjs");
+    // Живая проверка QA 28.11: в хуке документ движущегося токена ещё несёт старые
+    // (или промежуточные) x/y — конечные лежат в changes, их и подставляем.
+    const at = d => (d?.id === tokenDoc.id
+      ? { x: changes.x ?? d.x, y: changes.y ?? d.y, width: d.width, height: d.height, elevation: changes.elevation ?? d.elevation }
+      : d);
     const measure = (a, b) => {
       const ta = a?.getActiveTokens?.(false, true)?.[0], tb = b?.getActiveTokens?.(false, true)?.[0];
-      return ta && tb ? tokenDocEdgeDistance(ta, tb, ta.parent?.grid ?? canvas?.scene?.grid) : null;
+      return ta && tb ? tokenDocEdgeDistance(at(ta), at(tb), ta.parent?.grid ?? canvas?.scene?.grid) : null;
     };
     const resolve = uuid => fromUuid(uuid).then(d => d?.actor ?? d).catch(() => null);
     const casters = new Set([moved]);
