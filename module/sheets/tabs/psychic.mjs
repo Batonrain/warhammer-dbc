@@ -4,6 +4,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { psyDurationFor, psyTimedState, PSY_TIMED_FLAG } from "../../rules/psy-duration.mjs";
+import { isTouchPower, touchUsedThisRound, PSY_TOUCH_FLAG } from "../../rules/psy-touch.mjs";
 import { phenFxFor, phenFxHtml, noManifestBlocks } from "../../combat/psy-phen-fx.mjs";
 import { CHOIR_FLAG, choirBonus, choirBlocksManifest } from "../../rules/psychic-choir.mjs";
 import { SACRIFICE_FLAG, sacrificeEprBonus, sacrificeIgnoresPhenomena } from "../../rules/sacrifice.mjs";
@@ -851,6 +852,14 @@ export async function executePsychotest(actor, item, opts) {
   if (actionPlan && !actionPlan.ok) {
     ui.notifications.warn(`⚠️ ${actor.name}: «${item.name}» — ${actionPlan.reason}`);
     return;
+  }
+  // Одно Касание в Раунд (книга стр. 289, core-6 п.4, rules/psy-touch.mjs).
+  if (!opts.reroll && isTouchPower(sys) && game.combat?.started) {
+    if (touchUsedThisRound(actor.getFlag?.("warhammer-dbc", PSY_TOUCH_FLAG), game.combat)) {
+      ui.notifications.warn(`⚠️ ${actor.name}: в этом Раунде Касание уже было — второе нельзя.`);
+      return;
+    }
+    await actor.setFlag?.("warhammer-dbc", PSY_TOUCH_FLAG, { combatId: game.combat.id, round: game.combat.round });
   }
   // Путь «Псайбер-Фамильяр» — если сейчас назначен носитель (rules/
   // psychic-vessel.mjs: Spirit Talk на время захвата, либо связанный
