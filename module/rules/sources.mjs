@@ -28,6 +28,7 @@ import { BONELESS_RULES } from "./library/boneless.mjs";
 import { SKITARII_RULES } from "./library/skitarii.mjs";
 import { BALEFUL_DIRGE_RULES } from "./library/baleful-dirge.mjs";
 import { YIGORI_RULES } from "./library/yigori.mjs";
+import { LEGION_CULTURE_RULES } from "./library/legion-cultures.mjs";
 import { CONDITION_RULES } from "./library/conditions.mjs";
 import { rulesFromItemMechanics, opposedTargetRerollRules } from "./item-rules.mjs";
 import { isItemActive } from "../apps/effects.mjs";
@@ -105,6 +106,8 @@ registerRuleSource("balefulDirge", () => BALEFUL_DIRGE_RULES);
 // Черты Йигори с условием по цели броска (Angel Hunters) — отбор по Черте в
 // when, как у «nullZones»: см. library/yigori.mjs.
 registerRuleSource("yigori", () => YIGORI_RULES);
+// Перебросы Культур Легионов (core-11 п.4.2): отбор — условие `culture` в when.
+registerRuleSource("legionCulture", () => LEGION_CULTURE_RULES);
 
 // Ситуативные штрафы состояния тела и снаряжения (wdbc-n17t): Усталость,
 // Марш, снятый шлем, выключенная силовая броня, Перевес инвентаря. Числа

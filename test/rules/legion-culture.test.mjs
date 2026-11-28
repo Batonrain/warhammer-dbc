@@ -77,3 +77,53 @@ describe("Саламандры", () => {
       charValueBonuses: [{ stat: "s", value: 10 }, { stat: "t", value: 10 }, { stat: "ag", value: -10 }], initMod: -2 });
   });
 });
+
+// ── перебросы Культуры раз за сцену (п.4.2) ─────────────────────────────────
+import { resolveTest } from "../../module/rules/resolve-test.mjs";
+import { legionCultureRerollSource, spendLegionCultureReroll } from "../../module/rules/legion-culture-reroll.mjs";
+import { LEGION_CULTURE_LIMIT } from "../../module/rules/legion-culture-keys.mjs";
+
+function marine(geneSeed) {
+  const flags = {};
+  const a = { ...astartes(geneSeed), name: "Брат", uuid: "Actor.m", type: "character", flags,
+    getFlag: (_s, k) => flags[k], setFlag: async (_s, k, v) => { flags[k] = v; } };
+  a.items = Object.assign([], { contents: [] });
+  return a;
+}
+const rerollIds = (actor, ctx) => resolveTest({ actor, ...ctx }).rerolls.map(r => r.ruleId);
+
+describe("перебросы Культуры", () => {
+  it("Ультрамарины: Command — переброс Культуры, Dodge — нет", () => {
+    const a = marine({ legion: "XIII" });
+    expect(rerollIds(a, { kind: "skill", skill: "command", char: "fel" })).toContain("legion.culture.ultramarines");
+    expect(rerollIds(a, { kind: "skill", skill: "dodge", char: "ag" })).not.toContain("legion.culture.ultramarines");
+  });
+  it("Тысяча Сынов: Lore — группа навыков", () => {
+    expect(rerollIds(marine({ legion: "XV" }), { kind: "skill", group: "forbiddenLore", char: "int" }))
+      .toContain("legion.culture.thousandSons");
+  });
+  it("Тёмные Ангелы: против Астартес — да, против человека — нет", () => {
+    const a = marine({ legion: "I" });
+    const astartesFoe = { system: { race: "astartes" }, items: [] };
+    const human = { system: { race: "human" }, items: [] };
+    expect(rerollIds(a, { kind: "skill", skill: "dodge", char: "ag", targetActor: astartesFoe })).toContain("legion.culture.vsAstartes");
+    expect(rerollIds(a, { kind: "skill", skill: "dodge", char: "ag", targetActor: human })).not.toContain("legion.culture.vsAstartes");
+  });
+  it("Ангелы Искупления (своя Культура без переброса) — нет", () => {
+    const a = marine({ legion: "I", chapter: "absolution" });
+    const foe = { system: { race: "astartes" }, items: [] };
+    expect(rerollIds(a, { kind: "skill", skill: "dodge", char: "ag", targetActor: foe })).not.toContain("legion.culture.vsAstartes");
+  });
+  it("Красные Когти: любой тест на T", () => {
+    expect(rerollIds(marine({ legion: "X", chapter: "redtalons" }), { kind: "skill", skill: "athletics", char: "t" }))
+      .toContain("legion.culture.redTalons");
+  });
+  it("переброс несёт ограничитель, после траты до конца сцены недоступен", async () => {
+    const a = marine({ legion: "XIII" });
+    const r = resolveTest({ actor: a, kind: "skill", skill: "logic", char: "int" }).rerolls.find(x => x.ruleId === "legion.culture.ultramarines");
+    expect(r.limit).toBe(LEGION_CULTURE_LIMIT);
+    expect(legionCultureRerollSource(a)).toBeTruthy();
+    await spendLegionCultureReroll(a);
+    expect(legionCultureRerollSource(a)).toBe(null);
+  });
+});

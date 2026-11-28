@@ -174,6 +174,8 @@ describe("источники по умолчанию", () => {
                 "khorneBerserker",
                 "leadershipTalents", "legacyBloodPsychic", "legacyDistractingCharSwap", "legacyExcess", "legacyGuardian",
                 "legacyInstinctiveDisarm", "legacyQuietAwareness", "legacyWrath",
+                // legionCulture (core-11 п.4.2) — перебросы Культур Легионов раз за сцену.
+                "legionCulture",
                 // noiseMarine (Шумовой Десантник, Sahara 1-54b9) — Пьянящий Рёв (+2 за участника боя) и Боль Это Наслаждение (+10 за уровень).
                 // monodevotant (Монозависимый, 20.11.2026) — ломка без субстанции, правило от времени мира.
                 "monodevotant",
