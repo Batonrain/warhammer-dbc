@@ -4697,7 +4697,7 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
       // Flame (X), стр. 31 (решение Сергея 27.11.2026, вопрос 11): рейтинг —
       // только урон Горения за раунд, сразу при поджигании он не бьёт. Бросок
       // остаётся — по нему Cooler/Морозное Сердце сверяют порог «не больше 1d10».
-      dmgNote = `<div class="roll-threshold">${rollIcon("burst","#ffb84d")}Горение: <b>${dmgFormula}</b> за раунд в начале Хода цели (сразу урона нет)</div>`;
+      dmgNote = `<div class="roll-threshold">${rollIcon("burst","#ffb84d")}Горение: <b>${dmgFormula}</b> за раунд в конце Хода цели (сразу урона нет)</div>`;
     } else {
       const loss = await applyWoundLoss(actor, dmg);
       const { currentWounds, newWounds, newCritical, gotCritical } = loss;
