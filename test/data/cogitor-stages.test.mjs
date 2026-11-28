@@ -45,13 +45,13 @@ describe("формы Вампира и Ревенанта", () => {
     .flags["warhammer-dbc"].mechanics.flatMap(g => g.entries);
   it("Вампир: Natural Armour (2) со Стадией 3, Daemonic Presence/Nimble/DNW 4 со Стадией 4 — только в форме", () => {
     const e = entries(dirV, "Stage_2");
-    const na = e.find(x => x.id === "vampStage3NA");
+    const na = e.find(x => x.id === "E9RaFzxiKadkinFX" /* vampStage3NA */);
     expect(na).toMatchObject({ rating: "2", when: { requireActivated: true, predicatesAll: { hasTalent: "Pact Stage 3" } } });
-    expect(e.find(x => x.id === "vampStage4DNW").rating).toBe("4");
-    expect(e.find(x => x.kind === "trait" && x.sourceName.startsWith("Deadly") && x.id !== "vampStage4DNW").when.predicatesAll).toEqual({ lacksTrait: ["Pact Stage 4"] });
+    expect(e.find(x => x.id === "5ucBPQQHEHKjVWtq" /* vampStage4DNW */).rating).toBe("4");
+    expect(e.find(x => x.kind === "trait" && x.sourceName.startsWith("Deadly") && x.id !== "5ucBPQQHEHKjVWtq" /* vampStage4DNW */).when.predicatesAll).toEqual({ lacksTrait: ["Pact Stage 4"] });
   });
   it("Ревенант: Страх 1 в Грозной Форме со Стадией 3", () => {
-    expect(entries(dirR, "Stage_2").find(x => x.id === "revStage3Fear"))
+    expect(entries(dirR, "Stage_2").find(x => x.id === "OgjnCpSBOF8ZAr46" /* revStage3Fear */))
       .toMatchObject({ rating: "1", when: { requireActivated: true, predicatesAll: { hasTalent: "Revenant Pact Stage 3" } } });
   });
 });

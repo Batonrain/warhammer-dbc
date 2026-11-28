@@ -32,11 +32,11 @@
     "warhammer-dbc": {
       "mechanics": [
         {
-          "id": "core11Grp",
+          "id": "7AG7zb2bfqFDBHFc",
           "operator": "AND",
           "entries": [
             {
-              "id": "sevDis_ws",
+              "id": "Bx2YEvzHbddCwy78",
               "kind": "testMod",
               "modScope": "char",
               "modValueMode": "flat",
@@ -47,7 +47,7 @@
               "rerollChar": "ws"
             },
             {
-              "id": "sevDis_bs",
+              "id": "qUpD4r4JKGk99LtY",
               "kind": "testMod",
               "modScope": "char",
               "modValueMode": "flat",
@@ -58,7 +58,7 @@
               "rerollChar": "bs"
             },
             {
-              "id": "sevDis_s",
+              "id": "yhyr2Lfu4KnNApEL",
               "kind": "testMod",
               "modScope": "char",
               "modValueMode": "flat",
@@ -69,7 +69,7 @@
               "rerollChar": "s"
             },
             {
-              "id": "sevDis_t",
+              "id": "oDkPkJEXms8loPhA",
               "kind": "testMod",
               "modScope": "char",
               "modValueMode": "flat",
@@ -80,7 +80,7 @@
               "rerollChar": "t"
             },
             {
-              "id": "sevDis_ag",
+              "id": "17JjDtzeXsC6HdCu",
               "kind": "testMod",
               "modScope": "char",
               "modValueMode": "flat",
@@ -91,7 +91,7 @@
               "rerollChar": "ag"
             },
             {
-              "id": "sevDis_noRun",
+              "id": "4DHHy5KdcQ6XHOsu",
               "kind": "capability",
               "group": null,
               "corruptionValue": "1",

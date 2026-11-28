@@ -38,11 +38,11 @@
     "warhammer-dbc": {
       "mechanics": [
         {
-          "id": "core11Grp",
+          "id": "7AG7zb2bfqFDBHFc",
           "operator": "AND",
           "entries": [
             {
-              "id": "nurgBreath_soc",
+              "id": "gRfnGq5AeAkstc22",
               "kind": "testMod",
               "modScope": "social",
               "modValueMode": "flat",

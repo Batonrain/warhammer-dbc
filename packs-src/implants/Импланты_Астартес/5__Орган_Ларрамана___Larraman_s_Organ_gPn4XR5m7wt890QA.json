@@ -51,11 +51,11 @@
       "migratedEffect": true,
       "mechanics": [
         {
-          "id": "larramanGrp",
+          "id": "UcdrG8CHTPALTnPa",
           "operator": "AND",
           "entries": [
             {
-              "id": "larramanBleed",
+              "id": "xgpj3ZQtZzb8dUik",
               "kind": "capability",
               "group": null,
               "corruptionValue": "1",
