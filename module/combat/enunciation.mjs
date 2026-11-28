@@ -38,12 +38,12 @@ export async function promptCreateEnunciation(actor) {
   const res = await foundry.applications.api.DialogV2.prompt({
     window: { title: `Создать Энунциацию — ${actor.name}` },
     content: `<p>Фраза закрепляет силу с заданными числами; после создания они не меняются.</p>
-      <label>Психосила <select name="power">${powers.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select></label>
-      <label>эPR (${EPR_MIN}–${EPR_MAX}) <input type="number" name="epr" value="1" min="${EPR_MIN}" max="${EPR_MAX}"></label>
-      <label>Успехи <input type="number" name="successes" value="1" min="1"></label>
-      <label>Номер варианта (−1 — основной) <input type="number" name="variantIdx" value="-1" min="-1"></label>
-      <label>Номер профиля (−1 — основной) <input type="number" name="profileIdx" value="-1" min="-1"></label>
-      <label>Цена урона <input type="text" name="cost" value="${DEFAULT_COST}"></label>`,
+      <div class="form-group"><label>Психосила</label><select name="power">${powers.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select></div>
+      <div class="form-group"><label>эPR (${EPR_MIN}–${EPR_MAX})</label><input type="number" name="epr" value="1" min="${EPR_MIN}" max="${EPR_MAX}"></div>
+      <div class="form-group"><label>Успехи</label><input type="number" name="successes" value="1" min="1"></div>
+      <div class="form-group"><label>Номер варианта (−1 — основной)</label><input type="number" name="variantIdx" value="-1" min="-1"></div>
+      <div class="form-group"><label>Номер профиля (−1 — основной)</label><input type="number" name="profileIdx" value="-1" min="-1"></div>
+      <div class="form-group"><label>Цена урона</label><input type="text" name="cost" value="${DEFAULT_COST}"></div>`,
     ok: { label: "Создать", callback: (_e, btn) => Object.fromEntries(new FormData(btn.form)) },
     rejectClose: false
   });
