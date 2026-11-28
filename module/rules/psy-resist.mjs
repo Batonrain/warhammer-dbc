@@ -10,9 +10,12 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 /** data-атрибуты стороны псайкера для кнопки сопротивления (Успехи успешного психотеста). */
-export function psyResistDataset({ deg, success = true, threshold, unnatural = false }) {
+export function psyResistDataset({ deg, success = true, threshold, unnatural = false, roll = null }) {
+  // roll — выпавшее у псайкера число: карточка встречного теста печатает его
+  // рядом с Порогом (rules/test-kind-widget.mjs), без него было «бросок undefined».
   return `data-caster-deg="${Math.abs(Number(deg) || 0)}" data-caster-success="${success ? 1 : ""}"`
-    + ` data-caster-threshold="${Number(threshold) || 0}" data-caster-unnatural="${unnatural ? 1 : ""}"`;
+    + ` data-caster-threshold="${Number(threshold) || 0}" data-caster-unnatural="${unnatural ? 1 : ""}"`
+    + (roll == null ? "" : ` data-caster-roll="${Number(roll) || 0}"`);
 }
 
 /**
@@ -26,7 +29,9 @@ export function psyResistSide(ds = {}) {
     deg: Math.abs(Number(ds.casterDeg) || 0),
     success: ds.casterSuccess == null ? true : ds.casterSuccess === "1",
     threshold: Number(ds.casterThreshold) || 0,
-    unnatural: ds.casterUnnatural === "1"
+    unnatural: ds.casterUnnatural === "1",
+    // Старая карточка без числа — null, виджет пишет «—».
+    roll: ds.casterRoll == null || ds.casterRoll === "" ? null : Number(ds.casterRoll)
   };
 }
 

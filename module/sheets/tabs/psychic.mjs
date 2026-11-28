@@ -1748,7 +1748,7 @@ export async function executePsychotest(actor, item, opts) {
            data-target-token-uuid="${esc(targetToken?.document?.uuid || "")}"
            data-item-uuid="${esc(item.uuid)}"
            data-psy-indirect="${isIndirectPower(item.system) ? 1 : ""}"
-           ${psyResistDataset({ deg, success, threshold, unnatural: hasUnnaturalCharacteristic(actor, cast.key) })}
+           ${psyResistDataset({ deg, success, threshold, roll: rv, unnatural: hasUnnaturalCharacteristic(actor, cast.key) })}
            data-label="${esc(`Сопротивление: ${item.name}`)}">
            📨 Запросить тест Сопротивления у ${esc(targetActor.name)}
          </button>`

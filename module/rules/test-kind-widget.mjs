@@ -267,8 +267,8 @@ export function opposedComparisonHtml({ label, mineName, mine, theirsName, their
   return `
     <div class="wh-roll-result">
       <div class="roll-header">⚔ Встречный тест: ${esc(label)}</div>
-      <div class="roll-threshold">${esc(mineName)}: Порог <b>${mine.threshold}</b>, бросок <b>${mine.roll}</b></div>
-      <div class="roll-threshold">${esc(theirsName)}: Порог <b>${theirs.threshold}</b>, бросок <b>${theirs.roll}</b></div>
+      <div class="roll-threshold">${esc(mineName)}: Порог <b>${mine.threshold}</b>, бросок <b>${mine.roll ?? "—"}</b></div>
+      <div class="roll-threshold">${esc(theirsName)}: Порог <b>${theirs.threshold}</b>, бросок <b>${theirs.roll ?? "—"}</b></div>
       ${theirsNote}
       <div class="roll-outcome">${winnerHtml}</div>
     </div>`;

@@ -15,7 +15,12 @@ describe("сторона псайкера едет в кнопке сопрот�
     expect(attrs).toContain('data-caster-deg="4"');
     expect(attrs).toContain('data-caster-threshold="55"');
     expect(psyResistSide({ casterDeg: "4", casterThreshold: "55", casterUnnatural: "" }))
-      .toEqual({ deg: 4, success: true, threshold: 55, unnatural: false });
+      .toEqual({ deg: 4, success: true, threshold: 55, unnatural: false, roll: null });
+  });
+  it("выпавшее число псайкера едет в кнопке (было «бросок undefined»)", () => {
+    const attrs = psyResistDataset({ deg: 2, threshold: 55, roll: 37 });
+    expect(attrs).toContain('data-caster-roll="37"');
+    expect(psyResistSide({ casterDeg: "2", casterThreshold: "55", casterRoll: "37" }).roll).toBe(37);
   });
   it("старые карточки без Успехов — null (тест как раньше, одиночный)", () => {
     expect(psyResistSide({})).toBeNull();
