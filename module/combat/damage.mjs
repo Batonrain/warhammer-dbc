@@ -115,6 +115,7 @@ import { superiorArmourAt, superiorArmourApplies, superiorArmourDamage } from ".
 import { shieldGateOpen, psyShieldProfile } from "../rules/shield-gates.mjs";
 import { voltagheistShieldProfile, onVoltagheistShieldRoll } from "./voltagheist.mjs";
 import { luminenDrainOnDamage } from "./luminen-drain.mjs";
+import { fulguriteCoreNegates } from "./fulgurite-core.mjs";
 
 /** Электродуга Best.Q «Электрическая регенерация» (wdbc-3hgd0). */
 /** Отметка «этот всадник уже проходил тест удержания с этой карточки урона» (строка = номер всадника; дальше — без отметки). */
@@ -1454,6 +1455,12 @@ export async function applyDamageToActor(actor, damageData) {
   // Касание Энтропии). ignoreShield — приём/источник, который щит обходит
   // целиком; sanctified — катится, но чародейские щиты пропускаются.
   const harmfulEffect = hasExtreme || haywireActive || corrosiveRating > 0 || entropyRating > 0;
+  // Фульгуритовое Ядро (core-7 п.6, combat/fulgurite-core.mjs): Реакцией
+  // нивелирует попадание E(El) целиком — раньше щита, чтобы игрок решал сам.
+  if ((rawNet > 0 || harmfulEffect) && await fulguriteCoreNegates(actor, { damageSubtype, rawDamage })) {
+    if (actorUpdate["system.cover.ap"] !== undefined) await actor.update({ "system.cover.ap": actorUpdate["system.cover.ap"] });
+    return;
+  }
   if (!ignoreShield && (rawNet > 0 || harmfulEffect)) {
     shieldResult = await _rollActiveShield(actor, {
       skipWarp: sanctified || await _attackerIgnoresDaemonShield(attackerUuid, actor),
