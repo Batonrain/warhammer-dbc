@@ -6210,6 +6210,8 @@ function _attachFateContextMenu(message, html) {
         await painIsPleasureTurnEnd(prevActor);
         // Кровавое Подношение (Берсерк Кхорна): счётчик Ходов без попаданий убывает.
         await khorneTurnEnd(prevActor);
+        // Кровавый Щит (Кузнец Крови, core-13 п.5): Ход без убийства — тест W.
+        await (await import("./apps/blood-shield.mjs")).bloodShieldTurnEnd(prevActor, combat);
         // Последний Рывок (Талант Стойкости): отложенные Критические Эффекты — напоминанием
         // в конце Хода носителя.
         await finalPushTurnEnd(prevActor);
