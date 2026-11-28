@@ -57,6 +57,15 @@ function makeActor({ name = "Техножрец", int = 45, energy = 3, items = 
 
 const damage = () => ({ rawDamage: 15, penetration: 0, damageType: "energy", hitLocation: "Торс", attackerName: "Враг", weaponName: "Лазган" });
 
+/** Попадание с ответом в окне Вольтагейст (книга: выбор на каждое попадание). Окна нет — просто применяет. */
+async function hitWith(actor, answer) {
+  captured.dialog = null;
+  const p = applyDamageToActor(actor, damage());
+  for (let i = 0; i < 100 && !captured.dialog?.buttons; i++) await new Promise(r => setTimeout(r, 0));
+  if (captured.dialog?.buttons) await captured.press(answer);
+  await p;
+}
+
 beforeEach(resetCaptured);
 afterEach(() => { globalThis.fromUuidSync = () => null; });
 
@@ -65,7 +74,7 @@ describe("Вольтагейст Щит в конвейере урона", () =>
     const actor = makeActor({ items: [vgShield({ kind: "shield" })] });
     // Щит 30 ≤ 33; Компенсатор (0): T40, бросок 50 — провал, цена 1 ⚡.
     captured.dice = [30, 50];
-    await applyDamageToActor(actor, damage());
+    await hitWith(actor, "apply");
     expect(actor.system.wounds.value).toBe(20);
     expect(actor.system.energy.value).toBe(2);
     expect(actor.flags[NS].voltagheistCharges).toBe(1);
@@ -74,7 +83,7 @@ describe("Вольтагейст Щит в конвейере урона", () =>
   it("бросок 34 > 33 — не сработал: урон проходит, ⚡ и заряды не трогаются", async () => {
     const actor = makeActor({ items: [vgShield({ kind: "shield" })] });
     captured.dice = [34];
-    await applyDamageToActor(actor, damage());
+    await hitWith(actor, "apply");
     expect(actor.system.wounds.value).toBeLessThan(20);
     expect(actor.system.energy.value).toBe(3);
     expect(actor.flags[NS]?.voltagheistCharges).toBeUndefined();
@@ -83,7 +92,7 @@ describe("Вольтагейст Щит в конвейере урона", () =>
   it("нет ⚡ — отражение оплачивается Усталостью", async () => {
     const actor = makeActor({ energy: 0, items: [vgShield({ kind: "shield" })] });
     captured.dice = [30, 50];
-    await applyDamageToActor(actor, damage());
+    await hitWith(actor, "apply");
     expect(actor.system.wounds.value).toBe(20);
     expect(actor.system.fatigue.value).toBe(1);
   });
@@ -97,13 +106,13 @@ describe("Вольтагейст Капелла в конвейере урона
     globalThis.fromUuidSync = (u) => (u === priest.uuid ? priest : null);
 
     captured.dice = [30];            // рейтинг по I ЖРЕЦА (33), не союзника (20)
-    await applyDamageToActor(ally, damage());
+    await hitWith(ally, "apply");
     expect(ally.system.wounds.value).toBe(20);
     expect(priest.system.energy.value).toBe(3);
     expect(shield.flags[NS].voltagheistShield.freeBlock).toBe(false);
 
     captured.dice = [30, 50];
-    await applyDamageToActor(ally, damage());
+    await hitWith(ally, "apply");
     expect(priest.system.energy.value).toBe(2);
     expect(priest.flags[NS]?.voltagheistCharges).toBeUndefined();
   });
@@ -140,7 +149,7 @@ describe("Капелла: выдача и срок", () => {
     const ally = makeActor({ name: "Союзник", items: [shield] });
     globalThis.fromUuidSync = (u) => (u === priest.uuid ? priest : null);
     captured.dice = [30];
-    await applyDamageToActor(ally, damage());
+    await hitWith(ally, "apply");
     expect(ally.system.wounds.value).toBe(20);
     expect(deleted).toBe(true);
   });
@@ -151,7 +160,7 @@ describe("Капелла: выдача и срок", () => {
     const ally = makeActor({ name: "Союзник", items: [shield] });
     globalThis.fromUuidSync = (u) => (u === priest.uuid ? priest : null);
     captured.dice = [1];
-    await applyDamageToActor(ally, damage());
+    await hitWith(ally, "apply");
     expect(ally.system.wounds.value).toBeLessThan(20);
   });
 
@@ -164,5 +173,33 @@ describe("Капелла: выдача и срок", () => {
     await placeChapelShield(ally, priest);
     expect(created[0].system.currentRating).toBe(35);
     expect(created[0].flags[NS].voltagheistShield).toMatchObject({ kind: "chapel", casterUuid: priest.uuid, freeBlock: true, oneShot: true });
+  });
+});
+
+describe("Вольтагейст: выбор на каждое попадание (стр. 367)", () => {
+  it("«Не применять» — щит не бросается, урон проходит, ⚡ на месте", async () => {
+    const actor = makeActor({ items: [vgShield({ kind: "shield" })] });
+    captured.dice = [1];
+    await hitWith(actor, "skip");
+    expect(actor.system.wounds.value).toBeLessThan(20);
+    expect(actor.system.energy.value).toBe(3);
+  });
+
+  it("«С Ризой» — рейтинг I (45): бросок 40 блокирует, цена 2 ⚡ (Компенсатор +1)", async () => {
+    const vest = { type: "techPower", name: "Voltagheist Vestments / Вольтагейст Риза", system: {} };
+    const actor = makeActor({ energy: 5, items: [vgShield({ kind: "shield" }), vest] });
+    captured.dice = [40, 99];          // щит 40 ≤ 45; Компенсатор (1): T40−10, 99 — провал
+    await hitWith(actor, "vestments");
+    expect(actor.system.wounds.value).toBe(20);
+    expect(actor.system.energy.value).toBe(3);
+  });
+
+  it("без выбора Ризы рейтинг обычный: 40 > 33 — щит не сработал", async () => {
+    const vest = { type: "techPower", name: "Voltagheist Vestments / Вольтагейст Риза", system: {} };
+    const actor = makeActor({ energy: 5, items: [vgShield({ kind: "shield" }), vest] });
+    captured.dice = [40];
+    await hitWith(actor, "apply");
+    expect(actor.system.wounds.value).toBeLessThan(20);
+    expect(captured.dialog.buttons.map(b => b.action)).toEqual(["apply", "vestments", "skip"]);
   });
 });

@@ -113,7 +113,7 @@ import { hasFleshmetal, fleshmetalMachineApCut, fleshmetalHaywireText } from "..
 import { negativeWoundsBonus } from "../rules/gunner-talents.mjs";
 import { superiorArmourAt, superiorArmourApplies, superiorArmourDamage } from "../rules/superior-armour.mjs";
 import { shieldGateOpen, psyShieldProfile } from "../rules/shield-gates.mjs";
-import { voltagheistShieldProfile, onVoltagheistShieldRoll, voltagheistShieldExpired } from "./voltagheist.mjs";
+import { voltagheistShieldProfile, onVoltagheistShieldRoll, voltagheistShieldExpired, askVoltagheistUse } from "./voltagheist.mjs";
 import { luminenDrainOnDamage } from "./luminen-drain.mjs";
 import { fulguriteCoreNegates } from "./fulgurite-core.mjs";
 
@@ -579,7 +579,10 @@ async function _attackerIgnoresDaemonShield(attackerUuid, target) {
   return !!attacker && hasRuleFlag(attacker, "shield.ignoreDaemon");
 }
 
-async function _rollActiveShield(actor, { skipWarp = false, melee = false, damageSubtype = "", hitLocation = "", attackerUuid = "", isRetaliation = false, ignoreDomeShields = false, grappleAttack = false, warpWeapon = false, psychicPower = false } = {}) {
+async function _rollActiveShield(actor, opts = {}) {
+  const { skipWarp = false, melee = false, damageSubtype = "", hitLocation = "", attackerUuid = "", isRetaliation = false, ignoreDomeShields = false, grappleAttack = false, warpWeapon = false, psychicPower = false,
+    // Вольтагейст: щиты, которые на этом попадании решили не применять (окно выбора ниже).
+    excludeIds = [], rawDamage = 0 } = opts;
   // Ищем самый мощный активный щит (по currentRating). Освящённое оружие
   // (skipWarp) пропускает чародейские (варп-природные) щиты. Кровопомазанник
   // (wdbc-1rno, combat/turn-state-shield.mjs) даёт щит ТОЛЬКО от стрелковых
@@ -616,7 +619,7 @@ async function _rollActiveShield(actor, { skipWarp = false, melee = false, damag
       // — только shieldType "dome" (по умолчанию), не Дефлекторный/Сквозной.
       !(ignoreDomeShields && (i.system.shieldType || "dome") === "dome") &&
       // Вольтагейст Капелла вне своего срока (combat/voltagheist.mjs) — не участвует.
-      !voltagheistShieldExpired(i) &&
+      !voltagheistShieldExpired(i) && !excludeIds.includes(i.id) &&
       // Борьба, Варп-Оружие против технологичных Poor.Q, Покровитель, «только
       // от варпа и психосил», щит от Пси-Рейтинга, щит одной руки —
       // rules/shield-gates.mjs (сверка Основной книги, пачка 3).
@@ -630,8 +633,15 @@ async function _rollActiveShield(actor, { skipWarp = false, melee = false, damag
   // Мерцающие Робы: рейтинг и перегрузка — от бPR носителя на момент попадания.
   const psyProfile = psyShieldProfile(shieldItem, actor);
   // Вольтагейст Щит/Капелла (core-7 п.6, combat/voltagheist.mjs): рейтинг — по I
-  // техножреца на момент попадания (с Ризой — до I), не перегружается.
-  const vgProfile  = voltagheistShieldProfile(shieldItem, actor);
+  // техножреца на момент попадания (с Ризой — до I), не перегружается. Книга:
+  // «при каждом попадании выбирает, применять щит или нет», Ризу — «до броска»:
+  // окно; «не применять» — следующий по силе щит, если есть.
+  let vgProfile = null;
+  if (voltagheistShieldProfile(shieldItem, actor)) {
+    const use = await askVoltagheistUse(shieldItem, actor, { rawDamage });
+    if (!use.apply) return _rollActiveShield(actor, { ...opts, excludeIds: [...excludeIds, shieldItem.id] });
+    vgProfile = voltagheistShieldProfile(shieldItem, actor, { vestments: use.vestments });
+  }
   const threshold  = psyProfile ? psyProfile.overload : vgProfile ? 0 : (s.overloadThreshold ?? 0);
   const shieldType = s.shieldType        || "dome";
   const shieldNature = s.shieldNature    || "technological";
@@ -1467,7 +1477,7 @@ export async function applyDamageToActor(actor, damageData) {
     shieldResult = await _rollActiveShield(actor, {
       skipWarp: sanctified || await _attackerIgnoresDaemonShield(attackerUuid, actor),
       melee, damageSubtype, hitLocation, attackerUuid, isRetaliation, ignoreDomeShields,
-      grappleAttack, warpWeapon: warpSoak, psychicPower: psychicPowerType != null
+      grappleAttack, warpWeapon: warpSoak, psychicPower: psychicPowerType != null, rawDamage: rawNet
     });
     if (shieldResult?.blocked) {
       // Попадание аннулировано: ни Ран, ни пробития, ни разъедания брони.

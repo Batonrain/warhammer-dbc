@@ -3,7 +3,7 @@
 // test/combat/voltagheist.test.mjs.
 import { describe, it, expect } from "vitest";
 import {
-  voltagheistRating, useVestments, voltagheistProfile, voltagheistBlockCost,
+  voltagheistRating, vestmentsAvailable, voltagheistProfile, voltagheistBlockCost,
   chargesAfterBlock, voltagheistCharges, voltagheistActivationBlock, chapelExpired, chapelMark,
   VOLTAGHEIST_CHARGES_FLAG, MAX_CHARGES
 } from "../../module/rules/voltagheist.mjs";
@@ -24,13 +24,15 @@ describe("Вольтагейст: рейтинг купола", () => {
     expect(voltagheistRating(45)).toBe(33);
     expect(voltagheistRating(40)).toBe(30);
   });
-  it("с Ризой — I, и Риза включается, только когда выгоднее", () => {
+  it("с Ризой — I; Ризу предлагают, только когда она поднимает рейтинг", () => {
     expect(voltagheistRating(45, { vestments: true })).toBe(45);
-    expect(useVestments(45, true)).toBe(true);
-    expect(useVestments(20, true)).toBe(false);   // 20 против 20 — смысла нет
-    expect(useVestments(45, false)).toBe(false);
-    expect(voltagheistProfile({ kind: "shield" }, priest({ int: 45, items: [VEST] }))).toEqual({ rating: 45, vestments: true });
-    expect(voltagheistProfile({ kind: "shield" }, priest({ int: 45 }))).toEqual({ rating: 33, vestments: false });
+    expect(vestmentsAvailable(45, true)).toBe(true);
+    expect(vestmentsAvailable(20, true)).toBe(false);   // 20 против 20 — смысла нет
+    expect(vestmentsAvailable(45, false)).toBe(false);
+    // Риза — выбор на бросок (стр. 367): без выбора рейтинг обычный, с выбором — I.
+    expect(voltagheistProfile({ kind: "shield" }, priest({ int: 45, items: [VEST] }), { vestments: true })).toEqual({ rating: 45, vestments: true, vestmentsRating: 45 });
+    expect(voltagheistProfile({ kind: "shield" }, priest({ int: 45, items: [VEST] }))).toEqual({ rating: 33, vestments: false, vestmentsRating: 45 });
+    expect(voltagheistProfile({ kind: "shield" }, priest({ int: 45 }), { vestments: true })).toEqual({ rating: 33, vestments: false, vestmentsRating: null });
   });
 });
 

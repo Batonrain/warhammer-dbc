@@ -16,13 +16,12 @@
 //   • Воздаяние: «когда Щит (но не Капелла) успешно отражает атаку — 1 заряд
 //     щита до максимума в 5»; активация тратит все заряды, X = их число.
 //
-//  УМОЛЧАНИЯ (вопросы Сергею через «Вопросы и ответы»):
-//   • «выбирает, применять щит или нет после броска на урон» — щит бросается
-//     сам, как любой купол; не хочешь — выключи его на листе (Состояние щита).
-//   • Риза включается сама, когда поднимает рейтинг (I > ½I+10, т.е. I > 20), —
-//     хотя каждое отражение тогда стоит 2 ⚡ и Компенсатор +1; отказаться от неё
-//     на конкретный бросок нельзя (книга: «может»).
-//   • I — Интеллект техножреца на момент броска, без поправки Железа.
+//  Выбор по книге (сверка Аудита, стр. 367): «при каждом попадании выбирает,
+//  применять щит или нет» и Риза «до броска на щит… может» — на КАЖДОЕ
+//  попадание окно (combat/voltagheist.mjs::askVoltagheistUse): применить /
+//  применить с Ризой (+1 ⚡, рейтинг до I; кнопка есть, только если Риза
+//  поднимает рейтинг, т.е. I > 20) / не применять. Риза по умолчанию — нет.
+//  Умолчание: I — Интеллект техножреца на момент броска, без поправки Железа.
 // ════════════════════════════════════════════════════════════════════════════
 
 import { itemHasName } from "./predicates.mjs";
@@ -52,8 +51,8 @@ export function voltagheistRating(intTotal, { vestments = false } = {}) {
   return vestments ? i : Math.ceil(i / 2) + 10;
 }
 
-/** Включать ли Ризу: есть и поднимает рейтинг (цена отражения при этом +1 ⚡ — см. шапку). */
-export function useVestments(intTotal, hasVestments) {
+/** Можно ли предложить Ризу: она есть и поднимает рейтинг (цена отражения при этом +1 ⚡). */
+export function vestmentsAvailable(intTotal, hasVestments) {
   return !!hasVestments && voltagheistRating(intTotal, { vestments: true }) > voltagheistRating(intTotal);
 }
 
@@ -61,12 +60,17 @@ export function useVestments(intTotal, hasVestments) {
  * Профиль щита на этот бросок.
  * @param {{kind:string}} mark  метка щита-предмета
  * @param {object} caster       техножрец (для Щита — сам носитель)
- * @returns {{rating:number, vestments:boolean}}
+ * @param {{vestments?:boolean}} choice  выбрана ли Риза на этот бросок
+ * @returns {{rating:number, vestments:boolean, vestmentsRating:number|null}}
  */
-export function voltagheistProfile(mark, caster) {
+export function voltagheistProfile(mark, caster, { vestments = false } = {}) {
   const intTotal = Number(caster?.system?.characteristics?.int?.total) || 0;
-  const vestments = useVestments(intTotal, hasVoltagheistVestments(caster));
-  return { rating: voltagheistRating(intTotal, { vestments }), vestments };
+  const can = vestmentsAvailable(intTotal, hasVoltagheistVestments(caster));
+  const use = can && !!vestments;
+  return {
+    rating: voltagheistRating(intTotal, { vestments: use }), vestments: use,
+    vestmentsRating: can ? voltagheistRating(intTotal, { vestments: true }) : null
+  };
 }
 
 /**

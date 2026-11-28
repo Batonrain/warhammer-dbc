@@ -139,12 +139,37 @@ function casterOf(shieldItem, holder) {
   return fromUuidSync(mark.casterUuid) ?? null;
 }
 
-/** Профиль щита Вольтагейст на этот бросок или null — щит не Вольтагейст. */
-export function voltagheistShieldProfile(shieldItem, holder) {
+/** Профиль щита Вольтагейст на этот бросок или null — щит не Вольтагейст. choice — { vestments } из окна. */
+export function voltagheistShieldProfile(shieldItem, holder, choice = {}) {
   const mark = markOf(shieldItem);
   if (!mark) return null;
   const caster = casterOf(shieldItem, holder);
-  return { mark, caster, ...voltagheistProfile(mark, caster ?? holder) };
+  return { mark, caster, ...voltagheistProfile(mark, caster ?? holder, choice) };
+}
+
+/**
+ * Окно на каждое попадание (книга: «при каждом попадании выбирает, применять
+ * щит или нет», Риза — «до броска на щит может»): применить / с Ризой / нет.
+ * Видит тот, кто применяет урон (как Гниль Внутри и Фульгуритовое Ядро).
+ * @returns {Promise<{apply:boolean, vestments:boolean}>}
+ */
+export async function askVoltagheistUse(shieldItem, holder, { rawDamage = 0 } = {}) {
+  const p = voltagheistShieldProfile(shieldItem, holder);
+  if (!p) return { apply: true, vestments: false };
+  const mark = p.mark;
+  const costNote = mark.kind === "chapel" && mark.freeBlock ? "первое отражение бесплатно" : `отражение стоит ${voltagheistBlockCost(mark).energy} ⚡ жрецу (Компенсатор)`;
+  const buttons = [
+    { action: "apply", label: `Применить (1-${p.rating})`, default: true },
+    ...(p.vestmentsRating != null ? [{ action: "vestments", label: `С Ризой (1-${p.vestmentsRating}, +1 ⚡)` }] : []),
+    { action: "skip", label: "Не применять" }
+  ];
+  const res = await foundry.applications.api.DialogV2.wait({
+    window: { title: esc(shieldItem.name) },
+    content: `<p>${esc(holder?.name ?? "")}: попадание, урон ${Number(rawDamage) || 0}. Применить «${esc(shieldItem.name)}»? Успешное ${costNote}.</p>`,
+    buttons, rejectClose: false
+  });
+  if (res === "skip") return { apply: false, vestments: false };
+  return { apply: true, vestments: res === "vestments" };
 }
 
 /**
