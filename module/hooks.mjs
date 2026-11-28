@@ -563,6 +563,9 @@ export function registerHooks() {
         }
         // Божественная Защита (wdbc-nzzgn): раз в Раунд d10, на 10 эффект игнорируется.
         const gateCaster = d.casterUuid ? await fromUuid(d.casterUuid).catch(() => null) : null;
+        // Волнолом (руническая вязь, core-9): раз в Раунд развеять силу Телекинеза или отменить её на себе.
+        { const { offerBreakwater } = await import("./combat/runic-weaves.mjs");
+          if (await offerBreakwater(targetActor, { discipline: d.discipline, label: d.label || "Психосила", casterName: gateCaster?.name || "" })) return; }
         if (await tryShieldOfContempt(targetActor, gateCaster, { indirect: d.psyIndirect === "1" })) return;
         if (await tryDivineProtection(targetActor, d.label || "Эффект психосилы")) return;
         await postWarpOffers(targetActor, d.label || "Эффект психосилы");

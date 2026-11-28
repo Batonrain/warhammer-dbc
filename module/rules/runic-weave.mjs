@@ -246,3 +246,19 @@ export function fleshOfFleshFocusWeapon(ritualist, target, isActive) {
   return [...(ritualist?.items ?? [])].find(w => w?.type === "weapon"
     && w.flags?.[NS]?.[FLESH_OF_FLESH_FLAG] === target.uuid && fleshOfFleshWeaveOn(w, isActive)) ?? null;
 }
+
+// ── Волнолом (стр. 433, core-9) ──────────────────────────────────────────────
+// «Раз в Раунд, если на персонажа действуют психосилой Телекинеза или
+// психосилой, что перемещает его против его воли, он может заставить псайкера
+// развеять её или только отменить её эффекты на себя». Срабатывает на кнопке
+// Сопротивления (hooks.mjs, .psy-resist-request-btn) у сил дисциплины
+// Телекинез; «перемещает против воли» у сил других дисциплин кодом не
+// различается. Раз в Раунд — метка на носителе (вне боя ограничения нет).
+export const BREAKWATER_KEY = "runicWeave.breakwater";
+export const BREAKWATER_FLAG = "breakwaterRound";
+
+/** Волнолом доступен: сила Телекинеза и в этом Раунде ещё не применялся. */
+export function breakwaterAvailable({ discipline, usedTag, tag }) {
+  if (String(discipline || "").toLowerCase() !== "telekinesis") return false;
+  return !tag || usedTag !== tag;
+}

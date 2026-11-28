@@ -10,7 +10,7 @@ import { rollIcon } from "../constants/roll-icons.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { CROWN_OF_THORNS_KEY, CROWN_OF_THORNS_DAMAGE, crownOfThornsTriggers, FENRIS_KEY, FENRIS_RATING, fenrisApplies,
          BLOOD_SCRIPT_KEY, CHURNING_STREAM_KEY, CHURNING_STREAM_RADIUS,
-         FLESH_OF_FLESH_FLAG, hasSoulForFleshOfFlesh, fleshOfFleshWeaveOn } from "../rules/runic-weave.mjs";
+         FLESH_OF_FLESH_FLAG, hasSoulForFleshOfFlesh, fleshOfFleshWeaveOn, BREAKWATER_KEY, BREAKWATER_FLAG, breakwaterAvailable } from "../rules/runic-weave.mjs";
 
 /**
  * Корона Шипов: псайкер проиграл встречный тест на W носителю вязи —
@@ -95,4 +95,35 @@ export async function markFleshOfFlesh(weaponUuid, target) {
   if (weapon.flags?.["warhammer-dbc"]?.[FLESH_OF_FLESH_FLAG] === target.uuid) return;
   const { relayItemUpdate } = await import("../helpers/utils.mjs");
   await relayItemUpdate(weapon, { [`flags.warhammer-dbc.${FLESH_OF_FLESH_FLAG}`]: target.uuid });
+}
+
+/**
+ * Волнолом: цель силы Телекинеза решает — развеять силу или отменить её на себе.
+ * @returns {Promise<boolean>} true — эффект на цель отменён, тест Сопротивления не нужен
+ */
+export async function offerBreakwater(target, { discipline = "", label = "Психосила", casterName = "" } = {}) {
+  if (!hasRuleFlag(target, BREAKWATER_KEY)) return false;
+  const { roundTag } = await import("./kenetai-state.mjs");
+  const tag = roundTag();
+  if (!breakwaterAvailable({ discipline, usedTag: target.getFlag?.("warhammer-dbc", BREAKWATER_FLAG), tag })) return false;
+  const choice = await foundry.applications.api.DialogV2.wait({
+    window: { title: `Волнолом — ${target.name}` },
+    content: `<p>«${esc(label)}» (Телекинез) действует на ${esc(target.name)}. Руническая вязь Волнолом позволяет раз в Раунд заставить псайкера развеять силу или отменить её эффекты только на себе.</p>`,
+    buttons: [
+      { action: "dispel", label: "Развеять силу" },
+      { action: "self", label: "Отменить на себе" },
+      { action: "none", label: "Не применять", default: true }
+    ],
+    rejectClose: false
+  });
+  if (choice !== "dispel" && choice !== "self") return false;
+  if (tag) await target.setFlag("warhammer-dbc", BREAKWATER_FLAG, tag);
+  const { postTestCard } = await import("../helpers/test-card.mjs");
+  await postTestCard(target, `<div class="wh-roll-result">
+    <div class="roll-header">${rollIcon("shield", "#8fd0ff")}Волнолом — ${esc(target.name)}</div>
+    <div class="roll-threshold">${choice === "dispel"
+      ? `«${esc(label)}» развеяна${casterName ? ` — ${esc(casterName)} снимает её (и поддержание, если было)` : ""}.`
+      : `Эффекты «${esc(label)}» на ${esc(target.name)} отменены; на прочих целях сила действует.`} Тест Сопротивления не нужен.</div>
+    </div>`, { sound: false });
+  return true;
 }

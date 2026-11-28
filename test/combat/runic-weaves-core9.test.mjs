@@ -173,3 +173,28 @@ describe("Плоть от Плоти: оружие запоминает посл
     expect(ups).toEqual([]);
   });
 });
+
+const { breakwaterAvailable } = await import("../../module/rules/runic-weave.mjs");
+const { offerBreakwater } = await import("../../module/combat/runic-weaves.mjs");
+
+describe("Волнолом: раз в Раунд отменить силу Телекинеза", () => {
+  it("правило: только Телекинез, раз в Раунд; вне боя без ограничения", () => {
+    expect(breakwaterAvailable({ discipline: "telekinesis", usedTag: null, tag: "c:1" })).toBe(true);
+    expect(breakwaterAvailable({ discipline: "telekinesis", usedTag: "c:1", tag: "c:1" })).toBe(false);
+    expect(breakwaterAvailable({ discipline: "telekinesis", usedTag: "c:1", tag: "c:2" })).toBe(true);
+    expect(breakwaterAvailable({ discipline: "telekinesis", usedTag: "c:1", tag: null })).toBe(true);
+    expect(breakwaterAvailable({ discipline: "telepathy", usedTag: null, tag: null })).toBe(false);
+  });
+  it("носитель выбрал «Отменить на себе» — тест Сопротивления не нужен", async () => {
+    const flags = {};
+    const t = { uuid: "Actor.b", name: "Стена", type: "character", system: {}, items: [weaveWith("runicWeave.breakwater")],
+      getFlag: (_s, k) => flags[k], setFlag: async (_s, k, v) => { flags[k] = v; } };
+    const prev = foundry.applications.api.DialogV2.wait;
+    foundry.applications.api.DialogV2.wait = async () => "self";
+    try {
+      expect(await offerBreakwater(t, { discipline: "telekinesis", label: "Толчок" })).toBe(true);
+      expect(captured.chat.at(-1).content).toContain("Волнолом");
+      expect(await offerBreakwater({ ...t, items: [] }, { discipline: "telekinesis" })).toBe(false);
+    } finally { foundry.applications.api.DialogV2.wait = prev; }
+  });
+});
