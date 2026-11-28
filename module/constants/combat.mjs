@@ -202,8 +202,8 @@ export const MELEE_MANEUVERS = {
   // альт-профиля «Unarmed Warrior», module/sheets/attack-dialog.mjs) — База и
   // минимальный Баланс оружия сверяются, как обычно. Множитель попаданий
   // (isSwift/isLightning) — module/combat/attack-outcome.mjs, hitCount().
-  // «Только одним оружием в Ход (Swift Attack или этот)» у Молниеносной — не
-  // отслеживается (нет учёта «уже атаковал в этот Ход» на уровне персонажа).
+  // «Только одним оружием в Ход (Swift Attack или этот)» — метка оружия на Ход,
+  // rules/swift-weapon.mjs (core-12-m п.10), проверка в окне атаки.
   swift: {
     label: "Быстрая Атака", wsBonus: -10, bases: ["standard", "careful"], minBalance: -1,
     requiresCapability: "technique.swiftAttack",

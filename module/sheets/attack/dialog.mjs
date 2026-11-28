@@ -15,6 +15,7 @@
 // ══════════════════════════════════════════════════════════════════════════
 
 import { NO_ENERGY_WEAPON_CAP, isEnergyWeapon } from "../../rules/mechanicus-monk-traits.mjs";
+import { swiftWeaponBlock, markSwiftWeapon } from "../../rules/swift-weapon.mjs";
 import { hasRuleFlag } from "../../rules/flags.mjs";
 import { planeAttackBlockReason } from "../../rules/incorporeal.mjs";
 import { veilPierceAllows, VEIL_PIERCE_FLAG } from "../../rules/spatial-instability.mjs";
@@ -485,6 +486,14 @@ export function openAttackDialog(ctx) {
             ui.notifications.warn(`⚠️ ${lockProblem}.`);
             return false;
           }
+          // Быстрая/Молниеносная — «только одним оружием в Ход» (core-12-m п.10).
+          const swiftTech = sel.maneuverKey === "swift" || sel.maneuverKey === "lightning";
+          const swiftBlock = swiftTech ? swiftWeaponBlock(actor, item.id) : "";
+          if (swiftBlock) {
+            ui.notifications.warn(`⚠️ ${swiftBlock}`);
+            return false;
+          }
+          if (swiftTech) await markSwiftWeapon(actor, item.id);
           // Казнь: «еще одну атаку ПО НЕЙ» — цель та же, что у первой атаки серии.
           const execTarget = techniqueOpts?.payOnRoll?.execution?.targetUuid;
           if (isMelee && techniqueOpts?.executionFollow && execTarget && targetActor?.uuid !== execTarget) {
