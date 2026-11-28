@@ -214,7 +214,7 @@ export function checkTargetWrite(op, ctx = {}) {
   }
 
   // Грозный Вопль, ветка «Страх 2 до конца боя»: полезной нагрузки нет вовсе — рейтинг, срок
-  // и ключ изменения зашиты в timed-effects.mjs::dreadWailFearEffectData, клиент их задать не может.
+  // и содержимое метки (кто кричал, бой) задаёт timed-effects.mjs::grantDreadWailFear, клиент их задать не может.
   if (op.kind === "dreadWailFear") {
     if (Object.keys(op).some(k => k !== "kind")) return { ok: false, reason: "dreadWailFear: лишние поля" };
     if (!hasAbility(ctx.initiator, "ability.dreadWail", "Dread Wail", "trait")) return { ok: false, reason: "у инициатора нет Dread Wail" };

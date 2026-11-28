@@ -24,6 +24,7 @@
 
 import { expectedPhase } from "../constants/effect-keys.mjs";
 import { combatOfActor } from "./actor-combat.mjs";
+import { esc } from "../helpers/utils.mjs";
 
 const NS = "warhammer-dbc";
 /** Метка на эффекте: { key, combatId, round }. key — какая способность его выдала. */
@@ -137,63 +138,70 @@ export async function onTimedEffectExpired(effect, changes) {
 
 // ── Грозный Вопль: «рейтинг Страха 2 до конца боя» (Sahara dread-wail-2) ─────
 //
-// Эффект на ЦЕЛИ (чужом акторе — пишет ГМ-релей, gm-relay.mjs::performTargetWrite).
-// Срок — не «до Хода»: метка своя (DREAD_WAIL_FEAR_FLAG), а НЕ timedEffect —
-// sweepTimedEffects снимал бы по метке timedEffect уже на следующем Раунде.
-// Снимается вместе с боем (clearDreadWailFear ← deleteCombat). «upgrade»: два
-// источника Страха не складываются, рейтинг 2 — «не ниже 2» (AGENTS.md).
+// Грозный Вопль, ветка «Страх 2» (core-13 п.1, книга, Шумовой Десантник):
+// «…они должны пройти тест на W–20, или… 1) считать персонажа имеющим
+// рейтинг Страха 2 до конца боя». Страшный — сам Шумовой, бояться должна
+// жертва. Раньше жертве вешался эффект system.fearRating 2 — её СОБСТВЕННЫЙ
+// Страх: жертва становилась страшной и начинала игнорировать чужой Страх 2.
+// Теперь жертве — метка dreadWailFeared { casterUuid, combatId } (Состояние
+// «Устрашён» её зеркалит, rules/condition-mirrors.mjs) и сразу карточка с
+// кнопкой «Тест Страха (2)» против Шумового (как Отвратная Физиология,
+// combat/plague-marine.mjs). Метка снимается с концом боя (clearDreadWailFear ←
+// deleteCombat). Старые эффекты «рейтинг Страха 2» удаляются при новом
+// попадании и с концом боя.
 export const DREAD_WAIL_FEAR_FLAG = "dreadWailFear";
-
-/** Данные эффекта Страха 2 до конца боя (чистая функция). */
-export function dreadWailFearEffectData(combat = null) {
-  return {
-    name: "Грозный Вопль — рейтинг Страха 2",
-    img: "icons/svg/terror.svg",
-    system: { changes: [{ key: "system.fearRating", type: "upgrade", value: 2, phase: expectedPhase("system.fearRating"), priority: 0 }] },
-    flags: { [NS]: { [DREAD_WAIL_FEAR_FLAG]: { combatId: combat?.id ?? "" } } }
-  };
-}
+const FEARED_FLAG = "dreadWailFeared";
+export const DREAD_WAIL_FEAR_RATING = 2;
 
 const dreadWailFearEffectsOf = actor => [...(actor?.effects ?? [])].filter(e =>
   (e.getFlag?.(NS, DREAD_WAIL_FEAR_FLAG) ?? e.flags?.[NS]?.[DREAD_WAIL_FEAR_FLAG]));
 
-/**
- * Наложить Страх 2 на цель до конца её боя; повторное попадание заменяет прежний эффект.
- * Бой — начатый бой цели, а не game.combat (бой из трекера того, кто пишет, у ГМа он может быть
- * чужим); цели вне боя — бой заклинателя `caster`, чтобы волна по прохожим снималась с его концом.
- */
-export async function grantDreadWailFear(actor, caster = null) {
-  const combat = combatOfActor(actor) ?? (caster ? combatOfActor(caster) : null);
-  const old = dreadWailFearEffectsOf(actor).map(e => e.id).filter(Boolean);
-  if (old.length) await actor.deleteEmbeddedDocuments("ActiveEffect", old);
-  await actor.createEmbeddedDocuments("ActiveEffect", [dreadWailFearEffectData(combat)]);
-  // Метка-Состояние «Страх от вопля» (condition-mirrors.mjs) зеркалит этот флаг.
-  await actor.setFlag(NS, "dreadWailFeared", true);
+/** Метка «Устрашён Воплем» на жертве (true — старая, до core-13). */
+export function dreadWailFearedMark(actor) {
+  return actor?.getFlag?.(NS, FEARED_FLAG) ?? null;
 }
 
 /**
- * Конец боя: снять Страх 2 Грозного Вопля у участников и у всех токенов сцены
- * этого боя (волна бьёт и тех, кто в бой не вписан). Эффект другого боя не
- * трогается; выданный вне боя (combatId "") уходит с первым же концом боя.
+ * Жертва провалила W−20: метка до конца боя и тест Страха (2) против Шумового.
+ * Бой — начатый бой цели, а не game.combat (у ГМа в трекере может быть чужой);
+ * цели вне боя — бой заклинателя `caster`.
+ */
+export async function grantDreadWailFear(actor, caster = null) {
+  const combat = combatOfActor(actor) ?? (caster ? combatOfActor(caster) : null);
+  const legacy = dreadWailFearEffectsOf(actor).map(e => e.id).filter(Boolean);
+  if (legacy.length) await actor.deleteEmbeddedDocuments("ActiveEffect", legacy);
+  await actor.setFlag(NS, FEARED_FLAG, { casterUuid: caster?.uuid ?? "", combatId: combat?.id ?? "" });
+  const who = caster?.name ?? "Шумовой Десантник";
+  await globalThis.ChatMessage?.create?.({
+    speaker: globalThis.ChatMessage.getSpeaker?.({ actor }) ?? {},
+    content: `<div class="wh-roll-result">
+      <div class="roll-header">Грозный Вопль — ${esc(actor.name)}</div>
+      <div class="roll-threshold">${esc(actor.name)} считает ${esc(who)} имеющим рейтинг Страха ${DREAD_WAIL_FEAR_RATING} до конца боя.</div>
+      <button class="wh-pm-fear-btn" type="button" data-target-uuid="${esc(actor.uuid ?? "")}" data-fear-rating="${DREAD_WAIL_FEAR_RATING}" data-source-name="${esc(who)}">Тест Страха (${DREAD_WAIL_FEAR_RATING}): ${esc(actor.name)}</button>
+    </div>`
+  });
+}
+
+/**
+ * Конец боя: снять метку Грозного Вопля у участников и у всех токенов сцены
+ * этого боя (волна бьёт и тех, кто в бой не вписан). Метка другого боя не
+ * трогается; выданная вне боя (combatId "") и старая (true) уходят с первым
+ * же концом боя. Старые эффекты «рейтинг Страха 2» удаляются тут же.
  */
 export async function clearDreadWailFear(combat) {
   const actors = new Set();
   for (const c of combat?.combatants ?? []) if (c?.actor) actors.add(c.actor);
   for (const t of combat?.scene?.tokens ?? []) if (t?.actor) actors.add(t.actor);
   for (const actor of actors) {
-    const mine = dreadWailFearEffectsOf(actor).filter(e => {
+    const legacy = dreadWailFearEffectsOf(actor).filter(e => {
       const f = e.getFlag?.(NS, DREAD_WAIL_FEAR_FLAG) ?? e.flags?.[NS]?.[DREAD_WAIL_FEAR_FLAG];
       return !f?.combatId || f.combatId === combat.id;
     });
-    // Старая «вечная» метка (до появления эффекта она нигде не снималась) уходит и без эффекта.
-    if (!mine.length) {
-      if (!dreadWailFearEffectsOf(actor).length && actor.getFlag?.(NS, "dreadWailFeared")) await actor.unsetFlag(NS, "dreadWailFeared");
-      continue;
-    }
-    await actor.deleteEmbeddedDocuments("ActiveEffect", mine.map(e => e.id).filter(Boolean));
-    if (!dreadWailFearEffectsOf(actor).length && actor.getFlag?.(NS, "dreadWailFeared")) {
-      await actor.unsetFlag(NS, "dreadWailFeared");
-    }
+    if (legacy.length) await actor.deleteEmbeddedDocuments("ActiveEffect", legacy.map(e => e.id).filter(Boolean));
+    const mark = dreadWailFearedMark(actor);
+    if (!mark) continue;
+    const mine = mark === true || !mark.combatId || mark.combatId === combat?.id;
+    if (mine && !dreadWailFearEffectsOf(actor).length) await actor.unsetFlag(NS, FEARED_FLAG);
   }
 }
 
