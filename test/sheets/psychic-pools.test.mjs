@@ -1090,6 +1090,24 @@ describe("Путь «Жертва» (core-5 п.8, книга стр. 291)", () =
   });
 });
 
+describe("Психический Хор (core-5 п.8)", () => {
+  const chorister = n => ({ uuid: `Actor.c${n}`, name: `Хорист ${n}`, system: { psyker: { rating: 1 } }, getActiveTokens: () => [] });
+  it("два выцеленных псайкера → +2 к эPR, связь записана; каст без Хора её снимает", async () => {
+    const a = actor([]);
+    a.system.characteristics.per = { total: 40, bonus: 6 };
+    a.system.psyker.rating = 3;
+    a.system.groupSkills = { forbiddenLore: [{ specialty: "Warp", rank: "knows" }] };
+    globalThis.game.user = { targets: new Set([{ actor: chorister(1) }, { actor: chorister(2) }]) };
+    await cast(a, power(), opts(3, "normal", { path: "choir" }), [30, 20]);
+    expect(plain()).toContain("Психический Хор: +2 бPR");
+    expect(plain()).toContain("эPR 5");
+    expect(a.getFlag("warhammer-dbc", "psychicChoir")).toEqual({ members: ["Actor.c1", "Actor.c2"] });
+    globalThis.game.user = { targets: new Set() };
+    await cast(a, power(), opts(3, "normal"), [30, 20]);
+    expect(a.getFlag("warhammer-dbc", "psychicChoir")).toBeUndefined();
+  });
+});
+
 describe("Колдовство: не-Хаосит +1 Порчи за успешную манифестацию (core-5 п.9, стр. 293)", () => {
   it("лоялист — +1, Хаосит — нет, провал — нет", async () => {
     const loyal = actor([], { cor: 10 }); loyal.system.alignment = "loyal";

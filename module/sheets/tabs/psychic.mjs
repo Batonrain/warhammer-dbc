@@ -3,6 +3,7 @@
 //  Псайкана и Силы навигатора. Функции принимают актора, а не лист.
 // ════════════════════════════════════════════════════════════════════════════
 
+import { CHOIR_FLAG, choirBonus, choirBlocksManifest } from "../../rules/psychic-choir.mjs";
 import { SACRIFICE_FLAG, sacrificeEprBonus, sacrificeIgnoresPhenomena } from "../../rules/sacrifice.mjs";
 import { hitLocation as rollHitLocation, locationForHit } from "../../combat/attack-outcome.mjs";
 import { psyResistDataset } from "../../rules/psy-resist.mjs";
@@ -222,6 +223,12 @@ export function pathAvailable(actor, path) {
 }
 
 export function showManifestDialog(actor, item, extraOpts = {}) {
+  // Психический Хор (книга стр. 291): Хорист, связанный с Хормейстером, не манифестирует.
+  const choirMaster = choirBlocksManifest(actor, [...(game.actors ?? [])]);
+  if (choirMaster) {
+    ui.notifications.warn(`«${item.name}»: ${actor.name} — Хорист в Хоре «${choirMaster.name}», манифестировать нельзя, пока связь не разорвана.`);
+    return;
+  }
   // Варп-Замок (rules/warp-lock.mjs): до начала следующего Хода персонаж не псайкер и манифестировать не может.
   if (warpLockBlocksManifest(actor)) {
     ui.notifications.warn(`«${item.name}»: Варп-Замок — до начала следующего Хода вы не псайкер и не можете манифестировать психосилы.`);
@@ -892,7 +899,7 @@ export async function executePsychotest(actor, item, opts) {
   let ePR = mPR;
   let pushBonus = 0;
   // Выпавшее в этой попытке (Психофокус, Проводник): кладётся во флаг карточки для переброса.
-  let rolledFocus = null, rolledConduit = null, rolledSacrificeDeg = null;
+  let rolledFocus = null, rolledConduit = null, rolledSacrificeDeg = null, rolledChoirBonus = null;
   let phenMod = 0;
   const eprTalents = manifestEprFlags(actor);
   if (opts.mode === "safe") {
@@ -927,6 +934,28 @@ export async function executePsychotest(actor, item, opts) {
   ePR     += PATH.ePR || 0;
   // Путь «Жертва» (книга стр. 291, core-5 п.8): +1 эPR за нечётный Успех подготовки, потолок
   // по Forbidden Lore (Warp); подготовка тратится одним кастом (переброс берёт ту же).
+  // Психический Хор (книга стр. 291, core-5 п.8): Хористы — выцеленные (T) псайкеры в радиусе
+  // W.b м; +1 бPR за каждого, не выше P.b + уровней Forbidden Lore (Warp). Каст без Хора
+  // разрывает прежнюю связь. Согласие Хористов и разрыв по дистанции/сознанию — за столом.
+  let choirLine = "";
+  if (opts.path === "choir") {
+    let bonus = 0, members = [];
+    if (opts.reroll) bonus = Number(opts.rolled?.choirBonus) || 0;
+    else {
+      const me = actor.getActiveTokens?.(false)?.[0] ?? null;
+      const wb = Number(actor.system.characteristics?.wp?.bonus) || 0;
+      members = [...(game.user?.targets ?? [])].map(t => t.actor).filter(a => a && a !== actor
+        && Number(a.system?.psyker?.rating) > 0
+        && (() => { const t = a.getActiveTokens?.(false)?.[0]; const d = me && t ? measureTokens(me, t)?.edgeM : null; return d == null || d <= wb; })());
+      bonus = choirBonus(actor, members.length);
+      await actor.setFlag?.("warhammer-dbc", CHOIR_FLAG, { members: members.map(a => a.uuid) });
+    }
+    ePR += bonus;
+    rolledChoirBonus = bonus;
+    choirLine = `<div class="roll-threshold" style="font-size:0.85em;">Психический Хор: +${bonus} бPR${members.length ? ` (Хористы: ${members.map(a => esc(a.name)).join(", ")})` : ""}; потолок — P.b + уровни Forbidden Lore (Warp). Хористы не манифестируют, пока связаны.</div>`;
+  } else if (!opts.reroll && actor.getFlag?.("warhammer-dbc", CHOIR_FLAG)) {
+    await actor.unsetFlag?.("warhammer-dbc", CHOIR_FLAG);
+  }
   let sacrificeLine = "";
   if (opts.path === "sacrifice") {
     let prepDeg = opts.reroll ? Number(opts.rolled?.sacrificeDeg) || 0 : Number(actor.getFlag?.("warhammer-dbc", SACRIFICE_FLAG)?.deg) || 0;
@@ -1036,6 +1065,7 @@ export async function executePsychotest(actor, item, opts) {
   }
   if (resurgenceLine) talentLines.push(resurgenceLine);
   if (sacrificeLine) talentLines.push(sacrificeLine);
+  if (choirLine) talentLines.push(choirLine);
   const pathLabel = PATH.label || "";
   // Динамический бонус Пути от характеристики (Телесная Конверсия: +T.b)
   const pathDynMod = PATH.dynamicTestMod
@@ -1799,7 +1829,7 @@ export async function executePsychotest(actor, item, opts) {
     // Параметры броска — чтобы кнопка «Переброс» с карточки повторила тест с теми же модификаторами.
     // JSON-круг выкидывает функции (onResult и т.п.): во флаге только данные.
     ? { "warhammer-dbc": { psyManifest: { actorUuid: actor.uuid, powerUuid: item.uuid, opts: JSON.parse(JSON.stringify(opts)),
-        rolled: { focusRoll: rolledFocus, pushBonus: pushBonus || null, conduit: rolledConduit, sacrificeDeg: rolledSacrificeDeg },
+        rolled: { focusRoll: rolledFocus, pushBonus: pushBonus || null, conduit: rolledConduit, sacrificeDeg: rolledSacrificeDeg, choirBonus: rolledChoirBonus },
         warpShock: warpShockApplied } } }
     : null });
   // Бесплатное Очко Ключевых Сил этого переброса уже занято (вне боя Раунда нет — иначе новая карточка дала бы второе).
