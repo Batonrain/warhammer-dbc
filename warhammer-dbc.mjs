@@ -220,6 +220,8 @@ import { applySymbolOfPowerGrant, hasSymbolOfPower } from "./module/combat/beast
 import { regenOnPreUpdate } from "./module/combat/limb-regen.mjs";
 import { needsBestQChoice, runBestQChoice } from "./module/apps/implant-bestq-choice.mjs";
 import { diseaseCreateBlocked } from "./module/rules/new-men.mjs";
+import { syncVoltagheistShield } from "./module/combat/voltagheist.mjs";
+import { isVoltagheistShieldMiracle } from "./module/rules/voltagheist.mjs";
 
 // ─── Инициализация ────────────────────────────────────────────────────────────
 
@@ -2489,6 +2491,18 @@ Hooks.on("updateItem", async (item, changed, options, userId) => {
   if (changed?.system?.quality === undefined) return;
   if (!(item.parent instanceof Actor) || !needsBestQChoice(item)) return;
   await runBestQChoice(item);
+});
+
+// Вольтагейст Щит (core-7 п.6, combat/voltagheist.mjs): щит-купол на акторе,
+// пока чудо в Процессах — встал/снят Процесс, убрали чудо.
+Hooks.on("updateItem", async (item, changed, options, userId) => {
+  if (game.user.id !== userId || !(item.parent instanceof Actor) || !isVoltagheistShieldMiracle(item)) return;
+  if (changed?.system?.sustained === undefined) return;
+  await syncVoltagheistShield(item.parent);
+});
+Hooks.on("deleteItem", async (item, options, userId) => {
+  if (game.user.id !== userId || !(item.parent instanceof Actor) || !isVoltagheistShieldMiracle(item)) return;
+  await syncVoltagheistShield(item.parent);
 });
 
 // Кэш библиотек Происхождения и Предсказаний для дропдаунов в шапке листа.

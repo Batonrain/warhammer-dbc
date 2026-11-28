@@ -113,6 +113,7 @@ import { hasFleshmetal, fleshmetalMachineApCut, fleshmetalHaywireText } from "..
 import { negativeWoundsBonus } from "../rules/gunner-talents.mjs";
 import { superiorArmourAt, superiorArmourApplies, superiorArmourDamage } from "../rules/superior-armour.mjs";
 import { shieldGateOpen, psyShieldProfile } from "../rules/shield-gates.mjs";
+import { voltagheistShieldProfile, onVoltagheistShieldRoll } from "./voltagheist.mjs";
 
 /** Электродуга Best.Q «Электрическая регенерация» (wdbc-3hgd0). */
 /** Отметка «этот всадник уже проходил тест удержания с этой карточки урона» (строка = номер всадника; дальше — без отметки). */
@@ -624,7 +625,10 @@ async function _rollActiveShield(actor, { skipWarp = false, melee = false, damag
   const s          = shieldItem.system;
   // Мерцающие Робы: рейтинг и перегрузка — от бPR носителя на момент попадания.
   const psyProfile = psyShieldProfile(shieldItem, actor);
-  const threshold  = psyProfile ? psyProfile.overload : (s.overloadThreshold ?? 0);
+  // Вольтагейст Щит/Капелла (core-7 п.6, combat/voltagheist.mjs): рейтинг — по I
+  // техножреца на момент попадания (с Ризой — до I), не перегружается.
+  const vgProfile  = voltagheistShieldProfile(shieldItem, actor);
+  const threshold  = psyProfile ? psyProfile.overload : vgProfile ? 0 : (s.overloadThreshold ?? 0);
   const shieldType = s.shieldType        || "dome";
   const shieldNature = s.shieldNature    || "technological";
 
@@ -636,7 +640,7 @@ async function _rollActiveShield(actor, { skipWarp = false, melee = false, damag
     : null;
   // Помазанник (Чемпион Терминатор, rules/terminator-talents.mjs): разовые +35 к рейтингу против этого попадания.
   const anointedBonus = anointedShieldBonus(actor);
-  const baseRating = psyProfile ? psyProfile.rating : (s.currentRating ?? 0);
+  const baseRating = psyProfile ? psyProfile.rating : vgProfile ? vgProfile.rating : (s.currentRating ?? 0);
   const rating = (subtypeOverride ? Number(subtypeOverride.shieldSubtypeRatingMax) : baseRating) + anointedBonus;
   if (anointedBonus) await actor.unsetFlag("warhammer-dbc", ANOINTED_SHIELD_FLAG);
 
@@ -656,6 +660,12 @@ async function _rollActiveShield(actor, { skipWarp = false, melee = false, damag
   let overloadRolls = [];
   let overloadExtraHtml = "";
   if (overloaded) ({ overloadRolls, overloadExtraHtml } = await _applyShieldOverload(shieldItem, actor, s, { attackerUuid, isRetaliation }));
+  // Вольтагейст: успешное отражение стоит техножрецу ⚡ (Компенсатор) и даёт заряд Воздаяния.
+  if (vgProfile && blocked) {
+    const vg = await onVoltagheistShieldRoll(shieldItem, vgProfile, blocked);
+    overloadRolls.push(...vg.rolls);
+    overloadExtraHtml += vg.html;
+  }
 
   // Аура Хаоса (Дар Одержимого, apps/twin-spirit.mjs): «на любом дубле при
   // успешном броске на щит он вызывает Феномен» — бросок по таблице сразу.

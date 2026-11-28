@@ -27,6 +27,8 @@ import { imperativeTargetChanges } from "../../rules/imperative-effects.mjs";
 import { isPsalmUnseenFortressItem, psalmUnseenFortressGrant } from "../../rules/psalm-unseen-fortress.mjs";
 import { hasElectrovigour } from "../../rules/electrovigour.mjs";
 import { sanctusBatteryBonus, hasSanctusBattery, compensatorTestMark, COMPENSATOR_TESTS_FLAG } from "../../rules/sanctus-battery.mjs";
+import { voltagheistActivationBlock, isVoltagheistChapel, isVoltagheistRetribution } from "../../rules/voltagheist.mjs";
+import { grantChapelShields, spendRetributionCharges } from "../../combat/voltagheist.mjs";
 // Малагра: Совершенная Катушка, Йовекс (rules/malagra-talents.mjs).
 import { malagraMiracleMods } from "../../rules/malagra-talents.mjs";
 import { pickReroll } from "../../rules/reroll-pick.mjs";
@@ -160,7 +162,7 @@ function compensatorNow() {
   return c?.started ? { combatId: c.id, round: c.round, turn: c.turn } : { worldTime: game.time?.worldTime ?? 0 };
 }
 
-async function rollCompensator(actor, item, enCost, { extraBonus = 0 } = {}) {
+export async function rollCompensator(actor, item, enCost, { extraBonus = 0 } = {}) {
   const { compX } = compensatorOf(item);
   // Санктус Батарея (стр. 380): +5×I.b, −10 за каждый предыдущий тест Компенсатора этого Хода.
   const turnNow = compensatorNow();
@@ -246,6 +248,10 @@ export async function activateTechMiracle(actor, item) {
     ui.notifications.warn(`«${item.name}»: ${actor.name} не подключён к Ноосфере — тумблер на вкладке ТЕХ.`);
     return;
   }
+
+  // Вольтагейст: Капелла — только с Щитом в Процессах; Воздаяние — от 1 заряда (rules/voltagheist.mjs).
+  const vgBlock = voltagheistActivationBlock(actor, item);
+  if (vgBlock) { ui.notifications.warn(`${vgBlock}.`); return; }
 
   // Манипула (Х): «требует хотя бы Х свободных рук» (стр. 368, core-7 п.3) —
   // занятость рук считает общий агрегатор rules/hands.mjs.
@@ -470,7 +476,8 @@ export async function activateTechMiracle(actor, item) {
     chars.int.total = (chars.int.total || 0) + malagra.i;
   }
   // X основного типа — числом или формулой профиля («Императив (I.b×2)»).
-  const xRating = techRating(actor, item, chars);
+  // Вольтагейст Воздаяние: X — потраченные заряды щита (тратятся все, при любом исходе).
+  const xRating = isVoltagheistRetribution(item) ? await spendRetributionCharges(actor) : techRating(actor, item, chars);
   // Рейтинги свойств — формулами книги («Blast (I.b)», «Arc (7/1d10+½I.b)»): rules/tech-miracle-data.mjs.
   const atkProps = resolveWeaponPropsList(techPropRatings(sys.weaponProps, { actor, chars, x: xRating }));
   const wp       = aggregateAuto(atkProps);
@@ -478,7 +485,7 @@ export async function activateTechMiracle(actor, item) {
   // Урон (если задан и активация удалась)
   let dmgSection = "";
   if (success && sys.damage) {
-    const baseF = resolveCharFormula(String(sys.damage).replace(/\bX\b/gi, xRating), chars, actor.system.corruptionBonus ?? 0) + (coilsTech.dmg ? ` + ${coilsTech.dmg}` : "");
+    const baseF = resolveCharFormula(String(sys.damage).replace(/(?<![A-Za-z])X(?=d\d|[^A-Za-z]|$)/g, String(xRating)), chars, actor.system.corruptionBonus ?? 0) + (coilsTech.dmg ? ` + ${coilsTech.dmg}` : "");
     const f = applyDamageDiceMods(malagra.extraDice ? `${baseF} + ${malagra.extraDice}` : baseF, wp);
     try {
       let dmgRoll = await new Roll(f).evaluate();
@@ -602,6 +609,15 @@ export async function activateTechMiracle(actor, item) {
           <div class="roll-threshold" style="font-size:0.85em;opacity:.8;">${esc(imperativeConfig.evasionRecoilNote)}</div>${cutNote}`;
       }
     }
+  }
+
+  // Вольтагейст Капелла (core-7 п.6): союзникам-целям — купол до начала следующего Хода техножреца.
+  if (success && isVoltagheistChapel(item)) {
+    const allies = [...(game.user.targets ?? [])].map(t => t.actor).filter(a => a && a !== actor);
+    const got = allies.length ? await grantChapelShields(actor, allies) : [];
+    imperativeSection += got.length
+      ? `<div class="roll-threshold">${rollIcon("shield","#8fd0ff")}Вольтагейст Капелла → ${got.map(esc).join(", ")}: щит-купол до начала следующего Хода ${esc(actor.name)}; первое отражение бесплатно.</div>`
+      : `<div class="roll-threshold" style="font-size:0.85em;">${rollIcon("warn","#ffb84d")}Капелла: союзник не выбран — наведите Foundry-таргет на союзника.</div>`;
   }
 
   const techDice = (await Promise.all(allRolls.map(r => r.render()))).join("");

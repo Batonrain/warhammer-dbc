@@ -101,6 +101,7 @@ import { snapshotStanceForRoundStart } from "./rules/determination-to-fight.mjs"
 import { processSnapshotTurnEnd } from "./combat/snapshot.mjs";
 import { processJustTheLightTurnEnd } from "./combat/just-the-light.mjs";
 import { processTurnStateShieldsTurnEnd, clearTurnStateShields } from "./combat/turn-state-shield.mjs";
+import { clearChapelShields } from "./combat/voltagheist.mjs";
 import { clearUnseenDetection } from "./rules/unseen-attack.mjs";
 import { clearBlindsideUse } from "./rules/unseen-talents.mjs";
 import { clearBladeJuggler } from "./rules/rogue-talents.mjs";
@@ -5684,6 +5685,8 @@ function _attachFateContextMenu(message, html) {
     // щит-дефлектор видно в инвентаре и он выглядел бы настоящим.
     for (const combatant of combat.combatants ?? []) {
       if (combatant.actor) await clearTurnStateShields(combatant.actor);
+      // Вольтагейст Капелла (combat/voltagheist.mjs) — тоже до конца боя.
+      if (combatant.actor) await clearChapelShields(combatant.actor);
       // Каратель, Оружие Наследия (wdbc-1rno.35, стр. 428): накопленный
       // штраф на цели — та же логика «до конца боя», что у щита выше.
       if (combatant.actor) await clearLegacyPunisherStacks(combatant.actor);
@@ -6139,6 +6142,8 @@ function _attachFateContextMenu(message, html) {
       // Щит по состоянию Хода (combat/turn-state-shield.mjs) живёт ровно
       // «до начала своего следующего Хода» — снимается тем же тактом.
       await clearTurnStateShields(nextCombatant.actor);
+      // Вольтагейст Капелла: щиты союзников «до начала следующего Хода техножреца».
+      await clearChapelShields(nextCombatant.actor);
       // Незримое: засечение Ноосферным Сканированием (стр. 32, 367,
       // wdbc-1rno.2) «остаётся активным до начала следующего Хода» — тот
       // же такт, что и соседние по этому блоку временные состояния.
