@@ -7863,9 +7863,9 @@ export const CAPABILITIES = {
     reader: ""
   },
   "runicWeave.bannerOfTheLeader": {
-    label: "+10 Демоническому Владычеству над низшими демонами/зверями, если те видят вязь — «Демоническое Владычество» не оформлено отдельным проверяемым тестом в коде, не автоматизировано",
+    label: "+10 Демоническому Владычеству над низшими демонами и демоническими зверями (все ранги ниже Герольда). «Если видят вязь» — по умолчанию видят, Мастер снимает бонус руками",
     source: "Руническая Вязь «Стяг Предводителя» (Core, стр. 433)",
-    reader: ""
+    reader: "module/rules/runic-weave.mjs::bannerDominionBonus ← module/apps/demonic-dominion.mjs::rollDemonicDominion: Порог ритуалиста +10 против этого демона (core-9)"
   },
   "runicWeave.shieldOfSerenity": {
     label: "−10 к штрафу W от демонического присутствия (ауры Daemonic Presence); складывается с Инфернальным Знакомством и другими щитами",
@@ -7883,9 +7883,9 @@ export const CAPABILITIES = {
     reader: "module/rules/runic-weave.mjs::ringWeaveBonus ← module/apps/ritual-cast.mjs::ritualThreshold: строка Порога «Руническая Вязь» у ритуалов типа «Ритуальный круг»; две вязи не складываются (Sahara runic-weaves-29)"
   },
   "runicWeave.sipOfReality": {
-    label: "Провал против Hallucinogenic даёт повторный тест W+0 — свойство Hallucinogenic не хранит состояние «провален ли тест» для последующего переброса, не автоматизировано",
+    label: "Провал теста против Hallucinogenic — тест W+0 сразу в той же карточке; при Успехе тест считается пройденным и галлюцинации не накладываются. «Шлем или капюшон» — подсказка при нанесении, кодом не проверяется",
     source: "Руническая Вязь «Глоток Реальности» (Core, стр. 434)",
-    reader: ""
+    reader: "module/hooks.mjs::_applyWeaponPropEffect — SIP_OF_REALITY_KEY (module/rules/runic-weave.mjs), тест W+0 через rollConditionCharTest (core-9)"
   },
   "runicWeave.reaper": {
     label: "Выжигание Души на ×2 максимума Ран цели восстанавливает псайкеру W.b цели Ран (урон Характеристики вместо Ран — правкой листа); после 3 применений вязь выгорает и перестаёт быть активной. Вязь любого оружия псайкера — какое оружие выжигало, кнопка Выжигания Души не знает",

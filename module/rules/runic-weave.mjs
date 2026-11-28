@@ -80,6 +80,21 @@ export function ringWeaveBonus(has, R, item) {
   return RING_WEAVES.find(w => has(w.key)) ?? null;
 }
 
+// ── Стяг Предводителя (стр. 433, core-9) ────────────────────────────────────
+// «+10 на Демоническое Владычество над низшими демонами и демоническими
+// зверями, но только если они видят вязь». Ранги — constants/demon-mechanics.mjs
+// (DEMON_RANKS): всё ниже Герольда, кроме безранговых. «Видят вязь» не
+// проверяется: Стяг носят напоказ, по умолчанию демон его видит (вопрос
+// Сергею — галочка в окне, если нужно).
+export const BANNER_KEY = "runicWeave.bannerOfTheLeader";
+export const BANNER_BONUS = 10;
+export const BANNER_RANKS = ["minor", "lesserNoPatron", "lesser", "exalted", "beast", "greaterBeast"];
+
+/** Бонус Стяга к Владычеству над этим демоном (0 — не положен). */
+export function bannerDominionBonus(has, demon) {
+  return has(BANNER_KEY) && BANNER_RANKS.includes(String(demon?.system?.rank || "")) ? BANNER_BONUS : 0;
+}
+
 // ── Выгорающие вязи (Жнец — 3 применения; стр. 434) ──────────────────────────
 // «С каждым применением вязь частично выгорает и после N использований теряет
 // все мистические свойства». Счётчик — флаг на самой вязи; выгоревшая вязь
@@ -113,3 +128,10 @@ export function reaperTriggers(damage, targetMaxWounds) {
   const max = Number(targetMaxWounds) || 0;
   return max > 0 && (Number(damage) || 0) >= 2 * max;
 }
+
+// ── Глоток Реальности (стр. 434, core-9) ─────────────────────────────────────
+// «Если персонаж проваливает тест против свойства Hallucinogenic, он может
+// пройти тест на W+0, и при Успехе считается, что прошел тест». Читает
+// hooks.mjs::_applyWeaponPropEffect. «Должна быть нанесена на броню или
+// одежду со шлемом или капюшоном» — подсказка при нанесении, кодом не проверяется.
+export const SIP_OF_REALITY_KEY = "runicWeave.sipOfReality";

@@ -19,6 +19,8 @@ import { pickReroll } from "../rules/reroll-pick.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { hasDominator } from "../rules/dominator.mjs";
 import { veilIcon } from "../constants/veil-icons.mjs";
+import { hasRuleFlag } from "../rules/flags.mjs";
+import { bannerDominionBonus } from "../rules/runic-weave.mjs";
 import { WEAPON_DOMINION_FLAG, weaponDemonThreshold, weaponDominionResult, weaponReleaseThreshold } from "../rules/demonic-dominion.mjs";
 import { DAY_SECONDS, dominionAutoFail, dominionBlockedUntil, foreignDominionBonus, massDominionPenalty,
          dominionWinUpdate, dominionLossUpdate } from "../rules/demonic-dominion.mjs";
@@ -92,16 +94,21 @@ export async function rollDemonicDominion(ritualist, demons, {
       ...(penalty ? [`Массовое Владычество −${penalty}`] : []), ...ruleMods.parts];
   }
 
+  // Стяг Предводителя (core-9): +10 ритуалисту против низших демонов и зверей —
+  // тот же бросок, Порог для этого демона выше.
+  const hasCap = k => hasRuleFlag(ritualist, k);
   for (const demon of contest) {
     const foreign = foreignDominionBonus(ritualist, demon, now);
+    const banner = bannerDominionBonus(hasCap, demon);
+    const myOut = banner ? { ...testOutcome(rv, threshold + banner), threshold: threshold + banner } : mine;
     const dThreshold = (Number(demon.system?.characteristics?.wp?.total) || 0) + (foreign?.bonus || 0);
     const d = await rollD100(!!foreign);
     allRolls.push(...d.all);
     const dOut = testOutcome(d.roll.total, dThreshold);
-    const res = resolveOpposed(mine, { ...dOut, threshold: dThreshold });
-    const entry = { demon, rv: d.roll.total, threshold: dThreshold, foreign, winner: res.winner, margin: res.margin };
+    const res = resolveOpposed(myOut, { ...dOut, threshold: dThreshold });
+    const entry = { demon, rv: d.roll.total, threshold: dThreshold, foreign, banner, winner: res.winner, margin: res.margin };
     if (res.winner === "mine") {
-      const upd = dominionWinUpdate(ritualist, mine.success ? mine.deg : 0, now);
+      const upd = dominionWinUpdate(ritualist, myOut.success ? myOut.deg : 0, now);
       await writeFn(demon, upd, ritualist);
       entry.outcome = "win"; entry.until = upd["flags.warhammer-dbc.dominionUntil"];
     } else if (res.winner === "theirs") {
@@ -113,7 +120,7 @@ export async function rollDemonicDominion(ritualist, demons, {
   }
 
   const lines = results.map(r => {
-    const name = `<b>${esc(r.demon.name)}</b>`;
+    const name = `<b>${esc(r.demon.name)}</b>${r.banner ? ` (Стяг Предводителя +${r.banner}: Порог ${threshold + r.banner})` : ""}`;
     switch (r.outcome) {
       case "own": return `${name}: ваш Оруженосец — Владычество без теста, победа гарантирована.`;
       case "autofail": return `${name}: Герольд и выше с Inf выше вашего — Владычество проваливается автоматически.`;

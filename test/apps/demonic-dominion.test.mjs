@@ -98,6 +98,19 @@ describe("встречный тест (rollDemonicDominion)", () => {
     const res = await rollDemonicDominion(ritualist(), [demon({ flags })], { now: NOW, writeFn: recorder() });
     expect(res.results[0]).toMatchObject({ threshold: 60, rv: 55 });
   });
+  it("Стяг Предводителя: +10 против низшего демона, против Герольда — нет (core-9)", async () => {
+    const banner = { id: "bn", type: "runicWeave", name: "Стяг Предводителя", system: { installedOnType: "vehicle" },
+      flags: { "warhammer-dbc": { mechanics: [{ id: "g", operator: "AND",
+        entries: [{ id: "e", kind: "capability", capabilityKey: "runicWeave.bannerOfTheLeader", when: {} }] }] } } };
+    // массовое −5: Порог 45, бросок 20 → 2 Успеха; со Стягом 55 → 3. Оба демона 10 vs 40 → 3 Успеха.
+    captured.dice = [20, 10, 10];
+    const res = await rollDemonicDominion(ritualist({ items: [banner] }),
+      [demon({ name: "Низший" }), demon({ name: "Герольд", rank: "herald", inf: 10 })], { now: NOW, writeFn: recorder() });
+    expect(res.results.map(r => r.outcome)).toEqual(["win", "loss"]);
+    expect(res.results[0].banner).toBe(10);
+    expect(res.results[1].banner).toBe(0);
+    expect(captured.chat.at(-1).content).toContain("Стяг Предводителя +10");
+  });
   it("массовое: один бросок ритуалиста с −5, у каждого демона свой", async () => {
     captured.dice = [10, 90, 90];
     const res = await rollDemonicDominion(ritualist(), [demon({ name: "А" }), demon({ name: "Б" })], { now: NOW, writeFn: recorder() });

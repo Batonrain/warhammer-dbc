@@ -182,6 +182,7 @@ import { DEVOURER_OF_KNOWLEDGE_CAPABILITY, DEVOURER_THEFTS_FLAG, expiredTheftEnt
 import { planFleshmetalRegen, FLESHMETAL_CAPABILITY, FLESHMETAL_FLAG }
   from "./rules/fleshmetal-regen.mjs";
 import { hasRuleFlag as hasFleshmetalFlag } from "./rules/flags.mjs";
+import { hasRuleFlag }                   from "./rules/flags.mjs";
 import { ALCHEM_MONSTER, mustRerollSuccess } from "./rules/replicant.mjs";
 import { poisonImmunitySource } from "./apps/naga-traits.mjs";
 import { drugRoundTick } from "./combat/drug-expiry.mjs";
@@ -292,7 +293,7 @@ import { snareEscapeButtonsHtml, resolveSnareButton } from "./combat/snare.mjs";
 import { pactStageOf, pactFloorUpdates } from "./rules/pact-disorder.mjs";
 import { minionPatronUpdate } from "./rules/minion-patron.mjs";
 import { dissolvesOnChange, orphanedSummons } from "./rules/summoned-weapon.mjs";
-import { REAPER_KEY, REAPER_USES, RUNE_USES_FLAG, RUNE_BURNED_FLAG, weaveItemWithKey, weaveAfterUse, reaperTriggers } from "./rules/runic-weave.mjs";
+import { REAPER_KEY, REAPER_USES, RUNE_USES_FLAG, RUNE_BURNED_FLAG, SIP_OF_REALITY_KEY, weaveItemWithKey, weaveAfterUse, reaperTriggers } from "./rules/runic-weave.mjs";
 import { jacksToDisconnect } from "./rules/autosense-jacks.mjs";
 
 // Последний обработанный ходящий на Combat.id — экономика действий (см. блок
@@ -4579,6 +4580,14 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
     }
     resisted        = rv <= threshold;
     deg             = Math.max(1, Math.floor(Math.abs(rv - threshold) / 10) + 1);
+    // Глоток Реальности (руническая вязь, стр. 434, core-9): провал против
+    // Hallucinogenic — тест W+0, при Успехе считается, что тест пройден.
+    if (!resisted && condition === "hallucinogenic" && hasRuleFlag(actor, SIP_OF_REALITY_KEY)) {
+      const wt = await rollConditionCharTest(actor, "wp", 0);
+      allRolls.push(wt.roll);
+      alchemNote += `<div class="roll-threshold">${rollIcon("warp", "#c06fff")}Глоток Реальности: тест W+0 (<b>${wt.eff}</b>): <b>${wt.rv}</b> — ${wt.success ? "Успех, тест против галлюцинаций считается пройденным" : "Провал"}</div>`;
+      if (wt.success) resisted = true;
+    }
     // Плашка Бросок/Режим/Порог — общим сборщиком (wdbc-fyvv): слагаемые
     // перечисляются в подсказке ячейки Порога, как в боевых карточках.
     resistThreshold = rollStatLine({
