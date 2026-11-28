@@ -1313,11 +1313,11 @@ export async function executePsychotest(actor, item, opts) {
   // Срок без поддержания (core-6 п.1): успешная манифестация силы со сроком включает её
   // записи Конструктора на этот срок (apps/effects.mjs::isItemActive); провал прежний срок не трогает.
   {
-    const dur = success ? psyDurationFor(sys, ePR) : null;
+    const dur = success ? psyDurationFor(sys, ePR, { deg, cor: Number(actor.system?.corruptionBonus) || 0 }) : null;
     if (dur) {
       await item.setFlag?.("warhammer-dbc", PSY_TIMED_FLAG, psyTimedState(dur, { worldTime: game.time?.worldTime ?? 0, combat: game.combat?.started ? game.combat : null }));
       await syncItemEffectsDisabled(item);
-      talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;">Эффект действует ${dur.amount} ${{ round: "Раунд(ов)", minute: "мин.", hour: "ч." }[dur.unit] ?? dur.unit} без поддержания — снимется сам.</div>`);
+      talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;">Эффект действует ${dur.amount} ${{ round: "Раунд(ов)", minute: "мин.", hour: "ч.", day: "дн." }[dur.unit] ?? dur.unit} без поддержания — снимется сам.</div>`);
     }
   }
   // Медитация (Путь или подпуть Рун Сигиллитов): поддерживаемая сила развеется при Оглушении

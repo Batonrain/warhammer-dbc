@@ -18,7 +18,32 @@ import { SECONDS_PER_ROUND } from "./condition-duration.mjs";
 import { mechFormulaTotalSafe } from "./mech-formula.mjs";
 
 export const PSY_TIMED_FLAG = "psyTimed";
-const UNIT_SECONDS = { round: SECONDS_PER_ROUND, minute: 60, hour: 3600 };
+const UNIT_SECONDS = { round: SECONDS_PER_ROUND, minute: 60, hour: 3600, day: 86400 };
+
+/**
+ * Разбор книжного «Длительное (X)»: X — число/формула с единицей
+ * («PR Раундов», «3 Хода», «½PR Ходов окр.▲», «Успехи Раундов», «PR часов»,
+ * «½ Cor.b окр.▼ Раундов»). «Особое» и составные сроки («Дней/Недель») — null.
+ */
+function parseBookDuration(inner, epr, { deg = 0, cor = 0 } = {}) {
+  let t = String(inner).trim();
+  if (/особ/i.test(t) || t.includes("/")) return null;
+  let unit = "round";
+  if (/минут/i.test(t)) unit = "minute";
+  else if (/час/i.test(t)) unit = "hour";
+  else if (/дн|дня|день/i.test(t)) unit = "day";
+  t = t.replace(/раунд[а-я]*|ход[а-я]*|минут[а-я]*|час[а-я]*|дн[а-я]*|день/gi, " ");
+  const up = /окр\.?\s*▲/.test(t), down = /окр\.?\s*▼/.test(t);
+  t = t.replace(/\(?окр\.?\s*[▲▼]\)?/g, " ").replace(/×/g, "*").replace(/Успех[а-я]*/gi, String(Number(deg) || 0))
+    .replace(/Cor\.b/gi, String(Number(cor) || 0)).replace(/\bPR\b/gi, String(Number(epr) || 0)).trim();
+  let half = false;
+  if (t.startsWith("½")) { half = true; t = t.slice(1).trim(); }
+  if (!t || !/^[\d+\-*\s]+$/.test(t)) return null;
+  let v = Number(mechFormulaTotalSafe(t, {})) || 0;
+  if (half) v = up ? Math.ceil(v / 2) : down ? Math.floor(v / 2) : Math.floor(v / 2);
+  v = Math.max(0, Math.floor(v));
+  return v > 0 ? { amount: v, unit } : null;
+}
 
 /** Число по формуле от PR («PR», «2*PR», «ceil(PR/2)», «3»); мусор — 0 (общий разбор Конструктора). */
 function evalPr(formula, pr) {
@@ -28,17 +53,17 @@ function evalPr(formula, pr) {
 }
 
 /** Срок силы при эPR каста: { amount, unit } или null — срока нет. */
-export function psyDurationFor(system, epr) {
+export function psyDurationFor(system, epr, ctx = {}) {
   const s = system ?? {};
   if (s.activeDuration) {
     const amount = evalPr(s.activeDuration, epr);
     return amount > 0 ? { amount, unit: s.activeUnit || "round" } : null;
   }
   const text = [s.effect, s.description, ...(s.extraTypes ?? [])].map(x => String(x ?? "")).join(" ");
-  const m = text.match(/Длительное\s*\(([^)]+)\)/i);
+  // Внутри скобок бывает своя пара «(окр.▲)» — допускаем один уровень вложенности.
+  const m = text.match(/Длительное\s*\(((?:[^()]|\([^)]*\))+)\)/i);
   if (!m) return null;
-  const amount = evalPr(m[1], epr);
-  return amount > 0 ? { amount, unit: "round" } : null;
+  return parseBookDuration(m[1], epr, ctx);
 }
 
 /** Метка срока от «сейчас». В бою Раунды — по бою, иначе — по Летоисчислению. */

@@ -46,3 +46,26 @@ describe("состояние срока", () => {
     expect(psyTimedActive(item, { worldTime: 120 })).toBe(false);
   });
 });
+
+describe("книжные варианты «Длительное (…)» в тексте сил", () => {
+  const d = (txt, epr = 4, ctx = {}) => psyDurationFor({ effect: `Тип: ${txt}` }, epr, ctx);
+  it("единицы: Раундов, Хода, минут, часов, Дней", () => {
+    expect(d("Длительное (PR Раундов)")).toEqual({ amount: 4, unit: "round" });
+    expect(d("Длительное (3 Хода)")).toEqual({ amount: 3, unit: "round" });
+    expect(d("Длительное (PR минут)")).toEqual({ amount: 4, unit: "minute" });
+    expect(d("Длительное (PR часов)")).toEqual({ amount: 4, unit: "hour" });
+    expect(d("Длительное (PR Дней)")).toEqual({ amount: 4, unit: "day" });
+  });
+  it("формулы: 2×PR, PR+1, ½PR окр.▲, Успехи, ½ Успехи окр.▲, ½ Cor.b окр.▼", () => {
+    expect(d("Длительное (2×PR Раундов)").amount).toBe(8);
+    expect(d("Длительное (PR+1 Раундов)").amount).toBe(5);
+    expect(d("Длительное (½PR Ходов окр.▲)", 5).amount).toBe(3);
+    expect(d("Длительное (Успехи Раундов)", 4, { deg: 3 }).amount).toBe(3);
+    expect(d("Длительное (½ Успехи Раундов окр.▲)", 4, { deg: 3 }).amount).toBe(2);
+    expect(d("Длительное (½ Cor.b окр.▼ Раундов)", 4, { cor: 5 }).amount).toBe(2);
+  });
+  it("«Особое» и «W.b Дней/Недель/Месяцев» — срок решает стол (null)", () => {
+    expect(d("Длительное (Особое)")).toBeNull();
+    expect(d("Длительное (W.b Дней/Недель/Месяцев)")).toBeNull();
+  });
+});
