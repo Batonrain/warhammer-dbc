@@ -1,0 +1,31 @@
+// test/data/cogitor-stages.test.mjs
+// Когитор (core-13 п.10): «Machine – +1 +2 +3 +4 +5» по Стадиям — одноимённые
+// Машины складываются, поэтому каждой Стадии по Machine (1); Стадия 4 —
+// Regeneration (1) с тестом по I (Интеллект) или W.
+import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import { regenerationSource, regenerationIntWpChar } from "../../module/rules/rubric-sorcerer.mjs";
+
+const dir = "packs-src/talents/Элитные_архетипы/Когитор/";
+const stage = n => JSON.parse(fs.readFileSync(dir + fs.readdirSync(dir).find(f => f.includes(`Stage_${n}_`)), "utf8"));
+const traits = j => j.flags["warhammer-dbc"].mechanics.flatMap(g => g.entries).filter(e => e.kind === "trait");
+
+describe("Когитор: Машина и Регенерация", () => {
+  it("каждая Стадия 1–5 выдаёт Machine (1)", () => {
+    for (const n of [1, 2, 3, 4, 5]) {
+      const m = traits(stage(n)).filter(e => e.sourceName.startsWith("Machine"));
+      expect(m, `Стадия ${n}`).toHaveLength(1);
+      expect(m[0].rating).toBe("1");
+    }
+  });
+  it("Стадия 4 — Regeneration (1)", () => {
+    expect(traits(stage(4)).some(e => e.sourceName.startsWith("Regeneration") && e.rating === "1")).toBe(true);
+  });
+  it("тест регенерации Когитора — по большей из Int и WP", () => {
+    const a = { system: { characteristics: { int: { total: 50 }, wp: { total: 40 }, t: { total: 30 } } },
+      items: [{ type: "trait", name: "Regeneration / Регенерация (X)", system: { rating: 1 } },
+              { type: "talent", name: "Cogitor Pact Stage 4 / Стадия Пакта 4 (Когитор)", system: {} }] };
+    expect(regenerationSource(a)).toEqual({ rating: 1, test: "intwp" });
+    expect(regenerationIntWpChar(a)).toBe("int");
+  });
+});
