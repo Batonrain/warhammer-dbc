@@ -2837,7 +2837,7 @@ export const CAPABILITIES = {
   },
   "medic.core.masterChirurgeon": {
     label: "Персонаж получает +10 на все тесты Medicae на лечение, и его пациенты восстанавливают +2 Раны от его Первой Помощи и любого другого лечения.",
-    source: "Master Chirurgeon / Мастер-Хирургеон", reader: ""
+    source: "Master Chirurgeon / Мастер-Хирургеон", reader: "module/sheets/tabs/healing.mjs applyHealing — +2 к восстановленным Ранам в каждом исходе лечения (rules/medic-talents.mjs::masterChirurgeonWounds), рядом с надбавкой Консилиума; +10 Medicae — запись testMod на Таланте"
   },
   "medic.core.placebo": {
     label: "За полудействие персонаж может ввести что-то другому и пройти комбинированный тест Deceive(I)+0 и Medicae(I)−10,",

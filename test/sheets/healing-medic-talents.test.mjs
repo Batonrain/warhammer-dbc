@@ -269,3 +269,25 @@ describe("Консилиум: ассистенты теста лечения", (
     expect(patient.system.wounds.value).toBe(5 + 2 + 8);
   });
 });
+
+// Мастер-Хирургеон (core-12-m п.5): «его пациенты восстанавливают +2 Раны от
+// его Первой Помощи и любого другого лечения».
+describe("Мастер-Хирургеон: +2 Раны", () => {
+  const wounded = () => { const p = person(); p.system.wounds = { value: 5, max: 20, critical: 0 }; return p; };
+
+  it("Первая Помощь с Талантом — на 2 Раны больше", async () => {
+    grant("medic.core.masterChirurgeon");
+    const patient = wounded();
+    captured.nextRoll = 1;
+    await applyHealing(person({ medicae: 40 }), patient, { mode: "firstAid", mod: 0, bonus: 0 });
+    expect(patient.system.wounds.value).toBe(5 + 2 + 2);
+  });
+
+  it("провал — ничего не прибавляет", async () => {
+    grant("medic.core.masterChirurgeon");
+    const patient = wounded();
+    captured.nextRoll = 99;
+    await applyHealing(person({ medicae: 40 }), patient, { mode: "firstAid", mod: 0, bonus: 0 });
+    expect(patient.system.wounds.value).toBe(5);
+  });
+});

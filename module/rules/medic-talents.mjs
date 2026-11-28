@@ -12,6 +12,9 @@ export const RADICAL_TREATMENT_CAP = "medic.core.radicalTreatment";
 export const FAST_STITCHES_CAP     = "medic.core.fastStitches";
 export const RESTITCHING_CAP       = "medic.core.restitching";
 export const COUNCILIUM_CAP        = "medic.core.councilium";
+/** Мастер-Хирургеон: «+2 Раны от его Первой Помощи и любого другого лечения» (core-12-m п.5). */
+export const MASTER_CHIRURGEON_CAP = "medic.core.masterChirurgeon";
+export const masterChirurgeonWounds = has => (has ? 2 : 0);
 export const REANIMATE_CAP         = "medic.core.reanimate";
 export const POISONER_CAP          = "medic.core.poisoner";
 export const SURGICAL_PRECISION_CAP = "medic.core.surgicalPrecision";

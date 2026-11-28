@@ -32,7 +32,8 @@ import { newMenSurgeryPenalty, newMenRecoveryDays, splintDays } from "../../rule
 import {
   FIELD_SURGEON_CAP, RADICAL_TREATMENT_CAP, FAST_STITCHES_CAP, RESTITCHING_CAP, COUNCILIUM_CAP, REANIMATE_CAP,
   fieldSurgery, radicalTreatment, fastStitchesIb, restitchingAllowed,
-  healAssistMax, clampHealAssists, healAssistBonus, councilWounds
+  healAssistMax, clampHealAssists, healAssistBonus, councilWounds,
+  MASTER_CHIRURGEON_CAP, masterChirurgeonWounds
 } from "../../rules/medic-talents.mjs";
 import { runReanimate } from "../../combat/reanimate.mjs";
 
@@ -1127,7 +1128,10 @@ export async function applyHealing(medic, patient, rawOpts) {
   const councilium = hasTalentCapability(medic, COUNCILIUM_CAP);
   const councilBonus = councilWounds(councilium, opts.assistants);
   const { mode, care, mod } = opts;
-  const bonus = (Number(opts.bonus) || 0) + councilBonus;
+  // Мастер-Хирургеон (core-12-m п.5): «его пациенты восстанавливают +2 Раны от
+  // его Первой Помощи и любого другого лечения» — в ту же надбавку, что Консилиум.
+  const chirurgeonBonus = masterChirurgeonWounds(hasTalentCapability(medic, MASTER_CHIRURGEON_CAP));
+  const bonus = (Number(opts.bonus) || 0) + councilBonus + chirurgeonBonus;
   if (mode === "careAssign") return assignCare(medic, patient);
   if (mode === "cauterize") return applyCauterize(medic, patient, opts);
   if (mode === "setLimb")   return applySetLimb(medic, patient, opts);
