@@ -184,6 +184,7 @@ import { migrateTraitShields } from "./module/migrations/trait-shields.mjs";
 import { migratePactDisorderGrant } from "./module/migrations/pact-disorder-grant.mjs";
 import { migrateValourOwn } from "./module/migrations/valour-own.mjs";
 import { migrateNoosphereConnect } from "./module/migrations/noosphere-connect.mjs";
+import { migrateLegacyDynamicBonus } from "./module/migrations/legacy-dynamic-bonus.mjs";
 import { isNoosphereConnector, hasNoosphereConnector } from "./module/rules/noosphere.mjs";
 import { migrateWarpGiftedRating } from "./module/migrations/warp-gifted-rating.mjs";
 import { migrateStrangeTechniqueEffect } from "./module/migrations/strange-technique-effect.mjs";
@@ -540,6 +541,7 @@ Hooks.once("init", () => {
     "pactDisorderGrantTokensVersion",
     "valourOwnTokensVersion",
     "noosphereConnectTokensVersion",
+    "legacyDynamicBonusTokensVersion",
     "warpGiftedRatingTokensVersion",
     "strangeTechniqueEffectTokensVersion",
     "drugAddictionFlagTokensVersion"
@@ -764,6 +766,11 @@ Hooks.once("init", () => {
 
   // Версия включения тумблера Ноосферы у техножрецов (core-7 п.4)
   game.settings.register("warhammer-dbc", "noosphereConnectVersion", {
+    scope: "world", config: false, type: Number, default: 0
+  });
+
+  // Версия переноса бонуса Оружия Наследия из профиля в атаку (core-8 п.2.1)
+  game.settings.register("warhammer-dbc", "legacyDynamicBonusVersion", {
     scope: "world", config: false, type: Number, default: 0
   });
 
@@ -1346,7 +1353,7 @@ Hooks.once("ready", async () => {
 // ── Кнопка «Обзор звёздных систем» в меню управления сценой ───────────────────
 // Доступ-фолбэк (на случай иной версии API контролов): game.warhammerDBC.openSystemsOverview()
 Hooks.once("ready", () => {
-  game.warhammerDBC = foundry.utils.mergeObject(game.warhammerDBC || {}, { importBooks, openSystemsOverview, openCraftWorkshop, openCogitatorManager, openTarotReader, openRigManager, openSurgeon, openVeilMystic, veilShift, openSceneNexus, openSceneSettings, migrateWeaponGrips, migrateRemoveGeneSeed, migrateDuplicateOrigins, migrateShipHulls, migrateCharDamageSign, migrateTechPowerCosts, migrateGearEquipped, migrateGunArmSource, migrateLegionGeneSeedSize, migrateImplantAvailability, migrateBornForWarDivination, migrateWarpforgedPlate, migrateNimbleRating, migrateSightAngle, migrateStringListRestore, migrateLimbLossSides, migrateRadRating, migrateDaemonicRadiation, migrateRetinalDisplayMark, migrateDrugAddictionFields, migrateDrugAddictionFlag, migrateDiseaseActive, migrateDiseaseActiveAll, migratePlagueMarineRot, migrateHominisFrame, migrateTraitShields, migratePactDisorderGrant, migrateValourOwn, migrateNoosphereConnect, migrateWarpGiftedRating, migrateStrangeTechniqueEffect, migrateAdvancePricing, runActorSetup, backfillAspirationGrants, backfillMinionAptSource, stampContentSyncBaseline, openContentSync });
+  game.warhammerDBC = foundry.utils.mergeObject(game.warhammerDBC || {}, { importBooks, openSystemsOverview, openCraftWorkshop, openCogitatorManager, openTarotReader, openRigManager, openSurgeon, openVeilMystic, veilShift, openSceneNexus, openSceneSettings, migrateWeaponGrips, migrateRemoveGeneSeed, migrateDuplicateOrigins, migrateShipHulls, migrateCharDamageSign, migrateTechPowerCosts, migrateGearEquipped, migrateGunArmSource, migrateLegionGeneSeedSize, migrateImplantAvailability, migrateBornForWarDivination, migrateWarpforgedPlate, migrateNimbleRating, migrateSightAngle, migrateStringListRestore, migrateLimbLossSides, migrateRadRating, migrateDaemonicRadiation, migrateRetinalDisplayMark, migrateDrugAddictionFields, migrateDrugAddictionFlag, migrateDiseaseActive, migrateDiseaseActiveAll, migratePlagueMarineRot, migrateHominisFrame, migrateTraitShields, migratePactDisorderGrant, migrateValourOwn, migrateNoosphereConnect, migrateLegacyDynamicBonus, migrateWarpGiftedRating, migrateStrangeTechniqueEffect, migrateAdvancePricing, runActorSetup, backfillAspirationGrants, backfillMinionAptSource, stampContentSyncBaseline, openContentSync });
 });
 
 // ── Одноразовая миграция: хваты + профили ББ из канон-текста (стр. 39, 207-221) ─
@@ -1748,6 +1755,13 @@ Hooks.once("ready", async () => {
   await runMigrationGate({
     key: "noosphereConnectVersion", tokensKey: "noosphereConnectTokensVersion", label: "Подключение к Ноосфере",
     full: () => migrateNoosphereConnect(), tokensOnly: () => migrateNoosphereConnect({ tokensOnly: true })
+  });
+  // core-8 п.2.1: бонус Оружия Наследия считает атака — снять записанный в профиль
+  // при Возвышении, иначе сложится дважды. Идемпотентна (migrations/legacy-dynamic-bonus.mjs).
+  // Ручной перезапуск: game.warhammerDBC.migrateLegacyDynamicBonus()
+  await runMigrationGate({
+    key: "legacyDynamicBonusVersion", tokensKey: "legacyDynamicBonusTokensVersion", label: "Бонус Оружия Наследия",
+    full: () => migrateLegacyDynamicBonus(), tokensOnly: () => migrateLegacyDynamicBonus({ tokensOnly: true })
   });
   // Идемпотентна: копия с hasRating не трогается (migrations/warp-gifted-rating.mjs).
   // Ручной перезапуск: game.warhammerDBC.migrateWarpGiftedRating()

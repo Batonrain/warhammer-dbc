@@ -85,9 +85,15 @@ export function ascensionRows(actor, weapon, { deedBonus = 0, legendary = false 
   const rarity = rarityDiff(num(weapon?.system?.availability));
   if (rarity) rows.push({ label: "Редкость оружия", val: rarity });
 
-  if (isHeavyWeapon(weapon)) rows.push({ label: "Тяжёлое оружие", val: ASCENSION_HEAVY_MOD });
+  // «штраф –10, если оружие является Тяжелым ИЛИ обладает любым из следующих
+  // свойств» (стр. 426) — один штраф, а не по −10 за каждое (core-8 п.2.3,
+  // решение Сергея 28.11.2026, вопрос 21).
+  const heavy = isHeavyWeapon(weapon);
   const hard = hardProps(weapon);
-  if (hard.length) rows.push({ label: `Свойства: ${hard.join(", ")}`, val: ASCENSION_HEAVY_MOD });
+  if (heavy || hard.length) {
+    const why = [heavy ? "Тяжёлое" : "", hard.length ? `свойства: ${hard.join(", ")}` : ""].filter(Boolean).join(", ");
+    rows.push({ label: `Тяжёлое или трудное оружие (${why})`, val: ASCENSION_HEAVY_MOD });
+  }
 
   // Космодесантник и оружие со свойством Legion — родная пара (стр. 426).
   if (propKeys(weapon).has("legion") && isAstartes(actor))
@@ -123,6 +129,18 @@ export function legacyBonus(actor, weapon = null) {
   if (weapon && legacyExcessBoostActive(actor, weapon)) return infBonus * 2;
   if (weapon && takenMutationNames(weapon).has("Перебор")) return infBonus;
   return Math.ceil(infBonus / 2);
+}
+
+/**
+ * Бонус Наследия к Dmg и Pen ЭТОЙ атаки (core-8 п.2.1–2.2, стр. 426): считается
+ * от текущего Inf.b владельца при каждой атаке, а не записывается в профиль при
+ * Возвышении — Бесчестие растёт, растёт и оружие. «Перебор» (полный Inf.b) и его
+ * временный 2×Inf.b за Очко Бесчестия — внутри legacyBonus. 0 — не Наследие.
+ * Записанный раньше бонус снимает миграция migrations/legacy-dynamic-bonus.mjs.
+ */
+export function legacyAttackBonus(actor, weapon) {
+  if (!weapon?.system?.legacy?.active) return 0;
+  return legacyBonus(actor, weapon);
 }
 
 /** Качество на ступень выше — «+1 Качество» общих свойств. */
@@ -1064,18 +1082,15 @@ export const LEGACY_DEADLY_TRAP_FLAG = "legacyDeadlyTrap";
  * Смертельная Ловушка/vigilant 10-10 (wdbc-1rno.35, стр. 427): «Один раз за
  * бой или сцену, попадая по противнику вне своего Хода (после Избеганий, но
  * до броска на урон и щиты), персонаж может увеличить бонус к урону с
- * ½Inf.b до 2×Inf.b.» Общий бонус Оружия Наследия «+½Inf.b(окр.▲) к Dmg»
- * (стр. 426) запечён в system.damage при Возвышении, а не читается заново
- * каждой атакой (legacyBonus выше — только инструмент запекания) — поэтому
- * эта функция возвращает РАЗНИЦУ (2×Inf.b − ½Inf.b(окр.▲) от ТЕКУЩЕГО
- * Inf.b), которую вызывающая сторона (attack.mjs) добавляет ПОВЕРХ уже
- * запечённого числа для этого одного попадания. Если Inf.b изменился после
- * Возвышения оружия — запечённая часть могла отстать от текущего Inf.b, это
- * старый пробел самого запекания, не новый от этой Мутации.
+ * ½Inf.b до 2×Inf.b.» Общий бонус Наследия атака прибавляет сама
+ * (legacyAttackBonus, core-8 п.2.1), поэтому здесь — РАЗНИЦА между 2×Inf.b и
+ * обычным бонусом ЭТОГО оружия (½Inf.b, у «Перебора» — полный Inf.b) от
+ * текущего Inf.b. Не ниже 0: при активном бусте Перебора бонус уже 2×Inf.b.
  */
-export function legacyDeadlyTrapDamageDelta(actor) {
+export function legacyDeadlyTrapDamageDelta(actor, weapon = null) {
   const infBonus = num(actor?.system?.characteristics?.inf?.bonus);
-  return 2 * infBonus - Math.ceil(infBonus / 2);
+  const base = weapon ? legacyBonus(actor, weapon) : Math.ceil(infBonus / 2);
+  return Math.max(0, 2 * infBonus - base);
 }
 
 /** Доступна ли кнопка «Смертельная Ловушка» на этом попадании — считает attack.mjs (там уже есть actor/hit/своя-очередь-Хода). */

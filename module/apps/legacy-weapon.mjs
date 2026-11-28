@@ -20,7 +20,7 @@
 import { LEGACY_COMMON, LEGACY_HISTORIES, LEGACY_CHARACTERS, CHARACTER_ORDER,
          LEGACY_RULES, MUTATION_THRESHOLDS, historyByRoll, mutationByRoll,
          entryText, rangeLabel } from "../constants/legacy-weapon.mjs";
-import { canAscend, ascensionRows, legacyBonus, qualityAfterLegacy, propsAfterLegacy,
+import { canAscend, ascensionRows, legacyAttackBonus, qualityAfterLegacy, propsAfterLegacy,
          mutationSlots, nextMutationAt, mutationsAvailable, takenMutationNames,
          legacyHistoryIs, legacyMutationName,
          isHeavyWeapon, hardProps, painLegacyProps, plagueLegacyProps,
@@ -97,7 +97,8 @@ export function legacyContext(item) {
       selected: h.roll === Number(L.historyKey)
     })),
 
-    bonus: Number(L.bonus) || 0,
+    // Бонус к Dmg/Pen — живой, от текущего Inf владельца (core-8 п.2.1), не записанное число.
+    bonus: legacyAttackBonus(actor, item),
     character: L.character || "",
     characterLabel: LEGACY_CHARACTERS[L.character]?.label || "",
     characters: CHARACTER_ORDER.map(k => ({
@@ -194,24 +195,26 @@ export async function rollAscension(item, { deedBonus = 0, legendary = false } =
   }, { rolls: [roll] });
 }
 
-/** Применить общие свойства Наследия к профилю, сняв снимок прежнего. */
+/**
+ * Применить общие свойства Наследия к профилю, сняв снимок прежнего. Бонус
+ * «+½Inf.b к Dmg и Pen» в профиль НЕ пишется — его прибавляет каждая атака от
+ * текущего Inf (rules/legacy-weapon.mjs::legacyAttackBonus, core-8 п.2.1);
+ * legacy.bonus остаётся 0 (поле — след прежнего запекания, его снимает миграция).
+ */
 export async function applyLegacy(item, { legendary = false } = {}) {
   const sys = item.system ?? {};
-  const bonus = legacyBonus(item.actor, item);
   const preProps = foundry.utils.deepClone(sys.weaponProps || []);
 
   await item.update({
     "system.legacyWeapon": true,
     "system.legacy.active": true,
     "system.legacy.legendary": !!legendary,
-    "system.legacy.bonus": bonus,
+    "system.legacy.bonus": 0,
     "system.legacy.preProps": preProps,
     "system.legacy.preDamage": sys.damage || "",
     "system.legacy.prePen": Number(sys.penetration) || 0,
     "system.legacy.preQuality": sys.quality || "common",
     "system.weaponProps": propsAfterLegacy(preProps),
-    "system.penetration": (Number(sys.penetration) || 0) + bonus,
-    "system.damage": addFlatDamage(sys.damage || "", bonus),
     "system.quality": qualityAfterLegacy(sys.quality)
   });
 }
@@ -239,17 +242,6 @@ export async function breakLegacy(item) {
     title: `Связь разорвана — ${esc(item.name)}`,
     outcome: "Оружие перестало быть Оружием Наследия. История и Мутации сохранены: при повторном Возвышении они вернутся."
   }, { sound: false });
-}
-
-/** Плоская прибавка к строке урона: «1d10+4» → «1d10+6». */
-function addFlatDamage(dmg, n) {
-  if (!n) return dmg;
-  const s = String(dmg || "").trim();
-  if (!s) return `+${n}`;
-  const m = s.match(/^(.*?)([+-])\s*(\d+)$/);
-  if (!m) return `${s}+${n}`;
-  const val = (m[2] === "+" ? 1 : -1) * Number(m[3]) + n;
-  return `${m[1].trim()}${val >= 0 ? "+" : "−"}${Math.abs(val)}`;
 }
 
 // ── История и Мутации ─────────────────────────────────────────────────────
@@ -367,28 +359,10 @@ export async function rollMutation(item, characterKey) {
     const infBonus = Number(actor.system?.characteristics?.inf?.bonus) || 0;
     update["system.weaponProps"] = viciousLegacyGrant(item, infBonus);
   }
-  // Перебор/fearsome 8-8 (wdbc-1rno.35, стр. 427): «Бонус к урону оружия
-  // использует полный Inf.b вместо половины» — уже применённый бонус
-  // Возвышения (½Inf.b) ДОПЛАЧИВАЕТСЯ до полного прямо сейчас, не ждёт
-  // следующего Возвышения (weaponUpdated с item.system.legacy.mutations уже
-  // содержит эту запись — legacyBonus(actor, item) её увидит через list
-  // выше, но item.system.legacy ещё старый — считаем явно от list).
-  // Второе предложение (Очко Бесчестия → временный 2×Inf.b на ½Inf.b(окр▲)
-  // Ходов) честно НЕ реализовано: нужна общая кнопка «потратить Очко
-  // Бесчестия на временный эффект Мутации», которой в системе ещё нет —
-  // повторяющийся паттерн (≥5 записей таблиц), общая инфраструктура для
-  // отдельного тикета, не для этой находки в одиночку.
-  if (entry.name === "Перебор" && item.system.legacy?.active) {
-    const oldBonus = Number(item.system.legacy?.bonus) || 0;
-    const infBonus = Number(actor.system?.characteristics?.inf?.bonus) || 0;
-    const newBonus = infBonus; // Перебор всегда даёт ПОЛНЫЙ Inf.b
-    const delta = newBonus - oldBonus;
-    if (delta !== 0) {
-      update["system.legacy.bonus"] = newBonus;
-      update["system.penetration"] = (Number(item.system?.penetration) || 0) + delta;
-      update["system.damage"] = addFlatDamage(item.system?.damage || "", delta);
-    }
-  }
+  // Перебор/fearsome 8-8 (стр. 427): «Бонус к урону оружия использует полный
+  // Inf.b вместо половины» — в профиль ничего не пишется: атака сама берёт
+  // legacyBonus, а он видит Мутацию в legacy.mutations (core-8 п.2.2). Второе
+  // предложение (Очко Бесчестия → 2×Inf.b на ½Inf.b Ходов) — activateExcessBoost.
   await item.update(update);
 
   // Тоже бросок по таблице (см. rollHistory): «Порога» здесь нет — строка
