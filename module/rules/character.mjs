@@ -13,6 +13,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { cycleFreeCost } from "./psy-cycle.mjs";
+import { infamyXpSpent } from "./infamy-purchase.mjs";
 import { IMPROVEMENT_BONUS, IMPROVEMENTS, SKILL_RANKS } from "../constants/characteristics.mjs";
 import { AP_LOCATIONS } from "../constants/effect-keys.mjs";
 import { naturalMachineOverlap } from "./natural-machine-armour.mjs";
@@ -1186,6 +1187,8 @@ export function prepareCharacterDerived(actor, system) {
     for (const char of Object.values(chars)) {
       autoCharCost += (char.cost || 0);
     }
+    // Бесчестие, купленное за опыт (core-10 п.2): 100 xp за 1 Inf.
+    autoCharCost += infamyXpSpent(actor);
     system.experience.spentChar = autoCharCost;
 
     let autoSkillCost = 0;

@@ -8,6 +8,7 @@
 
 import { APTITUDES, CHARACTERISTICS } from "../../constants/characteristics.mjs";
 import { confirmXpSpend } from "../../apps/xp-afford.mjs";
+import { infamyBuyGate, infamyBuyUpdate, infamyRefundUpdate, INFAMY_XP_COST } from "../../rules/infamy-purchase.mjs";
 import { charAptitudeSet, charCostXP, skillCostXP, talentCostXP, APTITUDES_TOTAL,
          resolveTalentAptitudes } from "../../constants/advancement.mjs";
 import { SKILLS_DEF, GROUP_SKILLS_DEF } from "../../constants/skills.mjs";
@@ -336,6 +337,16 @@ export function syncAdvanceColumnHeight(root) {
 }
 
 export function activateAdvanceListeners(html, actor, { addGroupSkill, jq = globalThis.$ } = {}) {
+  // ── Бесчестие за опыт (стр. 437, core-10 п.2; вёрстка строки — роль UI) ───
+  // Контракт шаблона: [data-action="infamy-buy"] и [data-action="infamy-refund"].
+  html.find('[data-action="infamy-buy"]').click(async ev => {
+    ev.preventDefault();
+    await buyInfamy(actor);
+  });
+  html.find('[data-action="infamy-refund"]').click(async ev => {
+    ev.preventDefault();
+    await refundInfamy(actor);
+  });
 
   // ── Характеристики: значение, уровень улучшения и цена ────────────────────
   html.find(".char-input").change(ev => {
@@ -678,4 +689,20 @@ export function activateAdvanceListeners(html, actor, { addGroupSkill, jq = glob
   });
 
   syncAdvanceColumnHeight(html[0] ?? html);
+}
+
+/** Купить 1 Бесчестие за 100 xp (стр. 437). false — отказ. */
+export async function buyInfamy(actor) {
+  const gate = infamyBuyGate(actor);
+  if (!gate.ok) { ui.notifications?.warn(`${actor.name}: Бесчестие за опыт — ${gate.reason}.`); return false; }
+  await actor.update(infamyBuyUpdate(actor));
+  return true;
+}
+
+/** Вернуть последнюю покупку Бесчестия (ошибся кнопкой). false — возвращать нечего. */
+export async function refundInfamy(actor) {
+  const upd = infamyRefundUpdate(actor);
+  if (!upd) return false;
+  await actor.update(upd);
+  return true;
 }

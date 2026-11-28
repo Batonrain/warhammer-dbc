@@ -245,6 +245,9 @@ export function creatureSchema({ granted = false } = {}) {
       spentTech:    num(0, "На техночудеса"),
       spentElite:   num(0, "На элитные архетипы"),
       spentOther:   num(0, "На прочее"),
+      // Куплено Бесчестия за опыт (стр. 437, core-10 п.2): по 100 xp за 1 Inf, до 45 —
+      // rules/infamy-purchase.mjs; опыт входит в «На характеристики».
+      infamyBought: num(0, "Куплено Бесчестия за опыт"),
       current:      num(0, "Свободно")
     }, { label: "Опыт" }),
     wounds: new SchemaField({

@@ -2,6 +2,7 @@
 
 import { CHARACTERISTICS, APTITUDES }   from "../constants/characteristics.mjs";
 import { isEnunciation, enunciationQualifies, enunciationRow, hasEnunciationTalent } from "../rules/enunciation.mjs";
+import { infamyBuyGate, infamyBought, INFAMY_XP_COST, INFAMY_BUY_LIMIT } from "../rules/infamy-purchase.mjs";
 import { isDendriteShield, hasTestudo } from "../rules/testudo.mjs";
 import { hasJuryRigging, juryRiggedOriginal } from "../rules/jury-rigging.mjs";
 import { severityTestMod, severityNote } from "../rules/disorder-severity.mjs";
@@ -1366,6 +1367,9 @@ function buildGetDataUncached(actor) {
   const _enunGate = enunciationQualifies(actor, hasEnunciationTalent);
   context.enunciations = allItems.filter(isEnunciation).map(i => enunciationRow(actor, i, _enunGate));
   context.enunciationGate = { ok: !!_enunGate, label: _enunGate?.label ?? "" };
+  // Бесчестие за опыт (стр. 437, core-10 п.2): строка вкладки «Развитие» (вёрстка — UI).
+  { const g = infamyBuyGate(actor);
+    context.infamyBuy = { bought: infamyBought(actor), cost: INFAMY_XP_COST, limit: INFAMY_BUY_LIMIT, can: g.ok, reason: g.reason }; }
   context.psyPowers = allItems.filter(i => i.type === "psychicPower" && !isEnunciation(i)).map(i => {
     const s = i.system;
     // Порог считаем только для тестов по характеристике (не Порча/Псинаука-навык).
