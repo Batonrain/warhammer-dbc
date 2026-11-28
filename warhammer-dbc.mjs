@@ -131,7 +131,7 @@ import { initRigStealHud } from "./module/combat/rig-steal.mjs";
 import { initForceMoveHud } from "./module/combat/force-move-menu.mjs";
 import { registerDevourerMovementAction } from "./module/combat/devourer.mjs";
 import { valourOnEquip } from "./module/combat/valourous-accord.mjs";
-import { suppressibleArchetypeOf } from "./module/rules/archetype-suppression.mjs";
+import { suppressibleArchetypeOf, TERMINATOR_CHAMPION, isArchetypeDoc } from "./module/rules/archetype-suppression.mjs";
 import { isFrameItem } from "./module/rules/frames.mjs";
 import { initTearOpenHud } from "./module/combat/tear-open.mjs";
 import { initFreeAttackHooks } from "./module/combat/free-attack.mjs";
@@ -3428,6 +3428,8 @@ Hooks.on("preUpdateItem", (item, changed) => {
 const ARCH_SUPPRESS_TRIGGERS = /^(machine|fleshmetal|mechanoid|механоид|hominis frame|assassin frame|paladin frame|masterpiece frame|power from flesh)\b/i;
 function _archSuppressRelevant(item) {
   if (item?.type === "eliteArchetype") return true;
+  // Чемпион-Терминатор (core-13 п.2): броня снята/надета — Архетип гаснет/включается.
+  if (item?.type === "armor" && item.parent?.items?.some?.(i => isArchetypeDoc(i, TERMINATOR_CHAMPION))) return true;
   // Имплант-фрейм Кибернетики Механикум (rules/frames.mjs): любой, кроме Хоминис, гасит Электрожреца.
   if (isFrameItem(item)) return true;
   if (!["trait", "talent", "mutation"].includes(item?.type)) return false;
@@ -3444,7 +3446,9 @@ Hooks.on("updateItem", (item, changes, _o, userId) => {
   if (userId !== game.user.id || !(item?.parent instanceof Actor)) return;
   valourOnEquip(item, changes).catch(e => console.error("Warhammer DBC | Соглашение Доблести:", e));
   // Фрейм установлен/извлечён/повреждён (флаги installed/disabled) — пересчёт подавления.
-  if (isFrameItem(item) && changes?.flags?.["warhammer-dbc"]) {
+  // Броня Чемпиона-Терминатора надета/снята (core-13 п.2) — то же.
+  const armourToggle = item.type === "armor" && foundry.utils.hasProperty(changes ?? {}, "system.equipped") && _archSuppressRelevant(item);
+  if (armourToggle || (isFrameItem(item) && changes?.flags?.["warhammer-dbc"])) {
     syncArchetypeSuppression(item.parent).catch(e => console.error("Warhammer DBC | подавление Архетипа:", e));
   }
 });

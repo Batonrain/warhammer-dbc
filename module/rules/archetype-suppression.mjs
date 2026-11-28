@@ -22,7 +22,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { ELITE_ARCHETYPES } from "../constants/elite-archetypes.mjs";
-import { itemHasName } from "./predicates.mjs";
+import { itemHasName, wearsTerminatorArmour } from "./predicates.mjs";
 import { electropriestActive } from "./electropriest.mjs";
 
 const NS = "warhammer-dbc";
@@ -35,12 +35,17 @@ export const TIMED_FLAG = "archetypeSuppression";
 
 export const ELECTROPRIEST = "Электрожрец";
 export const BLOOD_SMITH = "Кузнец Крови";
+// Чемпион-Терминатор (core-13 п.2, вопрос 33 — Сергей: «да»): «Все
+// преимущества, Трейты и Таланты этого Архетипа работают только когда
+// персонаж носит Терминаторскую броню» — и 8 Дополнительных Талантов тоже.
+export const TERMINATOR_CHAMPION = "Чемпион-Терминатор";
 
 /** Архетипы, которые умеют гаснуть целиком, и их Черты-источники (не гаснут). */
 export const SUPPRESSIBLE = {
   // Фрейм Хоминис — признак тела, по нему Архетип и включается: гасить его нельзя.
   [ELECTROPRIEST]: ["Power From Flesh", "Hominis Frame"],
-  [BLOOD_SMITH]: ["Valourous Accord"]
+  [BLOOD_SMITH]: ["Valourous Accord"],
+  [TERMINATOR_CHAMPION]: []
 };
 
 /** Восемь дней Соглашения Доблести, в секундах мирового времени. */
@@ -85,6 +90,9 @@ export function timedSuppressions(actor, now = 0) {
 export function suppressedArchetypes(actor, now = 0) {
   const set = new Set(Object.keys(timedSuppressions(actor, now)));
   if (!electropriestActive(actor)) set.add(ELECTROPRIEST);
+  if (!wearsTerminatorArmour(actor) && [...(actor?.items ?? [])].some(i => isArchetypeDoc(i, TERMINATOR_CHAMPION))) {
+    set.add(TERMINATOR_CHAMPION);
+  }
   return set;
 }
 
