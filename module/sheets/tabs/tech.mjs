@@ -26,6 +26,7 @@ import { applyImperative } from "../../rules/imperative.mjs";
 import { imperativeTargetChanges } from "../../rules/imperative-effects.mjs";
 import { isPsalmUnseenFortressItem, psalmUnseenFortressGrant } from "../../rules/psalm-unseen-fortress.mjs";
 import { hasElectrovigour } from "../../rules/electrovigour.mjs";
+import { sanctusBatteryBonus, hasSanctusBattery, compensatorTestMark, COMPENSATOR_TESTS_FLAG } from "../../rules/sanctus-battery.mjs";
 // Малагра: Совершенная Катушка, Йовекс (rules/malagra-talents.mjs).
 import { malagraMiracleMods } from "../../rules/malagra-talents.mjs";
 import { pickReroll } from "../../rules/reroll-pick.mjs";
@@ -130,7 +131,7 @@ export async function startTechProcess(actor, item) {
   }
   await item.update({ "system.sustained": true });
   await syncItemEffectsDisabled(item);
-  const cost = [item.system.sustainCostX ? `${item.system.xValue} ${techIcon("cognition")}` : (item.system.sustainCost ? `${item.system.sustainCost} ${techIcon("cognition")}` : ""),
+  const cost = [item.system.sustainCostX ? `${item.system.xValue} ${techIcon("cognition")}` : (item.system.sustainCost ? `${item.system.sustainCost === 0.5 ? "½" : item.system.sustainCost} ${techIcon("cognition")}` : ""),
     item.system.sustainEnergy ? `${item.system.sustainEnergy} ${techIcon("energy")}` : ""].filter(Boolean).join(" + ");
   return `Процесс: держится${cost ? ` (${cost} в начале Хода)` : " бесплатно"}`
     + (dropped.length ? `; Доктрина «${dropped.map(d => esc(d.name)).join("», «")}» выключена — активна только одна.` : ".");
@@ -153,10 +154,19 @@ function compensatorOf(item) {
  * Эксплоратора, Электрорвение (Преимущество) — идут.
  * @returns {Promise<{enCost:number, line:string, rolls:Roll[]}>}
  */
+/** «Сейчас» для счётчика тестов Компенсатора за Ход (rules/sanctus-battery.mjs). */
+function compensatorNow() {
+  const c = game.combat;
+  return c?.started ? { combatId: c.id, round: c.round, turn: c.turn } : { worldTime: game.time?.worldTime ?? 0 };
+}
+
 async function rollCompensator(actor, item, enCost, { extraBonus = 0 } = {}) {
   const { compX } = compensatorOf(item);
+  // Санктус Батарея (стр. 380): +5×I.b, −10 за каждый предыдущий тест Компенсатора этого Хода.
+  const turnNow = compensatorNow();
+  const battery = sanctusBatteryBonus(actor, turnNow);
   // Фрейм Эксплоратора: −20 на тесты Компенсатора (rules/frames.mjs).
-  const compBonus = (actor.system.techCompBonus || 0) + extraBonus + frameCompensatorMod(actor);
+  const compBonus = (actor.system.techCompBonus || 0) + extraBonus + frameCompensatorMod(actor) + battery;
   const tTot   = actor.system.characteristics?.t?.total ?? 0;
   const compTh = tTot - 10 * compX + compBonus;
   // Electrovigour (wdbc-u0by): «Преимущество на тесты Т на Техночудеса с
@@ -167,12 +177,14 @@ async function rollCompensator(actor, item, enCost, { extraBonus = 0 } = {}) {
   const cPicked = pickReroll(rolls.map(r => r.total), "keepBest");
   const cRoll  = rolls[cPicked.index];
   const { success: cSucc, deg: cDeg } = testOutcome(cRoll.total, compTh);
+  if (hasSanctusBattery(actor)) await actor.update({ [`flags.warhammer-dbc.${COMPENSATOR_TESTS_FLAG}`]: compensatorTestMark(actor, turnNow) });
   const reduce = cSucc ? Math.min(enCost, cDeg) : 0;
   const after = Math.max(0, enCost - reduce);
   const electroNote = cPicked.dropped.length ? `, Электрорвение: Преимущество, отброшено ${cPicked.dropped.join(", ")}` : "";
   const line = rollStatLine({
     label: `Компенсатор (X${compX})`, base: tTot,
-    parts: [`T−${10 * compX}`, ...(compBonus ? [`+${compBonus}`] : [])],
+    parts: [`T−${10 * compX}`, ...(compBonus ? [`${compBonus >= 0 ? "+" : ""}${compBonus}`] : []),
+      ...(battery ? [`(в т.ч. Санктус Батарея +${battery})`] : [])],
     threshold: compTh, rv: cRoll.total, rerollNote: electroNote
   }) + `<div class="roll-threshold" style="font-size:0.85em;">${cSucc ? `−${reduce} ⚡ (${enCost}→${after})` : `Провал, цена ${after} ⚡`}</div>`;
   return { enCost: after, line, rolls };

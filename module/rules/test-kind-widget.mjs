@@ -262,7 +262,7 @@ export function opposedComparisonHtml({ label, mineName, mine, theirsName, their
   // чтобы «выиграл с margin 1 при формально меньших Успехах» не выглядело багом.
   const unnaturalNote = result.unnaturalTieBreak ? " <em>(🧬 Сверхъестественная Характеристика уравняла исход)</em>" : "";
   const winnerHtml = winnerName
-    ? `Побеждает <b>${esc(winnerName)}</b>, margin <b>${result.margin}</b>${unnaturalNote}`
+    ? `Побеждает <b>${esc(winnerName)}</b>, разница <b>${result.margin}</b> Успех(ов)${unnaturalNote}`
     : "Ничья — решает ГМ";
   return `
     <div class="wh-roll-result">
