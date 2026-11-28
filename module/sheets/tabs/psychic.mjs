@@ -1312,6 +1312,12 @@ export async function executePsychotest(actor, item, opts) {
   // currentRating, если оно не null.
   // Срок без поддержания (core-6 п.1): успешная манифестация силы со сроком включает её
   // записи Конструктора на этот срок (apps/effects.mjs::isItemActive); провал прежний срок не трогает.
+  // Цели каста (core-6 6c): записи «на цель» действуют на всех выделенных при
+  // успешной манифестации (Изменение (X)) — rules/psychic-sustain-target.mjs.
+  if (success) {
+    const uuids = [...(game.user?.targets ?? [])].map(t => t.actor?.uuid).filter(Boolean);
+    await item.setFlag?.("warhammer-dbc", "psyTargets", uuids);
+  }
   {
     const dur = success ? psyDurationFor(sys, ePR, { deg, cor: Number(actor.system?.corruptionBonus) || 0 }) : null;
     if (dur) {

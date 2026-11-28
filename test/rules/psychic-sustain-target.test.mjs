@@ -46,6 +46,36 @@ describe("psychicSustainTargetRules", () => {
     expect(psychicSustainTargetRules(target)).toHaveLength(1);
   });
 
+  // core-6 6c: записи «на цель» (onTarget) — модификатор теста и переброс цели,
+  // у поддерживаемой силы и у силы со сроком, на всех целях каста (Изменение (X)).
+  const onTargetPower = ({ sustained = false, timed = true, targets = ["Actor.target", "Actor.t2"] } = {}) => ({
+    uuid: "Actor.caster.Item.luck", name: "Удача", type: "psychicPower",
+    system: { isSustained: sustained, sustainedTargetUuid: "", sustainedEpr: 4 },
+    flags: { "warhammer-dbc": {
+      psyTargets: targets,
+      ...(timed ? { psyTimed: { unit: "worldTime", expiresAt: 999999 } } : {}),
+      mechanics: [{ id: "g", operator: "AND", entries: [
+        { id: "e1", kind: "testMod", onTarget: true, modScope: "morale", modValueMode: "charBonus",
+          modCharBonus: "pr", modCharBonusMultiplier: 5, label: "Вдохновение" },
+        { id: "e2", kind: "testMod", modScope: "all", modValueMode: "flat", value: 10, label: "владельцу" }
+      ] }] } }
+  });
+
+  it("сила со сроком: каждая цель каста получает записи onTarget, но не записи владельца", () => {
+    globalThis.game = { actors: [caster([onTargetPower()])], time: { worldTime: 10 } };
+    const rules = psychicSustainTargetRules({ uuid: "Actor.t2" });
+    expect(rules).toHaveLength(1);
+    expect(rules[0].label).toBe("Вдохновение");
+    expect(rules[0].effects[0].kind).toBe("rollBonus");
+  });
+
+  it("срок истёк и не поддерживается — ничего; не цель — ничего", () => {
+    globalThis.game = { actors: [caster([onTargetPower({ timed: false })])], time: { worldTime: 10 } };
+    expect(psychicSustainTargetRules(target)).toEqual([]);
+    globalThis.game = { actors: [caster([onTargetPower()])], time: { worldTime: 10 } };
+    expect(psychicSustainTargetRules({ uuid: "Actor.other" })).toEqual([]);
+  });
+
   it("вне игры (нет game) — молчит", () => {
     expect(psychicSustainTargetRules(target)).toEqual([]);
   });

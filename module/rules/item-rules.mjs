@@ -563,6 +563,8 @@ export function rulesFromItemMechanics(items, isActive = () => true, actor = nul
       // (wdbc-vgx, см. комментарий у ruleFromEntry). Остальные виды по-прежнему
       // дают одно правило (testMod/reroll/…) либо несколько (kind:"script").
       if (entry?.kind === "condition") continue;
+      // «На цель» (core-6 6c) — правило цели психосилы, не владельца (rulesFromTargetEntries).
+      if (entry?.onTarget) continue;
       const rule = ruleFromEntry(item, entry, groupId);
       if (rule) out.push(...[].concat(rule));
     }
@@ -576,6 +578,26 @@ export function rulesFromItemMechanics(items, isActive = () => true, actor = nul
     if (rules) out.push(...rules);
   }
   out.push(...addictionRecoveryRules(items, readWithdrawalEntries(actor)));
+  return out;
+}
+
+/**
+ * Записи «на цель» (entry.onTarget, core-6 6c) одного предмета — правила для ЦЕЛИ
+ * психосилы: модификатор теста, переброс. Условие записи — по владельцу силы.
+ * Источник — rules/psychic-sustain-target.mjs.
+ */
+export function rulesFromTargetEntries(item, owner = null) {
+  const out = [];
+  const walk = (entries, operator, groupId) => {
+    if (operator === "OR") return;
+    for (const entry of entries || []) {
+      if (entry?.kind === "group" && entry.group) { walk(entry.group.entries, entry.group.operator, entry.group.id); continue; }
+      if (!entry?.onTarget || entry.kind === "condition" || !entryWhenOk(owner, entry, item)) continue;
+      const rule = ruleFromEntry(item, entry, groupId);
+      if (rule) out.push(...[].concat(rule));
+    }
+  };
+  for (const group of mechanicsOf(item)) walk(group.entries, group.operator, group.id);
   return out;
 }
 

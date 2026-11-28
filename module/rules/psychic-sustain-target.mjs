@@ -28,6 +28,8 @@
 // isSustained, а источник "items" уже читает собственные предметы владельца.
 
 import { entryWhenOk } from "./mech-when.mjs";
+import { rulesFromTargetEntries } from "./item-rules.mjs";
+import { psyTimedActive } from "./psy-duration.mjs";
 
 const TARGET_PREFIX = "target:";
 
@@ -58,8 +60,15 @@ export function psychicSustainTargetRules(actor) {
   const rules = [];
   for (const caster of game.actors ?? []) {
     for (const item of caster?.items ?? []) {
-      if (item.type !== "psychicPower" || !item.system?.isSustained) continue;
-      if (item.system?.sustainedTargetUuid !== actor.uuid) continue;
+      if (item.type !== "psychicPower") continue;
+      // Поддерживается — или действует срок (core-6 6c, rules/psy-duration.mjs).
+      const ctx = { worldTime: game.time?.worldTime ?? 0, combat: game.combat ?? null };
+      if (!item.system?.isSustained && !psyTimedActive(item, ctx)) continue;
+      // Цели каста: поддержанная (sustainedTargetUuid) и все выделенные при манифестации
+      // (flags.psyTargets — Изменение (X), сила со сроком).
+      const targets = [item.system?.sustainedTargetUuid, ...(item.flags?.["warhammer-dbc"]?.psyTargets ?? [])];
+      if (!targets.includes(actor.uuid)) continue;
+      rules.push(...rulesFromTargetEntries(item, caster));
       for (const entry of targetCapabilityEntries(item)) {
         // Условие записи — по владельцу силы, как у любой записи предмета
         // (wdbc-4a92: раньше не проверялось, условная запись срабатывала всегда).
