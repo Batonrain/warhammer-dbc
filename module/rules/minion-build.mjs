@@ -212,6 +212,17 @@ export function talentRequirements(master, group, tier, { ignoreInfamy = false }
 }
 
 /**
+ * «Персонаж может иметь только одного превосходящего Миньона» (core-12-m п.7):
+ * сила с unique (MINION_TIERS.superior) уже куплена Талантом или такой Миньон
+ * уже заведён. Для окна покупки нового Таланта — не для проверки уже купленного.
+ */
+export function uniqueTierTaken(master, tier, minions = []) {
+  if (!MINION_TIERS[tier]?.unique) return false;
+  if (minionSlots(master?.items ?? []).some(s => s.tier === tier)) return true;
+  return [...minions].some(m => m?.system?.minionTier === tier);
+}
+
+/**
  * Возможность «игнорирует требования по Inf для Миньонов этой группы» —
  * одно имя на группу (`minion.ignoreInfamy.human`, `.daemon`, `.beast`, `.machine`), выдаётся
  * записью Конструктора на Черте Архетипа (module/constants/capabilities.mjs).

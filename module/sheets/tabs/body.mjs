@@ -22,6 +22,7 @@ import { registerVengeanceKill } from "../../combat/vengeance.mjs";
 import { registerKhorneKill } from "../../combat/khorne-berserker.mjs";
 import { registerLegacySlaughterKill } from "../../rules/legacy-weapon.mjs";
 import { takeSerum, rollLifespan } from "../../combat/replicant.mjs";
+import { offerSuperiorMinionLoss } from "../../combat/superior-minion.mjs";
 
 /** Стадия Голода/Жажды/Сна — целое 0…3, за границы не выходит. */
 export async function setVital(actor, key, value) {
@@ -89,6 +90,8 @@ export async function setDeceased(actor, deceased) {
     if (Object.keys(clear).length) await actor.update(clear);
   }
   if (!deceased || was) return;
+  // Превосходящий Миньон (core-12-m п.7): «Потеря стоит Хозяину 1d5 Бесчестия».
+  await offerSuperiorMinionLoss(actor);
   const uuid = actor.getFlag("warhammer-dbc", LAST_DAMAGE_WEAPON_FLAG);
   const weapon = uuid ? await fromUuid(uuid).catch(() => null) : null;
   if (weapon) {
