@@ -475,7 +475,7 @@ describe("targetIsPsyker (Рога Кровожада, wdbc-1rno.10)", () => {
 
 describe("общее требование к предикатам", () => {
   const value = {
-    race: ["human"], subrace: ["navigator"], geneSeedLegion: ["VIII"], psyRatingMin: 1,
+    race: ["human"], subrace: ["navigator"], geneSeedLegion: ["VIII"], culture: ["XII"], psyRatingMin: 1,
     sizeMax: 1, charMin: { s: 40 }, charBonusMin: { s: 5 },
     woundTier: ["heavy"],
     // В Ярости (wdbc-wyr3) — читает actor.system.inRage, значение из `when`

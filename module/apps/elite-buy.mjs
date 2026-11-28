@@ -21,6 +21,7 @@ import { hasEliteDiscount, consumeEliteDiscount, TRAINING_ELITE_DISCOUNT_FLAG } 
 import { isAstartes } from "../rules/legacy-weapon.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { grantEliteGear } from "./gear-grant.mjs";
+import { cultureEliteDiscount } from "../rules/legion-culture.mjs";
 
 /**
  * Базовая цена архетипа для этого персонажа, ещё без множителя за взятые.
@@ -50,13 +51,18 @@ export function eliteCostFor(actor, doc) {
     return { cost: fatedEliteCost(doc?.system?.cost), taken, fated: true,
              note: `Предначертанный Путь: −${FATED_DISCOUNT}, всегда базовая цена` };
   }
-  const base = eliteCost(eliteBaseCost(actor, doc), taken);
+  // Культура Легиона (core-11 п.4, rules/legion-culture.mjs): «–500 XP к
+  // стоимости этого Элитного Архетипа» — от цены с множителем, не ниже 0.
+  const culture = cultureEliteDiscount(actor, doc);
+  const base = Math.max(0, eliteCost(eliteBaseCost(actor, doc), taken) - (culture?.amount || 0));
+  const cultureNote = culture?.amount ? `${culture.label}: −${culture.amount} xp` : "";
   const discountLog = actor?.getFlag?.("warhammer-dbc", TRAINING_ELITE_DISCOUNT_FLAG) ?? [];
   if (hasEliteDiscount(discountLog, doc?.name)) {
     return { cost: Math.ceil(base / 2), taken, fated: false, klaivex: true,
-             note: [eliteCostNote(taken), "Клэйвекс: курс отходил, цена вдвое дешевле"].filter(Boolean).join("; ") };
+             note: [eliteCostNote(taken), cultureNote, "Клэйвекс: курс отходил, цена вдвое дешевле"].filter(Boolean).join("; ") };
   }
-  return { cost: base, taken, fated: false, note: eliteCostNote(taken) };
+  return { cost: base, taken, fated: false, culture: !!culture,
+           note: [eliteCostNote(taken), cultureNote].filter(Boolean).join("; ") };
 }
 
 /**
@@ -99,6 +105,9 @@ export async function buyEliteArchetype(actor, doc) {
   // Избранному Предначертанного Пути сюжетные условия («проверяет ГМ»)
   // выполняются сами — окно о них не спрашивает (rules/fated-path.mjs).
   if (fated) check.manual = [];
+  // «Позволяет брать… даже при недостаточных требованиях» (Гвардия Смерти и
+  // её ордена — Чумной Десантник): требования не спрашиваются.
+  if (cultureEliteDiscount(actor, doc)?.bypassReq) { check.warn = false; check.manual = []; }
   if (check.warn && !(await confirmUnmet(doc, check))) return null;
 
   const s = actor.system ?? {};

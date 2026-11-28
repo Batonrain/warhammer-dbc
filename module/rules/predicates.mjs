@@ -6,6 +6,7 @@
 // затевалось. Формат записи — docs/rules-format.md.
 
 import { momentumPoints } from "./momentum.mjs";
+import { cultureKeyOf } from "./legion-culture.mjs";
 import { isIncorporealNow } from "./incorporeal.mjs";
 import { actorFactionKeys, anySameOrDescendant, isSameOrDescendant, getFactionIndex }
   from "./factions.mjs";
@@ -578,6 +579,15 @@ export const PREDICATES = {
   // легионные Таланты (папка пикера «Повелители Ночи») не выразить условием
   // `race` — нужен отдельный ключ (item-picker.mjs::talentGroupLock, wdbc-sauo).
   geneSeedLegion: (actor, ctx, value) => list(value).includes(actor?.system?.geneSeed?.legion),
+
+  // Культура Легиона/Ордена (core-11 п.4, rules/legion-culture.mjs): может быть
+  // чужого легиона (geneSeed.cultureLegion). Значение — "XII" (культура
+  // легиона) или "I/vengeance" (своя культура ордена): `culture: ["I", "I/vengeance"]`.
+  // Правило Культуры легиона орденам со своей Культурой не достаётся.
+  culture: (actor, ctx, value) => {
+    const key = cultureKeyOf(actor);
+    return !!key && list(value).includes(key);
+  },
 
   // Пси-Рейтинг не ниже указанного — общее условие книги (папки пикера
   // «Псайкер»/«Псайкана», wdbc-sauo), было в справочнике нереализованным

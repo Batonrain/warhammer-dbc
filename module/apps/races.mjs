@@ -12,6 +12,8 @@
 
 import { RACES } from "../constants/races.mjs";
 import { getLegion, getChapter, resolveCulture } from "../constants/legions.mjs";
+import { cultureFxOf } from "../rules/legion-culture.mjs";
+import { cultureCharGrantPatch } from "../rules/legion-culture-grants.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { raceDef, subraceEntries } from "./race-library.mjs";
 import { clearGrantedBy, withOriginLock } from "./origin-shared.mjs";
@@ -322,6 +324,30 @@ export async function applyHarlequin(actor, callbacks) {
 }
 
 /**
+ * Черты из библиотеки по Культуре (Гвозди Мясника у XII): с пометкой источника
+ * «Легион» — повторный applyLegion их снимет и выдаст заново. Уже есть такая
+ * Черта (Берсерк Кхорна выдал свою) — не дублируется.
+ * @returns {Promise<number>} сколько создано
+ */
+async function grantCultureTraits(actor, names = []) {
+  if (!names?.length) return 0;
+  const pack = game.packs?.get("warhammer-dbc.traits");
+  const index = pack ? await pack.getIndex() : [];
+  const out = [];
+  for (const name of names) {
+    if (actor.items.some(i => i.type === "trait" && itemHasName(i, name))) continue;
+    const hit = [...index].find(e => itemHasName(e, name));
+    const doc = hit ? await pack.getDocument(hit._id) : null;
+    const data = doc ? doc.toObject() : { name, type: "trait", system: {} };
+    delete data._id;
+    data.system = { ...(data.system || {}), source: "Легион" };
+    out.push(data);
+  }
+  if (out.length) await actor.createEmbeddedDocuments("Item", out);
+  return out.length;
+}
+
+/**
  * Применяет легион/орден: создаёт Черты «Геносемя/Культура/Проклятье» с текстом
  * (и авто-эффектами, где есть числовые бонусы — Unnatural и т.п.). Повторный
  * запуск обновляет: старые легион-Черты (source «Легион») удаляются.
@@ -343,7 +369,7 @@ export async function applyLegion(actor, { createTraits }) {
             || { name: effName, culture: (chapter ? chapter.culture : legion.culture) };
 
   const baseList = [
-    { name: `Геносемя: ${effName}`, benefit: geneseed, effects: effects ? { charBonuses: effects.charBonuses || [], armourAll: effects.armourAll || 0, fearRating: effects.fearRating || 0, sizeMod: effects.sizeMod || 0 } : undefined },
+    { name: `Геносемя: ${effName}`, benefit: geneseed, effects: effects ? { charBonuses: effects.charBonuses || [], charValueBonuses: effects.charValueBonuses || [], armourAll: effects.armourAll || 0, fearRating: effects.fearRating || 0, sizeMod: effects.sizeMod || 0, initMod: effects.initMod || 0 } : undefined },
     { name: `Культура: ${cul.name}`, benefit: cul.culture }
   ];
 
@@ -360,7 +386,14 @@ export async function applyLegion(actor, { createTraits }) {
     const list = [...baseList];
     if (curseEntry) list.push({ name: `Проклятье: ${curseEntry.name}`, benefit: curseEntry.text });
     const n = await createTraits(list, "Легион");
-    ui.notifications.info(`Легион применён: ${effName}. Создано Черт: ${n}${effects ? " (числовые бонусы Геносемени применены)" : ""}.`);
+    // Культура сверх текста (core-11 п.4, rules/legion-culture.mjs): Черта из
+    // библиотеки (Гвозди Мясника у XII) и бесплатное улучшение Характеристики
+    // («продвижение Т до +10» у XIV — как кнопка ★, grantedImp).
+    const fx = cultureFxOf(actor);
+    const extra = await grantCultureTraits(actor, fx.grantTraits);
+    const charPatch = cultureCharGrantPatch(actor.system, fx.charGrant);
+    if (Object.keys(charPatch).length) await actor.update(charPatch);
+    ui.notifications.info(`Легион применён: ${effName}. Создано Черт: ${n + extra}${effects ? " (числовые бонусы Геносемени применены)" : ""}.`);
   });
 
   // Если у проклятья есть варианты — даём выбрать.
