@@ -23,6 +23,7 @@ import { showDelegateTestPicker } from "../../rules/delegate-test.mjs";
 import { triggerAttackAnimation } from "../../integrations/autoanimations.mjs";
 import { findTechImperative } from "../../constants/tech-imperatives.mjs";
 import { applyImperative } from "../../rules/imperative.mjs";
+import { imperativeTargetChanges } from "../../rules/imperative-effects.mjs";
 import { isPsalmUnseenFortressItem, psalmUnseenFortressGrant } from "../../rules/psalm-unseen-fortress.mjs";
 import { hasElectrovigour } from "../../rules/electrovigour.mjs";
 // Малагра: Совершенная Катушка, Йовекс (rules/malagra-talents.mjs).
@@ -537,8 +538,21 @@ export async function activateTechMiracle(actor, item) {
   const imperativeConfig = success ? findTechImperative(item) : null;
   if (imperativeConfig) {
     const targets = [...(game.user.targets ?? [])].map(t => t.actor).filter(Boolean);
+    // Императив (Х): «воздействует на до Х согласных целей» — лишние отсекаются.
+    const maxTargets = xRating > 0 ? xRating : targets.length;
+    const cut = targets.length > maxTargets ? targets.splice(maxTargets) : [];
+    const cutNote = cut.length ? `<div class="roll-threshold" style="font-size:0.85em;">Императив (${maxTargets}): лишние цели не затронуты — ${cut.map(t => esc(t.name)).join(", ")}.</div>` : "";
     if (!targets.length) {
       imperativeSection = `<div class="roll-threshold" style="font-size:0.85em;">${rollIcon("warn","#ffb84d")}Императив: цели не выбраны — наведите Foundry-таргет на согласных целей и активируйте снова.</div>`;
+    } else if (imperativeConfig.evasionBonus == null) {
+      // Простые Императивы (core-7 п.6): числа книжные, без диалога —
+      // тесты BS/WS правилом, AP/SPD эффектом носителя (rules/imperative-effects.mjs).
+      const bonuses = { label: imperativeConfig.label, ...(imperativeConfig.testMods ? { testMods: imperativeConfig.testMods } : {}) };
+      for (const targetActor of targets) {
+        await applyImperative(targetActor, { sourceItem: item, casterActor: actor, label: imperativeConfig.label,
+          bonuses, changes: imperativeTargetChanges(targetActor, imperativeConfig) });
+      }
+      imperativeSection = `<div class="roll-threshold">${rollIcon("bolt","#ffd24d")}${esc(imperativeConfig.label)} → ${targets.map(t => esc(t.name)).join(", ")}. До конца следующего Хода или до замены.</div>${cutNote}`;
     } else {
       const raw = await foundry.applications.api.DialogV2.wait({
         window: { title: imperativeConfig.label },
@@ -571,7 +585,7 @@ export async function activateTechMiracle(actor, item) {
           await applyImperative(targetActor, { sourceItem: item, casterActor: actor, label: imperativeConfig.label, bonuses });
         }
         imperativeSection = `<div class="roll-threshold">${rollIcon("bolt","#ffd24d")}${esc(imperativeConfig.label)}: ${chosen >= 0 ? "+" : ""}${chosen} на Избегания → ${targets.map(t => esc(t.name)).join(", ")}. До конца следующего Хода или до замены.</div>
-          <div class="roll-threshold" style="font-size:0.85em;opacity:.8;">${esc(imperativeConfig.evasionRecoilNote)}</div>`;
+          <div class="roll-threshold" style="font-size:0.85em;opacity:.8;">${esc(imperativeConfig.evasionRecoilNote)}</div>${cutNote}`;
       }
     }
   }

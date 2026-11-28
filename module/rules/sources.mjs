@@ -11,6 +11,7 @@
 // загрузку модулей (wdbc-795h). Три функции реестра реэкспортируются ниже:
 // их импортируют отсюда три с лишним десятка файлов.
 
+import { imperativeRules } from "./imperative-effects.mjs";
 import { ASTARTES_RULES } from "./library/astartes.mjs";
 import { monodevotantRules } from "./monodevotant.mjs";
 import { OGRYN_RULES, OGRYN_TRAIT_RULES } from "./library/ogryn.mjs";
@@ -343,6 +344,10 @@ registerRuleSource("drugWithdrawal", a =>
 // все тесты A и P (не бонус к самим Характеристикам)», пост-эффект Мортиса «–20
 // на все тесты W». Не правка Характеристики — Бонусы (A.b, T.b) не меняются.
 registerRuleSource("drugActive", a => drugTestModRules(a?.items));
+
+// Императив на цели (core-7 п.6): Защитник/Завоеватель — ±30 к тестам BS/WS,
+// пока держится носитель Императива (rules/imperative-effects.mjs).
+registerRuleSource("imperative", a => imperativeRules(a));
 
 // Монозависимый (Черта Миньона): ломка без субстанции — −10 ко всем тестам,
 // когда вышел срок 1d10+W.b дней, и ещё −5 за каждый следующий день

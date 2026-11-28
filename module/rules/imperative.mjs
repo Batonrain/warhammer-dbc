@@ -47,7 +47,7 @@ export function activeImperativeBonuses(actor) {
  * источник — правило замещения), создаёт новый носитель. `bonuses` — сырой
  * объект для читателей, движок сам его не интерпретирует.
  */
-export async function applyImperative(targetActor, { sourceItem, casterActor, label, bonuses } = {}) {
+export async function applyImperative(targetActor, { sourceItem, casterActor, label, bonuses, changes = [] } = {}) {
   if (!targetActor) return null;
   const prior = activeImperative(targetActor);
   if (prior) await targetActor.deleteEmbeddedDocuments("Item", [prior.id]);
@@ -58,6 +58,10 @@ export async function applyImperative(targetActor, { sourceItem, casterActor, la
     type: "trait",
     img: sourceItem?.img || "systems/warhammer-dbc/assets/item-icons/techpower.svg",
     system: { rating: "" },
+    // AP/SPD Императива (rules/imperative-effects.mjs) — эффектом носителя:
+    // уйдёт носитель (срок, замена) — уйдут и они.
+    effects: changes.length ? [{ name: `Императив: ${label}`, img: sourceItem?.img || "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+      transfer: true, disabled: false, changes }] : [],
     flags: {
       [FLAG]: {
         imperativeCarrier: true,

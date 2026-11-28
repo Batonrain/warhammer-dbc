@@ -52,6 +52,27 @@ export const TECH_IMPERATIVES = {
     evasionRecoilNote: "Отскок в укрытие: +20 вместо штрафа на прочие Избегания — переключите вручную.",
     coverApDelta: 8,
     coverApCeilRatio: 2
+  },
+  // core-7 п.6 (rules/imperative-effects.mjs): без диалога, числа книжные.
+  "Protector Imperative": {
+    label: "Императив Защитника",
+    // «+30 на тесты BS и штраф –30 на тесты WS»
+    testMods: { bs: 30, ws: -30 }
+  },
+  "Conqueror Imperative": {
+    label: "Императив Завоевателя",
+    // «+30 на тесты WS и штраф –30 на тесты BS»
+    testMods: { ws: 30, bs: -30 }
+  },
+  "Bulwark Imperative": {
+    label: "Императив Оплота",
+    // «+4 к АР своей высокотехнологичной брони, но уменьшают свой SPD на 3 до минимума в 1»
+    highTechAp: 4, spd: -3
+  },
+  "Aggressor Imperative": {
+    label: "Императив Агрессора",
+    // «+3 к SPD, но уменьшают AP своей высокотехнологичной брони на 4 до минимума в 1»
+    spd: 3, highTechAp: -4
   }
 };
 

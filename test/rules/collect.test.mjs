@@ -167,7 +167,9 @@ describe("источники по умолчанию", () => {
                 "eliteMech2",
                 // gladiatorArena (Гладиатор, 21.11.2026) — Бестиарий: второй бонус Момента против естественного оружия.
                 "gladiatorArena",
-                "hatred", "homeworld", "items",
+                "hatred", "homeworld",
+                // imperative (core-7 п.6) — Защитник/Завоеватель: ±30 к тестам BS/WS от носителя Императива.
+                "imperative", "items",
                 // khorneBerserker (Берсерк Кхорна, Sahara 1-54b9) — Гвозди Мясника вне Ярости и Закалённое в Крови.
                 "khorneBerserker",
                 "leadershipTalents", "legacyBloodPsychic", "legacyDistractingCharSwap", "legacyExcess", "legacyGuardian",

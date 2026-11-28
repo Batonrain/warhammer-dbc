@@ -360,6 +360,26 @@ describe("activateTechMiracle: Императив (wdbc-yu32)", () => {
     expect(captured.chat[0].content).toContain("Императив Избегания: +30 на Избегания → Цель 1");
   });
 
+  // core-7 п.6: простые Императивы — без диалога; Императив (Х) — не больше Х целей.
+  it("Императив Оплота: без диалога, AP/SPD эффектом носителя, лишние цели отсечены по X", async () => {
+    const armored = Object.assign(imperativeTarget("Скитарий"), { system: { movement: { halfMove: 4 } } });
+    armored.items.push({ id: "pl", type: "armor", system: { equipped: true, properties: [], head: 5, body: 5, leftArm: 0, rightArm: 0, leftLeg: 0, rightLeg: 0 } });
+    const extra = imperativeTarget("Лишний");
+    globalThis.game.user = { targets: [{ actor: armored }, { actor: extra }] };
+    const miracle = item({ name: "Bulwark Imperative / Императив Оплота",
+      system: { miracleType: "imperative", rating: 1, cognitionCost: 0, energyCost: 0, testSkill: "techUse" } });
+    captured.nextRoll = 10;
+
+    await activateTechMiracle(actor(), miracle);
+
+    const carrier = armored.items.find(i => i.flags?.["warhammer-dbc"]?.imperativeCarrier);
+    const ch = Object.fromEntries(carrier.effects[0].changes.map(c => [c.key, Number(c.value)]));
+    expect(ch["system.armorBonus.head"]).toBe(4);
+    expect(ch["system.movement.spdBonus"]).toBe(-3);
+    expect(extra.items).toHaveLength(0);
+    expect(captured.chat[0].content).toContain("лишние цели не затронуты — Лишний");
+  });
+
   it("отмена диалога — Императив не накладывается", async () => {
     const target = imperativeTarget("Цель 1");
     target.createEmbeddedDocuments = async () => { throw new Error("не должен вызываться при отмене"); };
