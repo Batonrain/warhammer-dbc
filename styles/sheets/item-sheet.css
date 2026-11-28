@@ -1404,3 +1404,6 @@ prose-mirror.item-textarea button.toggle:enabled { display: block; }
    включаемым (Sahara xix). */
 .warhammer-dbc .black-mantle-unavailable .black-mantle-toggle { opacity: .45; cursor: not-allowed; filter: grayscale(1); }
 .warhammer-dbc .black-mantle-unavailable .black-mantle-cb { cursor: not-allowed; }
+
+/* Техночудо: строка «Процесс» длинная — переносится (core-7) */
+.warhammer-dbc .weapon-row.tech-process-row { flex-wrap: wrap; row-gap: 3px; }
