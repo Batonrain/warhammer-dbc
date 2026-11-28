@@ -62,6 +62,17 @@ const SAFE_REST = /^[\d.\s()+\-*/,]*$/;
  * Godkin/Muscle Mass дают «+3×PR»/«PR» аблативных Ран). Не бонус характеристики
  * и не завязан на DOTB_RE — просто ещё один короткий ключ KEYS.
  */
+/**
+ * Данные формул записи Конструктора ПРЕДМЕТА: mechRollData актора + rating предмета;
+ * у психосилы «pr» — эPR каста (sustainedEpr), как у бонусов поддерживаемых сил
+ * (rules/item-rules.mjs): «Burrower (PR)» Камнеходца — от мощи каста (core-6 6a).
+ */
+export function mechItemRollData(actor, item) {
+  const rd = { ...mechRollData(actor), rating: Number(item?.system?.rating) || 0 };
+  if (item?.type === "psychicPower" && item.system?.sustainedEpr != null) rd.pr = Number(item.system.sustainedEpr) || 0;
+  return rd;
+}
+
 export function mechRollData(actor) {
   const c = actor?.system?.characteristics || {};
   const bonus = k => Number(c[k]?.bonus) || 0;

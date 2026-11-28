@@ -490,7 +490,7 @@ import { grantedTraitFlags } from "../rules/trait-grant.mjs";
 import { INTEGRAL_CHOSEN_FLAG, RATING_TEMPLATE_FLAG, sourceRating, ratingTemplateOf, applyRatingTemplate,
          optionalIntegralEntries, integralEntrySelected, presetIntegralChoice } from "../rules/integral-rating.mjs";
 import { parseSubmutations } from "../rules/submutations.mjs";
-import { mechFormulaTotal, mechFormulaTotalSafe, mechRollData } from "../rules/mech-formula.mjs";
+import { mechFormulaTotal, mechFormulaTotalSafe, mechRollData, mechItemRollData } from "../rules/mech-formula.mjs";
 import { hasEliteArchetype }                  from "../rules/predicates.mjs";
 import { dreadUuidForRating, isDreadUuid }    from "../rules/daemonic-dread.mjs";
 import { esc } from "../helpers/utils.mjs";
@@ -2795,7 +2795,7 @@ async function buildIntegralAttackData(entry, sourceItem) {
   // владельца на момент выдачи и пересчитывается при пересинхронизации.
   const ratingFormula = String(entry.integralRating ?? "").trim();
   const rating = sourceRating(sourceItem.system)
-    ?? (ratingFormula ? mechFormulaTotalSafe(ratingFormula, mechRollData(sourceItem.parent)) : null);
+    ?? (ratingFormula ? mechFormulaTotalSafe(ratingFormula, mechItemRollData(sourceItem.parent, sourceItem)) : null);
   const rated = !!template && rating !== null;
   if (rated) Object.assign(data.system, applyRatingTemplate(template, rating));
   // equipSourceUuid — устойчивый идентификатор вида удара (кулак/пинок/…):
@@ -3011,7 +3011,7 @@ async function syncIntegralRatings(sourceItem, granted) {
     // Рейтинг от формулы записи (integralRating), а не от самого источника.
     const formula = w.getFlag?.(FLAG, "integralRatingFormula");
     const rating = sourceR !== null ? sourceR
-      : formula ? mechFormulaTotalSafe(formula, mechRollData(sourceItem.parent)) : null;
+      : formula ? mechFormulaTotalSafe(formula, mechItemRollData(sourceItem.parent, sourceItem)) : null;
     if (rating === null) continue;
     const want = applyRatingTemplate(template, rating);
     const patch = {};
@@ -3207,7 +3207,7 @@ export async function syncGrantedAbilities(sourceItem) {
       data.system = { ...(data.system || {}), granted: true, purchased: false, cost: 0 };
     }
     if (e.kind === "trait" && e.rating !== "" && e.rating != null && "rating" in (data.system || {})) {
-      data.system.rating = mechFormulaTotalSafe(e.rating, mechRollData(actor));
+      data.system.rating = mechFormulaTotalSafe(e.rating, mechItemRollData(actor, sourceItem));
     }
     if (e.kind === "talent" && e.specialization) data.system.specialization = e.specialization;
     data.flags = { ...(data.flags || {}), [FLAG]: { ...(data.flags?.[FLAG] || {}),
@@ -3399,7 +3399,7 @@ export const DURABLE_MECH_KINDS = new Set(["characteristic", "weight", "movement
  */
 function mechEffectData(entry, sourceItem, actor = null) {
   // «rating» — рейтинг самой Черты (Двусоставный (X) → +X к SPD).
-  const rd = { ...mechRollData(actor), rating: Number(sourceItem?.system?.rating) || 0 };
+  const rd = mechItemRollData(actor, sourceItem);
   const num = f => mechFormulaTotalSafe(f, rd);
   const changes = [];
   if (entry.kind === "characteristic") {

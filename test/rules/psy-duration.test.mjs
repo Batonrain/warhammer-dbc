@@ -69,3 +69,14 @@ describe("книжные варианты «Длительное (…)» в те
     expect(d("Длительное (W.b Дней/Недель/Месяцев)")).toBeNull();
   });
 });
+
+// core-6 6a: формулы записей психосилы («pr») — от эPR каста (Stonewalker: Burrower (PR)).
+import { mechItemRollData } from "../../module/rules/mech-formula.mjs";
+describe("mechItemRollData", () => {
+  const actor = { system: { characteristics: {}, psyker: { rating: 3 } } };
+  it("психосила с эPR каста — pr = эPR; без каста и у прочих предметов — бPR", () => {
+    expect(mechItemRollData(actor, { type: "psychicPower", system: { sustainedEpr: 6 } }).pr).toBe(6);
+    expect(mechItemRollData(actor, { type: "psychicPower", system: { sustainedEpr: null } }).pr).toBe(3);
+    expect(mechItemRollData(actor, { type: "trait", system: { rating: 2 } })).toMatchObject({ pr: 3, rating: 2 });
+  });
+});
