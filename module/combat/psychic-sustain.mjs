@@ -161,10 +161,17 @@ async function dropWithCard(actor, items, title, text) {
   return names;
 }
 
+// Галочка «Подд.» и хук updateActor зовут это одновременно — без замка карточек две.
+const overstretchBusy = new Set();
+
 /** тPR < 0 — развеять всё поддерживаемое. */
 export async function dropSustainOnOverstretch(actor) {
   if (!overstretchedTriggered(actor)) return [];
-  return dropWithCard(actor, sustainedPowers(actor), "Поддержание сорвано", "тPR ниже нуля");
+  const key = actor.uuid ?? actor.id ?? actor;
+  if (overstretchBusy.has(key)) return [];
+  overstretchBusy.add(key);
+  try { return await dropWithCard(actor, sustainedPowers(actor), "Поддержание сорвано", "тPR ниже нуля"); }
+  finally { overstretchBusy.delete(key); }
 }
 
 /** Оглушение — развеять силы, манифестированные через Медитацию. */
@@ -200,8 +207,10 @@ export function sustainRangeExempt(power) {
   const s = power?.system ?? {};
   const range = String(s.sustainRange || s.range || "").toLowerCase();
   if (!range || /^\s*сам/.test(range) || range.includes("аура")) return true;
-  if ((s.extraTypes ?? []).some(t => /длительн/i.test(String(t)))) return true;
-  if (/длительн/i.test(String(s.powerType ?? ""))) return true;
+  // В паках тип — ключ "duration", доп. типы — объекты {type, x}; строки — старый вид.
+  const isDuration = t => t === "duration" || /длительн/i.test(String(t ?? ""));
+  if ((s.extraTypes ?? []).some(t => isDuration(t?.type ?? t))) return true;
+  if (isDuration(s.powerType)) return true;
   return !!power?.getFlag?.(NS, PERSONAL_SUSTAIN_FLAG);
 }
 

@@ -37,6 +37,13 @@ describe("тPR < 0 — все поддерживаемые развеивают�
     expect(a.items.every(i => !i.system.isSustained)).toBe(true);
     expect(captured.chat.at(-1).content).toContain("тPR ниже нуля");
   });
+  it("два одновременных вызова (галочка «Подд.» и хук updateActor) — одна карточка", async () => {
+    const a = actor([power("A"), power("B")], -1);
+    a.id = "psy1";
+    const before = captured.chat.length;
+    await Promise.all([dropSustainOnOverstretch(a), dropSustainOnOverstretch(a)]);
+    expect(captured.chat.length - before).toBe(1);
+  });
 });
 
 describe("Медитация — развеивается при Оглушении", () => {
@@ -74,6 +81,10 @@ describe("выход цели из дальности поддержания", (
     expect(sustainRangeExempt(sp({ range: "Сам" }))).toBe(true);
     expect(sustainRangeExempt(sp({ range: "PR×0,5м (Аура)" }))).toBe(true);
     expect(sustainRangeExempt(sp({ range: "PR×10м", extraTypes: ["Длительное (3)"] }))).toBe(true);
+    // Данные паков: тип силы — ключ "duration", доп. типы — объекты {type, x}.
+    expect(sustainRangeExempt(sp({ range: "PR×10м", powerType: "duration" }))).toBe(true);
+    expect(sustainRangeExempt(sp({ range: "PR×10м", extraTypes: [{ type: "duration", x: 3 }] }))).toBe(true);
+    expect(sustainRangeExempt(sp({ range: "PR×10м", extraTypes: [{ type: "indirect", x: 0 }] }))).toBe(false);
     expect(sustainRangeExempt(sp({ range: "PR×10м" }, { sustainPersonal: true }))).toBe(true);
     expect(sustainRangeExempt(sp({ range: "PR×10м" }))).toBe(false);
   });
