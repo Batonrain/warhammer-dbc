@@ -6347,10 +6347,12 @@ function _attachFateContextMenu(message, html) {
     const moved = tokenDoc?.actor;
     if (!moved) return;
     const { dropSustainOutOfRange } = await import("./combat/psychic-sustain.mjs");
-    const { measureTokens } = await import("./combat/tactical-map.mjs");
+    // По ДОКУМЕНТАМ токенов: у них уже конечные координаты, а токен холста ещё едет
+    // анимацией — первый дальний прыжок цели не снимал поддержание (QA core-6 6d).
+    const { tokenDocEdgeDistance } = await import("./rules/token-distance.mjs");
     const measure = (a, b) => {
-      const ta = a?.getActiveTokens?.(false)?.[0], tb = b?.getActiveTokens?.(false)?.[0];
-      return ta && tb ? (measureTokens(ta, tb)?.edgeM ?? null) : null;
+      const ta = a?.getActiveTokens?.(false, true)?.[0], tb = b?.getActiveTokens?.(false, true)?.[0];
+      return ta && tb ? tokenDocEdgeDistance(ta, tb, ta.parent?.grid ?? canvas?.scene?.grid) : null;
     };
     const resolve = uuid => fromUuid(uuid).then(d => d?.actor ?? d).catch(() => null);
     const casters = new Set([moved]);

@@ -167,6 +167,19 @@ describe("applyOnTargetFailConditions (wdbc-tqfj)", () => {
     expect(target.effects[0].duration.value).toBe(9);
   });
 
+  it("Усталость (пул, не эффект) — прибавляется к system.fatigue.value (Кипящая Кровь, QA core-6 6d)", async () => {
+    const caster = { system: { characteristics: {}, psyker: { rating: 3 } } };
+    const item = { ...powerItem("Item.boil", [onTargetFailEntry({ condKey: "fatigued", condLevel: "ceil(deg/2)" })],
+      { casterActor: caster }), type: "psychicPower", system: { sustainedEpr: 3, sustainedDegree: 5 } };
+    globalThis.fromUuid = async u => (u === item.uuid ? item : null);
+    const target = makeActor();
+    target.system.fatigue = { value: 1 };
+    target.system.characteristics = { t: { bonus: 4 }, wp: { bonus: 4 } };
+    const res = await applyOnTargetFailConditions("Item.boil", target);
+    expect(res[0].applied).toBe(true);
+    expect(target.system.fatigue.value).toBe(4);
+  });
+
   it("неизвестный condKey в записи — пропускается молча, не бросает", async () => {
     const item = powerItem("Item.choir", [onTargetFailEntry({ condKey: "совсем-не-такое-состояние" })]);
     globalThis.fromUuid = async u => (u === item.uuid ? item : null);
