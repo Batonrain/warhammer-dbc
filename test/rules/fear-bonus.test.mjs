@@ -14,10 +14,10 @@ describe("Тёмная Душа: +1 к Страху, максимум 4", () => 
 
 import { darkSoulFearPlan } from "../../module/migrations/dark-soul-fear.mjs";
 import { itemsCarryCapability, DARK_SOUL_FEAR_KEY } from "../../module/rules/fear-bonus.mjs";
-import fs from "node:fs";
+import { packDocById } from "../support/pack-doc.mjs";
 
 describe("пак и миграция Тёмной Души", () => {
-  const pack = JSON.parse(fs.readFileSync("packs-src/mutations/Общие_мутации/Dark_Soul___Т_мная_Душа_i6UYOvh8Vl1yFyuI.json", "utf8"));
+  const pack = packDocById("packs-src/mutations/Общие_мутации", "i6UYOvh8Vl1yFyuI"); // Dark Soul / Тёмная Душа
   it("в паке — Возможность, а не выдача Черты «Страх (1)»", () => {
     expect(itemsCarryCapability([pack], DARK_SOUL_FEAR_KEY)).toBe(true);
     expect(pack.flags["warhammer-dbc"].mechanics.flatMap(g => g.entries).some(e => e.kind === "trait")).toBe(false);

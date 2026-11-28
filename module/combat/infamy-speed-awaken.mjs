@@ -50,6 +50,7 @@ export async function processAwakenTurnStart(actor, combat) {
   const { conditionRemoveFields } = await import("../sheets/tabs/conditions.mjs");
   await actor.update(conditionRemoveFields("unconscious"));
   const { postTestCard } = await import("../helpers/test-card.mjs");
-  await postTestCard(actor, { title: `Пробуждение — ${actor.name}`,
-    lines: [`<div class="roll-threshold">Очко Бесчестия: ${actor.name} приходит в себя в начале Хода.</div>`] }, { sound: false });
+  const { esc } = await import("../helpers/utils.mjs");
+  await postTestCard(actor, { title: `Пробуждение — ${esc(actor.name)}`,
+    lines: [`<div class="roll-threshold">Очко Бесчестия: ${esc(actor.name)} приходит в себя в начале Хода.</div>`] }, { sound: false });
 }
