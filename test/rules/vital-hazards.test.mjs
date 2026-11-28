@@ -219,3 +219,17 @@ describe("старая метка потребности", () => {
     expect(captured.chat).toHaveLength(0);
   });
 });
+
+// Сергей, К-11.1: потребности по Календарю включаются настройкой мира.
+describe("настройка мира", () => {
+  it("выключено — часы потребностей молчат", async () => {
+    const orig = globalThis.game.settings.get;
+    globalThis.game.settings.get = (ns, key) => (key === "vitalHazards" ? false : orig?.call(globalThis.game.settings, ns, key));
+    try {
+      const a = makeActor({ lastDrank: 0 });
+      captured.dice = [90, 3];
+      await vitalHazardsClock(a, { from: DAY, to: 2 * DAY + 10 });
+      expect(captured.chat).toHaveLength(0);
+    } finally { globalThis.game.settings.get = orig; }
+  });
+});

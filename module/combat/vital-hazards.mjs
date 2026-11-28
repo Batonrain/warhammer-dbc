@@ -95,9 +95,19 @@ export function staleVitalMark(key, last, from, ctx, lastEventAt) {
   return passedBefore && !tracked;
 }
 
+/** Настройка мира «Голод, жажда и сон по Календарю» (Сергей, К-11.1). */
+export const VITAL_HAZARDS_SETTING = "vitalHazards";
+
+/** Включены ли потребности по Календарю (нет настройки — включены, как в книге). */
+export function vitalHazardsEnabled() {
+  try { return globalThis.game?.settings?.get?.("warhammer-dbc", VITAL_HAZARDS_SETTING) !== false; }
+  catch { return true; }
+}
+
 /** Обработчик часов Состояний: сутки без еды, воды и сна за отрезок [from, to]. */
 export async function vitalHazardsClock(actor, { from, to }) {
   if (actor?.type !== "character" || !actor.system?.vitals) return;
+  if (!vitalHazardsEnabled()) return;
   const ctx = vitalHazardCtx(actor);
   const seen = actor.getFlag?.("warhammer-dbc", VITAL_EVENT_FLAG) ?? {};
   for (const key of activeVitalKeys(actor)) {

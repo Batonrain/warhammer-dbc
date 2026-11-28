@@ -1,6 +1,7 @@
 console.log("Warhammer DBC | Загрузка системы...");
 
 import { getCriticalEffect }          from "./critical-tables.mjs";
+import { VITAL_HAZARDS_SETTING } from "./module/combat/vital-hazards.mjs";
 import { bluntedCorruption } from "./module/rules/blunted.mjs";
 import { releaseFatigueLockFields } from "./module/rules/fatigue-locks.mjs";
 // Источник правил «Адъютант» регистрирует себя сам при загрузке — он
@@ -574,6 +575,19 @@ Hooks.once("init", () => {
       soft:   "Мягкий: без объявления — Полудвижение",
       strict: "Строгий: без объявления ходить нельзя"
     }
+  });
+
+  // Настройка: голод, жажда и сон по Календарю (core-11 п.1.1; Сергей, К-11.1:
+  // «включаются настройкой мира, чтобы Мастер мог их отключать»). Умолчание —
+  // включено, как в книге. Выключено — часы потребностей молчат
+  // (combat/vital-hazards.mjs::vitalHazardsClock), кнопки «Поесть/Попить/Поспать»
+  // и стадии на листе работают как раньше.
+  game.settings.register("warhammer-dbc", VITAL_HAZARDS_SETTING, {
+    name: "Голод, жажда и сон по Календарю",
+    hint: "Сутки без еды, воды и сна сами дают тест T по книге: провал — урон в Характеристики, "
+      + "Усталость, которую не снять, пока персонаж не поест, не попьёт или не выспится. "
+      + "Выключите, если ведёте потребности сами.",
+    scope: "world", config: true, type: Boolean, default: true
   });
 
   // Настройка: убрать серую рамку у заметок-пинов на сцене.
