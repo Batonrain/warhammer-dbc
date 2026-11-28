@@ -1062,6 +1062,34 @@ describe("Телесная Конверсия (core-5 п.3, книга стр. 2
   });
 });
 
+describe("Путь «Жертва» (core-5 п.8, книга стр. 291)", () => {
+  const sac = () => ({ id: "sac", type: "talent", name: "Sacrifice / Жертвоприношение", system: {}, flags: {}, getFlag: () => undefined });
+  const withPrep = (rank, deg) => {
+    const a = actor([sac()]);
+    a.system.groupSkills = { forbiddenLore: [{ specialty: "Warp", rank }] };
+    a.flagsStore["warhammer-dbc.sacrificePrep"] = { deg };
+    return a;
+  };
+  it("подготовка 5 Успехов, Навык +10 → +3 эPR (потолок 3), подготовка тратится", async () => {
+    const a = withPrep("trained", 5);
+    await cast(a, power(), opts(3, "normal", { path: "sacrifice" }), [30, 20]);
+    expect(plain()).toContain("эPR 6");
+    expect(plain()).toContain("Жертва: +3 эPR");
+    expect(a.getFlag("warhammer-dbc", "sacrificePrep")).toBeUndefined();
+  });
+  it("Навык +0 — не больше +2", async () => {
+    const a = withPrep("knows", 9);
+    await cast(a, power(), opts(3, "normal", { path: "sacrifice" }), [30, 20]);
+    expect(plain()).toContain("Жертва: +2 эPR");
+  });
+  it("Феномен вне Усиленного режима — пеплом, Феномена нет", async () => {
+    const a = withPrep("knows", 1);
+    await cast(a, power(), opts(3, "normal", { path: "sacrifice" }), [22, 20]);   // дубль 22 на успехе
+    expect(plain()).toContain("рассыпается пеплом");
+    expect(plain()).not.toContain("Психический Феномен");
+  });
+});
+
 describe("Колдовство: не-Хаосит +1 Порчи за успешную манифестацию (core-5 п.9, стр. 293)", () => {
   it("лоялист — +1, Хаосит — нет, провал — нет", async () => {
     const loyal = actor([], { cor: 10 }); loyal.system.alignment = "loyal";

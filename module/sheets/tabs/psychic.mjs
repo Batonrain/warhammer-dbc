@@ -3,6 +3,7 @@
 //  Псайкана и Силы навигатора. Функции принимают актора, а не лист.
 // ════════════════════════════════════════════════════════════════════════════
 
+import { SACRIFICE_FLAG, sacrificeEprBonus, sacrificeIgnoresPhenomena } from "../../rules/sacrifice.mjs";
 import { hitLocation as rollHitLocation, locationForHit } from "../../combat/attack-outcome.mjs";
 import { psyResistDataset } from "../../rules/psy-resist.mjs";
 import { hasUnnaturalCharacteristic } from "../../rules/unnatural-characteristic.mjs";
@@ -891,7 +892,7 @@ export async function executePsychotest(actor, item, opts) {
   let ePR = mPR;
   let pushBonus = 0;
   // Выпавшее в этой попытке (Психофокус, Проводник): кладётся во флаг карточки для переброса.
-  let rolledFocus = null, rolledConduit = null;
+  let rolledFocus = null, rolledConduit = null, rolledSacrificeDeg = null;
   let phenMod = 0;
   const eprTalents = manifestEprFlags(actor);
   if (opts.mode === "safe") {
@@ -924,6 +925,27 @@ export async function executePsychotest(actor, item, opts) {
   // нулевой по построению (subPathTotals фильтрует по `PATH.subPaths`).
   const subTotals = subPathTotals(opts.path, opts.sigilliteSubs);
   ePR     += PATH.ePR || 0;
+  // Путь «Жертва» (книга стр. 291, core-5 п.8): +1 эPR за нечётный Успех подготовки, потолок
+  // по Forbidden Lore (Warp); подготовка тратится одним кастом (переброс берёт ту же).
+  let sacrificeLine = "";
+  if (opts.path === "sacrifice") {
+    let prepDeg = opts.reroll ? Number(opts.rolled?.sacrificeDeg) || 0 : Number(actor.getFlag?.("warhammer-dbc", SACRIFICE_FLAG)?.deg) || 0;
+    if (!prepDeg && !opts.reroll) {
+      const prep = await foundry.applications.api.DialogV2.confirm({
+        window: { title: "Путь «Жертва»" }, rejectClose: false,
+        content: "<p>Жертва не подготовлена. Провести подготовку сейчас — тест Forbidden Lore (Warp)+0, 1d5 минут?</p><p>Ритуальное убийство (полное действие) и срок T.b Ходов жертвы сверяет стол.</p>"
+      });
+      if (!prep) return;
+      const { prepareSacrifice } = await import("../../combat/sacrifice.mjs");
+      prepDeg = await prepareSacrifice(actor);
+      if (!prepDeg) return;
+    }
+    const bonus = sacrificeEprBonus(actor, prepDeg);
+    ePR += bonus;
+    rolledSacrificeDeg = prepDeg;
+    if (!opts.reroll) await actor.unsetFlag?.("warhammer-dbc", SACRIFICE_FLAG);
+    sacrificeLine = `<div class="roll-threshold" style="font-size:0.85em;">Жертва: +${bonus} эPR (${prepDeg} Усп. подготовки, нечётных — ${Math.ceil(prepDeg / 2)}; потолок по Forbidden Lore (Warp)).</div>`;
+  }
   phenMod += PATH.phenMod || 0;
   ePR     += subTotals.ePR;
   phenMod += subTotals.phenMod;
@@ -1013,6 +1035,7 @@ export async function executePsychotest(actor, item, opts) {
     talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;">Феномены: поддержание +${SUSTAIN_PHEN_MOD} (поддерживается другая психосила).</div>`);
   }
   if (resurgenceLine) talentLines.push(resurgenceLine);
+  if (sacrificeLine) talentLines.push(sacrificeLine);
   const pathLabel = PATH.label || "";
   // Динамический бонус Пути от характеристики (Телесная Конверсия: +T.b)
   const pathDynMod = PATH.dynamicTestMod
@@ -1203,6 +1226,11 @@ export async function executePsychotest(actor, item, opts) {
   }
   // Одарённый Варпом (rules/warp-gifted.mjs): «не вызывает Феноменов или Прорывов».
   if (opts.warpGifted) phenomena = false;
+  // Жертва: Феномен/Прорыв не в Усиленном режиме игнорируется — тело жертвы рассыпается пеплом.
+  if (opts.path === "sacrifice" && phenomena && sacrificeIgnoresPhenomena(opts.mode)) {
+    phenomena = false;
+    talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;color:#5a4a30;">Жертва: Феномен проигнорирован — тело жертвы рассыпается пеплом.</div>`);
+  }
 
   // Исчисления: снять 1 эPR ради −2×I.b к броску Феномена. Спрашиваем только
   // когда Феномен действительно выпал, есть что снимать (эPR ≥ 2) и мод не нулевой.
@@ -1771,7 +1799,7 @@ export async function executePsychotest(actor, item, opts) {
     // Параметры броска — чтобы кнопка «Переброс» с карточки повторила тест с теми же модификаторами.
     // JSON-круг выкидывает функции (onResult и т.п.): во флаге только данные.
     ? { "warhammer-dbc": { psyManifest: { actorUuid: actor.uuid, powerUuid: item.uuid, opts: JSON.parse(JSON.stringify(opts)),
-        rolled: { focusRoll: rolledFocus, pushBonus: pushBonus || null, conduit: rolledConduit },
+        rolled: { focusRoll: rolledFocus, pushBonus: pushBonus || null, conduit: rolledConduit, sacrificeDeg: rolledSacrificeDeg },
         warpShock: warpShockApplied } } }
     : null });
   // Бесплатное Очко Ключевых Сил этого переброса уже занято (вне боя Раунда нет — иначе новая карточка дала бы второе).
