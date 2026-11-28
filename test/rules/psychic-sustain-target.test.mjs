@@ -76,6 +76,33 @@ describe("psychicSustainTargetRules", () => {
     expect(psychicSustainTargetRules({ uuid: "Actor.other" })).toEqual([]);
   });
 
+  // core-6 6b: у силы-ауры записи «на цель» действуют на всех в радиусе (флаг aura,
+  // радиус уже от эPR каста — apps/mechanics.mjs::syncAuraFlag), по диспозиции.
+  const tok = (x, disposition) => ({ x, y: 0, width: 1, height: 1, elevation: 0, disposition });
+  const auraPower = {
+    uuid: "Actor.caster.Item.sword", name: "Праведный Меч", type: "psychicPower",
+    system: { isSustained: true, sustainedEpr: 4 },
+    flags: { "warhammer-dbc": { aura: { radius: 10, affects: "allies", includesSelf: true },
+      mechanics: [{ id: "g", operator: "AND", entries: [
+        { id: "e1", kind: "testMod", onTarget: true, modScope: "vsExorcism", modValueMode: "charBonus",
+          modCharBonus: "pr", modCharBonusMultiplier: 5, label: "Праведный Меч" }
+      ] }] } }
+  };
+  const auraWorld = () => {
+    const c = { uuid: "Actor.caster", items: [auraPower], system: {}, getActiveTokens: () => [tok(0, 1)] };
+    globalThis.game = { actors: [c], scenes: { viewed: { grid: { size: 100, distance: 1 } } } };
+    return c;
+  };
+  const near = (x, d) => ({ uuid: `Actor.${x}`, getActiveTokens: () => [tok(x * 100, d)] });
+
+  it("аура: союзник в радиусе получает запись, вне радиуса и враг — нет, сам — по includesSelf", () => {
+    const c = auraWorld();
+    expect(psychicSustainTargetRules(near(5, 1))).toHaveLength(1);
+    expect(psychicSustainTargetRules(near(30, 1))).toEqual([]);
+    expect(psychicSustainTargetRules(near(5, -1))).toEqual([]);
+    expect(psychicSustainTargetRules(c)).toHaveLength(1);
+  });
+
   it("вне игры (нет game) — молчит", () => {
     expect(psychicSustainTargetRules(target)).toEqual([]);
   });

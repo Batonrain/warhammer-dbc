@@ -2835,12 +2835,14 @@ function collectDirectEquipmentEntries(groups, actor = null, item = null, { igno
 // Записи kind:"aura" из АНД-цепочек — та же оговорка про ИЛИ-ветки, что и у
 // equipment/ability выше: аура не переспрашивает разовый выбор на каждой
 // пересинхронизации.
-function collectAuraEntries(groups) {
+// radiusOnly — у психосилы запись ауры без выдачи задаёт только радиус: её записи
+// «на цель» действуют на всех в радиусе (rules/psychic-sustain-target.mjs, core-6 6b).
+function collectAuraEntries(groups, { radiusOnly = false } = {}) {
   const out = [];
   const walk = (entries, operator) => {
     if (operator === "OR") return;
     for (const e of entries || []) {
-      if (e.kind === "aura" && isEntryComplete(e)) out.push(e);
+      if (e.kind === "aura" && (isEntryComplete(e) || (radiusOnly && isEntryComplete({ ...e, sourceUuid: "radius-only" })))) out.push(e);
       else if (e.kind === "group" && e.group) walk(e.group.entries || [], e.group.operator);
     }
   };
@@ -2880,7 +2882,8 @@ function collectAuraEntries(groups) {
  */
 export async function syncAuraFlag(item) {
   const actor = item.parent instanceof Actor ? item.parent : null;
-  const entries = collectAuraEntries(getItemMechanics(item)).filter(e => entryWhenOk(actor, e, item));
+  const entries = collectAuraEntries(getItemMechanics(item), { radiusOnly: item.type === "psychicPower" })
+    .filter(e => entryWhenOk(actor, e, item));
   const cur = item.getFlag(FLAG, "aura") || null;
   if (!entries.length) {
     // Снимается только флаг, поставленный этой же синхронизацией (managed):

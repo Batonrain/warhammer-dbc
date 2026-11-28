@@ -184,3 +184,13 @@ describe("syncAuraFlag через applyItemMechanics", () => {
     expect(item.getFlag(FLAG, "aura")).toBeTruthy();
   });
 });
+
+// core-6 6b: у психосилы запись ауры без выдачи задаёт только радиус.
+describe("аура психосилы без выдачи", () => {
+  it("флаг ауры ставится с пустым grant", async () => {
+    const item = itemOnActor({ mechanics: [andGroup(auraEntry("e1", { radius: "6", sourceUuid: "" }))] });
+    item.type = "psychicPower";
+    await applyItemMechanics(item);
+    expect(item.getFlag(FLAG, "aura")).toMatchObject({ radius: 6, grant: [] });
+  });
+});
