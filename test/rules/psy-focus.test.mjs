@@ -61,3 +61,21 @@ describe("grantedFocusDisciplines / effectiveFocusDisciplines", () => {
     expect(effectiveFocusDisciplines(actor).filter(k => k === "telekinesis")).toEqual(["telekinesis"]);
   });
 });
+
+import { hasFireOfPowerWeave, isPsyFocusItem } from "../../module/rules/psy-focus.mjs";
+
+describe("Огонь Власти (руническая вязь, core-9): оружие с вязью — Психофокус", () => {
+  const staff = { id: "st", type: "weapon", name: "Посох", system: {} };
+  const weave = (burned = false) => ({ id: "w", type: "runicWeave", system: { installedOn: "st" },
+    flags: { "warhammer-dbc": { runeBurnedOut: burned, mechanics: [{ entries: [{ kind: "capability", capabilityKey: "runicWeave.fireOfPower" }] }] } } });
+  const own = (...items) => { const a = { items }; for (const i of items) i.parent = a; return a; };
+  it("оружие с вязью — кандидат в фокус; без вязи или с выгоревшей — нет", () => {
+    own(staff, weave());
+    expect(hasFireOfPowerWeave(staff)).toBe(true);
+    expect(isPsyFocusItem(staff)).toBe(true);
+    own(staff, weave(true));
+    expect(isPsyFocusItem(staff)).toBe(false);
+    own(staff);
+    expect(isPsyFocusItem(staff)).toBe(false);
+  });
+});
