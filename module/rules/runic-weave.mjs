@@ -26,6 +26,27 @@ export function activeRunicWeaveId(weaves) {
   return best.id;
 }
 
+// Локации брони — те же ключи, что поля AP у data/item/armor.mjs и
+// system.armorCorrosion актора.
+const ARMOR_LOCS = ["head", "body", "leftArm", "rightArm", "leftLeg", "rightLeg"];
+
+/**
+ * core-9 п.1.1 (стр. 433): «Вязи снаружи брони повреждаются, если броня получает
+ * эффекты, снижающие её AP, но ремонт брони, снимающий эти эффекты, восстанавливает
+ * и целостность вязи». Живой запрос без флага: стойкая потеря AP копится в
+ * system.armorCorrosion актора по локациям (Разъедающее, Касание Энтропии), а
+ * ремонт её обнуляет — значит, и вязь «чинится» сама.
+ * Повреждена вязь снаружи надетой брони, если хоть одна закрытая бронёй локация
+ * потеряла AP. Внутреннюю вязь и вязь на оружии это не трогает.
+ * @param {{system:{wornPosition?:string}}} weave
+ * @param {{type:string, system:object}|null} host  носитель вязи
+ * @param {Record<string,number>|null} corrosion  system.armorCorrosion актора
+ */
+export function isOuterWeaveDamaged(weave, host, corrosion) {
+  if (weave?.system?.wornPosition !== "outer" || host?.type !== "armor" || !corrosion) return false;
+  return ARMOR_LOCS.some(k => (Number(host.system?.[k]) || 0) > 0 && (Number(corrosion[k]) || 0) > 0);
+}
+
 /** Все вязи актора, нанесённые на тот же предмет, что и данная (сам предмет включён). */
 export function siblingRunicWeaves(actorItems, item) {
   const installedOn = item.system?.installedOn || "";

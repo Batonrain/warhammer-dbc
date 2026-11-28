@@ -10,7 +10,7 @@
 import { toggleParentId, isToggleOn } from "../rules/toggle-abilities.mjs";
 import { visionAidBlocked } from "../rules/vision-aids.mjs";
 import { diseaseEffectsSuppressed } from "../rules/disease-immunity.mjs";
-import { activeRunicWeaveId, siblingRunicWeaves } from "../rules/runic-weave.mjs";
+import { activeRunicWeaveId, siblingRunicWeaves, isOuterWeaveDamaged } from "../rules/runic-weave.mjs";
 import { isImplantActive } from "../rules/item-gates.mjs";
 import { entryWhenOk } from "../rules/mech-when.mjs";
 import { psyTimedActive } from "../rules/psy-duration.mjs";
@@ -145,6 +145,8 @@ function isItemActiveBase(item) {
       if (!host) return true; // предмет пака/битая ссылка — судим по своим полям
       if (!isItemActive(host)) return false;
       if (host.type === "armorMod") return !!sys.active; // держатель (Загадка Маата) — ручной тумблер
+      // Внешняя вязь на броне, потерявшей AP, повреждена до ремонта (core-9 п.1.1).
+      if (isOuterWeaveDamaged(item, host, item.parent?.system?.armorCorrosion)) return false;
       // Правило «кто из вязей действует» живёт одно — в rules/runic-weave.mjs
       // (Collection.filter отдаёт массив, спред-копия всех предметов не нужна).
       const siblings = siblingRunicWeaves(item.parent?.items, item)
