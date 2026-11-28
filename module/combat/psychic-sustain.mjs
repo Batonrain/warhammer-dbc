@@ -35,6 +35,7 @@ export function sustainOffPatch(item) {
     upd["system.effects.weaponBuff"] = forceBladeShopClear();
   if (item?.getFlag?.(NS, "fruitOfFleshLockUuid")) upd[`flags.${NS}.-=fruitOfFleshLockUuid`] = null;
   if (item?.getFlag?.(NS, WOUND_FREE_FLAG)) upd[`flags.${NS}.-=${WOUND_FREE_FLAG}`] = null;
+  if (item?.getFlag?.(NS, "sustainMeditation")) upd[`flags.${NS}.-=sustainMeditation`] = null;
   // Зеркальная Душа: сила на копии души — снятие поддержания снимает и метку.
   if (item?.getFlag?.(NS, "mirrorSoul")) upd[`flags.${NS}.-=mirrorSoul`] = null;
   // Клинки Братства: сила снята — и с клинков союзников.
@@ -115,4 +116,69 @@ export async function chooseDreamingPower(actor) {
   if (!id) return;
   await actor.setFlag(NS, DREAMING_FLAG, id);
   ui.notifications.info(`Сон Разума: «${actor.items.get(id)?.name}» будет поддерживаться во сне.`);
+}
+
+// ── Перенапряжение и Медитация (книга стр. 289, core-5 п.7г) ────────────────
+// «Если тPR псайкера опускается ниже 0, все поддерживаемые им психосилы
+// развеиваются». Силы, манифестированные через Медитацию, «развеиваются при
+// Оглушении» — метка ставится при касте (sheets/tabs/psychic.mjs).
+
+export const MEDITATION_SUSTAIN_FLAG = "sustainMeditation";
+
+const sustainedPowers = actor => [...(actor?.items ?? [])].filter(i => i?.type === "psychicPower" && i.system?.isSustained);
+
+/** тPR ниже нуля, а что-то ещё поддерживается. */
+export function overstretchedTriggered(actor) {
+  const ps = actor?.system?.psyker ?? {};
+  const raw = ps.rawRating ?? ps.currentRating;   // currentRating на листе зажат в 0
+  // Только у псайкера (бPR > 0): Одарённый Варпом и подобные держат силу не тPR.
+  if (!(Number(ps.rating) > 0)) return false;
+  return (Number(raw) || 0) < 0 && sustainedPowers(actor).length > 0;
+}
+
+/** Встало ли в этой правке Оглушение (Ступор — нет). */
+export function stunDropTriggered(changes) {
+  return changes?.system?.conditions?.stunned === true;
+}
+
+async function dropWithCard(actor, items, title, text) {
+  const names = [];
+  for (const item of items) {
+    await item.update(sustainOffPatch(item));
+    await syncItemEffectsDisabled(item);
+    names.push(item.name);
+  }
+  if (!names.length) return names;
+  const { postTestCard } = await import("../helpers/test-card.mjs");
+  const { esc } = await import("../helpers/utils.mjs");
+  await postTestCard(actor, {
+    icon: "🌀", title: `${title} — ${esc(actor.name)}`,
+    lines: [`<div class="roll-threshold">${text}: развеяны ${names.map(esc).join(", ")}.</div>`]
+  }, { sound: false });
+  return names;
+}
+
+/** тPR < 0 — развеять всё поддерживаемое. */
+export async function dropSustainOnOverstretch(actor) {
+  if (!overstretchedTriggered(actor)) return [];
+  return dropWithCard(actor, sustainedPowers(actor), "Поддержание сорвано", "тPR ниже нуля");
+}
+
+/** Оглушение — развеять силы, манифестированные через Медитацию. */
+export async function dropMeditationOnStun(actor) {
+  const items = sustainedPowers(actor).filter(i => i.getFlag?.(NS, MEDITATION_SUSTAIN_FLAG));
+  return dropWithCard(actor, items, "Медитация прервана", "Оглушение");
+}
+
+// ── Одноимённые силы на одной цели не складываются (книга стр. 289, core-5 п.7д) ──
+/**
+ * Поддерживаемые силы с тем же именем на той же цели (кроме самой `item`).
+ * `powers` — все психосилы, которые стоит проверить (свои и чужие акторы).
+ */
+export function sameNameSustainOnTarget(powers, item, targetUuid) {
+  if (!targetUuid) return [];
+  const base = String(item?.name ?? "").split(" / ")[0].trim().toLowerCase();
+  return (powers ?? []).filter(p => p && p !== item && p.type === "psychicPower" && p.system?.isSustained
+    && p.system?.sustainedTargetUuid === targetUuid
+    && String(p.name ?? "").split(" / ")[0].trim().toLowerCase() === base);
 }

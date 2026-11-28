@@ -159,6 +159,9 @@ export function prepareFinalPools(actor, system, { chars, agBonus, traitInitMod,
     }
     system.psyker.sustain       = sustainedCost;
     system.psyker.currentRating = Math.max(0, (system.psyker.rating || 0) - sustainedCost);
+    // Не в схеме (производное): тPR без пола 0 — «тPR < 0 — все поддерживаемые развеиваются»
+    // (книга стр. 289, combat/psychic-sustain.mjs::overstretchedTriggered).
+    system.psyker.rawRating = (system.psyker.rating || 0) - sustainedCost;
     // «Независимо от обстоятельств всегда считается Связанным» (Серый
     // Человек, wdbc-gzuf) — Природа Дара выставляется один раз в чаргене
     // (дропдаун), но здесь пересчитывается каждый цикл, так что ручная

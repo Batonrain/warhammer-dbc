@@ -1236,7 +1236,12 @@ export async function executePsychotest(actor, item, opts) {
   // МОМЕНТА КАСТА (книга), а не по текущему тPR персонажа на момент того
   // позднего теста. item-rules.mjs (modCharBonus:"pr") читает это поле вместо
   // currentRating, если оно не null.
+  // Медитация (Путь или подпуть Рун Сигиллитов): поддерживаемая сила развеется при Оглушении
+  // (книга стр. 289, combat/psychic-sustain.mjs::dropMeditationOnStun).
+  const viaMeditation = opts.path === "meditation" || (opts.sigilliteSubs ?? []).includes("meditation");
   await item.update({ "system.sustainedDegree": success ? deg : null, "system.sustainedEpr": success ? ePR : null });
+  if ((success && viaMeditation) !== !!item.getFlag?.("warhammer-dbc", "sustainMeditation"))
+    await item.update({ "flags.warhammer-dbc.sustainMeditation": success && viaMeditation });
   // Переброс провалился, а сила уже поддерживается прежним успехом: поддерживать нечего — снимается так же, как
   // галочкой «Подд.» (купленные свойства Силового Клинка, метка «бесплатная», цель — общим патчом).
   if (opts.reroll && !success && item.system?.isSustained) {
@@ -1997,8 +2002,20 @@ export function activatePsychicListeners(html, actor, { rollSkill, resolveSoulBu
       // (себе тоже можно), просто без cross-actor эффекта на посторонней цели.
       const targetActor = [...(game.user?.targets ?? [])][0]?.actor;
       upd["system.sustainedTargetUuid"] = targetActor?.uuid || "";
+      // Одноимённые силы на одной цели не складываются (книга стр. 289, core-5 п.7д) — предупредить.
+      if (targetActor?.uuid) {
+        const { sameNameSustainOnTarget } = await import("../../combat/psychic-sustain.mjs");
+        const all = [...(game.actors ?? [])].flatMap(a => [...(a.items ?? [])]);
+        if (sameNameSustainOnTarget(all, item, targetActor.uuid).length)
+          ui.notifications?.warn(`«${item.name}» уже поддерживается на «${targetActor.name}»: одноимённые психосилы на одной цели не складываются.`);
+      }
     }
     await item.update(upd); await syncItemEffectsDisabled(item);
+    // тPR ушёл ниже нуля этим поддержанием — по книге развеивается всё (core-5 п.7г).
+    if (turningOn) {
+      const { dropSustainOnOverstretch } = await import("../../combat/psychic-sustain.mjs");
+      await dropSustainOnOverstretch(actor);
+    }
   });
   // Ключевые Силы (пачка I1): звёздочка у силы — отметить/снять; список хранится на самом Таланте.
   html.find(".psy-signature-toggle").click(async ev => {

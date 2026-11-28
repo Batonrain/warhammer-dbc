@@ -6317,6 +6317,10 @@ function _attachFateContextMenu(message, html) {
     if (game.user.id !== userId) return;
     const { sleepDropTriggered, dropSustainOnSleep } = await import("./combat/psychic-sustain.mjs");
     if (sleepDropTriggered(changes)) await dropSustainOnSleep(actor);
+    // Книга стр. 289 (core-5 п.7г): Медитация — развеивается при Оглушении; тPR < 0 — всё.
+    const { stunDropTriggered, dropMeditationOnStun, dropSustainOnOverstretch } = await import("./combat/psychic-sustain.mjs");
+    if (stunDropTriggered(changes)) await dropMeditationOnStun(actor);
+    await dropSustainOnOverstretch(actor);
   });
   // Кувырок (Талант Избегания, глава 3): сбит с ног — предложить Acrobatics+0.
   // Тот же userId-гвард: карточку пишет только клиент, поставивший Состояние.
