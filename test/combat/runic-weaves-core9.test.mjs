@@ -295,3 +295,44 @@ describe("Зеркало Р'Сулейра: раз в 9 дней Реакцие�
     } finally { foundry.applications.api.DialogV2.wait = prev; }
   });
 });
+
+const { cobaltCures, cobaltThreshold } = await import("../../module/rules/runic-weave.mjs");
+const { cobaltFlameOnDamage } = await import("../../module/combat/runic-weaves.mjs");
+
+describe("Кобальтовое Пламя: непоглощённый урон по заражённому — тест T и исцеление болезней", () => {
+  const setup = ({ nurgle = false, flags = {} } = {}) => {
+    const blade = { id: "cb", type: "weapon", system: { equipped: true } };
+    const weave = { id: "cw", type: "runicWeave", system: { installedOnType: "carrier", installedOn: "cb" },
+      flags: { "warhammer-dbc": { mechanics: [{ entries: [{ kind: "capability", capabilityKey: "runicWeave.cobaltFlame" }] }] } } };
+    const own = [blade, weave]; own.get = id => own.find(i => i.id === id);
+    for (const i of own) i.parent = { items: own };
+    globalThis.fromUuid = async () => blade;
+    const deleted = [];
+    const system = { characteristics: { t: { total: 40 } }, wounds: { value: 20, max: 20, critical: 0 }, allegiance: nurgle ? "nurgle" : "" };
+    const target = { uuid: "Actor.sick", name: "Больной", system, flags: { "warhammer-dbc": flags },
+      items: [{ id: "d1", type: "disease", name: "Гниль" }, { id: "d2", type: "disease", name: "Чума" }, { id: "d3", type: "disease", name: "Кашель" }],
+      getFlag: (_s, k) => target.flags["warhammer-dbc"][k], setFlag: async (_s, k, v) => { target.flags["warhammer-dbc"][k] = v; },
+      deleteEmbeddedDocuments: async (_t, ids) => deleted.push(...ids),
+      update: async d => { if ("system.wounds.value" in d) system.wounds.value = d["system.wounds.value"]; } };
+    return { target, deleted };
+  };
+  it("правило: Порог T−2×урон, исцеляется ⌈Провалы/2⌉", () => {
+    expect(cobaltThreshold(40, 5)).toBe(30);
+    expect([1, 2, 3, 4, 5].map(cobaltCures)).toEqual([1, 1, 2, 2, 3]);
+  });
+  it("провал на 3 — исцелены 2 болезни; Нургл — 6 непоглощаемых", async () => {
+    const { target, deleted } = setup({ nurgle: true });
+    globalThis.game.time = { worldTime: 0 };
+    captured.dice = [55];   // Порог 40−10=30, 55 → Провал 3
+    await cobaltFlameOnDamage("Item.cb", target, 5);
+    expect(deleted).toHaveLength(2);
+    expect(target.system.wounds.value).toBe(14);
+  });
+  it("успех — иммунитет 7 дней, ничего не исцелено", async () => {
+    const { target, deleted } = setup();
+    captured.dice = [10];
+    await cobaltFlameOnDamage("Item.cb", target, 5);
+    expect(deleted).toEqual([]);
+    expect(target.flags["warhammer-dbc"].cobaltImmuneUntil).toBe(7 * 86400);
+  });
+});

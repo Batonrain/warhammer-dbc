@@ -13,7 +13,8 @@ import { CROWN_OF_THORNS_KEY, CROWN_OF_THORNS_DAMAGE, crownOfThornsTriggers, FEN
          FLESH_OF_FLESH_FLAG, hasSoulForFleshOfFlesh, fleshOfFleshWeaveOn, BREAKWATER_KEY, BREAKWATER_FLAG, breakwaterAvailable,
          LABYRINTH_KEY, LABYRINTH_USES, labyrinthOutcome, weaveItemWithKey, RUNE_USES_FLAG, RUNE_BURNED_FLAG,
          SCAPEGOAT_KEY, SCAPEGOAT_FLAG, SCAPEGOAT_RANGE, scapegoatApplies, scapegoatPartnerUuid,
-         MIRROR_KEY, MIRROR_USED_FLAG, mirrorReady } from "../rules/runic-weave.mjs";
+         MIRROR_KEY, MIRROR_USED_FLAG, mirrorReady, weaveOnItem, COBALT_FLAME_KEY, COBALT_IMMUNE_FLAG, COBALT_IMMUNE_SECONDS,
+         COBALT_NURGLE_DAMAGE, cobaltThreshold, cobaltCures } from "../rules/runic-weave.mjs";
 
 /**
  * Корона Шипов: псайкер проиграл встречный тест на W носителю вязи —
@@ -298,4 +299,46 @@ export async function offerMirror(target, { label = "Психосила", caster
     <div class="roll-threshold" style="font-size:0.85em;">Следующее применение — через 9 дней.</div>
   </div>`, { sound: false });
   return true;
+}
+
+// ── Кобальтовое Пламя ───────────────────────────────────────────────────────
+
+/** Непоглощённый урон оружием с вязью по заражённому: тест T, исцеление болезней. */
+export async function cobaltFlameOnDamage(weaponUuid, target, net) {
+  if (!weaponUuid || !(Number(net) > 0)) return;
+  const diseases = [...(target?.items ?? [])].filter(i => i?.type === "disease");
+  if (!diseases.length) return;
+  const weapon = await fromUuid(weaponUuid).catch(() => null);
+  if (weapon?.type !== "weapon") return;
+  const { isItemActive } = await import("../apps/effects.mjs");
+  if (!weaveOnItem(weapon, COBALT_FLAME_KEY, isItemActive)) return;
+  const now = Number(game.time?.worldTime) || 0;
+  const { postTestCard } = await import("../helpers/test-card.mjs");
+  const title = `Кобальтовое Пламя — ${esc(target.name)}`;
+  if ((Number(target.getFlag?.("warhammer-dbc", COBALT_IMMUNE_FLAG)) || 0) > now) {
+    await postTestCard(target, { title, lines: [`<div class="roll-threshold">Цель недавно прошла тест — иммунитет к вязи ещё действует.</div>`] }, { sound: false });
+    return;
+  }
+  const thr = cobaltThreshold(target.system?.characteristics?.t?.total, net);
+  const roll = await new Roll("1d100").evaluate();
+  const { testOutcome } = await import("../rules/roll-outcome.mjs");
+  const out = testOutcome(roll.total, thr);
+  const lines = [`Тест T−${2 * net} (<b>${thr}</b>): <b>${roll.total}</b> — ${out.success ? `Успех: иммунитет к вязи на 7 дней` : `Провал (${out.deg})`}.`];
+  if (out.success) {
+    await target.setFlag("warhammer-dbc", COBALT_IMMUNE_FLAG, now + COBALT_IMMUNE_SECONDS);
+  } else {
+    const pool = [...diseases];
+    const cured = [];
+    for (let i = 0; i < cobaltCures(out.deg) && pool.length; i++) cured.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    if (cured.length) await target.deleteEmbeddedDocuments("Item", cured.map(d => d.id));
+    lines.push(`Исцелено болезней: <b>${cured.map(d => esc(d.name)).join(", ") || "—"}</b>.`);
+    const nurgle = String(target.system?.allegiance || target.system?.patronGod || "") === "nurgle";
+    if (nurgle && cured.length) {
+      const { applyWoundLoss } = await import("../rules/wounds.mjs");
+      const dmg = COBALT_NURGLE_DAMAGE * cured.length;
+      const res = await applyWoundLoss(target, dmg);
+      lines.push(`Покровительство Нургла: <b>${dmg}</b> непоглощаемого E Dmg (Раны ${res.currentWounds} → ${res.newWounds}).`);
+    }
+  }
+  await postTestCard(target, { title, lines: lines.map(l => `<div class="roll-threshold">${l}</div>`) }, { rolls: [roll] });
 }

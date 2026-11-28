@@ -227,15 +227,18 @@ export const CURSE_FOCUS_SYMPATHY_KEYS = ["vitalOrgan", "organ", "freshFocus"];
 export const hasSoulForFleshOfFlesh = actor => !!actor && !["daemon", "demonPrince", "vehicle"].includes(actor.type)
   && !actor.system?.isDaemon;
 
-/** Действующая вязь «Плоть от Плоти» на этом оружии (на том же акторе). */
-export function fleshOfFleshWeaveOn(weapon, isActive) {
-  const owner = weapon?.parent;
+/** Действующая вязь с этим ключом, нанесённая на этот предмет (оружие) того же актора. */
+export function weaveOnItem(host, key, isActive) {
+  const owner = host?.parent;
   if (!owner) return null;
-  return [...(owner.items ?? [])].find(i => i?.type === "runicWeave" && i.system?.installedOn === weapon.id
+  return [...(owner.items ?? [])].find(i => i?.type === "runicWeave" && i.system?.installedOn === host.id
     && !isRuneBurnedOut(i) && isActive(i)
     && (i.flags?.[NS]?.mechanics ?? []).some(g => (g?.entries ?? [])
-      .some(e => e?.kind === "capability" && e.capabilityKey === FLESH_OF_FLESH_KEY))) ?? null;
+      .some(e => e?.kind === "capability" && e.capabilityKey === key))) ?? null;
 }
+
+/** Действующая вязь «Плоть от Плоти» на этом оружии (на том же акторе). */
+export const fleshOfFleshWeaveOn = (weapon, isActive) => weaveOnItem(weapon, FLESH_OF_FLESH_KEY, isActive);
 
 /**
  * Оружие ритуалиста, для которого цель Проклятия — последняя раненая им душа.
@@ -313,3 +316,20 @@ export const MIRROR_COOLDOWN = 9 * 86400;
 export function mirrorReady(usedAt, now) {
   return usedAt == null || usedAt === "" || Number(now) - Number(usedAt) >= MIRROR_COOLDOWN;
 }
+
+// ── Кобальтовое Пламя (стр. 434, core-9) ─────────────────────────────────────
+// «Если это оружие наносит непоглощённый урон по существу, заражённому любой
+// болезнью, то должно пройти тест T–(2 за каждый 1 непоглощённого урона) и за
+// каждый нечётный Провал (1, 3, 5, 7…) исцеляется от одной случайной болезни.
+// Если цель имела покровительство Нургла, она получает 3 непоглощаемого E Dmg за
+// каждую исцелённую болезнь. Если цель проходит свой тест T, она получает
+// иммунитет к эффекту вязи на 7 дней». Читает combat/damage.mjs.
+export const COBALT_FLAME_KEY = "runicWeave.cobaltFlame";
+export const COBALT_IMMUNE_FLAG = "cobaltImmuneUntil";
+export const COBALT_IMMUNE_SECONDS = 7 * 86400;
+export const COBALT_NURGLE_DAMAGE = 3;
+
+/** Порог теста T цели: T − 2×непоглощённый урон. */
+export const cobaltThreshold = (tTotal, net) => (Number(tTotal) || 0) - 2 * Math.max(0, Number(net) || 0);
+/** Сколько болезней исцеляется: нечётные Провалы 1, 3, 5… — ⌈Провалы/2⌉. */
+export const cobaltCures = dof => Math.ceil(Math.max(0, Number(dof) || 0) / 2);

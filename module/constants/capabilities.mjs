@@ -7923,9 +7923,9 @@ export const CAPABILITIES = {
     reader: "module/rules/character.mjs — prepareCharacterDerived(), sustainedCost −1 перед currentRating"
   },
   "runicWeave.cobaltFlame": {
-    label: "Непоглощённый урон по заражённому — тест T на исцеление болезни, урон Нурглову покровительствуемому — предметы типа disease не имеют тестовой функции лечения (чистый текстовый StringField), не автоматизировано",
+    label: "Оружие с вязью нанесло непоглощённый урон цели с болезнями (предметы типа «Болезнь»): тест T−2×урон; за каждый нечётный Провал удаляется одна случайная болезнь, у Нургла — ещё 3 непоглощаемого E за каждую; Успех — иммунитет к вязи на 7 дней",
     source: "Руническая Вязь «Кобальтовое Пламя» (Core, стр. 434)",
-    reader: ""
+    reader: "module/combat/runic-weaves.mjs::cobaltFlameOnDamage (module/rules/runic-weave.mjs::cobaltThreshold/cobaltCures) ← module/combat/damage.mjs (непоглощённый урон оружием) — core-9"
   },
   "runicWeave.brand": {
     label: "Рана от оружия считается личной руной для Пути Силы Нечестивые Символы — требование «своя руна» у Нечестивых Символов не проверяется кодом (текстовое поле), не автоматизировано",
