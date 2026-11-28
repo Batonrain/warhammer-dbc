@@ -6293,6 +6293,9 @@ function _attachFateContextMenu(message, html) {
       // wdbc-j3yf) — «в начале своего Хода», отдельно от Кровотечения/
       // Горения выше (у тех книга явно говорит «в конце»).
       await processConditionTurnStart(nextCombatant.actor);
+      // Пробуждение за Очко Бесчестия (core-10 п.4): в начале следующего своего Хода — в сознании.
+      { const { processAwakenTurnStart } = await import("./combat/infamy-speed-awaken.mjs");
+        await processAwakenTurnStart(nextCombatant.actor, combat); }
       // Ярость (Frenzy): тест W+0 на сохранение поддержания психосил и напоминание «двигаться к
       // ближайшему видимому противнику» (combat/rage-behavior.mjs); после resetActionEconomy —
       // метка «попытка выхода была» уже снята.

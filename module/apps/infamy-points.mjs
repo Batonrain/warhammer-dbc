@@ -383,6 +383,14 @@ export async function spendInfamy(actor, key, { godKey, ipFullPath, ipMax, meta,
     upd["system.wounds.value"] = Math.min(wmax, val + healed);
     if (clearNeg) upd["system.wounds.critical"] = 0;
     lines.push(`Исцеление: восстановлено <b>${healed}</b> Ран${clearNeg ? ", сняты Отрицательные Раны" : ""}.`);
+  } else if (key === "speed") {
+    // Скорость (Cor 60+, стр. 438, core-10 п.4): кубик Инициативы = 10.
+    const { applyInfamySpeed } = await import("../combat/infamy-speed-awaken.mjs");
+    lines.push(await applyInfamySpeed(actor));
+  } else if (key === "awaken") {
+    // Пробуждение (Cor 60+): метка, снимает «без сознания» в начале следующего Хода.
+    const { applyInfamyAwaken } = await import("../combat/infamy-speed-awaken.mjs");
+    lines.push(await applyInfamyAwaken(actor));
   } else if (key === "recover") {
     for (const k of ["stunned", "dazed", "shocked"]) Object.assign(upd, conditionRemoveFields(k));
     lines.push("Приход в себя: снято Оглушение / Ступор / Шок.");
