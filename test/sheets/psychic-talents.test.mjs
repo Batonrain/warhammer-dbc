@@ -505,3 +505,17 @@ describe("Письмена Крови и Бурлящий Поток (рунич
     expect(chatText()).toContain("Бурлящий Поток");
   });
 });
+
+describe("Энунциация: манифестация без теста (core-9, решение Сергея 28.11)", () => {
+  it("провальный бросок не мешает: успех с заданными Успехами, эPR фразы, Феномена нет", async () => {
+    const { enunciationManifestOpts } = await import("../../module/rules/enunciation.mjs");
+    const p = power();
+    p.flags = { "warhammer-dbc": { enunciation: { epr: 7, successes: 4, sourceName: "Взор Варпа" } } };
+    captured.dice = [99];   // дубль 99 — в обычном режиме был бы Феномен и провал
+    await cast(actor([], { psyker: { rating: 0, currentRating: 0 } }), p, enunciationManifestOpts(p));
+    const text = chatText();
+    expect(text).toContain("Энунциация: без теста");
+    expect(text).toContain("эPR <b>7</b>");
+    expect(phenMods()).toEqual([]);
+  });
+});

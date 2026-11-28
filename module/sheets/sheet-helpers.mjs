@@ -1,6 +1,7 @@
 // module/sheets/sheet-helpers.mjs
 
 import { CHARACTERISTICS, APTITUDES }   from "../constants/characteristics.mjs";
+import { isEnunciation, enunciationQualifies, enunciationRow, hasEnunciationTalent } from "../rules/enunciation.mjs";
 import { isDendriteShield, hasTestudo } from "../rules/testudo.mjs";
 import { hasJuryRigging, juryRiggedOriginal } from "../rules/jury-rigging.mjs";
 import { severityTestMod, severityNote } from "../rules/disorder-severity.mjs";
@@ -1360,7 +1361,12 @@ function buildGetDataUncached(actor) {
   const _inCombat = !!game.combat?.started;
   // Рана в Реальности (пачка I2): «бесплатно» у поддерживаемой силы — только носителям Таланта.
   const _wound = hasWoundInReality(actor) ? woundSustainSplit(actor) : null;
-  context.psyPowers = allItems.filter(i => i.type === "psychicPower").map(i => {
+  // Энунция (core-9, решение Сергея 28.11): свой раздел вкладки МИСТИКА —
+  // шаблоны психосил с зафиксированными числами, в общий список сил не идут.
+  const _enunGate = enunciationQualifies(actor, hasEnunciationTalent);
+  context.enunciations = allItems.filter(isEnunciation).map(i => enunciationRow(actor, i, _enunGate));
+  context.enunciationGate = { ok: !!_enunGate, label: _enunGate?.label ?? "" };
+  context.psyPowers = allItems.filter(i => i.type === "psychicPower" && !isEnunciation(i)).map(i => {
     const s = i.system;
     // Порог считаем только для тестов по характеристике (не Порча/Псинаука-навык).
     const stdChar = (s.testChar && s.testChar !== "cor" && s.testChar !== "psyniscience") ? s.testChar : null;

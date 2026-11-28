@@ -19,6 +19,7 @@ import { SKILLS_DEF } from "../../constants/skills.mjs";
 import { DAMAGE_TYPES } from "../../constants/items.mjs";
 import { hasRuleFlag } from "../../rules/flags.mjs";
 import { owlFeatherBonus, OWL_FEATHER_BONUS, churningStreamPhenomena } from "../../rules/runic-weave.mjs";
+import { isEnunciation } from "../../rules/enunciation.mjs";
 import { applyBloodScript, churningStreamNear, labyrinthButtonsHtml, blackTongueButtonsHtml } from "../../combat/runic-weaves.mjs";
 import { isPossessedByParasite } from "../../rules/parasite-trait.mjs";
 import { isMentalActionBlocked, itemHasName } from "../../rules/predicates.mjs";
@@ -228,6 +229,8 @@ export function pathAvailable(actor, path) {
 }
 
 export function showManifestDialog(actor, item, extraOpts = {}) {
+  // Энунциация (core-9) не манифестируется окном: её «произносят» без теста (combat/enunciation.mjs).
+  if (isEnunciation(item)) return import("../../combat/enunciation.mjs").then(m => m.speakEnunciation(item));
   // Духовное Иссушение (Варп-Прорыв, книга стр. 292): час без манифестаций (combat/psy-phen-fx.mjs).
   if (noManifestBlocks(actor)) {
     ui.notifications.warn(`«${item.name}»: Духовное Иссушение — псайкер не может манифестировать психосилы в течение часа.`);
@@ -832,7 +835,9 @@ export function wirePsyManifestPreview(html, m) {
 export const SUSTAIN_PHEN_MOD = 10;
 /** Поддерживает ли актор какую-то психосилу, кроме `item`. */
 export function actorSustainsOtherPower(actor, item) {
-  return [...(actor?.items ?? [])].some(i => i?.type === "psychicPower" && i.system?.isSustained && i !== item && (i.id == null || i.id !== item?.id));
+  // Энунциации (core-9) «не влияют на tPR и феномены пользователя» — не в счёт.
+  return [...(actor?.items ?? [])].some(i => i?.type === "psychicPower" && i.system?.isSustained && !isEnunciation(i)
+    && i !== item && (i.id == null || i.id !== item?.id));
 }
 
 export async function executePsychotest(actor, item, opts) {
@@ -900,12 +905,13 @@ export async function executePsychotest(actor, item, opts) {
   const prCeiling = manifestPrCeiling(actor, item, { combatId: isEncounterActive() ? game.combat.id : null });
   // тPR 0 (всё ушло на поддержание): «не может манифестировать новые психосилы» (стр. 289) —
   // кроме Психического Возрождения. Переброс уже манифестированной силы не останавливается.
-  if (!opts.warpGifted && !opts.reroll && Number(psy.rating) > 0 && prCeiling.max <= 0 && !prCeiling.canResurge) {
+  // Энунциация (core-9) идёт не от Пси-Рейтинга: эPR фразы задан, тPR не нужен.
+  if (!opts.enunciation && !opts.warpGifted && !opts.reroll && Number(psy.rating) > 0 && prCeiling.max <= 0 && !prCeiling.canResurge) {
     ui.notifications.warn(`⚠️ ${actor.name}: тPR = 0 — все PR уходят на поддержание, новые психосилы манифестировать нельзя.`);
     return;
   }
   let resurgenceLine = "";
-  if (!opts.warpGifted && prCeiling.canResurge && (opts.mPR || 0) > prCeiling.max) {
+  if (!opts.enunciation && !opts.warpGifted && prCeiling.canResurge && (opts.mPR || 0) > prCeiling.max) {
     const paid = opts.reroll || await spendCapabilityCost(actor, { pool: "infamy", amount: 1 }, "Психическое Возрождение");
     if (!paid) return;
     // Метка «до начала следующего Хода» гасится началом Хода В БОЮ; вне боя её
@@ -1050,6 +1056,11 @@ export async function executePsychotest(actor, item, opts) {
   }
   // Элитные архетипы: Пламя Сердца / Мощь Переполняет (эPR), Чародейский Посох (Порог).
   ePR = await eliteManifestEpr(actor, item, opts, ePR, talentLines);
+  // Энунциация (core-9): эPR жёстко задан фразой — Пути, Таланты и режим его не двигают.
+  if (opts.enunciation) {
+    ePR = opts.enunciation.epr;
+    talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;">Энунциация: без теста — <b>${opts.enunciation.deg}</b> Успех(ов), эPR <b>${ePR}</b>; Феноменов нет, действие не тратится, поддержание не стоит tPR.</div>`);
+  }
   const eprTest = ePR + (spiteChoice === "test" ? PSYCHIC_SPITE_BONUS : 0);
   const conduitRolls = [];
   if (opts.conduit && hasWarpConduit(actor)) {
@@ -1234,6 +1245,8 @@ export async function executePsychotest(actor, item, opts) {
   }
   // Варп-Танцор (Чернокнижник): второй бросок A, берётся худший.
   ({ success, deg } = await eliteManifestRoll(actor, item, opts, { success, deg, rv, threshold, charVal }, talentLines, allRolls));
+  // Энунциация (core-9): «не требует никакого теста» — Успехи заданы фразой.
+  if (opts.enunciation) { success = true; deg = Math.max(1, Number(opts.enunciation.deg) || 1); }
 
   // Телесная Конверсия (книга стр. 291): только после успеха — +T.b Успехов и 1d10 урона в T.
   // Дубль Феномена решается по самому броску — добавленные Успехи на него не влияют.
@@ -1288,6 +1301,8 @@ export async function executePsychotest(actor, item, opts) {
   }
   // Одарённый Варпом (rules/warp-gifted.mjs): «не вызывает Феноменов или Прорывов».
   if (opts.warpGifted) phenomena = false;
+  // Энунциация (core-9): Феноменов не вызывает.
+  if (opts.enunciation) phenomena = false;
   // Жертва: Феномен/Прорыв не в Усиленном режиме игнорируется — тело жертвы рассыпается пеплом.
   if (opts.path === "sacrifice" && phenomena && sacrificeIgnoresPhenomena(opts.mode)) {
     phenomena = false;
@@ -2013,6 +2028,21 @@ export async function activateNavigatorPower(actor, item) {
 }
 
 export function activatePsychicListeners(html, actor, { rollSkill, resolveSoulBurn } = {}) {
+  // ── Энунция (core-9): раздел вкладки МИСТИКА, вёрстка — роль UI ──────────
+  // Контракт шаблона: [data-action="enunciation-create"] — окно «Создать
+  // Энунциацию»; [data-action="enunciation-speak"][data-item-id] — «Произнести».
+  html.find('[data-action="enunciation-create"]').click(async ev => {
+    ev.preventDefault();
+    const { promptCreateEnunciation } = await import("../../combat/enunciation.mjs");
+    await promptCreateEnunciation(actor);
+  });
+  html.find('[data-action="enunciation-speak"]').click(async ev => {
+    ev.preventDefault();
+    const item = actor.items.get(ev.currentTarget.dataset.itemId);
+    if (!item) return;
+    const { speakEnunciation } = await import("../../combat/enunciation.mjs");
+    await speakEnunciation(item);
+  });
   // ── Силы навигатора (вкладка НАВ) ──────────────────────────────────────
   html.find(".nav-add-btn").click(async ev => {
     ev.preventDefault();
