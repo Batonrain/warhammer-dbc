@@ -62,7 +62,12 @@ export function mutationPool(type, god, roll1, roll2, infB, failed, freeChoice =
  * Провал закрывает и диапазон сдвига, и второй бросок Неделимых — тогда
  * достижима только запись под самим броском.
  */
-export async function rollMutationOrGift(actor) {
+/**
+ * @param {object} [opts]
+ * @param {boolean} [opts.failed]  Порча «от Провала» (Чудесное Спасение, гнев Богов, Чистые —
+ *   core-10 п.5–6): галочка в окне стоит заранее.
+ */
+export async function rollMutationOrGift(actor, { failed: failedPreset = false } = {}) {
   // «Не получает физических мутаций» (Серый Человек, wdbc-gzuf) — таблица
   // «Общие мутации» недоступна, только Дары Богов. Второй бросок Неделимого
   // тоже не нужен: mutationPool() читает roll2 только для type:"mutation".
@@ -107,7 +112,7 @@ export async function rollMutationOrGift(actor) {
       <div class="atk-dlg-row"><label>Бросок:</label><span><b>${rollsLabel}</b></span></div>
       <div class="atk-dlg-row">
         <label title="Мутация от Порчи за Провал не даёт ни сдвига ±Inf.b (${infB}), ни второго броска Неделимым — достижима только запись под самим броском">От Порчи за Провал:</label>
-        <input type="checkbox" id="mg-fail"/>
+        <input type="checkbox" id="mg-fail" ${failedPreset ? "checked" : ""}/>
       </div>
       ${rubric ? `<div class="atk-dlg-row" id="mg-rubric-row"><label title="Рубрика Аримана: если мутация не нравится, пройти тест W−30 и выбрать любую из всей таблицы">Рубрика Аримана:</label>
         <button type="button" id="mg-rubric-test">Тест W−30 — выбрать мутацию</button></div>` : ""}

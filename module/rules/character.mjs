@@ -35,6 +35,7 @@ import { computePathPassives } from "../constants/aeldari-paths.mjs";
 import { manifestProfile } from "../constants/possession.mjs";
 import { vitalCharMods, vitalEffectiveStage, VITAL_TIME_FIELD } from "../constants/vitals.mjs";
 import { raceMatches } from "./race.mjs";
+import { thresholdTable } from "./corruption-thresholds.mjs";
 import { subraceEntries } from "../apps/race-library.mjs";
 import { isFeatureEnabled } from "../constants/features.mjs";
 import { HOMEWORLD_BY_KEY } from "../constants/homeworlds.mjs";
@@ -102,23 +103,18 @@ function characteristicMechContrib(actor, charKey) {
 
 // Пороги Мутации (корбук, VII. БЕСЧЕСТИЕ И ПОРЧА, стр. 440-441): при
 // достижении каждого порога персонаж бросает по таблице Мутаций/Даров.
-// Пороги зависят от расы — у Людей 5 порогов, у Астартес только 4 (пятого
-// нет, они мутируют раньше и резче). «Механикум» (люди с Имплантами
-// Механикум) в книге — свой промежуточный вариант, но в системе нет
-// надёжного способа отличить их от обычных Людей (не расовый признак, а
-// произвольный набор имплантов) — считаются по человеческой таблице, это
-// заведомое упрощение (wdbc-2l2x). Лоялисты-Астартес игнорируют первые 2
-// порога и начинают тестировать только с Cor 60 — учтено через
-// system.alignment==="loyalist".
-const MUTATION_THRESHOLDS_HUMAN    = [10, 20, 40, 60, 80];
-const MUTATION_THRESHOLDS_ASTARTES = [10, 30, 60, 90];
+// Таблицы — rules/corruption-thresholds.mjs: Люди 10/20/40/60/80, Механикум
+// (с Имплантами Механикум — opts.mechanicus, rules/archmagos-talents.mjs::
+// hasMechanicusImplants, core-10 п.5) 10/30/50/70/90, Астартес 10/30/60/90.
+// Лоялисты-Астартес игнорируют первые 2 порога и начинают тестировать только
+// с Cor 60 — учтено через system.alignment==="loyalist".
 
 /**
  * Ближайший непройденный Порог Мутации, или null, если все уже пройдены (Cor 100 — не мутация, а Возвышение/Отродье).
  * opts.asAstartes — возможность mutations.asAstartes актора (Крепкий как Камень
  * Сквата, rules/squat-traits.mjs); спрашивает вызывающий: здесь только system.
  */
-export function nextMutationThreshold(system, { asAstartes: byCapability = false } = {}) {
+export function nextMutationThreshold(system, { asAstartes: byCapability = false, mechanicus = false } = {}) {
   const cor = Number(system?.corruption?.value) || 0;
   // Затупленный «получает мутации как Космодесантник, а не человек» — флаг
   // субрасы mutationsAsAstartes; Зверолюд — Черта «Пасынки Богов»
@@ -126,7 +122,7 @@ export function nextMutationThreshold(system, { asAstartes: byCapability = false
   // Астартес: она про их геносемя, не про таблицу.
   const astartes = raceMatches(system, "astartes");
   const asAstartes = astartes || byCapability || !!subraceEntries()[system?.subrace || ""]?.mutationsAsAstartes;
-  let table = asAstartes ? MUTATION_THRESHOLDS_ASTARTES : MUTATION_THRESHOLDS_HUMAN;
+  let table = thresholdTable({ astartes: asAstartes, mechanicus });
   if (astartes && system?.alignment === "loyalist") {
     table = table.filter(t => t >= 60);
   }

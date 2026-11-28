@@ -2303,6 +2303,17 @@ export function registerHooks() {
         });
       });
     }
+    // Пороги Порчи и Cor 100 (core-10 п.5–7): кнопки карточек.
+    for (const [sel, kind] of [[".wh-cor-mutation-btn", "mutation"], [".wh-pure-test-btn", "pure"], [".wh-cor-brink-btn", "brink"],
+                               [".wh-cor-ascend-btn", "ascend"], [".wh-cor-turn-btn", "turn"]]) {
+      html.querySelectorAll(sel).forEach(b => b.addEventListener("click", async ev => {
+        ev.preventDefault();
+        const el = ev.currentTarget;
+        const actor = await fromUuid(el.dataset.actorUuid).catch(() => null);
+        const { handleCorruptionButton } = await import("./combat/corruption-thresholds.mjs");
+        if (await handleCorruptionButton(kind, actor, el.dataset)) el.disabled = true;
+      }));
+    }
     html.querySelectorAll(".wh-warplock-btn").forEach(btn => {
       if (cardOnceUsed(message, WARP_LOCK_CARD_FLAG)) btn.disabled = true;
       btn.addEventListener("click", async ev => {
@@ -5883,6 +5894,21 @@ function _attachFateContextMenu(message, html) {
     }
   });
   // Культивация (Мейстер): пациент теряет Аблативные Раны Вируса Жизни — +1 Культивации, вклад сжимается.
+  // Пороги Порчи, Cor 100 и «на грани» (core-10 п.5–7, combat/corruption-thresholds.mjs):
+  // запомнить Порчу и Бесчестие ДО правки; обработать после — только у клиента,
+  // внёсшего правку (одна карточка на правку, без дублей у других клиентов).
+  Hooks.on("preUpdateActor", (actor, changes, options) => {
+    if (!actor?.system?.corruption) return;
+    const flat = Object.keys(foundry.utils.flattenObject(changes ?? {}));
+    if (!flat.some(k => k.startsWith("system.corruption") || k.startsWith("system.characteristics.inf"))) return;
+    options.whCorBefore = { cor: Number(actor.system.corruption?.value) || 0,
+      inf: Number(actor.system.characteristics?.inf?.total) || 0 };
+  });
+  Hooks.on("updateActor", async (actor, changes, options, userId) => {
+    if (userId !== game.user?.id || !options?.whCorBefore) return;
+    const { onCorruptionUpdate, CORRUPTION_FROM_FAILURE_OPTION } = await import("./combat/corruption-thresholds.mjs");
+    await onCorruptionUpdate(actor, options.whCorBefore, { fromFailure: !!options[CORRUPTION_FROM_FAILURE_OPTION] });
+  });
   Hooks.on("preUpdateActor", (actor, changes, options) => {
     const next = changes?.system?.wounds?.ablative ?? changes?.["system.wounds.ablative"];
     if (next === undefined || options?.lifeVirusSwap) return;

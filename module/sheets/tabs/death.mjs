@@ -294,7 +294,9 @@ async function _resolveFateSave(actor, kind, cfg, { eternalWarrior = null, confi
   }
   if (ended.length) lines.push(`Прекращено: ${ended.map(k => CONDITION_LABELS[k] || k).join(", ")}.`);
 
-  await actor.update(updates);
+  // Порча от «избегания верной смерти» — «от Провала» (стр. 440, core-10 п.5): окно мутации на пороге
+  // откроется с этой галочкой (combat/corruption-thresholds.mjs).
+  await actor.update(updates, { whCorruptionFromFailure: true });
 
   lines.push(`<span class="roll-success">Успех — персонаж жив. Кардиомонитор перезапущен.</span>`);
   if (kind === "divine") {

@@ -1,0 +1,113 @@
+// test/rules/corruption-thresholds.test.mjs
+// core-10 п.5–8 (стр. 439–441): пороги мутации, Чистые, Cor 100, «на грани», Насыщение.
+
+import "../support/foundry-stub.mjs";
+import { captured, resetCaptured } from "../support/foundry-stub.mjs";
+import { describe, it, expect, beforeEach } from "vitest";
+import {
+  thresholdTable, newlyCrossed, passedAfter, corruptionSaturated, cor100Outcome, brinkUpdate, pureResisted, MUTATION_THRESHOLDS
+} from "../../module/rules/corruption-thresholds.mjs";
+import { onCorruptionUpdate, actorThresholdTable } from "../../module/combat/corruption-thresholds.mjs";
+
+describe("пороги мутации", () => {
+  it("таблицы книги: Человек, Механикум, Десантник", () => {
+    expect(thresholdTable({})).toEqual([10, 20, 40, 60, 80]);
+    expect(thresholdTable({ mechanicus: true })).toEqual([10, 30, 50, 70, 90]);
+    expect(thresholdTable({ astartes: true, mechanicus: true })).toEqual(MUTATION_THRESHOLDS.astartes);
+  });
+  it("18 → 22 пересекает 20; падение и повторный рост — уже пройден", () => {
+    const t = thresholdTable({});
+    expect(newlyCrossed(18, 22, t, null)).toEqual([20]);
+    const passed = passedAfter(18, t, null, [20]);
+    expect(passed).toEqual([10, 20]);
+    expect(newlyCrossed(18, 22, t, passed)).toEqual([]);
+    expect(newlyCrossed(5, 45, t, [])).toEqual([10, 20, 40]);
+    expect(newlyCrossed(30, 25, t, [])).toEqual([]);
+  });
+  it("Механикум: 20 — не порог, 30 — порог", () => {
+    const t = thresholdTable({ mechanicus: true });
+    expect(newlyCrossed(15, 20, t, null)).toEqual([]);
+    expect(newlyCrossed(25, 30, t, null)).toEqual([30]);
+  });
+});
+
+describe("Насыщение, Cor 100, Чистые", () => {
+  it("Cor 92: Феномен, Прорыв, Отвращение, Одержимость — без Порчи; лоялисту и прочим источникам — есть", () => {
+    for (const source of ["phenomenon", "peril", "aversion", "possession"]) expect(corruptionSaturated({ cor: 92, source })).toBe(true);
+    expect(corruptionSaturated({ cor: 89, source: "peril" })).toBe(false);
+    expect(corruptionSaturated({ cor: 95, source: "ritualCost" })).toBe(false);
+    expect(corruptionSaturated({ cor: 95, source: "peril", alignment: "loyalist" })).toBe(false);
+  });
+  it("Cor 100: Inf 80 — Отродье, Inf 100 — на усмотрение Мастера, лоялист — отдельно", () => {
+    expect(cor100Outcome({ inf: 80 })).toBe("spawn");
+    expect(cor100Outcome({ inf: 100 })).toBe("brink");
+    expect(cor100Outcome({ alignment: "loyalist", inf: 120 })).toBe("loyalist");
+  });
+  it("на грани: Cor ниже 100 — спасён (даже если Inf упал), Inf ниже 100 — Отродье", () => {
+    expect(brinkUpdate({ cor: 98, inf: 95 })).toBe("saved");
+    expect(brinkUpdate({ cor: 100, inf: 95 })).toBe("spawn");
+    expect(brinkUpdate({ cor: 100, inf: 110 })).toBeNull();
+  });
+  it("Чистые: хотя бы один Успех из двух — мутации нет", () => {
+    expect(pureResisted([{ success: false }, { success: true }])).toBe(true);
+    expect(pureResisted([{ success: false }, { success: false }])).toBe(false);
+  });
+});
+
+describe("правка Порчи → карточки", () => {
+  beforeEach(() => resetCaptured());
+  const actor = ({ cor, inf = 30, alignment = "heretic", race = "human", flags = {}, items = [] }) => {
+    const a = { uuid: "Actor.c", name: "Культист", type: "character", isOwner: true, items, flags: { "warhammer-dbc": { ...flags } },
+      system: { race, alignment, corruption: { value: cor }, characteristics: { inf: { total: inf } } },
+      getFlag: (_s, k) => a.flags["warhammer-dbc"][k], setFlag: async (_s, k, v) => { a.flags["warhammer-dbc"][k] = v; },
+      unsetFlag: async (_s, k) => { delete a.flags["warhammer-dbc"][k]; } };
+    return a;
+  };
+  it("порог 20 пройден — кнопка «Бросить мутацию»; от Провала — с меткой", async () => {
+    const a = actor({ cor: 22 });
+    await onCorruptionUpdate(a, { cor: 18, inf: 30 }, { fromFailure: true });
+    const c = captured.chat.at(-1).content;
+    expect(c).toContain("wh-cor-mutation-btn");
+    expect(c).toContain('data-failed="1"');
+    expect(a.flags["warhammer-dbc"].mutationThresholdsPassed).toEqual([10, 20]);
+    resetCaptured();
+    a.system.corruption.value = 22;
+    await onCorruptionUpdate(a, { cor: 18, inf: 30 });
+    expect(captured.chat).toEqual([]);
+  });
+  it("лоялист — кнопка тестов Чистых, а не мутации", async () => {
+    await onCorruptionUpdate(actor({ cor: 12, alignment: "loyalist" }), { cor: 8, inf: 30 });
+    expect(captured.chat.at(-1).content).toContain("wh-pure-test-btn");
+  });
+  it("Cor 100 при Inf 80 — Отродье; при Inf 110 — кнопки «Возвысить» и «на грани»", async () => {
+    await onCorruptionUpdate(actor({ cor: 100, inf: 80, flags: { mutationThresholdsPassed: [10, 20, 40, 60, 80] } }), { cor: 95, inf: 80 });
+    expect(captured.chat.at(-1).content).toContain("Отродье");
+    resetCaptured();
+    await onCorruptionUpdate(actor({ cor: 100, inf: 110, flags: { mutationThresholdsPassed: [10, 20, 40, 60, 80] } }), { cor: 95, inf: 110 });
+    expect(captured.chat.at(-1).content).toContain("wh-cor-brink-btn");
+  });
+  it("на грани: Inf упал до 95 — карточка Отродья и флаг снят", async () => {
+    const a = actor({ cor: 100, inf: 95, flags: { ascensionPending: true } });
+    await onCorruptionUpdate(a, { cor: 100, inf: 110 });
+    expect(captured.chat.at(-1).content).toContain("Отродье");
+    expect(a.flags["warhammer-dbc"].ascensionPending).toBeUndefined();
+  });
+  it("таблица актора: Механикум с имплантом", () => {
+    const a = actor({ cor: 0, items: [{ type: "implant", system: { category: "mechanicus" } }] });
+    expect(actorThresholdTable(a)).toEqual([10, 30, 50, 70, 90]);
+  });
+});
+
+describe("Насыщение в кнопках Порчи Феномена/Прорыва/Отвращения", () => {
+  beforeEach(() => resetCaptured());
+  it("Cor 92: кнопка Порчи Феномена ничего не прибавляет и говорит об этом", async () => {
+    const { runPhenFx, phenFxFor } = await import("../../module/combat/psy-phen-fx.mjs");
+    const ups = [];
+    const psy = { uuid: "Actor.p", name: "Псайкер", system: { alignment: "heretic", corruption: { value: 92 } }, update: async d => ups.push(d) };
+    const [fx] = phenFxFor("Демоническая Маска");
+    expect(fx.satSource).toBe("phenomenon");
+    await runPhenFx(fx, psy);
+    expect(ups).toEqual([]);
+    expect(captured.chat.at(-1).content).toContain("Насыщение");
+  });
+});
