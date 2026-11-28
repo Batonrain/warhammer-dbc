@@ -28,10 +28,11 @@ import { RITUAL_TYPES, TEST_CHARS, RITUAL_SUMMON_MODS, CURSE_FAMILIARITY, CURSE_
          NUMEROLOGY, SUMMON_FORMS, buildRitualSkills, applyRitualItem } from "../constants/rituals.mjs";
 import { ritualThreshold, castRitual, psykerMaxBonus, rollWarpAversion } from "./ritual-cast.mjs";
 import { phenFxHtml } from "../combat/psy-phen-fx.mjs";
+import { bindDemonIntoWeapon } from "./demon-weapon-forge.mjs";
 import { TAROT_DECK, SUITS, SUIT_HINTS, TAROT_SPREADS, TAROT_GUIDE,
          cardByN, cardTitle, cardSuitLine, cardImgSrc } from "../constants/tarot.mjs";
 import { DW_GODS, DW_GODS_MAP, DEMON_INF_FORMULAS, VESSEL_RESONANCE, VESSEL_RESONANCE_GROUPS, vesselResonanceTotal,
-         DEMON_WEAPON_COMMON, propsFromRow, addFlatDamage } from "../constants/demon-weapon.mjs";
+         DEMON_WEAPON_COMMON } from "../constants/demon-weapon.mjs";
 import { MOUNT_POSSESSION_COMMON, mountRitualMods, rollMountProperty, possessionFlags }
   from "../constants/mount-possession.mjs";
 import { MOUNT_ACTOR_TYPES, isPossessed } from "../rules/mount.mjs";
@@ -690,62 +691,10 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     const last = defileRitualFor(this._defileLastSuccess, D.weaponUuid);
     if (last?.failed) { ui.notifications?.warn("Ритуал Создания провален — Сосуд уничтожен, осквернять нечего."); return; }
     const binding = defileBinding(D.binding, last?.dos);
-    const count = Math.max(1, wb - binding);
-    const godMeta = DW_GODS_MAP[D.god] || DW_GODS_MAP.undivided;
 
-    // Генерация N свойств (core-8 п.3.1): таблицу каждого броска выбирает
-    // создатель (хотя бы одно — по таблице Бога демона), повторы
-    // перебрасываются, один бросок можно сдвинуть на ±Inf демона.
-    const { generateDemonProperties } = await import("./demon-weapon-forge.mjs");
-    const generated = await generateDemonProperties({ count, god: D.god || "undivided", demonInf: Number(D.demonInf) || 0 });
-    if (!generated) return;
-
-    // Снимок исходного состояния — для корректного возврата при освобождении демона.
-    const preProps  = foundry.utils.deepClone(item.system.weaponProps || []);
-    const preDamage = item.system.damage || "";
-    const prePen    = Number(item.system.penetration) || 0;
-    const preKeys   = new Set(preProps.map(p => p.key));
-
-    // Свойства оружия: базовые демон-свойства + сгенерированные prop'ы (авто).
-    let props = foundry.utils.deepClone(preProps);
-    const addProp = (p) => { if (!p?.key) return; const ex = props.find(x => x.key === p.key); if (ex) { if (p.rating != null) ex.rating = Math.max(ex.rating || 0, p.rating); } else props.push(p); };
-    props = props.filter(p => p.key !== "primitive" && p.key !== "sanctified"); // теряет Primitive/Sanctified
-    addProp({ key: "reinforced" });
-    for (const g of generated) for (const p of propsFromRow(g.prop, wb)) addProp(p);
-
-    // +W.b к Dmg и Pen (Dmg — правим строку, Pen — число).
-    const newDamage = addFlatDamage(preDamage, wb);
-    const newPen    = prePen + wb;
-
-    const propertiesStore = generated.map(g => ({ god: g.god, godLabel: (DW_GODS_MAP[g.god]?.label || "Неделимый"), name: g.name, text: g.text, roll: g.total, ...(g.adj ? { adj: g.adj } : {}) }));
-
-    await item.update({
-      "system.weaponProps": props,
-      "system.damage": newDamage,
-      "system.penetration": newPen,
-      "system.daemonWeapon": {
-        bound: true, god: D.god, demonName: D.demonName || "",
-        binding, demonWb: wb, demonInf: Number(D.demonInf) || 0,
-        subdued: !!D.demonWilling, runic: false, properties: propertiesStore,
-        preProps, preDamage, prePen
-      }
-    });
-
-    // Не тест (броска нет), и разметка та же своя, что у _defileRitual выше:
-    // wv-defile-card без wh-roll-result. Общая — публикация («Кузница Душ»).
-    const propHtml = generated.map(g => `<div class="dc-prop"><span class="dc-prop-god" style="color:${(DW_GODS_MAP[g.god]?.color)||'#b477ff'}">${(DW_GODS_MAP[g.god]?.label)||'Неделимый'}</span> <b>${esc(g.name)}</b> — ${esc(g.text)}</div>`).join("");
-    await postTestCard(null, `<div class="wh-warp-card wv-defile-card" style="--gc:${godMeta.color}">
-        <div class="roll-header">⛧ ${esc(item.name)} осквернено — Демоническое Оружие</div>
-        <div class="dc-line">Связывание ${binding} · W.b демона ${wb} · +${wb} к Dmg/Pen · Reinforced · теряет Primitive/Sanctified.</div>
-        <div class="dc-props">${propHtml}</div>
-        <div class="dc-foot">Игнорирует T.b и иммунитеты Daemonic/Stuff of Nightmares; не тратит боеприпасы; игнорирует Haywire.</div>
-      </div>`, {
-      sound: false, speaker: { alias: "Кузница Душ" },
-      // Не бросок, а выпавшие оружию свойства: скрытый режим броска не должен
-      // прятать от игрока то, что он получил (wdbc-kuun, решение по вопросу
-      // агента при переводе).
-      ignoreRollMode: true
-    });
+    const done = await bindDemonIntoWeapon(item, { god: D.god || "undivided", demonName: D.demonName || "",
+      demonWb: wb, demonInf: Number(D.demonInf) || 0, binding, subdued: !!D.demonWilling });
+    if (!done) return;
     this._defileLastSuccess = null;
     this.render(false);
   }

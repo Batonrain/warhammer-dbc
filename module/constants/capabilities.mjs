@@ -7948,9 +7948,9 @@ export const CAPABILITIES = {
     reader: "module/combat/runic-weaves.mjs::offerMirror (module/rules/runic-weave.mjs::mirrorReady) ← module/sheets/actor-sheet.mjs::_maybePostOpposedComparison — core-9"
   },
   "runicWeave.trapOfHazofet": {
-    label: "Провал демона по Одержимости — тест W-30 или вселение в оружие носителя Демоническим оружием — Одержимость решается вручную ГМом (нет авто-триггера провала), не автоматизировано",
+    label: "Кнопка на вязи (жмёт Мастер, отметив демона): демон после успешной Одержимости тестирует W−30; Успех — Одержимость проиграна, Провал — демон вселяется в выбранное оружие носителя (Демоническое оружие, Связывание +1 за каждый нечётный Провал после 1-го, свойства — тем же кодом, что Кузница Душ). Вязь выгорает в любом случае. Саму Одержимость кодом не моделирует",
     source: "Руническая Вязь «Ловушка Хазофета» (Core, стр. 434)",
-    reader: ""
+    reader: "module/combat/runic-weaves.mjs::springHazofetTrap (кнопка kind:\"script\" в паке; module/rules/runic-weave.mjs::hazofetBinding) → module/apps/demon-weapon-forge.mjs::bindDemonIntoWeapon — core-9"
   },
   "runicWeave.runicArmourOfFenris": {
     label: "Не перегружающийся чародейский щит-дефлектор 1-65 против урона психосил (кроме непрямых), Варп-оружия и Выжигания Души: катится сам вместо обычного щита на таком попадании. Освящённое оружие его пропускает (чародейский щит)",

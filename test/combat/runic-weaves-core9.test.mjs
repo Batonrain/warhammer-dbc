@@ -336,3 +336,22 @@ describe("Кобальтовое Пламя: непоглощённый урон
     expect(target.flags["warhammer-dbc"].cobaltImmuneUntil).toBe(7 * 86400);
   });
 });
+
+const { hazofetBinding } = await import("../../module/rules/runic-weave.mjs");
+const { springHazofetTrap } = await import("../../module/combat/runic-weaves.mjs");
+
+describe("Ловушка Хазофета: демон после успешной Одержимости тестирует W−30", () => {
+  it("Связывание: +1 за каждый нечётный Провал после 1-го", () => {
+    expect([1, 2, 3, 4, 5, 7].map(hazofetBinding)).toEqual([0, 0, 1, 1, 2, 3]);
+  });
+  it("Успех демона — Одержимость проиграна; вязь выгорает в любом случае", async () => {
+    const ups = [];
+    const weave = { name: "Ловушка", update: async d => ups.push(d), parent: { name: "Носитель", items: [] } };
+    globalThis.game.user = { targets: new Set([{ actor: { name: "Демон", system: { characteristics: { wp: { total: 60, bonus: 6 } } } } }]) };
+    captured.dice = [10];   // Порог 30
+    await springHazofetTrap(weave);
+    expect(captured.chat.at(-1).content).toContain("проигравшим");
+    expect(ups).toEqual([{ "flags.warhammer-dbc.runeBurnedOut": true }]);
+    globalThis.game.user = {};
+  });
+});

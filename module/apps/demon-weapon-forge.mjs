@@ -16,7 +16,8 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { esc } from "../helpers/utils.mjs";
-import { DW_GODS_MAP, demonPropertyRow, demonTableChoiceError } from "../constants/demon-weapon.mjs";
+import { DW_GODS_MAP, demonPropertyRow, demonTableChoiceError, propsFromRow, addFlatDamage } from "../constants/demon-weapon.mjs";
+import { postTestCard } from "../helpers/test-card.mjs";
 
 const godLabel = g => DW_GODS_MAP[g]?.label || "Неделимый";
 
@@ -109,4 +110,68 @@ export async function generateDemonProperties({ count, god = "undivided", demonI
     out[adj.index] = demonPropertyRow(was.god, was.roll, adj.adj);
   }
   return out;
+}
+
+/**
+ * Вселить демона в оружие (Кузница Душ — apps/veil.mjs::_defileApply; Ловушка
+ * Хазофета — combat/runic-weaves.mjs): W.b−Связывание свойств по таблицам,
+ * +W.b к Dmg и Pen, Reinforced, без Primitive/Sanctified, снимок исходного
+ * профиля для освобождения. false — создатель отменил выбор таблиц.
+ */
+export async function bindDemonIntoWeapon(item, { god = "undivided", demonName = "", demonWb = 1, demonInf = 0, binding = 0, subdued = false } = {}) {
+  const wb = Math.max(1, Number(demonWb) || 1);
+  const count = Math.max(1, wb - (Number(binding) || 0));
+  const godMeta = DW_GODS_MAP[god] || DW_GODS_MAP.undivided;
+  // Генерация N свойств (core-8 п.3.1): таблицу каждого броска выбирает
+  // создатель (хотя бы одно — по таблице Бога демона), повторы
+  // перебрасываются, один бросок можно сдвинуть на ±Inf демона.
+  const generated = await generateDemonProperties({ count, god, demonInf });
+  if (!generated) return false;
+
+  // Снимок исходного состояния — для корректного возврата при освобождении демона.
+  const preProps  = foundry.utils.deepClone(item.system.weaponProps || []);
+  const preDamage = item.system.damage || "";
+  const prePen    = Number(item.system.penetration) || 0;
+
+  // Свойства оружия: базовые демон-свойства + сгенерированные prop'ы (авто).
+  let props = foundry.utils.deepClone(preProps);
+  const addProp = (p) => { if (!p?.key) return; const ex = props.find(x => x.key === p.key); if (ex) { if (p.rating != null) ex.rating = Math.max(ex.rating || 0, p.rating); } else props.push(p); };
+  props = props.filter(p => p.key !== "primitive" && p.key !== "sanctified"); // теряет Primitive/Sanctified
+  addProp({ key: "reinforced" });
+  for (const g of generated) for (const p of propsFromRow(g.prop, wb)) addProp(p);
+
+  // +W.b к Dmg и Pen (Dmg — правим строку, Pen — число).
+  const newDamage = addFlatDamage(preDamage, wb);
+  const newPen    = prePen + wb;
+
+  const propertiesStore = generated.map(g => ({ god: g.god, godLabel: (DW_GODS_MAP[g.god]?.label || "Неделимый"), name: g.name, text: g.text, roll: g.total, ...(g.adj ? { adj: g.adj } : {}) }));
+
+  await item.update({
+    "system.weaponProps": props,
+    "system.damage": newDamage,
+    "system.penetration": newPen,
+    "system.daemonWeapon": {
+      bound: true, god, demonName,
+      binding, demonWb: wb, demonInf,
+      subdued, runic: false, properties: propertiesStore,
+      preProps, preDamage, prePen
+    }
+  });
+
+  // Не тест (броска нет), и разметка та же своя, что у _defileRitual выше:
+  // wv-defile-card без wh-roll-result. Общая — публикация («Кузница Душ»).
+  const propHtml = generated.map(g => `<div class="dc-prop"><span class="dc-prop-god" style="color:${(DW_GODS_MAP[g.god]?.color)||'#b477ff'}">${(DW_GODS_MAP[g.god]?.label)||'Неделимый'}</span> <b>${esc(g.name)}</b> — ${esc(g.text)}</div>`).join("");
+  await postTestCard(null, `<div class="wh-warp-card wv-defile-card" style="--gc:${godMeta.color}">
+      <div class="roll-header">⛧ ${esc(item.name)} осквернено — Демоническое Оружие</div>
+      <div class="dc-line">Связывание ${binding} · W.b демона ${wb} · +${wb} к Dmg/Pen · Reinforced · теряет Primitive/Sanctified.</div>
+      <div class="dc-props">${propHtml}</div>
+      <div class="dc-foot">Игнорирует T.b и иммунитеты Daemonic/Stuff of Nightmares; не тратит боеприпасы; игнорирует Haywire.</div>
+    </div>`, {
+    sound: false, speaker: { alias: "Кузница Душ" },
+    // Не бросок, а выпавшие оружию свойства: скрытый режим броска не должен
+    // прятать от игрока то, что он получил (wdbc-kuun, решение по вопросу
+    // агента при переводе).
+    ignoreRollMode: true
+  });
+  return true;
 }

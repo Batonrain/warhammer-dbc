@@ -14,7 +14,7 @@ import { CROWN_OF_THORNS_KEY, CROWN_OF_THORNS_DAMAGE, crownOfThornsTriggers, FEN
          LABYRINTH_KEY, LABYRINTH_USES, labyrinthOutcome, weaveItemWithKey, RUNE_USES_FLAG, RUNE_BURNED_FLAG,
          SCAPEGOAT_KEY, SCAPEGOAT_FLAG, SCAPEGOAT_RANGE, scapegoatApplies, scapegoatPartnerUuid,
          MIRROR_KEY, MIRROR_USED_FLAG, mirrorReady, weaveOnItem, COBALT_FLAME_KEY, COBALT_IMMUNE_FLAG, COBALT_IMMUNE_SECONDS,
-         COBALT_NURGLE_DAMAGE, cobaltThreshold, cobaltCures } from "../rules/runic-weave.mjs";
+         COBALT_NURGLE_DAMAGE, cobaltThreshold, cobaltCures, HAZOFET_MOD, hazofetBinding } from "../rules/runic-weave.mjs";
 
 /**
  * Корона Шипов: псайкер проиграл встречный тест на W носителю вязи —
@@ -341,4 +341,56 @@ export async function cobaltFlameOnDamage(weaponUuid, target, net) {
     }
   }
   await postTestCard(target, { title, lines: lines.map(l => `<div class="roll-threshold">${l}</div>`) }, { rolls: [roll] });
+}
+
+// ── Ловушка Хазофета ────────────────────────────────────────────────────────
+
+/** Оружие персонажа, в которое вселяется демон (окно выбора; одно — без окна). */
+async function pickHazofetWeapon(actor) {
+  const list = [...(actor.items ?? [])].filter(i => i.type === "weapon" && !i.system?.daemonWeapon?.bound);
+  if (list.length <= 1) return list[0] ?? null;
+  const id = await foundry.applications.api.DialogV2.prompt({
+    window: { title: `Ловушка Хазофета — ${actor.name}` },
+    content: `<p>Демон вселяется в оружие по выбору персонажа:</p><select name="w">${list.map(w => `<option value="${esc(w.id)}">${esc(w.name)}</option>`).join("")}</select>`,
+    ok: { label: "Вселить", callback: (_e, btn) => btn.form.elements.w.value },
+    rejectClose: false
+  });
+  return id ? actor.items.get(id) : null;
+}
+
+/**
+ * Кнопка вязи: отмеченный (T) демон только что успешно провёл Одержимость против
+ * носителя. Тест W−30; Провал — демон в оружии носителя. Вязь выгорает. Строка — отказ.
+ */
+export async function springHazofetTrap(item) {
+  const wearer = item?.parent;
+  const demons = [...(game.user?.targets ?? [])].map(t => t.actor).filter(Boolean);
+  if (!wearer || demons.length !== 1) return ui.notifications?.warn("Ловушка Хазофета: отметьте (T) демона, который провёл Одержимость.") || "нет демона";
+  const demon = demons[0];
+  const thr = (Number(demon.system?.characteristics?.wp?.total) || 0) + HAZOFET_MOD;
+  const roll = await new Roll("1d100").evaluate();
+  const { testOutcome } = await import("../rules/roll-outcome.mjs");
+  const out = testOutcome(roll.total, thr);
+  const lines = [`${esc(demon.name)}: тест W−30 (<b>${thr}</b>): <b>${roll.total}</b> — ${out.success ? "Успех" : `Провал (${out.deg})`}.`];
+  if (out.success) {
+    lines.push("Демон считается проигравшим атаку Одержимостью.");
+  } else {
+    const binding = hazofetBinding(out.deg);
+    const weapon = await pickHazofetWeapon(wearer);
+    if (!weapon) lines.push(`Демон вселяется в оружие ${esc(wearer.name)} (Связывание ${binding}) — подходящего оружия нет, Мастер решает вручную.`);
+    else {
+      const { bindDemonIntoWeapon } = await import("../apps/demon-weapon-forge.mjs");
+      const ch = demon.system?.characteristics ?? {};
+      const done = await bindDemonIntoWeapon(weapon, { god: demon.system?.allegiance || "undivided", demonName: demon.name,
+        demonWb: Number(ch.wp?.bonus) || Math.floor((Number(ch.wp?.total) || 0) / 10), demonInf: Number(ch.inf?.total) || 0, binding });
+      lines.push(done ? `Демон заключён в «${esc(weapon.name)}» — Демоническое оружие, Связывание <b>${binding}</b>.`
+        : `Выбор свойств отменён — «${esc(weapon.name)}» не осквернено; Мастер решает вручную.`);
+    }
+  }
+  await item.update({ [`flags.warhammer-dbc.${RUNE_BURNED_FLAG}`]: true });
+  lines.push("Вязь выгорела и разрушена.");
+  const { postTestCard } = await import("../helpers/test-card.mjs");
+  await postTestCard(wearer, { icon: `${rollIcon("shield", "#9d7cd8")} `, title: `Ловушка Хазофета — ${esc(wearer.name)}`,
+    lines: lines.map(l => `<div class="roll-threshold">${l}</div>`) }, { rolls: [roll] });
+  return undefined;
 }
