@@ -3466,6 +3466,15 @@ Hooks.on("updateItem", (item, changes, _o, userId) => {
     syncArchetypeSuppression(item.parent).catch(e => console.error("Warhammer DBC | подавление Архетипа:", e));
   }
 });
+// Благородство Обязывает вне боя (core-13 п.4): «до конца… сцены» — снять при смене сцены.
+Hooks.on("canvasReady", async () => {
+  if (game.users.activeGM !== game.user) return;
+  const { clearNoblesseOblige } = await import("./module/apps/mechanics.mjs");
+  for (const actor of game.actors ?? []) {
+    const v = actor.getFlag?.("warhammer-dbc", "archetypeSuppression")?.["Герольд"];
+    if (v && v.until == null && !v.combatId) await clearNoblesseOblige(actor);
+  }
+});
 // Загрузка мира: условия подавления могли смениться без события предмета —
 // новая версия системы (Фрейм Хоминис стал обязательным, PR #588), истёкший
 // срок Соглашения Доблести. Пересчёт идемпотентен: без смены — ни одной записи.

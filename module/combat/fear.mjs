@@ -200,6 +200,8 @@ export async function _executeFearRoll(actor, ratingKey, type, infamy, mod, prop
   let shockHtml  = "";
   let shockUndo  = null;
   let moraleUndo = null;
+  // Благородство Обязывает (Герольд, core-13 п.4): провал Страха гасит Архетип.
+  if (!success) (await import("../apps/mechanics.mjs")).noblesseObligeFailed(actor, "Страх").catch(e => console.error(e));
   if (!success) {
     const sRoll = await new Roll("1d100").evaluate(); allRolls.push(sRoll);
     // Infamy вычитают только Важные персонажи (стр. 53).

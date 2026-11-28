@@ -146,6 +146,8 @@ export async function rollSuppressionTest(actor, { mod = 0, sourceLabel = "", so
     || intoTheJawsOfHellActive(intoTheJawsOfHell);
 
   if (!success) await actor.update(conditionApplyFields("pinned", null, actor));
+  // Благородство Обязывает (Герольд, core-13 п.4): провал Подавления гасит Архетип.
+  if (!success) await (await import("../apps/mechanics.mjs")).noblesseObligeFailed(actor, "Подавление");
   await applyLordOfExoditesFailPenalty(actor, { dof, usedReroll });
 
   // Подписи, а не голая сумма (wdbc-kuun): раньше здесь стояло « +30 -10»

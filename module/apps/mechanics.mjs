@@ -468,7 +468,7 @@ import { AVAILABILITY, DAMAGE_TYPES, DAMAGE_SUBTYPES } from "../constants/items.
 import { WEAPON_PROPERTIES }                  from "../constants/weapon-properties.mjs";
 import { isItemActive, syncItemEffectsDisabled } from "./effects.mjs";
 import { setMutationsSuppressed as _setMutationsSuppressed } from "../rules/mutation-suppression.mjs";
-import { suppressedArchetypes, suppressibleArchetypeOf, itemShouldBeSuppressed, ITEM_FLAG as ARCH_ITEM_FLAG, CHARS_FLAG as ARCH_CHARS_FLAG } from "../rules/archetype-suppression.mjs";
+import { suppressedArchetypes, suppressibleArchetypeOf, itemShouldBeSuppressed, ITEM_FLAG as ARCH_ITEM_FLAG, CHARS_FLAG as ARCH_CHARS_FLAG, TIMED_FLAG as ARCH_TIMED_FLAG, HERALD, hasNoblesseOblige } from "../rules/archetype-suppression.mjs";
 import { expectedPhase, AP_LOCATIONS, EYE_ARMOUR_KEY } from "../constants/effect-keys.mjs";
 import { raceEntries, raceDef }               from "./race-library.mjs";
 import { ELITE_ARCHETYPES }                   from "../constants/elite-archetypes.mjs";
@@ -3323,6 +3323,30 @@ export async function syncRankAndFileGrants(actor) {
  * к Характеристикам) — та же цепочка пересинхронизации, что у Пустоты Парии.
  * @returns {Promise<string[]>} имена предметов, сменивших состояние
  */
+/**
+ * Благородство Обязывает (core-13 п.4): провал теста Страха или Подавления —
+ * Архетип Герольда гаснет до конца боя (вне боя — до смены сцены).
+ */
+export async function noblesseObligeFailed(actor, what = "Страх") {
+  if (!actor || !hasNoblesseOblige(actor)) return false;
+  const combatId = game.combat?.combatants?.some?.(c => c.actor?.id === actor.id) ? game.combat.id : "";
+  await actor.setFlag(FLAG, ARCH_TIMED_FLAG, { [HERALD]: { combatId, reason: `провален тест: ${what}` } });
+  await syncArchetypeSuppression(actor);
+  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="wh-roll-result"><div class="roll-header">Благородство Обязывает — ${esc(actor.name)}</div><div class="roll-threshold">Провален тест (${esc(what)}): Таланты и Черты Герольда не действуют до конца ${combatId ? "боя" : "сцены"}.</div></div>` });
+  return true;
+}
+
+/** Снять «до конца боя/сцены» Герольда (конец боя — combatId, смена сцены — без боя). */
+export async function clearNoblesseOblige(actor, combatId = null) {
+  const raw = actor?.getFlag?.(FLAG, ARCH_TIMED_FLAG) ?? {};
+  const v = raw[HERALD];
+  if (!v || v.until != null) return;
+  if (combatId !== null && v.combatId && v.combatId !== combatId) return;
+  await actor.setFlag(FLAG, ARCH_TIMED_FLAG, { [HERALD]: null });
+  await syncArchetypeSuppression(actor);
+}
+
 export async function syncArchetypeSuppression(actor, now = Number(game?.time?.worldTime) || 0) {
   const names = [];
   if (!actor?.items) return names;

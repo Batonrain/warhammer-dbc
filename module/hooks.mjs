@@ -5738,6 +5738,11 @@ function _attachFateContextMenu(message, html) {
     await clearBlessingOfSteel(combat);
     // Грозный Вопль (Sahara dread-wail-2): эффект «рейтинг Страха 2 до конца боя» на целях.
     await clearDreadWailFear(combat);
+    // Благородство Обязывает (core-13 п.4): Архетип Герольда возвращается с концом боя.
+    {
+      const { clearNoblesseOblige } = await import("./apps/mechanics.mjs");
+      for (const c of combat.combatants ?? []) if (c.actor) await clearNoblesseOblige(c.actor, combat.id);
+    }
     // Метки «до следующего Хода/броска» без привязки к бою: Танец Пламени, «до конца Хода», Секуторий, Таран.
     await (await import("./combat/combat-end-marks.mjs")).clearCombatEndMarks(combat);
     // Таланты, включённые за Очко Бесчестия «до конца боя или сцены» (apps/item-activation.mjs).
