@@ -4,7 +4,7 @@
 import { describe, it, expect } from "vitest";
 import {
   voltagheistRating, useVestments, voltagheistProfile, voltagheistBlockCost,
-  chargesAfterBlock, voltagheistCharges, voltagheistActivationBlock,
+  chargesAfterBlock, voltagheistCharges, voltagheistActivationBlock, chapelExpired, chapelMark,
   VOLTAGHEIST_CHARGES_FLAG, MAX_CHARGES
 } from "../../module/rules/voltagheist.mjs";
 
@@ -67,5 +67,23 @@ describe("Вольтагейст: когда нельзя активироват
   });
   it("прочие чудеса не задевает", () => {
     expect(voltagheistActivationBlock(priest(), SHIELD(false))).toBe("");
+  });
+});
+
+describe("Вольтагейст Капелла: срок", () => {
+  it("в бою — пока жив бой; бой удалён — истёк", () => {
+    const m = chapelMark("Actor.p", { combatId: "C1" });
+    expect(chapelExpired(m, { combatExists: id => id === "C1" })).toBe(false);
+    expect(chapelExpired(m, { combatExists: () => false })).toBe(true);
+  });
+  it("вне боя — одно отражение и не дольше Раунда игрового времени", () => {
+    const m = chapelMark("Actor.p", { worldTime: 100 });
+    expect(m.oneShot).toBe(true);
+    expect(chapelExpired(m, { worldTime: 105 })).toBe(false);
+    expect(chapelExpired(m, { worldTime: 107 })).toBe(true);
+    expect(chapelExpired({ ...m, freeBlock: false }, { worldTime: 100 })).toBe(true);
+  });
+  it("Щит (не Капелла) не истекает", () => {
+    expect(chapelExpired({ kind: "shield" }, {})).toBe(false);
   });
 });

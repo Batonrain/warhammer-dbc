@@ -9,7 +9,7 @@ import "../support/foundry-stub.mjs";
 import { captured, resetCaptured } from "../support/foundry-stub.mjs";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { applyDamageToActor } from "../../module/combat/damage.mjs";
-import { syncVoltagheistShield } from "../../module/combat/voltagheist.mjs";
+import { syncVoltagheistShield, placeChapelShield } from "../../module/combat/voltagheist.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -128,5 +128,41 @@ describe("syncVoltagheistShield", () => {
     miracle.system.sustained = false;
     await syncVoltagheistShield(actor);
     expect(deleted).toEqual(["new"]);
+  });
+});
+
+describe("Капелла: выдача и срок", () => {
+  it("вне боя — после первого (бесплатного) отражения щит снимается", async () => {
+    const priest = makeActor({ name: "Жрец" });
+    const shield = vgShield({ kind: "chapel", casterUuid: priest.uuid, freeBlock: true, oneShot: true, expiresAt: 1e9 });
+    let deleted = false;
+    shield.delete = async () => { deleted = true; };
+    const ally = makeActor({ name: "Союзник", items: [shield] });
+    globalThis.fromUuidSync = (u) => (u === priest.uuid ? priest : null);
+    captured.dice = [30];
+    await applyDamageToActor(ally, damage());
+    expect(ally.system.wounds.value).toBe(20);
+    expect(deleted).toBe(true);
+  });
+
+  it("истёкшая Капелла (бой удалён) не бросается — урон проходит", async () => {
+    const priest = makeActor({ name: "Жрец" });
+    const shield = vgShield({ kind: "chapel", casterUuid: priest.uuid, freeBlock: true, combatId: "старый-бой" });
+    const ally = makeActor({ name: "Союзник", items: [shield] });
+    globalThis.fromUuidSync = (u) => (u === priest.uuid ? priest : null);
+    captured.dice = [1];
+    await applyDamageToActor(ally, damage());
+    expect(ally.system.wounds.value).toBeLessThan(20);
+  });
+
+  it("placeChapelShield: купол по I жреца, вне боя — oneShot", async () => {
+    const priest = makeActor({ name: "Жрец", int: 50 });
+    const ally = makeActor({ name: "Союзник" });
+    const created = [];
+    ally.createEmbeddedDocuments = async (_t, docs) => { created.push(...docs); return docs; };
+    ally.deleteEmbeddedDocuments = async () => [];
+    await placeChapelShield(ally, priest);
+    expect(created[0].system.currentRating).toBe(35);
+    expect(created[0].flags[NS].voltagheistShield).toMatchObject({ kind: "chapel", casterUuid: priest.uuid, freeBlock: true, oneShot: true });
   });
 });

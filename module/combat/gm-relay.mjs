@@ -47,6 +47,9 @@
 //    • soulBondLink / soulBondShare / soulBondDeathLoss — Связывание Души (combat/soul-binding.mjs): метка связи
 //      цели (инициатор уже записал её у себя), доля урона Выжигания/Варп-Оружия партнёру (1…200), потеря 2d10 W
 //      Ритуалистом при смерти цели (инициатор — мёртвая цель). Цель и инициатор обязаны быть связаны.
+//    • voltagheistChapel — Вольтагейст Капелла (core-7 п.6): щит-купол союзнику; без полезной нагрузки,
+//      рейтинг и срок считает ГМ по жрецу (combat/voltagheist.mjs::placeChapelShield). Нужны Капелла у
+//      инициатора и Вольтагейст Щит в Процессах.
 //  Просящий обязан владеть актором-инициатором (ГМ сверяет сам).
 //
 //  Порядок у вызывающего: сперва запись в цель (writeToTarget вернул false —
@@ -55,6 +58,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { hasRuleFlag } from "../rules/flags.mjs";
+import { isVoltagheistChapel, voltagheistShieldSustained } from "../rules/voltagheist.mjs";
 import { hasInspireWrath, inspiredHatredData, HATRED_PACK_ID } from "../rules/inspire-wrath.mjs";
 import { hasAbility } from "../rules/ability-by-key.mjs";
 import {
@@ -329,6 +333,14 @@ export function checkTargetWrite(op, ctx = {}) {
     return { ok: true };
   }
 
+  // Вольтагейст Капелла: только сам факт, щит собирает исполнитель.
+  if (op.kind === "voltagheistChapel") {
+    if (Object.keys(op).some(k => k !== "kind")) return { ok: false, reason: "voltagheistChapel: лишние поля" };
+    if (![...(ctx.initiator?.items ?? [])].some(isVoltagheistChapel)) return { ok: false, reason: "у инициатора нет Voltagheist Chapel" };
+    if (!voltagheistShieldSustained(ctx.initiator)) return { ok: false, reason: "у инициатора Вольтагейст Щит не в Процессах" };
+    return { ok: true };
+  }
+
   // Облачная Когниция / Мотивное Причастие: полезная нагрузка — одно целое число; сколько реально
   // дойдёт (место у цели, потолок Раунда, Апокрифа), ГМ пересчитывает по данным цели в performTargetWrite.
   if (op.kind === "grantCognition" || op.kind === "grantEnergy") {
@@ -485,6 +497,10 @@ async function _performTargetWrite(target, op, initiator) {
       "system.energy.value": (Number(en.value) || 0) + plan.toMain,
       ...(plan.toApoc ? { "system.apocryphaEnergy.value": (Number(ap.value) || 0) + plan.toApoc } : {})
     });
+  }
+  if (op.kind === "voltagheistChapel") {
+    const { placeChapelShield } = await import("./voltagheist.mjs");
+    return placeChapelShield(target, initiator);
   }
   if (op.kind === "medicChem") {
     const { performMedicChemWrite } = await import("./medic-chemistry.mjs");

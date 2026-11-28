@@ -220,7 +220,7 @@ import { applySymbolOfPowerGrant, hasSymbolOfPower } from "./module/combat/beast
 import { regenOnPreUpdate } from "./module/combat/limb-regen.mjs";
 import { needsBestQChoice, runBestQChoice } from "./module/apps/implant-bestq-choice.mjs";
 import { diseaseCreateBlocked } from "./module/rules/new-men.mjs";
-import { syncVoltagheistShield } from "./module/combat/voltagheist.mjs";
+import { syncVoltagheistShield, syncAllVoltagheistShields } from "./module/combat/voltagheist.mjs";
 import { isVoltagheistShieldMiracle } from "./module/rules/voltagheist.mjs";
 
 // ─── Инициализация ────────────────────────────────────────────────────────────
@@ -2494,15 +2494,21 @@ Hooks.on("updateItem", async (item, changed, options, userId) => {
 });
 
 // Вольтагейст Щит (core-7 п.6, combat/voltagheist.mjs): щит-купол на акторе,
-// пока чудо в Процессах — встал/снят Процесс, убрали чудо.
+// пока чудо в Процессах — встал/снят Процесс, чудо пришло или ушло; на ready ГМ
+// досинхронизирует мир (Щит, вставший в Процессы до этой версии, купола не имел).
 Hooks.on("updateItem", async (item, changed, options, userId) => {
   if (game.user.id !== userId || !(item.parent instanceof Actor) || !isVoltagheistShieldMiracle(item)) return;
   if (changed?.system?.sustained === undefined) return;
   await syncVoltagheistShield(item.parent);
 });
-Hooks.on("deleteItem", async (item, options, userId) => {
-  if (game.user.id !== userId || !(item.parent instanceof Actor) || !isVoltagheistShieldMiracle(item)) return;
-  await syncVoltagheistShield(item.parent);
+for (const hook of ["createItem", "deleteItem"]) {
+  Hooks.on(hook, async (item, options, userId) => {
+    if (game.user.id !== userId || !(item.parent instanceof Actor) || !isVoltagheistShieldMiracle(item)) return;
+    await syncVoltagheistShield(item.parent);
+  });
+}
+Hooks.once("ready", async () => {
+  if (game.user?.isActiveGM ?? game.user?.isGM) await syncAllVoltagheistShields();
 });
 
 // Кэш библиотек Происхождения и Предсказаний для дропдаунов в шапке листа.

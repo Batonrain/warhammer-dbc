@@ -19,7 +19,9 @@
 //  УМОЛЧАНИЯ (вопросы Сергею через «Вопросы и ответы»):
 //   • «выбирает, применять щит или нет после броска на урон» — щит бросается
 //     сам, как любой купол; не хочешь — выключи его на листе (Состояние щита).
-//   • Риза включается сама, когда она выгоднее (I больше ½I+10, т.е. I > 20).
+//   • Риза включается сама, когда поднимает рейтинг (I > ½I+10, т.е. I > 20), —
+//     хотя каждое отражение тогда стоит 2 ⚡ и Компенсатор +1; отказаться от неё
+//     на конкретный бросок нельзя (книга: «может»).
 //   • I — Интеллект техножреца на момент броска, без поправки Железа.
 // ════════════════════════════════════════════════════════════════════════════
 
@@ -29,8 +31,6 @@ import { itemHasName } from "./predicates.mjs";
 export const VOLTAGHEIST_FLAG = "voltagheistShield";
 /** Метка на техножреце: заряды щита для Воздаяния (0…5). */
 export const VOLTAGHEIST_CHARGES_FLAG = "voltagheistCharges";
-/** Метка на техножреце: uuid щитов Капеллы, выданных союзникам. */
-export const VOLTAGHEIST_CHAPEL_FLAG = "voltagheistChapelShields";
 export const MAX_CHARGES = 5;
 
 const isTech = i => i?.type === "techPower";
@@ -52,7 +52,7 @@ export function voltagheistRating(intTotal, { vestments = false } = {}) {
   return vestments ? i : Math.ceil(i / 2) + 10;
 }
 
-/** Включать ли Ризу: есть и даёт рейтинг выше обычного. */
+/** Включать ли Ризу: есть и поднимает рейтинг (цена отражения при этом +1 ⚡ — см. шапку). */
 export function useVestments(intTotal, hasVestments) {
   return !!hasVestments && voltagheistRating(intTotal, { vestments: true }) > voltagheistRating(intTotal);
 }
@@ -77,6 +77,29 @@ export function voltagheistBlockCost(mark, { vestments = false } = {}) {
   if (mark?.kind === "chapel" && mark.freeBlock) return { energy: 0, compX: 0, free: true };
   const v = vestments ? 1 : 0;
   return { energy: 1 + v, compX: (mark?.kind === "chapel" ? 1 : 0) + v, free: false };
+}
+
+/**
+ * Срок Капеллы: «против этой атаки и до начала следующего Хода техножреца».
+ *  • жрец в бою — метка боя combatId: щит живёт, пока этот бой есть (снимает
+ *    начало его Хода, hooks.mjs); бой удалён — истёк;
+ *  • вне боя (или жреца нет в трекере) — oneShot: только «эта атака», щит
+ *    уходит после первого отражения; и не дольше Раунда игрового времени
+ *    (expiresAt), если первая атака так и не пришла.
+ * @param {{combatExists?:(id:string)=>boolean, worldTime?:number}} ctx
+ */
+export function chapelExpired(mark, { combatExists = () => false, worldTime = 0 } = {}) {
+  if (mark?.kind !== "chapel") return false;
+  if (mark.combatId) return !combatExists(mark.combatId);
+  if (mark.oneShot && !mark.freeBlock) return true;
+  return Number.isFinite(mark.expiresAt) && worldTime > mark.expiresAt;
+}
+
+/** Метка щита Капеллы при выдаче. */
+export function chapelMark(casterUuid, { combatId = "", worldTime = 0 } = {}) {
+  return combatId
+    ? { kind: "chapel", casterUuid, freeBlock: true, combatId }
+    : { kind: "chapel", casterUuid, freeBlock: true, oneShot: true, expiresAt: (Number(worldTime) || 0) + 6 };
 }
 
 /** Заряды техножреца. */

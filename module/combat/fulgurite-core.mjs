@@ -64,11 +64,18 @@ export async function fulguriteCoreNegates(actor, { damageSubtype = "", rawDamag
   if (!ok) return false;
   if (!(await spendReaction(actor))) return false;
 
-  const sk = Number(actor.system?.skills?.techUse?.total) || 0;
-  const th = sk + (Number(core.system?.testMod) || 0) + (Number(iron.mod) || 0);
+  // Порог — как у обычной активации (sheets/tabs/tech.mjs): навык + общий сбор
+  // модификаторов (Усталость, Черты, импланты) + testMod + Качество Железа;
+  // Поле Дискорданта — автопровал. Переброс Омнимнезиса здесь не предлагается.
+  const { collectTestMods } = await import("../rules/roll-mods.mjs");
+  const { fieldFailsTechPower } = await import("../rules/null-zones.mjs");
+  const ruleMods = collectTestMods(actor, { kind: "skill", skill: "techUse", char: "int" });
+  const sk = Number(actor.system?.skills?.techUse?.total ?? -20) || 0;
+  const th = sk + (Number(ruleMods?.total) || 0) + (Number(core.system?.testMod) || 0) + (Number(iron.mod) || 0);
   const roll = await new Roll("1d100").evaluate();
-  const { success, deg } = testOutcome(roll.total, th);
-  const lines = [`Tech-Use: бросок <b>${roll.total}</b> против <b>${th}</b> — ${success ? `успех (${deg})` : "провал"}.`];
+  const fieldFail = fieldFailsTechPower(actor, null);
+  const { success, deg } = fieldFail ? { success: false, deg: 0 } : testOutcome(roll.total, th);
+  const lines = [`Tech-Use: бросок <b>${roll.total}</b> против <b>${th}</b> — ${fieldFail ? "Поле Дискорданта: автопровал" : success ? `успех (${deg})` : "провал"}.`];
 
   if (success) {
     const en = fulguriteEnergy(actor.system?.energy?.value, actor.system?.energy?.max);

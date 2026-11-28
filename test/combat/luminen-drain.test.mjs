@@ -49,7 +49,7 @@ function priestWithShock({ drain = true, energy = 2 } = {}) {
 }
 
 const hit = (techSource, rawDamage = 12) => ({
-  rawDamage, penetration: 2, damageType: "energy", damageSubtype: "electric", hitLocation: "Торс",
+  rawDamage, penetration: 2, damageType: "energy", damageSubtype: "electrical", hitLocation: "Торс",
   attackerName: "Жрец", weaponName: "Люминен Шок", techSource
 });
 

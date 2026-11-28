@@ -113,7 +113,7 @@ import { hasFleshmetal, fleshmetalMachineApCut, fleshmetalHaywireText } from "..
 import { negativeWoundsBonus } from "../rules/gunner-talents.mjs";
 import { superiorArmourAt, superiorArmourApplies, superiorArmourDamage } from "../rules/superior-armour.mjs";
 import { shieldGateOpen, psyShieldProfile } from "../rules/shield-gates.mjs";
-import { voltagheistShieldProfile, onVoltagheistShieldRoll } from "./voltagheist.mjs";
+import { voltagheistShieldProfile, onVoltagheistShieldRoll, voltagheistShieldExpired } from "./voltagheist.mjs";
 import { luminenDrainOnDamage } from "./luminen-drain.mjs";
 import { fulguriteCoreNegates } from "./fulgurite-core.mjs";
 
@@ -615,6 +615,8 @@ async function _rollActiveShield(actor, { skipWarp = false, melee = false, damag
       // Приём Пила (стр. 14, wdbc-x1nz.2.67): «игнорирует силовые щиты-купола»
       // — только shieldType "dome" (по умолчанию), не Дефлекторный/Сквозной.
       !(ignoreDomeShields && (i.system.shieldType || "dome") === "dome") &&
+      // Вольтагейст Капелла вне своего срока (combat/voltagheist.mjs) — не участвует.
+      !voltagheistShieldExpired(i) &&
       // Борьба, Варп-Оружие против технологичных Poor.Q, Покровитель, «только
       // от варпа и психосил», щит от Пси-Рейтинга, щит одной руки —
       // rules/shield-gates.mjs (сверка Основной книги, пачка 3).

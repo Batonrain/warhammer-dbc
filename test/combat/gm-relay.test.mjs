@@ -410,3 +410,17 @@ describe("applyDamage: урон приёма через ГМа", () => {
     } finally { Object.assign(globalThis.game, prev); }
   });
 });
+
+describe("checkTargetWrite: Вольтагейст Капелла (core-7 п.6)", () => {
+  const tp = (name, sys = {}) => ({ type: "techPower", name, system: sys });
+  const priest = items => ({ items });
+  const chapel = tp("Voltagheist Chapel / Вольтагейст Капелла");
+  it("нужны Капелла и Щит в Процессах, без лишних полей", () => {
+    const ok = priest([chapel, tp("Voltagheist Shield / Вольтагейст Щит", { sustained: true })]);
+    expect(checkTargetWrite({ kind: "voltagheistChapel" }, { initiatorOwned: true, initiator: ok })).toEqual({ ok: true });
+    expect(checkTargetWrite({ kind: "voltagheistChapel", rating: 99 }, { initiatorOwned: true, initiator: ok }).ok).toBe(false);
+    const noShield = priest([chapel, tp("Voltagheist Shield / Вольтагейст Щит", { sustained: false })]);
+    expect(checkTargetWrite({ kind: "voltagheistChapel" }, { initiatorOwned: true, initiator: noShield }).ok).toBe(false);
+    expect(checkTargetWrite({ kind: "voltagheistChapel" }, { initiatorOwned: true, initiator: priest([]) }).ok).toBe(false);
+  });
+});
