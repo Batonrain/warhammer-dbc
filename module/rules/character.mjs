@@ -1133,7 +1133,16 @@ export function prepareCharacterDerived(actor, system) {
     const rawGravity = envScene ? Number(readEnvForScene(envScene).gravity) : 1;
     const gravity  = Number.isFinite(rawGravity) ? rawGravity : 1;
     system.encumbrance.gravity          = gravity;
-    system.encumbrance.effectiveCurrent = Math.round(totalWeight * gravity * 100) / 100;
+    // Масса тела (core-11 п.1.4, стр. 484): при высокой G «персонаж считается
+    // носящим дополнительный вес, равный его собственному весу ×(G–1)», при
+    // низкой — «отнимает свой собственный вес ×(1–G) от веса носимого
+    // снаряжения». Одна формула вес×(G−1) на оба случая, итог не ниже 0. Вес
+    // тела — system.bio.weight (вкладка Внешность); пусто — 0, как раньше:
+    // книга числа по умолчанию не даёт. В невесомости ограничений нет вовсе.
+    const bodyWeight = Math.max(0, Number(system.bio?.weight) || 0);
+    const bodyLoad = gravity > 0 ? bodyWeight * (gravity - 1) : 0;
+    system.encumbrance.bodyLoad         = Math.round(bodyLoad * 100) / 100;
+    system.encumbrance.effectiveCurrent = Math.max(0, Math.round((totalWeight * gravity + bodyLoad) * 100) / 100);
 
     const sb = chars.s?.bonus ?? 0;
     // Феодальный мир, «Житие тяжкое»: +1 к S.b именно для грузоподъёмности.

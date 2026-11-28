@@ -20,8 +20,9 @@ function sceneWith(env) {
   };
 }
 
-function derivedOn(env) {
+function derivedOn(env, bodyWeight = 0) {
   const system = new ACTOR_DATA_MODELS.character({}).toObject();
+  system.bio.weight = bodyWeight;
   const crate = { id: "i1", type: "gear", name: "Ящик", system: { weight: 10, quantity: 2, stored: false } };
   const list = [crate];
   list.get = () => null;
@@ -58,5 +59,23 @@ describe("гравитация сцены и вес снаряжения (0-g-1-
     const enc = derivedOn({ weather: "clear" });
     expect(enc.gravity).toBe(1);
     expect(enc.effectiveCurrent).toBe(20);
+  });
+});
+
+describe("масса тела при гравитации (core-11 п.1.4, стр. 484)", () => {
+  it("2 G, вес тела 100 — нагрузка выросла на 100", () => {
+    const enc = derivedOn({ gravity: 2 }, 100);
+    expect(enc.effectiveCurrent).toBe(40 + 100);
+    expect(enc.bodyLoad).toBe(100);
+  });
+  it("0.5 G, вес тела 80 — тело «отнимается» от снаряжения, не ниже 0", () => {
+    expect(derivedOn({ gravity: 0.5 }, 80).effectiveCurrent).toBe(0);
+    expect(derivedOn({ gravity: 0.9 }, 80).effectiveCurrent).toBe(10);
+  });
+  it("вес тела не задан — как раньше", () => {
+    expect(derivedOn({ gravity: 2 }).effectiveCurrent).toBe(40);
+  });
+  it("невесомость — 0 при любом весе тела", () => {
+    expect(derivedOn({ gravity: 0 }, 100).effectiveCurrent).toBe(0);
   });
 });
