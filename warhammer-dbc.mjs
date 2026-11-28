@@ -183,6 +183,8 @@ import { migrateHominisFrame } from "./module/migrations/hominis-frame.mjs";
 import { migrateTraitShields } from "./module/migrations/trait-shields.mjs";
 import { migratePactDisorderGrant } from "./module/migrations/pact-disorder-grant.mjs";
 import { migrateValourOwn } from "./module/migrations/valour-own.mjs";
+import { migrateNoosphereConnect } from "./module/migrations/noosphere-connect.mjs";
+import { isNoosphereConnector, hasNoosphereConnector } from "./module/rules/noosphere.mjs";
 import { migrateWarpGiftedRating } from "./module/migrations/warp-gifted-rating.mjs";
 import { migrateStrangeTechniqueEffect } from "./module/migrations/strange-technique-effect.mjs";
 import { migrateDrugAddictionFlag } from "./module/migrations/drug-addiction-flag.mjs";
@@ -535,6 +537,7 @@ Hooks.once("init", () => {
     "traitShieldsTokensVersion",
     "pactDisorderGrantTokensVersion",
     "valourOwnTokensVersion",
+    "noosphereConnectTokensVersion",
     "warpGiftedRatingTokensVersion",
     "strangeTechniqueEffectTokensVersion",
     "drugAddictionFlagTokensVersion"
@@ -754,6 +757,11 @@ Hooks.once("init", () => {
 
   // Версия отметки «своё снаряжение» у уже играющих Кузнецов Крови (приёмка #597)
   game.settings.register("warhammer-dbc", "valourOwnVersion", {
+    scope: "world", config: false, type: Number, default: 0
+  });
+
+  // Версия включения тумблера Ноосферы у техножрецов (core-7 п.4)
+  game.settings.register("warhammer-dbc", "noosphereConnectVersion", {
     scope: "world", config: false, type: Number, default: 0
   });
 
@@ -1336,7 +1344,7 @@ Hooks.once("ready", async () => {
 // ── Кнопка «Обзор звёздных систем» в меню управления сценой ───────────────────
 // Доступ-фолбэк (на случай иной версии API контролов): game.warhammerDBC.openSystemsOverview()
 Hooks.once("ready", () => {
-  game.warhammerDBC = foundry.utils.mergeObject(game.warhammerDBC || {}, { importBooks, openSystemsOverview, openCraftWorkshop, openCogitatorManager, openTarotReader, openRigManager, openSurgeon, openVeilMystic, veilShift, openSceneNexus, openSceneSettings, migrateWeaponGrips, migrateRemoveGeneSeed, migrateDuplicateOrigins, migrateShipHulls, migrateCharDamageSign, migrateTechPowerCosts, migrateGearEquipped, migrateGunArmSource, migrateLegionGeneSeedSize, migrateImplantAvailability, migrateBornForWarDivination, migrateWarpforgedPlate, migrateNimbleRating, migrateSightAngle, migrateStringListRestore, migrateLimbLossSides, migrateRadRating, migrateDaemonicRadiation, migrateRetinalDisplayMark, migrateDrugAddictionFields, migrateDrugAddictionFlag, migrateDiseaseActive, migrateDiseaseActiveAll, migratePlagueMarineRot, migrateHominisFrame, migrateTraitShields, migratePactDisorderGrant, migrateValourOwn, migrateWarpGiftedRating, migrateStrangeTechniqueEffect, migrateAdvancePricing, runActorSetup, backfillAspirationGrants, backfillMinionAptSource, stampContentSyncBaseline, openContentSync });
+  game.warhammerDBC = foundry.utils.mergeObject(game.warhammerDBC || {}, { importBooks, openSystemsOverview, openCraftWorkshop, openCogitatorManager, openTarotReader, openRigManager, openSurgeon, openVeilMystic, veilShift, openSceneNexus, openSceneSettings, migrateWeaponGrips, migrateRemoveGeneSeed, migrateDuplicateOrigins, migrateShipHulls, migrateCharDamageSign, migrateTechPowerCosts, migrateGearEquipped, migrateGunArmSource, migrateLegionGeneSeedSize, migrateImplantAvailability, migrateBornForWarDivination, migrateWarpforgedPlate, migrateNimbleRating, migrateSightAngle, migrateStringListRestore, migrateLimbLossSides, migrateRadRating, migrateDaemonicRadiation, migrateRetinalDisplayMark, migrateDrugAddictionFields, migrateDrugAddictionFlag, migrateDiseaseActive, migrateDiseaseActiveAll, migratePlagueMarineRot, migrateHominisFrame, migrateTraitShields, migratePactDisorderGrant, migrateValourOwn, migrateNoosphereConnect, migrateWarpGiftedRating, migrateStrangeTechniqueEffect, migrateAdvancePricing, runActorSetup, backfillAspirationGrants, backfillMinionAptSource, stampContentSyncBaseline, openContentSync });
 });
 
 // ── Одноразовая миграция: хваты + профили ББ из канон-текста (стр. 39, 207-221) ─
@@ -1731,6 +1739,13 @@ Hooks.once("ready", async () => {
   await runMigrationGate({
     key: "valourOwnVersion", tokensKey: "valourOwnTokensVersion", label: "Соглашение Доблести (своё снаряжение)",
     full: () => migrateValourOwn(), tokensOnly: () => migrateValourOwn({ tokensOnly: true })
+  });
+  // core-7 п.4: техночудеса требуют Ноосферы — включить тумблер всем, у кого есть
+  // чем подключаться. Идемпотентна (migrations/noosphere-connect.mjs).
+  // Ручной перезапуск: game.warhammerDBC.migrateNoosphereConnect()
+  await runMigrationGate({
+    key: "noosphereConnectVersion", tokensKey: "noosphereConnectTokensVersion", label: "Подключение к Ноосфере",
+    full: () => migrateNoosphereConnect(), tokensOnly: () => migrateNoosphereConnect({ tokensOnly: true })
   });
   // Идемпотентна: копия с hasRating не трогается (migrations/warp-gifted-rating.mjs).
   // Ручной перезапуск: game.warhammerDBC.migrateWarpGiftedRating()
@@ -2728,6 +2743,21 @@ Hooks.on("updateActor", async (actor, changed, options, userId) => {
 // заводят/обновляют/убирают его на создании, правке рейтинга и удалении
 // самого Таланта; userId-гвард, иначе каждый подключённый клиент писал бы
 // свою копию поверх других (см. doombc-foundry-v13-gotchas).
+// ── Ноосфера (core-7 п.4, rules/noosphere.mjs): получил Импланты Механикум,
+// Ноосферное Подключение или Латы Скитарии — тумблер подключения включается сам
+// (умолчание false, а без подключения техночудеса не работают). Выключить —
+// руками на вкладке ТЕХ. Создание актора с такими предметами — preCreateActor.
+Hooks.on("createItem", async (item, options, userId) => {
+  if (game.user.id !== userId) return;
+  const actor = item.parent;
+  if (!(actor instanceof Actor) || actor.system?.noosphereConnected !== false) return;
+  if (isNoosphereConnector(item)) await actor.update({ "system.noosphereConnected": true });
+});
+Hooks.on("preCreateActor", (doc, data) => {
+  if (doc.system?.noosphereConnected !== false) return;
+  if (hasNoosphereConnector(data?.items ?? [])) doc.updateSource({ "system.noosphereConnected": true });
+});
+
 Hooks.on("createItem", async (item, options, userId) => {
   if (game.user.id !== userId) return;
   if (!isCyberneticExcellence(item) || !(item.parent instanceof Actor)) return;

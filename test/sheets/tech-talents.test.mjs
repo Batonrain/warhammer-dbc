@@ -32,7 +32,7 @@ function mage({ cog = 10, energy = 5, items = [], intB = 4, techUse = 40 } = {})
     getFlag: (s, k) => flags[`${s}.${k}`], setFlag: async (s, k, v) => { flags[`${s}.${k}`] = v; },
     unsetFlag: async (s, k) => { delete flags[`${s}.${k}`]; },
     system: {
-      cognition: { value: cog, max: 10, regen: 2 }, energy: { value: energy, max: 10 },
+      noosphereConnected: true, cognition: { value: cog, max: 10, regen: 2 }, energy: { value: energy, max: 10 },
       characteristics: { t: { total: 50 }, int: { total: intB * 10, bonus: intB } },
       skills: { techUse: { total: techUse } }, techFocus: [], techCompBonus: 0, corruptionBonus: 0
     },

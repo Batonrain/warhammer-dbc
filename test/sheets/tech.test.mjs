@@ -37,7 +37,7 @@ function actor({ items = [], fatigue = 0, system = {} } = {}) {
     updates: [],
     system: {
       fatigue: { value: fatigue },
-      cognition: { value: 5, max: 6, regen: 2 },
+      noosphereConnected: true, cognition: { value: 5, max: 6, regen: 2 },
       energy: { value: 5, max: 6, maxTotal: 6 },
       skills: { techUse: { total: 50 } },
       techFocus: [],
@@ -99,6 +99,18 @@ describe("activateTechMiracle", () => {
     expect(a.updates).toEqual([]);
     expect(captured.chat).toEqual([]);
     expect(captured.warnings.some(w => w.includes("мононить блокирует техночудеса"))).toBe(true);
+  });
+
+  // core-7 п.4 (книга стр. 369): без подключения к Ноосфере Техночудо не сработает.
+  it("не подключён к Ноосфере — отказ без трат и карточки", async () => {
+    const a = actor({ system: { noosphereConnected: false } });
+    const miracle = item({ system: { cognitionCost: 1, energyCost: 0 } });
+
+    await activateTechMiracle(a, miracle);
+
+    expect(a.updates).toEqual([]);
+    expect(captured.chat).toEqual([]);
+    expect(captured.warnings.some(w => w.includes("не подключён к Ноосфере"))).toBe(true);
   });
 
   it("mimicWire стоит, но без mimicWireBlocksPowers — Техночудо доступно", async () => {
@@ -378,7 +390,7 @@ describe("tech resources", () => {
 
   it("techGenResource конвертирует Когницию в Энергию по качеству", async () => {
     const a = actor({ system: {
-      cognition: { value: 6, max: 6, regen: 2 },
+      noosphereConnected: true, cognition: { value: 6, max: 6, regen: 2 },
       energy: { value: 1, max: 6, maxTotal: 6 }
     } });
     const implant = item({ name: "Двигатель Холодного Синтеза", type: "implant", system: { quality: "poor" } });

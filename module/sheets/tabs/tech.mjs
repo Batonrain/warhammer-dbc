@@ -160,6 +160,14 @@ export async function activateTechMiracle(actor, item) {
     return;
   }
 
+  // Ноосфера (книга стр. 369, core-7 п.4): «без подключения Техночудо не
+  // сработает». Тумблер включается сам у владельцев Имплантов Механикум и Лат
+  // Скитарии (rules/noosphere.mjs); выключен — значит, ГМ отметил глушение.
+  if (!actor.system.noosphereConnected) {
+    ui.notifications.warn(`«${item.name}»: ${actor.name} не подключён к Ноосфере — тумблер на вкладке ТЕХ.`);
+    return;
+  }
+
   // Цена «X ⚙» (core-7 п.1): X выбирает техножрец при активации; выбор
   // хранится в xValue — им же платится Процесс «X ⚙» (processCostOf).
   if (sys.costX) {
