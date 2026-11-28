@@ -491,6 +491,7 @@ import { INTEGRAL_CHOSEN_FLAG, RATING_TEMPLATE_FLAG, sourceRating, ratingTemplat
          optionalIntegralEntries, integralEntrySelected, presetIntegralChoice } from "../rules/integral-rating.mjs";
 import { parseSubmutations } from "../rules/submutations.mjs";
 import { mechFormulaTotal, mechFormulaTotalSafe, mechRollData, mechItemRollData } from "../rules/mech-formula.mjs";
+import { psyGrantsToRegrant }                from "../rules/psy-grants.mjs";
 import { hasEliteArchetype }                  from "../rules/predicates.mjs";
 import { dreadUuidForRating, isDreadUuid }    from "../rules/daemonic-dread.mjs";
 import { esc } from "../helpers/utils.mjs";
@@ -3100,6 +3101,11 @@ export function hasWhenGatedAbilityGrant(item) {
  * сняла бы выданное у органа без флага «установлен».
  */
 export function hasLiveSyncedGrants(item) {
+  // Психосила выдаёт Черты/Таланты только пока активна (поддержание или срок,
+  // core-6 6a): разовая выдача при изучении силы клала бы их навсегда и
+  // возвращала опыт за уже купленный Талант. Ведёт syncPsyPowerMechanics.
+  if (item?.type === "psychicPower")
+    return collectDirectAbilityEntries(getItemMechanics(item), null, item, { ignoreWhen: true }).length > 0;
   if (item?.type !== "implant") return false;
   return collectDirectAbilityEntries(getItemMechanics(item), null, item, { ignoreWhen: true })
     .some(e => whenQuality(e.when).length > 0);
@@ -3207,7 +3213,11 @@ export async function syncGrantedAbilities(sourceItem) {
       data.system = { ...(data.system || {}), granted: true, purchased: false, cost: 0 };
     }
     if (e.kind === "trait" && e.rating !== "" && e.rating != null && "rating" in (data.system || {})) {
-      data.system.rating = mechFormulaTotalSafe(e.rating, mechItemRollData(actor, sourceItem));
+      // Черта-шаблон «(X)»: эффект двигается вместе с рейтингом, как у applyMechEntry
+      // («Unnatural T (+PR)» психосилы иначе давала бы +1 шаблона, core-6 6a).
+      const r = mechFormulaTotalSafe(e.rating, mechItemRollData(actor, sourceItem));
+      rescaleTraitByRating(data, r);
+      data.system.rating = r;
     }
     if (e.kind === "talent" && e.specialization) data.system.specialization = e.specialization;
     data.flags = { ...(data.flags || {}), [FLAG]: { ...(data.flags?.[FLAG] || {}),
@@ -3356,6 +3366,40 @@ export async function syncNullZoneSuppression(actor) {
     names.push(item.name);
   }
   return names;
+}
+
+/**
+ * Психосила включилась/погасла (поддержание, срок) или сменила эPR каста
+ * (core-6 6a, rules/psy-grants.mjs): эффекты, свойства, выдачи Черт/Талантов
+ * и снаряжения — по isItemActive; при новом эPR пересобираются формулы «pr»
+ * долговечных записей, а Черты с рейтингом от PR выдаются заново («Burrower (PR)»).
+ */
+// Очередь на силу: манифестация пишет срок и эPR двумя update подряд — два хука
+// вперемешку оба не нашли бы выдачу и создали бы её дважды.
+const _psySyncQueue = new Map();
+export function syncPsyPowerMechanics(item, opts = {}) {
+  const key = item?.uuid ?? item?.id;
+  const prev = _psySyncQueue.get(key) ?? Promise.resolve();
+  const next = prev.catch(() => {}).then(() => _syncPsyPowerMechanics(item, opts));
+  _psySyncQueue.set(key, next);
+  const done = () => { if (_psySyncQueue.get(key) === next) _psySyncQueue.delete(key); };
+  next.then(done, done);
+  return next;
+}
+async function _syncPsyPowerMechanics(item, { epr = false } = {}) {
+  const actor = item?.parent;
+  if (!(actor instanceof Actor)) return;
+  if (epr) await syncMechanicsEffects(item);
+  await syncItemEffectsDisabled(item);
+  await syncWeaponPropItemEffects(item);
+  if (epr && isItemActive(item)) {
+    const entries = collectDirectAbilityEntries(getItemMechanics(item), actor, item, { ignoreWhen: true });
+    const granted = actor.items.filter(i => i.getFlag(FLAG, "grantedByItem") === item.id);
+    const stale = psyGrantsToRegrant(entries, granted, mechItemRollData(actor, item));
+    if (stale.length) await actor.deleteEmbeddedDocuments("Item", stale);
+  }
+  await syncGrantedAbilities(item);
+  await syncGrantedEquipment(item);
 }
 
 export async function setMutationsSuppressed(sourceItem, suppressed) {

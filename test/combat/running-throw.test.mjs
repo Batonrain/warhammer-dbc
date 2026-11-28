@@ -48,7 +48,8 @@ function who(items, { acro = 60 } = {}) {
 
 let registry, prevFromUuid;
 /** Дождаться, пока асинхронная цепочка (fromUuid → import → окно) дойдёт до условия. */
-async function until(cond) { for (let i = 0; i < 400 && !cond(); i++) await new Promise(r => setTimeout(r, 5)); }
+// Окно атаки грузит большой граф модулей динамическим импортом — под нагрузкой это секунды, не 2 с (core-6 6a).
+async function until(cond) { for (let i = 0; i < 3000 && !cond(); i++) await new Promise(r => setTimeout(r, 5)); }
 const chat = () => captured.chat.map(m => m.content ?? "").join("\n");
 beforeEach(() => {
   resetCaptured(); setTargets([]);

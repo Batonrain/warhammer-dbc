@@ -53,7 +53,9 @@ import { runAutoScripts }             from "./module/apps/item-script.mjs";
 import { applyItemMechanics, syncMechanicsEffects, reconcileCohesionForActor, initEquipmentIndex,
          saveItemMechanics, mechanicsRelevantChange, syncGrantedEquipment, onItemQualityChanged,
          syncNullZoneSuppression, syncArchetypeSuppression, syncGrantedAbilities, hasWhenGatedAbilityGrant,
-         getItemMechanics, findMechEntryById, hasPendingWhenEntries, syncAuraFlag } from "./module/apps/mechanics.mjs";
+         getItemMechanics, findMechEntryById, hasPendingWhenEntries, syncAuraFlag,
+         syncPsyPowerMechanics } from "./module/apps/mechanics.mjs";
+import { psyMechanicsChange } from "./module/rules/psy-grants.mjs";
 import { entryWhenOk } from "./module/rules/mech-when.mjs";
 import { isItemActive, syncOrphanedModEffects, syncWhenGatedEffects } from "./module/apps/effects.mjs";
 import { raceKeyOf } from "./module/apps/race-library.mjs"; // + хуки кэша рас (пак читается по готовности мира)
@@ -2691,6 +2693,16 @@ Hooks.on("updateItem", async (item, changed, options, userId) => {
   if (!mechanicsRelevantChange(changed)) return;
   if (item.parent instanceof Actor) await applyItemMechanics(item);
   else await syncMechanicsEffects(item);
+});
+
+// Психосила включилась/погасла (поддержание, срок) или сменила эPR каста — её
+// Черты, Таланты, снаряжение и формулы «pr» пересобираются (core-6 6a,
+// rules/psy-grants.mjs). Раньше включение поддержания гасило/зажигало только
+// ActiveEffect: Камнеходец не получал Burrower. userId-гвард — одна копия выдачи.
+Hooks.on("updateItem", async (item, changed, options, userId) => {
+  if (game.user.id !== userId || item.type !== "psychicPower" || !(item.parent instanceof Actor)) return;
+  const ch = psyMechanicsChange(changed);
+  if (ch.sync) await syncPsyPowerMechanics(item, { epr: ch.epr });
 });
 
 // Выдача Черт/Талантов с условием «Когда Ярость/Тир Ран/Состояние/Покровитель» (wdbc-0diqq)

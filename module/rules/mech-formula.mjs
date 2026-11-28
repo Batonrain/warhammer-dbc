@@ -42,7 +42,7 @@ const RAW_KEYS = CHAR_KEYS.map(k => `${k}v`);
 // радиус её ауры «ceil(wound/(wound+1))*cor*2» равен нулю, пока бесплатных сил нет.
 // «rating2» — второй рейтинг Черты-источника (Y у «Демоническое Присутствие X/Y»:
 // X — штраф, Y — радиус); сейчас его подставляет только syncAuraFlag (радиус ауры).
-const KEYS = [...CHAR_KEYS, "cor", "pr", "corv", "subtier", "rating", "rating2", "wound", ...RAW_KEYS];
+const KEYS = [...CHAR_KEYS, "cor", "pr", "corv", "subtier", "rating", "rating2", "wound", "deg", ...RAW_KEYS];
 
 // Каноническая нотация системы — «X.b» (resolveCharFormula, module/helpers/
 // utils.mjs: WS.b, Cor.b, однобуквенные A/I/P/W/F как алиасы Ag/Int/Per/WP/Fel).
@@ -57,22 +57,24 @@ const FUNC_NAMES = ["ceil", "floor", "round", "abs"];
 const SAFE_REST = /^[\d.\s()+\-*/,]*$/;
 
 /**
+ * Данные формул записи Конструктора ПРЕДМЕТА: mechRollData актора + rating предмета;
+ * у психосилы «pr» — эPR каста (sustainedEpr), как у бонусов поддерживаемых сил
+ * (rules/item-rules.mjs): «Burrower (PR)» Камнеходца — от мощи каста (core-6 6a);
+ * «deg» — Успехи каста (sustainedDegree).
+ */
+export function mechItemRollData(actor, item) {
+  const rd = { ...mechRollData(actor), rating: Number(item?.system?.rating) || 0 };
+  if (item?.type === "psychicPower" && item.system?.sustainedEpr != null) rd.pr = Number(item.system.sustainedEpr) || 0;
+  if (item?.type === "psychicPower") rd.deg = Math.max(0, Number(item.system?.sustainedDegree) || 0);
+  return rd;
+}
+
+/**
  * Короткие алиасы книжной нотации «X.b» — бонусы характеристик + Cor.b, плюс
  * «pr» — текущий Пси-Рейтинг (system.psyker.rating, wdbc-173l: психосилы вроде
  * Godkin/Muscle Mass дают «+3×PR»/«PR» аблативных Ран). Не бонус характеристики
  * и не завязан на DOTB_RE — просто ещё один короткий ключ KEYS.
  */
-/**
- * Данные формул записи Конструктора ПРЕДМЕТА: mechRollData актора + rating предмета;
- * у психосилы «pr» — эPR каста (sustainedEpr), как у бонусов поддерживаемых сил
- * (rules/item-rules.mjs): «Burrower (PR)» Камнеходца — от мощи каста (core-6 6a).
- */
-export function mechItemRollData(actor, item) {
-  const rd = { ...mechRollData(actor), rating: Number(item?.system?.rating) || 0 };
-  if (item?.type === "psychicPower" && item.system?.sustainedEpr != null) rd.pr = Number(item.system.sustainedEpr) || 0;
-  return rd;
-}
-
 export function mechRollData(actor) {
   const c = actor?.system?.characteristics || {};
   const bonus = k => Number(c[k]?.bonus) || 0;
@@ -87,6 +89,8 @@ export function mechRollData(actor) {
     corv: Number(actor?.system?.corruption?.value) || 0,
     subtier: Math.max(1, Number(actor?.system?.subraceTier) || 1),
     wound: woundFreeCount(actor),
+    // «deg» — Успехи каста психосилы (mechItemRollData; у актора 0) — для формул вида «2 AP за Успех».
+    deg: 0,
     // Момент Гладиатора (rules/momentum.mjs): очки из флага актора; у остальных — 0.
     momentum: Math.max(0, Number(actor?.flags?.["warhammer-dbc"]?.momentum ?? actor?.getFlag?.("warhammer-dbc", "momentum")) || 0)
   };
