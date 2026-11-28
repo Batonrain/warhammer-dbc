@@ -381,7 +381,16 @@ async function onWmsRelease() {
   if (this.item.getFlag?.("warhammer-dbc", "armigerBound")) return onArmigerWeaponRelease.call(this);
   const dw = this.item.system.daemonWeapon || {};
   const hasSnap = Array.isArray(dw.preProps);
-  const doRelease = async () => {
+  const owner = this.item.actor ?? null;
+  const doRelease = async (demonResists) => {
+    // «Владелец оружия может решить отпустить демона… тест на W–10×Связывание»,
+    // не желающий уходить демон — встречный W+0 (core-8 п.3.11). Без владельца
+    // (оружие в мире/компендиуме) — как раньше, решает ГМ.
+    if (owner) {
+      const { rollWeaponRelease } = await import("../apps/demonic-dominion.mjs");
+      const freed = await rollWeaponRelease(owner, this.item, { demonResists });
+      if (!freed) return;
+    }
     // d10: 1-6 оружие уничтожено, 7-10 → Руническое Оружие. В обоих случаях
     // демоническое усиление снимается — восстанавливаем ИСХОДНЫЕ свойства
     // оружия (снимок при осквернении), НЕ трогая родные (немагические) свойства.
@@ -401,7 +410,9 @@ async function onWmsRelease() {
       "system.daemonWeapon.bound": false,
       "system.daemonWeapon.subdued": false,
       "system.daemonWeapon.runic": runic,
-      "system.daemonWeapon.properties": []
+      "system.daemonWeapon.properties": [],
+      // 1–6: оружие уничтожено (core-8 п.3.11) — та же отметка, что у сломанного оружия.
+      ...(runic ? {} : { "system.destroyed": true })
     };
     // Возврат урона/пробивания (снимаем +W.b демона), если есть снимок.
     if (hasSnap) {
@@ -414,12 +425,25 @@ async function onWmsRelease() {
     await this.item.update(update);
     ChatMessage.create({ content: `<div class="wh-poss-card" style="--gc:#b477ff"><div class="wh-poss-card-h">Освобождение демона — d10: ${r}</div><div class="wh-poss-card-r">${runic ? "<b>7-10:</b> оружие стало <b>Руническим</b> (родные свойства + Reinforced + Tainted, эхо силы)." : "<b>1-6:</b> оружие <b>уничтожено</b>, оставив искорёженные куски (демоническое усиление снято)."}</div></div>` });
   };
-  const ok = await foundry.applications.api.DialogV2.confirm({
+  const choice = await foundry.applications.api.DialogV2.wait({
     window: { title: "Освободить демона" },
-    content: "<p>Демон вырывается из оружия. Бросок d10 определит судьбу оружия (1-6 уничтожено, 7-10 → Руническое). Демоническое усиление снимается, родные свойства оружия сохраняются.</p>",
-    yes: { label: "Освободить" }, no: { label: "Отмена" }
+    content: `<p>${owner ? "Владелец проходит тест W−10×Связывание; не желающий уходить демон делает встречный W+0. " : ""}При освобождении бросок d10 определит судьбу оружия (1-6 уничтожено, 7-10 → Руническое). Демоническое усиление снимается, родные свойства оружия сохраняются.</p>`,
+    buttons: [
+      { action: "go", label: "Освободить", default: true, callback: () => "go" },
+      ...(owner ? [{ action: "resist", label: "Демон сопротивляется", callback: () => "resist" }] : []),
+      { action: "cancel", label: "Отмена", callback: () => null }
+    ],
+    rejectClose: false
   });
-  if (ok) await doRelease();
+  if (choice) await doRelease(choice === "resist");
+}
+
+/** Подчинить демона в оружии Владычеством (core-8 п.3.7) — кнопка data-action="wmsSubdue" (вёрстка — роль UI). */
+async function onWmsSubdue() {
+  const owner = this.item.actor;
+  if (!owner) return ui.notifications?.warn("Подчинить демона может только владелец оружия.");
+  const { rollWeaponDominion } = await import("../apps/demonic-dominion.mjs");
+  await rollWeaponDominion(owner, this.item);
 }
 
 /** Изгнание демона-Оруженосца из оружия (wdbc-1rno, шаг D) — см. onWmsRelease. */
@@ -689,6 +713,7 @@ export class WarhammerItemSheet
       torpedoAssemble: whenEditable(onTorpedoAssemble),
       wpropRemove: whenEditable(onWpropRemove),
       wmsRelease: whenEditable(onWmsRelease),
+      wmsSubdue: whenEditable(onWmsSubdue),
       psyProfileAdd: whenEditable(onPsyProfileAdd),
       psyProfileRemove: whenEditable(onPsyProfileRemove),
       psyVariantAdd: whenEditable(onPsyVariantAdd),

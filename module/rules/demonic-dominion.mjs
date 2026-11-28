@@ -131,3 +131,40 @@ export function summonedCount(kind, successes, demon) {
   }
   return 1;
 }
+
+// ── Демон в оружии (стр. 429; core-8 п.3.6–3.7, 3.11) ─────────────────────
+//  «Заключённый внутри демон получает штраф –5×Связывание на все встречные
+//  тесты против владельца оружия». Подчинение: «тест Демонического Владычества
+//  против демона внутри. При Успехе оружие подчиняется ему на W персонажа дней,
+//  а при неудаче оно на этот же срок остаётся Непокорным. Если Владычество
+//  набрало больше Успехов, чем 2×Inf.b демона, он Подчинён, пока оружие не
+//  попытается захватить кто-то другой». Отпустить демона: «тест на
+//  W–10×Связывание»; не желающий уйти демон — встречный W+0.
+//  W демона в оружии не хранится — только W.b: берём 10×W.b (умолчание).
+
+export const WEAPON_DOMINION_FLAG = "weaponDominion";
+
+/** W демона в оружии: 10×W.b (точной W у оружия нет). */
+export function weaponDemonW(dw) { return 10 * (Number(dw?.demonWb) || 0); }
+
+/** Порог демона во встречном тесте против владельца: W − 5×Связывание. */
+export function weaponDemonThreshold(dw) {
+  return weaponDemonW(dw) - 5 * Math.max(0, Number(dw?.binding) || 0);
+}
+
+/**
+ * Итог Подчинения демона в оружии. win — победил ли владелец во встречном тесте.
+ * @returns {{subdued:boolean, permanent:boolean, until:number, ownerUuid:string}}
+ */
+export function weaponDominionResult({ win, ownerDeg = 0, owner, dw, now = 0 }) {
+  const days = total(owner, "wp");
+  const until = Number(now) + days * DAY_SECONDS;
+  const infB = Math.floor((Number(dw?.demonInf) || 0) / 10);
+  const permanent = !!win && Number(ownerDeg) > 2 * infB;
+  return { subdued: !!win, permanent, until: permanent ? 0 : until, ownerUuid: owner?.uuid || "" };
+}
+
+/** Порог владельца на «отпустить демона»: W − 10×Связывание. */
+export function weaponReleaseThreshold(owner, dw) {
+  return total(owner, "wp") - 10 * Math.max(0, Number(dw?.binding) || 0);
+}

@@ -160,3 +160,50 @@ describe("правки по ревью", () => {
     expect(calls[0][2].startDestabilize).toBe(false);
   });
 });
+
+describe("демон в оружии: Подчинение и освобождение (п.3.6–3.7, 3.11)", async () => {
+  const { rollWeaponDominion, rollWeaponRelease } = await import("../../module/apps/demonic-dominion.mjs");
+  const { weaponDemonThreshold, weaponDominionResult, weaponReleaseThreshold } = await import("../../module/rules/demonic-dominion.mjs");
+  const weapon = (dw = {}) => {
+    const w = { name: "Клинок", flags: {}, system: { daemonWeapon: { bound: true, demonWb: 5, demonInf: 30, binding: 2, ...dw } },
+      getFlag: (_s, k) => w.flags[k],
+      update: async d => { for (const [k, v] of Object.entries(d)) {
+        if (k === "system.daemonWeapon.subdued") w.system.daemonWeapon.subdued = v;
+        if (k.startsWith("flags.warhammer-dbc.")) w.flags[k.slice(20)] = v; } } };
+    return w;
+  };
+
+  it("порог демона: 10×W.b −5×Связывание; отпустить: W владельца −10×Связывание", () => {
+    expect(weaponDemonThreshold({ demonWb: 5, binding: 2 })).toBe(40);
+    expect(weaponReleaseThreshold(ritualist(), { binding: 2 })).toBe(30);
+  });
+  it("Успехов больше 2×Inf.b демона — навсегда; иначе на W владельца дней", () => {
+    expect(weaponDominionResult({ win: true, ownerDeg: 7, owner: ritualist(), dw: { demonInf: 30 }, now: NOW }))
+      .toMatchObject({ subdued: true, permanent: true, until: 0 });
+    expect(weaponDominionResult({ win: true, ownerDeg: 6, owner: ritualist(), dw: { demonInf: 30 }, now: NOW }))
+      .toMatchObject({ subdued: true, permanent: false, until: NOW + 50 * DAY_SECONDS });
+    expect(weaponDominionResult({ win: false, owner: ritualist(), dw: {}, now: NOW })).toMatchObject({ subdued: false });
+  });
+  it("бросок: победа владельца ставит Подчинён на оружии", async () => {
+    captured.dice = [10, 90];
+    const w = weapon();
+    const res = await rollWeaponDominion(ritualist(), w, { now: NOW });
+    expect(res.subdued).toBe(true);
+    expect(w.system.daemonWeapon.subdued).toBe(true);
+  });
+  it("после поражения оружие Непокорно — повтор до срока не бросается", async () => {
+    captured.dice = [95, 10];
+    const w = weapon();
+    await rollWeaponDominion(ritualist(), w, { now: NOW });
+    captured.dice = [];
+    expect(await rollWeaponDominion(ritualist(), w, { now: NOW + 10 })).toBeNull();
+  });
+  it("отпустить: тест W−10×Связывание, сопротивление демона — встречный", async () => {
+    captured.dice = [25];
+    expect(await rollWeaponRelease(ritualist(), weapon())).toBe(true);
+    captured.dice = [35];
+    expect(await rollWeaponRelease(ritualist(), weapon())).toBe(false);
+    captured.dice = [25, 5]; // владелец 25 vs 30 — 1 Успех; демон 5 vs 40 — 4 Успеха
+    expect(await rollWeaponRelease(ritualist(), weapon(), { demonResists: true })).toBe(false);
+  });
+});

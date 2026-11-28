@@ -19,6 +19,7 @@ import { pickReroll } from "../rules/reroll-pick.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { hasDominator } from "../rules/dominator.mjs";
 import { veilIcon } from "../constants/veil-icons.mjs";
+import { WEAPON_DOMINION_FLAG, weaponDemonThreshold, weaponDominionResult, weaponReleaseThreshold } from "../rules/demonic-dominion.mjs";
 import { DAY_SECONDS, dominionAutoFail, dominionBlockedUntil, foreignDominionBonus, massDominionPenalty,
          dominionWinUpdate, dominionLossUpdate } from "../rules/demonic-dominion.mjs";
 
@@ -139,4 +140,77 @@ export async function rollDemonicDominion(ritualist, demons, {
 /** Отмеченные (T) пользователем токены-демоны. */
 export function targetedDemons() {
   return [...(globalThis.game?.user?.targets ?? [])].map(t => t.actor).filter(a => a && (a.type === "daemon" || a.type === "demonPrince" || a.system?.isDaemon));
+}
+
+/**
+ * Подчинить демона в оружии (core-8 п.3.6–3.7): Владычество владельца (W,
+ * Покоритель — Преимущество) против W демона −5×Связывание. Победа — Подчинён
+ * на W владельца дней, а с Успехами больше 2×Inf.b демона — навсегда; поражение
+ * — оружие Непокорно тот же срок. Пишет на само оружие (оно у владельца).
+ */
+export async function rollWeaponDominion(owner, weapon, { now = globalThis.game?.time?.worldTime ?? 0 } = {}) {
+  const dw = weapon?.system?.daemonWeapon;
+  if (!owner || !dw?.bound) return null;
+  const prev = weapon.getFlag?.("warhammer-dbc", WEAPON_DOMINION_FLAG);
+  if (prev?.ownerUuid === owner.uuid && !prev.subdued && Number(prev.until) > now) {
+    ui.notifications?.warn(`«${weapon.name}» Непокорно ещё ${days(prev.until, now)} дн. — повторить Владычество нельзя.`);
+    return null;
+  }
+  const ruleMods = collectTestMods(owner, { kind: "characteristic", char: "wp" });
+  const wp = Number(owner.system?.characteristics?.wp?.total) || 0;
+  const threshold = wp + ruleMods.total;
+  const r = await rollD100(hasDominator(owner));
+  const mine = { ...testOutcome(r.roll.total, threshold), threshold };
+  const dThreshold = weaponDemonThreshold(dw);
+  const d = await rollD100(false);
+  const theirs = { ...testOutcome(d.roll.total, dThreshold), threshold: dThreshold };
+  const opp = resolveOpposed(mine, theirs);
+  const res = weaponDominionResult({ win: opp.winner === "mine", ownerDeg: mine.success ? mine.deg : 0, owner, dw, now });
+  await weapon.update({
+    "system.daemonWeapon.subdued": res.subdued,
+    [`flags.warhammer-dbc.${WEAPON_DOMINION_FLAG}`]: res
+  });
+  const outcome = res.permanent ? "Демон Подчинён — пока оружие не попытается захватить кто-то другой."
+    : res.subdued ? `Демон Подчинён на ${days(res.until, now)} дн. (W владельца).`
+    : `Демон не покорился — оружие Непокорно ${days(res.until, now)} дн.`;
+  await postTestCard(owner, {
+    icon: `${veilIcon("ritual")} `,
+    title: `Владычество над демоном оружия — ${esc(weapon.name)}`,
+    threshold: rollStatLine({ label: "Сила Воли (W)", base: wp, parts: ruleMods.parts, threshold, rv: r.roll.total,
+      rerollNote: r.dropped.length ? ` · Покоритель: Преимущество, отброшено ${r.dropped.join(", ")}` : "" }),
+    lines: [`<div class="roll-threshold">Демон ${esc(dw.demonName || "")}: W ${weaponDemonThreshold({ demonWb: dw.demonWb })} (10×W.b) −5×Связывание ${dw.binding || 0} = ${dThreshold}, бросок ${d.roll.total}.</div>`],
+    outcome: outcomeHtml(res.subdued, outcome)
+  }, { rolls: [...r.all, ...d.all] });
+  return res;
+}
+
+/**
+ * Отпустить демона из оружия (core-8 п.3.11): тест владельца W−10×Связывание;
+ * не желающий уходить демон — встречный W+0 (−5×Связывание против владельца).
+ * @returns {Promise<boolean|null>} true — демон отпущен; null — нет владельца
+ */
+export async function rollWeaponRelease(owner, weapon, { demonResists = false } = {}) {
+  const dw = weapon?.system?.daemonWeapon;
+  if (!owner || !dw?.bound) return null;
+  const threshold = weaponReleaseThreshold(owner, dw);
+  const r = await new Roll("1d100").evaluate();
+  const mine = { ...testOutcome(r.total, threshold), threshold };
+  const rolls = [r];
+  let freed = mine.success;
+  let line = "";
+  if (demonResists) {
+    const dT = weaponDemonThreshold(dw);
+    const d = await new Roll("1d100").evaluate(); rolls.push(d);
+    const opp = resolveOpposed(mine, { ...testOutcome(d.total, dT), threshold: dT });
+    freed = opp.winner === "mine";
+    line = `<div class="roll-threshold">Демон сопротивляется: W ${dT} (10×W.b −5×Связывание), бросок ${d.total}.</div>`;
+  }
+  await postTestCard(owner, {
+    icon: `${veilIcon("ritual")} `,
+    title: `Отпустить демона — ${esc(weapon.name)}`,
+    threshold: rollStatLine({ label: "W −10×Связывание", base: threshold, threshold, rv: r.total }),
+    lines: line ? [line] : [],
+    outcome: outcomeHtml(freed, freed ? "Демон покидает оружие" : "Демон остаётся в оружии")
+  }, { rolls });
+  return freed;
 }
