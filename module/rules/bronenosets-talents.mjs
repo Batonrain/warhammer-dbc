@@ -62,7 +62,7 @@ export function bronenosetsWeaponBonus(actor, item, { isMelee = false } = {}) {
   }
   if (isMelee && chosenFlameOn(actor)) {
     return { dmg: half, pen: half, losesPrimitive: true,
-      note: `🔥 Избранное Пламя: +${half} к урону и Pen, без Primitive (уже в формуле); Трейты Daemonic и Stuff of Nightmares цели игнорируются — ГМ не применяет их защиту.` };
+      note: `🔥 Избранное Пламя: +${half} к урону и Pen, без Primitive (уже в формуле); Трейт Daemonic цели игнорируется (учтено в уроне); Stuff of Nightmares — ГМ.` };
   }
   return none;
 }

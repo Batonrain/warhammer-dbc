@@ -25,3 +25,16 @@ describe("Чемпион-Терминатор", () => {
     expect(suppressedArchetypes(actor(anointed)).has(TERMINATOR_CHAMPION)).toBe(false);
   });
 });
+
+// core-13 п.6: Избранное Пламя игнорирует Daemonic.
+import { bypassesDaemonic } from "../../module/rules/daemonic-bypass.mjs";
+describe("Избранное Пламя", () => {
+  const flame = active => ({ type: "talent", name: "Chosen Flame / Избранное Пламя", system: {}, flags: { "warhammer-dbc": active ? { activated: { combatId: "" } } : {} } });
+  const sword = { system: { weaponClass: "melee", weaponProps: [] }, getFlag: () => undefined };
+  it("включено — рукопашное оружие игнорирует Daemonic", () => {
+    expect(bypassesDaemonic({ weapon: sword, attacker: { items: [flame(true)] } })).toBe(true);
+  });
+  it("выключено — нет", () => {
+    expect(bypassesDaemonic({ weapon: sword, attacker: { items: [flame(false)] } })).toBe(false);
+  });
+});
