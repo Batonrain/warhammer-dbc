@@ -3,6 +3,7 @@
 //  Псайкана и Силы навигатора. Функции принимают актора, а не лист.
 // ════════════════════════════════════════════════════════════════════════════
 
+import { phenFxFor, phenFxHtml, noManifestBlocks } from "../../combat/psy-phen-fx.mjs";
 import { CHOIR_FLAG, choirBonus, choirBlocksManifest } from "../../rules/psychic-choir.mjs";
 import { SACRIFICE_FLAG, sacrificeEprBonus, sacrificeIgnoresPhenomena } from "../../rules/sacrifice.mjs";
 import { hitLocation as rollHitLocation, locationForHit } from "../../combat/attack-outcome.mjs";
@@ -223,6 +224,11 @@ export function pathAvailable(actor, path) {
 }
 
 export function showManifestDialog(actor, item, extraOpts = {}) {
+  // Духовное Иссушение (Варп-Прорыв, книга стр. 292): час без манифестаций (combat/psy-phen-fx.mjs).
+  if (noManifestBlocks(actor)) {
+    ui.notifications.warn(`«${item.name}»: Духовное Иссушение — псайкер не может манифестировать психосилы в течение часа.`);
+    return;
+  }
   // Психический Хор (книга стр. 291): Хорист, связанный с Хормейстером, не манифестирует.
   const choirMaster = choirBlocksManifest(actor, [...(game.actors ?? [])]);
   if (choirMaster) {
@@ -1600,6 +1606,7 @@ export async function executePsychotest(actor, item, opts) {
           <div class="psy-phen-header">⚠️ Психический Феномен (бросок ${phenVal}${phenMod !== 0 ? `, мод ${phenMod >= 0 ? "+" : ""}${phenMod}` : ""})${favouredNote}</div>
           <div class="psy-phen-name">${phen.label}</div>
           <div class="psy-phen-text">${phen.text}</div>
+          ${phen.overflow ? "" : phenFxHtml(phenFxFor(phen.label, { daemonicNature: !!NAT.ignoresOwnPhenomena }), actor.uuid)}
         </div>`;
 
     // Прорыв (если Феномен переходит в Прорыв)
@@ -1612,6 +1619,7 @@ export async function executePsychotest(actor, item, opts) {
             <div class="psy-peril-header">💀 ВАРП-ПРОРЫВ! (бросок ${perilRoll.total})${perilRoll.note}</div>
             <div class="psy-peril-name">${peril.label}</div>
             <div class="psy-peril-text">${peril.text}</div>
+            ${phenFxHtml(phenFxFor(peril.label, { peril: true }), actor.uuid)}
           </div>`;
     }
     // «Усмирение Варпа» (Очко Бесчестия, Cor 20+) — переброс Феномена/Прорыва
@@ -1639,6 +1647,7 @@ export async function executePsychotest(actor, item, opts) {
           <div class="psy-peril-header">💀 ВАРП-ПРОРЫВ! Гвозди Мясника (бросок ${perilRoll.total})${perilRoll.note}</div>
           <div class="psy-peril-name">${peril.label}</div>
           <div class="psy-peril-text">${peril.text}</div>
+          ${phenFxHtml(phenFxFor(peril.label, { peril: true }), actor.uuid)}
         </div>`;
     phenSection += warpLockButtonsHtml(actor);
   }

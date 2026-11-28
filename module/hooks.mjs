@@ -3125,6 +3125,21 @@ export function registerHooks() {
       });
     });
 
+    // Эффекты Феноменов и Варп-Прорывов (core-5 п.6, combat/psy-phen-fx.mjs).
+    html.querySelectorAll(".wh-psyfx-btn").forEach(btn => {
+      btn.addEventListener("click", async (ev) => {
+        ev.preventDefault();
+        const ds = ev.currentTarget.dataset;
+        let fx; try { fx = JSON.parse(ds.fx || "{}"); } catch { return; }
+        const doc = ds.actorUuid ? await fromUuid(ds.actorUuid).catch(() => null) : null;
+        const psyker = doc?.actor ?? doc;
+        if (!psyker) return ui.notifications.warn("Псайкер карточки не найден.");
+        const selected = (canvas.tokens?.controlled ?? []).map(t => t.actor).filter(Boolean);
+        const { runPhenFx } = await import("./combat/psy-phen-fx.mjs");
+        await runPhenFx(fx, psyker, selected);
+      });
+    });
+
     html.querySelectorAll(".wh-char-dmg-btn").forEach(btn => {
       if (btn.closest(".wh-dance-of-pain") && cardOnceUsed(message, "danceOfPainUsed")) btn.disabled = true;
       btn.addEventListener("click", async (ev) => {
