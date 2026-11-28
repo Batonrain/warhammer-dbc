@@ -344,6 +344,9 @@ export async function spendInfamy(actor, key, { godKey, ipFullPath, ipMax, meta,
   if (!free && ip < 1 && tempInfamyAmount(actor) < 1 && !infamyResourceAvailable(actor, { corThreshold: threshold, test }))
     return ui.notifications.warn("Нет Очков Бесчестия. Восстановите их в конце сессии.");
 
+  // Скорость (core-10 п.4) — только в бою: вне его Инициативу ставить некуда, Очко не тратим.
+  if (key === "speed" && !game.combat?.combatants?.find?.(c => c.actor === actor || c.actor?.uuid === actor.uuid))
+    return ui.notifications.warn("«Скорость»: персонажа нет в текущем бою — Инициативу менять некуда.");
   const spend = free
     ? { tempSpent: 0, poolSpent: 0, poolValue: ip, tempSource: "", tempRestriction: "" }
     : await spendFromInfamyPool(actor, 1, ipFullPath, { corThreshold: threshold, test });

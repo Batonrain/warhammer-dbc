@@ -19,6 +19,7 @@ import { SKILLS_DEF } from "../../constants/skills.mjs";
 import { DAMAGE_TYPES } from "../../constants/items.mjs";
 import { hasRuleFlag } from "../../rules/flags.mjs";
 import { owlFeatherBonus, OWL_FEATHER_BONUS, churningStreamPhenomena } from "../../rules/runic-weave.mjs";
+import { corruptionSaturated } from "../../rules/corruption-thresholds.mjs";
 import { isEnunciation } from "../../rules/enunciation.mjs";
 import { applyBloodScript, churningStreamNear, labyrinthButtonsHtml, blackTongueButtonsHtml } from "../../combat/runic-weaves.mjs";
 import { isPossessedByParasite } from "../../rules/parasite-trait.mjs";
@@ -1740,8 +1741,13 @@ export async function executePsychotest(actor, item, opts) {
     const gaze = Math.min(corrAmt, gazeIntoAbyssReduction(actor));
     corrAmt -= gaze;
     const curCorr = actor.system.corruption?.value || 0;
+    // Насыщение (стр. 439, core-10 п.8): с Cor 90 Порчи от Феноменов и Прорывов нет (кроме лоялистов).
+    const saturated = corrAmt > 0 && corruptionSaturated({ cor: curCorr, alignment: actor.system?.alignment, source: perilTriggered ? "peril" : "phenomenon" });
+    if (saturated) corrAmt = 0;
     if (corrAmt > 0) { actorUpdates["system.corruption.value"] = curCorr + corrAmt; warpShockApplied = corrAmt; }
-    warpShockSection = `<div class="psy-warpshock">🌀 Варп-Шок: <b>+${corrAmt} Порчи</b>${gaze ? ` (Взгляд в Бездну −${gaze})` : ""}${perilTriggered ? " (1d5 — за Прорыв)" : ""}. Не-Хаоситы в радиусе PR×5 м от Прорыва: тест W+0 или +1 Порчи.</div>`;
+    warpShockSection = saturated
+      ? `<div class="psy-warpshock">🌀 Варп-Шок: Насыщение Порчей (Cor ${curCorr}) — от Феноменов и Прорывов Порча больше не прибавляется.</div>`
+      : `<div class="psy-warpshock">🌀 Варп-Шок: <b>+${corrAmt} Порчи</b>${gaze ? ` (Взгляд в Бездну −${gaze})` : ""}${perilTriggered ? " (1d5 — за Прорыв)" : ""}. Не-Хаоситы в радиусе PR×5 м от Прорыва: тест W+0 или +1 Порчи.</div>`;
   } else if (phenomena && NAT.isChaos) {
     warpShockSection = `<div class="roll-threshold" style="font-size:0.82em;color:#5a4a30;">Демонический дар игнорирует негативные эффекты собственных Феноменов (но не Прорывов).</div>`;
   } else if (phenomena) {

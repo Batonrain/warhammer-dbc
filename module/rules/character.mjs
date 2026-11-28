@@ -36,6 +36,7 @@ import { manifestProfile } from "../constants/possession.mjs";
 import { vitalCharMods, vitalEffectiveStage, VITAL_TIME_FIELD } from "../constants/vitals.mjs";
 import { raceMatches } from "./race.mjs";
 import { thresholdTable } from "./corruption-thresholds.mjs";
+import { hasMechanicusImplants } from "./archmagos-talents.mjs";
 import { subraceEntries } from "../apps/race-library.mjs";
 import { isFeatureEnabled } from "../constants/features.mjs";
 import { HOMEWORLD_BY_KEY } from "../constants/homeworlds.mjs";
@@ -114,19 +115,21 @@ function characteristicMechContrib(actor, charKey) {
  * opts.asAstartes — возможность mutations.asAstartes актора (Крепкий как Камень
  * Сквата, rules/squat-traits.mjs); спрашивает вызывающий: здесь только system.
  */
-export function nextMutationThreshold(system, { asAstartes: byCapability = false, mechanicus = false } = {}) {
-  const cor = Number(system?.corruption?.value) || 0;
-  // Затупленный «получает мутации как Космодесантник, а не человек» — флаг
-  // субрасы mutationsAsAstartes; Зверолюд — Черта «Пасынки Богов»
-  // (mutations.asAstartes). Поблажка лоялисту ниже — только настоящим
-  // Астартес: она про их геносемя, не про таблицу.
+/**
+ * Таблица порогов мутации этого персонажа — одна функция для панели ПОРЧА,
+ * Тёмного Апостола и карточек порогов (combat/corruption-thresholds.mjs).
+ * Лоялисты-Астартес — только пороги от Cor 60.
+ */
+export function mutationThresholdTable(system, { asAstartes: byCapability = false, mechanicus = false } = {}) {
   const astartes = raceMatches(system, "astartes");
   const asAstartes = astartes || byCapability || !!subraceEntries()[system?.subrace || ""]?.mutationsAsAstartes;
-  let table = thresholdTable({ astartes: asAstartes, mechanicus });
-  if (astartes && system?.alignment === "loyalist") {
-    table = table.filter(t => t >= 60);
-  }
-  return table.find(t => t > cor) ?? null;
+  const table = thresholdTable({ astartes: asAstartes, mechanicus });
+  return astartes && system?.alignment === "loyalist" ? table.filter(t => t >= 60) : table;
+}
+
+export function nextMutationThreshold(system, { asAstartes: byCapability = false, mechanicus = false } = {}) {
+  const cor = Number(system?.corruption?.value) || 0;
+  return mutationThresholdTable(system, { asAstartes: byCapability, mechanicus }).find(t => t > cor) ?? null;
 }
 
 /**
@@ -634,7 +637,8 @@ export function prepareCharacterDerived(actor, system) {
       system.corruption.limit = 100 + (pathPassives.corLimit || 0);
       // Ближайший Порог Мутации — для панели ПОРЧА (wdbc-2l2x), не хранимое
       // поле, пересчитывается каждый раз, как limit чуть выше.
-      const nextThr = nextMutationThreshold(system, { asAstartes: hasRuleFlag(actor, MUTATIONS_AS_ASTARTES) });
+      const nextThr = nextMutationThreshold(system, { asAstartes: hasRuleFlag(actor, MUTATIONS_AS_ASTARTES),
+        mechanicus: hasMechanicusImplants(actor) });
       system.corruption.nextThreshold = nextThr;
       system.corruption.thresholdRemaining = nextThr !== null ? Math.max(0, nextThr - (system.corruption.value || 0)) : null;
     }

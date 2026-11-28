@@ -21,6 +21,8 @@ export const CARD_ONCE_FLAGS = [
   "dominionRolled",
   // Лабиринт Трещин / Чёрный Язык (core-9, combat/runic-weaves.mjs): Феномен этой карточки уже заменён.
   "phenReplaced",
+  // Карточки порогов Порчи и Cor 100 (core-10, combat/corruption-thresholds.mjs): одно решение на карточку.
+  "corCardUsed",
   // Танец Пламени: цель с этой карточки уже выбрана (rules/fire-dance.mjs).
   "fireDanceUsed",
   // Ритуал Связывания Души: встречный тест с карточки ритуала брошен (combat/soul-binding.mjs).

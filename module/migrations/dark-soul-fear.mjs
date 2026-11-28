@@ -17,6 +17,8 @@ import { deltaOwnedItems, unlinkedTokens } from "./unlinked-tokens.mjs";
 import { DARK_SOUL_FEAR_KEY } from "../rules/fear-bonus.mjs";
 
 const NS = "warhammer-dbc";
+// Черта «Fear / Страх (X)» в компендиуме traits — её выдавала старая Тёмная Душа.
+const FEAR_TRAIT_ID = "ntYh2fH5Tv8GH4qA";
 const isDarkSoul = i => i?.type === "mutation" && /dark soul|т[её]мная душа/i.test(String(i?.name || ""));
 const hasNewEntry = i => (i?.flags?.[NS]?.mechanics ?? []).some(g => (g?.entries ?? [])
   .some(e => e?.kind === "capability" && e.capabilityKey === DARK_SOUL_FEAR_KEY));
@@ -25,8 +27,16 @@ const hasNewEntry = i => (i?.flags?.[NS]?.mechanics ?? []).some(g => (g?.entries
 export function darkSoulFearPlan(items, mechanics) {
   const list = [...(items ?? [])];
   const updates = [], deletes = [];
+  const capEntry = (mechanics ?? []).flatMap(g => g?.entries ?? []).find(e => e?.capabilityKey === DARK_SOUL_FEAR_KEY);
   for (const m of list.filter(i => isDarkSoul(i) && !hasNewEntry(i))) {
-    updates.push({ _id: m.id, [`flags.${NS}.mechanics`]: structuredClone(mechanics) });
+    // Только выдача Черты «Страх» заменяется Возможностью; прочие записи копии (свои у ГМа) остаются.
+    const own = structuredClone(m.flags?.[NS]?.mechanics ?? []);
+    const groups = own.length ? own : [{ id: "darkSoulGroup", operator: "AND", entries: [] }];
+    const isFearGrant = e => e?.kind === "trait" && String(e.sourceUuid || "").includes(FEAR_TRAIT_ID);
+    groups[0].entries = (groups[0].entries ?? []).filter(e => !isFearGrant(e));
+    for (const g of groups.slice(1)) g.entries = (g.entries ?? []).filter(e => !isFearGrant(e));
+    groups[0].entries.unshift(structuredClone(capEntry));
+    updates.push({ _id: m.id, [`flags.${NS}.mechanics`]: groups });
     for (const t of list) if (t.type === "trait" && t.flags?.[NS]?.grantedByItem === m.id) deletes.push(t.id);
   }
   return { updates, deletes };

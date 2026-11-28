@@ -2,6 +2,7 @@
 
 import { CHARACTERISTICS, APTITUDES }   from "../constants/characteristics.mjs";
 import { isEnunciation, enunciationQualifies, enunciationRow, hasEnunciationTalent } from "../rules/enunciation.mjs";
+import { disorderTestMod } from "../constants/fear-tables.mjs";
 import { infamyBuyGate, infamyBought, INFAMY_XP_COST, INFAMY_BUY_LIMIT } from "../rules/infamy-purchase.mjs";
 import { isDendriteShield, hasTestudo } from "../rules/testudo.mjs";
 import { hasJuryRigging, juryRiggedOriginal } from "../rules/jury-rigging.mjs";
@@ -870,7 +871,8 @@ function buildGetDataUncached(actor) {
     const abbr = CHARACTERISTICS[i.system.testChar]?.abbr ?? "W";
     // Тест расстройства уже с −5×Тяжесть (rules/disorder-severity.mjs) —
     // то же число, что подставит бросок (sheets/tabs/disorders.mjs).
-    const mod  = (i.system.testMod || 0) + severityTestMod(i.system);
+    // Иконокласт (core-10 п.10): ступень W+30 из библиотеки — и у копий, выданных с прежним 0.
+    const mod  = disorderTestMod(i) + severityTestMod(i.system);
     return {
       id: i.id, name: i.name,
       desc: i.system.description || "",

@@ -92,6 +92,14 @@ describe("правка Порчи → карточки", () => {
     expect(captured.chat.at(-1).content).toContain("Отродье");
     expect(a.flags["warhammer-dbc"].ascensionPending).toBeUndefined();
   });
+  it("снижение у старого персонажа без флага запоминает пройденные — повторный рост мутации не даёт", async () => {
+    const a = actor({ cor: 18 });
+    await onCorruptionUpdate(a, { cor: 25, inf: 30 });
+    expect(a.flags["warhammer-dbc"].mutationThresholdsPassed).toEqual([10, 20]);
+    a.system.corruption.value = 22;
+    await onCorruptionUpdate(a, { cor: 18, inf: 30 });
+    expect(captured.chat).toEqual([]);
+  });
   it("таблица актора: Механикум с имплантом", () => {
     const a = actor({ cor: 0, items: [{ type: "implant", system: { category: "mechanicus" } }] });
     expect(actorThresholdTable(a)).toEqual([10, 30, 50, 70, 90]);

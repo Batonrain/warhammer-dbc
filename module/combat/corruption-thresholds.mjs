@@ -15,12 +15,12 @@ import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
-import { raceMatches } from "../rules/race.mjs";
+import { mutationThresholdTable } from "../rules/character.mjs";
 import { MUTATIONS_AS_ASTARTES } from "../rules/squat-traits.mjs";
 import { hasMechanicusImplants } from "../rules/archmagos-talents.mjs";
 import { CHARACTERISTICS } from "../constants/characteristics.mjs";
 import {
-  thresholdTable, newlyCrossed, passedAfter, cor100Outcome, brinkUpdate, pureAvailableChars, pureResisted,
+  newlyCrossed, passedAfter, cor100Outcome, brinkUpdate, pureAvailableChars, pureResisted,
   PASSED_FLAG, PURE_CHARS_FLAG, ASCENSION_PENDING_FLAG, COR_MAX
 } from "../rules/corruption-thresholds.mjs";
 
@@ -30,12 +30,8 @@ const PURE_CHAR_KEYS = ["ws", "bs", "s", "t", "ag", "int", "per", "wp", "fel"];
 
 /** Таблица порогов этого актора (лоялист-Десантник — с Cor 60). */
 export function actorThresholdTable(actor) {
-  const sys = actor?.system ?? {};
-  const astartes = raceMatches(sys, "astartes");
-  const asAstartes = astartes || hasRuleFlag(actor, MUTATIONS_AS_ASTARTES);
-  let table = thresholdTable({ astartes: asAstartes, mechanicus: !asAstartes && hasMechanicusImplants(actor) });
-  if (astartes && sys.alignment === "loyalist") table = table.filter(t => t >= 60);
-  return table;
+  return mutationThresholdTable(actor?.system ?? {}, { asAstartes: hasRuleFlag(actor, MUTATIONS_AS_ASTARTES),
+    mechanicus: hasMechanicusImplants(actor) });
 }
 
 const btn = (cls, actor, label, extra = "") =>
@@ -65,9 +61,14 @@ export async function onCorruptionUpdate(actor, before, { fromFailure = false } 
     }
   }
 
-  if (cor <= oldCor) return;
   const table = actorThresholdTable(actor);
   const passed = actor.getFlag?.(NS, PASSED_FLAG);
+  if (cor <= oldCor) {
+    // Снижение у персонажа без флага (старше этой механики): запомнить пороги по прежней
+    // Порче, иначе повторный рост выдал бы мутацию за уже пройденный порог (ревью core-10).
+    if (cor < oldCor && !Array.isArray(passed)) await actor.setFlag(NS, PASSED_FLAG, table.filter(t => t <= oldCor));
+    return;
+  }
   const crossed = newlyCrossed(oldCor, cor, table, Array.isArray(passed) ? passed : null);
   if (crossed.length) {
     await actor.setFlag(NS, PASSED_FLAG, passedAfter(oldCor, table, Array.isArray(passed) ? passed : null, crossed));
@@ -83,7 +84,9 @@ export async function onCorruptionUpdate(actor, before, { fromFailure = false } 
       await postTestCard(actor, { icon: `${rollIcon("skull", "#c070ff")} `, title: `Порог мутации — ${esc(actor.name)}`, lines });
     }
   }
-  if (cor >= COR_MAX && oldCor < COR_MAX) await postCor100Card(actor, inf);
+  // Предел Порчи — system.corruption.limit (Путь Проклятия Аэльдари: 100+25), иначе 100.
+  const limit = Number(actor.system?.corruption?.limit) || COR_MAX;
+  if (cor >= limit && oldCor < limit) await postCor100Card(actor, inf);
 }
 
 /** Карточка Cor 100 (стр. 440). */
@@ -105,6 +108,10 @@ async function postCor100Card(actor, inf) {
 /** Кнопки карточек порогов (hooks.mjs). */
 export async function handleCorruptionButton(kind, actor, ds = {}) {
   if (!actor?.isOwner) { ui.notifications?.warn("Это решает владелец персонажа или Мастер."); return false; }
+  // Судьбу на Cor 100 решает Мастер: Возвышение, «на грани», обращение Чистого.
+  if (["brink", "ascend", "turn"].includes(kind) && !game.user?.isGM) {
+    ui.notifications?.warn("Исход Порчи 100 решает Мастер."); return false;
+  }
   switch (kind) {
     case "mutation": {
       const { rollMutationOrGift } = await import("../sheets/tabs/mutations.mjs");
@@ -118,7 +125,7 @@ export async function handleCorruptionButton(kind, actor, ds = {}) {
       return true;
     case "ascend":
       if (typeof actor.sheet?._performAscension === "function") { await actor.sheet._performAscension(); return true; }
-      ui.notifications?.info("Возвышение Демон-Принца проводится на листе Демон-Принца (кнопка «Возвышение»).");
+      ui.notifications?.info("Возвышение в Демон-Принца проводится на листе Демон-Принца (кнопка «Возвышение»); иные Возвышения — по решению Мастера.");
       return false;
     case "turn":
       await actor.update({ "system.alignment": "heretic", "system.corruption.value": 10 });

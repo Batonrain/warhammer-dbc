@@ -2307,13 +2307,18 @@ export function registerHooks() {
     // Пороги Порчи и Cor 100 (core-10 п.5–7): кнопки карточек.
     for (const [sel, kind] of [[".wh-cor-mutation-btn", "mutation"], [".wh-pure-test-btn", "pure"], [".wh-cor-brink-btn", "brink"],
                                [".wh-cor-ascend-btn", "ascend"], [".wh-cor-turn-btn", "turn"]]) {
-      html.querySelectorAll(sel).forEach(b => b.addEventListener("click", async ev => {
-        ev.preventDefault();
-        const el = ev.currentTarget;
-        const actor = await fromUuid(el.dataset.actorUuid).catch(() => null);
-        const { handleCorruptionButton } = await import("./combat/corruption-thresholds.mjs");
-        if (await handleCorruptionButton(kind, actor, el.dataset)) el.disabled = true;
-      }));
+      html.querySelectorAll(sel).forEach(b => {
+        // Одно решение на карточку (ревью core-10): старая кнопка после F5 не срабатывает второй раз.
+        if (cardOnceUsed(message, "corCardUsed")) b.disabled = true;
+        b.addEventListener("click", async ev => {
+          ev.preventDefault();
+          const el = ev.currentTarget;
+          const actor = await fromUuid(el.dataset.actorUuid).catch(() => null);
+          const { handleCorruptionButton } = await import("./combat/corruption-thresholds.mjs");
+          if (await runCardOnce(message, "corCardUsed", () => handleCorruptionButton(kind, actor, el.dataset),
+            "С этой карточки решение уже принято.")) el.disabled = true;
+        });
+      });
     }
     html.querySelectorAll(".wh-warplock-btn").forEach(btn => {
       if (cardOnceUsed(message, WARP_LOCK_CARD_FLAG)) btn.disabled = true;

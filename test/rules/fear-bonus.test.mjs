@@ -27,7 +27,10 @@ describe("пак и миграция Тёмной Души", () => {
       flags: { "warhammer-dbc": { mechanics: [{ entries: [{ kind: "trait" }] }] } } };
     const fear = { id: "t1", type: "trait", name: "Fear (1) / Страх (1)", flags: { "warhammer-dbc": { grantedByItem: "m1" } } };
     const other = { id: "t2", type: "trait", name: "Fear (2) / Страх (2)", flags: {} };
+    old.flags["warhammer-dbc"].mechanics[0].entries = [{ kind: "trait", sourceUuid: "Compendium.warhammer-dbc.traits.Item.ntYh2fH5Tv8GH4qA" }, { kind: "testMod", id: "gm-own" }];
     const plan = darkSoulFearPlan([old, fear, other], pack.flags["warhammer-dbc"].mechanics);
+    const kinds = plan.updates[0]["flags.warhammer-dbc.mechanics"][0].entries.map(e => e.kind);
+    expect(kinds).toEqual(["capability", "testMod"]);   // своя запись ГМа сохранена
     expect(plan.updates.map(u => u._id)).toEqual(["m1"]);
     expect(plan.deletes).toEqual(["t1"]);
     const fresh = { ...old, id: "m2", flags: structuredClone(pack.flags) };
