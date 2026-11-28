@@ -759,3 +759,11 @@
   cursor: pointer;
 }
 .warhammer-dbc .adv-cost-reset:hover { background: rgba(255, 217, 122, .18); }
+
+/* Покупка Бесчестия за опыт (core-10) */
+.warhammer-dbc .xp-row-infamy { gap: 6px; }
+.warhammer-dbc .xp-infamy-btn {
+  width: auto; padding: 1px 8px; font-size: 0.8em; white-space: nowrap; cursor: pointer;
+  background: color-mix(in srgb, var(--cg, #38e07a) 14%, transparent); border: 1px solid var(--cg, #38e07a); color: inherit; border-radius: 2px;
+}
+.warhammer-dbc .xp-infamy-btn:disabled { opacity: 0.4; cursor: not-allowed; }
