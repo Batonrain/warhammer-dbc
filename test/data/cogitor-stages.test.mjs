@@ -36,3 +36,22 @@ describe("Когитор, Стадия 5: Swarm (1d5)", () => {
     expect(e.rating).toBe("1d5");
   });
 });
+
+// core-13 п.8–9: добавки Стадий 3–4 к боевым формам Вампира и Ревенанта.
+describe("формы Вампира и Ревенанта", () => {
+  const dirV = "packs-src/talents/Элитные_архетипы/Вампир/";
+  const dirR = "packs-src/talents/Элитные_архетипы/Ревенант/";
+  const entries = (d, part) => JSON.parse(fs.readFileSync(d + fs.readdirSync(d).find(f => f.includes(part)), "utf8"))
+    .flags["warhammer-dbc"].mechanics.flatMap(g => g.entries);
+  it("Вампир: Natural Armour (2) со Стадией 3, Daemonic Presence/Nimble/DNW 4 со Стадией 4 — только в форме", () => {
+    const e = entries(dirV, "Stage_2");
+    const na = e.find(x => x.id === "vampStage3NA");
+    expect(na).toMatchObject({ rating: "2", when: { requireActivated: true, predicatesAll: { hasTalent: "Pact Stage 3" } } });
+    expect(e.find(x => x.id === "vampStage4DNW").rating).toBe("4");
+    expect(e.find(x => x.kind === "trait" && x.sourceName.startsWith("Deadly") && x.id !== "vampStage4DNW").when.predicatesAll).toEqual({ lacksTrait: ["Pact Stage 4"] });
+  });
+  it("Ревенант: Страх 1 в Грозной Форме со Стадией 3", () => {
+    expect(entries(dirR, "Stage_2").find(x => x.id === "revStage3Fear"))
+      .toMatchObject({ rating: "1", when: { requireActivated: true, predicatesAll: { hasTalent: "Revenant Pact Stage 3" } } });
+  });
+});
