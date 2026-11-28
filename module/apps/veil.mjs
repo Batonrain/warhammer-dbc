@@ -227,7 +227,8 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
       sympMods: CURSE_SYMPATHY.map(m => ({ ...m, signed: sgn(m.value), active: !!R.curseSymp[m.key] })),
       numerology: NUMEROLOGY.map(n => ({ ...n, active: !!R.numerology[n.key] })),
       numMod: R.numMod, psyker: R.psyker, psykerBonus: R.psykerBonus, prMax: d.prMax,
-      summonForms: SUMMON_FORMS,
+      // Выбор формы призыва (core-8 п.1.5): Вселение/Хост снимают дестабилизацию.
+      summonForms: SUMMON_FORMS.map(f => ({ ...f, selected: f.key === (R.summonForm || "trueForm") })),
       ritualItems: ritualItems.map(i => ({ id: i.id, name: i.name, selected: i.id === R.itemId })),
       hasRitualItems: ritualItems.length > 0,
       reqOk: d.reqOk, reqFailed: d.reqFailed,
@@ -1005,6 +1006,9 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
       R.numerology[cb.dataset.num] = e.target.checked; rr2();
     }));
     el.querySelector("[name=ritItem]")?.addEventListener("change", e => this._applyRitualItem(e.target.value));
+    el.querySelectorAll("[name=ritSummonForm]").forEach(rb => rb.addEventListener("change", e => {
+      if (e.target.checked) { R.summonForm = e.target.value; rr2(); }
+    }));
     el.querySelector("[name=ritName]")?.addEventListener("change", e => { R.name = e.target.value; });
     // Псайкер-Ритуалист (стр. 393): «может выбрать получить бонус ДО +2×PR» —
     // галочка сама подставляет максимум, а не заставляет искать/множить PR

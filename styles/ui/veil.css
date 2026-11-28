@@ -519,3 +519,8 @@
   55%  { opacity: 0.26; }
   100% { opacity: 0; transform: translate(-50%,-50%) scale(1.12) rotate(14deg); }
 }
+
+/* Выбор формы призыва (core-8): строки — радиокнопки */
+.wv-form-pick { display: block; cursor: pointer; padding: 3px 6px; border: 1px solid transparent; border-radius: 4px; }
+.wv-form-pick input[type="radio"] { margin: 0 5px 0 0; vertical-align: middle; accent-color: var(--wv-violet); }
+.wv-form-pick.on { border-color: var(--wv-violet); background: rgba(150,110,255,0.08); }

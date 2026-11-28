@@ -82,6 +82,7 @@ import { RUNIC_WEAVE_POSITIONS, RUNIC_WEAVE_INSTALLED_ON_TYPES,
 import { PSY_DISCIPLINES, TECH_DISCIPLINES,
          buildDisciplineContext }                    from "../constants/disciplines.mjs";
 import { DW_GODS_MAP }                               from "../constants/demon-weapon.mjs";
+import { rollWeaponDominion }                        from "../apps/demonic-dominion.mjs";
 import { summarizeEffectChanges, expectedPhase }     from "../constants/effect-keys.mjs";
 import { createBlankEffect } from "../apps/effects.mjs";
 import { getItemMechanics, blankMechGroup, blankMechEntry, buildMechanicsTabHtml,
@@ -377,6 +378,13 @@ function onWpropRemove(event, target) {
  * armiger-weapon.mjs) — книга для НЕГО пишет прямо: «оружие ВСЕГДА
  * уничтожается, без шанса стать Руническим», без d10.
  */
+/** Подчинить демона в оружии (core-8 п.3.6): Владычество владельца — rollWeaponDominion. */
+async function onWmsSubdue() {
+  const owner = this.item.actor;
+  if (!owner) return ui.notifications.warn("Подчинить демона можно, только когда оружие у владельца на листе.");
+  return rollWeaponDominion(owner, this.item);
+}
+
 async function onWmsRelease() {
   if (this.item.getFlag?.("warhammer-dbc", "armigerBound")) return onArmigerWeaponRelease.call(this);
   const dw = this.item.system.daemonWeapon || {};
@@ -705,6 +713,7 @@ export class WarhammerItemSheet
       torpedoAssemble: whenEditable(onTorpedoAssemble),
       wpropRemove: whenEditable(onWpropRemove),
       wmsRelease: whenEditable(onWmsRelease),
+      wmsSubdue: whenEditable(onWmsSubdue),
       psyProfileAdd: whenEditable(onPsyProfileAdd),
       psyProfileRemove: whenEditable(onPsyProfileRemove),
       psyVariantAdd: whenEditable(onPsyVariantAdd),

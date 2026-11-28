@@ -42,17 +42,42 @@ export async function chooseDemonTables(count, god) {
   }
 }
 
-/** Окно: какой бросок сдвинуть и на сколько (от −Inf до +Inf демона). null — без сдвига. */
+/**
+ * Окно: какой бросок сдвинуть и на сколько (от −Inf до +Inf демона). null — без сдвига.
+ * Вид (core-8, макет одобрен Сергеем 28.11): таблица выпавших бросков с выбором
+ * строки и подпись «→ бросок: свойство» — что выпадет после сдвига.
+ */
 export async function chooseInfAdjust(results, demonInf) {
   const inf = Math.max(0, Number(demonInf) || 0);
   if (!inf || !results.length) return null;
-  const opts = results.map((r, i) => `<option value="${i}">${i + 1}. ${esc(godLabel(r.god))}: ${r.roll} — ${esc(r.name)}</option>`).join("");
+  // Что выпадет при каждом сдвиге — заранее, окно только показывает.
+  const preview = results.map(r => {
+    const m = {};
+    for (let a = -inf; a <= inf; a++) { const row = demonPropertyRow(r.god, r.roll, a); m[a] = `${row.total}: ${row.name}`; }
+    return m;
+  });
+  const rows = results.map((r, i) => `<tr>
+      <td><input type="radio" name="idx" value="${i}" ${i === 0 ? "checked" : ""}/></td>
+      <td>${esc(godLabel(r.god))}</td><td>${r.roll}</td><td>${esc(r.name)}</td></tr>`).join("");
   const res = await foundry.applications.api.DialogV2.prompt({
     window: { title: "Демонические Свойства — сдвиг броска" },
     content: `<p>Можно добавить или отнять до Inf демона (${inf}) к одному из бросков.</p>
-      <div class="form-group"><label>Бросок</label><select name="idx"><option value="-1">— не сдвигать —</option>${opts}</select></div>
-      <div class="form-group"><label>Сдвиг</label><input type="number" name="adj" value="0" min="${-inf}" max="${inf}" step="1"/></div>`,
+      <table class="dw-adjust-table"><thead><tr><th></th><th>Таблица</th><th>Бросок</th><th>Свойство</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="form-group"><label>Сдвиг</label><input type="number" name="adj" value="0" min="${-inf}" max="${inf}" step="1"/>
+        <span class="dw-adjust-preview"></span></div>
+      <div class="form-group"><label><input type="radio" name="idx" value="-1"/> не сдвигать</label></div>`,
     ok: { label: "Готово", callback: (ev, button) => ({ index: Number(button.form.elements.idx.value), adj: Number(button.form.elements.adj.value) || 0 }) },
+    render: (ev, dialog) => {
+      const form = (dialog?.element ?? ev?.target?.element)?.querySelector?.("form");
+      const out = form?.querySelector(".dw-adjust-preview");
+      if (!form || !out) return;
+      const upd = () => {
+        const i = Number(form.elements.idx.value);
+        const a = Math.max(-inf, Math.min(inf, Number(form.elements.adj.value) || 0));
+        out.textContent = (i >= 0 && a) ? `→ ${preview[i][a]}` : "";
+      };
+      form.addEventListener("input", upd); form.addEventListener("change", upd); upd();
+    },
     rejectClose: false
   });
   if (!res || res.index < 0 || !res.adj) return null;
