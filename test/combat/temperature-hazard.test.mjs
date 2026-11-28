@@ -287,3 +287,14 @@ describe("tempLockClock — ушёл из жары / отогрелся (core-11
     expect(captured.chat).toHaveLength(0);
   });
 });
+
+describe("tempLockClock — токена нет ни на одной сцене (ревью core-11, В3)", () => {
+  it("замок остаётся: где персонаж, система не знает", async () => {
+    const { tempLockClock } = await import("../../module/combat/temperature-hazard.mjs");
+    const actor = makeActor({ fatigue: 1 });
+    await actor.setFlag("warhammer-dbc", "fatigueLocks", { heat: 2 });
+    actor.id = "noTok";
+    await tempLockClock(actor);
+    expect(actor.system.fatigue.value).toBe(1);
+  });
+});

@@ -1,6 +1,7 @@
 console.log("Warhammer DBC | Загрузка системы...");
 
 import { getCriticalEffect }          from "./critical-tables.mjs";
+import { releaseFatigueLockFields } from "./module/rules/fatigue-locks.mjs";
 // Источник правил «Адъютант» регистрирует себя сам при загрузке — он
 // единственный, кого rules/sources.mjs не импортирует (цикл импортов,
 // wdbc-795h). Без этой строки Талант просто не даст Командиру переброс.
@@ -2849,6 +2850,17 @@ Hooks.on("deleteItem", async (item, options, userId) => {
   if (game.user.id !== userId) return;
   if (!isCyberneticExcellence(item) || !(item.parent instanceof Actor)) return;
   await syncCyberneticExcellenceArms(item.parent);
+});
+
+// ── Болезнь снята с листа руками (ревью core-11, В2) — запертый ею урон в
+// Характеристики («не восстанавливается, пока болезнь не излечена») снова
+// восстанавливается. Излечение кнопкой (combat/disease-course.mjs::cureDisease)
+// уже отпирает его до удаления — повторный проход ничего не находит.
+Hooks.on("deleteItem", async (item, options, userId) => {
+  if (game.user.id !== userId) return;
+  if (item?.type !== "disease" || !(item.parent instanceof Actor)) return;
+  const { patch } = releaseFatigueLockFields(item.parent, `disease:${item.id}`, game.time?.worldTime ?? 0);
+  if (Object.keys(patch).length) await item.parent.update(patch);
 });
 
 // ── Flesh is Weak / Плоть Слаба (Механикум, Sahara 3-cc96 п.7) — каждая копия

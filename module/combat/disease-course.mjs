@@ -42,7 +42,7 @@ export function activeDiseases(actor) {
 }
 
 /** Первичная метка заражения и срок «пройдёт сама». */
-async function ensureCourseStart(item, at) {
+export async function ensureCourseStart(item, at) {
   const sys = item.system ?? {};
   const patch = {};
   const infectedAt = Number(sys.infectedAt) || at;
@@ -154,9 +154,12 @@ export async function cureDisease(actor, item, why) {
  * @returns {Promise<string|null>} строка для карточки лечения; null — у болезни нет банка/срока
  */
 export async function diseaseCureResult(patient, disease, { success, deg }) {
-  const sys = disease?.system ?? {};
-  if (!sys.cureMode) return null;
+  if (!disease?.system?.cureMode) return null;
   const now = game.time?.worldTime ?? 0;
+  // Тест лечения раньше первого тика Календаря: срок «пройдёт сама» ещё не
+  // брошен — бросить сейчас, иначе Успехи пропали бы (ревью core-11).
+  await ensureCourseStart(disease, now);
+  const sys = disease.system ?? {};
   const step = cureStep(sys, { success, deg }, now);
   await disease.update(step.patch);
   if (sys.cureMode === "bank") {

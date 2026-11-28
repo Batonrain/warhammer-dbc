@@ -17,6 +17,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { vitalEvents, vitalFailDamage, sleepQuality, vitalStartDay } from "../rules/vital-hazards.mjs";
+import { SECONDS_PER_DAY } from "../constants/imperial-calendar.mjs";
 import { VITAL_TIME_FIELD, VITALS_MAP } from "../constants/vitals.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
@@ -74,14 +75,41 @@ async function vitalTest(actor, key, ev) {
   };
 }
 
+/** Метка «последнее учтённое событие потребности» на акторе: { thirst: worldTime, … }. */
+export const VITAL_EVENT_FLAG = "vitalEventAt";
+
+/**
+ * Старая метка «Попил/Поел/Выспался» (ревью core-11, тот же довод, что у
+ * Гангрены в combat/condition-clock.mjs): порог потребности пройден ещё ДО
+ * этого отрезка, а часы о нём ни разу не отчитались — значит, потребность
+ * просто никто не отмечал (персонаж заведён давно, мир с Календарём без этой
+ * механики). Догонять пропущенное не берёмся: первый же тик дал бы тест
+ * T−280 и смерть. Отсчёт начинается заново — с начала отрезка.
+ */
+export function staleVitalMark(key, last, from, ctx, lastEventAt) {
+  if (last == null) return false;
+  const start = vitalStartDay(key, ctx);
+  if (start == null) return false;
+  const passedBefore = Number(from) - Number(last) >= start * SECONDS_PER_DAY;
+  const tracked = Number(lastEventAt) > Number(last);
+  return passedBefore && !tracked;
+}
+
 /** Обработчик часов Состояний: сутки без еды, воды и сна за отрезок [from, to]. */
 export async function vitalHazardsClock(actor, { from, to }) {
   if (actor?.type !== "character" || !actor.system?.vitals) return;
   const ctx = vitalHazardCtx(actor);
+  const seen = actor.getFlag?.("warhammer-dbc", VITAL_EVENT_FLAG) ?? {};
   for (const key of activeVitalKeys(actor)) {
-    const last = actor.system.vitals?.[VITAL_TIME_FIELD[key]];
+    const field = VITAL_TIME_FIELD[key];
+    let last = actor.system.vitals?.[field];
+    if (staleVitalMark(key, last, from, ctx, seen[key])) {
+      await actor.update({ [`system.vitals.${field}`]: from });
+      last = from;
+    }
     const events = vitalEvents(key, last, { from, to }, ctx);
     if (!events.length) continue;
+    await actor.update({ [`flags.warhammer-dbc.${VITAL_EVENT_FLAG}.${key}`]: events.at(-1).at });
     const lines = [];
     const rolls = [];
     let fatigue = 0;

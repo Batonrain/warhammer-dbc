@@ -107,7 +107,8 @@ export async function rollTempHazardTest(actor) {
   const immune = temperatureImmunity(actor);
   if (immune) return ui.notifications?.info(`${actor.name}: ${immune} — тест не нужен.`);
 
-  const env = readEnvForScene(currentScene());
+  // Сцена токена актора, а не та, на которую смотрит бросающий (ревью core-11, В3).
+  const env = readEnvForScene(actorTokenScene(actor) ?? currentScene());
   const effect = tempEffect(env.temp);
   const kind = effect.kind === "cold" ? "cold" : effect.active ? "hot" : null;
   if (!kind) return ui.notifications?.info("Температура в комфортной зоне — тест не нужен.");
@@ -168,15 +169,33 @@ export async function rollTempHazardTest(actor) {
 }
 
 /**
+ * Сцена, где стоит токен актора: несвязанный — своя; иначе первая сцена мира
+ * с его токеном (не только та, на которую смотрит ГМ — ревью core-11, В3).
+ */
+function actorTokenScene(actor) {
+  const own = radiationSceneOf(actor);
+  if (own) return own;
+  const all = globalThis.game?.scenes;
+  const scenes = all?.contents ?? (typeof all?.[Symbol.iterator] === "function" ? [...all] : []);
+  for (const scene of scenes) {
+    if ([...(scene.tokens ?? [])].some(t => t.actorId === actor.id)) return scene;
+  }
+  return null;
+}
+
+/**
  * Часы: ушёл из жары / отогрелся — замок Усталости снят (книга: «пока
  * персонаж не покинет зону жары», «пока персонаж не отогреется»). Сцена —
- * та, где стоит токен актора; токена нет ни на одной сцене — считается,
- * что ушёл. Иммунитет (Бриз и т.п.) тоже снимает замок.
+ * та, где стоит токен актора. Токена нет ни на одной сцене — где он, система
+ * не знает, замок остаётся (его снимет перенос токена или ГМ). Иммунитет
+ * (Бриз и т.п.) тоже снимает замок.
  */
 export async function tempLockClock(actor) {
   const locks = storedFatigueLocks(actor);
   if (!locks.heat && !locks.cold) return;
-  const scene = radiationSceneOf(actor);
+  const immune0 = !!temperatureImmunity(actor);
+  const scene = actorTokenScene(actor);
+  if (!scene && !immune0) return;
   const kind = scene ? tempEffect(readEnvForScene(scene).temp).kind : "ok";
   const immune = !!temperatureImmunity(actor);
   const released = [];

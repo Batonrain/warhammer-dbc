@@ -188,6 +188,12 @@ export async function announceFatigueChange(actor, res) {
     // Импорт на месте: condition-death.mjs сам импортирует этот файл.
     const { killByCondition } = await import("../../combat/condition-death.mjs");
     const died = await killByCondition(actor, "disease");
+    // Защита от смерти (Божественная Защита и т.п.) — тогда обычный обморок.
+    if (!died && !actor.getFlag?.("warhammer-dbc", "deceased")) {
+      const apply = conditionApplyFields("unconscious", null, actor);
+      if (Object.keys(apply).length) await actor.update(apply);
+      return;
+    }
     if (died) await ChatMessage.create(ChatMessage.applyRollMode({
       speaker: ChatMessage.getSpeaker({ actor }),
       content: `<div class="wh-roll-result">
@@ -439,7 +445,11 @@ export async function fatigueSleep(actor, { hours: sleptHours = null, full = tru
   const { threshold } = fatigueThreshold(actor);
   const hours = Number(sleptHours) > 0 ? Number(sleptHours) : sleepHours(actor);
   // Жёсткая броня: последний уровень Усталости сон не снимает.
-  const hardKeeps = current > 0 && wearsHardArmour(actor) ? 1 : 0;
+  // Болезни (ревью core-11, В1): «не может снимать Усталость любым способом»
+  // (Вздох Смерти) и «не может никак снять последний уровень» (Гниль Нургла).
+  const dz = diseaseFatigueRules(actor);
+  const hardKeeps = dz.noRemoval ? current
+    : (current > 0 && (wearsHardArmour(actor) || dz.keepLast) ? 1 : 0);
 
   // Без сознания снимается любое (не только обморок от Усталости) — как и
   // было: проспав полноценный сон, персонаж просыпается. conditionRemoveFields
@@ -475,8 +485,10 @@ export async function fatigueSleep(actor, { hours: sleptHours = null, full = tru
     content: `<div class="wh-roll-result">
       <div class="roll-header">${rollIcon("spark","#4dffa6")}${esc(actor.name)} — ${full ? "Полноценный сон" : "Короткий сон"} (${hours} ч.)</div>
       <div class="roll-outcome">
-        <span class="roll-success">${hardKeeps
-          ? `Усталость снята до 1 (было: <b>${current}</b>): в Жёсткой броне последний уровень не снимается.`
+        <span class="roll-success">${dz.noRemoval
+          ? `Усталость не снимается (${esc(dz.source)}): осталась <b>${current}</b>.`
+          : hardKeeps
+          ? `Усталость снята до 1 (было: <b>${current}</b>): ${dz.keepLast ? `${esc(dz.source)} — последний уровень не снимается` : "в Жёсткой броне последний уровень не снимается"}.`
           : `Вся Усталость снята (было: <b>${current}</b>).`}</span>
       </div>
       ${gangreneNote}

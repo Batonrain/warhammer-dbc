@@ -213,3 +213,18 @@ describe("данные паков", () => {
     expect(e.some(x => x.capabilityKey === "movement.noRun")).toBe(true);
   });
 });
+
+// Ревью core-11 (В1): сон тоже не обходит правила болезней.
+import { fatigueSleep } from "../../module/sheets/tabs/conditions.mjs";
+describe("сон и Усталость болезней", () => {
+  it("Гниль Нургла: сон оставляет последний уровень", async () => {
+    const a = makeActor([makeDisease({ fatigueKeepLast: true })], { fatigue: 3 });
+    await fatigueSleep(a);
+    expect(a.system.fatigue.value).toBe(1);
+  });
+  it("Вздох Смерти: сон Усталость не снимает", async () => {
+    const a = makeActor([makeDisease({ fatigueNoRemoval: true })], { fatigue: 3 });
+    await fatigueSleep(a);
+    expect(a.system.fatigue.value).toBe(3);
+  });
+});

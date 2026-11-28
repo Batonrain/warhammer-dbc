@@ -199,3 +199,23 @@ describe("сон заданной длины", () => {
     expect(a.system.fatigue.value).toBe(0);
   });
 });
+
+// Ревью core-11 (Б2): старая метка «Попил» — не догонять пропущенное.
+import { staleVitalMark } from "../../module/combat/vital-hazards.mjs";
+describe("старая метка потребности", () => {
+  it("порог пройден до отрезка и часы о нём молчали — старая", () => {
+    expect(staleVitalMark("thirst", 0, 30 * DAY, {}, undefined)).toBe(true);
+  });
+  it("часы уже отчитывались в этом эпизоде — не старая (жажда продолжается)", () => {
+    expect(staleVitalMark("thirst", 0, 4 * DAY, {}, 3 * DAY)).toBe(false);
+  });
+  it("порог ещё не пройден — не старая", () => {
+    expect(staleVitalMark("thirst", 0, DAY, {}, undefined)).toBe(false);
+  });
+  it("метка 30 суток назад: первый сдвиг — отсчёт заново, без тестов", async () => {
+    const a = makeActor({ lastDrank: 0 });
+    await vitalHazardsClock(a, { from: 30 * DAY, to: 30 * DAY + 600 });
+    expect(a.system.vitals.lastDrank).toBe(30 * DAY);
+    expect(captured.chat).toHaveLength(0);
+  });
+});

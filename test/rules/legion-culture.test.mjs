@@ -62,12 +62,20 @@ describe("Гвардия Смерти", () => {
   });
   it("продвижение Т до +10 — бесплатное улучшение «average»", () => {
     const sys = { characteristics: { t: { improvement: "simple", grantedImp: "none" } } };
-    expect(cultureCharGrantPatch(sys, cultureFxOf(astartes({ legion: "XIV" })).charGrant)).toEqual({
+    expect(cultureCharGrantPatch(sys, cultureFxOf(astartes({ legion: "XIV" })).charGrant).patch).toEqual({
       "system.characteristics.t.grantedImp": "average", "system.characteristics.t.improvement": "average" });
   });
   it("куплено больше — не понижается", () => {
     const sys = { characteristics: { t: { improvement: "trained", grantedImp: "average" } } };
-    expect(cultureCharGrantPatch(sys, { t: "average" })).toEqual({});
+    expect(cultureCharGrantPatch(sys, { t: "average" }).patch).toEqual({});
+  });
+  it("смена Культуры возвращает прежний уровень (ревью core-11, В4)", () => {
+    const sys = { characteristics: { t: { improvement: "average", grantedImp: "average" } } };
+    const prev = { t: { imp: "average", prevImp: "simple", prevGranted: "none" } };
+    const r = cultureCharGrantPatch(sys, null, prev);
+    expect(r.patch).toEqual({ "system.characteristics.t.grantedImp": "none", "system.characteristics.t.improvement": "simple" });
+    expect(r.keys).toEqual(["t"]);
+    expect(r.record).toEqual({});
   });
 });
 

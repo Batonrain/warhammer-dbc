@@ -13,7 +13,7 @@
 import { RACES } from "../constants/races.mjs";
 import { getLegion, getChapter, resolveCulture } from "../constants/legions.mjs";
 import { cultureFxOf } from "../rules/legion-culture.mjs";
-import { cultureCharGrantPatch } from "../rules/legion-culture-grants.mjs";
+import { cultureCharGrantPatch, CULTURE_CHAR_GRANT_FLAG } from "../rules/legion-culture-grants.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { raceDef, subraceEntries } from "./race-library.mjs";
 import { clearGrantedBy, withOriginLock } from "./origin-shared.mjs";
@@ -391,8 +391,23 @@ export async function applyLegion(actor, { createTraits }) {
     // («продвижение Т до +10» у XIV — как кнопка ★, grantedImp).
     const fx = cultureFxOf(actor);
     const extra = await grantCultureTraits(actor, fx.grantTraits);
-    const charPatch = cultureCharGrantPatch(actor.system, fx.charGrant);
-    if (Object.keys(charPatch).length) await actor.update(charPatch);
+    const prevGrant = actor.getFlag?.("warhammer-dbc", CULTURE_CHAR_GRANT_FLAG) ?? {};
+    const { patch: charPatch, record, keys } = cultureCharGrantPatch(actor.system, fx.charGrant, prevGrant);
+    if (Object.keys(charPatch).length || Object.keys(prevGrant).length || Object.keys(record).length) {
+      // Снятая выдача — null по ключу: update сливает объекты, пустой {} старое не стёр бы.
+      const flagRec = { ...Object.fromEntries(Object.keys(prevGrant).map(k => [k, null])), ...record };
+      await actor.update({ ...charPatch, [`flags.warhammer-dbc.${CULTURE_CHAR_GRANT_FLAG}`]: flagRec });
+    }
+    // Цена улучшения — заново: выданный уровень опыта не стоит (ревью core-11, В4).
+    if (keys.length) {
+      const { charImpCost } = await import("../sheets/tabs/advance.mjs");
+      const costs = {};
+      for (const k of keys) {
+        const c = actor.system.characteristics?.[k];
+        if (c && !c.costManual) costs[`system.characteristics.${k}.cost`] = charImpCost(actor, k, c.improvement || "none", c.grantedImp || "none");
+      }
+      if (Object.keys(costs).length) await actor.update(costs);
+    }
     ui.notifications.info(`Легион применён: ${effName}. Создано Черт: ${n + extra}${effects ? " (числовые бонусы Геносемени применены)" : ""}.`);
   });
 
