@@ -13,7 +13,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { CHARACTERISTICS } from "../../constants/characteristics.mjs";
-import { FEAR_RATINGS, DISORDER_LIBRARY, rollDisorderEntry } from "../../constants/fear-tables.mjs";
+import { FEAR_RATINGS, DISORDER_LIBRARY, rollDisorderEntry, disorderAltEntry, disorderTestMod } from "../../constants/fear-tables.mjs";
 import { _executeFearRoll, _executeTraumaRoll, fearChar } from "../../combat/fear.mjs";
 import { _degWord, esc } from "../../helpers/utils.mjs";
 import { rollIcon } from "../../constants/roll-icons.mjs";
@@ -515,7 +515,10 @@ export async function rollDisorderTest(actor, item) {
   // Тяжесть расстройства: все связанные с ним тесты −5×Тяжесть (корбук,
   // «Ментальные расстройства»; rules/disorder-severity.mjs).
   const sevMod = severityTestMod(system);
-  const baseEffNoDiff = charVal + (system.testMod || 0) + sevMod + suppressMods.total;
+  // Иконокласт (core-10 п.10): две ступени теста — галочка «поистине прекрасное».
+  const altEntry = disorderAltEntry(item.name);
+  const baseEffFor = alt => charVal + disorderTestMod(item, alt) + sevMod + suppressMods.total;
+  const baseEffNoDiff = baseEffFor(false);
 
   const result = await foundry.applications.api.DialogV2.wait({
     window: { title: item.name },
@@ -524,7 +527,8 @@ export async function rollDisorderTest(actor, item) {
     content: `
       <div class="wh-skill-roll-form">
         <div class="roll-dlg-header"><span>${esc(item.name)}</span></div>
-        <div class="roll-dlg-row"><label>${meta?.abbr ?? charKey}:</label><span>${baseEffNoDiff}</span></div>
+        <div class="roll-dlg-row"><label>${meta?.abbr ?? charKey}:</label><span id="disorder-base">${baseEffNoDiff}</span></div>
+        ${altEntry ? `<div class="roll-dlg-row"><label><input type="checkbox" id="disorder-alt"> ${esc(altEntry.altLabel)}</label></div>` : ""}
         ${testKindHtml({ label: item.name })}
         ${diceModeHtml()}
         <div id="auto-outcome-note" class="roll-dlg-note"></div>
@@ -538,25 +542,33 @@ export async function rollDisorderTest(actor, item) {
           const checked = sel => !!form.querySelector(sel)?.checked;
           const tk = readTestKind(val, checked, { label: item.name });
           tk.reroll = mergeReroll(null, readDiceChoice(val));
+          tk.alt = checked("#disorder-alt");
           return tk;
         }
       },
       { action: "cancel", label: "Отмена", callback: () => false }
     ],
     render: (event, dialog) => {
+      const altBox = dialog.element.querySelector("#disorder-alt");
+      const curBase = () => baseEffFor(!!altBox?.checked);
+      altBox?.addEventListener("change", () => {
+        const el = dialog.element.querySelector("#disorder-base");
+        if (el) el.textContent = String(curBase());
+      });
       wireTestKindLive(dialog.element, {
         actor, label: item.name,
-        getBaseEff: () => baseEffNoDiff + (parseInt(dialog.element.querySelector("#test-difficulty")?.value) || 0)
+        getBaseEff: () => curBase() + (parseInt(dialog.element.querySelector("#test-difficulty")?.value) || 0)
       });
     },
     rejectClose: false
   });
   if (!result) return;
   const { difficulty, combined, extended, opposed, reroll } = result;
+  const testMod = disorderTestMod(item, !!result.alt);
 
   const { roll, rv, rolls, rerollNote } = await rollD100WithReroll(reroll);
 
-  const eff0 = baseEffNoDiff + difficulty;
+  const eff0 = baseEffFor(!!result.alt) + difficulty;
   const outcome = await resolveKindOutcome(actor, {
     baseEff: eff0, rv, combined, extended, opposed,
     ctx: { actor, kind: "skill", char: charKey }
@@ -569,7 +581,7 @@ export async function rollDisorderTest(actor, item) {
     threshold: rollStatLine({
       label: meta?.abbr ?? charKey, base: charVal,
       parts: [
-        ...(system.testMod ? [`${system.testMod >= 0 ? "+" : ""}${system.testMod}`] : []),
+        ...(testMod ? [`${testMod >= 0 ? "+" : ""}${testMod}${result.alt ? " (поистине прекрасное)" : ""}`] : []),
         ...(sevMod ? [`${sevMod >= 0 ? "+" : ""}${sevMod} (Тяжесть ${effectiveSeverity(system)})`] : []),
         ...suppressMods.parts,
         ...(difficulty !== 0 ? [`${difficulty >= 0 ? "+" : ""}${difficulty} (📊 Сложность)`] : [])
