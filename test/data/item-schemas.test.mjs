@@ -397,7 +397,11 @@ const TYPES = {
     defaults: {
       diseaseType: "warp", severity: "", god: "nurgle", contagion: "",
       incubation: "", symptoms: "", vectors: "", vectorTests: [], infectionEffects: [], cure: "", active: false,
-      description: "", notes: "", bookSource: ""
+      description: "", notes: "", bookSource: "",
+      // Течение болезни (core-11 п.2): пусто — болезнь только текстом, как раньше.
+      fatigueLock: 0, fatigueKeepLast: false, fatigueNoRemoval: false, faintIsDeath: false, periodicTests: [],
+      cureMode: "", cureMod: 0, cureBank: 0, cureEveryHours: 0, cureDays: "",
+      infectedAt: 0, cureProgress: 0, cureLastAt: 0, cureEndsAt: 0
     }
   },
   mentalDisorder: {

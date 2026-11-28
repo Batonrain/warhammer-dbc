@@ -40,6 +40,53 @@ export class DiseaseData extends foundry.abstract.TypeDataModel {
       }), { label: "Последствия заражения" }),
       cure:        new StringField({ initial: "", label: "Лечение" }),
       active:      new BooleanField({ initial: false, label: "Действует" }),
+
+      // ── Течение болезни (core-11 п.2, Основная книга стр. 470–472) ─────────
+      // Читают rules/disease-course.mjs и combat/disease-course.mjs (часы
+      // Состояний), rules/fatigue-locks.mjs и sheets/tabs/conditions.mjs.
+      // Пустые значения — болезнь ведёт себя как раньше (только текст).
+      //
+      // Усталость: «1 уровень Усталости, который не может быть снят до
+      // окончания болезни» (fatigueLock), «не может никак снять последний
+      // уровень Усталости» (fatigueKeepLast), «не может снимать Усталость
+      // любым способом» и «если… теряет сознание от Усталости… вместо этого
+      // умирает» (Вздох Смерти — fatigueNoRemoval, faintIsDeath).
+      fatigueLock:      new NumberField({ initial: 0, integer: true, min: 0, nullable: false, label: "Неснимаемая Усталость" }),
+      fatigueKeepLast:  new BooleanField({ initial: false, label: "Последний уровень Усталости не снимается" }),
+      fatigueNoRemoval: new BooleanField({ initial: false, label: "Усталость не снимается ничем" }),
+      faintIsDeath:     new BooleanField({ initial: false, label: "Обморок от Усталости — смерть" }),
+      // Тесты и урон по часам: everyHours — раз в N часов от заражения;
+      // morning — «утром каждого дня»; char пусто — урон без теста. formula —
+      // бросок урона, {dof} — Провалы теста («Провалы урона в Т» → "{dof}").
+      // keys — Характеристики через запятую, "wounds" — непоглощаемый урон в
+      // торс (Чума Неверия). locked — урон не восстанавливается, пока болезнь
+      // не излечена.
+      periodicTests: new ArrayField(new SchemaField({
+        label:      new StringField({ initial: "", label: "Подпись" }),
+        everyHours: new NumberField({ initial: 0, min: 0, nullable: false, label: "Раз в N часов" }),
+        morning:    new BooleanField({ initial: false, label: "Утром каждого дня" }),
+        char:       new StringField({ initial: "t", label: "Характеристика теста (пусто — без теста)" }),
+        mod:        new NumberField({ initial: 0, integer: true, nullable: false, label: "Модификатор" }),
+        formula:    new StringField({ initial: "{dof}", label: "Урон ({dof} — Провалы)" }),
+        keys:       new StringField({ initial: "t", label: "Куда урон" }),
+        locked:     new BooleanField({ initial: false, label: "Не лечится до излечения" })
+      }), { label: "Тесты по часам" }),
+      // Лечение: cureMode "bank" — расширенный тест Medicae копит Успехи до
+      // cureBank («набора 14 Успехов на расширенном тесте Medicae–40»; банк 1 —
+      // одиночный тест), не чаще раза в cureEveryHours; "days" — проходит сама
+      // за cureDays суток (формула, бросается при заражении), каждый Успех
+      // Medicae сокращает срок на день. cureMod — модификатор теста по книге.
+      cureMode:       new StringField({ initial: "", label: "Как лечится" }),
+      cureMod:        new NumberField({ initial: 0, integer: true, nullable: false, label: "Модификатор лечения" }),
+      cureBank:       new NumberField({ initial: 0, integer: true, min: 0, nullable: false, label: "Банк Успехов" }),
+      cureEveryHours: new NumberField({ initial: 0, min: 0, nullable: false, label: "Тест лечения не чаще, ч" }),
+      cureDays:       new StringField({ initial: "", label: "Проходит сама за, суток" }),
+      // Состояние течения (пишет система): момент заражения, накопленные
+      // Успехи, последний тест лечения, момент выздоровления.
+      infectedAt:   new NumberField({ initial: 0, nullable: false, label: "Заражён (worldTime)" }),
+      cureProgress: new NumberField({ initial: 0, integer: true, min: 0, nullable: false, label: "Набрано Успехов" }),
+      cureLastAt:   new NumberField({ initial: 0, nullable: false, label: "Последний тест лечения (worldTime)" }),
+      cureEndsAt:   new NumberField({ initial: 0, nullable: false, label: "Пройдёт сама (worldTime)" }),
       description: new HTMLField({ initial: "", label: "Описание" }),
       notes:       new HTMLField({ initial: "", label: "Заметки" }),
       bookSource:  new StringField({ initial: "", label: "Книга-источник" })

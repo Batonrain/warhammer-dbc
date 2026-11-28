@@ -17,7 +17,7 @@ import { rollIcon } from "../../constants/roll-icons.mjs";
 import { hasRuleFlag } from "../../rules/flags.mjs";
 import { effectiveFatigue, lockedFatigueExtra } from "../../rules/situational.mjs";
 import { faintHeldByLock, lockFatigueFields, releaseFatigueLockFields, storedFatigueLocks,
-  fatigueLockSummary, FATIGUE_LOCK_LABELS } from "../../rules/fatigue-locks.mjs";
+  fatigueLockSummary, diseaseFatigueRules, FATIGUE_LOCK_LABELS } from "../../rules/fatigue-locks.mjs";
 import { fatigueFaintThreshold } from "../../rules/resilience-talents.mjs";
 import { raceMatches } from "../../rules/race.mjs";
 import { LIMB_LOSS_KEYS, BODY_SIDES, lostCount, lostCountFields, lostSideFields } from "../../rules/limb-loss.mjs";
@@ -105,14 +105,26 @@ export function fatigueChangeFields(actor, next, { wake = false, lock = null } =
   const faint = isFatigueFaint(actor);
   const held = faint && faintHeldByLock(actor);
   if (wake && faint && !held && threshold > 0) value = Math.max(0, Math.min(value, threshold - 1 - extra));
+  // Болезни (core-11 п.2, rules/fatigue-locks.mjs::diseaseFatigueRules):
+  // «не может снимать Усталость любым способом» (Вздох Смерти) и «не может
+  // никак снять последний уровень Усталости» (Гниль Нургла и родня).
+  const dz = diseaseFatigueRules(actor);
+  let diseaseHeld = "";
+  if (value < before && dz.noRemoval) { value = before; diseaseHeld = dz.source; }
+  else if (value < before && dz.keepLast && value < 1) { value = Math.min(before, 1); diseaseHeld = dz.source; }
   const effective = value + extra;
 
   const fields = { "system.fatigue.value": value, "system.fatigue.max": threshold, ...lockFields };
-  const result = { fields, before, value, effective, threshold, tb, fainted: null, woke: false, blocked, locked };
+  const result = { fields, before, value, effective, threshold, tb, fainted: null, woke: false, blocked, locked,
+    diseaseHeld, deathInstead: false };
   if (threshold > 0 && effective >= threshold) {
     // Уже без сознания (от Усталости или от чего-то ещё) — второй раз не
     // «теряет сознание», таймер не продлевается.
-    if (!faint && !actor.system?.conditions?.unconscious) {
+    // Вздох Смерти: «Если больной теряет сознание от Усталости… он вместо
+    // этого умирает» — смерть констатирует announceFatigueChange.
+    if (!faint && !actor.system?.conditions?.unconscious && dz.faintIsDeath) {
+      result.deathInstead = true;
+    } else if (!faint && !actor.system?.conditions?.unconscious) {
       const apply = conditionApplyFields("unconscious", null, actor);
       // Иммунитет к Без сознания (запись Конструктора) — обморока нет вовсе.
       if (Object.keys(apply).length) {
@@ -172,6 +184,19 @@ export { FATIGUE_LOCK_LABELS };
 /** Карточка/уведомление по итогу fatigueChangeFields — звать ПОСЛЕ actor.update. */
 export async function announceFatigueChange(actor, res) {
   if (!res) return;
+  if (res.deathInstead) {
+    // Импорт на месте: condition-death.mjs сам импортирует этот файл.
+    const { killByCondition } = await import("../../combat/condition-death.mjs");
+    const died = await killByCondition(actor, "disease");
+    if (died) await ChatMessage.create(ChatMessage.applyRollMode({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="wh-roll-result">
+        <div class="roll-header">${rollIcon("skull","#ff6b6b")}${esc(actor.name)} — Вздох Смерти</div>
+        <div class="roll-outcome"><span class="roll-failure">Усталость ${res.effective} ≥ порог ${res.threshold}: вместо потери сознания — смерть.</span></div>
+      </div>`
+    }, game.settings.get("core", "rollMode")));
+    return;
+  }
   if (res.fainted) {
     const { minutes } = res.fainted;
     // Уведомление о состоянии, а не карточка теста (ни броска, ни Порога) —

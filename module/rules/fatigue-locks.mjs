@@ -41,6 +41,8 @@
 //  rules/situational.mjs и rules/character.mjs.
 // ════════════════════════════════════════════════════════════════════════════
 
+import { isItemActive } from "../apps/effects.mjs";
+
 const NS = "warhammer-dbc";
 export const FATIGUE_LOCK_FLAG = "fatigueLocks";
 const SECONDS_PER_HOUR = 3600;
@@ -69,12 +71,35 @@ export function storedFatigueLocks(actor) {
   return out;
 }
 
-/** Предмет болезни держит замок Усталости, пока лежит на акторе и действует (active). */
+/**
+ * Болезнь действует: включена (active) и не погашена иммунитетом носителя
+ * (Метка Нургла — «покровительство Нургла игнорирует», apps/effects.mjs).
+ */
+function diseaseActive(item) {
+  return item?.type === "disease" && !!item.system?.active && isItemActive(item);
+}
+
+/** Предмет болезни держит замок Усталости, пока лежит на акторе и действует. */
 function diseaseLockOf(item) {
-  if (item?.type !== "disease") return 0;
-  const sys = item.system ?? {};
-  if (!sys.active) return 0;
-  return int(sys.fatigueLock);
+  return diseaseActive(item) ? int(item.system?.fatigueLock) : 0;
+}
+
+/**
+ * Что болезни делают со снятием Усталости (core-11 п.2):
+ * keepLast — «не может никак снять последний уровень Усталости» (Гниль
+ * Нургла и родня); noRemoval и faintIsDeath — Вздох Смерти.
+ * @returns {{keepLast:boolean, noRemoval:boolean, faintIsDeath:boolean, source:string}}
+ */
+export function diseaseFatigueRules(actor) {
+  const out = { keepLast: false, noRemoval: false, faintIsDeath: false, source: "" };
+  for (const item of actor?.items ?? []) {
+    if (!diseaseActive(item)) continue;
+    const s = item.system;
+    if (s.fatigueKeepLast) { out.keepLast = true; out.source ||= item.name; }
+    if (s.fatigueNoRemoval) { out.noRemoval = true; out.source = item.name; }
+    if (s.faintIsDeath) out.faintIsDeath = true;
+  }
+  return out;
 }
 
 /** Живые замки: пока стоит источник. { источник: число>0 }. */

@@ -41,6 +41,9 @@ const surgeryLabel = pen => `Медицина−${-pen}${pen !== -30 ? " (Нов
 import { legionSurgeryPass, offerSusAnWake } from "../../combat/legion-surgery.mjs";
 import { healActor } from "../../combat/heal-target.mjs";
 import { triageCap } from "../../rules/medic-chemistry.mjs";
+import { testOutcome } from "../../rules/roll-outcome.mjs";
+import { cureWaitSeconds } from "../../rules/disease-course.mjs";
+import { diseaseCureResult } from "../../combat/disease-course.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -921,19 +924,30 @@ async function applyComaWake(medic, patient, { mod }) {
 async function applyDiseaseCure(medic, patient, { mod, diseaseCare, diseaseId }) {
   const careMod = DISEASE_CARE_MOD[diseaseCare] ?? 0;
   const pMod = patientHealingMod(patient);
-  const eff = medicaeEff(medic, patient, mod + careMod);
+  const disease = diseaseId ? patient.items?.get(diseaseId) : null;
+  // Течение болезни (core-11 п.2): модификатор теста лечения по книге
+  // («Medicae–40») — с самой болезни; тест не чаще раза в cureEveryHours.
+  const dMod = Number(disease?.system?.cureMode ? disease.system.cureMod : 0) || 0;
+  const wait = disease ? cureWaitSeconds(disease.system, game.time?.worldTime ?? 0) : 0;
+  if (wait > 0) {
+    ui.notifications.warn(`${disease.name}: следующий тест лечения — через ${Math.ceil(wait / 3600)} ч.`);
+    return;
+  }
+  const eff = medicaeEff(medic, patient, mod + careMod + dMod);
   const roll = await new Roll("1d100").evaluate();
   const rolled = roll.total <= eff;
   const ls = await legionSurgeryPass(medic, rolled, "Лечение болезни");
   const success = ls.success;
   const careLabel = { bedRest: "постельный режим", rest: "просто отдых", none: "ни то ни другое" }[diseaseCare] ?? "постельный режим";
-  const disease = diseaseId ? patient.items?.get(diseaseId) : null;
+  const { deg } = testOutcome(roll.total, eff);
+  const course = disease ? await diseaseCureResult(patient, disease, { success, deg }) : null;
 
   const lines = [
     ...pMod.lines,
     disease ? `Болезнь: <b>${esc(disease.name)}</b>` : null,
-    `${rollIcon("skull","#9fd08a")}<b>Лечение болезни</b> (${careLabel}): Медицина${careMod ? `${careMod >= 0 ? "+" : ""}${careMod}` : ""}${mod ? `${mod >= 0 ? "+" : ""}${mod}` : ""} → порог <b>${eff}</b>, бросок <b>${roll.total}</b> — ${rolled ? `<span class="roll-success">Успех</span>` : `<span class="roll-failure">Провал</span>`}`,
+    `${rollIcon("skull","#9fd08a")}<b>Лечение болезни</b> (${careLabel}): Медицина${careMod ? `${careMod >= 0 ? "+" : ""}${careMod}` : ""}${dMod ? `${dMod >= 0 ? "+" : ""}${dMod} (по книге)` : ""}${mod ? `${mod >= 0 ? "+" : ""}${mod}` : ""} → порог <b>${eff}</b>, бросок <b>${roll.total}</b> — ${rolled ? `<span class="roll-success">Успех (${deg})</span>` : `<span class="roll-failure">Провал</span>`}`,
     ls.line || null,
+    course,
     disease?.system?.cure ? `<span style="font-size:0.85em;">Лечение по тексту болезни: ${esc(disease.system.cure)}</span>` : null
   ].filter(Boolean);
 

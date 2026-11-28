@@ -40,6 +40,7 @@ import { charLossClockStep, actorRecoveryPolicy, charLossPortions, charLossPorti
 import { serumHookClock } from "./replicant.mjs";
 import { vitalHazardsClock } from "./vital-hazards.mjs";
 import { tempLockClock } from "./temperature-hazard.mjs";
+import { diseaseCourseClock } from "./disease-course.mjs";
 import { limbRegenClock } from "./limb-regen.mjs";
 import { sceneRadiationClock } from "./radiation-scene.mjs";
 import { armourMongerClock } from "./armour-monger.mjs";
@@ -199,6 +200,9 @@ export const CONDITION_CLOCK_HANDLERS = [
   // замком (combat/vital-hazards.mjs). После charLoss — урон этого отрезка не
   // должен тут же «восстановиться» тем же шагом.
   { id: "vitalHazards", run: vitalHazardsClock },
+  // Течение болезней (core-11 п.2): тесты по часам, утренний урон, срок
+  // «проходит сама» — combat/disease-course.mjs. После charLoss по тому же доводу.
+  { id: "diseaseCourse", run: diseaseCourseClock },
   // Крючок Сывороток (Репликант): неделя без сыворотки — 1d5 урона в S и T
   // каждые 8 ч (combat/replicant.mjs). После charLoss: урон этого отрезка не
   // должен тут же «восстановиться» тем же шагом.

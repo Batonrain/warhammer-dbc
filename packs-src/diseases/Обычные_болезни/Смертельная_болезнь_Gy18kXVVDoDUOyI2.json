@@ -16,7 +16,22 @@
     "active": false,
     "description": "",
     "notes": "",
-    "bookSource": "DoomBC — Основная книга, VIII. ПРОЧЕЕ («Болезни» стр. 470)"
+    "bookSource": "DoomBC — Основная книга, VIII. ПРОЧЕЕ («Болезни» стр. 470)",
+    "periodicTests": [
+      {
+        "label": "Смертельная болезнь",
+        "everyHours": 24,
+        "morning": false,
+        "char": "t",
+        "mod": 0,
+        "formula": "{dof}",
+        "keys": "t",
+        "locked": true
+      }
+    ],
+    "cureMode": "bank",
+    "cureBank": 10,
+    "cureEveryHours": 24
   },
   "_id": "Gy18kXVVDoDUOyI2",
   "effects": [],
