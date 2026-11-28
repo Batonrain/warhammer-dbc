@@ -1242,6 +1242,10 @@ export async function executePsychotest(actor, item, opts) {
   await item.update({ "system.sustainedDegree": success ? deg : null, "system.sustainedEpr": success ? ePR : null });
   if ((success && viaMeditation) !== !!item.getFlag?.("warhammer-dbc", "sustainMeditation"))
     await item.update({ "flags.warhammer-dbc.sustainMeditation": success && viaMeditation });
+  // Личный Фокус: выход цели из дальности поддержание не снимает (core-5 п.7б).
+  const viaPersonal = opts.path === "personal";
+  if ((success && viaPersonal) !== !!item.getFlag?.("warhammer-dbc", "sustainPersonal"))
+    await item.update({ "flags.warhammer-dbc.sustainPersonal": success && viaPersonal });
   // Переброс провалился, а сила уже поддерживается прежним успехом: поддерживать нечего — снимается так же, как
   // галочкой «Подд.» (купленные свойства Силового Клинка, метка «бесплатная», цель — общим патчом).
   if (opts.reroll && !success && item.system?.isSustained) {

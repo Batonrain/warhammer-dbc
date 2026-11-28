@@ -12,6 +12,7 @@ import { forceBladeShopClear } from "../apps/force-blade-choice.mjs";
 import { syncItemEffectsDisabled } from "../apps/effects.mjs";
 import { WOUND_FREE_FLAG } from "../rules/wound-in-reality.mjs";
 import { itemHasName } from "../rules/predicates.mjs";
+import { leftSustainRange } from "../rules/psy-range.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -36,6 +37,7 @@ export function sustainOffPatch(item) {
   if (item?.getFlag?.(NS, "fruitOfFleshLockUuid")) upd[`flags.${NS}.-=fruitOfFleshLockUuid`] = null;
   if (item?.getFlag?.(NS, WOUND_FREE_FLAG)) upd[`flags.${NS}.-=${WOUND_FREE_FLAG}`] = null;
   if (item?.getFlag?.(NS, "sustainMeditation")) upd[`flags.${NS}.-=sustainMeditation`] = null;
+  if (item?.getFlag?.(NS, "sustainPersonal")) upd[`flags.${NS}.-=sustainPersonal`] = null;
   // Зеркальная Душа: сила на копии души — снятие поддержания снимает и метку.
   if (item?.getFlag?.(NS, "mirrorSoul")) upd[`flags.${NS}.-=mirrorSoul`] = null;
   // Клинки Братства: сила снята — и с клинков союзников.
@@ -181,4 +183,46 @@ export function sameNameSustainOnTarget(powers, item, targetUuid) {
   return (powers ?? []).filter(p => p && p !== item && p.type === "psychicPower" && p.system?.isSustained
     && p.system?.sustainedTargetUuid === targetUuid
     && String(p.name ?? "").split(" / ")[0].trim().toLowerCase() === base);
+}
+
+// ── Выход цели из дальности (книга стр. 289, core-5 п.7б) ────────────────────
+// «Эффект прекращается, если цель покидает дальность психосилы» (вторая дальность —
+// поддержания (П), rules/psy-range.mjs::sustainRangeText). Не для «сам», аур с центром
+// на псайкере, «Длительное (X)» и Личного Фокуса (метка sustainPersonal при касте).
+// Нет токенов или числовой дальности — не снимаем (не доказано, что вышла).
+
+
+export const PERSONAL_SUSTAIN_FLAG = "sustainPersonal";
+
+/** Не снимается выходом цели из дальности. */
+export function sustainRangeExempt(power) {
+  const s = power?.system ?? {};
+  const range = String(s.sustainRange || s.range || "").toLowerCase();
+  if (!range || /^\s*сам/.test(range) || range.includes("аура")) return true;
+  if ((s.extraTypes ?? []).some(t => /длительн/i.test(String(t)))) return true;
+  if (/длительн/i.test(String(s.powerType ?? ""))) return true;
+  return !!power?.getFlag?.(NS, PERSONAL_SUSTAIN_FLAG);
+}
+
+/** Цель на дистанции edgeM (м) вне дальности поддержания силы. */
+export function sustainOutOfRange(power, edgeM) {
+  if (sustainRangeExempt(power)) return false;
+  const pr = Number(power.system?.sustainedEpr) || 0;
+  return leftSustainRange(power.system, pr, edgeM);
+}
+
+/**
+ * После движения токена: снять поддержание сил, чья цель вышла за дальность.
+ * measure(casterActor, targetActor) → метры или null. Пишет карточку.
+ */
+export async function dropSustainOutOfRange(casterActor, resolveTarget, measure) {
+  const out = [];
+  for (const p of sustainedPowers(casterActor)) {
+    const uuid = p.system?.sustainedTargetUuid;
+    if (!uuid) continue;
+    const target = await resolveTarget(uuid);
+    if (!target || target === casterActor) continue;
+    if (sustainOutOfRange(p, measure(casterActor, target))) out.push(p);
+  }
+  return dropWithCard(casterActor, out, "Цель вне дальности", "Цель покинула дальность поддержания");
 }

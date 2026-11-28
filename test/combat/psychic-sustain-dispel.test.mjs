@@ -62,3 +62,26 @@ describe("одноимённые силы на одной цели не скла
     expect(sameNameSustainOnTarget(list, me, "")).toEqual([]);
   });
 });
+
+// Книга стр. 289 (core-5 п.7б): эффект поддерживаемой силы прекращается, если цель
+// покидает дальность (вторая дальность — поддержания (П)). Не для «сам», аур,
+// «Длительное (X)» и Личного Фокуса; без числовой дальности/токенов — не снимать.
+import { sustainRangeExempt, sustainOutOfRange } from "../../module/combat/psychic-sustain.mjs";
+describe("выход цели из дальности поддержания", () => {
+  const sp = (system, flags = {}) => ({ type: "psychicPower", name: "Сила", flags: { "warhammer-dbc": flags },
+    getFlag: (s, k) => flags[k], system: { isSustained: true, sustainedEpr: 3, sustainedTargetUuid: "Actor.t", ...system } });
+  it("исключения", () => {
+    expect(sustainRangeExempt(sp({ range: "Сам" }))).toBe(true);
+    expect(sustainRangeExempt(sp({ range: "PR×0,5м (Аура)" }))).toBe(true);
+    expect(sustainRangeExempt(sp({ range: "PR×10м", extraTypes: ["Длительное (3)"] }))).toBe(true);
+    expect(sustainRangeExempt(sp({ range: "PR×10м" }, { sustainPersonal: true }))).toBe(true);
+    expect(sustainRangeExempt(sp({ range: "PR×10м" }))).toBe(false);
+  });
+  it("вышла за PR×10 м (эPR 3 → 30 м) — да; ближе или без измерения — нет", () => {
+    const p = sp({ range: "PR×10м" });
+    expect(sustainOutOfRange(p, 31)).toBe(true);
+    expect(sustainOutOfRange(p, 20)).toBe(false);
+    expect(sustainOutOfRange(p, null)).toBe(false);
+    expect(sustainOutOfRange(sp({ range: "Касание" }), 50)).toBe(false);
+  });
+});

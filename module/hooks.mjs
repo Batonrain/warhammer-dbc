@@ -6322,6 +6322,26 @@ function _attachFateContextMenu(message, html) {
     if (stunDropTriggered(changes)) await dropMeditationOnStun(actor);
     await dropSustainOnOverstretch(actor);
   });
+  // Поддержание: цель или псайкер сдвинулись — цель вне дальности поддержания → сила
+  // снимается (книга стр. 289, core-5 п.7б). Пишет только активный ГМ: предметы чужие.
+  Hooks.on("updateToken", async (tokenDoc, changes) => {
+    if (!game.users.activeGM?.isSelf) return;
+    if (!("x" in changes) && !("y" in changes)) return;
+    const moved = tokenDoc?.actor;
+    if (!moved) return;
+    const { dropSustainOutOfRange } = await import("./combat/psychic-sustain.mjs");
+    const { measureTokens } = await import("./combat/tactical-map.mjs");
+    const measure = (a, b) => {
+      const ta = a?.getActiveTokens?.(false)?.[0], tb = b?.getActiveTokens?.(false)?.[0];
+      return ta && tb ? (measureTokens(ta, tb)?.edgeM ?? null) : null;
+    };
+    const resolve = uuid => fromUuid(uuid).then(d => d?.actor ?? d).catch(() => null);
+    const casters = new Set([moved]);
+    for (const a of game.actors ?? []) {
+      if ([...(a.items ?? [])].some(i => i.type === "psychicPower" && i.system?.isSustained && i.system?.sustainedTargetUuid === moved.uuid)) casters.add(a);
+    }
+    for (const c of casters) await dropSustainOutOfRange(c, resolve, measure);
+  });
   // Кувырок (Талант Избегания, глава 3): сбит с ног — предложить Acrobatics+0.
   // Тот же userId-гвард: карточку пишет только клиент, поставивший Состояние.
   Hooks.on("updateActor", async (actor, changes, options, userId) => {
