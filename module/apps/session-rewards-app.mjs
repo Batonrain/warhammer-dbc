@@ -36,7 +36,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { XP_CATEGORIES, PARTY_KEYS, EACH_KEYS, outsideBookRange } from "../constants/session-rewards.mjs";
-import { buildRewardRows, parseRewardAmount, infamyRoom, infamyGain, INFAMY_PATH,
+import { buildRewardRows, parseRewardAmount, infamyGain, INFAMY_PATH,
          sessionXpWithFastLearner }
   from "../rules/session-rewards.mjs";
 import { triggerSessionEnd } from "./game-session.mjs";
@@ -138,7 +138,8 @@ export class SessionRewardsApp extends HandlebarsApplicationMixin(ApplicationV2)
           xpNow: Number(actor?.system?.experience?.total) || 0,
           corNow: Number(actor?.system?.corruption?.value) || 0,
           infNow: Number(actor?.system?.characteristics?.inf?.total) || 0,
-          infRoom: infamyRoom(actor),
+          // Потолка Бесчестия больше нет (core-10 п.1) — подсказка шаблона показывает «∞».
+          infRoom: "∞",
           // Непонятый ввод — не «ноль», а прямая жалоба: пустое поле молчит,
           // а «много» в поле Порчи должно быть видно ошибкой.
           corBad: !!this.picks.corruption[r.id] && !r.corruption,
