@@ -76,7 +76,8 @@ import { SKILLS_DEF }                                from "../constants/skills.m
 import { CHARACTERISTICS, APTITUDES }                from "../constants/characteristics.mjs";
 import { dynamicAptKind }                            from "../constants/advancement.mjs";
 import { masteryTargets }                            from "../rules/mastery-targets.mjs";
-import { activeRunicWeaveId, siblingRunicWeaves }    from "../rules/runic-weave.mjs";
+import { activeRunicWeaveId, siblingRunicWeaves, OWL_FEATHER_KEY, RUNE_OWNER_FLAG } from "../rules/runic-weave.mjs";
+import { fetishData, FETISHES }                      from "../rules/fetish.mjs";
 import { RUNIC_WEAVE_POSITIONS, RUNIC_WEAVE_INSTALLED_ON_TYPES,
          RUNIC_WEAVE_SURFACE_KINDS }                  from "../constants/runic-weaves.mjs";
 import { PSY_DISCIPLINES, TECH_DISCIPLINES,
@@ -1562,6 +1563,17 @@ export class WarhammerItemSheet
       const host = sys.installedOn ? (parentActor?.items?.get(sys.installedOn) ?? null) : null;
       context.runicWeaveHostIsHolder = host?.type === "armorMod";
 
+      // «Руна псайкера» (core-9, Совиное Перо) — только у вязи с этой Возможностью.
+      const hasRuneOwner = (this.item.flags?.["warhammer-dbc"]?.mechanics ?? [])
+        .some(g => (g?.entries ?? []).some(e => e?.kind === "capability" && e.capabilityKey === OWL_FEATHER_KEY));
+      if (hasRuneOwner) {
+        const cur = this.item.getFlag("warhammer-dbc", RUNE_OWNER_FLAG) || "";
+        const opts = (game.actors?.contents ?? []).filter(a => a.system?.isPsyker)
+          .map(a => ({ uuid: a.uuid, name: a.name, pr: Number(a.system?.psyker?.rating) || 0 }));
+        if (cur && !opts.some(o => o.uuid === cur)) opts.unshift({ uuid: cur, name: fromUuidSync(cur)?.name || "неизвестный актор", pr: 0 });
+        context.runeOwner = { field: `flags.warhammer-dbc.${RUNE_OWNER_FLAG}`, value: cur, options: opts };
+      }
+
       const siblings = siblingRunicWeaves(parentActor?.items?.contents ?? [], this.item)
         .map(i => ({ id: i.id, wornPosition: i.system?.wornPosition || "" }));
       context.runicWeaveActiveId = activeRunicWeaveId(siblings);
@@ -1798,6 +1810,14 @@ export class WarhammerItemSheet
       if (!sys.qualityEffects) sys.qualityEffects = { poor: "", good: "", best: "" };
 
       if (this.item.type === "gear") {
+        // Блок «ФЕТИШ» (core-9): Заряды и чей снимок — flags.warhammer-dbc.fetish.
+        const fd = fetishData(this.item);
+        if (fd) {
+          const def = FETISHES[fd.key];
+          const max = Number(def.charges) || 0, charges = Number(fd.charges) || 0;
+          context.fetish = { charges, max, sourceName: fd.source?.name || "", lasting: !!def.lasting,
+            pips: Array.from({ length: max }, (_, i) => i < charges) };
+        }
         if (!sys.gearCategory) sys.gearCategory = "misc";
         if (!sys.rig) sys.rig = { comfort: "normal", backSlot: false, slots: [], magLocks: [] };
         if (!Array.isArray(sys.rig.slots))    sys.rig.slots = [];

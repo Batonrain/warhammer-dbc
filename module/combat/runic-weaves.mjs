@@ -112,7 +112,8 @@ export async function offerBreakwater(target, { discipline = "", label = "Пси
   if (!breakwaterAvailable({ discipline, usedTag: target.getFlag?.("warhammer-dbc", BREAKWATER_FLAG), tag })) return false;
   const choice = await foundry.applications.api.DialogV2.wait({
     window: { title: `Волнолом — ${target.name}` },
-    content: `<p>«${esc(label)}» (Телекинез) действует на ${esc(target.name)}. Руническая вязь Волнолом позволяет раз в Раунд заставить псайкера развеять силу или отменить её эффекты только на себе.</p>`,
+    content: `<p>«${esc(label)}» (Телекинез${casterName ? `, ${esc(casterName)}` : ""}) действует на ${esc(target.name)}. Вязь Волнолом — раз в Раунд.</p>
+      <ul class="breakwater-hints"><li><b>Развеять силу</b> — сила снимается со всех целей и с поддержания.</li><li><b>Отменить на себе</b> — на тебе её нет, на других действует.</li><li><b>Не применять</b> — Волнолом остаётся на этот Раунд.</li></ul>`,
     buttons: [
       { action: "dispel", label: "Развеять силу" },
       { action: "self", label: "Отменить на себе" },

@@ -81,6 +81,17 @@
     </select>
   </div>
   {{/if}}
+  {{#if runeOwner}}
+  <div class="weapon-row">
+    <label class="wr-label" title="Чья личная руна вписана в вязь: этот псайкер получает +15 к психотесту силы, если её единственная цель — носитель вязи.">Руна псайкера</label>
+    <select name="{{runeOwner.field}}" class="wr-select">
+      <option value="" {{#unless runeOwner.value}}selected{{/unless}}>— ничья —</option>
+      {{#each runeOwner.options as |o|}}
+      <option value="{{o.uuid}}" {{#if (eq o.uuid @root.runeOwner.value)}}selected{{/if}}>{{o.name}}{{#if o.pr}} (PR {{o.pr}}){{/if}}</option>
+      {{/each}}
+    </select>
+  </div>
+  {{/if}}
   {{#if system.installedOn}}
   <div class="wprop-hint">
     {{#if runicWeaveOverridden}}

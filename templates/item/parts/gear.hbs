@@ -1,5 +1,24 @@
 {{!-- Снаряжение --}}
 {{#if (eq item.type "gear")}}
+{{#if fetish}}
+{{!-- Фетиш (core-9): Заряды и с кого снят снимок — flags.warhammer-dbc.fetish --}}
+<div class="item-section">
+  <div class="item-section-title">ФЕТИШ</div>
+  <div class="weapon-row">
+    <label class="wr-label">Заряды</label>
+    <input type="number" name="flags.warhammer-dbc.fetish.charges" value="{{fetish.charges}}" min="0" max="{{fetish.max}}" class="wr-input-xs"/>
+    <span class="wr-sep">/ {{fetish.max}}</span>
+    <span class="fetish-pips">{{#each fetish.pips as |on|}}<i class="{{#if on}}on{{/if}}"></i>{{/each}}</span>
+  </div>
+  <div class="weapon-row">
+    <label class="wr-label">Снят с</label>
+    {{#if fetish.sourceName}}<b>{{fetish.sourceName}}</b>{{else}}<span class="wprop-hint">— ещё не снят: отметьте труп (T) и нажмите кнопку Фетиша —</span>{{/if}}
+  </div>
+  {{#if fetish.lasting}}
+  <div class="wprop-hint">Длительный эффект: действует до конца сцены, на персонаже может действовать только один длительный Фетиш.</div>
+  {{/if}}
+</div>
+{{/if}}
 <div class="item-section">
   <div class="item-section-title">СТАТЫ</div>
   <div class="weapon-row">

@@ -1407,3 +1407,8 @@ prose-mirror.item-textarea button.toggle:enabled { display: block; }
 
 /* Техночудо: строка «Процесс» длинная — переносится (core-7) */
 .warhammer-dbc .weapon-row.tech-process-row { flex-wrap: wrap; row-gap: 3px; }
+
+/* Фетиш: полоска Зарядов (core-9) */
+.warhammer-dbc .fetish-pips { display: inline-flex; gap: 3px; margin-left: 4px; }
+.warhammer-dbc .fetish-pips i { width: 11px; height: 11px; border: 1px solid var(--wh-border, #7a5c2e); background: transparent; }
+.warhammer-dbc .fetish-pips i.on { background: var(--wh-red, #8b1a1a); }
