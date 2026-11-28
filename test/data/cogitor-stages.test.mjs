@@ -29,3 +29,10 @@ describe("Когитор: Машина и Регенерация", () => {
     expect(regenerationIntWpChar(a)).toBe("int");
   });
 });
+
+describe("Когитор, Стадия 5: Swarm (1d5)", () => {
+  it("рейтинг — кубик, бросается при выдаче", () => {
+    const e = traits(stage(5)).find(x => x.sourceName.startsWith("Swarm"));
+    expect(e.rating).toBe("1d5");
+  });
+});

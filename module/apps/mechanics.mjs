@@ -2501,8 +2501,16 @@ export async function applyMechEntry(actor, entry, sourceItem, fromChoice = fals
     // «ceil(cor/2)» и т.п. считаются по актору-получателю в момент выдачи —
     // «Multiple Arms (+1)» и «Unnatural S (½Cor.b, окр.▲)» заводятся одной
     // записью, разница только в тексте поля.
-    const ratingTotal = (entry.rating !== "" && entry.rating != null)
+    // Рейтинг-кубик («Swarm (1d5)», core-13 п.11): формула Механики кубы не
+    // понимает — бросается один раз при выдаче, результат в чат.
+    let ratingTotal = (entry.rating !== "" && entry.rating != null)
       ? mechFormulaTotalSafe(entry.rating, mechRollData(actor)) : null;
+    if (/^s*d*dd+(s*[+-]s*d+)?s*$/i.test(String(entry.rating ?? ""))) {
+      const roll = await new Roll(String(entry.rating)).evaluate();
+      ratingTotal = roll.total;
+      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [roll],
+        content: `<div class="wh-roll-result"><div class="roll-header">${esc(data.name)} — рейтинг</div><div class="roll-threshold">${esc(String(entry.rating))} = <b>${roll.total}</b></div></div>` });
+    }
     if (entry.kind === "trait") {
       if (ratingTotal !== null && data.system) {
         rescaleTraitByRating(data, ratingTotal);   // пока system.rating — рейтинг шаблона
