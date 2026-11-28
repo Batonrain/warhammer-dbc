@@ -1476,7 +1476,7 @@ export class WarhammerItemSheet
       // глазами; для Талантов из дерева Элитного архетипа этого мало: книга
       // требует именно «взял архетип X», и это стало проверяемым условием
       // (kind:"reqArchetype"), а не только строкой в специализации.
-      context.talentReqHtml = buildRequirementsHtml(this.item, "req", context.isGM);
+      context.talentReqHtml = buildRequirementsHtml(this.item, "req", !!game.user.isGM);
     }
 
     // ── Модификация брони ───────────────────────────────────────────────────────
@@ -1554,7 +1554,7 @@ export class WarhammerItemSheet
       const isTech  = this.item.type === "techPower";
       // Требования изучения Техночуда (core-7 п.5) — тот же редактор, что у
       // Таланта и Ритуала; проверяет их перенос на лист (rules/tech-learn.mjs).
-      if (isTech) context.techReqHtml = buildRequirementsHtml(this.item, "req", context.isGM);
+      if (isTech) context.techReqHtml = buildRequirementsHtml(this.item, "req", !!game.user.isGM);
       const TYPES   = isTech ? TECH_MIRACLE_TYPES : PSY_POWER_TYPES;
       const primary = isTech ? context.system.miracleType : context.system.powerType;
       const active  = context.system.extraTypes || [];
