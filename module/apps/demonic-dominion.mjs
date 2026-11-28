@@ -165,6 +165,16 @@ export async function rollWeaponDominion(owner, weapon, { now = globalThis.game?
   const d = await rollD100(false);
   const theirs = { ...testOutcome(d.roll.total, dThreshold), threshold: dThreshold };
   const opp = resolveOpposed(mine, theirs);
+  if (opp.winner === null) {
+    // Полная ничья — как у обычного Владычества: решает Мастер, оружие не блокируется.
+    await postTestCard(owner, {
+      icon: `${veilIcon("ritual")} `, title: `Владычество над демоном оружия — ${esc(weapon.name)}`,
+      threshold: rollStatLine({ label: "Сила Воли (W)", base: wp, parts: ruleMods.parts, threshold, rv: r.roll.total }),
+      lines: [`<div class="roll-threshold">Демон: порог ${dThreshold}, бросок ${d.roll.total}.</div>`],
+      outcome: outcomeHtml(false, "Полная ничья — решает Мастер")
+    }, { rolls: [...r.all, ...d.all] });
+    return { tie: true };
+  }
   const res = weaponDominionResult({ win: opp.winner === "mine", ownerDeg: mine.success ? mine.deg : 0, owner, dw, now });
   await weapon.update({
     "system.daemonWeapon.subdued": res.subdued,
@@ -192,7 +202,8 @@ export async function rollWeaponDominion(owner, weapon, { now = globalThis.game?
 export async function rollWeaponRelease(owner, weapon, { demonResists = false } = {}) {
   const dw = weapon?.system?.daemonWeapon;
   if (!owner || !dw?.bound) return null;
-  const threshold = weaponReleaseThreshold(owner, dw);
+  const ruleMods = collectTestMods(owner, { kind: "characteristic", char: "wp" });
+  const threshold = weaponReleaseThreshold(owner, dw) + ruleMods.total;
   const r = await new Roll("1d100").evaluate();
   const mine = { ...testOutcome(r.total, threshold), threshold };
   const rolls = [r];
@@ -208,7 +219,7 @@ export async function rollWeaponRelease(owner, weapon, { demonResists = false } 
   await postTestCard(owner, {
     icon: `${veilIcon("ritual")} `,
     title: `Отпустить демона — ${esc(weapon.name)}`,
-    threshold: rollStatLine({ label: "W −10×Связывание", base: threshold, threshold, rv: r.total }),
+    threshold: rollStatLine({ label: "W −10×Связывание", base: threshold - ruleMods.total, parts: ruleMods.parts, threshold, rv: r.total }),
     lines: line ? [line] : [],
     outcome: outcomeHtml(freed, freed ? "Демон покидает оружие" : "Демон остаётся в оружии")
   }, { rolls });

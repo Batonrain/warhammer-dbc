@@ -672,7 +672,9 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     // который общий строитель ставит всегда (своя рамка и отступы в
     // styles/ui/chat.css). Общей стала публикация: спикер «Кузница Душ».
     await postTestCard(null, body, { sound: false, speaker: { alias: "Кузница Душ" } });
-    this._defileLastSuccess = success ? { dos } : null;
+    // Итог ритуала привязан к СВОЕМУ сосуду (ревью core-8): чужой ритуал не
+    // урезает Связывание, а после провала «Осквернить» не срабатывает.
+    this._defileLastSuccess = { uuid: D.weaponUuid, dos, failed: !success };
     this.render(false);
   }
   async _defileApply() {
@@ -684,7 +686,9 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     const wb = Math.max(1, Number(D.demonWb) || 1);
     // Связывание не больше Успехов Ритуала Создания (core-8 п.3.2, стр. 431) —
     // то же число, что показала карточка ритуала.
-    const binding = defileBinding(D.binding, this._defileLastSuccess?.dos);
+    const last = defileRitualFor(this._defileLastSuccess, D.weaponUuid);
+    if (last?.failed) { ui.notifications?.warn("Ритуал Создания провален — Сосуд уничтожен, осквернять нечего."); return; }
+    const binding = defileBinding(D.binding, last?.dos);
     const count = Math.max(1, wb - binding);
     const godMeta = DW_GODS_MAP[D.god] || DW_GODS_MAP.undivided;
 
@@ -754,8 +758,11 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
   async _defileApplyMount(mount) {
     const D = this.defile;
     if (isPossessed(mount)) { ui.notifications?.warn("Этот скакун уже одержим."); return; }
+    const last = defileRitualFor(this._defileLastSuccess, D.weaponUuid);
+    if (last?.failed) { ui.notifications?.warn("Ритуал Создания провален — Сосуд уничтожен, осквернять нечего."); return; }
     const wb = Math.max(1, Number(D.demonWb) || 1);
-    const binding = Math.max(0, Number(D.binding) || 0);
+    // Связывание не больше Успехов ритуала — как у оружия (карточка обещает то же).
+    const binding = defileBinding(D.binding, last?.dos);
     const count = Math.max(1, wb - binding);
     const godMeta = DW_GODS_MAP[D.god] || DW_GODS_MAP.undivided;
 
@@ -1698,4 +1705,9 @@ export function defileBinding(wanted, successes) {
   const w = Math.max(0, Number(wanted) || 0);
   const dos = Number(successes);
   return Number.isFinite(dos) && dos > 0 ? Math.min(w, dos) : w;
+}
+
+/** Итог Ритуала Создания для ЭТОГО сосуда (или null — бросали для другого / не бросали). */
+export function defileRitualFor(last, vesselUuid) {
+  return last && last.uuid && last.uuid === vesselUuid ? last : null;
 }

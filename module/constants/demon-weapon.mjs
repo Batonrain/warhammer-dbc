@@ -166,23 +166,27 @@ export const RESONANCE_NATURE = {
   killedLegend: "heroKill", killedGreat: "heroKill", killedRising: "heroKill",
   dynastyGreat: "dynasty", dynasty: "dynasty",
   resonFriend: "godResonance", resonEnemy: "godResonance",
-  hitech: "exotic", mechExotic: "exotic", exotic: "exotic", xeno: "exotic"
+  mechExotic: "exotic", exotic: "exotic", xeno: "exotic"
 };
 
 /**
- * Итог резонанса сосуда: внутри одной природы — только наибольшее значение,
- * разные природы складываются. isOn(key) — отмечена ли строка.
+ * Итог резонанса сосуда: внутри одной природы бонусы не складываются — берётся
+ * наибольший; штрафы той же природы тоже не складываются — берётся худший (иначе
+ * «наибольший» стёр бы штраф, ревью core-8). Разные природы складываются.
+ * «Высокотехнологичное» — своя природа (не экзотика/ксено). isOn(key) — отмечена ли строка.
  */
 export function vesselResonanceTotal(isOn) {
-  const byNature = new Map();
+  const best = new Map(), worst = new Map();
   let total = 0;
   for (const m of VESSEL_RESONANCE) {
     if (!isOn(m.key)) continue;
     const nat = RESONANCE_NATURE[m.key];
     if (!nat) { total += m.value; continue; }
-    byNature.set(nat, Math.max(byNature.get(nat) ?? -Infinity, m.value));
+    if (m.value >= 0) best.set(nat, Math.max(best.get(nat) ?? 0, m.value));
+    else worst.set(nat, Math.min(worst.get(nat) ?? 0, m.value));
   }
-  for (const v of byNature.values()) total += v;
+  for (const v of best.values()) total += v;
+  for (const v of worst.values()) total += v;
   return total;
 }
 

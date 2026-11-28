@@ -93,3 +93,17 @@ describe("Демонические Свойства: таблицы выбира
     expect(await generateDemonProperties({ count: 1, god: "khorne", chooseTables: async () => null })).toBeNull();
   });
 });
+
+describe("правки по ревью Кузницы Душ", async () => {
+  const { defileRitualFor } = await import("../../module/apps/veil.mjs");
+  it("штраф одной природы не стирается бонусом-«наибольшим»: экзотика −20 и ксено −30 → −30; Высокотехнологичное отдельно", () => {
+    expect(vesselResonanceTotal(on("exotic", "xeno"))).toBe(-30);
+    expect(vesselResonanceTotal(on("hitech", "xeno"))).toBe(-40);
+    expect(vesselResonanceTotal(on("resonFriend", "resonEnemy"))).toBe(-10);
+  });
+  it("итог ритуала — только для своего сосуда", () => {
+    expect(defileRitualFor({ uuid: "A", dos: 1 }, "B")).toBeNull();
+    expect(defileRitualFor({ uuid: "A", dos: 1 }, "A")).toEqual({ uuid: "A", dos: 1 });
+    expect(defileRitualFor(null, "A")).toBeNull();
+  });
+});
