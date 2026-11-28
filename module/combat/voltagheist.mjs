@@ -23,6 +23,7 @@ import {
   voltagheistCharges, chargesAfterBlock
 } from "../rules/voltagheist.mjs";
 import { energyShortfall } from "../rules/tech-process.mjs";
+import { esc } from "../helpers/utils.mjs";
 
 const NS = "warhammer-dbc";
 const ICON = "systems/warhammer-dbc/assets/item-icons/forcefield.svg";
@@ -137,13 +138,13 @@ export async function onVoltagheistShieldRoll(shieldItem, profile, blocked) {
       const { fatigueChangeFields, announceFatigueChange } = await import("../sheets/tabs/conditions.mjs");
       const res = fatigueChangeFields(caster, (Number(caster.system?.fatigue?.value) || 0) + pay.fatigue);
       Object.assign(upd, res.fields);
-      lines.push(`Не хватило ⚡ — ${caster.name} получает ${pay.fatigue} Усталости.`);
+      lines.push(`Не хватило ⚡ — ${esc(caster.name)} получает ${pay.fatigue} Усталости.`);
       if (Object.keys(upd).length) await caster.update(upd);
       await announceFatigueChange(caster, res);
     } else if (Object.keys(upd).length) {
       await caster.update(upd);
     }
-    if (comp.enCost > 0 && !pay.fatigue) lines.push(`${caster.name}: −${comp.enCost} ⚡.`);
+    if (comp.enCost > 0 && !pay.fatigue) lines.push(`${esc(caster.name)}: −${comp.enCost} ⚡.`);
   }
   if (mark.kind === "shield") {
     const before = voltagheistCharges(caster);

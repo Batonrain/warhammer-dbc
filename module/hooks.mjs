@@ -2543,6 +2543,8 @@ export function registerHooks() {
           // несёт weaponUuid дальше, module/combat/blood-flame.mjs читает его
           // по клику «Констатировать смерть».
           weaponUuid:   ds.weaponUuid  || "",
+          // Техночудо-источник урона (Люминен Вытягивание, combat/luminen-drain.mjs).
+          techSource:   ds.techSource  || "",
           attackerName: ds.attacker    || "",
           attackerUuid: ds.attackerUuid || "",
           felling:      parseInt(ds.felling || "0"),

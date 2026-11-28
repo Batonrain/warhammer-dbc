@@ -29,6 +29,7 @@ import { hasElectrovigour } from "../../rules/electrovigour.mjs";
 import { sanctusBatteryBonus, hasSanctusBattery, compensatorTestMark, COMPENSATOR_TESTS_FLAG } from "../../rules/sanctus-battery.mjs";
 import { voltagheistActivationBlock, isVoltagheistChapel, isVoltagheistRetribution } from "../../rules/voltagheist.mjs";
 import { grantChapelShields, spendRetributionCharges } from "../../combat/voltagheist.mjs";
+import { techSourceAttr } from "../../combat/luminen-drain.mjs";
 // Малагра: Совершенная Катушка, Йовекс (rules/malagra-talents.mjs).
 import { malagraMiracleMods } from "../../rules/malagra-talents.mjs";
 import { pickReroll } from "../../rules/reroll-pick.mjs";
@@ -514,6 +515,7 @@ export async function activateTechMiracle(actor, item) {
               data-damage-type="${sys.damageType}" data-damage-subtype="${sys.damageSubtype || ""}"
               data-hit-location="Торс"
               data-weapon-name="${item.name}" data-attacker="${actor.name}" data-attacker-uuid="${actor.uuid}"
+              data-tech-source="${techSourceAttr(item, foundry.utils.randomID(), (enCost || 0) - (enShort.fatigue || 0))}"
               data-felling="${wp.fellingRating ?? 0}"
               data-primitive="${wp.primitive ? 1 : 0}"
               data-ignore-shield="${wp.ignoreShield ? 1 : 0}"

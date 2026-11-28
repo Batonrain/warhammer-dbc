@@ -114,6 +114,7 @@ import { negativeWoundsBonus } from "../rules/gunner-talents.mjs";
 import { superiorArmourAt, superiorArmourApplies, superiorArmourDamage } from "../rules/superior-armour.mjs";
 import { shieldGateOpen, psyShieldProfile } from "../rules/shield-gates.mjs";
 import { voltagheistShieldProfile, onVoltagheistShieldRoll } from "./voltagheist.mjs";
+import { luminenDrainOnDamage } from "./luminen-drain.mjs";
 
 /** Электродуга Best.Q «Электрическая регенерация» (wdbc-3hgd0). */
 /** Отметка «этот всадник уже проходил тест удержания с этой карточки урона» (строка = номер всадника; дальше — без отметки). */
@@ -998,7 +999,8 @@ export async function applyDamageToActor(actor, damageData) {
     isRetaliation = false, // Перегрузка-возмездие щита (wdbc-1rno.2): true — это САМ ответный удар, обрывает цепь у _rollActiveShield ниже
     weaponName,      // строка
     weaponUuid = "", // Кровавое Пламя (wdbc-1rno): «убил этим оружием» — deathButtonHtml ниже
-    felling = 0,     // Разящее (X): −X к Сверхъест. Стойкости цели
+    techSource = "", // Техночудо-источник урона «uuid;активация;⚡ уплачено»: Люминен Вытягивание (combat/luminen-drain.mjs)
+    felling = 0,    // Разящее (X): −X к Сверхъест. Стойкости цели
     primitive = false, // Примитивное: броня цели ×2 (макс +6)
     ignoreShield = false, // Омывание (Flush) / Варп-Оружие: игнор щита
     ignoreCover = false,  // Омывание (Flush) / Спрей: «игнорирует укрытия цели» (05-01)
@@ -1759,6 +1761,10 @@ export async function applyDamageToActor(actor, damageData) {
   // признаёт смерть (галочка на вкладке Тело ИЛИ кнопка в крит-строке), а не
   // только по редкой крит-строке с явным глаголом смерти. Пишется на любом
   // ранении: «последнее» и есть то, от которого умерли.
+  // Люминен Вытягивание (core-7 п.6): Люминен Шок нанёс непоглощённый урон —
+  // техножрецу +1 ⚡ и возврат цены Шока (автоуспех Компенсатора), цели +1 Усталости.
+  if (techSource && netDamage > 0) await luminenDrainOnDamage(actor, { techSource, attackerUuid });
+
   if (weaponUuid && netDamage > 0) {
     await actor.setFlag("warhammer-dbc", LAST_DAMAGE_WEAPON_FLAG, weaponUuid);
     // Закалённое в Крови (Берсерк Кхорна): рукопашное R-оружие нанесло урон — до конца боя его не выбить.
