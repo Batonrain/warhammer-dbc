@@ -3107,7 +3107,8 @@ export function hasLiveSyncedGrants(item) {
   // Психосила выдаёт Черты/Таланты только пока активна (поддержание или срок,
   // core-6 6a): разовая выдача при изучении силы клала бы их навсегда и
   // возвращала опыт за уже купленный Талант. Ведёт syncPsyPowerMechanics.
-  if (item?.type === "psychicPower")
+  // Техночудо — то же, пока оно в Процессах (core-7 п.6, Маглев: Flyer/Hoverer).
+  if (item?.type === "psychicPower" || item?.type === "techPower")
     return collectDirectAbilityEntries(getItemMechanics(item), null, item, { ignoreWhen: true }).length > 0;
   if (item?.type !== "implant") return false;
   return collectDirectAbilityEntries(getItemMechanics(item), null, item, { ignoreWhen: true })

@@ -2739,6 +2739,14 @@ Hooks.on("updateItem", async (item, changed, options, userId) => {
   const ch = psyMechanicsChange(changed);
   if (ch.sync) await syncPsyPowerMechanics(item, { epr: ch.epr });
 });
+// Техночудо встало в Процессы или вышло (или Славословие скомпилировано): его
+// выдачи Черт/Талантов/снаряжения следуют за активностью так же, как у психосил
+// (core-7 п.6, Маглев: Flyer/Hoverer, пока чудо в Процессах).
+Hooks.on("updateItem", async (item, changed, options, userId) => {
+  if (game.user.id !== userId || item.type !== "techPower" || !(item.parent instanceof Actor)) return;
+  if (changed?.system?.sustained === undefined && changed?.system?.compiled === undefined) return;
+  await syncPsyPowerMechanics(item);
+});
 
 // Выдача Черт/Талантов с условием «Когда Ярость/Тир Ран/Состояние/Покровитель» (wdbc-0diqq)
 // зависит от состояния АКТОРА, а не предмета: на смену этого состояния
