@@ -74,3 +74,21 @@ describe("activateTechMiracle: Санктус Батарея", () => {
     expect(actor.flags["warhammer-dbc"].compensatorTests.n).toBe(1);
   });
 });
+
+// Заметка QA (прогон 15): Славословие без Железа — сначала «нет Железа»,
+// а не карточка «требуется компиляция».
+describe("activateTechMiracle: Железо проверяется до компиляции Славословия", () => {
+  it("нет Железа — предупреждение о Железе, карточки компиляции нет", async () => {
+    const actor = makeActor({});
+    captured.warnings.length = 0;
+    const psalm = {
+      name: "Тестовое Славословие",
+      system: { miracleType: "slavoslovie", rating: 2, compiled: false, iron: "Sanctus Canister",
+        energyCost: 0, cognitionCost: 0, testSkill: "techUse", testMod: 0, damage: "", weaponProps: [] },
+      update: async () => {}
+    };
+    await activateTechMiracle(actor, psalm);
+    expect(captured.warnings.join()).toContain("нет нужного Железа");
+    expect(captured.chat.some(m => String(m.content).includes("Компиляция Славословия"))).toBe(false);
+  });
+});

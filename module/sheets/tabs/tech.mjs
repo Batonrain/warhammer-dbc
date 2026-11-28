@@ -273,6 +273,25 @@ export async function activateTechMiracle(actor, item) {
     return;
   }
 
+  // ── Железо (core-7 п.2, rules/tech-iron.mjs) ─────────────────────────────
+  // Любой предмет актора с нужным именем (решение 23); Качество — только у
+  // Технофокуса, наихудшее из найденного: Poor −10 / Good +5 / Best +10 к тесту
+  // и к I (I.b пересчитывается) в формулах. Нет Железа — нельзя использовать.
+  // Проверяется ДО компиляции Славословия: без Железа сначала говорим о нём,
+  // а не отправляем компилировать (заметка QA, прогон 15).
+  const QLABEL = { poor: "Poor.Q", common: "Comm.Q", good: "Good.Q", best: "Best.Q" };
+  let ironMod = 0, ironLine = "";
+  if (String(sys.iron || "").trim()) {
+    const iron = checkIron(actor, sys.iron);
+    if (!iron.ok) {
+      ui.notifications.warn(`«${item.name}»: нет нужного Железа — ${iron.missing.join(", ")}. Без него Техночудо не работает.`);
+      return;
+    }
+    ironMod  = iron.mod;
+    ironLine = `Железо (${iron.matched.map(m => `${String(m.name).split("/")[0].trim()} ${QLABEL[m.quality] ?? ""}`).join(", ")})`
+      + (ironMod ? ` → тест ${ironMod >= 0 ? "+" : ""}${ironMod}, I ${ironMod >= 0 ? "+" : ""}${ironMod} в формулах` : "");
+  }
+
   // ── Славословие: требует предварительной компиляции (X×5 минут) ──────────
   // Может быть primary-типом (X = sys.rating) ИЛИ элементом extraTypes на
   // предмете другого primary-типа (напр. «Императив (I.b×2), Славословие(1)»
@@ -303,24 +322,7 @@ export async function activateTechMiracle(actor, item) {
     return;
   }
 
-  // ── Железо (core-7 п.2, rules/tech-iron.mjs) ─────────────────────────────
-  // Любой предмет актора с нужным именем (решение 23); Качество — только у
-  // Технофокуса, наихудшее из найденного: Poor −10 / Good +5 / Best +10 к тесту
-  // и к I (I.b пересчитывается) в формулах. Нет Железа — нельзя использовать.
-  const QLABEL = { poor: "Poor.Q", common: "Comm.Q", good: "Good.Q", best: "Best.Q" };
-  let ironMod = 0, ironLine = "";
-  if (String(sys.iron || "").trim()) {
-    const iron = checkIron(actor, sys.iron);
-    if (!iron.ok) {
-      ui.notifications.warn(`«${item.name}»: нет нужного Железа — ${iron.missing.join(", ")}. Без него Техночудо не работает.`);
-      return;
-    }
-    ironMod  = iron.mod;
-    ironLine = `Железо (${iron.matched.map(m => `${String(m.name).split("/")[0].trim()} ${QLABEL[m.quality] ?? ""}`).join(", ")})`
-      + (ironMod ? ` → тест ${ironMod >= 0 ? "+" : ""}${ironMod}, I ${ironMod >= 0 ? "+" : ""}${ironMod} в формулах` : "");
-  }
-
-  const skKey      = sys.testSkill || "techUse";
+  const skKey     = sys.testSkill || "techUse";
   const skillDef   = SKILLS_DEF[skKey];
   const skillLabel = skillDef?.label ?? "Tech-Use";
   const sk         = actor.system.skills?.[skKey];
