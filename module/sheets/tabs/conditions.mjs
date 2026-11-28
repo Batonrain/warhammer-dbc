@@ -191,7 +191,8 @@ export async function announceFatigueChange(actor, res) {
     // Защита от смерти (Божественная Защита и т.п.) — тогда обычный обморок.
     if (!died && !actor.getFlag?.("warhammer-dbc", "deceased")) {
       const apply = conditionApplyFields("unconscious", null, actor);
-      if (Object.keys(apply).length) await actor.update(apply);
+      if (Object.keys(apply).length) await actor.update({ ...apply,
+        "system.conditions.fatigueFaintWakeAt": worldNow() + fatigueFaintMinutes(res.tb) * 60 });
       return;
     }
     if (died) await ChatMessage.create(ChatMessage.applyRollMode({

@@ -179,6 +179,10 @@ export async function rollTempHazardTest(actor) {
 function actorTokenScene(actor) {
   const own = radiationSceneOf(actor);
   if (own) return own;
+  const hasToken = scene => [...(scene?.tokens ?? [])].some(t => t.actorId === actor.id);
+  // Сцена, где сейчас игроки, — раньше первой по списку мира (ревью core-11, 2 круг).
+  const active = globalThis.game?.scenes?.active;
+  if (active && hasToken(active)) return active;
   const all = globalThis.game?.scenes;
   const scenes = all?.contents ?? (typeof all?.[Symbol.iterator] === "function" ? [...all] : []);
   for (const scene of scenes) {
