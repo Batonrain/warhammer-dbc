@@ -39,6 +39,7 @@ import { extraWoundDailyClock } from "../apps/naga-traits.mjs";
 import { charLossClockStep, actorRecoveryPolicy, charLossPortions, charLossPortionsStep } from "../rules/char-loss.mjs";
 import { serumHookClock } from "./replicant.mjs";
 import { vitalHazardsClock } from "./vital-hazards.mjs";
+import { tempLockClock } from "./temperature-hazard.mjs";
 import { limbRegenClock } from "./limb-regen.mjs";
 import { sceneRadiationClock } from "./radiation-scene.mjs";
 import { armourMongerClock } from "./armour-monger.mjs";
@@ -163,6 +164,9 @@ async function uselessLimbsClock(actor, { to }) {
 export const CONDITION_CLOCK_HANDLERS = [
   { id: "fatigueFaint", run: fatigueFaintClock },
   { id: "gangrene",     run: gangreneClock },
+  // Ушёл из жары / отогрелся (core-11 п.1.2) — замок Усталости и урона в T
+  // снят, обморок от жары/холода пройдёт на следующем тике fatigueFaint.
+  { id: "temperatureLocks", run: tempLockClock },
   // Обескровливание: «снимает с себя 1 Обескровливания в час» (wdbc-x1nz.2.92)
   // и пробуждение, когда уровень сошёл до предела — combat/condition-ticks.mjs.
   { id: "haemorrhage",  run: haemorrhageHourly },

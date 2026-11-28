@@ -15,13 +15,21 @@ function makeActor({ t = 40, fatigue = 0 } = {}) {
   const flags = {};
   const actor = {
     name: "Подставной",
-    system: { characteristics: { t: { total: t } }, fatigue: { value: fatigue } },
+    system: { characteristics: { t: { total: t, bonus: Math.floor(t / 10) }, wp: { bonus: 3 } }, fatigue: { value: fatigue },
+      conditions: {}, charLoss: { t: 0 }, charLossAt: {}, charLossPortions: [] },
+    items: [],
     getFlag: (_s, k) => flags[k],
     setFlag: async (_s, k, v) => { flags[k] = v; },
     update: async data => {
       for (const [path, v] of Object.entries(data)) {
         const m = path.match(/^flags\.warhammer-dbc\.(.+)$/);
-        if (m) { flags[m[1]] = v; continue; }
+        if (m) {
+          const ks = m[1].split(".");
+          let n = flags;
+          for (const k of ks.slice(0, -1)) n = (n[k] ??= {});
+          n[ks.at(-1)] = v;
+          continue;
+        }
         const parts = path.split(".");
         let node = actor;
         for (const p of parts.slice(0, -1)) node = (node[p] ??= {});
@@ -61,22 +69,68 @@ describe("rollTempHazardTest", () => {
     expect(actor.getFlag("warhammer-dbc", "tempHazardTestAt")).toBe(1000);
   });
 
-  // Холод (книга, стр. 483): «тест Т с модификаторами по усмотрению ГМа»,
-  // период — «по решению ГМа». Своей таблицы холода у системы нет
-  // (решение Сергея 27.11.2026): кнопка ничего не катает, только подсказывает.
-  it.each([-40, -10, 0])("холод %i°C — автоматического теста нет, решает ГМ", async temp => {
-    globalThis.game.scenes.current = { getFlag: () => ({ temp }) };
-    const actor = makeActor({ t: 30, fatigue: 2 });
-    captured.nextRoll = 90;
-    const infos = [], orig = globalThis.ui.notifications.info;
-    globalThis.ui.notifications.info = m => infos.push(String(m));
+  // Холод (книга, стр. 483, core-11 п.1.2): «тест Т с модификаторами по
+  // усмотрению ГМа… или получить 1 Усталости и Провалы урона в Т». Своей
+  // таблицы холода нет (решение Сергея 27.11.2026): модификатор и частоту ГМ
+  // вводит в окне Окружения (coldMod/coldFreq).
+  it("холод: модификатор ГМа в Пороге, провал — Усталость и Провалы урона в T под замком", async () => {
+    globalThis.game.scenes.current = { getFlag: () => ({ temp: -30, coldMod: -10 }) };
+    const actor = makeActor({ t: 40, fatigue: 0 });
+    captured.nextRoll = 55; // Порог 30, провал на 3 степени
+    await rollTempHazardTest(actor);
+    expect(captured.chat[0].content).toContain("модификатор ГМа");
+    expect(actor.getFlag("warhammer-dbc", "fatigueLocks")).toEqual({ cold: 1 });
+    expect(actor.system.fatigue.value).toBe(0);
+    expect(actor.system.charLossPortions).toEqual([expect.objectContaining({ key: "t", amount: 3, lock: "cold" })]);
+  });
 
-    try { await rollTempHazardTest(actor); } finally { globalThis.ui.notifications.info = orig; }
+  it("холод без частоты — без ожидания между тестами", async () => {
+    globalThis.game.scenes.current = { getFlag: () => ({ temp: -5 }) };
+    const actor = makeActor();
+    await actor.setFlag("warhammer-dbc", "tempHazardTestAt", 100);
+    globalThis.game.time.worldTime = 101;
+    captured.nextRoll = 1;
+    await rollTempHazardTest(actor);
+    expect(captured.chat).toHaveLength(1);
+  });
 
-    expect(captured.chat).toHaveLength(0);
-    expect(actor.system.fatigue.value).toBe(2);
-    expect(actor.getFlag("warhammer-dbc", "tempHazardTestAt")).toBeUndefined();
-    expect(infos.join(" ")).toMatch(/ГМ/);
+  it("холод с Усталостью от голода — −20", async () => {
+    globalThis.game.scenes.current = { getFlag: () => ({ temp: -5 }) };
+    const actor = makeActor({ t: 40 });
+    await actor.setFlag("warhammer-dbc", "fatigueLocks", { hunger: 1 });
+    captured.nextRoll = 30; // 40−20 = 20 → провал
+    await rollTempHazardTest(actor);
+    expect(captured.chat[0].content).toContain("от голода");
+    expect(captured.chat[0].content).toContain("Провал");
+  });
+
+  it("жара: провал — Усталость под замком жары, хранимая не растёт", async () => {
+    globalThis.game.scenes.current = { getFlag: () => ({ temp: 45 }) }; // T+0
+    const actor = makeActor({ t: 30 });
+    captured.nextRoll = 80;
+    await rollTempHazardTest(actor);
+    expect(actor.getFlag("warhammer-dbc", "fatigueLocks")).toEqual({ heat: 1 });
+    expect(actor.system.fatigue.value).toBe(0);
+  });
+
+  it("жара с Усталостью от жажды — −20", async () => {
+    globalThis.game.scenes.current = { getFlag: () => ({ temp: 45 }) };
+    const actor = makeActor({ t: 40 });
+    await actor.setFlag("warhammer-dbc", "fatigueLocks", { thirst: 1 });
+    captured.nextRoll = 30;
+    await rollTempHazardTest(actor);
+    expect(captured.chat[0].content).toContain("от жажды");
+    expect(captured.chat[0].content).toContain("Провал");
+  });
+
+  it("жара, без сознания — провал добавляет 1d5 урона в T", async () => {
+    globalThis.game.scenes.current = { getFlag: () => ({ temp: 45 }) };
+    const actor = makeActor({ t: 30 });
+    actor.system.conditions = { unconscious: true };
+    captured.dice = [80, 4];
+    await rollTempHazardTest(actor);
+    captured.dice = null;
+    expect(actor.system.charLoss?.t ?? 0).toBe(4);
   });
 
   it("кулдаун ещё не истёк — предупреждение, тест не катается", async () => {
@@ -208,5 +262,28 @@ describe("rollTempHazardTest", () => {
 
       expect(captured.chat).toHaveLength(1);
     });
+  });
+});
+
+describe("tempLockClock — ушёл из жары / отогрелся (core-11 п.1.2)", () => {
+  it("сцена токена больше не жаркая — замок жары переходит в обычную Усталость", async () => {
+    const { tempLockClock } = await import("../../module/combat/temperature-hazard.mjs");
+    const actor = makeActor({ fatigue: 1 });
+    await actor.setFlag("warhammer-dbc", "fatigueLocks", { heat: 2 });
+    actor.token = { parent: { getFlag: () => ({ temp: 20 }) } };
+    await tempLockClock(actor);
+    expect(actor.system.fatigue.value).toBe(3);
+    expect(actor.getFlag("warhammer-dbc", "fatigueLocks")).toEqual({ heat: 0 });
+    expect(captured.chat[0].content).toContain("покинул жару");
+  });
+
+  it("всё ещё в жаре — замок стоит", async () => {
+    const { tempLockClock } = await import("../../module/combat/temperature-hazard.mjs");
+    const actor = makeActor({ fatigue: 1 });
+    await actor.setFlag("warhammer-dbc", "fatigueLocks", { heat: 2 });
+    actor.token = { parent: { getFlag: () => ({ temp: 50 }) } };
+    await tempLockClock(actor);
+    expect(actor.system.fatigue.value).toBe(1);
+    expect(captured.chat).toHaveLength(0);
   });
 });
