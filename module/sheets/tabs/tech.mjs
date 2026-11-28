@@ -48,6 +48,8 @@ import { hasApocryphaCoil, hasCloudCognition, hasMotiveEucharist, planCoilTransf
 import { coilsTechBonus } from "../../rules/electropriest.mjs";
 import { techPowerPenetration } from "../../rules/tech-power-pen.mjs";
 import { techRating, techPropRatings } from "../../rules/tech-miracle-data.mjs";
+import { manipulaHands, uniqueProcessBlock, doctrinesToDrop, energyShortfall, sustainedTechPowers } from "../../rules/tech-process.mjs";
+import { handsOccupied } from "../../rules/hands.mjs";
 import { voltaicConfluenceReroll } from "../../combat/electropriest.mjs";
 import { corruptedNoosphereLord, corruptedNoosphereDrain, CORRUPTED_NOOSPHERE_PROCESS } from "../../combat/lord-discordant.mjs";
 
@@ -111,6 +113,70 @@ async function offerFastCompile(actor, item, x) {
   return false;
 }
 
+/**
+ * Поставить Техночудо в Процессы (стр. 368): только чудо с Процессом; Уникальный
+ * — не второй одноимённый; новая Доктрина выключает прежнюю. Возвращает строку
+ * для карточки ("" — ничего не поменялось). Тем же путём идёт галочка на листе.
+ */
+export async function startTechProcess(actor, item) {
+  if (!item?.system?.process || item.system.sustained) return "";
+  const block = uniqueProcessBlock(actor, item);
+  if (block) return `${block} — не встало в Процессы.`;
+  const dropped = doctrinesToDrop(actor, item);
+  for (const d of dropped) {
+    await d.update({ "system.sustained": false });
+    await syncItemEffectsDisabled(d);
+  }
+  await item.update({ "system.sustained": true });
+  await syncItemEffectsDisabled(item);
+  const cost = [item.system.sustainCostX ? `${item.system.xValue} ${techIcon("cognition")}` : (item.system.sustainCost ? `${item.system.sustainCost} ${techIcon("cognition")}` : ""),
+    item.system.sustainEnergy ? `${item.system.sustainEnergy} ${techIcon("energy")}` : ""].filter(Boolean).join(" + ");
+  return `Процесс: держится${cost ? ` (${cost} в начале Хода)` : " бесплатно"}`
+    + (dropped.length ? `; Доктрина «${dropped.map(d => esc(d.name)).join("», «")}» выключена — активна только одна.` : ".");
+}
+
+/** Компенсатор ли чудо и его X (основной или доп. тип; X = 0 — законный рейтинг). */
+function compensatorOf(item) {
+  const sys = item?.system ?? {};
+  const compExtra = (sys.extraTypes || []).find(e => e.type === "compensator");
+  const hasComp = sys.miracleType === "compensator" || !!compExtra;
+  let compX = sys.miracleType === "compensator" ? (sys.rating || 0) : 0;
+  if (compExtra) compX = Math.max(compX, compExtra.x || 0);
+  return { hasComp, compX };
+}
+
+/**
+ * Тест Компенсатора (X): T−(10×X), каждый Успех снижает цену в ⚡ на 1 —
+ * «как на активацию, так и на Процесс» (стр. 368). Модификатор Качества
+ * Железа сюда НЕ идёт; бонус имплантов (Печь/Инферния/Solar), Фрейм
+ * Эксплоратора, Электрорвение (Преимущество) — идут.
+ * @returns {Promise<{enCost:number, line:string, rolls:Roll[]}>}
+ */
+async function rollCompensator(actor, item, enCost, { extraBonus = 0 } = {}) {
+  const { compX } = compensatorOf(item);
+  // Фрейм Эксплоратора: −20 на тесты Компенсатора (rules/frames.mjs).
+  const compBonus = (actor.system.techCompBonus || 0) + extraBonus + frameCompensatorMod(actor);
+  const tTot   = actor.system.characteristics?.t?.total ?? 0;
+  const compTh = tTot - 10 * compX + compBonus;
+  // Electrovigour (wdbc-u0by): «Преимущество на тесты Т на Техночудеса с
+  // типом Компенсатор» — безусловно, авто (кнопка активации без диалога).
+  const electro = hasElectrovigour(actor);
+  const rolls = [];
+  for (let i = 0; i < (electro ? 2 : 1); i++) rolls.push(await new Roll("1d100").evaluate());
+  const cPicked = pickReroll(rolls.map(r => r.total), "keepBest");
+  const cRoll  = rolls[cPicked.index];
+  const { success: cSucc, deg: cDeg } = testOutcome(cRoll.total, compTh);
+  const reduce = cSucc ? Math.min(enCost, cDeg) : 0;
+  const after = Math.max(0, enCost - reduce);
+  const electroNote = cPicked.dropped.length ? `, Электрорвение: Преимущество, отброшено ${cPicked.dropped.join(", ")}` : "";
+  const line = rollStatLine({
+    label: `Компенсатор (X${compX})`, base: tTot,
+    parts: [`T−${10 * compX}`, ...(compBonus ? [`+${compBonus}`] : [])],
+    threshold: compTh, rv: cRoll.total, rerollNote: electroNote
+  }) + `<div class="roll-threshold" style="font-size:0.85em;">${cSucc ? `−${reduce} ⚡ (${enCost}→${after})` : `Провал, цена ${after} ⚡`}</div>`;
+  return { enCost: after, line, rolls };
+}
+
 /** Выбор X для цены «X ⚙» (1…свободная Когниция). null — отказ. */
 async function askTechX(actor, item, free) {
   if (free < 1) {
@@ -166,6 +232,17 @@ export async function activateTechMiracle(actor, item) {
   if (!actor.system.noosphereConnected) {
     ui.notifications.warn(`«${item.name}»: ${actor.name} не подключён к Ноосфере — тумблер на вкладке ТЕХ.`);
     return;
+  }
+
+  // Манипула (Х): «требует хотя бы Х свободных рук» (стр. 368, core-7 п.3) —
+  // занятость рук считает общий агрегатор rules/hands.mjs.
+  const needHands = manipulaHands(item);
+  if (needHands > 0) {
+    const free = handsOccupied(actor).free;
+    if (free < needHands) {
+      ui.notifications.warn(`«${item.name}» — Манипула (${needHands}): нужно ${needHands} свободн. рук, свободно ${free}.`);
+      return;
+    }
   }
 
   // Цена «X ⚙» (core-7 п.1): X выбирает техножрец при активации; выбор
@@ -248,10 +325,7 @@ export async function activateTechMiracle(actor, item) {
   let compLine = "";
   // X = 0 — законный рейтинг (тест T−0, у 10 чудес книги), поэтому признак
   // Компенсатора — сам тип, а не X > 0.
-  const compExtra = (sys.extraTypes || []).find(e => e.type === "compensator");
-  const hasComp = sys.miracleType === "compensator" || !!compExtra;
-  let compX = sys.miracleType === "compensator" ? (sys.rating || 0) : 0;
-  if (compExtra) compX = Math.max(compX, compExtra.x || 0);
+  const { hasComp, compX } = compensatorOf(item);
   // Малагра: снимок до траты зарядов — Катушка активна, пока заряды есть.
   let malagra = malagraMiracleMods(actor, item);
   // Йовекс — «может»: при Компенсаторе спрашиваем, стоит ли +1d10 потери снижения цены.
@@ -266,34 +340,24 @@ export async function activateTechMiracle(actor, item) {
   if (hasComp && enCost > 0 && malagra.autoFailComp) {
     compLine = `<div class="roll-threshold" style="font-size:0.85em;">Компенсатор (X${compX}): Йовекс — провал без броска, цена ${enCost} ⚡</div>`;
   } else if (hasComp && enCost > 0) {
-    // Фрейм Эксплоратора: −20 на тесты Компенсатора (rules/frames.mjs).
-    const compBonus = (actor.system.techCompBonus || 0) + coilsTech.test + frameCompensatorMod(actor);
-    const tTot   = actor.system.characteristics?.t?.total ?? 0;
-    const compTh = tTot - 10 * compX + compBonus;
-    // Electrovigour (wdbc-u0by): «Преимущество на тесты Т на Техночудеса с
-    // типом Компенсатор» — безусловно, авто (кнопка активации без диалога).
-    const electro = hasElectrovigour(actor);
-    const cRolled = [];
-    for (let i = 0; i < (electro ? 2 : 1); i++) cRolled.push(await new Roll("1d100").evaluate());
-    allRolls.push(...cRolled);
-    const cPicked = pickReroll(cRolled.map(r => r.total), "keepBest");
-    const cRoll  = cRolled[cPicked.index];
-    const { success: cSucc, deg: cDeg } = testOutcome(cRoll.total, compTh);
-    const reduce = cSucc ? Math.min(enCost, cDeg) : 0;
-    const enBefore = enCost;
-    enCost = Math.max(0, enCost - reduce);
-    const electroNote = cPicked.dropped.length ? `, Электрорвение: Преимущество, отброшено ${cPicked.dropped.join(", ")}` : "";
-    compLine = rollStatLine({
-      label: `Компенсатор (X${compX})`, base: tTot,
-      parts: [`T−${10 * compX}`, ...(compBonus ? [`+${compBonus}`] : [])],
-      threshold: compTh, rv: cRoll.total, rerollNote: electroNote
-    }) + `<div class="roll-threshold" style="font-size:0.85em;">${cSucc ? `−${reduce} ⚡ (${enBefore}→${enCost})` : `Провал, цена ${enCost} ⚡`}</div>`;
+    const comp = await rollCompensator(actor, item, enCost, { extraBonus: coilsTech.test });
+    allRolls.push(...comp.rolls);
+    enCost = comp.enCost;
+    compLine = comp.line;
   }
 
-  // Проверка Энергии — после снижения Компенсатором, до основного теста
-  if (enCost > (en.value || 0)) {
-    ui.notifications.warn(`Недостаточно Энергии (Катушка Потенции): нужно ${enCost}, есть ${en.value || 0}.`);
-    return;
+  // Проверка Энергии — после снижения Компенсатором, до основного теста.
+  // «Вместо траты 1 ⚡ получить 1 Усталости» (стр. 367, core-7 п.3): не хватает —
+  // предлагаем добрать Усталостью; списывается только при Успехе (как ⚡).
+  const enShort = energyShortfall(en.value, enCost);
+  if (enShort.fatigue > 0) {
+    const ok = await foundry.applications.api.DialogV2.confirm({
+      window: { title: `${item.name}: не хватает Энергии` },
+      content: `<p>Нужно <b>${enCost}</b> ⚡, в Катушке <b>${en.value || 0}</b>. Доплатить Усталостью: <b>+${enShort.fatigue}</b>? (Катушка опустеет; платится, только если чудо сработает.)</p>`,
+      yes: { label: `Доплатить Усталостью (+${enShort.fatigue})` }, no: { label: "Отмена" },
+      rejectClose: false
+    });
+    if (!ok) return;
   }
 
   // ── Основной тест активации ──────────────────────────────────────────────
@@ -346,7 +410,11 @@ export async function activateTechMiracle(actor, item) {
   // Трата ресурсов: Когниция ⚙ — всегда (до теста), Энергия ⚡ — только при Успехе.
   const resUpd = {};
   if (cogCost > 0)            resUpd["system.cognition.value"] = Math.max(0, (cog.value || 0) - cogCost);
-  if (enCost  > 0 && success) resUpd["system.energy.value"]    = Math.max(0, (en.value  || 0) - enCost);
+  if (enCost  > 0 && success) resUpd["system.energy.value"]    = enShort.energyAfter;
+  // Недостача ⚡ — Усталостью (общий путь: обморок/иммунитет, conditions.mjs).
+  const fatigueRes = (success && enShort.fatigue > 0)
+    ? fatigueChangeFields(actor, (Number(actor.system.fatigue?.value) || 0) + enShort.fatigue) : null;
+  if (fatigueRes) Object.assign(resUpd, fatigueRes.fields);
 
   // Псалом Незримой Крепости (wdbc-173l): +2 аблативные Раны за Успех этой
   // активации — переоформляет прошлый Купол, не складывает между активациями
@@ -363,11 +431,17 @@ export async function activateTechMiracle(actor, item) {
   }
 
   if (Object.keys(resUpd).length) await actor.update(resUpd);
+  if (fatigueRes) await announceFatigueChange(actor, fatigueRes);
   // Порченная Ноосфера: опустил Когницию до 0 во вражеской ауре — Лорд получает 1 Когницию.
   if (noosphereLord && cogCost > 0) await corruptedNoosphereDrain(actor, noosphereLord, cog.value || 0, resUpd["system.cognition.value"]);
 
   // Славословие: при успехе компиляция расходуется (одноразово)
   if (isSlavo && success) await item.update({ "system.compiled": false });
+
+  // Процесс (стр. 368, core-7 п.3): «после активации остаётся активным, пока
+  // персонаж не отключит его» — встаёт в Процессы сам. Уникальный — не второй
+  // одноимённый; Доктрина — выключает прежнюю Доктрину.
+  const processLine = success ? await startTechProcess(actor, item) : "";
 
   // Свойства атаки Техночуда — тот же движок, что у оружия и психосил (стр.
   // 166-170): раньше поля для них не было вовсе, и Экстремальный урон/Рвущее/
@@ -445,7 +519,7 @@ export async function activateTechMiracle(actor, item) {
     cogCost ? `${cogIco} Когниция −<b>${cogCost}</b>${hatredDiscount ? ` <span title="Цифровая Ненависть: все цели — Ненавистные">(Цифровая Ненависть −${hatredDiscount})</span>` : ""}` : "",
     // Цена дошла до 0 только благодаря скидке — без подсказки игрок не поймёт, куда делась Когниция.
     (!cogCost && hatredDiscount) ? `${cogIco} Когниция −<b>0</b> <span title="Цифровая Ненависть: все цели — Ненавистные">(Цифровая Ненависть −${hatredDiscount})</span>` : "",
-    enCost  ? `${enIco} Энергия −<b>${enCost}</b>`    : "",
+    enCost  ? `${enIco} Энергия −<b>${enCost}</b>${(success && enShort.fatigue) ? ` (из них <b>${enShort.fatigue}</b> Усталостью)` : ""}`    : "",
     (sys.sustained && sys.sustainCost) ? `Поддержание ${sys.sustainCost} ${cogIco}/Ход` : ""
   ].filter(Boolean).join(" | ");
 
@@ -519,6 +593,7 @@ export async function activateTechMiracle(actor, item) {
       coilsTech.note ? `<div class="roll-threshold" style="font-size:0.85em;">⚡ ${coilsTech.note}</div>` : "",
       noosphereLord ? `<div class="roll-threshold" style="font-size:0.85em;">☠️ Порченная Ноосфера (${esc(noosphereLord.name)}): цена активации ×2.</div>` : "",
       costLine ? `<div class="roll-threshold">${costLine}</div>` : "",
+      processLine ? `<div class="roll-threshold" style="font-size:0.85em;">${processLine}</div>` : "",
       sys.range ? `<div class="roll-threshold" style="font-size:0.85em;">Дальность: <b>${sys.range}</b></div>` : ""
     ],
     outcome: fieldFail
@@ -926,9 +1001,14 @@ export async function overclock(actor) {
  * каждое «↻» считается началом нового Хода. Не хватило ⚙ — списывается всё, что
  * есть, остаток назван в карточке: какие Процессы отключить, решает игрок (книга).
  */
-async function cognitionRest(actor) {
+export async function cognitionRest(actor, { auto = false } = {}) {
   const cog = actor.system.cognition || { value: 0, max: 0, regen: 0 };
   const pc = processCostTotal(actor);
+  // Процессы в ⚡ (core-7 п.3): Корона Николы, Маглев и т.п. — все Компенсаторы.
+  const enProcs = sustainedTechPowers(actor).filter(p => (Number(p.system?.sustainEnergy) || 0) > 0);
+  // Начало Хода в бою (хук updateCombat) — только у тех, кому есть что
+  // восстанавливать или платить: не техножрецы молча пропускаются.
+  if (auto && !(Number(cog.max) > 0) && !(pc.base > 0) && !enProcs.length) return;
   // Порченная Ноосфера (Лорд Дискордант): во вражеской ауре суммарная цена Процессов +2 ⚙.
   const noosphereLord = pc.base > 0 ? corruptedNoosphereLord(actor) : null;
   if (noosphereLord) pc.total += CORRUPTED_NOOSPHERE_PROCESS;
@@ -937,14 +1017,37 @@ async function cognitionRest(actor) {
   // Повторное «↻» в том же Ходу ничего не восстанавливает: начало Хода уже было (ревью 25.10.2026).
   const nv  = alreadyPaid ? (cog.value || 0) : Math.min(cog.max || 0, (cog.value || 0) + (cog.regen || 0));
   const settle = alreadyPaid ? { pay: 0, after: nv, shortfall: 0 } : settleProcessCost(nv, pc.total);
-  await actor.update({ "system.cognition.value": settle.after });
+  // ⚡ Процессов: тест Компенсатора по каждому, нехватку — Усталостью (стр. 368:
+  // «если не хватает ⚡, он может получать Усталость как обычно»).
+  const enLines = [], enRolls = [];
+  let enNeed = 0;
+  if (!alreadyPaid) {
+    for (const p of enProcs) {
+      let cost = Number(p.system.sustainEnergy) || 0;
+      if (compensatorOf(p).hasComp) {
+        const comp = await rollCompensator(actor, p, cost);
+        enRolls.push(...comp.rolls);
+        enLines.push(`<div class="roll-threshold" style="font-size:0.85em;">«${esc(p.name)}»:</div>${comp.line}`);
+        cost = comp.enCost;
+      }
+      enNeed += cost;
+    }
+  }
+  const enPay = energyShortfall(actor.system.energy?.value, enNeed);
+  const upd = { "system.cognition.value": settle.after };
+  if (enNeed > 0) upd["system.energy.value"] = enPay.energyAfter;
+  const fatigueRes = enPay.fatigue > 0
+    ? fatigueChangeFields(actor, (Number(actor.system.fatigue?.value) || 0) + enPay.fatigue) : null;
+  if (fatigueRes) Object.assign(upd, fatigueRes.fields);
+  if (!auto || settle.after !== (cog.value || 0) || Object.keys(upd).length > 1) await actor.update(upd);
+  if (fatigueRes) await announceFatigueChange(actor, fatigueRes);
   if (noosphereLord && !alreadyPaid) await corruptedNoosphereDrain(actor, noosphereLord, nv, settle.after);
   // Метка «↻ уже был в этом Ходу» — и без Процессов: иначе «↻» восстанавливал бы Когницию сколько угодно раз за Ход.
   if (!alreadyPaid && inCombat) await actor.setFlag("warhammer-dbc", PROCESS_PAID_FLAG, true);
   if (alreadyPaid && !(pc.base > 0 || pc.revelation || pc.piety)) {
     ui.notifications?.warn("«↻» уже был в этом Ходу: Когниция восстанавливается раз за Ход.");
   }
-  if (pc.base > 0 || pc.revelation || pc.piety) {
+  if (pc.base > 0 || pc.revelation || pc.piety || enProcs.length) {
     const parts = [`Цена Процессов в этот Ход: ${techIcon("cognition")} <b>${pc.total}</b>`];
     if (pc.revelation) parts.push(`Цифровое Откровение −${pc.revelation}`);
     if (pc.piety) parts.push(`Ноосферная Набожность −${pc.piety}`);
@@ -952,9 +1055,20 @@ async function cognitionRest(actor) {
     const tail = alreadyPaid
       ? `Цена в этом Ходу уже списана ранее — Когниция сейчас ${settle.after}.`
       : `Списано: ${techIcon("cognition")} <b>${settle.pay}</b> (было ${nv}, стало ${settle.after}).`
-        + (settle.shortfall > 0 ? ` Не хватило <b>${settle.shortfall}</b> ⚙ — отключите лишние Процессы.` : "");
-    await techNote(actor, "Начало Хода: Процессы",
-      `${parts.join(", ")}${pc.base !== pc.total ? ` (без Талантов ${pc.base})` : ""}. ${tail}`);
+        + (settle.shortfall > 0 ? ` Не хватило <b>${settle.shortfall}</b> ⚙ — отключите лишние Процессы: ${sustainedTechPowers(actor).map(p => `«${esc(p.name)}»`).join(", ")}.` : "");
+    const enTail = (!alreadyPaid && enNeed > 0)
+      ? ` ${techIcon("energy")} Процессы в Энергии: <b>${enNeed}</b>` + (enPay.fatigue ? ` — Катушка пуста, недостача <b>${enPay.fatigue}</b> взята Усталостью (или отключите Процессы).` : `, Катушка ${enPay.energyAfter}.`)
+      : "";
+    if (enRolls.length) {
+      const dice = (await Promise.all(enRolls.map(r => r.render()))).join("");
+      await ChatMessage.create(ChatMessage.applyRollMode({
+        speaker: ChatMessage.getSpeaker({ actor }), rolls: enRolls,
+        content: `<div class="wh-roll-result"><div class="roll-header">${rollIcon("chart", "#8fd0ff")}Начало Хода: Процессы</div><div class="roll-threshold">${parts.join(", ")}${pc.base !== pc.total ? ` (без Талантов ${pc.base})` : ""}. ${tail}${enTail}</div>${enLines.join("")}<details class="roll-dice-details"><summary>Показать кубы</summary>${dice}</details></div>`
+      }, game.settings.get("core", "rollMode")));
+    } else {
+      await techNote(actor, "Начало Хода: Процессы",
+        `${parts.join(", ")}${pc.base !== pc.total ? ` (без Талантов ${pc.base})` : ""}. ${tail}${enTail}`);
+    }
   }
 }
 
@@ -966,7 +1080,17 @@ export function activateTechListeners(html, actor, { rollSkill } = {}) {
   });
   html.find(".tech-sustain-cb").change(async ev => {
     const item = actor.items.get(ev.currentTarget.dataset.itemId);
-    if (item) { await item.update({ "system.sustained": ev.currentTarget.checked }); await syncItemEffectsDisabled(item); }
+    if (!item) return;
+    // Включение — по правилам Процесса (Уникальный, одна Доктрина); выключение — всегда.
+    if (ev.currentTarget.checked) {
+      const block = uniqueProcessBlock(actor, item);
+      if (block) { ev.currentTarget.checked = false; ui.notifications.warn(`${block}.`); return; }
+      for (const d of doctrinesToDrop(actor, item)) {
+        await d.update({ "system.sustained": false }); await syncItemEffectsDisabled(d);
+        ui.notifications.info(`Доктрина «${d.name}» выключена — активна только одна.`);
+      }
+    }
+    await item.update({ "system.sustained": ev.currentTarget.checked }); await syncItemEffectsDisabled(item);
   });
   html.find(".tech-activate-btn").click(ev => {
     const item = actor.items.get(ev.currentTarget.dataset.itemId);

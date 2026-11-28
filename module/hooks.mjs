@@ -6203,6 +6203,11 @@ function _attachFateContextMenu(message, html) {
       // бPR рун» плюс разовый за бой бонус Таланта «Вычислитель Рун», тем же
       // тактом, что и регенерация Аблативных Ран выше.
       await processSigilliteRunesTurnStart(nextCombatant.actor);
+      // Техножрец (core-7 п.3, стр. 367–368): «в начале каждого своего Хода он
+      // восстанавливает ½ I.b ⚙», затем платит Процессы (⚙; ⚡ — с Компенсатором
+      // и Усталостью). То же, что кнопка «↻»; метка processCostPaidThisTurn уже
+      // снята resetActionEconomy выше, а после списания не даст «↻» взять второй раз.
+      await (await import("./sheets/tabs/tech.mjs")).cognitionRest(nextCombatant.actor, { auto: true });
       // Щит Цепей (Дикий Псайкер): регенерация тPR/бPR и метки Талантов «до следующего Хода».
       await processWildPsykerTurnStart(nextCombatant.actor);
       // Тёмные Искусства (Чернокнижник): счётчик «как обычный псайкер» Мага-Каннибала / Последнего Эха.
