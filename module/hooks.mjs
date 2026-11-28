@@ -3434,6 +3434,20 @@ export function registerHooks() {
     // конкретной книжной строки, а не отдельного похода на другую вкладку.
     // «Цель роняет всё, что держит в этой руке» (wdbc-x1nz.2.100) — сторона
     // из места попадания, снятие без траты ОД (combat/limb-loss.mjs).
+    // Временный штраф крита (core-14 п.1–2): бросок срока и запись на цель.
+    html.querySelectorAll(".wh-crit-penalty-btn").forEach(btn => {
+      btn.addEventListener("click", async ev => {
+        ev.preventDefault();
+        const el = ev.currentTarget;
+        const doc = await fromUuid(el.dataset.actorUuid || "").catch(() => null);
+        const target = doc?.actor ?? doc;
+        if (!target) return ui.notifications.warn("⚠️ Цель не найдена.");
+        if (!target.isOwner) return ui.notifications.warn("⚠️ Штраф записывает владелец цели (или ГМ).");
+        el.disabled = true;
+        const { applyCritPenalty } = await import("./combat/crit-penalties.mjs");
+        await applyCritPenalty(target, JSON.parse(el.dataset.penalty || "{}"));
+      });
+    });
     html.querySelectorAll(".wh-crit-drop-btn").forEach(btn => {
       btn.addEventListener("click", async (ev) => {
         ev.preventDefault();
@@ -6215,6 +6229,8 @@ function _attachFateContextMenu(message, html) {
         await painIsPleasureTurnEnd(prevActor);
         // Кровавое Подношение (Берсерк Кхорна): счётчик Ходов без попаданий убывает.
         await khorneTurnEnd(prevActor);
+        // Временные штрафы крита (core-14): счётчик Ходов −1.
+        await (await import("./combat/crit-penalties.mjs")).critPenaltyTurnEnd(prevActor);
         // Кровавый Щит (Кузнец Крови, core-13 п.5): Ход без убийства — тест W.
         await (await import("./apps/blood-shield.mjs")).bloodShieldTurnEnd(prevActor, combat);
         // Последний Рывок (Талант Стойкости): отложенные Критические Эффекты — напоминанием

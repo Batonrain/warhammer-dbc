@@ -19,6 +19,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { getCriticalEffect } from "../../critical-tables.mjs";
+import { critPenaltyButtonsHtml } from "./crit-penalties.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard, testCardHtml, outcomeHtml } from "../helpers/test-card.mjs";
@@ -133,6 +134,7 @@ function reducedBlockHtml(actor, { text, level, newLevel, hitLocation, netDamage
     ${critPillsHtml(pills, actor.uuid, netDamage, { side })}
     ${critCharDamageHtml(text, actor.uuid)}
     ${drop}
+    ${critPenaltyButtonsHtml(text, actor.uuid, side)}
     ${sweetSufferingHtml(actor, { pills, hasCharDamage: /урона\s+в\s+[A-Za-z]/u.test(text), hasDrop: !!drop })}
     ${cannotDie ? "" : deathButtonHtml(text, actor.uuid, "")}
     ${shockDeathButtonHtml(text, actor.uuid, { blocked: cannotDie })}

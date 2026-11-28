@@ -1,6 +1,7 @@
 // module/combat/damage.mjs
 
 import { isJointLocation } from "../rules/joint-hits.mjs";
+import { critPenaltyButtonsHtml } from "./crit-penalties.mjs";
 import { chainShieldIntercept } from "./wild-psyker.mjs";
 import { AURA_OF_CHAOS_FLAG, auraOfChaosPhenomenon } from "../rules/twin-spirit.mjs";
 import { anointedShieldBonus, ANOINTED_SHIELD_FLAG } from "../rules/terminator-talents.mjs";
@@ -2164,6 +2165,7 @@ export async function applyDamageToActor(actor, damageData) {
       ${critPillsHtml(critPills, actor.uuid, netDamage, { side: LOCATION_TO_SIDE[hitLocation] || "" })}
       ${critEffect ? critCharDamageHtml(critEffect, actor.uuid) : ""}
       ${critEffect ? dropButtonHtml(critEffect, actor.uuid, LOCATION_TO_SIDE[hitLocation] || "") : ""}
+      ${critEffect ? critPenaltyButtonsHtml(critEffect, actor.uuid, LOCATION_TO_SIDE[hitLocation] || "") : ""}
       ${critEffect ? sweetSufferingHtml(actor, { pills: critPills, hasCharDamage: /урона\s+в\s+[A-Za-z]/u.test(critEffect),
           hasDrop: !!dropButtonHtml(critEffect, actor.uuid, LOCATION_TO_SIDE[hitLocation] || "") }) : ""}
       ${maggotParasiteHtml || kissOfMimicHtml || (castOutOfDeathBlocksDeath

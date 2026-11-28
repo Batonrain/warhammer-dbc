@@ -1216,6 +1216,8 @@ export async function applyHealing(medic, patient, rawOpts) {
         "system.wounds.firstAidAt": game.time?.worldTime ?? 0, "system.wounds.firstAidFailed": !success
       });
     } catch {}
+    // Штраф крита «или пока не получит Первую Помощь» (core-14 п.2) — снимается успешной помощью.
+    if (success) await (await import("../../combat/crit-penalties.mjs")).critPenaltyFirstAid(patient);
   } else {
     let effMode = mode;
     if (isAstartes) {

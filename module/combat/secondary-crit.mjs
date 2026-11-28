@@ -15,6 +15,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { getCriticalEffect } from "../../critical-tables.mjs";
+import { critPenaltyButtonsHtml } from "./crit-penalties.mjs";
 import { parseCritEffectPills, critPillsHtml, deathButtonHtml, dropButtonHtml, shockDeathButtonHtml } from "./crit-effect-parser.mjs";
 import { critTalentsHtml } from "./crit-talents.mjs";
 import { sweetSufferingHtml } from "./sweet-suffering.mjs";
@@ -57,6 +58,7 @@ export async function secondaryCritHtml(actor, { gotCritical, newCritical } = {}
     ${critPillsHtml(pills, actor.uuid, 0, { side })}
     ${critEffect ? critCharDamageHtml(critEffect, actor.uuid) : ""}
     ${critEffect ? dropButtonHtml(critEffect, actor.uuid, side) : ""}
+    ${critEffect ? critPenaltyButtonsHtml(critEffect, actor.uuid, side) : ""}
     ${critEffect ? sweetSufferingHtml(actor, { pills, hasCharDamage: /урона\s+в\s+[A-Za-z]/u.test(critEffect),
         hasDrop: !!dropButtonHtml(critEffect, actor.uuid, side) }) : ""}
     ${critEffect ? deathButtonHtml(critEffect, actor.uuid, "") : ""}

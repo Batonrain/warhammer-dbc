@@ -57,6 +57,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { shockPenalty, shockFleeing } from "./shock.mjs";
+import { critPenaltyTotal } from "./crit-penalties.mjs";
 import { HOMEWORLD_BY_KEY } from "../constants/homeworlds.mjs";
 import { HELMETLESS_FEL_BONUS } from "../constants/power-armour-lore.mjs";
 import { fatigueGraceForActor } from "./fatigue-grace.mjs";
@@ -347,6 +348,12 @@ export function situationalRules(actor, ctx = {}) {
   };
 
   add("situational.fatigue",    "😓 Усталость",   fatiguePenalty(actor, charKey));
+  // Временные штрафы Критических Эффектов (core-14 п.1–2, rules/crit-penalties.mjs).
+  {
+    const w = ctx.weapon;
+    const hand = w?.getFlag?.("warhammer-dbc", "heldHand") ?? w?.getFlag?.("warhammer-dbc", "weaponHand") ?? null;
+    add("situational.crit", "🩸 Крит", critPenaltyTotal(actor, ctx, hand));
+  }
   add("situational.march",      "🏃 Марш",        marchPenalty(actor, charKey));
   add("situational.helmetless", "🪖 Шлем снят",   helmetlessBonus(actor, charKey));
   add("situational.armourDisabled", "🔌 Броня выключена",
