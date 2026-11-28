@@ -386,7 +386,22 @@ export async function showTortureDialog(torturer, { skillful = false } = {}) {
           });
         }
       },
-      { action: "cancel", label: "Отмена" }
+      // Индоктринация (core-12-m п.1, макет maket-core11 п.3 — одобрен Сергеем 28.11).
+      ...(skillful ? [] : [{
+        action: "indoctrinate", label: "Индоктринация",
+        callback: async (event, button) => {
+          const form = button.form;
+          const num = sel => parseInt(form.querySelector(sel)?.value) || 0;
+          await resolveIndoctrination(torturer, target, { captorMod: num("#torture-mod-self"), targetMod: num("#torture-mod-target") });
+        }
+      }]),
+      ...(!skillful && target.getFlag?.("warhammer-dbc", INDOCTRINATION_FLAG) ? [{
+        action: "stopIndoctrination", label: "Прекратить индоктринацию",
+        callback: async () => {
+          await stopIndoctrination(target);
+          ui.notifications?.info(`${target.name}: индоктринация прекращена — урон в W снова восстанавливается.`);
+        }
+      }] : [])
     ]
   }).then(res => res === false ? null : res);
 }

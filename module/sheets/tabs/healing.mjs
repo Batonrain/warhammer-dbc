@@ -264,7 +264,7 @@ export function showHealingDialog(medic, { forcedPatient = null } = {}) {
       </div>
       <div class="atk-dlg-row" data-mode="disease"><label>Болезнь:</label><select id="heal-disease-item"><option value="">— не указано —</option></select></div>
       <div class="atk-dlg-row"><label>Мод. теста:</label><input type="number" id="heal-mod" value="0" style="width:60px;"/></div>
-      <div class="atk-dlg-row" data-mode="firstAid,rest,bedRest,passive"><label title="Напр. Мастер-Хирургеон +2">Доп. Раны:</label><input type="number" id="heal-bonus" value="0" style="width:60px;"/></div>
+      <div class="atk-dlg-row" data-mode="firstAid,rest,bedRest,passive"><label title="Прочие бонусы по решению ГМа. Мастер-Хирургеон (+2) учитывается сам — не вписывайте">Доп. Раны:</label><input type="number" id="heal-bonus" value="0" style="width:60px;"/></div>
       <div class="atk-dlg-row" data-mode="rest,bedRest,passive"><label title="Лечащая психосила, Дар, техночудо: вылечил ДРУГОЙ своей силой — для Недоверия к Лечению (Затронутый Варпом) это лечение «от другого»"><input type="checkbox" id="heal-by-power"/> Лечил своей силой (психосила, Дар)</label></div>
       <div id="heal-note" class="atk-range-info" style="font-size:0.84em;"></div>
       ${refHtml}

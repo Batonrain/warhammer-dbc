@@ -371,7 +371,12 @@ describe("activateConditionsListeners", () => {
     await handlers[".fatigue-rest-btn:click"](ev());
     expect(a.system.fatigue.value).toBe(1);
 
-    await handlers[".fatigue-sleep-btn:click"](ev());
+    // «Сон» открывает окно часов (core-11, макет одобрен 28.11): 8 ч — полный сон.
+    const sleeping = handlers[".fatigue-sleep-btn:click"](ev());
+    await Promise.resolve();
+    expect(captured.dialog.buttons[0].label).toBe("Поспать");
+    await captured.press("sleep", { querySelector: () => ({ value: "8" }) });
+    await sleeping;
     expect(a.system.fatigue.value).toBe(0);
   });
 

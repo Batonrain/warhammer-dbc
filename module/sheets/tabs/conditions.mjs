@@ -849,6 +849,31 @@ export function activateConditionsListeners(root, actor) {
   });
   on(root, ".fatigue-sleep-btn", "click", async ev => {
     ev.preventDefault();
-    await fatigueSleep(actor);
+    // Окно «сколько часов спал» (core-11, макет maket-core11 п.1 — одобрен
+    // Сергеем 28.11): полный сон, 6–7 ч, меньше 6 ч — combat/vital-hazards.mjs.
+    const hours = await askSleepHours(actor);
+    if (hours == null) return;
+    const { sleepWithHours } = await import("../../combat/vital-hazards.mjs");
+    await sleepWithHours(actor, hours);
   });
+}
+
+/** Окно выбора часов сна; null — закрыли. По умолчанию — полный сон. */
+export async function askSleepHours(actor) {
+  const full = sleepHours(actor);
+  const opts = Array.from({ length: 12 }, (_, i) => i + 1)
+    .map(h => `<option value="${h}" ${h === full ? "selected" : ""}>${h} ч</option>`).join("");
+  const res = await foundry.applications.api.DialogV2.wait({
+    window: { title: `Сон — ${actor.name}` },
+    classes: ["wh-attack-dialog", "warhammer-dbc"],
+    position: { width: 420 },
+    content: `<div class="wh-wizard-form" style="padding:6px;">
+      <div class="atk-dlg-row"><label>Сколько спал:</label><select id="sleep-hours">${opts}</select></div>
+      <div class="atk-range-info" style="font-size:0.82em;font-style:italic;">8 ч — полный сон (космодесантнику 3 ч). 6–7 ч — тест T+0 при пробуждении. Меньше 6 ч — Усталость не снимается.</div>
+    </div>`,
+    buttons: [{ action: "sleep", label: "Поспать", default: true,
+      callback: (event, button) => Number(button.form.querySelector("#sleep-hours")?.value) || full }],
+    rejectClose: false
+  });
+  return typeof res === "number" ? res : null;
 }
