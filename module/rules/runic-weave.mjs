@@ -190,3 +190,24 @@ export function owlFeatherBonus(caster, targets, has) {
   const weave = weaveItemWithKey(t, OWL_FEATHER_KEY);
   return weave?.flags?.[NS]?.[RUNE_OWNER_FLAG] === caster.uuid ? OWL_FEATHER_BONUS : 0;
 }
+
+// ── Письмена Крови (стр. 433, core-9) ────────────────────────────────────────
+// Помещение: «Псайкер, манифестирующий психосилу, находясь в помещении,
+// получает эPR силы непоглощаемого R Dmg в голову и Кровотечение». Вязь на
+// Регионе (regions/runic-weave-zone.mjs) клонирует себя тем, кто стоит внутри, —
+// значит у манифестирующего внутри есть ключ. Читает sheets/tabs/psychic.mjs.
+export const BLOOD_SCRIPT_KEY = "runicWeave.bloodScript";
+
+// ── Бурлящий Поток (стр. 434, core-9) ────────────────────────────────────────
+// «Любой персонаж, манифестирующий психосилу… в пределах 4 м от носителя,
+// автоматически вызывает Феномен. Если он и без эффекта вязи вызвал бы
+// Феномен, тот получает модификатор +30».
+export const CHURNING_STREAM_KEY = "runicWeave.churningStream";
+export const CHURNING_STREAM_RADIUS = 4;
+export const CHURNING_STREAM_PHEN_MOD = 30;
+
+/** Феномен под Бурлящим Потоком: {phenomena, phenMod} после вязи. */
+export function churningStreamPhenomena(phenomena, near) {
+  if (!near) return { phenomena, phenMod: 0 };
+  return { phenomena: true, phenMod: phenomena ? CHURNING_STREAM_PHEN_MOD : 0 };
+}

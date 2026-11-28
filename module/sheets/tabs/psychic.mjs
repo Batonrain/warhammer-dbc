@@ -18,7 +18,8 @@ import { CHARACTERISTICS } from "../../constants/characteristics.mjs";
 import { SKILLS_DEF } from "../../constants/skills.mjs";
 import { DAMAGE_TYPES } from "../../constants/items.mjs";
 import { hasRuleFlag } from "../../rules/flags.mjs";
-import { owlFeatherBonus, OWL_FEATHER_BONUS } from "../../rules/runic-weave.mjs";
+import { owlFeatherBonus, OWL_FEATHER_BONUS, churningStreamPhenomena } from "../../rules/runic-weave.mjs";
+import { applyBloodScript, churningStreamNear } from "../../combat/runic-weaves.mjs";
 import { isPossessedByParasite } from "../../rules/parasite-trait.mjs";
 import { isMentalActionBlocked, itemHasName } from "../../rules/predicates.mjs";
 import { rageBlocksMental } from "../../rules/rage.mjs";
@@ -1277,6 +1278,14 @@ export async function executePsychotest(actor, item, opts) {
   } else if (MODE.phenomena === "double") {
     phenomena = (success && isDouble) || rv === 99;
   }
+  // Бурлящий Поток (руническая вязь, core-9): в 4 м от носителя Феномен автоматический,
+  // а если он и так случился бы — +30 к его броску.
+  if (await churningStreamNear(actor)) {
+    const cs = churningStreamPhenomena(phenomena, true);
+    talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;color:#a33;">Бурлящий Поток (вязь в 4 м): ${phenomena ? `Феномен +${cs.phenMod}` : "Феномен вызван автоматически"}.</div>`);
+    phenomena = cs.phenomena;
+    phenMod += cs.phenMod;
+  }
   // Одарённый Варпом (rules/warp-gifted.mjs): «не вызывает Феноменов или Прорывов».
   if (opts.warpGifted) phenomena = false;
   // Жертва: Феномен/Прорыв не в Усиленном режиме игнорируется — тело жертвы рассыпается пеплом.
@@ -1688,6 +1697,11 @@ export async function executePsychotest(actor, item, opts) {
   const eliteExtra = await eliteExtraPeril(actor, opts, allRolls);
   if (eliteExtra) { phenSection += eliteExtra + warpLockButtonsHtml(actor); perilTriggered = true; forcedPeril = true; }
   talentLines.push(...await eliteManifestAfter(actor, item, opts, { success, deg, ePR, phenomena, perilTriggered }));
+  // Письмена Крови (руническая вязь на помещении, core-9): эPR R в голову и Кровотечение.
+  if (!opts.reroll) {
+    const blood = await applyBloodScript(actor, ePR);
+    if (blood) talentLines.push(blood);
+  }
 
   // ── Варп-Шок: не-Хаоситы получают Порчу при Феномене (1d5 при Прорыве) ──────
   let warpShockSection = "";

@@ -8,7 +8,8 @@
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
-import { CROWN_OF_THORNS_KEY, CROWN_OF_THORNS_DAMAGE, crownOfThornsTriggers, FENRIS_KEY, FENRIS_RATING, fenrisApplies } from "../rules/runic-weave.mjs";
+import { CROWN_OF_THORNS_KEY, CROWN_OF_THORNS_DAMAGE, crownOfThornsTriggers, FENRIS_KEY, FENRIS_RATING, fenrisApplies,
+         BLOOD_SCRIPT_KEY, CHURNING_STREAM_KEY, CHURNING_STREAM_RADIUS } from "../rules/runic-weave.mjs";
 
 /**
  * Корона Шипов: псайкер проиграл встречный тест на W носителю вязи —
@@ -49,4 +50,33 @@ export async function rollFenrisWard(actor, ctx = {}) {
     sections: [`<div class="roll-threshold" style="font-size:0.85em; opacity:0.8;">Рейтинг: <b>${FENRIS_RATING}</b> | Тип: <b>Дефлект.</b> | Природа: <b>Чародейский</b> | не перегружается</div>`]
   }, { rolls: [roll], speaker: { alias: "Система" } });
   return { blocked, overloaded: false };
+}
+
+/**
+ * Письмена Крови: манифестирующий в исписанном помещении получает эPR
+ * непоглощаемого R Dmg в голову и Кровотечение. "" — вязи нет.
+ */
+export async function applyBloodScript(actor, ePR) {
+  if (!hasRuleFlag(actor, BLOOD_SCRIPT_KEY)) return "";
+  const { applyWoundLoss } = await import("../rules/wounds.mjs");
+  const { conditionApplyFields } = await import("../sheets/tabs/conditions.mjs");
+  const { conditionLevelField } = await import("../constants/conditions.mjs");
+  const dmg = Math.max(0, Number(ePR) || 0);
+  const res = dmg ? await applyWoundLoss(actor, dmg) : null;
+  const field = conditionLevelField("bleeding");
+  const cur = field ? Number(actor.system?.conditions?.[field]) || 0 : 0;
+  const bleed = conditionApplyFields("bleeding", field ? Math.max(cur, 1) : null, actor);
+  if (Object.keys(bleed).length) await actor.update(bleed);
+  return `<div class="roll-threshold" style="color:#a33;">${rollIcon("burst", "#ff6b6b")}Письмена Крови: <b>${dmg}</b> (эPR) непоглощаемого R Dmg в голову`
+    + `${res ? ` (Раны ${res.currentWounds} → ${res.newWounds}${res.gotCritical ? `, крит. ${res.newCritical}` : ""})` : ""}`
+    + `${Object.keys(bleed).length ? " и Кровотечение" : " (Кровотечение не наложено — иммунитет)"}.</div>`;
+}
+
+/** Носитель Бурлящего Потока в 4 м от токена манифестирующего (сам он тоже считается). */
+export async function churningStreamNear(actor) {
+  const token = actor?.token ?? actor?.getActiveTokens?.(false, true)?.[0]?.document ?? null;
+  if (!token) return hasRuleFlag(actor, CHURNING_STREAM_KEY);
+  const { tokensWithinRadius } = await import("../rules/aoe-target.mjs");
+  return tokensWithinRadius(token, CHURNING_STREAM_RADIUS, { includeSelf: true, includeHidden: true })
+    .some(t => hasRuleFlag(t.actor, CHURNING_STREAM_KEY));
 }

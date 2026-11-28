@@ -478,3 +478,30 @@ describe("Совиное Перо (руническая вязь, core-9)", () =
     expect(shownThreshold()).toBe(base);
   });
 });
+
+describe("Письмена Крови и Бурлящий Поток (рунические вязи, core-9)", () => {
+  const weave = key => ({ id: "wv-" + key, type: "runicWeave", name: key, system: { installedOnType: "vehicle" },
+    flags: { "warhammer-dbc": { mechanics: [{ id: "g", operator: "AND", entries: [{ id: "e", kind: "capability", capabilityKey: key, when: {} }] }] } } });
+
+  it("Письмена Крови: эPR непоглощаемых Ран и Кровотечение манифестирующему", async () => {
+    const a = actor([weave("runicWeave.bloodScript")]);
+    a.system.wounds.value = 10; a.system.wounds.max = 20; a.system.conditions = {};
+    await cast(a, power(), opts(3, "normal"));
+    expect(chatText()).toContain("Письмена Крови");
+    expect(a.system.wounds.value).toBe(7);
+    expect(a.system.conditions.bleeding || a.system.conditions.bleedingLevel).toBeTruthy();
+  });
+  it("без вязи — ни урона, ни строки", async () => {
+    const a = actor();
+    await cast(a, power(), opts(3, "normal"));
+    expect(chatText()).not.toContain("Письмена Крови");
+    expect(a.system.wounds.value).toBe(8);
+  });
+  it("Бурлящий Поток рядом: Феномен без дубля в Обычном режиме", async () => {
+    await cast(actor(), power(), opts(9, "normal"));
+    const plain = phenMods().length;
+    await cast(actor([weave("runicWeave.churningStream")]), power(), opts(9, "normal"));
+    expect(phenMods().length).toBe(plain + 1);
+    expect(chatText()).toContain("Бурлящий Поток");
+  });
+});
