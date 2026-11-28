@@ -48,3 +48,13 @@ describe("Артиллерия: штраф доходит до окна атак
     expect(src).toMatch(/m.ruleId === "weapon.ordnanceRecoil"/);
   });
 });
+
+// Живая проверка QA 28.11 (core-7 п.6): Императивы Защитника/Завоевателя
+// (rules/imperative-effects.mjs, id «imperative.<char>») тоже не доезжали
+// до Порога в окне атаки — их не было в белом списке.
+describe("Императивы: бонус доходит до окна атаки", () => {
+  it("белый список окна атаки пропускает imperative.*", () => {
+    const src = readFileSync(new URL("../../module/sheets/attack-dialog.mjs", import.meta.url), "utf8");
+    expect(src).toMatch(/startsWith\("imperative\."\)/);
+  });
+});

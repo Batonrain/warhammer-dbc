@@ -525,6 +525,8 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
       || m.ruleId === "situational.dragonKnight"
       // Артиллерия (Ordnance): −30 к прочим атакам до начала своего Хода (rules/sources.mjs::ordnanceRecoil)
       || m.ruleId === "weapon.ordnanceRecoil"
+      // Императивы Защитника/Завоевателя: ±30 BS/WS цели (rules/imperative-effects.mjs)
+      || String(m.ruleId ?? "").startsWith("imperative.")
       // Элитные архетипы (#586): бонусы, у которых своего пути в Порог атаки нет —
       // Провидец Войны и Книга Битвы (Виткис), Бестиарий, Общее Сознание,
       // Непрерывный Натиск и Берсерк-Стрелок, Конкордакс, дары Герольда.
