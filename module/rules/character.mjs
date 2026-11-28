@@ -34,6 +34,7 @@ import { readEnvForScene } from "../constants/scene-nexus.mjs";
 import { computePathPassives } from "../constants/aeldari-paths.mjs";
 import { manifestProfile } from "../constants/possession.mjs";
 import { vitalCharMods, vitalEffectiveStage, VITAL_TIME_FIELD } from "../constants/vitals.mjs";
+import { fatigueLockTotal } from "./fatigue-locks.mjs";
 import { raceMatches } from "./race.mjs";
 import { thresholdTable } from "./corruption-thresholds.mjs";
 import { hasMechanicusImplants } from "./archmagos-talents.mjs";
@@ -665,7 +666,10 @@ export function prepareCharacterDerived(actor, system) {
     // (sheets/tabs/conditions.mjs) и тег СОСТОЯНИЙ ниже.
     if (system.fatigue) {
       system.fatigue.gangrene  = system.conditions?.gangrene ? 1 : 0;
-      system.fatigue.effective = Math.max(0, Number(system.fatigue.value) || 0) + system.fatigue.gangrene;
+      // Замки Усталости (core-11, rules/fatigue-locks.mjs) — жажда, голод, сон,
+      // жара, холод, болезни; Гангрена — один из них.
+      system.fatigue.locked    = fatigueLockTotal(actor);
+      system.fatigue.effective = Math.max(0, Number(system.fatigue.value) || 0) + system.fatigue.locked;
     }
 
     // Тег «Усталость» в СОСТОЯНИЯХ — не отдельное поле, а зеркало настоящего

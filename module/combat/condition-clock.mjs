@@ -25,6 +25,7 @@
 import { chainRejectionClock } from "./wild-psyker.mjs";
 import { medusaHungerClock } from "./medusa.mjs";
 import { fatigueChangeFields, announceFatigueChange, conditionApplyFields } from "../sheets/tabs/conditions.mjs";
+import { faintHeldByLock } from "../rules/fatigue-locks.mjs";
 import { uselessClockStep, SIDE_LABELS } from "../rules/useless-limbs.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
@@ -64,6 +65,9 @@ async function fatigueFaintClock(actor, { to }) {
     await actor.update({ "system.conditions.fatigueFaintWakeAt": 0 });
     return;
   }
+  // Обморок от жары/холода (core-11): «не может прийти в себя, пока не
+  // покинет жару / не отогреется» — таймер ждёт снятия замка.
+  if (faintHeldByLock(actor)) return;
   const stored = Math.max(0, Number(actor.system?.fatigue?.value) || 0);
   const res = fatigueChangeFields(actor, stored - 1, { wake: true });
   // Порог 0 (T.b+W.b = 0) — ветка пробуждения не срабатывает сама; таймер

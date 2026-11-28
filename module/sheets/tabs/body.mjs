@@ -11,6 +11,7 @@ import { syncGrantedEquipment } from "../../apps/mechanics.mjs";
 import { on } from "../../helpers/utils.mjs";
 import { showDeathSaveDialog, doResurrect, _deathResolvedFields, DECEASED_AT_FLAG } from "./death.mjs";
 import { VITAL_TIME_FIELD } from "../../constants/vitals.mjs";
+import { releaseFatigueLockFields } from "../../rules/fatigue-locks.mjs";
 import { satisfyAddiction, setAddictionSubstance } from "../../rules/addiction.mjs";
 import { offerReaperAfterKill } from "../../combat/reaper-chain.mjs";
 import { offerTrophyAfterKill } from "../../combat/trophy-kill.mjs";
@@ -39,9 +40,16 @@ export async function adjustVital(actor, key, delta) {
  *  старой метке (vitalEffectiveStage в constants/vitals.mjs). */
 export async function satisfyVital(actor, key) {
   const field = VITAL_TIME_FIELD[key];
+  const now = game.time?.worldTime ?? 0;
   const update = { [`system.vitals.${key}`]: 0 };
-  if (field) update[`system.vitals.${field}`] = game.time?.worldTime ?? 0;
-  await actor.update(update);
+  if (field) update[`system.vitals.${field}`] = now;
+  // Замок Усталости этой потребности (core-11): «можно будет снять, только
+  // когда он основательно напьется/наестся» — напился, и Усталость стала
+  // обычной; запертый ею урон в Характеристики снова восстанавливается.
+  // Сон снимает свой замок целиком — выспался.
+  const { patch } = releaseFatigueLockFields(actor, key, now);
+  if (key === "sleep") delete patch["system.fatigue.value"];
+  await actor.update({ ...update, ...patch });
 }
 
 /**

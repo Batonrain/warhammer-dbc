@@ -71,6 +71,7 @@ import { dragonKnightRules } from "./dragon-knight.mjs";
 import { passengerTestMod } from "./mount.mjs";
 import { placeboActive } from "./medic-chemistry.mjs";
 import { armorQualityAgilityPenalty } from "../constants/quality.mjs";
+import { fatigueLockTotal } from "./fatigue-locks.mjs";
 
 /**
  * Тесты, которых Усталость не касается. Книга («Раны и Урон» → «Статусы»,
@@ -98,8 +99,15 @@ const FATIGUE_EXEMPT = ["t", "inf", "cor", "pf"];
 export function gangreneFatigueExtra(actor) {
   return actor?.system?.conditions?.gangrene ? 1 : 0;
 }
+/**
+ * Вся неснимаемая надбавка — замки Усталости (core-11, rules/fatigue-locks.mjs):
+ * Гангрена, жажда, голод, сон, жара, холод, болезни.
+ */
+export function lockedFatigueExtra(actor) {
+  return fatigueLockTotal(actor);
+}
 export function effectiveFatigue(actor) {
-  return Math.max(0, Number(actor?.system?.fatigue?.value) || 0) + gangreneFatigueExtra(actor);
+  return Math.max(0, Number(actor?.system?.fatigue?.value) || 0) + lockedFatigueExtra(actor);
 }
 
 // Гололит (стр. 256, wdbc-x1nz.2): «час подготовки → +10 Command» — бонус

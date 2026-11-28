@@ -423,7 +423,11 @@ export function creatureSchema({ granted = false } = {}) {
       until:   new NumberField({ initial: 0, nullable: false, label: "Не раньше (worldTime)" }),
       at:      new NumberField({ initial: 0, nullable: false, label: "Следующее восстановление (worldTime)" }),
       source:  new StringField({ initial: "", label: "Источник" }),
-      noMagic: new BooleanField({ initial: false, label: "Не лечится сверхъестественным" })
+      noMagic: new BooleanField({ initial: false, label: "Не лечится сверхъестественным" }),
+      // core-11: заперт замком Усталости (thirst|hunger|sleep|heat|cold) — не
+      // восстанавливается и не лечится, пока источник не кончился
+      // (rules/fatigue-locks.mjs::releaseFatigueLockFields).
+      lock:    new StringField({ initial: "", label: "Заперт, пока не кончится (источник)" })
     }), { label: "Урон в Характеристики со своим темпом" }),
     skills:          new SchemaField(skillFields, { label: "Навыки" }),
     // ПЕРЕОПРЕДЕЛЕНИЕ ПРИВЯЗКИ СКЛОННОСТЕЙ (wdbc-1pvq): «у нашего стола
