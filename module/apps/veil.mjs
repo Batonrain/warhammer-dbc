@@ -241,7 +241,9 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     const R = this.ritual;
     const actor = game.actors.get(R.ritualistId);
     const item = itemId ? actor?.items?.get(itemId) : null;
-    if (!item) { R.itemId = ""; this.render(false); return; }
+    // Снят предмет — сбросить и его вид Цены Ошибки (core-8 п.1.1): иначе провал
+    // ритуала «руками» шёл бы таблицей прошлого предмета, а не выбранного типа.
+    if (!item) { R.itemId = ""; R.failureKind = ""; this.render(false); return; }
     Object.assign(R, applyRitualItem(actor, item, buildRitualSkills));
     this.render(false);
   }

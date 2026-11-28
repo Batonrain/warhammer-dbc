@@ -15,6 +15,7 @@ import { castRitual } from "../../module/apps/ritual-cast.mjs";
 import { parseCostCorruption, cappedCorruptionGain, failureCentersOnAssistant, ritualParticipants,
          aversionFx } from "../../module/rules/ritual-consequences.mjs";
 import { runPhenFx } from "../../module/combat/psy-phen-fx.mjs";
+import { ritualFailureKindUpdate } from "../../module/migrations/ritual-failure-kind.mjs";
 
 beforeEach(() => { resetCaptured(); globalThis.game.user = {}; });
 
@@ -236,5 +237,32 @@ describe("надбавка за Провал и «Феномен за кажды
     const html = captured.chat[0].content;
     expect(html.match(/Психический Феномен:/g)).toHaveLength(3);
     expect(html).not.toMatch(/Психический Феномен: \d+ \+/);
+  });
+});
+
+describe("миграция: вид Цены Ошибки копиям ритуалов на листах", () => {
+  const src = (name, failureKind, aversionPerFail = 5) =>
+    ({ uuid: `Compendium.warhammer-dbc.rituals.Item.${name}`, name, system: { failureKind, aversionPerFail } });
+  const ish = src("Ritual of the Bloodhound / Ритуал Ищейки", "phenomenon");
+  const win = src("Окно в Будущее", "phenomenon", 0);
+  const byUuid = new Map([ish, win].map(d => [d.uuid, d]));
+  const byName = new Map([ish, win].map(d => [d.name, d]));
+  const copy = (over = {}) => ({ id: "c1", type: "ritual", name: ish.name, system: { failureKind: "", aversionPerFail: 5 }, ...over });
+
+  it("по источнику компендиума и по имени", () => {
+    expect(ritualFailureKindUpdate(copy({ _stats: { compendiumSource: ish.uuid }, name: "Переименован" }), byUuid, byName))
+      .toEqual({ _id: "c1", "system.failureKind": "phenomenon" });
+    expect(ritualFailureKindUpdate(copy(), byUuid, byName)).toEqual({ _id: "c1", "system.failureKind": "phenomenon" });
+  });
+  it("надбавка 0 по книге заменяет умолчание 5, ручную правку не трогает", () => {
+    expect(ritualFailureKindUpdate(copy({ name: win.name }), byUuid, byName))
+      .toEqual({ _id: "c1", "system.failureKind": "phenomenon", "system.aversionPerFail": 0 });
+    expect(ritualFailureKindUpdate(copy({ name: win.name, system: { failureKind: "", aversionPerFail: 10 } }), byUuid, byName))
+      .toEqual({ _id: "c1", "system.failureKind": "phenomenon" });
+  });
+  it("уже проставленный вид, свой ритуал ГМа и не-ритуал — без правки", () => {
+    expect(ritualFailureKindUpdate(copy({ system: { failureKind: "aversion" } }), byUuid, byName)).toBeNull();
+    expect(ritualFailureKindUpdate(copy({ name: "Свой ритуал" }), byUuid, byName)).toBeNull();
+    expect(ritualFailureKindUpdate(copy({ type: "talent" }), byUuid, byName)).toBeNull();
   });
 });

@@ -16,7 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { addFlatDamage } from "../constants/demon-weapon.mjs";
-import { unlinkedTokens } from "./unlinked-tokens.mjs";
+import { deltaOwnedItems, unlinkedTokens } from "./unlinked-tokens.mjs";
 
 /** Правка одного оружия или null, если трогать нечего. Чистая — для теста. */
 export function legacyUnbakeUpdate(item) {
@@ -53,8 +53,9 @@ export async function migrateLegacyDynamicBonus({ tokensOnly = false } = {}) {
     await guarded("предметы мира", () => migrateItems(game.items));
     for (const actor of game.actors ?? []) await guarded(actor.name, () => migrateItems(actor.items));
   }
-  for (const { scene, tokenDoc, actor } of unlinkedTokens()) {
-    await guarded(`${tokenDoc.name} (${scene.name})`, () => migrateItems(actor.items));
+  // Несвязанный токен — только предметы его дельты: унаследованные прошли с базовым актором.
+  for (const { scene, tokenDoc } of unlinkedTokens()) {
+    await guarded(`${tokenDoc.name} (${scene.name})`, () => migrateItems(deltaOwnedItems(tokenDoc)));
   }
   const msg = `Оружие Наследия: бонус Бесчестия перенесён из профиля в атаку у ${fixed} оружия${failed ? `; ${failed} пропущено из-за ошибок — повторится при следующей загрузке мира` : ""}.`;
   console[failed ? "warn" : "log"]("Warhammer DBC |", msg);
