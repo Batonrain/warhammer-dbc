@@ -809,3 +809,37 @@ describe("Реакции Орды — только в свой Ход («Орд�
     expect(canSpendReaction(actor)).toBe(true);
   });
 });
+
+// Поддержание (книга стр. 289, core-5 п.7а): каждое поддержание стоит
+// полудействие/полное действие в каждый Ход; они не складываются — тратится
+// самое требовательное. Списывается в начале Хода.
+import { sustainUpkeepAp } from "../../module/combat/action-economy.mjs";
+describe("цена поддержания в начале Хода", () => {
+  const sp = (action, on = true) => ({ type: "psychicPower", system: { isSustained: on, sustainAction: action } });
+  it("максимум, а не сумма; свободное — 0", () => {
+    expect(sustainUpkeepAp({ items: [sp("half"), sp("full"), sp("half")] })).toBe(2);
+    expect(sustainUpkeepAp({ items: [sp("half"), sp("free")] })).toBe(1);
+    expect(sustainUpkeepAp({ items: [sp("full", false), sp("free")] })).toBe(0);
+  });
+  it("resetActionEconomy: полудействие поддержания — 1 ОД из 2", async () => {
+    const a = actorFor();
+    a.system.actionPoints.value = 0;
+    a.items = [sp("half")];
+    await resetActionEconomy(a);
+    expect(a.system.actionPoints.value).toBe(1);
+  });
+  it("полное + полудействие — только полное: 0 ОД", async () => {
+    const a = actorFor();
+    a.system.actionPoints.value = 0;
+    a.items = [sp("half"), sp("full")];
+    await resetActionEconomy(a);
+    expect(a.system.actionPoints.value).toBe(0);
+  });
+  it("без поддержания — как было", async () => {
+    const a = actorFor();
+    a.system.actionPoints.value = 0;
+    a.items = [];
+    await resetActionEconomy(a);
+    expect(a.system.actionPoints.value).toBe(2);
+  });
+});

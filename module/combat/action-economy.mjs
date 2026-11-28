@@ -111,6 +111,13 @@ export function effectiveActionPointsMax(actor) {
  * (hooks.mjs, updateCombat). Сама надбавка defenseMax от Стойки считается
  * заново каждый раз, а не копится в хранимом поле (см. заголовок файла).
  */
+/** Сколько ОД в начале Хода стоит поддержание: максимум по поддерживаемым силам (half 1, full 2). */
+export function sustainUpkeepAp(actor) {
+  const cost = { half: 1, full: 2 };
+  return [...(actor?.items ?? [])].reduce((m, i) =>
+    (i?.type === "psychicPower" && i.system?.isSustained ? Math.max(m, cost[i.system?.sustainAction] ?? 0) : m), 0);
+}
+
 export async function resetActionEconomy(actor) {
   if (!hasActionEconomy(actor)) return;
   const sys = actor.system;
@@ -143,7 +150,9 @@ export async function resetActionEconomy(actor) {
   // на доп. Ходе чемпиона, снимается с ЭТОГО Хода жертвы; сам флаг гасит
   // реестр rules/turn-flags.mjs ниже, в том же update.
   const devourerDebt   = Number(actor.getFlag?.("warhammer-dbc", DEVOURER_OF_TIME_AP_DEBT_FLAG)) || 0;
-  const apMax          = apAfterDevourerDebt(apMaxBase, devourerDebt);
+  // Поддержание психосил (книга стр. 289, core-5 п.7а): самое требовательное из поддержаний —
+  // полудействие (1 ОД) или полное (2 ОД) — списывается в начале Хода; не складываются.
+  const apMax          = Math.max(0, apAfterDevourerDebt(apMaxBase, devourerDebt) - (apLocked ? 0 : sustainUpkeepAp(actor)));
   const reactMax       = apLocked ? 0 : (Number(sys.reactions?.max) || 0);
   const defenseMaxBase = Number(sys.reactions?.defenseMax) || 0;
   const defenseBonus   = stanceDefenseReactionBonus(actor);
