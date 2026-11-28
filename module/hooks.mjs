@@ -4916,7 +4916,10 @@ export async function _executeSoulBurn(attacker, target, { weaponId = "" } = {})
     const dice  = hasResilienceTalent(target, "hardenedSoul")
       ? hardenedSoulDice(net, target.system.characteristics?.int?.bonus) : net;
     const dRoll = await new Roll(`${dice}d10`).evaluate(); allRolls.push(dRoll);
-    const rolled = dRoll.total;
+    // Рунная Броня Фенриса (руническая вязь, core-9): щит 1-65 и против Выжигания Души.
+    const { rollFenrisWard } = await import("./combat/runic-weaves.mjs");
+    const fenris = await rollFenrisWard(target, { soulBurn: true });
+    const rolled = fenris?.blocked ? 0 : dRoll.total;
     // Ритуал Связывания Души: урон Выжигания делится поровну со связанными (combat/soul-binding.mjs).
     const { shareSoulBondDamage } = await import("./combat/soul-binding.mjs");
     const bond = await shareSoulBondDamage(target, rolled);

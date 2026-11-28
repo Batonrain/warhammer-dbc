@@ -1479,7 +1479,12 @@ export async function applyDamageToActor(actor, damageData) {
     return;
   }
   if (!ignoreShield && (rawNet > 0 || harmfulEffect)) {
-    shieldResult = await _rollActiveShield(actor, {
+    // Рунная Броня Фенриса (руническая вязь, core-9): против психосил (кроме
+    // непрямых) и Варп-оружия катится её щит 1-65 вместо обычного.
+    const { rollFenrisWard } = await import("./runic-weaves.mjs");
+    shieldResult = await rollFenrisWard(actor, { warpWeapon: warpSoak, psychicPower: psychicPowerType != null,
+      psychicIndirect: !!damageData.psychicIndirect, sanctified });
+    if (!shieldResult) shieldResult = await _rollActiveShield(actor, {
       skipWarp: sanctified || await _attackerIgnoresDaemonShield(attackerUuid, actor),
       melee, damageSubtype, hitLocation, attackerUuid, isRetaliation, ignoreDomeShields,
       grappleAttack, warpWeapon: warpSoak, psychicPower: psychicPowerType != null, rawDamage: rawNet

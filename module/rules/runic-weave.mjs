@@ -148,3 +148,18 @@ export const CROWN_OF_THORNS_DAMAGE = "1d10";
 export function crownOfThornsTriggers({ psychic, charKey, winner }) {
   return !!psychic && charKey === "wp" && winner === "theirs";
 }
+
+// ── Рунная Броня Фенриса (стр. 434, core-9) ──────────────────────────────────
+// «Не перегружающийся чародейский щит-дефлектор 1-65 против урона от психосил
+// (кроме непрямых), Варп-оружия и Выжигания Души. Должна быть нанесена
+// снаружи брони». Живой запрос: катится вместо обычного щита на таком
+// попадании (combat/damage.mjs) и перед уроном Выжигания (hooks.mjs). Чародейский —
+// Освящённое оружие его пропускает, как прочие варп-щиты.
+export const FENRIS_KEY = "runicWeave.runicArmourOfFenris";
+export const FENRIS_RATING = 65;
+
+/** Щит Фенриса участвует в этом попадании. */
+export function fenrisApplies({ warpWeapon = false, psychicPower = false, psychicIndirect = false, soulBurn = false, sanctified = false } = {}) {
+  if (sanctified) return false;
+  return !!(soulBurn || warpWeapon || (psychicPower && !psychicIndirect));
+}

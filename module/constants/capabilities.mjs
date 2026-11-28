@@ -7953,9 +7953,9 @@ export const CAPABILITIES = {
     reader: ""
   },
   "runicWeave.runicArmourOfFenris": {
-    label: "Не перегружающийся щит-дефлектор 1-65 против психосил/Варп-оружия/Выжигания Души — существующий forcefield-щит (combat/damage.mjs _rollActiveShield) явно обходится Варп-оружием (ignoreShield) и не вызывается Выжиганием Души; завести отдельный тип щита не входит в объём этого прохода, не автоматизировано",
+    label: "Не перегружающийся чародейский щит-дефлектор 1-65 против урона психосил (кроме непрямых), Варп-оружия и Выжигания Души: катится сам вместо обычного щита на таком попадании. Освящённое оружие его пропускает (чародейский щит)",
     source: "Руническая Вязь «Рунная Броня Фенриса» (Core, стр. 434)",
-    reader: ""
+    reader: "module/combat/runic-weaves.mjs::rollFenrisWard (module/rules/runic-weave.mjs::fenrisApplies) ← module/combat/damage.mjs::applyDamageToActor (перед _rollActiveShield) и module/hooks.mjs::_executeSoulBurn (core-9)"
   },
 
   // ── Выдаются ПРАВИЛОМ из кода, а не записью Конструктора (wdbc-m7we) ─────

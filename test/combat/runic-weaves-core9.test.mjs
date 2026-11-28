@@ -98,3 +98,46 @@ describe("Корона Шипов: псайкер проиграл встреч�
     expect(checkTargetWrite({ kind: "crownOfThorns", amount: 7 }, { initiatorOwned: true, initiator: wearer([]) }).ok).toBe(false);
   });
 });
+
+const { applyDamageToActor } = await import("../../module/combat/damage.mjs");
+const { fenrisApplies } = await import("../../module/rules/runic-weave.mjs");
+
+describe("Рунная Броня Фенриса: щит 1-65 против психосил, Варп-оружия и Выжигания Души", () => {
+  const target = items => ({
+    id: "f1", uuid: "Actor.f1", name: "Волк", type: "character",
+    system: { absorption: { body: 0, toughnessBonus: 0, propFlags: {}, wornOnly: {} },
+      characteristics: { wp: { bonus: 4 }, t: { bonus: 4 } }, fatigue: { value: 0, max: 10 },
+      wounds: { value: 20, critical: 0, max: 20 } },
+    items: Object.assign([...items], { contents: items }),
+    getFlag: () => undefined,
+    async update(d) { if (d["system.wounds.value"] !== undefined) this.system.wounds.value = d["system.wounds.value"]; },
+    async updateEmbeddedDocuments() { return []; }
+  });
+  const hit = over => ({ rawDamage: 15, penetration: 0, damageType: "energy", hitLocation: "Торс", attackerName: "Колдун", weaponName: "Сила", ...over });
+  const fenris = weaveWith("runicWeave.runicArmourOfFenris");
+
+  it("правило: психосила (не непрямая), Варп-оружие, Выжигание — да; непрямая, обычное, Освящённое — нет", () => {
+    expect(fenrisApplies({ psychicPower: true })).toBe(true);
+    expect(fenrisApplies({ warpWeapon: true })).toBe(true);
+    expect(fenrisApplies({ soulBurn: true })).toBe(true);
+    expect(fenrisApplies({ psychicPower: true, psychicIndirect: true })).toBe(false);
+    expect(fenrisApplies({})).toBe(false);
+    expect(fenrisApplies({ warpWeapon: true, sanctified: true })).toBe(false);
+  });
+
+  it("психосила: бросок 40 ≤ 65 — попадание аннулировано, Раны целы", async () => {
+    const a = target([fenris]);
+    captured.dice = [40];
+    await applyDamageToActor(a, hit({ psychicPowerType: "attack" }));
+    expect(a.system.wounds.value).toBe(20);
+    expect(captured.chat.some(m => m.content.includes("Рунная Броня Фенриса"))).toBe(true);
+  });
+
+  it("обычный болтер — щит Фенриса не бросается", async () => {
+    const a = target([fenris]);
+    captured.dice = [40];
+    await applyDamageToActor(a, hit({ damageType: "explosive" }));
+    expect(captured.chat.some(m => m.content.includes("Рунная Броня Фенриса"))).toBe(false);
+    expect(a.system.wounds.value).toBeLessThan(20);
+  });
+});
