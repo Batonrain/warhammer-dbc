@@ -33,7 +33,7 @@ import { CONDITIONS_DEF } from "../constants/conditions.mjs";
 import { applyConditionWithDuration } from "../combat/condition-effects.mjs";
 import { offerStatusResist } from "../combat/status-resist.mjs";
 import { conditionEntryTerm, conditionHasLevelInput } from "./condition-duration.mjs";
-import { mechFormulaTotalSafe, mechRollData } from "./mech-formula.mjs";
+import { mechFormulaTotalSafe, mechItemRollData } from "./mech-formula.mjs";
 import { entryWhenOk } from "./mech-when.mjs";
 
 const SYSTEM = "warhammer-dbc";
@@ -91,7 +91,8 @@ export async function applyOnTargetFailConditions(itemUuid, effectTargetActor) {
   const item = await fromUuid(itemUuid).catch(() => null);
   if (!item) return [];
   const casterActor = item.actor ?? null;
-  const rd = mechRollData(casterActor);
+  // У психосилы «pr» — эPR каста, «deg» — его Успехи (Ступор «на Успехи Раундов», core-6 6d).
+  const rd = mechItemRollData(casterActor, item);
   const num = (f) => Math.max(1, Math.round(mechFormulaTotalSafe(f ?? "1", rd)));
   const out = [];
   for (const entry of onTargetFailEntriesOf(item, casterActor)) {
