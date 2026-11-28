@@ -73,6 +73,12 @@ describe("доступность Трейта паре «группа + сила
     expect(traitAvailability("Size", "human", "lesser").cost).toBe(0);
   });
 
+  // Таблица «Доступные Трейты» (core-12 п.6, вопрос 32): Size у Машины «–».
+  it("Размер — человеку, зверю и демону, но не Машине", () => {
+    expect(traitAvailability("Size", "beast", "lesser").allowed).toBe(true);
+    expect(traitAvailability("Size", "machine", "lesser").allowed).toBe(false);
+  });
+
   it("обязательный Трейт помечен как обязательный", () => {
     expect(traitAvailability("Daemonic", "daemon", "lesser").mandatory).toBe(true);
     expect(traitAvailability("Daemonic", "human", "lesser").mandatory).toBe(false);
