@@ -35,6 +35,9 @@ import { computePathPassives } from "../constants/aeldari-paths.mjs";
 import { manifestProfile } from "../constants/possession.mjs";
 import { vitalCharMods, vitalEffectiveStage, VITAL_TIME_FIELD } from "../constants/vitals.mjs";
 import { fatigueLockTotal } from "./fatigue-locks.mjs";
+
+/** Потолок Характеристики (кроме Inf), core-12-m п.2. */
+export const CHAR_CAP = 100;
 import { raceMatches } from "./race.mjs";
 import { thresholdTable } from "./corruption-thresholds.mjs";
 import { hasMechanicusImplants } from "./archmagos-talents.mjs";
@@ -593,6 +596,17 @@ export function prepareCharacterDerived(actor, system) {
       // она прибавляется к Бонусу отдельным слагаемым, а не к значению.
       const cappedByArmor = key === "ag" && agilityCap !== null && char.total > agilityCap;
       if (cappedByArmor) char.total = Math.min(char.total, agilityCap);
+      // Потолок 100 (core-12-m п.2, вопрос 31 — Сергей: «а»; книга,
+      // «Характеристики»): «За исключением Inf, Характеристики не могут
+      // превышать 100, независимо ни от каких бонусов, но «излишки» могут
+      // сохраняться как буфер против урона в эту Характеристику». Урон
+      // (charLoss) уже вычтен выше — поэтому он сначала съедает излишек, и
+      // Характеристика остаётся 100, пока буфер не кончится. Бонус — от 100.
+      char.overflow = 0;
+      if (key !== "inf" && char.total > CHAR_CAP) {
+        char.overflow = char.total - CHAR_CAP;
+        char.total = CHAR_CAP;
+      }
 
       // Разборка Итого для всплывашки на листе (вкладка ПРОДВИЖЕНИЕ): откуда
       // взялось число — по тем же слагаемым, что и формула выше. «Механика
@@ -612,6 +626,7 @@ export function prepareCharacterDerived(actor, system) {
       if (orderMod) breakdown.push({ label: `Отвращение к Порядку: бионика/кибернетика ×${orderRejection.count}`, value: orderMod });
       if (rageMod) breakdown.push({ label: "Ярость", value: rageMod });
       if (cappedByArmor) breakdown.push({ label: "Потолок Ловкости (броня)", value: null, cap: agilityCap });
+      if (char.overflow) breakdown.push({ label: `Потолок 100 (буфер против урона: ${char.overflow})`, value: null, cap: CHAR_CAP });
       char.totalBreakdown = breakdown;
 
       // bonusFx — надбавка от эффектов (Конструктор, миграция легаси). Хранимое
