@@ -297,3 +297,19 @@ export function scapegoatPartnerUuid(actor) {
   const w = weaveItemWithKey(actor, SCAPEGOAT_KEY);
   return String(w?.flags?.[NS]?.[SCAPEGOAT_FLAG] || "");
 }
+
+// ── Зеркало Р'Сулейра (стр. 434, core-9) ─────────────────────────────────────
+// «Раз в 9 дней персонаж может потратить Реакцию и аннулировать психосилу, что
+// на него подействовала… также отменив эффект на другие цели… Он может
+// потратить Очко Бесчестия, чтобы немедленно поразить этой силой псайкера».
+// Окно — после встречного теста Сопротивления, если сила подействовала
+// (sheets/actor-sheet.mjs::_maybePostOpposedComparison);
+// откат — момент применения на самой вязи (worldTime).
+export const MIRROR_KEY = "runicWeave.mirrorOfRsuleira";
+export const MIRROR_USED_FLAG = "mirrorUsedAt";
+export const MIRROR_COOLDOWN = 9 * 86400;
+
+/** Зеркало готово: прошло 9 дней с прошлого применения (или не применялось). */
+export function mirrorReady(usedAt, now) {
+  return usedAt == null || usedAt === "" || Number(now) - Number(usedAt) >= MIRROR_COOLDOWN;
+}

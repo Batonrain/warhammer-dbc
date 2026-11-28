@@ -3299,6 +3299,12 @@ export class WarhammerCharacterSheet
     const { crownOfThornsRetaliation } = await import("../combat/runic-weaves.mjs");
     const crownLine = await crownOfThornsRetaliation(this.actor, initiatorActor,
       { psychic: !!opposedRequest.psychic, charKey, winner: result.winner });
+    // Зеркало Р'Сулейра (руническая вязь, core-9): сила подействовала (псайкер победил) — раз в 9 дней
+    // Реакцией аннулировать её «после встречных тестов».
+    if (opposedRequest.psychic && result.winner === "mine") {
+      const { offerMirror } = await import("../combat/runic-weaves.mjs");
+      await offerMirror(this.actor, { label, caster: initiatorActor });
+    }
     const content = opposedComparisonHtml({
       label, mineName: opposedRequest.initiatorName, mine: opposedRequest.initiatorSide,
       theirsName: this.actor.name, theirs: { threshold: theirsEff, roll: rv }, result,

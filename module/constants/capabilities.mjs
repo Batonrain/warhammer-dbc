@@ -7943,9 +7943,9 @@ export const CAPABILITIES = {
     reader: "module/combat/runic-weaves.mjs::churningStreamNear, module/rules/runic-weave.mjs::churningStreamPhenomena ← module/sheets/tabs/psychic.mjs::executePsychotest — core-9"
   },
   "runicWeave.mirrorOfRsuleira": {
-    label: "Раз в 9 дней аннулирует подействовавшую психосилу Реакцией, можно вернуть её манифестанту за Бесчестие — нет механики «отменить силу постфактум» и счётчика «раз в N дней» на предмете, не автоматизировано",
+    label: "Раз в 9 дней (по игровому времени): психосила подействовала после встречного теста Сопротивления — окно: Реакцией аннулировать её (и на других целях), за Очко Бесчестия ещё и обратить против псайкера. ЧАСТИЧНО: эффект силы на псайкера и снятие с прочих целей Мастер применяет по карточке; силы без встречного теста Зеркало не ловит",
     source: "Руническая Вязь «Зеркало Р’Сулейра» (Core, стр. 434)",
-    reader: ""
+    reader: "module/combat/runic-weaves.mjs::offerMirror (module/rules/runic-weave.mjs::mirrorReady) ← module/sheets/actor-sheet.mjs::_maybePostOpposedComparison — core-9"
   },
   "runicWeave.trapOfHazofet": {
     label: "Провал демона по Одержимости — тест W-30 или вселение в оружие носителя Демоническим оружием — Одержимость решается вручную ГМом (нет авто-триггера провала), не автоматизировано",

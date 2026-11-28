@@ -12,7 +12,8 @@ import { CROWN_OF_THORNS_KEY, CROWN_OF_THORNS_DAMAGE, crownOfThornsTriggers, FEN
          BLOOD_SCRIPT_KEY, CHURNING_STREAM_KEY, CHURNING_STREAM_RADIUS,
          FLESH_OF_FLESH_FLAG, hasSoulForFleshOfFlesh, fleshOfFleshWeaveOn, BREAKWATER_KEY, BREAKWATER_FLAG, breakwaterAvailable,
          LABYRINTH_KEY, LABYRINTH_USES, labyrinthOutcome, weaveItemWithKey, RUNE_USES_FLAG, RUNE_BURNED_FLAG,
-         SCAPEGOAT_KEY, SCAPEGOAT_FLAG, SCAPEGOAT_RANGE, scapegoatApplies, scapegoatPartnerUuid } from "../rules/runic-weave.mjs";
+         SCAPEGOAT_KEY, SCAPEGOAT_FLAG, SCAPEGOAT_RANGE, scapegoatApplies, scapegoatPartnerUuid,
+         MIRROR_KEY, MIRROR_USED_FLAG, mirrorReady } from "../rules/runic-weave.mjs";
 
 /**
  * Корона Шипов: псайкер проиграл встречный тест на W носителю вязи —
@@ -257,4 +258,44 @@ export async function scapegoatRedirect(actor, damageData) {
   const { tokenDocEdgeDistance } = await import("../rules/token-distance.mjs");
   if (tokenDocEdgeDistance(a, b, a.parent?.grid) > SCAPEGOAT_RANGE) return null;
   return partner;
+}
+
+// ── Зеркало Р'Сулейра ───────────────────────────────────────────────────────
+
+/**
+ * Окно Зеркала на кнопке Сопротивления цели. true — сила аннулирована
+ * (тест Сопротивления не нужен).
+ */
+export async function offerMirror(target, { label = "Психосила", caster = null } = {}) {
+  if (!hasRuleFlag(target, MIRROR_KEY)) return false;
+  const weave = weaveItemWithKey(target, MIRROR_KEY);
+  const now = Number(game.time?.worldTime) || 0;
+  if (!weave || !mirrorReady(weave.flags?.["warhammer-dbc"]?.[MIRROR_USED_FLAG], now)) return false;
+  const choice = await foundry.applications.api.DialogV2.wait({
+    window: { title: `Зеркало Р'Сулейра — ${target.name}` },
+    content: `<p>«${esc(label)}» действует на ${esc(target.name)}. Раз в 9 дней вязь позволяет Реакцией аннулировать силу — и на других целях тоже. За Очко Бесчестия можно сразу поразить ею псайкера${caster ? ` (${esc(caster.name)})` : ""}.</p>`,
+    buttons: [
+      { action: "annul", label: "Аннулировать (Реакция)" },
+      { action: "strike", label: "Аннулировать и поразить псайкера (+1 Очко Бесчестия)" },
+      { action: "none", label: "Не применять", default: true }
+    ],
+    rejectClose: false
+  });
+  if (choice !== "annul" && choice !== "strike") return false;
+  const { spendReaction } = await import("./action-economy.mjs");
+  if (!await spendReaction(target)) { ui.notifications?.warn(`${target.name}: нет Реакции для Зеркала.`); return false; }
+  let strike = false;
+  if (choice === "strike") {
+    const { spendCapabilityCost } = await import("./capability-cost.mjs");
+    strike = await spendCapabilityCost(target, { pool: "infamy", amount: 1 }, "Зеркало Р'Сулейра");
+  }
+  await weave.update({ [`flags.warhammer-dbc.${MIRROR_USED_FLAG}`]: now });
+  const { postTestCard } = await import("../helpers/test-card.mjs");
+  await postTestCard(target, `<div class="wh-roll-result">
+    <div class="roll-header">${rollIcon("shield", "#8fd0ff")}Зеркало Р'Сулейра — ${esc(target.name)}</div>
+    <div class="roll-threshold">«${esc(label)}» аннулирована — и на прочих целях, получивших её вместе с ${esc(target.name)} или после. Тест Сопротивления не нужен.</div>
+    ${strike ? `<div class="roll-threshold">Сила обращена против псайкера${caster ? ` <b>${esc(caster.name)}</b>` : ""}: её эффект применяется к нему (Мастер наносит по карточке силы).</div>` : ""}
+    <div class="roll-threshold" style="font-size:0.85em;">Следующее применение — через 9 дней.</div>
+  </div>`, { sound: false });
+  return true;
 }

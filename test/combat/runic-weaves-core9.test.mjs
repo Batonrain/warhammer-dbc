@@ -268,3 +268,30 @@ describe("Козёл Отпущения: урон психосил и варп-�
     globalThis.game.user = {};
   });
 });
+
+const { mirrorReady } = await import("../../module/rules/runic-weave.mjs");
+const { offerMirror } = await import("../../module/combat/runic-weaves.mjs");
+
+describe("Зеркало Р'Сулейра: раз в 9 дней Реакцией аннулировать подействовавшую силу", () => {
+  it("откат 9 дней", () => {
+    expect(mirrorReady(undefined, 0)).toBe(true);
+    expect(mirrorReady(0, 8 * 86400)).toBe(false);
+    expect(mirrorReady(0, 9 * 86400)).toBe(true);
+  });
+  it("аннулирует, ставит откат на вязи; второй раз в те же дни не предлагается", async () => {
+    const w = weaveWith("runicWeave.mirrorOfRsuleira");
+    w.update = async d => { for (const [k, v] of Object.entries(d)) w.flags["warhammer-dbc"][k.split(".").pop()] = v; };
+    const t = { uuid: "Actor.m", name: "Носитель", type: "character", system: { reactions: { value: 1 } }, items: [w],
+      getFlag: () => undefined };
+    const prev = foundry.applications.api.DialogV2.wait;
+    let asked = 0;
+    foundry.applications.api.DialogV2.wait = async () => { asked++; return "annul"; };
+    globalThis.game.time = { worldTime: 1000 };
+    try {
+      expect(await offerMirror(t, { label: "Молния" })).toBe(true);
+      expect(w.flags["warhammer-dbc"].mirrorUsedAt).toBe(1000);
+      expect(await offerMirror(t, { label: "Молния" })).toBe(false);
+      expect(asked).toBe(1);
+    } finally { foundry.applications.api.DialogV2.wait = prev; }
+  });
+});
