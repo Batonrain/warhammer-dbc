@@ -39,4 +39,17 @@ describe("Черта (X): рейтинг 2 → 4", () => {
     const item = { system: { effects: null }, effects: [{ _id: "e1", changes: [{ key: "system.fearRating", value: "3" }] }] };
     expect(traitRescaleUpdates(item, 3, 5)).toEqual({ systemEffects: null, effectUpdates: [{ _id: "e1", changes: [{ key: "system.fearRating", value: 5 }] }] });
   });
+
+  // Живая проверка QA 28.11: в Foundry v14 элемент system.changes несёт обратную
+  // ссылку .effect на свой эффект — JSON.stringify падал на кольце, хук молчал.
+  it("изменения с обратной ссылкой на эффект (как в живом v14) — без сбоя", () => {
+    const eff = { id: "e1", system: { changes: [] } };
+    const ch = { key: "system.fearRating", type: "override", value: "2" };
+    Object.defineProperty(ch, "effect", { value: eff, enumerable: true });
+    eff.system.changes.push(ch);
+    const item = { system: { effects: { fearRating: 2 } }, effects: [eff] };
+    const upd = traitRescaleUpdates(item, 2, 4);
+    expect(upd.effectUpdates[0]["system.changes"][0]).toEqual({ key: "system.fearRating", type: "override", value: 4 });
+    expect(upd.systemEffects.fearRating).toBe(4);
+  });
 });

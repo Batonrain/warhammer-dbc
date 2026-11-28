@@ -25,9 +25,16 @@ export function traitRescaleUpdates(item, oldRating, nextRating) {
   const next = Number(nextRating) || 0;
   if (!base || !next || base === next) return null;
   // Foundry v14 держит изменения эффекта в system.changes, старые данные — в changes.
+  // В живом v14 элемент изменения несёт обратную ссылку .effect (кольцо для
+  // JSON.stringify, QA 28.11) — берём только собственные данные изменения.
+  const plainChange = c => {
+    const own = typeof c?.toObject === "function" ? c.toObject() : { ...c };
+    delete own.effect; delete own.parent;
+    return structuredClone(own);
+  };
   const effects = [...(item?.effects ?? [])].map(e => ({
     _id: e.id ?? e._id, v14: Array.isArray(e.system?.changes),
-    changes: structuredClone(e.system?.changes ?? e.changes ?? [])
+    changes: [...(e.system?.changes ?? e.changes ?? [])].map(plainChange)
   }));
   const data = {
     system: { rating: base, effects: item?.system?.effects ? structuredClone(item.system.effects) : null },
