@@ -7,6 +7,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { APTITUDES, CHARACTERISTICS } from "../../constants/characteristics.mjs";
+import { psykerOnlyBlock } from "../../rules/psyker-only.mjs";
 import { confirmXpSpend } from "../../apps/xp-afford.mjs";
 import { infamyBuyGate, infamyBuyUpdate, infamyRefundUpdate, INFAMY_XP_COST } from "../../rules/infamy-purchase.mjs";
 import { charAptitudeSet, charCostXP, skillCostXP, talentCostXP, APTITUDES_TOTAL,
@@ -188,6 +189,9 @@ export async function setGroupEntryField(actor, group, index, field, value) {
   const entry   = entries[index];
   if (entry) {
     if (field === "rank") {
+      // Только для псайкеров (core-12-m п.4): FL (Warp, Daemons and Psykers).
+      const psy = psykerOnlyBlock(actor, { group, specKey: entry.specKey, rank: value });
+      if (psy) { ui.notifications?.warn(psy); return false; }
       const newCost = skillCumCost(actor, GROUP_SKILLS_DEF[group], value, entry.char, entry.grantedRank || "untrained", group, entry.specialty, null, entry.aptitudes);
       // Нехватка опыта — вопрос (стр. 23); отказ оставляет запись как была.
       const targetKey = trainingTargetKey({ kind: "group", key: group, specialty: entry.specialty });
@@ -421,6 +425,9 @@ export function activateAdvanceListeners(html, actor, { addGroupSkill, jq = glob
     const el = ev.currentTarget;
     const key = el.dataset.skill;
     const cur = actor.system.skills?.[key] || {};
+    // Психочутьё — только псайкеру (core-12-m п.4).
+    const psy = psykerOnlyBlock(actor, { skill: key, rank: el.value });
+    if (psy) { ui.notifications.warn(psy); el.value = cur.rank || "untrained"; return; }
     const granted = cur.grantedRank || "untrained";
     const newCost = skillCumCost(actor, SKILLS_DEF[key], el.value, null, granted, null, "", key);
     const finalCost = await confirmXpSpendTrained(actor, trainingTargetKey({ kind: "skill", key }),
