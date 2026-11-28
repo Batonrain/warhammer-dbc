@@ -53,3 +53,43 @@ describe("боеприпасы", () => {
     expect(ammoIsFree({ system: { daemonWeapon: { bound: false } } }, null)).toBe(false);
   });
 });
+
+describe("Демонические Свойства: таблицы выбирает создатель (п.3.1)", async () => {
+  const { generateDemonProperties } = await import("../../module/apps/demon-weapon-forge.mjs");
+  const { demonTableChoiceError, demonPropertyRow } = await import("../../module/constants/demon-weapon.mjs");
+  const seq = vals => { const q = [...vals]; return async () => q.shift(); };
+
+  it("правило выбора: только Неделимый и Бог демона, хотя бы одно по Богу", () => {
+    expect(demonTableChoiceError(["undivided", "khorne"], "khorne")).toBe("");
+    expect(demonTableChoiceError(["undivided", "undivided"], "khorne")).toMatch(/хотя бы одно/);
+    expect(demonTableChoiceError(["nurgle"], "khorne")).toMatch(/только/);
+    expect(demonTableChoiceError(["undivided"], "undivided")).toBe("");
+  });
+
+  it("броски по выбранным таблицам, повтор перебрасывается, сдвиг ±Inf применяется к одному", async () => {
+    const r1 = demonPropertyRow("undivided", 10).name;
+    const props = await generateDemonProperties({
+      count: 2, god: "khorne", demonInf: 15,
+      chooseTables: async () => ["khorne", "undivided"],
+      chooseAdjust: async () => ({ index: 1, adj: 15 }),
+      rollFn: seq([50, 10])
+    });
+    expect(props.map(p => p.god)).toEqual(["khorne", "undivided"]);
+    expect(props[1]).toMatchObject({ roll: 10, adj: 15, total: 25 });
+    expect(props[1].name).toBe(demonPropertyRow("undivided", 10, 15).name);
+    expect(r1).toBeTruthy();
+  });
+
+  it("повтор свойства перебрасывается", async () => {
+    const props = await generateDemonProperties({
+      count: 2, god: "undivided", chooseTables: async () => ["undivided", "undivided"],
+      chooseAdjust: async () => null, rollFn: seq([10, 10, 90])
+    });
+    expect(props[0].name).not.toBe(props[1].name);
+    expect(props[1].roll).toBe(90);
+  });
+
+  it("отмена выбора таблиц — ничего не создаётся", async () => {
+    expect(await generateDemonProperties({ count: 1, god: "khorne", chooseTables: async () => null })).toBeNull();
+  });
+});

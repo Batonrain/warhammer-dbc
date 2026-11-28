@@ -31,7 +31,7 @@ import { phenFxHtml } from "../combat/psy-phen-fx.mjs";
 import { TAROT_DECK, SUITS, SUIT_HINTS, TAROT_SPREADS, TAROT_GUIDE,
          cardByN, cardTitle, cardSuitLine, cardImgSrc } from "../constants/tarot.mjs";
 import { DW_GODS, DW_GODS_MAP, DEMON_INF_FORMULAS, VESSEL_RESONANCE, VESSEL_RESONANCE_GROUPS, vesselResonanceTotal,
-         DEMON_WEAPON_COMMON, rollDemonProperty, propsFromRow, addFlatDamage } from "../constants/demon-weapon.mjs";
+         DEMON_WEAPON_COMMON, propsFromRow, addFlatDamage } from "../constants/demon-weapon.mjs";
 import { MOUNT_POSSESSION_COMMON, mountRitualMods, rollMountProperty, possessionFlags }
   from "../constants/mount-possession.mjs";
 import { MOUNT_ACTOR_TYPES, isPossessed } from "../rules/mount.mjs";
@@ -688,16 +688,12 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     const count = Math.max(1, wb - binding);
     const godMeta = DW_GODS_MAP[D.god] || DW_GODS_MAP.undivided;
 
-    // Генерация N свойств: минимум одно по таблице бога (если не Неделимый), остальные — Неделимый/бог.
-    const generated = [];
-    const usedNames = new Set();
-    for (let n = 0; n < count; n++) {
-      const useGod = (D.god !== "undivided") && (n === 0 || Math.random() < 0.5) ? D.god : "undivided";
-      let r, guard = 0;
-      do { r = rollDemonProperty(useGod); guard++; } while (usedNames.has(r.name) && guard < 12);
-      usedNames.add(r.name);
-      generated.push(r);
-    }
+    // Генерация N свойств (core-8 п.3.1): таблицу каждого броска выбирает
+    // создатель (хотя бы одно — по таблице Бога демона), повторы
+    // перебрасываются, один бросок можно сдвинуть на ±Inf демона.
+    const { generateDemonProperties } = await import("./demon-weapon-forge.mjs");
+    const generated = await generateDemonProperties({ count, god: D.god || "undivided", demonInf: Number(D.demonInf) || 0 });
+    if (!generated) return;
 
     // Снимок исходного состояния — для корректного возврата при освобождении демона.
     const preProps  = foundry.utils.deepClone(item.system.weaponProps || []);
@@ -716,7 +712,7 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     const newDamage = addFlatDamage(preDamage, wb);
     const newPen    = prePen + wb;
 
-    const propertiesStore = generated.map(g => ({ god: g.god, godLabel: (DW_GODS_MAP[g.god]?.label || "Неделимый"), name: g.name, text: g.text, roll: g.total }));
+    const propertiesStore = generated.map(g => ({ god: g.god, godLabel: (DW_GODS_MAP[g.god]?.label || "Неделимый"), name: g.name, text: g.text, roll: g.total, ...(g.adj ? { adj: g.adj } : {}) }));
 
     await item.update({
       "system.weaponProps": props,
