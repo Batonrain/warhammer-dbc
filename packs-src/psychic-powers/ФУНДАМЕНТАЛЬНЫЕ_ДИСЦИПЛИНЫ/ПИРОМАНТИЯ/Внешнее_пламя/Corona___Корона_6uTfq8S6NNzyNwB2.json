@@ -24,7 +24,18 @@
     "damageType": "energy",
     "damageSubtype": "flame",
     "penetration": 0,
-    "weaponProps": [],
+    "weaponProps": [
+      {
+        "key": "blast",
+        "rating": "ceil(PR/2)"
+      },
+      {
+        "key": "flame"
+      },
+      {
+        "key": "linger"
+      }
+    ],
     "charDamageStat": "",
     "charDamageFormula": "",
     "profiles": [],

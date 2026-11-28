@@ -23,7 +23,11 @@
     "damage": "1d10+3*PR",
     "damageType": "rending",
     "penetration": "PR",
-    "weaponProps": [],
+    "weaponProps": [
+      {
+        "key": "independent"
+      }
+    ],
     "charDamageStat": "",
     "charDamageFormula": "",
     "profiles": [],

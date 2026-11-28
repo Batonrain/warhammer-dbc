@@ -48,7 +48,9 @@
         "addProps": []
       }
     },
-    "bookSource": "DoomBC — Основная книга, БОЖЕСТВЕННЫЕ ДИСЦИПЛИНЫ («Слаанеш» стр. 341)"
+    "bookSource": "DoomBC — Основная книга, БОЖЕСТВЕННЫЕ ДИСЦИПЛИНЫ («Слаанеш» стр. 341)",
+    "resistChar": "wp",
+    "resistMod": 0
   },
   "_id": "AdBP52io8twOqgSJ",
   "effects": [],

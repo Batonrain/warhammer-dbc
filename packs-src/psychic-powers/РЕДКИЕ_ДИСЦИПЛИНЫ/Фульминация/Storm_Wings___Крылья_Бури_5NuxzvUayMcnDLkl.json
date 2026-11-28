@@ -20,11 +20,17 @@
     "sustainable": true,
     "sustainCost": 1,
     "sustainAction": "free",
-    "damage": "",
+    "damage": "1d10+2+PR",
     "damageType": "energy",
     "damageSubtype": "electrical",
-    "penetration": 0,
-    "weaponProps": [],
+    "penetration": "PR",
+    "weaponProps": [
+      {
+        "key": "arc",
+        "rating": 7,
+        "rating2": "2d10+PR"
+      }
+    ],
     "charDamageStat": "",
     "charDamageFormula": "",
     "profiles": [],

@@ -47,7 +47,9 @@
         "addProps": []
       }
     },
-    "bookSource": "DoomBC — Основная книга, ПСИХОСИЛЫ («Высшее Колдовство» стр. 308)"
+    "bookSource": "DoomBC — Основная книга, ПСИХОСИЛЫ («Высшее Колдовство» стр. 308)",
+    "resistChar": "t",
+    "resistMod": -10
   },
   "_id": "HDwQisZIPeY33U3V",
   "effects": [],

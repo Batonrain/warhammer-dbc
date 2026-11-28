@@ -47,7 +47,9 @@
         "addProps": []
       }
     },
-    "bookSource": "DoomBC — Основная книга, БОЖЕСТВЕННЫЕ ДИСЦИПЛИНЫ («Нургл» стр. 345)"
+    "bookSource": "DoomBC — Основная книга, БОЖЕСТВЕННЫЕ ДИСЦИПЛИНЫ («Нургл» стр. 345)",
+    "resistChar": "t",
+    "resistMod": 0
   },
   "_id": "cCAsFVbyqqbgvg3L",
   "effects": [],

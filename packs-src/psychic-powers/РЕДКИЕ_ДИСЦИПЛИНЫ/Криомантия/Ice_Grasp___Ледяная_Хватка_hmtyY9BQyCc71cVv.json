@@ -47,7 +47,9 @@
         "addProps": []
       }
     },
-    "bookSource": "DoomBC — Основная книга, РЕДКИЕ ДИСЦИПЛИНЫ («Криомантия» стр. 354)"
+    "bookSource": "DoomBC — Основная книга, РЕДКИЕ ДИСЦИПЛИНЫ («Криомантия» стр. 354)",
+    "resistChar": "t",
+    "resistMod": 0
   },
   "_id": "hmtyY9BQyCc71cVv",
   "effects": [],

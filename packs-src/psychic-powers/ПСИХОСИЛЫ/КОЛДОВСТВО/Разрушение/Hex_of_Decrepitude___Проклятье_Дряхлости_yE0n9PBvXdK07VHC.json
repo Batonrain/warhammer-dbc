@@ -47,7 +47,9 @@
         "addProps": []
       }
     },
-    "bookSource": "DoomBC — Основная книга, ПСИХОСИЛЫ («Разрушение» стр. 300)"
+    "bookSource": "DoomBC — Основная книга, ПСИХОСИЛЫ («Разрушение» стр. 300)",
+    "resistChar": "t",
+    "resistMod": -10
   },
   "_id": "yE0n9PBvXdK07VHC",
   "effects": [],
