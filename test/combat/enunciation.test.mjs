@@ -85,3 +85,17 @@ describe("«Произнести»", () => {
     globalThis.game.combat = undefined;
   });
 });
+
+describe("окно «Сила Имён» закрыто крестиком — Энунциация не произнесена", () => {
+  it("ни урона, ни метки Раунда", async () => {
+    const a = speaker();
+    const prev = foundry.applications.api.DialogV2.confirm;
+    foundry.applications.api.DialogV2.confirm = async () => null;
+    globalThis.game.combat = { id: "c", round: 1, started: true, combatants: [] };
+    try {
+      expect(await speakEnunciation({ ...phrase("1"), parent: a })).toBe("отменено");
+      expect(a.system.wounds.value).toBe(12);
+      expect(a.flags["warhammer-dbc"].enunciationRound).toBeUndefined();
+    } finally { foundry.applications.api.DialogV2.confirm = prev; globalThis.game.combat = undefined; }
+  });
+});

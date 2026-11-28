@@ -370,7 +370,7 @@ export function registerHooks() {
   registerDelegatedTestOpener("genericTest", async (executorActor, effectTargetActor, payload) => {
     const sheet = executorActor.sheet;
     const { testKind, skillKey, charKey, label, hideCharSelect, presetModifier, onFailItemUuid, psychicThreat,
-            casterUuid, psychicIndirect, opposedSide, casterName } = payload;
+            casterUuid, psychicIndirect, opposedSide, casterName, discipline } = payload;
     // Сопротивление психосиле — встречный тест против Успехов псайкера (core-5 п.1).
     const opposedRequest = opposedSide
       ? { initiatorName: casterName || "Псайкер", initiatorUuid: casterUuid || "", initiatorSide: opposedSide, safe: false,
@@ -381,6 +381,12 @@ export function registerHooks() {
     // сопротивляющегося подставил бы первую цель сцены, и условие «Ненавистный
     // враг» Неповиновения (rules/hatred.mjs) сверялось бы не с тем актором.
     // Кастер не найден (удалён с тех пор) — остаётся прежний контекст и цель сцены.
+    // Волнолом (руническая вязь, core-9): владелец цели раз в Раунд развеивает силу Телекинеза
+    // или отменяет её на себе — тогда тест Сопротивления не нужен.
+    if (psychicThreat && discipline) {
+      const { offerBreakwater } = await import("./combat/runic-weaves.mjs");
+      if (await offerBreakwater(executorActor, { discipline, label: label || "Психосила", casterName: casterName || "" })) return;
+    }
     let psyContext = null;
     if (psychicThreat) {
       psyContext = { psychicThreat: true };
@@ -563,9 +569,6 @@ export function registerHooks() {
         }
         // Божественная Защита (wdbc-nzzgn): раз в Раунд d10, на 10 эффект игнорируется.
         const gateCaster = d.casterUuid ? await fromUuid(d.casterUuid).catch(() => null) : null;
-        // Волнолом (руническая вязь, core-9): раз в Раунд развеять силу Телекинеза или отменить её на себе.
-        { const { offerBreakwater } = await import("./combat/runic-weaves.mjs");
-          if (await offerBreakwater(targetActor, { discipline: d.discipline, label: d.label || "Психосила", casterName: gateCaster?.name || "" })) return; }
         if (await tryShieldOfContempt(targetActor, gateCaster, { indirect: d.psyIndirect === "1" })) return;
         if (await tryDivineProtection(targetActor, d.label || "Эффект психосилы")) return;
         await postWarpOffers(targetActor, d.label || "Эффект психосилы");
@@ -589,7 +592,9 @@ export function registerHooks() {
           // Встречный тест (книга стр. 25/289, core-5 п.1): Успехи и Порог псайкера
           // с карточки (rules/psy-resist.mjs); старая карточка без них — тест одиночный.
           opposedSide: psyResistSide(d),
-          casterName: requesterActor?.name || ""
+          casterName: requesterActor?.name || "",
+          // Волнолом (руническая вязь, core-9) решает цель — у её владельца, в открытии теста ниже.
+          discipline: d.discipline || ""
         };
         if (activeOwnerOf(targetActor)) {
           await requestDelegatedTest({
@@ -2287,7 +2292,7 @@ export function registerHooks() {
 
     // Варп-Замок (Талант Псайканы, combat/warp-lock.mjs): «игнорировать Феномен/Прорыв» с карточки манифестации.
     // Лабиринт Трещин и Чёрный Язык (core-9): заменить Феномен/Прорыв этой карточки.
-    for (const [sel, key, fn] of [[".wh-labyrinth-btn", "labyrinthUsed", "handleLabyrinthClick"], [".wh-black-tongue-btn", "blackTongueUsed", "handleBlackTongueClick"]]) {
+    for (const [sel, key, fn] of [[".wh-labyrinth-btn", "phenReplaced", "handleLabyrinthClick"], [".wh-black-tongue-btn", "phenReplaced", "handleBlackTongueClick"]]) {
       html.querySelectorAll(sel).forEach(btn => {
         if (cardOnceUsed(message, key)) btn.disabled = true;
         btn.addEventListener("click", async ev => {

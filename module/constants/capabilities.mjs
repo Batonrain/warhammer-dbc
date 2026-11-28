@@ -7953,9 +7953,9 @@ export const CAPABILITIES = {
     reader: "module/combat/runic-weaves.mjs::springHazofetTrap (кнопка kind:\"script\" в паке; module/rules/runic-weave.mjs::hazofetBinding) → module/apps/demon-weapon-forge.mjs::bindDemonIntoWeapon — core-9"
   },
   "runicWeave.runicArmourOfFenris": {
-    label: "Не перегружающийся чародейский щит-дефлектор 1-65 против урона психосил (кроме непрямых), Варп-оружия и Выжигания Души: катится сам вместо обычного щита на таком попадании. Освящённое оружие его пропускает (чародейский щит)",
+    label: "Не перегружающийся чародейский щит-дефлектор 1-65 против урона психосил (кроме непрямых), Варп-оружия и Выжигания Души. Участвует в выборе «сильнейший щит»: если надет щит-предмет сильнее 65, катится он. Освящённое оружие и обход демонических щитов Фенриса пропускают",
     source: "Руническая Вязь «Рунная Броня Фенриса» (Core, стр. 434)",
-    reader: "module/combat/runic-weaves.mjs::rollFenrisWard (module/rules/runic-weave.mjs::fenrisApplies) ← module/combat/damage.mjs::applyDamageToActor (перед _rollActiveShield) и module/hooks.mjs::_executeSoulBurn (core-9)"
+    reader: "module/combat/damage.mjs::_rollActiveShield (opts.fenris, module/rules/runic-weave.mjs::fenrisApplies) → module/combat/runic-weaves.mjs::rollFenrisWard; module/hooks.mjs::_executeSoulBurn — core-9"
   },
 
   // ── Выдаются ПРАВИЛОМ из кода, а не записью Конструктора (wdbc-m7we) ─────

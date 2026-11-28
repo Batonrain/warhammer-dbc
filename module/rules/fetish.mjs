@@ -19,6 +19,8 @@
 //  activated (rules/item-activation.mjs), удаление предмета гасит его само.
 // ════════════════════════════════════════════════════════════════════════════
 
+import { expectedPhase } from "../constants/effect-keys.mjs";
+
 export const FETISH_FLAG = "fetish";
 /** Метка на трупе: из него уже сделан Фетиш («силу получает только первый»). */
 export const FETISH_HARVESTED_FLAG = "fetishHarvested";
@@ -113,7 +115,7 @@ export function heartOfPowerChanges(source, own) {
  */
 export function echoOfMasteryChanges(source, own) {
   return topSkills(source).filter(([k, r]) => rankIdx(r) > rankIdx(own?.skills?.[k]?.rank))
-    .map(([k, r]) => ({ key: `system.skills.${k}.rank`, type: "override", value: r, phase: "initial", priority: 0 }));
+    .map(([k, r]) => ({ key: `system.skills.${k}.rank`, type: "override", value: r, phase: expectedPhase(`system.skills.${k}.rank`), priority: 0 }));
 }
 
 /** Око Богов: +½Inf.b умершего (окр.▲) Очков Бесчестия сверх максимума. */

@@ -79,7 +79,7 @@ export async function applyBloodScript(actor, ePR) {
 
 /** Носитель Бурлящего Потока в 4 м от токена манифестирующего (сам он тоже считается). */
 export async function churningStreamNear(actor) {
-  const token = actor?.token ?? actor?.getActiveTokens?.(false, true)?.[0]?.document ?? null;
+  const token = actor?.token ?? actor?.getActiveTokens?.(false, true)?.[0] ?? null;
   if (!token) return hasRuleFlag(actor, CHURNING_STREAM_KEY);
   const { tokensWithinRadius } = await import("../rules/aoe-target.mjs");
   return tokensWithinRadius(token, CHURNING_STREAM_RADIUS, { includeSelf: true, includeHidden: true })
@@ -122,7 +122,9 @@ export async function offerBreakwater(target, { discipline = "", label = "Пси
     rejectClose: false
   });
   if (choice !== "dispel" && choice !== "self") return false;
-  if (tag) await target.setFlag("warhammer-dbc", BREAKWATER_FLAG, tag);
+  // Цель может быть чужой (NPC Мастера, тест открыт у владельца псайкера) — запись через ГМа.
+  if (tag) { const { updateOrRelay } = await import("./command-state.mjs");
+    await updateOrRelay(target, { [`flags.warhammer-dbc.${BREAKWATER_FLAG}`]: tag }); }
   const { postTestCard } = await import("../helpers/test-card.mjs");
   await postTestCard(target, `<div class="wh-roll-result">
     <div class="roll-header">${rollIcon("shield", "#8fd0ff")}Волнолом — ${esc(target.name)}</div>
@@ -134,6 +136,9 @@ export async function offerBreakwater(target, { discipline = "", label = "Пси
 }
 
 // ── Лабиринт Трещин и Чёрный Язык: кнопки под Феноменом/Прорывом ─────────────
+
+/** Одна метка карточки на обе кнопки: Феномен заменяют один раз — Лабиринтом ИЛИ Чёрным Языком. */
+export const PHEN_REPLACED_KEY = "phenReplaced";
 
 /** Случайный демон Бестиария этого ранга (и Бога, если задан). Имя или "". */
 export async function randomBestiaryDemon(rank, god = "") {
@@ -170,7 +175,7 @@ export async function handleLabyrinthClick(message, btn) {
   const peril = btn.dataset.peril === "1";
   const ePR = Number(btn.dataset.epr) || 0;
   const { runCardOnce } = await import("./card-once.mjs");
-  return runCardOnce(message, "labyrinthUsed", async () => {
+  return runCardOnce(message, PHEN_REPLACED_KEY, async () => {
     const rolls = [];
     let d5 = 1;
     if (peril) { const r = await new Roll("1d5").evaluate(); rolls.push(r); d5 = r.total; }
@@ -212,7 +217,7 @@ export async function handleBlackTongueClick(message, btn) {
   const d = item?.flags?.["warhammer-dbc"]?.fetish;
   if (!d || !(Number(d.charges) > 0)) { ui.notifications?.warn("У Чёрного Языка нет Зарядов."); return false; }
   const { runCardOnce } = await import("./card-once.mjs");
-  return runCardOnce(message, "blackTongueUsed", async () => {
+  return runCardOnce(message, PHEN_REPLACED_KEY, async () => {
     await item.setFlag("warhammer-dbc", "fetish", { ...d, charges: Number(d.charges) - 1 });
     const { OPPOSED_GODS } = await import("../constants/chaos-patron.mjs");
     const god = OPPOSED_GODS[d.source?.patron] || "";
@@ -243,7 +248,7 @@ export async function linkScapegoatWeave(item) {
 }
 
 function tokenOf(actor) {
-  return actor?.token ?? actor?.getActiveTokens?.(false, true)?.[0]?.document ?? null;
+  return actor?.token ?? actor?.getActiveTokens?.(false, true)?.[0] ?? null;
 }
 
 /**

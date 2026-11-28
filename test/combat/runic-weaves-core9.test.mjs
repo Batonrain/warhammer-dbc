@@ -133,6 +133,22 @@ describe("Рунная Броня Фенриса: щит 1-65 против пс�
     expect(captured.chat.some(m => m.content.includes("Рунная Броня Фенриса"))).toBe(true);
   });
 
+  const field = rating => ({ id: "ff" + rating, type: "forcefield", name: "Поле " + rating,
+    system: { equipped: true, status: "active", currentRating: rating, overloadThreshold: 0, shieldType: "deflector", shieldNature: "technological" },
+    flags: {}, getFlag() { return undefined; }, async update() {} });
+  it("щит-предмет сильнее (1-80) — катится он, а не Фенрис; слабее (1-50) — Фенрис", async () => {
+    let a = target([fenris, field(80)]);
+    captured.dice = [40];
+    await applyDamageToActor(a, hit({ psychicPowerType: "attack" }));
+    expect(captured.chat.some(m => m.content.includes("Рунная Броня Фенриса"))).toBe(false);
+    expect(a.system.wounds.value).toBe(20);
+    resetCaptured();
+    a = target([fenris, field(50)]);
+    captured.dice = [60];
+    await applyDamageToActor(a, hit({ psychicPowerType: "attack" }));
+    expect(captured.chat.some(m => m.content.includes("Рунная Броня Фенриса"))).toBe(true);
+    expect(a.system.wounds.value).toBe(20);
+  });
   it("обычный болтер — щит Фенриса не бросается", async () => {
     const a = target([fenris]);
     captured.dice = [40];
@@ -240,7 +256,9 @@ describe("Козёл Отпущения: урон психосил и варп-�
   const scene = { grid: { size: 100, distance: 1 } };
   const tok = m => ({ x: m * 100, y: 0, width: 1, height: 1, parent: scene });   // m — метры (сетка 100 px = 1 м)
   const goatWeave = partner => { const w = weaveWith("runicWeave.scapegoat"); if (partner) w.flags["warhammer-dbc"].scapegoatPartnerUuid = partner; return w; };
-  const mk = (uuid, items, x) => ({ uuid, name: uuid, type: "character", system: {}, items, token: tok(x) });
+  // Связанный актор ИП: actor.token = null, токен — из getActiveTokens(false, true) (уже TokenDocument).
+  const mk = (uuid, items, x) => { const a = { uuid, name: uuid, type: "character", system: {}, items, token: null, _t: tok(x) };
+    a.getActiveTokens = () => [a._t]; return a; };
   it("правило: только психосила или варп-оружие, и не повторно", () => {
     expect(scapegoatApplies({ psychicPowerType: "attack" })).toBe(true);
     expect(scapegoatApplies({ warpSoak: true })).toBe(true);
@@ -252,9 +270,9 @@ describe("Козёл Отпущения: урон психосил и варп-�
     globalThis.fromUuid = async () => second;
     const first = mk("Actor.first", [goatWeave("Actor.second")], 0);
     expect(await scapegoatRedirect(first, { psychicPowerType: "attack" })).toBe(second);
-    second.token = tok(200);
+    second._t = tok(200);
     expect(await scapegoatRedirect(first, { psychicPowerType: "attack" })).toBeNull();
-    second.token = tok(50); second.items = [];
+    second._t = tok(50); second.items = [];
     expect(await scapegoatRedirect(first, { psychicPowerType: "attack" })).toBeNull();
     expect(await scapegoatRedirect(first, {})).toBeNull();
   });

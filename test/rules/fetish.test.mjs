@@ -77,3 +77,13 @@ describe("допуск к активации", () => {
       ironLitany: 8, eyeOfGods: 3, signposts: 5, healingTallow: 4, anathemasBane: 3, heartOfPower: 5, blackTongue: 3, echoOfMastery: 6, riftShard: 1 });
   });
 });
+
+import { expectedPhase } from "../../module/constants/effect-keys.mjs";
+describe("Эхо Мастерства: фаза эффекта совпадает с проверкой фаз (иначе починка фаз сломает эффект)", () => {
+  it("ранг Навыка — initial, итог Навыка — final", () => {
+    expect(expectedPhase("system.skills.dodge.rank")).toBe("initial");
+    expect(expectedPhase("system.skills.dodge.total")).toBe("final");
+    const out = echoOfMasteryChanges(snapshotFromActor(corpse), { skills: {} });
+    expect(out.every(c => c.phase === expectedPhase(c.key))).toBe(true);
+  });
+});

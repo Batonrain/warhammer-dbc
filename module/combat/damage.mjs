@@ -99,6 +99,7 @@ import { processNurglingInfestation } from "./nurgling-infestation.mjs";
 import { throughShotPierces, throughShotReductionDie } from "./through-shot.mjs";
 import { activeAblativeArmorMods, getInstalledArmorMods } from "./armor-mods.mjs";
 import { ablativeApAfterHit } from "../rules/ablative-ap.mjs";
+import { FENRIS_KEY, FENRIS_RATING, fenrisApplies } from "../rules/runic-weave.mjs";
 import { determinationToFightReduction, determinationToFightWsReduction } from "../rules/determination-to-fight.mjs";
 import { justTheLightReduction } from "./just-the-light.mjs";
 import { coverApForLocation } from "../rules/cover-locations.mjs";
@@ -587,7 +588,9 @@ async function _attackerIgnoresDaemonShield(attackerUuid, target) {
 async function _rollActiveShield(actor, opts = {}) {
   const { skipWarp = false, melee = false, damageSubtype = "", hitLocation = "", attackerUuid = "", isRetaliation = false, ignoreDomeShields = false, grappleAttack = false, warpWeapon = false, psychicPower = false,
     // Вольтагейст: щиты, которые на этом попадании решили не применять (окно выбора ниже).
-    excludeIds = [], rawDamage = 0 } = opts;
+    excludeIds = [], rawDamage = 0,
+    // Рунная Броня Фенриса (core-9): контекст попадания; щит вязи — кандидат наравне с предметами.
+    fenris = null } = opts;
   // Ищем самый мощный активный щит (по currentRating). Освящённое оружие
   // (skipWarp) пропускает чародейские (варп-природные) щиты. Кровопомазанник
   // (wdbc-1rno, combat/turn-state-shield.mjs) даёт щит ТОЛЬКО от стрелковых
@@ -632,6 +635,13 @@ async function _rollActiveShield(actor, opts = {}) {
     )
     .sort((a, b) => (b.system.currentRating ?? 0) - (a.system.currentRating ?? 0))[0];
 
+  // Рунная Броня Фенриса (руническая вязь, core-9): 1-65 против психосил/Варп-оружия/Выжигания —
+  // бросается, только если нет щита-предмета сильнее (система катит один, сильнейший).
+  if (fenris && hasRuleFlag(actor, FENRIS_KEY) && fenrisApplies(fenris)
+      && (!shieldItem || (Number(shieldItem.system?.currentRating) || 0) < FENRIS_RATING)) {
+    const { rollFenrisWard } = await import("./runic-weaves.mjs");
+    return rollFenrisWard(actor, fenris);
+  }
   if (!shieldItem) return null;
 
   const s          = shieldItem.system;
@@ -1487,15 +1497,14 @@ export async function applyDamageToActor(actor, damageData) {
     return;
   }
   if (!ignoreShield && (rawNet > 0 || harmfulEffect)) {
-    // Рунная Броня Фенриса (руническая вязь, core-9): против психосил (кроме
-    // непрямых) и Варп-оружия катится её щит 1-65 вместо обычного.
-    const { rollFenrisWard } = await import("./runic-weaves.mjs");
-    shieldResult = await rollFenrisWard(actor, { warpWeapon: warpSoak, psychicPower: psychicPowerType != null,
-      psychicIndirect: !!damageData.psychicIndirect, sanctified });
-    if (!shieldResult) shieldResult = await _rollActiveShield(actor, {
-      skipWarp: sanctified || await _attackerIgnoresDaemonShield(attackerUuid, actor),
+    const skipWarp = sanctified || await _attackerIgnoresDaemonShield(attackerUuid, actor);
+    shieldResult = await _rollActiveShield(actor, {
+      skipWarp,
       melee, damageSubtype, hitLocation, attackerUuid, isRetaliation, ignoreDomeShields,
-      grappleAttack, warpWeapon: warpSoak, psychicPower: psychicPowerType != null, rawDamage: rawNet
+      grappleAttack, warpWeapon: warpSoak, psychicPower: psychicPowerType != null, rawDamage: rawNet,
+      // Рунная Броня Фенриса (руническая вязь, core-9): участвует в выборе «сильнейший щит».
+      fenris: { warpWeapon: warpSoak, psychicPower: psychicPowerType != null,
+        psychicIndirect: !!damageData.psychicIndirect, sanctified: skipWarp }
     });
     if (shieldResult?.blocked) {
       // Попадание аннулировано: ни Ран, ни пробития, ни разъедания брони.

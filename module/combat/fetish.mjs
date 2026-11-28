@@ -49,11 +49,12 @@ async function takeSnapshot(item, actor) {
   }
   const source = snapshotFromActor(corpse);
   await item.setFlag(NS, FETISH_FLAG, { ...d, charges: FETISHES[d.key].charges, source });
-  if (corpse.isOwner) await corpse.setFlag(NS, FETISH_HARVESTED_FLAG, item.uuid);
+  // Труп обычно NPC Мастера — метка через ГМа (combat/command-state.mjs, белый список).
+  const { updateOrRelay } = await import("./command-state.mjs");
+  await updateOrRelay(corpse, { [`flags.${NS}.${FETISH_HARVESTED_FLAG}`]: item.uuid });
   const infNote = (source.chars.inf || 0) < 30 ? " Inf умершего ниже 30 — годится ли он в чемпиона, решает Мастер." : "";
   await card(actor, `${FETISHES[d.key].label}: Фетиш создан`, [
     `Сила взята у <b>${esc(source.name)}</b>. Зарядов: <b>${FETISHES[d.key].charges}</b>.${infNote}`,
-    corpse.isOwner ? "" : "Отметку «Фетиш уже сделан» на трупе ставит Мастер."
   ]);
   return undefined;
 }
@@ -82,13 +83,25 @@ export async function clearFetishEffects(item) {
   if (ids.length) await item.deleteEmbeddedDocuments("ActiveEffect", ids);
 }
 
+/**
+ * Снять излишек Ока Богов от прошлой активации: только его часть временного
+ * запаса (пул общий с другими источниками). Возвращает, сколько снято.
+ */
+async function dropEyeSurplus(actor, d) {
+  const want = Math.max(0, Number(d?.eyeSurplus) || 0);
+  if (!want) return 0;
+  const { tempInfamyAmount, spendTempInfamy } = await import("../rules/temp-infamy.mjs");
+  const x = Math.min(want, tempInfamyAmount(actor));
+  if (x) await spendTempInfamy(actor, x);
+  return x;
+}
+
 /** Фетиш сняли с персонажа: излишек Бесчестия Ока Богов пропадает. */
 export async function onFetishDeleted(item) {
   const d = fetishData(item);
   const actor = item?.parent;
   if (d?.key !== "eyeOfGods" || !actor?.isOwner) return;
-  const { tempInfamyInfo, clearTempInfamy } = await import("../rules/temp-infamy.mjs");
-  if (tempInfamyInfo(actor)?.source === EYE_OF_GODS_SOURCE) await clearTempInfamy(actor);
+  await dropEyeSurplus(actor, d);
 }
 
 /**
@@ -110,6 +123,7 @@ export async function useFetish(item) {
   const lines = [head];
 
   if (def.lasting) await endOtherLasting(actor, item);
+  const patch = {};   // доп. поля флага Фетиша этой активации (излишек Ока Богов)
 
   switch (d.key) {
     case "ironLitany":
@@ -119,11 +133,18 @@ export async function useFetish(item) {
       lines.push(`Фетиш указывает направление к цели, которую назвал владелец (решает Мастер).`);
       break;
     case "eyeOfGods": {
-      const { tempInfamyInfo, clearTempInfamy, grantTempInfamy } = await import("../rules/temp-infamy.mjs");
-      if (tempInfamyInfo(actor)?.source === EYE_OF_GODS_SOURCE) await clearTempInfamy(actor);
+      // Книга: теряются только Очки «поверх максимума от предыдущей активации».
+      const lost = await dropEyeSurplus(actor, d);
       const n = eyeOfGodsAmount(src);
-      await grantTempInfamy(actor, n, { source: EYE_OF_GODS_SOURCE, restriction: "сверх максимума; пропадает при повторной активации или снятии Фетиша" });
-      lines.push(`+<b>${n}</b> Очков Бесчестия сверх максимума (½Inf.b ${esc(src.name)}). Прежний излишек Ока, если был, потерян.`);
+      const { changeActorInfamy } = await import("../apps/infamy-points.mjs");
+      const r = await changeActorInfamy(actor, n);
+      const surplus = Math.max(0, n - (r.after - r.before));
+      if (surplus) {
+        const { grantTempInfamy } = await import("../rules/temp-infamy.mjs");
+        await grantTempInfamy(actor, surplus, { source: EYE_OF_GODS_SOURCE, restriction: "сверх максимума; пропадает при повторной активации или снятии Фетиша" });
+      }
+      patch.eyeSurplus = surplus;
+      lines.push(`+<b>${n}</b> Очков Бесчестия (½Inf.b ${esc(src.name)})${surplus ? `, из них ${surplus} сверх максимума` : ""}.${lost ? ` Прежний излишек Ока (${lost}) потерян.` : ""}`);
       break;
     }
     case "healingTallow": {
@@ -145,7 +166,8 @@ export async function useFetish(item) {
         lines.push(res ? `Вылечено Ран: <b>${res.applied}</b>.` : `Вылечите <b>${heal.wounds}</b> Ран (цель не ваша — запишет Мастер).`);
         if (heal.crits) lines.push(`Снимается Критических Эффектов: <b>${heal.crits}</b> (по 1 за 5 Успехов) — выберите какие.`);
       }
-      if (patient.isOwner) await patient.setFlag(NS, TALLOW_FLAG, now() + DAY);
+      { const { updateOrRelay } = await import("./command-state.mjs");
+        await updateOrRelay(patient, { [`flags.${NS}.${TALLOW_FLAG}`]: now() + DAY }); }
       await item.setFlag(NS, FETISH_FLAG, { ...d, charges: left });
       await card(actor, def.label, lines);
       return undefined;
@@ -175,7 +197,7 @@ export async function useFetish(item) {
       break;
     }
   }
-  await item.setFlag(NS, FETISH_FLAG, { ...d, charges: left });
+  await item.setFlag(NS, FETISH_FLAG, { ...d, ...patch, charges: left });
   if (def.lasting) {
     const { activateItemUntil } = await import("../apps/item-activation.mjs");
     await activateItemUntil(item, { label: def.label, text: "Длительный эффект Фетиша." });

@@ -17,6 +17,8 @@ function doc(base) {
   base.getFlag = (s, k) => base.flags?.[s]?.[k];
   base.setFlag = async (s, k, v) => { (base.flags[s] ??= {})[k] = structuredClone(v); };
   base.unsetFlag = async (s, k) => { delete base.flags?.[s]?.[k]; };
+  // updateOrRelay (владелец пишет сам): «flags.warhammer-dbc.ключ» → flags.
+  base.update ??= async d => { for (const [k, v] of Object.entries(d)) { const m = /^flags\.([^.]+)\.(.+)$/.exec(k); if (m) (base.flags[m[1]] ??= {})[m[2]] = v; } };
   return base;
 }
 function fetish(key, extra = {}) {
@@ -85,15 +87,33 @@ describe("Фетиш: активация", () => {
     expect(await useFetish(f)).toBeTruthy();
     expect(f.effects).toEqual([]);
   });
-  it("Око Богов: ½Inf.b временного Бесчестия; повтор не складывается; снятие Фетиша — излишек пропадает", async () => {
-    const f = fetish("eyeOfGods", { source });
+  it("Око Богов: ½Inf.b — сначала в пул до максимума, сверх — временно; повтор и снятие отнимают только излишек", async () => {
+    const f = fetish("eyeOfGods", { source });          // infBonus 3 → +2
     const a = owner([f]);
+    a.system.alignment = "heretic";
+    a.system.characteristics.inf = ch(30);             // максимум 3
+    a.system.fate = { value: 2 };
+    a.update = async d => { if ("system.fate.value" in d) a.system.fate.value = d["system.fate.value"]; };
     await useFetish(f);
-    expect(tempInfamyAmount(a)).toBe(2);
-    await useFetish(f);
+    expect(a.system.fate.value).toBe(3);               // +1 в пул
+    expect(tempInfamyAmount(a)).toBe(1);               // +1 сверх максимума
+    await useFetish(f);                                // прежний излишек 1 снят, снова +2: пул полон → 2 сверх
+    expect(a.system.fate.value).toBe(3);
     expect(tempInfamyAmount(a)).toBe(2);
     await onFetishDeleted(f);
     expect(tempInfamyAmount(a)).toBe(0);
+    expect(a.system.fate.value).toBe(3);               // в пределах максимума — остаются
+  });
+  it("Око Богов не стирает чужой временный запас Бесчестия", async () => {
+    const f = fetish("eyeOfGods", { source });
+    const a = owner([f]);
+    a.system.alignment = "heretic"; a.system.characteristics.inf = ch(30); a.system.fate = { value: 3 };
+    a.update = async d => { if ("system.fate.value" in d) a.system.fate.value = d["system.fate.value"]; };
+    a.flags["warhammer-dbc"] = { tempInfamy: { amount: 1, source: "Глас Божий" } };
+    await useFetish(f);
+    expect(tempInfamyAmount(a)).toBe(3);
+    await onFetishDeleted(f);
+    expect(tempInfamyAmount(a)).toBe(1);
   });
   it("Железная Литания: Успехи ремонта = I.b умершего", async () => {
     const f = fetish("ironLitany", { source });

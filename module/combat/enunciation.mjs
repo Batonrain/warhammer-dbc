@@ -45,6 +45,8 @@ export async function speakEnunciation(item, { named = null } = {}) {
       yes: { label: "Назвать имя цели" }, no: { label: "Без имени" }, rejectClose: false
     });
   }
+  // Окно закрыто крестиком — это отказ произносить, не «без имени» (ревью core-9).
+  if (named == null) return "отменено";
   if (tag) await actor.setFlag(NS, ENUNCIATION_ROUND_FLAG, tag);
 
   const d = enunciationData(item);

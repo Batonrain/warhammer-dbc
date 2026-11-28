@@ -150,6 +150,9 @@ export function expectedPhase(key = "") {
   // Бонуса (documents/actor.mjs): фаза "final" легла бы поверх готового числа
   // и не дошла бы ни до брони, ни до навыков.
   if (key.endsWith(".bonusFx") || key.endsWith(".totalFx")) return "initial";
+  // Ранг Навыка — хранимое поле, из него считается total (rules/character.mjs):
+  // правка ранга обязана лечь до расчёта (Эхо Мастерства, rules/fetish.mjs).
+  if (/^system\.skills\.\w+\.rank$/.test(key)) return "initial";
   return INITIAL_PHASE_KEYS.some(p => key.startsWith(p)) ? "initial" : "final";
 }
 
