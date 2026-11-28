@@ -423,7 +423,9 @@ function ruleFromEntry(item, entry, groupId = null) {
     // apTargetPsyker — «только по псайкерам» (Рога Кровожада: Flame (3d10)
     // против псайкеров, wdbc-1rno.10): предикат цели в `when` ПРАВИЛА, а не
     // записи — цель известна только в момент самой атаки (ctx.targetActor).
-    return { id, label: entry.label || item.name, when: entry.apTargetPsyker ? { targetIsPsyker: true } : {},
+    // apTargetAstartes — «против Космодесантников» (Фетиш Рок Анафемы, core-9).
+    const apWhen = entry.apTargetPsyker ? { targetIsPsyker: true } : entry.apTargetAstartes ? { targetIsAstartes: true } : {};
+    return { id, label: entry.label || item.name, when: apWhen,
              effects: [{ kind: "grantWeaponProp", target, propKey: key,
                          rating: attackPropRating(entry.apRating, item), rating2: attackPropRating(entry.apRating2, item) }] };
   }

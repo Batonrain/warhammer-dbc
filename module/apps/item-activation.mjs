@@ -67,6 +67,11 @@ export async function activateItemUntil(item, { label = "", text = "", sceneOnly
 export async function deactivateItem(item, { silent = false } = {}) {
   if (!activationState(item)) return false;
   await item.unsetFlag(NS, ACTIVATED_FLAG);
+  // Фетиш (combat/fetish.mjs): эффект активации — ActiveEffect на предмете, снимается вместе с ней.
+  if (item.flags?.[NS]?.fetish) {
+    const { clearFetishEffects } = await import("../combat/fetish.mjs");
+    await clearFetishEffects(item);
+  }
   const actor = item.actor ?? item.parent;
   if (!silent && actor) await postCard(actor, `${item.name} — ${actor.name}`, "Действие закончилось.");
   return true;

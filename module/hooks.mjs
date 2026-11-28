@@ -6545,6 +6545,12 @@ function _attachFateContextMenu(message, html) {
     if (userId !== game.user?.id || !isCellDevice(item)) return;
     return releaseCellDemon(item);
   });
+  // Фетиш сняли с персонажа (core-9): излишек Бесчестия Ока Богов пропадает.
+  Hooks.on("deleteItem", async (item, options, userId) => {
+    if (userId !== game.user?.id || !item.flags?.["warhammer-dbc"]?.fetish) return;
+    const { onFetishDeleted } = await import("./combat/fetish.mjs");
+    return onFetishDeleted(item);
+  });
 
   // Узы Душ: Голем, связанный Талантом, ходит в Инициативу колдуна. Одним активным ГМ.
   const _nexusSync = combatant => {

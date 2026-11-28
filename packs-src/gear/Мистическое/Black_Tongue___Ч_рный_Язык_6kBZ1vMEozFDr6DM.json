@@ -1,0 +1,67 @@
+{
+  "name": "Black Tongue / Чёрный Язык",
+  "type": "gear",
+  "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
+  "system": {
+    "description": "<p>Черный Язык (–20/15 У), 3 Заряда Этот Фетиш создается из языка псайкера (не обязательно даже чемпиона – любой подойдет), высушенного на солнце. Если носящий Фетиш (не обязательно в руке – достаточно на разгрузке) персонаж вызывает Феномен или Прорыв, он может потратить 1 Заряд, чтобы заменить его Прорывом «Темный Призыв», при этом призванный демон не приоретизирует атаку вызвавшего его (хотя все еще враждебен). Если умерший имел покровительство одного из Богов, Фетиш будет призывать демонов враждебного ему Бога.</p>",
+    "notes": "core-9: кнопка «применить» — первое нажатие с отмеченным (T) трупом снимает с него силу (снимок умершего), дальше каждое нажатие тратит Заряд и применяет эффект (module/combat/fetish.mjs). Создание — длительный комбинированный тест Forbidden Lore (Warp) и Medicae (Tech-Use) с Раздирающим комплектом — проводит Мастер.",
+    "quantity": 1,
+    "weight": 0,
+    "availability": 1,
+    "quality": "common",
+    "gearCategory": "mystic",
+    "worn": "",
+    "effect": "Фетиш, 3 Зарядов. Создание −20/15 У.",
+    "reminder": "",
+    "qualityEffects": {
+      "poor": "",
+      "good": "",
+      "best": ""
+    },
+    "isRig": false,
+    "rig": {
+      "comfort": "normal",
+      "backSlot": false,
+      "slots": [],
+      "magLocks": []
+    },
+    "itemSize": "",
+    "bonuses": [],
+    "linkedWeapon": "",
+    "bookSource": "DoomBC — Основная книга, VI. Мистика («Фетиши», стр. 435)"
+  },
+  "folder": "gx4qw4kEbnenugoI",
+  "_id": "6kBZ1vMEozFDr6DM",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "fetish": {
+        "key": "blackTongue",
+        "charges": 3
+      },
+      "mechanics": [
+        {
+          "id": "q4DQrEIOZkRgvQJ4",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "EIUKfC0ReRz6cfFq",
+              "kind": "script",
+              "label": "Фетиш «Чёрный Язык»: применить (Заряд)",
+              "code": "return await useFetish(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_key": "!items!6kBZ1vMEozFDr6DM"
+}
