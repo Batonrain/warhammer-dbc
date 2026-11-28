@@ -41,6 +41,7 @@ import { defaultBindDemonMountFn } from "./demon-mount.mjs";
 import { isHerdSpiritsRitual } from "./herd-spirits-summon.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { phenFxFor, phenFxHtml } from "../combat/psy-phen-fx.mjs";
+import { summonBudgetKind } from "../rules/demonic-dominion.mjs";
 import { ritualParticipants, failureCentersOnAssistant, failureEachPhenomenon, parseCostCorruption, aversionFx }
   from "../rules/ritual-consequences.mjs";
 import { hasDominator, isOwnArmiger } from "../rules/dominator.mjs";
@@ -357,6 +358,16 @@ function consequenceButtons(fxList, targets) {
   return out.join("");
 }
 
+/**
+ * Модификаторы «как на ритуал призыва» для Демонического Владычества (core-8
+ * п.1.4, стр. 393): все строки Порога ритуала, кроме навыка (база — W),
+ * сложности ритуала и −Inf демона (демон бросает свой W сам).
+ */
+export function dominionModsFromRows(rows = []) {
+  return rows.filter(r => !r.primary && r.label !== "Сложность ритуала" && !String(r.label).startsWith("−Inf демона"))
+    .map(r => ({ label: r.label, val: Number(r.val) || 0 })).filter(r => r.val);
+}
+
 /** Кого может задеть выброс провала: Ритуалист, а при книжной оговорке — и ассистенты. */
 function failureTargets(R, actor, item) {
   const all = ritualParticipants(actor, R?.assistantList);
@@ -525,7 +536,7 @@ export async function castRitual(R, actor, {
   spawnDemonFn = defaultSpawnDemonFn, bindWeaponFn = defaultBindArmigerWeaponFn,
   bindMountFn = defaultBindDemonMountFn, isOwnArmigerFn = isOwnArmiger,
   veilGateFn = ritualVeilGate, confirmVeil = confirmVeilTooThick,
-  fallbackChoiceFn = chooseFallbackSacrifice
+  fallbackChoiceFn = chooseFallbackSacrifice, dominionDemonsFn = null
 } = {}) {
   if (!actor) { ui.notifications?.warn("Ритуал: не выбран Ритуалист."); return null; }
   // Пустота Парии (task-1452): ритуал в ауре мгновенно обрывается без
@@ -577,6 +588,19 @@ export async function castRitual(R, actor, {
     if (broken) {
       await confirmDominionOver(broken);
       return castAutoWinDominion(R, actor, { broken: true });
+    }
+  }
+  // Демоническое Владычество без предмета-ритуала (core-8 п.1.4, стр. 393) —
+  // встречный тест W vs W против отмеченных (T) демонов с модификаторами
+  // призыва. Ритуалы-предметы типа Владычества (Дерзость, Доказательство Силы)
+  // закрепляются своим навыком — их путь прежний.
+  if (R.type === "dominion" && !item) {
+    const { rollDemonicDominion, targetedDemons } = await import("./demonic-dominion.mjs");
+    const demons = (dominionDemonsFn ?? targetedDemons)();
+    if (demons.length) {
+      const res = await rollDemonicDominion(actor, demons, { mods: dominionModsFromRows(d.rows), title: R.name || "Демоническое Владычество" });
+      const won = res.results.some(r => r.outcome === "win");
+      return { success: won, deg: 0, threshold: res.threshold, roll: res.rv, dominion: res.results };
     }
   }
   // Общий сбор модификаторов (wdbc-ct65.3): Порог ритуала считался целиком
@@ -638,9 +662,28 @@ export async function castRitual(R, actor, {
   // Токен демона — только движковый тип "summon" (действительно материализует
   // НОВОГО демона; Владычество/Связывание/Врата действуют на уже имеющегося
   // или не дают конкретной сущности) и только если ритуалист назвал демона.
-  if (success && R.type === "summon" && R.demonName) await spawnDemonFn(R.demonName, actor.uuid);
+  // Истинная Форма нестабильна (core-8 п.1.5): срок дестабилизации идёт у
+  // каждого призванного, кроме Вселения в труп и Хоста. Число токенов — по
+  // бюджету Успехов у Презреннейших и Воинства Богов (п.1.6).
+  const budget = summonBudgetKind(item);
+  if (success && R.type === "summon" && R.demonName) {
+    await spawnDemonFn(R.demonName, actor.uuid, {
+      startDestabilize: !["vessel", "host"].includes(R.summonForm), budget, successes: deg
+    });
+  }
   const demonHtml = (success && R.demonName)
-    ? `<div class="roll-threshold" style="font-size:0.85em;">Демон: <b>${esc(R.demonName)}</b>${R.type === "summon" ? " — токен размещён на сцене." : ""}</div>`
+    ? `<div class="roll-threshold" style="font-size:0.85em;">Демон: <b>${esc(R.demonName)}</b>${R.type === "summon"
+      ? (budget ? ` — токены по ${deg} Успех(ам) размещены на сцене.` : " — токен размещён на сцене.") : ""}</div>`
+    : "";
+  // «Сразу после призыва Главный Ритуалист может провести Демоническое
+  // Владычество над призванным демоном за свободное действие» — со всеми
+  // бонусами жертв и ассистентов ритуала (стр. 393). Кнопка → module/hooks.mjs.
+  const dominionHtml = (success && R.type === "summon")
+    ? `<div class="roll-threshold" style="font-size:0.85em;">
+        <button type="button" class="wh-dominion-btn" data-actor-uuid="${esc(actor.uuid)}"
+          data-mods="${esc(JSON.stringify(dominionModsFromRows(d.rows)))}"
+          title="Отметьте (T) призванных демонов и нажмите">👁 Демоническое Владычество (свободное действие)</button>
+      </div>`
     : "";
   // Призыв Духов Стада (wdbc-xxb7) — бюджет успехов на Минотавров/Троллей/
   // Великанов распределяет ГМ в отдельном диалоге (Бестиарий игроку скрыт),
@@ -671,7 +714,7 @@ export async function castRitual(R, actor, {
       ? outcomeHtml(true, `Ритуал удался — ${deg} ${deg === 1 ? "Успех" : "Успех(ов)"}`)
       : outcomeHtml(false, `Ритуал провален — ${Math.abs(deg)} Провал(ов)`),
     sections: [
-      demonHtml, herdHtml, soulBindHtml, failHtml, costHtml, condHtml,
+      demonHtml, dominionHtml, herdHtml, soulBindHtml, failHtml, costHtml, condHtml,
       `<details class="roll-dice-details"><summary>📊 Показать кубы</summary>${dice}</details>`
     ]
   }), { rolls: allRolls });

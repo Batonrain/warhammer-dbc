@@ -111,8 +111,12 @@ export const RELAY_TARGET_FLAGS = Object.freeze([
   // Разбежаться! (combat/fan-out.mjs): id боя, в котором у члена отряда есть Reposition.
   "fanOutReposition",
   // Дары соратникам пачки «astartes» (rules/astartes-elite-common.mjs): строка «бой|сцена|число|подпись».
-  "astartesBoon.morale", "astartesBoon.herald"
+  "astartesBoon.morale", "astartesBoon.herald",
+  // Демоническое Владычество (apps/demonic-dominion.mjs, core-8 п.1.4): кто держит демона и до когда.
+  "dominionMaster", "dominionMasterName", "dominionUntil", "dominionDeg"
 ]);
+/** Флаги-словари: имя.<ключ> с простым значением (блокировка Владычества по ритуалисту). */
+export const RELAY_TARGET_FLAG_MAPS = Object.freeze(["dominionBlock"]);
 /** Состояния, которые можно наложить/снять на цель из этих приёмов. */
 export const RELAY_TARGET_CONDITIONS = Object.freeze(["grappling", "prone"]);
 /** Верхняя граница Усталости за одну запись: Удушение даёт единицы, не десятки. */
@@ -148,7 +152,8 @@ export function checkTargetWrite(op, ctx = {}) {
         const rest = key.slice(FLAG_PREFIX.length);
         const removal = rest.startsWith("-=");
         const name = removal ? rest.slice(2) : rest;
-        if (!RELAY_TARGET_FLAGS.includes(name)) return { ok: false, reason: `флаг вне списка: ${key}` };
+        const inMap = RELAY_TARGET_FLAG_MAPS.some(m => name.startsWith(m + ".") && /^[A-Za-z0-9_-]+$/.test(name.slice(m.length + 1)));
+        if (!RELAY_TARGET_FLAGS.includes(name) && !inMap) return { ok: false, reason: `флаг вне списка: ${key}` };
         if (removal ? value !== null : !["string", "number", "boolean"].includes(typeof value)) {
           return { ok: false, reason: `недопустимое значение: ${key}` };
         }

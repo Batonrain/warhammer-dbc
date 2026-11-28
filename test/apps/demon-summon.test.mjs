@@ -89,7 +89,7 @@ describe("поиск и создание демона на сцене (spawnDemo
 
     const res = await spawnDemonOnScene("Кровожад");
 
-    expect(res).toEqual({ ok: true, actorName: "Bloodthirster / Кровожад", actorUuid: "Actor.Bloodthirster / Кровожад" });
+    expect(res).toEqual({ ok: true, actorName: "Bloodthirster / Кровожад", actorUuid: "Actor.Bloodthirster / Кровожад", count: 1 });
     expect(created.length).toBe(1);
   });
 
@@ -441,7 +441,7 @@ describe("маршрутизация вызова (defaultSpawnDemonFn)", () => 
 
     expect(emitted).toEqual([{
       channel: "system.warhammer-dbc",
-      data: { action: "summonDemon", userId: "user-1", name: "Кровожад", ritualistUuid: "Actor.rit-1", asMinion: false, veilThinner: false, startDestabilize: false }
+      data: { action: "summonDemon", userId: "user-1", name: "Кровожад", ritualistUuid: "Actor.rit-1", asMinion: false, veilThinner: false, startDestabilize: false, budget: "", successes: 1 }
     }]);
   });
 
@@ -480,5 +480,30 @@ describe("маршрутизация вызова (defaultSpawnDemonFn)", () => 
 
     await defaultSpawnDemonFn("", "Actor.rit-1");
     expect(created.length).toBe(0);
+  });
+});
+
+// core-8 п.1.6: Презреннейшие — до Успехи токенов, Воинство — по рангу (1/2/5 Успехов за демона).
+describe("число призванных по бюджету Успехов", () => {
+  it("Призыв Презреннейших, 3 Успеха — три несвязанных токена одного Актора", async () => {
+    globalThis.game.packs.set("warhammer-dbc.bestiary",
+      bestiaryPack([{ _id: "d1", name: "Bloodletter / Кровопускатель", system: { rank: "lesser" } }]));
+    const created = [];
+    globalThis.canvas.scene = stubScene({ createdTokens: created });
+    const res = await spawnDemonOnScene("Кровопускатель", "", { budget: "vilest", successes: 3 });
+    expect(res.count).toBe(3);
+    expect(createdActors.length).toBe(1);
+    expect(created).toHaveLength(3);
+    expect(created.every(t => t.actorLink === false)).toBe(true);
+  });
+  it("Воинство Богов: высший зверь — за каждые полные 2 Успеха; 1 Успеха не хватает", async () => {
+    globalThis.game.packs.set("warhammer-dbc.bestiary",
+      bestiaryPack([{ _id: "d1", name: "Juggernaut / Джаггернаут", system: { rank: "greaterBeast" } }]));
+    const created = [];
+    globalThis.canvas.scene = stubScene({ createdTokens: created });
+    expect((await spawnDemonOnScene("Джаггернаут", "", { budget: "host", successes: 5 })).count).toBe(2);
+    const res = await spawnDemonOnScene("Джаггернаут", "", { budget: "host", successes: 1 });
+    expect(res.ok).toBe(false);
+    expect(created).toHaveLength(2);
   });
 });

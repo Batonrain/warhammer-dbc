@@ -3144,6 +3144,21 @@ export function registerHooks() {
       });
     });
 
+    // Демоническое Владычество после Призыва (core-8 п.1.4): встречный W vs W
+    // против отмеченных (T) демонов, модификаторы ритуала — в data-mods.
+    html.querySelectorAll(".wh-dominion-btn").forEach(btn => {
+      btn.addEventListener("click", async (ev) => {
+        ev.preventDefault();
+        const ds = ev.currentTarget.dataset;
+        const doc = ds.actorUuid ? await fromUuid(ds.actorUuid).catch(() => null) : null;
+        const actor = doc?.actor ?? doc;
+        if (!actor) return ui.notifications.warn("Ритуалист карточки не найден.");
+        let mods = []; try { mods = JSON.parse(ds.mods || "[]"); } catch { mods = []; }
+        const { rollDemonicDominion, targetedDemons } = await import("./apps/demonic-dominion.mjs");
+        await rollDemonicDominion(actor, targetedDemons(), { mods: Array.isArray(mods) ? mods : [] });
+      });
+    });
+
     // Провал ритуала Проклятья (core-8 п.1.3, «Что Посеешь…»): Ритуалист
     // проходит Scholastic Lore (Occult) −20, чтобы перенаправить проклятье на
     // ассистента. Кнопка — apps/ritual-cast.mjs::ritualFailure.

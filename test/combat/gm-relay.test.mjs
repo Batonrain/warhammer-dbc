@@ -424,3 +424,18 @@ describe("checkTargetWrite: Вольтагейст Капелла (core-7 п.6)"
     expect(checkTargetWrite({ kind: "voltagheistChapel" }, { initiatorOwned: true, initiator: priest([]) }).ok).toBe(false);
   });
 });
+
+// core-8 п.1.4: Демоническое Владычество — флаги подчинения и блокировки на чужом демоне.
+describe("checkTargetWrite: флаги Владычества", () => {
+  const ok = data => checkTargetWrite({ kind: "update", data }, { initiatorOwned: true }).ok;
+  it("подчинение простыми значениями проходит", () => {
+    expect(ok({ "flags.warhammer-dbc.dominionMaster": "Actor.x", "flags.warhammer-dbc.dominionUntil": 5,
+      "flags.warhammer-dbc.dominionDeg": 2, "flags.warhammer-dbc.dominionMasterName": "Колдун" })).toBe(true);
+  });
+  it("блокировка — только dominionBlock.<ключ без точек> числом", () => {
+    expect(ok({ "flags.warhammer-dbc.dominionBlock.Actor_x": 99 })).toBe(true);
+    expect(ok({ "flags.warhammer-dbc.dominionBlock.Actor.x": 99 })).toBe(false);
+    expect(ok({ "flags.warhammer-dbc.dominionBlock": 99 })).toBe(false);
+    expect(ok({ "flags.warhammer-dbc.dominionBlock.Actor_x": { a: 1 } })).toBe(false);
+  });
+});

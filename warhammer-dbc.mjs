@@ -1131,7 +1131,9 @@ Hooks.once("ready", () => {
         // создание Актора/Токена делает активный ГМ. asMinion (wdbc-1rno) —
         // призванный сразу привязывается Миньоном без слота к ритуалисту.
         const res = await spawnDemonOnScene(String(data.name ?? "").slice(0, 200), data.ritualistUuid || "",
-          { asMinion: !!data.asMinion, veilThinner: !!data.veilThinner, startDestabilize: !!data.startDestabilize });
+          { asMinion: !!data.asMinion, veilThinner: !!data.veilThinner, startDestabilize: !!data.startDestabilize,
+            budget: ["vilest", "host"].includes(data.budget) ? data.budget : "",
+            successes: Math.max(0, Math.min(30, Number(data.successes) || 0)) });
         if (!res.ok) console.warn("Warhammer DBC | Призыв демона:", res.reason);
         return;
       }

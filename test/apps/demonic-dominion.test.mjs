@@ -1,0 +1,137 @@
+// test/apps/demonic-dominion.test.mjs
+//
+// core-8 п.1.4–1.6 (стр. 393): Демоническое Владычество — встречный тест W vs W
+// с модификаторами призыва; победа ритуалиста — подчинение на W.b ритуалиста
+// дней, победа демона — блок на W.b+Inf.b демона дней; Герольд и выше с Inf
+// выше ритуалиста — автопровал; чужой подчинённый — Преимущество и +10×Успехи;
+// массовое Владычество −5/−10/−25 за каждого после первого. Призыв в Истинной
+// Форме запускает дестабилизацию; Презреннейшие/Воинство — по бюджету Успехов.
+
+import "../support/foundry-stub.mjs";
+import { captured, resetCaptured } from "../support/foundry-stub.mjs";
+import { beforeEach, describe, it, expect } from "vitest";
+import { dominionAutoFail, dominionBlockedUntil, foreignDominionBonus, massDominionPenalty,
+         summonedCount, summonBudgetKind, blockKey, DAY_SECONDS, VILEST_RITUAL } from "../../module/rules/demonic-dominion.mjs";
+import { rollDemonicDominion } from "../../module/apps/demonic-dominion.mjs";
+import { castRitual, dominionModsFromRows } from "../../module/apps/ritual-cast.mjs";
+
+beforeEach(() => { resetCaptured(); globalThis.game.user = {}; });
+
+const NOW = 1000;
+const ch = (t, b = Math.floor(t / 10)) => ({ total: t, bonus: b });
+const ritualist = (over = {}) => ({ uuid: "Actor.rit", name: "Колдун", type: "character", items: [],
+  system: { characteristics: { wp: ch(50), inf: ch(40), int: ch(40) }, skills: {}, groupSkills: {} }, ...over });
+const demon = ({ name = "Кровопускатель", wp = 40, inf = 20, rank = "lesser", flags = {}, type = "daemon" } = {}) => ({
+  uuid: `Actor.${name}`, name, type, system: { rank, characteristics: { wp: ch(wp), inf: ch(inf) } },
+  getFlag: (_s, k) => flags[k], update: async () => {}
+});
+const recorder = () => { const calls = []; const fn = async (target, data) => calls.push({ target: target.name, data }); fn.calls = calls; return fn; };
+
+describe("правила Владычества", () => {
+  it("Герольд и выше с Inf выше ритуалиста — автопровал; низший или с меньшим Inf — нет", () => {
+    expect(dominionAutoFail(ritualist(), demon({ rank: "herald", inf: 55 }))).toBe(true);
+    expect(dominionAutoFail(ritualist(), demon({ rank: "herald", inf: 35 }))).toBe(false);
+    expect(dominionAutoFail(ritualist(), demon({ rank: "lesser", inf: 90 }))).toBe(false);
+  });
+  it("блок после поражения действует до срока, по ключу ритуалиста без точек", () => {
+    const d = demon({ flags: { dominionBlock: { [blockKey("Actor.rit")]: NOW + 50 } } });
+    expect(blockKey("Actor.rit")).toBe("Actor_rit");
+    expect(dominionBlockedUntil(ritualist(), d, NOW)).toBe(NOW + 50);
+    expect(dominionBlockedUntil(ritualist(), d, NOW + 60)).toBe(0);
+  });
+  it("чужое действующее Владычество — Преимущество и +10×Успехи; своё — нет", () => {
+    const flags = { dominionMaster: "Actor.other", dominionMasterName: "Соперник", dominionUntil: NOW + 10, dominionDeg: 3 };
+    expect(foreignDominionBonus(ritualist(), demon({ flags }), NOW)).toEqual({ advantage: true, bonus: 30, masterName: "Соперник" });
+    expect(foreignDominionBonus(ritualist({ uuid: "Actor.other" }), demon({ flags }), NOW)).toBeNull();
+    expect(foreignDominionBonus(ritualist(), demon({ flags }), NOW + 20)).toBeNull();
+  });
+  it("массовое: −5 за низшего после первого, −10 за высшего зверя, −25 за колесницу", () => {
+    expect(massDominionPenalty([demon()])).toBe(0);
+    expect(massDominionPenalty([demon(), demon(), demon()])).toBe(10);
+    expect(massDominionPenalty([demon({ rank: "greaterBeast" }), demon({ rank: "greaterBeast" })])).toBe(10);
+    expect(massDominionPenalty([demon(), demon({ type: "vehicle", name: "Колесница" })])).toBe(5);
+  });
+  it("бюджет призыва", () => {
+    expect(summonBudgetKind({ name: VILEST_RITUAL })).toBe("vilest");
+    expect(summonBudgetKind({ name: "Ритуал" })).toBe("");
+    expect(summonedCount("vilest", 3, demon())).toBe(3);
+    expect(summonedCount("host", 5, demon())).toBe(5);
+    expect(summonedCount("host", 5, demon({ rank: "greaterBeast" }))).toBe(2);
+    expect(summonedCount("host", 9, demon({ type: "vehicle", name: "Колесница" }))).toBe(1);
+    expect(summonedCount("", 7, demon())).toBe(1);
+  });
+});
+
+describe("встречный тест (rollDemonicDominion)", () => {
+  it("победа ритуалиста — подчинение на W.b ритуалиста дней (W.b 5)", async () => {
+    captured.dice = [10, 90]; // ритуалист 10 vs W 50 — 5 Успехов; демон 90 vs 40 — провал
+    const write = recorder();
+    const res = await rollDemonicDominion(ritualist(), [demon()], { now: NOW, writeFn: write });
+    expect(res.results[0].outcome).toBe("win");
+    expect(write.calls[0].data).toMatchObject({
+      "flags.warhammer-dbc.dominionMaster": "Actor.rit", "flags.warhammer-dbc.dominionUntil": NOW + 5 * DAY_SECONDS,
+      "flags.warhammer-dbc.dominionDeg": 5 });
+    expect(captured.chat.at(-1).content).toContain("подчинён");
+  });
+  it("победа демона — блок на W.b+Inf.b демона дней (4+2)", async () => {
+    captured.dice = [95, 10];
+    const write = recorder();
+    await rollDemonicDominion(ritualist(), [demon()], { now: NOW, writeFn: write });
+    expect(write.calls[0].data).toEqual({ "flags.warhammer-dbc.dominionBlock.Actor_rit": NOW + 6 * DAY_SECONDS });
+  });
+  it("модификаторы призыва идут в Порог: +20 к W 50 → 70", async () => {
+    captured.dice = [65, 90];
+    const res = await rollDemonicDominion(ritualist(), [demon()], { now: NOW, writeFn: recorder(), mods: [{ label: "Модификаторы призыва", val: 20 }] });
+    expect(res.threshold).toBe(70);
+    expect(res.results[0].outcome).toBe("win");
+  });
+  it("Герольд с большим Inf — без броска, автопровал; заблокированный — без броска", async () => {
+    captured.dice = [];
+    const blocked = demon({ name: "Блок", flags: { dominionBlock: { Actor_rit: NOW + 99 } } });
+    const res = await rollDemonicDominion(ritualist(), [demon({ rank: "herald", inf: 60 }), blocked], { now: NOW, writeFn: recorder() });
+    expect(res.results.map(r => r.outcome)).toEqual(["autofail", "blocked"]);
+    expect(captured.rolls).toEqual([]);
+  });
+  it("чужой подчинённый бросает дважды и берёт лучший, с +10×Успехи", async () => {
+    const flags = { dominionMaster: "Actor.other", dominionMasterName: "Соперник", dominionUntil: NOW + 10, dominionDeg: 2 };
+    captured.dice = [30, 95, 55]; // ритуалист 30 vs 50; демон 95/55 vs 60 → берёт 55
+    const res = await rollDemonicDominion(ritualist(), [demon({ flags })], { now: NOW, writeFn: recorder() });
+    expect(res.results[0]).toMatchObject({ threshold: 60, rv: 55 });
+  });
+  it("массовое: один бросок ритуалиста с −5, у каждого демона свой", async () => {
+    captured.dice = [10, 90, 90];
+    const res = await rollDemonicDominion(ritualist(), [demon({ name: "А" }), demon({ name: "Б" })], { now: NOW, writeFn: recorder() });
+    expect(res.threshold).toBe(45);
+    expect(res.results.map(r => r.outcome)).toEqual(["win", "win"]);
+  });
+});
+
+describe("ритуал: Владычество без предмета и кнопка после Призыва", () => {
+  const baseR = over => ({ name: "Тест", type: "summon", skillValue: "", testChar: "int", gmMod: 0,
+    assistants: 0, assistBonus: 10, summon: {}, curseFam: "close", curseSymp: {},
+    numerology: {}, numMod: 0, psyker: false, psykerBonus: 0, aversionPerFail: 5, ...over });
+
+  it("строки Порога → модификаторы Владычества без навыка, сложности и −Inf демона", () => {
+    expect(dominionModsFromRows([
+      { label: "Навык", val: 40, primary: true }, { label: "Сложность ритуала", val: -20 },
+      { label: "Модификаторы призыва", val: 30 }, { label: "−Inf демона (Х)", val: -30 }, { label: "Псайкер (+2×PR)", val: 6 }
+    ])).toEqual([{ label: "Модификаторы призыва", val: 30 }, { label: "Псайкер (+2×PR)", val: 6 }]);
+  });
+
+  it("тип «Владычество» без предмета и с отмеченным демоном — встречный W vs W, не тест навыка", async () => {
+    captured.dice = [10, 90];
+    const res = await castRitual(baseR({ type: "dominion" }), ritualist(), { dominionDemonsFn: () => [demon()] });
+    expect(res.dominion[0].outcome).toBe("win");
+    expect(captured.chat.at(-1).content).toContain("Сила Воли (W)");
+  });
+
+  it("успех Призыва: кнопка Владычества, дестабилизация у Истинной Формы, бюджет Презреннейших", async () => {
+    captured.dice = [1];
+    const calls = [];
+    const spawnDemonFn = async (...a) => calls.push(a);
+    const item = { id: "r1", name: VILEST_RITUAL, getFlag: () => undefined, system: {} };
+    await castRitual(baseR({ gmMod: 50, demonName: "Кровопускатель" }), ritualist(), { item, spawnDemonFn });
+    expect(calls[0][2]).toMatchObject({ startDestabilize: true, budget: "vilest" });
+    expect(captured.chat.at(-1).content).toContain("wh-dominion-btn");
+  });
+});
