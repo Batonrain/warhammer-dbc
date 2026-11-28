@@ -20,7 +20,7 @@ import { isFatedElite, fatedEliteCost, eliteTakenForPrice, FATED_DISCOUNT } from
 import { hasEliteDiscount, consumeEliteDiscount, TRAINING_ELITE_DISCOUNT_FLAG } from "../rules/training.mjs";
 import { isAstartes } from "../rules/legacy-weapon.mjs";
 import { esc } from "../helpers/utils.mjs";
-import { grantEliteGear } from "./gear-grant.mjs";
+import { grantEliteGear, START_ONLY_RE } from "./gear-grant.mjs";
 import { cultureEliteDiscount } from "../rules/legion-culture.mjs";
 
 /**
@@ -63,6 +63,27 @@ export function eliteCostFor(actor, doc) {
   }
   return { cost: base, taken, fated: false, culture: !!culture,
            note: [eliteCostNote(taken), cultureNote].filter(Boolean).join("; ") };
+}
+
+/** Есть ли у архетипа снаряжение «только при старте» (текст или запись Конструктора startOnly). */
+export function hasStartOnlyGear(doc) {
+  if (START_ONLY_RE.test(String(doc?.system?.gear ?? ""))) return true;
+  const groups = doc?.flags?.["warhammer-dbc"]?.mechanics ?? [];
+  return groups.some(g => (g?.entries ?? []).some(e => e?.kind === "equipment" && e.startOnly));
+}
+
+/** «Персонаж начинает игру с этим Архетипом?» — true/false; null — окно закрыли. */
+async function askStartsWithArchetype(doc) {
+  const res = await foundry.applications.api.DialogV2.wait({
+    window: { title: doc.name },
+    content: `<p>Часть снаряжения «${esc(doc.name)}» книга выдаёт только при старте с Архетипом.</p><p>Персонаж начинает игру с этим Архетипом?</p>`,
+    buttons: [
+      { action: "yes", label: "Да, со старта", default: true, callback: () => true },
+      { action: "no", label: "Нет, берёт позже", callback: () => false }
+    ],
+    rejectClose: false
+  });
+  return res === true ? true : res === false ? false : null;
 }
 
 /**
@@ -123,10 +144,21 @@ export async function buyEliteArchetype(actor, doc) {
     if (!ok) return null;
   }
 
+  // Снаряжение «только при старте с Архетипом» (core-13 п.3, вопрос 34 —
+  // Сергей: «спрашивать»): Чемпион-Терминатор (броня Мк I–IV), Моритат (Power
+  // Pack). Закрыли окно — покупка отменена, опыт не списан.
+  let startDeclined = false;
+  if (hasStartOnlyGear(doc)) {
+    const starts = await askStartsWithArchetype(doc);
+    if (starts === null) return null;
+    startDeclined = !starts;
+  }
+
   const data = doc.toObject();
   delete data._id;
   data.system = data.system || {};
   data.system.paidCost = cost;
+  if (startDeclined) foundry.utils.setProperty(data, "flags.warhammer-dbc.startGearDeclined", true);
 
   const [item] = await actor.createEmbeddedDocuments("Item", [data]);
 
@@ -166,7 +198,7 @@ export async function buyEliteArchetype(actor, doc) {
   // Снаряжение архетипа — часть стартового (стр. 24): что найдётся в
   // компендиумах по имени, ложится на лист, остальное — шёпотом ГМу. Сбой
   // выдачи не отменяет уже оплаченную покупку.
-  try { await grantEliteGear(actor, doc); }
+  try { await grantEliteGear(actor, doc, { startDeclined }); }
   catch (err) { console.error("Warhammer DBC | снаряжение Элитного Архетипа не выдано", err); }
 
   return item;

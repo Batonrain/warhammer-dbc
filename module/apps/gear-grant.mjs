@@ -119,9 +119,14 @@ export function gearObjects(doc, { quality = null, legion = false, runic = false
  *   manual — всё, что выдать само нельзя (выбор «или», категория, правило,
  *   ненайденное имя): строка для ГМа.
  */
-export function planEliteGear(text, { find, owned = new Set(), covered = new Set(), coverNonNamed = false } = {}) {
+/** Пометка книги «только при старте с Архетипом» (core-13 п.3, вопрос 34). */
+export const START_ONLY_RE = /только\s+при\s+старте/i;
+
+export function planEliteGear(text, { find, owned = new Set(), covered = new Set(), coverNonNamed = false, startDeclined = false } = {}) {
   const grant = [], skipped = [], manual = [];
-  const entries = String(text ?? "").trim() ? splitGearTopLevel(String(text)) : [];
+  let entries = String(text ?? "").trim() ? splitGearTopLevel(String(text)) : [];
+  // Не начинает игру с Архетипом — снаряжение «только при старте» не выдаётся.
+  if (startDeclined) entries = entries.filter(e => !START_ONLY_RE.test(e));
   for (const entry of entries) {
     // Выбор между предметами — игрок решает сам, Обозреватель здесь не открываем.
     if (gearChoiceOptions(entry).length > 1) {
@@ -197,7 +202,7 @@ function isCoveredByMechanics(key, covered) {
  * @param {Item}  doc    документ архетипа из компендиума (там лежит system.gear)
  * @returns {Promise<{granted: string[], manual: string[]}>}
  */
-export async function grantEliteGear(actor, doc) {
+export async function grantEliteGear(actor, doc, opts = {}) {
   const text = String(doc?.system?.gear ?? "").trim();
   if (!actor || !text) return { granted: [], manual: [] };
   // Механика архетипа уже выдаёт своё снаряжение — второй раз по тексту не даём,
@@ -211,7 +216,8 @@ export async function grantEliteGear(actor, doc) {
     const k = normName(part.trim()); if (k) owned.add(k);
   }
   const plan = planEliteGear(text, {
-    find: spec => findGearNamed(spec, index), owned, covered: cov.names, coverNonNamed: cov.anyChoice
+    find: spec => findGearNamed(spec, index), owned, covered: cov.names, coverNonNamed: cov.anyChoice,
+    startDeclined: !!opts.startDeclined
   });
 
   const granted = [];

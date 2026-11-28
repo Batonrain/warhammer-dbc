@@ -2322,6 +2322,8 @@ export async function applyMechEntry(actor, entry, sourceItem, fromChoice = fals
   }
 
   if (entry.kind === "equipment") {
+    // «только при старте с Архетипом» (core-13 п.3): персонаж берёт Архетип позже.
+    if (entry.startOnly && sourceItem?.getFlag?.(FLAG, "startGearDeclined")) return;
     let uuid = entry.equipSourceUuid;
     if (entry.equipMode === "choice") {
       // Живой выбор в момент выдачи — Обозреватель компендиумов, сужен фильтрами
