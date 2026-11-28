@@ -1,6 +1,7 @@
 console.log("Warhammer DBC | Загрузка системы...");
 
 import { getCriticalEffect }          from "./critical-tables.mjs";
+import { bluntedCorruption } from "./module/rules/blunted.mjs";
 import { releaseFatigueLockFields } from "./module/rules/fatigue-locks.mjs";
 // Источник правил «Адъютант» регистрирует себя сам при загрузке — он
 // единственный, кого rules/sources.mjs не импортирует (цикл импортов,
@@ -3225,6 +3226,12 @@ Hooks.on("preUpdateActor", (doc, changes) => {
     foundry.utils.setProperty(changes, "system.corruption.value", keep);
     ui.notifications?.info(`${doc.name}: в Пустоте Парии Порча не прибавляется.`);
     return;
+  }
+  // Затупленный (X) (core-12-m п.9): «При получении Порчи уменьшает её на X».
+  const blunted = bluntedCorruption(doc, doc.system?.corruption?.value, newCor);
+  if (blunted !== newCor) {
+    foundry.utils.setProperty(changes, "system.corruption.value", blunted);
+    ui.notifications?.info(`${doc.name}: Затупленный — Порча меньше на ${newCor - blunted}.`);
   }
   // Рубрикант (rules/rubricae.mjs): «не получает Порчу» — прирост отменяется, снижение проходит.
   if (!hasAbility(doc, CORRUPTION_IMMUNE_CAP, RUBRICAE, "trait")) return;

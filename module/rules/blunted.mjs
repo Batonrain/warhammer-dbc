@@ -22,9 +22,19 @@
 
 import { itemHasName, hasWarpSightNow } from "./predicates.mjs";
 
+/**
+ * «Не может иметь Трейты Daemonic, Psyber, Psyker, Soul-Bound или Warp
+ * Instability» (core-12-m п.9): при таком Трейте Затупленность не действует.
+ */
+export const BLUNTED_FORBIDDEN_TRAITS = ["Daemonic", "Psyber", "Psyker", "Soul-Bound", "Warp Instability"];
+export function bluntedSuppressed(actor) {
+  return [...(actor?.items ?? [])].some(i => i?.type === "trait"
+    && BLUNTED_FORBIDDEN_TRAITS.some(n => itemHasName(i, n)));
+}
+
 /** Рейтинг X Затупленного у актора, либо null — Черты нет и поле не активно. */
 export function bluntedRating(actor) {
-  if (!actor) return null;
+  if (!actor || bluntedSuppressed(actor)) return null;
   let found = false;
   let best = 0;
   for (const i of actor.items ?? []) {
@@ -38,6 +48,18 @@ export function bluntedRating(actor) {
     best = Math.max(best, Number(field) || 0);
   }
   return found ? best : null;
+}
+
+/**
+ * Порча с Затупленностью (core-12-m п.9): «При получении Порчи уменьшает её
+ * на X» — каждое начисление, не ниже прежнего значения. Снижение не трогает.
+ * @returns {number} что записать вместо next
+ */
+export function bluntedCorruption(actor, cur, next) {
+  const x = bluntedRating(actor);
+  const c = Number(cur) || 0, n = Number(next) || 0;
+  if (!x || n <= c) return n;
+  return Math.max(c, n - x);
 }
 
 /**
