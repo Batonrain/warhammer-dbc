@@ -1865,7 +1865,10 @@ export async function executePsychotest(actor, item, opts) {
   const signatureRerollable = !opts.reroll && !opts.onResult && isSignaturePower(actor, item);
   const manifestCard = await postTestCard(actor, {
     icon: rollIcon("spark","#c98bff"), title: esc(item.name),
-    threshold: rollStatLine({
+    // Энунциация (core-9): теста нет — вместо плашки «Бросок / Порог» строка фразы.
+    threshold: opts.enunciation
+      ? `<div class="roll-threshold">Энунциация — без теста: <b>${deg}</b> ${_degWord(deg)}, эPR <b>${ePR}</b></div>`
+      : rollStatLine({
       label: charAbbr, base: charVal,
       parts: [
         `5×${eprTest}`,
@@ -1893,7 +1896,7 @@ export async function executePsychotest(actor, item, opts) {
       ...talentLines
     ],
     outcome: outcomeHtml(success, success
-      ? `Манифестация удалась — ${deg} ${_degWord(deg)}`
+      ? `${opts.enunciation ? "Энунциация произнесена" : "Манифестация удалась"} — ${deg} ${_degWord(deg)}`
       : `Психотест провален — ${deg} ${_degWord(deg)}`),
     sections: [mentalRageSection, bluntedSection, resistSection, bladeShieldSection, damageSection, charDamageSection,
                attackPropsSection, signatureFreeHtml(actor, item, { success, rerollable: signatureRerollable, freeSpent: !!opts.signatureFreeSpent }), phenSection, warpShockSection,
