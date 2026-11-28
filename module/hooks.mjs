@@ -3237,7 +3237,8 @@ export function registerHooks() {
         if (!actor.isOwner) return ui.notifications.warn("Нанести урон может владелец цели (или ГМ).");
         const apply = () => applyCharDamageButton(actor, {
           keys: String(ds.keys || "").split(",").filter(Boolean), formula: ds.formula || "",
-          amount: ds.amount === "" ? null : Number(ds.amount), permanent: ds.permanent === "1", source: ds.source || ""
+          amount: ds.amount === "" ? null : Number(ds.amount), permanent: ds.permanent === "1", source: ds.source || "",
+          untilHours: Number(ds.untilHours) || 0, lock: ds.lock || ""
         });
         if (!danceAttackerUuid) { el.disabled = true; return apply(); }
         // Танец Боли: один урон с карточки (флаг сообщения), метка «раз в Ход» — атакующему,
