@@ -41,7 +41,7 @@ import { syncItemEffectsDisabled } from "../../apps/effects.mjs";
 import { autoModsTotal, autoTestMods } from "../../rules/roll-mods.mjs";
 import { nailsForcePeril } from "../../rules/khorne-berserker.mjs";
 import { resolveTest } from "../../rules/resolve-test.mjs";
-import { getPsychicVessel } from "../../rules/psychic-vessel.mjs";
+import { getPsychicVessel, familiarPathBlock } from "../../rules/psychic-vessel.mjs";
 import { manifestEprFlags, safeModeEpr, CHILD_OF_THE_WARP_PUSH_BONUS, disciplineEprBonus } from "../../rules/psyker.mjs";
 import { techniqueFocusFor, TECHNIQUE_FOCUS_TEST_BONUS, TECHNIQUE_FOCUS_PHEN_MOD,
          psychicSpiteApplies, hasPsychicSpite, normalizeSpiteChoice, PSYCHIC_SPITE_BONUS,
@@ -841,6 +841,15 @@ export async function executePsychotest(actor, item, opts) {
   // psychic-vessel.mjs: Spirit Talk на время захвата, либо связанный
   // фамильяр), заметка называет его по имени вместо общей формулировки.
   const vessel   = PATH === PSY_PATHS.familiar ? getPsychicVessel(actor) : null;
+  // Путь «Псайбер-Фамильяр» (книга стр. 291, core-5 п.8): фамильяр не дальше W м, не для «сам».
+  if (PATH === PSY_PATHS.familiar && !opts.reroll) {
+    const vDoc = vessel?.uuid ? (globalThis.fromUuidSync?.(vessel.uuid) ?? null) : null;
+    const vActor = vDoc?.actor ?? vDoc;
+    const ta = actor.getActiveTokens?.(false)?.[0], tb = vActor?.getActiveTokens?.(false)?.[0];
+    const distM = ta && tb ? (measureTokens(ta, tb)?.edgeM ?? null) : null;
+    const why = familiarPathBlock({ range: sys.range, distM, wTotal: actor.system.characteristics?.wp?.total, hasVessel: !!vessel });
+    if (why) { ui.notifications.warn(`⚠️ Путь «Псайбер-Фамильяр»: ${why}.`); return; }
+  }
   // Одарённый Варпом (rules/warp-gifted.mjs): Характеристику теста назначает окно Черты (W или другая по решению ГМа).
   const cast     = resolvePsyCastAttr(actor, opts.castChar ? { ...sys, testChar: opts.castChar } : sys);
   const charVal  = cast.val;

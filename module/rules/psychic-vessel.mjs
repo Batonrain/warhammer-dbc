@@ -48,3 +48,18 @@ export async function clearPsychicVessel(psykerActor) {
   if (!psykerActor) return;
   await psykerActor.unsetFlag("warhammer-dbc", FLAG);
 }
+
+/**
+ * Путь «Псайбер-Фамильяр» (книга стр. 291, core-5 п.8): «Если фамильяр
+ * находится не более W м. от него, при манифестации любой психосилы, кроме
+ * силы с дальностью „сам“, псайкер может … выбрать исходной точкой психосилы
+ * фамильяра». Причина отказа или "" — можно. distM null — не измерить (нет
+ * токенов) или фамильяр не назначен носителем — не отказываем, сверяет стол.
+ */
+export function familiarPathBlock({ range = "", distM = null, wTotal = 0, hasVessel = false } = {}) {
+  if (/^\s*сам/i.test(String(range))) return "Путь не работает с дальностью «сам»";
+  // Фамильяр не назначен носителем (связывание — Псайбер-Связь и т.п.) — мерить нечего, не отказываем.
+  if (!hasVessel) return "";
+  if (distM != null && distM > (Number(wTotal) || 0)) return `фамильяр дальше W м (${Math.round(distM)} > ${Number(wTotal) || 0})`;
+  return "";
+}
