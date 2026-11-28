@@ -65,3 +65,20 @@ describe("Техночудеса: пак против профилей книг�
     expect(bookReq).toHaveLength(137);
   }, PACK_SCAN_TIMEOUT);
 });
+
+// core-7 п.2: каждое имя Железа находит предмет в паках — иначе чудо не
+// активировалось бы ни у кого (книжные сокращения — ALIASES в rules/tech-iron.mjs).
+import { parseIron } from "../../module/rules/tech-iron.mjs";
+import { itemHasName } from "../../module/rules/predicates.mjs";
+import { allPacksFiles, packFileText } from "../support/pack-docs.mjs";
+describe("Железо Техночудес находит предметы паков (core-7 п.2)", () => {
+  it("у каждого имени Железа есть имплант, оружие или снаряжение", () => {
+    const items = allPacksFiles().filter(f => !/[\\/]books[\\/]/.test(f)).map(f => { try { return JSON.parse(packFileText(f)); } catch { return null; } })
+      .filter(d => d?.name && ["implant", "weapon", "gear", "armour", "armor"].includes(d.type));
+    const missing = new Set();
+    for (const { doc } of packDocuments("tech-powers", "techPower"))
+      for (const req of parseIron(doc.system.iron))
+        if (req.any && !req.any.some(n => items.some(i => itemHasName(i, n)))) missing.add(req.label);
+    expect([...missing]).toEqual([]);
+  }, PACK_SCAN_TIMEOUT);
+});

@@ -266,10 +266,12 @@ describe("activateTechMiracle", () => {
   });
 
   it("качество Железа меняет порог и попадает в карточку", async () => {
+    // core-7 п.2: Железо ищется среди предметов актора по имени целиком
+    // (rules/tech-iron.mjs), Качество — у Технофокуса (ironFocus).
     const a = actor({
-      system: { techFocus: [{ name: "Печь Плоти / Flesh Furnace", quality: "best" }] }
+      items: [{ id: "ff", name: "Flesh Furnace / Печь Плоти", type: "implant", system: { quality: "best", ironFocus: true } }]
     });
-    const miracle = item({ system: { iron: "Печь", cognitionCost: 0, energyCost: 0, testSkill: "techUse" } });
+    const miracle = item({ system: { iron: "Flesh Furnace", cognitionCost: 0, energyCost: 0, testSkill: "techUse" } });
     captured.nextRoll = 60;
 
     await activateTechMiracle(a, miracle);

@@ -9,7 +9,7 @@ import { fatigueChangeFields, announceFatigueChange } from "./conditions.mjs";
 import { DAMAGE_TYPES } from "../../constants/items.mjs";
 import { rollIcon } from "../../constants/roll-icons.mjs";
 import { techIcon } from "../../constants/tech-icons.mjs";
-import { ironModForQuality, leastQuality } from "../../constants/implant-mechanics.mjs";
+import { checkIron, ironAdjustedInt } from "../../rules/tech-iron.mjs";
 import { _degWord, resolveCharFormula, esc } from "../../helpers/utils.mjs";
 import { syncItemEffectsDisabled } from "../../apps/effects.mjs";
 import { collectTestMods } from "../../rules/roll-mods.mjs";
@@ -205,32 +205,21 @@ export async function activateTechMiracle(actor, item) {
     return;
   }
 
-  // ── Железо (Технофокусы): наименее качественный из установленных ─────────
-  // Poor −10 / Good +5 / Best +10 к тесту и к I.b в формулах. Если требуемый
-  // имплант не установлен — Техночудо нельзя использовать.
+  // ── Железо (core-7 п.2, rules/tech-iron.mjs) ─────────────────────────────
+  // Любой предмет актора с нужным именем (решение 23); Качество — только у
+  // Технофокуса, наихудшее из найденного: Poor −10 / Good +5 / Best +10 к тесту
+  // и к I (I.b пересчитывается) в формулах. Нет Железа — нельзя использовать.
   const QLABEL = { poor: "Poor.Q", common: "Comm.Q", good: "Good.Q", best: "Best.Q" };
-  let ironMod = 0, ironLine = "", ironIbDelta = 0;
-  const ironReqRaw = String(sys.iron || "").trim();
-  if (ironReqRaw) {
-    const reqs    = ironReqRaw.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
-    const focus   = actor.system.techFocus || [];
-    const matched = [], missing = [];
-    for (const req of reqs) {
-      const rl  = req.toLowerCase();
-      const hit = focus.find(f => {
-        const fl = f.name.toLowerCase();
-        return fl.includes(rl) || fl.split("/").some(p => p.trim() && rl.includes(p.trim()));
-      });
-      if (hit) matched.push(hit); else missing.push(req);
-    }
-    if (missing.length) {
-      ui.notifications.warn(`Нет нужного Железа (Технофокуса): ${missing.join(", ")}. Техночудо нельзя использовать без него.`);
+  let ironMod = 0, ironLine = "";
+  if (String(sys.iron || "").trim()) {
+    const iron = checkIron(actor, sys.iron);
+    if (!iron.ok) {
+      ui.notifications.warn(`«${item.name}»: нет нужного Железа — ${iron.missing.join(", ")}. Без него Техночудо не работает.`);
       return;
     }
-    const worstQ = leastQuality(matched.map(m => m.quality)) || "common";
-    ironMod      = ironModForQuality(worstQ);
-    ironIbDelta  = Math.trunc(ironMod / 10); // best +1 I.b, poor −1, good/comm 0
-    ironLine     = `Железо (${matched.map(m => `${m.name.split("/")[0].trim()} ${QLABEL[m.quality]}`).join(", ")}) → тест ${ironMod >= 0 ? "+" : ""}${ironMod}`;
+    ironMod  = iron.mod;
+    ironLine = `Железо (${iron.matched.map(m => `${String(m.name).split("/")[0].trim()} ${QLABEL[m.quality] ?? ""}`).join(", ")})`
+      + (ironMod ? ` → тест ${ironMod >= 0 ? "+" : ""}${ironMod}, I ${ironMod >= 0 ? "+" : ""}${ironMod} в формулах` : "");
   }
 
   const skKey      = sys.testSkill || "techUse";
@@ -377,9 +366,10 @@ export async function activateTechMiracle(actor, item) {
   // Проверенное для техночудес не считались — только текстом в «Эффекте».
   // Качество Железа модифицирует I.b в формулах эффектов/дальности (best +1, poor −1).
   let chars = actor.system.characteristics;
-  if ((ironIbDelta || malagra.ib || malagra.i) && chars?.int) {
+  if ((ironMod || malagra.ib || malagra.i) && chars?.int) {
     chars = foundry.utils.deepClone(chars);
-    chars.int.bonus = (chars.int.bonus || 0) + ironIbDelta + malagra.ib;
+    chars.int = ironAdjustedInt(chars.int, ironMod);
+    chars.int.bonus = (chars.int.bonus || 0) + malagra.ib;
     chars.int.total = (chars.int.total || 0) + malagra.i;
   }
   // X основного типа — числом или формулой профиля («Императив (I.b×2)»).
