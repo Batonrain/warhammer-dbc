@@ -44,3 +44,19 @@ describe("siblingRunicWeaves", () => {
     expect(result.map(w => w.id).sort()).toEqual(["a", "b"]);
   });
 });
+
+import { owlFeatherBonus, RUNE_OWNER_FLAG } from "../../module/rules/runic-weave.mjs";
+
+describe("Совиное Перо: +15 псайкеру, чья руна в вязи, на силу с единственной целью — носителем", () => {
+  const owl = owner => ({ type: "runicWeave", flags: { "warhammer-dbc": { [RUNE_OWNER_FLAG]: owner,
+    mechanics: [{ entries: [{ kind: "capability", capabilityKey: "runicWeave.owlFeather" }] }] } } });
+  const wearer = items => ({ uuid: "Actor.w", items });
+  const has = (a, k) => (a.items ?? []).some(i => i.flags?.["warhammer-dbc"]?.mechanics?.[0]?.entries?.[0]?.capabilityKey === k);
+  const psy = { uuid: "Actor.psy" };
+  it("руна этого псайкера, цель одна — +15", () => expect(owlFeatherBonus(psy, [wearer([owl("Actor.psy")])], has)).toBe(15));
+  it("руна другого псайкера или пустая — 0", () => {
+    expect(owlFeatherBonus(psy, [wearer([owl("Actor.other")])], has)).toBe(0);
+    expect(owlFeatherBonus(psy, [wearer([owl("")])], has)).toBe(0);
+  });
+  it("целей две — 0", () => expect(owlFeatherBonus(psy, [wearer([owl("Actor.psy")]), wearer([])], has)).toBe(0));
+});

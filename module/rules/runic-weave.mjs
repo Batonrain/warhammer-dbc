@@ -163,3 +163,30 @@ export function fenrisApplies({ warpWeapon = false, psychicPower = false, psychi
   if (sanctified) return false;
   return !!(soulBurn || warpWeapon || (psychicPower && !psychicIndirect));
 }
+
+// ── Совиное Перо (стр. 433, core-9) ──────────────────────────────────────────
+// «Вязь включает личную руну псайкера… Псайкер получает бонус +15 при
+// манифестации психосил, чьей единственной целью является носитель вязи».
+// Чья руна — flags.warhammer-dbc.runeOwnerUuid на самой вязи (uuid актора-
+// псайкера; поле на листе вязи — роль UI). Пусто — бонуса нет никому.
+// «+30 Пси-чутью при определении сил на носителе» — не автоматизировано:
+// у теста Пси-чутья нет контекста «какую силу и на ком определяем».
+export const OWL_FEATHER_KEY = "runicWeave.owlFeather";
+export const OWL_FEATHER_BONUS = 15;
+export const RUNE_OWNER_FLAG = "runeOwnerUuid";
+
+/**
+ * Бонус Совиного Пера к психотесту: единственная цель несёт действующую вязь
+ * с руной этого псайкера.
+ * @param {{uuid:string}} caster
+ * @param {object[]} targets  акторы целей
+ * @param {(actor:object, key:string)=>boolean} has  есть ли у актора ключ Возможности
+ */
+export function owlFeatherBonus(caster, targets, has) {
+  const list = (targets ?? []).filter(Boolean);
+  if (list.length !== 1 || !caster?.uuid) return 0;
+  const [t] = list;
+  if (!has(t, OWL_FEATHER_KEY)) return 0;
+  const weave = weaveItemWithKey(t, OWL_FEATHER_KEY);
+  return weave?.flags?.[NS]?.[RUNE_OWNER_FLAG] === caster.uuid ? OWL_FEATHER_BONUS : 0;
+}

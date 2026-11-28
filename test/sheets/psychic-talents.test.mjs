@@ -460,3 +460,21 @@ describe("окно манифестации: число в предпросмо�
     expect(fromCard).toBe(fromWindow);
   });
 });
+
+describe("Совиное Перо (руническая вязь, core-9)", () => {
+  const owl = owner => ({ id: "owl", type: "runicWeave", name: "Совиное Перо", system: { installedOnType: "vehicle" },
+    flags: { "warhammer-dbc": { runeOwnerUuid: owner,
+      mechanics: [{ id: "g", operator: "AND", entries: [{ id: "e", kind: "capability", capabilityKey: "runicWeave.owlFeather", when: {} }] }] } } });
+  const target = items => ({ actor: { uuid: "Actor.w", name: "Носитель", type: "character", system: {}, items } });
+  it("единственная цель несёт вязь с руной этого псайкера — +15 к Порогу психотеста", async () => {
+    await cast(actor(), power(), opts(9, "normal"));
+    const base = shownThreshold();
+    globalThis.game.user = { targets: new Set([target([owl("Actor.actor-1")])]) };
+    await cast(actor(), power(), opts(9, "normal"));
+    expect(shownThreshold()).toBe(base + 15);
+    expect(chatText()).toContain("Совиное Перо");
+    globalThis.game.user = { targets: new Set([target([owl("Actor.other")])]) };
+    await cast(actor(), power(), opts(9, "normal"));
+    expect(shownThreshold()).toBe(base);
+  });
+});

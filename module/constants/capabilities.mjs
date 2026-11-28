@@ -7813,9 +7813,9 @@ export const CAPABILITIES = {
     reader: "module/sheets/tabs/death.mjs — doMiraculousSave/showDeathSaveDialog, corDie сужен до 1d5"
   },
   "runicWeave.owlFeather": {
-    label: "Несёт личную руну псайкера: +15 манифестации сил на носителя, +30 Пси-чутью на определение сил против носителя — нет условия «против носителя» в testMod-области power/skill, не автоматизировано",
+    label: "Несёт личную руну псайкера (flags.warhammer-dbc.runeOwnerUuid на вязи): +15 к психотесту силы, чья единственная цель — носитель. ЧАСТИЧНО: +30 Пси-чутью при определении сил на носителе — не автоматизировано (у теста Пси-чутья нет контекста цели)",
     source: "Руническая Вязь «Совиное Перо» (Core, стр. 433)",
-    reader: ""
+    reader: "module/rules/runic-weave.mjs::owlFeatherBonus ← module/sheets/tabs/psychic.mjs::executePsychotest и окно манифестации (core-9)"
   },
   "runicWeave.shieldOfRevulsion": {
     label: "−5 к штрафу W от демонического присутствия (ауры Daemonic Presence); складывается с Инфернальным Знакомством и другими щитами",

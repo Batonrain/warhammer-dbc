@@ -18,6 +18,7 @@ import { CHARACTERISTICS } from "../../constants/characteristics.mjs";
 import { SKILLS_DEF } from "../../constants/skills.mjs";
 import { DAMAGE_TYPES } from "../../constants/items.mjs";
 import { hasRuleFlag } from "../../rules/flags.mjs";
+import { owlFeatherBonus, OWL_FEATHER_BONUS } from "../../rules/runic-weave.mjs";
 import { isPossessedByParasite } from "../../rules/parasite-trait.mjs";
 import { isMentalActionBlocked, itemHasName } from "../../rules/predicates.mjs";
 import { rageBlocksMental } from "../../rules/rage.mjs";
@@ -426,6 +427,8 @@ export function showManifestDialog(actor, item, extraOpts = {}) {
   const techFocus = techniqueFocusFor(actor, item);
   const targetActors = [...(game.user?.targets ?? [])].map(t => t.actor ?? null);
   const spiteOk = psychicSpiteApplies(actor, targetActors);
+  // Совиное Перо (руническая вязь, core-9): +15, если единственная цель несёт вязь с руной псайкера.
+  const owlMod = owlFeatherBonus(actor, targetActors, hasRuleFlag);
   const whisper = hasWarpWhisper(actor);
   const conduit = hasWarpConduit(actor);
   // Быстрое Плетение (пачка I1): отдельный пул 2 ОД — строка окна есть только у носителя Таланта.
@@ -440,11 +443,12 @@ export function showManifestDialog(actor, item, extraOpts = {}) {
     return { text: `Действие силы (${PSY_ACTIONS[plan.action] ?? PSY_ACTIONS.half}) в бою стоит ${plan.cost} ОД (есть ${Number(actor.system.actionPoints?.value) || 0}).`, cover };
   };
   const psyMeta = { charVal, charAbbr, powerMod, natData, pathData, dynBonus, variantMods, isEldar, fatigue,
-                    runeBase, techFocus, apPreview, ...eprTalents,
+                    runeBase, techFocus, owlMod, apPreview, ...eprTalents,
                     // Паразитический Проводник и подобные: +эPR силам своей дисциплины.
                     discEpr: disciplineEprBonus(actor, item).bonus };
   const talentRows = [
     psyMeta.discEpr ? `<div class="pm-note">${esc(disciplineEprBonus(actor, item).labels.join(", "))} к эPR этой силы (дисциплина) — учтено.</div>` : "",
+    owlMod ? `<div class="pm-note">Совиное Перо: цель несёт вашу личную руну — +${OWL_FEATHER_BONUS} к психотесту — учтено.</div>` : "",
     techFocus ? `<div class="pm-note">Фокус Техники: +${TECHNIQUE_FOCUS_TEST_BONUS} к психотесту этой силы, ${TECHNIQUE_FOCUS_PHEN_MOD} к её Феноменам — учтено.</div>`
       : (hasTechniqueFocus(actor) ? `<div class="pm-note" style="opacity:.75;">Фокус Техники: выбранная сила записана в поле «Специализация» Таланта; для «${esc(item.name)}» не выбрана.</div>` : ""),
     spiteOk ? `
@@ -784,7 +788,7 @@ export function wirePsyManifestPreview(html, m) {
     });
     const thr = attackThreshold({
       base: m.charVal + 5 * ePRTest,
-      mods: [mod, ruleMod, pathTest, m.powerMod, varMod, m.fatigue, m.techFocus ? TECHNIQUE_FOCUS_TEST_BONUS : 0],
+      mods: [mod, ruleMod, pathTest, m.powerMod, varMod, m.fatigue, m.techFocus ? TECHNIQUE_FOCUS_TEST_BONUS : 0, m.owlMod || 0],
       halvePenalty: halveRule
     });
 
@@ -1193,9 +1197,12 @@ export async function executePsychotest(actor, item, opts) {
   // Фокус Техники — +10 на психотест выбранной силы (rules/psyker-talents.mjs);
   // эPR порога — с надбавкой Злобы «в психотесте» (eprTest), без Проводника.
   const tfMod = techFocus ? TECHNIQUE_FOCUS_TEST_BONUS : 0;
+  // Совиное Перо (руническая вязь, core-9): единственная цель несёт вязь с руной этого псайкера.
+  const owlMod = owlFeatherBonus(actor, spiteTargets, hasRuleFlag);
+  if (owlMod) talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;">Совиное Перо: цель несёт вашу личную руну — +${owlMod} к психотесту.</div>`);
   const threshold = attackThreshold({
     base: charVal + 5 * eprTest,
-    mods: [opts.modifier || 0, opts.ruleMod || 0, pathTestMod, powerMod, variantMod, fatigue, tfMod],
+    mods: [opts.modifier || 0, opts.ruleMod || 0, pathTestMod, powerMod, variantMod, fatigue, tfMod, owlMod],
     halvePenalty: !!opts.halveRulePenalty
   });
   // Списание действия (пачка I3): ОД/Реакция по плану, пул Быстрого Плетения (отдельный пул 2 ОД,
