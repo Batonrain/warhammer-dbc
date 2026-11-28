@@ -1809,6 +1809,38 @@ export class WarhammerCharacterSheet
       return this.actor.createEmbeddedDocuments("Item", [applyCannonFodderPick(src.toObject(), pick)]);
     }
 
+    // Изучение психосил (книга стр. 293, core-5 п.9): бPR, Фокус, Колдовство/Тауматургия/
+    // Демонология, Высшее Колдовство и божественные дисциплины — rules/psy-learn.mjs.
+    // ГМ с зажатым Shift кладёт силу без проверок (стартовые силы, NPC); перенос
+    // внутри своего листа — не изучение.
+    if (src?.type === "psychicPower" && this.actor.type === "character" && src.parent !== this.actor
+        && !(game.user?.isGM && event?.shiftKey)) {
+      const { psyLearnVerdict } = await import("../rules/psy-learn.mjs");
+      const { PSY_DISCIPLINES } = await import("../constants/disciplines.mjs");
+      const discLabel = PSY_DISCIPLINES[src.system?.discipline]?.label || src.system?.discipline || "";
+      const v = psyLearnVerdict(this.actor, src);
+      if (v.block) {
+        ui.notifications?.warn(`«${src.name}»: нельзя изучить — ${v.block}. (ГМ: Shift при переносе — без проверок.)`);
+        return;
+      }
+      if (v.needMentor) {
+        const ok = await foundry.applications.api.DialogV2.confirm({
+          window: { title: `Изучение: ${src.name}` },
+          content: `<p>Дисциплина «${esc(discLabel)}» не изучается Фокусом персонажа. По книге нужен наставник, владеющий этой силой, или литература.</p><p>Есть наставник или литература? (решает ГМ)</p>`,
+          rejectClose: false
+        });
+        if (!ok) return;
+      }
+      const created = await super._onDropItem(event, data);
+      if (v.corruption) {
+        const cor = Number(this.actor.system.corruption?.value) || 0;
+        await this.actor.update({ "system.corruption.value": Math.min(100, cor + v.corruption) });
+        await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this.actor }),
+          content: `<div class="wh-roll-result"><div class="roll-header">${esc(src.name)} — ${esc(this.actor.name)}</div><div class="roll-threshold">Изучено Колдовство: не-Хаосит — +${v.corruption} Порчи (${cor} → ${Math.min(100, cor + v.corruption)}).</div></div>` });
+      }
+      return created;
+    }
+
     return super._onDropItem(event, data);
   }
 

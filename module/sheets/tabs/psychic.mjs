@@ -1598,6 +1598,13 @@ export async function executePsychotest(actor, item, opts) {
   } else if (phenomena) {
     warpShockSection = `<div class="roll-threshold" style="font-size:0.82em;color:#5a4a30;">Варп-Шок: псайкер-Хаосит Порчи за свой Феномен не получает.</div>`;
   }
+  // Колдовство (книга стр. 293, core-5 п.9): «Псайкеры не-Хаоситы получают 1 Порчи … при каждой
+  // ее успешной манифестации». Складывается с Порчей Варп-Шока этой же карточки.
+  if (success && sys.discipline === "sorcery" && actor.system?.alignment !== "heretic" && !opts.reroll) {
+    const base = actorUpdates["system.corruption.value"] ?? (actor.system.corruption?.value || 0);
+    actorUpdates["system.corruption.value"] = Math.min(100, base + 1);
+    warpShockSection += `<div class="roll-threshold" style="font-size:0.85em;color:#a33;">Колдовство: не-Хаосит — <b>+1 Порчи</b> за успешную манифестацию.</div>`;
+  }
 
   // ── Тест Сопротивления ЦЕЛИ (wdbc-5vf4) ────────────────────────────────────
   // Книжный формат «Психотест X vs Y+N» — при успешной манифестации цель

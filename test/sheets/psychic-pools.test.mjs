@@ -1062,6 +1062,20 @@ describe("Телесная Конверсия (core-5 п.3, книга стр. 2
   });
 });
 
+describe("Колдовство: не-Хаосит +1 Порчи за успешную манифестацию (core-5 п.9, стр. 293)", () => {
+  it("лоялист — +1, Хаосит — нет, провал — нет", async () => {
+    const loyal = actor([], { cor: 10 }); loyal.system.alignment = "loyal";
+    await cast(loyal, power({ discipline: "sorcery" }), opts(3, "normal"), [30, 20]);
+    expect(loyal.system.corruption.value).toBe(11);
+    const heretic = actor([], { cor: 10 }); heretic.system.alignment = "heretic";
+    await cast(heretic, power({ discipline: "sorcery" }), opts(3, "normal"), [30, 20]);
+    expect(heretic.system.corruption.value).toBe(10);
+    const failed = actor([], { cor: 10 }); failed.system.alignment = "loyal";
+    await cast(failed, power({ discipline: "sorcery" }), opts(3, "normal"), [95, 20]);
+    expect(failed.system.corruption.value).toBe(10);
+  });
+});
+
 describe("+10 к Феноменам при поддержании (core-5 п.4)", () => {
   const other = (on, extraFlags = {}) => {
     const it = power({ isSustained: on }, "Щит / Shield");
