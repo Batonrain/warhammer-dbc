@@ -526,6 +526,8 @@ const TYPES = {
       // не производная от неё (Concentration/Концентрация: PR×1м/PR×5м).
       sustainRange: "",
       sustainable: false, sustainCost: 1, sustainAction: "free",
+      // Тип «Цикл (X)» (core-5 п.7в, rules/psy-cycle.mjs): 0 — Типа нет.
+      cycle: 0,
       // wdbc-5kd: penetration — формула строкой (как damage), не число:
       // «Разрушение» Pen=PR, «Сверхъестественный Шторм» Pen=PR×3.
       damage: "", damageType: "energy", damageSubtype: "", penetration: "0", xFormula: "", vortexPersistent: false, weaponProps: [],

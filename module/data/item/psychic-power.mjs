@@ -79,6 +79,9 @@ export class PsychicPowerData extends foundry.abstract.TypeDataModel {
       sustainRange:  new StringField({ initial: "", label: "Дальность поддержания (П)" }),
       sustainable:   new BooleanField({ initial: false, label: "Поддерживаемая" }),
       sustainCost:   num(1, "Стоимость поддержания"),
+      // Тип «Цикл (X)» (книга стр. 289): при эPR каста ≥ X поддержание не стоит тPR,
+      // не больше ½I.b▲ таких сил (rules/psy-cycle.mjs). 0 — у силы этого Типа нет.
+      cycle:         num(0, "Цикл (X)"),
       sustainAction: new StringField({ initial: "free", label: "Действие поддержания" }),
       damage:        new StringField({ initial: "", label: "Урон" }),
       damageType:    new StringField({ initial: "energy", label: "Тип урона" }),

@@ -47,7 +47,8 @@
         "addProps": []
       }
     },
-    "bookSource": "DoomBC — Основная книга, ПСИХОСИЛЫ («Темная слава» стр. 301)"
+    "bookSource": "DoomBC — Основная книга, ПСИХОСИЛЫ («Темная слава» стр. 301)",
+    "cycle": 5
   },
   "_id": "YJl2PtRjosGvA7QJ",
   "effects": [],

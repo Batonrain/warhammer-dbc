@@ -47,7 +47,8 @@
         "addProps": []
       }
     },
-    "bookSource": "DoomBC — Основная книга, ПСИХОСИЛЫ («Амальгамы» стр. 305)"
+    "bookSource": "DoomBC — Основная книга, ПСИХОСИЛЫ («Амальгамы» стр. 305)",
+    "cycle": 5
   },
   "_id": "XONWRlej8wjLB9vi",
   "effects": [],

@@ -12,6 +12,7 @@
 //  пять структурных типов уже были вынесены, этот — самый крупный и последний).
 // ════════════════════════════════════════════════════════════════════════════
 
+import { cycleFreeCost } from "./psy-cycle.mjs";
 import { IMPROVEMENT_BONUS, IMPROVEMENTS, SKILL_RANKS } from "../constants/characteristics.mjs";
 import { AP_LOCATIONS } from "../constants/effect-keys.mjs";
 import { naturalMachineOverlap } from "./natural-machine-armour.mjs";
@@ -1231,6 +1232,8 @@ export function prepareCharacterDerived(actor, system) {
     if (sustainedCost > 0) sustainedCost = woundSustainSplit(actor).paid;
     // Зеркальная Душа (Архимаг): силы на копии души тPR не снижают.
     if (sustainedCost > 0) sustainedCost = Math.max(0, sustainedCost - mirrorSoulCost(actor));
+    // Цикл (X) (книга стр. 289, rules/psy-cycle.mjs): силы, поддержанные при эPR ≥ X, тPR не стоят.
+    if (sustainedCost > 0) sustainedCost = Math.max(0, sustainedCost - cycleFreeCost(actor));
     // Клинки Братства (Кенетаи): сила, разделённая с клинками союзников, держится как ещё одна сила.
     sustainedCost += brotherhoodSustainCost(actor);
     system.experience.spentTalents = autoTalentCost;

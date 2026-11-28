@@ -47,7 +47,8 @@
         "addProps": []
       }
     },
-    "bookSource": "DoomBC — Основная книга, ПСИХОСИЛЫ («Ограждение» стр. 296)"
+    "bookSource": "DoomBC — Основная книга, ПСИХОСИЛЫ («Ограждение» стр. 296)",
+    "cycle": 4
   },
   "_id": "qBQZLtUH43OdSoo3",
   "effects": [],
