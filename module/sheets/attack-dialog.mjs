@@ -523,6 +523,8 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
       || m.ruleId === "situational.passenger"
       // Скакун под меткой Драконьего Рыцаря: +3×Успехи на все Атаки (rules/dragon-knight.mjs)
       || m.ruleId === "situational.dragonKnight"
+      // Артиллерия (Ordnance): −30 к прочим атакам до начала своего Хода (rules/sources.mjs::ordnanceRecoil)
+      || m.ruleId === "weapon.ordnanceRecoil"
       // Элитные архетипы (#586): бонусы, у которых своего пути в Порог атаки нет —
       // Провидец Войны и Книга Битвы (Виткис), Бестиарий, Общее Сознание,
       // Непрерывный Натиск и Берсерк-Стрелок, Конкордакс, дары Герольда.

@@ -9,6 +9,8 @@ import { describe, it, expect } from "vitest";
 import "../../module/rules/sources.mjs";
 import { collectTestMods } from "../../module/rules/roll-mods.mjs";
 import { TURN_SCOPED_FLAGS } from "../../module/rules/turn-flags.mjs";
+import { resolveTest } from "../../module/rules/resolve-test.mjs";
+import { readFileSync } from "node:fs";
 
 const shooter = (flag) => ({
   type: "character", items: [], system: { characteristics: {} },
@@ -30,5 +32,19 @@ describe("Артиллерия: −30 к прочим атакам до нача
   });
   it("метка снимается в начале своего Хода", () => {
     expect(TURN_SCOPED_FLAGS.ordnanceFired).toBeTruthy();
+  });
+});
+
+// Живая проверка QA 28.11: окно атаки пропускает autoMods только из белого списка
+// (sheets/attack-dialog.mjs, ruleAutoModsHtml) — «weapon.ordnanceRecoil» туда не
+// входил, и −30 до Порога атаки не доезжал.
+describe("Артиллерия: штраф доходит до окна атаки", () => {
+  it("resolveTest кладёт −30 в autoMods атаки", () => {
+    const r = resolveTest({ actor: shooter(true), kind: "attack", char: "bs" });
+    expect(r.autoMods.find(m => m.ruleId === "weapon.ordnanceRecoil")?.value).toBe(-30);
+  });
+  it("белый список окна атаки содержит weapon.ordnanceRecoil", () => {
+    const src = readFileSync(new URL("../../module/sheets/attack-dialog.mjs", import.meta.url), "utf8");
+    expect(src).toMatch(/m.ruleId === "weapon.ordnanceRecoil"/);
   });
 });
