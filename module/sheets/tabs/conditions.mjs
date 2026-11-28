@@ -310,7 +310,7 @@ export function sleepHours(actor) {
 const REST_WINDOW_DRIFT = 5 * 60;
 let restWindow = null;   // {hours, end, actors: Set}
 
-async function advanceRestClock(hours, actor) {
+export async function advanceRestClock(hours, actor) {
   const time = globalThis.game?.time;
   if (globalThis.game?.user?.isGM && typeof time?.advance === "function") {
     const key = actor?.uuid ?? actor;
@@ -399,10 +399,20 @@ export async function fatiguePeriodRest(actor) {
   }, rollMode));
 }
 
-export async function fatigueSleep(actor) {
+/**
+ * Сон: снимает Усталость и будит. `full: false` — сон 6–7 ч (у Астартес 2 ч,
+ * core-11, «Недосыпание»): Усталость снимается так же, но урон в W от
+ * недосыпания остаётся запертым до полноценных 8 ч, а тест при пробуждении
+ * делает combat/vital-hazards.mjs::sleepWithHours.
+ * Любой такой сон закрывает потребность «Сон» (стадия 0, метка времени) —
+ * отметка ставится ДО сдвига Календаря, иначе часы посчитали бы проспанные
+ * часы бессонными.
+ * @param {{hours?: number, full?: boolean, quiet?: boolean}} [opts]
+ */
+export async function fatigueSleep(actor, { hours: sleptHours = null, full = true, quiet = false } = {}) {
   const current = actor.system.fatigue?.value ?? 0;
   const { threshold } = fatigueThreshold(actor);
-  const hours = sleepHours(actor);
+  const hours = Number(sleptHours) > 0 ? Number(sleptHours) : sleepHours(actor);
   // Жёсткая броня: последний уровень Усталости сон не снимает.
   const hardKeeps = current > 0 && wearsHardArmour(actor) ? 1 : 0;
 
@@ -412,17 +422,21 @@ export async function fatigueSleep(actor) {
   // Кроме обморока, который держит жара/холод (core-11): «не может прийти в
   // себя, пока не покинет жару».
   // Замок недосыпания (core-11) сон снимает целиком — выспался.
-  const sleepLock = storedFatigueLocks(actor).sleep ? releaseFatigueLockFields(actor, "sleep", worldNow()).patch : {};
+  // Урон в W от недосыпания (замок sleepW) лечится только полноценным сном.
+  const sleepLock = releaseFatigueLockFields(actor, full ? ["sleep", "sleepW"] : ["sleep"], worldNow()).patch;
   delete sleepLock["system.fatigue.value"];
+  const vitals = actor.system?.vitals ? { "system.vitals.sleep": 0, "system.vitals.lastSlept": worldNow() } : {};
   await actor.update({
     "system.fatigue.value": hardKeeps,
     "system.fatigue.max": threshold,
     ...sleepLock,
+    ...vitals,
     ...(faintHeldByLock(actor) ? {} : conditionRemoveFields("unconscious"))
   });
   if (actor.getFlag?.("warhammer-dbc", "slowFatigue")) await actor.unsetFlag?.("warhammer-dbc", "slowFatigue");
   if (actor.getFlag?.("warhammer-dbc", "slowFatigueParity")) await actor.unsetFlag?.("warhammer-dbc", "slowFatigueParity");
   const clockLine = await advanceRestClock(hours, actor);
+  if (quiet) return { current, hardKeeps, clockLine };
 
   const rollMode = game.settings.get("core", "rollMode");
   const lockedLeft = lockedFatigueExtra(actor);
@@ -434,7 +448,7 @@ export async function fatigueSleep(actor) {
   await ChatMessage.create(ChatMessage.applyRollMode({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="wh-roll-result">
-      <div class="roll-header">${rollIcon("spark","#4dffa6")}${esc(actor.name)} — Полноценный сон (${hours} ч.)</div>
+      <div class="roll-header">${rollIcon("spark","#4dffa6")}${esc(actor.name)} — ${full ? "Полноценный сон" : "Короткий сон"} (${hours} ч.)</div>
       <div class="roll-outcome">
         <span class="roll-success">${hardKeeps
           ? `Усталость снята до 1 (было: <b>${current}</b>): в Жёсткой броне последний уровень не снимается.`

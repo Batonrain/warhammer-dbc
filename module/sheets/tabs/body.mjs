@@ -47,7 +47,7 @@ export async function satisfyVital(actor, key) {
   // когда он основательно напьется/наестся» — напился, и Усталость стала
   // обычной; запертый ею урон в Характеристики снова восстанавливается.
   // Сон снимает свой замок целиком — выспался.
-  const { patch } = releaseFatigueLockFields(actor, key, now);
+  const { patch } = releaseFatigueLockFields(actor, key === "sleep" ? ["sleep", "sleepW"] : key, now);
   if (key === "sleep") delete patch["system.fatigue.value"];
   await actor.update({ ...update, ...patch });
 }

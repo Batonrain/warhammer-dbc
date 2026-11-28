@@ -38,6 +38,7 @@ import { haywireFieldClock } from "./bone-head.mjs";
 import { extraWoundDailyClock } from "../apps/naga-traits.mjs";
 import { charLossClockStep, actorRecoveryPolicy, charLossPortions, charLossPortionsStep } from "../rules/char-loss.mjs";
 import { serumHookClock } from "./replicant.mjs";
+import { vitalHazardsClock } from "./vital-hazards.mjs";
 import { limbRegenClock } from "./limb-regen.mjs";
 import { sceneRadiationClock } from "./radiation-scene.mjs";
 import { armourMongerClock } from "./armour-monger.mjs";
@@ -189,6 +190,11 @@ export const CONDITION_CLOCK_HANDLERS = [
   // Урон в Характеристики: 1 в час, блоки/замедления — записи charRecovery
   // (wdbc-x1nz.2.83, rules/char-loss.mjs). Молча — без карточки на каждый час.
   { id: "charLoss", run: charLossClock },
+  // Жажда, голод, недосыпание (core-11 п.1.1, «Опасности» стр. 483): каждые
+  // сутки сверх нормы — тест T, провал — урон в Характеристики, Усталость под
+  // замком (combat/vital-hazards.mjs). После charLoss — урон этого отрезка не
+  // должен тут же «восстановиться» тем же шагом.
+  { id: "vitalHazards", run: vitalHazardsClock },
   // Крючок Сывороток (Репликант): неделя без сыворотки — 1d5 урона в S и T
   // каждые 8 ч (combat/replicant.mjs). После charLoss: урон этого отрезка не
   // должен тут же «восстановиться» тем же шагом.

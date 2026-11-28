@@ -115,25 +115,29 @@ export function lockFatigueFields(actor, key, n = 1) {
  * порции урона в Характеристики снова восстанавливаются (отсчёт — с этого
  * момента, а не задним числом). Пустой патч — снимать нечего.
  * @param {object} actor
- * @param {string} key
+ * @param {string|string[]} keys источник или несколько разом (сон снимает и
+ *   «sleep», и «sleepW» — урон в W от недосыпания)
  * @param {number} [worldTime]
  * @returns {{patch: object, released: number, portions: number}}
  */
-export function releaseFatigueLockFields(actor, key, worldTime = 0) {
+export function releaseFatigueLockFields(actor, keys, worldTime = 0) {
+  const list0 = Array.isArray(keys) ? keys : [keys];
   const patch = {};
-  const released = storedFatigueLocks(actor)[key] || 0;
-  if (released) {
-    const value = int(actor?.system?.fatigue?.value);
-    patch["system.fatigue.value"] = value + released;
+  const stored = storedFatigueLocks(actor);
+  let released = 0;
+  for (const key of list0) {
+    if (!stored[key]) continue;
+    released += stored[key];
+    // Ноль, а не удаление ключа: storedFatigueLocks пропускает нули, а запись
+    // числа не зависит от синтаксиса удаления ключей ядра.
+    patch[`flags.${NS}.${FATIGUE_LOCK_FLAG}.${key}`] = 0;
   }
-  // Ноль, а не удаление ключа: storedFatigueLocks пропускает нули, а запись
-  // числа не зависит от синтаксиса удаления ключей ядра.
-  if (released) patch[`flags.${NS}.${FATIGUE_LOCK_FLAG}.${key}`] = 0;
+  if (released) patch["system.fatigue.value"] = int(actor?.system?.fatigue?.value) + released;
   let portions = 0;
   const list = Array.isArray(actor?.system?.charLossPortions) ? actor.system.charLossPortions : null;
-  if (list?.some(p => p?.lock === key)) {
+  if (list?.some(p => list0.includes(p?.lock))) {
     patch["system.charLossPortions"] = list.map(p => {
-      if (p?.lock !== key) return p;
+      if (!list0.includes(p?.lock)) return p;
       portions++;
       const { lock, ...rest } = p;
       const hours = Number(rest.hours) || 0;
