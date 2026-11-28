@@ -153,6 +153,39 @@ export const VESSEL_RESONANCE = [
 ];
 export const VESSEL_RESONANCE_GROUPS = ["Дизайн", "Легенда", "Особенность"];
 
+// «Бонусы одинаковой природы (например, бонусы от оборванных жизней) не
+// складываются, и используется только наибольший из них, в то время как бонусы
+// разной природы (например, Оружие Наследия и резонанс с Богом) складываются»
+// (стр. 429; core-8 п.3.3). Строки без природы — каждая сама по себе.
+export const RESONANCE_NATURE = {
+  qbest: "quality", qcommon: "quality", qpoor: "quality",
+  dedFriend: "dedication", dedEnemy: "dedication", dedEmperor: "dedication",
+  remainsFr: "remains", remainsEn: "remains",
+  legacyFriend: "legacy", legacyNeutral: "legacy", legacyEnemy: "legacy",
+  tensThousands: "lives", thousands: "lives", hundreds: "lives", underHundred: "lives", underTen: "lives", neverBlood: "lives",
+  killedLegend: "heroKill", killedGreat: "heroKill", killedRising: "heroKill",
+  dynastyGreat: "dynasty", dynasty: "dynasty",
+  resonFriend: "godResonance", resonEnemy: "godResonance",
+  hitech: "exotic", mechExotic: "exotic", exotic: "exotic", xeno: "exotic"
+};
+
+/**
+ * Итог резонанса сосуда: внутри одной природы — только наибольшее значение,
+ * разные природы складываются. isOn(key) — отмечена ли строка.
+ */
+export function vesselResonanceTotal(isOn) {
+  const byNature = new Map();
+  let total = 0;
+  for (const m of VESSEL_RESONANCE) {
+    if (!isOn(m.key)) continue;
+    const nat = RESONANCE_NATURE[m.key];
+    if (!nat) { total += m.value; continue; }
+    byNature.set(nat, Math.max(byNature.get(nat) ?? -Infinity, m.value));
+  }
+  for (const v of byNature.values()) total += v;
+  return total;
+}
+
 // Формулы Бесчестия демонов (стр. 432) — для оценки W.b/Inf при выборе демона.
 export const DEMON_INF_FORMULAS = [
   { key:"minor",   label:"Мелкие/Фантомы/Призраки",  inf:"0",       wb:0 },

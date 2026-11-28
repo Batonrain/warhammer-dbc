@@ -57,6 +57,8 @@ export function ammoIsFree(item, actor) {
   if (hasInfiniteMagazine(item)) return true;
   // Демоническое Вооружение: «Это оружие не тратит стандартные боеприпасы».
   if (isDaemonicArmament(item)) return true;
+  // Демоническое оружие (стр. 429, core-8 п.3.5): «Не тратит стандартные боеприпасы на стрельбу».
+  if (item?.system?.daemonWeapon?.bound) return true;
   // Без актора спрашивать возможность не у кого: Дар — свойство стрелка, а не
   // предмета (оружие в компендиуме или в боковой панели ничьё).
   if (!actor) return false;

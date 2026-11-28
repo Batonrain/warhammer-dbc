@@ -359,6 +359,11 @@ async function _applyHaywire(actor, rating, damage2 = "") {
   const cellNote = immune.length
     ? `<div class="dmg-tb-note">⛓ Ячейка Позора: ${immune.map(i => esc(i.name)).join(", ")} — иммунно к ЭМИ, работает как обычно.</div>`
     : "";
+  // Демоническое оружие «игнорирует эффекты Haywire» (стр. 429, core-8 п.3.5).
+  const daemonArms = [...(actor?.items ?? [])].filter(i => i.type === "weapon" && i.system?.daemonWeapon?.bound);
+  const daemonNote = daemonArms.length
+    ? `<div class="dmg-tb-note">⛧ Демоническое оружие: ${daemonArms.map(i => esc(i.name)).join(", ")} — ЭМИ на него не действует.</div>`
+    : "";
   // Фрейм Ассасина (Тех-Ассасин): «считает любой эффект Haywire на 4 меньше, чем
   // он есть, в отношении своей бионики и кибернетики» (rules/tech-assassin.mjs).
   const frameShield = assassinFrameHaywireReduction(actor);
@@ -368,7 +373,7 @@ async function _applyHaywire(actor, rating, damage2 = "") {
     const lowTier = low >= 1 ? HAYWIRE_TABLE.find(t => low <= t.max) : null;
     frameNote = `<div class="dmg-tb-note">🛡 Фрейм Ассасина: для его бионики и кибернетики мощность ${total}−${frameShield}=<b>${low}</b> → ${lowTier ? `<b>${lowTier.label}</b>` : "<b>без эффекта</b>"}.</div>`;
   }
-  return `<div class="dmg-tb-note">📡 ЭМИ${rating ? ` (радиус ${rating} м)` : ""}: 1d10=<b>${total}</b> → <b>${tier.label}</b>. ${text}</div>${frameNote}${boneHeadNote}${arkhanNote}${armourNote}${cellNote}`;
+  return `<div class="dmg-tb-note">📡 ЭМИ${rating ? ` (радиус ${rating} м)` : ""}: 1d10=<b>${total}</b> → <b>${tier.label}</b>. ${text}</div>${frameNote}${boneHeadNote}${arkhanNote}${armourNote}${cellNote}${daemonNote}`;
 }
 
 // ─── Маппинг места попадания → поле брони актора ──────────────────────────────

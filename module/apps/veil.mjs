@@ -26,10 +26,11 @@ import { VEIL_FACTORS, VEIL_EVENTS, WARP_GODS, warpGod, defaultVeil, veilTotal, 
   from "../constants/veil.mjs";
 import { RITUAL_TYPES, TEST_CHARS, RITUAL_SUMMON_MODS, CURSE_FAMILIARITY, CURSE_SYMPATHY,
          NUMEROLOGY, SUMMON_FORMS, buildRitualSkills, applyRitualItem } from "../constants/rituals.mjs";
-import { ritualThreshold, castRitual, psykerMaxBonus } from "./ritual-cast.mjs";
+import { ritualThreshold, castRitual, psykerMaxBonus, rollWarpAversion } from "./ritual-cast.mjs";
+import { phenFxHtml } from "../combat/psy-phen-fx.mjs";
 import { TAROT_DECK, SUITS, SUIT_HINTS, TAROT_SPREADS, TAROT_GUIDE,
          cardByN, cardTitle, cardSuitLine, cardImgSrc } from "../constants/tarot.mjs";
-import { DW_GODS, DW_GODS_MAP, DEMON_INF_FORMULAS, VESSEL_RESONANCE, VESSEL_RESONANCE_GROUPS,
+import { DW_GODS, DW_GODS_MAP, DEMON_INF_FORMULAS, VESSEL_RESONANCE, VESSEL_RESONANCE_GROUPS, vesselResonanceTotal,
          DEMON_WEAPON_COMMON, rollDemonProperty, propsFromRow, addFlatDamage } from "../constants/demon-weapon.mjs";
 import { MOUNT_POSSESSION_COMMON, mountRitualMods, rollMountProperty, possessionFlags }
   from "../constants/mount-possession.mjs";
@@ -554,11 +555,8 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
         pos: m.value > 0, active: !!(D.resonance[m.key] ?? auto[m.key])
       }))
     }));
-    let resonanceTotal = 0;
-    for (const m of VESSEL_RESONANCE) {
-      const on = (D.resonance[m.key] ?? auto[m.key]);
-      if (on) resonanceTotal += m.value;
-    }
+    // Одна природа — только наибольший бонус (core-8 п.3.3, стр. 429).
+    let resonanceTotal = vesselResonanceTotal(key => !!(D.resonance[key] ?? auto[key]));
     resonanceTotal += Number(D.ironwork || 0);  // −5..−30 доп. иконография → +резонанс
 
     // Ритуалист со сцены + его Навык (динамические знания: FL Демоны/Варп/Ересь).
@@ -646,7 +644,16 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     const rv = roll.total;
     const success = rv <= threshold;
     const dos = success ? (1 + Math.floor((threshold - rv) / 10)) : 0;
+    const fails = success ? 0 : (1 + Math.floor((rv - threshold) / 10));
     const godMeta = data.godMeta;
+    // Провал: Отвращение Варпа по-настоящему, +10 за каждый Провал после первого
+    // (core-8 п.3.4) — тем же кодом, что у ритуалов, с кнопками на Ритуалиста.
+    const aversion = success ? null : await rollWarpAversion({ failures: fails, perFail: 10, actor: ritualist });
+    // Цена успеха: «участники с Cor<75 получают +1d5+1 Порчи (до 75)» — кнопкой Ритуалисту.
+    const corBtn = (success && ritualist)
+      ? phenFxHtml([{ kind: "cor", who: "self", formula: "1d5+1", cap: 75, source: "Цена Ритуала Создания Демонического Оружия",
+          text: `☠ ${ritualist.name}: +1d5+1 Порчи (до 75)` }], ritualist.uuid)
+      : "";
 
     const vessel = data.isMountVessel ? "скакуна" : "оружие";
     let body = `<div class="wh-warp-card wv-defile-card" style="--gc:${godMeta.color}">
@@ -654,12 +661,12 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
       <div class="roll-outcome"><b>${rv}</b> vs Порог <b>${data.thresholdSigned}</b>${ruleMods.parts.map(p => ` ${p}`).join("")}${ruleMods.total ? ` = <b>${threshold}</b>` : ""} → ${success
         ? `<span class="roll-success">Успех (${dos} ст.)</span>` : `<span class="roll-failure">Провал</span>`}</div>`;
     if (success) {
-      body += `<div class="dc-line">Демон вселён в ${vessel}. Связывание установлено до <b>${Math.min(dos, Number(D.binding) || 0) || dos}</b> (≤ успехов).</div>
+      body += `<div class="dc-line">Демон вселён в ${vessel}. Связывание установлено до <b>${Math.min(dos, Math.max(0, Number(D.binding) || 0))}</b> (не больше Успехов).</div>
         <div class="dc-line">Нажмите «Осквернить» на панели, чтобы применить свойства.</div>`;
     } else {
-      body += `<div class="dc-line">Демон вырывается: Сосуд уничтожен, +5 ко всем Хар-кам демона и +2 Раны за каждый Провал Часов. Отвращение Варпа (+10 за каждый Провал после первого).</div>`;
+      body += `<div class="dc-line">Демон вырывается: Сосуд уничтожен, +5 ко всем Хар-кам демона и +2 Раны за каждый Провал Часов.</div>${aversion.html}`;
     }
-    body += `<div class="dc-foot">${success ? "Цена: Ритуалист и ассистенты — 2d10 урона во все Характеристики; Феномен; участники с Cor&lt;75 получают +1d5+1 Порчи (до 75)." : "Цена Ошибки — выше."}</div></div>`;
+    body += `<div class="dc-foot">${success ? "Цена: Ритуалист и ассистенты — 2d10 урона во все Характеристики; Феномен; участники с Cor&lt;75 получают +1d5+1 Порчи (до 75)." : "Цена Ошибки — выше."}</div>${corBtn}</div>`;
     // Это ТЕСТ (бросок против Порога), но разметка остаётся своей: корень —
     // wv-defile-card с цветом бога в inline-стиле и БЕЗ wh-roll-result,
     // который общий строитель ставит всегда (своя рамка и отступы в
@@ -675,7 +682,9 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     if (item.documentName === "Actor") return this._defileApplyMount(item);
     if (item.system?.daemonWeapon?.bound) { ui.notifications?.warn("Это оружие уже демоническое."); return; }
     const wb = Math.max(1, Number(D.demonWb) || 1);
-    const binding = Math.max(0, Number(D.binding) || 0);
+    // Связывание не больше Успехов Ритуала Создания (core-8 п.3.2, стр. 431) —
+    // то же число, что показала карточка ритуала.
+    const binding = defileBinding(D.binding, this._defileLastSuccess?.dos);
     const count = Math.max(1, wb - binding);
     const godMeta = DW_GODS_MAP[D.god] || DW_GODS_MAP.undivided;
 
@@ -1684,3 +1693,13 @@ Hooks.on("canvasReady", () => {
   refreshVeilOverlay();
 });
 Hooks.once("ready", () => refreshVeilOverlay());
+
+/**
+ * Связывание демонического оружия: заказанное ритуалистом, но не больше Успехов
+ * Ритуала Создания (core-8 п.3.2). Без броска (ГМ накладывает вручную) — как заказано.
+ */
+export function defileBinding(wanted, successes) {
+  const w = Math.max(0, Number(wanted) || 0);
+  const dos = Number(successes);
+  return Number.isFinite(dos) && dos > 0 ? Math.min(w, dos) : w;
+}

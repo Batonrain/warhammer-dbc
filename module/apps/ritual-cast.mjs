@@ -449,6 +449,32 @@ async function ritualCostSection(R, actor, item, success, allRolls) {
   return out.join("");
 }
 
+/** Бросок Отвращения Варпа с надбавкой extra и кнопками строки на targets. */
+async function warpAversionBlock(R, extra, allRolls, targets) {
+  const extraTxt = extra ? ` +${extra}` : "";
+  const { roll: aRoll, note: wpNote } = await warprodD100(R, allRolls);
+  const total = aRoll.total + extra;
+  const a = lookupAversion(total);
+  return `<div class="wh-ritual-fail wv-tier-torn">
+      <div class="rf-title">${veilIcon("spiral")} Отвращение Варпа: ${aRoll.total}${extraTxt} = <b>${total}</b> → ${esc(a.name)}</div>${wpNote}
+      <div class="rf-text">${esc(a.text)}</div>
+      ${consequenceButtons(aversionFx(a), targets)}</div>`;
+}
+
+/**
+ * Отвращение Варпа для провала ритуала вне castRitual (Ритуал Создания
+ * Демонического Оружия, консоль Завесы, core-8 п.3.4): «+perFail за каждый
+ * Провал после первого», кнопки Насмешки/Сражения — на Ритуалиста.
+ * @returns {Promise<{html:string, rolls:Roll[]}>}
+ */
+export async function rollWarpAversion({ failures = 1, perFail = 5, actor = null, warprod = false } = {}) {
+  const rolls = [];
+  const extra = Math.max(0, (Number(failures) || 1) - 1) * perFailMod(perFail);
+  const targets = actor ? ritualParticipants(actor, []) : [];
+  const html = await warpAversionBlock({ warprod }, extra, rolls, targets);
+  return { html, rolls };
+}
+
 /** Резолюция провала: Отвращение Варпа / Феномен / Прорыв / «Что Посеешь…» / ничего. */
 async function ritualFailure(R, failures, prMax, allRolls, actor = null, item = null) {
   const kind = ritualFailureKind(R);
@@ -463,15 +489,7 @@ async function ritualFailure(R, failures, prMax, allRolls, actor = null, item = 
   const extra = (each ? 0 : Math.max(0, failures - 1) * perFailMod(R.aversionPerFail)) + prBonus;
   const extraTxt = extra ? ` +${extra}` : "";
 
-  if (kind === "aversion") {
-    const { roll: aRoll, note: wpNote } = await warprodD100(R, allRolls);
-    const total = aRoll.total + extra;
-    const a = lookupAversion(total);
-    return `<div class="wh-ritual-fail wv-tier-torn">
-      <div class="rf-title">${veilIcon("spiral")} Отвращение Варпа: ${aRoll.total}${extraTxt} = <b>${total}</b> → ${esc(a.name)}</div>${wpNote}
-      <div class="rf-text">${esc(a.text)}</div>
-      ${consequenceButtons(aversionFx(a), targets)}</div>`;
-  }
+  if (kind === "aversion") return warpAversionBlock(R, extra, allRolls, targets);
   if (kind === "curse") {
     // Проклятье ложится на Ритуалиста (пилюли тех же Состояний, что ритуал
     // накладывает на цель); при ассистентах — тест Scholastic Lore (Occult) −20
