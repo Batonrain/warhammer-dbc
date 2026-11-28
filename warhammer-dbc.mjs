@@ -53,7 +53,7 @@ import { runAutoScripts }             from "./module/apps/item-script.mjs";
 import { applyItemMechanics, syncMechanicsEffects, reconcileCohesionForActor, initEquipmentIndex,
          saveItemMechanics, mechanicsRelevantChange, syncGrantedEquipment, onItemQualityChanged,
          syncNullZoneSuppression, syncArchetypeSuppression, syncGrantedAbilities, hasWhenGatedAbilityGrant,
-         getItemMechanics, findMechEntryById, hasPendingWhenEntries } from "./module/apps/mechanics.mjs";
+         getItemMechanics, findMechEntryById, hasPendingWhenEntries, syncAuraFlag } from "./module/apps/mechanics.mjs";
 import { entryWhenOk } from "./module/rules/mech-when.mjs";
 import { isItemActive, syncOrphanedModEffects, syncWhenGatedEffects } from "./module/apps/effects.mjs";
 import { raceKeyOf } from "./module/apps/race-library.mjs"; // + хуки кэша рас (пак читается по готовности мира)
@@ -2685,6 +2685,9 @@ Hooks.on("updateItem", async (item, changed, options, userId) => {
     await syncMechanicsEffects(item);
     return syncGrantedEquipment(item);
   }
+  // Аура психосилы: радиус от эPR каста (core-6 п.3) — новый каст пересчитывает радиус.
+  if (item.type === "psychicPower" && changed?.system?.sustainedEpr !== undefined && item.parent instanceof Actor
+      && !mechanicsRelevantChange(changed)) return syncAuraFlag(item);
   if (!mechanicsRelevantChange(changed)) return;
   if (item.parent instanceof Actor) await applyItemMechanics(item);
   else await syncMechanicsEffects(item);

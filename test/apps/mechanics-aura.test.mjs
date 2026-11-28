@@ -96,6 +96,18 @@ describe("syncAuraFlag через applyItemMechanics", () => {
     expect(item.getFlag(FLAG, "aura").radius).toBe(7);
   });
 
+  // core-6 п.3: аура психосилы «PR м» / «PR×N м» — от эPR каста (sustainedEpr), не от бPR.
+  it("психосила: радиус «pr*2» — от эPR каста", async () => {
+    const item = itemOnActor({
+      mechanics: [andGroup(auraEntry("e1", { radius: "pr*2", sourceUuid: "Compendium.warhammer-dbc.traits.Item.x" }))]
+    });
+    item.type = "psychicPower";
+    item.system = { sustainedEpr: 5, isSustained: true };
+    item.parent.system.psyker = { rating: 3 };
+    await applyItemMechanics(item);
+    expect(item.getFlag(FLAG, "aura").radius).toBe(10);
+  });
+
   it("без записей kind:aura — флаг не заводится", async () => {
     const item = itemOnActor({ mechanics: [] });
     await applyItemMechanics(item);

@@ -2892,6 +2892,9 @@ export async function syncAuraFlag(item) {
   // «rating» и «rating2» и живут вместе с рейтингом предмета (dbc-114, 13.11.2026).
   const rd = { ...mechRollData(actor),
     rating: Number(item.system?.rating) || 0, rating2: Number(item.system?.rating2) || 0 };
+  // Аура психосилы (core-6 п.3): «PR м» / «PR×N м» — от эPR каста (sustainedEpr), как и
+  // бонусы поддерживаемых сил (rules/item-rules.mjs); без каста — от бPR, как раньше.
+  if (item.type === "psychicPower" && item.system?.sustainedEpr != null) rd.pr = Number(item.system.sustainedEpr) || 0;
   const first = entries[0];
   // {uuid, rating} — не голый uuid: «Аура Жизни» выдаёт Regeneration(1), а
   // шаблон в паке хранит Regeneration(3) — без рейтинга запись auras.mjs
