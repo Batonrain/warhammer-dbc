@@ -902,6 +902,14 @@ export async function applyDamageToActor(actor, damageData) {
     }, { sound: false });
     return;
   }
+  // Козёл Отпущения (руническая вязь, core-9): урон психосил и варп-оружия уходит носителю второй вязи в 90 м.
+  { const { scapegoatRedirect } = await import("./runic-weaves.mjs");
+    const goat = await scapegoatRedirect(actor, damageData);
+    if (goat) {
+      await postTestCard(actor, { title: `Козёл Отпущения: ${esc(actor.name)} → ${esc(goat.name)}`,
+        lines: [`<div class="roll-threshold">Урон «${esc(damageData.weaponName || "")}» получает носитель второй вязи — ${esc(goat.name)}.</div>`] }, { sound: false });
+      return applyDamageToActor(goat, { ...damageData, scapegoatRedirected: true });
+    } }
   // «Крайне миролюбив» (wdbc-gzuf, Серый Человек) — флаг «атакован в этом
   // бою» взводится здесь, в единой точке резолва урона (обычные атаки через
   // hooks.mjs, атаки Орды через horde-sheet.mjs — оба пути доходят сюда).

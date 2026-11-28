@@ -7893,9 +7893,9 @@ export const CAPABILITIES = {
     reader: "module/hooks.mjs::_reaperWeave (из _executeSoulBurn), module/rules/runic-weave.mjs::reaperTriggers/weaveAfterUse, module/apps/effects.mjs::isItemActive (runeBurnedOut) — Sahara runic-weaves-29"
   },
   "runicWeave.scapegoat": {
-    label: "Пара вязей на двух носителях: урон от психосил/варп-оружия по первому переходит второму в 90м — нет механики переноса урона между предметами/акторами, не автоматизировано",
+    label: "Пара вязей: кнопка на вязи первого носителя связывает её с отмеченным (T) носителем второй. Урон психосил и варп-оружия по первому уходит второму, если его токен на той же сцене в 90 м и вторая вязь действует (карточка «Козёл Отпущения»)",
     source: "Руническая Вязь «Козел Отпущения» (Core, стр. 434)",
-    reader: ""
+    reader: "module/combat/runic-weaves.mjs::linkScapegoatWeave (кнопка kind:\"script\" в паке) и scapegoatRedirect ← module/combat/damage.mjs::applyDamageToActor (в начале) — core-9"
   },
   "runicWeave.crownOfThorns": {
     label: "1d10 непоглощаемого X Dmg в голову псайкеру, проигравшему носителю встречный тест Сопротивления на W — само, в карточке сравнения. ЧАСТИЧНО: демонический дар и одержимость встречным тестом не моделируются — их урон Мастер наносит руками. «Шлем или капюшон» — подсказка при нанесении",

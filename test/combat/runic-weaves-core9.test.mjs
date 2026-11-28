@@ -232,3 +232,39 @@ describe("Лабиринт Трещин: аннулировать Феномен
     expect(blackTongueButtonsHtml({ uuid: "A", items: [f(0)] })).toBe("");
   });
 });
+
+const { scapegoatRedirect, linkScapegoatWeave } = await import("../../module/combat/runic-weaves.mjs");
+const { scapegoatApplies } = await import("../../module/rules/runic-weave.mjs");
+
+describe("Козёл Отпущения: урон психосил и варп-оружия уходит носителю второй вязи в 90 м", () => {
+  const scene = { grid: { size: 100, distance: 1 } };
+  const tok = m => ({ x: m * 100, y: 0, width: 1, height: 1, parent: scene });   // m — метры (сетка 100 px = 1 м)
+  const goatWeave = partner => { const w = weaveWith("runicWeave.scapegoat"); if (partner) w.flags["warhammer-dbc"].scapegoatPartnerUuid = partner; return w; };
+  const mk = (uuid, items, x) => ({ uuid, name: uuid, type: "character", system: {}, items, token: tok(x) });
+  it("правило: только психосила или варп-оружие, и не повторно", () => {
+    expect(scapegoatApplies({ psychicPowerType: "attack" })).toBe(true);
+    expect(scapegoatApplies({ warpSoak: true })).toBe(true);
+    expect(scapegoatApplies({})).toBe(false);
+    expect(scapegoatApplies({ warpSoak: true, scapegoatRedirected: true })).toBe(false);
+  });
+  it("второй носитель в 50 м — урон уходит ему; в 200 м или без вязи — остаётся", async () => {
+    const second = mk("Actor.second", [goatWeave()], 50);
+    globalThis.fromUuid = async () => second;
+    const first = mk("Actor.first", [goatWeave("Actor.second")], 0);
+    expect(await scapegoatRedirect(first, { psychicPowerType: "attack" })).toBe(second);
+    second.token = tok(200);
+    expect(await scapegoatRedirect(first, { psychicPowerType: "attack" })).toBeNull();
+    second.token = tok(50); second.items = [];
+    expect(await scapegoatRedirect(first, { psychicPowerType: "attack" })).toBeNull();
+    expect(await scapegoatRedirect(first, {})).toBeNull();
+  });
+  it("кнопка вязи связывает с отмеченным носителем", async () => {
+    const w = goatWeave();
+    w.parent = { uuid: "Actor.first", name: "Первый" };
+    w.setFlag = async (_s, k, v) => { w.flags["warhammer-dbc"][k] = v; };
+    globalThis.game.user = { targets: new Set([{ actor: { uuid: "Actor.second", name: "Второй" } }]) };
+    await linkScapegoatWeave(w);
+    expect(w.flags["warhammer-dbc"].scapegoatPartnerUuid).toBe("Actor.second");
+    globalThis.game.user = {};
+  });
+});

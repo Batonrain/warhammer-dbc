@@ -278,3 +278,22 @@ export function labyrinthOutcome({ peril = false, d5 = 1 } = {}) {
   const n = Math.max(1, Math.min(5, Number(d5) || 1));
   return { charges: n, rank: n === 5 ? "herald" : n >= 3 ? "greaterBeast" : "lesser" };
 }
+
+// ── Козёл Отпущения (стр. 434, core-9) ───────────────────────────────────────
+// «Две разные вязи на двух разных доспехах. Когда носитель первого получает
+// урон от психосил или варп-оружия, и носитель второго не более чем в 90 м,
+// урон вместо этого получает носитель второго». Связь — на вязи ПЕРВОГО:
+// flags.warhammer-dbc.scapegoatPartnerUuid = uuid актора-носителя второй
+// (ставит кнопка самой вязи, combat/runic-weaves.mjs::linkScapegoatWeave).
+export const SCAPEGOAT_KEY = "runicWeave.scapegoat";
+export const SCAPEGOAT_FLAG = "scapegoatPartnerUuid";
+export const SCAPEGOAT_RANGE = 90;
+
+/** Урон подходит Козлу Отпущения: психосила или варп-оружие, ещё не перенаправлен. */
+export const scapegoatApplies = d => !d?.scapegoatRedirected && (!!d?.warpSoak || d?.psychicPowerType != null);
+
+/** uuid носителя второй вязи (с действующей вязи первого) или "". */
+export function scapegoatPartnerUuid(actor) {
+  const w = weaveItemWithKey(actor, SCAPEGOAT_KEY);
+  return String(w?.flags?.[NS]?.[SCAPEGOAT_FLAG] || "");
+}

@@ -11,7 +11,8 @@ import { hasRuleFlag } from "../rules/flags.mjs";
 import { CROWN_OF_THORNS_KEY, CROWN_OF_THORNS_DAMAGE, crownOfThornsTriggers, FENRIS_KEY, FENRIS_RATING, fenrisApplies,
          BLOOD_SCRIPT_KEY, CHURNING_STREAM_KEY, CHURNING_STREAM_RADIUS,
          FLESH_OF_FLESH_FLAG, hasSoulForFleshOfFlesh, fleshOfFleshWeaveOn, BREAKWATER_KEY, BREAKWATER_FLAG, breakwaterAvailable,
-         LABYRINTH_KEY, LABYRINTH_USES, labyrinthOutcome, weaveItemWithKey, RUNE_USES_FLAG, RUNE_BURNED_FLAG } from "../rules/runic-weave.mjs";
+         LABYRINTH_KEY, LABYRINTH_USES, labyrinthOutcome, weaveItemWithKey, RUNE_USES_FLAG, RUNE_BURNED_FLAG,
+         SCAPEGOAT_KEY, SCAPEGOAT_FLAG, SCAPEGOAT_RANGE, scapegoatApplies, scapegoatPartnerUuid } from "../rules/runic-weave.mjs";
 
 /**
  * Корона Шипов: псайкер проиграл встречный тест на W носителю вязи —
@@ -220,4 +221,40 @@ export async function handleBlackTongueClick(message, btn) {
         `Заряды Фетиша: ${Number(d.charges) - 1}.`
       ].map(l => `<div class="roll-threshold">${l}</div>`) });
   }, "С этой карточки Чёрный Язык уже применён.");
+}
+
+// ── Козёл Отпущения ─────────────────────────────────────────────────────────
+
+/**
+ * Кнопка вязи (запись kind:"script" на предмете): связать эту вязь с носителем
+ * второй — единственным отмеченным (T) токеном. Строка — отказ.
+ */
+export async function linkScapegoatWeave(item) {
+  const targets = [...(game.user?.targets ?? [])].map(t => t.actor).filter(Boolean);
+  if (targets.length !== 1) return ui.notifications?.warn("Козёл Отпущения: отметьте (T) одного носителя второй вязи.") || "нет цели";
+  const partner = targets[0];
+  if (partner.uuid === item.parent?.uuid) return ui.notifications?.warn("Вторая вязь должна быть на другом персонаже.") || "сам на себя";
+  await item.setFlag("warhammer-dbc", SCAPEGOAT_FLAG, partner.uuid);
+  ui.notifications?.info(`Козёл Отпущения: урон от психосил и варп-оружия по ${item.parent?.name ?? "носителю"} уйдёт ${partner.name} (до 90 м).`);
+  return undefined;
+}
+
+function tokenOf(actor) {
+  return actor?.token ?? actor?.getActiveTokens?.(false, true)?.[0]?.document ?? null;
+}
+
+/**
+ * Перенаправить урон носителю второй вязи. Возвращает актора-получателя или
+ * null (урон остаётся первому).
+ */
+export async function scapegoatRedirect(actor, damageData) {
+  if (!scapegoatApplies(damageData) || !hasRuleFlag(actor, SCAPEGOAT_KEY)) return null;
+  const uuid = scapegoatPartnerUuid(actor);
+  const partner = uuid ? await fromUuid(uuid).catch(() => null) : null;
+  if (!partner || !hasRuleFlag(partner, SCAPEGOAT_KEY)) return null;
+  const a = tokenOf(actor), b = tokenOf(partner);
+  if (!a || !b || a.parent !== b.parent) return null;
+  const { tokenDocEdgeDistance } = await import("../rules/token-distance.mjs");
+  if (tokenDocEdgeDistance(a, b, a.parent?.grid) > SCAPEGOAT_RANGE) return null;
+  return partner;
 }
