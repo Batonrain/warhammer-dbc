@@ -9,7 +9,8 @@ import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { CROWN_OF_THORNS_KEY, CROWN_OF_THORNS_DAMAGE, crownOfThornsTriggers, FENRIS_KEY, FENRIS_RATING, fenrisApplies,
-         BLOOD_SCRIPT_KEY, CHURNING_STREAM_KEY, CHURNING_STREAM_RADIUS } from "../rules/runic-weave.mjs";
+         BLOOD_SCRIPT_KEY, CHURNING_STREAM_KEY, CHURNING_STREAM_RADIUS,
+         FLESH_OF_FLESH_FLAG, hasSoulForFleshOfFlesh, fleshOfFleshWeaveOn } from "../rules/runic-weave.mjs";
 
 /**
  * Корона Шипов: псайкер проиграл встречный тест на W носителю вязи —
@@ -79,4 +80,19 @@ export async function churningStreamNear(actor) {
   const { tokensWithinRadius } = await import("../rules/aoe-target.mjs");
   return tokensWithinRadius(token, CHURNING_STREAM_RADIUS, { includeSelf: true, includeHidden: true })
     .some(t => hasRuleFlag(t.actor, CHURNING_STREAM_KEY));
+}
+
+/**
+ * Плоть от Плоти: непоглощённый урон оружием с действующей вязью — оружие
+ * запоминает раненого (живое существо с душой). Оружие чужое — через ГМа.
+ */
+export async function markFleshOfFlesh(weaponUuid, target) {
+  if (!weaponUuid || !hasSoulForFleshOfFlesh(target)) return;
+  const weapon = await fromUuid(weaponUuid).catch(() => null);
+  if (weapon?.type !== "weapon") return;
+  const { isItemActive } = await import("../apps/effects.mjs");
+  if (!fleshOfFleshWeaveOn(weapon, isItemActive)) return;
+  if (weapon.flags?.["warhammer-dbc"]?.[FLESH_OF_FLESH_FLAG] === target.uuid) return;
+  const { relayItemUpdate } = await import("../helpers/utils.mjs");
+  await relayItemUpdate(weapon, { [`flags.warhammer-dbc.${FLESH_OF_FLESH_FLAG}`]: target.uuid });
 }

@@ -28,7 +28,8 @@ import { WARP_GODS, WARP_GODS_MAP } from "../constants/veil.mjs";
 import { godRelationCat } from "../constants/patronage.mjs";
 import { MARK_LABELS } from "../constants/talent-requirements.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
-import { ringWeaveBonus } from "../rules/runic-weave.mjs";
+import { ringWeaveBonus, fleshOfFleshFocusWeapon, FLESH_OF_FLESH_FOCUS, CURSE_FOCUS_SYMPATHY_KEYS } from "../rules/runic-weave.mjs";
+import { isItemActive } from "./effects.mjs";
 import { hasRubricOfAhriman, ritualPerilPick } from "../rules/rubric-sorcerer.mjs";
 import { ritualVoidBreak, VOID_RITUAL_TEXT } from "../rules/null-zones.mjs";
 import { ritualVeilGate, ritualVeilMessage } from "../rules/veil-steps.mjs";
@@ -203,7 +204,13 @@ export function ritualThreshold(R, actor, item) {
   const godName = key => MARK_LABELS[key] || WARP_GODS_MAP[key]?.label || key;
   const godLabel = auto ? godName(auto.god) : "";
   const famVal = isCurse ? (CURSE_FAMILIARITY.find(f => f.key === R.curseFam)?.value || 0) : 0;
-  const sympTotal = isCurse ? CURSE_SYMPATHY.reduce((s, m) => s + (R.curseSymp?.[m.key] ? m.value : 0), 0) : 0;
+  // Плоть от Плоти (руническая вязь, core-9): оружие — фокус +60 против последней раненой им
+  // души; цель Проклятия — единственный отмеченный (T) токен. Заменяет строки Симпатии «фокус…».
+  const curseTargets = isCurse ? [...(globalThis.game?.user?.targets ?? [])].map(t => t.actor).filter(Boolean) : [];
+  const fleshWeapon = curseTargets.length === 1 ? fleshOfFleshFocusWeapon(actor, curseTargets[0], isItemActive) : null;
+  const fleshMod = fleshWeapon ? FLESH_OF_FLESH_FOCUS : 0;
+  const sympTotal = isCurse ? CURSE_SYMPATHY.reduce((s, m) => s
+    + (R.curseSymp?.[m.key] && !(fleshMod && CURSE_FOCUS_SYMPATHY_KEYS.includes(m.key)) ? m.value : 0), 0) : 0;
   const prMax = psykerMaxBonus(actor);
   const prBonus = R.psyker ? Math.min(R.psykerBonus || 0, prMax) : 0;
   const numMod = R.numMod || 0;
@@ -215,7 +222,7 @@ export function ritualThreshold(R, actor, item) {
   const ring = actor ? ringWeaveBonus(k => hasRuleFlag(actor, k), R, item) : null;
   const ringMod = ring?.bonus ?? 0;
 
-  const threshold = baseVal + (R.gmMod || 0) + assistTotal + summonTotal + autoTotal + famVal + sympTotal + prBonus + numMod + extraTotal + demonMod + ringMod;
+  const threshold = baseVal + (R.gmMod || 0) + assistTotal + summonTotal + autoTotal + famVal + sympTotal + prBonus + numMod + extraTotal + demonMod + ringMod + fleshMod;
 
   const rows = [
     { label: skillOpt ? `${skillOpt.label} (${charAbbr(testChar)})` : "— навык —", val: baseVal, primary: true },
@@ -229,6 +236,7 @@ export function ritualThreshold(R, actor, item) {
                       val: summonModValue("enemyMark") }] : []),
     ...(isCurse && famVal ? [{ label: "Знакомство с целью", val: famVal }] : []),
     ...(isCurse && sympTotal ? [{ label: "Симпатия", val: sympTotal }] : []),
+    ...(fleshMod ? [{ label: `Плоть от Плоти: «${fleshWeapon.name}» — фокус`, val: fleshMod }] : []),
     ...(prBonus ? [{ label: "Псайкер (+2×PR)", val: prBonus }] : []),
     ...(numMod ? [{ label: "Нумерология", val: numMod }] : []),
     ...(extraTotal ? [{ label: "Модификаторы ритуала", val: extraTotal }] : []),

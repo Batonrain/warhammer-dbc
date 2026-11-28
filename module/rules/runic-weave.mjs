@@ -211,3 +211,38 @@ export function churningStreamPhenomena(phenomena, near) {
   if (!near) return { phenomena, phenMod: 0 };
   return { phenomena: true, phenMod: phenomena ? CHURNING_STREAM_PHEN_MOD : 0 };
 }
+
+// ── Плоть от Плоти (стр. 433, core-9) ────────────────────────────────────────
+// «Оружие считается фокусом +60 для Проклятий на последнее живое существо,
+// обладающее душой, которое им ранили». Кого ранили последним — флаг на самом
+// ОРУЖИИ (combat/damage.mjs пишет при непоглощённом уроне, если на оружии
+// действует вязь). Фокус +60 заменяет строки Симпатии «фокус…» (тот же
+// предмет-фокус, а не второй) — ritual-cast.mjs::ritualThreshold.
+export const FLESH_OF_FLESH_KEY = "runicWeave.fleshOfFlesh";
+export const FLESH_OF_FLESH_FLAG = "fleshOfFleshTarget";
+export const FLESH_OF_FLESH_FOCUS = 60;
+export const CURSE_FOCUS_SYMPATHY_KEYS = ["vitalOrgan", "organ", "freshFocus"];
+
+/** Без души для этой вязи: демоны и техника. */
+export const hasSoulForFleshOfFlesh = actor => !!actor && !["daemon", "demonPrince", "vehicle"].includes(actor.type)
+  && !actor.system?.isDaemon;
+
+/** Действующая вязь «Плоть от Плоти» на этом оружии (на том же акторе). */
+export function fleshOfFleshWeaveOn(weapon, isActive) {
+  const owner = weapon?.parent;
+  if (!owner) return null;
+  return [...(owner.items ?? [])].find(i => i?.type === "runicWeave" && i.system?.installedOn === weapon.id
+    && !isRuneBurnedOut(i) && isActive(i)
+    && (i.flags?.[NS]?.mechanics ?? []).some(g => (g?.entries ?? [])
+      .some(e => e?.kind === "capability" && e.capabilityKey === FLESH_OF_FLESH_KEY))) ?? null;
+}
+
+/**
+ * Оружие ритуалиста, для которого цель Проклятия — последняя раненая им душа.
+ * @returns {object|null} оружие
+ */
+export function fleshOfFleshFocusWeapon(ritualist, target, isActive) {
+  if (!target?.uuid) return null;
+  return [...(ritualist?.items ?? [])].find(w => w?.type === "weapon"
+    && w.flags?.[NS]?.[FLESH_OF_FLESH_FLAG] === target.uuid && fleshOfFleshWeaveOn(w, isActive)) ?? null;
+}

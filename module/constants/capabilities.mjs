@@ -7853,9 +7853,9 @@ export const CAPABILITIES = {
     reader: "module/combat/runic-weaves.mjs::applyBloodScript ← module/sheets/tabs/psychic.mjs::executePsychotest (ключ у стоящих в Регионе — module/regions/runic-weave-zone.mjs) — core-9"
   },
   "runicWeave.fleshOfFlesh": {
-    label: "Оружие — фокус +60 для Проклятий на последнее раненное им живое существо с душой — нет авто-слежения «последняя раненная этим оружием цель», не автоматизировано",
+    label: "Оружие запоминает последнее раненое им живое существо с душой (не демон, не техника); Проклятие на эту цель (единственный отмеченный токен) получает строку Порога «Плоть от Плоти: фокус +60» вместо Симпатии «фокус…»",
     source: "Руническая Вязь «Плоть от Плоти» (Core, стр. 433)",
-    reader: ""
+    reader: "module/combat/runic-weaves.mjs::markFleshOfFlesh ← module/combat/damage.mjs (непоглощённый урон оружием); module/rules/runic-weave.mjs::fleshOfFleshFocusWeapon ← module/apps/ritual-cast.mjs::ritualThreshold — core-9"
   },
   "runicWeave.brokenMirror": {
     label: "Скрытая вязь показывает Прорицанию только размытое пятно без слов/действий — Прорицание (Divination) не имеет кода-обнаружителя, не автоматизировано",

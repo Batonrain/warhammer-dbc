@@ -141,3 +141,35 @@ describe("Рунная Броня Фенриса: щит 1-65 против пс�
     expect(a.system.wounds.value).toBeLessThan(20);
   });
 });
+
+const { markFleshOfFlesh } = await import("../../module/combat/runic-weaves.mjs");
+
+describe("Плоть от Плоти: оружие запоминает последнюю раненую душу", () => {
+  const setup = (withWeave = true) => {
+    const ups = [];
+    const blade = { id: "blade", uuid: "Item.blade", type: "weapon", isOwner: true, system: { equipped: true }, flags: {},
+      update: async d => ups.push(d) };
+    const fof = { id: "wv", type: "runicWeave", system: { installedOnType: "carrier", installedOn: "blade" },
+      flags: { "warhammer-dbc": { mechanics: [{ entries: [{ kind: "capability", capabilityKey: "runicWeave.fleshOfFlesh" }] }] } } };
+    const list = withWeave ? [blade, fof] : [blade];
+    list.get = id => list.find(i => i.id === id) ?? null;
+    const owner = { items: list };
+    for (const i of list) i.parent = owner;
+    globalThis.fromUuid = async () => blade;
+    return ups;
+  };
+  it("живая цель — флаг на оружии", async () => {
+    const ups = setup();
+    await markFleshOfFlesh("Item.blade", { uuid: "Actor.v", type: "character", system: {} });
+    expect(ups).toEqual([{ "flags.warhammer-dbc.fleshOfFleshTarget": "Actor.v" }]);
+  });
+  it("демон, техника или оружие без вязи — не запоминает", async () => {
+    let ups = setup();
+    await markFleshOfFlesh("Item.blade", { uuid: "Actor.d", type: "daemon", system: {} });
+    await markFleshOfFlesh("Item.blade", { uuid: "Actor.t", type: "vehicle", system: {} });
+    expect(ups).toEqual([]);
+    ups = setup(false);
+    await markFleshOfFlesh("Item.blade", { uuid: "Actor.v", type: "character", system: {} });
+    expect(ups).toEqual([]);
+  });
+});

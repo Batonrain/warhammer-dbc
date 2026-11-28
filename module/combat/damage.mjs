@@ -1796,6 +1796,9 @@ export async function applyDamageToActor(actor, damageData) {
 
   if (weaponUuid && netDamage > 0) {
     await actor.setFlag("warhammer-dbc", LAST_DAMAGE_WEAPON_FLAG, weaponUuid);
+    // Плоть от Плоти (руническая вязь, core-9): оружие запоминает последнюю раненую им душу.
+    const { markFleshOfFlesh } = await import("./runic-weaves.mjs");
+    await markFleshOfFlesh(weaponUuid, actor);
     // Закалённое в Крови (Берсерк Кхорна): рукопашное R-оружие нанесло урон — до конца боя его не выбить.
     await temperedOnDamage(attackerUuid, weaponUuid, netDamage);
     // Жнец (combat/reaper-chain.mjs): был ли это рукопашный Натиск — решит setDeceased, когда смерть констатируют.

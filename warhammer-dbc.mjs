@@ -1298,7 +1298,9 @@ Hooks.once("ready", () => {
         // ровно system.jammed = true на оружии (снять Клин тем же путём нельзя).
         const allowed = Object.keys(data.data).every(k => k === "system.history"
           || k.startsWith("system.history.") || k === "system.infoguard"
-          || (k === "system.jammed" && data.data[k] === true && item.type === "weapon"));
+          || (k === "system.jammed" && data.data[k] === true && item.type === "weapon")
+          // + Плоть от Плоти (руническая вязь, core-9): оружие запоминает последнюю раненую душу (uuid строкой).
+          || (k === "flags.warhammer-dbc.fleshOfFleshTarget" && typeof data.data[k] === "string" && item.type === "weapon"));
         if (!allowed) return console.warn("Warhammer DBC | itemUpdate отклонён: путь вне system.history.*/system.infoguard/system.jammed", data.data);
         await item.update(data.data);
       }
