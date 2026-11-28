@@ -17,6 +17,7 @@
 
 import { isJointAim, JOINT_AIM_ARMOR_KEY } from "../rules/joint-hits.mjs";
 import { hateAttackDegrees } from "../rules/focused-wrath.mjs";
+import { infamyBoostBonus } from "../rules/infamy-boost.mjs";
 import { isPlagueHorn, hornRegrowLeft, regrowLabel } from "../rules/lodged-horn.mjs";
 import { hardTargetPenalty } from "../rules/hard-target.mjs";
 import { CHARACTERISTICS }                    from "../constants/characteristics.mjs";
@@ -1891,6 +1892,8 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
       { label: "Жар Гнева",          value: wrathHeatMod },
       { label: "Поклон Публике",     value: bowMarkedMod },
       { label: "Шаг за шагом",       value: stepByStepMod },
+      // Усиление за Очки Бесчестия — до броска, не ополовинивается (core-10 п.3).
+      { label: "Усиление (Очки Бесчестия)", value: infamyBoostBonus(f.infamyBoost) },
       { label: "База",               value: sel.baseBon },
       { label: "Приём",              value: sel.maneuverBon },
       { label: "Стойка",             value: sel.stanceBon },

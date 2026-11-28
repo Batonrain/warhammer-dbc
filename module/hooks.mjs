@@ -183,6 +183,7 @@ import { planFleshmetalRegen, FLESHMETAL_CAPABILITY, FLESHMETAL_FLAG }
   from "./rules/fleshmetal-regen.mjs";
 import { hasRuleFlag as hasFleshmetalFlag } from "./rules/flags.mjs";
 import { hasRuleFlag }                   from "./rules/flags.mjs";
+import { usesInfamyBoostField }          from "./rules/infamy-boost.mjs";
 import { ALCHEM_MONSTER, mustRerollSuccess } from "./rules/replicant.mjs";
 import { poisonImmunitySource } from "./apps/naga-traits.mjs";
 import { drugRoundTick } from "./combat/drug-expiry.mjs";
@@ -5112,7 +5113,10 @@ function _attachFateContextMenu(message, html) {
       canSpend && !boostBan,
       boostBan || (!canSpend ? (actor ? `Нет ${ft.plural}` : "Актор не найден") : "")
     );
-    menu.appendChild(btnBonus);
+    // Усиление за Очко БЕСЧЕСТИЯ заявляется до броска — полем «Усиление» в окне теста
+    // и атаки (стр. 438; core-10 п.3, решение Сергея 28.11). После броска «+10» остаётся
+    // только у Очков Судьбы и Боли; пулы архетипов и Очко Чемпиона — ниже, как были.
+    if (!usesInfamyBoostField(actor)) menu.appendChild(btnBonus);
 
     // Успех (корбук 438): «+1 Успех к успешному тесту» — пункт меню карточки, как «Переброс» и «+10»
     // (apps/infamy-success.mjs); только у успешного теста и раз на карточку. Пороги Порчи проверяет сама трата.

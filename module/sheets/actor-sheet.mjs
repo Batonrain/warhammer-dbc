@@ -146,6 +146,7 @@ import { LEADER_OR_CHAMPION_FLAG, LORD_MIGHT_FLAG } from "../rules/berserker-tal
 import { hasWarChant, warChantSinging, WAR_CHANT_FLAG,
          WAR_CHANT_SING_ALONG_FLAG, commandersOf } from "../rules/leadership-talents.mjs";
 import { convertActorToMinion } from "../apps/minion-convert.mjs";
+import { infamyBoostRowHtml, infamyBoostModOf, readInfamyBoost, spendInfamyBoost } from "../combat/infamy-boost.mjs";
 
 /** Книжная пара Склонностей Навыка — [char, apt2] его определения. */
 const bookSkillPair = (key) => {
@@ -2591,6 +2592,8 @@ export class WarhammerCharacterSheet
       }
       if (halve && modifier < 0) modifier = -Math.floor(Math.abs(modifier) / 2);
       modifier += assistThresholdBonus(assistants.length);
+      // Усиление за Очки Бесчестия — до броска (core-10 п.3): +10 за каждое.
+      modifier += infamyBoostModOf(formEl);
       return modifier;
     };
 
@@ -2691,6 +2694,7 @@ export class WarhammerCharacterSheet
                 <label>Модификатор:</label>
                 <input id="skill-modifier" type="number" value="${presetModifier}"/>
               </div>
+              ${infamyBoostRowHtml(this.actor)}
               <div class="roll-dlg-row assist-row">
                 <label>Ассистенты:</label>
                 <span id="assist-count">0/${assistMax}</span>
@@ -2798,6 +2802,8 @@ export class WarhammerCharacterSheet
               // и принудительный переброс соперника должны это видеть.
               opposedSelected: isOpposed, opposedSafeSelected: checked("#kind-opposed-safe"),
               assistCount: assistants.length,
+              // Усиление (core-10 п.3): сколько Очков Бесчестия списать при броске (+10 каждое уже в modifier).
+              infamyBoost: readInfamyBoost(form),
               reroll, confirmPick: !!form.querySelector("#confirm-pick")?.checked
             };
           }
@@ -2945,6 +2951,7 @@ export class WarhammerCharacterSheet
         }
         root.querySelector("#skill-target")?.addEventListener("input", updateAutoOutcomeNote);
         root.querySelector("#skill-modifier")?.addEventListener("input", updateAutoOutcomeNote);
+        root.querySelector("#infamy-boost")?.addEventListener("change", updateAutoOutcomeNote);
         root.querySelectorAll(".hw-mod, .item-mod, .rule-mod, .armor-mod, .armor-aspect-mod").forEach(cb =>
           cb.addEventListener("change", updateAutoOutcomeNote));
 
@@ -3372,6 +3379,13 @@ export class WarhammerCharacterSheet
     // (Усталость/Марш/Броня/Перевес) — на this.actor (кто физически бросает).
     const effectActor = effectTargetActor ?? this.actor;
     const skillKey = rollContext?.skill ?? null;
+    // Усиление (core-10 п.3): Очки списываются в момент броска; не хватило — броска нет.
+    if (result.infamyBoost) {
+      const paid = await spendInfamyBoost(this.actor, result.infamyBoost, { test: { label, skillKey: rollContext?.skill ?? null } });
+      if (!paid) return;
+      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this.actor }),
+        content: `<div class="wh-roll-result"><div class="roll-threshold">⚜ Усиление: ${result.infamyBoost} Очк. Бесчестия — +${paid.bonus} к тесту «${esc(label)}» (осталось ${paid.poolValue}).</div></div>` });
+    }
     // Характеристика броска — та, что стоит в «Бросок с:» на момент нажатия
     // кнопки. Тест Характеристики раньше читал её из параметра и переключатель
     // игнорировал: Цель менялась, а Усталость и снятый шлем считались по

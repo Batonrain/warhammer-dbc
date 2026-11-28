@@ -659,6 +659,11 @@ export function openAttackDialog(ctx) {
 
           // Атака Ненависти тратится реальным броском, как и Локус выше.
           if (hateUsed && !(await spendPatronAbility(actor, "khorneHatred", { test: INFAMY_ATTACK_TEST }))) return false;
+          // Усиление за Очки Бесчестия (core-10 п.3): списывается реальным броском; +10 каждое уже в Пороге.
+          if (f.infamyBoost) {
+            const { spendInfamyBoost } = await import("../../combat/infamy-boost.mjs");
+            if (!(await spendInfamyBoost(actor, f.infamyBoost, { test: INFAMY_ATTACK_TEST }))) return false;
+          }
 
           // Bring It Down!/Валите Это! (rules/leadership-talents.mjs): Отряд
           // атакующего мог срезать бонус Общей Команды на бонусные кубы урона
