@@ -22,7 +22,7 @@
     "sustainAction": "free",
     "damage": "2d10+2*PR",
     "damageType": "energy",
-    "penetration": 0,
+    "penetration": "PR",
     "weaponProps": [
       {
         "key": "sanctified"

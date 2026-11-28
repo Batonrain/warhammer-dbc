@@ -58,9 +58,15 @@ export function hordeSuppressionMods(actor) {
   };
 }
 
-/** Стрелковая RoF, которой ведётся Стрельба на Подавление, задаёт штраф цели. */
-export function suppressionTestMod(sys) {
-  return (Number(sys?.rof_full) || 0) > 0 ? -20 : -10;
+/**
+ * Стрелковая RoF, которой ведётся Стрельба на Подавление, задаёт штраф цели
+ * (стр. 34): полуавтоматом −10, автоматом −20. choice — выбор стрелка
+ * ("semi"/"full"); без выбора — автомат, если он у оружия есть.
+ */
+export function suppressionTestMod(sys, choice = "") {
+  const semi = Number(sys?.rof_semi) || 0, full = Number(sys?.rof_full) || 0;
+  const useFull = choice === "semi" ? !(semi > 0) && full > 0 : full > 0;
+  return useFull ? -20 : -10;
 }
 
 function activeTokenOf(actor) {

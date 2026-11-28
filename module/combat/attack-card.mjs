@@ -21,7 +21,7 @@ import { _degWord, esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { isCompressibleLocation, normalizeCompressibleLocation } from "../rules/compression.mjs";
 import { testCardHtml, statLine, outcomeHtml } from "../helpers/test-card.mjs";
-import { arcExtraAttrs } from "../rules/arc-extra.mjs";
+import { arcExtraAttrs, arcCountFromHits } from "../rules/arc-extra.mjs";
 import { hasLinger } from "./weapon-properties.mjs";
 
 /** Знак перед числом модификатора: −10 печатается как есть, +10 — со знаком. */
@@ -106,7 +106,7 @@ function hitLines(hits, { blastRating = 0 } = {}) {
 function applyDamageSection(hits, { wp, pen, damageType, damageSubtype = "", weaponName, actorName, vehicleSide,
                                     isMelee = false, burst = false, weaponRange = 0,
                                     attackerUuid = "", itemUuid = "", hordeHits = null, deadlyTrapLegacyDelta = 0, fangVenomDose = "", butcherDice = 0, pyromaniac = false, torrent = null,
-                                    fanaticIntercepts = [] }) {
+                                    fanaticIntercepts = [], burstSecondary = false }) {
   if (!hits.length) return "";
   // Взрывное/Распыление — разовый Шаблон (Region-плейсмент, module/combat/
   // templates.mjs): круг радиусом blastRating или конус 30° длиной Rng.
@@ -189,7 +189,7 @@ function applyDamageSection(hits, { wp, pen, damageType, damageSubtype = "", wea
   // токен на сцене и кликнуть, до того как жать «Применить урон» этому токену.
   const sprayCancelBtn = (!isMelee && wp.spray) ? `
     <div class="roll-defense-section">
-      <button class="wh-spray-cancel-btn" type="button" data-attacker-uuid="${attackerUuid}" data-doubled="${wp.extraHits === "twinLinked" ? 1 : 0}">
+      <button class="wh-spray-cancel-btn" type="button" data-attacker-uuid="${attackerUuid}" data-doubled="${wp.extraHits === "twinLinked" && wp.twinVolley !== false ? 1 : 0}">
         ${rollIcon("run")} Тест на отмену (Распыление, Acrobatics A+0) — выберите токен цели
       </button>
       <div class="roll-defense-note">Свободное действие, Реакция не тратится. Если шаблон полностью накрывает Базу цели — годится только Отскок в исходе теста, не сама отмена (стр. 12).</div>
@@ -208,15 +208,38 @@ function applyDamageSection(hits, { wp, pen, damageType, damageSubtype = "", wea
       data-meters="${wp.smokeRating}" data-weapon-name="${weaponName}">
       🌫️ Разместить дымовую завесу (${wp.smokeRating}м)
     </button>` : "";
-  // Дуга (wdbc-wlwf): показывается только если первое попадание очереди
-  // достигло порога X (arcRating) — тот же «первый удар очереди» ориентир,
-  // что и у lingerAttrs (hits[0]).
-  const arcBtn = (wp.arcRating > 0 && hits.length && hits[0].total >= wp.arcRating) ? `
-    <button class="wh-arc-btn" type="button"
+  // Дуга (Arc (X/Y), 05-01): по одной дуге за каждый кубик урона X+ (rules/
+  // arc-extra.mjs::arcCountFromHits). Одна кнопка на все дуги атаки: каждый
+  // клик бьёт следующую ближайшую, ещё не поражённую дугой цель (data-arc-left).
+  const arcCount = arcCountFromHits(hits, wp.arcRating);
+  const arcBtn = arcCount > 0 ? `
+    <button class="wh-arc-btn" type="button" data-arc-left="${arcCount}"
       data-arc-damage="${wp.arcDamage}" data-weapon-name="${weaponName}"
       data-attacker="${actorName}" data-attacker-uuid="${attackerUuid}"${arcExtraAttrs(wp)}>
-      ⚡ Дуга: выберите поражённую цель → ближайшая вторая в 5м (${wp.arcDamage}(El) Pen ${wp.arcPen ?? 0})
+      ⚡ Дуга${arcCount > 1 ? ` ×${arcCount}` : ""}: выберите поражённую цель → ближайшая вторая в 5м (${wp.arcDamage}(El) Pen ${wp.arcPen ?? 0})
     </button>` : "";
+  // Артиллерия (05-01): прямое попадание — лучший из двух бросков (кнопка выше),
+  // остальным в шаблоне — один бросок. Вторая кнопка — копия первой с этим уроном.
+  const ordnanceSplashBtn = (d, i, applyBtn) => {
+    const sp = d.ordnanceSplash;
+    if (!sp) return "";
+    const splash = sp.first;
+    return applyBtn
+      .replace(/data-damage="[^"]*"/, `data-damage="${splash}"`)
+      .replace(/>\s*Применить урон[\s\S]*<\/button>$/, `>
+    Прочим в шаблоне ${i + 1}: <b>${splash}</b> <span class="roll-hit-extra">(Артиллерия: прямое попадание — лучший из ${sp.first} и ${sp.second}; кроме цели — «Всем»)</span>
+  </button>`);
+  };
+  // Очередь (стр. 35): «Вторичные цели всегда получают попадания в торс» — то же
+  // попадание, но в Торс, для токена соседа (не первое: основной — не меньше всех).
+  const burstSecondaryBtn = (d, i, applyBtn) => {
+    if (!burstSecondary || i === 0 || hordeHits?.[i]) return "";
+    return applyBtn
+      .replace(/data-hit-location="[^"]*"/, `data-hit-location="Торс"`)
+      .replace(/>\s*Применить урон[\s\S]*<\/button>$/, `>
+    Во вторичную цель ${i + 1}: <b>${d.total}</b> → Торс <span class="roll-hit-extra">(выберите соседа ≤2м)</span>
+  </button>`);
+  };
   const buttons = hits.map((d, i) => {
     // «Прячась в Орде»: попадание, уведённое в союзную Орду, применяется к ней,
     // а не к тому, в кого целились.
@@ -286,10 +309,7 @@ function applyDamageSection(hits, { wp, pen, damageType, damageSubtype = "", wea
     <label class="attack-mod-check" style="display:block;font-size:0.82em;">
       <input type="checkbox" class="wh-shield-out-of-arc-checkbox"/> Цель вне арки щита (АР щита не считается)
     </label>` : "";
-    return `<span class="roll-dmg-hit-group">
-    ${perHitTemplateBtn}
-    ${shieldArcCheckbox}
-    <button class="wh-apply-dmg-btn${toHorde ? " wh-apply-dmg-horde" : ""}" type="button"
+    const applyBtn = `<button class="wh-apply-dmg-btn${toHorde ? " wh-apply-dmg-horde" : ""}" type="button"
     data-damage="${d.total}"
     data-penetration="${pen}"
     data-damage-type="${damageType}"
@@ -303,10 +323,13 @@ function applyDamageSection(hits, { wp, pen, damageType, damageSubtype = "", wea
     data-felling="${wp.fellingRating ?? 0}"
     data-primitive="${wp.primitive ? 1 : 0}"
     data-ignore-shield="${wp.ignoreShield ? 1 : 0}"
+    data-ignore-cover="${wp.ignoreCover ? 1 : 0}"
+    data-ignore-hand-shield="${wp.ignoreHandShield ? 1 : 0}"
     data-ignore-dome-shield="${wp.ignoreDomeShields ? 1 : 0}"
     data-stun-maneuver="${wp.stunManeuver ? 1 : 0}"
     data-warp-soak="${wp.warpSoak ? 1 : 0}"
     data-lance="${wp.lance ? 1 : 0}"
+    data-melta="${wp.meltaActive ? 1 : 0}"
     data-sanctified="${wp.sanctified ? 1 : 0}"
     data-blast="${wp.blastRating ?? 0}"
     data-flame="${wp.flame ? 1 : 0}"
@@ -342,7 +365,11 @@ function applyDamageSection(hits, { wp, pen, damageType, damageSubtype = "", wea
     ${toHorde ? `data-force-horde="${toHorde}"` : ""}>
     Применить урон ${i + 1}: <b>${d.total}</b> → ${toHorde ? "Орду (прикрыла цель)" : d.loc}${
       wp.blastRating > 0 ? ` <span class="roll-hit-extra">(отметьте всех в радиусе ${wp.blastRating}м — «Всем»)</span>` : ""}
-  </button>${toHorde ? "" : fanaticRedirectButtons(fanaticIntercepts, hits.length > 1 ? i + 1 : 0)}${wp.warpSoak ? `
+  </button>`;
+    return `<span class="roll-dmg-hit-group">
+    ${perHitTemplateBtn}
+    ${shieldArcCheckbox}
+    ${applyBtn}${ordnanceSplashBtn(d, i, applyBtn)}${burstSecondaryBtn(d, i, applyBtn)}${toHorde ? "" : fanaticRedirectButtons(fanaticIntercepts, hits.length > 1 ? i + 1 : 0)}${wp.warpSoak ? `
   <button class="wh-pain-absorb-btn" type="button" data-damage="${d.total}" title="Друкхари с Очками Боли: выбранный токен цели поглощает урон Болью вместо Ран (3 урона за 1 Боль)">
     🔥 Поглотить Болью ${i + 1}: <b>${d.total}</b>
   </button>` : ""}${swapBtn}${sparksBtn}${deadlyTrapBtn}${butcherDice > 0 ? `
@@ -924,6 +951,7 @@ export function attackCard({
   ammo = null, band = null, suppression = null, allGunsBlazing = null,
   corVal = 0, corEffects = [],
   soulBurnActorId = null,
+  soulBurnWeaponId = "",
   // Вторичные цели Очереди (стр. 35, wdbc-x1nz.2.55): [{name, distanceM}]
   // токенов ≤2м от основной цели — только подсказка, само распределение
   // попаданий делает стол через уже существующие кнопки «Применить урон».
@@ -1266,7 +1294,7 @@ export function attackCard({
       applyDamageSection(hit ? hits : [], { wp, pen, damageType, damageSubtype, weaponName, actorName,
                                             vehicleSide, isMelee, burst, weaponRange,
                                             attackerUuid, itemUuid, hordeHits, deadlyTrapLegacyDelta, fangVenomDose, butcherDice, pyromaniac, torrent,
-                                            fanaticIntercepts }),
+                                            fanaticIntercepts, burstSecondary: burstSecondaryTargets.length > 0 }),
       misfireHitsSection(misfireHits, { wp, pen, damageType, damageSubtype, weaponName, actorUuid: attackerUuid, itemUuid }),
       betrayalHitsSection(betrayalHits, { wp, pen, damageType, damageSubtype, weaponName, actorUuid: attackerUuid, itemUuid }),
       betrayalHitsSection(grappleCoverHits, { wp, pen, damageType, damageSubtype, weaponName, actorUuid: attackerUuid, itemUuid },
@@ -1280,7 +1308,7 @@ export function attackCard({
         : ""}</div>` : "",
       soulBurnActorId ? `
     <div class="roll-wprop-effects">
-      <button class="wh-soulburn-btn" type="button" data-attacker-id="${soulBurnActorId}">
+      <button class="wh-soulburn-btn" type="button" data-attacker-id="${soulBurnActorId}" data-weapon-id="${esc(soulBurnWeaponId || "")}">
         Выжигание Души (выберите токен цели)
       </button>
     </div>` : "",

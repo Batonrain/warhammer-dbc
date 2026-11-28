@@ -22,6 +22,7 @@
     "testChar": "int",
     "testMod": -60,
     "failureType": "summon",
+    "failureKind": "phenomenon",
     "aversionPerFail": 5
   },
   "_id": "Q5bODzHBLGV91Bu9",

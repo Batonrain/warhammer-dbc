@@ -82,3 +82,18 @@ describe("Карточка Тарана: Вираж помечен встреч�
     expect(card()).toContain('data-attacker-uuid="Actor.rammer"');
   });
 });
+
+// 584-051d: переброс Виража против Тарана — бросок Тарана не повторяется.
+describe("Вираж против Тарана: переброс", () => {
+  it("на карточке записан бросок Тарана; повтор с ramRv берёт его, бросая только Вираж", async () => {
+    captured.dice = [96, 30];
+    await swerve();
+    const flags = captured.chat.at(-1)?.flags?.["warhammer-dbc"];
+    const test = Object.values(flags ?? {}).find(v => v?.kind === "swerve");
+    expect(test?.opts?.ramRv).toBe(30);
+    captured.dice = [5];            // только Вираж: 15−5 → 2 ст.; Таран 30 при 60 → 4 ст. — Таран выше
+    await swerve({ ramRv: test.opts.ramRv, reroll: { label: "тест" } });
+    expect(card()).toContain("<b>30</b> при Пороге 60");
+    expect(card()).toContain("Вираж проигран");
+  });
+});

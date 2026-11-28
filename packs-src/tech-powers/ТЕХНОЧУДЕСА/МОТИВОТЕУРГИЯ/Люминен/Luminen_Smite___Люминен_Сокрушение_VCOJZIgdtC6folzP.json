@@ -5,12 +5,17 @@
   "folder": "8Myy7biwI0W0j67k",
   "system": {
     "description": "",
-    "notes": "Не смоделировано: тип «compensator» — активируется разово/по условию, не держится через system.sustained; testMod на этом предмете гейтился бы isItemActive так же, как sustained-техночудеса, и никогда не считался бы активным для этого типа (module/apps/effects.mjs). Императив/Компенсатор/Манипула/Славословие/Анима/Доктрина — во всей категории.",
+    "notes": "Автоматизировано: цена ⚙/⚡, Железо, тест активации, урон и свойства атаки (core-7 п.1–5). Эффект по тексту — не автоматизирован, решает ГМ (Разобрать, core-7 п.6).",
     "discipline": "motivotheurgy",
     "subtype": "Люминен",
     "miracleType": "compensator",
-    "extraTypes": [],
-    "iron": "",
+    "extraTypes": [
+      {
+        "type": "manipula",
+        "x": 2
+      }
+    ],
+    "iron": "Luminen Capacitors",
     "cost": 750,
     "rating": 2,
     "cognitionCost": 2,
@@ -35,7 +40,30 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Люминен», стр. 371)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Люминен», стр. 371)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false,
+    "weaponProps": [
+      {
+        "key": "arc",
+        "rating": 7,
+        "rating2": "1d10+I.b"
+      },
+      {
+        "key": "concussive",
+        "rating": 2,
+        "rating2": ""
+      },
+      {
+        "key": "extreme",
+        "rating": 7,
+        "rating2": ""
+      }
+    ]
   },
   "_id": "VCOJZIgdtC6folzP",
   "effects": [],
@@ -46,7 +74,87 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "Bxgn5skXIdVpS5np",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "UhPwsGqdCHpj1nN4",
+              "kind": "reqStat",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "int",
+              "statThreshold": "55"
+            }
+          ]
+        },
+        {
+          "id": "X2cafnZc0HyU3MQU",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "GJcT4EAK102y4vio",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "techUse",
+              "specKey": "",
+              "specialty": "",
+              "rank": "expert",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "Z230mFcHfIVaOVE1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "OsRjaToW2h240h9M",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Luminen Pila / Люминен Шар",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     },
     "autoanimations": {
       "id": "895be428-9869-4905-9184-d6dd0cfb4af2",

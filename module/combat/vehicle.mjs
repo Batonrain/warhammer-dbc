@@ -50,7 +50,7 @@ export async function swerveDriver(vehicle) {
   return null;
 }
 
-export async function _performSwerve(actor, { extraMod = 0, hitsCount = 1, attackerUuid = "", attackId = "", ramContest = false, reroll = null } = {}) {
+export async function _performSwerve(actor, { extraMod = 0, hitsCount = 1, attackerUuid = "", attackId = "", ramContest = false, ramRv = null, reroll = null } = {}) {
   if (actor.type !== "vehicle") {
     return ui.notifications.warn("⚠️ Вираж может совершать только Техника — выберите токен машины.");
   }
@@ -100,12 +100,15 @@ export async function _performSwerve(actor, { extraMod = 0, hitsCount = 1, attac
   // Таранящая машина не найдена — Вираж идёт по прежнему правилу.
   let passed = swervePassed;
   let ramNote = "";
+  let ramState = null;
   const rammer = (ramContest && attackerUuid) ? await fromUuid(attackerUuid).catch(() => null) : null;
   const ramRolls = [];
   if (rammer) {
     const ramThreshold = Number(rammer.system?.operate) || 0;
-    const ramRoll = await new Roll("1d100").evaluate();
+    // Переброс Виража (584-051d): бросок Тарана не повторяется — берётся записанный на карточке.
+    const ramRoll = await new Roll(ramRv != null ? String(ramRv) : "1d100").evaluate();
     ramRolls.push(ramRoll);
+    ramState = { rv: ramRoll.total, threshold: ramThreshold };
     const ramPassed = ramRoll.total <= ramThreshold;
     const ramDeg = ramPassed
       ? Math.floor((ramThreshold - ramRoll.total) / 10) + 1
@@ -149,19 +152,33 @@ export async function _performSwerve(actor, { extraMod = 0, hitsCount = 1, attac
     ? `<div class="roll-defense-note">Остаётся ${leftover} ${_leftoverSuccessPhrase(leftover)} — можно потратить на попадания других атак этого противника в этом Ходу (2 Усп./попадание).</div>`
     : "";
 
-  // Перебросы Черт/Талантов водителя на провале Виража (Разобрать f6bti). Встречный против Тарана не
-  // перебрасывается кнопкой: второй бросок Тарана повторился бы вместе с ним.
+  // Перебросы Черт/Талантов водителя на провале Виража (Разобрать f6bti). Встречный против Тарана
+  // (584-051d) тоже перебрасывается: на карточке записан бросок Тарана (ramRv), повтор берёт его, а не
+  // бросает Таран заново — перебрасывается только сам Вираж.
   const roller = driver ?? actor;
   const attackerDoc = attackerUuid ? await fromUuid(attackerUuid).catch(() => null) : null;
-  const rerollSection = rammer ? "" : defenceRerollSectionHtml(defenceRerollsFor(roller, "swerve", {
+  const rerollSection = defenceRerollSectionHtml(defenceRerollsFor(roller, "swerve", {
     attackerActor: attackerDoc?.actor ?? attackerDoc, isMelee: false, passed, rerolled: !!reroll }), "swerve");
-  const rerollFlags = rammer ? undefined : defenceTestFlagsFor(actor, "swerve",
-    { extraMod, hitsCount, attackerUuid, attackId }, null, { passed, rerolled: !!reroll, rerollActor: roller });
+  const rerollFlags = defenceTestFlagsFor(actor, "swerve",
+    { extraMod, hitsCount, attackerUuid, attackId, ...(ramState ? { ramContest: true, ramRv: ramState.rv } : {}) },
+    null, { passed, rerolled: !!reroll, rerollActor: roller });
+  // Ас Оператор (584-a-b): во встречном с Тараном — у той стороны, чей тест провален и чей водитель
+  // с Талантом; без Тарана — как раньше, на проваленном Вираже.
+  const aceButtons = [];
+  if (ramState) {
+    const ramDriver = await swerveDriver(rammer);
+    const ram = { rv: ramState.rv, threshold: ramState.threshold };
+    const mine = { rv, threshold };
+    if (!swervePassed) aceButtons.push(aceOperatorButtonHtml(driver, actor, { kind: "swerveRam", failures: deg, hits: hitsCount, side: "swerve", mine, ram }));
+    const ramDeg = Math.floor(Math.abs(ram.threshold - ram.rv) / 10) + 1;
+    if (ram.rv > ram.threshold) aceButtons.push(aceOperatorButtonHtml(ramDriver, rammer, { kind: "swerveRam", failures: ramDeg, hits: hitsCount, side: "ram", mine, ram, target: actor }));
+  } else if (!passed) {
+    aceButtons.push(aceOperatorButtonHtml(driver, actor, { kind: "swerve", failures: deg, hits: hitsCount }));
+  }
   await postTestCard(actor, {
     icon: rollIcon("warp","#8fd0ff"), title: `Вираж — ${esc(actor.name)}`,
     threshold: rollStatLine({ label: "Operate", base: operate, parts: modParts, threshold, rv }),
-    outcome, sections: [reactionNote, ramNote, leftoverNote, rerollSection,
-      (!passed && !rammer) ? aceOperatorButtonHtml(driver, actor, { kind: "swerve", failures: deg, hits: hitsCount }) : ""]
+    outcome, sections: [reactionNote, ramNote, leftoverNote, rerollSection, ...aceButtons]
   }, { rolls: [roll, ...ramRolls], flags: rerollFlags });
 }
 
@@ -596,9 +613,12 @@ export async function applyDamageToVehicle(actor, damageData) {
   const critLine = gotCrit ? (() => {
     const locKey = LOCATION_LABEL_TO_KEY[vehicleLocation] || "hull";
     // Укреплённая Броня: отрицательная Структура для крита вдвое (окр.▲).
-    const critLevel = tf.critHalved ? Math.ceil(newCrit / 2) : newCrit;
+    // Melta на Короткой и ближе её игнорирует (05-01, Melta).
+    const halved = tf.critHalved && !damageData.meltaActive;
+    const critLevel = halved ? Math.ceil(newCrit / 2) : newCrit;
     const ce = getVehicleCrit(locKey, critLevel);
-    const note = tf.critHalved ? ` <span style="opacity:.75;font-size:0.85em;">(Укреплённая: ${newCrit}→${critLevel})</span>` : "";
+    const meltaNote = (tf.critHalved && damageData.meltaActive) ? ` <span style="opacity:.75;font-size:0.85em;">(Мельта: Укреплённая не действует)</span>` : "";
+    const note = meltaNote + (halved ? ` <span style="opacity:.75;font-size:0.85em;">(Укреплённая: ${newCrit}→${critLevel})</span>` : "");
     return `
     <div class="dmg-critical-block">
       <b>Критический Эффект — ${ce.label} (${ce.level}${critLevel >= 10 ? "+" : ""})</b>${note}

@@ -26,10 +26,26 @@
     "availability": 2,
     "weight": 0.8,
     "attackBonus": 0,
-    "special": "Булава; Хват 1р [2р]; Досягаемость 3. Моды: 6), Contained, Shocking, Haywire (0). Arc (7/2d10",
+    "special": "Булава; Хват 1р [2р]; Досягаемость 3.",
     "equipped": false,
     "loadedAmmoId": "",
-    "weaponProps": [],
+    "weaponProps": [
+      {
+        "key": "arc",
+        "rating": 7,
+        "rating2": "2d10+6"
+      },
+      {
+        "key": "contained"
+      },
+      {
+        "key": "shocking"
+      },
+      {
+        "key": "haywire",
+        "rating": 0
+      }
+    ],
     "needsRecharge": false,
     "legacyWeapon": false,
     "sacred": false,

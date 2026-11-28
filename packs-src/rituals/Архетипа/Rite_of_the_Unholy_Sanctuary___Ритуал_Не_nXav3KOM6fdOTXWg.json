@@ -22,6 +22,7 @@
     "testChar": "int",
     "testMod": 0,
     "failureType": "blessing",
+    "failureKind": "none",
     "aversionPerFail": 5
   },
   "_id": "nXav3KOM6fdOTXWg",

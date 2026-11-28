@@ -19,10 +19,10 @@
     "range": "PR×15м",
     "sustainable": true,
     "sustainCost": 1,
-    "sustainAction": "free",
+    "sustainAction": "half",
     "damage": "2d10+PR",
     "damageType": "rending",
-    "penetration": 0,
+    "penetration": "PR",
     "weaponProps": [
       {
         "key": "blast",

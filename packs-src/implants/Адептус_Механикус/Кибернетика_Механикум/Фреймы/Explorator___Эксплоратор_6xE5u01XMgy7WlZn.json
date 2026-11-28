@@ -1,0 +1,139 @@
+{
+  "name": "Explorator / Эксплоратор",
+  "type": "implant",
+  "img": "systems/warhammer-dbc/assets/item-icons/implant.svg",
+  "system": {
+    "description": "R:2. Фрейм.",
+    "notes": "Сами: +30 Внимательность, +2 SPD, Трудный Ландшафт как обычный, +20 к Карабканью; галочкой в окне броска — +20 к прыжкам/протискиванию (Атлетика) и к тестам T против экстремальных температур; штрафы — −1⚙ к восстановлению в Ход и −20 к тестам Компенсатора (rules/frames.mjs). Вручную: круговой обзор, Навыки обследования местности и поиска следов на +0, отключение преимуществ свободным действием ради снятия штрафов.",
+    "category": "mechFrame",
+    "quality": "common",
+    "effect": "Фрейм Эксплоратора создан для исследований свежеоткрытых миров, заброшенных руин, и техно-археологических экспедиций. Его форму легко узнать по комплексам сенсоров в голове и искривляющим зрение гаол-полям, укутывающим его локомотивные системы. Эксплоратор получает бонус +30 на все тесты Awareness и круговой обзор всеми своими сенсорами, +2 SPD всеми методами передвижения, и считает весь Трудный Ландшафт обычным. Он получает бонус +20 на все тесты против экстремальных температур и тесты для передвижения (например, чтобы протиснуться через узкий проход, для карабканья и прыжков). При обследовании местности или поиске следов он считает все свои Навыки продвинутыми на +0, если они уже не выше, за счет обширной базы данных фрейма. Системы фрейма требуют дополнительного питания и вычислительной мощности: Эксплоратор уменьшает свою генерацию⚙ на 1 в Ход и получает –20 на все тесты Компенсаторов. Он может за свободное действие отключить все преимущества предыдущего абзаца, кроме кругового обзора, чтобы подавить эти недостатки.",
+    "installed": "Всё тело",
+    "linkedWeapon": "",
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "charBonuses": [],
+      "charValueBonuses": [],
+      "armourAll": 0,
+      "apHead": 0,
+      "apBody": 0,
+      "apArms": 0,
+      "apLegs": 0,
+      "fearRating": 0,
+      "sizeMod": 0,
+      "initMod": 0,
+      "speedMod": 0
+    },
+    "shield": {
+      "enabled": false,
+      "shieldNature": "technological",
+      "shieldType": "deflector",
+      "ratingMin": 1,
+      "ratingMax": 10,
+      "overloadThreshold": 0,
+      "isSpecialRating": false,
+      "currentRating": 0,
+      "equipped": false,
+      "status": "inactive"
+    },
+    "bookSource": "DoomBC — Основная книга, БИОНИКА И КИБЕРНЕТИКА (стр. 273-274)",
+    "techClass": "electric",
+    "availability": 2
+  },
+  "folder": "cLq0tI1jkszp88r7",
+  "_id": "6xE5u01XMgy7WlZn",
+  "effects": [],
+  "sort": 300000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "migratedEffect": true,
+      "mechanics": [
+        {
+          "id": "39QoKHRaHjWOeILN",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "eb3Q1MSc0sorvCNq",
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 30,
+              "label": "Фрейм Эксплоратора: Внимательность",
+              "modAuto": true,
+              "skillKey": "awareness"
+            },
+            {
+              "id": "pafMuhXXF9WXIGEY",
+              "kind": "movement",
+              "movementTarget": "spd",
+              "movementValue": "2",
+              "op": "add",
+              "label": "Фрейм Эксплоратора: +2 SPD"
+            },
+            {
+              "id": "SslBo43qgguc6STN",
+              "kind": "terrainIgnore",
+              "ignoreTerrainProps": [
+                "smoke",
+                "mud",
+                "bloodPool",
+                "dark",
+                "deepSnow",
+                "thicket",
+                "ice",
+                "crowd",
+                "corpses",
+                "rubble",
+                "earthquake"
+              ],
+              "label": "Фрейм Эксплоратора: Трудный Ландшафт как обычный"
+            },
+            {
+              "id": "scLelQdVJoKerzsd",
+              "kind": "testMod",
+              "modScope": "climbing",
+              "modValueMode": "flat",
+              "value": 20,
+              "label": "Фрейм Эксплоратора: карабканье",
+              "modAuto": true
+            },
+            {
+              "id": "EdrSZ9r3LjyzteI7",
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 20,
+              "label": "Фрейм Эксплоратора: прыжки, протиснуться и прочее передвижение",
+              "modAuto": false,
+              "skillKey": "athletics"
+            },
+            {
+              "id": "tDKPcAgkuk85UKYR",
+              "kind": "testMod",
+              "modScope": "char",
+              "modValueMode": "flat",
+              "value": 20,
+              "label": "Фрейм Эксплоратора: против экстремальных температур",
+              "modAuto": false,
+              "rerollChar": "t"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!6xE5u01XMgy7WlZn"
+}

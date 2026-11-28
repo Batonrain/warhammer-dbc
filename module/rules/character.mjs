@@ -12,8 +12,10 @@
 //  пять структурных типов уже были вынесены, этот — самый крупный и последний).
 // ════════════════════════════════════════════════════════════════════════════
 
+import { cycleFreeCost } from "./psy-cycle.mjs";
 import { IMPROVEMENT_BONUS, IMPROVEMENTS, SKILL_RANKS } from "../constants/characteristics.mjs";
 import { AP_LOCATIONS } from "../constants/effect-keys.mjs";
+import { naturalMachineOverlap } from "./natural-machine-armour.mjs";
 import { HAEM_STAGES, isHaemonculus } from "../constants/haemonculus.mjs";
 import { SKILLS_DEF, GROUP_SKILLS_DEF }   from "../constants/skills.mjs";
 import { carryRow }                        from "../helpers/utils.mjs";
@@ -54,6 +56,7 @@ import { applyParasiteFusion, fusedParasite, fuseParasiteCharacteristic } from "
 import { woundLevel } from "./wound-tier.mjs";
 import { rageCharBonus, woundedBeastBonus } from "./rage.mjs";
 import { woundsMaxMods as runtWoundsMaxMods } from "./runt.mjs";
+import { frameWoundsMods, frameAbsorbTbMod } from "./frames.mjs";
 import { soundConstitutionWoundsMods, hasResilienceTalent, armourMongerBonus } from "./resilience-talents.mjs";
 import { prepareFinalPools } from "./character/final-pools.mjs";
 import { prepareMovementDerived } from "./character/movement.mjs";
@@ -842,7 +845,9 @@ export function prepareCharacterDerived(actor, system) {
         // Дар Одержимого «Гигант»: +10 к максимуму Ран, пока демон проявлен.
         ...(possessionGiantWounds ? [{ label: "Дар «Гигант» (Одержимый)", value: possessionGiantWounds }] : []),
         // Отвращение к Порядку (Зверолюд): −2 Раны за каждую бионику/кибернетику (выше).
-        ...(system.orderRejection?.wounds ? [{ label: "Отвращение к Порядку", value: system.orderRejection.wounds }] : [])
+        ...(system.orderRejection?.wounds ? [{ label: "Отвращение к Порядку", value: system.orderRejection.wounds }] : []),
+        // Фреймы Механикум (rules/frames.mjs): Лексмеханик −3, Максимус +10.
+        ...frameWoundsMods(actor)
       ];
       system.wounds.maxMods = woundsMods;
       system.wounds.effectiveMax = woundsMods.length
@@ -949,7 +954,11 @@ export function prepareCharacterDerived(actor, system) {
     // в фазе "initial", то есть ДО этого расчёта, тем же приёмом, что и
     // encumbrance.indexBonus. Ложится рядом с traitArmourAll: после снятия
     // шлема, поэтому естественная броня головы вместе с ним не теряется.
-    const baseFxArmor = system.armorBonus || {};
+    // Естественная Броня и Машина не складываются (книга, Natural Armour (X)):
+    // из общей суммы канала снимается меньшая из двух на каждой локации.
+    const naMachOverlap = naturalMachineOverlap(actor);
+    const baseFxArmor = Object.fromEntries(Object.keys(AP_LOCATIONS).map(k =>
+      [k, (Number(system.armorBonus?.[k]) || 0) - (naMachOverlap[k] || 0)]));
     // Бронник (глава 3, rules/resilience-talents.mjs): пока отмечено «броня
     // обслужена сегодня» (флаг гаснет в полночь по Календарю), +2 AP на всех
     // участках — тем же складываемым каналом, что надбавка эффектов, без
@@ -987,9 +996,11 @@ export function prepareCharacterDerived(actor, system) {
     // урона типа chemical — иммунитет, пока закрыты все 6 локаций.
     system.sealedFullSuit = Object.values(sealedCoverage).every(Boolean);
 
+    // Фрейм Лексмеханика: T.b в расчёте поглощения урона −2 (rules/frames.mjs).
+    const absorbTb = Math.max(0, tb + frameAbsorbTbMod(actor));
     system.absorption = {
-      ...Object.fromEntries(Object.keys(AP_LOCATIONS).map(k => [k, armorAP[k] + tb])),
-      toughnessBonus: tb,
+      ...Object.fromEntries(Object.keys(AP_LOCATIONS).map(k => [k, armorAP[k] + absorbTb])),
+      toughnessBonus: absorbTb,
       armorOnly:      armorAP,
       wornOnly,
       vsType:         armorVsType,
@@ -1221,6 +1232,8 @@ export function prepareCharacterDerived(actor, system) {
     if (sustainedCost > 0) sustainedCost = woundSustainSplit(actor).paid;
     // Зеркальная Душа (Архимаг): силы на копии души тPR не снижают.
     if (sustainedCost > 0) sustainedCost = Math.max(0, sustainedCost - mirrorSoulCost(actor));
+    // Цикл (X) (книга стр. 289, rules/psy-cycle.mjs): силы, поддержанные при эPR ≥ X, тPR не стоят.
+    if (sustainedCost > 0) sustainedCost = Math.max(0, sustainedCost - cycleFreeCost(actor));
     // Клинки Братства (Кенетаи): сила, разделённая с клинками союзников, держится как ещё одна сила.
     sustainedCost += brotherhoodSustainCost(actor);
     system.experience.spentTalents = autoTalentCost;

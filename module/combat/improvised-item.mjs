@@ -17,6 +17,7 @@ import { canWieldItemAsCudgel, itemWeightOf, throwTier, footingRequirement, body
   from "../rules/improvised-weapon.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
+import { unnaturalSuccessBonus } from "../rules/unnatural-characteristic.mjs";
 import { MELEE_STANCES } from "../constants/combat.mjs";
 import { meleeBaseBonus } from "../rules/berserker-talents.mjs";
 import { conditionApplyFields } from "../sheets/tabs/conditions.mjs";
@@ -130,7 +131,10 @@ export async function useThrowItem(actor, item) {
   const final = charVal + athleticsPenalty + throwMods.total;
 
   const roll = await new Roll("1d100").evaluate();
-  const { success: hit, deg } = testOutcome(roll.total, final);
+  const { success: hit, deg: rawDeg } = testOutcome(roll.total, final);
+  // Сверхъестественная Характеристика теста (S или BS): +1 Успех за 2 рейтинга
+  // (стр. 26) — от Успехов зависят дальность и урон Метания.
+  const deg = rawDeg + unnaturalSuccessBonus(actor, testChar, hit);
   const knockNote = knockedDown
     ? `<div class="roll-threshold" style="font-size:0.85em;">Без надёжной опоры: ${esc(actor.name)} сбит(а) с ног (Повален), дальность и урон уменьшены вдвое.</div>` : "";
   const rangeM = tier === "light" ? (Number(actor.system?.characteristics?.s?.bonus) || 0) * 3 : null;

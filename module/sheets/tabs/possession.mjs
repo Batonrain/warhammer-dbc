@@ -8,6 +8,7 @@
 // данных книги, поэтому проверяется без Foundry; Проявление, наоборот, бросает
 // куб и пишет в чат — ему нужна заглушка (test/support/foundry-stub.mjs).
 
+import { esc } from "../../helpers/utils.mjs";
 import { TWIN_SPIRIT_DEMONS, twinSpiritMeta, manifestProfile,
          POSSESSION_GIFTS, POSSESSION_TALENTS } from "../../constants/possession.mjs";
 import { giftNamesOf, itemHasName } from "../../rules/predicates.mjs";
@@ -73,6 +74,8 @@ export function possessionContext(actor) {
     sharedSlaughter: hasTalent("Shared Slaughter"),
     risingTogether: hasTalent("Rising Together"),
     greaterTalent: hasTalent("Greater Possessed"),
+    // Рябь Реальности: показать кнопку «⚡ Сменить Дары» (.poss-reality-ripple-btn, вёрстка — роль UI).
+    realityRipple: hasRealityRipple(actor),
     spider: hasTalent("Дар: Паук")
       ? { half: Math.floor((Number(mv.halfMove) || 0) / 2), move: Math.floor((Number(mv.move) || 0) / 2),
           fullHalf: Number(mv.halfMove) || 0, fullMove: Number(mv.move) || 0 } : null,
@@ -180,6 +183,27 @@ export async function toggleManifest(actor) {
   await actor.update(updates);
 }
 
+/**
+ * Рябь Реальности (книга, стр. 114): «может … сменить любое количество Даров за
+ * свободное действие, получив 1 Порчи». Сами Дары меняются перетаскиванием, как
+ * всегда; кнопка платит цену и пишет карточку. ОД не тратятся (свободное).
+ * @returns {Promise<boolean>} false — нет Таланта
+ */
+export async function realityRippleSwapGifts(actor) {
+  if (!actor || !hasRealityRipple(actor)) return false;
+  const cor = Number(actor.system?.corruption?.value) || 0;
+  await actor.update({ "system.corruption.value": Math.min(100, cor + 1) });
+  const meta = twinSpiritMeta(actor.system?.possession?.demon || "katart");
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="wh-poss-card" style="--gc:${meta.color}">
+      <div class="wh-poss-card-h">⚡ Рябь Реальности — ${esc(actor.name)}</div>
+      <div class="wh-poss-card-r">Смена Даров свободным действием: +1 Порчи (${cor} → ${Math.min(100, cor + 1)}). Новые Дары перетащите на лист, старые снимите.</div>
+    </div>`
+  });
+  return true;
+}
+
 export function activatePossessionListeners(html, actor) {
   html.find(".poss-manifest-btn").on("click", async ev => {
     ev.preventDefault();
@@ -193,4 +217,5 @@ export function activatePossessionListeners(html, actor) {
   on(".poss-shared-sorcery", () => castSharedSorcery(actor));
   on(".poss-rising", () => ascendTwinDemon(actor, "rising"));
   on(".poss-greater", () => ascendTwinDemon(actor, "greater"));
+  on(".poss-reality-ripple-btn", () => realityRippleSwapGifts(actor));
 }

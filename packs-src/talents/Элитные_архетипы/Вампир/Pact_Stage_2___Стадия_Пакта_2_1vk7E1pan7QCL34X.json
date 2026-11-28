@@ -240,7 +240,7 @@
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
               "label": "Боевая форма (3 Жажды)",
-              "code": "// Cor.b×10 минут по «Летоисчислению» (rules/item-activation.mjs::activationExpired); Cor.b 0 — 10 минут.\nreturn await activateItemUntil(item, { label: \"Боевая форма Вампира\", seconds: Math.max(1, Number(actor.system.corruptionBonus) || 0) * 600, text: \"+10 к S, T и A, Трейты Deadly Natural Weapons (3, Когти, Укус), Fear (1) и Flyer (A.b×2) — выдаются формой и снимаются вместе с ней.\" });",
+              "code": "// Cor.b×10 минут по «Летоисчислению» (rules/item-activation.mjs::activationExpired); Cor.b 0 — 10 минут.\nreturn await activateItemUntil(item, { label: \"Боевая форма Вампира\", seconds: Math.max(1, Number(actor.system.corruptionBonus) || 0) * 600, renew: { pool: \"res:thirst\", amount: 3, label: \"3 Жажды\" }, text: \"+10 к S, T и A, Трейты Deadly Natural Weapons (3, Когти, Укус), Fear (1) и Flyer (A.b×2) — выдаются формой и снимаются вместе с ней.\" });",
               "scriptThrottleUnit": "",
               "scriptThrottleMax": 1,
               "when": {

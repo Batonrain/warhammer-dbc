@@ -38,5 +38,7 @@ describe("Стадия Пакта 2 — Трейты боевой формы", (
     const btn = entries.find(e => e.kind === "script" && /Боевая форма/.test(e.label));
     expect(btn.code).toMatch(/seconds:/);
     expect(btn.code).toMatch(/corruptionBonus/);
+    // По сроку — выбор «Вернуться / Потратить 3 Жажды», а не молчаливое снятие (#595).
+    expect(btn.code).toMatch(/renew: { pool: "res:thirst", amount: 3/);
   });
 });

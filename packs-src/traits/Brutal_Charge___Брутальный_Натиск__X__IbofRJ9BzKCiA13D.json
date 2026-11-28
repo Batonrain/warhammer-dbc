@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
   "system": {
     "description": "Увеличивает рукопашный урон на X при совершении Натиска или Верховой Атаки.",
-    "notes": "Читается module/combat/attack.mjs::brutalChargeDamageBonus() при rofMode===\"charge\" (wdbc-sk8s). «Верховая Атака» из текста ниже пока НЕ читается — отдельное понятие (actor.system.mount), не подключено.",
+    "notes": "Читается module/combat/attack.mjs::brutalChargeDamageBonus() и в Натиске, и в Верховой Атаке (база «mounted», rules/melee-base.mjs::baseIsMountedAttack).",
     "benefit": "+X урона при Натиске/Верховой атаке.",
     "source": "природа",
     "hasRating": true,

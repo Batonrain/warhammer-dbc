@@ -17,7 +17,7 @@
     "magazineMax": 9,
     "rof_single": 1,
     "rof_semi": 3,
-    "rof_full": 5,
+    "rof_full": 0,
     "damage": "2d10+6",
     "damageType": "impact",
     "penetration": 9,

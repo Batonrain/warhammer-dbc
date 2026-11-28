@@ -32,11 +32,21 @@ const FEARLESS = /^(fearless|бесстрашн)/i;
 
 const num = v => Number(v) || 0;
 
+/** AP тела лучшей надетой брони — тот же счёт, что у листа Орды (rules/horde.mjs). */
+function equippedBodyAP(items = []) {
+  let ap = 0;
+  for (const i of items) {
+    if (i?.type !== "armor" || !i.system?.equipped) continue;
+    ap = Math.max(ap, num(i.system.body));
+  }
+  return ap;
+}
+
 /**
  * Система Орды по системе существа.
  *
  * @param {object} system      actor.system существа
- * @param {object[]} items     его предметы (нужны только имена и типы Черт)
+ * @param {object[]} items     его предметы (имена и типы Черт, надетая броня)
  * @param {object} [meta]      подписи: вид существа и краткое описание
  */
 export function hordeSystemFrom(system = {}, items = [], meta = {}) {
@@ -90,8 +100,10 @@ export function hordeSystemFrom(system = {}, items = [], meta = {}) {
     groupSkills,
     magnitude:   { value, start },
     psychDamage: 0,
-    // Поглощение Орды — одно число: броня торса вместе с бонусом Стойкости.
-    absorption:  Math.max(0, num(system.absorption?.body)),
+    // Поглощение Орды — ручное число БЕЗ брони-предметов: надетая броня едет
+    // в Орду предметом, и лист Орды сам прибавит её AP тела (rules/horde.mjs).
+    // Без вычета броня считалась бы дважды.
+    absorption:  Math.max(0, num(system.absorption?.body) - equippedBodyAP(items)),
     sizeMod:     num(system.size),
     enemiesInMelee: 0,
     immuneFear:  fearless,

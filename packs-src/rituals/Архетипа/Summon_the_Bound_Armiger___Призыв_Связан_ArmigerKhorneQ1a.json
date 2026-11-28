@@ -22,6 +22,7 @@
     "testChar": "int",
     "testMod": 0,
     "failureType": "summon",
+    "failureKind": "none",
     "aversionPerFail": 5,
     "noTest": true,
     "asMinion": true,

@@ -10,9 +10,9 @@
     "subtype": "Киберпсалмы",
     "miracleType": "passive",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Unctor Cognis, All-Seeing Eye",
     "cost": 500,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 0,
     "energyCost": 0,
     "sustainCost": 0,
@@ -32,7 +32,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Киберпсалмы», стр. 378)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Киберпсалмы», стр. 378)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "xVMPmp2aiXjnZ7bt",
   "effects": [],
@@ -128,6 +134,34 @@
               "weaponPropNewValue2": "0",
               "label": "",
               "code": ""
+            }
+          ]
+        }
+      ],
+      "req": [
+        {
+          "id": "Z4zZqYhUL6CDbbvv",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "NIA9RaYwjLFaJNbB",
+              "kind": "reqStat",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "per",
+              "statThreshold": "50"
             }
           ]
         }

@@ -40,6 +40,9 @@
       {
         "key": "proven",
         "rating": 4
+      },
+      {
+        "key": "cognis"
       }
     ],
     "needsRecharge": false,

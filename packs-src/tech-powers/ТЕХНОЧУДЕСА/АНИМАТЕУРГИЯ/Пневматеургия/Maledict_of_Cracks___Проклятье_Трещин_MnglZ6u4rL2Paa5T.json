@@ -5,14 +5,19 @@
   "folder": "hAPNKuKzFNMrpN16",
   "system": {
     "description": "",
-    "notes": "Не смоделировано: тип «anima» — активируется разово/по условию, не держится через system.sustained; testMod на этом предмете гейтился бы isItemActive так же, как sustained-техночудеса, и никогда не считался бы активным для этого типа (module/apps/effects.mjs). Императив/Компенсатор/Манипула/Славословие/Анима/Доктрина — во всей категории.",
+    "notes": "Автоматизировано: цена ⚙/⚡, Процесс, Железо, тест активации (core-7 п.1–5). Эффект по тексту — не автоматизирован, решает ГМ (Разобрать, core-7 п.6).",
     "discipline": "animatheurgy",
     "subtype": "Пневматеургия",
     "miracleType": "anima",
-    "extraTypes": [],
-    "iron": "",
+    "extraTypes": [
+      {
+        "type": "slavoslovie",
+        "x": 1
+      }
+    ],
+    "iron": "Noospheric Uplink",
     "cost": 350,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 3,
     "energyCost": 0,
     "sustainCost": 1,
@@ -33,7 +38,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Пневматеургия», стр. 389)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Пневматеургия», стр. 389)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "MnglZ6u4rL2Paa5T",
   "effects": [],
@@ -44,7 +55,35 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "335jUajorGGjWflv",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "9JyzGu17hTzd3wdb",
+              "kind": "reqSkill",
+              "skillScope": "group",
+              "skillKey": "forbiddenLore",
+              "specKey": "mechanicum",
+              "specialty": "Механикум",
+              "rank": "veteran",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

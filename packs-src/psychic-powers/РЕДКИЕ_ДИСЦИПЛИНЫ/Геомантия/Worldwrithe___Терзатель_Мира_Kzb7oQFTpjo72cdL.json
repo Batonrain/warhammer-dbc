@@ -5,7 +5,7 @@
   "folder": "bzVDfxBfAe5Ghmoz",
   "system": {
     "description": "",
-    "notes": "Не смоделировано: эффект на группу/область (аура, шаблон, Императив или аналог), не на самого носителя силы — testMod на предмете действует только на актора-владельца предмета, не на произвольных существ в радиусе/шаблоне/списке целей.",
+    "notes": "Не автоматизировано (core-6 6b): эффект ауры по тексту силы применяет ГМ/игрок; в списке «Разобрать».",
     "cost": 600,
     "discipline": "geomancy",
     "subtype": "",
@@ -19,7 +19,7 @@
     "range": "PR×20м (Аура)",
     "sustainable": true,
     "sustainCost": 1,
-    "sustainAction": "free",
+    "sustainAction": "half",
     "damage": "",
     "damageType": "energy",
     "penetration": 0,

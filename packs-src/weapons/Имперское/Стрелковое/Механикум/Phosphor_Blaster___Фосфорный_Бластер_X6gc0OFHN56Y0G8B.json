@@ -35,7 +35,8 @@
         "rating": 0
       },
       {
-        "key": "flame"
+        "key": "flame",
+        "rating": "2d10"
       },
       {
         "key": "imprecise"

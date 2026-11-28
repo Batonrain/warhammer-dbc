@@ -117,6 +117,35 @@ describe("isItemActive: Руническая Вязь", () => {
     expect(isItemActive(outer)).toBe(false);
   });
 
+  // core-9 п.1.1 (стр. 433): «вязи снаружи брони повреждаются, если броня получает
+  // эффекты, снижающие её AP, но ремонт брони, снимающий эти эффекты, восстанавливает
+  // и целостность вязи» — живой запрос по system.armorCorrosion актора.
+  it("внешняя вязь на броне, потерявшей AP в своей локации, — повреждена и не действует", () => {
+    const outer = weave("outer", { installedOn: "armor-1", wornPosition: "outer" });
+    const a = armor("armor-1", true); a.system.body = 6;
+    const act = actorWith(a, outer);
+    act.system = { armorCorrosion: { body: 2 } };
+    expect(isItemActive(outer)).toBe(false);
+    act.system.armorCorrosion.body = 0;   // ремонт
+    expect(isItemActive(outer)).toBe(true);
+  });
+
+  it("потеря AP в локации, которую броня не закрывает, внешнюю вязь не трогает", () => {
+    const outer = weave("outer", { installedOn: "armor-1", wornPosition: "outer" });
+    const a = armor("armor-1", true); a.system.head = 4;
+    const act = actorWith(a, outer);
+    act.system = { armorCorrosion: { leftLeg: 3 } };
+    expect(isItemActive(outer)).toBe(true);
+  });
+
+  it("внутренняя вязь от потери AP не повреждается", () => {
+    const inner = weave("inner", { installedOn: "armor-1", wornPosition: "inner" });
+    const a = armor("armor-1", true); a.system.body = 6;
+    const act = actorWith(a, inner);
+    act.system = { armorCorrosion: { body: 2 } };
+    expect(isItemActive(inner)).toBe(true);
+  });
+
   it("держатель (Загадка Маата) — активность решает ручной тумблер, не положение", () => {
     const h = holder("holder", "armor-1");
     const on  = weave("on",  { installedOn: "holder", active: true });

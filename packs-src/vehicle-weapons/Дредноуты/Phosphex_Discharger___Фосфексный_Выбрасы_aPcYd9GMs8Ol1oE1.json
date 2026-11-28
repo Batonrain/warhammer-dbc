@@ -80,7 +80,8 @@
       "hArc": "360°",
       "vArc": "",
       "standard": false,
-      "reloads": 10
+      "reloads": 10,
+      "sourceSize": 2
     },
     "bookSource": "DoomBC — Машины, «II. МАШИНЫ ЧЕЛОВЕЧЕСТВА — Левиафан» (стр. 64)",
     "damageSubtype": "flame"

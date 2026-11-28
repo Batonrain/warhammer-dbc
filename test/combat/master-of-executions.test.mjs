@@ -121,6 +121,27 @@ afterEach(() => {
   delete globalThis.canvas;
 });
 
+// Книга: Туманный Прыжок — «телепортироваться Трейтом Mistwalker», а Mistwalker — «раз в Раунд»:
+// у обоих один счётчик Раунда (#595/#596, решение Сергея 27.11.2026).
+describe("Туманный Прыжок и Туманоходец: общий «раз в Раунд»", () => {
+  const ready = (a, id) => talentMoveRows(a).find(r => r.def.id === id).gate;
+  it("после Прыжка обычный телепорт Туманоходца в этом Раунде недоступен", async () => {
+    const { hunter } = leapKit();
+    expect(ready(hunter, "mistwalker").ok).toBe(true);
+    const p = declareTalentMove(hunter, "mistLeap", "leap");
+    await pressWhenOpen("ok");
+    expect(await p).toBe(true);
+    expect(ready(hunter, "mistwalker").ok).toBe(false);
+  });
+  it("после телепорта Туманоходца Прыжок в этом Раунде недоступен", async () => {
+    const { hunter } = leapKit();
+    expect(ready(hunter, "mistLeap").ok).toBe(true);
+    const { markCapabilityUsed } = await import("../../module/rules/cooldown.mjs");
+    await markCapabilityUsed(hunter, "talentMove.mistwalker.mist", "round");
+    expect(ready(hunter, "mistLeap").ok).toBe(false);
+  });
+});
+
 describe("Туманный Прыжок: в базовый контакт с добычей, как Натиск", () => {
   it("прыжок к отмеченной цели: токен в контакте, Очко Трофеев списано, ОД не списаны, База «Натиск», метки Хода", async () => {
     const { hunter, hTok, prey } = leapKit();

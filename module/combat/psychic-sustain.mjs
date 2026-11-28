@@ -12,6 +12,8 @@ import { forceBladeShopClear } from "../apps/force-blade-choice.mjs";
 import { syncItemEffectsDisabled } from "../apps/effects.mjs";
 import { WOUND_FREE_FLAG } from "../rules/wound-in-reality.mjs";
 import { itemHasName } from "../rules/predicates.mjs";
+import { leftSustainRange } from "../rules/psy-range.mjs";
+import { psyTimedActive, PSY_TIMED_FLAG } from "../rules/psy-duration.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -35,6 +37,8 @@ export function sustainOffPatch(item) {
     upd["system.effects.weaponBuff"] = forceBladeShopClear();
   if (item?.getFlag?.(NS, "fruitOfFleshLockUuid")) upd[`flags.${NS}.-=fruitOfFleshLockUuid`] = null;
   if (item?.getFlag?.(NS, WOUND_FREE_FLAG)) upd[`flags.${NS}.-=${WOUND_FREE_FLAG}`] = null;
+  if (item?.getFlag?.(NS, "sustainMeditation")) upd[`flags.${NS}.-=sustainMeditation`] = null;
+  if (item?.getFlag?.(NS, "sustainPersonal")) upd[`flags.${NS}.-=sustainPersonal`] = null;
   // Зеркальная Душа: сила на копии души — снятие поддержания снимает и метку.
   if (item?.getFlag?.(NS, "mirrorSoul")) upd[`flags.${NS}.-=mirrorSoul`] = null;
   // Клинки Братства: сила снята — и с клинков союзников.
@@ -115,4 +119,140 @@ export async function chooseDreamingPower(actor) {
   if (!id) return;
   await actor.setFlag(NS, DREAMING_FLAG, id);
   ui.notifications.info(`Сон Разума: «${actor.items.get(id)?.name}» будет поддерживаться во сне.`);
+}
+
+// ── Перенапряжение и Медитация (книга стр. 289, core-5 п.7г) ────────────────
+// «Если тPR псайкера опускается ниже 0, все поддерживаемые им психосилы
+// развеиваются». Силы, манифестированные через Медитацию, «развеиваются при
+// Оглушении» — метка ставится при касте (sheets/tabs/psychic.mjs).
+
+export const MEDITATION_SUSTAIN_FLAG = "sustainMeditation";
+
+const sustainedPowers = actor => [...(actor?.items ?? [])].filter(i => i?.type === "psychicPower" && i.system?.isSustained);
+
+/** тPR ниже нуля, а что-то ещё поддерживается. */
+export function overstretchedTriggered(actor) {
+  const ps = actor?.system?.psyker ?? {};
+  const raw = ps.rawRating ?? ps.currentRating;   // currentRating на листе зажат в 0
+  // Только у псайкера (бPR > 0): Одарённый Варпом и подобные держат силу не тPR.
+  if (!(Number(ps.rating) > 0)) return false;
+  return (Number(raw) || 0) < 0 && sustainedPowers(actor).length > 0;
+}
+
+/** Встало ли в этой правке Оглушение (Ступор — нет). */
+export function stunDropTriggered(changes) {
+  return changes?.system?.conditions?.stunned === true;
+}
+
+async function dropWithCard(actor, items, title, text) {
+  const names = [];
+  for (const item of items) {
+    await item.update(sustainOffPatch(item));
+    await syncItemEffectsDisabled(item);
+    names.push(item.name);
+  }
+  if (!names.length) return names;
+  const { postTestCard } = await import("../helpers/test-card.mjs");
+  const { esc } = await import("../helpers/utils.mjs");
+  await postTestCard(actor, {
+    icon: "🌀", title: `${title} — ${esc(actor.name)}`,
+    lines: [`<div class="roll-threshold">${text}: развеяны ${names.map(esc).join(", ")}.</div>`]
+  }, { sound: false });
+  return names;
+}
+
+// Галочка «Подд.» и хук updateActor зовут это одновременно — без замка карточек две.
+const overstretchBusy = new Set();
+
+/** тPR < 0 — развеять всё поддерживаемое. */
+export async function dropSustainOnOverstretch(actor) {
+  if (!overstretchedTriggered(actor)) return [];
+  const key = actor.uuid ?? actor.id ?? actor;
+  if (overstretchBusy.has(key)) return [];
+  overstretchBusy.add(key);
+  try { return await dropWithCard(actor, sustainedPowers(actor), "Поддержание сорвано", "тPR ниже нуля"); }
+  finally { overstretchBusy.delete(key); }
+}
+
+/** Оглушение — развеять силы, манифестированные через Медитацию. */
+export async function dropMeditationOnStun(actor) {
+  const items = sustainedPowers(actor).filter(i => i.getFlag?.(NS, MEDITATION_SUSTAIN_FLAG));
+  return dropWithCard(actor, items, "Медитация прервана", "Оглушение");
+}
+
+// ── Одноимённые силы на одной цели не складываются (книга стр. 289, core-5 п.7д) ──
+/**
+ * Поддерживаемые силы с тем же именем на той же цели (кроме самой `item`).
+ * `powers` — все психосилы, которые стоит проверить (свои и чужие акторы).
+ */
+export function sameNameSustainOnTarget(powers, item, targetUuid) {
+  if (!targetUuid) return [];
+  const base = String(item?.name ?? "").split(" / ")[0].trim().toLowerCase();
+  return (powers ?? []).filter(p => p && p !== item && p.type === "psychicPower" && p.system?.isSustained
+    && p.system?.sustainedTargetUuid === targetUuid
+    && String(p.name ?? "").split(" / ")[0].trim().toLowerCase() === base);
+}
+
+// ── Выход цели из дальности (книга стр. 289, core-5 п.7б) ────────────────────
+// «Эффект прекращается, если цель покидает дальность психосилы» (вторая дальность —
+// поддержания (П), rules/psy-range.mjs::sustainRangeText). Не для «сам», аур с центром
+// на псайкере, «Длительное (X)» и Личного Фокуса (метка sustainPersonal при касте).
+// Нет токенов или числовой дальности — не снимаем (не доказано, что вышла).
+
+
+export const PERSONAL_SUSTAIN_FLAG = "sustainPersonal";
+
+/** Не снимается выходом цели из дальности. */
+export function sustainRangeExempt(power) {
+  const s = power?.system ?? {};
+  const range = String(s.sustainRange || s.range || "").toLowerCase();
+  if (!range || /^\s*сам/.test(range) || range.includes("аура")) return true;
+  // В паках тип — ключ "duration", доп. типы — объекты {type, x}; строки — старый вид.
+  const isDuration = t => t === "duration" || /длительн/i.test(String(t ?? ""));
+  if ((s.extraTypes ?? []).some(t => isDuration(t?.type ?? t))) return true;
+  if (isDuration(s.powerType)) return true;
+  return !!power?.getFlag?.(NS, PERSONAL_SUSTAIN_FLAG);
+}
+
+/** Цель на дистанции edgeM (м) вне дальности поддержания силы. */
+export function sustainOutOfRange(power, edgeM) {
+  if (sustainRangeExempt(power)) return false;
+  const pr = Number(power.system?.sustainedEpr) || 0;
+  return leftSustainRange(power.system, pr, edgeM);
+}
+
+/**
+ * После движения токена: снять поддержание сил, чья цель вышла за дальность.
+ * measure(casterActor, targetActor) → метры или null. Пишет карточку.
+ */
+export async function dropSustainOutOfRange(casterActor, resolveTarget, measure) {
+  const out = [];
+  for (const p of sustainedPowers(casterActor)) {
+    const uuid = p.system?.sustainedTargetUuid;
+    if (!uuid) continue;
+    const target = await resolveTarget(uuid);
+    if (!target || target === casterActor) continue;
+    if (sustainOutOfRange(p, measure(casterActor, target))) out.push(p);
+  }
+  return dropWithCard(casterActor, out, "Цель вне дальности", "Цель покинула дальность поддержания");
+}
+
+// ── Срок психосилы без поддержания истёк (core-6 п.1, rules/psy-duration.mjs) ──
+
+/** Снять истёкшие сроки психосил актора и погасить их эффекты. ctx — { worldTime, combat }. */
+export async function clearExpiredPsyTimed(actor, ctx) {
+  const items = [...(actor?.items ?? [])].filter(i => i?.type === "psychicPower"
+    && i.flags?.[NS]?.[PSY_TIMED_FLAG] && !psyTimedActive(i, ctx));
+  const names = [];
+  for (const item of items) {
+    await item.unsetFlag(NS, PSY_TIMED_FLAG);
+    await syncItemEffectsDisabled(item);
+    names.push(item.name);
+  }
+  if (!names.length) return names;
+  const { postTestCard } = await import("../helpers/test-card.mjs");
+  const { esc } = await import("../helpers/utils.mjs");
+  await postTestCard(actor, { icon: "⌛", title: `Срок психосилы истёк — ${esc(actor.name)}`,
+    lines: [`<div class="roll-threshold">Эффект закончился: ${names.map(esc).join(", ")}.</div>`] }, { sound: false });
+  return names;
 }

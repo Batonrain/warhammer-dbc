@@ -5,14 +5,14 @@
   "folder": "8Myy7biwI0W0j67k",
   "system": {
     "description": "",
-    "notes": "Не смоделировано: эффект действует на ДРУГОГО персонажа (цель атаки/касания), не на самого манифестировавшего — testMod на этом предмете применялся бы к тестам владельца предмета, а не выбранной цели.",
+    "notes": "Автоматизировано: когда урон Люминен Шока применён кнопкой и прошёл непоглощённым, цель получает +1 Усталости, а техножрец — назад цену Шока в ⚡ (автоуспех Компенсатора) и +1 ⚡, один раз за активацию (не выше максимума Катушки).",
     "discipline": "motivotheurgy",
     "subtype": "Люминен",
     "miracleType": "passive",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Luminen Capacitors",
     "cost": 500,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 0,
     "energyCost": 0,
     "sustainCost": 0,
@@ -32,7 +32,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Люминен», стр. 371)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Люминен», стр. 371)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "35SDGD3lNLE4ZNb0",
   "effects": [],
@@ -43,7 +49,87 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "oDvdYPopFiYjKu5A",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "e72WMdgWpnUYQ9wE",
+              "kind": "reqStat",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "int",
+              "statThreshold": "50"
+            }
+          ]
+        },
+        {
+          "id": "yiO43OY8S073AEjs",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "ffB1qs942pOsowjx",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "techUse",
+              "specKey": "",
+              "specialty": "",
+              "rank": "veteran",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "W6YgXaOHHD81yGcA",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "ZO70stEbTMvg3Quq",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Luminen Shock / Люминен Шок",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

@@ -5,7 +5,7 @@
   "folder": "00ZvnUhFYwaFxL3X",
   "system": {
     "description": "",
-    "notes": "Не смоделировано: эффект разовый/реактивный/на ограниченный расход (заряды, «раз в Ход/Раунд», «следующий тест») — testMod-галочка в диалоге броска была бы доступна постоянно, а не однократно, искажая механику.",
+    "notes": "Не автоматизировано (core-6 6d): аура: встречный T и PR непоглощаемого C урона раненым и при каждом уроне; удар 1d10+7 через Инкантации — применяет игрок/ГМ по тексту; в списке «Разобрать».",
     "cost": 400,
     "discipline": "nurgle",
     "subtype": "",
@@ -19,7 +19,7 @@
     "range": "PR×5м (Аура)",
     "sustainable": true,
     "sustainCost": 1,
-    "sustainAction": "free",
+    "sustainAction": "half",
     "damage": "",
     "damageType": "energy",
     "penetration": 0,
@@ -47,7 +47,9 @@
         "addProps": []
       }
     },
-    "bookSource": "DoomBC — Основная книга, БОЖЕСТВЕННЫЕ ДИСЦИПЛИНЫ («Нургл» стр. 345)"
+    "bookSource": "DoomBC — Основная книга, БОЖЕСТВЕННЫЕ ДИСЦИПЛИНЫ («Нургл» стр. 345)",
+    "resistChar": "t",
+    "resistMod": 0
   },
   "_id": "cCAsFVbyqqbgvg3L",
   "effects": [],

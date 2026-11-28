@@ -22,6 +22,7 @@
     "testChar": "wp",
     "testMod": 10,
     "failureType": "curse",
+    "failureKind": "curse",
     "aversionPerFail": 5
   },
   "_id": "k7Id7n6rtVp7czkH",

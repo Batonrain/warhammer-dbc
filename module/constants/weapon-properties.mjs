@@ -134,9 +134,9 @@ export const WEAPON_PROPERTIES = {
 
   blinding: {
     key: "blinding", label: "Ослепляющее", en: "Blinding", rating: true, cat: "both",
-    desc: "При попадании цель проходит тест Per−10×X, иначе Ослеплена на 1 раунд за каждую ст. провала.",
+    desc: "При попадании цель проходит тест Per−10×X, иначе Ослеплена на 1 раунд за каждую нечётную ст. провала (1, 3, 5…).",
     reminder: "🌫️ Ослепляющее (X): цель — тест Per−10×X или Ослепление",
-    auto: { targetEffect: { condition: "blinded", testChar: "per", testPerRating: -10, levelPerDoP: true, rounds: true } }
+    auto: { targetEffect: { condition: "blinded", testChar: "per", testPerRating: -10, levelPerDoP: "odd", rounds: true } }
   },
 
   carbine: {
@@ -297,8 +297,10 @@ export const WEAPON_PROPERTIES = {
   flush: {
     key: "flush", label: "Омывание", en: "Flush", rating: false, cat: "ranged",
     desc: "Омывает цель волной пламени/жидкости. Игнорирует укрытия цели и бонусные AP от Защиты щитов.",
-    reminder: "🌊 Омывание: игнор укрытий и бонус AP щитов",
-    auto: { ignoreShield: true }
+    reminder: "🌊 Омывание: игнор укрытий и AP ручных щитов",
+    // Не силовые поля: «бонусные AP от Защиты щитов» — ручные щиты (стр. 202,
+    // сверка Основной книги, пачка 3).
+    auto: { ignoreHandShield: true, ignoreCover: true }
   },
 
   force: {
@@ -660,8 +662,8 @@ export const WEAPON_PROPERTIES = {
   spray: {
     key: "spray", label: "Спрей", en: "Spray", rating: false, cat: "ranged",
     desc: "Атака по каплевидному шаблону (конус 30°). Попадает автоматически по всем на пути; цель отменяет попадание броском A+0 (без Реакции), при успехе — Отскок как при Уклонении, если её база полностью накрыта. Имеет свойство Flush: игнорирует укрытия и AP от щитов. Заклинивает на 9 первого кубика урона (8-9, если Unreliable или хуже; не заклинивает, если Reliable или лучше).",
-    reminder: "🔥 Распыление: авто-попадание по конусу; Flush (игнор укрытий/щитов); клин на 9 первого кубика урона",
-    auto: { spray: true, ignoreShield: true }
+    reminder: "🔥 Распыление: авто-попадание по конусу; Flush (игнор укрытий и AP ручных щитов); клин на 9 первого кубика урона",
+    auto: { spray: true, ignoreHandShield: true, ignoreCover: true }
   },
 
   storm: {
@@ -694,7 +696,7 @@ export const WEAPON_PROPERTIES = {
     key: "toxic", label: "Токсичное", en: "Toxic", rating: true, rating2: true, rating2Dice: true, cat: "both",
     desc: "Попадания этого оружия отравляют жертву. При пробитии брони цель должна пройти тест на T−10×X, или получает 1d10 непоглощаемого C(Tx) Dmg (или книжный нестандартный урон, если указан) и получает Отравление на 1 Раунд за каждый нечётный Провал.",
     reminder: "☠️ Токсичное (X): при непоглощ. уроне — тест T−10×X или Отравление + урон яда",
-    auto: { targetEffect: { condition: "poisoned", testChar: "t", testPerRating: -10, onBreach: true, damage: "1d10", damageFromRating2: true } }
+    auto: { targetEffect: { condition: "poisoned", testChar: "t", testPerRating: -10, onBreach: true, damage: "1d10", damageFromRating2: true, levelPerDoP: "odd", rounds: true } }
   },
 
   tainted: {
@@ -769,7 +771,9 @@ export const WEAPON_PROPERTIES = {
     key: "warpWeapon", label: "Варп-Оружие", en: "Warp Weapon", rating: false, cat: "both",
     desc: "Поражает душу, а не тело цели. Урон от него игнорирует AP и T.b цели и поглощается W.b. Оружие не наносит урона персонажам, у которых нет души или демонического духа. Технологические силовые щиты Poor.Q не работают против варп-оружия, т. к. их духи машин не имеют достаточной концептуальной силы в Варпе. Раны от него проявляются на теле как стигматы и временные косметические мутации (проходят после исцеления), потенциально искажая броню и одежду цели; ГМу стоит модифицировать Критические Эффекты от него. Рукопашное оружие с этим свойством проходит сквозь броню обладающих душами целей, не оставляя на ней повреждений, но при попадании в бронетехнику, неодушевлённые предметы или существ без душ отскакивает, не нанося вреда. Стрелковое оружие с этим свойством игнорирует укрытия и может наносить попадания по экипажу или пассажирам внутри техники или зданий (если персонаж знает, куда целиться). Его выстрелы не могут пересекать психические барьеры, останавливающие психосилы, вроде Круга Изоляции, Пустотного Щита или Поля Геллера.",
     reminder: "👻 Варп-Оружие: поглощение по W.b цели (игнор брони и T.b)",
-    auto: { warpSoak: true, ignoreShield: true }
+    // Силовые щиты не обходит: «технологические силовые щиты Poor.Q не работают»
+    // — фильтр в rules/shield-gates.mjs (сверка Основной книги, пачка 3).
+    auto: { warpSoak: true }
   },
 
   wrecker: {

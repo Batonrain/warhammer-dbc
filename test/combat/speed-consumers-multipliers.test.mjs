@@ -66,13 +66,9 @@ describe("потребители SPD не получают множитель П
     expect(dancer.system.movement.move).toBe(12); // Полное у Почитателей ×3 — Перебежку это не касается
   });
 
-  it("Вольт в Пружинящей Стойке: SPD+2 считается от SPD, не от удвоенного Полудвижения", () => {
-    const springing = characterWith([WORSHIPPERS()], s => { s.meleeStance = "springing"; });
-    // SPD 4 − 2 (Стойка) = 2; Вольту нужно SPD+2 = 4 = 2 + 2 (снять −2, добавить +2) с учётом спрятанного SPD
-    expect(vaultHalfMove(springing)).toBe(springing.system.movement.spdNow + 4);
-    // без Черты — прежнее поведение: halfMove + 4
+  it("Вольт в Пружинящей Стойке — движение: SPD−2 уже в Полудвижении, прибавки нет", () => {
     const plainSpringing = characterWith([], s => { s.meleeStance = "springing"; });
-    expect(vaultHalfMove(plainSpringing)).toBe(plainSpringing.system.movement.halfMove + 4);
+    expect(vaultHalfMove(plainSpringing)).toBe(plainSpringing.system.movement.halfMove);
   });
 });
 

@@ -22,8 +22,16 @@
     "sustainAction": "free",
     "damage": "2d10",
     "damageType": "rending",
-    "penetration": 0,
-    "weaponProps": [],
+    "penetration": "ceil(PR/2)",
+    "weaponProps": [
+      {
+        "key": "contained"
+      },
+      {
+        "key": "extreme",
+        "rating": 9
+      }
+    ],
     "charDamageStat": "",
     "charDamageFormula": "",
     "profiles": [],

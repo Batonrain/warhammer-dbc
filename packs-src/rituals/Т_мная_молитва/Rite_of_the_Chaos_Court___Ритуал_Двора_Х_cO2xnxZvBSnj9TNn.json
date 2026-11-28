@@ -22,6 +22,7 @@
     "testChar": "wp",
     "testMod": -40,
     "failureType": "binding",
+    "failureKind": "aversion",
     "aversionPerFail": 10
   },
   "_id": "cO2xnxZvBSnj9TNn",

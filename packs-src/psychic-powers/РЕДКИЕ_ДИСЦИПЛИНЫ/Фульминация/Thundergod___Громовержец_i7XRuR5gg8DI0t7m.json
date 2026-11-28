@@ -28,7 +28,7 @@
     "damage": "2d10+2*PR",
     "damageType": "energy",
     "damageSubtype": "electrical",
-    "penetration": 0,
+    "penetration": "PR",
     "weaponProps": [
       {
         "key": "arc",

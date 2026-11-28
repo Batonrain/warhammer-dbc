@@ -190,10 +190,10 @@ describe("ключи числовой росписи", () => {
   });
 
   it("перевод в старый формат даёт ключи из вайтлиста эффектов", () => {
-    // Обе ветки разом: Unnatural (un), значение (val), броня (ap).
+    // Ветки разом: Unnatural (un), броня (ap). Значения (val) в таблице не осталось.
     const changes = [
       ...legacyEffectsToChanges(implantTableEffects("Crux Mechanicus / Крукс Механикус")),
-      ...legacyEffectsToChanges(implantTableEffects("Bionic Heart / Бионическое Сердце")),
+      ...legacyEffectsToChanges(implantTableEffects("Target Focus Module / Модуль Прицельного Фокуса")),
       ...legacyEffectsToChanges(implantTableEffects("Subdermal Armour / Подкожная Броня"))
     ];
 

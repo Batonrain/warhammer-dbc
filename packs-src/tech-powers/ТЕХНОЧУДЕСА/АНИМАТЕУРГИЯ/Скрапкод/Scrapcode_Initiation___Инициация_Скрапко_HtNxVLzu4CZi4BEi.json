@@ -5,17 +5,17 @@
   "folder": "yUApeSYoc47v2m7s",
   "system": {
     "description": "",
-    "notes": "Не смоделировано: тип «anima» — активируется разово/по условию, не держится через system.sustained; testMod на этом предмете гейтился бы isItemActive так же, как sustained-техночудеса, и никогда не считался бы активным для этого типа (module/apps/effects.mjs). Императив/Компенсатор/Манипула/Славословие/Анима/Доктрина — во всей категории.",
+    "notes": "Автоматизировано: цена ⚙/⚡, Процесс, Железо, тест активации (core-7 п.1–5). Эффект по тексту — не автоматизирован, решает ГМ (Разобрать, core-7 п.6).",
     "discipline": "animatheurgy",
     "subtype": "Скрапкод",
     "miracleType": "anima",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Omnissiah Axe",
     "cost": 400,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 2,
     "energyCost": 0,
-    "sustainCost": 0,
+    "sustainCost": 1,
     "sustainAction": "free",
     "testSkill": "techUse",
     "testMod": 0,
@@ -32,7 +32,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Скрапкод», стр. 388)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Скрапкод», стр. 388)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": true
   },
   "_id": "HtNxVLzu4CZi4BEi",
   "effects": [],
@@ -43,7 +49,87 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "ryuUCVQpJWNXahW8",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "YCfFzuDxxraHfYFz",
+              "kind": "reqStat",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "corruption",
+              "statThreshold": "50"
+            }
+          ]
+        },
+        {
+          "id": "EzAODsfPTBKRQAaS",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "MQWIsF4FWVOBIesW",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "techUse",
+              "specKey": "",
+              "specialty": "",
+              "rank": "veteran",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "AMrSlb8Qh3kVkDOc",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "nbPsG8TX5FeR8Pqd",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Scrapcode Injection / Инъекция Скрапкода",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

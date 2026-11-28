@@ -84,22 +84,22 @@ export const CRAFT_CATEGORIES = [
   C("firearm",    "Огнестрельное оружие",        "firearm",   [ G("trade", "Weaponsmith") ],                                       [10, 15, 30, 55, 100, 250, 750]),
   C("bolt",       "Болт-оружие",                 "bolt",  [ G("trade", "Weaponsmith"), S("techUse"), G("forbiddenLore", "Mechanicum") ], [null, null, 40, 75, 200, 700, 2000], { alt: "For.Lore (Mechanicum или Astartes)" }),
   C("lasPlasma",  "Лаз, Плазма, Мельта",         "lasPlasma",[ G("trade", "Weaponsmith"), S("techUse"), G("forbiddenLore", "Mechanicum") ], [20, 20, 30, 75, 250, 1000, 2300], { alt: "Лаз — без For.Lore" }),
-  C("flamer",     "Огнемёты",                    "flamer",   [ G("trade", "Weaponsmith"), S("techUse") ],                         [10, 10, 20, 40, 80, 200, 700]),
+  C("flamer",     "Огнемёты",                    "flamer",   [ G("trade", "Weaponsmith"), S("techUse") ],                         [10, 10, 20, 40, 80, 200, 600]),
   C("launcher",   "Пусковые установки",          "launcher", [ G("trade", "Weaponsmith"), S("techUse") ],                     [5, 10, 20, 45, 90, 220, 700]),
   C("grenade",    "Гранаты и ракеты",            "grenade",[ G("trade", "Weaponsmith"), S("techUse") ],                        [2, 4, 8, 15, 30, 90, 250]),
-  C("mechWeapon", "Оружие Механикум",            "mechWeapon",  [ G("trade", "Weaponsmith"), S("techUse"), G("forbiddenLore", "Mechanicum") ], [null, 25, 50, 100, 300, 1000, 2000]),
+  C("mechWeapon", "Оружие Механикум",            "mechWeapon",  [ G("trade", "Weaponsmith"), S("techUse"), G("forbiddenLore", "Mechanicum") ], [null, 25, 50, 100, 300, 1000, 2300]),
   C("ammo",       "Боеприпасы",                  "ammo",  [ G("trade", "Weaponsmith") ],                                       [1, 2, 4, 10, 20, 60, 120]),
   C("chainShock", "Пило и Шоковое оружие",       "chainShock", [ G("trade", "Weaponsmith"), S("techUse") ],                         [15, 15, 30, 55, 100, 250, 750]),
   C("powerWeapon","Силовое оружие",              "powerWeapon", [ G("trade", "Weaponsmith"), S("techUse"), G("forbiddenLore", "Mechanicum") ], [null, null, null, 75, 200, 700, 2000]),
   C("psychicW",   "Психосиловое оружие",         "psychicW",[ G("trade", "Weaponsmith"), G("forbiddenLore", "Warp") ],          [null, null, null, null, 400, 1000, 2300]),
-  C("weaponMod",  "Модификации оружия",          "weaponMod",   [ G("trade", "Weaponsmith"), S("techUse") ],                         [5, 10, 15, 30, 70, 160, 500]),
-  C("armor",      "Броня",                       "armor", [ G("trade", "Armourer") ],                                          [10, 20, 40, 80, 150, 500, 1500]),
+  C("weaponMod",  "Модификации оружия",          "weaponMod",   [ G("trade", "Weaponsmith"), S("techUse") ],                         [5, 10, 15, 30, 70, 160, 350]),
+  C("armor",      "Броня",                       "armor", [ G("trade", "Armourer") ],                                          [10, 20, 40, 80, 200, 700, 1500]),
   C("powerArmor", "Силовая броня",               "powerArmor", [ G("trade", "Armourer"), S("techUse") ],                       [null, null, null, 100, 250, 900, 2500]),
   C("exoSuit",    "Экзо-Костюмы / Терминаторская","exoSuit", [ G("trade", "Armourer"), S("techUse"), G("forbiddenLore", "Mechanicum") ], [null, null, null, 200, 500, 1800, 5000]),
   C("armorMod",   "Модификации брони",           "armorMod",   [ G("trade", "Armourer"), S("techUse") ],                            [5, 10, 20, 40, 100, 300, 700]),
   C("systems",    "Системы",                     "systems",[ S("techUse"), G("forbiddenLore", "Mechanicum") ],                  [null, 20, 40, 75, 150, 500, 800]),
   C("shield",     "Силовые щиты",                "shield", [ S("techUse"), G("forbiddenLore", "Archeotech") ],             [null, null, null, 80, 200, 700, 2000], { alt: "Технолог.: Archeotech/Mechanicum · Чародейские: Schol.Lore(Occult)+For.Lore(Heresy/Warp)" }),
-  C("gear",       "Снаряжение",                  "gear", [ S("techUse") ],                                                 [5, 10, 20, 30, 60, 150, 600]),
+  C("gear",       "Снаряжение",                  "gear", [ S("techUse") ],                                                 [5, 10, 20, 40, 100, 300, 700]),
   C("tools",      "Инструменты",                 "tools", [ S("techUse") ],                                                    [2, 5, 10, 30, 80, 250, 600]),
   C("bionics",    "Бионика и Мехадендриты",      "bionics",[ S("techUse"), G("forbiddenLore", "Mechanicum") ],                 [null, 15, 25, 50, 120, 320, 750]),
   C("cyber",      "Кибернетика",                 "cyber",[ S("techUse"), G("forbiddenLore", "Mechanicum") ],                 [null, 20, 35, 70, 150, 400, 1000]),
@@ -108,8 +108,8 @@ export const CRAFT_CATEGORIES = [
   C("tracked",    "Гусеничные машины",           "tracked",[ G("trade", "Engineer") ],                                         [40, 80, 120, 180, 300, 400, 800], { machine: true }),
   C("walker",     "Шагоходы",                    "walker",[ G("trade", "Engineer") ],                                         [null, 100, 140, 200, 350, 500, 1000], { machine: true }),
   C("flyer",      "Самолёты",                    "flyer",[ G("trade", "Engineer") ],                                         [null, 200, 300, 400, 600, 1000, 1500], { machine: true }),
-  C("skimmer",    "Скиммеры",                    "skimmer",[ G("trade", "Engineer") ],                                         [null, null, null, 700, 1200, 2000, 3500], { machine: true }),
-  C("demonHull",  "Оболочки демонических машин", "demonHull", [ G("trade", "Engineer"), G("forbiddenLore", "Warp") ],              [15, 10, 20, 50, 100, 175, 350])
+  C("skimmer",    "Скиммеры",                    "skimmer",[ G("trade", "Engineer") ],                                         [null, null, null, null, 700, 1200, 2000], { machine: true }),
+  C("demonHull",  "Оболочки демонических машин", "demonHull", [ G("trade", "Engineer"), G("forbiddenLore", "Warp") ],              [15, 20, 30, 50, 100, 175, 350])
 ];
 
 // Банк из таблицы по Редкости. bucket: r<0 → индекс 0, r 0..5 → r+1. null = не создаётся.

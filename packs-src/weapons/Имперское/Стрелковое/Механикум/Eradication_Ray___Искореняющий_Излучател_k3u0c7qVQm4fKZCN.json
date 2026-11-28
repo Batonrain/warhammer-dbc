@@ -32,6 +32,9 @@
     "weaponProps": [
       {
         "key": "spray"
+      },
+      {
+        "key": "cognis"
       }
     ],
     "needsRecharge": false,

@@ -65,6 +65,8 @@ import { isThrottleReady, markThrottleUsed } from "../rules/cooldown.mjs";
 import { isHandShield } from "./hand-shield.mjs";
 import { RAN_METERS_FLAG } from "../rules/movement-path.mjs";
 import { DEFENCE_TEST_FLAG, defenceRerollsFor, defenceRerollSectionHtml } from "../rules/defence-reroll.mjs";
+import { qualityEffects } from "../constants/quality.mjs";
+import { ironGardenQuality } from "../rules/iron-garden.mjs";
 
 // Контратака (стр. 12, Талант Counter Attack) — «раз в Раунд» ключ учёта,
 // тот же примитив, что у Локуса Сокрушения (constants/capabilities.mjs).
@@ -586,7 +588,7 @@ export function parryProfile(actor, extraMod = 0, weaponOverride = null, { useCr
   // и ложно считался вторичным хватом на любом обычном мече.
   const gripKeyNow  = meleeWeapon ? currentMeleeGrip(meleeWeapon) : null;
   const gripPrimary = meleeWeapon ? (parseGrips(meleeWeapon.system?.grips)[0] || "1р") : null;
-  const gripFx      = gripKeyNow ? gripEffects(gripKeyNow, gripKeyNow !== gripPrimary) : null;
+  const gripFx      = gripKeyNow ? gripEffects(gripKeyNow, gripKeyNow !== gripPrimary, { spear: meleeWeapon?.system?.meleeCategory === "Копьё" }) : null;
   // Безоружный Мастер (стр. 62): кулаки с Балансом ниже 0 получают +1.
   const baseBalance = parseInt(meleeWeapon?.system.balance ?? 0) + (gripFx?.balMod || 0)
     + fistBalanceBonus(actor, meleeWeapon);
@@ -631,8 +633,13 @@ export function parryProfile(actor, extraMod = 0, weaponOverride = null, { useCr
 
   // Неосновная рука (rules/off-hand.mjs): −20, если парирующее оружие в неосновной руке.
   const offHand = offHandParryPenalty(actor, meleeWeapon, pwp);
+  // Качество (05-00): Плохое −10, Хорошее +5, Лучшее +10 «ко всем тестам с этим
+  // оружием» — Парирование тоже тест с ним; модификация Утяжелённое (−10 «на все
+  // тесты использования») — единственная рукопашная с attackMod, идёт тем же путём.
+  const qualityMod = meleeWeapon ? (Number(qualityEffects(meleeWeapon, ironGardenQuality(actor, meleeWeapon)).auto?.testMod) || 0) : 0;
+  const weaponModTest = meleeWeapon?.system?.weaponClass === "melee" ? (Number(modFx.attackMod) || 0) : 0;
   const threshold = wsTotal + rankBonus + (balanceMod ?? 0) + stBonus + defBonus + extraMod
-                  + ruleMods.total + dtfBonus + crossBonus + offHand.value;
+                  + ruleMods.total + dtfBonus + crossBonus + offHand.value + qualityMod + weaponModTest;
 
   const modParts = [];
   if (rankBonus !== -20) modParts.push(`навык ${rankBonus >= 0 ? "+" : ""}${rankBonus}`);
@@ -646,6 +653,8 @@ export function parryProfile(actor, extraMod = 0, weaponOverride = null, { useCr
   if (dtfBonus !== 0)    modParts.push(`Решительность Сражаться +${dtfBonus}`);
   if (crossBonus !== 0)  modParts.push(`Крестовой Блок: «${crossWeapon.name}» +${crossBonus}`);
   if (offHand.value !== 0) modParts.push(`${offHand.label} ${offHand.value}`);
+  if (qualityMod !== 0)  modParts.push(`Качество ${qualityMod >= 0 ? "+" : ""}${qualityMod}`);
+  if (weaponModTest !== 0) modParts.push(`модификации ${weaponModTest >= 0 ? "+" : ""}${weaponModTest}`);
 
   return { wsTotal, meleeWeapon, balance, balanceMod, threshold, modParts, pwp,
            crossblock: crossblock ? { weapon: crossWeapon, bonus: crossBonus,

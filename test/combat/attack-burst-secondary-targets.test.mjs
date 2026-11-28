@@ -101,3 +101,20 @@ describe("Вторичные цели Очереди (wdbc-x1nz.2.55)", () => {
     expect(card()).not.toContain("Вторичные цели Очереди");
   });
 });
+
+describe("Вторичные цели Очереди: попадания всегда в Торс (стр. 35)", () => {
+  it("со вторым попаданием появляется кнопка «Во вторичную цель» с местом Торс", async () => {
+    const primary   = token({ name: "Основная цель", x: 0, y: 0 });
+    const secondary = token({ name: "Сосед", x: 1, y: 0 });
+    globalThis.canvas.tokens.placeables = [primary, secondary];
+    globalThis.game.user.targets = new Set([primary]);
+    const weapon = weaponFor({ rof_full: 4 });
+    const actor  = actorFor({ items: [weapon] });
+    captured.dice = [1, 3, 3, 3, 3];
+    await _executeAttackRoll(actor, weapon, "bs", 40, "full", null, {});
+    const html = card();
+    expect(html).toContain("Во вторичную цель 2");
+    expect(html).not.toContain("Во вторичную цель 1:");
+    expect(html).toMatch(/data-hit-location="Торс"[^>]*>\s*Во вторичную цель 2/s);
+  });
+});

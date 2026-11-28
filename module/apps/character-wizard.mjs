@@ -45,7 +45,7 @@ import { grantChoiceBlocksHtml, wireGrantChoiceBlocks, readGrantChoicePicks } fr
 import { characterContext }      from "../sheets/character-context.mjs";
 import { generateName, cultureForRace } from "../rules/name-generator.mjs";
 import { CHARACTERISTICS, APTITUDES } from "../constants/characteristics.mjs";
-import { CREATION_ROLL_CHARS, creationBonusRolls, rollCharSet, creationCharSum,
+import { CREATION_ROLL_CHARS, creationBonusRolls, creationCharSum, rollCharDice, charSetFromDice,
          rollFormula, rollFormulaForChar, APT_CHAR_KEYS, APT_OTHER_KEYS, APT_PICK, resolveCreation,
          grantCreationSkills, grantMechanicusImplants, grantMechanicumImplantsTrait,
          grantSkitariiWarPlate, ruSpec } from "./creation.mjs";
@@ -1175,13 +1175,42 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Бонусные Броски с учётом «Рядового» (у Рядовых теряются). */
   _bonusRolls() { return effectiveBonusRolls({ bonusRolls: creationBonusRolls(this.actor.system.race) }, this.rankAndFile); }
 
-  /** Два свежих комплекта Генерации; раскладка сбрасывается. */
+  /**
+   * Два комплекта Генерации (книга, стр. 3: «делает 2 таких комплекта…
+   * отбрасывает один»). Кубики бросаются ОДИН раз и уходят в чат — стол видит,
+   * что выпало; перебросить комплект может только ГМ. Смена числа Бонусных
+   * Бросков («Рядовой», раса) не перебрасывает, а пересчитывает комплект из
+   * тех же кубиков (недостающие докидываются и тоже идут в чат).
+   */
   _rollCharSets() {
+    this.charDice = [[], []];
+    this._syncCharSets({ reset: true });
+  }
+
+  /** Довести кубики комплектов до 9+Бонусных Бросков и пересчитать комплекты. */
+  _syncCharSets({ reset = false } = {}) {
     const bonus = this._bonusRolls();
-    this.charSets = [rollCharSet(bonus), rollCharSet(bonus)];
-    this.activeSetIdx = 0;
-    this.charAssign = {};
-    this.armedVi = null;
+    const need = 9 + bonus;
+    this.charDice ??= [[], []];
+    const added = this.charDice.map(d => d.length < need ? rollCharDice(need - d.length) : []);
+    added.forEach((a, i) => this.charDice[i].push(...a));
+    this.charSets = this.charDice.map(d => charSetFromDice(d, bonus));
+    if (reset) { this.activeSetIdx = 0; this.charAssign = {}; this.armedVi = null; }
+    if (added.some(a => a.length)) this._postCharDice(added, { first: reset });
+  }
+
+  /** Карточка в чат: что выпало на комплектах Генерации. */
+  _postCharDice(added, { first = false, rerolled = null } = {}) {
+    const rows = added.map((a, i) => a.length
+      ? `<div class="roll-threshold">Набор ${i + 1}: ${a.join(", ")} → 9 старших: <b>${this.charSets[i].vals.join(", ")}</b> (Σ ${this.charSets[i].sum})</div>`
+      : "").filter(Boolean);
+    if (!rows.length || typeof ChatMessage === "undefined") return;
+    const title = rerolled != null ? `ГМ перебросил набор ${rerolled + 1}`
+      : first ? "Генерация Характеристик: 2d10 × (9 + Бонусные Броски)" : "Генерация: докинуты Бонусные Броски";
+    ChatMessage.create({
+      content: testCardHtml({ title: `${esc(title)} — ${esc(this.actor.name)}`, sections: rows }),
+      speaker: { alias: this.actor.name }
+    });
   }
 
   _shiftLimit() { return effectiveShifts(this._raceDef(), this.rankAndFile); }
@@ -1248,6 +1277,9 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _charStepContext() {
     this._ensureCharState();
+    // Раса или «Рядовой» могли смениться после броска — число Бонусных Бросков
+    // другое: комплекты пересчитываются из тех же кубиков (недостающие докидываются).
+    this._syncCharSets();
     const sum  = this._charSum();
     const vals = this.charSets[this.activeSetIdx]?.vals || [];
     const used = new Set(Object.values(this.charAssign).filter(v => v != null));
@@ -1316,6 +1348,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       isGeneration: !isPB, isPointBuy: isPB,
       rankAndFile: this.rankAndFile,
       bonusRolls: this._bonusRolls(),
+      canRerollSets: !!game.user?.isGM,
       raceBonusRolls: Number(race?.bonusRolls) || 0,
       pbPool: pool, pbSpent: pb.spent, pbLeft: pb.left, pbOver: pb.left < 0,
       pbMin: POINTBUY_MIN, pbMax: POINTBUY_MAX,
@@ -2307,8 +2340,12 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     });
     on(".wiz-set-reroll", "click", ev => {
       ev.preventDefault(); ev.stopPropagation();
+      // Книга не даёт перебрасывать комплекты — только ГМ (решение стола).
+      if (!game.user?.isGM) return;
       const si = Number(ev.currentTarget.dataset.set);
-      this.charSets[si] = rollCharSet(this._bonusRolls());
+      this.charDice[si] = rollCharDice(9 + this._bonusRolls());
+      this.charSets[si] = charSetFromDice(this.charDice[si], this._bonusRolls());
+      this._postCharDice(this.charDice.map((d, i) => i === si ? d : []), { rerolled: si });
       if (si === this.activeSetIdx) { this.charAssign = {}; this.armedVi = null; }
       this.render(false);
     });
@@ -2361,9 +2398,10 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     });
     on(".wiz-rank-and-file", "change", ev => {
       this.rankAndFile = !!ev.currentTarget.checked;
-      // Число бросков в комплекте и запас очков зависят от флажка —
-      // старые комплекты и Смещения к новому составу не подходят.
-      this._rollCharSets();
+      // Число бросков в комплекте и запас очков зависят от флажка: комплекты
+      // пересчитываются из УЖЕ брошенных кубиков (не перебрасываются — иначе
+      // флажок стал бы бесплатным переброском), Смещения сбрасываются.
+      this._syncCharSets({ reset: true });
       this._resetShifts();
       this.render(false);
     });

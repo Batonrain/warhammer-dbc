@@ -12,9 +12,9 @@
     "grips": "2р",
     "profileLabel": "",
     "profiles": [],
-    "reload": "4",
-    "magazineCur": 15,
-    "magazineMax": 15,
+    "reload": "2",
+    "magazineCur": 10,
+    "magazineMax": 10,
     "rof_single": 1,
     "rof_semi": 0,
     "rof_full": 0,
@@ -23,7 +23,7 @@
     "penetration": 6,
     "quality": "common",
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 171-186)",
-    "availability": 4,
+    "availability": 3,
     "weight": 20,
     "attackBonus": 0,
     "special": "Linger: 1d5",
@@ -37,7 +37,8 @@
         "key": "spray"
       },
       {
-        "key": "linger"
+        "key": "linger",
+        "rating": "1d5"
       }
     ],
     "needsRecharge": false,

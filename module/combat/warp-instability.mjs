@@ -83,6 +83,16 @@ export async function warpInstabilityTurnEnd(actor) {
     await updateOrRelay(actor, reset);
     return;
   }
+  await rollInstabilityTest(actor, { inVoid });
+  await updateOrRelay(actor, reset);
+}
+
+/**
+ * Сам тест Варп-Нестабильности (W+0, Пустота Парии — штраф): провал — Energy-урон
+ * без поглощения, Раны ниже 0 — изгнание. Без отметок Хода: зовут и конец Хода
+ * (выше), и Энунция («сразу после получения урона — тест на Нестабильность»).
+ */
+export async function rollInstabilityTest(actor, { inVoid = inPariahVoid(actor) } = {}) {
   const wp = Number(actor.system?.characteristics?.wp?.total) || 0;
   // Пустота Парии: штраф в W Парии (сильнейшей, если их несколько).
   const voidPenalty = inVoid ? voidInstabilityPenalty(pariahWpsAround(actor)) : 0;
@@ -103,6 +113,6 @@ export async function warpInstabilityTurnEnd(actor) {
       : `W+0 (<b>${wp}</b>): <b>${roll.total}</b>`,
     outcome: detail
   }, { rolls: [roll] });
-  await updateOrRelay(actor, reset);
   if (loss && shouldBanish(loss)) await banishToWarp(actor, loss);
+  return { success, loss };
 }

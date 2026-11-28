@@ -8,6 +8,7 @@
     "weaponClass": "melee",
     "weaponType": "exotic",
     "range": 8,
+    "rangeMin": 5,
     "balance": 0,
     "grips": "1р (2р, Бл, Об)",
     "profileLabel": "Копьё",

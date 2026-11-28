@@ -47,11 +47,11 @@ describe("_resolveSwim: обычный тест — без чекбокса «с
 describe("_resolveSwim: свыше T.b часов — отдельный тест на Т, не Athletics (стр. 30)", () => {
   it("тест выносливости идёт по Toughness, а не по Athletics-порогу", async () => {
     // Athletics-тест (40) проходит первым, независимо от теста Т.
-    captured.dice = [30, 25]; // [0]: Athletics-роллбросок, [1]: T-тест (порог 30)
+    captured.dice = [30, 15]; // [0]: Athletics-роллбросок, [1]: T-тест (порог 30−10 за первый час)
     await _resolveSwim(actor({ tTotal: 30 }), 40, false, true, 0, 6);
     const html = captured.chat.at(-1).content;
-    expect(html).toContain("Выносливость (T)");
-    expect(html).toContain("<b>30</b>"); // порог T, не Athletics(40)
+    expect(html).toContain("Выносливость (T, −10 кумулятив)");
+    expect(html).toContain("<b>20</b>"); // порог T−10 (книга: −10 за первый час), не Athletics(40)
   });
 
   it("провал теста Т даёт +1 Усталость, но НЕ отменяет успешное движение", async () => {
@@ -64,13 +64,14 @@ describe("_resolveSwim: свыше T.b часов — отдельный тес�
     expect(a.system.fatigue.value).toBe(1);
   });
 
-  it("кумулятивный штраф T-теста растёт по своему стрику, независимо от Athletics", async () => {
+  it("кумулятивный штраф T-теста растёт каждый час (−10, −20…), независимо от Athletics", async () => {
     captured.dice = [30, 95, 30, 95];
     const a = actor({ tTotal: 30, fatigue: 0 });
-    await _resolveSwim(a, 40, false, true, 0, 6); // 1-й провал Т-теста
-    await _resolveSwim(a, 40, false, true, 0, 6); // 2-й: порог T уже 30−10=20
+    await _resolveSwim(a, 40, false, true, 0, 6); // 1-й час сверх T.b: T−10
+    expect(captured.chat.at(-1).content).toContain("−10 кумулятив");
+    await _resolveSwim(a, 40, false, true, 0, 6); // 2-й: T−20
     const html = captured.chat.at(-1).content;
-    expect(html).toContain("−10 кумулятив");
+    expect(html).toContain("−20 кумулятив");
     expect(a.system.fatigue.value).toBe(2);
   });
 });

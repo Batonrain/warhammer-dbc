@@ -166,6 +166,8 @@
       <span class="poss-band {{#if possession.giftsOver}}poss-over{{/if}}">активно {{possession.activeGiftCount}} / {{possession.giftLimit}}</span>
       <span class="poss-cor">каталог · перетащи из «Таланты одержимых»</span>
     </div>
+    {{!-- Рябь Реальности: кнопка вне заголовка — клик по .poss-panel-title сворачивает панель (data-action="panelCollapse"). --}}
+    {{#if possession.realityRipple}}<div class="poss-ripple-row"><button type="button" class="poss-reality-ripple-btn" title="Рябь Реальности: сменить активные Дары — свободное действие и 1 Порча">⚡ Сменить Дары (Рябь Реальности)</button></div>{{/if}}
     {{#if possession.giftsOver}}<div class="poss-note poss-warn">⚠ Активных Даров больше, чем даёт профиль ({{possession.giftLimit}}). При Проявлении можно держать только {{possession.giftLimit}}.</div>{{/if}}
     {{#each possession.giftGroups as |grp|}}
     <div class="poss-gift-group">

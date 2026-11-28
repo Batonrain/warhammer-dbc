@@ -21,8 +21,16 @@
     "rangeMod": 0,
     "rangeMultiplier": 1,
     "special": "Corrosive (2); убирает Scatter",
-    "properties": [],
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Специальные Боеприпасы: Патроны для Дробовика», стр. 204)"
+    "properties": [
+      {
+        "key": "corrosive",
+        "rating": 2
+      }
+    ],
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Специальные Боеприпасы: Патроны для Дробовика», стр. 204)",
+    "removeProps": [
+      "scatter"
+    ]
   },
   "_id": "n5UP73Tm68CPIz5c",
   "effects": [],

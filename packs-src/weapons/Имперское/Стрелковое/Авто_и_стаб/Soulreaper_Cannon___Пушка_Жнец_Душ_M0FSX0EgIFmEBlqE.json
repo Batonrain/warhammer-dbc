@@ -35,7 +35,8 @@
         "rating": 1
       },
       {
-        "key": "hefty"
+        "key": "hefty",
+        "heftyType": "rending"
       },
       {
         "key": "legion"

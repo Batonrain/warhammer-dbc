@@ -36,9 +36,6 @@
     "weaponProps": [
       {
         "key": "tearing"
-      },
-      {
-        "key": "legion"
       }
     ],
     "needsRecharge": false,

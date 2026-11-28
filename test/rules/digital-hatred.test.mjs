@@ -241,7 +241,7 @@ describe("activateTechMiracle: Цифровая Ненависть списыв�
     const actor = {
       id: "m1", name: "Техножрец", items,
       system: {
-        cognition: { value: cog, max: 10 }, energy: { value: 10, max: 10 },
+        noosphereConnected: true, cognition: { value: cog, max: 10 }, energy: { value: 10, max: 10 },
         characteristics: { t: { total: 50 }, int: { total: 40, bonus: 4 } },
         skills: { techUse: { total: 40 } }, techFocus: [], techCompBonus: 0, corruptionBonus: 0
       },

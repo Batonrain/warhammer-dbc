@@ -3,7 +3,7 @@
   "type": "forcefield",
   "folder": "IRQ8ooDLYqL9rtA6",
   "system": {
-    "description": "Древний чародейский дефлектор в форме короны.",
+    "description": "Древний чародейский дефлектор в форме короны. Работает только у персонажа под Покровительством Кхорна и только против варп-оружия и психосил.",
     "notes": "",
     "shieldNature": "warp",
     "shieldType": "deflector",
@@ -27,7 +27,12 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "shieldPatron": "khorne",
+      "shieldOnlyVsWarp": true
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

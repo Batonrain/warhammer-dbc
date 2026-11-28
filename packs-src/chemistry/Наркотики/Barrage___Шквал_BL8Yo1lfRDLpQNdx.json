@@ -12,11 +12,11 @@
     "availability": 1,
     "quality": "common",
     "duration": "T.b",
-    "effect": "T.b минут: +2×T.b временных Ран и Unnatural S (+5).",
-    "afterEffect": "1d5 урона в A и Оглушение 1d5 Раундов; уменьшает свои S и T на 20.",
+    "effect": "T.b Раундов: 2×T.b аблативных Ран, потом Unnatural S (+5) и Unnatural T (+5).",
+    "afterEffect": "1d5 урона в S и T (один бросок) и Оглушение на 1d5 Раундов.",
     "afterEffectDice": "",
     "afterEffectCharDamage": {
-      "stat": "ag",
+      "stat": "s,t",
       "formula": "1d5"
     },
     "hasAfterEffect": true,
@@ -43,8 +43,8 @@
     "afterEffectStatMods": {
       "ws": 0,
       "bs": 0,
-      "s": -20,
-      "t": -20,
+      "s": 0,
+      "t": 0,
       "ag": 0,
       "int": 0,
       "per": 0,
@@ -99,7 +99,8 @@
       "charDamageStat": "",
       "charDamageAmount": 0
     },
-    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 282)"
+    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 282)",
+    "durationUnit": "rounds"
   },
   "folder": "9yEMAbbNXEXq8KDs",
   "_id": "BL8Yo1lfRDLpQNdx",

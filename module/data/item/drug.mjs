@@ -49,10 +49,23 @@ export class DrugData extends foundry.abstract.TypeDataModel {
       // сами (rules/drug-expiry.mjs, combat/drug-expiry.mjs). Текстовый duration
       // выше книга меряет то Раундами, то минутами — его не считаем.
       gameMinutes:    new NumberField({ initial: 0, integer: true, min: 0, nullable: false, label: "Срок по игровому времени, мин" }),
+      // Чем мерить бросок duration (rules/drug-effects.mjs): rounds | minutes |
+      // hours | days; "" — вручную, кнопкой «Эффект завершён» (или gameMinutes).
+      durationUnit:   text("Единица срока"),
       effect:         text("Эффект"),
       afterEffect:    text("Пост-эффект"),
       afterEffectDice: text("Кубы пост-эффекта"),
+      // Срок самого пост-эффекта («штраф –20 на все тесты W в течение 1 часа»):
+      // бросок + единица, как у основного. Пусто — снимается кнопкой.
+      afterEffectDuration:     text("Срок пост-эффекта"),
+      afterEffectDurationUnit: text("Единица срока пост-эффекта"),
+      // «+X на тесты» (не к самой Характеристике): «область=значение; …», та же
+      // нотация, что penaltyMods Зависимости (rules/drug-effects.mjs).
+      testMods:            text("Модификаторы тестов (область=значение; …)"),
+      afterEffectTestMods: text("Модификаторы тестов пост-эффекта"),
       afterEffectCharDamage: new SchemaField({
+        // Одна или несколько Характеристик через запятую («s,t» — Шквал): бросок
+        // один на все, урон обычный (system.charLoss, лечится как урон).
         stat:    text("Характеристика"),
         formula: text("Формула")
       }, { label: "Урон характеристике от пост-эффекта" }),
@@ -87,7 +100,13 @@ export class DrugData extends foundry.abstract.TypeDataModel {
         }, { label: "Урон в Характеристику за период без дозы" }),
         // Какие Характеристики не восстанавливают урон, пока зависимость есть
         // (task-56da; нотация rules/char-loss.mjs::recoveryTargets: "int,per,wp,fel").
-        blocksRecovery: new StringField({ initial: "", label: "Не восстанавливает урон в (при зависимости)" })
+        blocksRecovery: new StringField({ initial: "", label: "Не восстанавливает урон в (при зависимости)" }),
+        // Ментальное расстройство, пока зависимость есть (Чисторазум: «Мания
+        // Преследования» тяжести 0) — rules/drug-withdrawal.mjs::withdrawalDisorders.
+        penaltyDisorder: new SchemaField({
+          name:     text("Расстройство"),
+          severity: num(0, "Тяжесть расстройства")
+        }, { label: "Расстройство при зависимости" })
       }, { label: "Зависимость" }),
       statMods:            statMods("Правки характеристик"),
       afterEffectStatMods: statMods("Правки характеристик от пост-эффекта"),

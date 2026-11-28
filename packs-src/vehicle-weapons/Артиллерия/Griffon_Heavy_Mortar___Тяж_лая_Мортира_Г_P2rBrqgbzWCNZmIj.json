@@ -56,7 +56,8 @@
       "hArc": "360°",
       "vArc": "",
       "standard": false,
-      "reloads": 20
+      "reloads": 20,
+      "sourceSize": 3
     },
     "bookSource": "DoomBC — Машины (R:1 Griffon, Стрелок)"
   },

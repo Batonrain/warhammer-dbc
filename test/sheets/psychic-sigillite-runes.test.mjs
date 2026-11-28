@@ -340,13 +340,14 @@ describe("Психотест — сочетание суб-механик Пут
     expect(captured.chat[0].content).toContain("Инкантация, Медитация, Нечестивые Символы");
   });
 
-  it("Инкантация + Нечестивые Символы одновременно — Феномен +20−20=0, суффикс мода пропадает", async () => {
+  it("Инкантация + Нечестивые Символы одновременно — Феномен +20, психотест −10", async () => {
     const a = actor({ sigillite: true, runes: 20 });
     captured.nextRoll = 99;   // единственное значение, вызывающее Феномен на Пути Рун
     await executePsychotest(a, power({ prRequired: 1 }),
       { ...base, path: "sigillite", sigilliteSubs: ["incantation", "unholy"] });
     expect(captured.chat[0].content).toContain("Психический Феномен");
-    expect(captured.chat[0].content).not.toContain(", мод");
+    expect(captured.chat[0].content).toContain("мод +20");
+    expect(captured.chat[0].content).toContain("-10 (Путь)");
   });
 
   it("только Инкантация — Феномен с модификатором +20 виден в карточке", async () => {
@@ -357,12 +358,13 @@ describe("Психотест — сочетание суб-механик Пут
     expect(captured.chat[0].content).toContain("мод +20");
   });
 
-  it("только Нечестивые Символы — Феномен с модификатором −20 виден в карточке", async () => {
+  it("только Нечестивые Символы — −10 к психотесту (книга), Феномен без модификатора", async () => {
     const a = actor({ sigillite: true, runes: 20 });
     captured.nextRoll = 99;
     await executePsychotest(a, power({ prRequired: 1 }),
       { ...base, path: "sigillite", sigilliteSubs: ["unholy"] });
-    expect(captured.chat[0].content).toContain("мод -20");
+    expect(captured.chat[0].content).toContain("-10 (Путь)");
+    expect(captured.chat[0].content).not.toContain(", мод");
   });
 
   it("суб-механики отмечены, но выбран другой Путь — не учитываются вовсе", async () => {

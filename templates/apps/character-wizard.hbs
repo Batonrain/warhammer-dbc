@@ -196,13 +196,13 @@
       </div>
 
       {{#if isGeneration}}
-      <div class="wiz-gen-lbl" title="Каждый набор — {{bonusRolls}} лишних бросков 2d10 сверх девяти, в набор идут 9 старших. Один набор отбрасывается.">1. Выбери набор бросков (можно перебросить):</div>
+      <div class="wiz-gen-lbl" title="Каждый набор — {{bonusRolls}} лишних бросков 2d10 сверх девяти, в набор идут 9 старших. Один набор отбрасывается.">1. Выбери набор бросков (второй отбрасывается; оба броска — в чате):</div>
       <div class="wiz-sets">
         {{#each charSets as |s|}}
         <div class="wiz-set{{#if s.active}} active{{/if}}" data-set="{{s.index}}" title="Выбрать набор {{s.index}}">
           <div class="wiz-set-head"><span class="wiz-set-name">Набор {{s.index}}</span>
             <span class="wiz-set-sum">Σ {{s.sum}}</span>
-            <a class="wiz-set-reroll" data-set="{{s.index}}" title="Перебросить набор">↻</a>
+            {{#if @root.canRerollSets}}<a class="wiz-set-reroll" data-set="{{s.index}}" title="Перебросить набор (только ГМ)">↻</a>{{/if}}
           </div>
           <div class="wiz-set-vals">{{#each s.vals as |v|}}<span>{{v}}</span>{{/each}}</div>
         </div>

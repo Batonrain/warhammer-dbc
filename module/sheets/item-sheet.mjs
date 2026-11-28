@@ -76,20 +76,23 @@ import { SKILLS_DEF }                                from "../constants/skills.m
 import { CHARACTERISTICS, APTITUDES }                from "../constants/characteristics.mjs";
 import { dynamicAptKind }                            from "../constants/advancement.mjs";
 import { masteryTargets }                            from "../rules/mastery-targets.mjs";
-import { activeRunicWeaveId, siblingRunicWeaves }    from "../rules/runic-weave.mjs";
+import { activeRunicWeaveId, siblingRunicWeaves, OWL_FEATHER_KEY, RUNE_OWNER_FLAG } from "../rules/runic-weave.mjs";
+import { fetishData, FETISHES }                      from "../rules/fetish.mjs";
 import { RUNIC_WEAVE_POSITIONS, RUNIC_WEAVE_INSTALLED_ON_TYPES,
          RUNIC_WEAVE_SURFACE_KINDS }                  from "../constants/runic-weaves.mjs";
 import { PSY_DISCIPLINES, TECH_DISCIPLINES,
          buildDisciplineContext }                    from "../constants/disciplines.mjs";
 import { DW_GODS_MAP }                               from "../constants/demon-weapon.mjs";
+import { rollWeaponDominion }                        from "../apps/demonic-dominion.mjs";
 import { summarizeEffectChanges, expectedPhase }     from "../constants/effect-keys.mjs";
 import { createBlankEffect } from "../apps/effects.mjs";
 import { getItemMechanics, blankMechGroup, blankMechEntry, buildMechanicsTabHtml,
          saveItemMechanics, findMechGroup, findMechEntry, runMechScriptEntry,
-         getItemRequirements, blankReqGroup, blankReqEntry, buildRequirementsHtml } from "../apps/mechanics.mjs";
+         getItemRequirements, blankReqGroup, blankReqEntry, buildRequirementsHtml,
+         REQ_SOURCE_KINDS } from "../apps/mechanics.mjs";
 import { specOptions }                               from "../constants/skill-specializations.mjs";
 import { buildEliteReqHtml, activateEliteReqListeners } from "../apps/elite-req-builder.mjs";
-import { RITUAL_ITEM_TYPES, RITUAL_TYPES }            from "../constants/rituals.mjs";
+import { RITUAL_ITEM_TYPES, RITUAL_TYPES, RITUAL_FAILURE_KINDS } from "../constants/rituals.mjs";
 import { openCompendiumBrowser }                     from "../apps/compendium-browser.mjs";
 import { runBestQChoice }                            from "../apps/implant-bestq-choice.mjs";
 import { wingPositionShieldUpdate }                  from "../rules/wing-shield.mjs";
@@ -376,11 +379,27 @@ function onWpropRemove(event, target) {
  * armiger-weapon.mjs) — книга для НЕГО пишет прямо: «оружие ВСЕГДА
  * уничтожается, без шанса стать Руническим», без d10.
  */
+/** Подчинить демона в оружии (core-8 п.3.6): Владычество владельца — rollWeaponDominion. */
+async function onWmsSubdue() {
+  const owner = this.item.actor;
+  if (!owner) return ui.notifications.warn("Подчинить демона можно, только когда оружие у владельца на листе.");
+  return rollWeaponDominion(owner, this.item);
+}
+
 async function onWmsRelease() {
   if (this.item.getFlag?.("warhammer-dbc", "armigerBound")) return onArmigerWeaponRelease.call(this);
   const dw = this.item.system.daemonWeapon || {};
   const hasSnap = Array.isArray(dw.preProps);
-  const doRelease = async () => {
+  const owner = this.item.actor ?? null;
+  const doRelease = async (demonResists) => {
+    // «Владелец оружия может решить отпустить демона… тест на W–10×Связывание»,
+    // не желающий уходить демон — встречный W+0 (core-8 п.3.11). Без владельца
+    // (оружие в мире/компендиуме) — как раньше, решает ГМ.
+    if (owner) {
+      const { rollWeaponRelease } = await import("../apps/demonic-dominion.mjs");
+      const freed = await rollWeaponRelease(owner, this.item, { demonResists });
+      if (!freed) return;
+    }
     // d10: 1-6 оружие уничтожено, 7-10 → Руническое Оружие. В обоих случаях
     // демоническое усиление снимается — восстанавливаем ИСХОДНЫЕ свойства
     // оружия (снимок при осквернении), НЕ трогая родные (немагические) свойства.
@@ -400,7 +419,9 @@ async function onWmsRelease() {
       "system.daemonWeapon.bound": false,
       "system.daemonWeapon.subdued": false,
       "system.daemonWeapon.runic": runic,
-      "system.daemonWeapon.properties": []
+      "system.daemonWeapon.properties": [],
+      // 1–6: оружие уничтожено (core-8 п.3.11) — та же отметка, что у сломанного оружия.
+      ...(runic ? {} : { "system.destroyed": true })
     };
     // Возврат урона/пробивания (снимаем +W.b демона), если есть снимок.
     if (hasSnap) {
@@ -413,12 +434,17 @@ async function onWmsRelease() {
     await this.item.update(update);
     ChatMessage.create({ content: `<div class="wh-poss-card" style="--gc:#b477ff"><div class="wh-poss-card-h">Освобождение демона — d10: ${r}</div><div class="wh-poss-card-r">${runic ? "<b>7-10:</b> оружие стало <b>Руническим</b> (родные свойства + Reinforced + Tainted, эхо силы)." : "<b>1-6:</b> оружие <b>уничтожено</b>, оставив искорёженные куски (демоническое усиление снято)."}</div></div>` });
   };
-  const ok = await foundry.applications.api.DialogV2.confirm({
+  const choice = await foundry.applications.api.DialogV2.wait({
     window: { title: "Освободить демона" },
-    content: "<p>Демон вырывается из оружия. Бросок d10 определит судьбу оружия (1-6 уничтожено, 7-10 → Руническое). Демоническое усиление снимается, родные свойства оружия сохраняются.</p>",
-    yes: { label: "Освободить" }, no: { label: "Отмена" }
+    content: `<p>${owner ? "Владелец проходит тест W−10×Связывание; не желающий уходить демон делает встречный W+0. " : ""}При освобождении бросок d10 определит судьбу оружия (1-6 уничтожено, 7-10 → Руническое). Демоническое усиление снимается, родные свойства оружия сохраняются.</p>`,
+    buttons: [
+      { action: "go", label: "Освободить", default: true, callback: () => "go" },
+      ...(owner ? [{ action: "resist", label: "Демон сопротивляется", callback: () => "resist" }] : []),
+      { action: "cancel", label: "Отмена", callback: () => null }
+    ],
+    rejectClose: false
   });
-  if (ok) await doRelease();
+  if (choice) await doRelease(choice === "resist");
 }
 
 /** Изгнание демона-Оруженосца из оружия (wdbc-1rno, шаг D) — см. onWmsRelease. */
@@ -688,6 +714,7 @@ export class WarhammerItemSheet
       torpedoAssemble: whenEditable(onTorpedoAssemble),
       wpropRemove: whenEditable(onWpropRemove),
       wmsRelease: whenEditable(onWmsRelease),
+      wmsSubdue: whenEditable(onWmsSubdue),
       psyProfileAdd: whenEditable(onPsyProfileAdd),
       psyProfileRemove: whenEditable(onPsyProfileRemove),
       psyVariantAdd: whenEditable(onPsyVariantAdd),
@@ -917,10 +944,10 @@ export class WarhammerItemSheet
     const entry = arr.find(g => g.id === groupId)?.entries?.find(e => e.id === entryId);
     if (!entry) return;
 
-    const want = entry.kind === "reqTalent" ? "talent"
-      : entry.kind === "reqPower" ? "psychicPower" : "trait";
+    const kind = REQ_SOURCE_KINDS[entry.kind] ?? REQ_SOURCE_KINDS.reqTrait;
+    const want = kind.type;
     if (src.type !== want) {
-      const need = want === "talent" ? "Талант" : want === "psychicPower" ? "Психосилу" : "Черту";
+      const need = kind.acc;
       return ui.notifications.warn(
         `Сюда нужно перетащить ${need}, а перетащено: ${ITEM_TYPES[src.type] || src.type}.`);
     }
@@ -1475,7 +1502,7 @@ export class WarhammerItemSheet
       // глазами; для Талантов из дерева Элитного архетипа этого мало: книга
       // требует именно «взял архетип X», и это стало проверяемым условием
       // (kind:"reqArchetype"), а не только строкой в специализации.
-      context.talentReqHtml = buildRequirementsHtml(this.item, "req", context.isGM);
+      context.talentReqHtml = buildRequirementsHtml(this.item, "req", !!game.user.isGM);
     }
 
     // ── Модификация брони ───────────────────────────────────────────────────────
@@ -1536,6 +1563,17 @@ export class WarhammerItemSheet
       const host = sys.installedOn ? (parentActor?.items?.get(sys.installedOn) ?? null) : null;
       context.runicWeaveHostIsHolder = host?.type === "armorMod";
 
+      // «Руна псайкера» (core-9, Совиное Перо) — только у вязи с этой Возможностью.
+      const hasRuneOwner = (this.item.flags?.["warhammer-dbc"]?.mechanics ?? [])
+        .some(g => (g?.entries ?? []).some(e => e?.kind === "capability" && e.capabilityKey === OWL_FEATHER_KEY));
+      if (hasRuneOwner) {
+        const cur = this.item.getFlag("warhammer-dbc", RUNE_OWNER_FLAG) || "";
+        const opts = (game.actors?.contents ?? []).filter(a => a.system?.isPsyker)
+          .map(a => ({ uuid: a.uuid, name: a.name, pr: Number(a.system?.psyker?.rating) || 0 }));
+        if (cur && !opts.some(o => o.uuid === cur)) opts.unshift({ uuid: cur, name: fromUuidSync(cur)?.name || "неизвестный актор", pr: 0 });
+        context.runeOwner = { field: `flags.warhammer-dbc.${RUNE_OWNER_FLAG}`, value: cur, options: opts };
+      }
+
       const siblings = siblingRunicWeaves(parentActor?.items?.contents ?? [], this.item)
         .map(i => ({ id: i.id, wornPosition: i.system?.wornPosition || "" }));
       context.runicWeaveActiveId = activeRunicWeaveId(siblings);
@@ -1551,6 +1589,9 @@ export class WarhammerItemSheet
     // ── Психосилы / Техночудеса: доп. типы, навык, бонус характеристики ──────────
     if (this.item.type === "psychicPower" || this.item.type === "techPower") {
       const isTech  = this.item.type === "techPower";
+      // Требования изучения Техночуда (core-7 п.5) — тот же редактор, что у
+      // Таланта и Ритуала; проверяет их перенос на лист (rules/tech-learn.mjs).
+      if (isTech) context.techReqHtml = buildRequirementsHtml(this.item, "req", !!game.user.isGM);
       const TYPES   = isTech ? TECH_MIRACLE_TYPES : PSY_POWER_TYPES;
       const primary = isTech ? context.system.miracleType : context.system.powerType;
       const active  = context.system.extraTypes || [];
@@ -1769,6 +1810,14 @@ export class WarhammerItemSheet
       if (!sys.qualityEffects) sys.qualityEffects = { poor: "", good: "", best: "" };
 
       if (this.item.type === "gear") {
+        // Блок «ФЕТИШ» (core-9): Заряды и чей снимок — flags.warhammer-dbc.fetish.
+        const fd = fetishData(this.item);
+        if (fd) {
+          const def = FETISHES[fd.key];
+          const max = Number(def.charges) || 0, charges = Number(fd.charges) || 0;
+          context.fetish = { charges, max, sourceName: fd.source?.name || "", lasting: !!def.lasting,
+            pips: Array.from({ length: max }, (_, i) => i < charges) };
+        }
         if (!sys.gearCategory) sys.gearCategory = "misc";
         if (!sys.rig) sys.rig = { comfort: "normal", backSlot: false, slots: [], magLocks: [] };
         if (!Array.isArray(sys.rig.slots))    sys.rig.slots = [];
@@ -1823,6 +1872,8 @@ export class WarhammerItemSheet
     if (this.item.type === "ritual") {
       context.ritualItemTypes     = RITUAL_ITEM_TYPES;
       context.ritualFailureTypes  = RITUAL_TYPES;
+      // Вид Цены Ошибки (core-8 п.1.1) — список для выпадашки «Цена Ошибки» (вёрстка — роль UI).
+      context.ritualFailureKinds  = RITUAL_FAILURE_KINDS;
       context.ritualTest          = ritualTestContext(this.item);
       context.ritualReqHtml       = buildRequirementsHtml(this.item, "req", context.isGM);
       // Вилка «0—0» — ритуал проводится в одиночку: ассистентов у него не

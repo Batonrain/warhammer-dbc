@@ -4,6 +4,7 @@
   <div class="weapon-row">
     <label class="wr-label">Тип</label>
     <select name="system.miracleType" class="wr-select">
+      <option value=""            {{#if (eq system.miracleType "")}}selected{{/if}}>— нет —</option>
       <option value="anima"       {{#if (eq system.miracleType "anima")}}selected{{/if}}>Анима</option>
       <option value="doctrine"    {{#if (eq system.miracleType "doctrine")}}selected{{/if}}>Доктрина</option>
       <option value="imperative"  {{#if (eq system.miracleType "imperative")}}selected{{/if}}>Императива (X)</option>
@@ -15,7 +16,9 @@
     {{#if (or (eq system.miracleType "imperative") (eq system.miracleType "compensator") (eq system.miracleType "manipula") (eq system.miracleType "slavoslovie"))}}
     <label class="wr-label" title="Значение X в названии типа (целей/рук/минут и т.п.)">Значение X</label>
     <input type="number" name="system.rating" value="{{system.rating}}" class="wr-input-xs"
-           title="X для типов с (X): число целей/рук/минут/множитель"/>
+           title="X для типов с (X): число целей/рук/минут/множитель"{{#if system.ratingFormula}} disabled{{/if}}/>
+    <label class="wr-label" title="X формулой из книги: I.b, I.b*2. Заполнено — число X не вводится, X считается при активации от бонуса Интеллекта (с поправкой Железа).">X формулой</label>
+    <input type="text" name="system.ratingFormula" value="{{system.ratingFormula}}" class="wr-input-md" placeholder="напр. I.b*2"/>
     {{/if}}
     {{#if (eq system.miracleType "slavoslovie")}}
     <label class="drug-fx-cb-label" title="Отметьте после компиляции кода (X×5 мин). Расходуется при успешной активации.">
@@ -82,7 +85,11 @@
 
   <div class="weapon-row">
     <label class="wr-label">{{{techIcon "cognition"}}} Когниция</label>
-    <input type="number" name="system.cognitionCost" value="{{system.cognitionCost}}" min="0" class="wr-input-xs"/>
+    <input type="number" name="system.cognitionCost" value="{{system.cognitionCost}}" min="0" class="wr-input-xs"{{#if system.costX}} disabled{{/if}}/>
+    <label class="drug-fx-cb-label" title="Цена «X ⚙»: X выбирает техножрец в окне активации (Вокс Гейст, Голографическая Маска…). Число Когниции тогда не вводится.">
+      <input type="checkbox" name="system.costX" {{#if system.costX}}checked{{/if}}/>
+      Цена X {{{techIcon "cognition"}}}
+    </label>
     <label class="wr-label">{{{techIcon "energy"}}} Энергия</label>
     <input type="number" name="system.energyCost" value="{{system.energyCost}}" min="0" class="wr-input-xs"
            title="Заряды Катушки Потенции"/>
@@ -118,10 +125,28 @@
       <input type="checkbox" name="system.harmful" {{#if system.harmful}}checked{{/if}}/>
       Вредит цели
     </label>
-    {{#if system.sustained}}
-    <label class="wr-label">Подд./Ход</label>
-    <input type="number" name="system.sustainCost" value="{{system.sustainCost}}" min="0" class="wr-input-xs"
-           title="Когниция за поддержание в Ход"/>
+  </div>
+  {{!-- Процесс (стр. 368): цена в начале Хода, пока чудо держится --}}
+  <div class="weapon-row tech-process-row">
+    <label class="drug-fx-cb-label" title="Чудо можно держать в Процессах, платя цену в начале Хода. Без цены — бесплатный Процесс («Процесс: Да»).">
+      <input type="checkbox" name="system.process" {{#if system.process}}checked{{/if}}/>
+      <b>Процесс</b>
+    </label>
+    {{#if system.process}}
+    <label class="wr-label">{{{techIcon "cognition"}}}/Ход</label>
+    <input type="number" name="system.sustainCost" value="{{system.sustainCost}}" min="0" step="0.5" class="wr-input-xs"
+           title="Когниция за Процесс в начале Хода (можно ½)"{{#if system.sustainCostX}} disabled{{/if}}/>
+    <label class="drug-fx-cb-label" title="«X ⚙» у Процесса: цена равна X, выбранному при активации">
+      <input type="checkbox" name="system.sustainCostX" {{#if system.sustainCostX}}checked{{/if}}/>
+      = X
+    </label>
+    <label class="wr-label">{{{techIcon "energy"}}}/Ход</label>
+    <input type="number" name="system.sustainEnergy" value="{{system.sustainEnergy}}" min="0" class="wr-input-xs"
+           title="Заряды Катушки Потенции за Процесс в начале Хода"/>
+    <label class="drug-fx-cb-label" title="(У) — Уникальный Процесс: второе такое же чудо в Процессы не встанет">
+      <input type="checkbox" name="system.uniqueProcess" {{#if system.uniqueProcess}}checked{{/if}}/>
+      Уникальный (У)
+    </label>
     <label class="wr-label">Действие подд.</label>
     <select name="system.sustainAction" class="wr-select-sm"
             title="Какое действие требуется для поддержания">
@@ -132,6 +157,20 @@
     </select>
     {{/if}}
   </div>
+</div>
+
+{{!-- Требования изучения (core-7 п.5): тот же Конструктор, что у Таланта;
+      проверяются при переносе чуда на лист (rules/tech-learn.mjs). --}}
+<div class="item-section">
+  <div class="item-section-title">
+    ПРОВЕРЯЕМОЕ ТРЕБОВАНИЕ
+    {{#if isGM}}<span class="effects-tab-actions">
+      <button type="button" class="req-group-add" data-action="reqGroupAdd" data-req="req" data-op="AND" title="Новая группа — нужны ВСЕ условия">➕ И-группа</button>
+      <button type="button" class="req-group-add" data-action="reqGroupAdd" data-req="req" data-op="OR" title="Новая группа — достаточно ОДНОГО условия">➕ ИЛИ-группа</button>
+    </span>{{/if}}
+  </div>
+  <div class="trait-fx-hint">Кто может изучить это Техночудо: Навык нужного ранга, другое Техночудо, Талант и т.п. Проверяется при переносе чуда на лист; не выполнено — решает ГМ. Пусто — изучает кто угодно.</div>
+  <div class="req-groups" data-req="req">{{{techReqHtml}}}</div>
 </div>
 
 <div class="item-section">

@@ -89,6 +89,19 @@ export function hordeExtraHits({
  *
  * @returns {{pierced:boolean, magLoss:number, absorbed:number}}
  */
+/**
+ * Поглощение Орды против попадания с Пробитием (книга, Орды: Броня и Бонус
+ * Стойкости — «по обычным правилам»). manual — ручное поле (Стойкость и
+ * броня без предмета), armourAP — AP тела лучшей надетой брони; Пробитие
+ * снижает только её, до 0. total — готовая сумма, если её уже посчитали.
+ */
+export function hordeAbsorptionVsPen({ manual = 0, armourAP = 0, total = null, penetration = 0 } = {}) {
+  const ap  = Math.max(0, Number(armourAP) || 0);
+  const pen = Math.max(0, Number(penetration) || 0);
+  const base = total != null ? Math.max(0, Number(total) || 0) : Math.max(0, Number(manual) || 0) + ap;
+  return Math.max(0, base - Math.min(ap, pen));
+}
+
 export function hordeMagnitudeLoss({
   rawDamage = 0, absorption = 0, hits = 1, devastating = 0, talentBonus = 0
 } = {}) {
@@ -145,7 +158,8 @@ export function hordeState({ value = 0, start = 0, immune = false } = {}) {
   const s = Math.max(0, Number(start) || 0);
   const pct = s > 0 ? v / s : 1;
   if (!immune && pct <= 0.25) return "broken";
-  if (pct <= 0.50) return "weakened";
+  // «Потеряла БОЛЕЕ 50%» (книга, Орды): ровно половина ещё не ослабляет.
+  if (pct < 0.50) return "weakened";
   return "steady";
 }
 

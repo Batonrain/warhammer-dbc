@@ -87,6 +87,13 @@ describe("psychic cast attribute resolver", () => {
     });
   });
 
+  it("Техномантия бросается от Навыка Logic(I), а не от голого I (06-07, стр. 223)", () => {
+    const a = actor();
+    a.system.skills = { ...(a.system.skills || {}), logic: { total: 47 } };
+    expect(resolvePsyCastAttr(a, { discipline: "technomancy", testChar: "int" })).toEqual({ key: "logic", val: 47, abbr: "Логика" });
+    expect(resolvePsyCastAttr(a, { discipline: "technomancy", testChar: "cor" }).key).toBe("cor");
+  });
+
   it("явная Псинаука использует навык", () => {
     expect(resolvePsyCastAttr(actor(), { testChar: "psyniscience" }).val).toBe(52);
   });
@@ -681,7 +688,7 @@ describe("psychic manifestation", () => {
   // и раньше считал warpSoak верно — но кнопка «Применить урон» его не несла:
   // клик уходил в applyDamageToActor с warpSoak по умолчанию false, и цель
   // защищалась бронёй/Стойкостью как обычно. Тест бьёт по самой кнопке.
-  it("Варп-Оружие на психосиле кладёт warpSoak/ignoreShield в кнопку «Применить урон»", async () => {
+  it("Варп-Оружие на психосиле кладёт warpSoak в кнопку «Применить урон», силовые щиты не обходит", async () => {
     const a = actor();
     const power = item({ system: {
       testChar: "wp", powerType: "attack", testMod: 0,
@@ -697,7 +704,7 @@ describe("psychic manifestation", () => {
 
     const card = captured.chat[0].content;
     expect(card).toContain('data-warp-soak="1"');
-    expect(card).toContain('data-ignore-shield="1"');
+    expect(card).toContain('data-ignore-shield="0"');
   });
 
   it("callback диалога передаёт значения формы в психотест", async () => {
@@ -748,8 +755,12 @@ describe("тест Сопротивления цели (wdbc-5vf4)", () => {
 
     const card = captured.chat[0].content;
     expect(card).toContain("Манифестация удалась");
-    expect(card).toContain("Цель делает тест Сопротивления");
+    // Встречный тест (core-5 п.1): Успехи и Порог псайкера едут в кнопке.
+    expect(card).toContain("Цель делает встречный тест Сопротивления");
     expect(card).toContain("<b>T -5</b>");
+    expect(card).toContain(`data-caster-deg="3"`);          // Порог 55, бросок 30 → 3 Успеха
+    expect(card).toContain(`data-caster-threshold="55"`);
+    expect(card).toContain(`data-caster-success="1"`);
     expect(card).toContain('class="psy-resist-request-btn"');
     expect(card).toContain('data-target-uuid="Actor.target-1"');
     expect(card).toContain('data-caster-uuid="Actor.caster-1"');

@@ -46,6 +46,9 @@
       },
       {
         "key": "recharge"
+      },
+      {
+        "key": "cognis"
       }
     ],
     "needsRecharge": false,

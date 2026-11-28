@@ -298,6 +298,9 @@ const TYPES = {
       stored: false,
       quality: "common", duration: "", gameMinutes: 0, effect: "", afterEffect: "",
       afterEffectDice: "", afterEffectCharDamage: { stat: "", formula: "" },
+      // Сроки в единицах книги и «+X на тесты» (сверка core, пачка 4).
+      durationUnit: "", afterEffectDuration: "", afterEffectDurationUnit: "",
+      testMods: "", afterEffectTestMods: "",
       hasAfterEffect: false,
       addiction: {
         hasAddiction: false, isAddicted: false, minDose: 0, testChar: "t",
@@ -306,7 +309,8 @@ const TYPES = {
         testChar2: "", testMod2: 0, penaltyMods: "", breakMod: 0,
         periodCharDamage: { stat: "", formula: "" },
         // При зависимости не восстанавливается урон в эти Характеристики (task-56da).
-        blocksRecovery: ""
+        blocksRecovery: "",
+        penaltyDisorder: { name: "", severity: 0 }
       },
       statMods:            { ws: 0, bs: 0, s: 0, t: 0, ag: 0, int: 0, per: 0, wp: 0, fel: 0 },
       afterEffectStatMods: { ws: 0, bs: 0, s: 0, t: 0, ag: 0, int: 0, per: 0, wp: 0, fel: 0 },
@@ -434,7 +438,7 @@ const TYPES = {
       },
       vehicleMount: {
         isMounted: false, operator: "gunner", stationId: "", mount: "turret",
-        hArc: "360°", vArc: "", standard: false, reloads: 10
+        hArc: "360°", vArc: "", standard: false, reloads: 10, sourceSize: null
       },
       drukhari: false,
       // Ручной щит — рукопашное оружие, дающее AP на прикрываемые зоны
@@ -522,6 +526,10 @@ const TYPES = {
       // не производная от неё (Concentration/Концентрация: PR×1м/PR×5м).
       sustainRange: "",
       sustainable: false, sustainCost: 1, sustainAction: "free",
+      // Тип «Цикл (X)» (core-5 п.7в, rules/psy-cycle.mjs): 0 — Типа нет.
+      cycle: 0,
+      // Срок без поддержания (core-6 п.1, rules/psy-duration.mjs): пусто — из «Длительное (X)» или нет.
+      activeDuration: "", activeUnit: "round",
       // wdbc-5kd: penetration — формула строкой (как damage), не число:
       // «Разрушение» Pen=PR, «Сверхъестественный Шторм» Pen=PR×3.
       damage: "", damageType: "energy", damageSubtype: "", penetration: "0", xFormula: "", vortexPersistent: false, weaponProps: [],
@@ -549,8 +557,9 @@ const TYPES = {
     pack: "tech-powers",
     defaults: {
       description: "", notes: "", discipline: "", subtype: "",
-      miracleType: "imperative", extraTypes: [], iron: "", cost: 0, rating: 1,
-      cognitionCost: 1, energyCost: 0, sustainCost: 0, sustainAction: "free",
+      miracleType: "", extraTypes: [], ratingFormula: "", iron: "", cost: 0, rating: 1,
+      cognitionCost: 1, energyCost: 0, costX: false, xValue: 0, process: false,
+      sustainCost: 0, sustainEnergy: 0, sustainCostX: false, uniqueProcess: false, sustainAction: "free",
       testSkill: "techUse", testMod: 0, action: "full", sustained: false,
       compiled: false, range: "", damage: "", damageType: "energy", damageSubtype: "",
       penetration: 0, penetrationFormula: "", weaponProps: [], effect: "", harmful: false,
@@ -704,7 +713,7 @@ const TYPES = {
       stored: false,
       coverVsSubtype: "", coverVsSubtypeAP: 0,
       overloadDamageFormula: "", overloadFatigueFormula: "", overloadRepairTest: "",
-      overloadRetaliateFormula: "", overloadRetaliatePen: 0,
+      overloadRetaliateFormula: "", overloadRetaliatePen: 0, overloadRetaliateWarp: false,
       bookSource: "",
       // Снаряжение Легиона — см. комментарий у gear выше.
       legion: false
@@ -716,7 +725,7 @@ const TYPES = {
     pack: "rituals",
     defaults: {
       description: "", notes: "", source: "", bookSource: "",
-      ritualType: "summon", failureType: "", record: 0, assistMin: 0, assistMax: 0,
+      ritualType: "summon", failureType: "", failureKind: "", record: 0, assistMin: 0, assistMax: 0,
       veilMin: 0, aversionPerFail: 5,
       noTest: false, asMinion: false, asWeapon: false, asMount: false, veilThinner: false, startDestabilize: false,
       demonName: "", demonInf: 0, demonGod: "",

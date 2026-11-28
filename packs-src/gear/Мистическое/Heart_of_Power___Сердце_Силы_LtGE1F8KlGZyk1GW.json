@@ -1,0 +1,67 @@
+{
+  "name": "Heart of Power / Сердце Силы",
+  "type": "gear",
+  "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
+  "system": {
+    "description": "<p>Сердце Силы (–10/25 У), 5 Зарядов Этот Фетиш создается из сердца или его аналога чемпиона или чудовища, обладающего душой. При активации Фетиша за полудействие персонаж узнает 3 самых высоких Характеристики умершего и может до конца сцены или боя поднять соответствующую свою Характеристику до этого рейтинга, если она уже не выше.</p>",
+    "notes": "core-9: кнопка «применить» — первое нажатие с отмеченным (T) трупом снимает с него силу (снимок умершего), дальше каждое нажатие тратит Заряд и применяет эффект (module/combat/fetish.mjs). Создание — длительный комбинированный тест Forbidden Lore (Warp) и Medicae (Tech-Use) с Раздирающим комплектом — проводит Мастер.",
+    "quantity": 1,
+    "weight": 0,
+    "availability": 1,
+    "quality": "common",
+    "gearCategory": "mystic",
+    "worn": "",
+    "effect": "Фетиш, 5 Зарядов. Создание −10/25 У.",
+    "reminder": "",
+    "qualityEffects": {
+      "poor": "",
+      "good": "",
+      "best": ""
+    },
+    "isRig": false,
+    "rig": {
+      "comfort": "normal",
+      "backSlot": false,
+      "slots": [],
+      "magLocks": []
+    },
+    "itemSize": "",
+    "bonuses": [],
+    "linkedWeapon": "",
+    "bookSource": "DoomBC — Основная книга, VI. Мистика («Фетиши», стр. 435)"
+  },
+  "folder": "gx4qw4kEbnenugoI",
+  "_id": "LtGE1F8KlGZyk1GW",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "fetish": {
+        "key": "heartOfPower",
+        "charges": 5
+      },
+      "mechanics": [
+        {
+          "id": "hl3hwMR9Pn0BMXZy",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "krbxj1grpS1QoUli",
+              "kind": "script",
+              "label": "Фетиш «Сердце Силы»: применить (Заряд)",
+              "code": "return await useFetish(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_key": "!items!LtGE1F8KlGZyk1GW"
+}

@@ -20,10 +20,14 @@
     "quality": "common",
     "availability": 5,
     "weight": 800,
-    "properties": [],
+    "properties": [
+      "hard",
+      "heavy",
+      "sealed"
+    ],
     "strengthBonus": 30,
     "wpBonus": 0,
-    "special": "Серые Рыцари. Сверхброня. Второй профиль AP: 3/5/4/4. +10 аблативных Ран. Штраф −15 к Ловкости. Щит-дефлектор как Mk III/Mk IV. AP против Варп-Оружия; +30 на встречные тесты против психосил и демонической одержимости. Иммунитет к Демоническому Присутствию + Трейт Fear (2); только трофей.",
+    "special": "Серые Рыцари. Сверхброня. Второй профиль AP: 3/5/4/4. +10 аблативных Ран. Штраф −15 к Ловкости. Щит-дефлектор как Mk III/Mk IV. AP против Варп-Оружия; +30 на встречные тесты против психосил и демонической одержимости. Иммунитет к Демоническому Присутствию + Трейт Fear (2); только трофей. Встроены модификации Thermal, Foam Sealant, Thrusters и Cooler, когитатор Good.Q.",
     "isRig": true,
     "rig": {
       "comfort": "normal",
@@ -113,7 +117,14 @@
         }
       ]
     },
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Силовая броня», стр. 235)"
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Силовая броня», стр. 235)",
+    "apSecond": {
+      "head": 3,
+      "body": 5,
+      "arms": 4,
+      "legs": 4,
+      "kind": "super"
+    }
   },
   "_id": "zWrnp0yUuNetd2cf",
   "img": "systems/warhammer-dbc/assets/item-icons/armor.svg",
@@ -221,6 +232,20 @@
           ]
         },
         {
+          "id": "PwrArmCoolerGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "PwrArmCoolerEnt1",
+              "kind": "burningGrace",
+              "when": {
+                "negate": false,
+                "conditions": []
+              }
+            }
+          ]
+        },
+        {
           "id": "rgzWrnp0yUuNetd2cf",
           "operator": "AND",
           "entries": [
@@ -323,7 +348,14 @@
             }
           ]
         }
-      ]
+      ],
+      "integratedShield": {
+        "shieldType": "deflector",
+        "ratingMax": 35,
+        "overload": 0,
+        "nature": "technological"
+      },
+      "builtinFoamSealant": true
     }
   },
   "_stats": {

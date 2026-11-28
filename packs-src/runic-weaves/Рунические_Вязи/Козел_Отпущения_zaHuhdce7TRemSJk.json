@@ -118,6 +118,16 @@
                 "negate": false,
                 "conditions": []
               }
+            },
+            {
+              "id": "goatLinkScript01",
+              "kind": "script",
+              "label": "Козёл Отпущения: связать с носителем второй вязи (T)",
+              "code": "return await linkScapegoatWeave(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 1
             }
           ]
         }

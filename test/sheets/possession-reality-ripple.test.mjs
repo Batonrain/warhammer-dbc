@@ -96,3 +96,43 @@ describe("Проявление: цена действия и Рябь Реаль
     expect(captured.dialog).toBeNull();
   });
 });
+
+// Книга: Рябь Реальности — «может … сменить любое количество Даров за свободное
+// действие, получив 1 Порчи». Кнопка «⚡ Сменить Дары» (макет одобрен Сергеем
+// 27.11.2026; вёрстка — роль UI, класс .poss-reality-ripple-btn), логика здесь.
+describe("Рябь Реальности: смена Даров за свободное действие и 1 Порчу", () => {
+  beforeEach(() => { captured.chat.length = 0; captured.warnings = []; globalThis.game.combat = { started: true, id: "c1", round: 1 }; });
+  afterEach(() => { globalThis.game.combat = null; });
+
+  it("с Талантом: +1 Порчи, ОД не тратятся, карточка в чат", async () => {
+    const { realityRippleSwapGifts } = await import("../../module/sheets/tabs/possession.mjs");
+    const a = possessed({ ripple: true, manifested: true, cor: 40 });
+    expect(await realityRippleSwapGifts(a)).toBe(true);
+    expect(a.system.corruption.value).toBe(41);
+    expect(a.system.actionPoints.value).toBe(2);
+    expect(String(captured.chat.at(-1)?.content ?? "")).toContain("Смена Даров свободным действием");
+  });
+
+  it("без Таланта — ничего", async () => {
+    const { realityRippleSwapGifts } = await import("../../module/sheets/tabs/possession.mjs");
+    const a = possessed({ ripple: false, cor: 40 });
+    expect(await realityRippleSwapGifts(a)).toBe(false);
+    expect(a.system.corruption.value).toBe(40);
+    expect(captured.chat).toHaveLength(0);
+  });
+
+  it("Порча не выше 100", async () => {
+    const { realityRippleSwapGifts } = await import("../../module/sheets/tabs/possession.mjs");
+    const a = possessed({ ripple: true, cor: 100 });
+    await realityRippleSwapGifts(a);
+    expect(a.system.corruption.value).toBe(100);
+  });
+
+  it("контекст листа: флаг realityRipple для показа кнопки", async () => {
+    const { possessionContext } = await import("../../module/sheets/tabs/possession.mjs");
+    const ctx = a => possessionContext(a);
+    const on = ctx(possessed({ ripple: true }));
+    expect(on.realityRipple).toBe(true);
+    expect(ctx(possessed({ ripple: false })).realityRipple).toBe(false);
+  });
+});

@@ -5,14 +5,14 @@
   "folder": "f9otPZYmgnLApc8A",
   "system": {
     "description": "",
-    "notes": "Не смоделировано: тип «anima» — активируется разово/по условию, не держится через system.sustained; testMod на этом предмете гейтился бы isItemActive так же, как sustained-техночудеса, и никогда не считался бы активным для этого типа (module/apps/effects.mjs). Императив/Компенсатор/Манипула/Славословие/Анима/Доктрина — во всей категории.",
+    "notes": "Автоматизировано: цена ⚙/⚡, Железо, тест активации, урон и свойства атаки (core-7 п.1–5). Эффект по тексту — не автоматизирован, решает ГМ (Разобрать, core-7 п.6).",
     "discipline": "animatheurgy",
     "subtype": "Моравек",
     "miracleType": "anima",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Repository of Moravec",
     "cost": 750,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 5,
     "energyCost": 0,
     "sustainCost": 0,
@@ -33,7 +33,30 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Моравек», стр. 391)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Моравек», стр. 391)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false,
+    "weaponProps": [
+      {
+        "key": "blast",
+        "rating": "I.b",
+        "rating2": ""
+      },
+      {
+        "key": "shocking",
+        "rating": "",
+        "rating2": ""
+      },
+      {
+        "key": "tearing",
+        "rating": "",
+        "rating2": ""
+      }
+    ]
   },
   "_id": "DxDHa7krUHhxX0mV",
   "effects": [],
@@ -44,7 +67,87 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "H8haXCszW6GhAv2b",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "y29brgigK3xZiLiN",
+              "kind": "reqStat",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "int",
+              "statThreshold": "55"
+            }
+          ]
+        },
+        {
+          "id": "uAgeWiowTciOFno8",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "N43uKuC1c5N1iluv",
+              "kind": "reqSkill",
+              "skillScope": "group",
+              "skillKey": "forbiddenLore",
+              "specKey": "warp",
+              "specialty": "Варп",
+              "rank": "expert",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "YxC7lpbMm7dWbhLs",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "n3MyHmwYuVIhQtTV",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Moravec Eyes / Глаза Моравека",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     },
     "autoanimations": {
       "id": "8ced308e-a926-4a42-a611-0cb35be1d4aa",

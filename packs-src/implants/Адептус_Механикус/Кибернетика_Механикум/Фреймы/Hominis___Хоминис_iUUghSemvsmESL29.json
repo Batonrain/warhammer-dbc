@@ -1,0 +1,66 @@
+{
+  "name": "Hominis / Хоминис",
+  "type": "implant",
+  "img": "systems/warhammer-dbc/assets/item-icons/implant.svg",
+  "system": {
+    "description": "R:1. Фрейм.",
+    "notes": "Обычное человеческое тело, фрейм «по умолчанию». Механики нет. Ставится, чтобы снять специализированный фрейм или вернуть потерянные органы.",
+    "category": "mechFrame",
+    "quality": "common",
+    "effect": "Это обычное человеческое тело и фрейм «по умолчанию». Новый фрейм Хоминис обычно заказывают, чтобы поменять внешность (хотя так можно скрыться только от непосвященных – ведь Ноосферный образ при смене тел не меняется) или восстановить потерянные органы, или изредка, чтобы отказаться от более специализированного фрейма.",
+    "installed": "Всё тело",
+    "linkedWeapon": "",
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "charBonuses": [],
+      "charValueBonuses": [],
+      "armourAll": 0,
+      "apHead": 0,
+      "apBody": 0,
+      "apArms": 0,
+      "apLegs": 0,
+      "fearRating": 0,
+      "sizeMod": 0,
+      "initMod": 0,
+      "speedMod": 0
+    },
+    "shield": {
+      "enabled": false,
+      "shieldNature": "technological",
+      "shieldType": "deflector",
+      "ratingMin": 1,
+      "ratingMax": 10,
+      "overloadThreshold": 0,
+      "isSpecialRating": false,
+      "currentRating": 0,
+      "equipped": false,
+      "status": "inactive"
+    },
+    "bookSource": "DoomBC — Основная книга, БИОНИКА И КИБЕРНЕТИКА (стр. 273-274)",
+    "techClass": "electric",
+    "availability": 1
+  },
+  "folder": "cLq0tI1jkszp88r7",
+  "_id": "iUUghSemvsmESL29",
+  "effects": [],
+  "sort": 100000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "migratedEffect": true
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!iUUghSemvsmESL29"
+}

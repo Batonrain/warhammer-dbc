@@ -1168,6 +1168,9 @@ prose-mirror.item-textarea button.toggle:enabled { display: block; }
 .warhammer-dbc .mech-script-run-status { font-size: .8em; opacity: .8; color: #ffb877; }
 
 .wh-grant-choice .grant-choice-row { display: flex; align-items: center; gap: 6px; padding: 4px 0; font-size: .9em; }
+/* Невыбираемый вариант (entry.creationOnly вне создания): подсказка — title на всей строке. */
+.wh-grant-choice .grant-choice-row.is-locked { opacity: .45; cursor: not-allowed; }
+.wh-grant-choice .grant-choice-row.is-locked input { cursor: not-allowed; }
 
 /* ── Фракция ────────────────────────────────────────────────────────────────
    Ключ выдаётся системой и правке не подлежит (module/documents/item.mjs),
@@ -1401,3 +1404,11 @@ prose-mirror.item-textarea button.toggle:enabled { display: block; }
    включаемым (Sahara xix). */
 .warhammer-dbc .black-mantle-unavailable .black-mantle-toggle { opacity: .45; cursor: not-allowed; filter: grayscale(1); }
 .warhammer-dbc .black-mantle-unavailable .black-mantle-cb { cursor: not-allowed; }
+
+/* Техночудо: строка «Процесс» длинная — переносится (core-7) */
+.warhammer-dbc .weapon-row.tech-process-row { flex-wrap: wrap; row-gap: 3px; }
+
+/* Фетиш: полоска Зарядов (core-9) */
+.warhammer-dbc .fetish-pips { display: inline-flex; gap: 3px; margin-left: 4px; }
+.warhammer-dbc .fetish-pips i { width: 11px; height: 11px; border: 1px solid var(--wh-border, #7a5c2e); background: transparent; }
+.warhammer-dbc .fetish-pips i.on { background: var(--wh-red, #8b1a1a); }

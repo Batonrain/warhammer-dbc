@@ -180,3 +180,12 @@ export function paradoxVeilRules(actor, ctx = {}) {
     effects: [{ kind: "autoFail", target: ["skill:awareness"], label: "🫥 Вуаль Парадокса: цель невидима для Механикум" }]
   }];
 }
+
+/**
+ * Фрейм Ассасина: «считать любой эффект Haywire на 4 меньше, чем он есть, в
+ * отношении своей бионики и кибернетики» — на сколько ослабить мощность ЭМИ
+ * (combat/damage.mjs::_applyHaywire пишет второй строкой карточки).
+ */
+export const ASSASSIN_FRAME_HAYWIRE = 4;
+export const assassinFrameHaywireReduction = actor =>
+  (hasItemNamed(actor, "Assassin Frame", ["trait"]) ? ASSASSIN_FRAME_HAYWIRE : 0);

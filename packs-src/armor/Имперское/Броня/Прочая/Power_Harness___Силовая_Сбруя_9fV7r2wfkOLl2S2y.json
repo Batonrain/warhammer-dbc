@@ -5,7 +5,7 @@
   "system": {
     "description": "",
     "notes": "",
-    "armorType": "power",
+    "armorType": "simple",
     "stacks": false,
     "maxAgility": 40,
     "equipped": false,
@@ -13,8 +13,8 @@
     "body": 4,
     "leftArm": 4,
     "rightArm": 4,
-    "leftLeg": 4,
-    "rightLeg": 4,
+    "leftLeg": 0,
+    "rightLeg": 0,
     "quality": "common",
     "availability": 3,
     "weight": 15,
@@ -125,7 +125,11 @@
     "default": 0,
     "TcTwVVgsrGiUR4X7": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "armStrengthUnnatural": 4
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

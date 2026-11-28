@@ -1,0 +1,67 @@
+{
+  "name": "Echo of Mastery / Эхо Мастерства",
+  "type": "gear",
+  "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
+  "system": {
+    "description": "<p>Эхо Мастерства (–10/20 У), 6 Зарядов Этот Фетиш создается из мумифицированной или бальзамированной головы или черепа чемпиона, обладающего душой. При активации Фетиша за полудействие персонаж узнает 5 самых развитых Навыков умершего (случайных, при наличии паритета) и может до конца сцены или боя поднять уровень развития соответствующего своего Навыка до того же, также получая Талант Mastery, если умерший имел его для этого Навыка.</p>",
+    "notes": "core-9: кнопка «применить» — первое нажатие с отмеченным (T) трупом снимает с него силу (снимок умершего), дальше каждое нажатие тратит Заряд и применяет эффект (module/combat/fetish.mjs). Создание — длительный комбинированный тест Forbidden Lore (Warp) и Medicae (Tech-Use) с Раздирающим комплектом — проводит Мастер.",
+    "quantity": 1,
+    "weight": 0,
+    "availability": 1,
+    "quality": "common",
+    "gearCategory": "mystic",
+    "worn": "",
+    "effect": "Фетиш, 6 Зарядов. Создание −10/20 У.",
+    "reminder": "",
+    "qualityEffects": {
+      "poor": "",
+      "good": "",
+      "best": ""
+    },
+    "isRig": false,
+    "rig": {
+      "comfort": "normal",
+      "backSlot": false,
+      "slots": [],
+      "magLocks": []
+    },
+    "itemSize": "",
+    "bonuses": [],
+    "linkedWeapon": "",
+    "bookSource": "DoomBC — Основная книга, VI. Мистика («Фетиши», стр. 435)"
+  },
+  "folder": "gx4qw4kEbnenugoI",
+  "_id": "KbwZBvPSNvstJMyH",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "fetish": {
+        "key": "echoOfMastery",
+        "charges": 6
+      },
+      "mechanics": [
+        {
+          "id": "XKhCzLF28Q75MjbD",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "JswmYCnb9x9kBCCZ",
+              "kind": "script",
+              "label": "Фетиш «Эхо Мастерства»: применить (Заряд)",
+              "code": "return await useFetish(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_key": "!items!KbwZBvPSNvstJMyH"
+}

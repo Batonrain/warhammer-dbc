@@ -115,7 +115,7 @@
     </div>
 
     {{!-- Урон в характеристику: бросается при запуске пост-эффекта,
-          держится пока он активен, автоматически снижает характеристику --}}
+          пишется обычным уроном в system.charLoss (лечится 1 в час) --}}
     <div class="drug-effect-row">
       <label class="drug-effect-label">💢 Урон в характеристику</label>
       <select name="system.afterEffectCharDamage.stat" class="drug-fx-select">
@@ -129,6 +129,8 @@
         <option value="per" {{#if (eq system.afterEffectCharDamage.stat "per")}}selected{{/if}}>Per (P)</option>
         <option value="wp"  {{#if (eq system.afterEffectCharDamage.stat "wp")}}selected{{/if}}>WP (W)</option>
         <option value="fel" {{#if (eq system.afterEffectCharDamage.stat "fel")}}selected{{/if}}>Fel (F)</option>
+        <option value="s,t" {{#if (eq system.afterEffectCharDamage.stat "s,t")}}selected{{/if}}>S и T</option>
+        <option value="s,ag" {{#if (eq system.afterEffectCharDamage.stat "s,ag")}}selected{{/if}}>S и A</option>
       </select>
       <input type="text"
              name="system.afterEffectCharDamage.formula"
@@ -136,7 +138,7 @@
              class="drug-fx-text"
              placeholder="напр. 3d10"/>
     </div>
-    <div class="drug-stat-hint">Бросается один раз при запуске пост-эффекта; снижает характеристику, пока он активен.</div>
+    <div class="drug-stat-hint">Бросается один раз при запуске пост-эффекта; это обычный урон в Характеристику — остаётся после конца эффекта и восстанавливается по 1 в час.</div>
 
     {{!-- Модификаторы характеристик пост-эффекта --}}
     <div class="drug-aftereffect-submods-title">Модификаторы характеристик (пост-эффект):</div>

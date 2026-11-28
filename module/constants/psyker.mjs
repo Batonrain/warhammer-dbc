@@ -15,16 +15,18 @@ export const PSY_NATURES = {
     normalPhenMod: 0,
     ignoresOwnPhenomena: false, isChaos: false
   },
+  // Несвязанный/Демонический (книга стр. 289): «от +1 до +5» / «от +1 до +4» к
+  // эPR — псайкер выбирает сам, как Древнее Мастерство (core-5 п.5).
   unbound: {
     label: "Несвязанный",
-    pushBonusType: "roll", pushFormula: "1d5",
+    pushBonusType: "choice", pushChoiceMax: 5,
     pushPhenType: "perPoint", pushPhenValue: 5,
     normalPhenMod: 10,
     ignoresOwnPhenomena: false, isChaos: false
   },
   daemonic: {
     label: "Демонический",
-    pushBonusType: "roll", pushFormula: "1d5",
+    pushBonusType: "choice", pushChoiceMax: 4,
     pushPhenType: "perPoint", pushPhenValue: 10,
     normalPhenMod: 10,
     ignoresOwnPhenomena: true, isChaos: true
@@ -99,12 +101,14 @@ export const PSY_PATHS = {
   psychofocus:   { label: "Психофокус",            req: "психофокус в руке/контакте с кожей",         testMod: 0,  ePR: 0, phenMod: 0,  focusTest: true, note: "Свободное действие, тест W+0 (1/ход, в свой Ход): Успех +10, Крит. успех +15, Крит. провал −10 к этому психотесту. Качество привязанного на листе предмета-фокуса: Good.Q — +5 к бонусу на силах резонирующей Дисциплины; Best.Q — то же и крит. провал не штрафует." },
   incantation:   { label: "Инкантация",            req: "Талант Blasphemous Incantation",             testMod: 0,  ePR: 1, phenMod: 20, talent: "Blasphemous Incantation", note: "Полудействие→полное действие при манифестации." },
   meditation:    { label: "Медитация",             req: "Талант Meditation",                          testMod: 0,  ePR: 3, phenMod: 0,  talent: "Meditation", note: "Требует концентрации; развеивается при Оглушении." },
-  corpus:        { label: "Телесная Конверсия",     req: "Талант Corpus Conversion",                   testMod: 0,  ePR: 0, phenMod: 0,  dynamicTestMod: "t", woundCost: 1, talent: "Corpus Conversion", note: "Ценой 1 Раны: +T.b к психотесту (или +1d10 урона — вручную)." },
-  sacrifice:     { label: "Жертва",                req: "Талант Sacrifice",                           testMod: 0,  ePR: 0, phenMod: 0,  talent: "Sacrifice", note: "Ритуал 1d5 мин: +1 эПР за каждый нечётный Успех Forbidden Lore (Warp) (вручную)." },
-  unholy:        { label: "Нечестивые Символы",     req: "Scholastic Lore (Occult) +0",                testMod: 0,  ePR: 0, phenMod: -20, note: "Символы на объекте/персонаже; штраф к броску Феноменов." },
+  // Книга стр. 291: «после успешного психотеста … +T.b дополнительных Успехов … и 1d10 урона в T»;
+  // Астартес, демоны и Одержимые не способны (core-5 п.3). Выбор Пути в окне = «беру, если успех».
+  corpus:        { label: "Телесная Конверсия",     req: "Талант Corpus Conversion",                   testMod: 0,  ePR: 0, phenMod: 0,  corpusConversion: true, talent: "Corpus Conversion", note: "Только при успехе: +T.b Успехов, 1d10 урона в T. Провал ничего не стоит. Не для Астартес, демонов и Одержимых." },
+  sacrifice:     { label: "Жертва",                req: "Талант Sacrifice",                           testMod: 0,  ePR: 0, phenMod: 0,  talent: "Sacrifice", note: "Подготовка 1d5 мин, тест Forbidden Lore (Warp)+0 (окно предложит); +1 эPR за нечётный Успех, потолок по Навыку; один каст. Феномен вне Усиленного — пеплом тело жертвы." },
+  unholy:        { label: "Нечестивые Символы",     req: "Scholastic Lore (Occult) +0",                testMod: -10, ePR: 0, phenMod: 0, note: "Символы на союзнике/объекте; −10 к психотесту (на объекте — −20, вручную). Манифестация через символы — 3 полных Хода." },
   familiar:      { label: "Псайбер-Фамильяр",       req: "связанный псайбер-фамильяр",                 testMod: 0,  ePR: 0, phenMod: 0,  note: "Дальность считается от фамильяра." },
-  personal:      { label: "Личный Фокус",           req: "Scholastic Lore (Occult) +10",               testMod: 0,  ePR: 0, phenMod: 0,  note: "Личный фокус из материала псайкера; применим только к нему." },
-  choir:         { label: "Психический Хор",        req: "Forbidden Lore (Warp) +0",                   testMod: 0,  ePR: 0, phenMod: 0,  note: "Хормейстер: +1 к 6PR за каждого Хориста (см. правила)." },
+  personal:      { label: "Личный Фокус",           req: "Scholastic Lore (Occult) +10",               testMod: 0,  ePR: 0, phenMod: 0,  note: "Носитель фокуса — союзник: поддержание на нём без предела дальности (выход из дальности силу не снимает), «касание» — на расстоянии; нужна связь (вокс/телепатия). С Нечестивыми Символами — без их предела дальности." },
+  choir:         { label: "Психический Хор",        req: "Forbidden Lore (Warp) +0",                   testMod: 0,  ePR: 0, phenMod: 0,  note: "Хористы — выцеленные (T) псайкеры в радиусе W.b м: +1 бPR за каждого, потолок P.b + уровни Forbidden Lore (Warp); Хористы не манифестируют, пока связаны. Каст без Хора разрывает связь." },
   runeFate:      { label: "Руна Судьбы",            req: "Руна Судьбы касается кожи (при бPR 6+ — привязана к ауре)", testMod: 0, ePR: 0, phenMod: 0,
                    runeMode: true, phenOnly66: true,
                    note: "Только Безопасный/Обычный режим; Феномен лишь на 66 в Обычном. Нельзя силы из Божественных Дисциплин и силы, манифестируемые броском на Порчу. Снижает цену действия манифестации/поддержания на 1 ступень (Полное→Полудействие→Свободное). Снижение до Свободного — только для первой психосилы в раунде." },
@@ -191,7 +195,7 @@ export function pathManifestAction(action, pathKey = "", subKeys = [], { firstIn
   const a = action || "half";
   const incantation = pathKey === "incantation"
     || (!!PSY_PATHS[pathKey]?.subPaths?.includes("incantation") && Array.isArray(subKeys) && subKeys.includes("incantation"));
-  if (incantation) return a === "half" ? "full" : a;
+  if (incantation) return a === "free" ? "half" : a === "half" ? "full" : a;
   if (pathKey === "runeFate") return a === "full" ? "half" : (a === "half" && firstInRound) ? "free" : a;
   return a;
 }

@@ -18,13 +18,22 @@
  *   броска (Беспомощная цель, Infamy ≥ рейтинг Страха и т.п.). Степень всё
  *   равно считается от порога, но не может уйти ниже 1, даже если сам бросок
  *   формально был бы провалом.
+ * @param {object}  [opts.crit] расширение крит-диапазона ({successExtra,
+ *   failExtra} — см. criticalOutcome ниже).
+ *
+ * Критический Успех/Провал решает исход (книга, стр. 25: натуральные 1–5 и
+ * 96–100 «всегда приводят к драматическому Успеху/Провалу независимо от
+ * Предела»; решение Сергея 27.11.2026 по сверке core, вопрос 1): бросок 4
+ * при Пороге 3 — Успех (1 Успех), бросок 97 при Пороге 110 — Провал
+ * (1 Провал). autoSuccess сильнее: тест засчитан без оглядки на бросок.
  * @returns {{success: boolean, deg: number}}
  */
-export function testOutcome(rv, threshold, { autoSuccess = false } = {}) {
-  const success = autoSuccess || rv <= threshold;
+export function testOutcome(rv, threshold, { autoSuccess = false, crit = null } = {}) {
+  const c = criticalOutcome(rv, crit ?? {});
+  const success = autoSuccess || (c.success ? true : c.failure ? false : rv <= threshold);
   const deg = success
     ? Math.max(1, Math.floor((threshold - rv) / 10) + 1)
-    : Math.floor((rv - threshold) / 10) + 1;
+    : Math.max(1, Math.floor((rv - threshold) / 10) + 1);
   return { success, deg };
 }
 

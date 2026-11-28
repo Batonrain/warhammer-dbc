@@ -21,7 +21,7 @@ const NS = "warhammer-dbc";
 const num = v => Number(v) || 0;
 
 /** Категории имплантов Механикум (module/data/item/implant.mjs → category). */
-export const MECHANICUS_IMPLANT_CATEGORIES = ["mechanicus", "mechOther", "mechFocus", "mechEnergy", "mechadendrite", "skitarii"];
+export const MECHANICUS_IMPLANT_CATEGORIES = ["mechanicus", "mechOther", "mechFocus", "mechEnergy", "mechFrame", "mechadendrite", "skitarii"];
 
 export const hasArchDominus = a => hasItemNamed(a, "Arch-Dominus", ["talent"]);
 export const hasAvatarOfMetal = a => hasItemNamed(a, "Avatar of Metal", ["talent"]);

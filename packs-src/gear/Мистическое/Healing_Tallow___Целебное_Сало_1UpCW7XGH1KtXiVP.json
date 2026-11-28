@@ -1,0 +1,67 @@
+{
+  "name": "Healing Tallow / Целебное Сало",
+  "type": "gear",
+  "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
+  "system": {
+    "description": "<p>Целебное Сало (+0/10 У), 4 Заряда Этот Фетиш является мазью из брюшного жира и перемолотых позвонков (или энергонакопителя и центральных опор каркаса машины). Активация требует полного действия и нанесения части мази на раненного Хаосита. Цель должна пройти тест на Cor+10 с модификатором +Cor умершего и восстанавливает Успехи Ран. За каждые 5 Успехов цель также может снять с себя Критический Эффект, хотя для восстановления потерянных конечностей нужно приложить к культе отрубленную конечность (можно даже чужую, но это даст штраф –10 на все действия с ее участием на 1 неделю, пока она медленно трансформируется в форму конечности самой цели). При активации мазь втягивается в цель, даже сквозь одежду и броню, не оставляя следов. Этот Фетиш не дает никакого эффекта, если применить его на цели, что получала преимущества от него или подобного ему за последние 24 часа.</p>",
+    "notes": "core-9: кнопка «применить» — первое нажатие с отмеченным (T) трупом снимает с него силу (снимок умершего), дальше каждое нажатие тратит Заряд и применяет эффект (module/combat/fetish.mjs). Создание — длительный комбинированный тест Forbidden Lore (Warp) и Medicae (Tech-Use) с Раздирающим комплектом — проводит Мастер.",
+    "quantity": 1,
+    "weight": 0,
+    "availability": 0,
+    "quality": "common",
+    "gearCategory": "mystic",
+    "worn": "",
+    "effect": "Фетиш, 4 Зарядов. Создание +0/10 У.",
+    "reminder": "",
+    "qualityEffects": {
+      "poor": "",
+      "good": "",
+      "best": ""
+    },
+    "isRig": false,
+    "rig": {
+      "comfort": "normal",
+      "backSlot": false,
+      "slots": [],
+      "magLocks": []
+    },
+    "itemSize": "",
+    "bonuses": [],
+    "linkedWeapon": "",
+    "bookSource": "DoomBC — Основная книга, VI. Мистика («Фетиши», стр. 435)"
+  },
+  "folder": "gx4qw4kEbnenugoI",
+  "_id": "1UpCW7XGH1KtXiVP",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "fetish": {
+        "key": "healingTallow",
+        "charges": 4
+      },
+      "mechanics": [
+        {
+          "id": "0JHBxx2gppbcuBb2",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "XhTi9LKWBnPU57jv",
+              "kind": "script",
+              "label": "Фетиш «Целебное Сало»: применить (Заряд)",
+              "code": "return await useFetish(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_key": "!items!1UpCW7XGH1KtXiVP"
+}

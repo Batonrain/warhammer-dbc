@@ -165,3 +165,14 @@ describe("spendInfamy — «Успех» по Богам", () => {
     expect(captured.chat[0].content).toContain("+1 Успех к успешному тесту");
   });
 });
+
+describe("spendInfamy — «Приход в себя» (книга 08-00: «выходит из Оглушения, Ступора, или Шока»)", () => {
+  it("снимает Оглушение, Ступор и Шок разом", async () => {
+    const actor = actorWith({ cor: 60 });               // «Приход в себя» — от Cor 60
+    Object.assign(actor.system.conditions, { dazed: true, shocked: true });
+    await spend(actor, "recover", "undivided");
+    expect(actor.system.conditions.stunned).toBe(false);
+    expect(actor.system.conditions.dazed).toBe(false);
+    expect(actor.system.conditions.shocked).toBe(false);
+  });
+});

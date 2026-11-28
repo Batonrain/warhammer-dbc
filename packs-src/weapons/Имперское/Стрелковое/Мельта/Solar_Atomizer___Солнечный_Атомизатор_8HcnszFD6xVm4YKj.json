@@ -12,7 +12,7 @@
     "grips": "2р",
     "profileLabel": "",
     "profiles": [],
-    "reload": "4",
+    "reload": "2",
     "magazineCur": 12,
     "magazineMax": 12,
     "rof_single": 1,
@@ -23,7 +23,7 @@
     "penetration": 15,
     "quality": "common",
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 171-186)",
-    "availability": 4,
+    "availability": 5,
     "weight": 15,
     "attackBonus": 0,
     "special": "Cognis",
@@ -39,6 +39,9 @@
       },
       {
         "key": "melta"
+      },
+      {
+        "key": "cognis"
       }
     ],
     "needsRecharge": false,

@@ -139,10 +139,14 @@ describe("порог Возвышения", () => {
     expect(ascensionRows(owner({ inf: 40 }), rare).threshold).toBe(20);
   });
 
-  it("Тяжёлое оружие и «громкие» свойства дают по −10", () => {
+  it("Тяжёлое оружие ИЛИ «громкие» свойства — один штраф −10 (core-8 п.2.3, вопрос 21)", () => {
     const heavy = weapon({ cls: "heavy", props: [{ key: "storm" }, { key: "melta" }] });
-    // Штраф за свойства берётся один раз, сколько бы их ни было.
-    expect(ascensionRows(owner({ inf: 60 }), heavy).threshold).toBe(40);
+    // Книга: «штраф –10, если оружие является Тяжелым или обладает любым из
+    // свойств» — одна строка, сколько бы признаков ни совпало.
+    expect(ascensionRows(owner({ inf: 60 }), heavy).threshold).toBe(50);
+    expect(ascensionRows(owner({ inf: 60 }), heavy).rows.filter(r => r.val === -10)).toHaveLength(1);
+    expect(ascensionRows(owner({ inf: 60 }), weapon({ cls: "heavy" })).threshold).toBe(50);
+    expect(ascensionRows(owner({ inf: 60 }), weapon({ props: [{ key: "blast" }] })).threshold).toBe(50);
     expect(hardProps(heavy)).toEqual(["melta", "storm"]);
     expect(isHeavyWeapon(heavy)).toBe(true);
   });

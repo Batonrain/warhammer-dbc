@@ -111,8 +111,8 @@ describe("rollMutation: Быстрое (skilled 8-8) — Flexible или swiftDo
   });
 });
 
-describe("rollMutation: Перебор (fearsome 8-8) доплачивает бонус Наследия до полного Inf.b", () => {
-  it("бросок 8 — доплачивает разницу (½Inf.b → Inf.b) в damage/penetration", async () => {
+describe("rollMutation: Перебор (fearsome 8-8) — профиль не трогается, полный Inf.b берёт атака", () => {
+  it("бросок 8 — Мутация записана, damage/penetration/legacy.bonus как были (core-8 п.2.2)", async () => {
     const item = weaponFor({
       weaponClass: "melee", weaponProps: [], damage: "1d10+6", penetration: 5,
       legacy: { active: true, mutations: [], bonus: 3 } // Inf.b=5 → уже применено +3 (½ окр▲)
@@ -122,9 +122,11 @@ describe("rollMutation: Перебор (fearsome 8-8) доплачивает б�
     captured.nextRoll = 8;
     await rollMutation(item, "fearsome");
     expect(item.system.legacy.mutations[0].name).toBe("Перебор");
-    expect(item.system.legacy.bonus).toBe(5);
-    expect(item.system.penetration).toBe(7);   // 5 + (5-3)
-    expect(item.system.damage).toBe("1d10+8"); // +6 + (5-3)
+    // Бонус Наследия теперь считает атака (rules/legacy-weapon.mjs::legacyAttackBonus);
+    // записанные 3 снимет миграция legacy-dynamic-bonus — здесь доплаты нет.
+    expect(item.system.legacy.bonus).toBe(3);
+    expect(item.system.penetration).toBe(5);
+    expect(item.system.damage).toBe("1d10+6");
   });
 });
 

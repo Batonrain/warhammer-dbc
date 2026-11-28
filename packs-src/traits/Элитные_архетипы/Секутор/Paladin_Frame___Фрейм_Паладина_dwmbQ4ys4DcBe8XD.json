@@ -5,7 +5,7 @@
   "folder": "tpsowQBwZylQxLvZ",
   "system": {
     "description": "",
-    "notes": "Частично (21.11.2026): Черта выдаёт Талант Stonewall / Стена (маг-сапоги — «если стоит на земле» за столом); бионические руки и ноги Best.Q и кибернетические чувства Best.Q ставятся через Хирургикон вручную; установка винтовок/пистолетов на баллистические мехадендриты — за столом.",
+    "notes": "Реализовано (27.11.2026): Черта сама выдаёт и сразу ставит бионику фрейма Best.Q — глаза (2), слух, нюх, 4 бионические руки (вторая пара — Руки-Оружие) и 2 бионические ноги (маг-сапоги), и Талант Stonewall / Стена (маг-сапоги — «если стоит на земле» за столом). Вручную: установка длинных винтовок, винтовок и обычных пистолетов на баллистические мехадендриты.",
     "benefit": "Фрейм почти полностью заменяет тело, оставляя головной и спинной мозг. Оборудован всеми кибернетическими чувствами Best.Q, двумя парами бионических рук Best.Q (вторичная пара по умолчанию руки-оружие) и парой бионических ног Best.Q (маг-сапоги и Талант Stonewall, если стоит на земле). Может устанавливать длинные винтовки, винтовки и обычные (не компактные) пистолеты на баллистические механодендриты.",
     "source": "Элитный архетип: Секутор",
     "hasRating": false,
@@ -136,6 +136,126 @@
                 "negate": false,
                 "conditions": []
               }
+            },
+            {
+              "id": "VSVAMaHtZ6ktWKSH",
+              "kind": "equipment",
+              "equipMode": "direct",
+              "equipQty": 1,
+              "equipSourceUuid": "Compendium.warhammer-dbc.implants.Item.H2ZavO2MRLc4VSyH",
+              "equipSourceName": "Bionic Eye / Бионический Глаз",
+              "equipSourceImg": "systems/warhammer-dbc/assets/item-icons/implant.svg",
+              "equipQuality": "best",
+              "equipInstall": true,
+              "label": "Фрейм Паладина: Бионический Глаз Best.Q"
+            },
+            {
+              "id": "kU7DjO3TijY9zfPE",
+              "kind": "equipment",
+              "equipMode": "direct",
+              "equipQty": 1,
+              "equipSourceUuid": "Compendium.warhammer-dbc.implants.Item.H2ZavO2MRLc4VSyH",
+              "equipSourceName": "Bionic Eye / Бионический Глаз",
+              "equipSourceImg": "systems/warhammer-dbc/assets/item-icons/implant.svg",
+              "equipQuality": "best",
+              "equipInstall": true,
+              "label": "Фрейм Паладина: Бионический Глаз Best.Q"
+            },
+            {
+              "id": "BhszBmuDsYM9pmWO",
+              "kind": "equipment",
+              "equipMode": "direct",
+              "equipQty": 1,
+              "equipSourceUuid": "Compendium.warhammer-dbc.implants.Item.IomdC3MRukNfxH9f",
+              "equipSourceName": "Bionic Hearing / Бионический Слух",
+              "equipSourceImg": "systems/warhammer-dbc/assets/item-icons/implant.svg",
+              "equipQuality": "best",
+              "equipInstall": true,
+              "label": "Фрейм Паладина: Бионический Слух Best.Q"
+            },
+            {
+              "id": "QmCDmvqfk4IZzjtm",
+              "kind": "equipment",
+              "equipMode": "direct",
+              "equipQty": 1,
+              "equipSourceUuid": "Compendium.warhammer-dbc.implants.Item.qDyssxKqZIzNDFe7",
+              "equipSourceName": "Bionic Scent / Бионический Нюх",
+              "equipSourceImg": "systems/warhammer-dbc/assets/item-icons/implant.svg",
+              "equipQuality": "best",
+              "equipInstall": true,
+              "label": "Фрейм Паладина: Бионический Нюх Best.Q"
+            },
+            {
+              "id": "AZape3tk2N8KeuA3",
+              "kind": "equipment",
+              "equipMode": "direct",
+              "equipQty": 1,
+              "equipSourceUuid": "Compendium.warhammer-dbc.implants.Item.0k3GiXwu7JTS57ni",
+              "equipSourceName": "Bionic Arm (Standard) / Бионическая Рука (Стандарт)",
+              "equipSourceImg": "systems/warhammer-dbc/assets/item-icons/implant.svg",
+              "equipQuality": "best",
+              "equipInstall": true,
+              "label": "Фрейм Паладина: Бионическая Рука (Стандарт) Best.Q"
+            },
+            {
+              "id": "NXvYtQisAjQCHOPH",
+              "kind": "equipment",
+              "equipMode": "direct",
+              "equipQty": 1,
+              "equipSourceUuid": "Compendium.warhammer-dbc.implants.Item.0k3GiXwu7JTS57ni",
+              "equipSourceName": "Bionic Arm (Standard) / Бионическая Рука (Стандарт)",
+              "equipSourceImg": "systems/warhammer-dbc/assets/item-icons/implant.svg",
+              "equipQuality": "best",
+              "equipInstall": true,
+              "label": "Фрейм Паладина: Бионическая Рука (Стандарт) Best.Q"
+            },
+            {
+              "id": "M0Gp2DZQT6BgGdJ4",
+              "kind": "equipment",
+              "equipMode": "direct",
+              "equipQty": 1,
+              "equipSourceUuid": "Compendium.warhammer-dbc.implants.Item.7vABgKn7ZNeSLfGj",
+              "equipSourceName": "Bionic Arm (Weapon) / Бионическая Рука-Оружие",
+              "equipSourceImg": "systems/warhammer-dbc/assets/item-icons/implant.svg",
+              "equipQuality": "best",
+              "equipInstall": true,
+              "label": "Фрейм Паладина: Бионическая Рука-Оружие Best.Q"
+            },
+            {
+              "id": "oYPiMo85LwrjmFU7",
+              "kind": "equipment",
+              "equipMode": "direct",
+              "equipQty": 1,
+              "equipSourceUuid": "Compendium.warhammer-dbc.implants.Item.7vABgKn7ZNeSLfGj",
+              "equipSourceName": "Bionic Arm (Weapon) / Бионическая Рука-Оружие",
+              "equipSourceImg": "systems/warhammer-dbc/assets/item-icons/implant.svg",
+              "equipQuality": "best",
+              "equipInstall": true,
+              "label": "Фрейм Паладина: Бионическая Рука-Оружие Best.Q"
+            },
+            {
+              "id": "vz8e1Z0gEVRPSnGE",
+              "kind": "equipment",
+              "equipMode": "direct",
+              "equipQty": 1,
+              "equipSourceUuid": "Compendium.warhammer-dbc.implants.Item.Z5ChNvMbnZQYkkRd",
+              "equipSourceName": "Bionic Leg (Standard) / Бионическая Нога (Стандарт)",
+              "equipSourceImg": "systems/warhammer-dbc/assets/item-icons/implant.svg",
+              "equipQuality": "best",
+              "equipInstall": true,
+              "label": "Фрейм Паладина: Бионическая Нога (Стандарт) Best.Q"
+            },
+            {
+              "id": "Ep012pYfjhkb5g8u",
+              "kind": "equipment",
+              "equipMode": "direct",
+              "equipQty": 1,
+              "equipSourceUuid": "Compendium.warhammer-dbc.implants.Item.Z5ChNvMbnZQYkkRd",
+              "equipSourceName": "Bionic Leg (Standard) / Бионическая Нога (Стандарт)",
+              "equipSourceImg": "systems/warhammer-dbc/assets/item-icons/implant.svg",
+              "equipQuality": "best",
+              "equipInstall": true,
+              "label": "Фрейм Паладина: Бионическая Нога (Стандарт) Best.Q"
             }
           ]
         }

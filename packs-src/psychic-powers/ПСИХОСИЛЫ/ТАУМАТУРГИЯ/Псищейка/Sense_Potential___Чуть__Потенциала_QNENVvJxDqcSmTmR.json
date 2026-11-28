@@ -5,7 +5,7 @@
   "folder": "XlRI9CbglwEYXLAt",
   "system": {
     "description": "",
-    "notes": "Не смоделировано целиком: новая механика/подсистема (призыв, управление, альтернативное состояние, GM-адъюдицируемый эффект), не сводится к тестовому модификатору Навыка/Характеристики.",
+    "notes": "Не автоматизировано (core-6 6b): эффект ауры по тексту силы применяет ГМ/игрок; в списке «Разобрать».",
     "cost": 600,
     "discipline": "thaumaturgy",
     "subtype": "Псищейка",
@@ -19,7 +19,7 @@
     "range": "PR×10м (Аура)",
     "sustainable": true,
     "sustainCost": 1,
-    "sustainAction": "free",
+    "sustainAction": "half",
     "damage": "",
     "damageType": "energy",
     "penetration": 0,

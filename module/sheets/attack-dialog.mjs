@@ -15,6 +15,7 @@
 // любой другой (Приём зависит от Базы, Стойка/Приём/Хват — от Профиля через
 // категорию оружия, categoryFor/trainingFor ниже).
 
+import { isJointAim, JOINT_AIM_ARMOR_KEY } from "../rules/joint-hits.mjs";
 import { hateAttackDegrees } from "../rules/focused-wrath.mjs";
 import { isPlagueHorn, hornRegrowLeft, regrowLabel } from "../rules/lodged-horn.mjs";
 import { hardTargetPenalty } from "../rules/hard-target.mjs";
@@ -121,8 +122,10 @@ import { hasPsalmOfGuidance, isCognisWeapon } from "../rules/psalm-of-guidance.m
 export const ELITE_ATTACK_AUTO_MODS = [
   "vitkis.warSeer.hit", "vitkis.bookOfBattle", "gladiator.bestiarius",
   "kenetai.sharedConsciousness", "secutor.sustainedAssault", "secutor.gunzerker",
-  "archmagos.concordax", "astartes.boon."
+  "archmagos.concordax", "astartes.boon.", "frame.dominus.bs"
 ];
+// frame.dominus.bs — Фрейм Доминус: −20 к BS естественными руками (rules/frames.mjs,
+// живая проверка 27.11.2026). Комментарии внутри списка нельзя: сторож читает его как JSON.
 
 // Локус Сокрушения (стр. 31): раз в Раунд любая рукопашная атака (с оружием
 // и голыми руками) считается имеющей Базу «Полная Атака» — см. meleeBaseKey
@@ -520,6 +523,10 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
       || m.ruleId === "situational.passenger"
       // Скакун под меткой Драконьего Рыцаря: +3×Успехи на все Атаки (rules/dragon-knight.mjs)
       || m.ruleId === "situational.dragonKnight"
+      // Артиллерия (Ordnance): −30 к прочим атакам до начала своего Хода (rules/sources.mjs::ordnanceRecoil)
+      || m.ruleId === "weapon.ordnanceRecoil"
+      // Императивы Защитника/Завоевателя: ±30 BS/WS цели (rules/imperative-effects.mjs)
+      || String(m.ruleId ?? "").startsWith("imperative.")
       // Элитные архетипы (#586): бонусы, у которых своего пути в Порог атаки нет —
       // Провидец Войны и Книга Битвы (Виткис), Бестиарий, Общее Сознание,
       // Непрерывный Натиск и Берсерк-Стрелок, Конкордакс, дары Герольда.
@@ -966,9 +973,26 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
         : `Длинная очередь (${fmtMod(fullBonus)}${impulseHint}${extraHint(hipFireFull, dgFull)}${modHint(modFull)}, ${sys.rof_full} выстр.)`;
       rofModes.push({ value: "full", label, bonus: fullBonus });
     }
-    if (sys.rof_semi > 0 || sys.rof_full > 0) {
-      const suppBonus = -20 + hipFireSupp;
-      rofModes.push({ value: "suppression", label: `Стрельба на подавление (${fmtMod(suppBonus)}${extraHint(hipFireSupp, 0)})`, bonus: suppBonus });
+    // Стрельба на Подавление (стр. 34): атака BS−20; RoF выбирает стрелок —
+    // полуавтоматом (цели Подавление −10, до RoF полуавтомата попаданий) или
+    // автоматом (Подавление −20, до RoF автомата).
+    const suppBonus = -20 + hipFireSupp;
+    if (sys.rof_full > 0) {
+      rofModes.push({ value: "suppression", label: `Подавление автоматом (${fmtMod(suppBonus)}${extraHint(hipFireSupp, 0)}, цели −20, ${sys.rof_full} выстр.)`, bonus: suppBonus });
+    }
+    if (sys.rof_semi > 0) {
+      rofModes.push({ value: "suppressionSemi", label: `Подавление полуавтоматом (${fmtMod(suppBonus)}${extraHint(hipFireSupp, 0)}, цели −10, ${sys.rof_semi} выстр.)`, bonus: suppBonus });
+    }
+    // Книга: для режима огня нужен боезапас под его Скорострельность. Режим,
+    // на который в магазине не хватает патронов, не предлагается (с одним
+    // патроном Длинную очередь на 10 выстрелов не дать).
+    if (!hasInfiniteMagazine(item) && tracksMagazine({ system: sys })) {
+      const magLeft = Number(sys.magazineCur) || 0;
+      const need = { semi: sys.rof_semi, full: sys.rof_full, suppression: sys.rof_full, suppressionSemi: sys.rof_semi };
+      for (let i = rofModes.length - 1; i >= 0; i--) {
+        const n = Number(need[rofModes[i].value]) || 0;
+        if (n > 1 && magLeft > 0 && magLeft < n) rofModes.splice(i, 1);
+      }
     }
   }
 
@@ -981,8 +1005,10 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // armorKey "head" (module/combat/damage.mjs::LOCATION_TO_ARMOR) — считаем
   // один раз здесь, строка штрафа — ниже в modParts («Избирательно в Корму» —
   // тот же приём отдельной строки сверх списка aimTargets).
-  const targetHiddenJoints = attackCtx.targetActor?.type !== "vehicle"
-    && hasHiddenJoints(attackCtx.targetActor, "head");
+  // По каждому месту Сочленения своя броня (rules/joint-hits.mjs): шея — голова,
+  // сочленение конечности — эта конечность.
+  const targetHiddenJointsAt = key => attackCtx.targetActor?.type !== "vehicle"
+    && hasHiddenJoints(attackCtx.targetActor, key);
 
   // Точное (Precise): −20 к штрафу Избирательных по сочленениям и глазам
   const csMod = wp.calledShotMod || 0;
@@ -1000,10 +1026,18 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     : [
     { value: "",       label: "— Без прицела —",      penalty:   0 },
     { value: "torso",  label: "Торс (−10)",            penalty: -10 },
-    { value: "leg",    label: "Нога (−15)",             penalty: -15 },
-    { value: "arm",    label: "Рука (−20)",             penalty: -20 },
+    // Сторону конечности и место Сочленения выбирает атакующий (книга:
+    // «попадание в сочленение — в конечность или шею на выбор»; rules/joint-hits.mjs).
+    { value: "leg",    label: "Нога правая (−15)",      penalty: -15 },
+    { value: "legL",   label: "Нога левая (−15)",       penalty: -15 },
+    { value: "arm",    label: "Рука правая (−20)",      penalty: -20 },
+    { value: "armL",   label: "Рука левая (−20)",       penalty: -20 },
     { value: "head",   label: `Голова (${headPenaltyLabel})`, penalty: headPenalty },
-    { value: "joint",  label: "Сочленение/Шея",         penalty: -40, precise: true },
+    { value: "joint",  label: "Сочленение: шея",        penalty: -40, precise: true },
+    { value: "jointArmR", label: "Сочленение: правая рука", penalty: -40, precise: true },
+    { value: "jointArmL", label: "Сочленение: левая рука",  penalty: -40, precise: true },
+    { value: "jointLegR", label: "Сочленение: правая нога", penalty: -40, precise: true },
+    { value: "jointLegL", label: "Сочленение: левая нога",  penalty: -40, precise: true },
     { value: "eye",    label: "Глаз",                   penalty: -50, precise: true }
   ];
   // Неточное / Взрывное (Imprecise): «не для прицельных атак в сочленения и
@@ -1399,6 +1433,12 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
       <input type="checkbox" id="atk-plasma-blast"/>
       <span>${rollIcon("bolt","#ffb84d")}Мастерство Плазмы: ${(Number(wp.blastRating) || 0) > 0 ? "+2 к радиусу Взрыва" : "Взрыв (2)"} (только в Максимальном режиме)</span>
     </label>` : ""}` : "";
+  // Спаренное (05-01): удвоить расход ради двух бросков — выбор стрелка, по умолчанию да.
+  const twinVolleyHtml = (!isMelee && wp.extraHits === "twinLinked") ? `
+    <label class="attack-mod-check" title="Книга: Спаренное может удвоить расход боеприпасов, чтобы сделать 2 броска атаки и выбрать один; если обе успешны — +1 попадание.">
+      <input type="checkbox" id="atk-twin-volley" checked/>
+      <span>${rollIcon("bolt","#ffb84d")}Спаренный залп (×2 расход, 2 броска, лучший; +1 попадание, если оба успешны)</span>
+    </label>` : "";
   const rechargeWarnHtml = (!isMelee && sys.needsRecharge)
     ? `<div class="atk-recharge-warn">${rollIcon("bolt","#6fe6ff")}Оружие на подзарядке — стрельба раз в 2 хода.</div>`
     : "";
@@ -1453,6 +1493,17 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   const targetAgainstWallHtml = meleeTypeBonusWeapon ? `
     <label class="attack-mod-check" title="Типы Рукопашного Оружия: по лежащей или прижатой к стене цели Молот/Топор наносят +1d10 Dmg и получают Concussive/Felling (или +1 к рейтингу, если уже было). «Лежащая» цель определяется автоматически (Повержен); эта галочка — только для «прижата к стене», решает ГМ на глаз.">
       <input type="checkbox" id="atk-target-against-wall"/> Цель прижата к стене (+1d10, ${sys.meleeCategory === "Молот" ? "Concussive" : "Felling"} +1)
+    </label>` : "";
+  // Упор Копья/Глефы (core.json, «Типы Рукопашного Оружия»): пеший персонаж
+  // в стойке Частокол бьёт Свободной Атакой того, кто совершает по нему
+  // Натиск, до его удара: +1d10 Dmg и T.b цели вместо своего S.b, если выше.
+  // Сам момент Натиска система не ловит — Свободную Атаку игрок открывает сам,
+  // а галочка считает урон.
+  const braceAvailable = isMelee && (sys.meleeCategory === "Копьё" || sys.meleeCategory === "Глефа")
+    && (actor.system.meleeStance === "rapidstrike") && !actor.system?.mount?.uuid;
+  const braceHtml = braceAvailable ? `
+    <label class="attack-mod-check" title="Стойка Частокол: Свободная Атака по цели, которая совершает Натиск на персонажа, до её удара. +1d10 Dmg, урон от T.b цели вместо своего S.b, если он выше.">
+      <input type="checkbox" id="atk-brace-charge"/> Упор против Натиска (+1d10, T.b цели)
     </label>` : "";
   // Рапира (core.json, «Типы Рукопашного Оружия»): «при проведении Выпада
   // может проигнорировать +1 к Rng, чтобы уменьшить штраф на Избирательные
@@ -1723,7 +1774,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     isMelee,
     item,
     makeMods,
-    maximalHtml,
+    maximalHtml: maximalHtml + twinVolleyHtml,
     mountHtml,
     offHtml,
     oneVsHundredHtml,
@@ -1740,7 +1791,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     techSectionsHtml,
     wideBurstHtml: wideBurstHtml + doubleTapHtml + onThisMarkHtml + batpackHtml + talentTogglesHtml(actor, item, { isMelee, wProps, sys }),
     confinedSpaceHtml,
-    targetAgainstWallHtml,
+    targetAgainstWallHtml: targetAgainstWallHtml + braceHtml,
     rapierIgnoreRngHtml,
     sabreSecondAttackHtml,
     legacyCleavingHtml,
@@ -1806,7 +1857,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
           && sel.baseKey === "mounted" && f.sabreSecondAttack) ? -sel.baseBon : 0 },
       // Настройка Линз (rules/gunsmith-talents.mjs): «потратить заряд» даёт Precise — скидка +20 к штрафу
       // Избирательной атаки по сочленению и глазу (если у оружия Precise уже есть, скидка в списке цели учтена).
-      { label: "Настройка Линз: Precise", value: (f.talentToggles?.lensUse && !csMod && (f.aimVal === "joint" || f.aimVal === "eye")
+      { label: "Настройка Линз: Precise", value: (f.talentToggles?.lensUse && !csMod && (isJointAim(f.aimVal) || f.aimVal === "eye")
           && lensTuningAvailable(actor, { item, isMelee })
           && (f.talentToggles?.lensTune || (Number(item.getFlag?.("warhammer-dbc", LENS_CHARGES_FLAG)) || 0) > 0))
           ? Math.min(20, -(Number(f.aimPenalty) || 0)) : 0 },
@@ -1821,7 +1872,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
       // Качество брони цели (стр. 165): Good.Q/Best.Q — −10 на Избирательные атаки
       // по сочленениям и визорам (глазу) носителя.
       { label: "Качественная броня цели (сочленение/визор)",
-        value: (f.aimVal === "joint" || f.aimVal === "eye")
+        value: (isJointAim(f.aimVal) || f.aimVal === "eye")
           ? armorQualitySelectivePenalty(attackCtx.targetActor?.items) : 0 },
       // Gorget / Горжет цели (книга, «Броня»): «Избирательные атаки в
       // сочленения шеи этой брони увеличивают штраф на еще −20» — joint-цель
@@ -1893,7 +1944,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
       // Скрытые Сочленения (wdbc-x1nz.4) — см. targetHiddenJoints выше.
       // Можно снять постфактум кнопкой на карточке атаки (Common Lore(War)+0,
       // combat/hidden-joints.mjs) — тот же приём, что Горжет.
-      { label: "Скрытые Сочленения цели", value: (f.aimVal === "joint" && targetHiddenJoints) ? -10 : 0 },
+      { label: "Скрытые Сочленения цели", value: (isJointAim(f.aimVal) && targetHiddenJointsAt(JOINT_AIM_ARMOR_KEY[f.aimVal])) ? -10 : 0 },
       { label: "Атака всем телом",     value: f.extraBonus },
       // Парное оружие (wdbc-3jlm): −20 книги минус скидки Талантов ветки.
       // Отдельной строкой, а не в «Доп. мод»: игрок должен видеть, что это

@@ -112,13 +112,22 @@ const MANIP_DENDRITE_RE = /manipulator mechadendrite|манипулятор/i;
 /** Ординатор с оружием техники в руках: гироскопы работают как Гиро-стабилизация (решение 21.11.2026). */
 export const ordinatorVehicleGun = (actor, weapon) => hasOrdinator(actor) && isVehicleWeaponInHand(actor, weapon);
 
+/** Наибольший Размер машины, чьё орудие Ординатор держит в руках (корбук, Секутор). */
+export const ORDINATOR_MAX_SOURCE_SIZE = 3;
+
 /**
  * Отказ в выстреле из оружия техники для Ординатора: главное орудие в корпусе —
  * нельзя; главное орудие танка в башне/спонсоне — нужны 3 конечности, одна из
  * них Серво-Рука. "" — стрелять можно.
  */
 export function ordinatorGunRefusal(actor, weapon) {
-  if (!ordinatorVehicleGun(actor, weapon) || !isMainVehicleGun(weapon)) return "";
+  if (!ordinatorVehicleGun(actor, weapon)) return "";
+  // «Может использовать оружие техники Размером 3 и меньше» — Размер машины, с которой
+  // снято орудие (решение Сергея 27.11.2026, 587-3); неизвестный Размер не ограничивает.
+  const src = weapon.system?.vehicleMount?.sourceSize;
+  if (src != null && Number(src) > ORDINATOR_MAX_SOURCE_SIZE)
+    return `Ординатор: ${weapon.name} — орудие с машины Размера ${src}, с рук можно только с машин Размера ${ORDINATOR_MAX_SOURCE_SIZE} и меньше.`;
+  if (!isMainVehicleGun(weapon)) return "";
   if (String(weapon.system?.vehicleMount?.mount ?? "") === "hull")
     return `Ординатор: ${weapon.name} — главное орудие в корпусе, с рук не стреляет.`;
   if (!hasLimb(actor, SERVO_ARM_RE))

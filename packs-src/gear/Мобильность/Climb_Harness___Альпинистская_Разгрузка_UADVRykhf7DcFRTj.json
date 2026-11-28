@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Разгрузка со скальными крюками, страховочным тросом, карабинами и магнитным пистолетом для костылей. 50 м троса + 100 костылей.",
-    "notes": "Не смоделировано: +30 Карабканье — в реестре Навыков нет отдельного ключа «Карабканье» (близко Acrobatics/Athletics, но неточно — не гадаю).",
+    "notes": "Механизировано (сверка core, пачка 4): +30 на тесты Карабканья — запись Конструктора, область «Карабканье», сама. Страховка (падение не больше 1 м, трос для идущих следом +60) — решает ГМ.",
     "quantity": 1,
     "weight": 4,
     "availability": -1,
@@ -38,7 +38,28 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "climbHarnesGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "climbHarness001",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "climbing",
+              "value": 30,
+              "modValueMode": "flat",
+              "modAuto": true,
+              "label": "Альпинистская Разгрузка: +30 Карабканье"
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

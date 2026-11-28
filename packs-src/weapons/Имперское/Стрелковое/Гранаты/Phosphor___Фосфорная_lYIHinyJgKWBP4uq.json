@@ -39,10 +39,12 @@
         "rating": 0
       },
       {
-        "key": "flame"
+        "key": "flame",
+        "rating": "2d10"
       },
       {
-        "key": "linger"
+        "key": "linger",
+        "rating": "1d10"
       }
     ],
     "needsRecharge": false,

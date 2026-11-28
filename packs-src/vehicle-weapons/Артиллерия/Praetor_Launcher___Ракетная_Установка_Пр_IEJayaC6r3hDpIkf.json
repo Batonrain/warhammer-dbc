@@ -52,7 +52,8 @@
       "hArc": "360°",
       "vArc": "",
       "standard": false,
-      "reloads": 4
+      "reloads": 4,
+      "sourceSize": 4
     },
     "bookSource": "DoomBC — Машины (R:4 Praetor, Стрелок)"
   },

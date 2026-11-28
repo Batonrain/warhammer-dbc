@@ -479,6 +479,9 @@
 .warhammer-dbc .gear-free-weight { text-align: center; width: 44px; }
 .warhammer-dbc .ability-toggle-cell { width: 24px; text-align: center; }
 
+/* ── Подпись качества брони после названия: «(Good)» — мельче и бледнее ── */
+.warhammer-dbc .gear-quality-tag { font-size: 0.78em; font-weight: 400; color: #93a2b6; opacity: 0.85; white-space: nowrap; }
+
 /* ── Кнопка-переключатель «свернуть улучшения» у носителя ── */
 .warhammer-dbc .gear-mods-toggle {
   width: auto;

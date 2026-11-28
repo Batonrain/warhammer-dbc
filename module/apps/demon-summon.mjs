@@ -15,6 +15,7 @@
 //  Раны/состояния (тот же принцип, что у выдачи Миньона, apps/minion-creator.mjs).
 // ════════════════════════════════════════════════════════════════════════
 
+import { summonedCount } from "../rules/demonic-dominion.mjs";
 import { currentScene } from "../constants/scene-nexus.mjs";
 import { veilStepsFor } from "../rules/veil-steps.mjs";
 import { destabilizeDurationSeconds } from "../rules/demon-destabilize.mjs";
@@ -95,12 +96,18 @@ export async function findBestiaryActor(name) {
  * помощник, что у листа Демона-Принца).
  * @returns {Promise<{ok:boolean, reason?:string, actorName?:string, actorUuid?:string}>}
  */
-export async function spawnDemonOnScene(name, ritualistUuid = "", { asMinion = false, veilThinner = false, startDestabilize = false } = {}) {
+export async function spawnDemonOnScene(name, ritualistUuid = "", { asMinion = false, veilThinner = false, startDestabilize = false,
+  budget = "", successes = 1 } = {}) {
   const src = await findBestiaryActor(name);
   if (!src) return { ok: false, reason: `Демон «${name}» не найден в Бестиарии — разместите токен вручную.` };
 
   const scene = currentScene();
   if (!scene) return { ok: false, reason: "Нет активной сцены — токен демона не размещён." };
+
+  // Бюджет Успехов считается по статблоку Бестиария ДО создания Актора: на
+  // нехватку не остаётся осиротевшего демона с тикающим сроком.
+  const count = budget ? summonedCount(budget, successes, src) : 1;
+  if (count < 1) return { ok: false, reason: `Успехов не хватает ни на одного «${src.name}».` };
 
   const data = src.toObject();
   delete data._id;
@@ -155,9 +162,19 @@ export async function spawnDemonOnScene(name, ritualistUuid = "", { asMinion = f
     y = ritualistToken.document.y + grid;
   }
 
-  const tokenDoc = await actor.getTokenDocument({ x, y });
-  await scene.createEmbeddedDocuments("Token", [tokenDoc.toObject()]);
-  return { ok: true, actorName: actor.name, actorUuid: actor.uuid };
+  // Бюджет Успехов (core-8 п.1.6, rules/demonic-dominion.mjs::summonedCount):
+  // Презреннейшие — до Успехи низших, Воинство — 1/2/5 Успехов за низшего/
+  // высшего зверя/колесницу. Один Актор, токены несвязанные — у каждого свои Раны.
+  const grid = scene.grid?.size || 100;
+  const docs = [];
+  for (let i = 0; i < count; i++) {
+    const tokenDoc = await actor.getTokenDocument({ x: x + (i % 5) * grid, y: y + Math.floor(i / 5) * grid });
+    const obj = tokenDoc.toObject();
+    if (count > 1) obj.actorLink = false;
+    docs.push(obj);
+  }
+  await scene.createEmbeddedDocuments("Token", docs);
+  return { ok: true, actorName: actor.name, actorUuid: actor.uuid, count };
 }
 
 /**
@@ -165,10 +182,11 @@ export async function spawnDemonOnScene(name, ritualistUuid = "", { asMinion = f
  * action:"summonDemon"). Не бросает: результат уходит уведомлением ГМу
  * (нет активного ГМа — предупреждение игроку, без токена).
  */
-export async function defaultSpawnDemonFn(name, ritualistUuid, { asMinion = false, veilThinner = false, startDestabilize = false } = {}) {
+export async function defaultSpawnDemonFn(name, ritualistUuid, { asMinion = false, veilThinner = false, startDestabilize = false,
+  budget = "", successes = 1 } = {}) {
   if (!name) return;
   if (game.user?.isGM) {
-    const res = await spawnDemonOnScene(name, ritualistUuid, { asMinion, veilThinner, startDestabilize });
+    const res = await spawnDemonOnScene(name, ritualistUuid, { asMinion, veilThinner, startDestabilize, budget, successes });
     if (!res.ok) ui.notifications?.warn(res.reason);
     return;
   }
@@ -177,5 +195,5 @@ export async function defaultSpawnDemonFn(name, ritualistUuid, { asMinion = fals
     return;
   }
   game.socket?.emit("system.warhammer-dbc",
-    { action: "summonDemon", userId: game.user?.id, name, ritualistUuid, asMinion, veilThinner, startDestabilize });
+    { action: "summonDemon", userId: game.user?.id, name, ritualistUuid, asMinion, veilThinner, startDestabilize, budget, successes });
 }

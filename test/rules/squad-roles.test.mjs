@@ -73,6 +73,13 @@ describe("minionCanCauseExtremeDamage", () => {
     expect(minionCanCauseExtremeDamage({ type: "vehicle", uuid: "Actor.v1" })).toBe(true);
   });
 
+  // Книга, «Миньоны → Превосходящий Миньон»: «способен наносить Экстремальный
+  // Урон как игровой персонаж или важный NPC».
+  it("Превосходящий Миньон — может и без Отряда и командира", () => {
+    globalThis.game.actors = [];
+    expect(minionCanCauseExtremeDamage({ ...minion(), system: { minionTier: "superior" } })).toBe(true);
+  });
+
   it("миньон вне Отряда и без commandedBy — не может", () => {
     globalThis.game.actors = [];
     expect(minionCanCauseExtremeDamage(minion())).toBe(false);

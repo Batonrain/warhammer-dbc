@@ -13,14 +13,14 @@ import { captured, resetCaptured } from "../support/foundry-stub.mjs";
 import { describe, it, expect, beforeEach } from "vitest";
 import { applyDamageToActor } from "../../module/combat/damage.mjs";
 
-function shieldItem({ overloadRetaliateFormula = "2d10+5", overloadRetaliatePen = 15 } = {}) {
+function shieldItem({ overloadRetaliateFormula = "2d10+5", overloadRetaliatePen = 15, overloadRetaliateWarp = false } = {}) {
   return {
     id: "shield1", type: "forcefield",
     system: {
       equipped: true, status: "active", currentRating: 50, overloadThreshold: 50,
       shieldType: "dome", shieldNature: "technological",
       overloadDamageFormula: "", overloadFatigueFormula: "", overloadRepairTest: "",
-      overloadRetaliateFormula, overloadRetaliatePen
+      overloadRetaliateFormula, overloadRetaliatePen, overloadRetaliateWarp
     },
     flags: {},
     getFlag() { return undefined; },
@@ -104,5 +104,20 @@ describe("Перегрузка-возмездие (overloadRetaliateFormula)", (
 
     expect(defender.items[0].system.status).toBe("overloaded");
     expect(attacker.system.wounds.value).toBe(20);
+  });
+
+  it("Призматический Амулет: луч — Варп-Оружие (поглощение по W.b), а не Незримое", async () => {
+    const attacker = plainActor({ id: "atk1", name: "Атакующий" });
+    const defender = plainActor({ id: "def1", name: "Носитель щита",
+      shield: shieldItem({ overloadRetaliateFormula: "2d10", overloadRetaliatePen: 0, overloadRetaliateWarp: true }) });
+    globalThis.fromUuid = async uuid => (uuid === attacker.uuid ? attacker : null);
+
+    captured.dice = [5, 3, 4];
+    await applyDamageToActor(defender, damage({ attackerUuid: attacker.uuid }));
+
+    const text = captured.chat.map(c => String(c.content || "")).join("\n");
+    expect(text).toContain("Варп-Оружие");
+    expect(text).not.toMatch(/Перегрузка бьёт лучом[^<]*Незримое/);
+    expect(attacker.system.wounds.value).toBe(20); // 7 урона целиком поглощено W.b 20
   });
 });

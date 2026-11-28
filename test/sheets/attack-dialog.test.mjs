@@ -95,7 +95,9 @@ describe("разметка диалога: стрелковое оружие", (
     expect(html).toContain("Одиночный выстрел (+10)");
     expect(html).toContain("Короткая очередь (±0, 2 выстр.)");
     expect(html).not.toContain("Длинная очередь");           // rof_full = 0
-    expect(html).toContain("Стрельба на подавление (−20)");
+    expect(html).toContain("Подавление полуавтоматом (−20, цели −10, 2 выстр.)");
+    expect(html).not.toContain("Подавление автоматом");      // rof_full = 0
+
     expect(html).not.toContain("Натиск");                     // это рукопашный режим
   });
 
@@ -260,7 +262,8 @@ describe("избирательные попадания", () => {
     const weapon = weaponFor({ weaponProps: [{ key: "precise" }] });
     showAttackDialog(attacker({ items: [weapon] }), weapon);
 
-    expect(captured.dialog.content).toContain("Сочленение/Шея (-20)");   // −40 + 20
+    expect(captured.dialog.content).toContain("Сочленение: шея (-20)");  // −40 + 20
+    expect(captured.dialog.content).toContain("Сочленение: левая нога (-20)");
     expect(captured.dialog.content).toContain("Глаз (-30)");             // −50 + 20
     expect(captured.dialog.content).toContain("Голова (−20)");           // не Точное — как в книге
   });
@@ -274,8 +277,10 @@ describe("избирательные попадания", () => {
     const html = captured.dialog.content;
 
     expect(html).toContain("— Без прицела —");
-    expect(html).toContain("Нога (−15)");
-    expect(html).toContain("Рука (−20)");
+    expect(html).toContain("Нога правая (−15)");
+    expect(html).toContain("Нога левая (−15)");
+    expect(html).toContain("Рука правая (−20)");
+    expect(html).toContain("Рука левая (−20)");
     expect(html).toContain("Голова (−20)");
     expect(html).not.toContain("Сочленение");
     expect(html).not.toContain("Глаз");
@@ -1392,7 +1397,7 @@ describe("Хват дальнобойного: 6 отложенных потре
       expect(html).toContain("Короткая очередь (+5, от бедра +5, 2 выстр.)");
       expect(html).toContain("Длинная очередь (±0");
       expect(html).toContain("от бедра +10");
-      expect(html).toContain("Стрельба на подавление (−5, от бедра +15)");
+      expect(html).toContain("Подавление автоматом (−5, от бедра +15");
     });
 
     it("не работает хватом «1р» (Pistol Grip на той же винтовке)", () => {

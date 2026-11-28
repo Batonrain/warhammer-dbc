@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Электромагниты в подошвах цепляются к магнетическим поверхностям (вплоть до феррокрита с арматурой).",
-    "notes": "Не смоделировано: −10 A — штраф активации, не Навыка/Характеристики теста, и условен режимом.",
+    "notes": "Механизировано (сверка core, пачка 4): +20 на Карабканье по магнитным поверхностям — галочка в окне теста Карабканья (поверхность система не знает). Не смоделировано: −10 к A и запрет Бега при включении — переключаемое состояние сапог.",
     "quantity": 1,
     "weight": 2,
     "availability": 0,
@@ -38,7 +38,28 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "magBootsCliGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "magBootsClimb01",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "climbing",
+              "value": 20,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Маг-Сапоги: +20 Карабканье по магнитной поверхности"
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

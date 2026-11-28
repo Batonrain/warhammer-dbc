@@ -35,14 +35,12 @@
         "rating": 6
       },
       {
-        "key": "linger"
+        "key": "linger",
+        "rating": "1d10"
       },
       {
         "key": "toxic",
         "rating": 2
-      },
-      {
-        "key": "legion"
       }
     ],
     "needsRecharge": false,

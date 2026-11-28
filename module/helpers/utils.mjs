@@ -57,13 +57,26 @@ export async function relayItemUpdate(item, data) {
     { action: "itemUpdate", uuid: item.uuid, data, userId: game.user.id });
 }
 
-export function _getAmmoSpent(weapon, rofMode) {
+/**
+ * RoF, которой ведётся Стрельба на Подавление (стр. 34): "semi" — полуавтомат,
+ * "full" — автомат; без выбора (или выбранной RoF у оружия нет) — автомат,
+ * если он есть, иначе полуавтомат.
+ */
+export function suppressionRofOf(sys, choice = "") {
+  const semi = Number(sys?.rof_semi) || 0, full = Number(sys?.rof_full) || 0;
+  if (choice === "semi" && semi > 0) return semi;
+  if (choice === "full" && full > 0) return full;
+  return full || semi;
+}
+
+export function _getAmmoSpent(weapon, rofMode, suppressionRof = "") {
   const sys = weapon.system;
   switch (rofMode) {
     case "single":      return 1;
     case "semi":        return sys.rof_semi  || 1;
     case "full":        return sys.rof_full  || 1;
-    case "suppression": return Math.max(sys.rof_semi || 0, sys.rof_full || 0) || 1;
+    // Подавление тратит выбранную RoF (стр. 34); без выбора — автомат, если есть.
+    case "suppression": return suppressionRofOf(sys, suppressionRof) || 1;
     default:            return 0;
   }
 }

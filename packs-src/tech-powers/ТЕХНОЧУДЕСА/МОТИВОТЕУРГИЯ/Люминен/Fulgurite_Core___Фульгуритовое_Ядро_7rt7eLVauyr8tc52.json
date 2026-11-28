@@ -5,16 +5,16 @@
   "folder": "8Myy7biwI0W0j67k",
   "system": {
     "description": "",
-    "notes": "Не смоделировано целиком: новая механика/подсистема (призыв, управление, альтернативное состояние, GM-адъюдицируемый эффект), не сводится к тестовому модификатору Навыка/Характеристики.",
+    "notes": "Автоматизировано: при применении урона E(El) к техножрецу с Ядром (Ноосфера, Люминен-накопители, есть Реакция) система спрашивает «Активировать?»; Реакция, тест Tech-Use; успех — урон и все эффекты попадания нивелированы, ⚡ нетто без изменений (цена 1, +1 назад; без ⚡ — цена Усталостью). Решает тот, кто применяет урон.",
     "discipline": "motivotheurgy",
     "subtype": "Люминен",
-    "miracleType": "passive",
+    "miracleType": "",
     "extraTypes": [],
-    "iron": "",
-    "cost": 200,
-    "rating": 1,
-    "cognitionCost": 1,
-    "energyCost": 0,
+    "iron": "Luminen Capacitors",
+    "cost": 250,
+    "rating": 0,
+    "cognitionCost": 0,
+    "energyCost": 1,
     "sustainCost": 0,
     "sustainAction": "free",
     "testSkill": "techUse",
@@ -26,13 +26,19 @@
     "damage": "",
     "damageType": "energy",
     "penetration": 0,
-    "effect": "[Железо: Luminen Capacitors · Цена: 1К · Процесс: Нет · Тип: Реакция] Треб.: For.Lore (Mechanicum)+20, Doctrina Fulgurite. При попадании E(El) — нивелировать весь урон и эффекты, восстановить 1 Энергию.",
+    "effect": "[Железо: Luminen Capacitors · Цена: 1Э · Процесс: Нет · Тип: Реакция] Треб.: For.Lore (Mechanicum)+20, Doctrina Fulgurite. При попадании E(El) — нивелировать весь урон и эффекты, восстановить 1 Энергию.",
     "effects": {
       "charBonusStat": "",
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Люминен», стр. 372)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Люминен», стр. 372)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "7rt7eLVauyr8tc52",
   "effects": [],
@@ -43,7 +49,61 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "KmGXFltRs53fsTDt",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "DqiDZNbQVaqCLqv1",
+              "kind": "reqSkill",
+              "skillScope": "group",
+              "skillKey": "forbiddenLore",
+              "specKey": "mechanicum",
+              "specialty": "Механикум",
+              "rank": "veteran",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "gzd3Oeb7kK2ieVR5",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "ydtCHvhzVfkeCpwa",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Doctrina Fulgurite / Доктрина Фульгурит",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

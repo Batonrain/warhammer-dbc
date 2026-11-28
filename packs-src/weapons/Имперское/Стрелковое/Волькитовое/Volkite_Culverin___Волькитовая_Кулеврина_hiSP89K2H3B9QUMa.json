@@ -17,7 +17,7 @@
     "magazineMax": 200,
     "rof_single": 0,
     "rof_semi": 0,
-    "rof_full": 8,
+    "rof_full": 10,
     "damage": "3d10+3",
     "damageType": "energy",
     "penetration": 4,
@@ -33,9 +33,6 @@
       {
         "key": "deflagrate",
         "rating": 5
-      },
-      {
-        "key": "legion"
       }
     ],
     "needsRecharge": false,

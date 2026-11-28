@@ -21,6 +21,7 @@
 import { spendActionPoints } from "./action-economy.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
+import { unnaturalSuccessBonus } from "../rules/unnatural-characteristic.mjs";
 import { spdOfMovement } from "../rules/speed-multipliers.mjs";
 import { rollD100WithReroll } from "../rules/test-kind-widget.mjs";
 import { esc } from "../helpers/utils.mjs";
@@ -81,7 +82,8 @@ export async function useForceMove(actor, { mode = "lift", sizeDiff = 0, through
     disadvantage ? { rolls: 2, mode: "keepWorst", label: "Помеха (Массивный предмет + Через Силу)" } : null
   );
   const { success, deg } = testOutcome(rv, threshold);
-  const successes = success ? deg : 0;
+  // Сверхъестественная Сила: +1 Успех за 2 рейтинга (стр. 26) — 0,5 м за каждый.
+  const successes = success ? deg + unnaturalSuccessBonus(actor, "s", success) : 0;
   const distance = throughForce ? forceMoveDistance(mode, successes, forceMoveSpd(actor)) : 0;
 
   const dice = await roll.render();

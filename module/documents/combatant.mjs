@@ -24,6 +24,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { initiativeRolls, INITIATIVE_ADVANTAGE_CAPABILITY } from "../rules/initiative.mjs";
+import { collectTestMods } from "../rules/roll-mods.mjs";
 
 export { INITIATIVE_ADVANTAGE_CAPABILITY };
 const INITIATIVE_ADVANTAGE_ROLLS = 3;
@@ -45,6 +46,10 @@ export class WarhammerCombatant extends Combatant {
     // Считает rules/initiative.mjs, здесь только подмена кубика на kh1.
     const rolls = this.actor ? initiativeRolls(this.actor) : 1;
     if (rolls > 1) formula = applyInitiativeAdvantage(formula, rolls);
+    // Модификаторы с областью «Инициатива» (Потрошитель +10, Искажённая Скорость +PR):
+    // правила ждут ctx.kind "initiative", а формула трекера знала только @initiativeMod (QA core-4).
+    const mod = this.actor ? collectTestMods(this.actor, { kind: "initiative" }).total : 0;
+    if (mod) formula = `${formula} ${mod > 0 ? "+" : "-"} ${Math.abs(mod)}`;
     const rollData = this.actor?.getRollData() || {};
     return foundry.dice.Roll.create(formula, rollData);
   }

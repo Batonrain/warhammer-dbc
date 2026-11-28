@@ -1,0 +1,67 @@
+{
+  "name": "Iron Litany / Железная Литания",
+  "type": "gear",
+  "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
+  "system": {
+    "description": "<p>Железная Литания (+0/20 У), 8 Зарядов Этот Фетиш создается из респираторного блока Имплантов Механикум чемпиона, перекованного в вычурный амулет. При активации за полудействие персонаж касается Фетишом поврежденной брони, оружия, снаряжения или техники и часть Фетиша растекается по цели, исправляя поломки машины как полная смена работы с I.b умершего Успехов на все связанные тесты.</p>",
+    "notes": "core-9: кнопка «применить» — первое нажатие с отмеченным (T) трупом снимает с него силу (снимок умершего), дальше каждое нажатие тратит Заряд и применяет эффект (module/combat/fetish.mjs). Создание — длительный комбинированный тест Forbidden Lore (Warp) и Medicae (Tech-Use) с Раздирающим комплектом — проводит Мастер.",
+    "quantity": 1,
+    "weight": 0,
+    "availability": 0,
+    "quality": "common",
+    "gearCategory": "mystic",
+    "worn": "",
+    "effect": "Фетиш, 8 Зарядов. Создание +0/20 У.",
+    "reminder": "",
+    "qualityEffects": {
+      "poor": "",
+      "good": "",
+      "best": ""
+    },
+    "isRig": false,
+    "rig": {
+      "comfort": "normal",
+      "backSlot": false,
+      "slots": [],
+      "magLocks": []
+    },
+    "itemSize": "",
+    "bonuses": [],
+    "linkedWeapon": "",
+    "bookSource": "DoomBC — Основная книга, VI. Мистика («Фетиши», стр. 435)"
+  },
+  "folder": "gx4qw4kEbnenugoI",
+  "_id": "eyOgnXCuh7o9HDMZ",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "fetish": {
+        "key": "ironLitany",
+        "charges": 8
+      },
+      "mechanics": [
+        {
+          "id": "qGPOzHm7BZTRoy8y",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "ykAgrgiyuNMcFxTs",
+              "kind": "script",
+              "label": "Фетиш «Железная Литания»: применить (Заряд)",
+              "code": "return await useFetish(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_key": "!items!eyOgnXCuh7o9HDMZ"
+}

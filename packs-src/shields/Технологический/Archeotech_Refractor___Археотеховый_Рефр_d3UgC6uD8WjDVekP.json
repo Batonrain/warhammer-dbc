@@ -16,7 +16,7 @@
     "status": "inactive",
     "quality": "common",
     "availability": 5,
-    "weight": 5,
+    "weight": 0.5,
     "overloadRetaliateFormula": "2d10+5",
     "overloadRetaliatePen": 15,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Силовые щиты» стр. 242)"

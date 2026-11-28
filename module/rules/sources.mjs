@@ -11,6 +11,7 @@
 // загрузку модулей (wdbc-795h). Три функции реестра реэкспортируются ниже:
 // их импортируют отсюда три с лишним десятка файлов.
 
+import { imperativeRules } from "./imperative-effects.mjs";
 import { ASTARTES_RULES } from "./library/astartes.mjs";
 import { monodevotantRules } from "./monodevotant.mjs";
 import { OGRYN_RULES, OGRYN_TRAIT_RULES } from "./library/ogryn.mjs";
@@ -36,6 +37,7 @@ import { PATRON_RULES } from "./library/patronage.mjs";
 import { BEASTMAN_SHAMAN_RULES } from "./library/beastman-shaman.mjs";
 import { addictionPenaltyRules } from "./addiction.mjs";
 import { withdrawalRulesOf } from "./drug-withdrawal.mjs";
+import { drugTestModRules } from "./drug-effects.mjs";
 import { SYNESTHESIA_RULES } from "./library/synesthesia.mjs";
 import { TARGET_SOCIAL_TALENT_RULES } from "./library/target-social-talents.mjs";
 import { situationalRules } from "./situational.mjs";
@@ -338,6 +340,15 @@ registerRuleSource("addiction", a => addictionPenaltyRules(a));
 registerRuleSource("drugWithdrawal", a =>
   withdrawalRulesOf(a, (typeof game !== "undefined" ? game.time?.worldTime : null) ?? 0));
 
+// Действующий препарат «+X на тесты» (сверка core, пачка 4): Потрошитель «+30 на
+// все тесты A и P (не бонус к самим Характеристикам)», пост-эффект Мортиса «–20
+// на все тесты W». Не правка Характеристики — Бонусы (A.b, T.b) не меняются.
+registerRuleSource("drugActive", a => drugTestModRules(a?.items));
+
+// Императив на цели (core-7 п.6): Защитник/Завоеватель — ±30 к тестам BS/WS,
+// пока держится носитель Императива (rules/imperative-effects.mjs).
+registerRuleSource("imperative", a => imperativeRules(a));
+
 // Монозависимый (Черта Миньона): ломка без субстанции — −10 ко всем тестам,
 // когда вышел срок 1d10+W.b дней, и ещё −5 за каждый следующий день
 // (rules/monodevotant.mjs). Та же схема «правило от времени мира».
@@ -427,6 +438,17 @@ registerRuleSource("vitkis", (a, ctx) => vitkisRules(a, ctx, globalThis.game?.co
 registerRuleSource("gladiatorArena", (a, ctx) => gladiatorRules(a, ctx));
 // Скрытые Узоры (Ворон): Пси-Чутьё по Ворону в Стойке — только Критическим Успехом.
 registerRuleSource("ravenHiddenPatterns", (a, ctx) => hiddenPatternsRules(a, ctx));
+
+// Артиллерия (Ordnance, 05-01): «все остальные атаки этого же существа или машины
+// до начала следующего Хода стрелка получают штраф –30». Метку ставит combat/attack.mjs
+// после выстрела, снимает начало Хода (rules/turn-flags.mjs).
+registerRuleSource("ordnanceRecoil", a => {
+  if (!a?.getFlag?.("warhammer-dbc", "ordnanceFired")) return [];
+  return [{
+    id: "weapon.ordnanceRecoil", label: "Артиллерия: отдача после выстрела", when: {},
+    effects: [{ kind: "rollBonus", target: "attack", value: -30, auto: true, label: "Артиллерия: отдача после выстрела" }]
+  }];
+});
 
 registerRuleSource("daemonInevitability", a => {
   if (!a?.getFlag?.("warhammer-dbc", "inevitabilityPenalty")) return [];

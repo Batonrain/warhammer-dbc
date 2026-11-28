@@ -22,6 +22,7 @@
     "testChar": "wp",
     "testMod": -20,
     "failureType": "exorcism",
+    "failureKind": "none",
     "aversionPerFail": 5,
     "rollPaths": [
       {

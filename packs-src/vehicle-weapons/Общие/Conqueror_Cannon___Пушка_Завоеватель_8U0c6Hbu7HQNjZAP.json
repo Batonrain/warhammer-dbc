@@ -61,7 +61,8 @@
       "hArc": "360°",
       "vArc": "",
       "standard": false,
-      "reloads": 25
+      "reloads": 25,
+      "sourceSize": 3
     },
     "bookSource": "DoomBC — Машины (R:2 Conqueror, Стрелок)"
   },

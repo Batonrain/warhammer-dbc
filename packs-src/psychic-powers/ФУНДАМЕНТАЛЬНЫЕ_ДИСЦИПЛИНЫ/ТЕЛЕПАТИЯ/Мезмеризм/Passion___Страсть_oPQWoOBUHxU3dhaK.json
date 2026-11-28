@@ -51,7 +51,8 @@
     "resistChar": "wp",
     "resistMod": 0,
     "mindEffect": true,
-    "bookSource": "DoomBC — Основная книга, ФУНДАМЕНТАЛЬНЫЕ ДИСЦИПЛИНЫ («Телепатия — Мезмеризм» стр. 319)"
+    "bookSource": "DoomBC — Основная книга, ФУНДАМЕНТАЛЬНЫЕ ДИСЦИПЛИНЫ («Телепатия — Мезмеризм» стр. 319)",
+    "cycle": 7
   },
   "_id": "oPQWoOBUHxU3dhaK",
   "effects": [],

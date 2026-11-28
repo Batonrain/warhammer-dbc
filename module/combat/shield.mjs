@@ -11,6 +11,7 @@ import { SHIELD_STATUS } from "../constants/shields.mjs";
 import { applyShieldOverloadQuality } from "../constants/quality.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { psyShieldProfile } from "../rules/shield-gates.mjs";
 
 // Источник состояния щита: у forcefield — прямо в system; у импланта (Боевые Латы
 // Скитарии и т.п. со встроенным дефлектором) — в system.shield. Возвращаем сам
@@ -66,7 +67,16 @@ export async function _toggleShield(actor, item) {
       const cap = (sys.overloadThreshold > 0) ? 99 : 90;
       rating = Math.min(max, cap);
     }
-    // Особый рейтинг (Мерцающие Робы 1–PR×9 и т.п.) — берём как есть из currentRating.
+    // Особый рейтинг — берём как есть из currentRating. Рейтинг от Пси-Рейтинга
+    // (Мерцающие Робы 1-PR×9, не выше 81, rules/shield-gates.mjs) считается сам.
+    const psy = psyShieldProfile(item, actor);
+    if (psy) {
+      if (psy.rating <= 0) {
+        ui.notifications?.warn(`${item.name}: щит даёт только псайкеру — у носителя нет Пси-Рейтинга.`);
+        return;
+      }
+      rating = psy.rating;
+    }
 
     // Правило одной природы: одновременно активен только один щит каждой
     // природы. Включение второго перегружаемого не-дефлекторного щита той же
@@ -113,10 +123,13 @@ export async function _toggleShield(actor, item) {
 }
 
 // Разруливает уже активные щиты той же природы при включении нового (стр. 240).
-// Дефлектор с любой из сторон конфликта сосуществует — перегрузки нет. Между
-// двумя перегружаемыми не-дефлекторными щитами одной природы — взаимная
-// перегрузка (оба выбывают, включая новый → возвращаем selfOverload). Прочие
-// конфликтующие щиты (неперегружаемые не-дефлекторы) просто выключаются.
+// «Одновременно на персонаже может быть активен только один щит каждой
+// природы». Между двумя перегружаемыми не-дефлекторными щитами одной природы —
+// взаимная перегрузка (оба выбывают, включая новый → возвращаем selfOverload).
+// Дефлектор с любой из сторон «не вызывает взаимную перегрузку» — прежний щит
+// просто выключается, как и неперегружаемый (решение Сергея 27.11.2026 по
+// вопросу 15 сверки: фраза про дефлекторы отменяет только перегрузку, а не
+// правило «один щит каждой природы»).
 // Не-выключаемые источники (импланты/трейты/техночудеса) сюда не попадают.
 async function _enforceSingleShieldPerNature(actor, newItem, newSys) {
   const nature = newSys.shieldNature || "technological";
@@ -136,10 +149,7 @@ async function _enforceSingleShieldPerNature(actor, newItem, newSys) {
     const os = other.system;
     const otherDeflector = os.shieldType === "deflector";
     const otherOverloads = (os.overloadThreshold || 0) > 0;
-    // Дефлектор с любой стороны — сосуществование без перегрузки.
-    if (newDeflector || otherDeflector) continue;
-
-    if (newOverloads && otherOverloads) {
+    if (!newDeflector && !otherDeflector && newOverloads && otherOverloads) {
       // Взаимная перегрузка: гаснут оба.
       selfOverload = true;
       await other.update({ "system.status": "overloaded", "system.equipped": false, "system.currentRating": 0 });
@@ -149,7 +159,7 @@ async function _enforceSingleShieldPerNature(actor, newItem, newSys) {
         "shield-msg-overload"
       );
     } else {
-      // Хотя бы один неперегружаемый — прежний просто выключается.
+      // Дефлектор или хотя бы один неперегружаемый — прежний просто выключается.
       await other.update({ "system.status": "inactive", "system.equipped": false, "system.currentRating": 0 });
       await _shieldChatMsg(actor, other,
         `${rollIcon("shield","#ff6b6b")}Щит выключен`,

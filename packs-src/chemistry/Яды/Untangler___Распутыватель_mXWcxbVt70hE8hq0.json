@@ -9,7 +9,7 @@
     "deliveryMethod": "injection",
     "quantity": 1,
     "weight": 0,
-    "availability": 2,
+    "availability": 1,
     "quality": "common",
     "duration": "",
     "effect": "Тест T−20 (или 1d5 минут с напором).",

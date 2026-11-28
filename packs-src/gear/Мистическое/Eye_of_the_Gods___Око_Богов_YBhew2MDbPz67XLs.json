@@ -1,0 +1,67 @@
+{
+  "name": "Eye of the Gods / Око Богов",
+  "type": "gear",
+  "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
+  "system": {
+    "description": "<p>Око Богов (+0/10 У), 3 Заряда Этот Фетиш создается из замороженного глазного яблока чемпиона Хаоса, которое после создания не оттает до траты всех зарядов, даже если бросить его в огонь. При активации за полудействие персонаж получает ½ Inf.b (окр.▲) умершего Очков Бесчестия, даже если это превышает его обычный максимум Очков Бесчестия. Если персонаж активирует этот Фетиш повторно или снимает Фетиш с себя, Очки Бесчестия поверх максимума от предыдущей активации теряются.</p>",
+    "notes": "core-9: кнопка «применить» — первое нажатие с отмеченным (T) трупом снимает с него силу (снимок умершего), дальше каждое нажатие тратит Заряд и применяет эффект (module/combat/fetish.mjs). Создание — длительный комбинированный тест Forbidden Lore (Warp) и Medicae (Tech-Use) с Раздирающим комплектом — проводит Мастер.",
+    "quantity": 1,
+    "weight": 0,
+    "availability": 0,
+    "quality": "common",
+    "gearCategory": "mystic",
+    "worn": "",
+    "effect": "Фетиш, 3 Зарядов. Создание +0/10 У.",
+    "reminder": "",
+    "qualityEffects": {
+      "poor": "",
+      "good": "",
+      "best": ""
+    },
+    "isRig": false,
+    "rig": {
+      "comfort": "normal",
+      "backSlot": false,
+      "slots": [],
+      "magLocks": []
+    },
+    "itemSize": "",
+    "bonuses": [],
+    "linkedWeapon": "",
+    "bookSource": "DoomBC — Основная книга, VI. Мистика («Фетиши», стр. 435)"
+  },
+  "folder": "gx4qw4kEbnenugoI",
+  "_id": "YBhew2MDbPz67XLs",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "fetish": {
+        "key": "eyeOfGods",
+        "charges": 3
+      },
+      "mechanics": [
+        {
+          "id": "iRbzlD1I88Je8agD",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "IGm1FAxXyZxtXRhT",
+              "kind": "script",
+              "label": "Фетиш «Око Богов»: применить (Заряд)",
+              "code": "return await useFetish(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_key": "!items!YBhew2MDbPz67XLs"
+}

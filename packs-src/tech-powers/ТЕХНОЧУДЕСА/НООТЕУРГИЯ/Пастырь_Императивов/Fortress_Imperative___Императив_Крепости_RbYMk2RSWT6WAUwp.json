@@ -15,9 +15,9 @@
         "x": 1
       }
     ],
-    "iron": "",
+    "iron": "Noospheric Uplink",
     "cost": 200,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 2,
     "energyCost": 0,
     "sustainCost": 0,
@@ -37,7 +37,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Пастырь Императивов», стр. 384)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Пастырь Императивов», стр. 384)",
+    "ratingFormula": "I.b*2",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "RbYMk2RSWT6WAUwp",
   "effects": [],
@@ -48,7 +54,8 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": []
     }
   },
   "_stats": {

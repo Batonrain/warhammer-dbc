@@ -88,13 +88,15 @@ describe("implantTableEffects", () => {
   });
 
   it("un{stat} превращается в charBonuses [{stat,value}]", () => {
-    // Cortical Implant: un:{int:2}
-    expect(implantTableEffects("Cortical Implant")).toEqual({ charBonuses: [{ stat: "int", value: 2 }] });
+    // Sicarian EFM: un:{s:2}. Кортикальный Имплант и Синтемышцы с пачки 4 сверки
+    // core чисел в таблице не несут — их надбавка зависит от Качества.
+    expect(implantTableEffects("Sicarian EFM")).toEqual({ charBonuses: [{ stat: "s", value: 2 }] });
   });
 
-  it("val{stat} превращается в charValueBonuses [{stat,value}]", () => {
-    // Bionic Heart: val:{t:1}
-    expect(implantTableEffects("Bionic Heart")).toEqual({ charValueBonuses: [{ stat: "t", value: 1 }] });
+  it("Бионическое Сердце чисел в таблице не несёт (книга: +1 к T.b торсом у Good.Q, не +1 к T)", () => {
+    // Единственный val ({t:1}) снят в пачке 4 сверки core: это запись
+    // Конструктора с when.quality в самом предмете.
+    expect(implantTableEffects("Bionic Heart")).toBeNull();
   });
 
   it("ap{location} раскладывается по apHead/apBody/apArms/apLegs, нулевые локации пропускаются", () => {

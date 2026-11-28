@@ -156,3 +156,14 @@
 .wms-dp-god { font-size: 0.72em; color: #8a7fb0; }
 .wms-release { padding: 4px 10px; border-radius: 5px; cursor: pointer; font-size: 0.76em; background: rgba(224,32,46,0.14); color: #f0b7b7; border: 1px solid rgba(224,32,46,0.4); }
 .wms-release:hover { background: rgba(224,32,46,0.24); }
+
+/* Кнопки демонического оружия: «Подчинить» рядом с «Освободить» (core-8) */
+.wms-daemon-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.wms-subdue-btn { padding: 4px 10px; border-radius: 5px; cursor: pointer; font-size: 0.76em; background: rgba(60,170,90,0.16); color: #bfe8c8; border: 1px solid rgba(60,170,90,0.45); }
+.wms-subdue-btn:hover { background: rgba(60,170,90,0.28); }
+
+/* Кузница Душ, окно сдвига броска (core-8): таблица выпавших свойств */
+.dw-adjust-table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 0.92em; }
+.dw-adjust-table th, .dw-adjust-table td { border: 1px solid rgba(128,128,128,0.4); padding: 2px 6px; text-align: left; }
+.dw-adjust-table tr:has(input:checked) { background: rgba(60,170,90,0.18); }
+.dw-adjust-preview { font-weight: bold; margin-left: 6px; white-space: nowrap; }

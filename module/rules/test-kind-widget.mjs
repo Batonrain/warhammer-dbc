@@ -255,22 +255,23 @@ export function diceModeHtml({ preset = "normal" } = {}) {
  *   theirsName:string, theirs:{threshold:number,roll:number},
  *   result:{winner:"mine"|"theirs"|null, margin:number}}} p
  */
-export function opposedComparisonHtml({ label, mineName, mine, theirsName, theirs, result, theirsNote = "" }) {
+export function opposedComparisonHtml({ label, mineName, mine, theirsName, theirs, result, theirsNote = "", afterNote = "" }) {
   const winnerName = result.winner === "mine" ? mineName : result.winner === "theirs" ? theirsName : null;
   // unnaturalTieBreak (стр. 26, wdbc-y9i8): margin здесь уже посчитан
   // resolveOpposed по правилу тай-брейка — только называем причину игрокам,
   // чтобы «выиграл с margin 1 при формально меньших Успехах» не выглядело багом.
   const unnaturalNote = result.unnaturalTieBreak ? " <em>(🧬 Сверхъестественная Характеристика уравняла исход)</em>" : "";
   const winnerHtml = winnerName
-    ? `Побеждает <b>${esc(winnerName)}</b>, margin <b>${result.margin}</b>${unnaturalNote}`
+    ? `Побеждает <b>${esc(winnerName)}</b>, разница <b>${result.margin}</b> Успех(ов)${unnaturalNote}`
     : "Ничья — решает ГМ";
   return `
     <div class="wh-roll-result">
       <div class="roll-header">⚔ Встречный тест: ${esc(label)}</div>
-      <div class="roll-threshold">${esc(mineName)}: Порог <b>${mine.threshold}</b>, бросок <b>${mine.roll}</b></div>
-      <div class="roll-threshold">${esc(theirsName)}: Порог <b>${theirs.threshold}</b>, бросок <b>${theirs.roll}</b></div>
+      <div class="roll-threshold">${esc(mineName)}: Порог <b>${mine.threshold}</b>, бросок <b>${mine.roll ?? "—"}</b></div>
+      <div class="roll-threshold">${esc(theirsName)}: Порог <b>${theirs.threshold}</b>, бросок <b>${theirs.roll ?? "—"}</b></div>
       ${theirsNote}
       <div class="roll-outcome">${winnerHtml}</div>
+      ${afterNote}
     </div>`;
 }
 

@@ -26,3 +26,25 @@ describe("Танковый Командир", () => {
     expect(crewInitiatives(15, ["x", "y"])).toEqual([{ id: "x", value: 14.99 }, { id: "y", value: 14.98 }]);
   });
 });
+
+// 584-a-b: Ас Оператор во встречном Вираже против Тарана — у каждой проваленной стороны.
+import { aceOperatorRamContest, aceOperatorOnceKey } from "../../module/combat/ace-operator.mjs";
+describe("Ас Оператор во встречном Вираже против Тарана", () => {
+  it("водитель Виража: 2 Провала − A.b 4 → Успех 1; Таран провален — Вираж выигрывает", () => {
+    const r = aceOperatorRamContest({ mineRv: 30, mineTh: 15, ramRv: 90, ramTh: 60 }, "swerve", 4);
+    expect(r.swerve).toMatchObject({ success: true, deg: 1 });
+    expect(r.swerveWins).toBe(true);
+  });
+  it("Успех 1 после Аса против Тарана с 3 Успехами — Таран всё равно попадает", () => {
+    expect(aceOperatorRamContest({ mineRv: 30, mineTh: 15, ramRv: 35, ramTh: 60 }, "swerve", 4).swerveWins).toBe(false);
+  });
+  it("таранящий водитель: его Провал становится Успехом — Вираж с 1 Успехом проигрывает по Порогу", () => {
+    const r = aceOperatorRamContest({ mineRv: 10, mineTh: 15, ramRv: 65, ramTh: 60 }, "ram", 3);
+    expect(r.ram).toMatchObject({ success: true, deg: 1 });
+    expect(r.swerveWins).toBe(false);   // ничья 1:1 решается Пределом — у Тарана 60 > 15
+  });
+  it("у сторон разные метки «использован»", () => {
+    expect(aceOperatorOnceKey({ kind: "swerveRam", side: "ram" })).not.toBe(aceOperatorOnceKey({ kind: "swerveRam", side: "swerve" }));
+    expect(aceOperatorOnceKey({ kind: "swerve" })).toBe("aceOperatorUsed");
+  });
+});

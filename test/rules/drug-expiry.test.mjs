@@ -38,11 +38,15 @@ describe("dueDrugs: чей срок вышел к моменту `to`", () => {
     expect(due).toHaveLength(1);
     expect(dueDrugs([item(true, { expiresAt: 4600 })], 4599)).toHaveLength(0);
   });
-  it("без отметки, не действует, идёт пост-эффект или не препарат — не трогаем", () => {
+  it("без отметки, не действует или не препарат — не трогаем", () => {
     expect(dueDrugs([item(true)], 9e9)).toHaveLength(0);
     expect(dueDrugs([item(false, { expiresAt: 1 })], 9e9)).toHaveLength(0);
-    expect(dueDrugs([item(true, { isAfterEffect: true, expiresAt: 1 })], 9e9)).toHaveLength(0);
     expect(dueDrugs([item(true, { expiresAt: 1, type: "weapon" })], 9e9)).toHaveLength(0);
+  });
+
+  it("пост-эффект со сроком (Мортис: «в течение 1 часа») тоже кончается сам", () => {
+    expect(dueDrugs([item(true, { isAfterEffect: true, expiresAt: 1 })], 9e9)).toHaveLength(1);
+    expect(dueDrugs([item(true, { isAfterEffect: true, expiresAt: null })], 9e9)).toHaveLength(0);
   });
 });
 

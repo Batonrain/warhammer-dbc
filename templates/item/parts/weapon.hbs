@@ -438,7 +438,12 @@
         {{/each}}
       </div>
       {{/if}}
+      <div class="wms-daemon-actions">
+      {{#unless system.daemonWeapon.runic}}
+      <button type="button" class="wms-subdue-btn" data-action="wmsSubdue" title="Тест Силы Воли против демона в оружии (−5 демону за каждое Связывание). Победа — Подчинён; больше 2×Inf.b Успехов — навсегда; поражение — оружие Непокорно.">⛓ Подчинить демона</button>
+      {{/unless}}
       <button type="button" class="wms-release" data-action="wmsRelease" title="Освободить демона из оружия (снять осквернение)">✖ Освободить демона</button>
+      </div>
     </div>
     {{/if}}
   </div>

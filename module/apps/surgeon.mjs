@@ -13,6 +13,7 @@ import { buildBodyState, buildBodyLayers, buildImplantsSvg,
 import { syncItemEffectsDisabled } from "./effects.mjs";
 import { syncGrantedEquipment, syncLiveGrants } from "./mechanics.mjs";
 import { planBothSidesInstall } from "./surgeon-plan.mjs";
+import { frameKeyOf, frameInstallPlan } from "../rules/frames.mjs";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 const NS = "warhammer-dbc";
@@ -20,7 +21,7 @@ const NS = "warhammer-dbc";
 const QUAL = { poor: "Poor.Q", common: "Comm.Q", good: "Good.Q", best: "Best.Q" };
 const IMPL_CAT = {
   mechanicus: "Механикус", mechEnergy: "Механикус", mechFocus: "Механикус",
-  mechOther: "Механикус", mechadendrite: "Механикус", bionic: "Бионика",
+  mechOther: "Механикус", mechFrame: "Механикус: Фреймы", mechadendrite: "Механикус", bionic: "Бионика",
   "bionic-arm": "Бионика", "bionic-leg": "Бионика",
   cybernetic: "Кибернетика", psybernetic: "Псибернетика", archeotech: "Археотех",
   skitarii: "Скитарии", bioimplant: "Биоимплант", astartes: "Импланты Астартес",
@@ -183,6 +184,31 @@ export class SurgeonWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
+  /**
+   * Фреймы Кибернетики Механикум (rules/frames.mjs): «только один имплант этой
+   * группы… при установке другого фрейма, предыдущий нужно извлечь», «недоступны
+   * для Космодесантников», Максимус — только поверх другого фрейма. Прежний фрейм
+   * извлекается сам (остаётся в снаряжении). false — ставить нельзя.
+   */
+  async _prepareFrameInstall(doc) {
+    const key = frameKeyOf(doc);
+    if (!key) return true;
+    const actor = this.actor;
+    const astartes = actor.system?.race === "astartes"
+      || actor.items.some(i => i.type === "trait" && /^(astartes|астартес)(\s|\/|$)/i.test(String(i.name ?? "")));
+    const frames = actor.items.filter(i => frameKeyOf(i) && i.getFlag(NS, NS_INST) && i.id !== doc.id);
+    const plan = frameInstallPlan(key, { installed: frames.map(frameKeyOf), astartes });
+    if (plan.blocked) { ui.notifications?.warn(`⚠ ${plan.reason}`); return false; }
+    for (const old of frames.filter(i => plan.replace.includes(frameKeyOf(i)))) {
+      await old.unsetFlag(NS, NS_INST);
+      await syncItemEffectsDisabled(old, false);
+      await syncGrantedEquipment(old);
+      await syncLiveGrants(old);
+      ui.notifications?.info(`Фрейм извлечён (в снаряжении): ${old.name}`);
+    }
+    return true;
+  }
+
   _onRender(context, options) {
     super._onRender?.(context, options);
     const el = this.element;
@@ -212,6 +238,7 @@ export class SurgeonWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       if (src === "own") {
         const item = this.actor.items.get(ref);
         if (item) {
+          if (!await this._prepareFrameInstall(item)) return this.render(false);
           warnPorts(item);
           const side = item.getFlag(NS, "bodySide") ? null : freeSide();
           await item.setFlag(NS, NS_INST, true);
@@ -224,6 +251,7 @@ export class SurgeonWindow extends HandlebarsApplicationMixin(ApplicationV2) {
         }
       } else if (src === "lib") {
         const doc = await fromUuid(ref); if (!doc) return;
+        if (!await this._prepareFrameInstall(doc)) return this.render(false);
         warnPorts(doc);
         const obj = doc.toObject(); delete obj._id;
         foundry.utils.setProperty(obj, `flags.${NS}.${NS_INST}`, true);

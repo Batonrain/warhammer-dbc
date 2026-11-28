@@ -25,7 +25,7 @@
     "quality": "common",
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Рукопашное оружие», стр. 215)",
     "availability": 2,
-    "weight": 3,
+    "weight": 5,
     "attackBonus": 0,
     "special": "Тарг; Хват П; Досягаемость 0–1. AP 3. Защита: Р1.",
     "equipped": false,

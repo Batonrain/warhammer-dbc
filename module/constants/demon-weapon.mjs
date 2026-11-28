@@ -153,6 +153,43 @@ export const VESSEL_RESONANCE = [
 ];
 export const VESSEL_RESONANCE_GROUPS = ["Дизайн", "Легенда", "Особенность"];
 
+// «Бонусы одинаковой природы (например, бонусы от оборванных жизней) не
+// складываются, и используется только наибольший из них, в то время как бонусы
+// разной природы (например, Оружие Наследия и резонанс с Богом) складываются»
+// (стр. 429; core-8 п.3.3). Строки без природы — каждая сама по себе.
+export const RESONANCE_NATURE = {
+  qbest: "quality", qcommon: "quality", qpoor: "quality",
+  dedFriend: "dedication", dedEnemy: "dedication", dedEmperor: "dedication",
+  remainsFr: "remains", remainsEn: "remains",
+  legacyFriend: "legacy", legacyNeutral: "legacy", legacyEnemy: "legacy",
+  tensThousands: "lives", thousands: "lives", hundreds: "lives", underHundred: "lives", underTen: "lives", neverBlood: "lives",
+  killedLegend: "heroKill", killedGreat: "heroKill", killedRising: "heroKill",
+  dynastyGreat: "dynasty", dynasty: "dynasty",
+  resonFriend: "godResonance", resonEnemy: "godResonance",
+  mechExotic: "exotic", exotic: "exotic", xeno: "exotic"
+};
+
+/**
+ * Итог резонанса сосуда: внутри одной природы бонусы не складываются — берётся
+ * наибольший; штрафы той же природы тоже не складываются — берётся худший (иначе
+ * «наибольший» стёр бы штраф, ревью core-8). Разные природы складываются.
+ * «Высокотехнологичное» — своя природа (не экзотика/ксено). isOn(key) — отмечена ли строка.
+ */
+export function vesselResonanceTotal(isOn) {
+  const best = new Map(), worst = new Map();
+  let total = 0;
+  for (const m of VESSEL_RESONANCE) {
+    if (!isOn(m.key)) continue;
+    const nat = RESONANCE_NATURE[m.key];
+    if (!nat) { total += m.value; continue; }
+    if (m.value >= 0) best.set(nat, Math.max(best.get(nat) ?? 0, m.value));
+    else worst.set(nat, Math.min(worst.get(nat) ?? 0, m.value));
+  }
+  for (const v of best.values()) total += v;
+  for (const v of worst.values()) total += v;
+  return total;
+}
+
 // Формулы Бесчестия демонов (стр. 432) — для оценки W.b/Inf при выборе демона.
 export const DEMON_INF_FORMULAS = [
   { key:"minor",   label:"Мелкие/Фантомы/Призраки",  inf:"0",       wb:0 },
@@ -168,11 +205,29 @@ export const DEMON_INF_FORMULAS = [
 
 // Бросок одного Демонического Свойства: god-таблица, 1d100 (+adj), min 1.
 export function rollDemonProperty(godKey, adj = 0) {
+  return demonPropertyRow(godKey, Math.floor(Math.random() * 100) + 1, adj);
+}
+
+/** Строка таблицы Демонических Свойств по уже брошенному 1d100 (raw) и сдвигу adj. */
+export function demonPropertyRow(godKey, raw, adj = 0) {
   const table = DEMON_WEAPON_TABLES[godKey] || DEMON_WEAPON_TABLES.undivided;
-  const raw = Math.floor(Math.random() * 100) + 1;
-  const total = Math.max(1, raw + (adj || 0));
+  const total = Math.max(1, (Number(raw) || 1) + (Number(adj) || 0));
   const row = table.find(r => total >= r.min && total <= r.max) || table[table.length - 1];
-  return { god: godKey, roll: raw, total, name: row.name, text: row.text, prop: row.prop || null };
+  return { god: godKey, roll: Number(raw) || 1, adj: Number(adj) || 0, total, name: row.name, text: row.text, prop: row.prop || null };
+}
+
+/**
+ * Выбор таблиц для бросков свойств (стр. 429, core-8 п.3.1): «Одна из этих
+ * таблиц всегда Неделимый, а другая посвящена одному из Богов. Если
+ * заключённый демон служит этому Богу, он обязан… бросать хотя бы одно
+ * свойство по ней». choices — ключи таблиц по броскам.
+ * @returns {string} «» — годится, иначе причина
+ */
+export function demonTableChoiceError(choices = [], god = "undivided") {
+  const allowed = new Set(["undivided", god]);
+  if (choices.some(c => !allowed.has(c))) return "Можно бросать только по таблицам Неделимого и Бога демона.";
+  if (god !== "undivided" && !choices.includes(god)) return "Демон служит своему Богу — хотя бы одно свойство бросается по его таблице.";
+  return "";
 }
 
 // Свойства из выбранной строки → массив {key,rating} для weaponProps (авто).
