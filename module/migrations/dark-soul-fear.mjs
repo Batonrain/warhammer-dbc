@@ -37,7 +37,8 @@ export function darkSoulFearPlan(items, mechanics) {
     for (const g of groups.slice(1)) g.entries = (g.entries ?? []).filter(e => !isFearGrant(e));
     groups[0].entries.unshift(structuredClone(capEntry));
     updates.push({ _id: m.id, [`flags.${NS}.mechanics`]: groups });
-    for (const t of list) if (t.type === "trait" && t.flags?.[NS]?.grantedByItem === m.id) deletes.push(t.id);
+    // Снимается только выданная мутацией Черта Страха — прочие выдачи записей ГМа остаются.
+    for (const t of list) if (t.type === "trait" && t.flags?.[NS]?.grantedByItem === m.id && /fear|страх/i.test(String(t.name || ""))) deletes.push(t.id);
   }
   return { updates, deletes };
 }
