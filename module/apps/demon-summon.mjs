@@ -104,6 +104,11 @@ export async function spawnDemonOnScene(name, ritualistUuid = "", { asMinion = f
   const scene = currentScene();
   if (!scene) return { ok: false, reason: "Нет активной сцены — токен демона не размещён." };
 
+  // Бюджет Успехов считается по статблоку Бестиария ДО создания Актора: на
+  // нехватку не остаётся осиротевшего демона с тикающим сроком.
+  const count = budget ? summonedCount(budget, successes, src) : 1;
+  if (count < 1) return { ok: false, reason: `Успехов не хватает ни на одного «${src.name}».` };
+
   const data = src.toObject();
   delete data._id;
   if (asMinion && ritualistUuid) {
@@ -160,8 +165,6 @@ export async function spawnDemonOnScene(name, ritualistUuid = "", { asMinion = f
   // Бюджет Успехов (core-8 п.1.6, rules/demonic-dominion.mjs::summonedCount):
   // Презреннейшие — до Успехи низших, Воинство — 1/2/5 Успехов за низшего/
   // высшего зверя/колесницу. Один Актор, токены несвязанные — у каждого свои Раны.
-  const count = budget ? summonedCount(budget, successes, actor) : 1;
-  if (count < 1) return { ok: false, reason: `Успехов не хватает ни на одного «${actor.name}».` };
   const grid = scene.grid?.size || 100;
   const docs = [];
   for (let i = 0; i < count; i++) {

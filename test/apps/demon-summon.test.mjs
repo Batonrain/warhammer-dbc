@@ -505,5 +505,6 @@ describe("число призванных по бюджету Успехов", (
     const res = await spawnDemonOnScene("Джаггернаут", "", { budget: "host", successes: 1 });
     expect(res.ok).toBe(false);
     expect(created).toHaveLength(2);
+    expect(createdActors).toHaveLength(1); // на нехватку Успехов Актор не создаётся
   });
 });

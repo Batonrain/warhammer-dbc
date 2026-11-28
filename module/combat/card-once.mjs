@@ -17,6 +17,8 @@ const NS = "warhammer-dbc";
 
 /** Ключи флагов, которые ГМ ставит по просьбе игрока (белый список сокета). */
 export const CARD_ONCE_FLAGS = [
+  // Демоническое Владычество после Призыва (apps/demonic-dominion.mjs): свободное действие брошено.
+  "dominionRolled",
   // Танец Пламени: цель с этой карточки уже выбрана (rules/fire-dance.mjs).
   "fireDanceUsed",
   // Ритуал Связывания Души: встречный тест с карточки ритуала брошен (combat/soul-binding.mjs).

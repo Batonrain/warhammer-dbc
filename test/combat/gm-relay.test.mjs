@@ -426,16 +426,27 @@ describe("checkTargetWrite: Вольтагейст Капелла (core-7 п.6)"
 });
 
 // core-8 п.1.4: Демоническое Владычество — флаги подчинения и блокировки на чужом демоне.
+// Игрок пишет через ГМа только СВОЁ подчинение/блок, только демону и с разумным сроком.
 describe("checkTargetWrite: флаги Владычества", () => {
-  const ok = data => checkTargetWrite({ kind: "update", data }, { initiatorOwned: true }).ok;
-  it("подчинение простыми значениями проходит", () => {
-    expect(ok({ "flags.warhammer-dbc.dominionMaster": "Actor.x", "flags.warhammer-dbc.dominionUntil": 5,
+  const NOW = 1000;
+  const demon = { type: "daemon", system: {} };
+  const ctx = (target = demon) => ({ initiatorOwned: true, initiator: { uuid: "Actor.x" }, target, now: NOW });
+  const ok = (data, target) => checkTargetWrite({ kind: "update", data }, ctx(target)).ok;
+  it("своё подчинение простыми значениями проходит", () => {
+    expect(ok({ "flags.warhammer-dbc.dominionMaster": "Actor.x", "flags.warhammer-dbc.dominionUntil": NOW + 5 * 86400,
       "flags.warhammer-dbc.dominionDeg": 2, "flags.warhammer-dbc.dominionMasterName": "Колдун" })).toBe(true);
   });
-  it("блокировка — только dominionBlock.<ключ без точек> числом", () => {
-    expect(ok({ "flags.warhammer-dbc.dominionBlock.Actor_x": 99 })).toBe(true);
-    expect(ok({ "flags.warhammer-dbc.dominionBlock.Actor.x": 99 })).toBe(false);
+  it("чужой хозяин, срок на годы, Успехи 99, не демон — отказ", () => {
+    expect(ok({ "flags.warhammer-dbc.dominionMaster": "Actor.y" })).toBe(false);
+    expect(ok({ "flags.warhammer-dbc.dominionUntil": NOW + 400 * 86400 })).toBe(false);
+    expect(ok({ "flags.warhammer-dbc.dominionDeg": 99 })).toBe(false);
+    expect(ok({ "flags.warhammer-dbc.dominionMaster": "Actor.x" }, { type: "character", system: {} })).toBe(false);
+  });
+  it("блокировка — только против себя, ключ без точек, срок в пределах", () => {
+    expect(ok({ "flags.warhammer-dbc.dominionBlock.Actor_x": NOW + 99 })).toBe(true);
+    expect(ok({ "flags.warhammer-dbc.dominionBlock.Actor_y": NOW + 99 })).toBe(false);
+    expect(ok({ "flags.warhammer-dbc.dominionBlock.Actor_x": 0 })).toBe(false);
+    expect(ok({ "flags.warhammer-dbc.dominionBlock.Actor.x": NOW + 99 })).toBe(false);
     expect(ok({ "flags.warhammer-dbc.dominionBlock": 99 })).toBe(false);
-    expect(ok({ "flags.warhammer-dbc.dominionBlock.Actor_x": { a: 1 } })).toBe(false);
   });
 });

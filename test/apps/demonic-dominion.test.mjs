@@ -129,9 +129,34 @@ describe("ритуал: Владычество без предмета и кно
     captured.dice = [1];
     const calls = [];
     const spawnDemonFn = async (...a) => calls.push(a);
-    const item = { id: "r1", name: VILEST_RITUAL, getFlag: () => undefined, system: {} };
+    const item = { id: "r1", name: VILEST_RITUAL, getFlag: () => undefined, system: { ritualType: "summon" } };
     await castRitual(baseR({ gmMod: 50, demonName: "Кровопускатель" }), ritualist(), { item, spawnDemonFn });
     expect(calls[0][2]).toMatchObject({ startDestabilize: true, budget: "vilest" });
     expect(captured.chat.at(-1).content).toContain("wh-dominion-btn");
+  });
+});
+
+describe("правки по ревью", () => {
+  it("свой Оруженосец — победа без броска и без записи блока", async () => {
+    captured.dice = [];
+    const write = recorder();
+    const own = demon({ flags: { armigerBound: true } });
+    own.system.masterUuid = "Actor.rit";
+    const res = await rollDemonicDominion(ritualist(), [own], { now: NOW, writeFn: write });
+    expect(res.results[0].outcome).toBe("own");
+    expect(write.calls).toEqual([]);
+  });
+  it("успех ритуала «Призыв» без имени демона — кнопки Владычества нет; ритуал не из раздела «Призыв» — без дестабилизации", async () => {
+    captured.dice = [1];
+    const baseR = { name: "Т", type: "summon", skillValue: "", testChar: "int", gmMod: 50, assistants: 0, assistBonus: 10,
+      summon: {}, curseFam: "close", curseSymp: {}, numerology: {}, numMod: 0, psyker: false, psykerBonus: 0, aversionPerFail: 5 };
+    await castRitual({ ...baseR }, ritualist());
+    expect(captured.chat.at(-1).content).not.toContain("wh-dominion-btn");
+    captured.dice = [1];
+    const calls = [];
+    await castRitual({ ...baseR, demonName: "Пёс" }, ritualist(),
+      { item: { id: "r", name: "Ритуал Ищейки", getFlag: () => undefined, system: { ritualType: "observation" } },
+        spawnDemonFn: async (...a) => calls.push(a) });
+    expect(calls[0][2].startDestabilize).toBe(false);
   });
 });

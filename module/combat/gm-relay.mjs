@@ -113,8 +113,30 @@ export const RELAY_TARGET_FLAGS = Object.freeze([
   // Дары соратникам пачки «astartes» (rules/astartes-elite-common.mjs): строка «бой|сцена|число|подпись».
   "astartesBoon.morale", "astartesBoon.herald",
   // Демоническое Владычество (apps/demonic-dominion.mjs, core-8 п.1.4): кто держит демона и до когда.
+  // Значения сверяет dominionRelayError ниже — только свой uuid, только демону, сроки в пределах.
   "dominionMaster", "dominionMasterName", "dominionUntil", "dominionDeg"
 ]);
+const DOMINION_RELAY_KEYS = ["dominionMaster", "dominionMasterName", "dominionUntil", "dominionDeg"];
+/** Самый долгий срок Владычества/блокировки через ГМа: W.b или W.b+Inf.b — дни, не годы. */
+const DOMINION_RELAY_MAX_SECONDS = 40 * 86400;
+
+/** Проверка значения флага Владычества (core-8 п.1.4). «» — годится. */
+function dominionRelayError(name, value, ctx) {
+  const target = ctx.target;
+  const isDemon = target?.type === "daemon" || target?.type === "demonPrince" || !!target?.system?.isDaemon;
+  if (!isDemon) return "Владычество пишется только демону";
+  const now = Number(ctx.now) || 0;
+  const uuid = ctx.initiator?.uuid || "";
+  const within = v => Number.isFinite(Number(v)) && Number(v) >= now && Number(v) <= now + DOMINION_RELAY_MAX_SECONDS;
+  if (name.startsWith("dominionBlock.")) {
+    if (name !== `dominionBlock.${uuid.replace(/\./g, "_")}`) return "блок только против самого инициатора";
+    return within(value) ? "" : "срок блока вне пределов";
+  }
+  if (name === "dominionMaster") return value === uuid ? "" : "хозяином может стать только инициатор";
+  if (name === "dominionUntil") return within(value) ? "" : "срок Владычества вне пределов";
+  if (name === "dominionDeg") return Number.isInteger(value) && value >= 0 && value <= 10 ? "" : "Успехи вне 0…10";
+  return "";
+}
 /** Флаги-словари: имя.<ключ> с простым значением (блокировка Владычества по ритуалисту). */
 export const RELAY_TARGET_FLAG_MAPS = Object.freeze(["dominionBlock"]);
 /** Состояния, которые можно наложить/снять на цель из этих приёмов. */
@@ -154,6 +176,10 @@ export function checkTargetWrite(op, ctx = {}) {
         const name = removal ? rest.slice(2) : rest;
         const inMap = RELAY_TARGET_FLAG_MAPS.some(m => name.startsWith(m + ".") && /^[A-Za-z0-9_-]+$/.test(name.slice(m.length + 1)));
         if (!RELAY_TARGET_FLAGS.includes(name) && !inMap) return { ok: false, reason: `флаг вне списка: ${key}` };
+        if (!removal && (inMap || DOMINION_RELAY_KEYS.includes(name))) {
+          const err = dominionRelayError(name, value, ctx);
+          if (err) return { ok: false, reason: `${err}: ${key}` };
+        }
         if (removal ? value !== null : !["string", "number", "boolean"].includes(typeof value)) {
           return { ok: false, reason: `недопустимое значение: ${key}` };
         }
@@ -599,7 +625,7 @@ export async function applyTargetWriteRelay(data, requester) {
   // Борьба: цель — партнёр инициатора (флаг на любом из двух), нужно для урона источника «grapple».
   const partners = initiator.getFlag?.(NS, "grapplePartnerUuid") === targetActor.uuid
     || targetActor.getFlag?.(NS, "grapplePartnerUuid") === initiator.uuid;
-  const verdict = checkTargetWrite(data?.op, { initiatorOwned, initiator, partners, target: targetActor, allActors: [...(game.actors ?? [])] });
+  const verdict = checkTargetWrite(data?.op, { initiatorOwned, initiator, partners, target: targetActor, allActors: [...(game.actors ?? [])], now: game.time?.worldTime ?? 0 });
   if (!verdict.ok) {
     console.warn(`Warhammer DBC | ${TARGET_WRITE_ACTION} отклонён: ${verdict.reason}`, data?.op);
     return false;

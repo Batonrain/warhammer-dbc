@@ -684,19 +684,21 @@ export async function castRitual(R, actor, {
   // каждого призванного, кроме Вселения в труп и Хоста. Число токенов — по
   // бюджету Успехов у Презреннейших и Воинства Богов (п.1.6).
   const budget = summonBudgetKind(item);
+  // Ритуалы других разделов с движковым типом «призыв» (Ищейка, Возрождение…)
+  // не ставят демона в Истинную Форму — у них срока нет. Форму «Вселение/Хост»
+  // выбирает R.summonForm (выпадашка в окне проведения — у роли UI).
+  const trueFormSummon = (!item || item.system?.ritualType === "summon") && !["vessel", "host"].includes(R.summonForm);
   if (success && R.type === "summon" && R.demonName) {
-    await spawnDemonFn(R.demonName, actor.uuid, {
-      startDestabilize: !["vessel", "host"].includes(R.summonForm), budget, successes: deg
-    });
+    await spawnDemonFn(R.demonName, actor.uuid, { startDestabilize: trueFormSummon, budget, successes: deg });
   }
   const demonHtml = (success && R.demonName)
     ? `<div class="roll-threshold" style="font-size:0.85em;">Демон: <b>${esc(R.demonName)}</b>${R.type === "summon"
-      ? (budget ? ` — токены по ${deg} Успех(ам) размещены на сцене.` : " — токен размещён на сцене.") : ""}</div>`
+      ? (budget ? ` — токены по ${deg} Успех(ам) размещает Мастер (сколько хватит Успехов).` : " — токен размещён на сцене.") : ""}</div>`
     : "";
   // «Сразу после призыва Главный Ритуалист может провести Демоническое
   // Владычество над призванным демоном за свободное действие» — со всеми
   // бонусами жертв и ассистентов ритуала (стр. 393). Кнопка → module/hooks.mjs.
-  const dominionHtml = (success && R.type === "summon")
+  const dominionHtml = (success && R.type === "summon" && R.demonName)
     ? `<div class="roll-threshold" style="font-size:0.85em;">
         <button type="button" class="wh-dominion-btn" data-actor-uuid="${esc(actor.uuid)}"
           data-mods="${esc(JSON.stringify(dominionModsFromRows(d.rows)))}"

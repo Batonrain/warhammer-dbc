@@ -57,6 +57,12 @@ export async function rollDemonicDominion(ritualist, demons, {
   const results = [];
   const contest = [];
   for (const demon of list) {
+    // Свой демон-Оруженосец/Скакун Рыцаря Бога: «автоматически побеждает во
+    // всех тестах Владычества против него» (rules/dominator.mjs::isOwnArmiger).
+    if (demon.getFlag?.("warhammer-dbc", "armigerBound") && demon.system?.masterUuid === ritualist.uuid) {
+      results.push({ demon, outcome: "own" });
+      continue;
+    }
     if (dominionAutoFail(ritualist, demon)) {
       results.push({ demon, outcome: "autofail" });
       continue;
@@ -108,6 +114,7 @@ export async function rollDemonicDominion(ritualist, demons, {
   const lines = results.map(r => {
     const name = `<b>${esc(r.demon.name)}</b>`;
     switch (r.outcome) {
+      case "own": return `${name}: ваш Оруженосец — Владычество без теста, победа гарантирована.`;
       case "autofail": return `${name}: Герольд и выше с Inf выше вашего — Владычество проваливается автоматически.`;
       case "blocked": return `${name}: недавно победил вас во Владычестве — не поддаётся ещё ${days(r.until, now)} дн.`;
       case "win": return `${name} (W ${r.threshold}${r.foreign ? `, чужое Владычество ${esc(r.foreign.masterName)}: Преимущество +${r.foreign.bonus}` : ""}, бросок ${r.rv}): <span class="roll-success">подчинён</span> на ${days(r.until, now)} дн. (W.b Ритуалиста), разница ${r.margin}.`;
@@ -115,7 +122,7 @@ export async function rollDemonicDominion(ritualist, demons, {
       default: return `${name} (W ${r.threshold}, бросок ${r.rv}): полная ничья — решает Мастер.`;
     }
   });
-  const anyWin = results.some(r => r.outcome === "win");
+  const anyWin = results.some(r => r.outcome === "win" || r.outcome === "own");
   await postTestCard(ritualist, {
     icon: `${veilIcon("ritual")} `,
     title: `${esc(title)} — ${esc(ritualist.name)}`,
@@ -131,5 +138,5 @@ export async function rollDemonicDominion(ritualist, demons, {
 
 /** Отмеченные (T) пользователем токены-демоны. */
 export function targetedDemons() {
-  return [...(globalThis.game?.user?.targets ?? [])].map(t => t.actor).filter(a => a && (a.type === "daemon" || a.system?.isDaemon));
+  return [...(globalThis.game?.user?.targets ?? [])].map(t => t.actor).filter(a => a && (a.type === "daemon" || a.type === "demonPrince" || a.system?.isDaemon));
 }

@@ -3153,9 +3153,14 @@ export function registerHooks() {
         const doc = ds.actorUuid ? await fromUuid(ds.actorUuid).catch(() => null) : null;
         const actor = doc?.actor ?? doc;
         if (!actor) return ui.notifications.warn("Ритуалист карточки не найден.");
+        if (!actor.isOwner) return ui.notifications.warn("Владычество проводит сам Ритуалист (его владелец или Мастер).");
         let mods = []; try { mods = JSON.parse(ds.mods || "[]"); } catch { mods = []; }
         const { rollDemonicDominion, targetedDemons } = await import("./apps/demonic-dominion.mjs");
-        await rollDemonicDominion(actor, targetedDemons(), { mods: Array.isArray(mods) ? mods : [] });
+        // «Сразу после призыва… за свободное действие» — один раз с карточки (повтор — уже без бонусов ритуала).
+        await runCardOnce(message, "dominionRolled", async () => {
+          const res = await rollDemonicDominion(actor, targetedDemons(), { mods: Array.isArray(mods) ? mods : [] });
+          return res.results.length > 0;
+        }, "Владычество с этой карточки уже проведено.");
       });
     });
 
