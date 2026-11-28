@@ -195,6 +195,7 @@ export async function handleLabyrinthClick(message, btn) {
         `Призыв в 9 м: ${demon}.`,
         burned ? "Вязь выгорела и больше не действует." : `Заряды вязи: ${LABYRINTH_USES - used} из ${LABYRINTH_USES}.`
       ].map(l => `<div class="roll-threshold">${l}</div>`) }, { rolls });
+    return true;   // runCardOnce ставит отметку карточки только на true (QA 28.11)
   }, "С этой карточки Лабиринт Трещин уже применён.");
 }
 
@@ -228,6 +229,7 @@ export async function handleBlackTongueClick(message, btn) {
         `Выпавшее заменено Прорывом «Тёмный Призыв»: ${demon}. Демон враждебен, но атаку вызвавшего не ставит в приоритет.`,
         `Заряды Фетиша: ${Number(d.charges) - 1}.`
       ].map(l => `<div class="roll-threshold">${l}</div>`) });
+    return true;   // runCardOnce ставит отметку карточки только на true (QA 28.11)
   }, "С этой карточки Чёрный Язык уже применён.");
 }
 
