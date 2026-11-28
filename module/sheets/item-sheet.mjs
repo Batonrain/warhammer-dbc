@@ -438,14 +438,6 @@ async function onWmsRelease() {
   if (choice) await doRelease(choice === "resist");
 }
 
-/** Подчинить демона в оружии Владычеством (core-8 п.3.7) — кнопка data-action="wmsSubdue" (вёрстка — роль UI). */
-async function onWmsSubdue() {
-  const owner = this.item.actor;
-  if (!owner) return ui.notifications?.warn("Подчинить демона может только владелец оружия.");
-  const { rollWeaponDominion } = await import("../apps/demonic-dominion.mjs");
-  await rollWeaponDominion(owner, this.item);
-}
-
 /** Изгнание демона-Оруженосца из оружия (wdbc-1rno, шаг D) — см. onWmsRelease. */
 async function onArmigerWeaponRelease() {
   const ok = await foundry.applications.api.DialogV2.confirm({
@@ -713,7 +705,6 @@ export class WarhammerItemSheet
       torpedoAssemble: whenEditable(onTorpedoAssemble),
       wpropRemove: whenEditable(onWpropRemove),
       wmsRelease: whenEditable(onWmsRelease),
-      wmsSubdue: whenEditable(onWmsSubdue),
       psyProfileAdd: whenEditable(onPsyProfileAdd),
       psyProfileRemove: whenEditable(onPsyProfileRemove),
       psyVariantAdd: whenEditable(onPsyVariantAdd),
