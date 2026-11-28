@@ -13,6 +13,7 @@ import { diseaseEffectsSuppressed } from "../rules/disease-immunity.mjs";
 import { activeRunicWeaveId, siblingRunicWeaves } from "../rules/runic-weave.mjs";
 import { isImplantActive } from "../rules/item-gates.mjs";
 import { entryWhenOk } from "../rules/mech-when.mjs";
+import { psyTimedActive } from "../rules/psy-duration.mjs";
 
 /**
  * Активен ли предмет прямо сейчас (по его собственным полям состояния) —
@@ -107,7 +108,9 @@ function isItemActiveBase(item) {
       // считает module/rules/character.mjs (isActiveArmorMod).
       return !item.parent;
     }
-    case "psychicPower": return !!sys.isSustained;
+    // Поддерживается — или включена на срок после манифестации (core-6 п.1, rules/psy-duration.mjs).
+    case "psychicPower": return !!sys.isSustained
+      || psyTimedActive(item, { worldTime: globalThis.game?.time?.worldTime ?? 0, combat: globalThis.game?.combat ?? null });
     case "techPower": {
       if (sys.sustained || sys.miracleType === "passive") return true;
       // Славословие (X): по книге скомпилированное Славословие «считается как

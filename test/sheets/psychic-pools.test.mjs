@@ -1108,6 +1108,22 @@ describe("Психический Хор (core-5 п.8)", () => {
   });
 });
 
+describe("Срок психосилы без поддержания (core-6 п.1)", () => {
+  it("успех силы «Длительное (PR)» — метка срока на силе; провал прежний срок не трогает", async () => {
+    globalThis.game.time = { worldTime: 0 };
+    const p = power({ effect: "Тип: Длительное (PR)" });
+    p.setFlag = async (s, k, v) => { applyPath(p, `flags.${s}.${k}`, v); };
+    p.unsetFlag = async () => {};
+    p.effects = [];
+    const a = actor([p]);
+    await cast(a, p, opts(3, "normal"), [30, 20]);
+    expect(p.flags["warhammer-dbc"].psyTimed).toMatchObject({ unit: "worldTime", expiresAt: 18 });
+    expect(plain()).toContain("действует 3 Раунд");
+    await cast(a, p, opts(3, "normal"), [95, 20]);
+    expect(p.flags["warhammer-dbc"].psyTimed).toBeTruthy();
+  });
+});
+
 describe("Колдовство: не-Хаосит +1 Порчи за успешную манифестацию (core-5 п.9, стр. 293)", () => {
   it("лоялист — +1, Хаосит — нет, провал — нет", async () => {
     const loyal = actor([], { cor: 10 }); loyal.system.alignment = "loyal";

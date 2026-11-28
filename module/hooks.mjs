@@ -166,6 +166,7 @@ import { clearMercuryMarks } from "./combat/mercury-reaction.mjs";
 import { clearAdaptationBonuses } from "./combat/adaptation.mjs";
 import { clearEyeOfEnvyOnCombatEnd } from "./rules/eye-of-envy.mjs";
 import { clearExpiredTempGrants } from "./rules/temp-grant.mjs";
+import { clearExpiredPsyTimed } from "./combat/psychic-sustain.mjs";
 import { sweepMemoryThief } from "./apps/omophagea.mjs";
 import { sweepExpiredControl, releaseControlOnCombatEnd } from "./rules/actor-control.mjs";
 import { checkMimicWireSurgery, cutMimicWire, startMimicWireSurgery, confirmMimicWireExtraction, captureWithMimicWire } from "./apps/volunteer-actor.mjs";
@@ -5774,12 +5775,12 @@ function _attachFateContextMenu(message, html) {
     if (changed?.round === undefined) {
       if (changed?.turn === undefined) return;
       for (const combatant of combat.combatants ?? [])
-        if (combatant.actor) await clearExpiredTempGrants(combatant.actor, { worldTime: game.time.worldTime, combat });
+        if (combatant.actor) { await clearExpiredTempGrants(combatant.actor, { worldTime: game.time.worldTime, combat }); await clearExpiredPsyTimed(combatant.actor, { worldTime: game.time.worldTime, combat }); }
       return;
     }
     const drugTicked = new Set();
     for (const combatant of combat.combatants ?? []) {
-      if (combatant.actor) await clearExpiredTempGrants(combatant.actor, { worldTime: game.time.worldTime, combat });
+      if (combatant.actor) { await clearExpiredTempGrants(combatant.actor, { worldTime: game.time.worldTime, combat }); await clearExpiredPsyTimed(combatant.actor, { worldTime: game.time.worldTime, combat }); }
       // Око Вызова (wdbc-1rno): в бою срок меряется РАУНДАМИ — боевой Раунд
       // в этой системе игровое время не двигает (CONFIG.time.roundTime не
       // задан), и по одному worldTime срок в бою не истекал вовсе (wdbc-6dk).
@@ -5833,6 +5834,7 @@ function _attachFateContextMenu(message, html) {
       // живого хоста — тот же такт, что мононить/Cast Out of Death.
       await checkAbandonedHostDeath(actor, game.time.worldTime);
       await clearExpiredTempGrants(actor, { worldTime: game.time.worldTime, combat: game.combat });
+      await clearExpiredPsyTimed(actor, { worldTime: game.time.worldTime, combat: game.combat });
       // Инзорцизм (Sahara 586-w-b): призванный демон уходит в Варп через W.b суток.
       await processInsorcismExpiry(actor, game.time.worldTime);
       // Монозависимый (Sahara 582): ломка выросла — карточка-развилка ГМу (держится / уходит / умирает).

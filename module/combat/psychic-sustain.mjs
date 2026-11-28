@@ -13,6 +13,7 @@ import { syncItemEffectsDisabled } from "../apps/effects.mjs";
 import { WOUND_FREE_FLAG } from "../rules/wound-in-reality.mjs";
 import { itemHasName } from "../rules/predicates.mjs";
 import { leftSustainRange } from "../rules/psy-range.mjs";
+import { psyTimedActive, PSY_TIMED_FLAG } from "../rules/psy-duration.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -225,4 +226,24 @@ export async function dropSustainOutOfRange(casterActor, resolveTarget, measure)
     if (sustainOutOfRange(p, measure(casterActor, target))) out.push(p);
   }
   return dropWithCard(casterActor, out, "Цель вне дальности", "Цель покинула дальность поддержания");
+}
+
+// ── Срок психосилы без поддержания истёк (core-6 п.1, rules/psy-duration.mjs) ──
+
+/** Снять истёкшие сроки психосил актора и погасить их эффекты. ctx — { worldTime, combat }. */
+export async function clearExpiredPsyTimed(actor, ctx) {
+  const items = [...(actor?.items ?? [])].filter(i => i?.type === "psychicPower"
+    && i.flags?.[NS]?.[PSY_TIMED_FLAG] && !psyTimedActive(i, ctx));
+  const names = [];
+  for (const item of items) {
+    await item.unsetFlag(NS, PSY_TIMED_FLAG);
+    await syncItemEffectsDisabled(item);
+    names.push(item.name);
+  }
+  if (!names.length) return names;
+  const { postTestCard } = await import("../helpers/test-card.mjs");
+  const { esc } = await import("../helpers/utils.mjs");
+  await postTestCard(actor, { icon: "⌛", title: `Срок психосилы истёк — ${esc(actor.name)}`,
+    lines: [`<div class="roll-threshold">Эффект закончился: ${names.map(esc).join(", ")}.</div>`] }, { sound: false });
+  return names;
 }

@@ -3,6 +3,7 @@
 //  Псайкана и Силы навигатора. Функции принимают актора, а не лист.
 // ════════════════════════════════════════════════════════════════════════════
 
+import { psyDurationFor, psyTimedState, PSY_TIMED_FLAG } from "../../rules/psy-duration.mjs";
 import { phenFxFor, phenFxHtml, noManifestBlocks } from "../../combat/psy-phen-fx.mjs";
 import { CHOIR_FLAG, choirBonus, choirBlocksManifest } from "../../rules/psychic-choir.mjs";
 import { SACRIFICE_FLAG, sacrificeEprBonus, sacrificeIgnoresPhenomena } from "../../rules/sacrifice.mjs";
@@ -1309,6 +1310,16 @@ export async function executePsychotest(actor, item, opts) {
   // МОМЕНТА КАСТА (книга), а не по текущему тPR персонажа на момент того
   // позднего теста. item-rules.mjs (modCharBonus:"pr") читает это поле вместо
   // currentRating, если оно не null.
+  // Срок без поддержания (core-6 п.1): успешная манифестация силы со сроком включает её
+  // записи Конструктора на этот срок (apps/effects.mjs::isItemActive); провал прежний срок не трогает.
+  {
+    const dur = success ? psyDurationFor(sys, ePR) : null;
+    if (dur) {
+      await item.setFlag?.("warhammer-dbc", PSY_TIMED_FLAG, psyTimedState(dur, { worldTime: game.time?.worldTime ?? 0, combat: game.combat?.started ? game.combat : null }));
+      await syncItemEffectsDisabled(item);
+      talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;">Эффект действует ${dur.amount} ${{ round: "Раунд(ов)", minute: "мин.", hour: "ч." }[dur.unit] ?? dur.unit} без поддержания — снимется сам.</div>`);
+    }
+  }
   // Медитация (Путь или подпуть Рун Сигиллитов): поддерживаемая сила развеется при Оглушении
   // (книга стр. 289, combat/psychic-sustain.mjs::dropMeditationOnStun).
   const viaMeditation = opts.path === "meditation" || (opts.sigilliteSubs ?? []).includes("meditation");

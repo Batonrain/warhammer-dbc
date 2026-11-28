@@ -85,3 +85,30 @@ describe("выход цели из дальности поддержания", (
     expect(sustainOutOfRange(sp({ range: "Касание" }), 50)).toBe(false);
   });
 });
+
+// core-6 п.1: срок психосилы без поддержания — записи активны на срок, по истечении гаснут.
+import { clearExpiredPsyTimed } from "../../module/combat/psychic-sustain.mjs";
+import { isItemActive } from "../../module/apps/effects.mjs";
+describe("срок психосилы без поддержания", () => {
+  const timed = st => {
+    const flags = { "warhammer-dbc": { psyTimed: st } };
+    const it = { id: "t", name: "Сила", type: "psychicPower", flags, effects: [], system: { isSustained: false },
+      getFlag: (s, k) => flags[s]?.[k], unsetFlag: async (s, k) => { delete flags[s][k]; }, update: async () => {} };
+    return it;
+  };
+  it("isItemActive: активна, пока срок не вышел", () => {
+    globalThis.game.time = { worldTime: 100 };
+    globalThis.game.combat = null;
+    expect(isItemActive(timed({ unit: "worldTime", expiresAt: 130 }))).toBe(true);
+    expect(isItemActive(timed({ unit: "worldTime", expiresAt: 90 }))).toBe(false);
+    expect(isItemActive(timed(null))).toBe(false);
+  });
+  it("clearExpiredPsyTimed снимает только истёкшие и пишет карточку", async () => {
+    const done = timed({ unit: "worldTime", expiresAt: 90 }), live = timed({ unit: "worldTime", expiresAt: 500 });
+    live.name = "Живая";
+    const names = await clearExpiredPsyTimed({ name: "Псайкер", items: [done, live] }, { worldTime: 100, combat: null });
+    expect(names).toEqual(["Сила"]);
+    expect(done.flags["warhammer-dbc"].psyTimed).toBeUndefined();
+    expect(live.flags["warhammer-dbc"].psyTimed).toBeTruthy();
+  });
+});
