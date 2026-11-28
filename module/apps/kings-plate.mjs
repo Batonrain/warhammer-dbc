@@ -7,6 +7,9 @@
 // Магнитуду (Рой «уничтожается», токен на сцене ГМ убирает сам — см.
 // докстринг rules/kings-plate.mjs про то, почему не actor.delete()).
 
+import { kingsPlateTraitData, KINGS_PLATE_TRAIT_FLAG } from "../rules/kings-plate.mjs";
+import { replaceAblativeContribution } from "../rules/wounds.mjs";
+import { legacyEffectsToChanges } from "../constants/effect-keys.mjs";
 import { isKingsPlateItem, kingsPlateGrant, KINGS_PLATE_FLAG, kingsPlateShrinkToFit }
   from "../rules/kings-plate.mjs";
 import { esc } from "../helpers/utils.mjs";
@@ -58,6 +61,7 @@ export async function useKingsPlate(actor, item) {
     [`flags.${FLAG}.${KINGS_PLATE_FLAG}`]: result.contribution
   });
   await target.update({ "system.magnitude.value": 0 });
+  const plate = await grantKingsPlateTrait(actor);
 
   // Результат нажатия кнопки, а не тест: броска и Порога нет, звука тоже.
   await postTestCard(actor, {
@@ -65,9 +69,48 @@ export async function useKingsPlate(actor, item) {
     title: `King's Plate — поглощён «${esc(target.name)}»`,
     lines: [
       `<div class="roll-threshold">+${result.granted} аблативных Ран (Магнитуда Роя) → всего <b>${result.ablative}</b></div>`,
-      `<div class="roll-threshold" style="opacity:.8;">Не смоделировано: Natural Armour (Cor.b), +10 S/T, развитие лат за свободное действие — отыгрывать вручную. Рой уничтожен (Магнитуда обнулена) — уберите токен со сцены.</div>`
+      plate ? `<div class="roll-threshold">Латы: Natural Armour (${plate}) и +10 к S и T, пока латы не развеяны.</div>` : "",
+      `<div class="roll-threshold" style="opacity:.8;">Рой уничтожен (Магнитуда обнулена) — уберите токен со сцены.</div>`
     ]
   }, { sound: false });
+}
+
+/** Черта Лат на акторе (если уже выдана). */
+const plateTraitOf = actor => actor?.items?.find?.(i => i.type === "trait" && i.flags?.[FLAG]?.[KINGS_PLATE_TRAIT_FLAG]) ?? null;
+
+/**
+ * Выдать Черту Лат (Natural Armour (Cor.b) и +10 S/T), если её ещё нет:
+ * повторное поглощение Черту не дублирует. Возвращает рейтинг или 0.
+ */
+async function grantKingsPlateTrait(actor) {
+  const have = plateTraitOf(actor);
+  if (have) return Number(have.system?.rating) || 0;
+  const corB = Math.max(0, Math.floor((Number(actor.system?.corruption?.value) || 0) / 10));
+  const pack = game.packs?.get("warhammer-dbc.traits");
+  const doc = pack ? await pack.getDocument("bvO8S59a6fOSBXcK").catch(() => null) : null;
+  if (!doc) return 0;
+  const { rescaleTraitByRating } = await import("./mechanics.mjs");
+  const tmpl = doc.toObject();
+  rescaleTraitByRating(tmpl, corB);
+  tmpl.system = { ...(tmpl.system ?? {}), hasRating: true, rating: corB };
+  const plus = legacyEffectsToChanges({ charValueBonuses: [{ stat: "s", value: 10 }, { stat: "t", value: 10 }] });
+  await actor.createEmbeddedDocuments("Item", [kingsPlateTraitData(tmpl, corB, plus)]);
+  return corB;
+}
+
+/** «Развеять латы» (свободное действие): Черта Лат и аблатив от Роёв снимаются. */
+export async function dispelKingsPlate(actor) {
+  if (!actor) return;
+  const trait = plateTraitOf(actor);
+  if (trait) await actor.deleteEmbeddedDocuments("Item", [trait.id]);
+  const prev = Number(actor.getFlag(FLAG, KINGS_PLATE_FLAG)) || 0;
+  if (prev > 0) {
+    const r = replaceAblativeContribution(actor.system, prev, 0);
+    await actor.update({ "system.wounds.ablative": r.ablative, "system.wounds.ablativeMax": r.ablativeMax,
+      [`flags.${FLAG}.${KINGS_PLATE_FLAG}`]: r.contribution });
+  }
+  await postTestCard(actor, { icon: rollIcon("shield", "#7a9c3f"), title: "King's Plate — латы развеяны",
+    lines: ["<div class=\"roll-threshold\">Natural Armour, +10 S и T и аблативные Раны Лат сняты.</div>"] }, { sound: false });
 }
 
 /** Кнопка на листе предмета — пусто, если это не King's Plate или нет актора. */

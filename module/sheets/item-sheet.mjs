@@ -2308,6 +2308,12 @@ export class WarhammerItemSheet
       const actor = this.item.parent;
       if (actor) await useKingsPlate(actor, this.item);
     });
+    // «Развеять латы» (core-13 п.7) — кнопку .kings-plate-dispel-btn верстает UI.
+    on(".kings-plate-dispel-btn", "click", async ev => {
+      ev.preventDefault();
+      const actor = this.item.parent;
+      if (actor) await (await import("../apps/kings-plate.mjs")).dispelKingsPlate(actor);
+    });
 
     // ── Талант «Blood Shield»: убийство рукопашной демон-оружием (wdbc-173l) ─
     on(".blood-shield-kill-btn", "click", async ev => {

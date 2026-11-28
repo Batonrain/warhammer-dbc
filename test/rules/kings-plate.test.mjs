@@ -40,3 +40,17 @@ describe("kingsPlateShrinkToFit: доля не больше, чем реальн
     expect(kingsPlateShrinkToFit(system, 10)).toBeNull();
   });
 });
+
+// core-13 п.7: «…получает Трейт Natural Armour (Cor.b), +10 к S и T».
+import { kingsPlateTraitData, KINGS_PLATE_TRAIT_FLAG } from "../../module/rules/kings-plate.mjs";
+describe("Латы Короля: Черта", () => {
+  it("Natural Armour (Cor.b) с меткой и эффектом +10 S и T", () => {
+    const tmpl = { _id: "x", name: "Natural Armour / Естественная Броня (X)", type: "trait", system: { rating: 4 }, effects: [] };
+    const plus = [{ key: "system.characteristics.s.totalFx", type: "add", value: 10 }, { key: "system.characteristics.t.totalFx", type: "add", value: 10 }];
+    const d = kingsPlateTraitData(tmpl, 4, plus);
+    expect(d._id).toBeUndefined();
+    expect(d.name).toContain("Natural Armour (4)");
+    expect(d.flags["warhammer-dbc"][KINGS_PLATE_TRAIT_FLAG]).toBe(true);
+    expect(d.effects.at(-1).system.changes).toEqual(plus);
+  });
+});
