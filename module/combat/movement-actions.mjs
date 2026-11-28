@@ -1240,6 +1240,18 @@ export async function declareDuckAndCover(actor) {
 // ════════════════════════════════════════════════════════════════════════
 
 // ── Карабканье ──────────────────────────────────────────────────────────
+/**
+ * Модификаторы только области «Карабканье» — и галочки, и «сами» (modAuto:
+ * Альпинистская Разгрузка +30, QA core-4). Общие модификаторы Athletics сюда
+ * не входят: их кладёт сбор теста в _resolveClimb, иначе задвоились бы.
+ */
+export function climbOnlyMods(actor) {
+  const base = collectTestMods(actor, { kind: "skill", skill: "athletics", char: "s" }).list;
+  const r = resolveTest({ actor, kind: "skill", skill: "athletics", char: "s", climbing: true });
+  return [...r.autoMods, ...r.mods.filter(m => !m.askOnly)]
+    .filter(m => !base.some(b => b.label === m.label && Number(b.value) === Number(m.value)));
+}
+
 export function showClimbDialog(actor) {
   if (!actor) return;
   const ath  = skillTotal(actor, "athletics");
@@ -1250,7 +1262,7 @@ export function showClimbDialog(actor) {
   // жмёт "Тест!", а не отдельная галочка: тот же неопросный приём, что и у
   // Усталости в этом же диалоге ниже (не общий диалог Навыка с чекбоксами).
   // Предзаполнено в «Доп. мод», редактируемо — источник виден подписью.
-  const climbMods  = resolveTest({ actor, kind: "skill", skill: "athletics", climbing: true }).mods;
+  const climbMods  = climbOnlyMods(actor);
   const climbBonus = climbMods.reduce((sum, m) => sum + (Number(m.value) || 0), 0);
   const climbNote  = climbMods.length
     ? `<div style="font-size:0.82em;color:#8fd0ff;">${climbMods.map(m => `${sgn(m.value)} ${esc(m.label)}`).join(", ")}</div>`

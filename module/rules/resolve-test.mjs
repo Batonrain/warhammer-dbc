@@ -164,7 +164,8 @@ export function effectAppliesTo(target, ctx) {
   }
   if (ctx.asRecipient) return false;
 
-  if (scope === "all" || scope === "") return true;
+  // Инициатива — бросок, не тест: «на все тесты» её не трогает (QA core-4, Потрошитель).
+  if (scope === "all" || scope === "") return ctx.kind !== "initiative";
   if (scope === "initiative") return ctx.kind === "initiative";
   // Нестабильность — свой вид теста, а не тест Воли: демон бросает его по W, но
   // «+10 к тестам Воли» и «+Inf на Нестабильность» — разные правила книги.

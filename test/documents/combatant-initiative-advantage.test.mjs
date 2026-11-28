@@ -108,3 +108,25 @@ describe("WarhammerCombatant.getInitiativeRoll (wdbc-0tzr)", () => {
     expect(roll.total).toBe(9);
   });
 });
+
+// QA core-4 п.2 (Потрошитель): модификатор теста с областью «Инициатива»
+// доходит до броска трекера; «любой тест» Инициативу не трогает — это не тест.
+describe("WarhammerCombatant.getInitiativeRoll: модификаторы Инициативы (core-4)", () => {
+  const withMods = entries => {
+    const item = { id: "t", name: "Потрошитель", type: "talent",
+      flags: { "warhammer-dbc": { mechanics: [{ id: "g", operator: "AND", entries }] } } };
+    const actor = { items: Object.assign([item], { contents: [item] }), system: {}, getRollData: () => ({}) };
+    const c = Object.create(WarhammerCombatant.prototype);
+    Object.defineProperty(c, "actor", { value: actor });
+    c._getInitiativeFormula = () => "1d10 + @initiative + @initiativeMod";
+    return c;
+  };
+  it("+10 к Инициативе — в формуле", () => {
+    const c = withMods([{ id: "e", kind: "testMod", modScope: "initiative", modValueMode: "flat", value: 10, label: "Потрошитель" }]);
+    expect(c.getInitiativeRoll().formula).toMatch(/\+ 10$/);
+  });
+  it("+10 «любой тест» — не в Инициативе", () => {
+    const c = withMods([{ id: "e", kind: "testMod", modScope: "all", modValueMode: "flat", value: 10, label: "все" }]);
+    expect(c.getInitiativeRoll().formula).toBe("1d10 + @initiative + @initiativeMod");
+  });
+});
