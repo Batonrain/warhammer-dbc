@@ -306,6 +306,11 @@ export const CAPABILITIES = {
     reader: "module/combat/dread-wail.mjs — applyDreadWailWave(), фильтр целей в радиусе"
   },
   // ── Иммунитет к физическим мутациям (wdbc-gzuf) ──────────────────────────
+  "mutation.darkSoulFear": {
+    label: "Тёмная Душа: рейтинг Страха 1 или +1 к имеющемуся, до максимума 4 (после всех источников Страха; Страх выше 4 не снижает)",
+    source: "Мутация «Тёмная Душа» (Core, таблица мутаций 28–29)",
+    reader: "module/documents/actor.mjs::prepareData → module/rules/fear-bonus.mjs::fearWithBonus (core-10 п.9)"
+  },
   "mutation.physicalImmune": {
     label: "Не получает физических мутаций (таблица «Общие мутации» недоступна; Дары Богов — доступны)",
     source: "Раса: Серый Человек (Oteshii)",

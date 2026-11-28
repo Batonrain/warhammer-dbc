@@ -8,10 +8,20 @@ import { prepareFormationDerived } from "../rules/formation.mjs";
 import { prepareSquadDerived } from "../rules/squad.mjs";
 import { prepareCharacterDerived } from "../rules/character.mjs";
 import { withRulesCache } from "../rules/collect.mjs";
+import { hasRuleFlag } from "../rules/flags.mjs";
+import { DARK_SOUL_FEAR_KEY, fearWithBonus, itemsCarryCapability } from "../rules/fear-bonus.mjs";
 import { lostSinceFirstAidAfter } from "../rules/wounds.mjs";
 
 export class WarhammerActor extends Actor {
-  prepareData() { super.prepareData(); }
+  prepareData() {
+    super.prepareData();
+    // Тёмная Душа (core-10 п.9): +1 к Страху до 4 — после ВСЕХ источников Страха,
+    // включая финальные эффекты upgrade (rules/fear-bonus.mjs).
+    // Сбор правил — только если Возможность вообще лежит на предметах: prepareData зовётся часто.
+    if (this.system?.fearRating !== undefined && itemsCarryCapability(this.items, DARK_SOUL_FEAR_KEY)
+        && hasRuleFlag(this, DARK_SOUL_FEAR_KEY))
+      this.system.fearRating = fearWithBonus(this.system.fearRating, 1);
+  }
 
   /**
    * Круглый токен из портрета. Foundry рисует токен кольцом: картинка
