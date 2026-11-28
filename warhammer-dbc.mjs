@@ -186,6 +186,7 @@ import { migrateValourOwn } from "./module/migrations/valour-own.mjs";
 import { migrateNoosphereConnect } from "./module/migrations/noosphere-connect.mjs";
 import { migrateLegacyDynamicBonus } from "./module/migrations/legacy-dynamic-bonus.mjs";
 import { migrateRitualFailureKind } from "./module/migrations/ritual-failure-kind.mjs";
+import { initTraitRatingRescale } from "./module/rules/trait-rating-rescale.mjs";
 import { isNoosphereConnector, hasNoosphereConnector } from "./module/rules/noosphere.mjs";
 import { migrateWarpGiftedRating } from "./module/migrations/warp-gifted-rating.mjs";
 import { migrateStrangeTechniqueEffect } from "./module/migrations/strange-technique-effect.mjs";
@@ -1871,6 +1872,8 @@ Hooks.once("init", () => initSqueezeHooks());
 // BONE-Head (Огрин): вышел из поля Haywire — сбой импланта и Ступор от поля снимаются сами.
 Hooks.once("init", () => initBoneHeadHooks());
 Hooks.once("init", () => initWarpsmithHooks());
+// core-12 п.3: смена рейтинга выданной Черты «(X)» двигает её эффекты (rules/trait-rating-rescale.mjs).
+Hooks.once("init", () => initTraitRatingRescale());
 Hooks.once("init", () => initOverwatchHooks());
 // Огневая Точка (Хавок): сдвиг токена / Повален гасят точку (combat/fire-point.mjs).
 Hooks.once("init", () => initFirePointHooks());
