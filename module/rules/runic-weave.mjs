@@ -135,3 +135,16 @@ export function reaperTriggers(damage, targetMaxWounds) {
 // hooks.mjs::_applyWeaponPropEffect. «Должна быть нанесена на броню или
 // одежду со шлемом или капюшоном» — подсказка при нанесении, кодом не проверяется.
 export const SIP_OF_REALITY_KEY = "runicWeave.sipOfReality";
+
+// ── Корона Шипов (стр. 434, core-9) ──────────────────────────────────────────
+// «1d10 непоглощаемого X Dmg в голову любому противнику, что пытался
+// воздействовать на персонажа психосилой… что позволяет встречный тест на W,
+// и проиграл». Срабатывает в сравнении встречного теста Сопротивления
+// психосиле (sheets/actor-sheet.mjs::_maybePostOpposedComparison).
+export const CROWN_OF_THORNS_KEY = "runicWeave.crownOfThorns";
+export const CROWN_OF_THORNS_DAMAGE = "1d10";
+
+/** Корона Шипов срабатывает: психическая атака, встречный тест на W, носитель победил. */
+export function crownOfThornsTriggers({ psychic, charKey, winner }) {
+  return !!psychic && charKey === "wp" && winner === "theirs";
+}

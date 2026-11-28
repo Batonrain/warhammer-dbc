@@ -255,7 +255,7 @@ export function diceModeHtml({ preset = "normal" } = {}) {
  *   theirsName:string, theirs:{threshold:number,roll:number},
  *   result:{winner:"mine"|"theirs"|null, margin:number}}} p
  */
-export function opposedComparisonHtml({ label, mineName, mine, theirsName, theirs, result, theirsNote = "" }) {
+export function opposedComparisonHtml({ label, mineName, mine, theirsName, theirs, result, theirsNote = "", afterNote = "" }) {
   const winnerName = result.winner === "mine" ? mineName : result.winner === "theirs" ? theirsName : null;
   // unnaturalTieBreak (стр. 26, wdbc-y9i8): margin здесь уже посчитан
   // resolveOpposed по правилу тай-брейка — только называем причину игрокам,
@@ -271,6 +271,7 @@ export function opposedComparisonHtml({ label, mineName, mine, theirsName, their
       <div class="roll-threshold">${esc(theirsName)}: Порог <b>${theirs.threshold}</b>, бросок <b>${theirs.roll ?? "—"}</b></div>
       ${theirsNote}
       <div class="roll-outcome">${winnerHtml}</div>
+      ${afterNote}
     </div>`;
 }
 

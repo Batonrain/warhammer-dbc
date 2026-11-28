@@ -3295,10 +3295,14 @@ export class WarhammerCharacterSheet
         game.time?.worldTime ?? 0, cap);
       await this.actor.setFlag("warhammer-dbc", PERSONAL_ADAPTATION_FLAG, nextList);
     }
+    // Корона Шипов (руническая вязь, core-9): псайкер проиграл встречный W носителю — 1d10 X в голову.
+    const { crownOfThornsRetaliation } = await import("../combat/runic-weaves.mjs");
+    const crownLine = await crownOfThornsRetaliation(this.actor, initiatorActor,
+      { psychic: !!opposedRequest.psychic, charKey, winner: result.winner });
     const content = opposedComparisonHtml({
       label, mineName: opposedRequest.initiatorName, mine: opposedRequest.initiatorSide,
       theirsName: this.actor.name, theirs: { threshold: theirsEff, roll: rv }, result,
-      theirsNote: personalAdaptationLine
+      theirsNote: personalAdaptationLine, afterNote: crownLine
     });
     // Не карточка теста, а готовое сравнение двух уже сделанных бросков
     // (своя разметка в rules/test-kind-widget.mjs) — и намеренно мимо режима

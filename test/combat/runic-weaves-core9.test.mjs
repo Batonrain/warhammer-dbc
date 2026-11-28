@@ -59,3 +59,42 @@ describe("Глоток Реальности: провал против Hallucino
     expect(captured.chat.at(-1).content).not.toContain("Глоток Реальности");
   });
 });
+
+const { crownOfThornsRetaliation } = await import("../../module/combat/runic-weaves.mjs");
+const { checkTargetWrite } = await import("../../module/combat/gm-relay.mjs");
+
+describe("Корона Шипов: псайкер проиграл встречный W носителю — 1d10 X в голову", () => {
+  const caster = () => {
+    const system = { wounds: { value: 12, max: 12, critical: 0 } };
+    return { uuid: "Actor.psy", name: "Псайкер", system, getFlag: () => undefined,
+      update: async ch => { captured.updates.push(ch); if ("system.wounds.value" in ch) system.wounds.value = ch["system.wounds.value"]; } };
+  };
+  const wearer = items => ({ uuid: "Actor.w", name: "Носитель", type: "character", system: {}, items });
+  const crown = weaveWith("runicWeave.crownOfThorns");
+
+  it("носитель победил встречный W против психосилы — урон псайкеру", async () => {
+    const c = caster();
+    captured.dice = [7];
+    const line = await crownOfThornsRetaliation(wearer([crown]), c, { psychic: true, charKey: "wp", winner: "theirs" });
+    expect(line).toContain("Корона Шипов");
+    expect(c.system.wounds.value).toBe(5);
+  });
+  it("не срабатывает: псайкер победил, тест не на W, не психосила, нет вязи", async () => {
+    for (const [items, ctx] of [
+      [[crown], { psychic: true, charKey: "wp", winner: "mine" }],
+      [[crown], { psychic: true, charKey: "t", winner: "theirs" }],
+      [[crown], { psychic: false, charKey: "wp", winner: "theirs" }],
+      [[], { psychic: true, charKey: "wp", winner: "theirs" }]
+    ]) {
+      const c = caster();
+      expect(await crownOfThornsRetaliation(wearer(items), c, ctx)).toBe("");
+      expect(c.system.wounds.value).toBe(12);
+    }
+  });
+  it("ГМ пропускает запись только от носителя вязи и в пределах 1…10", () => {
+    const ok = { initiatorOwned: true, initiator: wearer([crown]) };
+    expect(checkTargetWrite({ kind: "crownOfThorns", amount: 7 }, ok).ok).toBe(true);
+    expect(checkTargetWrite({ kind: "crownOfThorns", amount: 11 }, ok).ok).toBe(false);
+    expect(checkTargetWrite({ kind: "crownOfThorns", amount: 7 }, { initiatorOwned: true, initiator: wearer([]) }).ok).toBe(false);
+  });
+});

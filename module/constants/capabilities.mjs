@@ -7898,9 +7898,9 @@ export const CAPABILITIES = {
     reader: ""
   },
   "runicWeave.crownOfThorns": {
-    label: "1d10 непогл. X Dmg в голову атакующему психосилой/демонич. даром/одержимостью при проигрыше встречного W — встречный W-тест против атаки психосилой не оформлен переиспользуемой функцией, не автоматизировано",
+    label: "1d10 непоглощаемого X Dmg в голову псайкеру, проигравшему носителю встречный тест Сопротивления на W — само, в карточке сравнения. ЧАСТИЧНО: демонический дар и одержимость встречным тестом не моделируются — их урон Мастер наносит руками. «Шлем или капюшон» — подсказка при нанесении",
     source: "Руническая Вязь «Корона Шипов» (Core, стр. 434)",
-    reader: ""
+    reader: "module/combat/runic-weaves.mjs::crownOfThornsRetaliation ← module/sheets/actor-sheet.mjs::_maybePostOpposedComparison (opposedRequest.psychic из hooks.mjs genericTest); запись в псайкера — gm-relay op crownOfThorns (core-9)"
   },
   "runicWeave.labyrinthOfCracks": {
     label: "Аннулирует Феномен/Прорыв ценой психического урона и призыва враждебного демона; выгорает после 9 применений — таблица Феноменов (psyker-tables.mjs) не имеет исхода «аннулирован», не автоматизировано",

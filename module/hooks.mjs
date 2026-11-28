@@ -373,7 +373,8 @@ export function registerHooks() {
             casterUuid, psychicIndirect, opposedSide, casterName } = payload;
     // Сопротивление психосиле — встречный тест против Успехов псайкера (core-5 п.1).
     const opposedRequest = opposedSide
-      ? { initiatorName: casterName || "Псайкер", initiatorUuid: casterUuid || "", initiatorSide: opposedSide, safe: false }
+      ? { initiatorName: casterName || "Псайкер", initiatorUuid: casterUuid || "", initiatorSide: opposedSide, safe: false,
+          psychic: !!psychicThreat }
       : null;
     // Контекст Сопротивления психосиле (rules/resolve-test.mjs, область psychicThreat).
     // Кастер едет как ctx.targetActor — «против кого» этот тест: иначе диалог

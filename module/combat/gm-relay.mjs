@@ -47,6 +47,8 @@
 //    • soulBondLink / soulBondShare / soulBondDeathLoss — Связывание Души (combat/soul-binding.mjs): метка связи
 //      цели (инициатор уже записал её у себя), доля урона Выжигания/Варп-Оружия партнёру (1…200), потеря 2d10 W
 //      Ритуалистом при смерти цели (инициатор — мёртвая цель). Цель и инициатор обязаны быть связаны.
+//    • crownOfThorns — Корона Шипов (руническая вязь, core-9): 1…10 непоглощаемого урона псайкеру, проигравшему
+//      встречный W носителю; нужна вязь у инициатора.
 //    • voltagheistChapel — Вольтагейст Капелла (core-7 п.6): щит-купол союзнику; без полезной нагрузки,
 //      рейтинг и срок считает ГМ по жрецу (combat/voltagheist.mjs::placeChapelShield). Нужны Капелла у
 //      инициатора и Вольтагейст Щит в Процессах.
@@ -242,6 +244,13 @@ export function checkTargetWrite(op, ctx = {}) {
       || (op.kind !== "soulBondLink" && soulBondPartners(ctx.target).includes(iu)));
     if (!linked) return { ok: false, reason: "цель не связана душой с инициатором" };
     if (op.kind === "soulBondDeathLoss" && !ctx.initiator?.getFlag?.(NS, "deceased")) return { ok: false, reason: "связанная цель не мертва" };
+    return { ok: true };
+  }
+  // Корона Шипов (руническая вязь, core-9): 1d10 непоглощаемого урона псайкеру, проигравшему носителю встречный W.
+  if (op.kind === "crownOfThorns") {
+    if (Object.keys(op).some(k => k !== "kind" && k !== "amount")) return { ok: false, reason: "crownOfThorns: лишние поля" };
+    if (!Number.isInteger(op.amount) || op.amount < 1 || op.amount > 10) return { ok: false, reason: "crownOfThorns: урон вне 1…10" };
+    if (!hasRuleFlag(ctx.initiator, "runicWeave.crownOfThorns")) return { ok: false, reason: "у инициатора нет Короны Шипов" };
     return { ok: true };
   }
   if (op.kind === "singForMeDamage") {
@@ -540,6 +549,10 @@ async function _performTargetWrite(target, op, initiator) {
   if (op.kind === "livingBannerBoon") {
     const { changeActorInfamy } = await import("../apps/infamy-points.mjs");
     return changeActorInfamy(target, 1);
+  }
+  if (op.kind === "crownOfThorns") {
+    const { applyWoundLoss } = await import("../rules/wounds.mjs");
+    return applyWoundLoss(target, Number(op.amount));
   }
   if (op.kind === "pariahTouch") {
     const { applyWoundLoss } = await import("../rules/wounds.mjs");
