@@ -10,7 +10,12 @@
     "discipline": "revenant",
     "subtype": "Воля Феникса",
     "powerType": "change",
-    "extraTypes": [],
+    "extraTypes": [
+      {
+        "type": "touch",
+        "x": 0
+      }
+    ],
     "shootSubtype": "",
     "prRequired": 4,
     "requirement": "PR 4, Second Chance",

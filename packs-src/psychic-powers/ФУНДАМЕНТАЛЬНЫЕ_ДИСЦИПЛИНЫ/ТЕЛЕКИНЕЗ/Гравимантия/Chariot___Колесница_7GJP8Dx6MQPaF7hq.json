@@ -10,7 +10,12 @@
     "discipline": "telekinesis",
     "subtype": "Гравимантия",
     "powerType": "change",
-    "extraTypes": [],
+    "extraTypes": [
+      {
+        "type": "touch",
+        "x": 0
+      }
+    ],
     "shootSubtype": "",
     "prRequired": 4,
     "testChar": "wp",

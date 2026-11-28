@@ -10,7 +10,12 @@
     "discipline": "pyromancy",
     "subtype": "Пламя клинка",
     "powerType": "attack",
-    "extraTypes": [],
+    "extraTypes": [
+      {
+        "type": "touch",
+        "x": 0
+      }
+    ],
     "shootSubtype": "",
     "prRequired": 5,
     "testChar": "wp",

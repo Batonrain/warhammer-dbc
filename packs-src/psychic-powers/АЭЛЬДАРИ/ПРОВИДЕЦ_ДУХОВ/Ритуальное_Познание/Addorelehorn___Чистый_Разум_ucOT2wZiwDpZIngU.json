@@ -10,7 +10,12 @@
     "discipline": "spiritSeer",
     "subtype": "Ритуальное Познание",
     "powerType": "change",
-    "extraTypes": [],
+    "extraTypes": [
+      {
+        "type": "touch",
+        "x": 0
+      }
+    ],
     "shootSubtype": "",
     "prRequired": 3,
     "requirement": "PR 3, Leramtainn",
