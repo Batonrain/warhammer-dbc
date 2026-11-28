@@ -10,9 +10,9 @@
     "subtype": "Моравек",
     "miracleType": "anima",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Repository of Moravec",
     "cost": 150,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 2,
     "energyCost": 0,
     "sustainCost": 1,
@@ -33,7 +33,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Моравек», стр. 391)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Моравек», стр. 391)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "d0NSZ8QYEGWNWB51",
   "effects": [],
@@ -44,7 +50,35 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "yVpt7NrOLsGzmiLh",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "zn95DnbSMPKFns6J",
+              "kind": "reqSkill",
+              "skillScope": "group",
+              "skillKey": "forbiddenLore",
+              "specKey": "warp",
+              "specialty": "Варп",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

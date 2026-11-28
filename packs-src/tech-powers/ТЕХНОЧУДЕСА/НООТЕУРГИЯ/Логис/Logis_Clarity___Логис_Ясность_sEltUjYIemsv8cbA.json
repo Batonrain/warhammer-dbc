@@ -8,11 +8,11 @@
     "notes": "Не смоделировано: тип «imperative» — активируется разово/по условию, не держится через system.sustained; testMod на этом предмете гейтился бы isItemActive так же, как sustained-техночудеса, и никогда не считался бы активным для этого типа (module/apps/effects.mjs). Императив/Компенсатор/Манипула/Славословие/Анима/Доктрина — во всей категории.",
     "discipline": "nootheurgy",
     "subtype": "Логис",
-    "miracleType": "imperative",
+    "miracleType": "",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Logis Engine",
     "cost": 600,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 2,
     "energyCost": 0,
     "sustainCost": 0,
@@ -32,7 +32,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Логис», стр. 386)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Логис», стр. 386)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "sEltUjYIemsv8cbA",
   "effects": [],
@@ -43,7 +49,87 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "qxfBJOCk3OcgIVuG",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "cOgLQIEsguhZzXZH",
+              "kind": "reqStat",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "int",
+              "statThreshold": "50"
+            }
+          ]
+        },
+        {
+          "id": "FZqpXCASOlZrBsdE",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "IhktQy09jmlugM9v",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "logic",
+              "specKey": "",
+              "specialty": "",
+              "rank": "veteran",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "e26EIejd7SZkg4Q6",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "OxmCNsauKnQBr4y9",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Logis Routine / Логис Рутина",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

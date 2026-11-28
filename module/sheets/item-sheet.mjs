@@ -86,7 +86,8 @@ import { summarizeEffectChanges, expectedPhase }     from "../constants/effect-k
 import { createBlankEffect } from "../apps/effects.mjs";
 import { getItemMechanics, blankMechGroup, blankMechEntry, buildMechanicsTabHtml,
          saveItemMechanics, findMechGroup, findMechEntry, runMechScriptEntry,
-         getItemRequirements, blankReqGroup, blankReqEntry, buildRequirementsHtml } from "../apps/mechanics.mjs";
+         getItemRequirements, blankReqGroup, blankReqEntry, buildRequirementsHtml,
+         REQ_SOURCE_KINDS } from "../apps/mechanics.mjs";
 import { specOptions }                               from "../constants/skill-specializations.mjs";
 import { buildEliteReqHtml, activateEliteReqListeners } from "../apps/elite-req-builder.mjs";
 import { RITUAL_ITEM_TYPES, RITUAL_TYPES }            from "../constants/rituals.mjs";
@@ -917,10 +918,10 @@ export class WarhammerItemSheet
     const entry = arr.find(g => g.id === groupId)?.entries?.find(e => e.id === entryId);
     if (!entry) return;
 
-    const want = entry.kind === "reqTalent" ? "talent"
-      : entry.kind === "reqPower" ? "psychicPower" : "trait";
+    const kind = REQ_SOURCE_KINDS[entry.kind] ?? REQ_SOURCE_KINDS.reqTrait;
+    const want = kind.type;
     if (src.type !== want) {
-      const need = want === "talent" ? "Талант" : want === "psychicPower" ? "Психосилу" : "Черту";
+      const need = kind.acc;
       return ui.notifications.warn(
         `Сюда нужно перетащить ${need}, а перетащено: ${ITEM_TYPES[src.type] || src.type}.`);
     }
@@ -1551,6 +1552,9 @@ export class WarhammerItemSheet
     // ── Психосилы / Техночудеса: доп. типы, навык, бонус характеристики ──────────
     if (this.item.type === "psychicPower" || this.item.type === "techPower") {
       const isTech  = this.item.type === "techPower";
+      // Требования изучения Техночуда (core-7 п.5) — тот же редактор, что у
+      // Таланта и Ритуала; проверяет их перенос на лист (rules/tech-learn.mjs).
+      if (isTech) context.techReqHtml = buildRequirementsHtml(this.item, "req", context.isGM);
       const TYPES   = isTech ? TECH_MIRACLE_TYPES : PSY_POWER_TYPES;
       const primary = isTech ? context.system.miracleType : context.system.powerType;
       const active  = context.system.extraTypes || [];

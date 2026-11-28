@@ -9,8 +9,13 @@
     "discipline": "motivotheurgy",
     "subtype": "Феррик",
     "miracleType": "compensator",
-    "extraTypes": [],
-    "iron": "",
+    "extraTypes": [
+      {
+        "type": "slavoslovie",
+        "x": 1
+      }
+    ],
+    "iron": "Ferric Lure Implants",
     "cost": 500,
     "rating": 1,
     "cognitionCost": 3,
@@ -32,7 +37,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Феррик», стр. 373)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Феррик», стр. 373)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": true
   },
   "_id": "9JCz4s2tjn6MOOZV",
   "effects": [],
@@ -43,7 +54,35 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "UBY7jYGHD08IA5So",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "ZTtrar2b9BqaIXr6",
+              "kind": "reqSkill",
+              "skillScope": "group",
+              "skillKey": "forbiddenLore",
+              "specKey": "mechanicum",
+              "specialty": "Механикум",
+              "rank": "veteran",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

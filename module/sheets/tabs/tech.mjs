@@ -47,6 +47,7 @@ import { hasApocryphaCoil, hasCloudCognition, hasMotiveEucharist, planCoilTransf
   from "../../rules/technomystic-resources.mjs";
 import { coilsTechBonus } from "../../rules/electropriest.mjs";
 import { techPowerPenetration } from "../../rules/tech-power-pen.mjs";
+import { techRating, techPropRatings } from "../../rules/tech-miracle-data.mjs";
 import { voltaicConfluenceReroll } from "../../combat/electropriest.mjs";
 import { corruptedNoosphereLord, corruptedNoosphereDrain, CORRUPTED_NOOSPHERE_PROCESS } from "../../combat/lord-discordant.mjs";
 
@@ -110,6 +111,27 @@ async function offerFastCompile(actor, item, x) {
   return false;
 }
 
+/** Выбор X для цены «X ⚙» (1…свободная Когниция). null — отказ. */
+async function askTechX(actor, item, free) {
+  if (free < 1) {
+    ui.notifications.warn(`«${item.name}»: цена X ⚙, а свободной Когниции нет.`);
+    return null;
+  }
+  const def = Math.min(free, Math.max(1, Number(item.system.xValue) || 1));
+  const raw = await foundry.applications.api.DialogV2.wait({
+    window: { title: `${item.name}: цена X ⚙` },
+    content: `<p>Сколько ${techIcon("cognition")} вложить в «${esc(item.name)}»? Свободно: <b>${free}</b>.</p>
+      <label>X: <input type="number" name="x" value="${def}" min="1" max="${free}" autofocus/></label>`,
+    buttons: [
+      { action: "go", label: "Активировать", default: true, callback: (_ev, button) => button.form.querySelector('[name="x"]')?.value },
+      { action: "cancel", label: "Отмена", callback: () => null }
+    ],
+    rejectClose: false
+  });
+  if (raw === null || raw === undefined || raw === "cancel") return null;
+  return Math.max(1, Math.min(free, parseInt(raw) || 1));
+}
+
 /** Активация Техночуда: Когниция + Энергия + тест Tech-Use (Ментальное) + урон. */
 export async function activateTechMiracle(actor, item) {
   const sys      = item.system;
@@ -136,6 +158,16 @@ export async function activateTechMiracle(actor, item) {
   if (actor.system.conditions?.mimicWireBlocksPowers) {
     ui.notifications.warn(`«${item.name}»: мононить блокирует техночудеса.`);
     return;
+  }
+
+  // Цена «X ⚙» (core-7 п.1): X выбирает техножрец при активации; выбор
+  // хранится в xValue — им же платится Процесс «X ⚙» (processCostOf).
+  if (sys.costX) {
+    const free = Math.max(0, (cog.value || 0) - cogCost);
+    const x = await askTechX(actor, item, free);
+    if (x == null) return;
+    cogCost += x * (noosphereLord ? 2 : 1);
+    if (x !== Number(sys.xValue)) await item.update({ "system.xValue": x });
   }
 
   if (cogCost > (cog.value || 0)) {
@@ -343,20 +375,23 @@ export async function activateTechMiracle(actor, item) {
   // Свойства атаки Техночуда — тот же движок, что у оружия и психосил (стр.
   // 166-170): раньше поля для них не было вовсе, и Экстремальный урон/Рвущее/
   // Проверенное для техночудес не считались — только текстом в «Эффекте».
-  const atkProps = resolveWeaponPropsList(sys.weaponProps);
+  // Качество Железа модифицирует I.b в формулах эффектов/дальности (best +1, poor −1).
+  let chars = actor.system.characteristics;
+  if ((ironIbDelta || malagra.ib || malagra.i) && chars?.int) {
+    chars = foundry.utils.deepClone(chars);
+    chars.int.bonus = (chars.int.bonus || 0) + ironIbDelta + malagra.ib;
+    chars.int.total = (chars.int.total || 0) + malagra.i;
+  }
+  // X основного типа — числом или формулой профиля («Императив (I.b×2)»).
+  const xRating = techRating(actor, item, chars);
+  // Рейтинги свойств — формулами книги («Blast (I.b)», «Arc (7/1d10+½I.b)»): rules/tech-miracle-data.mjs.
+  const atkProps = resolveWeaponPropsList(techPropRatings(sys.weaponProps, { actor, chars, x: xRating }));
   const wp       = aggregateAuto(atkProps);
 
   // Урон (если задан и активация удалась)
   let dmgSection = "";
   if (success && sys.damage) {
-    // Качество Железа модифицирует I.b в формулах эффектов/дальности (best +1, poor −1).
-    let chars = actor.system.characteristics;
-    if ((ironIbDelta || malagra.ib || malagra.i) && chars?.int) {
-      chars = foundry.utils.deepClone(chars);
-      chars.int.bonus = (chars.int.bonus || 0) + ironIbDelta + malagra.ib;
-      chars.int.total = (chars.int.total || 0) + malagra.i;
-    }
-    const baseF = resolveCharFormula(String(sys.damage).replace(/\bX\b/gi, sys.rating || 0), chars, actor.system.corruptionBonus ?? 0) + (coilsTech.dmg ? ` + ${coilsTech.dmg}` : "");
+    const baseF = resolveCharFormula(String(sys.damage).replace(/\bX\b/gi, xRating), chars, actor.system.corruptionBonus ?? 0) + (coilsTech.dmg ? ` + ${coilsTech.dmg}` : "");
     const f = applyDamageDiceMods(malagra.extraDice ? `${baseF} + ${malagra.extraDice}` : baseF, wp);
     try {
       let dmgRoll = await new Roll(f).evaluate();

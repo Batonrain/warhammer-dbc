@@ -10,12 +10,12 @@
     "subtype": "Феррик",
     "miracleType": "compensator",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Ferric Lure Implants",
     "cost": 600,
     "rating": 0,
     "cognitionCost": 2,
     "energyCost": 1,
-    "sustainCost": 0,
+    "sustainCost": 0.5,
     "sustainAction": "free",
     "testSkill": "techUse",
     "testMod": 0,
@@ -37,7 +37,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Феррик», стр. 373)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Феррик», стр. 373)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": true
   },
   "_id": "rM9gnn1k1fBihktc",
   "effects": [],
@@ -48,7 +54,87 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "MXNc9UgIYlzXC8dN",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "MUMa9KCYoOdVT750",
+              "kind": "reqStat",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "int",
+              "statThreshold": "50"
+            }
+          ]
+        },
+        {
+          "id": "dejNQI6VOeL6xWWL",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "9vugaYwvEaujaL3z",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "techUse",
+              "specKey": "",
+              "specialty": "",
+              "rank": "veteran",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "HBBnwzPHEvcXrxRZ",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "VvOkSNW9NfPB2JEL",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Ferric Chains / Феррические Цепи",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

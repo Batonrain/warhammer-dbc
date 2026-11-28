@@ -10,12 +10,12 @@
     "subtype": "Нумерика",
     "miracleType": "doctrine",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Hasta Numerica",
     "cost": 500,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 2,
     "energyCost": 0,
-    "sustainCost": 0,
+    "sustainCost": 1,
     "sustainAction": "free",
     "testSkill": "techUse",
     "testMod": 0,
@@ -32,7 +32,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Нумерика», стр. 385)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Нумерика», стр. 385)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "Wra1S8EPOcutVgy3",
   "effects": [],
@@ -43,7 +49,61 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "DEtwzkwDeCYiEtax",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "RZnMLMs91b0BlG50",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "techUse",
+              "specKey": "",
+              "specialty": "",
+              "rank": "trained",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "vldup1NEj5tqd61E",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "egVvOoM4zQt9gqIG",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Numerica Curse / Нумерика Проклятье",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

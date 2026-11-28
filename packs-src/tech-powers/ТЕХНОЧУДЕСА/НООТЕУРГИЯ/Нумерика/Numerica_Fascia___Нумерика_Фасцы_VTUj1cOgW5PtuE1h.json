@@ -8,11 +8,11 @@
     "notes": "Не смоделировано: тип «imperative» — активируется разово/по условию, не держится через system.sustained; testMod на этом предмете гейтился бы isItemActive так же, как sustained-техночудеса, и никогда не считался бы активным для этого типа (module/apps/effects.mjs). Императив/Компенсатор/Манипула/Славословие/Анима/Доктрина — во всей категории.",
     "discipline": "nootheurgy",
     "subtype": "Нумерика",
-    "miracleType": "imperative",
+    "miracleType": "",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Hasta Numerica",
     "cost": 750,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 2,
     "energyCost": 0,
     "sustainCost": 0,
@@ -32,7 +32,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Нумерика», стр. 385)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Нумерика», стр. 385)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "VTUj1cOgW5PtuE1h",
   "effects": [],
@@ -43,7 +49,87 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "kdK4uRYIxPzYuVfN",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "cdix7F0ufTJxNs2K",
+              "kind": "reqStat",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "int",
+              "statThreshold": "50"
+            }
+          ]
+        },
+        {
+          "id": "3vmVtWOxXr7h4GvT",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "3rWIE2RqVzg5smEN",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "techUse",
+              "specKey": "",
+              "specialty": "",
+              "rank": "veteran",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "YosuwyeoolUXiukp",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "FOsasofZgzLcLlv6",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Numerica Delving / Нумерика Погружение",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

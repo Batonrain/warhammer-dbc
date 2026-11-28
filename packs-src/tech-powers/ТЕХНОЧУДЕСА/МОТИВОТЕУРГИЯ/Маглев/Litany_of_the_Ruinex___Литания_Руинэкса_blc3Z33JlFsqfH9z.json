@@ -9,8 +9,13 @@
     "discipline": "motivotheurgy",
     "subtype": "Маглев",
     "miracleType": "compensator",
-    "extraTypes": [],
-    "iron": "",
+    "extraTypes": [
+      {
+        "type": "slavoslovie",
+        "x": 1
+      }
+    ],
+    "iron": "Maglev Coils",
     "cost": 500,
     "rating": 0,
     "cognitionCost": 3,
@@ -33,7 +38,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Маглев», стр. 374)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Маглев», стр. 374)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 1,
+    "sustainCostX": false,
+    "uniqueProcess": true
   },
   "_id": "blc3Z33JlFsqfH9z",
   "effects": [],
@@ -44,7 +55,35 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "KITlhMAQnaYBvEab",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "qbI085AXzZzDO1IC",
+              "kind": "reqSkill",
+              "skillScope": "group",
+              "skillKey": "forbiddenLore",
+              "specKey": "mechanicum",
+              "specialty": "Механикум",
+              "rank": "veteran",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

@@ -9,10 +9,15 @@
     "discipline": "nootheurgy",
     "subtype": "Пастырь Императивов",
     "miracleType": "imperative",
-    "extraTypes": [],
-    "iron": "",
+    "extraTypes": [
+      {
+        "type": "slavoslovie",
+        "x": 1
+      }
+    ],
+    "iron": "Noospheric Uplink",
     "cost": 250,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 4,
     "energyCost": 0,
     "sustainCost": 0,
@@ -32,7 +37,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Пастырь Императивов», стр. 383)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Пастырь Императивов», стр. 383)",
+    "ratingFormula": "I.b",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "DjMrjTIPuUfYvCMZ",
   "effects": [],
@@ -43,7 +54,8 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": []
     }
   },
   "_stats": {

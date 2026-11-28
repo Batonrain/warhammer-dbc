@@ -10,9 +10,9 @@
     "subtype": "Техзорцизм",
     "miracleType": "anima",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Omnissiah Axe",
     "cost": 500,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 2,
     "energyCost": 0,
     "sustainCost": 0,
@@ -33,7 +33,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Техзорцизм», стр. 388)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Техзорцизм», стр. 388)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "o4O8MFEuekipNzM1",
   "effects": [],
@@ -44,7 +50,61 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "d8l9A8Jas2iSO0ht",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "wMrq4mHPx8s264XR",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "techUse",
+              "specKey": "",
+              "specialty": "",
+              "rank": "trained",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "0F8KCquBVs7a3y1i",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "w6tkfLFtcoXj8WgW",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Techsorcism Purge / Чистка Техзорцизма",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

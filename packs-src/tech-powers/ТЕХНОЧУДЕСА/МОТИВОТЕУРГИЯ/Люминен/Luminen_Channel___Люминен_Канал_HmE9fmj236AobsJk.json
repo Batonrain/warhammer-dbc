@@ -10,12 +10,12 @@
     "subtype": "Люминен",
     "miracleType": "manipula",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Maglev Coils",
     "cost": 300,
     "rating": 2,
     "cognitionCost": 1,
     "energyCost": 0,
-    "sustainCost": 0,
+    "sustainCost": 0.5,
     "sustainAction": "free",
     "testSkill": "techUse",
     "testMod": 0,
@@ -37,7 +37,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Люминен», стр. 371)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Люминен», стр. 371)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "HmE9fmj236AobsJk",
   "effects": [],
@@ -48,7 +54,35 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "7Y1neODKh44sJGUd",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "zqI2hHrtqI5dbnkW",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Luminen Surge / Люминен Всплеск",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

@@ -10,12 +10,12 @@
     "subtype": "Логис",
     "miracleType": "doctrine",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Logis Engine",
     "cost": 500,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 1,
     "energyCost": 0,
-    "sustainCost": 0,
+    "sustainCost": 0.5,
     "sustainAction": "free",
     "testSkill": "logic",
     "testMod": 0,
@@ -32,7 +32,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Логис», стр. 386)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Логис», стр. 386)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "GhhGnWmPjFpIxCm3",
   "effects": [],
@@ -43,7 +49,61 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "FvZxDZ7L3RNto9va",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "Wq2l3Nl3gEaYwDeW",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "logic",
+              "specKey": "",
+              "specialty": "",
+              "rank": "trained",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "okb7MDCn1eJss3jV",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "QjZFk07swYx6Oegw",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Logis Input / Логис Ввод",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

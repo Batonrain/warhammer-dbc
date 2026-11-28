@@ -8,14 +8,19 @@
     "notes": "Не смоделировано: тип «doctrine» — активируется разово/по условию, не держится через system.sustained; testMod на этом предмете гейтился бы isItemActive так же, как sustained-техночудеса, и никогда не считался бы активным для этого типа (module/apps/effects.mjs). Императив/Компенсатор/Манипула/Славословие/Анима/Доктрина — во всей категории.",
     "discipline": "motivotheurgy",
     "subtype": "Люминен",
-    "miracleType": "doctrine",
-    "extraTypes": [],
-    "iron": "",
+    "miracleType": "anima",
+    "extraTypes": [
+      {
+        "type": "doctrine",
+        "x": 0
+      }
+    ],
+    "iron": "Luminen Capacitors",
     "cost": 500,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 4,
     "energyCost": 0,
-    "sustainCost": 0,
+    "sustainCost": 1,
     "sustainAction": "free",
     "testSkill": "techUse",
     "testMod": 0,
@@ -32,7 +37,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Люминен», стр. 372)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Люминен», стр. 372)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "vZaJEd9Mt3rQQU6K",
   "effects": [],
@@ -43,7 +54,113 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "PTGi8hLv05DZIQBg",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "lUuo1dlJE0IWM2R4",
+              "kind": "reqStat",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "corruption",
+              "statThreshold": "30"
+            }
+          ]
+        },
+        {
+          "id": "4ImMHsvlJdf9VgX8",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "wkjl53gbJBx6ik21",
+              "kind": "reqTalent",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Hatred / Ненависть",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "JElOekxuq0DugMip",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "HiHDyTIUcOvtvEDL",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Doctrina Fulgurite / Доктрина Фульгурит",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "HVxI0dpsoGhMcYjy",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "VGyhZZDtHx0oPTm2",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Doctrina Corpuscarii / Доктрина Корпускарии",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

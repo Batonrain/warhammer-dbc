@@ -10,9 +10,9 @@
     "subtype": "Техзорцизм",
     "miracleType": "anima",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Omnissiah Axe",
     "cost": 750,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 3,
     "energyCost": 0,
     "sustainCost": 1,
@@ -32,7 +32,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Техзорцизм», стр. 388)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Техзорцизм», стр. 388)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": true
   },
   "_id": "HyBTKg2ti4lzjWKE",
   "effects": [],
@@ -43,7 +49,61 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "DQon5AyI9Brbd6IP",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "n5eLkt3g2OKgYmjX",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "techUse",
+              "specKey": "",
+              "specialty": "",
+              "rank": "expert",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "HxBt5w5QLawATjoB",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "P8NHuJXWvTcSO7M2",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Techsorcism Ward / Оберег Техзорцизма",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

@@ -8,11 +8,11 @@
     "notes": "Не смоделировано: тип «imperative» — активируется разово/по условию, не держится через system.sustained; testMod на этом предмете гейтился бы isItemActive так же, как sustained-техночудеса, и никогда не считался бы активным для этого типа (module/apps/effects.mjs). Императив/Компенсатор/Манипула/Славословие/Анима/Доктрина — во всей категории.",
     "discipline": "cybertheurgy",
     "subtype": "Киберпсалмы",
-    "miracleType": "imperative",
+    "miracleType": "",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Fyceline Torch, Excursion Field",
     "cost": 500,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 2,
     "energyCost": 0,
     "sustainCost": 2,
@@ -34,7 +34,30 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Киберпсалмы», стр. 378)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Киберпсалмы», стр. 378)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": true,
+    "weaponProps": [
+      {
+        "key": "blast",
+        "rating": 3,
+        "rating2": ""
+      },
+      {
+        "key": "flame",
+        "rating": "",
+        "rating2": ""
+      },
+      {
+        "key": "linger",
+        "rating": "",
+        "rating2": ""
+      }
+    ]
   },
   "_id": "d2hx5tcKu8Ne9RAj",
   "effects": [],
@@ -45,7 +68,35 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "tb0BpC8klcQCgizm",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "w9L1dEO7KnFrff0R",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "techUse",
+              "specKey": "",
+              "specialty": "",
+              "rank": "trained",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     },
     "autoanimations": {
       "id": "b9c95ce2-a7ee-4a7a-aac3-9df54d71fc9a",

@@ -9,10 +9,15 @@
     "discipline": "animatheurgy",
     "subtype": "Пневматеургия",
     "miracleType": "anima",
-    "extraTypes": [],
-    "iron": "",
+    "extraTypes": [
+      {
+        "type": "slavoslovie",
+        "x": 2
+      }
+    ],
+    "iron": "Noospheric Uplink",
     "cost": 500,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 3,
     "energyCost": 0,
     "sustainCost": 1,
@@ -33,7 +38,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Пневматеургия», стр. 390)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Пневматеургия», стр. 390)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "wAAMVIRQ6yN6FOtu",
   "effects": [],
@@ -44,7 +55,61 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "vBFht7t9kSqhP1AQ",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "3dFci2tItXnJ5KfR",
+              "kind": "reqStat",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "int",
+              "statThreshold": "50"
+            }
+          ]
+        },
+        {
+          "id": "kIqjQPJA1tEP7ai8",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "zGFrmDxpteCCnIrc",
+              "kind": "reqSkill",
+              "skillScope": "group",
+              "skillKey": "forbiddenLore",
+              "specKey": "mechanicum",
+              "specialty": "Механикум",
+              "rank": "expert",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

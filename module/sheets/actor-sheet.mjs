@@ -1841,6 +1841,22 @@ export class WarhammerCharacterSheet
       return created;
     }
 
+    // Изучение Техночуда (core-7 п.5): требования профиля книги — rules/tech-learn.mjs.
+    // Не выполнены — решает ГМ; Shift у ГМа — без проверок; перенос внутри листа — не изучение.
+    if (src?.type === "techPower" && this.actor.type === "character" && src.parent !== this.actor
+        && !(game.user?.isGM && event?.shiftKey)) {
+      const { techLearnVerdict } = await import("../rules/tech-learn.mjs");
+      const v = techLearnVerdict(this.actor, src);
+      if (!v.ok) {
+        const ok = await foundry.applications.api.DialogV2.confirm({
+          window: { title: `Изучение: ${src.name}` },
+          content: `<p>Требования Техночуда не выполнены:</p><ul>${v.failed.map(f => `<li>${esc(f)}</li>`).join("")}</ul><p>Изучить всё равно? (решает ГМ)</p>`,
+          rejectClose: false
+        });
+        if (!ok) return;
+      }
+    }
+
     return super._onDropItem(event, data);
   }
 

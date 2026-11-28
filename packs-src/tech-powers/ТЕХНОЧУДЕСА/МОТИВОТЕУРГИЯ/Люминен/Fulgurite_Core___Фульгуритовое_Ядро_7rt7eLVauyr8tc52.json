@@ -8,11 +8,11 @@
     "notes": "Не смоделировано целиком: новая механика/подсистема (призыв, управление, альтернативное состояние, GM-адъюдицируемый эффект), не сводится к тестовому модификатору Навыка/Характеристики.",
     "discipline": "motivotheurgy",
     "subtype": "Люминен",
-    "miracleType": "passive",
+    "miracleType": "",
     "extraTypes": [],
-    "iron": "",
-    "cost": 200,
-    "rating": 1,
+    "iron": "Luminen Capacitors",
+    "cost": 250,
+    "rating": 0,
     "cognitionCost": 0,
     "energyCost": 1,
     "sustainCost": 0,
@@ -32,7 +32,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Люминен», стр. 372)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Люминен», стр. 372)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "7rt7eLVauyr8tc52",
   "effects": [],
@@ -43,7 +49,61 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "KmGXFltRs53fsTDt",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "DqiDZNbQVaqCLqv1",
+              "kind": "reqSkill",
+              "skillScope": "group",
+              "skillKey": "forbiddenLore",
+              "specKey": "mechanicum",
+              "specialty": "Механикум",
+              "rank": "veteran",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "gzd3Oeb7kK2ieVR5",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "ydtCHvhzVfkeCpwa",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Doctrina Fulgurite / Доктрина Фульгурит",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

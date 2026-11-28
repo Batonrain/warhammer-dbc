@@ -10,12 +10,12 @@
     "subtype": "Санктус",
     "miracleType": "doctrine",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Sanctus Canister",
     "cost": 500,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 1,
     "energyCost": 0,
-    "sustainCost": 0,
+    "sustainCost": 1,
     "sustainAction": "free",
     "testSkill": "techUse",
     "testMod": 0,
@@ -32,7 +32,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Санктус», стр. 380)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Санктус», стр. 380)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "BupTDaojKe3vjxh5",
   "effects": [],
@@ -43,7 +49,61 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "9kuOcskwWidiKHOe",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "7QyGY549HI3Nwo0f",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "medicae",
+              "specKey": "",
+              "specialty": "",
+              "rank": "trained",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "M7KSKHgejKUWo8qo",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "tURgiPLMvYGNjwxi",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Sanctus Purge / Санктус Чистка",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

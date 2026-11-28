@@ -9,10 +9,15 @@
     "discipline": "animatheurgy",
     "subtype": "Рунический код",
     "miracleType": "anima",
-    "extraTypes": [],
-    "iron": "",
+    "extraTypes": [
+      {
+        "type": "slavoslovie",
+        "x": 2
+      }
+    ],
+    "iron": "Runic Circuits",
     "cost": 500,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 4,
     "energyCost": 0,
     "sustainCost": 1,
@@ -32,7 +37,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Рунический Код», стр. 392)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Рунический Код», стр. 392)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": true
   },
   "_id": "3lDXE5Zn98VGiYk1",
   "effects": [],
@@ -43,7 +54,35 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "KY3ORm9TPNacwS4k",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "IIZeBkL1LzeWyvks",
+              "kind": "reqSkill",
+              "skillScope": "group",
+              "skillKey": "forbiddenLore",
+              "specKey": "warp",
+              "specialty": "Варп",
+              "rank": "expert",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

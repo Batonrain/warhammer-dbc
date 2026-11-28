@@ -24,7 +24,8 @@ import { isAeldariRace }                             from "../apps/race-library.
 import { shieldCoverageLabel }                        from "../combat/hand-shield.mjs";
 import { getLegion, getChapter, buildChapterOptions,
          buildCultureLegionOptions, resolveCulture } from "../constants/legions.mjs";
-import { TECH_MIRACLE_TYPES, TECH_ACTIONS, NOOSPHERE_ACTIONS } from "../constants/tech.mjs";
+import { TECH_ACTIONS, NOOSPHERE_ACTIONS } from "../constants/tech.mjs";
+import { techTypeLabel } from "../rules/tech-miracle-data.mjs";
 import { COIL_FATIGUE_COST } from "../rules/potentia-coil.mjs";
 import { PSY_DISCIPLINES, TECH_DISCIPLINES, canHaveFocusDiscipline } from "../constants/disciplines.mjs";
 import { effectiveFocusDisciplines, ownFocusDisciplines, grantedFocusDisciplines,
@@ -1615,7 +1616,8 @@ function buildGetDataUncached(actor) {
     return {
       id:            i.id,
       name:          i.name,
-      typeLabel:     TECH_MIRACLE_TYPES[s.miracleType]?.label ?? s.miracleType ?? "",
+      // «Императив (4), Славословие (1)»; без моделируемого типа — «—» (core-7 п.1).
+      typeLabel:     techTypeLabel(actor, i),
       disciplineLabel: TECH_DISCIPLINES[s.discipline]?.label ?? "",
       subtype:       s.subtype || "",
       rating:        s.rating ?? 0,

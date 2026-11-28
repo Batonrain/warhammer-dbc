@@ -10,12 +10,12 @@
     "subtype": "Киберпсалмы",
     "miracleType": "compensator",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Excursion Field, Omnion Shield",
     "cost": 250,
     "rating": 1,
     "cognitionCost": 4,
     "energyCost": 1,
-    "sustainCost": 0,
+    "sustainCost": 0.5,
     "sustainAction": "free",
     "testSkill": "techUse",
     "testMod": 0,
@@ -32,7 +32,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Киберпсалмы», стр. 377)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Киберпсалмы», стр. 377)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": true
   },
   "_id": "GGBjpLYZ3hpI4hXc",
   "effects": [],
@@ -43,7 +49,35 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "Cn9V3aW0N07yhEd9",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "xtmaykQcgC2sw8i2",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "survival",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

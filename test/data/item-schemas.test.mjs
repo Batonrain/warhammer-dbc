@@ -557,8 +557,9 @@ const TYPES = {
     pack: "tech-powers",
     defaults: {
       description: "", notes: "", discipline: "", subtype: "",
-      miracleType: "imperative", extraTypes: [], iron: "", cost: 0, rating: 1,
-      cognitionCost: 1, energyCost: 0, sustainCost: 0, sustainAction: "free",
+      miracleType: "", extraTypes: [], ratingFormula: "", iron: "", cost: 0, rating: 1,
+      cognitionCost: 1, energyCost: 0, costX: false, xValue: 0, process: false,
+      sustainCost: 0, sustainEnergy: 0, sustainCostX: false, uniqueProcess: false, sustainAction: "free",
       testSkill: "techUse", testMod: 0, action: "full", sustained: false,
       compiled: false, range: "", damage: "", damageType: "energy", damageSubtype: "",
       penetration: 0, penetrationFormula: "", weaponProps: [], effect: "", harmful: false,

@@ -10,7 +10,7 @@
     "subtype": "Киберпсалмы",
     "miracleType": "compensator",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Embedded Refractor",
     "cost": 650,
     "rating": 1,
     "cognitionCost": 4,
@@ -32,7 +32,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Киберпсалмы», стр. 377)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Киберпсалмы», стр. 377)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "XCIFeT4o0bFKW1I7",
   "effects": [],
@@ -159,6 +165,34 @@
                 "negate": false,
                 "conditions": []
               }
+            }
+          ]
+        }
+      ],
+      "req": [
+        {
+          "id": "FolanI78oUQ8VFZw",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "N8WqFKng1kz3thHT",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "techUse",
+              "specKey": "",
+              "specialty": "",
+              "rank": "veteran",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
             }
           ]
         }

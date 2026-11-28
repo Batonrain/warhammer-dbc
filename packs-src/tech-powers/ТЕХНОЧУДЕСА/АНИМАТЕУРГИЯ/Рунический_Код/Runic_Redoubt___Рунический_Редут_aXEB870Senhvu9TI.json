@@ -10,9 +10,9 @@
     "subtype": "Рунический код",
     "miracleType": "anima",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Runic Circuits",
     "cost": 750,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 4,
     "energyCost": 0,
     "sustainCost": 2,
@@ -32,7 +32,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Рунический Код», стр. 392)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Рунический Код», стр. 392)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": true
   },
   "_id": "aXEB870Senhvu9TI",
   "effects": [],
@@ -43,7 +49,87 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "hykbdDK6NkzRQ6o1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "oaEEjOSZX9DIoWu4",
+              "kind": "reqStat",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "int",
+              "statThreshold": "50"
+            }
+          ]
+        },
+        {
+          "id": "l0niK5ICsmRRr2tH",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "6I7dYzXmHMrXnJuO",
+              "kind": "reqSkill",
+              "skillScope": "group",
+              "skillKey": "forbiddenLore",
+              "specKey": "warp",
+              "specialty": "Варп",
+              "rank": "veteran",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "6gVQexpxr1T4Ymxh",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "aOAfouidEWwetqjJ",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Runic Aegis / Руническая Эгида",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

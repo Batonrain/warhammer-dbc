@@ -9,8 +9,13 @@
     "discipline": "cybertheurgy",
     "subtype": "ЭФМ",
     "miracleType": "compensator",
-    "extraTypes": [],
-    "iron": "",
+    "extraTypes": [
+      {
+        "type": "slavoslovie",
+        "x": 1
+      }
+    ],
+    "iron": "EFM Circuits, Unctor Cognis",
     "cost": 500,
     "rating": 1,
     "cognitionCost": 4,
@@ -32,7 +37,40 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («ЭФМ», стр. 379)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («ЭФМ», стр. 379)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false,
+    "weaponProps": [
+      {
+        "key": "contained",
+        "rating": "",
+        "rating2": ""
+      },
+      {
+        "key": "extreme",
+        "rating": 7,
+        "rating2": ""
+      },
+      {
+        "key": "imprecise",
+        "rating": "",
+        "rating2": ""
+      },
+      {
+        "key": "powerField",
+        "rating": "",
+        "rating2": ""
+      },
+      {
+        "key": "razorSharp",
+        "rating": "",
+        "rating2": ""
+      }
+    ]
   },
   "_id": "P1f4LCvyIGnKAa4K",
   "effects": [],
@@ -43,7 +81,35 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "a4S6fx06mc7XnQ7J",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "KEhXpFpqiGRqMaub",
+              "kind": "reqSkill",
+              "skillScope": "group",
+              "skillKey": "forbiddenLore",
+              "specKey": "mechanicum",
+              "specialty": "Механикум",
+              "rank": "veteran",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     },
     "autoanimations": {
       "id": "5c13d182-8ed6-42a8-83cd-3a4e52198caf",

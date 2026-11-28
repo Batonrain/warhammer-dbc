@@ -10,9 +10,9 @@
     "subtype": "Скрапкод",
     "miracleType": "anima",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Omnissiah Axe",
     "cost": 150,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 1,
     "energyCost": 0,
     "sustainCost": 0,
@@ -33,7 +33,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Скрапкод», стр. 388)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Скрапкод», стр. 388)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "qsYatLBJBV1q9J86",
   "effects": [],
@@ -44,7 +50,35 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "P5tzsxZQQU4YfZZW",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "rHqrXW1NB737hUZg",
+              "kind": "reqStat",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "corruption",
+              "statThreshold": "30"
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

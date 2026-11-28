@@ -10,7 +10,7 @@
     "subtype": "Феррик",
     "miracleType": "manipula",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Ferric Lure Implants",
     "cost": 150,
     "rating": 1,
     "cognitionCost": 1,
@@ -37,7 +37,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Феррик», стр. 373)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Феррик», стр. 373)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "Onn60nmJaudW3NtF",
   "effects": [],
@@ -48,7 +54,8 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": []
     }
   },
   "_stats": {

@@ -5184,7 +5184,21 @@ export const REQ_KIND_LABELS = {
   reqPatron:     "Покровительство Бога",
   reqCapability: "Возможность",
   reqStat:       "Показатель (характеристика/Порча/Психорейтинг)",
-  reqPower:      "Психосила"
+  reqPower:      "Психосила",
+  // Техночудо-предшественник («Требования: Vox Warding», стр. 367–392, core-7 п.5).
+  reqTech:       "Техночудо"
+};
+
+/**
+ * Требования «есть предмет с таким именем»: тип предмета и подписи. Одна
+ * таблица на описание, проверку, поле перетаскивания и приём перетаскивания
+ * в листе предмета — чтобы пятый такой вид не правился в четырёх местах.
+ */
+export const REQ_SOURCE_KINDS = {
+  reqTalent: { type: "talent",       what: "Талант",    acc: "Талант" },
+  reqTrait:  { type: "trait",        what: "Черта",     acc: "Черту" },
+  reqPower:  { type: "psychicPower", what: "Психосила", acc: "Психосилу" },
+  reqTech:   { type: "techPower",    what: "Техночудо", acc: "Техночудо" }
 };
 
 // Показатель — общий числовой порог: 10 характеристик + Порча + Психорейтинг.
@@ -5240,8 +5254,9 @@ export function describeReqEntry(e) {
     }
     case "reqTalent":
     case "reqTrait":
-    case "reqPower": {
-      const what = e.kind === "reqTalent" ? "Талант" : e.kind === "reqTrait" ? "Черта" : "Психосила";
+    case "reqPower":
+    case "reqTech": {
+      const what = REQ_SOURCE_KINDS[e.kind].what;
       if (!e.sourceName) return `${what}: (перетащите)`;
       const r = (e.kind === "reqTrait" && e.rating !== "" && e.rating != null)
         ? ` — рейтинг не ниже ${e.rating}` : "";
@@ -5277,7 +5292,8 @@ export function isReqComplete(e) {
     // Сверка идёт по имени, поэтому один только UUID проверять нечем.
     case "reqTalent":
     case "reqTrait":
-    case "reqPower":     return !!e.sourceName;
+    case "reqPower":
+    case "reqTech":      return !!e.sourceName;
     case "reqRace":      return !!e.raceKey;
     case "reqArchetype": return !!e.archetypeName;
     case "reqPatron":    return !!e.patronKey;
@@ -5309,8 +5325,9 @@ export function actorMeetsReq(actor, e) {
     }
     case "reqTalent":
     case "reqTrait":
-    case "reqPower": {
-      const type = e.kind === "reqTalent" ? "talent" : e.kind === "reqTrait" ? "trait" : "psychicPower";
+    case "reqPower":
+    case "reqTech": {
+      const type = REQ_SOURCE_KINDS[e.kind].type;
       // Сверка имени — общий слой (rules/req-atom.mjs → itemHasName):
       // двуязычная, по любой половине «Eng / Рус», специализация в скобках
       // на конце отбрасывается. Тот же канон, что и у elite-requirements.mjs
@@ -5387,8 +5404,9 @@ function buildReqFieldsHtml(reqKey, groupId, e, dis) {
     }
     case "reqTalent":
     case "reqTrait":
-    case "reqPower": {
-      const what = e.kind === "reqTalent" ? "Талант" : e.kind === "reqTrait" ? "Черту" : "Психосилу";
+    case "reqPower":
+    case "reqTech": {
+      const what = REQ_SOURCE_KINDS[e.kind].acc;
       const inner = (e.sourceUuid || e.sourceName)
         ? `<img src="${esc(e.sourceImg || "icons/svg/aura.svg")}" class="grant-drop-img"/>
            <span class="grant-drop-name">${esc(e.sourceName || "?")}</span>

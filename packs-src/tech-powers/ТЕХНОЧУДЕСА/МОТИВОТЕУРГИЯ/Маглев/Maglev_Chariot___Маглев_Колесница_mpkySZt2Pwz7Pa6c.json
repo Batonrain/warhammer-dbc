@@ -10,12 +10,12 @@
     "subtype": "Маглев",
     "miracleType": "compensator",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Maglev Coils",
     "cost": 750,
     "rating": 0,
     "cognitionCost": 3,
     "energyCost": 1,
-    "sustainCost": 0,
+    "sustainCost": 0.5,
     "sustainAction": "free",
     "testSkill": "techUse",
     "testMod": 0,
@@ -32,7 +32,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Маглев», стр. 374)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Маглев», стр. 374)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 1,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "mpkySZt2Pwz7Pa6c",
   "effects": [],
@@ -43,7 +49,87 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "UXgE66mSzA2o74KH",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "4anLy8ly4JvLzesd",
+              "kind": "reqStat",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "int",
+              "statThreshold": "50"
+            }
+          ]
+        },
+        {
+          "id": "06jSh2ZQPjt0VX3Q",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "Cgh9xs1lV28mZt9U",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "techUse",
+              "specKey": "",
+              "specialty": "",
+              "rank": "veteran",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "gt0CHsepuqWAoWzk",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "tob2EvAU4cRDmGFb",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Maglev Grace / Маглев Милость",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

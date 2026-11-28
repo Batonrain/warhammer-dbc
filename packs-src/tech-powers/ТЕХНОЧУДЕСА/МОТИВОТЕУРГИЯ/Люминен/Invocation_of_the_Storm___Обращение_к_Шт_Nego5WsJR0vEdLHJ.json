@@ -9,8 +9,17 @@
     "discipline": "motivotheurgy",
     "subtype": "Люминен",
     "miracleType": "compensator",
-    "extraTypes": [],
-    "iron": "",
+    "extraTypes": [
+      {
+        "type": "manipula",
+        "x": 2
+      },
+      {
+        "type": "slavoslovie",
+        "x": 2
+      }
+    ],
+    "iron": "Luminen Capacitors",
     "cost": 750,
     "rating": 1,
     "cognitionCost": 3,
@@ -35,7 +44,40 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Люминен», стр. 372)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Люминен», стр. 372)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 2,
+    "sustainCostX": false,
+    "uniqueProcess": true,
+    "weaponProps": [
+      {
+        "key": "blast",
+        "rating": "I.b",
+        "rating2": ""
+      },
+      {
+        "key": "extreme",
+        "rating": 7,
+        "rating2": ""
+      },
+      {
+        "key": "linger",
+        "rating": "",
+        "rating2": "1d10"
+      },
+      {
+        "key": "shocking",
+        "rating": "",
+        "rating2": ""
+      },
+      {
+        "key": "smoke",
+        "rating": "I.b",
+        "rating2": ""
+      }
+    ]
   },
   "_id": "Nego5WsJR0vEdLHJ",
   "effects": [],
@@ -46,7 +88,35 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "DSxCEJHteYhwsILk",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "lLPKlLd93aTsQTor",
+              "kind": "reqSkill",
+              "skillScope": "group",
+              "skillKey": "forbiddenLore",
+              "specKey": "mechanicum",
+              "specialty": "Механикум",
+              "rank": "expert",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     },
     "autoanimations": {
       "id": "bb7e675b-ea2e-4c6b-a3d3-e32b97341645",

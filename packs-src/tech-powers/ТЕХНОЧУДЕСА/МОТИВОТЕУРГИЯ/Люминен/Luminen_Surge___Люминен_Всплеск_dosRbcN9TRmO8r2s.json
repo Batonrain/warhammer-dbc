@@ -9,8 +9,13 @@
     "discipline": "motivotheurgy",
     "subtype": "Люминен",
     "miracleType": "compensator",
-    "extraTypes": [],
-    "iron": "",
+    "extraTypes": [
+      {
+        "type": "manipula",
+        "x": 1
+      }
+    ],
+    "iron": "Luminen Capacitors",
     "cost": 350,
     "rating": 0,
     "cognitionCost": 1,
@@ -34,7 +39,25 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Люминен», стр. 371)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Люминен», стр. 371)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false,
+    "weaponProps": [
+      {
+        "key": "arc",
+        "rating": 7,
+        "rating2": "1d10+ceil(I.b/2)"
+      },
+      {
+        "key": "shocking",
+        "rating": "",
+        "rating2": ""
+      }
+    ]
   },
   "_id": "dosRbcN9TRmO8r2s",
   "effects": [],
@@ -45,7 +68,87 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "BkDz6oqXWuHGysPn",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "lufdjYIFDY1HKWW5",
+              "kind": "reqStat",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "int",
+              "statThreshold": "40"
+            }
+          ]
+        },
+        {
+          "id": "bUOK7OBxxMLVgUxN",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "Gdmpl2FSLgiiEIlQ",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "techUse",
+              "specKey": "",
+              "specialty": "",
+              "rank": "trained",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "BumWQJ9vSDmSn0JM",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "J7qX8QsuI4RDCrgL",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Luminen Shock / Люминен Шок",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     },
     "autoanimations": {
       "id": "c84bf90c-5eee-48d3-9758-2c8033f8706d",

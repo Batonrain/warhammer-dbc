@@ -10,7 +10,7 @@
     "subtype": "Люминен",
     "miracleType": "compensator",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Luminen Capacitors",
     "cost": 150,
     "rating": 0,
     "cognitionCost": 1,
@@ -34,7 +34,20 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Люминен», стр. 371)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Люминен», стр. 371)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false,
+    "weaponProps": [
+      {
+        "key": "shocking",
+        "rating": "",
+        "rating2": ""
+      }
+    ]
   },
   "_id": "EmCpgAzgxli6f49h",
   "effects": [],
@@ -45,7 +58,8 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": []
     },
     "autoanimations": {
       "id": "68b4c1c3-42c2-4b2d-a35e-ad96d874d636",

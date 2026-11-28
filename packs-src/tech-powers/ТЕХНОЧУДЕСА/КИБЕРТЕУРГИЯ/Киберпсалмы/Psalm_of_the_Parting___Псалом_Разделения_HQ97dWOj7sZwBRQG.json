@@ -10,9 +10,9 @@
     "subtype": "Киберпсалмы",
     "miracleType": "compensator",
     "extraTypes": [],
-    "iron": "",
+    "iron": "2+ мехадендрита, Embedded Auspex",
     "cost": 500,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 1,
     "energyCost": 1,
     "sustainCost": 0,
@@ -34,7 +34,25 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Киберпсалмы», стр. 378)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Киберпсалмы», стр. 378)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false,
+    "weaponProps": [
+      {
+        "key": "concussive",
+        "rating": 1,
+        "rating2": ""
+      },
+      {
+        "key": "wrecker",
+        "rating": 3,
+        "rating2": ""
+      }
+    ]
   },
   "_id": "HQ97dWOj7sZwBRQG",
   "effects": [],
@@ -45,7 +63,35 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "HFq92YE3E3kpMGPA",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "lMffTfoMx1DZJdQQ",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "athletics",
+              "specKey": "",
+              "specialty": "",
+              "rank": "trained",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     },
     "autoanimations": {
       "id": "272de1df-164f-4a56-aae8-09d69edb28f9",
