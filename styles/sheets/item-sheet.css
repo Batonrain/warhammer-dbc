@@ -1412,3 +1412,9 @@ prose-mirror.item-textarea button.toggle:enabled { display: block; }
 .warhammer-dbc .fetish-pips { display: inline-flex; gap: 3px; margin-left: 4px; }
 .warhammer-dbc .fetish-pips i { width: 11px; height: 11px; border: 1px solid var(--wh-border, #7a5c2e); background: transparent; }
 .warhammer-dbc .fetish-pips i.on { background: var(--wh-red, #8b1a1a); }
+
+/* Латы Короля: «Развеять латы» рядом с «Поглотить Рой» (core-13) */
+.warhammer-dbc .kings-plate-panel .kings-plate-btn,
+.warhammer-dbc .kings-plate-panel .kings-plate-dispel-btn { display: inline-flex; width: auto; margin: 4px 4px 0 0; }
+.warhammer-dbc .kings-plate-dispel-btn { background: rgba(139,26,26,0.85); color: #fff; border: 1px solid #a33; padding: 2px 10px; cursor: pointer; }
+.warhammer-dbc .kings-plate-dispel-btn:hover { background: #8b1a1a; }

@@ -122,6 +122,7 @@ export function kingsPlateButtonHtml(item, actor) {
     <div class="kings-plate-hint">Полудействие: наведите инструмент «Target» на Рой в базовом контакте, затем нажмите.</div>
     <button type="button" class="kings-plate-btn" data-item-id="${item.id}">
       ${rollIcon("shield","#7a9c3f")}Поглотить Рой
-    </button>
+    </button>${plateTraitOf(actor) ? `
+    <button type="button" class="kings-plate-dispel-btn" data-item-id="${item.id}" title="Свободное действие: Черта Лат и аблативные Раны от Роёв снимаются">✖ Развеять латы</button>` : ""}
   </div>`;
 }
