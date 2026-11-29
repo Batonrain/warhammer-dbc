@@ -453,6 +453,29 @@ export async function clearCommandsOnCombatEnd(combat) {
   }
 }
 
+// ── Командиры бойца ─────────────────────────────────────────────────────────
+
+/**
+ * Командиры над бойцом (core-14 п.9, Intimidate «поднять подчинённого»):
+ * командующий каждого Отряда, где он в составе (Командир, иначе Лидер), и
+ * командир сброда (flags.commandedBy). Сам себе — не командир.
+ */
+export function commandersOf(actor) {
+  if (!actor?.uuid || typeof game === "undefined") return [];
+  const out = [];
+  const add = doc => { if (doc && !sameActor(doc, actor.uuid) && !out.some(d => d.uuid === doc.uuid)) out.push(doc); };
+  for (const squad of game.actors ?? []) {
+    if (squad.type !== "squad") continue;
+    const members = Array.isArray(squad.system?.members) ? squad.system.members : [];
+    if (members.some(m => sameActor(actor, m.uuid))) add(squadGiver(squad).active);
+  }
+  const by = actor.getFlag?.(NS, "commandedBy");
+  const boss = by?.uuid ? resolve(by.uuid) : null;
+  const followers = Array.isArray(boss?.system?.followers) ? boss.system.followers : [];
+  if (boss && followers.some(f => sameActor(actor, f.uuid))) add(boss);
+  return out;
+}
+
 // ── Подчинённые узла ────────────────────────────────────────────────────────
 
 /**

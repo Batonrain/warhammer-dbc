@@ -3774,6 +3774,14 @@ export function registerHooks() {
     });
     // «Залечь» (стр. 33, wdbc-x1nz.2.62) — Подавлен(а) не в укрытии, стол
     // решил, что до укрытия не добраться в этот Ход.
+    // Командир поднимает бойца Запугиванием (core-14 п.9).
+    html.querySelectorAll(".wh-commander-rescue-btn").forEach(btn => {
+      btn.addEventListener("click", async ev => {
+        ev.preventDefault();
+        const { rollCommanderRescue } = await import("./combat/commander-rescue.mjs");
+        if (await rollCommanderRescue(message)) ev.currentTarget.disabled = true;
+      });
+    });
     html.querySelectorAll(".wh-suppression-prone-btn").forEach(btn => {
       btn.addEventListener("click", async (ev) => {
         ev.preventDefault();

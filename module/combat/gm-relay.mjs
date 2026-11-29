@@ -18,6 +18,8 @@
 //    • apDebt — Подрезать Сухожилья на 5+ Успехов: цель теряет полудействие в свой следующий Ход
 //      (долг ОД, тот же флаг, что у Пожирателя Времени); полезной нагрузки нет, нужен Талант Hamstring
 //      у инициатора.
+//    • commanderRescue — командир поднял бойца Запугиванием (core-14 п.9): только id
+//      карточки провала; откат ГМ берёт с карточки и сверяет командира (commander-rescue.mjs).
 //    • torture — метки Пытки и Индоктринации пленнику ГМа (ревью core-12): «идёт
 //      Индоктринация, следующий тест не раньше», «пытали в этот момент», «непригоден
 //      сутки» с 1…10 непоглощаемого урона, «прекратить индоктринацию». Клиент шлёт
@@ -220,6 +222,13 @@ export function checkTargetWrite(op, ctx = {}) {
 
   // Грозный Вопль, ветка «Страх 2 до конца боя»: полезной нагрузки нет вовсе — рейтинг, срок
   // и содержимое метки (кто кричал, бой) задаёт timed-effects.mjs::grantDreadWailFear, клиент их задать не может.
+  // Командир поднял бойца (core-14 п.9): по сокету — только id карточки провала;
+  // что снимать, читает ГМ с самой карточки, и он же сверяет, что инициатор — командир бойца.
+  if (op.kind === "commanderRescue") {
+    if (Object.keys(op).some(k => k !== "kind" && k !== "messageId")) return { ok: false, reason: "commanderRescue: лишние поля" };
+    if (typeof op.messageId !== "string" || !/^[A-Za-z0-9]{16}$/.test(op.messageId)) return { ok: false, reason: "commanderRescue: id карточки" };
+    return { ok: true };
+  }
   if (op.kind === "torture") {
     if (Object.keys(op).some(k => !["kind", "mark", "amount"].includes(k))) return { ok: false, reason: "torture: лишние поля" };
     if (!["indoctrination", "last", "unfit", "stop"].includes(op.mark)) return { ok: false, reason: "torture: неизвестная метка" };
@@ -589,6 +598,10 @@ async function _performTargetWrite(target, op, initiator) {
   if (op.kind === "soulBondLink" || op.kind === "soulBondShare" || op.kind === "soulBondDeathLoss") {
     const { performSoulBondWrite } = await import("./soul-binding.mjs");
     return performSoulBondWrite(target, op, initiator);
+  }
+  if (op.kind === "commanderRescue") {
+    const { performCommanderRescue } = await import("./commander-rescue.mjs");
+    return performCommanderRescue(target, op, initiator);
   }
   if (op.kind === "torture") {
     const { performTortureWrite } = await import("../apps/torture.mjs");

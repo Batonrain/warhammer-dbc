@@ -260,7 +260,12 @@ export async function _executeFearRoll(actor, ratingKey, type, infamy, mod, prop
     ? { shock: shockUndo, morale: moraleUndo, ...(outcome.failUndo ?? {}) } : null;
 
   const canReroll = !!properties.demon && !success && !opts.free;
+  // Командир может поднять бойца Запугиванием (core-14 п.9, combat/commander-rescue.mjs).
+  const { commanderRescueFlag, commanderRescueHtml } = await import("./commander-rescue.mjs");
+  const rescue = success ? null : commanderRescueFlag(actor, { dof, kind: "fear", failUndo });
+  shockHtml += commanderRescueHtml(rescue);
   await _postFearMsg(actor, "Тест Страха", r.label, wp, ratingMod + mod, rv, eff, success, dof, shockHtml, allRolls, {
+    commanderRescue: rescue,
     properties, rerollCtx: canReroll ? { ratingKey, type, infamy, mod, failUndo } : null,
     faithCtx: faithCtx ? { ...faithCtx, failUndo } : null, charLabel: charKey === "int" ? "Int" : "W", testChar: charKey || "wp",
     rerollNote, critLine: outcome.critLine, kindLabel: outcome.kindLabel,
@@ -636,7 +641,7 @@ export async function rollHeartAttack(actor) {
 export async function _postFearMsg(actor, header, sub, wp, mod, rv, eff, success, dof, extraHtml, allRolls,
   { properties = {}, rerollCtx = null, faithCtx = null, rerollNote = "", critLine = "", charLabel = "W",
     kindLabel = null, combinedLine = "", extendedLine = "", opposedLine = "", difficulty = 0, ruleParts = [],
-    ignoreNote = "", testChar = "wp" } = {}) {
+    ignoreNote = "", testChar = "wp", commanderRescue = null } = {}) {
   const dice = (await Promise.all(allRolls.map(r => r.render()))).join("");
   // Свойства источника Страха (напр. Демон) — для будущих эффектов, которые
   // будут цепляться за них (Хатред и т.п.); здесь же дают бесплатный переброс.
@@ -696,7 +701,8 @@ export async function _postFearMsg(actor, header, sub, wp, mod, rv, eff, success
       "warhammer-dbc": {
         [TEST_CHAR_FLAG]: testChar,
         ...(rerollCtx ? { fearTest: { actorId: actor.id, actorUuid: actor.uuid, properties, ...rerollCtx } } : {}),
-        ...(faithCtx ? { faithInThePast: faithCtx } : {})
+        ...(faithCtx ? { faithInThePast: faithCtx } : {}),
+        ...(commanderRescue ? { commanderRescue } : {})
       }
     }
   });

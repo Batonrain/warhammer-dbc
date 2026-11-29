@@ -49,6 +49,8 @@ export const CARD_ONCE_FLAGS = [
   "masteryAutoSuccessUsed", "beyondHumanKept",
   // Последствия провала этой карточки уже сняты (или переданы переброшенной карточке): combat/fear.mjs::revertCardFailure.
   "failUndoSettled",
+  // Командир поднимает бойца Запугиванием (combat/commander-rescue.mjs, core-14 п.9): попытка и откат.
+  "commanderRescueRolled", "commanderRescueDone",
   // Таланты Стойкости на карточке Критического Эффекта (crit-talents.mjs, shock-death.mjs):
   // Последний Рывок, Не Умирать, Боль — Лишь Иллюзия и тест «смерть от шока».
   "finalPushUsed", "neverDieUsed", "painIllusionUsed", "finalPushApplied",

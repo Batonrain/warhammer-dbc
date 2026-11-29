@@ -41,6 +41,7 @@ import { coverApForToken } from "./cover.mjs";
 import { suppressionBonus } from "../rules/command.mjs";
 import { WEAKENED_WP_PENALTY } from "../rules/horde-damage.mjs";
 import { intoTheJawsOfHellActive } from "../rules/leadership-talents.mjs";
+import { commanderRescueFlag, commanderRescueHtml } from "./commander-rescue.mjs";
 
 /**
  * Надбавки Орды к любому тесту Подавления — и к самому тесту, и к его
@@ -160,6 +161,8 @@ export async function rollSuppressionTest(actor, { mod = 0, sourceLabel = "", so
   // движение к укрытию не автоматизировано (нет разметки путей на сцене),
   // но факт «уже стоит в зоне Укрытия» проверить можно, и напомнить/дать
   // кнопку Залечь, если нет.
+  // Командир может поднять бойца Запугиванием (core-14 п.9).
+  const rescue = success ? null : commanderRescueFlag(actor, { dof, kind: "suppression" });
   const notInCoverNote = (!success && !actorInCoverNow(actor))
     ? `<div class="roll-allout-note">Не в укрытии относительно источника — потратьте все действия, чтобы добраться до укрытия${actor.type === "horde" ? "." : ", или Залягте, если не выйдет."}
         ${actor.type === "horde" ? "" : `<button class="wh-suppression-prone-btn" type="button" data-actor-uuid="${actor.uuid}">Залечь (Ничком)</button>`}
@@ -173,8 +176,8 @@ export async function rollSuppressionTest(actor, { mod = 0, sourceLabel = "", so
     outcome: success
       ? `<span class="roll-success">Успех — сохраняет самообладание</span>`
       : `<span class="roll-failure">Провал — Подавлен (📌)</span>`,
-    sections: [notInCoverNote]
-  }, { rolls: [roll] });
+    sections: [notInCoverNote, commanderRescueHtml(rescue)]
+  }, { rolls: [roll], ...(rescue ? { flags: { "warhammer-dbc": { commanderRescue: rescue } } } : {}) });
   return { success, rv, threshold };
 }
 
