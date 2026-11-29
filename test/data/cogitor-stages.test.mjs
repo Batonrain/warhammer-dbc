@@ -5,6 +5,8 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import { regenerationSource, regenerationIntWpChar } from "../../module/rules/rubric-sorcerer.mjs";
+import "../support/foundry-stub.mjs";
+import { isDiceRating } from "../../module/apps/mechanics.mjs";
 
 const dir = "packs-src/talents/Элитные_архетипы/Когитор/";
 const stage = n => JSON.parse(fs.readFileSync(dir + fs.readdirSync(dir).find(f => f.includes(`Stage_${n}_`)), "utf8"));
@@ -34,6 +36,13 @@ describe("Когитор, Стадия 5: Swarm (1d5)", () => {
   it("рейтинг — кубик, бросается при выдаче", () => {
     const e = traits(stage(5)).find(x => x.sourceName.startsWith("Swarm"));
     expect(e.rating).toBe("1d5");
+    // Ревью core-13: регулярка кубика потеряла обратные слэши и не узнавала «1d5» —
+    // Swarm выдавался с рейтингом 0. Проверяем сам распознаватель, не только строку пака.
+    expect(isDiceRating(e.rating)).toBe(true);
+  });
+  it("распознаватель кубика: кубики да, формулы и числа — нет", () => {
+    for (const r of ["1d5", "d10", "2d10+2", " 1d5 - 1 "]) expect(isDiceRating(r)).toBe(true);
+    for (const r of ["3", "cor/2", "ceil(cor/2)", "", null]) expect(isDiceRating(r)).toBe(false);
   });
 });
 

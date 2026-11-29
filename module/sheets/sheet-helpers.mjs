@@ -77,7 +77,7 @@ import { hasRuneMagic, runeLearnInfo } from "../rules/sigillite-runes.mjs";
 import { mechadendritePorts, mechPortsView } from "../rules/mechadendrites.mjs";
 import { buildBodyState, buildEcg, buildImplantsSvg, buildBodyLayers,
          implantCatColor }                          from "../constants/body-map.mjs";
-import { VITALS, VITAL_MAX_STAGE, VITAL_TIME_FIELD, vitalEffectiveStage } from "../constants/vitals.mjs";
+import { VITALS, VITAL_MAX_STAGE, VITAL_TIME_FIELD, vitalEffectiveStage, vitalStageTime } from "../constants/vitals.mjs";
 import { addictionItems, isAddictionUnsatisfied, addictionStatusLabel,
          addictionSubstanceLabel }                    from "../rules/addiction.mjs";
 import { raceMatches }                               from "../rules/race.mjs";
@@ -1036,8 +1036,8 @@ function buildGetDataUncached(actor) {
         const vitalCtx = { tb: Number(system.characteristics?.t?.bonus) || 0, isAstartes: raceMatches(system, "astartes"),
                            sleepGraceDays: graceDays };
         const worldTime = game.time?.worldTime ?? 0;
-        const val = vitalEffectiveStage(v.key, system.vitals?.[v.key], system.vitals?.[VITAL_TIME_FIELD[v.key]],
-          worldTime, vitalCtx);
+        const last = system.vitals?.[VITAL_TIME_FIELD[v.key]];
+        const val = vitalEffectiveStage(v.key, system.vitals?.[v.key], last, vitalStageTime(last, worldTime), vitalCtx);
         const st  = v.stages[val];
         // Крепкий как Камень (Скват): норма сна своя — подсказка считает её
         // сама, чтобы игрок не держал в голове «3 ч + 3 ч за бессонные сутки».

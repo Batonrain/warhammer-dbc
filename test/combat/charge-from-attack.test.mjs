@@ -147,3 +147,24 @@ describe("стыковка", () => {
     expect(read("module/combat/movement-actions.mjs")).toMatch(/markChargeChecked\(actor\)/);
   });
 });
+
+// Ревью core-12: метка Ползуна ставилась ДО теста Подавления — провал Натиска
+// запирал его ещё и на следующий Раунд. Теперь — только когда атака состоялась.
+describe("Ползун: Натиск засчитан, только если состоялся", () => {
+  const CRAWLER = { id: "cr", name: "Crawler / Ползун", type: "trait", system: {} };
+  it("провал Подавления — метки нет; состоявшийся Натиск — метка", async () => {
+    const foe = who([CRAWLER]);
+    globalThis.game.combat = { id: "c1", round: 2, started: true, combatants: [{ actor: shooterWithMarks() }] };
+    captured.confirmAnswer = true;
+    captured.nextRoll = 99;
+    expect((await chargeAttackGate(foe)).ok).toBe(false);
+    expect(foe.store[`${NS}.crawlerMoveAt`]).toBeUndefined();
+    const ok = who([CRAWLER]);
+    globalThis.game.combat = { id: "c1", round: 3, started: true, combatants: [] };
+    const gate = await chargeAttackGate(ok);
+    expect(gate.ok).toBe(true);
+    expect(ok.store[`${NS}.crawlerMoveAt`]).toBeUndefined();     // ОД ещё не списаны
+    await chargeAttackStarted(ok, gate.first);
+    expect(ok.store[`${NS}.crawlerMoveAt`]).toEqual({ combatId: "c1", round: 3 });
+  });
+});

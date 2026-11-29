@@ -48,6 +48,7 @@ import { hasVeilOfLies } from "../rules/cognitae-talents.mjs";
 import { charDamageButtonHtml } from "../combat/char-damage-button.mjs";
 import { applyWoundLoss } from "../rules/wounds.mjs";
 import { releaseFatigueLockFields } from "../rules/fatigue-locks.mjs";
+import { writeToTarget } from "../combat/gm-relay.mjs";
 import {
   interrogateIntTotal, interrogateWpTotal, extraTiers, drukhariNearby, grantTortureBenefit,
   tortureBenefitAvailable, markTortureBenefitUsed
@@ -140,8 +141,8 @@ export async function resolveIndoctrination(captor, target, { captorMod = 0, tar
   const theirs = { ...testOutcome(tRv, theirThr, { autoSuccess: !!autoPass }), threshold: theirThr };
   const { winner, margin } = resolveOpposed(mine, theirs);
   const wb = Math.max(1, Number(target.system.characteristics?.wp?.bonus) || 1);
-  const now = Number(game.time?.worldTime) || 0;
-  if (target.isOwner) await target.setFlag("warhammer-dbc", INDOCTRINATION_FLAG, { at: now + wb * 86400, by: captor.uuid });
+  // Пленник почти всегда — NPC ГМа: метку пишет владелец или ГМ по сокету.
+  await writeToTarget(target, { kind: "torture", mark: "indoctrination" }, captor);
   const lines = [
     `${rollIcon("target","#c98bff")}${esc(captor.name)}: Допрос(W) <b>${mRv}</b> vs ${mineThr} ${mine.success ? "(успех)" : "(провал)"}`,
     `${rollIcon("target","#8a8a8a")}${esc(target.name)}: Воля <b>${tRv}</b> vs ${theirThr} ${theirs.success ? "(успех)" : "(провал)"}`,
@@ -161,21 +162,44 @@ export async function resolveIndoctrination(captor, target, { captorMod = 0, tar
 }
 
 /** Прекратить Индоктринацию / освободить жертву: урон в W снова восстанавливается. */
-export async function stopIndoctrination(target) {
-  if (!target) return;
-  const { patch } = releaseFatigueLockFields(target, INDOCTRINATION_LOCK, Number(game.time?.worldTime) || 0);
-  await target.update({ ...patch, [`flags.warhammer-dbc.${INDOCTRINATION_FLAG}`]: null });
+export async function stopIndoctrination(target, captor = null) {
+  if (!target) return false;
+  return writeToTarget(target, { kind: "torture", mark: "stop" }, captor ?? target);
+}
+
+/**
+ * Запись меток Пытки в жертву (владелец/ГМ; по сокету — ГМ, gm-relay.mjs).
+ * Время, W.b и пленитель считаются здесь, у пишущего, — клиент их не задаёт.
+ * Возвращает строку итога (для «unfit» — Раны до/после) или null.
+ */
+export async function performTortureWrite(target, op, initiator = null) {
+  const now = Number(game.time?.worldTime) || 0;
+  if (op.mark === "indoctrination") {
+    const wb = Math.max(1, Number(target.system?.characteristics?.wp?.bonus) || 1);
+    return target.setFlag("warhammer-dbc", INDOCTRINATION_FLAG, { at: now + wb * 86400, by: initiator?.uuid ?? "" });
+  }
+  if (op.mark === "last") return target.setFlag("warhammer-dbc", TORTURE_LAST_FLAG, now);
+  if (op.mark === "unfit") {
+    const loss = await applyWoundLoss(target, Number(op.amount) || 0);
+    await target.setFlag("warhammer-dbc", TORTURE_UNFIT_FLAG, now + 24 * 3600);
+    return loss;
+  }
+  if (op.mark === "stop") {
+    const { patch } = releaseFatigueLockFields(target, INDOCTRINATION_LOCK, now);
+    return target.update({ ...patch, [`flags.warhammer-dbc.${INDOCTRINATION_FLAG}`]: null });
+  }
+  return null;
 }
 
 /** Провал пытки на 3+ Провала: 1d10 непоглощаемого урона и «непригодна сутки». */
-async function tortureBotch(target, deg) {
+async function tortureBotch(target, deg, torturer = null) {
   const roll = await new Roll("1d10").evaluate();
-  const now = Number(game.time?.worldTime) || 0;
-  if (!target.isOwner) {
-    return `${rollIcon("skull","#ff6b6b")}<b>${deg} Провала</b>: жертве ${roll.total} непоглощаемого урона и непригодна для пыток сутки — применить может ГМ или владелец жертвы.`;
+  if (target.isOwner === false && !game.user?.isGM) {
+    // Чужая жертва — урон и «непригодна сутки» пишет ГМ по сокету.
+    const sent = await writeToTarget(target, { kind: "torture", mark: "unfit", amount: roll.total }, torturer ?? target);
+    return `${rollIcon("skull","#ff6b6b")}<b>${deg} Провала</b>: жертве ${roll.total} непоглощаемого урона и непригодна для пыток сутки${sent ? " (записывает ГМ)" : " — ГМа нет в игре, применить некому"}.`;
   }
-  const loss = await applyWoundLoss(target, roll.total);
-  await target.setFlag("warhammer-dbc", TORTURE_UNFIT_FLAG, now + 24 * 3600);
+  const loss = await performTortureWrite(target, { kind: "torture", mark: "unfit", amount: roll.total });
   return `${rollIcon("skull","#ff6b6b")}<b>${deg} Провала</b>: жертве <b>${roll.total}</b> непоглощаемого урона (Раны ${loss.currentWounds} → ${loss.newWounds}${loss.gotCritical ? `, крит. ${loss.newCritical}` : ""}); непригодна для пыток сутки.`;
 }
 
@@ -247,7 +271,7 @@ export async function resolveTorture(torturer, target, { skillful = false, tortu
   const theirs = { ...testOutcome(targetRv, targetThreshold, { autoSuccess: !!autoPass }), threshold: targetThreshold };
   const { winner, margin } = resolveOpposed(mine, theirs);
   const veilBtn = veilProxyButtonHtml(target, torturer, mine.success ? mine.deg : 0);
-  if (!skillful && target.isOwner) await target.setFlag("warhammer-dbc", TORTURE_LAST_FLAG, Number(game.time?.worldTime) || 0);
+  if (!skillful) await writeToTarget(target, { kind: "torture", mark: "last" }, torturer);
   // Предусмотрительность (+10 к тесту I) тратит только Искусная Пытка — тест
   // Int; обычная Пытка — тест W (core-12-m п.1).
   if (skillful) await clearForesight(torturer);
@@ -272,7 +296,7 @@ export async function resolveTorture(torturer, target, { skillful = false, tortu
     } else if (!skillful && !mine.success && mine.deg >= TORTURE_BOTCH_DEG) {
       // Книга: «на 3+ Провала они наносят цели 1d10 непоглощаемого R урона и
       // делают ее непригодной для пыток на сутки».
-      lines.push(await tortureBotch(target, mine.deg));
+      lines.push(await tortureBotch(target, mine.deg, torturer));
     }
     // Встречный тест: Порогов два, они расписаны построчно с подписями
     // модификаторов — общей строки Порога/броска у такой карточки быть не может.
@@ -398,7 +422,7 @@ export async function showTortureDialog(torturer, { skillful = false } = {}) {
       ...(!skillful && target.getFlag?.("warhammer-dbc", INDOCTRINATION_FLAG) ? [{
         action: "stopIndoctrination", label: "Прекратить индоктринацию",
         callback: async () => {
-          await stopIndoctrination(target);
+          await stopIndoctrination(target, torturer);
           ui.notifications?.info(`${target.name}: индоктринация прекращена — урон в W снова восстанавливается.`);
         }
       }] : [])

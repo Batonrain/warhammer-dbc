@@ -33,7 +33,7 @@ import { implantMech, ironModForQuality } from "../constants/implant-mechanics.m
 import { readEnvForScene } from "../constants/scene-nexus.mjs";
 import { computePathPassives } from "../constants/aeldari-paths.mjs";
 import { manifestProfile } from "../constants/possession.mjs";
-import { vitalCharMods, vitalEffectiveStage, VITAL_TIME_FIELD } from "../constants/vitals.mjs";
+import { vitalCharMods, vitalEffectiveStage, vitalStageTime, VITAL_TIME_FIELD } from "../constants/vitals.mjs";
 import { fatigueLockTotal } from "./fatigue-locks.mjs";
 
 /** Потолок Характеристики (кроме Inf), core-12-m п.2. */
@@ -544,13 +544,18 @@ export function prepareCharacterDerived(actor, system) {
       const tTotal = (t.base || 0) + (t.advance || 0) + (IMPROVEMENT_BONUS[t.improvement] || 0)
                    + (armorCharBonus.t || 0) + (traitCharValueBonus.t || 0) + (t.totalFx || 0)
                    + (charDamage.t || 0) - (charLoss.t || 0);
-      const tb = Math.floor(tTotal / 10) + (t.supernatural || 0) + (t.bonusFx || 0)
+      // T выше 100 тоже упирается в потолок (core-12-m п.2): Бонус — от 100.
+      const tb = Math.floor(Math.min(CHAR_CAP, tTotal) / 10) + (t.supernatural || 0) + (t.bonusFx || 0)
                + (traitCharBonus.t || 0) + (pathPassives.charBonus.t || 0);
       const worldTime  = game.time?.worldTime ?? 0;
       const vitalCtx    = { tb, isAstartes: raceMatches(system, "astartes"), sleepGraceDays: sleepGraceDays(actor) };
       const eff = {};
-      for (const key of Object.keys(VITAL_TIME_FIELD))
-        eff[key] = vitalEffectiveStage(key, system.vitals[key], system.vitals[VITAL_TIME_FIELD[key]], worldTime, vitalCtx);
+      // Настройка мира «Потребности по Календарю» выключена (К-11.1, Сергей):
+      // стадия не растёт от прошедшего времени — только то, что выставлено руками.
+      for (const key of Object.keys(VITAL_TIME_FIELD)) {
+        const last = system.vitals[VITAL_TIME_FIELD[key]];
+        eff[key] = vitalEffectiveStage(key, system.vitals[key], last, vitalStageTime(last, worldTime), vitalCtx);
+      }
       // Саркофаг Дредноута (стр. 57, wdbc-drn): не нуждается в еде и воде
       // (Голод/Жажда), но Сон капабилити не упоминает — тот дебафф остаётся.
       if (hasRuleFlag(actor, "sarcophagus.noFoodWaterAir")) { eff.hunger = 0; eff.thirst = 0; }
@@ -897,6 +902,11 @@ export function prepareCharacterDerived(actor, system) {
         if (!extra || !ch) continue;
         const before = ch.total;
         ch.total = before + extra;
+        // Потолок 100 (core-12-m п.2) и для этой добавки: излишек — в буфер.
+        if (ch.total > CHAR_CAP) {
+          ch.overflow = (Number(ch.overflow) || 0) + ch.total - CHAR_CAP;
+          ch.total = CHAR_CAP;
+        }
         ch.bonus += Math.floor(ch.total / 10) - Math.floor(before / 10);
         ch.totalBreakdown.push({ label: "Раненный Зверь", value: extra });
         beastApplied = true;

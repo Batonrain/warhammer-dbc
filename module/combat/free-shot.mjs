@@ -97,7 +97,6 @@ export async function chargeAttackGate(actor) {
   // Ползун (core-12-m п.9): Бег или Натиск — раз в 2 Раунда.
   const crawler = crawlerMoveBan(actor) || critNoRunBan(actor);
   if (crawler) return { ok: false, first: false, reason: crawler };
-  await markCrawlerMove(actor);
   // Тест Подавления уже провален в этом Раунде (HUD или прошлая попытка) — Натиск не удался, перебрасывать нельзя.
   if (key && mark === `${key}:failed`) return { ok: false, first: false };
   const { coveringFireChargeCheck } = await import("./covering-fire.mjs");
@@ -111,6 +110,9 @@ export async function chargeAttackGate(actor) {
  * кнопки выстрела — как карточка declareCharge.
  */
 export async function chargeAttackStarted(actor, first) {
+  // Ползун (core-12-m п.9): Натиск засчитан, только когда атака состоялась — ОД
+  // списаны, тест Подавления пройден (ревью core-12: раньше метка ставилась до них).
+  if (first) await markCrawlerMove(actor);
   if (!first || !hasRunAndGun(actor)) return;
   await actor.setFlag(NS, RUN_AND_GUN_PENDING_FLAG, true);
   await ChatMessage.create({

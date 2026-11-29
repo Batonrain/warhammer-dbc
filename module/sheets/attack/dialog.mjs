@@ -493,7 +493,6 @@ export function openAttackDialog(ctx) {
             ui.notifications.warn(`⚠️ ${swiftBlock}`);
             return false;
           }
-          if (swiftTech) await markSwiftWeapon(actor, item.id);
           // Казнь: «еще одну атаку ПО НЕЙ» — цель та же, что у первой атаки серии.
           const execTarget = techniqueOpts?.payOnRoll?.execution?.targetUuid;
           if (isMelee && techniqueOpts?.executionFollow && execTarget && targetActor?.uuid !== execTarget) {
@@ -568,6 +567,8 @@ export function openAttackDialog(ctx) {
           // Ресурс (ОД или Реакция Запрещённого Приёма) списан — атака состоялась,
           // засчитываем её в лимит Хода (стр. 12, wdbc-x1nz.2.30).
           if (!sabreSecond && !uncountedAttack && freeShotCountsAsAttack(freeShot)) await takeAttackAction(actor);
+          // Быстрая/Молниеносная этим оружием — метка ставится, только когда атака состоялась (ревью core-12).
+          if (swiftTech) await markSwiftWeapon(actor, item.id);
           if (dendriteFocusNew) await actor.setFlag("warhammer-dbc", DENDRITE_FOCUS_FLAG, true);
           if (veilPierceUsed) await actor.unsetFlag("warhammer-dbc", VEIL_PIERCE_FLAG);
           if (freeShot) await consumeFreeShot(actor, freeShot, item);

@@ -39,3 +39,20 @@ describe("потолок 100", () => {
     expect(c.inf.total).toBe(130);
   });
 });
+
+// Ревью core-12: урон по Характеристике с буфером — чат и смерть по сырому значению.
+import { applyCharDamage } from "../../module/combat/char-damage.mjs";
+describe("урон в Характеристику с буфером", () => {
+  const holder = (total, overflow) => ({ name: "Силач", type: "character", items: [], effects: [],
+    system: { characteristics: { t: { total, overflow }, s: { total, overflow } }, charLoss: {}, charLossPortions: [] },
+    getFlag: () => undefined, setFlag: async () => {}, update: async () => {} });
+  it("S 100 (сырое 105), урон 3 → в чат «100 → 100»", async () => {
+    const r = await applyCharDamage(holder(100, 5), "s", 3);
+    expect([r.before, r.after]).toEqual([100, 100]);
+  });
+  it("T 100 (сырое 130), урон 100 — не смерть", async () => {
+    const r = await applyCharDamage(holder(100, 30), "t", 100);
+    expect(r.after).toBe(30);
+    expect(r.died).toBe(false);
+  });
+});

@@ -3470,9 +3470,14 @@ Hooks.on("updateItem", (item, changes, _o, userId) => {
 Hooks.on("canvasReady", async () => {
   if (game.users.activeGM !== game.user) return;
   const { clearNoblesseOblige } = await import("./module/apps/mechanics.mjs");
-  for (const actor of game.actors ?? []) {
+  // Сцена СМЕНИЛАСЬ (перезагрузка страницы на той же сцене — не конец сцены):
+  // метка помнит сцену провала. Несвязанные токены — свои акторы на сценах.
+  const sceneId = canvas.scene?.id ?? "";
+  const synthetic = [...(game.scenes ?? [])].flatMap(s => [...(s.tokens ?? [])])
+    .filter(t => !t.actorLink && t.actor).map(t => t.actor);
+  for (const actor of [...(game.actors ?? []), ...synthetic]) {
     const v = actor.getFlag?.("warhammer-dbc", "archetypeSuppression")?.["Герольд"];
-    if (v && v.until == null && !v.combatId) await clearNoblesseOblige(actor);
+    if (v && v.until == null && !v.combatId && v.sceneId !== sceneId) await clearNoblesseOblige(actor);
   }
 });
 // Загрузка мира: условия подавления могли смениться без события предмета —

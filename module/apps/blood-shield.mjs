@@ -41,8 +41,19 @@ export async function reconcileBloodShieldToFit(actor) {
 export const BLOOD_SHIELD_FED_FLAG = "bloodShieldFedTurn";
 export const BLOOD_SHIELD_STREAK_FLAG = "bloodShieldStreak";
 
-const turnMark = (combat) => combat ? { combatId: combat.id, round: Number(combat.round) || 0, turn: Number(combat.turn) || 0 } : null;
-const sameTurn = (a, b) => !!a && !!b && a.combatId === b.combatId && a.round === b.round && a.turn === b.turn;
+// Метка Хода — бой, Раунд и чей Ход (combatantId, а не номер: порядок
+// Инициативы может смениться). Кнопка жмётся В Ход — метка текущего Хода;
+// конец Хода приходит, когда бой УЖЕ перешёл к следующему, — поэтому там
+// сверяемся с combat.previous (ядро Foundry: состояние до перехода).
+const turnMark = (combat) => combat ? { combatId: combat.id, round: Number(combat.round) || 0,
+  combatantId: combat.combatant?.id ?? combat.current?.combatantId ?? null } : null;
+const endedTurnMark = (combat) => {
+  const p = combat?.previous;
+  if (!p || p.round == null) return turnMark(combat);
+  return { combatId: combat.id, round: Number(p.round) || 0, combatantId: p.combatantId ?? null };
+};
+const sameTurn = (a, b) => !!a && !!b && a.combatId === b.combatId && a.round === b.round
+  && (a.combatantId ?? null) === (b.combatantId ?? null);
 
 /**
  * Конец Хода Кузнеца Крови (core-13 п.5, книга): «В Ход когда он никого не
@@ -56,7 +67,7 @@ export async function bloodShieldTurnEnd(actor, combat = globalThis.game?.combat
   if (!actor || contribution <= 0 || !combat) return null;
   const item = actor.items?.find?.(isBloodShieldItem);
   if (!item || item.flags?.[FLAG]?.archetypeSuppressed) return null;
-  if (sameTurn(actor.getFlag(FLAG, BLOOD_SHIELD_FED_FLAG), turnMark(combat))) return null;
+  if (sameTurn(actor.getFlag(FLAG, BLOOD_SHIELD_FED_FLAG), endedTurnMark(combat))) return null;
   const streak = Math.max(0, Number(actor.getFlag(FLAG, BLOOD_SHIELD_STREAK_FLAG)) || 0);
   const mod = -10 * streak;
   const wp = Number(actor.system?.characteristics?.wp?.total) || 0;
@@ -94,6 +105,13 @@ export async function useBloodShieldKill(actor, item) {
   const prevContribution = Number(actor.getFlag(FLAG, BLOOD_SHIELD_FLAG)) || 0;
   const result = bloodShieldGrant(actor.system, prevContribution, demonWb);
   if (!result) {
+    // Щит уже на потолке — убийство всё равно «кормит» этот Ход: теста W в
+    // конце Хода нет, счёт Ходов без убийств сброшен (книга не делает
+    // исключения для полного щита).
+    if (demonWb > 0) await actor.update({
+      [`flags.${FLAG}.${BLOOD_SHIELD_FED_FLAG}`]: turnMark(globalThis.game?.combat),
+      [`flags.${FLAG}.${BLOOD_SHIELD_STREAK_FLAG}`]: 0
+    });
     ui.notifications?.info(demonWb <= 0
       ? `У «${weapon.name}» не задан W.b демона.`
       : `Уже на потолке (W.b×2 = ${demonWb * 2}).`);

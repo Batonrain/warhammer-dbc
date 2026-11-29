@@ -50,6 +50,19 @@ describe("список допустимых флагов совпадает с �
   });
 });
 
+describe("checkTargetWrite: метки Пытки (ревью core-12)", () => {
+  const own = { initiatorOwned: true };
+  it("только известные метки; урон — лишь у «непригоден», 1…10; лишних полей нет", () => {
+    for (const mark of ["indoctrination", "last", "stop"]) expect(checkTargetWrite({ kind: "torture", mark }, own).ok).toBe(true);
+    expect(checkTargetWrite({ kind: "torture", mark: "unfit", amount: 7 }, own).ok).toBe(true);
+    expect(checkTargetWrite({ kind: "torture", mark: "unfit", amount: 50 }, own).ok).toBe(false);
+    expect(checkTargetWrite({ kind: "torture", mark: "last", amount: 3 }, own).ok).toBe(false);
+    expect(checkTargetWrite({ kind: "torture", mark: "wounds" }, own).ok).toBe(false);
+    expect(checkTargetWrite({ kind: "torture", mark: "last", at: 0 }, own).ok).toBe(false);
+    expect(checkTargetWrite({ kind: "torture", mark: "last" }, { initiatorOwned: false }).ok).toBe(false);
+  });
+});
+
 describe("checkTargetWrite", () => {
   const own = { initiatorOwned: true, initiator: { items: [INSPIRE] } };
 

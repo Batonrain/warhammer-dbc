@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { captured, resetCaptured } from "../support/foundry-stub.mjs";
 import { testSuccesses, torturerVictimPenalty, torturerThreshold } from "../../module/rules/torture.mjs";
-import { resolveTorture, torturerHolders, isTortureImmune } from "../../module/apps/torture.mjs";
+import { resolveTorture, torturerHolders, isTortureImmune, performTortureWrite } from "../../module/apps/torture.mjs";
 import { registerRuleSource, clearRuleSources, getRuleSources } from "../../module/rules/sources.mjs";
 
 const DEFAULT_SOURCES = getRuleSources();
@@ -266,5 +266,40 @@ describe("Индоктринация", () => {
     v.update = async d => { patch = d; };
     await stopIndoctrination(v);
     expect(patch["system.charLossPortions"][0].lock).toBeUndefined();
+  });
+
+  // Ревью core-12: пленник — NPC ГМа. Метки раньше молча не писались, когда
+  // игрок не владел жертвой: перерыв W.b дней, «сутки после пытки» и кнопка
+  // «Прекратить» не работали.
+  describe("чужая жертва — метки пишет ГМ по сокету", () => {
+    let prev;
+    const emitted = [];
+    beforeEach(() => {
+      emitted.length = 0;
+      prev = { socket: globalThis.game.socket, users: globalThis.game.users, user: globalThis.game.user };
+      globalThis.game.socket = { emit: (_c, p) => emitted.push(p) };
+      globalThis.game.users = { activeGM: { id: "gm" } };
+      globalThis.game.user = { id: "u1", isGM: false };
+    });
+    afterEach(() => { Object.assign(globalThis.game, prev); });
+
+    it("Индоктринация и «Прекратить» уходят ГМу с пленителем-инициатором", async () => {
+      const me = actor("me", { wp: 60, interrogate: "trained" });
+      const v = { ...actor("v"), isOwner: false };
+      captured.dice = [10, 90];
+      await resolveIndoctrination(me, v);
+      expect(emitted.at(-1)).toMatchObject({ initiatorUuid: "Actor.me", targetUuid: "Actor.v", op: { kind: "torture", mark: "indoctrination" } });
+      await stopIndoctrination(v, me);
+      expect(emitted.at(-1).op).toEqual({ kind: "torture", mark: "stop" });
+    });
+
+    it("ГМ: сам ставит срок W.b дней и пленителя; клиент значений не задаёт", async () => {
+      const v = actor("v", { wp: 40 });
+      globalThis.game.time = { worldTime: 1000 };
+      await performTortureWrite(v, { kind: "torture", mark: "indoctrination" }, { uuid: "Actor.me" });
+      expect(v.getFlag("warhammer-dbc", "indoctrination")).toEqual({ at: 1000 + 4 * 86400, by: "Actor.me" });
+      await performTortureWrite(v, { kind: "torture", mark: "last" });
+      expect(v.getFlag("warhammer-dbc", "tortureLastAt")).toBe(1000);
+    });
   });
 });

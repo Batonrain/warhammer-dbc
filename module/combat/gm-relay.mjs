@@ -18,6 +18,11 @@
 //    • apDebt — Подрезать Сухожилья на 5+ Успехов: цель теряет полудействие в свой следующий Ход
 //      (долг ОД, тот же флаг, что у Пожирателя Времени); полезной нагрузки нет, нужен Талант Hamstring
 //      у инициатора.
+//    • torture — метки Пытки и Индоктринации пленнику ГМа (ревью core-12): «идёт
+//      Индоктринация, следующий тест не раньше», «пытали в этот момент», «непригоден
+//      сутки» с 1…10 непоглощаемого урона, «прекратить индоктринацию». Клиент шлёт
+//      только вид метки (и урон провала); время, W.b и «кто пленитель» ставит ГМ
+//      (apps/torture.mjs::performTortureWrite).
 //    • dreadWailFear — Страх 2 до конца боя от звуковой волны Грозного Вопля: клиент
 //      присылает только «вид», эффект и срок собирает ГМ (timed-effects.mjs); нужна
 //      Черта Dread Wail у инициатора.
@@ -215,6 +220,13 @@ export function checkTargetWrite(op, ctx = {}) {
 
   // Грозный Вопль, ветка «Страх 2 до конца боя»: полезной нагрузки нет вовсе — рейтинг, срок
   // и содержимое метки (кто кричал, бой) задаёт timed-effects.mjs::grantDreadWailFear, клиент их задать не может.
+  if (op.kind === "torture") {
+    if (Object.keys(op).some(k => !["kind", "mark", "amount"].includes(k))) return { ok: false, reason: "torture: лишние поля" };
+    if (!["indoctrination", "last", "unfit", "stop"].includes(op.mark)) return { ok: false, reason: "torture: неизвестная метка" };
+    if (op.mark === "unfit" ? !(Number.isInteger(op.amount) && op.amount >= 1 && op.amount <= 10) : op.amount !== undefined)
+      return { ok: false, reason: "torture: урон вне 1…10" };
+    return { ok: true };
+  }
   if (op.kind === "dreadWailFear") {
     if (Object.keys(op).some(k => k !== "kind")) return { ok: false, reason: "dreadWailFear: лишние поля" };
     if (!hasAbility(ctx.initiator, "ability.dreadWail", "Dread Wail", "trait")) return { ok: false, reason: "у инициатора нет Dread Wail" };
@@ -577,6 +589,10 @@ async function _performTargetWrite(target, op, initiator) {
   if (op.kind === "soulBondLink" || op.kind === "soulBondShare" || op.kind === "soulBondDeathLoss") {
     const { performSoulBondWrite } = await import("./soul-binding.mjs");
     return performSoulBondWrite(target, op, initiator);
+  }
+  if (op.kind === "torture") {
+    const { performTortureWrite } = await import("../apps/torture.mjs");
+    return performTortureWrite(target, op, initiator);
   }
   if (op.kind === "dreadWailFear") {
     const { grantDreadWailFear } = await import("./timed-effects.mjs");

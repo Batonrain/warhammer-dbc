@@ -138,6 +138,21 @@ export function vitalNaturalStage(key, lastSatisfiedWorldTime, worldTime, ctx = 
   return Math.min(VITAL_MAX_STAGE, stage);
 }
 
+/**
+ * Включены ли потребности по Календарю — настройка мира «vitalHazards»
+ * (К-11.1, Сергей; нет настройки — включены, как в книге). Выключены — стадия
+ * не растёт от прошедшего времени ни на листе, ни в штрафах.
+ */
+export function vitalsCalendarOn() {
+  try { return globalThis.game?.settings?.get?.("warhammer-dbc", "vitalHazards") !== false; }
+  catch { return true; }
+}
+
+/** Мировое время для расчёта стадии: при выключенном Календаре — момент последнего удовлетворения (рост 0). */
+export function vitalStageTime(lastSatisfiedWorldTime, worldTime) {
+  return vitalsCalendarOn() ? worldTime : lastSatisfiedWorldTime;
+}
+
 /** Эффективная стадия для листа/штрафов: max(сохранённая, естественная по времени). */
 export function vitalEffectiveStage(key, storedStage, lastSatisfiedWorldTime, worldTime, ctx = {}) {
   const stored  = Math.max(0, Math.min(VITAL_MAX_STAGE, Math.round(Number(storedStage) || 0)));

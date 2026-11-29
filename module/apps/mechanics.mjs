@@ -1763,6 +1763,11 @@ async function resolveMechSource(entry) {
  * @param {number|string} rating  рейтинг выдачи
  * @returns {object} тот же data — для сцепления с вызовом
  */
+/** Рейтинг — чистый кубик («1d5», «d10», «2d10+2»): бросается один раз при выдаче. */
+export function isDiceRating(rating) {
+  return /^\s*\d*d\d+(\s*[+-]\s*\d+)?\s*$/i.test(String(rating ?? ""));
+}
+
 export function rescaleTraitByRating(data, rating) {
   const base = Number(data?.system?.rating) || 0;
   const next = Number(rating) || 0;
@@ -2507,7 +2512,7 @@ export async function applyMechEntry(actor, entry, sourceItem, fromChoice = fals
     // понимает — бросается один раз при выдаче, результат в чат.
     let ratingTotal = (entry.rating !== "" && entry.rating != null)
       ? mechFormulaTotalSafe(entry.rating, mechRollData(actor)) : null;
-    if (/^s*d*dd+(s*[+-]s*d+)?s*$/i.test(String(entry.rating ?? ""))) {
+    if (isDiceRating(entry.rating)) {
       const roll = await new Roll(String(entry.rating)).evaluate();
       ratingTotal = roll.total;
       await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [roll],
@@ -3329,8 +3334,12 @@ export async function syncRankAndFileGrants(actor) {
  */
 export async function noblesseObligeFailed(actor, what = "Страх") {
   if (!actor || !hasNoblesseOblige(actor)) return false;
-  const combatId = game.combat?.combatants?.some?.(c => c.actor?.id === actor.id) ? game.combat.id : "";
-  await actor.setFlag(FLAG, ARCH_TIMED_FLAG, { [HERALD]: { combatId, reason: `провален тест: ${what}` } });
+  // Бой — тот, в котором стоит сам актор (не «бой, открытый у ГМа»); вне боя —
+  // сцена, на которой провал (ревью core-13: перезагрузка страницы не снимает).
+  const { combatOfActor } = await import("../combat/actor-combat.mjs");
+  const combatId = combatOfActor(actor)?.id ?? "";
+  const sceneId = combatId ? "" : (globalThis.canvas?.scene?.id ?? game.scenes?.active?.id ?? "");
+  await actor.setFlag(FLAG, ARCH_TIMED_FLAG, { [HERALD]: { combatId, sceneId, reason: `провален тест: ${what}` } });
   await syncArchetypeSuppression(actor);
   await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="wh-roll-result"><div class="roll-header">Благородство Обязывает — ${esc(actor.name)}</div><div class="roll-threshold">Провален тест (${esc(what)}): Таланты и Черты Герольда не действуют до конца ${combatId ? "боя" : "сцены"}.</div></div>` });

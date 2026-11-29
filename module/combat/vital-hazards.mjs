@@ -18,7 +18,7 @@
 
 import { vitalEvents, vitalFailDamage, sleepQuality, vitalStartDay } from "../rules/vital-hazards.mjs";
 import { SECONDS_PER_DAY } from "../constants/imperial-calendar.mjs";
-import { VITAL_TIME_FIELD, VITALS_MAP } from "../constants/vitals.mjs";
+import { VITAL_TIME_FIELD, VITALS_MAP, vitalsCalendarOn } from "../constants/vitals.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { sleepGraceDays } from "../rules/squat-traits.mjs";
@@ -100,8 +100,7 @@ export const VITAL_HAZARDS_SETTING = "vitalHazards";
 
 /** Включены ли потребности по Календарю (нет настройки — включены, как в книге). */
 export function vitalHazardsEnabled() {
-  try { return globalThis.game?.settings?.get?.("warhammer-dbc", VITAL_HAZARDS_SETTING) !== false; }
-  catch { return true; }
+  return vitalsCalendarOn();
 }
 
 /** Обработчик часов Состояний: сутки без еды, воды и сна за отрезок [from, to]. */
