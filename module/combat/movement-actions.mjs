@@ -61,6 +61,7 @@ import { resolveTest } from "../rules/resolve-test.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { NO_RUN_CAP, RUBRICAE } from "../rules/rubricae.mjs";
 import { crawlerMoveBan, markCrawlerMove } from "../rules/crawler.mjs";
+import { critNoRunBan } from "./crit-penalties.mjs";
 import { isRoundCapabilityAvailable, markRoundCapabilityUsed } from "../apps/game-session.mjs";
 import { raceMatches } from "../rules/race.mjs";
 import { isGrappled, manifestedGift } from "../rules/predicates.mjs";
@@ -493,7 +494,7 @@ export async function declareCharge(actor) {
     return ui.notifications.warn(`⚠️ ${actor.name}: тест Подавления (Прикрывающий Огонь) в этом Раунде уже провален — Натиск не удался.`);
   }
   // Ползун (core-12-m п.9): Бег или Натиск — раз в 2 Раунда.
-  const crawlerCharge = crawlerMoveBan(actor);
+  const crawlerCharge = crawlerMoveBan(actor) || critNoRunBan(actor);
   if (crawlerCharge) return ui.notifications.warn(`⚠️ ${crawlerCharge}`);
   const { coveringFireChargeCheck } = await import("./covering-fire.mjs");
   if (!await coveringFireChargeCheck(actor)) {
@@ -685,7 +686,7 @@ export async function declareRun(actor) {
   // Рубрикант (rules/rubricae.mjs): «не может совершать Бег».
   if (hasAbility(actor, NO_RUN_CAP, RUBRICAE, "trait")) return ui.notifications.warn("⚠️ Не может совершать Бег.");
   // Ползун (core-12-m п.9): Бег или Натиск — раз в 2 Раунда.
-  const crawlerBan = crawlerMoveBan(actor);
+  const crawlerBan = crawlerMoveBan(actor) || critNoRunBan(actor);
   if (crawlerBan) return ui.notifications.warn(`⚠️ ${crawlerBan}`);
   const runStanceKey = actor.system?.meleeStance || "standard";
   if (MELEE_STANCES[runStanceKey]?.noRun) {

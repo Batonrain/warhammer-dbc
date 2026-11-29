@@ -55,6 +55,7 @@ export function runAndGunOfferHtml(actor) {
 
 /** Метка проверки Натиска этого Раунда: «<id боя>:<раунд>» ("" — вне боя, метка не ставится). */
 import { crawlerMoveBan, markCrawlerMove } from "../rules/crawler.mjs";
+import { critNoRunBan } from "./crit-penalties.mjs";
 
 function chargeRoundKey() {
   const c = game.combat;
@@ -94,7 +95,7 @@ export async function chargeAttackGate(actor) {
   const mark = actor?.getFlag?.(NS, CHARGE_CHECKED_FLAG);
   if (key && mark === key) return { ok: true, first: false };
   // Ползун (core-12-m п.9): Бег или Натиск — раз в 2 Раунда.
-  const crawler = crawlerMoveBan(actor);
+  const crawler = crawlerMoveBan(actor) || critNoRunBan(actor);
   if (crawler) return { ok: false, first: false, reason: crawler };
   await markCrawlerMove(actor);
   // Тест Подавления уже провален в этом Раунде (HUD или прошлая попытка) — Натиск не удался, перебрасывать нельзя.

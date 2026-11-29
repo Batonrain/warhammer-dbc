@@ -69,6 +69,60 @@ export function parseCritPenalties(text) {
   return out;
 }
 
+// ── «Только одно Полудействие в следующий Ход» (core-14 п.4) ──────────────────
+// impact/torso/1, blast/head/1, energy/torso/1, blast/torso/6, energy/arm/5,
+// energy/torso/4 — «в (свой) следующий Ход»; blast/leg/2 — «по одному
+// Полудействию в свои следующие 1d5 Ходов». Флаг на акторе — сколько СВОИХ
+// Ходов осталось с 1 ОД (не шоковый флаг: снятие Шока его не трогает).
+export const CRIT_HALF_ACTION_FLAG = "critHalfActionTurns";
+
+/** Сколько Ходов «по одному Полудействию»: формула ("1", "1d5") или null. */
+export function parseCritHalfAction(text) {
+  const t = String(text ?? "");
+  const many = /по\s+одному\s+Полудействию\s+в\s+свои\s+следующие\s+(\d+d\d+|\d+)\s+Ход/iu.exec(t);
+  if (many) return many[1];
+  return /одно\s+Полудействие\s+в\s+(?:свой\s+)?следующий\s+Ход/iu.test(t) ? "1" : null;
+}
+
+// ── Запрет Бега и Натиска (core-14 п.6) ──────────────────────────────────────
+// energy/leg/1: «не может совершать Бег или Натиск на 2 Раунда».
+// chemical/leg/2: «тест на T+0, или в следующий Ход не может совершать Бег и
+// Натиск. На 3+ Провала она также получает 1 Усталости» — кнопкой теста.
+export const CRIT_NO_RUN_FLAG = "critNoRunTurns";
+
+/** { turns, test } — запрет Бега/Натиска из текста крита или null. */
+export function parseCritNoRun(text) {
+  const t = String(text ?? "");
+  const fixed = /не\s+может\s+совершать\s+Бег\s+или\s+Натиск\s+на\s+(\d+)\s+Раунд/iu.exec(t);
+  if (fixed) return { turns: Number(fixed[1]), test: null };
+  if (/тест\s+на\s+T\+0,\s+или\s+в\s+следующий\s+Ход\s+не\s+может\s+совершать\s+Бег\s+и\s+Натиск/iu.test(t))
+    return { turns: 1, test: { char: "t", mod: 0, fatigueDof: 3 } };
+  return null;
+}
+
+// ── «тест на T+10, или Ослепляется на Провалы Раундов» (core-14 п.7) ─────────
+export function parseCritBlindTest(text) {
+  return /тест\s+на\s+T\+10,?\s+или\s+Ослепля[а-яё]*\s+на\s+Провалы\s+Раунд/iu.test(String(text ?? ""))
+    ? { char: "t", mod: 10 } : null;
+}
+
+// ── «лишают цель зрения и слуха на 1 Раунд» (core-14 п.5) ─────────────────────
+export function parseCritSenseLoss(text) {
+  const m = /лиша[а-яё]*\s+цель\s+зрения\s+и\s+слуха\s+на\s+(\d+)\s+Раунд/iu.exec(String(text ?? ""));
+  return m ? Number(m[1]) : null;
+}
+
+// ── Брызги: «все в радиусе — A+0 или −10 к WS и BS на 1 Раунд» (core-14 п.3) ──
+// impact/head/9 («в радиусе 4 м»), rending/head/10 («стоящих поблизости» —
+// радиуса нет, берём 4 м как у соседней строки, подпись «по решению ГМа»),
+// blast/torso/10 («в радиусе 1d10 метров»).
+export function parseCritSplash(text) {
+  const t = String(text ?? "");
+  if (!/тест\s+на\s+A\+0/iu.test(t) || !/WS\s+и\s+BS\s+на\s+1\s+[Рр]аунд/u.test(t)) return null;
+  const r = /в\s+радиусе\s+(\d+d\d+|\d+)\s+(?:м|метр)/iu.exec(t);
+  return { radius: r ? r[1] : "4", gmRadius: !r };
+}
+
 /** Действующие записи: срок по часам не вышел, Ходы не кончились. */
 export function activeCritPenalties(actor, now = Number(globalThis.game?.time?.worldTime) || 0) {
   const list = actor?.getFlag?.("warhammer-dbc", CRIT_PENALTY_FLAG) ?? actor?.flags?.["warhammer-dbc"]?.[CRIT_PENALTY_FLAG];

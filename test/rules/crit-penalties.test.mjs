@@ -54,3 +54,32 @@ describe("срок в Ходах", () => {
     expect(critPenaltiesAfterTurn([{ until: 9 }])).toBe(null);
   });
 });
+
+// ── core-14 п.3–7: прочие кнопки крита — сверенный список строк таблицы ──────
+import { parseCritHalfAction, parseCritNoRun, parseCritBlindTest, parseCritSenseLoss, parseCritSplash } from "../../module/rules/crit-penalties.mjs";
+
+describe("прочие исходы крита по всей таблице", () => {
+  const hitsOf = fn => allRows().map(r => [r.path, fn(r.text)]).filter(h => h[1]);
+  it("«только Полудействие»: 7 строк, у blast/leg/2 — 1d5 Ходов", () => {
+    const h = hitsOf(parseCritHalfAction);
+    expect(h.map(x => x[0]).sort()).toEqual(["/blast/head/0", "/blast/leg/1", "/blast/torso/5", "/energy/arm/4",
+      "/energy/torso/0", "/energy/torso/3", "/impact/torso/0"]);
+    expect(Object.fromEntries(h)["/blast/leg/1"]).toBe("1d5");
+  });
+  it("запрет Бега и Натиска: energy/leg/1 на 2 Раунда, chemical/leg/2 — тестом T+0 с Усталостью на 3+ Провала", () => {
+    const h = Object.fromEntries(hitsOf(parseCritNoRun));
+    expect(Object.keys(h).sort()).toEqual(["/chemical/leg/1", "/energy/leg/0"]);
+    expect(h["/energy/leg/0"]).toEqual({ turns: 2, test: null });
+    expect(h["/chemical/leg/1"].test).toEqual({ char: "t", mod: 0, fatigueDof: 3 });
+  });
+  it("тест T+10 на Ослепление — одна строка; «зрения и слуха» — blast/head/2 на 1 Раунд", () => {
+    expect(hitsOf(parseCritBlindTest).map(x => x[0])).toEqual(["/chemical/head/1"]);
+    expect(hitsOf(parseCritSenseLoss)).toEqual([["/blast/head/1", 1]]);
+  });
+  it("брызги A+0: три строки, у «поблизости» радиус по решению ГМа", () => {
+    const h = Object.fromEntries(hitsOf(parseCritSplash));
+    expect(h["/impact/head/8"]).toEqual({ radius: "4", gmRadius: false });
+    expect(h["/rending/head/9"]).toEqual({ radius: "4", gmRadius: true });
+    expect(h["/blast/torso/9"]).toEqual({ radius: "1d10", gmRadius: false });
+  });
+});

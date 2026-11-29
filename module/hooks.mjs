@@ -3448,6 +3448,19 @@ export function registerHooks() {
         await applyCritPenalty(target, JSON.parse(el.dataset.penalty || "{}"));
       });
     });
+    html.querySelectorAll(".wh-crit-extra-btn").forEach(btn => {
+      btn.addEventListener("click", async ev => {
+        ev.preventDefault();
+        const el = ev.currentTarget;
+        const doc = await fromUuid(el.dataset.actorUuid || "").catch(() => null);
+        const target = doc?.actor ?? doc;
+        if (!target) return ui.notifications.warn("⚠️ Цель не найдена.");
+        if (!target.isOwner) return ui.notifications.warn("⚠️ Применяет владелец цели (или ГМ).");
+        el.disabled = true;
+        const { applyCritExtra } = await import("./combat/crit-penalties.mjs");
+        await applyCritExtra(target, el.dataset.kind, JSON.parse(el.dataset.extra || "{}"));
+      });
+    });
     html.querySelectorAll(".wh-crit-drop-btn").forEach(btn => {
       btn.addEventListener("click", async (ev) => {
         ev.preventDefault();
@@ -6246,6 +6259,8 @@ function _attachFateContextMenu(message, html) {
       // проверять уже нечего (см. combat/rapid-reaction.mjs).
       const wasSurprised = !!nextCombatant.actor.system?.conditions?.surprised;
       await resetActionEconomy(nextCombatant.actor);
+      // Крит «только одно Полудействие» и запрет Бега/Натиска на этот Ход (core-14 п.4, п.6).
+      await (await import("./combat/crit-penalties.mjs")).critTurnStart(nextCombatant.actor);
       // Взор Богов (Талант Стойкости): окно «от начала своего Хода до начала
       // следующего» начинается заново — счёт потерянных Ран обнуляется.
       await resetEyeOfTheGodsWindow(nextCombatant.actor);
