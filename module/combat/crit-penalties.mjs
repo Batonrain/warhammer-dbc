@@ -22,7 +22,7 @@ export function critPenaltyButtonsHtml(text, actorUuid, limbSide = "") {
   if (!list.length) return extra;
   const side = sideOfLimb(limbSide) || "";
   const btns = list.map(p => {
-    const dur = p.hours ? ` (${p.hours} ч)` : ` (${esc(p.formula)} Р.)`;
+    const dur = p.untilHealed ? "" : p.hoursFormula ? ` (${esc(p.hoursFormula)} ч)` : p.hours ? ` (${p.hours} ч)` : ` (${esc(p.formula)} Р.)`;
     return `<button type="button" class="wh-crit-penalty-btn" data-actor-uuid="${esc(actorUuid)}"
       data-penalty="${esc(JSON.stringify({ ...p, side }))}" title="Записать штраф на цель карточки">
       ${rollIcon("blood", "#c95b5b")} ${esc(p.label)}${dur}</button>`;
@@ -109,6 +109,16 @@ async function setNoRun(actor, turns) {
   await actor.setFlag(NS, CRIT_NO_RUN_FLAG, { turns: Math.max(cur, Number(turns) || 1), active: false });
 }
 
+/** Бег или Натиск при «SPD вдвое» chemical/leg/4 — +1 Усталости (core-14 п.8). */
+export async function critRunFatigue(actor) {
+  const { critSpdEffect } = await import("../rules/crit-penalties.mjs");
+  if (!critSpdEffect(actor).runFatigue) return false;
+  const { addFatigue } = await import("../sheets/tabs/conditions.mjs");
+  await addFatigue(actor, 1);
+  await card(actor, "Бег или Натиск с обожжённой ногой: <b>+1 Усталости</b>.");
+  return true;
+}
+
 /** Запрет Бега/Натиска крита: строка-причина или "". */
 export function critNoRunBan(actor) {
   return (Number(actor?.getFlag?.(NS, CRIT_NO_RUN_FLAG)?.turns) || 0) > 0
@@ -158,8 +168,11 @@ async function tickTurnFlag(actor, key) {
 /** Клик: бросить срок (если кубик) и записать штраф на актора. */
 export async function applyCritPenalty(actor, p, { quiet = false } = {}) {
   if (!actor || !p) return null;
-  let turns = 0, roll = null;
-  if (!p.hours) {
+  let turns = 0, roll = null, hours = Number(p.hours) || 0;
+  if (p.hoursFormula) {
+    roll = await new Roll(String(p.hoursFormula)).evaluate();
+    hours = Math.max(1, roll.total);
+  } else if (!hours && !p.untilHealed) {
     roll = await new Roll(String(p.formula || "1")).evaluate();
     turns = Math.max(1, roll.total);
   }
@@ -167,14 +180,17 @@ export async function applyCritPenalty(actor, p, { quiet = false } = {}) {
   const entry = {
     id: foundry.utils.randomID?.() ?? String(Date.now()),
     label: p.label, value: Number(p.value) || 0, scope: p.scope, side: p.side || "",
-    turnsLeft: turns, until: p.hours ? now + p.hours * 3600 : 0, firstAidClears: !!p.firstAidClears
+    turnsLeft: turns, until: hours ? now + hours * 3600 : 0, firstAidClears: !!p.firstAidClears,
+    ...(p.untilHealed ? { untilHealed: true } : {}),
+    ...(p.runFatigue ? { runFatigue: true } : {})
   };
   const list = [...(actor.getFlag(NS, CRIT_PENALTY_FLAG) ?? []), entry];
   await actor.setFlag(NS, CRIT_PENALTY_FLAG, list);
   if (quiet) return entry;
   await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: roll && roll.dice?.length ? [roll] : [],
     content: `<div class="wh-roll-result"><div class="roll-header">🩸 Крит — ${esc(actor.name)}</div>
-      <div class="roll-threshold">${esc(p.label)}: ${p.hours ? `${p.hours} ч (или до Первой Помощи)` : `${turns} Ход(ов) — снимется сам`}.</div></div>` });
+      <div class="roll-threshold">${esc(p.label)}: ${p.untilHealed ? "до медпомощи (Первая Помощь снимает)"
+        : hours ? `${hours} ч${p.firstAidClears ? " (или до Первой Помощи)" : ""}` : `${turns} Ход(ов) — снимется сам`}.</div></div>` });
   return entry;
 }
 
@@ -184,6 +200,20 @@ export async function critPenaltyTurnEnd(actor) {
   if (next) await actor.setFlag(NS, CRIT_PENALTY_FLAG, next);
   await tickTurnFlag(actor, CRIT_HALF_ACTION_FLAG);
   await tickTurnFlag(actor, CRIT_NO_RUN_FLAG);
+}
+
+/**
+ * Конец боя: сроки «в Раундах/Ходах» без боя не тикают — снимаем их, чтобы
+ * штраф прошлого боя не пережил его (справка Аудита core-14, «Риски»). Сроки в
+ * часах и «до медпомощи» остаются.
+ */
+export async function critPenaltyCombatEnd(actor) {
+  if (!actor?.getFlag) return;
+  const list = actor.getFlag(NS, CRIT_PENALTY_FLAG);
+  if (Array.isArray(list) && list.some(p => !p?.until && !p?.untilHealed))
+    await actor.setFlag(NS, CRIT_PENALTY_FLAG, list.filter(p => p?.until || p?.untilHealed));
+  for (const k of [CRIT_HALF_ACTION_FLAG, CRIT_NO_RUN_FLAG])
+    if (Number(actor.getFlag(NS, k)?.turns) > 0) await actor.setFlag(NS, k, { turns: 0, active: false });
 }
 
 /** Первая Помощь снимает штрафы «или пока не получит Первую Помощь». */

@@ -53,8 +53,23 @@ export const CRIT_PENALTY_ROWS = [
   { re: new RegExp(`штраф\\s+${D}20\\s+на\\s+все\\s+тесты\\s+P\\s+на\\s+(\\d+)\\s+Раунд`, "iu"),
     scope: ["per"], value: -20, label: "−20 к P" },
   { re: new RegExp(`На\\s+(\\d+)\\s+Раунд\\s+она\\s+получает\\s+штраф\\s+${D}10\\s+на\\s+все\\s+физические\\s+действия`, "iu"),
-    scope: "physical", value: -10, label: "−10 на физические действия" }
+    scope: "physical", value: -10, label: "−10 на физические действия" },
+  // ── Скорость (core-14 п.8): не штраф к тесту, а SPD — читает
+  // rules/character/movement.mjs (critSpdEffect). value 0: в Порог не идёт.
+  { re: /SPD\s+уменьшена\s+вдвое\s+\(окр\.▼\)\s+на\s+(\d+d\d+|\d+)\s+час/iu, hoursFromMatch: true,
+    scope: "spdHalf", value: 0, label: "SPD вдвое" },
+  { re: /SPD\s+уменьшена\s+вдвое\s+\(окр\.▼\)\s+на\s+(\d+d\d+|\d+)\s+Раунд/iu,
+    scope: "spdHalf", value: 0, label: "SPD вдвое" },
+  { re: /SPD\s+уменьшена\s+вдвое\s+\(окр\.▼\),?\s+(?:до\s+получения\s+медпомощи|пока\s+она\s+не\s+получит\s+медицинского\s+ухода)/iu,
+    untilHealed: true, scope: "spdHalf", value: 0, label: "SPD вдвое до медпомощи" },
+  { re: /SPD\s+уменьшается\s+до\s+1,\s+пока\s+перелом\s+не\s+будет\s+вылечен/iu,
+    untilHealed: true, scope: "spdOne", value: 0, label: "SPD 1 до лечения перелома" },
+  { re: /На\s+(\d+)\s+Раунд[^.]*уменьшает\s+SPD\s+на\s+1/iu,
+    scope: "spdMinus1", value: 0, label: "SPD −1" }
 ];
+
+/** Области скорости — не тесты: critPenaltyApplies их не берёт. */
+export const CRIT_SPD_SCOPES = Object.freeze(["spdHalf", "spdOne", "spdMinus1"]);
 
 /** Штрафы из текста крита: [{ label, value, scope, formula|null, hours|0, firstAidClears }]. */
 export function parseCritPenalties(text) {
@@ -64,7 +79,16 @@ export function parseCritPenalties(text) {
     const m = row.re.exec(String(text));
     if (!m) continue;
     out.push({ label: row.label, value: row.value, scope: row.scope,
-      formula: row.hours ? null : (m[1] ?? "1"), hours: row.hours ?? 0, firstAidClears: !!row.firstAidClears });
+      formula: (row.hours || row.untilHealed) ? null : (m[1] ?? "1"), hours: row.hours ?? 0,
+      ...(row.hoursFromMatch ? { formula: null, hoursFormula: m[1] } : {}),
+      ...(row.untilHealed ? { untilHealed: true } : {}),
+      firstAidClears: !!(row.firstAidClears || row.untilHealed) });
+  }
+  // chemical/leg/4: «На это время при совершении Натиска или Бега цель получает
+  // 1 Усталости» — признак на той же записи SPD вдвое (core-14 п.8).
+  if (/при\s+совершении\s+Натиска\s+или\s+Бега\s+цель\s+получает\s+1\s+Усталост/iu.test(String(text))) {
+    const spd = out.find(p => p.scope === "spdHalf");
+    if (spd) spd.runFatigue = true;
   }
   return out;
 }
@@ -127,7 +151,22 @@ export function parseCritSplash(text) {
 export function activeCritPenalties(actor, now = Number(globalThis.game?.time?.worldTime) || 0) {
   const list = actor?.getFlag?.("warhammer-dbc", CRIT_PENALTY_FLAG) ?? actor?.flags?.["warhammer-dbc"]?.[CRIT_PENALTY_FLAG];
   if (!Array.isArray(list)) return [];
-  return list.filter(p => p && (p.until ? Number(p.until) > now : Number(p.turnsLeft) > 0));
+  return list.filter(p => p && (p.untilHealed || (p.until ? Number(p.until) > now : Number(p.turnsLeft) > 0)));
+}
+
+/**
+ * Действующий эффект скорости крита (core-14 п.8): { half, one, minus } —
+ * SPD вдвое (окр.▼), SPD = 1, SPD −1. Несколько «вдвое» не складываются в
+ * четверть: книга пишет одно и то же «уменьшена вдвое» у разных критов.
+ */
+export function critSpdEffect(actor, now) {
+  const act = activeCritPenalties(actor, now).filter(p => CRIT_SPD_SCOPES.includes(p.scope));
+  return {
+    half: act.some(p => p.scope === "spdHalf"),
+    one: act.some(p => p.scope === "spdOne"),
+    minus: act.filter(p => p.scope === "spdMinus1").length,
+    runFatigue: act.some(p => p.runFatigue)
+  };
 }
 
 /** Задевает ли запись этот тест. ctx — контекст теста (kind, char, weapon). */
@@ -160,7 +199,7 @@ export function critPenaltiesAfterTurn(list) {
   let changed = false;
   const out = [];
   for (const p of list) {
-    if (p?.until) { out.push(p); continue; }
+    if (p?.until || p?.untilHealed) { out.push(p); continue; }
     const left = (Number(p?.turnsLeft) || 0) - 1;
     changed = true;
     if (left > 0) out.push({ ...p, turnsLeft: left });

@@ -61,7 +61,7 @@ import { resolveTest } from "../rules/resolve-test.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { NO_RUN_CAP, RUBRICAE } from "../rules/rubricae.mjs";
 import { crawlerMoveBan, markCrawlerMove } from "../rules/crawler.mjs";
-import { critNoRunBan } from "./crit-penalties.mjs";
+import { critNoRunBan, critRunFatigue } from "./crit-penalties.mjs";
 import { isRoundCapabilityAvailable, markRoundCapabilityUsed } from "../apps/game-session.mjs";
 import { raceMatches } from "../rules/race.mjs";
 import { isGrappled, manifestedGift } from "../rules/predicates.mjs";
@@ -503,6 +503,7 @@ export async function declareCharge(actor) {
   }
   await markChargeChecked(actor);   // окно атаки с Базой «Натиск» в этом Раунде проверку не повторяет
   await markCrawlerMove(actor);
+  await critRunFatigue(actor);
   await actor.update({ "system.meleeBase": "charge",
                        [`flags.warhammer-dbc.${FAST_MOVE_FLAG}`]: true });
   await markMovedThisTurn(actor);
@@ -707,6 +708,7 @@ export async function declareRun(actor) {
   if (_bothFeetLost(actor) && !await _rollWalkOnStumps(actor, "Бег")) return;
   await actor.setFlag("warhammer-dbc", "running", true);
   await markCrawlerMove(actor);
+  await critRunFatigue(actor);
   await actor.setFlag("warhammer-dbc", FAST_MOVE_FLAG, true);
   await markMovedThisTurn(actor);
   await markMoveDegreeThisTurn(actor, "full");

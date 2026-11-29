@@ -5765,6 +5765,11 @@ function _attachFateContextMenu(message, html) {
     await clearBlessingOfSteel(combat);
     // Грозный Вопль (Sahara dread-wail-2): эффект «рейтинг Страха 2 до конца боя» на целях.
     await clearDreadWailFear(combat);
+    // Сроки Критических Эффектов в Раундах (core-14): с концом боя снимаются.
+    {
+      const { critPenaltyCombatEnd } = await import("./combat/crit-penalties.mjs");
+      for (const c of combat.combatants ?? []) if (c.actor) await critPenaltyCombatEnd(c.actor);
+    }
     // Благородство Обязывает (core-13 п.4): Архетип Герольда возвращается с концом боя.
     {
       const { clearNoblesseOblige } = await import("./apps/mechanics.mjs");

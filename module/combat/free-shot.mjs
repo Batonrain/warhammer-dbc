@@ -55,7 +55,7 @@ export function runAndGunOfferHtml(actor) {
 
 /** Метка проверки Натиска этого Раунда: «<id боя>:<раунд>» ("" — вне боя, метка не ставится). */
 import { crawlerMoveBan, markCrawlerMove } from "../rules/crawler.mjs";
-import { critNoRunBan } from "./crit-penalties.mjs";
+import { critNoRunBan, critRunFatigue } from "./crit-penalties.mjs";
 
 function chargeRoundKey() {
   const c = game.combat;
@@ -112,7 +112,7 @@ export async function chargeAttackGate(actor) {
 export async function chargeAttackStarted(actor, first) {
   // Ползун (core-12-m п.9): Натиск засчитан, только когда атака состоялась — ОД
   // списаны, тест Подавления пройден (ревью core-12: раньше метка ставилась до них).
-  if (first) await markCrawlerMove(actor);
+  if (first) { await markCrawlerMove(actor); await critRunFatigue(actor); }
   if (!first || !hasRunAndGun(actor)) return;
   await actor.setFlag(NS, RUN_AND_GUN_PENDING_FLAG, true);
   await ChatMessage.create({

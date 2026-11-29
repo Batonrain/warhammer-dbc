@@ -1,7 +1,7 @@
 // test/rules/crit-penalties.test.mjs — временные штрафы Критических Эффектов (core-14 п.1–2).
 import { describe, it, expect } from "vitest";
 import { CRITICAL_TABLES } from "../../critical-tables.mjs";
-import { parseCritPenalties, critPenaltyApplies, critPenaltyTotal, critPenaltiesAfterTurn } from "../../module/rules/crit-penalties.mjs";
+import { parseCritPenalties, critPenaltyApplies, critPenaltyTotal, critPenaltiesAfterTurn, critSpdEffect } from "../../module/rules/crit-penalties.mjs";
 
 const allRows = () => {
   const out = [];
@@ -15,8 +15,21 @@ const allRows = () => {
 
 describe("разбор по всей таблице", () => {
   const hits = allRows().map(r => ({ ...r, p: parseCritPenalties(r.text) })).filter(r => r.p.length);
-  it("ровно 11 строк дают штраф (сверенный список)", () => {
-    expect(hits.length).toBe(11);
+  it("ровно 11 строк дают штраф к тестам и 13 — к скорости (сверенный список)", () => {
+    const tests = hits.filter(r => r.p.some(p => !String(p.scope).startsWith("spd")));
+    const spd = hits.filter(r => r.p.some(p => String(p.scope).startsWith("spd")));
+    expect(tests.length).toBe(11);
+    expect(spd.map(r => r.path).sort()).toEqual(["/blast/leg/3", "/chemical/leg/3", "/chemical/torso/1", "/energy/leg/2",
+      "/energy/leg/3", "/energy/leg/4", "/energy/leg/5", "/impact/head/6", "/impact/leg/1", "/impact/leg/4",
+      "/impact/leg/5", "/rending/leg/3", "/rending/leg/5"]);
+  });
+  it("скорость: часы кубиком, «до медпомощи», «SPD до 1», Усталость за Бег у chemical/leg/4", () => {
+    const row = p => hits.find(r => r.path === p).p.find(x => String(x.scope).startsWith("spd"));
+    expect(row("/impact/head/6")).toMatchObject({ scope: "spdHalf", hoursFormula: "1d10" });
+    expect(row("/rending/leg/3")).toMatchObject({ scope: "spdHalf", untilHealed: true, firstAidClears: true });
+    expect(row("/impact/leg/4")).toMatchObject({ scope: "spdOne", untilHealed: true });
+    expect(row("/chemical/leg/3")).toMatchObject({ formula: "1d5", runFatigue: true });
+    expect(row("/energy/leg/2").runFatigue).toBeUndefined();
   });
   it("impact/head/2: −10 к P и I на 1d5", () => {
     const p = parseCritPenalties("Цель получает штраф –10 на все тесты P и I на 1d5 раундов.")[0];
@@ -81,5 +94,16 @@ describe("прочие исходы крита по всей таблице", ()
     expect(h["/impact/head/8"]).toEqual({ radius: "4", gmRadius: false });
     expect(h["/rending/head/9"]).toEqual({ radius: "4", gmRadius: true });
     expect(h["/blast/torso/9"]).toEqual({ radius: "1d10", gmRadius: false });
+  });
+});
+
+describe("скорость после крита (core-14 п.8)", () => {
+  const a = list => ({ flags: { "warhammer-dbc": { critPenalties: list } } });
+  it("«до медпомощи» держится без срока и не тикает Ходами; «вдвое» дважды — не четверть", () => {
+    const list = [{ scope: "spdHalf", untilHealed: true, turnsLeft: 0, until: 0 }, { scope: "spdHalf", turnsLeft: 2 }];
+    expect(critSpdEffect(a(list), 0)).toMatchObject({ half: true, one: false, minus: 0 });
+    const next = critPenaltiesAfterTurn(list);
+    expect(next.find(p => p.untilHealed)).toBeTruthy();
+    expect(critPenaltyApplies(list[0], { char: "ag" })).toBe(false);   // в Порог тестов не идёт
   });
 });

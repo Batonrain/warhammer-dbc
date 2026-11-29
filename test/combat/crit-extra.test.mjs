@@ -73,3 +73,15 @@ describe("кнопки в карточке", () => {
     expect(critExtraButtonsHtml("Цель получает 1 Усталости.", "Actor.t")).toBe("");
   });
 });
+
+import { critPenaltyCombatEnd } from "../../module/combat/crit-penalties.mjs";
+describe("конец боя", () => {
+  it("сроки в Ходах сняты, часы и «до медпомощи» остались", async () => {
+    const a = makeActor();
+    await a.setFlag("warhammer-dbc", "critPenalties", [{ id: "r", turnsLeft: 2 }, { id: "h", until: 99999 }, { id: "m", untilHealed: true }]);
+    await applyCritExtra(a, "noRun", { turns: 2, test: null });
+    await critPenaltyCombatEnd(a);
+    expect(a.getFlag("warhammer-dbc", "critPenalties").map(p => p.id)).toEqual(["h", "m"]);
+    expect(critNoRunBan(a)).toBe("");
+  });
+});
