@@ -291,11 +291,12 @@ export async function rollHistory(item) {
  * перебрасывается — книга требует именно этого, а не «бросьте ещё раз, если
  * не нравится». Ограничитель на случай, когда взято всё, что таблица даёт.
  */
-export async function rollMutation(item, characterKey) {
+export async function rollMutation(item, characterKey, { entry: fixed = null } = {}) {
   const actor = item.actor;
   if (!actor) return ui.notifications?.warn("Мутации считаются от Порчи владельца — оружие должно быть у актора.");
   if (!item.system?.legacy?.active) return ui.notifications?.warn("Сначала Возвысьте оружие.");
-  if (mutationsAvailable(actor, item) <= 0) {
+  // fixed — Мутация выбрана, а не брошена (временное Наследие Ревенанта): предел по Порче ни при чём.
+  if (!fixed && mutationsAvailable(actor, item) <= 0) {
     const at = nextMutationAt(actor.system?.corruption?.value);
     return ui.notifications?.warn(at
       ? `Следующая Мутация — при Порче ${at}.`
@@ -307,7 +308,8 @@ export async function rollMutation(item, characterKey) {
 
   const taken = takenMutationNames(item);
   let roll, entry, guard = 0;
-  do {
+  if (fixed) { entry = fixed; roll = { total: fixed.min }; }
+  else do {
     roll = await new Roll("1d10").evaluate();
     entry = mutationByRoll(key, roll.total);
     guard++;
@@ -373,11 +375,11 @@ export async function rollMutation(item, characterKey) {
     title: `Мутация ${list.length} — ${esc(item.name)}`,
     lines: [
       `<div class="roll-threshold">Характер: <b>${esc(LEGACY_CHARACTERS[key].label)}</b> · Порча владельца: <b>${actor.system?.corruption?.value ?? 0}</b></div>`,
-      `<div class="roll-dice">${rollIcon("dice", "#6fe6ff")}1d10: <b>${roll.total}</b></div>`
-    ],
+      fixed ? "" : `<div class="roll-dice">${rollIcon("dice", "#6fe6ff")}1d10: <b>${roll.total}</b></div>`
+    ].filter(Boolean),
     outcome: `<b>${esc(entry.name)}</b>`,
     sections: [`<div class="dc-foot">${esc(entryText(entry, melee))}</div>`]
-  }, { rolls: [roll] });
+  }, { rolls: fixed ? [] : [roll] });
 }
 
 /**

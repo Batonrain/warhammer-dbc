@@ -6,6 +6,14 @@ import { findGroupEntry } from "../constants/skill-specializations.mjs";
 import { esc } from "../helpers/utils.mjs";
 
 export const BROKEN_FLAG = "brokenDaemon";
+
+/**
+ * Демон в Железной Клети (596-r8): «Заарканенный демон парализован и
+ * стабилизирован в реальности, пока Кузнец не сдвинется с места» — метка
+ * «Парализован» (rules/condition-mirrors.mjs) и Беспомощность (rules/character.mjs).
+ * Сломленный (пытка окончена) уже не парализован.
+ */
+export const isCagedDaemon = actor => (actor?.flags?.["warhammer-dbc"]?.[BROKEN_FLAG]?.state ?? null) === "caged";
 export const SIGIL_FLAG = "dominionSigil";
 export const CELL_FLAG = "cellOfShame";
 export const WHIP_FLAG = "empyreanWhip";

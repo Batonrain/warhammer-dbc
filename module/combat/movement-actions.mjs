@@ -33,6 +33,7 @@
 //  вкладке БОЙ (templates/actor/parts/tab-combat.hbs, combat.mjs).
 // ════════════════════════════════════════════════════════════════════════
 
+import { carriageBlocksRun } from "../rules/launcher-mods.mjs";
 import { FAST_MOVE_FLAG } from "../rules/hard-target.mjs";
 import { HIP_SHOOTING_FLAG, hipShootingWeapon } from "../rules/gunner-talents.mjs";
 import { RUN_AND_GUN_PENDING_FLAG, hasRunAndGun } from "../rules/run-and-gun.mjs";
@@ -41,6 +42,7 @@ import { offerRunningThrow } from "./running-throw.mjs";
 import { esc, _degWord } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { SKILLS_DEF } from "../constants/skills.mjs";
+import { CHARACTERISTICS } from "../constants/characteristics.mjs";
 import { rollStatLine } from "../helpers/test-card.mjs";
 import { spendActionPoints, isEncounterActive, FULL_MOVE_HALF_FLAG } from "./action-economy.mjs";
 import { addFatigue, fatiguePenalty, conditionApplyFields, conditionRemoveFields } from "../sheets/tabs/conditions.mjs";
@@ -60,6 +62,8 @@ import { unnaturalRating, unnaturalDegreeBonus } from "../rules/unnatural-charac
 import { resolveTest } from "../rules/resolve-test.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { NO_RUN_CAP, RUBRICAE } from "../rules/rubricae.mjs";
+import { crawlerMoveBan, markCrawlerMove } from "../rules/crawler.mjs";
+import { critNoRunBan, critRunFatigue } from "./crit-penalties.mjs";
 import { isRoundCapabilityAvailable, markRoundCapabilityUsed } from "../apps/game-session.mjs";
 import { raceMatches } from "../rules/race.mjs";
 import { isGrappled, manifestedGift } from "../rules/predicates.mjs";
@@ -173,14 +177,14 @@ async function _rollWalkOnStumps(actor, moveLabel) {
   const acro = skillTotal(actor, "acrobatics");
   const bodyMods = collectTestMods(actor, { kind: "skill", skill: "acrobatics", char: "ag" });
   const threshold = acro - 10 + bodyMods.total;
-  const { rv, passed, deg } = await _d100(threshold, actor, { charKey: "ag" });
+  const { rv, passed, deg, unnatLine } = await _d100(threshold, actor, { charKey: "ag" });
   const outcome = passed
     ? `<span class="roll-success">Успех — ${deg} ${_degWord(deg)}. Удержался на обрубках: ${esc(moveLabel)}.</span>`
     : `<span class="roll-failure">Провал — ${deg} ${_degWord(deg)}. Не удержал равновесие: ${esc(moveLabel)} не совершено.</span>`;
   await _postCard(actor, `<div class="wh-roll-result">
     <div class="roll-header">${rollIcon("run", passed ? "#b0a080" : "#c0392b")}${esc(actor.name)} — Ходьба без обеих стоп</div>
     ${rollStatLine({ label: "Acrobatics", base: acro, parts: ["−10 (без обеих стоп)", ...bodyMods.parts], threshold, rv })}
-    <div class="roll-outcome">${outcome}</div>
+    <div class="roll-outcome">${outcome}</div>${unnatLine}
   </div>`);
   return passed;
 }
@@ -325,6 +329,19 @@ export function skillTotal(actor, key) {
  * чем один следующий тест, книжная Помеха не рассчитана. Прочие вызыватели
  * _d100 (Падение, Марш) actor не передают — их Полное Движение не касается.
  */
+/**
+ * Строка «⬆ Неестественная Ловкость (4): +2 Успеха (уже в итоге)» под
+ * результатом карточки движения (пачка Г п.11, макет одобрен Сергеем 30.11) —
+ * только при Успехе с прибавкой. Пусто — строки нет.
+ */
+const successWord = n => (n % 10 === 1 && n % 100 !== 11) ? "Успех" : ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)) ? "Успеха" : "Успехов";
+
+export function unnaturalLineHtml(charKey, rating, unnat) {
+  if (!(unnat > 0)) return "";
+  const label = CHARACTERISTICS[charKey]?.label ?? String(charKey ?? "");
+  return `<div class="roll-threshold" style="font-size:0.8em;opacity:0.85;">⬆ Неестественная ${esc(label)} (${rating}): +${unnat} ${successWord(unnat)} (уже в итоге)</div>`;
+}
+
 async function _d100(threshold, actor = null, { charKey = null, unnaturalOf = actor } = {}) {
   let roll = await new Roll("1d100").evaluate();
   let rv = roll.total;
@@ -339,8 +356,9 @@ async function _d100(threshold, actor = null, { charKey = null, unnaturalOf = ac
   // каждые полные 2 рейтинга по Характеристике теста — и в карабканье,
   // прыжках, плавании, Группировании и маршах, где от Успехов прямо зависят
   // метры и урон (пример книги: Раптор с Unnatural S (4) — +2 Успеха Athletics).
-  const unnat = passed ? unnaturalDegreeBonus(unnaturalRating(unnaturalOf, charKey)) : 0;
-  return { roll, rv, passed, deg: rawDeg + unnat, unnat };
+  const rating = unnaturalRating(unnaturalOf, charKey);
+  const unnat = passed ? unnaturalDegreeBonus(rating) : 0;
+  return { roll, rv, passed, deg: rawDeg + unnat, unnat, unnatLine: unnaturalLineHtml(charKey, rating, unnat) };
 }
 
 /**
@@ -491,12 +509,17 @@ export async function declareCharge(actor) {
   if (chargeFailedThisRound(actor)) {
     return ui.notifications.warn(`⚠️ ${actor.name}: тест Подавления (Прикрывающий Огонь) в этом Раунде уже провален — Натиск не удался.`);
   }
+  // Ползун (core-12-m п.9): Бег или Натиск — раз в 2 Раунда.
+  const crawlerCharge = crawlerMoveBan(actor) || critNoRunBan(actor);
+  if (crawlerCharge) return ui.notifications.warn(`⚠️ ${crawlerCharge}`);
   const { coveringFireChargeCheck } = await import("./covering-fire.mjs");
   if (!await coveringFireChargeCheck(actor)) {
     await markChargeFailed(actor);
     return ui.notifications.warn(`⚠️ ${actor.name}: тест Подавления (Прикрывающий Огонь) провален — Натиск не удался.`);
   }
   await markChargeChecked(actor);   // окно атаки с Базой «Натиск» в этом Раунде проверку не повторяет
+  await markCrawlerMove(actor);
+  await critRunFatigue(actor);
   await actor.update({ "system.meleeBase": "charge",
                        [`flags.warhammer-dbc.${FAST_MOVE_FLAG}`]: true });
   await markMovedThisTurn(actor);
@@ -666,6 +689,8 @@ export async function toggleDeepContactCarry(actor) {
 export async function declareRun(actor) {
   if (!actor) return;
   if (_blockedByDivineProtection(actor, "Бег")) return;
+  // Лафет (мод И-12, core стр. 171): «при этом нельзя совершать Бег».
+  if (carriageBlocksRun(actor)) return ui.notifications.warn("⚠️ Оружие на лафете — Бег невозможен (сначала уберите его из рук).");
   if (_blockedByGrapple(actor)) return;
   // Повален (стр. 30-31, wdbc-r5o7.2): «нельзя Бег и Натиск».
   if (actor.system.conditions?.prone)
@@ -679,6 +704,9 @@ export async function declareRun(actor) {
   if (heavyRunBan) return ui.notifications.warn(`⚠️ ${heavyRunBan}`);
   // Рубрикант (rules/rubricae.mjs): «не может совершать Бег».
   if (hasAbility(actor, NO_RUN_CAP, RUBRICAE, "trait")) return ui.notifications.warn("⚠️ Не может совершать Бег.");
+  // Ползун (core-12-m п.9): Бег или Натиск — раз в 2 Раунда.
+  const crawlerBan = crawlerMoveBan(actor) || critNoRunBan(actor);
+  if (crawlerBan) return ui.notifications.warn(`⚠️ ${crawlerBan}`);
   const runStanceKey = actor.system?.meleeStance || "standard";
   if (MELEE_STANCES[runStanceKey]?.noRun) {
     return ui.notifications.warn(`⚠️ Недоступно в Стойке «${MELEE_STANCES[runStanceKey].label}».`);
@@ -697,6 +725,8 @@ export async function declareRun(actor) {
   // wdbc-x1nz.2.97 п.4: Бег без обеих стоп — тот же бросок (раньше не было).
   if (_bothFeetLost(actor) && !await _rollWalkOnStumps(actor, "Бег")) return;
   await actor.setFlag("warhammer-dbc", "running", true);
+  await markCrawlerMove(actor);
+  await critRunFatigue(actor);
   await actor.setFlag("warhammer-dbc", FAST_MOVE_FLAG, true);
   await markMovedThisTurn(actor);
   await markMoveDegreeThisTurn(actor, "full");
@@ -760,6 +790,8 @@ async function _noteSprintFar(actor) {
 export async function applySprintTurnEnd(actor) {
   if (!actor?.getFlag?.("warhammer-dbc", SPRINT_FATIGUE_FLAG)) return;
   await actor.unsetFlag("warhammer-dbc", SPRINT_FATIGUE_FLAG);
+  // Клеточный Контроль (стр. 332): «иммунитет к получению Усталости от бега».
+  if (hasRuleFlag(actor, "fatigue.noRunFatigue")) return;
   await addFatigue(actor, 1);
   await _postCard(actor, `<div class="wh-roll-result">
     <div class="roll-header">${rollIcon("run","#c0392b")}${esc(actor.name)} — Спринт</div>
@@ -1008,7 +1040,7 @@ export async function _standUpPlain(actor) {
 
 export async function _standUpJump(actor) {
   const acro = skillTotal(actor, "acrobatics");
-  const { rv, passed, deg } = await _d100(acro, actor, { charKey: "ag" });
+  const { rv, passed, deg, unnatLine } = await _d100(acro, actor, { charKey: "ag" });
   const statLineHtml = rollStatLine({ label: "Acrobatics", base: acro, threshold: acro, rv });
   // «Ещё Не Всё» (rules/takedown.mjs): помеченный платит +1 ОД за ЛЮБОЙ способ встать.
   // Считается до снятия «Повален» — вместе с ним уходит и метка.
@@ -1019,14 +1051,14 @@ export async function _standUpJump(actor) {
       return _postCard(actor, `<div class="wh-roll-result">
         <div class="roll-header">${rollIcon("run","#9fb4ff")}${esc(actor.name)} — Встать (прыжком)</div>
         ${statLineHtml}
-        <div class="roll-outcome"><span class="roll-failure">Успех — ${deg} ${_degWord(deg)}, но «Ещё Не Всё»: встать стоит +${extra} ОД, а их не хватает — остаётся Повален.</span></div>
+        <div class="roll-outcome"><span class="roll-failure">Успех — ${deg} ${_degWord(deg)}, но «Ещё Не Всё»: встать стоит +${extra} ОД, а их не хватает — остаётся Повален.</span></div>${unnatLine}
       </div>`);
     }
     await actor.update(conditionRemoveFields("prone"));
     return _postCard(actor, `<div class="wh-roll-result">
       <div class="roll-header">${rollIcon("run","#9fb4ff")}${esc(actor.name)} — Встать (прыжком)</div>
       ${statLineHtml}
-      <div class="roll-outcome"><span class="roll-success">Успех — ${deg} ${_degWord(deg)}. ${extra > 0 ? `Вскочил, заплатив ${extra} ОД («Ещё Не Всё»).` : "Вскочил Свободным действием."}</span></div>
+      <div class="roll-outcome"><span class="roll-success">Успех — ${deg} ${_degWord(deg)}. ${extra > 0 ? `Вскочил, заплатив ${extra} ОД («Ещё Не Всё»).` : "Вскочил Свободным действием."}</span></div>${unnatLine}
     </div>`);
   }
 
@@ -1043,14 +1075,14 @@ export async function _standUpJump(actor) {
     return _postCard(actor, `<div class="wh-roll-result">
       <div class="roll-header">${rollIcon("run","#9fb4ff")}${esc(actor.name)} — Встать (прыжком)</div>
       ${statLineHtml}
-      <div class="roll-outcome"><span class="roll-failure">Провал — ${deg} ${_degWord(deg)}. Враги в рукопашной получают Свободную Атаку. ⚠️ Не хватает ОД встать Полудействием — остаётся Повален.</span></div>
+      <div class="roll-outcome"><span class="roll-failure">Провал — ${deg} ${_degWord(deg)}. Враги в рукопашной получают Свободную Атаку. ⚠️ Не хватает ОД встать Полудействием — остаётся Повален.</span></div>${unnatLine}
     </div>`);
   }
   await actor.update(conditionRemoveFields("prone"));
   await _postCard(actor, `<div class="wh-roll-result">
     <div class="roll-header">${rollIcon("run","#9fb4ff")}${esc(actor.name)} — Встать (прыжком)</div>
     ${statLineHtml}
-    <div class="roll-outcome"><span class="roll-failure">Провал — ${deg} ${_degWord(deg)}. Враги в рукопашной получают Свободную Атаку — но встал Полудействием${extra > 0 ? ` и ещё +${extra} ОД («Ещё Не Всё»)` : ""}.</span></div>
+    <div class="roll-outcome"><span class="roll-failure">Провал — ${deg} ${_degWord(deg)}. Враги в рукопашной получают Свободную Атаку — но встал Полудействием${extra > 0 ? ` и ещё +${extra} ОД («Ещё Не Всё»)` : ""}.</span></div>${unnatLine}
   </div>`);
 }
 
@@ -1091,7 +1123,7 @@ async function _rollVaultContest(actor) {
       highGuardNote = `<div class="roll-threshold" style="font-size:0.85em;">Высокая Защитная Стойка: Parry(WS) вместо Acrobatics(A), Баланс оружия ${prof.balance >= 0 ? "+" : ""}${prof.balance} (${(prof.balanceMod ?? 0) >= 0 ? "+" : ""}${prof.balanceMod ?? 0}).</div>`;
     }
   }
-  const { rv, passed, deg } = await _d100(acro, actor, { charKey: skillLabel === "Parry" ? "ws" : "ag" });
+  const { rv, passed, deg, unnatLine } = await _d100(acro, actor, { charKey: skillLabel === "Parry" ? "ws" : "ag" });
   const moverScore = passed ? deg : -deg;
   const tokenDoc = actor.getActiveTokens?.(false, true)?.[0] ?? null;
   const contacts = tokenDoc ? enemyContactTokenDocs(tokenDoc) : [];
@@ -1108,7 +1140,7 @@ async function _rollVaultContest(actor) {
   const contestSection = contestBtns
     ? `<div class="roll-defense-btns">${contestBtns}</div>`
     : `<div class="roll-threshold" style="font-size:0.85em;">Нет врагов в рукопашной с ним.</div>`;
-  return { statLineHtml, contestSection };
+  return { statLineHtml: statLineHtml + unnatLine, contestSection };
 }
 
 /**
@@ -1307,7 +1339,7 @@ export async function _resolveClimb(actor, type, ath, acro, mod, spd) {
   // Стр. 29, wdbc-x1nz.2.34: «Карабканье и Прыжки — Полное действие» — раньше
   // тест катился, а ОД не списывались вовсе (действие было фактически бесплатным).
   if (!await spendActionPoints(actor, 2, { physical: true })) return ui.notifications.warn("⚠️ Не хватает ОД.");
-  let passed, deg, statLineHtml, extraNote = "";
+  let passed, deg, statLineHtml, extraNote = "", unnatLine = "";
   // Штрафы состояния тела и снаряжения — общим сбором (wdbc-kuun): раньше
   // здесь считалась одна Усталость вручную, а выключенная броня и Перевес
   // инвентаря до Карабканья не доезжали, хотя это физическое действие.
@@ -1325,6 +1357,7 @@ export async function _resolveClimb(actor, type, ath, acro, mod, spd) {
     // падение со стартовой позиции.
     const threshold = ath + 10 + mod + athMods.total;
     const r = await _d100(threshold, actor, { charKey: "s" });
+    unnatLine = r.unnatLine;
     statLineHtml = rollStatLine({
       label: "Athletics", base: ath,
       parts: ["+10 (верёвка)", mod ? sgn(mod) : "", ...athMods.parts],
@@ -1353,7 +1386,7 @@ export async function _resolveClimb(actor, type, ath, acro, mod, spd) {
       <div class="roll-header">${rollIcon("run","#b0a080")}Карабканье (верёвка) — ${esc(actor.name)}</div>
       ${statLineHtml}
       ${extraNote}
-      <div class="roll-outcome">${outcomeText}</div>
+      <div class="roll-outcome">${outcomeText}</div>${unnatLine}
     </div>`);
     return;
   }
@@ -1378,6 +1411,7 @@ export async function _resolveClimb(actor, type, ath, acro, mod, spd) {
   } else {
     const threshold = ath + mod + athMods.total;
     const r = await _d100(threshold, actor, { charKey: "s" });
+    unnatLine = r.unnatLine;
     passed = r.passed; deg = r.deg;
     statLineHtml = rollStatLine({
       label: "Athletics", base: ath,
@@ -1397,7 +1431,7 @@ export async function _resolveClimb(actor, type, ath, acro, mod, spd) {
     <div class="roll-header">${rollIcon("run","#b0a080")}Карабканье — ${esc(actor.name)}</div>
     ${statLineHtml}
     ${extraNote}
-    <div class="roll-outcome">${outcome}</div>
+    <div class="roll-outcome">${outcome}</div>${unnatLine}
   </div>`);
 }
 
@@ -1472,7 +1506,7 @@ export async function _resolveJump(actor, type, acro, runup, mod, sb, { partOfCh
   // Штрафы состояния тела — общим сбором, как у Карабканья выше (wdbc-kuun).
   const bodyMods = collectTestMods(actor, { kind: "skill", skill: "acrobatics", char: "ag" });
   const threshold = acro + runup + mod + bodyMods.total;
-  const { rv, passed, deg } = await _d100(threshold, actor, { charKey: "ag" });
+  const { rv, passed, deg, unnatLine } = await _d100(threshold, actor, { charKey: "ag" });
   const f = JUMP_FORMULAS[type];
   const dist = passed ? f.dist(sb, deg).toFixed(1) : 0;
   const outcome = passed
@@ -1490,7 +1524,7 @@ export async function _resolveJump(actor, type, acro, runup, mod, sb, { partOfCh
       parts: [runup ? `+${runup} (разбег)` : "", mod ? sgn(mod) : "", ...bodyMods.parts],
       threshold, rv
     })}
-    <div class="roll-outcome">${outcome}</div>
+    <div class="roll-outcome">${outcome}</div>${unnatLine}
   </div>`);
 }
 
@@ -1536,7 +1570,7 @@ export async function _resolveSwim(actor, ath, heavy, ext, mod, sb) {
   // список, это не требует своей цены действия.
   const bodyMods = collectTestMods(actor, { kind: "skill", skill: "athletics", char: "s" });
   const threshold = ath + (heavy ? -30 : 0) + mod + bodyMods.total;
-  const { rv, passed, deg } = await _d100(threshold, actor, { charKey: "s" });
+  const { rv, passed, deg, unnatLine } = await _d100(threshold, actor, { charKey: "s" });
   const dist = passed ? (sb / 2).toFixed(1) : 0;
   if (passed) await grantMoveAllowance(actor, "swim", Number(dist)); // плыть тоже путь токена (wdbc-l2urs)
   const outcome = passed
@@ -1561,7 +1595,7 @@ export async function _resolveSwim(actor, ath, heavy, ext, mod, sb) {
       threshold, rv
     })}
     ${staminaLine}
-    <div class="roll-outcome">${outcome}</div>
+    <div class="roll-outcome">${outcome}</div>${unnatLine}
   </div>`);
 }
 
@@ -1576,6 +1610,17 @@ export async function _resolveSwim(actor, ath, heavy, ext, mod, sb) {
  * благо.
  */
 export async function _resolveFallDamage(actor, height, { tuck = false } = {}) {
+  // Гравишют (core стр. 243): Operate (Aeronautica)+30 — посадка без урона, провал — высота = Провалы.
+  const chute = await (await import("./body-gear.mjs")).gravchuteLanding(actor, height);
+  if (chute?.safe) {
+    await _postCard(actor, `<div class="wh-roll-result">
+      <div class="roll-header">${rollIcon("run","#6fe6ff")}Падение — ${esc(actor.name)}</div>
+      <div class="roll-threshold">Высота <b>${height}</b>м</div>${chute.line}
+      <div class="roll-outcome"><span class="roll-success">Приземлился без урона.</span></div></div>`);
+    return;
+  }
+  const chuteLine = chute?.line ?? "";
+  if (chute) height = chute.height;
   const capped = !hasRuleFlag(actor, "mutation.breeze");
   // Кошачье Приземление (глава 3): высота в расчёте урона −A.b, +20 на
   // Группирование, приземляется на ноги и весь урон идёт в ногу.
@@ -1588,7 +1633,7 @@ export async function _resolveFallDamage(actor, height, { tuck = false } = {}) {
     // Двусоставный (X): +5×X на Группирование (rules/digitigrade.mjs, wdbc-ird9n).
     const digi = digitigradeGroupingBonus(actor);
     const acro = skillTotal(actor, "acrobatics") + digi + (catfall ? CATFALL_TUCK_BONUS : 0);
-    const { rv, passed, deg } = await _d100(acro, null, { charKey: "ag", unnaturalOf: actor });
+    const { rv, passed, deg, unnatLine } = await _d100(acro, null, { charKey: "ag", unnaturalOf: actor });
     reduction = passed ? deg : 0;
     // Стр. 30: «Если на Группировании набрано больше Успехов, чем высота
     // падения, персонаж приземляется на ноги и не получает никакого урона» —
@@ -1599,7 +1644,7 @@ export async function _resolveFallDamage(actor, height, { tuck = false } = {}) {
     tuckLine = `<div class="roll-threshold">Группирование (Acrobatics ${acro}${digi ? `, Двусоставный +${digi}` : ""}${catfall ? `, Кошачье Приземление +${CATFALL_TUCK_BONUS}` : ""}) · 1d100: <b>${rv}</b> — ${
       passed
         ? (perfectLanding ? `Успех, ${deg} усп. > высоты — приземлился на ноги без урона!` : `Успех, −${deg} урона`)
-        : "Провал, без смягчения"}</div>`;
+        : "Провал, без смягчения"}</div>${unnatLine}`;
   }
   const finalDmg = perfectLanding ? 0 : Math.max(0, dmgRoll.total - reduction);
   const outcomeText = perfectLanding
@@ -1627,6 +1672,7 @@ export async function _resolveFallDamage(actor, height, { tuck = false } = {}) {
   await _postCard(actor, `<div class="wh-roll-result">
     <div class="roll-header">${rollIcon("skull","#ff6b6b")}Падение — ${esc(actor.name)}</div>
     <div class="roll-threshold">Высота <b>${height}</b>м${(capped && height > 25) ? " (ограничено терминальной скоростью 25)" : ""}${(!capped && height > 25) ? " (Бриз: терминальная скорость не ограничена)" : ""} · 1d10+${cappedHeight}: <b>${dmgRoll.total}</b></div>
+    ${chuteLine}
     ${tuckLine}
     ${catfallLine}
     <div class="roll-outcome"><span class="${finalDmg > 0 ? "roll-failure" : "roll-success"}">${outcomeText}</span></div>
@@ -1789,7 +1835,7 @@ export function showFlightDialog(actor) {
                стрелковое −10, недоступна в помещениях с потолком &lt;5м.`
             : ""}
           Все тесты Acrobatics/Dodge на любой высоте — комбинированные с Operate (Aeronautica)(A),
-          теми же модификаторами (стр. 30).
+          теми же модификаторами (стр. 30). Уклонение система комбинирует сама; Acrobatics — вид «Комбинированный» в окне теста.
         </div>
         <div class="atk-range-info" style="font-size:0.82em;">
           Потеря управления — высота падения по типу движения (Неподвиж./Полу/Полное/Натиск/Бег),
@@ -1843,6 +1889,49 @@ export function showFlightDialog(actor) {
     },
     default: "set"
   }, { classes: ["dialog", "wh-attack-dialog"], width: 440 }).render(true);
+}
+
+// ── Автопадение (core-12-m п.11.2, стр. 30) ──────────────────────────────────
+// «Оглушён, без сознания, в Захвате, опутан — падает: с Высокой на Низкую, на
+// следующий Ход на землю». Карточка-предложение при наложении такого Состояния
+// на летящего (hooks.mjs, updateActor); падение — кнопкой (решает стол: может,
+// его держит соратник).
+export const FLIGHT_FALL_CONDITIONS = ["stunned", "unconscious", "helpless", "grappling"];
+
+/** Состояние, из-за которого летящий падает, впервые наложено этой правкой ("" — нет). */
+export function flightFallTrigger(actor, changes, prev = {}) {
+  const alt = actor?.system?.movement?.altitude;
+  if (!IN_FLIGHT_ALTITUDES.includes(alt)) return "";
+  const c = changes?.system?.conditions ?? {};
+  const on = v => v === true || (typeof v === "number" && v > 0);
+  const holder = actor?.getFlag?.("warhammer-dbc", "grappleRole") === "attacker";
+  return FLIGHT_FALL_CONDITIONS.find(k => on(c[k]) && !on(prev?.[k]) && !(k === "grappling" && holder)) ?? "";
+}
+
+export async function offerFlightFall(actor, cond) {
+  const alt = actor.system?.movement?.altitude;
+  const label = { stunned: "Оглушён", unconscious: "Без сознания", helpless: "Беспомощен/опутан", grappling: "в Захвате" }[cond] ?? cond;
+  const next = alt === "high" ? "Высокая → Низкая, в следующий Ход — на землю" : "падает на землю";
+  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="wh-roll-result"><div class="roll-header">🪂 Падение — ${esc(actor.name)}</div>
+      <div class="roll-threshold">${esc(label)} в полёте (${esc(FLIGHT_ALTITUDES[alt]?.label ?? alt)}): ${next} (стр. 30).</div>
+      <button type="button" class="wh-flight-fall-btn" data-actor-uuid="${esc(actor.uuid)}">Падение</button></div>` });
+}
+
+/** Кнопка «Падение»: с Высокой — на Низкую; ниже — Потеря управления (бросок высоты) и на землю. */
+export async function applyFlightFall(actor) {
+  const alt = actor?.system?.movement?.altitude;
+  if (!IN_FLIGHT_ALTITUDES.includes(alt)) return ui.notifications.info(`${actor?.name}: уже на земле.`);
+  if (alt === "high") {
+    await actor.update({ "system.movement.altitude": "low" });
+    await _syncFlightElevation(actor, "low");
+    return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="wh-roll-result"><div class="roll-threshold">🪂 ${esc(actor.name)}: Высокая → Низкая. Если к следующему Ходу не придёт в себя — нажмите «Падение» ещё раз.</div>
+        <button type="button" class="wh-flight-fall-btn" data-actor-uuid="${esc(actor.uuid)}">Падение</button></div>` });
+  }
+  await actor.update({ "system.movement.altitude": "landed" });
+  await _syncFlightElevation(actor, "landed");
+  return _showFlightLocDialog(actor, alt);
 }
 
 function _showFlightLocDialog(actor, alt) {

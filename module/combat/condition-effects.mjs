@@ -65,7 +65,7 @@ export function hasConditionDuration(actor, key) {
  *
  * @returns {boolean} наложилось ли (false — иммунитет или неизвестное Состояние)
  */
-export async function applyConditionWithDuration(actor, key, { level = null, value = 0, unit = "" } = {}) {
+export async function applyConditionWithDuration(actor, key, { level = null, value = 0, unit = "", ignoreImmunityFrom = null } = {}) {
   const def = CONDITIONS_DEF[key];
   if (!actor || !def) return false;
   const duration = durationDataFor(value, unit);
@@ -76,7 +76,8 @@ export async function applyConditionWithDuration(actor, key, { level = null, val
   // и часов это перевод в Раунды по длине Раунда).
   const shown = (level == null && duration && conditionLevelField(key))
     ? initialRounds(duration) : level;
-  const fields = conditionApplyFields(key, shown, actor);
+  // ignoreImmunityFrom — см. conditionApplyFields (обходчик Daemonic у Toxic).
+  const fields = conditionApplyFields(key, shown, actor, { ignoreImmunityFrom });
   if (!Object.keys(fields).length) return false;   // иммунитет — молча и без иконки
 
   if (duration) {

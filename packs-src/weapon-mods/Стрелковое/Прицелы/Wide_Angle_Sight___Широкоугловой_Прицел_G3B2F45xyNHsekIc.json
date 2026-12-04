@@ -5,7 +5,7 @@
   "folder": "kbUzIayq4lxfwMlj",
   "system": {
     "description": "Сектор обстрела в Карауле до 180°.",
-    "notes": "Не смоделировано (16.09.2026, wdbc-1rno.5, находка 12/12): самого действия «Караул» (Overwatch) в системе нет вообще, нечего расширять до 180° — отдельный тикет wdbc-1rno.37.",
+    "notes": "Караул этим оружием — сектор до 180° (окно объявления Караула). Потеря глаза всё равно режет до 30°. Действует, когда выбран прицелом оружия.",
     "category": "ranged",
     "modGroup": "sights",
     "requirement": "Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -27,7 +27,8 @@
       "balanceMod": 0,
       "weightPct": 0,
       "addProps": [],
-      "removeProps": []
+      "removeProps": [],
+      "overwatchArc": 180
     },
     "drukhari": false,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 199)"

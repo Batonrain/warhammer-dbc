@@ -75,7 +75,9 @@ export function orphanedSummons(actor) {
     if (!s?.sourceId) return false;
     const src = byId.get(s.sourceId);
     if (!src) return true;
-    if (src.type === "psychicPower") return !src.system?.isSustained;
+    // Сила «Длительное (N Раундов)» без поддержания (Мантия Демон-Принца, Веретено Судьбы):
+    // жива, пока на ней метка срока (rules/psy-duration.mjs) — снимается по истечении.
+    if (src.type === "psychicPower") return !src.system?.isSustained && !src.flags?.[NS]?.psyTimed;
     return false;
   });
 }

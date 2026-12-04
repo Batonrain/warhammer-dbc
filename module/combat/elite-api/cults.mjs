@@ -11,9 +11,19 @@ import { useFleshmolding, useInsanelyMalleable, malleableHour, malleableRedistri
 import { useHypnoProgramming, setHypnoAdvance, eightSpokesVision, eightSpokesSacrifice, usePerfectMask, calibratePerfectMask, useProxyVeil, useThousandPapercuts, useVeilOfLiesProxy } from "../cognitae.mjs";
 import { synthLifeVirus, injectLifeVirus, lifeVirusRounds, harvestFrom, useProjector, maesterRevive, maesterAura } from "../maester.mjs";
 import { useSoulDrinker, heartOfStoneInsight } from "../pact-traits.mjs";
+import { vampireBite, thirstUnnatural, pickBattleForm, vampireBanished } from "../vampire-thirst.mjs";
+import { enslaveBloodSlave, makeNightFiend } from "../blood-slaves.mjs";
+import { cogitorAccelMark, cogitorAccelPenalty } from "../../rules/cogitor-accel.mjs";
+import { useCogitorDeath, useCogitorAnalysis, useCogitorKnowledge } from "../cogitor.mjs";
 import { useGrandAgitator, useHail, useLivingTide, useMobJustice, useZealousMasses } from "../hierophant.mjs";
 
+const revenant = () => import("../revenant-pact.mjs");
+
 export const API = {
+  // Ревенант
+  ...Object.fromEntries(["useSwornEnemy", "useVengeanceWeapon", "useSpiritLegacy", "useSpiritWeapon", "useSoulWeapon", "useSpiritReturn",
+    "useDreadForm", "useVengeanceSave", "useEmbodiedSpirit", "useHatedKill", "useDevourSoul", "useNoRedirect", "useVengeanceStealth"]
+    .map(n => [n, async (...args) => (await revenant())[n](...args)])),
   // Иерофант
   useGrandAgitator, useHail, useLivingTide, useMobJustice, useZealousMasses,
   // Чумной Монах
@@ -27,5 +37,9 @@ export const API = {
   // Мейстер
   synthLifeVirus, injectLifeVirus, lifeVirusRounds, harvestFrom, useProjector, maesterRevive, maesterAura,
   // Вампир, Когитор (Черты Пакта)
-  useSoulDrinker, heartOfStoneInsight
+  useSoulDrinker, heartOfStoneInsight,
+  // Вампир: укус с Реакциями, Unnatural за Жажду (595-r7)
+  vampireBite, thirstUnnatural, pickBattleForm, vampireBanished, enslaveBloodSlave, makeNightFiend,
+  // Когитор: Ускорение мысли (595-r8)
+  cogitorAccelMark, cogitorAccelPenalty, useCogitorDeath, useCogitorAnalysis, useCogitorKnowledge
 };

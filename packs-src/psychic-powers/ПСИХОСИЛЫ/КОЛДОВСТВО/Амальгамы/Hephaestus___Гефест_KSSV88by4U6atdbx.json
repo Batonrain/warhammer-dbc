@@ -5,7 +5,7 @@
   "folder": "3hCagipSgNV9GK7k",
   "system": {
     "description": "",
-    "notes": "Механизировано (core-6 6a): пока сила поддерживается — Таланты Unarmed Warrior и Unarmed Master. Не автоматизировано: +1d10 Dmg, +PR Pen, Concussive (0), Power Field и выбор E/I(Cr) безоружных атак, руки-кузница +5×PR (до +60) — учитывает игрок.",
+    "notes": "Механизировано: пока сила поддерживается — Таланты Unarmed Warrior и Unarmed Master; безоружные атаки +1d10 Dmg, +PR Pen, Concussive (0), Power Field — сами в карточке удара. Не автоматизировано: выбор вида урона E или I(Cr), руки-кузница +5×PR (до +60) к Tech-Use/Trade — учитывает игрок.",
     "cost": 500,
     "discipline": "sorcery",
     "subtype": "Амальгамы",
@@ -39,12 +39,22 @@
       "sizeMod": 0,
       "grantedTraits": "",
       "weaponBuff": {
-        "enabled": false,
-        "scope": "equipped",
+        "enabled": true,
+        "scope": "unarmed",
         "damageMod": 0,
-        "penMod": 0,
+        "penMod": "PR",
         "rangeMod": 0,
-        "addProps": []
+        "balanceMod": 0,
+        "bonusDice": 1,
+        "addProps": [
+          {
+            "key": "concussive",
+            "rating": 0
+          },
+          {
+            "key": "powerField"
+          }
+        ]
       }
     },
     "bookSource": "DoomBC — Основная книга, ПСИХОСИЛЫ («Амальгамы» стр. 305)"

@@ -18,8 +18,12 @@
 //  переброс заново бросает всю атаку (место попадания, урон, защита), и
 //  гасить приходится именно её карточку.
 //
-//  [допущение] Очко Чемпиона, одолженное Вдохновляющим Присутствием, не
-//  «своё» — первый результат оставить можно, но Очко Чемпиона не возвращается.
+//  Очко Чемпиона, одолженное Вдохновляющим Присутствием (Sahara 596-r13,
+//  62-6d8b п.1): «восстанавливая потраченное Очко» — возвращается тому, кто
+//  его потратил, то есть Чемпиону: своим клиентом, если он им владеет, иначе
+//  активным ГМом по сокету (combat/inspiring-presence.mjs::refundInspiringInfamy).
+//  Урон, уже нанесённый по аннулированной карточке атаки, ГМ откатывает
+//  кнопкой «Откатить урон (ГМ)» (combat/damage-undo.mjs).
 //  [допущение] Дальше первого переброса не идём: «первый» — результат
 //  карточки, с которой переброшено.
 //  Тесты без листа (Страх, кнопки элитных архетипов — combat/fear.mjs,
@@ -52,15 +56,21 @@ export const BEYOND_HUMAN_FLAG = "beyondHumanReroll";
  * @param {number} p.firstRv первый результат d100
  * @param {?number} p.threshold Порог первого результата (null — не известен)
  * @param {?object} p.spend итог spendFromInfamyPool своего Очка; null — Очко чужое
+ * @param {?Actor} p.champion Чемпион, чьё Очко потрачено (Вдохновляющее Присутствие)
+ * @param {?object} p.championSpend итог spendInspiringInfamy (временный запас Чемпиона)
  */
-export function beyondHumanRerollData(actor, { charKey, firstRv, threshold = null, spend = null } = {}) {
+export function beyondHumanRerollData(actor, { charKey, firstRv, threshold = null, spend = null, champion = null, championSpend = null } = {}) {
   if (!actor || !canKeepFirstResult(actor, charKey)) return null;
   return {
     actorUuid: actor.uuid, charKey,
     firstRv: Number(firstRv), threshold: threshold == null ? null : Number(threshold),
     own: !!spend,
     temp: Number(spend?.tempSpent) > 0,
-    tempSource: spend?.tempSource ?? "", tempRestriction: spend?.tempRestriction ?? ""
+    tempSource: spend?.tempSource ?? "", tempRestriction: spend?.tempRestriction ?? "",
+    ...(champion?.uuid ? { championUuid: champion.uuid, championName: champion.name ?? "",
+      championTemp: Number(championSpend?.tempSpent) > 0,
+      ...(championSpend?.spendId ? { championSpendId: championSpend.spendId } : {}),
+      championTempSource: championSpend?.tempSource ?? "", championTempRestriction: championSpend?.tempRestriction ?? "" } : {})
   };
 }
 
@@ -75,15 +85,21 @@ export function keepFirstButtonHtml(data, { used = false } = {}) {
   if (!data?.actorUuid) return "";
   const hint = data.own
     ? "Первый результат остаётся в силе, эта карточка аннулируется, потраченное Очко возвращается."
-    : "Первый результат остаётся в силе, эта карточка аннулируется (Очко Чемпиона не возвращается).";
+    : data.championUuid
+      ? `Первый результат остаётся в силе, эта карточка аннулируется, Очко возвращается Чемпиону${data.championName ? ` (${data.championName})` : ""}.`
+      : "Первый результат остаётся в силе, эта карточка аннулируется.";
   return `<div class="roll-threshold"><button type="button" class="wh-beyond-human-keep-btn"
       ${used ? "disabled" : ""} title="${esc(hint)}"
       >↩ За Гранью Человека: оставить первый результат (${data.firstRv})</button></div>`;
 }
 
-/** Возврат Очка туда, откуда оно было списано. */
-async function refundPoint(actor, data) {
-  if (!data.own) return false;
+/** Возврат Очка туда, откуда оно было списано. «champion» — Очко вернулось Чемпиону. */
+async function refundPoint(actor, data, message) {
+  if (!data.own) {
+    if (!data.championUuid) return false;
+    const { refundInspiringInfamy } = await import("./inspiring-presence.mjs");
+    return (await refundInspiringInfamy(data, { borrower: actor, message })) ? "champion" : false;
+  }
   if (data.temp) {
     const info = tempInfamyInfo(actor);
     await grantTempInfamy(actor, 1, {
@@ -117,7 +133,7 @@ export async function keepFirstResult(message) {
   }
   // Литерал ключа — белый список сокета (CARD_ONCE_FLAGS, combat/card-once.mjs).
   return runCardOnce(message, "beyondHumanKept", async () => {
-    const refunded = await refundPoint(actor, data);
+    const refunded = await refundPoint(actor, data, message);
     try { await message.update({ content: voidedContent(message.content) }); }
     catch (e) { console.warn("Warhammer DBC | За Гранью Человека: не удалось погасить карточку переброса:", e); }
 
@@ -133,10 +149,18 @@ export async function keepFirstResult(message) {
       title: `За Гранью Человека (${esc(abbr)}) — ${esc(actor.name)}`,
       lines: [
         rollStatLine({ label: "Первый бросок", rv: data.firstRv, threshold: data.threshold }),
-        `<div class="roll-threshold">Переброс аннулирован.${refunded ? " Потраченное Очко возвращено." : " Очко Чемпиона не возвращается."}</div>`
+        `<div class="roll-threshold">Переброс аннулирован.${refunded === "champion"
+          ? ` Очко возвращено Чемпиону${data.championName ? ` — ${esc(data.championName)}` : ""}.`
+          : refunded ? " Потраченное Очко возвращено." : ""}</div>`
       ],
       outcome
     }, { sound: false, speaker: message.speaker });
+    // Урон по аннулированной карточке атаки уже нанесли — ГМу карточка
+    // «Откатить урон (ГМ)» (combat/damage-undo.mjs, Sahara 596-r13).
+    if (message.flags?.[NS]?.attack) {
+      try { const { postDamageUndoOffer } = await import("./damage-undo.mjs"); await postDamageUndoOffer(message); }
+      catch (e) { console.warn("Warhammer DBC | За Гранью Человека: карточка отката урона не создана:", e); }
+    }
     return true;
   }, "Здесь первый результат уже оставлен.");
 }

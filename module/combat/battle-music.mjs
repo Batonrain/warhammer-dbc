@@ -7,7 +7,8 @@ import { testOutcome } from "../rules/roll-outcome.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { hasItemNamed } from "../rules/req-atom.mjs";
 import { isBladeWeapon } from "../rules/melee-talents.mjs";
-import { MUSIC_FLAG, SYMPHONY_MIN, musicMark, ariaWeaponOk, ARIA_TURN_FLAG, ariaTurnMark, ariaUsedThisTurn } from "../rules/battle-music.mjs";
+import { tokenDocEdgeDistance } from "../rules/token-distance.mjs";
+import { MUSIC_FLAG, SYMPHONY_MIN, musicMark, musicDeg, overtureDeg, ariaWeaponOk, ARIA_TURN_FLAG, ariaTurnMark, ariaUsedThisTurn } from "../rules/battle-music.mjs";
 import { actorHasInfamyPoint, actorInfamyPath, spendFromInfamyPool } from "../apps/infamy-points.mjs";
 
 const NS = "warhammer-dbc";
@@ -47,6 +48,16 @@ export async function useAria(actor) {
   }, { rolls: [roll] });
 }
 
+/** Музыка, которую слышит актор: своя метка или Увертюра соседа по сцене. */
+export function heardMusicDeg(actor, now) {
+  const own = musicDeg(actor, now);
+  const me = actor?.getActiveTokens?.()?.[0];
+  if (!me) return own;
+  const near = (globalThis.canvas?.tokens?.placeables ?? []).filter(t => t !== me && t.actor?.flags?.[NS]?.[MUSIC_FLAG]?.radius)
+    .map(t => ({ actor: t.actor, distance: tokenDocEdgeDistance(me.document, t.document, globalThis.canvas.scene?.grid) }));
+  return Math.max(own, overtureDeg(near, now));
+}
+
 /** Увертюра: 1 Очко Бесчестия — музыка на Cor.b Успехов на 1 Раунд вокруг (Cor м). */
 export async function useOverture(actor) {
   if (!actor || !hasItemNamed(actor, "Overture", ["talent"])) return ui.notifications.warn("⚠️ У актора нет Таланта Увертюра.");
@@ -57,7 +68,7 @@ export async function useOverture(actor) {
   if (spend.poolSpent) await actor.update({ [path]: spend.poolValue });
   const cor = Number(actor.system?.corruption?.value) || 0;
   const corB = Number(actor.system?.corruptionBonus) || Math.floor(cor / 10);
-  await actor.setFlag(NS, MUSIC_FLAG, musicMark(corB, activeCombat(), { rounds: 0, now: game.time?.worldTime ?? 0 }));
+  await actor.setFlag(NS, MUSIC_FLAG, { ...musicMark(corB, activeCombat(), { rounds: 0, now: game.time?.worldTime ?? 0 }), radius: cor });
   await postTestCard(actor, {
     icon: "🎼", title: `Увертюра — ${esc(actor.name)}`,
     lines: [`<div class="roll-threshold">Потрачено 1 Очко Бесчестия: на 1 Раунд ${esc(actor.name)} и все в ${cor} м слышат божественную музыку на ${corB} ${_degWord(corB)} — сквозь глухоту, шум и вакуум.${corB >= SYMPHONY_MIN && hasItemNamed(actor, "Symphony", ["talent"]) ? " Симфония включена." : ""}</div>`]

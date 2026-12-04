@@ -100,6 +100,35 @@ describe("Процесс после активации", () => {
     await activateTechMiracle(priest({ items: [m] }), m);
     expect(m.system.sustained).toBe(true);
   });
+  it("«Тест: Автоматически» — успех без броска, даже при выпавших 95 (пачка Ж)", async () => {
+    const m = miracle({ process: true, sustainCost: 1, testSkill: "auto" });
+    captured.nextRoll = 95;
+    await activateTechMiracle(priest({ items: [m] }), m);
+    expect(m.system.sustained).toBe(true);
+    expect(captured.chat.at(-1)?.content ?? "").toMatch(/Автоматически/);
+  });
+  it("срок без Процесса — метка psyTimed после успеха, при провале нет (пачка Ж)", async () => {
+    const flags = {};
+    const m = miracle({ activeDuration: "1" });
+    m.setFlag = async (ns, k, v) => { flags[k] = v; };
+    captured.nextRoll = 10;
+    await activateTechMiracle(priest({ items: [m] }), m);
+    expect(flags.psyTimed?.unit).toBe("worldTime");
+    const f2 = {}; const p = miracle({ activeDuration: "1" }, "m3");
+    p.setFlag = async (ns, k, v) => { f2[k] = v; };
+    captured.nextRoll = 95;
+    await activateTechMiracle(priest({ items: [p] }), p);
+    expect(f2.psyTimed).toBeUndefined();
+  });
+  it("срок кубиком «1d5» — бросается при активации, в срок и карточку (UI 78348d906)", async () => {
+    const flags = {};
+    const m = miracle({ activeDuration: "1d5", testSkill: "auto" });
+    m.setFlag = async (ns, k, v) => { flags[k] = v; };
+    captured.nextRoll = 3;
+    await activateTechMiracle(priest({ items: [m] }), m);
+    expect(flags.psyTimed?.expiresAt).toBeGreaterThan(0);
+    expect(captured.chat.at(-1)?.content ?? "").toMatch(/бросок срока 1d5: 3/);
+  });
   it("без Процесса и при провале — не держится", async () => {
     const plain = miracle({ process: false });
     captured.nextRoll = 10;

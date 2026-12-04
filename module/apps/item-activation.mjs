@@ -73,6 +73,8 @@ export async function deactivateItem(item, { silent = false } = {}) {
     await clearFetishEffects(item);
   }
   const actor = item.actor ?? item.parent;
+  // Грозная Форма Ревенанта: воплощённый Дух (10 Аблативных Ран) уходит вместе с ней.
+  if (actor?.flags?.[NS]?.dreadFormAblative) await (await import("../combat/revenant-pact.mjs")).endDreadForm(actor);
   if (!silent && actor) await postCard(actor, `${item.name} — ${actor.name}`, "Действие закончилось.");
   return true;
 }
@@ -105,14 +107,28 @@ export async function clearActivationsOnSceneEnd() {
  * Ход «Летоисчисления» (updateWorldTime, hooks.mjs): снять срочные активации,
  * чей срок вышел. Карточка «Действие закончилось» — от deactivateItem.
  */
+// Предметы, чей срок обрабатывается прямо сейчас (Sahara 13-5): проверка и
+// отметка стоят до первого await — параллельный обход (второй сдвиг времени
+// раньше, чем первый дописал флаг pending) предмет пропускает, вторая
+// карточка «Срок вышел» не появляется. Основная защита — очередь обработчика
+// updateWorldTime (helpers/serial-queue.mjs); это — страховка для любого
+// другого вызова.
+const expiring = new Set();
+
 export async function clearExpiredActivations(worldTime) {
   for (const actor of worldAndTokenActors()) {
     for (const item of activatedItems(actor)) {
       const state = activationState(item);
       if (!activationExpired(state, worldTime)) continue;
       const what = activationExpiryAction(state);
-      if (what === "deactivate") await deactivateItem(item);
-      else if (what === "offer") await offerActivationRenew(item, state);
+      if (what === "wait") continue;
+      const key = item.uuid ?? `${actor.uuid}.${item.id}`;
+      if (expiring.has(key)) continue;
+      expiring.add(key);
+      try {
+        if (what === "deactivate") await deactivateItem(item);
+        else if (what === "offer") await offerActivationRenew(item, state);
+      } finally { expiring.delete(key); }
     }
   }
 }

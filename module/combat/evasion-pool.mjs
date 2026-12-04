@@ -133,6 +133,12 @@ async function spendFromPool(defender, attackerUuid, amount) {
   await defender.setFlag("warhammer-dbc", FLAG_KEY, pool);
 }
 
+/** Забрать излишек, положенный защитой, которую перебросили (Логис Пророчество): до нуля, не ниже. */
+export async function takeBackEvasionSurplus(defender, attackerUuid, amount) {
+  if (!(amount > 0) || !attackerUuid) return;
+  await spendFromPool(defender, attackerUuid, amount);
+}
+
 /**
  * Списание N банковских Успехов на что угодно, кроме негации попаданий (та —
  * performPoolSpend ниже): пропуск в Отскок Voltagheist Blast (wdbc-16ss,

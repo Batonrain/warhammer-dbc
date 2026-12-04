@@ -4,7 +4,7 @@
   "folder": "IRQ8ooDLYqL9rtA6",
   "system": {
     "description": "Древний чародейский дефлектор в форме короны. Работает только у персонажа под Покровительством Кхорна и только против варп-оружия и психосил.",
-    "notes": "",
+    "notes": "Автоматизировано: только под Покровительством Кхорна, только от варп-оружия и психосил; перегрузка — психический импульс 4d10 м, 1 Усталости всем псайкерам; ремонт — 1 непоглощаемого R Dmg себе (окропить кровью). Бросок щита при входе в психическую ауру и в начале Хода поддерживающего её псайкера — за столом.",
     "shieldNature": "warp",
     "shieldType": "deflector",
     "ratingMin": 1,
@@ -30,7 +30,9 @@
   "flags": {
     "warhammer-dbc": {
       "shieldPatron": "khorne",
-      "shieldOnlyVsWarp": true
+      "shieldOnlyVsWarp": true,
+      "shieldOverloadPsyPulse": "4d10",
+      "shieldRepairBloodDamage": 1
     }
   },
   "_stats": {

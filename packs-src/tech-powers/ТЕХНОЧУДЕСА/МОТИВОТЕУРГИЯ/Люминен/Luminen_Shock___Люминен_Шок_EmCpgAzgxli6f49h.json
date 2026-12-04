@@ -17,7 +17,7 @@
     "energyCost": 1,
     "sustainCost": 0,
     "sustainAction": "free",
-    "testSkill": "techUse",
+    "testSkill": "auto",
     "testMod": 0,
     "action": "free",
     "sustained": false,

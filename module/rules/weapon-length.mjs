@@ -78,7 +78,11 @@ export function closeQuartersPenalty(rng) {
  * растит только максимум (стр. 39, wdbc-t3c3t.2).
  * @param {object} sys weapon.system
  */
-export function closeQuartersRange(sys) {
+export function closeQuartersRange(sys, { zeroMin = false } = {}) {
+  // Боевые мехадендриты (стр. 263, Rng «0-6», «0-8»): нижняя граница 0 — бьют
+  // и вплотную, правило 4 к ним не относится. В данных rangeMin 0 значит
+  // «не задано», поэтому признак передаёт вызывающий (isMechadendriteWeapon).
+  if (zeroMin) return 0;
   const min = Number(sys?.rangeMin) > 0 ? sys.rangeMin : sys?.range;
   return meleeEffectiveRange(min, parseGrips(sys?.grips)[0] ?? null, "standard", false, 0);
 }

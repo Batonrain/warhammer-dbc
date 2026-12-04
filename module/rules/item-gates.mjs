@@ -24,10 +24,12 @@ export function isImplantActive(item) {
  * Гейт «Качество предмета» записи Конструктора (entry.when.quality, с
  * отрицанием when.negateQuality). Пустой список — гейта нет, запись проходит.
  * Непроставленное Качество — «Обычное», как в схемах предметов.
+ * Метка, выданная аурой (regions/auras.mjs), своего Качества не имеет и берёт
+ * Качество источника (flags.auraQuality): Падший Штандарт Good.Q даёт метке +2 SPD.
  */
 export function entryQualityOk(entry, item) {
   const quals = (entry?.when?.quality || []).filter(Boolean);
   if (!quals.length || !item) return true;
-  const matches = quals.includes(item.system?.quality || "common");
+  const matches = quals.includes(item.system?.quality || item.flags?.["warhammer-dbc"]?.auraQuality || "common");
   return entry.when.negateQuality ? !matches : matches;
 }

@@ -32,6 +32,7 @@ import { gunArmAppliesTo, GUN_ARM_CLASSES } from "./gun-arm.mjs";
 import { isCellDevice } from "./warpsmith.mjs";
 import { livingArsenalAmmoFree } from "./obliterator-talents.mjs";
 import { isDaemonicArmament } from "./daemonic-armament.mjs";
+import { vengeanceLegacyUnstoppable } from "./revenant.mjs";
 
 export { GUN_ARM_CLASSES };
 
@@ -62,6 +63,8 @@ export function ammoIsFree(item, actor) {
   // Без актора спрашивать возможность не у кого: Дар — свойство стрелка, а не
   // предмета (оружие в компендиуме или в боковой панели ничьё).
   if (!actor) return false;
+  // Стадия 5 Ревенанта: Оружие Отмщения-Наследие не тратит боеприпасы.
+  if (vengeanceLegacyUnstoppable(actor, item)) return true;
   // Живой Арсенал (Облитератор): неограниченный стандартный боеприпас ассимилированного оружия.
   if (livingArsenalAmmoFree(actor, item)) return true;
   // Дар действует на ОДНО вросшее оружие, а не на любой пистолет в рюкзаке

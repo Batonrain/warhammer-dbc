@@ -55,3 +55,14 @@ describe("Мейстер", () => {
     expect(lifeVirusActive({ flags: { "warhammer-dbc": { lifeVirus: { by: "M", contribution: 7, expiresAt: 50 } } } }, 10)).toBe(true);
   });
 });
+
+import { lifeVirusSweepDue } from "../../module/rules/maester-talents.mjs";
+describe("таймер Вируса Жизни (595-r10)", () => {
+  const p = f => ({ flags: { "warhammer-dbc": { lifeVirus: f } } });
+  it("истёк с вкладом или Культивация испортилась — пора; иначе и чужой пациент — нет", () => {
+    expect(lifeVirusSweepDue([p({ by: "M", contribution: 5, expiresAt: 100 })], "M", 200)).toBe(true);
+    expect(lifeVirusSweepDue([p({ by: "M", contribution: 5, expiresAt: 300 })], "M", 200)).toBe(false);
+    expect(lifeVirusSweepDue([p({ by: "M", contribution: 0, expiresAt: 300, cultivation: 1, cultivationSince: 1 })], "M", 1 + 7 * 3600)).toBe(true);
+    expect(lifeVirusSweepDue([p({ by: "X", contribution: 5, expiresAt: 100 })], "M", 200)).toBe(false);
+  });
+});

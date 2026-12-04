@@ -35,7 +35,8 @@ describe("Стрельба на Насыщение: непопавшие выс�
     await fire([byKey(SAT.key)], "full", 15);
     expect(card()).toContain("Стрельба на Насыщение");
     expect(card()).toContain("2 шт.");
-    expect(card()).toContain("AP укрытия −2");
+    expect(card()).toContain("wh-cover-shots-btn");
+    expect(card()).toContain("Выстрелы в укрытие (2)");
   });
 
   it("по имени: то же", async () => {

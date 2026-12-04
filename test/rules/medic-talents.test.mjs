@@ -1,7 +1,7 @@
 // 3-dc87: чистая арифметика Талантов Медика (rules/medic-talents.mjs).
 import { describe, it, expect } from "vitest";
 import {
-  fieldSurgery, radicalTreatment, fastStitchesIb, restitchingAllowed,
+  fieldSurgery, radicalTreatment, fastStitchesIb, fastStitchesApCost, restitchingAllowed,
   healAssistMax, clampHealAssists, healAssistBonus, councilWounds,
   roundsSinceDeath, reanimateWindow
 } from "../../module/rules/medic-talents.mjs";
@@ -48,6 +48,10 @@ describe("Быстрые Стежки", () => {
   it("I.b вдвое ниже, округление вверх", () => {
     expect(fastStitchesIb(4)).toBe(2);
     expect(fastStitchesIb(5)).toBe(3);
+    // core стр. 69: полное действие; Нартеций на десантнике — полудействие.
+    expect(fastStitchesApCost()).toBe(2);
+    expect(fastStitchesApCost({ narthecium: true })).toBe(2);
+    expect(fastStitchesApCost({ narthecium: true, astartesPatient: true })).toBe(1);
     expect(fastStitchesIb(1)).toBe(1);
     expect(fastStitchesIb(0)).toBe(0);
   });

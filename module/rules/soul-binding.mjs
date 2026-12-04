@@ -29,8 +29,10 @@ export function soulBondPartners(actor) {
 
 /** Это предмет-ритуал Связывания Души. */
 export function isSoulBindingRitual(item) {
-  const name = String(item?.name ?? "");
-  return name.includes(SOUL_BINDING_RITUAL) || name.includes("Ритуал Связывания Души");
+  // В паке — «Rite of Soul-Binding / Ритуал Связывания Душ» (через дефис и «Душ»):
+  // сравнение без регистра и дефисов, «Душ» покрывает и «Души».
+  const name = String(item?.name ?? "").toLowerCase().replace(/-/g, " ");
+  return name.includes(SOUL_BINDING_RITUAL.toLowerCase()) || name.includes("ритуал связывания душ");
 }
 
 /** Пороги встречного теста: Ритуалист W−30 +10 за каждый Успех ритуала после первого; цель W+0. */

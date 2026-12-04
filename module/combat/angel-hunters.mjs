@@ -18,8 +18,10 @@
 
 import { registerRerollLimiter } from "../rules/roll-mods.mjs";
 import { TIP_OF_SPEAR_LIMIT, spendTipOfSpear } from "../rules/tip-of-spear.mjs";
+import { LEGION_CULTURE_LIMIT, spendLegionCultureReroll } from "../rules/legion-culture-reroll.mjs";
 import { PREDICATES } from "../rules/predicates.mjs";
 import { isThrottleReady, markThrottleUsed } from "../rules/cooldown.mjs";
+import { parseOnceLimit } from "../rules/once-limit.mjs";
 import { isTokenInSight } from "../rules/vision-target.mjs";
 import { findMemberSquad } from "../rules/squad-roles.mjs";
 import {
@@ -91,8 +93,13 @@ async function spend(lender, borrower) {
  * Ничего не делает для перебросов без ограничителя Охотников.
  */
 export async function commitRerollUse(actor, dataset = {}) {
+  // Переброс записи Конструктора «раз за …» (rules/once-limit.mjs).
+  const once = parseOnceLimit(dataset?.limit);
+  if (once) return markThrottleUsed(actor, once.key, once.unit);
   // Острие Копья (rules/tip-of-spear.mjs): свой переброс, выданный Герольдом, — раз в Раунд.
   if (dataset?.limit === TIP_OF_SPEAR_LIMIT) return spendTipOfSpear(actor);
+  // Культура Легиона (core-11 п.4.2): свой переброс, раз за сцену.
+  if (dataset?.limit === LEGION_CULTURE_LIMIT) return spendLegionCultureReroll(actor);
   if (dataset?.limit !== ANGEL_HUNTERS_LIMIT) return;
   const src = dataset.sourceUuid ? await fromUuid(dataset.sourceUuid).catch(() => null) : null;
   await spend(src?.actor ?? src ?? actor, actor);

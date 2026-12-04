@@ -5,7 +5,7 @@
   "folder": "XNujjsA0fvZbmVy6",
   "system": {
     "description": "",
-    "notes": "Автоматизировано: цена ⚙/⚡, Железо, тест активации (core-7 п.1–5). Эффект по тексту — не автоматизирован, решает ГМ (Разобрать, core-7 п.6).",
+    "notes": "Автоматизировано: цена ⚙/⚡, Железо, тест активации (core-7 п.1–5). Эффект (пачка Ж): Императив — целям (Foundry-таргет) +20 к S до конца следующего Хода жреца и Преимущество на тесты S (constants/tech-imperatives.mjs). Не сделано: «раз в Раунд» для переброса; переброс урона с бонусом S.b.",
     "discipline": "nootheurgy",
     "subtype": "Пастырь Императивов",
     "miracleType": "imperative",
@@ -22,7 +22,7 @@
     "energyCost": 0,
     "sustainCost": 0,
     "sustainAction": "free",
-    "testSkill": "techUse",
+    "testSkill": "auto",
     "testMod": 0,
     "action": "free",
     "sustained": false,

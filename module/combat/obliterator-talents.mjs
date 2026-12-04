@@ -17,7 +17,7 @@ import {
   ARSENAL_FLAG, SHOULDER_FLAG, assimilable, livingArsenalWeapon, shoulderSlotsLeft, isShoulderWeapon, shredderHordeHits
 } from "../rules/obliterator-talents.mjs";
 import {
-  chooseOne, infoCard, payActions, tokensAround, setTargets, applyDamageButton
+  chooseOne, confirmBox, infoCard, payActions, tokensAround, setTargets, applyDamageButton
 } from "./astartes-elite-ui.mjs";
 
 const NS = "warhammer-dbc";
@@ -32,11 +32,15 @@ export async function useLivingArsenal(actor) {
   if (!pick) return "отмена";
   if (!(await payActions(actor, 2, "Живой Арсенал"))) return "нет ОД";
   const item = actor.items.get(pick.id);
-  await item.update({ [`flags.${NS}.${ARSENAL_FLAG}`]: true, "system.equipped": true });
+  const pairable = ["pistol", "basic"].includes(item.system?.weaponClass)
+    && !(item.system?.weaponProps ?? []).some(p => p?.key === "twinLinked");
+  const pair = pairable ? await confirmBox("Живой Арсенал", `Сформировать ${esc(item.name)} парой на одной руке (Twin-Linked)?`, "Пара", "Один ствол") : false;
+  await item.update({ [`flags.${NS}.${ARSENAL_FLAG}`]: true, "system.equipped": true,
+    ...(pair ? { "system.weaponProps": [...(item.system.weaponProps ?? []).map(p => ({ ...p })), { key: "twinLinked", rating: 0, rating2: 0 }] } : {}) });
   await infoCard(actor, "🦾", "Живой Арсенал: ассимиляция", [
     `<b>${esc(item.name)}</b> поглощено: Облитератор знает, как оно работает, и формирует его из тела.`,
     "Никогда не Заклинивает и не Перегревается (Крит. Провал — просто промах), стандартный боеприпас не тратится; винтовка и тяжёлое — одной рукой без штрафа.",
-    "Пистолет/винтовку можно сформировать парой на одной руке со свойством Twin-Linked — добавьте свойство на оружие."
+    pair ? "Сформировано парой на одной руке — свойство Twin-Linked добавлено." : ""
   ]);
   return undefined;
 }
@@ -89,7 +93,7 @@ export async function useSelfForging(actor) {
   const terminator = /terminator|терминатор/i.test(armor.name);
   await infoCard(actor, "🛠️", "Самоперековывание", [
     `<b>${esc(armor.name)}</b> поглощена (5 минут): модификации и системы этой брони (кроме ранцевых) отращиваются за полудействие каждая.`,
-    terminator ? "Терминаторская броня: Облитератор получает её сверхброню и силовой щит — отметьте их на листе." : ""
+    terminator ? "Терминаторская броня: Облитератор получает её сверхброню и встроенный силовой щит (считаются сами)." : ""
   ]);
   return undefined;
 }

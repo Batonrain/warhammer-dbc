@@ -61,6 +61,14 @@ describe("Крестовой Блок: бонусы обоих оружий ск
     expect(cross.crossblock.bonus).toBe(15);
   });
 
+  it("Качество второго оружия тоже складывается (Лучшее +10)", () => {
+    const main = melee({ id: "w1" });
+    const off  = melee({ id: "w2", name: "Кинжал" });
+    off.system.quality = "best";
+    const cross = parryProfile(hero([main, off], CAP_CROSSBLOCK), 0);
+    expect(cross.crossblock.bonus).toBe(10);
+  });
+
   it("второе оружие без парирующих свойств бонуса не даёт", () => {
     const main = melee({ id: "w1" });
     const off  = melee({ id: "w2", name: "Кинжал" });

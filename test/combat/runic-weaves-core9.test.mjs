@@ -369,7 +369,7 @@ describe("Ловушка Хазофета: демон после успешно�
     captured.dice = [10];   // Порог 30
     await springHazofetTrap(weave);
     expect(captured.chat.at(-1).content).toContain("проигравшим");
-    expect(ups).toEqual([{ "flags.warhammer-dbc.runeBurnedOut": true }]);
+    expect(ups).toEqual([{ "flags.warhammer-dbc.runeBurnedOut": true, "system.installedOn": "" }]);   // выгорела и разрушена — место свободно (task-45d3)
     globalThis.game.user = {};
   });
 });

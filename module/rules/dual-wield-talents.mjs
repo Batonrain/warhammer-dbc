@@ -20,7 +20,7 @@
 //     теста — «неиспользованных Успехов защиты» система не хранит, обнулять
 //     нечего, поэтому строка столу, а не расчёт).
 //   • Дикарь — module/combat/attack.mjs (+2 Успеха к степени удачной атаки
-//     парными когтями).
+//     парными когтями) и module/hooks.mjs (переброс одной неудачной в Ход).
 //   • Винтовочная Гарда — module/combat/attack.mjs (цель НЕ получает +30/+10
 //     на Уклонение от выстрела в рукопашной).
 //   • Огонь из Всех Орудий — module/sheets/attack-dialog.mjs (свой выбор
@@ -152,6 +152,20 @@ export function savageExtraHits(actor, weapon) {
   const inPair = String(weapon.id) === String(pair.main?.id)
               || String(weapon.id) === String(pair.off?.id);
   return inPair ? SAVAGE_EXTRA_HITS : 0;
+}
+
+/** Ключ «раз в Ход» переброса Дикаря (rules/cooldown.mjs). */
+export const SAVAGE_REROLL_TURN_FLAG = "savageReroll";
+
+/**
+ * Дикарь, первая половина: «может перебрасывать одну неудачную атаку ними в Ход».
+ * Предложение переброса на карточке атаки: бьют когтем из пары, тест провален, карточка не переброшена,
+ * в этом Ходу Талант ещё не использован. Очко не тратится.
+ */
+export function savageRerollOffered(actor, { item, isMelee, rv, threshold, rerolled, turnAvailable }) {
+  if (!isMelee || rerolled || !turnAvailable) return false;
+  if (!(Number(rv) > Number(threshold))) return false;
+  return savageExtraHits(actor, item) > 0;
 }
 
 /**

@@ -5,7 +5,7 @@
   "folder": "hAPNKuKzFNMrpN16",
   "system": {
     "description": "",
-    "notes": "Автоматизировано: цена ⚙/⚡, Процесс, Железо, тест активации (core-7 п.1–5). Эффект по тексту — не автоматизирован, решает ГМ (Разобрать, core-7 п.6).",
+    "notes": "Автоматизировано: цена ⚙/⚡, Процесс, Железо, тест активации (core-7 п.1–5). Не сделано (Разобрать): Реакция на попадание Haywire по себе или видимому союзнику после броска мощности; незримый шаблон до I.b м, внутри которого Haywire игнорируется, а целиком накрытое поле ЭМИ гаснет — нет связи шаблона Техночуда с полями ЭМИ.",
     "discipline": "animatheurgy",
     "subtype": "Пневматеургия",
     "miracleType": "anima",
@@ -22,7 +22,7 @@
     "energyCost": 0,
     "sustainCost": 3,
     "sustainAction": "free",
-    "testSkill": "techUse",
+    "testSkill": "auto",
     "testMod": 0,
     "action": "reaction",
     "sustained": false,

@@ -12,6 +12,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { lightLevelAt, segmentCrossesZones, perceives, hears } from "../rules/perception.mjs";
+import { psyVeils } from "./psy-fields.mjs";
 import { DIFFICULT_TERRAIN_TYPE } from "../regions/difficult-terrain.mjs";
 
 const canvasReady = () => typeof canvas !== "undefined" && !!canvas?.ready && !!canvas.scene;
@@ -86,12 +87,28 @@ export function liveCtx() {
 const docOf = t => t?.document ?? t;
 const gridOf = () => canvas.scene?.grid ?? canvas.grid;
 
+/** Чего наблюдатель не видит сквозь Тьму и Метель психосил (combat/psy-fields.mjs). */
+function withVeils(ctx, observer) {
+  const veils = psyVeils(observer);
+  if (!veils.length) return ctx;
+  const hides = (a, b) => veils.some(v => Math.hypot(b.x - a.x, b.y - a.y) > v.min && segmentCrossesZones(a, b, [v]));
+  return { ...ctx, smokeBetween: (a, b) => !!ctx.smokeBetween?.(a, b) || hides(a, b) };
+}
+
 /** Документы из `candidates`, которые воспринимают `target` (зрением или чувствами). */
 export function tokensThatPerceive(target, candidates) {
   if (!canvasReady()) return [];
   const ctx = liveCtx();
   const t = docOf(target);
-  return (candidates ?? []).map(docOf).filter(c => c && c.id !== t?.id && perceives(c, t, gridOf(), ctx).seen);
+  return (candidates ?? []).map(docOf).filter(c => c && c.id !== t?.id && perceives(c, t, gridOf(), withVeils(ctx, c)).seen);
+}
+
+/** Документы из `candidates`, которые `source` воспринимает (зрением или чувствами) — обратное tokensThatPerceive. */
+export function tokensPerceivedBy(source, candidates) {
+  if (!canvasReady()) return [];
+  const s = docOf(source);
+  const ctx = withVeils(liveCtx(), s);
+  return (candidates ?? []).map(docOf).filter(c => c && c.id !== s?.id && perceives(s, c, gridOf(), ctx).seen);
 }
 
 /** Документы из `candidates`, которые видят ИЛИ слышат `source`. */
@@ -100,7 +117,7 @@ export function tokensThatSeeOrHear(source, candidates) {
   const ctx = liveCtx();
   const s = docOf(source);
   return (candidates ?? []).map(docOf).filter(c => c && c.id !== s?.id
-    && (perceives(c, s, gridOf(), ctx).seen || hears(c, s, gridOf(), ctx)));
+    && (perceives(c, s, gridOf(), withVeils(ctx, c)).seen || hears(c, s, gridOf(), ctx)));
 }
 
 /**
@@ -115,5 +132,6 @@ export function attackVisibility(attackerToken, targetToken) {
   if (!a || !b) return { light: null, smoke: false };
   const env = sceneLightEnv();
   const smoke = terrainZones("smoke");
-  return { light: lightLevelAt(b, env), smoke: segmentCrossesZones(a, b, smoke) };
+  const ctx = withVeils({ smokeBetween: (p, q) => segmentCrossesZones(p, q, smoke) }, docOf(attackerToken));
+  return { light: lightLevelAt(b, env), smoke: ctx.smokeBetween(a, b) };
 }

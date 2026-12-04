@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Линза Архимагов Тзинча для поиска псайкеров.",
-    "notes": "Не смоделировано: даёт саму возможность теста Пси-Чутья полудействием (условно Покровительством Тзинча) — это разрешение на новый тест, не модификатор к нему.",
+    "notes": "Кнопка (Покровительство Тзинча): полудействие, тест Пси-Чутья — шёпотом список псайкеров на сцене с бPR и Фокусами Дисциплины (Poor — PR с разбросом ±W.b). Поле зрения не проверяется. Good/Best (+30 Пси-Чутью против цели, +10 к силам по ней) — за столом.",
     "quantity": 1,
     "weight": 0,
     "availability": 2,
@@ -38,7 +38,28 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "goldenEye": true,
+      "mechanics": [
+        {
+          "id": "goldenEyeGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "goldenEyeBtn001",
+              "kind": "script",
+              "label": "Золотой Глаз: найти псайкеров (полудействие, Пси-Чутьё)",
+              "code": "return await useGoldenEye(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

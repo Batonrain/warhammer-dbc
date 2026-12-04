@@ -99,12 +99,37 @@ export function isUnseenDetected(actor, { isPsychic = false, isRadiation = false
   return !!actor?.getFlag?.(NS, DETECTED_FLAG);
 }
 
-/** Успешное Ноосферное Сканирование — держится до начала следующего Хода. */
-export async function markUnseenDetectedUntilNextTurn(actor) {
-  await actor.setFlag(NS, DETECTED_FLAG, true);
+/**
+ * Успешное Ноосферное Сканирование — держится до начала следующего Хода.
+ * Хранит Успехи (часть 2 справки): по ним засекается чудо под Инфо Шёпотом
+ * или Цифровым Призраком (rules/noosphere-scan.mjs::nooscanResolve).
+ */
+export async function markUnseenDetectedUntilNextTurn(actor, deg = 1, { nooscan = false } = {}) {
+  const d = Math.max(1, Math.floor(Number(deg) || 1));
+  await actor.setFlag(NS, DETECTED_FLAG, d);
+  // Успехи именно Сканирования — отдельной меткой: Шестое Чувство ставит ту же метку
+  // засечения, но чужих чудес не засекает (ревью 01.12 п.6).
+  if (nooscan) await actor.setFlag(NS, NOOSCAN_DEG_FLAG, d);
 }
+
+/** Успехи действующего Ноосферного Сканирования (rules/noosphere-scan.mjs::nooscanDetectedDeg). */
+export const NOOSCAN_DEG_FLAG = "nooscanDeg";
 
 /** Начало следующего Хода носителя (module/hooks.mjs::updateCombat) — снимает метку. */
 export async function clearUnseenDetection(actor) {
   if (actor?.getFlag?.(NS, DETECTED_FLAG)) await actor.unsetFlag(NS, DETECTED_FLAG);
+  // Пси-чутьё (стр. 32, 95): «до начала следующего Хода» — тот же такт.
+  if (actor?.getFlag?.(NS, PSY_SENSE_FLAG)) await actor.unsetFlag(NS, PSY_SENSE_FLAG);
+  if (actor?.getFlag?.(NS, NOOSCAN_DEG_FLAG)) await actor.unsetFlag(NS, NOOSCAN_DEG_FLAG);
+}
+
+/**
+ * Успешное Пси-чутьё — «чует чужие силы до начала своего следующего Хода»
+ * (справка Аудита «Варп-зрение» п.1): бросок, Порог и Успехи сохраняются —
+ * по ним засечение манифестаций; флаг читает маска Варп-зрения (apps/sight-overlay.mjs).
+ */
+export const PSY_SENSE_FLAG = "psySenseUntilNextTurn";
+export async function markPsySenseUntilNextTurn(actor, { deg = 1, rv = null, threshold = null, auto = false, bonusDeg = 0 } = {}) {
+  // bonusDeg — +PR Успехов от поддерживаемой психосилы Warp-Sight (combat/psy-detect.mjs).
+  await actor.setFlag(NS, PSY_SENSE_FLAG, { deg: Number(deg) || 1, rv, threshold, auto: !!auto, bonusDeg: Number(bonusDeg) || 0, at: Number(globalThis.game?.time?.worldTime) || 0 });
 }

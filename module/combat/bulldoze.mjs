@@ -26,7 +26,7 @@ import { statusApplyFields } from "./status-resist.mjs";
 import { writeToTarget } from "./gm-relay.mjs";
 import { sizeOf } from "../rules/predicates.mjs";
 import { hasPugilistTalent } from "../rules/pugilist-talents.mjs";
-import { hasTalent, isBike, roadkillDamage } from "../rules/mount.mjs";
+import { hasTalent, isBike, roadkillDamage, roadkillBikeReady } from "../rules/mount.mjs";
 import { startDevourerRam, devourerDamageSection } from "./devourer.mjs";
 
 /** Разница в Размере (мовер − цель); >0 — цель МЕНЬШЕ. */
@@ -53,7 +53,8 @@ export function bulldozeSizePenalty(actor, target) {
 /**
  * Урон Переехать: бросок здесь же (Tearing — 3d10, два лучших) и кнопка «Применить
  * урон», как у остальных карточек урона. «Байк, над которым персонаж потрудился хотя
- * бы ¼ смены» — условие стола, система смен над байком не ведёт.
+ * бы ¼ смены» — галочка «Доработан» в панели ВЕРХОМ (system.mount.tunedBikeUuid,
+ * rules/mount.mjs::roadkillBikeReady): без неё Талант не срабатывает.
  */
 async function roadkillDamageSection(actor, target, mount) {
   const d = roadkillDamage(actor);
@@ -66,7 +67,6 @@ async function roadkillDamageSection(actor, target, mount) {
         data-felling="0" data-primitive="0" data-ignore-shield="0" data-warp-soak="0" data-melee="1">
         Применить ${roll.total} урона${target ? ` — ${esc(target.name)}` : ""}
       </button>
-      <div class="roll-threshold" style="font-size:0.85em;opacity:0.8;">Условие Таланта — байк, над которым персонаж потрудился хотя бы ¼ смены: следит стол.</div>
     </div>`;
 }
 
@@ -94,7 +94,8 @@ export async function resolveBulldozeSuccess(actor, { deg, target } = {}) {
   const mountUuid = actor.system?.mount?.uuid;
   const mount = (mountUuid && hasTalent(actor, "Roadkill", "Переехать"))
     ? await fromUuid(mountUuid).catch(() => null) : null;
-  const roadkill = !!mount && isBike(mount);
+  // «Байк, над которым потрудился ¼ смены» — галочка «Доработан» в панели ВЕРХОМ (макет UI п.3).
+  const roadkill = !!mount && isBike(mount) && roadkillBikeReady(actor);
   let devourerHit = "";
   if (deg >= 5 || thunder || roadkill) {
     // Стена (Талант Стойкости): сбиваемый носитель вправе пройти S+0 и устоять.

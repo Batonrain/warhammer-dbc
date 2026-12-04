@@ -5,7 +5,7 @@
   "folder": "v1rz4uG9QZ2dLs87",
   "system": {
     "description": "Режим длинной очереди RoF 6, но требует Закрепления на укрытии/биподе/триподе (даже с Bulging Biceps).",
-    "notes": "Не смоделировано целиком: длинная очередь RoF6 требует Закрепления — условный режим, зависящий от боевой позиции, не постоянная дельта rofFullMod.",
+    "notes": "Режим — кнопка ВКЛ/выкл на вкладке Бой. Включён и оружие Закреплено: длинная очередь RoF 6. Без Закрепления режим не действует.",
     "category": "ranged",
     "modGroup": "bolt",
     "requirement": "Bolt оружие, винтовка. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -27,10 +27,14 @@
       "balanceMod": 0,
       "weightPct": 0,
       "addProps": [],
-      "removeProps": []
+      "removeProps": [],
+      "rofFullSet": 6,
+      "requiresBraced": true
     },
     "drukhari": false,
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 201)"
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 201)",
+    "activatable": true,
+    "active": false
   },
   "_id": "lNh1zOURirrYv7Nw",
   "effects": [],

@@ -288,3 +288,24 @@ describe("удар в упор: категория рукопашного (wdbc-
     expect(improvisedMeleeProfile(gun("basic")).label).toBe(IMPROVISED_MELEE_LABEL);
   });
 });
+
+describe("Модуль Ярнсрума (мод, core стр. 225): профиль метания", async () => {
+  const { jarnthrumaThrowProfile, JARNTHRUMA_THROW_LABEL } = await import("../../module/combat/weapon-profiles.mjs");
+  const make = (modFx = { jarnthruma: true }) => {
+    const owner = { system: { characteristics: { s: { bonus: 5 } } }, items: [] };
+    const axe = { id: "ax", parent: owner, system: { weaponClass: "melee", damage: "1d10+2", damageType: "rending", penetration: 2,
+      weaponProps: [{ key: "tearing" }] } };
+    owner.items.push(axe, { type: "weaponMod", system: { installedOn: "ax", effects: modFx } });
+    return axe;
+  };
+  it("метательное, Rng S.b×2, урон и свойства оружия, тест по лучшей из WS/BS", () => {
+    const p = jarnthrumaThrowProfile(make());
+    expect(p).toMatchObject({ label: JARNTHRUMA_THROW_LABEL, fireClass: "thrown", ownFire: true, anyChar: true,
+      range: 10, damage: "1d10+2", penetration: 2, rof_single: 1, magazineMax: 0 });
+    expect(p.weaponProps).toEqual([{ key: "tearing" }]);
+    expect(weaponProfiles(make()).at(-1).label).toBe(JARNTHRUMA_THROW_LABEL);
+  });
+  it("без мода — профиля нет", () => {
+    expect(jarnthrumaThrowProfile(make({}))).toBe(null);
+  });
+});

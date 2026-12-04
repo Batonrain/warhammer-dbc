@@ -32,6 +32,12 @@ export const EQUIP_STACKABLE_TYPES = new Set(["weapon", "gear", "ammo", "drug", 
  */
 export const GEAR_INDEX_PACKS = ["weapons", "armor", "gear", "ammunition", "shields", "tools", "armour-systems",
   "traits", "implants", "weapon-mods", "armor-mods"];
+/**
+ * Паки АКТОРОВ, которых выдача кладёт в мир, а не на лист (596-r0: «Hell Stalker
+ * (оболочка)» Лорда-Дискорданта — машина из пака vehicles). Ищутся после
+ * предметов: имя предмета важнее одноимённой машины.
+ */
+export const GEAR_ACTOR_PACKS = ["vehicles"];
 
 /**
  * Индекс имён компендиумов снаряжения: ключ (normName, по каждой половине
@@ -41,9 +47,10 @@ export const GEAR_INDEX_PACKS = ["weapons", "armor", "gear", "ammunition", "shie
 export async function buildGearIndex() {
   const index = new Map();
   const folderNames = new Map();
-  for (const p of GEAR_INDEX_PACKS) {
+  for (const p of [...GEAR_INDEX_PACKS, ...GEAR_ACTOR_PACKS]) {
     const pk = game.packs?.get?.(`warhammer-dbc.${p}`);
     if (!pk) continue;
+    const actorPack = GEAR_ACTOR_PACKS.includes(p);
     for (const f of pk.folders?.contents ?? []) folderNames.set(f.id, f.name);
     for (const e of await pk.getIndex()) {
       const folder = typeof e.folder === "string" ? e.folder : (e.folder?.id ?? null);
@@ -52,7 +59,7 @@ export async function buildGearIndex() {
         if (!k0) continue;
         for (const k of new Set([k0, compactKey(k0)])) {
           if (!index.has(k)) index.set(k, []);
-          index.get(k).push({ pack: pk, packId: p, id: e._id, name: e.name, folder });
+          index.get(k).push({ pack: pk, packId: p, id: e._id, name: e.name, folder, ...(actorPack ? { actor: true } : {}) });
         }
       }
     }
@@ -119,9 +126,14 @@ export function gearObjects(doc, { quality = null, legion = false, runic = false
  *   manual — всё, что выдать само нельзя (выбор «или», категория, правило,
  *   ненайденное имя): строка для ГМа.
  */
-export function planEliteGear(text, { find, owned = new Set(), covered = new Set(), coverNonNamed = false } = {}) {
+/** Пометка книги «только при старте с Архетипом» (core-13 п.3, вопрос 34). */
+export const START_ONLY_RE = /только\s+при\s+старте/i;
+
+export function planEliteGear(text, { find, owned = new Set(), covered = new Set(), coverNonNamed = false, startDeclined = false } = {}) {
   const grant = [], skipped = [], manual = [];
-  const entries = String(text ?? "").trim() ? splitGearTopLevel(String(text)) : [];
+  let entries = String(text ?? "").trim() ? splitGearTopLevel(String(text)) : [];
+  // Не начинает игру с Архетипом — снаряжение «только при старте» не выдаётся.
+  if (startDeclined) entries = entries.filter(e => !START_ONLY_RE.test(e));
   for (const entry of entries) {
     // Выбор между предметами — игрок решает сам, Обозреватель здесь не открываем.
     if (gearChoiceOptions(entry).length > 1) {
@@ -197,7 +209,7 @@ function isCoveredByMechanics(key, covered) {
  * @param {Item}  doc    документ архетипа из компендиума (там лежит system.gear)
  * @returns {Promise<{granted: string[], manual: string[]}>}
  */
-export async function grantEliteGear(actor, doc) {
+export async function grantEliteGear(actor, doc, opts = {}) {
   const text = String(doc?.system?.gear ?? "").trim();
   if (!actor || !text) return { granted: [], manual: [] };
   // Механика архетипа уже выдаёт своё снаряжение — второй раз по тексту не даём,
@@ -211,7 +223,8 @@ export async function grantEliteGear(actor, doc) {
     const k = normName(part.trim()); if (k) owned.add(k);
   }
   const plan = planEliteGear(text, {
-    find: spec => findGearNamed(spec, index), owned, covered: cov.names, coverNonNamed: cov.anyChoice
+    find: spec => findGearNamed(spec, index), owned, covered: cov.names, coverNonNamed: cov.anyChoice,
+    startDeclined: !!opts.startDeclined
   });
 
   const granted = [];
@@ -219,6 +232,15 @@ export async function grantEliteGear(actor, doc) {
   for (const { spec, ref } of plan.grant) {
     const key = normName(spec.name);
     if (grantedKeys.has(key)) continue;
+    // Машина (пак vehicles) — актор в мир с правами владельца персонажа (как Скакун, apps/mount-grant.mjs).
+    if (ref.actor) {
+      grantedKeys.add(key);
+      const made = await game.actors.importFromCompendium(ref.pack, ref.id, { ownership: actor.ownership ?? undefined }, { clearOwnership: false })
+        .catch(() => null);
+      if (made) granted.push(`${made.name} — машина в мире (папка Акторов)`);
+      else plan.manual.push(`машина ${spec.raw || spec.name}: не удалось создать в мире (нужен ГМ или право создавать Акторов)`);
+      continue;
+    }
     const gdoc = await ref.pack.getDocument(ref.id);
     if (!gdoc) { plan.manual.push(`не найдено в компендиумах: ${spec.raw || spec.name}`); continue; }
     grantedKeys.add(key);

@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Перстень из почернённого металла с алмазной иглой, резонирующей с Варпом.",
-    "notes": "Не смоделировано целиком: снятие «счётчика» уколом — своя условная механика ресурса, не тест.",
+    "notes": "Кнопка: полудействие, укол выбранной цели (без цели — себя): снимаются все «счётчики» «раз в Раунд/бой/сцену» её способностей и предметов; цель и носитель получают урон в Т по Качеству (1d5; на себе 2d5; Poor d10; Good носителю 1 (себе 1d5+1); Best носителю 0 (себе 1d5)). Расстояние вытянутой руки — за столом.",
     "quantity": 1,
     "weight": 0,
     "availability": 3,
@@ -38,7 +38,28 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "namtharThorn": true,
+      "mechanics": [
+        {
+          "id": "namtharThornGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "namtharBtn00001",
+              "kind": "script",
+              "label": "Шип Намтар: уколоть цель (или себя, без цели)",
+              "code": "return await useNamtharThorn(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

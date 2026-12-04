@@ -5,7 +5,7 @@
   "folder": "PpXujqQbgrdCQvEE",
   "system": {
     "description": "Сплав стали и адамантия, отлитый в сверхгравитации: +2 Dmg, +3 Pen, теряет Primitive и получает Reinforced на всех профилях лезвий. Несовместимо с Укреплённой Трансталью. Бонусы материалов не складываются.",
-    "notes": "Оговорка не смоделирована: бонус в тексте — только на профилях лезвий, здесь применяется ко всему оружию.",
+    "notes": "Только профили лезвий — наносящие R (И-1).",
     "category": "melee",
     "modGroup": "materials",
     "requirement": "Примитивное или силовое оружие. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -33,7 +33,15 @@
       ],
       "removeProps": [
         "primitive"
-      ]
+      ],
+      "profileFilter": {
+        "props": [],
+        "damageTypes": [
+          "rending"
+        ],
+        "subtypes": [],
+        "excludeLabels": []
+      }
     },
     "drukhari": false,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Рукопашное оружие», стр. 222)"

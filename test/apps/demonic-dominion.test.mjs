@@ -143,7 +143,8 @@ describe("ритуал: Владычество без предмета и кно
     const calls = [];
     const spawnDemonFn = async (...a) => calls.push(a);
     const item = { id: "r1", name: VILEST_RITUAL, getFlag: () => undefined, system: { ritualType: "summon" } };
-    await castRitual(baseR({ gmMod: 50, demonName: "Кровопускатель" }), ritualist(), { item, spawnDemonFn });
+    // Призыв Презреннейших можно отложить (apps/delayed-summon.mjs) — здесь выпускаем сразу.
+    await castRitual(baseR({ gmMod: 50, demonName: "Кровопускатель" }), ritualist(), { item, spawnDemonFn, delayChoiceFn: async () => false });
     expect(calls[0][2]).toMatchObject({ startDestabilize: true, budget: "vilest" });
     expect(captured.chat.at(-1).content).toContain("wh-dominion-btn");
   });
@@ -190,6 +191,13 @@ describe("демон в оружии: Подчинение и освобожде
     expect(weaponDemonThreshold({ demonWb: 5, binding: 2 })).toBe(40);
     expect(weaponReleaseThreshold(ritualist(), { binding: 2 })).toBe(30);
   });
+  it("точная W демона (справка core-9, решение Сергея 03.12): W 47 вместо 10×W.b = 40; 0 — прежнее округление", async () => {
+    const { weaponDemonW, weaponDemonWNote } = await import("../../module/rules/demonic-dominion.mjs");
+    expect(weaponDemonThreshold({ demonWb: 4, demonW: 47, binding: 2 })).toBe(37);
+    expect(weaponDemonW({ demonWb: 4, demonW: 0 })).toBe(40);
+    expect(weaponDemonWNote({ demonWb: 4, demonW: 47 })).toBe("");
+    expect(weaponDemonWNote({ demonWb: 4 })).toBe(" (10×W.b)");
+  });
   it("Успехов больше 2×Inf.b демона — навсегда; иначе на W владельца дней", () => {
     expect(weaponDominionResult({ win: true, ownerDeg: 7, owner: ritualist(), dw: { demonInf: 30 }, now: NOW }))
       .toMatchObject({ subdued: true, permanent: true, until: 0 });
@@ -218,5 +226,26 @@ describe("демон в оружии: Подчинение и освобожде
     expect(await rollWeaponRelease(ritualist(), weapon())).toBe(false);
     captured.dice = [25, 5]; // владелец 25 vs 30 — 1 Успех; демон 5 vs 40 — 4 Успеха
     expect(await rollWeaponRelease(ritualist(), weapon(), { demonResists: true })).toBe(false);
+  });
+});
+
+// 8-core п.4 (стр. 394): подчинённый демон — в Командовании ритуалиста, пока срок не вышел.
+import { dominionLapsedFor } from "../../module/rules/demonic-dominion.mjs";
+describe("Подчинённый демон в Командовании", () => {
+  it("победа — демон дописан в сброд ритуалиста (владелец листа)", async () => {
+    captured.dice = [10, 90];
+    let saved = null;
+    const rit = ritualist({ isOwner: true, system: { ...ritualist().system, followers: [] }, update: async d => { saved = d; } });
+    const res = await rollDemonicDominion(rit, [demon()], { now: NOW, writeFn: recorder() });
+    expect(res.results[0].enlisted).toBe(true);
+    expect(saved["system.followers"][0]).toMatchObject({ uuid: "Actor.Кровопускатель", type: "daemon" });
+    expect(captured.chat.at(-1).content).toContain("Командование");
+  });
+  it("срок Владычества вышел — демон этого хозяина больше не подчинённый; чужой/свободный — не трогаем", () => {
+    const flags = { dominionMaster: "Actor.rit", dominionUntil: NOW + 10 };
+    expect(dominionLapsedFor(demon({ flags }), "Actor.rit", NOW)).toBe(false);
+    expect(dominionLapsedFor(demon({ flags }), "Actor.rit", NOW + 20)).toBe(true);
+    expect(dominionLapsedFor(demon({ flags }), "Actor.other", NOW + 20)).toBe(false);
+    expect(dominionLapsedFor(demon(), "Actor.rit", NOW)).toBe(false);
   });
 });

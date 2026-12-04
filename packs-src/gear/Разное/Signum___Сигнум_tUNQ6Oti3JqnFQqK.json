@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Целеуказатель (свойство Independent).",
-    "notes": "Не смоделировано: +10 BS — бонус СОЮЗНИКАМ владельца, не самому владельцу.",
+    "notes": "Кнопка «подсветить цель» (выбрать цель T): Атака полудействием, попадает автоматически. До начала следующего Хода носителя союзники (тот же «свой» токен) с надетым ретинальным дисплеем получают +10 (Good/Best +15) на атаки BS по этой цели — строка в окне атаки сама; несколько Сигнумов не складываются. Poor (нельзя стрелять другим оружием в тот же Ход), Best (отказ от своих атак — перебросы союзникам) и «пока цель в поле зрения» — за столом.",
     "quantity": 1,
     "weight": 2,
     "availability": 3,
@@ -38,7 +38,28 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "signum": true,
+      "mechanics": [
+        {
+          "id": "signumGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "signumMark00001",
+              "kind": "script",
+              "label": "Сигнум: подсветить цель (Атака, попадает автоматически)",
+              "code": "return await useSignum(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

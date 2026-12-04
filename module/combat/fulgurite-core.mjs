@@ -24,6 +24,12 @@ import { checkIron } from "../rules/tech-iron.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
 import { energyShortfall } from "../rules/tech-process.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { hasOmnimnesis, COGNITION_REROLL_COST } from "../rules/technomystic-talents.mjs";
+
+/** Можно ли перебросить тест Ядра Омнимнезисом: Талант есть и ⚙ хватает. */
+export function omnimnesisRerollAllowed(actor) {
+  return hasOmnimnesis(actor) && (Number(actor?.system?.cognition?.value) || 0) >= COGNITION_REROLL_COST;
+}
 
 const isCore = i => i?.type === "techPower" && itemHasName(i, "Fulgurite Core");
 export const fulguriteCoreOf = actor => [...(actor?.items ?? [])].find(isCore) ?? null;
@@ -66,16 +72,32 @@ export async function fulguriteCoreNegates(actor, { damageSubtype = "", rawDamag
 
   // Порог — как у обычной активации (sheets/tabs/tech.mjs): навык + общий сбор
   // модификаторов (Усталость, Черты, импланты) + testMod + Качество Железа;
-  // Поле Дискорданта — автопровал. Переброс Омнимнезиса здесь не предлагается.
+  // Поле Дискорданта — автопровал. Омнимнезис (7-core): провал — переброс за 1 ⚙.
   const { collectTestMods } = await import("../rules/roll-mods.mjs");
   const { fieldFailsTechPower } = await import("../rules/null-zones.mjs");
   const ruleMods = collectTestMods(actor, { kind: "skill", skill: "techUse", char: "int" });
   const sk = Number(actor.system?.skills?.techUse?.total ?? -20) || 0;
   const th = sk + (Number(ruleMods?.total) || 0) + (Number(core.system?.testMod) || 0) + (Number(iron.mod) || 0);
   const roll = await new Roll("1d100").evaluate();
+  const rolls = [roll];
   const fieldFail = fieldFailsTechPower(actor, null);
-  const { success, deg } = fieldFail ? { success: false, deg: 0 } : testOutcome(roll.total, th);
+  let { success, deg } = fieldFail ? { success: false, deg: 0 } : testOutcome(roll.total, th);
   const lines = [`Tech-Use: бросок <b>${roll.total}</b> против <b>${th}</b> — ${fieldFail ? "Поле Дискорданта: автопровал" : success ? `успех (${deg})` : "провал"}.`];
+  // Омнимнезис: «потратить 1 Когницию, чтобы перебросить тест I на активацию Техночуда».
+  if (!success && !fieldFail && omnimnesisRerollAllowed(actor)) {
+    const again = await foundry.applications.api.DialogV2.confirm({
+      window: { title: `Омнимнезис — ${actor.name}` },
+      content: `<p>Фульгуритовое Ядро: провал (бросок <b>${roll.total}</b> при Пороге <b>${th}</b>). Потратить <b>${COGNITION_REROLL_COST} ⚙</b> и перебросить?</p>`,
+      yes: { label: `Перебросить (−${COGNITION_REROLL_COST} ⚙)` }, no: { label: "Нет" }, rejectClose: false
+    });
+    if (again) {
+      await actor.update({ "system.cognition.value": Math.max(0, (Number(actor.system?.cognition?.value) || 0) - COGNITION_REROLL_COST) });
+      const roll2 = await new Roll("1d100").evaluate();
+      rolls.push(roll2);
+      ({ success, deg } = testOutcome(roll2.total, th));
+      lines.push(`Омнимнезис: −${COGNITION_REROLL_COST} ⚙, переброс ${roll.total} → <b>${roll2.total}</b> — ${success ? `успех (${deg})` : "провал"}.`);
+    }
+  }
 
   if (success) {
     const en = fulguriteEnergy(actor.system?.energy?.value, actor.system?.energy?.max);
@@ -96,7 +118,7 @@ export async function fulguriteCoreNegates(actor, { damageSubtype = "", rawDamag
 
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
-    rolls: [roll],
+    rolls,
     content: `<div class="wh-roll-result"><div class="roll-header">Фульгуритовое Ядро (Реакция)</div>${lines.map(l => `<div class="roll-threshold">${l}</div>`).join("")}</div>`
   });
   return success;

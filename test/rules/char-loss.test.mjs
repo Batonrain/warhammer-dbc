@@ -18,7 +18,7 @@ import { CONDITION_RULES } from "../../module/rules/library/conditions.mjs";
 
 const H = 3600;
 
-function derived({ base = {}, loss = {}, manual = {}, conditions = {} } = {}) {
+function derived({ base = {}, loss = {}, manual = {}, conditions = {}, flags = {} } = {}) {
   const system = new ACTOR_DATA_MODELS.character({}).toObject();
   for (const [k, v] of Object.entries(base)) system.characteristics[k].base = v;
   Object.assign(system.charLoss, loss);
@@ -27,7 +27,7 @@ function derived({ base = {}, loss = {}, manual = {}, conditions = {} } = {}) {
   const items = [];
   items.get = () => null;
   WarhammerActor.prototype.prepareDerivedData.call({
-    type: "character", name: "Подставной", system, items, getFlag: () => undefined
+    type: "character", name: "Подставной", system, items, flags, getFlag: () => undefined
   });
   return system;
 }
@@ -105,6 +105,8 @@ describe("Итог и эффекты нулевой Характеристики
 
   it("пол 0: урон больше значения", () => {
     expect(derived({ base: { s: 20 }, loss: { s: 50 } }).characteristics.s.total).toBe(0);
+    // Плацебо (Талант Медика): пока действует, урон в Характеристики не считается.
+    expect(derived({ base: { s: 20 }, loss: { s: 5 }, flags: { "warhammer-dbc": { placebo: { until: 1e12 } } } }).characteristics.s.total).toBe(20);
   });
 
   it("ручной «Мод.» работает как раньше и отдельно от урона", () => {

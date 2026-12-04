@@ -593,11 +593,13 @@
           <select name="defFormula">{{#each formulas as |f|}}<option value="{{f.key}}" {{#if f.selected}}selected{{/if}}>{{f.label}} · {{f.inf}}</option>{{/each}}</select>
         </label>
         <label class="dfl-lbl">Имя демона<input type="text" name="defDemonName" value="{{demonName}}" placeholder="— опционально —"/></label>
-        <div class="dfl-row3">
+        <div class="dfl-row3 dfl-row4">
           <label class="dfl-lbl">W.b демона<input type="number" name="defWb" value="{{demonWb}}" min="1"/></label>
           <label class="dfl-lbl">Inf демона<input type="number" name="defInf" value="{{demonInf}}" min="0"/></label>
           <label class="dfl-lbl">Связывание<input type="number" name="defBinding" value="{{binding}}" min="0"/></label>
+          <label class="dfl-lbl" title="Сила Воли демона — для Демонического Владычества и «Отпустить демона». Пусто — считается 10×W.b.">W демона<input type="number" name="defW" value="{{demonW}}" min="0" placeholder="≈{{demonWFallback}}"/></label>
         </div>
+        <div class="dfl-note">W демона — для Владычества и «Отпустить». Пусто — считается 10×W.b = {{demonWFallback}}.</div>
         <div class="dfl-note">Демонических свойств при осквернении: <b>{{propCount}}</b> (W.b − Связывание, мин. 1).</div>
       </div>
     </div>

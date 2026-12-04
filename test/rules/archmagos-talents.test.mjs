@@ -4,7 +4,7 @@ import { describe, it, expect } from "vitest";
 import "../support/foundry-stub.mjs";
 import {
   isMachineServant, concordaxBonus, isToughnessTest, calibrationChanges, calibrationValue,
-  avatarOfMetalCost, avatarProcessCost, AVATAR_FLAG, doctrinaAssistantCap, ARCH_DOMINUS_COMMAND_COST
+  avatarOfMetalCost, avatarProcessCost, AVATAR_FLAG, doctrinaAssistantCap, ARCH_DOMINUS_COMMAND_COST, craftAssistantCap
 } from "../../module/rules/archmagos-talents.mjs";
 import { processCostTotal } from "../../module/rules/technomystic-talents.mjs";
 import { masterpieceBank, mechanicusCraftShift, masterpieceEligible } from "../../module/rules/mechanicus-craft.mjs";
@@ -51,6 +51,19 @@ describe("Доктрина Императив", () => {
   it("лимит ассистентов вдвое, только если все — машинные слуги", () => {
     expect(doctrinaAssistantCap(3, [{ items: [machine] }, { items: [implant("mechOther")] }])).toBe(6);
     expect(doctrinaAssistantCap(3, [{ items: [machine] }, { items: [] }])).toBe(3);
+  });
+});
+
+describe("предел ассистентов Мастерской (586-aeef)", () => {
+  const doctrina = trait("Doctrina Imperative / Доктрина Императив");
+  it("обычно 2 (стр. 25)", () => {
+    expect(craftAssistantCap({ items: [] }, { items: [machine] })).toBe(2);
+  });
+  it("Доктрина Императив с машинным ассистентом — 4, с живым или без имени — 2", () => {
+    const arch = { items: [doctrina] };
+    expect(craftAssistantCap(arch, { items: [machine] })).toBe(4);
+    expect(craftAssistantCap(arch, { items: [] })).toBe(2);
+    expect(craftAssistantCap(arch, null)).toBe(2);
   });
 });
 

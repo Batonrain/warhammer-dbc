@@ -291,3 +291,19 @@ describe("демоническая машина для Загнать и Пле�
     expect(isDaemonEngine(null)).toBe(false);
   });
 });
+
+import { isCagedDaemon } from "../../module/rules/warpsmith.mjs";
+import { CONDITION_MIRRORS } from "../../module/rules/condition-mirrors.mjs";
+describe("демон в Железной Клети парализован (596-r8)", () => {
+  const demon = state => ({ flags: { "warhammer-dbc": { brokenDaemon: { state } } }, system: {} });
+  it("заарканен — да; Сломлен или без Клети — нет", () => {
+    expect(isCagedDaemon(demon("caged"))).toBe(true);
+    expect(isCagedDaemon(demon("broken"))).toBe(false);
+    expect(isCagedDaemon({ flags: {} })).toBe(false);
+  });
+  it("метка «Парализован» читает Клеть", () => {
+    const src = CONDITION_MIRRORS.paralyzed.sources.find(s => s.hint?.() === "Железная Клеть");
+    expect(src.read(demon("caged"))).toBe(true);
+    expect(src.read(demon("broken"))).toBe(false);
+  });
+});

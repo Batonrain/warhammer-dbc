@@ -16,7 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { esc } from "../helpers/utils.mjs";
-import { DW_GODS_MAP, demonPropertyRow, demonTableChoiceError, propsFromRow, addFlatDamage } from "../constants/demon-weapon.mjs";
+import { DW_GODS_MAP, demonPropertyRow, demonTableChoiceError, demonWeaponProps, addFlatDamage } from "../constants/demon-weapon.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 
 const godLabel = g => DW_GODS_MAP[g]?.label || "Неделимый";
@@ -118,14 +118,17 @@ export async function generateDemonProperties({ count, god = "undivided", demonI
  * +W.b к Dmg и Pen, Reinforced, без Primitive/Sanctified, снимок исходного
  * профиля для освобождения. false — создатель отменил выбор таблиц.
  */
-export async function bindDemonIntoWeapon(item, { god = "undivided", demonName = "", demonWb = 1, demonInf = 0, binding = 0, subdued = false } = {}) {
+export async function bindDemonIntoWeapon(item, { god = "undivided", demonName = "", demonWb = 1, demonW = 0, demonInf = 0, binding = 0, subdued = false, properties = null } = {}) {
   const wb = Math.max(1, Number(demonWb) || 1);
   const count = Math.max(1, wb - (Number(binding) || 0));
   const godMeta = DW_GODS_MAP[god] || DW_GODS_MAP.undivided;
   // Генерация N свойств (core-8 п.3.1): таблицу каждого броска выбирает
   // создатель (хотя бы одно — по таблице Бога демона), повторы
   // перебрасываются, один бросок можно сдвинуть на ±Inf демона.
-  const generated = await generateDemonProperties({ count, god, demonInf });
+  // properties — свойства уже выбраны из таблиц (Мстительный Дух Ревенанта), броска нет.
+  const generated = properties
+    ? properties.map(p => ({ god: p.god, name: p.name, text: p.text, prop: p.prop, total: p.min ?? 0 }))
+    : await generateDemonProperties({ count, god, demonInf });
   if (!generated) return false;
 
   // Снимок исходного состояния — для корректного возврата при освобождении демона.
@@ -134,11 +137,7 @@ export async function bindDemonIntoWeapon(item, { god = "undivided", demonName =
   const prePen    = Number(item.system.penetration) || 0;
 
   // Свойства оружия: базовые демон-свойства + сгенерированные prop'ы (авто).
-  let props = foundry.utils.deepClone(preProps);
-  const addProp = (p) => { if (!p?.key) return; const ex = props.find(x => x.key === p.key); if (ex) { if (p.rating != null) ex.rating = Math.max(ex.rating || 0, p.rating); } else props.push(p); };
-  props = props.filter(p => p.key !== "primitive" && p.key !== "sanctified"); // теряет Primitive/Sanctified
-  addProp({ key: "reinforced" });
-  for (const g of generated) for (const p of propsFromRow(g.prop, wb)) addProp(p);
+  const props = demonWeaponProps(preProps, generated, wb);
 
   // +W.b к Dmg и Pen (Dmg — правим строку, Pen — число).
   const newDamage = addFlatDamage(preDamage, wb);
@@ -152,7 +151,7 @@ export async function bindDemonIntoWeapon(item, { god = "undivided", demonName =
     "system.penetration": newPen,
     "system.daemonWeapon": {
       bound: true, god, demonName,
-      binding, demonWb: wb, demonInf,
+      binding, demonWb: wb, demonW: Math.max(0, Number(demonW) || 0), demonInf,
       subdued, runic: false, properties: propertiesStore,
       preProps, preDamage, prePen
     }

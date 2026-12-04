@@ -33,6 +33,15 @@ export const POWER_MODES = Object.freeze({
   overload: Object.freeze({ key: "overload", label: "Перегрузка", damage: 2, pen: 2, reliability: -2, surge: 4 })
 });
 
+/**
+ * Паттерн Риза (мод лазгана, core стр. 171, справка «Моды оружия» И-11): «Усиление через настройку мощности
+ * не даёт −1 к Надёжности, а Перегрузка даёт только −1 к Надёжности и Surge (3) вместо Surge (4)».
+ */
+export const RIZA_POWER_MODES = Object.freeze({
+  boost:    Object.freeze({ reliability: 0,  surge: 2 }),
+  overload: Object.freeze({ reliability: -1, surge: 3 })
+});
+
 /** Предмет — модификация Power Setting (в паке она названа «Power Tuning / Настройка Мощности»). */
 export const isPowerSettingMod = item => item?.type === "weaponMod"
   && /Power\s*(Setting|Tuning)|Настройка\s+Мощности/i.test(String(item.name ?? ""));
@@ -60,13 +69,14 @@ export function powerModeOf(weapon) {
  * Поправки выбранного режима для getModEffects ({} — режим обычный или Power Setting нет).
  * @returns {{damageMod:number, penMod:number, reliabilityMod:number, addProps:object[], label:string}|null}
  */
-export function powerSettingEffects(weapon, activeMods = []) {
+export function powerSettingEffects(weapon, activeMods = [], { riza = false } = {}) {
   if (!hasPowerSetting(weapon, activeMods)) return null;
   const mode = POWER_MODES[powerModeOf(weapon)];
   if (!mode.key) return null;
+  const r = riza ? RIZA_POWER_MODES[mode.key] : null;
   return {
-    damageMod: mode.damage, penMod: mode.pen, reliabilityMod: mode.reliability,
-    addProps: [{ key: "surge", rating: mode.surge, rating2: 0 }],
-    label: `Настройка Мощности: ${mode.label}`
+    damageMod: mode.damage, penMod: mode.pen, reliabilityMod: r ? r.reliability : mode.reliability,
+    addProps: [{ key: "surge", rating: r ? r.surge : mode.surge, rating2: 0 }],
+    label: `Настройка Мощности: ${mode.label}${r ? " (Паттерн Риза)" : ""}`
   };
 }

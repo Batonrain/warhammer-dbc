@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/tool.svg",
   "system": {
     "description": "Раскладной многофункциональный инструмент для техники. Чистка/обслуживание оружия и брони в поле; по решению ГМ — для Навыков группы Trade.",
-    "notes": "Не смоделировано: «+10 на большинство практических тестов Навыка» — не привязано к конкретному Навыку, гадать ключ не стал; Tech-Use+0 — порог настройки, не бонус.",
+    "notes": "Галочка в окне теста Tech-Use «практические тесты — ремонт, обслуживание» (+10, Good +15, Best +20; нужен Tech-Use +0). Как инструмент Trade — за столом.",
     "quantity": 1,
     "weight": 1,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Инструменты», стр. 257)",
@@ -30,7 +30,79 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "toolsC1Grp000001",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "toolsC1e00000010",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "value": 10,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Комби-Инструмент: +10 практические тесты (ремонт, обслуживание)",
+              "skillKey": "techUse",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "poor",
+                  "common"
+                ],
+                "negateQuality": false
+              },
+              "askOnly": true
+            },
+            {
+              "id": "toolsC1e00000011",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "value": 15,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Комби-Инструмент: +15 практические тесты (ремонт, обслуживание)",
+              "skillKey": "techUse",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "good"
+                ],
+                "negateQuality": false
+              },
+              "askOnly": true
+            },
+            {
+              "id": "toolsC1e00000012",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "value": 20,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Комби-Инструмент: +20 практические тесты (ремонт, обслуживание)",
+              "skillKey": "techUse",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "best"
+                ],
+                "negateQuality": false
+              },
+              "askOnly": true
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

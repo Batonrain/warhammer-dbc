@@ -17,7 +17,7 @@ import { grantTimedEffect } from "./timed-effects.mjs";
 import {
   FEVER_FLAG, FEVER_EFFECT_KEY, FEVER_OPTIONS, feverState, feverSpendPlan, feverRestorePlan, feverUnarmedLimit, feverUnarmedKey, feverUnarmedUsed,
   trueRotRadCap, hasFeveredSpeed, hasCarrionEater, hasFeverStance, hasTrueRot, hasWormListener,
-  WORM_POUCH_FLAG, wormPouchCap, wormPouches
+  FEVER_POISON_FLAG, WORM_POUCH_FLAG, wormPouchCap, wormPouches
 } from "../rules/plague-monk-talents.mjs";
 import { NS, CANCEL, firstTarget, payActions, askChoice, askNumber, cultCard } from "./cult-common.mjs";
 
@@ -101,7 +101,14 @@ export async function useFeveredSpeed(actor) {
   } else if (opt.key === "halfMove") {
     lines.push("Полудвижение свободным действием.");
   } else {
-    lines.push(`Оружие ближнего боя покрыто трупным ядом: Toxic (2) и Corrosive (2) на ${Number(actor.system?.corruptionBonus) || 0} Раундов (Cor.b).`);
+    const rounds = Math.max(0, Number(actor.system?.corruptionBonus) || 0);
+    const weapons = [...actor.items].filter(i => i.type === "weapon" && i.system?.weaponClass === "melee" && i.system?.equipped);
+    const id = weapons.length > 1 ? await askChoice("Трупный яд", "Какое оружие покрыть:", weapons.map(w => ({ value: w.id, label: w.name }))) : weapons[0]?.id;
+    const w = actor.items.get(id);
+    if (w) await w.setFlag(NS, FEVER_POISON_FLAG, combat ? { combatId: combat.id, until: (Number(combat.round) || 0) + rounds }
+      : { time: (Number(game.time?.worldTime) || 0) + rounds * (Number(CONFIG.time?.roundTime) || 6) });
+    lines.push(w ? `«${esc(w.name)}» покрыто трупным ядом: Toxic (2) и Corrosive (2) на ${rounds} Раундов (Cor.b) — в атаках само.`
+      : "Нет экипированного оружия ближнего боя — яд ложится за столом.");
   }
   lines.push(walletLine(after), "Потраченный рейтинг вернёт только пожирание трупов.");
   await cultCard(actor, "Горячечная Скорость", lines, { icon: "🌡️" });
@@ -142,11 +149,15 @@ async function feast(actor, { name, tb, blessed }, title) {
 /** Стойка Горячки: раз в Ход безоружная атака свободным действием, рейтинг не тратится. */
 export async function useFeverStance(actor) {
   if (!hasFeverStance(actor)) return ui.notifications.warn("⚠️ Нет Таланта Стойка Горячки.");
+  // «Если он держит двуручное оружие в двух руках или имеет свободную руку».
+  const { handsOccupied, weaponHandsRequired } = await import("../rules/hands.mjs");
+  const occ = handsOccupied(actor);
+  if (occ.free < 1 && !occ.items.some(i => weaponHandsRequired(i, actor) === 2))
+    return ui.notifications.warn("⚠️ Стойка Горячки: нужна свободная рука или двуручное оружие в двух руках.");
   if (!isCapabilityAvailable(actor, "feverStance", "round")) return ui.notifications.warn("⚠️ Стойка Горячки: уже использована в этот Ход.");
   await markCapabilityUsed(actor, "feverStance", "round");
   await cultCard(actor, "Стойка Горячки", [
-    "Безоружная атака свободным действием, без траты рейтинга Unnatural T — бросьте её с листа.",
-    "Условие: двуручное оружие в двух руках или свободная рука."
+    "Безоружная атака свободным действием, без траты рейтинга Unnatural T — бросьте её с листа."
   ], { icon: "👊" });
   return false;
 }

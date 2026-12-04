@@ -87,9 +87,13 @@ export function mountPanelContext(actor, actors = []) {
     },
     mountIsBike: bike,
     mountSpeeds: speedOptions(speedKey),
-    mountRoles:  roleOptions(state.role),
+    // Стойка (core стр. 477): пассажиров на таком скакуне быть не может.
+    mountRoles:  roleOptions(state.role).filter(r => !("stand" in traits) || r.key !== "passenger" || r.selected),
     mountSync:   !!state.sync,
     mountLinked: !!state.linked,
+    // Переехать (макет UI п.3): байк доработан ¼ смены — галочка .mount-tuned-toggle.
+    mountTuned: !!state.uuid && state.tunedBikeUuid === state.uuid,
+    mountTunedShow: bike && hasTalent(actor, "Roadkill", "Переехать"),
     mountSkidUsed: !!state.skidUsed,
     mountControl: {
       label: control.label, value: control.value,
@@ -251,6 +255,11 @@ export function activateMountPanelListeners(root, actor, { editable = true } = {
   el.querySelectorAll(".mount-flag-toggle").forEach(node =>
     node.addEventListener("change", ev =>
       actor.update({ [`system.mount.${ev.currentTarget.dataset.flag}`]: ev.currentTarget.checked })));
+
+  // «Доработан под Переехать (¼ смены)» — запоминается именно этот байк.
+  el.querySelectorAll(".mount-tuned-toggle").forEach(node =>
+    node.addEventListener("change", ev =>
+      actor.update({ "system.mount.tunedBikeUuid": ev.currentTarget.checked ? (actor.system?.mount?.uuid ?? "") : "" })));
 
   el.querySelectorAll(".mount-dismount-btn").forEach(node =>
     node.addEventListener("click", () => clearMount(actor)));

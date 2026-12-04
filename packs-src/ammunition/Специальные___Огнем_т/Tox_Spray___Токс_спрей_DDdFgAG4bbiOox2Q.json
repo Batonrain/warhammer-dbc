@@ -20,7 +20,7 @@
     "penetrationMod": 0,
     "rangeMod": 0,
     "rangeMultiplier": 1,
-    "special": "Toxic (0), Corrosive (2); убирает Flame; −1 Надёжность (перманентно)",
+    "special": "Toxic (0), Corrosive (2); убирает Flame; −1 Надёжность оружия навсегда после первой зарядки (Алхим-Укрепление — без штрафа)",
     "properties": [
       {
         "key": "toxic",
@@ -29,15 +29,13 @@
       {
         "key": "corrosive",
         "rating": 2
-      },
-      {
-        "key": "unreliable"
       }
     ],
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Специальные Боеприпасы: Огнеметное Топливо», стр. 206)",
     "removeProps": [
       "flame"
-    ]
+    ],
+    "permReliabilityMod": -1
   },
   "_id": "DDdFgAG4bbiOox2Q",
   "effects": [],

@@ -17,6 +17,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { itemHasName } from "./predicates.mjs";
+import { cogitorStage } from "./cogitor-accel.mjs";
 
 export const DAEMONIC_ARMAMENT_FLAG = "daemonicArmament";
 /** Флаг на самой Черте: uuid выбранного оружия из компендиума. */
@@ -109,6 +110,15 @@ export function daemonicArmamentWeaponData(base, { x = 0, y = 0, traitId = "", s
   return data;
 }
 
+/** Добавить свойство всем профилям призванного оружия (Когитор, Стадия 5). */
+export function addArmamentProp(sys, prop) {
+  const add = p => { if (!hasProp(p.weaponProps, prop.key)) p.weaponProps = [...(p.weaponProps ?? []), { ...prop }]; };
+  add(sys);
+  if (Array.isArray(sys.profiles)) sys.profiles.forEach(add);
+  if (sys.offProfile && typeof sys.offProfile === "object" && Object.keys(sys.offProfile).length) add(sys.offProfile);
+  return sys;
+}
+
 function foundry_clone(o) {
   return globalThis.foundry?.utils?.deepClone ? globalThis.foundry.utils.deepClone(o) : structuredClone(o);
 }
@@ -121,5 +131,11 @@ export function daemonicArmamentSummonAp({ quickDraw = false } = {}) {
 /** X и Y Черты: рейтинг и второй рейтинг. */
 export function daemonicArmamentRatings(trait) {
   const s = trait?.system ?? {};
+  // Когитор, Стадия 4: «Daemonic Armament (½I.b (окр.▲)/½W.b (окр.▲))» — записи Конструктора второй рейтинг не задают.
+  const a = trait?.actor;
+  if (a && !s.rating2 && cogitorStage(a) >= 4) {
+    const half = k => Math.ceil((Number(a.system?.characteristics?.[k]?.bonus) || 0) / 2);
+    return { x: half("int"), y: half("wp") };
+  }
   return { x: Number(s.rating) || 0, y: Number(s.rating2) || 0 };
 }

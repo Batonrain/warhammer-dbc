@@ -89,8 +89,10 @@ describe("моды встроенного оружия на выстреле п�
 
 describe("стыковка: окно и бросок передают профиль", () => {
   it("окно атаки и бросок считают моды с профилем", () => {
-    expect(read("module/sheets/attack-dialog.mjs")).toMatch(/getModEffects\(actor, item, \{ profile: startProfile \}\)/);
+    // Окно передаёт ещё и Закрепление (Скорострельный Модуль, И-6) — профиль первым полем.
+    expect(read("module/sheets/attack-dialog.mjs")).toMatch(/getModEffects\(actor, item, \{ profile: startProfile[,\s}]/);
     expect(read("module/sheets/attack-dialog.mjs")).toMatch(/getActiveMods\(actor, item, \{ profile: startProfile \}\)/);
-    expect(read("module/combat/attack.mjs")).toMatch(/getModEffects\(actor, item, \{ profile: P \}\)/);
+    // Бросок передаёт ещё и условия режима мода (И-6: weaponOff, shot) — профиль первым полем.
+    expect(read("module/combat/attack.mjs")).toMatch(/getModEffects\(actor, item, \{\s*profile: P[,\s}]/);
   });
 });

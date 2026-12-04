@@ -42,7 +42,9 @@ const RAW_KEYS = CHAR_KEYS.map(k => `${k}v`);
 // радиус её ауры «ceil(wound/(wound+1))*cor*2» равен нулю, пока бесплатных сил нет.
 // «rating2» — второй рейтинг Черты-источника (Y у «Демоническое Присутствие X/Y»:
 // X — штраф, Y — радиус); сейчас его подставляет только syncAuraFlag (радиус ауры).
-const KEYS = [...CHAR_KEYS, "cor", "pr", "corv", "subtier", "rating", "rating2", "wound", "deg", ...RAW_KEYS];
+// «x» — выбранный X цены Техночуда (system.xValue, «+3×X» Обряда Открытого Разума, пачка Ж);
+// подставляет mechItemRollData у Техночуда, у прочих 0.
+const KEYS = [...CHAR_KEYS, "cor", "pr", "corv", "subtier", "rating", "rating2", "wound", "deg", "x", ...RAW_KEYS];
 
 // Каноническая нотация системы — «X.b» (resolveCharFormula, module/helpers/
 // utils.mjs: WS.b, Cor.b, однобуквенные A/I/P/W/F как алиасы Ag/Int/Per/WP/Fel).
@@ -66,6 +68,7 @@ export function mechItemRollData(actor, item) {
   const rd = { ...mechRollData(actor), rating: Number(item?.system?.rating) || 0 };
   if (item?.type === "psychicPower" && item.system?.sustainedEpr != null) rd.pr = Number(item.system.sustainedEpr) || 0;
   if (item?.type === "psychicPower") rd.deg = Math.max(0, Number(item.system?.sustainedDegree) || 0);
+  if (item?.type === "techPower") rd.x = Math.max(0, Number(item.system?.xValue) || 0);
   return rd;
 }
 
@@ -91,6 +94,7 @@ export function mechRollData(actor) {
     wound: woundFreeCount(actor),
     // «deg» — Успехи каста психосилы (mechItemRollData; у актора 0) — для формул вида «2 AP за Успех».
     deg: 0,
+    x: 0,
     // Момент Гладиатора (rules/momentum.mjs): очки из флага актора; у остальных — 0.
     momentum: Math.max(0, Number(actor?.flags?.["warhammer-dbc"]?.momentum ?? actor?.getFlag?.("warhammer-dbc", "momentum")) || 0)
   };

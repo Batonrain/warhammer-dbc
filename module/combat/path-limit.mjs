@@ -42,6 +42,8 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { hasRuleFlag } from "../rules/flags.mjs";
+import { rigNoMoveActive } from "../constants/rig.mjs";
+import { pathCrossesBase } from "../rules/base-passage.mjs";
 import { SURE_TREAD, sureTreadWalkCeiling } from "../rules/squat-traits.mjs";
 import { heavyBodyTurnCap } from "../rules/heavy-body.mjs";
 import {
@@ -140,6 +142,8 @@ function walkCeilingOf(actor) {
  * Надёжная Поступь. Берётся меньший.
  */
 export function pathCeilingOf(actor) {
+  // Доставал/укладывал из «очень неудобного» места разгрузки (core-12-m п.11.3).
+  if (rigNoMoveActive(actor)) return { ceiling: 0, label: "Очень неудобная разгрузка: в этот Ход" };
   const walk = walkCeilingOf(actor);
   const giant = heavyBodyTurnCap(actor) ?? Infinity;
   return giant < walk
@@ -207,10 +211,48 @@ function takeManualForcedMove(tokenDoc, movement, options) {
  * @param {object} movement  TokenPreMovementOperation
  * @param {object} [options] опции апдейта (client/documents/token.mjs: Hooks.call("preMoveToken", doc, move, options))
  */
+/**
+ * «Проходить через Базы врагов просто так нельзя» (стр. 30, core-12-m п.11.4):
+ * путь центра токена заходит внутрь Базы враждебного токена — имя того, через
+ * кого; иначе "". Летящие (Низкая/Высокая) — над Базами.
+ */
+export function enemyBaseOnPath(tokenDoc, movement) {
+  const actor = tokenDoc?.actor;
+  if (!actor || ["low", "high"].includes(actor.system?.movement?.altitude)) return "";
+  const size = globalThis.canvas?.grid?.size || 100;
+  const half = { x: (Number(tokenDoc.width) || 1) * size / 2, y: (Number(tokenDoc.height) || 1) * size / 2 };
+  const start = movement?.origin ?? { x: tokenDoc.x, y: tokenDoc.y };
+  const wps = [...(movement?.passed?.waypoints ?? []), ...(movement?.pending?.waypoints ?? [])];
+  if (!wps.length) return "";
+  const pts = [start, ...wps].map(p => ({ x: Number(p.x) + half.x, y: Number(p.y) + half.y }));
+  const me = Number(tokenDoc.disposition) || 0;
+  const rects = [];
+  for (const t of globalThis.canvas?.tokens?.placeables ?? []) {
+    const d = t.document;
+    if (!d || d.id === tokenDoc.id || d.hidden) continue;
+    // Невидимый игроку враг (за стеной, в темноте) не блокирует и не называется — иначе засада раскрыта.
+    if (t.visible === false) continue;
+    if (!(me * (Number(d.disposition) || 0) < 0)) continue;          // враг: дружественный ↔ враждебный
+    if (d.actor?.getFlag?.("warhammer-dbc", "deceased")) continue;     // труп Базой не мешает
+    if (["low", "high"].includes(d.actor?.system?.movement?.altitude)) continue;   // летун над полем — под ним проходят
+    rects.push({ x: d.x, y: d.y, w: (Number(d.width) || 1) * size, h: (Number(d.height) || 1) * size, name: d.name });
+  }
+  return pathCrossesBase(pts, rects)?.name ?? "";
+}
+
 export function onPreMoveToken(tokenDoc, movement, options) {
   const manualForced = takeManualForcedMove(tokenDoc, movement, options);
   const mode = pathLimitMode();
   if (mode === "off") return;
+  // Сквозь Базу врага — нельзя (ГМ и вынужденный сдвиг не блокируются).
+  if (!game.user?.isGM && !manualForced && !isForcedMove(options) && isPathLimitedActor(tokenDoc?.actor)
+      && PATH_LIMITED_METHODS.includes(movement?.method)) {
+    const through = enemyBaseOnPath(tokenDoc, movement);
+    if (through) {
+      ui.notifications.warn(`⚠️ Путь проходит через Базу врага (${through}) — так нельзя (стр. 30). Обойдите или попросите ГМа.`);
+      return false;
+    }
+  }
   const verdict = checkPreMove(tokenDoc, movement, { mode, gm: !!game.user?.isGM, forced: manualForced || isForcedMove(options) });
   if (!verdict?.applies) return;
   if (verdict.gmBypass) {
@@ -246,6 +288,9 @@ export async function onMoveToken(tokenDoc, movement, operation, user) {
   if (moveDegreeFromPath(total, actor.system?.movement?.halfMove) === "full") {
     await markMoveDegreeThisTurn(actor, "full");
   }
+  // Венец Чувственности (Насильники III): дальше A.b+1 м за Ход — перебросы WS/A до конца следующего Хода.
+  const { crownOfSensationOnMove } = await import("./crown-of-sensation.mjs");
+  await crownOfSensationOnMove(actor, total);
   // Бегущий: сколько реально пробежал (Скоростная Внимательность, combat/
   // defense.mjs). Ядро стирает историю пути на начале любого Хода, а Реакции
   // на бегущего приходятся на чужие Ходы — поэтому цифра живёт флагом.

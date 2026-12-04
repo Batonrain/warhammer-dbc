@@ -38,6 +38,26 @@ export function currentPsyRating(actor) {
  */
 export const PIERCING_SHOT_FLAG = "piercingShotReady";
 
+/**
+ * Сквозной Выстрел, пролёт пули (595-r5/596-r4): «Если попадание нанесло урон
+ * после Поглощения или цель увернулась, следующая цель на линии огня получает
+ * попадание с уроном, уменьшенным на эффективное Поглощение первой цели; так —
+ * пока пуля не пронзит все цели или урон не поглотится».
+ * @param {object} p
+ * @param {number}  p.raw       урон пули, пришедший в прошлую цель
+ * @param {number}  p.absorbed  эффективное Поглощение прошлой цели
+ * @param {boolean} p.landed    попадание по прошлой цели применено (иначе — она увернулась)
+ * @param {boolean} p.dodged    прошлая цель увернулась
+ * @returns {{ok:boolean, damage:number, reason:string}}
+ */
+export function piercingNextHit({ raw = 0, absorbed = 0, landed = false, dodged = false } = {}) {
+  const r = Math.max(0, Number(raw) || 0), a = Math.max(0, Number(absorbed) || 0);
+  if (!landed && !dodged) return { ok: false, damage: 0, reason: "сначала примените урон по цели (или отметьте, что она увернулась)" };
+  const damage = r - a;
+  if (damage <= 0) return { ok: false, damage: 0, reason: "урон поглощён — пуля остановилась" };
+  return { ok: true, damage, reason: "" };
+}
+
 export function piercingShotReady(actor) {
   return !!(actor?.getFlag?.("warhammer-dbc", PIERCING_SHOT_FLAG) ?? actor?.flags?.["warhammer-dbc"]?.[PIERCING_SHOT_FLAG]);
 }

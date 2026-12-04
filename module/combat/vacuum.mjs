@@ -124,8 +124,17 @@ export async function rollVacuumTest(actor, { holdBreath, eyesClosed, manual = f
   const advantage = vacuumResistReroll(actor)
     ?? (hasTalentCapability(actor, TEMPERED_COCOON_CAP)
       ? { rolls: 2, mode: "keepBest", label: "Преимущество (Закалённый Кокон)" } : null);
-  const { rv, rolls } = await rollD100WithReroll(advantage);
-  const { success, deg } = testOutcome(rv, threshold);
+  const first = await rollD100WithReroll(advantage);
+  const rolls = first.rolls;
+  let rv = first.rv;
+  let { success, deg } = testOutcome(rv, threshold);
+  // Переброс против опасностей среды (Культура Немезиса) — сам, на Провале.
+  let rerollNote = "";
+  if (!success) {
+    const { rerollOnFail } = await import("./fail-reroll.mjs");
+    const rr = await rerollOnFail(actor, { kind: "skill", char: "t", vacuumTest: true }, { threshold, rv });
+    if (rr) { rolls.push(rr.roll); ({ rv, success, deg } = rr); rerollNote = rr.note; }
+  }
 
   const sections = [];
   let outcome;
@@ -153,6 +162,7 @@ export async function rollVacuumTest(actor, { holdBreath, eyesClosed, manual = f
 
   const noteParts = [];
   if (advantage) noteParts.push(`<div class="roll-threshold">${esc(advantage.label)}: броски ${rolls.slice(0, advantage.rolls).map(r => r.total).join(" и ")}, берётся лучший.</div>`);
+  if (rerollNote) noteParts.push(rerollNote);
   if (hold) noteParts.push(`<div class="roll-threshold">Дыхание задержано: −30 к тесту, +1d5 урона при провале.</div>`);
   if (closed) noteParts.push(`<div class="roll-threshold">Глаза закрыты — Blinding(0) не бьёт.</div>`);
 

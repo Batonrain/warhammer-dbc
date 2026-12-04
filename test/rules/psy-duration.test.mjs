@@ -80,3 +80,17 @@ describe("mechItemRollData", () => {
     expect(mechItemRollData(actor, { type: "trait", system: { rating: 2 } })).toMatchObject({ pr: 3, rating: 2 });
   });
 });
+
+// Sahara task-3d2b: срок считается по бою, где стоит псайкер, а не по бою просматриваемой сцены.
+import { combatOfCaster } from "../../module/rules/psy-duration.mjs";
+describe("Бой псайкера на неактивной сцене", () => {
+  it("находит начатый бой с псайкером среди участников", () => {
+    const actor = { id: "a1" };
+    const other = { id: "c1", started: true, combatants: [{ actorId: "zz" }] };
+    const mine = { id: "c2", started: true, combatants: [{ actorId: "a1" }] };
+    expect(combatOfCaster(actor, [other, mine], other)).toBe(mine);
+  });
+  it("нет боя с ним — текущий начатый или null", () => {
+    expect(combatOfCaster({ id: "a1" }, [], null)).toBeNull();
+  });
+});

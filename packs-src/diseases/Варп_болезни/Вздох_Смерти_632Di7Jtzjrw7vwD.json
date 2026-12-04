@@ -22,7 +22,20 @@
     "active": false,
     "description": "<p>Эта необычная болезнь вытягивает все силы из жертвы, обрекая ее на жалкое существование на грани смерти, экономя силы и панически боясь перетрудиться и еще на шаг приблизиться к верной гибели.</p>",
     "notes": "",
-    "bookSource": "DoomBC — Основная книга, VIII. ПРОЧЕЕ («Болезни» стр. 470)"
+    "bookSource": "DoomBC — Основная книга, VIII. ПРОЧЕЕ («Болезни» стр. 470)",
+    "fatigueNoRemoval": true,
+    "faintIsDeath": true,
+    "cureMode": "rest",
+    "cureRestDays": 7,
+    "cureChar": "t",
+    "cureMod": 20,
+    "immunePatron": "nurgle",
+    "immuneTraits": "",
+    "fatigueWave": {
+      "radius": 7,
+      "char": "t",
+      "mod": 0
+    }
   },
   "_id": "632Di7Jtzjrw7vwD",
   "effects": [],

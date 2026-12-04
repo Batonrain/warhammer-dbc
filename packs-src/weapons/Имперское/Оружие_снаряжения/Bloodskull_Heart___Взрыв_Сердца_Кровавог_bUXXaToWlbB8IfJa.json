@@ -305,6 +305,9 @@
           "switchType": "on"
         }
       }
+    },
+    "warhammer-dbc": {
+      "requiresRage": true
     }
   },
   "_stats": {

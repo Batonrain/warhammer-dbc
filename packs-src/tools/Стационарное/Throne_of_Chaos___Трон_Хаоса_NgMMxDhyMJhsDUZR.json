@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/tool.svg",
   "system": {
     "description": "Массивный трон, освящённый в жертвенной крови. Связывается с Хаоситом Inf 60+ (перековка под другого — смена работы).",
-    "notes": "Не смоделировано: выдаёт Демонические Трейты чемпиону — вне схемы testMod.",
+    "notes": "Трон связан с чемпионом — предмет на его листе. Кнопка «чемпион у трона» (Inf 60+, щит не пуст) включает трон: пока включён — Черты Daemonic (2), From Beyond, Stuff of Nightmares сами; непоглощённый урон без Sanctified целиком уходит на щит трона (лишнее сверх щита теряется; щит 0 — трон выключается). Кнопка «доп. Ход» — раз в Раунд после Хода врага, ОД восполняются. Кнопка «напитать» — выбрать (T) мертвеца в Cor.b м от чемпиона: щит +W.b. В карточке Феномена/Прорыва и Отвращения — кнопка «игнорировать на себе» за 10 Ран щита. Щит: Poor 20, обычный 40, Good 60, Best 80; мобильный трон (Редкость 4+) — вдвое. Помещение 100×100 м (мобильный — 30 м), неуязвимость трона, перековка — за столом.",
     "quantity": 1,
     "weight": 0,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Инструменты», стр. 260)",
@@ -19,7 +19,9 @@
       "best": "Щит 80 Ран."
     },
     "bonuses": [],
-    "linkedWeapon": ""
+    "linkedWeapon": "",
+    "activatable": true,
+    "active": false
   },
   "folder": "ctQPw7eYnC387VcR",
   "_id": "NgMMxDhyMJhsDUZR",
@@ -29,7 +31,85 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "chaosThrone": true,
+      "mechanics": [
+        {
+          "id": "chaosThroneTrt01",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "chaosThroneDmn01",
+              "group": null,
+              "label": "",
+              "kind": "trait",
+              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.brwXUX5nKFR5tOjG",
+              "sourceName": "Daemonic / Демонический (X)",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+              "rating": "2",
+              "sourceHasRating": true
+            },
+            {
+              "id": "chaosThroneFrB01",
+              "group": null,
+              "label": "",
+              "kind": "trait",
+              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.xRZwQH2VGhYMjT35",
+              "sourceName": "From Beyond / Не От Мира Сего",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+              "rating": "",
+              "sourceHasRating": false
+            },
+            {
+              "id": "chaosThroneSoN01",
+              "group": null,
+              "label": "",
+              "kind": "trait",
+              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.njhMytZB06EWtsQA",
+              "sourceName": "Stuff of Nightmares / Существо из Кошмаров",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+              "rating": "",
+              "sourceHasRating": false
+            }
+          ]
+        },
+        {
+          "id": "chaosThroneBtn01",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "chaosThroneTgl01",
+              "kind": "script",
+              "label": "Трон Хаоса: чемпион у трона / ушёл",
+              "code": "return await toggleChaosThrone(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
+            },
+            {
+              "id": "chaosThroneTrn01",
+              "kind": "script",
+              "label": "Трон Хаоса: дополнительный Ход (раз в Раунд, после Хода врага)",
+              "code": "return await chaosThroneExtraTurn(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
+            },
+            {
+              "id": "chaosThroneFed01",
+              "kind": "script",
+              "label": "Трон Хаоса: душа умерла рядом — напитать щит (выбрать T мертвеца)",
+              "code": "return await feedChaosThrone(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

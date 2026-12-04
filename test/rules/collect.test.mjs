@@ -153,44 +153,83 @@ describe("источники по умолчанию", () => {
     // occultistTalents.
     expect([...getRuleSources().map(([key]) => key)].sort())
       .toEqual(["addiction", "adjutant",
+                // apothecarion / asphyx (инструменты и боеприпасы, тред Кода #25) — галочки Апотекариона, −30 отравленному Асфиксом.
+                "apothecarion", "asphyx",
                 // astartesElite (21.11.2026) — дары соратникам Герольда и др., знамя Ни Шагу Назад.
-                "astartesElite", "awarenessTalents", "balefulDirge", "beastmanShaman", "boneless", "commandSubstitution",
+                "astartesElite",
+                // attackedMods (пачка Ж, тред Кода #13) — Голографическая Вуаль и Саванпсалм: штраф атакующему.
+                "attackedMods", "awarenessTalents", "balefulDirge", "beastmanShaman",
+                // blossomStrains (30.11) — штаммы Цветения (rules/blossom-strains.mjs).
+                // bloodWarpHex (597-r6, тред Кода #12) — Взрыв Варпа Замены Крови.
+                "bloodWarpHex", "blossomStrains", "boneless",
+                // cellularControl, daemonWeaponHeld, doctrinaSeraph, owlFeatherSense, shieldStealth (тред Кода #10, 30.11).
+                "cellularControl", "cogitorAccel", "commandSubstitution",
                 "conditions", "core",
-                "daemonInevitability",
+                // cruelSun (снаряжение С-3б, 01.12.2026) — Жестокое Солнце: −20 к Морали Лоялистам на сцене.
+                "cruelSun",
+                "daemonInevitability", "daemonWeaponAuras", "daemonWeaponHeld",
                 // darkApostle (Тёмный Апостол, Sahara 1-54b9) — Литания Слаанеш: +30 на Командование Апостола.
-                "darkApostle", "devourerOfKnowledge", "dreadnought",
+                "darkApostle", "devourerOfKnowledge",
+                // diseaseEscalation (29.11) — Чума Разрушения: −20 за день болезни ко всем тестам.
+                "diseaseEscalation",
+                // diseaseSymptoms (29.11) — Мемовирус и Вирус Облитератора на тестах (rules/disease-symptoms.mjs).
+                "diseaseSymptoms", "doctrinaSeraph", "dreadnought",
                 // drugActive (сверка core, пачка 4) — «+X на тесты» действующего препарата.
                 "drugActive",
                 // drugWithdrawal (wdbc-gyqf2, 25.10.2026) — штраф зависимого наркотика, пока доза просрочена.
                 "drugWithdrawal",
                 // eliteMech2 (21.11.2026) — пачка элитных архетипов mech2 (rules/mech2-sources.mjs).
                 "eliteMech2",
+                // gearPowerAura (снаряжение С-3, 01.12.2026) — Ошейник Кхорна: −30 к психотестам в 16 м.
+                "gearPowerAura",
                 // gladiatorArena (Гладиатор, 21.11.2026) — Бестиарий: второй бонус Момента против естественного оружия.
                 "gladiatorArena",
                 "hatred", "homeworld",
                 // imperative (core-7 п.6) — Защитник/Завоеватель: ±30 к тестам BS/WS от носителя Императива.
-                "imperative", "items",
+                "imperative",
+                // infoVigil (Ноосферное Сканирование ч.2) — Инфо Бдение: Преимущество на Сканирование.
+                "infoVigil",
+                // infrasong (пачка Ж, тред Кода #13) — Обряды Ужаса и Трепета: −3×I.b слушателям.
+                "infrasong", "items",
                 // khorneBerserker (Берсерк Кхорна, Sahara 1-54b9) — Гвозди Мясника вне Ярости и Закалённое в Крови.
                 "khorneBerserker",
                 "leadershipTalents", "legacyBloodPsychic", "legacyDistractingCharSwap", "legacyExcess", "legacyGuardian",
                 "legacyInstinctiveDisarm", "legacyQuietAwareness", "legacyWrath",
+                // legionCulture (core-11 п.4.2) — перебросы Культур Легионов раз за сцену.
+                "legionCulture",
+                // logis (Логис фаза 2, core стр. 386–388) — Рутина, Пророчество, Логарифм в ответе, Логис Ввод.
+                "logis",
+                // lostHopeBell (снаряжение С-3, 01.12.2026) — Колокол Утраченной Надежды: −20 к Морали слышавшим не-нурглитам.
+                "lostHopeBell",
                 // noiseMarine (Шумовой Десантник, Sahara 1-54b9) — Пьянящий Рёв (+2 за участника боя) и Боль Это Наслаждение (+10 за уровень).
                 // monodevotant (Монозависимый, 20.11.2026) — ломка без субстанции, правило от времени мира.
                 "monodevotant",
+                // nightmarescope (снаряжение С-3б) — Кошмароскоп: −3×Успехи жертве против носителя.
+                "nightmarescope",
                 "noiseMarine", "nullZones",
                 "occultistTalents", "opposedTarget",
                 // ordnanceRecoil (сверка core, пачка 2) — Артиллерия: −30 к прочим атакам до начала своего Хода.
-                "ordnanceRecoil", "paths", "patron",
+                "ordnanceRecoil", "owlFeatherSense", "paths", "patron",
+                // pentagrammicSeals / phantasmField (моды оружия, 01.12.2026) — Печати с Истинным Именем, Фантазм Поле.
+                "pentagrammicSeals", "phantasmField", "possessionSwap",
                 // possessionWeaponGifts (Разобрать m9zer, 20.11.2026) — Дары-усилители на слитом оружии.
                 "possessionWeaponGifts", "prophetOfGallerpox",
                 // requisitionTalents (Sahara peer-ancient-warrior-…, 25.10.2026) — галочки и +20 теста «Достать снаряжение».
-                "psychicSustainTarget", "race", "rage",
+                "psyArms", "psyBody", "psyCreatures", "psyFields", "psychicSustainTarget", "race", "rage",
                 // ravenHiddenPatterns (Ворон, 21.11.2026) — Скрытые Узоры: Стойку засекает только Критический Успех.
-                "ravenHiddenPatterns", "requisitionTalents", "resilienceTalents", "serumHook",
+                "ravenHiddenPatterns", "requisitionTalents", "resilienceTalents",
+                // revenantDreadForm (допы 20:40, тред Кода #12) — Грозная Форма Ревенанта: −10 к атакам по нему.
+                "revenantDreadForm", "serumHook",
                 // sharedConsciousness (Кенетаи, 21.11.2026) — Общее Сознание: +2/+5 к тестам WS за связанного в радиусе.
-                "sharedConsciousness", "situational", "situationalSocialTalents", "skitarii", "socialTalents", "synesthesia", "targetSocialTalents",
+                "sharedConsciousness", "shieldStealth", "signum", "situational", "situationalSocialTalents", "skitarii", "socialTalents", "synesthesia", "targetSocialTalents",
                 // tipOfSpear (Острие Копья, 20.11.2026) — бесплатный переброс атаки по знаку Глашатая.
+                // terrorGround (29.11) — Храм Ужаса Братства Ночи: ритуал на ужасающей местности +3 за Успех.
+                // techZoneWeapons (пачка Ж, тред Кода #13) — оружие в шаблоне Смазки/Заклинивания.
+                // tempormortis (тред Кода #26) — замедленный Темпормортисом: −10 на Избегания.
+                "techZoneWeapons", "tempormortis", "terrorGround",
                 "tipOfSpear",
+                // toolAuras (инструменты, 01.12.2026) — Нуль Жезл и Стаммер.
+                "toolAuras",
                 // vitkis (Виткис, 21.11.2026) — Провидец Войны и Книга Битвы.
                 "vitkis",
                 // woundAura (Рана в Реальности, Sahara 3-28, пачка I2, 26.10.2026) — −5 Пси-чутьё и +10 Варп-Нестабильность в ауре.

@@ -47,6 +47,16 @@
       </select>
     </div>
 
+    {{#if shieldHand}}
+    <div class="shield-param-row">
+      <label class="shield-param-label" title="Щит прикрывает только руку, на которую надет; неосновная — Ближний Хват силовым мечом при Cor 40+ (стр. 242)">Рука</label>
+      <select name="flags.warhammer-dbc.shieldHand">
+        <option value="main" {{#if (eq shieldHand "main")}}selected{{/if}}>основная</option>
+        <option value="off" {{#if (eq shieldHand "off")}}selected{{/if}}>неосновная</option>
+      </select>
+    </div>
+    {{/if}}
+
     <div class="shield-param-row">
       <label class="shield-param-label">Особый рейтинг</label>
       <input type="checkbox" class="shield-special-rating-cb"

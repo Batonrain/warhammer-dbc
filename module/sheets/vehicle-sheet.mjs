@@ -16,6 +16,17 @@ import { measureTokens } from "../combat/tactical-map.mjs";
 import { rangeBandKey } from "../rules/tactical-map.mjs";
 import { vehicleWeaponProfile } from "../constants/vehicle-weapons-library.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { tankAceVehicleTalents } from "../rules/tank-ace.mjs";
+import { withVehicleGunnerTalents } from "../rules/gunner-talents.mjs";
+
+/** Актор на станции командира машины (роль «commander»), или null. */
+function vehicleCommanderActor(vehicle) {
+  const st = (vehicle?.system?.stations ?? []).find(s => String(s?.role ?? "").trim().toLowerCase() === "commander" && s?.uuid);
+  if (!st) return null;
+  let doc = null;
+  try { doc = fromUuidSync(st.uuid); } catch (e) { return null; }
+  return doc?.actor ?? doc ?? null;
+}
 import { ammoOverrides, effectiveAmmoRange } from "../rules/ammo-override.mjs";
 import { _getCompatibleAmmo, _showAmmoSelectDialog } from "../combat/reload.mjs";
 import { openContextMenu, itemContextEntries } from "./context-menu.mjs";
@@ -785,7 +796,11 @@ export class WarhammerVehicleSheet extends WarhammerStructuralSheet {
               : null;
             const vehicleSide = targetIsVehicle ? (form.querySelector("#vf-side")?.value || "side") : "";
             const threshold = bs + atkBon + rofBon + aimPen + range + mod;
-            await _executeAttackRoll(this.actor, item, "bs", threshold, rofMode, aimTarget, { shortRange, vehicleSide });
+            // Танковый Ас (rules/tank-ace.mjs): Таланты Стрелка оператора с Талантом и переданные командиром.
+            const commander = vehicleCommanderActor(this.actor);
+            const tankAce = tankAceVehicleTalents({ operator: occ, commander });
+            await withVehicleGunnerTalents(this.actor, tankAce.ids,
+              () => _executeAttackRoll(this.actor, item, "bs", threshold, rofMode, aimTarget, { shortRange, vehicleSide }));
             // Продвинутые Системы Управления: этот выстрел засчитывает Ход
             // машины на этот Раунд, если он ещё не был засчитан.
             if (advCtrlFixed && !movedThisTurn) {

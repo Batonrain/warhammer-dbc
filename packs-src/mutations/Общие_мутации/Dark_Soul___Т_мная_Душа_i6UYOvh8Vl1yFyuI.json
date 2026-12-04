@@ -40,8 +40,8 @@
           "operator": "AND",
           "entries": [
             {
-              "id": "darksoul-fear",
-              "kind": "trait",
+              "id": "darkSoulFearCap1",
+              "kind": "capability",
               "group": null,
               "corruptionValue": "1",
               "woundsValue": "1",
@@ -51,11 +51,11 @@
               "field": "total",
               "op": "add",
               "value": 1,
-              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.ntYh2fH5Tv8GH4qA",
-              "sourceName": "Fear / Страх (X)",
-              "sourceImg": "systems/warhammer-dbc/assets/item-icons/trait.svg",
-              "sourceHasRating": true,
-              "rating": "1",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
               "specialization": "",
               "minionGroup": "",
               "minionTier": "",
@@ -81,7 +81,9 @@
               "modValueMode": "flat",
               "modCharBonus": "inf",
               "rerollWho": "self",
-              "capabilityKey": "",
+              "capabilityKey": "mutation.darkSoulFear",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
               "fatigueAction": "threshold",
               "fatigueThresholdChar": "t",
               "equipMode": "direct",
@@ -103,6 +105,9 @@
               "loyaltyMinionType": "",
               "loyaltyOp": "add",
               "loyaltyValue": 1,
+              "auraRadius": "1",
+              "auraAffects": "allies",
+              "auraIncludesSelf": false,
               "weaponPropAction": "add",
               "weaponPropKey": "",
               "weaponPropLabel": "",
@@ -116,12 +121,20 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "",
+              "label": "Тёмная Душа: +1 к рейтингу Страха (до 4)",
               "code": "",
               "when": {
                 "negate": false,
                 "conditions": []
-              }
+              },
+              "capabilityMode": "flag",
+              "capabilityAptScope": "skill",
+              "capabilityAptMatch": "",
+              "capabilityAptAlign": "ally",
+              "equipPrRequiredDelta": 0,
+              "auraImmuneTraits": "",
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 0
             }
           ]
         }

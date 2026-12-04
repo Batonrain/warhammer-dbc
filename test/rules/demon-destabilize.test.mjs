@@ -60,3 +60,36 @@ describe("destabilizeDurationSeconds — полный срок", () => {
     expect(destabilizeDurationSeconds(10, 5)).toBeNull();
   });
 });
+
+// Вселение в труп (core стр. 394, справка Аудита core-9 03.12): 1d5 Дней, та же лестница Завесы.
+describe("destabilizeFormSpec — форма призыва", async () => {
+  const { destabilizeFormSpec } = await import("../../module/rules/demon-destabilize.mjs");
+  const { destabilizeValue } = await import("../../module/rules/delayed-summon.mjs");
+  it("Истинная Форма — 1d10, Завеса как есть", () => {
+    const f = destabilizeFormSpec(true);
+    expect(f.die).toBe("1d10");
+    expect(destabilizeRungSeconds(f.veilFor(0))).toBe(6);
+  });
+  it("Вселение — 1d5, старт с Дней: Завеса +1 — Месяцы, +2 — бессрочно, минус ниже Дней не опускает", () => {
+    const f = destabilizeFormSpec("vessel");
+    expect(f.die).toBe("1d5");
+    expect(destabilizeDurationSeconds(9, f.veilFor(0))).toBe(9 * 86400);
+    expect(destabilizeDurationSeconds(9, f.veilFor(-2))).toBe(9 * 86400);
+    expect(destabilizeRungSeconds(f.veilFor(1))).toBeGreaterThan(86400);
+    expect(destabilizeDurationSeconds(9, f.veilFor(2))).toBeNull();
+  });
+  it("проводка: окно ритуала и сокет-релей доносят \"vessel\" (ritual-cast.mjs, warhammer-dbc.mjs)", async () => {
+    const fs = await import("node:fs");
+    const read = p => fs.readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
+    const rc = read("module/apps/ritual-cast.mjs");
+    expect(rc).toContain(`const destabilize = trueFormSummon ? true : summonSection && R.summonForm === "vessel" ? "vessel" : false;`);
+    expect(rc).toContain(`const trueFormSummon = summonSection && !["vessel", "host"].includes(R.summonForm);`);
+    expect(rc.match(/startDestabilize: destabilize\b/g)).toHaveLength(2);
+    expect(read("warhammer-dbc.mjs")).toContain(`startDestabilize: data.startDestabilize === "vessel" ? "vessel" : !!data.startDestabilize,`);
+  });
+  it("отложенный призыв хранит \"vessel\", а не true", () => {
+    expect(destabilizeValue("vessel")).toBe("vessel");
+    expect(destabilizeValue(1)).toBe(true);
+    expect(destabilizeValue(undefined)).toBe(false);
+  });
+});

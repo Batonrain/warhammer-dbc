@@ -114,6 +114,11 @@ export async function useAwakening(actor) {
   const mine = { ...testOutcome(r1.total, myW), threshold: myW };
   const theirs = { ...testOutcome(r2.total, pick.w), threshold: pick.w };
   const res = resolveOpposed(mine, theirs);
+  if (res.winner === "theirs") {
+    const { establishControl } = await import("../rules/actor-control.mjs");
+    const { roundGrant } = await import("./psy-tails-cast.mjs");
+    await establishControl(actor, "", { extra: { kind: "awakening", controllerName: "псайкер-вассал", ...await roundGrant(1, "Пробуждение", actor) } });
+  }
   const verdict = res.winner === "mine" ? "<span class=\"roll-success\">Монарх удержал контроль.</span>"
     : res.winner === "theirs" ? "<span class=\"roll-failure\">Псайкер контролирует действия Монарха до начала его следующего Хода включительно.</span>"
     : "Полная ничья — решает Мастер.";

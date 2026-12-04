@@ -12,6 +12,8 @@
 //  Модуль только рисует: ни бросков, ни записи в документы.
 // ══════════════════════════════════════════════════════════════════════════
 
+import { ricochetTalentSys } from "../../rules/launcher-mods.mjs";
+import { getModEffects } from "../../combat/weapon-mods.mjs";
 import { esc } from "../../helpers/utils.mjs";
 import { hasGunnerTalent, eyeOfVengeanceAvailable, EYE_OF_VENGEANCE_FLAG } from "../../rules/gunner-talents.mjs";
 import { killingStrikeOffered, oneWillGoDownOffered } from "../../rules/berserker-talents.mjs";
@@ -81,7 +83,9 @@ export function talentTogglesHtml(actor, item, { isMelee, wProps = [], sys = {} 
   }
 
   // Выдержка Гранаты (rules/throwing-talents.mjs): тест Logic(I)+0 перед броском гранаты.
-  if (grenadeCookingOffered(actor, { sys: { ...item?.system, ...sys }, isMelee })) {
+  // Рикошетный Модуль (мод И-12): выстрел гранатомёта — как бросок гранаты.
+  const cookingSys = ricochetTalentSys({ ...item?.system, ...sys }, (actor?.items && item?.id) ? getModEffects(actor, item) : null);
+  if (grenadeCookingOffered(actor, { sys: cookingSys, isMelee })) {
     out.push(check("grenadeCooking",
       "Выдержка Гранаты (Logic(I)+0 до броска: Успех — Уклонение −5 за Успех; Провал — граната Очень Ненадёжна)",
       "Выдержка Гранаты: перед броском гранаты проходится Logic(I)+0. Успех — все тесты Уклонения от этой гранаты получают −5 за каждый Успех; Провал — граната получает Очень Ненадёжное, но её всё равно нужно метнуть."));

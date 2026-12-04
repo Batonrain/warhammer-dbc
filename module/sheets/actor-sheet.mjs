@@ -18,6 +18,8 @@ import { characterContext, charLabel } from "./character-context.mjs";
 import { showAttackDialog } from "./attack-dialog.mjs";
 import { rollMutationOrGift, openMutationPicker } from "./tabs/mutations.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
+import { spendLogisMarks } from "../combat/logis-phase2.mjs";
+import { LOGIS_CARD_SKIP, LOGIS_ROUTINE_RULE, isPhysicalChar, logisDefenceMods, logisLogarithmSpend, logisPenalty, logisTestTarget } from "../rules/logis-phase2.mjs";
 import { payIntTestAction } from "../combat/bone-head.mjs";
 import { rageSocialRefusal } from "../combat/rage-behavior.mjs";
 import { rageSocialAutoFail, RAGE_AUTOFAIL_SIDE } from "../rules/rage-behavior.mjs";
@@ -83,7 +85,7 @@ import { charStereotypesFor, effectivePricingMode, worldAdvancePricingMode, PRIC
 import { applyArchetype } from "../apps/archetypes.mjs";
 import { homeworldRollMods, matchesContext } from "../constants/homeworlds.mjs";
 import { gearQualityRollMod } from "../constants/quality.mjs";
-import { ruleRollModsHtml, ruleRerollsHtml, ruleAutoModsHtml, autoModsTotal, autoSuccessChecked, successMulChecked } from "../rules/roll-mods.mjs";
+import { ruleRollModsHtml, ruleRerollsHtml, ruleAutoModsHtml, autoModsTotal, autoSuccessChecked, successMulChecked, successAddChecked } from "../rules/roll-mods.mjs";
 import { socialFactionPickerShown, socialFactionOptions, withSocialFaction } from "../rules/social-faction.mjs";
 import { sensePickerShown, senseSelectHtml, withSense } from "../rules/awareness-talents.mjs";
 import { WITCHFINDER_CAP, witchfinderTestKind } from "../rules/defiance-talents.mjs";
@@ -92,6 +94,8 @@ import { getFactionIndex } from "../rules/factions.mjs";
 import { EXCESS_LEGACY_RULE_ID } from "../rules/legacy-weapon.mjs";
 import { rollExcessLegacyRiskTest } from "../combat/legacy-weapon-excess.mjs";
 import { commitRerollUse } from "../combat/angel-hunters.mjs";
+import { aceOperatorSkillButtonHtml } from "../combat/ace-operator.mjs";
+import { enduranceReady, enduranceHits, enduranceOutcome, isOwnTurn, ENDURANCE_HITS, ENDURANCE_TRACK, ENDURANCE_IMMUNE } from "../combat/endurance.mjs";
 import { resolveKindOutcome, applyAssistedMasteryCrit } from "../rules/kind-outcome.mjs";
 import { cardFailUndo } from "../rules/fail-undo.mjs";
 import { awarenessTalentDegrees } from "../rules/awareness-talents.mjs";
@@ -134,18 +138,21 @@ import { whenEditable, onTab, filePicker } from "./v2-helpers.mjs";
 import { actorFactionsContext, activateFactionFieldListeners } from "../apps/actor-factions.mjs";
 import { toggleAbility } from "../apps/toggle-abilities.mjs";
 import { armorSkillModsFor } from "../combat/armor-properties.mjs";
+import { lerneanIgnoresArmourPenalty } from "../rules/lernean.mjs";
+import { socialDouble } from "../rules/veteran-doubles.mjs";
 import { actorHasAspectPath } from "../constants/aeldari-paths.mjs";
 import { zeroBlankNumbers } from "../helpers/blank-zero.mjs";
 import { clearHololithBriefing } from "../combat/hololith-briefing.mjs";
 import { restoreJudgementTrophy } from "../combat/trophy-kill.mjs";
 import { markPreyFromTarget } from "../combat/marked-prey.mjs";
-import { clearForesight } from "../apps/talent-actions.mjs";
+import { clearForesight, clearBetrayerBonus } from "../apps/talent-actions.mjs";
 import { ignoresWeight, IGNORE_WEIGHT_FLAG } from "../rules/encumbrance.mjs";
 import { isNotableCharacter, NOTABLE_FLAG } from "../rules/resilience-talents.mjs";
 import { LEADER_OR_CHAMPION_FLAG, LORD_MIGHT_FLAG } from "../rules/berserker-talents.mjs";
 import { hasWarChant, warChantSinging, WAR_CHANT_FLAG,
          WAR_CHANT_SING_ALONG_FLAG, commandersOf } from "../rules/leadership-talents.mjs";
 import { convertActorToMinion } from "../apps/minion-convert.mjs";
+import { infamyBoostRowHtml, infamyBoostModOf, readInfamyBoost, spendInfamyBoost } from "../combat/infamy-boost.mjs";
 
 /** Книжная пара Склонностей Навыка — [char, apt2] его определения. */
 const bookSkillPair = (key) => {
@@ -393,12 +400,23 @@ async function onSanityTalentRecover(event, target) {
   const ip = Math.max(0, Number(foundry.utils.getProperty(this.actor, this._infamyPath)) || 0);
   if (!this._infamyEnabled || ip < 1)
     return ui.notifications.warn("Нет Очков Бесчестия для восстановления Здравомыслия.");
+  const endurance = talent.key === "endurance" && !!game.combat?.started;
+  if (endurance && !enduranceReady(this.actor))
+    return ui.notifications.warn(`Превозмогание: непоглощённых попаданий с конца прошлого Хода ${enduranceHits(this.actor)} из ${ENDURANCE_HITS}.`);
 
   await this._ipChange(-1);
   const roll = await new Roll("2d10").evaluate();
   const max = this.actor.system.sanity?.max ?? null;
   const cur = Number(this.actor.system.sanity?.value) || 0;
-  const next = max != null ? Math.min(max, cur + roll.total) : cur + roll.total;
+  let next = max != null ? Math.min(max, cur + roll.total) : cur + roll.total;
+  let extra = "";
+  if (endurance) {
+    const res = enduranceOutcome({ current: cur, max, roll: roll.total, ownTurn: isOwnTurn(this.actor),
+      sanityAt: this.actor.getFlag("warhammer-dbc", ENDURANCE_TRACK)?.sanityAt });
+    next = res.value;
+    await this.actor.setFlag("warhammer-dbc", ENDURANCE_IMMUNE, res.turns);
+    extra = ` Возвращено потерянное с конца прошлого Хода: ${res.restored}. Иммунитет к потере Здравомыслия до конца следующего Хода.`;
+  }
   await this.actor.update({ "system.sanity.value": next });
 
   // Не карточка теста, а строка о трате и прибавке: ни Порога, ни исхода —
@@ -407,7 +425,7 @@ async function onSanityTalentRecover(event, target) {
   await ChatMessage.create(ChatMessage.applyRollMode({
     speaker: ChatMessage.getSpeaker({ actor: this.actor }),
     content: `<b>${esc(talent.label)}</b>: −1 Очко Бесчестия, +<b>${roll.total}</b> Здравомыслия `
-      + `(${cur} → ${next}).`,
+      + `(${cur} → ${next}).${extra}`,
     rolls: [roll], sound: CONFIG.sounds.dice
   }, rollMode));
 }
@@ -813,6 +831,11 @@ async function onTalentManualToggle(event, target) {
   const item = this.actor.items.get(target.dataset.itemId);
   if (!item) return;
   const off = !!item.flags?.["warhammer-dbc"]?.manualOff;
+  // Щит Презрения: включить — ритуал за 1 Очко Бесчестия (combat/warp-guard.mjs).
+  if (off && /(^|\/\s*)Shield of Contempt(\s*\/|$)/i.test(item.name)) {
+    const { startContemptRitual } = await import("../combat/warp-guard.mjs");
+    if (!(await startContemptRitual(this.actor))) return;
+  }
   await item.setFlag("warhammer-dbc", "manualOff", !off);
 }
 
@@ -1791,6 +1814,15 @@ export class WarhammerCharacterSheet
       return buyEliteArchetype(this.actor, src);
     }
 
+    // Стадия Пакта — один раз (5-fedc): вторая копия удваивала бы Раны и Черты. ГМ с Shift — без проверки.
+    if (src?.parent !== this.actor && !(game.user?.isGM && event?.shiftKey)) {
+      const { duplicatePactStage } = await import("../rules/pact-stage-unique.mjs");
+      if (duplicatePactStage(this.actor, src)) {
+        ui.notifications?.warn(`«${src.name}» уже есть — Стадия Пакта берётся один раз. (ГМ: Shift при переносе — без проверки.)`);
+        return;
+      }
+    }
+
     // «Миньон Хаоса» — Талант на двадцать разных слуг (стр. 111). Перетащенный
     // без пары «группа + сила» он оставался бы слотом «непонятно чей», поэтому
     // спрашиваем то же самое, что спрашивает покупка на вкладке «Развитие».
@@ -2418,6 +2450,8 @@ export class WarhammerCharacterSheet
       if (it.type !== "armor" || !it.system.equipped) continue;
       // Stealthed молчит, если поверх надета другая броня (combat/armor-properties.mjs::armorWornOver).
       const value = armorSkillModsFor(it, armors).mods[context.skill];
+      // Лернеец (Чемпион-Терминатор): «не получает штрафов к Stealth от брони».
+      if (value && lerneanIgnoresArmourPenalty(this.actor, context.skill, value)) continue;
       if (value) groups.push({ item: it, value });
     }
     if (!groups.length) return { html: "", mods: [] };
@@ -2591,6 +2625,8 @@ export class WarhammerCharacterSheet
       }
       if (halve && modifier < 0) modifier = -Math.floor(Math.abs(modifier) / 2);
       modifier += assistThresholdBonus(assistants.length);
+      // Усиление за Очки Бесчестия — до броска (core-10 п.3): +10 за каждое.
+      modifier += infamyBoostModOf(formEl);
       return modifier;
     };
 
@@ -2691,6 +2727,7 @@ export class WarhammerCharacterSheet
                 <label>Модификатор:</label>
                 <input id="skill-modifier" type="number" value="${presetModifier}"/>
               </div>
+              ${infamyBoostRowHtml(this.actor)}
               <div class="roll-dlg-row assist-row">
                 <label>Ассистенты:</label>
                 <span id="assist-count">0/${assistMax}</span>
@@ -2798,6 +2835,8 @@ export class WarhammerCharacterSheet
               // и принудительный переброс соперника должны это видеть.
               opposedSelected: isOpposed, opposedSafeSelected: checked("#kind-opposed-safe"),
               assistCount: assistants.length,
+              // Усиление (core-10 п.3): сколько Очков Бесчестия списать при броске (+10 каждое уже в modifier).
+              infamyBoost: readInfamyBoost(form),
               reroll, confirmPick: !!form.querySelector("#confirm-pick")?.checked
             };
           }
@@ -2945,6 +2984,7 @@ export class WarhammerCharacterSheet
         }
         root.querySelector("#skill-target")?.addEventListener("input", updateAutoOutcomeNote);
         root.querySelector("#skill-modifier")?.addEventListener("input", updateAutoOutcomeNote);
+        root.querySelector("#infamy-boost")?.addEventListener("change", updateAutoOutcomeNote);
         root.querySelectorAll(".hw-mod, .item-mod, .rule-mod, .armor-mod, .armor-aspect-mod").forEach(cb =>
           cb.addEventListener("change", updateAutoOutcomeNote));
 
@@ -3192,7 +3232,7 @@ export class WarhammerCharacterSheet
    * opponentActor — вызывающий метод после отправки СВОЕГО сообщения попросит
    * его сделать встречный бросок (_sendOpposedRequest).
    */
-  async _resolveOpposedAuto(opposedAuto, { skillKey = null, charKey } = {}) {
+  async _resolveOpposedAuto(opposedAuto, { skillKey = null, charKey, logisMod = 0 } = {}) {
     if (!opposedAuto?.targetActorUuid) return { opposed: null, opponentActor: null };
     const opponentActor = await fromUuid(opposedAuto.targetActorUuid).catch(() => null);
     if (!opponentActor) {
@@ -3210,8 +3250,12 @@ export class WarhammerCharacterSheet
     const side = opposedSide(skillKey, charKey, { counterChar: opposedAuto.counterChar });
     // Правоверный Тёмного Апостола: +30 на сопротивление убеждению (rules/dark-apostle.mjs).
     const threshold = (side.skillKey ? skillTotal(opponentActor, side.skillKey) : (opponentActor.system.characteristics?.[side.charKey]?.total ?? 0))
-      + faithfulResistBonus(opponentActor, { social: isSocialSkill(skillKey) });
+      + faithfulResistBonus(opponentActor, { social: isSocialSkill(skillKey) })
+      // Логис: Пророчество и Рутина соперника, Пророчество и Логарифм мои (rules/logis-phase2.mjs).
+      + logisDefenceMods(opponentActor, this.actor, { physical: isPhysicalChar(charKey), penalty: logisMod }).reduce((n, m) => n + m.value, 0);
     const roll = await new Roll("1d100").evaluate();
+    // Рутина соперника-жреца сработала на этот бросок — карточки у него нет, метку снимаем здесь.
+    await spendLogisMarks(opponentActor, this.actor.uuid, { defence: true });
     // unnatural (стр. 26, wdbc-y9i8) — соперник известен по документу здесь,
     // поэтому тай-брейк Сверхъестественной Характеристики можно проверить
     // автоматически, а не оставлять на ручную галочку. Характеристика — та,
@@ -3222,7 +3266,7 @@ export class WarhammerCharacterSheet
   /** Запрос встречного броска сопернику-игроку — payload несёт УЖЕ готовую
    *  сторону инициатора, опенер "opposedResponse" (hooks.mjs) считает
    *  сравнение сам, сразу после своего броска, без обратной связи. */
-  async _sendOpposedRequest(opponentActor, { label, safe, testKind, skillKey, charKey, initiatorCharKey = charKey, hideCharSelect, baseEff, rv, outcome }) {
+  async _sendOpposedRequest(opponentActor, { label, safe, testKind, skillKey, charKey, initiatorCharKey = charKey, hideCharSelect, baseEff, rv, outcome, logisMod = 0 }) {
     await requestDelegatedTest({
       requesterActor: this.actor, executorActor: opponentActor, effectTargetActor: opponentActor,
       kind: "opposedResponse", label, buttonLabel: "Бросить встречный",
@@ -3234,7 +3278,9 @@ export class WarhammerCharacterSheet
         // считать сравнение своей стороной (_maybePostOpposedComparison).
         initiatorSide: { threshold: baseEff, roll: rv, success: outcome.success, deg: outcome.deg,
                           unnatural: hasUnnaturalCharacteristic(this.actor, initiatorCharKey),
-                          noUnnaturalTie: singleCombatNoUnnaturalTie(this.actor, initiatorCharKey) },
+                          noUnnaturalTie: singleCombatNoUnnaturalTie(this.actor, initiatorCharKey),
+                          // Логис: физическое ли действие (Пророчество ответчика) и штраф Логарифма.
+                          physical: isPhysicalChar(initiatorCharKey), logisPenalty: logisMod },
         safe: !!safe
       }
     });
@@ -3278,7 +3324,7 @@ export class WarhammerCharacterSheet
     // её документ известен напрямую; charKey — Характеристика, которой она
     // реально бросала (пробрасывается вызывающим _runTest).
     const theirs = { deg: outcome.deg, success: outcome.success, threshold: theirsEff,
-                      unnatural: hasUnnaturalCharacteristic(this.actor, charKey),
+                      unnatural: !opposedRequest.plague && hasUnnaturalCharacteristic(this.actor, charKey),
                       noUnnaturalTie: singleCombatNoUnnaturalTie(this.actor, charKey) };
     // Egomania/Эгомания (Слаанеш, wdbc-1rno): та же автопобеда, что уже даёт
     // rules/kind-outcome.mjs NPC-автоброску — здесь this.actor всегда
@@ -3361,6 +3407,11 @@ export class WarhammerCharacterSheet
       await this._maybePostOpposedComparison(opposedRequest, { label, skillKey: rageSocial.skill, charKey: defaultChar, rageAutoFail: true });
       return;
     }
+    // Логис: ответ на чужой тест — соперник известен, его поправки видны и в окне, и в броске (rules/logis-phase2.mjs).
+    const logisInitiator = opposedRequest?.initiatorUuid ? (globalThis.fromUuidSync?.(opposedRequest.initiatorUuid) ?? null) : null;
+    if (logisInitiator) rollContext = { ...(rollContext ?? {}), logisOpponent: logisInitiator.actor ?? logisInitiator,
+      logisPhysical: opposedRequest.psychic ? false : opposedRequest.initiatorSide?.physical !== false,
+      logisPenalty: Number(opposedRequest.initiatorSide?.logisPenalty) || 0 };
     const result = await this._showSkillRollDialog(label, baseTotal, defaultChar, hideCharSelect,
       rollContext, defaultKind, { effectTargetActor, opposedRequest, presetModifier, extendedPreset });
     if (!result) return;
@@ -3372,6 +3423,13 @@ export class WarhammerCharacterSheet
     // (Усталость/Марш/Броня/Перевес) — на this.actor (кто физически бросает).
     const effectActor = effectTargetActor ?? this.actor;
     const skillKey = rollContext?.skill ?? null;
+    // Усиление (core-10 п.3): Очки списываются в момент броска; не хватило — броска нет.
+    if (result.infamyBoost) {
+      const paid = await spendInfamyBoost(this.actor, result.infamyBoost, { test: { label, skillKey: rollContext?.skill ?? null } });
+      if (!paid) return;
+      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this.actor }),
+        content: `<div class="wh-roll-result"><div class="roll-threshold">⚜ Усиление: ${result.infamyBoost} Очк. Бесчестия — +${paid.bonus} к тесту «${esc(label)}» (осталось ${paid.poolValue}).</div></div>` });
+    }
     // Характеристика броска — та, что стоит в «Бросок с:» на момент нажатия
     // кнопки. Тест Характеристики раньше читал её из параметра и переключатель
     // игнорировал: Цель менялась, а Усталость и снятый шлем считались по
@@ -3389,7 +3447,13 @@ export class WarhammerCharacterSheet
     const autoCtx = withSense(result.socialFaction ? withSocialFaction(autoCtxBase, result.socialFaction) : autoCtxBase, result.sense);
     if (isMoraleOpposedSkill(skillKey)) autoCtx.morale = true;
     const autoResolved = resolveTest({ actor: this.actor, ...autoCtx });
-    const autoMods = autoResolved.autoMods;
+    // Логис Рутина — «перед любым тестом, кроме Расширенных».
+    const autoMods = extended ? autoResolved.autoMods.filter(m => m.ruleId !== LOGIS_ROUTINE_RULE) : autoResolved.autoMods;
+    if (autoMods.length < autoResolved.autoMods.length) ui.notifications?.info("Логис Рутина не действует на Расширенный тест — бонус остаётся на следующий.");
+    // Логарифм Определённости: автоуспех с 3 Успехами за вложенный ЛД, цели −5 за ЛД.
+    const logisTarget = logisTestTarget(this.actor, autoCtx);
+    const logisSpend = extended ? 0 : logisLogarithmSpend(this.actor, logisTarget);
+    const logisMod = logisPenalty(logisSpend);
 
     // Мод препаратов уже входит в target (через char.total -> итог навыка)
     const baseEff = target + modifier + difficulty + autoModsTotal(autoMods);
@@ -3426,7 +3490,7 @@ export class WarhammerCharacterSheet
     let finalOpposed = opposed;
     let opposedOpponent = null;
     if (!finalOpposed && opposedAuto) {
-      const auto = await this._resolveOpposedAuto(opposedAuto, { skillKey, charKey });
+      const auto = await this._resolveOpposedAuto(opposedAuto, { skillKey, charKey, logisMod });
       finalOpposed = auto.opposed;
       opposedOpponent = auto.opponentActor;
     }
@@ -3453,15 +3517,30 @@ export class WarhammerCharacterSheet
       const bEff = combined.target + combined.modifier + combined.difficulty + autoModsTotal(bAutoResolved.autoMods);
       combinedForOutcome = { target: bEff, label: combined.label, charKey: combined.charKey, assistCount: combined.assistCount };
     }
+    // Acrobatics в полёте (стр. 30, core-12-m п.11.1): Комбинированный с Operate
+    // (Aeronautica)(A) теми же модификаторами — сам, если игрок не выбрал свой.
+    if (!combinedForOutcome && skillKey === "acrobatics") {
+      const { flightCombinedDodge } = await import("../rules/flight-combined.mjs");
+      const ag = Number(this.actor.system?.characteristics?.ag?.total) || 0;
+      const acroRank = (Number(this.actor.system?.skills?.acrobatics?.total) || ag) - ag;
+      const fc = flightCombinedDodge(this.actor, { threshold: baseEff, rankBonus: acroRank });
+      if (fc) combinedForOutcome = { target: fc.aero, label: "Operate (Aeronautica) — в полёте", charKey: "ag" };
+    }
 
     // Галочка «автоуспех» (эффект autoSuccess — Зверь: Survival в родном
     // биоме, 19.11.2026): условие подтвердил игрок, бросок засчитан успешным.
     const autoSuccess = autoSuccessChecked(autoResolved.mods, checkedRuleIds);
     // Галочка «Успехи ×N» (эффект successMul — Кортекс Малагры, 20.11.2026).
     const successMul = successMulChecked(autoResolved.mods, checkedRuleIds);
+    // Галочка «+N Успехов» (эффект successAdd — Тактика Террора, 29.11.2026).
+    const successAddPick = successAddChecked(autoResolved.mods, checkedRuleIds);
+    // Строитель Мостов / Прозелит (Ветеран): дубль при обращении — Успехи ×2 или Провал → 1 Успех.
+    const vetDouble = socialDouble(reroll, rv, { success: rv <= baseEff });
     const outcome = await resolveKindOutcome(effectActor, {
       baseEff, rv, combined: combinedForOutcome, extended, opposed: finalOpposed,
-      opposedSelected: opposedKind, opposedSafeSelected, autoSuccess, successMul,
+      opposedSelected: opposedKind, opposedSafeSelected, autoSuccess: autoSuccess || !!vetDouble?.autoSuccess || !!logisSpend,
+      fixedDeg: logisSpend ? 3 * logisSpend : null,
+      successMul: successMul * (vetDouble?.mul ?? 1), successAdd: successAddPick.add,
       // group/specialty (wdbc-1rno.22): групповой Навык приходит без skill
       // (onSkillRoll) — без них исход теста принимал бросок Навигации/Ремесла
       // за тест Характеристики (Инфернальная Воля: «любой тест Навыка»).
@@ -3502,6 +3581,15 @@ export class WarhammerCharacterSheet
     const outcomeHtml = outcome.success
       ? `<span class="roll-success">Успех — ${deg} ${_degWord(deg)}</span>`
       : `<span class="roll-failure">Провал — ${deg} ${_degWord(deg)}</span>`;
+    // Метки после успеха (successAdd.markFlag): «Храм Ужаса» Братства Ночи —
+    // ужасающая местность держится столько дней, сколько Успехов (rules/terror-ground.mjs).
+    if (outcome.success && successAddPick.marks.length) {
+      const { terrorGroundFlag } = await import("../rules/terror-ground.mjs");
+      for (const mark of successAddPick.marks) {
+        if (mark === "terrorGround") await effectActor.setFlag("warhammer-dbc", "terrorGround",
+          terrorGroundFlag(deg, Number(game.time?.worldTime) || 0, canvas?.scene?.id ?? ""));
+      }
+    }
 
     // onTargetFail (wdbc-tqfj): цель ПРОВАЛИЛА делегированный тест
     // Сопротивления психосилы — наложить её же Состояние(я), если предмет-
@@ -3510,10 +3598,10 @@ export class WarhammerCharacterSheet
     let onFailNote = "";
     // Встречный тест сопротивления психосиле (core-5 п.1): Состояние ложится,
     // когда цель ПРОИГРАЛА сравнение с Успехами псайкера, а не только провалила свой тест.
-    const targetLost = opposedRequest && onFailItemUuid
+    const lostBy = opposedRequest && onFailItemUuid
       ? resolveOpposed(opposedRequest.initiatorSide, { deg: outcome.deg, success: outcome.success, threshold: baseEff,
-          unnatural: hasUnnaturalCharacteristic(this.actor, charKey) }).winner === "mine"
-      : !outcome.success;
+          unnatural: !opposedRequest.plague && hasUnnaturalCharacteristic(this.actor, charKey) }) : null;
+    const targetLost = lostBy ? lostBy.winner === "mine" : !outcome.success;
     if (targetLost && onFailItemUuid) {
       const applied = await applyOnTargetFailConditions(onFailItemUuid, effectActor);
       if (applied.length) {
@@ -3522,6 +3610,9 @@ export class WarhammerCharacterSheet
             : a.resisted ? esc(a.note) : `Иммунитет — <b>${esc(a.label)}</b> не наложено`
         ).join("<br/>")}</div>`;
       }
+      // «Хвост» силы по проигравшему (Хор Хворей, Дар Хаоса, Самовозгорание, Безумие).
+      const { psyResistLost } = await import("../combat/psy-tails-cast.mjs");
+      onFailNote += await psyResistLost(effectActor, onFailItemUuid, lostBy ? lostBy.margin : outcome.deg, opposedRequest?.initiatorSide);
     }
     const modStr   = modifier !== 0 ? ` ${modifier >= 0 ? "+" : ""}${modifier}` : "";
     // Подпись характеристики в шапке: если игрок переключил «Бросок с:»,
@@ -3552,6 +3643,7 @@ export class WarhammerCharacterSheet
         outcome.unnaturalLine,
         ...awarenessDeg.lines.map(l => `<div class="roll-threshold">${esc(l)}</div>`),
         outcome.personalAdaptationLine,
+        logisSpend ? `<div class="roll-threshold">🧮 Логарифм Определённости: автоуспех, 3×${logisSpend} ЛД = ${3 * logisSpend} Успех.; цели ${logisMod} на Избегания и встречные.</div>` : "",
         assistCount ? `<div class="roll-threshold">🤝 Ассистенты: <b>${assistCount}</b> (+${assistThresholdBonus(assistCount)} к порогу${(outcome.success && effectiveAssistCount === assistCount) ? `, +${assistCount} к степени` : ""})</div>` : ""
       ],
       rerollNote, critLine: outcome.critLine + masteryAssistCrit, outcome: outcomeHtml,
@@ -3559,7 +3651,9 @@ export class WarhammerCharacterSheet
         // Провал → Очко Бесчестия → Успех на 1 Успех (Змеиный Язык и т.п.,
         // rules/infamy-fail-success.mjs) — кнопка только у Черт, покрывающих
         // ЭТОТ тест; на успехе пусто.
-        infamyFailSuccessButtonsHtml(effectActor, { skill: skillKey ?? undefined, char: charKey, success: outcome.success, testLabel: label })]
+        infamyFailSuccessButtonsHtml(effectActor, { skill: skillKey ?? undefined, char: charKey, success: outcome.success, testLabel: label }),
+        // Ас Оператор: −A.b Провалов на тесте Вождения за Очко Бесчестия.
+        aceOperatorSkillButtonHtml(effectActor, { skill: skillKey ?? "", group: rollContext?.group ?? "", success: outcome.success, deg, label })]
     }, {
       rolls: [roll],
       // Что за тест и чем кончился — меню Очков на карточке (hooks.mjs)
@@ -3572,6 +3666,8 @@ export class WarhammerCharacterSheet
         // хуже +0, уже набранные Успехи) и За Гранью Человека (Характеристика).
         char: charKey, mod: baseEff - target, deg
       },
+      // Объект теста для чудес Логис (combat/logis-phase2.mjs); Расширенный тест меток не тратит.
+      logisTarget, ...(extended ? { [LOGIS_CARD_SKIP]: true } : {}),
       // Откат последствий провала (Шок Инфернальной Воли, Ступор Гипно-Шрамов): если провал позже засчитают
       // успехом — переброс за Очко, «+10», Бесчестие, Хирургия Легиона, Мастерство, — hooks.mjs снимает их
       // (rules/fail-undo.mjs, task-e30b).
@@ -3586,13 +3682,15 @@ export class WarhammerCharacterSheet
     // Предусмотрительность (rules/situational.mjs::foresightBonus): +10 уходит в
     // СЛЕДУЮЩИЙ тест I и тратится им, каким бы он ни вышел.
     if (String(charKey ?? "").toLowerCase() === "int") await clearForesight(this.actor);
+    // Предатель (apps/talent-actions.mjs): +20/+10 уходит в следующий тест Inf.
+    if (String(charKey ?? "").toLowerCase() === "inf") await clearBetrayerBonus(this.actor);
 
     if (opposedOpponent) {
       await this._sendOpposedRequest(opposedOpponent, {
         label, safe: finalOpposed?.safe, testKind: opponentSide.testKind,
         skillKey: opponentSide.skillKey, charKey: opponentSide.charKey, initiatorCharKey: charKey,
         hideCharSelect: opponentSide.paired ? true : hideCharSelect,
-        baseEff, rv, outcome
+        baseEff, rv, outcome, logisMod
       });
     }
     await this._maybePostOpposedComparison(opposedRequest, { label, baseEff, rv, outcome, skillKey, charKey });
@@ -3610,7 +3708,8 @@ export class WarhammerCharacterSheet
     // Ноосферному Сканированию (module/sheets/tabs/tech.mjs::rollTechScan) —
     // единственному текущему потребителю, который должен узнать про Успех,
     // чтобы отметить персистентное засечение Незримых атак.
-    return { success: outcome.success, deg };
+    // rv/threshold — Пси-чутьё сохраняет бросок для засечения манифестаций (rules/unseen-attack.mjs).
+    return { success: outcome.success, deg, rv, threshold: outcome.eff };
   }
 
   // -- Бросок навыка ---------------------------------------------------------

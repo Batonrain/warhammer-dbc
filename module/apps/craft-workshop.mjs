@@ -36,6 +36,7 @@ import { criticalOutcome } from "../rules/roll-outcome.mjs";
 import { resolveTest } from "../rules/resolve-test.mjs";
 import { mechatendrilCraftBonus, craftShiftHours, CRAFT_SHIFT_HOURS } from "../rules/mechadendrites.mjs";
 import { maxHands } from "../rules/hands.mjs";
+import { craftAssistantCap } from "../rules/archmagos-talents.mjs";
 import { hasSlowShiftTalent, cyberpreacherApplies, cogitorResearchShift, effectiveDiceMode, slowShiftBonus, polymathBonus, polymathCrit, researchBonus, darkMuseAssistBonus, haemonculusLabBonus,
          monotonyPenalty, fabricatorToolMod, masterEngineseerBonus, masterEngineseerAutoEligible,
          masterEngineseerAutoSuccesses, masterEngineseerNoParts, hasMasterEngineseer, destroyedWeaponsOf,
@@ -641,7 +642,12 @@ export class CraftWorkshop extends HandlebarsApplicationMixin(ApplicationV2) {
     // именованного ассистента с Тёмной Музой: тот даёт +30 (Мастерская —
     // всегда тест Крафта/Исследования, книжное «в тесте крафта») ВМЕСТО
     // обычных +10 за себя, остальные ассистенты (если есть) — как обычно.
-    const assist = Math.max(0, Number(proj.assistants || 0));
+    // Предел ассистентов (586-aeef, стр. 25/147): 2, Доктрина Императив — 4 с
+    // машинным ассистентом. ГМ может разрешить больше («по решению ГМа») — у него не режется.
+    const assistCap = craftAssistantCap(crafter, assistantActor);
+    const assistWanted = Math.max(0, Number(proj.assistants || 0));
+    const assist = game.user?.isGM ? assistWanted : Math.min(assistWanted, assistCap);
+    if (assist < assistWanted) ui.notifications?.warn(`Ассистентов не больше ${assistCap}: засчитано ${assist} из ${assistWanted}.`);
     const darkMuseBonus = assist > 0 ? darkMuseAssistBonus(assistantActor) : 0;
     const assistBonus = darkMuseBonus > 0 ? Math.max(0, assist - 1) * 10 + darkMuseBonus : assist * 10;
     // Медленная Смена (Талант, wdbc-u0by): +30 при выбранной галочке — тот

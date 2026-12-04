@@ -16,7 +16,11 @@
     "active": false,
     "description": "<p>Мемовирус распространяется между ученых, савантов и исследователей как в Империуме, так и среди сил Хаоса, как мощный усилитель памяти и обучаемости.</p>",
     "notes": "",
-    "bookSource": "DoomBC — Основная книга, VIII. ПРОЧЕЕ («Болезни» стр. 472)"
+    "bookSource": "DoomBC — Основная книга, VIII. ПРОЧЕЕ («Болезни» стр. 472)",
+    "recallAuto": true,
+    "curiosityMod": -20,
+    "socialPerWeek": 5,
+    "socialMax": 20
   },
   "_id": "Al39b0YgVSG3BX94",
   "effects": [],

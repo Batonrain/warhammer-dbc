@@ -12,13 +12,15 @@
 //    Смесь утоляет зависимость получателя как полноценная доза.
 //  - Antivenom / Противоядие: 3 дозы Детокса + 1 ОБ + Scholastic Lore
 //    (Chymistry)(I)+0 — Успехи доз против известного яда (образец яда — предмет
-//    на листе медика). Инъекция гасит действие этого яда и даёт иммунитет к нему
+//    на листе медика; неизвестный — полным действием обследовать поражённого,
+//    Medicae(P)−20, и яд остаётся известным: флаг antivenomKnown). Инъекция гасит действие этого яда и даёт иммунитет к нему
 //    на 24 часа (флаг получателя; applyDrug отказывает яду).
 //  - Deep Detox / Глубокая Детоксикация: 2 Детокса + 1 Стимм, Trade(Chymist)+0 —
 //    доза против определённого наркотика. Введённая страдающему от пост-эффекта —
 //    снимает его и Оглушает на 1d5+1−Успехи минут.
 //  - Placebo / Плацебо: комбинированный Deceive(I)+0 и Medicae(I)−10 — цель
-//    не получает штрафа Усталости Успехи Раундов (раз за сцену на цель).
+//    не получает штрафа Усталости, урона в Характеристики и уже полученных
+//    Критических Эффектов Успехи Раундов (раз за сцену на цель).
 //  - Triage / Триаж: потолок пациентов на уходе 10×I.b — счётчик на карточке.
 //
 //  Заготовки медика — флаг MEDIC_STOCK_FLAG: { cook: {drug: n}, antivenom:
@@ -31,6 +33,7 @@ const NS = "warhammer-dbc";
 export const MEDIC_STOCK_FLAG = "medicStock";
 export const PLACEBO_FLAG = "placebo";
 export const ANTIVENOM_FLAG = "antivenomImmunity";
+export const ANTIVENOM_KNOWN_FLAG = "antivenomKnown";
 export const PLACEBO_SCENE_FLAG = "placeboUsedScene";
 export const ANTIVENOM_SECONDS = 24 * 3600;
 export const SECONDS_PER_ROUND = 6;
@@ -101,6 +104,23 @@ export function placeboActive(actor, { now = 0, combat = null } = {}) {
   if (f.combatId) return !!combat && combat.id === f.combatId && Number(combat.round) <= Number(f.round);
   const until = Number(f.until);
   return Number.isFinite(until) && until > Number(now);
+}
+
+/** Плацебо на акторе сейчас — по времени мира и текущему бою (для расчёта листа). */
+export function placeboNow(actor) {
+  return placeboActive(actor, { now: globalThis.game?.time?.worldTime ?? 0, combat: globalThis.game?.combat ?? null });
+}
+
+/** Яды, против которых медик может делать противоядие: образцы на листе и обследованные раньше. */
+export function knownPoisons(actor) {
+  const names = new Set([...(actor?.items ?? [])].filter(i => i.type === "drug" && i.system?.drugCategory === "poison").map(i => i.name));
+  for (const n of Array.isArray(flagOf(actor, ANTIVENOM_KNOWN_FLAG)) ? flagOf(actor, ANTIVENOM_KNOWN_FLAG) : []) names.add(n);
+  return [...names];
+}
+
+/** Действующие на существе яды (предмет-яд с включённым действием). */
+export function activePoisons(actor) {
+  return [...new Set([...(actor?.items ?? [])].filter(i => i.type === "drug" && i.system?.drugCategory === "poison" && i.system?.activeEffect?.isActive).map(i => i.name))];
 }
 
 /** Запись Плацебо на Успехи Раундов: в бою — до Раунда текущий+N−1, вне боя — по времени. */

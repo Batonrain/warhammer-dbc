@@ -43,7 +43,8 @@
 //
 //  Хвосты Пустоты, ещё не сделанные (task-1452): вместилища демонов
 //  (демоническое оружие/скакуны/одержимые), невидимость ауры для демонов в
-//  Истинной Форме, запрет лечить раны касания сверхъестественным.
+//  Истинной Форме. Раны касания не лечатся сверхъестественным — PARIAH_SCAR_FLAG
+//  ниже (597-r3).
 // ════════════════════════════════════════════════════════════════════════════
 
 import { hasRuleFlag } from "./flags.mjs";
@@ -318,4 +319,83 @@ export function pariahTouchOutcome(target) {
     return { kind: "psyker", formula: String(pr) };
   }
   return { kind: "human", testMod: -10 };
+}
+
+/* ── Раны касания Парии не лечатся сверхъестественным (597-r3) ─────────────
+ * «Эти Раны нельзя залечить психосилами, демоническими дарами, ритуалами или
+ * чародейскими эликсирами». У Ран нет происхождения, поэтому касание копит
+ * отдельный счётчик — флаг актора pariahScar: сколько из НЕДОСТАЮЩИХ сейчас
+ * Ран нанесено касанием. Сверхъестественное лечение (combat/heal-target.mjs,
+ * опция supernatural) восстанавливает только недостающее сверх счётчика;
+ * обычное лечение счётчик не трогает, пока Раны не поднимутся выше его
+ * (тогда счётчик ужимается до недостающих — preUpdateActor, warhammer-dbc.mjs):
+ * естественное лечение сперва затягивает «обычные» раны, раны касания — последними.
+ */
+export const PARIAH_SCAR_FLAG = "pariahScar";
+
+/** Недостающие Раны: до максимума (effectiveMax — Саркофаг) плюс Критические. */
+export function woundsMissing(system) {
+  const w = system?.wounds ?? {};
+  const max = Number(w.effectiveMax ?? w.max) || 0;
+  return Math.max(0, max - (Number(w.value) || 0)) + Math.max(0, Number(w.critical) || 0);
+}
+
+/**
+ * Счётчик после касания: прибавляется реально потерянный запас здоровья
+ * (Раны + Критические; Аблатив и Божественная Защита урон гасят).
+ * @param {number} scar прежний счётчик
+ * @param {{currentWounds:number, currentCritical:number, newWounds:number, newCritical:number}} loss итог applyWoundLoss
+ */
+export function pariahScarAfterTouch(scar, loss) {
+  const before = (Number(loss?.currentWounds) || 0) - (Number(loss?.currentCritical) || 0);
+  const after = (Number(loss?.newWounds) || 0) - (Number(loss?.newCritical) || 0);
+  return Math.max(0, Number(scar) || 0) + Math.max(0, before - after);
+}
+
+/**
+ * Ужать счётчик после правки Ран (любой писатель — preUpdateActor): не больше
+ * недостающих. null — менять не нужно.
+ * @param {object} system Раны ДО правки
+ * @param {{value?:number, critical?:number}} next новые значения из update (что есть)
+ */
+export function pariahScarAfterWoundsChange(system, scar, next) {
+  const s = Number(scar) || 0;
+  if (s <= 0) return null;
+  const w = system?.wounds ?? {};
+  const merged = { wounds: { ...w,
+    value: next?.value ?? w.value, critical: next?.critical ?? w.critical } };
+  const clamped = pariahScarOf(s, woundsMissing(merged));
+  return clamped === s ? null : clamped;
+}
+
+/** Счётчик ран касания, не больше недостающих Ран. */
+export function pariahScarOf(scar, missing) {
+  return Math.max(0, Math.min(Number(scar) || 0, Math.max(0, Number(missing) || 0)));
+}
+
+/**
+ * Сколько из amount может вылечить сверхъестественное лечение.
+ * @returns {{allowed:number, blocked:number}}
+ */
+export function supernaturalHealAllowed(system, scar, amount) {
+  const want = Math.max(0, Number(amount) || 0);
+  const missing = woundsMissing(system);
+  const room = Math.max(0, missing - pariahScarOf(scar, missing));
+  const allowed = Math.min(want, room);
+  return { allowed, blocked: Math.max(0, Math.min(want, missing) - allowed) };
+}
+
+/**
+ * Смешанное лечение (окно Лечения с галочкой «Лечил своей силой»): natural —
+ * обычная часть (режим лечения), power — «Доп. Раны» от силы. Обычная часть
+ * лечит первой; сила — только недостающее сверх ран касания.
+ * @returns {{heal:number, blocked:number}}
+ */
+export function mixedHealAllowed(system, scar, natural, power) {
+  const nat = Math.max(0, Number(natural) || 0);
+  const pow = Math.max(0, Number(power) || 0);
+  const left = Math.max(0, woundsMissing(system) - nat);
+  const room = Math.max(0, left - pariahScarOf(scar, left));
+  const ok = Math.min(pow, room);
+  return { heal: nat + ok, blocked: Math.max(0, Math.min(pow, left) - ok) };
 }

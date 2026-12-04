@@ -21,7 +21,7 @@
 
 import { applyCharDamage } from "./char-damage.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
-import { CHARACTERISTICS } from "../constants/characteristics.mjs";
+import { CHARACTERISTICS, charBookAbbr } from "../constants/characteristics.mjs";
 import { DISORDER_LIBRARY } from "../constants/fear-tables.mjs";
 import { esc } from "../helpers/utils.mjs";
 import {
@@ -226,7 +226,7 @@ async function withdrawalClockBody(actor, { from, to }) {
         const roll = await new Roll(dmg.formula).evaluate();
         rolls.push(roll);
         const res = await applyCharDamage(actor, dmg.stat, Math.max(0, roll.total), { at: b.at });
-        const abbr = CHARACTERISTICS[dmg.stat]?.abbr ?? dmg.stat.toUpperCase();
+        const abbr = charBookAbbr(dmg.stat);
         lines.push(`В начале периода: ${dmg.formula} = ${roll.total} → урон в ${abbr} −${res.applied}${res.decay ? ` (с Генетическим Угасанием)` : ""}.`);
         if (res.died) break;
       }

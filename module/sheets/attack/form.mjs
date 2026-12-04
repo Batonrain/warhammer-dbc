@@ -85,7 +85,10 @@ export function readAttackForm(form, ammoConds) {
   const rerollEl = el(".rule-reroll-opt:checked");
   const rerollIdx = parseInt(rerollEl?.dataset?.idx ?? "-1");
   const namedReroll = rerollIdx >= 0
-    ? { mode: rerollEl.dataset.mode, rolls: parseInt(rerollEl.dataset.rolls) || 2 }
+    // Подпись нужна дублям Ветерана (rules/veteran-doubles.mjs) — без неё
+    // Лорд Жнец/Убийца Чемпионов не узнавали свой бросок (QA 04.12).
+    ? { mode: rerollEl.dataset.mode, rolls: parseInt(rerollEl.dataset.rolls) || 2,
+        label: rerollEl.parentElement?.textContent?.trim() || "Переброс" }
     : null;
   const diceChoice = el(".dice-mode-opt:checked")?.value ?? "normal";
 
@@ -161,6 +164,8 @@ export function readAttackForm(form, ammoConds) {
     // (−10 к штрафу Избирательной атаки) считается в thresholdParts живьём
     // по f.maneuverKey/f.aimVal, здесь только читается сырой чекбокс.
     rapierIgnoreRng: el("#atk-rapier-ignore-rng")?.checked || false,
+    // Обход щита цели (стр. 240, attack-dialog.mjs::shieldBypassHtml): "dome" | "penetrating" | "".
+    shieldBypass: el("#atk-bypass-dome")?.checked ? "dome" : (el("#atk-bypass-pen")?.checked ? "penetrating" : ""),
     // Сабля, Верховая Атака (core.json, «Типы Рукопашного Оружия») — галочка
     // видна только этому подтипу и только верхом (attack-dialog.mjs::
     // sabreSecondAttackHtml); отменяет +20 Базы в thresholdParts живьём.
@@ -201,12 +206,16 @@ export function readAttackForm(form, ammoConds) {
     // Атака Ненависти (Кхорн, корбук 438): отметка «до теста» — на броске
     // тратит Очко Бесчестия и засчитывает WS/BS с 1 Успехом.
     hateAttack: on("#atk-hate"),
+    // Усиление за Очки Бесчестия (core-10 п.3): сколько Очков, +10 каждое; списание — при броске.
+    infamyBoost: Math.max(0, parseInt(el("#infamy-boost")?.value) || 0),
     shortRange: on("#atk-shortrange"),
     // Карабин (wdbc-z56a): нужен на исполнении броска, чтобы дать цели +10
     // вместо +30 на Уклонение — см. #atk-melee-shot в specificMods выше.
     meleeShot:  on("#atk-melee-shot"),
     // Выстрел в упор (строка «Дистанция в упор») и Выпуск Батареи (rules/batpack-dump.mjs).
     pointBlank: on("#atk-point-blank"),
+    // Отмеченная полоса дистанции (Короткая/Дальняя/…) — урон модов по дистанции (И-2).
+    rangeBand: form.querySelector?.("input.atk-mod-cb[data-band]:checked")?.dataset?.band ?? "",
     batpackDump: on("#atk-batpack"),
     // Скрытая атака (стр. 12, wdbc-x1nz.2.29): «Избегание невозможно от
     // атаки, о которой цель не знает» — см. #atk-mod-hidden в commonMods выше.

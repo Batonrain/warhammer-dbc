@@ -5,7 +5,7 @@
   "folder": "g467KnrAg04523vx",
   "system": {
     "description": "",
-    "notes": "Механизировано (core-6 6a): пока сила поддерживается — Таланты Unarmed Warrior и Unarmed Master (выдаются и снимаются сами). Не автоматизировано: +PR Dmg и +½PR (окр.▲) Pen безоружных атак, снижение AP брони цели на ½PR (окр.▲), двойной урон по камню и рокриту — учитывает игрок.",
+    "notes": "Механизировано: пока сила поддерживается — Таланты Unarmed Warrior и Unarmed Master; безоружные атаки +PR Dmg, +½PR (окр.▲) Pen и Corrosive (½PR) — сами в карточке удара. Не автоматизировано: двойной урон по камню и рокриту — учитывает игрок.",
     "cost": 200,
     "discipline": "biomancy",
     "subtype": "Пугномантия",
@@ -39,12 +39,18 @@
       "sizeMod": 0,
       "grantedTraits": "",
       "weaponBuff": {
-        "enabled": false,
-        "scope": "equipped",
-        "damageMod": 0,
-        "penMod": 0,
+        "enabled": true,
+        "scope": "unarmed",
+        "damageMod": "PR",
+        "penMod": "½PR",
         "rangeMod": 0,
-        "addProps": []
+        "balanceMod": 0,
+        "addProps": [
+          {
+            "key": "corrosive",
+            "rating": "½PR"
+          }
+        ]
       }
     },
     "bookSource": "DoomBC — Основная книга, ФУНДАМЕНТАЛЬНЫЕ ДИСЦИПЛИНЫ («Биомантия — Пугномантия» стр. 334)"

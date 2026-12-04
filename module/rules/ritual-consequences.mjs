@@ -92,13 +92,13 @@ export function cappedCorruptionGain(current, rolled, { cap = 0, eligibleMax = 0
 export function aversionFx(row) {
   switch (row?.key) {
     case "mockery":
-      return [{ kind: "cor", formula: "1d5", who: "self", source: "Отвращение Варпа: Насмешка" }];
+      return [{ kind: "cor", formula: "1d5", who: "self", source: "Отвращение Варпа: Насмешка", satSource: "aversion" }];
     case "smitten":
       return [
         { kind: "damage", formula: "2d10", who: "self", pen: 2, damageType: "energy", warp: true,
           ignoreShield: true, rollLocation: true, name: "Отвращение Варпа: Сражён",
           label: "2d10 E, Pen 2, Warp Weapon (без Избегания, сквозь силовые щиты)" },
-        { kind: "cor", formula: "1d10", who: "self", source: "Отвращение Варпа: Сражён" }
+        { kind: "cor", formula: "1d10", who: "self", source: "Отвращение Варпа: Сражён", satSource: "aversion" }
       ];
     default: return [];
   }

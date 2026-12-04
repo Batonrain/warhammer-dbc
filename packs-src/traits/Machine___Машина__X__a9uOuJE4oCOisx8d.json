@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
   "system": {
     "description": "Тело состоит из машин, а не из мягкой плоти. Не нуждается в воздухе, воде и еде; иммунен к эффектам вакуума, удушья, экстремальной температуры, болезней и ядов (а также стимуляторов и лекарств). Лишён естественной регенерации: восстанавливает потерянные Раны только через ремонт, не через лечение и отдых. Получает +X AP на всех участках тела — складывается с носимой бронёй (и не игнорируется уроном от Горения), но не с AP от Natural Armour. Получает особую уязвимость к эффектам Haywire. Ремонт требует ½ смены работы и теста Tech-Use+30 (легко ранен) / +10 (тяжело) / +0 (критически), восстанавливая Успехи Ран; вживление бионики/кибернетики — через Tech-Use вместо Medicae, +20 к тесту, без времени на восстановление после операции.",
-    "notes": "Было без удушья/экстр. температуры/иммунитета к стимуляторам, с ошибочным «не нуждается в сне» (нет в книге) и без ремонта/Haywire/бионики-через-Tech-Use — дополнено по книге (сверка гл.3 Трейтов). AP уже автоматизирован (armorBonus.* в effects выше). НЕ автоматизированы: особая уязвимость к Haywire, запрет естественного лечения/требование ремонта, тесты и бонусы ремонта/вживления бионики.",
+    "notes": "Было без удушья/экстр. температуры/иммунитета к стимуляторам, с ошибочным «не нуждается в сне» (нет в книге) и без ремонта/Haywire/бионики-через-Tech-Use — дополнено по книге (сверка гл.3 Трейтов). AP уже автоматизирован (armorBonus.* в effects выше). Иммунитет к ядам — группа Конструктора (poison.immune: Toxic и яды-препараты не действуют + Отравление не накладывается); оружие-обходчик Daemonic (Sanctified/Force/Warp) его НЕ обходит — это иммунитет другого Трейта (возврат QA 01.12). Иммунитеты тела — группа Конструктора: болезни (новая болезнь на лист не ложится; уже идущая — например Вирус Облитератора, который сам выдаёт Машину, — продолжает течение), вакуум, удушье, экстремальная температура, стимуляторы и лекарства (препараты «Медицина» и «Наркотики» не действуют, доза тратится). НЕ автоматизированы: особая уязвимость к Haywire, запрет естественного лечения/требование ремонта, тесты и бонусы ремонта/вживления бионики.",
     "benefit": "+X AP (не Natural Armour, работает и против Горения); иммунитеты машины (вакуум/удушье/темп./болезни/яды/стимуляторы); уязвим к Haywire; лечится только ремонтом (Tech-Use).",
     "source": "конструкт/имплант",
     "hasRating": true,
@@ -116,7 +116,196 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "mechanics": [
+        {
+          "id": "mchGrpPoison7Lq2",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "mchPoisonImm4Rd9",
+              "kind": "capability",
+              "group": null,
+              "capabilityKey": "poison.immune",
+              "label": "Машина: иммунитет к ядам — Toxic и яды не действуют",
+              "code": "",
+              "when": {
+                "negate": false,
+                "conditions": []
+              }
+            },
+            {
+              "id": "mchPoisonedIm8Vt",
+              "kind": "condition",
+              "group": null,
+              "corruptionValue": "1",
+              "woundsValue": "1",
+              "cohesionRole": "any",
+              "cohesionValue": "1",
+              "charKey": "s",
+              "field": "total",
+              "op": "add",
+              "value": 1,
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "specialization": "",
+              "minionGroup": "",
+              "minionTier": "",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "specChoiceKeys": [],
+              "specChoiceCount": 1,
+              "rank": "untrained",
+              "weightScope": "all",
+              "weightMode": "kg",
+              "weightValue": 1,
+              "movementTarget": "spd",
+              "movementValue": 1,
+              "armourLocation": "body",
+              "armourValue": 1,
+              "ignoreTerrainProps": [],
+              "rerollScope": "all",
+              "rerollChar": "ag",
+              "rerollMode": "keepBest",
+              "modScope": "all",
+              "modValueMode": "flat",
+              "modCharBonus": "inf",
+              "rerollWho": "self",
+              "capabilityKey": "",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "capabilityMode": "flag",
+              "capabilityAptScope": "skill",
+              "capabilityAptMatch": "",
+              "capabilityAptAlign": "ally",
+              "fatigueAction": "threshold",
+              "fatigueThresholdChar": "t",
+              "equipMode": "direct",
+              "equipQty": 1,
+              "equipSourceUuid": "",
+              "equipSourceName": "",
+              "equipSourceImg": "",
+              "equipCategoryPack": "weapons",
+              "equipWeaponType": "",
+              "equipWeaponProp": "",
+              "equipArmorType": "",
+              "equipMaxAvailability": 5,
+              "equipQuality": "common",
+              "equipTalentTier": "",
+              "equipMaxPsyRating": "",
+              "equipImplantCategory": "",
+              "equipPrRequiredDelta": 0,
+              "equipBudgetMode": "count",
+              "equipBudgetValue": 1,
+              "loyaltyMinionType": "",
+              "loyaltyOp": "add",
+              "loyaltyValue": 1,
+              "auraRadius": "1",
+              "auraAffects": "allies",
+              "auraIncludesSelf": false,
+              "auraImmuneTraits": "",
+              "weaponPropAction": "add",
+              "weaponPropKey": "",
+              "weaponPropLabel": "",
+              "weaponPropHasRating": false,
+              "weaponPropHasRating2": false,
+              "weaponPropValue": "1",
+              "weaponPropValue2": "0",
+              "weaponPropNewKey": "",
+              "weaponPropNewLabel": "",
+              "weaponPropNewHasRating": false,
+              "weaponPropNewHasRating2": false,
+              "weaponPropNewValue": "1",
+              "weaponPropNewValue2": "0",
+              "label": "Машина: иммунитет к ядам — Отравление не накладывается",
+              "code": "",
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 0,
+              "when": {
+                "negate": false,
+                "conditions": []
+              },
+              "condKey": "poisoned",
+              "condMode": "immunity",
+              "condLevel": "1",
+              "condMitigate": "ignore",
+              "condDurationValue": "1",
+              "condDurationUnit": ""
+            }
+          ]
+        },
+        {
+          "id": "mchGrpBody5Kx8Wq",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "mchDiseaseImm2Pa",
+              "kind": "capability",
+              "group": null,
+              "capabilityKey": "immunity.disease",
+              "label": "Машина: иммунитет к болезням — болезнь не ложится",
+              "code": "",
+              "when": {
+                "negate": false,
+                "conditions": []
+              }
+            },
+            {
+              "id": "mchVacuumImm6Rb",
+              "kind": "capability",
+              "group": null,
+              "capabilityKey": "env.vacuumImmune",
+              "label": "Машина: иммунитет к вакууму",
+              "code": "",
+              "when": {
+                "negate": false,
+                "conditions": []
+              }
+            },
+            {
+              "id": "mchNoBreathIm3Tc",
+              "kind": "capability",
+              "group": null,
+              "capabilityKey": "env.noBreath",
+              "label": "Машина: не дышит — удушье не действует",
+              "code": "",
+              "when": {
+                "negate": false,
+                "conditions": []
+              }
+            },
+            {
+              "id": "mchTempImm9Hd4Ld",
+              "kind": "capability",
+              "group": null,
+              "capabilityKey": "env.temperatureImmune",
+              "label": "Машина: иммунитет к экстремальной температуре",
+              "code": "",
+              "when": {
+                "negate": false,
+                "conditions": []
+              }
+            },
+            {
+              "id": "mchDrugImm7Wn1Fe",
+              "kind": "capability",
+              "group": null,
+              "capabilityKey": "immunity.stimulantsMedicine",
+              "label": "Машина: стимуляторы и лекарства не действуют",
+              "code": "",
+              "when": {
+                "negate": false,
+                "conditions": []
+              }
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

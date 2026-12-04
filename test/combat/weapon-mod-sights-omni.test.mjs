@@ -184,3 +184,20 @@ describe("заметки модов не врут о том, чего нет", (
     expect(packDoc("weapon-mods", "Motion Predictor").system.notes).not.toMatch(/НЕ реализована/);
   });
 });
+
+// Корвидари (боеприпас, core стр. 171): «удваивает бонусы от лазерного прицела и … для очередей».
+describe("Корвидари: двойной бонус лазерного прицела и очереди", () => {
+  const korvidari = () => owned(packDoc("ammunition", "Korvidari"), "k1");
+  const loadedRifle = () => ({ ...rifle(), system: { ...rifle().system, loadedAmmoId: "k1" } });
+  it("одиночный +20, очереди +20", () => {
+    const fx = getModEffects(actorWith([modOn("Laser Sight"), korvidari()]), loadedRifle());
+    expect(fx.rofSingleAttackMod).toBe(20);
+    expect(fx.rofSemiAttackMod).toBe(20);
+    expect(fx.rofFullAttackMod).toBe(20);
+  });
+  it("без лазерного прицела — ничего", () => {
+    const fx = getModEffects(actorWith([korvidari()]), loadedRifle());
+    expect(fx.rofSingleAttackMod).toBe(0);
+    expect(fx.rofSemiAttackMod).toBe(0);
+  });
+});

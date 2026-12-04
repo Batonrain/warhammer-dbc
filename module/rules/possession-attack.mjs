@@ -42,15 +42,18 @@ export const POSSESSION_BAR_SECONDS = 24 * 3600;
  * «ничью» по Пределу. У Одержимости это спасение у АТАКУЮЩЕГО отнято —
  * демон, проигравший воле смертного, проигрывает честно. Жертве с Unnatural W
  * общее правило по-прежнему помогает (книга исключает только атакующего).
+ * autoWin — жертва применила Психический Обвал: «автоматически победить в текущем
+ * встречном тесте». Отрыв книга не назвала — собственные Успехи жертвы, минимум 1.
  * @returns {{tally:number, delta:number, outcome:"possessed"|"repelled"|"continue"}}
  */
-export function possessionStep(tally, mine, theirs) {
+export function possessionStep(tally, mine, theirs, { autoWin = false } = {}) {
   let res = resolveOpposed(mine, theirs);
   if (res.unnaturalTieBreak && mine?.unnatural && !theirs?.unnatural) {
     res = resolveOpposed({ ...mine, unnatural: false }, theirs);
   }
   const { winner, margin } = res;
-  const delta = winner === "mine" ? margin : winner === "theirs" ? -margin : 0;
+  const delta = autoWin && winner !== "theirs" ? -Math.max(1, theirs?.success ? Number(theirs.deg) || 0 : 0)
+    : winner === "mine" ? margin : winner === "theirs" ? -margin : 0;
   const next = (Number(tally) || 0) + delta;
   const outcome = next >= POSSESSION_GOAL ? "possessed" : next <= -POSSESSION_GOAL ? "repelled" : "continue";
   return { tally: next, delta, outcome };

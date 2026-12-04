@@ -57,6 +57,25 @@
       </div>
     </div>
 
+    {{!-- Логис-Данные (core стр. 386, макет «ЛД на выделенной цели»): только пока
+          Логис Ввод в Процессах. Контекст — Код (sheet-helpers: logisShow,
+          logisTarget {name, n, cap, pips?} | null, logisTotal); кнопка Фокуса —
+          .tech-logis-focus-btn → combat/logis-data.mjs::logisFocus(actor). --}}
+    {{#if logisShow}}
+    <div class="tech-logis-row" title="Логис-Данные: +1 на видимого врага в начале Хода (раз в Раунд), потолок по уровню Logic. Сгорают, когда Логис Ввод выходит из Процессов.">
+      <span class="tl-lbl">🧮 ЛД:</span>
+      {{#if logisTarget}}
+      <span class="tl-target">{{logisTarget.name}}</span>
+      {{#if logisTarget.pips}}<span class="tl-pips">{{#each logisTarget.pips as |p|}}<i class="tl-pip {{#if p.on}}on{{/if}}"></i>{{/each}}</span>{{/if}}
+      <b class="tl-count">{{logisTarget.n}}{{#if logisTarget.cap}} / {{logisTarget.cap}}{{/if}}</b>
+      <button type="button" class="tech-logis-focus-btn" title="Свободное действие, 1 ⚙: тест Logic(I)+0 по выделенной цели, +1 ЛД за 1-й, 4-й, 7-й и 10-й Успехи">🎯 Фокус (1 ⚙)</button>
+      {{else}}
+      <span class="tl-none">выделите цель (Т)</span>
+      {{/if}}
+      <span class="tl-total">всего целей с ЛД: <b>{{logisTotal}}</b></span>
+    </div>
+    {{/if}}
+
   </div>
 
   {{!-- ── ЭНЕРГОСИСТЕМЫ И ФОКУСЫ (импланты Кибернетики Механикум) ───────────── --}}
@@ -149,6 +168,9 @@
         <div class="noosphere-action"><span class="noosphere-name">{{a.label}}</span> <span class="noosphere-desc">{{a.desc}}</span></div>
         {{/each}}
         <button type="button" class="tech-scan-btn" title="Ноосферное Сканирование (Tech-Use+0)"><span class="tech-ab-ico">⊹</span>Сканирование (Tech-Use)</button>
+        {{#if canInfosight}}
+        <button type="button" class="sight-toggle-btn" data-sight="info" title="Инфозрение: включить/выключить зелёную маску — видны «конструкты кода» подключённых и машины. Видно только вам."><span class="tech-ab-ico">👁</span>Инфозрение</button>
+        {{/if}}
       </div>
       {{#if infoguardItems.length}}
       <div class="infoguard-list">

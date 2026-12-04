@@ -461,7 +461,7 @@ describe("Парирование: Отбить Выстрел", () => {
   it("с Талантом и мечом Баланса 1: граната парируется, степени снимают попадания (не «одно»)", async () => {
     const grenade = projectile({ weaponClass: "thrown", weaponType: "grenade" }, "Item.g");
     wire(grenade);
-    captured.dice = [5];
+    captured.dice = [5, 4];
     await _performParry(hero([sword(), talent(DEFLECT)]), { extraMod: 0, attackerUuid: shooter.uuid, isMelee: false, attackerWeaponUuid: grenade.uuid, hitsCount: 3 });
     const html = captured.chat.at(-1).content;
     expect(html).toContain("Парирование успешно");
@@ -472,9 +472,10 @@ describe("Парирование: Отбить Выстрел", () => {
   it("5+ Успехов на гранате — «отбить обратно»", async () => {
     const grenade = projectile({ weaponClass: "thrown", weaponType: "grenade" }, "Item.g");
     wire(grenade);
-    captured.dice = [1];
+    captured.dice = [1, 4];
     await _performParry(hero([sword(), talent(DEFLECT)]), { extraMod: 0, attackerUuid: shooter.uuid, isMelee: false, attackerWeaponUuid: grenade.uuid });
-    expect(captured.chat.at(-1).content).toContain("обратно в противника");
+    expect(captured.chat.at(-1).content).toContain("граната летит обратно");
+    expect(captured.chat.at(-1).content).toContain("Граната обратно: 9");
   });
 
   it("лазерная винтовка — не подходит, остаётся отказ", async () => {

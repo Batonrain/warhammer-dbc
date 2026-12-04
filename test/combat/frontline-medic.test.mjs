@@ -118,3 +118,38 @@ describe("useFrontlineMedic", () => {
     expect(captured.warnings.join("\n")).toContain("Выделите союзника");
   });
 });
+
+import { piercedKeys } from "../../module/combat/frontline-medic.mjs";
+describe("Фронтовой Медик и Проникающее (596-r14)", () => {
+  it("застрявший снаряд — опция снятия с Нартецием", () => {
+    const p = { system: { conditions: {}, piercingWounds: { leftLeg: 1, body: 0 } } };
+    expect(piercedKeys(p)).toEqual(["leftLeg"]);
+  });
+});
+describe("Фронтовой Медик: опция при одном снаряде в ране", () => {
+  it("без Калечения, но с Проникающим — опция «crippling» с подписью про снаряд", () => {
+    const medic = makeActor("Медик", { items: [TALENT, NARTHECIUM] });
+    const p = makeActor("Раненый");
+    p.system.piercingWounds = { body: 1 };
+    const opt = frontlineMedicOptions(medic, p).find(o => o.value === "crippling");
+    expect(opt?.label).toMatch(/Проникающее/);
+  });
+});
+
+describe("Фронтовой Медик: Быстрые Стежки платятся один раз", () => {
+  it("2 ОД уходят на Фронтового Медика, сама Первая Помощь идёт без доплаты", async () => {
+    const stitch = { type: "talent", name: "Fast Stitches", system: { key: "fastStitches" } };
+    const medic = makeActor("Медик", { items: [TALENT, NARTHECIUM, stitch] });
+    medic.type = "character"; medic.system.actionPoints = { value: 2, max: 2 };
+    medic.system.skills = { medicae: { total: 60 } };
+    const p = makeActor("Раненый");
+    p.system.wounds = { value: 5, max: 12, critical: 0 };
+    globalThis.game.combat = { started: true };
+    globalThis.game.user = { targets: new Set([{ actor: p }]) };
+    captured.nextRoll = 20;
+    try { await useFrontlineMedic(medic); } finally { globalThis.game.combat = undefined; }
+    expect(captured.warnings.join("\n")).not.toContain("ОД не хватает");
+    expect(medic.system.actionPoints.value).toBe(0);
+    expect(p.system.wounds.firstAidUsed).toBe(true);
+  });
+});

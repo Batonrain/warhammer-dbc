@@ -7,6 +7,7 @@
 
 import { esc } from "../helpers/utils.mjs";
 import { CHARACTERISTICS } from "../constants/characteristics.mjs";
+import { SKILLS_DEF } from "../constants/skills.mjs";
 import { warpGiftedRating, warpGiftedPowers, warpGiftedCastOpts, warpGiftedAllowed,
          WARP_GIFTED_MAX_POWER_PR, WARP_GIFTED_CAST_CHARS } from "../rules/warp-gifted.mjs";
 
@@ -28,12 +29,14 @@ export async function useWarpGifted(actor) {
   }
   const powerOpts = powers.map((p, i) => `<option value="${esc(p.id)}"${i === 0 ? " selected" : ""}>${esc(p.name)}</option>`).join("");
   const charOpts = WARP_GIFTED_CAST_CHARS.map(k =>
-    `<option value="${k}"${k === "wp" ? " selected" : ""}>${esc(CHARACTERISTICS[k]?.label ?? k)}${k === "wp" ? " (по книге)" : ""}</option>`).join("");
+    `<option value="${k}"${k === "wp" ? " selected" : ""}>${esc(CHARACTERISTICS[k]?.label ?? k)}${k === "wp" ? " (по книге)" : ""}</option>`).join("")
+    + Object.entries(SKILLS_DEF).filter(([k]) => (actor.system?.skills?.[k]?.rank ?? "untrained") !== "untrained")
+      .map(([k, d]) => `<option value="skill:${k}">Навык: ${esc(d.label ?? k)}</option>`).join("");
   const picked = await foundry.applications.api.DialogV2.wait({
     window: { title: "Одарённый Варпом" },
     content: `<p>Психотест: Характеристика + ${5 * x}, PR ${x}, без Феноменов.</p>
       <div class="form-group"><label>Психосила</label><select name="power">${powerOpts}</select></div>
-      <div class="form-group"><label title="По книге — W; другую, если она лучше подходит, назначает ГМ">Характеристика теста</label><select name="castChar">${charOpts}</select></div>`,
+      <div class="form-group"><label title="По книге — W; другую Характеристику или Навык, если лучше подходит, назначает ГМ">Чем тест</label><select name="castChar">${charOpts}</select></div>`,
     buttons: [
       { action: "ok", label: "Манифестировать", default: true,
         callback: (event, button) => {

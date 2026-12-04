@@ -24,6 +24,9 @@ function L(num, name, o) {
     // Имена Навыков и Талантов — как в библиотеках (англ. часть достаточно).
     // «группа:Имя» в talents означает всю группу талантов целиком.
     cult:     o.cult     || null,
+    // Что из Культуры считает система сверх машинных списков (core-11 п.4,
+    // rules/legion-culture.mjs): eliteDiscount, grantTraits, charGrant, reroll.
+    cultureFx: o.cultureFx || null,
     chapters: o.chapters || [] };
 }
 // Дочерний орден/банда. C(id, name, {geneseed, culture, curse, effects})
@@ -35,7 +38,8 @@ function C(id, name, o) {
     curseChoices: o.curseChoices || null,
     effects:  o.effects  || null,
     rad:      o.rad      || null,   // см. L(): свои отличия ордена поверх легиона
-    cult:     o.cult     || null };
+    cult:     o.cult     || null,
+    cultureFx: o.cultureFx || null };   // см. L(); у ордена со своей Культурой — своё
 }
 
 export const LEGIONS = [
@@ -88,6 +92,7 @@ export const LEGIONS = [
   L("III", "Дети Императора", {
     geneseed: "Оссмодула — деликатные кости лица. Ухо Лимана — +20 к слуху. Оккулоб — 30% фиолетовая радужка. Меланохром — 60% кремово-белые волосы.",
     culture: "«Совершенство» — продвижение Навыка +20→+30 и Талант Mastery дружественны. Linguistics (Chemosan) и бесплатное продвижение стартового Навыка до +20. Звуковое оружие −1 Редкости; «Шумовой Десантник» −500 XP.",
+    cultureFx: { eliteDiscount: { name: "Noise Marine", amount: 500 } },
     curse: "«Отмеченный» — Слаанеш считает вас своей собственностью; чемпионы/демоны охотятся. Защищает только заступничество другого Бога.",
     chapters: [
       C("consortium", "Консорциум", {
@@ -404,6 +409,9 @@ export const LEGIONS = [
   L("XII", "Пожиратели Миров", {
     geneseed: "Каталептический Узел — +30 против ментальных расстройств от регулярного дружеского общения. Гвозди Мясника подавляют эффект.",
     culture: "«Красные Пески» — Frenzy, Fire in Blood, Hatred (любые три). Трейт Butcher’s Nails «Берсерка Кхорна» и −500 XP к этому Архетипу.",
+    // Книга: «Дает Трейт Butcher’s Nails Элитного Архетипа «Берсерк Кхорна» и
+    // –500 XP к стоимости этого Элитного Архетипа» (стр. 495).
+    cultureFx: { eliteDiscount: { name: "Khorne Berzerker", amount: 500 }, grantTraits: ["Butcher's Nails"] },
     curse: "«Отмеченный» — Кхорн считает вас своей собственностью. Банды XII легиона почти не разошлись культурно — отдельных орденов нет." }),
 
   L("XIII", "Ультрамарины", {
@@ -533,11 +541,15 @@ export const LEGIONS = [
   L("XIV", "Гвардия Смерти", {
     geneseed: "Оолитическая Почка — +20 против болезней и ядов.",
     culture: "«Тактика Истощения» — Sound Constitution ×4 и продвижение Т до +10. Элитный Архетип «Чумной Десантник» без требований, −500 XP.",
+    // Книга: «продвижение Т до +10. Позволяет брать Элитный Архетип «Чумной
+    // Десантник», даже при недостаточных требованиях и дает –500 XP».
+    cultureFx: { eliteDiscount: { name: "Plague Marine", amount: 500, bypassReq: true }, charGrant: { t: "average" } },
     curse: "«Отмеченный» — без Покровительства Нургла бросаете на заражение обычными болезнями; провал → 1d100, на 7 (1–7 если сверхъестественная) — Чума Разрушения.",
     chapters: [
       C("apostlescontagion", "Апостолы Заражения", {
         geneseed: "Как у Гвардии Смерти.",
         culture: "«Пастыри Мёртвых» — Sound Constitution ×2, продвижение Т до +5, Medicae+10 (или +10 к нему), Surgical Precision. «Чумной Десантник» без требований, −500 XP. Особый штамм Чумы Неверия (не действует на десантников; зомби подчиняются только Апостолам).",
+        cultureFx: { eliteDiscount: { name: "Plague Marine", amount: 500, bypassReq: true }, charGrant: { t: "simple" } },
         curse: "«Отмеченный» — как у Гвардии Смерти." ,
         cult: { friendlySkills: [], friendlyTalents: [],
                 hostileSkills: [], hostileTalents: [],
@@ -545,6 +557,7 @@ export const LEGIONS = [
       C("harbingers", "Предвестники", {
         geneseed: "Как у Гвардии Смерти.",
         culture: "«Чумной Флот» — Sound Constitution ×2, продвижение Т до +5, Trade (Voidfarer)+10, Hunker Down. «Чумной Десантник» без требований, −500 XP.",
+        cultureFx: { eliteDiscount: { name: "Plague Marine", amount: 500, bypassReq: true }, charGrant: { t: "simple" } },
         curse: "«Отмеченный» — как у Гвардии Смерти." ,
         cult: { friendlySkills: [], friendlyTalents: [],
                 hostileSkills: [], hostileTalents: [],
@@ -660,6 +673,9 @@ export const LEGIONS = [
     // Мукраноид +1 защиты от радиации — и у орденов: Чёрные Драконы повторяют строку
     // («ещё +20 против жара, +1 защиты от радиации…»), Штормовые Великаны — «Как у Саламандр».
     rad: { mucranoidProtect: 1 },
+    // Книга (стр. 489): «Бископея – … дают +10 S и Т, но –10 A»,
+    // «Каталептический Узел – замедленная реакция дает –2 к Инициативе» (core-11 п.4.6).
+    effects: { charValueBonuses: [{ stat: "s", value: 10 }, { stat: "t", value: 10 }, { stat: "ag", value: -10 }], initMod: -2 },
     geneseed: "Бископея — +10 S/Т, −10 A, +30% веса. Каталептический Узел — −2 Инициатива. Оккулоб — тепловидение. Меланохром — угольно-чёрная кожа, нужны добавки в диету. Мукраноид — +20 против жара, +1 от радиации, +4 поглощения E(Fl).",
     culture: "«Кредо Прометея» — группа «Огнемётчик» дружественна, «Скорость» враждебна. Linguistics (Nocturnal), Trade (Armourer, Weaponsmith)+10, Hatred (Eldar). +Качество старта/реквизиции ×3 (броня/оружие); 3 модификации R3−; полный набор систем силовой брони.",
     curse: "«Милосердие» — видя убийство/пытку небойцов, W+30 или обязан вмешаться; самому убить/пытать таких — W−30. Не реагирует на насилие против ксеносов/аблюдей/Астартес/мутантов." ,
@@ -844,7 +860,7 @@ const CULT = {
   VIII: { fS:["Interrogate","Intimidate","Stealth"], hT:["группа:Смелость"] },
   IX:   { fS:["Operate (Aeronautica)"], gT:["Frenzy","Battle Rage"] },
   X:    { fS:["Tech-Use"] },
-  XII:  { gT:["Frenzy","Fire in Blood"] },
+  XII:  { gT:["Frenzy","Fire in Blood","Hatred (любые 3)"] },
   XIII: { gS:["Common Lore (War)+10","Scholastic Lore (Tactica Imperialis)+10","Forbidden Lore (Codex Astartes)+10","Linguistics (High Gothic)"] },
   XIV:  { gT:["Sound Constitution","Sound Constitution","Sound Constitution","Sound Constitution"] },
   XV:   { gS:["Common Lore (Chaos)+10","Common Lore (Imperium)+10","Scholastic Lore (Legend)+10",

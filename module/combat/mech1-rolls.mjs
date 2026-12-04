@@ -11,11 +11,13 @@ import { esc, _degWord } from "../helpers/utils.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
-import { SKILLS_DEF } from "../constants/skills.mjs";
-import { findGroupEntry } from "../constants/skill-specializations.mjs";
+import { SKILLS_DEF, GROUP_SKILLS_DEF } from "../constants/skills.mjs";
+import { findGroupEntry, specChar } from "../constants/skill-specializations.mjs";
 import { CHARACTERISTICS } from "../constants/characteristics.mjs";
 
 const num = v => Number(v) || 0;
+/** Описание навыка: групповой — из GROUP_SKILLS_DEF (в SKILLS_DEF групп нет — Гравишют брал Int вместо Ag, возврат QA #24). */
+const defOf = (skill, group) => (group ? GROUP_SKILLS_DEF[group] : SKILLS_DEF[skill]) ?? {};
 const charTotal = (actor, key) => num(actor?.system?.characteristics?.[key]?.total);
 
 /**
@@ -25,9 +27,8 @@ const charTotal = (actor, key) => num(actor?.system?.characteristics?.[key]?.tot
  * @param {{skill?:string, group?:string, specialty?:string, char?:string}} o
  */
 export function skillTotalWith(actor, { skill = "", group = "", specialty = "", char = "" } = {}) {
-  const key = group || skill;
-  const def = SKILLS_DEF[key] ?? {};
-  const own = def.char ?? "int";
+  const def = defOf(skill, group);
+  const own = (group ? specChar(group, specialty, def.char) : def.char) ?? "int";
   let total;
   if (group) {
     const entry = findGroupEntry(actor, group, specialty);
@@ -44,9 +45,9 @@ export function skillTotalWith(actor, { skill = "", group = "", specialty = "", 
 /** «Stealth(P)+0», «Medicae−30». */
 export function skillTestLabel({ skill = "", group = "", specialty = "", char = "", mod = 0 } = {}) {
   const key = group || skill;
-  const en = SKILLS_DEF[key]?.en ?? key;
+  const en = defOf(skill, group).en ?? key;
   const spec = specialty ? ` (${specialty})` : "";
-  const own = SKILLS_DEF[key]?.char;
+  const own = group ? specChar(group, specialty, defOf(skill, group).char) : defOf(skill, group).char;
   const swap = char && char !== own ? `(${CHARACTERISTICS[char]?.abbr ?? char})` : "";
   const m = num(mod);
   return `${en}${spec}${swap}${m < 0 ? "−" : "+"}${Math.abs(m)}`;
@@ -64,7 +65,7 @@ export async function rollMech1Test(actor, { title = "Тест", icon = "⚙️"
     return null;
   }
   const key = group || skill;
-  const rm = collectTestMods(actor, { kind: "skill", ...(group ? { group, specialty } : { skill }), char: char || SKILLS_DEF[key]?.char });
+  const rm = collectTestMods(actor, { kind: "skill", ...(group ? { group, specialty } : { skill }), char: char || (group ? specChar(group, specialty, defOf(skill, group).char) : defOf(skill, group).char) });
   const extra = extraMods.reduce((s, m) => s + num(m.value), 0);
   const threshold = base + num(mod) + rm.total + extra;
   const roll = await new Roll("1d100").evaluate();

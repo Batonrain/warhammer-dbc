@@ -16,7 +16,6 @@ import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mj
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { isCapabilityAvailable, markCapabilityUsed } from "../rules/cooldown.mjs";
 import { runCardOnce } from "./card-once.mjs";
-import { computeWoundHealing } from "../sheets/tabs/wounds.mjs";
 import { fatigueChangeFields, announceFatigueChange } from "../sheets/tabs/conditions.mjs";
 import {
   VAMPIRE_HEAL_FORMULA, VAMPIRE_USAGE_KEY, vampireDrug, vampireOffered, vampireWhy
@@ -104,8 +103,10 @@ export async function handleVampireClick(message, btn) {
       } else {
         const heal = await new Roll(VAMPIRE_HEAL_FORMULA).evaluate();
         rolls.push(heal);
-        await actor.update(computeWoundHealing(actor.system, heal.total));
-        lines.push(`<div class="roll-threshold">${rollIcon("heart", "#ff8a8a")}Лечение: <b>${VAMPIRE_HEAL_FORMULA}</b> = <b>${heal.total}</b> Ран.</div>`);
+        // Лечение силой: Раны касания Парии оно не трогает (597-r3).
+        const { healActor } = await import("./heal-target.mjs");
+        const res = await healActor(actor, heal.total, { healer: actor, supernatural: true });
+        lines.push(`<div class="roll-threshold">${rollIcon("heart", "#ff8a8a")}Лечение: <b>${VAMPIRE_HEAL_FORMULA}</b> = <b>${heal.total}</b> Ран.${res.pariahNote ? ` ${res.pariahNote}` : ""}</div>`);
       }
       lines.push(`<div class="roll-threshold" style="font-size:0.85em;">Считается применением наркотика: доза записана в недельный счётчик (Зависимость 6 | W+0 | 6 дней).</div>`);
     }

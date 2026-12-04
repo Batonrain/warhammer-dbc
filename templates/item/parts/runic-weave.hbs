@@ -81,6 +81,15 @@
     </select>
   </div>
   {{/if}}
+  {{#if runicWeaveVisibility}}
+  <div class="weapon-row">
+    <label class="drug-fx-cb-label" title="Core стр. 433: защита работает, только пока никто не видит вязь обычным зрением.">
+      <input type="checkbox" name="system.exposed" {{#if system.exposed}}checked{{/if}}/>
+      Вязь на виду
+    </label>
+    <span class="wprop-hint">(кто-то видит её глазами — защита не работает)</span>
+  </div>
+  {{/if}}
   {{#if runeOwner}}
   <div class="weapon-row">
     <label class="wr-label" title="Чья личная руна вписана в вязь: этот псайкер получает +15 к психотесту силы, если её единственная цель — носитель вязи.">Руна псайкера</label>
@@ -96,6 +105,8 @@
   <div class="wprop-hint">
     {{#if runicWeaveOverridden}}
     ⚠ Перекрыта другой вязью на этом же предмете, что ближе к телу — не действует. На предмете может быть не более двух вязей (одна изнутри, одна снаружи); работает только ближайшая к телу.
+    {{else if (and runicWeaveVisibility system.exposed)}}
+    <span class="runic-weave-exposed-warn">⚠ Вязь на виду — не действует. Скройте её, чтобы защита вернулась.</span>
     {{else}}
     ✓ Действует, пока носитель надет.
     {{/if}}
@@ -123,6 +134,16 @@
     <label class="wr-label">UUID предмета</label>
     <input type="text" value="{{runicWeaveUuid}}" class="wr-input-md" readonly onclick="this.select()"/>
   </div>
+  {{#if runicWeaveVisibility}}
+  <div class="weapon-row">
+    <label class="drug-fx-cb-label" title="Core стр. 433: защита работает, только пока никто не видит вязь обычным зрением.">
+      <input type="checkbox" name="system.exposed" {{#if system.exposed}}checked{{/if}}/>
+      Вязь на виду
+    </label>
+    <span class="wprop-hint">(кто-то видит её глазами — защита не работает)</span>
+  </div>
+  {{#if system.exposed}}<div class="wprop-hint"><span class="runic-weave-exposed-warn">⚠ Вязь на виду — не действует. Скройте её, чтобы защита вернулась.</span></div>{{/if}}
+  {{/if}}
   {{/if}}
 </div>
 

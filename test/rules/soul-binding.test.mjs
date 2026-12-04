@@ -17,6 +17,8 @@ describe("встречный тест Связывания", () => {
   });
   it("предмет-ритуал узнаётся по имени", () => {
     expect(isSoulBindingRitual({ name: "Rite of Soul Binding / Ритуал Связывания Души" })).toBe(true);
+    // Имя как в паке (дефис, «Душ») — QA 30.11: кнопка «Связать души» не появлялась.
+    expect(isSoulBindingRitual({ name: "Rite of Soul-Binding / Ритуал Связывания Душ" })).toBe(true);
     expect(isSoulBindingRitual({ name: "Rite of Audacity" })).toBe(false);
   });
   it("кнопка карточки несёт Успехи ритуала", () => {

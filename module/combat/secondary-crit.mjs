@@ -15,6 +15,10 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { getCriticalEffect } from "../../critical-tables.mjs";
+import { isItemActive } from "../apps/effects.mjs";
+import { hasStuffOfNightmares } from "../rules/stuff-of-nightmares.mjs";
+import { diseaseUnbreakable, BONE_BREAK_RE, BONE_BREAK_PILLS } from "../rules/disease-escalation.mjs";
+import { critPenaltyButtonsHtml } from "./crit-penalties.mjs";
 import { parseCritEffectPills, critPillsHtml, deathButtonHtml, dropButtonHtml, shockDeathButtonHtml } from "./crit-effect-parser.mjs";
 import { critTalentsHtml } from "./crit-talents.mjs";
 import { sweetSufferingHtml } from "./sweet-suffering.mjs";
@@ -50,14 +54,21 @@ export async function secondaryCritHtml(actor, { gotCritical, newCritical } = {}
       scheduleCastOutOfDeathRegen(globalThis.game?.time?.worldTime ?? 0));
   }
   const side = LOCATION_TO_SIDE[hitLocation] || "";
-  const pills = critEffect ? parseCritEffectPills(critEffect) : [];
+  // Существо из Кошмаров: «игнорирует Критические Эффекты, кроме смерти» (core-12-m п.9).
+  // Трескающиеся Кости (1–2 провала): перелом не действует.
+  const bones = !!critEffect && BONE_BREAK_RE.test(critEffect) && diseaseUnbreakable(actor.items, isItemActive);
+  const son = !!critEffect && hasStuffOfNightmares(actor, isItemActive);
+  const pills = critEffect && !son ? parseCritEffectPills(critEffect).filter(p => !(bones && BONE_BREAK_PILLS.has(p.key))) : [];
   return `<div class="dmg-critical-block">
     <b>Критический урон</b> · отрицательные раны: <b>${newCritical}</b> · ${hitLocation}
     ${critEffect ? `<div class="roll-crit-effect">${critEffect}</div>` : ""}
+    ${son ? `<div class="roll-threshold">👁 Существо из Кошмаров: Критический Эффект игнорируется (кроме смерти).</div>` : ""}
+    ${bones && !son ? `<div class="roll-threshold">🦴 Трескающиеся Кости: кости не ломаются — перелом и его последствия (бесполезная конечность, штрафы «пока перелом не вылечен») не действуют, остальное — действует.</div>` : ""}
     ${critPillsHtml(pills, actor.uuid, 0, { side })}
-    ${critEffect ? critCharDamageHtml(critEffect, actor.uuid) : ""}
-    ${critEffect ? dropButtonHtml(critEffect, actor.uuid, side) : ""}
-    ${critEffect ? sweetSufferingHtml(actor, { pills, hasCharDamage: /урона\s+в\s+[A-Za-z]/u.test(critEffect),
+    ${critEffect && !son ? critCharDamageHtml(critEffect, actor.uuid) : ""}
+    ${critEffect && !son ? dropButtonHtml(critEffect, actor.uuid, side) : ""}
+    ${critEffect && !son && !bones ? critPenaltyButtonsHtml(critEffect, actor.uuid, side, { secondary: true }) : ""}
+    ${critEffect && !son ? sweetSufferingHtml(actor, { pills, hasCharDamage: /урона\s+в\s+[A-Za-z]/u.test(critEffect),
         hasDrop: !!dropButtonHtml(critEffect, actor.uuid, side) }) : ""}
     ${critEffect ? deathButtonHtml(critEffect, actor.uuid, "") : ""}
     ${critEffect ? shockDeathButtonHtml(critEffect, actor.uuid, { blocked: hasRuleFlag(actor, CAST_OUT_OF_DEATH_CAPABILITY) }) : ""}

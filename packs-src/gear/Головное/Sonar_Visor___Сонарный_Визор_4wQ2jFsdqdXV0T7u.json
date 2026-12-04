@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Эхолокатор с выводом на широкоугловой визор. Является визором.",
-    "notes": "Не смоделировано: выдаёт Трейт Sonar Sense — вне схемы testMod.",
+    "notes": "Надет — Трейт Sonar Sense (снят — Трейта нет). «Без кругового обзора» и Poor.Q −10 Stealth — за столом.",
     "quantity": 1,
     "weight": 0.6,
     "availability": 2,
@@ -38,7 +38,29 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "c24wQ2jFsdgrp",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "c24wQ2jFsdt0",
+              "group": null,
+              "label": "",
+              "kind": "trait",
+              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.QfdIdyz1vl8P4tDU",
+              "sourceName": "Sonar Sense / Сонарное Чувство",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+              "rating": "",
+              "sourceHasRating": false
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

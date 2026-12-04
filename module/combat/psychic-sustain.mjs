@@ -139,9 +139,22 @@ export function overstretchedTriggered(actor) {
   return (Number(raw) || 0) < 0 && sustainedPowers(actor).length > 0;
 }
 
-/** Встало ли в этой правке Оглушение (Ступор — нет). */
-export function stunDropTriggered(changes) {
-  return changes?.system?.conditions?.stunned === true;
+export const TWINS_KEY = "runicWeave.twins";
+
+/**
+ * Встало ли в этой правке Оглушение (Ступор — нет). Вязь «Близнецы» (стр. 433,
+ * 9-core): «Оглушается только на один Раунд — не развеивает силы Медитации» —
+ * тогда срыв только если Раундов больше одного (или срок продлили).
+ * @param {object} changes  правка актора
+ * @param {{actor?:object, twins?:boolean}} [o]  актор после правки; есть ли действующие Близнецы
+ */
+export function stunDropTriggered(changes, { actor = null, twins = false } = {}) {
+  const c = changes?.system?.conditions ?? {};
+  if (!twins) return c.stunned === true;
+  if (c.stunned !== true && c.stunnedRounds === undefined) return false;
+  const cur = actor?.system?.conditions ?? {};
+  if (!(c.stunned ?? cur.stunned)) return false;
+  return (Number(c.stunnedRounds ?? cur.stunnedRounds) || 0) !== 1;
 }
 
 async function dropWithCard(actor, items, title, text) {
@@ -178,6 +191,33 @@ export async function dropSustainOnOverstretch(actor) {
 export async function dropMeditationOnStun(actor) {
   const items = sustainedPowers(actor).filter(i => i.getFlag?.(NS, MEDITATION_SUSTAIN_FLAG));
   return dropWithCard(actor, items, "Медитация прервана", "Оглушение");
+}
+
+// ── Плеть Подчинения (стр. 341, пачка Ж): «до развеивания, Оглушения или потери
+// сознания колдуна» — срок силы (метка psyTimed) снимается, когда колдун Оглушён
+// или без сознания. Сила не поддерживается — снимаем её срок, а не поддержание.
+export const LASH_DROP_NAMES = ["Lash of Submission"];
+
+/** Психосилы актора со сроком, которые гаснут от Оглушения/потери сознания колдуна. */
+export function lashPowersToDrop(actor) {
+  return [...(actor?.items ?? [])].filter(i => i?.type === "psychicPower" && i.flags?.[NS]?.[PSY_TIMED_FLAG]
+    && LASH_DROP_NAMES.some(n => itemHasName(i, n)));
+}
+
+/** Колдун Оглушён или потерял сознание — Плеть отпускает жертву. */
+export async function dropLashOnIncapacity(actor) {
+  const names = [];
+  for (const item of lashPowersToDrop(actor)) {
+    await item.unsetFlag(NS, PSY_TIMED_FLAG);
+    await syncItemEffectsDisabled(item);
+    names.push(item.name);
+  }
+  if (!names.length) return names;
+  const { postTestCard } = await import("../helpers/test-card.mjs");
+  const { esc } = await import("../helpers/utils.mjs");
+  await postTestCard(actor, { icon: "🌀", title: `Контроль прерван — ${esc(actor.name)}`,
+    lines: [`<div class="roll-threshold">Оглушение или потеря сознания: ${names.map(esc).join(", ")} больше не держит жертву.</div>`] }, { sound: false });
+  return names;
 }
 
 // ── Одноимённые силы на одной цели не складываются (книга стр. 289, core-5 п.7д) ──
@@ -232,7 +272,10 @@ export async function dropSustainOutOfRange(casterActor, resolveTarget, measure)
     if (!uuid) continue;
     const target = await resolveTarget(uuid);
     if (!target || target === casterActor) continue;
-    if (sustainOutOfRange(p, measure(casterActor, target))) out.push(p);
+    if (!sustainOutOfRange(p, measure(casterActor, target))) continue;
+    out.push(p);
+    // Порабощение: цель, покинувшая дальность, входит в Ступор на 1 Раунд.
+    await (await import("./actor-control-cast.mjs")).enthrallLostRange(p, target);
   }
   return dropWithCard(casterActor, out, "Цель вне дальности", "Цель покинула дальность поддержания");
 }
@@ -241,7 +284,8 @@ export async function dropSustainOutOfRange(casterActor, resolveTarget, measure)
 
 /** Снять истёкшие сроки психосил актора и погасить их эффекты. ctx — { worldTime, combat }. */
 export async function clearExpiredPsyTimed(actor, ctx) {
-  const items = [...(actor?.items ?? [])].filter(i => i?.type === "psychicPower"
+  // Техночудо со сроком без Процесса (пачка Ж) носит ту же метку.
+  const items = [...(actor?.items ?? [])].filter(i => (i?.type === "psychicPower" || i?.type === "techPower")
     && i.flags?.[NS]?.[PSY_TIMED_FLAG] && !psyTimedActive(i, ctx));
   const names = [];
   for (const item of items) {
@@ -252,7 +296,7 @@ export async function clearExpiredPsyTimed(actor, ctx) {
   if (!names.length) return names;
   const { postTestCard } = await import("../helpers/test-card.mjs");
   const { esc } = await import("../helpers/utils.mjs");
-  await postTestCard(actor, { icon: "⌛", title: `Срок психосилы истёк — ${esc(actor.name)}`,
+  await postTestCard(actor, { icon: "⌛", title: `Срок силы истёк — ${esc(actor.name)}`,
     lines: [`<div class="roll-threshold">Эффект закончился: ${names.map(esc).join(", ")}.</div>`] }, { sound: false });
   return names;
 }

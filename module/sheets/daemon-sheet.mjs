@@ -6,6 +6,7 @@
 import { WarhammerCharacterSheet, onSkillRoll, onPanelCollapse } from "./actor-sheet.mjs";
 import { resolveTest } from "../rules/resolve-test.mjs";
 import { resolveKindOutcome } from "../rules/kind-outcome.mjs";
+import { cardFailUndo } from "../rules/fail-undo.mjs";
 import { testKindHtml, readTestKind, wireTestKindLive, rollD100WithReroll } from "../rules/test-kind-widget.mjs";
 import { DEMON_ALLEGIANCES, DEMON_RANKS, DEMON_FORMS, DEMON_WEAPON_PROPS, DEMON_KEY_TRAITS,
          allegianceMeta, formDuration } from "../constants/demon-mechanics.mjs";
@@ -260,7 +261,7 @@ export class WarhammerDaemonSheet extends WarhammerCharacterSheet {
         ? `<span class="roll-success">Удержался — ${deg} ст.</span>`
         : `<span class="roll-failure">Дестабилизация — ${deg} ст.: варп-урон / изгнание в Варп (по решению ГМа).</span>`,
       sections: [outcome.extendedLine, outcome.opposedLine]
-    }, { rolls: [roll] });
+    }, { rolls: [roll], ...(outcome.failUndo ? { flags: { "warhammer-dbc": { failUndo: cardFailUndo(this.actor, outcome.failUndo) } } } : {}) });
   }
 
   /**
@@ -357,7 +358,7 @@ export class WarhammerDaemonSheet extends WarhammerCharacterSheet {
         ? `<span class="roll-success">Устоял — ${deg} ст.</span>`
         : `<span class="roll-failure">Провален — ${deg} ст.</span>`,
       sections: [outcome.extendedLine, outcome.opposedLine]
-    }, { rolls: [roll] });
+    }, { rolls: [roll], ...(outcome.failUndo ? { flags: { "warhammer-dbc": { failUndo: cardFailUndo(this.actor, outcome.failUndo) } } } : {}) });
   }
 
   // Генерация Бесчестия по формуле ранга.

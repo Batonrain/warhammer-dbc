@@ -870,12 +870,36 @@
    Галочка «прикрыта» живёт прямо в подписи локации, мелко: панель и так
    плотная, а отдельной колонки шести галочек она бы не выдержала. Ручное
    число AP — одной строкой под легендой, там же, где остальные подписи. */
-.armor-cover-cb {
-  width: 10px; height: 10px; margin: 0 0 0 3px; vertical-align: middle;
-  accent-color: var(--wh-accent, #7a2a2a); cursor: pointer;
+/* Макет UI 04.12 (task-1c72): галочки вынесены из подписей в строку
+   «Укрытие» кнопками частей тела; сама галочка спрятана, кнопкой служит label. */
+.armor-cover-chips { display: flex; flex-wrap: wrap; gap: 3px; }
+.armor-cover-chip {
+  display: inline-flex; align-items: center; padding: 0 6px; line-height: 1.5;
+  border: 1px solid var(--wh-border, #7a5c2e); border-radius: 2px;
+  cursor: pointer; user-select: none; opacity: 0.75;
 }
+.armor-cover-chip.on { opacity: 1; border-color: #c9a227; background: rgba(201,162,39,0.18); color: var(--wh-text, inherit); font-weight: bold; }
+.armor-cover-chip .armor-cover-cb { position: absolute; opacity: 0; width: 0; height: 0; margin: 0; pointer-events: none; }
+
+/* ── Схема тела: голова / рука-корпус-рука / ноги ── */
+.armor-figure { display: flex; flex-direction: column; align-items: center; gap: 5px; margin: 4px 0 6px; }
+.armor-fig-row { display: flex; justify-content: center; gap: 5px; }
+.armor-fig-cell {
+  position: relative; width: 96px; padding: 3px 3px 4px; text-align: center;
+  border: 1px solid var(--wh-border, #7a5c2e); border-radius: 3px;
+  background: rgba(0,0,0,0.06); cursor: default;
+}
+.armor-fig-cell.is-covered { border-color: #c9a227; box-shadow: inset 0 0 0 1px rgba(201,162,39,0.35); }
+.armor-fig-cover { position: absolute; top: 1px; right: 3px; font-size: 0.72em; }
+.armor-fig-name { font-size: 0.76em; color: var(--wh-text-mid); }
+.armor-fig-total { font-size: 1.45em; font-weight: bold; line-height: 1.1; color: var(--wh-text-dark, #1a1208); font-family: var(--wh-font-header, inherit); }
+.armor-fig-sum { font-size: 0.7em; line-height: 1.25; color: var(--wh-text-mid); white-space: normal; overflow-wrap: anywhere; }
+/* task-1c72: части подписи не рвутся внутри («броня 12»), но переносятся между собой; укрытие — всегда своей строкой, чтобы не вылезать из клетки */
+.armor-fig-sum .armor-ap-gear, .armor-fig-sum .armor-fig-part { white-space: nowrap; }
+.armor-fig-sum .armor-tb-val { font-size: 1em; }
+.armor-fig-cov { display: block; white-space: nowrap; color: #a07f10; font-weight: bold; }
 .armor-cover-row {
-  display: flex; align-items: center; gap: 6px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
   font-size: 0.78em; margin-top: 2px; padding: 2px 4px;
   color: var(--wh-text-mid);
 }

@@ -11,6 +11,7 @@ import { syncGrantedEquipment } from "../../apps/mechanics.mjs";
 import { on } from "../../helpers/utils.mjs";
 import { showDeathSaveDialog, doResurrect, _deathResolvedFields, DECEASED_AT_FLAG } from "./death.mjs";
 import { VITAL_TIME_FIELD } from "../../constants/vitals.mjs";
+import { releaseFatigueLockFields } from "../../rules/fatigue-locks.mjs";
 import { satisfyAddiction, setAddictionSubstance } from "../../rules/addiction.mjs";
 import { offerReaperAfterKill } from "../../combat/reaper-chain.mjs";
 import { offerTrophyAfterKill } from "../../combat/trophy-kill.mjs";
@@ -19,8 +20,10 @@ import { registerBloodFlameKill, LAST_DAMAGE_WEAPON_FLAG } from "../../combat/bl
 import { registerLegacyDreadfulKill } from "../../combat/legacy-weapon-kill-credit.mjs";
 import { registerVengeanceKill } from "../../combat/vengeance.mjs";
 import { registerKhorneKill } from "../../combat/khorne-berserker.mjs";
+import { registerSlaughterFedKill } from "../../combat/daemon-weapon-props.mjs";
 import { registerLegacySlaughterKill } from "../../rules/legacy-weapon.mjs";
 import { takeSerum, rollLifespan } from "../../combat/replicant.mjs";
+import { offerSuperiorMinionLoss } from "../../combat/superior-minion.mjs";
 
 /** Стадия Голода/Жажды/Сна — целое 0…3, за границы не выходит. */
 export async function setVital(actor, key, value) {
@@ -39,9 +42,16 @@ export async function adjustVital(actor, key, delta) {
  *  старой метке (vitalEffectiveStage в constants/vitals.mjs). */
 export async function satisfyVital(actor, key) {
   const field = VITAL_TIME_FIELD[key];
+  const now = game.time?.worldTime ?? 0;
   const update = { [`system.vitals.${key}`]: 0 };
-  if (field) update[`system.vitals.${field}`] = game.time?.worldTime ?? 0;
-  await actor.update(update);
+  if (field) update[`system.vitals.${field}`] = now;
+  // Замок Усталости этой потребности (core-11): «можно будет снять, только
+  // когда он основательно напьется/наестся» — напился, и Усталость стала
+  // обычной; запертый ею урон в Характеристики снова восстанавливается.
+  // Сон снимает свой замок целиком — выспался.
+  const { patch } = releaseFatigueLockFields(actor, key === "sleep" ? ["sleep", "sleepW"] : key, now);
+  if (key === "sleep") delete patch["system.fatigue.value"];
+  await actor.update({ ...update, ...patch });
 }
 
 /**
@@ -81,8 +91,14 @@ export async function setDeceased(actor, deceased) {
     if (Object.keys(clear).length) await actor.update(clear);
   }
   if (!deceased || was) return;
+  // Превосходящий Миньон (core-12-m п.7): «Потеря стоит Хозяину 1d5 Бесчестия».
+  await offerSuperiorMinionLoss(actor);
   const uuid = actor.getFlag("warhammer-dbc", LAST_DAMAGE_WEAPON_FLAG);
   const weapon = uuid ? await fromUuid(uuid).catch(() => null) : null;
+  // Болезни на смерти (combat/disease-course.mjs): восстание Зомби, Чумонос из
+  // Гнили Нургла, заражение/восстание убитого рукопашной носителя болезни.
+  try { await (await import("../../combat/disease-course.mjs")).diseaseOnDeath(actor, weapon); }
+  catch (err) { console.error("warhammer-dbc | болезни на смерти:", err); }
   if (weapon) {
     await registerBloodFlameKill(weapon);
     // Ужасающее, Оружие Наследия (wdbc-1rno.35, merciless 1-2, стр. 428) —
@@ -94,6 +110,8 @@ export async function setDeceased(actor, deceased) {
     await registerVengeanceKill(actor, weapon);
     // Кровавое Подношение и Подношение Черепов (Таланты Берсерка Кхорна, combat/khorne-berserker.mjs).
     await registerKhorneKill(actor, weapon);
+    // Питаемый Бойней (демоническое оружие Кхорна, 8-core п.3): владелец восстанавливает Раны или Усталость.
+    await registerSlaughterFedKill(actor, weapon);
     // Жнец (Талант «Рукопашных», combat/reaper-chain.mjs): смерть констатирована после удара Натиском — карточка с кнопкой.
     await offerReaperAfterKill(actor, weapon);
     // Трофей (Мастер Казней, combat/trophy-kill.mjs): убийца-носитель Очков Трофеев — карточка с кнопкой «Трофей», решает ГМ.

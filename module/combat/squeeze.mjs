@@ -64,9 +64,13 @@ function centerOf(x, y, widthCells, heightCells, gridSize) {
   return { x: x + (widthCells * gridSize) / 2, y: y + (heightCells * gridSize) / 2 };
 }
 
-// tokenId → { x, y, ts } — позиция ДО перемещения.
+// tokenId → { x, y, ts } — позиция ДО перемещения; запасной путь.
+// Основной (возврат QA 594-t7): позиция «до» едет в options ЭТОГО обновления
+// (options.whSqueezeFrom, тот же приём, что whFreeAttackPre у Свободной атаки) —
+// на медленном сервере между preUpdateToken и updateToken проходило ~9 с, и
+// запись по TTL 5 с успевала стереться, карточка не приходила.
 const _preMovePos = new Map();
-const PRE_MOVE_TTL_MS = 5000;
+const PRE_MOVE_TTL_MS = 60000;
 
 function pruneStalePreMovePos(now = Date.now()) {
   for (const [id, entry] of _preMovePos) if (now - entry.ts > PRE_MOVE_TTL_MS) _preMovePos.delete(id);
@@ -78,15 +82,20 @@ function movesPosition(changes) {
 }
 
 export function initSqueezeHooks() {
-  Hooks.on("preUpdateToken", (tokenDoc, changes) => {
+  Hooks.on("preUpdateToken", (tokenDoc, changes, options) => {
     pruneStalePreMovePos();
     if (!movesPosition(changes)) return;
     _preMovePos.set(tokenDoc.id, { x: tokenDoc.x, y: tokenDoc.y, ts: Date.now() });
+    // По id токена: групповое перемещение (Scene#moveTokens) идёт одним обновлением
+    // с общими options — у каждого токена своя позиция «до» (ревью 30.11).
+    if (options) options.whSqueezeFrom = { ...(options.whSqueezeFrom ?? {}), [tokenDoc.id]: { x: tokenDoc.x, y: tokenDoc.y } };
   });
 
   Hooks.on("updateToken", async (tokenDoc, changes, options, userId) => {
     pruneStalePreMovePos();
-    const before = _preMovePos.get(tokenDoc.id);
+    const own = options?.whSqueezeFrom?.[tokenDoc.id];
+    const before = (own && Number.isFinite(Number(own.x)) && Number.isFinite(Number(own.y)))
+      ? { x: Number(own.x), y: Number(own.y) } : _preMovePos.get(tokenDoc.id);
     _preMovePos.delete(tokenDoc.id);
     // Только клиент, вызвавший перемещение, репортит протискивание — тот же
     // приём, что free-attack.mjs (иначе карточка ушла бы с каждого клиента разом).

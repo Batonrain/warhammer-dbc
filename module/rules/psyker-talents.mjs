@@ -17,7 +17,10 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { itemHasName, hatredTargetsOf } from "./predicates.mjs";
+import { glimmerActive, GLIMMER_FLAG } from "./glimmerstone.mjs";
+import { markActive, WITCHBANE_FLAG } from "./ammo-hit.mjs";
 import { anyTargetMatches } from "./talent-targets.mjs";
+import { FULMINATION_FREE_FLAG, fulminationSustain } from "./psy-tails.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -121,12 +124,25 @@ export function resurgenceActive(actor, combatId = null) {
  *            canResurge:boolean}} canResurge — потолок можно поднять Возрождением
  *   за Очко Бесчестия (Талант есть, метки ещё нет, штраф реально есть).
  */
-export function manifestPrCeiling(actor, power, { combatId = null } = {}) {
+export function manifestPrCeiling(actor, power, { combatId = null, round = globalThis.game?.combat?.round ?? 0,
+  worldTime = globalThis.game?.time?.worldTime ?? 0 } = {}) {
+  const res = baseManifestCeiling(actor, power, { combatId, round, worldTime });
+  // Гроза Ведьм (rules/ammo-hit.mjs): mPR −1 на 1d10 Ходов — потолок манифестации ниже на 1.
+  if (!markActive(actor?.flags?.[NS]?.[WITCHBANE_FLAG], { combatId, round, worldTime })) return res;
+  return { ...res, max: Math.max(0, res.max - 1), normal: Math.max(0, res.normal - 1), witchbane: true };
+}
+
+function baseManifestCeiling(actor, power, { combatId, round, worldTime }) {
   const base = Math.max(0, Number(actor?.system?.psyker?.rating) || 0);
   const normal = Math.max(0, Number(actor?.system?.psyker?.currentRating) || 0);
   const penalty = base > normal;
+  // Облако Проблескамня (rules/glimmerstone.mjs): штрафы к PR от поддержания не действуют.
+  if (penalty && glimmerActive(actor?.flags?.[NS]?.[GLIMMER_FLAG], { combatId, round, worldTime })) return { max: base, normal, ignored: "glimmer", canResurge: false };
   if (penalty && unburdenedApplies(actor, power)) return { max: base, normal, ignored: "unburdened", canResurge: false };
   if (penalty && resurgenceActive(actor, combatId)) return { max: base, normal, ignored: "resurgence", canResurge: false };
+  // Электропоглощение (rules/psy-tails.mjs): поддержание Фульминации тPR не снижает.
+  const free = penalty && markActive(actor?.flags?.[NS]?.[FULMINATION_FREE_FLAG], { combatId, round, worldTime }) ? fulminationSustain(actor) : 0;
+  if (free) return { max: Math.min(base, normal + free), normal, ignored: "electrodrain", canResurge: false };
   return { max: normal, normal, ignored: "", canResurge: penalty && hasResurgence(actor) };
 }
 

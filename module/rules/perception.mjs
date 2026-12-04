@@ -134,8 +134,12 @@ export function sensesOf(actor) {
   let unnatural = unItem ? liveRating(actor, unItem) : 0;
   if (!unnatural && (unItem || hasRuleFlag(actor, "trait.unnaturalSenses") || manifestedGift(actor, "Варп-Зрение")))
     unnatural = Math.max(0, num(actor?.system?.characteristics?.per?.bonus)) || 1;
-  // Слепое Зрение: Unnatural Senses (P.b) без шлема.
-  if (blindsightActive(actor)) unnatural = Math.max(unnatural, num(actor?.system?.characteristics?.per?.bonus));
+  // Слепое Зрение (core стр. 64): Unnatural Senses (P.b) без шлема; «когда его глаза закрыты, или он как-то
+  // ослеплён, этот Трейт улучшается до Unnatural Senses (3×P.b)» — Ослеплён или закрыл глаза в вакууме.
+  if (blindsightActive(actor)) {
+    const eyesShut = isBlindedActor(actor) || !!actor?.flags?.["warhammer-dbc"]?.vacuumEyesClosed;
+    unnatural = Math.max(unnatural, num(actor?.system?.characteristics?.per?.bonus) * (eyesShut ? 3 : 1));
+  }
   const barrier = liveRating(actor, ratedItem(actor, BARRIER_NAMES));
   const c = actor?.system?.conditions ?? {};
   return {

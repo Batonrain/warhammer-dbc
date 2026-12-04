@@ -418,6 +418,20 @@ export const CONDITIONS = {
     body: `<path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"
            d="M8 1.8 3 3.6v4.2c0 3 2.1 5 5 6.4 2.9-1.4 5-3.4 5-6.4V3.6Z"/>`
   },
+  noosphereScan: {
+    label: "Ноосферное Сканирование", icon: "📡", color: "#78ffbe", mark: true,
+    desc: "Успешное Ноосферное Сканирование: персонаж засекает Техночудеса на местности (и может Избегать Незримых атак от них) до начала своего следующего Хода.",
+    body: `<path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"
+           d="M4.2 11.8a5.4 5.4 0 0 1 0-7.6M11.8 4.2a5.4 5.4 0 0 1 0 7.6M6.1 9.9a2.7 2.7 0 0 1 0-3.8M9.9 6.1a2.7 2.7 0 0 1 0 3.8"/>
+     <circle cx="8" cy="8" r="1.1" fill="currentColor"/>`
+  },
+  psySense: {
+    label: "Пси-чутьё активно", icon: "🔮", color: "#c58cff", mark: true,
+    desc: "Успешное Пси-чутьё: персонаж засекает манифестации психосил и иные проявления Варпа до начала своего следующего Хода.",
+    body: `<path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"
+           d="M1.8 8C3.4 5.2 5.6 3.8 8 3.8s4.6 1.4 6.2 4.2C12.6 10.8 10.4 12.2 8 12.2S3.4 10.8 1.8 8Z"/>
+     <circle cx="8" cy="8" r="2.2" fill="currentColor"/>`
+  },
   dreadWailFeared: {
     label: "Устрашён", icon: "😱", color: "#b48cff", mark: true,
     desc: "Грозный Вопль: Рейтинг Страха 2 до конца боя. Сам рейтинг даёт временный эффект на листе (system.fearRating, снимается с концом боя); метка лишь показывает значок.",
@@ -446,6 +460,19 @@ export const CONDITIONS = {
      <path fill="currentColor" d="M8 1.6a6.4 6.4 0 0 1 5.5 3.2l-3.1 1.8A2.8 2.8 0 0 0 8 5.2Z"/>
      <path fill="currentColor" d="M13.5 11.2A6.4 6.4 0 0 1 8 14.4v-3.6a2.8 2.8 0 0 0 2.4-1.4Z"/>
      <path fill="currentColor" d="M2.5 11.2A6.4 6.4 0 0 0 8 14.4v-3.6a2.8 2.8 0 0 1-2.4-1.4Z" transform="rotate(180 5.25 12.6)"/>`
+  },
+  controlled: {
+    label: "Под контролем", icon: "🎭", color: "#d38bff", mark: true,
+    desc: "Действиями персонажа распоряжается другой — чем и кто, в подсказке. Контролёр получает права на лист и токен, пока держится контроль; крестик снимает сам контроль.",
+    body: `<circle cx="8" cy="9.6" r="3.1" fill="none" stroke="currentColor" stroke-width="1.4"/>
+     <path fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" d="M2.4 2.4h11.2M4 2.4l2.2 4.6M8 2.4v4M12 2.4 9.8 7"/>`
+  },
+  controlling: {
+    label: "Контролирует", icon: "🕹️", color: "#b98bff", mark: true,
+    desc: "Персонаж держит под контролем других — кого и чем, в подсказке. Снимается вместе с контролем.",
+    body: `<path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M2.4 5.4h11.2M8 2.4v6"/>
+     <path fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" d="M3 5.6v3.6M13 5.6v3.6"/>
+     <circle cx="3" cy="11" r="1.6" fill="currentColor"/><circle cx="8" cy="11" r="1.6" fill="currentColor"/><circle cx="13" cy="11" r="1.6" fill="currentColor"/>`
   },
   // Бесполезные Конечности (wdbc-x1nz.2.99) — зеркала system.uselessLimbs
   // (rules/useless-limbs.mjs): какая именно рука/нога и что с лечением —

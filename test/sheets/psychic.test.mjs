@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, afterEach } from "vitest";
 import { captured, resetCaptured, fakeHtml, listenerHtml } from "../support/foundry-stub.mjs";
 import { setPsychicVessel } from "../../module/rules/psychic-vessel.mjs";
 import { registerRuleSource, clearRuleSources, getRuleSources } from "../../module/rules/sources.mjs";
@@ -641,11 +641,17 @@ describe("psychic manifestation", () => {
   // у которых Пробития вообще нет. module/sheets/sheet-helpers.mjs обязан сам
   // посчитать формулу в число тем же тПР, что и для превью Порога рядом.
   describe("список психосил на листе (buildGetData) — превью Пробития (wdbc-5kd)", () => {
-    it("«PR» в списке — уже посчитанное число (по тПР), а не сырой текст формулы", async () => {
-      const { sheetOf } = await import("../support/foundry-stub.mjs");
-      const { WarhammerCharacterSheet } = await import("../../module/sheets/actor-sheet.mjs");
-      const { buildGetData } = await import("../../module/sheets/sheet-helpers.mjs");
+    // Лист персонажа — самый тяжёлый граф модулей; первый импорт под нагрузкой
+    // полного прогона шёл дольше 20 с, первый тест падал по таймауту, а второй —
+    // следом на недогруженном классе (QA 30.11.2026). Грузим один раз, со своим сроком.
+    let sheetOf, WarhammerCharacterSheet, buildGetData;
+    beforeAll(async () => {
+      ({ sheetOf } = await import("../support/foundry-stub.mjs"));
+      ({ WarhammerCharacterSheet } = await import("../../module/sheets/actor-sheet.mjs"));
+      ({ buildGetData } = await import("../../module/sheets/sheet-helpers.mjs"));
+    }, 180_000);
 
+    it("«PR» в списке — уже посчитанное число (по тПР), а не сырой текст формулы", async () => {
       const power = {
         id: "p1", name: "Разрушение", type: "psychicPower",
         system: { testChar: "wp", powerType: "attack", damage: "2d10+2*PR", penetration: "PR", cost: 100 },
@@ -662,10 +668,6 @@ describe("psychic manifestation", () => {
     });
 
     it("penetration «0» (голое число — тоже формула) остаётся числом 0, а не непустой строкой «(Пб 0)»", async () => {
-      const { sheetOf } = await import("../support/foundry-stub.mjs");
-      const { WarhammerCharacterSheet } = await import("../../module/sheets/actor-sheet.mjs");
-      const { buildGetData } = await import("../../module/sheets/sheet-helpers.mjs");
-
       const power = {
         id: "p1", name: "Взор Варпа", type: "psychicPower",
         system: { testChar: "wp", powerType: "utility", damage: "", penetration: "0", cost: 100 },

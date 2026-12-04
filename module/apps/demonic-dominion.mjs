@@ -21,7 +21,9 @@ import { hasDominator } from "../rules/dominator.mjs";
 import { veilIcon } from "../constants/veil-icons.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { bannerDominionBonus } from "../rules/runic-weave.mjs";
-import { WEAPON_DOMINION_FLAG, weaponDemonThreshold, weaponDominionResult, weaponReleaseThreshold } from "../rules/demonic-dominion.mjs";
+import { WEAPON_DOMINION_FLAG, weaponDemonThreshold, weaponDominionResult, weaponReleaseThreshold, weaponDemonW, weaponDemonWNote } from "../rules/demonic-dominion.mjs";
+import { isDominionImmune } from "../rules/hell-bottle.mjs";
+import { isEnslavedBy } from "../rules/blood-smith-talents.mjs";
 import { DAY_SECONDS, dominionAutoFail, dominionBlockedUntil, foreignDominionBonus, massDominionPenalty,
          dominionWinUpdate, dominionLossUpdate } from "../rules/demonic-dominion.mjs";
 
@@ -66,6 +68,15 @@ export async function rollDemonicDominion(ritualist, demons, {
       results.push({ demon, outcome: "own" });
       continue;
     }
+    // Кольцо Крови (Кузнец Крови): порабощённый в круге — автоматический Успех.
+    if (isEnslavedBy(ritualist, demon)) {
+      await writeFn(demon, dominionWinUpdate(ritualist, 0, now), ritualist);
+      await enlistDominated(ritualist, demon);
+      results.push({ demon, outcome: "enslaved" });
+      continue;
+    }
+    // Ад в Бутылке: вырвавшийся демон 5×Успехи Ходов иммунен к Владычеству.
+    if (isDominionImmune(demon, { now, combat: globalThis.game?.combat ?? null })) { results.push({ demon, outcome: "immune" }); continue; }
     if (dominionAutoFail(ritualist, demon)) {
       results.push({ demon, outcome: "autofail" });
       continue;
@@ -111,6 +122,7 @@ export async function rollDemonicDominion(ritualist, demons, {
       const upd = dominionWinUpdate(ritualist, myOut.success ? myOut.deg : 0, now);
       await writeFn(demon, upd, ritualist);
       entry.outcome = "win"; entry.until = upd["flags.warhammer-dbc.dominionUntil"];
+      entry.enlisted = await enlistDominated(ritualist, demon);
     } else if (res.winner === "theirs") {
       const upd = dominionLossUpdate(ritualist, demon, now);
       await writeFn(demon, upd, ritualist);
@@ -123,14 +135,16 @@ export async function rollDemonicDominion(ritualist, demons, {
     const name = `<b>${esc(r.demon.name)}</b>${r.banner ? ` (Стяг Предводителя +${r.banner}: Порог ${threshold + r.banner})` : ""}`;
     switch (r.outcome) {
       case "own": return `${name}: ваш Оруженосец — Владычество без теста, победа гарантирована.`;
+      case "enslaved": return `${name}: порабощён Кольцом Крови — тест Владычества пройден автоматически.`;
+      case "immune": return `${name}: вырвался из сосуда (Ад в Бутылке) — пока иммунен к Владычеству.`;
       case "autofail": return `${name}: Герольд и выше с Inf выше вашего — Владычество проваливается автоматически.`;
       case "blocked": return `${name}: недавно победил вас во Владычестве — не поддаётся ещё ${days(r.until, now)} дн.`;
-      case "win": return `${name} (W ${r.threshold}${r.foreign ? `, чужое Владычество ${esc(r.foreign.masterName)}: Преимущество +${r.foreign.bonus}` : ""}, бросок ${r.rv}): <span class="roll-success">подчинён</span> на ${days(r.until, now)} дн. (W.b Ритуалиста), разница ${r.margin}.`;
+      case "win": return `${name} (W ${r.threshold}${r.foreign ? `, чужое Владычество ${esc(r.foreign.masterName)}: Преимущество +${r.foreign.bonus}` : ""}, бросок ${r.rv}): <span class="roll-success">подчинён</span> на ${days(r.until, now)} дн. (W.b Ритуалиста), разница ${r.margin}${r.enlisted ? "; внесён в ваше Командование" : ""}.`;
       case "loss": return `${name} (W ${r.threshold}${r.foreign ? `, чужое Владычество ${esc(r.foreign.masterName)}: Преимущество +${r.foreign.bonus}` : ""}, бросок ${r.rv}): <span class="roll-failure">не подчинился</span> — не поддастся вам ${days(r.until, now)} дн. (W.b+Inf.b демона).`;
       default: return `${name} (W ${r.threshold}, бросок ${r.rv}): полная ничья — решает Мастер.`;
     }
   });
-  const anyWin = results.some(r => r.outcome === "win" || r.outcome === "own");
+  const anyWin = results.some(r => ["win", "own", "enslaved"].includes(r.outcome));
   await postTestCard(ritualist, {
     icon: `${veilIcon("ritual")} `,
     title: `${esc(title)} — ${esc(ritualist.name)}`,
@@ -142,6 +156,21 @@ export async function rollDemonicDominion(ritualist, demons, {
     outcome: outcomeHtml(anyWin, anyWin ? "Владычество установлено" : "Владычество не установлено")
   }, { rolls: allRolls });
   return { rv, threshold, results };
+}
+
+/**
+ * Подчинённый демон — в сброд ритуалиста (вкладка СОЦИУМ, «Под моим Присутствием»):
+ * «считается его подчинённым в расчёте Командования» (стр. 394, 8-core п.4).
+ * Срок Владычества вышел — Команды до него не доходят (command-state.mjs::subordinatesOf).
+ */
+async function enlistDominated(ritualist, demon) {
+  if (!ritualist?.isOwner || !demon?.uuid) return false;
+  const list = Array.isArray(ritualist.system?.followers) ? [...ritualist.system.followers] : [];
+  if (list.some(f => f?.uuid === demon.uuid)) return false;
+  list.push({ uuid: demon.uuid, name: demon.name, img: demon.img, type: demon.type, note: "Владычество" });
+  await ritualist.update({ "system.followers": list });
+  if (demon.isOwner) await demon.setFlag("warhammer-dbc", "commandedBy", { uuid: ritualist.uuid, name: ritualist.name }).catch(() => {});
+  return true;
 }
 
 /** Отмеченные (T) пользователем токены-демоны. */
@@ -195,7 +224,7 @@ export async function rollWeaponDominion(owner, weapon, { now = globalThis.game?
     title: `Владычество над демоном оружия — ${esc(weapon.name)}`,
     threshold: rollStatLine({ label: "Сила Воли (W)", base: wp, parts: ruleMods.parts, threshold, rv: r.roll.total,
       rerollNote: r.dropped.length ? ` · Покоритель: Преимущество, отброшено ${r.dropped.join(", ")}` : "" }),
-    lines: [`<div class="roll-threshold">Демон ${esc(dw.demonName || "")}: W ${weaponDemonThreshold({ demonWb: dw.demonWb })} (10×W.b) −5×Связывание ${dw.binding || 0} = ${dThreshold}, бросок ${d.roll.total}.</div>`],
+    lines: [`<div class="roll-threshold">Демон ${esc(dw.demonName || "")}: W ${weaponDemonW(dw)}${weaponDemonWNote(dw)} −5×Связывание ${dw.binding || 0} = ${dThreshold}, бросок ${d.roll.total}.</div>`],
     outcome: outcomeHtml(res.subdued, outcome)
   }, { rolls: [...r.all, ...d.all] });
   return res;
@@ -221,7 +250,7 @@ export async function rollWeaponRelease(owner, weapon, { demonResists = false } 
     const d = await new Roll("1d100").evaluate(); rolls.push(d);
     const opp = resolveOpposed(mine, { ...testOutcome(d.total, dT), threshold: dT });
     freed = opp.winner === "mine";
-    line = `<div class="roll-threshold">Демон сопротивляется: W ${dT} (10×W.b −5×Связывание), бросок ${d.total}.</div>`;
+    line = `<div class="roll-threshold">Демон сопротивляется: W ${weaponDemonW(dw)}${weaponDemonWNote(dw)} −5×Связывание ${dw.binding || 0} = ${dT}, бросок ${d.total}.</div>`;
   }
   await postTestCard(owner, {
     icon: `${veilIcon("ritual")} `,

@@ -19,7 +19,9 @@
  */
 
 import { getHeldHand } from "../rules/hands.mjs";
+import { weaponDemonW } from "../rules/demonic-dominion.mjs";
 import { resolveWeaponProps, aggregateAuto } from "./weapon-properties.mjs";
+import { shieldModsOn, shieldApDelta, shieldFolded, paviseDeployed, shieldBlastMult, shieldArmKey, reactivePlateOn } from "../rules/shield-mods.mjs";
 
 // Ключи локаций брони системы.
 const LOC = {
@@ -100,34 +102,93 @@ export const isHandShield = (item) =>
  * этой локации дал Primitive-щит»).
  * @returns {Object} { head:{ap,primitive}, body:{...}, ... }
  */
-export function shieldCoverageByLocation(actor) {
+export function shieldCoverageByLocation(actor, { daemonOnly = false } = {}) {
   const acc = {
-    head: { ap: 0, primitive: false }, body: { ap: 0, primitive: false },
-    leftArm: { ap: 0, primitive: false }, rightArm: { ap: 0, primitive: false },
-    leftLeg: { ap: 0, primitive: false }, rightLeg: { ap: 0, primitive: false }
+    head: { ap: 0, primitive: false, blastAp: 0 }, body: { ap: 0, primitive: false, blastAp: 0 },
+    leftArm: { ap: 0, primitive: false, blastAp: 0 }, rightArm: { ap: 0, primitive: false, blastAp: 0 },
+    leftLeg: { ap: 0, primitive: false, blastAp: 0 }, rightLeg: { ap: 0, primitive: false, blastAp: 0 }
   };
   for (const item of actor.items) {
     if (!isHandShield(item) || !item.system.equipped) continue;
-    const ap = Number(item.system.shieldAP) || 0;
+    // Демонический Щит (стр. 429): «+W.b демона к АР щита, и его АР работает против варп-оружия».
+    const dw = item.system?.daemonWeapon;
+    const daemon = !!dw?.bound;
+    if (daemonOnly && !daemon) continue;
+    // Моды щита (И-10, rules/shield-mods.mjs): Павеза на земле в руке не прикрывает; Складной −1 AP.
+    const mods = shieldModsOn(actor, item.id);
+    if (paviseDeployed(mods)) continue;
+    const ap = (Number(item.system.shieldAP) || 0) + (daemon ? Math.max(0, Number(dw.demonWb) || 0) : 0) + shieldApDelta(mods);
     if (ap <= 0) continue;
     const primitive = !!aggregateAuto(resolveWeaponProps(item)).primitive;
-    const hand   = getHeldHand(item) || "left";
-    const raised = !!item.getFlag?.("warhammer-dbc", "shieldRaised");
-    const z = parseShieldZones(item.system.shieldZones, hand);
-    const locs = [...z.full];
-    if (raised) {
-      locs.push(...z.partial);
-      // Из взаимоисключающих вариантов берём выбранный (по умолчанию первый).
-      const pick = Number(item.getFlag?.("warhammer-dbc", "shieldVariant") ?? 0);
-      for (const v of z.variants) locs.push(...(v[pick] || v[0] || []));
-    }
-    for (const l of locs) {
+    // Взрывное Экранирование: против шаблона взрыва AP вдвое (combat/damage.mjs читает shieldBlastExtra).
+    const blastAp = ap * shieldBlastMult(mods);
+    for (const l of shieldLocations(item, mods)) {
       const cur = acc[l];
-      if (ap > cur.ap) acc[l] = { ap, primitive };
-      else if (ap === cur.ap && primitive) cur.primitive = true;
+      if (ap > cur.ap) acc[l] = { ap, primitive, blastAp: Math.max(cur.blastAp, blastAp) };
+      else {
+        if (ap === cur.ap && primitive) cur.primitive = true;
+        cur.blastAp = Math.max(cur.blastAp, blastAp);
+      }
     }
   }
   return acc;
+}
+
+/** Локации, которые прикрывает экипированный ручной щит (с учётом поднятия; сложенный — только свою руку). */
+function shieldLocations(item, mods = shieldModsOn(item?.parent, item?.id)) {
+  const hand   = getHeldHand(item) || "left";
+  if (shieldFolded(mods)) return [shieldArmKey(hand)];
+  const raised = !!item.getFlag?.("warhammer-dbc", "shieldRaised");
+  const z = parseShieldZones(item.system?.shieldZones, hand);
+  const locs = [...z.full];
+  if (raised) {
+    locs.push(...z.partial);
+    const pick = Number(item.getFlag?.("warhammer-dbc", "shieldVariant") ?? 0);
+    for (const v of z.variants) locs.push(...(v[pick] || v[0] || []));
+  }
+  return locs;
+}
+
+/** Подчинён ли демон в оружии (поле «Усмирён» или флаг Подчинения). */
+export function daemonWeaponSubdued(item) {
+  const dw = item?.system?.daemonWeapon;
+  if (!dw?.bound) return false;
+  return !!dw.subdued || !!(item.getFlag?.("warhammer-dbc", "weaponDominion") ?? item.flags?.["warhammer-dbc"]?.weaponDominion)?.subdued;
+}
+
+/**
+ * Реактивная Пластина (мод И-10) на надетом щите, прикрывающем эту локацию, — или null.
+ * Павеза на земле не прикрывает как ручной щит — её пластины тоже молчат.
+ */
+export function reactivePlateCovering(actor, armorKey) {
+  for (const item of actor?.items ?? []) {
+    if (!isHandShield(item) || !item.system?.equipped) continue;
+    const mods = shieldModsOn(actor, item.id);
+    if (paviseDeployed(mods) || !shieldLocations(item, mods).includes(armorKey)) continue;
+    const plate = reactivePlateOn(actor, item.id);
+    if (plate) return plate;
+  }
+  return null;
+}
+
+/**
+ * Купол Демонического Щита (стр. 429, 8-core п.2): «Если щит подчинён, он даёт
+ * не перегружающийся чародейский щит-купол 1-(10+W демона) от атак с углов,
+ * прикрываемых щитом». W демона — rules/demonic-dominion.mjs::weaponDemonW. Углы —
+ * локации, которые щит прикрывает. Сильнейший из подходящих.
+ * @param {object} actor
+ * @param {string} armorKey  локация попадания (head/body/leftArm…)
+ * @returns {{item:object, rating:number}|null}
+ */
+export function daemonShieldDome(actor, armorKey) {
+  let best = null;
+  for (const item of actor?.items ?? []) {
+    if (!isHandShield(item) || !item.system?.equipped || !daemonWeaponSubdued(item)) continue;
+    if (!shieldLocations(item).includes(armorKey)) continue;
+    const rating = 10 + Math.max(0, weaponDemonW(item.system.daemonWeapon));
+    if (!best || rating > best.rating) best = { item, rating };
+  }
+  return best;
 }
 
 /**

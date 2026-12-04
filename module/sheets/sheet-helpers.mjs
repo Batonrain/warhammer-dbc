@@ -2,6 +2,8 @@
 
 import { CHARACTERISTICS, APTITUDES }   from "../constants/characteristics.mjs";
 import { isEnunciation, enunciationQualifies, enunciationRow, hasEnunciationTalent } from "../rules/enunciation.mjs";
+import { disorderTestMod } from "../constants/fear-tables.mjs";
+import { infamyBuyGate, infamyBought, INFAMY_XP_COST, INFAMY_BUY_LIMIT } from "../rules/infamy-purchase.mjs";
 import { isDendriteShield, hasTestudo } from "../rules/testudo.mjs";
 import { hasJuryRigging, juryRiggedOriginal } from "../rules/jury-rigging.mjs";
 import { severityTestMod, severityNote } from "../rules/disorder-severity.mjs";
@@ -61,8 +63,12 @@ const TALENT_TYPE = (() => {
   }
   return { byName, order };
 })();
-import { getModEffects }                             from "../combat/weapon-mods.mjs";
-import { qualityEffects }                            from "../constants/quality.mjs";
+import { getModEffects, effectiveClipMax, getInstalledMods } from "../combat/weapon-mods.mjs";
+import { onGunCarriage } from "../rules/launcher-mods.mjs";
+import { modRange, modePen, modeDamage, modBalance, modReloadApCost } from "../rules/weapon-mod-mode.mjs";
+import { integratedProfileOf } from "../rules/integrated-gun.mjs";
+import { qualityEffects, armorQualityView, wornArmorQuality } from "../constants/quality.mjs";
+import { armorFigureView } from "./armor-figure.mjs";
 import { ammoFitsWeapon }                           from "../rules/ammo-override.mjs";
 import { _buildAmmoModString, shortLabel }           from "../helpers/utils.mjs";
 import { SHIELD_STATUS }                             from "../constants/shields.mjs";
@@ -75,7 +81,7 @@ import { hasRuneMagic, runeLearnInfo } from "../rules/sigillite-runes.mjs";
 import { mechadendritePorts, mechPortsView } from "../rules/mechadendrites.mjs";
 import { buildBodyState, buildEcg, buildImplantsSvg, buildBodyLayers,
          implantCatColor }                          from "../constants/body-map.mjs";
-import { VITALS, VITAL_MAX_STAGE, VITAL_TIME_FIELD, vitalEffectiveStage } from "../constants/vitals.mjs";
+import { VITALS, VITAL_MAX_STAGE, VITAL_TIME_FIELD, vitalEffectiveStage, vitalStageTime } from "../constants/vitals.mjs";
 import { addictionItems, isAddictionUnsatisfied, addictionStatusLabel,
          addictionSubstanceLabel }                    from "../rules/addiction.mjs";
 import { raceMatches }                               from "../rules/race.mjs";
@@ -106,6 +112,14 @@ import { hasApocryphaCoil, hasCloudCognition, hasMotiveEucharist } from "../rule
 import { diseaseVectors, vectorLabel } from "../rules/disease-infection.mjs";
 import { isExpendableOrdnance, tracksMagazine } from "../rules/no-magazine.mjs";
 import { hasInfiniteMagazine } from "../rules/ammo-free.mjs";
+import { critPenaltyRows }                           from "../combat/crit-penalties.mjs";
+import { canInfosight, canWarpSight }                from "../rules/sight-tiers.mjs";
+import { cellularRow }                              from "../rules/psy-variant.mjs";
+import { psyVariantRow }                            from "../rules/psy-variant-specs.mjs";
+import "../apps/psy-variant-choice.mjs"; // кнопка «выбрать эффект» на листе (делегированный клик)
+import "../apps/choir-consent-card.mjs"; // карточка «Зов в Психический Хор» (подмена CHOIR_CONSENT.prompt)
+import "../apps/choir-wait-window.mjs"; // окно «Хор: ждём согласия» у Хормейстера (сигналы Кода)
+import { LOGIS_FLAG, hasLogisInput, logisCap, logisTargetLine, logisTotal } from "../rules/logis-data.mjs";
 
 // Определение всех Состояний листа — реестр constants/conditions.mjs
 // (wdbc-w88h): label/desc/иконка/счётчик собраны там, здесь только реэкспорт
@@ -232,7 +246,10 @@ export function buildShieldData(actor) {
       needsRepair:       (s.status === "overloaded" || s.status === "damaged"),
       weight:            s.weight             ?? (i.system.weight ?? 0),
       quality:           s.quality            || i.system.quality || "common",
-      stored:            !!i.system.stored
+      stored:            !!i.system.stored,
+      // Щит «в руку» (Руническая Перчатка, стр. 242): флаг shieldHand задан только у таких
+      // щитов — по нему и показывается выбор руки (rules/shield-gates.mjs::handShieldCovers).
+      hand:              i.flags?.["warhammer-dbc"]?.shieldHand ?? null
     };
   });
 
@@ -640,11 +657,13 @@ function buildGetDataUncached(actor) {
       }));
 
     // ── Эффекты установленных модификаций ──────────────────────────────────
-    const modFx     = getModEffects(actor, i);
+    // Закрепление — условие Скорострельного Модуля (И-6): строка RoF как в окне атаки.
+    const modFx     = getModEffects(actor, i, { shot: melee ? {} : { braced: isBraced(actor, i) } });
     const hasMods   = modFx.names.length > 0;
-    const effRange  = Math.round((s.range || 0) * (modFx.rangeMult || 1)) + (modFx.rangeMod || 0);
-    const effClipMax = Math.round((s.magazineMax || 0) * (modFx.clipMult || 1)) + (modFx.clipMod || 0);
-    const effPen    = (s.penetration || 0) + (modFx.penMod || 0);
+    // Режим мода (И-6): «Rng 10 м», «½Pen», «1 Dmg» — те же функции, что у броска (rules/weapon-mod-mode.mjs).
+    const effRange  = modRange(s.range, modFx);
+    const effClipMax = effectiveClipMax(s.magazineMax, modFx);
+    const effPen    = modePen(s.penetration || 0, modFx) + (modFx.penMod || 0);
     // Качество: рукопашное Best — +1 урон; рукопашное — мод теста (Poor −10/Good +5/Best +10)
     // Железный Сад: группа одноимённых дендритов бьёт по наименьшему Качеству — лист показывает те же числа.
     const qAuto     = qualityEffects(i, melee ? ironGardenQuality(actor, i) : null).auto;
@@ -662,11 +681,11 @@ function buildGetDataUncached(actor) {
       weaponClass:     WEAPON_CLASSES[s.weaponClass] ?? s.weaponClass,
       weaponType:      s.weaponType,
       range:           effRange,
-      balance:         (s.balance || 0) + (modFx.balanceMod || 0) + fistBalanceBonus(actor, i),
-      damage:          (s.damage || "") + dmgSuffix,
+      balance:         modBalance((s.balance || 0) + (modFx.balanceMod || 0) + fistBalanceBonus(actor, i), modFx),
+      damage:          (modeDamage(s.damage || "", modFx) || "") + dmgSuffix,
       damageType:      DAMAGE_TYPES[s.damageType] ?? s.damageType,
       penetration:     effPen,
-      rof:             `${s.rof_single}/${s.rof_semi + (modFx.rofSemiMod || 0)}/${s.rof_full + (modFx.rofFullMod || 0)}`,
+      rof:             `${s.rof_single}/${s.rof_semi + (modFx.rofSemiMod || 0)}/${Math.max(s.rof_full + (modFx.rofFullMod || 0), modFx.rofFullSet || 0)}`,
       magazineCur:     s.magazineCur || 0,
       magazineMax:     effClipMax || 0,
       special:         s.special,
@@ -686,6 +705,33 @@ function buildGetDataUncached(actor) {
       hand:            getHeldHand(i) || "",
       hasMods,
       modNames:        modFx.names.join(", "),
+      // Включаемые моды этого оружия (справка «Моды оружия» И-6: Морозное Поле, модули
+      // огнемёта, Бласт Модуль…) — кнопка ВКЛ/выкл в строке оружия; обработчик общий с
+      // вкладкой Снаряжение (.armormod-active-toggle → tabs/gear.mjs::toggleGearModActive).
+      // wear — износ режима (Бласт Модуль; кнопка .weapon-mod-wear-repair «Починить», gear.mjs::repairModWear),
+      // charges/chargesMax — бак/батарея (Вспышковый Модуль: включить с пустым — сменить бак).
+      toggleMods:      getInstalledMods(actor, i).filter(m => m.system.activatable)
+        .map(m => ({ id: m.id, name: m.name, active: !!m.system.active, icon: "⏻",
+          wear: Number(m.system.wear) || 0,
+          charges: Number(m.system.charges?.value) || 0, chargesMax: Number(m.system.charges?.max) || 0 })),
+      // Износ у НЕ включаемого мода (Выгорающий Тепловой Банк, И-11: «−1 Надёжность до ремонта») — для «⚠ износ N 🔧 Починить»
+      // (.weapon-mod-wear-repair, тот же обработчик gear.mjs::repairModWear). Вёрстка — роль UI.
+      wornMods:        getInstalledMods(actor, i).filter(m => !m.system.activatable && (Number(m.system.wear) || 0) > 0)
+        .map(m => ({ id: m.id, name: m.name, wear: Number(m.system.wear) || 0, spent: !!m.system.spent })),
+      // Моды с зарядами (И-7: Прометеево Поле 12, Ядовитый Желоб 10, Подавитель Инерции 5…) — строка «заряды N/M»
+      // и кнопка «Перезарядить» (.weapon-mod-recharge, data-item-id мода; reloadAp — цена в ОД).
+      // Встроенный ствол рукопашного (Древкопушка/Ствол-рукоятка): блок «🔫 имя N/M», «Перезар.»
+      // (.weapon-integrated-reload) и «Выстрел» (.weapon-integrated-attack), data-profile-idx = profileIdx.
+      integratedGun:   (() => {
+        const idx = (s.profiles ?? []).findIndex(p => p?.integratedModId);
+        if (idx < 0) return null;
+        const p = s.profiles[idx];
+        return { profileIdx: idx, name: p.integratedName || "", magazineCur: Number(p.magazineCur) || 0,
+          magazineMax: Number(p.magazineMax) || 0, reverseGripOnly: !!p.reverseGripOnly };
+      })(),
+      chargeMods:      getInstalledMods(actor, i).filter(m => (Number(m.system.charges?.max) || 0) > 0)
+        .map(m => ({ id: m.id, name: m.name, charges: Number(m.system.charges?.value) || 0,
+          chargesMax: Number(m.system.charges?.max) || 0, reloadAp: modReloadApCost(m) })),
       attackThreshold: (system.characteristics[ck]?.total ?? 0) + (s.attackBonus || 0) + baseBon + stBon + (modFx.attackMod || 0) + qTestMod,
       compatAmmo, magLow, magEmpty,
       magLabel:     magazineLabel(i, effClipMax || 0),
@@ -713,7 +759,8 @@ function buildGetDataUncached(actor) {
       // проверяет isBraced (кнопка «Закрепить» доступна и повторно —
       // перезакрепление на новом развороте/позиции разрешено книгой без
       // явного «сперва снимите старое»).
-      canBrace:     !melee && s.weaponClass === "heavy",
+      // Лафет (мод И-12): оружие всегда Закреплено — кнопка «Закрепить» не нужна (возврат QA 01.12).
+      canBrace:     !melee && s.weaponClass === "heavy" && !onGunCarriage(actor, i),
       braced:       !melee && s.weaponClass === "heavy" && isBraced(actor, i)
     };
   };
@@ -758,7 +805,11 @@ function buildGetDataUncached(actor) {
       active:      !!i.system.active,
       stored:      !!i.system.stored,
       benefit:     i.system.description || "",
-      installedOn: i.system.installedOn || ""
+      installedOn: i.system.installedOn || "",
+      // Древкопушка / Ствол-рукоятка (вариант Б): кнопка «Встроить ствол / Извлечь» (.weapon-mod-integrate).
+      integrable:  !!i.system.effects?.integratesWeapon && !!i.system.installedOn,
+      integratedName: i.system.effects?.integratesWeapon
+        ? (integratedProfileOf(actor.items.get(i.system.installedOn ?? ""), i.id)?.profile?.integratedName ?? "") : ""
     };
   };
   const armorModView = (i) => {
@@ -823,6 +874,8 @@ function buildGetDataUncached(actor) {
     isPower:   ["power", "aspect"].includes(i.system.armorType),
     // Подпись качества после названия (Common не выводится).
     qualityTag: { poor: "Poor", good: "Good", best: "Best" }[i.system.quality] || "",
+    // Макет UI «качество брони» (вариант Б): русская подпись, класс цвета, подсказка.
+    ...(({ qualityLabel, qualityClass, qualityHint }) => ({ qualityLabel, qualityClass, qualityHint }))(armorQualityView(i)),
     head:      i.system.head       ?? 0,
     body:      i.system.body       ?? 0,
     leftArm:   i.system.leftArm    ?? 0,
@@ -837,6 +890,10 @@ function buildGetDataUncached(actor) {
     infoguard: supportsInfoguard(i) ? (i.system.infoguard || 0) : null,
     mods:      allArmorMods.filter(m => m.system.installedOn === i.id).map(armorModView)
   }));
+
+  // Вкладка Бой: надетая броня не Обычного качества и что она даёт.
+  context.wornArmorQuality = wornArmorQuality(armorItems);
+  context.armorFigure = armorFigureView(actor.system);
 
   // Свободные моды/системы брони (не установлены или носитель удалён).
   // Системам силовой брони предлагаются только цели «Силовая»; если таких нет —
@@ -860,6 +917,9 @@ function buildGetDataUncached(actor) {
   context.gearDrugs      = allDrugs;
   context.activeDrugs    = allDrugs.filter(d => d.isActive);
 
+  // ── Последствия критов (core-14): штрафы и сроки, ✕ — у ГМа ───────────────
+  context.critPenaltyRows = critPenaltyRows(actor);
+
   // ── Зависимости ───────────────────────────────────────────────────────────
   // Все препараты у которых hasAddiction === true — всегда показываем в блоке
   context.addictions = _buildAddictions(allItems, hasRuleFlag(actor, ALCHEM_MONSTER), actor);
@@ -869,7 +929,8 @@ function buildGetDataUncached(actor) {
     const abbr = CHARACTERISTICS[i.system.testChar]?.abbr ?? "W";
     // Тест расстройства уже с −5×Тяжесть (rules/disorder-severity.mjs) —
     // то же число, что подставит бросок (sheets/tabs/disorders.mjs).
-    const mod  = (i.system.testMod || 0) + severityTestMod(i.system);
+    // Иконокласт (core-10 п.10): ступень W+30 из библиотеки — и у копий, выданных с прежним 0.
+    const mod  = disorderTestMod(i) + severityTestMod(i.system);
     return {
       id: i.id, name: i.name,
       desc: i.system.description || "",
@@ -1033,8 +1094,8 @@ function buildGetDataUncached(actor) {
         const vitalCtx = { tb: Number(system.characteristics?.t?.bonus) || 0, isAstartes: raceMatches(system, "astartes"),
                            sleepGraceDays: graceDays };
         const worldTime = game.time?.worldTime ?? 0;
-        const val = vitalEffectiveStage(v.key, system.vitals?.[v.key], system.vitals?.[VITAL_TIME_FIELD[v.key]],
-          worldTime, vitalCtx);
+        const last = system.vitals?.[VITAL_TIME_FIELD[v.key]];
+        const val = vitalEffectiveStage(v.key, system.vitals?.[v.key], last, vitalStageTime(last, worldTime), vitalCtx);
         const st  = v.stages[val];
         // Крепкий как Камень (Скват): норма сна своя — подсказка считает её
         // сама, чтобы игрок не держал в голове «3 ч + 3 ч за бессонные сутки».
@@ -1366,6 +1427,9 @@ function buildGetDataUncached(actor) {
   const _enunGate = enunciationQualifies(actor, hasEnunciationTalent);
   context.enunciations = allItems.filter(isEnunciation).map(i => enunciationRow(actor, i, _enunGate));
   context.enunciationGate = { ok: !!_enunGate, label: _enunGate?.label ?? "" };
+  // Бесчестие за опыт (стр. 437, core-10 п.2): строка вкладки «Развитие» (вёрстка — UI).
+  { const g = infamyBuyGate(actor);
+    context.infamyBuy = { bought: infamyBought(actor), cost: INFAMY_XP_COST, limit: INFAMY_BUY_LIMIT, can: g.ok, reason: g.reason }; }
   context.psyPowers = allItems.filter(i => i.type === "psychicPower" && !isEnunciation(i)).map(i => {
     const s = i.system;
     // Порог считаем только для тестов по характеристике (не Порча/Псинаука-навык).
@@ -1386,6 +1450,10 @@ function buildGetDataUncached(actor) {
       // есть, а нащупать её надо. Здесь она видна в самой строке силы.
       requirement:  s.requirement || "",
       missingMark:  missingMarkForPower(actor, i)?.label ?? "",
+      // Клеточный Контроль: выбранные эффекты и кнопка «выбрать» (apps/psy-variant-choice.mjs).
+      cellular:     cellularRow(i),
+      // Био-Пушка, Лепка Плоти, Живой Панцирь, Мантия, Веретено Судьбы (6-core, макет UI 04.12).
+      variantPick:  psyVariantRow(i, { pr: actor.system?.psyker?.rating }),
       cost:         s.cost ?? 0,
       disciplineLabel: PSY_DISCIPLINES[s.discipline]?.label ?? "",
       hasFocus:     _psyFocus.includes(s.discipline),
@@ -1679,6 +1747,9 @@ function buildGetDataUncached(actor) {
     canCharge: context.energy.canCharge
   } : null;
   context.noosphereActions = NOOSPHERE_ACTIONS;
+  // Кнопки масок «👁 Инфозрение» (ТЕХ) и «👁 Варп-зрение» (ПСИ), apps/sight-overlay.mjs.
+  context.canInfosight = canInfosight(actor);
+  context.canWarpSight = canWarpSight(actor);
 
   // ── Инфограждение: сводка по высокотехнологичному снаряжению персонажа ────
   // (module/apps/infoguard.mjs) — та же кнопка «Наложить», что и на листе
@@ -1697,7 +1768,10 @@ function buildGetDataUncached(actor) {
     const mech = implantMech(it.name);
     if (!mech) continue;
     const q = it.system.quality || "common";
-    if (Array.isArray(mech.gen)) {
+    // Имплант с тумблером (Солнечный Конвертер: «Пока активен: +1⚡ в начале Хода») даёт
+    // ресурс, только пока тумблер включён — выключил Псалом Дыхания Смерти (ревью пачки Ж п.8).
+    const genOn = !mech.toggle || !!it.getFlag?.("warhammer-dbc", "techActive");
+    if (Array.isArray(mech.gen) && genOn) {
       mech.gen.forEach((g, gi) => {
         techGen.push({
           itemId: it.id, genIdx: gi,
@@ -1724,6 +1798,14 @@ function buildGetDataUncached(actor) {
   context.techGenActions = techGen;
   context.techToggles    = techToggles;
   context.techFocusList  = techFocusList;
+
+  // Логис-Данные (core стр. 386; макет UI 01.12): строка «ЛД на выделенной цели» под табло
+  // Когниции — цель из Foundry-таргета, лист перерисовывается на хук targetToken (combat/logis-data.mjs).
+  context.logisShow = hasLogisInput(actor);
+  const logisMap = actor.getFlag?.("warhammer-dbc", LOGIS_FLAG) ?? {};
+  const logisTgt = [...(globalThis.game?.user?.targets ?? [])].map(t => t.actor).find(a => a && a.uuid !== actor.uuid) ?? null;
+  context.logisTarget = context.logisShow ? logisTargetLine(logisMap, logisTgt, logisCap(actor), actor.uuid) : null;
+  context.logisTotal = logisTotal(logisMap);
 
   return context;
 }

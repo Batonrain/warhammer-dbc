@@ -72,14 +72,21 @@ export async function rollShockDeath(actor, { char = "t", mod = 0, cause = "шо
       ui.notifications?.info(`${actor.name}: Изгнанный из Смерти — от Критического Эффекта не умирает.`);
       return false;
     }
+    // Неумирающий (core-12-m п.9): смерть от Критического Эффекта — отсрочка, а не смерть сразу.
+    const und = await import("./undying.mjs");
+    const undying = und.hasUndying(actor);
     const dieHard = hasResilienceTalent(actor, "dieHard");
     const test = await rollResilienceTest(actor, char, {
       title: `Смерть от ${cause}`, mod, charLabel: char.toUpperCase(),
       reroll: dieHard ? DIE_HARD_REROLL : null,
       successText: "Успех — персонаж выжил",
-      failText: `Провал — смерть от ${cause}`
+      failText: undying && !actor.getFlag?.("warhammer-dbc", und.UNDYING_FLAG) ? `Провал — Неумирающий: без сознания на 1d5 Раундов` : `Провал — смерть от ${cause}`
     });
-    if (!test.success) await killByCondition(actor, null);
+    if (!test.success) {
+      // Уже умирает — повторный смертельный крит убивает, как «Констатировать смерть».
+      if (undying && !actor.getFlag?.("warhammer-dbc", und.UNDYING_FLAG)) await und.startUndyingDeath(actor);
+      else await killByCondition(actor, null);
+    }
     return true;
   };
   return message

@@ -32,6 +32,27 @@ export const isMachineTrait = item =>
   && (itemHasName(item, "Machine") || itemHasName(item, "Машина")
     || String(item.name ?? "").startsWith("Machine / Машина"));
 
+/** Рейтинг «с плюсом» (Machine (+1)): книга — «добавляется к другим рейтингам Трейта». */
+const isPlusRating = item => /\(\s*\+/.test(String(item?.name ?? ""));
+
+/**
+ * «Рейтинг без плюса даёт персонажу именно такой рейтинг без складывания, выбирая самый
+ * высокий при нескольких источниках» (core, Трейты): копия Machine с меньшим рейтингом
+ * (при равном — более поздняя в списке) не действует.
+ */
+export function machineOutranked(item) {
+  if (item?.type !== "trait" || !isMachineTrait(item) || isPlusRating(item)) return false;
+  const siblings = item.parent?.items;
+  if (!siblings) return false;
+  const all = [...siblings].filter(i => isMachineTrait(i) && !isPlusRating(i));
+  if (all.length < 2) return false;
+  const rating = i => Math.max(0, Number(i.system?.rating) || 0);
+  let best = all[0];
+  for (const i of all) if (rating(i) > rating(best)) best = i;
+  const same = (a, b) => a === b || (!!a.id && a.id === b.id);
+  return !same(best, item);
+}
+
 /** Сколько копий Таланта на акторе — столько единиц рейтинга Machine он добавляет. */
 export const fleshIsWeakCopies = items => [...(items ?? [])].filter(isFleshIsWeak).length;
 

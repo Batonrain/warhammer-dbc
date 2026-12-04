@@ -4,8 +4,8 @@
   "img": "systems/warhammer-dbc/assets/item-icons/weaponmod.svg",
   "folder": "kbUzIayq4lxfwMlj",
   "system": {
-    "description": "Штрафы на Избирательные выстрелы −10 (−20, если цель в укрытии).",
-    "notes": "Не смоделировано (16.09.2026, wdbc-1rno.5, находка 12/12): снижает штраф Избирательных выстрелов (calledShotMod/f.aimPenalty, attack-dialog.mjs — рабочий, живой механизм, НЕ то же самое, что actor.system.aiming/Прицеливание) — в схеме мода нет условного поля под этот модификатор. Точечная правка схемы, отдельно не тикетирована — не архитектурный пробел, просто ещё не сделана.",
+    "description": "Уменьшает штрафы на Избирательные выстрелы на 10, или на 20, если цель в укрытии.",
+    "notes": "Окно атаки: строка «Прицел Окулюс» снижает штраф Избирательного выстрела на 10, на 20 — если поле «Укрытие» не ноль (до нуля, не в плюс). Действует, когда выбран прицелом атаки.",
     "category": "ranged",
     "modGroup": "sights",
     "requirement": "Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -27,7 +27,9 @@
       "balanceMod": 0,
       "weightPct": 0,
       "addProps": [],
-      "removeProps": []
+      "removeProps": [],
+      "calledShotReduce": 10,
+      "calledShotReduceCover": 20
     },
     "drukhari": false,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 199)"

@@ -56,6 +56,7 @@
 
 import { hatredTargetsOf, itemHasName } from "./predicates.mjs";
 import { anyTargetMatches } from "./talent-targets.mjs";
+import { isVengeanceWeapon } from "./revenant.mjs";
 
 /**
  * Defiance / Неповиновение (глава 3, «Пси-Стойкость», Sahara 3-defiance):
@@ -64,12 +65,12 @@ import { anyTargetMatches } from "./talent-targets.mjs";
  * Ненавистными врагами». Требование самого Таланта — Hatred, поэтому живёт
  * здесь, у источника Ненависти: «Ненавистность» кастера решает ctx.targetActor.
  *
- * Область — psychicThreat (тест Сопротивления психосиле, resolve-test.mjs).
- * Это узкая половина книжной фразы: тест против психосилы. Выжигание Души
- * бросается автоматически без диалога (hooks.mjs::_executeSoulBurn) — там то же
- * правило берётся само (rules/psychic-resist-reroll.mjs, решение владельца
- * 23.10.2026); атаки Одержимостью и «прочие Варп-эффекты» своего теста в
- * системе не имеют — там Преимущество ведёт стол.
+ * Области — psychicThreat (тест Сопротивления психосиле, resolve-test.mjs) и
+ * possession (встречный тест против Атаки Одержимостью). Выжигание Души и
+ * Одержимость бросаются без диалога (hooks.mjs::_executeSoulBurn,
+ * apps/possession-attack.mjs) — там то же правило берётся само
+ * (rules/psychic-resist-reroll.mjs, решение владельца 23.10.2026); «прочие
+ * Варп-эффекты» своего теста в системе не имеют — там Преимущество ведёт стол.
  *
  * Опознаётся по имени (долг wdbc-iadw): записи Конструктора здесь не хватает —
  * условие «кастер — Ненавистная цель» читает ctx, а запись предмета
@@ -118,11 +119,26 @@ export function hatredRules(actor, ctx = {}) {
     }
   ];
 
+  // Оружие Отмщения Ревенанта: «удваивает бонус от Таланта Hatred (даже стрелкового), обычно до +20».
+  if (isVengeanceWeapon(ctx.weapon)) {
+    const melee = ctx.weapon.system?.weaponClass === "melee";
+    rules.push({
+      id: "hatred.vengeanceWeapon", label: "Ненависть: Оружие Отмщения", when: {},
+      effects: [{ kind: "rollBonus", target: "attack", value: melee ? 10 : 20, auto: true, label: "Ненависть ×2: Оружие Отмщения" }]
+    });
+  }
   if (ctx.psychicThreat && !ctx.psychicIndirect && hasDefiance(actor)) {
     rules.push({
       id: "hatred.defiance", label: "Неповиновение: сопротивление психосиле Ненавистного",
       when: {},
       effects: [{ kind: "rollMode", target: "psychicThreat", mode: "keepBest", rolls: 2, who: "self" }]
+    });
+  }
+  if (ctx.possession && hasDefiance(actor)) {
+    rules.push({
+      id: "hatred.defiancePossession", label: "Неповиновение: Атака Одержимостью Ненавистного",
+      when: {},
+      effects: [{ kind: "rollMode", target: "possession", mode: "keepBest", rolls: 2, who: "self" }]
     });
   }
   return rules;

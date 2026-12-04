@@ -123,6 +123,16 @@ describe("применение урона помечает броню проби
     expect(updates.some(u => u["flags.warhammer-dbc.lastBreach"]?.messageId === "msg1"
       && u["flags.warhammer-dbc.lastBreach"].breached === false)).toBe(true);
   });
+
+  it("итог хранит урон пули и Поглощение цели — для Сквозного Выстрела (595-r5)", async () => {
+    const armor = armorItem({ body: 6 });
+    const actor = characterActor({ armorAP: 6, toughnessBonus: 4, items: [armor] });
+    const updates = [];
+    actor.update = async (u) => { updates.push(u); };
+    await applyDamageToActor(actor, damage({ rawDamage: 15, penetration: 2, sourceMessageId: "msg2" }));
+    const rec = updates.map(u => u["flags.warhammer-dbc.lastBreach"]).find(Boolean);
+    expect(rec).toMatchObject({ raw: 15, absorbed: 8 });   // AP 6 − Pen 2 + T.b 4
+  });
 });
 
 // Облучить (Талант Оружейника, ревью 3-9d40): «не удваивая AP цели» касается ТОЛЬКО расчёта свойства Rad.

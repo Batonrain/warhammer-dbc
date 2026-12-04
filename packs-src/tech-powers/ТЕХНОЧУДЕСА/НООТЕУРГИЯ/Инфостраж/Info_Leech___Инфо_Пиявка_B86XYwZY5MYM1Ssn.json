@@ -5,7 +5,7 @@
   "folder": "vlj4m9rDt4BsL6BL",
   "system": {
     "description": "",
-    "notes": "Не смоделировано: эффект действует на ДРУГОГО персонажа (цель атаки/касания), не на самого манифестировавшего — testMod на этом предмете применялся бы к тестам владельца предмета, а не выбранной цели.",
+    "notes": "Автоматизировано: при успешном Инфо Парировании цель теряет 1 ⚙ (на 5+ Успехов — 2), парирующий получает столько же; недостачу Процессом — ГМ (combat/nooscan-detect.mjs).",
     "discipline": "nootheurgy",
     "subtype": "Инфостраж",
     "miracleType": "passive",
@@ -17,7 +17,7 @@
     "energyCost": 0,
     "sustainCost": 0,
     "sustainAction": "free",
-    "testSkill": "techUse",
+    "testSkill": "auto",
     "testMod": 0,
     "action": "full",
     "sustained": false,

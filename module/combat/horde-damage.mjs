@@ -13,6 +13,7 @@ import { hordeExtraHits, hordeMagnitudeLoss, hordeAbsorptionVsPen, needsMassDama
 import { itemHasName } from "../rules/predicates.mjs";
 import { lockIfCrossedHalf, LAST_HIT_FLAG } from "./horde-psych.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { zealousRaging, deferMagnitudeLoss } from "./zealous-masses.mjs";
 import { testCardHtml, postTestCard, outcomeHtml } from "../helpers/test-card.mjs";
 import { DAMAGE_TYPES } from "../constants/items.mjs";
 
@@ -105,9 +106,15 @@ export async function applyDamageToHorde(horde, damageData = {}) {
   });
 
   const before = Math.max(0, Number(sys.magnitude?.value) || 0);
-  const after  = Math.max(0, before - magLoss);
+  // Фанатичные Толпы (Иерофант): урон в Магнитуду ждёт конца Хода Орды (combat/zealous-masses.mjs).
+  const deferred = magLoss > 0 && zealousRaging(horde);
+  const after  = deferred ? before : Math.max(0, before - magLoss);
+  if (deferred) {
+    await deferMagnitudeLoss(horde, magLoss, { psychological });
+    notes.push(`Фанатичные Толпы: −${magLoss} Магнитуды — в конце Хода Орды`);
+  }
 
-  if (magLoss > 0) {
+  if (magLoss > 0 && !deferred) {
     const update = { "system.magnitude.value": after };
     // Психологический урон уменьшает Магнитуду так же, как обычный, но
     // отслеживается отдельно: только он лечится Командованием и социалкой.

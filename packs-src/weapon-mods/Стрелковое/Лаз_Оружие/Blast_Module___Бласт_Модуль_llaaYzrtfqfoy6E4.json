@@ -5,7 +5,7 @@
   "folder": "DwJbqC2D0CdrjlqX",
   "system": {
     "description": "Режим: −50% Rng, +1d10+1 Dmg, +2 Pen, Overheats, Surge (2), Twin-Linked (без +попадания). Каждая атака −1 Надёжность до починки; при −1 режим недоступен (Заклинивает).",
-    "notes": "Не смоделировано целиком: переключаемый режим стрельбы с накопительной деградацией Надёжности до отказа — комплексное состояние вне числовых полей мода.",
+    "notes": "Режим — кнопка ВКЛ/выкл на вкладке Бой. Включён: Rng ×0.5, +1d10+1 Dmg, +2 Pen, Overheats, Surge (2), Twin-Linked без +1 попадания. Каждая атака в режиме — −1 Надёжности (Износ мода) до починки «сменой работы»; при Надёжности −1 попытка выстрелить в режиме клинит оружие.",
     "category": "ranged",
     "modGroup": "las",
     "requirement": "Las оружие, кроме тяжёлого и бласт-пистолета. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -15,10 +15,10 @@
     "quality": "common",
     "effects": {
       "attackMod": 0,
-      "damageMod": 0,
-      "penMod": 0,
+      "damageMod": 1,
+      "penMod": 2,
       "rangeMod": 0,
-      "rangeMult": 1,
+      "rangeMult": 0.5,
       "clipMod": 0,
       "clipMult": 1,
       "rofSemiMod": 0,
@@ -26,11 +26,32 @@
       "reliabilityMod": 0,
       "balanceMod": 0,
       "weightPct": 0,
-      "addProps": [],
-      "removeProps": []
+      "addProps": [
+        {
+          "key": "overheats",
+          "rating": 0,
+          "rating2": 0
+        },
+        {
+          "key": "surge",
+          "rating": 2,
+          "rating2": 0
+        },
+        {
+          "key": "twinLinked",
+          "rating": 0,
+          "rating2": 0
+        }
+      ],
+      "removeProps": [],
+      "damageDiceMod": 1,
+      "twinLinkedNoHit": true,
+      "wearPerAttack": 1
     },
     "drukhari": false,
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 201)"
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 201)",
+    "activatable": true,
+    "active": false
   },
   "_id": "llaaYzrtfqfoy6E4",
   "effects": [],

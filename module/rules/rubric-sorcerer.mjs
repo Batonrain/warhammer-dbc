@@ -205,7 +205,17 @@ export function regenerationSource(actor) {
   best = Math.max(best, sustainedRegenerationEpr(actor));
   const gift = manifestedGift(actor, "Регенерация")
     ? Math.ceil((Number(actor?.system?.corruptionBonus) || 0) / 2) : 0;
-  return gift > best ? { rating: gift, test: "cor" } : { rating: best, test: "t" };
+  if (gift > best) return { rating: gift, test: "cor" };
+  // Когитор, Стадия 4 (core-13 п.10): «Трейт Regeneration (1), но использует I
+  // или W вместо T для тестов регенерации» — I здесь Интеллект; берётся большая.
+  const cogitor = [...(actor?.items ?? [])].some(i => i?.type === "talent" && itemHasName(i, "Cogitor Pact Stage 4"));
+  return { rating: best, test: cogitor ? "intwp" : "t" };
+}
+
+/** Характеристика теста Регенерации «I или W» — большая из Интеллекта и Воли. */
+export function regenerationIntWpChar(actor) {
+  const ch = actor?.system?.characteristics ?? {};
+  return (Number(ch.wp?.total) || 0) > (Number(ch.int?.total) || 0) ? "wp" : "int";
 }
 
 /** эPR поддерживаемой психосилы Regeneration (0 — не поддерживается). Без записанного эPR — текущий PR. */

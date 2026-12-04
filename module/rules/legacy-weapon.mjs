@@ -20,6 +20,7 @@ import { MUTATION_THRESHOLDS, ASCENSION_HEAVY_MOD, ASCENSION_LEGION_BONUS,
 import { itemHasName, hatredTargetsOf } from "./predicates.mjs";
 import { anyTargetMatches } from "./talent-targets.mjs";
 import { CHARACTERISTICS } from "../constants/characteristics.mjs";
+import { WEAPON_PROPERTIES } from "../constants/weapon-properties.mjs";
 import { isCapabilityAvailable, markCapabilityUsed } from "./cooldown.mjs";
 import { baseIsCharge } from "./melee-base.mjs";
 
@@ -91,7 +92,7 @@ export function ascensionRows(actor, weapon, { deedBonus = 0, legendary = false 
   const heavy = isHeavyWeapon(weapon);
   const hard = hardProps(weapon);
   if (heavy || hard.length) {
-    const why = [heavy ? "Тяжёлое" : "", hard.length ? `свойства: ${hard.join(", ")}` : ""].filter(Boolean).join(", ");
+    const why = [heavy ? "Тяжёлое" : "", hard.length ? `свойства: ${hard.map(k => WEAPON_PROPERTIES[k]?.label ?? k).join(", ")}` : ""].filter(Boolean).join(", ");
     rows.push({ label: `Тяжёлое или трудное оружие (${why})`, val: ASCENSION_HEAVY_MOD });
   }
 
@@ -367,6 +368,25 @@ export function shatteringLegacyGrant(weapon) {
  * честно упрощённый расчёт Поглощения без Ртути/Адаптации/Аблативного
  * AP-щита/Felling-редукции — см. заголовок того файла).
  */
+/**
+ * Свойства и прибавка Pen перечисленных Мутаций поверх данного списка свойств
+ * (временное Наследие Ревенанта: Дух ушёл из-под него — свойства кладутся заново).
+ * @returns {{props: object[], penDelta: number}}
+ */
+export function legacyMutationGrants(names, { props = [], weaponClass = "melee", infBonus = 0 } = {}) {
+  const w = list => ({ system: { weaponClass, weaponProps: list } });
+  let cur = [...props], penDelta = 0;
+  for (const name of names ?? []) {
+    if (name === "Рваное") cur = tearingLegacyProps(cur, infBonus);
+    else if (name === "Разбивающее") { const g = shatteringLegacyGrant(w(cur)); cur = g.props; penDelta += g.penDelta; }
+    else if (name === "Ошеломляющее") cur = stunningLegacyGrant(w(cur), infBonus);
+    else if (name === "Быстрое" && weaponClass === "melee") cur = swiftLegacyMeleeGrant(w(cur)).props;
+    else if (name === "Резня") cur = slaughterLegacyGrant(w(cur), infBonus);
+    else if (name === "Злобное") cur = viciousLegacyGrant(w(cur), infBonus);
+  }
+  return { props: cur, penDelta };
+}
+
 /**
  * Быстрое/skilled 8-8 (стр. 428). Рукопашная: «Даёт Flexible. Если уже
  * имело — Уклонения от него получают −10.» Стрелковая: «Избегания от этого

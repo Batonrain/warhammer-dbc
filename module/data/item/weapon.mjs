@@ -149,6 +149,10 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
         demonName:  new StringField({ initial: "", label: "Имя демона" }),
         binding:    num(0, "Связывание"),
         demonWb:    num(0, "Бонус Силы Воли демона" ),
+        // Точная W демона (стр. 429–430 «W демона»; справка Аудита core-9, решение
+        // Сергея 03.12). 0 — неизвестна (старое оружие, Кузница без актора):
+        // тогда прежнее округление 10×W.b (rules/demonic-dominion.mjs::weaponDemonW).
+        demonW:     num(0, "Сила Воли демона"),
         demonInf:   num(0, "Влияние демона"),
         subdued:    new BooleanField({ initial: false, label: "Усмирён" }),
         runic:      new BooleanField({ initial: false, label: "Рунное" }),

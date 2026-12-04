@@ -5,7 +5,7 @@
   "folder": "v1rz4uG9QZ2dLs87",
   "system": {
     "description": "На Короткой +2 Dmg, в Упор/рукопашной +3 Dmg — только для болтов с X Dmg.",
-    "notes": "Не смоделировано целиком: бонус урона зависит от дистанции боя (Короткая/Упор) — режимо-зависимая директива, тот же класс что Ring Accelerator/Ионизированное.",
+    "notes": "+2 Dmg на Короткой, +3 в Упор и в рукопашной — только болты X Dmg (И-2; дистанция — по отмеченной строке окна атаки).",
     "category": "ranged",
     "modGroup": "bolt",
     "requirement": "Bolt оружие. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -27,7 +27,14 @@
       "balanceMod": 0,
       "weightPct": 0,
       "addProps": [],
-      "removeProps": []
+      "removeProps": [],
+      "rangeDamageMod": {
+        "pointBlank": 3,
+        "short": 2,
+        "long": 0,
+        "extreme": 0
+      },
+      "rangeDamageType": "blast"
     },
     "drukhari": false,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 201)"

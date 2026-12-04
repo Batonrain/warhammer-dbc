@@ -84,3 +84,13 @@ describe("leftSustainRange — вышла ли цель из радиуса по
     expect(leftSustainRange({ range: "30м" }, 3, null)).toBe(false);
   });
 });
+
+// Sahara pr-10: единица полным словом.
+import { parseRangeMeters as prm } from "../../module/rules/psy-range.mjs";
+describe("Дальность словом", () => {
+  it("«PR×10 метров» при PR 3 → 30; «2 километра» → 2000; «5 метра» → 5", () => {
+    expect(prm("PR×10 метров", 3)).toBe(30);
+    expect(prm("2 километра")).toBe(2000);
+    expect(prm("5 метра")).toBe(5);
+  });
+});

@@ -13,6 +13,8 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { hasRuleFlag, ruleFlagLabels } from "../rules/flags.mjs";
+import { isItemActive } from "./effects.mjs";
+import { hasStuffOfNightmares } from "../rules/stuff-of-nightmares.mjs";
 import {
   POISON_IMMUNE_CAPABILITY, EXTRA_WOUND_DAILY_CAPABILITY, EXTRA_WOUND_DAILY_FLAG,
   extraWoundDailyPlan, adaptiveVenomCandidates, ADAPTIVE_VENOM_DOSE_FLAG,
@@ -31,6 +33,8 @@ const NS = "warhammer-dbc";
 
 /** Подпись источника иммунитета к ядам — или "" (иммунитета нет). */
 export function poisonImmunitySource(actor) {
+  // Существо из Кошмаров (core-12-m п.9): «иммунитет к… ядам».
+  if (hasStuffOfNightmares(actor, isItemActive)) return "Существо из Кошмаров";
   if (!hasRuleFlag(actor, POISON_IMMUNE_CAPABILITY)) return "";
   return ruleFlagLabels(actor, POISON_IMMUNE_CAPABILITY)[0] || "Иммунитет к ядам";
 }

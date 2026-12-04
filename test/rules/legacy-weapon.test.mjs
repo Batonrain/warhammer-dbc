@@ -148,6 +148,10 @@ describe("порог Возвышения", () => {
     expect(ascensionRows(owner({ inf: 60 }), weapon({ cls: "heavy" })).threshold).toBe(50);
     expect(ascensionRows(owner({ inf: 60 }), weapon({ props: [{ key: "blast" }] })).threshold).toBe(50);
     expect(hardProps(heavy)).toEqual(["melta", "storm"]);
+    // Sahara blast: подпись — русские имена свойств, а не сырые ключи.
+    const label = ascensionRows(owner({ inf: 60 }), weapon({ props: [{ key: "blast" }] })).rows.find(r => r.val === -10).label;
+    expect(label).toContain("Взрыв");
+    expect(label).not.toMatch(/blast/);
     expect(isHeavyWeapon(heavy)).toBe(true);
   });
 
@@ -1099,5 +1103,27 @@ describe("clearLegacyPunisherStacks — Каратель, снятие на ко
 
   it("нет актора — не падает", async () => {
     await expect(clearLegacyPunisherStacks(null)).resolves.toBeUndefined();
+  });
+});
+
+// Непокорное демоническое оружие (стр. 429, Sahara 8-core п.1).
+import { demonActionIntervalHours, demonActionReady, subjugationExpired } from "../../module/rules/demonic-dominion.mjs";
+describe("Часы демонического оружия", () => {
+  it("интервал 20 + Связывание − W.b: Связывание 2, W.b 5 → 17 ч", () => {
+    expect(demonActionIntervalHours({ binding: 2, demonWb: 5 })).toBe(17);
+    expect(demonActionReady(0, 17 * 3600, { binding: 2, demonWb: 5 })).toBe(true);
+    expect(demonActionReady(0, 16 * 3600, { binding: 2, demonWb: 5 })).toBe(false);
+  });
+  it("Подчинение на срок истекает, навсегда — нет", () => {
+    expect(subjugationExpired({ subdued: true, until: 100 }, 100)).toBe(true);
+    expect(subjugationExpired({ subdued: true, permanent: true, until: 0 }, 1e9)).toBe(false);
+  });
+});
+
+// Sahara task-45d3: выгоревшая вязь освобождает место на броне.
+import { burnedWeavePatch } from "../../module/rules/runic-weave.mjs";
+describe("Выгоревшая вязь", () => {
+  it("снимается с носителя и помечается выгоревшей", () => {
+    expect(burnedWeavePatch()).toEqual({ "flags.warhammer-dbc.runeBurnedOut": true, "system.installedOn": "" });
   });
 });

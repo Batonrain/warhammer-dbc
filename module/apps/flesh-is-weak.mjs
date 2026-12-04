@@ -12,9 +12,16 @@
 // тем же rescaleTraitByRating, что и при выдаче Черты (apps/mechanics.mjs).
 
 import { rescaleTraitByRating } from "./mechanics.mjs";
-import { planFleshIsWeak, planFleshIsWeakAfterSync, contribOf, FIW_CONTRIB_FLAG } from "../rules/flesh-is-weak.mjs";
+import { planFleshIsWeak, planFleshIsWeakAfterSync, contribOf, isMachineTrait, FIW_CONTRIB_FLAG } from "../rules/flesh-is-weak.mjs";
+import { syncItemEffectsDisabled } from "./effects.mjs";
 
 const FLAG = "warhammer-dbc";
+
+/** Копии Machine пересверяются разом: появилась/ушла/выросла одна — у других гаснет или возвращается броня. */
+export async function syncMachineCopies(actor) {
+  const machines = [...(actor?.items ?? [])].filter(isMachineTrait);
+  for (const m of machines) await syncItemEffectsDisabled(m);
+}
 
 /**
  * Записи changes эффекта как чистые данные. У живого ActiveEffect записи

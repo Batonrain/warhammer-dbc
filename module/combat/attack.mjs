@@ -1,4 +1,11 @@
+import { ricochetTalentSys, fuseOutcome, FUSE_INERT } from "../rules/launcher-mods.mjs";
+import { askFuseRange, postFuseOutcome } from "./safety-fuse.mjs";
+import { tokenDistance } from "./facing.mjs";
+import { weaponHot, HOT_FLAG, hasDeferredOverheat, releaseDeferredOverheat } from "./plasma-heatsink.mjs";
+import { mirrorBypass, hasRearMirror, corvusOpens } from "../rules/weapon-mod-guard.mjs";
 import { isJointAim, JOINT_AIM_ARMOR_KEY, aimZoneOf } from "../rules/joint-hits.mjs";
+import { shieldBypassEvadeBonus } from "../rules/attack-shield-ui.mjs";
+import { daemonEvasionPenalty, daemonExtremeDamageBonus } from "../rules/daemon-weapon-props.mjs";
 import { hasOverheats, resolveOverheat } from "./overheats.mjs";
 import { CHARACTERISTICS }                         from "../constants/characteristics.mjs";
 import { reliableSoldierChoice } from "../apps/reliable-soldier.mjs";
@@ -7,6 +14,7 @@ import { STRUCTURAL_ANALYSIS_CAP, structuralAnalysisBonus } from "../rules/mecha
 import { momentumOnAttackMiss, momentumOf, addMomentum } from "./momentum.mjs";
 import { writeToTarget } from "./gm-relay.mjs";
 import { bloodGodBonusOf } from "./demon-god-traits.mjs";
+import { exaltedIconGiftOf, khorneIconMeleeBonus } from "../rules/exalted-icon.mjs";
 import { pickReroll, applyReverse } from "../rules/reroll-pick.mjs";
 import { resonanceCap, resonanceAfterHits, multiplyDamageDice } from "../rules/resonance.mjs";
 import { sizeOf } from "../rules/predicates.mjs";
@@ -26,8 +34,8 @@ import { resolveWeaponProps, resolveWeaponPropsList, aggregateAuto,
 import { hitCount, hitLocation, locationForHit, meleeStrengthBonus,
          attackPenetration, damageFormulaFor, bonusDamageDice,
          attackHitOutcome }                          from "./attack-outcome.mjs";
-import { effectiveDamage, mergeExtraProps, weaponOffEffects, dropDamageDice } from "./attack-weapon.mjs";
-import { attackIsMelee, FIRED_BRACED_FLAG, firedBracedHeavyIds,
+import { effectiveDamage, mergeExtraProps, weaponOffEffects, dropDamageDice, swapDamageDie } from "./attack-weapon.mjs";
+import { attackIsMelee, IMPROVISED_MELEE_LABEL, everythingAWeaponStrips, FIRED_BRACED_FLAG, firedBracedHeavyIds,
          profileHasOwnFire, sysWithProfileFire, authoredProfileIndex, profileFireUpdate } from "./weapon-profiles.mjs";
 import { isBraced } from "./brace-weapon.mjs";
 import { tandemReliabilityPenalty } from "../rules/tandem.mjs";
@@ -43,13 +51,28 @@ import { fanaticInterceptCandidates, backToBackFreeUseAvailable, fanaticPayer } 
 import { hasMistSavior } from "../rules/master-of-executions.mjs";
 import { unholyDevotionCandidates } from "./unholy-devotion.mjs";
 import { ammoIsFree, hasInfiniteMagazine } from "../rules/ammo-free.mjs";
+import { armNeverJams, bladesNotSpent, arcShockingMod, arcHaywireMod, otherFate } from "../rules/psy-arms.mjs";
+import { withTestMod } from "../rules/psy-tails.mjs";
 import { ammoOverrides, shellDroppedProps } from "../rules/ammo-override.mjs";
+import { ammoScarReliability } from "../rules/ammo-scar.mjs";
+import { twinSeparateApplies } from "../rules/twin-linked.mjs";
+import { bypassesDaemonic, hasDaemonicTrait } from "../rules/daemonic-bypass.mjs";
 import { hasNoMagazine, isExpendableOrdnance } from "../rules/no-magazine.mjs";
 import { spendExpendable } from "./spend-expendable.mjs";
 import { weaponSnapshot } from "./attack-snapshot.mjs";
 import { attackCard, jamCard }                      from "./attack-card.mjs";
 import { rollScatter }                               from "./scatter.mjs";
-import { getModEffects, mergeWeaponPropEntries }    from "./weapon-mods.mjs";
+import { getModEffects, mergeWeaponPropEntries, getActiveMods } from "./weapon-mods.mjs";
+import { modeDamage, modePen, modHalvesDamage, rofLockReason, addDamageDice, aetherConduitDice, sustainedPowersOn, sysWithModRof } from "../rules/weapon-mod-mode.mjs";
+import { SWARM_CAP } from "../rules/swarm.mjs";
+import { fumbleCrit, stormFumbleLocation } from "../rules/weapon-mod-fumble.mjs";
+import { getHeldHand, currentMeleeGrip } from "../rules/hands.mjs";
+import { integratedGripBlock } from "../rules/integrated-gun.mjs";
+import { hasActiveMachineTrait } from "../rules/bronze-myrmidon.mjs";
+import { sealNameBonus, aethericDamageFormula } from "../rules/daemon-bane-mods.mjs";
+import { cruelSunBlocksFate, stripFaithProps } from "../rules/cruel-sun.mjs";
+import { lasTrackerDefenceReroll } from "../rules/weapon-mod-mode.mjs";
+import { aethericModOn } from "./aetheric-accumulator.mjs";
 import { qualityEffects, buildQualityChatBlock }    from "../constants/quality.mjs";
 import { splinterFullAutoTearing, isSplinter, splinterReminders } from "../constants/drukhari-splinter.mjs";
 import { vehicleHitLocation }                        from "../constants/vehicle.mjs";
@@ -63,7 +86,8 @@ import { hidingInHordeSplit }                        from "./horde-tokens.mjs";
 import { applyGrappleOnHit, isBiteWeapon }             from "./grapple.mjs";
 import { bodyguardsFor, anointedFor }                  from "./bodyguard.mjs";
 import { hasDodgeTalent }                              from "../rules/dodge-talents.mjs";
-import { coveringDefendersOf, offerFreeAttack }        from "./free-attack.mjs";
+import { coveringDefendersOf, offerFreeAttack, friendlyContactTokenDocs } from "./free-attack.mjs";
+import { palisadeTriggers } from "../rules/palisade.mjs";
 import { rollOgrynWeaponBreak, ogrynBreakNote }      from "./ogryn-weapon-break.mjs";
 import { getEvasionPool, poolAffordableHits }         from "./evasion-pool.mjs";
 import { activeSwarm }                                from "../rules/ethereal-swarm.mjs";
@@ -119,12 +143,19 @@ import { armStrengthBonusFor } from "../rules/power-harness.mjs";
 import { terrorSniperEligible }                       from "../rules/terror-sniper.mjs";
 import { misfireCandidates, hasTargetSelection }      from "../rules/target-selection.mjs";
 import { laserDotOffered }                            from "../rules/laser-sight.mjs";
+import { isExtinguisherWeapon } from "../rules/extinguisher.mjs";
+import { tempormortisOffer } from "./tempormortis.mjs";
+import { chempackJamExplodes } from "../rules/chem-ammo.mjs";
+import { ionizedByBand, highToLowCut } from "../rules/ammo-hit.mjs";
 import { hasFlamerTalent, pyromaniacActive, torrentActive, torrentBlastRadius, torrentMaxDistance } from "../rules/flamer-talents.mjs";
-import { musicDeg, symphonyProps } from "../rules/battle-music.mjs";
+import { symphonyProps } from "../rules/battle-music.mjs";
+import { heardMusicDeg } from "./battle-music.mjs";
 import { twinFateWorse } from "../rules/twin-fate.mjs";
 import { hasItemNamed } from "../rules/req-atom.mjs";
 import { dimacherusBonus } from "../rules/gladiator-talents.mjs";
 import { destructorPenBonus, meleeShotClass } from "../rules/secutor-talents.mjs";
+import { lerneanUnbound } from "../rules/lernean.mjs";
+import { lordReaperDouble, slayerDouble, shadowStalkerDice } from "../rules/veteran-doubles.mjs";
 import { noteSustainedAssault } from "./secutor.mjs";
 import { bloodOfMartyrsNote } from "../rules/hierophant-talents.mjs";
 import { corpsePoisonAttack, hasPutridClarity, hasTrueRot } from "../rules/plague-monk-talents.mjs";
@@ -138,14 +169,19 @@ import { possessionWeaponGiftDamage } from "../rules/possession-weapon-gifts.mjs
 import { livingArsenalWeapon } from "../rules/obliterator-talents.mjs";
 import { coilsBrutalCharge } from "../rules/electropriest.mjs";
 import { cellPhenomenonOn } from "../rules/warpsmith.mjs";
+import { isMassiveMawBite, mawNote } from "./possession-maw.mjs";
 import { ashMantleActive, ashMantleNote, fistfulActive, fistfulNote, fistfulBlocks, FISTFUL_FLAG } from "./dreadnought-talents.mjs";
 import { fireDanceActive } from "../rules/fire-dance.mjs";
 import { freeShotLocksAim, hasBayonetCharge, BAYONET_SHOT_PENDING_FLAG } from "../rules/run-and-gun.mjs";
-import { bayonetShotButtonsHtml, independentShotOfferHtml } from "./free-shot.mjs";
+import { bayonetShotButtonsHtml, independentShotOfferHtml, recordChainShot } from "./free-shot.mjs";
 import { evasionImperativeBonus, hasEvasionRecoilImperative } from "./imperative-bonuses.mjs";
 import { isFusedByHandOfDeath }                       from "../rules/hand-of-death.mjs";
 import { counterAttackTriggers, counterAttackSectionHtml } from "./counter-attack.mjs";
 import { burningRetaliationHtml } from "./burning-body.mjs";
+import { electroCoronaRetaliationHtml } from "./electro-corona.mjs";
+import { coverShotsButtonHtml } from "./cover-wear.mjs";
+import { modShotDamage } from "../rules/weapon-mod-damage.mjs";
+import { stabilizedDamage } from "../rules/weapon-mod-profile.mjs";
 import { invocationNaturalAdd } from "../rules/invocation-natural.mjs";
 import { suffersBlindness } from "../rules/blindness.mjs";
 import { evadesHordeAsSingle } from "../rules/horde-single-target.mjs";
@@ -154,6 +190,7 @@ import { POISONER_CAP } from "../rules/medic-talents.mjs";
 import { hasTalentCapability } from "../rules/ability-by-key.mjs";
 import { surgicalPrecisionButtonHtml } from "./surgical-precision.mjs";
 import { balearicSbBonus, grenadierScatterReduce, volleyThrowApplies, volleyRof, grenadeCookingDodgePenalty } from "../rules/throwing-talents.mjs";
+import { knifeDamageReroll } from "../rules/damage-reroll.mjs";
 import { crushingBlowBonus, mightyShotDamage, plasmaExpertiseReliability, plasmaMasteryBonus } from "../rules/damage-talents.mjs";
 import { maximalBlastRating, maximalBlastNote, maximalRange } from "../rules/maximal-mode.mjs";
 import { COMMAND_SUPPRESSED_FLAG, commandSuppressedNow } from "../rules/command-suppression.mjs";
@@ -179,8 +216,11 @@ import { LEGIONNAIRE_VIRTUOSO, isLegionRangedWeapon } from "../rules/legionnaire
 import { SKY_PREDATOR, activeDieResults, isChargeFromFlight, swapDiceFor } from "../rules/die-swap.mjs";
 import { IN_FLIGHT_ALTITUDES } from "./movement-actions.mjs";
 import { singleCombatBonus } from "./single-combat.mjs";
+import { hasDarkArts } from "../rules/warlock-talents.mjs";
 import { butcherStatus } from "./beastman-subrace.mjs";
 import { baseIsCharge, baseIsFullAttack, baseIsMountedAttack } from "../rules/melee-base.mjs";
+import { techZoneWeaponShift, shiftedJamAt, isQuellable } from "../rules/tech-zone-weapons.mjs";
+import { logisPenalty } from "../rules/logis-phase2.mjs";
 
 /**
  * Экстремальный урон (стр. 166-170): куб урона выбросил Х+ — порог берётся из
@@ -320,7 +360,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // оружия ДО всего остального — счёт попаданий, расход патронов, клин.
   const ownFireIdx = profileHasOwnFire(opts.profile)
     ? authoredProfileIndex(item, opts.profile, opts.profileIdx) : -1;
-  const sys     = legacyWrathEffectiveRof(sysWithProfileFire(rawSys, opts.profile), item);
+  let   sys     = legacyWrathEffectiveRof(sysWithProfileFire(rawSys, opts.profile), item);
   // Куда писать остаток магазина: в профиль (свой ствол) или в оружие.
   const magazineUpdate = (value, extra = {}) => ownFireIdx >= 0
     ? { ...profileFireUpdate(item, ownFireIdx, { magazineCur: value }), ...extra }
@@ -367,14 +407,39 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // Дары-усилители Одержимого на слитом оружии (rules/possession-weapon-gifts.mjs):
   // Молниевое Поле — урон E и +2 Dmg/Pen, Варп-Пламя — E(Fl), Лезвия Душ — урон вдвое.
   const giftDmg = possessionWeaponGiftDamage(actor, item);
-  const effDmgType = giftDmg.damageType || eff.damageType;
-  const effDmgSubtype = giftDmg.damageType ? giftDmg.damageSubtype : eff.damageSubtype;
+  let effDmgType = giftDmg.damageType || eff.damageType;
+  let effDmgSubtype = giftDmg.damageType ? giftDmg.damageSubtype : eff.damageSubtype;
   let   effPen0    = eff.penetration;
 
   // ── Особые свойства оружия (+ от установленных модификаций) ───────────────
   //   Если выбран доп. профиль со своими свойствами (Крюк/Посох) — берём их
   //   вместо базовых (у профилей разные наборы: Devastating vs Primitive и т.п.).
-  const modFx     = getModEffects(actor, item, { profile: P });
+  // Режим мода (И-6): условия — режим огня, Закрепление, «Ход без движения»; Морозное Поле — свой
+  // набор у выключенного оружия (галочка окна атаки или Поле Дискорданта).
+  const modFx     = getModEffects(actor, item, {
+    profile: P, weaponOff: !!opts.weaponOff || fieldDisablesWeapon(actor, item),
+    shot: { rofMode, braced: !isMelee && isBraced(actor, item), moved: !!actor.getFlag?.("warhammer-dbc", "movedThisTurn") }
+  });
+  // Вторичные Триггеры: «только в режиме одиночных выстрелов» — иные режимы при включённом моде запрещены.
+  const rofLockMsg = isMelee ? "" : rofLockReason(getActiveMods(actor, item, { profile: P }), rofMode);
+  if (rofLockMsg) { ui.notifications?.warn(`⚠️ ${rofLockMsg}`); return; }
+  // Откладывающий Тепловой Банк (мод И-11): брошенное при Перегреве оружие 1d5+1 Раундов не стреляет.
+  if (!isMelee && weaponHot(item.getFlag?.("warhammer-dbc", HOT_FLAG), game.combat)) {
+    ui.notifications?.warn(`⚠️ «${item.name}» раскалено после Перегрева (Откладывающий Тепловой Банк) — пока не стреляет.`);
+    return;
+  }
+  // Критический Накопитель (мод И-11): выстрел с отложенным Перегревом — +1d10 Dmg (Перегрев — после выстрела).
+  // Переигровка того же выстрела (+10 за Судьбу, сдвиг места) сохраняет +1d10 (storedOpts), Перегрев — только у первого.
+  const deferredOverheat = !isMelee && hasDeferredOverheat(item) && !opts.skipAmmo && opts.forcedRoll == null;
+  const deferredDice = deferredOverheat || !!opts.deferredOverheatDice;
+  // Ствол-рукоятка (core стр. 222): «стрелять можно, только держа оружие в Обратном Хвате».
+  const gripBlockMsg = integratedGripBlock(P, currentMeleeGrip(item));
+  if (gripBlockMsg) { ui.notifications?.warn(`⚠️ ${gripBlockMsg}`); return; }
+  // Скорострельный Модуль (при Закреплении): длинная очередь RoF 6 — и счёт попаданий, и расход патронов.
+  if (!isMelee) sys = sysWithModRof(sys, modFx);
+  // Стабилизатор Силового Поля (И-5): E → R лезвием / I(Cr) бойком.
+  const stab = modFx.powerFieldStabilizer ? stabilizedDamage(item, P, effDmgType) : null;
+  if (stab) { effDmgType = stab.damageType; effDmgSubtype = stab.damageSubtype; }
   // Заряженный боеприпас нужен уже здесь: он может добавлять свойства оружия.
   const loadedAmmo = sys.loadedAmmoId ? actor.items.get(sys.loadedAmmoId) : null;
   // Снаряд орудия техники (wdbc-nzzgn): абсолютные Dmg/Pen из книги ЗАМЕНЯЮТ базу
@@ -386,9 +451,18 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     // «Убирает 1 кубик урона» (Диаволо, Фраг автопушки, стр. 204): отрицательные
     // «Кубы урона» боеприпаса снимают кубики базы — тем же правилом, что хват 1р
     // (−1 кубик, а у единственного — −4). Положительные идут доп. кубами ниже.
-    const ammoDiceDrop = Math.max(0, -(Number(loadedAmmo?.system?.damageDiceMod) || 0));
+    // Ионизированное (боеприпас, core стр. 171): Дальняя и дальше — −1 кубик.
+    const ionizedDrop = loadedAmmo?.flags?.["warhammer-dbc"]?.ionized ? ionizedByBand(opts.rangeBand, { pointBlank: !!opts.pointBlank }).dropDice : 0;
+    const ammoDiceDrop = Math.max(0, -(Number(loadedAmmo?.system?.damageDiceMod) || 0)) + ionizedDrop;
     if (ammoDiceDrop) effDamage = dropDamageDice(effDamage, ammoDiceDrop);
+    // «Меняет кубик урона на 1d5» (Капсула, стр. 204).
+    effDamage = swapDamageDie(effDamage, loadedAmmo?.system?.damageDieOverride);
   }
+  // Режим мода (И-6): Термальный «1 Dmg, Pen 0», Распыление −1 кубик и ½Pen, Бласт/Вспышка +1d10
+  // (Вспышка — ещё +1d10 по Рою: Трейт Swarm цели).
+  const modeTarget = [...(game.user?.targets ?? [])][0]?.actor ?? null;
+  effDamage = modeDamage(effDamage, modFx, { swarm: !!(modeTarget && modFx.swarmBonusDice && hasRuleFlag(modeTarget, SWARM_CAP)) });
+  effPen0 = modePen(effPen0, modFx);
   // Тандем: у встроенного оружия свойства СВОИ, даже пустые — иначе оно подхватило бы свойства тяжёлого носителя.
   const _propSource = (P && Array.isArray(P.weaponProps) && (P.weaponProps.length || P.tandem))
     ? { system: { weaponProps: P.weaponProps } }
@@ -397,7 +471,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     gripProps:   opts.gripProps || [],
     gripKey:     opts.gripKey,
     gripProps2h: sys.gripProps2h || [],
-    ammoProps:   loadedAmmo?.system?.properties || [],
+    ammoProps:   [...(loadedAmmo?.system?.properties || []),
+      // Ионизированное: в Упор — Blinding (1).
+      ...((!isMelee && loadedAmmo?.flags?.["warhammer-dbc"]?.ionized && ionizedByBand(opts.rangeBand, { pointBlank: !!opts.pointBlank }).blinding) ? [{ key: "blinding", rating: 1, rating2: 0 }] : [])],
     condProps:   opts.ammoCondProps || [],
     // Свойства от правила (wdbc-w8z4): уже отобраны диалогом атаки по `when`
     // (см. attack-dialog.mjs, resolveTest(...).weaponProps) — здесь только долив.
@@ -427,6 +503,23 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   }
   const offDmgMod = off.dmgMod, offPenMod = off.penMod, offNote = off.note || fieldOffNote;
   if (off.damage) effDamage = off.damage;
+  // Условия по цели (моды И-8): Эфиропроводящее Поле — +1 кубик по цели с ≥3 поддерживаемыми психосилами
+  // (+1 ещё при ≥7); Вольтаический Зарядник — +1d10 по Machine и технике, пока у выстрела есть Scatter.
+  const sealNamed = !!modeTarget && sealNameBonus(getActiveMods(actor, item, { profile: opts.profile || null }), modeTarget);
+  const modTargetDice = (modFx.aetherConduit && modeTarget ? aetherConduitDice(sustainedPowersOn(modeTarget, game.actors ?? [])) : 0)
+    + ((modFx.vsMachineDice && modeTarget && (modeTarget.type === "vehicle" || hasActiveMachineTrait(modeTarget))
+        && _mergedEntries.some(e => e.key === "scatter")) ? modFx.vsMachineDice : 0)
+    // Пентаграмматические Печати с Истинным Именем цели (core стр. 225): «+1 кубик урона только против этого демона».
+    + (sealNamed ? 1 : 0);
+  if (modTargetDice) effDamage = addDamageDice(effDamage, modTargetDice);
+  // Критический Накопитель (мод И-11): выстрел с отложенным Перегревом — «+1d10 Dmg».
+  if (deferredDice) effDamage = addDamageDice(effDamage, 1);
+  // Вольтаический Зарядник «не работает с боеприпасами, убирающими Scatter» — целиком, и Shocking тоже
+  // (если своего Shocking у оружия нет; ревью 01.12).
+  if (modFx.vsMachineDice && !_mergedEntries.some(e => e.key === "scatter")
+      && !(_propSource.system?.weaponProps ?? []).some(p => p?.key === "shocking")) {
+    _mergedEntries = _mergedEntries.filter(e => e.key !== "shocking");
+  }
   // Оружие Наследия (core-8 п.2.1–2.2, стр. 426): +½Inf.b(окр.▲) к Dmg и Pen от
   // ТЕКУЩЕГО Бесчестия владельца; у «Перебора» — полный Inf.b, при бусте за
   // Очко Бесчестия — 2×Inf.b. Раньше записывалось в профиль при Возвышении.
@@ -465,7 +558,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   const igniter = igniterZone(actor, { item, isMelee, aimValue: aimZoneOf(aimTarget?.value) }) || "";
   // Симфония (Воин Ноты, rules/battle-music.mjs): музыка на 6+ Успехов — Felling (Успехи−5) и Precise.
   const symphony = hasItemNamed(actor, "Symphony", ["talent"])
-    ? symphonyProps(musicDeg(actor, { combat: game.combat?.started ? game.combat : null, now: game.time?.worldTime ?? 0 }),
+    ? symphonyProps(heardMusicDeg(actor, { combat: game.combat?.started ? game.combat : null, now: game.time?.worldTime ?? 0 }),
       { isMelee, thrown: sys.weaponClass === "thrown" }) : [];
   for (const p of symphony) {
     const i = _mergedEntries.findIndex(x => x.key === p.key);
@@ -475,6 +568,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // Убийца Ведьм (Виткис, rules/vitkis-talents.mjs): за Очко Бесчестия рукопашная атака под Провидцем — Sanctified.
   const witchslayerOn = witchslayerArmed(actor, { isMelee });
   if (witchslayerOn && !_mergedEntries.some(x => x.key === "sanctified")) _mergedEntries.push({ key: "sanctified" });
+  // Пентаграмматические Печати с Истинным Именем цели (core стр. 225): «даёт оружию свойство Sanctified» против этого демона.
+  if (sealNamed && !_mergedEntries.some(x => x.key === "sanctified")) _mergedEntries.push({ key: "sanctified" });
   const wallopOn = wallopRating != null && !_mergedEntries.some(x => x.key === "concussive");
   if (wallopOn) _mergedEntries.push({ key: "concussive", rating: wallopRating });
   // Выпуск Батареи (rules/batpack-dump.mjs): лаз-оружию с Power Setting на эту атаку — Storm(2), +1d10 Dmg (ниже),
@@ -564,6 +659,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // Метку снимает первое попадание; переигровка той же атаки берёт израсходованное Подношение из opts.talentPaid.
   const bloodOffering = isMelee ? (opts.talentPaid?.bloodOffering ?? bloodOfferingForAttack(actor, item)) : { dmg: 0, sanctified: false };
   if (bloodOffering.sanctified && !_mergedEntries.some(x => x.key === "sanctified")) _mergedEntries.push({ key: "sanctified", rating: 0 });
+  // Жестокое Солнце (core стр. 243): у верящего в Императора, видящего солнце, «священное оружие теряет свойство Sanctified».
+  if (_mergedEntries.some(x => x.key === "sanctified") && cruelSunBlocksFate(actor)) _mergedEntries = stripFaithProps(_mergedEntries);
   // Обратный Удар (MELEE_MANEUVERS.reverseStrike): вторая атака профилем посоха получает Concussive(0),
   // если у оружия нет его с более высоким рейтингом.
   if (opts.reverseStrikeSecond) {
@@ -594,9 +691,19 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     if (own) own.rating = Math.max(Number(own.rating) || 0, ironGarden);
     else _mergedEntries.push({ key: "multiStrike", rating: ironGarden });
   }
-  const wProps    = resolveWeaponPropsList(_mergedEntries);
+  // Электродуга: T против Shocking −2×PR.
+  const arcShock  = arcShockingMod(item);
+  const wProps    = resolveWeaponPropsList(_mergedEntries).map(p => arcShock && p.def?.key === "shocking" ? withTestMod(p, arcShock) : p);
   const wp         = aggregateAuto(wProps);
   wp.reliabilityScore += modFx.reliabilityMod || 0;
+  // Коготь Корвус (мод И-9): Выпад профилем меча/ножа/глефы/копья «теряет свойство Tearing для этого приёма».
+  if (isMelee && opts.techniqueOpts?.technique === "thrust" && corvusOpens(modFx, item, P)) wp.tearing = false;
+  // Откалиброванные Эмиттеры (мод И-8): Экстремальный Урон даёт этому попаданию Flame (кнопка урона карточки).
+  wp.extremeFlame = !!modFx.extremeFlame;
+  // Моды с зарядом «за попадание», действовавшие на эту атаку (Прометеево Поле, Желоб) — id на кнопку урона.
+  wp.chargeHitMods = (modFx.chargeHitMods ?? []).join(",");
+  // Токс Спрэй (стр. 206): метка на оружии от прошлой зарядки, гаснет Алхим-Укреплением.
+  if (!isMelee) wp.reliabilityScore += ammoScarReliability(item, modFx.names);
   // Переигровка той же атаки: сдвиг места, Горжет, +10/Успех за Очко (forcedRoll) и переброс за Судьбу (skipAmmo).
   const replay = !!opts.skipAmmo || opts.forcedRoll != null;
   // Когнис (rules/cognis.mjs): допуск по Трейту Mechanicum Implants; атака через I
@@ -652,6 +759,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   const baseBlastRating = Number(wp.blastRating) || 0;
   if (maximalOn) wp.blastRating = maximalBlastRating({ blast: baseBlastRating, maximalOn, masteryBlast });
   const maximalBlastLine = maximalBlastNote({ blast: baseBlastRating, maximalOn, masteryBlast });
+  // Нестабильное: в Maximal Blast (1) или +1 к Blast (урон +2 — ammoDmgMod ниже).
+  if (maximalOn && !isMelee && loadedAmmo?.flags?.["warhammer-dbc"]?.unstableMaximal) wp.blastRating = (Number(wp.blastRating) || 0) + 1;
   // Тесное помещение, продолжение (стр. 36, wdbc-x1nz.2.63): X Dmg — радиус
   // ×1.5 (окр.▲). Правится прямо в wp.blastRating — единая точка, откуда
   // берут радиус и шаблон (attack-card.mjs), и рассеивание (blastScatter
@@ -718,6 +827,10 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // зависит от hit/остального состояния атаки, переносить безопасно.
   const targetToken = [...(game.user?.targets ?? [])][0] ?? null;
   const defenderActor = targetToken?.actor ?? targetToken?.document?.actor ?? null;
+  // Эфирный Накопитель (мод И-7, core стр. 225): заряжен — кнопка разряда на карточке попадания (combat/aetheric-accumulator.mjs).
+  { const aMod = aethericModOn(item);   // кнопка — в секции «Применить урон», она есть только у попадания
+    wp.aetheric = aMod ? { name: aMod.name, targetUuid: defenderActor?.uuid ?? "",
+      formula: aethericDamageFormula(defenderActor, { hasDaemonic: hasDaemonicTrait }) } : null; }
   // Гусар (3-cross-actor-5482): «верховые атаки против Орды… получают Devastating (2)».
   if (isMelee && opts.baseKey === "mounted" && defenderActor?.type === "horde" && hasHussar(actor)) {
     wp.devastatingRating = Math.max(wp.devastatingRating || 0, 2);
@@ -735,9 +848,23 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // вовсе (structural wp.unseen/Сокрытая Угроза продолжают действовать как
   // обычно, это исключение только для facing-детекта).
   const attackerToken = await resolveAttackerToken(actor.uuid);
+  // Зеркало (мод И-9) снимает только Незримость «со спины» — запоминаем, была ли атака Незримой ДО геометрии.
+  const unseenBeforeRear = !!wp.unseen;
   const sneakAttackUnseen = !!(targetToken && attackerToken && !hasJanusRearVision(defenderActor)
     && isOutsideDefenderView(targetToken, attackerToken));
   if (sneakAttackUnseen) wp.unseen = true;
+  // Инжектор Запала Безопасности (мод И-12, core стр. 171): после Прицеливания — мин./макс. дальность подрыва.
+  // Ближе минимальной — ракета не взрывается, 1d10+3 I(Cr) Primitive; дальше максимальной — подрыв через 1d5 м
+  // за отметкой, по цели не попадает. Переигровка той же атаки берёт настройку из storedOpts.
+  const fuse = (!isMelee && modFx.safetyFuse && aiming && aiming !== "none")
+    ? (opts.fuseRange ?? await askFuseRange(item)) : null;
+  const fuseDist = (fuse && targetToken && attackerToken) ? tokenDistance(attackerToken, targetToken) : null;
+  const fuseResult = fuse ? fuseOutcome(fuseDist, fuse) : "normal";
+  if (fuseResult === "inert") {
+    effDamage = modFx.fuseInertDamage || FUSE_INERT.damage; effDmgType = FUSE_INERT.damageType; effDmgSubtype = FUSE_INERT.damageSubtype;
+    effPen0 = 0; wp.primitive = true; wp.blastRating = 0;
+  }
+  if (fuseResult !== "normal" && !opts.fuseRange) await postFuseOutcome(actor, item, fuseResult, { fuse, distance: fuseDist });
 
   // Blindside / Из Слепой Зоны (wdbc-1rno.2, rules/unseen-talents.mjs):
   // «При победе, если его следующее действие — атака ножом по этой цели,
@@ -806,8 +933,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
 
   // Knife Fighter / Боец на Ножах (rogue.core.knifeFighter): «ножи, наносящие
   // d10 урона, в его руках получают свойство Extreme (9)». «Перебрасывать
-  // броски на урон от ножей» — не сделано (нет общего примитива «переброс
-  // урона», тот же разрыв у Poisoner/Медик — wdbc-obo8v).
+  // броски на урон от ножей» — пункты меню карточки (rules/damage-reroll.mjs).
   if (isMelee && isKnifeWeapon(item) && /d10/i.test(String(item?.system?.damage ?? ""))
     && hasRuleFlag(actor, "rogue.core.knifeFighter")) {
     wp.extremeThreshold = Math.min(wp.extremeThreshold, 9);
@@ -825,6 +951,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // sheets/attack/mods.mjs). «Не издаёт звука» — честно только строка в
   // карточке ниже (formatNotes), детектора смерти на этом такте ещё нет.
   const targetSurprised = !!opts.targetSurprised;
+  // Бранители (XIX, Культура): «бросать на урон рукопашных атак по застигнутым
+  // Врасплох целям два раза, выбирая лучший» — тот же двойной бросок, что у Артиллерии.
+  const revilersBestDamage = isMelee && targetSurprised && hasRuleFlag(actor, "damage.bestOfTwoVsSurprised");
   const quietEliminationActive = targetSurprised && hasQuietElimination(actor);
   if (quietEliminationActive) wp.quietEliminationBonus = true;
   // ── Качество оружия ──────────────────────────────────────────────────────
@@ -855,6 +984,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   if (qAuto.losesPrimitive) wp.primitive = false;
   // Unarmed Master / Безоружный Мастер (стр. 62): безоружные атаки теряют Primitive.
   if (unarmedLosesPrimitive(actor, item)) wp.primitive = false;
+  // Всё – Оружие: Избирательная атака импровизированным (ствол как рукопашное), кроме как в торс, — без Primitive.
+  if (isMelee && P?.label === IMPROVISED_MELEE_LABEL && everythingAWeaponStrips(actor, aimTarget?.value)) wp.primitive = false;
   // Броненосец (rules/bronenosets-talents.mjs): Великий Лук Хаоса / Избранное Пламя — +Dmg/+Pen, без Primitive.
   const exaltedWpn = bronenosetsWeaponBonus(actor, item, { isMelee });
   if (exaltedWpn.losesPrimitive) wp.primitive = false;
@@ -867,6 +998,16 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     const slaughterReliability = legacySlaughterAmmoReliability(item, loadedAmmo);
     if (slaughterReliability != null) wp.reliabilityScore = slaughterReliability;
   }
+  // Бласт Модуль: «Если Надёжность оружия опустилась до −1, этот режим вообще нельзя использовать,
+  // а при попытке это сделать оружие Заклинивает» (core стр. 171) — по итоговой Надёжности (Качество,
+  // Литания, Тандем уже сложены выше; ревью 01.12).
+  if (modFx.wearLock && !isMelee && !replay && wp.reliabilityScore <= -1) {
+    await item.update({ "system.jammed": true });
+    ui.notifications?.warn(`⚠️ «${item.name}»: Надёжность ${wp.reliabilityScore} — режим мода нельзя использовать, оружие Заклинило. Выключите режим и Расклиньте.`);
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="roll-allout-note">«${esc(item.name)}»: попытка выстрелить в режиме мода при Надёжности ${wp.reliabilityScore} — оружие Заклинило (core стр. 171).</div>` });
+    return;
+  }
   // Мельта/Рассеивание зависят от дистанции — флаг приходит из диалога
   const shortRange = !!opts.shortRange;
   // Melta (05-01): на Короткой и ближе ещё и «игнорирует Трейт техники
@@ -877,7 +1018,16 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   const band     = bandList[Number(opts.bandIdx)] || null;
 
   const ammoSys    = loadedAmmo?.system;
-  const ammoDmgMod    = ammoSys?.damageMod         ?? 0;
+  // Нестабильное (боеприпас, core стр. 171): «в режиме Maximal +2 Dmg и Blast (1) (или +1 к Blast)».
+  const unstableMax = maximalOn && !isMelee && !!loadedAmmo?.flags?.["warhammer-dbc"]?.unstableMaximal;
+  // Ионизированное (core стр. 171): в Упор +1 кубик; на Боевой наибольший кубик заменяется наименьшим.
+  const ionizedAmmo = !isMelee && !!loadedAmmo?.flags?.["warhammer-dbc"]?.ionized;
+  const ionizedBand = ionizedByBand(opts.rangeBand, { pointBlank: !!opts.pointBlank });
+  const ionizedPointBlank = ionizedAmmo && ionizedBand.addDice > 0;
+  const ionizedCombat = ionizedAmmo && ionizedBand.swapHighLow;
+  // Воскблок: кубик Scatter и на Короткой (attack-outcome.mjs::bonusDamageDice).
+  if (!isMelee && loadedAmmo?.flags?.["warhammer-dbc"]?.waxblock) wp.waxblock = true;
+  const ammoDmgMod    = (ammoSys?.damageMod         ?? 0) + (unstableMax ? 2 : 0);
   const ammoPenMod    = ammoSys?.penetrationMod     ?? 0;
   const ammoRngMult   = ammoSys?.rangeMultiplier    ?? 1;
   const ammoRngAdd    = ammoSys?.rangeMod           ?? 0;
@@ -895,7 +1045,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // forcedRoll старше: если атаку переигрывают, перебрасывать уже нечего.
   // Выдержка Гранаты (rules/throwing-talents.mjs, Sahara 3-8318): тест Logic(I)+0 ДО броска гранаты, если в окне стоит галочка;
   // при перебросах той же атаки результат берётся из opts.talentPaid.cooking, а не бросается заново.
-  const cooking = await resolveGrenadeCooking(actor, { sys, isMelee, toggles, paid: opts.talentPaid?.cooking });
+  // Рикошетный Модуль (мод И-12): Таланты гранат — как для брошенной гранаты.
+  const cooking = await resolveGrenadeCooking(actor, { sys: ricochetTalentSys(sys, modFx), isMelee, toggles, paid: opts.talentPaid?.cooking });
   const cookingPenalty = grenadeCookingDodgePenalty(cooking);
   let rerollDropped = [];
   let roll;
@@ -947,8 +1098,17 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     const secondIsBetter = (o2.success && !o1.success) || (o2.success && o1.success && o2.deg > o1.deg);
     const [main, other, otherOutcome] = secondIsBetter ? [secondRoll, roll, o1] : [roll, secondRoll, o2];
     roll = main;
-    twinOther = { roll: other, hit: otherOutcome.success };
+    twinOther = { roll: other, hit: otherOutcome.success, deg: otherOutcome.deg };
     wp.twinBothHit = o1.success && o2.success;
+    // Упор по Оглушённой/Беспомощной цели или стоявшей технике (стр. 170):
+    // обе атаки — отдельные, попадания складываются, без «+1».
+    wp.twinSeparate = wp.twinBothHit && twinSeparateApplies({
+      pointBlank: !!opts.pointBlank, meleeShot: !!opts.meleeShot, target: defenderActor });
+    // Бласт Модуль: Twin-Linked режима «не даёт +1 попадания (если только у оружия нет его от другого
+    // источника)» — собственных свойств оружия/профиля без Twin-Linked нет → без бонуса.
+    if (modFx.twinLinkedNoHit && !(_propSource.system?.weaponProps ?? []).some(p => p?.key === "twinLinked")) {
+      wp.twinBothHit = false; wp.twinSeparate = false;
+    }
   } else if (wp.twinVolley && !wp.spray && opts.forcedRoll != null) {
     // Переигровка старого сообщения без записанного второго броска — бонуса нет.
     wp.twinBothHit = false;
@@ -994,11 +1154,15 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // нет — обычный Критический Провал.
   const betrayalAllyToken = (rv === 100 && legacyHistoryIs(item, "Наследие Предательства"))
     ? betrayalRandomAllyToken({ isMelee, attackerToken, targetToken }) : null;
-  const { success: hit, deg: rolledDeg, auto: autoHitKind } = attackHitOutcome({
+  const hitOutcome = attackHitOutcome({
     rv, threshold, isMelee, wp,
-    forceHit: opts.forceHit || !!betrayalAllyToken, forceFail: handOfKhorneForceFail, fixedSuccessDeg: opts.fixedSuccessDeg,
-    crit: opts.crit
+    forceHit: opts.forceHit || !!betrayalAllyToken, forceFail: handOfKhorneForceFail || fuseResult === "overrun", fixedSuccessDeg: opts.fixedSuccessDeg,
+    // Дополнительная Голова / Открытый Механизм (И-4): Предел Критических Провалов ниже.
+    crit: fumbleCrit(opts.crit, modFx)
   });
+  const autoHitKind = hitOutcome.auto;
+  // Экспертиза на атакующем: Провал — 1 Успех, мало Успехов — PR (решённое без броска не трогает).
+  const { success: hit, deg: rolledDeg } = autoHitKind ? hitOutcome : otherFate(actor, hitOutcome);
   // Наследие Бойни (H1, стр. 426): +20/−30 уже сложены в порог ДО этого
   // броска (sheets/attack/selection.mjs для рукопашной ветки, sheets/attack/
   // mods.mjs для стрелковой) — здесь только гасим флаг, «следующая атака»
@@ -1081,7 +1245,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // Крит-диапазон читается по броску АТАКИ — у Распыления его нет (d100 всё
   // равно катается: он нужен ChatMessage и анимации кубов), поэтому строка
   // Критического Успеха/Провала для Spray не печатается вовсе.
-  const critOutcome = autoHitKind === "spray" ? null : criticalOutcome(rv, opts.crit);
+  const critOutcome = autoHitKind === "spray" ? null : criticalOutcome(rv, fumbleCrit(opts.crit, modFx));
   const critLine = critOutcome ? critLineHtml(critOutcome) : "";
   // На Честном Слове (rules/jury-rigging.mjs): Критический Провал наспех починенным оружием снова его ломает.
   const juryRigBroke = !opts.skipAmmo && opts.forcedRoll == null && juryRigBreaks(item, critOutcome);
@@ -1105,6 +1269,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // Метка всё равно гасится ниже — Тройка свою атаку совершила.
   const focusFireBonusOn = focusFireOn && !evadesHordeAsSingle(defenderActor);
   const focusEvasion = focusFireBonusOn ? -20 : 0;
+  // Логарифм Определённости (Логис): цели −5 на Избегания за вложенный ЛД (opts едет и в переброс).
+  const logisEvasion = logisPenalty(opts.logisLogarithm);
 
   // Граната, Критический Промах (стр. 40, wdbc-x1nz.2.59): «граната падает
   // персонажу под ноги и взрывается» — весь остаток обычного разбора атаки
@@ -1131,9 +1297,20 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // «При Критическом Промахе наносит попадание по себе в случайную часть
   // тела» — тот же приём короткого замыкания, что у гранаты выше. Кнут
   // дополнительно не получает бонус Силы к этому попаданию (книга).
-  if (isMelee && critOutcome?.failure
+  // Депульсорные Предохранители (мод И-4): «попадание по себе только на 100, а не на любом Критическом Провале».
+  if (isMelee && critOutcome?.failure && !(modFx.fumbleSelfHitOn100Only && rv !== 100)
     && (sys.meleeCategory === "Кистень" || sys.meleeCategory === "Кнут")) {
     await resolveFlailMeleeFumble(actor, item, { noStrengthBonus: sys.meleeCategory === "Кнут" });
+    return;
+  }
+  // Штормовое Поле (мод И-4): Критический Провал на попадание — попадание в руку, которой держат
+  // (в двух — случайную), без S.b.
+  if (isMelee && critOutcome?.failure && modFx.stormField) {
+    const handRv = (await new Roll("1d10").evaluate()).total;
+    await resolveFlailMeleeFumble(actor, item, {
+      noStrengthBonus: true, location: stormFumbleLocation(getHeldHand(item), handRv),
+      note: "Штормовое Поле цепляет владельца: попадание в руку, которой держат оружие, без бонуса S.b (core стр. 207)."
+    });
     return;
   }
 
@@ -1141,13 +1318,16 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // Распыление клинит не по броску атаки, а по первому кубику урона (стр. 168,
   // sprayJamFace) — общий порог по d100 к нему неприменим, см. sprayJam ниже.
   // Живой Арсенал (Облитератор, rules/obliterator-talents.mjs): оружие никогда не Заклинивает.
-  const arsenalNoJam = livingArsenalWeapon(actor, item);
-  const jamAt    = arsenalNoJam ? null : jamThreshold(wp);
+  const arsenalNoJam = livingArsenalWeapon(actor, item) || armNeverJams(item);
+  // Шаблон Техночуда (Смазка +10 / Заклинивание −20 к Пределу клина, пачка Ж).
+  const jamAt    = arsenalNoJam ? null : shiftedJamAt(jamThreshold(wp), techZoneWeaponShift(actor).jam);
   const jamNoteAt = (!isMelee && !wp.spray && sys.weaponClass !== "thrown") ? jamAt : undefined;
   // Метательное (стр. 40, wdbc-x1nz.2.58): «При Критическом Промахе,
   // метательное оружие не Заклинивает» — исключено из общего механизма
   // Заклинивания по Надёжности целиком, не только на натуральном крите.
   const jammed   = !isMelee && !wp.spray && sys.weaponClass !== "thrown" && jamAt !== null && rv >= jamAt;
+  // Цепной Выстрел (Моритат): промах или клин обрывают цепочку этого оружия, иначе −1 выстрел.
+  if (opts.freeShot === "chainShot" && opts.forcedRoll == null) await recordChainShot(actor, item, { stop: !hit || jammed });
   // Перегрев (core, «Особые Свойства»): «вместо Клина наносит урон по самому
   // стрелку, в руку, что держит его» — оружие не клинит, патроны не портятся.
   // Ячейка Позора: «Феномены (вместо клина или перегрева для стрельбы)» —
@@ -1158,9 +1338,12 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     return;
   }
   if (jammed && hasOverheats(wProps)) {
-    await resolveOverheat(actor, item, { damage: effDamage, penetration: effPen0, wp, rv });
+    if (deferredOverheat) await releaseDeferredOverheat(actor, item, { damage: effDamage, penetration: effPen0, wp, rv });
+    else await resolveOverheat(actor, item, { damage: effDamage, penetration: effPen0, wp, rv });
     return;
   }
+  // Усмирение Анимуса (пачка Ж): в шаблоне после первой же атаки оружие снова «заклинивает».
+  if (!jammed && !isMelee && techZoneWeaponShift(actor).quell && isQuellable(item)) await item.update({ "system.jammed": true });
   if (jammed) {
     // wdbc-vwfk: раньше заклинивание было только строкой в чате, без
     // последствий — теперь пишет реальное состояние предмета (weaponClass
@@ -1172,6 +1355,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     // возвращает в magazineCur отдельный тест Trade(Weaponsmith)+10 вне боя
     // (combat/clear-jam.mjs::rollRestoreJammedAmmo).
     const curMag = sys.magazineCur || 0;
+    // Химпак (core стр. 204): Клин полуразряженной батареей — взрыв (решается до порчи патронов Клином).
+    const chemBlast = !opts.skipAmmo && chempackJamExplodes(item);
     // Выпуск Батареи: очередь идёт с RoF 10 (не со своей скорострельностью оружия) и ломает оружие даже при клине.
     const spoiled = Math.min(2 * (_getAmmoSpent({ system: batpackOn ? { ...sys, rof_full: BATPACK_ROF } : sys }, rofMode) || 0), curMag);
     await item.update(magazineUpdate(curMag - spoiled, {
@@ -1189,6 +1374,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
       sound: CONFIG.sounds.dice
     }, rollMode);
     await ChatMessage.create(jamData);
+    if (chemBlast) await (await import("./chem-ammo.mjs")).chempackJamBlast(actor, item, { known: true });
     return;
   }
 
@@ -1355,7 +1541,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   const cageFiring = cageFiringApplies(actor, { toggles, isMelee, rofMode, wideBurst });
   // Запрещённый Приём (Cheap Shot, книга): Избегания от него тратят вдвое больше Успехов
   // на отмену каждого попадания; множится с Огневой Клетью.
-  wp.evadeCost = (cageFiring ? CAGE_FIRING_EVADE_COST : 1) * (isMelee && wp.cheapShot ? 2 : 1);
+  wp.evadeCost = (cageFiring ? CAGE_FIRING_EVADE_COST : 1) * (isMelee && wp.cheapShot ? 2 : 1)
+    // Векторная Отдача (мод И-8, core стр. 171): на Короткой и в Упор — 2 Успеха Уклонения за попадание.
+    * (!isMelee && modFx.closeEvadeCost > 1 && (opts.pointBlank || opts.shortRange || opts.rangeBand === "short" || opts.rangeBand === "pointBlank") ? modFx.closeEvadeCost : 1);
   // Момент Гладиатора: промах рукопашной/метательной атаки — −1 очко (rules/momentum.mjs). Один раз на атаку:
   // переигровка (opts.talentPaid.momentumMiss) не снимает повторно, а промах, ставший попаданием, очко возвращает.
   let momentumMissPaid = !!opts.talentPaid?.momentumMiss;
@@ -1447,11 +1635,16 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     wsBonus: Number(actor.system?.characteristics?.ws?.bonus) || 0
   });
   // Квад: попадания второй атаки (если она тоже попала) прибавляются к первой.
-  const quadHitsExtra = (quadOther?.hit && hit)
-    ? hitCount({ hit: true, isMelee, rofMode, deg: quadOther.deg, wp, sys: hitCountSys,
+  // Спаренное в Упор по беспомощной цели (wp.twinSeparate) — так же: вторая
+  // атака отдельная, по своим Успехам, а «+1 за два успеха» не даётся.
+  const sepOther = quadOther ?? (wp.twinSeparate ? twinOther : null);
+  const quadHitsExtra = (sepOther?.hit && hit)
+    ? hitCount({ hit: true, isMelee, rofMode, deg: sepOther.deg, wp: wp.twinSeparate ? { ...wp, twinBothHit: false } : wp, sys: hitCountSys,
         wsBonus: Number(actor.system?.characteristics?.ws?.bonus) || 0 }).count : 0;
   // Двойной Выстрел: дальше второго попадания — «пролетают над целью, промахи».
-  const hitsCount = (doubleTapOn ? doubleTapHits(hitsCountBase) : hitsCountBase) + quadHitsExtra;
+  // Открытый Механизм (мод И-4): «+1 попадание на всех успешных Быстрых и Молниеносных атаках».
+  const modSwiftHits = (hit && isMelee && (opts.isSwift || opts.isLightning)) ? (modFx.swiftExtraHits || 0) : 0;
+  const hitsCount = (doubleTapOn ? doubleTapHits(hitsCountBase) : hitsCountBase) + quadHitsExtra + modSwiftHits;
   const burstKey    = (!isMelee && hit && rofMode === "semi") ? "rof_semi" : (!isMelee && hit && rofMode === "full") ? "rof_full" : null;
   const burstCap    = burstKey ? (Number(hitCountSys[burstKey]) || 0) : 0;
   const burstBase   = burstKey ? (Number(fanningSys[burstKey]) || 0) : 0;
@@ -1498,7 +1691,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // ресурса (которого в системе нет вовсе) магазин просто не расходуется.
   // Оба книжных источника «выстрел не тратит патрон» — Рука Смерти и Дар
   // «Рука-Пушка» — живут в rules/ammo-free.mjs, см. его шапку.
-  const infiniteAmmo = ammoIsFree(item, actor);
+  // Термальный Модуль: «этот режим не тратит топливо».
+  const infiniteAmmo = ammoIsFree(item, actor) || modFx.noAmmoUse
+    || bladesNotSpent(item, rofMode, attackerToken ? meleeContactCount(attackerToken) : 0);
   const expendable = isExpendableOrdnance(item);
   const magazineless = hasNoMagazine({ system: sys }) || expendable;
   if (!isMelee && rofMode !== "melee" && !infiniteAmmo && !magazineless) {
@@ -1512,7 +1707,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
       if (reduced < ammoRof) { controlledBurstSaved = ammoRof - reduced; ammoRof = reduced; }
     }
     burstRofUsed = ammoRof;
-    ammoSpent = ammoRof * (wp.ammoMult || 1) * (maximalOn ? 2 : 1) * (torrentOn ? 2 : 1) + prisma.extraAmmo;
+    // Сверхтекучее (боеприпас, core стр. 171): «тратит 2 топлива на каждый выстрел».
+    const superfluidMult = loadedAmmo?.flags?.["warhammer-dbc"]?.superfluid ? 2 : 1;
+    ammoSpent = ammoRof * (wp.ammoMult || 1) * superfluidMult * (maximalOn ? 2 : 1) * (torrentOn ? 2 : 1) + prisma.extraAmmo;
     // При перебросе/+10 за Очко Судьбы это тот же выстрел — патроны не тратятся повторно.
     if (!opts.skipAmmo) {
       if (ammoSpent > 0) {
@@ -1539,7 +1736,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     }
   }
 
-  if (!isMelee && rofMode !== "melee" && expendable && !opts.skipAmmo) {
+  // Интегральная атака (Взрыв Сердца Кровавого Черепа) не расходуется — combat/spend-expendable.mjs.
+  if (!isMelee && rofMode !== "melee" && expendable && !opts.skipAmmo && !item.flags?.["warhammer-dbc"]?.integralAttack) {
     const left = await spendExpendable(item);
     ammoWarning = `<div class="roll-ammo-low">Израсходовано${left > 0 ? ` (осталось: ${left})` : ""}</div>`;
   }
@@ -1547,6 +1745,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // Выпуск Батареи: после этой атаки оружие ломается и бесполезно (system.destroyed, как у Огрина и Песни
   // Перерождения); перебросы того же выстрела (skipAmmo) повторно не ломают — оно уже сломано.
   if (batpackOn && !opts.skipAmmo) await item.update({ "system.destroyed": true });
+  // Пожиратель Пламени: выстрел «Выпущенным пламенем» — пламя выпущено (combat/flame-eater.mjs).
+  if (!opts.skipAmmo && item?.flags?.["warhammer-dbc"]?.summonedBy?.kind === "flameEater")
+    await import("./flame-eater.mjs").then(m => m.flameEaterFired(actor, item));
 
   // Граната в рукопашной (стр. 40, wdbc-x1nz.2.60): «...то граната не
   // тратится» сказано ТОЛЬКО про промах — читаем это как обратное для
@@ -1559,7 +1760,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
 
   // Урон
   const chars     = actor.system.characteristics || {};   // у техники нет характеристик
-  const isPsyker  = !!actor.system.isPsyker;
+  // Тёмные Искусства (Чернокнижник): «не может пользоваться Психосиловым оружием» — как не псайкер.
+  const isPsyker  = !!actor.system.isPsyker && !hasDarkArts(actor);
   const pr        = actor.system.psyker?.currentRating ?? 0;
   // Психосиловое в руках псайкера: +PR к урону и Pen (макс +10)
   const forceBonus = (wp.forcePR && isPsyker) ? Math.min(pr, 10) : 0;
@@ -1604,6 +1806,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
         await actor.update({ [path]: spend.poolValue });
         await actor.setFlag?.("warhammer-dbc", EYE_OF_VENGEANCE_FLAG, item.id);
         eyeActiveId = item.id;
+        // «Это единение… может быть засечено Пси-Чутьем на 3+ Успеха» (стр. 81; справка «Варп-зрение» п.7).
+        import("./psy-detect.mjs").then(m => m.announceWarpAnomaly(actor, { label: "единение Ока Мщения с Тзинчем", minDeg: 3 }))
+          .catch(e => console.warn("warhammer-dbc | засекание Ока Мщения:", e));
       }
     } else {
       ui.notifications?.warn("Око Мщения: нет Очков Бесчестия.");
@@ -1647,8 +1852,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   const dtLabel = DAMAGE_TYPES[ammoDmgType || effDmgType] || ammoDmgType || effDmgType;
   // Упор Копья/Глефы (стойка Частокол): урон от T.b цели вместо своего S.b, если он выше.
   const braceTb = braceOn ? (Number(meleeTypeTargetActor?.system?.characteristics?.t?.bonus) || 0) : 0;
-  // Силовая Сбруя (rules/power-harness.mjs): Unnatural S (4) только в силе рук — рукопашный урон оружием.
-  const harnessSb = armStrengthBonusFor(actor, item, { isMelee });
+  // Силовая Сбруя (rules/power-harness.mjs): Unnatural S (4) только в силе рук — рукопашный урон оружием и бросок метательного.
+  const harnessSb = armStrengthBonusFor(actor, item, { isMelee, thrown: sys.weaponClass === "thrown" });
   const sb      = Math.max((chars.s?.bonus ?? 0) + harnessSb, braceTb);
 
   // Бонус Силы в рукопашной: Могучее ×2, Сдержанное = 0, Обратный хват ½
@@ -1684,7 +1889,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // оружия (module/rules/blood-flame.mjs), не хранится отдельным числом.
   const bloodFlameBonus = bloodFlameDamageBonus(item);
   // Кровь Богу Крови (демон Кхорна): +2 за каждое убийство, до +8, ко ВСЕМУ рукопашному урону до конца боя.
-  const bloodGodBonus = isMelee ? bloodGodBonusOf(actor) : 0;
+  const bloodGodBonus = (isMelee ? bloodGodBonusOf(actor) : 0)
+    // Возвышенная Икона Кхорна (core стр. 262): «+1 к урону в рукопашной, если персонаж в Ярости».
+    + khorneIconMeleeBonus(exaltedIconGiftOf(actor), actor, isMelee);
   // Структурный Анализ (Секутор): одиночная Избирательная атака — +I.b к Dmg (rules/mechanicus-monk-traits.mjs).
   const structuralBonus = hasRuleFlag(actor, STRUCTURAL_ANALYSIS_CAP)
     ? structuralAnalysisBonus({ selective: !!aimTarget?.value, single: isMelee || rofMode === "single", intBonus: chars.int?.bonus })
@@ -1813,6 +2020,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   });
   const raptorDice = hit ? raptorBonusDice(actor, { chargeFromFlight, deg }) : 0;
   const mightyShot = mightyShotDamage(actor, { isMelee, bsBonus: chars.bs?.bonus, wp });
+  wp.centerBonus = mightyShot.centerBonus;
   // Ку де Гра (rules/rogue-talents.mjs): ×2 урона по сочленениям/глазам Оглушённой или Лежащей цели.
   const coupDeGrace = hit && coupDeGraceActive({
     actor, weapon: item, gripKey: opts.gripKey, aimValue: aimZoneOf(aimTarget?.value), targetActor: defenderActor, isMelee });
@@ -1826,10 +2034,17 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // Трупный Яд Чумного Монаха в этой атаке (безоружная/интегральная) — для Гнилостного Просвещения и Истинной Гнили.
   const corpsePoisonOn = corpsePoisonAttack(actor, !item || isIntegralAttack(item));
   // Стойка Превосходства (Ворон, rules/raven-talents.mjs): рукопашная по лежащей цели — +2d10.
+  // Ветеран Долгой Войны: дубль при обращении броска (rules/veteran-doubles.mjs).
+  const reaperDouble = hit && opts.forcedRoll == null && lordReaperDouble(opts.reroll, roll.total);
+  const championDouble = hit && opts.forcedRoll == null && slayerDouble(opts.reroll, roll.total);
+  const stalkerDice = hit ? shadowStalkerDice(actor, roll.total, { fromStealth: !!(opts.hiddenAttack || opts.targetSurprised) }) : 0;
   const superiorityN = (hit && superiorityDice(actor, { isMelee, targetProne: !!defenderActor?.system?.conditions?.prone })) ? 2 : 0;
   // Провидец Войны (Виткис): +Успехи к урону рукопашных по цели — rules/vitkis-talents.mjs.
   const warSeerDmg = hit ? warSeerDamage(actor, defenderActor, { isMelee, combatId: game.combat?.started ? game.combat.id : "" }) : 0;
-  const flatBonus = dimacherus + runic.dmg + razorBonus + crushingBlow + mightyShot.bonus + plasmaMastery.dmg + eyeBonus + weaponTechBonus + (isMelee ? sbEff : 0) + thrownSbBonus + reverseThrustBonus + taintedAdd + deadlyNaturalCorBAdd + invocationAdd.dmg + (isMelee ? 0 : ammoDmgMod + ammoCondDmg) + forceBonus + bandDmg + offDmgMod + (modFx.damageMod || 0) + (qAuto.damageMod || 0) + dmgBonus + chargeBonus + dreadWailBonus.dmg + bloodOffering.dmg + skullBonus + bloodFlameBonus + bloodGodBonus + structuralBonus + reliable.dmg + haymakerBonus + preciseLegacyBonus + wrathLegacyBonus + betrayalBonus + bloodLegacyBonus + changeLegacyBonus + dishonorableBonus + earlyDeathBonus + adaptiveBonus + soulboundLegacyBonus + clawsHandBonus + warSeerDmg + exaltedWpn.dmg + giftDmg.dmg + legacyAdd;
+  // Моды по режиму огня и дистанции (И-2: Кольцевой Ускоритель, Востроя, Инжектор Зарядов).
+  const modShotDmg = modShotDamage(modFx.shotDamage, { rofMode, band: opts.rangeBand || "", isMelee,
+    pointBlank: !!opts.pointBlank || !!opts.meleeShot, damageType: ammoDmgType || effDmgType });
+  const flatBonus = modShotDmg + dimacherus + runic.dmg + razorBonus + crushingBlow + mightyShot.bonus + plasmaMastery.dmg + eyeBonus + weaponTechBonus + (isMelee ? sbEff : 0) + thrownSbBonus + reverseThrustBonus + taintedAdd + deadlyNaturalCorBAdd + invocationAdd.dmg + (isMelee ? 0 : ammoDmgMod + ammoCondDmg) + forceBonus + bandDmg + offDmgMod + (modFx.damageMod || 0) + (qAuto.damageMod || 0) + dmgBonus + chargeBonus + dreadWailBonus.dmg + bloodOffering.dmg + skullBonus + bloodFlameBonus + bloodGodBonus + structuralBonus + reliable.dmg + haymakerBonus + preciseLegacyBonus + wrathLegacyBonus + betrayalBonus + bloodLegacyBonus + changeLegacyBonus + dishonorableBonus + earlyDeathBonus + adaptiveBonus + soulboundLegacyBonus + clawsHandBonus + warSeerDmg + exaltedWpn.dmg + giftDmg.dmg + legacyAdd;
   // Строки карточки: игрок должен видеть, ОТКУДА взялась прибавка, а не искать
   // лишние очки в формуле (цель проекта — видимая причина).
   // Сварщик (rules/gunsmith-talents.mjs): признак на кнопки «Применить урон» — доп.
@@ -1865,7 +2080,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // Штыковая Атака (rules/run-and-gun.mjs): попадание Приёмом даёт свободный выстрел в упор — метка + кнопки на карточке.
   const bayonetShotOn = hit && isMelee && meleeTech === "bayonetCharge" && hasBayonetCharge(actor);
   if (bayonetShotOn) await actor.setFlag?.("warhammer-dbc", BAYONET_SHOT_PENDING_FLAG, true);
-  const damageTalentNotes = [
+  let damageTalentNotes = [
     burstCapNote,
     (hit && shockerOn) ? "⚡ Шокер: Избирательное попадание Гальванического оружия в голову — Шокирующее (цель: T+0 или Оглушение)." : "",
     (hit && igniter) ? IGNITER_NOTES[igniter] : "",
@@ -1873,7 +2088,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     welderOn ? "🔥 Сварщик: если по технике пройдёт непоглощённый урон — в ту же часть машины ещё Критический Эффект 1d5+1 (бросок при применении урона)." : "",
     batpackOn ? `🔋 Выпуск Батареи: длинная очередь RoF 10, +1d10 Dmg и Storm (2) (уже учтены), расход зарядов ${ammoSpent}. Оружие сломано — починка занимает смену работы.` : "",
     controlledBurstSaved ? `🔫 Контролируемая Очередь: расход патронов меньше на ${controlledBurstSaved}.` : "",
-    saturationShots ? `🧱 Стрельба на Насыщение: промахнувшие выстрелы очереди ушли в укрытие цели — ${saturationShots} шт. (половина непопавших, окр.▲). AP укрытия −${saturationShots} (1 за выстрел, если урон выше AP укрытия) — снимите вручную, система износ укрытия здесь не ведёт.` : "",
+    saturationShots ? `🧱 Стрельба на Насыщение: промахнувшие выстрелы очереди ушли в укрытие цели или другое в 2 м — ${saturationShots} шт. (половина непопавших, окр.▲). Кнопка ниже бросает их урон по выбранной зоне Укрытия: пробивший снимает 1 AP.` : "",
     cooking ? (cooking.success
       ? `🍳 Выдержка Гранаты: Logic(I)+0 удалась (${cooking.deg} Усп.) — Уклонение от этой гранаты ${cookingPenalty} (уже в кнопках).`
       : "🍳 Выдержка Гранаты: Logic(I)+0 провалена — граната получает Очень Ненадёжное (метательное оружие в системе не клинит, отметка справочная); её всё равно метнули.") : "",
@@ -1890,14 +2105,21 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     (hit && tankHunter.penBonus) ? `🎯 Охотник на Танки: +${tankHunter.penBonus} к Pen (2×I.b, уже учтено) — слабые места этой модели техники опознаны.` : "",
     (!isMelee && wp.spray && ashMantleActive(actor)) ? ashMantleNote(actor) : "",
     (isMelee && hit && fistfulActive(actor)) ? fistfulNote(actor, defenderActor) : "",
+    (isMelee && hit && isMassiveMawBite(actor, item)) ? mawNote(actor, defenderActor) : "",
     twinFateNote,
     (hit && destructorPen) ? `⚙️ Деструктор: +${destructorPen} к Pen (½I.b при Структурном Анализе, уже учтено).` : "",
     (hit && exaltedWpn.note) ? exaltedWpn.note : "",
     (hit && giftDmg.note) ? giftDmg.note : "",
     (hit && dimacherus) ? `⚔️ Димахер: +${dimacherus} к урону каждого попадания (очки Момента, уже в формуле).` : "",
     bloodOfMartyrsNote(defenderActor, { selective: !!aimTarget?.value, hit, worldTime: game.time?.worldTime }),
+    ionizedPointBlank && hit ? "⚛️ Ионизированное в Упор: +1 кубик урона и Blinding (1)." : "",
+    ionizedCombat && hit ? "⚛️ Ионизированное на Боевой: наибольший кубик каждого попадания заменён наименьшим (уже в уроне)." : "",
+    (ionizedAmmo && hit && ["long", "extreme"].includes(opts.rangeBand)) ? "⚛️ Ионизированное на Дальней и дальше: −1 кубик урона." : "",
     warSeerDmg ? `👁️ Провидец Войны: +${warSeerDmg} к урону по цели (уже в формуле).` : "",
     witchslayerOn ? "🗡️ Убийца Ведьм: атака Sanctified (Очко Бесчестия потрачено)." : "",
+    reaperDouble ? "💀 Лорд Жнец: дубль — этой атаки нельзя Избежать; такое же попадание получает ещё один рядовой противник в 2 м от цели (выберите его и примените урон ещё раз)." : "",
+    championDouble ? "👑 Убийца Чемпионов: дубль — у противника Помеха на Избегания от этой атаки." : "",
+    stalkerDice ? "🌑 Крадущийся в Тенях: дубль на атаке из скрытности — +2d10 урона (уже в бросках)." : "",
     superiorityN ? "🪶 Стойка Превосходства: +2d10 урона по лежащей цели (уже в бросках)." : "",
     crescendoAimed > 2 ? `🎼 Крещендо: первые ${crescendoAimed} попаданий — в выбранное место.` : "",
     runic.piercing ? "ᚱ Сквозной Выстрел: тPR удвоен. Нанёс урон после Поглощения или цель увернулась — следующая цель на линии огня получает попадание с уроном меньше на её Поглощение." : "",
@@ -1922,7 +2144,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     (hit && fleshRenderDrop) ? "🪚 Терзатель Плоти: Рвущее даёт +2 куба урона вместо +1, два наименьших отброшены (уже в формуле)." : "",
     (hit && mightyShot.bonus) ? `🎯 Могучий Выстрел: +${mightyShot.bonus} к урону (½BS.b, уже в формуле).` : "",
     (hit && mightyShot.centerBonus)
-      ? `🎯 Могучий Выстрел: цель в центре шаблона Взрыва получает +${mightyShot.centerBonus} к урону — прибавьте вручную; остальным в радиусе бонуса нет.` : "",
+      ? `🎯 Могучий Выстрел: цель в центре шаблона Взрыва получает +${mightyShot.centerBonus} к урону — прибавляется сам при «Применить урон» (цель попавшего броска, не уклонившаяся); остальным в радиусе бонуса нет.` : "",
     (hit && plasmaMastery.dmg)
       // Радиус Взрыва — галочкой окна атаки (opts.plasmaBlast), итог в строке
       // Максимального режима (rules/maximal-mode.mjs::maximalBlastNote) — Sahara task-e6d5.
@@ -1941,10 +2163,11 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     (hit && bloodOffering.sanctified) ? `🩸 Кровавое Подношение: +${bloodOffering.dmg} Dmg (½Cor.b, уже в сумме) и свойство Освящённое — метка израсходована.` : "",
     bileSpit.pen ? `🧪 Жёлчный Плевок: +${bileSpit.pen} к Pen (1d5, уже в Pen).` : "",
     dirgeOn ? "🎼 Песнь Отчаянья: урон звукового оружия уменьшен до 0, свойство Оглушающее (3) до начала следующего Хода." : "",
-    twinOther ? `🔫 Спаренный залп: второй бросок ${twinOther.roll.total} — ${twinOther.hit ? "успех" : "промах"}; разбор — по лучшему, ${wp.twinBothHit ? "оба успешны: +1 попадание" : "+1 попадание только при двух успехах"}. Расход ×2.` : "",
+    twinOther ? `🔫 Спаренный залп: второй бросок ${twinOther.roll.total} — ${twinOther.hit ? "успех" : "промах"}; разбор — по лучшему, ${wp.twinSeparate ? "в Упор по беспомощной цели/стоящей технике — две отдельные атаки, попадания сложены" : wp.twinBothHit ? "оба успешны: +1 попадание" : "+1 попадание только при двух успехах"}. Расход ×2.` : "",
     (wp.extraHits === "twinLinked" && !isMelee && !wp.twinVolley) ? "🔫 Спаренное: без залпа — один бросок, одинарный расход." : "",
     quadOther ? `🔫 Квад: вторая атака — бросок ${quadOther.roll.total}, ${quadOther.hit ? `попала (${quadOther.deg} Усп.${quadHitsExtra ? `, +${quadHitsExtra} попад.` : ""})` : "промах"}; основной разбор — по лучшему из двух.` : "",
-    sabotageOn ? `🔧 Саботаж: удар по оружию цели «${sabotageWeapon.name}» — урона существу нет.` : ""
+    sabotageOn ? `🔧 Саботаж: удар по оружию цели «${sabotageWeapon.name}» — урона существу нет.` : "",
+    (hit && revilersBestDamage) ? "🗡 Культура Бранителей: цель Врасплох — урон брошен дважды, взят лучший." : ""
   ].filter(Boolean).join("<br>");
   if (earlyDeathBonus) await markEarlyDeathLegacyUsed(actor, item, hit);
   if (soulboundLegacyBonus) await consumeSoulboundLegacyBonus(actor, item, hit);
@@ -1962,6 +2185,22 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // (тоже зовут applyDamageDiceMods, но отдельными формулами вне attack.mjs).
   if (actor.getFlag?.("warhammer-dbc", SUNDERING_COPY_FLAG)) dmgFormula = sunderingDamageFormula(dmgFormula);
   if (dirgeOn) dmgFormula = "0";
+  // Сверхтекучее: излишки топлива — шаблон 2d10 E(Fl), Pen 2, Flame, Blast (2), Linger (1d5) у края Базы стрелка.
+  if (!isMelee && !replay && loadedAmmo?.flags?.["warhammer-dbc"]?.superfluid) {
+    const splash = await new Roll("2d10").evaluate();
+    damageTalentNotes = [damageTalentNotes, `🔥 Сверхтекучее: излишки топлива — ${splash.total} E(Fl), Pen 2, Flame, Blast (2), Linger (1d5) у края Базы стрелка в сторону выстрела (задевает и стрелка).
+      <button class="wh-place-template-btn" type="button" data-shape="circle" data-meters="2" data-linger="1d5" data-linger-drift="0"
+        data-damage="${splash.total}" data-penetration="2" data-damage-type="energy" data-damage-subtype="flame" data-hit-location="Торс"
+        data-attacker="${esc(actor.name)}" data-attacker-uuid="${actor.uuid}" data-weapon-name="Сверхтекучее: брызги" data-item-uuid="">🎯 Разместить брызги (Blast 2, Остаётся 1d5)</button>`].filter(Boolean).join("<br>");
+  }
+  // Стрельба на Насыщение (износ укрытий, combat/cover-wear.mjs): кнопка «🧱 Выстрелы в укрытие (N)».
+  if (saturationShots) {
+    damageTalentNotes = [damageTalentNotes, coverShotsButtonHtml({
+      n: saturationShots, formula: dmgFormula, pen, blast: wp.blastRating ?? 0,
+      damageType: ammoDmgType || effDmgType, damageSubtype: ammoDmgSubtype || effDmgSubtype,
+      attackerUuid: actor.uuid, targetTokenUuid: (targetToken?.document ?? targetToken)?.uuid ?? "", weaponName: item.name
+    })].filter(Boolean).join("<br>");
+  }
 
   // Доп. кубы урона: Меткое (одиночный, по СУ, ТОЛЬКО с Прицеливанием — книга
   // «При одиночных выстрелах С Прицеливанием»), Рассеивание (кор. дист.),
@@ -1983,10 +2222,11 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // решило, что цель — та самая, назначенная Короткой Командой
   // (sheets/attack/dialog.mjs), сюда приезжает уже готовое число кубов.
   const bringItDownDice = hit ? Math.max(0, Number(opts.bringItDownDice) || 0) : 0;
-  const bonusDice = superiorityN + (focusFireBonusOn && hit ? 2 : 0) + tyranthikosDice + bringItDownDice + raptorDice + (batpackOn && hit ? BATPACK_BONUS_DICE : 0) + bonusDamageDice({
+  // modFx.bonusDice — кубы усиления от поддерживаемой психосилы (Гефест: +1d10 безоружным).
+  const bonusDice = (hit ? (Number(modFx.bonusDice) || 0) : 0) + superiorityN + stalkerDice + (focusFireBonusOn && hit ? 2 : 0) + tyranthikosDice + bringItDownDice + raptorDice + (batpackOn && hit ? BATPACK_BONUS_DICE : 0) + bonusDamageDice({
     wp, rofMode, hit, deg, shortRange, maximal: maximalOn, band,
     pointBlank: !!opts.pointBlank, meleeShot: !!opts.meleeShot,
-    ammoDice: Math.max(0, Number(ammoSys?.damageDiceMod) || 0),
+    ammoDice: Math.max(0, Number(ammoSys?.damageDiceMod) || 0) + (ionizedPointBlank ? 1 : 0),
     aimed,
     confinedSpace: confinedSpaceOn, damageType: effDmgType,
     meleeTypeBonusDie: meleeTypeBonusOn
@@ -2017,7 +2257,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     allRolls.push(sc.distRoll, sc.dirRoll);
     blastScatter = { distance: sc.distance, dir: sc.dir, radius: wp.blastRating };
     // Гренадер (rules/throwing-talents.mjs): промах гранаты — уменьшить смещение на BS.b / перебросить направление.
-    const grenadierReduce = grenadierScatterReduce(actor, { sys, isMelee, bsBonus: chars.bs?.bonus });
+    const grenadierReduce = grenadierScatterReduce(actor, { sys: ricochetTalentSys(sys, modFx), isMelee, bsBonus: chars.bs?.bonus });
     if (grenadierReduce) blastScatter.grenadier = { reduce: grenadierReduce };
   }
 
@@ -2041,6 +2281,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
       const resonanceNow = resonantTarget ? resonanceAfterHits(resonanceStart, i + 1, resonanceMax) : 0;
       resonanceFinal = resonanceNow || resonanceFinal;
       const hitFormula = resonanceNow > 1 ? multiplyDamageDice(dmgFormula, resonanceNow) : dmgFormula;
+      // Переброс урона ОДНОГО попадания (rules/damage-reroll.mjs): остальные остаются как выпали на прежней карточке.
+      const kept = opts.keptDamage?.[i];
+      if (kept) { damageRolls.push(kept); continue; }
       let dmgRoll = await new Roll(hitFormula).evaluate();
       allRolls.push(dmgRoll);
       // Артиллерия (05-01): «При прямом попадании (центром шаблона взрыва при
@@ -2048,7 +2291,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
       // лучший». Попадание атаки и есть прямое — по цели; прочим в шаблоне
       // идёт первый бросок (ordnanceSplash, отдельная кнопка карточки).
       let ordnanceSplash = null;
-      if (wp.doubleDamageRoll) {
+      if (wp.doubleDamageRoll || revilersBestDamage) {
         const second = await new Roll(hitFormula).evaluate();
         allRolls.push(second);
         if (wp.blastRating > 0) ordnanceSplash = { first: dmgRoll.total, second: second.total };
@@ -2084,6 +2327,11 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
       }
       // Доп. кубы (Меткое/Рассеивание/Максимальное) — только к первому попаданию
       let total = dmgRoll.total;
+      // Ионизированное на Боевой: наибольший кубик считается равным наименьшему.
+      if (ionizedCombat) {
+        const cut = highToLowCut(activeDieResults(dmgRoll));
+        total -= cut;
+      }
       let bonusNote = 0;
       if (i === 0 && bonusDice > 0) {
         const bRoll = await new Roll(`${bonusDice}d10`).evaluate();
@@ -2118,21 +2366,30 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
       // применяется позже, отдельно, когда урон принимают по кнопке карточки).
       // Ку де Гра (rules/rogue-talents.mjs::coupDeGraceActive): «как если бы цель была Беспомощной» — тот же ×2.
       // Один Из Нас Падёт: «удвоить ее Dmg (до Поглощения)» — то же ×2 до Поглощения, не складывается с Беспомощной.
-      if (opts.doubleDamage || coupDeGrace || owgdOn) total *= 2;
+      // Сумма до масштаба и сам масштаб — для «Кубик→Успехи» (rules/die-swap.mjs::swappedDamage).
+      const preScaleTotal = total;
+      const dmgDouble = !!(opts.doubleDamage || coupDeGrace || owgdOn);
+      if (dmgDouble) total *= 2;
       // Дар «Лезвия Душ»: «урон уменьшается до поглощения вдвое» (окр.▲) — после ×2, тоже до Поглощения.
-      if (giftDmg.halve) total = Math.ceil(total / 2);
+      // Инфракрасное (мод И-6): «на Дальней и Экстремальной дистанции урон уменьшается вдвое (окр.▲)».
+      const dmgHalve = !!giftDmg.halve || (!isMelee && modHalvesDamage(modFx, opts.rangeBand));
+      if (dmgHalve) total = Math.ceil(total / 2);
       // У техники Экстремальный урон переводится в её Критический Эффект через
       // отрицательную Структуру (при применении урона), а не по таблице существ.
       const { hasExtreme, extremeLevel, critEffect, exRoll } = await rollExtremeDamage(dmgRoll, {
         wp, damageType: effDmgType, hitLocation: locForHit(i), targetIsVehicle, attacker: actor, weapon: item
       });
       if (exRoll) allRolls.push(exRoll);
+      // Пронзатель (демоническое оружие, стр. 430): при Экстремальном +W.b демона к Dmg этого попадания.
+      const piercerBonus = daemonExtremeDamageBonus(item, hasExtreme);
+      if (piercerBonus) total += piercerBonus;
       // Кромсающее, второе предложение (wdbc-1rno.35, стр. 427): карточка
       // должна называть РЕАЛЬНО брошенный куб (1d10−2), не «d5» по умолчанию —
       // иначе игрок видит подпись «d5: 7», хотя катался d10.
       const shownCrit = (critEffect && wp.paintItRed) ? `${critEffect} <b>Окрась Всё в Красный:</b> Кровотечение.` : critEffect;
       damageRolls.push({ total, extremeLevel, hasExtreme, critEffect: shownCrit, bonusNote, deflagrateNote, msPenalty,
         baseDieResult, swapDice, skyPredator: skyPredatorOn, successes: deg, cleavingRoll: !!wp.legacyCleavingRollActive,
+        ...((dmgDouble || dmgHalve) ? { preScaleTotal, dmgDouble, dmgHalve } : {}),
         sparksDice: sparksOn ? activeDieResults(dmgRoll) : [],
         dmgDice: activeDieResults(dmgRoll),
         ordnanceSplash,
@@ -2164,6 +2421,10 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     else entries.push({ key: "concussive", rating: -1 });
     return resolveWeaponPropsList(entries);
   })() : wProps, wp);
+  // Откалиброванные Эмиттеры (мод И-8): Экстремальный Урон даёт попаданию Flame — кнопка эффекта Flame на карточке
+  // (возврат QA 01.12: раньше был только скрытый data-flame у «Применить урон»).
+  const effectProps = (wp.extremeFlame && hits.some(h => h.hasExtreme) && !cardProps.some(p => p?.def?.key === "flame"))
+    ? [...cardProps, ...resolveWeaponPropsList([{ key: "flame" }])] : cardProps;
 
   // Наследие Предательства, Оружие Наследия (wdbc-1rno.35, История 4, стр.
   // 427): нат. 100 на попадание — «оружие попадает по случайному союзнику»
@@ -2180,6 +2441,16 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
       for (const d of hits) betrayalHits.push({ total: d.total, loc: d.loc, targetName: allyActor.name, targetUuid: allyActor.uuid });
       hits.length = 0;
     }
+  }
+
+  // Возвышенная Икона Тзинча (core стр. 262): первая попавшая атака командира/чемпиона —
+  // добавочное попадание 1d5 + подчинённые, E, Pen 0, Warp Weapon, без Избегания (combat/exalted-icon.mjs).
+  const tzeentchFlame = [];
+  if (hit && hits.length && defenderActor && exaltedIconGiftOf(actor) === "tzeentch") {
+    const { rollTzeentchFlame } = await import("./exalted-icon.mjs");
+    const flame = await rollTzeentchFlame(actor);
+    if (flame) tzeentchFlame.push({ total: flame.total, loc: hits[0].loc, targetName: defenderActor.name, targetUuid: defenderActor.uuid,
+      subordinates: flame.subordinates, formula: flame.roll.formula });
   }
 
   // Борьба как укрытие (стр. 12, wdbc-x1nz.2.77): не-Избирательная атака по
@@ -2371,9 +2642,16 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // Пока эта бонус-скидка активна, дальше карточка ведёт себя так, как
   // если бы атака уже была засечена (unseenDetected=true) — только с
   // прибавленным штрафом в самом dodgeMod/parryMod ниже.
-  const blindFightingBypass = unseen && !unseenRolledDetected && isMelee
+  // Зеркало (мод щита И-9, core стр. 226): «при наличии Таланта Blind Fighting позволяет Избегать от атак со
+  // спины без обычных штрафов» — Незримой атаку сделала только позиция за спиной (стр. 34, «Скрытная Атака»):
+  // Избегание открыто и без −20 Боя Вслепую, в рукопашной и против стрельбы.
+  const rearOnlyUnseen = sneakAttackUnseen && !unseenBeforeRear && !blindsideActive && !tkFullUnseen
+    && !hiddenThreatFlag && !hairTriggerFlag && !targetBlindedUnseen;
+  const mirrorRearBypass = !!defenderActor && mirrorBypass({ rearOnlyUnseen, detected: unseenRolledDetected,
+    blindFighting: hasBlindFighting(defenderActor), mirror: hasRearMirror(defenderActor) });
+  const blindFightingBypass = unseen && !unseenRolledDetected && !mirrorRearBypass && isMelee
     && defenderActor && hasBlindFighting(defenderActor);
-  const unseenDetected = unseenRolledDetected || blindFightingBypass;
+  const unseenDetected = unseenRolledDetected || blindFightingBypass || mirrorRearBypass;
   // Sixth Sense/Music of Battle (wdbc-1rno.2): кнопки «потратить Очко
   // Бесчестия» в карточке — доступны при locked-состоянии (unseen ещё не
   // detected НИКАК, включая Bлind Fighting выше) и наличии хотя бы 1 Очка.
@@ -2401,6 +2679,13 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     for (const defenderDoc of coveringDefendersOf(targetTokenDoc)) {
       offerFreeAttack(defenderDoc, attackerTokenDoc,
         `${esc(actor.name)} атакует ${esc(defenderActor?.name ?? "союзника")} рядом с ${esc(defenderDoc.name)}`);
+    }
+    // Частокол (стр. 38, rules/palisade.mjs): атакован он сам или союзник в
+    // контакте, а Rng оружия атакующего меньше его древкового — Свободная Атака.
+    for (const pDoc of [targetTokenDoc, ...friendlyContactTokenDocs(targetTokenDoc)]) {
+      if (pDoc?.actor === actor || !palisadeTriggers(pDoc?.actor, sys.range)) continue;
+      offerFreeAttack(pDoc, attackerTokenDoc,
+        `Частокол: ${esc(actor.name)} бьёт ${esc(defenderActor?.name ?? "цель")} оружием короче (Rng ${Number(sys.range) || 0}) — удар ${esc(pDoc.name)} до его удара`);
     }
   }
 
@@ -2430,6 +2715,13 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     });
     counterAttackBlock += bb.html;
     allRolls.push(...bb.rolls);
+    // Литания Электроманта (пачка Ж, combat/electro-corona.mjs): рукопашная или
+    // выстрел в упор по цели под короной — разряд молнии в атакующего.
+    const ec = await electroCoronaRetaliationHtml(defenderActor, actor, {
+      isMelee, pointBlank: !!opts.pointBlank, meleeShot: !!opts.meleeShot
+    }).catch(e => { console.error(e); return { html: "", rolls: [] }; });
+    counterAttackBlock += ec.html;
+    allRolls.push(...ec.rolls);
   }
 
   // Перезарядка: оружие с Recharge и Максимальный режим стреляют раз в 2 хода
@@ -2448,7 +2740,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // (но не в рукопашной) получают −20.
   const scatterDodgePenalty = (wp.scatter && !isMelee && !opts.meleeShot && (opts.shortRange || opts.pointBlank)) ? -20 : 0;
   const meleeShotDodgeBonus = techOpts.targetDodgeMod
-    ?? ((opts.meleeShot && meleeShotClass(actor, item, { noMeleeFire: !!wp.noMeleeFire }).cls !== "pistol" && !gunGuardCancelsDodgeBonus(actor, item)) ? (wp.carbine ? 10 : 30) : 0);
+    ?? ((opts.meleeShot && meleeShotClass(actor, item, { noMeleeFire: !!wp.noMeleeFire }).cls !== "pistol"
+      && !(attackerToken && lerneanUnbound(actor, lockingContactTokenDocs(attackerToken.document ?? attackerToken))) && !gunGuardCancelsDodgeBonus(actor, item)) ? (wp.carbine ? 10 : 30) : 0);
 
   // Скрытая атака (стр. 12, wdbc-x1nz.2.29): «Избегание невозможно от атаки,
   // о которой цель не знает» — атакующий сам объявляет это галочкой в окне
@@ -2464,6 +2757,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // (module/combat/feint-press.mjs), снимается в конце Хода АТАКУЮЩЕГО,
   // а не этим выстрелом.
   const feintBlocked = (!hiddenAttack && feintBlocksEvasion(defenderActor, actor))
+    // Лорд Жнец (Ветеран): дубль при обращении — «этой атаки невозможно Избегать».
+    || reaperDouble
     // Пригоршня Грома (Таланты Дредноутов): выстрел встроенным по той же цели после попадания кулаком.
     || (!hiddenAttack && !isMelee && fistfulBlocks(actor, defenderActor, game.combat?.started ? game.combat : null));
   if (!isMelee && actor?.getFlag?.("warhammer-dbc", FISTFUL_FLAG)) await actor.unsetFlag("warhammer-dbc", FISTFUL_FLAG);
@@ -2520,7 +2815,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // Артиллерия (05-01): прочие атаки до начала следующего Хода −30 (rules/sources.mjs).
   if (!isMelee && wp.ordnance && typeof actor.setFlag === "function") await actor.setFlag("warhammer-dbc", "ordnanceFired", true);
 
-  const needsRecharge = !isMelee && (wp.recharge || maximalOn);
+  // Реактор Модели Риза (мод И-11): «не получает свойство Recharge в режиме Maximal».
+  const needsRecharge = !isMelee && (wp.recharge || (maximalOn && !modFx.maximalNoRecharge));
   if (needsRecharge) await item.update({ "system.needsRecharge": true, "system.rechargeTurnsRemaining": 1 });
 
   // Клин Распыления пишется ПОСЛЕ выстрела: в отличие от обычного клина
@@ -2528,6 +2824,21 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // этом же кубике урона — карточка атаки остаётся полной, только с пометкой.
   if (sprayJam) await item.update({ "system.jammed": true });
 
+  // Облучённое (боеприпас, core стр. 171): «стрелок — 1d10 урона в T (радиация)» за выстрел — по правилам Рад (X).
+  const shooterRad = !isMelee && !replay ? String(loadedAmmo?.flags?.["warhammer-dbc"]?.shooterRad ?? "") : "";
+  if (shooterRad) {
+    const { applyRadHit } = await import("./radiation.mjs");
+    await applyRadHit(actor, { formula: shooterRad, label: `${loadedAmmo.name}: радиация стрелку` });
+  }
+
+  // ЭМИ (стр. 168): «Изначальная мощность ЭМИ-поля определяется броском 1d10» —
+  // одно поле на попадание атаки, один бросок для всех задетых: мощность
+  // бросается здесь и едет в кнопки урона (data-haywire-power).
+  if (hit && wp.haywire) {
+    const hwRoll = await new Roll("1d10").evaluate();
+    wp.haywirePower = hwRoll.total + arcHaywireMod(item);
+    allRolls.push(hwRoll);
+  }
   // Просмотр кубов (#7) — стандартные «коробочки» Foundry, разворачиваемые кликом
   const renderedDice = (await Promise.all(allRolls.map(r => r.render()))).join("");
 
@@ -2544,7 +2855,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
       wp: {
         ...wp,
         // Купол не срабатывает и против рукопашной атаки гранатой (стр. 240).
-        ignoreDomeShields: isMelee && (techOpts.technique === "saw" || sys.weaponType === "grenade"),
+        // Обход щита цели (стр. 240, пачка Г п.13): «изнутри купола» / Выпад сквозь Сквозной щит.
+        ignoreDomeShields: (isMelee && (techOpts.technique === "saw" || sys.weaponType === "grenade")) || opts.shieldBypass === "dome",
+        ignorePenetratingShields: opts.shieldBypass === "penetrating",
         stunManeuver: isMelee && techOpts.technique === "stun",
         primitive: (isMelee && techOpts.technique === "stun") ? false : wp.primitive
       },
@@ -2606,8 +2919,11 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
       },
       band, suppression, allGunsBlazing, corVal, corEffects: sys.corEffects || [],
       burstSecondaryTargets,
+      // Флак (rules/flak.mjs): цели попавшего броска — их попадание «прямое».
+      primaryTokens: hit ? [...(game.user?.targets ?? [])].map(t => t.document?.uuid).filter(Boolean) : [],
       misfireHits,
       betrayalHits,
+      tzeentchFlame,
       grappleCoverHits,
       fanaticIntercepts,
       devotionIntercepts,
@@ -2624,6 +2940,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
       // uuid — чтобы найти Таланты и Размер стрелка.
       // Максимальный режим: +10 Rng (длина конуса Распыления тоже)
       weaponRange: maximalRange(Number(sys.range) || 0, maximalOn),
+      extinguisher: isExtinguisherWeapon(item),
+      // Темпормортис (core стр. 256): цель держит часы с зарядом, атака в рукопашной — кнопка замедления.
+      tempormortis: defenderActor && defenderActor !== actor ? tempormortisOffer(defenderActor, actor, { isMelee }) : null,
       torrent: torrentOn ? { radius: torrentBlastRadius(Number(sys.range) || 0), maxDistance: torrentMaxDistance(Number(sys.range) || 0) } : null,
       burst: rofMode === "semi" || rofMode === "full",
       // One Against A Hundred (wdbc-u0by): Преимущество защищающемуся против
@@ -2668,21 +2987,27 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
         // (безусловно) — у одного оружия сразу оба быть не могут (разные
         // weaponClass-ветки самой записи).
         dodgeMod: (hiddenAttack || feintBlocked || killingStrikeOn) ? -999
-          : meleeShotDodgeBonus + scatterDodgePenalty + evasionImperativeBonus(defenderActor) + (blindFightingBypass ? -20 : 0) + partialUnseenPenalty + critHitPenalty + wideBurstPenalty + sureShotPenalty + cookingPenalty + focusEvasion
-            + swiftLegacyMeleeDodgePenalty(item) + swiftLegacyRangedDodgePenalty(item) + whack.penalty - bladeJugglerPenalty,
-        dodgeModRecoil: (!hiddenAttack && !feintBlocked && !killingStrikeOn && hasEvasionRecoilImperative(defenderActor))
-          ? meleeShotDodgeBonus + scatterDodgePenalty + evasionImperativeBonus(defenderActor, { planningRecoil: true }) + (blindFightingBypass ? -20 : 0) + partialUnseenPenalty + critHitPenalty + wideBurstPenalty + sureShotPenalty + cookingPenalty + focusEvasion
+          : logisEvasion + meleeShotDodgeBonus + scatterDodgePenalty + evasionImperativeBonus(defenderActor) + (blindFightingBypass ? -20 : 0) + partialUnseenPenalty + critHitPenalty + wideBurstPenalty + sureShotPenalty + cookingPenalty + focusEvasion
             + swiftLegacyMeleeDodgePenalty(item) + swiftLegacyRangedDodgePenalty(item) + whack.penalty - bladeJugglerPenalty
+            + shieldBypassEvadeBonus(opts.shieldBypass) + daemonEvasionPenalty(item) + (modFx.evasionMod || 0),
+        dodgeModRecoil: (!hiddenAttack && !feintBlocked && !killingStrikeOn && hasEvasionRecoilImperative(defenderActor))
+          ? logisEvasion + meleeShotDodgeBonus + scatterDodgePenalty + evasionImperativeBonus(defenderActor, { planningRecoil: true }) + (blindFightingBypass ? -20 : 0) + partialUnseenPenalty + critHitPenalty + wideBurstPenalty + sureShotPenalty + cookingPenalty + focusEvasion
+            + swiftLegacyMeleeDodgePenalty(item) + swiftLegacyRangedDodgePenalty(item) + whack.penalty - bladeJugglerPenalty
+            + shieldBypassEvadeBonus(opts.shieldBypass) + daemonEvasionPenalty(item) + (modFx.evasionMod || 0)
           : null,
         // Unarmed Master (стр. 62): Захват мастера Парировать нельзя — тот же порог −999.
-        parryMod: (hiddenAttack || feintBlocked || killingStrikeOn || (isMelee && grappleUnparryable(actor, techOpts.technique))) ? -999 : (techOpts.targetParryMod ?? 0) + (blindFightingBypass ? -20 : 0) + partialUnseenPenalty + critHitPenalty + focusEvasion + whack.penalty - bladeJugglerPenalty,
+        parryMod: (hiddenAttack || feintBlocked || killingStrikeOn || (isMelee && grappleUnparryable(actor, techOpts.technique))) ? -999 : logisEvasion + (techOpts.targetParryMod ?? 0) + (blindFightingBypass ? -20 : 0) + partialUnseenPenalty + critHitPenalty + focusEvasion + whack.penalty - bladeJugglerPenalty
+          + shieldBypassEvadeBonus(opts.shieldBypass) + daemonEvasionPenalty(item) + (modFx.evasionMod || 0),
         // Переброс, НАВЯЗАННЫЙ защищающемуся (Локус Кровопролития): бросает его
         // цель у себя, а знает о нём атакующий — поэтому он едет атрибутом на
         // кнопках защиты в карточке.
         // Борец (стр. 62): против его Захвата успешное Уклонение перебрасывается.
         // Благословенный Гноем: Захват начал носитель — Уклонение цели с Помехой (combat/grapple.mjs, Sahara task-234f).
-        forcedDefenceReroll: opts.forcedDefenceReroll || (isMelee ? (wrestlerDodgeReroll(actor, techOpts.technique)
-          || blessedWithPusDefenceReroll(defenderActor, actor, { isMelee, technique: techOpts.technique })) : ""),
+        // Убийца Чемпионов (Ветеран): дубль при обращении — Помеха на Избегания.
+        forcedDefenceReroll: opts.forcedDefenceReroll || (championDouble ? "keepWorst" : "") || (isMelee ? (wrestlerDodgeReroll(actor, techOpts.technique)
+          || blessedWithPusDefenceReroll(defenderActor, actor, { isMelee, technique: techOpts.technique }))
+          // Лаз-Трекер (мод И-8, core стр. 171): ракеты после Прицеливания — Переброс успешных Избеганий / Помеха (Размер 2+).
+          : lasTrackerDefenceReroll({ lasTracker: modFx.lasTracker, aimed, isMelee, targetSize: sizeOf(defenderActor) })),
         // Шагоход (wdbc-6wzt, п.5): у него, в отличие от прочей техники, есть
         // не только Вираж, но и настоящие Парирование/Уклонение — свои кнопки
         // на карточке, потому что считает их ПИЛОТ, а не машина.
@@ -2701,6 +3026,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
         note: [techOpts.chatNote, whack.note,
           bladeJugglerPenalty ? `🔪 Жонглёр Клинком: Избегания цели от этой атаки −${bladeJugglerPenalty}.` : "",
           blindFightingBypass ? "Бой Вслепую: Незримая атака, Уклонение/Парирование в рукопашной −20 без засечения." : "",
+          mirrorRearBypass ? "Зеркало на щите + Бой Вслепую: атака со спины видна в отражении — Избегание без штрафа." : "",
           partialUnseenPenalty ? "👻 Невидимый клинок: цель его не засекла — Уклонение/Парирование −20." : ""]
           .filter(Boolean).join(" ")
       },
@@ -2764,12 +3090,14 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
         // ammoName (wdbc-utaw) — какой боеприпас заряжен на ЭТОТ выстрел, для
         // спец-боеприпасов, чей эффект зависит от собственной идентичности
         // (Гиперрост), не только от ключа свойства Toxic.
-        targetEffects: buildTargetEffectButtons(cardProps, { hit, ammoName: loadedAmmo?.name || "",
+        targetEffects: buildTargetEffectButtons(effectProps, { hit, ammoName: loadedAmmo?.name || "",
+          daemonBypass: bypassesDaemonic({ weapon: item, attacker: actor, sanctified: !!wp.sanctified, warpSoak: !!wp.warpSoak, target: defenderActor }),
           damageType: effDmgType, hitLocation: hits[0]?.loc || "",
           poisoner: !!aimTarget?.value && hasTalentCapability(actor, POISONER_CAP),
           poisonBestOfTwo: corpsePoisonOn && hasPutridClarity(actor), trueRot: corpsePoisonOn && hasTrueRot(actor),
           pyromaniac: pyromaniacActive(actor, { spray: wp.spray, flame: wp.flame }),
           pyromaniacAttackerUuid: actor.uuid ?? "", igniter,
+          unarmed: !!item?.getFlag?.("warhammer-dbc", "integralAttack"), unseen: !!unseen && !unseenDetected,
           fireDance: fireDanceActive(actor, { spray: wp.spray, flame: wp.flame }) })
           // Хирургическая Точность (Медик): кнопка только у Избирательной атаки.
           + surgicalPrecisionButtonHtml(actor, { selective: !!aimTarget?.value, hit, attackerUuid: actor.uuid }),
@@ -2779,7 +3107,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
         counterAttack: counterAttackBlock + ((goadingOn && hit) ? goadingStrikeButtonHtml({ actor, targetActor: defenderActor }) : "") + (owgdOn ? oneWillGoDownButtonHtml({ attackerUuid: actor.uuid || "", targetName: defenderActor?.name ?? "" }) : "") + (isMelee
           ? roundhouseButtonHtml({ actor, weapon: item, baseKey: opts.baseKey, hit, targetActor: defenderActor }) : "")
           // Саботаж (rules/rogue-talents.mjs, combat/sabotage.mjs): итог — по кнопке после Избегания цели.
-          + ((sabotageOn && hit) ? sabotageButtonHtml({ actor, targetActor: defenderActor, weapon: sabotageWeapon }) : ""),
+          + ((sabotageOn && hit) ? sabotageButtonHtml({ actor, targetActor: defenderActor, weapon: sabotageWeapon, knife: item }) : ""),
         dice:          renderedDice
       }
     }),
@@ -2794,16 +3122,18 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // twinFate — тоже разовый: исходный бросок ЭТОГО переброса за Очко. Останься он в storedOpts,
   // бесплатный переброс с новой карточки (Мастер Клинка, Общая Бойня) сравнился бы с ним
   // как Двойная Судьба и вернул бы Очко Бесчестия, которое не тратилось.
-  const { forcedRoll, updateMessageId, ...storedOptsBase } = opts;
+  const { forcedRoll, updateMessageId, keptDamage, ...storedOptsBase } = opts;
   delete storedOptsBase.twinFate;
+  // Список переброшенных попаданий живёт, пока остальные переносятся: полная переигровка бросает урон заново.
+  if (!keptDamage) delete storedOptsBase.rerolledDamage;
   // Что в этом выстреле уже оплачено (Очко Бесчестия, метка Тех-Оружейника, заряд Линз) — перебросы
   // того же выстрела (+10, Очко Судьбы, сдвиг места) повторно не платят, но и бесплатно бонус не получают.
-  const storedOpts = { ...storedOptsBase, whack, bladeJugglerPenalty, talentPaid: {
+  const storedOpts = { ...storedOptsBase, whack, bladeJugglerPenalty, ...(fuse ? { fuseRange: fuse } : {}), ...(deferredDice ? { deferredOverheatDice: true } : {}), talentPaid: {
     sureShot: sureShotPaid, killingStrike: killingStrikePaid, oneWillGoDown: owgdOn, haymaker: haymakerOn, weaponTech: weaponTech.bonus > 0, lens: !!lens.use, cooking: cooking ?? undefined,
     // Израсходованное Подношение и уровень Резонанса до атаки держатся и через переигровку-промах: следующая может снова попасть.
     seeker: seekerIdx ?? undefined,
     // Рунная пуля этого выстрела (Питати): кнопки Пули Искателя и Выдержанного Взрыва (combat/pitati.mjs).
-    runic: runic.used ? { dmg: runic.dmg, pen: runic.pen } : (opts.talentPaid?.runic ?? undefined),
+    runic: runic.used ? { dmg: runic.dmg, pen: runic.pen, ...(runic.piercing ? { piercing: true } : {}) } : (opts.talentPaid?.runic ?? undefined),
     momentumMiss: momentumMissPaid || undefined, bloodOffering: ((hit || opts.talentPaid?.bloodOffering) && bloodOffering.sanctified) ? bloodOffering : undefined,
     resonanceStart: resonantTarget ? resonanceStart : opts.talentPaid?.resonanceStart },
     quadOtherRv: quadOther?.roll.total, twinOtherRv: twinOther?.roll.total, twinVolley: wp.twinVolley };
@@ -2822,6 +3152,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
       deg: hit ? deg : 0,
       // Сколько кубов Тирантикоса лежит на этой карточке второй руки: кнопка «Пересчитать» (hooks.mjs) сверяет с ним.
       tyranthikosApplied: tyranthikosDice,
+      // Попадания с уроном — для переброса урона одного из них (Боец на Ножах, rules/damage-reroll.mjs).
+      ...(damageRolls.length && knifeDamageReroll(actor, item) ? { damageHits: damageRolls } : {}),
       threshold, rofMode, aimTarget: aimTarget ?? null, opts: storedOpts
     } }
   });
@@ -2849,6 +3181,48 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
       await whisperLaserDotToGM(actor, targetToken?.document?.uuid ?? targetToken?.uuid ?? "");
     } catch (e) { console.warn("Warhammer DBC | Лазерная точка:", e); }
   }
+  // Режим мода после выстрела (И-6, core стр. 171): Бласт Модуль — −1 Надёжности до ремонта (system.wear),
+  // Вспышковый Модуль — бак израсходован (режим выключается до смены бака), Выхлопной Тормоз — Smoke (1)
+  // с центром на стрелке. Переброс той же атаки (forcedRoll/skipAmmo) ничего не списывает повторно.
+  if (!forcedRoll && !opts.skipAmmo && !isMelee) {
+    for (const m of modFx.modeAfterAttack) {
+      const mod = actor.items.get(m.id);
+      if (!mod) continue;
+      const upd = {};
+      if (m.wear) upd["system.wear"] = (Number(mod.system.wear) || 0) + m.wear;
+      if (m.charge) {
+        const left = Math.max(0, (Number(mod.system.charges?.value) || 0) - m.charge);
+        upd["system.charges.value"] = left;
+        if (left <= 0) upd["system.active"] = false;
+      }
+      if (Object.keys(upd).length) await mod.update(upd);
+    }
+    if (modFx.smokeOnShooter > 0) {
+      try {
+        const tok = actor.getActiveTokens?.()[0];
+        if (tok && canvas?.ready) {
+          const { blastCircleShape, pxPerMeter } = await import("./templates.mjs");
+          const { createSmokeZone } = await import("../regions/difficult-terrain.mjs");
+          const c = tok.center ?? { x: tok.x, y: tok.y };
+          await createSmokeZone({ ...blastCircleShape(modFx.smokeOnShooter, pxPerMeter()), x: c.x, y: c.y }, `Дым: ${item.name}`);
+        }
+      } catch (e) { console.warn("Warhammer DBC | Дым на стрелке (мод):", e); }
+    }
+    // Снятый Противовспышковый Щит (мод И-8): «сразу после выстрела стрелок получает попадание Blinding (2);
+    // Авточувства, Фото-визоры и т.п. … снижают его до Blinding (−1)».
+    if (modFx.selfBlinding > 0) {
+      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
+        content: `<div class="roll-allout-note">⚡ «${esc(item.name)}» без противовспышкового щита: стрелок получает попадание со свойством <b>Blinding (${modFx.selfBlinding})</b>; с Авточувствами, Фото-визорами и т.п. — Blinding (−1) (core стр. 171).</div>` });
+    }
+  }
+  // Кадило (мод И-7, core стр. 222): «при каждой атаке (даже если она промахнулась) цель и атакующий получают
+  // попадание газом или дымом» — заряд бака и карточка попаданий (combat/censer.mjs). Переброс — та же атака.
+  if (!forcedRoll && !opts.skipAmmo && isMelee) {
+    try {
+      const { censerModOn, censerAfterAttack } = await import("./censer.mjs");
+      if (censerModOn(item)) await censerAfterAttack(actor, item, defenderActor);
+    } catch (e) { console.warn("Warhammer DBC | Кадило:", e); }
+  }
   // Командование (глава «Командование»): метка Концентрации огня гасится
   // атакой; Синхронный Натиск и счётчик Залпового Огня — после атаки
   // подчинённого (combat/command-state.mjs). Переброс (forcedRoll) — та же
@@ -2863,6 +3237,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   }
   // Automated Animations (если установлен и включён) — см. module/integrations/autoanimations.mjs.
   triggerAttackAnimation({ actor, item, hit });
+  // Критический Накопитель: «автоматически перегревается сразу после него и ломается до ремонта».
+  if (deferredOverheat) await releaseDeferredOverheat(actor, item, { damage: effDamage, penetration: effPen0, wp, rv });
   // Итог броска наружу: окну атаки нужно знать, попала ли основная рука, чтобы
   // решить про вторую (Тирантикос). Ранние отказы выше отдают undefined —
   // броска не было, «попал/промахнулся» о нём не скажешь.

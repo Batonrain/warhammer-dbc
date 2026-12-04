@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Самоцвет из кристаллизованного глаза демона, встроенный во внутреннюю сторону перчатки.",
-    "notes": "Оговорка не смоделирована: +10 Избегание — только когда рука без предметов и естественная/мутационная, здесь безусловно.",
+    "notes": "+10 Избегание сам, пока у персонажа есть свободная рука (rules/predicates.mjs::freeHand). «Рука естественная/мутационная, не бионика» и Poor.Q +5 — за столом.",
     "quantity": 1,
     "weight": 0,
     "availability": 3,
@@ -125,11 +125,14 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "Сияющий Глаз (свободная рука)",
+              "label": "Сияющий Глаз: +10 Избегание, пока есть свободная рука",
               "code": "",
               "when": {
                 "negate": false,
-                "conditions": []
+                "conditions": [],
+                "predicates": {
+                  "freeHand": true
+                }
               }
             }
           ]

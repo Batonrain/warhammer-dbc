@@ -58,7 +58,9 @@ export async function sweepRunicWeaveZones(scene) {
   for (const t of scene.tokens.contents) if (t.actor) desired.set(t.actor.uuid, new Set());
 
   for (const { region, sourceItemUuid } of descriptors) {
-    for (const token of tokensInRegion(region)) {
+    // Помещение — по клеткам токена, не по кругу Базы: 2×2 у стены получает
+    // вязь, если хоть одна его клетка внутри (2-2, QA прогон 21).
+    for (const token of tokensInRegion(region, { footprint: true })) {
       desired.get(token.actor?.uuid)?.add(sourceItemUuid);
     }
   }
@@ -85,6 +87,8 @@ export async function sweepRunicWeaveZones(scene) {
       if (!source) continue;
       const data = source.toObject();
       delete data._id;
+      // Вязь из пака стоит носителем «carrier» — копия в помещении всегда «region» (2-2).
+      data.system = { ...(data.system ?? {}), installedOnType: "region", installedOn: "" };
       data.flags = foundry.utils.mergeObject(data.flags || {}, { [FLAG]: { runicWeaveZoneSource: src } });
       toCreate.push(data);
     }

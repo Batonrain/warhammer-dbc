@@ -49,11 +49,16 @@ export async function applyCharDamage(actor, key, amount, { extra = {}, at = glo
     const hours = actorRecoveryPolicy(actor)?.[key]?.hours;
     ({ patch, applied } = charLossAddFields(actor.system, key, amount, at, hours));
   }
-  const after = before - applied;
+  // Потолок 100 (core-12-m п.2): излишек сверх 100 — буфер, урон сначала
+  // съедает его. Смерть — по сырому значению (T 100 при сыром 130 не умирает
+  // от 100 урона), а в чат — то, что покажет лист (не выше прежнего).
+  const overflow = Number(actor.system?.characteristics?.[key]?.overflow) || 0;
+  const rawAfter = before + overflow - applied;
+  const after = Math.min(before, rawAfter);
   const upd = { ...patch, ...extra };
   if (Object.keys(upd).length) await actor.update(upd);
   let died = false;
-  if (key === "t" && applied > 0 && after <= 0) died = await killByCondition(actor, cause);
+  if (key === "t" && applied > 0 && rawAfter <= 0) died = await killByCondition(actor, cause);
   return { applied, before, after, died, decay, genome };
 }
 

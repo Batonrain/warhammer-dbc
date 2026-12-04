@@ -50,3 +50,18 @@ export function horrorSplitBlocked({ sanctified = false, warpWeapon = false, sou
 
 /** Радиус Локуса герольда: ½W м. */
 export const heraldLocusRadius = herald => Math.floor((Number(herald?.system?.characteristics?.wp?.total) || 0) / 2);
+
+/**
+ * Разделение Ужасов: «Синие Ужасы под тем же контролем» (core стр. 460, 597-r1).
+ * Что новые Ужасы наследуют от оригинала: Хозяина-Миньона (system.masterUuid),
+ * Демоническое Владычество (флаги dominion*) и Командование (commandedBy).
+ * @returns {object} патч данных актора для Actor.create
+ */
+export function horrorSplitInherit(orig) {
+  const ns = "warhammer-dbc";
+  const f = orig?.flags?.[ns] ?? {};
+  const keep = ["dominionMaster", "dominionMasterName", "dominionUntil", "dominionDeg", "commandedBy"];
+  const flags = Object.fromEntries(keep.filter(k => f[k] != null && f[k] !== "").map(k => [k, f[k]]));
+  const master = orig?.system?.masterUuid || "";
+  return { ...(master ? { system: { masterUuid: master } } : {}), ...(Object.keys(flags).length ? { flags: { [ns]: flags } } : {}) };
+}

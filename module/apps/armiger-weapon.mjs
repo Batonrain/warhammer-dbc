@@ -62,7 +62,8 @@ export async function bindArmigerWeapon(weaponUuid, demonName, god = "undivided"
     "system.damage": addFlatDamage(preDamage, wb),
     "system.penetration": prePen + wb,
     "system.daemonWeapon": {
-      bound: true, god, demonName, binding: 0, demonWb: wb, demonInf,
+      // W.b Оруженосца зашита (ARMIGER_DEMON_WB), а точная W — с бестиарного демона, если он есть (справка core-9).
+      bound: true, god, demonName, binding: 0, demonWb: wb, demonW: Number(src?.system?.characteristics?.wp?.total) || 0, demonInf,
       // Демон-Оруженосец служит патрону добровольно (проза Дара — «даёт в
       // услужение»), не силой Осквернения — subdued:true (см. module/rules/
       // blood-shield.mjs: «порабощён» = не сопротивляется связи, RAW-условие

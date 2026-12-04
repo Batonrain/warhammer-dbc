@@ -40,6 +40,10 @@ export class RunicWeaveData extends foundry.abstract.TypeDataModel {
       // решает ручным переключением этого флага свободным действием.
       wornPosition: new StringField({ initial: "", label: "Положение" }),
       active:       new BooleanField({ initial: false, label: "Активна (в держателе)" }),
+      // Водная Гладь / Разбитое Зеркало (core стр. 433): защищают, только пока
+      // вязь никто не видит обычным зрением. По умолчанию скрыта под одеждой;
+      // «на виду» — защита не действует (rules/runic-weave-visibility.mjs).
+      exposed:      new BooleanField({ initial: false, label: "Вязь на виду" }),
       bookSource:   new StringField({ initial: "", label: "Книга-источник" })
     };
   }

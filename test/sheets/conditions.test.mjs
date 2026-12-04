@@ -87,6 +87,18 @@ describe("fatiguePenalty", () => {
     expect(fatiguePenalty(a, "ws")).toBe(0);
   });
 
+  // Экстатическое Забвение (поддерживаемая психосила): «не получает Усталость, игнорирует её» — fatigue.immune.
+  it("fatigue.immune от поддерживаемой силы — штрафа нет; без поддержания — есть", () => {
+    const power = (on) => ({ id: "p1", name: "Ecstatic Oblivion / Экстатическое Забвение", type: "psychicPower", system: { isSustained: on },
+      flags: { "warhammer-dbc": { mechanics: [{ id: "g", operator: "AND", entries: [
+        { id: "e", kind: "capability", capabilityKey: "fatigue.immune", label: "" }] }] } } });
+    const a = makeActor({ fatigue: 3 });
+    a.items = [power(true)];
+    expect(fatiguePenalty(a, "ws")).toBe(0);
+    a.items = [power(false)];
+    expect(fatiguePenalty(a, "ws")).toBe(-10);
+  });
+
   // Desiccated / Иссушенный (wdbc-1rno): «Усталость накладывает штраф −20
   // вместо обычного −10» — то же самое ранее срабатывание, что и у Feels No
   // Pain, но удваивает штраф вместо иммунитета.
@@ -371,7 +383,12 @@ describe("activateConditionsListeners", () => {
     await handlers[".fatigue-rest-btn:click"](ev());
     expect(a.system.fatigue.value).toBe(1);
 
-    await handlers[".fatigue-sleep-btn:click"](ev());
+    // «Сон» открывает окно часов (core-11, макет одобрен 28.11): 8 ч — полный сон.
+    const sleeping = handlers[".fatigue-sleep-btn:click"](ev());
+    await Promise.resolve();
+    expect(captured.dialog.buttons[0].label).toBe("Поспать");
+    await captured.press("sleep", { querySelector: () => ({ value: "8" }) });
+    await sleeping;
     expect(a.system.fatigue.value).toBe(0);
   });
 

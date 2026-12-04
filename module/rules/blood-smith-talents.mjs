@@ -52,6 +52,12 @@ export function boundByBloodSacrifice(actor, ritualType, demonName) {
   return enslavedList(actor).some(d => daemonKey(d.name) === key);
 }
 
+/** Кольцо Крови: «автоматически проходит тесты Демонического Владычества против порабощённых». */
+export function isEnslavedBy(actor, demon) {
+  const key = daemonKey(demon?.name);
+  return !!key && enslavedList(actor).some(d => daemonKey(d.name) === key);
+}
+
 /** Демоническое оружие с порабощённым демоном (Расковать). */
 export function unforgeable(item) {
   const dw = item?.system?.daemonWeapon;
@@ -82,6 +88,8 @@ export function ringOfBloodWeaponUpdate(sys, demon, addFlatDamage) {
         "system.damage": addFlatDamage(sys.damage || "", wb),
         "system.penetration": (Number(sys.penetration) || 0) + wb,
         "system.daemonWeapon.demonWb": (Number(dw.demonWb) || 0) + wb,
+        // Два демона в одном оружии: точной общей W нет — 10×W.b (справка core-9).
+        "system.daemonWeapon.demonW": 0,
         "system.daemonWeapon.demonName": `${dw.demonName || "?"} + ${demon.name}`
       }
     };
@@ -98,7 +106,7 @@ export function ringOfBloodWeaponUpdate(sys, demon, addFlatDamage) {
       "system.damage": addFlatDamage(preDamage, wb),
       "system.penetration": prePen + wb,
       "system.daemonWeapon": {
-        bound: true, god: demon.god || "undivided", demonName: demon.name, binding: 0, demonWb: wb, demonInf: 0,
+        bound: true, god: demon.god || "undivided", demonName: demon.name, binding: 0, demonWb: wb, demonW: 0, demonInf: 0,
         subdued: true, runic: false, properties: [], preProps, preDamage, prePen
       }
     }

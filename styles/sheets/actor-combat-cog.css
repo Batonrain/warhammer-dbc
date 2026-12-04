@@ -45,6 +45,15 @@
 .warhammer-dbc .combat-cog .initiative-base { color: var(--cg); text-shadow: 0 0 7px rgba(77,255,166,0.45); }
 .warhammer-dbc .combat-cog .armor-ap-gear { color: #9fe0c0; }
 .warhammer-dbc .combat-cog .armor-tb-val { color: var(--cg-fire); }
+/* Схема тела «Броня и Поглощение» (макет UI 04.12) */
+.warhammer-dbc .combat-cog .armor-fig-cell { background: #0b2416; border-color: var(--cg-line); }
+.warhammer-dbc .combat-cog .armor-fig-cell.is-covered { border-color: #e0c060; box-shadow: none; }
+.warhammer-dbc .combat-cog .armor-fig-name { color: #9fe0c0; }
+.warhammer-dbc .combat-cog .armor-fig-total { color: #dfffe9; text-shadow: 0 0 7px rgba(77,255,166,0.45); }
+.warhammer-dbc .combat-cog .armor-fig-sum { color: #7fbf9f; }
+.warhammer-dbc .combat-cog .armor-fig-cov { color: #ffe9a0; }
+.warhammer-dbc .combat-cog .armor-cover-chip { border-color: var(--cg-line); color: #7fbf9f; }
+.warhammer-dbc .combat-cog .armor-cover-chip.on { border-color: #e0c060; color: #ffe9a0; background: #2a2410; }
 .warhammer-dbc .combat-cog input[type="number"],
 .warhammer-dbc .combat-cog input[type="text"] {
   background: #08160e; border: 1px solid var(--cg-line); color: #d8ffe8;

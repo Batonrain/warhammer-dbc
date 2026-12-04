@@ -74,11 +74,36 @@
           <div class="wh-env-fx-note">При провале — 1 Усталость (не снимается, пока персонаж в жаре); при потере сознания — 1d5 урона в T. Тёплая одежда/броня могут поднять ощущаемый уровень.</div>
         {{else if (eq env.temp.kind "cold")}}
           <div class="wh-env-fx-zone">Холод</div>
-          <div class="wh-env-fx-mech">Тест <b>Стойкости</b> — модификатор и частоту назначает ГМ</div>
+          {{#if isGM}}
+          <div class="wh-env-fx-mech wh-env-gm-row">Тест <b>Стойкости</b>
+            <input type="number" name="coldMod" value="{{env.temp.coldMod}}" step="5" title="Модификатор ГМа к тесту на Холод"/>
+            · частота <select name="coldFreq">{{#each coldFreqOptions as |o|}}<option value="{{o.v}}" {{#if o.selected}}selected{{/if}}>{{o.l}}</option>{{/each}}</select>
+            <button type="button" class="wh-env-roll-btn" data-act="coldRoll" title="Бросить тест на Холод — за выделенные токены, а если их нет, за всех персонажей игроков на сцене">🎲 Бросить</button>
+          </div>
+          {{else}}
+          <div class="wh-env-fx-mech">Тест <b>Стойкости {{#if env.temp.coldMod}}{{env.temp.coldMod}}{{else}}+0{{/if}}</b>{{#if env.temp.coldFreq}} · {{env.temp.coldFreq}}{{/if}}</div>
+          {{/if}}
           <div class="wh-env-fx-note">При провале — 1 Усталость и Провалы урона в T; не снимаются, пока персонаж не отогреется. Голод — −20 к тестам против Холода.</div>
         {{else}}
           <div class="wh-env-fx-zone ok">Комфортная зона — тесты не нужны.</div>
         {{/if}}
+      </div>
+      {{!-- Мало кислорода (core-11): тест T с модификатором и частотой ГМа --}}
+      <div class="wh-env-fx wh-env-oxygen" style="--c:#c8a0ff">
+        {{#if isGM}}
+        <div class="wh-env-fx-mech wh-env-gm-row">
+          <label><input type="checkbox" name="lowOxygen" {{#if env.oxygen.active}}checked{{/if}}/> <b>Мало кислорода</b></label>
+          {{#if env.oxygen.active}}
+          Тест <b>Стойкости</b> <input type="number" name="oxygenMod" value="{{env.oxygen.mod}}" step="5" title="Модификатор ГМа к тесту на удушье"/>
+          · частота <select name="oxygenFreq">{{#each oxygenFreqOptions as |o|}}<option value="{{o.v}}" {{#if o.selected}}selected{{/if}}>{{o.l}}</option>{{/each}}</select>
+          <button type="button" class="wh-env-roll-btn" data-act="oxygenRoll" title="Бросить тест на удушье — за выделенные токены, а если их нет, за всех персонажей игроков на сцене">🎲 Бросить</button>
+          {{/if}}
+        </div>
+        {{else if env.oxygen.active}}
+        <div class="wh-env-fx-zone">Мало кислорода</div>
+        <div class="wh-env-fx-mech">Тест <b>Стойкости {{#if env.oxygen.mod}}{{env.oxygen.mod}}{{else}}+0{{/if}}</b>{{#if env.oxygen.freq}} · {{env.oxygen.freq}}{{/if}}</div>
+        {{/if}}
+        {{#if env.oxygen.active}}<div class="wh-env-fx-note">При провале — Провалы урона во все Характеристики.</div>{{/if}}
       </div>
       {{/if}}
 

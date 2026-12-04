@@ -5,7 +5,10 @@
 // иначе правило не проверить тестом без запуска Foundry, а ради этого всё и
 // затевалось. Формат записи — docs/rules-format.md.
 
+import { untilTurnEndHeld } from "./until-turn-end.mjs";
+import { handsOccupied, maxHands } from "./hands.mjs";
 import { momentumPoints } from "./momentum.mjs";
+import { cultureKeyOf } from "./legion-culture.mjs";
 import { isIncorporealNow } from "./incorporeal.mjs";
 import { actorFactionKeys, anySameOrDescendant, isSameOrDescendant, getFactionIndex }
   from "./factions.mjs";
@@ -19,6 +22,7 @@ import { readEnvForScene } from "../constants/scene-nexus.mjs";
 import { baseAspects } from "./melee-base.mjs";
 import { modulesOverLimit } from "./skitarii-modules.mjs";
 import { underBalefulDirge } from "./baleful-dirge.mjs";
+import { controlBlocksMental } from "./actor-control.mjs";
 
 /** Значение условия к списку: строка считается списком из одного элемента. */
 const list = v => (v == null ? [] : Array.isArray(v) ? v : [v]);
@@ -326,7 +330,7 @@ export function isMentalActionBlocked(actor) {
   // действия, даже будучи в Ярости» — снимает только блок от Ярости, не от
   // галлюцинаций и опьянения.
   const rageBlocks = !!actor?.system?.inRage && !hasColdFury(actor);
-  return !!(rageBlocks || c?.hallucinogenic || c?.intoxicated);
+  return !!(rageBlocks || c?.hallucinogenic || c?.intoxicated || controlBlocksMental(actor));
 }
 
 /** Есть ли на акторе предмет с записью Конструктора kind:"capability" с этим ключом (прямой скан: hasRuleFlag тут замкнул бы круг импортов). */
@@ -548,7 +552,10 @@ export const CTX_DEPENDENT_PREDICATES = new Set([
   "targetHasSize", "targetSizeMax", "targetKeepsNimbleInArmour", "targetHasFaction",
   "targetHasFieldPsyMod", "targetLacksSealedArmour", "avatarOfSlaughterOnBerserker", "hexMarkedPreyAllyBonus", "hasHatredTarget",
   "targetSerpentine",
-  "legacyGuardianMarked", "targetPsykerOrDaemon", "targetSoulless", "targetIsAstartes", "targetIsPsyker"
+  "legacyGuardianMarked", "targetPsykerOrDaemon", "targetSoulless", "targetIsAstartes", "targetIsPsyker",
+  "targetHumanOrUnset", "targetIsHeretic",  // Культуры Легионов (пачка 11, 04.12.2026)
+  "skillSpecialty",  // специализация группового Навыка в броске (66458029a)
+  "targetWbMax"      // W.b цели не выше N (Величие: «W.b не выше ½PR»)
 ]);
 
 /** Гравитация ниже этого значения (G) считается невесомостью/микро-гравитацией: ниже самой малой строки таблицы книги (0,2 G). */
@@ -578,6 +585,41 @@ export const PREDICATES = {
   // легионные Таланты (папка пикера «Повелители Ночи») не выразить условием
   // `race` — нужен отдельный ключ (item-picker.mjs::talentGroupLock, wdbc-sauo).
   geneSeedLegion: (actor, ctx, value) => list(value).includes(actor?.system?.geneSeed?.legion),
+  // Орден Геносемени: "V/destroyers" — легион/орден (мутации геносемени ордена бывают свои).
+  geneSeedChapter: (actor, ctx, value) => {
+    const gs = actor?.system?.geneSeed ?? {};
+    return !!gs.chapter && list(value).includes(`${gs.legion}/${gs.chapter}`);
+  },
+
+  // Культура Легиона/Ордена (core-11 п.4, rules/legion-culture.mjs): может быть
+  // чужого легиона (geneSeed.cultureLegion). Значение — "XII" (культура
+  // легиона) или "I/vengeance" (своя культура ордена): `culture: ["I", "I/vengeance"]`.
+  // Правило Культуры легиона орденам со своей Культурой не достаётся.
+  culture: (actor, ctx, value) => {
+    const key = cultureKeyOf(actor);
+    return !!key && list(value).includes(key);
+  },
+
+  // Специализация группового Навыка в броске (ctx.group + ctx.specialty — их
+  // кладёт бросок группового Навыка, sheets/actor-sheet.mjs). Значение —
+  // { <группа>: ["рег.выражение", …] }: «Изначальная Истина» Несущих Слово
+  // перебрасывает Forbidden Lore (Daemons/Heresy/Warp), а не любой Lore
+  // (стр. 489, Аудит 29.11). Нет группы в значении или специализации — false.
+  // W.b цели не выше N (Величие, стр. Мезмеризм: «только с персонажами… с W.b
+  // не выше ½PR»). Цели в броске нет — условие не проверить, пропускаем (как
+  // раньше: бонус был всегда); цель выбрана — сверяем.
+  targetWbMax: (actor, ctx, value) => {
+    const t = ctx?.targetActor;
+    if (!t) return true;
+    return (Number(t.system?.characteristics?.wp?.bonus) || 0) <= Number(value);
+  },
+
+  skillSpecialty: (actor, ctx, value) => {
+    const group = String(ctx?.group ?? "").toLowerCase();
+    const pats = value && typeof value === "object" ? value[group] : null;
+    if (!Array.isArray(pats) || !ctx?.specialty) return false;
+    return pats.some(p => new RegExp(p, "i").test(String(ctx.specialty)));
+  },
 
   // Пси-Рейтинг не ниже указанного — общее условие книги (папки пикера
   // «Псайкер»/«Псайкана», wdbc-sauo), было в справочнике нереализованным
@@ -616,6 +658,11 @@ export const PREDICATES = {
   // Обут ли (Barefoot / Босоногий Ратлинга): `true` — обут, `false` — босиком.
   // Запись Конструктора ставит when.predicates: { wearsFootwear: false }.
   wearsFootwear: (actor, ctx, value) => wearsFootwear(actor) === (value !== false),
+
+  // Есть свободная рука (rules/hands.mjs: занятых рук меньше, чем рук всего) — Сияющий Глаз «+10 Избегание,
+  // пока рука пуста» (справка «Снаряжение» С-1). when.predicates: { freeHand: true }.
+  // handsOccupied — сводка {used, free, …}, не число (QA 01.12: Сияющий Глаз не срабатывал никогда).
+  freeHand: (actor, ctx, value) => ((Number(handsOccupied(actor)?.used) || 0) < maxHands(actor)) === (value !== false),
 
   // Уровень Ранения (documents/actor.mjs, rules/wound-tier.mjs): healthy/light/
   // heavy/dying, тот же ключ, что подписан в блоке РАНЫ на листе. Список — «в
@@ -715,6 +762,25 @@ export const PREDICATES = {
     const hit = !!t && (raceMatches(t.system, "astartes")
       || [...(t.items ?? [])].some(i => i?.type === "trait" && itemHasName(i, "Astartes")));
     return hit === (value !== false);
+  },
+
+  // Метка «до конца своего следующего Хода» без Состояния (rules/until-turn-end.mjs):
+  // Венец Чувственности Насильников. Значение — ключ метки.
+  untilTurnEnd: (actor, ctx, value) => untilTurnEndHeld(actor, String(value ?? "")),
+
+  // Белые Консулы: «общение с или командование людьми». Переброс — выбор игрока
+  // в окне, поэтому без цели он предлагается (игрок знает, с кем говорит); цель
+  // выбрана — только человек (раса с учётом Прошлого, как targetIsAstartes).
+  targetHumanOrUnset: (actor, ctx, value) => {
+    const t = ctx?.targetActor;
+    const hit = !t || raceMatches(t.system, "human");
+    return hit === (value !== false);
+  },
+
+  // Пророки Пути: «с другими Хаоситами» — мировоззрение цели «Хаосит». Цели нет — нет.
+  targetIsHeretic: (actor, ctx, value) => {
+    const t = ctx?.targetActor;
+    return (!!t && t.system?.alignment === "heretic") === (value !== false);
   },
 
   // Сцена актора в невесомости или микро-гравитации (окно «Окружающая Среда»,

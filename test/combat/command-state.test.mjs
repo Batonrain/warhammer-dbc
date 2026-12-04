@@ -553,3 +553,22 @@ describe("лимит получателей: Храбрость и Особая 
     expect(await applyBraveryNow(squad)).toHaveLength(12);
   });
 });
+
+// Доктрина Императив (task-c2d9): машинный слуга под активным Присутствием
+// Архимагоса получает Таланты Double Team и Target Selection (возможности
+// читателей) и все три эффекта Присутствия.
+import { hasRuleFlag } from "../../module/rules/flags.mjs";
+describe("Доктрина Императив над машинным слугой", () => {
+  it("Таланты доходят, пока Присутствие активно; живому бойцу — нет", () => {
+    sarge.items = [{ type: "trait", name: "Doctrina Imperative / Доктрина Императив" }];
+    soldier.items = [{ type: "trait", name: "Machine (2) / Машина (2)" }];
+    expect(commandNodesFor(soldier)[0].doctrina).toBe(true);
+    expect(hasRuleFlag(soldier, "meleeCore.core.doubleTeam")).toBe(true);
+    expect(hasRuleFlag(soldier, "rangedCore.core.targetSelection")).toBe(true);
+    squad.system.presence.active = false;
+    expect(hasRuleFlag(soldier, "meleeCore.core.doubleTeam")).toBe(false);
+    squad.system.presence.active = true;
+    soldier.items = [];
+    expect(hasRuleFlag(soldier, "meleeCore.core.doubleTeam")).toBe(false);
+  });
+});

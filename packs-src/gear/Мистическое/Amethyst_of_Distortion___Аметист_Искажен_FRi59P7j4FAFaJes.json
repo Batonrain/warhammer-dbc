@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Лучший аметистовый амулет К'Сала с частичками расщеплённых демонов.",
-    "notes": "Не смоделировано: −15 — штраф ПРОТИВНИКАМ, атакующим психосилами носителя, не бонус/штраф самому носителю.",
+    "notes": "Надет: психотест силы, целью которой выбран носитель (и сам носитель, кастующий на себя), получает −15 (Good −20, Best −25) — строка в окне психотеста сама. Стрелковые атаки демоническими дарами по носителю — за столом.",
     "quantity": 1,
     "weight": 0,
     "availability": 4,
@@ -38,7 +38,22 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "attackedMods": {
+        "label": "Аметист Искажения",
+        "power": -15,
+        "byQuality": {
+          "good": {
+            "power": -20
+          },
+          "best": {
+            "power": -25
+          }
+        }
+      }
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

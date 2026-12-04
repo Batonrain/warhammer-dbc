@@ -26,10 +26,11 @@ function textMods(text) {
 }
 
 describe("vectorTests против «Путей передачи»", () => {
-  it("болезни в паке есть, и ровно 13 из них несут T±N в тексте", () => {
+  // 30.11: +6 — штаммы Цветения отдельными предметами (Книга Болезней стр. 29), пути передачи у них общие с Цветением.
+  it("болезни в паке есть, и ровно 19 из них несут T±N в тексте", () => {
     expect(DISEASES.length).toBeGreaterThanOrEqual(18);
     const withText = DISEASES.filter(d => textMods(d.system.vectors).length);
-    expect(withText.length).toBe(13);
+    expect(withText.length).toBe(19);
   }, PACK_SCAN_TIMEOUT);
 
   for (const d of DISEASES) {

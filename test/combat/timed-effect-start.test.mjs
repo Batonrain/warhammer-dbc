@@ -69,6 +69,8 @@ describe("grantTimedEffect вне боя", () => {
       createEmbeddedDocuments: async (_t, list) => { created.push(...list); return list; } };
     await grantTimedEffect(a, { key: "warCry", name: "Клич", keepOutOfCombat: true, changes: [{ key: "system.fearRating", value: 1 }] });
     expect(created[0].duration).toEqual(OUT_OF_COMBAT_DURATION);
+    // Foundry правит duration при создании эффекта — замороженный объект ронял Боевой Клич вне боя (QA 30.11, 6-a94d).
+    expect(Object.isFrozen(created[0].duration)).toBe(false);
     expect("start" in created[0]).toBe(false);
   });
   it("без флага keepOutOfCombat (Калибровка, Горячечная Скорость) — срок 1 Раунд, не бессрочный", async () => {

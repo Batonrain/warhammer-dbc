@@ -5,7 +5,7 @@
   "folder": "IQWUde65VkbLfhC1",
   "system": {
     "description": "Чрезвычайно редкий болт, заряженный психическими отходами Золотого Трона (Инквизиция, Серые Рыцари). Даёт +½ Cor.b цели (округление вверх) к урону и свойство Sanctified, уменьшает Надёжность на 1.",
-    "notes": "Не смоделирован доп. урон +½ Cor.b цели (окр. вверх) — нет точки входа для урона, зависящего от Порчи ЦЕЛИ.",
+    "notes": "Sanctified (свойство). Попадание сам добавляет +½ Cor.b цели (окр. вверх) к урону до Поглощения — строка в карточке урона; у целей без Порчи 0. −1 Надёжность — свойство Unreliable.",
     "weaponTypes": [
       "bolt"
     ],
@@ -42,7 +42,11 @@
     "default": 0,
     "0avJJRhWNcjVNZyk": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "targetCorruptionDmg": true
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

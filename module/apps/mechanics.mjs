@@ -125,6 +125,7 @@
 //      (module/combat/movement-terrain.mjs) читает его Механику напрямую;
 //      уйдёт предмет — сам перестанет учитываться, без отдельного отката.
 //    reroll: { rerollScope:"all"|"char"|"skill"|"attack"|"initiative"|"social",
+//              rerollLimit: "round"|"turn"|"battle"|"scene"|"session"|"day" — «раз в …» (только данные),
 //              rerollChar / skillKey (уточнение области), rerollMode:"keepBest"|
 //              "keepWorst"|"reverse", label }
 //      "reverse" — «обратить бросок» (поменять местами десятки и единицы d100,
@@ -466,9 +467,9 @@ import { EQUIP_ANY_PACK, EQUIP_ANY_LABEL, EQUIP_SHOP_PACKS } from "../rules/equi
 import { openCompendiumBrowser, GRANTABLE_CATEGORIES, coreWeaponTypeFolders, weaponTypeFolderIds } from "./compendium-browser.mjs";
 import { AVAILABILITY, DAMAGE_TYPES, DAMAGE_SUBTYPES } from "../constants/items.mjs";
 import { WEAPON_PROPERTIES }                  from "../constants/weapon-properties.mjs";
-import { isItemActive, syncItemEffectsDisabled } from "./effects.mjs";
+import { isItemActive, syncItemEffectsDisabled, gearRequiresWearing } from "./effects.mjs";
 import { setMutationsSuppressed as _setMutationsSuppressed } from "../rules/mutation-suppression.mjs";
-import { suppressedArchetypes, suppressibleArchetypeOf, itemShouldBeSuppressed, ITEM_FLAG as ARCH_ITEM_FLAG, CHARS_FLAG as ARCH_CHARS_FLAG } from "../rules/archetype-suppression.mjs";
+import { suppressedArchetypes, suppressibleArchetypeOf, itemShouldBeSuppressed, ITEM_FLAG as ARCH_ITEM_FLAG, CHARS_FLAG as ARCH_CHARS_FLAG, TIMED_FLAG as ARCH_TIMED_FLAG, HERALD, hasNoblesseOblige } from "../rules/archetype-suppression.mjs";
 import { expectedPhase, AP_LOCATIONS, EYE_ARMOUR_KEY } from "../constants/effect-keys.mjs";
 import { raceEntries, raceDef }               from "./race-library.mjs";
 import { ELITE_ARCHETYPES }                   from "../constants/elite-archetypes.mjs";
@@ -721,6 +722,7 @@ const AP_SCOPE_LABELS = {
   unarmed: "Безоружные атаки (Кулак/Пинок/…, интегральные)",
   melee: "Рукопашные атаки",
   conductiveMelee: "Рукопашные электропроводящим оружием в электропроводящей броне",
+  highTechMelee: "Рукопашные высокотехнологичным оружием (не безоружные, не Primitive)",
   ranged: "Стрелковые атаки",
   attack: "Любые атаки",
 };
@@ -734,6 +736,9 @@ const REROLL_SCOPES = [
   ["char",       "тест характеристики"],
   ["skill",      "тест навыка"],
   ["attack",     "тест атаки"],
+  // Атака безоружная или естественным оружием (интегральная, ctx.unarmed) — Амулет Клыков (снаряжение С-1,
+  // возврат QA 01.12: «тест характеристики WS» до окна атаки не доходит, resolve-test.mjs).
+  ["weapon:unarmed", "тест атаки безоружной/естественным оружием"],
   ["initiative", "Инициатива"],
   ["social",     "социальные навыки"],
   ["shield",     "тесты на щиты"],
@@ -763,7 +768,9 @@ const REROLL_SCOPES = [
   // непрямых, вкл. Выжигание Души) — решения владельца 25.10.2026.
   ["psychicMind", "сопротивление психосиле по Воле («на разум»)"],
   ["psychicDirect", "сопротивление психосиле, кроме непрямых (и Выжигание Души)"],
+  ["possession", "сопротивление Атаке Одержимостью"],
   ["interrogation", "сопротивление допросу"],
+  ["ritual", "тест ритуала"],
   // Засекание проявления психосилы (Awareness) и распознание психосилы
   // (Forbidden Lore (Psykers)) — Ведьмоискатель; цель броска игрок отмечает
   // галочкой в окне теста (ctx.psychicDetect).
@@ -773,6 +780,10 @@ const REROLL_SCOPES = [
   // Тест «достать снаряжение» (apps/requisition.mjs, ctx.requisition): «+N к
   // Реквизиции» данными, без отдельного Таланта (docs/rules-format.md).
   ["requisition", "Реквизиция («достать снаряжение»)"],
+  // Тесты против яда и болезни (ctx.poisonTest/diseaseTest, resolve-test.mjs) —
+  // Санктус Чистка (пачка Ж): «+3×I.b на все тесты против ядов и болезней».
+  ["poison",      "тесты против яда"],
+  ["disease",     "тесты против болезни"],
   // Манифестация психосилы (wdbc-4bxa) — «power» само по себе уже область
   // («любая психосила»), имя (powerName) необязательно сужает до конкретной.
   ["power",      "манифестация психосилы"]
@@ -1763,6 +1774,11 @@ async function resolveMechSource(entry) {
  * @param {number|string} rating  рейтинг выдачи
  * @returns {object} тот же data — для сцепления с вызовом
  */
+/** Рейтинг — чистый кубик («1d5», «d10», «2d10+2»): бросается один раз при выдаче. */
+export function isDiceRating(rating) {
+  return /^\s*\d*d\d+(\s*[+-]\s*\d+)?\s*$/i.test(String(rating ?? ""));
+}
+
 export function rescaleTraitByRating(data, rating) {
   const base = Number(data?.system?.rating) || 0;
   const next = Number(rating) || 0;
@@ -2200,7 +2216,10 @@ export async function applyMechEntry(actor, entry, sourceItem, fromChoice = fals
     const { total, roll, isDice } = await evalFormula(entry.woundsValue);
     const cur = Number(actor.system.wounds?.max) || 0;
     const newMax = applyFourOp(cur, entry.op, total);
-    await actor.update({ "system.wounds.max": Math.max(0, newMax) });
+    // Максимум упал ниже текущих Ран — текущие урезаются до нового максимума (возврат QA тред #24, Сердце Кровавого Черепа).
+    const curValue = Number(actor.system.wounds?.value) || 0;
+    await actor.update({ "system.wounds.max": Math.max(0, newMax),
+      ...(curValue > Math.max(0, newMax) ? { "system.wounds.value": Math.max(0, newMax) } : {}) });
     // {amount} — как у poolApplied/charValueApplied, откат в Hooks.on("deleteItem",...).
     await sourceItem.setFlag(FLAG, "woundsApplied", { amount: newMax - cur });
     if (roll && isDice) {
@@ -2322,6 +2341,8 @@ export async function applyMechEntry(actor, entry, sourceItem, fromChoice = fals
   }
 
   if (entry.kind === "equipment") {
+    // «только при старте с Архетипом» (core-13 п.3): персонаж берёт Архетип позже.
+    if (entry.startOnly && sourceItem?.getFlag?.(FLAG, "startGearDeclined")) return;
     let uuid = entry.equipSourceUuid;
     if (entry.equipMode === "choice") {
       // Живой выбор в момент выдачи — Обозреватель компендиумов, сужен фильтрами
@@ -2398,6 +2419,7 @@ export async function applyMechEntry(actor, entry, sourceItem, fromChoice = fals
     // при пересинхронизации по активности источника (импланты — installed/disabled).
     data.flags = { ...(data.flags || {}), [FLAG]: { ...(data.flags?.[FLAG] || {}), grantedByItem: sourceItem.id, equipEntryId: entry.id,
       ...grantedInstallFlag(entry, data) } };
+    mountGrantedWeaponMod(entry, data, sourceItem);
     // Многократный Талант (system.hasRating — Enemy и т.п.), уже взятый
     // раньше, не задваивается: createOrRankTalent поднимает ему ранг вместо
     // создания второго предмета. Для любых других выдач — обычное создание.
@@ -2501,8 +2523,16 @@ export async function applyMechEntry(actor, entry, sourceItem, fromChoice = fals
     // «ceil(cor/2)» и т.п. считаются по актору-получателю в момент выдачи —
     // «Multiple Arms (+1)» и «Unnatural S (½Cor.b, окр.▲)» заводятся одной
     // записью, разница только в тексте поля.
-    const ratingTotal = (entry.rating !== "" && entry.rating != null)
+    // Рейтинг-кубик («Swarm (1d5)», core-13 п.11): формула Механики кубы не
+    // понимает — бросается один раз при выдаче, результат в чат.
+    let ratingTotal = (entry.rating !== "" && entry.rating != null)
       ? mechFormulaTotalSafe(entry.rating, mechRollData(actor)) : null;
+    if (isDiceRating(entry.rating)) {
+      const roll = await new Roll(String(entry.rating)).evaluate();
+      ratingTotal = roll.total;
+      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [roll],
+        content: `<div class="wh-roll-result"><div class="roll-header">${esc(data.name)} — рейтинг</div><div class="roll-threshold">${esc(String(entry.rating))} = <b>${roll.total}</b></div></div>` });
+    }
     if (entry.kind === "trait") {
       if (ratingTotal !== null && data.system) {
         rescaleTraitByRating(data, ratingTotal);   // пока system.rating — рейтинг шаблона
@@ -2832,6 +2862,18 @@ function collectDirectEquipmentEntries(groups, actor = null, item = null, { igno
   return ignoreWhen ? out : out.filter(e => entryWhenOk(actor, e, item));
 }
 
+/**
+ * Надели/сняли предмет, чьи выдачи — только интегральные атаки (Сердце Кровавого Черепа, Подрывной Жилет,
+ * Серебряные Клыки): атака появляется и гаснет вместе с ним. Зовёт хук updateItem на смену system.equipped.
+ * Предметы, выдающие настоящее снаряжение, не трогает: пересборка вернула бы проданное и потеряла бы
+ * состояние (патроны, износ). Оружие — тоже: его части живут с ним и в рюкзаке.
+ */
+export async function syncIntegralAttacksOnEquip(item) {
+  if (item.type === "weapon" || !(item.parent instanceof Actor)) return;
+  const all = collectDirectEquipmentEntries(getItemMechanics(item), item.parent, item, { ignoreWhen: true });
+  if (all.length && all.every(e => e.kind === "integralAttack")) await syncGrantedEquipment(item);
+}
+
 // Записи kind:"aura" из АНД-цепочек — та же оговорка про ИЛИ-ветки, что и у
 // equipment/ability выше: аура не переспрашивает разовый выбор на каждой
 // пересинхронизации.
@@ -2946,14 +2988,22 @@ export async function syncGrantedEquipment(sourceItem) {
   if (!(actor instanceof Actor)) return;
   const all = collectDirectEquipmentEntries(getItemMechanics(sourceItem), actor, sourceItem, { ignoreWhen: true });
   if (!all.length) return;
-  const entries = all.filter(e => entryWhenOk(actor, e, sourceItem));
+  let entries = all.filter(e => entryWhenOk(actor, e, sourceItem));
 
-  const grantedNow = actor.items.filter(i =>
+  let grantedNow = actor.items.filter(i =>
     i.getFlag(FLAG, "grantedByItem") === sourceItem.id && i.getFlag(FLAG, "equipEntryId"));
 
   if (!isItemActive(sourceItem)) {
-    if (grantedNow.length) await actor.deleteEmbeddedDocuments("Item", grantedNow.map(i => i.id));
-    return;
+    // Встроенный мод оружия (595-r0) — часть ствола, а не выдача «пока
+    // надето»: купленное/перенесённое оружие лежит не надетым, и мод обязан
+    // быть на нём и там (возврат QA 01.12.2026 — Прицел Игловинтовки
+    // пропадал). Остальные выдачи по-прежнему гаснут с источником.
+    const integral = new Set(all.filter(e => isIntegralWeaponPart(e, sourceItem)).map(e => e.id));
+    const drop = grantedNow.filter(i => !integral.has(i.getFlag(FLAG, "equipEntryId")));
+    if (drop.length) await actor.deleteEmbeddedDocuments("Item", drop.map(i => i.id));
+    if (!integral.size) return;
+    grantedNow = grantedNow.filter(i => !drop.includes(i));
+    entries = entries.filter(e => integral.has(e.id));
   }
 
   // Условие «Когда» записи больше не выполняется (смена субмутации и
@@ -2994,6 +3044,7 @@ export async function syncGrantedEquipment(sourceItem) {
     if (e.equipQuality && e.equipQuality !== "common" && "quality" in (data.system || {})) data.system.quality = e.equipQuality;
     data.flags = { ...(data.flags || {}), [FLAG]: { ...(data.flags?.[FLAG] || {}), grantedByItem: sourceItem.id, equipEntryId: e.id,
       ...grantedInstallFlag(e, data) } };
+    mountGrantedWeaponMod(e, data, sourceItem);
     toCreate.push(data);
   }
   if (toCreate.length) await actor.createEmbeddedDocuments("Item", toCreate);
@@ -3110,6 +3161,13 @@ export function hasLiveSyncedGrants(item) {
   // Техночудо — то же, пока оно в Процессах (core-7 п.6, Маглев: Flyer/Hoverer).
   if (item?.type === "psychicPower" || item?.type === "techPower")
     return collectDirectAbilityEntries(getItemMechanics(item), null, item, { ignoreWhen: true }).length > 0;
+  // Носимое или включаемое снаряжение (справка «Снаряжение» С-2): Черта держится, пока предмет надет и включён
+  // (Фото-Визор — Dark Sight, Прыжковый Ранец — Flyer), и снимается вместе с ним — тот же isItemActive.
+  if (item?.type === "gear" || item?.type === "tool") {
+    const sys = item.system ?? {};
+    if (!gearRequiresWearing(sys) && !sys.activatable) return false;
+    return collectDirectAbilityEntries(getItemMechanics(item), null, item, { ignoreWhen: true }).some(e => e.kind === "trait");
+  }
   if (item?.type !== "implant") return false;
   return collectDirectAbilityEntries(getItemMechanics(item), null, item, { ignoreWhen: true })
     .some(e => whenQuality(e.when).length > 0);
@@ -3313,6 +3371,34 @@ export async function syncRankAndFileGrants(actor) {
  * к Характеристикам) — та же цепочка пересинхронизации, что у Пустоты Парии.
  * @returns {Promise<string[]>} имена предметов, сменивших состояние
  */
+/**
+ * Благородство Обязывает (core-13 п.4): провал теста Страха или Подавления —
+ * Архетип Герольда гаснет до конца боя (вне боя — до смены сцены).
+ */
+export async function noblesseObligeFailed(actor, what = "Страх") {
+  if (!actor || !hasNoblesseOblige(actor)) return false;
+  // Бой — тот, в котором стоит сам актор (не «бой, открытый у ГМа»); вне боя —
+  // сцена, на которой провал (ревью core-13: перезагрузка страницы не снимает).
+  const { combatOfActor } = await import("../combat/actor-combat.mjs");
+  const combatId = combatOfActor(actor)?.id ?? "";
+  const sceneId = combatId ? "" : (globalThis.canvas?.scene?.id ?? game.scenes?.active?.id ?? "");
+  await actor.setFlag(FLAG, ARCH_TIMED_FLAG, { [HERALD]: { combatId, sceneId, reason: `провален тест: ${what}` } });
+  await syncArchetypeSuppression(actor);
+  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="wh-roll-result"><div class="roll-header">Благородство Обязывает — ${esc(actor.name)}</div><div class="roll-threshold">Провален тест (${esc(what)}): Таланты и Черты Герольда не действуют до конца ${combatId ? "боя" : "сцены"}.</div></div>` });
+  return true;
+}
+
+/** Снять «до конца боя/сцены» Герольда (конец боя — combatId, смена сцены — без боя). */
+export async function clearNoblesseOblige(actor, combatId = null) {
+  const raw = actor?.getFlag?.(FLAG, ARCH_TIMED_FLAG) ?? {};
+  const v = raw[HERALD];
+  if (!v || v.until != null) return;
+  if (combatId !== null && v.combatId && v.combatId !== combatId) return;
+  await actor.setFlag(FLAG, ARCH_TIMED_FLAG, { [HERALD]: null });
+  await syncArchetypeSuppression(actor);
+}
+
 export async function syncArchetypeSuppression(actor, now = Number(game?.time?.worldTime) || 0) {
   const names = [];
   if (!actor?.items) return names;
@@ -3429,6 +3515,28 @@ export async function setMutationsSuppressed(sourceItem, suppressed) {
  */
 export function grantedInstallFlag(entry, data) {
   return entry?.equipInstall && data?.type === "implant" ? { installed: true } : {};
+}
+
+/**
+ * Запись выдачи — встроенная часть оружия («сразу установлен» у
+ * kind:"equipment" на стволе): живёт, пока оружие у актора, надето оно или
+ * лежит в рюкзаке (syncGrantedEquipment).
+ */
+export function isIntegralWeaponPart(entry, sourceItem) {
+  return !!entry?.equipInstall && entry.kind !== "integralAttack" && sourceItem?.type === "weapon" && !!sourceItem?.id;
+}
+
+/**
+ * Встроенный мод оружия (595-r0; книга, таблицы оружия «(+Scope, Red-Dot)»):
+ * оружие с записью equipment + equipInstall выдаёт Модификацию сразу
+ * установленной на себя (installedOn = id оружия) и без своего веса — она
+ * часть оружия; теста установки нет («получены одновременно с оружием»,
+ * стр. 199). Откат — общий grantedByItem: ушло оружие, ушёл и мод.
+ */
+export function mountGrantedWeaponMod(entry, data, sourceItem) {
+  if (!isIntegralWeaponPart(entry, sourceItem) || data?.type !== "weaponMod") return data;
+  data.system = { ...(data.system || {}), installedOn: sourceItem.id, weight: 0 };
+  return data;
 }
 
 export const DURABLE_MECH_KINDS = new Set(["characteristic", "weight", "movement", "poolMax", "armour", "absorption"]);
@@ -5062,6 +5170,9 @@ export async function runMechScriptEntry(item, groupId, entryId) {
   // троттлинг/цена здесь ни при чём, тратить их не за что (runmechscriptentry,
   // живая проверка 22.10.2026: клик не в свой Ход сжигал лимит «раз-в-Раунд»,
   // хотя Взрывное Действие ни разу не сработало).
+  // Отказ строкой («Жестокое Солнце: нужна Порча 60+») показывается игроку: раньше он молча
+  // глотался, и кнопка «ничего не делала» (возврат QA тред #24).
+  if (typeof result === "string" && result.trim()) ui.notifications.warn(result);
   if (result) return;
   if (unit) await markScriptRunUsed(item, entry);
   if (cost) await spendCapabilityCost(item.actor, cost, entry.label || item.name);

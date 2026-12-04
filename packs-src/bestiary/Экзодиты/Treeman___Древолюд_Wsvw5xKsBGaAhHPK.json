@@ -1,0 +1,3680 @@
+{
+  "name": "Treeman / Древолюд",
+  "type": "character",
+  "img": "systems/warhammer-dbc/assets/actor-icons/character.svg",
+  "folder": "XApGZvSmMkr404GK",
+  "system": {
+    "bodyType": "other",
+    "race": "",
+    "subrace": "",
+    "ynnariPast": "",
+    "harlequinPast": "",
+    "harlequinMasque": "",
+    "navigatorHouse": "",
+    "lineageOrigin": "",
+    "archetype": "",
+    "eliteArchetype": "",
+    "alignment": "loyalist",
+    "patronGod": "undivided",
+    "isPsyker": true,
+    "isTechpriest": false,
+    "isRogueTrader": false,
+    "meleeStance": "standard",
+    "aiming": "none",
+    "initiativeMod": 0,
+    "aspirations": {
+      "pride": "",
+      "motivation": "",
+      "influence": "",
+      "profitFactor": 0
+    },
+    "experience": {
+      "total": 0,
+      "spent": 0,
+      "spentChar": 0,
+      "spentSkills": 0,
+      "spentTalents": 0,
+      "spentPsy": 0,
+      "spentOther": 0,
+      "current": 0
+    },
+    "wounds": {
+      "value": 60,
+      "max": 60,
+      "critical": 0,
+      "firstAidUsed": false
+    },
+    "fate": {
+      "value": 0,
+      "max": 0
+    },
+    "deadMight": {
+      "value": 0,
+      "max": 0
+    },
+    "fatigue": {
+      "value": 0,
+      "max": 0
+    },
+    "insanity": {
+      "value": 0,
+      "threshold": 0
+    },
+    "corruption": {
+      "value": 0,
+      "threshold": 0
+    },
+    "characteristics": {
+      "ws": {
+        "base": 45,
+        "advance": 0,
+        "supernatural": 0,
+        "improvement": "none",
+        "grantedImp": "none",
+        "total": 45,
+        "bonus": 4,
+        "cost": 0
+      },
+      "bs": {
+        "base": 45,
+        "advance": 0,
+        "supernatural": 0,
+        "improvement": "none",
+        "grantedImp": "none",
+        "total": 45,
+        "bonus": 4,
+        "cost": 0
+      },
+      "s": {
+        "base": 60,
+        "advance": 0,
+        "supernatural": 0,
+        "improvement": "none",
+        "grantedImp": "none",
+        "total": 60,
+        "bonus": 6,
+        "cost": 0
+      },
+      "t": {
+        "base": 60,
+        "advance": 0,
+        "supernatural": 0,
+        "improvement": "none",
+        "grantedImp": "none",
+        "total": 60,
+        "bonus": 6,
+        "cost": 0
+      },
+      "ag": {
+        "base": 45,
+        "advance": 0,
+        "supernatural": 0,
+        "improvement": "none",
+        "grantedImp": "none",
+        "total": 45,
+        "bonus": 4,
+        "cost": 0
+      },
+      "int": {
+        "base": 40,
+        "advance": 0,
+        "supernatural": 0,
+        "improvement": "none",
+        "grantedImp": "none",
+        "total": 40,
+        "bonus": 4,
+        "cost": 0
+      },
+      "per": {
+        "base": 65,
+        "advance": 0,
+        "supernatural": 0,
+        "improvement": "none",
+        "grantedImp": "none",
+        "total": 65,
+        "bonus": 6,
+        "cost": 0
+      },
+      "wp": {
+        "base": 55,
+        "advance": 0,
+        "supernatural": 0,
+        "improvement": "none",
+        "grantedImp": "none",
+        "total": 55,
+        "bonus": 5,
+        "cost": 0
+      },
+      "fel": {
+        "base": 15,
+        "advance": 0,
+        "supernatural": 0,
+        "improvement": "none",
+        "grantedImp": "none",
+        "total": 15,
+        "bonus": 1,
+        "cost": 0
+      },
+      "inf": {
+        "base": 0,
+        "advance": 0,
+        "supernatural": 0,
+        "improvement": "none",
+        "grantedImp": "none",
+        "total": 0,
+        "bonus": 0,
+        "cost": 0
+      }
+    },
+    "charDamage": {
+      "ws": 0,
+      "bs": 0,
+      "s": 0,
+      "t": 0,
+      "ag": 0,
+      "int": 0,
+      "per": 0,
+      "wp": 0,
+      "fel": 0,
+      "inf": 0
+    },
+    "skills": {
+      "acrobatics": {
+        "rank": "trained",
+        "grantedRank": "untrained",
+        "cost": 0,
+        "total": 0
+      },
+      "athletics": {
+        "rank": "expert",
+        "grantedRank": "untrained",
+        "cost": 0,
+        "total": 0
+      },
+      "awareness": {
+        "rank": "trained",
+        "grantedRank": "untrained",
+        "cost": 0,
+        "total": 0
+      },
+      "charm": {
+        "rank": "untrained",
+        "grantedRank": "untrained",
+        "cost": 0,
+        "total": 0
+      },
+      "command": {
+        "rank": "untrained",
+        "grantedRank": "untrained",
+        "cost": 0,
+        "total": 0
+      },
+      "commerce": {
+        "rank": "untrained",
+        "grantedRank": "untrained",
+        "cost": 0,
+        "total": 0
+      },
+      "deceive": {
+        "rank": "untrained",
+        "grantedRank": "untrained",
+        "cost": 0,
+        "total": 0
+      },
+      "dodge": {
+        "rank": "trained",
+        "grantedRank": "untrained",
+        "cost": 0,
+        "total": 0
+      },
+      "inquiry": {
+        "rank": "untrained",
+        "grantedRank": "untrained",
+        "cost": 0,
+        "total": 0
+      },
+      "interrogate": {
+        "rank": "untrained",
+        "grantedRank": "untrained",
+        "cost": 0,
+        "total": 0
+      },
+      "intimidate": {
+        "rank": "trained",
+        "grantedRank": "untrained",
+        "cost": 0,
+        "total": 0
+      },
+      "logic": {
+        "rank": "untrained",
+        "grantedRank": "untrained",
+        "cost": 0,
+        "total": 0
+      },
+      "medicae": {
+        "rank": "untrained",
+        "grantedRank": "untrained",
+        "cost": 0,
+        "total": 0
+      },
+      "parry": {
+        "rank": "veteran",
+        "grantedRank": "untrained",
+        "cost": 0,
+        "total": 0
+      },
+      "psyniscience": {
+        "rank": "untrained",
+        "grantedRank": "untrained",
+        "cost": 0,
+        "total": 0
+      },
+      "scrutiny": {
+        "rank": "untrained",
+        "grantedRank": "untrained",
+        "cost": 0,
+        "total": 0
+      },
+      "security": {
+        "rank": "untrained",
+        "grantedRank": "untrained",
+        "cost": 0,
+        "total": 0
+      },
+      "sleightOfHand": {
+        "rank": "untrained",
+        "grantedRank": "untrained",
+        "cost": 0,
+        "total": 0
+      },
+      "stealth": {
+        "rank": "knows",
+        "grantedRank": "untrained",
+        "cost": 0,
+        "total": 0
+      },
+      "survival": {
+        "rank": "expert",
+        "grantedRank": "untrained",
+        "cost": 0,
+        "total": 0
+      },
+      "techUse": {
+        "rank": "untrained",
+        "grantedRank": "untrained",
+        "cost": 0,
+        "total": 0
+      }
+    },
+    "groupSkills": {
+      "commonLore": [],
+      "forbiddenLore": [],
+      "scholasticLore": [],
+      "linguistics": [
+        {
+          "specialty": "Eldannar (Exodite)",
+          "rank": "knows",
+          "char": "int",
+          "total": 40
+        }
+      ],
+      "navigation": [],
+      "operate": [],
+      "trade": []
+    },
+    "armor": {
+      "head": 0,
+      "leftArm": 0,
+      "rightArm": 0,
+      "body": 0,
+      "leftLeg": 0,
+      "rightLeg": 0
+    },
+    "movement": {
+      "halfMove": 0,
+      "move": 0,
+      "charge": 0,
+      "run": 0
+    },
+    "initiative": 0,
+    "size": 0,
+    "encumbrance": {
+      "current": 0,
+      "max": 0
+    },
+    "psyker": {
+      "class": "bound",
+      "rating": 7,
+      "sustain": 0,
+      "currentRating": 0
+    },
+    "cognition": {
+      "value": 0,
+      "max": 0,
+      "regen": 0
+    },
+    "energy": {
+      "value": 0,
+      "max": 0
+    },
+    "geneSeed": {
+      "origin": "",
+      "legion": "",
+      "chapter": "",
+      "cultureLegion": "",
+      "cultureChapter": ""
+    },
+    "bio": {
+      "gender": "",
+      "age": 0,
+      "height": "",
+      "build": "",
+      "hair": "",
+      "divination": "",
+      "features": "",
+      "prejudices": "",
+      "souvenir": ""
+    },
+    "notes": "<p>Великий Дух экзодитов. Размер 3, AP 9/9/9/9 (Древесная Кора), SPD 13. Связанный псайкер PR 7. Призывается психосилой «Великий Дух».</p><p><b>Аспекты</b> (выбор в окне призыва): Берёза — Когти Rng 2–4, Crippling (4), Tearing, без Crunch, Lightning Attack; Дуб — AP +3, Сверхброня 3, Раны 100, SPD −7, BS и A −10; Ива — без Кулаков, хлыст 0–15, AP −3, Disarm, Dexterous Fighter, Eldanesh Technique, +30 на обезоруживание и Захват, A вместо S в Захвате.</p>",
+    "craftAvailable": false,
+    "possessed": false,
+    "haemonculus": {
+      "stage": 0,
+      "flesh": [],
+      "warp": [],
+      "splitPools": false,
+      "notes": ""
+    },
+    "possession": {
+      "demon": "katart",
+      "demonName": "",
+      "symbiosis": 0,
+      "manifested": false,
+      "greaterPossessed": false,
+      "demonWounds": {
+        "value": 0,
+        "max": 0
+      },
+      "swapWs": false,
+      "swapBs": false,
+      "notes": ""
+    },
+    "aptitudes": [],
+    "advanceTalents": [],
+    "paths": [],
+    "world": "",
+    "band": "",
+    "drukhariFaction": "",
+    "drukhariDistrict": "",
+    "insanityBonus": 0,
+    "corruptionBonus": 0,
+    "conditions": {
+      "bleeding": false,
+      "bleedingLevel": 0,
+      "haemorrhaging": false,
+      "haemorrhagingLevel": 0,
+      "stunned": false,
+      "stunnedRounds": 0,
+      "fatigued": false,
+      "fatiguedLevel": 0,
+      "poisoned": false,
+      "prone": false,
+      "unconscious": false,
+      "blinded": false,
+      "blindedRounds": 0,
+      "deafened": false,
+      "burning": false,
+      "burningLevel": 0,
+      "radiation": false,
+      "radiationLevel": 0,
+      "hallucinogenic": false,
+      "pinned": false,
+      "crippling": false,
+      "addicted": false
+    },
+    "vitals": {
+      "hunger": 0,
+      "thirst": 0,
+      "sleep": 0
+    },
+    "bookSource": "Книга Аэльдари: Ответвления, ДИСЦИПЛИНА МИРОВОГО ПЕВЦА"
+  },
+  "items": [
+    {
+      "name": "Ambidextrous / Амбидекстр",
+      "type": "talent",
+      "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+      "folder": null,
+      "system": {
+        "description": "",
+        "notes": "МЕХАНИЗИРОВАНО 07.09.2026 (wdbc-3jlm): запись «Возможность» (dualWield.core.ambidextrous). Читает module/rules/dual-wield.mjs — штраф парной атаки и «наибольшее действие из двух»; окно атаки показывает галочку «Обе руки» и отдельную строку штрафа в разборе порога.",
+        "benefit": "Персонаж не получает штраф −20 за использование оружия в неосновной руке и уменьшает штраф за парное оружие на 10.",
+        "tier": 1,
+        "requirement": "A 30",
+        "aptitudes": [
+          "general",
+          "finesse"
+        ],
+        "aptSource": "",
+        "aspirations": [],
+        "god": "Неделимый",
+        "specialization": "",
+        "cost": 0,
+        "purchased": false,
+        "granted": false,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "initMod": 0,
+          "fearRating": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "hlh4aYYCA3RhM713",
+      "effects": [],
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true,
+          "mechanics": [
+            {
+              "id": "ambidextrous1",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "ambidextrousE",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "dualWield.core.ambidextrous",
+                  "label": "Нет штрафа за неосновную руку, парный штраф −10"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.hlh4aYYCA3RhM713"
+    },
+    {
+      "name": "Berserk Charge / Натиск Берсерка",
+      "type": "talent",
+      "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+      "folder": null,
+      "system": {
+        "description": "",
+        "notes": "Реализовано: capabilityKey berserker.core.berserkCharge — module/rules/berserker-talents.mjs::meleeBaseBonus: +10 к рукопашному приёму при Базе «Натиск» (итого +30 вместе с +20 Натиска) — в окне атаки (по Базе, выбранной в окне), приёме без оружия, «Замахнуться» предметом и партнёром, колонке «Порог» на листе.",
+        "benefit": "Персонаж получает ещё +10 на рукопашные приёмы при Натиске.",
+        "tier": 1,
+        "requirement": "Нет",
+        "aptitudes": [
+          "s",
+          "offence"
+        ],
+        "aptSource": "",
+        "aspirations": [],
+        "god": "Кхорн",
+        "specialization": "",
+        "cost": 0,
+        "purchased": false,
+        "granted": false,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "initMod": 0,
+          "fearRating": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "kxJVoXKrUSBbTOpN",
+      "effects": [],
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true,
+          "mechanics": [
+            {
+              "id": "VAYFtmoPdjWCJ4YA",
+              "operator": "AND",
+              "entries": [
+                {
+                  "kind": "capability",
+                  "id": "9I0uwr87l78010hM",
+                  "capabilityKey": "berserker.core.berserkCharge",
+                  "label": "Натиск Берсерка: +10 к рукопашному приёму при Натиске",
+                  "capabilityMode": "",
+                  "capabilityAptScope": "",
+                  "capabilityAptMatch": "",
+                  "capabilityAptAlign": "ally",
+                  "capabilityCostPool": "",
+                  "capabilityCostAmount": 1,
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.kxJVoXKrUSBbTOpN"
+    },
+    {
+      "name": "Bodyguard / Телохранитель",
+      "type": "talent",
+      "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+      "folder": null,
+      "system": {
+        "description": "",
+        "notes": "МЕХАНИЗИРОВАНО (сверка главы 3, решение владельца 18.10.2026): на карточке атаки по союзнику у носителя, стоящего в контакте с атакующим (на одной стороне с целью — по Disposition токена), появляется кнопка «Телохранитель: имя» — обычное Парирование носителя его Реакцией и его оружием, в карточке «за союзника». Парирование стрельбы проверяется уже относительно телохранителя: контакт со стрелком либо Талант на парирование стрельбы (Щит Клинков, Отбить Выстрел) — combat/bodyguard.mjs, combat/attack-card.mjs, combat/attack.mjs, hooks.mjs. НЕ покрыто: «союзник» = та же Disposition токена (допущение); без токенов кнопок нет; снятые попадания система не переносит на карточку цели — как у обычного Парирования, исход читается по тексту карточки.",
+        "benefit": "Персонаж умеет отвести атаку от товарища в бою. Он может парировать атаки по союзнику, если атакующий находится на расстоянии удара от персонажа. При наличии Талантов, позволяющих парировать стрелковые атаки, он также может парировать стрелковые атаки по союзнику, если они проходят на расстоянии удара от самого персонажа.",
+        "tier": 1,
+        "requirement": "WS 40",
+        "aptitudes": [
+          "ws",
+          "defence"
+        ],
+        "aptSource": "",
+        "aspirations": [],
+        "god": "Нургл",
+        "specialization": "",
+        "cost": 0,
+        "purchased": false,
+        "granted": false,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "initMod": 0,
+          "fearRating": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "O7b8NjsMptmttrVh",
+      "effects": [],
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true,
+          "mechanics": [
+            {
+              "id": "M9rTI8dRmyXWhjUW",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "mqSYjEyKayLW3qct",
+                  "kind": "capability",
+                  "group": null,
+                  "corruptionValue": "1",
+                  "woundsValue": "1",
+                  "cohesionRole": "any",
+                  "cohesionValue": "1",
+                  "charKey": "s",
+                  "field": "total",
+                  "op": "add",
+                  "value": 1,
+                  "sourceUuid": "",
+                  "sourceName": "",
+                  "sourceImg": "",
+                  "sourceHasRating": false,
+                  "rating": "",
+                  "specialization": "",
+                  "minionGroup": "",
+                  "minionTier": "",
+                  "skillScope": "plain",
+                  "skillKey": "",
+                  "specKey": "",
+                  "specialty": "",
+                  "specChoiceKeys": [],
+                  "specChoiceCount": 1,
+                  "rank": "untrained",
+                  "weightScope": "all",
+                  "weightMode": "kg",
+                  "weightValue": 1,
+                  "movementTarget": "spd",
+                  "movementValue": 1,
+                  "armourLocation": "body",
+                  "armourValue": 1,
+                  "ignoreTerrainProps": [],
+                  "ccDamage": "1d5",
+                  "ccPen": 0,
+                  "ccDamageType": "rending",
+                  "ccTearing": false,
+                  "ccOnMiss": true,
+                  "ccOnUnarmedOrGrapple": true,
+                  "ccLabel": "",
+                  "rerollScope": "all",
+                  "rerollChar": "ag",
+                  "rerollMode": "keepBest",
+                  "modScope": "all",
+                  "modValueMode": "flat",
+                  "modCharBonus": "inf",
+                  "rerollWho": "self",
+                  "capabilityKey": "dodge.core.bodyguard",
+                  "capabilityCostPool": "",
+                  "capabilityCostAmount": 1,
+                  "capabilityMode": "flag",
+                  "capabilityAptScope": "skill",
+                  "capabilityAptMatch": "",
+                  "capabilityAptAlign": "ally",
+                  "fatigueAction": "threshold",
+                  "fatigueThresholdChar": "t",
+                  "condKey": "",
+                  "condMode": "apply",
+                  "condLevel": "1",
+                  "condMitigate": "ignore",
+                  "condDurationValue": "1",
+                  "condDurationUnit": "",
+                  "equipMode": "direct",
+                  "equipQty": 1,
+                  "equipSourceUuid": "",
+                  "equipSourceName": "",
+                  "equipSourceImg": "",
+                  "equipCategoryPack": "weapons",
+                  "equipWeaponType": "",
+                  "equipWeaponProp": "",
+                  "equipArmorType": "",
+                  "equipMaxAvailability": 5,
+                  "equipQuality": "common",
+                  "equipTalentTier": "",
+                  "equipMaxPsyRating": "",
+                  "equipImplantCategory": "",
+                  "equipPrRequiredDelta": 0,
+                  "equipBudgetMode": "count",
+                  "equipBudgetValue": 1,
+                  "loyaltyMinionType": "",
+                  "loyaltyOp": "add",
+                  "loyaltyValue": 1,
+                  "auraRadius": "1",
+                  "auraAffects": "allies",
+                  "auraIncludesSelf": false,
+                  "auraImmuneTraits": "",
+                  "weaponPropAction": "add",
+                  "weaponPropKey": "",
+                  "weaponPropLabel": "",
+                  "weaponPropHasRating": false,
+                  "weaponPropHasRating2": false,
+                  "weaponPropValue": "1",
+                  "weaponPropValue2": "0",
+                  "weaponPropNewKey": "",
+                  "weaponPropNewLabel": "",
+                  "weaponPropNewHasRating": false,
+                  "weaponPropNewHasRating2": false,
+                  "weaponPropNewValue": "1",
+                  "weaponPropNewValue2": "0",
+                  "label": "",
+                  "code": "",
+                  "scriptThrottleUnit": "",
+                  "scriptThrottleMax": 1,
+                  "scriptTrigger": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.O7b8NjsMptmttrVh"
+    },
+    {
+      "name": "Counter Attack / Контратака",
+      "type": "talent",
+      "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+      "folder": null,
+      "system": {
+        "description": "",
+        "notes": "",
+        "benefit": "Успешно Парировав атаку противника, персонаж может тут же атаковать его базовой атакой этим же оружием со штрафом −10. Не тратит реакций/действий, но только раз в Раунд.",
+        "tier": 2,
+        "requirement": "WS 40",
+        "aptitudes": [
+          "ws",
+          "defence"
+        ],
+        "aptSource": "",
+        "aspirations": [],
+        "god": "Неделимый",
+        "specialization": "",
+        "cost": 0,
+        "purchased": false,
+        "granted": false,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "initMod": 0,
+          "fearRating": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "nrDkclE0BcRWvfEp",
+      "effects": [],
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true,
+          "mechanics": [
+            {
+              "id": "5nQzT8vXhK2wR6mD",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "2fJpN4sYcG9xW7bE",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "technique.counterAttack",
+                  "label": ""
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.nrDkclE0BcRWvfEp"
+    },
+    {
+      "name": "Crushing Blow / Крушащий Удар",
+      "type": "talent",
+      "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+      "folder": null,
+      "system": {
+        "description": "",
+        "notes": "Реализовано: capabilityKey meleeCore.core.crushingBlow — module/combat/attack.mjs (flatBonus ← module/rules/damage-talents.mjs::crushingBlowBonus): +½WS.b (окр.▲) к урону каждого попадания рукопашной атаки из окна атаки, строка в карточке. Не покрыто: урон вне окна атаки (Захват — когти/укус, Быстрый Выхват, удар в ответ на Парирование, атаки Орд) — там формула собирается отдельно.",
+        "benefit": "Персонаж добавляет +½WS.b (окр.▲) ко всему своему рукопашному урону.",
+        "tier": 3,
+        "requirement": "WS 40",
+        "aptitudes": [
+          "ws",
+          "offence"
+        ],
+        "aptSource": "",
+        "aspirations": [],
+        "god": "Кхорн",
+        "specialization": "",
+        "cost": 0,
+        "purchased": false,
+        "granted": false,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "initMod": 0,
+          "fearRating": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "jaXqYAObLXlhITIR",
+      "effects": [],
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true,
+          "mechanics": [
+            {
+              "id": "U7bt5EqI1InoINSy",
+              "operator": "AND",
+              "entries": [
+                {
+                  "kind": "capability",
+                  "id": "AAjvgETeu13hpnBr",
+                  "capabilityKey": "meleeCore.core.crushingBlow",
+                  "label": "Крушащий Удар: +½WS.b (окр.▲) к рукопашному урону",
+                  "capabilityMode": "",
+                  "capabilityAptScope": "",
+                  "capabilityAptMatch": "",
+                  "capabilityAptAlign": "ally",
+                  "capabilityCostPool": "",
+                  "capabilityCostAmount": 1,
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.jaXqYAObLXlhITIR"
+    },
+    {
+      "name": "Flip / Кувырок",
+      "type": "talent",
+      "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+      "folder": null,
+      "system": {
+        "description": "",
+        "notes": "МЕХАНИЗИРОВАНО (сверка главы 3): когда у носителя Состояние «Повален» появляется (сбили Повалить, Напролом, критом, падением на Трудном Ландшафте), в чат падает карточка с кнопкой «Кувырок: Acrobatics+0» — успех снимает Повален без траты действия (combat/flip.mjs, hooks.mjs updateActor). «Лечь» по своей воле Кувырок не предлагает. НЕ покрыто: «продолжить движение, как будто тест Трудного Ландшафта пройден» — токен двигает игрок, это на столе.",
+        "benefit": "Потеряв равновесие, персонаж быстро группируется и перекатывается, используя момент падения, чтобы вскочить обратно. Когда он сбивается с ног, он может пройти тест Acrobatics+0, чтобы сразу же встать. Если он упал в результате неудачного теста на Трудный Ландшафт, персонаж может продолжать движение, как если бы прошёл этот тест.",
+        "tier": 1,
+        "requirement": "A 45, Acrobatics+10",
+        "aptitudes": [
+          "ag",
+          "defence"
+        ],
+        "aptSource": "",
+        "aspirations": [],
+        "god": "Слаанеш",
+        "specialization": "",
+        "cost": 0,
+        "purchased": false,
+        "granted": false,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "initMod": 0,
+          "fearRating": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "GeW1FbH1VaSG0MMM",
+      "effects": [],
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true,
+          "mechanics": [
+            {
+              "id": "yiXzSPJBrXQuQiqx",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "6O12Pm2hPQloRLx7",
+                  "kind": "capability",
+                  "group": null,
+                  "corruptionValue": "1",
+                  "woundsValue": "1",
+                  "cohesionRole": "any",
+                  "cohesionValue": "1",
+                  "charKey": "s",
+                  "field": "total",
+                  "op": "add",
+                  "value": 1,
+                  "sourceUuid": "",
+                  "sourceName": "",
+                  "sourceImg": "",
+                  "sourceHasRating": false,
+                  "rating": "",
+                  "specialization": "",
+                  "minionGroup": "",
+                  "minionTier": "",
+                  "skillScope": "plain",
+                  "skillKey": "",
+                  "specKey": "",
+                  "specialty": "",
+                  "specChoiceKeys": [],
+                  "specChoiceCount": 1,
+                  "rank": "untrained",
+                  "weightScope": "all",
+                  "weightMode": "kg",
+                  "weightValue": 1,
+                  "movementTarget": "spd",
+                  "movementValue": 1,
+                  "armourLocation": "body",
+                  "armourValue": 1,
+                  "ignoreTerrainProps": [],
+                  "ccDamage": "1d5",
+                  "ccPen": 0,
+                  "ccDamageType": "rending",
+                  "ccTearing": false,
+                  "ccOnMiss": true,
+                  "ccOnUnarmedOrGrapple": true,
+                  "ccLabel": "",
+                  "rerollScope": "all",
+                  "rerollChar": "ag",
+                  "rerollMode": "keepBest",
+                  "modScope": "all",
+                  "modValueMode": "flat",
+                  "modCharBonus": "inf",
+                  "rerollWho": "self",
+                  "capabilityKey": "dodge.core.flip",
+                  "capabilityCostPool": "",
+                  "capabilityCostAmount": 1,
+                  "capabilityMode": "flag",
+                  "capabilityAptScope": "skill",
+                  "capabilityAptMatch": "",
+                  "capabilityAptAlign": "ally",
+                  "fatigueAction": "threshold",
+                  "fatigueThresholdChar": "t",
+                  "condKey": "",
+                  "condMode": "apply",
+                  "condLevel": "1",
+                  "condMitigate": "ignore",
+                  "condDurationValue": "1",
+                  "condDurationUnit": "",
+                  "equipMode": "direct",
+                  "equipQty": 1,
+                  "equipSourceUuid": "",
+                  "equipSourceName": "",
+                  "equipSourceImg": "",
+                  "equipCategoryPack": "weapons",
+                  "equipWeaponType": "",
+                  "equipWeaponProp": "",
+                  "equipArmorType": "",
+                  "equipMaxAvailability": 5,
+                  "equipQuality": "common",
+                  "equipTalentTier": "",
+                  "equipMaxPsyRating": "",
+                  "equipImplantCategory": "",
+                  "equipPrRequiredDelta": 0,
+                  "equipBudgetMode": "count",
+                  "equipBudgetValue": 1,
+                  "loyaltyMinionType": "",
+                  "loyaltyOp": "add",
+                  "loyaltyValue": 1,
+                  "auraRadius": "1",
+                  "auraAffects": "allies",
+                  "auraIncludesSelf": false,
+                  "auraImmuneTraits": "",
+                  "weaponPropAction": "add",
+                  "weaponPropKey": "",
+                  "weaponPropLabel": "",
+                  "weaponPropHasRating": false,
+                  "weaponPropHasRating2": false,
+                  "weaponPropValue": "1",
+                  "weaponPropValue2": "0",
+                  "weaponPropNewKey": "",
+                  "weaponPropNewLabel": "",
+                  "weaponPropNewHasRating": false,
+                  "weaponPropNewHasRating2": false,
+                  "weaponPropNewValue": "1",
+                  "weaponPropNewValue2": "0",
+                  "label": "",
+                  "code": "",
+                  "scriptThrottleUnit": "",
+                  "scriptThrottleMax": 1,
+                  "scriptTrigger": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.GeW1FbH1VaSG0MMM"
+    },
+    {
+      "name": "Hard Target / Трудная Цель",
+      "type": "talent",
+      "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+      "folder": null,
+      "system": {
+        "description": "",
+        "notes": "РЕАЛИЗОВАНО (wdbc-1rno.30): метка fastMoveThisTurn ставится кнопками Бега/Натиска и броском атаки с Базой Натиск или Верховой Атакой, в окне стрельбы по носителю строка «Трудная Цель −10»; гасят Зенитное, Прицел на Упреждение и Предсказатель Движения (rules/hard-target.mjs, sheets/attack-dialog.mjs). НЕ покрыто: Талант у скакуна при Верховой Атаке всадника не переносится — метку ставит только сам атакующий.",
+        "benefit": "Лучший способ выжить – продолжать двигаться, невзирая ни на что. Когда персонаж совершает Верховую Атаку, Натиск или Бег, вся стрельба по нему получает штраф –10 до начала его следующего Хода.",
+        "tier": 2,
+        "requirement": "A 50",
+        "aptitudes": [
+          "ag",
+          "defence"
+        ],
+        "aptSource": "",
+        "aspirations": [],
+        "god": "Слаанеш",
+        "specialization": "",
+        "cost": 0,
+        "purchased": false,
+        "granted": false,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "initMod": 0,
+          "fearRating": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "BgfmMcwQtpF4qx3w",
+      "effects": [],
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true,
+          "mechanics": [
+            {
+              "id": "0wHardTGroup00001",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "0wHardTEntry00001",
+                  "kind": "capability",
+                  "group": null,
+                  "corruptionValue": "1",
+                  "woundsValue": "1",
+                  "cohesionRole": "any",
+                  "cohesionValue": "1",
+                  "charKey": "s",
+                  "field": "total",
+                  "op": "add",
+                  "value": 1,
+                  "sourceUuid": "",
+                  "sourceName": "",
+                  "sourceImg": "",
+                  "sourceHasRating": false,
+                  "rating": "",
+                  "specialization": "",
+                  "minionGroup": "",
+                  "minionTier": "",
+                  "skillScope": "plain",
+                  "skillKey": "",
+                  "specKey": "",
+                  "specialty": "",
+                  "specChoiceKeys": [],
+                  "specChoiceCount": 1,
+                  "rank": "untrained",
+                  "weightScope": "all",
+                  "weightMode": "kg",
+                  "weightValue": 1,
+                  "movementTarget": "spd",
+                  "movementValue": 1,
+                  "armourLocation": "body",
+                  "armourValue": 1,
+                  "ignoreTerrainProps": [],
+                  "rerollScope": "all",
+                  "rerollChar": "ag",
+                  "rerollMode": "keepBest",
+                  "modScope": "all",
+                  "modValueMode": "flat",
+                  "modCharBonus": "inf",
+                  "rerollWho": "self",
+                  "capabilityKey": "dodge.core.hardTarget",
+                  "capabilityCostPool": "",
+                  "capabilityCostAmount": 0,
+                  "fatigueAction": "threshold",
+                  "fatigueThresholdChar": "t",
+                  "equipMode": "direct",
+                  "equipQty": 1,
+                  "equipSourceUuid": "",
+                  "equipSourceName": "",
+                  "equipSourceImg": "",
+                  "equipCategoryPack": "weapons",
+                  "equipWeaponType": "",
+                  "equipWeaponProp": "",
+                  "equipArmorType": "",
+                  "equipMaxAvailability": 5,
+                  "equipQuality": "common",
+                  "equipTalentTier": "",
+                  "equipMaxPsyRating": "",
+                  "equipImplantCategory": "",
+                  "equipBudgetMode": "count",
+                  "equipBudgetValue": 1,
+                  "loyaltyMinionType": "",
+                  "loyaltyOp": "add",
+                  "loyaltyValue": 1,
+                  "auraRadius": "1",
+                  "auraAffects": "allies",
+                  "auraIncludesSelf": false,
+                  "weaponPropAction": "add",
+                  "weaponPropKey": "",
+                  "weaponPropLabel": "",
+                  "weaponPropHasRating": false,
+                  "weaponPropHasRating2": false,
+                  "weaponPropValue": "1",
+                  "weaponPropValue2": "0",
+                  "weaponPropNewKey": "",
+                  "weaponPropNewLabel": "",
+                  "weaponPropNewHasRating": false,
+                  "weaponPropNewHasRating2": false,
+                  "weaponPropNewValue": "1",
+                  "weaponPropNewValue2": "0",
+                  "label": "",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  },
+                  "capabilityMode": "flag",
+                  "capabilityAptScope": "skill",
+                  "capabilityAptMatch": "",
+                  "capabilityAptAlign": "ally",
+                  "equipPrRequiredDelta": 0,
+                  "auraImmuneTraits": "",
+                  "scriptThrottleUnit": "",
+                  "scriptThrottleMax": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.BgfmMcwQtpF4qx3w"
+    },
+    {
+      "name": "Iron Jaw / Стальная Челюсть",
+      "type": "talent",
+      "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+      "folder": null,
+      "system": {
+        "description": "",
+        "notes": "МЕХАНИЗИРОВАНО (сверка главы 3, решение владельца 18.10.2026): когда на носителя РЕАЛЬНО накладывается Оглушение, открывается вопрос «Пройти тест T+0?» (иммунитет и так не накладывающиеся Оглушения вопроса не вызывают); согласие бросает тест — карточка в чат, модификаторы правил учтены; успех — Оглушение не накладывается. Единая точка наложения — combat/status-resist.mjs. Подключено: приём «Оглушить», пилюли Критического Эффекта, свойства оружия (Оглушающее, Шокирующее и др. — вопрос только если цель провалила свой тест сопротивления), Грозный Вопль, Состояния от психосил/предметов при провале сопротивления. НЕ подключено: ручное наложение (диалог «Добавить», токен-HUD), Благословенные Припадки, препараты, тики и снятие. Окно открывается на клиенте того, кто применяет эффект. Тест получает +10 от Сопротивления (Stun).",
+        "benefit": "Персонаж может выдержать сокрушительные удары, которые повалили бы другого. Когда персонаж получает эффект Оглушения, он может пройти тест на Т+0, чтобы проигнорировать его.",
+        "tier": 1,
+        "requirement": "T 40",
+        "aptitudes": [
+          "t",
+          "defence"
+        ],
+        "aptSource": "",
+        "aspirations": [],
+        "god": "Нургл",
+        "specialization": "",
+        "cost": 0,
+        "purchased": false,
+        "granted": false,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "initMod": 0,
+          "fearRating": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "qmfcq3VkH0kHT1HA",
+      "effects": [],
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true,
+          "mechanics": [
+            {
+              "id": "sIo90BDtqPOt7vo2",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "yrzjfEtzzFDj8WGd",
+                  "kind": "capability",
+                  "group": null,
+                  "corruptionValue": "1",
+                  "woundsValue": "1",
+                  "cohesionRole": "any",
+                  "cohesionValue": "1",
+                  "charKey": "s",
+                  "field": "total",
+                  "op": "add",
+                  "value": 1,
+                  "sourceUuid": "",
+                  "sourceName": "",
+                  "sourceImg": "",
+                  "sourceHasRating": false,
+                  "rating": "",
+                  "specialization": "",
+                  "minionGroup": "",
+                  "minionTier": "",
+                  "skillScope": "plain",
+                  "skillKey": "",
+                  "specKey": "",
+                  "specialty": "",
+                  "specChoiceKeys": [],
+                  "specChoiceCount": 1,
+                  "rank": "untrained",
+                  "weightScope": "all",
+                  "weightMode": "kg",
+                  "weightValue": 1,
+                  "movementTarget": "spd",
+                  "movementValue": 1,
+                  "armourLocation": "body",
+                  "armourValue": 1,
+                  "ignoreTerrainProps": [],
+                  "ccDamage": "1d5",
+                  "ccPen": 0,
+                  "ccDamageType": "rending",
+                  "ccTearing": false,
+                  "ccOnMiss": true,
+                  "ccOnUnarmedOrGrapple": true,
+                  "ccLabel": "",
+                  "rerollScope": "all",
+                  "rerollChar": "ag",
+                  "rerollMode": "keepBest",
+                  "modScope": "all",
+                  "modValueMode": "flat",
+                  "modCharBonus": "inf",
+                  "rerollWho": "self",
+                  "capabilityKey": "resilience.core.ironJaw",
+                  "capabilityCostPool": "",
+                  "capabilityCostAmount": 1,
+                  "capabilityMode": "flag",
+                  "capabilityAptScope": "skill",
+                  "capabilityAptMatch": "",
+                  "capabilityAptAlign": "ally",
+                  "fatigueAction": "threshold",
+                  "fatigueThresholdChar": "t",
+                  "condKey": "",
+                  "condMode": "apply",
+                  "condLevel": "1",
+                  "condMitigate": "ignore",
+                  "condDurationValue": "1",
+                  "condDurationUnit": "",
+                  "equipMode": "direct",
+                  "equipQty": 1,
+                  "equipSourceUuid": "",
+                  "equipSourceName": "",
+                  "equipSourceImg": "",
+                  "equipCategoryPack": "weapons",
+                  "equipWeaponType": "",
+                  "equipWeaponProp": "",
+                  "equipArmorType": "",
+                  "equipMaxAvailability": 5,
+                  "equipQuality": "common",
+                  "equipTalentTier": "",
+                  "equipMaxPsyRating": "",
+                  "equipImplantCategory": "",
+                  "equipPrRequiredDelta": 0,
+                  "equipBudgetMode": "count",
+                  "equipBudgetValue": 1,
+                  "loyaltyMinionType": "",
+                  "loyaltyOp": "add",
+                  "loyaltyValue": 1,
+                  "auraRadius": "1",
+                  "auraAffects": "allies",
+                  "auraIncludesSelf": false,
+                  "auraImmuneTraits": "",
+                  "weaponPropAction": "add",
+                  "weaponPropKey": "",
+                  "weaponPropLabel": "",
+                  "weaponPropHasRating": false,
+                  "weaponPropHasRating2": false,
+                  "weaponPropValue": "1",
+                  "weaponPropValue2": "0",
+                  "weaponPropNewKey": "",
+                  "weaponPropNewLabel": "",
+                  "weaponPropNewHasRating": false,
+                  "weaponPropNewHasRating2": false,
+                  "weaponPropNewValue": "1",
+                  "weaponPropNewValue2": "0",
+                  "label": "Стальная Челюсть: тест T+0 против Оглушения, успех — Оглушение не накладывается",
+                  "code": "",
+                  "scriptThrottleUnit": "",
+                  "scriptThrottleMax": 1,
+                  "scriptTrigger": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.qmfcq3VkH0kHT1HA"
+    },
+    {
+      "name": "Pirouette / Пируэт",
+      "type": "talent",
+      "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+      "folder": null,
+      "system": {
+        "description": "",
+        "notes": "МЕХАНИЗИРОВАНО (сверка главы 3): в карточке Состязания «Напролом» против носителя — кнопка «Пируэт: Acrobatics+0, без Реакции»; успех — Напролом против него не удаётся (combat/opposed-contest.mjs::resolvePirouetteClick). НЕ покрыто: Пируэт против Тарана машины — у Тарана теперь есть встречный тест (Вираж против Operate+0 таранящего, combat/vehicle.mjs::_performSwerve, решение владельца 24.10.2026), но отдельной кнопки Пируэта (Acrobatics+0) на карточке Тарана нет; смещение в сторону — стол.",
+        "benefit": "Ловкими и элегантными движениями персонаж отскакивает с пути несущихся на него врагов. Когда он является целью Напролома или Тарана, он может пройти тест Acrobatics+0 и пропустить атакующего, не тратя реакции, также смещаясь в сторону, чтобы дать ему дорогу.",
+        "tier": 1,
+        "requirement": "A 40, Acrobatics",
+        "aptitudes": [
+          "ag",
+          "defence"
+        ],
+        "aptSource": "",
+        "aspirations": [],
+        "god": "Слаанеш",
+        "specialization": "",
+        "cost": 0,
+        "purchased": false,
+        "granted": false,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "initMod": 0,
+          "fearRating": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "av5n65ekwnKW2jMV",
+      "effects": [],
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true,
+          "mechanics": [
+            {
+              "id": "9uCpDvHSq1YHUIOx",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "e8HkCHeT9gJD8lyx",
+                  "kind": "capability",
+                  "group": null,
+                  "corruptionValue": "1",
+                  "woundsValue": "1",
+                  "cohesionRole": "any",
+                  "cohesionValue": "1",
+                  "charKey": "s",
+                  "field": "total",
+                  "op": "add",
+                  "value": 1,
+                  "sourceUuid": "",
+                  "sourceName": "",
+                  "sourceImg": "",
+                  "sourceHasRating": false,
+                  "rating": "",
+                  "specialization": "",
+                  "minionGroup": "",
+                  "minionTier": "",
+                  "skillScope": "plain",
+                  "skillKey": "",
+                  "specKey": "",
+                  "specialty": "",
+                  "specChoiceKeys": [],
+                  "specChoiceCount": 1,
+                  "rank": "untrained",
+                  "weightScope": "all",
+                  "weightMode": "kg",
+                  "weightValue": 1,
+                  "movementTarget": "spd",
+                  "movementValue": 1,
+                  "armourLocation": "body",
+                  "armourValue": 1,
+                  "ignoreTerrainProps": [],
+                  "ccDamage": "1d5",
+                  "ccPen": 0,
+                  "ccDamageType": "rending",
+                  "ccTearing": false,
+                  "ccOnMiss": true,
+                  "ccOnUnarmedOrGrapple": true,
+                  "ccLabel": "",
+                  "rerollScope": "all",
+                  "rerollChar": "ag",
+                  "rerollMode": "keepBest",
+                  "modScope": "all",
+                  "modValueMode": "flat",
+                  "modCharBonus": "inf",
+                  "rerollWho": "self",
+                  "capabilityKey": "dodge.core.pirouette",
+                  "capabilityCostPool": "",
+                  "capabilityCostAmount": 1,
+                  "capabilityMode": "flag",
+                  "capabilityAptScope": "skill",
+                  "capabilityAptMatch": "",
+                  "capabilityAptAlign": "ally",
+                  "fatigueAction": "threshold",
+                  "fatigueThresholdChar": "t",
+                  "condKey": "",
+                  "condMode": "apply",
+                  "condLevel": "1",
+                  "condMitigate": "ignore",
+                  "condDurationValue": "1",
+                  "condDurationUnit": "",
+                  "equipMode": "direct",
+                  "equipQty": 1,
+                  "equipSourceUuid": "",
+                  "equipSourceName": "",
+                  "equipSourceImg": "",
+                  "equipCategoryPack": "weapons",
+                  "equipWeaponType": "",
+                  "equipWeaponProp": "",
+                  "equipArmorType": "",
+                  "equipMaxAvailability": 5,
+                  "equipQuality": "common",
+                  "equipTalentTier": "",
+                  "equipMaxPsyRating": "",
+                  "equipImplantCategory": "",
+                  "equipPrRequiredDelta": 0,
+                  "equipBudgetMode": "count",
+                  "equipBudgetValue": 1,
+                  "loyaltyMinionType": "",
+                  "loyaltyOp": "add",
+                  "loyaltyValue": 1,
+                  "auraRadius": "1",
+                  "auraAffects": "allies",
+                  "auraIncludesSelf": false,
+                  "auraImmuneTraits": "",
+                  "weaponPropAction": "add",
+                  "weaponPropKey": "",
+                  "weaponPropLabel": "",
+                  "weaponPropHasRating": false,
+                  "weaponPropHasRating2": false,
+                  "weaponPropValue": "1",
+                  "weaponPropValue2": "0",
+                  "weaponPropNewKey": "",
+                  "weaponPropNewLabel": "",
+                  "weaponPropNewHasRating": false,
+                  "weaponPropNewHasRating2": false,
+                  "weaponPropNewValue": "1",
+                  "weaponPropNewValue2": "0",
+                  "label": "",
+                  "code": "",
+                  "scriptThrottleUnit": "",
+                  "scriptThrottleMax": 1,
+                  "scriptTrigger": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.av5n65ekwnKW2jMV"
+    },
+    {
+      "name": "Step Aside / Шаг в Сторону",
+      "type": "talent",
+      "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+      "folder": null,
+      "system": {
+        "description": "",
+        "notes": "РЕАЛИЗОВАНО: эффект предмета system.reactions.defenseMax +1 — одна дополнительная Реакция, которую можно потратить только на Избегание (Уклонение/Парирование); восполняется в начале Хода (combat/action-economy.mjs::resetActionEconomy, effectiveDefenseReactionMax).",
+        "benefit": "Персонаж умеет быстрыми и экономными движениями уходить с направления атаки. Он получает 1 дополнительную Реакцию, которую он может потратить только на Избегание.",
+        "tier": 3,
+        "requirement": "A 40, Dodge, Parry",
+        "aptitudes": [
+          "ag",
+          "defence"
+        ],
+        "aptSource": "",
+        "aspirations": [],
+        "god": "Неделимый",
+        "specialization": "",
+        "cost": 0,
+        "purchased": false,
+        "granted": false,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "initMod": 0,
+          "fearRating": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "WlzUHVuoLbzaLBJU",
+      "effects": [
+        {
+          "name": "Step Aside / Шаг в Сторону",
+          "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+          "system": {
+            "changes": [
+              {
+                "key": "system.reactions.defenseMax",
+                "type": "add",
+                "value": 1,
+                "phase": "initial",
+                "priority": 0
+              }
+            ]
+          },
+          "_id": "09HyP2rhlAZCvt7K",
+          "type": "base",
+          "disabled": false,
+          "start": null,
+          "duration": {
+            "value": null,
+            "units": "seconds",
+            "expiry": null,
+            "expired": false
+          },
+          "description": "",
+          "origin": null,
+          "tint": "#ffffff",
+          "transfer": true,
+          "statuses": [],
+          "showIcon": 1,
+          "folder": null,
+          "sort": 0,
+          "flags": {},
+          "_stats": {
+            "coreVersion": "14.365",
+            "systemId": "warhammer-dbc",
+            "systemVersion": "0.1.0",
+            "createdTime": 1787000000000,
+            "modifiedTime": 1787000000000,
+            "lastModifiedBy": "4Q6l1C4FQOMQVofr",
+            "compendiumSource": null,
+            "duplicateSource": null,
+            "exportSource": null
+          },
+          "_key": "!actors.items.effects!Wsvw5xKsBGaAhHPK.WlzUHVuoLbzaLBJU.09HyP2rhlAZCvt7K"
+        }
+      ],
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.WlzUHVuoLbzaLBJU"
+    },
+    {
+      "name": "Sure Strike / Верный Удар",
+      "type": "talent",
+      "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+      "folder": null,
+      "system": {
+        "description": "",
+        "notes": "Реализовано: capabilityKey meleeCore.core.sureStrike — штраф рукопашной Избирательной атаки меньше на 10 (module/sheets/attack-dialog.mjs, aimTargets ← module/rules/gunner-talents.mjs::selectiveAimReduction) и штраф за Размер цели ниже 0 меньше на 10 (правило core.sureStrikeSize, module/rules/library/core.mjs). Выше нуля штраф не поднимается.",
+        "benefit": "Персонаж уменьшает штраф на рукопашные атаки за Избирательные атаки или Размер цели ниже 0 на 10.",
+        "tier": 1,
+        "requirement": "WS 30",
+        "aptitudes": [
+          "ws",
+          "finesse"
+        ],
+        "aptSource": "",
+        "aspirations": [],
+        "god": "Слаанеш",
+        "specialization": "",
+        "cost": 0,
+        "purchased": false,
+        "granted": false,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "initMod": 0,
+          "fearRating": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "AsldTBCTFNOQi51s",
+      "effects": [],
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true,
+          "mechanics": [
+            {
+              "id": "vjrlhFUguZV2mop1",
+              "operator": "AND",
+              "entries": [
+                {
+                  "kind": "capability",
+                  "id": "jNHw4mw5wEC3Oube",
+                  "capabilityKey": "meleeCore.core.sureStrike",
+                  "label": "Верный Удар: штраф Избирательных рукопашных атак и малого Размера цели меньше на 10",
+                  "capabilityMode": "",
+                  "capabilityAptScope": "",
+                  "capabilityAptMatch": "",
+                  "capabilityAptAlign": "ally",
+                  "capabilityCostPool": "",
+                  "capabilityCostAmount": 1,
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.AsldTBCTFNOQi51s"
+    },
+    {
+      "name": "Swift Attack / Быстрая Атака",
+      "type": "talent",
+      "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+      "folder": null,
+      "system": {
+        "description": "",
+        "notes": "",
+        "benefit": "Приём (База: Стандартная/Осторожная Атака; Оружие: любое с Балансом не ниже −1). Базовая атака со штрафом −10. При Успехе наносит одно попадание за каждый нечётный Успех (1,3,5…) до WS.b. Только одним оружием в Ход. Не активирует Cleave и Whirlwind of Death.",
+        "tier": 2,
+        "requirement": "WS 30",
+        "aptitudes": [
+          "ws",
+          "finesse"
+        ],
+        "aptSource": "",
+        "aspirations": [],
+        "god": "Кхорн",
+        "specialization": "",
+        "cost": 0,
+        "purchased": false,
+        "granted": false,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "initMod": 0,
+          "fearRating": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "WQXMR20tUG5dKfmj",
+      "effects": [],
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true,
+          "mechanics": [
+            {
+              "id": "9tKcR2wYbNq8mXvL",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "3jHpF6sVdE0xC4bQ",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "technique.swiftAttack",
+                  "label": ""
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.WQXMR20tUG5dKfmj"
+    },
+    {
+      "name": "Two Weapon Wielder / Два Оружия",
+      "type": "talent",
+      "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+      "folder": null,
+      "system": {
+        "description": "",
+        "notes": "МЕХАНИЗИРОВАНО 07.09.2026 (wdbc-3jlm): запись «Возможность» (dualWield.core.twoWeaponWielder). Читает module/rules/dual-wield.mjs — штраф парной атаки и «наибольшее действие из двух»; окно атаки показывает галочку «Обе руки» и отдельную строку штрафа в разборе порога.",
+        "benefit": "Персонаж может совершать атаки с обеих рук как одну атаку, занимающую наибольшее действие из двух, но эти атаки получают −20. Парные рукопашные и стрелковые требуют двух разных специализаций, комбинация рукопашного+стрелкового — обеих. Цели могут быть разными, но не дальше 10м друг от друга.",
+        "tier": 2,
+        "requirement": "Нет",
+        "aptitudes": [
+          "general",
+          "offence"
+        ],
+        "aptSource": "",
+        "aspirations": [],
+        "god": "Неделимый",
+        "specialization": "Melee, Ranged",
+        "cost": 0,
+        "purchased": false,
+        "granted": false,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "initMod": 0,
+          "fearRating": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "LQYsE2X1wOqGHELZ",
+      "effects": [],
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true,
+          "mechanics": [
+            {
+              "id": "twoWeaponWielder1",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "twoWeaponWielderE",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "dualWield.core.twoWeaponWielder",
+                  "label": "Обе руки одной атакой по наибольшему действию, обе с −20"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.LQYsE2X1wOqGHELZ"
+    },
+    {
+      "name": "Dark Sight / Ночное Зрение",
+      "type": "trait",
+      "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+      "system": {
+        "description": "Видит в темноте так же, как при свете; не получает штрафов за слабое освещение и полную тьму.",
+        "notes": "Флейвор-способность («видит в темноте») без числового правила видимости/освещения в движке — нечего мехнизировать.",
+        "benefit": "Видит в темноте.",
+        "source": "биология",
+        "hasRating": false,
+        "rating": 0,
+        "hasRating2": false,
+        "rating2": 0,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "charBonuses": [],
+          "charValueBonuses": [],
+          "armourAll": 0,
+          "fearRating": 0,
+          "sizeMod": 0,
+          "initMod": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "t2KLDjAmoRHUz57y",
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true,
+          "mechanics": [
+            {
+              "id": "0wDarkSGroup00001",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "0wDarkSEntry00001",
+                  "kind": "capability",
+                  "group": null,
+                  "corruptionValue": "1",
+                  "woundsValue": "1",
+                  "cohesionRole": "any",
+                  "cohesionValue": "1",
+                  "charKey": "s",
+                  "field": "total",
+                  "op": "add",
+                  "value": 1,
+                  "sourceUuid": "",
+                  "sourceName": "",
+                  "sourceImg": "",
+                  "sourceHasRating": false,
+                  "rating": "",
+                  "specialization": "",
+                  "minionGroup": "",
+                  "minionTier": "",
+                  "skillScope": "plain",
+                  "skillKey": "",
+                  "specKey": "",
+                  "specialty": "",
+                  "specChoiceKeys": [],
+                  "specChoiceCount": 1,
+                  "rank": "untrained",
+                  "weightScope": "all",
+                  "weightMode": "kg",
+                  "weightValue": 1,
+                  "movementTarget": "spd",
+                  "movementValue": 1,
+                  "armourLocation": "body",
+                  "armourValue": 1,
+                  "ignoreTerrainProps": [],
+                  "rerollScope": "all",
+                  "rerollChar": "ag",
+                  "rerollMode": "keepBest",
+                  "modScope": "all",
+                  "modValueMode": "flat",
+                  "modCharBonus": "inf",
+                  "rerollWho": "self",
+                  "capabilityKey": "trait.darkSight",
+                  "capabilityCostPool": "",
+                  "capabilityCostAmount": 0,
+                  "fatigueAction": "threshold",
+                  "fatigueThresholdChar": "t",
+                  "equipMode": "direct",
+                  "equipQty": 1,
+                  "equipSourceUuid": "",
+                  "equipSourceName": "",
+                  "equipSourceImg": "",
+                  "equipCategoryPack": "weapons",
+                  "equipWeaponType": "",
+                  "equipWeaponProp": "",
+                  "equipArmorType": "",
+                  "equipMaxAvailability": 5,
+                  "equipQuality": "common",
+                  "equipTalentTier": "",
+                  "equipMaxPsyRating": "",
+                  "equipImplantCategory": "",
+                  "equipBudgetMode": "count",
+                  "equipBudgetValue": 1,
+                  "loyaltyMinionType": "",
+                  "loyaltyOp": "add",
+                  "loyaltyValue": 1,
+                  "auraRadius": "1",
+                  "auraAffects": "allies",
+                  "auraIncludesSelf": false,
+                  "weaponPropAction": "add",
+                  "weaponPropKey": "",
+                  "weaponPropLabel": "",
+                  "weaponPropHasRating": false,
+                  "weaponPropHasRating2": false,
+                  "weaponPropValue": "1",
+                  "weaponPropValue2": "0",
+                  "weaponPropNewKey": "",
+                  "weaponPropNewLabel": "",
+                  "weaponPropNewHasRating": false,
+                  "weaponPropNewHasRating2": false,
+                  "weaponPropNewValue": "1",
+                  "weaponPropNewValue2": "0",
+                  "label": "",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  },
+                  "capabilityMode": "flag",
+                  "capabilityAptScope": "skill",
+                  "capabilityAptMatch": "",
+                  "capabilityAptAlign": "ally",
+                  "equipPrRequiredDelta": 0,
+                  "auraImmuneTraits": "",
+                  "scriptThrottleUnit": "",
+                  "scriptThrottleMax": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.t2KLDjAmoRHUz57y"
+    },
+    {
+      "name": "Deadly Natural Weapons (6) / Смертельное Естественное Оружие (6)",
+      "type": "trait",
+      "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+      "system": {
+        "description": "Естественное оружие персонажа теряет свойство Primitive.",
+        "notes": "Оружие-образцы выдаются Механикой Черты (kind:\"integralAttack\", equipOptional) — по одному профилю на естественное оружие персонажа, выбор галочками при получении Черты; формат (X, Y) — раса/мутация сама называет атаки (запись Черты несёт integralChosen, окно не спрашивает; Гарпия: Когти и Когти на Ногах). damage образцов несёт «X», Pen — флагом penetrationFromRating, оба подставляются рейтингом Черты.",
+        "benefit": "Естественное оружие: кулаки и корневой хлыст. Когти, рога, копыта или даже кулаки персонажа являются оружием, способным тягаться с произведениями кузниц Механикум. Его естественное оружие считается полноценным оружием с одним из следующих профилей: Кулаки — Кулак.Б, Rng 0-1, 1d10+X I(Cr), Pen X, Reinforced, Bl −1; Когти — Когти, Rng 0-1, 1d10+X R, Pen X, Reinforced, Bl 0; Косы — Меч, Rng 2-3, 1d10+X R, Pen X, Reinforced, Bl 1; Щупальца — Кнут, Rng 2-5, 1d10+X R, Pen X, Flexible, Reinforced, Bl −2; Рога — —, Rng 0, 2d10+X R, Pen X, Reinforced, Bl −2; Укус — —, Rng 0, 1d10+X R, Pen X, Reinforced, Tearing, Bl −2; Копыта — Нет, Rng 0, 1d10+X I(Cr), Pen X, Imprecise, Reinforced, Bl −2. Рога и Укус не занимают конечностей персонажа и считаются на отдельной паре конечностей. Рога можно использовать только в Ход, когда персонаж совершал Натиск. Укус можно использовать только как атаку укусом в Захвате, или как единственную атаку, в Ход, когда персонаж не атакует другими конечностями. Копыта используются для атак ногами (только в Ход, когда персонаж не атаковал другими конечностями, если у него нет Талантов для атак ногами и руками одновременно) и могут использоваться для урона от приема Напролом вместо обычного. Этот Трейт также встречается в формате Deadly Natural Weapons (X, Y), где Y – конкретный тип естественного оружия.",
+        "source": "биология",
+        "hasRating": true,
+        "rating": 6,
+        "hasRating2": false,
+        "rating2": 0,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "charBonuses": [],
+          "charValueBonuses": [],
+          "armourAll": 0,
+          "fearRating": 0,
+          "sizeMod": 0,
+          "initMod": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "j5CiNitVaFnfycVD",
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true,
+          "integralChosen": [
+            "-"
+          ]
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.j5CiNitVaFnfycVD"
+    },
+    {
+      "name": "Digitigrade (2) / Двусоставный (2)",
+      "type": "trait",
+      "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+      "system": {
+        "description": "Ноги двусоставные, как у зверя: +X к SPD пешком и +5×X на тесты Группирования (Athletics).",
+        "notes": "Автоматизировано: +X к SPD — запись Движения с формулой «rating» (рейтинг этой Черты, wdbc-ird9n); +5×X на Группирование — к тесту Acrobatics в окне Падения (rules/digitigrade.mjs, combat/movement-actions.mjs::_resolveFallDamage).",
+        "benefit": "+X к SPD; +5×X на группирование.",
+        "source": "строение тела",
+        "hasRating": true,
+        "rating": 2,
+        "hasRating2": false,
+        "rating2": 0,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "charBonuses": [],
+          "charValueBonuses": [],
+          "armourAll": 0,
+          "fearRating": 0,
+          "sizeMod": 0,
+          "initMod": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "A6tboG5V5GGMkT8h",
+      "effects": [
+        {
+          "name": "Digitigrade (2) / Двусоставный (2)",
+          "img": "icons/svg/aura.svg",
+          "type": "base",
+          "system": {
+            "changes": [
+              {
+                "key": "system.movement.spdBonus",
+                "type": "add",
+                "value": 2,
+                "phase": "initial",
+                "priority": 0
+              }
+            ]
+          },
+          "disabled": false,
+          "transfer": true,
+          "statuses": [],
+          "flags": {},
+          "description": "",
+          "origin": null,
+          "tint": "#ffffff",
+          "sort": 0,
+          "duration": {
+            "value": null,
+            "units": "seconds",
+            "expiry": null,
+            "expired": false
+          },
+          "start": null,
+          "showIcon": 1,
+          "folder": null,
+          "_stats": {
+            "compendiumSource": null,
+            "duplicateSource": null,
+            "exportSource": null,
+            "coreVersion": "14.365",
+            "systemId": "warhammer-dbc",
+            "systemVersion": "0.1.0",
+            "createdTime": null,
+            "modifiedTime": null,
+            "lastModifiedBy": null
+          },
+          "_id": "NuFP60AZJHSiNpGC",
+          "_key": "!actors.items.effects!Wsvw5xKsBGaAhHPK.A6tboG5V5GGMkT8h.NuFP60AZJHSiNpGC"
+        }
+      ],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.A6tboG5V5GGMkT8h"
+    },
+    {
+      "name": "From Beyond / Не От Мира Сего",
+      "type": "trait",
+      "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+      "system": {
+        "description": "Разум чужд человеку: автоматически проходит тесты на Страх, Подавление и Панику; иммунен к психосилам, влияющим на разум (Телепатия из подгрупп Мезмеризма/Иллюзионизма, отдельные психосилы Тзинча и Слаанеш), если сам не пожелает, чтобы они на него подействовали.",
+        "notes": "Автоматизировано (dbc-114, 14.11.2026): Страх, Подавление, Паника проходятся сами; психосилы Телепатии (Мезмеризм, Иллюзионизм) и силы Тзинча/Слаанеш с подтипом «Влияющие на разум» гасятся, если цель не пожелает иного. Категория «Влияющие на разум» у Тзинча и Слаанеш пока пустая — силы внесут при ревью психосил.",
+        "benefit": "Иммунитет Страх/Подавление/Паника и ментальным психосилам.",
+        "source": "Варп/ксенос",
+        "hasRating": false,
+        "rating": 0,
+        "hasRating2": false,
+        "rating2": 0,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "charBonuses": [],
+          "charValueBonuses": [],
+          "armourAll": 0,
+          "fearRating": 0,
+          "sizeMod": 0,
+          "initMod": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "E46mEppjgQ2Te9Cl",
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true,
+          "mechanics": [
+            {
+              "id": "iCKF0U4KaIQgjva5",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "sUKthtBwHo1UaRsj",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "fear.immune",
+                  "label": "Иммунитет к Страху: тесты Страха проходятся автоматически",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                },
+                {
+                  "id": "ze0LCW8kZrglY3sl",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "suppression.immune",
+                  "label": "Иммунитет к Подавлению: тест проходится автоматически",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                },
+                {
+                  "id": "j4FZUH3G62oCIuiI",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "panic.immune",
+                  "label": "Иммунитет к Панике: тест проходится автоматически",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                },
+                {
+                  "id": "fjuNeGNVbKmOHA3I",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "psychic.mindImmune",
+                  "label": "Иммунитет к психосилам на разум (Мезмеризм, Иллюзионизм), если сам не пожелает",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.E46mEppjgQ2Te9Cl"
+    },
+    {
+      "name": "Fear (2) / Страх (2)",
+      "type": "trait",
+      "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+      "system": {
+        "description": "Внешность, репутация или неестественные энергии внушают ужас. Видящие персонажа проходят тест Страха рейтинга X.",
+        "notes": "",
+        "benefit": "Рейтинг Страха X.",
+        "source": "облик/Варп",
+        "hasRating": true,
+        "rating": 2,
+        "hasRating2": false,
+        "rating2": 0,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "charBonuses": [],
+          "charValueBonuses": [],
+          "armourAll": 0,
+          "fearRating": 2,
+          "sizeMod": 0,
+          "initMod": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "pRRgINcALVgf6Izo",
+      "effects": [
+        {
+          "name": "Fear / Страх (X) (перенесено)",
+          "system": {
+            "changes": [
+              {
+                "key": "system.fearRating",
+                "type": "upgrade",
+                "value": 2,
+                "phase": "final",
+                "priority": 0
+              }
+            ]
+          },
+          "_id": "r0tjWpE6zWlM2WBJ",
+          "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+          "type": "base",
+          "disabled": false,
+          "start": null,
+          "duration": {
+            "value": null,
+            "units": "seconds",
+            "expiry": null,
+            "expired": false
+          },
+          "description": "",
+          "origin": null,
+          "tint": "#ffffff",
+          "transfer": true,
+          "statuses": [],
+          "showIcon": 1,
+          "folder": null,
+          "sort": 0,
+          "flags": {},
+          "_stats": {
+            "coreVersion": "14.365",
+            "systemId": "warhammer-dbc",
+            "systemVersion": "0.1.0",
+            "createdTime": 1786121961587,
+            "modifiedTime": 1786121961587,
+            "lastModifiedBy": "4Q6l1C4FQOMQVofr",
+            "compendiumSource": null,
+            "duplicateSource": null,
+            "exportSource": null
+          },
+          "_key": "!actors.items.effects!Wsvw5xKsBGaAhHPK.pRRgINcALVgf6Izo.r0tjWpE6zWlM2WBJ"
+        }
+      ],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.pRRgINcALVgf6Izo"
+    },
+    {
+      "name": "Nimble (10) / Проворный",
+      "type": "trait",
+      "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+      "system": {
+        "description": "Двигается с невероятной для своих размеров скоростью и проворством, от чего по нему на удивление трудно попасть. Все атаки по нему получают штраф −X (Рейтинг этой Черты), если сам персонаж не Оглушен или Беспомощен. Это считается штрафом за скорость цели. Этот штраф не распространяется на атаки, на которые не влияет Размер цели, вроде психосил.",
+        "notes": "Механика — не здесь: правило одно на всех рас (Астартес/Азуриане/Друкхари/Кроорк), отбирается по этой Черте у ЦЕЛИ и живёт в module/rules/library/core.mjs (core.nimble). Штраф суммирует Рейтинг X всех одноимённых Черт цели (rules/resolve-test.mjs, targetTraitRating).",
+        "benefit": "Штраф атакующим по нему (−X, Рейтинг Черты).",
+        "source": "",
+        "bookSource": "",
+        "hasRating": true,
+        "rating": 10,
+        "hasRating2": false,
+        "rating2": 0,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "charBonuses": [],
+          "charValueBonuses": [],
+          "armourAll": 0,
+          "fearRating": 0,
+          "sizeMod": 0,
+          "initMod": 0,
+          "speedMod": 0
+        }
+      },
+      "_id": "4uTfZ8EtxTYgndEK",
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.4uTfZ8EtxTYgndEK"
+    },
+    {
+      "name": "Stuff of Nightmares / Существо из Кошмаров",
+      "type": "trait",
+      "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+      "system": {
+        "description": "Иммунитет к Усталости (кроме от своих действий), ядам/болезням/радиации/экстремальным температурам/вакууму, к Кровотечению и Обескровливанию. Не может быть Оглушён, не стареет, игнорирует Критические Эффекты кроме смерти.",
+        "notes": "Механизировано частично: иммунитет к болезням (rules/disease-immunity.mjs) и к вакууму/Взрывной Декомпрессии (rules/vacuum.mjs) читаются с Трейта по ключу trait.stuffOfNightmares (или по названию — копии на демонах бестиария). Остальное (Усталость, яды, радиация, температуры, Кровотечение/Обескровливание, Оглушение, возраст, Критэффекты) — текстом, каждое — отдельная подсистема.",
+        "benefit": "Иммунитет к Усталости/ядам/болезням/радиации/экстрим.температурам/вакууму/Кровотечению/Обескровливанию; не может быть Оглушён; не стареет; игнорирует Критэффекты кроме смерти.",
+        "source": "Варп",
+        "hasRating": false,
+        "rating": 0,
+        "hasRating2": false,
+        "rating2": 0,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "charBonuses": [],
+          "charValueBonuses": [],
+          "armourAll": 0,
+          "fearRating": 0,
+          "sizeMod": 0,
+          "initMod": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "3waHL5NEDuaTzqNd",
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true,
+          "mechanics": [
+            {
+              "id": "SoNghtmrGrp00001",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "SoNghtmrEnt00001",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "trait.stuffOfNightmares",
+                  "label": "Stuff of Nightmares: иммунитет к болезням и вакууму"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.3waHL5NEDuaTzqNd"
+    },
+    {
+      "name": "Size (3) / Размер (3)",
+      "type": "trait",
+      "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+      "system": {
+        "description": "Определяет размер существа (см. таблицу Размеров). Влияет на SPD, заметность и попадания. Задайте «Модификатор Размера» в авто-эффектах согласно категории.",
+        "notes": "",
+        "benefit": "Категория Размера.",
+        "source": "раса/размер",
+        "hasRating": true,
+        "rating": 3,
+        "hasRating2": false,
+        "rating2": 0,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "charBonuses": [],
+          "charValueBonuses": [],
+          "armourAll": 0,
+          "fearRating": 0,
+          "sizeMod": 3,
+          "initMod": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "bOiGqQmdkW4K0Nax",
+      "effects": [
+        {
+          "name": "Size / Размер (X) (перенесено)",
+          "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+          "disabled": false,
+          "system": {
+            "changes": [
+              {
+                "key": "system.sizeMod",
+                "type": "add",
+                "value": 3,
+                "phase": "initial",
+                "priority": 0
+              }
+            ]
+          },
+          "_id": "mfaEGyZUkbkC1xSu",
+          "type": "base",
+          "start": null,
+          "duration": {
+            "value": null,
+            "units": "seconds",
+            "expiry": null,
+            "expired": false
+          },
+          "description": "",
+          "origin": null,
+          "tint": "#ffffff",
+          "transfer": true,
+          "statuses": [],
+          "showIcon": 1,
+          "folder": null,
+          "sort": 0,
+          "flags": {},
+          "_stats": {
+            "coreVersion": "14.365",
+            "systemId": "warhammer-dbc",
+            "systemVersion": "0.1.0",
+            "createdTime": 1786993503958,
+            "modifiedTime": 1786993503958,
+            "lastModifiedBy": "4Q6l1C4FQOMQVofr",
+            "compendiumSource": null,
+            "duplicateSource": null,
+            "exportSource": null
+          },
+          "_key": "!actors.items.effects!Wsvw5xKsBGaAhHPK.bOiGqQmdkW4K0Nax.mfaEGyZUkbkC1xSu"
+        }
+      ],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.bOiGqQmdkW4K0Nax"
+    },
+    {
+      "name": "Unnatural Strength (6) / Сверхъестественная Сила (6)",
+      "type": "trait",
+      "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+      "system": {
+        "description": "Одна из Характеристик персонажа за пределами человеческой нормы. Персонаж получает +X к бонусу Силы, и +½X (окр.▼) степеней успеха на все успешные тесты Силы (общее правило Unnatural-трейтов, см. Unnatural Characteristic).",
+        "notes": "",
+        "benefit": "+X к Бонусу Силы; дополнительно +½X (окр.▼) степени успеха на все успешные тесты Силы.",
+        "source": "раса/мутация",
+        "hasRating": true,
+        "rating": 6,
+        "hasRating2": false,
+        "rating2": 0,
+        "effects": {
+          "charBonusStat": "s",
+          "charBonusValue": 6,
+          "charBonuses": [],
+          "charValueBonuses": [],
+          "armourAll": 0,
+          "fearRating": 0,
+          "sizeMod": 0,
+          "initMod": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "AIQtZbj3PcGNN8MJ",
+      "effects": [
+        {
+          "name": "Unnatural Strength / Сверхъестественная Сила (X) (перенесено)",
+          "system": {
+            "changes": [
+              {
+                "key": "system.characteristics.s.bonusFx",
+                "type": "add",
+                "value": 6,
+                "phase": "initial",
+                "priority": 0
+              }
+            ]
+          },
+          "_id": "raW2bqUeNWIAstFD",
+          "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+          "type": "base",
+          "disabled": false,
+          "start": null,
+          "duration": {
+            "value": null,
+            "units": "seconds",
+            "expiry": null,
+            "expired": false
+          },
+          "description": "",
+          "origin": null,
+          "tint": "#ffffff",
+          "transfer": true,
+          "statuses": [],
+          "showIcon": 1,
+          "folder": null,
+          "sort": 0,
+          "flags": {},
+          "_stats": {
+            "coreVersion": "14.365",
+            "systemId": "warhammer-dbc",
+            "systemVersion": "0.1.0",
+            "createdTime": 1786121961727,
+            "modifiedTime": 1786121961727,
+            "lastModifiedBy": "4Q6l1C4FQOMQVofr",
+            "compendiumSource": null,
+            "duplicateSource": null,
+            "exportSource": null
+          },
+          "_key": "!actors.items.effects!Wsvw5xKsBGaAhHPK.AIQtZbj3PcGNN8MJ.raW2bqUeNWIAstFD"
+        }
+      ],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.AIQtZbj3PcGNN8MJ"
+    },
+    {
+      "name": "Unnatural Toughness (6) / Сверхъестественная Стойкость (6)",
+      "type": "trait",
+      "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+      "system": {
+        "description": "Сверхъестественная Характеристика: +X к бонусу Стойкости (поглощение урона, сопротивление ядам/болезням), и +½X (окр.▼) степеней успеха на все успешные тесты Стойкости (общее правило Unnatural-трейтов, см. Unnatural Characteristic).",
+        "notes": "",
+        "benefit": "+X к Бонусу Стойкости.",
+        "source": "раса/мутация",
+        "hasRating": true,
+        "rating": 6,
+        "hasRating2": false,
+        "rating2": 0,
+        "effects": {
+          "charBonusStat": "t",
+          "charBonusValue": 6,
+          "charBonuses": [],
+          "charValueBonuses": [],
+          "armourAll": 0,
+          "fearRating": 0,
+          "sizeMod": 0,
+          "initMod": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "YCQOyUKaD7wI52ZC",
+      "effects": [
+        {
+          "name": "Unnatural Toughness / Сверхъестественная Стойкость (X) (перенесено)",
+          "system": {
+            "changes": [
+              {
+                "key": "system.characteristics.t.bonusFx",
+                "type": "add",
+                "value": 6,
+                "phase": "initial",
+                "priority": 0
+              }
+            ]
+          },
+          "_id": "1KU0bnE6EiPzMJe3",
+          "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+          "type": "base",
+          "disabled": false,
+          "start": null,
+          "duration": {
+            "value": null,
+            "units": "seconds",
+            "expiry": null,
+            "expired": false
+          },
+          "description": "",
+          "origin": null,
+          "tint": "#ffffff",
+          "transfer": true,
+          "statuses": [],
+          "showIcon": 1,
+          "folder": null,
+          "sort": 0,
+          "flags": {},
+          "_stats": {
+            "coreVersion": "14.365",
+            "systemId": "warhammer-dbc",
+            "systemVersion": "0.1.0",
+            "createdTime": 1786121961173,
+            "modifiedTime": 1786121961173,
+            "lastModifiedBy": "4Q6l1C4FQOMQVofr",
+            "compendiumSource": null,
+            "duplicateSource": null,
+            "exportSource": null
+          },
+          "_key": "!actors.items.effects!Wsvw5xKsBGaAhHPK.YCQOyUKaD7wI52ZC.1KU0bnE6EiPzMJe3"
+        }
+      ],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.YCQOyUKaD7wI52ZC"
+    },
+    {
+      "name": "Unnatural Agility (4) / Сверхъестественная Ловкость (4)",
+      "type": "trait",
+      "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+      "folder": null,
+      "system": {
+        "description": "Сверхъестественная Характеристика: +X к бонусу Ловкости, и +½X (окр.▼) степеней успеха на все успешные тесты Ловкости (общее правило Unnatural-трейтов).",
+        "notes": "",
+        "benefit": "+X к Бонусу Ловкости; дополнительно +½X (окр.▼) степени успеха на все успешные тесты Ловкости.",
+        "source": "раса",
+        "hasRating": true,
+        "rating": 4,
+        "hasRating2": false,
+        "rating2": 0,
+        "effects": {
+          "charBonusStat": "ag",
+          "charBonusValue": 4,
+          "charBonuses": [],
+          "charValueBonuses": [],
+          "armourAll": 0,
+          "fearRating": 0,
+          "sizeMod": 0,
+          "initMod": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "tbOK6I5Mce5CwDcA",
+      "effects": [
+        {
+          "name": "Unnatural Agility (X) / Сверхъестественная Ловкость (X) (перенесено)",
+          "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+          "disabled": false,
+          "system": {
+            "changes": [
+              {
+                "key": "system.characteristics.ag.bonusFx",
+                "type": "add",
+                "value": 4,
+                "phase": "initial",
+                "priority": 0
+              }
+            ]
+          },
+          "_id": "V38rDhWWw1YZrAwa",
+          "type": "base",
+          "start": null,
+          "duration": {
+            "value": null,
+            "units": "seconds",
+            "expiry": null,
+            "expired": false
+          },
+          "description": "",
+          "origin": null,
+          "tint": "#ffffff",
+          "transfer": true,
+          "statuses": [],
+          "showIcon": 1,
+          "folder": null,
+          "sort": 0,
+          "flags": {},
+          "_stats": {
+            "coreVersion": "14.365",
+            "systemId": "warhammer-dbc",
+            "systemVersion": "0.1.0",
+            "createdTime": 1786993503893,
+            "modifiedTime": 1786993503893,
+            "lastModifiedBy": "4Q6l1C4FQOMQVofr",
+            "compendiumSource": null,
+            "duplicateSource": null,
+            "exportSource": null
+          },
+          "_key": "!actors.items.effects!Wsvw5xKsBGaAhHPK.tbOK6I5Mce5CwDcA.V38rDhWWw1YZrAwa"
+        }
+      ],
+      "sort": 0,
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.tbOK6I5Mce5CwDcA"
+    },
+    {
+      "name": "Natural Armour (9) / Естественная Броня (9)",
+      "type": "trait",
+      "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+      "system": {
+        "description": "Персонаж защищён органическим панцирем, чешуёй или мехом. +X AP на все части тела. Складывается с носимой бронёй; НЕ складывается с AP от трейта Machine.",
+        "notes": "",
+        "benefit": "+X AP на все локации.",
+        "source": "раса/мутация",
+        "hasRating": true,
+        "rating": 9,
+        "hasRating2": false,
+        "rating2": 0,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "charBonuses": [],
+          "charValueBonuses": [],
+          "armourAll": 9,
+          "fearRating": 0,
+          "sizeMod": 0,
+          "initMod": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "nTjlrEtPmWWl5PZ0",
+      "effects": [
+        {
+          "name": "Natural Armour / Естественная Броня (X) (перенесено)",
+          "system": {
+            "changes": [
+              {
+                "key": "system.armorBonus.head",
+                "type": "add",
+                "value": 9,
+                "phase": "initial",
+                "priority": 0
+              },
+              {
+                "key": "system.armorBonus.body",
+                "type": "add",
+                "value": 9,
+                "phase": "initial",
+                "priority": 0
+              },
+              {
+                "key": "system.armorBonus.leftArm",
+                "type": "add",
+                "value": 9,
+                "phase": "initial",
+                "priority": 0
+              },
+              {
+                "key": "system.armorBonus.rightArm",
+                "type": "add",
+                "value": 9,
+                "phase": "initial",
+                "priority": 0
+              },
+              {
+                "key": "system.armorBonus.leftLeg",
+                "type": "add",
+                "value": 9,
+                "phase": "initial",
+                "priority": 0
+              },
+              {
+                "key": "system.armorBonus.rightLeg",
+                "type": "add",
+                "value": 9,
+                "phase": "initial",
+                "priority": 0
+              }
+            ]
+          },
+          "_id": "GTVF0BNgRPCzzjev",
+          "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+          "type": "base",
+          "disabled": false,
+          "start": null,
+          "duration": {
+            "value": null,
+            "units": "seconds",
+            "expiry": null,
+            "expired": false
+          },
+          "description": "",
+          "origin": null,
+          "tint": "#ffffff",
+          "transfer": true,
+          "statuses": [],
+          "showIcon": 1,
+          "folder": null,
+          "sort": 0,
+          "flags": {},
+          "_stats": {
+            "coreVersion": "14.365",
+            "systemId": "warhammer-dbc",
+            "systemVersion": "0.1.0",
+            "createdTime": 1786121960480,
+            "modifiedTime": 1786121960480,
+            "lastModifiedBy": "4Q6l1C4FQOMQVofr",
+            "compendiumSource": null,
+            "duplicateSource": null,
+            "exportSource": null
+          },
+          "_key": "!actors.items.effects!Wsvw5xKsBGaAhHPK.nTjlrEtPmWWl5PZ0.GTVF0BNgRPCzzjev"
+        }
+      ],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.nTjlrEtPmWWl5PZ0"
+    },
+    {
+      "name": "Psyker (7) / Псайкер (7)",
+      "type": "trait",
+      "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+      "system": {
+        "description": "Одарённый псайкер с врождённым талантом к энергиям Варпа; может использовать психосилы.",
+        "notes": "Даёт статус Псайкера (доступ к манифестации сил, свои поля PR) — управляется через actor.system.psyker и module/rules/psyker.mjs напрямую, не через словарь kind Механики Черты; сама по себе Черта-маркер без числового параметра для переноса.",
+        "benefit": "Является псайкером.",
+        "source": "Варп",
+        "hasRating": true,
+        "rating": 7,
+        "hasRating2": false,
+        "rating2": 0,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "charBonuses": [],
+          "charValueBonuses": [],
+          "armourAll": 0,
+          "fearRating": 0,
+          "sizeMod": 0,
+          "initMod": 0,
+          "speedMod": 0
+        },
+        "bookSource": "DoomBC — Основная книга"
+      },
+      "_id": "SD0eIWeh1a1ARu37",
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.SD0eIWeh1a1ARu37"
+    },
+    {
+      "name": "Great Spirit / Великий Дух",
+      "type": "trait",
+      "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+      "system": {
+        "description": "",
+        "notes": "Реализовано: лес — галочки +60 Stealth и переброса в окне теста (rules/psy-creatures.mjs). Психосилы (12 Мирового Певца и 9 из Биомантии, Геомантии, Фульминации или Криомантии) выбирает ГМ. S.b и T.b 12 — как напечатано в строке характеристик (с «Unnatural (8)» из списка Трейтов они не сходятся).",
+        "benefit": "Живой лес: +60 на Stealth, переброс проваленных Awareness и Stealth (галочки в окне теста).",
+        "source": "форма тела",
+        "hasRating": false,
+        "rating": 0,
+        "hasRating2": false,
+        "rating2": 0,
+        "effects": {
+          "charBonusStat": "",
+          "charBonusValue": 0,
+          "charBonuses": [],
+          "charValueBonuses": [],
+          "armourAll": 0,
+          "fearRating": 0,
+          "sizeMod": 0,
+          "initMod": 0,
+          "speedMod": 0
+        },
+        "bookSource": "Книга Аэльдари: Ответвления, ДИСЦИПЛИНА МИРОВОГО ПЕВЦА"
+      },
+      "_id": "q623eoAx13lCrSl2",
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "migratedEffect": true
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.q623eoAx13lCrSl2"
+    },
+    {
+      "name": "Fists / Кулаки",
+      "type": "weapon",
+      "img": "icons/svg/sword.svg",
+      "system": {
+        "description": "",
+        "notes": "Книга: 1d10+18 I(Cr) Pen 6 — это 1d10+4, S.b 12 и Крушащий Удар +2.",
+        "rangeBands": [],
+        "offProfile": {},
+        "gripProps2h": [],
+        "corEffects": [],
+        "weaponClass": "melee",
+        "weaponType": "Естественное",
+        "range": 1,
+        "rangeMin": 0,
+        "balance": 2,
+        "grips": "",
+        "profileLabel": "",
+        "profiles": [],
+        "reload": "",
+        "magazineCur": 0,
+        "magazineMax": 0,
+        "rof_single": false,
+        "rof_semi": 0,
+        "rof_full": 0,
+        "damage": "1d10+4",
+        "damageType": "impact",
+        "penetration": 6,
+        "quality": "common",
+        "availability": "",
+        "weight": 0,
+        "attackBonus": 0,
+        "special": "",
+        "equipped": true,
+        "loadedAmmoId": "",
+        "weaponProps": [
+          {
+            "key": "crunch"
+          },
+          {
+            "key": "imprecise"
+          },
+          {
+            "key": "reinforced"
+          }
+        ],
+        "needsRecharge": false,
+        "legacyWeapon": false,
+        "sacred": false,
+        "daemonWeapon": {
+          "bound": false,
+          "god": "",
+          "demonName": "",
+          "binding": 0,
+          "demonWb": 0,
+          "demonInf": 0,
+          "subdued": false,
+          "runic": false,
+          "properties": [],
+          "preProps": [],
+          "preDamage": "",
+          "prePen": 0
+        },
+        "vehicleMount": {
+          "isMounted": false,
+          "operator": "gunner",
+          "stationId": "",
+          "mount": "turret",
+          "hArc": "360°",
+          "vArc": "",
+          "standard": false,
+          "reloads": 10
+        },
+        "drukhari": false,
+        "damageSubtype": "crushing",
+        "meleeCategory": "Кулаки",
+        "meleeSubtype": "Кулак.Б"
+      },
+      "_id": "LwBBk2SWLOTlNDD7",
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null,
+        "createdTime": null,
+        "modifiedTime": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.LwBBk2SWLOTlNDD7"
+    },
+    {
+      "name": "Root Whip / Корневой Хлыст",
+      "type": "weapon",
+      "img": "icons/svg/sword.svg",
+      "system": {
+        "description": "",
+        "notes": "Книга: 1d10+16 I Pen 6. По земле и песку бьёт сквозь грунт, игнорируя укрытия.",
+        "rangeBands": [],
+        "offProfile": {},
+        "gripProps2h": [],
+        "corEffects": [],
+        "weaponClass": "melee",
+        "weaponType": "Естественное",
+        "range": 10,
+        "rangeMin": 8,
+        "balance": -1,
+        "grips": "",
+        "profileLabel": "",
+        "profiles": [],
+        "reload": "",
+        "magazineCur": 0,
+        "magazineMax": 0,
+        "rof_single": false,
+        "rof_semi": 0,
+        "rof_full": 0,
+        "damage": "1d10+2",
+        "damageType": "impact",
+        "penetration": 6,
+        "quality": "common",
+        "availability": "",
+        "weight": 0,
+        "attackBonus": 0,
+        "special": "",
+        "equipped": true,
+        "loadedAmmoId": "",
+        "weaponProps": [
+          {
+            "key": "flexible"
+          },
+          {
+            "key": "imprecise"
+          },
+          {
+            "key": "reinforced"
+          }
+        ],
+        "needsRecharge": false,
+        "legacyWeapon": false,
+        "sacred": false,
+        "daemonWeapon": {
+          "bound": false,
+          "god": "",
+          "demonName": "",
+          "binding": 0,
+          "demonWb": 0,
+          "demonInf": 0,
+          "subdued": false,
+          "runic": false,
+          "properties": [],
+          "preProps": [],
+          "preDamage": "",
+          "prePen": 0
+        },
+        "vehicleMount": {
+          "isMounted": false,
+          "operator": "gunner",
+          "stationId": "",
+          "mount": "turret",
+          "hArc": "360°",
+          "vArc": "",
+          "standard": false,
+          "reloads": 10
+        },
+        "drukhari": false,
+        "damageSubtype": "",
+        "meleeCategory": "Кнут"
+      },
+      "_id": "eFQA0mLEvcUKNAoS",
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null,
+        "createdTime": null,
+        "modifiedTime": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.eFQA0mLEvcUKNAoS"
+    },
+    {
+      "name": "Root Whip (Mighty) / Корневой Хлыст (Могучее)",
+      "type": "weapon",
+      "img": "icons/svg/sword.svg",
+      "system": {
+        "description": "",
+        "notes": "Тот же хлыст: полудействием сменить тип на R, Pen 0, Rng 4–6, Mighty.",
+        "rangeBands": [],
+        "offProfile": {},
+        "gripProps2h": [],
+        "corEffects": [],
+        "weaponClass": "melee",
+        "weaponType": "Естественное",
+        "range": 6,
+        "rangeMin": 4,
+        "balance": -1,
+        "grips": "",
+        "profileLabel": "",
+        "profiles": [],
+        "reload": "",
+        "magazineCur": 0,
+        "magazineMax": 0,
+        "rof_single": false,
+        "rof_semi": 0,
+        "rof_full": 0,
+        "damage": "1d10+2",
+        "damageType": "rending",
+        "penetration": 0,
+        "quality": "common",
+        "availability": "",
+        "weight": 0,
+        "attackBonus": 0,
+        "special": "",
+        "equipped": false,
+        "loadedAmmoId": "",
+        "weaponProps": [
+          {
+            "key": "flexible"
+          },
+          {
+            "key": "imprecise"
+          },
+          {
+            "key": "reinforced"
+          },
+          {
+            "key": "mighty"
+          }
+        ],
+        "needsRecharge": false,
+        "legacyWeapon": false,
+        "sacred": false,
+        "daemonWeapon": {
+          "bound": false,
+          "god": "",
+          "demonName": "",
+          "binding": 0,
+          "demonWb": 0,
+          "demonInf": 0,
+          "subdued": false,
+          "runic": false,
+          "properties": [],
+          "preProps": [],
+          "preDamage": "",
+          "prePen": 0
+        },
+        "vehicleMount": {
+          "isMounted": false,
+          "operator": "gunner",
+          "stationId": "",
+          "mount": "turret",
+          "hArc": "360°",
+          "vArc": "",
+          "standard": false,
+          "reloads": 10
+        },
+        "drukhari": false,
+        "damageSubtype": "",
+        "meleeCategory": "Кнут"
+      },
+      "_id": "yuiYKQ9AxBQdtU9Y",
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null,
+        "createdTime": null,
+        "modifiedTime": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.yuiYKQ9AxBQdtU9Y"
+    },
+    {
+      "name": "Treeman's Staff / Посох Древолюда",
+      "type": "weapon",
+      "img": "icons/svg/sword.svg",
+      "system": {
+        "description": "",
+        "notes": "Книга: 1d10+21 I(Cr) Pen 7 — S.b 12, Крушащий Удар +2, Force +PR 7. Психофокус Best.Q в природной местности, Comm.Q в остальных. Ещё +1 ОД — Rng +Rng хлыста и Contained.",
+        "rangeBands": [],
+        "offProfile": {},
+        "gripProps2h": [],
+        "corEffects": [],
+        "weaponClass": "melee",
+        "weaponType": "Естественное",
+        "range": 4,
+        "rangeMin": 2,
+        "balance": -1,
+        "grips": "",
+        "profileLabel": "",
+        "profiles": [],
+        "reload": "",
+        "magazineCur": 0,
+        "magazineMax": 0,
+        "rof_single": false,
+        "rof_semi": 0,
+        "rof_full": 0,
+        "damage": "1d10",
+        "damageType": "impact",
+        "penetration": 7,
+        "quality": "common",
+        "availability": "",
+        "weight": 0,
+        "attackBonus": 0,
+        "special": "",
+        "equipped": true,
+        "loadedAmmoId": "",
+        "weaponProps": [
+          {
+            "key": "force"
+          },
+          {
+            "key": "imprecise"
+          }
+        ],
+        "needsRecharge": false,
+        "legacyWeapon": false,
+        "sacred": false,
+        "daemonWeapon": {
+          "bound": false,
+          "god": "",
+          "demonName": "",
+          "binding": 0,
+          "demonWb": 0,
+          "demonInf": 0,
+          "subdued": false,
+          "runic": false,
+          "properties": [],
+          "preProps": [],
+          "preDamage": "",
+          "prePen": 0
+        },
+        "vehicleMount": {
+          "isMounted": false,
+          "operator": "gunner",
+          "stationId": "",
+          "mount": "turret",
+          "hArc": "360°",
+          "vArc": "",
+          "standard": false,
+          "reloads": 10
+        },
+        "drukhari": false,
+        "damageSubtype": "crushing",
+        "meleeCategory": "Посох"
+      },
+      "_id": "gxtaFsJjxSA26ijt",
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null,
+        "createdTime": null,
+        "modifiedTime": null
+      },
+      "_key": "!actors.items!Wsvw5xKsBGaAhHPK.gxtaFsJjxSA26ijt"
+    }
+  ],
+  "prototypeToken": {
+    "name": "Древолюд",
+    "displayName": 30,
+    "actorLink": false,
+    "width": 3,
+    "height": 3,
+    "texture": {
+      "src": "systems/warhammer-dbc/assets/actor-icons/character.svg",
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "fit": "contain",
+      "scaleX": 1,
+      "scaleY": 1,
+      "tint": "#ffffff",
+      "alphaThreshold": 0.75
+    },
+    "lockRotation": false,
+    "rotation": 0,
+    "alpha": 1,
+    "disposition": -1,
+    "displayBars": 0,
+    "bar1": {
+      "attribute": "wounds.value"
+    },
+    "bar2": {
+      "attribute": "fate.value"
+    },
+    "light": {
+      "negative": false,
+      "priority": 0,
+      "alpha": 0.5,
+      "angle": 360,
+      "bright": 0,
+      "color": null,
+      "coloration": 1,
+      "dim": 0,
+      "attenuation": 0.5,
+      "luminosity": 0.5,
+      "saturation": 0,
+      "contrast": 0,
+      "shadows": 0,
+      "animation": {
+        "type": null,
+        "speed": 5,
+        "intensity": 5,
+        "reverse": false
+      },
+      "darkness": {
+        "min": 0,
+        "max": 1
+      }
+    },
+    "sight": {
+      "enabled": false,
+      "range": 0,
+      "angle": 360,
+      "visionMode": "basic",
+      "color": null,
+      "attenuation": 0.1,
+      "brightness": 0,
+      "saturation": 0,
+      "contrast": 0
+    },
+    "detectionModes": {},
+    "occludable": {
+      "radius": 0
+    },
+    "ring": {
+      "enabled": false,
+      "colors": {
+        "ring": null,
+        "background": null
+      },
+      "effects": 1,
+      "subject": {
+        "scale": 1,
+        "texture": null
+      }
+    },
+    "turnMarker": {
+      "mode": 1,
+      "animation": null,
+      "src": null,
+      "disposition": false
+    },
+    "movementAction": null,
+    "flags": {},
+    "randomImg": false,
+    "appendNumber": false,
+    "prependAdjective": false,
+    "depth": 1
+  },
+  "_id": "Wsvw5xKsBGaAhHPK",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!actors!Wsvw5xKsBGaAhHPK"
+}

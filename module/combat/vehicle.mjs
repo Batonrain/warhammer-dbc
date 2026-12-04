@@ -5,6 +5,8 @@
 
 import { aceOperatorButtonHtml } from "./ace-operator.mjs";
 import { paybackOfferHtml } from "./payback.mjs";
+import { countEnduranceHit } from "./endurance.mjs";
+import { MANEUVER_TALENTS, askManeuverTalents, maneuverFailureHtml, maneuverParts } from "./maneuver-talents.mjs";
 import { _degWord, _hitWord, _leftoverSuccessPhrase, negatedHits, esc } from "../helpers/utils.mjs";
 import { pedalActive, pedalOf } from "../rules/pedal-to-metal.mjs";
 import { defenceRerollsFor, defenceRerollSectionHtml, defenceTestFlagsFor, jinkApplies } from "../rules/defence-reroll.mjs";
@@ -50,7 +52,7 @@ export async function swerveDriver(vehicle) {
   return null;
 }
 
-export async function _performSwerve(actor, { extraMod = 0, hitsCount = 1, attackerUuid = "", attackId = "", ramContest = false, ramRv = null, reroll = null } = {}) {
+export async function _performSwerve(actor, { extraMod = 0, hitsCount = 1, attackerUuid = "", attackId = "", ramContest = false, ramRv = null, maneuverBonus = 0, maneuverKeys = [], maneuverPaid = null, reroll = null } = {}) {
   if (actor.type !== "vehicle") {
     return ui.notifications.warn("⚠️ Вираж может совершать только Техника — выберите токен машины.");
   }
@@ -83,7 +85,15 @@ export async function _performSwerve(actor, { extraMod = 0, hitsCount = 1, attac
   const jink = jinkApplies(driver, reroll);
   const sizePenalty = -(Number(actor.system.size) || 0) * 10;
   const swerveMod = (Number(der.swerveMod) || 0) - (jink ? sizePenalty : 0);
-  const threshold = operate + swerveMod + extraMod;
+  // Преодолеть Предел / Держитесь! водителя (combat/maneuver-talents.mjs) — раз в Раунд, перед броском.
+  // Переброс повторяет тот же манёвр: бонус едет в сохранённых параметрах (maneuverBonus) и второй раз не спрашивается.
+  const maneuver = !reroll && driver?.isOwner ? await askManeuverTalents(driver, "Вираж")
+    : { bonus: maneuverBonus, used: MANEUVER_TALENTS.filter(t => (maneuverKeys ?? []).includes(t.key)) };
+  // Урон Ходовой за первый Провал: переброс решает заново — вернуть.
+  if (reroll && maneuverPaid) await actor.update({
+    "system.structure.value": (Number(actor.system.structure?.value) || 0) + maneuverPaid.value,
+    "system.structure.critical": Math.max(0, (Number(actor.system.structure?.critical) || 0) - maneuverPaid.critical) });
+  const threshold = operate + swerveMod + extraMod + maneuver.bonus;
 
   // Переброс (Разобрать f6bti, combat/defence-reroll.mjs): «обращение» подставляет то же число с переставленными цифрами.
   const roll   = await new Roll(reroll?.forcedRv ? String(reroll.forcedRv) : "1d100").evaluate();
@@ -133,6 +143,7 @@ export async function _performSwerve(actor, { extraMod = 0, hitsCount = 1, attac
   modParts.push(jink ? "Размер не учитывается (Манёвр Уклонения)" : `Размер ${sgn(sizePenalty)}`);
   if (der.chassisType === "tracked") modParts.push("гусеничная −10");
   if (extraMod !== 0)                modParts.push(`мод ${sgn(extraMod)}`);
+  modParts.push(...maneuverParts(maneuver.used));
   if (reroll)                        modParts.push(`Переброс: ${reroll.label || ""}`);
 
   let outcome;
@@ -159,8 +170,14 @@ export async function _performSwerve(actor, { extraMod = 0, hitsCount = 1, attac
   const attackerDoc = attackerUuid ? await fromUuid(attackerUuid).catch(() => null) : null;
   const rerollSection = defenceRerollSectionHtml(defenceRerollsFor(roller, "swerve", {
     attackerActor: attackerDoc?.actor ?? attackerDoc, isMelee: false, passed, rerolled: !!reroll }), "swerve");
+  let paid = null;
+  const maneuverFail = swervePassed ? "" : await maneuverFailureHtml(actor, maneuver.used, deg, async (v, n) => {
+    const r = await applyStructureLoss(v, n);
+    paid = { value: r.currentValue - r.newValue, critical: r.newCritical - r.currentCritical };
+    return r;
+  });
   const rerollFlags = defenceTestFlagsFor(actor, "swerve",
-    { extraMod, hitsCount, attackerUuid, attackId, ...(ramState ? { ramContest: true, ramRv: ramState.rv } : {}) },
+    { extraMod, hitsCount, attackerUuid, attackId, ...(maneuver.bonus ? { maneuverBonus: maneuver.bonus, maneuverKeys: maneuver.used.map(t => t.key), ...(paid ? { maneuverPaid: paid } : {}) } : {}), ...(ramState ? { ramContest: true, ramRv: ramState.rv } : {}) },
     null, { passed, rerolled: !!reroll, rerollActor: roller });
   // Ас Оператор (584-a-b): во встречном с Тараном — у той стороны, чей тест провален и чей водитель
   // с Талантом; без Тарана — как раньше, на проваленном Вираже.
@@ -178,7 +195,7 @@ export async function _performSwerve(actor, { extraMod = 0, hitsCount = 1, attac
   await postTestCard(actor, {
     icon: rollIcon("warp","#8fd0ff"), title: `Вираж — ${esc(actor.name)}`,
     threshold: rollStatLine({ label: "Operate", base: operate, parts: modParts, threshold, rv }),
-    outcome, sections: [reactionNote, ramNote, leftoverNote, rerollSection, ...aceButtons]
+    outcome, sections: [reactionNote, ramNote, leftoverNote, maneuverFail, rerollSection, ...aceButtons]
   }, { rolls: [roll, ...ramRolls], flags: rerollFlags });
 }
 
@@ -258,8 +275,7 @@ async function _resolveTerrain(actor, operate, terrainMod, manMod, extraMod, amp
       outcome: outcomeHtml(true, "Амфибия — неглубокая вода не считается Трудным Ландшафтом, тест не требуется.")
     }, { sound: false });
   }
-  const totalMod  = terrainMod + manMod + extraMod;
-  const threshold = operate + totalMod;
+  let totalMod  = terrainMod + manMod + extraMod;
 
   if (totalMod >= 0) {
     return postTestCard(actor, {
@@ -267,6 +283,12 @@ async function _resolveTerrain(actor, operate, terrainMod, manMod, extraMod, amp
       outcome: outcomeHtml(true, `Суммарный штраф ${sgn(totalMod)} ≥ 0 — проезд безопасен без теста.`)
     }, { sound: false });
   }
+
+  // Преодолеть Предел / Держитесь! водителя — раз в Раунд (combat/maneuver-talents.mjs).
+  const driver = await swerveDriver(actor);
+  const maneuver = driver?.isOwner ? await askManeuverTalents(driver, "Трудный Ландшафт") : { bonus: 0, used: [] };
+  totalMod += maneuver.bonus;
+  const threshold = operate + totalMod;
 
   const roll   = await new Roll("1d100").evaluate();
   const rv      = roll.total;
@@ -314,15 +336,16 @@ async function _resolveTerrain(actor, operate, terrainMod, manMod, extraMod, amp
   }
 
   // Ас Оператор водителя (combat/ace-operator.mjs): Провалов меньше на A.b за Очко Бесчестия.
-  const aceBtn = passed ? "" : aceOperatorButtonHtml(await swerveDriver(actor), actor, { kind: "terrain", failures: dop, walker: isWalker });
+  const maneuverFail = passed ? "" : await maneuverFailureHtml(actor, maneuver.used, dop, applyStructureLoss);
+  const aceBtn = passed ? "" : aceOperatorButtonHtml(driver, actor, { kind: "terrain", failures: dop, walker: isWalker });
   await postTestCard(actor, {
     icon: rollIcon("burst","#b0a080"), title: `Трудный Ландшафт — ${esc(actor.name)}`,
     threshold: rollStatLine({
       label: "Operate", base: operate,
-      parts: [`${sgn(totalMod)} (ландшафт ${sgn(terrainMod)}${manMod ? `, манёвр ${sgn(manMod)}` : ""}${extraMod ? `, мод ${sgn(extraMod)}` : ""})`],
+      parts: [`${sgn(totalMod)} (ландшафт ${sgn(terrainMod)}${manMod ? `, манёвр ${sgn(manMod)}` : ""}${extraMod ? `, мод ${sgn(extraMod)}` : ""})`, ...maneuverParts(maneuver.used)],
       threshold, rv
     }),
-    sections: [body, aceBtn]
+    sections: [body, maneuverFail, aceBtn]
   }, { rolls: [roll] });
 }
 
@@ -562,6 +585,7 @@ export async function applyDamageToVehicle(actor, damageData) {
   // принимает отдельное попадание (rules/dreadnought.mjs).
   let pilotLine = "";
   if (net > 0 && isDreadnought(actor)) {
+    await countEnduranceHit(actor); // Превозмогание: счёт непоглощённых попаданий с конца прошлого Хода
     const pilotUuid = pilotUuidOf(actor);
     const pilot = pilotUuid ? await fromUuid(pilotUuid).catch(() => null) : null;
     if (pilot) {
@@ -636,6 +660,7 @@ export async function applyDamageToVehicle(actor, damageData) {
           Источник: <b>${attackerName || "?"}</b>${weaponName ? ` (${weaponName})` : ""}
           · Часть: <b>${vehicleLocation}</b> · Сторона: <b>${ARMOUR_SIDES[side] || side}</b> · Тип: <b>${dtLabel}</b> · Урон: <b>${rawDamage}</b>
         </div>`,
+      damageData.venerableNote ? `<div class="dmg-tb-note">${esc(damageData.venerableNote)}</div>` : "",
       deflector > 0 ? `<div class="dmg-absorption-detail">
           ${tf.deflectorDaemonic ? "Колдовской" : "Технологический"} щит-дефлектор <b>1–${deflector}</b> · 1d100: <b>${deflectRoll}</b> →
           ${deflected ? `<span class="roll-success">ОТРАЖЕНО</span>` : `<span class="roll-failure">пробит</span>`}

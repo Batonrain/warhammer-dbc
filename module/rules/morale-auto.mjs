@@ -25,6 +25,10 @@ import { isInRage } from "./rage.mjs";
 import { hasTalentCapability } from "./ability-by-key.mjs";
 import { FEARLESS_CAP, IDOLATER_CAP, isIdolNearby } from "./courage-talents.mjs";
 import { voidStripsMoraleAuto } from "./null-zones.mjs";
+import { bellsHeard, bellAutoPass } from "./lost-hope-bell.mjs";
+
+/** Акторы токенов текущей сцены (звон Колокола слышат все на сцене). */
+const sceneActors = () => [...(globalThis.canvas?.scene?.tokens ?? [])].map(t => t.actor).filter(Boolean);
 
 /**
  * Проходит ли актор тесты Морали автоматически, и почему.
@@ -42,6 +46,10 @@ export function moraleAutoPass(actor) {
   }
   if (isIdolNearby(actor) && hasTalentCapability(actor, IDOLATER_CAP)) {
     return { by: "idolater", label: "Идолопоклонник: кумир рядом — автоуспех", short: "Идолопоклонник" };
+  }
+  // Колокол Утраченной Надежды (снаряжение, core стр. 251): нурглит слышал звон — Страх, Шок, Паника, Подавление сами.
+  if (bellAutoPass(actor, bellsHeard(sceneActors()))) {
+    return { by: "bell", label: "🔔 Колокол Утраченной Надежды: автоуспех", short: "Колокол" };
   }
   return null;
 }

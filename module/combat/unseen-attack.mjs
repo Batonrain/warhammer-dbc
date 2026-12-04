@@ -24,7 +24,8 @@ import { markUnseenDetectedUntilNextTurn } from "../rules/unseen-attack.mjs";
 
 const SKILLS = {
   psyniscience: { label: "Психочутьё", char: "per" },
-  techUse:      { label: "Технология (Ноосканирование)", char: "int" }
+  // Ноосферное Сканирование — Tech-Use(P) (core стр. 368, rules/noosphere-scan.mjs).
+  techUse:      { label: "Технология (Ноосканирование)", char: "per" }
 };
 
 /**
@@ -37,7 +38,16 @@ export async function _performUnseenDetect(actor, skillKey, { penalty = 0 } = {}
   const def = SKILLS[skillKey];
   if (!def) return { success: false };
 
-  const skillTotal = Number(actor.system?.skills?.[skillKey]?.total) || -20;
+  // Ноосферное Сканирование — Tech-Use(P), только подключённым, раз в Раунд (rules/noosphere-scan.mjs).
+  let skillTotal = Number(actor.system?.skills?.[skillKey]?.total) || -20;
+  if (skillKey === "techUse") {
+    const { nooscanBlockReason, nooscanSkillTotal, nooscanRoundKey, NOOSCAN_ROUND_FLAG } = await import("../rules/noosphere-scan.mjs");
+    const combat = globalThis.game?.combat?.started ? globalThis.game.combat : null;
+    const blocked = nooscanBlockReason(actor, combat);
+    if (blocked) { ui.notifications?.warn(`Ноосферное Сканирование: ${blocked}`); return { success: false }; }
+    skillTotal = nooscanSkillTotal(actor);
+    if (combat && actor.isOwner) await actor.setFlag("warhammer-dbc", NOOSCAN_ROUND_FLAG, nooscanRoundKey(combat));
+  }
   const threshold = skillTotal + penalty;
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;

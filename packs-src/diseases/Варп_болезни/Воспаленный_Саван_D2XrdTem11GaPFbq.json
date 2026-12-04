@@ -22,7 +22,32 @@
     "active": false,
     "description": "<p>Носителей этой болезни чумные культы почитают как мучеников, воспринимая их ежедневные припадки как акт поклонения, а испускаемые облака дыма – как знак покровительства Нургла.</p>",
     "notes": "",
-    "bookSource": "DoomBC — Основная книга, VIII. ПРОЧЕЕ («Болезни» стр. 470)"
+    "bookSource": "DoomBC — Основная книга, VIII. ПРОЧЕЕ («Болезни» стр. 470)",
+    "cureMode": "bank",
+    "cureBank": 1,
+    "periodicTests": [
+      {
+        "label": "Приступ (раз в сутки)",
+        "everyHours": 24,
+        "morning": false,
+        "char": "t",
+        "mod": 0,
+        "formula": "",
+        "keys": "",
+        "locked": false,
+        "notInBed": false,
+        "countFail": false,
+        "minCount": 0,
+        "maxCount": 0,
+        "bleeding": false,
+        "critType": "impact",
+        "critFormula": "1d5+{dof}",
+        "critAll": false,
+        "critGrow": false,
+        "critSkipPatron": "nurgle",
+        "modPerVeil": 0
+      }
+    ]
   },
   "_id": "D2XrdTem11GaPFbq",
   "effects": [],

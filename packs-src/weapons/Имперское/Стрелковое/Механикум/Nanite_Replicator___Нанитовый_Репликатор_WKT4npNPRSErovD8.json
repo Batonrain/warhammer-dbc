@@ -42,7 +42,10 @@
         "rating": 2
       },
       {
-        "key": "linger"
+        "key": "linger",
+        "rating": "?",
+        "rating2": "1d5",
+        "mode": "nanite"
       },
       {
         "key": "recharge"

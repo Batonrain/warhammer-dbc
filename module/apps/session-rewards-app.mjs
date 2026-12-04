@@ -36,7 +36,9 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { XP_CATEGORIES, PARTY_KEYS, EACH_KEYS, outsideBookRange } from "../constants/session-rewards.mjs";
-import { buildRewardRows, parseRewardAmount, infamyRoom, infamyGain, INFAMY_PATH,
+import { minionXpShare, superiorMinionOf } from "../rules/session-rewards.mjs";
+import { isSuperiorMinion } from "../combat/superior-minion.mjs";
+import { buildRewardRows, parseRewardAmount, infamyGain, INFAMY_PATH,
          sessionXpWithFastLearner }
   from "../rules/session-rewards.mjs";
 import { triggerSessionEnd } from "./game-session.mjs";
@@ -71,7 +73,7 @@ export class SessionRewardsApp extends HandlebarsApplicationMixin(ApplicationV2)
      *  НЕ `this.form`: у ApplicationV2 это свой геттер (DOM-элемент формы) без
      *  сеттера, и присваивание роняет конструктор целиком — окно тогда не
      *  открывается вовсе, молча, ещё до первого рендера (wdbc-gy9n). */
-    this.picks = { party: {}, personal: {}, xpOverride: {}, corruption: {}, infamy: {} };
+    this.picks = { party: {}, personal: {}, xpOverride: {}, corruption: {}, infamy: {}, minionShare: {} };
     this.chosen = null;   // Set id выбранных актёров; null — ещё не трогали
     /** Доводить ли конец сессии до конца (откат разовых + восполнение пулов).
      *
@@ -138,7 +140,16 @@ export class SessionRewardsApp extends HandlebarsApplicationMixin(ApplicationV2)
           xpNow: Number(actor?.system?.experience?.total) || 0,
           corNow: Number(actor?.system?.corruption?.value) || 0,
           infNow: Number(actor?.system?.characteristics?.inf?.total) || 0,
-          infRoom: infamyRoom(actor),
+          // Потолка Бесчестия больше нет (core-10 п.1) — подсказка шаблона показывает «∞».
+          infRoom: "∞",
+          // Превосходящий Миньон (core-12-m п.7.3): подстрока с галочкой «сыграл
+          // ощутимую роль» — шаблон верстает UI. null — Миньона нет.
+          minion: (() => {
+            const m = superiorMinionOf(actor, game.actors, isSuperiorMinion);
+            if (!m) return null;
+            return { id: m.id, name: m.name, xpNow: Number(m.system?.experience?.total) || 0,
+                     share: minionXpShare(Math.max(0, r.xp - (r.refund ?? 0))), on: this.picks.minionShare[r.id] !== false };
+          })(),
           // Непонятый ввод — не «ноль», а прямая жалоба: пустое поле молчит,
           // а «много» в поле Порчи должно быть видно ошибкой.
           corBad: !!this.picks.corruption[r.id] && !r.corruption,
@@ -185,6 +196,11 @@ export class SessionRewardsApp extends HandlebarsApplicationMixin(ApplicationV2)
       const { actor, cat } = ev.currentTarget.dataset;
       (this.picks.personal[actor] ??= {})[cat] = Number(ev.currentTarget.value) || 0;
       this._recalcTotal();
+    });
+    // Галочка «Миньон сыграл ощутимую роль» (core-12-m п.7.3): data-actor — Хозяин.
+    on(".wh-sr-minion", "change", ev => {
+      this.picks.minionShare[ev.currentTarget.dataset.actor] = !!ev.currentTarget.checked;
+      this.render();
     });
     on(".wh-sr-override", "change", ev => {
       this.picks.xpOverride[ev.currentTarget.dataset.actor] = ev.currentTarget.value;
@@ -327,6 +343,18 @@ export class SessionRewardsApp extends HandlebarsApplicationMixin(ApplicationV2)
           const refundText = refund > 0 ? `возмещение ${refund}` : "";
           const extra = [flText, refundText].filter(Boolean).join(", ");
           parts.push(extra ? `<b>${gain}</b> опыта (${extra})` : `<b>${gain}</b> опыта`);
+          // Превосходящий Миньон: треть опыта Хозяина за сессию (без возмещения), вниз.
+          if (this.picks.minionShare[row.id] !== false) {
+            const minion = superiorMinionOf(actor, game.actors, isSuperiorMinion);
+            const share = minionXpShare(learned);
+            if (minion && share > 0) {
+              const mexp = minion.system.experience ?? {};
+              const mlog = Array.isArray(mexp.log) ? foundry.utils.deepClone(mexp.log) : [];
+              mlog.push({ at: Date.now(), amount: share, kind: "session", reason: `Треть опыта Хозяина (${actor.name})` });
+              await minion.update({ "system.experience.total": (Number(mexp.total) || 0) + share, "system.experience.log": mlog });
+              parts.push(`Миньону «${esc(minion.name)}» <b>${share}</b> опыта (треть)`);
+            }
+          }
         }
 
         const cor = await this._amount(row.corruption, rolls);

@@ -100,3 +100,16 @@ describe("shellDroppedProps — снаряд заменяет профиль ц�
     expect(shellDroppedProps({ weaponTag: "X", properties: [] }, ["blast"])).toEqual(["blast"]);
   });
 });
+
+// Улисс, Пена, Сдерживающая Пена (core стр. 204, справка «Боеприпасы» п. 1): «не наносит урона» — damageOverride "0".
+describe("боеприпасы без урона", () => {
+  it("Улисс и обе Пены: урон снаряда пустой", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const files = fs.readdirSync("packs-src/ammunition", { recursive: true }).map(f => path.join("packs-src/ammunition", String(f)));
+    for (const re of [/Ulysses___/, /Containment_Foam___/, /Foam___Пена/]) {
+      const j = JSON.parse(fs.readFileSync(files.find(f => re.test(f)), "utf8"));
+      expect(ammoOverrides(j.system).damage).toBe("");
+    }
+  });
+});

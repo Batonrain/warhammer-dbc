@@ -126,6 +126,18 @@ export function magnetoPlan(picks = {}, intBonus = 0) {
   return { ok: true, spent };
 }
 
+/** Метка эффекта кокона: есть кокон из осколков. */
+export const MAGNETO_COCOON_FLAG = "magnetoCocoon";
+/** Насколько кокон, касающийся земли, уменьшает интенсивность Haywire. */
+export const MAGNETO_HAYWIRE_REDUCTION = 2;
+
+/** Кокон Магнитоморфоза заземлён: есть эффект с коконом, и персонаж не в полёте. */
+export function magnetoCocoonGrounded(actor) {
+  const worn = [...(actor?.effects ?? [])].some(e => !e.disabled
+    && (e.getFlag?.("warhammer-dbc", MAGNETO_COCOON_FLAG) ?? e.flags?.["warhammer-dbc"]?.[MAGNETO_COCOON_FLAG]));
+  return worn && !["ground", "low", "high"].includes(actor?.system?.movement?.altitude);
+}
+
 /** Подъём: вес до I.b×50 кг, высота I.b м. */
 export const magnetoLift = intBonus => ({ kg: Math.max(0, num(intBonus)) * 50, m: Math.max(0, num(intBonus)) });
 

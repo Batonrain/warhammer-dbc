@@ -77,7 +77,9 @@ export const DISORDER_LIBRARY = [
     desc: "Ненависть к своему телу, постоянные самоповреждения. Тест W+0, чтобы соблюдать постельный режим/предписания, иначе лечение вас −20. Шрамы дают штрафы/бонусы (ГМ)." },
   { min: 10, max: 11,  name: "Болтливость", testMod: 10,
     desc: "Нет фильтра. Тест W+10, чтобы НЕ ответить на вопрос; нужно 3+ Успеха, чтобы солгать. −10 на соц. взаимодействия (кроме близких)." },
-  { min: 12, max: 14,  name: "Иконокласт", testMod: 0,
+  // core-10 п.10 (вопрос 29, Сергей — «да»): обычно W+30, «поистине прекрасное» — W+0
+  // (галочка в окне теста, sheets/tabs/disorders.mjs::rollDisorderTest).
+  { min: 12, max: 14,  name: "Иконокласт", testMod: 30, altTestMod: 0, altLabel: "Поистине прекрасное (W+0)",
     desc: "Презрение к красоте. При виде прекрасного — тест W+30 (W+0 если поистине прекрасно), чтобы не испортить. −20 на соц. с красивыми/следящими за внешностью." },
   { min: 15, max: 17,  name: "Утончённая Жестокость", testMod: 0,
     desc: "Желание причинять духовную боль. ГМ подбрасывает садистские идеи — тест W+0, чтобы не поддаться (даже в ущерб планам/безопасности)." },
@@ -141,4 +143,21 @@ export const DISORDER_LIBRARY = [
 
 export function rollDisorderEntry(value) {
   return DISORDER_LIBRARY.find(r => value >= r.min && value <= r.max) || null;
+}
+
+/**
+ * Запись библиотеки Расстройств с двумя ступенями теста (Иконокласт: W+30 /
+ * W+0) для предмета по имени, или null. Ступени берутся из библиотеки, а не из
+ * сохранённого testMod: копии, выданные до core-10, несут прежний 0.
+ */
+export function disorderAltEntry(name) {
+  const n = String(name || "").toLowerCase();
+  return DISORDER_LIBRARY.find(e => e.altTestMod !== undefined && n.includes(e.name.toLowerCase())) ?? null;
+}
+
+/** testMod теста Расстройства с учётом галочки второй ступени. */
+export function disorderTestMod(item, alt = false) {
+  const entry = disorderAltEntry(item?.name);
+  if (!entry) return Number(item?.system?.testMod) || 0;
+  return alt ? entry.altTestMod : entry.testMod;
 }

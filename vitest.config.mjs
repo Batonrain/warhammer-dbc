@@ -19,6 +19,12 @@ export default defineConfig({
     // зависший всё равно падает — просто позже. Прятать было бы минуту.
     // Самым тяжёлым, что идут по ВСЕМУ packs-src, этого мало, и у них свой
     // PACK_SCAN_TIMEOUT (test/support/pack-docs.mjs).
-    testTimeout: 20_000,
+    //
+    // 03.12.2026 (задача testtimeout): 20 секунд тоже мало. Под полным прогоном
+    // на Windows ложно краснели sheets/conditions, combat/action-economy,
+    // condition-effects, data/damage-subtype-parent, data/embedded-item-key,
+    // helpers/esc (13–27 с), поодиночке все зелёные; QA и Код каждый раз
+    // перепроверяли их вручную. Зависший тест ждёт минуту вместо 20 секунд.
+    testTimeout: 60_000,
   },
 });

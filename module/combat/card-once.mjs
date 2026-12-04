@@ -17,10 +17,41 @@ const NS = "warhammer-dbc";
 
 /** Ключи флагов, которые ГМ ставит по просьбе игрока (белый список сокета). */
 export const CARD_ONCE_FLAGS = [
+  // Болезни (combat/disease-course.mjs): призыв из трупа Гнили Нургла — раз на карточку;
+  // тест заражения с карточки волны/раны — раз на цель (номер кнопки).
+  "diseaseSummoned",
+  // «Выстрелы в укрытие» (износ укрытий, hooks.mjs): попадания в зону укрытия этой карточки уже нанесены.
+  "coverShotsFired",
+  // Огнетушитель (combat/extinguisher.mjs): струя с этой карточки атаки уже размещена.
+  "extinguisherSprayed",
+  // Боец на Ножах (rules/damage-reroll.mjs): урон этой карточки уже переброшен (дальше — новая карточка).
+  "damageRerolled",
+  // Темпормортис (combat/tempormortis.mjs): заряд на эту атаку уже потрачен.
+  "tempormortisUsed",
+  // Трон Хаоса (combat/chaos-throne.mjs): щит уже потрачен на игнорирование эффекта с этой карточки.
+  "throneIgnoreUsed",
+  // «Хвосты» психосил (combat/psy-tails.mjs): удар Глаза Шторма, рукопашная Электровсплеска, взрыв Громовержца,
+  // лечение Вытягивания Жизни, запертая Бичом сила, полудействие Клети, когти после Выжигания Души.
+  "psyEyeUsed", "psySurgeUsed", "psyThunderUsed", "psyLeechUsed", "psyScourgeUsed", "psyCageSpareUsed", "psyClawsUsed",
+  // …часть 2 (combat/psy-tails-cast.mjs): взрыв Самовозгорания, Пожиратель Пламени, Электропоглощение.
+  "psyCombustUsed", "psyFlameUsed", "psyDrainUsed", "psyZoneMoved", "psyZonePlaced", "psyHailUsed", "psyCorpseUsed",
+  // «Под контролем» (combat/actor-control-cast.mjs): встречный тест, попытка вырваться, Владычество Лат.
+  "controlCardUsed",
+  // Отложенный призыв (apps/delayed-summon.mjs): демон с этой карточки уже выпущен.
+  "delayedSummonReleased",
+  // Моды оружия И-9 (combat/weapon-mod-guard.mjs): Клинколомы и Фонарь с этой карточки Парирования уже потрачены.
+  "bladebreakersUsed", "lanternUsed",
+  // Моды плазмы И-11 (combat/plasma-heatsink.mjs): Реакция на карточке Перегрева потрачена.
+  "heatsinkUsed",
+  // Эфирный Накопитель (combat/aetheric-accumulator.mjs): разряд с этой карточки атаки уже был.
+  "aethericDischarged",
+  ...Array.from({ length: 20 }, (_, i) => `diseaseInfect${i}`),
   // Демоническое Владычество после Призыва (apps/demonic-dominion.mjs): свободное действие брошено.
   "dominionRolled",
   // Лабиринт Трещин / Чёрный Язык (core-9, combat/runic-weaves.mjs): Феномен этой карточки уже заменён.
   "phenReplaced",
+  // Карточки порогов Порчи и Cor 100 (core-10, combat/corruption-thresholds.mjs): одно решение на карточку.
+  "corCardUsed",
   // Танец Пламени: цель с этой карточки уже выбрана (rules/fire-dance.mjs).
   "fireDanceUsed",
   // Ритуал Связывания Души: встречный тест с карточки ритуала брошен (combat/soul-binding.mjs).
@@ -31,7 +62,9 @@ export const CARD_ONCE_FLAGS = [
   "ramBastionUsed", "aceOperatorUsed", "arkhanUsed",
   // Ас Оператор во встречном Вираже против Тарана — своя метка у каждой стороны (Sahara 584-a-b).
   "aceOperatorUsedRam", "aceOperatorUsedSwerve",
-  "tipOfSpearUsed", "mistSaviorSwapped", "infamyFailSuccessUsed", "attackRerolled", "legionSurgeryUsed",
+  "tipOfSpearUsed", "mistSaviorSwapped", "infamyFailSuccessUsed", "attackRerolled", "vengeanceFailSuccess", "legionSurgeryUsed",
+  // Момент Гладиатора (combat/momentum-card.mjs): +3 Успеха и Провал → Успех — по разу на карточку.
+  "momentumSuccess3", "momentumFlip",
   // Повелитель Червей: поддержание Роя за Ход решено (combat/worm-master.mjs, Sahara 584-1d5-r).
   "wormUpkeepDone",
   // Монозависимый: исход ломки решён ГМом (combat/monodevotant.mjs, Sahara 582).
@@ -45,8 +78,16 @@ export const CARD_ONCE_FLAGS = [
   // Мастерство: автоуспех за Очко (combat/mastery.mjs) и «За Гранью Человека»:
   // оставить первый результат переброса (combat/beyond-human.mjs).
   "masteryAutoSuccessUsed", "beyondHumanKept",
+  // «Откатить урон (ГМ)» с карточки аннулированной атаки (combat/damage-undo.mjs, Sahara 596-r13).
+  "damageUndone",
   // Последствия провала этой карточки уже сняты (или переданы переброшенной карточке): combat/fear.mjs::revertCardFailure.
   "failUndoSettled",
+  // Командир поднимает бойца Запугиванием (combat/commander-rescue.mjs, core-14 п.9): попытка и откат.
+  "commanderRescueRolled", "commanderRescueDone",
+  // Тралл-Вирд принял Феномен/Прорыв хозяина (combat/thrall-wyrd.mjs, core-12-m п.8).
+  "thrallWyrdUsed",
+  // Кнопки Критического Эффекта (combat/crit-penalties.mjs, ревью core-14): штрафы и прочие исходы, по номеру кнопки.
+  ...Array.from({ length: 12 }, (_, i) => `critPenalty${i}`), ...Array.from({ length: 12 }, (_, i) => `critExtra${i}`),
   // Таланты Стойкости на карточке Критического Эффекта (crit-talents.mjs, shock-death.mjs):
   // Последний Рывок, Не Умирать, Боль — Лишь Иллюзия и тест «смерть от шока».
   "finalPushUsed", "neverDieUsed", "painIllusionUsed", "finalPushApplied",
@@ -68,8 +109,12 @@ export const CARD_ONCE_FLAGS = [
   "vampireUsed",
   // Варп-Замок (Талант Псайканы, combat/warp-lock.mjs): одно «аварийное» применение с карточки Феномена/Прорыва.
   "warpLockUsed",
+  // Сердце Холодного Пламени (combat/psychic-gear.mjs): замена Феномена — раз на карточку.
+  "coldfireUsed",
   // Холодная Ярость (combat/rage-behavior.mjs::rerollRageExit): переброс неудачной попытки выйти из Ярости — один на карточку.
   "rageExitRerolled",
+  // Логис Ясность (combat/logis-phase2.mjs): одна попытка на тест.
+  "logisClarityTried",
   // Верхом на Звере (combat/rage-behavior.mjs::rideTheBeast): одна попытка W+0 на выбор цели с карточки-напоминания.
   "ridingBeastTried",
   // Снайпер Ужаса: один тест Intimidate(BS)+0 на попадание (combat/terror-sniper.mjs).
@@ -135,7 +180,11 @@ export const CARD_ONCE_FLAGS = [
   ...Array.from({ length: 20 }, (_, i) => `terrorSuppress${i}`),
   // Лазерный Прицел (combat/laser-sight.mjs): тест Внимательности−10 каждого врага с шёпота ГМу — по разу на
   // строку (laserSpot0…19, combat/laser-sight.mjs::laserSpotKey). Шёпот пишет клиент стрелка; отметку ставит нажавший его ГМ.
-  ...Array.from({ length: 20 }, (_, i) => `laserSpot${i}`)];
+  ...Array.from({ length: 20 }, (_, i) => `laserSpot${i}`),
+  // Поле ЭМИ с карточки уже оставлено на карте (regions/haywire-zone.mjs).
+  "haywireFieldPlaced",
+  // Дуга: сколько дуг этой карточки отработано (rules/arc-extra.mjs, пачка Г п.12).
+  ...Array.from({ length: 20 }, (_, i) => `arcUsed${i}`)];
 
 const local = new Set();
 const localKey = (message, key) => `${message?.id}:${key}`;

@@ -83,3 +83,14 @@ describe("Упор Копья/Глефы в Частоколе", () => {
     expect(card()).toContain('data-damage="5"');
   });
 });
+
+// Sahara 1-2: текст подсказки копья в «1р» — те же числа, что расчёт (стр. 40: Баланс −2).
+import { gripEffects as gripFx2 } from "../../module/constants/combat.mjs";
+describe("Копьё одной рукой: подсказка и расчёт совпадают", () => {
+  it("Баланс −2 и в числе, и в тексте", () => {
+    const g = gripFx2("1р", true, { spear: true });
+    expect(g.balMod).toBe(-2);
+    expect(g.note).toContain("Баланс −2");
+    expect(g.note).not.toContain("Баланс −1");
+  });
+});

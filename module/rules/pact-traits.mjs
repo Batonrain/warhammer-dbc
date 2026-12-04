@@ -20,6 +20,12 @@ export const hasHeartOfStone = a => hasItemNamed(a, "Heart of Stone", ["trait"])
 
 export const SOUL_DRUNK_FLAG = "soulDrunkBy";
 export const HEART_SHOT_PENALTY = -40;
+/** Место попадания «сердце» — только у носителя Каменного Сердца и только для разгадавших его. */
+export const HEART_LOCATION = "Сердце (Торс)";
+export const heartOfStoneKnown = (attacker, target) =>
+  hasHeartOfStone(target) && !!attacker?.flags?.["warhammer-dbc"]?.heartOfStoneKnown?.[target.id];
+/** Выжигание Души и варп-оружие бессильны, кроме попаданий в сердце. */
+export const heartOfStoneGuards = (target, { heart = false } = {}) => !heart && hasHeartOfStone(target);
 
 /** Строка Защиты Пакта для силы Телепатии по цели или "". */
 export function pactProtectionNote(target, discipline) {

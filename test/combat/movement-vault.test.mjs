@@ -121,3 +121,14 @@ describe("resolveVaultContestClick", () => {
     expect(captured.chat).toHaveLength(0);
   });
 });
+
+// Пачка Г п.11 (макет одобрен Сергеем 30.11): строка Неестественной Х-ки под результатом движения.
+import { unnaturalLineHtml } from "../../module/combat/movement-actions.mjs";
+describe("Строка Неестественной Характеристики", () => {
+  it("Успех с прибавкой — строка с рейтингом и Успехами; без прибавки — пусто", () => {
+    const html = unnaturalLineHtml("ag", 4, 2);
+    expect(html).toContain("⬆ Неестественная Ловкость (4): +2 Успеха (уже в итоге)");
+    expect(html).toContain("(уже в итоге)");
+    expect(unnaturalLineHtml("ag", 4, 0)).toBe("");
+  });
+});

@@ -18,7 +18,8 @@ import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mj
 // Взаимный импорт с horde-damage.mjs (тот берёт отсюда lockIfCrossedHalf):
 // обе стороны зовут функции только во время выполнения, не при загрузке.
 import { addRoundDamage } from "./horde-damage.mjs";
-import { hasMasterOfMasses, masterOfMassesPsychDamage } from "../rules/hierophant-talents.mjs";
+import { hasMasterOfMasses, masterOfMassesMagnitudeBoost, masterOfMassesPsychDamage, massesBoostedCombat } from "../rules/hierophant-talents.mjs";
+import { hordeMagDamageDice } from "../rules/horde-damage.mjs";
 
 /**
  * Храбрость над Ордой от командующего с Владыкой Масс. command-state.mjs —
@@ -35,6 +36,29 @@ async function masterOfMassesBravery(horde) {
     });
   } catch {
     return false;
+  }
+}
+
+/**
+ * Орда в Командном Присутствии носителя Владыки Масс: «увеличивает Магнитуду в расчёте количества атак
+ * и урона на ½F (окр.▲) Иерофанта, но не более текущей Магнитуды». null — прибавки нет.
+ * @returns {Promise<?{boost:number, meleeTargets:number, rangedShots:number, magDamageDice:number}>}
+ */
+export async function massesAttackBoost(horde) {
+  if (typeof game === "undefined" || !game.actors?.some?.(a => hasMasterOfMasses(a))) return null;
+  try {
+    const { commandNodesFor } = await import("./command-state.mjs");
+    const s = horde.system ?? {};
+    let boost = 0;
+    for (const n of commandNodesFor(horde)) {
+      const src = n?.sourceUuid && !n.overCapacity ? globalThis.fromUuidSync?.(n.sourceUuid) : null;
+      if (src && src.type !== "squad" && hasMasterOfMasses(src)) boost = Math.max(boost, masterOfMassesMagnitudeBoost(src.system?.characteristics?.fel?.total, s.magnitude?.value));
+    }
+    if (!boost) return null;
+    const c = massesBoostedCombat({ value: s.magnitude?.value, detached: s.derived?.detached, enemiesInMelee: s.enemiesInMelee }, boost);
+    return { boost, meleeTargets: c.meleeTargets, rangedShots: c.rangedShots, magDamageDice: hordeMagDamageDice(c.magnitude) };
+  } catch {
+    return null;
   }
 }
 

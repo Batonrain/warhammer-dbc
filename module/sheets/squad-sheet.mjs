@@ -8,6 +8,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { dominusDiscount, markDominusHalfActionUsed } from "../rules/frames.mjs";
+import { noLordCommandBlock } from "../rules/no-lord-nor-servant.mjs";
 import { SQUAD_LEAD_TYPES, SQUAD_MEMBER_TYPES, SQUAD_TYPE_LABEL,
          SQUAD_POSTS, SQUAD_POST_ORDER,
          RISK_LEVELS, COHESION_LIMIT, COHESION_START_CAP, COHESION_EVENTS,
@@ -16,6 +17,8 @@ import { SQUAD_LEAD_TYPES, SQUAD_MEMBER_TYPES, SQUAD_TYPE_LABEL,
          MORALE_RULES, BROKEN_SQUAD_RULE,
          cohesionBonus, riskCap } from "../constants/squad.mjs";
 import { commandReachFor, presenceNumber, moraleLostReach } from "../rules/command.mjs";
+import { isCapabilityAvailable, markCapabilityUsed } from "../rules/cooldown.mjs";
+import { tankCommanderFreeCommand } from "../combat/ace-operator.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { rollMoraleTest } from "../rules/morale-test.mjs";
 import { GENERAL_COMMAND_KINDS, generalKindLabel, detailSpentOf } from "../rules/command-effects.mjs";
@@ -34,6 +37,7 @@ import { whenEditable, onTab, filePicker } from "./v2-helpers.mjs";
 import { activateFactionFieldListeners } from "../apps/actor-factions.mjs";
 import { WarhammerStructuralSheet } from "./structural-sheet.mjs";
 import { resolveKindOutcome } from "../rules/kind-outcome.mjs";
+import { cardFailUndo } from "../rules/fail-undo.mjs";
 import { binaryDominionRisk } from "../rules/binary-dominion.mjs";
 import { rancorRiskCapBonus, eloquenceRiskCapBonus, bravadoRiskLevel,
          camaraderieStartCohesion, dutyAboveAllBlocks,
@@ -945,6 +949,9 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
     // отдать. Панель «Под моим Присутствием» это проверяла, Отряд — нет.
     if (rollerActor?.system?.conditions?.mute)
       return ui.notifications.warn(`${roller.name}: Немота (Общительность 0 от урона) — не может отдавать Команды.`);
+    // Ни Владыка, Ни Слуга (Моритат, 596-r6): только Командное Присутствие.
+    const noLord = noLordCommandBlock(rollerActor, kind);
+    if (noLord) return ui.notifications.warn(noLord);
 
     // Модификаторы правил самого отдающего (wdbc-ct65.2, как у панели «Под
     // моим Присутствием»): диалог и старые вызовы передают Порог без них.
@@ -980,6 +987,7 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
         return;
       }
       if (dominus.used && rollerDoc) await markDominusHalfActionUsed(rollerDoc);
+      if (this._tankCommanderFree(kind, rollerDoc, recipientUuid)) await markCapabilityUsed(rollerDoc, "tankCommander", "turn");
       // Протеже закрепляет любимчика (если ещё не выбран) и пенальти −30
       // другим — списывается сразу после траты ОД, независимо от исхода
       // броска (действие потрачено в любом случае).
@@ -1086,7 +1094,12 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
     const coh = Number(sys.derived?.cohesion) || 0;
     const cohMod = cohesionBonus(coh, isCo);
     const title = { presence: "Командное Присутствие", short: "Короткая Команда", detail: "Детальная Команда" }[kind];
-    const missed = ok ? this._notReachedBy(kind, extra) : "";
+    // Боевые Жесты: Оглохшим — не более одной Короткой Команды в Раунд.
+    const signsUsed = kind === "short" && !isCapabilityAvailable(this.actor, "battleSigns", "round");
+    const missed = ok ? this._notReachedBy(kind, { ...extra, signsUsed }) : "";
+    if (ok && kind === "short" && (sys.members || []).some(m => { const d = this._memberData(m); return !d.missing && d.reach?.signsOnly; })) {
+      await markCapabilityUsed(this.actor, "battleSigns", "round");
+    }
     // Чумной Пастырь (wdbc-w8ws) — только Короткая/Детальная Команда, не
     // Присутствие (мутация прямо называет «Команду», Присутствие — отдельный
     // книжный термин).
@@ -1122,7 +1135,7 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
         ? outcomeHtml(true, `Успех — ${deg} ${_degWord(deg)}${capped ? `, срезано Риском ${sys.risk} до ${cap}` : ""}`)
         : outcomeHtml(false, `Провал — ${deg} ${_degWord(deg)}`),
       sections: [outcome.extendedLine, outcome.opposedLine, effect, missed, plague, backToBack]
-    }), { rolls });
+    }), { rolls, ...(outcome.failUndo ? { flags: { "warhammer-dbc": { failUndo: cardFailUndo(testActor, outcome.failUndo) } } } : {}) });
   }
 
   /**
@@ -1142,12 +1155,13 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
     const moraleReach = m => (m.reach.moraleLost && !m.reach.blockedBy && !m.isHorde)
       ? moraleLostReach(kind, shortKey) : "";
     const missed = rows.filter(m =>
-      (kind === "presence" ? !m.reach.presenceApplies : !m.reach.commands) && !moraleReach(m));
+      (kind === "presence" ? !m.reach.presenceApplies
+        : !m.reach.commands || (m.reach.signsOnly && (kind === "detail" || extra.signsUsed))) && !moraleReach(m));
     const partial = rows.filter(m => !m.reach.commands && moraleReach(m) === "bravery");
 
     // Причина у каждого бойца своя — в скобках у имени (Оглох/Без сознания,
     // wdbc-x1nz.2.90; Орда; проваленная Мораль).
-    const reason = m => m.reach.blockedBy || (m.isHorde ? "Орда" : (m.reach.moraleLost ? "провалил Мораль" : ""));
+    const reason = m => m.reach.blockedBy || (m.reach.signsOnly ? (kind === "short" ? "Жестами — одна Команда в Раунд" : "Оглох: только Короткие Команды жестами") : "") || (m.isHorde ? "Орда" : (m.reach.moraleLost ? "провалил Мораль" : ""));
     const named = list => list.map(m => esc(m.name) + (reason(m) ? ` (${reason(m)})` : "")).join(", ");
     const why = kind === "presence"
       ? `выбранное преимущество (эффект ${presenceNumber(benefit)}) до них не доходит`
@@ -1194,10 +1208,19 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
     if (kind === "short" && protegeFreeCommandActive(rollerDoc, recipientUuid)) actionType = "Свободное действие";
     // Frontline Commander/Фронтовой Командир: связан в рукопашной — Короткая
     // свободна, Детальная — полудействие (не ниже, даже если уже дешевле).
+    // Танковый Командир: Короткая Команда экипажу своей машины — свободно, раз в Ход.
+    if (this._tankCommanderFree(kind, rollerDoc, recipientUuid)) actionType = "Свободное действие";
     if (frontlineCommanderMeleeFree(rollerDoc)) {
       actionType = kind === "detail" ? "Полудействие" : "Свободное действие";
     }
     return { actionType, cost: apCostForActionType(actionType) };
+  }
+
+  /** Танковый Командир (combat/ace-operator.mjs): свободная Короткая Команда экипажу ещё не истрачена в этот Ход. */
+  _tankCommanderFree(kind, rollerDoc, recipientUuid = null) {
+    if (kind !== "short" || !rollerDoc) return false;
+    const recipients = recipientUuid ? [this._resolve(recipientUuid)] : this._commandReachableMemberDocs();
+    return tankCommanderFreeCommand(rollerDoc, recipients, game.actors) && isCapabilityAvailable(rollerDoc, "tankCommander", "turn");
   }
 
   /**
@@ -1298,6 +1321,8 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
   async _briefingRoll() {
     const cmd = this._postData("commander").filled ? this._postData("commander") : this._postData("leader");
     if (!cmd.filled) return ui.notifications.warn("Нужен Командир или Лидер, чтобы провести брифинг.");
+    const noLord = noLordCommandBlock(this._resolve(cmd.uuid), "briefing");
+    if (noLord) return ui.notifications.warn(noLord);
 
     // Оба навыка проходят через Интеллект: базовое значение = ранг навыка,
     // пересчитанный с F/Ag на I, поэтому берём I и ранговый бонус самого навыка.

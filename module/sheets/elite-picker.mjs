@@ -15,6 +15,7 @@
 import { ELITE_ARCHETYPES } from "../constants/elite-archetypes.mjs";
 import { checkEliteRequirements, describeEliteReq, eliteWho, eliteCostNote } from "../rules/elite-requirements.mjs";
 import { buyEliteArchetype, eliteCostFor } from "../apps/elite-buy.mjs";
+import { cultureEliteDiscount } from "../rules/legion-culture.mjs";
 import { hasFatedPath, fatedEliteName, fatedEliteTaken, eliteTakenForPrice, FATED_FLAG }
   from "../rules/fated-path.mjs";
 import { centerPicker, pickerPos } from "./picker-ui.mjs";
@@ -110,6 +111,11 @@ export function eliteRaceMatch(actor, entry) {
 export function eliteAvailability(actor, doc) {
   const check = checkEliteRequirements(doc?.system?.requirements, eliteWho(actor));
   const raceOk = eliteRaceMatch(actor, { race: doc?.system?.race });
+  // Культура Легиона «позволяет брать… даже при недостаточных требованиях»
+  // (core-11 п.4: Гвардия Смерти — Чумной Десантник): в списке без оговорок.
+  if (raceOk && cultureEliteDiscount(actor, doc)?.bypassReq) {
+    return { check: { ...check, available: true, warn: false, primaryUnmet: [], secondaryUnmet: [], unmet: [] }, available: true };
+  }
   return { check, available: raceOk && check.available };
 }
 

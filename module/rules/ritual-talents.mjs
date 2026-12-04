@@ -36,6 +36,14 @@ export const hasScapegoat = actor => hasItemNamed(actor, "Scapegoat", ["talent"]
 export const hasDivineMask = actor => hasItemNamed(actor, "Divine Mask", ["talent"]);
 export const hasBrainwashing = actor => hasItemNamed(actor, "Brainwashing", ["talent"]);
 
+/**
+ * Blasphemous Incantation / Богохульная Инкантация (core, Псайкана; 591-r5):
+ * «…увеличить время любого ритуала вдвое, чтобы получить Преимущество на все
+ * его тесты». Галочка в окне ритуала; без Таланта галочка ничего не даёт.
+ */
+export const hasBlasphemousIncantation = actor => hasItemNamed(actor, "Blasphemous Incantation", ["talent"]);
+export const blasphemousAdvantage = (actor, doubledTime) => !!doubledTime && hasBlasphemousIncantation(actor);
+
 const flagOf = (actor, key) => actor?.flags?.[NS]?.[key] ?? null;
 
 /** Кубики в прозе цены: «1d5», «3d10», «2d10+5» (латинская d или кириллическая д). */

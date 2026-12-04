@@ -236,3 +236,24 @@
   border: 1px solid color-mix(in srgb, var(--mc-data) 45%, #2a3038);
 }
 .warhammer-dbc .tech-tab .tech-infoguard-roll-btn:hover { border-color: var(--mc-data); box-shadow: 0 0 12px -4px var(--mc-data); }
+
+/* Логис-Данные на выделенной цели (макет «ЛД», «Верстай» Сергея 01.12) — строка под табло */
+.warhammer-dbc .tech-tab .tech-logis-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 12px 10px; padding: 5px 8px;
+  border: 1px solid #2a3038; border-left: 2px solid var(--mc-data); border-radius: 3px;
+  background: color-mix(in srgb, var(--mc-data) 7%, #10141a); color: #b9c4d2; font-size: 0.85em;
+}
+.warhammer-dbc .tech-tab .tech-logis-row .tl-lbl { font-weight: 800; letter-spacing: 0.04em; color: var(--mc-data); }
+.warhammer-dbc .tech-tab .tech-logis-row .tl-target { color: #dff7e8; font-weight: 600; }
+.warhammer-dbc .tech-tab .tech-logis-row .tl-pips { display: inline-flex; gap: 3px; }
+.warhammer-dbc .tech-tab .tech-logis-row .tl-pip { width: 9px; height: 9px; border: 1px solid color-mix(in srgb, var(--mc-data) 55%, transparent); background: #10141a; }
+.warhammer-dbc .tech-tab .tech-logis-row .tl-pip.on { background: var(--mc-data); box-shadow: 0 0 6px -1px var(--mc-data); }
+.warhammer-dbc .tech-tab .tech-logis-row .tl-count { color: var(--mc-data); }
+.warhammer-dbc .tech-tab .tech-logis-row .tl-none { font-style: italic; opacity: 0.8; }
+.warhammer-dbc .tech-tab .tech-logis-row .tl-total { margin-left: auto; opacity: 0.85; }
+.warhammer-dbc .tech-tab .tech-logis-focus-btn {
+  width: auto; flex: 0 0 auto; padding: 0 8px; line-height: 1.6; font-size: 0.95em; cursor: pointer;
+  background: color-mix(in srgb, var(--mc-data) 20%, #10141a); color: #dff7e8;
+  border: 1px solid color-mix(in srgb, var(--mc-data) 55%, transparent); border-radius: 3px;
+}
+.warhammer-dbc .tech-tab .tech-logis-focus-btn:hover { box-shadow: 0 0 10px -3px var(--mc-data); }

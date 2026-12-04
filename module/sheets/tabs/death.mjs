@@ -82,7 +82,7 @@ export const DECEASED_AT_FLAG = "deceasedAt";
 export function _deathResolvedFields(actor) {
   const out = {};
   for (const key of [DEATH_CAUSE_FLAG, PRE_HIT_WOUNDS_FLAG, SUS_AN_ATTEMPT_FLAG, TOY_TEST_FAILED_FLAG, KISS_OF_DEATH_FLAG,
-    FATE_SAVE_FAILED_FLAG, DECEASED_AT_FLAG]) {
+    FATE_SAVE_FAILED_FLAG, DECEASED_AT_FLAG, "diseaseRise"]) {
     if (actor.getFlag?.(NS, key) !== undefined) out[`flags.${NS}.-=${key}`] = null;
   }
   return out;
@@ -159,7 +159,8 @@ async function _resolveFateSave(actor, kind, cfg, { eternalWarrior = null, confi
     return;
   }
   const pool = fatePoolLabel(actor);
-  const free = eternalWarrior === "free" || eternalWarrior === "flat";
+  // «vengeance» — Чудесное Спасение Ревенанта за Очко Мести (combat/revenant-pact.mjs): цена уже списана там.
+  const free = ["free", "flat", "vengeance"].includes(eternalWarrior);
   // Цена обычного пути у хаосита — характеристика Inf (rules/death-save.mjs);
   // Вечный Воин «flat» платит именно Очком Бесчестия — пулом.
   const src = eternalWarrior === "flat"
@@ -169,7 +170,7 @@ async function _resolveFateSave(actor, kind, cfg, { eternalWarrior = null, confi
   const keepLow = !free && rollsTwiceKeepLow(actor);
 
   let fate = null, rolledLoss;
-  if (eternalWarrior === "free") rolledLoss = 0;
+  if (eternalWarrior === "free" || eternalWarrior === "vengeance") rolledLoss = 0;
   else if (eternalWarrior === "flat") rolledLoss = 1;
   else {
     fate = await _rollMaybeKeepLow(cfg.fateDie, keepLow);
@@ -240,7 +241,7 @@ async function _resolveFateSave(actor, kind, cfg, { eternalWarrior = null, confi
     ? `, списано ${current - newValue} — база Inf исчерпана` : "";
   // Злорадство, Оружие Наследия (wdbc-1rno.35, merciless 3-4, стр. 428) —
   // на сам факт траты (у "free" реальной траты нет).
-  if (eternalWarrior !== "free") await triggerLegacyGleeOnFateSave(actor);
+  if (eternalWarrior !== "free" && eternalWarrior !== "vengeance") await triggerLegacyGleeOnFateSave(actor);
   await _markToyOfGodsSession(actor);
 
   if (failed) {
@@ -266,7 +267,9 @@ async function _resolveFateSave(actor, kind, cfg, { eternalWarrior = null, confi
   };
   const lines = [
     `${costWord}: <b>${current}</b> − ${loss}${kissNote}${spentNote}${fate?.note ?? ""}${shortNote} → <b>${newValue}</b>.`,
-    free
+    eternalWarrior === "vengeance"
+      ? "Порча: без изменений (Чудесное Спасение за Месть — Стадия Пакта 3)."
+      : free
       ? `Порча: без изменений (Вечный Воин, ${eternalWarrior === "free" ? "раз за сессию" : "дальнобойная смерть"} — бесплатно в Ярости).`
       : `Порча: +${corGain}${cor?.note ?? ""} → <b>${Math.min(100, newCor)}</b>${newCor > 100 ? " (потолок 100)" : ""}.`
   ];
@@ -294,7 +297,9 @@ async function _resolveFateSave(actor, kind, cfg, { eternalWarrior = null, confi
   }
   if (ended.length) lines.push(`Прекращено: ${ended.map(k => CONDITION_LABELS[k] || k).join(", ")}.`);
 
-  await actor.update(updates);
+  // Порча от «избегания верной смерти» — «от Провала» (стр. 440, core-10 п.5): окно мутации на пороге
+  // откроется с этой галочкой (combat/corruption-thresholds.mjs).
+  await actor.update(updates, { whCorruptionFromFailure: true });
 
   lines.push(`<span class="roll-success">Успех — персонаж жив. Кардиомонитор перезапущен.</span>`);
   if (kind === "divine") {

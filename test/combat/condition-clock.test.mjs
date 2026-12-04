@@ -45,8 +45,9 @@ beforeEach(resetCaptured);
 describe("устройство", () => {
   it("список обработчиков открыт для новых часовых правил", () => {
     // Порядок значим (см. condition-clock.mjs): пробуждение раньше Гангрены.
+    // Срок Пси-чутья (psySenseExpire, 0933fda32) стоит первым — он ни от кого не зависит.
     // Остальные часовые правила Состояний дописываются после них.
-    expect(CONDITION_CLOCK_HANDLERS.map(h => h.id).slice(0, 2)).toEqual(["fatigueFaint", "gangrene"]);
+    expect(CONDITION_CLOCK_HANDLERS.map(h => h.id).slice(0, 3)).toEqual(["psySenseExpire", "fatigueFaint", "gangrene"]);
   });
 
   it("пустой или обратный отрезок — ничего не делается", async () => {

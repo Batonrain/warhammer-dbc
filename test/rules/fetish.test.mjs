@@ -87,3 +87,14 @@ describe("Эхо Мастерства: фаза эффекта совпадае�
     expect(out.every(c => c.phase === expectedPhase(c.key))).toBe(true);
   });
 });
+
+// Разобрать QA 28.11 (прогон 22): Чёрный Язык со снимка персонажа. Персонаж
+// хранит покровителя в patronGod (allegiance у него нет), и только Хаосит —
+// у лоялиста оставшийся patronGod не делает его покровительствуемым.
+describe("снимок умершего: покровитель персонажа", () => {
+  const pc = (alignment, patronGod) => ({ name: "П", uuid: "Actor.p", system: { characteristics: {}, alignment, patronGod }, items: [] });
+  it("Хаосит — patronGod; лоялист — без покровителя", () => {
+    expect(snapshotFromActor(pc("heretic", "nurgle")).patron).toBe("nurgle");
+    expect(snapshotFromActor(pc("loyal", "nurgle")).patron).toBe("");
+  });
+});

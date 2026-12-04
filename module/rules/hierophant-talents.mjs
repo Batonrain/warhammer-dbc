@@ -71,6 +71,19 @@ export function masterOfMassesMagnitudeBoost(fel, magnitude) {
   return Math.min(Math.max(0, Number(magnitude) || 0), Math.ceil(Math.max(0, Number(fel) || 0) / 2));
 }
 
+/**
+ * Боевые показатели Орды под Владыкой Масс: те же формулы, что rules/horde.mjs, на Магнитуде + boost.
+ * @param {{value:number, detached:number, enemiesInMelee:number}} h
+ */
+export function massesBoostedCombat({ value = 0, detached = 0, enemiesInMelee = 0 } = {}, boost = 0) {
+  const mag = Math.max(0, Number(value) || 0) + Math.max(0, Number(boost) || 0);
+  return {
+    magnitude: mag,
+    meleeTargets: Math.max(1, Math.floor(mag / 5)),
+    rangedShots: Math.max(0, Math.floor(Math.max(0, mag - (Number(detached) || 0)) / 10) - Math.floor((Number(enemiesInMelee) || 0) / 2))
+  };
+}
+
 /** Град: N пожертвованных атак (1–3) → +10×N на попадание и +Nd10 урона. */
 export function hailBonus(n) {
   const k = Math.max(1, Math.min(3, Math.trunc(Number(n) || 1)));

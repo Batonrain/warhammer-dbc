@@ -60,6 +60,28 @@ describe("isControlExpired", () => {
   });
 });
 
+describe("временный контроль поверх постоянного", () => {
+  const host = () => {
+    const flags = {};
+    return { getFlag: (_s, k) => flags[k] ?? null,
+      setFlag: async (_s, k, v) => { const [a, b] = k.split("."); if (b) flags[a] = { ...flags[a], [b]: v }; else flags[k] = { ...flags[k], ...v }; },
+      unsetFlag: async (_s, k) => { delete flags[k]; } };
+  };
+  it("Принуждение снято — Одержимость вернулась; вышел сам демон — не возвращается", async () => {
+    const t = host();
+    await establishControl(t, "Actor.daemon", { permanent: true, extra: { kind: "possession" } });
+    await establishControl(t, "Actor.ally", { extra: { kind: "compel" } });
+    expect(controlOf(t)).toMatchObject({ kind: "compel", prev: { kind: "possession", controllerUuid: "Actor.daemon" } });
+    await releaseControl(t);
+    expect(controlOf(t)).toMatchObject({ kind: "possession", controllerUuid: "Actor.daemon" });
+    await establishControl(t, "Actor.ally", { extra: { kind: "compel" } });
+    await releaseControl(t, { kind: "possession" });
+    expect(controlOf(t)).toMatchObject({ kind: "compel", prev: null });
+    await releaseControl(t);
+    expect(controlOf(t)).toBe(null);
+  });
+});
+
 describe("establishControl / releaseControl / controllerUuidOf", () => {
   it("установить и снять контроль", async () => {
     const target = mockActor();

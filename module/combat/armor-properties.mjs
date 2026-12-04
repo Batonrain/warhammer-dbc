@@ -244,7 +244,7 @@ export function armorNulledBy(f, { damageType, damageSubtype = "", melee = false
     || (damageSubtype && f.noApVsSubtype?.[damageSubtype])
     || (f.noRanged && !melee)
     || (f.noJointCalled && isJointLocation(hitLocation))
-    || (f.noEyeCalled && hitLocation === "Глаз (Голова)")
+    || (f.noEyeCalled && (hitLocation === "Глаз (Голова)" || hitLocation === "Лицо (Голова)"))
     || (f.frontArcNoProtect && frontArcHit));
 }
 
@@ -303,7 +303,7 @@ export function wornLayersAP(layers, keep = () => true) {
 
 /** Попадание «в голову» для правил вида урона (I(Cr)): голова и глаз. */
 export function isHeadHit(hitLocation) {
-  return hitLocation === "Голова" || hitLocation === "Глаз (Голова)";
+  return hitLocation === "Голова" || hitLocation === "Глаз (Голова)" || hitLocation === "Лицо (Голова)";
 }
 
 /**
@@ -347,7 +347,9 @@ export function resolveArmorAbsorptionAP({
   baseArmorAP, vsTypeBonus = 0, damageType, subtypeBonus = 0, damageSubtype = "",
   melee = false, hitLocation = "",
   primitive = false, flags = null, frontArcHit = false, wornAP = null,
-  layers = null, otherWornAP = 0, locationNulled = false, eyeBonus = 0
+  layers = null, otherWornAP = 0, locationNulled = false, eyeBonus = 0,
+  // Флак (rules/flak.mjs): прямое попадание — без удвоения AP против X(Fr).
+  directHit = false
 }) {
   const pf = flags || emptyArmorLocFlags();
   const hit = { damageType, damageSubtype, melee, hitLocation, frontArcHit };
@@ -411,7 +413,7 @@ export function resolveArmorAbsorptionAP({
     }
   }
   if (pf.doubleBlast && damageType === "blast") ap *= 2;
-  if (damageSubtype && pf.doubleApVsSubtype?.[damageSubtype]) ap *= 2;
+  if (damageSubtype && pf.doubleApVsSubtype?.[damageSubtype] && !(directHit && damageSubtype === "fragmentation")) ap *= 2;
   if (damageSubtype && pf.tripleApVsSubtype?.[damageSubtype]) ap *= 3;
   if (primitive && !pf.blocksPrimitiveDouble && ap > 0) ap += Math.min(ap, 6);
   return ap;

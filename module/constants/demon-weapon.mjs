@@ -153,14 +153,13 @@ export const VESSEL_RESONANCE = [
 ];
 export const VESSEL_RESONANCE_GROUPS = ["Дизайн", "Легенда", "Особенность"];
 
-// «Бонусы одинаковой природы (например, бонусы от оборванных жизней) не
-// складываются, и используется только наибольший из них, в то время как бонусы
-// разной природы (например, Оружие Наследия и резонанс с Богом) складываются»
-// (стр. 429; core-8 п.3.3). Строки без природы — каждая сама по себе.
+// Раздел «Осквернённая Легенда»: «Бонусы одинаковой природы (например, бонусы
+// от оборванных жизней) не складываются, и используется только наибольший из
+// них, в то время как бонусы разной природы … складываются» (стр. 431). Таблица
+// «Дизайн»: «Все эти бонусы складываются» — у её строк природы нет, каждая сама
+// по себе (справка Аудита core-9, 03.12: посвящение враждебному Богу −20 и
+// Императору −30 дают −50). Строки без природы — каждая сама по себе.
 export const RESONANCE_NATURE = {
-  qbest: "quality", qcommon: "quality", qpoor: "quality",
-  dedFriend: "dedication", dedEnemy: "dedication", dedEmperor: "dedication",
-  remainsFr: "remains", remainsEn: "remains",
   legacyFriend: "legacy", legacyNeutral: "legacy", legacyEnemy: "legacy",
   tensThousands: "lives", thousands: "lives", hundreds: "lives", underHundred: "lives", underTen: "lives", neverBlood: "lives",
   killedLegend: "heroKill", killedGreat: "heroKill", killedRising: "heroKill",
@@ -170,23 +169,31 @@ export const RESONANCE_NATURE = {
 };
 
 /**
- * Итог резонанса сосуда: внутри одной природы бонусы не складываются — берётся
- * наибольший; штрафы той же природы тоже не складываются — берётся худший (иначе
- * «наибольший» стёр бы штраф, ревью core-8). Разные природы складываются.
- * «Высокотехнологичное» — своя природа (не экзотика/ксено). isOn(key) — отмечена ли строка.
+ * Природы, где из отмеченных строк берётся ХУДШАЯ, а не наибольшая. Толкование
+ * Кода, не книга: про «Особенность» книга о природе молчит, а ксено-оружие
+ * обычно ещё и экзотическое — без объединения вышло бы −50 за один предмет.
+ */
+export const RESONANCE_WORST_NATURES = new Set(["exotic"]);
+
+/**
+ * Итог резонанса сосуда (стр. 431): в одной природе Легенды — одно значение,
+ * наибольшее из отмеченных (штраф той же природы «наибольшим» тоже
+ * перекрывается — так велит книга); «Особенность» (экзотика/ксено) — худшее
+ * (RESONANCE_WORST_NATURES). Разные природы и строки без природы складываются.
+ * «Высокотехнологичное» — своя строка (не экзотика/ксено). isOn(key) — отмечена ли строка.
  */
 export function vesselResonanceTotal(isOn) {
-  const best = new Map(), worst = new Map();
+  const pick = new Map();
   let total = 0;
   for (const m of VESSEL_RESONANCE) {
     if (!isOn(m.key)) continue;
     const nat = RESONANCE_NATURE[m.key];
     if (!nat) { total += m.value; continue; }
-    if (m.value >= 0) best.set(nat, Math.max(best.get(nat) ?? 0, m.value));
-    else worst.set(nat, Math.min(worst.get(nat) ?? 0, m.value));
+    const prev = pick.get(nat);
+    const worst = RESONANCE_WORST_NATURES.has(nat);
+    pick.set(nat, prev == null ? m.value : worst ? Math.min(prev, m.value) : Math.max(prev, m.value));
   }
-  for (const v of best.values()) total += v;
-  for (const v of worst.values()) total += v;
+  for (const v of pick.values()) total += v;
   return total;
 }
 
@@ -228,6 +235,19 @@ export function demonTableChoiceError(choices = [], god = "undivided") {
   if (choices.some(c => !allowed.has(c))) return "Можно бросать только по таблицам Неделимого и Бога демона.";
   if (god !== "undivided" && !choices.includes(god)) return "Демон служит своему Богу — хотя бы одно свойство бросается по его таблице.";
   return "";
+}
+
+/** Свойства профиля демонического оружия: Reinforced + свойства строк, без Primitive/Sanctified. */
+export function demonWeaponProps(base, rows, demonWb) {
+  const props = (base ?? []).filter(p => p?.key !== "primitive" && p?.key !== "sanctified").map(p => ({ ...p }));
+  const add = p => {
+    const ex = props.find(x => x.key === p.key);
+    if (!ex) props.push(p);
+    else if (p.rating != null) ex.rating = Math.max(ex.rating || 0, p.rating);
+  };
+  add({ key: "reinforced" });
+  for (const r of rows ?? []) for (const p of propsFromRow(r?.prop, demonWb)) add(p);
+  return props;
 }
 
 // Свойства из выбранной строки → массив {key,rating} для weaponProps (авто).

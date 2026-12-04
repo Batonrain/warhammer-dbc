@@ -97,7 +97,7 @@ describe("Укреплённая Душа: поглощение варп-ору�
     const a = characterActor({ items: [talent("Hardened Soul / Укреплённая Душа")] });
     await applyDamageToActor(a, damage({ warpSoak: true }));
     expect(a.system.wounds.value).toBe(16);
-    expect(captured.chat.at(-1).content).toContain("Укреплённая Душа +3");
+    expect(captured.chat.at(-1).content).toContain("Укреплённая Душа / Эфирный Кокон +3");
   });
 
   it("без Таланта: 10 − W.b 3 = 7", async () => {

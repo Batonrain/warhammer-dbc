@@ -5,7 +5,7 @@
   "folder": "2MtEBZtz7NFwM9KH",
   "system": {
     "description": "Режим: 1 Dmg, Pen 0, теряет Flame и Linger, не тратит топливо. Только для топлива E(Fl). Для безопасного извлечения опутанных паутиной.",
-    "notes": "Не смоделировано целиком: переключаемый режим (1 Dmg, Pen 0, теряет Flame/Linger) — не постоянная дельта.",
+    "notes": "Режим — кнопка ВКЛ/выкл на вкладке Бой. Включён: 1 Dmg, Pen 0, без Flame и Linger, топливо не тратится. Только с топливом E(Fl).",
     "category": "ranged",
     "modGroup": "flamer",
     "requirement": "Flame оружие. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -27,10 +27,28 @@
       "balanceMod": 0,
       "weightPct": 0,
       "addProps": [],
-      "removeProps": []
+      "removeProps": [
+        "flame",
+        "linger"
+      ],
+      "damageSet": "1",
+      "penMult": 0,
+      "noAmmoUse": true,
+      "profileFilter": {
+        "damageTypes": [
+          "energy"
+        ],
+        "subtypes": [
+          "flame"
+        ],
+        "props": [],
+        "excludeLabels": []
+      }
     },
     "drukhari": false,
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 202)"
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 202)",
+    "activatable": true,
+    "active": false
   },
   "_id": "kccwIP4NiROPOnqR",
   "effects": [],

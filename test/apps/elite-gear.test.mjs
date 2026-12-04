@@ -148,3 +148,29 @@ describe("данные архетипов: текст снаряжения пр�
     }
   });
 });
+
+// 596-r0: «Hell Stalker (оболочка)» Лорда-Дискорданта — машина из пака vehicles кладётся актором в мир.
+import { grantEliteGear } from "../../module/apps/gear-grant.mjs";
+describe("выдача машины из снаряжения Элитного архетипа (596-r0)", () => {
+  it("имя нашлось в паке vehicles — importFromCompendium, на лист ничего", async () => {
+    const vehPack = { folders: { contents: [] }, getIndex: async () => [{ _id: "hS7tLkr2dQv9XeWm", name: "Hell Stalker / Адский Сталкер" }] };
+    const emptyPack = { folders: { contents: [] }, getIndex: async () => [] };
+    const savedPacks = game.packs, savedActors = game.actors, savedCM = globalThis.ChatMessage?.create;
+    const imported = [];
+    game.packs = { get: k => (k === "warhammer-dbc.vehicles" ? vehPack : emptyPack) };
+    game.actors = { importFromCompendium: async (pack, id, data) => { imported.push({ pack, id, data }); return { name: "Hell Stalker / Адский Сталкер" }; } };
+    if (globalThis.ChatMessage) globalThis.ChatMessage.create = async () => null;
+    const created = [];
+    const actor = { items: [], ownership: { default: 0, u1: 3 }, createEmbeddedDocuments: async (_t, d) => created.push(...d) };
+    try {
+      const res = await grantEliteGear(actor, { name: "Лорд-Дискордант", system: { gear: "Hell Stalker (оболочка)" } });
+      expect(imported).toHaveLength(1);
+      expect(imported[0]).toMatchObject({ pack: vehPack, id: "hS7tLkr2dQv9XeWm", data: { ownership: { u1: 3 } } });
+      expect(created).toEqual([]);
+      expect(res.granted[0]).toMatch(/машина в мире/);
+    } finally {
+      game.packs = savedPacks; game.actors = savedActors;
+      if (savedCM) globalThis.ChatMessage.create = savedCM;
+    }
+  });
+});

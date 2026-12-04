@@ -42,3 +42,20 @@ describe("данные: поле cycle у сил с «Цикл (X)» в текс
     expect(docs.filter(d => Number(d.system.cycle) > 0).length).toBeGreaterThanOrEqual(48);
   });
 });
+
+// Sahara cor-b-0: Рана в Реальности при Cor.b 0 — бесплатных сил ноль, помеченная сила
+// платная и остаётся в Цикле (книга стр. 97: «не более Cor.b бесплатных психосил»).
+describe("Цикл и Рана в Реальности", () => {
+  const wound = { type: "talent", name: "Wound In Reality / Рана в Реальности" };
+  const flagged = (id) => ({ ...pw(id, 1, 5), flags: { "warhammer-dbc": { woundFree: true } } });
+  it("Cor.b 0: помеченная сила остаётся в Цикле", () => {
+    const a = actor([wound, pw("p", 0, 0, { cost: 3 }), flagged("w")]);
+    a.system.corruptionBonus = 0;
+    expect(cycleFreePowers(a).map(p => p.id)).toEqual(["w"]);
+  });
+  it("Cor.b 1: сила бесплатна по Ране и из Цикла выпадает", () => {
+    const a = actor([wound, pw("p", 0, 0, { cost: 3 }), flagged("w")]);
+    a.system.corruptionBonus = 1;
+    expect(cycleFreePowers(a)).toEqual([]);
+  });
+});

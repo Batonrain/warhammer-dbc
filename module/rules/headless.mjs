@@ -39,6 +39,6 @@ export function headlessSightAngle(actor, angle) {
 /** Попадание в голову Безголового — в торс. */
 export function redirectHitLocationForHeadless(hitLocation, actor) {
   if (!isHeadless(actor)) return hitLocation;
-  if (hitLocation === "Голова" || hitLocation === "Глаз (Голова)" || hitLocation === "Сочленение / Шея") return "Торс";
+  if (hitLocation === "Голова" || hitLocation === "Глаз (Голова)" || hitLocation === "Лицо (Голова)" || hitLocation === "Сочленение / Шея") return "Торс";
   return hitLocation;
 }

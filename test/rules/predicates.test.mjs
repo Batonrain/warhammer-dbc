@@ -475,7 +475,10 @@ describe("targetIsPsyker (Рога Кровожада, wdbc-1rno.10)", () => {
 
 describe("общее требование к предикатам", () => {
   const value = {
-    race: ["human"], subrace: ["navigator"], geneSeedLegion: ["VIII"], psyRatingMin: 1,
+    race: ["human"], subrace: ["navigator"], geneSeedLegion: ["VIII"], culture: ["XII"], psyRatingMin: 1,
+    skillSpecialty: { forbiddenlore: ["daemon"] },
+    targetWbMax: 3,
+    geneSeedChapter: ["V/destroyers"],
     sizeMax: 1, charMin: { s: 40 }, charBonusMin: { s: 5 },
     woundTier: ["heavy"],
     // В Ярости (wdbc-wyr3) — читает actor.system.inRage, значение из `when`
@@ -546,6 +549,8 @@ describe("общее требование к предикатам", () => {
     targetLacksSealedArmour: undefined,
     // Обут ли (Barefoot / Босоногий Ратлинга): false — «босиком».
     wearsFootwear: false,
+    // Свободная рука (Сияющий Глаз, справка «Снаряжение» С-1).
+    freeHand: true,
     // Терминаторская броня (dbc-10, Чемпион-Терминатор).
     wearsTerminatorArmour: true,
     // Сцена в невесомости/микро-гравитации (Пустота в Венах Сквата, wdbc-9tpng).
@@ -565,7 +570,12 @@ describe("общее требование к предикатам", () => {
     skitariiModulesOverLimit: true,
     underBalefulDirge: true,
     // Дар Одержимого в Проявлении (Варп-Зрение вытесняет Ослепление, живая проверка pr-584).
-    manifestedGift: "Варп-Зрение"
+    manifestedGift: "Варп-Зрение",
+    // Культуры Легионов (пачка 11): Белые Консулы, Пророки Пути.
+    targetHumanOrUnset: true,
+    targetIsHeretic: true,
+    // Венец Чувственности Насильников: метка «до конца своего следующего Хода».
+    untilTurnEnd: "crownOfSensation"
   };
 
   it("на пустом акторе каждый возвращает строго true или false", () => {
@@ -651,5 +661,37 @@ describe("rankAndFile", () => {
     expect(raf(actor({ rankAndFile: false }), {}, true)).toBe(false);
     expect(raf(actor({ rankAndFile: true }), {}, false)).toBe(false);
     expect(raf(actor({}), {}, false)).toBe(true);
+  });
+});
+
+describe("skillSpecialty", () => {
+  const p = PREDICATES.skillSpecialty;
+  const v = { forbiddenlore: ["daemon|демон", "warp|варп"], linguistics: ["true\\s*tongue"] };
+  it("группа и специализация совпали — да; другая специализация или группа — нет", () => {
+    expect(p({}, { group: "forbiddenLore", specialty: "Daemons" }, v)).toBe(true);
+    expect(p({}, { group: "forbiddenlore", specialty: "Варп" }, v)).toBe(true);
+    expect(p({}, { group: "forbiddenlore", specialty: "Xenos" }, v)).toBe(false);
+    expect(p({}, { group: "linguistics", specialty: "True Tongue" }, v)).toBe(true);
+    expect(p({}, { group: "scholasticlore", specialty: "Occult" }, v)).toBe(false);
+    expect(p({}, { skill: "charm" }, v)).toBe(false);
+  });
+});
+
+describe("targetWbMax (Величие — только на слабовольных)", () => {
+  const p = PREDICATES.targetWbMax;
+  const t = wb => ({ targetActor: { system: { characteristics: { wp: { bonus: wb } } } } });
+  it("W.b цели не выше порога — да; выше — нет; цели нет — да", () => {
+    expect(p({}, t(3), 3)).toBe(true);
+    expect(p({}, t(4), 3)).toBe(false);
+    expect(p({}, {}, 3)).toBe(true);
+  });
+});
+
+describe("freeHand (Сияющий Глаз, справка «Снаряжение» С-1)", () => {
+  // QA 01.12: handsOccupied возвращает сводку {used, free, …}, а не число — условие не срабатывало никогда.
+  it("пустые руки — рука свободна", () => {
+    const a = { items: [], system: {}, flags: {} };
+    expect(PREDICATES.freeHand(a, {}, true)).toBe(true);
+    expect(PREDICATES.freeHand(a, {}, false)).toBe(false);
   });
 });

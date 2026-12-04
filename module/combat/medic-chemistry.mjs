@@ -17,7 +17,8 @@ import { sideValue } from "./opposed-contest.mjs";
 import {
   MEDIC_STOCK_FLAG, PLACEBO_FLAG, ANTIVENOM_FLAG, PLACEBO_SCENE_FLAG, ANTIVENOM_SECONDS, SECONDS_PER_ROUND,
   hasCook, hasAntivenom, hasDeepDetox, hasPlacebo, medicStock, stockAdd, stockKey, cookBatch,
-  deepDetoxStunMinutes, groupSkillValue, CHYMISTRY_RE, placeboFlag, stockUpdateData, isChemSupply
+  deepDetoxStunMinutes, groupSkillValue, CHYMISTRY_RE, placeboFlag, placeboActive, stockUpdateData, isChemSupply,
+  ANTIVENOM_KNOWN_FLAG, knownPoisons, activePoisons
 } from "../rules/medic-chemistry.mjs";
 
 const NS = "warhammer-dbc";
@@ -68,8 +69,16 @@ function addictiveDrugNames(actor, target) {
   return [...names];
 }
 
-async function rollChem(actor, title, { label, base, mod = 0 }) {
-  const rm = collectTestMods(actor, { kind: "skill", char: "int" });
+/** Полудействие/полное действие кнопки (в бою). false — ОД не хватает. */
+async function payAction(actor, cost, what) {
+  const { canSpendActionPoints, spendActionPoints } = await import("./action-economy.mjs");
+  if (canSpendActionPoints(actor, cost, { physical: true }) && await spendActionPoints(actor, cost, { physical: true })) return true;
+  ui.notifications.warn(`⚠️ ${actor.name}: ${what} — ${cost === 1 ? "полудействие" : "полное действие"}, ОД не хватает.`);
+  return false;
+}
+
+async function rollChem(actor, title, { label, base, mod = 0, char = "int", skill = undefined }) {
+  const rm = collectTestMods(actor, { kind: "skill", char, ...(skill ? { skill } : {}) });
   const threshold = base + mod + rm.total;
   const roll = await new Roll("1d100").evaluate();
   const res = testOutcome(roll.total, threshold);
@@ -113,14 +122,24 @@ export async function giveCookMix(actor) {
 
 export async function makeAntivenom(actor) {
   if (!actor || !hasAntivenom(actor)) return ui.notifications.warn("⚠️ У актора нет Таланта Противоядие.");
-  const poisons = [...(actor.items ?? [])].filter(i => i.type === "drug" && i.system?.drugCategory === "poison");
-  const poison = await pick("Противоядие", "Против какого яда (образец на листе)?", poisons.map(p => ({ value: p.name, label: p.name })));
-  if (!poison) return ui.notifications.warn("⚠️ На листе нет образца яда. Против неизвестного яда нужен образец или обследование (Medicae(P)−20).");
+  const known = knownPoisons(actor);
+  const target = firstTarget(actor);
+  const unknown = activePoisons(target).filter(n => !known.includes(n));
+  const choice = await pick("Противоядие", "Против какого яда?", [
+    ...known.map(n => ({ value: `known:${n}`, label: n })),
+    ...unknown.map(n => ({ value: `exam:${n}`, label: `Обследовать ${target.name}: неизвестный яд (полное действие, Medicae(P)−20)` }))]);
+  if (!choice) return known.length || unknown.length ? null
+    : ui.notifications.warn("⚠️ Нет образца яда на листе, обследованного яда и отравленной цели (T).");
+  if (choice.startsWith("exam:")) return examinePoison(actor, target, choice.slice(5));
+  const poison = choice.slice(6);
   // Очко проверяется до списания Детокса: без Очка расходники не сгорают.
   if (!actorHasInfamyPoint(actor)) return ui.notifications.warn("Нет Очка Бесчестия — Противоядие не активирован.");
   // Детокс сверяется до траты Очка, списывается после: закрытое окно оплаты его не сжигает.
   if ((Number(findItem(actor, DETOX_RE)?.system?.quantity) || 0) < 3) return ui.notifications.warn("⚠️ Не хватает: Детокс ×3.");
+  const { canSpendActionPoints } = await import("./action-economy.mjs");
+  if (!canSpendActionPoints(actor, 1, { physical: true })) return ui.notifications.warn(`⚠️ ${actor.name}: Противоядие — полудействие, ОД не хватает.`);
   if (!(await spendInfamyPoint(actor, "Противоядие"))) return;
+  if (!(await payAction(actor, 1, "Противоядие"))) return;
   if (!(await spendDoses(actor, [{ re: DETOX_RE, qty: 3, label: "Детокс" }]))) return;
   const sk = groupSkillValue(actor, "scholasticLore", CHYMISTRY_RE);
   const r = await rollChem(actor, "Противоядие", { label: "Scholastic Lore (Chymistry)", base: sk.value });
@@ -131,6 +150,20 @@ export async function makeAntivenom(actor) {
     outcome: r.success
       ? outcomeHtml(true, `Успех — ${r.deg} ${_degWord(r.deg)}: ${r.deg} доз(ы) противоядия. Кнопка «Ввести противоядие» гасит яд у цели и даёт иммунитет на 24 часа.`)
       : outcomeHtml(false, `Провал — ${r.deg} ${_degWord(r.deg)}. Детокс и Очко потрачены впустую.`)
+  }, { rolls: [r.roll] });
+}
+
+/** Обследовать отравленного: полное действие, Medicae(P)−20; успех — яд известен (кнопка «Противоядие» его предложит). */
+async function examinePoison(actor, target, poison) {
+  if (!(await payAction(actor, 2, "Обследование"))) return;
+  const r = await rollChem(actor, "Обследование", { label: "Medicae(P)", base: sideValue(actor, { skill: "medicae", char: "per" }), mod: -20, char: "per", skill: "medicae" });
+  if (r.success) await actor.setFlag(NS, ANTIVENOM_KNOWN_FLAG, [...new Set([...(actor.getFlag(NS, ANTIVENOM_KNOWN_FLAG) ?? []), poison])]);
+  await postTestCard(actor, {
+    icon: "🔬", title: `Обследование отравленного: ${esc(target.name)} — ${esc(actor.name)}`,
+    threshold: r.line,
+    outcome: r.success
+      ? outcomeHtml(true, `Успех — ${r.deg} ${_degWord(r.deg)}: яд «${esc(poison)}» известен, противоядие — той же кнопкой.`)
+      : outcomeHtml(false, `Провал — ${r.deg} ${_degWord(r.deg)}: яд не опознан.`)
   }, { rolls: [r.roll] });
 }
 
@@ -199,6 +232,7 @@ export async function usePlacebo(actor) {
   if (used.key === sceneKey && (used.targets ?? []).includes(target.uuid)) {
     return ui.notifications.warn(`⚠️ Плацебо на ${target.name} уже применено в этой сцене/бою.`);
   }
+  if (!(await payAction(actor, 1, "Плацебо"))) return;
   // Комбинированный тест: один бросок против обоих Порогов, Успехи — по худшему (стр. 25).
   // Книга: Deceive(I)+0 и Medicae(I)−10 — Обман от Интеллекта, не от Товарищества.
   const dec = sideValue(actor, { skill: "deceive", char: "int" });
@@ -218,9 +252,16 @@ export async function usePlacebo(actor) {
     icon: "💊", title: `Плацебо → ${esc(target.name)}`,
     threshold: `<div class="roll-threshold">Комбинированный тест: Deceive(I) ${tD} и Medicae−10 ${tM}, бросок <b>${roll.total}</b></div>`,
     outcome: success
-      ? outcomeHtml(true, `Успех — ${deg} ${_degWord(deg)}: ${esc(target.name)} не получает штрафа Усталости ${deg} Раунд(ов). Иммунитет к урону в Характеристики и уже полученным Критическим эффектам — за столом.`)
+      ? outcomeHtml(true, `Успех — ${deg} ${_degWord(deg)}: ${esc(target.name)} ${deg} Раунд(ов) без штрафа Усталости, урона в Характеристики и штрафов уже полученных Критических Эффектов.`)
       : outcomeHtml(false, `Провал — ${deg} ${_degWord(deg)}.`)
   }, { rolls: [roll] });
+}
+
+/** Вышедшее Плацебо снять с листа: запись флага пересчитывает Характеристики и штрафы (смена Раунда, часы, конец боя). */
+export async function placeboSweep(actor, { combat = game.combat ?? null, now = game.time?.worldTime ?? 0 } = {}) {
+  if (!actor?.flags?.[NS]?.[PLACEBO_FLAG] || placeboActive(actor, { now, combat })) return false;
+  await actor.unsetFlag(NS, PLACEBO_FLAG);
+  return true;
 }
 
 // ── ГМ-сторона записи ───────────────────────────────────────────────────────

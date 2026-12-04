@@ -53,3 +53,17 @@ describe("Черта (X): рейтинг 2 → 4", () => {
     expect(upd.systemEffects.fearRating).toBe(4);
   });
 });
+
+// Замечание QA к 597-r5 (30.11): «рейтинг (X) у Unnatural не влияет на эффект
+// (+1 при X=4)». Смена рейтинга на листе двигает и бонус Unnatural — замечание
+// снято: Черту тогда создали через API сразу с рейтингом 4, мимо хука смены.
+describe("Unnatural Strength (X): рейтинг 1 → 4", () => {
+  it("бонус S.b +4, а не +1 шаблона", () => {
+    const un = byName(traits(), /^Unnatural Strength /);
+    expect(un.system.rating).toBe(1);
+    const upd = traitRescaleUpdates(un, 1, 4);
+    const ch = upd.effectUpdates[0]["system.changes"].find(c => /s\.bonusFx/.test(c.key));
+    expect(ch.value).toBe(4);
+    expect(upd.systemEffects.charBonusValue).toBe(4);
+  }, PACK_SCAN_TIMEOUT);
+});

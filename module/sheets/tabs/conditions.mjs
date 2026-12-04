@@ -15,7 +15,9 @@ import { isMirroredCondition, mirrorClearPatch, isMirrorClearable }
 import { isItemActive } from "../../apps/effects.mjs";
 import { rollIcon } from "../../constants/roll-icons.mjs";
 import { hasRuleFlag } from "../../rules/flags.mjs";
-import { effectiveFatigue, gangreneFatigueExtra } from "../../rules/situational.mjs";
+import { effectiveFatigue, lockedFatigueExtra, FATIGUE_IMMUNE_CAPABILITY } from "../../rules/situational.mjs";
+import { faintHeldByLock, lockFatigueFields, releaseFatigueLockFields, storedFatigueLocks,
+  fatigueLockSummary, diseaseFatigueRules, FATIGUE_LOCK_LABELS } from "../../rules/fatigue-locks.mjs";
 import { fatigueFaintThreshold } from "../../rules/resilience-talents.mjs";
 import { raceMatches } from "../../rules/race.mjs";
 import { LIMB_LOSS_KEYS, BODY_SIDES, lostCount, lostCountFields, lostSideFields } from "../../rules/limb-loss.mjs";
@@ -70,29 +72,60 @@ export function isFatigueFaint(actor) {
  *   min(действующая−1, порог−1), даже если её перекинуло за порог (Вой Ужаса
  *   до 9 при пороге 6 раньше требовал четырёх нажатий −1).
  *
+ * - Замок Усталости (core-11, rules/fatigue-locks.mjs): надбавка поверх
+ *   хранимой, её снять нельзя; `lock: {key, add}` растит замок источника
+ *   (жажда, жара…). Обморок, который держит жара/холод, сам не проходит —
+ *   «не может прийти в себя, пока не покинет жару».
+ *
  * @returns {{fields: object, before: number, value: number, effective: number,
- *   threshold: number, tb: number, fainted: {minutes:number}|null, woke: boolean, blocked: boolean}}
+ *   threshold: number, tb: number, fainted: {minutes:number}|null, woke: boolean, blocked: boolean,
+ *   locked: number}}
  */
-export function fatigueChangeFields(actor, next, { wake = false } = {}) {
+export function fatigueChangeFields(actor, next, { wake = false, lock = null } = {}) {
   const { tb, threshold } = fatigueThreshold(actor);
   const before = Math.max(0, Number(actor?.system?.fatigue?.value) || 0);
-  const extra = gangreneFatigueExtra(actor);
+  let extra = lockedFatigueExtra(actor);
   let value = Math.max(0, Math.round(Number(next) || 0));
   let blocked = false;
-  if (value > before && hasRuleFlag(actor, "sarcophagus.immuneBleedingFatigue")) {
+  // Экстатическое Забвение (стр. 345) и подобное: «не получает Усталость» — fatigue.immune.
+  const immune = hasRuleFlag(actor, "sarcophagus.immuneBleedingFatigue") || hasRuleFlag(actor, FATIGUE_IMMUNE_CAPABILITY);
+  if (value > before && immune) {
     value = before;
     blocked = true;
   }
+  const lockFields = {};
+  let locked = 0;
+  if (lock?.key && Number(lock.add) > 0) {
+    if (immune) blocked = true;
+    else {
+      locked = Math.round(Number(lock.add));
+      Object.assign(lockFields, lockFatigueFields(actor, lock.key, locked));
+      extra += locked;
+    }
+  }
   const faint = isFatigueFaint(actor);
-  if (wake && faint && threshold > 0) value = Math.max(0, Math.min(value, threshold - 1 - extra));
+  const held = faint && faintHeldByLock(actor);
+  if (wake && faint && !held && threshold > 0) value = Math.max(0, Math.min(value, threshold - 1 - extra));
+  // Болезни (core-11 п.2, rules/fatigue-locks.mjs::diseaseFatigueRules):
+  // «не может снимать Усталость любым способом» (Вздох Смерти) и «не может
+  // никак снять последний уровень Усталости» (Гниль Нургла и родня).
+  const dz = diseaseFatigueRules(actor);
+  let diseaseHeld = "";
+  if (value < before && dz.noRemoval) { value = before; diseaseHeld = dz.source; }
+  else if (value < before && dz.keepLast && value < 1) { value = Math.min(before, 1); diseaseHeld = dz.source; }
   const effective = value + extra;
 
-  const fields = { "system.fatigue.value": value, "system.fatigue.max": threshold };
-  const result = { fields, before, value, effective, threshold, tb, fainted: null, woke: false, blocked };
+  const fields = { "system.fatigue.value": value, "system.fatigue.max": threshold, ...lockFields };
+  const result = { fields, before, value, effective, threshold, tb, fainted: null, woke: false, blocked, locked,
+    diseaseHeld, deathInstead: false };
   if (threshold > 0 && effective >= threshold) {
     // Уже без сознания (от Усталости или от чего-то ещё) — второй раз не
     // «теряет сознание», таймер не продлевается.
-    if (!faint && !actor.system?.conditions?.unconscious) {
+    // Вздох Смерти: «Если больной теряет сознание от Усталости… он вместо
+    // этого умирает» — смерть констатирует announceFatigueChange.
+    if (!faint && !actor.system?.conditions?.unconscious && dz.faintIsDeath) {
+      result.deathInstead = true;
+    } else if (!faint && !actor.system?.conditions?.unconscious) {
       const apply = conditionApplyFields("unconscious", null, actor);
       // Иммунитет к Без сознания (запись Конструктора) — обморока нет вовсе.
       if (Object.keys(apply).length) {
@@ -101,16 +134,77 @@ export function fatigueChangeFields(actor, next, { wake = false } = {}) {
         result.fainted = { minutes };
       }
     }
-  } else if (faint) {
+  } else if (faint && !held) {
     Object.assign(fields, conditionRemoveFields("unconscious"));
     result.woke = true;
   }
   return result;
 }
 
+/**
+ * Неснимаемая Усталость от источника (core-11): +n к замку источника с тем же
+ * порогом обморока, что у обычной. Саркофаг Дредноута отбрасывает и её.
+ * @param {string} key источник — thirst|hunger|sleep|heat|cold
+ * @returns {Promise<object|null>} итог fatigueChangeFields; null — ничего не изменилось
+ */
+export async function addLockedFatigue(actor, key, n = 1) {
+  const value = Math.max(0, Number(actor?.system?.fatigue?.value) || 0);
+  const res = fatigueChangeFields(actor, value, { lock: { key, add: n } });
+  if (!res.locked && !res.fainted) return null;
+  await actor.update(res.fields);
+  await announceFatigueChange(actor, res);
+  return res;
+}
+
+/**
+ * Источник кончился (напился, наелся, выспался, ушёл из жары, отогрелся):
+ * замок переходит в обычную Усталость, запертый урон в Характеристики снова
+ * восстанавливается. Тихо — без карточки (её пишет вызывающий, если нужно).
+ * @returns {Promise<number>} сколько Усталости стало снимаемой
+ */
+export async function releaseFatigueLock(actor, key) {
+  if (!actor) return 0;
+  const { patch, released } = releaseFatigueLockFields(actor, key, worldNow());
+  if (!Object.keys(patch).length) return 0;
+  await actor.update(patch);
+  return released;
+}
+
+/** «Гангрена 1, жажда 1» — что держит неснимаемую Усталость. */
+export function lockedFatigueNote(actor) {
+  return fatigueLockSummary(actor);
+}
+
+/** Есть ли у актора хранимый замок этого источника. */
+export function hasFatigueLock(actor, key) {
+  return (storedFatigueLocks(actor)[key] || 0) > 0;
+}
+
+export { FATIGUE_LOCK_LABELS };
+
 /** Карточка/уведомление по итогу fatigueChangeFields — звать ПОСЛЕ actor.update. */
 export async function announceFatigueChange(actor, res) {
   if (!res) return;
+  if (res.deathInstead) {
+    // Импорт на месте: condition-death.mjs сам импортирует этот файл.
+    const { killByCondition } = await import("../../combat/condition-death.mjs");
+    const died = await killByCondition(actor, "disease");
+    // Защита от смерти (Божественная Защита и т.п.) — тогда обычный обморок.
+    if (!died && !actor.getFlag?.("warhammer-dbc", "deceased")) {
+      const apply = conditionApplyFields("unconscious", null, actor);
+      if (Object.keys(apply).length) await actor.update({ ...apply,
+        "system.conditions.fatigueFaintWakeAt": worldNow() + fatigueFaintMinutes(res.tb) * 60 });
+      return;
+    }
+    if (died) await ChatMessage.create(ChatMessage.applyRollMode({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="wh-roll-result">
+        <div class="roll-header">${rollIcon("skull","#ff6b6b")}${esc(actor.name)} — Вздох Смерти</div>
+        <div class="roll-outcome"><span class="roll-failure">Усталость ${res.effective} ≥ порог ${res.threshold}: вместо потери сознания — смерть.</span></div>
+      </div>`
+    }, game.settings.get("core", "rollMode")));
+    return;
+  }
   if (res.fainted) {
     const { minutes } = res.fainted;
     // Уведомление о состоянии, а не карточка теста (ни броска, ни Порога) —
@@ -175,7 +269,17 @@ export async function setFatigue(actor, next, { wake = false } = {}) {
 // `reader:` в constants/capabilities.mjs) не трогать.
 export { fatiguePenalty, marchPenalty } from "../../rules/situational.mjs";
 
-export async function addFatigue(actor, amount = 1, { slow = false } = {}) {
+/**
+ * external — Усталость пришла не от собственных действий (Крит, Горение,
+ * Удушение, свойство оружия, операция): Существо из Кошмаров к ней
+ * невосприимчиво («Иммунитет к Усталости (кроме от своих действий)», core-12-m п.9).
+ */
+export async function addFatigue(actor, amount = 1, { slow = false, external = false } = {}) {
+  if (external && actor?.items) {
+    const { hasStuffOfNightmares } = await import("../../rules/stuff-of-nightmares.mjs");
+    const { isItemActive } = await import("../../apps/effects.mjs");
+    if (hasStuffOfNightmares(actor, isItemActive)) return null;
+  }
   // Саркофаг Дредноута (стр. 57): иммунитет к Усталости — не отсрочка порога
   // (как grace выше) и не смягчение штрафа (как feelsNoPain в fatiguePenalty),
   // а полный запрет её накопления: тело пилота в саркофаге физически не
@@ -184,6 +288,10 @@ export async function addFatigue(actor, amount = 1, { slow = false } = {}) {
   const current = Math.max(0, Number(actor.system?.fatigue?.value) || 0);
   const res = await setFatigue(actor, current + amount);
   if (!res) return null;
+  // Вздох Смерти: «Каждый раз, когда больной получает Усталость, он испускает психическую волну».
+  if (res.value > current && actor.items?.some?.(i => i.type === "disease" && Number(i.system?.fatigueWave?.radius) > 0)) {
+    await (await import("../../combat/disease-course.mjs")).diseaseFatigueWave(actor);
+  }
 
   // Форсированный марш (стр. 29): Усталость от него восстанавливается
   // вдвое медленнее — считаем отдельно, сколько очков текущей Усталости
@@ -249,7 +357,7 @@ export function sleepHours(actor) {
 const REST_WINDOW_DRIFT = 5 * 60;
 let restWindow = null;   // {hours, end, actors: Set}
 
-async function advanceRestClock(hours, actor) {
+export async function advanceRestClock(hours, actor) {
   const time = globalThis.game?.time;
   if (globalThis.game?.user?.isGM && typeof time?.advance === "function") {
     const key = actor?.uuid ?? actor;
@@ -287,8 +395,8 @@ export async function fatiguePeriodRest(actor) {
     return;
   }
   if (current <= 0) {
-    ui.notifications.info(gangreneFatigueExtra(actor)
-      ? `${actor.name}: снимать нечего — осталась только Усталость Гангрены, она держится до излечения.`
+    ui.notifications.info(lockedFatigueExtra(actor)
+      ? `${actor.name}: снимать нечего — осталась только неснимаемая Усталость (${lockedFatigueNote(actor)}), она держится, пока не кончится её причина.`
       : `${actor.name}: Усталость и так 0.`);
     return;
   }
@@ -331,45 +439,75 @@ export async function fatiguePeriodRest(actor) {
     content: `<div class="wh-roll-result">
       <div class="roll-header">${rollIcon("spark","#4dffa6")}${esc(actor.name)} — Час отдыха</div>
       <div class="roll-outcome">
-        <span class="roll-success">Снята Усталость. Осталось: <b>${res?.effective ?? Math.max(0, current - 1)}</b></span>
+        ${(res && Number(res.value) >= current)
+          // Ничего не снялось (Вздох Смерти и прочие «Усталость не снимается», QA прогон 27).
+          ? `<span class="roll-threshold">Усталость не снята — её держит болезнь или иная причина. Осталось: <b>${res?.effective ?? current}</b></span>`
+          : `<span class="roll-success">Снята Усталость. Осталось: <b>${res?.effective ?? Math.max(0, current - 1)}</b></span>`}
       </div>
       <div class="roll-threshold" style="font-size:0.85em;">${clockLine}</div>
     </div>`
   }, rollMode));
 }
 
-export async function fatigueSleep(actor) {
+/**
+ * Сон: снимает Усталость и будит. `full: false` — сон 6–7 ч (у Астартес 2 ч,
+ * core-11, «Недосыпание»): Усталость снимается так же, но урон в W от
+ * недосыпания остаётся запертым до полноценных 8 ч, а тест при пробуждении
+ * делает combat/vital-hazards.mjs::sleepWithHours.
+ * Любой такой сон закрывает потребность «Сон» (стадия 0, метка времени) —
+ * отметка ставится ДО сдвига Календаря, иначе часы посчитали бы проспанные
+ * часы бессонными.
+ * @param {{hours?: number, full?: boolean, quiet?: boolean}} [opts]
+ */
+export async function fatigueSleep(actor, { hours: sleptHours = null, full = true, quiet = false } = {}) {
   const current = actor.system.fatigue?.value ?? 0;
   const { threshold } = fatigueThreshold(actor);
-  const hours = sleepHours(actor);
+  const hours = Number(sleptHours) > 0 ? Number(sleptHours) : sleepHours(actor);
   // Жёсткая броня: последний уровень Усталости сон не снимает.
-  const hardKeeps = current > 0 && wearsHardArmour(actor) ? 1 : 0;
+  // Болезни (ревью core-11, В1): «не может снимать Усталость любым способом»
+  // (Вздох Смерти) и «не может никак снять последний уровень» (Гниль Нургла).
+  const dz = diseaseFatigueRules(actor);
+  const hardKeeps = dz.noRemoval ? current
+    : (current > 0 && (wearsHardArmour(actor) || dz.keepLast) ? 1 : 0);
 
   // Без сознания снимается любое (не только обморок от Усталости) — как и
   // было: проспав полноценный сон, персонаж просыпается. conditionRemoveFields
   // гасит и таймер обморока — updateWorldTime от сдвига ниже его не найдёт.
+  // Кроме обморока, который держит жара/холод (core-11): «не может прийти в
+  // себя, пока не покинет жару».
+  // Замок недосыпания (core-11) сон снимает целиком — выспался.
+  // Урон в W от недосыпания (замок sleepW) лечится только полноценным сном.
+  const sleepLock = releaseFatigueLockFields(actor, full ? ["sleep", "sleepW"] : ["sleep"], worldNow()).patch;
+  delete sleepLock["system.fatigue.value"];
+  const vitals = actor.system?.vitals ? { "system.vitals.sleep": 0, "system.vitals.lastSlept": worldNow() } : {};
   await actor.update({
     "system.fatigue.value": hardKeeps,
     "system.fatigue.max": threshold,
-    ...conditionRemoveFields("unconscious")
+    ...sleepLock,
+    ...vitals,
+    ...(faintHeldByLock(actor) ? {} : conditionRemoveFields("unconscious"))
   });
   if (actor.getFlag?.("warhammer-dbc", "slowFatigue")) await actor.unsetFlag?.("warhammer-dbc", "slowFatigue");
   if (actor.getFlag?.("warhammer-dbc", "slowFatigueParity")) await actor.unsetFlag?.("warhammer-dbc", "slowFatigueParity");
   const clockLine = await advanceRestClock(hours, actor);
+  if (quiet) return { current, hardKeeps, clockLine };
 
   const rollMode = game.settings.get("core", "rollMode");
-  const gangreneNote = gangreneFatigueExtra(actor)
-    ? `<div class="roll-threshold" style="font-size:0.85em;">Осталась 1 Усталость Гангрены — не снимается до излечения.</div>`
+  const lockedLeft = lockedFatigueExtra(actor);
+  const gangreneNote = lockedLeft
+    ? `<div class="roll-threshold" style="font-size:0.85em;">Осталась неснимаемая Усталость: ${esc(lockedFatigueNote(actor))} — держится, пока не кончится её причина.</div>`
     : "";
   // Уведомление о состоянии, а не карточка теста (ни броска, ни Порога) —
   // на общий сборщик helpers/test-card.mjs не переводится (wdbc-kuun).
   await ChatMessage.create(ChatMessage.applyRollMode({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="wh-roll-result">
-      <div class="roll-header">${rollIcon("spark","#4dffa6")}${esc(actor.name)} — Полноценный сон (${hours} ч.)</div>
+      <div class="roll-header">${rollIcon("spark","#4dffa6")}${esc(actor.name)} — ${full ? "Полноценный сон" : "Короткий сон"} (${hours} ч.)</div>
       <div class="roll-outcome">
-        <span class="roll-success">${hardKeeps
-          ? `Усталость снята до 1 (было: <b>${current}</b>): в Жёсткой броне последний уровень не снимается.`
+        <span class="roll-success">${dz.noRemoval
+          ? `Усталость не снимается (${esc(dz.source)}): осталась <b>${current}</b>.`
+          : hardKeeps
+          ? `Усталость снята до 1 (было: <b>${current}</b>): ${dz.keepLast ? `${esc(dz.source)} — последний уровень не снимается` : "в Жёсткой броне последний уровень не снимается"}.`
           : `Вся Усталость снята (было: <b>${current}</b>).`}</span>
       </div>
       ${gangreneNote}
@@ -427,15 +565,21 @@ export function roundOwnTurnMarkFields(actor, key) {
  * ни накладывали, потому что все пути идут через эту функцию (wdbc-fejd).
  * Без актора иммунитет не спрашивается: вызов без владельца бывает только там,
  * где патч собирают «в воздухе» (предпросмотр, тест) — не молча гасить.
+ *
+ * `ignoreImmunityFrom` — предметы, чей иммунитет это наложение не замечает:
+ * оружие-обходчик Daemonic (Sanctified/Force/Warp) «игнорирует иммунитеты от
+ * этого Трейта» (rules/daemonic-bypass.mjs::isDaemonicTrait), прочие иммунитеты
+ * цели (Machine и т.п.) действуют как обычно.
  */
-export function conditionApplyFields(key, level = null, actor = null) {
+export function conditionApplyFields(key, level = null, actor = null, { ignoreImmunityFrom = null } = {}) {
   const def = CONDITIONS_DEF[key];
   if (!def || key === "fatigued") return {};
   // МЕТКА (wdbc-5uae) не хранится своим флагом, а зеркалит чужой источник:
   // запись сюда затрут производные данные на первом же пересчёте. Метку ставит
   // её собственное действие («объявить Бег», «войти в Ярость»), не эта функция.
   if (isMirroredCondition(key)) return {};
-  if (actor && isImmuneToCondition(actor, key, isItemActive)) return {};
+  const immunityActive = ignoreImmunityFrom ? i => !ignoreImmunityFrom(i) && isItemActive(i) : isItemActive;
+  if (actor && isImmuneToCondition(actor, key, immunityActive)) return {};
   // Потеря конечности (wdbc-x1nz.2.100) хранится по сторонам: число
   // переводится в стороны (новые — на первые целые), флаг/счётчик производные.
   if (LIMB_LOSS_KEYS.includes(key)) {
@@ -702,6 +846,15 @@ export function activateConditionsListeners(root, actor) {
     await removeCondition(actor, ev.currentTarget.dataset.condition);
   });
 
+  // «Последствия критов» (core-14): ✕ — снять один штраф (ГМ).
+  on(root, ".crit-penalty-remove", "click", async ev => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const critId = ev.currentTarget.dataset.critId;   // до await: потом currentTarget = null (QA 29.11)
+    const { removeCritPenalty } = await import("../../combat/crit-penalties.mjs");
+    await removeCritPenalty(actor, critId);
+  });
+
   on(root, ".condition-level-input", "change", async ev => {
     ev.stopPropagation();
     await setConditionLevel(actor, ev.currentTarget.dataset.condition, ev.currentTarget.value);
@@ -729,6 +882,31 @@ export function activateConditionsListeners(root, actor) {
   });
   on(root, ".fatigue-sleep-btn", "click", async ev => {
     ev.preventDefault();
-    await fatigueSleep(actor);
+    // Окно «сколько часов спал» (core-11, макет maket-core11 п.1 — одобрен
+    // Сергеем 28.11): полный сон, 6–7 ч, меньше 6 ч — combat/vital-hazards.mjs.
+    const hours = await askSleepHours(actor);
+    if (hours == null) return;
+    const { sleepWithHours } = await import("../../combat/vital-hazards.mjs");
+    await sleepWithHours(actor, hours);
   });
+}
+
+/** Окно выбора часов сна; null — закрыли. По умолчанию — полный сон. */
+export async function askSleepHours(actor) {
+  const full = sleepHours(actor);
+  const opts = Array.from({ length: 12 }, (_, i) => i + 1)
+    .map(h => `<option value="${h}" ${h === full ? "selected" : ""}>${h} ч</option>`).join("");
+  const res = await foundry.applications.api.DialogV2.wait({
+    window: { title: `Сон — ${actor.name}` },
+    classes: ["wh-attack-dialog", "warhammer-dbc"],
+    position: { width: 420 },
+    content: `<div class="wh-wizard-form" style="padding:6px;">
+      <div class="atk-dlg-row"><label>Сколько спал:</label><select id="sleep-hours">${opts}</select></div>
+      <div class="atk-range-info" style="font-size:0.82em;font-style:italic;">8 ч — полный сон (космодесантнику 3 ч). 6–7 ч — тест T+0 при пробуждении. Меньше 6 ч — Усталость не снимается.</div>
+    </div>`,
+    buttons: [{ action: "sleep", label: "Поспать", default: true,
+      callback: (event, button) => Number(button.form.querySelector("#sleep-hours")?.value) || full }],
+    rejectClose: false
+  });
+  return typeof res === "number" ? res : null;
 }

@@ -15,6 +15,7 @@ import { conditionRemoveFields, fatigueChangeFields, announceFatigueChange } fro
 import { tempInfamyInfo, tempInfamyAmount, spendTempInfamy } from "../rules/temp-infamy.mjs";
 import { chaosPatronMeta } from "../constants/chaos-patron.mjs";
 import { inPariahVoid } from "../rules/null-zones.mjs";
+import { cruelSunBlocksFate } from "../rules/cruel-sun.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { infamyBoostNotes } from "../rules/infamy-fail-success.mjs";
 import { focusedWrathBarNote } from "../rules/focused-wrath.mjs";
@@ -156,6 +157,11 @@ export async function spendFromInfamyPool(actor, amount, poolFullPath, { forced 
   // прерывает действие. forced — принудительная потеря (штраф), не трата.
   if (!forced && inPariahVoid(actor)) {
     ui.notifications?.warn("В Пустоте Парии нельзя тратить Очки Бесчестия/Судьбы.");
+    return null;
+  }
+  // Жестокое Солнце (core стр. 243): верящие в Императора, видящие его, «не могут использовать Очки Судьбы».
+  if (!forced && cruelSunBlocksFate(actor)) {
+    ui.notifications?.warn(`${actor.name}: под Жестоким Солнцем нельзя тратить Очки Судьбы.`);
     return null;
   }
   amount = Math.max(0, Number(amount) || 0);
@@ -344,6 +350,15 @@ export async function spendInfamy(actor, key, { godKey, ipFullPath, ipMax, meta,
   if (!free && ip < 1 && tempInfamyAmount(actor) < 1 && !infamyResourceAvailable(actor, { corThreshold: threshold, test }))
     return ui.notifications.warn("Нет Очков Бесчестия. Восстановите их в конце сессии.");
 
+  // Скорость (core-10 п.4) — только в бою: вне его Инициативу ставить некуда, Очко не тратим.
+  if (key === "speed" && !game.combat?.combatants?.find?.(c => c.actor === actor || c.actor?.uuid === actor.uuid))
+    return ui.notifications.warn("«Скорость»: персонажа нет в текущем бою — Инициативу менять некуда.");
+  // Деревенант (rules/ammo-hit.mjs): «даже тратой Очков Бесчестия или Судьбы» — Исцеление не продаётся, Очко цело.
+  if (key === "heal") {
+    const { NO_HEAL_FLAG, markActive } = await import("../rules/ammo-hit.mjs");
+    if (markActive(actor.getFlag?.("warhammer-dbc", NO_HEAL_FLAG), { combatId: game.combat?.started ? game.combat.id : null, round: game.combat?.round ?? 0, worldTime: game.time?.worldTime ?? 0 }))
+      return ui.notifications.warn(`${actor.name}: Деревенант — Раны не восстанавливаются, «Исцеление» сейчас невозможно.`);
+  }
   const spend = free
     ? { tempSpent: 0, poolSpent: 0, poolValue: ip, tempSource: "", tempRestriction: "" }
     : await spendFromInfamyPool(actor, 1, ipFullPath, { corThreshold: threshold, test });
@@ -380,9 +395,26 @@ export async function spendInfamy(actor, key, { godKey, ipFullPath, ipMax, meta,
     else { const r = await new Roll(dice).evaluate(); rolls.push(r); healed = r.total + base; }
     if (patron.healPenalty) healed = Math.max(1, healed - patron.healPenalty);
     const val = Number(s.wounds?.value) || 0, wmax = Number(s.wounds?.max) || 0;
-    upd["system.wounds.value"] = Math.min(wmax, val + healed);
-    if (clearNeg) upd["system.wounds.critical"] = 0;
+    // Неумирающий при умирании (core-12-m п.9): «тратит Очки Бесчестия на лечение,
+    // игнорируя правило „лечение из отрицательных Ран поднимает их только до 0“» —
+    // лечение идёт сперва в Отрицательные Раны, как у обычного лечения.
+    const undyingDying = !!actor.getFlag?.("warhammer-dbc", "undyingDying");
+    if (undyingDying && !clearNeg) {
+      const { computeWoundHealing } = await import("../sheets/tabs/wounds.mjs");
+      Object.assign(upd, computeWoundHealing(s, healed));
+    } else {
+      upd["system.wounds.value"] = Math.min(wmax, val + healed);
+      if (clearNeg) upd["system.wounds.critical"] = 0;
+    }
     lines.push(`Исцеление: восстановлено <b>${healed}</b> Ран${clearNeg ? ", сняты Отрицательные Раны" : ""}.`);
+  } else if (key === "speed") {
+    // Скорость (Cor 60+, стр. 438, core-10 п.4): кубик Инициативы = 10.
+    const { applyInfamySpeed } = await import("../combat/infamy-speed-awaken.mjs");
+    lines.push(await applyInfamySpeed(actor));
+  } else if (key === "awaken") {
+    // Пробуждение (Cor 60+): метка, снимает «без сознания» в начале следующего Хода.
+    const { applyInfamyAwaken } = await import("../combat/infamy-speed-awaken.mjs");
+    lines.push(await applyInfamyAwaken(actor));
   } else if (key === "recover") {
     for (const k of ["stunned", "dazed", "shocked"]) Object.assign(upd, conditionRemoveFields(k));
     lines.push("Приход в себя: снято Оглушение / Ступор / Шок.");

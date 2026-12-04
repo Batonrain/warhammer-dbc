@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Массивный ранец для реактивного полёта. Варианты: Mars Mk7 / Seraphim / Type 12; Raptor; Phaeton (R3); Alatus (R3).",
-    "notes": "Не смоделировано целиком: Трейт Flyer(12), условный полёт — не тестовый модификатор.",
+    "notes": "Надет — Трейт Flyer (12). Нельзя висеть; Реакция — безопасная посадка; полёт не по прямой дальше Полного Движения — Operate (Aeronautica)+0 — за столом.",
     "quantity": 1,
     "weight": 25,
     "availability": 2,
@@ -38,7 +38,29 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "c2RhAUzRfpgrp",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "c2RhAUzRfpt0",
+              "group": null,
+              "label": "",
+              "kind": "trait",
+              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.6PG9FuSMS13O6Ou8",
+              "sourceName": "Flyer / Летун (X)",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+              "rating": "12",
+              "sourceHasRating": true
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

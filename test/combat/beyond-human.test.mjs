@@ -64,9 +64,14 @@ describe("За Гранью Человека: данные карточки пе
     expect(data).toMatchObject({ charKey: "ws", firstRv: 40, threshold: 50, own: true, temp: true, tempSource: "Глас Божий" });
   });
 
-  it("Очко Чемпиона: первый результат оставить можно, вернуть нечего", () => {
+  it("Очко Чемпиона: своего не возвращаем, данные помнят Чемпиона и его временный запас", () => {
     const data = beyondHumanRerollData(fakeActor(), { charKey: "ws", firstRv: 40, threshold: 50, spend: null });
     expect(data.own).toBe(false);
+    expect(data.championUuid).toBeUndefined();
+    const champ = { uuid: "Actor.champ", name: "Чемпион" };
+    const d2 = beyondHumanRerollData(fakeActor(), { charKey: "ws", firstRv: 40, threshold: 50, spend: null,
+      champion: champ, championSpend: { tempSpent: 1, tempSource: "Глас Божий" } });
+    expect(d2).toMatchObject({ own: false, championUuid: "Actor.champ", championName: "Чемпион", championTemp: true, championTempSource: "Глас Божий" });
   });
 
   it("данные читаются и из флага теста, и из опций атаки", () => {
@@ -117,7 +122,33 @@ describe("За Гранью Человека: оставить первый ре
     expect(actor.updates).toHaveLength(1);
   });
 
-  it("Очко Чемпиона: карточка гасится, а Очко у персонажа не растёт", async () => {
+  it("Очко Чемпиона (596-r13): возвращается Чемпиону своим клиентом, у персонажа не растёт", async () => {
+    const actor = fakeActor({ fate: 1 });
+    const champ = fakeActor({ fate: 0, fateMax: 3 });
+    champ.uuid = "Actor.champ"; champ.name = "Чемпион";
+    globalThis.fromUuid = async u => (u === "Actor.champ" ? champ : actor);
+    const message = fakeMessage({ [BEYOND_HUMAN_FLAG]: data({ own: false, championUuid: "Actor.champ", championName: "Чемпион" }) });
+    expect(await keepFirstResult(message)).toBe(true);
+    expect(actor.updates).toEqual([]);
+    expect(champ.updates).toEqual([{ "system.fate.value": 1 }]);
+    expect(message.flags[NS].beyondHumanChampRefund).toBe(true);
+    expect(captured.chat.at(-1)?.content ?? "").toContain("Очко возвращено Чемпиону");
+  });
+
+  it("Очко Чемпиона чужим клиентом — просьба ГМу по сокету, с id карточки", async () => {
+    const actor = fakeActor({ fate: 1 });
+    const champ = fakeActor({ fate: 0 });
+    champ.uuid = "Actor.champ"; champ.isOwner = false;
+    globalThis.fromUuid = async u => (u === "Actor.champ" ? champ : actor);
+    const sent = [];
+    game.socket = { emit: (_c, d) => sent.push(d) };
+    const message = fakeMessage({ [BEYOND_HUMAN_FLAG]: data({ own: false, championUuid: "Actor.champ" }) });
+    expect(await keepFirstResult(message)).toBe(true);
+    expect(champ.updates).toEqual([]);
+    expect(sent).toContainEqual(expect.objectContaining({ action: "inspiringPresenceRefund", messageId: message.id, championUuid: "Actor.champ" }));
+  });
+
+  it("старая карточка без данных Чемпиона: гасится, Очко никому не возвращается", async () => {
     const actor = fakeActor({ fate: 1 });
     globalThis.fromUuid = async () => actor;
     const message = fakeMessage({ [BEYOND_HUMAN_FLAG]: data({ own: false }) });
@@ -159,12 +190,20 @@ describe("стыковка: меню Очков и карточки (hooks.mjs)"
   it("переброс атаки несёт данные в опциях, старая метка сбрасывается", () => {
     const at = HOOKS.indexOf("const bhAtk");
     expect(at).toBeGreaterThan(0);
-    expect(HOOKS.slice(at, at + 900)).toMatch(/delete atkOpts\[BEYOND_HUMAN_FLAG\]/);
-    expect(HOOKS.slice(at, at + 900)).toMatch(/\[BEYOND_HUMAN_FLAG\]: bhAtk/);
+    expect(HOOKS.slice(at, at + 1100)).toMatch(/delete atkOpts\[BEYOND_HUMAN_FLAG\]/);
+    expect(HOOKS.slice(at, at + 1100)).toMatch(/\[BEYOND_HUMAN_FLAG\]: bhAtk/);
   });
 
   it("Очко Чемпиона не возвращается: spend для него — null", () => {
-    expect(HOOKS).toMatch(/spend: champion \? null : reroll1/g);
+    expect(HOOKS.match(/spend: champion \? null : reroll1/g)).toHaveLength(2);
+    expect(HOOKS.match(/champion, championSpend: champion \? reroll1 : null/g)).toHaveLength(2);
+  });
+
+  it("сокет возврата Очка Чемпиона подключён у ГМа (warhammer-dbc.mjs)", () => {
+    const MAIN = fs.readFileSync(path.join(ROOT, "warhammer-dbc.mjs"), "utf8");
+    const at = MAIN.indexOf(`data.action === "inspiringPresenceRefund"`);
+    expect(at).toBeGreaterThan(0);
+    expect(MAIN.slice(at, at + 500)).toMatch(/applyInspiringRefundRelay\(data, requester\)/);
   });
 
   it("кнопка «оставить первый» гаснет по отметке, что ставит обработчик", () => {

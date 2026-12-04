@@ -5,7 +5,7 @@
   "folder": "u6nFQBb3FL4iqbYZ",
   "system": {
     "description": "При пуске можно направить выхлоп вокруг себя: −1 Надёжность, на стрелке Smoke (1).",
-    "notes": "Не смоделировано: −1 Надёжность только при направленном выхлопе и Smoke(1) на самом стрелке при пуске — постоянный Unreliable штрафовал бы и обычный пуск.",
+    "notes": "Тормоз закрыт — кнопка ВКЛ/выкл на вкладке Бой. Закрыт: −1 Надёжность, при пуске на стрелке ставится зона Дыма Smoke (1).",
     "category": "ranged",
     "modGroup": "launcher",
     "requirement": "Ракетная Установка. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -23,14 +23,17 @@
       "clipMult": 1,
       "rofSemiMod": 0,
       "rofFullMod": 0,
-      "reliabilityMod": 0,
+      "reliabilityMod": -1,
       "balanceMod": 0,
       "weightPct": 0,
       "addProps": [],
-      "removeProps": []
+      "removeProps": [],
+      "smokeOnShooter": 1
     },
     "drukhari": false,
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 202)"
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 202)",
+    "activatable": true,
+    "active": false
   },
   "_id": "efZCYSGIppBydiI3",
   "effects": [],

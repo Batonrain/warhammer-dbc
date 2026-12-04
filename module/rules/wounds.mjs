@@ -89,7 +89,7 @@ export function woundLossUpdates(system, amount) {
  *   newWounds:number, newCritical:number, maxWounds:number, overflow:boolean, gotCritical:boolean,
  *   ablativeAbsorbed:number}>}
  */
-export async function applyWoundLoss(actor, amount) {
+export async function applyWoundLoss(actor, amount, { ablativeHeld = 0 } = {}) {
   const currentWounds   = Number(actor.system?.wounds?.value)    || 0;
   const currentCritical = Number(actor.system?.wounds?.critical) || 0;
   // effectiveMax (module/rules/character.mjs, wdbc-drn) — производный максимум
@@ -107,8 +107,10 @@ export async function applyWoundLoss(actor, amount) {
     };
   }
 
-  const { ablative: newAblative, absorbed: ablativeAbsorbed, remaining } =
-    ablativeAbsorb(actor.system?.wounds?.ablative, amount);
+  // ablativeHeld — аблатив, который от этого попадания не защищает (rules/psy-body.mjs).
+  const { ablative: poolLeft, absorbed: ablativeAbsorbed, remaining } =
+    ablativeAbsorb((Number(actor.system?.wounds?.ablative) || 0) - ablativeHeld, amount);
+  const newAblative = poolLeft + (Number(ablativeHeld) || 0);
   const { value: newWounds, critical: newCritical, overflow } =
     woundLossAfter(currentWounds, currentCritical, remaining);
 

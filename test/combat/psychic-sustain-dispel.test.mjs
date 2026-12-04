@@ -51,6 +51,14 @@ describe("Медитация — развеивается при Оглушен�
     expect(stunDropTriggered({ system: { conditions: { stunned: true } } })).toBe(true);
     expect(stunDropTriggered({ system: { conditions: { stupor: true } } })).toBe(false);
   });
+  it("Близнецы (стр. 433): Оглушение на 1 Раунд не срывает, на 2 или продлённое — срывает", () => {
+    const st = (stunned, stunnedRounds) => ({ system: { conditions: { stunned, stunnedRounds } } });
+    expect(stunDropTriggered({ system: { conditions: { stunned: true, stunnedRounds: 1 } } }, { actor: st(true, 1), twins: true })).toBe(false);
+    expect(stunDropTriggered({ system: { conditions: { stunned: true, stunnedRounds: 2 } } }, { actor: st(true, 2), twins: true })).toBe(true);
+    expect(stunDropTriggered({ system: { conditions: { stunnedRounds: 3 } } }, { actor: st(true, 3), twins: true })).toBe(true);
+    expect(stunDropTriggered({ system: { conditions: { stunnedRounds: 0 } } }, { actor: st(false, 0), twins: true })).toBe(false);
+    expect(stunDropTriggered({ system: { conditions: { stunned: true, stunnedRounds: 1 } } })).toBe(true);
+  });
   it("снимает только силы с меткой Медитации", async () => {
     const a = actor([power("Med", { meditation: true }), power("Plain")]);
     const names = await dropMeditationOnStun(a);

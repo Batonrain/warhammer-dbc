@@ -9,6 +9,7 @@
 // оркестратором — он бросает кубы и собирает карточку из этих чисел.
 
 import { JOINT_AIM_LOCATIONS } from "../rules/joint-hits.mjs";
+import { HEART_LOCATION } from "../rules/pact-traits.mjs";
 import { HIT_LOCATIONS }                          from "../constants/combat.mjs";
 import { resolveCharFormula }                     from "../helpers/utils.mjs";
 import { applyDamageDiceMods }                    from "./weapon-properties.mjs";
@@ -62,7 +63,9 @@ const ROF_LABELS = {
  *  стороны — правая, как у брони (damage.mjs::LOCATION_TO_ARMOR). */
 const AIM_LOCATIONS = {
   torso: "Торс", leg: "Нога", arm: "Рука", legL: "Л. Нога", armL: "Л. Рука",
-  head: "Голова", eye: "Глаз (Голова)", ...JOINT_AIM_LOCATIONS
+  head: "Голова", eye: "Глаз (Голова)",
+  // Лицо (−30) у цели в шлеме Open (пачка Г п.13): голова, но AP шлема Open не действует.
+  face: "Лицо (Голова)", heart: HEART_LOCATION, ...JOINT_AIM_LOCATIONS
 };
 
 /**
@@ -110,7 +113,7 @@ export function hitCount({ hit, isMelee, rofMode, deg, wp, sys = {}, isSwift = f
   if (wp.extraHits === "storm")                          count *= (wp.stormRating || 2);
   // Спаренное: +1 — только когда оба броска залпа успешны (wp.twinBothHit, combat/attack.mjs);
   // пути без залпа (не задано) — как раньше.
-  else if (wp.extraHits === "twinLinked" && count > 0 && wp.twinBothHit !== false) count += 1;
+  else if (wp.extraHits === "twinLinked" && count > 0 && wp.twinBothHit !== false && !wp.twinSeparate) count += 1;
   return { count, label };
 }
 
@@ -253,6 +256,8 @@ export function bonusDamageDice({ wp, rofMode, hit, deg, shortRange = false, poi
   // Разброс: +1d10 только для выстрелов в Упор и в рукопашной (+10 к попаданию — на
   // короткой и ближе, это галочка окна атаки).
   if (wp.scatter && (pointBlank || meleeShot)) dice += 1;
+  // Воскблок (боеприпас, core стр. 171): «дополнительный кубик Scatter и на Короткой дистанции (как в Упор)».
+  else if (wp.scatter && wp.waxblock && shortRange) dice += 1;
   if (maximal)                  dice += 1;
   if (wp.prismaAtMax)           dice += 1;
   // Quiet Elimination / Тихое Устранение (wdbc-1rno.3): «+1 куб урона»

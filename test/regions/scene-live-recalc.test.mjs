@@ -128,3 +128,29 @@ describe("registerSceneLiveRecalc", () => {
     expect(handlers.createRegionBehavior).toBeUndefined();
   });
 });
+
+// Возврат QA (01.12): шаблон Техночуда отставал на шаг — в v14 анимация пишет
+// промежуточные x/y в поля документа; прогон мерит по _source, а после конца
+// анимации пересчитывается ещё раз.
+describe("перемещение с анимацией", () => {
+  it("после анимации — ещё один пересчёт", async () => {
+    const calls = [];
+    registerSceneLiveRecalc({ recalc: scene => calls.push(scene), tokenFields: ["x", "y"] });
+    let finish;
+    const doc = { parent: "scene-A", object: { movementAnimationPromise: new Promise(r => { finish = r; }) } };
+    fire("updateToken", doc, { x: 300, y: 200 });
+    expect(calls).toEqual(["scene-A"]);
+    finish();
+    await new Promise(r => setTimeout(r, 0));
+    expect(calls).toEqual(["scene-A", "scene-A"]);
+  });
+
+  it("позиция «сейчас» — из _source, пока поля документа посреди анимации", async () => {
+    const { tokenPositionNow } = await import("../../module/helpers/token-after-update.mjs");
+    const doc = { x: 0, y: 0, width: 1, height: 1, _source: { x: 300, y: 200, width: 1, height: 1 } };
+    expect(tokenPositionNow(doc)).toEqual({ x: 300, y: 200, width: 1, height: 1, pending: true });
+    doc.x = 300; doc.y = 200;
+    expect(tokenPositionNow(doc).pending).toBe(false);
+    expect(tokenPositionNow({ x: 5, y: 6, width: 2, height: 2 })).toEqual({ x: 5, y: 6, width: 2, height: 2, pending: false });
+  });
+});

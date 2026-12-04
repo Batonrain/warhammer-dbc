@@ -77,11 +77,20 @@ describe("_performUnseenDetect", () => {
 
   it("Ноосканирование — другой Навык/Характеристика", async () => {
     captured.nextRoll = 5;
-    const { success } = await _performUnseenDetect(actor({ techUse: { total: 40 } }), "techUse", { penalty: -50 });
+    // Tech-Use(P): ранг (итог 40 − Int 40 = 0) на Восприятие 30; подключён к Ноосфере (ревью 01.12).
+    const a = { name: "Наблюдатель", system: { skills: { techUse: { total: 40 } }, noosphereConnected: true,
+      characteristics: { int: { total: 40 }, per: { total: 30 } } }, getFlag: () => undefined };
+    const { success } = await _performUnseenDetect(a, "techUse", { penalty: -50 });
     expect(success).toBe(false);
     const note = captured.chat.at(-1)?.content ?? "";
     expect(note).toContain("Ноосканирование");
-    expect(note).toContain("<label>Порог</label><b>-10</b>"); // 40 − 50
+    expect(note).toContain("<label>Порог</label><b>-20</b>"); // Per 30 + 0 − 50
+  });
+
+  it("Ноосканирование без подключения к Ноосфере — не бросает", async () => {
+    const { success } = await _performUnseenDetect(actor({ techUse: { total: 40 } }), "techUse");
+    expect(success).toBe(false);
+    expect(captured.chat.length).toBe(0);
   });
 
   it("нет такого Навыка у актора — total считается как -20, не бросает", async () => {
@@ -114,7 +123,7 @@ describe("_performUnseenBypass", () => {
     const a = fateActor({ fate: 1 });
     const { spent } = await _performUnseenBypass(a, { persistent: true, label: "Sixth Sense/Шестое Чувство" });
     expect(spent).toBe(true);
-    expect(a.getFlag("warhammer-dbc", "unseenDetectedUntilNextTurn")).toBe(true);
+    expect(a.getFlag("warhammer-dbc", "unseenDetectedUntilNextTurn")).toBeGreaterThanOrEqual(1);
     const note = captured.chat.at(-1)?.content ?? "";
     expect(note).toContain("следующего Хода");
   });

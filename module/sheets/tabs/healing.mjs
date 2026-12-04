@@ -4,7 +4,9 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { rollIcon } from "../../constants/roll-icons.mjs";
+import { geneseedBionicSurgery } from "../../rules/legion-geneseed.mjs";
 import { hasRuleFlag } from "../../rules/flags.mjs";
+import { hasWarpforgedPlate } from "../../rules/warpsmith.mjs";
 import { hasTalentCapability } from "../../rules/ability-by-key.mjs";
 import { resolveTest } from "../../rules/resolve-test.mjs";
 import { woundLossUpdates as computeWoundDamage } from "../../rules/wounds.mjs";
@@ -31,8 +33,9 @@ import { newMenSurgeryPenalty, newMenRecoveryDays, splintDays } from "../../rule
 // Перешивание, Консилиум — чистая арифметика в rules/medic-talents.mjs.
 import {
   FIELD_SURGEON_CAP, RADICAL_TREATMENT_CAP, FAST_STITCHES_CAP, RESTITCHING_CAP, COUNCILIUM_CAP, REANIMATE_CAP,
-  fieldSurgery, radicalTreatment, fastStitchesIb, restitchingAllowed,
-  healAssistMax, clampHealAssists, healAssistBonus, councilWounds
+  fieldSurgery, radicalTreatment, fastStitchesIb, fastStitchesApCost, restitchingAllowed,
+  healAssistMax, clampHealAssists, healAssistBonus, councilWounds,
+  MASTER_CHIRURGEON_CAP, masterChirurgeonWounds
 } from "../../rules/medic-talents.mjs";
 import { runReanimate } from "../../combat/reanimate.mjs";
 
@@ -41,6 +44,9 @@ const surgeryLabel = pen => `Медицина−${-pen}${pen !== -30 ? " (Нов
 import { legionSurgeryPass, offerSusAnWake } from "../../combat/legion-surgery.mjs";
 import { healActor } from "../../combat/heal-target.mjs";
 import { triageCap } from "../../rules/medic-chemistry.mjs";
+import { testOutcome } from "../../rules/roll-outcome.mjs";
+import { cureWaitSeconds, prayerCureThreshold } from "../../rules/disease-course.mjs";
+import { diseaseCureResult } from "../../combat/disease-course.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -165,9 +171,18 @@ export function comaWakeRemaining(testAt, worldTime, tb) {
  * лечение»/module/rules/delegate-test.mjs). forcedPatient старше таргета —
  * открывший диалог по кнопке из чата уже знает, за кого его попросили.
  */
-export function showHealingDialog(medic, { forcedPatient = null } = {}) {
+export async function showHealingDialog(medic, { forcedPatient = null } = {}) {
   const tgt = forcedPatient || [...(game.user.targets ?? [])][0]?.actor || null;
   const hasTgt = !!tgt && tgt.id !== medic.id;
+  // Закалённые Варпом Латы (596-r8): «Не получает медицинского ухода, кроме как в полноценном Апотекарионе».
+  const careTarget = tgt ?? medic;
+  if (hasWarpforgedPlate(careTarget)) {
+    const inApo = await foundry.applications.api.DialogV2.confirm({
+      window: { title: "Закалённые Варпом Латы" },
+      content: `<p>${esc(careTarget.name)}: доспех сросся с плотью — медицинский уход возможен только в полноценном Апотекарионе. Лечение идёт в Апотекарионе?</p>`
+    }).catch(() => false);
+    if (!inApo) return ui.notifications?.warn(`⚠️ ${careTarget.name}: вне Апотекариона медицинский уход не действует.`);
+  }
   const refHtml = `
     <details class="heal-reference" style="margin-top:6px;font-size:0.82em;">
       <summary style="cursor:pointer;font-weight:bold;">📖 Справка по лечению</summary>
@@ -260,7 +275,7 @@ export function showHealingDialog(medic, { forcedPatient = null } = {}) {
       </div>
       <div class="atk-dlg-row" data-mode="disease"><label>Болезнь:</label><select id="heal-disease-item"><option value="">— не указано —</option></select></div>
       <div class="atk-dlg-row"><label>Мод. теста:</label><input type="number" id="heal-mod" value="0" style="width:60px;"/></div>
-      <div class="atk-dlg-row" data-mode="firstAid,rest,bedRest,passive"><label title="Напр. Мастер-Хирургеон +2">Доп. Раны:</label><input type="number" id="heal-bonus" value="0" style="width:60px;"/></div>
+      <div class="atk-dlg-row" data-mode="firstAid,rest,bedRest,passive"><label title="Прочие бонусы по решению ГМа. Мастер-Хирургеон (+2) учитывается сам — не вписывайте">Доп. Раны:</label><input type="number" id="heal-bonus" value="0" style="width:60px;"/></div>
       <div class="atk-dlg-row" data-mode="rest,bedRest,passive"><label title="Лечащая психосила, Дар, техночудо: вылечил ДРУГОЙ своей силой — для Недоверия к Лечению (Затронутый Варпом) это лечение «от другого»"><input type="checkbox" id="heal-by-power"/> Лечил своей силой (психосила, Дар)</label></div>
       <div id="heal-note" class="atk-range-info" style="font-size:0.84em;"></div>
       ${refHtml}
@@ -505,7 +520,7 @@ async function applyCauterize(medic, patient, { restrained, limb = "", bodySide 
     lines.push(`${rollIcon("warn","#ffb84d")}Пациент не зафиксирован — тест W−20${t.rules} → порог <b>${t.threshold}</b>, бросок <b>${t.roll.total}</b> — ${t.success ? `<span class="roll-success">не пытается вырваться</span>` : `<span class="roll-failure">пытается вырваться</span>`}`);
   }
 
-  try { await addFatigue(patient, fatigueRoll.total); } catch {}
+  try { await addFatigue(patient, fatigueRoll.total, { external: true }); } catch {}
 
   if (dmg?.died) {
     lines.push(`${rollIcon("skull","#ff6b6b")}Стойкость упала до ${dmg.after} — <b>${esc(patient.name)} умирает</b>.`);
@@ -921,19 +936,46 @@ async function applyComaWake(medic, patient, { mod }) {
 async function applyDiseaseCure(medic, patient, { mod, diseaseCare, diseaseId }) {
   const careMod = DISEASE_CARE_MOD[diseaseCare] ?? 0;
   const pMod = patientHealingMod(patient);
-  const eff = medicaeEff(medic, patient, mod + careMod);
+  const disease = diseaseId ? patient.items?.get(diseaseId) : null;
+  // Течение болезни (core-11 п.2): модификатор теста лечения по книге
+  // («Medicae–40») — с самой болезни; тест не чаще раза в cureEveryHours.
+  const dMod = Number(["bank", "days"].includes(disease?.system?.cureMode) ? disease.system.cureMod : 0) || 0;
+  // «Излечение возможно только в инкубационный период и первую неделю» (Вирус Облитератора).
+  const windowDays = Number(disease?.system?.cureWindowDays) || 0;
+  const infAt = Number(disease?.system?.infectedAt) || 0;
+  if (windowDays && infAt && (game.time?.worldTime ?? 0) - infAt > windowDays * 86400) {
+    ui.notifications.warn(`${disease.name}: лечить поздно — возможно только первые ${windowDays} сут. болезни.`);
+    return;
+  }
+  const wait = disease ? cureWaitSeconds(disease.system, game.time?.worldTime ?? 0) : 0;
+  if (wait > 0) {
+    ui.notifications.warn(`${disease.name}: следующий тест лечения — через ${Math.ceil(wait / 3600)} ч.`);
+    return;
+  }
+  // Штамм Фидаэ: «Медицина против этого вируса бесполезна» — лечит молитва
+  // верующего (Forbidden Lore (Heresy)/Scholastic Lore (Imperial Cult) на W).
+  const prayer = disease?.system?.cureMode === "prayer";
+  const pray = prayer ? prayerCureThreshold(medic) : null;
+  const eff = prayer ? pray.value + mod : medicaeEff(medic, patient, mod + careMod + dMod);
   const roll = await new Roll("1d100").evaluate();
   const rolled = roll.total <= eff;
-  const ls = await legionSurgeryPass(medic, rolled, "Лечение болезни");
+  const ls = prayer ? { success: rolled, line: "" } : await legionSurgeryPass(medic, rolled, "Лечение болезни");
   const success = ls.success;
   const careLabel = { bedRest: "постельный режим", rest: "просто отдых", none: "ни то ни другое" }[diseaseCare] ?? "постельный режим";
-  const disease = diseaseId ? patient.items?.get(diseaseId) : null;
+  const { deg } = testOutcome(roll.total, eff);
+  const course = disease ? await diseaseCureResult(patient, disease, { success, deg }) : null;
 
-  const lines = [
+  const lines = prayer ? [
+    `Болезнь: <b>${esc(disease.name)}</b>`,
+    `${rollIcon("skull","#9fd08a")}<b>Молитва об излечении</b> (Медицина бесполезна): ${esc(pray.label)}${mod ? ` ${mod >= 0 ? "+" : ""}${mod}` : ""} → порог <b>${eff}</b>, бросок <b>${roll.total}</b> — ${rolled ? `<span class="roll-success">Успех (${deg})</span>` : `<span class="roll-failure">Провал</span>`}`,
+    course,
+    `<span style="font-size:0.85em;">Не больше одной попытки на больного в сутки.</span>`
+  ].filter(Boolean) : [
     ...pMod.lines,
     disease ? `Болезнь: <b>${esc(disease.name)}</b>` : null,
-    `${rollIcon("skull","#9fd08a")}<b>Лечение болезни</b> (${careLabel}): Медицина${careMod ? `${careMod >= 0 ? "+" : ""}${careMod}` : ""}${mod ? `${mod >= 0 ? "+" : ""}${mod}` : ""} → порог <b>${eff}</b>, бросок <b>${roll.total}</b> — ${rolled ? `<span class="roll-success">Успех</span>` : `<span class="roll-failure">Провал</span>`}`,
+    `${rollIcon("skull","#9fd08a")}<b>Лечение болезни</b> (${careLabel}): Медицина${careMod ? `${careMod >= 0 ? "+" : ""}${careMod}` : ""}${dMod ? `${dMod >= 0 ? "+" : ""}${dMod} (по книге)` : ""}${mod ? `${mod >= 0 ? "+" : ""}${mod}` : ""} → порог <b>${eff}</b>, бросок <b>${roll.total}</b> — ${rolled ? `<span class="roll-success">Успех (${deg})</span>` : `<span class="roll-failure">Провал</span>`}`,
     ls.line || null,
+    course,
     disease?.system?.cure ? `<span style="font-size:0.85em;">Лечение по тексту болезни: ${esc(disease.system.cure)}</span>` : null
   ].filter(Boolean);
 
@@ -1024,7 +1066,9 @@ export async function resolveBionicTest(medic, patient, { mod, limb, bodySide = 
   const side = def ? pickLostSide(patient.system, def.flag, bodySide, { lost: false }) : null;
   const pMod = patientHealingMod(patient);
   const pen = newMenSurgeryPenalty(patient, -30);
-  const eff = medicaeEff(medic, patient, mod + pen + field.penalty);
+  // Оолитическая Почка Железных Воинов: +20 на операцию бионики, адаптация вчетверо короче.
+  const gsBionic = geneseedBionicSurgery(patient);
+  const eff = medicaeEff(medic, patient, mod + pen + field.penalty + (gsBionic?.mod ?? 0));
   const roll = await new Roll("1d100").evaluate();
   const rolls = [roll];
   const rolled = roll.total <= eff;
@@ -1033,6 +1077,7 @@ export async function resolveBionicTest(medic, patient, { mod, limb, bodySide = 
   const lines = [
     ...pMod.lines,
     field.line,
+    gsBionic ? `${gsBionic.label}: +${gsBionic.mod} к операции.` : "",
     `${rollIcon("gear","#c98bff")}<b>Установка бионики/кибернетики</b>: ${surgeryLabel(pen)}${mod ? `${mod >= 0 ? "+" : ""}${mod}` : ""} → порог <b>${eff}</b>, бросок <b>${roll.total}</b> — ${success ? `<span class="roll-success">Успех</span>` : `<span class="roll-failure">Провал</span>`}`,
     ls.line
   ].filter(Boolean);
@@ -1042,8 +1087,9 @@ export async function resolveBionicTest(medic, patient, { mod, limb, bodySide = 
     const daysRoll = await new Roll("1d10").evaluate();
     rolls.push(daysRoll);
     const fullDays = Math.max(1, daysRoll.total + 3 - tb);
-    const days = newMenRecoveryDays(patient, fullDays);
-    lines.push(`Адаптация: <b>${days}</b> сут. (1d10+3−T.b, мин. 1${days !== fullDays ? `: ${fullDays} → Новые Люди: вдвое` : ""}).`);
+    const nmDays = newMenRecoveryDays(patient, fullDays);
+    const days = gsBionic ? Math.max(1, Math.ceil(nmDays / gsBionic.recoveryDiv)) : nmDays;
+    lines.push(`Адаптация: <b>${days}</b> сут. (1d10+3−T.b, мин. 1${nmDays !== fullDays ? `: ${fullDays} → Новые Люди: вдвое` : ""}${gsBionic ? `; ${gsBionic.label}: вчетверо короче` : ""}).`);
     // Потеряно мутацией Loss of Limb (wdbc-1rno.6.1): «только Best.Q бионикой,
     // протезы более низкого Качества… отторгаются». Качество — у импланта,
     // только что поставленного в Хирургеоне; неизвестно (поставлен вручную) —
@@ -1113,7 +1159,13 @@ export async function applyHealing(medic, patient, rawOpts) {
   const councilium = hasTalentCapability(medic, COUNCILIUM_CAP);
   const councilBonus = councilWounds(councilium, opts.assistants);
   const { mode, care, mod } = opts;
-  const bonus = (Number(opts.bonus) || 0) + councilBonus;
+  // Мастер-Хирургеон (core-12-m п.5): «его пациенты восстанавливают +2 Раны от
+  // его Первой Помощи и любого другого лечения» — в ту же надбавку, что Консилиум.
+  const chirurgeonBonus = masterChirurgeonWounds(hasTalentCapability(medic, MASTER_CHIRURGEON_CAP));
+  const bonus = (Number(opts.bonus) || 0) + councilBonus + chirurgeonBonus;
+  // Пациент не свой и я не ГМ — записи в него идут через ГМа (QA прогон 32).
+  const remotePatient = patient.isOwner === false && !game.user?.isGM;
+  let firstAidRelay = null;
   if (mode === "careAssign") return assignCare(medic, patient);
   if (mode === "cauterize") return applyCauterize(medic, patient, opts);
   if (mode === "setLimb")   return applySetLimb(medic, patient, opts);
@@ -1149,6 +1201,14 @@ export async function applyHealing(medic, patient, rawOpts) {
       return;
     }
     if (restitch) lines.push("<i>Перешивание: повтор после проваленной Первой Помощи.</i>");
+    // Быстрые Стежки (core стр. 69): Первая Помощь — полное действие, с Нартецием на Астартес — полудействие.
+    if (opts.fastStitches && hasTalentCapability(medic, FAST_STITCHES_CAP)) {
+      // Внутри Фронтового Медика действие уже оплачено (apCost 0).
+      const apCost = opts.apCost ?? fastStitchesApCost({ narthecium: hasNarthecium(medic), astartesPatient: isAstartes });
+      if (apCost > 0 && !await spendActionPoints(medic, apCost, { physical: true })) {
+        return ui.notifications.warn(`${medic.name}: Быстрые Стежки — ${apCost === 1 ? "полудействие" : "полное действие"}, ОД не хватает.`);
+      }
+    }
     // Радикальное Лечение: −10/−20/−30 к тесту → +1/+2/+3 Раны при Успехе.
     const radical = radicalTreatment(hasTalentCapability(medic, RADICAL_TREATMENT_CAP) ? opts.radical : 0);
     if (radical.level) lines.push(`<i>Радикальное Лечение: ${radical.mod} к тесту, при Успехе +${radical.bonus} Ран.</i>`);
@@ -1188,16 +1248,17 @@ export async function applyHealing(medic, patient, rawOpts) {
     // Метка времени и результата — для Перешивания (повтор после провала, пока
     // не прошло I.b минут); каждый новый урон сбрасывает firstAidUsed, метки
     // читаются только вместе с ним.
-    try {
+    // Медик-игрок лечит чужого бойца (QA прогон 32): метки и Раны пишет ГМ по
+    // сокету (op «medicHeal», gm-relay.mjs) — одной записью ниже, вместе с Ранами.
+    if (remotePatient) firstAidRelay = { success };
+    else try {
       // Предел «потеряно после прошлой помощи» обнуляет только Успех: проваленная
       // попытка ничего не вылечила, и Перешивание (повтор) не должно лечить
       // сверх предела, какой был до неё (review 24.10.2026).
-      await patient.update({
-        "system.wounds.firstAidUsed": true,
-        ...(success ? { "system.wounds.lostSinceFirstAid": 0 } : {}),
-        "system.wounds.firstAidAt": game.time?.worldTime ?? 0, "system.wounds.firstAidFailed": !success
-      });
+      await patient.update(firstAidMarksPatch(success, game.time?.worldTime ?? 0));
     } catch {}
+    // Штраф крита «или пока не получит Первую Помощь» (core-14 п.2) — снимается успешной помощью.
+    if (success) await (await import("../../combat/crit-penalties.mjs")).critPenaltyFirstAid(patient, "firstAid", medic);
   } else {
     let effMode = mode;
     if (isAstartes) {
@@ -1242,15 +1303,39 @@ export async function applyHealing(medic, patient, rawOpts) {
     }
   }
 
+  // Раны касания Парии (597-r3, rules/null-zones.mjs): «Доп. Раны» от лечащей
+  // силы их не лечат — обычная часть режима лечит как прежде.
+  if (opts.byPower && heal > 0) {
+    const { mixedHealAllowed, PARIAH_SCAR_FLAG } = await import("../../rules/null-zones.mjs");
+    const power = Math.min(heal, Math.max(0, Number(opts.bonus) || 0));
+    const cut = mixedHealAllowed(patient.system, patient.getFlag?.("warhammer-dbc", PARIAH_SCAR_FLAG), heal - power, power);
+    if (cut.blocked > 0) {
+      heal = cut.heal;
+      lines.push(`${rollIcon("warn","#ffb84d")}<b>${cut.blocked}</b> Ран от касания Парии не лечатся силой — только обычным лечением.`);
+    }
+  }
+
   // effectiveMax — Саркофаг Дредноута (wdbc-drn): выше него Раны не лечатся.
   const woundMax = patient.system.wounds?.effectiveMax ?? patient.system.wounds?.max ?? 0;
   const missing = Math.max(0, woundMax - (patient.system.wounds?.value ?? 0))
     + (patient.system.wounds?.critical ?? 0);
   const applied = Math.min(heal, missing);
-  if (periodRestart) {
+  if (periodRestart && !remotePatient) {
     try { await patient.update(periodRestart); } catch {}
   }
-  if (applied > 0) {
+  if (remotePatient && (applied > 0 || firstAidRelay || periodRestart)) {
+    // Чужой пациент: Раны, метки Первой Помощи, «Недоверие к Лечению» и новый
+    // период лечения (QA прогон 33) — у ГМа; время ставит ГМ.
+    const { writeToTarget } = await import("../../combat/gm-relay.mjs");
+    const restartSeconds = periodRestart
+      ? Math.max(0, Number(periodRestart["system.healing.nextAt"]) - (Number(game.time?.worldTime) || 0)) : null;
+    const sent = await writeToTarget(patient, { kind: "medicHeal", amount: Math.max(0, applied), firstAid: firstAidRelay,
+      healer: !!healingHealer(mode, { care, byPower: opts.byPower }, medic), restartSeconds }, medic);
+    if (care && sent) await (await import("../../combat/crit-penalties.mjs")).critPenaltyFirstAid(patient, "care", medic);
+    if (applied > 0) lines.push(sent
+      ? `${rollIcon("heart","#ff8a8a")}Восстановлено Ран: <b>${applied}</b>${applied < heal ? " (ограничено нехваткой)" : ""} — записывает ГМ.`
+      : `${rollIcon("warn","#ffb84d")}ГМа нет в игре — восстановите <b>${applied}</b> Ран вручную.`);
+  } else if (applied > 0) {
     try {
       // Общая точка лечения Ран (combat/heal-target.mjs, wdbc-1rno.26): запись Ран
       // и отметка «Недоверия к Лечению» (Затронутый Варпом). Лечением «от другого»
@@ -1261,6 +1346,8 @@ export async function applyHealing(medic, patient, rawOpts) {
       // «Лечил своей силой» (task-2577): Раны от лечащей психосилы/Дара вносят
       // через Отдых + «Доп. Раны» — это тоже лечение от другого.
       const res = await healActor(patient, applied, { healer: healingHealer(mode, { care, byPower: opts.byPower }, medic) });
+      // Мед. уход снимает штрафы крита «до медпомощи», в том числе «SPD до 1» перелома (core-14).
+      if (care) await (await import("../../combat/crit-penalties.mjs")).critPenaltyFirstAid(patient, "care", medic);
       lines.push(`${rollIcon("heart","#ff8a8a")}Восстановлено Ран: <b>${applied}</b>${applied < heal ? " (ограничено нехваткой)" : ""}.`);
       if (res.mistrust) lines.push(res.mistrust);
       if (res.mistrustFailed) lines.push(`${rollIcon("warn","#ffb84d")}Недоверие к Лечению: нет прав на лист цели — штраф −10 (кроме T) на 1 час отметить вручную (нужен ГМ).`);
@@ -1285,4 +1372,28 @@ export async function applyHealing(medic, patient, rawOpts) {
  */
 export function healingHealer(mode, { care = false, byPower = false } = {}, medic = null) {
   return (mode === "firstAid" || care || byPower) ? medic : null;
+}
+
+/** Метки Первой Помощи на пациенте (для Перешивания и предела «потеряно после прошлой помощи»). */
+export function firstAidMarksPatch(success, at) {
+  return {
+    "system.wounds.firstAidUsed": true,
+    ...(success ? { "system.wounds.lostSinceFirstAid": 0 } : {}),
+    "system.wounds.firstAidAt": Number(at) || 0, "system.wounds.firstAidFailed": !success
+  };
+}
+
+/**
+ * ГМ (или владелец): лечение чужого пациента медиком-игроком — op «medicHeal»
+ * (combat/gm-relay.mjs). Метки Первой Помощи, Раны (не больше недостающих) и
+ * «Недоверие к Лечению» от медика-инициатора.
+ */
+export async function performMedicHeal(target, op, initiator) {
+  if (op.firstAid) await target.update(firstAidMarksPatch(!!op.firstAid.success, game.time?.worldTime ?? 0));
+  if (op.restartSeconds != null && target.system?.healing)
+    await target.update({ "system.healing.nextAt": (Number(game.time?.worldTime) || 0) + Number(op.restartSeconds), "system.healing.careOk": false });
+  const amount = Math.max(0, Number(op.amount) || 0);
+  if (!amount) return null;
+  const { healActor } = await import("../../combat/heal-target.mjs");
+  return healActor(target, amount, { healer: op.healer ? initiator : null });
 }

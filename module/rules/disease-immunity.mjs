@@ -29,13 +29,34 @@
 import { itemHasKey } from "./item-marker.mjs";
 import { itemHasName } from "./predicates.mjs";
 import { isStuffOfNightmares } from "./stuff-of-nightmares.mjs";
+import { lifeVirusHolds } from "./maester-talents.mjs";
 
 export const DISEASE_IMMUNE_CAP = "defence.diseaseEffectsImmune";
 export const DISEASE_CARRIER_CAP = "defence.diseaseCarrier";
 
+/**
+ * Хрупкая Кома: «Пока T существа 10 и ниже, оно теряет иммунитет ко всем
+ * болезням, неважно какой у него был источник, кроме как от Stuff of
+ * Nightmares». Болезнь — по system.active (без isItemActive: вопрос о
+ * иммунитете не должен спрашивать сам себя).
+ */
+export function diseaseImmunityLost(actor) {
+  const t = Number(actor?.system?.characteristics?.t?.total);
+  if (!Number.isFinite(t)) return false;
+  // Кома, которую носитель игнорирует (покровитель Нургла), иммунитета не снимает (ревью).
+  return [...(actor?.items ?? [])].some(i => i?.type === "disease" && i.system?.active
+    && Number(i.system?.immunityLossAtT) > 0 && t <= Number(i.system.immunityLossAtT)
+    && !(i.system.immunePatron && String(actor?.system?.patronGod ?? "") === i.system.immunePatron));
+}
+
 function scanDiseaseProtection(actor, isActive, withCarrier) {
+  const lost = diseaseImmunityLost(actor);
+  // Вирус Жизни (Мейстер): пока держатся его Аблативные Раны — иммунитет к симптомам всех болезней (не к заражению).
+  if (withCarrier && !lost && lifeVirusHolds(actor, Number(globalThis.game?.time?.worldTime) || 0)) return true;
   for (const it of actor?.items ?? []) {
     if (!it || it.type === "disease") continue;
+    // Иммунитет потерян (Хрупкая Кома) — остаётся только Stuff of Nightmares.
+    if (lost) { if (isStuffOfNightmares(it) && isActive(it)) return true; continue; }
     // Струп у копии без записи (до «Обновить мир») — по имени.
     const protects = itemHasKey(it, DISEASE_IMMUNE_CAP) || (it.type === "drug" && itemHasName(it, "Scab"))
       || (withCarrier && itemHasKey(it, DISEASE_CARRIER_CAP));
@@ -61,7 +82,43 @@ export function actorImmuneToInfection(actor, isActive = () => true) {
   return scanDiseaseProtection(actor, isActive, false);
 }
 
+/** Тело Астартес (Оолитическая Почка): раса или Черта «Astartes». */
+function astartesBody(actor) {
+  if (String(actor?.system?.race ?? "") === "astartes") return true;
+  return [...(actor?.items ?? [])].some(i => i?.type === "trait" && itemHasName(i, "Astartes"));
+}
+
+/**
+ * Болезнь не действует на ЭТОГО носителя по её собственным данным:
+ *  • immunePatron — «покровительство Нургла игнорирует все эффекты»;
+ *  • immuneTraits — «…и орки» (Черта по имени);
+ *  • Оолитическая Почка (Основная книга стр. 5): Астартес — «полный иммунитет к
+ *    эффектам обычных болезней», пока на нём не действует болезнь, снимающая
+ *    этот иммунитет (Проклятие Гнили, losesCommonImmunity) — та сама действует.
+ * Активность снимающей болезни берётся по system.active, без isItemActive —
+ * иначе вопрос «активна ли болезнь» замкнулся бы сам на себя.
+ */
+export function diseaseIgnoredBy(item, actor) {
+  const s = item?.system ?? {};
+  // Хрупкая Кома при низкой T снимает и эти иммунитеты (кроме своей «покровитель игнорирует»).
+  if (!s.immunityLossAtT && diseaseImmunityLost(actor)) return false;
+  if (s.immunePatron && String(actor?.system?.patronGod ?? "") === s.immunePatron) return true;
+  const traits = String(s.immuneTraits ?? "").split(",").map(t => t.trim()).filter(Boolean);
+  if (traits.length && [...(actor?.items ?? [])].some(i => i?.type === "trait" && traits.some(t => itemHasName(i, t)))) return true;
+  if (s.diseaseType === "common" && !s.losesCommonImmunity && astartesBody(actor)
+      && ![...(actor?.items ?? [])].some(i => i?.type === "disease" && i.system?.active && i.system?.losesCommonImmunity)) return true;
+  return false;
+}
+
 /** Болезнь на акторе-носителе иммунитета: её эффекты сейчас не действуют. */
 export function diseaseEffectsSuppressed(item, isActive) {
-  return item?.type === "disease" && !!item.parent && actorImmuneToDiseaseEffects(item.parent, isActive);
+  return item?.type === "disease" && !!item.parent
+    && (actorImmuneToDiseaseEffects(item.parent, isActive) || diseaseIgnoredBy(item, item.parent));
+}
+
+/** Проклятие Гнили: прибавка к C(Tx) урону по носителю — его T.b (0 — нет). */
+export function diseaseToxicBonus(actor, isActive) {
+  const on = [...(actor?.items ?? [])].some(i => i?.type === "disease" && i.system?.active && i.system?.toxicPlusTb
+    && isActive(i));
+  return on ? Math.max(0, Number(actor?.system?.characteristics?.t?.bonus) || 0) : 0;
 }

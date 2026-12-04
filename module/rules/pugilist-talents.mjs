@@ -125,12 +125,23 @@ export function pinDownHoldOf(actor) {
  * @param {object} actor    получающий урон
  * @param {boolean} unarmed атака безоружная (интегральное оружие нападающего)
  */
-export function rollingWithPunchesBonus(actor, unarmed) {
-  if (!unarmed || !hasPugilistTalent(actor, "rollingWithPunches")) return 0;
+export function rollingWithPunchesBonus(actor, unarmed, { unseen = false } = {}) {
+  if (!unarmed || unseen || !hasPugilistTalent(actor, "rollingWithPunches")) return 0;
   const c = actor?.system?.conditions ?? {};
   if (c.stunned || c.helpless || c.unconscious) return 0;
   const ab = Number(actor?.system?.characteristics?.ag?.bonus) || 0;
   return Math.max(0, Math.ceil(ab / 2));
+}
+
+/**
+ * «Если при этом безоружная атака в голову имеет Concussive, он делает тест
+ * против неё 2 раза — через T и через A, считая Успех по любому» (core-12 п.10).
+ * Те же условия, что у бонуса: Талант, не Оглушён/Беспомощен, атака не Незримая.
+ */
+export function rollingWithPunchesDoubleTest(actor, { unarmed = false, unseen = false, hitLocation = "" } = {}) {
+  if (!unarmed || unseen || hitLocation !== "Голова" || !hasPugilistTalent(actor, "rollingWithPunches")) return false;
+  const c = actor?.system?.conditions ?? {};
+  return !(c.stunned || c.helpless || c.unconscious);
 }
 
 // ── Пинок с Полёта ──────────────────────────────────────────────────────────

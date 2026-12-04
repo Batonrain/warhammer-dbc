@@ -73,6 +73,36 @@ export const TECH_IMPERATIVES = {
     label: "Императив Агрессора",
     // «+3 к SPD, но уменьшают AP своей высокотехнологичной брони на 4 до минимума в 1»
     spd: 3, highTechAp: -4
+  },
+  // Пачка Ж (стр. 383–384): Славословия-Императивы. rules — эффекты правил на цели
+  // (rules/imperative-effects.mjs::imperativeRules), attackedMods — штраф тем, кто
+  // атакует цель (rules/attacked-mods.mjs).
+  "Benediction of the Omnissiah": {
+    label: "Благословение Омниссии",
+    rules: [{ kind: "rollMode", target: "weapon:ranged", mode: "keepBest", rolls: 2, label: "Благословение Омниссии: переброс стрельбы" }]
+  },
+  "Incantation of the Iron Soul": {
+    label: "Инкантация Железной Души",
+    rules: [{ kind: "rollMode", target: "basedon:wp", mode: "keepBest", rolls: 2, label: "Железная Душа: Преимущество на тест W" }]
+  },
+  "Invocation of Machine Wrath": {
+    label: "Обращение к Машинному Гневу",
+    rules: [{ kind: "rollMode", target: "terrain", mode: "keepBest", rolls: 2, label: "Машинный Гнев: переброс Трудного Ландшафта" }]
+  },
+  // «+20 к S и могут раз в Раунд перебросить тест S или тест урона, получающий бонус от их S.b» (стр. 384).
+  "Chant of Remorseless Fist": {
+    label: "Песнь Беспощадного Кулака",
+    charTotal: { s: 20 },
+    rules: [{ kind: "rollMode", target: "basedon:s", mode: "keepBest", rolls: 2, label: "Песнь Кулака: переброс теста S (раз в Раунд)" }]
+  },
+  // Пачка Ж (стр. 384): метка Императива на целях; сам эффект («первое попадание высокотехнологичным
+  // оружием в Раунд — Экстремальный урон, один кубик на максимум») пока ведёт стол (Разобрать).
+  "Canticle of the Craft": {
+    label: "Славословие Ремесла"
+  },
+  "Shroudpsalm": {
+    label: "Саванпсалм",
+    attackedMods: { ranged: -20, melee: -10, label: "Саванпсалм" }
   }
 };
 

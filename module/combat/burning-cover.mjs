@@ -136,6 +136,16 @@ async function extinguishRegion(region) {
   await region.update(coverExtinguishPatch(flagOf(region)));
 }
 
+/** Огнетушитель (combat/extinguisher.mjs): погасить зону досрочно (ГМ). */
+export const extinguishCoverRegion = extinguishRegion;
+
+/** Зона Укрытия горит в текущем Раунде текущего боя? (горит только в бою) */
+export function isCoverBurningNow(region) {
+  const flag = flagOf(region);
+  const combat = game.combat;
+  return !!flag && !!combat && isCoverBurning(flag, { round: combat.round, combatId: combat.id });
+}
+
 /** Автоматически поджечь персонажа (единая точка наложения Состояния: иммунитет учтён). */
 async function igniteActor(actor, regionName) {
   if (!actor?.system?.conditions || actor.type === "horde" || actor.type === "vehicle") return;

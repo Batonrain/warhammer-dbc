@@ -34,3 +34,17 @@ describe("Питати", () => {
     expect(runicArtilleryActive(pitati(["Runic Artillery"]), { aiming: "full" })).toBe(false);
   });
 });
+
+import { piercingNextHit } from "../../module/rules/runic-shot.mjs";
+describe("Сквозной Выстрел: пуля дальше (595-r5)", () => {
+  it("попадание прошло — следующей цели урон минус Поглощение", () => {
+    expect(piercingNextHit({ raw: 20, absorbed: 8, landed: true })).toMatchObject({ ok: true, damage: 12 });
+  });
+  it("урон поглощён — пуля остановилась", () => {
+    expect(piercingNextHit({ raw: 8, absorbed: 8, landed: true })).toMatchObject({ ok: false });
+  });
+  it("цель увернулась — тоже летит дальше; ни того ни другого — отказ", () => {
+    expect(piercingNextHit({ raw: 20, absorbed: 5, dodged: true }).damage).toBe(15);
+    expect(piercingNextHit({ raw: 20, absorbed: 5 }).ok).toBe(false);
+  });
+});

@@ -324,3 +324,20 @@ describe("записи пака: Механика Черт и Талантов",
     }
   });
 });
+
+import { acidSpitBlockReason } from "../../module/rules/plague-marine.mjs";
+describe("Кислотный Плевок и шлем (595-r6)", () => {
+  const spit = { type: "weapon", name: "Кислотный Плевок (Железа Бетчера)" };
+  const helm = { type: "armor", name: "Power Armour", system: { equipped: true, head: 8 } };
+  const bile = { type: "talent", name: "Bile Spit / Жёлчный Плевок", system: {} };
+  const act = (items, system = {}) => ({ items, system });
+  it("в шлеме — нельзя; без шлема или со снятым шлемом — можно", () => {
+    expect(acidSpitBlockReason(act([helm]), spit)).toMatch(/шлемом/);
+    expect(acidSpitBlockReason(act([]), spit)).toBe("");
+    expect(acidSpitBlockReason(act([helm], { helmetlessActive: true }), spit)).toBe("");
+  });
+  it("Жёлчный Плевок — можно и в шлеме; другое оружие не трогается", () => {
+    expect(acidSpitBlockReason(act([helm, bile]), spit)).toBe("");
+    expect(acidSpitBlockReason(act([helm]), { type: "weapon", name: "Болтер" })).toBe("");
+  });
+});

@@ -18,6 +18,13 @@
 //    • apDebt — Подрезать Сухожилья на 5+ Успехов: цель теряет полудействие в свой следующий Ход
 //      (долг ОД, тот же флаг, что у Пожирателя Времени); полезной нагрузки нет, нужен Талант Hamstring
 //      у инициатора.
+//    • commanderRescue — командир поднял бойца Запугиванием (core-14 п.9): только id
+//      карточки провала; откат ГМ берёт с карточки и сверяет командира (commander-rescue.mjs).
+//    • torture — метки Пытки и Индоктринации пленнику ГМа (ревью core-12): «идёт
+//      Индоктринация, следующий тест не раньше», «пытали в этот момент», «непригоден
+//      сутки» с 1…10 непоглощаемого урона, «прекратить индоктринацию». Клиент шлёт
+//      только вид метки (и урон провала); время, W.b и «кто пленитель» ставит ГМ
+//      (apps/torture.mjs::performTortureWrite).
 //    • dreadWailFear — Страх 2 до конца боя от звуковой волны Грозного Вопля: клиент
 //      присылает только «вид», эффект и срок собирает ГМ (timed-effects.mjs); нужна
 //      Черта Dread Wail у инициатора.
@@ -52,6 +59,11 @@
 //    • voltagheistChapel — Вольтагейст Капелла (core-7 п.6): щит-купол союзнику; без полезной нагрузки,
 //      рейтинг и срок считает ГМ по жрецу (combat/voltagheist.mjs::placeChapelShield). Нужны Капелла у
 //      инициатора и Вольтагейст Щит в Процессах.
+//    • imperativeApply / imperativeExtend — Императив союзнику и продление Катафатическим Гимном
+//      (combat/imperative-write.mjs): по сокету только uuid чуда (и бонус Избеганий / число продлений);
+//      чудо обязано лежать у инициатора, бонусы и срок собирает ГМ.
+//    • electroCoronaSpent — Литания Электроманта (combat/electro-corona.mjs): атакующий развеял корону
+//      на цели — с флага жреца снимается одна цель; по сокету только uuid защитника, корона обязана быть.
 //  Просящий обязан владеть актором-инициатором (ГМ сверяет сам).
 //
 //  Порядок у вызывающего: сперва запись в цель (writeToTarget вернул false —
@@ -60,6 +72,9 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { hasRuleFlag } from "../rules/flags.mjs";
+import { hasItemNamed } from "../rules/req-atom.mjs";
+import { coronaEntry, performCoronaSpent } from "./electro-corona.mjs";
+import { checkImperativeOp } from "./imperative-write.mjs";
 import { isVoltagheistChapel, voltagheistShieldSustained } from "../rules/voltagheist.mjs";
 import { hasInspireWrath, inspiredHatredData, HATRED_PACK_ID } from "../rules/inspire-wrath.mjs";
 import { hasAbility } from "../rules/ability-by-key.mjs";
@@ -79,9 +94,15 @@ import { mutationCatalog } from "../constants/mutations.mjs";
 import { resonanceCap } from "../rules/resonance.mjs";
 import { sizeOf } from "../rules/predicates.mjs";
 import { isPariah, pariahTouchOutcome } from "../rules/null-zones.mjs";
+import { revenantStage, isSwornEnemy } from "../rules/revenant.mjs";
+import { FATE_SAVE_FAILED_FLAG } from "../rules/death-save.mjs";
 import { soulBondPartners } from "../rules/soul-binding.mjs";
 import { hasMeleeTalent } from "../rules/melee-talents.mjs";
+import { hasThirst } from "../rules/vampire-thirst.mjs";
+import { hasInfoParry, hasInfoLeech } from "../rules/noosphere-scan.mjs";
 import { DEVOURER_OF_TIME_AP_DEBT_FLAG } from "./devourer-of-time.mjs";
+import { isMarkedBy } from "../rules/psy-summons.mjs";
+import { FLAME_EATER_FLAG, FLAME_EATER_CAPABILITY } from "../rules/flame-eater.mjs";
 import { hasCloudCognition, hasMotiveEucharist, hasApocryphaCoil, planCloudCognition, planMotiveEucharist,
          cloudCognitionCap, receivedNow, receivedFlagValue, CLOUD_COGNITION_MAX, MOTIVE_EUCHARIST_MAX, CLOUD_COGNITION_RECEIVED_FLAG }
   from "../rules/technomystic-resources.mjs";
@@ -161,6 +182,11 @@ export function checkTargetWrite(op, ctx = {}) {
   if (!op || typeof op !== "object") return { ok: false, reason: "нет операции" };
   if (!ctx.initiatorOwned) return { ok: false, reason: "просящий не владеет инициатором" };
 
+  // Стадия 5 Ревенанта: душа Заклятого Врага пожрана — спасения от этой смерти нет.
+  if (op.kind === "soulDevoured") {
+    return revenantStage(ctx.initiator) >= 5 && isSwornEnemy(ctx.initiator, ctx.target)
+      ? { ok: true } : { ok: false, reason: "цель не Заклятый Враг Ревенанта Стадии 5" };
+  }
   if (op.kind === "update") {
     const data = op.data;
     if (!data || typeof data !== "object" || !Object.keys(data).length) return { ok: false, reason: "пустая правка" };
@@ -214,7 +240,73 @@ export function checkTargetWrite(op, ctx = {}) {
   }
 
   // Грозный Вопль, ветка «Страх 2 до конца боя»: полезной нагрузки нет вовсе — рейтинг, срок
-  // и ключ изменения зашиты в timed-effects.mjs::dreadWailFearEffectData, клиент их задать не может.
+  // и содержимое метки (кто кричал, бой) задаёт timed-effects.mjs::grantDreadWailFear, клиент их задать не может.
+  // Командир поднял бойца (core-14 п.9): по сокету — только id карточки провала;
+  // что снимать, читает ГМ с самой карточки, и он же сверяет, что инициатор — командир бойца.
+  // Урон в Характеристику кнопкой карточки по чужой цели (Пытка/Индоктринация, крит; QA прогон 33):
+  // Характеристики — из списка, кубик или число до 20, срок до 30 суток, замок — только Индоктринации.
+  // Бросает ГМ.
+  if (op.kind === "charDamage") {
+    const allowed = ["kind", "keys", "formula", "amount", "permanent", "source", "untilHours", "lock"];
+    if (Object.keys(op).some(k => !allowed.includes(k))) return { ok: false, reason: "charDamage: лишние поля" };
+    const CHARS = ["ws", "bs", "s", "t", "ag", "int", "per", "wp", "fel"];
+    if (!Array.isArray(op.keys) || !op.keys.length || op.keys.length > 3 || op.keys.some(k => !CHARS.includes(k)))
+      return { ok: false, reason: "charDamage: Характеристики" };
+    if (op.amount != null && !(Number.isInteger(op.amount) && op.amount >= 0 && op.amount <= 20)) return { ok: false, reason: "charDamage: число вне 0…20" };
+    if (op.amount == null && !/^\d{0,2}d\d{1,2}([+-]\d{1,2})?$/.test(String(op.formula ?? ""))) return { ok: false, reason: "charDamage: формула" };
+    if (typeof op.permanent !== "boolean" || typeof op.source !== "string" || op.source.length > 80) return { ok: false, reason: "charDamage: поля" };
+    if (!(Number(op.untilHours) >= 0 && Number(op.untilHours) <= 720)) return { ok: false, reason: "charDamage: срок" };
+    if (!["", "indoctrination"].includes(op.lock)) return { ok: false, reason: "charDamage: замок" };
+    return { ok: true };
+  }
+  // Лечение медиком-игроком чужого бойца (QA прогон 32): Раны 0…30 (Первая Помощь,
+  // Мед. уход, Отдых с «Доп. Ранами»), метки Первой Помощи — только успех/провал;
+  // время ставит ГМ. Себя «лечить» через ГМа нельзя.
+  if (op.kind === "medicHeal") {
+    if (Object.keys(op).some(k => !["kind", "amount", "firstAid", "healer", "restartSeconds"].includes(k))) return { ok: false, reason: "medicHeal: лишние поля" };
+    if (op.restartSeconds != null && !(Number.isFinite(op.restartSeconds) && op.restartSeconds >= 0 && op.restartSeconds <= 30 * 86400))
+      return { ok: false, reason: "medicHeal: период лечения" };
+    if (!Number.isInteger(op.amount) || op.amount < 0 || op.amount > 30) return { ok: false, reason: "medicHeal: Раны вне 0…30" };
+    if (op.firstAid !== null && op.firstAid !== undefined
+      && (typeof op.firstAid !== "object" || typeof op.firstAid.success !== "boolean" || Object.keys(op.firstAid).length !== 1))
+      return { ok: false, reason: "medicHeal: метка Первой Помощи" };
+    if (typeof op.healer !== "boolean") return { ok: false, reason: "medicHeal: healer" };
+    if (ctx.initiator && ctx.target && ctx.initiator.uuid === ctx.target.uuid) return { ok: false, reason: "medicHeal: сам себе" };
+    return { ok: true };
+  }
+  // Лечащее Техночудо на чужую цель (пачка Ж, combat/tech-miracle-fx.mjs): Раны 1…20.
+  if (op.kind === "techHeal") {
+    if (Object.keys(op).some(k => !["kind", "amount"].includes(k))) return { ok: false, reason: "techHeal: лишние поля" };
+    if (!Number.isInteger(op.amount) || op.amount < 1 || op.amount > 20) return { ok: false, reason: "techHeal: Раны вне 1…20" };
+    return { ok: true };
+  }
+  // Императив союзнику и продление Катафатическим Гимном (combat/imperative-write.mjs):
+  // только ссылка на чудо инициатора; бонусы и срок ГМ собирает сам.
+  if (op.kind === "imperativeApply" || op.kind === "imperativeExtend") return checkImperativeOp(op);
+  // Тралл-Вирд погибает по команде хозяина (core-12-m п.8): полезной нагрузки нет,
+  // ГМ сверяет, что цель — Тралл-Вирд, чей masterUuid — инициатор.
+  if (op.kind === "thrallWyrdDeath") {
+    if (Object.keys(op).some(k => k !== "kind")) return { ok: false, reason: "thrallWyrdDeath: лишние поля" };
+    return { ok: true };
+  }
+  // Лечение сняло штрафы крита (core-14): только вид лечения, списки ГМ фильтрует сам.
+  if (op.kind === "critHeal") {
+    if (Object.keys(op).some(k => k !== "kind" && k !== "scope")) return { ok: false, reason: "critHeal: лишние поля" };
+    if (!["firstAid", "care"].includes(op.scope)) return { ok: false, reason: "critHeal: вид лечения" };
+    return { ok: true };
+  }
+  if (op.kind === "commanderRescue") {
+    if (Object.keys(op).some(k => k !== "kind" && k !== "messageId")) return { ok: false, reason: "commanderRescue: лишние поля" };
+    if (typeof op.messageId !== "string" || !/^[A-Za-z0-9]{16}$/.test(op.messageId)) return { ok: false, reason: "commanderRescue: id карточки" };
+    return { ok: true };
+  }
+  if (op.kind === "torture") {
+    if (Object.keys(op).some(k => !["kind", "mark", "amount"].includes(k))) return { ok: false, reason: "torture: лишние поля" };
+    if (!["indoctrination", "last", "unfit", "stop"].includes(op.mark)) return { ok: false, reason: "torture: неизвестная метка" };
+    if (op.mark === "unfit" ? !(Number.isInteger(op.amount) && op.amount >= 1 && op.amount <= 10) : op.amount !== undefined)
+      return { ok: false, reason: "torture: урон вне 1…10" };
+    return { ok: true };
+  }
   if (op.kind === "dreadWailFear") {
     if (Object.keys(op).some(k => k !== "kind")) return { ok: false, reason: "dreadWailFear: лишние поля" };
     if (!hasAbility(ctx.initiator, "ability.dreadWail", "Dread Wail", "trait")) return { ok: false, reason: "у инициатора нет Dread Wail" };
@@ -443,7 +535,121 @@ export function checkTargetWrite(op, ctx = {}) {
     return { ok: true };
   }
 
+  // Инфо Парирование (combat/nooscan-detect.mjs, core стр. 384): отменённому чуду —
+  // вернуть ⚡ (до 30), снять Процесс (id своего предмета), Инфо Пиявка — до 2 ⚙.
+  if (op.kind === "infoParryCancel") {
+    if (Object.keys(op).some(k => !["kind", "refundEnergy", "refundFatigue", "leech", "itemId", "activationId"].includes(k))) return { ok: false, reason: "infoParryCancel: лишние поля" };
+    if (!Number.isInteger(op.refundEnergy) || op.refundEnergy < 0 || op.refundEnergy > 30) return { ok: false, reason: "infoParryCancel: ⚡ вне 0…30" };
+    if (op.refundFatigue !== undefined && !(Number.isInteger(op.refundFatigue) && op.refundFatigue >= 0 && op.refundFatigue <= 30)) return { ok: false, reason: "infoParryCancel: Усталость вне 0…30" };
+    if (op.activationId !== undefined && !(typeof op.activationId === "string" && /^[A-Za-z0-9]{0,32}$/.test(op.activationId))) return { ok: false, reason: "infoParryCancel: id активации" };
+    if (op.activationId && (ctx.target?.getFlag?.(NS, "parriedActivations") ?? []).includes(op.activationId)) return { ok: false, reason: "infoParryCancel: уже отменено" };
+    if (!Number.isInteger(op.leech) || op.leech < 0 || op.leech > 2) return { ok: false, reason: "infoParryCancel: ⚙ вне 0…2" };
+    if (typeof op.itemId !== "string" || !(op.itemId === "" || /^[A-Za-z0-9]{16}$/.test(op.itemId))) return { ok: false, reason: "infoParryCancel: id чуда" };
+    if (!hasInfoParry(ctx.initiator)) return { ok: false, reason: "у инициатора нет Инфо Парирования" };
+    if (op.leech > 0 && !hasInfoLeech(ctx.initiator)) return { ok: false, reason: "у инициатора нет Инфо Пиявки" };
+    return { ok: true };
+  }
+
+  // Литания Электроманта: корона на защитнике обязана держаться у этого жреца (цель записи).
+  // Пожиратель Пламени (Странная Неуязвимость, 8): втянутое попадание союзника — в метку Пожирателя.
+  // По сокету только формула урона, подвид и Pen; Пожиратель обязан пожирать (метка есть, не выпущена).
+  if (op.kind === "flameEaterAbsorb") {
+    if (Object.keys(op).some(k => !["kind", "formula", "subtype", "pen"].includes(k))) return { ok: false, reason: "flameEaterAbsorb: лишние поля" };
+    if (typeof op.formula !== "string" || op.formula.length > 40 || !/^[0-9dDкК+\-−\s]+$/.test(op.formula)) return { ok: false, reason: "flameEaterAbsorb: формула" };
+    if (typeof op.subtype !== "string" || op.subtype.length > 30) return { ok: false, reason: "flameEaterAbsorb: подвид" };
+    if (!Number.isInteger(op.pen) || op.pen < 0 || op.pen > RELAY_PEN_MAX) return { ok: false, reason: "flameEaterAbsorb: Pen" };
+    const flag = ctx.target?.getFlag?.(NS, FLAME_EATER_FLAG) ?? ctx.target?.flags?.[NS]?.[FLAME_EATER_FLAG];
+    if (!flag || flag.spent || !hasRuleFlag(ctx.target, FLAME_EATER_CAPABILITY)) return { ok: false, reason: "цель не пожирает пламя" };
+    return { ok: true };
+  }
+  if (op.kind === "electroCoronaSpent") {
+    if (Object.keys(op).some(k => k !== "kind" && k !== "defenderUuid")) return { ok: false, reason: "electroCoronaSpent: лишние поля" };
+    if (typeof op.defenderUuid !== "string" || !coronaEntry(ctx.target)?.targets.includes(op.defenderUuid)) return { ok: false, reason: "electroCoronaSpent: короны нет" };
+    return { ok: true };
+  }
+  // Шип Намтар (core стр. 243): снять «счётчики» с цели — полезной нагрузки нет, у инициатора — Шип.
+  if (op.kind === "namtharThorn") {
+    if (Object.keys(op).some(k => k !== "kind")) return { ok: false, reason: "namtharThorn: лишние поля" };
+    if (!hasGearFlag(ctx.initiator, "namtharThorn")) return { ok: false, reason: "у инициатора нет Шипа Намтар" };
+    return { ok: true };
+  }
+  // Ксанитские Врата (core стр. 391): запереть призыв в коде участника-техножреца.
+  if (op.kind === "xaniteLock") {
+    if (Object.keys(op).some(k => !["kind", "demonName", "successes", "budget", "startDestabilize", "ritualName", "dominionMods"].includes(k))) return { ok: false, reason: "xaniteLock: лишние поля" };
+    return hasItemNamed(ctx.target, "Xanite Gate", ["techPower"]) ? { ok: true } : { ok: false, reason: "у цели нет Ксанитских Врат" };
+  }
+  // Арсенал, Зов (combat/psy-summons.mjs): предмет с меткой этого псайкера.
+  if (op.kind === "arsenalPull") {
+    if (Object.keys(op).some(k => !["kind", "itemId"].includes(k))) return { ok: false, reason: "arsenalPull: лишние поля" };
+    const marked = ctx.target?.items?.get?.(op.itemId);
+    return ["arsenal", "call"].some(k => isMarkedBy(marked, ctx.initiator, k)) ? { ok: true } : { ok: false, reason: "на предмете нет метки псайкера" };
+  }
+  // Ад в Бутылке (core стр. 398): убрать демона в сосуд, обида демона — участникам.
+  if (op.kind === "bottleIn" || op.kind === "bottleGrudge") {
+    if (Object.keys(op).some(k => k !== "kind" && k !== "demonName")) return { ok: false, reason: "bottle: лишние поля" };
+    if (!hasItemNamed(ctx.initiator, "Hell in a Bottle", ["ritual"])) return { ok: false, reason: "у инициатора нет ритуала Ад в Бутылке" };
+    if (op.kind === "bottleGrudge") return typeof op.demonName === "string" && op.demonName ? { ok: true } : { ok: false, reason: "bottle: нет имени демона" };
+    return ["daemon", "demonPrince"].includes(ctx.target?.type) ? { ok: true } : { ok: false, reason: "в сосуд — только демона" };
+  }
+  // Красные Пески (Гладиатор): смертельно раненный противник Беспомощен вместо смерти.
+  if (op.kind === "redSands") {
+    if (Object.keys(op).length !== 1) return { ok: false, reason: "redSands: лишние поля" };
+    return hasItemNamed(ctx.initiator, "Red Sands", ["trait"]) ? { ok: true } : { ok: false, reason: "у инициатора нет Красных Песков" };
+  }
+  // Укус Вампира (core стр. 157): урон в W, Обескровливание, тест на Ступор.
+  if (op.kind === "vampireBite") {
+    if (Object.keys(op).some(k => !["kind", "amount", "bleed", "stupor"].includes(k))) return { ok: false, reason: "vampireBite: лишние поля" };
+    if (!Number.isInteger(op.amount) || op.amount < 1 || op.amount > 70) return { ok: false, reason: "vampireBite: урон вне 1…70" };
+    if (!Number.isInteger(op.bleed) || op.bleed < 0 || op.bleed > 6 || typeof op.stupor !== "boolean") return { ok: false, reason: "vampireBite: поля" };
+    if (!hasThirst(ctx.initiator)) return { ok: false, reason: "у инициатора нет Жажды" };
+    return { ok: true };
+  }
+  // Власяницы Переноса (core стр. 243): урон Варп-Оружия переходит второму носителю — оба в рубашках.
+  if (op.kind === "ciliceDamage") {
+    if (Object.keys(op).some(k => k !== "kind" && k !== "amount")) return { ok: false, reason: "ciliceDamage: лишние поля" };
+    if (!Number.isInteger(op.amount) || op.amount < 1 || op.amount > RELAY_DAMAGE_MAX) return { ok: false, reason: "ciliceDamage: урон вне 1…80" };
+    if (!hasGearFlag(ctx.initiator, "cilice") || !hasGearFlag(ctx.target, "cilice")) return { ok: false, reason: "нет пары власяниц" };
+    return { ok: true };
+  }
+  // Хрустальный Шпиль (core стр. 261, combat/crystal-spire.mjs): взорвался от чужой силы/ритуала — пометить разбитым.
+  if (op.kind === "spireBreak") {
+    if (Object.keys(op).some(k => k !== "kind" && k !== "itemId")) return { ok: false, reason: "spireBreak: лишние поля" };
+    const it = typeof op.itemId === "string" ? ctx.target?.items?.get?.(op.itemId) : null;
+    const f = it?.flags?.[NS];
+    if (!f?.crystalSpire || !f?.crystalSpireOn || f?.crystalSpireBroken) return { ok: false, reason: "spireBreak: не включённый шпиль" };
+    return { ok: true };
+  }
+  // Огнетушитель / Тушитель (core стр. 261, combat/extinguisher.mjs): погасить Горение цели или ослабить его.
+  if (op.kind === "extinguish") {
+    if (Object.keys(op).some(k => !["kind", "mode", "chargeItemId"].includes(k))) return { ok: false, reason: "extinguish: лишние поля" };
+    if (!["out", "weaken"].includes(op.mode)) return { ok: false, reason: "extinguish: режим" };
+    if (op.chargeItemId != null) {
+      // Тушитель расходуется ГМом вместе с тушением — свой предмет с флагом.
+      if (op.mode !== "out" || !ctx.initiator?.items?.get?.(op.chargeItemId)?.flags?.[NS]?.extinguisherCharge) return { ok: false, reason: "нет Тушителя" };
+    } else if (!hasGearFlag(ctx.initiator, "extinguisher") && !hasItemNamed(ctx.initiator, "Fireproof", ["talent"])) return { ok: false, reason: "у инициатора нет огнетушителя" };
+    return { ok: true };
+  }
+  // Вихревая Подвеска (core стр. 243): прервать поддержание силы цели — только id предмета-силы.
+  if (op.kind === "vortexDispel") {
+    if (Object.keys(op).some(k => k !== "kind" && k !== "itemId")) return { ok: false, reason: "vortexDispel: лишние поля" };
+    if (typeof op.itemId !== "string" || !/^[A-Za-z0-9]{16}$/.test(op.itemId)) return { ok: false, reason: "vortexDispel: id" };
+    if (!hasGearFlag(ctx.initiator, "vortexPendant")) return { ok: false, reason: "у инициатора нет Вихревой Подвески" };
+    return { ok: true };
+  }
+  // Психический Обвал (core стр. 62): развеять чужую силу, нацеленную на инициатора с этим Талантом.
+  if (op.kind === "collapseDispel") {
+    if (Object.keys(op).some(k => k !== "kind" && k !== "itemId")) return { ok: false, reason: "collapseDispel: лишние поля" };
+    const it = typeof op.itemId === "string" ? ctx.target?.items?.get?.(op.itemId) : null;
+    if (it?.type !== "psychicPower" || !ctx.initiator?.uuid || it.system?.sustainedTargetUuid !== ctx.initiator.uuid) return { ok: false, reason: "collapseDispel: сила не на инициаторе" };
+    if (!hasRuleFlag(ctx.initiator, "psyResist.core.psychicCollapse")) return { ok: false, reason: "collapseDispel: нет Таланта" };
+    return { ok: true };
+  }
   return { ok: false, reason: `неизвестный вид: ${op.kind}` };
+}
+
+/** У актора есть предмет с флагом снаряжения (Шип Намтар, Вихревая Подвеска). */
+function hasGearFlag(actor, key) {
+  return [...(actor?.items ?? [])].some(i => i?.flags?.[NS]?.[key]);
 }
 
 /** Виды цели, которые выбирает игрок (apps/target-choice.mjs::TARGET_CHOICE_KINDS) и поля записи цели. */
@@ -471,7 +677,8 @@ export async function hatredTemplate() {
  * затрёт первую (wdbc-ekrk2). Листовых вызовов вглубь (writeToTarget) у этих видов нет,
  * поэтому очередь не может запереться сама на себе.
  */
-const SERIAL_KINDS = new Set(["apDebt", "grantCognition", "grantEnergy"]);
+// Императив: «прочитал прежний → удалил → создал» — два наложения на одну цель вперемешку дали бы два носителя.
+const SERIAL_KINDS = new Set(["apDebt", "grantCognition", "grantEnergy", "imperativeApply", "imperativeExtend", "infoParryCancel", "flameEaterAbsorb"]);
 const WRITE_CHAINS = new Map();
 
 /** Записи по одной цели идут друг за другом; отказ одной не глушит следующие. */
@@ -493,13 +700,35 @@ export function performTargetWrite(target, op, initiator = null) {
 
 async function _performTargetWrite(target, op, initiator) {
   if (op.kind === "update") return target.update(op.data);
+  if (op.kind === "soulDevoured") return target.setFlag(NS, FATE_SAVE_FAILED_FLAG, true);
+  if (op.kind === "namtharThorn") return (await import("./psychic-gear.mjs")).clearCooldowns(target);
+  if (op.kind === "flameEaterAbsorb") return (await import("./flame-eater.mjs")).performFlameEaterAbsorb(target, op);
+  if (op.kind === "xaniteLock") return (await import("../apps/delayed-summon.mjs")).performXaniteLock(target, op);
+  if (op.kind === "arsenalPull") return (await import("./psy-summons.mjs")).performArsenalPull(target, op, initiator);
+  if (op.kind === "bottleIn") return (await import("../apps/hell-bottle.mjs")).performBottleIn(target);
+  if (op.kind === "bottleGrudge") return (await import("../apps/hell-bottle.mjs")).performBottleGrudge(target, op);
+  if (op.kind === "redSands") return (await import("./momentum.mjs")).performRedSands(target);
+  if (op.kind === "vampireBite") return (await import("./vampire-thirst.mjs")).performVampireBite(target, op);
+  if (op.kind === "spireBreak") return (await import("./crystal-spire.mjs")).breakSpire(target, op.itemId);
+  if (op.kind === "extinguish") return (await import("./extinguisher.mjs")).applyExtinguish(target, op.mode, initiator, op.chargeItemId);
+  if (op.kind === "ciliceDamage") return (await import("../rules/wounds.mjs")).applyWoundLoss(target, op.amount);
+  if (op.kind === "vortexDispel" || op.kind === "collapseDispel") {
+    const power = target.items?.get?.(op.itemId);
+    if (power?.type !== "psychicPower" || !power.system?.isSustained) return null;
+    const { sustainOffPatch } = await import("./psychic-sustain.mjs");
+    const { syncItemEffectsDisabled } = await import("../apps/effects.mjs");
+    await power.update(sustainOffPatch(power));
+    return syncItemEffectsDisabled(power);
+  }
   if (op.kind === "addFatigue") {
     const { addFatigue } = await import("../sheets/tabs/conditions.mjs");
-    return addFatigue(target, Number(op.amount));
+    return addFatigue(target, Number(op.amount), { external: true });
   }
   if (op.kind === "resonance" || op.kind === "snareCut") {
     const { conditionApplyFields, conditionRemoveFields } = await import("../sheets/tabs/conditions.mjs");
     const fields = op.kind === "resonance" ? conditionApplyFields("resonance", op.level, target) : conditionRemoveFields("helpless");
+    // Путы психосилы перерезаны — запись пленника (combat/psy-tails.mjs) снимается вместе с ними.
+    if (op.kind === "snareCut" && target.flags?.[NS]?.psyBound?.length) await (await import("./psy-tails.mjs")).forgetSnareBindings(target);
     return Object.keys(fields).length ? target.update(fields) : null;
   }
   if (op.kind === "apDebt") {
@@ -556,7 +785,12 @@ async function _performTargetWrite(target, op, initiator) {
   }
   if (op.kind === "pariahTouch") {
     const { applyWoundLoss } = await import("../rules/wounds.mjs");
-    return applyWoundLoss(target, Number(op.amount));
+    const res = await applyWoundLoss(target, Number(op.amount));
+    // Раны касания не лечатся сверхъестественным (597-r3): счётчик на цели.
+    const { PARIAH_SCAR_FLAG, pariahScarAfterTouch } = await import("../rules/null-zones.mjs");
+    const scar = pariahScarAfterTouch(target.getFlag?.("warhammer-dbc", PARIAH_SCAR_FLAG), res);
+    if (scar > 0) await target.setFlag("warhammer-dbc", PARIAH_SCAR_FLAG, scar);
+    return res;
   }
   if (op.kind === "singForMeDamage" || op.kind === "singForMeBoon" || op.kind === "wallPush") {
     const { performNoiseMarineWrite } = await import("./noise-marine.mjs");
@@ -578,10 +812,71 @@ async function _performTargetWrite(target, op, initiator) {
     const { performSoulBondWrite } = await import("./soul-binding.mjs");
     return performSoulBondWrite(target, op, initiator);
   }
+  if (op.kind === "charDamage") {
+    const { applyCharDamageButton } = await import("./char-damage-button.mjs");
+    return applyCharDamageButton(target, { keys: op.keys, formula: op.formula, amount: op.amount, permanent: op.permanent,
+      source: op.source, untilHours: op.untilHours, lock: op.lock });
+  }
+  if (op.kind === "techHeal") {
+    const { healActor } = await import("./heal-target.mjs");
+    return healActor(target, op.amount, { healer: initiator });
+  }
+  if (op.kind === "imperativeApply" || op.kind === "imperativeExtend") {
+    const { performImperativeWrite } = await import("./imperative-write.mjs");
+    return performImperativeWrite(target, op, initiator);
+  }
+  if (op.kind === "medicHeal") {
+    const { performMedicHeal } = await import("../sheets/tabs/healing.mjs");
+    return performMedicHeal(target, op, initiator);
+  }
+  if (op.kind === "thrallWyrdDeath") {
+    const { performThrallWyrdDeath } = await import("./thrall-wyrd.mjs");
+    return performThrallWyrdDeath(target, initiator);
+  }
+  if (op.kind === "critHeal") {
+    const { performCritHeal } = await import("./crit-penalties.mjs");
+    return performCritHeal(target, op.scope);
+  }
+  if (op.kind === "commanderRescue") {
+    const { performCommanderRescue } = await import("./commander-rescue.mjs");
+    return performCommanderRescue(target, op, initiator);
+  }
+  if (op.kind === "torture") {
+    const { performTortureWrite } = await import("../apps/torture.mjs");
+    return performTortureWrite(target, op, initiator);
+  }
   if (op.kind === "dreadWailFear") {
     const { grantDreadWailFear } = await import("./timed-effects.mjs");
     return grantDreadWailFear(target, initiator);
   }
+  if (op.kind === "infoParryCancel") {
+    // Одна активация — одна отмена (ревью 01.12 п.3): метка на активаторе.
+    const done = target.getFlag?.(NS, "parriedActivations");
+    const list = Array.isArray(done) ? done : [];
+    if (op.activationId && list.includes(op.activationId)) return null;
+    const en = target.system?.energy, cog = target.system?.cognition;
+    const upd = {};
+    if (op.activationId) upd[`${FLAG_PREFIX}parriedActivations`] = [...list, op.activationId].slice(-20);
+    if (op.refundFatigue > 0) upd["system.fatigue.value"] = Math.max(0, (Number(target.system?.fatigue?.value) || 0) - op.refundFatigue);
+    if (op.refundEnergy > 0 && en) {
+      const cap = Number(en.maxTotal ?? en.max) || 0;
+      const v = (Number(en.value) || 0) + op.refundEnergy;
+      upd["system.energy.value"] = cap > 0 ? Math.min(cap, v) : v;
+    }
+    if (op.leech > 0 && cog) upd["system.cognition.value"] = Math.max(0, (Number(cog.value) || 0) - op.leech);
+    if (Object.keys(upd).length) await target.update(upd);
+    const item = op.itemId ? target.items?.get?.(op.itemId) : null;
+    // Процесс снимается; срок без Процесса (пачка Ж) — гасится (ревью 01.12 п.4).
+    const timed = item?.flags?.[NS]?.psyTimed;
+    if (item?.type === "techPower" && (item.system?.sustained || timed)) {
+      if (item.system?.sustained) await item.update({ "system.sustained": false });
+      if (timed) await item.unsetFlag(NS, "psyTimed");
+      const { syncItemEffectsDisabled } = await import("../apps/effects.mjs");
+      await syncItemEffectsDisabled(item);
+    }
+    return null;
+  }
+  if (op.kind === "electroCoronaSpent") return performCoronaSpent(target, op.defenderUuid);
   if (op.kind === "inspireHatred") {
     const item = inspiredHatredData(op.target, { uuid: initiator?.uuid ?? "", name: initiator?.name ?? "" }, await hatredTemplate());
     return target.createEmbeddedDocuments("Item", [item]);

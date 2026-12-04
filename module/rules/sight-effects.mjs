@@ -70,7 +70,10 @@ export const OMNI_COMBINED = Object.freeze({
   aimIgnoresRunning: true,    // Предсказатель Движения: (Прицеливание) без штрафа за бег цели
   rofSingleAttackMod: 10,     // Лазерный: +10 к попаданию одиночным
   rofSemiAttackMod: 5,        // Целеуказатель: +5 короткой очередью
-  rofFullAttackMod: 10        // Целеуказатель: +10 длинной очередью
+  rofFullAttackMod: 10,       // Целеуказатель: +10 длинной очередью
+  calledShotReduce: 10,       // Окулюс: штраф Избирательной меньше на 10
+  calledShotReduceCover: 20,  // Окулюс: …на 20, если цель в укрытии
+  overwatchArc: 180           // Широкоугловой: сектор Караула до 180°
 });
 
 /** Омни-Прицел ли этот мод. */
