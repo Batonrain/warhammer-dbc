@@ -11,14 +11,17 @@ import { _toggleShield, _rollShieldActivation, _repairShield } from "../../comba
 import { on, esc } from "../../helpers/utils.mjs";
 import { canEquipInHands, handsOccupied, getHeldHand, setHeldHand, isWristMounted, weaponHandsRequired } from "../../rules/hands.mjs";
 import { terminatorWeaponBan } from "../../rules/terminator-armour.mjs";
-import { heavyBodyArmourBan } from "../../rules/heavy-body.mjs";
+import { heavyBodyArmourBan, heavyBodyGearBan } from "../../rules/heavy-body.mjs";
 import { brokenChainsArmourBan } from "../../rules/wild-psyker-talents.mjs";
 import { rollInfoguard as _rollInfoguard } from "../../apps/infoguard.mjs";
 import { showDelegateTestPicker as _showDelegateTestPicker } from "../../rules/delegate-test.mjs";
 import { useDetonateGrenadeInRig } from "../../combat/draw-action.mjs";
 import { useHololithBriefing } from "../../combat/hololith-briefing.mjs";
 import { useSwingItem, useThrowItem } from "../../combat/improvised-item.mjs";
-import { spendActionPoints } from "../../combat/action-economy.mjs";
+import { spendActionPoints, isEncounterActive, effectiveActionPointsMax, hasActionEconomy } from "../../combat/action-economy.mjs";
+import { modToggleApCost } from "../../rules/autosense-jacks.mjs";
+import { modToggleGate, affordableBalanceTiers, modReloadApCost } from "../../rules/weapon-mod-mode.mjs";
+import { aethericRechargeLeft } from "../../rules/daemon-bane-mods.mjs";
 import { quickDrawFree } from "../../combat/quick-draw.mjs";
 import { releaseRunAndGunLock } from "../../combat/free-shot.mjs";
 import { drawFireOfferHtml } from "../../combat/free-shot.mjs";
@@ -85,7 +88,7 @@ export async function equipItem(item, equipped) {
   // Тяжёлое тело (rules/heavy-body.mjs): Облитератор брони не носит — только НОВОЕ надевание.
   // Порванные Цепи (Дикий Псайкер, rules/wild-psyker-talents.mjs): без жёсткой и силовой брони.
   const armourBan = equipped && item.parent
-    ? (heavyBodyArmourBan(item.parent, item) || brokenChainsArmourBan(item.parent, item)) : "";
+    ? (heavyBodyArmourBan(item.parent, item) || heavyBodyGearBan(item.parent, item) || brokenChainsArmourBan(item.parent, item)) : "";
   if (armourBan) { ui.notifications?.warn(`${item.name}: ${armourBan}`); return; }
   // Hard (wdbc-8b5): блокируем только НОВОЕ надевание — существующие
   // «нелегальные» связки на старых листах не трогаем (тот же принцип, что
@@ -177,14 +180,25 @@ export async function setWeaponLoadedAmmo(item, ammoId) {
 
 /** Установка модификации/системы на носителя (оружие или броню). */
 export async function installGearMod(item, hostId) {
-  if (!item || !hostId) return;
+  if (!item || !hostId) return false;
+  // Полевая Сборка: в бою штык/прицел на пистолете или ручном оружии — только с Талантом, полное действие.
+  const { fieldAssemblyGate } = await import("../../combat/field-assembly.mjs");
+  if (!await fieldAssemblyGate(item, item.parent?.items?.get(hostId) ?? null)) return false;
   await item.update({ "system.installedOn": hostId });
   await syncItemEffectsDisabled(item);
+  return true;
 }
 
 /** Снятие с носителя: заодно выключает включаемую систему — бонусы не должны висеть. */
 export async function uninstallGearMod(item) {
   if (!item) return;
+  const { fieldAssemblyGate } = await import("../../combat/field-assembly.mjs");
+  if (!await fieldAssemblyGate(item, item.parent?.items?.get(item.system?.installedOn) ?? null)) return;
+  // Снятая Древкопушка/Ствол-рукоятка возвращает встроенный ствол на лист.
+  if (item.type === "weaponMod" && item.system?.effects?.integratesWeapon && item.parent) {
+    const { extractIntegratedGun } = await import("../../combat/integrated-gun.mjs");
+    await extractIntegratedGun(item.parent, item, { silent: true });
+  }
   await item.update({ "system.installedOn": "", "system.active": false });
   await syncItemEffectsDisabled(item, false);
 }
@@ -192,8 +206,134 @@ export async function uninstallGearMod(item) {
 /** Вкл/выкл включаемой системы: её бонусы учитываются только во включённом состоянии. */
 export async function toggleGearModActive(item) {
   if (!item) return;
-  await item.update({ "system.active": !item.system.active });
+  // Порты Авточувств подключаются полным действием (595-r0); Угловой Ствол — полудействием в обе
+  // стороны; включить Вспышковый Модуль с пустым баком — сменить бак (Rld 2). В бою без ОД — отказ.
+  const turningOn = !item.system.active;
+  // Подавитель Инерции (И-7): включение — свободное действие за заряды батареи, уровень Баланса на выбор.
+  let tierUpd = {};
+  if (turningOn && (item.system.effects?.balanceTiers ?? []).length) {
+    const tier = await pickBalanceTier(item);
+    if (!tier) return;
+    tierUpd = { "system.charges.value": (Number(item.system.charges?.value) || 0) - tier.charges, "system.chosenBalance": tier.balance };
+  }
+  // Пентаграмматические Печати: ВКЛ = печати вписаны — Бог или Истинное Имя (core стр. 225; 1 час работы — за столом).
+  if (turningOn && item.system.effects?.pentagrammicSeals) {
+    const seal = await pickSeal(item);
+    if (!seal) return;
+    tierUpd = { "system.seal.god": seal.god, "system.seal.name": seal.name, "system.seal.actorId": seal.actorId };
+  }
+  const { cost, refill } = modToggleGate(item, turningOn, modToggleApCost(item, turningOn));
+  // Смена бака дольше Хода (Вспышковый Модуль, Rld 2 = 4 ОД) — по частям, Длительное действие (возврат QA 01.12).
+  if (cost && item.parent && !await payModAp(item, cost, refill ? "смена бака" : "переключение")) return;
+  await item.update({ "system.active": turningOn, ...tierUpd,
+    ...(refill ? { "system.charges.value": Number(item.system.charges?.max) || 0 } : {}) });
+  if (refill) ui.notifications?.info(`«${item.name}»: заряд сменён (${cost} ОД), режим включён.`);
   await syncItemEffectsDisabled(item);
+}
+
+/**
+ * Пентаграмматические Печати: что вписать — символику Бога или Истинное Имя демона. Имя — выделенный
+ * токен (его актор из мира) или вписанное рукой. null — отмена.
+ */
+async function pickSeal(mod) {
+  const { WARP_GODS } = await import("../../constants/veil.mjs");
+  const tgt = [...(game.user?.targets ?? [])][0]?.actor ?? null;
+  const baseId = tgt ? (tgt.token?.baseActor?.id ?? tgt.id) : "";
+  const cur = mod.system?.seal ?? {};
+  const res = await foundry.applications.api.DialogV2.prompt({
+    window: { title: `${mod.name}: что вписать` },
+    content: `<p>Символика Бога — против его последователей; Истинное Имя — против этого демона (Sanctified, Преимущество, +1 кубик).</p>
+      <div class="form-group"><label>Бог</label><select name="god"><option value="">— Истинное Имя —</option>${WARP_GODS.map(g =>
+        `<option value="${g.key}"${cur.god === g.key ? " selected" : ""}>${g.label}</option>`).join("")}</select></div>
+      <div class="form-group"><label>Истинное Имя (демон)</label><input type="text" name="name" value="${esc(tgt?.name ?? cur.name ?? "")}"/></div>
+      ${tgt ? `<p class="hint">Выделен «${esc(tgt.name)}» — Имя будет привязано к нему.</p>` : ""}`,
+    ok: { label: "Вписать", callback: (_ev, button) => ({ god: button.form.elements.god.value, name: button.form.elements.name.value.trim() }) },
+    rejectClose: false
+  }).catch(() => null);
+  if (!res || (!res.god && !res.name)) return null;
+  if (res.god) return { god: res.god, name: "", actorId: "" };
+  return { god: "", name: res.name, actorId: tgt && res.name === tgt.name ? baseId : "" };
+}
+
+/** Подавитель Инерции: «1 заряд — Баланс до 0, 3 заряда — до 1» (core стр. 207). null — отмена/нет зарядов. */
+async function pickBalanceTier(mod) {
+  const tiers = affordableBalanceTiers(mod);
+  if (!tiers.length) {
+    ui.notifications?.warn(`«${mod.name}»: батарея пуста — перезарядите (Rld ${mod.system.charges?.reload ?? 2}).`);
+    return null;
+  }
+  const pick = await foundry.applications.api.DialogV2.wait({
+    window: { title: mod.name },
+    content: `<p>Зарядов: <b>${Number(mod.system.charges?.value) || 0}</b>. Баланс поднимается до начала вашего следующего Хода.</p>`,
+    rejectClose: false,
+    buttons: [
+      ...tiers.map((t, i) => ({ action: String(i), label: `${t.charges} заряд${t.charges === 1 ? "" : "а"} → Баланс ${t.balance}` })),
+      { action: "cancel", label: "Отмена" }
+    ]
+  });
+  return tiers[Number(pick)] ?? null;
+}
+
+/**
+ * Оплата ОД действия с модом. Дороже, чем ОД за Ход в бою (Rld 2 = 4 ОД), — Длительное действие (стр. 12):
+ * по ОД Хода за нажатие, сделанное копится флагом на моде, действие — на последнем шаге
+ * (тот же приём, что перезарядка оружия, combat/reload.mjs::reloadStep). true — оплачено целиком.
+ */
+async function payModAp(mod, cost, what) {
+  const actor = mod.parent;
+  const perTurn = effectiveActionPointsMax(actor);
+  if (!(isEncounterActive() && hasActionEconomy(actor) && perTurn > 0 && cost > perTurn))
+    return spendActionPoints(actor, cost, { physical: true });
+  const { reloadStep } = await import("../../combat/reload.mjs");
+  const prev = mod.getFlag?.("warhammer-dbc", "modApProgress");
+  const progress = (prev && Number(prev.need) === cost) ? prev : { need: cost, paid: 0 };
+  const avail = Number(actor.system?.actionPoints?.value) || 0;
+  const step = reloadStep(progress, avail > 0 ? Math.min(perTurn, avail) : perTurn);
+  if (!await spendActionPoints(actor, step.pay, { physical: true, sustained: true })) return false;
+  if (!step.done) {
+    await mod.setFlag("warhammer-dbc", "modApProgress", { need: cost, paid: step.paid });
+    ui.notifications?.info(`«${mod.name}»: ${what} дольше Хода — сделано ${step.paid} из ${cost} ОД; в следующий Ход нажмите снова.`);
+    return false;
+  }
+  if (prev) await mod.unsetFlag?.("warhammer-dbc", "modApProgress");
+  return true;
+}
+
+/** Перезарядка мода с зарядами (бак Прометеева Поля Rld ½, Желоб Rld 1, батарея Подавителя Rld 2). */
+export async function rechargeWeaponMod(mod) {
+  const max = Number(mod?.system?.charges?.max) || 0;
+  if (!mod || max <= 0) return;
+  if ((Number(mod.system.charges?.value) || 0) >= max) return ui.notifications?.info(`«${mod.name}»: заряды полны (${max}/${max}).`);
+  // Эфирный Накопитель: «перезарядиться 1 час в руках или на разгрузке» — по мировому времени после разряда.
+  const left = aethericRechargeLeft(mod, Number(game.time?.worldTime) || 0);
+  if (left > 0) return ui.notifications?.warn(`«${mod.name}» ещё заряжается: осталось ${Math.ceil(left / 60)} мин игрового времени.`);
+  // Трещотка: «Замена зарядов требует 5 минут работы» — не в бою (ревью 01.12).
+  if (mod.system?.effects?.rattle && isEncounterActive())
+    return ui.notifications?.warn(`«${mod.name}»: замена зубьев — 5 минут работы, только вне боя.`);
+  // Кадило: бак заправляется газом или дымом — какой гранатой (combat/censer.mjs). Выбор пишется вместе с зарядами,
+  // после оплаты.
+  let fillUpd = {};
+  if (mod.system?.effects?.censer) {
+    const { pickCenserFill } = await import("../../combat/censer.mjs");
+    const fill = await pickCenserFill(mod);
+    if (!fill) return;
+    fillUpd = { "system.censerFill.name": fill.name, "system.censerFill.uuid": fill.uuid };
+  }
+  const cost = modReloadApCost(mod);
+  if (cost && mod.parent && !await payModAp(mod, cost, "перезарядка")) return;
+  await mod.update({ "system.charges.value": max, ...fillUpd });
+  ui.notifications?.info(`«${mod.name}»: перезаряжено (${max}/${max}${cost ? `, ${cost} ОД` : ""}).`);
+}
+
+/** Починка износа режима мода (Бласт Модуль): смена работы, без теста — Надёжность оружия возвращается. */
+export async function repairModWear(mod) {
+  const wear = Number(mod?.system?.wear) || 0;
+  if (!mod || wear <= 0) return;
+  // «Смена работы» — часы, не действие в бою.
+  if (isEncounterActive()) return ui.notifications?.warn(`«${mod.name}»: починка — смена работы, только вне боя.`);
+  await mod.update({ "system.wear": 0 });
+  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: mod.parent }),
+    content: `<div class="roll-damage-meta">🔧 «${esc(mod.name)}»: починено сменой работы (без теста) — Надёжность оружия +${wear}.</div>` });
 }
 
 export function activateGearListeners(root, actor, {
@@ -259,6 +399,11 @@ export function activateGearListeners(root, actor, {
   on(root, ".item-stored-cb", "change", async ev => {
     const item = actor.items.get(ev.currentTarget.dataset.itemId);
     if (item) await item.update({ "system.stored": ev.currentTarget.checked });
+  });
+  // Рука щита-перчатки (Руническая Перчатка, стр. 242): флаг shieldHand, «main» | «off».
+  on(root, ".shield-hand-select", "change", async ev => {
+    const item = actor.items.get(ev.currentTarget.dataset.itemId);
+    if (item) await item.update({ "flags.warhammer-dbc.shieldHand": ev.currentTarget.value });
   });
 
   // ── Ручные щиты (стр. 215) ───────────────────────────────────────────
@@ -330,7 +475,10 @@ export function activateGearListeners(root, actor, {
   // ── Улучшения и системы на носителе (инлайн-выпадашка в строке носителя) ──
   on(root, ".gear-mod-install", "change", async ev => {
     ev.stopPropagation();
-    await installGearMod(actor.items.get(ev.currentTarget.dataset.itemId), ev.currentTarget.value);
+    const sel = ev.currentTarget;
+    const mod = actor.items.get(sel.dataset.itemId);
+    // Отказ (Полевая Сборка) — выпадашка возвращается к прежнему носителю.
+    if (!await installGearMod(mod, sel.value) && mod) sel.value = mod.system?.installedOn ?? "";
   });
 
   on(root, ".gear-mod-uninstall", "click", async ev => {
@@ -347,6 +495,25 @@ export function activateGearListeners(root, actor, {
   on(root, ".armormod-active-toggle", "click", async ev => {
     ev.preventDefault(); ev.stopPropagation();
     await toggleGearModActive(actor.items.get(ev.currentTarget.dataset.itemId));
+  });
+
+  // Бласт Модуль (core стр. 171): износ режима «пока не будет починено сменой работы (без теста)».
+  on(root, ".weapon-mod-wear-repair", "click", async ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    await repairModWear(actor.items.get(ev.currentTarget.dataset.itemId));
+  });
+
+  // Древкопушка / Ствол-рукоятка (core стр. 222, вариант Б): встроить ствол в носитель или извлечь.
+  on(root, ".weapon-mod-integrate", "click", async ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    const { toggleIntegratedGun } = await import("../../combat/integrated-gun.mjs");
+    await toggleIntegratedGun(actor, actor.items.get(ev.currentTarget.dataset.itemId));
+  });
+
+  // Заряды мода (И-7): бак Прометеева Поля, Ядовитый Желоб, батарея Подавителя Инерции.
+  on(root, ".weapon-mod-recharge", "click", async ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    await rechargeWeaponMod(actor.items.get(ev.currentTarget.dataset.itemId));
   });
 
   // Инфограждение прямо из строки таблицы (wdbc-0rka) — та же пара кнопок,

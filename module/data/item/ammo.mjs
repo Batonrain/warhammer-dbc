@@ -26,6 +26,18 @@ export class AmmoData extends foundry.abstract.TypeDataModel {
       attackMod:          num(0, "Меткость"),
       damageMod:          num(0, "Урон"),
       damageDiceMod:      num(0, "Кубы урона"),
+      // «Меняет кубик урона на 1d5» (Капсула, стр. 204): грань кубика базы
+      // взамен; 0 — не менять (combat/attack-weapon.mjs::swapDamageDie).
+      damageDieOverride:  num(0, "Кубик урона взамен (грани)"),
+      // Токс Спрэй (стр. 206): Надёжность оружия меняется навсегда при первой
+      // зарядке — метка на оружии, не копится (rules/ammo-scar.mjs).
+      permReliabilityMod: num(0, "Надёжность оружия навсегда"),
+      // Адский Огонь (стр. 188, 205): против биологических игнорирует Natural
+      // Armour (combat/damage.mjs, rules/natural-machine-armour.mjs).
+      ignoreNaturalArmourBio: new BooleanField({ initial: false, label: "Игнорирует Естественную Броню (биологические)" }),
+      // Щитобой Экзитуса (стр. 188): купола и сквозные щиты не защищают, перегрузка
+      // бросается с порогом ×2 (combat/damage.mjs, rules/ammo-override.mjs::shieldbreakerOverloads).
+      shieldbreaker: new BooleanField({ initial: false, label: "Щитобой: купола и сквозные щиты не защищают" }),
       damageTypeOverride: new StringField({ initial: "", label: "Тип урона взамен" }),
       // Подвид урона взамен (wdbc-q0q8) — та же роль, что damageTypeOverride
       // выше, но для DAMAGE_SUBTYPES: боеприпас, меняющий природу урона

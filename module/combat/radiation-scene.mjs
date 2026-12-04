@@ -75,8 +75,9 @@ export async function sceneRadiationClock(actor, { from, to }) {
   const lines = [];
   let sick = false;
   for (let i = 0; i < tests && !died; i++) {
-    const t = await rollConditionCharTest(actor, "t");
+    const t = await rollConditionCharTest(actor, "t", 0, { radiationTest: true });
     if (!t.success) sick = true;
+    if (t.rerollNote) lines.push(t.rerollNote.replace(/^<div class="roll-threshold">|<\/div>$/g, ""));
     lines.push(`Доза ${(Math.floor(dose / 10) + i + 1) * 10} — тест T+0 (<b>${t.eff}</b>): <b>${t.rv}</b> ${t.success
       ? `<span class="roll-success">успех</span>` : `<span class="roll-failure">провал → лучевая болезнь</span>`}`);
   }

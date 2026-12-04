@@ -11,6 +11,7 @@ import { hasRuleFlag } from "../rules/flags.mjs";
 import { hasAbility } from "../rules/ability-by-key.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { mechFormulaTotalSafe } from "../rules/mech-formula.mjs";
+import { isEndlessLinger, lingerModeOf } from "../regions/linger-special.mjs";
 
 /**
  * Иммунитет к свойству оружия (wdbc-plsf): capability
@@ -139,20 +140,36 @@ export function isDiceRating(r) {
   return typeof r === "string" && /^\s*\d*d\d+\s*$/i.test(r);
 }
 
-/** У оружия есть зона «Остаётся»: число раундов больше нуля или кубик длительности. */
+/**
+ * Рейтинг Linger — формула от стрелка («Cor.b» у Чёрного Дыма, стр. 439):
+ * строка, не число, не кубик и не «?». Считается при размещении зоны
+ * (resolveLingerRounds с данными стрелка), до того держится строкой.
+ */
+function isFormulaLinger(r) {
+  return typeof r === "string" && r.trim() !== "" && !isDiceRating(r) && !isEndlessLinger(r)
+    && !Number.isFinite(Number(r));
+}
+
+/**
+ * У оружия есть зона «Остаётся»: число раундов больше нуля, кубик длительности,
+ * «?» (бессрочная зона Вихревой и нанитов) или формула от стрелка (Cor.b).
+ */
 export function hasLinger(wp) {
   const r = wp?.lingerRating;
-  return isDiceRating(r) || Number(r) > 0;
+  return isDiceRating(r) || isEndlessLinger(r) || isFormulaLinger(r) || Number(r) > 0;
 }
 
 /**
  * Длительность зоны «Остаётся» в раундах. Число отдаётся как есть, кубик
  * («1d5») бросается ОДИН раз при размещении зоны — `roll(formula)` отдаёт
  * итог броска (в hooks.mjs он же пишет бросок в чат, чтобы игрок видел, сколько
- * раундов выпало). Пусто, 0 и мусор — 0, то есть зоны нет.
+ * раундов выпало). Формула («Cor.b») считается по `rollData` стрелка
+ * (mechRollData). Пусто, 0 и мусор — 0, то есть зоны нет. «?» сюда не
+ * приходит: бессрочную зону hooks.mjs ставит без счёта раундов.
  */
-export async function resolveLingerRounds(spec, roll) {
+export async function resolveLingerRounds(spec, roll, rollData = {}) {
   if (isDiceRating(spec)) return Math.max(0, Math.trunc(Number(await roll(String(spec).trim())) || 0));
+  if (isFormulaLinger(spec)) return Math.max(0, Math.trunc(Number(mechFormulaTotalSafe(String(spec).trim(), rollData)) || 0));
   return Math.max(0, Math.trunc(Number(spec) || 0));
 }
 
@@ -224,7 +241,7 @@ export function aggregateAuto(props) {
     devastatingRating: 0, wreckerRating: 0, hefty: false, heftyType: "",
     recoilRating: 0, carbine: false, antiAir: false, gyroStabilized: false,
     independent: false, wrist: false, digital: false, crunch: false, cheapShot: false,
-    smokeRating: 0, lingerRating: 0, lingerDrift: 0, revolver: false,
+    smokeRating: 0, lingerRating: 0, lingerDrift: 0, lingerMode: "", revolver: false,
     combi: false, cognis: false, arcing: false, arcRating: 0, arcDamage: 0,
     // Электродуга Best.Q (wdbc-3hgd0): Пробитие дуг (null — обычное, = Y) и
     // цепная дуга «дуги сами несут Arc (X/Y)»; Электропроводящее оружие.
@@ -330,9 +347,18 @@ export function aggregateAuto(props) {
       // Дыхание»/«Демоническая Артиллерия»). Кубик остаётся строкой до самого
       // размещения зоны (resolveLingerRounds в hooks.mjs бросает его там);
       // Math.max со строкой «1d5» дал бы NaN и молча убил бы зону.
-      if (isDiceRating(r)) a.lingerRating = String(r).trim();
-      else if (typeof a.lingerRating !== "string") a.lingerRating = Math.max(a.lingerRating, r);
-      a.lingerDrift  = Math.max(a.lingerDrift, p.rating2 || 0);
+      // «?» (Вихревая, наниты — зона до собственного конца) сильнее всего;
+      // формула от стрелка («Cor.b», Чёрный Дым) держится строкой до размещения.
+      if (isEndlessLinger(r)) a.lingerRating = String(r).trim();
+      else if (isEndlessLinger(a.lingerRating)) { /* бессрочную не перебить */ }
+      else if (isDiceRating(r) || isFormulaLinger(r)) a.lingerRating = String(r).trim();
+      else if (typeof a.lingerRating !== "string") a.lingerRating = Math.max(a.lingerRating, Number(r) || 0);
+      // Y кубиком («1d10» Вихревой, «1d5» нанитов) — бросается на каждое смещение.
+      const r2 = p.rating2;
+      if (isDiceRating(r2)) a.lingerDrift = String(r2).trim();
+      else if (typeof a.lingerDrift !== "string") a.lingerDrift = Math.max(a.lingerDrift, Number(r2) || 0);
+      const mode = lingerModeOf(p);
+      if (mode) a.lingerMode = mode;
     }
     if (au.arc !== undefined) {
       a.arcRating = Math.max(a.arcRating, r);
@@ -549,7 +575,7 @@ export function buildPropertyChatBlock(props, { jamAt } = {}) {
  * и _applyWeaponPropEffect резолвит актора по uuid вместо requireControlledActor,
  * не спрашивая игрока выцелить токен на сцене заново.
  */
-export function buildTargetEffectButtons(props, { hit, ammoName = "", forceActor = null, deg = null, damageType = "", hitLocation = "", poisoner = false, poisonBestOfTwo = false, trueRot = false, pyromaniac = false, pyromaniacAttackerUuid = "", igniter = "", fireDance = false } = {}) {
+export function buildTargetEffectButtons(props, { hit, ammoName = "", forceActor = null, deg = null, damageType = "", hitLocation = "", poisoner = false, poisonBestOfTwo = false, trueRot = false, pyromaniac = false, pyromaniacAttackerUuid = "", igniter = "", fireDance = false, unarmed = false, unseen = false, daemonBypass = false, psy = null } = {}) {
   if (!hit) return "";
   const btns = [];
 
@@ -626,7 +652,12 @@ export function buildTargetEffectButtons(props, { hit, ammoName = "", forceActor
         // уведёт цель в минус (wdbc-x1nz.2.85).
         `data-wp-dmg-type="${damageType}"`,
         `data-wp-hit-location="${hitLocation}"`,
+        // Скользить за Ударами (core-12 п.10): двойной тест Concussive — безоружная, не Незримая атака.
+        `data-wp-unarmed="${unarmed ? 1 : 0}"`,
+        `data-wp-unseen="${unseen ? 1 : 0}"`,
         `data-wp-force-actor-uuid="${forceActor?.uuid ?? ""}"`,
+        // Оружие/сила обходит иммунитеты Daemonic (rules/daemonic-bypass.mjs) — для Toxic по демону.
+        `data-wp-daemon-bypass="${daemonBypass ? 1 : 0}"`,
         // wdbc-zlx7: базовый порог Успехов уже отфильтрован ВЫШЕ этой функции
         // (filterPropsBySuccesses, psychic.mjs) — сюда доезжают только записи,
         // прошедшие порог для Размера 0. requiredSuccessesScalesSize (Force
@@ -637,7 +668,9 @@ export function buildTargetEffectButtons(props, { hit, ammoName = "", forceActor
         // сама проверка — там.
         `data-wp-required-successes="${p.requiredSuccesses ?? 0}"`,
         `data-wp-required-successes-size="${p.requiredSuccessesScalesSize ? 1 : 0}"`,
-        `data-wp-deg="${deg ?? 0}"`
+        `data-wp-deg="${deg ?? 0}"`,
+        // «Хвост» психосилы (rules/psy-tails.mjs): иммунитеты и пленники поддержания.
+        ...(psy ? [`data-wp-psy-tail="${psy.tail}"`, `data-wp-psy-item-uuid="${esc(psy.itemUuid ?? "")}"`, `data-wp-psy-pr="${Number(psy.pr) || 0}"`] : [])
       ].join(" ");
 
       const testStr = te.testChar

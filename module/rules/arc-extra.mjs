@@ -48,3 +48,42 @@ export function arcCountFromHits(hits, rating) {
 export function parseArcHitIds(raw) {
   return String(raw ?? "").split(",").map(s => s.trim()).filter(Boolean);
 }
+
+// ── Кто уже поражён дугами с какой цели (возврат QA 01.12, 2-06dd) ──
+// Книга, Arc: «исключая атакующего и персонажей, что уже получали попадание от
+// дуги с этой цели». Флаг сообщения: { [id исходного токена]: [id поражённых] } —
+// переживает перерисовку карточки (на кнопке список стирался).
+export const ARC_HITS_FLAG = "arcHits";
+
+/** Поражённые дугами с этой исходной цели. */
+export function arcHitsFor(map, sourceId) {
+  return [...(map?.[sourceId] ?? [])];
+}
+
+/** Новая карта после дуги source → target (без повтора). */
+export function arcHitsWith(map, sourceId, targetId) {
+  const cur = arcHitsFor(map, sourceId);
+  if (cur.includes(targetId)) return map;
+  return { ...(map ?? {}), [sourceId]: [...cur, targetId] };
+}
+
+// ── Кнопка Дуги: остаток на карточке (пачка Г п.12, макет одобрен Сергеем 30.11) ──
+// Остаток хранится флагами сообщения arcUsed0…arcUsed19 (combat/card-once.mjs) —
+// после перерисовки карточки кнопка помнит, сколько дуг уже отработано.
+export const ARC_USED_MAX = 20;
+export const arcUsedKey = i => `arcUsed${i}`;
+
+/** Сколько дуг этой карточки уже отработано (по флагам сообщения). */
+export function arcUsedCount(isUsed) {
+  let n = 0;
+  while (n < ARC_USED_MAX && isUsed(arcUsedKey(n))) n++;
+  return n;
+}
+
+/** Состояние кнопки: подпись и погашена ли. total — дуг у атаки, used — отработано. */
+export function arcButtonState(total, used, tail = "") {
+  const t = Math.max(0, Number(total) || 0), u = Math.min(t, Math.max(0, Number(used) || 0));
+  if (u >= t) return { disabled: true, left: 0, label: `⚡ Дуги израсходованы (${t} из ${t})` };
+  if (u === 0) return { disabled: false, left: t, label: `⚡ Дуга${t > 1 ? ` ×${t}` : ""}: ${tail}` };
+  return { disabled: false, left: t - u, label: `⚡ Дуга: осталась ${t - u} из ${t} — выберите цель` };
+}

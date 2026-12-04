@@ -169,8 +169,9 @@ export function fenrisApplies({ warpWeapon = false, psychicPower = false, psychi
 // манифестации психосил, чьей единственной целью является носитель вязи».
 // Чья руна — flags.warhammer-dbc.runeOwnerUuid на самой вязи (uuid актора-
 // псайкера; поле на листе вязи — роль UI). Пусто — бонуса нет никому.
-// «+30 Пси-чутью при определении сил на носителе» — не автоматизировано:
-// у теста Пси-чутья нет контекста «какую силу и на ком определяем».
+// «+30 Пси-чутью при определении сил на носителе» — галочкой в окне теста
+// Пси-чутья у псайкера, чья руна вписана (owlFeatherSenseRules, 9-core):
+// какую силу и на ком определяют, подтверждает игрок.
 export const OWL_FEATHER_KEY = "runicWeave.owlFeather";
 export const OWL_FEATHER_BONUS = 15;
 export const RUNE_OWNER_FLAG = "runeOwnerUuid";
@@ -189,6 +190,30 @@ export function owlFeatherBonus(caster, targets, has) {
   if (!has(t, OWL_FEATHER_KEY)) return 0;
   const weave = weaveItemWithKey(t, OWL_FEATHER_KEY);
   return weave?.flags?.[NS]?.[RUNE_OWNER_FLAG] === caster.uuid ? OWL_FEATHER_BONUS : 0;
+}
+
+export const OWL_FEATHER_SENSE_BONUS = 30;
+
+/**
+ * Правила Совиного Пера для псайкера-владельца руны: галочка +30 к Пси-чутью
+ * «силы на носителе» за каждого носителя вязи с его руной (источник
+ * «owlFeatherSense», sources.mjs).
+ * @param {{uuid:string}} psyker
+ * @param {Iterable<object>} actors  акторы мира
+ */
+export function owlFeatherSenseRules(psyker, actors) {
+  if (!psyker?.uuid) return [];
+  const out = [];
+  for (const wearer of actors ?? []) {
+    const weave = weaveItemWithKey(wearer, OWL_FEATHER_KEY);
+    if (!weave || weave.flags?.[NS]?.[RUNE_OWNER_FLAG] !== psyker.uuid) continue;
+    const s = weave.system ?? {};
+    if (!s.installedOn && s.installedOnType !== "region" && s.installedOnType !== "vehicle") continue;
+    const label = `Совиное Перо: силы на ${wearer.name ?? "носителе"}`;
+    out.push({ id: `owlFeatherSense.${wearer.id ?? wearer.uuid}`, label, when: {},
+      effects: [{ kind: "rollBonus", target: "skill:psyniscience", value: OWL_FEATHER_SENSE_BONUS, label }] });
+  }
+  return out;
 }
 
 // ── Письмена Крови (стр. 433, core-9) ────────────────────────────────────────
@@ -346,3 +371,13 @@ export const HAZOFET_KEY = "runicWeave.trapOfHazofet";
 export const HAZOFET_MOD = -30;
 /** Связывание по Провалам демона: нечётные после 1-го (3, 5, 7…). */
 export const hazofetBinding = dof => Math.max(0, Math.floor((Math.max(0, Number(dof) || 0) - 1) / 2));
+
+/**
+ * Патч выгоревшей вязи (Sahara task-45d3, решение Сергея 29.11): выгоревшая вязь
+ * «освобождает место на броне» — снимается с носителя (installedOn пуст),
+ * метка «выгорела» остаётся как память о ней. Ловушка Хазофета книгой
+ * «разрушается» — то же самое для места.
+ */
+export function burnedWeavePatch() {
+  return { [`flags.${NS}.${RUNE_BURNED_FLAG}`]: true, "system.installedOn": "" };
+}

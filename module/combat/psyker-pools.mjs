@@ -83,11 +83,13 @@ const manifestRoundTag = () => `${game.combat?.id}:${game.combat?.round}`;
  * пул Быстрого Плетения (fastWeaving — галочка окна) только уменьшает реальное списание ОД.
  * @returns {{ok:boolean, kind:"none"|"free"|"reaction"|"ap", action?:string, cost:number, cover:number, rest:number, fw:object|null, reason:string}}
  */
-export function manifestActionPlan(actor, power, { fastWeaving = false, path = "", subPaths = [] } = {}) {
+export function manifestActionPlan(actor, power, { fastWeaving = false, path = "", subPaths = [], shorter = false } = {}) {
   const none = { ok: true, kind: "none", cost: 0, cover: 0, rest: 0, fw: null, reason: "" };
   if (!isEncounterActive() || !hasActionEconomy(actor)) return none;
-  const action = pathManifestAction(power?.system?.action, path, subPaths,
+  const own = pathManifestAction(power?.system?.action, path, subPaths,
     { firstInRound: actor.getFlag?.(NS, PSY_MANIFEST_ROUND_FLAG) !== manifestRoundTag() });
+  // Рунный Выстрел (Питати): «уменьшает требуемое действие (полное > полудействие > свободное)».
+  const action = shorter ? ({ full: "half", half: "free" }[own] ?? own) : own;
   if (action === "reaction") {
     const ok = canSpendReaction(actor, { physical: false });
     return { ...none, ok, kind: "reaction", action, cost: 1, reason: ok ? "" : (reactionSpendGate(actor, { physical: false }).title || "Не хватает Реакций") };

@@ -10,6 +10,8 @@
 import { toggleParentId, isToggleOn } from "../rules/toggle-abilities.mjs";
 import { visionAidBlocked } from "../rules/vision-aids.mjs";
 import { diseaseEffectsSuppressed } from "../rules/disease-immunity.mjs";
+import { zombieTalentSuppressed } from "../rules/plague-zombie.mjs";
+import { machineOutranked } from "../rules/flesh-is-weak.mjs";
 import { activeRunicWeaveId, siblingRunicWeaves, isOuterWeaveDamaged } from "../rules/runic-weave.mjs";
 import { isImplantActive } from "../rules/item-gates.mjs";
 import { entryWhenOk } from "../rules/mech-when.mjs";
@@ -55,6 +57,10 @@ export function isItemActive(item) {
   // charRecovery и эффекты гаснут). Возможность читается с предметов актора
   // напрямую, не через hasRuleFlag: этот вызов делает сам сбор правил.
   if (diseaseEffectsSuppressed(item, isItemActive)) return false;
+  // Чумной Зомби / Зомби Фидаэ: Таланты гаснут (кроме оружейных у Зомби Чумы Неверия).
+  if (zombieTalentSuppressed(item)) return false;
+  // Machine из двух источников: действует только больший рейтинг.
+  if (machineOutranked(item)) return false;
   return isItemActiveBase(item);
 }
 
@@ -113,6 +119,8 @@ function isItemActiveBase(item) {
       || psyTimedActive(item, { worldTime: globalThis.game?.time?.worldTime ?? 0, combat: globalThis.game?.combat ?? null });
     case "techPower": {
       if (sys.sustained || sys.miracleType === "passive") return true;
+      // Срок без Процесса после успешной активации (пачка Ж, system.activeDuration).
+      if (psyTimedActive(item, { worldTime: globalThis.game?.time?.worldTime ?? 0, combat: globalThis.game?.combat ?? null })) return true;
       // Славословие (X): по книге скомпилированное Славословие «считается как
       // Процесс с Ценой ½X Когниции, пока его не используют» — т.е. активно
       // ровно пока держится компиляция, тем же смыслом, что sustained у

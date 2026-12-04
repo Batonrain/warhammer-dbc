@@ -45,6 +45,15 @@ export const FEVER_OPTIONS = [
   { key: "poison",   cost: 2, label: "Покрыть оружие трупным ядом за свободное действие" }
 ];
 
+/** Трупный яд на оружии: флаг предмета { combatId, until (Раунд) } или { time } вне боя. */
+export const FEVER_POISON_FLAG = "feverPoison";
+export function feverPoisonProps(weapon, { combat = globalThis.game?.combat ?? null, now = Number(globalThis.game?.time?.worldTime) || 0 } = {}) {
+  const f = weapon?.flags?.["warhammer-dbc"]?.[FEVER_POISON_FLAG] ?? weapon?.getFlag?.("warhammer-dbc", FEVER_POISON_FLAG);
+  if (!f) return [];
+  const live = f.combatId ? (combat?.id === f.combatId && Number(combat.round) < Number(f.until)) : now < Number(f.time);
+  return live ? [{ key: "toxic", rating: 2, rating2: 0 }, { key: "corrosive", rating: 2, rating2: 0 }] : [];
+}
+
 /** Сколько безоружных атак за Ход даёт Горячечная Скорость: ½ A.b (окр.▼). */
 export function feverUnarmedLimit(agilityBonus) {
   return Math.floor(Math.max(0, Number(agilityBonus) || 0) / 2);

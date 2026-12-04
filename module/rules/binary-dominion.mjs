@@ -81,7 +81,14 @@ export const hasMyOwnMaster = actor => items(actor).some(i => i?.type === "trait
 const commandableSkitarius = actor => isSkitariiActor(actor) && !hasMyOwnMaster(actor);
 
 /** Цель, на которую действует Бинарное Владычество: сервитор, робот или Скитарий (без Сам Себе Хозяин). */
-export const isBinaryCommandTarget = actor => isServitorOrRobot(actor) || commandableSkitarius(actor);
+export const isBinaryCommandTarget = (actor, commander = null) => isServitorOrRobot(actor) || commandableSkitarius(actor)
+  // Глас Омниссии (Архимагос): «на всех персонажей с Имплантами Механикум, а не только машины».
+  || (!!commander && hasVoiceOfOmnissiah(commander) && wearsMechanicumImplants(actor));
+
+const isImplantsTrait = i => i?.type === "trait"
+  && (itemHasName(i, "Mechanicum Implants") || itemHasName(i, "Импланты Механикум"));
+const wearsMechanicumImplants = actor => items(actor).some(isImplantsTrait);
+export const hasVoiceOfOmnissiah = actor => items(actor).some(i => i?.type === "trait" && itemHasName(i, "Voice of Omnissiah"));
 
 /**
  * Подмена Command на Tech-Use: насколько Tech-Use больше Command. «Может
@@ -89,7 +96,7 @@ export const isBinaryCommandTarget = actor => isServitorOrRobot(actor) || comman
  * хуже, чем без Таланта). Не цель из списка — 0.
  */
 export function binaryDominionCommandBonus(actor, ctx = {}) {
-  if (!hasBinaryDominion(actor) || !isBinaryCommandTarget(ctx?.targetActor)) return 0;
+  if (!hasBinaryDominion(actor) || !isBinaryCommandTarget(ctx?.targetActor, actor)) return 0;
   const tech = Number(actor?.system?.skills?.techUse?.total);
   const command = Number(actor?.system?.skills?.command?.total);
   if (!Number.isFinite(tech) || !Number.isFinite(command)) return 0;
@@ -110,7 +117,7 @@ export function binaryDominionRisk(actor, level, commanded = []) {
   const list = [...commanded].filter(Boolean);
   if (!list.length) return base;
   if (list.every(isServitorOrRobot)) return 3;
-  if (list.every(isBinaryCommandTarget)) return Math.max(base, 3);
+  if (list.every(a => isBinaryCommandTarget(a, actor))) return Math.max(base, 3);
   return base;
 }
 
@@ -120,9 +127,7 @@ export function binaryDominionRisk(actor, level, commanded = []) {
 export function isFlockEligibleHuman(actor) {
   if (!actor) return false;
   if ((actor.system?.minionGroup || actor.system?.minionType) !== "human") return false;
-  return wearsSkitariiPlate(actor)
-    || items(actor).some(i => i?.type === "trait"
-      && (itemHasName(i, "Mechanicum Implants") || itemHasName(i, "Импланты Механикум")));
+  return wearsSkitariiPlate(actor) || wearsMechanicumImplants(actor);
 }
 
 /**

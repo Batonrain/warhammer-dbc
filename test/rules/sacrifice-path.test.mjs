@@ -35,3 +35,33 @@ describe("Путь «Жертва»", () => {
     expect(sacrificeIgnoresPhenomena("push")).toBe(false);
   });
 });
+
+// Ритуальное убийство и срок T.b Ходов жертвы (стр. 291).
+import { sacrificeWindow, sacrificeExpired } from "../../module/rules/sacrifice.mjs";
+describe("Срок жертвы", () => {
+  it("в бою: убита в Раунде 3, T.b 4 — Путь доступен до Раунда 7 включительно", () => {
+    const k = sacrificeWindow({ victimTb: 4, round: 3 });
+    expect(sacrificeExpired(k, { round: 7 })).toBe(false);
+    expect(sacrificeExpired(k, { round: 8 })).toBe(true);
+  });
+  it("вне боя: T.b 3 → 15 секунд", () => {
+    const k = sacrificeWindow({ victimTb: 3, worldTime: 100 });
+    expect(sacrificeExpired(k, { worldTime: 115 })).toBe(false);
+    expect(sacrificeExpired(k, { worldTime: 116 })).toBe(true);
+  });
+});
+
+// Возврат QA 30.11 (crb-b п.3): убийство съедало ОД, каст не оплачивался, а
+// подготовка Жертвы уже была стёрта. Стыковка по исходнику: снятие флага
+// подготовки — только после успешной оплаты действия каста.
+import fs from "node:fs";
+describe("Жертва: подготовка снимается после оплаты каста (psychic.mjs)", () => {
+  const src = fs.readFileSync("module/sheets/tabs/psychic.mjs", "utf8");
+  it("unsetFlag подготовки — после payManifestAction и только при sacrificeConsume", () => {
+    const pay = src.indexOf("const paidAction = await payManifestAction(actor, item, actionPlan);");
+    const unset = src.indexOf(`if (sacrificeConsume) await actor.unsetFlag?.("warhammer-dbc", SACRIFICE_FLAG);`);
+    expect(pay).toBeGreaterThan(0);
+    expect(unset).toBeGreaterThan(pay);
+    expect(src.match(/unsetFlag\?\.\("warhammer-dbc", SACRIFICE_FLAG\)/g)).toHaveLength(1);
+  });
+});

@@ -94,3 +94,15 @@ describe("призванное оружие — общий механизм", ()
     expect(orphanedSummons({ items: [blade, da] })).toEqual([blade]);
   });
 });
+
+// Точка Опоры (стр. 315, 597-r2): действует, пока не Оглушён и не в Ступоре.
+import { fulcrumActive, FULCRUM_KEY } from "../../module/rules/telekinetic-blades.mjs";
+describe("Точка Опоры", () => {
+  const has = (_a, k) => k === FULCRUM_KEY;
+  it("поддерживается — действует; Оглушён или в Ступоре — нет; без силы — нет", () => {
+    expect(fulcrumActive({ system: { conditions: {} } }, has)).toBe(true);
+    expect(fulcrumActive({ system: { conditions: { stunned: true } } }, has)).toBe(false);
+    expect(fulcrumActive({ system: { conditions: { stupor: true } } }, has)).toBe(false);
+    expect(fulcrumActive({ system: { conditions: {} } }, () => false)).toBe(false);
+  });
+});

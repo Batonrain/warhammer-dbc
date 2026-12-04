@@ -92,6 +92,8 @@ function readRitualForm(form, paths) {
     assistants, assistSacrificed,
     // «8 часов подготовки» Таланта Инструктор — каждый раз заново (книга).
     instructorPrepared: !!el("#rit-instructor")?.checked,
+    // Богохульная Инкантация: время ритуала вдвое — Преимущество (591-r5).
+    blasphemousDouble: !!el("#rit-blasphemous")?.checked,
     curseFam: el("#rit-curse-fam")?.value || "close",
     psyker: !!el("#rit-psyker")?.checked,
     psykerBonus: Math.max(0, parseInt(el("#rit-psyker-bonus")?.value) || 0),
@@ -331,6 +333,8 @@ export async function showRitualCastDialog(actor, item) {
               </label>
               <input type="number" id="rit-psyker-bonus" class="wv-rit-xs" value="0" min="0" max="${d0.prMax}" title="До +2×PR = +${d0.prMax}"/>
             </div>
+            ${d0.blasphemous ? `<label class="wv-rit-cb" title="Талант «Богохульная Инкантация»: ритуал идёт вдвое дольше — Преимущество на его тесты.">
+              <input type="checkbox" id="rit-blasphemous"/> Богохульная Инкантация: время ×2 (Преимущество)</label>` : ""}
           </div>
           ${assistBlock}
           ${extraBlock}

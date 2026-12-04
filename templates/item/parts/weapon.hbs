@@ -427,6 +427,7 @@
       </div>
       <div class="wms-daemon-meta">
         <span title="Связывание: демон получает −5×Связывание на встречные тесты против владельца">Связывание <b>{{system.daemonWeapon.binding}}</b></span>
+        <label class="wms-demon-w" title="Сила Воли демона — для Демонического Владычества и «Отпустить демона». Пусто — считается 10×W.b = {{daemonW.fallback}}.">W демона <input type="number" name="system.daemonWeapon.demonW" value="{{daemonW.value}}" min="0" placeholder="≈{{daemonW.fallback}}"/></label>
         <span title="Бонус Стойкости демона: +W.b к Dmg/Pen, число свойств">W.b демона <b>{{system.daemonWeapon.demonWb}}</b></span>
         <span>Inf демона <b>{{system.daemonWeapon.demonInf}}</b></span>
         <label class="wms-subdue" title="Подчинён ли демон воле владельца (Демоническое Владычество)"><input type="checkbox" name="system.daemonWeapon.subdued" {{#if system.daemonWeapon.subdued}}checked{{/if}}/> Подчинён</label>
@@ -539,6 +540,18 @@
       <option value="{{w.id}}" {{#if (eq @root.system.installedOn w.id)}}selected{{/if}}>{{w.name}}{{#if w.equipped}} ✓{{/if}}</option>
       {{/each}}
     </select>
+  </div>
+  <div class="weapon-row">
+    <label class="drug-fx-cb-label" title="Включаемый мод (Морозное Поле, модули огнемёта и т.п.): бонусы учитываются только во включённом состоянии; переключатель — на вкладках Бой и Снаряжение листа персонажа">
+      <input type="checkbox" name="system.activatable" {{#if system.activatable}}checked{{/if}}/>
+      Включаемый мод
+    </label>
+    {{#if system.activatable}}
+    <label class="drug-fx-cb-label">
+      <input type="checkbox" name="system.active" {{#if system.active}}checked{{/if}}/>
+      Включён сейчас
+    </label>
+    {{/if}}
   </div>
 </div>
 

@@ -37,6 +37,20 @@ export function destabilizeRungSeconds(veilTotal) {
 }
 
 /**
+ * Форма призыва → бросок и стартовая ступень лестницы (стр. 394). Истинная
+ * Форма (startDestabilize: true): 1d10 Раундов. Вселение в труп ("vessel"):
+ * «1d5+2×W.b–Inf.b (мин. 2) демона Дней» с той же лестницей Завесы — значит
+ * старт со ступени «Дни» (смещение 3), и отрицательная Завеса ниже Дней не
+ * опускает (справка Аудита core-9, 03.12).
+ * @param {boolean|"vessel"} form значение startDestabilize
+ * @returns {{die:string, veilFor:(veil:number)=>number}}
+ */
+export function destabilizeFormSpec(form) {
+  if (form === "vessel") return { die: "1d5", veilFor: veil => Math.max(0, Math.floor(Number(veil) || 0)) + 3 };
+  return { die: "1d10", veilFor: veil => Number(veil) || 0 };
+}
+
+/**
  * Полный срок до дестабилизации, в секундах. `rollTotal` — уже брошенный
  * 1d10+2×W.b−Inf.b (или 1d5+... для Вселения) демона, минимум применяется
  * здесь же (книга: «мин. 2», у Хоста «мин. 1» — параметризовано).

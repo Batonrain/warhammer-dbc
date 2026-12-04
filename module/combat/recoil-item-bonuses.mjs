@@ -52,7 +52,7 @@ export function recoilItemBonus(actor) {
  * («не нося брони прочнее AP4 нигде») — это состояние экипировки, а не
  * конкретного удара.
  */
-function malaeriusActive(actor) {
+export function malaeriusActive(actor) {
   const hasTalent = hasAbility(actor, "ability.malearius", "Malearius", "talent");
   if (!hasTalent) return false;
   // «Вооружён метеоритным молотом» спрашивается КЛЮЧОМ, а не именем надетого

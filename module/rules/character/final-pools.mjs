@@ -15,7 +15,10 @@
 //  связывает разделы общими накопителями, а разбиение их развязывает.
 // ════════════════════════════════════════════════════════════════════════════
 
+import { strainPrCap } from "../blossom-strains.mjs";
+import { itemHasName } from "../predicates.mjs";
 import { psyRatingFromTalents, minionHasPsykerTrait } from "../psyker.mjs";
+import { vampirePsyRating } from "../vampire-thirst.mjs";
 import { hasRuleFlag, ruleFlagLabels } from "../flags.mjs";
 import { hasAbility } from "../ability-by-key.mjs";
 import { astralConverterBase } from "../malagra-talents.mjs";
@@ -25,6 +28,7 @@ import { legacyInstinctiveInitiativeBonus, legacyForewarnedInitiativeBonus } fro
 import { apocryphaMax, hasApocryphaCoil } from "../technomystic-resources.mjs";
 import { coilsEnergyMaxBonus, coilsInitiativeBonus } from "../electropriest.mjs";
 import { brokenChainsPrBonus } from "../wild-psyker-talents.mjs";
+import { darkArtsPrCap } from "../warlock-talents.mjs";
 import { frameCognitionMaxMod, frameCognitionRegenMod, frameEnergyMaxMod } from "../frames.mjs";
 
 /**
@@ -87,7 +91,9 @@ export function prepareFinalPools(actor, system, { chars, agBonus, traitInitMod,
     // Фреймы (rules/frames.mjs): Максимус +5 к максимуму; Лексмеханик +1,
     // Эксплоратор −1 к восстановлению в Ход.
     system.cognition.max   = ib + virtualMemoryCopies * 2 + frameCognitionMaxMod(actor);
-    system.cognition.regen = Math.max(0, Math.ceil(ib / 2) + frameCognitionRegenMod(actor));
+    // Кибердьякон (Скитарии): «генерирует на 1 ⚙ в Ход меньше».
+    const cyberdeacon = [...(actor.items ?? [])].some(i => i?.type === "talent" && itemHasName(i, "Cyberdeacon")) ? -1 : 0;
+    system.cognition.regen = Math.max(0, Math.ceil(ib / 2) + frameCognitionRegenMod(actor) + cyberdeacon);
   }
 
   // ── Энергия (Катушка Потенции) + Техночудеса Кибернетики Механикум ──────
@@ -140,6 +146,12 @@ export function prepareFinalPools(actor, system, { chars, agBonus, traitInitMod,
     system.isPsyker = true;
     if (!system.psyker.rating) system.psyker.rating = 1;
   }
+  // Вампир со Стадии 2: «как псайкер с бPR 3» (дальше 4/5/6) — платит Жаждой (rules/vampire-thirst.mjs).
+  const vampPR = system.psyker ? vampirePsyRating(actor) : 0;
+  if (vampPR) {
+    system.isPsyker = true;
+    system.psyker.rating = Math.max(Number(system.psyker.rating) || 0, vampPR);
+  }
   if (system.psyker) {
     const derivedPR = psyRatingFromTalents(actor.items);
     system.psyker.ratingFromTalent = derivedPR !== null;
@@ -157,8 +169,18 @@ export function prepareFinalPools(actor, system, { chars, agBonus, traitInitMod,
     if (sustainedCost > 0 && hasRuleFlag(actor, "runicWeave.steelGrimoire")) {
       sustainedCost = Math.max(0, sustainedCost - 1);
     }
+    // Тёмные Искусства (Чернокнижник): «Не может поднимать PR выше своего Cor.b».
+    const darkCap = darkArtsPrCap(actor);
+    if (darkCap != null) system.psyker.rating = Math.min(Number(system.psyker.rating) || 0, darkCap);
     system.psyker.sustain       = sustainedCost;
     system.psyker.currentRating = Math.max(0, (system.psyker.rating || 0) - sustainedCost);
+    // Поксус (Цветение): «её PR не может превышать 7».
+    const strainCap = strainPrCap(actor);
+    if (strainCap != null) {
+      system.psyker.currentRating = Math.min(system.psyker.currentRating, strainCap);
+      // бPR тоже: потолок манифестации (rules/psyker-talents.mjs::manifestPrCeiling) читает его (ревью).
+      system.psyker.rating = Math.min(Number(system.psyker.rating) || 0, strainCap);
+    }
     // Не в схеме (производное): тPR без пола 0 — «тPR < 0 — все поддерживаемые развеиваются»
     // (книга стр. 289, combat/psychic-sustain.mjs::overstretchedTriggered).
     system.psyker.rawRating = (system.psyker.rating || 0) - sustainedCost;

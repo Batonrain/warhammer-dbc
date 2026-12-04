@@ -34,6 +34,7 @@
 
 import { noteHealingFromOther } from "./warp-touched.mjs";
 import { computeWoundHealing } from "../sheets/tabs/wounds.mjs";
+import { PARIAH_SCAR_FLAG, supernaturalHealAllowed } from "../rules/null-zones.mjs";
 
 /** Запас здоровья: Критические — Раны в минусе. */
 const hpOf = w => (Number(w?.value) || 0) - (Number(w?.critical) || 0);
@@ -73,17 +74,29 @@ export async function noteWoundsRestored(patient, healer, restored, { at = null 
  *
  * @param {Actor} patient
  * @param {number} amount
- * @param {{healer?: Actor|null, at?: number|null, extra?: object}} [opts]
- *   extra — добавочные поля того же update (например, метки Первой Помощи)
- * @returns {Promise<{applied:number, mistrust:string, mistrustFailed:boolean}>}
+ * @param {{healer?: Actor|null, at?: number|null, extra?: object, supernatural?: boolean}} [opts]
+ *   extra — добавочные поля того же update (например, метки Первой Помощи);
+ *   supernatural — лечение психосилой, демоническим даром, ритуалом, эликсиром:
+ *   Раны касания Парии (rules/null-zones.mjs::PARIAH_SCAR_FLAG) им не лечатся.
+ * @returns {Promise<{applied:number, mistrust:string, mistrustFailed:boolean, pariahBlocked:number, pariahNote:string}>}
  */
-export async function healActor(patient, amount, { healer = null, at = null, extra = {} } = {}) {
+export async function healActor(patient, amount, { healer = null, at = null, extra = {}, supernatural = false } = {}) {
   const w = patient.system?.wounds ?? {};
   const woundMax = Number(w.effectiveMax ?? w.max) || 0;
   const missing = Math.max(0, woundMax - (Number(w.value) || 0)) + (Number(w.critical) || 0);
-  const applied = Math.min(Math.max(0, Number(amount) || 0), missing);
+  let applied = Math.min(Math.max(0, Number(amount) || 0), missing);
+  let pariahBlocked = 0;
+  if (supernatural) {
+    const cap = supernaturalHealAllowed(patient.system, patient.getFlag?.("warhammer-dbc", PARIAH_SCAR_FLAG), amount);
+    applied = cap.allowed;
+    pariahBlocked = cap.blocked;
+  }
+  const pariahNote = pariahBlocked > 0
+    ? `${pariahBlocked} Ран от касания Парии не лечатся сверхъестественным — только обычным лечением.` : "";
 
   const updates = applied > 0 ? { ...computeWoundHealing(patient.system, applied), ...extra } : { ...extra };
+  // Чеснок (rules/caltrops.mjs): хромает «пока не вылечится» — любое лечение Ран снимает.
+  if (applied > 0 && patient.getFlag?.("warhammer-dbc", "caltropsHobbled")) updates["flags.warhammer-dbc.-=caltropsHobbled"] = null;
   if (Object.keys(updates).length) await patient.update(updates);
 
   let mistrust = "";
@@ -92,5 +105,5 @@ export async function healActor(patient, amount, { healer = null, at = null, ext
     try { mistrust = await noteWoundsRestored(patient, healer, applied, { at }); }
     catch { mistrustFailed = true; }
   }
-  return { applied, mistrust, mistrustFailed };
+  return { applied, mistrust, mistrustFailed, pariahBlocked, pariahNote };
 }

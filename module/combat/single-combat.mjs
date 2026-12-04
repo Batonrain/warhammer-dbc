@@ -12,6 +12,7 @@ import { hasRuleFlag } from "../rules/flags.mjs";
 import { SINGLE_COMBAT, isSingleCombatEngagement, singleCombatExtraDeg, singleCombatIgnoresUnnaturalTie }
   from "../rules/single-combat.mjs";
 import { enemyContactTokenDocs } from "./free-attack.mjs";
+import { hasItemNamed } from "../rules/req-atom.mjs";
 
 function tokenDocOf(actor) {
   const tokens = actor?.getActiveTokens?.(false, true) ?? [];
@@ -37,10 +38,18 @@ export function singleCombatEngaged(actor, deps = {}) {
   return isSingleCombatEngagement({ enemiesInContact: enemies.length, foeEnemiesInContact: foeEnemies.length });
 }
 
-/** +1 к степени успешного теста WS/S/A в бою один на один (0 — иначе). */
+/** Утончённый Бой: «+1 Успех на WS/A при численном превосходстве врага» — от двух врагов в контакте (перевес 2к1). */
+export function sophisticatedBonus(actor, { success, charKey }, deps = {}) {
+  if (!success || !["ws", "ag"].includes(charKey) || !hasItemNamed(actor, "Sophisticated Combat", ["trait"])) return 0;
+  const token = (deps.tokenOf ?? tokenDocOf)(actor);
+  return token && ((deps.enemiesOf ?? enemyContactTokenDocs)(token) ?? []).length >= 2 ? 1 : 0;
+}
+
+/** +1 к степени успешного теста WS/S/A в бою один на один (0 — иначе); у Утончённого Боя — против превосходства. */
 export function singleCombatBonus(actor, { success, charKey }, deps) {
   if (!success) return 0;
-  return singleCombatExtraDeg({ engaged: singleCombatEngaged(actor, deps), success, charKey });
+  return singleCombatExtraDeg({ engaged: singleCombatEngaged(actor, deps), success, charKey })
+    + sophisticatedBonus(actor, { success, charKey }, deps);
 }
 
 /** Во встречном WS/A «ничья» Сверхъестественной Характеристики соперника не действует. */
@@ -50,4 +59,6 @@ export function singleCombatNoUnnaturalTie(actor, charKey, deps) {
 }
 
 /** Строка карточки теста. */
+export const singleCombatLine = (actor, charKey) => sophisticatedBonus(actor, { success: true, charKey })
+  ? `<div class="roll-threshold">⚔ Утончённый Бой (врагов больше): +1 Успех</div>` : SINGLE_COMBAT_LINE;
 export const SINGLE_COMBAT_LINE = `<div class="roll-threshold">⚔ Бой Один На Один: +1 Успех</div>`;

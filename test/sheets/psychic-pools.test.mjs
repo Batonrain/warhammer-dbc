@@ -1067,7 +1067,7 @@ describe("Путь «Жертва» (core-5 п.8, книга стр. 291)", () =
   const withPrep = (rank, deg) => {
     const a = actor([sac()]);
     a.system.groupSkills = { forbiddenLore: [{ specialty: "Warp", rank }] };
-    a.flagsStore["warhammer-dbc.sacrificePrep"] = { deg };
+    a.flagsStore["warhammer-dbc.sacrificePrep"] = { deg, killed: { round: null, until: 1e9, tb: 3 } };   // убита, срок не вышел
     return a;
   };
   it("подготовка 5 Успехов, Навык +10 → +3 эPR (потолок 3), подготовка тратится", async () => {
@@ -1091,7 +1091,7 @@ describe("Путь «Жертва» (core-5 п.8, книга стр. 291)", () =
 });
 
 describe("Психический Хор (core-5 п.8)", () => {
-  const chorister = n => ({ uuid: `Actor.c${n}`, name: `Хорист ${n}`, system: { psyker: { rating: 1 } }, getActiveTokens: () => [] });
+  const chorister = (n, isOwner = true) => ({ uuid: `Actor.c${n}`, name: `Хорист ${n}`, isOwner, system: { psyker: { rating: 1 } }, getActiveTokens: () => [] });
   it("два выцеленных псайкера → +2 к эPR, связь записана; каст без Хора её снимает", async () => {
     const a = actor([]);
     a.system.characteristics.per = { total: 40, bonus: 6 };
@@ -1101,10 +1101,20 @@ describe("Психический Хор (core-5 п.8)", () => {
     await cast(a, power(), opts(3, "normal", { path: "choir" }), [30, 20]);
     expect(plain()).toContain("Психический Хор: +2 бPR");
     expect(plain()).toContain("эPR 5");
-    expect(a.getFlag("warhammer-dbc", "psychicChoir")).toEqual({ members: ["Actor.c1", "Actor.c2"] });
+    expect(a.getFlag("warhammer-dbc", "psychicChoir")).toEqual({ members: ["Actor.c1", "Actor.c2"], bonus: 2 });
     globalThis.game.user = { targets: new Set() };
     await cast(a, power(), opts(3, "normal"), [30, 20]);
     expect(a.getFlag("warhammer-dbc", "psychicChoir")).toBeUndefined();
+  });
+  it("Хорист чужого игрока без согласия в Хор не входит (стр. 291: «согласных»)", async () => {
+    const a = actor([]);
+    a.system.characteristics.per = { total: 40, bonus: 6 };
+    a.system.psyker.rating = 3;
+    a.system.groupSkills = { forbiddenLore: [{ specialty: "Warp", rank: "knows" }] };
+    globalThis.game.user = { targets: new Set([{ actor: chorister(1) }, { actor: chorister(2, false) }]) };
+    await cast(a, power(), opts(3, "normal", { path: "choir" }), [30, 20]);
+    expect(plain()).toContain("Психический Хор: +1 бPR");
+    expect(plain()).toContain("Не вошли (отказ или нет ответа за 60 с): Хорист 2");
   });
 });
 
@@ -1153,6 +1163,11 @@ describe("+10 к Феноменам при поддержании (core-5 п.4)"
   it("ничего не поддерживается — бонуса нет", async () => {
     const a = actor([other(false)]), p = power();
     await cast(a, p, opts(3, "normal"), [11, 20]);
+    expect(plain()).not.toContain("поддержание +10");
+  });
+  it("Феномена нет (бросок не дубль) — строки «поддержание +10» нет (Sahara 10-3192)", async () => {
+    const a = actor([other(true)]), p = power();
+    await cast(a, p, opts(3, "normal"), [23, 20]);
     expect(plain()).not.toContain("поддержание +10");
   });
   it("сама манифестируемая сила не считается", async () => {
@@ -1311,5 +1326,31 @@ describe("тPR 0: манифестация не бросается", () => {
     Object.assign(a.system.psyker, { rating: 3, currentRating: 1, sustain: 2 });
     await cast(a, power(), opts(1, "normal"), [30]);
     expect(captured.chat.length).toBeGreaterThan(0);
+  });
+});
+
+// ── Психосиловой Жезл (core стр. 262) ───────────────────────────────────────
+describe("Психосиловой Жезл: заключённая сила не срабатывает", () => {
+  const makeRod = () => {
+    const rod = { id: "rod", type: "tool", name: "Psi-Rod / Психосиловой Жезл", system: { quality: "common" },
+      flags: { "warhammer-dbc": { forceRodItem: true, forceRod: { armed: true, stored: [] } } } };
+    rod.setFlag = async (s, k, v) => { rod.flags[s][k] = v; };
+    return rod;
+  };
+  const bolt = () => power({ powerType: "attack", damage: "1d10", damageType: "energy", resistChar: "ag" }, "Молния / Bolt");
+  it("успех: Успехи в жезле, ни урона, ни сопротивления; поддержание этой же силы цело", async () => {
+    const rod = makeRod();
+    const p = bolt(); p.system.sustainedEpr = 4;
+    await cast(actor([rod]), p, opts(6, "safe"), [10, 5, 5]);
+    expect(rod.flags["warhammer-dbc"].forceRod.stored).toHaveLength(1);
+    expect(plain()).toContain("Сила заключена");
+    expect(chatText()).not.toContain("wh-apply-dmg-btn");
+    expect(chatText()).not.toContain("psy-resist-request-btn");
+    expect(p.system.sustainedEpr).toBe(4);
+  });
+  it("без жезла та же сила даёт урон и сопротивление (контроль)", async () => {
+    await cast(actor(), bolt(), opts(6, "safe"), [10, 5, 5]);
+    expect(chatText()).toContain("wh-apply-dmg-btn");
+    expect(chatText()).toContain("Цель делает встречный тест");
   });
 });

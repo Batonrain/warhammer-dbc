@@ -11,7 +11,9 @@
 // загрузку модулей (wdbc-795h). Три функции реестра реэкспортируются ниже:
 // их импортируют отсюда три с лишним десятка файлов.
 
+import { escalationPenalty, escalationDay } from "./disease-escalation.mjs";
 import { imperativeRules } from "./imperative-effects.mjs";
+import { cellularControlRules } from "./cellular-control.mjs";
 import { ASTARTES_RULES } from "./library/astartes.mjs";
 import { monodevotantRules } from "./monodevotant.mjs";
 import { OGRYN_RULES, OGRYN_TRAIT_RULES } from "./library/ogryn.mjs";
@@ -28,9 +30,14 @@ import { BONELESS_RULES } from "./library/boneless.mjs";
 import { SKITARII_RULES } from "./library/skitarii.mjs";
 import { BALEFUL_DIRGE_RULES } from "./library/baleful-dirge.mjs";
 import { YIGORI_RULES } from "./library/yigori.mjs";
+import { LEGION_CULTURE_RULES } from "./library/legion-cultures.mjs";
 import { CONDITION_RULES } from "./library/conditions.mjs";
 import { rulesFromItemMechanics, opposedTargetRerollRules } from "./item-rules.mjs";
 import { isItemActive } from "../apps/effects.mjs";
+import { psyFieldRules } from "./psy-fields.mjs";
+import { psyArmsRules } from "./psy-arms.mjs";
+import { psyBodyRules } from "./psy-body.mjs";
+import { psyCreatureRules } from "./psy-creatures.mjs";
 import { isDreadnoughtPilot, DREADNOUGHT_PILOT_FLAG,
          SARCOPHAGUS, sarcophagusFlags } from "./dreadnought.mjs";
 import { PATRON_RULES } from "./library/patronage.mjs";
@@ -47,6 +54,8 @@ import { hatredRules } from "./hatred.mjs";
 import { sharedConsciousnessRules } from "./kenetai-talents.mjs";
 import { possessionWeaponGiftRules } from "./possession-weapon-gifts.mjs";
 import { rageRules } from "./rage.mjs";
+import { cogitorAccelRules, cogitorPactRules } from "./cogitor-accel.mjs";
+import { possessionSwapRules } from "./twin-spirit.mjs";
 import { socialTalentRules } from "./social-talents.mjs";
 import { awarenessTalentRules } from "./awareness-talents.mjs";
 import { situationalSocialRules } from "./situational-social-talents.mjs";
@@ -60,16 +69,44 @@ import { devourerPermanentRules } from "./devourer-of-knowledge.mjs";
 import { gallerpoxPoisonPenaltyActive } from "./prophet-of-gallerpox.mjs";
 import { healMistrustRules } from "./warp-touched.mjs";
 import { woundAuraRules } from "./wound-in-reality.mjs";
+import { owlFeatherSenseRules } from "./runic-weave.mjs";
+import { daemonHeldRules, daemonAurasOf, daemonAuraRules } from "./daemon-weapon-props.mjs";
+import { seraphRules } from "./maglev.mjs";
+import { shieldStealthRules } from "./shield-stealth.mjs";
 import { noiseMarineRules } from "./noise-marine.mjs";
 import { tipOfSpearRules } from "./tip-of-spear.mjs";
 import { khorneBerserkerRules, temperedRules } from "./khorne-berserker.mjs";
 import { darkApostleRules } from "./dark-apostle.mjs";
 import { mech2Rules } from "./mech2-sources.mjs";
 import { vitkisRules } from "./vitkis-talents.mjs";
+import { logisRules } from "./logis-phase2.mjs";
 import { gladiatorRules } from "./gladiator-arena.mjs";
 import { hiddenPatternsRules } from "./raven-talents.mjs";
+import { dreadFormAttackRules, revenantOwnRules } from "./revenant.mjs";
 import { astartesEliteRules } from "./astartes-elite-rules.mjs";
 import { registerRuleSource } from "./source-registry.mjs";
+import { terrorGroundRitualBonus } from "./terror-ground.mjs";
+import { diseaseSymptomRules } from "./disease-symptoms.mjs";
+import { strainRules } from "./blossom-strains.mjs";
+import { bloodWarpHexRules } from "./blood-replacement.mjs";
+import { techZoneWeaponRules } from "./tech-zone-weapons.mjs";
+import { attackedModRules, attackedModsOf } from "./attacked-mods.mjs";
+import { infrasongOf, infrasongRules } from "./infrasong.mjs";
+import { tokenDocDistance, tokenRelationship } from "./token-distance.mjs";
+import { mechFormulaTotalSafe, mechItemRollData } from "./mech-formula.mjs";
+import { activeImperativeBonuses } from "./imperative.mjs";
+import { infoVigilRules } from "./noosphere-scan.mjs";
+import { phantasmCoversNow, phantasmMoraleRules } from "./phantasm-field.mjs";
+import { sealNameBonus } from "./daemon-bane-mods.mjs";
+import { powerAuraOf, powerAuraRules } from "./gear-power-aura.mjs";
+import { bellsHeard, bellMoraleRules } from "./lost-hope-bell.mjs";
+import { cruelSunOver, cruelSunMoraleRules, sceneActorsNow } from "./cruel-sun.mjs";
+import { SIGNUM_TARGET_FLAG, signumBonusFor, signumRules, hasRetinalDisplay } from "./signum.mjs";
+import { NIGHTMARESCOPE_FLAG, nightmarescopeRules } from "./psychic-gear.mjs";
+import { toolAuraRules } from "./tool-auras.mjs";
+import { apothecarionRules } from "./apothecarion.mjs";
+import { slowingHold, tempormortisRules, TEMPORMORTIS_HOLD_FLAG } from "./tempormortis.mjs";
+import { asphyxRules } from "./ammo-hit.mjs";
 
 export { registerRuleSource, getRuleSources, clearRuleSources } from "./source-registry.mjs";
 
@@ -105,6 +142,8 @@ registerRuleSource("balefulDirge", () => BALEFUL_DIRGE_RULES);
 // Черты Йигори с условием по цели броска (Angel Hunters) — отбор по Черте в
 // when, как у «nullZones»: см. library/yigori.mjs.
 registerRuleSource("yigori", () => YIGORI_RULES);
+// Перебросы Культур Легионов (core-11 п.4.2): отбор — условие `culture` в when.
+registerRuleSource("legionCulture", () => LEGION_CULTURE_RULES);
 
 // Ситуативные штрафы состояния тела и снаряжения (wdbc-n17t): Усталость,
 // Марш, снятый шлем, выключенная силовая броня, Перевес инвентаря. Числа
@@ -112,6 +151,42 @@ registerRuleSource("yigori", () => YIGORI_RULES);
 // поэтому источник — функция от (актор, контекст), как у Зависимости, а не
 // готовый список записей. См. module/rules/situational.mjs.
 registerRuleSource("situational", (a, ctx) => situationalRules(a, ctx));
+
+// Инфо Бдение в Процессах (core стр. 384): Преимущество на тесты Ноосферного
+// Сканирования — область nooscan (rules/noosphere-scan.mjs).
+registerRuleSource("infoVigil", actor => infoVigilRules(actor));
+
+// «Храм Ужаса» Братства Ночи (rules/terror-ground.mjs): ритуал на созданной
+// ужасающей местности — +3 за каждый Успех её создания, пока не вышел срок.
+registerRuleSource("terrorGround", actor => {
+  const bonus = terrorGroundRitualBonus(actor?.getFlag?.("warhammer-dbc", "terrorGround"),
+    Number(globalThis.game?.time?.worldTime) || 0, globalThis.canvas?.scene?.id ?? "");
+  return bonus > 0 ? [{ id: "legion.culture.brotherhoodNight.terrorGround", label: "Храм Ужаса: ритуал на ужасающей местности", when: {},
+    effects: [{ kind: "rollBonus", target: "ritual", value: bonus, auto: true, label: `🕯 Храм Ужаса +${bonus}` }] }] : [];
+});
+
+// Штаммы Цветения (rules/blossom-strains.mjs): штрафы больному, бонусы покровителю Нургла.
+registerRuleSource("blossomStrains", actor => strainRules(actor, isItemActive));
+
+// Симптомы болезней на тестах (rules/disease-symptoms.mjs): Мемовирус, Вирус Облитератора.
+registerRuleSource("diseaseSymptoms", actor => {
+  const now = Number(globalThis.game?.time?.worldTime) || 0;
+  const items = [...(actor?.items ?? [])];
+  const anyFused = items.some(i => i?.type === "weapon" && i.getFlag?.("warhammer-dbc", "oblFused"));
+  return items.filter(i => i?.type === "disease" && i.system?.active && isItemActive(i))
+    .flatMap(i => diseaseSymptomRules(i, now, { anyFused }));
+});
+
+// Нарастающая болезнь (Чума Разрушения, rules/disease-escalation.mjs): «каждый
+// день +20 штрафа (накопительно) на все действия» — живой запрос по Календарю.
+registerRuleSource("diseaseEscalation", actor => {
+  const now = Number(globalThis.game?.time?.worldTime) || 0;
+  // isItemActive — Метка Нургла гасит болезнь: штраф не растёт, пока часы стоят (ревью).
+  return [...(actor?.items ?? [])].filter(i => i?.type === "disease" && i.system?.active && isItemActive(i))
+    .map(i => ({ item: i, pen: escalationPenalty(i.system, now) })).filter(x => x.pen < 0)
+    .map(({ item, pen }) => ({ id: `disease.escalation.${item.id ?? item.name}`, label: `${item.name}: день ${escalationDay(item.system, now)}`, when: {},
+      effects: [{ kind: "rollBonus", target: "all", value: pen, auto: true, label: `🦠 ${item.name}` }] }));
+});
 
 // Штрафы книжных Состояний (wdbc-r5o7) — та же логика: правило не привязано
 // ни к расе, ни к предмету, отбор целиком по `when.hasCondition`/
@@ -176,6 +251,12 @@ registerRuleSource("homeworld", a =>
 // снятое оружие и вынутый имплант правил не дают — ровно так же, как не дают
 // эффектов. См. module/rules/item-rules.mjs.
 registerRuleSource("items", a => rulesFromItemMechanics(a?.items ?? [], isItemActive, a));
+// Черты, выданные аурами и зонами психосил (rules/psy-fields.mjs).
+registerRuleSource("psyFields", a => psyFieldRules(a?.items ?? []));
+// Точность, Сверхъестественное Чутьё, Точный Телекинез — пока поддерживаются (rules/psy-arms.mjs).
+registerRuleSource("psyArms", a => psyArmsRules(a));
+registerRuleSource("psyBody", a => psyBodyRules(a));
+registerRuleSource("psyCreatures", a => psyCreatureRules(a));
 
 // Уравнитель/The Equalizer (wdbc-1rno, Дар Нургла): переброс, навязанный
 // МНЕ противником с более высокой БАЗОВОЙ Характеристикой — запись живёт на
@@ -226,6 +307,10 @@ registerRuleSource("possessionWeaponGifts", (a, ctx) => possessionWeaponGiftRule
 // (+10 WS/S/W, Усталость, Оглушение, Мораль) считаются в своих местах — см.
 // заголовок rules/rage.mjs.
 registerRuleSource("rage", a => rageRules(a));
+// Ускорение мысли Когитора (595-r8): −X на действия до конца Хода (rules/cogitor-accel.mjs).
+registerRuleSource("cogitorAccel", (a, ctx) => [...cogitorAccelRules(a, ctx), ...cogitorPactRules(a, ctx)]);
+// Двойной Дух: подмена WS/BS характеристикой демона (597-r0, rules/twin-spirit.mjs).
+registerRuleSource("possessionSwap", (a, ctx) => possessionSwapRules(a, ctx));
 
 // Peer/Связи, Good Reputation/Хорошая Репутация, Enemy/Враг (глава 3,
 // «Социальные», Sahara peer-ancient-warrior-… ч. «а» и 3-5e84): +10 / +10 /
@@ -300,6 +385,8 @@ registerRuleSource("tipOfSpear", a => tipOfSpearRules(a));
 // тест против психической угрозы (психосилы/выжигание души — 2 из 4
 // категорий). См. заголовок rules/legacy-weapon.mjs::legacyBloodPsychicRules.
 registerRuleSource("legacyBloodPsychic", a => legacyBloodPsychicRules(a));
+// Взрыв Варпа Замены Крови (597-r6): −5 за каждое попадание к тестам против психосил.
+registerRuleSource("bloodWarpHex", a => bloodWarpHexRules(a));
 
 // Инстинктивное, Оружие Наследия (wdbc-1rno.35/versatile 1-2, стр. 428):
 // нельзя быть обезоруженным, пока экипировано. См. заголовок rules/
@@ -348,6 +435,10 @@ registerRuleSource("drugActive", a => drugTestModRules(a?.items));
 // Императив на цели (core-7 п.6): Защитник/Завоеватель — ±30 к тестам BS/WS,
 // пока держится носитель Императива (rules/imperative-effects.mjs).
 registerRuleSource("imperative", a => imperativeRules(a));
+
+// Клеточный Контроль (стр. 332): выбранные при касте эффекты — возможности, пока сила
+// поддерживается (rules/cellular-control.mjs, флаг cellularChoice на силе).
+registerRuleSource("cellularControl", a => cellularControlRules(a));
 
 // Монозависимый (Черта Миньона): ломка без субстанции — −10 ко всем тестам,
 // когда вышел срок 1d10+W.b дней, и ещё −5 за каждый следующий день
@@ -420,6 +511,36 @@ registerRuleSource("psychicSustainTarget", a => psychicSustainTargetRules(a));
 // бесплатную силу псайкера для каждого, на ком лежит метка ауры (rules/wound-in-reality.mjs).
 registerRuleSource("woundAura", a => woundAuraRules(a));
 
+// Совиное Перо (стр. 433, 9-core): псайкер, чья руна вписана в вязь, — галочка +30 к Пси-чутью
+// «силы на носителе» (rules/runic-weave.mjs).
+// Демоническое оружие в руке (стр. 432, 8-core п.3): Живая Магия — +2×W.b демона к психотестам и Пси-чутью.
+registerRuleSource("daemonWeaponHeld", a => daemonHeldRules(a));
+// Ауры демонического оружия в чужих руках (8-core п.3): Мукус, Воплощение Распада, Смрад — в W.b демона м.
+registerRuleSource("daemonWeaponAuras", a => {
+  const scene = globalThis.canvas?.scene;
+  const mine = a?.getActiveTokens?.(false, true)?.[0];
+  if (!scene || !mine) return [];
+  const found = [];
+  for (const t of scene.tokens ?? []) {
+    const b = t.actor;
+    if (!b || b === a || t === mine) continue;
+    for (const item of b.items ?? []) {
+      if (!daemonAurasOf(item).length) continue;
+      found.push({ weapon: item, god: item.system?.daemonWeapon?.god ?? "", holder: b.name ?? "", distance: tokenDocDistance(mine, t, scene.grid) });
+    }
+  }
+  return found.length ? daemonAuraRules(a, found) : [];
+});
+
+// Доктрина Сераф (стр. 374, 7-core): I вместо A в Уклонении и Акробатике при Маглев-полёте.
+registerRuleSource("doctrinaSeraph", a => seraphRules(a));
+
+// Скрытность и включённые силовые щиты (стр. 241, пачка Г): Рефрактор −10, Мерцающие Робы без плаща −20,
+// Генератор Силового Щита −10 (в темноте ещё −20 галочкой) — rules/shield-stealth.mjs.
+registerRuleSource("shieldStealth", a => shieldStealthRules(a));
+
+registerRuleSource("owlFeatherSense", a => owlFeatherSenseRules(a, globalThis.game?.actors ?? []));
+
 // Шумовой Десантник (Sahara 1-54b9): Пьянящий Рёв (+2 за каждого другого участника боя на T/Страх/Подавление)
 // и Боль Это Наслаждение (+10 за уровень на все тесты) — rules/noise-marine.mjs.
 registerRuleSource("noiseMarine", a => noiseMarineRules(a));
@@ -436,8 +557,43 @@ registerRuleSource("darkApostle", a => darkApostleRules(a));
 // конкретной цели броска (ctx.targetActor) — rules/vitkis-talents.mjs, rules/gladiator-arena.mjs.
 registerRuleSource("vitkis", (a, ctx) => vitkisRules(a, ctx, globalThis.game?.combat?.started ? globalThis.game.combat.id : ""));
 registerRuleSource("gladiatorArena", (a, ctx) => gladiatorRules(a, ctx));
+// Чудеса Логис (core стр. 386): Рутина, Пророчество, Логарифм, Logic вместо Awareness — rules/logis-phase2.mjs.
+registerRuleSource("logis", (a, ctx) => logisRules(a, ctx));
 // Скрытые Узоры (Ворон): Пси-Чутьё по Ворону в Стойке — только Критическим Успехом.
 registerRuleSource("ravenHiddenPatterns", (a, ctx) => hiddenPatternsRules(a, ctx));
+// Грозная Форма Ревенанта, Стадия 3 (core стр. 162): −10 к атакам по нему, галочки ×2/Избирательная.
+registerRuleSource("revenantDreadForm", (a, ctx) => [...dreadFormAttackRules(a, ctx), ...revenantOwnRules(a, ctx)]);
+// Оружие в незримом шаблоне Техночуда (пачка Ж): Предел Крит. Провала — rules/tech-zone-weapons.mjs.
+registerRuleSource("techZoneWeapons", (a, ctx) => techZoneWeaponRules(a, ctx));
+// Инфрапеснь (пачка Ж, rules/infrasong.mjs): Обряды Ужаса/Трепета поющих на сцене в пределах I×2 м.
+registerRuleSource("infrasong", a => {
+  const scene = globalThis.canvas?.scene;
+  const mine = a?.getActiveTokens?.(false, true)?.[0];
+  if (!scene || !mine) return [];
+  const emitters = [];
+  for (const t of scene.tokens ?? []) {
+    const b = t.actor;
+    if (!b || b === a || t === mine) continue;
+    for (const item of b.items ?? []) {
+      const song = infrasongOf(item);
+      if (!song || !item.system?.sustained) continue;
+      const i = b.system?.characteristics?.int ?? {};
+      emitters.push({ key: song.key, ib: Number(i.bonus) || 0, singer: b.name ?? "", range: 2 * (Number(i.total) || 0),
+        distance: tokenDocDistance(mine, t, scene.grid) });
+    }
+  }
+  return emitters.length ? infrasongRules(a, emitters) : [];
+});
+// Штрафы атакующему от защиты цели — Голографическая Вуаль, Саванпсалм (пачка Ж, rules/attacked-mods.mjs);
+// снаряжение цели — Хамелеолиновый Плащ, Аметист Искажения (психотесты по носителю), core стр. 243.
+registerRuleSource("attackedMods", (a, ctx) => {
+  const t = ctx?.targetActor;
+  // Психотест, основная цель которого — носитель (Аметист Искажения, core стр. 243): «даже если он накладывает их на себя сам».
+  const power = ctx?.kind === "power";
+  if ((ctx?.kind !== "attack" && !power) || !t || (t === a && !power)) return [];
+  return attackedModRules(attackedModsOf(t, { isActive: isItemActive, imperative: power ? null : activeImperativeBonuses(t),
+    evalFormula: (item, f) => mechFormulaTotalSafe(String(f ?? "0"), mechItemRollData(t, item)) }), t.name ?? "цель", { kind: ctx.kind });
+});
 
 // Артиллерия (Ordnance, 05-01): «все остальные атаки этого же существа или машины
 // до начала следующего Хода стрелка получают штраф –30». Метку ставит combat/attack.mjs
@@ -476,4 +632,93 @@ registerRuleSource("prophetOfGallerpox", a => {
 registerRuleSource("eliteMech2", (a, ctx) => mech2Rules(a, ctx));
 // Элитные архетипы пачки «astartes» (Герольд и др.): дары соратникам «до конца
 // боя/сцены» и знамя Ни Шагу Назад — rules/astartes-elite-rules.mjs.
-registerRuleSource("astartesElite", a => astartesEliteRules(a));
+registerRuleSource("astartesElite", (a, ctx) => astartesEliteRules(a, ctx));
+
+// Фантазм Поле (мод силового оружия, core стр. 223): люди в ½P м от включённого поля — +5 к Морали.
+registerRuleSource("phantasmField", a => phantasmMoraleRules(phantasmCoversNow(a, tokenDocDistance)));
+// Пентаграмматические Печати с Истинным Именем цели (core стр. 225): «Преимущество на атаки» против этого демона.
+registerRuleSource("pentagrammicSeals", (a, ctx) => {
+  const w = ctx?.weapon, t = ctx?.targetActor;
+  if (ctx?.kind !== "attack" || !w?.id || !t) return [];
+  const mods = [...(a?.items ?? [])].filter(m => m?.type === "weaponMod" && m.system?.installedOn === w.id);
+  if (!sealNameBonus(mods, t)) return [];
+  const label = "Пентаграмматические Печати: Истинное Имя цели — Преимущество";
+  return [{ id: "weaponMod.pentagrammicSeals.advantage", label, when: {},
+    effects: [{ kind: "rollMode", target: "attack", mode: "keepBest", rolls: 2, label }] }];
+});
+// Аура снаряжения на психотесты (Ошейник Кхорна, core стр. 249: «−30 на любые психотесты в радиусе 16 м»).
+registerRuleSource("gearPowerAura", (a, ctx) => {
+  if (ctx?.kind !== "power") return [];
+  const found = [];
+  const mine = a?.getActiveTokens?.(false, true)?.[0];
+  const scene = globalThis.canvas?.scene;
+  for (const item of a?.items ?? []) if (powerAuraOf(item) && isItemActive(item)) found.push({ item, holder: "", distance: 0 });
+  if (scene && mine) {
+    for (const t of scene.tokens ?? []) {
+      const b = t.actor;
+      if (!b || b === a || t === mine) continue;
+      for (const item of b.items ?? []) {
+        if (!powerAuraOf(item) || !isItemActive(item)) continue;
+        found.push({ item, holder: b.name ?? "", distance: tokenDocDistance(mine, t, scene.grid) });
+      }
+    }
+  }
+  return powerAuraRules(found);
+});
+// Колокол Утраченной Надежды (core стр. 251): не-нурглиты, слышавшие звон, — −20 к тестам Морали.
+registerRuleSource("lostHopeBell", a => {
+  const actors = [...(globalThis.canvas?.scene?.tokens ?? [])].map(t => t.actor).filter(Boolean);
+  return actors.length ? bellMoraleRules(a, bellsHeard(actors, isItemActive)) : [];
+});
+// Жестокое Солнце (core стр. 243): верящие в Императора на сцене с горящим солнцем — −20 к тестам Морали.
+registerRuleSource("cruelSun", a => cruelSunMoraleRules(cruelSunOver(a, sceneActorsNow())));
+// Нуль Жезл, Стаммер, Хрустальный Шпиль (инструменты, core стр. 261): ауры включённых инструментов — rules/tool-auras.mjs.
+registerRuleSource("toolAuras", (a, ctx) => {
+  const scene = globalThis.canvas?.scene;
+  const mine = a?.getActiveTokens?.(false, true)?.[0];
+  const sources = [{ actor: a, distance: 0 }];
+  if (scene && mine) for (const t of scene.tokens ?? []) {
+    if (!t.actor || t.actor === a || t === mine) continue;
+    if (!(t.actor.items ?? []).some(i => i?.flags?.["warhammer-dbc"]?.nullRodOn || i?.flags?.["warhammer-dbc"]?.stummerOn
+      || i?.flags?.["warhammer-dbc"]?.crystalSpireOn)) continue;
+    sources.push({ actor: t.actor, distance: tokenDocDistance(mine, t, scene.grid) });
+  }
+  return toolAuraRules(a, sources, ctx);
+});
+// Апотекарион (инструменты, core стр. 261): галочки Medicae/Химии/Имплантов Астартес по Редкости и Качеству.
+registerRuleSource("apothecarion", a => apothecarionRules(a));
+// Темпормортис (инструменты, core стр. 256): замедленный атакующий — −10 на все Избегания (rules/tempormortis.mjs).
+registerRuleSource("tempormortis", a => {
+  const scene = globalThis.canvas?.scene;
+  const candidates = [...(scene?.tokens ?? [])].filter(t => t.actor?.flags?.["warhammer-dbc"]?.[TEMPORMORTIS_HOLD_FLAG]?.holds?.length)
+    .map(t => ({ actor: t.actor, token: t }));
+  if (!candidates.length) return [];
+  const mine = a?.getActiveTokens?.(false, true)?.[0] ?? null;
+  return tempormortisRules(slowingHold(a, candidates, { attackerToken: mine, gridSize: Number(scene?.grid?.size) || 100, combatId: globalThis.game?.combat?.id ?? null }));
+});
+// Асфикс (боеприпас, core стр. 171): отравленный — −30 к ментальным действиям и против Варпа (rules/ammo-hit.mjs).
+registerRuleSource("asphyx", a => asphyxRules(a, { combatId: globalThis.game?.combat?.started ? globalThis.game.combat.id : null,
+  round: globalThis.game?.combat?.round ?? 0, worldTime: globalThis.game?.time?.worldTime ?? 0 }));
+// Кошмароскоп (core стр. 243): жертва разгаданного страха — −3×Успехи на сопротивление соц. тестам и силам на разум
+// от носителя. Носитель — ctx.targetActor теста (кастер у Сопротивления психосиле, противник встречного теста).
+registerRuleSource("nightmarescope", (a, ctx) => {
+  const opp = ctx?.targetActor;
+  const marks = opp?.flags?.["warhammer-dbc"]?.[NIGHTMARESCOPE_FLAG];
+  return marks ? nightmarescopeRules(a, opp, marks) : [];
+});
+// Сигнум (core стр. 243): союзник с ретинальным дисплеем — +10 (Good/Best +15) на BS по подсвеченной цели.
+registerRuleSource("signum", (a, ctx) => {
+  const t = ctx?.targetActor;
+  if (ctx?.kind !== "attack" || ctx?.isMelee || !t) return [];
+  const tokens = [...(globalThis.canvas?.scene?.tokens ?? [])];
+  const mine = tokens.find(tk => tk.actor === a);
+  if (!mine) return [];
+  const marks = [];
+  for (const tk of tokens) {
+    const mark = tk.actor?.flags?.["warhammer-dbc"]?.[SIGNUM_TARGET_FLAG];
+    if (!mark || tk.actor === a) continue;
+    marks.push({ holder: tk.actor, mark, ally: tokenRelationship(tk.disposition, mine.disposition) === "ally" });
+  }
+  if (!marks.length) return [];
+  return signumRules(signumBonusFor(a, t, marks, { hasDisplay: hasRetinalDisplay(a, isItemActive) }));
+});

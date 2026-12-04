@@ -13,6 +13,7 @@ import {
   HEAL_MISTRUST_FLAG, HEAL_MISTRUST_SECONDS
 } from "../../module/rules/warp-touched.mjs";
 import { autoTestMods } from "../../module/rules/roll-mods.mjs";
+import { packDocById } from "../support/pack-doc.mjs";
 
 describe("Страх Ярости (субмутация 1)", () => {
   it("враг в Ярости без своего Страха — Страх 3", () => {
@@ -110,5 +111,20 @@ describe("Недоверие к Лечению в Пороге теста (ре�
   it("час прошёл — без штрафа", () => {
     game.time = { worldTime: 5000 };
     expect(autoTestMods(patient(4600), { kind: "skill", char: "wp" }).total).toBe(0);
+  });
+});
+
+describe("Одиночество (субмутация 7, core стр. 452)", () => {
+  it("запись пака: −10 на тесты W галочкой и только при строке 7", async () => {
+    const { rulesFromItemMechanics } = await import("../../module/rules/item-rules.mjs");
+    const doc = packDocById("packs-src/mutations/Общие_мутации", "www8irFZ4bT6bDsO");
+    const item = label => ({ ...doc, id: "wt", system: { ...doc.system, submutation: { label } },
+      getFlag: (s, k) => doc.flags?.[s]?.[k] });
+    const solitude = label => rulesFromItemMechanics([item(label)], () => true, { system: {}, items: [] })
+      .flatMap(r => r.effects ?? []).filter(e => e.kind === "rollBonus" && e.target === "char:wp");
+    const [fx] = solitude("7");
+    expect(fx.value).toBe(-10);
+    expect(fx.auto).toBeFalsy();
+    expect(solitude("8")).toEqual([]);
   });
 });

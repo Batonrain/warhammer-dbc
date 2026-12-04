@@ -69,11 +69,16 @@ export function gunzerkerActive(actor, { combatId = "", round = 0 } = {}) {
 
 /**
  * Класс оружия «в расчёте стрельбы в рукопашной»: Мирмидон считает винтовки
- * пистолетами, а тяжёлое и длинные винтовки — винтовками.
+ * пистолетами, а тяжёлое и длинные винтовки — винтовками. Юстаэринец
+ * (Чемпион-Терминатор) — винтовки пистолетами, тяжёлое винтовками.
  * @returns {{cls:string, noMeleeFire:boolean, myrmidon:boolean}}
  */
 export function meleeShotClass(actor, weapon, { noMeleeFire = false } = {}) {
   const cls = String(weapon?.system?.weaponClass ?? "");
+  if (!hasMyrmidon(actor) && hasItemNamed(actor, "Justaerin", ["talent"])) {
+    if (cls === "basic" && !noMeleeFire) return { cls: "pistol", noMeleeFire: false, myrmidon: true, label: "Юстаэринец" };
+    if (cls === "heavy") return { cls: "basic", noMeleeFire: false, myrmidon: true, label: "Юстаэринец" };
+  }
   if (!hasMyrmidon(actor)) return { cls, noMeleeFire: cls === "heavy" || !!noMeleeFire, myrmidon: false };
   if (cls === "basic" && !noMeleeFire) return { cls: "pistol", noMeleeFire: false, myrmidon: true };
   if (cls === "heavy" || noMeleeFire) return { cls: "basic", noMeleeFire: false, myrmidon: true };

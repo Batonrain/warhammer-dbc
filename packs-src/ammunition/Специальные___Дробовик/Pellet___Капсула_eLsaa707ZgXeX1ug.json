@@ -33,7 +33,8 @@
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Специальные Боеприпасы: Патроны для Дробовика», стр. 204)",
     "removeProps": [
       "scatter"
-    ]
+    ],
+    "damageDieOverride": 5
   },
   "_id": "eLsaa707ZgXeX1ug",
   "effects": [],

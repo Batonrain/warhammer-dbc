@@ -39,6 +39,8 @@ import { statusResistFor, stonewallKnockBack } from "../rules/resilience-talents
 import { rollResilienceTest } from "./resilience-test.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { hasOrdinator, ordinatorStands } from "../rules/secutor-talents.mjs";
+import { fulcrumActive } from "../rules/telekinetic-blades.mjs";
+import { hasRuleFlag } from "../rules/flags.mjs";
 
 /** Уже идущие предложения («актор:Состояние»): повторный вход — не спрашивать второй раз (защита от рекурсии). */
 const inFlight = new Set();
@@ -123,6 +125,10 @@ export async function offerStatusResist(actor, condKey, { attacker = null, melee
  *   fields пуст при иммунитете или если носитель устоял
  */
 export async function statusApplyFields(actor, condKey, level = null, opts = {}) {
+  // Точка Опоры (стр. 315, 597-r2): псайкер ставит опору с другой стороны — не сбит с ног.
+  if (condKey === "prone" && fulcrumActive(actor, hasRuleFlag)) {
+    return { fields: {}, resisted: true, note: `${actor.name}: Точка Опоры — телекинетическая опора, не сбит(а) с ног.` };
+  }
   // Ординатор: иммунитет к «Сбит с ног» снимает только рукопашный приём того, кто больше Размером.
   if (condKey === "prone" && hasOrdinator(actor) && !ordinatorStands(actor, opts)) {
     const r = await offerStatusResist(actor, condKey, opts);

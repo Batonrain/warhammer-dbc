@@ -14,6 +14,12 @@
 
 import { itemHasName } from "./predicates.mjs";
 import { itemIs } from "./item-marker.mjs";
+import { fusionGiftHolds } from "./possession-weapon-gifts.mjs";
+
+/** Оружие срослось с рукой: Рука Смерти или Дар «Слияние» — только «1р», одна рука. */
+export function isFusedToHand(item) {
+  return isFusedByHandOfDeath(item) || fusionGiftHolds(item);
+}
 
 // itemHasName сравнивает с КАЖДОЙ билингвальной половиной имени предмета по
 // отдельности (см. её докстринг) — здесь достаточно одной половины, не обеих

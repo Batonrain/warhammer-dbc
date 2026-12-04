@@ -49,6 +49,8 @@ import { patienceLegacyOverwatchWeapon, markPatienceLegacyOverwatchPending } fro
 import { aggregateAuto, resolveWeaponProps } from "./weapon-properties.mjs";
 import { rollSuppressionTest } from "./suppression.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { getActiveMods } from "./weapon-mods.mjs";
+import { sightEffectsOf } from "../rules/sight-effects.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { tokenDocAfterUpdate } from "../helpers/token-after-update.mjs";
 
@@ -79,6 +81,11 @@ function actorToken(actor) {
 }
 
 /** Экипированное дальнобойное оружие — варианты для диалога объявления Караула. */
+/** Сектор Караула, который даёт оружие: Широкоугловой Прицел (мод, core стр. 171) — до 180°; 0 — ничего. */
+export function weaponOverwatchArc(actor, weapon) {
+  return getActiveMods(actor, weapon).reduce((m, mod) => Math.max(m, Number(sightEffectsOf(mod).overwatchArc) || 0), 0);
+}
+
 export function overwatchWeaponOptions(actor) {
   return (actor?.items ?? []).filter(i =>
     i.type === "weapon" && i.system?.equipped && i.system?.weaponClass !== "melee");
@@ -127,7 +134,9 @@ export function showOverwatchDialog(actor, { scanningAdvance = false } = {}) {
   if (!weapons.length) return ui.notifications.warn("⚠️ Нет экипированного дальнобойного оружия для Караула.");
   const hasScanning = scanningAdvance && hasRuleFlag(actor, SCANNING_ADVANCE_CAPABILITY);
   // Потеря глаза (wdbc-1rno.6): угол Караула уменьшен до 30° независимо от Scanning Advance.
-  const maxArc = overwatchMaxArc(hasScanning, !!actor.system.conditions?.lostEyes);
+  // Широкоугловой Прицел: потолок свой у каждого оружия — в поле наибольший, при объявлении — по выбранному.
+  const arcFor = w => overwatchMaxArc(hasScanning, !!actor.system.conditions?.lostEyes, weaponOverwatchArc(actor, w));
+  const maxArc = Math.max(...weapons.map(arcFor));
 
   new Dialog({
     title: hasScanning ? "Сканирующее Продвижение" : "Караул",
@@ -137,7 +146,8 @@ export function showOverwatchDialog(actor, { scanningAdvance = false } = {}) {
         icon: '<i class="fas fa-crosshairs"></i>', label: "Объявить",
         callback: async html => {
           const weaponId = weapons.length > 1 ? html.find("#ow-weapon").val() : weapons[0].id;
-          const arcWidth = Math.min(maxArc, Math.max(1, parseInt(html.find("#ow-arc").val()) || maxArc));
+          const capArc = arcFor(actor.items.get(weaponId)) || maxArc;
+          const arcWidth = Math.min(capArc, Math.max(1, parseInt(html.find("#ow-arc").val()) || capArc));
           const condition = String(html.find("#ow-cond").val() || "").trim();
           await declareOverwatch(actor, { weaponId, arcWidth, condition, scanningAdvance: hasScanning });
         }

@@ -74,8 +74,9 @@ import {
   splitGearTopLevel, gearChoiceOptions, parseGearEntry, parseGearItem, describeGearSpec,
   matchEquipPointsBonus, matchGearSizeRule, matchStandardSystemsCount, constructorCoverage,
   needsLegionProp, normName,
-  qualityForAvailability, defaultQualityPlan
+  qualityForAvailability, defaultQualityPlan, startingRunicWeaveLines
 } from "../rules/creation-gear.mjs";
+import { findGroupEntry } from "../constants/skill-specializations.mjs";
 import { actorFactionsContext, activateFactionFieldListeners } from "./actor-factions.mjs";
 import { buildGearIndex, findGearNamed, gearObjects } from "./gear-grant.mjs";
 import { EQUIP_SHOP_ROWS, EQUIP_SHOP_ROW_BY_KEY, EQUIP_SHOP_PACKS, equipPointsTotal, equipPointsLeft,
@@ -1597,6 +1598,8 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     });
     const raw = [arch?.gear, race?.gear, past?.gear, sub?.gear].filter(Boolean).join(", ");
     const entries = raw.trim() ? splitGearTopLevel(raw) : [];
+    // Оккультист с Schol.Lore(Occult) начинает с вязями (core стр. 433, 9-core).
+    entries.push(...startingRunicWeaveLines(findGroupEntry(this.actor, "scholasticLore", "occult")?.rank));
     const layout = [], choiceDefs = [], rowOptions = [];
     for (const e of entries) {
       const mkRange = this._expandPowerArmourMkRange(e);

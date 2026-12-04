@@ -47,6 +47,6 @@ export function redirectHitLocationForMachine(hitLocation, actor) {
   if (hitLocation === "Сочленение / Шея") return "Рука";
   // Сочленение конечности у Машины — сама конечность (без ÷3).
   if (JOINT_LIMB_TO_LIMB[hitLocation]) return JOINT_LIMB_TO_LIMB[hitLocation];
-  if (hitLocation === "Глаз (Голова)") return "Голова";
+  if (hitLocation === "Глаз (Голова)" || hitLocation === "Лицо (Голова)") return "Голова";
   return hitLocation;
 }

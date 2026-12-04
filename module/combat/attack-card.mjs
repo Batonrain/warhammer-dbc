@@ -17,12 +17,15 @@
 //  строками в `blocks`: их авторы живут в своих файлах, и второй сборки здесь нет.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { swappedDamage } from "../rules/die-swap.mjs";
+import { HEART_LOCATION } from "../rules/pact-traits.mjs";
 import { _degWord, esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { isCompressibleLocation, normalizeCompressibleLocation } from "../rules/compression.mjs";
 import { testCardHtml, statLine, outcomeHtml } from "../helpers/test-card.mjs";
 import { arcExtraAttrs, arcCountFromHits } from "../rules/arc-extra.mjs";
 import { hasLinger } from "./weapon-properties.mjs";
+import { isEndlessLinger } from "../regions/linger-special.mjs";
 
 /** Знак перед числом модификатора: −10 печатается как есть, +10 — со знаком. */
 const signed = n => `${n >= 0 ? "+" : ""}${n}`;
@@ -103,10 +106,46 @@ function hitLines(hits, { blastRating = 0 } = {}) {
  * кнопками: цель выбирается уже после броска, и на момент сборки карточки
  * неизвестно, попадут ли в толпу.
  */
+/**
+ * ЭМИ без урона (ЭМИ-граната, ракета ЭМИ — Dmg «—», возврат QA 29.11): урона нет,
+ * поэтому нет и «Применить урон», через которое ЭМИ доходило до цели
+ * (combat/damage.mjs::_applyHaywire). Своя кнопка: одно поле (мощность 1d10, стр. 168)
+ * на все отмеченные цели — после «Разместить шаблон» это все, кто в радиусе.
+ */
+function haywireOnlySection(wp, { weaponName, attackerUuid, itemUuid }) {
+  return `
+  <div class="roll-apply-dmg-section">
+    ${(wp.blastRating > 0 || wp.haywireRating > 0) ? `<button class="wh-place-template-btn" type="button" data-shape="circle" data-meters="${wp.blastRating || wp.haywireRating}"
+      data-weapon-name="${weaponName}" data-attacker-uuid="${attackerUuid}" data-item-uuid="${itemUuid}">🎯 Разместить поле ЭМИ и отметить цели</button>` : ""}
+    <button class="wh-apply-haywire-btn" type="button" data-rating="${wp.haywireRating ?? 0}" data-dmg2="${wp.haywireDamage2 || ""}"
+      data-weapon-name="${weaponName}">📡 ЭМИ (${wp.haywireRating ?? 0} м) — по отмеченным целям</button>
+  </div>`;
+}
+
+/** Огнетушитель (core стр. 261): урона нет — кнопка конуса, в котором гаснет пламя. */
+function extinguisherSection({ weaponName, attackerUuid, meters }) {
+  return `
+  <div class="roll-apply-dmg-section">
+    <button class="wh-extinguish-spray-btn" type="button" data-meters="${meters || 5}"
+      data-weapon-name="${weaponName}" data-attacker-uuid="${attackerUuid}">🧯 Разместить струю (Spray ${meters || 5} м) и потушить пламя в ней</button>
+  </div>`;
+}
+
+/** Темпормортис (core стр. 256): держащий-цель замедляет атакующего (жмёт держащий). */
+function tempormortisSection({ holderUuid = "", charges = 0, max = 0 }, { attackerUuid = "", actorName: rawName = "" }) {
+  const actorName = esc(rawName);
+  return `
+  <div class="roll-apply-dmg-section">
+    <button class="wh-tempormortis-btn" type="button" data-holder-uuid="${holderUuid}" data-attacker-uuid="${attackerUuid}"
+      title="Темпормортис (заряд ${charges}/${max}): потратить 1 заряд — атака и остальные действия ${actorName} откладываются до конца следующего Хода цели; Избегания −10, без Свободных Атак.">⏳ Темпормортис: замедлить ${actorName} (заряд ${charges}/${max})</button>
+  </div>`;
+}
+
 function applyDamageSection(hits, { wp, pen, damageType, damageSubtype = "", weaponName, actorName, vehicleSide,
                                     isMelee = false, burst = false, weaponRange = 0,
                                     attackerUuid = "", itemUuid = "", hordeHits = null, deadlyTrapLegacyDelta = 0, fangVenomDose = "", butcherDice = 0, pyromaniac = false, torrent = null,
-                                    fanaticIntercepts = [], burstSecondary = false }) {
+                                    fanaticIntercepts = [], burstSecondary = false, unseenHit = false,
+                                    attackId = "", primaryTokens = [] }) {
   if (!hits.length) return "";
   // Взрывное/Распыление — разовый Шаблон (Region-плейсмент, module/combat/
   // templates.mjs): круг радиусом blastRating или конус 30° длиной Rng.
@@ -123,6 +162,7 @@ function applyDamageSection(hits, { wp, pen, damageType, damageSubtype = "", wea
   const lingerAttrs = (hasLinger(wp) && hits.length) ? `
       data-linger="${wp.lingerRating}"
       data-linger-drift="${wp.lingerDrift ?? 0}"
+      data-linger-mode="${wp.lingerMode || ""}"
       data-damage="${hits[0].total}"
       data-penetration="${pen}"
       data-damage-type="${damageType}"
@@ -133,7 +173,7 @@ function applyDamageSection(hits, { wp, pen, damageType, damageSubtype = "", wea
       data-felling="${wp.fellingRating ?? 0}"
       data-primitive="${wp.primitive ? 1 : 0}"
       data-ignore-shield="${wp.ignoreShield ? 1 : 0}"
-      data-ignore-dome-shield="${wp.ignoreDomeShields ? 1 : 0}"
+      data-ignore-dome-shield="${wp.ignoreDomeShields ? 1 : 0}" data-ignore-pen-shield="${wp.ignorePenetratingShields ? 1 : 0}"
       data-stun-maneuver="${wp.stunManeuver ? 1 : 0}"
       data-warp-soak="${wp.warpSoak ? 1 : 0}"
       data-lance="${wp.lance ? 1 : 0}"
@@ -144,7 +184,7 @@ function applyDamageSection(hits, { wp, pen, damageType, damageSubtype = "", wea
       data-touch-of-pain="${wp.touchOfPainIgnoreTb ? 1 : 0}"
       data-crippling="${wp.cripplingRating ?? 0}"
       data-piercing="${wp.piercing ? 1 : 0}"
-      data-haywire="${wp.haywire ? (wp.haywireRating ?? 0) : ""}"
+      data-haywire="${wp.haywire ? (wp.haywireRating ?? 0) : ""}" data-haywire-power="${wp.haywirePower ?? ""}"
       data-haywire-dmg2="${wp.haywireDamage2 || ""}"
       data-through-shot="${wp.throughShot ? 1 : 0}"
       data-has-extreme="${hits[0]?.hasExtreme ? 1 : 0}"
@@ -176,7 +216,7 @@ function applyDamageSection(hits, { wp, pen, damageType, damageSubtype = "", wea
       🎯 ${torrentOn
         ? `Поток: разместить шаблон Blast(${torrent.radius} м) — до ${torrent.maxDistance} м, в прямой видимости — и отметить цели`
         : hasLinger(wp)
-        ? `Разместить зону «Остаётся» (${wp.lingerRating} раунд.) и отметить цели`
+        ? `Разместить зону «Остаётся» (${isEndlessLinger(wp.lingerRating) ? "бессрочно, до конца по правилу оружия" : `${wp.lingerRating} раунд.`}) и отметить цели`
         : wp.shrinkTemplate > 0
           ? "Разместить Гравитонную зону (тает 1м/ход, Ландшафт−30) и отметить цели"
           : "Разместить шаблон и отметить цели"}
@@ -203,6 +243,14 @@ function applyDamageSection(hits, { wp, pen, damageType, damageSubtype = "", wea
     </button>` : "";
   // Дым (wdbc-wlwf) — отдельная кнопка: не накрывает целей, не зависит от
   // Взрывного/Распыления (может быть у оружия без них).
+  // Эфирный Накопитель (мод И-7, core стр. 225): «попадание (после Избеганий и щитов) — можно разрядить».
+  // Разряд до «Применить урон» — тогда и это попадание игнорирует Daemonic (combat/aetheric-accumulator.mjs).
+  const aethericBtn = wp.aetheric ? `
+    <button class="wh-aetheric-btn" type="button" data-weapon-uuid="${itemUuid}" data-target-uuid="${esc(wp.aetheric.targetUuid || "")}"
+      data-hit-location="${esc(hits[0]?.loc || "")}"
+      title="Нажмите, когда цель не Избежала попадания, — до «Применить урон»: так и это попадание игнорирует Daemonic и Stuff of Nightmares. Перезарядка накопителя — 1 час; не-Хаосит получает 1d5 Порчи.">
+      ⚡ Разрядить «${esc(wp.aetheric.name)}»: ${wp.aetheric.formula} непоглощаемого E, 12 Раундов — игнор Daemonic
+    </button>` : "";
   const smokeBtn = (wp.smokeRating > 0) ? `
     <button class="wh-place-smoke-btn" type="button"
       data-meters="${wp.smokeRating}" data-weapon-name="${weaponName}">
@@ -213,7 +261,7 @@ function applyDamageSection(hits, { wp, pen, damageType, damageSubtype = "", wea
   // клик бьёт следующую ближайшую, ещё не поражённую дугой цель (data-arc-left).
   const arcCount = arcCountFromHits(hits, wp.arcRating);
   const arcBtn = arcCount > 0 ? `
-    <button class="wh-arc-btn" type="button" data-arc-left="${arcCount}"
+    <button class="wh-arc-btn" type="button" data-arc-left="${arcCount}" data-arc-total="${arcCount}"
       data-arc-damage="${wp.arcDamage}" data-weapon-name="${weaponName}"
       data-attacker="${actorName}" data-attacker-uuid="${attackerUuid}"${arcExtraAttrs(wp)}>
       ⚡ Дуга${arcCount > 1 ? ` ×${arcCount}` : ""}: выберите поражённую цель → ближайшая вторая в 5м (${wp.arcDamage}(El) Pen ${wp.arcPen ?? 0})
@@ -259,10 +307,14 @@ function applyDamageSection(hits, { wp, pen, damageType, damageSubtype = "", wea
     const swapDice = Array.isArray(d.swapDice) ? d.swapDice
       : (d.baseDieResult != null ? [d.baseDieResult] : []);
     const canSwapDie = swapDice.length > 0 && Number.isFinite(d.successes);
+    // Масштаб урона до Поглощения (Лезвия Душ ½, Беспомощная ×2): замена идёт по сумме ДО масштаба.
+    const scaled = d.preScaleTotal != null;
+    const scaleAttr = scaled ? ` data-pre="${d.preScaleTotal}" data-double="${d.dmgDouble ? 1 : 0}" data-halve="${d.dmgHalve ? 1 : 0}"` : "";
+    const swapNext = die => swappedDamage({ current: d.total, pre: d.preScaleTotal, die, successes: d.successes, double: d.dmgDouble, halve: d.dmgHalve });
     const swapBtn = canSwapDie ? swapDice.map((die, k) => k === 0 ? `
-    <button class="wh-dmg-swap-btn" type="button" data-base-die="${die}" data-successes="${d.successes}"
+    <button class="wh-dmg-swap-btn" type="button" data-base-die="${die}" data-successes="${d.successes}"${scaleAttr}
       title="Один кубик этого попадания → число своих Успехов вместо выпавшего значения (стр. 34). Только одно попадание за атаку; у площадной — только одна цель.">
-      🎲 Кубик→Успехи: ${die}→${d.successes} (итог станет ${Math.max(0, d.total - die + d.successes)})
+      🎲 Кубик→Успехи: ${die}→${d.successes} (итог станет ${swapNext(die)})
     </button>` : `
     <button class="wh-dmg-swap-btn" type="button" data-base-die="${die}" data-successes="${d.successes}"
       title="Хищник Небес: на Натиске с полёта Успехами можно заменить до 2 кубиков урона за Ход.">
@@ -316,8 +368,11 @@ function applyDamageSection(hits, { wp, pen, damageType, damageSubtype = "", wea
     data-damage-subtype="${damageSubtype}"
     data-hit-location="${d.loc}"
     data-vehicle-side="${vehicleSide}"
+    data-dmg-dice="${(d.dmgDice ?? []).join(",")}"
+    data-dmg-scale="${d.preScaleTotal != null ? `${d.preScaleTotal},${d.dmgDouble ? 1 : 0},${d.dmgHalve ? 1 : 0}` : ""}"
     data-weapon-name="${weaponName}"
     data-weapon-uuid="${itemUuid}"
+    data-attack-id="${esc(attackId)}" data-primary-tokens="${esc((primaryTokens ?? []).join(","))}"
     data-attacker="${actorName}"
     data-attacker-uuid="${attackerUuid}"
     data-felling="${wp.fellingRating ?? 0}"
@@ -325,14 +380,17 @@ function applyDamageSection(hits, { wp, pen, damageType, damageSubtype = "", wea
     data-ignore-shield="${wp.ignoreShield ? 1 : 0}"
     data-ignore-cover="${wp.ignoreCover ? 1 : 0}"
     data-ignore-hand-shield="${wp.ignoreHandShield ? 1 : 0}"
-    data-ignore-dome-shield="${wp.ignoreDomeShields ? 1 : 0}"
+    data-ignore-dome-shield="${wp.ignoreDomeShields ? 1 : 0}" data-ignore-pen-shield="${wp.ignorePenetratingShields ? 1 : 0}"
     data-stun-maneuver="${wp.stunManeuver ? 1 : 0}"
+    data-unseen="${unseenHit ? 1 : 0}"
     data-warp-soak="${wp.warpSoak ? 1 : 0}"
     data-lance="${wp.lance ? 1 : 0}"
     data-melta="${wp.meltaActive ? 1 : 0}"
     data-sanctified="${wp.sanctified ? 1 : 0}"
     data-blast="${wp.blastRating ?? 0}"
-    data-flame="${wp.flame ? 1 : 0}"
+    data-center-bonus="${wp.centerBonus ?? 0}"
+    data-flame="${(wp.flame || (wp.extremeFlame && d.hasExtreme)) ? 1 : 0}"
+    data-charge-mods="${wp.chargeHitMods ?? ""}"
     data-scatter="${wp.scatter ? 1 : 0}"
     data-power-field="${wp.powerField ? 1 : 0}"
     data-spray="${wp.spray ? 1 : 0}"
@@ -345,7 +403,7 @@ function applyDamageSection(hits, { wp, pen, damageType, damageSubtype = "", wea
     data-touch-of-pain="${wp.touchOfPainIgnoreTb ? 1 : 0}"
     data-crippling="${wp.cripplingRating ?? 0}"
     data-piercing="${wp.piercing ? 1 : 0}"
-    data-haywire="${wp.haywire ? (wp.haywireRating ?? 0) : ""}"
+    data-haywire="${wp.haywire ? (wp.haywireRating ?? 0) : ""}" data-haywire-power="${wp.haywirePower ?? ""}"
     data-haywire-dmg2="${wp.haywireDamage2 || ""}"
     data-deflagrate="${wp.deflagrate ? (wp.deflagrateRating ?? 0) : 0}"
     data-deflagrate-roll="${d.deflagrateNote || 0}"
@@ -387,6 +445,7 @@ function applyDamageSection(hits, { wp, pen, damageType, damageSubtype = "", wea
     ${buttons}
     ${fangVenomBtn}
     ${arcBtn}
+    ${aethericBtn}
   </div>`;
 }
 
@@ -408,12 +467,12 @@ function misfireHitsSection(misfireHits, { wp, pen, damageType, damageSubtype = 
       data-weapon-uuid="${itemUuid}" data-attacker-uuid="${actorUuid}"
       data-force-target="${m.targetUuid}"
       data-felling="${wp.fellingRating ?? 0}" data-primitive="${wp.primitive ? 1 : 0}"
-      data-ignore-shield="${wp.ignoreShield ? 1 : 0}" data-ignore-dome-shield="${wp.ignoreDomeShields ? 1 : 0}" data-stun-maneuver="${wp.stunManeuver ? 1 : 0}" data-warp-soak="${wp.warpSoak ? 1 : 0}"
+      data-ignore-shield="${wp.ignoreShield ? 1 : 0}" data-ignore-dome-shield="${wp.ignoreDomeShields ? 1 : 0}" data-ignore-pen-shield="${wp.ignorePenetratingShields ? 1 : 0}" data-stun-maneuver="${wp.stunManeuver ? 1 : 0}" data-warp-soak="${wp.warpSoak ? 1 : 0}"
       data-lance="${wp.lance ? 1 : 0}" data-sanctified="${wp.sanctified ? 1 : 0}"
       data-corrosive="${wp.corrosiveRating ?? 0}" data-entropy="${wp.entropyRating ?? 0}"
       data-touch-of-pain="${wp.touchOfPainIgnoreTb ? 1 : 0}" data-crippling="${wp.cripplingRating ?? 0}"
       data-piercing="${wp.piercing ? 1 : 0}"
-      data-haywire="${wp.haywire ? (wp.haywireRating ?? 0) : ""}" data-haywire-dmg2="${wp.haywireDamage2 || ""}">
+      data-haywire="${wp.haywire ? (wp.haywireRating ?? 0) : ""}" data-haywire-power="${wp.haywirePower ?? ""}" data-haywire-dmg2="${wp.haywireDamage2 || ""}">
       Применить рикошет ${i + 1}: <b>${m.total}</b> → ${esc(m.targetName)} (${m.loc})
     </button>`).join("");
   return `
@@ -430,6 +489,23 @@ function misfireHitsSection(misfireHits, { wp, pen, damageType, damageSubtype = 
  * combat/legacy-weapon-betrayal.mjs) — та же форма и тот же data-force-target
  * приём, что рикошет промаха выше, но урон один и тот же (не добавочный).
  */
+/** Возвышенная Икона Тзинча (core стр. 262): попадание 1d5+подчинённые E, Pen 0, Warp Weapon — Избегать нельзя. */
+function tzeentchFlameSection(list, { actorUuid = "" }) {
+  if (!list?.length) return "";
+  const buttons = list.map(m => `
+    <button class="wh-apply-dmg-btn" type="button"
+      data-damage="${m.total}" data-penetration="0" data-damage-type="energy" data-damage-subtype=""
+      data-hit-location="${m.loc}" data-weapon-name="Варп-пламя Иконы Тзинча"
+      data-attacker-uuid="${actorUuid}" data-force-target="${m.targetUuid}" data-warp-soak="1">
+      Применить варп-пламя: <b>${m.total}</b> → ${esc(m.targetName)} (${m.loc})
+    </button>`).join("");
+  return `
+  <div class="roll-apply-dmg-section">
+    <div class="roll-wprop-note">🔥 Возвышенная Икона (Тзинч): первая попавшая атака — добавочное попадание варп-пламенем ${esc(list[0].formula)} (подчинённых: ${list[0].subordinates}), E, Pen 0, Warp Weapon; Избегать нельзя.</div>
+    ${buttons}
+  </div>`;
+}
+
 function betrayalHitsSection(betrayalHits, { wp, pen, damageType, damageSubtype = "", weaponName, actorUuid, itemUuid },
   note = "🗡️ Наследие Предательства: нат. 100 на попадание — оружие подвело, урон уходит случайному союзнику рядом:") {
   if (!betrayalHits.length) return "";
@@ -441,12 +517,12 @@ function betrayalHitsSection(betrayalHits, { wp, pen, damageType, damageSubtype 
       data-weapon-uuid="${itemUuid}" data-attacker-uuid="${actorUuid}"
       data-force-target="${m.targetUuid}"
       data-felling="${wp.fellingRating ?? 0}" data-primitive="${wp.primitive ? 1 : 0}"
-      data-ignore-shield="${wp.ignoreShield ? 1 : 0}" data-ignore-dome-shield="${wp.ignoreDomeShields ? 1 : 0}" data-stun-maneuver="${wp.stunManeuver ? 1 : 0}" data-warp-soak="${wp.warpSoak ? 1 : 0}"
+      data-ignore-shield="${wp.ignoreShield ? 1 : 0}" data-ignore-dome-shield="${wp.ignoreDomeShields ? 1 : 0}" data-ignore-pen-shield="${wp.ignorePenetratingShields ? 1 : 0}" data-stun-maneuver="${wp.stunManeuver ? 1 : 0}" data-warp-soak="${wp.warpSoak ? 1 : 0}"
       data-lance="${wp.lance ? 1 : 0}" data-sanctified="${wp.sanctified ? 1 : 0}"
       data-corrosive="${wp.corrosiveRating ?? 0}" data-entropy="${wp.entropyRating ?? 0}"
       data-touch-of-pain="${wp.touchOfPainIgnoreTb ? 1 : 0}" data-crippling="${wp.cripplingRating ?? 0}"
       data-piercing="${wp.piercing ? 1 : 0}"
-      data-haywire="${wp.haywire ? (wp.haywireRating ?? 0) : ""}" data-haywire-dmg2="${wp.haywireDamage2 || ""}">
+      data-haywire="${wp.haywire ? (wp.haywireRating ?? 0) : ""}" data-haywire-power="${wp.haywirePower ?? ""}" data-haywire-dmg2="${wp.haywireDamage2 || ""}">
       Применить попадание ${i + 1}: <b>${m.total}</b> → ${esc(m.targetName)} (${m.loc})
     </button>`).join("");
   return `
@@ -599,7 +675,7 @@ export function defenseSection({ dodgeMod = 0, parryMod = 0, targetIsVehicle = f
                           grapple = false, chomper = false, bodyguards = [], anointed = [], allyName = "" }, { wp, attackerUuid = "", itemUuid = "", hitsCount = 1, pool = null,
                           swarm = null, unseen = false, unseenDetected = false, unseenPenalty = 0,
                           sixthSenseBypassAvailable = false, musicOfBattleBypassAvailable = false,
-                          isMelee = false, burst = false, attackerIsHorde = false, hitLocLabel = "", razorEdge = false }) {
+                          isMelee = false, burst = false, attackerIsHorde = false, hitLocLabel = "", razorEdge = false, attackId: givenAttackId = "" }) {
   // Стр. 12, wdbc-x1nz.2.28: «Одно Действие может вызвать только одну
   // Реакцию» — один attackId на ВСЮ карточку (одна атака = один рендер этой
   // функции), общий для каждой кнопки Избегания ниже (Уклонение/Парирование/
@@ -607,7 +683,7 @@ export function defenseSection({ dodgeMod = 0, parryMod = 0, targetIsVehicle = f
   // отклоняет вторую Реакцию с тем же attackId, кто бы её ни тратил.
   // Свой генератор, не foundry.utils.randomID() — этот модуль намеренно не
   // трогает Foundry API (см. шапку файла), только строит HTML из данных.
-  const attackId = _newAttackId();
+  const attackId = givenAttackId || _newAttackId();
   const cannotDodge = dodgeMod <= -900;
   const cannotParry = wp.flexible || parryMod <= -900;
   // Незримое (стр. 32, wdbc-1rno.2): «Избегание доступно только если
@@ -786,8 +862,8 @@ export function defenseSection({ dodgeMod = 0, parryMod = 0, targetIsVehicle = f
              </button>`
           : ""}
       </div>
-      ${note && (dodgeMod !== 0 || parryMod !== 0 || cannotDodge)
-        ? `<div class="roll-defense-note">${note}</div>` : ""}
+      ${/* Подпись — и при нулевой поправке: Зеркало снимает штраф до 0, и без строки не видно почему (возврат QA 01.12). */ ""}
+      ${note ? `<div class="roll-defense-note">${note}</div>` : ""}
       ${hitsNote}
       ${blastRecoilNote}
     </div>`;
@@ -956,6 +1032,8 @@ export function attackCard({
   // токенов ≤2м от основной цели — только подсказка, само распределение
   // попаданий делает стол через уже существующие кнопки «Применить урон».
   burstSecondaryTargets = [],
+  // Флак (rules/flak.mjs): uuid токенов-целей этого броска — «прямое попадание».
+  primaryTokens = [],
   // Рикошет промаха по цели в рукопашной (стр. 30, wdbc-x1nz.2.64):
   // [{total, loc, targetName, targetUuid}] — уже готовые попадания, своя
   // случайная цель посчитана в attack.mjs (не выбор ГМа за столом).
@@ -965,6 +1043,8 @@ export function attackCard({
   // ВМЕСТО исходной цели. Та же форма и тот же data-force-target приём, что
   // misfireHits — единственная в этой атаке боевая единица (не добавочная).
   betrayalHits = [],
+  // Возвышенная Икона Тзинча (combat/exalted-icon.mjs): добавочное попадание варп-пламенем.
+  tzeentchFlame = [],
   // Борьба как укрытие (стр. 12, wdbc-x1nz.2.77): попадания по сцепившемуся,
   // перехваченные партнёром, — та же форма, что betrayalHits.
   grappleCoverHits = [],
@@ -997,6 +1077,10 @@ export function attackCard({
   pyromaniac = false,
   // Поток (Талант Огнемётчика): { radius, maxDistance } в метрах, когда он включён и сработал — attack.mjs.
   torrent = null,
+  // Огнетушитель (combat/extinguisher.mjs): струя гасит пламя в конусе вместо урона.
+  extinguisher = false,
+  // Темпормортис (combat/tempormortis.mjs): { holderUuid, charges, max } у цели — кнопка замедления атакующего.
+  tempormortis = null,
   // Посох/Крюк (core.json, «Типы Рукопашного Оружия»): непустая строка —
   // Реакция «Повалить» доступна, её текст объясняет почему (уже посчитано
   // attack.mjs — Избирательное попадание Посохом в Ногу / 3+ Успеха Крюком).
@@ -1131,6 +1215,8 @@ export function attackCard({
   // список — уже замеренная дистанция (attack.mjs::measureTokens), а само
   // распределение и «не больше, чем у основной» — стол, теми же кнопками
   // «Применить урон N», что и у основной цели (второй machinery нет).
+  // Один attackId на карточку: кнопки Избегания и «Применить урон» (Флак — уклонился ли от этой атаки).
+  const cardAttackId = _newAttackId();
   const burstSecondaryHtml = burstSecondaryTargets.length ? `<div class="roll-suppression">
       Вторичные цели Очереди (≤2м от основной, с разрешения ГМа — и дальше при небольшом угловом расстоянии):
       <b>${burstSecondaryTargets.map(t => `${esc(t.name)} (${t.distanceM.toFixed(1)}м)`).join(", ")}</b><br>
@@ -1279,7 +1365,7 @@ export function attackCard({
       ${blocks.dice}
     </details>` : "",
       hit ? `
-    <button class="wh-mount-hit-btn" type="button" data-roll="${rv}" data-unseen="${unseen ? 1 : 0}" title="Цель верхом: по книжной формуле (дубль/чётность) определяет, попало по всаднику или скакуну — бросок уже в карточке, перепечатывать не нужно">
+    <button class="wh-mount-hit-btn" type="button" data-roll="${rv}" data-unseen="${unseen ? 1 : 0}" data-attack="${attackerUuid}|${itemUuid}" title="Цель верхом: по книжной формуле (дубль/чётность) определяет, попало по всаднику или скакуну — бросок уже в карточке, перепечатывать не нужно">
       🐎 Верховое попадание (выберите токен цели)
     </button>` : "",
       // Распыление (стр. 168): книга даёт против потока ОДНУ защиту — тест
@@ -1290,13 +1376,20 @@ export function attackCard({
       (hit && !isSprayAuto)
         ? defenseSection(defense, { wp, attackerUuid, itemUuid, hitsCount: evasionHits ?? hitsCount, razorEdge: evasionHits != null,
             pool, swarm, unseen, unseenDetected, unseenPenalty,
-            sixthSenseBypassAvailable, musicOfBattleBypassAvailable, isMelee, burst, attackerIsHorde, hitLocLabel }) : "",
+            sixthSenseBypassAvailable, musicOfBattleBypassAvailable, isMelee, burst, attackerIsHorde, hitLocLabel, attackId: cardAttackId }) : "",
+      // Пожиратель Пламени (Странная Неуязвимость, 8): Реакция на стрельбу E Dmg — и на Спрей, где Избегания нет.
+      (hit && !isMelee && damageType === "energy") ? flameEaterSection({ attackId: cardAttackId }) : "",
       applyDamageSection(hit ? hits : [], { wp, pen, damageType, damageSubtype, weaponName, actorName,
                                             vehicleSide, isMelee, burst, weaponRange,
                                             attackerUuid, itemUuid, hordeHits, deadlyTrapLegacyDelta, fangVenomDose, butcherDice, pyromaniac, torrent,
-                                            fanaticIntercepts, burstSecondary: burstSecondaryTargets.length > 0 }),
+                                            fanaticIntercepts, burstSecondary: burstSecondaryTargets.length > 0,
+                                            unseenHit: !!unseen && !unseenDetected, attackId: cardAttackId, primaryTokens }),
+      (hit && !hits.length && wp.haywire) ? haywireOnlySection(wp, { weaponName, attackerUuid, itemUuid }) : "",
+      (hit && extinguisher) ? extinguisherSection({ weaponName, attackerUuid, meters: weaponRange }) : "",
+      tempormortis ? tempormortisSection(tempormortis, { attackerUuid, actorName }) : "",
       misfireHitsSection(misfireHits, { wp, pen, damageType, damageSubtype, weaponName, actorUuid: attackerUuid, itemUuid }),
       betrayalHitsSection(betrayalHits, { wp, pen, damageType, damageSubtype, weaponName, actorUuid: attackerUuid, itemUuid }),
+      tzeentchFlameSection(tzeentchFlame, { actorUuid: attackerUuid }),
       betrayalHitsSection(grappleCoverHits, { wp, pen, damageType, damageSubtype, weaponName, actorUuid: attackerUuid, itemUuid },
         "🤼 Борьба: партнёр по Захвату прикрывает цель с этой стороны — попадание уходит в него (стр. 12):"),
       fanaticInterceptSection(fanaticIntercepts),
@@ -1308,7 +1401,7 @@ export function attackCard({
         : ""}</div>` : "",
       soulBurnActorId ? `
     <div class="roll-wprop-effects">
-      <button class="wh-soulburn-btn" type="button" data-attacker-id="${soulBurnActorId}" data-weapon-id="${esc(soulBurnWeaponId || "")}">
+      <button class="wh-soulburn-btn" type="button" data-attacker-id="${soulBurnActorId}" data-weapon-id="${esc(soulBurnWeaponId || "")}"${hitLocLabel === HEART_LOCATION ? ' data-heart="1"' : ""}>
         Выжигание Души (выберите токен цели)
       </button>
     </div>` : "",
@@ -1316,4 +1409,19 @@ export function attackCard({
       blocks.counterAttack ?? ""
     ]
   });
+}
+
+/**
+ * «Пожиратель Пламени» (Странная Неуязвимость, субмутация 8, core стр. 448): «За Реакцию, как реагирование на
+ * стрельбу…» — кнопка на карточке стрелковой атаки с E Dmg. Есть ли мутация у выбранного токена, проверяет
+ * combat/flame-eater.mjs::startFlameEating; attackId — тот же, что у Избегания (одна Реакция на одно Действие).
+ */
+export function flameEaterSection({ attackId = "" } = {}) {
+  return `
+    <div class="roll-defense-btns">
+      <button class="wh-flame-eater-btn" type="button" data-attack-id="${attackId}"
+        title="Пожиратель Пламени (Странная Неуязвимость, 8): Реакцией до конца Раунда втягивать стрелковые E-попадания по себе и по целям в 3 м (не со спины). Выберите токен Пожирателя.">
+        🔥 Пожрать пламя (Реакция)
+      </button>
+    </div>`;
 }

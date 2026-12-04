@@ -162,8 +162,8 @@ export async function useFetish(item) {
       if (out.success) {
         const heal = tallowHeal(out.deg);
         const { healActor } = await import("./heal-target.mjs");
-        const res = patient.isOwner ? await healActor(patient, heal.wounds, { healer: actor }) : null;
-        lines.push(res ? `Вылечено Ран: <b>${res.applied}</b>.` : `Вылечите <b>${heal.wounds}</b> Ран (цель не ваша — запишет Мастер).`);
+        const res = patient.isOwner ? await healActor(patient, heal.wounds, { healer: actor, supernatural: true }) : null;
+        lines.push(res ? `Вылечено Ран: <b>${res.applied}</b>.${res.pariahNote ? ` ${res.pariahNote}` : ""}` : `Вылечите <b>${heal.wounds}</b> Ран (цель не ваша — запишет Мастер).`);
         if (heal.crits) lines.push(`Снимается Критических Эффектов: <b>${heal.crits}</b> (по 1 за 5 Успехов) — выберите какие.`);
       }
       { const { updateOrRelay } = await import("./command-state.mjs");

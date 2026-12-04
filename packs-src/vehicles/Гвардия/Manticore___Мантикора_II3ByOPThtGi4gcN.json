@@ -288,7 +288,7 @@
         "corEffects": [],
         "weaponClass": "heavy",
         "weaponType": "launcher",
-        "range": 4000,
+        "range": 8000,
         "balance": 0,
         "grips": "",
         "profileLabel": "",

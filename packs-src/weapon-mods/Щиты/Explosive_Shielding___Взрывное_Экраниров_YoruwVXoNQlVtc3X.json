@@ -5,7 +5,7 @@
   "folder": "qyeMndFytvLJ1Fu8",
   "system": {
     "description": "Форма оптимизирована отражать ударные волны: щит удваивает АР против шаблонов взрывов.",
-    "notes": "Не смоделировано: удвоение AP щита конкретно против шаблонов Взрывного — эффект брони/AP, схема weaponMod такого поля не несёт.",
+    "notes": "AP щита ×2 против шаблонов взрывов (Blast) — в «Применить урон», если атака не вне арки щита.",
     "category": "shield",
     "modGroup": "shield",
     "requirement": "Любой щит, кроме Баклера. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -27,7 +27,8 @@
       "balanceMod": 0,
       "weightPct": 0,
       "addProps": [],
-      "removeProps": []
+      "removeProps": [],
+      "blastShielding": true
     },
     "drukhari": false,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Рукопашное оружие», стр. 226)"

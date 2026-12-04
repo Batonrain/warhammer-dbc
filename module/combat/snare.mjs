@@ -49,15 +49,21 @@ function bondCuttersOnScene(actor) {
 }
 
 /** Кнопки под карточкой наложения Связывающего. */
-export function snareEscapeButtonsHtml(actorUuid, rating) {
+export function snareEscapeButtonsHtml(actorUuid, rating, { sOnly = false } = {}) {
   const r = Number(rating) || 0;
   const b = (kind, char, label, title) =>
     `<button class="wh-snare-btn" type="button" data-kind="${kind}" data-actor-uuid="${esc(actorUuid)}" data-char="${char}" data-rating="${r}" title="${esc(title)}">${label}</button>`;
   return `<div class="wh-crit-pills">
-    ${b("escape", "ag", `Вырваться — Ловкость−${10 * r}`, "Своя очередь, полное действие: повторить тест, при Успехе выбраться из пут")}
+    ${sOnly ? "" : b("escape", "ag", `Вырваться — Ловкость−${10 * r}`, "Своя очередь, полное действие: повторить тест, при Успехе выбраться из пут")}
     ${b("escape", "s", `Вырваться — Сила−${10 * r}`, "Своя очередь, полное действие: повторить тест, при Успехе разорвать путы")}
     ${b("cut", "", "Перерезать путы (союзник)", "Другой персонаж в базовом контакте, полудействие, клинковое рукопашное оружие в руках")}
   </div>`;
+}
+
+/** Путы порваны — запись пленника психосилы (combat/psy-tails.mjs) тоже снимается. */
+async function forgetPsySnare(actor) {
+  if (!actor?.flags?.["warhammer-dbc"]?.psyBound?.length) return;
+  await (await import("./psy-tails.mjs")).forgetSnareBindings(actor);
 }
 
 /** Клик по кнопке: тест на освобождение либо разрезание. */
@@ -85,7 +91,10 @@ export async function resolveSnareButton(actor, { kind, char, rating }) {
   }
   const mod = -10 * (Number(rating) || 0);
   const t = await rollConditionCharTest(actor, char, mod);
-  if (t.success) await actor.update(conditionRemoveFields("helpless"));
+  if (t.success) {
+    await actor.update(conditionRemoveFields("helpless"));
+    await forgetPsySnare(actor);
+  }
   return postTestCard(actor, {
     title: `Освободиться от пут (${char.toUpperCase()}${mod}) — ${esc(actor.name)}`, actorUuid: actor.uuid,
     threshold: `порог <b>${t.eff}</b>, бросок <b>${t.rv}</b>`,

@@ -15,6 +15,7 @@ import { resolveTest } from "../rules/resolve-test.mjs";
 import { autoModsTotal } from "../rules/roll-mods.mjs";
 import { postTestCard, rollStatLine } from "../helpers/test-card.mjs";
 import { esc, relayItemUpdate } from "../helpers/utils.mjs";
+import { confessionInfoguard } from "../rules/actor-control.mjs";
 
 /** Есть ли смысл показывать блок Инфограждения у этого предмета. */
 export function supportsInfoguard(item) {
@@ -51,7 +52,9 @@ export function infoguardContext(item) {
 //    Инфограждение» (packs-src/tech-powers/**, тексты effect найдены прямым
 //    поиском). Различаю по устойчивой английской части названия — русская
 //    часть варьируется в написании ("Проклятье"/"Проклятие" и т.п.).
-const OPPOSED_INFOGUARD_POWERS = ["Numerica Curse", "Numerica Delving", "Scrapcode Injection", "Techsorcism Purge"];
+// Исповедь/Инициация Скрапкода, Пробуждение Техзорцизма, Приказ Старца Шива — пачка Ж (тот же встречный).
+const OPPOSED_INFOGUARD_POWERS = ["Numerica Curse", "Numerica Delving", "Scrapcode Injection", "Techsorcism Purge",
+  "Scrapcode Confession", "Scrapcode Initiation", "Techsorcism Awakening", "Order of Elder Sheev"];
 const BUFF_INFOGUARD_POWERS = {
   // «+½I.b(окр.▲) к Инфограждению» — прибавка.
   "Techsorcism Ward": { mode: "add", label: "+½I.b (окр.▲)", formula: a => Math.ceil((a.system.characteristics?.int?.bonus ?? 0) / 2) },
@@ -91,9 +94,11 @@ export async function infoguardInteractionSection(actor, item, { success } = {})
         lines.push(`${esc(tActor.name)}: нет предмета под Инфограждением — встречный Tech-Use(I)+0 (I.b ${ib})`);
         continue;
       }
+      // Исповедь Скрапкода: +½Cor.b против всех, кроме её техножреца.
+      const conf = confessionInfoguard(tActor, actor.uuid);
       for (const it of items) {
-        const v = it.system.infoguard || 0;
-        lines.push(`${esc(tActor.name)} — ${esc(it.name)}: Инфограждение <b>${v}</b>${v ? "" : ` (не наложено → Tech-Use(I)+0, I.b ${ib})`}`);
+        const v = (it.system.infoguard || 0) + conf;
+        lines.push(`${esc(tActor.name)} — ${esc(it.name)}: Инфограждение <b>${v}</b>${conf ? ` (Исповедь +${conf})` : ""}${v ? "" : ` (не наложено → Tech-Use(I)+0, I.b ${ib})`}`);
       }
     }
     return `<div class="roll-threshold infoguard-target-block"><b>Встречный порог (Инфограждение цели):</b><br>${lines.join("<br>")}</div>`;

@@ -766,3 +766,17 @@ describe("«Перехват»: одноимённые носители Fanatic 
     expect(html).toContain('data-fanatic-uuid="Actor.f2" data-force-target="Scene.s.Token.b"');
   });
 });
+
+// Возврат QA 29.11: у ЭМИ-гранаты (Dmg «—», Haywire (3)) не было кнопки, через которую ЭМИ доходит до цели.
+describe("ЭМИ без урона", () => {
+  it("попадание без урона с ЭМИ — кнопка «ЭМИ по отмеченным целям» и поле радиусом X", () => {
+    const html = card({ hits: [], wp: { ...base.wp, haywire: true, haywireRating: 3 } });
+    expect(html).toContain("wh-apply-haywire-btn");
+    expect(html).toContain('data-rating="3"');
+    expect(html).toContain('data-meters="3"');
+  });
+  it("промах — кнопки нет; оружие с уроном — ЭМИ идёт через «Применить урон»", () => {
+    expect(card({ hit: false, hits: [], hitsCount: 0, wp: { ...base.wp, haywire: true, haywireRating: 3 } })).not.toContain("wh-apply-haywire-btn");
+    expect(card({ wp: { ...base.wp, haywire: true, haywireRating: 3 } })).not.toContain("wh-apply-haywire-btn");
+  });
+});

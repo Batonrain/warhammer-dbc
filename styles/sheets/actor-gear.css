@@ -569,3 +569,10 @@
 }
 .warhammer-dbc .cap-spend-btn:hover, .warhammer-dbc .cap-script-run-btn:hover { background: var(--wh-accent, #2a6f4c); color: #fff; }
 .warhammer-dbc .cap-spend-btn:disabled, .warhammer-dbc .cap-script-run-btn:disabled { opacity: 0.4; cursor: not-allowed; background: var(--wh-input-bg); color: var(--wh-text, inherit); }
+.shield-hand-select { font-size: 0.85em; padding: 0 2px; max-width: 96px; }
+
+/* Качество брони цветом (макет «качество брони», вариант Б — Сергей 03.12): Снаряжение и Бой */
+.warhammer-dbc .gear-quality-tag.q-poor, .warhammer-dbc .armor-quality-tag.q-poor { color: #d98a7a; opacity: 1; }
+.warhammer-dbc .gear-quality-tag.q-good, .warhammer-dbc .armor-quality-tag.q-good { color: #7fc58a; opacity: 1; }
+.warhammer-dbc .gear-quality-tag.q-best, .warhammer-dbc .armor-quality-tag.q-best { color: #e6c27a; opacity: 1; }
+.warhammer-dbc .armor-quality-tag { font-weight: 600; }

@@ -48,3 +48,22 @@ export function sacrificeEprBonus(actor, prepDeg) {
 export function sacrificeIgnoresPhenomena(mode) {
   return mode !== "push";
 }
+
+/**
+ * Срок жертвы после ритуального убийства: «В следующие <T.b жертвы> Ходов, пока
+ * она истекает кровью» (стр. 291). В бою — номер Раунда, до которого (включительно)
+ * Путь доступен; вне боя — worldTime (5 с на Раунд, как часы Состояний).
+ * @returns {{round:number|null, until:number|null, tb:number}}
+ */
+export function sacrificeWindow({ victimTb = 0, round = null, worldTime = 0, secondsPerRound = 5 } = {}) {
+  const tb = Math.max(0, Number(victimTb) || 0);
+  if (round != null) return { round: Number(round) + tb, until: null, tb };
+  return { round: null, until: (Number(worldTime) || 0) + tb * secondsPerRound, tb };
+}
+
+/** Истёк ли срок жертвы (prep.killed — из sacrificeWindow). */
+export function sacrificeExpired(killed, { round = null, worldTime = 0 } = {}) {
+  if (!killed) return false;
+  if (killed.round != null) return round != null && Number(round) > Number(killed.round);
+  return Number(worldTime) > Number(killed.until ?? Infinity);
+}

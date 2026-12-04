@@ -24,6 +24,7 @@ import { applyChokehold } from "../../module/combat/grapple-talents.mjs";
 import { INSPIRED_WRATH_FLAG } from "../../module/rules/inspire-wrath.mjs";
 import { conditionApplyFields, conditionRemoveFields } from "../../module/sheets/tabs/conditions.mjs";
 import { CONDITIONS_DEF } from "../../module/constants/conditions.mjs";
+import { FLAME_EATER_FLAG, FLAME_EATER_CAPABILITY } from "../../module/rules/flame-eater.mjs";
 
 const NS = "warhammer-dbc";
 // Владение проверяется ИМЕННО по просящему: заглушка отвечает «да» только пользователю REQUESTER (ревью, В5).
@@ -47,6 +48,19 @@ describe("список допустимых флагов совпадает с �
     const fields = { ...conditionApplyFields("grappling"), ...conditionApplyFields("prone"),
       ...conditionRemoveFields("grappling"), ...conditionRemoveFields("prone") };
     expect(checkTargetWrite({ kind: "update", data: fields }, { initiatorOwned: true })).toEqual({ ok: true });
+  });
+});
+
+describe("checkTargetWrite: метки Пытки (ревью core-12)", () => {
+  const own = { initiatorOwned: true };
+  it("только известные метки; урон — лишь у «непригоден», 1…10; лишних полей нет", () => {
+    for (const mark of ["indoctrination", "last", "stop"]) expect(checkTargetWrite({ kind: "torture", mark }, own).ok).toBe(true);
+    expect(checkTargetWrite({ kind: "torture", mark: "unfit", amount: 7 }, own).ok).toBe(true);
+    expect(checkTargetWrite({ kind: "torture", mark: "unfit", amount: 50 }, own).ok).toBe(false);
+    expect(checkTargetWrite({ kind: "torture", mark: "last", amount: 3 }, own).ok).toBe(false);
+    expect(checkTargetWrite({ kind: "torture", mark: "wounds" }, own).ok).toBe(false);
+    expect(checkTargetWrite({ kind: "torture", mark: "last", at: 0 }, own).ok).toBe(false);
+    expect(checkTargetWrite({ kind: "torture", mark: "last" }, { initiatorOwned: false }).ok).toBe(false);
   });
 });
 
@@ -448,5 +462,44 @@ describe("checkTargetWrite: флаги Владычества", () => {
     expect(ok({ "flags.warhammer-dbc.dominionBlock.Actor_x": 0 })).toBe(false);
     expect(ok({ "flags.warhammer-dbc.dominionBlock.Actor.x": NOW + 99 })).toBe(false);
     expect(ok({ "flags.warhammer-dbc.dominionBlock": 99 })).toBe(false);
+  });
+});
+
+// QA прогон 33: урон в Характеристику кнопкой по чужой цели и период лечения через ГМа.
+describe("checkTargetWrite: charDamage и medicHeal.restartSeconds", () => {
+  const own = { initiatorOwned: true };
+  const ok = op => checkTargetWrite(op, own).ok;
+  const base = { kind: "charDamage", keys: ["wp"], formula: "1d5", amount: null, permanent: false, source: "Индоктринация", untilHours: 0, lock: "indoctrination" };
+  it("кубик Индоктринации проходит; чужие поля, большие числа и чужой замок — нет", () => {
+    expect(ok(base)).toBe(true);
+    expect(ok({ ...base, formula: "1d5+2" })).toBe(true);
+    expect(ok({ ...base, formula: "100" })).toBe(false);
+    expect(ok({ ...base, amount: 50 })).toBe(false);
+    expect(ok({ ...base, keys: ["wounds"] })).toBe(false);
+    expect(ok({ ...base, lock: "gangrene" })).toBe(false);
+    expect(ok({ ...base, extra: 1 })).toBe(false);
+  });
+  it("период лечения — секунды до 30 суток", () => {
+    const h = { kind: "medicHeal", amount: 0, firstAid: null, healer: true };
+    expect(ok({ ...h, restartSeconds: 86400 })).toBe(true);
+    expect(ok({ ...h, restartSeconds: 400 * 86400 })).toBe(false);
+  });
+});
+
+// Ревью 04.12 п.2: Пожиратель Пламени прикрыл союзника — втянутое попадание пишется в Пожирателя через ГМа.
+describe("checkTargetWrite: flameEaterAbsorb", () => {
+  const eater = (flag = { combatId: "c1", round: 2 }) => ({ uuid: "Actor.eater", name: "Пожиратель", system: {},
+    items: [{ type: "mutation", name: "Странная Неуязвимость", system: {}, flags: { [NS]: { mechanics: [{ id: "g", operator: "AND",
+      entries: [{ id: "e", kind: "capability", capabilityKey: FLAME_EATER_CAPABILITY }] }] } } }],
+    flags: { [NS]: { [FLAME_EATER_FLAG]: flag } }, getFlag(s, k) { return this.flags[s]?.[k]; } });
+  const ok = (op, target = eater()) => checkTargetWrite(op, { initiatorOwned: true, initiator: ME, target }).ok;
+  const base = { kind: "flameEaterAbsorb", formula: "2d10+4", subtype: "flame", pen: 2 };
+  it("формула урона, подвид и Pen проходят; чужие поля, мусор в формуле и не-Пожиратель — нет", () => {
+    expect(ok(base)).toBe(true);
+    expect(ok({ ...base, extra: 1 })).toBe(false);
+    expect(ok({ ...base, formula: "1d10+@abilities" })).toBe(false);
+    expect(ok({ ...base, pen: 999 })).toBe(false);
+    expect(ok(base, eater(null))).toBe(false);
+    expect(ok(base, eater({ combatId: "c1", round: 2, spent: true }))).toBe(false);
   });
 });

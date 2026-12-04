@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Фокус из редких психокристаллов для развеивания чужих чар.",
-    "notes": "Не смоделировано: W−20 — порог собственного теста прерывания силы (уже описан в самом эффекте, не бонус).",
+    "notes": "Кнопка: выбрать поддерживаемую силу, чей псайкер или цель в ½W м (Good/Best — W м); полное действие, тест W−20 (Good −15, Best −10), успех снимает поддержание. Poor — при провале строка «развейте одну свою силу». Скрытность от Пси-Чутья (<7 Успехов) и Best (психофокус, −30 к засечению) — за столом.",
     "quantity": 1,
     "weight": 0,
     "availability": 3,
@@ -38,7 +38,28 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "vortexPendant": true,
+      "mechanics": [
+        {
+          "id": "vortexPendantGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "vortexPendBtn01",
+              "kind": "script",
+              "label": "Вихревая Подвеска: прервать поддержание (полное действие)",
+              "code": "return await useVortexPendant(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

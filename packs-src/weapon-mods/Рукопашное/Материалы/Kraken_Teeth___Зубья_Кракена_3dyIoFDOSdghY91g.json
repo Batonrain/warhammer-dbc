@@ -5,7 +5,7 @@
   "folder": "PpXujqQbgrdCQvEE",
   "system": {
     "description": "Зубы легендарного подводного хищника Фенриса: +4 Dmg, +3 Pen и Reinforced на всех профилях со свойством Tearing. Бонусы материалов не складываются.",
-    "notes": "Оговорка не смоделирована: бонус в тексте — только на профилях со свойством Tearing, здесь применяется ко всему оружию.",
+    "notes": "Только профили со свойством Tearing (rules/weapon-mod-profile.mjs, И-1).",
     "category": "melee",
     "modGroup": "materials",
     "requirement": "Цепное оружие. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -31,7 +31,15 @@
           "key": "reinforced"
         }
       ],
-      "removeProps": []
+      "removeProps": [],
+      "profileFilter": {
+        "props": [
+          "tearing"
+        ],
+        "damageTypes": [],
+        "subtypes": [],
+        "excludeLabels": []
+      }
     },
     "drukhari": false,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Рукопашное оружие», стр. 222)"

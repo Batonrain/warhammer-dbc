@@ -32,6 +32,10 @@ const SYSTEM = "warhammer-dbc";
 // модуль тянуть не должен: его грузят HUD, окно атаки и тесты без сцены.
 // brace-weapon.mjs регистрирует свою проверку сам при загрузке; без неё
 // (тесты) оружие считается незакреплённым.
+// Всё – Оружие (Талант): так же регистрирует improvised-item.mjs — модуль правил тянет слишком много.
+let noImprovisedPenalty = () => false;
+export function registerNoImprovisedPenalty(fn) { noImprovisedPenalty = typeof fn === "function" ? fn : () => false; }
+
 let braceCheck = () => false;
 export function registerBraceCheck(fn) { braceCheck = typeof fn === "function" ? fn : () => false; }
 
@@ -124,6 +128,11 @@ export function braceBlocksMelee(item) {
  */
 export const IMPROVISED_MELEE_LABEL = "Ударить оружием";
 
+/** Всё – Оружие: Избирательная атака импровизированным оружием, кроме как в торс, теряет Primitive. */
+export function everythingAWeaponStrips(actor, aimValue) {
+  return !!aimValue && aimValue !== "torso" && noImprovisedPenalty(actor);
+}
+
 /**
  * Полагается ли этому предмету профиль удара в упор.
  *
@@ -194,6 +203,8 @@ export function improvisedMeleeProfile(item, opts = {}) {
   if (!canStrikeWithGun(item, opts)) return null;
   const p = improvisedRow(item?.system);
   const hefty = heftyStrike(item?.system);
+  // Всё – Оружие (Талант): «не получает штрафы на попадание… (в т.ч. стрелкового оружия как рукопашного)».
+  const noPenalty = !!item?.parent && noImprovisedPenalty(item.parent);
   if (hefty) {
     const typeLbl = hefty.damageType === "rending" ? "R" : hefty.damageType === "energy" ? "E" : "I(Cr)";
     return {
@@ -239,8 +250,8 @@ export function improvisedMeleeProfile(item, opts = {}) {
     penetration: 0,
     weaponProps: [{ key: "imprecise" }, { key: "primitive" }],
     balance: p.balance,
-    attackMod: p.attackMod,
-    note: `Импровизированное рукопашное — как ${p.like}, досягаемость ${p.range}, Баланс ${p.balance}, атака ${p.attackMod}.`
+    attackMod: noPenalty ? 0 : p.attackMod,
+    note: `Импровизированное рукопашное — как ${p.like}, досягаемость ${p.range}, Баланс ${p.balance}, атака ${noPenalty ? "без штрафа (Всё – Оружие)" : p.attackMod}.`
   };
 }
 
@@ -255,7 +266,56 @@ export function improvisedMeleeProfile(item, opts = {}) {
 export function weaponProfiles(item, opts = {}) {
   const authored = Array.isArray(item?.system?.profiles) ? item.system.profiles : [];
   const improvised = improvisedMeleeProfile(item, opts);
-  return improvised ? [...authored, improvised] : [...authored];
+  const gauntlet = safeguardGauntletProfile(item);
+  const jarnthruma = jarnthrumaThrowProfile(item);
+  return [...authored, ...(improvised ? [improvised] : []), ...(gauntlet ? [gauntlet] : []), ...(jarnthruma ? [jarnthruma] : [])];
+}
+
+/** Подпись выводимого профиля Безопасной Гарды. */
+export const SAFEGUARD_GAUNTLET_LABEL = "Латная перчатка (Гарда)";
+
+/**
+ * Безопасная Гарда (мод И-9, core стр. 226): «позволяет атаковать оружием, используя профиль латной перчатки».
+ * Профиль — Латная Перчатка книги (стр. 216): 1d5+1 I(Cr), Pen 0, Баланс −1, Imprecise, Primitive; категория
+ * «Кулаки». Выводится, пока мод с gauntletProfile установлен на это оружие (моды — соседние предметы актора).
+ */
+export function safeguardGauntletProfile(item) {
+  if (!item?.id || item?.system?.weaponClass !== "melee") return null;
+  const has = [...(item.parent?.items ?? [])].some(m => m?.type === "weaponMod"
+    && m.system?.installedOn === item.id && m.system?.effects?.gauntletProfile);
+  if (!has) return null;
+  return {
+    label: SAFEGUARD_GAUNTLET_LABEL, melee: true, generated: true, meleeCategory: "Кулаки",
+    range: 0, damage: "1d5+1", damageType: "impact", damageSubtype: "crushing", penetration: 0,
+    weaponProps: [{ key: "imprecise" }, { key: "primitive" }], balance: -1, attackMod: 0,
+    note: "Безопасная Гарда: удар гардой как Латной Перчаткой — 1d5+1 I(Cr), Pen 0, Баланс −1, Imprecise, Primitive."
+  };
+}
+
+/** Подпись выводимого профиля Модуля Ярнсрума. */
+export const JARNTHRUMA_THROW_LABEL = "Метнуть (Модуль Ярнсрума)";
+
+/**
+ * Модуль Ярнсрума (мод глефы, копья, молота или топора; core стр. 225): «Когда оружие держат одной рукой,
+ * его можно метнуть как метательное оружие с Rng S.b×2, при этом можно использовать как WS, так и BS по
+ * выбору персонажа». Профиль — выстрел классом «метательное» (fireClass, как у встроенного ствола): урон,
+ * Пробитие и свойства самого оружия, +S.b к урону метательного (combat/attack.mjs); anyChar — окно атаки
+ * берёт лучшую из WS и BS. «Раз в Ход вернуть в руку» — оружие из рук системой не уходит, отдельной кнопки нет.
+ */
+export function jarnthrumaThrowProfile(item) {
+  if (!item?.id || item?.system?.weaponClass !== "melee") return null;
+  const has = [...(item.parent?.items ?? [])].some(m => m?.type === "weaponMod"
+    && m.system?.installedOn === item.id && m.system?.effects?.jarnthruma && !m.system?.spent);
+  if (!has) return null;
+  const s = item.system;
+  const sb = Number(item.parent?.system?.characteristics?.s?.bonus) || 0;
+  return {
+    label: JARNTHRUMA_THROW_LABEL, generated: true, ownFire: true, fireClass: "thrown", anyChar: true,
+    rof_single: 1, rof_semi: 0, rof_full: 0, magazineMax: 0, magazineCur: 0, reload: "",
+    range: sb * 2, damage: s.damage, damageType: s.damageType, damageSubtype: s.damageSubtype ?? "",
+    penetration: s.penetration, weaponProps: Array.isArray(s.weaponProps) ? s.weaponProps : [],
+    note: `Модуль Ярнсрума: метнуть одной рукой — Rng ${sb * 2} м (S.b×2), тест по лучшей из WS и BS.`
+  };
 }
 
 /** Рукопашный ли это профиль (у авторских поля нет — значит по предмету). */
@@ -336,7 +396,10 @@ export function sysWithProfileFire(sys, profile) {
     reload: profile.reload ?? sys.reload,
     ...(n("range") > 0 ? { range: n("range") } : {}),
     weaponType: profile.weaponType || sys.weaponType,
-    loadedAmmoId: profile.loadedAmmoId || ""
+    loadedAmmoId: profile.loadedAmmoId || "",
+    // Встроенный ствол рукопашного оружия (Древкопушка/Ствол-рукоятка, rules/integrated-gun.mjs):
+    // выстрел из него — стрелковая атака классом самого ствола (attackIsMelee читает weaponClass).
+    ...(profile.fireClass ? { weaponClass: profile.fireClass } : {})
   };
 }
 

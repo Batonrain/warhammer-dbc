@@ -1,16 +1,26 @@
 import { SKILL_RANKS }    from "../constants/characteristics.mjs";
-import { momentumOnEvade } from "./momentum.mjs";
+import { momentumOnEvade, momentumOf } from "./momentum.mjs";
 import { duelistEvasionMod, duelistEvasionNotes } from "../rules/duelist-evasion.mjs";
+import { logisRoutineBonus } from "../rules/logis-phase2.mjs";
 import { secutorPinRefusal } from "./gladiator.mjs";
 import { MELEE_STANCES, BALANCE_PARRY_MOD, gripEffects, parseGrips } from "../constants/combat.mjs";
 import { currentMeleeGrip } from "../rules/hands.mjs";
 import { offHandParryPenalty } from "../rules/off-hand.mjs";
-import { _degWord, _hitWord, _leftoverSuccessPhrase, negatedHits, esc } from "../helpers/utils.mjs";
+import { _degWord, _hitWord, _leftoverSuccessPhrase, negatedHits, esc, relayItemUpdate } from "../helpers/utils.mjs";
 import { resolveWeaponPropsList, resolveWeaponProps, aggregateAuto } from "./weapon-properties.mjs";
 import { getModEffects, mergeWeaponPropEntries }  from "./weapon-mods.mjs";
+import { modBalance, depulsorParryPenalty, rattleModOn, rattleTriggers, RATTLE_HIT } from "../rules/weapon-mod-mode.mjs";
+import { powerFieldChance } from "../rules/weapon-mod-fumble.mjs";
+import { bladebreakersOffered, lanternOffered, offLanternOn, isDisarmableWeapon, hasDisarmTalent, GUARD_SPEND_COST } from "../rules/weapon-mod-guard.mjs";
+import { releaseAnchorsOnParry } from "./weapon-mod-guard.mjs";
+import { reactivePlateOn, REACTIVE_PLATE_BACKLASH } from "../rules/shield-mods.mjs";
+import { bloodHitLocation } from "../rules/blood-replacement.mjs";
+import { HIT_LOCATIONS } from "../constants/combat.mjs";
 import { rollIcon }       from "../constants/roll-icons.mjs";
 import { pickReroll }     from "../rules/reroll-pick.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
+import { loomRerolls } from "../rules/psy-fields.mjs";
+import { avoidOutcome } from "../rules/psy-arms.mjs";
 import { postTestCard, rollStatLine } from "../helpers/test-card.mjs";
 import { hasRuleFlag }    from "../rules/flags.mjs";
 import { hasTalentCapability } from "../rules/ability-by-key.mjs";
@@ -20,6 +30,7 @@ import { uselessCount }   from "../rules/useless-limbs.mjs";
 import { isRoundCapabilityAvailable } from "../apps/game-session.mjs";
 import { riposteWeapon, RIPOSTE_ROUND_FLAG } from "../rules/melee-talents.mjs";
 import { potenceBalance } from "../rules/bronenosets-talents.mjs";
+import { handsOccupied } from "../rules/hands.mjs";
 import { overpowerOffered } from "../rules/berserker-talents.mjs";
 import { overpowerButtonHtml } from "./overpower.mjs";
 import { bladeBindingOffered } from "../rules/blade-binding.mjs";
@@ -59,9 +70,13 @@ import { hasGazeOfInevitability } from "../rules/gaze-of-inevitability.mjs";
 import { rageAvoidanceRefusal } from "./rage-behavior.mjs";
 import { isTokenInSight } from "../rules/vision-target.mjs";
 import { combinedThreshold } from "../rules/test-kind.mjs";
+import { flightCombinedDodge } from "../rules/flight-combined.mjs";
 import { singleCombatBonus } from "./single-combat.mjs";
 import { hasDodgeTalent, speedAwarenessPenalty, talentBalance, deflectableProjectile, isGrenadeProjectile, DEFLECT_BACK_DEGREES } from "../rules/dodge-talents.mjs";
 import { isThrottleReady, markThrottleUsed } from "../rules/cooldown.mjs";
+import { withoutPossessionMods } from "../rules/body-control.mjs";
+import { chooseSharedDefense, spendSharedDefense } from "./body-control.mjs";
+import { seraphFreeDodgeReady, SERAPH_DODGE_FLAG } from "../rules/maglev.mjs";
 import { isHandShield } from "./hand-shield.mjs";
 import { RAN_METERS_FLAG } from "../rules/movement-path.mjs";
 import { DEFENCE_TEST_FLAG, defenceRerollsFor, defenceRerollSectionHtml } from "../rules/defence-reroll.mjs";
@@ -118,10 +133,11 @@ export async function _noReactionCard(actor, label) {
  * @param {object} actor
  * @param {number} extraMod модификатор приёма/ситуации
  */
-export function dodgeProfile(actor, extraMod = 0) {
-  const agTotal    = actor.system.characteristics.ag?.total ?? 0;
+export function dodgeProfile(actor, extraMod = 0, { clairvoyance = null } = {}) {
+  // Логис Ясновидение: вместо A+Навык — Logic(I)+10×ЛД, все прочие поправки Уклонения на месте.
+  const agTotal    = clairvoyance ? Number(clairvoyance.total) || 0 : (actor.system.characteristics.ag?.total ?? 0);
   const dodgeSkill = actor.system.skills?.dodge;
-  const rankBonus  = SKILL_RANKS[dodgeSkill?.rank ?? "untrained"]?.bonus ?? -20;
+  const rankBonus  = clairvoyance ? 0 : (SKILL_RANKS[dodgeSkill?.rank ?? "untrained"]?.bonus ?? -20);
   const stance     = actor.system.meleeStance || "standard";
   const stBonus    = MELEE_STANCES[stance]?.dodgeBonus ?? 0;
   // Клонирующее Поле: голограммы срывают прицел — бонус носителю на физическое
@@ -132,11 +148,14 @@ export function dodgeProfile(actor, extraMod = 0) {
   // силовая броня, Перевес инвентаря и Повален, а всё остальное, что книга
   // даёт Уклонению (Черты, Таланты, Происхождения, записи Конструктора),
   // сюда не доезжало вовсе: путь этой кнопки шёл мимо реестра правил.
-  const ruleMods  = collectTestMods(actor, { kind: "skill", skill: "dodge", char: "ag" });
+  const allMods   = collectTestMods(actor, { kind: "skill", skill: "dodge", char: "ag" });
+  // Общая Защита (rules/body-control.mjs): неконтролирующая душа — без Проявления и Даров.
+  const ruleMods  = clairvoyance?.secondSoul ? withoutPossessionMods(allMods) : allMods;
   const threshold = agTotal + rankBonus + stBonus + extraMod + cloneBonus + ruleMods.total;
 
   const modParts = [];
-  if (rankBonus !== -20) modParts.push(`навык ${rankBonus >= 0 ? "+" : ""}${rankBonus}`);
+  if (clairvoyance) modParts.push(clairvoyance.label);
+  else if (rankBonus !== -20) modParts.push(`навык ${rankBonus >= 0 ? "+" : ""}${rankBonus}`);
   if (stBonus   !== 0)   modParts.push(`стойка ${stBonus >= 0 ? "+" : ""}${stBonus}`);
   if (extraMod  !== 0)   modParts.push(`приём ${extraMod >= 0 ? "+" : ""}${extraMod}`);
   if (cloneBonus !== 0)  modParts.push(`клон-поле +${cloneBonus}`);
@@ -250,7 +269,9 @@ export async function _performDodge(actor, {
   // Переброс проваленного Уклонения Чертой/Талантом или за Очко (rules/defence-reroll.mjs,
   // combat/defence-reroll.mjs): { label } — повтор того же теста без Реакции и без окон;
   // carry — ответы, данные в окнах до первого броска (Скоростная Внимательность).
-  reroll = null, carry = null
+  reroll = null, carry = null,
+  // Логис Ясновидение (combat/logis-phase2.mjs): { total, label } — тест Logic(I)+10×ЛД вместо A.
+  clairvoyance = null
 } = {}) {
   // Потеря ног (стр. 30-31, wdbc-r5o7.5): «нельзя Уклоняться» — хватает одной
   // потерянной ноги (книга не требует «обеих», в отличие от полной
@@ -294,14 +315,39 @@ export async function _performDodge(actor, {
   // «Прикрытие» (Детальная Команда): нет своей Реакции — одолжить у соратника
   // в 3 м; у стаи Йигори (Сознание Стаи) — у члена стаи и без «Прикрытия».
   // Переброс Ускользнуть (slipReroll) — тот же тест, Реакция уже потрачена первым броском.
-  if (!slipReroll && !reroll
-      && !(await spendReaction(actor, { forDefense: true, attackId }))
+  // Доктрина Сераф (стр. 374): раз в Раунд за 1⚡ — Уклонение без Реакции.
+  let seraphFree = false;
+  if (!slipReroll && !reroll && seraphFreeDodgeReady(actor) && isThrottleReady(actor, SERAPH_DODGE_FLAG, "round")) {
+    seraphFree = await foundry.applications.api.DialogV2.confirm({
+      window: { title: "Доктрина Сераф" },
+      content: "<p>Уклониться без Реакции за 1⚡ (раз в Раунд)?</p>", rejectClose: false
+    }).catch(() => false);
+    if (seraphFree) {
+      await actor.update({ "system.energy.value": (Number(actor.system?.energy?.value) || 0) - 1 });
+      await markThrottleUsed(actor, SERAPH_DODGE_FLAG, "round");
+    }
+  }
+  const attackerActor = attackerUuid ? await fromUuid(attackerUuid).catch(() => null) : null;
+  // Общая Защита (Одержимый, core стр. 130): доп. Реакция второй души — её A и Уклонение (combat/body-control.mjs).
+  let sharedSoul = null;
+  if (!slipReroll && !reroll && !seraphFree && !clairvoyance) {
+    sharedSoul = await chooseSharedDefense(actor, "dodge", { attackId, against: attackerActor });
+    if (sharedSoul === false) return;
+    if (sharedSoul) clairvoyance = sharedSoul;
+  }
+  if (sharedSoul) await spendSharedDefense(actor, attackId);
+  else if (!slipReroll && !reroll && !seraphFree
+      && !(await spendReaction(actor, { forDefense: true, attackId, against: attackerActor }))
       && !(await borrowCoverReaction(actor, { dodge: true }))) return _noReactionCard(actor, "Уклонение");
   if (slip !== "none") await markThrottleUsed(actor, SLIP_AWAY_FLAG, "round");
   // Переброс после провала ещё возможен (Талант есть, в этом Раунде не использован, +30 не брали).
   const slipRerollAvailable = !slipReroll && !reroll && slip === "none" && grappleAttack && hasDodgeTalent(actor, "slipAway")
     && isThrottleReady(actor, SLIP_AWAY_FLAG, "round");
-  const { agTotal, threshold: baseThreshold, modParts } = dodgeProfile(actor, extraMod + speedAw.value + (slip === "bonus" ? 30 : 0) + fullAtkLock.penalty + termDodge.penalty);
+  const { agTotal, threshold: dodgeThreshold, rankBonus: dodgeRank, modParts } = dodgeProfile(actor, extraMod + speedAw.value + (slip === "bonus" ? 30 : 0) + fullAtkLock.penalty + termDodge.penalty, { clairvoyance });
+  // Полёт (стр. 30, core-12-m п.11.1): Уклонение на любой высоте — Комбинированное с Operate (Aeronautica)(A).
+  const flightCombo = clairvoyance ? null : flightCombinedDodge(actor, { threshold: dodgeThreshold, rankBonus: dodgeRank });
+  if (flightCombo) modParts.push(`В полёте: Комбинированный с Operate (Aeronautica) (${flightCombo.aero})`);
+  const baseThreshold = flightCombo ? flightCombo.threshold : dodgeThreshold;
   if (speedAw.part) modParts.push(speedAw.part);
   if (termDodge.note) modParts.push(termDodge.note);
   if (fullAtkLock.note) modParts.push(fullAtkLock.note);
@@ -311,14 +357,17 @@ export async function _performDodge(actor, {
   // Фантомные Копии (Wrapped in Chaos "2-3", wdbc-1rno): штраф Уклонению
   // ЧУЖОЙ рукопашной атаки — направленный модификатор атакующий→защитник,
   // резолвится тем же путём, что Разница Размеров у Парирования ниже
-  // (attackerUuid → attackerActor ДО построения порога; неизвестный/пустой
+  // (attackerUuid → attackerActor выше, до траты Реакции; неизвестный/пустой
   // attackerUuid — штрафа нет, тот же честный дефолт, что и там).
-  const attackerActor = attackerUuid ? await fromUuid(attackerUuid).catch(() => null) : null;
   const wicDodgePenalty = phantomCopiesDodgePenalty(attackerActor, isMelee);
   // Чарующее Присутствие (Слаанеш): −10 на Избегания против атак демона.
   const alluringPenalty = alluringPresencePenalty(attackerActor);
   // Бестиарий, Провидец Войны (rules/duelist-evasion.mjs) — по атакующему.
-  const duelDodge = duelistEvasionMod(actor, attackerActor, { kind: "dodge", isMelee, combatId: game.combat?.started ? game.combat.id : "" });
+  // Логис: Рутина тратится первым броском — переброс берёт её бонус из carry; Пророчество — против физических действий.
+  const logisRoutine = reroll ? (Number(carry?.logisRoutine) || 0) : logisRoutineBonus(actor, attackerActor?.uuid);
+  const attackItem = itemUuid ? await fromUuid(itemUuid).catch(() => null) : null;
+  const duelDodge = duelistEvasionMod(actor, attackerActor, { kind: "dodge", isMelee, combatId: game.combat?.started ? game.combat.id : "",
+    physical: !["psychicPower", "techPower"].includes(attackItem?.type), logisRoutine });
   modParts.push(...duelDodge.parts);
   const preGazeThreshold = baseThreshold + wicDodgePenalty + alluringPenalty + duelDodge.mod;
   if (wicDodgePenalty !== 0) modParts.push(`Фантомные Копии атакующего ${wicDodgePenalty}`);
@@ -347,7 +396,10 @@ export async function _performDodge(actor, {
   // бросок перебрасывается, и ВТОРОЙ результат остаётся (даже если он лучше);
   // проваленный остаётся как есть. Это не «худший из двух» Локуса Кровопролития:
   // там оба кубика бросают сразу, здесь второй — только после успеха.
-  const rerollSuccess = forcedReroll === "rerollSuccess";
+  // Веретено в Огне (rules/psy-fields.mjs): то же правило против атак E(Fl).
+  const loom = !forcedReroll && loomRerolls(actor)
+    && (await fromUuid(itemUuid || "").catch(() => null))?.system?.damageSubtype === "flame";
+  const rerollSuccess = forcedReroll === "rerollSuccess" || loom;
   const rolled = [];
   // «Обратить бросок» с карточки защиты (Ветеран Долгой Войны): не новый
   // кубик, а тот же бросок с переставленными цифрами — combat/defence-reroll.mjs.
@@ -364,7 +416,8 @@ export async function _performDodge(actor, {
   const rv     = picked.value;
   // Формула степени успеха/провала — module/rules/roll-outcome.mjs (wdbc-5dvx,
   // раньше дублировалась вручную здесь же).
-  const { success: passed, deg: rolledDeg } = testOutcome(rv, threshold);
+  const { success: passed, deg: rolledDeg, label: fateLabel } = avoidOutcome(actor, rv, threshold);
+  if (fateLabel) modParts.push(fateLabel);
   // Бой Один На Один (Палач, combat/single-combat.mjs) и Искусный (Ренегат,
   // rules/adroit.mjs): +1 Успех к успешному Уклонению (A) каждый.
   const deg = rolledDeg + singleCombatBonus(actor, { success: passed, charKey: "ag" })
@@ -388,13 +441,20 @@ export async function _performDodge(actor, {
   // При удвоенной цене (Огневая Клеть) снятое попадание стоит cost Успехов.
   const leftover = passed ? deg - negated * cost : 0;
   // Момент Гладиатора: успешное Избегание — +1 очко.
+  const momentumBefore = momentumOf(actor);
   if (passed) await momentumOnEvade(actor);
+  const momentumGained = momentumOf(actor) > momentumBefore;
+  // Флак (rules/flak.mjs): уклонившийся от атаки — попадание по нему уже не «прямое».
+  if (passed && negated > 0 && attackId && typeof actor.setFlag === "function") {
+    const { EVADED_FLAG, evadedAfter } = await import("../rules/flak.mjs");
+    await actor.setFlag("warhammer-dbc", EVADED_FLAG, evadedAfter(actor.getFlag?.("warhammer-dbc", EVADED_FLAG), attackId));
+  }
   const banked = leftover > 0 && await addEvasionSurplus(actor, attackerUuid, leftover, extraMod);
 
   if (picked.dropped.length) {
     const advLabel = dancerAdvantage ? "Танец Среди Огня" : hordeAdvantage ? "Один Против Сотни" : "Перебежка";
     modParts.push(wrestlerRerolled
-      ? `Борец: успешный бросок переброшен, прежний ${picked.dropped.join(", ")}`
+      ? `${loom ? "Веретено в Огне" : "Борец"}: успешный бросок переброшен, прежний ${picked.dropped.join(", ")}`
       : (forcedReroll && !rerollSuccess)
       ? `навязанный переброс, отброшено ${picked.dropped.join(", ")}`
       : `${advLabel}: Преимущество, отброшено ${picked.dropped.join(", ")}`);
@@ -434,7 +494,7 @@ export async function _performDodge(actor, {
 
     await postTestCard(actor, {
     icon: rollIcon("run"), title: `Уклонение — ${esc(actor.name)}`, actorUuid: actor.uuid,
-    threshold: rollStatLine({ label: "Ag", base: agTotal, parts: modParts, threshold, rv }),
+    threshold: rollStatLine({ label: clairvoyance ? (clairvoyance.stat || "Logic(I)") : "Ag", base: agTotal, parts: modParts, threshold, rv }),
     outcome: outcomeHtml,
     sections: [leftoverNote, recoilSection, overpenSection, stunningSection,
       ...duelistEvasionNotes(actor, { kind: "dodge", passed, deg, isMelee }).map(t => `<div class="roll-defense-note">${t}</div>`),
@@ -446,17 +506,19 @@ export async function _performDodge(actor, {
       defenceRerollSectionHtml(defenceRerollsFor(actor, "dodge", {
         attackerActor, isMelee, passed, rerolled: !!(reroll || slipReroll) }), "dodge")]
   }, { rolls: [roll], flags: defenceTestFlags(actor, "dodge", {
-    extraMod, forcedReroll, hitsCount, attackerUuid, isMelee, burst, attackerIsHorde, attackId, itemUuid, grappleAttack, evadeCost
-  }, { speedAw }, { passed, rerolled: !!(reroll || slipReroll) }) });
+    extraMod, forcedReroll, hitsCount, attackerUuid, isMelee, burst, attackerIsHorde, attackId, itemUuid, grappleAttack, evadeCost,
+    ...(clairvoyance ? { clairvoyance } : {})
+  }, { speedAw, logisRoutine }, { passed, rerolled: !!(reroll || slipReroll),
+    undo: passed ? { momentum: momentumGained, evaded: negated > 0 ? attackId || "" : "", banked: banked ? leftover : 0 } : null }) });
 }
 
 /**
  * Флаги карточки защиты: параметры вызова и ответы окон — чтобы переброс
  * (кнопкой Черты/Таланта или за Очко из меню карточки) повторил ТОТ ЖЕ тест.
  */
-function defenceTestFlags(actor, kind, opts, carry, { passed, rerolled }) {
+function defenceTestFlags(actor, kind, opts, carry, { passed, rerolled, undo = null }) {
   return { "warhammer-dbc": { [DEFENCE_TEST_FLAG]: {
-    kind, actorUuid: actor?.uuid ?? "", opts, carry, passed: !!passed, rerolled: !!rerolled,
+    kind, actorUuid: actor?.uuid ?? "", opts, carry, passed: !!passed, rerolled: !!rerolled, ...(undo ? { undo } : {}),
     round: globalThis.game?.combat?.round ?? null, combatId: globalThis.game?.combat?.id ?? null
   } } };
 }
@@ -562,10 +624,11 @@ export async function _performSprayCancel(actor, { attacker = null, doubled = fa
  * (_performParry) ДО вызова parryProfile, ей нужен резолв атакующего актора
  * по attackerUuid, которого здесь нет.
  */
-export function parryProfile(actor, extraMod = 0, weaponOverride = null, { useCrossblock = true } = {}) {
-  const wsTotal    = actor.system.characteristics.ws?.total ?? 0;
+export function parryProfile(actor, extraMod = 0, weaponOverride = null, { useCrossblock = true, clairvoyance = null } = {}) {
+  // Логис Ясновидение — см. dodgeProfile.
+  const wsTotal    = clairvoyance ? Number(clairvoyance.total) || 0 : (actor.system.characteristics.ws?.total ?? 0);
   const parrySkill = actor.system.skills?.parry;
-  const rankBonus  = SKILL_RANKS[parrySkill?.rank ?? "untrained"]?.bonus ?? -20;
+  const rankBonus  = clairvoyance ? 0 : (SKILL_RANKS[parrySkill?.rank ?? "untrained"]?.bonus ?? -20);
 
   // Интегральные атаки (кулак/пинок) надеты всегда — без фильтра они
   // перехватывали бы парирование у настоящего оружия (см. equipped-melee.mjs).
@@ -593,8 +656,9 @@ export function parryProfile(actor, extraMod = 0, weaponOverride = null, { useCr
   const baseBalance = parseInt(meleeWeapon?.system.balance ?? 0) + (gripFx?.balMod || 0)
     + fistBalanceBonus(actor, meleeWeapon);
   // Могущество (Броненосец): двуручное в одной руке — Баланс −2.
-  const potenceBal = meleeWeapon ? potenceBalance(actor, meleeWeapon, gripKeyNow) : null;
-  const balance    = (gripFx?.balSet ?? potenceBal ?? baseBalance) + (modFx.balanceMod || 0);
+  const potenceBal = meleeWeapon ? potenceBalance(actor, meleeWeapon, gripKeyNow, { freeHand: handsOccupied(actor).free >= 1 }) : null;
+  // Подавитель Инерции (мод И-7): Баланс «поднят до» выбранного уровня.
+  const balance    = modBalance((gripFx?.balSet ?? potenceBal ?? baseBalance) + (modFx.balanceMod || 0), modFx);
   const balanceMod = BALANCE_PARRY_MOD[String(balance)];
 
   const stance    = actor.system.meleeStance || "standard";
@@ -608,7 +672,8 @@ export function parryProfile(actor, extraMod = 0, weaponOverride = null, { useCr
   const { defensive: defensiveBonus, dueling: duelingBonus, step: stepBonus, total: defBonus } =
     parryPropBonuses(pwp);
   // Тот же общий сбор, что у _performDodge (wdbc-ct65.1).
-  const ruleMods = collectTestMods(actor, { kind: "skill", skill: "parry", char: "ws" });
+  const allMods  = collectTestMods(actor, { kind: "skill", skill: "parry", char: "ws" });
+  const ruleMods = clairvoyance?.secondSoul ? withoutPossessionMods(allMods) : allMods;
   // Determination To Fight/Решительность Сражаться (wdbc-1rno): +30 при
   // отрицательных Ранах + прошлый раунд в Защитной Стойке.
   const dtfBonus = determinationToFightParryBonus(actor);
@@ -629,7 +694,13 @@ export function parryProfile(actor, extraMod = 0, weaponOverride = null, { useCr
   const crossWeapon = crossblock
     ? [crossblock.main, crossblock.off].find(w => w?.id !== meleeWeapon?.id)
     : null;
-  const crossBonus = crossWeapon ? weaponParryPropBonus(actor, crossWeapon) : 0;
+  // Свойства, Качество и модификации второго оружия — тем же расчётом, что у
+  // первого (строки qualityMod/weaponModTest ниже), иначе Качество второй руки
+  // терялось (Sahara core-2-cross-parry).
+  const crossProps = crossWeapon ? weaponParryPropBonus(actor, crossWeapon) : 0;
+  const crossQuality = crossWeapon ? (Number(qualityEffects(crossWeapon, ironGardenQuality(actor, crossWeapon)).auto?.testMod) || 0) : 0;
+  const crossModTest = crossWeapon?.system?.weaponClass === "melee" ? (Number(getModEffects(actor, crossWeapon).attackMod) || 0) : 0;
+  const crossBonus = crossProps + crossQuality + crossModTest;
 
   // Неосновная рука (rules/off-hand.mjs): −20, если парирующее оружие в неосновной руке.
   const offHand = offHandParryPenalty(actor, meleeWeapon, pwp);
@@ -637,12 +708,14 @@ export function parryProfile(actor, extraMod = 0, weaponOverride = null, { useCr
   // оружием» — Парирование тоже тест с ним; модификация Утяжелённое (−10 «на все
   // тесты использования») — единственная рукопашная с attackMod, идёт тем же путём.
   const qualityMod = meleeWeapon ? (Number(qualityEffects(meleeWeapon, ironGardenQuality(actor, meleeWeapon)).auto?.testMod) || 0) : 0;
-  const weaponModTest = meleeWeapon?.system?.weaponClass === "melee" ? (Number(modFx.attackMod) || 0) : 0;
+  // + Дуэльная Рукоятка (И-9): Парирование подстроенному владельцу (modFx.parryMod).
+  const weaponModTest = meleeWeapon?.system?.weaponClass === "melee" ? (Number(modFx.attackMod) || 0) + (Number(modFx.parryMod) || 0) : 0;
   const threshold = wsTotal + rankBonus + (balanceMod ?? 0) + stBonus + defBonus + extraMod
                   + ruleMods.total + dtfBonus + crossBonus + offHand.value + qualityMod + weaponModTest;
 
   const modParts = [];
-  if (rankBonus !== -20) modParts.push(`навык ${rankBonus >= 0 ? "+" : ""}${rankBonus}`);
+  if (clairvoyance) modParts.push(clairvoyance.label);
+  else if (rankBonus !== -20) modParts.push(`навык ${rankBonus >= 0 ? "+" : ""}${rankBonus}`);
   if (balanceMod !== 0 && balanceMod != null) modParts.push(`баланс ${balanceMod >= 0 ? "+" : ""}${balanceMod}`);
   if (stBonus !== 0)     modParts.push(`стойка ${stBonus >= 0 ? "+" : ""}${stBonus}`);
   if (defensiveBonus !== 0) modParts.push(`Защитное +${defensiveBonus}`);
@@ -651,12 +724,13 @@ export function parryProfile(actor, extraMod = 0, weaponOverride = null, { useCr
   if (extraMod !== 0)    modParts.push(`приём ${extraMod >= 0 ? "+" : ""}${extraMod}`);
   modParts.push(...ruleMods.parts);
   if (dtfBonus !== 0)    modParts.push(`Решительность Сражаться +${dtfBonus}`);
-  if (crossBonus !== 0)  modParts.push(`Крестовой Блок: «${crossWeapon.name}» +${crossBonus}`);
+  if (crossBonus !== 0)  modParts.push(`Крестовой Блок: «${crossWeapon.name}» ${crossBonus >= 0 ? "+" : ""}${crossBonus}`
+    + ((crossQuality || crossModTest) ? ` (свойства ${crossProps}, Качество ${crossQuality}, модификации ${crossModTest})` : ""));
   if (offHand.value !== 0) modParts.push(`${offHand.label} ${offHand.value}`);
   if (qualityMod !== 0)  modParts.push(`Качество ${qualityMod >= 0 ? "+" : ""}${qualityMod}`);
   if (weaponModTest !== 0) modParts.push(`модификации ${weaponModTest >= 0 ? "+" : ""}${weaponModTest}`);
 
-  return { wsTotal, meleeWeapon, balance, balanceMod, threshold, modParts, pwp,
+  return { wsTotal, meleeWeapon, balance, balanceMod, threshold, modParts, pwp, modFx,
            crossblock: crossblock ? { weapon: crossWeapon, bonus: crossBonus,
                                       sizeSteps: CROSSBLOCK_SIZE_STEPS, solo: !!crossblock.solo } : null };
 }
@@ -790,7 +864,9 @@ export async function _performParry(actor, {
   attackBaseKey = "", // База атаки (opts.baseKey карточки): Пересилить действует только против Полной Атаки
   // Переброс проваленного Парирования (см. _performDodge): без Реакции и без окон;
   // carry — ответы окон первого броска (Крестовой Блок, Скоростная Внимательность).
-  reroll = null, carry = null
+  reroll = null, carry = null,
+  // Логис Ясновидение — см. _performDodge.
+  clairvoyance = null
 } = {}) {
   // Полная Атака (core, «Полная Атака»): Физические Избегания закрыты до начала
   // следующего Хода. Реакция не тратится. Реприз (Берсерк) открывает Парирование
@@ -804,6 +880,13 @@ export async function _performParry(actor, {
   // дефолт, что у остальных cross-actor резолвов этого файла.
   const attackerActor  = attackerUuid ? await fromUuid(attackerUuid).catch(() => null) : null;
   const attackerWeapon = attackerWeaponUuid ? await fromUuid(attackerWeaponUuid).catch(() => null) : null;
+  // Общая Защита (Одержимый): выбор до вопросов и проверок — Ранг Парирования ниже берётся у выбранной души.
+  let sharedSoul = null;
+  if (!reroll && !freeReaction && !clairvoyance) {
+    sharedSoul = await chooseSharedDefense(actor, "parry", { attackId, against: attackerActor });
+    if (sharedSoul === false) return;
+    if (sharedSoul) clairvoyance = sharedSoul;
+  }
 
   // Крестовой Блок платит Контратакой (стр. 62), поэтому спрашивается ДО
   // броска — и только когда цена реальна: Талант Контратаки есть и доступен в
@@ -833,7 +916,8 @@ export async function _performParry(actor, {
   // Разница Размеров (стр. 12) — условие, допускающее сам тест («требует
   // Навык Parry, продвинутый на +10/+20/+30»), не штраф к порогу: сверяется с
   // уже вложенным Рангом ДО построения профиля Парирования (parrySize.mjs).
-  const parryRankBonus = SKILL_RANKS[actor.system.skills?.parry?.rank ?? "untrained"]?.bonus ?? -20;
+  const parryRankBonus = clairvoyance?.secondSoul ? clairvoyance.rank
+    : (SKILL_RANKS[actor.system.skills?.parry?.rank ?? "untrained"]?.bonus ?? -20);
   const sizeGate = parrySizeGate(attackerSize, defenderSize, parryRankBonus,
                                  crossblockActive ? CROSSBLOCK_SIZE_STEPS : 0);
   // Склонение по последней цифре: 1 ступень, 2-4 ступени, 5+ ступеней
@@ -883,9 +967,9 @@ export async function _performParry(actor, {
   }
   const speedAw = reroll ? (carry?.speedAw ?? { value: 0, part: "" }) : await _speedAwarenessMod(actor);
   if (speedAw === null) return;
-  const { wsTotal, meleeWeapon, balance, balanceMod, threshold: parryProfileThreshold, modParts, pwp, crossblock } =
+  const { wsTotal, meleeWeapon, balance, balanceMod, threshold: parryProfileThreshold, modParts, pwp, crossblock, modFx: parryModFx } =
     parryProfile(actor, extraMod + speedAw.value,
-      chomperBite ? biteAsBalanceZero(chomperBite) : (parryWith?.improvisedFrom ? parryWith : null), { useCrossblock });
+      chomperBite ? biteAsBalanceZero(chomperBite) : (parryWith?.improvisedFrom ? parryWith : null), { useCrossblock, clairvoyance });
   if (speedAw.part) modParts.push(speedAw.part);
   // Секуторий (Гладиатор): прижатым щитом оружием и самим занятым щитом не парируют.
   const pinWhy = meleeWeapon ? secutorPinRefusal(actor, meleeWeapon) : "";
@@ -929,9 +1013,20 @@ export async function _performParry(actor, {
   const alluringParryPenalty = alluringPresencePenalty(attackerActor);
   if (alluringParryPenalty) modParts.push(`Чарующее Присутствие атакующего ${alluringParryPenalty}`);
   // Бестиарий, Секуторий, Провидец Войны (rules/duelist-evasion.mjs).
-  const duelParry = duelistEvasionMod(actor, attackerActor, { kind: "parry", isMelee, attackerWeapon, parryWeapon: meleeWeapon, combatId: game.combat?.started ? game.combat.id : "" });
+  const logisRoutine = reroll ? (Number(carry?.logisRoutine) || 0) : logisRoutineBonus(actor, attackerActor?.uuid);
+  const duelParry = duelistEvasionMod(actor, attackerActor, { kind: "parry", isMelee, attackerWeapon, parryWeapon: meleeWeapon, combatId: game.combat?.started ? game.combat.id : "",
+    physical: !["psychicPower", "techPower"].includes(attackerWeapon?.type), logisRoutine });
   modParts.push(...duelParry.parts);
-  const baseParryThreshold = parryProfileThreshold + unarmedParryPenalty + armedVsUnarmedBonus + alluringParryPenalty + duelParry.mod;
+  // Моды атакующего оружия (И-4/И-8): Штормовое Поле, Открытый Механизм, Депульсор Поле.
+  const attackerModOwner = attackerWeapon?.parent ?? null;
+  const attackerModFx = (attackerModOwner?.items && attackerWeapon?.type === "weapon") ? getModEffects(attackerModOwner, attackerWeapon) : null;
+  // Депульсор Поле (мод И-8, core стр. 207): Парирование этим оружием или против него — −10, против силового −20.
+  const depulsorPenalty = (isMelee && !defenderUnarmed && !attackerIsUnarmed)
+    ? (parryModFx?.depulsorField ? depulsorParryPenalty({ powerField: !!attackerWp?.powerField }) : 0)
+      || (attackerModFx?.depulsorField ? depulsorParryPenalty({ powerField: !!pwp?.powerField }) : 0)
+    : 0;
+  if (depulsorPenalty) modParts.push(`Депульсор Поле ${depulsorPenalty}`);
+  const baseParryThreshold = parryProfileThreshold + unarmedParryPenalty + armedVsUnarmedBonus + alluringParryPenalty + duelParry.mod + depulsorPenalty;
 
   // Взор Неизбежности (стр. …, wdbc-1rno.3) — тот же приём, что у Уклонения
   // (_performDodge): защищающийся видит глаза атакующего-носителя Дара —
@@ -1000,7 +1095,8 @@ export async function _performParry(actor, {
     return;
   }
 
-  if (!reroll && !freeReaction
+  if (sharedSoul) await spendSharedDefense(actor, attackId);
+  else if (!reroll && !freeReaction
       && !(await spendReaction(actor, { forDefense: true, attackId, parryAgainst: attackerActor }))
       && !(await borrowCoverReaction(actor))) return _noReactionCard(actor, "Парирование");
   if (reroll) modParts.push(`Переброс: ${esc(reroll.label || "")}`);
@@ -1028,7 +1124,8 @@ export async function _performParry(actor, {
   const roll     = rolled[picked.index];
   const rv       = picked.value;
   // Формула степени успеха/провала — module/rules/roll-outcome.mjs (wdbc-5dvx).
-  const { success: passed, deg: rolledDeg } = testOutcome(rv, threshold);
+  const { success: passed, deg: rolledDeg, label: fateLabel } = avoidOutcome(actor, rv, threshold);
+  if (fateLabel) modParts.push(fateLabel);
   // Бой Один На Один (Палач) и Искусный (Ренегат): Парирование — навык на WS.
   const deg = rolledDeg + singleCombatBonus(actor, { success: passed, charKey: "ws" })
     + adroitDegreeBonus(actor, "ws", passed);
@@ -1092,10 +1189,12 @@ export async function _performParry(actor, {
   let powerFieldNote = "";
   // Независимое оружие (книга, Independent): парирование силовым полем «отображает
   // толчки и удары в торс и плечи» — на разрушение не бросается.
+  // Моды (И-4, core стр. 207): Штормовое Поле — шанс 100%; Открытый Механизм без Reinforced — уничтожается без шанса.
+  const pfChanceDef = powerFieldChance(parryModFx, attackerModFx, !!attackerWp?.reinforced);
   if (parried && pwp.powerField && !attackerWp?.independent) {
     const pfRoll = await new Roll("1d100").evaluate();
     allRolls.push(pfRoll);
-    const destroyed = pfRoll.total <= 75;
+    const destroyed = pfRoll.total <= pfChanceDef;
     // Безоружная атака (core.json, «Безоружный Бой», wdbc-x1nz.2.70): кулак
     // «уничтожить» нельзя — «это считается попаданием этим оружием в
     // атакующую часть тела с 1 Успехом (используя S.b. атакующего при
@@ -1119,7 +1218,7 @@ export async function _performParry(actor, {
         ${rollIcon("bolt","#6fe6ff")}Силовое поле — бросок: <b>${pfRoll.total}</b> →
         ${destroyed
           ? `<span class="roll-success">оружие противника <b>уничтожено</b> (если без Power Field / Reinforced)!</span>`
-          : `<span class="roll-failure">оружие противника уцелело (76+).</span>`}
+          : `<span class="roll-failure">оружие противника уцелело (${pfChanceDef + 1}+).</span>`}
       </div>`;
     }
   }
@@ -1139,7 +1238,7 @@ export async function _performParry(actor, {
   if (parried && defenderUnarmed && attackerWp?.powerField && attackerActor) {
     const pfRoll2 = await new Roll("1d100").evaluate();
     allRolls.push(pfRoll2);
-    const destroyed = pfRoll2.total <= 75;
+    const destroyed = pfRoll2.total <= powerFieldChance(attackerModFx, null);
     if (destroyed) {
       // «В атакующую часть тела» (wdbc-x1nz.2.70): Пинок отбивал Ногой,
       // Удар головой — Головой; раньше здесь была прибита Рука.
@@ -1172,10 +1271,29 @@ export async function _performParry(actor, {
       && attackerWp?.powerField && !pwp.powerField && !pwp.reinforced) {
     const pfRoll3 = await new Roll("1d100").evaluate();
     allRolls.push(pfRoll3);
+    const pfChanceAtt = powerFieldChance(attackerModFx, parryModFx, !!pwp.reinforced);
+    // Реактивная Пластина на щите (мод И-10, core стр. 226): «вместо щита уничтожается одна из реактивных пластин,
+    // нанося атакующему попадание 2d10 X Dmg, Pen 0, Tearing» — кнопка урона на атакующего.
+    const pfHit = pfRoll3.total <= pfChanceAtt;
+    const plate = (pfHit && isHandShield(meleeWeapon) && actor.isOwner) ? reactivePlateOn(actor, meleeWeapon.id) : null;
+    let plateHtml = "";
+    if (plate) {
+      await plate.update({ "system.spent": true });
+      const back = await new Roll(REACTIVE_PLATE_BACKLASH).evaluate();
+      const locRoll = await new Roll("1d100").evaluate();
+      allRolls.push(back, locRoll);
+      const loc = bloodHitLocation(locRoll.total, HIT_LOCATIONS);
+      plateHtml = `<span class="roll-success">вместо щита взорвалась реактивная пластина «${esc(plate.name)}» — щит цел.</span>
+        <button class="wh-apply-dmg-btn" type="button" data-force-target="${esc(attackerActor?.uuid ?? attackerUuid)}"
+          data-damage="${back.total}" data-penetration="0" data-damage-type="blast" data-damage-subtype="" data-hit-location="${loc}"
+          data-weapon-name="Реактивная Пластина" data-attacker="${esc(actor.name)}" data-attacker-uuid="${esc(actor.uuid)}">
+          Урон ${back.total} X (Pen 0, Tearing) → ${esc(attackerActor?.name ?? "атакующий")} (${loc})</button>
+        <div class="roll-defense-note">От взрыва пластины атакующий может Уклониться как от стрельбы; при 5+ Успехах его атаки — Избегает сам, без Реакции.</div>`;
+    }
     attackerPowerFieldNote = `
       <div class="roll-defense-note">
         ${rollIcon("bolt","#6fe6ff")}Силовое поле противника — бросок: <b>${pfRoll3.total}</b> →
-        ${pfRoll3.total <= 75
+        ${plate ? plateHtml : pfHit
           ? `<span class="roll-failure">парирующее оружие «${esc(meleeWeapon.name)}» <b>уничтожено</b>!</span>`
           : `<span class="roll-success">парирующее оружие уцелело (76+).</span>`}
       </div>`;
@@ -1257,6 +1375,41 @@ export async function _performParry(actor, {
     ? bladeBindingButtonHtml({ attackerUuid, defenderUuid: actor.uuid, attackerWeaponUuid, parryWeaponId: meleeWeapon.id, attackerName: attackerActor.name })
     : "";
 
+  // Моды И-9 (core стр. 226): Клинколомы и Фонарь — по 2 Успеха СВЕРХ снятых попаданий (как Ответный удар):
+  // в бою списываются из пула Избегания (hooks.mjs → combat/weapon-mod-guard.mjs::performGuardSpend).
+  const parryIsShield = !!meleeWeapon && isHandShield(meleeWeapon);
+  const guardBtn = (kind, label) => `<div class="roll-defense-section">
+         <button class="wh-guard-spend-btn" type="button" data-kind="${kind}"
+           data-weapon-id="${meleeWeapon?.id ?? ""}" data-attacker-uuid="${attackerUuid}" data-banked="${banked ? "1" : "0"}">
+           ${rollIcon("sword")}${label} (${GUARD_SPEND_COST} Успеха)
+         </button></div>`;
+  const bladebreakersHtml = (meleeWeapon && attackerActor && bladebreakersOffered({
+      parried, isMelee, leftover, parryModFx, attackerDisarmable: isDisarmableWeapon(attackerActor, attackerWeapon), hasDisarm: hasDisarmTalent(actor) }))
+    ? guardBtn("bladebreakers", "Клинколомы: Обезоружить свободным действием") : "";
+  const lantern = parryIsShield ? offLanternOn(actor, meleeWeapon) : null;
+  const lanternHtml = (attackerActor && lanternOffered({ parried, isMelee, leftover, parryIsShield, lantern }))
+    ? guardBtn("lantern", `Фонарь: вспышка в лицо — Blinding (${Number(lantern.system.effects.lanternBlinding)})`) : "";
+  // Якоря (core стр. 226): «пока не … использует щит для Парирования» — Парирование этим щитом их снимает.
+  const anchorsNote = parryIsShield ? await releaseAnchorsOnParry(actor, meleeWeapon) : "";
+  // Трещотка на ОРУЖИИ АТАКУЮЩЕГО (мод И-7, core стр. 223): «когда его успешно парируют, кроме как щитом, оно тратит
+  // 1 заряд и наносит цели стрелковое попадание 2d10 R, Pen 2, Tearing» — заряд списывается сам, кнопка урона — по парировавшему.
+  const rattle = (attackerModOwner && rattleTriggers({ parried, isMelee, parryIsShield, hasParryWeapon: !!meleeWeapon }))
+    ? rattleModOn(attackerModOwner, attackerWeapon?.id) : null;
+  let rattleHtml = "";
+  if (rattle) {
+    await relayItemUpdate(rattle, { "system.charges.value": Math.max(0, (Number(rattle.system.charges?.value) || 0) - 1) });
+    const hitRoll = await new Roll(RATTLE_HIT.damage).evaluate();
+    const locRoll = await new Roll("1d100").evaluate();
+    allRolls.push(hitRoll, locRoll);
+    const loc = bloodHitLocation(locRoll.total, HIT_LOCATIONS);
+    rattleHtml = `<div class="roll-defense-section">
+        <div class="roll-defense-note">⚙️ Трещотка «${esc(rattle.name)}» (${esc(attackerActor?.name ?? "атакующий")}): зубья отстрелены в парировавшего — стрелковое попадание (Уклонение — как от стрельбы). Зарядов: ${Math.max(0, (Number(rattle.system.charges?.value) || 0) - 1)}.</div>
+        <button class="wh-apply-dmg-btn" type="button" data-force-target="${esc(actor.uuid)}"
+          data-damage="${hitRoll.total}" data-penetration="${RATTLE_HIT.penetration}" data-damage-type="${RATTLE_HIT.damageType}" data-damage-subtype=""
+          data-hit-location="${loc}" data-weapon-name="Трещотка" data-attacker="${esc(attackerActor?.name ?? "")}" data-attacker-uuid="${esc(attackerActor?.uuid ?? attackerUuid)}">
+          Урон ${hitRoll.total} R (Pen ${RATTLE_HIT.penetration}, Tearing) → ${esc(actor.name)} (${loc})</button></div>`;
+  }
+
   // Что именно даёт Крестовой Блок сверх суммы бонусов — и чего он стоит.
   // Предел Размера (стр. 12, wdbc-1rno) — теперь настоящий расчёт
   // (module/rules/parry-size.mjs, crossblockActive выше), не напоминание
@@ -1284,24 +1437,25 @@ export async function _performParry(actor, {
   const deflectNote = deflectMode
     ? `<div class="roll-defense-note">${rollIcon("sword")}Отбить Выстрел: ${passed ? "снаряд отбит в сторону или уничтожен" : "не удалось"}.${
         passed && deg >= DEFLECT_BACK_DEGREES && isGrenadeProjectile(attackerWeapon?.system)
-          ? " 5+ Успехов — гранату можно отбить обратно в противника." : ""}</div>`
+          ? ` 5+ Успехов — граната летит обратно.</div>${await deflectedGrenadeHtml(actor, attackerWeapon, attackerActor, allRolls)}<div>` : ""}</div>`
     : "";
 
   await postTestCard(actor, {
     icon: rollIcon("sword"), title: `Парирование — ${esc(actor.name)}${forAlly ? ` (за ${esc(forAlly)})` : ""}`, actorUuid: actor.uuid,
-    threshold: rollStatLine({ label: "WS", base: wsTotal, parts: modParts, threshold, rv }),
+    threshold: rollStatLine({ label: clairvoyance ? (clairvoyance.stat || "Logic(I)") : "WS", base: wsTotal, parts: modParts, threshold, rv }),
     lines: [meleeWeapon
       ? `<div style="font-size:0.82em;color:#5a4a30;margin-bottom:2px;">Оружие: ${esc(meleeWeapon.name)} (Баланс ${balance >= 0 ? "+" : ""}${balance})</div>`
       : ""],
     outcome: outcomeHtml,
     sections: [leftoverNote, powerFieldNote, unarmedPowerFieldNote, attackerPowerFieldNote, crossblockNote, chomperNote, deflectNote, counterAttackHtml, talentRiposteHtml, overpowerHtml, bladeBindingHtml, riposteHtml,
+      bladebreakersHtml, lanternHtml, anchorsNote, rattleHtml,
       ...duelistEvasionNotes(actor, { kind: "parry", passed, deg, isMelee, attackerWeapon }).map(t => `<div class="roll-defense-note">${t}</div>`),
       // Перебросы Черт и Талантов (rules/defence-reroll.mjs) — кнопкой после провала, окна у защиты нет.
       defenceRerollSectionHtml(defenceRerollsFor(actor, "parry", { attackerActor, isMelee, passed, rerolled: !!reroll }), "parry")]
   }, { rolls: allRolls, flags: defenceTestFlags(actor, "parry", {
     extraMod, attackerUuid, hitsCount, burst, attackerIsHorde, isMelee, attackerWeaponUuid, attackId,
-    chomper, forAlly, evadeCost, attackBaseKey
-  }, { speedAw, useCrossblock }, { passed, rerolled: !!reroll }) });
+    chomper, forAlly, evadeCost, attackBaseKey, ...(clairvoyance ? { clairvoyance } : {})
+  }, { speedAw, useCrossblock, logisRoutine }, { passed, rerolled: !!reroll }) });
 }
 
 /**
@@ -1342,7 +1496,8 @@ export async function _performPsychicParry(actor, { powerName = "", ePR = 0, ext
 
   const roll = await new Roll("1d100").evaluate();
   const rv   = roll.total;
-  const { success: passed, deg } = testOutcome(rv, threshold);
+  const { success: passed, deg, label: fateLabel } = avoidOutcome(actor, rv, threshold);
+  if (fateLabel) modParts.push(fateLabel);
   const { negated, ePRLeft, drop } = psychicParryOutcome(passed, deg, weakens, ePR);
 
   let outcomeHtml;
@@ -1486,4 +1641,21 @@ export async function _performEtherealSwarm(actor, attackerUuid = "") {
       ? `<span class="roll-success">Успех — Крикун (осталось ${swarm.count - 1}) принимает попадание на себя и изгоняется в Варп. Попадание нивелировано.</span>`
       : `<span class="roll-failure">Провал — ${dof} ${_degWord(dof)}, Крикун не успевает обрести реальность. Попадание проходит как обычно.</span>`
   }, { rolls: [roll] });
+}
+
+/** Отбить Выстрел, 5+ Успехов: урон отбитой гранаты по тому, кто её метнул; с Blast — кнопка шаблона. */
+export async function deflectedGrenadeHtml(actor, grenade, attacker, rolls = []) {
+  const sys = grenade?.system;
+  if (!sys?.damage || !attacker) return "";
+  const blast = Number(aggregateAuto(resolveWeaponProps(grenade)).blastRating) || 0;
+  const roll = await new Roll(String(sys.damage)).evaluate();
+  rolls.push(roll);
+  const tmpl = blast
+    ? `<button class="wh-place-template-btn" type="button" data-shape="circle" data-meters="${blast}">Шаблон Взрыва (${blast} м)</button>` : "";
+  return `<div class="roll-defense-section">${tmpl}
+    <button class="wh-apply-dmg-btn" type="button" ${blast ? "" : `data-force-target="${esc(attacker.uuid)}"`}
+      data-damage="${roll.total}" data-penetration="${Number(sys.penetration) || 0}" data-damage-type="${esc(sys.damageType || "impact")}"
+      data-damage-subtype="${esc(sys.damageSubtype || "")}" data-hit-location="Торс" data-blast="${blast}"
+      data-weapon-name="${esc(grenade.name)}" data-attacker="${esc(actor.name)}" data-attacker-uuid="${esc(actor.uuid)}">
+      Граната обратно: ${roll.total} → ${blast ? "цели в шаблоне" : esc(attacker.name)}</button></div>`;
 }

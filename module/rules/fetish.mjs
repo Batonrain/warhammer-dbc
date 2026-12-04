@@ -20,6 +20,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { expectedPhase } from "../constants/effect-keys.mjs";
+import { actorPatronKey } from "./talent-targets.mjs";
 
 export const FETISH_FLAG = "fetish";
 /** Метка на трупе: из него уже сделан Фетиш («силу получает только первый»). */
@@ -81,7 +82,8 @@ export function snapshotFromActor(actor) {
     intBonus: Number(ch.int?.bonus) || Math.floor(chars.int / 10),
     cor: Number(sys.corruption?.value) || 0,
     skills, powers,
-    patron: String(sys.allegiance || sys.patronGod || "")
+    // Покровитель — общим правилом (Демон: allegiance; персонаж: patronGod, только Хаосит).
+    patron: actorPatronKey(actor)
   };
 }
 

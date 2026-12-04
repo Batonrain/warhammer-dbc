@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Комплект из 5 тяжёлых серебряных перстней на одной руке.",
-    "notes": "Не смоделировано: выдаёт свойство Reinforced оружию в руке и снимает урон руке от безоружного парирования/шипов — эффекты на ДРУГОЙ предмет и защита от урона, не тестовый модификатор.",
+    "notes": "Надето, рука — кнопкой (по умолчанию правая). Оружие в этой руке получает Reinforced; Poor — −10 к атакам этой рукой; Good/Best — рукопашному оружию этой руки Power Field, ломающее на 1–40. Безоружная рука не ранится о шипы и парирование, Best (удар в торс при Захвате) — за столом.",
     "quantity": 1,
     "weight": 0.5,
     "availability": 3,
@@ -38,7 +38,29 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "falconGrip": true,
+      "falconHand": "right",
+      "mechanics": [
+        {
+          "id": "falconGripGrp01",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "falconHandBtn01",
+              "kind": "script",
+              "label": "Хватка Ястреба: перстни на другую руку",
+              "code": "const h = item.flags[\"warhammer-dbc\"]?.falconHand === \"left\" ? \"right\" : \"left\";\nawait item.setFlag(\"warhammer-dbc\", \"falconHand\", h);\nui.notifications.info(\"Хватка Ястреба: на \" + (h === \"left\" ? \"левой\" : \"правой\") + \" руке.\");",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

@@ -116,3 +116,44 @@ describe("тест Железного Скакуна (Operate/Survival−10)", (
     expect(captured.warnings.length).toBeGreaterThan(0);
   });
 });
+
+// core-12 п.10: перенос урона делает система — метка на всаднике, урон уходит скакуну.
+import { ironMountRedirectFor } from "../../module/rules/mount.mjs";
+import { applyDamageToActor } from "../../module/combat/damage.mjs";
+describe("Железный Скакун: перенос урона", () => {
+  const combat = { id: "c", round: 2 };
+  it("метка действует в том же Раунде и на ту же атаку", () => {
+    const hit = { attackerUuid: "Actor.foe", weaponUuid: "Item.gun" };
+    const mark = { mountUuid: "Actor.beast", ap: 1, combatId: "c", round: 2, attack: "" };
+    expect(ironMountRedirectFor(mark, hit, combat).ok).toBe(true);
+    expect(ironMountRedirectFor({ ...mark, attack: "Actor.foe|Item.gun" }, hit, combat).ok).toBe(true);
+    expect(ironMountRedirectFor({ ...mark, attack: "Actor.other|Item.x" }, hit, combat).ok).toBe(false);
+    expect(ironMountRedirectFor(mark, hit, { id: "c", round: 3 }).ok).toBe(false);
+    expect(ironMountRedirectFor({ ...mark, combatId: "" }, hit, null).ok).toBe(false);   // вне боя — нет
+  });
+  it("успех теста — урон по всаднику применяется к скакуну", async () => {
+    const r = rider({ survival: 70 });
+    const b = beast();
+    b.system.absorption = { body: 0, toughnessBonus: 0, propFlags: {} };
+    b.system.characteristics = { t: { bonus: 0, total: 0 } };
+    b.system.conditions = {};
+    b.getFlag = () => undefined; b.setFlag = async () => {}; b.unsetFlag = async () => {};
+    b.update = async d => { if (d["system.wounds.value"] !== undefined) b.system.wounds.value = d["system.wounds.value"]; };
+    b.items = Object.assign([], { contents: [] }); b.effects = [];
+    globalThis.fromUuid = async u => (u === "Actor.beast" ? b : null);
+    captured.nextRoll = 25;
+    await ironMountTest(r);                                         // вне боя метки нет — Раунда нет
+    expect(r.getFlag("warhammer-dbc", "ironMountRedirect")).toBeUndefined();
+    globalThis.game.combat = { id: "c", round: 2, started: true };
+    await ironMountTest(r, { attack: "Actor.foe|Item.gun" });
+    expect(r.getFlag("warhammer-dbc", "ironMountRedirect")?.mountUuid).toBe("Actor.beast");
+    const riderWounds = r.system.wounds = { value: 12, max: 12, critical: 0 };
+    await applyDamageToActor(r, { rawDamage: 5, penetration: 0, damageType: "impact", hitLocation: "Торс",
+      attackerName: "Враг", attackerUuid: "Actor.foe", weaponName: "Ружьё", weaponUuid: "Item.gun" });
+    expect(riderWounds.value).toBe(12);
+    expect(b.system.wounds.value).toBeLessThan(14);
+    // Другая атака в том же Раунде остаётся на всаднике (ревью: метка ловила чужие атаки).
+    const mark = r.getFlag("warhammer-dbc", "ironMountRedirect");
+    expect(ironMountRedirectFor(mark, { attackerUuid: "Actor.other", weaponUuid: "Item.knife" }, globalThis.game.combat).ok).toBe(false);
+  });
+});

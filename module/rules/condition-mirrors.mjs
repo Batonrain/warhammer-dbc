@@ -35,7 +35,10 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { USELESS_SIDES, uselessCount, uselessHint, clearSideFields } from "./useless-limbs.mjs";
+import { critStateActive } from "./crit-penalties.mjs";
 import { isZeroedByLoss } from "./char-loss.mjs";
+import { isCagedDaemon } from "./warpsmith.mjs";
+import { controlLabel, controlledList } from "./actor-control.mjs";
 
 const FLAG_SCOPE = "warhammer-dbc";
 
@@ -153,11 +156,15 @@ export const CONDITION_MIRRORS = {
   // источник урон, он отходит по часам (clear — пустой патч).
   paralyzed: {
     label: "Парализован",
-    sources: [{ kind: "fn", read: actor => isZeroedByLoss(actor?.system, "ag"), hint: () => "Ловкость 0 от урона", clear: () => ({}) }]
+    sources: [{ kind: "fn", read: actor => isZeroedByLoss(actor?.system, "ag"), hint: () => "Ловкость 0 от урона", clear: () => ({}) },
+      // Железная Клеть Варп-кузнеца (596-r8): снимается, когда Кузнец сдвинется или пытка кончится.
+      { kind: "fn", read: actor => isCagedDaemon(actor), hint: () => "Железная Клеть", clear: () => ({}) }]
   },
   mute: {
     label: "Немота",
-    sources: [{ kind: "fn", read: actor => isZeroedByLoss(actor?.system, "fel"), hint: () => "Общительность 0 от урона", clear: () => ({}) }]
+    sources: [{ kind: "fn", read: actor => isZeroedByLoss(actor?.system, "fel"), hint: () => "Общительность 0 от урона", clear: () => ({}) },
+      // Крит chemical/head/3 «не может говорить» (core-14): снимается сам по сроку или ✕ в списке штрафов крита.
+      { kind: "fn", read: actor => critStateActive(actor, "mute"), hint: () => "Критический Эффект", clear: () => ({}) }]
   },
   uselessArm: {
     label: "Бесполезная рука",
@@ -173,6 +180,26 @@ export const CONDITION_MIRRORS = {
     // и «поднят» — про конкретный. Состояние отвечает на вопрос игрока «я
     // сейчас за щитом?», то есть поднят ли хоть один.
     sources: [{ kind: "itemFlag", path: "shieldRaised" }]
+  },
+  // Значки к маскам Инфозрения/Варп-зрения (UI, 29.11): флаги ставит и снимает
+  // логика (Ноосферное Сканирование — rules/unseen-attack.mjs; Пси-чутьё — Код
+  // пишет flags.warhammer-dbc.psySenseUntilNextTurn), здесь только значок.
+  noosphereScan: {
+    label: "Ноосферное Сканирование",
+    sources: [{ kind: "flag", path: "unseenDetectedUntilNextTurn" }]
+  },
+  psySense: {
+    label: "Пси-чутьё активно",
+    sources: [{ kind: "flag", path: "psySenseUntilNextTurn" }]
+  },
+  // Пара «Под контролем» / «Контролирует» (rules/actor-control.mjs): флаг на цели — источник истины.
+  controlled: {
+    label: "Под контролем",
+    sources: [{ kind: "flag", path: "controlledBy", hint: v => controlLabel(v, uuidName(v?.controllerUuid).replace(/^ — /, "")) }]
+  },
+  controlling: {
+    label: "Контролирует",
+    sources: [{ kind: "fn", read: actor => controlledList(actor).length, hint: (_v, actor) => controlledList(actor).map(x => controlLabel({ kind: x.kind }, x.name)).join(", ") }]
   }
 };
 

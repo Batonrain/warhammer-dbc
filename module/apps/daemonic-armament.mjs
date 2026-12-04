@@ -16,8 +16,11 @@
 import {
   DAEMONIC_ARMAMENT_CHOICE_FLAG, isDaemonicArmamentCandidate,
   isDaemonicArmamentTrait, summonedDaemonicArmament, daemonicArmamentWeaponData,
-  daemonicArmamentSummonAp, daemonicArmamentRatings
+  daemonicArmamentSummonAp, daemonicArmamentRatings, addArmamentProp
 } from "../rules/daemonic-armament.mjs";
+import { cogitorStage, COGITOR_ARMAMENT_PROPS } from "../rules/cogitor-accel.mjs";
+import { askSelect } from "../combat/psyker-elite-common.mjs";
+import { spendResource } from "./resource-pools.mjs";
 import { hasSpeedTalent } from "../rules/speed-talents.mjs";
 import { canSpendActionPoints, spendActionPoints } from "../combat/action-economy.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
@@ -93,20 +96,30 @@ export async function toggleDaemonicArmament(actor, trait, { change = false } = 
   if (!base) { ui.notifications.warn("Демоническое Вооружение: выбранное оружие не найдено в компендиуме — выберите заново (Shift+нажатие)."); return null; }
 
   const quickDraw = hasSpeedTalent(actor, "quickDraw");
-  const ap = daemonicArmamentSummonAp({ quickDraw });
+  const stage5 = cogitorStage(actor) >= 5;
+  // Когитор, Стадия 5: «пересоздать» оружие — свободное действие за Очко Вдохновения (сменить — Shift+нажатие).
+  const remake = stage5 && change && summoned.length > 0;
+  const ap = remake ? 0 : daemonicArmamentSummonAp({ quickDraw });
   if (ap && !canSpendActionPoints(actor, ap, { physical: true })) {
     ui.notifications.warn(`${actor.name}: на призыв оружия нужно полудействие — Очков Действия не хватает.`);
     return null;
   }
+  if (remake && !(await spendResource(actor, "inspiration", 1, { label: "Пересоздать Демоническое Вооружение" }))) return null;
   if (summoned.length) await actor.deleteEmbeddedDocuments("Item", summoned.map(i => i.id));
   const { x, y } = daemonicArmamentRatings(trait);
   const data = daemonicArmamentWeaponData(base.toObject(), { x, y, traitId: trait.id, sourceUuid: uuid });
+  let extra = null;
+  if (stage5) {
+    const pick = await askSelect("Демоническое Вооружение — Когитор", "Свойство оружия", COGITOR_ARMAMENT_PROPS.map(p => ({ value: p.key, label: p.label })));
+    extra = COGITOR_ARMAMENT_PROPS.find(p => p.key === pick) ?? null;
+    if (extra) addArmamentProp(data.system, { key: extra.key, ...(extra.rating != null ? { rating: extra.rating } : {}) });
+  }
   const [created] = await actor.createEmbeddedDocuments("Item", [data]);
   if (ap) await spendActionPoints(actor, ap, { physical: true });
   await card(actor, [
-    `В руке — <b>${esc(data.name)}</b>: ${esc(data.system.damage)}, Pen ${data.system.penetration} (+${x} Dmg, +${y} Pen), Reinforced, без Primitive.`,
+    `В руке — <b>${esc(data.name)}</b>: ${esc(data.system.damage)}, Pen ${data.system.penetration} (+${x} Dmg, +${y} Pen), Reinforced, без Primitive${extra ? `, ${extra.label}` : ""}.`,
     "Не тратит стандартные боеприпасы. Выронил или выбили — растворяется (снимите «Снаряжено»).",
-    ap ? "Полудействие." : (quickDraw ? "Свободное действие (Quick Draw)." : "")
+    remake ? "Свободное действие за Очко Вдохновения." : ap ? "Полудействие." : (quickDraw ? "Свободное действие (Quick Draw)." : "")
   ]);
   return created ?? null;
 }

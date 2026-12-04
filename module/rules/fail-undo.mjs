@@ -26,6 +26,9 @@ export const FAIL_UNDO_SETTLED_FLAG = "failUndoSettled";
 
 /** Подписи последствий для строки карточки («↩ Сняты последствия: …»). */
 const LABELS = {
+  // Тест Страха (combat/fear.mjs): Шок/Без сознания из таблицы и потеря Командования.
+  shock: "Шок Страха",
+  morale: "потеря Командования",
   infernalWillShock: "Шок Инфернальной Воли",
   hypno: "Ступор Гипно-Шрамов"
 };

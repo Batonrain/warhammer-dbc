@@ -31,7 +31,8 @@
         "rating": 3
       }
     ],
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Специальные Боеприпасы: Болты», стр. 205)"
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Специальные Боеприпасы: Болты», стр. 205)",
+    "ignoreNaturalArmourBio": true
   },
   "_id": "hnPiu0li25dBNfHJ",
   "effects": [],

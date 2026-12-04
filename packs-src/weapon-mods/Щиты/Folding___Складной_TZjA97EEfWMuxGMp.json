@@ -5,7 +5,7 @@
   "folder": "qyeMndFytvLJ1Fu8",
   "system": {
     "description": "Щит складывается в компактный блок на предплечье: АР −1. В сложенном виде защищает только руку, но не мешает другому оружию в ней и парирует как обычно. Складывание/раскладывание — свободное действие.",
-    "notes": "Не смоделировано: AP −1 — эффект брони/AP, схема weaponMod такого поля не несёт.",
+    "notes": "AP щита −1. Кнопка ВКЛ/выкл (свободное действие): ВКЛ = сложен — прикрывает только руку, на которой установлен, и руку не занимает (бюджет рук); Парировать им можно как обычно.",
     "category": "shield",
     "modGroup": "shield",
     "requirement": "Баклер, Тарг, Экю или Круглый щит. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -27,10 +27,15 @@
       "balanceMod": 0,
       "weightPct": 0,
       "addProps": [],
-      "removeProps": []
+      "removeProps": [],
+      "shieldApMod": -1,
+      "shieldFoldable": true
     },
     "drukhari": false,
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Рукопашное оружие», стр. 226)"
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Рукопашное оружие», стр. 226)",
+    "activatable": true,
+    "active": false,
+    "toggleApCost": 0
   },
   "_id": "TZjA97EEfWMuxGMp",
   "effects": [],

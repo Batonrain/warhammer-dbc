@@ -115,3 +115,19 @@ describe("Черта тяжёлого тела", () => {
     expect(giant.charge).toBeGreaterThan(giant.move);
   });
 });
+
+// 596-r1: Облитератор не берёт обычное оружие и инструменты — только ассимилированное и встроенное.
+import { heavyBodyGearBan } from "../../module/rules/heavy-body.mjs";
+describe("Тело Из Плотеметалла: оружие и инструменты", () => {
+  const obl = { items: [{ type: "trait", name: "Fleshmetal Body / Тело Из Плотеметалла" }] };
+  const w = (flags = {}, type = "weapon") => ({ type, name: "Болтер", flags: { "warhammer-dbc": flags } });
+  it("обычное оружие и инструмент — запрет; ассимилированное и встроенное — можно", () => {
+    expect(heavyBodyGearBan(obl, w())).toContain("ассимилированное");
+    expect(heavyBodyGearBan(obl, w({}, "tool"))).toContain("инструмент");
+    expect(heavyBodyGearBan(obl, w({ livingArsenal: true }))).toBe("");
+    expect(heavyBodyGearBan(obl, w({ integralAttack: true }))).toBe("");
+  });
+  it("без Черты — без ограничений", () => {
+    expect(heavyBodyGearBan({ items: [] }, w())).toBe("");
+  });
+});

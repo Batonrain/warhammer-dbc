@@ -5,7 +5,7 @@
   "folder": "E4orK1NdRaBbgKla",
   "system": {
     "description": "",
-    "notes": "Не смоделировано целиком: новая механика/подсистема (призыв, управление, альтернативное состояние, GM-адъюдицируемый эффект), не сводится к тестовому модификатору Навыка/Характеристики.",
+    "notes": "Пассивное (пачка Ж): атака мехадендритом «за Реакцию» спрашивает «1 ⚙ вместо Реакции»; Дендрит-Лезвие и Мехатендрил — ½ ⚙ (две такие атаки за Ход — 1 ⚙), одним дендритом дважды за Ход по-прежнему нельзя (rules/iron-whirlwind.mjs, окно атаки).",
     "discipline": "cybertheurgy",
     "subtype": "Киберпсалмы",
     "miracleType": "passive",
@@ -17,7 +17,7 @@
     "energyCost": 0,
     "sustainCost": 0,
     "sustainAction": "free",
-    "testSkill": "techUse",
+    "testSkill": "auto",
     "testMod": 0,
     "action": "full",
     "sustained": false,

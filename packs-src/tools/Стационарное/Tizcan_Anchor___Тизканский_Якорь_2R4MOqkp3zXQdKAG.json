@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/tool.svg",
   "system": {
     "description": "Колонна хрусталя и психокристаллических матриц, стабилизирующая Варп r1км.",
-    "notes": "Не смоделировано целиком: изменение правил дублей для Феноменов и условный порог W−30 — специфика психической механики (wdbc-jw81), не testMod.",
+    "notes": "Кнопка «включить»: якорь стоит у носителя, действует на псайкеров сцены в 1 км (и на самого носителя). Обычный режим — Феномены на дублях не случаются (Poor — дубль 99 всё ещё вызывает). Усиленный — сначала тест W−30 сам; Провал — окно: Обычный режим или не манифестировать (действие потрачено). Демонические псайкеры (Черта Daemonic) и чернокнижники (Dark Arts) не затронуты. Кто вправе переключать (Good — Forbidden Lore (Warp)+20, полное действие) и настройка Best на существо — за столом.",
     "quantity": 1,
     "weight": 0,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Инструменты», стр. 260)",
@@ -29,7 +29,28 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "tizcanAnchor": true,
+      "mechanics": [
+        {
+          "id": "tizcanAnchorGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "tizcanAnchorTg01",
+              "kind": "script",
+              "label": "Тизканский Якорь: включить / выключить",
+              "code": "const on = !item.flags[\"warhammer-dbc\"]?.tizcanAnchorOn;\nawait item.setFlag(\"warhammer-dbc\", \"tizcanAnchorOn\", on);\nui.notifications.info(\"Тизканский Якорь: \" + (on ? \"включён — 1 км вокруг носителя\" : \"выключен\"));",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

@@ -8,7 +8,7 @@ import {
   dominusDiscount, cognisSpendPlan, frameRules, frameWoundsMods, frameAbsorbTbMod,
   DOMINUS_HALF_FLAG, DOMINUS_COGNIS_FLAG
 } from "../../module/rules/frames.mjs";
-import { grantedInstallFlag } from "../../module/apps/mechanics.mjs";
+import { grantedInstallFlag, mountGrantedWeaponMod } from "../../module/apps/mechanics.mjs";
 
 const NS = "warhammer-dbc";
 const item = (name, { category = "mechFrame", installed = true, disabled = false, ...system } = {}) => {
@@ -138,5 +138,18 @@ describe("Выдача импланта установленным", () => {
     expect(grantedInstallFlag({ equipInstall: true }, { type: "implant" })).toEqual({ installed: true });
     expect(grantedInstallFlag({ equipInstall: true }, { type: "gear" })).toEqual({});
     expect(grantedInstallFlag({}, { type: "implant" })).toEqual({});
+  });
+});
+
+describe("Встроенный мод оружия (595-r0)", () => {
+  const w = { id: "W1", type: "weapon" };
+  it("мод с equipInstall от оружия — установлен на него, без веса", () => {
+    const d = mountGrantedWeaponMod({ equipInstall: true }, { type: "weaponMod", system: { weight: 0.5, installedOn: "" } }, w);
+    expect(d.system).toMatchObject({ installedOn: "W1", weight: 0 });
+  });
+  it("без equipInstall, не мод или источник не оружие — не трогается", () => {
+    expect(mountGrantedWeaponMod({}, { type: "weaponMod", system: { installedOn: "" } }, w).system.installedOn).toBe("");
+    expect(mountGrantedWeaponMod({ equipInstall: true }, { type: "gear", system: {} }, w).system.installedOn).toBeUndefined();
+    expect(mountGrantedWeaponMod({ equipInstall: true }, { type: "weaponMod", system: { installedOn: "" } }, { id: "T", type: "talent" }).system.installedOn).toBe("");
   });
 });

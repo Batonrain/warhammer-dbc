@@ -59,9 +59,17 @@ export function chantReaches(node) {
   return !!node?.chant && !node.chant.over;
 }
 
-/** Все три эффекта Присутствия сразу, без выбора Командира: стая или дошедшая песня. */
+/**
+ * Доктрина Императив (task-c2d9): машинному слуге под АКТИВНЫМ Присутствием
+ * Архимагоса — все три эффекта (node.doctrina ставит combat/command-state.mjs).
+ */
+export function doctrinaPresence(node) {
+  return !!node?.doctrina && !!node?.presence?.active;
+}
+
+/** Все три эффекта Присутствия сразу, без выбора Командира: стая, дошедшая песня, Доктрина Императив. */
 export function givesAllPresence(node) {
-  return !!node?.pack || chantReaches(node);
+  return !!node?.pack || chantReaches(node) || doctrinaPresence(node);
 }
 
 /**
@@ -189,9 +197,10 @@ const SHORT_LABEL = { inspire: "Воодушевление", general: "Обща�
  * @param {object} ctx контекст броска (resolveTest)
  * @param {{commandLost?: boolean, identityUuids?: Set<string>}} [opts] commandLost —
  *   провалил тест Морали (флаг на самом акторе, см. combat/command-state.mjs);
- *   identityUuids — все uuid бойца для Личной Команды (actorIdentityUuids)
+ *   identityUuids — все uuid бойца для Личной Команды (actorIdentityUuids);
+ *   extraSuccesses — +Успехи к эффекту Короткой Команды (Фантазм Поле, rules/phantasm-field.mjs)
  */
-export function commandRulesFor(actor, nodes, ctx = {}, { commandLost = false, identityUuids } = {}) {
+export function commandRulesFor(actor, nodes, ctx = {}, { commandLost = false, identityUuids, extraSuccesses = 0 } = {}) {
   if (!actor || !nodes?.length) return [];
   // Несколько командиров — не больше ½ P.b (окр.▼), хотя бы один: берутся
   // сильнейшие по Успехам Короткой Команды («у кого больше Успехов»).
@@ -221,7 +230,10 @@ export function commandRulesFor(actor, nodes, ctx = {}, { commandLost = false, i
     // "briefing", sheets/squad-sheet.mjs::_briefingUse) до него не доходит.
     const briefingBlocked = node.short?.giverUuid === "briefing" && noBriefing;
     if (!briefingBlocked && (reach.commands || (moraleOnly && node.short?.key === "morale"))) {
-      const v = shortCommandBonus(node.short, actor, ctx, identityUuids) * mult;
+      // Фантазм Поле: «+1 Успех к эффектам полученных Команд» — только к уже отданной Команде.
+      const short = (extraSuccesses > 0 && (Number(node.short?.successes) || 0) > 0)
+        ? { ...node.short, successes: Number(node.short.successes) + extraSuccesses } : node.short;
+      const v = shortCommandBonus(short, actor, ctx, identityUuids) * mult;
       if (v > 0 && (!bestShort || v > bestShort.value))
         bestShort = { value: v, label: `${SHORT_LABEL[node.short.key] || "Короткая Команда"} (${node.label})` };
     }
@@ -234,11 +246,16 @@ export function commandRulesFor(actor, nodes, ctx = {}, { commandLost = false, i
     }
 
     const picks = node.detail?.active && Array.isArray(node.detail.picks) ? node.detail.picks : [];
-    if (picks.includes("bravery") && (reach.commands || moraleOnly) && isMoraleCtx(ctx))
+    if (picks.includes("bravery") && !reach.signsOnly && (reach.commands || moraleOnly) && isMoraleCtx(ctx))
       bravery ??= { label: `Храбрость (${node.label})` };
-    if (picks.includes("cover") && reach.commands && isEvasionCtx(ctx)) {
+    if (picks.includes("cover") && reach.commands && !reach.signsOnly && isEvasionCtx(ctx)) {
       const v = (Number(node.detail.coverSuccesses) || 3) * 3 * mult;
       if (!bestCover || v > bestCover.value) bestCover = { value: v, label: `Прикрытие (${node.label})` };
+    }
+    // Доктрина Императив: Прикрытие «с 1 Успехом» машинным слугам, без Детальной Команды.
+    if (doctrinaPresence(node) && reach.presenceApplies && isEvasionCtx(ctx)) {
+      const v = 3 * mult;
+      if (!bestCover || v > bestCover.value) bestCover = { value: v, label: `Прикрытие Доктрины Императив (${node.label})` };
     }
   }
 
@@ -282,7 +299,7 @@ export function commandEffectNode(actor, nodes, key, { commandLost = false } = {
       continue;
     }
     const picks = node.detail?.active && Array.isArray(node.detail.picks) ? node.detail.picks : [];
-    if (!picks.includes(key)) continue;
+    if (!picks.includes(key) || reach.signsOnly) continue;
     const moraleOnly = reach.moraleLost && !reach.blockedBy && actor?.type !== "horde";
     if (reach.commands || (key === "bravery" && moraleOnly)) return node;
   }

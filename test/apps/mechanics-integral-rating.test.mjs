@@ -14,7 +14,7 @@ import "../support/foundry-stub.mjs";
 import { captured, resetCaptured } from "../support/foundry-stub.mjs";
 
 import { describe, it, expect, beforeEach } from "vitest";
-import { applyItemMechanics, syncGrantedEquipment } from "../../module/apps/mechanics.mjs";
+import { applyItemMechanics, syncGrantedEquipment, syncIntegralAttacksOnEquip } from "../../module/apps/mechanics.mjs";
 import { ratingTemplateOf, applyRatingTemplate, integralEntrySelected, grappleOnlyHidden,
          isBiteName, sourceRating } from "../../module/rules/integral-rating.mjs";
 
@@ -135,6 +135,24 @@ beforeEach(() => {
     const d = WEAPONS[uuid];
     return d ? { ...d, toObject: () => structuredClone(d) } : null;
   };
+});
+
+describe("интегральная атака надеваемого предмета (Сердце Кровавого Черепа): пока надето", () => {
+  it("выдано ненадетым — атаки нет; надели — появилась; сняли — погасла", async () => {
+    const { item, list } = traitOnActor();
+    Object.assign(item, { type: "gear", system: { worn: "Тело", equipped: false } });
+    item.getFlag = (_s, k) => k === "mechanics" ? [{ id: "g1", operator: "AND", entries: [
+      { id: "e-claws", kind: "integralAttack", equipSourceUuid: "Compendium.w.claws", equipSourceName: "Когти" }] }] : undefined;
+    const attacks = () => list.filter(i => i.type === "weapon").length;
+    await syncIntegralAttacksOnEquip(item);
+    expect(attacks()).toBe(0);
+    item.system.equipped = true;
+    await syncIntegralAttacksOnEquip(item);
+    expect(attacks()).toBe(1);
+    item.system.equipped = false;
+    await syncIntegralAttacksOnEquip(item);
+    expect(attacks()).toBe(0);
+  });
 });
 
 describe("Естественное Оружие (X): окно с галочками и подстановка X", () => {

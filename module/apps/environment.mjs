@@ -12,6 +12,7 @@ import {
 import { resolveEnvContainer, readEnvForScene, primaryGroupForScene, envSceneHasOverride } from "../constants/scene-nexus.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { rollTempHazardTest } from "../combat/temperature-hazard.mjs";
+import { HAZARD_FREQ_OPTIONS } from "../rules/temperature-hazard.mjs";
 import { radiationExposure, shelterOptions } from "../combat/radiation-scene.mjs";
 import { RAD_SHELTER_FLAG } from "../rules/radiation-scene.mjs";
 
@@ -70,6 +71,9 @@ export class EnvironmentApp extends HandlebarsApplicationMixin(ApplicationV2) {
       isRad:     this.uiState.cat === "rad",
       isVacuum:  this.uiState.cat === "vacuum",
       env: v,
+      // Частоты тестов на Холод и удушье (core-11) — только известные движку.
+      coldFreqOptions:   freqOptions(v.temp.coldFreq),
+      oxygenFreqOptions: freqOptions(v.oxygen.freq),
       weatherGroups: WEATHER_GROUPS.map(g => ({
         label: g.label,
         items: WEATHER.filter(w => w.grp === g.grp).map(w => ({ ...w, selected: w.key === v.weather.key && !v.weather.custom }))
@@ -145,6 +149,15 @@ export class EnvironmentApp extends HandlebarsApplicationMixin(ApplicationV2) {
       this._patch({ temp: Math.round((readEnvForScene(currentScene()).temp || 0) + Number(b.dataset.tempstep)) });
     }));
 
+    // Холод и «мало кислорода» (core-11): модификатор и частота ГМа, 🎲 — тест.
+    el.querySelector("[name=coldMod]")?.addEventListener("change", e => this._patch({ coldMod: Math.round(Number(e.target.value) || 0) }));
+    el.querySelector("[name=coldFreq]")?.addEventListener("change", e => this._patch({ coldFreq: e.target.value }));
+    el.querySelector("[name=lowOxygen]")?.addEventListener("change", e => this._patch({ lowOxygen: e.target.checked }));
+    el.querySelector("[name=oxygenMod]")?.addEventListener("change", e => this._patch({ oxygenMod: Math.round(Number(e.target.value) || 0) }));
+    el.querySelector("[name=oxygenFreq]")?.addEventListener("change", e => this._patch({ oxygenFreq: e.target.value }));
+    el.querySelector("[data-act=coldRoll]")?.addEventListener("click", () => rollEnvHazard("temp"));
+    el.querySelector("[data-act=oxygenRoll]")?.addEventListener("click", () => rollEnvHazard("oxygen"));
+
     // Гравитация
     el.querySelector("[name=gravity]")?.addEventListener("change", e => this._patch({ gravity: Math.max(0, Number(e.target.value) || 0) }));
     el.querySelectorAll("[data-grav]").forEach(b => b.addEventListener("click", () => this._patch({ gravity: Number(b.dataset.grav) })));
@@ -204,8 +217,10 @@ function _widgetHTML(v) {
   // теперь combat/temperature-hazard.mjs::rollTempHazardTest катает его по-настоящему
   // (T+модификатор, провал — Усталость+1), кнопка появляется только в жаре
   // (холод книга отдаёт ГМу) — виджет открыт всем игрокам, не только ГМу.
-  const tempBtn = v.temp.active
-    ? `<button type="button" class="wh-env-w-temp-btn" title="Тест T (${tSign})">🎲</button>` : "";
+  const isCold = v.temp.kind === "cold";
+  const coldSign = v.temp.coldMod ? (v.temp.coldMod > 0 ? `+${v.temp.coldMod}` : `${v.temp.coldMod}`) : "+0";
+  const tempBtn = (v.temp.active || isCold)
+    ? `<button type="button" class="wh-env-w-temp-btn" title="Тест T (${isCold ? `Холод, T${coldSign}` : tSign})">🎲</button>` : "";
   rows.push(`<div class="wh-env-w-row" style="--c:${v.temp.tone}">
     <span class="wh-env-w-ic">🌡</span>
     <span class="wh-env-w-k">Температура</span>
@@ -231,6 +246,16 @@ function _widgetHTML(v) {
     <span class="wh-env-w-k">Вакуум</span>
     <span class="wh-env-w-v">T+0 каждый Ход</span>
     <button type="button" class="wh-env-w-vacuum-btn" title="Тест вакуума: T+0 (Trade (Voidfarer)(T)+10), задержка дыхания −30">🎲</button>
+  </div>`);
+  }
+  // Мало кислорода (core-11): строка и 🎲 — тест на удушье.
+  if (v.oxygen?.active) {
+    const oSign = v.oxygen.mod ? (v.oxygen.mod > 0 ? `+${v.oxygen.mod}` : `${v.oxygen.mod}`) : "+0";
+    rows.push(`<div class="wh-env-w-row danger" style="--c:#c8a0ff">
+    <span class="wh-env-w-ic">🫁</span>
+    <span class="wh-env-w-k">Мало кислорода</span>
+    <span class="wh-env-w-v">T${oSign}${v.oxygen.freq ? ` · ${esc(v.oxygen.freq)}` : ""}</span>
+    <button type="button" class="wh-env-w-oxygen-btn" title="Тест на удушье: T${oSign}">🎲</button>
   </div>`);
   }
   const note = v.note ? `<div class="wh-env-w-note">${esc(v.note)}</div>` : "";
@@ -283,6 +308,34 @@ function _wireEnvDrag(el) {
  * За кого катать тест на Жару/Холод с виджета: выделенные токены (у каждого
  * свой актор, без повторов), иначе назначенный персонаж (wdbc-4umq).
  */
+/** Варианты частоты для выпадашки: «— без ограничения —» и известные движку. */
+function freqOptions(cur) {
+  return [{ v: "", l: "— без ограничения —" }, ...HAZARD_FREQ_OPTIONS.map(o => ({ v: o, l: o }))]
+    .map(o => ({ ...o, selected: o.v === (cur || "") }));
+}
+
+/**
+ * За кого бросать тест окружения: выделенные токены, иначе «мой персонаж»;
+ * у ГМа без выделения — все персонажи игроков на сцене (core-11, макет).
+ */
+function envRollActors() {
+  const actors = envTestActors(canvas?.tokens?.controlled, game.user?.character);
+  if (actors.length || !game.user?.isGM) return actors;
+  return [...new Set((currentScene()?.tokens ?? []).map(t => t.actor).filter(a => a?.hasPlayerOwner))];
+}
+
+/** 🎲 Холод/Жара («temp») или удушье («oxygen») за envRollActors(). */
+async function rollEnvHazard(kind) {
+  const actors = envRollActors();
+  if (!actors.length) return ui.notifications?.warn("Выделите токены или назначьте персонажа (User → Character) — тест не за кого катать.");
+  if (kind === "oxygen") {
+    const { rollThinAirTest } = await import("../combat/thin-air.mjs");
+    for (const actor of actors) await rollThinAirTest(actor);
+  } else {
+    for (const actor of actors) await rollTempHazardTest(actor);
+  }
+}
+
 export function envTestActors(controlledTokens = [], userCharacter = null) {
   const fromTokens = [...new Set((controlledTokens ?? []).map(t => t?.actor).filter(Boolean))];
   if (fromTokens.length) return fromTokens;
@@ -315,12 +368,8 @@ export function refreshEnvWidget() {
     // за «моего персонажа» (User#character). Виджет глобальный, не листа; у ГМа
     // назначенного персонажа обычно нет — его способ указать «за кого» —
     // выделение токенов (wdbc-4umq).
-    el.querySelector(".wh-env-w-temp-btn")?.addEventListener("click", async ev => {
-      ev.stopPropagation();
-      const actors = envTestActors(canvas?.tokens?.controlled, game.user?.character);
-      if (!actors.length) return ui.notifications?.warn("Выделите токены или назначьте персонажа (User → Character) — тест не за кого катать.");
-      for (const actor of actors) await rollTempHazardTest(actor);
-    });
+    el.querySelector(".wh-env-w-temp-btn")?.addEventListener("click", ev => { ev.stopPropagation(); rollEnvHazard("temp"); });
+    el.querySelector(".wh-env-w-oxygen-btn")?.addEventListener("click", ev => { ev.stopPropagation(); rollEnvHazard("oxygen"); });
     // Тест вакуума (trade-voidfarer-10-wdbc-dbveg) — за тех же, кого катает кнопка Жары/Холода.
     el.querySelector(".wh-env-w-vacuum-btn")?.addEventListener("click", async ev => {
       ev.stopPropagation();

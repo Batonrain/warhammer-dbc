@@ -93,7 +93,11 @@ export async function sweepValourExpiry() {
     if (Object.keys(live).length) await actor.setFlag(NS, TIMED_FLAG, live);
     else await actor.unsetFlag(NS, TIMED_FLAG);
     const back = await resync(actor);
-    if (back.length) {
+    // Карточка — только когда истёк срок именно Кузнеца Крови: флаг общий с
+    // Благородством Обязывает Герольда и прочими (QA прогон 29), их снятие —
+    // не «покаяние Кузнеца».
+    const smithExpired = !!raw[BLOOD_SMITH] && !live[BLOOD_SMITH];
+    if (back.length && smithExpired) {
       await postTestCard(actor, { icon: "⚖", title: `Соглашение Доблести: ${esc(actor.name)}`,
         lines: [`<div class="roll-threshold">Срок покаяния истёк — Таланты и Черты Кузнеца Крови снова действуют.</div>`] }, { sound: false });
     }

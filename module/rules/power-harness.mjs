@@ -37,8 +37,8 @@ export function armStrengthBonus(actor) {
   return best > 0 && hasMiuImplant(actor) ? best : 0;
 }
 
-/** Прибавка к S.b для этой рукопашной атаки (оружие в руках, не естественное). */
-export function armStrengthBonusFor(actor, weapon, { isMelee = false } = {}) {
-  if (!isMelee || !weapon || flagOf(weapon, "integralAttack")) return 0;
+/** Прибавка к S.b для рукопашной атаки или броска метательного (оружие в руках, не естественное). */
+export function armStrengthBonusFor(actor, weapon, { isMelee = false, thrown = false } = {}) {
+  if (!(isMelee || thrown) || !weapon || flagOf(weapon, "integralAttack")) return 0;
   return armStrengthBonus(actor);
 }

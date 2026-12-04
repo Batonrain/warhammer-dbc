@@ -83,3 +83,20 @@ describe("VITAL_TIME_FIELD", () => {
     expect(VITAL_TIME_FIELD).toEqual({ hunger: "lastFed", thirst: "lastDrank", sleep: "lastSlept" });
   });
 });
+
+// Ревью core-11: выключенная настройка «Потребности по Календарю» глушила только
+// события часов, а стадия по прошедшему времени всё равно снимала Характеристики.
+import { vitalStageTime, vitalsCalendarOn } from "../../module/constants/vitals.mjs";
+describe("настройка мира «Потребности по Календарю»", () => {
+  it("выключена — время для стадии не идёт; включена или нет настройки — идёт", () => {
+    const prev = globalThis.game;
+    globalThis.game = { settings: { get: () => false } };
+    expect(vitalsCalendarOn()).toBe(false);
+    expect(vitalStageTime(100, 100 + 5 * 86400)).toBe(100);
+    globalThis.game = { settings: { get: () => true } };
+    expect(vitalStageTime(100, 500)).toBe(500);
+    globalThis.game = {};
+    expect(vitalsCalendarOn()).toBe(true);
+    globalThis.game = prev;
+  });
+});

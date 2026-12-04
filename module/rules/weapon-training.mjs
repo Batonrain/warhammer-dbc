@@ -77,7 +77,9 @@ export function meleeTrainingStatus(actor, category) {
  * иначе обычный меч требовал бы разом двух разных Талантов.
  */
 export function weaponTrainingPenalty({ actor, weaponType, weaponClass, isGrenade = false, weaponName = "",
-                                        mechadendrite = false } = {}) {
+                                        mechadendrite = false, pactWeapon = false } = {}) {
+  // Оружие Отмщения (Ревенант): «считается имеющим все нужные Таланты для владения этим оружием».
+  if (pactWeapon) return { total: 0, parts: [] };
   if (isGrenade) return { total: 0, parts: [] };
   // Мехадендрит (в паке weaponType "exotic"): книга требует Mechadendrite Use
   // (Weapon), а не Exotic Weapon Training — rules/mechadendrites.mjs.

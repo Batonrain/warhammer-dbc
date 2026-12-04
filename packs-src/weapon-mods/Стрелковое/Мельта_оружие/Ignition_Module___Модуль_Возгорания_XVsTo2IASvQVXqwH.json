@@ -5,7 +5,7 @@
   "folder": "0CNvFjVKT5pJqmot",
   "system": {
     "description": "Режим: −50% Rng, свойства Flame, Maximal, Overheats.",
-    "notes": "Не смоделировано целиком: переключаемый режим (Flame/Maximal/Overheats с иной дальностью) — не постоянная дельта.",
+    "notes": "Режим — кнопка ВКЛ/выкл на вкладке Бой. Включён: Rng ×0.5, Flame, Maximal, Overheats.",
     "category": "ranged",
     "modGroup": "melta",
     "requirement": "Melta оружие. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -18,7 +18,7 @@
       "damageMod": 0,
       "penMod": 0,
       "rangeMod": 0,
-      "rangeMult": 1,
+      "rangeMult": 0.5,
       "clipMod": 0,
       "clipMult": 1,
       "rofSemiMod": 0,
@@ -26,11 +26,29 @@
       "reliabilityMod": 0,
       "balanceMod": 0,
       "weightPct": 0,
-      "addProps": [],
+      "addProps": [
+        {
+          "key": "flame",
+          "rating": 0,
+          "rating2": 0
+        },
+        {
+          "key": "maximal",
+          "rating": 0,
+          "rating2": 0
+        },
+        {
+          "key": "overheats",
+          "rating": 0,
+          "rating2": 0
+        }
+      ],
       "removeProps": []
     },
     "drukhari": false,
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 202)"
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 202)",
+    "activatable": true,
+    "active": false
   },
   "_id": "XVsTo2IASvQVXqwH",
   "effects": [],

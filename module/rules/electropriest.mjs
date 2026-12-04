@@ -24,6 +24,7 @@
 
 import { hasItemNamed } from "./req-atom.mjs";
 import { nonHominisFrameInstalled } from "./frames.mjs";
+import { hitSizeOf, isDaemonActor } from "./predicates.mjs";
 
 export const hasCoils = actor => hasItemNamed(actor, "Electropriest Coils", ["trait"]);
 export const hasPowerFromFlesh = actor => hasItemNamed(actor, "Power From Flesh", ["trait"]);
@@ -131,6 +132,26 @@ export function coilsTechBonus(actor, power) {
   const parts = [test ? `+${test} к тесту Компенсатора` : "", lum ? `+${lum} к Dmg и Pen Люминен` : ""].filter(Boolean);
   return { test, dmg: lum, pen: lum, note: `Катушки Электрожреца (без одежды): ${parts.join(", ")}.` };
 }
+
+/** Мотивное Зрение: «Атакуя живые существа или машины…» (демон без машины — не цель). */
+export function motiveSightApplies(actor, target) {
+  if (!target || !hasItemNamed(actor, "Motive Sight", ["talent"]) || !electropriestActive(actor)) return false;
+  return target.type === "vehicle" || !isDaemonActor(target);
+}
+
+/** Мотивное Зрение: игнорирует штраф за малый Размер цели (штраф за скорость — окно атаки). */
+export function motiveSightRules(actor, ctx = {}) {
+  const size = ctx?.targetActor ? hitSizeOf(ctx.targetActor) : 0;
+  if (!(size < 0) || !motiveSightApplies(actor, ctx.targetActor)) return [];
+  return [{
+    id: "electropriest.motiveSight", label: "Мотивное Зрение: штраф за Размер цели снят", when: {},
+    // Строка «Размер цели» — ручная галочка: штраф просто не предлагается.
+    overrides: ["core.sizeToHit"], effects: []
+  }];
+}
+
+/** Проводниковый Марш: +½W.b (окр.▲) к SPD за 1⚡. */
+export const conduitMarchSpeed = actor => Math.ceil(wpBonus(actor) / 2);
 
 /** Правила Катушек для броска (источник eliteMech2): Уклонение и Внимательность. */
 export function electropriestRules(actor) {

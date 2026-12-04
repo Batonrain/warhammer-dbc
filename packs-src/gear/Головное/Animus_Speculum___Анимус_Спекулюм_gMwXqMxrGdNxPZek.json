@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Шлем Ассасинов Кулексус для усиления антипсихики. Для не-Парии — просто громоздкий шлем со встроенным ретинальным дисплеем и Best.Q фото-визором.",
-    "notes": "Не смоделировано: выдаёт Трейт Warp Sight (только Пария) и меняет радиус собственной ауры Парии — не тестовый модификатор.",
+    "notes": "Надет — Трейт Warp Sight, только Парии (с Трейтом Pariah). Сужение ауры Парии до себя или ×2 и тест входящих при ½ радиуса — за столом.",
     "quantity": 1,
     "weight": 2,
     "availability": 5,
@@ -141,6 +141,30 @@
               "auraImmuneTraits": "",
               "scriptThrottleUnit": "",
               "scriptThrottleMax": 0
+            }
+          ]
+        },
+        {
+          "id": "c2gMwXqMxrgrp",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "c2gMwXqMxrt0",
+              "group": null,
+              "label": "",
+              "kind": "trait",
+              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.WrpSght7hT9kXmZa",
+              "sourceName": "Warp Sight / Варп-Зрение",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+              "rating": "",
+              "sourceHasRating": false,
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "predicates": {
+                  "hasTrait": "Pariah"
+                }
+              }
             }
           ]
         }

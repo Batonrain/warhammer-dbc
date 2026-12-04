@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Закрытый серебряный визор, показывающий за спиной каждого разумного его худшие страхи.",
-    "notes": "Не смоделировано целиком: −3×Успехи цели на встречные тесты после успеха владельца — многоступенчатый эффект на цель, не собственный testMod.",
+    "notes": "Кнопка: полудействие, тест Scrutiny(P)+0 (Good +5, Best +10) по выбранной цели; успех — до конца боя цель получает −3×Успехи на тесты Сопротивления психосилам на разум и социальные встречные тесты против носителя (строка в окне её теста сама). Poor — при провале строка о Страхе 2.",
     "quantity": 1,
     "weight": 0.1,
     "availability": 4,
@@ -38,7 +38,28 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "nightmarescope": true,
+      "mechanics": [
+        {
+          "id": "nightmarescopeGrp",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "nightmareBtn001",
+              "kind": "script",
+              "label": "Кошмароскоп: разгадать страх цели (полудействие, Scrutiny)",
+              "code": "return await useNightmarescope(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

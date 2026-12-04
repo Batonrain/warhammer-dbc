@@ -254,6 +254,15 @@ export async function _rollShieldActivation(actor, item) {
 
 export async function _repairShield(actor, item) {
   const { p } = _sstate(item);
+  // Корона Красной Бронзы (стр. 241): перезарядка — окропить своей кровью,
+  // 1 непоглощаемого R Dmg себе (ритуал 8 минут — за столом).
+  const blood = Number(item.getFlag?.("warhammer-dbc", "shieldRepairBloodDamage")) || 0;
+  if (blood > 0 && item.system?.status === "overloaded") {
+    const { applyWoundLoss } = await import("../rules/wounds.mjs");
+    await applyWoundLoss(actor, blood);
+    await _shieldChatMsg(actor, item, `${rollIcon("wrench","#c0392b")}Перезарядка кровью`,
+      `${esc(actor.name)} окропляет ${esc(item.name)} своей кровью: ${blood} непоглощаемого R Dmg (ритуал 8 минут).`, "shield-msg-repair");
+  }
   await item.update({
     [p + "status"]:        "inactive",
     [p + "equipped"]:      false,

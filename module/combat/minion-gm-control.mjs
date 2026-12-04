@@ -10,6 +10,8 @@
 //  бросил ГМ — перехват сразу, бросил игрок — на карточке кнопка для ГМа.
 // ════════════════════════════════════════════════════════════════════════════
 
+import { ownershipReplacement } from "../helpers/ownership.mjs";
+
 const SYSTEM = "warhammer-dbc";
 export const GM_CONTROL_FLAG = "gmControl";
 const OWNER = 3, OBSERVER = 2;
@@ -56,10 +58,8 @@ export async function seizeMinion(actor, { combatId = globalThis.game?.combat?.i
 export async function releaseMinion(actor) {
   const data = actor?.getFlag?.(SYSTEM, GM_CONTROL_FLAG);
   if (!data) return false;
-  // Восстанавливаем целиком: ключи, которых раньше не было, удаляются (-=).
-  const restore = { ...(data.ownership ?? {}) };
-  for (const id of Object.keys(actor.ownership ?? {})) if (!(id in restore)) restore[`-=${id}`] = null;
-  await actor.update({ ownership: restore, [`flags.${SYSTEM}.-=${GM_CONTROL_FLAG}`]: null });
+  // Карта прав заменяется целиком: ключи, которых раньше не было, уходят.
+  await actor.update({ ownership: ownershipReplacement(data.ownership), [`flags.${SYSTEM}.-=${GM_CONTROL_FLAG}`]: null });
   return true;
 }
 

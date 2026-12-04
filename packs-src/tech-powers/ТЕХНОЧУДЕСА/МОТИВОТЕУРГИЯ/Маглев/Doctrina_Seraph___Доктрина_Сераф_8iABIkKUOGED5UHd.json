@@ -5,7 +5,7 @@
   "folder": "fvfKnxsWuCnMitLa",
   "system": {
     "description": "",
-    "notes": "Автоматизировано: цена ⚙/⚡, Процесс, Железо, тест активации (core-7 п.1–5). Эффект по тексту — не автоматизирован, решает ГМ (Разобрать, core-7 п.6).",
+    "notes": "Автоматизировано: цена ⚙/⚡, Процесс, Железо, тест активации; пока Доктрина и Маглев-чудо с Flyer/Hoverer в Процессах — Уклонение и Акробатика от I вместо A (если I выше). «Раз в Раунд 1⚡ — Уклонение без Реакции» и видимые крылья — за столом.",
     "discipline": "motivotheurgy",
     "subtype": "Маглев",
     "miracleType": "doctrine",
@@ -22,7 +22,7 @@
     "energyCost": 1,
     "sustainCost": 1,
     "sustainAction": "free",
-    "testSkill": "techUse",
+    "testSkill": "auto",
     "testMod": 0,
     "action": "free",
     "sustained": false,

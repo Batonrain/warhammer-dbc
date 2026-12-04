@@ -33,3 +33,58 @@ export function torturerThreshold(holder, extra = 0) {
     : (Number(holder?.system?.characteristics?.int?.total) || 20) - 20;
   return base + TORTURER_TEST_MOD + (Number(extra) || 0);
 }
+
+// ── Пыточные Инструменты (core стр. 261; справка «Инструменты» раздел 2) ──────
+// «Персонаж, имеющий Навык Interrogate, изученный хотя бы на +0, получает +20 на
+// тесты пыток и уменьшает урон от проваленного теста до 1d5–1». Poor.Q — «только
+// +10 и не уменьшает урон»; Good.Q — «+1d5 Успехов в случае Успеха пытки и штраф
+// –50 на тесты Deceive жертвы, если та пытается придумать ответ, которого не
+// знает»; Best.Q — как Good.Q, тест не дольше часа.
+
+/** Инструменты пытающего (флаг tortureTools, Interrogate не ниже +0) или null. */
+export function tortureToolsOf(actor, isActive = () => true) {
+  const rank = actor?.system?.skills?.interrogate?.rank ?? "untrained";
+  if (!rank || rank === "untrained") return null;
+  return [...(actor?.items ?? [])].find(i => i?.flags?.["warhammer-dbc"]?.tortureTools && isActive(i)) ?? null;
+}
+
+/** Что дают Инструменты: бонус к тесту, формула урона провала, доп. Успехи при успехе. */
+export function tortureToolsEffect(item) {
+  if (!item) return { bonus: 0, botch: "1d10", extraSuccesses: "" };
+  const q = item.system?.quality;
+  return {
+    bonus: q === "poor" ? 10 : 20,
+    botch: q === "poor" ? "1d10" : "1d5-1",
+    extraSuccesses: q === "good" || q === "best" ? "1d5" : ""
+  };
+}
+
+// ── Камера Депривации (core стр. 261; справка «Инструменты» раздел 2) ─────────
+// «В этот массивный высокотехнологичный саркофаг можно поместить существо
+// Размером до 1 … Существо в камере Беспомощно … Это устройство позволяет
+// пытать персонажей с Меткой Слаанеш или Темных Эльдар, несмотря на их
+// иммунитет к обычным пыткам. Пытка сенсорной депривацией занимает в 10 раз
+// больше времени, чем обычно, но неудачные тесты пыток не наносят урона, а
+// только зря тратят время.» Иммунитет Метки Слаанеш (и рас с той же
+// возможностью defence.tortureImmune) Камера снимает; Не Чувствует Боли —
+// мутация, книга её не называет — остаётся.
+
+export const CHAMBER_MAX_SIZE = 1;
+
+/** Камера Депривации пытающего (флаг deprivationChamber) или null. */
+export function deprivationChamberOf(actor, isActive = () => true) {
+  return [...(actor?.items ?? [])].find(i => i?.flags?.["warhammer-dbc"]?.deprivationChamber && isActive(i)) ?? null;
+}
+
+/** Помещается ли жертва в Камеру: Размер до 1. */
+export function fitsDeprivationChamber(size) {
+  return (Number(size) || 0) <= CHAMBER_MAX_SIZE;
+}
+
+/**
+ * Иммунна ли жертва к этой пытке. feelsNoPain — мутация, tortureImmune —
+ * Метка Слаанеш и похожие; Камера снимает только второе.
+ */
+export function tortureBlocked({ feelsNoPain = false, tortureImmune = false } = {}, { chamber = false } = {}) {
+  return !!feelsNoPain || (!!tortureImmune && !chamber);
+}

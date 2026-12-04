@@ -34,6 +34,8 @@ import { canSpendActionPoints, spendActionPoints } from "./action-economy.mjs";
 import { actorInfamyMax } from "../apps/infamy-points.mjs";
 import { KNOWN_RESOURCE_POOLS, RESOURCE_COST_PREFIX, resourceKeyOfCost, resourceAmountLabel } from "../rules/resource-pools.mjs";
 import { resourceCostGate, spendResource } from "../apps/resource-pools.mjs";
+import { inPariahVoid } from "../rules/null-zones.mjs";
+import { cruelSunBlocksFate } from "../rules/cruel-sun.mjs";
 
 /** label — пункт выпадающего списка в Конструкторе; genitive — для «N Очков <genitive>» на листе. */
 export const CAPABILITY_COST_POOLS = {
@@ -108,6 +110,14 @@ export function capabilityCostGate(actor, cost) {
     const have = Number(actor?.system?.actionPoints?.value) || 0;
     return { disabled: !ok, title: ok ? "" : `Не хватает: нужно ${capabilityCostLabel(cost)}, есть ${have}` };
   }
+  // Пустота Парии (rules/null-zones.mjs): «не могут использовать Очки Бесчестия
+  // или Очки Судьбы» — тот же запрет, что у apps/infamy-points.mjs, и для цены
+  // способности (597-r3). Боль Друкхари — не Судьба, её Пустота не гасит.
+  if ((cost.pool === "infamy" || cost.pool === "fate") && inPariahVoid(actor))
+    return { disabled: true, title: "В Пустоте Парии нельзя тратить Очки Бесчестия/Судьбы" };
+  // Жестокое Солнце (core стр. 243): верящие в Императора, видящие его, «не могут использовать Очки Судьбы».
+  if ((cost.pool === "infamy" || cost.pool === "fate") && cruelSunBlocksFate(actor))
+    return { disabled: true, title: "Под Жестоким Солнцем нельзя тратить Очки Судьбы" };
   const have = capabilityPoolValue(actor);
   const ok = have >= amount;
   return {

@@ -79,8 +79,12 @@ export function applyOverwatchShot(rofMode, shotsRemaining) {
  * авточувства для определения расстояний» здесь не гейтится — в системе нет
  * проверяемого флага «авточувства подключены», честная заглушка этой
  * половины условия.
+ *
+ * weaponArc — сектор, который даёт оружие Караула: Широкоугловой Прицел «сектор обстрела в Карауле
+ * увеличивается до 180°» (мод, core стр. 171; effects.overwatchArc). Больший из потолков; Потеря глаза
+ * режет и его.
  */
-export function overwatchMaxArc(hasScanningAdvance, hasLostEye = false) {
-  const base = hasScanningAdvance ? OVERWATCH_SCANNING_ADVANCE_MAX_ARC : OVERWATCH_DEFAULT_MAX_ARC;
+export function overwatchMaxArc(hasScanningAdvance, hasLostEye = false, weaponArc = 0) {
+  const base = Math.max(hasScanningAdvance ? OVERWATCH_SCANNING_ADVANCE_MAX_ARC : OVERWATCH_DEFAULT_MAX_ARC, Number(weaponArc) || 0);
   return hasLostEye ? Math.min(base, OVERWATCH_LOST_EYE_MAX_ARC) : base;
 }

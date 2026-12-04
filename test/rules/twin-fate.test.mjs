@@ -26,6 +26,6 @@ describe("Двойная Судьба", () => {
 describe("стыковка: исходный бросок Двойной Судьбы не переходит в контекст карточки (приёмка #597)", () => {
   it("attack.mjs выкидывает twinFate из storedOpts, как forcedRoll и updateMessageId", () => {
     const src = fs.readFileSync(new URL("../../module/combat/attack.mjs", import.meta.url), "utf8");
-    expect(src).toMatch(/const \{ forcedRoll, updateMessageId, \.\.\.storedOptsBase \} = opts;\s+delete storedOptsBase\.twinFate;/);
+    expect(src).toMatch(/const \{ forcedRoll, updateMessageId, (?:\w+, )*\.\.\.storedOptsBase \} = opts;\s+delete storedOptsBase\.twinFate;/);
   });
 });

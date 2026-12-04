@@ -79,6 +79,17 @@
                      value="{{r.infamyRaw}}" placeholder="—" title="сейчас Inf {{r.infNow}}"/>
             </td>
           </tr>
+          {{#if r.minion}}
+          {{!-- Превосходящий Миньон (core-12 п.7.3): треть опыта Хозяина --}}
+          <tr class="wh-sr-minion-row">
+            <td class="wh-sr-name wh-sr-minion-name">↳ Миньон <b>{{r.minion.name}}</b><span class="wh-sr-dim"> · сейчас {{r.minion.xpNow}} xp</span></td>
+            <td colspan="{{r.cells.length}}">
+              <label title="Книга: Превосходящий Миньон получает треть опыта Хозяина (округление вниз)"><input type="checkbox" class="wh-sr-minion" data-actor="{{r.id}}" {{#if r.minion.on}}checked{{/if}}/> ⅓ опыта Хозяина</label>
+            </td>
+            <td class="wh-sr-xp"><b>+{{r.minion.share}}</b></td>
+            <td colspan="2" class="wh-sr-dim">Порчу и Бесчестие Миньону — отдельно</td>
+          </tr>
+          {{/if}}
           {{/each}}
         </tbody>
       </table>

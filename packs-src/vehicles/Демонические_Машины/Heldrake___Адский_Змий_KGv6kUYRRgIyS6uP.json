@@ -554,7 +554,7 @@
         "corEffects": [],
         "weaponClass": "heavy",
         "weaponType": "flame",
-        "range": 50,
+        "range": 100,
         "balance": 0,
         "grips": "",
         "profileLabel": "",

@@ -175,7 +175,7 @@ export async function endFleetingPossession(actor, weapon) {
     "system.weaponProps": pre.props ?? weapon.system.weaponProps,
     "system.damage": pre.damage ?? weapon.system.damage,
     "system.penetration": pre.pen ?? weapon.system.penetration,
-    "system.daemonWeapon.bound": false, "system.daemonWeapon.demonName": "", "system.daemonWeapon.demonWb": 0,
+    "system.daemonWeapon.bound": false, "system.daemonWeapon.demonName": "", "system.daemonWeapon.demonWb": 0, "system.daemonWeapon.demonW": 0,
     "system.daemonWeapon.demonInf": 0, "system.daemonWeapon.subdued": false,
     [`flags.${NS}.-=${FLEETING_FLAG}`]: null
   });
@@ -295,7 +295,7 @@ async function fleetingIntoWeapon(actor) {
   const turns = Math.max(1, ch(actor, "wp"));
   await w.update({
     "system.weaponProps": next, "system.damage": addFlatDamage(damage, wb), "system.penetration": pen + wb,
-    "system.daemonWeapon.bound": true, "system.daemonWeapon.demonName": seal.name, "system.daemonWeapon.demonWb": wb,
+    "system.daemonWeapon.bound": true, "system.daemonWeapon.demonName": seal.name, "system.daemonWeapon.demonWb": wb, "system.daemonWeapon.demonW": Number(seal.wp) || 0,
     "system.daemonWeapon.demonInf": Number(seal.inf) || 0, "system.daemonWeapon.subdued": true,
     [`flags.${NS}.${FLEETING_FLAG}`]: { sealId: seal.id, ownerUuid: actor.uuid, turns, pre: { props, damage, pen } }
   });

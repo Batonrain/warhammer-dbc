@@ -327,7 +327,7 @@ describe("Туманоходец: запреты, цель отсчёта, За�
     expect(await declareTalentMove(hunter, "mistwalker", "mist")).toBe(true);
   });
 
-  it("выход из Захвата: Состояние и флаги Борьбы сняты с обоих, карточка называет путы вручную", async () => {
+  it("выход из Захвата: Состояние и флаги Борьбы сняты с обоих, без пут строки про путы нет (снятие пут — test/combat/mistwalker-snare.test.mjs)", async () => {
     const hunter = makeActor([DOCS.walker()]);
     const partner = makeActor([], { name: "Захватчик", uuid: "Actor.grab" });
     addToken(hunter, 0, 0);
@@ -343,7 +343,7 @@ describe("Туманоходец: запреты, цель отсчёта, За�
     expect(hunter.flags[NS]["-=grapplePartnerUuid"]).toBeNull();
     const card = captured.chat.at(-1).content;
     expect(card).toContain("Вышел из Захвата");
-    expect(card).toContain("Путы");
+    expect(card).not.toContain("снимите вручную");
     globalThis.fromUuidSync = () => null;
   });
 

@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Рубин с частичкой сущности Герольда Кхорна в бронзовой оправе.",
-    "notes": "Не смоделировано: даёт возможность использовать предмет как источник огня для Пиромантии — доступ к возможности, не бонус к тесту.",
+    "notes": "Включите Искру (тумблер), чтобы манифестировать Пиромантию из неё: Flame силы становится Flame (2d10), по псайкеру — Flame (3d10); за каждое применение — 1 непоглощаемый E в голову (Good — тест Cor+10 избегает, Best — без урона), всё на карточке манифестации само. Poor: при Феномене — строка о Прорыве «Тёмный Призыв» (Кровопускателя ставит ГМ).",
     "quantity": 1,
     "weight": 0.5,
     "availability": 3,
@@ -28,7 +28,8 @@
     "itemSize": "",
     "bonuses": [],
     "linkedWeapon": "",
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Мистическое» стр. 243)"
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Мистическое» стр. 243)",
+    "activatable": true
   },
   "folder": "gx4qw4kEbnenugoI",
   "_id": "3cht2WTBwpiEEBRy",
@@ -38,7 +39,11 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "sparkOfHatred": true
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

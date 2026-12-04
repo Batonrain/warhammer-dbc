@@ -19,6 +19,7 @@ import { hasRubricOfAhriman }          from "../../rules/rubric-sorcerer.mjs";
 import { rollChoiceTest }              from "../../combat/rubric-sorcerer.mjs";
 import { esc } from "../../helpers/utils.mjs";
 import { postTestCard } from "../../helpers/test-card.mjs";
+import { pureReplaceTarget } from "../../rules/corruption-thresholds.mjs";
 
 /**
  * Все записи таблицы, достижимые набором бросков ± Inf.b (или без сдвига,
@@ -62,7 +63,14 @@ export function mutationPool(type, god, roll1, roll2, infB, failed, freeChoice =
  * Провал закрывает и диапазон сдвига, и второй бросок Неделимых — тогда
  * достижима только запись под самим броском.
  */
-export async function rollMutationOrGift(actor) {
+/**
+ * @param {object} [opts]
+ * @param {boolean} [opts.failed]  Порча «от Провала» (Чудесное Спасение, гнев Богов, Чистые —
+ *   core-10 п.5–6): галочка в окне стоит заранее.
+ * @param {boolean} [opts.replaceOld]  Чистые (стр. 439): «новая мутация заменяет старую» —
+ *   прежняя собственная мутация удаляется после выдачи новой; несколько — решает Мастер.
+ */
+export async function rollMutationOrGift(actor, { failed: failedPreset = false, replaceOld = false } = {}) {
   // «Не получает физических мутаций» (Серый Человек, wdbc-gzuf) — таблица
   // «Общие мутации» недоступна, только Дары Богов. Второй бросок Неделимого
   // тоже не нужен: mutationPool() читает roll2 только для type:"mutation".
@@ -107,7 +115,7 @@ export async function rollMutationOrGift(actor) {
       <div class="atk-dlg-row"><label>Бросок:</label><span><b>${rollsLabel}</b></span></div>
       <div class="atk-dlg-row">
         <label title="Мутация от Порчи за Провал не даёт ни сдвига ±Inf.b (${infB}), ни второго броска Неделимым — достижима только запись под самим броском">От Порчи за Провал:</label>
-        <input type="checkbox" id="mg-fail"/>
+        <input type="checkbox" id="mg-fail" ${failedPreset ? "checked" : ""}/>
       </div>
       ${rubric ? `<div class="atk-dlg-row" id="mg-rubric-row"><label title="Рубрика Аримана: если мутация не нравится, пройти тест W−30 и выбрать любую из всей таблицы">Рубрика Аримана:</label>
         <button type="button" id="mg-rubric-test">Тест W−30 — выбрать мутацию</button></div>` : ""}
@@ -129,13 +137,24 @@ export async function rollMutationOrGift(actor) {
         const data  = foundry.utils.deepClone(await mutationItemData(name, type === "gift" ? god : ""));
         delete data.folder; delete data.folderParent; delete data._id;
         const [item] = await actor.createEmbeddedDocuments("Item", [data]);
+        // Чистые (стр. 439): мутация у них одна — новая заменяет прежнюю.
+        const replaceLines = [];
+        if (replaceOld && item && type === "mutation") {
+          const { replace, ambiguous } = pureReplaceTarget(actor.items, item.id);
+          if (replace) {
+            await actor.deleteEmbeddedDocuments("Item", [replace.id]);
+            replaceLines.push(`<div class="roll-threshold">Мутация у Чистого одна: заменила «${esc(replace.name)}».</div>`);
+          } else if (ambiguous) {
+            replaceLines.push(`<div class="roll-threshold"><span class="roll-warning">У персонажа несколько мутаций — какую убрать, решает Мастер.</span></div>`);
+          }
+        }
         // Выдача по таблице: Порога нет, но бросок есть — карточка собирается
         // и публикуется общим helpers/test-card.mjs (wdbc-kuun). Своя сборка
         // не проходила через applyRollMode и не давала звука кубика — теперь
         // карточка мутации ведёт себя как любой другой бросок системы.
         postTestCard(actor, {
           title: type === "gift" ? `Дар ${GOD_GIFTS[god]?.label || god}` : "Мутация",
-          lines: [`<div class="roll-statline"><span class="roll-stat"><label>Бросок</label><b>${rollsLabel}</b></span></div>`],
+          lines: [`<div class="roll-statline"><span class="roll-stat"><label>Бросок</label><b>${rollsLabel}</b></span></div>`, ...replaceLines],
           outcome: `<b>${esc(name)}</b>`
         }, { rolls: [roll1, ...(roll2 && (!failed || rubric) ? [roll2] : [])] });
         // Субмутация бросается сразу за мутацией — она часть той же выдачи

@@ -119,7 +119,7 @@ export function _tarotSlots(spreadKey) {
 export function _newDefile() {
   return {
     weaponUuid: "", god: "undivided", demonName: "",
-    demonFormula: "lesser", demonWb: 4, demonInf: 8, binding: 3,
+    demonFormula: "lesser", demonWb: 4, demonW: 0, demonInf: 8, binding: 3,
     resonance: {}, ironwork: 0, gmMod: 0,
     ritualistId: "", skillValue: "",   // ритуалист со сцены + его Навык (FL Демоны/Варп/Ересь)
     trueNameKnown: false, demonWilling: false, sacrificedAssist: 0
@@ -614,6 +614,7 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
       godMeta,
       formulas: DEMON_INF_FORMULAS.map(f => ({ ...f, selected: f.key === D.demonFormula })),
       demonName: D.demonName, demonWb: D.demonWb, demonInf: D.demonInf, binding: D.binding,
+      demonW: Number(D.demonW) || "", demonWFallback: 10 * (Number(D.demonWb) || 1),
       ironwork: D.ironwork, gmMod: D.gmMod,
       actors: actors.map(a => ({ id: a.id, name: a.name, selected: a.id === D.ritualistId })),
       hasActor: !!actor, noActors: actors.length === 0,
@@ -639,7 +640,7 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     // подставляет случайного актора.
     const ritualist = item?.actor ?? null;
     const ruleMods = ritualist
-      ? collectTestMods(ritualist, { kind: "skill", char: "wp" })
+      ? collectTestMods(ritualist, { kind: "skill", char: "wp", ritual: true })
       : { total: 0, parts: [] };
     const threshold = data.threshold + ruleMods.total;
     const roll = await new Roll("1d100").evaluate();
@@ -693,7 +694,7 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     const binding = defileBinding(D.binding, last?.dos);
 
     const done = await bindDemonIntoWeapon(item, { god: D.god || "undivided", demonName: D.demonName || "",
-      demonWb: wb, demonInf: Number(D.demonInf) || 0, binding, subdued: !!D.demonWilling });
+      demonWb: wb, demonW: Math.max(0, Number(D.demonW) || 0), demonInf: Number(D.demonInf) || 0, binding, subdued: !!D.demonWilling });
     if (!done) return;
     this._defileLastSuccess = null;
     this.render(false);
@@ -884,6 +885,7 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
       });
       el.querySelector("[name=defDemonName]")?.addEventListener("change", e => { D.demonName = e.target.value; });
       el.querySelector("[name=defWb]")?.addEventListener("change", e => { D.demonWb = Math.max(1, num(e.target.value, 1)); rr(); });
+      el.querySelector("[name=defW]")?.addEventListener("change", e => { D.demonW = Math.max(0, num(e.target.value)); rr(); });
       el.querySelector("[name=defInf]")?.addEventListener("change", e => { D.demonInf = Math.max(0, num(e.target.value)); rr(); });
       el.querySelector("[name=defBinding]")?.addEventListener("change", e => { D.binding = Math.max(0, num(e.target.value)); rr(); });
       el.querySelector("[name=defRitualist]")?.addEventListener("change", e => { D.ritualistId = e.target.value; D.skillValue = ""; rr(); });

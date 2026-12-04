@@ -222,3 +222,14 @@ describe("Сопротивление и Декаданс: +10 через рее�
     expect(collectTestMods(a, { kind: "skill", char: "wp", fearTest: true }).total).toBe(0);
   });
 });
+
+// Геносемя Имперских Кулаков: «Бископея — +5 Ран» (мелкий остаток 29.11) — тем же каналом поправок.
+describe("Бископея: максимум Ран", () => {
+  it("легион VII — +5 к максимуму; другой легион — нет", () => {
+    const fist = characterWith({ system: { race: "astartes", geneSeed: { legion: "VII" }, wounds: { max: 20, value: 20 }, ...setChars(4, 3) } });
+    expect(fist.system.wounds.effectiveMax).toBe(25);
+    expect(fist.system.wounds.maxMods.some(m => /Бископея/.test(m.label) && m.value === 5)).toBe(true);
+    const other = characterWith({ system: { race: "astartes", geneSeed: { legion: "IV" }, wounds: { max: 20, value: 20 }, ...setChars(4, 3) } });
+    expect(other.system.wounds.maxMods?.some(m => /Бископея/.test(m.label)) ?? false).toBe(false);
+  });
+});

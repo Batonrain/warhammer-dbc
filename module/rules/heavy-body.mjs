@@ -73,7 +73,7 @@ export function heavyBodyMoveBan(actor, what) {
   const body = heavyBodyOf(actor);
   if (!body) return "";
   if (what === "run" && !heavyBodyLimitsRun(actor)) return "";
-  return `${body.label}: ${what === "run" ? "Бег" : "Прыжки"} невозможн${what === "run" ? "ен" : "ы"}.`;
+  return `${body.label}: ${what === "run" ? "Бег" : "Прыжки"} ${what === "run" ? "невозможен" : "невозможны"}.`;
 }
 
 /** Причина запрета надеть этот предмет брони или "" — можно. */
@@ -82,4 +82,19 @@ export function heavyBodyArmourBan(actor, item) {
   if (item.flags?.["warhammer-dbc"]?.[ARSENAL_FLAG] ?? item.getFlag?.("warhammer-dbc", ARSENAL_FLAG)) return "";
   const body = heavyBodyOf(actor);
   return body?.noArmour ? `${body.label}: броню носить нельзя — Облитератор формирует её из собственного тела.` : "";
+}
+
+/**
+ * Тело Из Плотеметалла (стр. 127, 596-r1): «Не способен … использовать обычное
+ * оружие и инструменты — формирует их из собственного тела». Взять в руки можно
+ * только ассимилированное Живым Арсеналом и встроенное (естественное) оружие.
+ * @returns {string} причина запрета или ""
+ */
+export function heavyBodyGearBan(actor, item) {
+  if (item?.type !== "weapon" && item?.type !== "tool") return "";
+  const f = k => item.flags?.["warhammer-dbc"]?.[k] ?? item.getFlag?.("warhammer-dbc", k);
+  if (f(ARSENAL_FLAG) || f("integralAttack")) return "";
+  const body = heavyBodyOf(actor);
+  if (!body?.noArmour) return "";
+  return `${body.label}: обычное ${item.type === "tool" ? "снаряжение-инструмент" : "оружие"} не берёт — только ассимилированное Живым Арсеналом.`;
 }

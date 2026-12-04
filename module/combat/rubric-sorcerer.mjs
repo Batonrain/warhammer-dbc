@@ -21,6 +21,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { hasRuleFlag } from "../rules/flags.mjs";
+import { regenerableAmount } from "../rules/unregenerable.mjs";
 import {
   REBORN_TEST_MOD, GOLEM_FLAG, GOLEM_LOYALTY, GOLEM_PROFILE_NAME, GOLEM_POSSESSION_HOURS, GOLEM_SOULS,
   SHIELD_FLAG, ECHO_USAGE_FLAG, ECHO_PENDING_FLAG, STUPOR_FLAG,
@@ -28,7 +29,7 @@ import {
   hasRubricOfAhriman, hasGolemMaster, hasInfernalShells, hasPsychicEcho, hasSekhmet,
   hasRebornInDust, pickMilderPeril, choiceThreshold, isGolem, golemMasterUuid, golemsOf, soulsFree, fallenGolems,
   nexusFreeGolems, nexusSlotsLeft, golemSlot, sekhmetStats, armourAblative, armourWithoutAblative,
-  regenerationRating, regenerationSource, regenerationHeal, regenerationTestBonus, PROJECTOR_REGEN_FLAG, isWounded, possessionThreshold, warpLoreTotal, isOrdinaryBolt,
+  regenerationRating, regenerationSource, regenerationIntWpChar, regenerationHeal, regenerationTestBonus, PROJECTOR_REGEN_FLAG, isWounded, possessionThreshold, warpLoreTotal, isOrdinaryBolt,
   shellsBatch, golemDestroyed
 } from "../rules/rubric-sorcerer.mjs";
 import { getPeril } from "../constants/psyker-tables.mjs";
@@ -442,7 +443,9 @@ async function healByRegeneration(actor, amount) {
   const w = actor.system?.wounds ?? {};
   const max = Number(w.effectiveMax ?? w.max) || 0;
   const missing = Math.max(0, max - (Number(w.value) || 0)) + (Number(w.critical) || 0);
-  const applied = Math.min(Math.max(0, amount), missing);
+  // Дар Одержимого: урон Sanctified-оружия не регенерирует (rules/unregenerable.mjs).
+  const can = regenerableAmount(actor, Math.max(0, amount), regenerationSource(actor).test === "cor");
+  const applied = Math.min(can, missing);
   if (applied > 0) await actor.update(computeWoundHealing(actor.system, applied));
   return applied;
 }
@@ -474,7 +477,12 @@ export async function regenerationTurnStart(actor) {
   return { echo: false };
 }
 
-const regenTestLabel = actor => (regenerationSource(actor).test === "cor" ? "Cor+0" : "T+0");
+const regenTestLabel = actor => {
+  const test = regenerationSource(actor).test;
+  if (test === "cor") return "Cor+0";
+  if (test === "intwp") return `${regenerationIntWpChar(actor) === "wp" ? "W" : "I"}+0`;
+  return "T+0";
+};
 
 /** Кнопка карточки Регенерации: тест T+0 или автоуспех ценой всех действий Хода. */
 export async function rollRegeneration(actor, { auto = false } = {}) {
@@ -494,11 +502,14 @@ export async function rollRegeneration(actor, { auto = false } = {}) {
     return true;
   }
   // Дар Одержимого «Регенерация»: тест Cor+0 (значение Порчи) вместо T+0 (rules/rubric-sorcerer.mjs::regenerationSource).
-  const byCor = regenerationSource(actor).test === "cor";
-  const t = byCor ? (Number(actor.system?.corruption?.value) || 0) : (Number(actor.system?.characteristics?.t?.total) || 0);
-  const mods = byCor ? { total: 0, parts: [] } : collectTestMods(actor, { kind: "skill", char: "t" });
+  const srcTest = regenerationSource(actor).test;
+  const byCor = srcTest === "cor";
+  // Когитор Стадии 4 (core-13 п.10): I или W вместо T — большая из двух.
+  const testChar = srcTest === "intwp" ? regenerationIntWpChar(actor) : "t";
+  const t = byCor ? (Number(actor.system?.corruption?.value) || 0) : (Number(actor.system?.characteristics?.[testChar]?.total) || 0);
+  const mods = byCor ? { total: 0, parts: [] } : collectTestMods(actor, { kind: "skill", char: testChar });
   // Особые источники (task-4ae5): +2×PR психосилы Regeneration, бонус/автоуспех Целительного Прожектора.
-  const extra = byCor ? { mod: 0, auto: false, parts: [], projector: false } : regenerationTestBonus(actor);
+  const extra = (byCor || testChar !== "t") ? { mod: 0, auto: false, parts: [], projector: false } : regenerationTestBonus(actor);
   const threshold = t + mods.total + extra.mod;
   const { rv, rolls } = await rollD100WithReroll(null);
   const { success, deg } = testOutcome(rv, threshold, { autoSuccess: extra.auto });
@@ -507,7 +518,7 @@ export async function rollRegeneration(actor, { auto = false } = {}) {
   const applied = success ? await healByRegeneration(actor, regenerationHeal(rating)) : 0;
   await postTestCard(actor, {
     icon: ICON(), title: `Регенерация — ${esc(actor.name)}`,
-    threshold: rollStatLine({ label: byCor ? "Cor+0" : "T+0", base: t, parts: [...mods.parts, ...extra.parts].map(esc), threshold, rv }),
+    threshold: rollStatLine({ label: regenTestLabel(actor), base: t, parts: [...mods.parts, ...extra.parts].map(esc), threshold, rv }),
     outcome: outcomeHtml(success, success ? `Успех (${deg}) — восстановлено ${applied} Ран` : "Провал — Раны не восстановились"),
     // Провал теста T Регенерации → Успех за очко пула (Культивация Мейстера,
     // Sahara 586-fe9d). Вариант Cor+0 Дара Одержимого — не «тест T», кнопки нет.

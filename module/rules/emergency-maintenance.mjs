@@ -23,6 +23,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { AP_LOCATIONS } from "../constants/effect-keys.mjs";
+import { unjamPatch } from "./rogue-talents.mjs";
 
 /** Полное действие — 2 ОД (тот же счёт, что у Загонщика, combat/action-economy.mjs). */
 export const EMERGENCY_MAINTENANCE_AP = 2;
@@ -73,7 +74,7 @@ export function emergencyRepairPatch(actor, candidate) {
     case "corrosion":
       return { target: "actor", update: { [`system.armorCorrosion.${candidate.loc}`]: 0 } };
     case "jam":
-      return { target: "item", itemId: candidate.itemId, update: { "system.jammed": false, "system.jamLockedRound": 0 } };
+      return { target: "item", itemId: candidate.itemId, update: unjamPatch(actor?.items?.get?.(candidate.itemId) ?? [...(actor?.items ?? [])].find(i => i.id === candidate.itemId)) };
     case "destroyed":
       return { target: "item", itemId: candidate.itemId, update: { "system.destroyed": false } };
     case "shield": {

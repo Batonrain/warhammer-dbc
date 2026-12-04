@@ -21,18 +21,28 @@ import { SECONDS_PER_ROUND } from "./condition-duration.mjs";
 export const BREEZE_CAPABILITY = "mutation.breeze";
 /** Burning Body / Пылающее Тело (wdbc-1rno.16): «иммунитет к экстремальным температурам». */
 export const BURNING_BODY_CAPABILITY = "mutation.burningBody";
+/** Иммунитет только к экстремальному холоду (Холодная Кровь, стр. 351). */
+export const COLD_IMMUNE_CAPABILITY = "env.coldImmune";
+/** Иммунитет к экстремальному холоду и жаре (Клеточный Контроль, стр. 332). */
+export const TEMPERATURE_IMMUNE_CAPABILITY = "env.temperatureImmune";
 
 /** Частота теста (constants/environment.mjs::tempEffect().freq) → секунды кулдауна. */
 const FREQ_SECONDS = {
   "каждый Ход":      SECONDS_PER_ROUND,
   "каждую минуту":   60,
   "раз в 5 минут":   5 * 60,
+  "раз в 15 минут":  15 * 60,
   "раз в 30 минут":  30 * 60,
   "каждый час":      3600,
   "раз в 2 часа":    2 * 3600,
   "раз в 4 часа":    4 * 3600,
-  "раз в 8 часов":   8 * 3600
+  "раз в 8 часов":   8 * 3600,
+  "раз в 12 часов":  12 * 3600,
+  "раз в сутки":     24 * 3600
 };
+
+/** Частоты на выбор ГМу (Холод, Удушье — core-11): подписи в том же виде, что у Жары. */
+export const HAZARD_FREQ_OPTIONS = Object.keys(FREQ_SECONDS);
 
 /** null — неизвестная строка частоты (защита от рассинхрона с environment.mjs). */
 export function tempHazardIntervalSeconds(freq) {

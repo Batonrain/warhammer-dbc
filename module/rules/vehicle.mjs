@@ -17,7 +17,7 @@
  * @param {object[]} items  предметы актора (this.items)
  * @param {object}   system system актора (мутируется)
  */
-export function prepareVehicleDerived(items, system, { spdBonus = 0 } = {}) {
+export function prepareVehicleDerived(items, system, { spdBonus = 0, gravStopped = false } = {}) {
   const ch      = system.chassis || (system.chassis = {});
   const type    = ch.type || "tracked";
 
@@ -129,6 +129,7 @@ export function prepareVehicleDerived(items, system, { spdBonus = 0 } = {}) {
   // spdBonus — «Педаль в Пол» водителя (rules/pedal-to-metal.mjs), передаёт documents/actor.mjs.
   let effSpd    = Math.max(0, baseSpd + tf.spdMod - spdDmg + (Number(spdBonus) || 0));
   if (tf.noMove) effSpd = 0;   // Неподвижная
+  if (gravStopped) effSpd = 0; // Grav (стр. 167): SPD 0 на 1 Раунд (rules/grav-vehicle.mjs)
 
   const CHASSIS_BONUS = { wheeled: 10, tracked: 0, walker: 0, skimmer: 10, plane: 0 };
   const manoeuvreDmg  = Math.max(0, Number(ch.manoeuvreDamage) || 0);

@@ -164,14 +164,15 @@ export async function resolveGrenadeMeleeFumble(actor, item) {
  * поэтому не смоделирован отдельной кнопкой/состоянием — только упомянут в
  * карточке, ГМ решает на словах.
  */
-export async function resolveFlailMeleeFumble(actor, item, { noStrengthBonus = false } = {}) {
+export async function resolveFlailMeleeFumble(actor, item, { noStrengthBonus = false, location = "", note = "" } = {}) {
   if (!actor || !item) return;
   const wp = aggregateAuto(resolveWeaponProps(item));
   const sb = Number(actor.system?.characteristics?.s?.bonus) || 0;
   const sbEff = noStrengthBonus ? 0 : meleeStrengthBonus({ sb, wp });
 
-  const locRoll = await new Roll("1d100").evaluate();
-  const { label: hitLoc } = hitLocation({ rv: locRoll.total, hit: true });
+  // Штормовое Поле (мод, core стр. 207): «попадание в руку, которой его держат» — место задано.
+  const locRoll = location ? null : await new Roll("1d100").evaluate();
+  const hitLoc = location || hitLocation({ rv: locRoll.total, hit: true }).label;
 
   const dmgFormula = damageFormulaFor({
     damage: item.system.damage, flatBonus: sbEff, chars: actor.system.characteristics,
@@ -207,12 +208,13 @@ export async function resolveFlailMeleeFumble(actor, item, { noStrengthBonus = f
     icon: rollIcon("sword", "#e08a3a"),
     title: `${actorName} — Критический Промах: ${weaponName} бьёт по себе!`,
     lines: [
-      `<div class="roll-threshold" style="color:#ffb86b;">⚠️ Оружие соскальзывает и попадает по владельцу в случайную часть тела (Типы Рукопашного Оружия).</div>`,
-      noStrengthBonus
+      note ? `<div class="roll-threshold" style="color:#ffb86b;">⚠️ ${note}</div>`
+        : `<div class="roll-threshold" style="color:#ffb86b;">⚠️ Оружие соскальзывает и попадает по владельцу в случайную часть тела (Типы Рукопашного Оружия).</div>`,
+      noStrengthBonus && !note
         ? `<div class="roll-threshold">Без бонуса Силы к урону; кнут обвивает владельца — попадание получает Snare (0).</div>`
         : "",
       `<div class="roll-threshold">Место попадания: <b>${hitLoc}</b></div>`
     ].filter(Boolean),
     sections: [`<div class="roll-apply-dmg-section">${dmgBtn}</div>`]
-  }, { rolls: [locRoll, dmgRoll] });
+  }, { rolls: [locRoll, dmgRoll].filter(Boolean) });
 }

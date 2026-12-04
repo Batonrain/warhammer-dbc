@@ -68,7 +68,20 @@
             {{#if cond.removable}}<button type="button" class="condition-remove-btn" data-condition="{{cond.key}}" title="Снять состояние">✕</button>{{/if}} </div> {{/each}}
         </div> {{else}}
         <div class="conditions-empty">Нет активных состояний</div> {{/if}}
-      </div> </div>
+      </div>
+      {{!-- Последствия критов (core-14): штрафы к тестам и сроки; ✕ — ГМ --}}
+      {{#if critPenaltyRows.length}}
+      <div class="effects-subsection crit-penalties-panel" data-collapse-key="body-crit-penalties"> <div class="panel-title conditions-panel-title" data-action="panelCollapse">ПОСЛЕДСТВИЯ КРИТОВ</div>
+        <div class="crit-penalties-list">
+          {{#each critPenaltyRows as |p|}}
+          <div class="crit-penalty-row"> <span class="crit-penalty-label">{{p.label}}</span> <span class="crit-penalty-term">{{p.duration}}</span>
+            {{#if @root.isGM}}<button type="button" class="crit-penalty-remove" data-crit-id="{{p.id}}" title="Снять штраф">✕</button>{{/if}} </div>
+          {{/each}}
+        </div>
+        <div class="crit-penalties-hint">Р. и Ход. — свои Ходы носителя в бою; часы — по игровому времени. Конец боя снимает сроки в Ходах.</div>
+      </div>
+      {{/if}}
+      </div>
 
     </div>
   </div>

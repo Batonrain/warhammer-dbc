@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Реликварий из останков сломленного к Хаосу Кардинала.",
-    "notes": "Не смоделировано целиком: −20 — штраф ДРУГИМ существам по условию (вера в Императора, в поле зрения), не владельцу.",
+    "notes": "Кнопка «зажечь» (Порча 60+, полное действие, 1 Очко Бесчестия) — до конца боя или сцены. Пока горит, все Лоялисты на сцене (верящие в Императора; поле зрения не проверяется): −20 к тестам Морали (Страх, Шок, Паника, Подавление, сопротивление Запугиванию), не могут тратить Очки Судьбы, их оружие теряет Sanctified. Чудеса Веры и прочие «свойства веры» — за столом.",
     "quantity": 1,
     "weight": 5,
     "availability": 5,
@@ -38,7 +38,29 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "cruelSun": true,
+      "mechanics": [
+        {
+          "id": "cruelSunGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "cruelSunLight01",
+              "kind": "script",
+              "label": "Жестокое Солнце: зажечь (полное действие, Очко Бесчестия)",
+              "code": "if (item.flags[\"warhammer-dbc\"]?.activated) return \"Жестокое Солнце уже горит.\";\nconst no =cruelSunActivationBlock(actor); if (no) return no;\nif (!(await spendActionPoints(actor, 2, { physical: false }))) return \"Жестокое Солнце: нужно полное действие.\";\nreturn await activateItemUntil(item, { label: \"Жестокое Солнце\", text: \"До конца боя или сцены: верящие в Императора на сцене −20 к Морали, не тратят Очки Судьбы, их оружие теряет Sanctified.\" });",
+              "capabilityCostPool": "infamy",
+              "capabilityCostAmount": 1,
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

@@ -464,7 +464,9 @@ function ownedOrBranches(groups, known, actorItems) {
 const GRANT_ON_SYNC = new Set([
   "Ls4Km6wHuHZxMj7y", "aJcqy9xLgUuSH5Lu", "uIm9hBaXlD6ZfkTq", "qFtyF6dpYVhSMHx9", "JqXOBi9OfTh110r5", // Эмпат
   "5jsWGZmxWsUJf8WZ",                                                                                 // Эмоциональный Взрыв
-  "W90bAwjpOOuU8nPd"                                                                                  // Материальное Крушение
+  "W90bAwjpOOuU8nPd",                                                                                 // Материальное Крушение
+  // Встроенные атаки Клыков, Сердца, Жилета: копии старше записи остались бы без оружия. Пара того же имени на листе — выдачи нет.
+  "ia08fv72FjBT3Z", "bskBlast0000001", "demoVestAtk0001"
 ]);
 
 /**
@@ -476,11 +478,15 @@ const GRANT_ON_SYNC = new Set([
  * syncGrantedEquipment создаёт недостающее независимо от mechanicsApplied.
  * Таланты/Черты/постоянные записи не трогаются: им выдача и пересборка нужны.
  */
-function waiveNewOneShots(upd, item, entry, packVal) {
+export function waiveNewOneShots(upd, item, entry, packVal) {
   const known = new Set([...mechLeaves(entry.actorVal), ...mechLeaves(entry.baseVal)].map(e => e.id));
-  const held = new Set([...(item?.parent?.items ?? [])].flatMap(i => nameHalves(i?.name)));
+  const others = [...(item?.parent?.items ?? [])].filter(i => i !== item && (i?.id ?? null) !== (item?.id ?? undefined));
+  const heldAll = new Set(others.flatMap(i => nameHalves(i?.name)));
+  const heldWeapons = new Set(others.filter(i => i?.type === "weapon").flatMap(i => nameHalves(i?.name)));
+  // Встроенная атака — оружие: одноимённое снаряжение (сам предмет и его двойник) её не заменяет.
+  const held = e => e.kind === "integralAttack" ? heldWeapons : heldAll;
   const fresh = mechLeaves(packVal).filter(e => ONE_SHOT_MECH_KINDS.has(e.kind) && !known.has(e.id)
-    && !(GRANT_ON_SYNC.has(e.id) && !nameHalves(e.equipSourceName).some(h => held.has(h))));
+    && !(GRANT_ON_SYNC.has(e.id) && !nameHalves(e.equipSourceName).some(h => held(e).has(h))));
   const picked = item ? ownedOrBranches(packVal, known, item.parent?.items) : [];
   if ((!fresh.length && !picked.length) || !item) return;
   const flag = item.getFlag?.(FLAG, "mechanicsApplied");

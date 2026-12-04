@@ -26,6 +26,7 @@ import { esc } from "../helpers/utils.mjs";
 import { critPillsHtml, applyCritEffectPill } from "./crit-effect-parser.mjs";
 import { charDamageButtonHtml } from "./char-damage-button.mjs";
 import { cappedCorruptionGain } from "../rules/ritual-consequences.mjs";
+import { corruptionSaturated } from "../rules/corruption-thresholds.mjs";
 
 const NS = "warhammer-dbc";
 export const NO_MANIFEST_FLAG = "noManifestUntil";
@@ -54,7 +55,8 @@ const FX = {
  * Природа Дара «Демонический»: у Феномена эффекты на себя отбрасываются.
  */
 export function phenFxFor(label, { peril = false, daemonicNature = false } = {}) {
-  const list = FX[label] ?? [];
+  // Насыщение Порчей (core-10 п.8): Порча этих кнопок — «от Феноменов/Прорывов».
+  const list = (FX[label] ?? []).map(f => (f.kind === "cor" ? { ...f, satSource: peril ? "peril" : "phenomenon" } : f));
   const onSelf = f => f.who === "self" || f.self;
   if (!peril && daemonicNature) return list.filter(f => !onSelf(f)).map(f => ({ ...f }));
   return list.map(f => ({ ...f }));
@@ -94,9 +96,14 @@ async function card(actor, title, line) {
     content: `<div class="wh-roll-result"><div class="roll-header">${esc(title)} — ${esc(actor.name)}</div><div class="roll-threshold">${line}</div></div>` });
 }
 
-async function addCorruption(actor, formula, { cap = 0, eligibleMax = 0, warprod = false, source = "" } = {}) {
+async function addCorruption(actor, formula, { cap = 0, eligibleMax = 0, warprod = false, source = "", satSource = "" } = {}) {
   const cur = Number(actor.system?.corruption?.value) || 0;
   const title = source || "Порча Варпа";
+  // Насыщение (стр. 439, core-10 п.8): с Cor 90 нет Порчи от Феноменов, Прорывов и Отвращения Варпа.
+  if (corruptionSaturated({ cor: cur, alignment: actor.system?.alignment, source: satSource })) {
+    await card(actor, title, `Насыщение Порчей: Cor ${cur} — от Феноменов, Прорывов и Отвращения Варпа Порча больше не прибавляется.`);
+    return;
+  }
   if (cappedCorruptionGain(cur, 1, { cap, eligibleMax }) === 0 && (cap || eligibleMax)) {
     await card(actor, title, `Порча ${cur} — ${cap ? `не ниже предела ${cap}` : `выше ${eligibleMax}`}, ничего не прибавляется.`);
     return;
@@ -126,7 +133,7 @@ export async function runPhenFx(fx, psyker, selected = []) {
   switch (fx.kind) {
     case "cor":
       for (const a of targets) await addCorruption(a, fx.formula,
-        { cap: Number(fx.cap) || 0, eligibleMax: Number(fx.eligibleMax) || 0, warprod: !!fx.warprod, source: fx.source || "" });
+        { cap: Number(fx.cap) || 0, eligibleMax: Number(fx.eligibleMax) || 0, warprod: !!fx.warprod, source: fx.source || "", satSource: fx.satSource || "" });
       break;
     case "cond": for (const a of targets) await applyCritEffectPill(a, { key: fx.key, formula: fx.formula }); break;
     case "fear": {

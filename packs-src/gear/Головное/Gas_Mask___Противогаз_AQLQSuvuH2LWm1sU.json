@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Противогаз с фильтрами; считается шлемом со свойством Sealed.",
-    "notes": "Оговорка не смоделирована: +30 T — только против вдыхаемых газов, не любой тест Стойкости. Замена фильтров/надевание не смоделированы.",
+    "notes": "+30 T — галочкой в окне теста, только против вдыхаемых газов. Защита от газа как таковая — rules/predicates.mjs::wearsGasProtection. Замена фильтров — за столом.",
     "quantity": 1,
     "weight": 0.4,
     "availability": -1,
@@ -125,12 +125,13 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "Противогаз (против вдыхаемых газов)",
+              "label": "Противогаз: +30 T против вдыхаемых газов",
               "code": "",
               "when": {
                 "negate": false,
                 "conditions": []
-              }
+              },
+              "askOnly": true
             }
           ]
         }

@@ -122,7 +122,7 @@ export async function openGearModPicker(actor, hostItem, { installGearMod = _ins
         const id  = ev.currentTarget.dataset.itemId;
         const mod = mods.find(m => m.id === id)?._item;
         if (!mod) return;
-        await installGearMod(mod, hostItem.id);
+        if (await installGearMod(mod, hostItem.id) === false) return;
         ui.notifications?.info(`${mod.name} установлен(а) на ${hostItem.name}.`);
         mods = mods.filter(m => m.id !== id);
         html.find(`.pick-row[data-item-id="${id}"]`).remove();

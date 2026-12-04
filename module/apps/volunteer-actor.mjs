@@ -11,9 +11,8 @@ import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { deathButtonHtml } from "../combat/crit-effect-parser.mjs";
 import { conditionApplyFields, conditionRemoveFields } from "../sheets/tabs/conditions.mjs";
-import { establishControl, releaseControl, controllerUuidOf } from "../rules/actor-control.mjs";
+import { establishControl, releaseControl } from "../rules/actor-control.mjs";
 import { scheduleMimicWireSurgery, isMimicWireSurgeryReady, MIMIC_WIRE_SURGERY_FLAG } from "../rules/volunteer-actor.mjs";
-import { requestControlOwnership, requestRevokeControlOwnership } from "./actor-control.mjs";
 
 const SCOPE = "warhammer-dbc";
 
@@ -29,9 +28,8 @@ async function _card(actor, title, bodyHtml) {
 
 /**
  * Поцелуй Мимика: цель → 1 Рана, накладывается mimicWire (+ опционально
- * блок психосил/техночудес), устанавливается контроль. Реальная передача
- * Foundry-владения — лучшая попытка, best-effort (не блокирует захват при
- * отказе, module/apps/actor-control.mjs сам предупреждает при неудаче).
+ * блок психосил/техночудес), устанавливается контроль. Права на лист и токен
+ * выдаёт и возвращает combat/actor-control-sync.mjs (вид «mimic»).
  */
 export async function captureWithMimicWire(attackerActor, targetActor, { blockPowers = false, sourceItemUuid = "" } = {}) {
   const fields = {
@@ -40,8 +38,7 @@ export async function captureWithMimicWire(attackerActor, targetActor, { blockPo
     "system.conditions.mimicWireBlocksPowers": !!blockPowers
   };
   await targetActor.update(fields);
-  await establishControl(targetActor, attackerActor.uuid, { permanent: true, sourceItemUuid });
-  await requestControlOwnership(targetActor, attackerActor);
+  await establishControl(targetActor, attackerActor.uuid, { permanent: true, sourceItemUuid, extra: { kind: "mimic" } });
 
   await _card(targetActor, "Поцелуй Мимика", `
     <div class="roll-threshold">1 Рана, обездвижен мононитью${blockPowers ? " (психосилы/техночудеса блокированы)" : ""} — под контролем ${esc(attackerActor.name)}.</div>
@@ -56,9 +53,7 @@ export async function captureWithMimicWire(attackerActor, targetActor, { blockPo
 /** Обрыв нити без хирургии — смерть цели (реюз deathButtonHtml/textAssertsDeath). */
 export async function cutMimicWire(targetActor) {
   await targetActor.unsetFlag(SCOPE, MIMIC_WIRE_SURGERY_FLAG);
-  const controllerActor = await _resolveController(targetActor);
-  if (controllerActor) await requestRevokeControlOwnership(targetActor, controllerActor);
-  await releaseControl(targetActor);
+  await releaseMimic(targetActor);
   await targetActor.update({
     ...conditionRemoveFields("mimicWire"),
     "system.conditions.mimicWireBlocksPowers": false
@@ -93,9 +88,7 @@ export async function checkMimicWireSurgery(actor, worldTime) {
 
 /** Успешное извлечение — снимает всё чисто, без смерти. */
 export async function confirmMimicWireExtraction(targetActor) {
-  const controllerActor = await _resolveController(targetActor);
-  if (controllerActor) await requestRevokeControlOwnership(targetActor, controllerActor);
-  await releaseControl(targetActor);
+  await releaseMimic(targetActor);
   await targetActor.update({
     ...conditionRemoveFields("mimicWire"),
     "system.conditions.mimicWireBlocksPowers": false
@@ -103,7 +96,7 @@ export async function confirmMimicWireExtraction(targetActor) {
   await _card(targetActor, "Мононить извлечена", `<div class="roll-threshold">Без вреда, контроль снят.</div>`);
 }
 
-async function _resolveController(targetActor) {
-  const uuid = controllerUuidOf(targetActor);
-  return uuid ? await fromUuid(uuid).catch(() => null) : null;
+/** Чужой контроль (Порабощение и т.п.) с обрывом нити не уходит; без вида — захват до видов контроля. */
+async function releaseMimic(targetActor) {
+  await releaseControl(targetActor, { kind: "mimic" });
 }

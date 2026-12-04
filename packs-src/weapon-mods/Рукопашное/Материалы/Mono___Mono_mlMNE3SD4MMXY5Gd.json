@@ -5,7 +5,7 @@
   "folder": "PpXujqQbgrdCQvEE",
   "system": {
     "description": "Мономолекулярно заточенное пластальное лезвие: +2 Pen и теряет Primitive на всех профилях R с Primitive. Бонусы материалов не складываются.",
-    "notes": "Оговорка не смоделирована: бонус в тексте — только на профилях R со свойством Primitive, здесь применяется ко всему оружию.",
+    "notes": "Только профили R с Primitive (И-1).",
     "category": "melee",
     "modGroup": "materials",
     "requirement": "Примитивное или силовое оружие. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -29,7 +29,17 @@
       "addProps": [],
       "removeProps": [
         "primitive"
-      ]
+      ],
+      "profileFilter": {
+        "props": [
+          "primitive"
+        ],
+        "damageTypes": [
+          "rending"
+        ],
+        "subtypes": [],
+        "excludeLabels": []
+      }
     },
     "drukhari": false,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Рукопашное оружие», стр. 222)"

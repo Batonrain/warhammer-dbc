@@ -95,3 +95,45 @@ describe("требование «Техночудо» и изучение", () =
     expect(techLearnVerdict(actorOf(), tech()).ok).toBe(true);
   });
 });
+
+import { techTestIsAuto, TECH_AUTO_TEST } from "../../module/rules/tech-miracle-data.mjs";
+describe("«Тест: Автоматически» у Техночуда (пачка Ж)", () => {
+  it("auto — без броска; навык и пустое — с броском", () => {
+    expect(techTestIsAuto({ testSkill: TECH_AUTO_TEST })).toBe(true);
+    expect(techTestIsAuto({ testSkill: "techUse" })).toBe(false);
+    expect(techTestIsAuto({})).toBe(false);
+  });
+});
+
+import { techDurationFor } from "../../module/rules/tech-miracle-data.mjs";
+describe("срок Техночуда без Процесса (пачка Ж)", () => {
+  it("число и формула от I.b; у Процесса и без поля — срока нет", () => {
+    expect(techDurationFor({ system: { activeDuration: "1" } })).toEqual({ amount: 1, unit: "round" });
+    expect(techDurationFor({ system: { activeDuration: "int", activeUnit: "minute" } }, { int: 4 })).toEqual({ amount: 4, unit: "minute" });
+    expect(techDurationFor({ system: { activeDuration: "1", process: true } })).toBe(null);
+    expect(techDurationFor({ system: {} })).toBe(null);
+  });
+});
+
+import { techHitsFor } from "../../module/rules/tech-miracle-data.mjs";
+describe("попадания за Успех (Глаза Моравека, пачка Ж)", () => {
+  it("с флагом — по Успехам, без — одно", () => {
+    const eyes = { flags: { "warhammer-dbc": { hitsPerSuccess: true } } };
+    expect(techHitsFor(eyes, 3)).toBe(3);
+    expect(techHitsFor(eyes, 0)).toBe(1);
+    expect(techHitsFor({}, 4)).toBe(1);
+  });
+});
+
+import { techDurationHasDice, techDurationDiceExpr } from "../../module/rules/tech-miracle-data.mjs";
+describe("срок Техночуда кубиком (UI 78348d906)", () => {
+  it("кубик узнаётся, I.b/int/x подставляются, кубики остаются", () => {
+    const it1 = { system: { activeDuration: "1d5+int" } };
+    expect(techDurationHasDice(it1)).toBe(true);
+    expect(techDurationDiceExpr(it1, { int: 4 })).toBe("1d5+4");
+    expect(techDurationDiceExpr({ system: { activeDuration: "1d10+I.b" } }, { int: 3 })).toBe("1d10+3");
+    expect(techDurationHasDice({ system: { activeDuration: "int" } })).toBe(false);
+    expect(techDurationHasDice({ system: { activeDuration: "1d5", process: true } })).toBe(false);
+    expect(techDurationDiceExpr({ system: { activeDuration: "2" } })).toBe(null);
+  });
+});

@@ -14,13 +14,17 @@
 //  на начале следующего своего Хода, rules/turn-flags.mjs).
 //
 //  «По разным целям» — проверяется: метка помнит токен первой цели, и
-//  вторая атака по нему же не открывается. «На пути» — нет (кто стоял на
-//  пути, решает стол; то же ограничение, что у Вторичных целей Очереди).
+//  вторая атака по нему же не открывается. «На пути» (591-r0) — тоже: База
+//  второй цели должна подходить к пройденному за Ход пути всадника или его
+//  скакуна (TokenDocument#movementHistory) ближе 1 м от края Базы ездока
+//  (rules/base-passage.mjs::rectNearPath). Пути нет (не записан, вне боя,
+//  нет сцены) — не отказываем: решает стол.
 // ════════════════════════════════════════════════════════════════════════
 
 import { itemHasName } from "../rules/predicates.mjs";
 import { bonusHalfAction } from "../rules/mount.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { rectNearPath } from "../rules/base-passage.mjs";
 
 export const NS = "warhammer-dbc";
 export const SABRE_PENDING_FLAG = "sabreSecondAttackPending";
@@ -41,7 +45,7 @@ export function isSabre(sys) {
  * @param {boolean}     p.outOfTurn в бою, но сейчас не его Ход
  */
 export function sabreSecondAttackBlockReason({ pending, itemId, targetUuid, mounted, outOfTurn,
-                                               targetIsHorde = false, hussarBonusOk = true }) {
+                                               targetIsHorde = false, hussarBonusOk = true, offPath = false }) {
   if (!pending) return "вторая атака уже совершена или сгорела с концом Хода";
   if (pending.itemId && itemId && pending.itemId !== itemId) return "вторая атака — только той же Саблей";
   if (outOfTurn) return "вторая атака возможна только в свой Ход";
@@ -52,6 +56,7 @@ export function sabreSecondAttackBlockReason({ pending, itemId, targetUuid, moun
   // Гусар: обе атаки можно направить в одну Орду; Сабля такого исключения не имеет.
   if (pending.firstTargetUuid && targetUuid === pending.firstTargetUuid && !(pending.hussar && targetIsHorde))
     return "по книге — по другой цели, не по той же";
+  if (offPath) return "вторая цель не на пути Верховой Атаки (её База дальше 1 м от пройденного пути)";
   return "";
 }
 
@@ -81,9 +86,37 @@ export function isOutOfOwnTurn(actor) {
   return combat.combatant?.actor?.uuid !== actor.uuid;
 }
 
+/**
+ * Вторая цель не на пути (591-r0). Путь — история перемещений за Ход у токена
+ * всадника и у токена скакуна (кто из них двигался). Истории нет ни у одного —
+ * false (проверить нечем). Досягаемость — половина Базы ездока + 1 м.
+ */
+export function secondTargetOffPath(actor, mount, targetDoc) {
+  if (!targetDoc) return false;
+  const tokens = [actor, mount].map(a => a?.getActiveTokens?.(false, true)?.[0] ?? null).filter(Boolean);
+  const rect = d => {
+    const size = Number(d?.parent?.grid?.size ?? globalThis.canvas?.grid?.size) || 100;
+    return { x: Number(d.x) || 0, y: Number(d.y) || 0, w: (Number(d.width) || 1) * size, h: (Number(d.height) || 1) * size, size };
+  };
+  let anyPath = false;
+  for (const d of tokens) {
+    const hist = [...(d.movementHistory ?? [])];
+    if (!hist.length) continue;
+    anyPath = true;
+    const me = rect(d);
+    const half = { x: me.w / 2, y: me.h / 2 };
+    const pts = [...hist, { x: d.x, y: d.y }].map(p => ({ x: Number(p.x) + half.x, y: Number(p.y) + half.y }));
+    const dist = Number(d?.parent?.grid?.distance ?? globalThis.canvas?.grid?.distance) || 1;
+    const reach = Math.max(half.x, half.y) + me.size / dist;
+    if (rectNearPath(pts, rect(targetDoc), reach)) return false;
+  }
+  return anyPath;
+}
+
 /** Разбор для конкретного актора и оружия — то же, что blockReason, но со сцены. */
 export function sabreSecondAttackBlockFor(actor, item) {
-  const target = [...(game.user?.targets ?? [])][0]?.actor ?? null;
+  const targetToken = [...(game.user?.targets ?? [])][0] ?? null;
+  const target = targetToken?.actor ?? null;
   const mountUuid = actor?.system?.mount?.uuid;
   const mount = mountUuid ? [...(game.actors ?? [])].find(a => a?.uuid === mountUuid) : null;
   return sabreSecondAttackBlockReason({
@@ -94,7 +127,8 @@ export function sabreSecondAttackBlockFor(actor, item) {
     outOfTurn: isOutOfOwnTurn(actor),
     targetIsHorde: target?.type === "horde",
     // Скакуна нет в списке (не загружен) — не отказываем: решает стол.
-    hussarBonusOk: mount ? bonusHalfAction(actor, mount) : true
+    hussarBonusOk: mount ? bonusHalfAction(actor, mount) : true,
+    offPath: secondTargetOffPath(actor, mount, targetToken?.document ?? null)
   });
 }
 

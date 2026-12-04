@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/tool.svg",
   "system": {
     "description": "Мультиспектральные кастеры, измерители, сканеры отпечатков, миниатюрная хим-лаборатория.",
-    "notes": "«Детальный осмотр местности для сбора улик» отображён как Awareness (Внимательность, Per/fieldcraft) — тот же навык, что у Ауспекса; Inquiry — расспросы людей, не осмотр. Механика (Конструктор) снята (wdbc-x1nz.2): +20 — только на активный детальный осмотр этим набором, движок не умеет отличить такой тест Awareness от любого другого (например, заметить засаду в бою) — раньше бонус капал всегда, пока набор просто лежал в снаряжении. Число осталось только в effect-тексте, применяется вручную по описанию.",
+    "notes": "Галочка в окне теста Внимательности «детальный осмотр для сбора улик» (+20, Good +30, Best +40). Снятие отпечатков и анализ на месте — за столом.",
     "quantity": 1,
     "weight": 1,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Инструменты», стр. 257)",
@@ -30,7 +30,79 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "toolsC1Grp000001",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "toolsC1e00000003",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "value": 20,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Следовательский Набор: +20 детальный осмотр улик",
+              "skillKey": "awareness",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "poor",
+                  "common"
+                ],
+                "negateQuality": false
+              },
+              "askOnly": true
+            },
+            {
+              "id": "toolsC1e00000004",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "value": 30,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Следовательский Набор: +30 детальный осмотр улик",
+              "skillKey": "awareness",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "good"
+                ],
+                "negateQuality": false
+              },
+              "askOnly": true
+            },
+            {
+              "id": "toolsC1e00000005",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "value": 40,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Следовательский Набор: +40 детальный осмотр улик",
+              "skillKey": "awareness",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "best"
+                ],
+                "negateQuality": false
+              },
+              "askOnly": true
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

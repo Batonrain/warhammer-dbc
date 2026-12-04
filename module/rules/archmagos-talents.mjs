@@ -95,10 +95,41 @@ export function calibrationChanges(pairKey, intBonus) {
   ];
 }
 
+/**
+ * Доктрина Императив (стр. 147, task-c2d9): «Все машины или персонажи с
+ * Имплантами Механикум под действием его Командного Присутствия автоматически
+ * получают все три бонуса Присутствия, эффект детальной команды Прикрытие (с 1
+ * Успехом), Таланты Double Team и Target Selection». Доходит ли до бойца:
+ * командующий узла — Архимагос с Доктриной, боец — машинный слуга.
+ */
+export function doctrinaReaches(giver, subordinate) {
+  return !!giver && !!subordinate && hasDoctrinaImperative(giver)
+    && isMachineServant(subordinate, { infernax: hasInfernax(giver) });
+}
+
+/** Прикрытие Доктрины — «с 1 Успехом»: +3 к Избеганию. */
+export const DOCTRINA_COVER_SUCCESSES = 1;
+/** Таланты Доктрины — ключи возможностей их читателей (rules/damage-talents.mjs, rules/target-selection.mjs). */
+export const DOCTRINA_TALENT_KEYS = ["meleeCore.core.doubleTeam", "rangedCore.core.targetSelection"];
+
 /** Доктрина Императив удваивает максимум ассистентов, если все они — машинные слуги. */
 export function doctrinaAssistantCap(baseCap, assistants = [], { infernax = false } = {}) {
   const all = assistants.length > 0 && assistants.every(a => isMachineServant(a, { infernax }));
   return all ? num(baseCap) * 2 : num(baseCap);
+}
+
+/**
+ * Предел ассистентов Мастерской (586-aeef). Книга, стр. 25: «Количество
+ * ассистентов в большинстве случаев ограничено двумя». Доктрина Императив
+ * (стр. 147) удваивает предел, если все ассистенты — машины или с Имплантами
+ * Механикум. Мастерская знает поимённо одного ассистента (assistantId):
+ * удвоение даётся, когда он назван и он — машинный слуга; остальных стол
+ * подбирает тем же условием.
+ */
+export const CRAFT_ASSISTANT_BASE_CAP = 2;
+export function craftAssistantCap(crafter, namedAssistant = null) {
+  if (!hasDoctrinaImperative(crafter)) return CRAFT_ASSISTANT_BASE_CAP;
+  return doctrinaAssistantCap(CRAFT_ASSISTANT_BASE_CAP, namedAssistant ? [namedAssistant] : [], { infernax: hasInfernax(crafter) });
 }
 
 // ── Архи-Доминус и Аватар Металла: цены в Когниции ──────────────────────────

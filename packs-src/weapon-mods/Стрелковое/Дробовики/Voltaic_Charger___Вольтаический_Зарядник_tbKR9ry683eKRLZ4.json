@@ -5,7 +5,7 @@
   "folder": "gJompqeGEkpUmHVS",
   "system": {
     "description": "Свойство Shocking и +1d10 Dmg против Machine/техники. Не работает с боеприпасами, убирающими Scatter.",
-    "notes": "Не смоделировано: +1d10 урона конкретно против Machine/техники (условно целью) и несовместимость с боеприпасами, убирающими Scatter.",
+    "notes": "Shocking; +1d10 Dmg по цели с Трейтом Machine и по технике, пока у выстрела есть Scatter (боеприпас, убирающий Scatter, бонус гасит).",
     "category": "ranged",
     "modGroup": "shotgun",
     "requirement": "Дробовик. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -33,7 +33,8 @@
           "rating2": 0
         }
       ],
-      "removeProps": []
+      "removeProps": [],
+      "vsMachineDice": 1
     },
     "drukhari": false,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 201)"

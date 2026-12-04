@@ -62,7 +62,13 @@ export class TechPowerData extends foundry.abstract.TypeDataModel {
       action:        new StringField({ initial: "full", label: "Действие" }),
       sustained:     new BooleanField({ initial: false, label: "Поддерживается сейчас" }),
       compiled:      new BooleanField({ initial: false, label: "Скомпилировано" }),
-      range:         new StringField({ initial: "", label: "Дальность" }),
+      // Срок без Процесса (пачка Ж): «до начала следующего Хода», «на 1d5 Раундов»
+      // и т.п. — успешная активация включает записи Конструктора чуда на этот
+      // срок (та же метка psyTimed, что у психосил, rules/psy-duration.mjs).
+      // Пусто — срока нет. Формула числом/от «int» (I.b); единица — round/minute/hour.
+      activeDuration: new StringField({ initial: "", label: "Срок без Процесса" }),
+      activeUnit:    new StringField({ initial: "round", label: "Единица срока" }),
+      range:        new StringField({ initial: "", label: "Дальность" }),
       damage:        new StringField({ initial: "", label: "Урон" }),
       damageType:    new StringField({ initial: "energy", label: "Тип урона" }),
       // Подвид из скобок книги (wdbc-9zpt) — см. psychic-power.mjs.

@@ -26,6 +26,8 @@
 //  (см. doombc-blast-scatter).
 // ═══════════════════════════════════════════════════════════════════════════
 
+import { tokenPositionNow } from "../helpers/token-after-update.mjs";
+
 /**
  * Пикселей на 1 метр текущей сцены — тот же приём у Шаблонов/Остаётся/
  * Тактической карты.
@@ -104,6 +106,15 @@ export async function placeAttackTemplate(shape, name = "Зона поражен
   return { tokens: tokensInRegion(region), region };
 }
 
+/** Центр токена в позиции из хука (гекс — тем же расчётом, что у документа). */
+function pendingCenter(doc, pos, size) {
+  if (typeof doc?.getCenterPoint === "function") {
+    const c = doc.getCenterPoint({ x: pos.x, y: pos.y, width: pos.width, height: pos.height });
+    return { x: c.x, y: c.y };
+  }
+  return { x: pos.x + (pos.width * size) / 2, y: pos.y + (pos.height * size) / 2 };
+}
+
 /**
  * Точки на окружности Базы токена (плюс центр), в пикселях сцены — приближение
  * круглой Базы (радиус = половина меньшей стороны токена в клетках) для
@@ -113,9 +124,11 @@ export async function placeAttackTemplate(shape, name = "Зона поражен
  * @param {number} [samples]  точек по окружности, не считая центра
  */
 function baseSamplePoints(token, samples = 12) {
-  const c = token.center;
   const size = canvas?.grid?.size || 100;
-  const radiusPx = (Math.min(token.document.width, token.document.height) / 2) * size;
+  // Позиция после апдейта, а не документ посреди анимации (helpers/token-after-update.mjs).
+  const pos = tokenPositionNow(token.document);
+  const c = pos.pending ? pendingCenter(token.document, pos, size) : token.center;
+  const radiusPx = (Math.min(pos.width, pos.height) / 2) * size;
   const points = [{ x: c.x, y: c.y }];
   for (let i = 0; i < samples; i++) {
     const angle = (i / samples) * Math.PI * 2;
@@ -131,12 +144,57 @@ function baseSamplePoints(token, samples = 12) {
  * @param {RegionDocument} region
  * @returns {Token[]}
  */
-export function tokensInRegion(region) {
+export function tokensInRegion(region, { footprint = false } = {}) {
   return canvas.tokens.placeables.filter(t => {
     if (!t.actor) return false;
     const elevation = t.document.elevation ?? 0;
-    return baseSamplePoints(t).some(p => region.testPoint({ x: p.x, y: p.y, elevation }));
+    const pts = footprint ? footprintSamplePoints(tokenPositionNow(t.document), canvas?.grid?.size || 100) : baseSamplePoints(t);
+    return pts.some(p => region.testPoint({ x: p.x, y: p.y, elevation }));
   });
+}
+
+/**
+ * То же, что tokensInRegion, но по документам сцены самого Region — без канваса:
+ * сцена шаблона может быть не той, что ГМ сейчас смотрит (шаблон Техночуда,
+ * regions/tech-zone.mjs). База — тот же круг, центр по итоговой позиции (_source).
+ * @param {RegionDocument} region
+ * @returns {TokenDocument[]}
+ */
+export function tokenDocsInRegion(region, samples = 12) {
+  const scene = region?.parent;
+  const size = Number(scene?.grid?.size) || 100;
+  const docs = scene?.tokens?.contents ?? [...(scene?.tokens ?? [])];
+  return docs.filter(doc => {
+    if (!doc?.actor) return false;
+    const pos = tokenPositionNow(doc);
+    const c = pendingCenter(doc, pos, size);
+    const r = (Math.min(pos.width, pos.height) / 2) * size;
+    const elevation = doc.elevation ?? 0;
+    const pts = [{ x: c.x, y: c.y }];
+    for (let i = 0; i < samples; i++) {
+      const a = (i / samples) * Math.PI * 2;
+      pts.push({ x: c.x + r * Math.cos(a), y: c.y + r * Math.sin(a) });
+    }
+    return pts.some(p => region.testPoint({ x: p.x, y: p.y, elevation }));
+  });
+}
+
+/**
+ * Точки занятых токеном клеток (центр каждой клетки + углы, утопленные на
+ * 2 px внутрь — касание стены снаружи не считается) — для «помещений»
+ * (Руническая Вязь), где важна клетка, а не круг Базы. Чистая функция.
+ * @param {{x:number,y:number,width:number,height:number}} doc  TokenDocument
+ */
+export function footprintSamplePoints(doc, size = 100) {
+  const w = Number(doc.width) || 1, h = Number(doc.height) || 1;
+  const x0 = Number(doc.x) || 0, y0 = Number(doc.y) || 0, inset = 2;
+  const W = w * size, H = h * size, pts = [];
+  for (let i = 0; i < Math.ceil(w); i++) for (let j = 0; j < Math.ceil(h); j++) {
+    pts.push({ x: x0 + (i * size + Math.min((i + 1) * size, W)) / 2, y: y0 + (j * size + Math.min((j + 1) * size, H)) / 2 });
+  }
+  pts.push({ x: x0 + inset, y: y0 + inset }, { x: x0 + W - inset, y: y0 + inset },
+    { x: x0 + inset, y: y0 + H - inset }, { x: x0 + W - inset, y: y0 + H - inset });
+  return pts;
 }
 
 /** Заменить цели пользователя на накрытые шаблоном токены. */

@@ -6,6 +6,8 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { soulSeerCategory, SOUL_SEER_RADIUS_M } from "../rules/soul-seer.mjs";
+import { hiddenFromMindSight } from "../rules/runic-weave-visibility.mjs";
+import { isItemActive } from "./effects.mjs";
 import { tokensWithinRadius } from "../rules/aoe-target.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
@@ -22,6 +24,8 @@ export async function useSoulSeer(actor, item, tokenDoc) {
   const seen = [];
   for (const t of tokensWithinRadius(tokenDoc, SOUL_SEER_RADIUS_M, { includeSelf: false })) {
     const category = soulSeerCategory(t.actor?.type);
+    // Водная Гладь (core стр. 433): скрытая вязь — носителя и помещение Душевидец не видит.
+    if (category && hiddenFromMindSight(t.actor, isItemActive)) continue;
     if (category) seen.push({ name: t.actor.name, category });
   }
 

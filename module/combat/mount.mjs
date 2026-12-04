@@ -38,7 +38,7 @@ import { postTestCard, rollStatLine } from "../helpers/test-card.mjs";
 import { statusApplyFields } from "./status-resist.mjs";
 import { fallDamageSectionHtml } from "./fall-damage.mjs";
 import { SKILL_RANKS }   from "../constants/characteristics.mjs";
-import { criticalOutcome } from "../rules/roll-outcome.mjs";
+import { criticalOutcome, testOutcome } from "../rules/roll-outcome.mjs";
 import { resolveKindOutcome } from "../rules/kind-outcome.mjs";
 import { cardFailUndo } from "../rules/fail-undo.mjs";
 import { combinedThreshold } from "../rules/test-kind.mjs";
@@ -47,7 +47,7 @@ import { testKindHtml, diceModeHtml, critLineHtml, readTestKind, readDiceChoice,
 import {
   MOUNT_SPEEDS, MOUNT_SKID, MOUNT_TERRAIN_MOD, STAY_MOD, BIKE_REPAIR, SELECTIVE_MODS,
   mountTraits, isBike, riderControl, testMod, turnOptions, skidInfo,
-  fallFromSaddle, acrobaticsStayMod, spliceBonus, hasTalent, passengerCount,
+  fallFromSaddle, bladesProfile, acrobaticsStayMod, spliceBonus, hasTalent, passengerCount,
   hitTarget, mountSpd, mountSelectiveMod, mountControlSkill, skillValue, BLADES_TIER_USES,
   mountAutoTerrain, trotApplies, mountSenseTerrainBonus, ironMountLimit, ironMountArmor, isPossessed, mountTestContext } from "../rules/mount.mjs";
 
@@ -375,7 +375,7 @@ export async function showBladesDialog(rider) {
     return ui.notifications.warn(`⚠️ Лезвия уже использованы ${used} из ${maxUses} раз в этот Ход.`);
   }
 
-  const rating   = Number(traits.blades) || 0;
+  const prof     = bladesProfile(mount, traits.blades);
   const baseEff  = sv.value - 10;
 
   const result = await foundry.applications.api.DialogV2.wait({
@@ -415,9 +415,12 @@ export async function showBladesDialog(rider) {
   const { roll, rv, rerollNote, outcome, ruleMods } = await rollWithKind(rider, baseEff, result, mountTestContext(rider, control));
   const { success: passed, deg } = outcome;
 
+  const BLADES_TYPE = { R: "rending", E: "energy", I: "impact", X: "blast" };
+  const dmgRoll = passed && /d/i.test(prof.damage) ? await new Roll(prof.damage).evaluate() : null;
+  const dmg = dmgRoll ? dmgRoll.total : Number(prof.damage) || 0;
   const body = passed
     ? `<div class="roll-damage-section">
-        <div class="roll-outcome"><span class="roll-success">Успех — ${deg} ${_degWord(deg)}. Попадание Лезвиями, профиль <b>${rating}</b> R.</span></div>
+        <div class="roll-outcome"><span class="roll-success">Успех — ${deg} ${_degWord(deg)}. Попадание Лезвиями, профиль <b>${esc(prof.damage)}</b> ${prof.type}, Pen ${prof.pen}${prof.props.length ? `, ${esc(prof.props.join(", "))}` : ""}${dmgRoll ? `: <b>${dmg}</b>` : ""}.</span></div>
         <div class="roll-defense-section">
           <div class="roll-section-head">Защита цели <span class="roll-head-hint">— выберите токен цели</span></div>
           <button class="wh-dodge-btn" type="button" data-extra-mod="0" data-hits-count="1" data-attacker-uuid="${rider.uuid}">
@@ -426,10 +429,10 @@ export async function showBladesDialog(rider) {
         </div>
         <div class="roll-apply-dmg-section">
           <button class="wh-apply-dmg-btn" type="button"
-            data-damage="${rating}" data-penetration="0" data-damage-type="rending"
+            data-damage="${dmg}" data-penetration="${prof.pen}" data-damage-type="${BLADES_TYPE[prof.type] ?? "rending"}"
             data-hit-location="Торс" data-weapon-name="Лезвия" data-attacker="${esc(mount.name)}"
             data-felling="0" data-primitive="0" data-ignore-shield="0" data-warp-soak="0" data-melee="1">
-            Применить урон Лезвий: <b>${rating}</b> R
+            Применить урон Лезвий: <b>${dmg}</b> ${prof.type}, Pen ${prof.pen}
           </button>
         </div>
       </div>`
@@ -446,7 +449,7 @@ export async function showBladesDialog(rider) {
     lines: [outcome.unnaturalLine],
     rerollNote, critLine: outcome.critLine,
     sections: [body, outcome.extendedLine, outcome.opposedLine]
-  }, [roll], outcome);
+  }, dmgRoll ? [roll, dmgRoll] : [roll], outcome);
 
   await rider.update({ "system.mount.bladesUsed": used + 1 });
 }
@@ -713,9 +716,36 @@ function fallSection(rider, mount, speedKey) {
         data-formula="${fall.formula}" data-height="${fall.height}">
         Бросить урон падения и лечь
       </button>
-      ${skilled ? `<div class="roll-defense-note">Опытный Всадник: можно пройти ${
-        isBike(mount) ? "Operate(А)+10" : "Survival(А)+10"}, чтобы спрыгнуть на ноги без урона.</div>` : ""}
+      ${skilled ? `<button class="wh-saddle-leap-btn" type="button" data-actor-uuid="${rider.uuid}" data-bike="${isBike(mount) ? 1 : 0}"
+        data-formula="${fall.formula}">Опытный Всадник: спрыгнуть на ноги (${isBike(mount) ? "Operate" : "Survival"}(A)+10)</button>` : ""}
     </div>`;
+}
+
+/**
+ * Опытный Всадник (core стр. 62): Survival(A)+10 для скакуна или Operate(A)+10 для байка — при смерти или
+ * сбивании скакуна спрыгнуть на ноги без урона. Провал — обычное падение. Характеристика теста — Ловкость.
+ */
+export async function skilledRiderLeap(rider, { bike = false, formula = "1d10" } = {}) {
+  const ctx = await mountContext(rider);
+  const ag = Number(rider.system.characteristics?.ag?.total) || 0;
+  // Ранг — у Навыка управления этим скакуном (riderControl): его итог минус его Характеристика.
+  const control = ctx?.control;
+  const char = control?.info?.char ?? "ag";
+  const rankBonus = control ? (Number(control.value) || 0) - (Number(rider.system.characteristics?.[char]?.total) || 0) : -20;
+  const mods = autoTestMods(rider, { kind: "skill", key: bike ? "operate" : "survival", char: "ag" });
+  const base = ag + rankBonus;
+  const threshold = base + 10 + mods.total;
+  const roll = await new Roll("1d100").evaluate();
+  const out = testOutcome(roll.total, threshold);
+  const label = `${bike ? "Operate" : "Survival"}(A)`;
+  await postCard(rider, {
+    icon: rollIcon("run", "#8fd0ff"), title: `Опытный Всадник — ${esc(rider.name)} спрыгивает`,
+    threshold: rollStatLine({ label, base, parts: ["+10", ...(mods.parts ?? [])], threshold, rv: roll.total }),
+    sections: [`<div class="roll-outcome"><span class="${out.success ? "roll-success" : "roll-failure"}">${out.success
+      ? "Успех — приземляется на ноги без урона." : "Провал — падает."}</span></div>`]
+  }, [roll]);
+  if (!out.success) await applyFall(rider, formula);
+  return out.success;
 }
 
 /** Урон падения плюс состояние «лежит»: выпавший из седла оказывается на земле. */
@@ -914,7 +944,7 @@ async function resolveMountedDodge(rider, ctx, target, { extraMod = 0, hitsCount
  * false, тот же честный предел, что у остальных источников Незримого без
  * прямой карточки-источника.
  */
-export async function resolveHitAllocation(rider, rv, { unseen = false } = {}) {
+export async function resolveHitAllocation(rider, rv, { unseen = false, attack = "" } = {}) {
   const ctx = await mountContext(rider);
   if (!ctx) return;
   const { mount, traits } = ctx;
@@ -939,7 +969,7 @@ export async function resolveHitAllocation(rider, rv, { unseen = false } = {}) {
       // Железный Скакун: попадание по всаднику можно перенести на скакуна — только от
       // засекаемых атак (Незримая кнопки не получает).
       toRider && !unseen && hasTalent(rider, "Iron Mount", "Железный Скакун")
-        ? `<div class="roll-defense-btns"><button class="wh-iron-mount-btn" type="button" data-actor-uuid="${rider.uuid}"
+        ? `<div class="roll-defense-btns"><button class="wh-iron-mount-btn" type="button" data-actor-uuid="${rider.uuid}" data-attack="${esc(attack)}"
              title="Operate−10 или Survival−10: перенести попадание(я) этой атаки на скакуна; на 3+ Успеха скакуну +AP (Успехи−2). ½P.b раз в Раунд.">
              Железный Скакун — перенести на скакуна (${esc(ctx.control.label)}−10)</button></div>`
         : ""
@@ -960,7 +990,9 @@ export async function resolveHitAllocation(rider, rv, { unseen = false } = {}) {
  * карточки атаки, а не здесь, поэтому карточка называет, на кого его применить и
  * сколько AP прибавить скакуну.
  */
-export async function ironMountTest(rider) {
+export const IRON_MOUNT_REDIRECT_FLAG = "ironMountRedirect";
+
+export async function ironMountTest(rider, { attack = "" } = {}) {
   if (!hasTalent(rider, "Iron Mount", "Железный Скакун")) {
     return ui.notifications.warn("⚠️ Перенос попадания на скакуна — Талант «Железный Скакун».");
   }
@@ -983,9 +1015,15 @@ export async function ironMountTest(rider) {
     mountTestContext(rider, control.info));
   const { success: passed, deg } = outcome;
   const ap = passed ? ironMountArmor(deg) : 0;
+  // Перенос делает система (core-12 п.10): метка на всаднике — урон этой атаки,
+  // применённый к всаднику, уходит скакуну (combat/damage.mjs::applyDamageToActor).
+  // Только в бою (вне боя Раунда нет — метка жила бы вечно) и с ключом этой атаки, если он известен
+  // (кнопка «Верхом» карточки атаки): иначе первую подошедшую атаку закрепляет перенос.
+  if (passed && combat) await rider.setFlag("warhammer-dbc", IRON_MOUNT_REDIRECT_FLAG, {
+    mountUuid: mount.uuid, ap, combatId: combat.id, round: combat.round, attack });
   const body = passed
-    ? `<div class="roll-outcome"><span class="roll-success">Успех — ${deg} ${_degWord(deg)}. Попадание(я) этой атаки перенесено на скакуна — ${esc(mount.name)}: применяйте урон к его токену.</span></div>
-       ${ap ? `<div class="roll-defense-note">3+ Успеха: скакуну ещё <b>+${ap} AP</b> от этой атаки (Успехи−2) — прибавьте при применении урона.</div>` : ""}`
+    ? `<div class="roll-outcome"><span class="roll-success">Успех — ${deg} ${_degWord(deg)}. Попадание(я) этой атаки перенесено на скакуна — ${esc(mount.name)}: урон, применённый к всаднику, уйдёт скакуну сам.</span></div>
+       ${ap ? `<div class="roll-defense-note">3+ Успеха: скакуну ещё <b>+${ap} AP</b> от этой атаки (Успехи−2) — прибавится само.</div>` : ""}`
     : `<div class="roll-outcome"><span class="roll-failure">Провал — ${deg} ${_degWord(deg)}. Попадание остаётся на всаднике.</span></div>`;
 
   await postCard(rider, {

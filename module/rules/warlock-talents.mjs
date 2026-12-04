@@ -38,6 +38,15 @@ export const hasListener = actor => hasTalent(actor, "Listener");
 export const hasSilentStudent = actor => hasTalent(actor, "Silent Student");
 export const hasWarpDancer = actor => hasTalent(actor, "Warp Dancer");
 
+/** Тёмные Искусства: «Не может поднимать PR выше своего Cor.b» — потолок PR или null. */
+export function darkArtsPrCap(actor) {
+  if (!hasDarkArts(actor)) return null;
+  return Math.max(0, Math.floor((Number(actor?.system?.corruption?.value) || 0) / 10));
+}
+/** Тёмные Искусства: «+40 к тестам Пси-Чутья на засекание его психосил» (0 — нет Черты). */
+export const DARK_ARTS_DETECT_BONUS = 40;
+export const darkArtsDetectBonus = actor => hasDarkArts(actor) ? DARK_ARTS_DETECT_BONUS : 0;
+
 /** Действует ли «как обычный псайкер» (Маг-Каннибал / Последнее Эхо). */
 export function darkArtsFree(actor) {
   const st = flagOf(actor, DARK_ARTS_FREE_FLAG);

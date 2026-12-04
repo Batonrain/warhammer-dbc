@@ -615,6 +615,27 @@ describe("проведение ритуала (castRitual)", () => {
     expect(captured.chat[0].content).not.toContain("Покоритель");
   });
 
+  // Богохульная Инкантация (591-r5): время ритуала ×2 — Преимущество на его тесты.
+  const blasph = () => ({ type: "talent", name: "Blasphemous Incantation / Богохульная Инкантация", system: {} });
+  it("Богохульная Инкантация с галочкой «время ×2» — Преимущество на любом ритуале", async () => {
+    const a = actor();
+    a.items = [blasph()];
+    captured.dice = [80, 20];
+    const res = await castRitual(baseR({ gmMod: 50, type: "summon", blasphemousDouble: true }), a);
+    expect(res.roll).toBe(20);
+    expect(captured.chat[0].content).toContain("Богохульная Инкантация (время ритуала ×2): Преимущество, отброшено 80");
+  });
+  it("Богохульная Инкантация без галочки или галочка без Таланта — один бросок", async () => {
+    const a = actor();
+    a.items = [blasph()];
+    captured.dice = [20];
+    expect((await castRitual(baseR({ gmMod: 50, type: "summon" }), a)).roll).toBe(20);
+    captured.chat.length = 0;
+    captured.dice = [20];
+    expect((await castRitual(baseR({ gmMod: 50, type: "summon", blasphemousDouble: true }), actor())).roll).toBe(20);
+    expect(captured.chat[0].content).not.toContain("Богохульная");
+  });
+
   it("провал типа summon с demonName — spawnDemonFn не зовётся", async () => {
     captured.dice = [95, 40];
     const calls = [];

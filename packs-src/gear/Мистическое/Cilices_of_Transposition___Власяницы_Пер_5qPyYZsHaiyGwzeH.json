@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Пара рубашек из волос Отродий Хаоса.",
-    "notes": "Не смоделировано целиком: перенаправление непоглощённого урона на другого носителя пары — новая механика урона, не тест.",
+    "notes": "Пара: рубашки надевают два живых существа с душой (по умолчанию пара — любые две надетые). Непоглощённый урон Варп-Оружия или Выжигания Души по одному сам уходит носителю второй (Poor — первому остаётся половина, второй получает полный). Good/Best — только в одну сторону: кнопкой отметьте рубашку «отдающая»/«принимающая»; Best — принимающий уменьшает урон на 2×W.b.",
     "quantity": 2,
     "weight": 0,
     "availability": 2,
@@ -38,7 +38,28 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "cilice": true,
+      "mechanics": [
+        {
+          "id": "ciliceGrp00001",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "ciliceDirBtn001",
+              "kind": "script",
+              "label": "Власяница: отдающая / принимающая / в обе стороны (Good/Best)",
+              "code": "const f = item.flags[\"warhammer-dbc\"] ?? {};\nconst order = [\"\", \"send\", \"receive\"];\nconst next = order[(order.indexOf(f.ciliceDirection ?? \"\") + 1) % 3];\nawait item.setFlag(\"warhammer-dbc\", \"ciliceDirection\", next);\nui.notifications.info(\"Власяница: \" + (next === \"send\" ? \"отдающая\" : next === \"receive\" ? \"принимающая\" : \"в обе стороны\"));",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

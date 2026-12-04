@@ -133,6 +133,8 @@ function packNames() {
     let doc;
     try { doc = JSON.parse(fs.readFileSync(file, "utf8")); } catch { continue; }
     if (typeof doc?.name === "string") out.push({ name: doc.name, type: doc.type, rel });
+    // Предметы существ Бестиария: у части имён другого носителя нет (Черты и оружие Лесного Духа).
+    for (const i of rel.startsWith("bestiary/") ? doc?.items ?? [] : []) if (typeof i?.name === "string") out.push({ name: i.name, type: i.type, rel });
   }
   return out;
 }

@@ -9,10 +9,11 @@ import { esc } from "../helpers/utils.mjs";
 import { mech1Card, rollMech1Test } from "./mech1-rolls.mjs";
 import { expectedPhase, legacyEffectsToChanges } from "../constants/effect-keys.mjs";
 import { hasMechanicusImplants } from "../rules/archmagos-talents.mjs";
+import { isSkitariiActor } from "../rules/binary-dominion.mjs";
 import {
   hasAstralConverter, astralRegen, hasParagonCoil, PARAGON_FLAG, PARAGON_COST, paragonIntBonus,
   hasVenefactor, VENEFACTOR_AP, VENEFACTOR_REACTION, fellDischargeEffect, FELL_DISCHARGE_SUCCESSES,
-  MAGNETO_OPTIONS, magnetoPlan, magnetoLift
+  MAGNETO_OPTIONS, MAGNETO_COCOON_FLAG, magnetoPlan, magnetoLift
 } from "../rules/malagra-talents.mjs";
 
 const NS = "warhammer-dbc";
@@ -124,7 +125,7 @@ export function magnetoEffectData(picks = {}) {
   if (cocoon) changes.push(...legacyEffectsToChanges({ armourAll: cocoon }));
   if (num(picks.beast) > 0) changes.push({ key: "system.fearRating", type: "upgrade", value: 2, phase: expectedPhase("system.fearRating"), priority: 0 });
   if (!changes.length) return null;
-  return { name: "Магнитоморфоз", img: "icons/svg/lightning.svg", system: { changes }, flags: { [NS]: { [MAGNETO_FLAG]: true } } };
+  return { name: "Магнитоморфоз", img: "icons/svg/lightning.svg", system: { changes }, flags: { [NS]: { [MAGNETO_FLAG]: true, ...(cocoon ? { [MAGNETO_COCOON_FLAG]: true } : {}) } } };
 }
 
 /** Активация Ferric Commandment вместо двух рук: распределить I.b баллов. */
@@ -155,7 +156,7 @@ export async function useMagnetomorphosis(actor) {
   const lift = magnetoLift(ib);
   const lines = [`Потрачено ${plan.spent} из ${ib} баллов.`];
   if (picks.hand) lines.push(`Магнитных рук: <b>${picks.hand}</b>.`);
-  if (picks.cocoon) lines.push(`Кокон: +<b>${picks.cocoon}</b> AP всем частям тела (эффект на листе). На земле нейтрализует E(El) атаки, −2 к интенсивности Haywire.`);
+  if (picks.cocoon) lines.push(`Кокон: +<b>${picks.cocoon}</b> AP всем частям тела (эффект на листе). На земле нейтрализует E(El) атаки и уменьшает Haywire на 2 — само.`);
   if (picks.beast) lines.push("Кокону придана форма чудовищ: рейтинг Страха 2.");
   if (picks.lift) lines.push(`Подъём: до <b>${lift.kg}</b> кг (наполовину металлическая цель или в тяжёлой металлической броне), левитация на <b>${lift.m}</b> м. Целей: ${picks.lift}.`);
   lines.push("Снять — та же кнопка ещё раз.");
@@ -192,8 +193,8 @@ export async function useRogoex(actor) {
   });
   if (!which) return;
   const lines = [`<div class="roll-threshold" style="font-size:0.85em;">Вместо: ${ROGOEX_SKILLS[which]}.</div>`];
-  if (target && !hasMechanicusImplants(target)) {
-    lines.push(`<div class="roll-threshold" style="font-size:0.85em;">⚠️ У ${esc(target.name)} не видно Имплантов Механикум — Рогоекс работает только против них и носящих Латы Скитариев.</div>`);
+  if (target && !hasMechanicusImplants(target) && !isSkitariiActor(target)) {
+    lines.push(`<div class="roll-threshold" style="font-size:0.85em;">⚠️ У ${esc(target.name)} не видно ни Имплантов Механикум, ни Лат Скитариев — Рогоекс работает только против них и носящих Латы Скитариев.</div>`);
   }
   return rollMech1Test(actor, { title: "Рогоекс", icon: "🔍", group: "forbiddenLore", specialty: "Mechanicum", char: "int", lines });
 }

@@ -72,6 +72,7 @@ import {
   CONSTRICTOR_CAPABILITY, GRAPPLE_TAIL_FLAG, CONSTRICTOR_TAIL_HANDS, CONSTRICTOR_ATHLETICS_BONUS,
   constrictorTailSb, VENOM_BITE_CAPABILITY, venomBiteDamage
 } from "../rules/naga-traits.mjs";
+import { willowBonus, heldRounds, holdDamage } from "../rules/psy-creatures.mjs";
 import { VAST_CAPABILITY, VAST_SIZE_FLAG, vastGrappleSize, vastCanEnvelop } from "../rules/strange-invulnerability.mjs";
 
 const NS = "warhammer-dbc";
@@ -181,6 +182,8 @@ export function grappleTestMods(actor, partner, { athletics = true, ignoreSize =
   if (t) out.push({ label: "Щупальце", value: t });
   const c = athletics ? constrictorAthleticsBonus(actor) : 0;
   if (c) out.push({ label: "Хвост Удава", value: c });
+  const willow = willowBonus(actor);
+  if (willow) out.push({ label: "Аспект Ивы", value: willow });
   // Жокей (стр. 62): «игнорируя штрафы за разницу в Размерах».
   const s = ignoreSize ? 0 : grappleSizePenalty(actor, partner);
   if (s) out.push({ label: "меньше Размером", value: s });
@@ -545,7 +548,8 @@ async function _resolveWrenchSuccess(actor) {
     }, { rolls: [roll] });
   } else if (choice.dmg) {
     const roll = await new Roll("1d5").evaluate();
-    const dmg = roll.total + wrenchSb;
+    const hold = holdDamage(actor); // Живущие Внизу: +бPR псайкера за Раунд удержания
+    const dmg = roll.total + wrenchSb + hold;
     const wrenchDealt = await dealDamageToTarget(partner, {
       rawDamage: dmg, penetration: 0, damageType: "impact", damageSubtype: "crushing", ignoreArmour: true,
       hitLocation: "Торс", melee: true,
@@ -553,7 +557,7 @@ async function _resolveWrenchSuccess(actor) {
     }, actor, "grapple");
     if (wrenchDealt) await postTestCard(actor, {
       icon: rollIcon("sword","#e08a3a"), title: `Заломить: урон ${esc(partner.name)}`,
-      lines: [`<div class="roll-dice">1d5: <b>${roll.total}</b> + S.b <b>${wrenchSb}</b>${tailHold ? " (хвост Удава)" : ""} = <b>${dmg}</b> I(Cr), броня проигнорирована</div>`]
+      lines: [`<div class="roll-dice">1d5: <b>${roll.total}</b> + S.b <b>${wrenchSb}</b>${tailHold ? " (хвост Удава)" : ""}${hold ? ` + удержание <b>${hold}</b>` : ""} = <b>${dmg}</b> I(Cr), броня проигнорирована</div>`]
     }, { rolls: [roll] });
   }
   if (choice.fat) {
@@ -686,13 +690,16 @@ export function grappleTechDef(actor, def) {
   const partner = def.opponent ?? grapplePartner(actor);
   const char = def.defaultChar || "s";
   const mods = grappleTestMods(actor, partner, { athletics: char === "s", ignoreSize: !!def.jockey });
+  // Аспект Ивы: «может применять A в тестах Захвата вместо S» — и когда держат его.
+  const willowA = char === "s" && willowBonus(actor) > 0;
   return {
     ...def,
     defaultChar: char,
-    allowedChars: [char],
-    skills: { s: "athletics", ag: "acrobatics" },
-    charLabels: { s: "Athletics(S)", ag: "Acrobatics(A)" },
-    resist: [{ skill: "athletics" }],
+    allowedChars: willowA ? [char, "ag"] : [char],
+    skills: { s: "athletics", ag: willowA ? "athletics" : "acrobatics" },
+    ...(willowA ? { skillChars: ["ag"] } : {}),
+    charLabels: { s: "Athletics(S)", ag: willowA ? "Athletics(A)" : "Acrobatics(A)" },
+    resist: [{ skill: "athletics" }, ...(partner && willowBonus(partner) ? [{ skill: "athletics", char: "ag" }] : [])],
     opponents: () => (partner ? [partner] : []),
     extraBonus: (def.extraBonus ?? 0) + mods.reduce((n, m) => n + m.value, 0),
     extraBonusLabel: mods.map(m => m.label).join(", ") || def.extraBonusLabel,
@@ -721,7 +728,7 @@ export async function _doSqueeze(actor, { free = false } = {}) {
   if (!partner) return ui.notifications.warn(`${actor.name}: партнёр по Борьбе не найден (Захват уже разорван?).`);
   // free — Наскок (Талант Пугилиста): «Сжать ... как свободные действия».
   if (!free && !(await spendActionPoints(actor, 1, { physical: true }))) return ui.notifications.warn("⚠️ Сжать: не хватает ОД (Полудействие).");
-  const n = (Number(flagOf(partner, SQUEEZE_PENDING_FLAG)) || 0) + 1;
+  const n = (Number(flagOf(partner, SQUEEZE_PENDING_FLAG)) || 0) + 1 + heldRounds(actor); // Живущие Внизу: ещё −10 за Раунд удержания
   await writeToTarget(partner, { kind: "update", data: { [`flags.${NS}.${SQUEEZE_PENDING_FLAG}`]: n } }, actor);
   await postTestCard(actor, {
     icon: rollIcon("sword","#e08a3a"), title: "Борьба: Сжать",
@@ -1649,6 +1656,9 @@ export function showGrappleDialog(actor) {
     }
   });
 }
+
+/** Окно «Заломить» без общего окна Борьбы (кнопка щупальца, combat/psy-creatures.mjs). */
+export const startWrench = actor => _showContestDialog(actor, grappleTechDef(actor, ATTACKER_TESTS.wrench));
 
 // Экспорт ТОЛЬКО ради теста (test/combat/damage-subtype-sources.test.mjs —
 // подвид урона в прямых попаданиях Борьбы, wdbc-9zpt): внутри системы их зовёт

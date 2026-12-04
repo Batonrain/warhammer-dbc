@@ -27,7 +27,9 @@ describe("TERRAIN_PROPS", () => {
   });
 
   it("модификаторы — только те значения, что реально встречаются в таблице (10/0/-10/-20)", () => {
-    for (const p of TERRAIN_PROPS) expect([10, 0, -10, -20]).toContain(p.mod);
+    // Чеснок — не из таблицы стр. 29, а инструмент (стр. 261): своя зона −30.
+    for (const p of TERRAIN_PROPS.filter(x => x.key !== "caltrops")) expect([10, 0, -10, -20]).toContain(p.mod);
+    expect(TERRAIN_PROPS.find(x => x.key === "caltrops")?.mod).toBe(-30);
   });
 });
 

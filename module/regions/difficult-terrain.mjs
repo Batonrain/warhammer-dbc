@@ -15,6 +15,8 @@ import { esc } from "../helpers/utils.mjs";
 import { SURE_TREAD_UNSLOWED_FLAG, sureTreadUnslowedActive } from "../rules/squat-traits.mjs";
 
 // Без префикса пакета — см. комментарий у LINGER_ZONE_TYPE (module/regions/linger-zone.mjs).
+import { psyQuakeTerrain } from "../rules/psy-fields.mjs";
+
 export const DIFFICULT_TERRAIN_TYPE = "difficultTerrain";
 
 // Таблица «Ландшафт — модификатор» (корбук, стр. 29). Ключ поля схемы →
@@ -30,7 +32,9 @@ export const TERRAIN_PROPS = [
   { key: "crowd",       label: "Плотная толпа",        mod: -20 },
   { key: "corpses",     label: "Трупы",                mod: -20 },
   { key: "rubble",      label: "Обломки",              mod: -20 },
-  { key: "earthquake",  label: "Землетрясение",        mod: -20 }
+  { key: "earthquake",  label: "Землетрясение",        mod: -20 },
+  // Чеснок (core стр. 261, rules/caltrops.mjs): не из таблицы стр. 29 — своя зона инструмента.
+  { key: "caltrops",    label: "Чеснок",               mod: -30 }
 ];
 
 export class DifficultTerrainBehaviorType extends foundry.data.regionBehaviors.RegionBehaviorType {
@@ -157,13 +161,102 @@ export async function placeSmokeZone(shape, name = "Дым") {
   return region;
 }
 
+/**
+ * Дымовая зона в ЗАДАННОЙ точке — без ручной расстановки курсором (возврат QA 01.12:
+ * Выхлопной Тормоз, Выгорающий Банк и Кадило ставили дым «на курсоре», и атака ждала клика).
+ * Дым на самом стрелке/носителе — центр уже известен, спрашивать нечего.
+ * @param {object} shape  blastCircleShape(meters, pxPerMeter()) с x/y центра
+ * @returns {Promise<RegionDocument|null>}
+ */
+export async function createSmokeZone(shape, name = "Дым", { sceneId = null } = {}) {
+  const scene = sceneId ? game.scenes?.get(sceneId) : canvas?.scene;
+  if (!scene || (!sceneId && !canvas?.ready)) return null;
+  // Region с поведением создаёт только ГМ (ядро Foundry) — игрок просит активного ГМа сокетом
+  // (warhammer-dbc.mjs, action "smokeZonePlace"; тот же приём, что regions/tech-zone.mjs).
+  if (!game.user.isGM) {
+    if (!game.users?.activeGM) { ui.notifications?.warn("Дым ставит Мастер — его нет в игре."); return null; }
+    game.socket?.emit("system.warhammer-dbc", { action: "smokeZonePlace", userId: game.user.id, sceneId: scene.id, shape, name });
+    return null;
+  }
+  // Радиус не больше 30 м: запрос игрока — не произвольная зона на всю сцену.
+  const maxR = 30 * (canvas?.dimensions?.distancePixels ?? (canvas?.grid?.size ?? 100) / (canvas?.grid?.distance ?? 1));
+  const safe = { ...shape };
+  for (const k of ["radius", "radiusX", "radiusY"]) if (Number(safe[k]) > maxR) safe[k] = maxR;
+  const [region] = await scene.createEmbeddedDocuments("Region", [{
+    name,
+    shapes: [safe],
+    color: game.user.color.toString(),
+    highlightMode: "coverage",
+    displayMeasurements: true,
+    behaviors: [{ name: "Трудный ландшафт (Дым)", type: DIFFICULT_TERRAIN_TYPE, system: { smoke: true } }]
+  }]);
+  return region ?? null;
+}
+
+/**
+ * Трудный Ландшафт (−N) в форме шаблона психосилы (Шторм Перемен, Борей, Тяжесть Мира) — Region ставит ГМ
+ * (игрок просит сокетом «terrainZonePlace», warhammer-dbc.mjs).
+ */
+export async function createTerrainZone(shape, extraMod, name = "Трудный ландшафт", { sceneId = null } = {}) {
+  const scene = sceneId ? game.scenes?.get(sceneId) : canvas?.scene;
+  if (!scene || !shape?.type) return null;
+  const mod = Math.max(-30, Math.min(0, Number(extraMod) || 0));
+  if (!mod) return null;
+  if (!game.user.isGM) {
+    if (!game.users?.activeGM) { ui.notifications?.warn("Зону ставит Мастер — его нет в игре."); return null; }
+    game.socket?.emit("system.warhammer-dbc", { action: "terrainZonePlace", userId: game.user.id, sceneId: scene.id, shape, extraMod: mod, name });
+    return null;
+  }
+  // Радиус не больше 60 м: запрос игрока — не произвольная зона на всю сцену.
+  const maxR = 60 * (canvas?.dimensions?.distancePixels ?? (canvas?.grid?.size ?? 100) / (canvas?.grid?.distance ?? 1));
+  const safe = { ...shape };
+  for (const k of ["radius", "radiusX", "radiusY"]) if (Number(safe[k]) > maxR) safe[k] = maxR;
+  const [region] = await scene.createEmbeddedDocuments("Region", [{
+    name: String(name || "Трудный ландшафт").slice(0, 80), shapes: [safe], color: "#8a6a4a",
+    highlightMode: "coverage", displayMeasurements: true,
+    behaviors: [{ name: `Трудный ландшафт (${mod})`, type: DIFFICULT_TERRAIN_TYPE, system: { extraMod: mod } }]
+  }]);
+  return region ?? null;
+}
+
+/**
+ * Зона Чеснока 2×2 м (rules/caltrops.mjs) в заданном месте — Region ставит ГМ
+ * (игрок просит сокетом «caltropsZonePlace», warhammer-dbc.mjs).
+ * @param {{type:"rectangle",x:number,y:number,width:number,height:number}} shape
+ */
+export async function createCaltropsZone(shape, name = "Чеснок", { sceneId = null } = {}) {
+  const scene = sceneId ? game.scenes?.get(sceneId) : canvas?.scene;
+  if (!scene) return null;
+  if (!game.user.isGM) {
+    if (!game.users?.activeGM) { ui.notifications?.warn("Зону ставит Мастер — его нет в игре."); return null; }
+    game.socket?.emit("system.warhammer-dbc", { action: "caltropsZonePlace", userId: game.user.id, sceneId: scene.id, shape, name });
+    return null;
+  }
+  // Только прямоугольник не больше 2×2 м (с запасом на округление): запрос игрока — не произвольная зона.
+  const unit = canvas?.dimensions?.distancePixels ?? (canvas?.grid?.size ?? 100) / (canvas?.grid?.distance ?? 1);
+  const side = 2 * unit * 1.01;
+  const safe = { type: "rectangle", x: Number(shape?.x) || 0, y: Number(shape?.y) || 0,
+    width: Math.min(Number(shape?.width) || side, side), height: Math.min(Number(shape?.height) || side, side) };
+  const [region] = await scene.createEmbeddedDocuments("Region", [{
+    name: String(name || "Чеснок").slice(0, 80),
+    shapes: [safe],
+    color: "#8a8a8a",
+    highlightMode: "coverage",
+    displayMeasurements: true,
+    behaviors: [{ name: "Трудный ландшафт (Чеснок)", type: DIFFICULT_TERRAIN_TYPE, system: { caltrops: true } }]
+  }]);
+  return region ?? null;
+}
+
 export function getTerrainInfoForToken(tokenDoc) {
   const regions = tokenDoc?.regions;
-  if (!regions || !regions.size) return { inTerrain: false, props: [], extraMod: 0 };
-  const props = [];
+  // Сотрясение (rules/psy-fields.mjs): земля под ногами — Землетрясение −40.
+  const quake = psyQuakeTerrain(tokenDoc?.actor);
+  if (!quake && (!regions || !regions.size)) return { inTerrain: false, props: [], extraMod: 0 };
+  const props = quake ? [{ key: "earthquake", label: "Землетрясение (Сотрясение)", mod: quake }] : [];
   let extraMod = 0;
-  let any = false;
-  for (const region of regions) {
+  let any = !!quake;
+  for (const region of regions ?? []) {
     for (const behavior of region.behaviors) {
       if (behavior.type !== DIFFICULT_TERRAIN_TYPE || behavior.disabled) continue;
       any = true;

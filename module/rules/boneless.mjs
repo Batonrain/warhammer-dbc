@@ -54,3 +54,16 @@ const FRACTURE_RE = /(перелом|сломан|сломал|раздробл|
 export function isFractureCrit(text) {
   return FRACTURE_RE.test(String(text ?? ""));
 }
+
+/**
+ * Аморфная форма Бескостного (стр. 442, 597-r5): «уменьшает рейтинг своего
+ * Трейта Unnatural S (если он у него есть) на 2». Аморфная форма — у актора
+ * и мутация Бескостный, и Черта Amorphous (кнопка «Устоять на ногах»).
+ * @returns {number} на сколько урезать Unnatural S (0 — не урезать)
+ */
+export function bonelessUnnaturalSCut(items, currentS) {
+  const list = [...(items ?? [])];
+  const has = re => list.some(i => (i?.type === "mutation" || i?.type === "trait") && re.test(String(i?.name ?? "")));
+  if (!(Number(currentS) > 0) || !has(/boneless|бескостн/i) || !has(/amorphous|аморфн/i)) return 0;
+  return Math.min(2, Number(currentS));
+}

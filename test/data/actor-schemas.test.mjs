@@ -53,7 +53,7 @@ const MINION_FIELDS = {
 // полей нет в снимке. Ссылку на скакуна хранит ВСАДНИК — скакуном бывает и
 // техника, у которой общей схемы существа нет вовсе (rules/mount.mjs).
 const MOUNT_FIELDS = {
-  mount: { uuid: "", role: "rider", speed: "still", sync: false, linked: false, skidUsed: false, bladesUsed: 0 }
+  mount: { uuid: "", role: "rider", speed: "still", sync: false, linked: false, skidUsed: false, bladesUsed: 0, tunedBikeUuid: "" }
 };
 
 /** Расхождения сверх общих для трёх типов с характеристиками. */
@@ -243,6 +243,8 @@ const DEVIATIONS = {
     // Опыт на Техночудеса: раньше суммировался вместе с Психосилами в одну
     // статью spentPsy, теперь у него своя строка в Опыте.
     "experience.spentTech": 0,
+    // Бесчестие, купленное за опыт (стр. 437, core-10 п.2) — заведено гораздо позже template.json.
+    "experience.infamyBought": 0,
     // База рукопашной атаки (стр. 13) — заведена отдельно от Приёма гораздо
     // позже template.json, тем же приёмом, что и meleeStance когда-то.
     meleeBase: "standard",

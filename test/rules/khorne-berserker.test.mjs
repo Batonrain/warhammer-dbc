@@ -14,7 +14,7 @@ import {
   nailsTestNeeded, nailsForcePeril, isBleeding, forHeCaresNotBonus, extraFuriousReactionReady, wrathKeeps,
   bloodOfferingDamage, bloodOfferingMark, bloodOfferingActive, bloodOfferingTurnEnd, skullOfferingMark, skullOfferingBonus,
   paintItRedApplies, rolledEightOnAnyDie, paintItRedNeedsBleedPill, temperedAdd, temperedWeaponHeld, temperedRules,
-  FOR_HE_CARES_NOT_FLAG
+  isTemperedWeapon, stripTemperedDestroy, FOR_HE_CARES_NOT_FLAG
 } from "../../module/rules/khorne-berserker.mjs";
 import { meleeBaseBonus } from "../../module/rules/berserker-talents.mjs";
 import { hatredTargetsOf } from "../../module/rules/predicates.mjs";
@@ -306,6 +306,45 @@ describe("Закалённое в Крови", () => {
     const marked = { "warhammer-dbc.temperedInBlood": { combatId: "c1", weaponIds: [blade.id] } };
     expect(temperedWeaponHeld(actorOf([blade], { flags: marked }), "c1")).toBe(false);
     expect(temperedWeaponHeld(actorOf([talent("Tempered in Blood")]), "c1")).toBe(false);
+  });
+
+  it("выбить нельзя именно Закалённое: есть другое оружие — флаг «только другое», не общий иммунитет", () => {
+    const blade = weapon();
+    const pistol = asItem({ type: "weapon", name: "Пистолет", system: { weaponClass: "pistol", damageType: "impact" } });
+    const marked = { "warhammer-dbc.temperedInBlood": { combatId: "c1", weaponIds: [blade.id] } };
+    const both = actorOf([talent("Tempered in Blood"), blade, pistol], { flags: marked });
+    const [rule] = temperedRules(both, "c1");
+    expect(rule.effects[0].target).toBe("combat.someWeaponsUndisarmable");
+    expect(rule.label).toContain("Клинок");
+    expect(rule.label).toContain("только другое");
+    const only = actorOf([talent("Tempered in Blood"), blade], { flags: marked });
+    expect(temperedRules(only, "c1")[0].effects[0].target).toBe("combat.cannotBeDisarmed");
+    // Интегральная атака тела (кулак) не в счёт «другого оружия» — её и так не выбить.
+    const fist = asItem({ type: "weapon", name: "Кулак", system: { weaponClass: "melee" }, flags: { "warhammer-dbc": { integralAttack: true } } });
+    const withFist = actorOf([talent("Tempered in Blood"), blade, fist], { flags: marked });
+    expect(temperedRules(withFist, "c1")[0].effects[0].target).toBe("combat.cannotBeDisarmed");
+  });
+
+  it("«Уничтожено» снимается из правки Закалённого оружия; чужое и вне боя — нет", () => {
+    const blade = weapon();
+    const other = weapon();
+    const a = actorOf([talent("Tempered in Blood"), blade, other], {
+      flags: { "warhammer-dbc.temperedInBlood": { combatId: "c1", weaponIds: [blade.id] } }
+    });
+    expect(isTemperedWeapon(a, blade, "c1")).toBe(true);
+    const nested = { system: { destroyed: true, magazineCur: 0 } };
+    expect(stripTemperedDestroy(a, blade, nested, "c1")).toBe(true);
+    expect(nested).toEqual({ system: { magazineCur: 0 } });
+    const flat = { "system.destroyed": true };
+    expect(stripTemperedDestroy(a, blade, flat, "c1")).toBe(true);
+    expect(flat).toEqual({});
+    const repair = { system: { destroyed: false } };
+    expect(stripTemperedDestroy(a, blade, repair, "c1")).toBe(false);
+    expect(repair.system.destroyed).toBe(false);
+    expect(stripTemperedDestroy(a, other, { system: { destroyed: true } }, "c1")).toBe(false);
+    expect(stripTemperedDestroy(a, blade, { system: { destroyed: true } }, "c2")).toBe(false);
+    expect(stripTemperedDestroy(actorOf([blade], { flags: { "warhammer-dbc.temperedInBlood": { combatId: "c1", weaponIds: [blade.id] } } }),
+      blade, { system: { destroyed: true } }, "c1")).toBe(false);
   });
 
   it("через реестр правил возможность читается у актёра", () => {

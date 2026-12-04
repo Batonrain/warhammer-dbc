@@ -608,3 +608,15 @@ describe("Крепкий Орешек: кубик Кровотечения бр�
     expect(a._store["warhammer-dbc.deceased"]).toBe(true);
   });
 });
+
+// Неумирающий (core-12-m п.9): «умереть от шока» — тоже смерть от Критического Эффекта → отсрочка.
+describe("смерть от шока у Неумирающего", () => {
+  it("провал — не смерть, а Без сознания с отсчётом", async () => {
+    const a = hero({ t: 40 });
+    a.items.push({ id: "und", type: "trait", name: "Undying / Неумирающий", system: {}, flags: {} });
+    captured.dice = [90, 3];
+    await rollShockDeath(a, { cause: "шока" });
+    expect(a._store["warhammer-dbc.deceased"]).toBeUndefined();
+    expect(a._store["warhammer-dbc.undyingDying"]).toEqual({ turns: 3 });
+  });
+});

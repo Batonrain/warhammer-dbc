@@ -1,0 +1,32 @@
+/* ═══════════════════════════════════════════════════════
+   НЕХВАТКА ⚙ В НАЧАЛЕ ХОДА — кнопки «⏻ Отключить Процесс»
+   (макет п.1, «Верстай» Сергея 01.12). Разметку карточки собирает Код
+   (sheets/tabs/tech.mjs::cognitionRest), обработчик — hooks.mjs.
+   Ожидаемая разметка (внутри .wh-roll-result):
+     <div class="wh-process-shortfall">
+       <div class="wh-process-left">Осталось покрыть: <b>N</b> ⚙</div>
+       <div class="wh-process-off-list">
+         <button class="wh-tech-process-off-btn" data-actor-uuid data-item-id>⏻ Отключить «Имя» (2 ⚙)</button>
+         …
+       </div>
+     </div>
+   Нажатая кнопка: disabled + класс is-off, текст «… — отключено».
+   Остаток 0: на контейнер класс is-covered, строка «Процессы покрыты».
+═══════════════════════════════════════════════════════ */
+.wh-process-shortfall {
+  margin-top: 4px; padding: 4px 6px;
+  border: 1px solid rgba(200, 80, 60, 0.55); border-radius: 3px;
+  background: rgba(200, 80, 60, 0.08);
+}
+.wh-process-shortfall .wh-process-left { font-size: 0.9em; margin-bottom: 4px; }
+.wh-process-shortfall .wh-process-left b { color: #e0624a; }
+.wh-process-off-list { display: flex; flex-direction: column; gap: 3px; }
+.wh-tech-process-off-btn {
+  width: 100%; text-align: left; font-size: 0.85em; line-height: 1.6; padding: 0 6px;
+  border: 1px solid #9a3b3b; border-radius: 3px; cursor: pointer;
+}
+.wh-tech-process-off-btn:hover:not(:disabled) { background: rgba(200, 80, 60, 0.18); }
+.wh-tech-process-off-btn.is-off,
+.wh-tech-process-off-btn:disabled { opacity: 0.45; cursor: default; border-color: rgba(128, 128, 128, 0.5); }
+.wh-process-shortfall.is-covered { border-color: rgba(60, 138, 79, 0.6); background: rgba(60, 138, 79, 0.08); }
+.wh-process-shortfall.is-covered .wh-process-left b { color: #4fae66; }

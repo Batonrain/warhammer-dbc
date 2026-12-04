@@ -49,9 +49,9 @@ describe("какие тесты — «выслеживание, преследо
 describe("infamyTestContext — тест из флагов карточки", () => {
   it("skillTest и атака", () => {
     expect(infamyTestContext({ flags: { "warhammer-dbc": { skillTest: { skill: "survival", group: "" } } } }))
-      .toEqual({ skill: "survival", group: "", attack: false });
+      .toEqual({ skill: "survival", group: "", attack: false, char: "" });
     expect(infamyTestContext({ flags: { "warhammer-dbc": { attack: { actorId: "x" } } } }))
-      .toEqual({ skill: "", group: "", attack: true });
+      .toEqual({ skill: "", group: "", attack: true, char: "" });
     expect(infamyTestContext({ flags: {} })).toBeNull();
   });
 });

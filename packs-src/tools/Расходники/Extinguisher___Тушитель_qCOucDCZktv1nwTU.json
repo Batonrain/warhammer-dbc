@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/tool.svg",
   "system": {
     "description": "Небольшой баллон CO2, химингибиторов и охладителей.",
-    "notes": "Действие «потушить Горение» — не тест Навыка/Характеристики.",
+    "notes": "Кнопка: потушить Горение на себе или на выбранной цели в пределах S.b м — полудействие, без броска, баллон расходуется (−1 шт.).",
     "quantity": 1,
     "weight": 1,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Инструменты», стр. 261)",
@@ -29,7 +29,28 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "extinguisherCharge": true,
+      "mechanics": [
+        {
+          "id": "extinguishGrp001",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "extinguishUse001",
+              "kind": "script",
+              "label": "Тушитель: потушить себя или цель в S.b м (полудействие)",
+              "code": "return await useExtinguisherCharge(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

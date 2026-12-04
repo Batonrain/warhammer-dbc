@@ -30,7 +30,8 @@ import {
 } from "../rules/run-and-gun.mjs";
 import { RUNNING_THROW_PENDING_FLAG, runningThrowEligibleWeapon } from "../rules/throwing-talents.mjs";
 import { enemyContactTokenDocs } from "./free-attack.mjs";
-import { FLY_BY_FLAG, flyByBlockReason, flyByRoundKey, flyByAfterShot } from "../rules/moritat-talents.mjs";
+import { FLY_BY_FLAG, flyByBlockReason, flyByRoundKey, flyByAfterShot,
+  CHAIN_SHOT_FLAG, chainShotBlockReason, chainShotAfterShot } from "../rules/moritat-talents.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -38,7 +39,9 @@ const NS = "warhammer-dbc";
 export const FREE_SHOT_KINDS = Object.freeze({
   hipShooting: "hipShooting", drawFire: "drawFire", runAndGun: "runAndGun", bayonetCharge: "bayonetCharge", runningThrow: "runningThrow", independent: "independent",
   // Пролётом (Моритат, combat/moritat-talents.mjs): Одиночный Выстрел из каждого экипированного оружия.
-  flyBy: "flyBy"
+  flyBy: "flyBy",
+  // Цепной Выстрел (Моритат): до BS.b Одиночных Выстрелов из пистолета, обрыв на промахе/клине.
+  chainShot: "chainShot"
 });
 
 /**
@@ -54,6 +57,9 @@ export function runAndGunOfferHtml(actor) {
 }
 
 /** Метка проверки Натиска этого Раунда: «<id боя>:<раунд>» ("" — вне боя, метка не ставится). */
+import { crawlerMoveBan, markCrawlerMove } from "../rules/crawler.mjs";
+import { critNoRunBan, critRunFatigue } from "./crit-penalties.mjs";
+
 function chargeRoundKey() {
   const c = game.combat;
   return c?.started ? `${c.id}:${c.round}` : "";
@@ -91,6 +97,9 @@ export async function chargeAttackGate(actor) {
   const key = chargeRoundKey();
   const mark = actor?.getFlag?.(NS, CHARGE_CHECKED_FLAG);
   if (key && mark === key) return { ok: true, first: false };
+  // Ползун (core-12-m п.9): Бег или Натиск — раз в 2 Раунда.
+  const crawler = crawlerMoveBan(actor) || critNoRunBan(actor);
+  if (crawler) return { ok: false, first: false, reason: crawler };
   // Тест Подавления уже провален в этом Раунде (HUD или прошлая попытка) — Натиск не удался, перебрасывать нельзя.
   if (key && mark === `${key}:failed`) return { ok: false, first: false };
   const { coveringFireChargeCheck } = await import("./covering-fire.mjs");
@@ -104,6 +113,9 @@ export async function chargeAttackGate(actor) {
  * кнопки выстрела — как карточка declareCharge.
  */
 export async function chargeAttackStarted(actor, first) {
+  // Ползун (core-12-m п.9): Натиск засчитан, только когда атака состоялась — ОД
+  // списаны, тест Подавления пройден (ревью core-12: раньше метка ставилась до них).
+  if (first) { await markCrawlerMove(actor); await critRunFatigue(actor); }
   if (!first || !hasRunAndGun(actor)) return;
   await actor.setFlag(NS, RUN_AND_GUN_PENDING_FLAG, true);
   await ChatMessage.create({
@@ -234,6 +246,13 @@ export async function activateFreeShot(actorUuid, kind, itemId = "") {
     const { showAttackDialog } = await import("../sheets/attack-dialog.mjs");
     return showAttackDialog(actor, item, { freeShot: kind });
   }
+  if (kind === FREE_SHOT_KINDS.chainShot) {
+    const item = actor.items.get(itemId);
+    const reason = item ? chainShotBlockReason(actor.getFlag?.(NS, CHAIN_SHOT_FLAG), item.id, flyByRoundKey(game.combat)) : "Цепной Выстрел: оружие не найдено";
+    if (reason) return ui.notifications?.warn(reason);
+    const { showAttackDialog } = await import("../sheets/attack-dialog.mjs");
+    return showAttackDialog(actor, item, { freeShot: kind });
+  }
   if (kind === FREE_SHOT_KINDS.drawFire) {
     const item = actor.items.get(itemId);
     if (!item) return ui.notifications?.warn("Огонь с Вытягивания: пистолет не найден.");
@@ -249,7 +268,9 @@ export async function activateFreeShot(actorUuid, kind, itemId = "") {
  * Почему бесплатный выстрел сейчас нельзя ("" — можно). Окно могли открыть дважды, поэтому условия
  * перепроверяются на самом броске, а не только на кнопке.
  */
-export function freeShotBlockReason(actor, kind) {
+export function freeShotBlockReason(actor, kind, item = null) {
+  if (kind === FREE_SHOT_KINDS.chainShot)
+    return chainShotBlockReason(actor.getFlag?.(NS, CHAIN_SHOT_FLAG), item?.id ?? "", flyByRoundKey(globalThis.game?.combat));
   if (kind === FREE_SHOT_KINDS.hipShooting && !actor.getFlag?.(NS, HIP_SHOOTING_FLAG)) return "Стрельба от Бедра: выстрел уже сделан";
   if (kind === FREE_SHOT_KINDS.drawFire && !isRoundCapabilityAvailable(actor, DRAW_FIRE_ROUND_FLAG)) return "Огонь с Вытягивания: в этом Раунде уже использован";
   if (kind === "coveringFire" && !actor.getFlag?.(NS, COVERING_FIRE_OFFER_FLAG)) return "Прикрывающий Огонь: очередь уже сделана";
@@ -275,7 +296,15 @@ export async function consumeFreeShot(actor, kind, item = null) {
   }
   if (kind === FREE_SHOT_KINDS.bayonetCharge) await actor.unsetFlag(NS, BAYONET_SHOT_PENDING_FLAG);
   if (kind === FREE_SHOT_KINDS.runningThrow) await actor.unsetFlag(NS, RUNNING_THROW_PENDING_FLAG);
+  // Цепной Выстрел: выстрел списывается после броска (attack.mjs → recordChainShot) — там известны промах и клин.
   if (kind === FREE_SHOT_KINDS.flyBy && item?.id) await actor.setFlag(NS, FLY_BY_FLAG, flyByAfterShot(actor.getFlag(NS, FLY_BY_FLAG), item.id));
+}
+
+/** Выстрел Цепного Выстрела сделан: промах или клин обрывают цепочку этого оружия. */
+export async function recordChainShot(actor, item, { stop = false } = {}) {
+  const st = actor?.getFlag?.(NS, CHAIN_SHOT_FLAG);
+  if (!st || !item?.id) return;
+  await actor.setFlag(NS, CHAIN_SHOT_FLAG, chainShotAfterShot(st, item.id, { stop }));
 }
 
 /** Выстрел Стрельбы от Бедра сделан — снять метку (вызывает окно атаки после списания). */

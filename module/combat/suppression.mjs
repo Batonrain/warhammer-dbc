@@ -41,6 +41,7 @@ import { coverApForToken } from "./cover.mjs";
 import { suppressionBonus } from "../rules/command.mjs";
 import { WEAKENED_WP_PENALTY } from "../rules/horde-damage.mjs";
 import { intoTheJawsOfHellActive } from "../rules/leadership-talents.mjs";
+import { commanderRescueFlag, commanderRescueHtml } from "./commander-rescue.mjs";
 
 /**
  * Надбавки Орды к любому тесту Подавления — и к самому тесту, и к его
@@ -74,7 +75,7 @@ function activeTokenOf(actor) {
 }
 
 /** Есть ли у актора СЕЙЧАС враг личного масштаба в Базовом/Глубоком контакте. */
-function actorMeleeContactNow(actor) {
+export function actorMeleeContactNow(actor) {
   const token = activeTokenOf(actor);
   return !!token && enemyContactTokenDocs(token.document).length > 0;
 }
@@ -146,6 +147,8 @@ export async function rollSuppressionTest(actor, { mod = 0, sourceLabel = "", so
     || intoTheJawsOfHellActive(intoTheJawsOfHell);
 
   if (!success) await actor.update(conditionApplyFields("pinned", null, actor));
+  // Благородство Обязывает (Герольд, core-13 п.4): провал Подавления гасит Архетип.
+  if (!success) await (await import("../apps/mechanics.mjs")).noblesseObligeFailed(actor, "Подавление");
   await applyLordOfExoditesFailPenalty(actor, { dof, usedReroll });
 
   // Подписи, а не голая сумма (wdbc-kuun): раньше здесь стояло « +30 -10»
@@ -158,6 +161,8 @@ export async function rollSuppressionTest(actor, { mod = 0, sourceLabel = "", so
   // движение к укрытию не автоматизировано (нет разметки путей на сцене),
   // но факт «уже стоит в зоне Укрытия» проверить можно, и напомнить/дать
   // кнопку Залечь, если нет.
+  // Командир может поднять бойца Запугиванием (core-14 п.9).
+  const rescue = success ? null : commanderRescueFlag(actor, { dof, kind: "suppression" });
   const notInCoverNote = (!success && !actorInCoverNow(actor))
     ? `<div class="roll-allout-note">Не в укрытии относительно источника — потратьте все действия, чтобы добраться до укрытия${actor.type === "horde" ? "." : ", или Залягте, если не выйдет."}
         ${actor.type === "horde" ? "" : `<button class="wh-suppression-prone-btn" type="button" data-actor-uuid="${actor.uuid}">Залечь (Ничком)</button>`}
@@ -171,18 +176,23 @@ export async function rollSuppressionTest(actor, { mod = 0, sourceLabel = "", so
     outcome: success
       ? `<span class="roll-success">Успех — сохраняет самообладание</span>`
       : `<span class="roll-failure">Провал — Подавлен (📌)</span>`,
-    sections: [notInCoverNote]
-  }, { rolls: [roll] });
+    sections: [notInCoverNote, commanderRescueHtml(rescue)]
+  }, { rolls: [roll], ...(rescue ? { flags: { "warhammer-dbc": { commanderRescue: rescue } } } : {}) });
   return { success, rv, threshold };
 }
 
 /** Кнопка «Залечь» на карточке провала (стр. 33) — не смог добраться до укрытия. */
-export async function applySuppressionProne(actor) {
+export async function applySuppressionProne(actor, messageId = "") {
   if (!actor) return;
   const fields = conditionApplyFields("prone", null, actor);
   if (!Object.keys(fields).length) return ui.notifications?.warn("⚠️ Иммунитет — Состояние «Повален» не наложено.");
-  await actor.update(fields);
+  // С какой карточки провала легли (core-12/14): если командир поднимет бойца
+  // Запугиванием с этой же карточки, «Залечь» снимается вместе с «Подавлен».
+  await actor.update({ ...fields, ...(messageId ? { [`flags.warhammer-dbc.${SUPPRESSION_PRONE_FLAG}`]: messageId } : {}) });
 }
+
+/** Флаг актора: id карточки провала Подавления, с которой он Залёг. */
+export const SUPPRESSION_PRONE_FLAG = "suppressionProneFrom";
 
 /**
  * Напоминание в конце Хода Подавленного персонажа (стр. 33) — две кнопки:

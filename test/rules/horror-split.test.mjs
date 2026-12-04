@@ -61,3 +61,14 @@ describe("Бестиарий", () => {
     expect(new Set(d.items.map(i => i._id)).size).toBe(d.items.length);
   });
 });
+
+import { horrorSplitInherit } from "../../module/rules/horror-split.mjs";
+describe("Синие Ужасы под тем же контролем (597-r1)", () => {
+  it("Хозяин, Владычество и Командование переходят; пустое не переносится", () => {
+    const orig = { system: { masterUuid: "Actor.M" }, flags: { "warhammer-dbc": {
+      dominionMaster: "Actor.R", dominionMasterName: "Ритуалист", dominionUntil: 500, dominionDeg: 2, commandedBy: "Actor.C", other: 1 } } };
+    expect(horrorSplitInherit(orig)).toEqual({ system: { masterUuid: "Actor.M" }, flags: { "warhammer-dbc": {
+      dominionMaster: "Actor.R", dominionMasterName: "Ритуалист", dominionUntil: 500, dominionDeg: 2, commandedBy: "Actor.C" } } });
+    expect(horrorSplitInherit({ system: {}, flags: {} })).toEqual({});
+  });
+});

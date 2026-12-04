@@ -1,11 +1,11 @@
 {
-  "name": "Barrel Grip / Ствол-рукоятка",
+  "name": "Handlegun / Ствол-рукоятка",
   "type": "weaponMod",
   "img": "systems/warhammer-dbc/assets/item-icons/weaponmod.svg",
   "folder": "kkPBRnRXnFwwlJmB",
   "system": {
     "description": "В рукоятке спрятан однозарядный пистолет (любой с модификацией Компактное): теряет Accurate, получает Inaccurate, Rld ×2 (макс 10), Clip 1. Стрелять только в Обратном Хвате. Легион-оружие принимает не-Легион пистолет, но не наоборот. Пистолет добывается отдельно.",
-    "notes": "Не смоделировано: Clip 1 (нет поля «переопределить магазин», только дельта), Rld×2, обратный хват.",
+    "notes": "Кнопка «Встроить ствол» в строке мода (Снаряжение): пистолет с модификацией Компактное уходит в рукоять, у оружия появляется профиль «Ствол: имя» — без Accurate, с Inaccurate, Rld ×2 (не дольше 10), Clip 1; стрелять можно только в Обратном Хвате. «Извлечь» возвращает пистолет.",
     "category": "melee",
     "modGroup": "blades",
     "requirement": "Нож или меч. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -26,16 +26,12 @@
       "reliabilityMod": 0,
       "balanceMod": 0,
       "weightPct": 0,
-      "addProps": [
-        {
-          "key": "inaccurate",
-          "rating": 0,
-          "rating2": 0
-        }
-      ],
-      "removeProps": [
-        "accurate"
-      ]
+      "addProps": [],
+      "removeProps": [],
+      "reloadMult": 1,
+      "reloadCap": 0,
+      "clipSet": 0,
+      "integratesWeapon": "blade"
     },
     "drukhari": false,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Рукопашное оружие», стр. 222)"

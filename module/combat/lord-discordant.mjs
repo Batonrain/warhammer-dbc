@@ -8,6 +8,8 @@
 import { esc } from "../helpers/utils.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 import { sizeOf } from "../rules/predicates.mjs";
+import { collectTestMods } from "../rules/roll-mods.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 import {
   CORRUPTED_NOOSPHERE_PROCESS, UPLINK_COST, HELLBOUND_FLAG, SPIRIT_EFFECTS,
   hasDaemonicUplink, hasMachineSpiritThief, hasDiscordantDuo, hasHellbound, hasTorturedSpirit,
@@ -134,10 +136,34 @@ export async function useMachineSpiritThief(actor, { spirits = null, source = "�
       rolls.push(r);
       lines.push(`🔆 Луч: <b>${r.total}</b> непоглощаемого урона технике в прямой видимости (выделите её целью).`);
       sections.push(dmgButton(actor, { damage: r.total, name: "Вор Духов: луч", ignoreArmour: true }));
+    } else if (key === "haywire" || key === "scrapcode") {
+      lines.push(`• ${esc(SPIRIT_EFFECTS[key])}.`);
+      sections.push(`<button class="wh-place-template-btn" type="button" data-shape="circle" data-meters="3" data-weapon-name="${esc(source)}">📐 Поставить шаблон 3 м</button>`
+        + (key === "haywire"
+          ? `<button class="wh-dodge-btn" type="button" data-extra-mod="0" data-hits-count="1" data-attacker-uuid="${actor.uuid}">Уклонение от шаблона</button>
+             <button class="wh-dodge-btn" type="button" data-extra-mod="30" data-hits-count="1" data-attacker-uuid="${actor.uuid}">Уклонение +30 (воспринимает Ноосферу)</button>
+             <button class="wh-apply-haywire-btn" type="button" data-rating="3" data-dmg2="" data-weapon-name="${esc(source)}">📡 ЭМИ (3 м) — по отмеченным целям</button>`
+          : `<button class="wh-scrapcode-btn" type="button" data-actor-uuid="${actor.uuid}">💾 Скрапкод: тест W+0 отмеченным техножрецам</button>`));
     } else lines.push(`• ${esc(SPIRIT_EFFECTS[key])}.`);
   }
   await say(actor, source, lines, { sections }, { rolls });
   return undefined;
+}
+
+/** Взрыв скрапкода: отмеченные (T) техножрецы — W+0 (против психосил); Провал — по Процессу за каждый нечётный Провал. */
+export async function rollScrapcode(actor) {
+  const targets = [...(game.user?.targets ?? [])].map(t => t.actor).filter(a => a && isTechPriest(a));
+  if (!targets.length) return warn("Отметьте (T) техножрецов в шаблоне скрапкода.");
+  const rolls = [], lines = [];
+  for (const t of targets) {
+    const mods = collectTestMods(t, { kind: "characteristic", char: "wp", againstPsychic: true });
+    const threshold = (Number(t.system?.characteristics?.wp?.total) || 0) + mods.total;
+    const r = await new Roll("1d100").evaluate();
+    rolls.push(r);
+    const o = testOutcome(r.total, threshold);
+    lines.push(`<b>${esc(t.name)}</b>: W ${threshold}, бросок ${r.total} — ${o.success ? "устоял" : `прекращает Процессов: <b>${Math.ceil(o.deg / 2)}</b> (снимите на его листе)`}.`);
+  }
+  return say(actor, "Скрапкод", lines, {}, { rolls });
 }
 
 /** Tortured Spirit: «Раз в Ход может за ментальное полудействие использовать Трейт Machine Spirit Thief, как если бы получил 1 украденный дух». */

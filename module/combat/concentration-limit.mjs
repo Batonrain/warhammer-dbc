@@ -19,6 +19,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { isEncounterActive, hasActionEconomy } from "./action-economy.mjs";
+import { critStateActive } from "../rules/crit-penalties.mjs";
 
 const FLAG_SCOPE = "warhammer-dbc";
 const FLAG_KEY = "concentrationActionsThisTurn";
@@ -30,6 +31,8 @@ export function concentrationActionLimit() {
 
 /** Хватит ли лимита ещё на одну Концентрацию в этом Ходу — вне боя лимит не считается вовсе. */
 export function canTakeConcentrationAction(actor) {
+  // Крит chemical/torso/3: «не может совершать … Концентрации на 1d5 Раундов» (core-14).
+  if (critStateActive(actor, "noAim")) return false;
   if (!isEncounterActive() || !hasActionEconomy(actor)) return true;
   const used = Number(actor.getFlag(FLAG_SCOPE, FLAG_KEY)) || 0;
   return used < concentrationActionLimit();

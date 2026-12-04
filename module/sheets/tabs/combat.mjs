@@ -98,6 +98,7 @@ import {
   showMarchDialog
 } from "../../combat/movement-actions.mjs";
 import { on } from "../../helpers/utils.mjs";
+import { willowBonus } from "../../rules/psy-creatures.mjs";
 
 export function activateCombatListeners(root, actor) {
 
@@ -114,6 +115,24 @@ export function activateCombatListeners(root, actor) {
     } else {
       showAttackDialog(actor, item);
     }
+  });
+
+  // Встроенный ствол рукопашного (Древкопушка/Ствол-рукоятка): выстрел — окно атаки сразу с профилем ствола;
+  // перезарядка — магазин этого профиля (combat/reload.mjs, свой ствол профиля).
+  on(root, ".weapon-integrated-attack", "click", ev => {
+    const item = actor.items.get(ev.currentTarget.dataset.itemId);
+    const profileIdx = Number(ev.currentTarget.dataset.profileIdx);
+    if (!item || !Number.isInteger(profileIdx)) return;
+    const open = () => showAttackDialog(actor, item, { profileIdx });
+    if ((game.user?.targets?.size ?? 0) === 0 && canvas?.ready) beginTargeting(actor, item, open);
+    else open();
+  });
+  on(root, ".weapon-integrated-reload", "click", async ev => {
+    const item = actor.items.get(ev.currentTarget.dataset.itemId);
+    const profileIdx = Number(ev.currentTarget.dataset.profileIdx);
+    if (!item || !Number.isInteger(profileIdx)) return;
+    const { _reloadWeapon } = await import("../../combat/reload.mjs");
+    await _reloadWeapon(actor, item, { profileIdx });
   });
 
   // Бросок дальнобойного оружия БЕЗ цели (тестовый или «на глазок»): открывает
@@ -487,6 +506,14 @@ export function activateCombatListeners(root, actor) {
           const p = bulldozeSizePenalty(me, opp);
           return [...(p ? [{ label: "меньше Размером", value: p }] : []), ...sturdyResistMods(opp, "knockdown")];
         } });
+    }
+    if (key === "disarm") {
+      // Обезоружить (core «Приёмы»): «С кнутом или кистенём — +10» — по категории оружия в руке, в Доп. модификатор.
+      const w = [...(actor.items ?? [])].find(i => i.type === "weapon" && i.system?.equipped && ["Кнут", "Кистень"].includes(i.system.meleeCategory));
+      // Аспект Ивы древесного духа: +20/+30 (rules/psy-creatures.mjs).
+      const willow = willowBonus(actor);
+      if (w || willow) return _showContestDialog(actor, { ...base, defaultMod: (w ? 10 : 0) + willow,
+        note: `${base.note}${w ? ` ${w.system.meleeCategory} в руке: +10 уже в Доп. модификаторе.` : ""}${willow ? ` Аспект Ивы: +${willow} уже в Доп. модификаторе.` : ""}` });
     }
     _showContestDialog(actor, base);
   });

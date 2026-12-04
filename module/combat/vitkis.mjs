@@ -120,6 +120,18 @@ export async function expireWarSeerAtTurnStart(actor) {
   else await actor.unsetFlag(NS, WAR_SEER_FLAG);
 }
 
+/** «Если цель выходит из боя, эффект прекращается досрочно» — цель убрана из очереди боя. */
+export async function dropWarSeerTarget(combat, gone) {
+  if (!gone?.uuid) return;
+  for (const c of combat?.combatants ?? []) {
+    const f = c.actor?.getFlag?.(NS, WAR_SEER_FLAG);
+    if (!f?.entries?.some(e => e.targetUuid === gone.uuid)) continue;
+    const entries = f.entries.filter(e => e.targetUuid !== gone.uuid);
+    if (entries.length) await c.actor.setFlag(NS, WAR_SEER_FLAG, { ...f, entries });
+    else await c.actor.unsetFlag(NS, WAR_SEER_FLAG);
+  }
+}
+
 /** Конец боя: эффекты Провидца и метка Убийцы Ведьм снимаются. */
 export async function clearWarSeer(combat) {
   for (const c of combat?.combatants ?? []) {

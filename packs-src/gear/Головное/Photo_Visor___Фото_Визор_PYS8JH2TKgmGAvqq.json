@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Визор с режимом ночного зрения. Является визором.",
-    "notes": "Не смоделировано: выдаёт булевый Трейт Dark Sight при включении — вне схемы testMod (числового модификатора теста нет).",
+    "notes": "Кнопка ВКЛ/выкл: надет и включён — Трейт Dark Sight (снимается вместе с визором). Good/Best.Q — иммунитет к Blinding (запись Механики). Poor.Q — Blinding (−1) от яркого света — за столом.",
     "quantity": 1,
     "weight": 0.2,
     "availability": 0,
@@ -28,7 +28,9 @@
     "itemSize": "",
     "bonuses": [],
     "linkedWeapon": "",
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Головное» стр. 243)"
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Головное» стр. 243)",
+    "activatable": true,
+    "active": false
   },
   "folder": "UiZz594A4rVxruoa",
   "_id": "PYS8JH2TKgmGAvqq",
@@ -132,6 +134,23 @@
                   "best"
                 ]
               }
+            }
+          ]
+        },
+        {
+          "id": "c2PYS8JH2Tgrp",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "c2PYS8JH2Tt0",
+              "group": null,
+              "label": "",
+              "kind": "trait",
+              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.MlSi5w3BAFj20nYV",
+              "sourceName": "Dark Sight / Ночное Зрение",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+              "rating": "",
+              "sourceHasRating": false
             }
           ]
         }

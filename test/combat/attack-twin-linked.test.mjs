@@ -50,3 +50,27 @@ describe("Спаренное: залп из двух бросков", () => {
     expect(weapon.system.magazineCur).toBe(23);
   });
 });
+
+// Стр. 170, второй абзац: в Упор по Оглушённой/Беспомощной цели обе атаки
+// наносят попадания как две отдельные — попадания складываются, без «+1».
+describe("Спаренное в Упор по беспомощной цели", () => {
+  it("полуочередь, оба броска успешны — попадания обоих бросков", async () => {
+    const weapon = weaponFor({ damage: "1d10+5", weaponProps: [{ key: "twinLinked" }], magazineCur: 24, rof_semi: 3 });
+    const actor = actorFor({ items: [weapon] });
+    setTargets([{ id: "t", name: "Цель", type: "character", system: { conditions: { stunned: true } } }]);
+    // 15 и 16 против 45 — по 4 Успеха, по 2 попадания полуочереди каждый.
+    captured.dice = [15, 16, 5, 5, 5, 5, 5, 5, 5, 5];
+    await _executeAttackRoll(actor, weapon, "bs", 45, "semi", null, { pointBlank: true });
+    expect(card()).toContain("две отдельные атаки");
+    expect(applyButtons()).toBe(4);
+  });
+  it("та же цель не в Упор — обычный залп: лучший + 1", async () => {
+    const weapon = weaponFor({ damage: "1d10+5", weaponProps: [{ key: "twinLinked" }], magazineCur: 24, rof_semi: 3 });
+    const actor = actorFor({ items: [weapon] });
+    setTargets([{ id: "t", name: "Цель", type: "character", system: { conditions: { stunned: true } } }]);
+    captured.dice = [15, 16, 5, 5, 5, 5, 5, 5, 5, 5];
+    await _executeAttackRoll(actor, weapon, "bs", 45, "semi", null, {});
+    expect(card()).toContain("оба успешны: +1 попадание");
+    expect(applyButtons()).toBe(3);
+  });
+});

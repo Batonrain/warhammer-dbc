@@ -159,6 +159,8 @@ describe("Силовая Сбруя (стр. 230)", () => {
     expect(armStrengthBonusFor(actor, sword, { isMelee: true })).toBe(4);
     expect(armStrengthBonusFor(actor, sword, { isMelee: false })).toBe(0);
     expect(armStrengthBonusFor(actor, bite, { isMelee: true })).toBe(0);
+    // Бросок метательного — тоже сила рук (s-b-s-3-core).
+    expect(armStrengthBonusFor(actor, sword, { thrown: true })).toBe(4);
   });
 
   it("данные: Сбруя — не силовая броня, ноги не прикрывает", () => {

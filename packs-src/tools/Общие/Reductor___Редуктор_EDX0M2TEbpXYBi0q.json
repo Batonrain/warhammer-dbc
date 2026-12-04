@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/tool.svg",
   "system": {
     "description": "Инструмент полевых похоронных церемоний Космодесанта для извлечения геносемени необученными.",
-    "notes": "Механика (Конструктор) снята (wdbc-x1nz.2): Medicae+30 — только на конкретную процедуру извлечения геносемени/органов (Полудействие), а не на любой тест Medicae — раньше бонус капал всегда, пока Редуктор просто лежал в снаряжении, в т.ч. на лечение и диагностику, для которых он не предназначен. Число осталось только в effect-тексте, применяется вручную по описанию.",
+    "notes": "Галочка в окне теста Medicae «извлечение геносемени/органов» (+30).",
     "quantity": 1,
     "weight": 5,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Инструменты», стр. 255)",
@@ -29,7 +29,30 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "toolsC1Grp000001",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "toolsC1e00000006",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "value": 30,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Редуктор: +30 извлечение геносемени/органов",
+              "skillKey": "medicae",
+              "askOnly": true
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

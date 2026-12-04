@@ -15,7 +15,7 @@
     "reload": "1",
     "magazineCur": 0,
     "magazineMax": 0,
-    "rof_single": 0,
+    "rof_single": 1,
     "rof_semi": 0,
     "rof_full": 0,
     "damage": "",

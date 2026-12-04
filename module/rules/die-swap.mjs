@@ -58,3 +58,19 @@ export function swapDiceFor(activeResults, { skyPredator = false } = {}) {
   const n = skyPredator ? SKY_PREDATOR_DICE : 1;
   return [...(activeResults ?? [])].sort((a, b) => a - b).slice(0, n);
 }
+
+/**
+ * Урон после замены кубика Успехами, когда итог попадания масштабирован ДО
+ * Поглощения (возврат QA: Дар «Лезвия Душ» — вдвое, окр.▲; Беспомощная цель /
+ * Ку де Гра — ×2). Кубик сидит внутри суммы до масштаба, поэтому замена идёт по
+ * сумме до масштаба (pre), и масштаб применяется заново. Без масштаба — прежнее
+ * «текущий − кубик + Успехи» (current).
+ */
+export function swappedDamage({ current = 0, pre = null, die = 0, successes = 0, double = false, halve = false } = {}) {
+  const d = (Number(successes) || 0) - (Number(die) || 0);
+  if (!(double || halve) || pre == null) return Math.max(0, (Number(current) || 0) + d);
+  let v = Math.max(0, (Number(pre) || 0) + d);
+  if (double) v *= 2;
+  if (halve) v = Math.ceil(v / 2);
+  return v;
+}

@@ -146,7 +146,7 @@ describe("requestControlOwnership / requestRevokeControlOwnership — relay че
     expect(captured.warnings.some(w => w.includes("Мастера"))).toBe(true);
   });
 
-  it("revoke — удаляет персональный override владения (delete-key), не восстанавливает число", async () => {
+  it("revoke — удаляет персональный override владения (карта целиком), не восстанавливает число", async () => {
     globalThis.game.user = { id: "gm-1", isGM: true };
     const target = actorWithOwner("Actor.target");
     target.updates = [];
@@ -154,7 +154,7 @@ describe("requestControlOwnership / requestRevokeControlOwnership — relay че
     const controller = actorWithOwner("Actor.controller");
 
     await requestRevokeControlOwnership(target, controller);
-    expect(target.updates).toEqual([{ [`ownership.-=${controllerUserId}`]: null }]);
+    expect(target.updates).toEqual([{ ownership: {} }]);
   });
 });
 
@@ -175,7 +175,8 @@ describe("grantControlOwnership / revokeControlOwnership — исполняющ�
     const target = actorFor({});
     target.updates = [];
     target.update = async d => { target.updates.push(d); return d; };
+    target.ownership = { default: 0, "user-x": 3, "user-y": 2 };
     await revokeControlOwnership(target, "user-x");
-    expect(target.updates).toEqual([{ "ownership.-=user-x": null }]);
+    expect(target.updates).toEqual([{ ownership: { default: 0, "user-y": 2 } }]);
   });
 });

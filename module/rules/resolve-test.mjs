@@ -101,6 +101,10 @@ function attackScopeApplies(scope, ctx) {
   // рукопашные атаки также получают это свойство», wdbc-3hgd0) — признак
   // ставит attack-dialog.mjs (conductiveMeleeOf).
   if (want.toLowerCase() === "conductivemelee") return ctx.isMelee === true && ctx.conductive === true;
+  // Высокотехнологичное рукопашное оружие (Светоч Старца Загреуса, пачка Ж): рукопашная
+  // оружием в руках — не безоружная/интегральная и не Primitive.
+  if (want.toLowerCase() === "hightechmelee") return ctx.isMelee === true && ctx.unarmed !== true && !!ctx.weapon
+    && !(ctx.weapon.system?.weaponProps ?? []).some(p => p?.key === "primitive");
   return want === String(ctx.weaponClass ?? "").toLowerCase();
 }
 
@@ -225,6 +229,8 @@ export function effectAppliesTo(target, ctx) {
   // «тесты зарядки» Катушки Потенции (Электу-Индукторы, ctx.coilCharge —
   // кнопка зарядки у Катушки). Оба — Tech-Use, поэтому свой флаг, а не навык.
   if (scope === "noosphere") return ctx.noosphere === true;
+  // Только Ноосферное Сканирование (не Инфограждение): Преимущество Инфо Бдения (rules/noosphere-scan.mjs).
+  if (scope === "nooscan") return ctx.nooscan === true;
   if (scope === "coilcharge") return ctx.coilCharge === true;
   // Тест сопротивления яду (wdbc-1rno.1, Пророк Гэллерпокса): единственный
   // реальный «тест против яда» в системе — сопротивление свойству оружия
@@ -236,6 +242,13 @@ export function effectAppliesTo(target, ctx) {
   // Стойкости (жару, радиацию, яд). Преимущество Крепкого как Камень и
   // Живучести Сплайса — rules/squat-traits.mjs::diseaseResistReroll.
   if (scope === "disease") return ctx.diseaseTest === true;
+  // Тест против опасностей среды (Немезис: «температура, вакуум,
+  // радиация, необычная гравитация»): Жара/Холод, вакуум, радиация — их флаги.
+  if (scope === "hazard") return ctx.heatTest === true || ctx.coldTest === true || ctx.vacuumTest === true
+    || ctx.radiationTest === true || ctx.gravityTest === true;
+  // Верховой тест (rules/mount.mjs::mountTestContext): управление скакуном или
+  // байком, манёвры верхом — Ухо Лимана Воинов Богомолов.
+  if (scope === "mount") return ctx.mountTest === true;
   // Тест вакуума (combat/vacuum.mjs, trade-voidfarer-10-wdbc-dbveg): T+0 в
   // начале Хода без пустотной брони. Преимущество Сквата —
   // squat-traits.mjs::vacuumResistReroll.
@@ -261,6 +274,8 @@ export function effectAppliesTo(target, ctx) {
   // или выжигания души» — психическая угроза, но не Непрямая сила
   // (ctx.psychicIndirect ставит hooks.mjs для делегированного теста).
   if (scope === "psychicdirect") return ctx.psychicThreat === true && ctx.psychicIndirect !== true;
+  // Встречный тест жертвы против Атаки Одержимостью (apps/possession-attack.mjs ставит ctx.possession).
+  if (scope === "possession") return ctx.possession === true;
   // Засекание/распознание психосилы (Ведьмоискатель): ctx.psychicDetect ставит
   // окно броска Awareness / Forbidden Lore (Psykers) по галочке игрока —
   // система не знает, зачем бросают навык (sheets/actor-sheet.mjs).
@@ -268,6 +283,14 @@ export function effectAppliesTo(target, ctx) {
   // Сопротивление допросу (Ортопрокси): встречный тест Воли жертвы в диалоге
   // пытки/допроса (apps/torture.mjs ставит ctx.interrogation).
   if (scope === "interrogation") return ctx.interrogation === true;
+  // Тест Ментальной Травмы (combat/fear.mjs::_executeTraumaRoll ставит ctx.mentalTrauma):
+  // «против ментальных расстройств/травм» — Каталептический Узел Уничтожителей.
+  if (scope === "mentaltrauma") return ctx.mentalTrauma === true;
+  // Сопротивление Обезоруживанию (combat/opposed-contest.mjs ставит ctx.disarmResist):
+  // Вирус Облитератора — «+20 на все тесты на то, чтобы удержать оружие в руках».
+  if (scope === "disarmresist") return ctx.disarmResist === true;
+  // Тест ритуала (apps/ritual-cast.mjs ставит ctx.ritual): «Храм Ужаса» Братства Ночи.
+  if (scope === "ritual") return ctx.ritual === true;
   // «basedon:<хар-ка>» (wdbc-x1nz.2.89/.97/.92) — ЛЮБОЙ тест навыка или
   // характеристики на этой Характеристике: «−20 на броски WS» у Поваленного
   // (Парирование — навык от WS), «−5 на все тесты T» у Обескровленного. Не
@@ -334,9 +357,23 @@ function effectValue(effect, ctx, ruleId) {
   return v;
 }
 
+/**
+ * Источники значения, которым нужен мир Foundry (сцена, Завеса): регистрирует
+ * модуль, загружаемый в игре, — сам реестр правил их не импортирует (AGENTS.md,
+ * wdbc-795h). `valueFrom: { source: "<ключ>", multiplier }`; функция (ctx) → число
+ * или null (не показывать). Незарегистрированный ключ — null, без строки.
+ */
+export const valueSources = new Map();
+export function registerValueSource(key, fn) { valueSources.set(key, fn); }
+
 function rawEffectValue(effect, ctx, ruleId) {
   if (effect.formula != null) return mechFormulaTotalSafe(effect.formula, mechRollData(ctx?.actor));
   if (!effect.valueFrom) return Number(effect.value) || 0;
+  if (effect.valueFrom.source) {
+    const fn = valueSources.get(effect.valueFrom.source);
+    const raw = fn ? fn(ctx) : null;
+    return raw == null ? null : (Number(raw) * (Number(effect.valueFrom.multiplier) || 1) || null);
+  }
 
   const { targetCharBonus, selfCharBonus, masterCharBonus, targetTraitRating, targetSize, selfSize,
           selfConditionLevel, targetFieldPsyMod, selfPsychicPowersActing, multiplier = 1 } = effect.valueFrom;
@@ -487,7 +524,9 @@ export function rollModsFromRules(rules, ctx = {}, { auto = false } = {}) {
         // setChar — галочка переключает «Бросок с:» на эту Характеристику
         // (Аналитический Взгляд: I вместо P), диалог навыка читает data-set-char.
         if (value !== null) {
-          mods.push({ ruleId: rule.id, label, value, halvePenalty: false, ...(effect.askOnly ? { askOnly: true } : {}), ...(effect.setChar ? { setChar: effect.setChar } : {}) });
+          mods.push({ ruleId: rule.id, label, value, halvePenalty: false, ...(effect.askOnly ? { askOnly: true } : {}), ...(effect.setChar ? { setChar: effect.setChar } : {}),
+            // preChecked — галочка отмечена заранее (Мемовирус: «узнать новое тут нельзя»).
+            ...(effect.preChecked ? { preChecked: true } : {}) });
           // Предмет дал бонус этому тесту — тест «с этим снаряжением»: рядом
           // строка Качества. В галочках она отмечена заранее, в авто — сама.
           const q = rule.qualityMod;
@@ -512,6 +551,17 @@ export function rollModsFromRules(rules, ctx = {}, { auto = false } = {}) {
       // сравнения встречного теста.
       if (effect.kind === "successMul") {
         mods.push({ ruleId: rule.id, label, value: 0, halvePenalty: false, successMul: Math.max(1, Number(effect.value) || 1) });
+        continue;
+      }
+      // Надбавка Успехов (29.11.2026, «Тактика Террора»: «+2 Успеха на любые
+      // успешные тесты для создания ужасающей обстановки») — галочка без числа
+      // к Порогу; отмеченную лист передаёт исходу теста (successAdd).
+      if (effect.kind === "successAdd") {
+        // Только окна, чей исход читает надбавку (тест Навыка/Характеристики): в окне атаки,
+        // психосилы и ритуала галочка ничего бы не сделала (ревью).
+        if (ctx?.kind === "attack" || ctx?.kind === "power" || ctx?.ritual) continue;
+        mods.push({ ruleId: rule.id, label, value: 0, halvePenalty: false, successAdd: Math.max(0, Number(effect.value) || 0),
+          ...(effect.markFlag ? { markFlag: String(effect.markFlag) } : {}) });
         continue;
       }
       // Диалог умеет только ополовинить штраф — другого множителя в нём нет.

@@ -6,6 +6,8 @@ import "../support/foundry-stub.mjs";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { captured, resetCaptured } from "../support/foundry-stub.mjs";
 import { makeAntivenom, giveAntivenom, usePlacebo } from "../../module/combat/medic-chemistry.mjs";
+import { placeboSweep } from "../../module/combat/medic-chemistry.mjs";
+import { activeCritPenalties } from "../../module/rules/crit-penalties.mjs";
 import { spendInfamyPoint } from "../../module/combat/noise-marine.mjs";
 
 // Оплата Очка — настоящая, но в одном тесте её можно «закрыть», как окно «Чем заплатить?».
@@ -65,6 +67,22 @@ describe("Противоядие", () => {
     expect(detox.system.quantity).toBe(3);
   });
 
+  it("неизвестный яд на цели: обследование — полное действие, Medicae(P)−20; успех запоминает яд, Детокс цел", async () => {
+    const detox = item("Detox / Детокс");
+    const medic = makeActor("Медик", { items: [{ type: "talent", name: "Antivenom / Противоядие" }, detox], fate: 1,
+      chars: { per: { total: 40 }, int: { total: 40 } }, skills: { medicae: { rank: "knows", total: 60 } } });
+    medic.system.actionPoints = { value: 2, max: 2 };
+    const target = makeActor("Отравленный", { items: [{ name: "Чёрная Смерть", type: "drug", system: { drugCategory: "poison", activeEffect: { isActive: true } } }] });
+    globalThis.game.user = { targets: new Set([{ actor: target }]) };
+    globalThis.game.combat = { started: true, combatants: [] };
+    captured.nextRoll = 15;
+    try { await makeAntivenom(medic); } finally { globalThis.game.combat = undefined; }
+    expect(medic.system.actionPoints.value).toBe(0);
+    expect(medic.flags[NS].antivenomKnown).toEqual(["Чёрная Смерть"]);
+    expect(detox.system.quantity).toBe(3);
+    expect(medic.system.fate.value).toBe(1);
+  });
+
   it("ввести чужому без ГМа — доза остаётся в запасе", async () => {
     const medic = makeActor("Медик", {
       items: [{ type: "talent", name: "Antivenom / Противоядие" }],
@@ -90,5 +108,22 @@ describe("Плацебо", () => {
     await usePlacebo(medic);
     const html = captured.chat.map(c => c.content ?? "").join("\n");
     expect(html).toContain("Deceive(I) 50");
+  });
+});
+
+describe("Плацебо: иммунитет и снятие", () => {
+  it("уже полученные криты молчат, пока действует; вышло — флаг снят", async () => {
+    const a = makeActor("Пациент", { flags: { placebo: { until: 100 }, critPenalties: [{ scope: "all", value: -10, untilHealed: true }] } });
+    a.unsetFlag = async (_s, k) => { delete a.flags[NS][k]; };
+    const time = globalThis.game.time;
+    try {
+      globalThis.game.time = { worldTime: 50 };
+      expect(activeCritPenalties(a)).toEqual([]);
+      expect(await placeboSweep(a)).toBe(false);
+      globalThis.game.time = { worldTime: 100 };
+      expect(activeCritPenalties(a)).toHaveLength(1);
+      expect(await placeboSweep(a)).toBe(true);
+      expect(a.flags[NS].placebo).toBeUndefined();
+    } finally { globalThis.game.time = time; }
   });
 });

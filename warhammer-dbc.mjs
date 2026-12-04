@@ -1,10 +1,15 @@
 console.log("Warhammer DBC | Загрузка системы...");
 
 import { getCriticalEffect }          from "./critical-tables.mjs";
+import { VITAL_HAZARDS_SETTING } from "./module/combat/vital-hazards.mjs";
+import { bluntedCorruption } from "./module/rules/blunted.mjs";
+import { releaseFatigueLockFields } from "./module/rules/fatigue-locks.mjs";
 // Источник правил «Адъютант» регистрирует себя сам при загрузке — он
 // единственный, кого rules/sources.mjs не импортирует (цикл импортов,
 // wdbc-795h). Без этой строки Талант просто не даст Командиру переброс.
 import "./module/rules/adjutant.mjs";
+// Красное Эхо: источник значения «Завеса от массовых смертей» читает сцену — саморегистрация, как Адъютант.
+import "./module/rules/red-echo-veil.mjs";
 // Источник правил «command» (бонусы Команд к броскам подчинённых, глава
 // «Командование») — тоже саморегистрация, по той же причине, что Адъютант.
 import { applyRelayedCommandUpdate } from "./module/combat/command-state.mjs";
@@ -51,7 +56,7 @@ import { sweepAllConditionClocks } from "./module/combat/condition-clock.mjs";
 import { showFateTurnBanner } from "./module/apps/game-session.mjs";
 import { runAutoScripts }             from "./module/apps/item-script.mjs";
 import { applyItemMechanics, syncMechanicsEffects, reconcileCohesionForActor, initEquipmentIndex,
-         saveItemMechanics, mechanicsRelevantChange, syncGrantedEquipment, onItemQualityChanged,
+         saveItemMechanics, mechanicsRelevantChange, syncGrantedEquipment, syncIntegralAttacksOnEquip, onItemQualityChanged,
          syncNullZoneSuppression, syncArchetypeSuppression, syncGrantedAbilities, hasWhenGatedAbilityGrant,
          getItemMechanics, findMechEntryById, hasPendingWhenEntries, syncAuraFlag,
          syncPsyPowerMechanics } from "./module/apps/mechanics.mjs";
@@ -66,7 +71,7 @@ import { backfillAspirationGrants } from "./module/apps/aspirations.mjs";
 import { backfillMinionAptSource } from "./module/apps/minion-talent.mjs";
 import { syncCyberneticExcellenceArms } from "./module/apps/cybernetic-excellence.mjs";
 import { isCyberneticExcellence } from "./module/rules/cybernetic-excellence.mjs";
-import { syncFleshIsWeak } from "./module/apps/flesh-is-weak.mjs";
+import { syncFleshIsWeak, syncMachineCopies } from "./module/apps/flesh-is-weak.mjs";
 import { isFleshIsWeak, isMachineTrait } from "./module/rules/flesh-is-weak.mjs";
 import { enforceLockedPatron, grantLockedPatron, checkDarkPrinceMilestones, itemGrantsCapability }
   from "./module/apps/naga-traits.mjs";
@@ -93,7 +98,7 @@ import { hasAbility }                                  from "./module/rules/abil
 import { lockedPatron, enforcedPatron, patronLockMessage, PATRON_LOCK_PREFIX } from "./module/rules/patron-lock.mjs";
 import { optionalIntegralEntries, integralEntrySelected, INTEGRAL_CHOSEN_FLAG } from "./module/rules/integral-rating.mjs";
 import { redirectCorruptionToMadness } from "./module/rules/corruption-madness.mjs";
-import { corruptionInVoid }          from "./module/rules/null-zones.mjs";
+import { corruptionInVoid, pariahScarAfterWoundsChange, PARIAH_SCAR_FLAG } from "./module/rules/null-zones.mjs";
 import { CORRUPTION_IMMUNE_CAP, RUBRICAE, corruptionWithImmunity } from "./module/rules/rubricae.mjs";
 import { FATE_SAVE_FLAG, FATE_SAVE_DIE, fateSpent, fateSaved, fatePoolLabel }
   from "./module/rules/fate-save.mjs";
@@ -128,8 +133,11 @@ import { initMovementActionsHud, initMovedFlagTracking } from "./module/combat/m
 import { initRigStealHud } from "./module/combat/rig-steal.mjs";
 import { initForceMoveHud } from "./module/combat/force-move-menu.mjs";
 import { registerDevourerMovementAction } from "./module/combat/devourer.mjs";
+import { initWallPass } from "./module/combat/wall-pass.mjs";
+import { initWallBarrierOverlay } from "./module/regions/wall-barrier-overlay.mjs";
+import { initCoverWearOverlay } from "./module/regions/cover-wear-overlay.mjs";
 import { valourOnEquip } from "./module/combat/valourous-accord.mjs";
-import { suppressibleArchetypeOf } from "./module/rules/archetype-suppression.mjs";
+import { suppressibleArchetypeOf, TERMINATOR_CHAMPION, isArchetypeDoc } from "./module/rules/archetype-suppression.mjs";
 import { isFrameItem } from "./module/rules/frames.mjs";
 import { initTearOpenHud } from "./module/combat/tear-open.mjs";
 import { initFreeAttackHooks } from "./module/combat/free-attack.mjs";
@@ -140,15 +148,19 @@ import { initBoneHeadHooks } from "./module/combat/bone-head.mjs";
 import { initWarpsmithHooks } from "./module/combat/warpsmith.mjs";
 import { initOverwatchHooks } from "./module/combat/overwatch.mjs";
 import { initFirePointHooks } from "./module/combat/fire-point.mjs";
+import { initShieldAnchorHooks } from "./module/combat/weapon-mod-guard.mjs";
+import { initHeatsinkHooks } from "./module/combat/plasma-heatsink.mjs";
 import { checkAuras, clearAuraGrants } from "./module/regions/auras.mjs";
 import { onWoundRelevantItemChange, onWoundRelevantActorChange } from "./module/combat/wound-in-reality.mjs";
 import { onPsyPowerPreUpdate } from "./module/combat/wild-psyker.mjs";
 import { redrawAuraRings } from "./module/regions/aura-rings.mjs";
 import { LingerZoneBehaviorType, LINGER_ZONE_TYPE } from "./module/regions/linger-zone.mjs";
 import { GravitonZoneBehaviorType, GRAVITON_ZONE_TYPE } from "./module/regions/graviton-zone.mjs";
+import { HaywireZoneBehaviorType, HAYWIRE_ZONE_TYPE, checkHaywireZones } from "./module/regions/haywire-zone.mjs";
 import { WastelandZoneBehaviorType, WASTELAND_ZONE_TYPE } from "./module/regions/wasteland-zone.mjs";
 import { VortexZoneBehaviorType, VORTEX_ZONE_TYPE } from "./module/regions/vortex-zone.mjs";
 import { CoverBehaviorType, COVER_TYPE } from "./module/regions/cover.mjs";
+import { TechZoneBehaviorType, TECH_ZONE_TYPE, checkTechZones } from "./module/regions/tech-zone.mjs";
 import { RunicWeaveZoneBehaviorType, RUNIC_WEAVE_ZONE_TYPE,
          checkRunicWeaveZones }        from "./module/regions/runic-weave-zone.mjs";
 import { registerSceneLiveRecalc } from "./module/regions/scene-live-recalc.mjs";
@@ -173,6 +185,7 @@ import { migrateStringListRestore } from "./module/migrations/string-list-restor
 import { migrateLimbLossSides } from "./module/migrations/limb-loss-sides.mjs";
 import { migrateRadRating } from "./module/migrations/rad-rating.mjs";
 import { migrateDaemonicRadiation } from "./module/migrations/daemonic-radiation.mjs";
+import { migrateMachineImmunities } from "./module/migrations/machine-immunities.mjs";
 import { migrateAdvancePricing } from "./module/migrations/advance-pricing-baseline.mjs";
 import { migrateRetinalDisplayMark } from "./module/migrations/retinal-display-mark.mjs";
 import { migrateDrugAddictionFields } from "./module/migrations/drug-addiction-fields.mjs";
@@ -184,8 +197,13 @@ import { migrateTraitShields } from "./module/migrations/trait-shields.mjs";
 import { migratePactDisorderGrant } from "./module/migrations/pact-disorder-grant.mjs";
 import { migrateValourOwn } from "./module/migrations/valour-own.mjs";
 import { migrateNoosphereConnect } from "./module/migrations/noosphere-connect.mjs";
+import { migrateTechPackFlags } from "./module/migrations/tech-pack-flags.mjs";
+import { migrateGearPackFlags } from "./module/migrations/gear-pack-flags.mjs";
+import { migrateIntegralWeaponMods } from "./module/migrations/integral-weapon-mods.mjs";
 import { migrateLegacyDynamicBonus } from "./module/migrations/legacy-dynamic-bonus.mjs";
 import { migrateRitualFailureKind } from "./module/migrations/ritual-failure-kind.mjs";
+import { migrateVehicleWeaponRange } from "./module/migrations/vehicle-weapon-range.mjs";
+import { migrateDarkSoulFear } from "./module/migrations/dark-soul-fear.mjs";
 import { initTraitRatingRescale } from "./module/rules/trait-rating-rescale.mjs";
 import { isNoosphereConnector, hasNoosphereConnector } from "./module/rules/noosphere.mjs";
 import { migrateWarpGiftedRating } from "./module/migrations/warp-gifted-rating.mjs";
@@ -225,6 +243,7 @@ import { needsBestQChoice, runBestQChoice } from "./module/apps/implant-bestq-ch
 import { diseaseCreateBlocked } from "./module/rules/new-men.mjs";
 import { syncVoltagheistShield, syncAllVoltagheistShields } from "./module/combat/voltagheist.mjs";
 import { isVoltagheistShieldMiracle } from "./module/rules/voltagheist.mjs";
+import { ammoScarPatch } from "./module/rules/ammo-scar.mjs";
 
 // ─── Инициализация ────────────────────────────────────────────────────────────
 
@@ -378,6 +397,12 @@ Hooks.once("init", () => {
   CONFIG.RegionBehavior.typeLabels[GRAVITON_ZONE_TYPE] = "Гравитонное (усыхание)";
   CONFIG.RegionBehavior.typeIcons[GRAVITON_ZONE_TYPE]  = "fa-solid fa-circle-notch";
 
+  // Поле ЭМИ (Haywire (X), стр. 168) — остаётся на карте, мощность −2 за Раунд,
+  // вошедшим позже — текущая мощность (module/regions/haywire-zone.mjs).
+  CONFIG.RegionBehavior.dataModels[HAYWIRE_ZONE_TYPE] = HaywireZoneBehaviorType;
+  CONFIG.RegionBehavior.typeLabels[HAYWIRE_ZONE_TYPE] = "Поле ЭМИ (Haywire)";
+  CONFIG.RegionBehavior.typeIcons[HAYWIRE_ZONE_TYPE]  = "fa-solid fa-bolt";
+
   CONFIG.RegionBehavior.dataModels[WASTELAND_ZONE_TYPE] = WastelandZoneBehaviorType;
   CONFIG.RegionBehavior.typeLabels[WASTELAND_ZONE_TYPE] = "Заражённая местность (Ходячая Пустошь)";
   CONFIG.RegionBehavior.typeIcons[WASTELAND_ZONE_TYPE]  = "fa-solid fa-biohazard";
@@ -393,6 +418,12 @@ Hooks.once("init", () => {
   CONFIG.RegionBehavior.dataModels[RUNIC_WEAVE_ZONE_TYPE] = RunicWeaveZoneBehaviorType;
   CONFIG.RegionBehavior.typeLabels[RUNIC_WEAVE_ZONE_TYPE] = "Руническая Вязь (помещение)";
   CONFIG.RegionBehavior.typeIcons[RUNIC_WEAVE_ZONE_TYPE]  = "fa-solid fa-rug";
+
+  // Незримый шаблон Техночуда (пачка Ж, module/regions/tech-zone.mjs): ставится
+  // при активации, держится, пока чудо в Процессах.
+  CONFIG.RegionBehavior.dataModels[TECH_ZONE_TYPE] = TechZoneBehaviorType;
+  CONFIG.RegionBehavior.typeLabels[TECH_ZONE_TYPE] = "Шаблон Техночуда";
+  CONFIG.RegionBehavior.typeIcons[TECH_ZONE_TYPE]  = "fa-solid fa-gears";
 
   // Зона «Вихрь Рока» (Vortex of Doom, wdbc-ufns, стр. 313) — программно
   // создаётся при манифестации, персистентная, с раундовым тестом
@@ -533,6 +564,7 @@ Hooks.once("init", () => {
     "contentSyncBaselineTokensVersion",
     "radRatingTokensVersion",
     "daemonicRadiationTokensVersion",
+    "machineImmunitiesTokensVersion",
     "retinalDisplayMarkTokensVersion",
     "drugAddictionFieldsTokensVersion",
     "diseaseActiveTokensVersion",
@@ -543,8 +575,13 @@ Hooks.once("init", () => {
     "pactDisorderGrantTokensVersion",
     "valourOwnTokensVersion",
     "noosphereConnectTokensVersion",
+    "techPackFlagsTokensVersion",
+    "gearPackFlagsTokensVersion",
+    "integralWeaponModsTokensVersion",
     "legacyDynamicBonusTokensVersion",
     "ritualFailureKindTokensVersion",
+    "vehicleWeaponRangeTokensVersion",
+    "darkSoulFearTokensVersion",
     "warpGiftedRatingTokensVersion",
     "strangeTechniqueEffectTokensVersion",
     "drugAddictionFlagTokensVersion"
@@ -570,6 +607,19 @@ Hooks.once("init", () => {
       soft:   "Мягкий: без объявления — Полудвижение",
       strict: "Строгий: без объявления ходить нельзя"
     }
+  });
+
+  // Настройка: голод, жажда и сон по Календарю (core-11 п.1.1; Сергей, К-11.1:
+  // «включаются настройкой мира, чтобы Мастер мог их отключать»). Умолчание —
+  // включено, как в книге. Выключено — часы потребностей молчат
+  // (combat/vital-hazards.mjs::vitalHazardsClock), кнопки «Поесть/Попить/Поспать»
+  // и стадии на листе работают как раньше.
+  game.settings.register("warhammer-dbc", VITAL_HAZARDS_SETTING, {
+    name: "Голод, жажда и сон по Календарю",
+    hint: "Сутки без еды, воды и сна сами дают тест T по книге: провал — урон в Характеристики, "
+      + "Усталость, которую не снять, пока персонаж не поест, не попьёт или не выспится. "
+      + "Выключите, если ведёте потребности сами.",
+    scope: "world", config: true, type: Boolean, default: true
   });
 
   // Настройка: убрать серую рамку у заметок-пинов на сцене.
@@ -712,6 +762,12 @@ Hooks.once("init", () => {
     scope: "world", config: false, type: Number, default: 0
   });
 
+  // Версия дописывания иммунитетов тела (яды, болезни, вакуум, удушье,
+  // температура, лекарства) копиям Черты Машина на акторах (ревью 01.12).
+  game.settings.register("warhammer-dbc", "machineImmunitiesVersion", {
+    scope: "world", config: false, type: Number, default: 0
+  });
+
   // Версия закрепления режима цен мира и пересчёта цен Продвижения после
   // сверки «Склонности» 04.10.2026 (одноразовая, migrations/advance-pricing-baseline.mjs)
   game.settings.register("warhammer-dbc", "advancePricingBaselineVersion", {
@@ -771,6 +827,18 @@ Hooks.once("init", () => {
   game.settings.register("warhammer-dbc", "noosphereConnectVersion", {
     scope: "world", config: false, type: Number, default: 0
   });
+  // Версия переноса автоматики Техночудес (пачка Ж) на выданные копии
+  game.settings.register("warhammer-dbc", "techPackFlagsVersion", {
+    scope: "world", config: false, type: Number, default: 0
+  });
+  // Версия переноса флагов автоматики снаряжения/инструментов/боеприпасов на выданные копии (тред Кода #24)
+  game.settings.register("warhammer-dbc", "gearPackFlagsVersion", {
+    scope: "world", config: false, type: Number, default: 0
+  });
+  // Версия возврата встроенных модов купленному оружию (595-r0, возврат QA 01.12)
+  game.settings.register("warhammer-dbc", "integralWeaponModsVersion", {
+    scope: "world", config: false, type: Number, default: 0
+  });
 
   // Версия переноса бонуса Оружия Наследия из профиля в атаку (core-8 п.2.1)
   game.settings.register("warhammer-dbc", "legacyDynamicBonusVersion", {
@@ -779,6 +847,16 @@ Hooks.once("init", () => {
 
   // Версия проставления вида Цены Ошибки ритуалам на листах (core-8 п.1.1)
   game.settings.register("warhammer-dbc", "ritualFailureKindVersion", {
+    scope: "world", config: false, type: Number, default: 0
+  });
+
+  // Версия исправления вдвое заниженной дальности орудий техники (Sahara «30»)
+  game.settings.register("warhammer-dbc", "vehicleWeaponRangeVersion", {
+    scope: "world", config: false, type: Number, default: 0
+  });
+
+  // Версия замены Черты «Страх (1)» Тёмной Души на +1 к Страху (core-10 п.9)
+  game.settings.register("warhammer-dbc", "darkSoulFearVersion", {
     scope: "world", config: false, type: Number, default: 0
   });
 
@@ -1070,6 +1148,11 @@ Hooks.once("ready", () => {
         await runContestOutcome(data);
         return;
       }
+      // Согласие Хориста (Психический Хор, вариант Б): вопрос владельцу и ответ Хормейстеру.
+      if (data.action === "choirConsentAsk") { (await import("./module/combat/choir-consent.mjs")).onChoirConsentAsk(data); return; }
+      if (data.action === "choirConsentAnswer") { (await import("./module/combat/choir-consent.mjs")).onChoirConsentAnswer(data); return; }
+      if (data.action === "choirConsentMirror") { (await import("./module/combat/choir-consent.mjs")).onChoirConsentMirror(data); return; }
+      if (data.action === "choirConsentSkip") { (await import("./module/combat/choir-consent.mjs")).onChoirConsentSkip(data); return; }
       if (game.user !== game.users.activeGM) return;      // применяет ровно один ГМ
       const requester = game.users.get(data?.userId);
       if (!requester) return;
@@ -1097,6 +1180,61 @@ Hooks.once("ready", () => {
       }
       // Пироман: игрок поджёг укрытия под шаблоном огнемёта — зоны сцены правит
       // только ГМ; combat/burning-cover.mjs::applyBurningCovers сама проверяет, что это Укрытия.
+      // Шаблон Техночуда (пачка Ж): Region с поведением создаёт только ГМ — regions/tech-zone.mjs сверяет владение и I.b.
+      // Стены (combat/wall-pass.mjs): проём после «Сквозь стены» — дыра Ключа от Всех Дверей или дверь Псалма; сверяет ГМ.
+      // Засечение чужой психосилы и Ока Мщения (combat/psy-detect.mjs): шёпоты пишет ГМ, сверяя владение.
+      if (data.action === "psyDetect") {
+        const { applyPsyDetectRelay } = await import("./module/combat/psy-detect.mjs");
+        await applyPsyDetectRelay(data, requester);
+        return;
+      }
+      if (data.action === "wallCut") {
+        const { applyWallCut } = await import("./module/combat/wall-pass.mjs");
+        await applyWallCut(data, requester);
+        return;
+      }
+      // Дым на стрелке/носителе (Выхлопной Тормоз, Выгорающий Банк, Кадило) — Region с поведением ставит ГМ.
+      if (data.action === "smokeZonePlace") {
+        const { createSmokeZone } = await import("./module/regions/difficult-terrain.mjs");
+        await createSmokeZone(data.shape, String(data.name || "Дым").slice(0, 80), { sceneId: data.sceneId });
+        return;
+      }
+      if (data.action === "glimmerCloudClear") {
+        const { clearGlimmerZone } = await import("./module/combat/glimmerstone.mjs");
+        await clearGlimmerZone(data);
+        return;
+      }
+      // Стоящие зоны психосил (combat/psy-fields.mjs).
+      if (data.action === "psyZone") {
+        await (await import("./module/combat/psy-fields.mjs")).applyPsyZone(data, requester);
+        return;
+      }
+      if (data.action === "terrainZonePlace") {
+        const { createTerrainZone } = await import("./module/regions/difficult-terrain.mjs");
+        await createTerrainZone(data.shape, data.extraMod, data.name, { sceneId: data.sceneId });
+        return;
+      }
+      if (data.action === "caltropsZonePlace") {
+        const { createCaltropsZone } = await import("./module/regions/difficult-terrain.mjs");
+        await createCaltropsZone(data.shape, data.name, { sceneId: data.sceneId });
+        return;
+      }
+      if (data.action === "techZonePlace") {
+        const { createTechZone } = await import("./module/regions/tech-zone.mjs");
+        await createTechZone(data, requester);
+        return;
+      }
+      if (data.action === "extinguishCovers") {
+        const { extinguishCoversRelay } = await import("./module/combat/extinguisher.mjs");
+        await extinguishCoversRelay(data);
+        return;
+      }
+      if (data.action === "removeLingerZones") {
+        // Наниты отключены оператором-игроком: зоны удаляет активный ГМ.
+        const { removeLingerRegionsRelay } = await import("./module/regions/linger-zone.mjs");
+        await removeLingerRegionsRelay(data);
+        return;
+      }
       if (data.action === "burnCovers") {
         const { applyBurningCovers } = await import("./module/combat/burning-cover.mjs");
         await applyBurningCovers(data);
@@ -1108,6 +1246,13 @@ Hooks.once("ready", () => {
         // Очко и владение перебрасывающим.
         const { applyInspiringSpendRelay } = await import("./module/combat/inspiring-presence.mjs");
         await applyInspiringSpendRelay(data, requester);
+        return;
+      }
+      if (data.action === "inspiringPresenceRefund") {
+        // За Гранью Человека оставил первый результат переброса за Очко Чемпиона —
+        // Очко возвращается Чемпиону (Sahara 596-r13); проверки — combat/inspiring-presence.mjs.
+        const { applyInspiringRefundRelay } = await import("./module/combat/inspiring-presence.mjs");
+        await applyInspiringRefundRelay(data, requester);
         return;
       }
       if (data.action === "angelHuntersSpend") {
@@ -1132,9 +1277,11 @@ Hooks.once("ready", () => {
         // создание Актора/Токена делает активный ГМ. asMinion (wdbc-1rno) —
         // призванный сразу привязывается Миньоном без слота к ритуалисту.
         const res = await spawnDemonOnScene(String(data.name ?? "").slice(0, 200), data.ritualistUuid || "",
-          { asMinion: !!data.asMinion, veilThinner: !!data.veilThinner, startDestabilize: !!data.startDestabilize,
+          { asMinion: !!data.asMinion, veilThinner: !!data.veilThinner, startDestabilize: data.startDestabilize === "vessel" ? "vessel" : !!data.startDestabilize,
             budget: ["vilest", "host"].includes(data.budget) ? data.budget : "",
-            successes: Math.max(0, Math.min(30, Number(data.successes) || 0)) });
+            successes: Math.max(0, Math.min(30, Number(data.successes) || 0)),
+            demonUuid: String(data.demonUuid ?? ""), hostile: !!data.hostile,
+            immuneSuccesses: Math.max(0, Math.min(30, Number(data.immuneSuccesses) || 0)) });
         if (!res.ok) console.warn("Warhammer DBC | Призыв демона:", res.reason);
         return;
       }
@@ -1144,6 +1291,15 @@ Hooks.once("ready", () => {
         const { spawnHorrorSplit } = await import("./module/combat/horror-split.mjs");
         const res = await spawnHorrorSplit(String(data.actorUuid ?? ""), Math.min(3, Math.max(1, Number(data.count) || 2)), String(data.into ?? "").slice(0, 100));
         if (!res.ok) console.warn("Warhammer DBC | Разделение Ужасов:", res.reason);
+        return;
+      }
+      if (data.action === "psyCreature") {
+        // Существо психосилы (combat/psy-creatures.mjs): просящий обязан владеть псайкером.
+        const { spawnPsyCreature } = await import("./module/combat/psy-creatures.mjs");
+        const power = await fromUuid(String(data.itemUuid ?? "")).catch(() => null);
+        if (!power?.actor || !(requester?.isGM || power.actor.testUserPermission?.(requester, "OWNER"))) return;
+        const res = await spawnPsyCreature(power.uuid, data.spec ?? {});
+        if (!res.ok) console.warn("Warhammer DBC | Призыв психосилы:", res.reason);
         return;
       }
       if (data.action === "createTwinDemon") {
@@ -1299,8 +1455,18 @@ Hooks.once("ready", () => {
         const allowed = Object.keys(data.data).every(k => k === "system.history"
           || k.startsWith("system.history.") || k === "system.infoguard"
           || (k === "system.jammed" && data.data[k] === true && item.type === "weapon")
+          || (k === "flags.warhammer-dbc.sabotageKnife" && typeof data.data[k] === "string" && item.type === "weapon")
+          || (k === "flags.warhammer-dbc.sabotageRefeed" && data.data[k] === true && item.type === "weapon")
           // + Плоть от Плоти (руническая вязь, core-9): оружие запоминает последнюю раненую душу (uuid строкой).
-          || (k === "flags.warhammer-dbc.fleshOfFleshTarget" && typeof data.data[k] === "string" && item.type === "weapon"));
+          || (k === "flags.warhammer-dbc.fleshOfFleshTarget" && typeof data.data[k] === "string" && item.type === "weapon")
+          // + Заряды модов оружия, которые тратит НЕ владелец оружия (ревью 01.12): Трещотка списывает заряд, когда
+          // парирует игрок; разряд Эфирного Накопителя жмёт владелец цели — заряд, срок «12 Раундов» и перезарядка.
+          // Только мод с таким свойством, заряды — только вниз.
+          || (item.type === "weaponMod" && k === "system.charges.value" && Number.isInteger(data.data[k])
+              && data.data[k] >= 0 && data.data[k] < (Number(item.system?.charges?.value) || 0)
+              && (item.system?.effects?.rattle || item.system?.effects?.aethericAccumulator))
+          || (item.type === "weaponMod" && item.system?.effects?.aethericAccumulator
+              && ["system.bane.combatId", "system.bane.untilRound", "system.bane.untilTime", "system.rechargeAt"].includes(k)));
         if (!allowed) return console.warn("Warhammer DBC | itemUpdate отклонён: путь вне system.history.*/system.infoguard/system.jammed", data.data);
         await item.update(data.data);
       }
@@ -1365,7 +1531,7 @@ Hooks.once("ready", async () => {
 // ── Кнопка «Обзор звёздных систем» в меню управления сценой ───────────────────
 // Доступ-фолбэк (на случай иной версии API контролов): game.warhammerDBC.openSystemsOverview()
 Hooks.once("ready", () => {
-  game.warhammerDBC = foundry.utils.mergeObject(game.warhammerDBC || {}, { importBooks, openSystemsOverview, openCraftWorkshop, openCogitatorManager, openTarotReader, openRigManager, openSurgeon, openVeilMystic, veilShift, openSceneNexus, openSceneSettings, migrateWeaponGrips, migrateRemoveGeneSeed, migrateDuplicateOrigins, migrateShipHulls, migrateCharDamageSign, migrateTechPowerCosts, migrateGearEquipped, migrateGunArmSource, migrateLegionGeneSeedSize, migrateImplantAvailability, migrateBornForWarDivination, migrateWarpforgedPlate, migrateNimbleRating, migrateSightAngle, migrateStringListRestore, migrateLimbLossSides, migrateRadRating, migrateDaemonicRadiation, migrateRetinalDisplayMark, migrateDrugAddictionFields, migrateDrugAddictionFlag, migrateDiseaseActive, migrateDiseaseActiveAll, migratePlagueMarineRot, migrateHominisFrame, migrateTraitShields, migratePactDisorderGrant, migrateValourOwn, migrateNoosphereConnect, migrateLegacyDynamicBonus, migrateRitualFailureKind, migrateWarpGiftedRating, migrateStrangeTechniqueEffect, migrateAdvancePricing, runActorSetup, backfillAspirationGrants, backfillMinionAptSource, stampContentSyncBaseline, openContentSync });
+  game.warhammerDBC = foundry.utils.mergeObject(game.warhammerDBC || {}, { importBooks, openSystemsOverview, openCraftWorkshop, openCogitatorManager, openTarotReader, openRigManager, openSurgeon, openVeilMystic, veilShift, openSceneNexus, openSceneSettings, migrateWeaponGrips, migrateRemoveGeneSeed, migrateDuplicateOrigins, migrateShipHulls, migrateCharDamageSign, migrateTechPowerCosts, migrateGearEquipped, migrateGunArmSource, migrateLegionGeneSeedSize, migrateImplantAvailability, migrateBornForWarDivination, migrateWarpforgedPlate, migrateNimbleRating, migrateSightAngle, migrateStringListRestore, migrateLimbLossSides, migrateRadRating, migrateDaemonicRadiation, migrateMachineImmunities, migrateRetinalDisplayMark, migrateDrugAddictionFields, migrateDrugAddictionFlag, migrateDiseaseActive, migrateDiseaseActiveAll, migratePlagueMarineRot, migrateHominisFrame, migrateTraitShields, migratePactDisorderGrant, migrateValourOwn, migrateNoosphereConnect, migrateTechPackFlags, migrateGearPackFlags, migrateIntegralWeaponMods, migrateLegacyDynamicBonus, migrateRitualFailureKind, migrateVehicleWeaponRange, migrateDarkSoulFear, migrateWarpGiftedRating, migrateStrangeTechniqueEffect, migrateAdvancePricing, runActorSetup, backfillAspirationGrants, backfillMinionAptSource, stampContentSyncBaseline, openContentSync });
 });
 
 // ── Одноразовая миграция: хваты + профили ББ из канон-текста (стр. 39, 207-221) ─
@@ -1613,6 +1779,17 @@ Hooks.once("ready", async () => {
 });
 
 // ── Одноразовое дописывание: иммунитеты к радиации, ядам и болезням у копий
+// Черты Машина на акторах (снимки до правки пака, Бестиарий) — иммунитеты тела
+// по книге (core стр. 108). Ручной перезапуск: game.warhammerDBC.migrateMachineImmunities()
+Hooks.once("ready", async () => {
+  if (!game.user.isGM) return;
+  await runMigrationGate({
+    key: "machineImmunitiesVersion", tokensKey: "machineImmunitiesTokensVersion", version: 1, tokensVersion: 1,
+    label: "Иммунитеты тела Черты Машина",
+    full: () => migrateMachineImmunities(), tokensOnly: () => migrateMachineImmunities({ tokensOnly: true })
+  });
+});
+
 // Черты Daemonic на акторах (демоны Бестиария и снимки Черты до правки пака) —
 // книга: «иммунен к ядам, болезням и радиации» (daemonic-46e0,
 // daemonic-force-sanctified-warp-weapon) ──
@@ -1768,6 +1945,28 @@ Hooks.once("ready", async () => {
     key: "noosphereConnectVersion", tokensKey: "noosphereConnectTokensVersion", label: "Подключение к Ноосфере",
     full: () => migrateNoosphereConnect(), tokensOnly: () => migrateNoosphereConnect({ tokensOnly: true })
   });
+  // Пачка Ж: шаблон, штраф атакующему, очередь, «Тест: Автоматически» и срок — уже
+  // выданным копиям Техночудес из пака (migrations/tech-pack-flags.mjs). Идемпотентна;
+  // новая пачка автоматики — поднять version. Ручной перезапуск: game.warhammerDBC.migrateTechPackFlags()
+  await runMigrationGate({
+    // v2 (01.12): срок «до конца Хода» Псалма Открытых Врат. v3: флаг techAttack (Люминен). v4: techRequires.
+    key: "techPackFlagsVersion", tokensKey: "techPackFlagsTokensVersion", label: "Автоматика Техночудес (пачка Ж)", version: 4, tokensVersion: 4,
+    full: () => migrateTechPackFlags(), tokensOnly: () => migrateTechPackFlags({ tokensOnly: true })
+  });
+  // Снаряжение С-3/С-3б, инструменты, боеприпасы: флаги автоматики уже выданным копиям
+  // (migrations/gear-pack-flags.mjs). Идемпотентна; новые флаги — дописать в GEAR_FLAG_KEYS и поднять version.
+  // Ручной перезапуск: game.warhammerDBC.migrateGearPackFlags()
+  await runMigrationGate({
+    key: "gearPackFlagsVersion", tokensKey: "gearPackFlagsTokensVersion", label: "Автоматика снаряжения (С-3б)", version: 3, tokensVersion: 3,
+    full: () => migrateGearPackFlags(), tokensOnly: () => migrateGearPackFlags({ tokensOnly: true })
+  });
+  // 595-r0: встроенные моды (Прицел Игловинтовки) у оружия, купленного не надетым, —
+  // вернуть потерянные (migrations/integral-weapon-mods.mjs). Идемпотентна.
+  // Ручной перезапуск: game.warhammerDBC.migrateIntegralWeaponMods()
+  await runMigrationGate({
+    key: "integralWeaponModsVersion", tokensKey: "integralWeaponModsTokensVersion", label: "Встроенные моды оружия",
+    full: () => migrateIntegralWeaponMods(), tokensOnly: () => migrateIntegralWeaponMods({ tokensOnly: true })
+  });
   // core-8 п.2.1: бонус Оружия Наследия считает атака — снять записанный в профиль
   // при Возвышении, иначе сложится дважды. Идемпотентна (migrations/legacy-dynamic-bonus.mjs).
   // Ручной перезапуск: game.warhammerDBC.migrateLegacyDynamicBonus()
@@ -1781,6 +1980,19 @@ Hooks.once("ready", async () => {
   await runMigrationGate({
     key: "ritualFailureKindVersion", tokensKey: "ritualFailureKindTokensVersion", label: "Цена Ошибки ритуалов",
     full: () => migrateRitualFailureKind(), tokensOnly: () => migrateRitualFailureKind({ tokensOnly: true })
+  });
+  // Sahara «30»: дальность встроенных орудий техники была вдвое меньше книжной —
+  // машинам в мире по библиотеке vehicle-weapons. Идемпотентна
+  // (migrations/vehicle-weapon-range.mjs). Ручной перезапуск: game.warhammerDBC.migrateVehicleWeaponRange()
+  await runMigrationGate({
+    key: "vehicleWeaponRangeVersion", tokensKey: "vehicleWeaponRangeTokensVersion", label: "Дальность орудий техники",
+    full: () => migrateVehicleWeaponRange(), tokensOnly: () => migrateVehicleWeaponRange({ tokensOnly: true })
+  });
+  // core-10 п.9: Тёмная Душа — +1 к Страху вместо выданной Черты «Страх (1)» у копий на листах.
+  // Идемпотентна (migrations/dark-soul-fear.mjs). Ручной перезапуск: game.warhammerDBC.migrateDarkSoulFear()
+  await runMigrationGate({
+    key: "darkSoulFearVersion", tokensKey: "darkSoulFearTokensVersion", label: "Тёмная Душа",
+    full: () => migrateDarkSoulFear(), tokensOnly: () => migrateDarkSoulFear({ tokensOnly: true })
   });
   // Идемпотентна: копия с hasRating не трогается (migrations/warp-gifted-rating.mjs).
   // Ручной перезапуск: game.warhammerDBC.migrateWarpGiftedRating()
@@ -1864,6 +2076,12 @@ Hooks.once("init", () => initMovementActionsHud());
 Hooks.once("init", () => initRigStealHud());
 Hooks.once("init", () => initForceMoveHud());
 Hooks.once("init", () => registerDevourerMovementAction());
+// Стены (решение Сергея 01.12): движение «Сквозь стены», зрение сквозь стены, освящённые преграды.
+Hooks.once("init", () => initWallPass());
+// Вид Золотых и освящённых стен (ГМу в слое Стен, игроку в режиме «Сквозь стены») — regions/wall-barrier-overlay.mjs.
+Hooks.once("init", () => initWallBarrierOverlay());
+// Вид зоны Укрытия по износу (повреждено/разрушено, подпись AP) — regions/cover-wear-overlay.mjs.
+Hooks.once("init", () => initCoverWearOverlay());
 Hooks.once("init", () => initTearOpenHud());
 Hooks.once("init", () => initMovedFlagTracking());
 Hooks.once("init", () => initFreeAttackHooks());
@@ -1879,6 +2097,10 @@ Hooks.once("init", () => initTraitRatingRescale());
 Hooks.once("init", () => initOverwatchHooks());
 // Огневая Точка (Хавок): сдвиг токена / Повален гасят точку (combat/fire-point.mjs).
 Hooks.once("init", () => initFirePointHooks());
+// Якоря щита (мод И-9): сдвиг токена убирает якоря (combat/weapon-mod-guard.mjs).
+Hooks.once("init", () => initShieldAnchorHooks());
+// Откладывающий Тепловой Банк (мод И-11): взял раскалённое оружие — ожог (combat/plasma-heatsink.mjs).
+Hooks.once("init", () => initHeatsinkHooks());
 Hooks.once("init", () => initEquipmentIndex());
 Hooks.once("init", () => registerCalloutHooks());
 Hooks.once("init", () => initSceneControlsGuard());
@@ -1914,6 +2136,12 @@ Hooks.on("updateWorldTime", (worldTime, dt) => {
   // правил Состояний (combat/condition-clock.mjs, CONDITION_CLOCK_HANDLERS).
   // dt — сколько секунд прошло этим сдвигом (Foundry: helpers/time.mjs).
   sweepAllConditionClocks(worldTime, dt);
+  // Отложенный призыв (core стр. 395): за I.b часов не выпустили — ритуал сорвался без последствий (у ГМа).
+  import("./module/apps/delayed-summon.mjs").then(m => m.sweepDelayedSummons())
+    .catch(e => console.error("Warhammer DBC | Отложенный призыв:", e));
+  // Вампир: предел поддержания психосил (у ГМа).
+  import("./module/combat/vampire-sustain.mjs").then(m => m.sweepVampireSustainAll())
+    .catch(e => console.error("Warhammer DBC | Поддержание вампира:", e));
   // Соглашение Доблести: истёкший срок покаяния возвращает Архетип (у ГМа).
   import("./module/combat/valourous-accord.mjs").then(m => m.sweepValourExpiry())
     .catch(e => console.error("Warhammer DBC | Соглашение Доблести:", e));
@@ -1985,6 +2213,14 @@ Hooks.once("ready", async () => {
 });
 // Авто-обновление окна обзора при изменении систем/планет (экстракциумы, улучшения и т.п.)
 Hooks.on("updateItem", (item) => { if (item?.type === "celestialBody") refreshSystemsOverview(); });
+// Снаряжение С-2: надели/сняли, включили/выключили — Черты предмета следуют живьём (apps/mechanics.mjs::syncLiveGrants).
+Hooks.on("updateItem", async (item, changes, options, userId) => {
+  if (userId !== game.user.id || (item?.type !== "gear" && item?.type !== "tool")) return;
+  const s = changes?.system ?? {};
+  if (!("equipped" in s) && !("active" in s) && !("activatable" in s)) return;
+  const { syncLiveGrants } = await import("./module/apps/mechanics.mjs");
+  await syncLiveGrants(item);
+});
 Hooks.on("createItem", (item) => { if (item?.type === "celestialBody") refreshSystemsOverview(); });
 Hooks.on("deleteItem", (item) => { if (item?.type === "celestialBody") refreshSystemsOverview(); });
 // Остаточное Поглощение (Дикий Псайкер): снимается поддержание — эPR силы в Щит Цепей рядом.
@@ -2757,6 +2993,8 @@ Hooks.on("updateItem", async (item, changed, options, userId) => {
     await syncMechanicsEffects(item);
     return syncGrantedEquipment(item);
   }
+  // Интегральная атака надеваемого предмета — пока он надет.
+  if (changed?.system?.equipped !== undefined && !mechanicsRelevantChange(changed)) await syncIntegralAttacksOnEquip(item);
   // Аура психосилы: радиус от эPR каста (core-6 п.3) — новый каст пересчитывает радиус.
   if (item.type === "psychicPower" && changed?.system?.sustainedEpr !== undefined && item.parent instanceof Actor
       && !mechanicsRelevantChange(changed)) return syncAuraFlag(item);
@@ -2779,7 +3017,9 @@ Hooks.on("updateItem", async (item, changed, options, userId) => {
 // (core-7 п.6, Маглев: Flyer/Hoverer, пока чудо в Процессах).
 Hooks.on("updateItem", async (item, changed, options, userId) => {
   if (game.user.id !== userId || item.type !== "techPower" || !(item.parent instanceof Actor)) return;
-  if (changed?.system?.sustained === undefined && changed?.system?.compiled === undefined) return;
+  // Срок без Процесса (пачка Ж) — та же метка psyTimed, что у психосил.
+  if (changed?.system?.sustained === undefined && changed?.system?.compiled === undefined
+      && !psyMechanicsChange(changed).sync) return;
   await syncPsyPowerMechanics(item);
 });
 
@@ -2838,6 +3078,17 @@ Hooks.on("deleteItem", async (item, options, userId) => {
   await syncCyberneticExcellenceArms(item.parent);
 });
 
+// ── Болезнь снята с листа руками (ревью core-11, В2) — запертый ею урон в
+// Характеристики («не восстанавливается, пока болезнь не излечена») снова
+// восстанавливается. Излечение кнопкой (combat/disease-course.mjs::cureDisease)
+// уже отпирает его до удаления — повторный проход ничего не находит.
+Hooks.on("deleteItem", async (item, options, userId) => {
+  if (game.user.id !== userId) return;
+  if (item?.type !== "disease" || !(item.parent instanceof Actor)) return;
+  const { patch } = releaseFatigueLockFields(item.parent, `disease:${item.id}`, game.time?.worldTime ?? 0);
+  if (Object.keys(patch).length) await item.parent.update(patch);
+});
+
 // ── Flesh is Weak / Плоть Слаба (Механикум, Sahara 3-cc96 п.7) — каждая копия
 // Таланта поднимает рейтинг Трейта Machine на 1 (module/apps/flesh-is-weak.mjs
 // держит рейтинг и броню Трейта в согласии с числом копий). Образец — хуки
@@ -2847,7 +3098,15 @@ Hooks.on("createItem", async (item, options, userId) => {
   if (game.user.id !== userId) return;
   if (!(item.parent instanceof Actor) || !(isFleshIsWeak(item) || isMachineTrait(item))) return;
   await syncFleshIsWeak(item.parent);
+  await syncMachineCopies(item.parent);
 });
+// Machine из двух источников (Кибернетическое Перерождение при Machine Архетипа): действует больший рейтинг.
+for (const hook of ["updateItem", "deleteItem"]) {
+  Hooks.on(hook, async (item, ...args) => {
+    if (game.user.id !== args.at(-1) || !(item.parent instanceof Actor) || !isMachineTrait(item)) return;
+    await syncMachineCopies(item.parent);
+  });
+}
 Hooks.on("deleteItem", async (item, options, userId) => {
   if (game.user.id !== userId) return;
   if (!(item.parent instanceof Actor) || !isFleshIsWeak(item)) return;
@@ -3070,11 +3329,18 @@ registerSceneLiveRecalc({
     if (game.user.isGM && doc.actorLink && doc.actor) clearAuraGrants(doc.actor, doc.parent?.id);
   },
   itemWatch: {
-    fields: ["flags", "system.equipped", "system.activatable", "system.active"],
+    fields: ["flags", "system.equipped", "system.activatable", "system.active", "system.isSustained"],
     // Предметы, выданные самим прогоном (auraSource), пересчёт не планируют:
     // иначе каждый sweep порождал бы второй, холостой.
     filter: item => !item.getFlag("warhammer-dbc", "auraSource"),
   },
+});
+
+// Зоны психосил (combat/psy-fields.mjs): поставлена, сдвинута, исчезла — пересчёт выданного.
+for (const hook of ["createRegion", "updateRegion", "deleteRegion"]) Hooks.on(hook, region => {
+  if (!game.user.isGM || !region.flags?.["warhammer-dbc"]?.psyField) return;
+  checkAuras(region.parent);
+  if (hook === "deleteRegion") import("./module/combat/psy-fields.mjs").then(m => m.psyZoneGone(region)).catch(e => console.error("warhammer-dbc | зона психосилы:", e));
 });
 
 // ── Двойной Дух (module/apps/twin-spirit.mjs): Проявление, лист демона,
@@ -3114,6 +3380,14 @@ for (const hook of ["createItem", "deleteItem"]) {
   });
 }
 
+// ── Поле ЭМИ на карте (module/regions/haywire-zone.mjs): вошедшему — эффект
+// текущей мощности, раз на актора. Тот же живой пересчёт по движению токенов.
+registerSceneLiveRecalc({
+  recalc: checkHaywireZones,
+  tokenFields: ["x", "y", "elevation", "hidden"],
+  regionBehavior: true,
+});
+
 // ── Круги ауры на канвасе (wdbc-7t0z, хвост wdbc-995w) — тот же живой
 // пересчёт, что у выдачи эффектов выше, но БЕЗ isGM-гейта: чисто визуальный
 // оверлей (module/regions/aura-rings.mjs), каждый клиент рисует его сам из
@@ -3136,6 +3410,18 @@ registerSceneLiveRecalc({
   tokenFields: ["x", "y", "elevation", "hidden"],
   regionBehavior: true,
 });
+
+// ── Шаблоны Техночудес (пачка Ж) — тот же пересчёт; плюс Процесс чуда
+// погас — шаблон снимается (itemWatch по system.sustained Техночуда).
+registerSceneLiveRecalc({
+  recalc: checkTechZones,
+  tokenFields: ["x", "y", "elevation", "hidden"],
+  regionBehavior: true,
+  itemWatch: { fields: ["system.sustained"], filter: item => item.type === "techPower" },
+});
+Hooks.on("createRegion", region => checkTechZones(region.parent));
+Hooks.on("updateRegion", region => checkTechZones(region.parent));
+Hooks.on("deleteRegion", region => checkTechZones(region.parent));
 
 // ── Когитаторы (wdbc-4hyt): автооткрытие консоли при входе на привязанную
 // сцену, см. module/apps/cogitator.mjs → registerCogitatorAutoOpen. Привязка
@@ -3201,6 +3487,12 @@ Hooks.on("preUpdateActor", (doc, changes) => {
     ui.notifications?.info(`${doc.name}: в Пустоте Парии Порча не прибавляется.`);
     return;
   }
+  // Затупленный (X) (core-12-m п.9): «При получении Порчи уменьшает её на X».
+  const blunted = bluntedCorruption(doc, doc.system?.corruption?.value, newCor);
+  if (blunted !== newCor) {
+    foundry.utils.setProperty(changes, "system.corruption.value", blunted);
+    ui.notifications?.info(`${doc.name}: Затупленный — Порча меньше на ${newCor - blunted}.`);
+  }
   // Рубрикант (rules/rubricae.mjs): «не получает Порчу» — прирост отменяется, снижение проходит.
   if (!hasAbility(doc, CORRUPTION_IMMUNE_CAP, RUBRICAE, "trait")) return;
   const immune = corruptionWithImmunity(doc.system?.corruption?.value, newCor);
@@ -3208,6 +3500,18 @@ Hooks.on("preUpdateActor", (doc, changes) => {
     foundry.utils.setProperty(changes, "system.corruption.value", immune);
     ui.notifications?.info(`${doc.name}: не получает Порчу.`);
   }
+});
+
+// Раны касания Парии (597-r3, rules/null-zones.mjs::PARIAH_SCAR_FLAG): счётчик
+// ужимается до недостающих Ран при любом лечении — одна точка вместо всех
+// писателей Ран. Полностью вылеченный актор счётчик теряет.
+Hooks.on("preUpdateActor", (doc, changes) => {
+  const value = foundry.utils.getProperty(changes, "system.wounds.value");
+  const critical = foundry.utils.getProperty(changes, "system.wounds.critical");
+  if (value === undefined && critical === undefined) return;
+  const next = pariahScarAfterWoundsChange(doc.system, doc.getFlag?.("warhammer-dbc", PARIAH_SCAR_FLAG), { value, critical });
+  if (next === null) return;
+  foundry.utils.setProperty(changes, `flags.warhammer-dbc.${PARIAH_SCAR_FLAG}`, next);
 });
 
 // «Не может потерять покровительство <Бога>» (субрасы Зверолюда, rules/
@@ -3389,6 +3693,16 @@ Hooks.on("preUpdateItem", (item, changed) => {
   return false;
 });
 
+// Токс Спрэй (стр. 206, rules/ammo-scar.mjs): первая зарядка боеприпаса с
+// постоянным штрафом Надёжности оставляет метку на оружии — общая точка для
+// всех путей зарядки (лист, перезарядка, Облитератор).
+Hooks.on("preUpdateItem", (item, changed) => {
+  const id = changed?.system?.loadedAmmoId;
+  if (!id || item.type !== "weapon" || !item.actor) return;
+  const patch = ammoScarPatch(item, item.actor.items.get(id));
+  if (patch) foundry.utils.setProperty(changed, `flags.warhammer-dbc.ammoScars.${patch.key}`, patch.value);
+});
+
 // ── Подавление Элитного Архетипа (rules/archetype-suppression.mjs) ────────────
 // Сила Из Плоти: Черта Machine, Талант Fleshmetal, мутация Механоид, чужой Фрейм
 // и сами Таланты/Черты Архетипа — появление или снятие любого из них пересчитывает,
@@ -3396,6 +3710,8 @@ Hooks.on("preUpdateItem", (item, changed) => {
 const ARCH_SUPPRESS_TRIGGERS = /^(machine|fleshmetal|mechanoid|механоид|hominis frame|assassin frame|paladin frame|masterpiece frame|power from flesh)\b/i;
 function _archSuppressRelevant(item) {
   if (item?.type === "eliteArchetype") return true;
+  // Чемпион-Терминатор (core-13 п.2): броня снята/надета — Архетип гаснет/включается.
+  if (item?.type === "armor" && item.parent?.items?.some?.(i => isArchetypeDoc(i, TERMINATOR_CHAMPION))) return true;
   // Имплант-фрейм Кибернетики Механикум (rules/frames.mjs): любой, кроме Хоминис, гасит Электрожреца.
   if (isFrameItem(item)) return true;
   if (!["trait", "talent", "mutation"].includes(item?.type)) return false;
@@ -3411,9 +3727,34 @@ for (const hook of ["createItem", "deleteItem"]) {
 Hooks.on("updateItem", (item, changes, _o, userId) => {
   if (userId !== game.user.id || !(item?.parent instanceof Actor)) return;
   valourOnEquip(item, changes).catch(e => console.error("Warhammer DBC | Соглашение Доблести:", e));
+  // «Очень неудобная» разгрузка (core-12-m п.11.3): достал или убрал — в этот Ход не перемещается.
+  if (foundry.utils.hasProperty(changes ?? {}, "system.equipped") && game.combat?.started) {
+    import("./module/constants/rig.mjs").then(async rig => {
+      if (!rig.inVeryAwkwardRigLocation(item.parent, item)) return;
+      const c = game.combat;
+      await item.parent.setFlag("warhammer-dbc", rig.RIG_NO_MOVE_FLAG, { combatId: c.id, round: c.round, turn: c.turn });
+      ui.notifications?.info(`${item.parent.name}: ${item.name} — очень неудобное место разгрузки, в этот Ход перемещаться нельзя.`);
+    }).catch(e => console.error("Warhammer DBC | разгрузка:", e));
+  }
   // Фрейм установлен/извлечён/повреждён (флаги installed/disabled) — пересчёт подавления.
-  if (isFrameItem(item) && changes?.flags?.["warhammer-dbc"]) {
+  // Броня Чемпиона-Терминатора надета/снята (core-13 п.2) — то же.
+  const armourToggle = item.type === "armor" && foundry.utils.hasProperty(changes ?? {}, "system.equipped") && _archSuppressRelevant(item);
+  if (armourToggle || (isFrameItem(item) && changes?.flags?.["warhammer-dbc"])) {
     syncArchetypeSuppression(item.parent).catch(e => console.error("Warhammer DBC | подавление Архетипа:", e));
+  }
+});
+// Благородство Обязывает вне боя (core-13 п.4): «до конца… сцены» — снять при смене сцены.
+Hooks.on("canvasReady", async () => {
+  if (game.users.activeGM !== game.user) return;
+  const { clearNoblesseOblige } = await import("./module/apps/mechanics.mjs");
+  // Сцена СМЕНИЛАСЬ (перезагрузка страницы на той же сцене — не конец сцены):
+  // метка помнит сцену провала. Несвязанные токены — свои акторы на сценах.
+  const sceneId = canvas.scene?.id ?? "";
+  const synthetic = [...(game.scenes ?? [])].flatMap(s => [...(s.tokens ?? [])])
+    .filter(t => !t.actorLink && t.actor).map(t => t.actor);
+  for (const actor of [...(game.actors ?? []), ...synthetic]) {
+    const v = actor.getFlag?.("warhammer-dbc", "archetypeSuppression")?.["Герольд"];
+    if (v && v.until == null && !v.combatId && v.sceneId !== sceneId) await clearNoblesseOblige(actor);
   }
 });
 // Загрузка мира: условия подавления могли смениться без события предмета —

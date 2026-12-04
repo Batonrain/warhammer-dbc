@@ -73,6 +73,7 @@
                 <span class="gear-modsub-name">{{m.name}}</span>
                 {{#if m.groupLabel}}<span class="gear-modsub-group">{{m.groupLabel}}</span>{{/if}}
                 {{#if m.activatable}}<button type="button" class="armormod-active-toggle gear-modsub-power {{#if m.active}}is-on{{/if}}" data-item-id="{{m.id}}" title="Подключить/отключить (Порты Авточувств: полное действие; при каждом взятии оружия в руки — заново)">{{#if m.active}}ВКЛ{{else}}выкл{{/if}}</button>{{/if}}
+                {{#if m.integrable}}{{#if m.integratedName}}<span class="gear-mod-integrated" title="Встроенный ствол стреляет отдельным профилем рукопашного оружия">Ствол: {{m.integratedName}}</span> <button type="button" class="weapon-mod-integrate" data-item-id="{{m.id}}" title="Извлечь встроенный ствол — он вернётся отдельным оружием">⏏ Извлечь</button>{{else}}<button type="button" class="weapon-mod-integrate" data-item-id="{{m.id}}" title="Выбрать винтовку/пистолет и встроить в это оружие (core стр. 222)">🔫 Встроить ствол</button>{{/if}}{{/if}}
                 <button type="button" class="gear-mod-uninstall" data-item-id="{{m.id}}" title="Снять модификацию">✕ снять</button>
                 </div>
               </td>
@@ -137,7 +138,7 @@
             <tr class="item-row gear-host-row {{#if a.equipped}}item-row-equipped{{/if}} {{#if a.mods.length}}has-mods{{/if}}" data-item-id="{{a.id}}">
               <td class="gear-equip-cell"><input type="checkbox" class="armor-equip-cb" data-item-id="{{a.id}}" {{#if a.equipped}}checked{{/if}}/></td>
               <td class="gear-stored-cell"><input type="checkbox" class="item-stored-cb" data-item-id="{{a.id}}" title="Хранится не при себе" {{#if a.stored}}checked{{/if}}/></td>
-              <td class="item-name-cell">{{a.name}}{{#if a.qualityTag}} <span class="gear-quality-tag" title="Качество брони">({{a.qualityTag}})</span>{{/if}}{{#if a.canHarden}} <span class="gear-hardening-charges" title="Заряды прочности (Аблативное Укрепление): каждый гасит один эффект, снижающий AP брони">🛡 {{a.hardeningCharges}}</span> <button type="button" class="armor-hardening-btn" data-item-id="{{a.id}}" title="Час обслуживания брони: заряды прочности становятся равны I.b (Аблативное Укрепление). Час работы система не меряет.">Обслужить (1 ч)</button>{{/if}}{{#if a.mods.length}} <button type="button" class="gear-mods-toggle" data-action="gearModsToggle" data-host-id="{{a.id}}" title="Свернуть/развернуть модификации и системы"><span class="gmt-chevron">▾</span>⚙{{a.mods.length}}</button>{{/if}}</td>
+              <td class="item-name-cell">{{a.name}}{{#if a.qualityLabel}} <span class="gear-quality-tag {{a.qualityClass}}" title="{{a.qualityHint}}">({{a.qualityLabel}})</span>{{/if}}{{#if a.canHarden}} <span class="gear-hardening-charges" title="Заряды прочности (Аблативное Укрепление): каждый гасит один эффект, снижающий AP брони">🛡 {{a.hardeningCharges}}</span> <button type="button" class="armor-hardening-btn" data-item-id="{{a.id}}" title="Час обслуживания брони: заряды прочности становятся равны I.b (Аблативное Укрепление). Час работы система не меряет.">Обслужить (1 ч)</button>{{/if}}{{#if a.mods.length}} <button type="button" class="gear-mods-toggle" data-action="gearModsToggle" data-host-id="{{a.id}}" title="Свернуть/развернуть модификации и системы"><span class="gmt-chevron">▾</span>⚙{{a.mods.length}}</button>{{/if}}</td>
               <td class="gear-armor-type">
                 {{#if (eq a.armorType "simple")}}Простая{{/if}}
                 {{#if (eq a.armorType "flak")}}Флак{{/if}}
@@ -232,6 +233,7 @@
           <th>Силовое поле</th>
           <th class="shield-th-nature" title="Природа">Прир.</th>
           <th class="shield-th-type">Тип</th>
+          <th class="shield-th-hand" title="Рука, на которую надет щит-перчатка">Рука</th>
           <th class="shield-th-rating">Рейтинг</th>
           <th class="shield-th-cur" title="Текущий рейтинг">Тек.</th>
           <th class="shield-th-weight">Вес</th>
@@ -250,6 +252,7 @@
               <td class="shield-type-cell">
                 {{#if (eq f.shieldType "dome")}}<span class="shield-type-badge shield-type-dome">Купол</span>{{else if (eq f.shieldType "deflector")}}<span class="shield-type-badge shield-type-deflector">Дефлект.</span>{{else}}<span class="shield-type-badge shield-type-penetrating">Сквозной</span>{{/if}}
               </td>
+              <td class="shield-hand-cell">{{#if f.hand}}<select class="shield-hand-select" data-item-id="{{f.id}}" title="Щит прикрывает только эту руку; неосновная — Ближний Хват силовым мечом при Cor 40+ (стр. 242)"><option value="main" {{#if (eq f.hand "main")}}selected{{/if}}>основная</option><option value="off" {{#if (eq f.hand "off")}}selected{{/if}}>неосновная</option></select>{{/if}}</td>
               <td class="shield-rating-cell">
                 {{#if f.isSpecialRating}}<span class="shield-rating-special">особый</span>{{else}}<span class="shield-rating-range">{{f.ratingMin}}–{{f.ratingMax}}</span>{{#if f.overloadThreshold}}<span class="shield-overload-sep">/</span><span class="shield-overload-val">{{f.overloadThreshold}}</span>{{else}}<span class="shield-overload-none">/−</span>{{/if}}{{/if}}
               </td>
@@ -263,7 +266,7 @@
             </tr>
             {{/each}}
           {{else}}
-            <tr class="items-empty"><td colspan="9"><em>Нет силовых полей</em></td></tr>
+            <tr class="items-empty"><td colspan="10"><em>Нет силовых полей</em></td></tr>
           {{/if}}
         </tbody>
       </table>

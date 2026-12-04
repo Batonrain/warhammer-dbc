@@ -5,7 +5,7 @@
   "folder": "kkPBRnRXnFwwlJmB",
   "system": {
     "description": "Рукоятка под руку владельца: +5 на Парирование этим оружием только для персонажа, под которого настроена.",
-    "notes": "Не смоделировано: +5 Парирование — только для НАСТРОЕННОГО владельца (асимметрично), нет поля parryMod в схеме мода вообще.",
+    "notes": "+5 к Парированию этим оружием — только персонажу, под которого рукоятка подстроена (поле «Подстроена под» на листе мода; combat/defense.mjs, И-9).",
     "category": "melee",
     "modGroup": "blades",
     "requirement": "Меч или нож. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -27,7 +27,8 @@
       "balanceMod": 0,
       "weightPct": 0,
       "addProps": [],
-      "removeProps": []
+      "removeProps": [],
+      "parryFittedMod": 5
     },
     "drukhari": false,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Рукопашное оружие», стр. 222)"

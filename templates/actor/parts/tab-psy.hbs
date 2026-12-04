@@ -179,6 +179,8 @@
             <td class="item-name-cell">{{#if ../psyPools.signature}}<button type="button" class="psy-signature-toggle {{#if p.isSignature}}is-on{{/if}}" data-item-id="{{p.id}}" title="Ключевая Сила: отметить/снять (до I.b сил). Раз в Раунд на карточке СВОЕЙ манифестации этой силы Очко Бесчестия бесплатно">{{#if p.isSignature}}★{{else}}☆{{/if}}</button> {{/if}}<span class="psy-power-name">{{p.name}}</span>{{#if p.missingMark}} <span class="psy-mark-missing" title="Книга требует Метку {{p.missingMark}} и для изучения, и для манифестации. Без Метки сила не применяется — но и не забывается: доступ вернётся вместе с Меткой.">без Метки {{p.missingMark}}</span>{{/if}}
               {{#if p.disciplineLabel}}<div class="psy-discipline-sub">{{p.disciplineLabel}}{{#if p.hasFocus}} <span class="psy-focus-badge" title="Фокус Дисциплины — изучается без обычного изучения, только за опыт">★ Фокус</span>{{/if}}{{#if p.subtype}} · {{p.subtype}}{{/if}}{{#if p.damage}} · <span class="psy-dmg-sub">урон {{p.damage}}</span>{{/if}}</div>{{else}}{{#if p.damage}}<div class="psy-discipline-sub"><span class="psy-dmg-sub">урон {{p.damage}}</span></div>{{/if}}{{/if}}
               {{#if p.requirement}}<div class="psy-requirement" title="Требование книги">Треб.: {{p.requirement}}</div>{{/if}}
+              {{#if p.variantPick}}<div class="psy-variant-line" title="Вариант, выбранный при манифестации (окно выбора варианта)">{{#if p.variantPick.picked}}Вариант: <b>{{p.variantPick.text}}</b> {{/if}}<button type="button" class="psy-variant-pick" data-kind="spec" data-power-uuid="{{p.variantPick.uuid}}" title="Открыть окно выбора варианта">✎ {{#if p.variantPick.picked}}сменить{{else}}выбрать вариант{{/if}}</button></div>{{/if}}
+              {{#if p.cellular}}<div class="psy-variant-line" title="Эффекты Клеточного Контроля, пока сила поддерживается">Клеточный Контроль: <b>{{p.cellular.text}}</b> <button type="button" class="psy-variant-pick" data-power-uuid="{{p.cellular.uuid}}" title="Выбрать эффекты заново (по Успехам каста: 1, на 5+ — 2)">{{#if p.cellular.picked}}сменить{{else}}выбрать{{/if}}</button></div>{{/if}}
             </td>
             <td><span class="psy-type-chip">{{p.typeLabel}}</span></td>
             <td class="psy-pr-cell">{{p.prRequired}}</td>
@@ -186,7 +188,7 @@
             <td>{{p.actionLabel}}</td>
             <td>{{p.range}}{{#if p.rangeVerdictText}}<div class="psy-range-verdict {{#if p.rangeInBounds}}in-bounds{{else}}out-bounds{{/if}}">{{p.rangeVerdictText}}</div>{{/if}}</td>
             <td class="psy-sustain-cell">
-              {{#if p.sustainable}}<input type="checkbox" class="psy-sustain-cb" data-item-id="{{p.id}}" {{#if p.isSustained}}checked{{/if}} title="Поддерживать (−1 к текущему PR)"/>{{#if p.isSustained}}{{#if p.sustainedDegree}}<span class="psy-sustain-degree" title="Степень успеха психотеста, с которой манифестирована поддерживаемая сила">СУ {{p.sustainedDegree}}</span>{{/if}}{{#if p.wound}}<button type="button" class="psy-wound-free-toggle {{#if p.wound.on}}is-on{{/if}} {{#if p.wound.effective}}is-effective{{/if}}" data-item-id="{{p.id}}" {{#unless p.wound.ok}}{{#unless p.wound.on}}disabled{{/unless}}{{/unless}} title="{{p.wound.title}}">⌬</button>{{/if}}{{/if}}{{else}}—{{/if}}
+              {{#if p.sustainable}}<input type="checkbox" class="psy-sustain-cb" data-item-id="{{p.id}}" {{#if p.isSustained}}checked{{/if}} title="Поддерживать (−1 к текущему PR)"/>{{#if p.isSustained}}{{#if p.sustainedDegree}}<span class="psy-sustain-degree" title="Степень успеха психотеста, с которой манифестирована поддерживаемая сила">СУ {{p.sustainedDegree}}</span>{{/if}}{{#if p.wound}}<button type="button" class="psy-wound-free-toggle {{#if p.wound.on}}is-on{{/if}} {{#if p.wound.effective}}is-effective{{/if}}" data-item-id="{{p.id}}" {{#unless p.wound.ok}}{{#unless p.wound.on}}aria-disabled="true"{{/unless}}{{/unless}} title="{{p.wound.title}}">⌬</button>{{/if}}{{/if}}{{else}}—{{/if}}
             </td>
             <td class="psy-cost-cell"><input type="number" class="psy-cost-input" data-item-id="{{p.id}}" value="{{p.cost}}" min="0" title="Цена в опыте (идёт в «Потрачено на Психосилы»)"/></td>
             {{#if ../hasSigilliteRunes}}
@@ -250,6 +252,9 @@
     <div class="psy-panel-title" data-action="panelCollapse">ПРОЧИЕ ПСИХИЧЕСКИЕ ДЕЙСТВИЯ</div>
     <div class="psy-other-actions">
       <button type="button" class="psy-action-btn psy-sense-btn" title="Пси-чутьё (Psyniscience), полудействие, Ментальное"><span class="psy-ab-ico">◉</span>Пси-чутьё</button>
+      {{#if canWarpSight}}
+      <button type="button" class="psy-action-btn sight-toggle-btn" data-sight="warp" title="Варп-зрение: включить/выключить фиолетовую маску — видны течения Варпа, псайкеры и демоны. Видно только вам."><span class="psy-ab-ico">👁</span>Варп-зрение</button>
+      {{/if}}
       <button type="button" class="psy-action-btn psy-hood-btn" title="Пси-капюшон (Реакция): встречный тест W+PR×5, чтобы погасить вражескую психосилу"><span class="psy-ab-ico">⛨</span>Пси-капюшон</button>
       <button type="button" class="psy-action-btn psy-soulburn-btn" title="Выжигание Души (свободное действие): после попадания Force-оружием — тест W+PR×5, урон в характеристику"><span class="psy-ab-ico">✷</span>Выжигание Души</button>
     </div>

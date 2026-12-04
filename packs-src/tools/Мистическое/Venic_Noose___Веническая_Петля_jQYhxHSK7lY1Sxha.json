@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/tool.svg",
   "system": {
     "description": "Ритуальная петля из человеческих жил/волос, смазанная жиром заклятого врага заклинателя.",
-    "notes": "Не смоделировано: +20 — бонус только против ОДНОГО конкретного пойманного демона (Демоническое Владычество/социалка), не общий testMod по навыку.",
+    "notes": "Галочка в окне социального теста «с демоном в петле» (+20). Демоническое Владычество +20 и бросок петли как Бола (Rng 5 м) — за столом.",
     "quantity": 1,
     "weight": 2,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Инструменты», стр. 262)",
@@ -29,7 +29,29 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "toolsC1Grp000001",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "toolsC1e00000024",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "social",
+              "value": 20,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Веническая Петля: +20 соц. тесты с пойманным демоном",
+              "askOnly": true
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

@@ -2,12 +2,14 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { captured, resetCaptured } from "../support/foundry-stub.mjs";
 import { testSuccesses, torturerVictimPenalty, torturerThreshold } from "../../module/rules/torture.mjs";
-import { resolveTorture, torturerHolders, isTortureImmune } from "../../module/apps/torture.mjs";
+import { resolveTorture, torturerHolders, isTortureImmune, performTortureWrite } from "../../module/apps/torture.mjs";
 import { registerRuleSource, clearRuleSources, getRuleSources } from "../../module/rules/sources.mjs";
 
 const DEFAULT_SOURCES = getRuleSources();
 
-function actor(id, { int = 40, wp = 40, medicae = 40, interrogate = "knows" } = {}) {
+// Пытающий по умолчанию с Допросом «необучен» (−20): обычная Пытка — Допрос (W)
+// (core-12-m п.1), и Предел W 40 −20 = 20 совпадает с прежним Int 40 −20.
+function actor(id, { int = 40, wp = 40, medicae = 40, interrogate = "untrained" } = {}) {
   const flags = {};
   return {
     id, name: id, uuid: `Actor.${id}`, type: "character", items: [],
@@ -42,7 +44,7 @@ describe("resolveTorture", () => {
   afterEach(() => { captured.dice = null; clearRuleSources(); for (const [k, f] of DEFAULT_SOURCES) registerRuleSource(k, f); });
   const grantTorturer = () => { clearRuleSources(); registerRuleSource("test", () => [{ id: "t.tor", when: {}, effects: [{ kind: "grantFlag", target: "medic.core.torturer" }] }]); };
 
-  it("общий режим: пытающий Допрос(Int)−20 vs Воля; победа — карточка без выгод друкхари", async () => {
+  it("общий режим: пытающий Допрос(W) vs Воля; победа — карточка без выгод друкхари", async () => {
     const t = actor("t"), v = actor("v");
     captured.dice = [10, 90]; // пытающий 10 ≤ 20 (Int 40, нетренированный? knows → +0 −20 = 20), жертва 90 > 40
     const res = await resolveTorture(t, v, {});
@@ -65,7 +67,7 @@ describe("resolveTorture", () => {
     registerRuleSource("test", () => [{ id: "t.ortho", when: {},
       effects: [{ kind: "rollBonus", target: "interrogation", value: 20, auto: true }] }]);
     const t = actor("t"), v = actor("v");
-    captured.dice = [90, 90];
+    captured.dice = [90, 90, 4]; // провал пытающего на 3+ — ещё 1d10 жертве
     await resolveTorture(t, v, {});
     const html = captured.chat.at(-1).content;
     expect(html).toContain("vs 60"); // Воля 40 + 20 у жертвы
@@ -105,18 +107,51 @@ describe("resolveTorture", () => {
     expect(captured.chat.at(-1).content).toContain("не получает урона и остаётся пригодной");
   });
 
-  it("бросок пытающего — тест I: флаг Предусмотрительности гаснет (review 24.10.2026)", async () => {
+  it("Искусная Пытка — тест I: флаг Предусмотрительности гаснет (review 24.10.2026)", async () => {
     const t = actor("t"), v = actor("v");
     await t.setFlag("warhammer-dbc", "foresightReady", true);
     t.unsetFlag = async (ns, k) => { await t.setFlag(ns, k, undefined); };
     captured.dice = [90, 5];
-    await resolveTorture(t, v, {});
+    await resolveTorture(t, v, { skillful: true });
     expect(t.getFlag("warhammer-dbc", "foresightReady")).toBeFalsy();
+  });
+
+  it("обычная Пытка — тест W: Предусмотрительность (тест I) не тратится", async () => {
+    const t = actor("t"), v = actor("v");
+    await t.setFlag("warhammer-dbc", "foresightReady", true);
+    t.unsetFlag = async (ns, k) => { await t.setFlag(ns, k, undefined); };
+    captured.dice = [15, 90];
+    await resolveTorture(t, v, {});
+    expect(t.getFlag("warhammer-dbc", "foresightReady")).toBe(true);
+  });
+
+  // Книга, Interrogate (W): «на 3+ Провала они наносят цели 1d10 непоглощаемого
+  // R урона и делают ее непригодной для пыток на сутки».
+  it("провал пытающего на 3+ Провала — 1d10 урона жертве и «непригодна сутки»", async () => {
+    const t = actor("t"), v = actor("v");
+    v.isOwner = true;
+    v.system.wounds = { value: 12, max: 12, critical: 0 };
+    v.update = async data => { for (const [p, x] of Object.entries(data)) if (p === "system.wounds.value") v.system.wounds.value = x; };
+    game.time = { worldTime: 1000 };
+    captured.dice = [90, 5, 7];
+    await resolveTorture(t, v, {});
+    expect(captured.chat.at(-1).content).toContain("непригодна для пыток сутки");
+    expect(v.getFlag("warhammer-dbc", "tortureUnfitUntil")).toBe(1000 + 86400);
+  });
+
+  it("победа — кнопки «1d5 урона в W» по числу Успехов, урон в W держится сутки", async () => {
+    const t = actor("t"), v = actor("v");
+    captured.dice = [5, 90]; // 2 Успеха против провала
+    const res = await resolveTorture(t, v, {});
+    const html = captured.chat.at(-1).content;
+    expect(res.winner).toBe("mine");
+    expect((html.match(/wh-char-dmg-btn/g) || []).length).toBe(Math.max(1, res.margin));
+    expect(html).toContain('data-until-hours="24"');
   });
 
   it("без Таланта holder игнорируется (мутация: проверка Таланта обязательна)", async () => {
     const t = actor("t"), v = actor("v");
-    captured.dice = [90, 5];
+    captured.dice = [90, 5, 3];
     await resolveTorture(t, v, { holder: t });
     expect(captured.chat.at(-1).content).not.toContain("Мучитель");
   });
@@ -173,7 +208,7 @@ describe("resolveTorture: Ярость жертвы (пытка — тест М�
   it("жертва с удачным броском в Ярости: подпись автоуспеха не добавляется", async () => {
     const t = actor("t"), v = actor("v");
     v.system.inRage = true;
-    captured.dice = [90, 5];
+    captured.dice = [90, 5, 3];
     await resolveTorture(t, v, {});
     expect(captured.chat.at(-1).content).not.toContain("автоуспех");
   });
@@ -197,5 +232,74 @@ describe("Пытка: Вуаль Лжи", () => {
     captured.dice = [5, 90];
     await resolveTorture(actor("T"), actor("V"));
     expect(captured.chat.at(-1).content).not.toContain("wh-veil-proxy-btn");
+  });
+});
+
+// core-12-m п.1: Индоктринация — встречный Допрос (W) против W раз в W.b дней,
+// 1d5 урона в W за Успех, урон под замком до прекращения.
+import { resolveIndoctrination, indoctrinationBlock, stopIndoctrination } from "../../module/apps/torture.mjs";
+describe("Индоктринация", () => {
+  beforeEach(() => { resetCaptured(); game.time = { worldTime: 10 * 86400 }; });
+  afterEach(() => { captured.dice = null; });
+
+  it("успех — кнопки урона в W с замком; следующий тест через W.b дней", async () => {
+    const t = actor("t"), v = actor("v");
+    v.isOwner = true;
+    captured.dice = [5, 90];
+    const res = await resolveIndoctrination(t, v);
+    expect(res.winner).toBe("mine");
+    const html = captured.chat.at(-1).content;
+    expect(html).toContain('data-lock="indoctrination"');
+    expect(indoctrinationBlock(v)).toMatch(/через 4 дн/);
+  });
+
+  it("сутки после пытки — нельзя", () => {
+    const v = actor("v");
+    v.setFlag("warhammer-dbc", "tortureLastAt", 10 * 86400 - 3600);
+    expect(indoctrinationBlock(v)).toMatch(/пытали/);
+  });
+
+  it("прекращение снимает замок с урона в W", async () => {
+    const v = actor("v");
+    v.system.charLossPortions = [{ key: "wp", amount: 4, hours: 1, until: 0, at: 0, lock: "indoctrination" }];
+    let patch = null;
+    v.update = async d => { patch = d; };
+    await stopIndoctrination(v);
+    expect(patch["system.charLossPortions"][0].lock).toBeUndefined();
+  });
+
+  // Ревью core-12: пленник — NPC ГМа. Метки раньше молча не писались, когда
+  // игрок не владел жертвой: перерыв W.b дней, «сутки после пытки» и кнопка
+  // «Прекратить» не работали.
+  describe("чужая жертва — метки пишет ГМ по сокету", () => {
+    let prev;
+    const emitted = [];
+    beforeEach(() => {
+      emitted.length = 0;
+      prev = { socket: globalThis.game.socket, users: globalThis.game.users, user: globalThis.game.user };
+      globalThis.game.socket = { emit: (_c, p) => emitted.push(p) };
+      globalThis.game.users = { activeGM: { id: "gm" } };
+      globalThis.game.user = { id: "u1", isGM: false };
+    });
+    afterEach(() => { Object.assign(globalThis.game, prev); });
+
+    it("Индоктринация и «Прекратить» уходят ГМу с пленителем-инициатором", async () => {
+      const me = actor("me", { wp: 60, interrogate: "trained" });
+      const v = { ...actor("v"), isOwner: false };
+      captured.dice = [10, 90];
+      await resolveIndoctrination(me, v);
+      expect(emitted.at(-1)).toMatchObject({ initiatorUuid: "Actor.me", targetUuid: "Actor.v", op: { kind: "torture", mark: "indoctrination" } });
+      await stopIndoctrination(v, me);
+      expect(emitted.at(-1).op).toEqual({ kind: "torture", mark: "stop" });
+    });
+
+    it("ГМ: сам ставит срок W.b дней и пленителя; клиент значений не задаёт", async () => {
+      const v = actor("v", { wp: 40 });
+      globalThis.game.time = { worldTime: 1000 };
+      await performTortureWrite(v, { kind: "torture", mark: "indoctrination" }, { uuid: "Actor.me" });
+      expect(v.getFlag("warhammer-dbc", "indoctrination")).toEqual({ at: 1000 + 4 * 86400, by: "Actor.me" });
+      await performTortureWrite(v, { kind: "torture", mark: "last" });
+      expect(v.getFlag("warhammer-dbc", "tortureLastAt")).toBe(1000);
+    });
   });
 });

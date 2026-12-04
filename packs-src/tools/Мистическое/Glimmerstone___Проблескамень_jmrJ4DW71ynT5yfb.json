@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/tool.svg",
   "system": {
     "description": "Пористый камень из гнёзд Проблескрылов (варп-штормы). Мешочек по 10 шт.",
-    "notes": "Не смоделировано: W+0 — порог сохранения эффекта, не бонус; снятие штрафов PR/Феноменов — специфика психической механики (wdbc-jw81).",
+    "notes": "Кнопка (псайкер, камень в руке): полудействие, облако пыли 3 м на 1d5 Ходов (зона Дыма на карте, блокирует обзор), камень расходуется. Пока облако держится — манифестации без штрафов поддержания к PR (потолок — бPR) и без +10 поддержания к Феноменам; перед каждой — тест W+0 сам, провал рассеивает облако (зону убирает Мастер-клиент). Ушёл из облака — снять метку может Мастер.",
     "quantity": 10,
     "weight": 0.1,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Инструменты», стр. 262)",
@@ -29,7 +29,27 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "glimmerstoneGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "glimmerstoneUse1",
+              "kind": "script",
+              "label": "Проблескамень: разряд — облако 3 м (полудействие)",
+              "code": "return await useGlimmerstone(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

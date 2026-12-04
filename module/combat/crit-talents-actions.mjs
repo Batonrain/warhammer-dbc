@@ -19,6 +19,9 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { getCriticalEffect } from "../../critical-tables.mjs";
+import { isItemActive } from "../apps/effects.mjs";
+import { hasStuffOfNightmares } from "../rules/stuff-of-nightmares.mjs";
+import { critPenaltyButtonsHtml } from "./crit-penalties.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard, testCardHtml, outcomeHtml } from "../helpers/test-card.mjs";
@@ -124,16 +127,19 @@ export async function useUnstoppableWrath(actor, { message, block } = {}) {
 /** Блок пересчитанного Критического Эффекта — те же кнопки, что у исходного, но без кнопок Талантов. */
 function reducedBlockHtml(actor, { text, level, newLevel, hitLocation, netDamage }) {
   const side = LOCATION_TO_SIDE[hitLocation] || "";
-  const pills = parseCritEffectPills(text);
+  // Существо из Кошмаров: эффекты крита, кроме смерти, не действуют (core-12-m п.9).
+  const son = hasStuffOfNightmares(actor, isItemActive);
+  const pills = son ? [] : parseCritEffectPills(text);
   const cannotDie = hasRuleFlag(actor, CAST_OUT_OF_DEATH_CAPABILITY);
-  const drop = dropButtonHtml(text, actor.uuid, side);
+  const drop = son ? "" : dropButtonHtml(text, actor.uuid, side);
   return `<div class="dmg-critical-block">
     <b>Критический эффект ослаблен</b> · уровень ${level} → ${newLevel} · ${esc(hitLocation)}
     <div class="roll-crit-effect">${text}</div>
     ${critPillsHtml(pills, actor.uuid, netDamage, { side })}
-    ${critCharDamageHtml(text, actor.uuid)}
+    ${son ? "" : critCharDamageHtml(text, actor.uuid)}
     ${drop}
-    ${sweetSufferingHtml(actor, { pills, hasCharDamage: /урона\s+в\s+[A-Za-z]/u.test(text), hasDrop: !!drop })}
+    ${son ? "" : critPenaltyButtonsHtml(text, actor.uuid, side)}
+    ${son ? "" : sweetSufferingHtml(actor, { pills, hasCharDamage: /урона\s+в\s+[A-Za-z]/u.test(text), hasDrop: !!drop })}
     ${cannotDie ? "" : deathButtonHtml(text, actor.uuid, "")}
     ${shockDeathButtonHtml(text, actor.uuid, { blocked: cannotDie })}
   </div>`;

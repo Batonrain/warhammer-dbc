@@ -161,8 +161,9 @@
 }
 .warhammer-dbc .psy-wound-free-toggle.is-on { color: #c98bff; opacity: 0.7; }
 .warhammer-dbc .psy-wound-free-toggle.is-effective { opacity: 1; text-shadow: 0 0 6px color-mix(in srgb, var(--pc) 55%, transparent); }
-.warhammer-dbc .psy-wound-free-toggle:hover:not(:disabled) { color: #e7eefb; }
-.warhammer-dbc .psy-wound-free-toggle:disabled { cursor: help; opacity: 0.35; }
+.warhammer-dbc .psy-wound-free-toggle:hover:not(:disabled):not([aria-disabled="true"]) { color: #e7eefb; }
+.warhammer-dbc .psy-wound-free-toggle:disabled,
+.warhammer-dbc .psy-wound-free-toggle[aria-disabled="true"] { cursor: help; opacity: 0.35; }
 
 /* ── Подсказки ──────────────────────────────────────────── */
 .warhammer-dbc .psy-hint { position: relative; z-index: 1; font-size: 0.8em; line-height: 1.55; color: #aab6c8; padding: 6px 12px 2px; }

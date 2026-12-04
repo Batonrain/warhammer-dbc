@@ -120,3 +120,19 @@ describe("урон", () => {
     expect(a.system.wounds.value).toBe(9);
   });
 });
+
+import { collectTestMods } from "../../module/rules/roll-mods.mjs";
+describe("аморфная форма: −20 ложится и на Athletics «устоять» (возврат QA 597-t15)", () => {
+  const actorWith = (items) => ({ type: "character", items, system: { characteristics: {} }, flags: {} });
+  const amorph = () => actorWith([{ type: "mutation", name: "Boneless / Бескостный", system: {} }, { type: "trait", name: "Amorphous / Аморфный", system: {} }]);
+  it("Athletics (S) осевшего — −20; не осевшего — нет", () => {
+    const parts = a => collectTestMods(a, { kind: "skill", skill: "athletics", char: "s" }).parts.join(" ");
+    expect(parts(amorph())).toMatch(/аморфная форма −20/);
+    expect(parts(actorWith([{ type: "mutation", name: "Boneless / Бескостный", system: {} }]))).not.toMatch(/аморфная/);
+  });
+  it("Карабканье: −20 S и +50 = книжные +30", () => {
+    const m = collectTestMods(amorph(), { kind: "skill", skill: "athletics", char: "s", climbing: true });
+    expect(m.parts.join(" ")).toMatch(/−20/);
+    expect(m.parts.join(" ")).toMatch(/Карабканье/);
+  });
+});

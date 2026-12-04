@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/tool.svg",
   "system": {
     "description": "Пакет священных солей мира-святыни из слёз пилигримов.",
-    "notes": "Не смоделировано целиком: ритуал очищения с уроном по Характеристикам, условной длительностью восстановления и риском смерти — новая процедура, не тестовый модификатор.",
+    "notes": "Кнопка «омовение» (на себе): −½Cor.b(▲)d5 Порчи и ½Cor.b(▲)d10 урона во все девять Характеристик одним броском, восстанавливается 1 в 4 часа. Cor 50+ — сам тест W−(Cor−50); провал — процедура прервана: урон d5 и Порча не снимается. T до 0 — смерть (Бесчестием не отменить); W до 0 — Мастер снимает случайную мутацию и Черту Psyker. Cor 0–19 — неделю (или до Cor 20) вся новая Порча вдвое меньше, сама. Соли расходуются.",
     "quantity": 1,
     "weight": 2,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Инструменты», стр. 262)",
@@ -29,7 +29,27 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "cleansingSaltGr1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "cleansingSaltUs1",
+              "kind": "script",
+              "label": "Очищающие Соли: омовение",
+              "code": "return await useCleansingSalts(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

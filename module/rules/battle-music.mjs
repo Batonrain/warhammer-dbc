@@ -23,6 +23,15 @@ export function musicMark(deg, combat, { rounds = 0, now = 0 } = {}) {
     : { deg: d, until: (Number(now) || 0) + 60 };
 }
 
+/**
+ * Увертюра рядом: наибольшие Успехи музыки от токенов, чей радиус (radius метки, м) достаёт до актора.
+ * `tokens` — [{actor, distance}] (distance — до слушателя).
+ */
+export function overtureDeg(tokens = [], now = {}) {
+  return Math.max(0, ...[...tokens].filter(t => (Number(t?.actor?.flags?.[NS]?.[MUSIC_FLAG]?.radius) || 0) >= t.distance)
+    .map(t => musicDeg(t.actor, now)));
+}
+
 /** Сколько Успехов музыки слышит актор сейчас (0 — не слышит). */
 export function musicDeg(actor, { combat = null, now = 0 } = {}) {
   const f = actor?.flags?.[NS]?.[MUSIC_FLAG];

@@ -245,6 +245,9 @@ export function creatureSchema({ granted = false } = {}) {
       spentTech:    num(0, "На техночудеса"),
       spentElite:   num(0, "На элитные архетипы"),
       spentOther:   num(0, "На прочее"),
+      // Куплено Бесчестия за опыт (стр. 437, core-10 п.2): по 100 xp за 1 Inf, до 45 —
+      // rules/infamy-purchase.mjs; опыт входит в «На характеристики».
+      infamyBought: num(0, "Куплено Бесчестия за опыт"),
       current:      num(0, "Свободно")
     }, { label: "Опыт" }),
     wounds: new SchemaField({
@@ -402,7 +405,10 @@ export function creatureSchema({ granted = false } = {}) {
       // Лезвия (X): счётчик атак Лезвиями в текущем Ходу — лимит зависит от
       // ранга Навыка управления (Тренированное 1, Опытный 2, Ветеран 3), сброс
       // вручную кнопкой панели, как и skidUsed выше (wdbc-8nz6).
-      bladesUsed: num(0, "Лезвия использованы в этот Ход")
+      bladesUsed: num(0, "Лезвия использованы в этот Ход"),
+      // Переехать (Талант Всадника): «байк, над которым персонаж потрудился хотя бы ¼
+      // смены» — uuid именно того байка (сменил байк — доработка не переезжает).
+      tunedBikeUuid: str("", "Байк доработан под «Переехать»")
     }, { label: "Верхом" }),
     insanity:   new SchemaField({ value: num(0, "Значение"), threshold: num(0, "Порог") }, { label: "Безумие" }),
     corruption: new SchemaField({ value: num(0, "Значение"), threshold: num(0, "Порог") }, { label: "Порча" }),
@@ -420,7 +426,11 @@ export function creatureSchema({ granted = false } = {}) {
       until:   new NumberField({ initial: 0, nullable: false, label: "Не раньше (worldTime)" }),
       at:      new NumberField({ initial: 0, nullable: false, label: "Следующее восстановление (worldTime)" }),
       source:  new StringField({ initial: "", label: "Источник" }),
-      noMagic: new BooleanField({ initial: false, label: "Не лечится сверхъестественным" })
+      noMagic: new BooleanField({ initial: false, label: "Не лечится сверхъестественным" }),
+      // core-11: заперт замком Усталости (thirst|hunger|sleep|heat|cold) — не
+      // восстанавливается и не лечится, пока источник не кончился
+      // (rules/fatigue-locks.mjs::releaseFatigueLockFields).
+      lock:    new StringField({ initial: "", label: "Заперт, пока не кончится (источник)" })
     }), { label: "Урон в Характеристики со своим темпом" }),
     skills:          new SchemaField(skillFields, { label: "Навыки" }),
     // ПЕРЕОПРЕДЕЛЕНИЕ ПРИВЯЗКИ СКЛОННОСТЕЙ (wdbc-1pvq): «у нашего стола

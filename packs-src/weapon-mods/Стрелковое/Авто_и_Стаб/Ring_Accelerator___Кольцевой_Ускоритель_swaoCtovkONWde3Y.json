@@ -5,7 +5,7 @@
   "folder": "6od60emBWLRKi4yS",
   "system": {
     "description": "Магнитные кольца вдоль ствола: +3/+2/+1 Dmg для одиночных/коротких/длинных очередей.",
-    "notes": "Не смоделировано целиком: +3/+2/+1 Dmg зависит от режима очереди (одиночный/короткая/длинная) — одно поле damageMod не выразит три разных числа сразу, риск исказить баланс (тот же класс, что уже пропущен в первом батче).",
+    "notes": "+3/+2/+1 Dmg одиночный/короткая/длинная (core стр. 171 «Coil Accelerator») — в карточке атаки по выбранному режиму (rules/weapon-mod-damage.mjs, И-2).",
     "category": "ranged",
     "modGroup": "autoStab",
     "requirement": "Авто и Стаб оружие, не пистолет. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -27,7 +27,10 @@
       "balanceMod": 0,
       "weightPct": 0,
       "addProps": [],
-      "removeProps": []
+      "removeProps": [],
+      "rofSingleDamageMod": 3,
+      "rofSemiDamageMod": 2,
+      "rofFullDamageMod": 1
     },
     "drukhari": false,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 201)"

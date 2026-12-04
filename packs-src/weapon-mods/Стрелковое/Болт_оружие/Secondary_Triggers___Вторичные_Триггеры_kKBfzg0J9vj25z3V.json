@@ -5,7 +5,7 @@
   "folder": "v1rz4uG9QZ2dLs87",
   "system": {
     "description": "Можно использовать как Низкотехнологичное (только одиночные), −1 Надёжность при этом.",
-    "notes": "Не смоделировано: −1 Надёжность условна использованием низкотехнологичного режима стрельбы, а не постоянна — применять unreliable безусловно исказило бы правило.",
+    "notes": "Режим «Низкотехнологичное» — кнопка ВКЛ/выкл на вкладке Бой. Включён: только одиночные выстрелы (другие режимы отказывают), −1 Надёжность. Что оружие считается Низкотехнологичным (поле Дискорданта и т.п.) — за столом.",
     "category": "ranged",
     "modGroup": "bolt",
     "requirement": "Bolt оружие с режимом одиночных. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -23,14 +23,18 @@
       "clipMult": 1,
       "rofSemiMod": 0,
       "rofFullMod": 0,
-      "reliabilityMod": 0,
+      "reliabilityMod": -1,
       "balanceMod": 0,
       "weightPct": 0,
       "addProps": [],
-      "removeProps": []
+      "removeProps": [],
+      "rofOnly": "single",
+      "rofLock": true
     },
     "drukhari": false,
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 201)"
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 201)",
+    "activatable": true,
+    "active": false
   },
   "_id": "kKBfzg0J9vj25z3V",
   "effects": [],

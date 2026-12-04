@@ -46,3 +46,13 @@ describe("Черта в паке несёт кнопку связи", () => {
     expect(e.code).toContain("linkPsyberToMaster(actor)");
   });
 });
+
+import { bearingText } from "../../module/apps/psyber-link.mjs";
+describe("Псайбер: направление и расстояние до хозяина (596-r12)", () => {
+  it("верх карты — север; масштаб — пиксели на метр", () => {
+    expect(bearingText(0, -200, 100)).toEqual({ dir: "север", meters: 2 });
+    expect(bearingText(300, 0, 100)).toEqual({ dir: "восток", meters: 3 });
+    expect(bearingText(-100, 100, 10).dir).toBe("юго-запад");
+    expect(bearingText(10, 10, 100).dir).toBe("рядом");
+  });
+});

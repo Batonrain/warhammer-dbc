@@ -76,9 +76,12 @@ describe("Крылья: Карабканье — своя область, не �
 describe("Замена Крови: запах — условие, которого Конструктор не выражает", () => {
   const doc = packDocById(MUT, "WkKMDdEdcnrcPaKB");
 
-  it("бонус на ВСЕ социальные тесты не выдаётся", () => {
-    const wide = entriesOf(doc).filter(e => e.kind === "testMod" && e.modScope === "social");
-    expect(wide).toEqual([]);
+  it("бонус на ВСЕ социальные тесты сам не выдаётся — только галочкой «вдыхает запах»", () => {
+    // ce7bfcb29 (597-r6): +20/+40 — запись askOnly: в окне теста галочка, по умолчанию снята;
+    // ставит её игрок, когда собеседник вдыхает запах (условие, которого Конструктор не знает).
+    const social = entriesOf(doc).filter(e => e.kind === "testMod" && e.modScope === "social");
+    expect(social.filter(e => !e.askOnly || e.modAuto)).toEqual([]);
+    expect(social.every(e => /Феромоны/i.test(e.label ?? ""))).toBe(true);
   });
 
   it("причина названа в notes", () => {

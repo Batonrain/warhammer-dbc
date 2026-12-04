@@ -97,3 +97,23 @@ describe("applyDamageToActor: поглощение +½A.b против безо�
     expect(a.system.wounds.value).toBe(10);
   });
 });
+
+// core-12 п.10: «и атака не Незримая»; двойной тест Concussive в голову.
+import { rollingWithPunchesDoubleTest } from "../../module/rules/pugilist-talents.mjs";
+describe("Незримая атака и Concussive в голову", () => {
+  it("Незримая (не засечена) — бонуса нет", async () => {
+    expect(rollingWithPunchesBonus(victim(), true, { unseen: true })).toBe(0);
+    const a = victim();
+    await applyDamageToActor(a, hit({ unseen: true }));
+    expect(a.system.wounds.value).toBe(10);
+  });
+  it("двойной тест: только безоружная, в голову, не Незримая, носитель не Оглушён", () => {
+    const ok = { unarmed: true, unseen: false, hitLocation: "Голова" };
+    expect(rollingWithPunchesDoubleTest(victim(), ok)).toBe(true);
+    expect(rollingWithPunchesDoubleTest(victim(), { ...ok, hitLocation: "Торс" })).toBe(false);
+    expect(rollingWithPunchesDoubleTest(victim(), { ...ok, unarmed: false })).toBe(false);
+    expect(rollingWithPunchesDoubleTest(victim(), { ...ok, unseen: true })).toBe(false);
+    expect(rollingWithPunchesDoubleTest(victim({ items: [] }), ok)).toBe(false);
+    expect(rollingWithPunchesDoubleTest(victim({ conditions: { stunned: true } }), ok)).toBe(false);
+  });
+});

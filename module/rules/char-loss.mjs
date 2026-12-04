@@ -254,11 +254,17 @@ export function charLossPortionsAddFields(system, entries = [], worldTime = 0) {
     applied[e.key] = (applied[e.key] || 0) + a;
     const hours = Math.max(0, Number(e.hours) || 0);
     const until = Math.max(0, Number(e.until) || 0);
-    list.push({
+    const portion = {
       key: e.key, amount: a, hours, until,
       at: hours > 0 ? Math.max(Number(worldTime) + hours * SECONDS_PER_HOUR, until) : 0,
       source: String(e.source || ""), noMagic: !!e.noMagic
-    });
+    };
+    // Заперт замком Усталости (core-11, rules/fatigue-locks.mjs): жажда —
+    // «не может быть вылечен… пока не снята Усталость от жажды», холод — «ни
+    // урон в Т нельзя снять, пока персонаж не отогреется». Не восстанавливается
+    // и не лечится, пока замок не снят (releaseFatigueLockFields стирает lock).
+    if (e.lock) portion.lock = String(e.lock);
+    list.push(portion);
   }
   return { patch: Object.keys(applied).length ? { "system.charLossPortions": list } : {}, applied };
 }
@@ -275,7 +281,7 @@ export function charLossPortionsStep(system, policy, to) {
   let changed = false;
   const out = [];
   for (const p of list) {
-    if (isPermanentPortion(p)) { out.push(p); continue; }
+    if (isPermanentPortion(p) || p.lock) { out.push(p); continue; }
     const pol = policy?.[p.key] ?? { blocked: false, hours: DEFAULT_RECOVERY_HOURS };
     if (pol.blocked) { out.push(p); continue; }
     const period = Math.max(Number(p.hours), pol.hours || 0) * SECONDS_PER_HOUR;
@@ -299,7 +305,7 @@ export function charLossPortionsHeal(system, key, n, { magic = false } = {}) {
   let healed = 0;
   const list = [];
   for (const p of charLossPortions(system)) {
-    if (left > 0 && p.key === key && !isPermanentPortion(p) && !(magic && p.noMagic)) {
+    if (left > 0 && p.key === key && !isPermanentPortion(p) && !p.lock && !(magic && p.noMagic)) {
       const take = Math.min(left, num(p.amount));
       left -= take; healed += take;
       if (num(p.amount) - take > 0) list.push({ ...p, amount: num(p.amount) - take });

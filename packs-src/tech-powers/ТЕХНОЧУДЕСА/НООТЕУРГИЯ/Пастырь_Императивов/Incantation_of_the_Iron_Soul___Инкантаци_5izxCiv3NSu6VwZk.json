@@ -5,7 +5,7 @@
   "folder": "XNujjsA0fvZbmVy6",
   "system": {
     "description": "",
-    "notes": "Автоматизировано: цена ⚙/⚡, Железо, тест активации (core-7 п.1–5). Эффект по тексту — не автоматизирован, решает ГМ (Разобрать, core-7 п.6).",
+    "notes": "Автоматизировано: цена ⚙/⚡, Процесс, Железо, тест активации (core-7 п.1–5). Эффект (пачка Ж): Императив на целях (до I.b) — Преимущество на тесты W (бросок дважды, лучший — галочкой). Не сделано: исключение психотестов и ритуалов, запрет целей в силовой броне (решает ГМ).",
     "discipline": "nootheurgy",
     "subtype": "Пастырь Императивов",
     "miracleType": "imperative",
@@ -22,7 +22,7 @@
     "energyCost": 0,
     "sustainCost": 0,
     "sustainAction": "free",
-    "testSkill": "techUse",
+    "testSkill": "auto",
     "testMod": 0,
     "action": "free",
     "sustained": false,

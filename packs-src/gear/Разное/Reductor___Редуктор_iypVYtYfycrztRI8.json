@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Инструмент для извлечения органов поверженных врагов и конкурентов. Требует друкхарийский Medicae+0.",
-    "notes": "Оговорка не смоделирована: +20 — на извлечение трофеев конкретно, здесь на любой тест Medicae.",
+    "notes": "+30 Medicae — галочкой, только извлечение геносемени/донорских органов (core стр. 255: за полудействие, даже сквозь броню). 6 крио-контейнеров — за столом.",
     "quantity": 1,
     "weight": 1.5,
     "availability": 0,
@@ -61,7 +61,7 @@
               "charKey": "s",
               "field": "total",
               "op": "add",
-              "value": 20,
+              "value": 30,
               "sourceUuid": "",
               "sourceName": "",
               "sourceImg": "",
@@ -130,12 +130,13 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "Редуктор (извлечение)",
+              "label": "Редуктор: +30 Medicae — извлечь геносемя или донорский орган (полудействие, сквозь броню)",
               "code": "",
               "when": {
                 "negate": false,
                 "conditions": []
-              }
+              },
+              "askOnly": true
             }
           ]
         }

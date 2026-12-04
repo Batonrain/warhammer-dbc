@@ -30,6 +30,7 @@ import { hasStuffOfNightmares } from "./stuff-of-nightmares.mjs";
 import { findGroupEntry } from "../constants/skill-specializations.mjs";
 import { GROUP_SKILLS_DEF } from "../constants/skills.mjs";
 import { bubbleProtects } from "./electropriest.mjs";
+import { hasRuleFlag } from "./flags.mjs";
 
 /** «Штраф –30 на этот тест» при задержке дыхания. */
 export const VACUUM_BREATH_PENALTY = -30;
@@ -75,6 +76,8 @@ export function isDecompressionVictim(actor) {
  */
 export function vacuumApplies(actor) {
   return !!actor && VACUUM_ACTOR_TYPES.has(actor.type) && !voidArmourOf(actor) && !hasStuffOfNightmares(actor)
+    // Клеточный Контроль (стр. 332): «иммунитет к высокому давлению или вакууму».
+    && !hasRuleFlag(actor, "env.vacuumImmune")
     // Вольтагейст Пузырь (Электрожрец): воздух в пузыре на 15 минут.
     && !bubbleProtects(actor, globalThis.game?.time?.worldTime ?? 0);
 }

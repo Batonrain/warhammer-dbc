@@ -85,7 +85,10 @@ export const MINION_TRAITS = {
   "Quadruped":        { cost: 1,  groups: ALL,                              tiers: tiers(0, 2, 4), perPoint: 1 },
   "Regeneration":     { cost: 1,  groups: ALL,                              tiers: tiers(null, 2, 4), perPoint: 1 },
   // Размер даётся бесплатно: он у слуги и так есть, вопрос только какой.
-  "Size":             { cost: 0,  groups: ALL,                              tiers: tiers(true, true, true) },
+  // Таблица «Доступные Трейты»: Size — Ч «+», З «+», М «–», Д «+» (core-12 п.6,
+  // вопрос 32 — Сергей: закрыть). Сервочереп держит Size (−2) своим комплексным
+  // Трейтом, на него это не действует.
+  "Size":             { cost: 0,  groups: only("human", "beast", "daemon"), tiers: tiers(true, true, true) },
   "Sonar Sense":      { cost: 1,  groups: ALL,                              tiers: tiers(true, true, true) },
   "Soul-Bound":       { cost: 1,  groups: only("human", "beast", "daemon"), tiers: tiers(true, true, true) },
   "Stampede":         { cost: -1, groups: only("beast", "daemon"),          tiers: tiers(true, true, true) },

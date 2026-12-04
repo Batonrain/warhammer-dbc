@@ -189,9 +189,28 @@ function sabotageCandidates(defender) {
  * Штраф Избирательной атаки по оружию (по классу оружия ЦЕЛИ):
  *   −10 тяжёлое; −20 винтовки и рукопашное с Хватом П+Л; −30 пистолеты и рукопашное;
  *   −40 ножи и компактные пистолеты (пистолет с модификацией Compact).
- * Питание проводами (+20) не моделируется (решение владельца).
+ * «Атаки по оружию с питанием по проводам, лентам, или шлангам получают бонус +20» — fedByLine.
  */
 export function sabotagePenalty(owner, weapon) {
+  return sabotageClassPenalty(owner, weapon) + (fedByLine(owner, weapon) ? SABOTAGE_LINE_BONUS : 0);
+}
+
+export const SABOTAGE_LINE_BONUS = 20;
+
+/** Оружие питается лентой, ранцем или кабелем: модификация, метка Моритата или сам боеприпас. */
+const LINE_FEED_MODS = ["Ammo Belt", "Backpack Feed", "Light Backpack Feed"];
+const POWER_CABLE_RE = /power cable|силов\S* кабел|кабел\S* питан/i;
+
+export function fedByLine(owner, weapon) {
+  if (!weapon || weapon.system?.weaponClass === "melee") return false;
+  if (weapon.getFlag?.(NS, "beltFed")) return true;
+  return [...(owner?.items ?? [])].some(i =>
+    (i?.type === "weaponMod" && i.system?.installedOn === weapon.id
+      && (LINE_FEED_MODS.some(n => itemHasName(i, n)) || POWER_CABLE_RE.test(String(i.name ?? ""))))
+    || (i?.type === "ammo" && i.id === weapon.system?.loadedAmmoId && POWER_CABLE_RE.test(String(i.name ?? ""))));
+}
+
+function sabotageClassPenalty(owner, weapon) {
   const cls = weapon?.system?.weaponClass;
   if (cls === "heavy" || cls === "launcher") return -10;
   if (cls === "basic" || cls === "ranged") return -20;
@@ -301,4 +320,17 @@ export function bladeJugglerUsedThisTurn(actor) {
 export async function clearBladeJuggler(actor) {
   if (actor?.getFlag?.(NS, BLADE_JUGGLER_USE_FLAG)) await actor.unsetFlag(NS, BLADE_JUGGLER_USE_FLAG);
   if (actor?.getFlag?.(NS, BLADE_JUGGLER_MARK_FLAG)) await actor.unsetFlag(NS, BLADE_JUGGLER_MARK_FLAG);
+}
+
+/**
+ * Патч «Клин снят» (Расклин, Псалом Мозаики, экстренная починка): метки Саботажа уходят вместе с Клином, питание
+ * лентой/ранцем/кабелем отсоединяется до «Перезарядки». Пустому магазину отсоединять нечего.
+ */
+export function unjamPatch(item) {
+  const f = item?.flags?.["warhammer-dbc"] ?? {};
+  const refeed = !!(item?.getFlag?.("warhammer-dbc", "sabotageRefeed") ?? f.sabotageRefeed);
+  const cur = Number(item?.system?.magazineCur) || 0;
+  return { "system.jammed": false, "system.jamLockedRound": 0,
+    ...(refeed ? { "flags.warhammer-dbc.-=sabotageRefeed": null } : {}),
+    ...(refeed && cur > 0 ? { "system.magazineCur": 0, "flags.warhammer-dbc.feedDisconnected": cur } : {}) };
 }

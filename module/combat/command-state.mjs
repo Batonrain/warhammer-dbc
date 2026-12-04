@@ -21,14 +21,20 @@ import { registerRuleSource } from "../rules/source-registry.mjs";
 import { commandRulesFor, braveryActive, moraleCommandActive, commandEffectNode,
          syncAssaultBonus, volleySuppressionMod } from "../rules/command-effects.mjs";
 import { commandReachFor } from "../rules/command.mjs";
+import { dominionLapsedFor } from "../rules/demonic-dominion.mjs";
 import { commandCapacity, followerCapacity, warChantSinging } from "../rules/leadership-talents.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
+import { doctrinaReaches, isMachineServant, DOCTRINA_TALENT_KEYS } from "../rules/archmagos-talents.mjs";
+import { doctrinaPresence } from "../rules/command-effects.mjs";
 import { BLOOD_GOD_MAX, BLOOD_GOD_STEP } from "../rules/demon-god-traits.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { isItemActive } from "../apps/effects.mjs";
 import { itemHasName } from "../rules/predicates.mjs";
+import { shortForRecipient } from "../rules/legion-culture.mjs";
 import { NO_COMMAND_CAPABILITY } from "../rules/naga-traits.mjs";
 import { COMMAND_SUPPRESSED_FLAG, commandSuppression, commandSuppressedNow, commandSuppressionExpired } from "../rules/command-suppression.mjs";
+import { phantasmCoversNow, PHANTASM_COMMAND_SUCCESSES } from "../rules/phantasm-field.mjs";
+import { tokenDocDistance } from "../rules/token-distance.mjs";
 
 /**
  * Не принимает Командования (Безграничное Тщеславие, rules/naga-traits.mjs).
@@ -127,7 +133,7 @@ export function issueStamp(giverUuid = "") {
 }
 
 /** Кто в Отряде фактически раздаёт Присутствие и чья W в эффекте 3. */
-function squadGiver(squad) {
+export function squadGiver(squad) {
   const posts = squad.system?.posts || {};
   const commander = resolve(posts.commander?.uuid);
   const leader = resolve(posts.leader?.uuid);
@@ -252,14 +258,17 @@ export function commandNodesFor(actor) {
       label: `Отряд «${squad.name}»`,
       presence: squad.system.presence ?? {},
       presenceWp: willOf?.system?.characteristics?.wp?.total ?? null,
-      short: squad.system.shortCommand ?? {},
+      // Культура получателя меняет Успехи полученной Короткой Команды (rules/legion-culture.mjs).
+      short: shortForRecipient(squad.system.shortCommand ?? {}, actor, { giver: active, cohesion: squad.system?.cohesion?.value }),
       detail: squad.system.detailCommand ?? {},
       moraleLost: !!members[idx].moraleLost,
       overCapacity: idx >= cap,
       pack,
       // Боевая Песнь поющего командующего (Командир, иначе Лидер) — тот же
       // «эффективный командующий», что у «подпевать» (rules/leadership-talents.mjs).
-      chant: chantFor(active, idx)
+      chant: chantFor(active, idx),
+      // Доктрина Императив раздающего Присутствие (task-c2d9) — машинному слуге.
+      doctrina: doctrinaReaches(active, actor)
     });
   }
   const by = actor.getFlag?.(NS, "commandedBy");
@@ -276,20 +285,38 @@ export function commandNodesFor(actor) {
       label: boss.name,
       presence: cmd.presence ?? {},
       presenceWp: boss.system?.characteristics?.wp?.total ?? null,
-      short: cmd.shortCommand ?? {},
+      short: shortForRecipient(cmd.shortCommand ?? {}, actor, { giver: boss }),
       detail: cmd.detailCommand ?? {},
       overCapacity: fIdx >= bossCap,
-      chant: chantFor(boss, fIdx)
+      chant: chantFor(boss, fIdx),
+      doctrina: doctrinaReaches(boss, actor)
     });
   }
   return nodes;
 }
 
+// Доктрина Императив (task-c2d9): Таланты Double Team и Target Selection машинному
+// слуге под активным Присутствием Архимагоса — возможностями их читателей (hasAbility
+// смотрит и Талант, и ключ). Без ctx: Таланты спрашиваются вне броска. Повторный
+// вход (commandNodesFor сам спрашивает hasRuleFlag) — пусто, иначе круг.
+let _doctrinaBusy = false;
+registerRuleSource("doctrinaImperative", actor => {
+  if (_doctrinaBusy || typeof game === "undefined" || !isMachineServant(actor, { infernax: true })) return [];
+  _doctrinaBusy = true;
+  try {
+    const nodes = commandNodesFor(actor).filter(n => !n.overCapacity && doctrinaPresence(n));
+    if (!nodes.length) return [];
+    return [{ id: "command.doctrina.talents", label: `Доктрина Императив (${nodes[0].label}): Double Team, Target Selection`, when: {},
+      effects: DOCTRINA_TALENT_KEYS.map(target => ({ kind: "grantFlag", target })) }];
+  } finally { _doctrinaBusy = false; }
+});
+
 registerRuleSource("command", (actor, ctx) => {
   if (typeof game === "undefined" || !ctx || !Object.keys(ctx).length || !ctx.kind) return [];
   const nodes = commandNodesFor(actor);
   if (!nodes.length) return [];
-  return commandRulesFor(actor, nodes, ctx, { commandLost: commandLostActive(actor), identityUuids: actorIdentityUuids(actor) });
+  return commandRulesFor(actor, nodes, ctx, { commandLost: commandLostActive(actor), identityUuids: actorIdentityUuids(actor),
+    extraSuccesses: phantasmCoversNow(actor, tokenDocDistance) ? PHANTASM_COMMAND_SUCCESSES : 0 });
 });
 
 /** «Храбрость» на акторе: Паника от Горения проходится сама. */
@@ -334,6 +361,9 @@ const RELAYED_COMBAT_MARKS = {
   "flags.warhammer-dbc.-=bloodGodKills": v => v === null,
   "flags.warhammer-dbc.-=warpInstabHurt": v => v === null,
   "flags.warhammer-dbc.-=warpInstabDealt": v => v === null,
+  // Логис (combat/logis-phase2.mjs): Рутина и Логарифм жреца сгорели на чужом автоброске.
+  "flags.warhammer-dbc.-=logisRoutine": v => v === null,
+  "flags.warhammer-dbc.-=logisLogarithm": v => v === null,
   "system.inRage": v => v === true,
   // Танец Боли (hooks.mjs, .wh-char-dmg-btn в .wh-dance-of-pain): «раз в Ход» атакующему жмёт владелец цели.
   "flags.warhammer-dbc.danceOfPainThisTurn": v => v === true,
@@ -453,6 +483,29 @@ export async function clearCommandsOnCombatEnd(combat) {
   }
 }
 
+// ── Командиры бойца ─────────────────────────────────────────────────────────
+
+/**
+ * Командиры над бойцом (core-14 п.9, Intimidate «поднять подчинённого»):
+ * командующий каждого Отряда, где он в составе (Командир, иначе Лидер), и
+ * командир сброда (flags.commandedBy). Сам себе — не командир.
+ */
+export function commandersOf(actor) {
+  if (!actor?.uuid || typeof game === "undefined") return [];
+  const out = [];
+  const add = doc => { if (doc && !sameActor(doc, actor.uuid) && !out.some(d => d.uuid === doc.uuid)) out.push(doc); };
+  for (const squad of game.actors ?? []) {
+    if (squad.type !== "squad") continue;
+    const members = Array.isArray(squad.system?.members) ? squad.system.members : [];
+    if (members.some(m => sameActor(actor, m.uuid))) add(squadGiver(squad).active);
+  }
+  const by = actor.getFlag?.(NS, "commandedBy");
+  const boss = by?.uuid ? resolve(by.uuid) : null;
+  const followers = Array.isArray(boss?.system?.followers) ? boss.system.followers : [];
+  if (boss && followers.some(f => sameActor(actor, f.uuid))) add(boss);
+  return out;
+}
+
 // ── Подчинённые узла ────────────────────────────────────────────────────────
 
 /**
@@ -468,6 +521,8 @@ export function subordinatesOf(source, { moraleOnly = false, capped = false } = 
   const list = capped ? entries.slice(0, recipientCapacityOf(source)) : entries;
   return list.flatMap(e => liveDocsOf(e.uuid).map(doc => ({ e, doc }))).filter(({ e, doc }) => {
     if (!doc) return false;
+    // Демон под Владычеством этого командира — подчинённый, пока срок не вышел (стр. 394).
+    if (dominionLapsedFor(doc, source?.uuid, globalThis.game?.time?.worldTime ?? 0)) return false;
     const reach = commandReachFor(doc.type, "", doc, { moraleLost: e.moraleLost || commandLostActive(doc) });
     if (reach.commands) return true;
     return moraleOnly && reach.moraleLost && !reach.blockedBy && doc.type !== "horde";

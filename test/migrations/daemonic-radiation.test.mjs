@@ -181,7 +181,9 @@ describe("Живые пути: демон из Бестиария не трав�
 
   it("контроль: у актора без Daemonic ничего этого нет", () => {
     const doc = structuredClone(bloodletter());
-    doc.items = doc.items.filter(i => !/^Daemonic \(\d+\)$/.test(i.name));
+    // Существо из Кошмаров по книге тоже иммунно к ядам и радиации (core-12-m п.9,
+    // rules/condition-guards.mjs::SON_IMMUNE_CONDITIONS) — для контроля снимаем и его.
+    doc.items = doc.items.filter(i => !/^Daemonic \(\d+\)$/.test(i.name) && !/Stuff of Nightmares/.test(i.name));
     const actor = actorFromDoc(doc);
     expect(hasRuleFlag(actor, "poison.immune")).toBe(false);
     expect(isImmuneToCondition(actor, "poisoned")).toBe(false);

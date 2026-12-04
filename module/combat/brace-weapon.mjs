@@ -20,6 +20,7 @@
 //  ВСЕ тяжёлые считаются «для большинства» (±45°, обычная установка).
 // ════════════════════════════════════════════════════════════════════════════
 
+import { onGunCarriage } from "../rules/launcher-mods.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { spendActionPoints } from "./action-economy.mjs";
 import { tokenCenter, tokenRotation } from "./facing.mjs";
@@ -29,6 +30,7 @@ import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 import { registerBraceCheck } from "./weapon-profiles.mjs";
 import { activateFirePoint } from "./fire-point.mjs";
+import { fulcrumActive } from "../rules/telekinetic-blades.mjs";
 
 const NS = "warhammer-dbc";
 const FLAG_KEY = "braceState";
@@ -51,6 +53,10 @@ function actorToken(actor) {
 export function isBraced(actor, weapon) {
   // Авто-Стабилизированный (dbc-114): гироскопическая стабилизация — тяжёлое оружие всегда Закреплено.
   if (weapon && hasRuleFlag(actor, "weapon.autoBraced")) return true;
+  // Точка Опоры (стр. 315): пока сила поддерживается и псайкер не Оглушён/в Ступоре.
+  if (weapon && fulcrumActive(actor, hasRuleFlag)) return true;
+  // Лафет (мод И-12, core стр. 171): «Оружие перманентно Закреплено на лафете».
+  if (weapon && onGunCarriage(actor, weapon)) return true;
   const state = actor?.getFlag?.(NS, FLAG_KEY);
   if (!state || state.weaponId !== weapon?.id) return false;
   const token = actorToken(actor);

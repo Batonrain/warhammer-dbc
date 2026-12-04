@@ -158,3 +158,27 @@ describe("Гусар: выбор оружия второй атаки", () => {
 
   });
 });
+
+import { secondTargetOffPath } from "../../module/combat/sabre-second-attack.mjs";
+describe("Гусар/Сабля: вторая цель на пути (591-r0)", () => {
+  const grid = { size: 100, distance: 1 };
+  const tok = (x, y, hist) => ({ x, y, width: 1, height: 1, parent: { grid }, movementHistory: hist });
+  const rider = d => ({ getActiveTokens: () => [d] });
+  it("причина отказа «не на пути»", () => {
+    const base = { pending: { itemId: "", hussar: true, firstTargetUuid: "T1" }, itemId: "w2",
+      targetUuid: "T2", mounted: true, outOfTurn: false };
+    expect(sabreSecondAttackBlockReason({ ...base, offPath: true })).toMatch(/не на пути/);
+  });
+  it("цель у пути — на пути; далеко — нет; пути нет — не отказываем", () => {
+    const moved = tok(800, 0, [{ x: 0, y: 0 }, { x: 400, y: 0 }]);
+    expect(secondTargetOffPath(rider(moved), null, { x: 300, y: 150, width: 1, height: 1 })).toBe(false);
+    expect(secondTargetOffPath(rider(moved), null, { x: 300, y: 500, width: 1, height: 1 })).toBe(true);
+    expect(secondTargetOffPath(rider(tok(0, 0, [])), null, { x: 300, y: 500, width: 1, height: 1 })).toBe(false);
+  });
+  it("двигался скакун, а не токен ездока — путь берётся у скакуна", () => {
+    const still = tok(0, 0, []);
+    const mount = rider(tok(800, 0, [{ x: 0, y: 0 }]));
+    expect(secondTargetOffPath(rider(still), mount, { x: 300, y: 150, width: 1, height: 1 })).toBe(false);
+    expect(secondTargetOffPath(rider(still), mount, { x: 300, y: 600, width: 1, height: 1 })).toBe(true);
+  });
+});

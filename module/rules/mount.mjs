@@ -173,6 +173,26 @@ export function mountTraits(mount) {
   return found;
 }
 
+/**
+ * Профиль Лезвий скакуна («попадание с профилем Х»): «Blades (2d10+2 R, Pen 2, Tearing)» — из имени или текста
+ * Черты, иначе из описания скакуна; не записан — плоское X типа R (rating).
+ * @returns {{damage:string, type:string, pen:number, props:string[]}}
+ */
+export function bladesProfile(mount, rating = 0) {
+  const trait = [...(mount?.items ?? [])].find(i => TRAIT_ITEM_TYPES.has(i?.type) && MOUNT_TRAIT_DEFS.blades.names.some(n => itemHasName(i, n)));
+  const texts = [trait?.name, trait?.system?.benefit, trait?.system?.description, mount?.system?.description, mount?.system?.notes,
+    mount?.system?.biography, mount?.system?.details?.biography];
+  for (const t of texts) {
+    const m = /(?:Blades|Лезвия)\s*\(\s*(\d+(?:d\d+)?(?:\s*[+-]\s*\d+)?)\s*([REIX])\b[^)]*?(?:Pen\s*(\d+))?\s*(?:,\s*([^)]*))?\)/i.exec(String(t ?? ""));
+    if (!m) continue;
+    const inner = /\(([^)]*)\)/.exec(m[0])?.[1] ?? "";
+    const parts = inner.split(",").map(s => s.trim());
+    return { damage: m[1].replace(/\s+/g, ""), type: m[2].toUpperCase(), pen: Number(/Pen\s*(\d+)/i.exec(inner)?.[1]) || 0,
+      props: parts.slice(1).filter(p => p && !/^Pen/i.test(p)) };
+  }
+  return { damage: String(Math.max(0, num(rating))), type: "R", pen: 0, props: [] };
+}
+
 /** Байк ли это — то есть машина, а не живой скакун. */
 export function isBike(mount) {
   return mount?.type === "vehicle";
@@ -234,7 +254,8 @@ export function mountControlSkill(mount, traits = null) {
  *   либо `{scope:"skill", key, char}` для Навыка вне управления
  */
 export function mountTestContext(rider, info = null) {
-  const ctx = { actor: rider, kind: "skill" };
+  // mountTest — область «mount» (resolve-test.mjs): верховой тест любого Навыка.
+  const ctx = { actor: rider, kind: "skill", mountTest: true };
   if (!info) return ctx;
   if (info.char) ctx.char = info.char;
   if (info.scope === "group") {
@@ -432,6 +453,21 @@ export function leadRiderOf(actor, mount, actors = []) {
 }
 
 /** Iron Mount / Железный Скакун: «не более ½P.b (окр.▲) раз в Раунд». */
+/**
+ * Железный Скакун (core-12 п.10): успех теста кладёт на всадника метку
+ * { mountUuid, ap, combatId, round, attack }. Перенос действует на попадания
+ * ОДНОЙ атаки в том же Раунде: attack — ключ первой перенесённой атаки
+ * (нападающий + оружие), пока он пуст, подходит любая. Чистая функция.
+ * @returns {{ok:boolean, attack:string}}
+ */
+export function ironMountRedirectFor(mark, damage = {}, combat = null) {
+  const attack = `${damage.attackerUuid || ""}|${damage.weaponUuid || ""}`;
+  if (!mark?.mountUuid) return { ok: false, attack };
+  if (!combat || mark.combatId !== combat.id || mark.round !== combat.round) return { ok: false, attack };
+  if (mark.attack && mark.attack !== attack) return { ok: false, attack };
+  return { ok: true, attack };
+}
+
 export function ironMountLimit(rider) {
   return Math.ceil(Math.max(0, num(rider?.system?.characteristics?.per?.bonus)) / 2);
 }
@@ -447,6 +483,15 @@ export function ironMountArmor(successes) {
  * Pen P.b, Tearing». Tearing — лишний куб, худший отбрасывается: 3d10, два лучших.
  * A — Ловкость (ag), P — Восприятие (per).
  */
+/**
+ * Переехать: байк, на котором сидит всадник, — тот, что он дорабатывал ¼ смены
+ * (system.mount.tunedBikeUuid совпадает с текущим скакуном; макет UI п.3, 01.12).
+ */
+export function roadkillBikeReady(rider) {
+  const m = rider?.system?.mount ?? {};
+  return !!m.uuid && m.tunedBikeUuid === m.uuid;
+}
+
 export function roadkillDamage(rider) {
   const ch = rider?.system?.characteristics ?? {};
   const bonus = num(ch.ag?.bonus);

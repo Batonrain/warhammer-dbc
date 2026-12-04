@@ -15,10 +15,12 @@
 //  правил не выражают (в Конструкторе нет вида «урон/Pen/тип урона оружия»),
 //  поэтому их отдаёт possessionWeaponGiftDamage, а складывает в атаку
 //  combat/attack.mjs — тем же приёмом, что Броненосец (bronenosets-talents.mjs).
-//  Вручную: запрет менять хват слитого оружия.
+//  Рука-Пушка втягивает оружие в предплечье тем же порядком: Reinforced, Wrist
+//  и те же усилители (метка оружия gunArmSource, rules/gun-arm.mjs).
 // ════════════════════════════════════════════════════════════════════════════
 
 import { itemHasName, manifestedGift } from "./predicates.mjs";
+import { isGunArmWeapon } from "./gun-arm.mjs";
 
 export const FUSED_WEAPON_FLAG = "possessionFusedWeapon";
 const NS = "warhammer-dbc";
@@ -26,6 +28,7 @@ const NS = "warhammer-dbc";
 // Имена — литералами в itemHasName: по ним Дар опознаёт и замер досягаемости (tools/capability-reachability.mjs).
 const GIFT_TESTS = {
   "Слияние":         i => itemHasName(i, "Fusion"),
+  "Рука-Пушка":      i => itemHasName(i, "Gun Arm"),
   "Варп-Пламя":      i => itemHasName(i, "Warpflame"),
   "Демонический Яд": i => itemHasName(i, "Daemonic Venom"),
   "Молниевое Поле":  i => itemHasName(i, "Lightning Field"),
@@ -33,6 +36,15 @@ const GIFT_TESTS = {
 };
 const hasGift = (actor, ru) => [...(actor?.items ?? [])].some(i => i?.type === "talent" && GIFT_TESTS[ru](i))
   && manifestedGift(actor, ru);
+
+/**
+ * Дар «Слияние» держит это оружие прямо сейчас: «нельзя менять хват,
+ * двуручное — одной рукой» (595-r13) — тот же «1р», что у Руки Смерти.
+ */
+export function fusionGiftHolds(item) {
+  const actor = item?.parent ?? item?.actor ?? null;
+  return !!actor && item?.type === "weapon" && fusedWeaponId(actor) === item.id && hasGift(actor, "Слияние");
+}
 
 export function hasFusionGift(actor) {
   return [...(actor?.items ?? [])].some(i => i?.type === "talent" && itemHasName(i, "Fusion"));
@@ -42,13 +54,19 @@ export function fusedWeaponId(actor) {
   return String(actor?.flags?.[NS]?.[FUSED_WEAPON_FLAG] ?? actor?.getFlag?.(NS, FUSED_WEAPON_FLAG) ?? "");
 }
 
+/** Оружие, вросшее Даром «Рука-Пушка», сейчас под Даром. */
+const gunArmHolds = (actor, weapon) => isGunArmWeapon(weapon) && hasGift(actor, "Рука-Пушка");
+/** Оружие держит Дар «Слияние» или «Рука-Пушка». */
+const giftHolds = (actor, weapon) => !!weapon
+  && ((!!fusedWeaponId(actor) && weapon.id === fusedWeaponId(actor) && hasGift(actor, "Слияние")) || gunArmHolds(actor, weapon));
+
 /** Свойства, которые Дары дают слитому оружию сейчас: [{key, rating, label}]. */
 export function possessionWeaponGiftProps(actor, weapon) {
-  const id = fusedWeaponId(actor);
-  if (!id || !weapon || weapon.id !== id) return [];
-  if (!hasGift(actor, "Слияние")) return [];
+  if (!giftHolds(actor, weapon)) return [];
   const half = Math.ceil((Number(actor?.system?.corruptionBonus) || 0) / 2);
-  const out = [{ key: "reinforced", rating: "", label: "Дар: Слияние" }];
+  const gun = gunArmHolds(actor, weapon);
+  const out = [{ key: "reinforced", rating: "", label: gun ? "Дар: Рука-Пушка" : "Дар: Слияние" }];
+  if (gun) out.push({ key: "wrist", rating: "", label: "Дар: Рука-Пушка" });
   if (hasGift(actor, "Варп-Пламя")) out.push({ key: "flame", rating: "1d10", label: "Дар: Варп-Пламя" });
   if (hasGift(actor, "Демонический Яд") && half > 0) {
     out.push({ key: "felling", rating: half, label: "Дар: Демонический Яд" });
@@ -77,8 +95,7 @@ export function possessionWeaponGiftRules(actor, ctx = {}) {
  */
 export function possessionWeaponGiftDamage(actor, weapon) {
   const out = { dmg: 0, pen: 0, damageType: "", damageSubtype: "", halve: false, note: "" };
-  const id = fusedWeaponId(actor);
-  if (!id || !weapon || weapon.id !== id || !hasGift(actor, "Слияние")) return out;
+  if (!giftHolds(actor, weapon)) return out;
   const parts = [];
   if (hasGift(actor, "Молниевое Поле")) {
     out.dmg += 2; out.pen += 2; out.damageType = "energy";

@@ -28,7 +28,7 @@ import { rollMoraleTest }                          from "../rules/morale-test.mj
 import { applyLordOfExoditesFailPenalty }          from "./lord-of-exodites.mjs";
 import { infernalWillReduction, infernalWillShockTotal } from "../rules/infernal-will.mjs";
 import { mindKillerShockReduction } from "../rules/mind-killer.mjs";
-import { failUndoOf, failUndoLabels, FAIL_UNDO_SETTLED_FLAG } from "../rules/fail-undo.mjs";
+import { failUndoOf, failUndoLabels, FAIL_UNDO_SETTLED_FLAG, FAIL_UNDO_FLAG, cardFailUndo } from "../rules/fail-undo.mjs";
 import { cardOnceUsed, markCardOnce } from "./card-once.mjs";
 import { SKILLS_DEF, GROUP_SKILLS_DEF }            from "../constants/skills.mjs";
 import { fearIgnore, FEAR_IGNORE_LABELS }          from "../rules/fear-ignore.mjs";
@@ -200,6 +200,8 @@ export async function _executeFearRoll(actor, ratingKey, type, infamy, mod, prop
   let shockHtml  = "";
   let shockUndo  = null;
   let moraleUndo = null;
+  // Благородство Обязывает (Герольд, core-13 п.4): провал Страха гасит Архетип.
+  if (!success) (await import("../apps/mechanics.mjs")).noblesseObligeFailed(actor, "Страх").catch(e => console.error(e));
   if (!success) {
     const sRoll = await new Roll("1d100").evaluate(); allRolls.push(sRoll);
     // Infamy вычитают только Важные персонажи (стр. 53).
@@ -258,9 +260,17 @@ export async function _executeFearRoll(actor, ratingKey, type, infamy, mod, prop
     ? { shock: shockUndo, morale: moraleUndo, ...(outcome.failUndo ?? {}) } : null;
 
   const canReroll = !!properties.demon && !success && !opts.free;
+  // Командир может поднять бойца Запугиванием (core-14 п.9, combat/commander-rescue.mjs).
+  const { commanderRescueFlag, commanderRescueHtml } = await import("./commander-rescue.mjs");
+  const rescue = success ? null : commanderRescueFlag(actor, { dof, kind: "fear", failUndo });
+  shockHtml += commanderRescueHtml(rescue);
   await _postFearMsg(actor, "Тест Страха", r.label, wp, ratingMod + mod, rv, eff, success, dof, shockHtml, allRolls, {
+    commanderRescue: rescue,
     properties, rerollCtx: canReroll ? { ratingKey, type, infamy, mod, failUndo } : null,
     faithCtx: faithCtx ? { ...faithCtx, failUndo } : null, charLabel: charKey === "int" ? "Int" : "W", testChar: charKey || "wp",
+    // Переброс за Очко (меню Очков, hooks.mjs) и «+10» снимают Шок/Командование по общему флагу отката
+    // карточки (rules/fail-undo.mjs) — раньше откат был только у Демона, «Веры» и командира (возврат QA 30.11).
+    failUndo: cardFailUndo(actor, failUndo),
     rerollNote, critLine: outcome.critLine, kindLabel: outcome.kindLabel,
     combinedLine: outcome.combinedLine, extendedLine: outcome.extendedLine, opposedLine: outcome.opposedLine,
     difficulty: tk.difficulty || 0, ruleParts: [...ruleMods.parts, ...autoParts], ignoreNote
@@ -293,7 +303,7 @@ export async function _executeTraumaRoll(actor, mod = 0, tk = {}) {
   // Тот же autoMods, что у теста Страха выше, и по той же причине: галочки
   // приходят из диалога в `mod`. Ментальная Травма — не тест Морали по книге
   // (в отличие от Страха и выхода из Шока), поэтому morale здесь не ставится.
-  const ruleMods = autoTestMods(actor, { kind: "skill", char: "wp" });
+  const ruleMods = autoTestMods(actor, { kind: "skill", char: "wp", mentalTrauma: true });
   const baseEff = wp + mod + (tk.difficulty || 0) + ruleMods.total;
 
   const reroll = tk.reroll || null;
@@ -301,7 +311,7 @@ export async function _executeTraumaRoll(actor, mod = 0, tk = {}) {
 
   const outcome = await resolveKindOutcome(actor, {
     baseEff, rv, combined: tk.combined, extended: tk.extended, opposed: tk.opposed,
-    ctx: { actor, kind: "skill", char: "wp" }
+    ctx: { actor, kind: "skill", char: "wp", mentalTrauma: true }
   });
   const { eff, success, deg } = outcome;
   const dof  = success ? 0 : deg;
@@ -634,7 +644,7 @@ export async function rollHeartAttack(actor) {
 export async function _postFearMsg(actor, header, sub, wp, mod, rv, eff, success, dof, extraHtml, allRolls,
   { properties = {}, rerollCtx = null, faithCtx = null, rerollNote = "", critLine = "", charLabel = "W",
     kindLabel = null, combinedLine = "", extendedLine = "", opposedLine = "", difficulty = 0, ruleParts = [],
-    ignoreNote = "", testChar = "wp" } = {}) {
+    ignoreNote = "", testChar = "wp", commanderRescue = null, failUndo = null } = {}) {
   const dice = (await Promise.all(allRolls.map(r => r.render()))).join("");
   // Свойства источника Страха (напр. Демон) — для будущих эффектов, которые
   // будут цепляться за них (Хатред и т.п.); здесь же дают бесплатный переброс.
@@ -693,8 +703,10 @@ export async function _postFearMsg(actor, header, sub, wp, mod, rv, eff, success
     flags: {
       "warhammer-dbc": {
         [TEST_CHAR_FLAG]: testChar,
+        ...(failUndo ? { [FAIL_UNDO_FLAG]: failUndo } : {}),
         ...(rerollCtx ? { fearTest: { actorId: actor.id, actorUuid: actor.uuid, properties, ...rerollCtx } } : {}),
-        ...(faithCtx ? { faithInThePast: faithCtx } : {})
+        ...(faithCtx ? { faithInThePast: faithCtx } : {}),
+        ...(commanderRescue ? { commanderRescue } : {})
       }
     }
   });

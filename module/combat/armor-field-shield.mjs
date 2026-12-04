@@ -29,6 +29,8 @@
 
 import { fieldModeEffects, fieldSuitFor } from "../constants/drukhari-armor-fields.mjs";
 
+import { absorbedTerminatorArmour } from "../rules/superior-armour.mjs";
+
 const NS = "warhammer-dbc";
 export const ARMOR_FIELD_SHIELD_FLAG = "armorFieldShield";
 export const INTEGRATED_SHIELD_FLAG = "integratedShield";
@@ -51,8 +53,12 @@ function integratedShieldOf(item) {
 export function desiredArmorFieldShields(actor) {
   const out = [];
   for (const item of actor?.items ?? []) {
-    if (item?.type !== "armor" || !item.system?.equipped) continue;
+    if (item?.type !== "armor") continue;
+    // Облитератор, поглотивший Терминаторскую броню, получает её встроенный щит (стр. 128).
+    const absorbed = !item.system?.equipped && absorbedTerminatorArmour(item);
+    if (!item.system?.equipped && !absorbed) continue;
     const own = integratedShieldOf(item);
+    if (absorbed && !own) continue;
     if (own) {
       const type = own.shieldType || "dome";
       out.push({

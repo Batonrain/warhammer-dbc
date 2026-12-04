@@ -28,7 +28,9 @@
 
 import { canClearJam } from "./weapon-properties.mjs";
 import { spendActionPoints } from "./action-economy.mjs";
+import { unjamPatch } from "../rules/rogue-talents.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
+import { isVengeanceWeapon } from "../rules/revenant.mjs";
 import { cleverHandsClearJamBonus } from "../rules/squat-traits.mjs";
 import { hasSpeedTalent, clearJamApCost } from "../rules/speed-talents.mjs";
 import { esc } from "../helpers/utils.mjs";
@@ -62,6 +64,18 @@ export async function rollClearJam(actor, item) {
   if (!canClearJam(item)) {
     return ui.notifications?.warn(`${item.name}: заклинивание пока не расклинить — заблокировано до конца этого Раунда.`);
   }
+  // Саботаж: нож, оставленный в оружии, сперва вынимают — отдельное полудействие (combat/sabotage.mjs).
+  const knifeLeft = item.getFlag?.("warhammer-dbc", "sabotageKnife");
+  if (knifeLeft) {
+    if (!await spendActionPoints(actor, 1, { physical: true })) {
+      return ui.notifications?.warn(`⚠️ ${item.name}: в оружии застрял «${knifeLeft}» — вынуть его полудействием нечем (нет ОД).`);
+    }
+    await item.unsetFlag("warhammer-dbc", "sabotageKnife");
+    return postTestCard(actor, {
+      icon: rollIcon("wrench", "#c9a86a"), title: `${esc(actor.name)} — нож вынут: ${esc(item.name)}`,
+      lines: [`<div class="roll-threshold">Полудействие: «${esc(knifeLeft)}» вынут из оружия. Теперь его можно Расклинить.</div>`]
+    }, { sound: false });
+  }
   // Технический Трюк: Расклин за Полудействие вместо Полного.
   const knock = hasSpeedTalent(actor, "technicalKnock");
   const apCost = clearJamApCost(knock);
@@ -78,12 +92,18 @@ export async function rollClearJam(actor, item) {
   // без диалога не попадают, rules/library/squat.mjs).
   const cleverHands = cleverHandsClearJamBonus(actor);
   if (cleverHands) ruleMods.parts = [...ruleMods.parts, `Умелые Руки (экстремальная ситуация) +${cleverHands}`];
-  const threshold = base + ruleMods.total + cleverHands;
+  // Оружие Отмщения (Ревенант): «+30 на тесты обслуживания (в т.ч. Расклина)».
+  const pact = isVengeanceWeapon(item) ? 30 : 0;
+  if (pact) ruleMods.parts = [...ruleMods.parts, "Оружие Отмщения +30"];
+  const threshold = base + ruleMods.total + cleverHands + pact;
 
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
   const success = rv <= threshold;
-  if (success) await item.update({ "system.jammed": false, "system.jamLockedRound": 0 });
+  // Саботаж по питанию лентой/кабелем: после Расклина магазин отсоединён до «Перезарядить» (combat/reload.mjs).
+  const patch = success ? unjamPatch(item) : null;
+  const refeed = !!patch && "flags.warhammer-dbc.feedDisconnected" in patch;
+  if (patch) await item.update(patch);
 
   const dice = await roll.render();
   await postTestCard(actor, {
@@ -91,7 +111,7 @@ export async function rollClearJam(actor, item) {
     title: `${esc(actor.name)} — Расклин: ${esc(item.name)}`,
     threshold: rollStatLine({ label, base, parts: ruleMods.parts, threshold, rv }),
     outcome: success
-      ? outcomeHtml(true, "Успех — Клин снят")
+      ? outcomeHtml(true, refeed ? "Успех — Клин снят; питание отсоединено — подсоедините его «Перезарядкой»" : "Успех — Клин снят")
       : outcomeHtml(false, "Провал — оружие всё ещё заклинено"),
     sections: [
       `<details class="roll-dice-details"><summary>${rollIcon("wrench", "#c9a86a")}Показать кубы</summary>${dice}</details>`

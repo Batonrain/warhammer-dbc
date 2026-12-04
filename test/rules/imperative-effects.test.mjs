@@ -49,6 +49,10 @@ describe("правила тестов от носителя Императива
     expect(bs.target).toEqual(["basedon:bs", "weapon:ranged"]);
     expect(rules.find(r => r.id === "imperative.ws").effects[0].value).toBe(-30);
   });
+  it("подпись без числа — значение окно показывает своей колонкой (Sahara task-37bf)", () => {
+    const rules = imperativeRules(withCarrier({ label: "Императив Защитника", testMods: { bs: 30 } }));
+    expect(rules[0].label).toBe("Императив Защитника: тесты BS");
+  });
   it("без Императива или с Избеганием — правил нет", () => {
     expect(imperativeRules({ items: [] })).toEqual([]);
     expect(imperativeRules(withCarrier({ evasionBonus: 30 }))).toEqual([]);
@@ -66,5 +70,14 @@ describe("Императив Защитника в бросках", () => {
     expect(collectTestMods(a, { kind: "attack", isMelee: false }).total).toBe(30);
     expect(collectTestMods(a, { kind: "attack", isMelee: true }).total).toBe(-30);
     expect(collectTestMods(a, { kind: "char", char: "ws" }).total).toBe(-30);
+  });
+});
+
+describe("Песнь Беспощадного Кулака (стр. 384, пачка Ж)", () => {
+  it("+20 к S по готовому итогу (final) и Преимущество на тесты S", () => {
+    const chant = imp("Chant of Remorseless Fist");
+    const [c] = imperativeTargetChanges(target([]), chant);
+    expect(c).toMatchObject({ key: "system.characteristics.s.total", type: "add", value: "20", phase: "final" });
+    expect(chant.rules[0]).toMatchObject({ kind: "rollMode", target: "basedon:s", mode: "keepBest" });
   });
 });

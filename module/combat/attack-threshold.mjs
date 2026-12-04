@@ -15,6 +15,7 @@ import { qualityEffects }                         from "../constants/quality.mjs
 import { ironGardenQuality }                      from "../rules/iron-garden.mjs";
 import { isMechadendriteWeapon }                  from "../rules/mechadendrites.mjs";
 import { weaponTrainingPenalty }                  from "../rules/weapon-training.mjs";
+import { isVengeanceWeapon }                      from "../rules/revenant.mjs";
 
 /**
  * Итоговый порог теста атаки.
@@ -60,5 +61,5 @@ export function weaponThresholdPart(actor, item, charKey) {
                                  weaponClass: sys.weaponClass,
                                  isGrenade: sys.weaponType === "grenade",
                                  weaponName: item?.name ?? "",
-                                 mechadendrite: isMechadendriteWeapon(item) }).total;
+                                 mechadendrite: isMechadendriteWeapon(item), pactWeapon: isVengeanceWeapon(item) }).total;
 }

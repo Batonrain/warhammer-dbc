@@ -177,12 +177,11 @@ const rankIdx = r => Math.max(0, RANK_ORDER.indexOf(String(r ?? "untrained")));
 
 /**
  * Что демон может дать хосту Ментором: Таланты, которых у хоста нет, и
- * простые Навыки, где ранг демона выше. Групповые Навыки (Lore и др.) не
- * предлагаются — книга прямо запрещает демону память хоста о Lore, а
- * передачу его собственных Lore оставляем столу.
+ * Навыки, где ранг демона выше, — простые и групповые («до 3-х Навыков и/или
+ * Талантов на уровне продвижения демона»).
  */
 export function mentorChoices(host, demon) {
-  if (!demon) return { talents: [], skills: [] };
+  if (!demon) return { talents: [], skills: [], groups: [] };
   const hostTalents = [...(host?.items ?? [])].filter(i => i?.type === "talent");
   const talents = [...(demon.items ?? [])]
     .filter(i => i?.type === "talent" && !hostTalents.some(h => itemHasName(h, String(i.name).split("/")[0].trim())))
@@ -192,7 +191,43 @@ export function mentorChoices(host, demon) {
     const mine = host?.system?.skills?.[key]?.rank;
     if (rankIdx(s?.rank) > rankIdx(mine)) skills.push({ key, rank: s.rank, hostRank: mine ?? "untrained" });
   }
-  return { talents, skills };
+  const groups = [];
+  for (const [group, list] of Object.entries(demon.system?.groupSkills ?? {})) {
+    for (const g of Array.isArray(list) ? list : []) {
+      if (!g?.specialty) continue;
+      const mine = (host?.system?.groupSkills?.[group] ?? []).find(x => sameSpecialty(x, g));
+      if (rankIdx(g.rank) > rankIdx(mine?.rank)) groups.push({ group, specialty: g.specialty, specKey: g.specKey ?? "", rank: g.rank, hostRank: mine?.rank ?? null });
+    }
+  }
+  return { talents, skills, groups };
+}
+
+const sameSpecialty = (a, b) => (!!a?.specKey && a.specKey === b?.specKey)
+  || String(a?.specialty ?? "").trim().toLowerCase() === String(b?.specialty ?? "").trim().toLowerCase();
+
+/** Список группы хоста с выданной Ментором специализацией. */
+export function mentorGroupGrant(list, g) {
+  const out = structuredClone(list ?? []);
+  const i = out.findIndex(x => sameSpecialty(x, g));
+  if (i >= 0) out[i] = { ...out[i], rank: g.rank };
+  else out.push({ specialty: g.specialty, ...(g.specKey ? { specKey: g.specKey } : {}), rank: g.rank });
+  return out;
+}
+
+/** Обратное: прежний ранг (или строки нет, если её не было), если ранг всё ещё выданный. */
+export function mentorGroupRestore(host, granted) {
+  const out = {};
+  for (const g of granted ?? []) {
+    if (!g?.group) continue;
+    const path = `system.groupSkills.${g.group}`;
+    const list = out[path] ?? structuredClone(host?.system?.groupSkills?.[g.group] ?? []);
+    const i = list.findIndex(x => sameSpecialty(x, g) && x.rank === g.rank);
+    if (i < 0) continue;
+    if (g.prevRank == null) list.splice(i, 1);
+    else list[i] = { ...list[i], rank: g.prevRank };
+    out[path] = list;
+  }
+  return out;
 }
 
 /**
@@ -230,6 +265,9 @@ export function demonAscensionUpdate(kind, host, demon) {
 
 // ── Дары в Проявлении: временные Черты (Текучий, Наслоение) ────────────────
 
+/** Дары группы «Оружие», занимающие руки не когтями (Огромные Когти — тоже когти). */
+const HAND_WEAPON_GIFTS = ["Дар: Клинок", "Дар: Слияние", "Дар: Рука-Пушка", "Дар: Богомолья Коса", "Дар: Клешня", "Дар: Хлыст"];
+
 /** Флаг выданной на Проявление Черты: имя Дара-источника. */
 export const MANIFEST_GRANT_FLAG = "manifestGrant";
 
@@ -247,6 +285,19 @@ export const STACKING_TRAITS = Object.freeze({
 });
 
 /**
+ * Способность Наслоения с листа демона (возврат QA 597-t1): на листах
+ * демонов многие из них лежат ТАЛАНТАМИ (Мост Между Мирами у Катарта, Жажда
+ * Крови, В Глазах Смотрящего…), а не Чертами. Сначала точное совпадение
+ * половины имени («Стойкость» ≠ «Истинная Стойкость»), потом нечёткое.
+ */
+export function demonStackingSource(demon, name) {
+  const pool = [...(demon?.items ?? [])].filter(i => i?.type === "trait" || i?.type === "talent");
+  const want = String(name ?? "").trim().toLowerCase();
+  const halves = i => String(i?.name ?? "").split("/").map(s => s.trim().toLowerCase());
+  return pool.find(i => halves(i).includes(want)) ?? pool.find(i => itemHasName(i, name)) ?? null;
+}
+
+/**
  * Какие Черты положены хосту за Дары-формы прямо сейчас:
  * [{gift, name, rating?, rating2?}]. Пусто — не Проявлен.
  */
@@ -255,6 +306,10 @@ export function manifestTraitPlan(host) {
   const out = [];
   if (inManifestation(host) && hasTalent(host, "Дар: Текучий")) {
     out.push({ gift: "Текучий", name: "Amorphous" }, { gift: "Текучий", name: "Crawler" });
+  }
+  // Звериные Ноги: «если его руки заканчиваются когтями, а не более специализированным оружием — Quadruped (1)».
+  if (inManifestation(host) && hasTalent(host, "Дар: Звериные Ноги") && !HAND_WEAPON_GIFTS.some(g => hasTalent(host, g))) {
+    out.push({ gift: "Звериные Ноги", name: "Quadruped", rating: 1 });
   }
   if (inManifestation(host) && hasTalent(host, "Дар: Наслоение")) {
     out.push({ gift: "Наслоение", name: "Daemonic Presence", rating: 10, rating2: 10 });
@@ -299,3 +354,44 @@ export function symbioteLocusActive(host) {
 
 /** Цель Локуса Симбиоза — дружественный Одержимый в Проявлении. */
 export const isManifestedPossessed = actor => !!actor?.system?.possessed && !!actor?.system?.possession?.manifested;
+
+// ── Симбиоз: покупка за опыт (596-r3) ──────────────────────────────────────
+// Книга (стр. 129): «может потратить 250xp, чтобы поднять Симбиоз на 1, до
+// максимума в 5, и не выше Inf/15 или Cor/15 (окр.▼), в зависимости что
+// ниже». Поднятие на листе списывает опыт записью в журнал; выше предела
+// игроку нельзя (ГМ — с предупреждением). Снижение возвращает опыт так же,
+// как снятый Талант.
+export const SYMBIOSIS_XP = 250;
+
+/** Сколько опыта стоит текущий Симбиоз (считается в «Потрачено» листа, как цена Таланта). */
+export const symbiosisXpSpent = sym => Math.max(0, Math.min(5, Math.trunc(Number(sym) || 0))) * SYMBIOSIS_XP;
+
+export function symbiosisLimit(cor, infTotal) {
+  return Math.max(0, Math.min(5, Math.floor(Math.min(Number(cor) || 0, Number(infTotal) || 0) / 15)));
+}
+
+/** @returns {{ok:boolean, xp:number, reason:string}} xp > 0 — списать, < 0 — вернуть. */
+export function symbiosisChange({ from = 0, to = 0, limit = 5, isGM = false } = {}) {
+  const a = Math.max(0, Math.min(5, Number(from) || 0)), b = Math.max(0, Math.min(5, Number(to) || 0));
+  if (b === a) return { ok: true, xp: 0, reason: "" };
+  if (b > a && b > limit && !isGM) return { ok: false, xp: 0, reason: `Симбиоз выше ${limit} нельзя: не выше Inf/15 или Cor/15 (окр.▼)` };
+  return { ok: true, xp: (b - a) * SYMBIOSIS_XP, reason: b > limit ? `выше предела ${limit} — решение ГМа` : "" };
+}
+
+// ── Подмена WS/BS (597-r0) ─────────────────────────────────────────────────
+// Галочки вкладки Одержимости «замена WS/BS на демоническое» (книга: демон при
+// контроле тела может выбирать WS/BS любого из двоих). Тесты и атаки на этой
+// характеристике получают разницу «демон − хост» — тот же итог, что подмена.
+export function possessionSwapRules(actor, ctx = {}, resolve) {
+  const p = actor?.system?.possession;
+  const ch = String(ctx?.char ?? "").toLowerCase();
+  if (!p || !((ch === "ws" && p.swapWs) || (ch === "bs" && p.swapBs))) return [];
+  const demon = resolve ? twinDemonOf(actor, resolve) : twinDemonOf(actor);
+  if (!demon) return [];
+  const delta = charTotal(demon, ch) - charTotal(actor, ch);
+  if (!delta) return [];
+  const L = ch.toUpperCase();
+  return [{ id: `possession.swap.${ch}`, label: `Подмена ${L} демоном`, when: {},
+    effects: [{ kind: "rollBonus", target: "all", value: delta, auto: true,
+      label: `${L} демона ${charTotal(demon, ch)} вместо ${charTotal(actor, ch)}` }] }];
+}

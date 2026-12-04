@@ -1,6 +1,6 @@
 import { _buildAmmoModString, _buildAmmoModDetails, _getAmmoSpent, esc } from "../helpers/utils.mjs";
 import { postTestCard, outcomeHtml } from "../helpers/test-card.mjs";
-import { spendActionPoints } from "./action-economy.mjs";
+import { spendActionPoints, effectiveActionPointsMax, isEncounterActive, hasActionEconomy } from "./action-economy.mjs";
 import { hasSpeedTalent, rapidReloadApCost } from "../rules/speed-talents.mjs";
 import { fullyArmedReloadApCost } from "./fully-armed.mjs";
 import { profileHasOwnFire, sysWithProfileFire, profileFireUpdate } from "./weapon-profiles.mjs";
@@ -8,14 +8,29 @@ import { chamberInAvailable, chamberInBlockReason, CHAMBER_IN_FLAG } from "../ru
 import { ammoFitsWeapon } from "../rules/ammo-override.mjs";
 import { weaponHandsRequired, handsOccupied } from "../rules/hands.mjs";
 import { ordinatorLoader, ordinatorLoaderCost } from "../rules/secutor-talents.mjs";
+import { getModEffects, effectiveClipMax } from "./weapon-mods.mjs";
+import { modReloadAp, magazineAfterReload, rapidReloadAllowed } from "../rules/weapon-mod-reload.mjs";
+import { roundKeyOf } from "../rules/resource-pools.mjs";
+
+/** Флаг оружия: Раунд, в котором Rapid Reload уже ускорил Перезарядку (Ракетный Барабан). */
+const RAPID_RELOAD_ROUND_FLAG = "rapidReloadRound";
+
+/**
+ * Полный магазин ствола: у основного — с модификациями (Барабанный Магазин ×2),
+ * как на листе; у второго ствола комби-оружия (свой магазин в профиле) — как
+ * записан: модификации стоят на основном стволе.
+ */
+function clipMaxOf(actor, weapon, sys, ownIdx) {
+  return ownIdx >= 0 ? (Number(sys.magazineMax) || 0) : effectiveClipMax(sys.magazineMax, getModEffects(actor, weapon));
+}
 
 /**
  * Стоимость Перезарядки в ОД по книжному полю system.reload (стр. 35,
  * wdbc-x1nz.2.54, «Действие: Зависит от оружия»): «½» → Полудействие (1 ОД),
- * целое N → N Полных действий (2×N ОД за один Ход — если хватает бюджета
- * Хода, иначе перезарядка блокируется целиком; растянуть её на несколько
- * Ходов книга не описывает конкретной механикой, и растягивать её самим
- * значило бы придумывать за неё).
+ * целое N → N Полных действий (2×N ОД). Не влезает в один Ход (Барабанный
+ * Магазин: Rld 2 = 4 ОД при 2 ОД за Ход) — идёт Длительным действием (стр. 12)
+ * по частям, см. reloadStep и _reloadWeapon (возврат QA 30.11; раньше такая
+ * перезарядка блокировалась целиком и в бою была невозможна вовсе).
  *
  * Прочие форматы этого поля в паках («–»/пусто — не перезаряжается вовсе,
  * «¼», «N×M» — почти исключительно у оружия техники, «†» — сноска на
@@ -25,11 +40,34 @@ import { ordinatorLoader, ordinatorLoaderCost } from "../rules/secutor-talents.m
  * гадаем число за книгу).
  * @returns {number} 0 — бесплатно
  */
-export function reloadApCost(reloadField) {
+export function reloadApCost(reloadField, modFullActions = 0) {
   const raw = String(reloadField ?? "").trim();
-  if (raw === "½") return 1;
-  if (/^\d+$/.test(raw)) return Number(raw) * 2;
+  // Модификация «Rld +N» (Барабанный Магазин, стр. 200) — N Полных действий
+  // сверху; к нечисловому полю (бесплатная перезарядка) не прибавляется.
+  const add = 2 * (Number(modFullActions) || 0);
+  if (raw === "½") return Math.max(0, 1 + add);
+  if (/^\d+$/.test(raw)) return Math.max(0, Number(raw) * 2 + add);
   return 0;
+}
+
+/** Флаг оружия: перезарядка дольше Хода идёт по частям (возврат QA 30.11, Барабанный Магазин). */
+/** Питание отсоединено Саботажем: сколько патронов вернётся при подсоединении. */
+export const FEED_DISCONNECTED_FLAG = "feedDisconnected";
+export const RELOAD_PROGRESS_FLAG = "reloadProgress";
+
+/**
+ * Шаг перезарядки, которая не влезает в один Ход (Длительное действие, стр. 12):
+ * за Ход вносится не больше perTurn ОД, сделанное копится до need.
+ * @param {{need:number, paid?:number}} progress
+ * @param {number} perTurn ОД за Ход
+ * @returns {{pay:number, paid:number, done:boolean, left:number}}
+ */
+export function reloadStep({ need, paid = 0 }, perTurn) {
+  const total = Math.max(0, Number(need) || 0);
+  const before = Math.max(0, Number(paid) || 0);
+  const pay = Math.max(0, Math.min(total - before, Math.max(1, Number(perTurn) || 0)));
+  const after = before + pay;
+  return { pay, paid: after, done: after >= total, left: Math.max(0, total - after) };
 }
 
 export function _getCompatibleAmmo(actor, weapon, sysOverride = null) {
@@ -123,9 +161,10 @@ export async function chamberInRound(actor, weapon, { profileIdx = null } = {}) 
     ui.notifications.warn(`Досылание: ${barrel} не подходит (нужен Талант и оружие на отдельных патронах).`);
     return false;
   }
+  const maxMag = clipMaxOf(actor, weapon, sys, ownIdx);
   const reason = chamberInBlockReason(weapon, {
     ...chamberInContext(actor, weapon),
-    magazineCur: sys.magazineCur, magazineMax: sys.magazineMax
+    magazineCur: sys.magazineCur, magazineMax: maxMag
   });
   if (reason) {
     ui.notifications.warn(`Досылание: ${reason}.`);
@@ -139,7 +178,7 @@ export async function chamberInRound(actor, weapon, { profileIdx = null } = {}) 
   await postTestCard(actor, {
     title: `Досылание — ${esc(barrel)}`,
     lines: [`<div class="roll-damage-meta">Свободное действие, раз в Ход: патрон с бандольера или пояса; запас магазинов не уменьшается.</div>`],
-    outcome: outcomeHtml(true, `Заряд <b>${newMag}/${sys.magazineMax}</b>`)
+    outcome: outcomeHtml(true, `Заряд <b>${newMag}/${maxMag}</b>`)
   }, { sound: false });
   return true;
 }
@@ -173,7 +212,7 @@ export async function _reloadWeapon(actor, weapon, { profileIdx = null } = {}) {
   const ownIdx = profileHasOwnFire(prof) ? pIdx : -1;
   const sys    = ownIdx >= 0 ? sysWithProfileFire(weapon.system, prof) : weapon.system;
   const barrel = ownIdx >= 0 ? `${weapon.name} (${prof.label || "второй ствол"})` : weapon.name;
-  const maxMag = sys.magazineMax || 0;
+  const maxMag = clipMaxOf(actor, weapon, sys, ownIdx);
   const curMag = sys.magazineCur || 0;
   const needed = maxMag - curMag;
 
@@ -182,9 +221,13 @@ export async function _reloadWeapon(actor, weapon, { profileIdx = null } = {}) {
     return;
   }
 
+  // Саботаж: лента/кабель отсоединены (combat/clear-jam.mjs) — перезарядка подсоединяет тот же запас, боеприпас не тратится.
+  const reconnect = ownIdx < 0 ? weapon.getFlag?.("warhammer-dbc", FEED_DISCONNECTED_FLAG) : null;
+  const reconnecting = reconnect != null;
+
   // Досылание: у носителя Таланта и при выполненных условиях (руки, раз в Ход, тип оружия) —
   // сначала предлагаем дослать один патрон; отказ — обычная перезарядка.
-  if (chamberInAvailable(actor, weapon) && !chamberInBlockReason(weapon, {
+  if (!reconnecting && chamberInAvailable(actor, weapon) && !chamberInBlockReason(weapon, {
         ...chamberInContext(actor, weapon),
         magazineCur: curMag, magazineMax: maxMag })) {
     const choice = await _askChamberIn(barrel, curMag, maxMag);
@@ -193,7 +236,7 @@ export async function _reloadWeapon(actor, weapon, { profileIdx = null } = {}) {
   }
 
   const compatAmmo = _getCompatibleAmmo(actor, weapon, sys);
-  if (!compatAmmo.length) {
+  if (!reconnecting && !compatAmmo.length) {
     ui.notifications.warn(`Нет подходящих боеприпасов для ${barrel}!`);
     return;
   }
@@ -203,19 +246,19 @@ export async function _reloadWeapon(actor, weapon, { profileIdx = null } = {}) {
     ? compatAmmo.find(a => a.id === loadedAmmoId)
     : null;
 
-  if (!preferredAmmo && compatAmmo.length === 1) {
+  if (!reconnecting && !preferredAmmo && compatAmmo.length === 1) {
     preferredAmmo = compatAmmo[0];
   }
 
-  if (!preferredAmmo) {
+  if (!reconnecting && !preferredAmmo) {
     preferredAmmo = await _showAmmoSelectDialog(weapon, compatAmmo);
     if (!preferredAmmo) return;
   }
 
-  const ammoSys = preferredAmmo.system;
-  const ammoQty = ammoSys.quantity || 0;
+  const ammoQty = preferredAmmo?.system?.quantity || 0;
+  const ammoKey = preferredAmmo?.id ?? "reconnect";
 
-  if (ammoQty <= 0) {
+  if (!reconnecting && ammoQty <= 0) {
     ui.notifications.warn(`${preferredAmmo.name}: нет боеприпасов!`);
     return;
   }
@@ -225,36 +268,95 @@ export async function _reloadWeapon(actor, weapon, { profileIdx = null } = {}) {
   // Быстрая Перезарядка: время перезарядки вдвое (окр.▼) — в ОД, ½ → свободно.
   // Во Всеоружии (−1 ОД вплоть до ½) и Быстрая Перезарядка (вдвое) НЕ
   // складываются — берётся лучшая из двух (решение владельца 24.10.2026, 62-0252 Q3).
-  const baseCost = reloadApCost(sys.reload);
+  // Моды (И-3): Rld ×2 до 10 (Древкопушка, Ствол-рукоятка), Дуплюс — переворот связки вдвое быстрее,
+  // Ракетный Барабан — по одной ракете и Rapid Reload раз в Раунд (rules/weapon-mod-reload.mjs). Тандем и
+  // встроенный ствол — моды самого ствола (getActiveMods по профилю); второй ствол комби-оружия — как
+  // раньше, только «Rld +N» модов основного (ревью 01.12).
+  const ownGuest = !!(prof?.tandem || prof?.integrated);
+  const modFx = (ownIdx >= 0 && !ownGuest)
+    ? { reloadMod: getModEffects(actor, weapon).reloadMod }
+    : getModEffects(actor, weapon, { profile: prof });
+  const duplusMod = modFx.duplusModId ? actor.items.get(modFx.duplusModId) : null;
+  const duplusFlip = !!duplusMod && !duplusMod.system?.duplusFlipped;
+  const baseCost = modReloadAp(reloadApCost(sys.reload, modFx.reloadMod), modFx, { duplusFlip });
   // Ординатор: технический + манипулирующий мехадендриты работают Заряжающим (Rld −1).
   // Складывается с прочими ускорениями (решение Сергея 21.11.2026): сперва Rld −1,
   // потом лучшее из Быстрой Перезарядки и Во Всеоружии (те двое между собой не складываются).
   const loaderCost = baseCost > 0 && ordinatorLoader(actor) ? ordinatorLoaderCost(baseCost) : baseCost;
   const loader = loaderCost < baseCost;
-  const rapidCost = loaderCost > 0 && hasSpeedTalent(actor, "rapidReload") ? rapidReloadApCost(loaderCost) : loaderCost;
+  const rKey = roundKeyOf(game.combat);
+  const rapidOk = rapidReloadAllowed(modFx, weapon.getFlag?.("warhammer-dbc", RAPID_RELOAD_ROUND_FLAG), rKey);
+  const rapidCost = loaderCost > 0 && rapidOk && hasSpeedTalent(actor, "rapidReload") ? rapidReloadApCost(loaderCost) : loaderCost;
   const armedCost = fullyArmedReloadApCost(actor, weapon, loaderCost);
   const apCost = Math.min(rapidCost, armedCost, loaderCost);
   const rapid = rapidCost < loaderCost && rapidCost === apCost;
   const armed = armedCost < loaderCost && armedCost === apCost && !rapid;
-  if (apCost > 0 && !await spendActionPoints(actor, apCost, { physical: true })) {
+  // Дольше Хода (Барабанный Магазин: Rld 2 = 4 ОД при 2 ОД за Ход) — Длительное действие
+  // (стр. 12): по 2 ОД за Ход, сделанное копится на оружии, магазин встаёт на последнем шаге.
+  const perTurn = effectiveActionPointsMax(actor);
+  const progKey = `${RELOAD_PROGRESS_FLAG}${ownIdx >= 0 ? ownIdx : ""}`;
+  const prev = weapon.getFlag?.("warhammer-dbc", progKey);
+  const multiTurn = apCost > 0 && isEncounterActive() && hasActionEconomy(actor) && perTurn > 0 && apCost > perTurn;
+  if (multiTurn) {
+    const progress = (prev && prev.ammoId === ammoKey && Number(prev.need) === apCost) ? prev : { need: apCost, paid: 0, ammoId: ammoKey };
+    // Вносится то, что есть в этом Ходу (не больше ОД за Ход): полудействие уже потрачено — шаг меньше.
+    const avail = Number(actor.system?.actionPoints?.value) || 0;
+    const step = reloadStep(progress, avail > 0 ? Math.min(perTurn, avail) : perTurn);
+    if (!await spendActionPoints(actor, step.pay, { physical: true, sustained: true })) {
+      return ui.notifications.warn(`⚠️ ${barrel}: не хватает ОД на шаг перезарядки (нужно ${step.pay}).`);
+    }
+    if (!step.done) {
+      await weapon.setFlag("warhammer-dbc", progKey, { need: apCost, paid: step.paid, ammoId: ammoKey });
+      return postTestCard(actor, {
+        title: `Перезарядка — ${esc(barrel)}`,
+        lines: [`<div class="roll-damage-meta">Перезарядка дольше Хода (${apCost} ОД) — Длительное действие: сделано ${step.paid} из ${apCost} ОД. В следующий Ход нажмите «Перезарядить» снова — осталось ${step.left} ОД.</div>`],
+        outcome: outcomeHtml(true, "Перезарядка идёт")
+      }, { sound: false });
+    }
+    await weapon.unsetFlag?.("warhammer-dbc", progKey);
+  } else if (apCost > 0 && !await spendActionPoints(actor, apCost, { physical: true })) {
     return ui.notifications.warn(`⚠️ ${barrel}: не хватает ОД на перезарядку (нужно ${apCost}).`);
+  } else if (prev) {
+    await weapon.unsetFlag?.("warhammer-dbc", progKey);
+  }
+
+  if (reconnecting) {
+    const back = Math.min(maxMag, Number(reconnect) || 0);
+    await weapon.update({ "system.magazineCur": back, [`flags.warhammer-dbc.-=${FEED_DISCONNECTED_FLAG}`]: null });
+    return postTestCard(actor, {
+      title: `Перезарядка — ${esc(barrel)}`,
+      lines: [`<div class="roll-damage-meta">Питание подсоединено заново: ${back}/${maxMag}, боеприпас не потрачен.</div>`],
+      outcome: outcomeHtml(true, "Питание подсоединено")
+    }, { sound: false });
   }
 
   // По правилам системы: 1 предмет-боеприпас = 1 полный магазин. Перезарядка
   // вставляет свежий магазин (заполняет до максимума) и тратит 1 единицу запаса.
-  const newMag = maxMag;
+  // Ракетный Барабан: «Перезарядка заряжает только одну ракету» (1 предмет = 1 ракета).
+  const newMag = magazineAfterReload(curMag, maxMag, modFx);
   const newQty = ammoQty - 1;
 
   await weapon.update(ownIdx >= 0
     ? profileFireUpdate(weapon, ownIdx, { magazineCur: newMag, loadedAmmoId: preferredAmmo.id })
-    : { "system.magazineCur": newMag, "system.loadedAmmoId": preferredAmmo.id });
+    : { "system.magazineCur": newMag, "system.loadedAmmoId": preferredAmmo.id,
+        ...(rapid && modFx.rapidReloadOncePerRound && rKey ? { [`flags.warhammer-dbc.${RAPID_RELOAD_ROUND_FLAG}`]: rKey } : {}) });
   await preferredAmmo.update({ "system.quantity": newQty });
+  // Дуплюс: перевёрнута связка — следующая смена обычная; вставлена новая связка — снова можно перевернуть.
+  if (duplusMod) await duplusMod.update({ "system.duplusFlipped": duplusFlip });
+  // Фторированное топливо (core стр. 206): при Перезарядке — облако газа на операторе (новое или вынутое топливо).
+  { const { fluorinatedCloud } = await import("./chem-ammo.mjs");
+    const { isFluorinated } = await import("../rules/chem-ammo.mjs");
+    const old = loadedAmmoId ? actor.items.get(loadedAmmoId) : null;
+    const fuel = isFluorinated(preferredAmmo) ? preferredAmmo : (isFluorinated(old) ? old : null);
+    if (fuel) await fluorinatedCloud(actor, weapon, "Перезарядка", fuel); }
 
   await postTestCard(actor, {
     title: `Перезарядка — ${esc(barrel)}`,
     lines: [`<div class="roll-damage-meta">
           Боеприпасы: <b>${esc(preferredAmmo.name)}</b>
         </div>`,
+        ...(duplusFlip ? [`<div class="roll-damage-meta">Дуплюс: связка перевёрнута — Rld вдвое (окр.▼).</div>`] : []),
+        ...(modFx.reloadOneRound ? [`<div class="roll-damage-meta">Ракетный Барабан: заряжена одна ракета.</div>`] : []),
         ...(loader ? [`<div class="roll-damage-meta">Ординатор: мехадендриты-Заряжающий, Rld −1: ${baseCost} → ${loaderCost} ОД.</div>`] : []),
         ...(rapid ? [`<div class="roll-damage-meta">Быстрая Перезарядка: ${loaderCost} → ${apCost} ОД. Пустой магазин выброшен под ноги.</div>`] : []),
         ...(armed ? [`<div class="roll-damage-meta">Во Всеоружии (Custom Grip): ${loaderCost} → ${apCost} ОД.</div>`] : [])],

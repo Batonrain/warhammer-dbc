@@ -7,13 +7,16 @@
 import { esc } from "../helpers/utils.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 import { applyCharDamage } from "./char-damage.mjs";
+import { hasItemNamed } from "../rules/req-atom.mjs";
 import { computeWoundHealing } from "../sheets/tabs/wounds.mjs";
 import { dealDamageToTarget } from "./gm-relay.mjs";
+import { buildTargetEffectButtons, resolveWeaponPropsList } from "./weapon-properties.mjs";
+import { grantTimedEffect, timedEffectsOf } from "./timed-effects.mjs";
 import {
   VOLTAGHEIST_BLAST_COST, BUBBLE_FLAG, BUBBLE_AIR_SECONDS,
   hasCoils, hasVoltagheistBlast, hasVoltagheistBubble, hasVoltaicAbsorption, hasVoltaicConfluence, hasVoltagheistShield,
   electropriestActive, coilsBare, coilsShieldAblative, coilsDamageRefund, voltagheistBlastProfile, absorptionRestore,
-  shieldAblative, shieldAblativeChange, isLuminen, bubbleState
+  shieldAblative, shieldAblativeChange, isLuminen, bubbleState, conduitMarchSpeed
 } from "../rules/electropriest.mjs";
 
 const NS = "warhammer-dbc";
@@ -134,14 +137,49 @@ export async function useVoltagheistBlast(actor) {
   const roll = await new Roll(prof.formula).evaluate();
   for (const t of picked) {
     await dealDamageToTarget(t.actor, {
-      rawDamage: roll.total, penetration: prof.pen, damageType: "energy", damageSubtype: "electric",
+      rawDamage: roll.total, penetration: prof.pen, damageType: "energy", damageSubtype: "electrical",
       hitLocation: "Торс", melee: false, attackerName: actor.name, attackerUuid: actor.uuid, weaponName: "Вольтагейст Взрыв"
     }, actor, "contact");
   }
   await say(actor, "Вольтагейст Взрыв", [
     `−${VOLTAGHEIST_BLAST_COST} заряда. Урон <b>${roll.total}</b> E(El), Pen 0, Blast(${prof.radius}) — применён: ${picked.length ? picked.map(t => esc(t.name)).join(", ") : "никому"}.`,
-    "Shocking: задетые проходят тест против Оглушения (за столом). Цели могут потратить 2 оставшихся Успеха Уклонения на Отскок (Банк Уклонения). Не работает в вакууме и в жидкостях; только в конце Хода с Натиском."
+    picked.length ? `Shocking — при пробитии брони тест T+0 или Оглушение: ${picked.map(t => `${esc(t.name)} ${buildTargetEffectButtons(resolveWeaponPropsList([{ key: "shocking" }]), { hit: true, forceActor: t.actor })}`).join("")}` : "",
+    "Цели могут потратить 2 оставшихся Успеха Уклонения на Отскок (Банк Уклонения). Не работает в вакууме и в жидкостях; только в конце Хода с Натиском."
   ], {}, { rolls: [roll] });
+  return undefined;
+}
+
+// ── Проводниковый Марш ───────────────────────────────────────────────────────
+
+const CONDUIT_MARCH_KEY = "conduitMarch";
+const hasConduitMarch = actor => hasItemNamed(actor, "Conduit March", ["talent"]);
+
+/** «1⚡: +½W.b (окр.▲) к SPD до начала своего следующего Хода (складывается)». */
+export async function useConduitMarchSpeed(actor) {
+  const gate = archetypeGate(actor, hasConduitMarch(actor), "Проводниковый Марш");
+  if (gate) return gate;
+  if (energyOf(actor) < 1) return warn("Катушка Потенции пуста.");
+  const before = energyOf(actor);
+  const prev = timedEffectsOf(actor, CONDUIT_MARCH_KEY).reduce((n, e) => n + (Number(e.system?.changes?.[0]?.value) || 0), 0);
+  const value = prev + conduitMarchSpeed(actor);
+  await actor.update({ "system.energy.value": before - 1 });
+  await grantTimedEffect(actor, {
+    key: CONDUIT_MARCH_KEY, name: "Проводниковый Марш", img: "icons/svg/lightning.svg", keepOutOfCombat: true,
+    changes: [{ key: "system.movement.spdBonus", value }]
+  });
+  await say(actor, "Проводниковый Марш", [`−1 ⚡ (${before} → ${before - 1}): SPD +<b>${value}</b> до начала следующего Хода.`]);
+  return undefined;
+}
+
+/** «1⚡: встать или совершить Прыжок за свободное действие». */
+export async function useConduitMarchRise(actor) {
+  const gate = archetypeGate(actor, hasConduitMarch(actor), "Проводниковый Марш");
+  if (gate) return gate;
+  if (energyOf(actor) < 1) return warn("Катушка Потенции пуста.");
+  const before = energyOf(actor);
+  const prone = !!actor.system?.conditions?.prone;
+  await actor.update({ "system.energy.value": before - 1, ...(prone ? { "system.conditions.prone": false } : {}) });
+  await say(actor, "Проводниковый Марш", [`−1 ⚡ (${before} → ${before - 1}): ${prone ? "встаёт" : "совершает Прыжок"} за свободное действие.`]);
   return undefined;
 }
 

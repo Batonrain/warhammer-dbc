@@ -32,3 +32,30 @@ export function choirBlocksManifest(actor, masters) {
   if (!actor?.uuid) return null;
   return (masters ?? []).find(m => m !== actor && (m?.getFlag?.("warhammer-dbc", CHOIR_FLAG)?.members ?? []).includes(actor.uuid)) ?? null;
 }
+
+/**
+ * Кто из Хористов выпадает из связи (стр. 291): «держится, пока Хормейстер или
+ * Хорист не … потеряет сознание или расстояние от Хормейстера до Хориста не
+ * превысит W.b (Хормейстера) ×5м». Хормейстер без сознания — рвётся вся связь.
+ * @param {object} p
+ * @param {boolean} p.masterDown  Хормейстер без сознания
+ * @param {number}  p.masterWb    W.b Хормейстера
+ * @param {Array<{uuid:string, down:boolean, distance:number|null}>} p.members
+ * @returns {{keep:string[], broken:string[]}}
+ */
+export function choirBreaks({ masterDown = false, masterWb = 0, members = [] } = {}) {
+  const limit = Math.max(0, Number(masterWb) || 0) * 5;
+  const keep = [], broken = [];
+  for (const m of members) {
+    const far = m.distance != null && Number(m.distance) > limit;
+    (masterDown || m.down || far ? broken : keep).push(m.uuid);
+  }
+  return { keep, broken };
+}
+
+/** Силы, манифестированные Хором на большем бPR, чем остался: «немедленно развеиваются». */
+export function choirPowersToDispel(powers, newBonus) {
+  const nb = Math.max(0, Number(newBonus) || 0);
+  return (powers ?? []).filter(p => p?.system?.isSustained
+    && Number(p?.flags?.["warhammer-dbc"]?.choirCastBonus) > nb);
+}

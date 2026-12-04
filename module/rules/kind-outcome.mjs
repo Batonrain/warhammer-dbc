@@ -12,6 +12,7 @@
 // остаётся зелёным как доказательство, что вынос не сдвинул числа.
 
 import { testOutcome, criticalOutcome } from "./roll-outcome.mjs";
+import { otherFate } from "./psy-arms.mjs";
 import { resolveTest, critSuccessOnlyFromRules } from "./resolve-test.mjs";
 import { combinedThreshold, resolveOpposed } from "./test-kind.mjs";
 import { extendedTestKey, applyGain, EXTENDED_CRIT_LOSS } from "./extended-test.mjs";
@@ -26,7 +27,7 @@ import { esc, _degWord } from "../helpers/utils.mjs";
 import { getItemMechanics, findMechEntryById, scriptRunReady, markScriptRunUsed } from "../apps/mechanics.mjs";
 import { executeItemCode } from "../apps/item-script.mjs";
 import { egomaniaOverrideResult } from "./egomania.mjs";
-import { singleCombatBonus, singleCombatNoUnnaturalTie, SINGLE_COMBAT_LINE } from "../combat/single-combat.mjs";
+import { singleCombatBonus, singleCombatNoUnnaturalTie, singleCombatLine } from "../combat/single-combat.mjs";
 import { adroitDegreeBonus } from "./adroit.mjs";
 import { hasRuleFlag } from "./flags.mjs";
 import { HYPNO_SCARS, hypnoScarsStun } from "./replicant.mjs";
@@ -128,6 +129,7 @@ export async function rerollFailConsequences(actor, { rv, threshold, ctx }) {
  * @param {?{label:string, goal:number}} [params.extended]
  * @param {?{threshold:number, roll:number, safe?:boolean, unnatural?:boolean}} [params.opposed]
  *   `safe` — «vss», галочка рядом со Встречным, не отдельный Вид (стр. 26).
+ * @param {number} [params.fixedDeg] число Успехов автоуспеха (Логарифм Определённости)
  * @param {boolean} [params.autoSuccess] тест засчитан успешным независимо от
  *   броска (Беспомощная цель, Infamy ≥ рейтинг Страха и т.п.) — тот же смысл,
  *   что у одноимённого параметра testOutcome.
@@ -203,7 +205,7 @@ export async function applyAssistedMasteryCrit(actor, outcome, skillCtx, deg) {
 }
 
 export async function resolveKindOutcome(actor, { baseEff, rv, ctx, combined, extended, opposed,
-    opposedSelected = false, opposedSafeSelected = false, autoSuccess = false, successMul = 1 }) {
+    opposedSelected = false, opposedSafeSelected = false, autoSuccess = false, successMul = 1, successAdd = 0, fixedDeg = null }) {
   // opposedSelected/opposedSafeSelected — сама галочка «Встречный», отдельно
   // от opposed (данные соперника): полтеста без Порога/Броска соперника
   // (сравнивается вручную позже) — всё равно Встречный тест по RAW, шапка
@@ -289,17 +291,19 @@ export async function resolveKindOutcome(actor, { baseEff, rv, ctx, combined, ex
   const critOnlyMiss = critGate.length > 0 && !criticalOutcome(rv, resolved.crit).success;
   const autoFail = (resolved.autoFail ?? []).length > 0 || critOnlyMiss;
   if (critOnlyMiss && !(resolved.autoFail ?? []).length) resolved.autoFail = critGate;
-  const outcome0 = testOutcome(rv, eff, { autoSuccess: autoSuccess && !autoFail, crit: resolved.crit });
+  // Рок на Избегание, Экспертиза на прочее (rules/psy-arms.mjs).
+  const outcome0 = otherFate(actor, testOutcome(rv, eff, { autoSuccess: autoSuccess && !autoFail, crit: resolved.crit }), resolved.ctx ?? ctx);
   const success = autoFail ? false : outcome0.success;
   // Минимум Провалов от правила (эффект autoFail.degrees, по умолчанию 1): если
   // бросок и так провален глубже — остаётся он, иначе берётся минимум.
   const autoFailDeg = Math.max(1, ...(resolved.autoFail ?? []).map(a => a.degrees || 1));
-  const rawDeg = !autoFail ? outcome0.deg
+  // fixedDeg — столько Успехов даёт автоуспех (Логарифм Определённости: 3 за ЛД).
+  const rawDeg = !autoFail ? (fixedDeg ?? outcome0.deg)
     : outcome0.success ? autoFailDeg : Math.max(outcome0.deg, autoFailDeg);
   const crit = criticalOutcome(rv, resolved.crit);
   const autoFailLine = autoFail
     ? `<div class="roll-threshold">⛔ Автопровал: ${resolved.autoFail.map(a => esc(a.label)).join(", ")}</div>`
-    : "";
+    : outcome0.label ? `<div class="roll-threshold">🎲 ${esc(outcome0.label)}</div>` : "";
   // Строка автопровала едет вместе с critLine: её рисуют ВСЕ вызывающие
   // карточки (лист, Страх, Верховая езда), отдельного поля они не знают.
   // Автоуспех (Страх: Бесстрашный, Идолопоклонник, Пресыщенный, Ярость) — тест засчитан без оглядки на бросок:
@@ -339,7 +343,7 @@ export async function resolveKindOutcome(actor, { baseEff, rv, ctx, combined, ex
   const sorcPlateDeg = sorcerersPlateDeg(ctx?.actor ?? actor, { success, ctx, charKey: usedCharKey });
   const unnaturalLine = (unnaturalBonus > 0
     ? `<div class="roll-threshold">🧬 Сверхъестественная Характеристика (${unnaturalRatingHere}): +${unnaturalBonus} ${_degWord(unnaturalBonus)}</div>`
-    : "") + (singleCombatDeg ? SINGLE_COMBAT_LINE : "") + (adroitBonus > 0
+    : "") + (singleCombatDeg ? singleCombatLine(actor, usedCharKey) : "") + (adroitBonus > 0
     ? `<div class="roll-threshold">🎯 Искусный (${esc(CHARACTERISTICS[usedCharKey]?.abbr ?? usedCharKey)}): +${adroitBonus} ${_degWord(adroitBonus)}</div>`
     : "") + (sorcPlateDeg > 0
     ? `<div class="roll-threshold">🛡️ Латы Чародея: +${sorcPlateDeg} ${_degWord(sorcPlateDeg)} (½ AP торса)</div>` : "");
@@ -351,10 +355,12 @@ export async function resolveKindOutcome(actor, { baseEff, rv, ctx, combined, ex
   // (с надбавками выше) и ДО сравнения встречного теста ниже — иначе
   // умножение ничего не решало бы. Ассистентов лист прибавляет позже.
   const mul = success ? Math.max(1, Math.floor(Number(successMul) || 1)) : 1;
-  const preMulDeg = success ? rawDeg + unnaturalBonus + singleCombatDeg + adroitBonus + sorcPlateDeg : 0;
+  // Надбавка Успехов (successAdd, «Тактика Террора» +2) — только на Успехе, до множителя.
+  const add = success ? Math.max(0, Math.floor(Number(successAdd) || 0)) : 0;
+  const preMulDeg = success ? rawDeg + unnaturalBonus + singleCombatDeg + adroitBonus + sorcPlateDeg + add : 0;
   const uncappedDeg = success ? preMulDeg * mul : Math.max(1, rawDeg + (resolved.failDegExtra || 0));
-  const successMulLine = mul > 1
-    ? `<div class="roll-threshold">✖ Успехи ×${mul}: ${preMulDeg} → <b>${uncappedDeg}</b></div>` : "";
+  const successMulLine = (add > 0 ? `<div class="roll-threshold">➕ +${add} ${_degWord(add)} (отмеченное условие)</div>` : "") + (mul > 1
+    ? `<div class="roll-threshold">✖ Успехи ×${mul}: ${preMulDeg} → <b>${uncappedDeg}</b></div>` : "");
   // Потолок Успехов (successDegMax, BONE-Head Огрина — тесты I): только на
   // Успехе, после надбавки Сверхъестественной Характеристики. Ассистентов
   // лист прибавляет позже и режет тем же degCap (sheets/actor-sheet.mjs).

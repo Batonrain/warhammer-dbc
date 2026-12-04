@@ -5,7 +5,7 @@
   "folder": "vlj4m9rDt4BsL6BL",
   "system": {
     "description": "",
-    "notes": "Автоматизировано: цена ⚙/⚡, Железо, тест активации (core-7 п.1–5). Эффект по тексту — не автоматизирован, решает ГМ (Разобрать, core-7 п.6).",
+    "notes": "Автоматизировано: цена X, Железо (core-7 п.1–5); эффект — следующее Техночудо засечь на X Успехов труднее (метка infoWhisperPending, кнопка «📡 Засечь» в карточке).",
     "discipline": "nootheurgy",
     "subtype": "Инфостраж",
     "miracleType": "",
@@ -17,7 +17,7 @@
     "energyCost": 0,
     "sustainCost": 0,
     "sustainAction": "free",
-    "testSkill": "techUse",
+    "testSkill": "auto",
     "testMod": 0,
     "action": "free",
     "sustained": false,

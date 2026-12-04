@@ -196,3 +196,17 @@ describe("meleeContactDisplay — контакт с поправкой на пр
     expect(meleeContactDisplay("none", 3, 9)).toBe("none");
   });
 });
+
+// Боевые мехадендриты (стр. 263): Rng «0-8» — штрафа «длинное оружие вплотную» нет.
+import { closeQuartersRange as cqRange, closeQuartersPenalty as cqPenalty } from "../../module/rules/weapon-length.mjs";
+import { isMechadendriteWeapon } from "../../module/rules/mechadendrites.mjs";
+describe("Мехадендрит 0-X бьёт вплотную без −15", () => {
+  const blade = { type: "weapon", name: "Dendrite Blade / Дендрит Лезвие", system: { range: 8, profileLabel: "Мехадендрит" } };
+  it("Дендрит-Лезвие Rng 8 — мехадендрит, штрафа нет", () => {
+    expect(isMechadendriteWeapon(blade)).toBe(true);
+    expect(cqPenalty(cqRange(blade.system, { zeroMin: true }))).toBe(0);
+  });
+  it("обычное оружие Rng 8 — −15", () => {
+    expect(cqPenalty(cqRange({ range: 8 }))).toBe(-15);
+  });
+});

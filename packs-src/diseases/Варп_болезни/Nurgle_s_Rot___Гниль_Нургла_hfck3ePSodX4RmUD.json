@@ -27,7 +27,32 @@
     "active": false,
     "description": "<p>Одна из самых известных болезней Нургла, ее вспышки обычно начинают колдуны Нургла с помощью одноименной психосилы.</p>",
     "notes": "",
-    "bookSource": "DoomBC — Основная книга, VIII. ПРОЧЕЕ («Болезни» стр. 471)"
+    "bookSource": "DoomBC — Основная книга, VIII. ПРОЧЕЕ («Болезни» стр. 471)",
+    "fatigueKeepLast": true,
+    "periodicTests": [
+      {
+        "label": "Утро",
+        "everyHours": 0,
+        "morning": true,
+        "char": "",
+        "mod": 0,
+        "formula": "1d5",
+        "keys": "t",
+        "locked": false
+      }
+    ],
+    "cureMode": "bank",
+    "cureBank": 14,
+    "cureMod": -40,
+    "cureEveryHours": 24,
+    "immunePatron": "nurgle",
+    "immuneTraits": "",
+    "onDeathSummon": {
+      "actorId": "xbOpfugnjpitK6yv",
+      "altActorId": "dLIvLAa1Rnuwv0Uu",
+      "altInfMin": 50,
+      "days": 7
+    }
   },
   "_id": "hfck3ePSodX4RmUD",
   "effects": [],

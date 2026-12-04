@@ -21,7 +21,9 @@ import { allPackDocuments, PACK_SCAN_TIMEOUT } from "../support/pack-docs.mjs";
 
 /** Паки, в которых выдача ищет снаряжение (apps/gear-grant.mjs::GEAR_INDEX_PACKS). */
 const GEAR_PACKS = ["weapons", "armor", "gear", "ammunition", "shields", "tools", "armour-systems",
-  "traits", "implants", "weapon-mods", "armor-mods"];
+  "traits", "implants", "weapon-mods", "armor-mods",
+  // Машины (GEAR_ACTOR_PACKS): Hell Stalker Лорда-Дискорданта кладётся актором в мир (596-r0).
+  "vehicles"];
 
 /** Архетипы, чьё именное снаряжение проверяется (русские имена записей). */
 const CHECKED = ["Чемпион-Терминатор", "Лорд-Дискордант", "Моритат"];
@@ -32,9 +34,7 @@ const CHECKED = ["Чемпион-Терминатор", "Лорд-Дискорд
  * называет Мк, владелец решил — выбор из четырёх (запись «Снаряжение» с
  * equipMode:"choice", см. тест ниже).
  */
-const UNRESOLVED = {
-  "Hell Stalker": "оболочка-машина: профиль только в книге «Машины» (стр. 85), машины через выдачу снаряжения не выдаются (gear-grant ищет предметы, не акторов)"
-};
+const UNRESOLVED = {};
 
 const packKeys = () => {
   const keys = new Set();

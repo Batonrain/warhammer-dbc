@@ -93,7 +93,7 @@ describe("Ноосферное Сканирование: Проблеск Все
     expect(roll.calls.length).toBe(2);
     expect(r.success).toBe(true);
     expect(a.system.cognition.value).toBe(9);
-    expect(a.getFlag("warhammer-dbc", "unseenDetectedUntilNextTurn")).toBe(true);
+    expect(a.getFlag("warhammer-dbc", "unseenDetectedUntilNextTurn")).toBe(2);
   });
 
   it("без Таланта или при успехе — второго броска нет", async () => {

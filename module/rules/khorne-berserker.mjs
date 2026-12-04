@@ -22,6 +22,7 @@ import { itemHasName } from "./predicates.mjs";
 import { itemHasKey } from "./item-marker.mjs";
 import { isInRage } from "./rage.mjs";
 import { baseIsFullAttack } from "./melee-base.mjs";
+import { isDisarmableWeapon } from "./weapon-mod-guard.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -214,22 +215,56 @@ export function temperedAdd(flag, weaponId, combatId = "") {
   return { combatId: combatId ?? "", weaponIds: ids };
 }
 
-/** Есть ли у актора оружие с меткой «Закалённое» в этом бою (тогда выбить его нельзя). */
-export function temperedWeaponHeld(actor, combatId = "") {
-  if (!hasTemperedInBlood(actor)) return false;
+/** id оружия с меткой «Закалённое» в этом бою (у актора с Талантом), иначе пустое множество. */
+export function temperedWeaponIds(actor, combatId = "") {
+  if (!hasTemperedInBlood(actor)) return new Set();
   const flag = actor?.getFlag?.(NS, TEMPERED_FLAG);
-  if (!flag || (flag.combatId ?? "") !== (combatId ?? "")) return false;
-  const ids = new Set(flag.weaponIds ?? []);
-  return [...(actor?.items ?? [])].some(i => ids.has(i?.id) && i.system?.equipped !== false);
+  if (!flag || (flag.combatId ?? "") !== (combatId ?? "")) return new Set();
+  return new Set(flag.weaponIds ?? []);
 }
 
-/** Правило «нельзя выбить/вырвать» для Закалённого оружия — тем же ключом, что Инстинктивное и Присоски. */
+/** Это оружие Закалено в этом бою: «не может быть уничтожено, повреждено, выбито или вырвано» (core стр. 117). */
+export function isTemperedWeapon(actor, weapon, combatId = "") {
+  return !!weapon?.id && temperedWeaponIds(actor, combatId).has(weapon.id);
+}
+
+const heldWeapons = actor => [...(actor?.items ?? [])].filter(i => i?.type === "weapon" && i.system?.equipped !== false);
+
+/** Есть ли у актора в руках оружие с меткой «Закалённое» в этом бою. */
+export function temperedWeaponHeld(actor, combatId = "") {
+  const ids = temperedWeaponIds(actor, combatId);
+  return ids.size > 0 && [...(actor?.items ?? [])].some(i => ids.has(i?.id) && i.system?.equipped !== false);
+}
+
+/**
+ * «Нельзя выбить или вырвать» — по оружию, а не по актору. Всё, что можно выбить, Закалено —
+ * combat.cannotBeDisarmed (тот же ключ, что Инстинктивное и Присоски); есть и другое оружие —
+ * combat.someWeaponsUndisarmable (окно Обезоружить: «выбить можно только другое»).
+ */
 export function temperedRules(actor, combatId = "") {
-  if (!temperedWeaponHeld(actor, combatId)) return [];
+  const ids = temperedWeaponIds(actor, combatId);
+  if (!ids.size) return [];
+  const held = heldWeapons(actor);
+  const tempered = held.filter(i => ids.has(i.id));
+  if (!tempered.length) return [];
+  const others = held.filter(i => !ids.has(i.id) && isDisarmableWeapon(actor, i));
+  const names = tempered.map(i => i.name).filter(Boolean).join(", ");
   return [{
     id: "khorne.tempered.disarmImmune",
-    label: "Закалённое в Крови: оружие нельзя выбить или вырвать из рук",
+    label: `Закалённое в Крови: ${names || "оружие"} не выбить и не вырвать${others.length ? " — только другое оружие" : ""}`,
     when: {},
-    effects: [{ kind: "grantFlag", target: "combat.cannotBeDisarmed" }]
+    effects: [{ kind: "grantFlag", target: others.length ? "combat.someWeaponsUndisarmable" : "combat.cannotBeDisarmed" }]
   }];
+}
+
+/**
+ * Правка оружия ставит «Уничтожено» (Выпуск Батареи, Расплавление, Перегрев, Огрин…) — у Закалённого в этом бою
+ * метка снимается из правки. Меняет changes на месте (вызов из preUpdateItem); true — снято.
+ */
+export function stripTemperedDestroy(actor, weapon, changes, combatId = "") {
+  if (weapon?.type !== "weapon" || !changes || !isTemperedWeapon(actor, weapon, combatId)) return false;
+  let hit = false;
+  if (changes["system.destroyed"] === true) { delete changes["system.destroyed"]; hit = true; }
+  if (changes.system && changes.system.destroyed === true) { delete changes.system.destroyed; hit = true; }
+  return hit;
 }

@@ -34,6 +34,14 @@ import { SCATTER_ROSE } from "../combat/scatter.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { triggerBlastAnimation } from "../integrations/autoanimations.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
+import { hasAbility } from "../rules/ability-by-key.mjs";
+import { collectTestMods } from "../rules/roll-mods.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
+import { postTestCard, rollStatLine } from "../helpers/test-card.mjs";
+import { rollIcon } from "../constants/roll-icons.mjs";
+import { killByCondition } from "../combat/condition-death.mjs";
+import { spendActionPoints, hasActionEconomy, isEncounterActive } from "../combat/action-economy.mjs";
+import { LINGER_MODES, vortexStep, naniteGrowth, NANITE_DEACTIVATE_MOD } from "./linger-special.mjs";
 
 // Локус Упорства (стр. 30, wdbc-smc): актор с этой Возможностью полностью
 // игнорирует шаблоны со свойством Linger — не задевается ни немедленным
@@ -70,7 +78,16 @@ export class LingerZoneBehaviorType extends foundry.data.regionBehaviors.RegionB
       damageData: new fields.ObjectField({ required: true, initial: {} }),
       // {[tokenId]: "round-turn"} — последний ход, когда токен уже получил
       // попадание от этой зоны; дедуп «впервые за ход».
-      hitLog: new fields.ObjectField({ required: true, initial: {} })
+      hitLog: new fields.ObjectField({ required: true, initial: {} }),
+      // Linger «?» (Вихревая граната, наниты, стр. 187–188): зона без срока —
+      // убирает её только собственное правило оружия.
+      endless: new fields.BooleanField({ initial: false }),
+      // Y кубиком («1d10», «1d5») — бросается на каждое смещение; пусто — driftMeters.
+      driftFormula: new fields.StringField({ initial: "" }),
+      // Особая зона: "vortex" — портал Вихревой, "nanite" — наниты Репликатора.
+      mode: new fields.StringField({ initial: "" }),
+      // Текущий радиус круга в метрах (наниты растут на 1 м после смещения).
+      radiusMeters: new fields.NumberField({ initial: 0, min: 0 })
     };
   }
 
@@ -91,37 +108,69 @@ export class LingerZoneBehaviorType extends foundry.data.regionBehaviors.RegionB
     const turn  = event.data.turn  ?? combat.turn;
     const key = `${round}-${turn}`;
     if (this.hitLog[token.id] === key) return; // уже задело в этот ход
+    // Проклятая Клеть (combat/psy-tails.mjs): бьёт входящих и заканчивающих Ход внутри — карточкой Snare (2), без урона.
+    // Обычная зона «Остаётся» конца Хода не слушает.
+    const cage = this.damageData.psyZone === "foulCage";
+    if (cage ? event.name === CONST.REGION_EVENTS.TOKEN_TURN_START : event.name === CONST.REGION_EVENTS.TOKEN_TURN_END) return;
+    if (cage) {
+      await this.behavior.update({ [`system.hitLog.${token.id}`]: key });
+      const { foulCageHit } = await import("../combat/psy-tails.mjs");
+      await foulCageHit(actor, this.damageData);
+      return;
+    }
 
     await this.behavior.update({ [`system.hitLog.${token.id}`]: key });
-    await applyDamageToActor(actor, this.damageData);
+    if (await saltoEvades(actor, this.region?.name ?? "", `${combat.id}:${key}`)) return;
+    await this._hitActor(actor);
     triggerBlastAnimation({
       attackerUuid: this.damageData.attackerUuid, itemUuid: this.damageData.itemUuid,
       tokens: [token], region: this.region
     });
   }
 
+  /** Попадание зоны по актору: урон профиля; у портала Вихревой — карточка ГМу. */
+  async _hitActor(actor) {
+    if (this.mode === LINGER_MODES.vortex) return postVortexDoomCard(actor, this.region?.name ?? "Вихревая");
+    return applyDamageToActor(actor, this.damageData);
+  }
+
   /** @override */
   static events = {
     [CONST.REGION_EVENTS.TOKEN_ENTER]:      this.#onTrigger,
-    [CONST.REGION_EVENTS.TOKEN_TURN_START]: this.#onTrigger
+    [CONST.REGION_EVENTS.TOKEN_TURN_START]: this.#onTrigger,
+    [CONST.REGION_EVENTS.TOKEN_TURN_END]:   this.#onTrigger
   };
 
   /* ---------------------------------------- */
   //  Дрейф — вызывается извне (processShooterTurnStart), не Region-событие:
   //  срабатывает от хода стрелка, а не от присутствия кого-либо в зоне.
 
-  /** Сместить зону на driftMeters по розе смещения и задеть всех на пути. */
-  async _drift() {
+  /**
+   * Сместить зону по розе смещения и задеть всех на пути. Метры: заданные
+   * (шаг Вихря), иначе бросок driftFormula («1d5» нанитов), иначе driftMeters.
+   * @param {number|null} [meters]
+   * @param {number|null} [roseIndex]  0..7 — направление уже брошено (Вихрь).
+   */
+  async _drift(meters = null, roseIndex = null) {
     const region = this.region;
     if (!region) return;
     const px = pxPerMeter();
 
-    const dirRoll = await new Roll("1d8").evaluate();
-    const rose = SCATTER_ROSE[dirRoll.total - 1];
+    let dist = meters;
+    let distNote = "";
+    if (dist == null && this.driftFormula) {
+      const dr = await new Roll(this.driftFormula).evaluate();
+      dist = dr.total;
+      distNote = ` (${esc(this.driftFormula)} = ${dr.total})`;
+    }
+    if (dist == null) dist = this.driftMeters;
+    let roseIdx = roseIndex;
+    if (roseIdx == null) roseIdx = (await new Roll("1d8").evaluate()).total - 1;
+    const rose = SCATTER_ROSE[roseIdx];
     const angleDeg = (this.facingDeg + rose.deg) % 360;
     const rad = Math.toRadians(angleDeg);
-    const dx = Math.cos(rad) * this.driftMeters * px;
-    const dy = Math.sin(rad) * this.driftMeters * px;
+    const dx = Math.cos(rad) * dist * px;
+    const dy = Math.sin(rad) * dist * px;
 
     const before = new Map(tokensInRegion(region).map(t => [t.id, t]));
 
@@ -132,7 +181,7 @@ export class LingerZoneBehaviorType extends foundry.data.regionBehaviors.RegionB
     const driftedHits = [];
     for (const token of before.values()) {
       if (!token.actor || hasRuleFlag(token.actor, IGNORE_LINGER_CAPABILITY)) continue;
-      await applyDamageToActor(token.actor, this.damageData);
+      await this._hitActor(token.actor);
       driftedHits.push(token);
     }
     if (driftedHits.length) {
@@ -145,14 +194,207 @@ export class LingerZoneBehaviorType extends foundry.data.regionBehaviors.RegionB
     await ChatMessage.create({
       speaker: { alias: "Система" },
       content: `<div class="wh-roll-result">
-        <div class="roll-outcome">☁️ Зона «${esc(region.name)}» сместилась на <b>${this.driftMeters}м</b>
+        <div class="roll-outcome">☁️ Зона «${esc(region.name)}» сместилась на <b>${dist}м</b>${distNote}
         ${rose.icon} <b>${rose.label}</b> (роза, направление ${rose.n}/8).</div>
       </div>`
     });
   }
+
+  /**
+   * Вихревая граната (стр. 187), начало Хода бросившего: d8 — направление,
+   * d10 — метры; числа совпали — портал схлопывается.
+   * @returns {Promise<boolean>} true — схлопнулся, зону удалить.
+   */
+  async _vortexTurn() {
+    const d8 = await new Roll("1d8").evaluate();
+    const d10 = await new Roll("1d10").evaluate();
+    const step = vortexStep(d8.total, d10.total);
+    if (step.collapse) {
+      await ChatMessage.create({
+        speaker: { alias: "Система" },
+        content: `<div class="wh-roll-result"><div class="roll-outcome">🌀 Портал «${esc(this.region?.name ?? "Вихревая")}»
+          схлопнулся: на кубиках смещения выпало <b>${d8.total}</b> и <b>${d10.total}</b> — шаблон убран.</div></div>`
+      });
+      return true;
+    }
+    await this._drift(step.meters, step.roseIndex);
+    return false;
+  }
+
+  /**
+   * Нанитовый Репликатор (стр. 188), после смещения: радиус +1; дошёл до 5 —
+   * два шаблона по 2 м, второй сразу смещается ещё раз.
+   */
+  async _naniteGrow() {
+    const region = this.region;
+    if (!region) return;
+    const { radius, split } = naniteGrowth(this.radiusMeters);
+    const px = pxPerMeter();
+    const shapeData = region.toObject().shapes[0];
+    await region.update({ shapes: [{ ...shapeData, radius: radius * px }], elevation: { bottom: 0, top: radius } });
+    await this.behavior.update({ "system.radiusMeters": radius });
+    if (!split) {
+      await ChatMessage.create({
+        speaker: { alias: "Система" },
+        content: `<div class="wh-roll-result"><div class="roll-outcome">🦠 Наниты «${esc(region.name)}» разрослись до радиуса <b>${radius} м</b>.</div></div>`
+      });
+      return;
+    }
+    const data = region.toObject();
+    delete data._id;
+    const turnKey = game.combat ? `${game.combat.round}-${game.combat.turn}` : "";
+    const inside = Object.fromEntries(tokensInRegion(region).map(t => [t.id, turnKey]));
+    data.behaviors = data.behaviors.map(b => {
+      const copy = { ...b };
+      delete copy._id;
+      // Стоящих в зоне деления двойник при создании не бьёт ещё раз (Foundry шлёт «вошёл» всем внутри):
+      // они уже под нанитами в этот ход; дальше двойник бьёт по своему смещению.
+      if (copy.type === LINGER_ZONE_TYPE) copy.system = { ...copy.system, hitLog: inside, radiusMeters: radius };
+      return copy;
+    });
+    const [twin] = await region.parent.createEmbeddedDocuments("Region", [data]);
+    await ChatMessage.create({
+      speaker: { alias: "Система" },
+      content: `<div class="wh-roll-result"><div class="roll-outcome">🦠 Наниты «${esc(region.name)}» дошли до 5 м
+        и разделились на два шаблона по <b>${radius} м</b>; второй смещается ещё раз.</div>
+        ${naniteButtonsHtml(this.damageData, twin?.uuid ?? "")}</div>`
+    });
+    const twinBehavior = twin?.behaviors?.find(b => b.type === LINGER_ZONE_TYPE);
+    if (twinBehavior) await twinBehavior.system._drift();
+  }
 }
 
 /* ---------------------------------------- */
+//  Вихревая граната — «уничтожен и выброшен в Варп» решает ГМ (крупные цели).
+
+/** Карточка ГМу: цель под порталом Вихревой. Сама не убивает. */
+export async function postVortexDoomCard(actor, zoneName) {
+  if (!actor) return;
+  await ChatMessage.create({
+    speaker: { alias: "Система" },
+    content: `<div class="wh-roll-result">
+      <div class="roll-outcome">🌀 <b>${esc(actor.name)}</b> под порталом «${esc(zoneName)}»: уничтожен и выброшен в Варп.
+      Особо крупные существа, машины и здания получают урон по решению ГМа (стр. 187).</div>
+      <div class="roll-apply-dmg-section"><button class="wh-vortex-doom-btn" type="button" data-actor-uuid="${actor.uuid}">💀 Уничтожить (ГМ)</button></div>
+    </div>`
+  });
+}
+
+/** Кнопка ГМа «Уничтожить» под карточкой Вихревой. */
+export async function applyVortexDoom(actorUuid) {
+  if (!game.user.isGM) return ui.notifications?.warn("⚠️ Уничтожение Вихрем подтверждает ГМ.");
+  const actor = await fromUuid(actorUuid).catch(() => null);
+  if (!actor) return ui.notifications?.warn("Актор не найден (удалён?).");
+  const died = await killByCondition(actor, "vortex");
+  if (died) await ChatMessage.create({ speaker: { alias: "Система" }, content: `<div class="wh-roll-result"><div class="roll-outcome">🌀 ${esc(actor.name)} исчезает в Варпе.</div></div>` });
+}
+
+/* ---------------------------------------- */
+//  Нанитовый Репликатор — кнопки «Отключить» (оператор) и «Выжечь» (ГМ).
+
+/** Кнопки под карточкой зоны нанитов. regionUuid — зона для «Выжечь». */
+export function naniteButtonsHtml(damageData, regionUuid) {
+  const a = esc(damageData?.attackerUuid ?? "");
+  const i = esc(damageData?.itemUuid ?? "");
+  return `<div class="roll-apply-dmg-section">
+    <button class="wh-nanite-btn" type="button" data-action="deactivate" data-attacker-uuid="${a}" data-item-uuid="${i}"
+      title="Полное действие: тест Технологии −30. Успех убирает все шаблоны этого оружия.">🔧 Отключить наниты (Технология −30, полное действие)</button>
+    ${regionUuid ? `<button class="wh-nanite-btn" type="button" data-action="burn" data-region-uuid="${esc(regionUuid)}"
+      title="Шаблон получил урон E(Fl) — выгорает и убирается (ГМ).">🔥 Выжечь этот шаблон (ГМ)</button>` : ""}
+  </div>`;
+}
+
+/** Все зоны нанитов этого оружия на сцене: [{scene, ids}]. */
+function naniteRegionsOf(itemUuid, attackerUuid) {
+  const out = [];
+  for (const scene of game.scenes ?? []) {
+    const ids = [];
+    for (const region of scene.regions) {
+      const b = [...region.behaviors].find(x => x.type === LINGER_ZONE_TYPE);
+      const dd = b?.system?.damageData ?? {};
+      if (b?.system?.mode === LINGER_MODES.nanite && dd.attackerUuid === attackerUuid
+        && (!itemUuid || dd.itemUuid === itemUuid)) ids.push(region.id);
+    }
+    if (ids.length) out.push({ sceneId: scene.id, ids });
+  }
+  return out;
+}
+
+/** Удалить зоны (ГМ сам, игрок — просьбой активному ГМу через сокет). */
+async function removeRegions(batches) {
+  for (const { sceneId, ids } of batches) {
+    if (game.user.isGM) await removeLingerRegionsRelay({ sceneId, regionIds: ids });
+    else game.socket?.emit("system.warhammer-dbc", { action: "removeLingerZones", userId: game.user.id, sceneId, regionIds: ids });
+  }
+}
+
+/** Сторона ГМа: удалить перечисленные зоны «Остаётся» (только зоны этого типа). */
+export async function removeLingerRegionsRelay({ sceneId, regionIds }) {
+  const scene = game.scenes?.get(sceneId);
+  if (!scene) return;
+  const ids = (regionIds ?? []).filter(id => {
+    const r = scene.regions.get(id);
+    return r && [...r.behaviors].some(b => b.type === LINGER_ZONE_TYPE);
+  });
+  if (ids.length) await scene.deleteEmbeddedDocuments("Region", ids);
+}
+
+/** Обработчик кнопок нанитов. */
+export async function naniteButton(ds) {
+  if (ds.action === "burn") {
+    if (!game.user.isGM) return ui.notifications?.warn("⚠️ Выжигание шаблона подтверждает ГМ.");
+    const region = await fromUuid(ds.regionUuid).catch(() => null);
+    if (!region) return ui.notifications?.info("Этого шаблона уже нет.");
+    const name = region.name;
+    await region.delete();
+    await ChatMessage.create({ speaker: { alias: "Система" }, content: `<div class="wh-roll-result"><div class="roll-outcome">🔥 Шаблон нанитов «${esc(name)}» выгорел.</div></div>` });
+    return;
+  }
+  if (ds.action !== "deactivate") return;
+  const actor = await fromUuid(ds.attackerUuid).catch(() => null);
+  if (!actor) return ui.notifications?.warn("Оператор не найден (удалён?).");
+  if (!actor.isOwner) return ui.notifications?.warn(`⚠️ Нет прав на «${actor.name}».`);
+  if (isEncounterActive() && hasActionEconomy(actor) && !(await spendActionPoints(actor, 2, { physical: true }))) return;
+  const base = Number(actor.system?.skills?.techUse?.total) || 0;
+  const mods = collectTestMods(actor, { kind: "skill", key: "techUse", char: "int" });
+  const threshold = base + (mods.total ?? 0) + NANITE_DEACTIVATE_MOD;
+  const roll = await new Roll("1d100").evaluate();
+  const ok = testOutcome(roll.total, threshold).success;
+  const batches = ok ? naniteRegionsOf(ds.itemUuid, actor.uuid) : [];
+  const count = batches.reduce((n, b) => n + b.ids.length, 0);
+  await postTestCard(actor, {
+    icon: rollIcon("gear", "#9fd36b"), title: `Отключить наниты — ${esc(actor.name)}`,
+    threshold: rollStatLine({ label: "Технология", base, parts: [...(mods.parts ?? []), { label: "Наниты", value: NANITE_DEACTIVATE_MOD }], threshold, rv: roll.total }),
+    lines: [`<div class="roll-threshold">${ok ? `Наниты отключены: убрано шаблонов — ${count}.` : "Наниты не отключились."}</div>`]
+  }, { rolls: [roll] });
+  if (ok) await removeRegions(batches);
+}
+
+/* ---------------------------------------- */
+
+/** Флаг Сальто на акторе: «бой:раунд-ход», в котором бесплатное Уклонение уже было. */
+export const SALTO_FLAG = "saltoTurn";
+
+/**
+ * Сальто (core стр. 62): раз в Ход без траты Реакции Уклониться от шаблона Linger, который персонаж пересекает.
+ * Тест Уклонения бросается сам. true — попадания нет.
+ */
+export async function saltoEvades(actor, zoneName, turnKey) {
+  if (!hasAbility(actor, "ability.salto", "Salto", "talent")) return false;
+  if (actor.getFlag?.("warhammer-dbc", SALTO_FLAG) === turnKey) return false;
+  await actor.update({ [`flags.warhammer-dbc.${SALTO_FLAG}`]: turnKey });
+  const base = Number(actor.system?.skills?.dodge?.total) || 0;
+  const mods = collectTestMods(actor, { kind: "skill", key: "dodge", char: "ag" });
+  const threshold = base + mods.total;
+  const roll = await new Roll("1d100").evaluate();
+  const ok = testOutcome(roll.total, threshold).success;
+  await postTestCard(actor, {
+    icon: rollIcon("run", "#8fd0ff"), title: `Сальто — ${esc(actor.name)}`,
+    threshold: rollStatLine({ label: "Уклонение", base, parts: mods.parts ?? [], threshold, rv: roll.total }),
+    lines: [`<div class="roll-threshold">«${esc(zoneName)}»: ${ok ? "уходит кувырком, попадания нет" : "не успевает"} (раз в Ход, без Реакции).</div>`]
+  }, { rolls: [roll] });
+  return ok;
+}
 
 /**
  * Создать персистентный Region с зоной «Остаётся» на текущей сцене — та же
@@ -173,7 +415,8 @@ export class LingerZoneBehaviorType extends foundry.data.regionBehaviors.RegionB
  *   в ней. null/0 — не ограничивать (например, для конуса Распыления).
  * @returns {Promise<RegionDocument|null>}  null — размещение отменено (ПКМ).
  */
-export async function placeLingerZone(shape, damageData, rounds, driftMeters = 0, name = "Остаётся", elevationTop = null) {
+export async function placeLingerZone(shape, damageData, rounds, driftMeters = 0, name = "Остаётся", elevationTop = null, extraBehaviors = [],
+  { endless = false, driftFormula = "", mode = "", radiusMeters = 0 } = {}) {
   if (!canvas.ready) throw new Error("Нет активной сцены");
   // create:true (по умолчанию) — в отличие от разового Шаблона, зона должна
   // пережить момент размещения и реагировать на события следующих ходов.
@@ -187,15 +430,16 @@ export async function placeLingerZone(shape, damageData, rounds, driftMeters = 0
     behaviors: [{
       name: "Остаётся",
       type: LINGER_ZONE_TYPE,
-      system: { roundsTotal: rounds, turnsPassed: 0, driftMeters, facingDeg: 0, damageData, hitLog: {} }
-    }]
+      system: { roundsTotal: Math.max(1, rounds || 1), turnsPassed: 0, driftMeters, facingDeg: 0, damageData, hitLog: {},
+        endless: !!endless, driftFormula: driftFormula || "", mode: mode || "", radiusMeters: Number(radiusMeters) || 0 }
+    }, ...(extraBehaviors || [])]
   });
   if (!region) return null;
 
   // «Вперёд» для будущего дрейфа = направление стрелок → место первого
   // размещения, зафиксированное один раз (позиция региона уже известна,
   // в отличие от момента создания behaviors выше).
-  if (driftMeters > 0 && damageData.attackerUuid) {
+  if ((driftMeters > 0 || driftFormula) && damageData.attackerUuid) {
     const attackerActor = await fromUuid(damageData.attackerUuid);
     // Именно placeable (второй аргумент false): у TokenDocument нет .center.
     const attackerToken = attackerActor?.getActiveTokens?.(false)?.[0];
@@ -229,17 +473,25 @@ export async function processShooterTurnStart(combatant) {
   const combatScene = combatant.combat?.scene ?? canvas?.scene;
   for (const scene of combatScene ? [combatScene] : []) {
     const toDelete = [];
-    for (const region of scene.regions) {
+    for (const region of [...scene.regions]) {
       const behavior = region.behaviors.find(b => b.type === LINGER_ZONE_TYPE && !b.disabled);
       if (!behavior || behavior.system.damageData?.attackerUuid !== attackerUuid) continue;
 
-      const turnsPassed = (behavior.system.turnsPassed ?? 0) + 1;
-      if (turnsPassed >= (behavior.system.roundsTotal ?? 1)) {
+      const sys = behavior.system;
+      const turnsPassed = (sys.turnsPassed ?? 0) + 1;
+      if (!sys.endless && turnsPassed >= (sys.roundsTotal ?? 1)) {
         toDelete.push(region.id);
         continue;
       }
       await behavior.update({ "system.turnsPassed": turnsPassed });
-      if (behavior.system.driftMeters > 0) await behavior.system._drift();
+      // Вихревая: свой шаг (d8 и d10 — направление и метры, совпали — конец).
+      if (sys.mode === LINGER_MODES.vortex) {
+        if (await sys._vortexTurn()) toDelete.push(region.id);
+        continue;
+      }
+      if (sys.driftMeters > 0 || sys.driftFormula) await sys._drift();
+      // Наниты растут после смещения.
+      if (sys.mode === LINGER_MODES.nanite) await sys._naniteGrow();
     }
     if (toDelete.length) await scene.deleteEmbeddedDocuments("Region", toDelete);
   }

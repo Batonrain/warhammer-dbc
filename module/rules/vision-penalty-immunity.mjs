@@ -32,6 +32,9 @@ export function lightPenaltyImmunityReason(actor, installedMods = [], { aiming =
   const items = [...(actor?.items ?? [])];
   const darkSight = items.find(i => itemIs(i, "trait", "trait.darkSight", "Dark Sight"));
   if (darkSight) return "Ночное Зрение";
+  // Второе Зрение (стр. 289, пачка Ж): пока сила поддерживается — «видят в темноте как на свету».
+  const secondSight = items.find(i => i?.type === "psychicPower" && i.system?.isSustained && /second sight|второе зрение/i.test(String(i.name ?? "")));
+  if (secondSight) return "Второе Зрение";
   const visor = items.find(i => itemIs(i, "gear", null, "Preysense Visor") && i.system?.equipped && !visionAidBlocked(i));
   if (visor) return shortName(visor);
   if (aimed(aiming)) {

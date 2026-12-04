@@ -12,7 +12,10 @@
 //  пять структурных типов уже были вынесены, этот — самый крупный и последний).
 // ════════════════════════════════════════════════════════════════════════════
 
+import { carriageItemIds } from "./launcher-mods.mjs";
 import { cycleFreeCost } from "./psy-cycle.mjs";
+import { geneseedWoundsMods } from "./legion-geneseed.mjs";
+import { infamyXpSpent } from "./infamy-purchase.mjs";
 import { IMPROVEMENT_BONUS, IMPROVEMENTS, SKILL_RANKS } from "../constants/characteristics.mjs";
 import { AP_LOCATIONS } from "../constants/effect-keys.mjs";
 import { naturalMachineOverlap } from "./natural-machine-armour.mjs";
@@ -32,13 +35,20 @@ import { implantMech, ironModForQuality } from "../constants/implant-mechanics.m
 import { readEnvForScene } from "../constants/scene-nexus.mjs";
 import { computePathPassives } from "../constants/aeldari-paths.mjs";
 import { manifestProfile } from "../constants/possession.mjs";
-import { vitalCharMods, vitalEffectiveStage, VITAL_TIME_FIELD } from "../constants/vitals.mjs";
+import { vitalCharMods, vitalEffectiveStage, vitalStageTime, VITAL_TIME_FIELD } from "../constants/vitals.mjs";
+import { fatigueLockTotal } from "./fatigue-locks.mjs";
+
+/** Потолок Характеристики (кроме Inf), core-12-m п.2. */
+export const CHAR_CAP = 100;
 import { raceMatches } from "./race.mjs";
+import { thresholdTable } from "./corruption-thresholds.mjs";
+import { hasMechanicusImplants } from "./archmagos-talents.mjs";
 import { subraceEntries } from "../apps/race-library.mjs";
 import { isFeatureEnabled } from "../constants/features.mjs";
 import { HOMEWORLD_BY_KEY } from "../constants/homeworlds.mjs";
 import { readAllMirrors } from "./condition-mirrors.mjs";
 import { zeroedKeys, ZERO_EFFECTS, charLossTotals } from "./char-loss.mjs";
+import { placeboNow } from "./medic-chemistry.mjs";
 import { derivedLimbLossConditions } from "./limb-loss.mjs";
 import { PA_TABLES } from "../constants/power-armour-lore.mjs";
 import { sanityMax, madnessLevels, sarcophagusCharDelta, DREADNOUGHT_PILOT_FLAG,
@@ -69,7 +79,17 @@ import { woundSustainSplit } from "./wound-in-reality.mjs";
 import { applyAlacritySkills } from "./wild-psyker-talents.mjs";
 import { mirrorSoulCost } from "./archmagus-talents.mjs";
 import { brotherhoodSustainCost } from "./kenetai-talents.mjs";
+import { creatureSustainExtra } from "./psy-creatures.mjs";
 import { quadrupedMultiplier } from "./quadruped.mjs";
+import { diseaseStageBonuses, diseaseStageCaps } from "./disease-escalation.mjs";
+import { zombieHalfChars, zombieNoSkills, halfUp } from "./plague-zombie.mjs";
+import { isItemActive } from "../apps/effects.mjs";
+import { daemonHeldCharBonus, daemonHeldFear } from "./daemon-weapon-props.mjs";
+import { bonelessUnnaturalSCut } from "./boneless.mjs";
+import { cogitorCarryMultiplier } from "./cogitor-accel.mjs";
+import { THIRST_UNNATURAL_FLAG, THIRST_CHARS, thirstUnnaturalBonus, battleFormCharBonus } from "./vampire-thirst.mjs";
+import { symbiosisXpSpent } from "./twin-spirit.mjs";
+import { isCagedDaemon } from "./warpsmith.mjs";
 
 /**
  * Именованный вклад предметов-носителей Механики (Архетип/Раса/Субраса/
@@ -101,35 +121,32 @@ function characteristicMechContrib(actor, charKey) {
 
 // Пороги Мутации (корбук, VII. БЕСЧЕСТИЕ И ПОРЧА, стр. 440-441): при
 // достижении каждого порога персонаж бросает по таблице Мутаций/Даров.
-// Пороги зависят от расы — у Людей 5 порогов, у Астартес только 4 (пятого
-// нет, они мутируют раньше и резче). «Механикум» (люди с Имплантами
-// Механикум) в книге — свой промежуточный вариант, но в системе нет
-// надёжного способа отличить их от обычных Людей (не расовый признак, а
-// произвольный набор имплантов) — считаются по человеческой таблице, это
-// заведомое упрощение (wdbc-2l2x). Лоялисты-Астартес игнорируют первые 2
-// порога и начинают тестировать только с Cor 60 — учтено через
-// system.alignment==="loyalist".
-const MUTATION_THRESHOLDS_HUMAN    = [10, 20, 40, 60, 80];
-const MUTATION_THRESHOLDS_ASTARTES = [10, 30, 60, 90];
+// Таблицы — rules/corruption-thresholds.mjs: Люди 10/20/40/60/80, Механикум
+// (с Имплантами Механикум — opts.mechanicus, rules/archmagos-talents.mjs::
+// hasMechanicusImplants, core-10 п.5) 10/30/50/70/90, Астартес 10/30/60/90.
+// Лоялисты-Астартес игнорируют первые 2 порога и начинают тестировать только
+// с Cor 60 — учтено через system.alignment==="loyalist".
 
 /**
  * Ближайший непройденный Порог Мутации, или null, если все уже пройдены (Cor 100 — не мутация, а Возвышение/Отродье).
  * opts.asAstartes — возможность mutations.asAstartes актора (Крепкий как Камень
  * Сквата, rules/squat-traits.mjs); спрашивает вызывающий: здесь только system.
  */
-export function nextMutationThreshold(system, { asAstartes: byCapability = false } = {}) {
-  const cor = Number(system?.corruption?.value) || 0;
-  // Затупленный «получает мутации как Космодесантник, а не человек» — флаг
-  // субрасы mutationsAsAstartes; Зверолюд — Черта «Пасынки Богов»
-  // (mutations.asAstartes). Поблажка лоялисту ниже — только настоящим
-  // Астартес: она про их геносемя, не про таблицу.
+/**
+ * Таблица порогов мутации этого персонажа — одна функция для панели ПОРЧА,
+ * Тёмного Апостола и карточек порогов (combat/corruption-thresholds.mjs).
+ * Лоялисты-Астартес — только пороги от Cor 60.
+ */
+export function mutationThresholdTable(system, { asAstartes: byCapability = false, mechanicus = false } = {}) {
   const astartes = raceMatches(system, "astartes");
   const asAstartes = astartes || byCapability || !!subraceEntries()[system?.subrace || ""]?.mutationsAsAstartes;
-  let table = asAstartes ? MUTATION_THRESHOLDS_ASTARTES : MUTATION_THRESHOLDS_HUMAN;
-  if (astartes && system?.alignment === "loyalist") {
-    table = table.filter(t => t >= 60);
-  }
-  return table.find(t => t > cor) ?? null;
+  const table = thresholdTable({ astartes: asAstartes, mechanicus });
+  return astartes && system?.alignment === "loyalist" ? table.filter(t => t >= 60) : table;
+}
+
+export function nextMutationThreshold(system, { asAstartes: byCapability = false, mechanicus = false } = {}) {
+  const cor = Number(system?.corruption?.value) || 0;
+  return mutationThresholdTable(system, { asAstartes: byCapability, mechanicus }).find(t => t > cor) ?? null;
 }
 
 /**
@@ -224,6 +241,8 @@ export function prepareCharacterDerived(actor, system) {
     //    "add" +12, который так же складывался с надетой бронёй (wdbc-dg6).
     const armorFloorLoc = { head: 0, body: 0, leftArm: 0, rightArm: 0, leftLeg: 0, rightLeg: 0 };
     let traitFearRating = 0;
+    // Вопль (демоническое оружие, стр. 430): «рейтинг Страха 1 (или +1 к текущему)» — после всех источников.
+    let daemonScream = 0;
     let traitSizeMod = 0;
     // Размер, который НЕ идёт в SPD (wdbc-w8ws, Absurdly Fat/Абсурдно Толстый:
     // «Размер +1, при этом не влияя на SPD») — отдельный аккумулятор от
@@ -255,6 +274,11 @@ export function prepareCharacterDerived(actor, system) {
       // Модификация брони даёт бонусы, если установлена на надетую броню
       const isActiveArmorMod = t === "armorMod" && item.system.installedOn &&
         actor.items.get(item.system.installedOn)?.system?.equipped;
+      // Демоническое оружие в руке (стр. 429–433, 8-core п.3): Unnatural A/F и Страх от свойств демона.
+      if (t === "weapon") {
+        for (const [k, v] of Object.entries(daemonHeldCharBonus(item))) traitCharBonus[k] = (traitCharBonus[k] || 0) + v;
+        daemonScream += daemonHeldFear(item);
+      }
       // Предмет-Родной мир несёт модификаторы Характеристик своего мира.
       if (t !== "trait" && t !== "implant" && t !== "talent" && t !== "homeworld"
           && !isActivePower && !isActiveArmorMod) continue;
@@ -458,6 +482,24 @@ export function prepareCharacterDerived(actor, system) {
 
     system.traitCharBonus      = traitCharBonus;
     system.traitCharValueBonus = traitCharValueBonus;
+    // Бескостный в аморфной форме: Unnatural S −2 (стр. 442, 597-r5, rules/boneless.mjs).
+    // Unnatural S Черты из пака приходит ActiveEffect-ом (s.bonusFx, migratedEffect), а не в
+    // traitCharBonus — урезаем от суммы обоих (возврат QA 30.11: из пака S.b не падал).
+    traitCharBonus.s = (traitCharBonus.s || 0) - bonelessUnnaturalSCut(actor.items,
+      (traitCharBonus.s || 0) + (Number(chars?.s?.bonusFx) || 0));
+    // Вампир: Unnatural S/T/A за Жажду, пока не истёк срок (rules/vampire-thirst.mjs, 595-r7).
+    {
+      const tf = actor.flags?.["warhammer-dbc"]?.[THIRST_UNNATURAL_FLAG];
+      if (tf) {
+        const now = Number(globalThis.game?.time?.worldTime) || 0;
+        for (const c of THIRST_CHARS) {
+          const n = thirstUnnaturalBonus(tf, c, now);
+          const key = c === "a" ? "ag" : c;
+          if (n) traitCharBonus[key] = (traitCharBonus[key] || 0) + n;
+        }
+      }
+    }
+    if (daemonScream) traitFearRating = traitFearRating > 0 ? traitFearRating + daemonScream : daemonScream;
     system.fearRating     = traitFearRating;
     // Боевое Построение, раздача соратникам (стр. 62): +1 по отметке на листе.
     traitInitMod += sharedFormationInitBonus(actor);
@@ -526,7 +568,8 @@ export function prepareCharacterDerived(actor, system) {
     // Урон в Характеристики по книге (wdbc-x1nz.2.83, rules/char-loss.mjs) —
     // отдельно от ручного «Мод.»: вычитается и не опускает Итог ниже 0.
     // Плюс порции со своим темпом (руна Сигиллита, пытки, перманентный — task 1-8).
-    const charLoss = charLossTotals(system);
+    // Плацебо (Талант Медика): иммунитет к урону в Характеристики, пока действует (снятие — combat/medic-chemistry.mjs::placeboSweep).
+    const charLoss = placeboNow(actor) ? {} : charLossTotals(system);
     // Авто-дебафф от потребностей (Голод/Жажда) — отдельно от ручного charDamage.
     // Эффективная стадия каждого Виталa — max(сохранённая, естественная по
     // прошедшему worldTime) (wdbc-jnqj). Порог Голода — ½T.b суток, но
@@ -540,13 +583,18 @@ export function prepareCharacterDerived(actor, system) {
       const tTotal = (t.base || 0) + (t.advance || 0) + (IMPROVEMENT_BONUS[t.improvement] || 0)
                    + (armorCharBonus.t || 0) + (traitCharValueBonus.t || 0) + (t.totalFx || 0)
                    + (charDamage.t || 0) - (charLoss.t || 0);
-      const tb = Math.floor(tTotal / 10) + (t.supernatural || 0) + (t.bonusFx || 0)
+      // T выше 100 тоже упирается в потолок (core-12-m п.2): Бонус — от 100.
+      const tb = Math.floor(Math.min(CHAR_CAP, tTotal) / 10) + (t.supernatural || 0) + (t.bonusFx || 0)
                + (traitCharBonus.t || 0) + (pathPassives.charBonus.t || 0);
       const worldTime  = game.time?.worldTime ?? 0;
       const vitalCtx    = { tb, isAstartes: raceMatches(system, "astartes"), sleepGraceDays: sleepGraceDays(actor) };
       const eff = {};
-      for (const key of Object.keys(VITAL_TIME_FIELD))
-        eff[key] = vitalEffectiveStage(key, system.vitals[key], system.vitals[VITAL_TIME_FIELD[key]], worldTime, vitalCtx);
+      // Настройка мира «Потребности по Календарю» выключена (К-11.1, Сергей):
+      // стадия не растёт от прошедшего времени — только то, что выставлено руками.
+      for (const key of Object.keys(VITAL_TIME_FIELD)) {
+        const last = system.vitals[VITAL_TIME_FIELD[key]];
+        eff[key] = vitalEffectiveStage(key, system.vitals[key], last, vitalStageTime(last, worldTime), vitalCtx);
+      }
       // Саркофаг Дредноута (стр. 57, wdbc-drn): не нуждается в еде и воде
       // (Голод/Жажда), но Сон капабилити не упоминает — тот дебафф остаётся.
       if (hasRuleFlag(actor, "sarcophagus.noFoodWaterAir")) { eff.hunger = 0; eff.thirst = 0; }
@@ -561,6 +609,12 @@ export function prepareCharacterDerived(actor, system) {
     const orderRejection = hasRuleFlag(actor, ORDER_REJECTS_BIONICS)
       ? bionicsRejection(rejectedImplants(actor.items).length) : bionicsRejection(0);
     system.orderRejection = orderRejection;
+    // Стадии болезни (Трескающиеся Кости, 1–2 провала): «+2 T.b» — к бонусу, как Unnatural.
+    const stageBonus = diseaseStageBonuses(actor.items, isItemActive);
+    // Трескающиеся Кости, 5–6 провалов: «его S, T и A снижаются до 7».
+    const stageCaps = diseaseStageCaps(actor.items, isItemActive).chars;
+    // Чумной Зомби: «все его Характеристики уменьшаются вдвое (окр. ▲)».
+    const zombieHalf = zombieHalfChars(actor);
     for (const [key, char] of Object.entries(chars)) {
       const impBonus  = IMPROVEMENT_BONUS[char.improvement] || 0;
       const drugMod   = drugCharMods[key]   || 0;
@@ -570,6 +624,7 @@ export function prepareCharacterDerived(actor, system) {
       const valueMod  = traitCharValueBonus[key] || 0; // импланты/черты — к значению
       const dmgMod    = charDamage[key]     || 0; // ручной Мод. к Итогу (знаковый: + прибавляет, − вычитает)
       const vitalMod  = vitalMods[key]      || 0; // Голод/Жажда — авто-дебафф
+      const formMod   = battleFormCharBonus(actor, key); // Вампир, боевая форма Стадии 3: +10 к выбранной
       const rageMod   = rageCharBonus(actor, key); // Ярость: +10 WS/S/W (rules/rage.mjs)
       char.drugMod    = drugMod;
       char.charDamage = dmgMod;
@@ -582,7 +637,7 @@ export function prepareCharacterDerived(actor, system) {
       char.charLoss   = lossMod;
       const orderMod  = key === "t" ? orderRejection.t : 0;
       char.total   = (char.base || 0) + (char.advance || 0) + impBonus + drugMod + armorMod + valueMod
-                   + (char.totalFx || 0) + dmgMod - vitalMod + orderMod + rageMod;
+                   + (char.totalFx || 0) + dmgMod - vitalMod + orderMod + rageMod + formMod;
       // «Характеристика не может опускаться ниже 0» — пол только для урона:
       // остальные слагаемые ведут себя как раньше.
       const beforeLoss = char.total;
@@ -592,6 +647,17 @@ export function prepareCharacterDerived(actor, system) {
       // она прибавляется к Бонусу отдельным слагаемым, а не к значению.
       const cappedByArmor = key === "ag" && agilityCap !== null && char.total > agilityCap;
       if (cappedByArmor) char.total = Math.min(char.total, agilityCap);
+      // Потолок 100 (core-12-m п.2, вопрос 31 — Сергей: «а»; книга,
+      // «Характеристики»): «За исключением Inf, Характеристики не могут
+      // превышать 100, независимо ни от каких бонусов, но «излишки» могут
+      // сохраняться как буфер против урона в эту Характеристику». Урон
+      // (charLoss) уже вычтен выше — поэтому он сначала съедает излишек, и
+      // Характеристика остаётся 100, пока буфер не кончится. Бонус — от 100.
+      char.overflow = 0;
+      if (key !== "inf" && char.total > CHAR_CAP) {
+        char.overflow = char.total - CHAR_CAP;
+        char.total = CHAR_CAP;
+      }
 
       // Разборка Итого для всплывашки на листе (вкладка ПРОДВИЖЕНИЕ): откуда
       // взялось число — по тем же слагаемым, что и формула выше. «Механика
@@ -611,14 +677,23 @@ export function prepareCharacterDerived(actor, system) {
       if (orderMod) breakdown.push({ label: `Отвращение к Порядку: бионика/кибернетика ×${orderRejection.count}`, value: orderMod });
       if (rageMod) breakdown.push({ label: "Ярость", value: rageMod });
       if (cappedByArmor) breakdown.push({ label: "Потолок Ловкости (броня)", value: null, cap: agilityCap });
+      if (char.overflow) breakdown.push({ label: `Потолок 100 (буфер против урона: ${char.overflow})`, value: null, cap: CHAR_CAP });
       char.totalBreakdown = breakdown;
 
       // bonusFx — надбавка от эффектов (Конструктор, миграция легаси). Хранимое
       // поле, эффекты целятся в него в фазе "initial", то есть попадают сюда до
       // расчёта: иначе число меняло бы лист, но не доходило бы до брони, навыков
       // и перемещений, которые считаются ниже по этому же проходу.
+      if (zombieHalf) {
+        char.total = halfUp(char.total);
+        char.totalBreakdown = [...(char.totalBreakdown ?? []), { label: "Чумной Зомби: вдвое (▲)", value: char.total }];
+      }
+      if (stageCaps[key] != null && char.total > stageCaps[key]) {
+        char.total = stageCaps[key];
+        char.totalBreakdown = [...(char.totalBreakdown ?? []), { label: "Болезнь: не выше", value: stageCaps[key] }];
+      }
       char.bonus   = Math.floor(char.total / 10) + (char.supernatural || 0) + (char.bonusFx || 0)
-                   + traitMod + pathMod;
+                   + traitMod + pathMod + (stageBonus[key] || 0);
       if (parasiteChars && fuseParasiteCharacteristic(key, char, parasiteChars[key])) {
         char.totalBreakdown = [{ label: "Паразит (слияние)", value: char.total }];
       }
@@ -637,7 +712,8 @@ export function prepareCharacterDerived(actor, system) {
       system.corruption.limit = 100 + (pathPassives.corLimit || 0);
       // Ближайший Порог Мутации — для панели ПОРЧА (wdbc-2l2x), не хранимое
       // поле, пересчитывается каждый раз, как limit чуть выше.
-      const nextThr = nextMutationThreshold(system, { asAstartes: hasRuleFlag(actor, MUTATIONS_AS_ASTARTES) });
+      const nextThr = nextMutationThreshold(system, { asAstartes: hasRuleFlag(actor, MUTATIONS_AS_ASTARTES),
+        mechanicus: hasMechanicusImplants(actor) });
       system.corruption.nextThreshold = nextThr;
       system.corruption.thresholdRemaining = nextThr !== null ? Math.max(0, nextThr - (system.corruption.value || 0)) : null;
     }
@@ -664,7 +740,10 @@ export function prepareCharacterDerived(actor, system) {
     // (sheets/tabs/conditions.mjs) и тег СОСТОЯНИЙ ниже.
     if (system.fatigue) {
       system.fatigue.gangrene  = system.conditions?.gangrene ? 1 : 0;
-      system.fatigue.effective = Math.max(0, Number(system.fatigue.value) || 0) + system.fatigue.gangrene;
+      // Замки Усталости (core-11, rules/fatigue-locks.mjs) — жажда, голод, сон,
+      // жара, холод, болезни; Гангрена — один из них.
+      system.fatigue.locked    = fatigueLockTotal(actor);
+      system.fatigue.effective = Math.max(0, Number(system.fatigue.value) || 0) + system.fatigue.locked;
     }
 
     // Тег «Усталость» в СОСТОЯНИЯХ — не отдельное поле, а зеркало настоящего
@@ -716,6 +795,8 @@ export function prepareCharacterDerived(actor, system) {
         for (const cond of ZERO_EFFECTS[key].conditions ?? []) system.conditions[cond] = true;
       }
     }
+    // Железная Клеть (596-r8): парализованный в Клети демон Беспомощен — как Парализованный от Ловкости 0.
+    if (system.conditions && isCagedDaemon(actor)) system.conditions.helpless = true;
     if (system.conditions?.coma) system.conditions.unconscious = true;
     if (system.conditions?.unconscious) system.conditions.helpless = true;
 
@@ -847,7 +928,9 @@ export function prepareCharacterDerived(actor, system) {
         // Отвращение к Порядку (Зверолюд): −2 Раны за каждую бионику/кибернетику (выше).
         ...(system.orderRejection?.wounds ? [{ label: "Отвращение к Порядку", value: system.orderRejection.wounds }] : []),
         // Фреймы Механикум (rules/frames.mjs): Лексмеханик −3, Максимус +10.
-        ...frameWoundsMods(actor)
+        ...frameWoundsMods(actor),
+        // Геносемя Легиона (rules/legion-geneseed.mjs): Бископея Имперских Кулаков +5.
+        ...geneseedWoundsMods(actor)
       ];
       system.wounds.maxMods = woundsMods;
       system.wounds.effectiveMax = woundsMods.length
@@ -877,6 +960,11 @@ export function prepareCharacterDerived(actor, system) {
         if (!extra || !ch) continue;
         const before = ch.total;
         ch.total = before + extra;
+        // Потолок 100 (core-12-m п.2) и для этой добавки: излишек — в буфер.
+        if (ch.total > CHAR_CAP) {
+          ch.overflow = (Number(ch.overflow) || 0) + ch.total - CHAR_CAP;
+          ch.total = CHAR_CAP;
+        }
         ch.bonus += Math.floor(ch.total / 10) - Math.floor(before / 10);
         ch.totalBreakdown.push({ label: "Раненный Зверь", value: extra });
         beastApplied = true;
@@ -949,6 +1037,10 @@ export function prepareCharacterDerived(actor, system) {
     // shieldPrimitiveLoc: тот же победивший щит имеет свойство Primitive.
     const shieldPrimitiveLoc = Object.fromEntries(Object.keys(AP_LOCATIONS).map(k =>
       [k, !!(shieldSourceLoc[k] && shieldCoverage[k]?.primitive)]));
+    // Взрывное Экранирование (мод щита И-10, core стр. 226): против шаблона взрыва AP щита вдвое — сколько AP
+    // это добавляет локации сверх обычного лучшего (combat/damage.mjs, только при Blast и щите в арке).
+    const shieldBlastExtra = Object.fromEntries(Object.keys(AP_LOCATIONS).map(k =>
+      [k, Math.max(0, Math.max(bestNoShield(k), shieldCoverage[k]?.blastAp || 0) - best(k))]));
     // Складываемая надбавка AP от эффектов (естественная броня Черт, броня
     // имплантов, что угодно ещё). Хранимое поле схемы — эффекты целятся в него
     // в фазе "initial", то есть ДО этого расчёта, тем же приёмом, что и
@@ -1023,15 +1115,18 @@ export function prepareCharacterDerived(actor, system) {
       // Оружия», разд. «Щит») — читает module/combat/damage.mjs.
       noShield:         Object.fromEntries(Object.keys(AP_LOCATIONS).map(k => [k, armorAPNoShield[k] + tb])),
       shieldSourceLoc,
-      shieldPrimitiveLoc
+      shieldPrimitiveLoc,
+      shieldBlastExtra
     };
 
     // ── Навыки ────────────────────────────────────────────────────────────
     const skills = system.skills || {};
+    const zombieSkillsLost = zombieNoSkills(actor);
     for (const [key, sk] of Object.entries(skills)) {
       const def     = SKILLS_DEF[key];
       const charVal = def ? (chars[def.char]?.total ?? 0) : 0;
-      let rankBonus = SKILL_RANKS[sk.rank]?.bonus ?? -20;
+      // Чумной Зомби «теряет все Навыки» — все как неизученные.
+      let rankBonus = zombieSkillsLost ? -20 : (SKILL_RANKS[sk.rank]?.bonus ?? -20);
       if (rankBonus < 0 && skillPenaltyHalved.has(key)) rankBonus = Math.ceil(rankBonus / 2);
       // Постоянный модификатор с листа (wdbc-q4wb) — после ополовинивания
       // штрафа нетренированного: половинится именно штраф ранга (Талант
@@ -1060,7 +1155,7 @@ export function prepareCharacterDerived(actor, system) {
         // иначе берётся характеристика группы по умолчанию.
         const entryChar = entry.char || def?.char;
         const charVal   = entryChar ? (chars[entryChar]?.total ?? 0) : 0;
-        let gRankBonus  = SKILL_RANKS[entry.rank]?.bonus ?? -20;
+        let gRankBonus  = zombieSkillsLost ? -20 : (SKILL_RANKS[entry.rank]?.bonus ?? -20);
         if (gRankBonus < 0 && skillPenaltyHalved.has(groupKey)) gRankBonus = Math.ceil(gRankBonus / 2);
         if (loreFloor && gRankBonus < 0) gRankBonus = 0;
         // Постоянный модификатор специализации (wdbc-q4wb) — то же поле, что
@@ -1095,8 +1190,12 @@ export function prepareCharacterDerived(actor, system) {
     // Вес брони, которая «несёт себя сама», — отдельно: для полёта с Limited
     // Lift она его не гасит (rules/limited-lift.mjs).
     let selfCarriedArmourWeight = 0;
+    // Лафет (мод И-12, core стр. 171): оружие на лафете и сам лафет «перемещают, используя вес Толкания вместо
+    // Ношения» — в Нагрузку не идут; предел Толкания — за столом.
+    const carriageIds = carriageItemIds(actor);
     for (const item of actor.items) {
       const s = item.system;
+      if (carriageIds.has(item.id)) continue;
       // Хранится не при себе (wdbc-6rj, stored): склад/кузов/каюта — вне
       // Нагрузки целиком, не только «несёт себя сама» ниже. «Используется»/
       // «Носится» (equipped=true/false без stored) по-прежнему весят —
@@ -1128,7 +1227,16 @@ export function prepareCharacterDerived(actor, system) {
     const rawGravity = envScene ? Number(readEnvForScene(envScene).gravity) : 1;
     const gravity  = Number.isFinite(rawGravity) ? rawGravity : 1;
     system.encumbrance.gravity          = gravity;
-    system.encumbrance.effectiveCurrent = Math.round(totalWeight * gravity * 100) / 100;
+    // Масса тела (core-11 п.1.4, стр. 484): при высокой G «персонаж считается
+    // носящим дополнительный вес, равный его собственному весу ×(G–1)», при
+    // низкой — «отнимает свой собственный вес ×(1–G) от веса носимого
+    // снаряжения». Одна формула вес×(G−1) на оба случая, итог не ниже 0. Вес
+    // тела — system.bio.weight (вкладка Внешность); пусто — 0, как раньше:
+    // книга числа по умолчанию не даёт. В невесомости ограничений нет вовсе.
+    const bodyWeight = Math.max(0, Number(system.bio?.weight) || 0);
+    const bodyLoad = gravity > 0 ? bodyWeight * (gravity - 1) : 0;
+    system.encumbrance.bodyLoad         = Math.round(bodyLoad * 100) / 100;
+    system.encumbrance.effectiveCurrent = Math.max(0, Math.round((totalWeight * gravity + bodyLoad) * 100) / 100);
 
     const sb = chars.s?.bonus ?? 0;
     // Феодальный мир, «Житие тяжкое»: +1 к S.b именно для грузоподъёмности.
@@ -1147,11 +1255,12 @@ export function prepareCharacterDerived(actor, system) {
     // .carry/.lift/.push/.max, которые сами производные и берут "final").
     const ib = system.encumbrance.indexBonus || {};
     const baseIdx = sb + tb + hwCarry + (ib.all || 0);
+    const cogMult = cogitorCarryMultiplier(actor); // Когитор, Стадия 2: ношение, подъём и толкание ×2
     // Четвероногий (X): «удваивает… вес Ношения» (rules/quadruped.mjs); Подъём и
     // Толкание книга не упоминает — не трогаются.
-    system.encumbrance.carry = carryRow(baseIdx + (ib.carry || 0)).carry * quadrupedMultiplier(actor);
-    system.encumbrance.lift  = carryRow(baseIdx + (ib.lift  || 0)).lift;
-    system.encumbrance.push  = carryRow(baseIdx + (ib.push  || 0)).push;
+    system.encumbrance.carry = carryRow(baseIdx + (ib.carry || 0)).carry * quadrupedMultiplier(actor) * cogMult;
+    system.encumbrance.lift  = carryRow(baseIdx + (ib.lift  || 0)).lift * cogMult;
+    system.encumbrance.push  = carryRow(baseIdx + (ib.push  || 0)).push * cogMult;
     system.encumbrance.max = system.encumbrance.carry;
     system.homeworldCarryBonus = hwCarry;
     // Limited Lift / Ограниченная Подъёмная Сила (Гарпия): своё Ношение для
@@ -1186,6 +1295,8 @@ export function prepareCharacterDerived(actor, system) {
     for (const char of Object.values(chars)) {
       autoCharCost += (char.cost || 0);
     }
+    // Бесчестие, купленное за опыт (core-10 п.2): 100 xp за 1 Inf.
+    autoCharCost += infamyXpSpent(actor);
     system.experience.spentChar = autoCharCost;
 
     let autoSkillCost = 0;
@@ -1236,10 +1347,13 @@ export function prepareCharacterDerived(actor, system) {
     if (sustainedCost > 0) sustainedCost = Math.max(0, sustainedCost - cycleFreeCost(actor));
     // Клинки Братства (Кенетаи): сила, разделённая с клинками союзников, держится как ещё одна сила.
     sustainedCost += brotherhoodSustainCost(actor);
+    // Лесные Духи: поддержание каждого сверх первого — отдельно (rules/psy-creatures.mjs).
+    sustainedCost += creatureSustainExtra(actor);
     system.experience.spentTalents = autoTalentCost;
     system.experience.spentPsy = autoPsyCost;
     system.experience.spentTech = autoTechCost;
-    system.experience.spentElite = autoEliteCost;
+    // Симбиоз Одержимого (596-r3): 250 xp за пункт — в тратах Элитного архетипа (rules/twin-spirit.mjs).
+    system.experience.spentElite = autoEliteCost + symbiosisXpSpent(system.possession?.symbiosis);
 
     const spentTotal =
       (system.experience.spentChar    || 0) +

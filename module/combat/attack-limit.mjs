@@ -27,6 +27,7 @@
 
 import { isEncounterActive, hasActionEconomy } from "./action-economy.mjs";
 import { determinationToFightExtraAttack } from "../rules/determination-to-fight.mjs";
+import { cogitorAccelAttackBonus } from "../rules/cogitor-accel.mjs";
 import { flyingKickAttackBonus } from "../rules/pugilist-talents.mjs";
 import { multipleArmsAttackBonus } from "../rules/hands.mjs";
 import { dendriteFocusAttackBonus } from "../rules/mechadendrites.mjs";
@@ -44,6 +45,7 @@ export function attackActionLimit(actor, { dendriteFocus = false } = {}) {
   return 1 + (determinationToFightExtraAttack(actor) ? 1 : 0)
     + (Number(actor?.system?.attackLimitBonus) || 0)
     + flyingKickAttackBonus(actor)
+    + cogitorAccelAttackBonus(actor)
     // Сосредоточение на мехадендритах — «считается имеющим Multiple Arms (X)»: заменяет, а не складывается.
     + Math.max(multipleArmsAttackBonus(actor), dendriteFocusAttackBonus(actor, { assumeFocus: dendriteFocus }));
 }

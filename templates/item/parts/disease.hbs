@@ -92,6 +92,75 @@
 
 <div class="item-section">
   <div class="item-section-title">ИЗЛЕЧЕНИЕ</div>
+  {{!-- Как лечится (core-11): поля по выбору; прогресс и срок ведёт игра --}}
+  <div class="weapon-row">
+    <label class="wr-label">Как лечится</label>
+    <select name="system.cureMode" class="wr-select disease-cure-mode">
+      <option value=""     {{#unless system.cureMode}}selected{{/unless}}>— вручную (решает ГМ) —</option>
+      <option value="bank" {{#if (eq system.cureMode "bank")}}selected{{/if}}>Расширенный тест Medicae</option>
+      <option value="days" {{#if (eq system.cureMode "days")}}selected{{/if}}>Проходит сама</option>
+      <option value="rest" {{#if (eq system.cureMode "rest")}}selected{{/if}}>Неделя отдыха и тест (Вздох Смерти)</option>
+      <option value="prayer" {{#if (eq system.cureMode "prayer")}}selected{{/if}}>Молитва верующего (Штамм Фидаэ)</option>
+    </select>
+  </div>
+  {{#if (eq system.cureMode "bank")}}
+  <div class="weapon-row">
+    <label class="wr-label">Мод. теста</label>
+    <input type="number" name="system.cureMod" value="{{system.cureMod}}" step="10" class="wr-input-xs"/>
+    <label class="wr-label" title="Сколько Успехов набрать расширенным тестом Medicae; 1 — одиночный тест">Банк Успехов</label>
+    <input type="number" name="system.cureBank" value="{{system.cureBank}}" min="0" class="wr-input-xs"/>
+    <label class="wr-label" title="Тест лечения не чаще, чем раз в столько часов">Не чаще, ч</label>
+    <input type="number" name="system.cureEveryHours" value="{{system.cureEveryHours}}" min="0" class="wr-input-xs"/>
+  </div>
+  <div class="weapon-row">
+    <label class="wr-label">Набрано Успехов</label>
+    <b>{{system.cureProgress}} / {{system.cureBank}}</b>
+    <span class="disease-cure-bar"><i style="width:{{diseaseCure.bankPct}}%"></i></span>
+  </div>
+  {{else if (eq system.cureMode "days")}}
+  <div class="weapon-row">
+    <label class="wr-label" title="Формула срока, бросается при заражении (напр. 1d10)">За, суток</label>
+    <input type="text" name="system.cureDays" value="{{system.cureDays}}" class="wr-input-xs" placeholder="1d10"/>
+    <label class="wr-label">Мод. теста Medicae</label>
+    <input type="number" name="system.cureMod" value="{{system.cureMod}}" step="10" class="wr-input-xs"/>
+  </div>
+  <div class="weapon-row">
+    <label class="wr-label">Пройдёт сама</label>
+    {{#if diseaseCure.daysLeft}}<b>через {{diseaseCure.daysLeft}} сут.</b>{{else}}<span class="wprop-hint">срок ещё не брошен</span>{{/if}}
+    <span class="wprop-hint">каждый Успех Medicae — на день раньше</span>
+  </div>
+  {{else if (eq system.cureMode "rest")}}
+  <div class="weapon-row">
+    <label class="wr-label" title="Суток непрерывного отдыха (режим Отдых или Постельный) до теста">Отдыха, суток</label>
+    <input type="number" name="system.cureRestDays" value="{{system.cureRestDays}}" min="0" class="wr-input-xs"/>
+    <label class="wr-label">Тест</label>
+    <select name="system.cureChar" class="wr-select-sm">
+      {{#each diseaseCharOptions as |c|}}
+      <option value="{{c.key}}" {{#if (eq @root.system.cureChar c.key)}}selected{{/if}}>{{c.label}}</option>
+      {{/each}}
+    </select>
+    <label class="wr-label">Мод. теста</label>
+    <input type="number" name="system.cureMod" value="{{system.cureMod}}" step="10" class="wr-input-xs"/>
+  </div>
+  <div class="weapon-row">
+    <label class="wr-label">Отдыхает</label>
+    {{#if diseaseCure.restStarted}}<b>{{diseaseCure.restDone}} из {{system.cureRestDays}} суток</b>{{else}}<span class="wprop-hint">ещё не начал</span>{{/if}}
+  </div>
+  {{else if (eq system.cureMode "prayer")}}
+  <div class="weapon-row">
+    <label class="wr-label">Мод. теста</label>
+    <input type="number" name="system.cureMod" value="{{system.cureMod}}" step="10" class="wr-input-xs"/>
+    <label class="wr-label" title="Сколько Успехов молитвы набрать; 1 — одиночный тест">Банк Успехов</label>
+    <input type="number" name="system.cureBank" value="{{system.cureBank}}" min="0" class="wr-input-xs"/>
+    <label class="wr-label" title="Тест лечения не чаще, чем раз в столько часов">Не чаще, ч</label>
+    <input type="number" name="system.cureEveryHours" value="{{system.cureEveryHours}}" min="0" class="wr-input-xs"/>
+  </div>
+  <div class="weapon-row">
+    <label class="wr-label">Набрано Успехов</label>
+    <b>{{system.cureProgress}} / {{system.cureBank}}</b>
+    <span class="disease-cure-bar"><i style="width:{{diseaseCure.bankPct}}%"></i></span>
+  </div>
+  {{/if}}
   <textarea name="system.cure" class="item-textarea" placeholder="Как лечится...">{{system.cure}}</textarea>
 </div>
 

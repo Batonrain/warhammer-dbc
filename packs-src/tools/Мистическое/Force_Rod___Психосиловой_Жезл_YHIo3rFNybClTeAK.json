@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/tool.svg",
   "system": {
     "description": "Психический инструмент, задерживающий сформированную психоэнергию.",
-    "notes": "Не смоделировано целиком: заключение силы в жезл при манифестации — специфика психической механики (wdbc-jw81), не testMod.",
+    "notes": "Жезл при себе (не «Хранится»). Кнопка «следующая манифестация — в жезл»: при успешном психотесте бросок и Феномены играются сразу, а сила не высвобождается — Успехи и эPR ложатся в жезл (карточка «Сила заключена»). «Разрядить» — полудействие, только зарядивший: сила срабатывает без теста с записанными Успехами и эPR. «Спустить заряд» — свободное, кто угодно, без вреда. Держит одну силу (Best — две разные); Poor — только эPR 5 и меньше. Good/Best — заключить поддерживаемую силу, «жезл = личный фокус зарядившего» и бой посохом в одной руке — за столом.",
     "quantity": 1,
     "weight": 1,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Инструменты», стр. 262)",
@@ -29,7 +29,46 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "forceRodItem": true,
+      "mechanics": [
+        {
+          "id": "forceRodGrp00001",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "forceRodArm00001",
+              "kind": "script",
+              "label": "Психосиловой Жезл: следующая манифестация — в жезл (вкл/выкл)",
+              "code": "return await armForceRod(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
+            },
+            {
+              "id": "forceRodFire0001",
+              "kind": "script",
+              "label": "Психосиловой Жезл: разрядить (полудействие)",
+              "code": "return await dischargeForceRod(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
+            },
+            {
+              "id": "forceRodVent0001",
+              "kind": "script",
+              "label": "Психосиловой Жезл: спустить заряд (свободное)",
+              "code": "return await ventForceRod(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

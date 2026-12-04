@@ -1,0 +1,50 @@
+{
+  "name": "Shieldbreaker (Exitus) / Щитобой (Экзитус)",
+  "type": "ammo",
+  "img": "systems/warhammer-dbc/assets/item-icons/ammo.svg",
+  "folder": "KnUk2d8QYuaqbcC2",
+  "system": {
+    "description": "Особый патрон Экзитуса. Игнорирует все силовые щиты-куполы и сквозные (но не дефлекторы), как технологические, так и чародейские. Если щит способен перегружаться, на него всё равно бросают, считая рейтинг перегрузки вдвое выше обычного.",
+    "notes": "",
+    "weaponTypes": [
+      "exotic"
+    ],
+    "ammoCategory": "bullets",
+    "rarity": 3,
+    "quantity": 0,
+    "weight": 0,
+    "availability": 3,
+    "attackMod": 0,
+    "damageMod": 0,
+    "damageTypeOverride": "",
+    "penetrationMod": 0,
+    "rangeMod": 0,
+    "rangeMultiplier": 1,
+    "special": "Купола и сквозные щиты не защищают; перегрузка ×2",
+    "properties": [],
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Exitus Pistol / Exitus Rifle», стр. 188)",
+    "ignoreNaturalArmourBio": false,
+    "weaponTag": "Exitus Rifle|Exitus Pistol",
+    "shieldbreaker": true
+  },
+  "_id": "ExtSbreaker7Qw2L",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0,
+    "0avJJRhWNcjVNZyk": 3
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782743041465,
+    "modifiedTime": 1782752979740,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!ExtSbreaker7Qw2L"
+}

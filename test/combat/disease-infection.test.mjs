@@ -258,7 +258,7 @@ describe("Ходячая Оспа: Очко Бесчестия/Судьбы по
 
   it("игрок отказался: заражён, Очко цело", async () => {
     const a = makeVictim([POX], { fate: 2 });
-    captured.dice = [90];
+    captured.dice = [90, 10];                         // 10 — тест W+0 Оспы сразу после заражения (стр. 471)
     captured.confirmAnswer = false;
     expect(await rollInfectionTest(a, a.items[0], { vector: skin })).toBe("infected");
     expect(a.items[0].system.active).toBe(true);
@@ -267,7 +267,7 @@ describe("Ходячая Оспа: Очко Бесчестия/Судьбы по
 
   it("Очков нет: вопроса нет, заражён", async () => {
     const a = makeVictim([POX], { fate: 0 });
-    captured.dice = [90];
+    captured.dice = [90, 10];
     expect(await rollInfectionTest(a, a.items[0], { vector: skin })).toBe("infected");
     expect(captured.dialog).toBeNull();
   });

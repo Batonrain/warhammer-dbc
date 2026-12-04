@@ -23,6 +23,7 @@ import {
 } from "../rules/parasite-trait.mjs";
 import { MAGGOT_PARASITE_CAPABILITY } from "../rules/maggot-parasite.mjs";
 import { captureNewHost } from "./maggot-parasite.mjs";
+import { establishControl, releaseControl } from "../rules/actor-control.mjs";
 
 const SCOPE = "warhammer-dbc";
 
@@ -109,6 +110,7 @@ export async function completeInfection(victimActor) {
   }
 
   await victimActor.setFlag(SCOPE, POSSESSED_BY_PARASITE_FLAG, parasiteActor.uuid);
+  await establishControl(victimActor, parasiteActor.uuid, { permanent: true, extra: { kind: "parasite" } });
   await _card(victimActor, "Заражение завершено", `
     <div class="roll-threshold">${esc(parasiteActor.name)} получил полный контроль над телом и разумом.</div>`);
 }
@@ -116,5 +118,6 @@ export async function completeInfection(victimActor) {
 /** Паразит добровольно покидает хоста (Полное действие) — характеристики хоста возвращаются сами (живой пересчёт в character.mjs). */
 export async function endParasiticPossession(victimActor) {
   await victimActor.unsetFlag(SCOPE, POSSESSED_BY_PARASITE_FLAG);
+  await releaseControl(victimActor, { kind: "parasite" });
   await _card(victimActor, "Паразит покинул хоста", `<div class="roll-threshold">Контроль снят, характеристики хоста вернулись.</div>`);
 }

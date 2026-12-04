@@ -33,12 +33,18 @@ import { occultShotShape, hasFocusedStorm, hasBladesOfBrotherhood, brotherhoodEp
 import { markOccultBladeUse } from "./kenetai-state.mjs";
 import { parseRangeMeters } from "../rules/psy-range.mjs";
 import { actorsDistance } from "./psyker-elite-common.mjs";
+import { vampirePsyGate, vampirePsyRating } from "../rules/vampire-thirst.mjs";
+import { resourcePoolValue } from "../rules/resource-pools.mjs";
+import { spendResource } from "../apps/resource-pools.mjs";
 
 const small = (html, color = "") => `<div class="roll-threshold" style="font-size:0.85em;${color ? `color:${color};` : ""}">${html}</div>`;
 
 /** Отказ манифестации (строка причины) или "". */
 export function eliteManifestGate(actor, item, opts, { mPR = 0 } = {}) {
-  void mPR;
+  if (!opts.reroll && !opts.enunciation) {
+    const v = vampirePsyGate(actor, { mPR, path: opts.path || "", thirst: resourcePoolValue(actor, "thirst") });
+    if (v) return v;
+  }
   // Тёмные Искусства (Чернокнижник): только Пути Силы и Обычный режим; Варп-Танцор —
   // без Пути и реакции двумя бросками (метка opts.warpDance для eliteManifestRoll).
   const g = darkArtsGate(actor, { path: opts.path || "", mode: opts.mode || "normal", action: item?.system?.action });
@@ -77,7 +83,25 @@ export async function eliteManifestEpr(actor, item, opts, ePR, lines) {
       lines.push(small(`Чародейский Посох: +${add} к психотесту${staffPhys ? ` (тип Физическое +${staffPhys}, не меньше полудействия)` : ""}${staffQ ? ` (${esc(staff.name)}, качество +${staffQ})` : ""} — в «Модификаторе».`));
     }
   }
+  // Вампир (Стадия 2+): Жажда, равная эPR.
+  if (!opts.reroll && vampirePsyRating(actor) && !opts.enunciation) {
+    const have = resourcePoolValue(actor, "thirst");
+    const cost = Math.min(have, e);
+    if (cost > 0) await spendResource(actor, "thirst", cost, { label: `«${item?.name ?? "психосила"}»` });
+    lines.push(small(`Жажда: −${cost} (эPR ${e}), осталось ${have - cost}.`, "#8a1c1c"));
+  }
   return e;
+}
+
+/** Вампир: Феномен заменяется на 2d10 E в торс (Warp Weapon — уходит в Жажду). true — Феномена нет. */
+export async function vampirePhenomenon(actor, lines, rolls) {
+  if (!vampirePsyRating(actor)) return false;
+  const roll = await new Roll("2d10").evaluate();
+  rolls.push(roll);
+  const { applyDamageToActor } = await import("./damage.mjs");
+  await applyDamageToActor(actor, { rawDamage: roll.total, penetration: 0, damageType: "energy", hitLocation: "Торс", warpSoak: true, weaponName: "Феномен Вампира" });
+  lines.push(small(`Вампир: вместо Феномена — <b>${roll.total}</b> E (2d10) в торс, Warp Weapon.`, "#8a1c1c"));
+  return true;
 }
 
 /** После броска психотеста: возможно, другой исход. */
@@ -152,6 +176,15 @@ export async function eliteManifestAfter(actor, item, opts, { success = false, e
     const { armSeekerBullet } = await import("./pitati.mjs");
     const ln = await armSeekerBullet(actor, opts.seekerBullet);
     if (ln) out.push(small(ln, "#335"));
+  }
+  // Рунный Выстрел (Питати): Феномены/Прорывы — Клин оружию; поддержание — до начала следующего Хода.
+  if (opts.runicWeave && !opts.reroll) {
+    const w = actor.items?.get?.(opts.runicWeave.weaponId);
+    if ((phenomena || perilTriggered) && w && !w.system?.jammed) {
+      await w.update({ "system.jammed": true });
+      out.push(small(`Рунный Выстрел: Феномен — <b>${esc(w.name)}</b> Заклинило.`, "#a33"));
+    }
+    if (success && item?.system?.sustainable) await item.setFlag?.("warhammer-dbc", "runicWeaveSustain", true);
   }
     // Оккультный Клинок: отметка «раз в Раунд» (свободное действие уже не списало ОД).
   if (opts.occultBlade && !opts.reroll) await markOccultBladeUse(actor, opts.occultBlade.weaponUuid);

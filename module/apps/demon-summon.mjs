@@ -19,7 +19,9 @@ import { summonedCount } from "../rules/demonic-dominion.mjs";
 import { currentScene } from "../constants/scene-nexus.mjs";
 import { veilStepsFor } from "../rules/veil-steps.mjs";
 import { destabilizeDurationSeconds } from "../rules/demon-destabilize.mjs";
+import { DOMINION_IMMUNE_FLAG, dominionImmunity } from "../rules/hell-bottle.mjs";
 import { startDestabilizeCountdown } from "../combat/demon-destabilize.mjs";
+import { destabilizeFormSpec } from "../rules/demon-destabilize.mjs";
 
 const BESTIARY_PACK = "warhammer-dbc.bestiary";
 const TRAITS_PACK = "warhammer-dbc.traits";
@@ -97,8 +99,11 @@ export async function findBestiaryActor(name) {
  * @returns {Promise<{ok:boolean, reason?:string, actorName?:string, actorUuid?:string}>}
  */
 export async function spawnDemonOnScene(name, ritualistUuid = "", { asMinion = false, veilThinner = false, startDestabilize = false,
-  budget = "", successes = 1 } = {}) {
-  const src = await findBestiaryActor(name);
+  budget = "", successes = 1, demonUuid = "", hostile = false, immuneSuccesses = 0 } = {}) {
+  // Ад в Бутылке: возвращается тот же демон (его лист остался в мире), а не новая копия.
+  const kept = demonUuid ? await fromUuid(demonUuid).catch(() => null) : null;
+  const keptDaemon = kept?.documentName === "Actor" && !kept.pack && (kept.type === "daemon" || kept.type === "demonPrince") ? kept : null;
+  const src = keptDaemon ?? await findBestiaryActor(name);
   if (!src) return { ok: false, reason: `Демон «${name}» не найден в Бестиарии — разместите токен вручную.` };
 
   const scene = currentScene();
@@ -126,24 +131,31 @@ export async function spawnDemonOnScene(name, ritualistUuid = "", { asMinion = f
       if (traitData) data.items = [...(data.items ?? []), traitData];
     }
   }
-  const actor = await Actor.create(data);
+  const actor = keptDaemon ?? await Actor.create(data);
   if (!actor) return { ok: false, reason: "Не удалось создать Актора демона." };
 
   // Призывающий нужен дважды: токен демона встаёт рядом с ним (ниже), а Завесу «здесь» тоже
   // меряют по нему — он стоит в ауре Раны в Реальности или нет.
   const ritualistActor = ritualistUuid ? await fromUuid(ritualistUuid).catch(() => null) : null;
 
+  if (immuneSuccesses > 0) {
+    await actor.setFlag("warhammer-dbc", DOMINION_IMMUNE_FLAG,
+      dominionImmunity(immuneSuccesses, { now: game.time?.worldTime ?? 0, combat: game.combat ?? null }));
+  }
+
   // wdbc-1rno, Рыцарь Бога: срок дестабилизации Истинной Формы — только
   // здесь, не у Оруженосца (см. докстринг выше). W.b/Inf.b — уже готовые
   // числа на только что созданном Акторе (бестиарные статблоки хранят
   // characteristics.*.bonus напрямую, не производным полем).
   if (startDestabilize) {
+    // Вселение в труп (startDestabilize: "vessel") — 1d5 Дней, Истинная Форма — 1d10 Раундов (стр. 394).
+    const form = destabilizeFormSpec(startDestabilize);
     const wb = Number(actor.system?.characteristics?.wp?.bonus) || 0;
     const infB = Number(actor.system?.characteristics?.inf?.bonus) || 0;
-    const roll = await new Roll("1d10").evaluate();
+    const roll = await new Roll(form.die).evaluate();
     const rollTotal = roll.total + 2 * wb - infB;
     // Завеса сцены + аура Раны в Реальности, накрывающая призывающего (Sahara 3-28, пачка I4).
-    const veil = veilStepsFor(ritualistActor, { scene }).total;
+    const veil = form.veilFor(veilStepsFor(ritualistActor, { scene }).total);
     const duration = destabilizeDurationSeconds(rollTotal, veil, { minRoll: 2 });
     // combat/veilTotal — для второго, РАУНДНОГО срока: при Завесе ниже
     // единицы книга меряет дестабилизацию Раундами, а они worldTime не
@@ -171,6 +183,7 @@ export async function spawnDemonOnScene(name, ritualistUuid = "", { asMinion = f
     const tokenDoc = await actor.getTokenDocument({ x: x + (i % 5) * grid, y: y + Math.floor(i / 5) * grid });
     const obj = tokenDoc.toObject();
     if (count > 1) obj.actorLink = false;
+    if (hostile) obj.disposition = globalThis.CONST?.TOKEN_DISPOSITIONS?.HOSTILE ?? -1;
     docs.push(obj);
   }
   await scene.createEmbeddedDocuments("Token", docs);
@@ -183,17 +196,18 @@ export async function spawnDemonOnScene(name, ritualistUuid = "", { asMinion = f
  * (нет активного ГМа — предупреждение игроку, без токена).
  */
 export async function defaultSpawnDemonFn(name, ritualistUuid, { asMinion = false, veilThinner = false, startDestabilize = false,
-  budget = "", successes = 1 } = {}) {
-  if (!name) return;
+  budget = "", successes = 1, demonUuid = "", hostile = false, immuneSuccesses = 0 } = {}) {
+  if (!name) return { ok: false };
   if (game.user?.isGM) {
-    const res = await spawnDemonOnScene(name, ritualistUuid, { asMinion, veilThinner, startDestabilize, budget, successes });
+    const res = await spawnDemonOnScene(name, ritualistUuid, { asMinion, veilThinner, startDestabilize, budget, successes, demonUuid, hostile, immuneSuccesses });
     if (!res.ok) ui.notifications?.warn(res.reason);
-    return;
+    return res;
   }
   if (!game.users?.activeGM) {
     ui.notifications?.warn("Нет активного Мастера — токен демона не размещён, разместите вручную.");
-    return;
+    return { ok: false };
   }
   game.socket?.emit("system.warhammer-dbc",
-    { action: "summonDemon", userId: game.user?.id, name, ritualistUuid, asMinion, veilThinner, startDestabilize, budget, successes });
+    { action: "summonDemon", userId: game.user?.id, name, ritualistUuid, asMinion, veilThinner, startDestabilize, budget, successes, demonUuid, hostile, immuneSuccesses });
+  return { ok: true, relayed: true };
 }

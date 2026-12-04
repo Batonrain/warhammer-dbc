@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Силовой ранец Моритата включает интегрированный прыжковый ранец паттерна Фаэтон (дающий Трейт Flyer(10) и маневрирование без тестов) и кабели питания для энергетических оружий. Собирается из прыжкового ранца паттерна Фаэтон и ранца силовой брони с бесконечным источником питания (см. «Становление» Элитного архетипа Моритат).",
-    "notes": "Не смоделировано целиком: Трейт Flyer(10) и кабели питания для Цепного Выстрела — текстом. Вес, Редкость и Размер в книге не указаны.",
+    "notes": "Надет — Трейт Flyer (10) (core стр. 125), манёвры без тестов. Кабели к пистолетам для Цепного Выстрела — за столом.",
     "quantity": 1,
     "weight": 0,
     "availability": 0,
@@ -37,7 +37,29 @@
   "ownership": {
     "default": 0
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "c2d7f57ag3grp",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "c2d7f57ag3t0",
+              "group": null,
+              "label": "",
+              "kind": "trait",
+              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.6PG9FuSMS13O6Ou8",
+              "sourceName": "Flyer / Летун (X)",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+              "rating": "10",
+              "sourceHasRating": true
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

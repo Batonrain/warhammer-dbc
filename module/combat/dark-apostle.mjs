@@ -17,6 +17,7 @@
 //     (мистический щит, мутация, демоны), mortalShieldOnDamage в урон.
 // ════════════════════════════════════════════════════════════════════════
 
+import { hasMechanicusImplants } from "../rules/archmagos-talents.mjs";
 import {
   FAITHFUL_FLAG, LITANY_FLAG, BLESSING_FLAG, MORTAL_SHIELD_FLAG, MORTAL_USAGE, LAY_ON_HANDS_USAGE, MONUMENTS_FLAG,
   CONVERT_TEST_MOD, FAITHFUL_TEST_MOD, TRUE_PRAYER_MOD, MARTYR_MOD, LAY_ON_HANDS_ROLLS, LAY_ON_HANDS_RITUAL_MINUTES,
@@ -341,7 +342,8 @@ export async function clearLitanyOnCombatEnd() {
 
 /** Порог Мутации цели (с учётом «мутирует как Космодесантник»). */
 export function targetNextThreshold(target) {
-  return nextMutationThreshold(target.system, { asAstartes: hasRuleFlag(target, MUTATIONS_AS_ASTARTES) });
+  return nextMutationThreshold(target.system, { asAstartes: hasRuleFlag(target, MUTATIONS_AS_ASTARTES),
+    mechanicus: hasMechanicusImplants(target) });
 }
 
 /** Добровольной цели: Порча до следующего Порога, три броска Апостола (его Inf) и выбор мутации. */
