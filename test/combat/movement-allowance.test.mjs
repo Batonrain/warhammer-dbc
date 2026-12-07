@@ -285,3 +285,53 @@ describe("пункт меню Движения «Лимит пути» — то�
     expect(a.getFlag(NS, PATH_LIMIT_OFF_FLAG)).toBeFalsy();
   });
 });
+
+// Аудит 06.12 пачка 1: Бионическая Нога Poor.Q (core стр. 263) — Бег/Натиск только после теста A+0,
+// провал — Повален и только половина пути (Натиска нет).
+describe("Бионическая Нога Poor.Q", () => {
+  const poorLeg = (quality = "poor") => ({ id: "leg", type: "implant", name: "Bionic Leg / Бионическая Нога", system: { installed: "leftLeg", quality } });
+  it("тест A провален — Бег на половину пути, Повален", async () => {
+    captured.nextRoll = 90;
+    const a = fighter({ items: [poorLeg()] }); await declareRun(a);
+    expect(allowanceOf(a).total).toBe(12);
+    expect(a.system.conditions.prone).toBeTruthy();
+  });
+  it("тест A пройден — обычный Бег; Comm.Q — без теста", async () => {
+    captured.nextRoll = 10;
+    const a = fighter({ items: [poorLeg()] }); await declareRun(a);
+    expect(allowanceOf(a).total).toBe(24);
+    expect(captured.chat.some(c => String(c.content).includes("Бионической Ноге Poor.Q"))).toBe(true);
+    resetCaptured(); captured.nextRoll = 90;
+    const b = fighter({ items: [poorLeg("common")] }); await declareRun(b);
+    expect(allowanceOf(b).total).toBe(24);
+  });
+  it("Натиск с провалом — без Базы «Натиск», половина пути", async () => {
+    captured.nextRoll = 90;
+    const a = fighter({ items: [poorLeg()] }); await declareCharge(a);
+    expect(a.system.meleeBase).not.toBe("charge");
+    expect(allowanceOf(a).total).toBe(6);
+  });
+});
+
+// Аудит 06.12 пачка 4: Куколка (Техно-Ассасин) — «1 Раунд без движения» в контакте с металлом.
+describe("Куколка: Раунд без движения", () => {
+  const chrysalis = { id: "ch", type: "talent", name: "Chrysalis / Куколка" };
+  afterEach(() => { delete globalThis.game.combat; delete foundry.applications.api.DialogV2.prompt; });
+  it("после Куколки Действия Движения закрыты; уже двигавшийся Куколку не начнёт", async () => {
+    const { useChrysalis } = await import("../../module/combat/tech-assassin.mjs");
+    globalThis.game.combat = { started: true };
+    foundry.applications.api.DialogV2.prompt = async () => "";
+    captured.nextRoll = 90;
+    const a = fighter({ items: [chrysalis], system: { characteristics: { t: { total: 40 } }, wounds: { value: 10, max: 10 } } });
+    await useChrysalis(a);
+    expect(a.getFlag(NS, "chrysalisStill")).toBe(true);
+    await declareHalfMove(a);
+    expect(allowanceOf(a).total).toBe(0);
+    expect(captured.warnings.some(w => w.includes("Куколка"))).toBe(true);
+    expect(turnStartFlagClears(a)).toHaveProperty(`flags.${NS}.-=chrysalisStill`);
+    const b = fighter({ items: [chrysalis], system: { characteristics: { t: { total: 40 } } } });
+    await declareHalfMove(b);
+    await useChrysalis(b);
+    expect(b.getFlag(NS, "chrysalisStill")).toBeUndefined();
+  });
+});

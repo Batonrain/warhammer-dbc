@@ -20,6 +20,7 @@ import { isRoundCapabilityAvailable, markRoundCapabilityUsed } from "../apps/gam
 import { spendCapabilityCost } from "./capability-cost.mjs";
 import { spendReaction } from "./action-economy.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { isPsykerActor } from "../rules/psyker-only.mjs";
 import { eliteTest, askNumber, askSelect, askChecks, askConfirm, infoCard, actorsDistance, targetedActors } from "./psyker-elite-common.mjs";
 import { setPendingManifest } from "./psyker-elite-hooks-state.mjs";
 
@@ -120,8 +121,9 @@ export async function useMasteryOfForm(actor) {
   }
   const data = foundry.utils.deepClone(await mutationItemData(name, ""));
   delete data.folder; delete data.folderParent; delete data._id;
-  await actor.deleteEmbeddedDocuments("Item", [old.id]);
+  // Сначала новая, потом снятие старой: сбой создания не оставит актора без мутации.
   await actor.createEmbeddedDocuments("Item", [data]);
+  await actor.deleteEmbeddedDocuments("Item", [old.id]);
   await infoCard(actor, "Мастерство Формы", [
     line(`«${esc(old.name)}» → <b>${esc(name)}</b>${rolls.length ? ` (d100 = ${rolls[0].total})` : " (выбрана)"}.`)
   ], { icon: "🜂", rolls });
@@ -154,6 +156,26 @@ export async function useExemptus(actor) {
   });
   if (!t.success) return;
   await actor.update({ "system.psyker.focusDisciplines": [...owned, disc] });
+}
+
+/**
+ * Смерть констатирована (sheets/tabs/body.mjs::setDeceased): умер псайкер — каждому
+ * Архимагу с Экземптусом, который его видит, карточка-подсказка «Реакция доступна».
+ */
+export async function offerExemptusOnDeath(dead) {
+  if (!isPsykerActor(dead)) return 0;
+  const tok = dead.getActiveTokens?.(false, true)?.[0];
+  const placeables = globalThis.canvas?.tokens?.placeables ?? [];
+  if (!tok || tok.hidden || !placeables.length) return 0;
+  const { tokensThatPerceive } = await import("./perception-scene.mjs");
+  const holders = placeables.filter(t => t.actor && t.actor !== dead && hasExemptus(t.actor));
+  const seers = tokensThatPerceive(tok, holders);
+  for (const s of seers) {
+    await infoCard(s.actor, "Экземптус", [
+      line(`На глазах у ${esc(s.actor.name)} умер псайкер «${esc(tok.name ?? dead.name)}» — Реакция: кнопка Таланта «Экземптус».`)
+    ], { icon: "👁" });
+  }
+  return seers.length;
 }
 
 // ── Внутренний Глаз ────────────────────────────────────────────────────────

@@ -17,6 +17,7 @@ import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 import { conditionApplyFields } from "../sheets/tabs/conditions.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 /** Кнопка на карточке урона — видна только при непоглощённом уроне от оружия с Мутацией. */
 export function reaperLegacyButtonHtml(item, defenderUuid) {
@@ -36,7 +37,7 @@ export async function rollLegacyReaperTest(item, defenderActor) {
   const tTotal = Number(defenderActor.system?.characteristics?.t?.total) || 0;
   const threshold = tTotal - 2 * infBonus;
   const roll = await new Roll("1d100").evaluate();
-  const passed = roll.total <= threshold;
+  const passed = testOutcome(roll.total, threshold).success;
 
   if (!passed) {
     const fields = conditionApplyFields("bleeding", null, defenderActor);

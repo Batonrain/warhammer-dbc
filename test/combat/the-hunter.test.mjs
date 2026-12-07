@@ -230,7 +230,7 @@ describe("defaultSpawnHunterHoundFn", () => {
     await defaultSpawnHunterHoundFn("Actor.champ", "item-1");
 
     expect(emitted.channel).toBe("system.warhammer-dbc");
-    expect(emitted.data).toEqual({ action: "summonHunterHound", userId: "player-1", championUuid: "Actor.champ", itemId: "item-1" });
+    expect(emitted.data).toEqual({ action: "summonHunterHound", championUuid: "Actor.champ", itemId: "item-1" });
     expect(createdActors.length).toBe(0); // не выполняется на этом клиенте
   });
 

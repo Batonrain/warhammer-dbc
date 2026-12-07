@@ -18,3 +18,10 @@ describe("Взаимная перегрузка куполов в Борьбе �
     expect(sharedDomeOverloads(actor([dome()]), actor([dome("technological", { overloadThreshold: 0 })]))).toEqual([]);
   });
 });
+
+describe("Встроенный Рефрактор в одном пространстве", () => {
+  it("с ним взаимной перегрузки нет (core стр. 263)", () => {
+    const refractor = { ...dome(), name: "Embedded Refractor Field (Comm.Q) / Поле Встроенного Рефрактора (Comm.Q)" };
+    expect(sharedDomeOverloads(actor([refractor]), actor([dome()]))).toEqual([]);
+  });
+});

@@ -12,6 +12,7 @@ import { isBloodShieldItem, isSubduedDaemonWeapon, bloodShieldGrant, bloodShield
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 export { isBloodShieldItem };
 
@@ -72,7 +73,7 @@ export async function bloodShieldTurnEnd(actor, combat = globalThis.game?.combat
   const mod = -10 * streak;
   const wp = Number(actor.system?.characteristics?.wp?.total) || 0;
   const roll = await new Roll("1d100").evaluate();
-  const success = roll.total <= wp + mod;
+  const success = testOutcome(roll.total, wp + mod).success;
   if (success) await actor.setFlag(FLAG, BLOOD_SHIELD_STREAK_FLAG, streak + 1);
   await postTestCard(actor, {
     icon: rollIcon("blood", "#8b1a1a"),

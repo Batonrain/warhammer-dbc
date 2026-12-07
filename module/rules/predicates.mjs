@@ -380,8 +380,24 @@ export function hasWoundedBeast(actor) {
  */
 export function isBlindedActor(actor) {
   const c = actor?.system?.conditions;
-  return !!(c?.blinded || (Number(c?.lostEyesCount) || 0) >= 2);
+  return !!(c?.blinded || (Number(c?.lostEyesCount) || 0) >= 2) || voidBlindsDaemon(actor);
 }
+
+/**
+ * Пустота Парии (core стр. 5): «Демоны в Истинной Форме, лишённые материальной
+ * плоти, не могут видеть или чувствовать ничего в ауре Парии». Истинная Форма —
+ * лист демона/Принца Демонов; одержимый носитель (Черта Daemonic) видит глазами
+ * тела. Демон в ауре слеп, и альтернативные чувства не спасают («ни чувствовать»).
+ * shortcut: строка «Ослеплён» тестов Навыков (conditions.blinded) ждёт hasCondition и демону в ауре не
+ * ставится — слепота работает в окне атаки, Ландшафте, «Незримых» и восприятии; дописать, если демоны
+ * начнут кидать Внимательность в ауре.
+ */
+export function voidBlindsDaemon(actor) {
+  return isTrueFormDaemon(actor) && inPariahVoidTrait(actor);
+}
+export const isTrueFormDaemon = actor => actor?.type === "daemon" || actor?.type === "demonPrince";
+/** В Пустоте Парии — по Черте-метке ауры (не hasRuleFlag: тот собирается движком правил, что спрашивает этот файл). */
+export const inPariahVoidTrait = actor => !!actor && hasNamed(actor, PARIAH_VOID_TRAIT);
 
 /**
  * Носит ли актор шлем: экипированная броня с AP головы и шлем не снят

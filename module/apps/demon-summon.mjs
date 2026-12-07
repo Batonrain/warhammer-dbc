@@ -7,8 +7,8 @@
 //  (module/sheets/ritual-cast-dialog.mjs) он вписывает имя демона и его Inf
 //  ВРУЧНУЮ (ГМ называет их за столом), а поиск в Бестиарии по этому имени и
 //  создание Актора/Токена делает активный ГМ — напрямую или сокет-релеем
-//  (action:"summonDemon", тот же приём, что у veilShift/itemUpdate в
-//  warhammer-dbc.mjs).
+//  (action:"summonDemon", тот же приём, что у itemUpdate в
+//  module/socket-handlers.mjs).
 //
 //  Каждый вызов создаёт НОВУЮ копию Актора из Бестиария (не переиспользует
 //  прежний): два одновременно призванных демона одного вида не должны шарить
@@ -22,6 +22,7 @@ import { destabilizeDurationSeconds } from "../rules/demon-destabilize.mjs";
 import { DOMINION_IMMUNE_FLAG, dominionImmunity } from "../rules/hell-bottle.mjs";
 import { startDestabilizeCountdown } from "../combat/demon-destabilize.mjs";
 import { destabilizeFormSpec } from "../rules/demon-destabilize.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 const BESTIARY_PACK = "warhammer-dbc.bestiary";
 const TRAITS_PACK = "warhammer-dbc.traits";
@@ -153,7 +154,7 @@ export async function spawnDemonOnScene(name, ritualistUuid = "", { asMinion = f
     const wb = Number(actor.system?.characteristics?.wp?.bonus) || 0;
     const infB = Number(actor.system?.characteristics?.inf?.bonus) || 0;
     const roll = await new Roll(form.die).evaluate();
-    const rollTotal = roll.total + 2 * wb - infB;
+    const rollTotal = roll.total + (form.fixed ? 0 : 2 * wb - infB);
     // Завеса сцены + аура Раны в Реальности, накрывающая призывающего (Sahara 3-28, пачка I4).
     const veil = form.veilFor(veilStepsFor(ritualistActor, { scene }).total);
     const duration = destabilizeDurationSeconds(rollTotal, veil, { minRoll: 2 });
@@ -191,7 +192,7 @@ export async function spawnDemonOnScene(name, ritualistUuid = "", { asMinion = f
 }
 
 /**
- * ГМ — напрямую; иначе — сокет-релей (обработчик — warhammer-dbc.mjs,
+ * ГМ — напрямую; иначе — сокет-релей (обработчик — module/socket-handlers.mjs,
  * action:"summonDemon"). Не бросает: результат уходит уведомлением ГМу
  * (нет активного ГМа — предупреждение игроку, без токена).
  */
@@ -207,7 +208,6 @@ export async function defaultSpawnDemonFn(name, ritualistUuid, { asMinion = fals
     ui.notifications?.warn("Нет активного Мастера — токен демона не размещён, разместите вручную.");
     return { ok: false };
   }
-  game.socket?.emit("system.warhammer-dbc",
-    { action: "summonDemon", userId: game.user?.id, name, ritualistUuid, asMinion, veilThinner, startDestabilize, budget, successes, demonUuid, hostile, immuneSuccesses });
+  sendToGM("summonDemon", { name, ritualistUuid, asMinion, veilThinner, startDestabilize, budget, successes, demonUuid, hostile, immuneSuccesses });
   return { ok: true, relayed: true };
 }

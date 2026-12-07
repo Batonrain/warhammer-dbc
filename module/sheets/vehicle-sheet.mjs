@@ -214,7 +214,7 @@ export class WarhammerVehicleSheet extends WarhammerStructuralSheet {
   };
 
   static PARTS = {
-    body: { template: "systems/warhammer-dbc/templates/actor/vehicle-sheet.hbs", root: true }
+    body: { template: "systems/warhammer-dbc/templates/actor/vehicle-sheet.hbs", root: true, scrollable: [".sheet-body"] }
   };
 
   static TABS = {

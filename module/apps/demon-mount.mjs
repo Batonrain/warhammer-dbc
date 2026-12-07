@@ -16,7 +16,7 @@
 //
 //  Бестиарий скрыт от игрока (ownership.PLAYER:"NONE") — Inf демона узнаёт
 //  только ГМ, поэтому тот же приём, что у armiger-weapon.mjs: ГМ — напрямую,
-//  иначе сокет-релей (action:"bindDemonMount", обработчик — warhammer-dbc.mjs).
+//  иначе сокет-релей (action:"bindDemonMount", обработчик — module/socket-handlers.mjs).
 //
 //  Освобождение демона из скакуна/техники книга НЕ описывает явно (в отличие
 //  от оружия Оруженосца, где прямо сказано «оружие всегда уничтожается») —
@@ -28,6 +28,7 @@ import { addExtraDamageDie } from "../constants/demon-weapon.mjs";
 // Запасное значение W.b, если запись Бестиария не найдена: демон-скакун — та
 // же категория «Низшие демоны Богов», что и демон-Оруженосец.
 import { ARMIGER_DEMON_WB } from "./armiger-weapon.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 /** Демоны-скакуны книги — все низшие демонические звери (W.b неважен здесь: бонусы фиксированы числом, не формулой от W.b демона). */
 const MELEE_CLASS = "melee";
@@ -147,7 +148,7 @@ export async function bindDemonMount(mountUuid, riderActor, demonName, god = "un
   return { ok: true, mountName: mount.name };
 }
 
-/** ГМ — напрямую; иначе сокет-релей (обработчик — warhammer-dbc.mjs, action:"bindDemonMount"). */
+/** ГМ — напрямую; иначе сокет-релей (обработчик — module/socket-handlers.mjs, action:"bindDemonMount"). */
 export async function defaultBindDemonMountFn(mountUuid, riderActor, demonName, god) {
   if (!mountUuid || !demonName) return;
   if (game.user?.isGM) {
@@ -162,8 +163,7 @@ export async function defaultBindDemonMountFn(mountUuid, riderActor, demonName, 
     ui.notifications?.warn("Нет активного Мастера — скакун/техника не осквернены, свяжите демона вручную во вкладке «Осквернение».");
     return { ok: false, reason: "Нет активного Мастера." };
   }
-  game.socket?.emit("system.warhammer-dbc",
-    { action: "bindDemonMount", userId: game.user?.id, mountUuid, riderUuid: riderActor?.uuid || "", demonName, god });
+  sendToGM("bindDemonMount", { mountUuid, riderUuid: riderActor?.uuid || "", demonName, god });
   // За сокетом результат недоступен по устройству: вселение выполнит ГМ у
   // себя. Карточке честнее сказать «передано Мастеру», чем утверждать успех.
   return { ok: true, relayed: true };

@@ -30,6 +30,7 @@
 
 import { itemHasName, sizeOf, hatredTargetsOf } from "./predicates.mjs";
 import { anyTargetMatches } from "./talent-targets.mjs";
+import { charBonus } from "./astartes-elite-common.mjs";
 
 const NS = "warhammer-dbc";
 export const WAR_SEER_FLAG = "warSeer";
@@ -69,7 +70,7 @@ export function bookParryReactionFlag(entries) {
 /** Сколько целей/эффектов можно взять: 1, с Разделённым Видением — P.b. */
 export function warSeerMaxSplits(actor) {
   if (!hasSplitVision(actor)) return 1;
-  return Math.max(1, Math.floor((Number(actor?.system?.characteristics?.per?.total) || 0) / 10));
+  return Math.max(1, charBonus(actor, "per"));
 }
 
 /** Тем Больнее Им Падать: Успехи ×Размер цели, если Размер больше 1. */

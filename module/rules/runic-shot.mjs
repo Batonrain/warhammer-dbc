@@ -24,9 +24,15 @@ export function runicBulletsLeft(actor) {
     ?? actor?.flags?.["warhammer-dbc"]?.[RUNIC_BULLETS_FLAG]) || 0);
 }
 
-/** Текущий Пси-Рейтинг: бPR минус поддерживаемые силы. */
+/**
+ * Текущий Пси-Рейтинг — посчитанный листом system.psyker.currentRating (там уже
+ * Стальной Гриммуар и потолок Поксуса, rules/character/final-pools.mjs); без
+ * пересчёта (голые данные) — бPR минус поддерживаемые силы (аудит 25).
+ */
 export function currentPsyRating(actor) {
   const psy = actor?.system?.psyker ?? {};
+  // 0 — настоящий (Напряжение, удержание); поля нет только у Орды/Техники
+  if (psy.currentRating != null) return Math.max(0, Number(psy.currentRating) || 0);
   return Math.max(0, (Number(psy.rating) || 0) - (Number(psy.sustain) || 0));
 }
 

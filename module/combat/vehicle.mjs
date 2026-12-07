@@ -27,6 +27,7 @@ import { resolveAttackerToken, tokenDistance } from "./facing.mjs";
 import { resolveOpposed } from "../rules/test-kind.mjs";
 import { apCostForActionType, canSpendActionPoints, spendActionPoints, spendReaction } from "./action-economy.mjs";
 import { rageAvoidanceRefusal } from "./rage-behavior.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 const sgn = (n) => `${n >= 0 ? "+" : ""}${n}`;
 
@@ -98,10 +99,7 @@ export async function _performSwerve(actor, { extraMod = 0, hitsCount = 1, attac
   // Переброс (Разобрать f6bti, combat/defence-reroll.mjs): «обращение» подставляет то же число с переставленными цифрами.
   const roll   = await new Roll(reroll?.forcedRv ? String(reroll.forcedRv) : "1d100").evaluate();
   const rv     = roll.total;
-  const swervePassed = rv <= threshold;
-  const deg    = swervePassed
-    ? Math.floor((threshold - rv) / 10) + 1
-    : Math.floor((rv - threshold) / 10) + 1;
+  const { success: swervePassed, deg } = testOutcome(rv, threshold);
 
   // Вираж против Тарана (Книга Машин, Таран: «является встречным против Operate+0 таранящего
   // водителя»; Sahara 62 п.12): после своего броска Вираж сравнивается по Степеням Успеха с
@@ -119,10 +117,7 @@ export async function _performSwerve(actor, { extraMod = 0, hitsCount = 1, attac
     const ramRoll = await new Roll(ramRv != null ? String(ramRv) : "1d100").evaluate();
     ramRolls.push(ramRoll);
     ramState = { rv: ramRoll.total, threshold: ramThreshold };
-    const ramPassed = ramRoll.total <= ramThreshold;
-    const ramDeg = ramPassed
-      ? Math.floor((ramThreshold - ramRoll.total) / 10) + 1
-      : Math.floor((ramRoll.total - ramThreshold) / 10) + 1;
+    const { success: ramPassed, deg: ramDeg } = testOutcome(ramRoll.total, ramThreshold);
     const res = resolveOpposed(
       { deg, success: swervePassed, threshold },
       { deg: ramDeg, success: ramPassed, threshold: ramThreshold });
@@ -187,8 +182,8 @@ export async function _performSwerve(actor, { extraMod = 0, hitsCount = 1, attac
     const ram = { rv: ramState.rv, threshold: ramState.threshold };
     const mine = { rv, threshold };
     if (!swervePassed) aceButtons.push(aceOperatorButtonHtml(driver, actor, { kind: "swerveRam", failures: deg, hits: hitsCount, side: "swerve", mine, ram }));
-    const ramDeg = Math.floor(Math.abs(ram.threshold - ram.rv) / 10) + 1;
-    if (ram.rv > ram.threshold) aceButtons.push(aceOperatorButtonHtml(ramDriver, rammer, { kind: "swerveRam", failures: ramDeg, hits: hitsCount, side: "ram", mine, ram, target: actor }));
+    const ramOut = testOutcome(ram.rv, ram.threshold);
+    if (!ramOut.success) aceButtons.push(aceOperatorButtonHtml(ramDriver, rammer, { kind: "swerveRam", failures: ramOut.deg, hits: hitsCount, side: "ram", mine, ram, target: actor }));
   } else if (!passed) {
     aceButtons.push(aceOperatorButtonHtml(driver, actor, { kind: "swerve", failures: deg, hits: hitsCount }));
   }
@@ -292,11 +287,8 @@ async function _resolveTerrain(actor, operate, terrainMod, manMod, extraMod, amp
 
   const roll   = await new Roll("1d100").evaluate();
   const rv      = roll.total;
-  const passed  = rv <= threshold;
+  const { success: passed, deg } = testOutcome(rv, threshold);
   const critFail = rv >= 96;
-  const deg     = passed
-    ? Math.floor((threshold - rv) / 10) + 1
-    : Math.floor((rv - threshold) / 10) + 1;
   const dop     = passed ? 0 : deg;                    // Провалы = степени провала
   const stopped = critFail || dop >= 5;
 
@@ -406,7 +398,7 @@ export async function _resolveRam(actor, fast, targetBigger) {
       <div class="roll-section-head">Применить к цели <span class="roll-head-hint">— выберите токен</span></div>
       <button class="wh-apply-dmg-btn" type="button"
         data-damage="${dmg}" data-penetration="0" data-damage-type="impact" data-damage-subtype="crushing"
-        data-hit-location="Торс" data-weapon-name="Таран" data-attacker="${actor.name}"
+        data-hit-location="Торс" data-weapon-name="Таран" data-attacker="${esc(actor.name)}"
         data-felling="0" data-primitive="0" data-ignore-shield="0" data-warp-soak="0">
         Применить урон Тарана: <b>${dmg}</b>
       </button>
@@ -770,11 +762,8 @@ async function _resolveRepair(actor, { skill, cond, pace, mod, per, stateId }) {
   const threshold = skill + totalMod;
   const roll      = await new Roll("1d100").evaluate();
   const rv        = roll.total;
-  const passed    = rv <= threshold;
+  const { success: passed, deg } = testOutcome(rv, threshold);
   const critFail  = rv >= 96;
-  const deg       = passed
-    ? Math.floor((threshold - rv) / 10) + 1
-    : Math.floor((rv - threshold) / 10) + 1;
 
   const structMax = Number(actor.system.structure?.max) || 0;
   const curVal    = Number(actor.system.structure?.value) || 0;
@@ -872,10 +861,7 @@ async function _resolveVoidShieldRepair(actor, shields, idx, skill, extraMod) {
 
   const roll   = await new Roll("1d100").evaluate();
   const rv     = roll.total;
-  const passed = rv <= threshold;
-  const deg    = passed
-    ? Math.floor((threshold - rv) / 10) + 1
-    : Math.floor((rv - threshold) / 10) + 1;
+  const { success: passed, deg } = testOutcome(rv, threshold);
 
   let body, gain = 0, newHP = curHP;
   if (passed) {

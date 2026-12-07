@@ -23,6 +23,7 @@ import { tokenRelationship } from "../regions/auras.mjs";
 import { tempInfamyAmount, grantTempInfamy } from "../rules/temp-infamy.mjs";
 import { spendFromInfamyPool, actorInfamyPath, actorInfamyValue, changeActorInfamy } from "../apps/infamy-points.mjs";
 import { INSPIRING_PRESENCE, canInspire, inspireBlockReason } from "../rules/inspiring-presence.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 const docOf = t => t?.document ?? t;
 
@@ -79,10 +80,7 @@ export async function spendInspiringInfamy(champion, borrower) {
   // spendId — метка этого списания: ГМ запомнит у Чемпиона, откуда списал
   // (временный запас или постоянный пул), и возврат пойдёт туда же.
   const spendId = globalThis.foundry?.utils?.randomID?.() ?? Math.random().toString(36).slice(2, 18);
-  globalThis.game.socket?.emit("system.warhammer-dbc", {
-    action: "inspiringPresenceSpend", championUuid: champion.uuid, borrowerUuid: borrower?.uuid ?? "",
-    userId: globalThis.game.user?.id, spendId
-  });
+  sendToGM("inspiringPresenceSpend", { championUuid: champion.uuid, borrowerUuid: borrower?.uuid ?? "", spendId });
   return { poolValue: Math.max(0, actorInfamyValue(champion) - 1), relayed: true, spendId };
 }
 
@@ -180,10 +178,7 @@ export async function refundInspiringInfamy(data, { borrower = null, message = n
     return refundToChampion(champion, data);
   }
   if (!globalThis.game?.users?.activeGM || !message?.id) return false;
-  globalThis.game.socket?.emit("system.warhammer-dbc", {
-    action: "inspiringPresenceRefund", messageId: message.id, championUuid: champion.uuid,
-    borrowerUuid: borrower?.uuid ?? "", userId: globalThis.game.user?.id
-  });
+  sendToGM("inspiringPresenceRefund", { messageId: message.id, championUuid: champion.uuid, borrowerUuid: borrower?.uuid ?? "" });
   return true;
 }
 

@@ -16,7 +16,6 @@
 export const INCORPOREAL_CAP = "plane.incorporeal";
 export const PHASE_CAP = "plane.phase";
 export const PLANE_TOGGLE_FLAG = "planeToggled";
-export const INCORPOREAL_STEALTH_BONUS = 30;
 
 /** Есть ли на акторе запись Конструктора kind:"capability" с этим ключом. */
 export function holdsCap(actor, key) {

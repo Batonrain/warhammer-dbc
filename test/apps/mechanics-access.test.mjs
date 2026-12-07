@@ -67,7 +67,7 @@ describe("Механика предмета: настраивают все, а �
 
     expect(setFlag).not.toHaveBeenCalled();
     expect(emit).toHaveBeenCalledWith("system.warhammer-dbc",
-      { action: "itemMechanics", uuid: "Item.abc", groups, userId: "u1" });
+      { action: "itemMechanics", uuid: "Item.abc", groups });
   });
 });
 

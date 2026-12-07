@@ -86,6 +86,20 @@ describe("runMigrationGate — два ключа версии", () => {
     await runMigrationGate(opts(ok(), async () => ({ failed: 2 })));
     expect(store.xTokensVersion).toBeUndefined();
   });
+
+  it("без tokensKey — один ключ: прогон, версия; сбой — без версии; потом skip", async () => {
+    globalThis.game = {};
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const store = settings({});
+    const one = full => ({ key: "yVersion", label: "Y", version: 2, full });
+    expect(await runMigrationGate(one(async () => ({ failed: 1 })))).toBe("full");
+    expect(store).toEqual({});
+    expect(await runMigrationGate(one(async () => 5))).toBe("full");
+    expect(store).toEqual({ yVersion: 2 });
+    const full = ok();
+    expect(await runMigrationGate(one(full))).toBe("skip");
+    expect(full).not.toHaveBeenCalled();
+  });
 });
 
 describe("migrateCharDamageSign: токен обращает только своё (wdbc-gbd3)", () => {

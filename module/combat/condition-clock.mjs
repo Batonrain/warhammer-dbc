@@ -34,6 +34,8 @@ import { haemorrhageHourly, suffocationRestClock } from "./condition-ticks.mjs";
 import { unlinkedTokens } from "../migrations/unlinked-tokens.mjs";
 import { healingClock } from "./healing-clock.mjs";
 import { ogrynRegenClock } from "./ogryn-regen.mjs";
+import { autosanguineRegenClock } from "./autosanguine-regen.mjs";
+import { shriekerClock } from "./sonic-shrieker.mjs";
 import { haywireFieldClock } from "./bone-head.mjs";
 import { demonWeaponClock } from "./demon-weapon-clock.mjs";
 import { extraWoundDailyClock } from "../apps/naga-traits.mjs";
@@ -200,6 +202,10 @@ export const CONDITION_CLOCK_HANDLERS = [
   // Физиология Громилы (Огрин): 1 Рана в минуту / 10 минут / час по уровню
   // ранения, поверх обычного лечения — combat/ogryn-regen.mjs.
   { id: "ogrynRegen", run: ogrynRegenClock },
+  // Автосангвина: 1 Рана раз в 8 ч / 24 / 1 ч / 10 мин по Качеству — combat/autosanguine-regen.mjs.
+  { id: "autosanguineRegen", run: autosanguineRegenClock },
+  // Звуковой Крикун: перезарядка 1 ч / 4 ч / 10 мин / 3 Хода по Качеству — combat/sonic-shrieker.mjs.
+  { id: "sonicShrieker", run: shriekerClock },
   // Поле Haywire вокруг Огрина с BONE-Head гаснет на 2 за каждые 5 с
   // (Раунд) — combat/bone-head.mjs.
   { id: "haywireField", run: haywireFieldClock },

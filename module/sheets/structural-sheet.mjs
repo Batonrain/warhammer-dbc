@@ -10,6 +10,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { actorFactionsContext } from "../apps/actor-factions.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 export class WarhammerStructuralSheet
   extends foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.sheets.ActorSheetV2) {
@@ -74,18 +75,17 @@ export class WarhammerStructuralSheet
 
   /**
    * Запись обновления структурного актора: владелец пишет напрямую, иначе —
-   * запрос активному ГМу по сокету (see warhammer-dbc.mjs, обработчик
+   * запрос активному ГМу по сокету (see module/socket-handlers.mjs, обработчик
    * события `system.warhammer-dbc` по полю `action`).
    * @param {object} update        — Actor#update, исполняется если владелец
-   * @param {object} socketPayload — событие целиком (action, …Uuid и т.п.);
-   *                                 userId добавляется сам
+   * @param {object} socketPayload — событие целиком (action, …Uuid и т.п.)
    * @param {string} noGmWarning   — предупреждение без активного ГМа
    */
   async _persistOrRelay(update, socketPayload, noGmWarning) {
     if (this.actor.isOwner) { await this.actor.update(update); return true; }
     const gm = game.users.activeGM;
     if (!gm) { ui.notifications.warn(noGmWarning); return false; }
-    game.socket.emit("system.warhammer-dbc", { ...socketPayload, userId: game.user.id });
+    sendToGM(socketPayload.action, socketPayload);
     return true;
   }
 

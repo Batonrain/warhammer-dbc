@@ -53,6 +53,7 @@ import { triggerLegacyGleeOnFateSave } from "../../combat/legacy-weapon-kill-cre
 import { isThrottleReady, markThrottleUsed } from "../../rules/cooldown.mjs";
 import { inPariahVoid } from "../../rules/null-zones.mjs";
 import { SUS_AN_ACTIVE_FLAG } from "../../rules/legion-surgery.mjs";
+import { testOutcome } from "../../rules/roll-outcome.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -376,11 +377,11 @@ export async function doSusAnimation(actor) {
   const ruleMods = collectTestMods(actor, { kind: "skill", char: "wp" });
   const threshold = w + SUS_AN_TEST_MOD + ruleMods.total;
   const rolls = [await new Roll("1d100").evaluate()];
-  let success = rolls[0].total <= threshold;
+  let success = testOutcome(rolls[0].total, threshold).success;
   const heroSleep = !success && hasHeroSleep(actor);
   if (heroSleep) {
     rolls.push(await new Roll("1d100").evaluate());
-    success = rolls[1].total <= threshold;
+    success = testOutcome(rolls[1].total, threshold).success;
   }
 
   const lines = [`W <b>${w}</b>+${SUS_AN_TEST_MOD}${ruleMods.parts.map(p => ` ${p}`).join("")} → порог <b>${threshold}</b>, бросок <b>${rolls[0].total}</b>`
@@ -417,7 +418,7 @@ export async function doToyOfGodsTest(actor) {
   const ruleMods = collectTestMods(actor, { kind: "skill", char: "inf" });
   const threshold = inf + TOY_OF_GODS_TEST_MOD + ruleMods.total;
   const roll = await new Roll("1d100").evaluate();
-  const success = roll.total <= threshold;
+  const success = testOutcome(roll.total, threshold).success;
   if (success) await markThrottleUsed(actor, TOY_OF_GODS_FLAG, "session");
   else await actor.setFlag(NS, TOY_TEST_FAILED_FLAG, true);
   await _postCard(actor, "Игрушка Богов", [

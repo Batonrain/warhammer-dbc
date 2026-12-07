@@ -84,8 +84,9 @@ describe("unholyDevotionCandidates: кто может прикрыть Хозя�
 
   it("Миньон в пределах Полудвижения — кандидат; дальше — нет; без токена — нет", () => {
     grant(UNHOLY_DEVOTION_CAP);
-    const near = minion("Actor.near", token(300, 0), { halfMove: 4 });     // 3 м
-    const far = minion("Actor.far", token(600, 0), { halfMove: 4 });       // 6 м
+    // Край Базы — край Базы (core стр. 30): центры 4 и 6 м, 1×1 токены → 3 и 5 м.
+    const near = minion("Actor.near", token(400, 0), { halfMove: 4 });     // 3 м
+    const far = minion("Actor.far", token(600, 0), { halfMove: 4 });       // 5 м
     const noToken = minion("Actor.none", null);
     const res = unholyDevotionCandidates(target, master(), [near, far, noToken]);
     expect(res.map(c => c.uuid)).toEqual(["Actor.near"]);

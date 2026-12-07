@@ -19,19 +19,13 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { hasRuleFlag } from "./flags.mjs";
+import { sizeOf } from "./predicates.mjs";
 
 export const HORDE_SINGLE_TARGET = "horde.singleTargetImmune";
 
-/** Итоговый Размер актора: sizeTotal, а без него — сумма base + модификаторов. */
-export function sizeTotalOf(actor) {
-  const sys = actor?.system ?? {};
-  if (sys.sizeTotal != null) return Number(sys.sizeTotal) || 0;
-  return (Number(sys.size) || 0) + (Number(sys.sizeMod) || 0) + (Number(sys.sizeModNoSpd) || 0);
-}
-
 /** Флаг есть и Размер меньше 2 — атаки Орды и «Троек» для него как одиночные. */
 export function evadesHordeAsSingle(actor) {
-  return !!actor && sizeTotalOf(actor) < 2 && hasRuleFlag(actor, HORDE_SINGLE_TARGET);
+  return !!actor && sizeOf(actor) < 2 && hasRuleFlag(actor, HORDE_SINGLE_TARGET);
 }
 
 /**

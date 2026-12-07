@@ -13,6 +13,7 @@ import { legacyEffectsToChanges } from "../constants/effect-keys.mjs";
 import { isKingsPlateItem, kingsPlateGrant, KINGS_PLATE_FLAG, kingsPlateShrinkToFit }
   from "../rules/kings-plate.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { corBonusOf } from "../rules/astartes-elite-common.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 
@@ -85,7 +86,7 @@ const plateTraitOf = actor => actor?.items?.find?.(i => i.type === "trait" && i.
 async function grantKingsPlateTrait(actor) {
   const have = plateTraitOf(actor);
   if (have) return Number(have.system?.rating) || 0;
-  const corB = Math.max(0, Math.floor((Number(actor.system?.corruption?.value) || 0) / 10));
+  const corB = corBonusOf(actor);
   const pack = game.packs?.get("warhammer-dbc.traits");
   const doc = pack ? await pack.getDocument("bvO8S59a6fOSBXcK").catch(() => null) : null;
   if (!doc) return 0;

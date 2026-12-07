@@ -281,7 +281,7 @@ export function prepareMovementDerived(actor, system, { chars, agBonus, traitSiz
   // Движения (Расчленитель в режиме ближнего боя снимает); Громыхающий Гигант — не дальше SPD×3.
   const heavyBody = flightSpd === null && heavyBodyLimitsRun(actor);
   const heavyBodyDef = heavyBody ? heavyBodyOf(actor) : null;
-  if (heavyBody) ({ halfMove, move, charge, run } = heavyBodyMovementCap({ halfMove, move, charge, run }, heavyBodyDef));
+  if (heavyBody) ({ halfMove, move, charge, run } = heavyBodyMovementCap({ halfMove, move, charge, run, spd: spdNow }, heavyBodyDef));
 
   system.movement.halfMove = halfMove;
   // Не в схеме (производное): текущий SPD без множителей Черт — для подсказок листа (нарративная

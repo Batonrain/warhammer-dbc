@@ -278,8 +278,3 @@ export function bankFor(baseBank, quality, improve, { halveMult = false } = {}) 
   return Math.max(1, bank);
 }
 
-// Степени успеха теста d100 vs target (роллер отрабатывает одну смену).
-export function degreesOfSuccess(roll, target) {
-  if (roll <= target) return 1 + Math.floor((target - roll) / 10);   // Успех
-  return -(1 + Math.floor((roll - target) / 10));                    // Провал
-}

@@ -19,6 +19,7 @@ import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 import { tokenCenter } from "./facing.mjs";
 import { pxPerMeter } from "./templates.mjs";
+import { tokenDocEdgeDistance } from "../rules/token-distance.mjs";
 import { teleportToken } from "./token-teleport.mjs";
 import { writeToTarget } from "./gm-relay.mjs";
 import { markedPreyOf, markedPreyActive } from "./marked-prey.mjs";
@@ -46,11 +47,20 @@ const isDeceased = actor => !!actor?.getFlag?.(NS, "deceased");
 const isAlly = doc => doc?.disposition === 1 || !!doc?.actor?.hasPlayerOwner;
 const sameToken = (a, b) => !!a && !!b && (a === b || (a.id && a.id === b.id));
 
-/** Расстояние между центрами токенов в метрах. */
-function distanceM(a, b) {
+/** Расстояние между центрами токенов в метрах — для сравнения с точкой телепорта (движение меряется от центра, стр. 30). */
+function centerDistanceM(a, b) {
   const ca = tokenCenter(a), cb = tokenCenter(b);
   if (!ca || !cb) return null;
   return Math.hypot(ca.x - cb.x, ca.y - cb.y) / (pxPerMeter() || 1);
+}
+
+/** Дальность «в пределах X м»: край Базы — край Базы, м (core стр. 30). */
+function distanceM(a, b) {
+  const da = a?.document ?? a, db = b?.document ?? b;
+  if (!da || !db) return null;
+  const c = globalThis.canvas;
+  const grid = { size: c?.grid?.size || c?.scene?.grid?.size || 100, distance: c?.grid?.distance || c?.scene?.grid?.distance || 1 };
+  return tokenDocEdgeDistance(da, db, grid);
 }
 
 /** Токен отмеченной добычи на сцене (если отметка есть и токен найден). */
@@ -122,7 +132,7 @@ export async function prepareMistwalker(actor, tokenDoc, { meters } = {}) {
   let swapAlly = null;
   if (hasMistSavior(actor) && allies.length) {
     const ally = allies.find(a => {
-      const d = distanceM(tokenDoc, a);
+      const d = centerDistanceM(tokenDoc, a); // обмен местами — перемещение, от центра (стр. 30)
       return d !== null && (meters?.unlimited || d <= (meters?.meters ?? 0));
     });
     if (ally) {
@@ -132,7 +142,7 @@ export async function prepareMistwalker(actor, tokenDoc, { meters } = {}) {
     }
   }
 
-  const before = anchorsUnique.map(t => distanceM(tokenDoc, t));
+  const before = anchorsUnique.map(t => centerDistanceM(tokenDoc, t));
   return {
     ok: true,
     point: swapAlly ? tokenCenter(swapAlly) : undefined,
@@ -248,7 +258,7 @@ export async function fanaticSavior(actor, targetTokenUuid) {
   const target = targetTokenUuid ? await globalThis.fromUuid?.(targetTokenUuid).catch(() => null) : null;
   if (!mine?.parent || !target?.actor || target.parent !== mine.parent) { warn("Спаситель Туманов: не найден токен или цель."); return false; }
   const limit = swapLimitMeters(actor);
-  const d = distanceM(mine, target);
+  const d = centerDistanceM(mine, target); // обмен местами — перемещение, от центра (стр. 30)
   if (d === null || d > limit) { warn(`Спаситель Туманов: цель дальше ${limit} м.`); return false; }
   if (swapNeedsConsent(target.actor)) {
     const ok = await foundry.applications.api.DialogV2.confirm({

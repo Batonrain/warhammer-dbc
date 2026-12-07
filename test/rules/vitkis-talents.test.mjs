@@ -12,7 +12,7 @@ const target = { uuid: "Actor.t", id: "t", name: "Цель", items: [], system: 
 const vitkis = (items = [], entries = [], extra = {}) => ({
   uuid: "Actor.v", id: "v", name: "Виткис",
   items: [it_("trait", "War Seer / Провидец Войны"), ...items],
-  system: { characteristics: { per: { total: 43 } } },
+  system: { characteristics: { per: { total: 43, bonus: 4 } } },
   flags: { [NS]: { warSeer: { combatId: "c1", entries }, ...extra } }
 });
 const e = (effect, deg, more = {}) => ({ targetUuid: "Actor.t", targetId: "t", targetName: "Цель", effect, deg, ...more });

@@ -315,10 +315,4 @@ export function applyRitualItem(actor, item, buildSkills) {
   };
 }
 
-// Степени успеха d100 vs target.
-export function ritualDegrees(roll, target) {
-  if (roll <= target) return 1 + Math.floor((target - roll) / 10);
-  return -(1 + Math.floor((roll - target) / 10));
-}
-
 export function charAbbr(key) { return CHARACTERISTICS[key]?.abbr || key; }

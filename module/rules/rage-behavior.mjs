@@ -154,13 +154,13 @@ export function rageSustainTestNeeded(actor) {
 
 // ── Попытка выхода из Ярости ──────────────────────────────────────────────────
 
-/** Номер «Хода» вне боя: 6 секунд игрового времени (Раунд Foundry). */
+/** Номер «Хода» вне боя: один Раунд игрового времени (5 секунд, core стр. 32). */
 export const worldTurnIndex = worldTime => Math.floor((Number(worldTime) || 0) / SECONDS_PER_ROUND);
 
 /**
  * Значение метки «попытка выхода была» — что записать на актора.
  * В бою метка живёт до начала СВОЕГО Хода (rules/turn-flags.mjs), вне боя «Ход» —
- * 6 секунд игрового времени, поэтому рядом пишется номер такого Хода.
+ * 5 секунд игрового времени, поэтому рядом пишется номер такого Хода.
  */
 export function rageExitTriedStamp({ combatId = "", worldTime = 0 } = {}) {
   return { combatId: combatId || "", turn: worldTurnIndex(worldTime) };

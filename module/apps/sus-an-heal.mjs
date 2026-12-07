@@ -37,6 +37,7 @@ import { getChapter } from "../constants/legions.mjs";
 import { isSusAnMembraneItem } from "../rules/predicates.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 const FLAG = "warhammer-dbc";
 const USED_AT_FLAG = "susAnHealUsedAt";
@@ -87,9 +88,8 @@ function actorCombatant(actor) {
 
 async function applyHeal(actor, amount) {
   if (amount <= 0) return;
-  const cur = Number(actor.system.wounds?.value) || 0;
-  const max = Number(actor.system.wounds?.max) || 0;
-  await actor.update({ "system.wounds.value": Math.min(max, cur + amount) });
+  const { computeWoundHealing } = await import("../sheets/tabs/wounds.mjs");
+  await actor.update(computeWoundHealing(actor.system, amount));
 }
 
 /** Отложенное исцеление на предмете — {amount, dueRound} или null. */
@@ -109,8 +109,9 @@ export async function useSusAnHeal(actor, item) {
   const threshold = t + ruleMods.total;
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const success = rv <= threshold;
-  const sl = success ? Math.floor((threshold - rv) / 10) + 1 : 0;
+  const tOut = testOutcome(rv, threshold);
+  const success = tOut.success;
+  const sl = success ? tOut.deg : 0;
   const healed = sl * 2;
 
   // «В конце следующего Хода» — только пока идёт бой и актор в нём

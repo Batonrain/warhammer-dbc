@@ -367,7 +367,6 @@ export const cobaltCures = dof => Math.ceil(Math.max(0, Number(dof) || 0) / 2);
 // нечётный Провал после 1-го. Независимо от результата теста, вязь выгорает».
 // Одержимость кодом не моделируется — кнопка на самой вязи (запись kind:"script"),
 // жмёт Мастер, отметив (T) демона.
-export const HAZOFET_KEY = "runicWeave.trapOfHazofet";
 export const HAZOFET_MOD = -30;
 /** Связывание по Провалам демона: нечётные после 1-го (3, 5, 7…). */
 export const hazofetBinding = dof => Math.max(0, Math.floor((Math.max(0, Number(dof) || 0) - 1) / 2));

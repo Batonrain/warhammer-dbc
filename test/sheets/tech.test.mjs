@@ -4,7 +4,7 @@ import {
   activateTechListeners,
   activateTechMiracle,
   rollTechScan,
-  techGenResource
+  techGenResource, coldFusionModes
 } from "../../module/sheets/tabs/tech.mjs";
 
 function item({ id = "tech-1", name = "Литания Машины", type = "techPower", system = {} } = {}) {
@@ -423,6 +423,36 @@ describe("tech resources", () => {
       "system.energy.value": 2
     });
     expect(captured.chat[0].content).toContain("Poor.Q");
+  });
+
+  it("Холодный Синтез Best.Q: полудействием 2⚙ за 1⚡, свободным — 3⚙ (стр. 271)", async () => {
+    expect(coldFusionModes("good").map(m => [m.key, m.ratio])).toEqual([["free", 4], ["half", 3]]);
+    expect(coldFusionModes("common").map(m => [m.key, m.ratio])).toEqual([["half", 3]]);
+    const a = actor({ system: {
+      noosphereConnected: true, cognition: { value: 6, max: 6, regen: 2 },
+      energy: { value: 1, max: 6, maxTotal: 6 }
+    } });
+    const implant = item({ name: "Двигатель Холодного Синтеза", type: "implant", system: { quality: "best" } });
+    const done = techGenResource(a, implant, { res: "energy", amount: 0, fromCognition: 1 });
+    await new Promise(r => setTimeout(r, 0));
+    await captured.press("half", {});
+    await done;
+    expect(a.updates[0]).toEqual({ "system.cognition.value": 0, "system.energy.value": 4 });
+    expect(captured.chat[0].content).toContain("полудействие");
+  });
+
+  it("Холодный Синтез: пока открыто окно режима, ⚙ потратили — считается по свежему значению (ревью Б2)", async () => {
+    const a = actor({ system: {
+      noosphereConnected: true, cognition: { value: 6, max: 6, regen: 2 },
+      energy: { value: 1, max: 6, maxTotal: 6 }
+    } });
+    const implant = item({ name: "Двигатель Холодного Синтеза", type: "implant", system: { quality: "best" } });
+    const done = techGenResource(a, implant, { res: "energy", amount: 0, fromCognition: 1 });
+    await new Promise(r => setTimeout(r, 0));
+    a.system.cognition = { ...a.system.cognition, value: 2 }; // другой расчёт успел потратить 4⚙
+    await captured.press("half", {});
+    await done;
+    expect(a.updates[0]).toEqual({ "system.cognition.value": 0, "system.energy.value": 2 });
   });
 
   it("rollTechScan делегирует общий бросок навыка", () => {

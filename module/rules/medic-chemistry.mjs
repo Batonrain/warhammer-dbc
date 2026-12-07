@@ -28,6 +28,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { hasItemNamed } from "./req-atom.mjs";
+import { SECONDS_PER_ROUND } from "./condition-duration.mjs";
 
 const NS = "warhammer-dbc";
 export const MEDIC_STOCK_FLAG = "medicStock";
@@ -36,7 +37,7 @@ export const ANTIVENOM_FLAG = "antivenomImmunity";
 export const ANTIVENOM_KNOWN_FLAG = "antivenomKnown";
 export const PLACEBO_SCENE_FLAG = "placeboUsedScene";
 export const ANTIVENOM_SECONDS = 24 * 3600;
-export const SECONDS_PER_ROUND = 6;
+export { SECONDS_PER_ROUND };
 
 export const hasCook = a => hasItemNamed(a, "Cook", ["talent"]);
 export const hasAntivenom = a => hasItemNamed(a, "Antivenom", ["talent"]);

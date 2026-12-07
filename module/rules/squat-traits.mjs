@@ -50,6 +50,7 @@
 import { hasRuleFlag } from "./flags.mjs";
 import { hasAbility } from "./ability-by-key.mjs";
 import { NEW_MEN } from "./new-men.mjs";
+import { SECONDS_PER_ROUND } from "./condition-duration.mjs";
 
 export const CLEVER_HANDS          = "trait.cleverHands";
 export const HARD_AS_STONE         = "trait.hardAsStone";
@@ -155,7 +156,7 @@ export const SURE_TREAD_UNSLOWED_FLAG = "sureTreadUnslowed";
 
 /**
  * Метка «этого Хода»: бой, Раунд и Ход трекера; вне боя — игровое время, после
- * которого метка живёт 6 секунд (один Ход по книге).
+ * которого метка живёт один Раунд (5 секунд, core стр. 32).
  */
 export function sureTreadTurnStamp(combat = globalThis.game?.combat, worldTime = globalThis.game?.time?.worldTime) {
   if (combat?.started) return { combatId: combat.id, round: combat.round, turn: combat.turn };
@@ -174,7 +175,7 @@ export function sureTreadUnslowedActive(stamp, combat = globalThis.game?.combat,
   }
   if (combat?.started) return false;
   const dt = (Number(worldTime) || 0) - (Number(stamp.worldTime) || 0);
-  return dt >= 0 && dt < 6;
+  return dt >= 0 && dt < SECONDS_PER_ROUND;
 }
 
 /**

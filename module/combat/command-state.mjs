@@ -14,7 +14,7 @@
 //     выдаёт Талант на срок Команды.
 //
 //  Писать чужие документы (Отряд, подчинённых) может не каждый клиент —
-//  такие записи уходят активному ГМу по общему сокету (warhammer-dbc.mjs).
+//  такие записи уходят активному ГМу по общему сокету (module/socket-handlers.mjs).
 // ════════════════════════════════════════════════════════════════════════════
 
 import { registerRuleSource } from "../rules/source-registry.mjs";
@@ -35,6 +35,8 @@ import { NO_COMMAND_CAPABILITY } from "../rules/naga-traits.mjs";
 import { COMMAND_SUPPRESSED_FLAG, commandSuppression, commandSuppressedNow, commandSuppressionExpired } from "../rules/command-suppression.mjs";
 import { phantasmCoversNow, PHANTASM_COMMAND_SUCCESSES } from "../rules/phantasm-field.mjs";
 import { tokenDocDistance } from "../rules/token-distance.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 /**
  * Не принимает Командования (Безграничное Тщеславие, rules/naga-traits.mjs).
@@ -56,7 +58,6 @@ export function refusesCommand(actor) {
 }
 
 const NS = "warhammer-dbc";
-const SOCKET = "system.warhammer-dbc";
 export const COMMAND_LOST_FLAG = "commandLost";
 const TACTIC_FLAG = "commandTactic";
 
@@ -335,7 +336,7 @@ export function commandMoraleOn(actor) {
 export async function updateOrRelay(doc, update) {
   if (!doc) return;
   if (doc.isOwner) return doc.update(update);
-  game.socket.emit(SOCKET, { action: "commandUpdate", uuid: doc.uuid, update, userId: game.user.id });
+  sendToGM("commandUpdate", { uuid: doc.uuid, update });
 }
 
 /**
@@ -697,7 +698,7 @@ export async function concealCowardice(message, skill) {
   const mods = collectTestMods(actor, { kind: "skill", skill, char: "fel" });
   const threshold = base + mods.total;
   const roll = await new Roll("1d100").evaluate();
-  const ok = roll.total <= threshold;
+  const ok = testOutcome(roll.total, threshold).success;
   if (ok) await restoreCommandSnapshot(snap.entries);
   if (message.isOwner) await message.setFlag(NS, "commandSnapshot", { ...snap, used: true });
   const label = skill === "charm" ? "Charm" : "Deceive";
@@ -906,7 +907,7 @@ export async function rollMindControlTest(actor, squad) {
   const mods = collectTestMods(actor, { kind: "skill", char: "wp" });
   const threshold = wp + coh + mods.total;
   const roll = await new Roll("1d100").evaluate();
-  const ok = roll.total <= threshold;
+  const ok = testOutcome(roll.total, threshold).success;
   if (!ok) {
     const combat = game.combat;
     await updateOrRelay(actor, { [`flags.${NS}.${COMMAND_LOST_FLAG}`]: { combatId: combat?.id ?? "", round: Number(combat?.round) || 0 } });

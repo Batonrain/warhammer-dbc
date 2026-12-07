@@ -6,6 +6,7 @@ import { oddSuccesses } from "../rules/psy-tails.mjs";
 import { DELAYED_SUMMONS_FLAG, delayedSummonsOf } from "../rules/delayed-summon.mjs";
 import { psySummonOf, LESSER_DAEMONS, soulEntries, ritualEntries, soulLoad, soulRoom, soulCapacity,
   MARK_FLAG, MARKABLE, isMarkedBy, markLimit, markedItems, calledPatch, displacedArmour } from "../rules/psy-summons.mjs";
+import { palmsFree } from "../rules/hands.mjs";
 
 const NS = "warhammer-dbc";
 const num = v => Number(v) || 0;
@@ -78,9 +79,11 @@ const allActors = () => {
 async function arsenal(actor, power, key) {
   const marked = markedItems(actor, key, allActors());
   const what = key === "call" ? "предмет на ладонь" : `до ${markLimit(key, actor)} (Inf.b)`;
-  const answer = await dialog(power.name, `<p>Помечено: ${marked.length ? marked.map(m => `${esc(m.item.name)}${m.owner.uuid === actor.uuid ? "" : ` (у ${esc(m.owner.name)})`}`).join(", ") : "ничего"}.</p>`,
-    [{ action: "mark", label: `Пометить (${what})`, default: !marked.length },
-      ...(marked.length ? [{ action: "call", label: key === "call" ? "Призвать в руку" : "Призвать отмеченное", default: true }] : []), { action: "no", label: "Отмена" }]);
+  const busy = key === "call" && marked.length > 0 && palmsFree(actor) < 1; // Зов (стр. 295): «манифестация с пустой рукой»
+  const answer = await dialog(power.name, `<p>Помечено: ${marked.length ? marked.map(m => `${esc(m.item.name)}${m.owner.uuid === actor.uuid ? "" : ` (у ${esc(m.owner.name)})`}`).join(", ") : "ничего"}.</p>${
+    busy ? "<p>✋ Свободной руки нет — Зов призывает только в пустую руку. Уберите оружие и манифестируйте снова.</p>" : ""}`,
+    [{ action: "mark", label: `Пометить (${what})`, default: !marked.length || busy },
+      ...(marked.length && !busy ? [{ action: "call", label: key === "call" ? "Призвать в руку" : "Призвать отмеченное", default: true }] : []), { action: "no", label: "Отмена" }]);
   if (answer === "mark") await markItems(actor, power, key, marked);
   if (answer === "call") await callItems(actor, power, key, marked);
 }

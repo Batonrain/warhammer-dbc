@@ -780,3 +780,75 @@ describe("ЭМИ без урона", () => {
     expect(card({ wp: { ...base.wp, haywire: true, haywireRating: 3 } })).not.toContain("wh-apply-haywire-btn");
   });
 });
+
+// Возврат QA 05.12: у гранат без урона (core стр. 187: Dmg «Нет» / «†» — Вихревая, Оглушающая, Фотонная,
+// Галлюциногенная, Паутинная, Дымовая) кнопка шаблона жила только внутри блока «Применить урон»,
+// которого без урона нет, — зону нельзя было поставить вовсе.
+describe("зона у оружия без урона", () => {
+  const noDmg = wp => card({ hits: [], dtLabel: "", pen: 0, wp });
+  it("Вихревая: портал «Остаётся» без срока, со смещением 1d10 и режимом vortex", () => {
+    const html = noDmg({ blastRating: 6, lingerRating: "?", lingerDrift: "1d10", lingerMode: "vortex" });
+    expect(html).toContain("wh-place-template-btn");
+    expect(html).toContain('data-meters="6"');
+    expect(html).toContain('data-linger="?"');
+    expect(html).toContain('data-linger-drift="1d10"');
+    expect(html).toContain('data-linger-mode="vortex"');
+    expect(html).toContain("Разместить зону «Остаётся»");
+    expect(html).not.toContain("Применить к цели");
+  });
+  it("Оглушающая (Blast 3, без урона): разовый шаблон — отметить цели", () => {
+    const html = noDmg({ blastRating: 3 });
+    expect(html).toContain("wh-place-template-btn");
+    expect(html).toContain('data-meters="3"');
+    expect(html).not.toContain("data-linger");
+  });
+  it("Паутинная (Linger 10 без урона): разовый шаблон, а не зона с уроном 0 каждый ход", () => {
+    const html = noDmg({ blastRating: 3, lingerRating: 10 });
+    expect(html).toContain("wh-place-template-btn");
+    expect(html).not.toContain("data-linger");
+  });
+  it("Дымовая (Smoke 7): кнопка дымовой завесы", () => {
+    const html = noDmg({ smokeRating: 7 });
+    expect(html).toContain("wh-place-smoke-btn");
+    expect(html).toContain('data-meters="7"');
+  });
+  it("промах — ни шаблона, ни дыма; ЭМИ без урона остаётся в своей секции", () => {
+    expect(card({ hit: false, hits: [], hitsCount: 0, wp: { blastRating: 6, lingerRating: "?", lingerMode: "vortex" } }))
+      .not.toContain("wh-place-template-btn");
+    expect(card({ hit: false, hits: [], hitsCount: 0, wp: { smokeRating: 7 } })).not.toContain("wh-place-smoke-btn");
+    const emp = noDmg({ haywire: true, haywireRating: 3, blastRating: 3 });
+    expect(emp.match(/wh-place-template-btn/g)).toHaveLength(1);
+  });
+  it("оружие с уроном — шаблон по-прежнему один, в блоке «Применить урон»", () => {
+    const html = card({ wp: { blastRating: 3 } });
+    expect(html.match(/wh-place-template-btn/g)).toHaveLength(1);
+  });
+});
+
+// Всадник-Защитник (за столом 05.12): «из засады» — галочка «Цель Врасплох»,
+// «со спины» — Незримая атака. Обе гасят перевод попадания на всадника
+// (rules/mount.mjs::hitTarget читает data-unseen кнопки, которую жмёт игрок).
+describe("кнопка верхового попадания: засада для Всадника-Защитника", () => {
+  const btn = html => html.match(/<button class="wh-mount-hit-btn"[^>]*>/)?.[0] ?? "";
+  it("обычная атака — data-unseen=0, засада или Незримая — 1", () => {
+    expect(btn(card())).toContain('data-unseen="0"');
+    expect(btn(card({ ambush: true }))).toContain('data-unseen="1"');
+    expect(btn(card({ unseen: true }))).toContain('data-unseen="1"');
+  });
+});
+
+// task-40f9 (справка Аудита spravka-gaz-0612): Газовая Бомба — Blast 6, Toxic 1, Linger 1d10, урона нет. Облако
+// газа держится зоной и травит вошедших (кнопки Toxic без проверки пробития) — режим зоны gas.
+describe("облако газа без урона", () => {
+  const noDmg = wp => card({ hits: [], dtLabel: "", pen: 0, wp });
+  it("Toxic + Linger: зона «Остаётся» режима gas со свойствами газа", () => {
+    const html = noDmg({ blastRating: 6, lingerRating: "1d10", breachProps: [{ key: "toxic", rating: 1 }] });
+    expect(html).toContain('data-linger="1d10"');
+    expect(html).toContain('data-linger-mode="gas"');
+    expect(html).toContain('data-gas-props="[{&quot;key&quot;:&quot;toxic&quot;,&quot;rating&quot;:1}]"');
+    expect(html).toContain("облако газа");
+  });
+  it("Linger без свойств «при пробитии» (Паутинная) — по-прежнему разовый шаблон", () => {
+    expect(noDmg({ blastRating: 3, lingerRating: 10, breachProps: [] })).not.toContain("data-linger");
+  });
+});

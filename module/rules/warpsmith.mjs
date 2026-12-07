@@ -1,5 +1,6 @@
 
 import { itemHasName } from "./predicates.mjs";
+import { charBonus } from "./astartes-elite-common.mjs";
 import { itemHasKey } from "./item-marker.mjs";
 import { isMachineTrait } from "./flesh-is-weak.mjs";
 import { findGroupEntry } from "../constants/skill-specializations.mjs";
@@ -62,7 +63,6 @@ export const hasWarpsmithAbility = actor => hasIronCage(actor) || hasSigilOfDomi
 
 const num = v => Number(v) || 0;
 const charTotal = (actor, key) => num(actor?.system?.characteristics?.[key]?.total);
-const charBonus = (actor, key) => num(actor?.system?.characteristics?.[key]?.bonus);
 
 export function techUseTotal(actor) {
   const skill = actor?.system?.skills?.techUse;

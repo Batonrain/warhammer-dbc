@@ -11,6 +11,23 @@ const NS = "warhammer-dbc";
 const BESTIARY = "warhammer-dbc.bestiary";
 const FIEND_NAME = "Night Fiend";
 
+/**
+ * Смерть констатирована (sheets/tabs/body.mjs::setDeceased): «Вампир знает, когда умер его Раб» —
+ * шёпот владельцам Вампира и ГМу.
+ */
+export async function offerBloodSlaveDeath(slave) {
+  const masterUuid = slave?.getFlag?.(NS, BLOOD_SLAVE_FLAG);
+  if (!masterUuid) return false;
+  const master = await fromUuid(masterUuid).catch(() => null);
+  if (!master) return false;
+  const whisper = [...(game.users ?? [])].filter(u => u.isGM || master.testUserPermission?.(u, "OWNER")).map(u => u.id);
+  await postTestCard(master, {
+    title: `Раб Крови — ${esc(master.name)}`,
+    lines: [`<div class="roll-threshold">${esc(master.name)} чувствует: его Раб Крови <b>${esc(slave.name)}</b> умер.</div>`]
+  }, { sound: false, whisper });
+  return true;
+}
+
 /** Обратить выцеленную жертву (T) в Раба Крови: встречный W+0 vs W+0. */
 export async function enslaveBloodSlave(actor) {
   if (!bloodSlaveAbilities(vampireStage(actor)).enslave) return ui.notifications.warn("⚠️ Рабов Крови Вампир создаёт со Стадии Пакта 3.") && "рано";

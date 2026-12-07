@@ -541,14 +541,6 @@ export const CONDITION_MARK_KEYS = Object.entries(CONDITIONS)
 export const CONDITION_STORED_KEYS = Object.entries(CONDITIONS)
   .filter(([, c]) => !c.mark && !c.sided).map(([key]) => key);
 
-/**
- * Потеря конечностей (sided:true, wdbc-x1nz.2.100): хранится по сторонам в
- * system.lostLimbs (rules/limb-loss.mjs), флаг и *Count — производные. В
- * отличие от меток, ставится рукой ГМа (диалог, строка уровня) — через
- * sheets/tabs/conditions.mjs, который переводит число в стороны.
- */
-export const isSidedCondition = (key) => !!CONDITIONS[key]?.sided;
-
 /** Метка ли это (а не книжное Состояние). */
 export const isConditionMark = (key) => !!CONDITIONS[key]?.mark;
 

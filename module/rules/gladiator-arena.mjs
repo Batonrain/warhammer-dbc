@@ -21,6 +21,7 @@
 
 import { itemHasName } from "./predicates.mjs";
 import { momentumPoints, MOMENTUM_PER_POINT } from "./momentum.mjs";
+import { charBonus } from "./astartes-elite-common.mjs";
 
 const NS = "warhammer-dbc";
 const hasNamed = (actor, type, name) => [...(actor?.items ?? [])].some(i => i?.type === type && itemHasName(i, name));
@@ -117,7 +118,7 @@ export function bloodyPerformanceBonus(gained, bare) {
 
 /** Ретиарий: длина цепи — A.b×2 м (наибольшая дальность метания). */
 export function retiariusChainLength(actor) {
-  return Math.floor((Number(actor?.system?.characteristics?.ag?.total) || 0) / 10) * 2;
+  return charBonus(actor, "ag") * 2;
 }
 
 /** Источник правил «gladiator»: Бестиарий — второй бонус Момента к атакам WS/S/A по «зверю». */

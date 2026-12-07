@@ -19,7 +19,7 @@
 import { CRAFT_CATEGORIES, CRAFT_QUALITY, CRAFT_TOOLS, RARITY_LABELS, RARITY_ORDER,
          RESEARCH_KINDS, CRAFT_MATERIALS, bankFromTable,
          buildAvailableSkills, findSkillOption, suggestOption,
-         computeCombined, bankFor, degreesOfSuccess, reqSkillLabel, POLYMATH_CHAIN_MAX,
+         computeCombined, bankFor, reqSkillLabel, POLYMATH_CHAIN_MAX,
          MUTANT_FIT_MOD, MUTANT_FIT_CATEGORIES, mutantFitBaseBank, mutantFitApplies } from "../constants/craft.mjs";
 import { craftIcon } from "../constants/craft-icons.mjs";
 import { VAT_QUALITY, BIO_TARGET_QUALITY, BIO_TEST_SKILLS, BIO_OUTCOMES,
@@ -32,7 +32,7 @@ import { addFatigue } from "../sheets/tabs/conditions.mjs";
 import { diceModeFor } from "../rules/test-kind.mjs";
 import { pickReroll } from "../rules/reroll-pick.mjs";
 import { critLineHtml } from "../rules/test-kind-widget.mjs";
-import { criticalOutcome } from "../rules/roll-outcome.mjs";
+import { criticalOutcome, signedDegrees } from "../rules/roll-outcome.mjs";
 import { resolveTest } from "../rules/resolve-test.mjs";
 import { mechatendrilCraftBonus, craftShiftHours, CRAFT_SHIFT_HOURS } from "../rules/mechadendrites.mjs";
 import { maxHands } from "../rules/hands.mjs";
@@ -585,7 +585,7 @@ export class CraftWorkshop extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const roll = await new Roll("1d100").evaluate();
     const rv = roll.total;
-    const dos = degreesOfSuccess(rv, limit);
+    const dos = signedDegrees(rv, limit, { crit: resolveTest({ actor: crafter, kind: "skill" }).crit });
 
     let outcome, resultQuality = proj.bioTarget, advance = 0;
     if (dos >= 5)       { outcome = BIO_OUTCOMES[0]; advance = 1;
@@ -667,12 +667,17 @@ export class CraftWorkshop extends HandlebarsApplicationMixin(ApplicationV2) {
     // Гекатонхейр (Разобрать tfgq9): смена короче 8 ч на 30 мин за утилитарный дендрит/лишнюю руку, не меньше 2 ч.
     // Инфернальное Вдохновение Когитора (Sahara 583-29da): смена Исследования вдвое короче, Успехи ×2.
     const cogitor = cogitorResearchShift(crafter, proj.mode, CRAFT_SHIFT_HOURS);
-    const shiftHours = proj.mode === "research" ? cogitor.hours
-      : craftShiftHours(crafter, { extraArms: Math.max(0, maxHands(crafter) - 2) }) + (slowBonus ? 4 : 0);
-    const shiftHoursNote = cogitor.source
-      ? `${cogitor.source}: смена Исследования длится ${String(shiftHours).replace(".", ",")} ч вместо ${CRAFT_SHIFT_HOURS}, Успехи смены удваиваются`
-      : shiftHours !== CRAFT_SHIFT_HOURS + (slowBonus ? 4 : 0)
-      ? `Гекатонхейр: смена длится ${String(shiftHours).replace(".", ",")} ч вместо ${CRAFT_SHIFT_HOURS + (slowBonus ? 4 : 0)}` : "";
+    // Медленная Смена: +4 ч и в Крафте, и в Исследовании — +30 галочка даёт в обоих (ревью 05.12).
+    const slowHours = slowBonus ? 4 : 0;
+    const baseHours = proj.mode === "research" ? cogitor.hours
+      : craftShiftHours(crafter, { extraArms: Math.max(0, maxHands(crafter) - 2) });
+    const shiftHours = baseHours + slowHours;
+    const hrs = h => String(h).replace(".", ",");
+    const shiftHoursNote = [
+      cogitor.source ? `${cogitor.source}: смена Исследования длится ${hrs(baseHours)} ч вместо ${CRAFT_SHIFT_HOURS}, Успехи смены удваиваются`
+        : baseHours !== CRAFT_SHIFT_HOURS ? `Гекатонхейр: смена длится ${hrs(baseHours)} ч вместо ${CRAFT_SHIFT_HOURS}` : "",
+      slowHours ? `Медленная Смена: смена длится ${hrs(shiftHours)} ч вместо ${hrs(baseHours)}` : ""
+    ].filter(Boolean).join("; ");
     // Фрейм Шедевра: выбор на проект спрашивается один раз (rules/mechanicus-craft.mjs).
     if (masterpieceEligible(crafter, proj) && proj.masterpieceFrame == null) {
       proj.masterpieceFrame = !!(await foundry.applications.api.DialogV2.confirm({
@@ -719,11 +724,13 @@ export class CraftWorkshop extends HandlebarsApplicationMixin(ApplicationV2) {
       for (let i = 0; i < rollCount; i++) rolls.push(await new Roll("1d100").evaluate());
       const picked = pickReroll(rolls.map(r => r.total), diceMode?.mode);
       roll = rolls[picked.index];
-      rv = picked.value; dos = degreesOfSuccess(rv, limit);
+      rv = picked.value;
+      const critRange = resolveTest({ actor: crafter, kind: "skill" }).crit;
+      dos = signedDegrees(rv, limit, { crit: critRange });
       diceNote = diceMode
         ? `<div class="wh-craft-roll-line">${effMode === "advantage" ? "Преимущество" : "Помеха"}${effMode !== proj.diceMode ? " (Талант)" : ""}: отброшено ${picked.dropped.join(", ")}</div>`
         : "";
-      crit = criticalOutcome(rv, resolveTest({ actor: crafter, kind: "skill" }).crit);
+      crit = criticalOutcome(rv, critRange);
     }
     const critLine = critLineHtml(crit);
     const poly = polymathCrit(crafter, crit.success, chain);
@@ -1048,7 +1055,7 @@ export class CraftWorkshop extends HandlebarsApplicationMixin(ApplicationV2) {
     // конкретного ученика (monotonyPenalty смотрит инвентарь актора).
     const teacherRoll = await new Roll("1d100").evaluate();
     const teacherLimit = T.teacherLimit + (T.teacherTalent ? 0 : monotonyPenalty(T.teacher, proj.monotony));
-    const teacherDos = degreesOfSuccess(teacherRoll.total, teacherLimit);
+    const teacherDos = signedDegrees(teacherRoll.total, teacherLimit, { crit: resolveTest({ actor: T.teacher, kind: "skill" }).crit });
     const comboBonus = proj.socialKey ? studentBonusFromTeacherCombo(teacherDos) : 0;
 
     const lines = [`<div class="wh-craft-roll-line ${teacherDos > 0 ? "ok" : "fail"}">Учитель — Trade(Instructor)(I)+10${socialDef ? ` + ${esc(socialDef.label)}` : ""}: <b>${teacherRoll.total}</b> vs ${teacherLimit} → ${teacherDos > 0 ? `+${teacherDos} успеха` : `${teacherDos} (провал)`}${T.teacherTalent ? " (Учитель: Успехи ×2 в формуле xp)" : ""}</div>`];
@@ -1064,7 +1071,7 @@ export class CraftWorkshop extends HandlebarsApplicationMixin(ApplicationV2) {
       const limit = opt.total + comboBonus + clearMindBonus + monotonyPenalty(s.actor, proj.monotony);
       const roll = await new Roll("1d100").evaluate();
       rolls.push(roll);
-      const dos = degreesOfSuccess(roll.total, limit);
+      const dos = signedDegrees(roll.total, limit, { crit: resolveTest({ actor: s.actor, kind: "skill" }).crit });
       const xp = trainingXpGain(teacherDos, dos, { doubleTeacher: T.teacherTalent });
 
       // Цель «Элитный архетип» (Клэйвекс) — не xp-запас: при успехе курса

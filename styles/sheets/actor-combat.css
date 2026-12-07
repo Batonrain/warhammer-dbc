@@ -1775,8 +1775,18 @@
   font-size: 11px; color: var(--wh-mint, #b8ffd8); opacity: .9;
 }
 .warhammer-dbc .shield-ctl-spacer { flex: 1 1 auto; }
+/* Форма щита «Любой» и «голова / обе ноги» Каплевидного */
+.warhammer-dbc .shield-form { flex: 0 0 auto; font-size: 11px; color: #7fbf9f; }
+.warhammer-dbc .shield-form-select { width: auto; height: 19px; padding: 0 4px; font-size: 11px; color: #dfffe9; background: #0b2416; border: 1px solid var(--wh-accent, #4dffa6); border-radius: 3px; }
+.warhammer-dbc .shield-form-select.is-empty { color: #ffcf70; border-color: #ffcf70; }
+.warhammer-dbc .shield-form-warn { font-size: 11px; color: #ffcf70; }
+.warhammer-dbc .shield-variant { display: inline-flex; flex: 0 0 auto; }
+.warhammer-dbc .shield-variant.is-dim { opacity: .55; }
+.warhammer-dbc .shield-variant .shield-variant-btn:first-child { border-radius: 3px 0 0 3px; }
+.warhammer-dbc .shield-variant .shield-variant-btn:last-child { border-radius: 0 3px 3px 0; border-left: none; }
 .warhammer-dbc .shield-hand-btn,
 .warhammer-dbc .shield-raise-btn,
+.warhammer-dbc .shield-variant-btn,
 .warhammer-dbc .shield-dendrite-btn {
   flex: 0 0 auto; width: auto;
   padding: 1px 8px; font-size: 11px; line-height: 1.5;
@@ -1787,9 +1797,11 @@
 .warhammer-dbc .shield-hand-btn { min-width: 24px; text-align: center; }
 .warhammer-dbc .shield-hand-btn:hover,
 .warhammer-dbc .shield-raise-btn:hover,
+.warhammer-dbc .shield-variant-btn:hover,
 .warhammer-dbc .shield-dendrite-btn:hover { border-color: var(--wh-accent, #4dffa6); color: #d8ffe9; }
 .warhammer-dbc .shield-hand-btn.is-on,
 .warhammer-dbc .shield-raise-btn.is-on,
+.warhammer-dbc .shield-variant-btn.is-on,
 .warhammer-dbc .shield-dendrite-btn.is-on {
   color: #0b1a12; background: var(--wh-accent, #4dffa6);
   border-color: var(--wh-accent, #4dffa6); font-weight: 700;

@@ -8,8 +8,8 @@ import { describe, it, expect } from "vitest";
 import { tempHazardIntervalSeconds } from "../../module/rules/temperature-hazard.mjs";
 
 describe("tempHazardIntervalSeconds", () => {
-  it("каждый Ход — длина Раунда (6 секунд)", () => {
-    expect(tempHazardIntervalSeconds("каждый Ход")).toBe(6);
+  it("каждый Ход — длина Раунда (5 секунд)", () => {
+    expect(tempHazardIntervalSeconds("каждый Ход")).toBe(5);
   });
 
   it("минуты/часы книги переведены верно", () => {

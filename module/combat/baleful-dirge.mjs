@@ -7,6 +7,7 @@ import { testOutcome } from "../rules/roll-outcome.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { hasItemNamed } from "../rules/req-atom.mjs";
 import { DIRGE_SINGING_FLAG, DIRGE_TARGET_FLAG, DIRGE_RADIUS } from "../rules/baleful-dirge.mjs";
+import { tokensThatHear } from "./perception-scene.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -17,9 +18,13 @@ export async function useBalefulDirge(actor) {
   }
   const combat = game.combat?.started ? game.combat : null;
   await actor.setFlag(NS, DIRGE_SINGING_FLAG, combat ? { combatId: combat.id, round: combat.round ?? 0 } : { at: game.time?.worldTime ?? 0 });
+  const singer = actor.getActiveTokens?.()?.[0];
+  const heard = singer ? tokensThatHear(singer, globalThis.canvas?.tokens?.placeables, DIRGE_RADIUS) : [];
+  const names = [...new Set(heard.filter(d => !d.hidden).map(d => d.name ?? d.actor?.name).filter(Boolean))];
+  const who = names.length ? [`<div class="roll-threshold">Слышат сейчас: ${names.map(esc).join(", ")}.</div>`] : [];
   await postTestCard(actor, {
     icon: "🎶", title: `Мрачный Плач — ${esc(actor.name)}`,
-    lines: [`<div class="roll-threshold">Свободное действие: ${esc(actor.name)} поёт до начала своего следующего Хода и не может говорить (даже телепатически или через ноосферу). Все, кто слышит его в ${DIRGE_RADIUS} м, в начале своего Хода проходят W+0 — провал даёт −10 ко всем тестам, кроме T, пока песня длится или пока цель не пройдёт W. Чтобы продолжать, жмите кнопку Таланта каждый Ход.</div>`],
+    lines: [`<div class="roll-threshold">Свободное действие: ${esc(actor.name)} поёт до начала своего следующего Хода и не может говорить (даже телепатически или через ноосферу). Все, кто слышит его в ${DIRGE_RADIUS} м, в начале своего Хода проходят W+0 — провал даёт −10 ко всем тестам, кроме T, пока песня длится или пока цель не пройдёт W. Чтобы продолжать, жмите кнопку Таланта каждый Ход.</div>`, ...who],
     sections: [`<div class="roll-defense-section"><button type="button" class="wh-dirge-test-btn" data-singer-uuid="${esc(actor.uuid)}">🎶 W+0 против Плача — выберите свой токен</button></div>`]
   }, { sound: false });
 }

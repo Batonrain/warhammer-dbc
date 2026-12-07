@@ -75,6 +75,27 @@ describe("spendInfamy — «Исцеление» по Богам (module/apps/in
     expect(actor.system.wounds.critical).toBe(0);
   });
 
+  it("Касание Парии: лечит только сверх «шрама», Отрицательные — частично (аудит 20)", async () => {
+    captured.nextRoll = 3;                                 // 1d5+1 = 4, + 3 Отрицательных = 7 хочется
+    const actor = actorWith({ cor: 20 });                  // недостаёт 10 + 3 = 13, шрам 11 → можно 2
+    actor.getFlag = (ns, k) => (k === "pariahScar" ? 11 : undefined);
+    await spend(actor, "heal", "undivided");
+    expect(actor.system.wounds.critical).toBe(1);          // 2 ушли в Отрицательные
+    expect(actor.system.wounds.value).toBe(10);
+    expect(actor.system.fate.value).toBe(4);               // Очко потрачено
+    expect(captured.chat[0].content).toContain("восстановлено <b>0</b> Ран");
+    expect(captured.chat[0].content).toContain("5 Ран от касания Парии");
+  });
+
+  it("Касание Парии на всех недостающих Ранах — предупреждает, Очко цело (аудит 20)", async () => {
+    const actor = actorWith({ cor: 20 });
+    actor.getFlag = (ns, k) => (k === "pariahScar" ? 13 : undefined);
+    await spend(actor, "heal", "undivided");
+    expect(captured.warnings.some(w => /касания Парии/.test(w))).toBe(true);
+    expect(actor.system.fate.value).toBe(5);
+    expect(actor.system.wounds.critical).toBe(3);
+  });
+
   it("Кхорн, Кровотечение — предупреждает и не лечит вовсе", async () => {
     const actor = actorWith({ cor: 20, bleeding: true });
     await spend(actor, "heal", "khorne");

@@ -13,6 +13,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { itemHasName } from "./predicates.mjs";
+import { corBonusOf } from "./astartes-elite-common.mjs";
 
 const NS = "warhammer-dbc";
 /** Пути Силы, доступные Тёмным Искусствам. */
@@ -41,7 +42,7 @@ export const hasWarpDancer = actor => hasTalent(actor, "Warp Dancer");
 /** Тёмные Искусства: «Не может поднимать PR выше своего Cor.b» — потолок PR или null. */
 export function darkArtsPrCap(actor) {
   if (!hasDarkArts(actor)) return null;
-  return Math.max(0, Math.floor((Number(actor?.system?.corruption?.value) || 0) / 10));
+  return corBonusOf(actor);
 }
 /** Тёмные Искусства: «+40 к тестам Пси-Чутья на засекание его психосил» (0 — нет Черты). */
 export const DARK_ARTS_DETECT_BONUS = 40;

@@ -28,10 +28,10 @@ function crafterActor(over = {}) {
   };
 }
 
-function newApp(crafterId, { categoryKey = "explosive", slowShift = false } = {}) {
+function newApp(crafterId, { categoryKey = "explosive", slowShift = false, mode = "craft" } = {}) {
   const app = Object.create(CraftWorkshop.prototype);
   app.projects = [{
-    id: "p1", title: "", collapsed: false, mode: "craft",
+    id: "p1", title: "", collapsed: false, mode,
     crafterId, categoryKey, // S("techUse") — простая одиночная требуемая проверка
     rarity: 0, quality: "common", toolKey: "common",
     gmMod: 0, assistants: 0, baseBank: 20, improve: false, monotony: false,
@@ -144,6 +144,16 @@ describe("_rollShift: Преимущество от Талантов (wdbc-u0by)
 
     expect(captured.rolls).toEqual(["1d100", "1d100"]);
     expect(captured.chat[0].content).toContain("Преимущество (Талант): отброшено 80");
+    // +4 часа к смене (книга: «смена длится на 4 часа дольше») — строкой в карточке.
+    expect(captured.chat[0].content).toContain("Медленная Смена: смена длится 12 ч вместо 8");
+  });
+
+  it("Slow Shift в Исследовании — те же +4 ч, что и в Крафте (ревью 05.12)", async () => {
+    currentCrafter.items = [{ type: "talent", name: "Slow Shift / Медленная Смена" }];
+    const app = newApp("crafter-1", { slowShift: true, mode: "research" });
+    captured.dice = [80, 20];
+    await app._rollShift("p1");
+    expect(captured.chat[0].content).toContain("Медленная Смена: смена длится 12 ч вместо 8");
   });
 
   it("Slow Shift выбран, но Таланта нет — ничего не подменяется (защита от несогласованных данных)", async () => {

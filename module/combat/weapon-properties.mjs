@@ -242,6 +242,8 @@ export function aggregateAuto(props) {
     recoilRating: 0, carbine: false, antiAir: false, gyroStabilized: false,
     independent: false, wrist: false, digital: false, crunch: false, cheapShot: false,
     smokeRating: 0, lingerRating: 0, lingerDrift: 0, lingerMode: "", revolver: false,
+    // Свойства «при пробитии брони» (Toxic, Rad…) {key, rating} — облако газа без урона несёт их в зону.
+    breachProps: [],
     combi: false, cognis: false, arcing: false, arcRating: 0, arcDamage: 0,
     // Электродуга Best.Q (wdbc-3hgd0): Пробитие дуг (null — обычное, = Y) и
     // цепная дуга «дуги сами несут Arc (X/Y)»; Электропроводящее оружие.
@@ -272,6 +274,7 @@ export function aggregateAuto(props) {
     const au = p.def.auto;
     if (!au) continue;
     const r = p.rating || 0;
+    if ([].concat(au.targetEffect ?? []).some(te => te?.onBreach)) a.breachProps.push({ key: p.def.key, rating: p.rating ?? 0 });
 
     if (au.attackMod)     a.attackMod += au.attackMod;
     if (au.noAim)         a.noAim = true;
@@ -575,7 +578,7 @@ export function buildPropertyChatBlock(props, { jamAt } = {}) {
  * и _applyWeaponPropEffect резолвит актора по uuid вместо requireControlledActor,
  * не спрашивая игрока выцелить токен на сцене заново.
  */
-export function buildTargetEffectButtons(props, { hit, ammoName = "", forceActor = null, deg = null, damageType = "", hitLocation = "", poisoner = false, poisonBestOfTwo = false, trueRot = false, pyromaniac = false, pyromaniacAttackerUuid = "", igniter = "", fireDance = false, unarmed = false, unseen = false, daemonBypass = false, psy = null } = {}) {
+export function buildTargetEffectButtons(props, { hit, ammoName = "", forceActor = null, deg = null, damageType = "", hitLocation = "", poisoner = false, poisonBestOfTwo = false, trueRot = false, pyromaniac = false, pyromaniacAttackerUuid = "", igniter = "", fireDance = false, unarmed = false, unseen = false, daemonBypass = false, psy = null, gas = "" } = {}) {
   if (!hit) return "";
   const btns = [];
 
@@ -627,7 +630,10 @@ export function buildTargetEffectButtons(props, { hit, ammoName = "", forceActor
         `data-wp-armor-pen="${te.armorPenDamage ? 1 : 0}"`,
         // «При пробитии брони» (Rad/Toxic/…, wdbc-x1nz.2.79) — проверяется
         // в hooks.mjs::_applyWeaponPropEffect по итогу применения урона.
-        `data-wp-on-breach="${te.onBreach ? 1 : 0}"`,
+        // Газ без урона (Газовая Бомба, стр. 188: «автоматически пробивает негерметичную броню»; Кадило, облако
+        // «Остаётся») — пробитие не проверяется, взамен герметичная броня и противогаз (hooks.mjs, rules/gas.mjs).
+        `data-wp-on-breach="${te.onBreach && !gas ? 1 : 0}"`,
+        `data-wp-gas="${te.onBreach ? gas : ""}"`,
         // Rad (X): урон из рейтинга уходит в T, а не в Раны, и копится «за
         // бой» (combat/radiation.mjs::applyRadHit, wdbc-x1nz.10).
         `data-wp-radiation="${te.radiation ? 1 : 0}"`,

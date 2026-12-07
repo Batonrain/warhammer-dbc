@@ -30,6 +30,7 @@ import { collectTestMods } from "../rules/roll-mods.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 // Тот же множитель, что showMeleeRangeCells (combat/range-cells.mjs) — 1.5
 // клетки сцены, «дотянуться руками» вне зависимости от точного хвата оружия.
@@ -113,7 +114,7 @@ export async function useStealFromRig(thief, victim, itemId, { melee = false } =
     const threshold = s - 30 + ruleMods.total;
     const roll = await new Roll("1d100").evaluate();
     const rv = roll.total;
-    const success = rv <= threshold;
+    const success = testOutcome(rv, threshold).success;
     const dice = await roll.render();
     if (success) await transferItem(thief, victim, itemId);
     await postTestCard(thief, {

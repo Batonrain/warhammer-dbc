@@ -22,9 +22,6 @@ import { resolveWeaponPropsList, buildTargetEffectButtons } from "./weapon-prope
 import { bloodHitLocation } from "../rules/blood-replacement.mjs";
 import { HIT_LOCATIONS } from "../constants/combat.mjs";
 
-/** Свойства, по которым граната считается газом или дымом. */
-export const CENSER_GAS_PROPS = new Set(["smoke", "hallucinogenic", "toxic"]);
-
 const propKeys = sys => (Array.isArray(sys?.weaponProps) ? sys.weaponProps : []).map(p => typeof p === "string" ? p : p?.key);
 
 /**
@@ -136,7 +133,7 @@ export async function censerAfterAttack(actor, weapon, target = null) {
     const btns = [];
     if (parts.damage) btns.push(await damageButton(sys, r, actor, rolls));
     const fx = parts.effectProps.length
-      ? buildTargetEffectButtons(resolveWeaponPropsList(parts.effectProps), { hit: true, forceActor: r }) : "";
+      ? buildTargetEffectButtons(resolveWeaponPropsList(parts.effectProps), { hit: true, forceActor: r, gas: parts.damage ? "" : "breath" }) : "";
     if (btns.length || fx) blocks.push(`<div class="roll-threshold">${esc(r.name)}:</div>${btns.join("")}${fx}`);
   }
   const content = `<div class="wh-roll-result"><div class="roll-header">${lines.join("<br>")}</div>${

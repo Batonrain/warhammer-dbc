@@ -20,6 +20,7 @@ import { postTestCard } from "../helpers/test-card.mjs";
 import { runCardOnce } from "./card-once.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 /** HTML кнопки в карточке Избирательной атаки (пусто, если условий нет). */
 export function surgicalPrecisionButtonHtml(attacker, { selective, hit, attackerUuid = "" } = {}) {
@@ -68,8 +69,7 @@ async function surgicalTest(attacker, { applyBtn, el }) {
 
   const { threshold, parts } = surgicalThreshold(attacker, kind);
   const roll = await new Roll("1d100").evaluate();
-  const success = roll.total <= threshold;
-  const deg = Math.floor(Math.abs(threshold - roll.total) / 10) + 1;
+  const { success, deg } = testOutcome(roll.total, threshold);
   const bonus = oddSuccesses(deg, success);
 
   if (applyBtn && bonus > 0) {

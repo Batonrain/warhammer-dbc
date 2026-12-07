@@ -1240,18 +1240,18 @@ export const CAPABILITIES = {
   },
 
   // ── Мелкие Изменения (DoomBC — Особые Псайкеры, стр. 4) — правки Вмешательства/
-  //    Пси-Капюшона, отдельная психическая подсистема (module/sheets/tabs/psychic.mjs).
+  //    Пси-Капюшона (combat/psy-detect.mjs::interfereReact).
   "psychic.interference.singleTestVsMundane": {
     label: "Вмешательство против не-псайкера проходит только первый тест, сравнивается напрямую с его психотестом",
-    source: "Stop Grumbling! / Не Бухти!", reader: "НЕТ ОСНОВЫ (справка Аудита 04.12.2026): меняет действие «Вмешательство» (toad-psykers, «Дополнительное действие и Таланты»), которого в системе ещё нет — отдельная задача «Действие Вмешательство + 3 Таланта»."
+    source: "Stop Grumbling! / Не Бухти!", reader: "читатель — combat/psy-detect.mjs::interferenceMode (task-53a7): не-псайкер получает кнопку Вмешательства, только тест WS, его Успехи вычитаются."
   },
   "psychic.interference.noPhysicalNoMeleeTest": {
     label: "Вмешательство больше не Физическое и не требует рукопашного теста",
-    source: "Battle of the Wits / Битва Умов", reader: "НЕТ ОСНОВЫ (справка Аудита 04.12.2026): меняет действие «Вмешательство» (toad-psykers, «Дополнительное действие и Таланты»), которого в системе ещё нет — отдельная задача «Действие Вмешательство + 3 Таланта»."
+    source: "Battle of the Wits / Битва Умов", reader: "читатель — combat/psy-detect.mjs::interferenceMode (task-53a7): без теста WS, Реакция не Физическая."
   },
   "psychic.interference.plusPsychicHoodSameRound": {
     label: "Может применить Вмешательство и Пси-Капюшон в тот же раунд за одну реакцию, эффекты складываются",
-    source: "Countermeasure / Контрмера", reader: "НЕТ ОСНОВЫ (справка Аудита 04.12.2026): меняет действие «Вмешательство» (toad-psykers, «Дополнительное действие и Таланты»), которого в системе ещё нет — отдельная задача «Действие Вмешательство + 3 Таланта»."
+    source: "Countermeasure / Контрмера", reader: "читатель — combat/psy-detect.mjs::interferenceMode (task-53a7): тем же действием Пси-капюшон (psyHoodReact free)."
   },
 
   // ── Таланты Иннари (DoomBC — Аэльдари: Ответвления, ЭЛИТНЫЕ АРХЕТИПЫ ИННАРИ)
@@ -1712,6 +1712,31 @@ export const CAPABILITIES = {
     source: "Имплант: Melanochrome / Меланохром (Астартес)",
     reader: "module/rules/radiation-scene.mjs::radProtectionOf/melanochromeMode — строка «Меланохром −1» (радиация сцены, module/combat/radiation-scene.mjs); исключение легиона — constants/legions.mjs::legionRadiation (поле rad: melanochromeProtects:false у XIX, mucranoidProtect:1 у XVIII — строка «Мукраноид −1» при установленном импланте)"
   },
+  "implant.cageOfElderTaxiarch": {
+    label: "Клеть Старца Таксиарха: любой эффект Haywire на персонажа на 2 меньше (мощность ЭМИ-поля −2 до строки таблицы). Включённая кнопкой (1⚙) — вдвое себе и обычное всем в 3 м, до следующего Хода (implant.cageOfElderTaxiarch.active)",
+    source: "Имплант: Cage of Elder Taxiarch / Клеть Старца Таксиарха (core стр. 263–275)",
+    reader: "module/rules/haywire-reduction.mjs::haywireImplantReduction — module/combat/damage.mjs::_applyHaywire"
+  },
+  "implant.cageOfElderTaxiarch.active": {
+    label: "Клеть Старца Таксиарха включена (1⚙, до начала следующего Хода): ослабление Haywire себе вдвое (−4, Best.Q −6), всем в 3 м — обычное (−2/−3)",
+    source: "Имплант: Cage of Elder Taxiarch / Клеть Старца Таксиарха (core стр. 263), запись с гейтом «включено»",
+    reader: "module/rules/haywire-reduction.mjs::haywireImplantReduction/cageSharedAmount — module/combat/damage.mjs::_applyHaywire"
+  },
+  "implant.gyroscopicAnchors.stable": {
+    label: "Гироскопические Якоря включены (до начала следующего Хода): штрафы за нестабильную платформу не действуют",
+    source: "Имплант: Gyroscopic Anchors / Гироскопические Якоря (core стр. 263), запись с гейтом «включено»",
+    reader: "module/rules/damage-talents.mjs::unstablePlatformPenalty; кнопки — module/combat/mechanicus-implants.mjs::useGyroAnchors"
+  },
+  "implant.cageOfElderTaxiarch.best": {
+    label: "Клеть Старца Таксиарха Best.Q: эффект Haywire на 3 меньше (заменяет −2, не складывается)",
+    source: "Имплант: Cage of Elder Taxiarch / Клеть Старца Таксиарха, Best.Q (запись с условием «Качество Best»)",
+    reader: "module/rules/haywire-reduction.mjs::haywireImplantReduction — module/combat/damage.mjs::_applyHaywire"
+  },
+  "radiation.backgroundImmune": {
+    label: "Иммунитет к фоновой радиации сцены (защита «иммунитет» в окне «Окружение»). Свойство оружия Rad — отдельно, записью иммунитета к Состоянию «Радиация»",
+    source: "Имплант: Omnion Shield / Омнионный Щит (все Качества); его купол Best.Q — служебная Черта ауры «Купол Омнионного Щита»",
+    reader: "module/rules/radiation-scene.mjs::radProtectionOf (RAD_BACKGROUND_IMMUNE)"
+  },
   "geneseed.core.heroSSleep": {
     label: "Десантник может перебрасывать неудачные тесты на активацию Сус-ан мембраны и может активировать её до порога −(10+T.",
     source: "Hero's Sleep / Сон Героя", reader: "rules/death-save.mjs::susAnCriticalLimit/hasHeroSleep + sheets/tabs/death.mjs::doSusAnimation — порог −(10+T.b) и переброс провала"
@@ -1836,7 +1861,7 @@ export const CAPABILITIES = {
   "rogue.core.sabotage": {
     label: "Персонаж может совершать ножом Избирательные атаки по оружию противника (−10 тяжёлое, −20 винтовки и рукопашное Л+П,",
     source: "Sabotage / Саботаж",
-    reader: "module/rules/rogue-talents.mjs (sabotageAimEntries, sabotagePenalty, sabotageEffectKind, sabotageProfileChoices) → module/sheets/attack-dialog.mjs (цели прицела «Оружие цели: …» со штрафом по классу оружия цели) → module/combat/attack.mjs (sabotageOn: урона существу нет, hitLocLabel — оружие) → module/combat/sabotage.mjs (кнопка на карточке после попадания: стрелковое — Клин system.jammed; электрическое рукопашное — отключение тем же признаком до Расклина; комбинированное — выбор профиля) → module/sheets/sheet-helpers.mjs (Клин показывается и у рукопашного) → warhammer-dbc.mjs (сокет itemUpdate пропускает system.jammed=true и метки Саботажа); нож в оружии — combat/clear-jam.mjs (вынуть полудействием), питание лентой/кабелем — fedByLine (+20) и combat/reload.mjs (подсоединить заново); читается по имени Таланта и по этому ключу"
+    reader: "module/rules/rogue-talents.mjs (sabotageAimEntries, sabotagePenalty, sabotageEffectKind, sabotageProfileChoices) → module/sheets/attack-dialog.mjs (цели прицела «Оружие цели: …» со штрафом по классу оружия цели) → module/combat/attack.mjs (sabotageOn: урона существу нет, hitLocLabel — оружие) → module/combat/sabotage.mjs (кнопка на карточке после попадания: стрелковое — Клин system.jammed; электрическое рукопашное — отключение тем же признаком до Расклина; комбинированное — выбор профиля) → module/sheets/sheet-helpers.mjs (Клин показывается и у рукопашного) → module/socket-handlers.mjs (сокет itemUpdate пропускает system.jammed=true и метки Саботажа); нож в оружии — combat/clear-jam.mjs (вынуть полудействием), питание лентой/кабелем — fedByLine (+20) и combat/reload.mjs (подсоединить заново); читается по имени Таланта и по этому ключу"
   },
   "rogue.core.streetFighting": {
     label: "Нанося Критические Эффекты ножом или кулаками (от Отрицательных Ран или Экстремального Урона),",
@@ -1885,7 +1910,7 @@ export const CAPABILITIES = {
   },
   "craft.core.stableBuild": {
     label: "Персонаж может потратить ½ смены работы (без теста), чтобы убрать у предмета в процессе Улучшения обычные штрафы на работу с ним,",
-    source: "Stable Build / Стабильная Сборка", reader: "ПРАВИЛО СТОЛА (решено за столом 29.11.2026, справка Аудита 04.12.2026): поломок и аварий техники система не ведёт."
+    source: "Stable Build / Стабильная Сборка", reader: "ПРАВИЛО СТОЛА (решено за столом 29.11.2026, справка Аудита 04.12.2026; причина исправлена 05.12.2026): штрафов у предмета в процессе Улучшения система не ведёт — снимать нечего; ½ смены без теста отмечается за столом."
   },
   "craft.core.workaholic": {
     label: "Персонаж не получает штрафы за занятие одним и тем же Крафтом несколько смен подряд. Механизировано (3-3a64): штраф −30 галочки «Монотонная работа» в Мастерской с владельца снят (смена Крафта, а в Обучении — тест самого учителя/ученика с Талантом). Сама галочка по-прежнему на слове стола — система не считает, сколько смен подряд одно и то же",
@@ -1927,7 +1952,7 @@ export const CAPABILITIES = {
     reader: "module/rules/minion-build.mjs::minionLoyalty (+10 Лояльности группе daemon, тот же приём, что Beloved Leader) и module/rules/occultist-talents.mjs::infernalMasterCommandBonus (rollBonus-приём разницы FL(Daemons)(W)−Command, через rules/sources.mjs). Цель — module/rules/predicates.mjs::isDaemonActor (тип актора daemon/demonPrince или Черта Daemonic) — «демонхост»/«демоническая машина»/«Одержимый с доминирующей личностью» своих отдельных признаков в системе не имеют, покрыты ровно тогда, когда у конкретного актора есть Daemonic."
   },
   "occultist.core.instructor": {
-    label: "Персонаж может потратить 8 часов на подготовку к ритуалу, чтобы снизить требования к ассистентам на 1 уровень продвижения нужных Навыков (убирая требование на +0). Подготовка требуется каждый раз. РЕАЛИЗОВАНО (Sahara fallbacks-instructor, 30.10.2026): галочка «Инструктор: 8 ч подготовки» в диалоге ритуала (только у носителя Таланта, не переносится между бросками) переоценивает каждого ассистента-актора по assistReq с рангом Навыков на ступень ниже; «Знает» снимается совсем. Затрагивает ТОЛЬКО записи reqSkill — раса/характеристики/Таланты ассистента не смягчаются. Сами 8 часов система не отсчитывает — это отметка игрока.",
+    label: "Персонаж может потратить 8 часов на подготовку к ритуалу, чтобы снизить требования к ассистентам на 1 уровень продвижения нужных Навыков (убирая требование на +0). Подготовка требуется каждый раз. РЕАЛИЗОВАНО (Sahara fallbacks-instructor, 30.10.2026): галочка «Инструктор: 8 ч подготовки» в диалоге ритуала (только у носителя Таланта, не переносится между бросками) переоценивает каждого ассистента-актора по assistReq с рангом Навыков на ступень ниже; «Знает» снимается совсем. Затрагивает ТОЛЬКО записи reqSkill — раса/характеристики/Таланты ассистента не смягчаются. 8 часов подготовки двигают Календарь сами при броске ритуала (helpers/world-clock.mjs; у игрока — просьба ГМу).",
     source: "Instructor / Инструктор",
     reader: "module/rules/ritual-assistants.mjs::loweredReqGroups (+ assistantQualifies) ← module/apps/ritual-cast.mjs::ritualThreshold (instructorPrepared) ← module/sheets/ritual-cast-dialog.mjs (галочка #rit-instructor); включатель — module/rules/occultist-talents.mjs::hasInstructor"
   },
@@ -2442,7 +2467,7 @@ export const CAPABILITIES = {
   "mechanicum.core.cyberneticExcellence": {
     label: "Персонаж может установить дополнительную бионическую руку, получая Трейт Multiple Arms (+1). Можно брать до ½I.b+1 (окр.▼) раз.",
     source: "Cybernetic Excellence / Кибернетическое Превосходство",
-    reader: "module/rules/cybernetic-excellence.mjs (isCyberneticExcellence/cyberneticExcellencePurchases/cyberneticExcellenceCap — по имени, не capabilityKey), module/apps/cybernetic-excellence.mjs (синхронизация Трейта Multiple Arms на акторе)"
+    reader: "module/rules/cybernetic-excellence.mjs (isCyberneticExcellence/cyberneticExcellencePurchases — по имени, не capabilityKey; потолок ½I.b+1 — cyberneticExcellenceCap, только справка, покупки им не ограничиваются), module/apps/cybernetic-excellence.mjs (синхронизация Трейта Multiple Arms на акторе)"
   },
   "mechanicum.core.cyberneticRebirth": {
     label: "Персонаж получает Трейт Machine(2).",
@@ -2522,7 +2547,7 @@ export const CAPABILITIES = {
   "pugilist.core.jockey": {
     label: "Персонаж может совершать Захват против целей крупнее себя через Acrobatics(A) вместо Athletics(S), игнорируя штрафы за разницу Размеров,",
     source: "Jockey / Жокей",
-    reader: "module/combat/grapple.mjs::applyGrappleOnHit (Захват против крупнее через Acrobatics(A) без штрафа Размера, потолок +2 Размера; grappleTechDef, jockey:true) → module/combat/jockey.mjs::resolveJockeySuccess (метка «взобрался», карточка-подсказки, «Спешиться»); sheets/attack/mods.mjs — +10 на атаки по оседланной цели (jockeyMountedBonus). Только вход: управление Полудвижением цели — вручную; читается по имени Таланта и по этому ключу"
+    reader: "module/combat/grapple.mjs::applyGrappleOnHit (Захват против крупнее через Acrobatics(A) без штрафа Размера, потолок +2 Размера; grappleTechDef, jockey:true) → module/combat/jockey.mjs::resolveJockeySuccess (метка «взобрался», карточка-подсказки, «Спешиться»); sheets/attack/mods.mjs — +10 на атаки по оседланной цели (jockeyMountedBonus). Оседланная цель не может атаковать Жокея (sheets/attack/dialog.mjs, jockeyAttackBlockReason). Управление Полудвижением цели — вручную; читается по имени Таланта и по этому ключу"
   },
   "pugilist.core.kneeStrike": {
     label: "Успешно взяв цель в Захват 2+ руками, персонаж может немедленно нанести автоматическое попадание ногой, которой ещё не атаковал,",
@@ -2547,7 +2572,7 @@ export const CAPABILITIES = {
   "pugilist.core.roundhouseKick": {
     label: "Попадая по цели равного/меньшего Размера ударом ногой с Натиска (или если её Парируют, но не Уклоняются),",
     source: "Roundhouse Kick / Пинок с Разворота",
-    reader: "module/combat/roundhouse.mjs::roundhouseButtonHtml ← module/combat/attack.mjs (кнопка на карточке попавшего Пинка с Натиска по цели не крупнее) → module/hooks.mjs (.wh-roundhouse-btn) → startRoundhouse: общее состязание Athletics(S)+10 vs Athletics(S)+0 (techniques.mjs::_showContestDialog), resolveRoundhouseSuccess — дальность ½ м за Успех до ½S.b м, дальше ¼A.b — Ничком; токен двигают руками; читается по имени Таланта и по этому ключу"
+    reader: "module/combat/roundhouse.mjs::roundhouseButtonHtml ← module/combat/attack.mjs (кнопка на карточке попавшего Пинка с Натиска по цели не крупнее) → module/hooks.mjs (.wh-roundhouse-btn) → startRoundhouse: общее состязание Athletics(S)+10 vs Athletics(S)+0 (techniques.mjs::_showContestDialog), resolveRoundhouseSuccess — дальность ½ м за Успех до ½S.b м, дальше ¼A.b — Ничком; токен цели отлетает сам (gm-relay roundhousePush, ½S.b м сверяет ГМ); читается по имени Таланта и по этому ключу"
   },
   "pugilist.core.slam": {
     label: "Взяв цель в Захват и победив во встречном Athletics на 5+ Успехов при достаточном весе подъёма,",
@@ -2928,7 +2953,7 @@ export const CAPABILITIES = {
   },
   "leadership.core.backToBack": {
     label: "Успешно совершив Команду, персонаж может получить Трейт Fanatic и дать его до ½F.b (окр.",
-    source: "Back to Back / Спиной к Спине", reader: ""
+    source: "Back to Back / Спиной к Спине", reader: "module/combat/fanatic-redirect.mjs::grantFanaticTrait (раздача Fanatic), fanaticInterceptCandidates → attack-card.mjs кнопка «Перехват» (перенос урона, раз в Раунд без Реакции — rules/cooldown.mjs)"
   },
   "leadership.core.battleSigns": {
     label: "Отряд персонажа может общаться его языком жестов, если «говорящий» в поле зрения «слушающего». Передаются только простые концепты;",
@@ -3001,7 +3026,7 @@ export const CAPABILITIES = {
   },
   "leadership.core.warChant": {
     label: "В начале Хода Лидер может распевать боевую песнь: раздаёт все 3 эффекта Командного Присутствия всем подчинённым, что слышат песнь (макс. W.",
-    source: "War Chant / Боевая Песнь", reader: ""
+    source: "War Chant / Боевая Песнь", reader: "module/rules/leadership-talents.mjs (переброс Морали, +3 Intimidate) + module/combat/command-state.mjs::chantFor → rules/command-effects.mjs::effectivePresence (все 3 эффекта Присутствия, лимит W.b×2/×20); +1 Успех — sheets/squad-sheet.mjs::_executeCommand"
   },
   // ── Избегание
   "dodge.core.adrenalineRush": {
@@ -3994,7 +4019,7 @@ export const CAPABILITIES = {
   // ── Таланты_одержимых\Дары___Единение — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite.talantyOderzhimyh.daryEdinenie.brotherhood": {
     label: "Доп. пара рук (Multiple Arms +2) на WS/BS/S/A демона; демон призывает Daemonic Armament (Демонетка — клинки/клешни,",
-    source: "Brotherhood / Дар: Братство", reader: "ЧАСТИЧНО: module/rules/hands.mjs::brotherhoodArms — +2 руки и Multiple Arms в Проявлении. Daemonic Armament — вручную"
+    source: "Brotherhood / Дар: Братство", reader: "ЧАСТИЧНО: module/rules/hands.mjs::brotherhoodArms — +2 руки и Multiple Arms в Проявлении; module/rules/brotherhood-arms.mjs — галочка «рукой демона»: WS/BS/S/A демона в тесте и атаке, урон рукопашной с S.b демона (combat/attack.mjs). Daemonic Armament — за столом"
   },
   "elite.talantyOderzhimyh.daryEdinenie.locusOfTheSymbiote": {
     label: "Излучает Локус демона (можно менять); действует на всех дружественных Одержимых в Проявлении. Только для Высших Одержимых.",
@@ -7299,7 +7324,7 @@ export const CAPABILITIES = {
   "gift.nurgle.unseenBeggar": {
     label: "Механизировано ПРЕДУСЛОВИЕ (wdbc-1rno): цена в полудействие (1 ОД) у этой записи была заведена данными и раньше — кнопка «Потратить» на панели «ВОЗМОЖНОСТИ СЕЙЧАС»; теперь она ещё и отказывает, если надето хоть что-то Качеством лучше Poor.Q, называя виновников поимённо, и делает это ДО списания — иначе полудействие сгорало бы впустую. «Снаряжение» — надетое (system.equipped) среди типов с Качеством: armor/weapon/gear/forcefield; вживлённые импланты намеренно не считаются (книга говорит «носит», а имплант полудействием не снять), ненадетое в рюкзаке — тоже. НЕ смоделирована сама иллюзия «ещё один нищий, не стоящий внимания»: это поведение наблюдателей, а не состояние актора (тот же уровень, что у Иконы Богохульства), и снятие чар вторым полудействием отдельной кнопкой не заведено",
     source: "Дар Нургл (Unseen Beggar)",
-    reader: "module/rules/unseen-beggar.mjs (чистая: betterThanPoorEquipped/unseenBeggarGateOk) — предусловие стоит в module/sheets/actor-sheet.mjs в обработчике траты Возможности, рядом со спец-случаем Локуса Фанатизма; сама цена — module/combat/capability-cost.mjs (capabilityCostPool \"action\")"
+    reader: "module/rules/unseen-beggar.mjs::betterThanPoorEquipped — его зовёт module/sheets/actor-sheet.mjs в обработчике траты Возможности (предусловие, виновники поимённо), рядом со спец-случаем Локуса Фанатизма; сама цена — module/combat/capability-cost.mjs (capabilityCostPool \"action\")"
   },
   "gift.nurgle.vulture": {
     label: "Реализовано (wdbc-1rno): три и более тела с Ранами −5 и ниже в радиусе 7 м в начале своего Хода дают одно ВРЕМЕННОЕ Очко Бесчестия (rules/temp-infamy.mjs, отдельно от общего пула), сгорающее в начале следующего Хода, если не потрачено. НЕ смоделировано: «свежие трупы» отдельной сущностью — понятия «смерть» в системе нет вовсе (разбор в шапке combat/deadly-effectiveness.mjs), на практике труп на сцене это токен с глубоко отрицательными Ранами и порог проходит; оговорка «но не от эффектов, что уничтожают тела или головы» — решение стола",
@@ -7459,7 +7484,7 @@ export const CAPABILITIES = {
   "gift.tzeentch.hiddenThreat": {
     label: "РЕАЛИЗОВАНО (15.09.2026 wdbc-1rno.1 + 16.09.2026 wdbc-1rno.2): кнопка на предмете тратит 1 Очко Бесчестия, ставит флаг actor.flags.warhammer-dbc.hiddenThreatPending. На следующей атаке этого актора (module/combat/attack.mjs) флаг снимается, атака получает общий тип Незримое (module/rules/unseen-attack.mjs) с её собственным −50 к реактивному тесту засечения, и — теперь буквально по книге (стр. 32) — Уклонение/Парирование цели РЕАЛЬНО заблокированы (disabled-кнопки с полными данными, module/combat/attack-card.mjs::defenseSection), пока цель не засечёт атаку Психочутьем/Технологиям (module/combat/unseen-attack.mjs::_performUnseenDetect) — успех снимает disabled клиентским DOM-разблоком той же карточки (module/hooks.mjs). Общий примитив (wp.unseen, гейт, персистентное засечение Ноосферным Сканированием/Варп-Зрением) — не только под этот Дар, читает любая Незримая атака системы.",
     source: "Дар Тзинч (Hidden Threat)",
-    reader: "module/rules/hidden-threat.mjs (isHiddenThreatPending/markHiddenThreatPending/consumeHiddenThreatPending), module/rules/unseen-attack.mjs (общий примитив: isUnseenAttack/isUnseenDetected/markUnseenDetectedUntilNextTurn/hasWarpSight), module/combat/attack.mjs (снятие флага, сборка unseen/unseenDetected/unseenPenalty), module/combat/attack-card.mjs::defenseSection (гейт кнопок + кнопки засечения), module/combat/unseen-attack.mjs (_performUnseenDetect — реальный тест, штраф параметризован), module/hooks.mjs (обработчик .wh-unseen-detect-btn — клиентский разблок Уклонения/Парирования); пак-предмет: kind:\"script\" hiddenThreat-mark"
+    reader: "пак-скрипт Дара (kind:\"script\" hiddenThreat-mark) — тратит Очко и сам ставит флаг hiddenThreatPending; module/rules/hidden-threat.mjs (isHiddenThreatPending/consumeHiddenThreatPending), module/rules/unseen-attack.mjs (общий примитив: isUnseenAttack/isUnseenDetected/markUnseenDetectedUntilNextTurn/hasWarpSight), module/combat/attack.mjs (снятие флага, сборка unseen/unseenDetected/unseenPenalty), module/combat/attack-card.mjs::defenseSection (гейт кнопок + кнопки засечения), module/combat/unseen-attack.mjs (_performUnseenDetect — реальный тест, штраф параметризован), module/hooks.mjs (обработчик .wh-unseen-detect-btn — клиентский разблок Уклонения/Парирования); пак-предмет: kind:\"script\" hiddenThreat-mark"
   },
   // «Infernal Armiger» физически лежит 4 файлами в packs-src/mutations/Дары_Богов/Тзинч/,
   // но system.god у них — khorne/nurgle/slaanesh/tzeentch по отдельности (не все 4 в Тзинче,
@@ -8379,7 +8404,7 @@ export const CAPABILITIES = {
   "trait.parasite": {
     label: "Реализовано частично (wdbc-ux8a). «Паразит должен коснуться жертвы и сохранять контакт как минимум 1d5 Ходов +1 Ход за каждый уровень брони в точке контакта... Успешно завершив заражение, получает полный контроль над телом и разумом хоста — действует в его Инициативу, использует его I/P/W, лучший из WS/BS... не может использовать психосилы, Чудеса Веры, Warp-Gifted». Контакт/длительность/срыв — module/apps/parasite-trait.mjs::beginParasiticContact (кнопка на предмете-Трейте, цель — game.user.targets, 1d5 + ручная поправка на броню/Pen — нет автосканера брони именно точки контакта)/tearOffParasite (1d5 непоглощ. Rending в торс) — Состояние parasiticContact (module/constants/conditions.mjs), счётчик тикает генерик-циклом combat/condition-ticks.mjs, спец-хук на 0 зовёт completeInfection, который маршрутизирует: Опарыш-Паразит/Maggot Parasite (свой текст переопределяет финал на полное поглощение, module/apps/maggot-parasite.mjs) vs общий фьюжн (флаг possessedByParasiteUuid). Числовая часть фьюжна — module/rules/parasite-trait.mjs::fuseParasiteCharacteristic (цикл характеристик character.mjs — до Бонусов/Навыков/Здравомыслия, wdbc-bjy1.4) — Int/Per/WP паразита вместе с Бонусами, applyParasiteFusion (хвост) — Инициатива, WS/BS — max(хост, паразит); блок собственных психосил — module/sheets/tabs/psychic.mjs::showManifestDialog (тот же гейт-приём, что mimicWireBlocksPowers). НЕ автоматизировано (честная граница, отмечено и в notes самого предмета): перенос Навыков/Талантов хосту (нет канала временной выдачи чужих без физического клонирования предметов), блок Чудес Веры/Warp-Gifted (нет единой точки активации, как у психосил/техночудес), редирект неизбирательных атак в хост (требовал бы различимого отдельного токена паразита ВНУТРИ хоста — в текущей модели слияния его нет).",
     source: "Parasite / Паразит (Трейт — общий, packs-src/traits/Элитные_архетипы/Медуза, использует также Опарыш-Паразит/Maggot Parasite и архетип Медузы)",
-    reader: "module/rules/parasite-trait.mjs (флаги/applyParasiteFusion), module/apps/parasite-trait.mjs (beginParasiticContact/tearOffParasite/completeInfection/endParasiticPossession), module/combat/condition-ticks.mjs (спец-хук на 0), module/rules/character.mjs (хвост prepareCharacterDerived), module/sheets/tabs/psychic.mjs (блок манифестации)"
+    reader: "module/rules/parasite-trait.mjs (флаги/applyParasiteFusion), module/apps/parasite-trait.mjs (beginParasiticContact/tearOffParasite/completeInfection/leaveParasiticHost — кнопка «Покинуть хоста» на Черте), module/combat/condition-ticks.mjs (спец-хук на 0), module/rules/character.mjs (хвост prepareCharacterDerived), module/sheets/tabs/psychic.mjs (блок манифестации)"
   },
   "talent.kingsPlate": {
     label: "Талант «Пластина Короля» — опознание самого предмета",

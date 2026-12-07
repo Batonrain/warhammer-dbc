@@ -11,9 +11,15 @@
 
 import { sizeOf } from "./predicates.mjs";
 
-/** Включённые перегружаемые купола актора. */
+/**
+ * Встроенный Рефрактор (core стр. 263): «может быть активен одновременно с другим технологическим
+ * щитом, не вызывая взаимную перегрузку» — ни на одном персонаже, ни в одном пространстве.
+ */
+export const isEmbeddedRefractor = i => /Embedded Refractor/i.test(i?.name ?? "");
+
+/** Включённые перегружаемые купола актора (кроме Рефрактора). */
 function activeDomes(actor) {
-  return [...(actor?.items ?? [])].filter(i => i?.type === "forcefield" && i.system?.status === "active"
+  return [...(actor?.items ?? [])].filter(i => i?.type === "forcefield" && i.system?.status === "active" && !isEmbeddedRefractor(i)
     && (i.system?.shieldType || "dome") === "dome" && (Number(i.system?.overloadThreshold) || 0) > 0);
 }
 

@@ -129,7 +129,7 @@ describe("requestControlOwnership / requestRevokeControlOwnership — relay че
     const res = await requestControlOwnership(target, controller);
     expect(res).toEqual({ ok: true, relayed: true });
     expect(emitted).toEqual([{ channel: "system.warhammer-dbc",
-      data: { action: "grantActorControlOwnership", userId: "player-1", targetUuid: "Actor.target", controllerUserId } }]);
+      data: { action: "grantActorControlOwnership", targetUuid: "Actor.target", controllerUserId } }]);
   });
 
   it("не ГМ, нет активного ГМ — предупреждение, не эмитит", async () => {

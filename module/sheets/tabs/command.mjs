@@ -22,7 +22,6 @@ import { commandReachFor, presenceNumber, commandHealsPsych } from "../../rules/
 import { healPsychDamage } from "../../combat/horde-psych.mjs";
 import { _degWord, esc } from "../../helpers/utils.mjs";
 import { rollIcon } from "../../constants/roll-icons.mjs";
-import { degreesOfSuccess } from "../../constants/craft.mjs";
 import { hasLordOfExodites, unnaturalFHint, clearMoraleConditions, rallyExoditeSquad } from "../../combat/lord-of-exodites.mjs";
 import { commandTargetLimit, hasAirOfAuthority, warChantSinging } from "../../rules/leadership-talents.mjs";
 import { collectTestMods } from "../../rules/roll-mods.mjs";
@@ -31,6 +30,7 @@ import { GENERAL_COMMAND_KINDS, generalKindLabel, detailSpentOf, trainingSuccess
 import { SKILL_RANKS } from "../../constants/characteristics.mjs";
 import { rageSocialRefusal } from "../../combat/rage-behavior.mjs";
 import { issueStamp, commandLostActive, declareFocusFire, applyBraveryNow, grantTacticTalent, removeTacticGrants, TACTIC_TALENTS } from "../../combat/command-state.mjs";
+import { testOutcome } from "../../rules/roll-outcome.mjs";
 
 /** Кого можно взять под своё Присутствие. Шире состава Отряда: миньоны тоже. */
 export const FOLLOWER_TYPES =
@@ -278,8 +278,9 @@ export async function rollCommand(actor, kind, { mod = 0, benefit = "", shortKey
 
   const roll = declared > 0 ? null : await new Roll("1d100").evaluate();
   const rv = declared > 0 ? null : roll.total;
-  const ok = declared > 0 || rv <= threshold;
-  const rawSux = declared > 0 ? declared : (ok ? degreesOfSuccess(rv, threshold) : 0);
+  const out = declared > 0 ? null : testOutcome(rv, threshold);
+  const ok = declared > 0 || out.success;
+  const rawSux = declared > 0 ? declared : (ok ? out.deg : 0);
   // Дрессировка: лимит Успехов не от Риска, а 2 + продвижения Awareness/Survival.
   const trainCap = cmd.training ? trainingCapOf(actor) : null;
   const sux = trainCap != null ? Math.min(rawSux, trainCap) : rawSux;
@@ -395,8 +396,9 @@ export async function rallyHorde(actor, uuid, { mod = 0 } = {}) {
   const threshold = base + (Number(mod) || 0) + ruleMods.total;
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const ok = rv <= threshold;
-  const sux = ok ? degreesOfSuccess(rv, threshold) : 0;
+  const out = testOutcome(rv, threshold);
+  const ok = out.success;
+  const sux = ok ? out.deg : 0;
   const healed = ok ? await healPsychDamage(horde, sux) : 0;
 
   // Те же корневые классы, что у rollCommand выше.

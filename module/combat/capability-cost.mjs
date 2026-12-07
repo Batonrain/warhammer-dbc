@@ -25,6 +25,14 @@
 //  тратил действие по памяти. Счёт и гейт переиспользуют существующий API
 //  экономики действий (combat/action-economy.mjs), а не заводят второй счёт —
 //  в том числе его правило «вне Encounter экономика не проверяется вовсе».
+//
+//  ⚙ И ⚡ (за столом 05.12, кандидат №1 разведки Аудита) — тоже свои хранилища:
+//  system.cognition.value (Когнитивность) и system.energy.value (Энергия,
+//  Катушка). Импланты и Техночудеса пишут цену кнопки ими («за 1⚙ включить…»).
+//  ⚙ — строго «хватает или нет». ⚡ — по правилу стр. 367 (rules/tech-process.mjs
+//  ::energyShortfall): «вместо траты 1 ⚡ получить 1 Усталости» — нехватку игрок
+//  может добрать Усталостью, с его согласия (окно «Да/Нет», как при активации
+//  Техночуда в sheets/tabs/tech.mjs).
 // ════════════════════════════════════════════════════════════════════════
 
 import { rollIcon } from "../constants/roll-icons.mjs";
@@ -36,6 +44,7 @@ import { KNOWN_RESOURCE_POOLS, RESOURCE_COST_PREFIX, resourceKeyOfCost, resource
 import { resourceCostGate, spendResource } from "../apps/resource-pools.mjs";
 import { inPariahVoid } from "../rules/null-zones.mjs";
 import { cruelSunBlocksFate } from "../rules/cruel-sun.mjs";
+import { energyShortfall } from "../rules/tech-process.mjs";
 
 /** label — пункт выпадающего списка в Конструкторе; genitive — для «N Очков <genitive>» на листе. */
 export const CAPABILITY_COST_POOLS = {
@@ -46,7 +55,11 @@ export const CAPABILITY_COST_POOLS = {
   // «Очки Действия»: за столом их называют так, и в ячейку панели длинное имя
   // не влезает.
   action: { label: "Очки Действия (ОД)", genitive: "Действия", short: "ОД",
-            storage: "system.actionPoints.value" }
+            storage: "system.actionPoints.value" },
+  cognition: { label: "⚙ Когнитивность", genitive: "Когнитивности", short: "⚙",
+               storage: "system.cognition.value" },
+  energy:    { label: "⚡ Энергия", genitive: "Энергии", short: "⚡",
+               storage: "system.energy.value" }
 };
 // ПЯТЫЙ ВИД — пулы ресурсов элитных архетипов (rules/resource-pools.mjs):
 // «res:<ключ>» — у каждого своё хранилище system.resourcePools.<ключ>, свой
@@ -58,6 +71,9 @@ for (const [key, meta] of Object.entries(KNOWN_RESOURCE_POOLS)) {
 
 /** Цена берётся из экономики действий, а не из общего поля Судьбы/Бесчестия. */
 const isActionPool = cost => cost?.pool === "action";
+/** ⚙/⚡ — свои поля актора (см. шапку). */
+const techPoolOf = cost => (cost?.pool === "cognition" || cost?.pool === "energy") ? cost.pool : "";
+const techPoolHave = (actor, pool) => Math.max(0, Number(actor?.system?.[pool]?.value) || 0);
 
 /** «1 Очко Бесчестия» / «2 Очка Судьбы» / «5 Очков Боли» — родительный падеж числительного. */
 function amountWord(n) {
@@ -74,6 +90,7 @@ export function capabilityCostLabel(cost) {
   if (!cost?.pool) return "";
   const amount = Math.max(1, Number(cost.amount) || 1);
   if (isActionPool(cost)) return `${amount} ${CAPABILITY_COST_POOLS.action.short}`;
+  if (techPoolOf(cost)) return `${amount}${CAPABILITY_COST_POOLS[cost.pool].short}`;
   const resKey = resourceKeyOfCost(cost.pool);
   if (resKey) return resourceAmountLabel(resKey, amount);
   const genitive = CAPABILITY_COST_POOLS[cost.pool]?.genitive || cost.pool;
@@ -103,6 +120,14 @@ export function capabilityCostGate(actor, cost) {
   const amount = Math.max(1, Number(cost.amount) || 1);
   const resKey = resourceKeyOfCost(cost.pool);
   if (resKey) return resourceCostGate(actor, resKey, amount);
+  const tech = techPoolOf(cost);
+  if (tech) {
+    const have = techPoolHave(actor, tech);
+    if (have >= amount) return { disabled: false, title: "" };
+    // ⚡: нехватка добирается Усталостью (стр. 367) — кнопка доступна, подсказка честная.
+    if (tech === "energy") return { disabled: false, title: `Энергии ${have} из ${amount} — нехватку можно добрать Усталостью (+${amount - have})` };
+    return { disabled: true, title: `Не хватает: нужно ${capabilityCostLabel(cost)}, есть ${have}⚙` };
+  }
   if (isActionPool(cost)) {
     // Спрашиваем экономику действий, а не своё представление о ней: там же
     // живёт правило «вне Encounter не проверяем» и учёт Калечащего.
@@ -140,6 +165,8 @@ export async function spendCapabilityCost(actor, cost, label) {
   const amount = Math.max(1, Number(cost.amount) || 1);
   const resKey = resourceKeyOfCost(cost.pool);
   if (resKey) return !!(await spendResource(actor, resKey, amount, { label: label || "Возможность" }));
+  const tech = techPoolOf(cost);
+  if (tech) return spendTechPool(actor, tech, amount, cost, label);
   if (isActionPool(cost)) {
     // Списывает сама экономика действий — она же ведёт учёт физических
     // действий и Калечащего, дублировать её вычитанием поля нельзя.
@@ -157,6 +184,46 @@ export async function spendCapabilityCost(actor, cost, label) {
   await postTestCard(actor, {
     icon: rollIcon("bolt", "#c98bff"), title: `${esc(label || "Возможность")} — ${esc(actor.name)}`,
     lines: [`<div class="roll-threshold">Потрачено: <b>${capabilityCostLabel(cost)}</b>. Осталось: <b>${have - amount}</b> / ${capabilityPoolMax(actor)}.</div>`]
+  }, { sound: false });
+  return true;
+}
+
+/**
+ * ⚙/⚡ за кнопку. ⚡ с нехваткой — окно «добрать Усталостью?» (стр. 367); отказ —
+ * ничего не списано, false. Карточка в чат — как у остальных пулов.
+ */
+async function spendTechPool(actor, pool, amount, cost, label) {
+  const have = techPoolHave(actor, pool);
+  const upd = {};
+  let fatigueRes = null;
+  if (pool === "energy") {
+    const pay = energyShortfall(have, amount);
+    if (pay.fatigue > 0) {
+      const ok = await foundry.applications.api.DialogV2.confirm({
+        window: { title: `${label || "Возможность"}: не хватает Энергии` },
+        content: `<p>Нужно <b>${amount}</b> ⚡, в Катушке <b>${have}</b>. Доплатить Усталостью: <b>+${pay.fatigue}</b>?</p>`,
+        yes: { label: `Доплатить Усталостью (+${pay.fatigue})` }, no: { label: "Отмена" },
+        rejectClose: false
+      });
+      if (!ok) return false;
+      const { fatigueChangeFields } = await import("../sheets/tabs/conditions.mjs");
+      fatigueRes = fatigueChangeFields(actor, (Number(actor.system.fatigue?.value) || 0) + pay.fatigue);
+      Object.assign(upd, fatigueRes.fields);
+    }
+    upd["system.energy.value"] = pay.energyAfter;
+  } else {
+    if (have < amount) { ui.notifications.warn(`⚠️ Не хватает: нужно ${capabilityCostLabel(cost)}, есть ${have}⚙`); return false; }
+    upd["system.cognition.value"] = have - amount;
+  }
+  await actor.update(upd);
+  if (fatigueRes) {
+    const { announceFatigueChange } = await import("../sheets/tabs/conditions.mjs");
+    await announceFatigueChange(actor, fatigueRes);
+  }
+  const after = upd[`system.${pool}.value`];
+  await postTestCard(actor, {
+    icon: rollIcon("bolt", "#c98bff"), title: `${esc(label || "Возможность")} — ${esc(actor.name)}`,
+    lines: [`<div class="roll-threshold">Потрачено: <b>${capabilityCostLabel(cost)}</b>${fatigueRes ? ` (нехватка — Усталостью)` : ""}. Осталось: <b>${after}</b>${CAPABILITY_COST_POOLS[pool].short}.</div>`]
   }, { sound: false });
   return true;
 }

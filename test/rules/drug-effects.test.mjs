@@ -9,11 +9,11 @@ import { packDocuments } from "../support/pack-docs.mjs";
 const drug = (system, name = "Препарат") => ({ id: name, name, type: "drug", system });
 
 describe("срок в единицах книги", () => {
-  it("минуты, часы, сутки, Раунды по 6 секунд", () => {
+  it("минуты, часы, сутки, Раунды по 5 секунд", () => {
     expect(drugExpiryAt(10, "minutes", 100)).toBe(700);
     expect(drugExpiryAt(2, "hours", 0)).toBe(7200);
     expect(drugExpiryAt(1, "days", 0)).toBe(86400);
-    expect(drugExpiryAt(3, "rounds", 0)).toBe(18);
+    expect(drugExpiryAt(3, "rounds", 0)).toBe(15);
   });
   it("без единицы или без срока — вручную", () => {
     expect(drugExpiryAt(10, "", 0)).toBeNull();

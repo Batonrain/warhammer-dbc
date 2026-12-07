@@ -35,8 +35,6 @@
 //  распознаёт совпадение и ничего не применяет автоматически.
 // ════════════════════════════════════════════════════════════════════════
 
-export const BURNED_SENSES_CAPABILITY = "mutation.burnedSenses";
-
 /** Таблица книги (d10) → ключ чувства. */
 export function burnedSenseFromRoll(d10) {
   const n = Number(d10);

@@ -74,11 +74,7 @@ export function eaterOfPainBenefitUpdate(system, choice, roll) {
     // нужен лишь system (иммунитет Саркофага спрашивается только на рост).
     return fatigueChangeFields({ system }, Math.max(0, cur - n)).fields;
   }
-  if (choice === "wounds") {
-    const cur = Number(system?.wounds?.value) || 0;
-    const max = Number(system?.wounds?.effectiveMax ?? system?.wounds?.max) || 0;
-    return { "system.wounds.value": Math.min(max, cur + n) };
-  }
+  // "wounds" — не здесь: hooks.mjs лечит через combat/heal-target.mjs::healActor (Пария, Критические).
   if (choice === "char") {
     const upd = {};
     // Урон по книге (charLoss) и старый минус в «Мод.» — wdbc-x1nz.2.83.

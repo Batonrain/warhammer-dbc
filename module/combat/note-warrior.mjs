@@ -14,20 +14,20 @@ import {
   hasFinale, hasLeitmotif, dancerAgValue, finaleRestore, leitmotifDeg, LEITMOTIF_MIN_INF
 } from "../rules/note-warrior-talents.mjs";
 import { rollSide, rollTestCard, targetActors, firstTargetActor, groupSpecValue } from "./duelist-tests.mjs";
+import { livingFoeTokens, tokensThatPerceive } from "./perception-scene.mjs";
 
 const NS = "warhammer-dbc";
 const FINALE_MOD = -40;
 
-/** Враги сцены: цели игрока, иначе все токены враждебного расположения. */
-function finaleAudience(actor) {
-  const picked = targetActors().filter(a => a !== actor);
+/** Видевшие враги: цели игрока (живые), иначе живые враждебные токены, которые видят Воина Ноты. */
+export function finaleAudience(actor) {
+  const picked = targetActors().filter(a => a !== actor && !a.getFlag?.(NS, "deceased"));
   if (picked.length) return picked;
   const me = actor.getActiveTokens?.(false, true)?.[0];
-  const myDisp = me?.disposition ?? 1;
-  return (canvas?.tokens?.placeables ?? [])
-    .filter(t => t.actor && t.actor !== actor && t.document?.disposition !== undefined
-      && t.document.disposition !== 0 && t.document.disposition !== myDisp)
-    .map(t => t.actor);
+  const foes = livingFoeTokens(me, actor);
+  if (!me || !globalThis.canvas?.ready) return foes.map(t => t.actor); // без своего токена зрение не проверить — решает стол
+  const seen = new Set(tokensThatPerceive(me, foes).map(d => d.id));
+  return foes.filter(t => seen.has(t.document.id)).map(t => t.actor);
 }
 
 /** Финале: после убийства/паралича чемпиона, монстра или машины рукопашной/метательной атакой. */

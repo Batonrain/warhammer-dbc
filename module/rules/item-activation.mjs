@@ -51,9 +51,12 @@ export function isItemActivated(item) {
  * Sahara 583-deadly-natural-weapons-fear-flyer); 0 — без срока, до конца
  * боя/сцены, и тогда поля в флаге нет вовсе.
  */
-export function activationData({ combatId = "", at = 0, until = 0, renew = null } = {}) {
+export function activationData({ combatId = "", at = 0, until = 0, renew = null, untilTurn = false } = {}) {
   const out = { combatId: String(combatId || ""), at: Number(at) || 0 };
   if (Number(until) > 0) out.until = Number(until);
+  // «до начала своего следующего Хода» (Шумовой Редуктор и др.); включённое вне боя снимет первый Ход
+  // владельца в начавшемся бою, а без боя — конец сцены.
+  if (untilTurn && !out.until) out.untilTurn = true;
   // renew — по сроку не снимать молча, а предложить «вернуться или заплатить
   // ещё» (Боевая форма Вампира: «обязан либо вернуться, либо потратить ещё
   // 3 Жажды», #595). Только у срочной активации и только с ценой.
@@ -94,6 +97,11 @@ export function activationExpired(state, worldTime) {
  */
 export function endsWithCombat(state, combatId) {
   return !!state && !isTimed(state) && !!state.combatId && state.combatId === String(combatId || "");
+}
+
+/** Снимает ли начало Хода владельца в бою `combatId` активацию «до следующего Хода». */
+export function endsAtTurnStart(state, combatId) {
+  return !!state?.untilTurn && (!state.combatId || state.combatId === String(combatId || ""));
 }
 
 /** Снимает ли «🎬 Новая сцена»/«⏻ Сессия» активацию: всё, кроме срочной. */

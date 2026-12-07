@@ -28,10 +28,6 @@ export const hasAstralConverter = a => hasItemNamed(a, "Astral Converter", ["tra
 export const hasParagonCoil = a => hasItemNamed(a, "Paragon Coil", ["trait"]);
 export const hasDigitalGhost = a => hasItemNamed(a, "Digital Ghost", ["trait"]);
 export const hasIovex = a => hasItemNamed(a, "Iovex", ["talent"]);
-export const hasFellDischarge = a => hasItemNamed(a, "Fell Discharge", ["talent"]);
-export const hasMagnetomorphosis = a => hasItemNamed(a, "Magnetomorphosis", ["talent"]);
-export const hasPrescontax = a => hasItemNamed(a, "Prescontax", ["talent"]);
-export const hasRogoex = a => hasItemNamed(a, "Rogoex", ["talent"]);
 export const hasVenefactor = a => hasItemNamed(a, "Venefactor", ["talent"]);
 
 // ── Астральный Конвертер ────────────────────────────────────────────────────

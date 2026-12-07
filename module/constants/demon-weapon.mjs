@@ -210,11 +210,6 @@ export const DEMON_INF_FORMULAS = [
   { key:"prince",  label:"Демонпринцы",               inf:"11d10",   wb:8 }
 ];
 
-// Бросок одного Демонического Свойства: god-таблица, 1d100 (+adj), min 1.
-export function rollDemonProperty(godKey, adj = 0) {
-  return demonPropertyRow(godKey, Math.floor(Math.random() * 100) + 1, adj);
-}
-
 /** Строка таблицы Демонических Свойств по уже брошенному 1d100 (raw) и сдвигу adj. */
 export function demonPropertyRow(godKey, raw, adj = 0) {
   const table = DEMON_WEAPON_TABLES[godKey] || DEMON_WEAPON_TABLES.undivided;

@@ -88,7 +88,6 @@ export function monodevotantRules(actor, now) {
 // хозяина / умирает. Последний показанный штраф — флаг на Черте, чтобы одна и
 // та же ступень не спрашивалась дважды; новая доза снимает метку.
 export const NOTICED_FLAG = "monodevotantNoticedPenalty";
-export const WITHDRAWAL_OUTCOMES = ["stay", "leave", "die"];
 
 /**
  * Пора ли спросить ГМа об исходе ломки: штраф > 0 и вырос с прошлого вопроса.

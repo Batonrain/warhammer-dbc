@@ -97,6 +97,12 @@ export function autoSuccessChecked(mods = [], checkedRuleIds = []) {
   return mods.some(m => m?.autoSuccess && checked.has(m.ruleId));
 }
 
+/** Отмеченные галочки «автопровал» (эффект autoFail с ask, 06.12.2026) — для исхода теста. */
+export function autoFailChecked(mods = [], checkedRuleIds = []) {
+  const checked = new Set(checkedRuleIds);
+  return mods.filter(m => m?.autoFail && checked.has(m.ruleId)).map(m => ({ ruleId: m.ruleId, label: m.label, degrees: 1 }));
+}
+
 /**
  * Множитель Успехов по отмеченным галочкам (эффект successMul, 20.11.2026).
  * Несколько отмеченных множителей не перемножаются — берётся наибольший:
@@ -137,7 +143,7 @@ export function ruleRollModsHtml(actor, context, resolved = null) {
              data-rule-id="${esc(m.ruleId || "")}"
              ${m.setChar ? `data-set-char="${esc(m.setChar)}"` : ""}
              ${m.halvePenalty ? 'data-halve="1"' : ""}${m.preChecked ? " checked" : ""}/>
-      <span>${m.label}${sign ? ` <b>(${sign})</b>` : ""}${m.autoSuccess ? " <b>(автоуспех)</b>" : ""}${m.successMul ? ` <b>(Успехи ×${m.successMul})</b>` : ""}${m.successAdd ? ` <b>(+${m.successAdd} Успеха при Успехе)</b>` : ""}</span></label>`;
+      <span>${m.label}${sign ? ` <b>(${sign})</b>` : ""}${m.autoSuccess ? " <b>(автоуспех)</b>" : ""}${m.autoFail ? " <b>(автопровал)</b>" : ""}${m.successMul ? ` <b>(Успехи ×${m.successMul})</b>` : ""}${m.successAdd ? ` <b>(+${m.successAdd} Успеха при Успехе)</b>` : ""}</span></label>`;
   }).join("");
   return {
     mods,

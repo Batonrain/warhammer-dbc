@@ -11,6 +11,7 @@
 import { JOINT_AIM_LOCATIONS } from "../rules/joint-hits.mjs";
 import { HEART_LOCATION } from "../rules/pact-traits.mjs";
 import { HIT_LOCATIONS }                          from "../constants/combat.mjs";
+import { reverseD100 }                            from "../rules/reroll-pick.mjs";
 import { resolveCharFormula }                     from "../helpers/utils.mjs";
 import { applyDamageDiceMods }                    from "./weapon-properties.mjs";
 import { testOutcome }                            from "../rules/roll-outcome.mjs";
@@ -146,7 +147,7 @@ export function psychicHitCount(shootSubtype, deg) {
  * @returns {{locRoll: number, label: string}}
  */
 export function hitLocation({ rv, hit, shift = 0, aimTarget = null }) {
-  const reversed = parseInt(String(rv).padStart(2, "0").split("").reverse().join(""));
+  const reversed = reverseD100(Number(rv));   // 100 остаётся 100 — Левая Нога
   const locRoll  = Math.min(Math.max(reversed + (Number(shift) || 0), 1), 100);
 
   // Взрывное «под цель» (underfoot) часть тела не называет: взрыв накрывает

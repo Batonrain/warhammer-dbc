@@ -12,6 +12,7 @@ import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { spendActionPoints, isEncounterActive } from "./action-economy.mjs";
 import { glimmerMark, glimmerActive, GLIMMER_FLAG, GLIMMER_RADIUS, GLIMMER_DURATION } from "../rules/glimmerstone.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 const NS = "warhammer-dbc";
 const zoneName = actor => `Проблескамень — ${actor.name}`.slice(0, 80);
@@ -27,7 +28,7 @@ async function clearCloud(actor) {
   if (actor.getFlag?.(NS, GLIMMER_FLAG)) await actor.unsetFlag(NS, GLIMMER_FLAG);
   const payload = { sceneId: canvas?.scene?.id, name: zoneName(actor) };
   if (game.user.isGM) await clearGlimmerZone(payload);
-  else if (game.users?.activeGM) game.socket?.emit("system.warhammer-dbc", { action: "glimmerCloudClear", userId: game.user.id, ...payload });
+  else if (game.users?.activeGM) sendToGM("glimmerCloudClear", payload);
 }
 
 /** ГМ: удалить зону облака по имени (только «Проблескамень — …» с одним поведением Дыма). */

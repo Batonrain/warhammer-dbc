@@ -132,6 +132,9 @@ export async function dedicateChaosSteed(actor) {
   ]);
 }
 
+/** Список uuid уже поглощённых душ — на том же эффекте: одна жертва даёт прибавку один раз. */
+const SIN_EATER_EATEN = "sinEaterEaten";
+
 /** Действующий рейтинг Unnatural Cor от Пожирателя Греха (эффект на акторе). */
 function sinEaterEffect(actor) {
   return [...(actor.effects ?? [])].find(e => e.getFlag?.(NS, SIN_EATER_FLAG));
@@ -142,7 +145,10 @@ export async function useSinEater(actor) {
   if (!hasItemNamed(actor, "Sin Eater", ["talent"])) return ui.notifications.warn("⚠️ У актора нет Таланта Пожиратель Греха.");
   const victim = targetedActors()[0];
   if (!victim || victim === actor) return ui.notifications.warn("⚠️ Выделите целью сражённого чемпиона Хаоса.");
+  if (!victim.getFlag?.(NS, "deceased")) return ui.notifications.warn(`⚠️ ${victim.name} не отмечен убитым — Пожиратель Греха забирает душу только убитого (ГМ: «Констатировать смерть»).`);
   const eff = sinEaterEffect(actor);
+  const eaten = eff?.getFlag(NS, SIN_EATER_EATEN) ?? [];
+  if (eaten.includes(victim.uuid)) return ui.notifications.warn(`⚠️ Душа ${victim.name} уже поглощена.`);
   const rating = Number(eff?.getFlag(NS, SIN_EATER_FLAG)) || 0;
   const cor = Number(victim.system?.corruption?.value) || 0;
   const next = sinEaterNext(rating, cor);
@@ -151,10 +157,11 @@ export async function useSinEater(actor) {
       `${esc(victim.name)}: Cor ${cor} не выше ${rating * 10} (рейтинг ${rating} ×10) — сила его души не прибавляется.`]);
   }
   const changes = [{ key: "system.corruptionBonus", type: "add", value: String(next), phase: expectedPhase("system.corruptionBonus"), priority: 0 }];
-  if (eff) await eff.update({ "system.changes": changes, name: `Пожиратель Греха — Unnatural Cor (${next})`, [`flags.${NS}.${SIN_EATER_FLAG}`]: next });
+  const ate = [...eaten, victim.uuid];
+  if (eff) await eff.update({ "system.changes": changes, name: `Пожиратель Греха — Unnatural Cor (${next})`, [`flags.${NS}.${SIN_EATER_FLAG}`]: next, [`flags.${NS}.${SIN_EATER_EATEN}`]: ate });
   else await actor.createEmbeddedDocuments("ActiveEffect", [{
     name: `Пожиратель Греха — Unnatural Cor (${next})`, img: "icons/svg/skull.svg",
-    system: { changes }, flags: { [NS]: { [SIN_EATER_FLAG]: next } }
+    system: { changes }, flags: { [NS]: { [SIN_EATER_FLAG]: next, [SIN_EATER_EATEN]: ate } }
   }]);
   await infoCard(actor, "💀", "Пожиратель Греха", [
     `Душа ${esc(victim.name)} (Cor ${cor}) поглощена: Unnatural Cor ${rating} → <b>${next}</b> (+${next} к Cor.b, уже на листе).`]);

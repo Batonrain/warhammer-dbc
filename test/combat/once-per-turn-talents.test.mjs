@@ -39,6 +39,14 @@ describe("Ария — раз в Ход", () => {
     expect(captured.rolls.length).toBe(2);
   });
 
+  it("в вакууме (флаг сцены) — без теста, с предупреждением", async () => {
+    const actor = makeActor([{ type: "talent", name: "Aria / Ария" }, blade]);
+    actor.getActiveTokens = () => [{ document: { parent: { getFlag: () => ({ vacuum: true }) } } }];
+    await useAria(actor);
+    expect(captured.rolls.length).toBe(0);
+    expect(captured.warnings.join(" ")).toContain("вакууме");
+  });
+
   it("метка чужого боя не мешает; вне боя ограничения нет", () => {
     const a = { flags: { [NS]: { ariaTurn: ariaTurnMark({ id: "c1", round: 1, turn: 0 }) } } };
     expect(ariaUsedThisTurn(a, { id: "c1", round: 1, turn: 0 })).toBe(true);

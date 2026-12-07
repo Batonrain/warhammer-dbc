@@ -78,6 +78,7 @@ export function deltaSystem(tokenDoc) {
  * - `key` пройден, `tokensKey` нет: только проход по токенам.
  * - Частичный сбой (`failed`) — ключ не ставится, прогон повторится при
  *   следующей загрузке (wdbc-059h).
+ * - Без `tokensKey` (миграция не ходит по токенам отдельно) — один ключ `key`.
  *
  * @returns {Promise<"full"|"tokens"|"skip">} что было запущено
  */
@@ -91,10 +92,10 @@ export async function runMigrationGate({ key, tokensKey, version = 1, tokensVers
       const result = await full();
       if (result?.failed) { console.warn(retry); return "full"; }
       await settings.set("warhammer-dbc", key, version);
-      await settings.set("warhammer-dbc", tokensKey, tokensVersion);
+      if (tokensKey) await settings.set("warhammer-dbc", tokensKey, tokensVersion);
       return "full";
     }
-    if (get(tokensKey) >= tokensVersion) return "skip";
+    if (!tokensKey || get(tokensKey) >= tokensVersion) return "skip";
     const result = await tokensOnly();
     if (result?.failed) console.warn(retry);
     else await settings.set("warhammer-dbc", tokensKey, tokensVersion);

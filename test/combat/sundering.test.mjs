@@ -214,7 +214,7 @@ describe("defaultSpawnSunderingFn", () => {
     globalThis.game.socket = { emit: (channel, data) => { emitted = { channel, data }; } };
 
     await defaultSpawnSunderingFn("Actor.champ");
-    expect(emitted).toEqual({ channel: "system.warhammer-dbc", data: { action: "spawnSundering", userId: "player-1", championUuid: "Actor.champ" } });
+    expect(emitted).toEqual({ channel: "system.warhammer-dbc", data: { action: "spawnSundering", championUuid: "Actor.champ" } });
     expect(createdActors.length).toBe(0);
   });
 

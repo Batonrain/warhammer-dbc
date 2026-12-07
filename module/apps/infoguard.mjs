@@ -16,6 +16,7 @@ import { autoModsTotal } from "../rules/roll-mods.mjs";
 import { postTestCard, rollStatLine } from "../helpers/test-card.mjs";
 import { esc, relayItemUpdate } from "../helpers/utils.mjs";
 import { confessionInfoguard } from "../rules/actor-control.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 /** Есть ли смысл показывать блок Инфограждения у этого предмета. */
 export function supportsInfoguard(item) {
@@ -176,8 +177,9 @@ export async function rollInfoguard(item, { executorActor = null } = {}) {
 
   const roll    = await new Roll("1d100").evaluate();
   const rv      = roll.total;
-  const success = rv <= eff;
-  const deg     = success ? Math.floor(Math.abs(rv - eff) / 10) + 1 : 0;
+  const tOut = testOutcome(rv, eff);
+  const success = tOut.success;
+  const deg     = success ? tOut.deg : 0;
   // Успехи после Инфограждения делятся пополам (окр.▲); при провале — 0.
   const successes = Math.ceil(deg / 2);
 

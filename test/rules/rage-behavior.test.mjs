@@ -187,11 +187,11 @@ describe("«Не более одной попытки выхода в Ход»",
     expect(rageExitAttemptAllowed(undefined, { combatId: "C1" })).toBe(true);
   });
 
-  it("вне боя «Ход» — 6 секунд игрового времени", () => {
-    const tried = rageExitTriedStamp({ combatId: "", worldTime: 12 });
-    expect(worldTurnIndex(12)).toBe(2);
-    expect(rageExitAttemptAllowed(tried, { worldTime: 17 })).toBe(false);   // тот же Ход
-    expect(rageExitAttemptAllowed(tried, { worldTime: 18 })).toBe(true);    // следующий
+  it("вне боя «Ход» — 5 секунд игрового времени", () => {
+    const tried = rageExitTriedStamp({ combatId: "", worldTime: 10 });
+    expect(worldTurnIndex(10)).toBe(2);
+    expect(rageExitAttemptAllowed(tried, { worldTime: 14 })).toBe(false);   // тот же Ход
+    expect(rageExitAttemptAllowed(tried, { worldTime: 15 })).toBe(true);    // следующий
   });
 
   it("метка из прошлого боя не мешает после боя", () => {
@@ -201,10 +201,10 @@ describe("«Не более одной попытки выхода в Ход»",
 });
 
 describe("«+10 за каждый Ход после боя»", () => {
-  it("Ходы считаются от конца боя по 6 секунд", () => {
+  it("Ходы считаются от конца боя по 5 секунд", () => {
     expect(turnsAfterCombat({ at: 60 }, 60)).toBe(0);
-    expect(turnsAfterCombat({ at: 60 }, 65)).toBe(0);
-    expect(turnsAfterCombat({ at: 60 }, 78)).toBe(3);
+    expect(turnsAfterCombat({ at: 60 }, 64)).toBe(0);
+    expect(turnsAfterCombat({ at: 60 }, 75)).toBe(3);
     expect(turnsAfterCombat(undefined, 78)).toBe(0);
     expect(turnsAfterCombat({ at: null, lost: true }, 78)).toBe(0);
     expect(turnsAfterCombat({ at: 600 }, 60)).toBe(0);

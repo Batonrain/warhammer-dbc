@@ -29,8 +29,9 @@ describe("Разлом", () => {
     expect(corBonus(a)).toBe(5);
   });
   it("две одинаковые 6/7/8/9 — призыв, прочие пары — нет", () => {
-    expect(riftSummons([6, 6, 3])).toEqual([{ face: 6, daemon: "Демонетки" }]);
-    expect(riftSummons([9, 2, 9, 8, 8])).toEqual([{ face: 8, daemon: "Кровопускатели" }, { face: 9, daemon: "Ужасы" }]);
+    expect(riftSummons([6, 6, 3])).toEqual([{ face: 6, daemon: "Демонетки", bestiary: "Демонетка" }]);
+    expect(riftSummons([9, 2, 9, 8, 8])).toEqual([{ face: 8, daemon: "Кровопускатели", bestiary: "Кровопускатель" },
+      { face: 9, daemon: "Ужасы", bestiary: "Розовый Ужас" }]);
     expect(riftSummons([10, 10, 5, 5])).toEqual([]);
   });
   it("Daemonic не задевает", () => {

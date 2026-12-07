@@ -98,7 +98,6 @@ const golemFlag = actor => actor?.getFlag?.("warhammer-dbc", GOLEM_FLAG) ?? acto
 
 export const isGolem = actor => !!golemFlag(actor);
 export const golemMasterUuid = actor => String(golemFlag(actor)?.masterUuid ?? "");
-export const isTerminatorGolem = actor => !!golemFlag(actor)?.terminator;
 export const isNexusGolem = actor => !!golemFlag(actor)?.nexus;
 const isDeceased = actor => !!actor?.getFlag?.("warhammer-dbc", "deceased");
 

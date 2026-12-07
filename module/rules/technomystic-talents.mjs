@@ -13,6 +13,16 @@
 
 import { itemHasName } from "./predicates.mjs";
 import { avatarProcessCost } from "./archmagos-talents.mjs";
+import { implantMech } from "../constants/implant-mechanics.mjs";
+import { isImplantActive } from "./item-gates.mjs";
+
+/** Импланты-тумблеры с Процессом (Прогулочное Поле: 1⚙ в Ход), пока включены; freeQuality — даром. */
+export function implantProcessCost(actor) {
+  return [...(actor?.items ?? [])].reduce((sum, i) => {
+    const t = i?.type === "implant" && i.flags?.["warhammer-dbc"]?.techActive && isImplantActive(i) ? implantMech(i.name)?.toggle : null;
+    return sum + (t?.process && (i.system?.quality || "common") !== t.freeQuality ? t.process : 0);
+  }, 0);
+}
 
 const talentsWhere = (actor, pred) =>
   [...(actor?.items ?? [])].filter(i => i?.type === "talent" && pred(i));
@@ -152,7 +162,7 @@ export function processCostTotal(actor) {
     if (p.system?.sustained) sustainedBase += cost; else compiledBase += cost;
   }
   // Аватар Металла (Архимагос): «Техночудо … с ценой и Процессом 2 Когниции» — держится, пока стоит метка.
-  sustainedBase += avatarProcessCost(actor);
+  sustainedBase += avatarProcessCost(actor) + implantProcessCost(actor);
   const base = sustainedBase + compiledBase;
   const want = processDiscounts(actor);
   // Набожность — только из цены скомпилированных Славословий и не глубже неё.

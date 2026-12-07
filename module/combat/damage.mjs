@@ -71,6 +71,8 @@ import { loseCarapaceAp } from "./glacial-carapace.mjs";
 import { conditionLevelField } from "../constants/conditions.mjs";
 import { isFrontArcHit, resolveAttackerToken } from "./facing.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
+import { haywireImplantReduction, cageSharedAmount, CAGE_TAXIARCH_RADIUS_M } from "../rules/haywire-reduction.mjs";
+import { tokensWithinRadius } from "../rules/aoe-target.mjs";
 /** Бионическое Сердце Good.Q/Best.Q: +1 T.b поглощения торсом (constants/capabilities.mjs). */
 export const BODY_TB_BONUS_CAPABILITY = "soak.bodyTbPlusOne";
 import { BONELESS_CAP, bonelessDamage, isFractureCrit } from "../rules/boneless.mjs";
@@ -154,6 +156,7 @@ export function aetherCocoonWarpAp(actor) {
   return has ? psychicPowersActingOn(actor) : 0;
 }
 import { exaltedIconGiftOf, slaaneshIconSoak } from "../rules/exalted-icon.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 /** Электродуга Best.Q «Электрическая регенерация» (wdbc-3hgd0). */
 /** Отметка «этот всадник уже проходил тест удержания с этой карточки урона» (строка = номер всадника; дальше — без отметки). */
@@ -373,8 +376,15 @@ export async function _applyHaywire(actor, rating, damage2 = "", presetTotal = n
   const rolledTotal = presetTotal == null ? roll.total : Number(presetTotal);
   // Магнитоморфоз (Малагра): заземлённый кокон — «интенсивность эффектов Haywire на персонажа меньше на 2».
   const cocoon = magnetoCocoonGrounded(actor);
-  const total = cocoon ? rolledTotal - MAGNETO_HAYWIRE_REDUCTION : rolledTotal;
-  if (cocoon && total < 1) return `<div class="dmg-tb-note">🧲 Магнитоморфоз: мощность ЭМИ ${rolledTotal}−${MAGNETO_HAYWIRE_REDUCTION} — <b>без эффекта</b>.</div>`;
+  // Клеть Старца Таксиарха: «любой эффект Haywire на 2 меньше» (Best.Q — на 3), rules/haywire-reduction.mjs.
+  const myToken = actor.getActiveTokens?.()[0]?.document;
+  const shared = Math.max(0, ...(myToken ? tokensWithinRadius(myToken, CAGE_TAXIARCH_RADIUS_M, { includeHidden: true }) : [])
+    .map(t => cageSharedAmount(k => hasRuleFlag(t.actor, k))));
+  const cage = haywireImplantReduction(k => hasRuleFlag(actor, k), { shared });
+  const cuts = [...(cocoon ? [[MAGNETO_HAYWIRE_REDUCTION, "Магнитоморфоз"]] : []), ...(cage.amount ? [[cage.amount, cage.label]] : [])];
+  const total = cuts.reduce((t, [n]) => t - n, rolledTotal);
+  const cutText = cuts.map(([n, l]) => ` − ${n} (${l})`).join("");
+  if (cuts.length && total < 1) return `<div class="dmg-tb-note">🧲 Мощность ЭМИ ${rolledTotal}${cutText} — <b>без эффекта</b>.</div>`;
   const tier = HAYWIRE_TABLE.find(t => total <= t.max);
   const isStorm = tier.max === Infinity;
   const tierText = (isStorm && damage2)
@@ -417,7 +427,7 @@ export async function _applyHaywire(actor, rating, damage2 = "", presetTotal = n
     const lowTier = low >= 1 ? HAYWIRE_TABLE.find(t => low <= t.max) : null;
     frameNote = `<div class="dmg-tb-note">🛡 Фрейм Ассасина: для его бионики и кибернетики мощность ${total}−${frameShield}=<b>${low}</b> → ${lowTier ? `<b>${lowTier.label}</b>` : "<b>без эффекта</b>"}.</div>`;
   }
-  return `<div class="dmg-tb-note">📡 ЭМИ${rating ? ` (радиус ${rating} м)` : ""}: 1d10=<b>${rolledTotal}</b>${cocoon ? ` − ${MAGNETO_HAYWIRE_REDUCTION} (Магнитоморфоз) = <b>${total}</b>` : ""} → <b>${tier.label}</b>. ${text}</div>${frameNote}${boneHeadNote}${arkhanNote}${armourNote}${cellNote}${daemonNote}`;
+  return `<div class="dmg-tb-note">📡 ЭМИ${rating ? ` (радиус ${rating} м)` : ""}: 1d10=<b>${rolledTotal}</b>${cuts.length ? `${cutText} = <b>${total}</b>` : ""} → <b>${tier.label}</b>. ${text}</div>${frameNote}${boneHeadNote}${arkhanNote}${armourNote}${cellNote}${daemonNote}`;
 }
 
 // ─── Маппинг места попадания → поле брони актора ──────────────────────────────
@@ -1036,8 +1046,9 @@ async function _rollRunesOfProtection(actor) {
   const threshold = wpTotal + bPR * 5;
   const roll = await new Roll("1d100").evaluate();
   const rv   = roll.total;
-  const success = rv <= threshold;
-  const deg  = success ? Math.floor((threshold - rv) / 10) + 1 : 0;
+  const tOut = testOutcome(rv, threshold);
+  const success = tOut.success;
+  const deg  = success ? tOut.deg : 0;
   const apBonus = success ? bPR + deg + 4 : bPR;
 
   await postTestCard(actor, {
@@ -2638,7 +2649,8 @@ export async function applyDamageToActor(actor, damageData) {
   // выведена из строя (Раны были > 0, стали ≤ 0) → кнопка свободной атаки по соседу, −10.
   const cleaveBtn = await cleaveSection({
     attackerUuid, weaponUuid, melee, cleaveChild, net: netDamage,
-    woundsBefore: currentWounds, woundsAfter: newWounds, targetName: actor.name
+    woundsBefore: currentWounds, woundsAfter: newWounds, targetName: actor.name,
+    originTokenUuid: actor.getActiveTokens?.()?.[0]?.document?.uuid ?? ""
   });
 
   // Один Из Нас Падёт: удар вывел цель из строя (Раны были > 0, стали ≤ 0 — как у Разрубить) — цена Таланта 1 Усталости

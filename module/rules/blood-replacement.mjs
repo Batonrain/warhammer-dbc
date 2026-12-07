@@ -15,7 +15,6 @@
 import { itemHasName } from "./predicates.mjs";
 import { hasRuleFlag } from "./flags.mjs";
 
-export const BLOOD_REPLACEMENT_CAP = "mutation.bloodReplacement";
 export const BLOOD_WOUND_RADIUS_M = 2;
 /** Дым (4): шаблон Smoke (4) — радиус 4 м. */
 export const BLOOD_SMOKE_RADIUS_M = 4;

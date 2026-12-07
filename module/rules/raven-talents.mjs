@@ -26,6 +26,8 @@
 
 import { itemHasName } from "./predicates.mjs";
 import { SKILL_RANKS } from "../constants/characteristics.mjs";
+import { charBonus } from "./astartes-elite-common.mjs";
+import { bearingDegrees, normalizeAngle360 } from "./facing.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -76,7 +78,7 @@ export const inRavenStance = (actor, key) => ravenStancesOf(actor).includes(key)
 /** Двойник: вес Ворона в подсчёте численного превосходства — ⌊(WS.b+1)/3⌋, не меньше 1. */
 export function doppelOutnumberWeight(actor) {
   if (!inRavenStance(actor, "doppel")) return 1;
-  const wsb = Math.floor((Number(actor?.system?.characteristics?.ws?.total) || 0) / 10);
+  const wsb = charBonus(actor, "ws");
   return Math.max(1, Math.floor((wsb + 1) / 3));
 }
 
@@ -159,6 +161,23 @@ export function tripApplies(actor, { side, margin = 0, targetSize = 0 } = {}) {
 /** Пропустить: Избегание рукопашной на 5+ Успехов — можно потратить 4 Успеха на встречный WS. */
 export const PASS_BY_MIN = 5;
 export const PASS_BY_COST = 4;
+
+/**
+ * Пропустить: атакующий «проходит сквозь» Ворона — встаёт зеркально через его центр и смотрит прочь от него
+ * (rotation по rules/facing.mjs: пеленг взгляда = rotation + 180). Стены и чужие токены не учитываются.
+ * @returns {{x:number, y:number, rotation:number}} левый верхний угол и поворот токена атакующего
+ */
+export function passByDestination(ravenTok, attackerTok, grid) {
+  const size = Number(grid?.size) || 100;
+  const half = (t, k) => (Number(t?.[k]) || 1) * size / 2;
+  const centre = t => ({ x: (Number(t?.x) || 0) + half(t, "width"), y: (Number(t?.y) || 0) + half(t, "height") });
+  const r = centre(ravenTok), a = centre(attackerTok);
+  const to = { x: 2 * r.x - a.x, y: 2 * r.y - a.y };
+  return {
+    x: Math.round(to.x - half(attackerTok, "width")), y: Math.round(to.y - half(attackerTok, "height")),
+    rotation: normalizeAngle360(bearingDegrees(r, to) - 180)
+  };
+}
 
 /** Строки карточки Уклонения/Парирования Ворона (Пропустить, Стойка Вора). */
 export function ravenEvasionNotes(actor, { passed = false, deg = 0, isMelee = false } = {}) {

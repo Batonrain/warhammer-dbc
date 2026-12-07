@@ -7,6 +7,7 @@
 //  (combat/vehicle.mjs::_resolveRam), рядом с Виражом и Пируэтом.
 
 import { esc, _degWord } from "../helpers/utils.mjs";
+import { sizeOf } from "../rules/predicates.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
@@ -37,7 +38,7 @@ export async function resolveBastion(walker, rammer) {
   if (!weapon) { ui.notifications.warn("⚠️ У машины нет рукопашного орудия — Парировать нечем."); return false; }
   const { parryProfile } = await import("./defense.mjs");
   const { spendReaction, hasActionEconomy } = await import("./action-economy.mjs");
-  const mod = bastionMod(walker.system?.size, rammer?.system?.size);
+  const mod = bastionMod(sizeOf(walker), sizeOf(rammer));
   const { wsTotal, threshold, modParts } = parryProfile(pilot, mod, weapon, { useCrossblock: false });
   if (hasActionEconomy(pilot) && !(await spendReaction(pilot, { forDefense: true }))) {
     ui.notifications.warn(`⚠️ ${pilot.name}: не хватает Реакции.`); return false;

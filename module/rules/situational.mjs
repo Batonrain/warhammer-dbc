@@ -91,18 +91,6 @@ import { fatigueLockTotal } from "./fatigue-locks.mjs";
 const FATIGUE_EXEMPT = ["t", "inf", "cor", "pf"];
 
 /**
- * Действующая Усталость: хранимая + 1 от Гангрены (wdbc-x1nz.2.96, книга:
- * «получает 1 Усталости, которую нельзя снять, пока не вылечена Гангрена»).
- * +1 — производная надбавка, а не запись в fatigue.value: хранимое число
- * снимается отдыхом/сном как обычно, а эта единица держится, пока стоит
- * Состояние. Считается заново из value + флага, а не читается из
- * fatigue.effective (rules/character.mjs): между actor.update и пересчётом
- * производных fatigue.effective ещё старое.
- */
-export function gangreneFatigueExtra(actor) {
-  return actor?.system?.conditions?.gangrene ? 1 : 0;
-}
-/**
  * Вся неснимаемая надбавка — замки Усталости (core-11, rules/fatigue-locks.mjs):
  * Гангрена, жажда, голод, сон, жара, холод, болезни.
  */

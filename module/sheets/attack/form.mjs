@@ -12,6 +12,7 @@
 
 import { mergeReroll } from "../../rules/test-kind-widget.mjs";
 import { SEEKER_SIZE_RULES } from "../../rules/runic-shot.mjs";
+import { BROTHERHOOD_ARM_RULE } from "../../rules/brotherhood-arms.mjs";
 
 
 /** Возможность «раз в Раунд авто-попадание рукопашной» (Локус Неизбежности). */
@@ -120,6 +121,8 @@ export function readAttackForm(form, ammoConds) {
     // Мехадендриты в бою (rules/mechadendrites.mjs): "" | "focus" | "reaction".
     dendriteMode: el("#atk-dendrite-mode")?.value || "",
     dmgBonus:   parseInt(el("#atk-dmg-bonus")?.value) || 0,
+    // Дар «Братство»: удар рукой демона — урон с S.b демона (rules/brotherhood-arms.mjs).
+    brotherhoodArm: all(".rule-mod:checked").some(cb => cb.dataset.ruleId === BROTHERHOOD_ARM_RULE),
     coverMod:   parseInt(el("#atk-cover")?.value) || 0,
     // Штраф стрельбы с седла (wdbc-8nz6) — раньше нигде не применялся к
     // настоящему броску, только показывался в панели «ВЕРХОМ». Авто-число

@@ -6,6 +6,7 @@ import { esc, _degWord } from "../helpers/utils.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
 import { postTestCard, rollStatLine } from "../helpers/test-card.mjs";
+import { advanceWorldClock } from "../helpers/world-clock.mjs";
 import { PSYCHIC_LOCUS_FLAG, hasPsychicLocus, locusOf } from "../rules/psychic-locus.mjs";
 
 const NS = "warhammer-dbc";
@@ -33,12 +34,14 @@ export async function studyPsychicLocus(actor) {
   const threshold = base + rm.total;
   const roll = await new Roll("1d100").evaluate();
   const { success, deg } = testOutcome(roll.total, threshold);
+  const clock = await advanceWorldClock(8 * 3600);   // 8 часов изучения (стр. 95)
   if (success) {
     await actor.setFlag(NS, PSYCHIC_LOCUS_FLAG, { sceneId: canvas.scene.id, x: token.center.x, y: token.center.y, successes: deg });
   }
   await postTestCard(actor, {
     icon: "🔮", title: `Психический Локус — ${esc(actor.name)}`,
     threshold: rollStatLine({ label: "Psyniscience", base, parts: rm.parts, threshold, rv: roll.total }),
+    lines: [`<div class="roll-threshold">${clock}</div>`],
     outcome: success
       ? `<span class="roll-success">Успех — ${deg} ${_degWord(deg)}. Место запомнено: в радиусе P.b×100 м бросок Феномена можно снизить на ${deg * 5}.</span>`
       : `<span class="roll-failure">Провал — ${deg} ${_degWord(deg)}. 8 часов изучения прошли впустую.</span>`

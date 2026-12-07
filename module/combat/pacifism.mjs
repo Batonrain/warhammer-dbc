@@ -10,10 +10,10 @@
 //  зовёт postPacifismGateCard) — здесь только бросок теста и карточки чата.
 // ════════════════════════════════════════════════════════════════════════
 
-import { degreesOfSuccess } from "../constants/craft.mjs";
 import { esc, _degWord } from "../helpers/utils.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { postTestCard, rollStatLine } from "../helpers/test-card.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 export const PACIFISM_ATTACKED_FLAG = "grayManAttacked";
 export const PACIFISM_CAPABILITY = "pacifism.requiresAttackToRage";
@@ -49,8 +49,7 @@ export async function rollPacifismTest(actor) {
   const threshold = wp - 20 + ruleMods.total;
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const success = rv <= threshold;
-  const dof = Math.abs(degreesOfSuccess(rv, threshold));
+  const { success, deg: dof } = testOutcome(rv, threshold);
 
   if (success) await actor.update({ "system.inRage": true }, { whSkipPacifismGate: true });
 

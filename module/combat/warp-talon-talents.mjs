@@ -15,8 +15,9 @@ import { activationState } from "../rules/item-activation.mjs";
 import { canSpendActionPoints } from "./action-economy.mjs";
 import {
   VULTURE_POOL, corBonus, veilRenderItem, inWarp, riftDice, riftSummons, riftHits,
-  warpTrailMod, psyRatingOf, veilRenderPayOptions
+  warpTrailMod, veilRenderPayOptions
 } from "../rules/warp-talon-talents.mjs";
+import { basePsyRating } from "../rules/shield-gates.mjs";
 import {
   chooseOne, infoCard, payActions, rollSkillCard, targetedActors, tokensAround, setTargets, applyDamageButton
 } from "./astartes-elite-ui.mjs";
@@ -111,8 +112,19 @@ export async function useRift(actor) {
   await infoCard(actor, "💥", "Разлом", [
     `Оплачено: ${paid} и полудействие. Разрыв детонирует: <b>${n}d10 = ${roll.total}</b> E, Pen 10 (кубы: ${faces.join(", ")}).`,
     `Радиус ${r} м (Cor.b), все кроме носителей Daemonic: ${toks.length ? toks.map(t => esc(t.name)).join(", ") : "никого"} — они же выделены целями.`,
-    ...summons.map(s => `😈 Две ${s.face}: разлом призывает в Реальность 1d5 — <b>${s.daemon}</b> в Истинной Форме (выставляет ГМ).`)
+    ...summons.map(s => `😈 Две ${s.face}: разлом призывает в Реальность 1d5 — <b>${s.daemon}</b> в Истинной Форме (токены — враждебные, рядом с носителем).`)
   ], { rolls: [roll], sections: btns.length ? [`<div class="roll-wprop-btns">${btns.join("")}</div>`] : [] });
+  // Демоны Разлома — на сцену тем же путём, что ритуальный призыв (ГМ напрямую, игрок — сокетом).
+  if (summons.length) {
+    const { defaultSpawnDemonFn } = await import("../apps/demon-summon.mjs");
+    for (const s of summons) {
+      const d5 = await new Roll("1d5").evaluate();
+      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [d5], sound: CONFIG.sounds?.dice,
+        content: `<div class="wh-roll-result"><div class="roll-threshold">Разлом: ${esc(s.daemon)} — 1d5 = <b>${d5.total}</b></div></div>` });
+      // budget "vilest" = ровно successes демонов одним Актором, токены раскладываются вокруг.
+      await defaultSpawnDemonFn(s.bestiary, actor.uuid, { hostile: true, budget: "vilest", successes: d5.total });
+    }
+  }
   return undefined;
 }
 
@@ -138,7 +150,7 @@ export async function useSpeedOfThought(actor) {
 export async function useWarpTrail(actor) {
   if (!hasItemNamed(actor, "Warp Trail", ["talent"])) return ui.notifications.warn("⚠️ У актора нет Таланта Варп-След.") && "нет Таланта";
   const target = targetedActors()[0] ?? null;
-  const pr = psyRatingOf(target);
+  const pr = basePsyRating(target);
   await rollSkillCard(actor, {
     skill: "awareness", mod: warpTrailMod(target), icon: "👁️",
     title: `Варп-След${target ? ` → ${target.name}` : ""}${pr ? ` (псайкер PR ${pr}: −30+${5 * pr})` : " (−30)"}`,

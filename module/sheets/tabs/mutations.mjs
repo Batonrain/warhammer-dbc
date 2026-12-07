@@ -69,8 +69,10 @@ export function mutationPool(type, god, roll1, roll2, infB, failed, freeChoice =
  *   core-10 п.5–6): галочка в окне стоит заранее.
  * @param {boolean} [opts.replaceOld]  Чистые (стр. 439): «новая мутация заменяет старую» —
  *   прежняя собственная мутация удаляется после выдачи новой; несколько — решает Мастер.
+ * @param {string} [opts.replaceId]  Рубрика Аримана: эта старая мутация удаляется только после
+ *   «Получить» — «Отмена» или закрытое окно её не теряют.
  */
-export async function rollMutationOrGift(actor, { failed: failedPreset = false, replaceOld = false } = {}) {
+export async function rollMutationOrGift(actor, { failed: failedPreset = false, replaceOld = false, replaceId = "" } = {}) {
   // «Не получает физических мутаций» (Серый Человек, wdbc-gzuf) — таблица
   // «Общие мутации» недоступна, только Дары Богов. Второй бросок Неделимого
   // тоже не нужен: mutationPool() читает roll2 только для type:"mutation".
@@ -130,6 +132,8 @@ export async function rollMutationOrGift(actor, { failed: failedPreset = false, 
     content,
     buttons: {
       ok: { label: "Получить", callback: async (html) => {
+        // Два окна на одну старую мутацию: второе «Получить» не выдаёт лишнюю.
+        if (replaceId && !actor.items.get(replaceId)) return ui.notifications?.warn("Эта мутация уже заменена — второй раз не выдаётся.");
         const type  = String(html.find("#mg-type").val() || "mutation");
         const god   = String(html.find("#mg-pick-god").val() || "");
         const failed = html.find("#mg-fail").is(":checked");
@@ -147,6 +151,11 @@ export async function rollMutationOrGift(actor, { failed: failedPreset = false, 
           } else if (ambiguous) {
             replaceLines.push(`<div class="roll-threshold"><span class="roll-warning">У персонажа несколько мутаций — какую убрать, решает Мастер.</span></div>`);
           }
+        }
+        const oldOne = item && replaceId ? actor.items.get(replaceId) : null;
+        if (oldOne) {
+          await actor.deleteEmbeddedDocuments("Item", [oldOne.id]);
+          replaceLines.push(`<div class="roll-threshold">Переброс: заменила «${esc(oldOne.name)}».</div>`);
         }
         // Выдача по таблице: Порога нет, но бросок есть — карточка собирается
         // и публикуется общим helpers/test-card.mjs (wdbc-kuun). Своя сборка

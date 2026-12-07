@@ -57,9 +57,9 @@ export async function registerSlaughterFedKill(victim, weapon) {
   const roll = await new Roll(pick === "wounds" ? "1d10" : "1d5").evaluate();
   let line;
   if (pick === "wounds") {
-    const { computeWoundHealing } = await import("../sheets/tabs/wounds.mjs");
-    await owner.update(computeWoundHealing(owner.system, roll.total));
-    line = `восстановлено Ран: <b>${roll.total}</b>`;
+    const { healActor } = await import("./heal-target.mjs");
+    const r = await healActor(owner, roll.total, { supernatural: true });
+    line = `восстановлено Ран: <b>${r.applied}</b>${r.pariahNote ? ` (${r.pariahNote})` : ""}`;
   } else {
     const { fatigueChangeFields, announceFatigueChange } = await import("../sheets/tabs/conditions.mjs");
     const res = fatigueChangeFields(owner, Math.max(0, (Number(owner.system?.fatigue?.value) || 0) - roll.total));

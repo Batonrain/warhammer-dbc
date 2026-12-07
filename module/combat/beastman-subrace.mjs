@@ -20,6 +20,7 @@ import {
   butcherPool, butcherPerHitCap, butcherUsed, butcherAvailable, damageDieFaces,
   mournerTbFactor, mournerCanReduce
 } from "../rules/beastman-subrace.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -51,7 +52,7 @@ export async function khorngorRageTest(actor) {
   const ruleMods = autoTestMods(actor, { kind: "skill", char: "wp" });
   const threshold = wp + KHORNGOR_RAGE_MOD + ruleMods.total;
   const roll = await new Roll("1d100").evaluate();
-  const success = roll.total <= threshold;
+  const success = testOutcome(roll.total, threshold).success;
   if (!success) await actor.update({ "system.inRage": true });
   await postTestCard(actor, {
     icon: "😠", title: `Ярость Кхорнгора — ${esc(actor.name)}`,

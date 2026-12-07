@@ -499,8 +499,10 @@ export function prepareCharacterDerived(actor, system) {
         }
       }
     }
-    if (daemonScream) traitFearRating = traitFearRating > 0 ? traitFearRating + daemonScream : daemonScream;
     system.fearRating     = traitFearRating;
+    // Вопль демонического оружия (стр. 429): «Страх 1 или +1 к текущему» — прибавляет documents/actor.mjs::prepareData
+    // ПОСЛЕ финальных эффектов: Страх Черты из пака приходит эффектом upgrade (возврат QA 01.12, Fear (2) + Вопль = 3).
+    system.heldFearBonus  = daemonScream;
     // Боевое Построение, раздача соратникам (стр. 62): +1 по отметке на листе.
     traitInitMod += sharedFormationInitBonus(actor);
     system.talentInitMod  = traitInitMod;

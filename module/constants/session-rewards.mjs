@@ -101,9 +101,6 @@ export const PARTY_KEYS = XP_CATEGORIES.filter(c => c.scope === "party").map(c =
 /** Категории, у которых своё число у каждого персонажа. */
 export const EACH_KEYS = XP_CATEGORIES.filter(c => c.scope === "each").map(c => c.key);
 
-/** Книжная вилка «от 100 до 1000 за сессию» — для подсказки о переборе. */
-export const SESSION_XP_HINT = { from: 100, to: 1000 };
-
 /** Категории-возмещения: опыт, который «Ловит на Лету» не увеличивает. */
 export const REFUND_KEYS = XP_CATEGORIES.filter(c => c.refund).map(c => c.key);
 

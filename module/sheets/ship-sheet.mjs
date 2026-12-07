@@ -12,7 +12,6 @@ import { CREW_POP_TABLE, CREW_MORALE_TABLE, CREW_RATING_TABLE, crewActiveRows, O
          MUTINY_APPROACHES, MUTINY_WIN_DOS } from "../constants/ship.mjs";
 import { SHIP_RELATIONS } from "../combat/ship-tokens.mjs";
 import { CRAFT_KINDS } from "../constants/small-craft.mjs";
-import { degreesOfSuccess } from "../constants/craft.mjs";
 import { resolveShipProps, aggregateShipAttackAuto, hitsAfterShields,
          terminalPenetrationTargets, terminalPenetrationAdjustment,
          resolveShipAttackDamage, resolveShipCritRoll, lifetakerDamage } from "../combat/ship-attack.mjs";
@@ -25,6 +24,7 @@ import { activateFactionFieldListeners } from "../apps/actor-factions.mjs";
 import { WarhammerStructuralSheet } from "./structural-sheet.mjs";
 import { actorHullItem, clearHull } from "../apps/ship-hull.mjs";
 import { openHullPicker } from "./hull-picker.mjs";
+import { testOutcome, signedDegrees } from "../rules/roll-outcome.mjs";
 
 const CRAFT_STATE = { stored: "На борту", prepared: "Подготовлена", launched: "В вылете", returning: "Возврат (топливо!)", rearming: "Перевооружение" };
 const CRAFT_STRENGTH = { full: "Полная", half: "Полусильная", destroyed: "Уничтожена" };
@@ -422,7 +422,7 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
   };
 
   static PARTS = {
-    body: { template: "systems/warhammer-dbc/templates/actor/ship-sheet.hbs", root: true }
+    body: { template: "systems/warhammer-dbc/templates/actor/ship-sheet.hbs", root: true, scrollable: [".sheet-body"] }
   };
 
   static TABS = {
@@ -854,7 +854,7 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
           callback: async (event, button) => {
             const cmd = parseInt(button.form.querySelector("#mut-cmd").value) || 0;
             const r = await (new Roll("1d100")).evaluate();
-            const ok = r.total <= cmd;
+            const ok = testOutcome(r.total, cmd).success;
             await postTestCard(this.actor, {
               title: "Тест бунта — Command",
               threshold: `<div class="roll-threshold">Command: <b>${cmd}</b></div>`,
@@ -1006,8 +1006,7 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
     const threshold = o.bs + o.aim + o.range + o.mod + (o.orbital || 0) + novaPenalty + navTR;
     const roll = await (new Roll("1d100")).evaluate();
     const rv   = roll.total;
-    const hit  = rv <= threshold;
-    const deg  = Math.max(1, Math.floor(Math.abs(rv - threshold) / 10) + 1);
+    const { success: hit, deg } = testOutcome(rv, threshold);
     const allRolls = [roll];
 
     let hitsRaw = 0, ignoreArmour = false, shieldsApply = true, sumDamage = true;
@@ -1443,8 +1442,9 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
       const own = (it.system.shipProps || []).filter(p => p.key === "aimer").reduce((a, p) => a + (Number(p.rating) || 0), 0);
       const thr = o.bs + o.aim + o.range + o.mod + own;
       const roll = await new Roll("1d100").evaluate(); allRolls.push(roll);
-      if (roll.total > thr) { lines.push(`<div class="roll-threshold" style="font-size:0.82em;opacity:.8;">${esc(it.name)}: ${roll.total} > ${thr} — промах</div>`); continue; }
-      const deg = Math.floor((thr - roll.total) / 10) + 1;
+      const out = testOutcome(roll.total, thr);
+      if (!out.success) { lines.push(`<div class="roll-threshold" style="font-size:0.82em;opacity:.8;">${esc(it.name)}: ${roll.total} при Пороге ${thr} — промах</div>`); continue; }
+      const deg = out.deg;
       const wHits = Math.min(deg, S);
       if (critN && deg >= critN) critEligible = true;
       const dmgF = cleanDmg(w.damage); const wDmgs = [];
@@ -1520,7 +1520,7 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
   async _resolveRam(op, mn, mod, dice, prowArm, tgt, tgtArm, ramDice = []) {
     const threshold = op + mn - 20 + mod;
     const roll = await (new Roll("1d100")).evaluate();
-    const hit  = roll.total <= threshold;
+    const hit  = testOutcome(roll.total, threshold).success;
     const allRolls = [roll];
     let body = "";
     if (!hit) {
@@ -1602,8 +1602,7 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
     const tgMod = (o.tcp >  o.mcp ? cpDiff : 0) + (o.thi >  o.mhi ? hiDiff : 0) + o.ttr * 10;
     const myThr = o.mc + myMod, tgThr = o.tc + tgMod;
     const r1 = await (new Roll("1d100")).evaluate(), r2 = await (new Roll("1d100")).evaluate();
-    const myDeg = Math.floor((myThr - r1.total) / 10) + (r1.total <= myThr ? 1 : 0);
-    const tgDeg = Math.floor((tgThr - r2.total) / 10) + (r2.total <= tgThr ? 1 : 0);
+    const myDeg = signedDegrees(r1.total, myThr), tgDeg = signedDegrees(r2.total, tgThr);
     const net = myDeg - tgDeg;
     const winner = net > 0 ? this.actor.name : net < 0 ? (o.tgt?.name || "цель") : "ничья";
     const netAbs = Math.abs(net);
@@ -1853,7 +1852,7 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
 
   /** Степени успеха: по десяткам разницы, как в основных правилах (0 при провале). */
   _dos(roll, target) {
-    return Math.max(0, degreesOfSuccess(roll, target));
+    return Math.max(0, signedDegrees(roll, target));
   }
 
   async _runRecovery(way, form) {
@@ -1902,7 +1901,7 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
       const inf = parseInt(form.querySelector("#cr-recruit").value) || 0;
       const tv  = inf + av;
       const r   = await new Roll("1d100").evaluate();
-      const ok  = r.total <= tv;
+      const ok  = testOutcome(r.total, tv).success;
       if (ok) {
         const cur = Number(this.actor.system.crew?.population) || 0;
         await this._adjustCrew({ cp: caps.cpMax - cur });

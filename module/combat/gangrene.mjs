@@ -35,6 +35,7 @@ import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
 import { conditionRemoveFields, hasAstartesPhysiology } from "../sheets/tabs/conditions.mjs";
 import { applyCharDamage } from "./char-damage.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 const FLAG = "warhammer-dbc";
 const TEST_AT_FLAG = "gangreneTestAt";
@@ -78,7 +79,7 @@ export async function gangreneTick(actor, { at = game.time?.worldTime ?? 0 } = {
     const thr = t + ruleMods.total;
     const testRoll = await new Roll("1d100").evaluate();
     rolls.push(testRoll);
-    const success = testRoll.total <= thr;
+    const success = testOutcome(testRoll.total, thr).success;
     threshold = rollStatLine({ label: "Т", base: t, parts: ruleMods.parts, threshold: thr, rv: testRoll.total });
     if (success) {
       await actor.update({ ...conditionRemoveFields("gangrene"), [`flags.${FLAG}.${TEST_AT_FLAG}`]: at });

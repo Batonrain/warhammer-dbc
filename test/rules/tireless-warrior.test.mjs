@@ -5,8 +5,7 @@
 // одну Характеристику, по выбору).
 
 import { describe, it, expect } from "vitest";
-import { tirelessWarriorFatigueRelief, tirelessWarriorDamagedCharacteristics,
-         tirelessWarriorHealWounds } from "../../module/rules/tireless-warrior.mjs";
+import { tirelessWarriorFatigueRelief, tirelessWarriorDamagedCharacteristics } from "../../module/rules/tireless-warrior.mjs";
 
 describe("tirelessWarriorFatigueRelief", () => {
   it("снимает 1 Усталость", () => {
@@ -33,12 +32,3 @@ describe("tirelessWarriorDamagedCharacteristics", () => {
   });
 });
 
-describe("tirelessWarriorHealWounds", () => {
-  it("прибавляет, клэмп до максимума", () => {
-    expect(tirelessWarriorHealWounds({ wounds: { value: 5, max: 12 } }, 4)).toBe(9);
-    expect(tirelessWarriorHealWounds({ wounds: { value: 10, max: 12 } }, 4)).toBe(12);
-  });
-  it("healAmount 0 — без изменений", () => {
-    expect(tirelessWarriorHealWounds({ wounds: { value: 5, max: 12 } }, 0)).toBe(5);
-  });
-});

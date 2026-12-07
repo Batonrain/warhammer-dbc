@@ -167,3 +167,27 @@ describe("Слепое Зрение (core стр. 64)", () => {
     expect(sensesOf({ ...actorWith([bs]), flags: { "warhammer-dbc": { vacuumEyesClosed: true } } }).unnatural).toBe(12);
   });
 });
+
+// Аудит 06.12 пачка 4, Пария (core стр. 5): «Демоны в Истинной Форме… не могут видеть или чувствовать
+// ничего в ауре Парии» — демон в ауре слеп (сонар не спасает), цель в ауре демону не видна.
+describe("Пустота Парии слепит демона в Истинной Форме", async () => {
+  const { isBlindedActor } = await import("../../module/rules/predicates.mjs");
+  const { suffersBlindness } = await import("../../module/rules/blindness.mjs");
+  const voidTrait = item("trait", "In the Pariah's Void");
+  const sonar = item("trait", "Sonar Sense");
+  const daemon = (inVoid, extra = []) => ({ ...actorWith([...(inVoid ? [voidTrait] : []), ...extra]), type: "daemon" });
+  it("демон в ауре Ослеплён и сонар не снимает штраф; одержимый (персонаж) — нет", () => {
+    expect(isBlindedActor(daemon(true))).toBe(true);
+    expect(suffersBlindness(daemon(true, [sonar]))).toBe(true);
+    expect(isBlindedActor(daemon(false))).toBe(false);
+    expect(isBlindedActor({ ...actorWith([voidTrait]), type: "character" })).toBe(false);
+  });
+  it("ни сам в ауре, ни цель в ауре — не видит даже сонаром; вне ауры — видит", () => {
+    const target = doc("t", 200, 0, { actor: actorWith([voidTrait]) });
+    const plain = doc("p", 200, 0, { actor: actorWith() });
+    expect(perceives(doc("d", 0, 0, { actor: daemon(false, [sonar]) }), target, grid).why).toBe("Пустота Парии");
+    expect(perceives(doc("d", 0, 0, { actor: daemon(true, [sonar]) }), plain, grid).seen).toBe(false);
+    expect(perceives(doc("d", 0, 0, { actor: daemon(false) }), plain, grid).seen).toBe(true);
+    expect(perceives(doc("h", 0, 0, { actor: actorWith() }), target, grid).seen).toBe(true);
+  });
+});

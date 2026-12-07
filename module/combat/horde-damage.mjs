@@ -10,7 +10,7 @@
 
 import { hordeExtraHits, hordeMagnitudeLoss, hordeAbsorptionVsPen, needsMassDamageTest, massDamageThreshold }
   from "../rules/horde-damage.mjs";
-import { itemHasName } from "../rules/predicates.mjs";
+import { itemHasName, sizeOf } from "../rules/predicates.mjs";
 import { lockIfCrossedHalf, LAST_HIT_FLAG } from "./horde-psych.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { zealousRaging, deferMagnitudeLoss } from "./zealous-masses.mjs";
@@ -19,13 +19,6 @@ import { DAMAGE_TYPES } from "../constants/items.mjs";
 
 /** Флаг накопленного за Раунд урона в Магнитуду — для теста W+Магнитуда. */
 export const ROUND_DAMAGE_FLAG = "hordeRoundDamage";
-
-/** Итоговый Размер актора: своя база плюс вклад Черт. */
-function sizeOf(actor) {
-  const sys = actor?.system ?? {};
-  if (sys.sizeTotal != null) return Number(sys.sizeTotal) || 0;
-  return (Number(sys.size) || 0) + (Number(sys.sizeMod) || 0) + (Number(sys.sizeModNoSpd) || 0);
-}
 
 /** Есть ли у актора Талант или Черта с таким именем (имена двуязычные). */
 function hasNamed(actor, name) {

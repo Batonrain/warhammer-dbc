@@ -70,6 +70,7 @@ import { applyCharDamage } from "./char-damage.mjs";
 // доезжали.
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
+import { SECONDS_PER_ROUND } from "../rules/condition-duration.mjs";
 import { otherFate } from "../rules/psy-arms.mjs";
 import { isAstartes } from "../rules/legacy-weapon.mjs";
 import { uselessRoundTick, SIDE_LABELS } from "../rules/useless-limbs.mjs";
@@ -77,7 +78,7 @@ import { secondaryCritHtml } from "./secondary-crit.mjs";
 // New Men / Новые Люди (Йигори): d20 на тике Кровотечения и тест T+0 в начале
 // Хода, чтобы его затянуть.
 import { bleedingDieFormula, canSelfStaunch } from "../rules/new-men.mjs";
-import { bleedingRollCount, bestBleedingRoll } from "../rules/resilience-talents.mjs";
+import { bleedingRollCount, bestBleedingRoll, fatigueFaintThreshold } from "../rules/resilience-talents.mjs";
 import { bloodReplacementItem } from "../rules/blood-replacement.mjs";
 import { inVoidMark } from "../rules/void-split.mjs";
 import { hasItemNamed } from "../rules/req-atom.mjs";
@@ -152,8 +153,6 @@ export const SUFFOCATION_FLAG = "suffocation";
 export const SUFFOCATION_REST_FLAG = "suffocationRest";
 /** worldTime последней засчитанной минуты режима покоя. */
 export const SUFFOCATION_CLOCK_FLAG = "suffocationClockAt";
-/** Раунд в секундах: книга приравнивает минуту к 12 Ходам. */
-const SECONDS_PER_ROUND = 5;
 
 /**
  * Запас задержки дыхания: T.b×2 Раундов в активности, T.b минут в покое.
@@ -181,10 +180,8 @@ function otherUnconsciousCause(actor, except) {
   // Обморок от Усталости: идущий таймер пробуждения (condition-clock.mjs::
   // fatigueFaintClock) или Усталость на пороге.
   if ((Number(actor.system?.conditions?.fatigueFaintWakeAt) || 0) > 0) return true;
-  const tb = Number(actor.system?.characteristics?.t?.bonus) || 0;
-  const wb = Number(actor.system?.characteristics?.wp?.bonus) || 0;
-  const fatigue = Number(actor.system?.fatigue?.value) || 0;
-  return tb + wb > 0 && fatigue >= tb + wb;
+  const threshold = fatigueFaintThreshold(actor);   // Ментальная Стойкость: T.b + 2×W.b
+  return threshold > 0 && (Number(actor.system?.fatigue?.value) || 0) >= threshold;
 }
 
 /**

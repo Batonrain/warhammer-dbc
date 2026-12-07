@@ -253,6 +253,13 @@ export function effectAppliesTo(target, ctx) {
   // начале Хода без пустотной брони. Преимущество Сквата —
   // squat-traits.mjs::vacuumResistReroll.
   if (scope === "vacuum") return ctx.vacuumTest === true;
+  // Жара и Холод окружения по отдельности (combat/temperature-hazard.mjs ставит
+  // heatTest/coldTest): Внутренняя Батарея — «+10 против жара, −10 против холода».
+  if (scope === "heat") return ctx.heatTest === true;
+  if (scope === "cold") return ctx.coldTest === true;
+  // Тест T Регенерации (combat/rubric-sorcerer.mjs::rollRegeneration ставит
+  // ctx.regeneration): Благословенная Автосимулякра Good/Best.Q — +20.
+  if (scope === "regeneration") return ctx.regeneration === true;
   // Наследие Крови, Оружие Наследия (wdbc-1rno.35, стр. 427, wdbc-1rno.46):
   // «+10 на встречные тесты против психосил/выжигания души» — общий тег
   // «это тест против опасной психической угрозы», протащенный явно через
@@ -545,6 +552,13 @@ export function rollModsFromRules(rules, ctx = {}, { auto = false } = {}) {
         mods.push({ ruleId: rule.id, label, value: 0, halvePenalty: false, autoSuccess: true });
         continue;
       }
+      // Автопровал по условию (06.12.2026, Громыхающий Гигант: Stealth «для
+      // бесшумного передвижения», а не любой Stealth) — та же галочка; без ask
+      // автопровал безусловный и идёт мимо окна (autoFailFromRules).
+      if (effect.kind === "autoFail") {
+        if (effect.ask) mods.push({ ruleId: rule.id, label, value: 0, halvePenalty: false, autoFail: true });
+        continue;
+      }
       // Множитель Успехов (20.11.2026, Кортекс Малагры): тоже галочка без
       // числа к Порогу; отмеченные множители лист передаёт исходу теста
       // (rules/kind-outcome.mjs, successMul) — тот умножает Успехи до
@@ -780,7 +794,7 @@ export function autoFailFromRules(rules, ctx = {}) {
   const out = [];
   for (const rule of rules ?? []) {
     for (const effect of rule?.effects ?? []) {
-      if (effect?.kind !== "autoFail") continue;
+      if (effect?.kind !== "autoFail" || effect.ask) continue;
       if (!effectAppliesTo(effect.target, ctx)) continue;
       // degrees — сколько Провалов проставить (Рог Чумоноса: «автоматически
       // проваливает тесты T с 3 Провалами»); без поля — один, как у Ослеплённого.

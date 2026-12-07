@@ -1127,7 +1127,7 @@ describe("Срок психосилы без поддержания (core-6 п.1
     p.effects = [];
     const a = actor([p]);
     await cast(a, p, opts(3, "normal"), [30, 20]);
-    expect(p.flags["warhammer-dbc"].psyTimed).toMatchObject({ unit: "worldTime", expiresAt: 18 });
+    expect(p.flags["warhammer-dbc"].psyTimed).toMatchObject({ unit: "worldTime", expiresAt: 15 });
     expect(plain()).toContain("действует 3 Раунд");
     await cast(a, p, opts(3, "normal"), [95, 20]);
     expect(p.flags["warhammer-dbc"].psyTimed).toBeTruthy();

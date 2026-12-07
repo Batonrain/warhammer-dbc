@@ -25,6 +25,7 @@ import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mj
 import { clearForesight } from "./talent-actions.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -151,8 +152,7 @@ export async function runOmophagea(actor, item) {
   const threshold = int + ruleMods.total;
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const success = rv <= threshold;
-  const deg = success ? Math.floor((threshold - rv) / 10) + 1 : Math.floor((rv - threshold) / 10) + 1;
+  const { success, deg } = testOutcome(rv, threshold);
   await clearForesight(actor); // +10 Предусмотрительности тратится первым же тестом I
 
   const sections = [];

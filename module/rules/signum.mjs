@@ -23,7 +23,6 @@ import { itemHasKey } from "./item-marker.mjs";
 import { retinalDisplayBlocked } from "./vision-aids.mjs";
 
 const NS = "warhammer-dbc";
-export const SIGNUM_FLAG = "signum";
 export const SIGNUM_TARGET_FLAG = "signumTarget";
 const DISPLAY = { name: "Retinal Display" };
 const DISPLAY_KEY = "device.retinalDisplay";

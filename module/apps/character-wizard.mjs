@@ -126,6 +126,8 @@ const EQUIP_STACKABLE_TYPES = new Set(["weapon", "gear", "ammo", "drug", "tool"]
 const GEAR_LEDGER_FLAG = "creationGear";
 /** Стартовые боеприпасы уже выданы персонажу — защита от повторного прохода Мастера. */
 const STARTING_AMMO_FLAG = "startingAmmoGranted";
+/** Кубики комплектов Генерации на акторе: повторное открытие Мастера не перебрасывает их. */
+const CHAR_DICE_FLAG = "creationCharDice";
 
 /** Следующая ступень Качества вверх по ITEM_QUALITY_LIST; на «Высшем» и выше остаётся на месте (не выпрыгивает в Arts.Q апгрейдом). */
 function nextQuality(q) {
@@ -186,6 +188,16 @@ export const WIZARD_STEPS = [
   { id: "aspirations",     label: "Стремления" },
   { id: "gear",            label: "Снаряжение" }
 ];
+
+/**
+ * Подпись «Применяется…» на «Далее» — только пока применение идёт САМО. Когда
+ * на экране строки выбора Конструктора, игра ждёт игрока: «Применяется…» на
+ * серой кнопке выглядело зависанием (баг 05.12: Астартес, «Общие знания» и
+ * «Язык» на Этапе 1 — Сергей ждал, а кнопка ждала его выбора).
+ */
+export function nextButtonApplying({ confirmingOrigin = false, confirmingArchetype = false, pendingChoices = 0 } = {}) {
+  return (confirmingOrigin || confirmingArchetype) && !pendingChoices;
+}
 
 // ── Действия шаблона (data-action) ──────────────────────────────────────────
 // Раньше три кнопки шага жили на отдельном атрибуте data-wiz-action со своей
@@ -444,6 +456,8 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       backDisabled: this.stepIndex === 0 || this._confirmingOrigin || this._confirmingArchetype || this._confirmingGear,
       confirmingOrigin: this._confirmingOrigin,
       confirmingArchetype: this._confirmingArchetype,
+      nextApplying: nextButtonApplying({ confirmingOrigin: this._confirmingOrigin,
+        confirmingArchetype: this._confirmingArchetype, pendingChoices: this.pendingMechChoices.length }),
       confirmingGear: this._confirmingGear,
       originPendingNote: ((this._originApplyPromise || this.actor.system.race) && !this.pendingMechChoices.length)
         ? "Если у Расы/Субрасы есть покупки по бюджету — откроется отдельным окном сразу после «Далее»."
@@ -1184,9 +1198,12 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
    * тех же кубиков (недостающие докидываются и тоже идут в чат).
    */
   _rollCharSets() {
-    this.charDice = [[], []];
+    const saved = this.actor.getFlag?.("warhammer-dbc", CHAR_DICE_FLAG);
+    this.charDice = Array.isArray(saved) && saved.length === 2 ? saved.map(d => [...d]) : [[], []];
     this._syncCharSets({ reset: true });
   }
+
+  _saveCharDice() { this.actor.setFlag?.("warhammer-dbc", CHAR_DICE_FLAG, this.charDice); }
 
   /** Довести кубики комплектов до 9+Бонусных Бросков и пересчитать комплекты. */
   _syncCharSets({ reset = false } = {}) {
@@ -1197,7 +1214,10 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     added.forEach((a, i) => this.charDice[i].push(...a));
     this.charSets = this.charDice.map(d => charSetFromDice(d, bonus));
     if (reset) { this.activeSetIdx = 0; this.charAssign = {}; this.armedVi = null; }
-    if (added.some(a => a.length)) this._postCharDice(added, { first: reset });
+    if (added.some(a => a.length)) {
+      this._saveCharDice();
+      this._postCharDice(added, { first: !this.charDice.some((d, i) => d.length > added[i].length) });
+    }
   }
 
   /** Карточка в чат: что выпало на комплектах Генерации. */
@@ -2348,6 +2368,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       const si = Number(ev.currentTarget.dataset.set);
       this.charDice[si] = rollCharDice(9 + this._bonusRolls());
       this.charSets[si] = charSetFromDice(this.charDice[si], this._bonusRolls());
+      this._saveCharDice();
       this._postCharDice(this.charDice.map((d, i) => i === si ? d : []), { rerolled: si });
       if (si === this.activeSetIdx) { this.charAssign = {}; this.armedVi = null; }
       this.render(false);

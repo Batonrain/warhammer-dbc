@@ -29,10 +29,10 @@ import { hasAbility } from "../rules/ability-by-key.mjs";
 import { isRoundCapabilityAvailable, markRoundCapabilityUsed } from "../apps/game-session.mjs";
 import { skillTotal, markMovedThisTurn } from "./movement-actions.mjs";
 import { grantMoveAllowance } from "../rules/movement-path.mjs";
-import { degreesOfSuccess } from "../constants/craft.mjs";
 import { esc, _degWord } from "../helpers/utils.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { postTestCard, rollStatLine } from "../helpers/test-card.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 /** Ключ флага троттлинга «раз в Раунд» (module/rules/cooldown.mjs). */
 export const ASSASSIN_STRIKE_CAPABILITY = "assassinStrike";
@@ -66,8 +66,7 @@ export async function resolveAssassinStrikeClick(actorUuid) {
   const threshold = skillTotal(actor, "acrobatics") + ruleMods.total;
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const success = rv <= threshold;
-  const dof = Math.abs(degreesOfSuccess(rv, threshold));
+  const { success, deg: dof } = testOutcome(rv, threshold);
 
   // Малеарий (Гладиатор): с метеоритным молотом длина Удара Ассасина вдвое.
   const mul = malaeriusActive(actor) ? 2 : 1;

@@ -135,7 +135,9 @@ describe("диалог ритуала: раздел «Ассистенты»", (
     captured.dice = [50, 50];
     await captured.press("cast", form);
     await promise;
-    expect(captured.chat[0].content).toContain("Жертва ассистентов ×1");
+    // Первая карточка — 8 ч подготовки (Календарь двигается сам, разведка п.2), вторая — ритуал.
+    expect(captured.chat[0].content).toContain("8 ч подготовки");
+    expect(captured.chat[1].content).toContain("Жертва ассистентов ×1");
   });
 
   it("повторный дроп того же актора и самого ритуалиста отклоняется с предупреждением", async () => {

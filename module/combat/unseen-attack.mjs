@@ -21,6 +21,7 @@ import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { actorInfamyValue, actorInfamyPath, spendFromInfamyPool } from "../apps/infamy-points.mjs";
 import { markUnseenDetectedUntilNextTurn } from "../rules/unseen-attack.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 const SKILLS = {
   psyniscience: { label: "Психочутьё", char: "per" },
@@ -51,7 +52,7 @@ export async function _performUnseenDetect(actor, skillKey, { penalty = 0 } = {}
   const threshold = skillTotal + penalty;
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const success = rv <= threshold;
+  const success = testOutcome(rv, threshold).success;
 
   await postTestCard(actor, {
     icon: rollIcon("target"), title: `Засечь Незримую атаку — ${esc(actor.name)}`,

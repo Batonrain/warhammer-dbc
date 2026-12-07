@@ -49,10 +49,3 @@ export function tirelessWarriorDamagedCharacteristics(system) {
   return out;
 }
 
-/** Новое значение Ран после лечения healAmount (клэмп до максимума). */
-export function tirelessWarriorHealWounds(system, healAmount) {
-  const heal = Math.max(0, Number(healAmount) || 0);
-  const cur = Number(system?.wounds?.value) || 0;
-  const max = Number(system?.wounds?.max) || 0;
-  return Math.min(max, cur + heal);
-}

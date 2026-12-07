@@ -90,6 +90,11 @@ describe("actorMaxMeleeRange — максимальная длина экипи�
     expect(actorMaxMeleeRange(actor)).toBe(4);
   });
 
+  it("Длинные Руки: Размер полный — с модификатором Черт, не голая база (аудит 22)", () => {
+    const actor = { items: [meleeWeapon({ range: 2 })], system: { size: 1, sizeTotal: 3 } };
+    expect(actorMaxMeleeRange(actor)).toBe(5);
+  });
+
   it("Длинные Руки не работают на хвате-теле (Ног/Гол/Зуб/Хв/Щуп)", () => {
     const actor = { items: [meleeWeapon({ range: 0, grips: "Зуб" })], system: { size: 3 } };
     expect(actorMaxMeleeRange(actor)).toBe(0);

@@ -85,7 +85,7 @@ import { charStereotypesFor, effectivePricingMode, worldAdvancePricingMode, PRIC
 import { applyArchetype } from "../apps/archetypes.mjs";
 import { homeworldRollMods, matchesContext } from "../constants/homeworlds.mjs";
 import { gearQualityRollMod } from "../constants/quality.mjs";
-import { ruleRollModsHtml, ruleRerollsHtml, ruleAutoModsHtml, autoModsTotal, autoSuccessChecked, successMulChecked, successAddChecked } from "../rules/roll-mods.mjs";
+import { ruleRollModsHtml, ruleRerollsHtml, ruleAutoModsHtml, autoModsTotal, autoSuccessChecked, autoFailChecked, successMulChecked, successAddChecked } from "../rules/roll-mods.mjs";
 import { socialFactionPickerShown, socialFactionOptions, withSocialFaction } from "../rules/social-faction.mjs";
 import { sensePickerShown, senseSelectHtml, withSense } from "../rules/awareness-talents.mjs";
 import { WITCHFINDER_CAP, witchfinderTestKind } from "../rules/defiance-talents.mjs";
@@ -153,6 +153,7 @@ import { hasWarChant, warChantSinging, WAR_CHANT_FLAG,
          WAR_CHANT_SING_ALONG_FLAG, commandersOf } from "../rules/leadership-talents.mjs";
 import { convertActorToMinion } from "../apps/minion-convert.mjs";
 import { infamyBoostRowHtml, infamyBoostModOf, readInfamyBoost, spendInfamyBoost } from "../combat/infamy-boost.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 /** Книжная пара Склонностей Навыка — [char, apt2] его определения. */
 const bookSkillPair = (key) => {
@@ -3535,10 +3536,11 @@ export class WarhammerCharacterSheet
     // Галочка «+N Успехов» (эффект successAdd — Тактика Террора, 29.11.2026).
     const successAddPick = successAddChecked(autoResolved.mods, checkedRuleIds);
     // Строитель Мостов / Прозелит (Ветеран): дубль при обращении — Успехи ×2 или Провал → 1 Успех.
-    const vetDouble = socialDouble(reroll, rv, { success: rv <= baseEff });
+    const vetDouble = socialDouble(reroll, rv, { success: testOutcome(rv, baseEff).success });
     const outcome = await resolveKindOutcome(effectActor, {
       baseEff, rv, combined: combinedForOutcome, extended, opposed: finalOpposed,
       opposedSelected: opposedKind, opposedSafeSelected, autoSuccess: autoSuccess || !!vetDouble?.autoSuccess || !!logisSpend,
+      autoFail: autoFailChecked(autoResolved.mods, checkedRuleIds),
       fixedDeg: logisSpend ? 3 * logisSpend : null,
       successMul: successMul * (vetDouble?.mul ?? 1), successAdd: successAddPick.add,
       // group/specialty (wdbc-1rno.22): групповой Навык приходит без skill

@@ -15,7 +15,7 @@ vi.mock("../../module/combat/action-economy.mjs", () => ({ spendReaction: vi.fn(
 import { spendReaction } from "../../module/combat/action-economy.mjs";
 import { hasFanatic, fanaticCandidates, backToBackGrantSectionHtml,
   fanaticInterceptCandidates, backToBackFreeUseAvailable, markBackToBackFreeUseUsed, clearFanaticGrants,
-  payFanaticIntercept, fanaticPayer
+  payFanaticIntercept, fanaticPayer, tokenDistance
 } from "../../module/combat/fanatic-redirect.mjs";
 
 const trait = (name) => ({ type: "trait", name, system: {} });
@@ -301,5 +301,19 @@ describe("payFanaticIntercept — плата за перехват: беспла
     await payFanaticIntercept(f, message());
     await payFanaticIntercept(f, message());
     expect(spendReaction).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("tokenDistance: край Базы — край Базы (core стр. 30)", () => {
+  beforeEach(() => { globalThis.canvas = { grid: { size: 100 }, scene: { grid: { distance: 1 } } }; });
+  const doc = (x, y, w = 1) => ({ x, y, width: w, height: w });
+
+  it("соседние 1×1 — 0 м; через клетку — 1 м", () => {
+    expect(tokenDistance(doc(0, 0), doc(100, 0))).toBe(0);
+    expect(tokenDistance(doc(0, 0), doc(200, 0))).toBe(1);
+  });
+
+  it("большая База вплотную — 0 м, а не 1.5 м между центрами", () => {
+    expect(tokenDistance(doc(0, 0, 2), doc(200, 50))).toBe(0);
   });
 });

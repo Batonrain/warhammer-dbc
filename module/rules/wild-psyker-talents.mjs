@@ -90,8 +90,6 @@ export function brokenChainsArmourBan(actor, item) {
 export const basePr = actor => Math.max(0, Math.trunc(Number(actor?.system?.psyker?.rating) || 0));
 /** тPR — текущий (бPR минус поддержание). */
 export const currentPr = actor => Math.max(0, Math.trunc(Number(actor?.system?.psyker?.currentRating) || 0));
-/** Бонус Характеристики. */
-export const charBonus = (actor, key) => Math.max(0, Math.trunc(Number(actor?.system?.characteristics?.[key]?.bonus) || 0));
 
 /** Максимум Ран Щита: бPR×3. */
 export const chainShieldMax = actor => basePr(actor) * 3;

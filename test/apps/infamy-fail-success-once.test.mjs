@@ -81,7 +81,7 @@ describe("провал → успех: одна карточка — одно О
     expect(actor.updates).toEqual([{ "system.fate.value": 1 }]);
     expect(captured.chat).toHaveLength(1);
     expect(emitted).toContainEqual({ action: "messageUsedFlag", messageId: message.id,
-      key: "infamyFailSuccessUsed", userId: "u1" });
+      key: "infamyFailSuccessUsed" });
     // Повторный клик до прихода флага от ГМа — отбит, Очко цело.
     expect(await spendInfamyForFailSuccess(actor, CAP, { message })).toBe(false);
     expect(actor.updates).toHaveLength(1);

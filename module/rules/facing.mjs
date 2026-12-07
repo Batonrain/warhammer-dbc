@@ -41,18 +41,6 @@ export function normalizeAngle180(deg) {
 }
 
 /**
- * Евклидово расстояние между двумя точками сцены, в тех же единицах, что и
- * координаты (пиксели). Перевод в игровые метры — на стороне Foundry-обвязки
- * (combat/facing.mjs::tokenDistance), т.к. масштаб (grid.size/grid.distance)
- * читается из canvas, а не передаётся сюда.
- * @param {{x:number,y:number}} a
- * @param {{x:number,y:number}} b
- */
-export function pixelDistance(a, b) {
-  return Math.hypot(b.x - a.x, b.y - a.y);
-}
-
-/**
  * Пеленг взгляда токена по его rotation Foundry: rotation 0 смотрит на юг
  * (пеленг 180), 90 — на запад (270), 180 — на север (0), 270 — на восток (90).
  * @param {number} rotation  TokenDocument.rotation, градусы

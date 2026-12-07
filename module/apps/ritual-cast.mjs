@@ -19,9 +19,11 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { RITUAL_TYPES_MAP, RITUAL_SUMMON_MODS, CURSE_FAMILIARITY, CURSE_SYMPATHY,
-         lookupAversion, ritualFailureKind, perFailMod, buildRitualSkills, ritualSkillOption, ritualDegrees, charAbbr,
+         lookupAversion, ritualFailureKind, perFailMod, buildRitualSkills, ritualSkillOption, charAbbr,
          applyRitualItem } from "../constants/rituals.mjs";
 import { isHellInBottle, bottleGrudgePenalty } from "../rules/hell-bottle.mjs";
+import { signedDegrees } from "../rules/roll-outcome.mjs";
+import { resolveTest } from "../rules/resolve-test.mjs";
 import { isSoulBindingRitual } from "../rules/soul-binding.mjs";
 import { spiresNear, spirePhenBonus, explodeSpires } from "../combat/crystal-spire.mjs";
 import { soulBindingButtonHtml } from "../combat/soul-binding.mjs";
@@ -50,8 +52,9 @@ import { ritualParticipants, failureCentersOnAssistant, failureEachPhenomenon, p
 import { hasDominator, isOwnArmiger } from "../rules/dominator.mjs";
 import { pickReroll } from "../rules/reroll-pick.mjs";
 import { hasEruditeInfernal, hasFallbacks, hasInstructor } from "../rules/occultist-talents.mjs";
-import { evaluateAssistants, tallyAssistants, reserveVictims, maxReserveAssistants }
+import { evaluateAssistants, tallyAssistants, reserveVictims, maxReserveAssistants, INSTRUCTOR_PREP_HOURS }
   from "../rules/ritual-assistants.mjs";
+import { advanceWorldClock } from "../helpers/world-clock.mjs";
 import { DARK_SEER_FLAG, darkSeerAdvantage } from "../rules/dark-seer.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { boundByBloodSacrifice } from "../rules/blood-smith-talents.mjs";
@@ -616,6 +619,19 @@ export async function castRitual(R, actor, {
     const proceed = await confirmUnmet(actor, d.reqFailed);
     if (!proceed) return null;
   }
+  // Ад в Бутылке (стр. 398): встречный тест против демона, отмеченного целью (T).
+  const bottleDaemonActor = isHellInBottle(item)
+    ? (dominionDemonsFn ?? (await import("./demonic-dominion.mjs")).targetedDemons)()[0] ?? null : null;
+  if (isHellInBottle(item) && !bottleDaemonActor) {
+    ui.notifications?.warn("Ад в Бутылке: отметьте (T) токен призванного демона.");
+    return null;
+  }
+  // Инструктор (стр. 98): 8 часов подготовки перед ритуалом — Календарь двигается сам.
+  // Ниже — только сам ритуал: отказ без цели стоит выше, иначе повторный клик двигал бы Календарь дважды.
+  if (d.instructor && R.instructorPrepared) {
+    await postTestCard(actor, { icon: "📜", title: "Инструктор: подготовка ассистентов",
+      lines: [`<div class="roll-threshold">${INSTRUCTOR_PREP_HOURS} ч подготовки: ${await advanceWorldClock(INSTRUCTOR_PREP_HOURS * 3600)}</div>`] }, { sound: false });
+  }
   // Соглашение Доблести (Кузнец Крови): любой ритуал, кроме Призыва, нарушает обет.
   {
     const { checkValourViolation } = await import("../combat/valourous-accord.mjs");
@@ -654,13 +670,6 @@ export async function castRitual(R, actor, {
       return { success: won, deg: 0, threshold: res.threshold, roll: res.rv, dominion: res.results };
     }
   }
-  // Ад в Бутылке (стр. 398): встречный тест против демона, отмеченного целью (T).
-  const bottleDaemonActor = isHellInBottle(item)
-    ? (dominionDemonsFn ?? (await import("./demonic-dominion.mjs")).targetedDemons)()[0] ?? null : null;
-  if (isHellInBottle(item) && !bottleDaemonActor) {
-    ui.notifications?.warn("Ад в Бутылке: отметьте (T) токен призванного демона.");
-    return null;
-  }
   // Общий сбор модификаторов (wdbc-ct65.3): Порог ритуала считался целиком
   // ритуальной арифметикой (ritualThreshold), мимо реестра правил — Усталость
   // Ритуалиста и его Черты в него не попадали.
@@ -684,15 +693,17 @@ export async function castRitual(R, actor, {
   let rv = roll.total;
   // Переброс Культуры на Провале ритуала («ритуал с жертвой разумного» — знает игрок).
   let ritualRerollNote = "";
-  if (ritualDegrees(rv, threshold) <= 0) {
+  const ritualCrit = { crit: resolveTest({ actor: actor, kind: "skill" }).crit };
+  if (signedDegrees(rv, threshold, ritualCrit) <= 0) {
     const fr = await import("../combat/fail-reroll.mjs");
     const rr = await fr.rerollOnFail(actor, { kind: "skill", char: d.testChar || "wp", ritual: true },
       { threshold, rv, confirm: rerollConfirmFn ?? fr.confirmRitualReroll });
     if (rr) { roll = rr.roll; rv = rr.rv; ritualRerollNote = rr.note; }
   }
   // Замена Крови «Варп» (597-r6): +1 Успех на успешный ритуал.
-  const warpBlood = ritualDegrees(rv, threshold) > 0 && hasRuleFlag(actor, "mutation.bloodReplacement.warpSuccess");
-  const deg = ritualDegrees(rv, threshold) + (warpBlood ? 1 : 0);
+  const baseDeg = signedDegrees(rv, threshold, ritualCrit);
+  const warpBlood = baseDeg > 0 && hasRuleFlag(actor, "mutation.bloodReplacement.warpSuccess");
+  const deg = baseDeg + (warpBlood ? 1 : 0);
   const allRolls = [roll];
   const bottle = bottleDaemonActor ? await import("./hell-bottle.mjs") : null;
   const contest = bottle ? await bottle.rollBottleContest(bottleDaemonActor, { success: deg > 0, deg: Math.max(1, Math.abs(deg)), threshold }, allRolls) : null;

@@ -99,3 +99,35 @@ describe("Разрубить: кнопка в карточке урона", () =
   });
 
 });
+
+// «Рядом с изначальной целью» (стр. 72): дальше 2 м от края до края — предупреждение.
+import { cleaveFarWarning, cleaveButtonHtml } from "../../module/combat/cleave.mjs";
+describe("Разрубить: новая цель рядом с изначальной", () => {
+  const grid = { size: 100, distance: 1 };
+  const tok = (x, name = "Сосед") => ({ x, y: 0, width: 1, height: 1, name });
+  it("вплотную и в 2 м — молча; в 3 м — предупреждение с расстоянием", () => {
+    // Центры 1 м — Базы касаются (0 м); центры 3 м — 2 м между краями; центры 4 м — 3 м.
+    expect(cleaveFarWarning(tok(0), tok(100), grid)).toBe("");
+    expect(cleaveFarWarning(tok(0), tok(300), grid)).toBe("");
+    expect(cleaveFarWarning(tok(0), tok(400), grid)).toContain("3 м");
+  });
+  it("без токенов или та же цель — молча; кнопка несёт токен изначальной цели", () => {
+    expect(cleaveFarWarning(null, tok(900), grid)).toBe("");
+    const t = tok(0);
+    expect(cleaveFarWarning(t, t, grid)).toBe("");
+    expect(cleaveButtonHtml({ attackerUuid: "A", weaponUuid: "W", originTokenUuid: "Scene.s.Token.t" })).toContain('data-origin-token="Scene.s.Token.t"');
+  });
+});
+
+// Ревью Б2 п.5: вопрос о дальней цели — в окне атаки ДО броска и списаний, а не после.
+import fs from "node:fs";
+describe("Разрубить: дальняя цель спрашивается до броска", () => {
+  it("окно атаки зовёт cleaveFarWarning раньше списания Таланта и ОД; бросок атаки — нет", () => {
+    const dlg = fs.readFileSync("module/sheets/attack/dialog.mjs", "utf8");
+    const at = dlg.indexOf("cleaveFarWarning(globalThis.fromUuidSync");
+    expect(at).toBeGreaterThan(0);
+    expect(at).toBeLessThan(dlg.indexOf("talentPayProblem(actor, techniqueOpts?.payOnRoll)"));
+    expect(dlg.slice(at, at + 400)).toContain("DialogV2.confirm");
+    expect(fs.readFileSync("module/combat/attack.mjs", "utf8")).not.toContain("cleaveFarWarning(");
+  });
+});

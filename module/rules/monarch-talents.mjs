@@ -20,11 +20,8 @@ import { hasItemNamed } from "./req-atom.mjs";
 
 const num = v => Number(v) || 0;
 
-export const hasCoronaPolentia = a => hasItemNamed(a, "Corona Polentia", ["trait"]);
-export const hasBrainHarvesting = a => hasItemNamed(a, "Brain Harvesting", ["trait"]);
 export const hasAwakening = a => hasItemNamed(a, "Awakening", ["talent"]);
 export const hasCerebralChanneling = a => hasItemNamed(a, "Cerebral Channeling", ["talent"]);
-export const hasDragonMonarch = a => hasItemNamed(a, "Dragon Monarch", ["talent"]);
 export const hasNeuronist = a => hasItemNamed(a, "Neuronist", ["talent"]);
 
 export const VASSAL_POOL = "vassalAp";

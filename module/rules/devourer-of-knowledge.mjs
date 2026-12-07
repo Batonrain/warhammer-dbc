@@ -34,15 +34,6 @@ export const DEVOURER_THEFTS_FLAG = "devourerOfKnowledgeThefts";
 export const DEVOURER_PERMANENT_FLAG = "devourerOfKnowledgePermanent";
 
 /**
- * Флаг на НОСИТЕЛЕ — серии «9 дней подряд» по паре «жертва|Навык»:
- * { [recKey]: { streak, lastDay, victimPrevRank } }. Отдельно от
- * DEVOURER_THEFTS_FLAG намеренно (wdbc-63fe): запись кражи стирается тиком
- * Календаря ровно при переводе на сутки вперёд, и серия, лежавшая в ней,
- * сбрасывалась в 1 при обычном ходе игры — 9 дней было не собрать.
- */
-export const DEVOURER_STREAKS_FLAG = "devourerOfKnowledgeStreaks";
-
-/**
  * Следующее значение серии для пары на календарный день `today`.
  * Вчера — серия растёт, сегодня уже был — повтор без роста, иначе заново.
  */

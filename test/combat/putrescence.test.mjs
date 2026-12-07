@@ -44,4 +44,9 @@ describe("Рунный Выстрел", () => {
   it("тPR = бPR − поддержание", () => {
     expect(currentPsyRating({ system: { psyker: { rating: 4, sustain: 1 } } })).toBe(3);
   });
+  it("тPR берётся из посчитанного листом currentRating (Поксус, Гриммуар — аудит 25)", () => {
+    expect(currentPsyRating({ system: { psyker: { rating: 9, sustain: 1, currentRating: 7 } } })).toBe(7);
+    // 0 листа настоящий (Напряжение срезало тPR) — не подменять запасным расчётом
+    expect(currentPsyRating({ system: { psyker: { rating: 3, sustain: 0, currentRating: 0 } } })).toBe(0);
+  });
 });

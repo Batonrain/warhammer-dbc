@@ -687,11 +687,13 @@
           {{#if w.isShield}}
           <tr class="shield-ctl-row" data-item-id="{{w.id}}"> <td colspan="8" class="shield-ctl-cell">
             <span class="shield-ap-badge" title="Броня щита на прикрываемых зонах">AP {{w.shieldAP}}</span>
-            <span class="shield-cover" title="Что прикрывает щит">{{w.shieldCoverage}}</span>
+            {{#if w.shieldFormAny}}<label class="shield-form" title="Подтип «Любой»: щит прикрывает как стандартный щит выбранной формы">Форма: <select class="shield-form-select {{#unless w.shieldForm}}is-empty{{/unless}}" data-item-id="{{w.id}}"><option value="">— выбрать —</option>{{#each w.shieldForms as |f|}}<option value="{{f}}" {{#if (eq f w.shieldForm)}}selected{{/if}}>{{f}}</option>{{/each}}</select></label>{{/if}}
+            {{#if (and w.shieldFormAny (not w.shieldForm))}}<span class="shield-form-warn">пока форма не выбрана, щит ничего не прикрывает</span>{{else}}<span class="shield-cover" title="Что прикрывает щит">{{w.shieldCoverage}}</span>{{/if}}
             <span class="shield-ctl-spacer"></span>
             <button type="button" class="shield-hand-btn {{#if (eq w.shieldHand 'left')}}is-on{{/if}}" data-item-id="{{w.id}}" data-hand="left" title="Щит в левой руке">Л</button>
             <button type="button" class="shield-hand-btn {{#if (eq w.shieldHand 'right')}}is-on{{/if}}" data-item-id="{{w.id}}" data-hand="right" title="Щит в правой руке">П</button>
             <button type="button" class="shield-raise-btn {{#if w.shieldRaised}}is-on{{/if}}" data-item-id="{{w.id}}" title="Поднять щит: прикрывает зоны «в скобках» (пригнуться/закрыться), но это осознанное действие">{{#if w.shieldRaised}}Щит поднят{{else}}Поднять щит{{/if}}</button>
+            {{#if w.shieldHasVariant}}<span class="shield-variant {{#unless w.shieldRaised}}is-dim{{/unless}}" title="Поднятый щит закрывает голову или обе ноги"><button type="button" class="shield-variant-btn {{#if (eq w.shieldVariant 0)}}is-on{{/if}}" data-item-id="{{w.id}}" data-variant="0">↑ голова</button><button type="button" class="shield-variant-btn {{#if (eq w.shieldVariant 1)}}is-on{{/if}}" data-item-id="{{w.id}}" data-variant="1">↓ обе ноги</button></span>{{/if}}
             {{#if w.canDendriteShield}}<button type="button" class="shield-dendrite-btn {{#if w.shieldDendrite}}is-on{{/if}}" data-item-id="{{w.id}}" title="Тестудо: щит, переделанный за смену работы под мехадендрит, прикрывает как на руке и руку не занимает, но им нельзя атаковать и Парировать. Активных — не больше ½WS.b.">{{#if w.shieldDendrite}}На мехадендрите{{else}}На мехадендрит{{/if}}</button>{{/if}}
           </td> </tr> {{/if}} {{/each}}
         {{else}}

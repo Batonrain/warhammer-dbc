@@ -31,6 +31,7 @@ import { addFatigue } from "../sheets/tabs/conditions.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 const FLAG = "warhammer-dbc";
 const TEST_AT_FLAG = "inventoryOverloadTestAt";
@@ -91,7 +92,7 @@ export async function useInventoryOverloadPeriodicTest(actor) {
 
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const success = rv <= threshold;
+  const success = testOutcome(rv, threshold).success;
   if (!success) await addFatigue(actor, 1);
   await actor.update({
     [`flags.${FLAG}.${TEST_AT_FLAG}`]: game.time.worldTime,

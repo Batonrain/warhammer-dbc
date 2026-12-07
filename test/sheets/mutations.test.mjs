@@ -183,3 +183,48 @@ describe("иммунитет к физическим мутациям (wdbc-gzuf
     expect(captured.created[0].name).toBe("Ведьмоискатель"); // из таблицы Даров Кхорна, не Общих мутаций
   });
 });
+
+// Ревью Б2 (ponytail п.1, pr-reviewer п.7): Рубрика Аримана перебрасывает старую мутацию —
+// старая удаляется только по «Получить» новой; «Отмена»/закрытое окно её не теряют.
+// Метка «переброс сделан» ставится выбором (ревью Б2, круг 2): иначе «Отмена» давала
+// бросать d100 заново до нужной мутации.
+import { fakeForm } from "../support/foundry-stub.mjs";
+import { rerollOldMutations, RUBRIC_REROLL_FLAG } from "../../module/combat/rubric-reroll.mjs";
+describe("Рубрика Аримана: переброс старой мутации", () => {
+  beforeEach(() => resetCaptured());
+  function sorcererWithOld() {
+    const actor = rubricMutant();
+    actor.items.push({ id: "old1", name: "Освежеванный", type: "mutation", system: {}, flags: {} });
+    actor.deleted = [];
+    actor.deleteEmbeddedDocuments = async (_t, ids) => {
+      actor.deleted.push(...ids);
+      for (const id of ids) actor.items.splice(actor.items.findIndex(i => i.id === id), 1);
+      return ids;
+    };
+    return actor;
+  }
+  async function startReroll(actor) {
+    const run = rerollOldMutations(actor);
+    await captured.press("ok", fakeForm({}, { "input[name=pick]:checked": [{ value: "old1" }] }));
+    await run;
+  }
+  it("«Отмена» в окне мутаций: старая на месте, но право на переброс потрачено", async () => {
+    globalThis.game.user = { isGM: false };
+    const actor = sorcererWithOld();
+    captured.dice = [42, 77];
+    await startReroll(actor);
+    expect(captured.dialog.buttons.cancel).toBeTruthy(); // открыто окно мутаций, «Отмена» колбэка не имеет
+    expect(actor.deleted).toEqual([]);
+    expect(actor.getFlag("warhammer-dbc", RUBRIC_REROLL_FLAG)).toBe(true);
+  });
+  it("«Получить»: новая выдана, старая удалена, метка стоит", async () => {
+    globalThis.game.user = { isGM: false };
+    const actor = sorcererWithOld();
+    captured.dice = [42, 77];
+    await startReroll(actor);
+    await submit({ "#mg-type": "mutation", "#mg-pick-name": "Рука Смерти" });
+    expect(captured.created.map(d => d.name)).toEqual(["Рука Смерти"]);
+    expect(actor.deleted).toEqual(["old1"]);
+    expect(actor.getFlag("warhammer-dbc", RUBRIC_REROLL_FLAG)).toBe(true);
+  });
+});

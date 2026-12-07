@@ -120,10 +120,10 @@ describe("срок в Раундах (Завеса < 1) — истекает п�
 
   it("запуск в бою пишет и combatId, и deadlineRound", async () => {
     const actor = fakeActor();
-    // 10 Раундов × 6 с = 60 с, Завеса 0 — ступень «Раунды».
+    // 12 Раундов × 5 с = 60 с, Завеса 0 — ступень «Раунды».
     await startDestabilizeCountdown(actor, 1000, 60, { veilTotal: 0, combat: combat("c1", 3) });
     expect(actor.getFlag("warhammer-dbc", DESTABILIZE_FLAG))
-      .toEqual({ deadlineAt: 1060, combatId: "c1", deadlineRound: 13 });
+      .toEqual({ deadlineAt: 1060, combatId: "c1", deadlineRound: 15 });
   });
 
   it("Завеса ≥ 1 (ступень Минуты и выше) — раундного срока нет, он там не нужен", async () => {
@@ -143,7 +143,7 @@ describe("срок в Раундах (Завеса < 1) — истекает п�
   it("настал Раунд срока — карточка ГМу, хотя игровое время не сдвинулось ни на секунду", async () => {
     const actor = fakeActor();
     await startDestabilizeCountdown(actor, 1000, 60, { veilTotal: 0, combat: combat("c1", 3) });
-    await processDestabilizeTick(actor, 1000, 0, combat("c1", 13));
+    await processDestabilizeTick(actor, 1000, 0, combat("c1", 15));
     expect(captured.chat.at(-1).content).toContain("должен быть изгнан");
     expect(actor.getFlag("warhammer-dbc", DESTABILIZE_FLAG)).toBeUndefined();
   });
@@ -169,6 +169,6 @@ describe("срок в Раундах (Завеса < 1) — истекает п�
     await startDestabilizeCountdown(actor, 1000, 60, { veilTotal: 0, combat: combat("c1", 3) });
     await processDestabilizeTick(actor, 1010, 10, combat("c1", 4));
     expect(actor.getFlag("warhammer-dbc", DESTABILIZE_FLAG))
-      .toEqual({ deadlineAt: 1070, combatId: "c1", deadlineRound: 13 });
+      .toEqual({ deadlineAt: 1070, combatId: "c1", deadlineRound: 15 });
   });
 });

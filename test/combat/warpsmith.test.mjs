@@ -200,6 +200,13 @@ describe("Закалённые Варпом Латы: регенерация", (
     expect(a.system.wounds.value).toBe(20);
   });
 
+  it("Раны касания Парии демоническая регенерация не лечит (аудит 20)", async () => {
+    const a = hero({ items: [itemOf(PLATE)], wounds: 15, flags: { pariahScar: 3 } });
+    await warpforgedRegenClock(a, { from: 0, to: 600 * 60 });
+    expect(a.system.wounds.value).toBe(17);   // 5 недостаёт, 3 из них — касание Парии
+    expect(lastCard()).toContain("касания Парии");
+  });
+
   it("здоровый и без Лат — ничего не лечится и не пишется", async () => {
     const healthy = hero({ items: [itemOf(PLATE)] });
     await warpforgedRegenClock(healthy, { from: 0, to: 9999 });

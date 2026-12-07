@@ -153,7 +153,9 @@ export async function useUnforge(actor) {
   await actor.setFlag(NS, ENSLAVED_FLAG, removeEnslaved(enslavedList(actor), demonName));
   await infoCard(actor, "💥", "Расковать", [
     `${esc(weapon.name)} взрывается: <b>${roll.total}</b> E (${esc(formula)}), Warp Weapon — всем в ${UNFORGE_RADIUS} м (цели выделены), кроме самого Кузнеца.`,
-    `${esc(demonName)} материализуется в Истинной Форме на месте оружия (выставляет ГМ). Порабощённые Кузнецом демоны в радиусе не задеты.`
+    `${esc(demonName)} материализуется в Истинной Форме на месте оружия — токен ставится сам, если демон с таким именем есть в Бестиарии (иначе выставляет ГМ). Порабощённые Кузнецом демоны в радиусе не задеты.`
   ], { rolls: [roll], sections: btns.length ? [btns.join("")] : [] });
+  // Освобождённый демон — на сцену тем же путём, что ритуальный призыв (ГМ напрямую, игрок — сокетом).
+  if (dw.demonName) await (await import("../apps/demon-summon.mjs")).defaultSpawnDemonFn(dw.demonName, actor.uuid, { hostile: true });
   return undefined;
 }

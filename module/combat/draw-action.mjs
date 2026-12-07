@@ -129,7 +129,7 @@ export async function useDetonateGrenadeInRig(actor, item) {
   }
   if (quick) await actor.setFlag("warhammer-dbc", "quickDrawPinThisTurn", true);
   await resolveGrenadeSelfDamage(actor, item, {
-    title: `${esc(actor.name)} — Вырвать чеку: ${item.name}`,
+    title: `${esc(actor.name)} — Вырвать чеку: ${esc(item.name)}`,
     warnLine: quick
       ? "Не считается атакой — Уклонение недоступно (стр. 27). Свободное действие — Быстрое Выхватывание (раз в Ход)."
       : "Не считается атакой — Уклонение недоступно (стр. 27). Полудействие."

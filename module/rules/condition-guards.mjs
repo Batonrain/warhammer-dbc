@@ -51,9 +51,6 @@ const FLAG_SCOPE = "warhammer-dbc";
  */
 export const CONDITION_MODES = ["apply", "remove", "immunity", "mitigate", "onTargetFail"];
 
-/** Виды смягчения: снять штраф целиком или ополовинить. */
-export const CONDITION_MITIGATIONS = ["ignore", "half"];
-
 /** Механика предмета: и документ Foundry, и литерал теста. */
 function mechanicsOf(item) {
   const viaFlag = item?.getFlag?.(FLAG_SCOPE, "mechanics");

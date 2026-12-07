@@ -49,8 +49,8 @@ describe("Плацебо", () => {
   });
   it("вне боя — по времени", () => {
     const a = { flags: { "warhammer-dbc": { placebo: placeboFlag(3, { now: 100 }) } } };
-    expect(placeboActive(a, { now: 117 })).toBe(true);
-    expect(placeboActive(a, { now: 118 })).toBe(false);
+    expect(placeboActive(a, { now: 114 })).toBe(true);
+    expect(placeboActive(a, { now: 115 })).toBe(false);
   });
 });
 

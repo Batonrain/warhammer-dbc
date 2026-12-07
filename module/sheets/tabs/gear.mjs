@@ -424,6 +424,15 @@ export function activateGearListeners(root, actor, {
     ev.preventDefault();
     await toggleShieldRaised(actor.items.get(ev.currentTarget.dataset.itemId));
   });
+  on(root, ".shield-form-select", "change", async ev => {
+    ev.stopPropagation();
+    await actor.items.get(ev.currentTarget.dataset.itemId)?.update({ "system.shieldForm": ev.currentTarget.value });
+  });
+  on(root, ".shield-variant-btn", "click", async ev => {
+    ev.preventDefault();
+    const el = ev.currentTarget;
+    await actor.items.get(el.dataset.itemId)?.setFlag("warhammer-dbc", "shieldVariant", Number(el.dataset.variant));
+  });
   on(root, ".shield-dendrite-btn", "click", async ev => {
     ev.preventDefault();
     await toggleDendriteShield(actor, actor.items.get(ev.currentTarget.dataset.itemId));

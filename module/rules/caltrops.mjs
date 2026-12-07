@@ -18,10 +18,8 @@
 //  остаётся своей).
 // ════════════════════════════════════════════════════════════════════════════
 
-export const CALTROPS_FLAG = "caltrops";
 export const CALTROPS_HOBBLED_FLAG = "caltropsHobbled";
 export const CALTROPS_TERRAIN_KEY = "caltrops";
-export const CALTROPS_MOD = -30;
 export const CALTROPS_HOBBLED_MOD = -40;
 export const CALTROPS_SIZE_M = 2;
 

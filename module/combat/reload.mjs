@@ -83,7 +83,7 @@ export async function _showAmmoSelectDialog(weapon, compatAmmo) {
       const qty  = a.system.quantity || 0;
       const mods = _buildAmmoModString(a.system);
       return `<option value="${a.id}" ${qty <= 0 ? "disabled" : ""}>
-        ${a.name} (${qty} маг.)${mods ? " — " + mods : ""}
+        ${esc(a.name)} (${qty} маг.)${mods ? " — " + mods : ""}
       </option>`;
     }).join("");
 

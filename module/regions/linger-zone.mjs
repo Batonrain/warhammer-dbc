@@ -42,6 +42,7 @@ import { rollIcon } from "../constants/roll-icons.mjs";
 import { killByCondition } from "../combat/condition-death.mjs";
 import { spendActionPoints, hasActionEconomy, isEncounterActive } from "../combat/action-economy.mjs";
 import { LINGER_MODES, vortexStep, naniteGrowth, NANITE_DEACTIVATE_MOD } from "./linger-special.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 // Локус Упорства (стр. 30, wdbc-smc): актор с этой Возможностью полностью
 // игнорирует шаблоны со свойством Linger — не задевается ни немедленным
@@ -131,6 +132,7 @@ export class LingerZoneBehaviorType extends foundry.data.regionBehaviors.RegionB
   /** Попадание зоны по актору: урон профиля; у портала Вихревой — карточка ГМу. */
   async _hitActor(actor) {
     if (this.mode === LINGER_MODES.vortex) return postVortexDoomCard(actor, this.region?.name ?? "Вихревая");
+    if (this.mode === LINGER_MODES.gas) return postGasCloudCard(actor, this.region?.name ?? "Газ", this.damageData.gasProps);
     return applyDamageToActor(actor, this.damageData);
   }
 
@@ -150,14 +152,15 @@ export class LingerZoneBehaviorType extends foundry.data.regionBehaviors.RegionB
    * (шаг Вихря), иначе бросок driftFormula («1d5» нанитов), иначе driftMeters.
    * @param {number|null} [meters]
    * @param {number|null} [roseIndex]  0..7 — направление уже брошено (Вихрь).
+   * @param {string} [rollNote]  уже брошенные кубики для чата (Вихрь: d8 и d10).
    */
-  async _drift(meters = null, roseIndex = null) {
+  async _drift(meters = null, roseIndex = null, rollNote = "") {
     const region = this.region;
     if (!region) return;
     const px = pxPerMeter();
 
     let dist = meters;
-    let distNote = "";
+    let distNote = rollNote;
     if (dist == null && this.driftFormula) {
       const dr = await new Roll(this.driftFormula).evaluate();
       dist = dr.total;
@@ -217,7 +220,7 @@ export class LingerZoneBehaviorType extends foundry.data.regionBehaviors.RegionB
       });
       return true;
     }
-    await this._drift(step.meters, step.roseIndex);
+    await this._drift(step.meters, step.roseIndex, ` (d8 = ${d8.total}, d10 = ${d10.total})`);
     return false;
   }
 
@@ -262,6 +265,20 @@ export class LingerZoneBehaviorType extends foundry.data.regionBehaviors.RegionB
     const twinBehavior = twin?.behaviors?.find(b => b.type === LINGER_ZONE_TYPE);
     if (twinBehavior) await twinBehavior.system._drift();
   }
+}
+
+/* ---------------------------------------- */
+//  Облако газа (Газовая Бомба, стр. 188): «автоматически пробивает негерметичную броню».
+
+/** Карточка: вошедший в облако — кнопки свойств газа (Toxic…) по нему, пробитие не нужно. */
+export async function postGasCloudCard(actor, zoneName, gasProps = []) {
+  if (!actor || !gasProps?.length) return;
+  const { buildTargetEffectButtons, resolveWeaponPropsList } = await import("../combat/weapon-properties.mjs");
+  await ChatMessage.create({
+    speaker: { alias: "Система" },
+    content: `<div class="wh-roll-result"><div class="roll-header">☁️ ${esc(actor.name)} в облаке «${esc(zoneName)}»</div>
+      ${buildTargetEffectButtons(resolveWeaponPropsList(gasProps), { hit: true, forceActor: actor, gas: "breath" })}</div>`
+  });
 }
 
 /* ---------------------------------------- */
@@ -324,7 +341,7 @@ function naniteRegionsOf(itemUuid, attackerUuid) {
 async function removeRegions(batches) {
   for (const { sceneId, ids } of batches) {
     if (game.user.isGM) await removeLingerRegionsRelay({ sceneId, regionIds: ids });
-    else game.socket?.emit("system.warhammer-dbc", { action: "removeLingerZones", userId: game.user.id, sceneId, regionIds: ids });
+    else sendToGM("removeLingerZones", { sceneId, regionIds: ids });
   }
 }
 

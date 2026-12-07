@@ -92,8 +92,8 @@ describe("Реанимировать", () => {
   it("в бою — разница Раундов той же схватки", () => {
     expect(roundsSinceDeath({ worldTime: 0, combatId: "c1", round: 2 }, { worldTime: 999, combatId: "c1", round: 5 })).toBe(3);
   });
-  it("вне боя — по мировому времени, Раунд = 6 с", () => {
-    expect(roundsSinceDeath({ worldTime: 100, combatId: null, round: null }, { worldTime: 100 + 61, combatId: null })).toBe(10);
+  it("вне боя — по мировому времени, Раунд = 5 с", () => {
+    expect(roundsSinceDeath({ worldTime: 100, combatId: null, round: null }, { worldTime: 100 + 61, combatId: null })).toBe(12);
   });
   it("другая схватка — тоже по мировому времени", () => {
     expect(roundsSinceDeath({ worldTime: 0, combatId: "c1", round: 2 }, { worldTime: 12, combatId: "c2", round: 9 })).toBe(2);

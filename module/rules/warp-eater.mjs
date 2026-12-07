@@ -23,6 +23,7 @@
 import { SECONDS_PER_MONTH } from "../constants/imperial-calendar.mjs";
 import { hasRuleFlag } from "./flags.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { testOutcome } from "./roll-outcome.mjs";
 
 export const WARP_EATER_FLAG = "mutation.warpEater";
 export const WARP_EATER_FEED_KEY = "warpEaterFeed";
@@ -73,7 +74,7 @@ export async function processWarpEaterMonthCheck(actor, worldTime) {
     const cor = Number(actor.system?.corruption?.value) || 0;
     const target = cor + 10;
     const roll = await new Roll("1d100").evaluate();
-    const failed = roll.total > target;
+    const failed = !testOutcome(roll.total, target).success;
     if (failed) {
       corGain += 1;
       lines.push(`Месяц ${m}: насыщений <b>${fed}</b>/4 — тест Cor+10 (порог <b>${target}</b>, бросок <b>${roll.total}</b>): <b>провал</b>, +1 Порчи.`);

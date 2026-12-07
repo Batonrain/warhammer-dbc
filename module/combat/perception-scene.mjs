@@ -14,6 +14,7 @@
 import { lightLevelAt, segmentCrossesZones, perceives, hears } from "../rules/perception.mjs";
 import { psyVeils } from "./psy-fields.mjs";
 import { DIFFICULT_TERRAIN_TYPE } from "../regions/difficult-terrain.mjs";
+import { setBattleSignsSight } from "../rules/command.mjs";
 
 const canvasReady = () => typeof canvas !== "undefined" && !!canvas?.ready && !!canvas.scene;
 
@@ -95,6 +96,15 @@ function withVeils(ctx, observer) {
   return { ...ctx, smokeBetween: (a, b) => !!ctx.smokeBetween?.(a, b) || hides(a, b) };
 }
 
+/** Живые токены сцены враждебного `me` расположения (без нейтральных и без убитых). Без своего токена — враги «дружественной» стороны. */
+export function livingFoeTokens(me, actor = null) {
+  const m = docOf(me);
+  const myDisp = m?.disposition ?? 1;
+  return (globalThis.canvas?.tokens?.placeables ?? []).filter(t => t.actor && t.actor !== actor && t.document?.id !== m?.id
+    && t.document?.disposition !== undefined && t.document.disposition !== 0 && t.document.disposition !== myDisp
+    && !t.actor.getFlag?.("warhammer-dbc", "deceased"));
+}
+
 /** Документы из `candidates`, которые воспринимают `target` (зрением или чувствами). */
 export function tokensThatPerceive(target, candidates) {
   if (!canvasReady()) return [];
@@ -111,13 +121,12 @@ export function tokensPerceivedBy(source, candidates) {
   return (candidates ?? []).map(docOf).filter(c => c && c.id !== s?.id && perceives(s, c, gridOf(), ctx).seen);
 }
 
-/** Документы из `candidates`, которые видят ИЛИ слышат `source`. */
-export function tokensThatSeeOrHear(source, candidates) {
+/** Документы из `candidates`, которые слышат `source` в `range` м (не оглохли, звук не глушит стена). */
+export function tokensThatHear(source, candidates, range) {
   if (!canvasReady()) return [];
-  const ctx = liveCtx();
+  const ctx = { ...liveCtx(), range };
   const s = docOf(source);
-  return (candidates ?? []).map(docOf).filter(c => c && c.id !== s?.id
-    && (perceives(c, s, gridOf(), withVeils(ctx, c)).seen || hears(c, s, gridOf(), ctx)));
+  return (candidates ?? []).map(docOf).filter(c => c && c.id !== s?.id && hears(c, s, gridOf(), ctx));
 }
 
 /**
@@ -135,3 +144,13 @@ export function attackVisibility(attackerToken, targetToken) {
   const ctx = withVeils({ smokeBetween: (p, q) => segmentCrossesZones(p, q, smoke) }, docOf(attackerToken));
   return { light: lightLevelAt(b, env), smoke: ctx.smokeBetween(a, b) };
 }
+
+// Боевые Жесты (rules/command.mjs::battleSignsReach): подчинённый должен видеть командира.
+// Нет сцены или токена у кого-то из двоих — true, решает стол.
+export function seesCommander(actor, head) {
+  const mine = actor?.getActiveTokens?.()?.[0];
+  const theirs = head?.getActiveTokens?.()?.[0];
+  if (!mine || !theirs || !canvasReady()) return true;
+  return tokensPerceivedBy(mine, [theirs]).length > 0;
+}
+setBattleSignsSight(seesCommander);

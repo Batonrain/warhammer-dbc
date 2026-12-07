@@ -37,6 +37,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { itemHasName } from "./predicates.mjs";
+import { charBonus } from "./astartes-elite-common.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -92,7 +93,6 @@ export function hasResilienceTalent(actor, id) {
 }
 
 const num = v => Number(v) || 0;
-const charBonus = (actor, key) => num(actor?.system?.characteristics?.[key]?.bonus);
 
 // ── Крепкое Телосложение ────────────────────────────────────────────────────
 
@@ -279,9 +279,6 @@ export const RESISTANCE_SPEC_DEFS = {
   psychic:   { label: "Psychic Powers", names: ["psychic powers", "psychic", "психосилы", "пси-силы", "псайкана"] },
   stun:      { label: "Stun",           names: ["stun", "оглушение"] }
 };
-
-/** У каких специализаций в системе есть опознаваемый тест (остальные — честная заглушка). */
-export const RESISTANCE_TESTED = ["fear", "poison", "psychic", "stun", "cold", "heat", "disease"];
 
 const specKeyOf = raw => {
   const s = String(raw ?? "").trim().toLowerCase();

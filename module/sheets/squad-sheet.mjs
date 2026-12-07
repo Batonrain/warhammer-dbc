@@ -27,7 +27,6 @@ import { hasPlagueShepherd, plagueShepherdGrant, plagueShepherdFreeCommandActive
 import { hasActionEconomy, apCostForActionType, spendActionPoints, apSpendGate, spendReaction } from "../combat/action-economy.mjs";
 import { voiceOfGodAvailable, applyVoiceOfGod } from "../combat/voice-of-god.mjs";
 import { tempInfamyInfo, clearTempInfamy } from "../rules/temp-infamy.mjs";
-import { degreesOfSuccess } from "../constants/craft.mjs";
 import { _degWord, esc } from "../helpers/utils.mjs";
 import { postTestCard, testCardHtml, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
@@ -52,7 +51,7 @@ import { testKindHtml, diceModeHtml, difficultyHtml, readDifficulty, critLineHtm
          readTestKind, readDiceChoice, mergeReroll, wireTestKindLive,
          rollD100WithReroll } from "../rules/test-kind-widget.mjs";
 import { resolveTest } from "../rules/resolve-test.mjs";
-import { criticalOutcome } from "../rules/roll-outcome.mjs";
+import { criticalOutcome, testOutcome } from "../rules/roll-outcome.mjs";
 
 // ── Действия листа ───────────────────────────────────────────────────────────
 // Как на листах Орды, техники и звёздной системы: ApplicationV2 зовёт обработчик
@@ -225,7 +224,7 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
   };
 
   static PARTS = {
-    body: { template: "systems/warhammer-dbc/templates/actor/squad-sheet.hbs", root: true }
+    body: { template: "systems/warhammer-dbc/templates/actor/squad-sheet.hbs", root: true, scrollable: [".sheet-body"] }
   };
 
   static TABS = {
@@ -662,7 +661,7 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
     const threshold = base + ruleMods.total;
     // Целеустремлённый Охотник: Command — с Помехой (Sahara task-fef6).
     const { rv, rerollNote } = await rollD100WithReroll(hunterHindranceReroll(leaderDoc, "command"));
-    const success = rv <= Math.max(0, threshold);
+    const success = testOutcome(rv, Math.max(0, threshold)).success;
     await postTestCard(leaderDoc, {
       icon: rollIcon("crown", success ? "#4dffa6" : "#ff8a8a"),
       title: `Rally / Сплотить → ${esc(this.actor.name)}`,
@@ -1363,16 +1362,16 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
             const t2  = (parseInt(form.querySelector("#sq-b2").value) || 0) + mod + difficulty;
             const reroll = mergeReroll(null, readDiceChoice(val));
             const { rv, rolls, rerollNote } = await rollD100WithReroll(reroll);
-            const ok1 = rv <= t1, ok2 = rv <= t2;
+            const crit = resolveTest({ actor: this.actor, kind: "skill", skill: "command" }).crit;
+            const ok1 = testOutcome(rv, t1, { crit }).success, ok2 = testOutcome(rv, t2, { crit }).success;
             const ok  = ok1 && ok2;
             // Комбинированный тест (свой, книжный: успех по худшему порогу) —
             // не трогаем, только Сложность/Кубик/Крит поверх него.
             const worst = Math.min(t1, t2);
-            const deg   = Math.abs(degreesOfSuccess(rv, worst));
+            const deg   = testOutcome(rv, worst, { crit }).deg;
             const sux   = ok ? deg : 0;
             const power = Math.floor((cmd.intBonus ?? 0) / 2);
-            const critLine = critLineHtml(criticalOutcome(rv,
-              resolveTest({ actor: this.actor, kind: "skill", skill: "command" }).crit));
+            const critLine = critLineHtml(criticalOutcome(rv, crit));
 
             if (ok) await this.actor.update({ "system.briefing.successes": sux });
             // Чумной Пастырь (wdbc-w8ws) — «Команда ИЛИ Брифинг» одинаково.
@@ -1447,16 +1446,16 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
 
             const rc = await new Roll("1d100").evaluate();
             const rw = await new Roll("1d100").evaluate();
-            const okC = rc.total <= cTgt, okW = rw.total <= wTgt;
-            const degC = okC ? Math.abs(degreesOfSuccess(rc.total, cTgt)) : 0;
-            const degW = okW ? Math.abs(degreesOfSuccess(rw.total, wTgt)) : 0;
+            const crit = resolveTest({ actor: this.actor, kind: "skill", skill: "command" }).crit;
+            const okC = testOutcome(rc.total, cTgt, { crit }).success, okW = testOutcome(rw.total, wTgt).success;
+            const degC = okC ? testOutcome(rc.total, cTgt, { crit }).deg : 0;
+            const degW = okW ? testOutcome(rw.total, wTgt).deg : 0;
             // Встречный тест: побеждает успешный с бо́льшим числом Успехов;
             // при равенстве — сопротивляющийся (приказ не продавлен). Своя
             // механика, не трогаем — только Крит на броске Командира (сторона
             // подчинённого не привязана к реальному актору с правилами).
             const cmdWins = okC && (!okW || degC > degW);
-            const critLine = critLineHtml(criticalOutcome(rc.total,
-              resolveTest({ actor: this.actor, kind: "skill", skill: "command" }).crit));
+            const critLine = critLineHtml(criticalOutcome(rc.total, crit));
 
             // Обе стороны встречного теста и текст приказа идут своими
             // строками: у каждой стороны свой Порог и свой бросок в одной
@@ -1608,12 +1607,12 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
             const t2 = parseInt(form.querySelector("#sq-enemy").value) || 0;
             const r1 = await new Roll("1d100").evaluate();
             const r2 = await new Roll("1d100").evaluate();
-            const ok1 = r1.total <= t1, ok2 = r2.total <= t2;
-            const d1 = ok1 ? Math.abs(degreesOfSuccess(r1.total, t1)) : 0;
-            const d2 = ok2 ? Math.abs(degreesOfSuccess(r2.total, t2)) : 0;
+            const crit = resolveTest({ actor: this.actor, kind: "skill", skill: "command" }).crit;
+            const ok1 = testOutcome(r1.total, t1, { crit }).success, ok2 = testOutcome(r2.total, t2).success;
+            const d1 = ok1 ? testOutcome(r1.total, t1, { crit }).deg : 0;
+            const d2 = ok2 ? testOutcome(r2.total, t2).deg : 0;
             const wins = ok1 && (!ok2 || d1 > d2);
-            const critLine = critLineHtml(criticalOutcome(r1.total,
-              resolveTest({ actor: this.actor, kind: "skill", skill: "command" }).crit));
+            const critLine = critLineHtml(criticalOutcome(r1.total, crit));
 
             // 5+ Успехов — «ещё и Короткая Команда как Подвигом (только через W)».
             if (wins && d1 >= 5) setTimeout(() => this._featRoll({ forceChar: "wp", rollerKey: cmd.key }), 0);

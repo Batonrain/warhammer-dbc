@@ -20,6 +20,7 @@ import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mj
 import { addRoundDamage } from "./horde-damage.mjs";
 import { hasMasterOfMasses, masterOfMassesMagnitudeBoost, masterOfMassesPsychDamage, massesBoostedCombat } from "../rules/hierophant-talents.mjs";
 import { hordeMagDamageDice } from "../rules/horde-damage.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 /**
  * Храбрость над Ордой от командующего с Владыкой Масс. command-state.mjs —
@@ -129,8 +130,7 @@ export async function rollHordePsychTest(horde, kind, { mod = 0 } = {}) {
   const threshold = psychThreshold(horde, mod) + ruleMods.total;
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const passed = rv <= threshold;
-  const deg = Math.floor(Math.abs(rv - threshold) / 10) + 1;
+  const { success: passed, deg } = testOutcome(rv, threshold);
   const damage = passed ? 0 : psychDamageFor(kind, deg);
 
   if (damage > 0) await applyPsychDamage(horde, damage);
@@ -207,8 +207,7 @@ export async function rollHordeFlameTest(horde, { testChar = "ag", testMod = 0, 
   const threshold = base + (Number(testMod) || 0) + ruleMods.total;
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const resisted = rv <= threshold;
-  const deg = Math.floor(Math.abs(rv - threshold) / 10) + 1;
+  const { success: resisted, deg } = testOutcome(rv, threshold);
   const immune = !!horde.system?.immuneFear;
   const damage = hordeFlameFailDamage({ resisted, magLoss, immune });
   if (damage > 0) await applyPsychDamage(horde, damage);

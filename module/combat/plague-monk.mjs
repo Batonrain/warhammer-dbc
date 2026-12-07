@@ -19,7 +19,9 @@ import {
   trueRotRadCap, hasFeveredSpeed, hasCarrionEater, hasFeverStance, hasTrueRot, hasWormListener,
   FEVER_POISON_FLAG, WORM_POUCH_FLAG, wormPouchCap, wormPouches
 } from "../rules/plague-monk-talents.mjs";
+import { inMeleeContact } from "./rig-steal.mjs";
 import { NS, CANCEL, firstTarget, payActions, askChoice, askNumber, cultCard } from "./cult-common.mjs";
+import { SECONDS_PER_ROUND } from "../rules/condition-duration.mjs";
 
 const ICON = "🪱";
 const EFFECT_NAME = "Горячечная Скорость: рейтинг Unnatural T";
@@ -106,7 +108,7 @@ export async function useFeveredSpeed(actor) {
     const id = weapons.length > 1 ? await askChoice("Трупный яд", "Какое оружие покрыть:", weapons.map(w => ({ value: w.id, label: w.name }))) : weapons[0]?.id;
     const w = actor.items.get(id);
     if (w) await w.setFlag(NS, FEVER_POISON_FLAG, combat ? { combatId: combat.id, until: (Number(combat.round) || 0) + rounds }
-      : { time: (Number(game.time?.worldTime) || 0) + rounds * (Number(CONFIG.time?.roundTime) || 6) });
+      : { time: (Number(game.time?.worldTime) || 0) + rounds * SECONDS_PER_ROUND });
     lines.push(w ? `«${esc(w.name)}» покрыто трупным ядом: Toxic (2) и Corrosive (2) на ${rounds} Раундов (Cor.b) — в атаках само.`
       : "Нет экипированного оружия ближнего боя — яд ложится за столом.");
   }
@@ -120,6 +122,11 @@ export async function devourCorpse(actor) {
   if (!hasCarrionEater(actor)) return ui.notifications.warn("⚠️ Нет Черты Пожиратель Мертвечины.");
   const corpse = firstTarget();
   if (!corpse) return ui.notifications.warn("Пожрать труп: выберите труп (T на токене).");
+  // «Труп … на расстоянии рукопашной атаки» (стр. 152) — та же мерка «дотянуться руками», что у Забрать.
+  const corpseToken = [...(game.user?.targets ?? [])][0];
+  const me = actor.getActiveTokens?.()?.[0];
+  if (me && corpseToken && !inMeleeContact(me, corpseToken))
+    return ui.notifications.warn(`⚠️ «${corpse.name}» дальше рукопашной атаки — подойдите к трупу.`);
   const ans = await askChoice("Пожиратель Мертвечины", "Труп:", [
     { value: "fresh", label: "Свежий, умер обычной смертью" },
     { value: "blessed", label: "Старше 7 дней или умер от яда, болезни, радиации, трупного яда" }

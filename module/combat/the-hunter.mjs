@@ -27,6 +27,7 @@ import { HOUND_NAME, HUNTER_HOUND_FLAG, nearestVisiblePsyker } from "../rules/th
 import { postTestCard } from "../helpers/test-card.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 const FLAG = "warhammer-dbc";
 
@@ -96,7 +97,7 @@ export async function spawnHunterHound(championUuid, itemId) {
   return res;
 }
 
-/** ГМ — напрямую; иначе сокет-релей (обработчик — warhammer-dbc.mjs, action:"summonHunterHound"). */
+/** ГМ — напрямую; иначе сокет-релей (обработчик — module/socket-handlers.mjs, action:"summonHunterHound"). */
 export async function defaultSpawnHunterHoundFn(championUuid, itemId) {
   if (!championUuid) return;
   if (game.user?.isGM) {
@@ -108,8 +109,7 @@ export async function defaultSpawnHunterHoundFn(championUuid, itemId) {
     ui.notifications?.warn("Нет активного Мастера — Гончую нужно призвать вручную.");
     return;
   }
-  game.socket?.emit("system.warhammer-dbc",
-    { action: "summonHunterHound", userId: game.user?.id, championUuid, itemId });
+  sendToGM("summonHunterHound", { championUuid, itemId });
 }
 
 /**

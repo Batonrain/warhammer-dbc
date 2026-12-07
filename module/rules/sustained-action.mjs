@@ -29,9 +29,6 @@ export const sustainedActionKey = extendedTestKey;
 
 export const SUSTAINED_ACTION_KINDS = { LONG: "long", EXTENDED: "extended" };
 
-/** Стоимость в ОД за продолженный Ход — обе разновидности всегда 2 (стр. 12). */
-export const SUSTAINED_ACTION_AP_COST = 2;
-
 /**
  * Продолжить действие ещё на один Ход (2 ОД уже списаны вызывающей
  * стороной). `threshold` — turnsNeeded (Длительное) или testInterval

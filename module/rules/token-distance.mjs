@@ -27,8 +27,8 @@ export function tokenRelationship(sourceDisposition, targetDisposition) {
 function centerFlatMeters(a, b, grid) {
   const size = Number(grid?.size) || 100;
   const unit = Number(grid?.distance) || 1;
-  const ax = a.x + (a.width * size) / 2, ay = a.y + (a.height * size) / 2;
-  const bx = b.x + (b.width * size) / 2, by = b.y + (b.height * size) / 2;
+  const c = t => [(Number(t.x) || 0) + ((Number(t.width) || 1) * size) / 2, (Number(t.y) || 0) + ((Number(t.height) || 1) * size) / 2];
+  const [ax, ay] = c(a), [bx, by] = c(b);
   return Math.hypot(ax - bx, ay - by) / size * unit;
 }
 

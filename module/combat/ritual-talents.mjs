@@ -14,6 +14,7 @@ import { spendInfamyPoint } from "./noise-marine.mjs";
 import { SCAPEGOAT_FLAG, DIVINE_MASK_FLAG, BRAINWASHED_FLAG, hasScapegoat, hasDivineMask,
          hasBrainwashing, divineMaskSeconds, brainwashedList } from "../rules/ritual-talents.mjs";
 import { hasItemNamed } from "../rules/req-atom.mjs";
+import { advanceWorldClock, SHIFT_SECONDS } from "../helpers/world-clock.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -42,9 +43,10 @@ export async function prepareScapegoat(actor) {
     rituals.map(r => ({ value: r.name, label: r.name })));
   if (!name) return;
   await actor.setFlag(NS, SCAPEGOAT_FLAG, { ritualName: name, uuid: victim.uuid, name: victim.name });
+  const clock = await advanceWorldClock(SHIFT_SECONDS);
   await postTestCard(actor, {
     icon: "🐐", title: `Козёл Отпущения — ${esc(actor.name)}`,
-    lines: [`<div class="roll-threshold">Смена ритуальной подготовки: <b>${esc(victim.name)}</b> готов(а) для ритуала «${esc(name)}». Цена или цена ошибки этого ритуала ляжет на жертву — карточка ритуала покажет это сама.</div>`]
+    lines: [`<div class="roll-threshold">Смена ритуальной подготовки: <b>${esc(victim.name)}</b> готов(а) для ритуала «${esc(name)}». Цена или цена ошибки этого ритуала ляжет на жертву — карточка ритуала покажет это сама.</div>`, `<div class="roll-threshold">${clock}</div>`]
   }, { sound: false });
 }
 
@@ -75,6 +77,7 @@ export async function useBrainwashing(actor) {
   const threshold = base + rm.total;
   const roll = await new Roll("1d100").evaluate();
   const { success, deg } = testOutcome(roll.total, threshold);
+  const clock = await advanceWorldClock(SHIFT_SECONDS);
   const techDef = {
     label: "Промывка Мозгов", resist: [{ char: "wp" }], opponents: () => [victim],
     onSuccess: async (a, { target }) => {
@@ -90,6 +93,7 @@ export async function useBrainwashing(actor) {
   await postTestCard(actor, {
     icon: "🧠", title: `Промывка Мозгов — ${esc(actor.name)}`,
     threshold: rollStatLine({ label: "Interrogate", base, parts: rm.parts, threshold, rv: roll.total }),
+    lines: [`<div class="roll-threshold">Смена работы: ${clock}</div>`],
     outcome: outcomeHtml(success, `${success ? "Успех" : "Провал"} — ${deg} ${_degWord(deg)}`),
     sections: [registerContest(actor, techDef, { success, deg, threshold, rv: roll.total, side }, [victim])]
   }, { rolls: [roll] });
@@ -105,8 +109,9 @@ export async function useTzaangorDisc(actor) {
   const roll = await new Roll("3d10").evaluate();
   await defaultSpawnDemonFn("Disc of Tzeentch / Диск Тзинча", actor.uuid, { asMinion: true });
   await applyCharDamage(actor, "wp", roll.total);
+  const clock = await advanceWorldClock(3600);
   await postTestCard(actor, {
     icon: rollIcon("star"), title: `Тзаангор Просвещённый — ${esc(actor.name)}`,
-    lines: [`<div class="roll-threshold">Час простого ритуала без теста: Диск Тзинча призван под управление ${esc(actor.name)} (как Трансформация Диска). Цена — <b>${roll.total}</b> урона в W (3d10).</div>`]
+    lines: [`<div class="roll-threshold">Час простого ритуала без теста: Диск Тзинча призван под управление ${esc(actor.name)} (как Трансформация Диска). Цена — <b>${roll.total}</b> урона в W (3d10).</div>`, `<div class="roll-threshold">${clock}</div>`]
   }, { rolls: [roll] });
 }

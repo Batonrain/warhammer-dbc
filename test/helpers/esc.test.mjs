@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import "../support/foundry-stub.mjs";
 import { esc } from "../../module/helpers/utils.mjs";
+import { templateLiterals } from "../support/template-literals.mjs";
 
 const root = path.resolve(import.meta.dirname, "../..");
 
@@ -73,6 +74,34 @@ describe("имена документов в разметке", () => {
       });
     }
     expect(guilty).toEqual([]);
+  });
+
+  // Построчная проверка выше не видит имя на другой строке той же разметки
+  // (data-attacker="${actor.name}" под строкой с <button>). Здесь разметкой
+  // считается вся шаблонная строка, если в ней есть тег (аудит 28). Подстановка
+  // — простое имя (a.b?.name), сложные выражения отдают имя в функцию, которая
+  // экранирует сама (charDamageButtonHtml, rows и т.п.).
+  it("в шаблонной строке с тегом ${…name} идёт через esc, на какой бы строке ни стояло", () => {
+    const TAG = /<(?:p|b|i|em|strong|div|span|li|ul|ol|option|h[1-6]|img|td|tr|th|table|label|input|a|form|select|textarea|button|section|small|br|hr|code|pre|u|s)\b/;
+    const SIMPLE = /^[\w$.?[\]"' ]+(\s*(\?\?|\|\|)\s*("[^"]*"|'[^']*'|[\w$.?]+))?$/;
+    const guilty = [];
+    for (const f of FILES) {
+      for (const t of templateLiterals(fs.readFileSync(f, "utf8"))) {
+        if (!TAG.test(t.text)) continue;
+        for (const expr of t.exprs) {
+          if (!/\.name\b/.test(expr) || /\besc\(|escapeHTML\(/.test(expr) || !SIMPLE.test(expr.trim())) continue;
+          guilty.push(`${rel(f)}: \${${expr.trim()}}`);
+        }
+      }
+    }
+    expect(guilty).toEqual([]);
+  });
+
+  it("лексер шаблонных строк видит многострочную разметку и вложенные шаблоны", () => {
+    const src = "const a = `<b>\n${x.name}${y ? `<i>${z.name}</i>` : \"\"}</b>`; // `не шаблон`";
+    const ts = templateLiterals(src);
+    expect(ts.map(t => t.exprs.length)).toEqual([1, 2]);
+    expect(ts[1].exprs[0]).toBe("x.name");
   });
 });
 

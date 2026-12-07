@@ -65,9 +65,13 @@ export function commandBlockReason(actor, allActors = globalThis.game?.actors) {
 /**
  * Боевые Жесты (Talant Лидерства): «отряд персонажа может общаться его языком жестов» — Оглохший
  * член Отряда, чей Лидер/Командир/Координатор знает Жесты, Команды получает (книга: «кроме
- * жестов/телепатии/Ноосферы»). Поле зрения и «только Короткие, раз в Раунд» — за столом.
+ * жестов/телепатии/Ноосферы»). Жесты надо видеть (Аудит 06.12, пачка 4): на сцене — зрение токена
+ * (стены, свет, дым; проверку ставит combat/perception-scene.mjs через setBattleSignsSight — правила
+ * без Foundry), без сцены или без токена — решает стол.
+ * «Только Короткие, раз в Раунд» — за столом.
+ * @param {(actor:object, head:object)=>boolean} [sees]  видит ли подчинённый командира
  */
-export function battleSignsReach(actor, allActors = globalThis.game?.actors) {
+export function battleSignsReach(actor, allActors = globalThis.game?.actors, sees = sceneSight) {
   const uuid = actor?.uuid;
   if (!uuid || !allActors) return false;
   const list = [...allActors];
@@ -76,8 +80,13 @@ export function battleSignsReach(actor, allActors = globalThis.game?.actors) {
   const posts = squad.system?.posts ?? {};
   const heads = ["leader", "commander", "coordinator"].map(k => posts[k]?.uuid).filter(u => u && u !== uuid);
   return list.some(a => heads.includes(a?.uuid)
-    && [...(a.items ?? [])].some(i => i?.type === "talent" && itemHasName(i, "Battle Signs")));
+    && [...(a.items ?? [])].some(i => i?.type === "talent" && itemHasName(i, "Battle Signs"))
+    && sees(actor, a));
 }
+
+let sceneSight = () => true;
+/** Проверка «видит командира» живой сцены (combat/perception-scene.mjs). */
+export function setBattleSignsSight(fn) { sceneSight = fn; }
 
 /**
  * Доходят ли до актора Короткие и Детальные Команды.

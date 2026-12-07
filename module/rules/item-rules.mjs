@@ -143,7 +143,9 @@ function scopeTarget(rawScope, entry, ruleId, what) {
   // тот ловил бы любой тест Ловкости. evasion — тест Избегания (Уклонение или
   // Парирование), в т.ч. кнопкой защиты на карточке атаки (rules/defence-reroll.mjs).
   // ritual — тест ритуала (apps/ritual-cast.mjs, ctx.ritual): Раздирающий Комплект, Кастрианская Душеклеть (инструменты, core стр. 261).
-  if (["all", "attack", "initiative", "social", "instability", "shield", "opposed", "morale", "suppression", "climbing", "terrain", "vsExorcism", "noosphere", "coilCharge", "psychicPower", "psychicMind", "psychicDirect", "psychicDetect", "possession", "interrogation", "requisition", "evasion", "poison", "disease", "ritual"].includes(scope)) return scope;
+  if (["all", "attack", "initiative", "social", "instability", "shield", "opposed", "morale", "suppression", "climbing", "terrain", "vsExorcism", "noosphere", "coilCharge", "psychicPower", "psychicMind", "psychicDirect", "psychicDetect", "possession", "interrogation", "requisition", "evasion", "poison", "disease", "ritual",
+    // Импланты 05.12: жара/холод окружения, тест Регенерации, удержать оружие (resolve-test.mjs).
+    "heat", "cold", "regeneration", "disarmResist"].includes(scope)) return scope;
   // weapon:unarmed — атаки безоружные/естественным оружием (resolve-test.mjs::attackScopeApplies, ctx.unarmed).
   if (scope === "weapon:unarmed") return scope;
   if (scope === "char") {
@@ -367,8 +369,15 @@ function ruleFromEntry(item, entry, groupId = null) {
     // только стол, молча тест не засчитывается.
     // successMul (20.11.2026): «утраивает/удваивает Успехи на тестах …» —
     // тоже галочка: против какой именно силы этот встречный тест, знает стол.
+    // autoFail (06.12.2026): «автоматически проваливает тесты …» — сам, без
+    // броска (Скапули Poor/Comm.Q — Scrutiny); autoFailAsk — галочка, когда
+    // провал только «в условии» (Громыхающий Гигант — Stealth бесшумного хода).
     const effect = entry.modValueMode === "autoSuccess"
       ? { kind: "autoSuccess", target }
+      : entry.modValueMode === "autoFail"
+      ? { kind: "autoFail", target }
+      : entry.modValueMode === "autoFailAsk"
+      ? { kind: "autoFail", target, ask: true }
       : entry.modValueMode === "successMul"
       ? { kind: "successMul", target, value: Math.max(1, Number(entry.value) || 2) }
       : entry.modValueMode === "halvePenalty"

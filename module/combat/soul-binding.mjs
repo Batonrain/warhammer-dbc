@@ -20,7 +20,7 @@ import { testOutcome } from "../rules/roll-outcome.mjs";
 import { resolveOpposed } from "../rules/test-kind.mjs";
 import { charLossPortionsAddFields } from "../rules/char-loss.mjs";
 import { SOUL_BOUND_FLAG } from "../rules/minion-loyalty.mjs";
-import { writeToTarget } from "./gm-relay.mjs";
+import { writeToTarget, writeViaGM } from "./gm-relay.mjs";
 import {
   SOUL_BOND_FLAG, soulBondPartners, soulBindingThresholds, withPartner, splitSoulBondDamage,
   SOUL_BINDING_DEATH_MOD, soulBondRangeKm
@@ -100,6 +100,8 @@ export async function bindSoulsFromCard(actor, deg) {
     const okA = await writeBond(actor, { [`flags.${NS}.${SOUL_BOND_FLAG}`]: withPartner(soulBondPartners(actor), target.uuid) });
     // Цель чаще чужая: метку ей ставит ГМ по сокету (сверяет, что Ритуалист уже связан с ней).
     const okT = okA && await writeToTarget(target, { kind: "soulBondLink" }, actor);
+    // «Видеть глазами Миньонов»: Ритуалисту — право Наблюдателя на связанного (зрение токена ведёт Foundry).
+    if (okA && (target.type === "minion" || target.system?.masterUuid)) await writeViaGM(target, { kind: "observerGrant" }, actor);
     lines.push(`<div class="roll-threshold">Души связаны: общие чувства и сенсорные Навыки/Таланты, Врасплох — только обоих сразу; связь держится до ${soulBondRangeKm(actor, target)} км (сумма W.b). Урон Выжигания Души и Варп-Оружия делится поровну автоматически.</div>`);
     if (!okA || !okT) lines.push(`<div class="roll-threshold">Связь у ${esc(!okA ? actor.name : target.name)} отметит ГМ (нет прав на лист).</div>`);
   }

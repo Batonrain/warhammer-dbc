@@ -22,6 +22,7 @@ import { veilPierceAllows, VEIL_PIERCE_FLAG } from "../../rules/spatial-instabil
 import { FAST_MOVE_FLAG } from "../../rules/hard-target.mjs";
 import { rollIcon } from "../../constants/roll-icons.mjs";
 import { esc } from "../../helpers/utils.mjs";
+import { cleaveFarWarning } from "../../combat/cleave.mjs";
 import { _executeAttackRoll } from "../../combat/attack.mjs";
 import { spendActionPoints, apCostForActionType, spendReaction, canSpendReaction } from "../../combat/action-economy.mjs";
 import { movementApCost } from "../../combat/psychic-sprint.mjs";
@@ -37,6 +38,7 @@ import { POWER_MODE_FLAG } from "../../rules/power-setting.mjs";
 import { canTakeAttackAction, takeAttackAction } from "../../combat/attack-limit.mjs";
 import { isGrappled } from "../../rules/predicates.mjs";
 import { grappleAttackBlockReason, blessedWithPusAttackReroll } from "../../combat/grapple.mjs";
+import { jockeyAttackBlockReason } from "../../combat/jockey.mjs";
 import { delayBlocksAttack } from "../../combat/delay-action.mjs";
 import { deathDanceNextCost, markDeathDanceUsed } from "../../combat/death-dance.mjs";
 import { finalExecutionGate, finalExecutionProps, commitFinalExecution, finalExecutionAutoArm } from "../../combat/final-execution.mjs";
@@ -309,6 +311,8 @@ export function openAttackDialog(ctx) {
             });
             return false;
           }
+          const jockeyWhy = jockeyAttackBlockReason(actor, targetActor);
+          if (jockeyWhy) { ui.notifications.warn(`⚠️ Жокей: ${jockeyWhy} (стр. 62).`); return false; }
           const grappleWhy = isGrappled(actor)
             ? grappleAttackBlockReason(actor, item, targetActor, { isMelee, baseKey: sel.baseKey })
             : "";
@@ -532,6 +536,16 @@ export function openAttackDialog(ctx) {
           if (isMelee && techniqueOpts?.executionFollow && targetActor?.getFlag?.("warhammer-dbc", "deceased")) {
             ui.notifications.warn("⚠️ Казнь: цель уже убита — дополнительная атака не проводится.");
             return false;
+          }
+          // Разрубить: новая цель дальше «рядом» с выведенной из строя — спросить до броска и до списаний.
+          if (isMelee && techniqueOpts?.cleave && techniqueOpts?.cleaveOrigin) {
+            const tgt = [...(game.user?.targets ?? [])][0];
+            const far = tgt ? cleaveFarWarning(globalThis.fromUuidSync?.(techniqueOpts.cleaveOrigin) ?? null,
+              tgt.document ?? tgt, globalThis.canvas?.scene?.grid) : "";
+            const go = !far || await foundry.applications.api.DialogV2.confirm({
+              window: { title: "Разрубить" }, content: `<p>${esc(far)}</p><p>Атаковать всё равно?</p>`, rejectClose: false
+            });
+            if (!go) return false;
           }
           // Запреты модов — до списания ОД и лимита атак (возврат QA 01.12): Вторичные Триггеры (только одиночными),
           // Ствол-рукоятка (только в Обратном Хвате), Откладывающий Банк (раскалено). Бросок (combat/attack.mjs)
@@ -808,7 +822,7 @@ export function openAttackDialog(ctx) {
               crit: resolvedAttack.crit,
               forcedDefenceReroll,
               techniqueOpts: finalTechniqueOpts,
-              dmgBonus: f.dmgBonus, changeSoulless: f.changeSoulless,
+              dmgBonus: f.dmgBonus, changeSoulless: f.changeSoulless, brotherhoodArm: f.brotherhoodArm,
               meleeShot: f.meleeShot,
               hiddenAttack: f.hiddenAttack,
               targetSurprised: f.targetSurprised,

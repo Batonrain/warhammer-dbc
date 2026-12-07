@@ -36,6 +36,9 @@ import { itemHasName } from "../rules/predicates.mjs";
 const isManifestedPossessed = actor => !!actor?.system?.possessed && !!actor?.system?.possession?.manifested;
 import { hasTalentCapability } from "../rules/ability-by-key.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
+import { radProtectionOf } from "../rules/radiation-scene.mjs";
+import { gasProtectionBonus } from "../rules/gas.mjs";
+import { isImmuneToCondition } from "../rules/condition-guards.mjs";
 import { psychicPowersActingOn } from "../rules/warp-effect-guard.mjs";
 import {
   INFERNAL_FAMILIARITY_CAP, dreadReductionTotal, isDaemonicDread, reduceDaemonicDread
@@ -119,8 +122,21 @@ export function auraAffects(descriptor, { isSelf, relationship, distance, immune
 export function targetIsAuraImmune(targetActor, immuneTraitNames) {
   if (!immuneTraitNames?.length || !targetActor) return false;
   const items = [...(targetActor.items ?? [])];
-  return immuneTraitNames.some(name => items.some(it => itemHasName(it, name)));
+  return immuneTraitNames.some(name => {
+    // «@radiation» — иммунные к радиации (Рад Печь: «все без иммунитета»): та же
+    // проверка, что у радиации сцены (броня, Черты, Омнионный Щит, Прогулочное Поле).
+    if (name === AURA_IMMUNE_RADIATION) return radProtectionOf(targetActor).immune
+      || isImmuneToCondition(targetActor, "radiation", isItemActive);
+    // «@gasGuard» — «не используя никаких средств защиты от газов» (Генератор Феромонов, core стр. 267):
+    // противогаз, респиратор, затычки, Респираторный Блок, Лёгкие Good/Best.Q. Герметичную броню
+    // проверяет сама запись ауры (условие «Закрытая броня»).
+    if (name === AURA_IMMUNE_GAS_GUARD) return !!gasProtectionBonus(targetActor);
+    // Броня иммунитет даёт надетой (Боевые Латы Скитарии у Инфразвуковых Горнов), не в рюкзаке.
+    return items.some(it => itemHasName(it, name) && (it?.type !== "armor" || !!it.system?.equipped));
+  });
 }
+export const AURA_IMMUNE_RADIATION = "@radiation";
+export const AURA_IMMUNE_GAS_GUARD = "@gasGuard";
 
 /**
  * На сколько цель смягчает выданный аурой штраф Daemonic Dread: Инфернальное

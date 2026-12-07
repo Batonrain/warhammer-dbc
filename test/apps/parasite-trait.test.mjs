@@ -166,3 +166,38 @@ describe("endParasiticPossession", () => {
     expect(target.getFlag("warhammer-dbc", POSSESSED_BY_PARASITE_FLAG)).toBeUndefined();
   });
 });
+
+// Аудит ponytail п.14: «Паразит может покинуть Хост добровольно, за полное действие»
+// (core стр. 109) — кнопка на Черте, пока паразит управляет хостом; хост чужой — через ГМа.
+import { leaveParasiticHost } from "../../module/apps/parasite-trait.mjs";
+import { checkTargetWrite } from "../../module/combat/gm-relay.mjs";
+describe("Паразит покидает хоста", () => {
+  const trait = { flags: { "warhammer-dbc": { mechanics: [{ id: "g", operator: "AND", entries: [
+    { id: "e", kind: "capability", capabilityKey: "trait.parasite", label: "" }
+  ] }] } } };
+  function fused() {
+    const parasite = makeActor({ uuid: "Actor.medusa", name: "Паразит" });
+    const host = makeActor();
+    host.flags["warhammer-dbc"] = { [POSSESSED_BY_PARASITE_FLAG]: parasite.uuid };
+    game.actors = [parasite, host];
+    return { parasite, host };
+  }
+  it("кнопка «Покинуть хоста» только пока есть хост", () => {
+    const { parasite, host } = fused();
+    expect(beginParasiticContactButtonHtml(trait, parasite)).toContain("parasite-leave-host-btn");
+    delete host.flags["warhammer-dbc"][POSSESSED_BY_PARASITE_FLAG];
+    expect(beginParasiticContactButtonHtml(trait, parasite)).not.toContain("parasite-leave-host-btn");
+  });
+  it("свой хост: слияние снято, контроль паразита убран", async () => {
+    const { parasite, host } = fused();
+    await leaveParasiticHost(parasite);
+    expect(host.getFlag("warhammer-dbc", POSSESSED_BY_PARASITE_FLAG)).toBeUndefined();
+  });
+  it("ГМ принимает просьбу только от паразита этого хоста", () => {
+    const { parasite, host } = fused();
+    const ctx = { initiatorOwned: true, initiator: parasite, target: host };
+    expect(checkTargetWrite({ kind: "parasiteLeave" }, ctx).ok).toBe(true);
+    expect(checkTargetWrite({ kind: "parasiteLeave" }, { ...ctx, initiator: makeActor({ uuid: "Actor.other" }) }).ok).toBe(false);
+    expect(checkTargetWrite({ kind: "parasiteLeave", x: 1 }, ctx).ok).toBe(false);
+  });
+});

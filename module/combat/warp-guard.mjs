@@ -29,6 +29,7 @@ import { getPhenomenon } from "../constants/psyker-tables.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 /**
  * Божественная Защита. Не автомат («может бросить»): игрока спрашивают, попытка
@@ -146,7 +147,7 @@ export async function runWarpOffer(action, actor) {
   if (action === "perception") {
     const thr = perceptionThreshold(actor.system?.skills?.awareness?.total);
     const roll = await new Roll("1d100").evaluate();
-    const ok = roll.total <= thr;
+    const ok = testOutcome(roll.total, thr).success;
     return postTestCard(actor, `<div class="wh-roll-result"><div class="roll-header">${rollIcon("eye", "#8fd0ff")}Не Верь Глазам Своим — тайный бросок за ${esc(actor.name)}</div>
       <div class="roll-threshold">Awareness−10: <b>${roll.total}</b> против <b>${thr}</b> — <b>${ok ? "успех: персонаж узнаёт, что из его ощущений изменено (сквозь иллюзии не видит)" : "провал"}</b>.</div></div>`,
       { sound: false, whisper: ChatMessage.getWhisperRecipients?.("GM") || [], blind: true });

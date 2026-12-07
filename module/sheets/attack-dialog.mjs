@@ -60,7 +60,7 @@ import { RIPOSTE_EVASION_PENALTY, stockGripActive } from "../rules/melee-talents
 import { potenceGripActive } from "../rules/bronenosets-talents.mjs";
 import { weaponIsBound } from "../combat/blade-binding.mjs";
 import { khornePatron }                       from "../rules/patron-abilities.mjs";
-import { isStunnedOrDazed }    from "../rules/predicates.mjs";
+import { isStunnedOrDazed, sizeOf } from "../rules/predicates.mjs";
 import { suffersBlindness } from "../rules/blindness.mjs";
 import { hasBlindFighting } from "../rules/unseen-talents.mjs";
 import { halvePenalty } from "../rules/awareness-talents.mjs";
@@ -1193,6 +1193,10 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     // Дальность с модами (Длинный Ствол, Бласт Модуль −50%, Распыление «Rng 10 м») — как на листе
     // (rules/weapon-mod-mode.mjs::modRange); раньше сетка дистанций окна моды дальности не видела.
     : Math.round(modRange(sys.range, modFx) * gripRangeMult);
+  // Дальность с заряженным боеприпасом (×множитель, +прибавка, замена) — по ней и сетка
+  // подсказки, и автоотметка полосы, и «вне дальности»: раньше сетка шла с боеприпасом,
+  // а галочка — без него (аудит 29).
+  const bandRng = isMelee ? gripRange : effectiveAmmoRange(gripRange, ammoSys);
 
   let rangeInfoHtml = "";
   // У метательного в паке range: 0 — сетка дистанций всё равно нужна: Rng живой, S.b×3 (dbc-162).
@@ -1202,7 +1206,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     const rngOver = ammoOverrides(ammoSys).range;
     const rngMult = rngOver !== null ? 1 : (ammoSys?.rangeMultiplier ?? 1);
     const rngAdd  = rngOver !== null ? 0 : (ammoSys?.rangeMod ?? 0);
-    const effRng  = effectiveAmmoRange(rng, ammoSys);
+    const effRng  = bandRng;
     // У короткоствольного оружия (Rng ≤ 6) «короткая»/«боевая» вырождены упором
     // (см. rangeBandBoundaries) — их границы совпадают, строку не показываем,
     // иначе игрок увидит бессмысленное "Короткая: 3–3м".
@@ -1268,7 +1272,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     actor,
     attackCtx,
     attackerToken,
-    gripRange,
+    gripRange: bandRng,
     hasFatigue,
     hasLostEyes,
     isBlinded,
@@ -1398,7 +1402,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // (устоявшееся правило Мельты/Рассеивания в WH40k-семействе систем) — авто-
   // галочка, но её всё ещё можно снять руками, если ситуация особая.
   const autoShortRange = !!(measured && !isMelee && gripRange > 0
-    && measured.edgeM <= gripRange / 2);
+    && measured.edgeM <= bandRng / 2);
   const shortRangeHtml = wantShortBox ? `
     <label class="attack-mod-check">
       <input type="checkbox" id="atk-shortrange" class="atk-mod-cb" data-value="${wp.scatter ? 10 : 0}" ${autoShortRange ? "checked" : ""}/>
@@ -1428,7 +1432,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     </label>` : "";
   const distanceHintHtml = measured ? `
     <div class="atk-distance-hint">${rollIcon("target","#8fd0ff")}Измеренная дистанция: ${measured.edgeM} м${gripRange ? ` (Дальность оружия: ${gripRange} м${gripRangeMult !== 1 ? ` — ×${gripRangeMult} на этом Хвате, база ${sys.range} м` : ""})` : ""}</div>${bandKey === "out" ? `
-    <div class="atk-recharge-warn" id="atk-out-of-range">${rollIcon("warn","#ff6b6b")}Цель вне дальности: ${measured.edgeM} м при максимуме ${gripRange * 3} м (3×Rng)</div>` : ""}` : "";
+    <div class="atk-recharge-warn" id="atk-out-of-range">${rollIcon("warn","#ff6b6b")}Цель вне дальности: ${measured.edgeM} м при максимуме ${bandRng * 3} м (3×Rng)</div>` : ""}` : "";
   // Выключенное оружие (стр. 209-211): цепное/шоковое/силовое можно погасить
   // свободным действием, и полем Haywire — принудительно.
   const OFF_HINT = { chain: "−2 урона, −1 Проб., без Рвущего",
@@ -1604,7 +1608,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // смены Приёма/Хвата.
   const meleeAttackerRange = isMelee
     ? meleeEffectiveRange(sys.range, parseGrips(sys.grips)[0] ?? null, "standard", false,
-        Math.max(0, Number(actor?.system?.size) || 0))
+        Math.max(0, sizeOf(actor)))
     : 0;
   const reachCells = isMelee ? extendedReachCells(meleeAttackerRange) : 0;
   const contactDisplay = (isMelee && measured)
@@ -2085,7 +2089,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     batpackOn,
     // Максимальный режим сдвигает полосы дальности на +10 м (attack/dialog.mjs::syncMaximalRange): окну нужны
     // измеренная дистанция и Rng оружия, от которых посчитана автоотметка полосы.
-    maximalRange: (wantMaximal && measured && gripRange > 0) ? { edgeM: measured.edgeM, gripRange } : null,
+    maximalRange: (wantMaximal && measured && gripRange > 0) ? { edgeM: measured.edgeM, gripRange: bandRng } : null,
     reopenWithProfile: (idx) => showAttackDialog(actor, item, { ...techniqueOpts, profileIdx: idx }),
   });
 }
@@ -2201,7 +2205,7 @@ export async function showAttackDialogNoWeapon(actor, techDef) {
           <button class="wh-apply-dmg-btn" type="button"
             data-damage="${dmgTotal}" data-penetration="${techDef.pen || 0}"
             data-damage-type="${techDef.damageType || "impact"}" data-hit-location="Торс"
-            data-primitive="1" data-weapon-name="${techDef.label}" data-attacker="${actor.name}">
+            data-primitive="1" data-weapon-name="${techDef.label}" data-attacker="${esc(actor.name)}">
             Применить урон: ${dmgTotal} → Торс
           </button>
         </div>`;

@@ -25,6 +25,7 @@ import { tokenDocsInRegion, blastCircleShape, pxPerMeter } from "../combat/templ
 import { highTechArmourAp } from "../rules/imperative-effects.mjs";
 import { quelledWeapons } from "../rules/tech-zone-weapons.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 // Без префикса пакета — см. комментарий у LINGER_ZONE_TYPE (linger-zone.mjs).
 export const TECH_ZONE_TYPE = "techZone";
@@ -111,7 +112,7 @@ export async function placeTechZone(caster, item, ib) {
     techItemUuid: item.uuid, casterUuid: caster.uuid, ib: Math.max(0, Number(ib) || 0) };
   if (game.user.isGM) return !!(await createTechZone(payload, game.user));
   if (!game.users?.activeGM) { ui.notifications?.warn("Шаблон Техночуда ставит Мастер — его нет в игре."); return false; }
-  game.socket?.emit("system.warhammer-dbc", { action: "techZonePlace", userId: game.user.id, ...payload });
+  sendToGM("techZonePlace", payload);
   return "relayed";
 }
 

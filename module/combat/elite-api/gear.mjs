@@ -32,6 +32,10 @@ export const API = {
   useCaltrops,
   // Проблескамень (combat/glimmerstone.mjs, core стр. 261)
   useGlimmerstone,
+  // Рабский Ошейник: взлом замка (combat/slave-collar.mjs) — лениво, модуль тянет карточки и урон.
+  hackSlaveCollar: async (...a) => (await import("../slave-collar.mjs")).hackSlaveCollar(...a),
+  // Бесконечная Хватка: Оружие Наследия в руку (combat/endless-grasp.mjs).
+  callLegacyWeapon: async (...a) => (await import("../endless-grasp.mjs")).callLegacyWeapon(...a),
   // Очищающие Соли (combat/cleansing-salts.mjs, core стр. 261)
   useCleansingSalts,
   // Возвышенная Икона: посвятить Богу (combat/exalted-icon.mjs, core стр. 262)
@@ -41,5 +45,8 @@ export const API = {
   // Психосиловой Жезл: взвести, разрядить, спустить (combat/force-rod.mjs, core стр. 262)
   armForceRod, dischargeForceRod, ventForceRod,
   // Химпак: извлечь полуразряженную батарею для броска (combat/chem-ammo.mjs, core стр. 204)
-  ejectChempack
+  ejectChempack,
+  // Клеть Нерождённых: метнуть плод, отрастить ритуалом (combat/neverborn-cage.mjs, core стр. 251)
+  throwCageFruit: async (...a) => (await import("../neverborn-cage.mjs")).throwCageFruit(...a),
+  regrowCageFruit: async (...a) => (await import("../neverborn-cage.mjs")).regrowCageFruit(...a)
 };

@@ -227,4 +227,16 @@
   color: var(--wh-text, #b8ffd8); border-radius: 3px;
 }
 :is(.wh-wizard-form, .wh-char-wizard) .wtc-inputs { flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 4px; }
+/* Кружки и галочки строк выбора Механики (wizard-mech-choices.hbs). Ядро
+   Foundry рисует их значком шрифта цветом --checkbox-background-color — на
+   тёмном фоне Мастера от кружка оставалась точка, похожая на знак препинания,
+   и игрок не видел, что тут нужно выбрать (баг 05.12: Астартес, «Общие знания»
+   и «Язык» на Этапе 1). Здесь — родной элемент браузера в цвете интерфейса. */
+:is(.wh-wizard-form, .wh-char-wizard) .wtc-inputs input:is([type="radio"], [type="checkbox"]) {
+  appearance: auto; -webkit-appearance: auto;
+  flex: none; width: 13px; height: 13px; margin: 0 2px 0 0;
+  accent-color: #4dffa6; cursor: pointer;
+}
+:is(.wh-wizard-form, .wh-char-wizard) .wtc-inputs input:is([type="radio"], [type="checkbox"])::before,
+:is(.wh-wizard-form, .wh-char-wizard) .wtc-inputs input:is([type="radio"], [type="checkbox"])::after { content: none; }
 :is(.wh-wizard-form, .wh-char-wizard) .wtc-mini { flex: 1 1 40%; }

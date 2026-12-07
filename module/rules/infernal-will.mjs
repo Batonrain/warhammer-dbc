@@ -27,9 +27,6 @@ import { skillGodOf } from "../constants/patronage.mjs";
 import { GROUP_SKILLS_DEF } from "../constants/skills.mjs";
 import { CHAOS_PATRONS_MAP } from "../constants/chaos-patron.mjs";
 
-/** Имя Возможности, которую несёт запись мутации в паке. */
-export const INFERNAL_WILL_FLAG = "mutation.infernalWill";
-
 /** Неделимый — и Покровитель «Неделимый», и персонаж без Покровителя (Q-3). */
 const isUndivided = (patronGod) => !patronGod || patronGod === "undivided";
 

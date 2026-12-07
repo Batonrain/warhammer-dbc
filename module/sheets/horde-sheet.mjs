@@ -7,7 +7,7 @@ import { SKILLS_DEF, GROUP_SKILLS_DEF } from "../constants/skills.mjs";
 import { warnSkillBlockedUntrained } from "../rules/skill-untrained.mjs";
 import { WEAPON_CLASSES, DAMAGE_TYPES } from "../constants/items.mjs";
 import { HIT_LOCATIONS } from "../constants/combat.mjs";
-import { degreesOfSuccess } from "../constants/craft.mjs";
+import { reverseD100 } from "../rules/reroll-pick.mjs";
 import { resolveCharFormula, _degWord, esc } from "../helpers/utils.mjs";
 import { resolveWeaponPropsList, aggregateAuto, applyDamageDiceMods,
          buildPropertyChatBlock, buildTargetEffectButtons } from "../combat/weapon-properties.mjs";
@@ -33,6 +33,7 @@ import { spendActionPoints } from "../combat/action-economy.mjs";
 import { canTakeAttackAction, takeAttackAction } from "../combat/attack-limit.mjs";
 import { evadesHordeAsSingle } from "../rules/horde-single-target.mjs";
 import { talentDamageBonus, talentDamageNote } from "../rules/damage-talents.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 const CHAR_ORDER = ["ws", "bs", "s", "t", "ag", "int", "per", "wp", "fel"];
 // Общие модификаторы атаки Орды (без Прицеливания и Избирательных — их у Орд нет).
@@ -198,7 +199,7 @@ export class WarhammerHordeSheet extends WarhammerStructuralSheet {
   // root: содержимое кладётся прямо в форму, без промежуточной обёртки — иначе
   // между .wh-horde и её потомками появляется div, и height: 100% рвётся.
   static PARTS = {
-    body: { template: "systems/warhammer-dbc/templates/actor/horde-sheet.hbs", root: true }
+    body: { template: "systems/warhammer-dbc/templates/actor/horde-sheet.hbs", root: true, scrollable: [".horde-body"] }
   };
 
   static TABS = {
@@ -534,8 +535,8 @@ export class WarhammerHordeSheet extends WarhammerStructuralSheet {
     // тот же эффект autoFail, что считает общий исход теста листа персонажа
     // (rules/kind-outcome.mjs): у Орды свой бросок, поэтому читается здесь.
     const autoFail = resolveTest({ actor: this.actor, ...(ctx ?? { kind: "skill" }) }).autoFail ?? [];
-    const rv = roll.total, success = !autoFail.length && rv <= threshold;
-    const deg = Math.floor(Math.abs(rv - threshold) / 10) + 1;
+    const rv = roll.total, tOut = testOutcome(rv, threshold), success = !autoFail.length && tOut.success;
+    const deg = tOut.deg;
     const autoFailLine = autoFail.length
       ? `<div class="roll-threshold">⛔ Автопровал: ${autoFail.map(a => esc(a.label)).join(", ")}</div>` : "";
     // wdbc-fyvv: `prefix` («Навык», «WP (Ослаблена −10)»…) — то же, что везде
@@ -720,12 +721,11 @@ async function rollHordeAttackOn(actor, w, key, threshold, isMelee, targets, { a
 
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const hit = !autoFail && rv <= threshold;                       // «промах» у Орды — тоже урон, но без кубов Магнитуды и его можно Избегать
-  const deg = Math.abs(degreesOfSuccess(rv, threshold));
+  const hit = !autoFail && testOutcome(rv, threshold).success;                       // «промах» у Орды — тоже урон, но без кубов Магнитуды и его можно Избегать
+  const deg = testOutcome(rv, threshold).deg;
 
   // Место попадания (по перевёрнутым цифрам, как в обычной атаке).
-  const rvStr = String(rv).padStart(2, "0");
-  const locRoll = Math.min(Math.max(parseInt(rvStr.split("").reverse().join("")) || 1, 1), 100);
+  const locRoll = reverseD100(rv);
   const hitLoc = (HIT_LOCATIONS.find(l => locRoll >= l.min && locRoll <= l.max)?.label) || "Торс";
 
   // Урон: база + S.b (рукопашная) + кубы Магнитуды (только при попадании).
@@ -769,7 +769,7 @@ async function rollHordeAttackOn(actor, w, key, threshold, isMelee, targets, { a
   const applyBtn = `<button class="wh-apply-dmg-btn" type="button"
     data-damage="${totalDamage}" data-penetration="${pen}" data-damage-type="${dtype}"
     data-damage-subtype="${sys.damageSubtype || ""}"
-    data-hit-location="${hitLoc}" data-weapon-name="${w.name}" data-attacker="${actor.name}"
+    data-hit-location="${hitLoc}" data-weapon-name="${esc(w.name)}" data-attacker="${esc(actor.name)}"
     data-attacker-uuid="${actor.uuid || ""}"
     data-felling="${wp.fellingRating || 0}" data-primitive="${wp.primitive ? 1 : 0}"
     data-ignore-shield="${wp.ignoreShield ? 1 : 0}" data-warp-soak="${wp.warpSoak ? 1 : 0}"

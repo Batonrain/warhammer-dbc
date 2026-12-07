@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Противогаз с фильтрами; считается шлемом со свойством Sealed.",
-    "notes": "+30 T — галочкой в окне теста, только против вдыхаемых газов. Защита от газа как таковая — rules/predicates.mjs::wearsGasProtection. Замена фильтров — за столом.",
+    "notes": "+30 T — галочкой в окне теста; против газа без окна (Газовая Бомба, её облако, Кадило) — сам, лучший из надетых (rules/gas.mjs), только против вдыхаемых газов. Защита от газа как таковая — rules/predicates.mjs::wearsGasProtection. Замена фильтров — за столом.",
     "quantity": 1,
     "weight": 0.4,
     "availability": -1,

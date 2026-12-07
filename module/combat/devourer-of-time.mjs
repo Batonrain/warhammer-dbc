@@ -28,7 +28,6 @@
 //  моменту жертвы свой Ход уже отыграли (wdbc-xzfp, раздел внизу файла).
 // ════════════════════════════════════════════════════════════════════════
 
-export const DEVOURER_OF_TIME_CAPABILITY = "gift.tzeentch.devourerOfTime";
 export const DEVOURER_OF_TIME_SOURCE = "devourerOfTime";
 export const DEVOURER_OF_TIME_VICTIMS_FLAG = "devourerOfTimeVictims";
 

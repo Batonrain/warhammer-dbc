@@ -16,6 +16,7 @@ import { SURE_TREAD_UNSLOWED_FLAG, sureTreadUnslowedActive } from "../rules/squa
 
 // Без префикса пакета — см. комментарий у LINGER_ZONE_TYPE (module/regions/linger-zone.mjs).
 import { psyQuakeTerrain } from "../rules/psy-fields.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 export const DIFFICULT_TERRAIN_TYPE = "difficultTerrain";
 
@@ -175,7 +176,7 @@ export async function createSmokeZone(shape, name = "Дым", { sceneId = null }
   // (warhammer-dbc.mjs, action "smokeZonePlace"; тот же приём, что regions/tech-zone.mjs).
   if (!game.user.isGM) {
     if (!game.users?.activeGM) { ui.notifications?.warn("Дым ставит Мастер — его нет в игре."); return null; }
-    game.socket?.emit("system.warhammer-dbc", { action: "smokeZonePlace", userId: game.user.id, sceneId: scene.id, shape, name });
+    sendToGM("smokeZonePlace", { sceneId: scene.id, shape, name });
     return null;
   }
   // Радиус не больше 30 м: запрос игрока — не произвольная зона на всю сцену.
@@ -195,7 +196,7 @@ export async function createSmokeZone(shape, name = "Дым", { sceneId = null }
 
 /**
  * Трудный Ландшафт (−N) в форме шаблона психосилы (Шторм Перемен, Борей, Тяжесть Мира) — Region ставит ГМ
- * (игрок просит сокетом «terrainZonePlace», warhammer-dbc.mjs).
+ * (игрок просит сокетом «terrainZonePlace», module/socket-handlers.mjs).
  */
 export async function createTerrainZone(shape, extraMod, name = "Трудный ландшафт", { sceneId = null } = {}) {
   const scene = sceneId ? game.scenes?.get(sceneId) : canvas?.scene;
@@ -204,7 +205,7 @@ export async function createTerrainZone(shape, extraMod, name = "Трудный 
   if (!mod) return null;
   if (!game.user.isGM) {
     if (!game.users?.activeGM) { ui.notifications?.warn("Зону ставит Мастер — его нет в игре."); return null; }
-    game.socket?.emit("system.warhammer-dbc", { action: "terrainZonePlace", userId: game.user.id, sceneId: scene.id, shape, extraMod: mod, name });
+    sendToGM("terrainZonePlace", { sceneId: scene.id, shape, extraMod: mod, name });
     return null;
   }
   // Радиус не больше 60 м: запрос игрока — не произвольная зона на всю сцену.
@@ -221,7 +222,7 @@ export async function createTerrainZone(shape, extraMod, name = "Трудный 
 
 /**
  * Зона Чеснока 2×2 м (rules/caltrops.mjs) в заданном месте — Region ставит ГМ
- * (игрок просит сокетом «caltropsZonePlace», warhammer-dbc.mjs).
+ * (игрок просит сокетом «caltropsZonePlace», module/socket-handlers.mjs).
  * @param {{type:"rectangle",x:number,y:number,width:number,height:number}} shape
  */
 export async function createCaltropsZone(shape, name = "Чеснок", { sceneId = null } = {}) {
@@ -229,7 +230,7 @@ export async function createCaltropsZone(shape, name = "Чеснок", { sceneId
   if (!scene) return null;
   if (!game.user.isGM) {
     if (!game.users?.activeGM) { ui.notifications?.warn("Зону ставит Мастер — его нет в игре."); return null; }
-    game.socket?.emit("system.warhammer-dbc", { action: "caltropsZonePlace", userId: game.user.id, sceneId: scene.id, shape, name });
+    sendToGM("caltropsZonePlace", { sceneId: scene.id, shape, name });
     return null;
   }
   // Только прямоугольник не больше 2×2 м (с запасом на округление): запрос игрока — не произвольная зона.

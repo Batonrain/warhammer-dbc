@@ -161,7 +161,8 @@ describe("источники по умолчанию", () => {
                 "attackedMods", "awarenessTalents", "balefulDirge", "beastmanShaman",
                 // blossomStrains (30.11) — штаммы Цветения (rules/blossom-strains.mjs).
                 // bloodWarpHex (597-r6, тред Кода #12) — Взрыв Варпа Замены Крови.
-                "bloodWarpHex", "blossomStrains", "boneless",
+                // brotherhoodArm (05.12) — Дар «Братство»: галочка «рукой демона» (rules/brotherhood-arms.mjs).
+                "bloodWarpHex", "blossomStrains", "boneless", "brotherhoodArm",
                 // cellularControl, daemonWeaponHeld, doctrinaSeraph, owlFeatherSense, shieldStealth (тред Кода #10, 30.11).
                 "cellularControl", "cogitorAccel", "commandSubstitution",
                 "conditions", "core",

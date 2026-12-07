@@ -24,7 +24,7 @@ import { MELEE_STANCES }                             from "../constants/combat.m
 import { meleeBaseBonus }                            from "../rules/berserker-talents.mjs";
 import { PSY_POWER_TYPES, PSY_ACTIONS, PSY_NATURES } from "../constants/psyker.mjs";
 import { isAeldariRace }                             from "../apps/race-library.mjs";
-import { shieldCoverageLabel }                        from "../combat/hand-shield.mjs";
+import { shieldCoverageLabel, STANDARD_SHIELD_ZONES, shieldZonesOf, parseShieldZones } from "../combat/hand-shield.mjs";
 import { getLegion, getChapter, buildChapterOptions,
          buildCultureLegionOptions, resolveCulture } from "../constants/legions.mjs";
 import { TECH_ACTIONS, NOOSPHERE_ACTIONS } from "../constants/tech.mjs";
@@ -700,6 +700,13 @@ function buildGetDataUncached(actor) {
       shieldDendrite:  isDendriteShield(i),
       canDendriteShield: s.shieldAP != null && (isDendriteShield(i) || hasTestudo(actor)),
       shieldCoverage:  s.shieldAP != null ? shieldCoverageLabel(i) : "",
+      // Щит «Как у стандартного» (Рунический, Президиум): форму выбирает игрок, без неё зон нет.
+      shieldFormAny:   s.shieldAP != null && /как у/i.test(s.shieldZones ?? ""),
+      shieldForm:      s.shieldForm ?? "",
+      shieldForms:     Object.keys(STANDARD_SHIELD_ZONES),
+      // Каплевидный: поднятый щит закрывает голову (0) или обе ноги (1), флаг shieldVariant.
+      shieldHasVariant: s.shieldAP != null && parseShieldZones(shieldZonesOf(i)).variants.length > 0,
+      shieldVariant:   Number(i.getFlag?.("warhammer-dbc", "shieldVariant") ?? 0),
       // В какой руке оружие (module/apps/hud.mjs, карточки правая/левая) — без
       // дефолта, в отличие от shieldHand: одиночное оружие руку не форсирует.
       hand:            getHeldHand(i) || "",

@@ -37,6 +37,7 @@ import { anyTargetMatches } from "./talent-targets.mjs";
 import { SKILL_RANKS } from "../constants/characteristics.mjs";
 import { relationByDisposition } from "./warp-touched.mjs";
 import { harbingerTargetMult } from "./dark-apostle.mjs";
+import { tokenDocEdgeDistance } from "./token-distance.mjs";
 
 // Геометрия токенов (дистанция центров, рукопашный контакт, поле зрения) —
 // НЕ импортируется из combat/facing.mjs / rules/vision-target.mjs /
@@ -45,11 +46,11 @@ import { harbingerTargetMult } from "./dark-apostle.mjs";
 // rules/roll-mods.mjs::collectTestMods → resolve-test.mjs → collect.mjs)
 // дотягиваются обратно до collect.mjs → sources.mjs → этот файл — тот же
 // класс кругового импорта, что у Адъютанта (см. заголовок rules/adjutant.mjs).
-// Поэтому вся нужная здесь геометрия — свои копии той же арифметики, что
-// tokenDocDistance (вторых копий в проекте по возможности быть не должно, но
-// здесь это единственный способ не замкнуть круг).
+// Поэтому дистанция берётся прямо из rules/token-distance.mjs (без импортов —
+// круга нет), а остальная геометрия здесь — свои копии.
 
-const MELEE_REACH_MULT = 1.5;
+// Базовый контакт: край к краю не дальше полклетки (у 1×1 — то же, что прежние 1.5 клетки центр-центр).
+const MELEE_CONTACT_EDGE_CELLS = 0.5;
 
 function gridOf() {
   return {
@@ -58,25 +59,19 @@ function gridOf() {
   };
 }
 
-/** Центр токена-документа в пикселях сцены. */
-function tokenCenterPx(doc, size) {
-  return { x: (Number(doc.x) || 0) + (Number(doc.width) || 1) * size / 2,
-           y: (Number(doc.y) || 0) + (Number(doc.height) || 1) * size / 2 };
-}
-
-/** Плоская дистанция центров двух токенов, в метрах сцены (элевация не учтена — та же 2D-граница, что facing.mjs::tokenDistance). */
+/** Дистанция «край Базы — край Базы» двух токенов в метрах сцены (core стр. 30; rules/token-distance.mjs без импортов — круга нет). */
 function tokenDistance(tokenA, tokenB) {
   const docA = tokenA?.document ?? tokenA, docB = tokenB?.document ?? tokenB;
   if (!docA || !docB) return null;
-  const { size, distance } = gridOf();
-  const a = tokenCenterPx(docA, size), b = tokenCenterPx(docB, size);
-  return Math.hypot(a.x - b.x, a.y - b.y) / size * distance;
+  return tokenDocEdgeDistance(docA, docB, gridOf());
 }
 
-/** В базовом контакте ли два токена — 1.5 клетки сцены (combat/rig-steal.mjs::inMeleeContact). */
+const flatDoc = t => { const d = t?.document ?? t; return d && { x: d.x, y: d.y, width: d.width, height: d.height }; };
+
+/** В базовом контакте ли два токена — по плоскости, без высоты (как combat/rig-steal.mjs::inMeleeContact). */
 function inMeleeContact(tokenA, tokenB) {
-  const d = tokenDistance(tokenA, tokenB);
-  return d != null && d <= gridOf().distance * MELEE_REACH_MULT;
+  const d = tokenDistance(flatDoc(tokenA), flatDoc(tokenB));
+  return d != null && d <= gridOf().distance * MELEE_CONTACT_EDGE_CELLS;
 }
 
 /** Есть ли у актора Талант этой группы по любой половине двуязычного имени. */
@@ -887,8 +882,8 @@ export function leadershipTalentRules(actor, ctx = {}, allActors = []) {
   rules.push(...ironDisciplineRerollRules(actor, allActors, ctx));
   rules.push(...frontlineCommanderRerollRules(actor, allActors));
   // Radiant Presence/Блистательное Присутствие: ctx.radiantPresence —
-  // галочка диалога теста Морали (Страх/Подавление/Запугивание); «видит»
-  // ставит её само combat/radiant-presence.mjs, «слышит» — стол руками, сюда
+  // галочка диалога теста Морали (Страх/Подавление/Запугивание); «видит или
+  // слышит» ставит её само combat/radiant-presence.mjs, стол может поправить, сюда
   // приходит уже готовое значение. auto:true — галочка САМА и есть
   // подтверждение «видит/слышит», второй галочки в общем списке модификаторов
   // не нужно.

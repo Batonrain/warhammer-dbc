@@ -27,6 +27,7 @@ import { litanyAutoPassesTerrain } from "../rules/dark-apostle.mjs";
 import { devourerRamming } from "../rules/terminator-talents.mjs";
 import { hardArmourOnLegs, caltropsHobbled, hobbledTerrainMod, CALTROPS_TERRAIN_KEY, CALTROPS_HOBBLED_FLAG } from "../rules/caltrops.mjs";
 import { conditionApplyFields } from "../sheets/tabs/conditions.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 const sgn = (n) => `${n >= 0 ? "+" : ""}${n}`;
 
@@ -204,8 +205,7 @@ async function _resolveDifficultTerrain(actor, ag, terrainMod, extraMod, labels,
 
   const reroll = terrainReroll(actor, ruleCtx);
   const { roll, rolls, rv, rerollNote } = await rollD100WithReroll(reroll);
-  const passed = rv <= threshold;
-  const deg    = Math.floor(Math.abs(passed ? threshold - rv : rv - threshold) / 10) + 1;
+  const { success: passed, deg } = testOutcome(rv, threshold);
 
   // Надёжная Поступь: «На 3+ Успеха Трудный Ландшафт вовсе не замедляет его».
   const unslowed = sureTreadIgnoresTerrain(actor, passed, deg);

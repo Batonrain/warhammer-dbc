@@ -8,6 +8,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { itemHasName } from "./predicates.mjs";
+import { charBonus } from "./astartes-elite-common.mjs";
 import { SKILLS_DEF } from "../constants/skills.mjs";
 
 const NS = "warhammer-dbc";
@@ -117,7 +118,6 @@ export const tentacleCount = pr => Math.max(1, Math.ceil(n(pr) / 2));
 
 const chars = map => Object.fromEntries(["ws", "bs", "s", "t", "ag", "int", "per", "wp", "fel"].map(k => [k, { base: Math.max(0, n(map[k] ?? map.rest)) }]));
 const total = (actor, k) => n(actor?.system?.characteristics?.[k]?.total);
-const bonus = (actor, k) => n(actor?.system?.characteristics?.[k]?.bonus);
 const actorData = (name, system, items) => ({ name, type: "character", img: "icons/svg/aura.svg", system: { bodyType: "other", ...system }, items });
 const melee = (name, system) => ({ name, type: "weapon", img: "icons/svg/sword.svg",
   system: { weaponClass: "melee", weaponType: "Естественное", equipped: true, stored: false, weight: 0, quantity: 1, rangeMin: 0, ...system } });
@@ -155,7 +155,7 @@ export function formulaCreature(key, caster, { pr = 0, picks = [], name = "", si
       skills: Object.fromEntries(Object.keys(SKILLS_DEF).map(k => [k, { rank: "knows" }]))
     }, [
       ...(size ? [trait(`Size (${size}) / Размер (${size})`, `Размер ${size}.`, [{ key: "system.sizeMod", value: size }], { rating: size })] : []),
-      trait("Телекинетическая Оболочка", `AP ${pr}, T.b = W.b псайкера (${bonus(caster, "wp")}); непоглощённый урон разрушает иллюзию.`, apChanges(pr))
+      trait("Телекинетическая Оболочка", `AP ${pr}, T.b = W.b псайкера (${charBonus(caster, "wp")}); непоглощённый урон разрушает иллюзию.`, apChanges(pr))
     ]),
     pack: [["Daemonic Armament", 0, Math.floor(pr / 2)]]
   };

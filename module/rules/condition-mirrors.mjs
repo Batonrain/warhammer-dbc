@@ -39,6 +39,12 @@ import { critStateActive } from "./crit-penalties.mjs";
 import { isZeroedByLoss } from "./char-loss.mjs";
 import { isCagedDaemon } from "./warpsmith.mjs";
 import { controlLabel, controlledList } from "./actor-control.mjs";
+import { RUBRICAE } from "./rubricae.mjs";
+import { shriekerMuted } from "../combat/sonic-shrieker.mjs";
+
+/** Есть ли Черта Rubricae (имя «Rubricae / Рубрикант»; без импорта predicates — тот тянет полсистемы). */
+const hasRubricaeTrait = actor => [...(actor?.items ?? [])].some(i => i?.type === "trait"
+  && String(i.name ?? "").split("/").some(h => h.trim().replace(/\s*\(.*\)$/, "") === RUBRICAE));
 
 const FLAG_SCOPE = "warhammer-dbc";
 
@@ -164,7 +170,11 @@ export const CONDITION_MIRRORS = {
     label: "Немота",
     sources: [{ kind: "fn", read: actor => isZeroedByLoss(actor?.system, "fel"), hint: () => "Общительность 0 от урона", clear: () => ({}) },
       // Крит chemical/head/3 «не может говорить» (core-14): снимается сам по сроку или ✕ в списке штрафов крита.
-      { kind: "fn", read: actor => critStateActive(actor, "mute"), hint: () => "Критический Эффект", clear: () => ({}) }]
+      { kind: "fn", read: actor => critStateActive(actor, "mute"), hint: () => "Критический Эффект", clear: () => ({}) },
+      // Черта Rubricae (Голем/Колдун Рубрики): «не может говорить» — пока Черта на акторе.
+      { kind: "fn", read: actor => hasRubricaeTrait(actor), hint: () => "Черта Рубрикант", clear: () => ({}) },
+      // Звуковой Крикун: 3 Хода после выстрела (combat/sonic-shrieker.mjs).
+      { kind: "fn", read: actor => shriekerMuted(actor), hint: () => "Звуковой Крикун", clear: () => ({}) }]
   },
   uselessArm: {
     label: "Бесполезная рука",

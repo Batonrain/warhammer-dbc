@@ -175,8 +175,13 @@ describe("Здравомыслие: суточный тест бодрствов
   });
 
   it("отрицательный/нечисловой W считается нулевым порогом", () => {
-    expect(dailyWillTestOutcome(1, -5).success).toBe(false);
-    expect(dailyWillTestOutcome(1, undefined).success).toBe(false);
+    expect(dailyWillTestOutcome(6, -5).success).toBe(false);
+    expect(dailyWillTestOutcome(6, undefined).success).toBe(false);
+  });
+
+  it("крит 01–05 — Успех, 96–100 — Провал при любом пороге (core стр. 25)", () => {
+    expect(dailyWillTestOutcome(3, -5).success).toBe(true);
+    expect(dailyWillTestOutcome(97, 120).success).toBe(false);
   });
 });
 

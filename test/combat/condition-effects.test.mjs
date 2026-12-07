@@ -128,7 +128,7 @@ describe("applyConditionWithDuration: со сроком", () => {
   it("время в счётчике-зеркале переводится в Раунды", async () => {
     const actor = makeActor();
     await applyConditionWithDuration(actor, "stunned", { value: 1, unit: "minutes" });
-    expect(actor.system.conditions.stunnedRounds).toBe(10);   // 60 сек / 6
+    expect(actor.system.conditions.stunnedRounds).toBe(12);   // 60 сек / 5 (core стр. 32)
   });
 
   it("явная СИЛА важнее зеркала — это про другое", async () => {
@@ -229,7 +229,7 @@ describe("sweepConditionDurations", () => {
 
     const { expired } = await sweepConditionDurations(actor);
     expect(expired).toEqual([]);
-    expect(actor.system.conditions.stunnedRounds).toBe(50);
+    expect(actor.system.conditions.stunnedRounds).toBe(60);
   });
 
   it("бессрочный эффект подметание не трогает", async () => {

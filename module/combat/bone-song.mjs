@@ -18,7 +18,7 @@
 //  одной записи с каждой техники (область), без приоритета какую убрать.
 // ════════════════════════════════════════════════════════════════════════
 
-import { itemHasName } from "../rules/predicates.mjs";
+import { sizeOf } from "../rules/predicates.mjs";
 import { hasAbility } from "../rules/ability-by-key.mjs";
 import { isThrottleCountAvailable, incrementThrottleCount } from "../rules/cooldown.mjs";
 import { tokensWithinRadius } from "../rules/aoe-target.mjs";
@@ -82,7 +82,7 @@ export async function applyBoneSongSingle(actor, targetActor) {
   await spendAndCount(actor);
   const felBonus = Number(actor.system?.characteristics?.fel?.bonus) || 0;
   const roll = await new Roll(`1d10+${felBonus}`).evaluate();
-  const size = Number(targetActor.system?.size) || 0;
+  const size = sizeOf(targetActor);
   const reduction = boneSongSizeReduction(actor, size);
   const { name, amount, clearedStates } = await repairOne(targetActor, roll.total, reduction, { clearAll: true });
 
@@ -106,7 +106,7 @@ export async function applyBoneSongArea(actor, casterToken) {
   const lines = [];
   for (const tokenDoc of inRange) {
     const vehicleActor = tokenDoc.actor;
-    const size = Number(vehicleActor.system?.size) || 0;
+    const size = sizeOf(vehicleActor);
     const reduction = boneSongSizeReduction(actor, size);
     const { name, amount, clearedStates } = await repairOne(vehicleActor, roll.total, reduction, { clearAll: false });
     lines.push(`${esc(name)}: +${amount} Структуры${reduction ? ` (−${reduction}, Размер ${size})` : ""}${clearedStates ? ", 1 поломка снята" : ""}`);

@@ -19,6 +19,7 @@
 import { hasItemNamed } from "./req-atom.mjs";
 import { isItemActivated } from "./item-activation.mjs";
 import { halfCorB } from "./astartes-elite-common.mjs";
+import { basePsyRating } from "./shield-gates.mjs";
 
 export const VULTURE_POOL = "vulture";
 export const VEIL_RENDER_NAME = "Veil Render";
@@ -45,19 +46,22 @@ export function riftDice(actor) {
 }
 
 const RIFT_DAEMONS = { 6: "Демонетки", 7: "Чумоносцы", 8: "Кровопускатели", 9: "Ужасы" };
+// Имя статблока в Бестиарии: findBestiaryActor (apps/demon-summon.mjs) ищет полное имя
+// или русскую половину — «Ужасы» по книге Розовые.
+const RIFT_BESTIARY = { 6: "Демонетка", 7: "Чумонос", 8: "Кровопускатель", 9: "Розовый Ужас" };
 
 /**
  * Призыв Разлома: на броске урона выпали две (и больше) шестёрки, семёрки,
  * восьмёрки или девятки. Несколько пар — по каждой своя группа.
  * @param {number[]} faces  грани d10 броска урона
- * @returns {{face:number, daemon:string}[]}
+ * @returns {{face:number, daemon:string, bestiary:string}[]}
  */
 export function riftSummons(faces) {
   const count = new Map();
   for (const f of faces ?? []) count.set(Number(f), (count.get(Number(f)) ?? 0) + 1);
   return Object.entries(RIFT_DAEMONS)
     .filter(([face]) => (count.get(Number(face)) ?? 0) >= 2)
-    .map(([face, daemon]) => ({ face: Number(face), daemon }));
+    .map(([face, daemon]) => ({ face: Number(face), daemon, bestiary: RIFT_BESTIARY[face] }));
 }
 
 /** Цель Разлома: не Daemonic. */
@@ -65,14 +69,9 @@ export function riftHits(actor) {
   return !!actor && !hasItemNamed(actor, "Daemonic", ["trait"]);
 }
 
-/** Психорейтинг актора (0 — не псайкер). */
-export function psyRatingOf(actor) {
-  return Math.max(0, Number(actor?.system?.psyker?.rating) || 0);
-}
-
 /** Модификатор Варп-Следа: −30, +5×PR цели-псайкера. */
 export function warpTrailMod(target) {
-  return -30 + 5 * psyRatingOf(target);
+  return -30 + 5 * basePsyRating(target);
 }
 
 /**

@@ -33,9 +33,7 @@ import {
   slaughterLegacyGrant, viciousLegacyGrant,
   legacyInstinctiveInitiativeBonus, legacyForewarnedInitiativeBonus,
   legacyBloodPsychicRules, legacyInstinctiveDisarmRules, legacyDistractingCharSwapRules,
-  guardianLegacyMeleeActive, guardianLegacyBalanceFloor,
-  unassailableLegacyDodgeAdvantage,
-  unbreakableLegacyActive, unbreakableLegacyBalanceFloor,
+  legacyBalanceFloor, legacyDefenceRerollRules,
   clearLegacyPunisherStacks
 } from "../../module/rules/legacy-weapon.mjs";
 import { PREDICATES } from "../../module/rules/predicates.mjs";
@@ -987,94 +985,45 @@ describe("legacyDistractingCharSwapRules — Отвлекающее/skilled 3-4,
   });
 });
 
-describe("guardianLegacyMeleeActive / guardianLegacyBalanceFloor — Защитник/vigilant 8-8, рукопашная (стр. 428)", () => {
-  it("рукопашное оружие с Мутацией — активно", () => {
-    const w = weapon({ cls: "melee", legacy: { mutations: [{ name: "Защитник" }] } });
-    expect(guardianLegacyMeleeActive(w)).toBe(true);
+describe("legacyBalanceFloor — Защитник (рукопашное) и Неприступное (стр. 428): Баланс не ниже 0", () => {
+  const w = (cls, name) => weapon({ cls, legacy: { mutations: [{ name }] } });
+  it("Защитник рукопашный и Неприступное — отрицательный Баланс становится 0, положительный не трогается", () => {
+    expect(legacyBalanceFloor(w("melee", "Защитник"), -3)).toBe(0);
+    expect(legacyBalanceFloor(w("melee", "Неприступное"), -2)).toBe(0);
+    expect(legacyBalanceFloor(w("melee", "Защитник"), 2)).toBe(2);
   });
-
-  it("стрелковое оружие с той же Мутацией — не активно (другая ветка книги)", () => {
-    const w = weapon({ cls: "basic", legacy: { mutations: [{ name: "Защитник" }] } });
-    expect(guardianLegacyMeleeActive(w)).toBe(false);
-  });
-
-  it("активно и Баланс отрицательный — поднимается до 0", () => {
-    const w = weapon({ cls: "melee", legacy: { mutations: [{ name: "Защитник" }] } });
-    expect(guardianLegacyBalanceFloor(w, -3)).toBe(0);
-  });
-
-  it("активно и Баланс уже неотрицательный — не трогает", () => {
-    const w = weapon({ cls: "melee", legacy: { mutations: [{ name: "Защитник" }] } });
-    expect(guardianLegacyBalanceFloor(w, 2)).toBe(2);
-  });
-
-  it("не активно — Баланс проходит как есть, даже отрицательный", () => {
-    const w = weapon({ cls: "basic", legacy: { mutations: [{ name: "Защитник" }] } });
-    expect(guardianLegacyBalanceFloor(w, -3)).toBe(-3);
+  it("Защитник стрелковый (другая ветка книги) и чужая Мутация — Баланс как есть", () => {
+    expect(legacyBalanceFloor(w("basic", "Защитник"), -3)).toBe(-3);
+    expect(legacyBalanceFloor(w("melee", "Единство"), -2)).toBe(-2);
+    expect(legacyBalanceFloor(null, -1)).toBe(-1);
   });
 });
 
-describe("unassailableLegacyDodgeAdvantage — Неприкасаемый/vigilant 5-6 (стр. 428)", () => {
-  const unassailableWeapon = ({ cls = "melee", equipped = true } = {}) => {
-    const w = weapon({ cls, legacy: { active: true, mutations: [{ name: "Неприкасаемый" }] } });
+describe("legacyDefenceRerollRules — перебросы Избегания от Мутаций Наследия (стр. 428)", () => {
+  const armed = (name, { cls = "melee", equipped = true } = {}) => {
+    const w = weapon({ cls, legacy: { active: true, mutations: [{ name }] } });
     w.system.equipped = equipped;
     return w;
   };
-
-  it("рукопашное, Защитная Стойка — переброс Избегания доступен", () => {
-    const actor = { items: [unassailableWeapon()], system: { meleeStance: "defensive" } };
-    expect(unassailableLegacyDodgeAdvantage(actor, false)).toBe(true);
+  const ids = (actor, inCover) => legacyDefenceRerollRules(actor, inCover).map(r => r.id);
+  it("Неприкасаемый: рукопашное — только в Защитной Стойке; стрелковое — только в Укрытии", () => {
+    expect(ids({ items: [armed("Неприкасаемый")], system: { meleeStance: "defensive" } })).toEqual(["legacyUnassailable.reroll"]);
+    expect(ids({ items: [armed("Неприкасаемый")], system: { meleeStance: "standard" } }, () => true)).toEqual([]);
+    expect(ids({ items: [armed("Неприкасаемый", { cls: "thrown" })], system: { meleeStance: "defensive" } })).toEqual(["legacyUnassailable.reroll"]);
+    expect(ids({ items: [armed("Неприкасаемый", { cls: "basic" })], system: {} }, () => true)).toEqual(["legacyUnassailable.reroll"]);
+    expect(ids({ items: [armed("Неприкасаемый", { cls: "basic" })], system: {} }, () => false)).toEqual([]);
+    expect(ids({ items: [armed("Неприкасаемый", { equipped: false })], system: { meleeStance: "defensive" } })).toEqual([]);
   });
-
-  it("рукопашное, не Защитная Стойка — недоступен, даже если inCover=true", () => {
-    const actor = { items: [unassailableWeapon()], system: { meleeStance: "standard" } };
-    expect(unassailableLegacyDodgeAdvantage(actor, true)).toBe(false);
+  it("Неприкасаемый без ограничения; Неприступное и Защитник — раз в Раунд", () => {
+    const rule = (name, extra = {}) => legacyDefenceRerollRules({ items: [armed(name, extra)], system: { meleeStance: "defensive" } })[0].effects[0];
+    expect(rule("Неприкасаемый").limit).toBeUndefined();
+    expect(rule("Неприступное").limit).toBe("once:round:legacyUnbreakable.reroll");
+    expect(rule("Неприступное").target).toBe("evasion");
+    expect(rule("Защитник").limit).toBe("once:round:legacyGuardian.parryReroll");
+    expect(rule("Защитник").target).toBe("skill:parry");
   });
-
-  it("метательное — та же (рукопашная) ветка условия, что и melee", () => {
-    const actor = { items: [unassailableWeapon({ cls: "thrown" })], system: { meleeStance: "defensive" } };
-    expect(unassailableLegacyDodgeAdvantage(actor, false)).toBe(true);
-  });
-
-  it("стрелковое, в Укрытии — переброс доступен", () => {
-    const actor = { items: [unassailableWeapon({ cls: "basic" })], system: {} };
-    expect(unassailableLegacyDodgeAdvantage(actor, true)).toBe(true);
-  });
-
-  it("стрелковое, не в Укрытии — недоступен", () => {
-    const actor = { items: [unassailableWeapon({ cls: "basic" })], system: {} };
-    expect(unassailableLegacyDodgeAdvantage(actor, false)).toBe(false);
-  });
-
-  it("не экипировано — недоступен", () => {
-    const actor = { items: [unassailableWeapon({ equipped: false })], system: { meleeStance: "defensive" } };
-    expect(unassailableLegacyDodgeAdvantage(actor, false)).toBe(false);
-  });
-
-  it("нет такой Мутации — недоступен", () => {
-    expect(unassailableLegacyDodgeAdvantage({ items: [], system: {} }, true)).toBe(false);
-  });
-});
-
-describe("unbreakableLegacyActive / unbreakableLegacyBalanceFloor — Неприступное/versatile 5-6 (стр. 428)", () => {
-  it("есть Мутация — активно (не важно, экипировано ли — переброс завязан на само оружие)", () => {
-    const w = weapon({ legacy: { mutations: [{ name: "Неприступное" }] } });
-    expect(unbreakableLegacyActive(w)).toBe(true);
-  });
-
-  it("нет Мутации — не активно", () => {
-    const w = weapon({ legacy: { mutations: [{ name: "Единство" }] } });
-    expect(unbreakableLegacyActive(w)).toBe(false);
-  });
-
-  it("активно и Баланс отрицательный — поднимается до 0", () => {
-    const w = weapon({ legacy: { mutations: [{ name: "Неприступное" }] } });
-    expect(unbreakableLegacyBalanceFloor(w, -2)).toBe(0);
-  });
-
-  it("не активно — Баланс проходит как есть", () => {
-    const w = weapon({ legacy: { mutations: [{ name: "Единство" }] } });
-    expect(unbreakableLegacyBalanceFloor(w, -2)).toBe(-2);
+  it("Защитник стрелковый переброса Парирования не даёт", () => {
+    expect(ids({ items: [armed("Защитник", { cls: "basic" })], system: {} })).toEqual([]);
   });
 });
 

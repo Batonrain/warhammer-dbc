@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { captured, resetCaptured, fakeHtml } from "../support/foundry-stub.mjs";
 import { splitTopLevel } from "../../module/helpers/utils.mjs";
 import { grantCreationSkills, grantCultureSkills, grantCreationGear,
-         resolveCreation, creationCharSum, rollCharSet, applyCreation,
-         rollFormulaAdvantage, showCreationWizard } from "../../module/apps/creation.mjs";
+         resolveCreation, creationCharSum, applyCreation,
+         rollFormulaAdvantage } from "../../module/apps/creation.mjs";
 import * as racesModule from "../../module/apps/races.mjs";
 import * as raceLibraryModule from "../../module/apps/race-library.mjs";
 
@@ -242,21 +242,6 @@ describe("база характеристик до броска", () => {
   });
 });
 
-describe("набор бросков «Генерации»", () => {
-  it("девять значений по убыванию, сумма сходится", () => {
-    const set = rollCharSet(0);
-    expect(set.vals).toHaveLength(9);
-    expect([...set.vals].sort((x, y) => y - x)).toEqual(set.vals);
-    expect(set.sum).toBe(set.vals.reduce((s, v) => s + v, 0));
-    expect(Math.min(...set.vals)).toBeGreaterThanOrEqual(2);
-    expect(Math.max(...set.vals)).toBeLessThanOrEqual(20);
-  });
-
-  it("бонусные броски расы отбрасывают младшие, а не добавляют характеристики", () => {
-    expect(rollCharSet(3).vals).toHaveLength(9);
-  });
-});
-
 describe("применение создания", () => {
   it("характеристики пишутся только в пустые поля, вместе с раскидкой", async () => {
     const a = actor({ characteristics: { ws: { base: 0 }, bs: { base: 40 } } });
@@ -400,19 +385,5 @@ describe("Прошлое Иннари/Арлекина выдаётся тем �
     const a = actor();
     await settle(applyCreation(a, { raceKey: "ynnari" }, sheetDeps()));
     expect(applyRaceSpy.mock.calls.some(call => call[2]?.tag === "racePast")).toBe(false);
-  });
-});
-
-describe("окно мастера", () => {
-  it("кнопка «Создать» применяет выбор из формы", async () => {
-    const a = actor();
-    showCreationWizard(a, sheetDeps());
-    expect(captured.dialog.title).toBe("Мастер создания персонажа");
-    const form = fakeHtml({ "#wiz-race": "human", "#wiz-subrace": "",
-                            "#wiz-align": "renegade", "#wiz-arch": "pirate" });
-    await settle(captured.dialog.buttons.apply.callback(form));
-    expect(a.system.race).toBe("human");
-    expect(a.system.archetype).toBe("pirate");
-    expect(a.system.alignment).toBe("renegade");
   });
 });

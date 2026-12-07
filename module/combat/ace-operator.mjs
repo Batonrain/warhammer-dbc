@@ -12,6 +12,7 @@ import { runCardOnce } from "./card-once.mjs";
 import { actorHasInfamyPoint, actorInfamyPath, spendFromInfamyPool } from "../apps/infamy-points.mjs";
 import { hasItemNamed } from "../rules/req-atom.mjs";
 import { resolveOpposed } from "../rules/test-kind.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 /** Одно Очко Бесчестия общей точкой пула (временный запас первым, Пустота Парии запрещает). */
 async function spendInfamyPoint(actor, what) {
@@ -32,9 +33,8 @@ export function aceOperatorLeft(failures, agilityBonus) {
 
 /** Сторона теста вождения по броску и Порогу: {success, deg}. */
 export function driveSide(rv, threshold) {
-  const r = Number(rv) || 0, t = Number(threshold) || 0;
-  const success = r <= t;
-  return { success, deg: Math.floor(Math.abs(t - r) / 10) + 1, threshold: t };
+  const t = Number(threshold) || 0;
+  return { ...testOutcome(Number(rv) || 0, t), threshold: t };
 }
 
 /** Сторона после Аса Оператора: Провалов меньше на A.b; ноль — Успех на 1 Успех. */

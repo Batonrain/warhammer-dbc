@@ -374,3 +374,51 @@ describe("Манёвр Уклонения (Jink)", () => {
     expect(jinkApplies({ items: [] }, { point: true })).toBe(false);
   });
 });
+
+// Аудит ponytail п.1 (05.12): Мутации Наследия подключены к Избеганию — источник
+// «legacyDefence» регистрирует combat/defense.mjs, Маятник ложится в порог и гаснет.
+describe("Оружие Наследия на защите (стр. 427–428)", () => {
+  const legacy = (name, { cls = "melee", balance = 0 } = {}) => ({
+    id: `w-${name}`, type: "weapon", name: `Клинок (${name})`,
+    system: { weaponClass: cls, equipped: true, balance, legacy: { active: true, mutations: [{ name }] } }
+  });
+  it("Неприступное: на провале Уклонения — кнопка переброса", async () => {
+    captured.dice = [95];
+    await _performDodge(defender([legacy("Неприступное")]), { extraMod: 0 });
+    expect(card()).toContain("Перебросить Уклонение: Неприступное (Наследие)");
+  });
+  it("Неприкасаемый в Защитной Стойке — кнопка; в обычной — нет", async () => {
+    const a = defender([legacy("Неприкасаемый")]);
+    a.system.meleeStance = "defensive";
+    captured.dice = [99];
+    await _performDodge(a, { extraMod: 0 });
+    expect(card()).toContain("Неприкасаемый (Наследие)");
+    a.system.meleeStance = "standard";
+    captured.dice = [99];
+    await _performDodge(a, { extraMod: 0 });
+    expect(card()).not.toContain("Неприкасаемый (Наследие)");
+  });
+  it("Маятник: бонус последней атаки — в порог Уклонения один раз, флаг гаснет; переброс берёт его из carry", async () => {
+    const a = defender();
+    await a.setFlag("warhammer-dbc", "legacyPendulumBonus", { weaponId: "w", bonus: 20 });
+    a.unsetFlag = async (_s, k) => { await a.setFlag(_s, k, undefined); };
+    captured.dice = [95];
+    await _performDodge(a, { extraMod: 0 });
+    expect(card()).toContain("Маятник (Наследие) +20");
+    expect(a.getFlag("warhammer-dbc", "legacyPendulumBonus")).toBeUndefined();
+    expect(last().flags["warhammer-dbc"].defenceTest.carry.pendulum).toBe(20);
+    captured.dice = [95];
+    await _performDodge(a, { extraMod: 0 });
+    expect(card()).not.toContain("Маятник");
+  });
+});
+
+import { parryProfile } from "../../module/combat/defense.mjs";
+describe("Защитник (рукопашное) и Неприступное: Баланс при Парировании не ниже 0", () => {
+  const blade = (name, balance) => ({ id: "w1", type: "weapon", name: "Клинок",
+    system: { weaponClass: "melee", equipped: true, balance, legacy: { active: true, mutations: name ? [{ name }] : [] } } });
+  it("Баланс −2 у Защитника считается 0; у обычного оружия остаётся −2", () => {
+    expect(parryProfile(defender([blade("Защитник", -2)])).balance).toBe(0);
+    expect(parryProfile(defender([blade("", -2)])).balance).toBe(-2);
+  });
+});

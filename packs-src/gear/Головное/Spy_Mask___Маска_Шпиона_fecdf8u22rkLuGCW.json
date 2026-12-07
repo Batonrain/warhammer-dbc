@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Археотеховая маска Ассасинов Виндикар. Включает Best.Q ребризер и ретинальный дисплей.",
-    "notes": "Не смоделировано: переключение между режимами восприятия — доступ к возможности, не бонус к тесту.",
+    "notes": "Считает игра: пока маска надета — Черта Dark Sight (снимается вместе с маской); ретинальный дисплей. За столом: тепловидение и ауспекс 50 м, расчёт сверхдальнего выстрела, прямое подключение через порты (Unnatural Senses при I.b 7+), контейнеры с пастой и водой.",
     "quantity": 1,
     "weight": 0.5,
     "availability": 4,
@@ -141,6 +141,17 @@
               "auraImmuneTraits": "",
               "scriptThrottleUnit": "",
               "scriptThrottleMax": 0
+            },
+            {
+              "id": "b05SpyMaskDark1",
+              "group": null,
+              "label": "Маска Шпиона: ночное зрение — Dark Sight, пока надета",
+              "kind": "trait",
+              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.MlSi5w3BAFj20nYV",
+              "sourceName": "Dark Sight / Ночное Зрение",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+              "rating": "",
+              "sourceHasRating": false
             }
           ]
         }

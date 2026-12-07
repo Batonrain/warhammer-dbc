@@ -221,6 +221,7 @@ import { butcherStatus } from "./beastman-subrace.mjs";
 import { baseIsCharge, baseIsFullAttack, baseIsMountedAttack } from "../rules/melee-base.mjs";
 import { techZoneWeaponShift, shiftedJamAt, isQuellable } from "../rules/tech-zone-weapons.mjs";
 import { logisPenalty } from "../rules/logis-phase2.mjs";
+import { brotherhoodArmSb } from "../rules/brotherhood-arms.mjs";
 
 /**
  * Экстремальный урон (стр. 166-170): куб урона выбросил Х+ — порог берётся из
@@ -1854,7 +1855,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   const braceTb = braceOn ? (Number(meleeTypeTargetActor?.system?.characteristics?.t?.bonus) || 0) : 0;
   // Силовая Сбруя (rules/power-harness.mjs): Unnatural S (4) только в силе рук — рукопашный урон оружием и бросок метательного.
   const harnessSb = armStrengthBonusFor(actor, item, { isMelee, thrown: sys.weaponClass === "thrown" });
-  const sb      = Math.max((chars.s?.bonus ?? 0) + harnessSb, braceTb);
+  // Дар «Братство» (rules/brotherhood-arms.mjs): удар рукой демона — S.b демона, Сбруя хоста не в счёт.
+  const demonArmSb = (isMelee && opts.brotherhoodArm) ? brotherhoodArmSb(actor) : null;
+  const sb      = Math.max(demonArmSb ?? ((chars.s?.bonus ?? 0) + harnessSb), braceTb);
 
   // Бонус Силы в рукопашной: Могучее ×2, Сдержанное = 0, Обратный хват ½
   const sbHalf = !!opts.gripSbHalf;
@@ -2063,6 +2066,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // цели в минус — решает damage.mjs при применении (там известны Раны цели).
   // Калечащий Удар — то же для рукопашной атаки (оба Таланта самоограничены по isMelee).
   // Разрубить (combat/cleave.mjs): дополнительная атака Таланта новых не порождает — метка едет на кнопку урона.
+  // Дальняя цель спрашивается до броска, в окне атаки (sheets/attack/dialog.mjs, cleaveFarWarning).
   wp.cleaveChild = !!opts.techniqueOpts?.cleave;
   // Один Из Нас Падёт: метка на кнопки урона — карточка урона сама засчитает «1 Усталости», если цель выведена из строя.
   wp.oneWillGoDown = owgdOn;
@@ -2957,6 +2961,8 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
       pool: evasionPool,
       swarm: etherealSwarm,
       unseen, unseenDetected, unseenPenalty,
+      // Засада для Всадника-Защитника: галочка «Цель Врасплох» (rules/mount.mjs::hitTarget).
+      ambush: targetSurprised,
       sixthSenseBypassAvailable, musicOfBattleBypassAvailable,
       // Выжигание Души: Психосиловое оружие в руках псайкера при попадании.
       soulBurnActorId: (hit && wp.forcePR && isPsyker) ? actor.id : null,
@@ -3091,6 +3097,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
         // спец-боеприпасов, чей эффект зависит от собственной идентичности
         // (Гиперрост), не только от ключа свойства Toxic.
         targetEffects: buildTargetEffectButtons(effectProps, { hit, ammoName: loadedAmmo?.name || "",
+          // Без урона (Газовая Бомба, стр. 188; та же граница, что attack-card.mjs::noDamageZoneSection) пробивать
+          // нечем — газ «автоматически пробивает негерметичную броню».
+          gas: hits.length ? "" : "breath",
           daemonBypass: bypassesDaemonic({ weapon: item, attacker: actor, sanctified: !!wp.sanctified, warpSoak: !!wp.warpSoak, target: defenderActor }),
           damageType: effDmgType, hitLocation: hits[0]?.loc || "",
           poisoner: !!aimTarget?.value && hasTalentCapability(actor, POISONER_CAP),

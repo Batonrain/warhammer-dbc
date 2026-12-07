@@ -36,6 +36,25 @@ describe("_resolveClimb: Усталость в пороге (Athletics — S)", 
     expect(html).toContain("Athletics−10 <b>20</b>");
     expect(html).toContain("Acrobatics <b>20</b>");
   });
+
+  // Аудит 17/19: оба Предела — через testOutcome, крит 01–05 / 96–100 (core стр. 25).
+  it("отвесный склон: 03 — Успех и при отрицательных Пределах, 97 — Провал при Пределах выше 100", async () => {
+    captured.nextRoll = 3;
+    await _resolveClimb(makeActor(), "sheer", 5, -10, 0, 8);
+    expect(captured.chat.at(-1).content).toContain("Успех — 1 ");
+    captured.nextRoll = 97;
+    await _resolveClimb(makeActor(), "sheer", 150, 140, 0, 8);
+    expect(captured.chat.at(-1).content).toContain("Провал — 1 ");
+  });
+
+  it("отвесный склон: степень Успеха — по худшему Пределу, Провала — по глубочайшему", async () => {
+    captured.nextRoll = 20;
+    await _resolveClimb(makeActor(), "sheer", 80, 45, 0, 8); // Ath−10 = 70 (6 ст.), Acro 45 (3 ст.)
+    expect(captured.chat.at(-1).content).toContain("Успех — 3 ");
+    captured.nextRoll = 60;
+    await _resolveClimb(makeActor(), "sheer", 80, 25, 0, 8); // Ath−10 = 70 — Успех, Acro 25 — провал на 4
+    expect(captured.chat.at(-1).content).toContain("Провал — 4 ");
+  });
 });
 
 describe("_resolveJump: Усталость в пороге (Acrobatics — Ag)", () => {

@@ -264,12 +264,12 @@ describe("startDestabilize — Рыцарь Бога запускает срок
     }]));
     globalThis.canvas.scene = stubScene();
     globalThis.game.time = { worldTime: 1000 };
-    captured.nextRoll = 5; // 1d10 = 5 → 5 + 2×4 − 2 = 11 Раундов (Завеса 0 → 6с/ед.)
+    captured.nextRoll = 5; // 1d10 = 5 → 5 + 2×4 − 2 = 11 Раундов (Завеса 0 → 5с/ед., core стр. 32)
 
     await spawnDemonOnScene("Джаггернаут", "Actor.champion-1", { asMinion: true, startDestabilize: true });
 
     expect(createdActors[0]._flags["warhammer-dbc.destabilize"])
-      .toEqual({ deadlineAt: 1000 + 11 * 6, combatId: null, deadlineRound: null });
+      .toEqual({ deadlineAt: 1000 + 11 * 5, combatId: null, deadlineRound: null });
   });
 
   it("Вселение в труп (\"vessel\") — срок в Днях, не в Раундах (стр. 394, справка core-9)", async () => {
@@ -283,6 +283,19 @@ describe("startDestabilize — Рыцарь Бога запускает срок
     await spawnDemonOnScene("Джаггернаут", "Actor.champion-1", { startDestabilize: "vessel" });
     expect(createdActors[0]._flags["warhammer-dbc.destabilize"])
       .toEqual({ deadlineAt: 1000 + 9 * 86400, combatId: null, deadlineRound: null });
+  });
+
+  it("Клеть Нерождённых (\"cage\") — ровно 1d5+3 Ходов, без W.b/Inf.b и Завесы (core стр. 251)", async () => {
+    globalThis.game.packs.set("warhammer-dbc.bestiary", bestiaryPack([{
+      _id: "d1", name: "Джаггернаут",
+      system: { characteristics: { wp: { bonus: 4 }, inf: { bonus: 2 } } }
+    }]));
+    globalThis.canvas.scene = stubScene();
+    globalThis.game.time = { worldTime: 1000 };
+    captured.nextRoll = 6; // 1d5+3 = 6 Ходов, 5 с каждый
+    await spawnDemonOnScene("Джаггернаут", "Actor.champion-1", { startDestabilize: "cage", hostile: true });
+    expect(createdActors[0]._flags["warhammer-dbc.destabilize"])
+      .toEqual({ deadlineAt: 1000 + 6 * 5, combatId: null, deadlineRound: null });
   });
 
   it("без startDestabilize (по умолчанию, Оруженосец) — флаг destabilize не ставится", async () => {
@@ -309,7 +322,7 @@ describe("startDestabilize — Рыцарь Бога запускает срок
     await spawnDemonOnScene("Джаггернаут", "Actor.champion-1", { startDestabilize: true });
 
     expect(createdActors[0]._flags["warhammer-dbc.destabilize"])
-      .toEqual({ deadlineAt: 2 * 6, combatId: null, deadlineRound: null });
+      .toEqual({ deadlineAt: 2 * 5, combatId: null, deadlineRound: null });
   });
 
   it("defaultSpawnDemonFn доносит startDestabilize и до прямого вызова, и до сокет-релея", async () => {
@@ -390,7 +403,7 @@ describe("startDestabilize — аура Раны в Реальности ист�
     captured.nextRoll = 5;
     wire(ritualist(true), source(2));
     await spawnDemonOnScene("Джаггернаут", "Actor.rit-1", { startDestabilize: true });
-    expect(deadline().deadlineAt).toBe(1000 + 11 * 6);
+    expect(deadline().deadlineAt).toBe(1000 + 11 * 5);
   });
 
   it("призывающий вне ауры — срок прежний; в Раундах срок по бою тоже без ауры", async () => {
@@ -400,7 +413,7 @@ describe("startDestabilize — аура Раны в Реальности ист�
     captured.nextRoll = 5;
     wire(ritualist(false), source(3));
     await spawnDemonOnScene("Джаггернаут", "Actor.rit-1", { startDestabilize: true });
-    expect(deadline().deadlineAt).toBe(1000 + 11 * 6);
+    expect(deadline().deadlineAt).toBe(1000 + 11 * 5);
   });
 
   it("ступень Раундов в бою держит и боевой срок; с аурой ступень уже Минуты — боевого срока нет", async () => {
@@ -454,7 +467,7 @@ describe("маршрутизация вызова (defaultSpawnDemonFn)", () => 
 
     expect(emitted).toEqual([{
       channel: "system.warhammer-dbc",
-      data: { action: "summonDemon", userId: "user-1", name: "Кровожад", ritualistUuid: "Actor.rit-1", asMinion: false, veilThinner: false, startDestabilize: false, budget: "", successes: 1, demonUuid: "", hostile: false, immuneSuccesses: 0 }
+      data: { action: "summonDemon", name: "Кровожад", ritualistUuid: "Actor.rit-1", asMinion: false, veilThinner: false, startDestabilize: false, budget: "", successes: 1, demonUuid: "", hostile: false, immuneSuccesses: 0 }
     }]);
   });
 

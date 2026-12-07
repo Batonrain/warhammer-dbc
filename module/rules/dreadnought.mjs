@@ -20,6 +20,7 @@
 //  выдача возможности — в module/rules/sources.mjs, там нужна живая игра.
 // ════════════════════════════════════════════════════════════════════════════
 
+import { testOutcome } from "./roll-outcome.mjs";
 /** Имя возможности, которую получает назначенный пилот. */
 export const DREADNOUGHT_PILOT_FLAG = "pilot.dreadnought";
 
@@ -212,8 +213,7 @@ export function sanityRecoveryTalentsOf(items) {
 export function dailyWillTestOutcome(roll, wpTotal) {
   const eff = Math.max(0, Number(wpTotal) || 0);
   const rv = Number(roll) || 0;
-  const success = rv <= eff;
-  const degrees = Math.floor(Math.abs(success ? eff - rv : rv - eff) / 10) + 1;
+  const { success, deg: degrees } = testOutcome(rv, eff);
   return { success, degrees, sanityLoss: success ? 0 : degrees };
 }
 

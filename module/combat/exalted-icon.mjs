@@ -91,12 +91,14 @@ export async function nurgleIconTurnStart(actor) {
   const t = await rollConditionCharTest(actor, "t", 0);
   const cur = Number(actor.system?.wounds?.value) || 0;
   const cap = nurgleIconHealCap(actor);
-  if (t.success) await actor.update({ "system.wounds.value": Math.min(cap, cur + 1) });
+  const { healActor } = await import("./heal-target.mjs");
+  const r = t.success && cur < cap ? await healActor(actor, 1, { supernatural: true }) : { applied: 0, pariahNote: "" };
+  const after = Number(actor.system?.wounds?.value) || 0;   // Рана могла уйти в Отрицательные, а не в value
   const { postTestCard, rollStatLine, outcomeHtml } = await import("../helpers/test-card.mjs");
   await postTestCard(actor, {
     icon: "🪰 ", title: `Возвышенная Икона (Нургл) — ${esc(actor.name)}`,
     threshold: rollStatLine({ label: "T+0", base: t.base, parts: t.parts, threshold: t.eff, rv: t.rv }),
-    outcome: t.success ? outcomeHtml(true, `Успех — +1 Рана (${cur} → ${Math.min(cap, cur + 1)}, не выше ${cap})`) : outcomeHtml(false, "Провал — Раны не восстановлены")
+    outcome: t.success ? outcomeHtml(true, `Успех — +${r.applied} Рана (${cur} → ${after}, не выше ${cap})${r.pariahNote ? ` ${esc(r.pariahNote)}` : ""}`) : outcomeHtml(false, "Провал — Раны не восстановлены")
   }, { rolls: t.roll ? [t.roll] : [] });
 }
 

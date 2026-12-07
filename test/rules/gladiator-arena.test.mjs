@@ -11,7 +11,7 @@ const NS = "warhammer-dbc";
 const w = (system, flags = {}) => ({ type: "weapon", name: "оружие", system: { equipped: true, ...system }, flags: { [NS]: flags } });
 const glad = (items = [], momentum = 2) => ({
   items: [...items],
-  system: { characteristics: { ag: { total: 47 } }, momentum: { value: momentum } },
+  system: { characteristics: { ag: { total: 47, bonus: 4 } }, momentum: { value: momentum } },
   flags: { [NS]: { momentum } }
 });
 const talent = n => ({ type: "talent", name: n });
@@ -69,5 +69,7 @@ describe("Кровавое Представление и Ретиарий", () =
   });
   it("цепь — A.b×2 м", () => {
     expect(retiariusChainLength(glad())).toBe(8);
+    // Аудит 16: A.b — готовый бонус (Сверхъестественная Ловкость входит), не ⌊A/10⌋.
+    expect(retiariusChainLength({ system: { characteristics: { ag: { total: 47, bonus: 6 } } } })).toBe(12);
   });
 });

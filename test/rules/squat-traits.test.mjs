@@ -267,11 +267,11 @@ describe("Надёжная Поступь: метка «не замедляет 
     expect(sureTreadUnslowedActive(stamp, { ...combat, round: 3 }, 0)).toBe(false);
     expect(sureTreadUnslowedActive(stamp, { ...combat, id: "C2" }, 0)).toBe(false);
   });
-  it("вне боя — 6 секунд игрового времени", () => {
+  it("вне боя — 5 секунд игрового времени", () => {
     const stamp = sureTreadTurnStamp(null, 100);
     expect(sureTreadUnslowedActive(stamp, null, 100)).toBe(true);
-    expect(sureTreadUnslowedActive(stamp, null, 105)).toBe(true);
-    expect(sureTreadUnslowedActive(stamp, null, 106)).toBe(false);
+    expect(sureTreadUnslowedActive(stamp, null, 104)).toBe(true);
+    expect(sureTreadUnslowedActive(stamp, null, 105)).toBe(false);
   });
   it("без метки — зона замедляет как обычно", () => {
     expect(sureTreadUnslowedActive(undefined, combat, 0)).toBe(false);

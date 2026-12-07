@@ -76,6 +76,9 @@ export async function linkPsyberToMaster(psyber) {
   // Один псайбер — один хозяин: прежних хозяев этого псайбера отвязываем.
   for (const m of current) if (m !== master) await clearPsychicVessel(m);
   await setPsychicVessel(master, psyber, { label: psyber.name });
+  // «Видит его глазами»: игрокам хозяина — право Наблюдателя на псайбера (зрение токена ведёт Foundry).
+  const { writeViaGM } = await import("../combat/gm-relay.mjs");
+  await writeViaGM(psyber, { kind: "observerGrant" }, master);
   ui.notifications.info(`Псайбер: ${psyber.name} связан с хозяином ${master.name}.`);
 }
 

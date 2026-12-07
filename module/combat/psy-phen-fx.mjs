@@ -27,6 +27,7 @@ import { critPillsHtml, applyCritEffectPill } from "./crit-effect-parser.mjs";
 import { charDamageButtonHtml } from "./char-damage-button.mjs";
 import { cappedCorruptionGain } from "../rules/ritual-consequences.mjs";
 import { corruptionSaturated } from "../rules/corruption-thresholds.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 const NS = "warhammer-dbc";
 export const NO_MANIFEST_FLAG = "noManifestUntil";
@@ -173,7 +174,7 @@ export async function runPhenFx(fx, psyker, selected = []) {
       const bpr = Number(psyker.system?.psyker?.rating) || 0;
       const threshold = wTotal + (Number(fx.mod) || 0) + (Number(fx.perBpr) || 0) * bpr;
       const r = await new Roll("1d100").evaluate();
-      const ok = r.total <= threshold;
+      const ok = testOutcome(r.total, threshold).success;
       await card(psyker, fx.label, `W${fx.mod}+${fx.perBpr}×бPR: порог <b>${threshold}</b>, бросок <b>${r.total}</b> — ${ok
         ? `<span class="roll-success">Успех</span>: агония разрывает Вуаль — Прорыв «Великое Пришествие».`
         : `<span class="roll-failure">Провал</span>: псайкер обращается в прах.`}`);

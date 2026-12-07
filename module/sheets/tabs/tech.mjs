@@ -19,6 +19,8 @@ import { fatigueChangeFields, announceFatigueChange } from "./conditions.mjs";
 import { DAMAGE_TYPES } from "../../constants/items.mjs";
 import { rollIcon } from "../../constants/roll-icons.mjs";
 import { techIcon } from "../../constants/tech-icons.mjs";
+import { implantMech } from "../../constants/implant-mechanics.mjs";
+import { spendCapabilityCost } from "../../combat/capability-cost.mjs";
 import { checkIron, ironAdjustedInt } from "../../rules/tech-iron.mjs";
 import { _degWord, resolveCharFormula, esc } from "../../helpers/utils.mjs";
 import { syncItemEffectsDisabled } from "../../apps/effects.mjs";
@@ -542,8 +544,9 @@ export async function activateTechMiracle(actor, item, { logisTargetUuid = "" } 
   const fieldFail = fieldFailsTechPower(actor, fieldTarget);
   // Провал — и при пороге ≥ 100, где «100 ≤ порога» иначе прошло бы Успехом.
   let rv      = fieldFail ? 100 : (autoTest ? null : roll.total);
-  let success = !fieldFail && (autoTest || rv <= eff);
-  let deg     = autoTest ? 1 : Math.floor(Math.abs(rv - eff) / 10) + 1;
+  const out   = autoTest ? null : testOutcome(rv, eff);
+  let success = !fieldFail && (autoTest || out.success);
+  let deg     = autoTest ? 1 : out.deg;
 
   // Омнимнезис: «потратить 1 ⚙, чтобы перебросить тест I на активацию Техночуда».
   // Спрашиваем только после провала (по успеху переброс обычно не нужен) и если
@@ -564,8 +567,7 @@ export async function activateTechMiracle(actor, item, { logisTargetUuid = "" } 
       cogCost += COGNITION_REROLL_COST;
       omnimnesisLine = `Омнимнезис: −${COGNITION_REROLL_COST} ⚙, переброс ${rv} → ${roll2.total}`;
       rv = roll2.total;
-      success = rv <= eff;
-      deg = Math.floor(Math.abs(rv - eff) / 10) + 1;
+      ({ success, deg } = testOutcome(rv, eff));
     }
   }
   // Вольтаическое Слияние (Электрожрец): переброс активации Люминен за 1 аблативную Рану щита.
@@ -575,8 +577,7 @@ export async function activateTechMiracle(actor, item, { logisTargetUuid = "" } 
     allRolls.push(roll3);
     confluenceLine = `Вольтаическое Слияние: −1 аблативная Рана, переброс ${rv} → ${roll3.total}`;
     rv = roll3.total;
-    success = rv <= eff;
-    deg = Math.floor(Math.abs(rv - eff) / 10) + 1;
+    ({ success, deg } = testOutcome(rv, eff));
   }
 
   // Трата ресурсов: Когниция ⚙ — всегда (до теста), Энергия ⚡ — только при Успехе.
@@ -711,7 +712,7 @@ export async function activateTechMiracle(actor, item, { logisTargetUuid = "" } 
               data-damage="${dmgRoll.total}" data-penetration="${pen}"
               data-damage-type="${sys.damageType}" data-damage-subtype="${sys.damageSubtype || ""}"
               data-hit-location="Торс"
-              data-weapon-name="${item.name}" data-attacker="${actor.name}" data-attacker-uuid="${actor.uuid}"
+              data-weapon-name="${esc(item.name)}" data-attacker="${esc(actor.name)}" data-attacker-uuid="${actor.uuid}"
               data-tech-source="${techSourceAttr(item, foundry.utils.randomID(), (enCost || 0) - (enShort.fatigue || 0))}"
               data-felling="${wp.fellingRating ?? 0}"
               data-primitive="${wp.primitive ? 1 : 0}"
@@ -1009,21 +1010,53 @@ async function techAttackExtrasSection(actor, item, spec, { deg, chars, xRating,
 }
 
 // ── Генерация Когниции/Энергии от имплантов Кибернетики Механикум ──────────
+/**
+ * Двигатель Холодного Синтеза (core стр. 271): за полудействие 1⚡ за каждые 3⚙;
+ * Poor.Q — 1 за 4; Good.Q — свободным действием 1 за 4 (или полудействием 1 за 3);
+ * Best.Q — свободным действием 1 за 3 или полудействием 1 за 2.
+ * @returns {{key:"free"|"half", ratio:number, label:string}[]}
+ */
+export function coldFusionModes(quality) {
+  const half = ratio => ({ key: "half", ratio, label: `Полудействие: ${ratio}⚙ за 1⚡` });
+  const free = ratio => ({ key: "free", ratio, label: `Свободное действие: ${ratio}⚙ за 1⚡` });
+  if (quality === "poor") return [half(4)];
+  if (quality === "good") return [free(4), half(3)];
+  if (quality === "best") return [free(3), half(2)];
+  return [half(3)];
+}
+
 export async function techGenResource(actor, item, { res, amount, fromCognition }) {
   if (!item) return;
   const QL   = { poor: "Poor.Q", common: "Comm.Q", good: "Good.Q", best: "Best.Q" };
   const q    = item.system.quality || "common";
-  const sys  = actor.system;
-  const cog  = sys.cognition || { value: 0, max: 0 };
-  const en   = sys.energy    || { value: 0, max: 0, maxTotal: 0 };
-  const enMax = en.maxTotal ?? en.max ?? 0;
+  // Пулы читаются функцией: окно выбора режима ниже ждёт игрока, и за это время
+  // ⚙/⚡ мог потратить другой расчёт — после await берутся свежие значения.
+  const pools = () => {
+    const cog = actor.system.cognition || { value: 0, max: 0 };
+    const en  = actor.system.energy    || { value: 0, max: 0, maxTotal: 0 };
+    return { cog, en, enMax: en.maxTotal ?? en.max ?? 0 };
+  };
+  let { cog, en, enMax } = pools();
   const src  = item.name.split("/")[0].trim();
   const upd  = {};
   let msg = "";
 
   if (fromCognition > 0) {
-    // Конверсия ⚙→⚡ (Двигатель Холодного Синтеза). Цена по Качеству.
-    const ratio  = (q === "poor" || q === "good") ? 4 : 3; // ⚙ за 1⚡
+    // Конверсия ⚙→⚡ (Двигатель Холодного Синтеза). Цена и действие — по Качеству.
+    const modes = coldFusionModes(q);
+    let mode = modes[0];
+    if (modes.length > 1) {
+      const key = await foundry.applications.api.DialogV2.wait({
+        window: { title: src }, classes: ["warhammer-dbc", "wh-holo"],
+        content: `<p>Конверсия ⚙→⚡ (${QL[q]}): каким действием?</p>`,
+        buttons: modes.map((m, i) => ({ action: m.key, label: m.label, default: i === 0 })),
+        rejectClose: false
+      }).catch(() => null);
+      mode = modes.find(m => m.key === key);
+      if (!mode) return;
+      ({ cog, en, enMax } = pools());
+    }
+    const ratio  = mode.ratio; // ⚙ за 1⚡
     const gained = Math.floor((cog.value || 0) / ratio);
     const room   = Math.max(0, enMax - (en.value || 0));
     const gain   = Math.min(gained, room);
@@ -1032,9 +1065,10 @@ export async function techGenResource(actor, item, { res, amount, fromCognition 
       return;
     }
     const spend = gain * ratio;
+    if (mode.key === "half" && isEncounterActive() && !(await spendActionPoints(actor, 1))) return;
     upd["system.cognition.value"] = Math.max(0, (cog.value || 0) - spend);
     upd["system.energy.value"]    = Math.min(enMax, (en.value || 0) + gain);
-    msg = `${src}: −${spend} ⚙ → +${gain} ⚡ (${ratio}⚙/1⚡, ${QL[q]})`;
+    msg = `${src}: −${spend} ⚙ → +${gain} ⚡ (${ratio}⚙/1⚡, ${QL[q]}, ${mode.key === "free" ? "свободное действие" : "полудействие"})`;
   } else if (res === "energy") {
     const room = Math.max(0, enMax - (en.value || 0));
     const gain = Math.min(amount, room);
@@ -1574,6 +1608,15 @@ export function activateTechListeners(html, actor, { rollSkill } = {}) {
   // Тумблеры энергосистем (Печь Плоти / Солнечный Конвертер)
   html.find(".tech-toggle-cb").change(async ev => {
     const item = actor.items.get(ev.currentTarget.dataset.itemId);
-    if (item) await item.setFlag("warhammer-dbc", "techActive", ev.currentTarget.checked);
+    if (!item) return;
+    const on = ev.currentTarget.checked;
+    // Цена включения (Прогулочное Поле: 2⚙, Best.Q даром) — не хватило, тумблер не включается.
+    const t = on ? implantMech(item.name)?.toggle : null;
+    if (t?.cost && (item.system?.quality || "common") !== t.freeQuality
+        && !await spendCapabilityCost(actor, { pool: "cognition", amount: t.cost }, item.name)) {
+      ev.currentTarget.checked = false;
+      return;
+    }
+    await item.setFlag("warhammer-dbc", "techActive", on);
   });
 }

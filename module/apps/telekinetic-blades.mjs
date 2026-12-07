@@ -155,5 +155,6 @@ export async function runPsychicSummon(actor, power, { epr = 0, deg = 1, variant
   if (await (await import("../combat/psy-body.mjs")).psyBodyOnSuccess(actor, power, { epr })) return true;
   if (await (await import("../combat/psy-summons.mjs")).psySummonOnSuccess(actor, power, { epr, deg, variantIdx })) return true;
   if (await (await import("../combat/psy-creatures.mjs")).psyCreatureOnSuccess(actor, power, { epr, deg })) return true;
+  if (await (await import("../combat/wither.mjs")).psyWitherOnSuccess(actor, power, { epr })) return true;
   return (await import("../combat/psy-arms.mjs")).psyArmOnSuccess(actor, power, { epr });
 }

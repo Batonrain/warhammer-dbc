@@ -182,8 +182,6 @@ export function psyTailPhenomena(key, mode) {
   return "";
 }
 
-/** Вид урона Ветра Хаоса: тип выбирается один раз при взятии. */
-export const WIND_OF_CHAOS_TYPES = Object.freeze(["impact", "rending", "energy"]);
 /** Свойство Покровителя у Ветра Хаоса. */
 const WIND_OF_CHAOS_PATRON = Object.freeze({
   slaanesh: { key: "shocking" }, nurgle: { key: "toxic", rating: 0 }, tzeentch: { key: "flame" }
@@ -360,8 +358,6 @@ export function psyBlockedLeft(item, now) {
 
 /** Флаг на цели: [{ itemUuid, casterUuid, kind, name, … }]. */
 export const PSY_BOUND_FLAG = "psyBound";
-/** Силы, чья Snare держится только поддержанием псайкера. */
-export const PSY_BIND_KINDS = Object.freeze({ cocytus: "cocytus", graveyard: "graveyard", foulCage: "foulCage", abyss: "abyss", mindSliver: "mindSliver", rockmaw: "rockmaw" });
 /** Путы, из которых можно вырваться только Силой. */
 export const PSY_SNARE_S_ONLY = Object.freeze(["cocytus", "rockmaw"]);
 

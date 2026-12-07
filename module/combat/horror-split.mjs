@@ -18,6 +18,7 @@ import { findBestiaryActor } from "../apps/demon-summon.mjs";
 import {
   TRANSMOGRIFICATION_CAP, horrorSplitInto, horrorSplitCount, horrorSplitBlocked, heraldLocusRadius, horrorSplitInherit
 } from "../rules/horror-split.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 /** Стоит ли Ужас в радиусе Локуса Трансмогрификации дружественного Герольда Тзинча. */
 export function underTransmogrification(actor, scene = globalThis.canvas?.scene) {
@@ -94,6 +95,6 @@ export async function requestHorrorSplit(actorUuid, count, into) {
     return res;
   }
   if (!game.users?.activeGM) { ui.notifications?.warn("Нет активного Мастера — Ужасов разместит ГМ."); return { ok: false }; }
-  game.socket?.emit("system.warhammer-dbc", { action: "horrorSplit", userId: game.user?.id, actorUuid, count, into });
+  sendToGM("horrorSplit", { actorUuid, count, into });
   return { ok: true, pending: true };
 }

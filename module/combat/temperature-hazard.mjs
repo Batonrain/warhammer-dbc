@@ -34,7 +34,7 @@
 //  (wdbc-1rno.16): «иммунитет к экстремальным температурам».
 // ════════════════════════════════════════════════════════════════════════
 
-import { isWorldTimeCooldownReady, worldTimeRemaining } from "../rules/cooldown.mjs";
+import { isWorldTimeCooldownReady } from "../rules/cooldown.mjs";
 import { tempEffect } from "../constants/environment.mjs";
 import { readEnvForScene, currentScene } from "../constants/scene-nexus.mjs";
 import { tempHazardIntervalSeconds, BREEZE_CAPABILITY, BURNING_BODY_CAPABILITY, COLD_IMMUNE_CAPABILITY, TEMPERATURE_IMMUNE_CAPABILITY } from "../rules/temperature-hazard.mjs";
@@ -56,11 +56,6 @@ import { rollIcon } from "../constants/roll-icons.mjs";
 
 const FLAG = "warhammer-dbc";
 const TEST_AT_FLAG = "tempHazardTestAt";
-
-/** Секунд до следующего доступного теста (0 — доступен прямо сейчас). */
-export function tempHazardRemaining(testAt, worldTime, intervalSeconds) {
-  return worldTimeRemaining(testAt, worldTime, intervalSeconds);
-}
 
 /** Иммунитет к экстремальным температурам: подпись причины или "" — не иммунен. */
 export function temperatureImmunity(actor, kind = null) {

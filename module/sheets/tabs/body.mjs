@@ -93,6 +93,11 @@ export async function setDeceased(actor, deceased) {
   if (!deceased || was) return;
   // Превосходящий Миньон (core-12-m п.7): «Потеря стоит Хозяину 1d5 Бесчестия».
   await offerSuperiorMinionLoss(actor);
+  // Разведка п.3: «Вампир знает, когда умер его Раб»; Экземптус — псайкер умер на глазах у Архимага.
+  try {
+    await (await import("../../combat/blood-slaves.mjs")).offerBloodSlaveDeath(actor);
+    await (await import("../../combat/archmagus.mjs")).offerExemptusOnDeath(actor);
+  } catch (err) { console.error("warhammer-dbc | карточки смерти:", err); }
   const uuid = actor.getFlag("warhammer-dbc", LAST_DAMAGE_WEAPON_FLAG);
   const weapon = uuid ? await fromUuid(uuid).catch(() => null) : null;
   // Болезни на смерти (combat/disease-course.mjs): восстание Зомби, Чумонос из

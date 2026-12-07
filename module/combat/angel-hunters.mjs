@@ -27,6 +27,7 @@ import { findMemberSquad } from "../rules/squad-roles.mjs";
 import {
   ANGEL_HUNTERS_LIMIT, ANGEL_HUNTERS_USAGE, ANGEL_HUNTERS_TRAIT, sameCommandPresence
 } from "../rules/angel-hunters.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 const NS = "warhammer-dbc";
 /** Обратная метка «чьё Присутствие на нём» (sheets/tabs/command.mjs::COMMANDED_BY_FLAG). */
@@ -82,10 +83,7 @@ async function spend(lender, borrower) {
   if (!lender) return;
   if (lender.isOwner) return markThrottleUsed(lender, ANGEL_HUNTERS_USAGE, "round");
   if (!globalThis.game?.users?.activeGM) return;
-  globalThis.game.socket?.emit("system.warhammer-dbc", {
-    action: "angelHuntersSpend", lenderUuid: lender.uuid, borrowerUuid: borrower?.uuid ?? "",
-    userId: globalThis.game.user?.id
-  });
+  sendToGM("angelHuntersSpend", { lenderUuid: lender.uuid, borrowerUuid: borrower?.uuid ?? "" });
 }
 
 /**

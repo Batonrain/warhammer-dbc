@@ -9,6 +9,7 @@
 // (5 − 10 упиралось в 1), и лишняя Степень Успеха не появлялась, хотя по
 // правилам +10 к тесту её даёт.
 
+import { testOutcome } from "./roll-outcome.mjs";
 /** Сколько даёт одно Очко. */
 export const FATE_BONUS = 10;
 
@@ -27,9 +28,8 @@ export function fateBonusOutcome({ rv, threshold, bonus = FATE_BONUS } = {}) {
   if (!Number.isFinite(roll) || !Number.isFinite(base) || !Number.isFinite(add)) return null;
 
   const raised  = base + add;
-  const success = roll <= raised;
   // Степени считаются от нового порога — так же, как в обычном тесте.
-  const degrees = Math.floor(Math.abs(raised - roll) / 10) + 1;
+  const { success, deg: degrees } = testOutcome(roll, raised);
   return { base, bonus: add, threshold: raised, rv: roll, success, degrees };
 }
 

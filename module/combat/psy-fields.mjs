@@ -21,6 +21,7 @@ import {
   psyFieldOf, PSY_AURAS, PSY_ZONES, psyAuraAccepts, psyZoneAccepts, psyFieldGrants, zoneRounds, GRAVITY_GRIP_FLAG,
   breathProtected, clampMove, segmentDistance, pullTo, inPsyField
 } from "../rules/psy-fields.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 const NS = "warhammer-dbc";
 const num = v => Number(v) || 0;
@@ -105,7 +106,7 @@ export async function psyFieldOnSuccess(key, { actor, item, pr }) {
 async function zoneOp(data) {
   if (game.user?.isGM) return applyPsyZone(data, game.user);
   if (!game.users?.activeGM) { ui.notifications?.warn("Зону ставит Мастер — его нет в игре."); return null; }
-  game.socket?.emit("system.warhammer-dbc", { action: "psyZone", userId: game.user.id, ...data });
+  sendToGM("psyZone", data);
   return "relayed";
 }
 

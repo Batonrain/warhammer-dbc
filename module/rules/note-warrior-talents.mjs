@@ -14,6 +14,7 @@
 
 import { itemHasName } from "./predicates.mjs";
 import { SKILL_RANKS } from "../constants/characteristics.mjs";
+import { charBonus } from "./astartes-elite-common.mjs";
 
 const hasNamed = (actor, name) => [...(actor?.items ?? [])].some(i => i?.type === "talent" && itemHasName(i, name));
 export const hasWaltz     = a => hasNamed(a, "Waltz");
@@ -46,7 +47,7 @@ export function waltzContestOptions(actor, techDef) {
 /** Крещендо: сколько первых попаданий Избирательной Быстрой/Молниеносной атаки идут в выбранное место. */
 export function crescendoAimedHits(actor, { aimed = false, technique = "" } = {}) {
   if (!aimed || (technique !== "swift" && technique !== "lightning") || !hasCrescendo(actor)) return 2;
-  const agB = Math.floor((Number(actor?.system?.characteristics?.ag?.total) || 0) / 10);
+  const agB = charBonus(actor, "ag");
   return Math.max(2, Math.ceil(agB / 2));
 }
 

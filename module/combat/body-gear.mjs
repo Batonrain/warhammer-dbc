@@ -22,6 +22,7 @@ import { expectedPhase } from "../constants/effect-keys.mjs";
 import { rollConditionCharTest } from "./condition-ticks.mjs";
 import { applyConditionWithDuration } from "./condition-effects.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 const NS = "warhammer-dbc";
 const note = html => `<div class="dmg-tb-note">${html}</div>`;
@@ -164,7 +165,7 @@ async function silverFangsBite(attacker, victim) {
   const t = await rollConditionCharTest(victim, "wp", 0);
   if (t.success) out.push(note(`🦷 ${esc(victim.name)}: W+0 (${t.eff}): ${t.rv} — воля держится.`));
   else {
-    const rounds = Math.floor(Math.abs(t.rv - t.eff) / 10) + 1;
+    const rounds = testOutcome(t.rv, t.eff).deg;
     const ok = await applyConditionWithDuration(victim, "helpless", { value: rounds, unit: "rounds" });
     out.push(note(`🦷 ${esc(victim.name)}: W+0 (${t.eff}): ${t.rv} — ${ok ? `Беспомощен на ${rounds} Раунд(а)` : "иммунитет к Беспомощности"}.`));
   }
@@ -188,7 +189,6 @@ export async function gravchuteLanding(actor, height) {
   }
   const { skillTotalWith } = await import("./mech1-rolls.mjs");
   const { collectTestMods } = await import("../rules/roll-mods.mjs");
-  const { testOutcome } = await import("../rules/roll-outcome.mjs");
   const mod = gravchuteMod(chute);
   const base = Number(skillTotalWith(actor, { group: "operate", specialty: "aeronautica" })) || 0;
   const rm = collectTestMods(actor, { kind: "skill", skill: "operate", char: "ag" });

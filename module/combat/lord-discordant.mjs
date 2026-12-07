@@ -8,11 +8,12 @@
 import { esc } from "../helpers/utils.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 import { sizeOf } from "../rules/predicates.mjs";
+import { tokenDocEdgeDistance } from "../rules/token-distance.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
 import {
   CORRUPTED_NOOSPHERE_PROCESS, UPLINK_COST, HELLBOUND_FLAG, SPIRIT_EFFECTS,
-  hasDaemonicUplink, hasMachineSpiritThief, hasDiscordantDuo, hasHellbound, hasTorturedSpirit,
+  hasDaemonicUplink, isDaemonicMachine, friendlyMachine, hasMachineSpiritThief, hasDiscordantDuo, hasHellbound, hasTorturedSpirit,
   isMounted, isTechPriest, noosphereAuraOn, noosphereRadius, stolenSpirits, spiritThiefRange, hellboundLimit, hellboundMark
 } from "../rules/lord-discordant.mjs";
 
@@ -28,12 +29,9 @@ const say = async (actor, title, lines, extra = {}, opts = {}) => {
   }, { sound: false, ...opts });
 };
 
+/** Край Базы — край Базы, м (core стр. 30: так меряются дистанции и ауры). */
 function distanceM(a, b) {
-  const grid = globalThis.canvas?.grid ?? {};
-  const size = Number(grid.size) || 100;
-  const dist = Number(grid.distance) || 1;
-  const ca = a.center ?? { x: a.x, y: a.y }, cb = b.center ?? { x: b.x, y: b.y };
-  return Math.hypot(ca.x - cb.x, ca.y - cb.y) / size * dist;
+  return tokenDocEdgeDistance(a.document ?? a, b.document ?? b, globalThis.canvas?.grid ?? {});
 }
 
 const tokenOf = actor => actor?.getActiveTokens?.()?.[0] ?? null;
@@ -188,7 +186,10 @@ export async function useDaemonicUplink(actor) {
   if (cog < UPLINK_COST) return warn(`Нужно ${UPLINK_COST} Когниции, есть ${cog}.`);
   const target = [...(game.user?.targets ?? [])][0] ?? null;
   if (!target?.actor) return warn("Выделите целью дружественную одержимую/демоническую машину.");
+  if (!isDaemonicMachine(target.actor)) return warn(`${target.name}: не одержимая и не демоническая машина.`);
   const me = tokenOf(actor);
+  if (me && !friendlyMachine(me.document?.disposition, target.document?.disposition,
+    target.actor.isOwner && !game.user?.isGM)) return warn(`${target.name} — не дружественная машина.`);
   const radius = noosphereRadius(actor);
   if (me && distanceM(me, target) > radius) return warn(`${target.name} дальше I.b (${radius} м).`);
   const key = await foundry.applications.api.DialogV2.wait({

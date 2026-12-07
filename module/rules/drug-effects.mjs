@@ -13,7 +13,7 @@
 //     `afterEffectDurationUnit` («штраф –20 на все тесты W в течение 1 часа»).
 //     Раунд в этой системе worldTime не двигает (CONFIG.time.roundTime не
 //     задан, см. hooks.mjs), поэтому в бою Раунды считает смена Раунда
-//     (`roundsRemaining`), а вне боя — те же часы Календаря по 6 секунд на Раунд;
+//     (`roundsRemaining`), а вне боя — те же часы Календаря по 5 секунд на Раунд;
 //   • «+X на тесты» (не к самой Характеристике). Потрошитель: «+30 на все
 //     тесты A и P (не бонус к самим Характеристикам)». Правка Характеристики
 //     меняет и её Бонус (A.b — движение, T.b — поглощение), поэтому такие
@@ -30,9 +30,9 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { parsePenaltyMods } from "./drug-withdrawal.mjs";
+import { SECONDS_PER_ROUND } from "./condition-duration.mjs";
 
-/** Длина боевого Раунда в секундах — то же число, что rules/condition-duration.mjs. */
-export const SECONDS_PER_ROUND = 6;
+export { SECONDS_PER_ROUND };
 
 /** Единицы срока препарата → секунды игрового времени. "" — вручную. */
 export const DRUG_DURATION_UNITS = {

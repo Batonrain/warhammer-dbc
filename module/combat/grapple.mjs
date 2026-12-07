@@ -1150,7 +1150,7 @@ export function _targetDamageSection(dmgTotal, weaponName, actor) {
       <button class="wh-apply-dmg-btn" type="button"
         data-damage="${dmgTotal}" data-penetration="0"
         data-damage-type="impact" data-hit-location="Торс"
-        data-primitive="1" data-weapon-name="${weaponName}" data-attacker="${actor.name}" data-attacker-uuid="${actor.uuid}">
+        data-primitive="1" data-weapon-name="${weaponName}" data-attacker="${esc(actor.name)}" data-attacker-uuid="${actor.uuid}">
         Применить урон: ${dmgTotal} → Торс
       </button>
     </div>
@@ -1355,7 +1355,7 @@ async function _doThrow(actor, { free = false } = {}) {
     const aTotal = actor.system.characteristics.ag?.total ?? 0;
     const sRoll = await new Roll("1d100").evaluate();
     const aRoll = await new Roll("1d100").evaluate();
-    if (!(sRoll.total <= sTotal - 30 && aRoll.total <= aTotal - 30)) {
+    if (!(testOutcome(sRoll.total, sTotal - 30).success && testOutcome(aRoll.total, aTotal - 30).success)) {
       knockedDown = true;
       halved = true;
       await actor.update(conditionApplyFields("prone", null, actor));

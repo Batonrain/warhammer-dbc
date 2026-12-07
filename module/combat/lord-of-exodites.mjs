@@ -17,13 +17,13 @@ import { subordinatesOf, squadsCommandedBy } from "../rules/adjutant.mjs";
 import { effectiveRace } from "../rules/race.mjs";
 import { AELDARI_RACES } from "../constants/races.mjs";
 import { changeInfamy, spendFromInfamyPool } from "../apps/infamy-points.mjs";
-import { degreesOfSuccess } from "../constants/craft.mjs";
 import { esc, _degWord } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { conditionRemoveFields } from "../sheets/tabs/conditions.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { rageSocialRefusal } from "./rage-behavior.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 const DISGRACE_FLAG = "lordOfExoditesDisgraced";
 
@@ -108,8 +108,9 @@ export async function rallyExoditeSquad(actor, { mod = -10 } = {}) {
   const threshold = base + mod + ruleMods.total;
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const ok = rv <= threshold;
-  const sux = ok ? degreesOfSuccess(rv, threshold) : 0;
+  const out = testOutcome(rv, threshold);
+  const ok = out.success;
+  const sux = ok ? out.deg : 0;
 
   const healedNames = [];
   if (ok) {
@@ -162,12 +163,6 @@ export async function applyLordOfExoditesFailPenalty(actor, { dof = 0, usedRerol
       <div class="roll-threshold">−1 Судьбы, бонус союзников (+30) обращён в штраф (−20) до восстановления милости.</div>
     </div>`
   }, game.settings.get("core", "rollMode")));
-}
-
-/** Ручной откат переключателя («Вернуть милость») — снимает флаг, возвращает +30. */
-export async function restoreLordOfExoditesGrace(actor) {
-  await actor.unsetFlag("warhammer-dbc", DISGRACE_FLAG);
-  await flipAuraGrants(actor, 30);
 }
 
 /**

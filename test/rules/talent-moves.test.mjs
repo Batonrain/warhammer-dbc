@@ -44,7 +44,7 @@ function actorWith(...docs) {
 
 describe("таблица Движения по Таланту — привязка к настоящим данным", () => {
   it("каждая запись: есть предмет в паке нужного типа, ключ Возможности существует, виды и цены осмысленны", () => {
-    expect(TALENT_MOVES.length).toBe(5); // Танец Рассечения, Наёмник Дела, Скорость Сокола, Туманный Прыжок, Туманоходец
+    expect(TALENT_MOVES.length).toBe(6); // Танец Рассечения, Наёмник Дела, Скорость Сокола, Туманный Прыжок, Туманоходец, Пролётом (05.12)
     for (const def of TALENT_MOVES) {
       const hits = ITEMS.filter(i => def.itemTypes.includes(i.type) && def.match.test(i.name));
       const found = hits.length > 0;

@@ -94,8 +94,6 @@ export function thornHeartReduce(net, count, actor) {
 }
 
 // ── Хватка Ястреба ─────────────────────────────────────────────────────────
-export const FALCON_FIELD_CHANCE = 40;
-
 /** Перстни на руке, в которой это оружие (null — нет). */
 export function falconGripFor(actor, weapon, { isActive = () => true, handOf = () => null } = {}) {
   const grip = findFlagged(actor, "falconGrip", isActive);

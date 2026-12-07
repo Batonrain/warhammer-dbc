@@ -7,9 +7,9 @@ import { describe, it, expect } from "vitest";
 import { destabilizeRungSeconds, destabilizeDurationSeconds } from "../../module/rules/demon-destabilize.mjs";
 
 describe("destabilizeRungSeconds — ступень по Завесе", () => {
-  it("Завеса 0 или отрицательная — база, Раунды (6с)", () => {
-    expect(destabilizeRungSeconds(0)).toBe(6);
-    expect(destabilizeRungSeconds(-3)).toBe(6);
+  it("Завеса 0 или отрицательная — база, Раунды (5с)", () => {
+    expect(destabilizeRungSeconds(0)).toBe(5);
+    expect(destabilizeRungSeconds(-3)).toBe(5);
   });
 
   it("Завеса 1 — Минуты (60с)", () => {
@@ -39,17 +39,17 @@ describe("destabilizeRungSeconds — ступень по Завесе", () => {
 });
 
 describe("destabilizeDurationSeconds — полный срок", () => {
-  it("базовая ступень (Раунды): бросок × 6с", () => {
-    expect(destabilizeDurationSeconds(5, 0)).toBe(30);
+  it("базовая ступень (Раунды): бросок × 5с", () => {
+    expect(destabilizeDurationSeconds(5, 0)).toBe(25);
   });
 
   it("минимум применяется к БРОСКУ, не к секундам (книга: «мин. 2»)", () => {
-    expect(destabilizeDurationSeconds(1, 0)).toBe(2 * 6); // бросок 1 < мин.2 → 2
-    expect(destabilizeDurationSeconds(0, 0)).toBe(2 * 6);
+    expect(destabilizeDurationSeconds(1, 0)).toBe(2 * 5); // бросок 1 < мин.2 → 2
+    expect(destabilizeDurationSeconds(0, 0)).toBe(2 * 5);
   });
 
   it("минимум параметризуется (Хост книга даёт «мин. 1»)", () => {
-    expect(destabilizeDurationSeconds(1, 0, { minRoll: 1 })).toBe(1 * 6);
+    expect(destabilizeDurationSeconds(1, 0, { minRoll: 1 })).toBe(1 * 5);
   });
 
   it("ступень истончения умножает секунды на единицу той ступени", () => {
@@ -68,7 +68,7 @@ describe("destabilizeFormSpec — форма призыва", async () => {
   it("Истинная Форма — 1d10, Завеса как есть", () => {
     const f = destabilizeFormSpec(true);
     expect(f.die).toBe("1d10");
-    expect(destabilizeRungSeconds(f.veilFor(0))).toBe(6);
+    expect(destabilizeRungSeconds(f.veilFor(0))).toBe(5);
   });
   it("Вселение — 1d5, старт с Дней: Завеса +1 — Месяцы, +2 — бессрочно, минус ниже Дней не опускает", () => {
     const f = destabilizeFormSpec("vessel");
@@ -78,14 +78,14 @@ describe("destabilizeFormSpec — форма призыва", async () => {
     expect(destabilizeRungSeconds(f.veilFor(1))).toBeGreaterThan(86400);
     expect(destabilizeDurationSeconds(9, f.veilFor(2))).toBeNull();
   });
-  it("проводка: окно ритуала и сокет-релей доносят \"vessel\" (ritual-cast.mjs, warhammer-dbc.mjs)", async () => {
+  it("проводка: окно ритуала и сокет-релей доносят \"vessel\" и \"cage\" Клети (ritual-cast.mjs, socket-handlers.mjs)", async () => {
     const fs = await import("node:fs");
     const read = p => fs.readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
     const rc = read("module/apps/ritual-cast.mjs");
     expect(rc).toContain(`const destabilize = trueFormSummon ? true : summonSection && R.summonForm === "vessel" ? "vessel" : false;`);
     expect(rc).toContain(`const trueFormSummon = summonSection && !["vessel", "host"].includes(R.summonForm);`);
     expect(rc.match(/startDestabilize: destabilize\b/g)).toHaveLength(2);
-    expect(read("warhammer-dbc.mjs")).toContain(`startDestabilize: data.startDestabilize === "vessel" ? "vessel" : !!data.startDestabilize,`);
+    expect(read("module/socket-handlers.mjs")).toContain(`startDestabilize: ["vessel", "cage"].includes(data.startDestabilize) ? data.startDestabilize : !!data.startDestabilize,`);
   });
   it("отложенный призыв хранит \"vessel\", а не true", () => {
     expect(destabilizeValue("vessel")).toBe("vessel");

@@ -223,3 +223,30 @@ describe("_finishArchetypeStep: стартовые Раны Архетипа (wd
     expect(actor.system.wounds.max).toBe(20);
   });
 });
+
+// Баг 05.12 (Сергей: «подвисает на первой фазе», Астартес / Блудные Сыны): строки
+// «Общие знания» и «Язык» ждали выбора, а кнопка писала «Применяется…», и кружки
+// выбора были почти не видны — игрок ждал игру, игра ждала игрока.
+import { nextButtonApplying } from "../../module/apps/character-wizard.mjs";
+import fs from "node:fs";
+
+describe("«Далее» при строках выбора Механики (баг 05.12)", () => {
+  it("«Применяется…» — только пока применение идёт без вопросов игроку", () => {
+    expect(nextButtonApplying({ confirmingOrigin: true, pendingChoices: 0 })).toBe(true);
+    expect(nextButtonApplying({ confirmingOrigin: true, pendingChoices: 2 })).toBe(false);
+    expect(nextButtonApplying({ confirmingArchetype: true, pendingChoices: 1 })).toBe(false);
+    expect(nextButtonApplying({ confirmingArchetype: true })).toBe(true);
+    expect(nextButtonApplying({})).toBe(false);
+  });
+  it("шаблон берёт подпись из nextApplying, а не из флагов применения", () => {
+    const hbs = fs.readFileSync("templates/apps/character-wizard.hbs", "utf8");
+    const btn = hbs.match(/<button[^>]*data-action="wizNext"[^>]*>.*?<\/button>/s)[0];
+    expect(btn).toContain("{{#if nextApplying}}Применяется…");
+    expect(btn).not.toMatch(/confirmingOrigin|confirmingArchetype/);
+  });
+  it("кружки и галочки строк выбора — родной элемент браузера, не значок ядра", () => {
+    const css = fs.readFileSync("styles/ui/character-wizard.css", "utf8");
+    expect(css).toMatch(/\.wtc-inputs input:is\(\[type="radio"\], \[type="checkbox"\]\) \{[^}]*appearance: auto/);
+    expect(css).toMatch(/\.wtc-inputs input:is\(\[type="radio"\], \[type="checkbox"\]\)::after \{ content: none; \}/);
+  });
+});
