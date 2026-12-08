@@ -28,9 +28,11 @@ function section(cat) {
   return SRC.slice(start, SRC.indexOf("</section>", start));
 }
 
-/** Все <tr …> строки-моды (gear-modsub-row) секции: [{open, html}] */
+/** Все <tr …> строки-моды (gear-modsub-row) секции: [{open, html}].
+ *  Строка заменённого ствола Комби-Болтера (gear-barrel-row) — не мод, своего
+ *  «Хранится» у неё нет: подствольник хранится вместе с оружием. */
 function modRows(sec) {
-  return [...sec.matchAll(/<tr class="item-row gear-modsub-row[^>]*>([\s\S]*?)<\/tr>/g)]
+  return [...sec.matchAll(/<tr class="item-row gear-modsub-row(?! gear-barrel-row)[^>]*>([\s\S]*?)<\/tr>/g)]
     .map(m => ({ open: m[0].slice(0, m[0].indexOf(">") + 1), html: m[1] }));
 }
 
