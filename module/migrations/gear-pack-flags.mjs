@@ -39,7 +39,8 @@ const enOf = name => String(name ?? "").split("/")[0].trim().toLowerCase();
 /**
  * Снаряжение со встроенной атакой (Механика kind:"integralAttack"), которому пак раньше давал ЕЩЁ и
  * парное оружие через linkedWeapon (возврат QA тред #24): два одинаковых оружия, а расход парного
- * «Взрыва» удалял само Сердце. Метки — флаги автоматики из пака.
+ * «Взрыва» удалял само Сердце. Метки — флаги автоматики из пака. Импланты (Когти-Лезвия, Даташип,
+ * Когти Птераксии, Звуковой Крикун — возврат QA 07.12) — без меток: встроенная атака по Качеству есть у всех.
  */
 export const INTEGRAL_NOT_TWIN_FLAGS = ["bloodskullHeart", "demolitionVest", "silverFangs"];
 
@@ -53,7 +54,7 @@ export const hasOwnIntegralAttack = (item, items) => [...(items ?? [])].some(i =
  */
 export function staleTwinOf(item, items = []) {
   const f = item?.flags?.[NS] ?? {};
-  if (!INTEGRAL_NOT_TWIN_FLAGS.some(k => f[k])) return null;
+  if (item.type !== "implant" && !INTEGRAL_NOT_TWIN_FLAGS.some(k => f[k])) return null;
   if (!item.system?.linkedWeapon && !f.twinId) return null;
   if (!hasOwnIntegralAttack(item, items)) return null;
   return f.twinId || "";

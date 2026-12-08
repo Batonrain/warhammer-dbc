@@ -121,7 +121,7 @@ describe("Одиночество (субмутация 7, core стр. 452)", ()
     const item = label => ({ ...doc, id: "wt", system: { ...doc.system, submutation: { label } },
       getFlag: (s, k) => doc.flags?.[s]?.[k] });
     const solitude = label => rulesFromItemMechanics([item(label)], () => true, { system: {}, items: [] })
-      .flatMap(r => r.effects ?? []).filter(e => e.kind === "rollBonus" && e.target === "char:wp");
+      .flatMap(r => r.effects ?? []).filter(e => e.kind === "rollBonus" && e.target === "basedon:wp");
     const [fx] = solitude("7");
     expect(fx.value).toBe(-10);
     expect(fx.auto).toBeFalsy();

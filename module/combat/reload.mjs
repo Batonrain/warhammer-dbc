@@ -275,7 +275,7 @@ export async function _reloadWeapon(actor, weapon, { profileIdx = null } = {}) {
   const ownGuest = !!(prof?.tandem || prof?.integrated);
   const modFx = (ownIdx >= 0 && !ownGuest)
     ? { reloadMod: getModEffects(actor, weapon).reloadMod }
-    : getModEffects(actor, weapon, { profile: prof });
+    : getModEffects(actor, weapon, { profile: ownIdx >= 0 ? prof : null }); // штык: магазин и моды винтовки
   const duplusMod = modFx.duplusModId ? actor.items.get(modFx.duplusModId) : null;
   const duplusFlip = !!duplusMod && !duplusMod.system?.duplusFlipped;
   const baseCost = modReloadAp(reloadApCost(sys.reload, modFx.reloadMod), modFx, { duplusFlip });

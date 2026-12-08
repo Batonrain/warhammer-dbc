@@ -25,7 +25,7 @@
     "damageOverride": "4d10+10",
     "penetrationOverride": 24,
     "rangeOverride": 100,
-    "weaponTag": "Kratos Battle Cannon",
+    "weaponTag": "Kratos Battlecannon|Kratos Battle Cannon",
     "special": "Rng падает до 100 м.",
     "properties": [
       {

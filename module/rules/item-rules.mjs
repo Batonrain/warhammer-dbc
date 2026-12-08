@@ -148,9 +148,11 @@ function scopeTarget(rawScope, entry, ruleId, what) {
     "heat", "cold", "regeneration", "disarmResist"].includes(scope)) return scope;
   // weapon:unarmed — атаки безоружные/естественным оружием (resolve-test.mjs::attackScopeApplies, ctx.unarmed).
   if (scope === "weapon:unarmed") return scope;
+  // «тест характеристики» — и все навыки на ней (правило Сергея 08.12.2026):
+  // basedon:, а не голый char: (тот ловит только тест самой характеристики).
   if (scope === "char") {
     const key = String(entry.rerollChar || "").trim();
-    if (key) return `char:${key.toLowerCase()}`;
+    if (key) return `basedon:${key.toLowerCase()}`;
   }
   if (scope === "skill") {
     const key = String(entry.skillKey || "").trim();

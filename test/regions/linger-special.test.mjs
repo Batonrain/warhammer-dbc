@@ -221,3 +221,39 @@ describe("данные паков (книга стр. 187, 188, 439)", () => {
     expect(l.rating).toBe("Cor.b");
   });
 });
+
+// Возврат QA 07.12: смещение портала Вихревой бьёт токен само, и тут же Foundry сообщает
+// «вошёл в регион» — карточка «под порталом» приходила дважды. Теперь одна на токен за Ход.
+describe("Вихревая: смещение и «вошёл в регион» — одна карточка", () => {
+  it("второй источник в тот же Ход токен не бьёт; следующий Ход — бьёт", async () => {
+    const { LingerZoneBehaviorType } = await import("../../module/regions/linger-zone.mjs");
+    const region = { name: "Вихревая", toObject: () => ({ shapes: [{ type: "circle", x: 0, y: 0, radius: 100 }] }),
+      update: vi.fn().mockResolvedValue(undefined) };
+    const actor = { name: "Гвардеец", uuid: "Actor.g", items: [] };
+    const token = { id: "tokA", actor };
+    globalThis.game = { ...globalThis.game, user: { isGM: true }, combat: { round: 2, turn: 0 } };
+    const cards = [];
+    globalThis.ChatMessage = { create: vi.fn(async d => { cards.push(String(d.content)); }), getSpeaker: () => ({}) };
+    const tpl = await import("../../module/combat/templates.mjs");
+    vi.spyOn(tpl, "tokensInRegion").mockReturnValue([token]);
+    const sys = Object.create(LingerZoneBehaviorType.prototype);
+    const hitLog = {}, written = {}; // запись в базу ещё не вернулась — hitLog зоны пуст
+    Object.defineProperty(sys, "region", { value: region });
+    Object.defineProperty(sys, "behavior", { value: { update: vi.fn(async p => {
+      for (const [k, v] of Object.entries(p)) written[k.replace("system.hitLog.", "")] = v; }) } });
+    Object.assign(sys, { mode: "vortex", damageData: {}, facingDeg: 0, hitLog });
+    const enter = LingerZoneBehaviorType.events[CONST.REGION_EVENTS.TOKEN_ENTER];
+    const doom = () => cards.filter(c => c.includes("под порталом")).length;
+
+    await sys._drift(2, 0, "");
+    await enter.call(sys, { name: CONST.REGION_EVENTS.TOKEN_ENTER, data: { token } });
+    expect(doom()).toBe(1);
+    expect(written.tokA).toBe("2-0");
+
+    globalThis.game.combat = { round: 3, turn: 0 };
+    await enter.call(sys, { name: CONST.REGION_EVENTS.TOKEN_ENTER, data: { token } });
+    await sys._drift(2, 0, "");
+    expect(doom()).toBe(2);
+    vi.restoreAllMocks();
+  });
+});

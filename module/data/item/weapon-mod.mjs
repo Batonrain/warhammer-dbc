@@ -207,7 +207,7 @@ export class WeaponModData extends foundry.abstract.TypeDataModel {
         // Встроенный ствол (Shaftgun «polearm» / Handlegun «blade», core стр. 222, вариант Б): мод встраивает
         // пистолет/винтовку профилем оружия-носителя (rules/integrated-gun.mjs). Пусто — не встраивает.
         // blank:true — в Foundry 14 поле с choices по умолчанию не принимает "" (QA 01.12: все моды стали недействительными).
-        integratesWeapon: new StringField({ initial: "", blank: true, choices: ["", "polearm", "blade"], label: "Встраивает ствол" }),
+        integratesWeapon: new StringField({ initial: "", blank: true, choices: ["", "polearm", "blade", "combi", "bayonet"], label: "Встраивает оружие" }),
         // ── Парирование и защита (справка «Моды оружия» И-9, core стр. 226) — rules/weapon-mod-guard.mjs ──
         // Клинколомы: «после успешного Парирования клинковой атаки — 2 оставшихся Успеха → Обезоруживание
         // свободным действием (нужен Талант)».

@@ -183,8 +183,9 @@ describe("sweepAllConditionClocks", () => {
   });
 
   // wdbc-t3c3t.13: авто-течение Календаря и ручной сдвиг параллельно — прогоны
-  // идут по очереди, второй отрезок не теряется.
-  it("два прогона подряд не перекрываются и идут по порядку", async () => {
+  // идут по очереди, второй отрезок не теряется. QA 07.12: в очереди ждёт не
+  // больше одного прогона — сдвиги, пришедшие во время обхода, склеиваются.
+  const withProbe = async (fn) => {
     const log = [];
     const probe = { id: "probe", run: async (_a, { from, to }) => {
       log.push(`in ${from}-${to}`);
@@ -194,10 +195,28 @@ describe("sweepAllConditionClocks", () => {
     CONDITION_CLOCK_HANDLERS.push(probe);
     try {
       Object.assign(globalThis.game, { actors: [makeActor()], users: { activeGM: { id: "gm1" } }, user: { id: "gm1" } });
-      await Promise.all([sweepAllConditionClocks(1100, 100), sweepAllConditionClocks(1200, 100)]);
+      await fn();
     } finally {
       CONDITION_CLOCK_HANDLERS.splice(CONDITION_CLOCK_HANDLERS.indexOf(probe), 1);
     }
+    return log;
+  };
+
+  it("сдвиги во время обхода — один следующий прогон на всё накопленное время", async () => {
+    const log = await withProbe(async () => {
+      const first = sweepAllConditionClocks(1100, 100);
+      await new Promise(r => setTimeout(r, 1)); // первый обход уже идёт
+      const rest = [1102, 1104, 29904].map((t, i, a) => sweepAllConditionClocks(t, t - (a[i - 1] ?? 1100)));
+      await Promise.all([first, ...rest]);
+    });
+    expect(log).toEqual(["in 1000-1100", "out 1000-1100", "in 1100-29904", "out 1100-29904"]);
+  });
+
+  it("после обхода очередь пуста — следующий сдвиг идёт своим прогоном", async () => {
+    const log = await withProbe(async () => {
+      await sweepAllConditionClocks(1100, 100);
+      await sweepAllConditionClocks(1200, 100);
+    });
     expect(log).toEqual(["in 1000-1100", "out 1000-1100", "in 1100-1200", "out 1100-1200"]);
   });
 });

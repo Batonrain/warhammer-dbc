@@ -426,7 +426,7 @@ describe("Взрывное «под цель»", () => {
   it("промах с прицелом «под цель» бросает розу смещения (d10 + d8)", async () => {
     const weapon = weaponFor({ weaponProps: [{ key: "blast", rating: 3 }] });
     const actor  = actorFor({ items: [weapon] });
-    captured.dice = [77, 6, 3];   // d100 атаки (промах), d10 дистанции, d8 направления
+    captured.dice = [77, 6, 3, 4];   // d100 атаки (промах), d10 дистанции, d8 направления, d10 урона
 
     await _executeAttackRoll(actor, weapon, "bs", 45, "single",
       { value: "underfoot", label: "Под цель (Взрывное, −20)" }, {});
@@ -435,7 +435,8 @@ describe("Взрывное «под цель»", () => {
     expect(card()).toContain("Взрыв мимо цели");
     expect(card()).toContain("<b>6м</b>");
     expect(card()).toContain("Вправо");
-    expect(hits()).toEqual([]);   // промах — урона по-прежнему нет
+    // Смещение: урон бросается один раз — шаблон в точке смещения, «Применить урон» всем в нём (wdbc-x1nz-4-flak, решение Сергея).
+    expect(card()).toMatch(/<button class="wh-apply-dmg-btn[^>]*>/);
   });
 
   it("обычный промах (без «под цель») розу не бросает", async () => {

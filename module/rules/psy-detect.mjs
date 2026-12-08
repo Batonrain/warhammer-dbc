@@ -80,7 +80,9 @@ export function warpSightPowerBoost({ success, deg }, pr) {
 
 /** Поддерживает ли актор психосилу Warp-Sight (стр. 326). */
 export function sustainsWarpSightPower(actor) {
-  return [...(actor?.items ?? [])].some(i => i?.type === "psychicPower" && i.system?.isSustained && itemHasName(i, "Warp Sight"));
+  return [...(actor?.items ?? [])].some(i => i?.type === "psychicPower" && i.system?.isSustained
+    // В паке психосила — «Warp-Sight» (через дефис), Черта — «Warp Sight»: принимаем оба написания.
+    && (itemHasName(i, "Warp-Sight") || itemHasName(i, "Warp Sight")));
 }
 
 /** Есть ли Талант Warp Sense (стр. 95). */

@@ -730,7 +730,8 @@ function buildGetDataUncached(actor) {
       // Встроенный ствол рукопашного (Древкопушка/Ствол-рукоятка): блок «🔫 имя N/M», «Перезар.»
       // (.weapon-integrated-reload) и «Выстрел» (.weapon-integrated-attack), data-profile-idx = profileIdx.
       integratedGun:   (() => {
-        const idx = (s.profiles ?? []).findIndex(p => p?.integratedModId);
+        // Примкнутый штык — без магазина: блок «🔫 N/M» только у встроенного ствола/подствольника.
+        const idx = (s.profiles ?? []).findIndex(p => p?.integratedModId && p.ownFire);
         if (idx < 0) return null;
         const p = s.profiles[idx];
         return { profileIdx: idx, name: p.integratedName || "", magazineCur: Number(p.magazineCur) || 0,

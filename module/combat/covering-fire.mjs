@@ -68,7 +68,8 @@ export async function activateCoveringFire(actorUuid, tokenUuid) {
   // Цель очереди — выбранный враг; остальные бывшие противники получат только метку Подавления.
   token?.setTarget?.(true, { releaseOthers: true, groupSelection: false });
   const { showAttackDialog } = await import("../sheets/attack-dialog.mjs");
-  return showAttackDialog(actor, item, { freeShot: "coveringFire" });
+  const { shotOpts } = await import("./free-shot.mjs");
+  return showAttackDialog(actor, item, shotOpts(item, "coveringFire"));
 }
 
 /**

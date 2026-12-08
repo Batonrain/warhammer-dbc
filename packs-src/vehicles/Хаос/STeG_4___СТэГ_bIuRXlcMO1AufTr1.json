@@ -1,5 +1,5 @@
 {
-  "name": "STeG-4 / СТэГ",
+  "name": "STeG-4 / СТэГ-4",
   "type": "vehicle",
   "img": "systems/warhammer-dbc/assets/art/doombc-machines/steg-4.webp",
   "folder": "jZY32SR34Yij7h3k",
@@ -586,7 +586,7 @@
   ],
   "_id": "bIuRXlcMO1AufTr1",
   "prototypeToken": {
-    "name": "STeG-4 / СТэГ",
+    "name": "STeG-4 / СТэГ-4",
     "displayName": 30,
     "actorLink": false,
     "width": 1,

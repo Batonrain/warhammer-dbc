@@ -280,6 +280,27 @@ describe("hudData: наручное/наплечное оружие (Independent
   });
 });
 
+describe("initHUD: панель в body, а не в #ui-bottom (hud-1024-px)", () => {
+  it("fixed-панель не вкладывается в трансформированный #ui-middle", async () => {
+    const prevHooks = globalThis.Hooks, prevDoc = globalThis.document, prevUser = globalThis.game.user;
+    const into = [];
+    globalThis.Hooks = { on() {} };
+    globalThis.document = {
+      getElementById: id => (id === "ui-bottom" || id === "interface") ? { appendChild: () => into.push(id) } : null,
+      createElement: () => ({}),
+      body: { classList: { add() {} }, appendChild: () => into.push("body") }
+    };
+    globalThis.game.user = { isGM: false, character: null };
+    try {
+      const { initHUD } = await import("../../module/apps/hud.mjs");
+      initHUD();
+      expect(into).toEqual(["body"]);
+    } finally {
+      globalThis.Hooks = prevHooks; globalThis.document = prevDoc; globalThis.game.user = prevUser;
+    }
+  });
+});
+
 describe("initHUD: эффекты на акторе перерисовывают HUD (hud-activeeffect)", () => {
   it("create/update/deleteActiveEffect своего актора вызывает перерисовку, чужого — нет", async () => {
     const handlers = {};

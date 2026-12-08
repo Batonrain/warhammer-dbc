@@ -1,5 +1,5 @@
 {
-  "name": "Onager / Онагр Дюнокрав",
+  "name": "Onager / Онагр",
   "type": "vehicle",
   "img": "systems/warhammer-dbc/assets/art/doombc-machines/onagr.webp",
   "folder": "HuVo4wgcawl9Rvu6",
@@ -766,7 +766,7 @@
   ],
   "_id": "mGPhEF5eb7SQn3iQ",
   "prototypeToken": {
-    "name": "Onager / Онагр Дюнокрав",
+    "name": "Onager / Онагр",
     "displayName": 30,
     "actorLink": false,
     "width": 1,

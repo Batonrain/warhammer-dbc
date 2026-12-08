@@ -2,7 +2,7 @@
 // «Впитать боль» — кнопка на Черте «Через Боль»: цель из game.user.targets, радиус P.b м, Реакция,
 // +1 Очко Боли (пул fate друкхари), раз в Раунд с одной цели. Правило — rules/absorb-pain.mjs.
 import {
-  absorbPainRoundKey, absorbPainAvailable, absorbPainInRange, absorbPainGain, ABSORB_PAIN_FLAG
+  absorbPainRoundKey, absorbPainAvailable, absorbPainInRange, absorbPainGain, absorbPainTargetKey, ABSORB_PAIN_FLAG
 } from "../rules/absorb-pain.mjs";
 import { spendReaction } from "../combat/action-economy.mjs";
 import { measureTokens } from "../combat/tactical-map.mjs";
@@ -28,7 +28,7 @@ export async function absorbPain(actor) {
   const key = absorbPainRoundKey(combat);
   await actor.update({
     "system.fate.value": value,
-    ...(key ? { [`flags.${NS}.${ABSORB_PAIN_FLAG}`]: { ...map, [target.uuid]: key } } : {})
+    ...(key ? { [`flags.${NS}.${ABSORB_PAIN_FLAG}`]: { ...map, [absorbPainTargetKey(target.uuid)]: key } } : {})
   });
   ui.notifications.info(gained
     ? `${actor.name}: впитывает боль ${target.name} — Очки Боли ${value}/${actor.system.fate?.max}.`

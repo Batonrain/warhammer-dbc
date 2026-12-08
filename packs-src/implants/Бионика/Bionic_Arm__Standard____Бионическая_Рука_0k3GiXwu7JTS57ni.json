@@ -902,7 +902,8 @@
                   "Магнитный захват"
                 ]
               },
-              "askOnly": true
+              "askOnly": false,
+              "modAuto": true
             }
           ]
         }

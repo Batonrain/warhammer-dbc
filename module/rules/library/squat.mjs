@@ -35,7 +35,7 @@ export const SQUAT_TRAIT_RULES = [
     id: "squat.voidInVeins",
     label: "Пустота в Венах: Преимущество в невесомости (ориентация/передвижение)",
     when: { hasTrait: "Void in Veins", weightlessScene: true },
-    effects: [{ kind: "rollMode", target: ["char:ag", "skill:acrobatics"], mode: "keepBest", rolls: 2,
+    effects: [{ kind: "rollMode", target: "basedon:ag", mode: "keepBest", rolls: 2,
                 label: "Пустота в Венах: Преимущество в невесомости" }]
   },
   {

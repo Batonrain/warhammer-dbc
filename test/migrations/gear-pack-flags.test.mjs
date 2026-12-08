@@ -29,6 +29,16 @@ describe("gearPackFlagPatch", () => {
     expect(staleTwinOf({ id: "g1", system: { linkedWeapon: "" }, flags: { [NS]: { demolitionVest: true } } }, own)).toBe(null);
     expect(staleTwinOf({ id: "g1", system: { linkedWeapon: "X" }, flags: { [NS]: { twinId: "abc" } } }, own)).toBe(null);
   });
+  it("имплант со встроенной атакой (Когти-Лезвия, возврат QA 07.12): парное оружие снимается и без метки", () => {
+    const own = [{ type: "weapon", flags: { [NS]: { integralAttack: true, grantedByItem: "i1" } } }];
+    expect(staleTwinOf({ id: "i1", type: "implant", system: { linkedWeapon: "X" }, flags: { [NS]: { twinId: "abc" } } }, own)).toBe("abc");
+    expect(staleTwinOf({ id: "i1", type: "implant", system: { linkedWeapon: "X" }, flags: { [NS]: { twinId: "abc" } } }, [])).toBe(null);
+  });
+  it("в паке у имплантов со встроенной атакой нет парного оружия", async () => {
+    const { packDocByFileHint } = await import("../support/pack-doc.mjs");
+    for (const f of ["packs-src/implants/Кибернетика/Blade_Tines___Когти_Лезвия_nFV6Or2LPv9glXlT.json",
+      "packs-src/implants/Кибернетика/Sonic_Shrieker___Звуковой_Крикун_t9ncnfJySLwSCftJ.json"]) expect(packDocByFileHint(f).system.linkedWeapon).toBe("");
+  });
   it("старая копия без встроенной атаки — пара остаётся (единственное оружие)", () => {
     const item = { id: "g1", system: { linkedWeapon: "X" }, flags: { [NS]: { silverFangs: true, twinId: "abc" } } };
     expect(staleTwinOf(item, [])).toBe(null);

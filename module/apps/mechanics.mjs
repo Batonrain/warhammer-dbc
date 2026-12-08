@@ -734,7 +734,7 @@ const CAPABILITY_APT_SCOPE_LABELS = { skill: "Навык", talent: "Талант
 // «+10 к тестам Ловкости», и в «перебросить тест Ловкости».
 const REROLL_SCOPES = [
   ["all",        "любой тест"],
-  ["char",       "тест характеристики"],
+  ["char",       "тест характеристики и навыков на ней"],
   ["skill",      "тест навыка"],
   ["attack",     "тест атаки"],
   // Атака безоружная или естественным оружием (интегральная, ctx.unarmed) — Амулет Клыков (снаряжение С-1,
@@ -799,7 +799,7 @@ const REROLL_SCOPES = [
 ];
 const REROLL_SCOPE_LABEL = (e) => {
   switch (e.rerollScope) {
-    case "char":  return e.rerollChar ? `тест ${CHARACTERISTICS[e.rerollChar]?.label || e.rerollChar}` : "";
+    case "char":  return e.rerollChar ? `тесты ${CHARACTERISTICS[e.rerollChar]?.label || e.rerollChar} и навыков на ней` : "";
     case "skill": return e.skillKey ? `тест «${SKILLS_DEF[e.skillKey]?.label || e.skillKey}»` : "";
     case "power": return e.powerName ? `манифестация «${e.powerName}»` : "манифестация любой психосилы";
     default: return REROLL_SCOPES.find(([v]) => v === e.rerollScope)?.[1] || "";
@@ -3469,9 +3469,13 @@ export async function syncArchetypeSuppression(actor, now = Number(game?.time?.w
  * флагом nullSuppressed и возвращает их при выходе — та же цепочка
  * пересинхронизации, что у Чистой Формы ниже. Зовётся хуком на появление/
  * снятие Черты-метки зоны и на новую мутацию/имплант (warhammer-dbc.mjs).
+ * `zoneChanged: false` — повод не вход/выход, а новая мутация: Пустота та же,
+ * пересобирать спорные нечего, а новая свои выдачи получает сама (applyMechEntry).
+ * Пересборка в этот момент шла внахлёст с первой выдачей и клала Черту дважды
+ * (QA 07.12: «Массивный Интеллект» — две Unnatural Intelligence).
  * @returns {Promise<string[]>} имена предметов, сменивших состояние
  */
-export async function syncNullZoneSuppression(actor) {
+export async function syncNullZoneSuppression(actor, { zoneChanged = true } = {}) {
   const names = [];
   for (const item of [...(actor?.items ?? [])]) {
     let want;
@@ -3483,7 +3487,7 @@ export async function syncNullZoneSuppression(actor) {
       // { inPariahVoid: false } (rules/void-split.mjs, task-f568): живые
       // правила следят сами, а эффекты, выданные Черты/Таланты и интегральные
       // атаки пересобираются здесь же, при входе/выходе из Пустоты.
-      if (item.type === "mutation" && !want && hasVoidGatedEntries(getItemMechanics(item))) {
+      if (zoneChanged && item.type === "mutation" && !want && hasVoidGatedEntries(getItemMechanics(item))) {
         await syncMechanicsEffects(item);
         await syncGrantedAbilities(item);
         await syncGrantedEquipment(item);

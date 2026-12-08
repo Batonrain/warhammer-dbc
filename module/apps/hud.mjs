@@ -750,8 +750,10 @@ export function initHUD() {
   if (document.getElementById(EL_ID)) return;
   const el = document.createElement("div");
   el.id = EL_ID;
-  (document.getElementById("ui-bottom") ?? document.getElementById("interface") ?? document.body)
-    .appendChild(el);
+  // Прямо в body, как «Окружение» и Календарь: #ui-middle Foundry несёт transform (масштаб интерфейса), и
+  // position:fixed внутри него отсчитывается от его 60% ширины, а не от окна — на 1024 px панель сжималась
+  // до 48 px, СТАТУС с «Ход» уезжал под чат (QA hud-1024-px, 08.12).
+  document.body.appendChild(el);
   document.body.classList.add("wh-hud-on");
   refreshHUD();
 

@@ -393,7 +393,7 @@ export function openAttackDialog(ctx) {
           if (sabreSecond) {
             const reason = sabreSecondAttackBlockFor(actor, item);
             if (reason) {
-              ui.notifications.warn(`⚠️ Сабля: ${reason}.`);
+              ui.notifications.warn(`⚠️ ${sabrePendingHussar ? "Гусар" : "Сабля"}: ${reason}.`);
               return false;
             }
           }

@@ -100,7 +100,7 @@ export function mutilatorRules(actor) {
   const lb = "🪚 Расчленитель: переброс успешного BS";
   const lw = "🪚 Расчленитель: переброс проваленного WS";
   return [
-    { id: "astartes.mutilator.bs", label: lb, effects: [{ kind: "rollMode", target: ["weapon:ranged", "char:bs"], mode: "rerollSuccess", rolls: 2, who: "forced", label: lb }] },
-    { id: "astartes.mutilator.ws", label: lw, effects: [{ kind: "rollMode", target: ["weapon:melee", "char:ws"], mode: "rerollFail", rolls: 2, who: "forced", label: lw }] }
+    { id: "astartes.mutilator.bs", label: lb, effects: [{ kind: "rollMode", target: ["weapon:ranged", "basedon:bs"], mode: "rerollSuccess", rolls: 2, who: "forced", label: lb }] },
+    { id: "astartes.mutilator.ws", label: lw, effects: [{ kind: "rollMode", target: ["weapon:melee", "basedon:ws"], mode: "rerollFail", rolls: 2, who: "forced", label: lw }] }
   ];
 }

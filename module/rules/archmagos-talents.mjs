@@ -4,7 +4,7 @@
 //  Черт и Талантов, без Foundry. Кнопки и запись в акторов —
 //  module/combat/archmagos.mjs.
 //
-//  «Машинный слуга» — актор с Чертой Machine (X) или с Имплантами Механикум.
+//  «Машинный слуга» — актор с Чертой Machine (X), сервитор/робот или с Имплантами Механикум.
 //  Демоническая машина (Machine + Daemonic) считается демоном, а не машиной,
 //  пока у Архимагоса нет Инфернакса («считает демонические машины машинами, а
 //  не демонами, в расчёте Командования и Миньонов»).
@@ -16,6 +16,7 @@
 import { hasItemNamed } from "./req-atom.mjs";
 import { isMachineTrait } from "./flesh-is-weak.mjs";
 import { itemHasName } from "./predicates.mjs";
+import { isServitorOrRobot } from "./binary-dominion.mjs";
 
 const NS = "warhammer-dbc";
 const num = v => Number(v) || 0;
@@ -35,7 +36,9 @@ export function hasMechanicusImplants(actor) {
     && MECHANICUS_IMPLANT_CATEGORIES.includes(String(i.system?.category ?? "mechanicus")));
 }
 
-const hasMachineTrait = actor => [...(actor?.items ?? [])].some(isMachineTrait);
+// Сервитор/робот (метка-Черта или Миньон группы «Машина») — тоже машина: core стр. 111, «Машина — отображает
+// сервиторов, роботов и дронов» (QA 08.12: сервитор без Machine (X) выпадал из Доктрины Императив).
+const hasMachineTrait = actor => [...(actor?.items ?? [])].some(isMachineTrait) || isServitorOrRobot(actor);
 const isDaemonic = actor => actor?.type === "daemon" || actor?.type === "demonPrince"
   || [...(actor?.items ?? [])].some(i => i?.type === "trait" && (itemHasName(i, "Daemonic") || itemHasName(i, "Демонический")));
 

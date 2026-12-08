@@ -17,6 +17,7 @@
 //  Постельный режим.
 // ════════════════════════════════════════════════════════════════════════════
 
+import { roundsPassed } from "../rules/rounds-passed.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
 import {
   ogrynRegenStep, OGRYN_REGEN_FLAG, OGRYN_REGEN_BANK_FLAG, SECONDS_PER_COMBAT_ROUND
@@ -69,10 +70,8 @@ export async function ogrynRegenClock(actor, { from, to }) {
  * пройденный вперёд Раунд. Откат Раунда назад времени не добавляет.
  */
 export async function ogrynRegenCombatRound(combat, changed) {
-  const now = Number(changed?.round);
-  const prev = Number(combat?.previous?.round ?? now - 1);
-  const rounds = now - prev;
-  if (!(rounds > 0)) return;
+  const rounds = roundsPassed(combat, changed);
+  if (!rounds) return;
   for (const combatant of combat.combatants ?? []) {
     if (combatant.actor) await ogrynRegenAdvance(combatant.actor, rounds * SECONDS_PER_COMBAT_ROUND, { source: "combat" });
   }

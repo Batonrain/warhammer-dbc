@@ -13,6 +13,7 @@
 
 import { isImplantActive } from "../rules/item-gates.mjs";
 import { itemHasName } from "../rules/predicates.mjs";
+import { roundsPassed } from "../rules/rounds-passed.mjs";
 
 const NS = "warhammer-dbc";
 export const SHRIEKER_BANK_FLAG = "shriekerBank";
@@ -57,7 +58,7 @@ export function shriekerClock(actor, { from, to }) {
 
 /** Смена Раунда: 5 с каждому комбатанту за пройденный вперёд Раунд. */
 export async function shriekerCombatRound(combat, changed) {
-  const rounds = Number(changed?.round) - Number(combat?.previous?.round ?? Number(changed?.round) - 1);
-  if (!(rounds > 0)) return;
+  const rounds = roundsPassed(combat, changed);
+  if (!rounds) return;
   for (const c of combat.combatants ?? []) if (c.actor) await shriekerAdvance(c.actor, rounds * 5);
 }

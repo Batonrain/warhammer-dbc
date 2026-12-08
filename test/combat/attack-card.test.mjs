@@ -461,6 +461,16 @@ describe("карточка атаки", () => {
     expect(html).toContain("Радиус взрыва <b>3м</b>");
   });
 
+  it("промах со смещением: шаблон и «Применить урон» в точке смещения (Флак, Сергей 08.12)", () => {
+    const html = card({
+      hit: false, deg: 2, hitsCount: 0, hits: [{ total: 9, loc: "Торс" }], wp: { blastRating: 3 },
+      notes: { blastScatter: { distance: 6, radius: 3, dir: { n: 3, label: "Вправо", icon: "➡️" } } }
+    });
+    expect(html).toContain("wh-place-template-btn");
+    expect(html).toMatch(/<button class="wh-apply-dmg-btn[^>]*data-damage="9"/);
+    expect(html).not.toContain("wh-place-template-btn\" type=\"button\" data-shape=\"circle\" data-meters=\"0\"");
+  });
+
   it("без смещения заметка о промахе взрыва не печатается", () => {
     expect(card({ hit: false, deg: 2, hits: [], hitsCount: 0 })).not.toContain("Взрыв мимо цели");
   });
@@ -834,6 +844,11 @@ describe("кнопка верхового попадания: засада дл�
     expect(btn(card())).toContain('data-unseen="0"');
     expect(btn(card({ ambush: true }))).toContain('data-unseen="1"');
     expect(btn(card({ unseen: true }))).toContain('data-unseen="1"');
+  });
+  // QA 07.12 (task-c40e): у подрыва Жилета кнопка была — взрыв и поток накрывают обоих, делить нечего.
+  it("взрыв и поток — без кнопки", () => {
+    expect(card({ wp: { blastRating: 6 } })).not.toContain("wh-mount-hit-btn");
+    expect(card({ wp: { spray: true } })).not.toContain("wh-mount-hit-btn");
   });
 });
 

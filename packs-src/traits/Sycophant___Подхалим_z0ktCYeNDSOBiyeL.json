@@ -129,13 +129,14 @@
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
               "label": "Подхалим: +15 к Лояльности Миньона",
-              "code": "// Подхалим: +15 к Лояльности самого Миньона (значение и максимум). Откат при снятии Черты — poolApplied (warhammer-dbc.mjs).\nconst L = actor.system.loyalty ?? {};\nconst amount = 15;\nawait actor.update({ \"system.loyalty.max\": (Number(L.max) || 0) + amount, \"system.loyalty.value\": (Number(L.value) || 0) + amount });\nawait item.setFlag(\"warhammer-dbc\", \"poolApplied\", { pool: \"loyalty\", amount, max: true });",
+              "code": "// Подхалим: +15 к Лояльности самого Миньона (значение и максимум). Откат при снятии Черты — poolApplied (warhammer-dbc.mjs).\nif (item.getFlag(\"warhammer-dbc\", \"poolApplied\")) return;\nconst L = actor.system.loyalty ?? {};\nconst amount = 15;\nawait actor.update({ \"system.loyalty.max\": (Number(L.max) || 0) + amount, \"system.loyalty.value\": (Number(L.value) || 0) + amount });\nawait item.setFlag(\"warhammer-dbc\", \"poolApplied\", { pool: \"loyalty\", amount, max: true });",
               "scriptThrottleUnit": "",
               "scriptThrottleMax": 1,
               "when": {
                 "negate": false,
                 "conditions": []
-              }
+              },
+              "scriptOnGrant": true
             }
           ]
         }

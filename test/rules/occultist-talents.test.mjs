@@ -157,7 +157,7 @@ describe("occultistTalentRules: правила реестра (rules/sources.mjs
     expect(occultistTalentRules(a, {})).toEqual([]);
   });
 
-  it("собирает оба char-правила Glorious Purpose (char:wp/char:fel) разом", () => {
+  it("собирает оба char-правила Glorious Purpose (basedon:wp/basedon:fel) разом", () => {
     const a = {
       items: [talentOf("Glorious Purpose"), weaponOf(true, true)],
       system: {
@@ -169,8 +169,8 @@ describe("occultistTalentRules: правила реестра (rules/sources.mjs
     const rules = occultistTalentRules(a, { targetActor: daemonTarget });
     const byTarget = Object.fromEntries(rules.map(r => [r.effects[0].target, r.effects[0].value]));
     // Inf 60: W 30 → +30, Fel 20 → +40 — оба char-правила ненулевые и оба в списке.
-    expect(byTarget["char:wp"]).toBe(30);
-    expect(byTarget["char:fel"]).toBe(40);
+    expect(byTarget["basedon:wp"]).toBe(30);
+    expect(byTarget["basedon:fel"]).toBe(40);
     expect(rules.length).toBe(2);
   });
 

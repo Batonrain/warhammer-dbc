@@ -153,6 +153,7 @@ describe("Гусар: выбор оружия второй атаки", () => {
       await activateSabreSecondAttack("Actor.a", "s");
       expect(captured.dialog).toBeNull();
       expect(captured.warnings.join(" ")).toMatch(/выберите цель/);
+      expect(captured.warnings.join(" ")).toMatch(/^Гусар: /); // QA 07.12: не «Сабля:»
       delete globalThis.fromUuid;
     });
 

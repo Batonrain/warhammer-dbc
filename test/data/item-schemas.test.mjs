@@ -16,7 +16,7 @@ import fs   from "node:fs";
 import path from "node:path";
 
 import { ITEM_DATA_MODELS } from "../../module/data/index.mjs";
-import { packDocuments, leaves, isEmpty, PACK_SCAN_TIMEOUT } from "../support/pack-docs.mjs";
+import { packDocuments, allPackDocuments, leaves, isEmpty, PACK_SCAN_TIMEOUT } from "../support/pack-docs.mjs";
 
 /**
  * По типу: папка packs-src с его документами, умолчания прежнего template.json
@@ -493,7 +493,7 @@ const TYPES = {
       },
       vehicleMount: {
         isMounted: false, operator: "gunner", stationId: "", mount: "turret",
-        hArc: "360°", vArc: "", standard: false, reloads: 10, sourceSize: null
+        hArc: "360°", vArc: "", standard: false, reloads: 10, options: [], sourceSize: null
       },
       drukhari: false,
       // Ручной щит — рукопашное оружие, дающее AP на прикрываемые зоны
@@ -866,6 +866,16 @@ describe("типы данных предметов", () => {
       }, PACK_SCAN_TIMEOUT);
     });
   }
+
+  // Аудит 07.12: орудия внутри машин несут варианты разъёма (Книга Машин); без поля схемы Foundry
+  // их отбрасывал, и список «Вариант орудия» на листе техники не появлялся.
+  it("орудия внутри техники: варианты разъёма (vehicleMount.options) не теряются", () => {
+    const Model = ITEM_DATA_MODELS.weapon;
+    const weapons = allPackDocuments("vehicles").flatMap(({ doc }) => (doc.items ?? [])
+      .filter(i => i.type === "weapon" && i.system?.vehicleMount?.options?.length));
+    expect(weapons.length).toBeGreaterThan(100);
+    for (const w of weapons) expect(new Model(w.system).toObject().vehicleMount.options).toEqual(w.system.vehicleMount.options);
+  }, PACK_SCAN_TIMEOUT);
 
   // ── Разовые переезды ──────────────────────────────────────────────────────
   describe("Фракция: parent → parentKey", () => {

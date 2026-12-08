@@ -82,7 +82,7 @@ export function situationalSocialRules(actor, ctx = {}) {
     rules.push({
       id: SITUATIONAL_SOCIAL_RULE_IDS.idolater, when: {},
       label: "Идолопоклонник: встречный бросок против Команды или соц. взаимодействия кумира",
-      effects: [{ kind: "rollBonus", target: ["social", "char:wp"], value: IDOLATER_OPPOSED_PENALTY, askOnly: true }]
+      effects: [{ kind: "rollBonus", target: ["social", "basedon:wp"], value: IDOLATER_OPPOSED_PENALTY, askOnly: true }]
     });
   }
 

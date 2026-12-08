@@ -169,6 +169,24 @@ describe("вид 2: выданное записью (Черты, атаки, с�
     expect(list.some(i => i.flags?.[NS]?.abilityEntryId === "centaur-9-crawler")).toBe(false);
     expect(c9.flags[NS].nullSuppressed).toBeFalsy();
   });
+  // QA 07.12: новая «Массивный Интеллект» получала Unnatural Intelligence дважды — хук зоны
+  // на createItem мутации пересобирал выдачи внахлёст с первой выдачей. Без смены зоны — не трогает.
+  it("новая мутация (зона не менялась) — выдачи не пересобираются", async () => {
+    const mech = await import("../../module/apps/mechanics.mjs");
+    const mi = doc("packs-src/mutations/Дары_Богов/Тзинч", "nVS5HfCDMmCSC2Jl");
+    mi.id = "mi"; mi.type = "mutation"; mi.effects = [];
+    mi.setFlag = async (s, k, v) => { mi.flags[s][k] = v; };
+    const list = [mi];
+    let created = 0;
+    const actor = Object.assign(Object.create(globalThis.Actor.prototype), {
+      id: "A", name: "Мудрец", type: "character", system: { characteristics: {} },
+      items: Object.assign(list, { contents: list }), getFlag: () => undefined,
+      deleteEmbeddedDocuments: async () => [], createEmbeddedDocuments: async (_t, data) => { created += data.length; return []; }
+    });
+    mi.parent = actor;
+    await mech.syncNullZoneSuppression(actor, { zoneChanged: false });
+    expect(created).toBe(0);
+  });
 });
 
 describe("вид 3: кнопки kind:\"script\" — проверка внутри", () => {

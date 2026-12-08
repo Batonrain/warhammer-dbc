@@ -44,8 +44,23 @@ function immuneMutant(patronGod = "khorne") {
   return sheetOf(class {}, { patronGod, characteristics: { inf: { bonus: 3 } }, items: [item] }).actor;
 }
 
-/** Нажать «Получить» в открытом диалоге с заданными полями. */
-const submit = fields => captured.dialog.buttons.ok.callback(fakeHtml(fields));
+/** Нажать «Получить» в открытом диалоге с заданными полями; ответ окна — его результат. */
+const submit = fields => { captured.dialog.buttons.ok.callback(fakeHtml(fields)); return captured.mutationResult; };
+
+/** Дождаться, пока откроется окно мутаций (заглушка его не рендерит, а запоминает). */
+async function untilMutationDialog() {
+  for (let n = 0; n < 200 && !captured.dialog?.title?.includes("Мутация"); n++) await new Promise(r => setTimeout(r, 0));
+  if (!captured.dialog?.title?.includes("Мутация")) throw new Error("окно мутаций не открылось");
+}
+
+/**
+ * Окно мутаций ждёт ответа (П10.1): тест не ждёт закрытия, а дожидается открытия.
+ * Обещание ответа лежит в captured.mutationResult.
+ */
+async function openMutationDialog(actor, opts) {
+  captured.mutationResult = rollMutationOrGift(actor, opts);
+  await untilMutationDialog();
+}
 
 describe("пул достижимых результатов (mutationPool)", () => {
   it("сдвиг ограничен Бонусом Влияния", () => {
@@ -77,7 +92,7 @@ describe("бросок Мутации / Дара Бога", () => {
 
   it("выбор строки из списка выдаёт именно её", async () => {
     captured.dice = [42];
-    await rollMutationOrGift(mutant());
+    await openMutationDialog(mutant());
     await submit({ "#mg-type": "mutation", "#mg-pick-name": "Освежеванный" });
 
     expect(captured.created).toHaveLength(1);
@@ -87,7 +102,7 @@ describe("бросок Мутации / Дара Бога", () => {
 
   it("покровитель Неделимый бросает дважды, игрок выбирает бросок", async () => {
     captured.dice = [42, 77];
-    await rollMutationOrGift(mutant("undivided"));
+    await openMutationDialog(mutant("undivided"));
     await submit({ "#mg-type": "mutation", "#mg-pick-name": "Рука Смерти" });
 
     expect(captured.created[0].name).toBe("Рука Смерти");
@@ -95,7 +110,7 @@ describe("бросок Мутации / Дара Бога", () => {
 
   it("Рубрика Аримана бросает дважды при любом покровителе: выбор между двумя записями", async () => {
     captured.dice = [42, 77];
-    await rollMutationOrGift(rubricMutant());
+    await openMutationDialog(rubricMutant());
     expect(captured.rolls).toEqual(["1d100", "1d100"]);
     await submit({ "#mg-type": "mutation", "#mg-pick-name": "Рука Смерти" });
     expect(captured.created[0].name).toBe("Рука Смерти");
@@ -105,20 +120,20 @@ describe("бросок Мутации / Дара Бога", () => {
 
   it("без Рубрики кнопки теста W−30 в окне нет", async () => {
     captured.dice = [42];
-    await rollMutationOrGift(mutant("tzeentch"));
+    await openMutationDialog(mutant("tzeentch"));
     expect(captured.dialog.content).not.toContain("mg-rubric-test");
   });
 
   it("у прочих покровителей бросок один", async () => {
     captured.dice = [42];
-    await rollMutationOrGift(mutant("nurgle"));
+    await openMutationDialog(mutant("nurgle"));
 
     expect(captured.rolls).toEqual(["1d100"]);
   });
 
   it("Дар Бога берётся из таблицы покровителя", async () => {
     captured.dice = [42];
-    await rollMutationOrGift(mutant());
+    await openMutationDialog(mutant());
     await submit({ "#mg-type": "gift", "#mg-god": "khorne", "#mg-pick-name": "Ведьмоискатель", "#mg-pick-god": "khorne" });
 
     expect(captured.created[0].name).toBe("Ведьмоискатель");
@@ -126,7 +141,7 @@ describe("бросок Мутации / Дара Бога", () => {
 
   it("ничего не выбрано в списке — уходит бросок без сдвига", async () => {
     captured.dice = [42];
-    await rollMutationOrGift(mutant());
+    await openMutationDialog(mutant());
     await submit({ "#mg-type": "mutation" });
 
     expect(captured.created[0].name).toBe("Иллюзия Нормальности"); // mutationByRoll(42), значение по умолчанию
@@ -135,7 +150,7 @@ describe("бросок Мутации / Дара Бога", () => {
   it("мутация с субмутациями сразу бросает субмутацию и пишет её в предмет", async () => {
     // d100 = 3 → «Животный Гибрид» (таблица субмутаций), d10 = 4 → «Кошка».
     captured.dice = [3, 4];
-    await rollMutationOrGift(mutant());
+    await openMutationDialog(mutant());
     const done = submit({ "#mg-type": "mutation", "#mg-pick-name": "Животный Гибрид" });
 
     // Окно субмутации открывается следом за выдачей мутации.
@@ -151,7 +166,7 @@ describe("бросок Мутации / Дара Бога", () => {
 
   it("карточка в чат несёт оба броска и итог", async () => {
     captured.dice = [42];
-    await rollMutationOrGift(mutant());
+    await openMutationDialog(mutant());
     await submit({ "#mg-type": "mutation", "#mg-pick-name": "Освежеванный" });
 
     expect(captured.chat).toHaveLength(1);
@@ -165,20 +180,20 @@ describe("иммунитет к физическим мутациям (wdbc-gzuf
 
   it("тип «Мутация» не предлагается в диалоге, только Дар Бога", async () => {
     captured.dice = [42];
-    await rollMutationOrGift(immuneMutant());
+    await openMutationDialog(immuneMutant());
     expect(captured.dialog.content).not.toContain('value="mutation"');
     expect(captured.dialog.content).toContain("Не получает физических мутаций");
   });
 
   it("Неделимый второй бросок не бросается — Мутация ему всё равно недоступна", async () => {
     captured.dice = [42];
-    await rollMutationOrGift(immuneMutant("undivided"));
+    await openMutationDialog(immuneMutant("undivided"));
     expect(captured.rolls).toEqual(["1d100"]);
   });
 
   it("выбор Дара Бога из списка по-прежнему работает как обычно", async () => {
     captured.dice = [42];
-    await rollMutationOrGift(immuneMutant());
+    await openMutationDialog(immuneMutant());
     await submit({ "#mg-type": "gift", "#mg-god": "khorne", "#mg-pick-name": "Ведьмоискатель", "#mg-pick-god": "khorne" });
     expect(captured.created[0].name).toBe("Ведьмоискатель"); // из таблицы Даров Кхорна, не Общих мутаций
   });
@@ -203,10 +218,12 @@ describe("Рубрика Аримана: переброс старой мута�
     };
     return actor;
   }
-  async function startReroll(actor) {
+  // Окно мутаций ждёт ответа: переброс не завершается, пока окно открыто.
+  async function startReroll(actor, ids = ["old1"]) {
     const run = rerollOldMutations(actor);
-    await captured.press("ok", fakeForm({}, { "input[name=pick]:checked": [{ value: "old1" }] }));
-    await run;
+    await captured.press("ok", fakeForm({}, { "input[name=pick]:checked": ids.map(value => ({ value })) }));
+    await untilMutationDialog();
+    return { run }; // не само обещание: async-функция дождалась бы его
   }
   it("«Отмена» в окне мутаций: старая на месте, но право на переброс потрачено", async () => {
     globalThis.game.user = { isGM: false };
@@ -221,10 +238,90 @@ describe("Рубрика Аримана: переброс старой мута�
     globalThis.game.user = { isGM: false };
     const actor = sorcererWithOld();
     captured.dice = [42, 77];
-    await startReroll(actor);
+    const { run } = await startReroll(actor);
     await submit({ "#mg-type": "mutation", "#mg-pick-name": "Рука Смерти" });
+    await run;
     expect(captured.created.map(d => d.name)).toEqual(["Рука Смерти"]);
     expect(actor.deleted).toEqual(["old1"]);
     expect(actor.getFlag("warhammer-dbc", RUBRIC_REROLL_FLAG)).toBe(true);
+  });
+  // П10.1: окна идут по одному — второе открывается только после ответа на первое,
+  // и «Отмена» (закрытие) первого не удаляет ничего.
+  it("две старые мутации: окна по очереди, «Отмена» первого её не теряет", async () => {
+    globalThis.game.user = { isGM: false };
+    const actor = sorcererWithOld();
+    actor.items.push({ id: "old2", name: "Рука Смерти", type: "mutation", system: {}, flags: {} });
+    captured.dice = [42, 77, 10, 20];
+    const { run } = await startReroll(actor, ["old1", "old2"]);
+    const first = captured.dialog;
+    await new Promise(r => setTimeout(r, 0));
+    expect(captured.dialog).toBe(first); // второе окно ещё не открыто
+    captured.dialog = null;
+    first.close();                       // «Отмена» / крестик
+    await untilMutationDialog();
+    expect(actor.deleted).toEqual([]);
+    await submit({ "#mg-type": "mutation", "#mg-pick-name": "Освежеванный" });
+    await run;
+    expect(actor.deleted).toEqual(["old2"]);
+  });
+});
+
+describe("окно мутаций ждёт ответа (П10.1)", () => {
+  beforeEach(() => resetCaptured());
+  it("«Получить» — ответ окна выданный предмет", async () => {
+    captured.dice = [42];
+    await openMutationDialog(mutant());
+    const item = await submit({ "#mg-type": "mutation", "#mg-pick-name": "Освежеванный" });
+    expect(item?.name).toBe("Освежеванный");
+  });
+  it("«Отмена» или крестик — ответ null, ничего не выдано", async () => {
+    captured.dice = [42];
+    await openMutationDialog(mutant());
+    captured.dialog.close();
+    expect(await captured.mutationResult).toBeNull();
+    expect(captured.created).toEqual([]);
+  });
+  it("close после «Получить» не перебивает ответ (Dialog v1 закрывает окно, не дождавшись колбэка)", async () => {
+    captured.dice = [42];
+    await openMutationDialog(mutant());
+    captured.dialog.buttons.ok.callback(fakeHtml({ "#mg-type": "mutation", "#mg-pick-name": "Освежеванный" }));
+    captured.dialog.close();
+    expect((await captured.mutationResult)?.name).toBe("Освежеванный");
+  });
+});
+
+// Сергей 07.12 (вопрос «Отмена» в окне мутации с карточки, вариант 1): от мутации с карточки
+// Порога Порчи и Ответа Богов не уйти — закрытое окно не гасит карточку, повтор показывает тот же бросок.
+import { rollMutationFromCard } from "../../module/sheets/tabs/mutations.mjs";
+import { handleCorruptionButton } from "../../module/combat/corruption-thresholds.mjs";
+describe("мутация с карточки: «Отмена» не уводит от мутации", () => {
+  beforeEach(() => resetCaptured());
+  it("закрыл окно — карточка не гаснет; повтор — тот же d100; «Получить» — гаснет", async () => {
+    const actor = mutant();
+    actor.isOwner = true;
+    captured.dice = [42, 90];
+    let done = rollMutationFromCard(actor, "msg1");
+    await untilMutationDialog();
+    captured.dialog.close();
+    expect(await done).toBe(false);
+    expect(captured.created).toEqual([]);
+    captured.dialog = null;
+    done = rollMutationFromCard(actor, "msg1");
+    await untilMutationDialog();
+    expect(captured.dialog.content).toContain("<b>42</b>");   // не 90: d100 не перебрасывается
+    expect(captured.rolls.filter(f => f === "1d100")).toHaveLength(1);
+    captured.dialog.buttons.ok.callback(fakeHtml({ "#mg-type": "mutation", "#mg-pick-name": "Освежеванный" }));
+    expect(await done).toBe(true);
+    expect(actor.getFlag("warhammer-dbc", "cardMutationRolls.msg1")).toBeUndefined();
+  });
+  it("карточка Порога: закрытое окно — кнопка остаётся рабочей (false для runCardOnce)", async () => {
+    const actor = mutant();
+    actor.isOwner = true;
+    captured.dice = [42];
+    const done = handleCorruptionButton("mutation", actor, { messageId: "m2" });
+    await untilMutationDialog();
+    captured.dialog.close();
+    expect(await done).toBe(false);
+    expect(actor.getFlag("warhammer-dbc", "cardMutationRolls.m2")).toEqual([42, null]);
   });
 });

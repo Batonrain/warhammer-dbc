@@ -1361,7 +1361,7 @@ export function attackCard({
       💥 Взрыв мимо цели — смещение ${notes.blastScatter.grenadier ? `<b class="wh-scatter-dist">${notes.blastScatter.distance}</b>м` : `<b>${notes.blastScatter.distance}м</b>`}
       <span class="wh-scatter-dir-icon">${notes.blastScatter.dir.icon}</span> <b class="wh-scatter-dir">${notes.blastScatter.dir.label}</b>
       (роза, направление ${notes.blastScatter.dir.n}/8) от точки прицела.
-      Радиус взрыва <b>${notes.blastScatter.radius}м</b> — проверьте, не задело ли исходную цель или тех, кто рядом.
+      Радиус взрыва <b>${notes.blastScatter.radius}м</b> — разместите шаблон в точке смещения и примените урон всем в нём (прямого попадания нет).
       ${notes.blastScatter.grenadier ? `
       <div class="wh-grenadier-row">
         <button class="wh-grenadier-reduce-btn" type="button" data-reduce="${notes.blastScatter.grenadier.reduce}"
@@ -1398,7 +1398,9 @@ export function attackCard({
       <summary>Показать кубы</summary>
       ${blocks.dice}
     </details>` : "",
-      hit ? `
+      // Взрыв и поток (стр. 478 «Атака По Скакуну» — для одиночной атаки) накрывают и всадника,
+      // и скакуна, если оба в зоне: делить попадание по дублю там нечего.
+      hit && !wp.blastRating && !wp.spray ? `
     <button class="wh-mount-hit-btn" type="button" data-roll="${rv}" data-unseen="${unseen || ambush ? 1 : 0}" data-attack="${attackerUuid}|${itemUuid}" title="Цель верхом: по книжной формуле (дубль/чётность) определяет, попало по всаднику или скакуну — бросок уже в карточке, перепечатывать не нужно">
       🐎 Верховое попадание (выберите токен цели)
     </button>` : "",
@@ -1413,7 +1415,7 @@ export function attackCard({
             sixthSenseBypassAvailable, musicOfBattleBypassAvailable, isMelee, burst, attackerIsHorde, hitLocLabel, attackId: cardAttackId }) : "",
       // Пожиратель Пламени (Странная Неуязвимость, 8): Реакция на стрельбу E Dmg — и на Спрей, где Избегания нет.
       (hit && !isMelee && damageType === "energy") ? flameEaterSection({ attackId: cardAttackId }) : "",
-      applyDamageSection(hit ? hits : [], { wp, pen, damageType, damageSubtype, weaponName, actorName,
+      applyDamageSection((hit || notes.blastScatter) ? hits : [], { wp, pen, damageType, damageSubtype, weaponName, actorName,
                                             vehicleSide, isMelee, burst, weaponRange,
                                             attackerUuid, itemUuid, hordeHits, deadlyTrapLegacyDelta, fangVenomDose, butcherDice, pyromaniac, torrent,
                                             fanaticIntercepts, burstSecondary: burstSecondaryTargets.length > 0,

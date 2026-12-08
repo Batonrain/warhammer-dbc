@@ -122,9 +122,8 @@ export async function handleCorruptionButton(kind, actor, ds = {}) {
   }
   switch (kind) {
     case "mutation": {
-      const { rollMutationOrGift } = await import("../sheets/tabs/mutations.mjs");
-      await rollMutationOrGift(actor, { failed: ds.failed === "1", replaceOld: ds.replace === "1" });
-      return true;
+      const { rollMutationFromCard } = await import("../sheets/tabs/mutations.mjs");
+      return rollMutationFromCard(actor, ds.messageId, { failed: ds.failed === "1", replaceOld: ds.replace === "1" });
     }
     case "faith": return faithCor100Test(actor);
     case "pure": return pureThresholdTests(actor);

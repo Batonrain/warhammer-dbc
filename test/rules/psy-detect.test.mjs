@@ -61,6 +61,9 @@ describe("кто засекает манифестацию", () => {
     expect(detectionFor(actor([{ type: "talent", name: "Warp Sense / Варп-Чутьё" }]), ev)).toEqual({ level: null, offerWarpSense: true });
     expect(hasWarpSense({ items: [{ type: "talent", name: "Warp Sense / Варп-Чутьё" }] })).toBe(true);
     expect(sustainsWarpSightPower({ items: [{ type: "psychicPower", name: "Warp Sight / Варп-Зрение", system: { isSustained: true } }] })).toBe(true);
+    // Имя в паке — через дефис (QA warp-sight-2911).
+    expect(sustainsWarpSightPower({ items: [{ type: "psychicPower", name: "Warp-Sight / Варп-Зрение", system: { isSustained: true } }] })).toBe(true);
+    expect(sustainsWarpSightPower({ items: [{ type: "psychicPower", name: "Warp-Sight / Варп-Зрение", system: { isSustained: false } }] })).toBe(false);
   });
 });
 

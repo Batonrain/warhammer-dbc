@@ -220,6 +220,25 @@ describe("sweepAurasOnScene: Инфернальное Знакомство см�
     expect(without.log).toEqual({ created: [], deleted: [] });
   });
 
+  // QA 07.12: Daemonic Presence 5/5 → 15/20 — аура выдаёт другую ступень Ужаса, прежняя метка уходит.
+  it("источник сменил выдачу (другая ступень Ужаса) — прежний штраф снят, выдан новый", async () => {
+    const old = granted(5, { reduce: 0 });
+    old.flags[FLAG].auraGrant = "Compendium.test.DreadOld|";
+    const { scene, log } = world({ targetItems: [old] });
+    await sweepAurasOnScene(scene);
+    expect(log.deleted).toEqual(["dread5"]);
+    expect(wpChange(log.created[0]).value).toBe(-10);
+    expect(log.created[0].flags[FLAG].auraGrant).toBe("Compendium.test.Dread|");
+  });
+
+  it("выдача не менялась (подпись совпадает) — ничего не трогается", async () => {
+    const same = granted(10, { reduce: 0 });
+    same.flags[FLAG].auraGrant = "Compendium.test.Dread|";
+    const { scene, log } = world({ targetItems: [same] });
+    await sweepAurasOnScene(scene);
+    expect(log).toEqual({ created: [], deleted: [] });
+  });
+
   it("штраф, выданный до этой правки (флага смягчения нет), у персонажа без Таланта не перевыдаётся", async () => {
     const { scene, log } = world({ targetItems: [granted(10)] });
     await sweepAurasOnScene(scene);

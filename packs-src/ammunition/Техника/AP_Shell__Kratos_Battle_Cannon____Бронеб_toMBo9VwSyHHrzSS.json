@@ -25,7 +25,7 @@
     "damageOverride": "3d10+10",
     "penetrationOverride": 14,
     "rangeOverride": 0,
-    "weaponTag": "Kratos Battle Cannon",
+    "weaponTag": "Kratos Battlecannon|Kratos Battle Cannon",
     "special": "Меняет RoF орудия на S/2/–.",
     "properties": [
       {

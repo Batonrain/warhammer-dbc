@@ -121,12 +121,13 @@ describe("Пак: иммунитеты к радиации, ядам и боле
     for (const i of drukhari) expect(i.flags?.[FLAG]?.mechanics, i.name).toEqual(ALL);
   }, PACK_SCAN_TIMEOUT);
 
-  it("известный пробел: «Daemonic (+X)» Элитных архетипов Друкхари иммунитета не несут (отдельная задача)", () => {
+  // QA 08.12: книга пишет «Daemonic (+4)» и у Демон-Принца — персонажу без своей Daemonic это и есть Черта.
+  it("«Daemonic (+X)» Элитных архетипов несут те же три иммунитета", () => {
     const elite = allPackDocuments("traits").filter(({ file }) => path.basename(file).startsWith("Daemonic___") && file.includes("Элитные_архетипы"));
     expect(elite.length).toBe(5);
     for (const { doc } of elite) {
       const m = doc.flags?.[FLAG]?.mechanics;
-      expect(hasRadiationImmunity(m) || hasPoisonImmunity(m) || hasDiseaseImmunity(m), doc.name).toBe(false);
+      expect(hasRadiationImmunity(m) && hasPoisonImmunity(m) && hasDiseaseImmunity(m), doc.name).toBe(true);
     }
   }, PACK_SCAN_TIMEOUT);
 
@@ -318,7 +319,6 @@ describe("daemonicRadiationPatch: копия до правки пака", () => 
     "Daemonic Armament (Адский Клинок)",
     "Daemonic Presence / Демоническое Присутствие (10/10)",
     "Daemonic Dread (−10 W) / Демонический Ужас (−10 к W)",
-    "Daemonic (+3) / Демонический",
     "Nurgle's Blessing"
   ])("«%s» — не Daemonic этой правки, не трогается", name => {
     const item = staleCopy(bestiaryItem(), { name });
@@ -328,6 +328,12 @@ describe("daemonicRadiationPatch: копия до правки пака", () => 
   it("двуязычное «Daemonic (4) / Демонический (4)» Друкхари — по имени, как и «Daemonic (4)»", () => {
     const item = staleCopy(DEMONS[0].daemonic[0], { name: "Daemonic (4) / Демонический (4)" });
     expect(daemonicRadiationPatch(item, CTX)).not.toBeNull();
+  });
+
+  it("«Daemonic (+4) / Демонический» Элитного архетипа на акторе — по имени (версия 3)", () => {
+    const item = staleCopy(DEMONS[0].daemonic[0], { name: "Daemonic (+4) / Демонический" });
+    expect(daemonicRadiationPatch(item, CTX)).not.toBeNull();
+    expect(daemonicRadiationPatch(staleCopy(DEMONS[0].daemonic[0], { name: "Daemonic Dread (+4) / Демонический" }), CTX)).toBeNull();
   });
 
   it("не Черта (предмет другого типа с тем же именем) не трогается", () => {

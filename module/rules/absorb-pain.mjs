@@ -10,10 +10,13 @@ export const ABSORB_PAIN_FLAG = "absorbPainRounds";
 /** Ключ Раунда боя; вне боя — пустая строка (ограничения нет). */
 export const absorbPainRoundKey = combat => (combat?.id ? `${combat.id}:${Number(combat.round) || 0}` : "");
 
-/** Можно ли впитать боль с этой цели в этом Раунде: map — { uuid цели: ключ Раунда }. */
+/** Ключ цели в флаге: uuid без точек — точку в ключе update Foundry разворачивает во вложенный объект (QA 07.12). */
+export const absorbPainTargetKey = uuid => String(uuid ?? "").replaceAll(".", "_");
+
+/** Можно ли впитать боль с этой цели в этом Раунде: map — { ключ цели: ключ Раунда }. */
 export function absorbPainAvailable(map, targetUuid, combat) {
   const key = absorbPainRoundKey(combat);
-  return !key || (map ?? {})[targetUuid] !== key;
+  return !key || (map ?? {})[absorbPainTargetKey(targetUuid)] !== key;
 }
 
 /** Цель в радиусе P.b метров (расстояние неизвестно — не блокируем, решает стол). */

@@ -200,7 +200,7 @@ export function occultistTalentRules(actor, ctx = {}) {
     if (bonus) {
       rules.push({
         id: `gloriousPurpose.${char}`, label: "Славное Назначение", when: {},
-        effects: [{ kind: "rollBonus", target: `char:${char}`, value: bonus, label: "Славное Назначение" }]
+        effects: [{ kind: "rollBonus", target: `basedon:${char}`, value: bonus, label: "Славное Назначение" }]
       });
     }
   }
