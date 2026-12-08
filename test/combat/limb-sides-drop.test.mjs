@@ -98,6 +98,15 @@ describe("itemsToDrop — что выпадает из руки", () => {
     expect(drop.map(i => i.id)).toEqual(["maul"]);
   });
 
+  it("«Не считать руки» (Сергей 08.12): лишнее без назначенной руки не падает", () => {
+    const maul = weapon("maul", "2р");
+    const system = sysWith(lostSideFields("lostArms", "left"));
+    const npc = { items: [maul], system, flags: { "warhammer-dbc": { ignoreHands: true } } };
+    expect(itemsToDrop(npc, "left", { wrist: true }).map(i => i.id)).toEqual([]);
+    const armless = { ...npc, system: sysWith({ ...lostSideFields("lostArms", "left"), ...lostSideFields("lostArms", "right") }) };
+    expect(itemsToDrop(armless, "left", { wrist: true }).map(i => i.id)).toEqual(["maul"]);
+  });
+
   it("другая рука ничего не теряет", () => {
     const system = sysWith(lostSideFields("lostArms", "left"));
     expect(itemsToDrop({ items: [sword, claws], system }, "left").map(i => i.id)).toEqual([]);

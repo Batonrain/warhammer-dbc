@@ -12,7 +12,7 @@ import { describe, it, expect } from "vitest";
 import {
   currentMeleeGrip, weaponHandsRequired, getHeldHand, setHeldHand,
   baseHandsFromTraits, maxHands, handHeldItems, handsOccupied, canEquipInHands,
-  twoHandedTestPenalty
+  twoHandedTestPenalty, ignoresHands, IGNORE_HANDS_FLAG
 } from "../../module/rules/hands.mjs";
 
 const flags = {};
@@ -295,6 +295,16 @@ describe("handsOccupied / canEquipInHands", () => {
 
     const p3 = weapon({ id: "p3", system: { weaponClass: "pistol" }, equippedNew: true });
     expect(canEquipInHands(a, p3)).toBe(false);
+  });
+
+  it("галочка актора «Не считать руки» (Сергей 08.12): НПС берёт в руки всё оружие сразу", () => {
+    const p1 = weapon({ id: "p1", system: { weaponClass: "pistol" } });
+    const p2 = weapon({ id: "p2", system: { weaponClass: "pistol" } });
+    const heavy = weapon({ id: "h1", system: { weaponClass: "heavy" } });
+    const a = { ...actor([p1, p2]), flags: { "warhammer-dbc": { [IGNORE_HANDS_FLAG]: true } } };
+    expect(ignoresHands(a)).toBe(true);
+    expect(canEquipInHands(a, heavy)).toBe(true);
+    expect(ignoresHands(actor([p1]))).toBe(false);
   });
 
   it("тяжёлое оружие (2 руки) исключает одновременный пистолет (wdbc-3xqh)", () => {

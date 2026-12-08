@@ -11,7 +11,8 @@
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
-import { hasTandem, tandemHostOk, tandemGuestOk, tandemProfiles, buildTandemProfile } from "../rules/tandem.mjs";
+import { hasTandem, tandemHostOk, tandemGuestOk, tandemProfiles, buildTandemProfile, tandemGuestData } from "../rules/tandem.mjs";
+import { KEEP_INTEGRATED } from "./integrated-gun.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -34,7 +35,7 @@ export async function embedTandem(actor, host, guest) {
   });
   // Выводимый профиль «Ударить оружием» идёт после авторских: сохранённый выбор профиля мог съехать.
   await host.unsetFlag?.(NS, "hudProfile");
-  await guest.delete();
+  await guest.delete({ [KEEP_INTEGRATED]: true }); // встроенный в гостя штык едет с ним в тандем
   await postTestCard(actor, {
     icon: rollIcon("wrench", "#ffb84d"),
     title: `Тандем — ${esc(actor.name)}`,
@@ -50,9 +51,8 @@ export async function extractTandem(actor, host, profileIdx) {
   const entry = tandemProfiles(host).find(t => t.idx === Number(profileIdx));
   if (!entry) { ui.notifications?.warn("Тандем: встроенного оружия нет."); return false; }
   const { profile } = entry;
-  const data = profile.tandemSource ? structuredClone(profile.tandemSource) : null;
+  const data = tandemGuestData(profile);
   if (!data) { ui.notifications?.warn("Тандем: исходное оружие не сохранено — вернуть нечего."); return false; }
-  data.system = { ...(data.system ?? {}), magazineCur: Number(profile.magazineCur) || 0, loadedAmmoId: profile.loadedAmmoId || "", equipped: false };
   // Прежний _id сохраняется: модификации оружия привязаны к нему (system.installedOn), и пока оружие сидело в тандеме,
   // они остались на листе — после извлечения снова стоят на нём. Моды встроенного оружия действуют на выстрел из профиля-тандема (combat/weapon-mods.mjs::getActiveMods).
   await actor.createEmbeddedDocuments("Item", [data], { keepId: true });

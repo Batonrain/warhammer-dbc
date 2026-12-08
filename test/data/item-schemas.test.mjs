@@ -201,7 +201,7 @@ const TYPES = {
         // И-10: AP щита.
         shieldApMod: 0, shieldFoldable: false, blastShielding: false, reactivePlate: false, pavise: false,
         // И-11: перегрев плазмы, Настройка Мощности.
-        burnoutHeatsink: false, criticalCapacitor: false, delayerHeatsink: false, maximalNoRecharge: false, rizaTuning: false,
+        burnoutHeatsink: false, criticalCapacitor: false, delayerHeatsink: false, maximalNoRecharge: false, rizaTuning: false, luciusTuning: false, helicalMount: false,
         // И-12: ракеты, гранаты, Лафет.
         ricochetGrenade: false, safetyFuse: false, fuseInertDamage: "", gunCarriage: false,
         // Остаток И-7/И-8 и одиночные.

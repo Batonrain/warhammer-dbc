@@ -9,6 +9,7 @@ import { ammoFitsWeapon } from "../rules/ammo-override.mjs";
 import { weaponHandsRequired, handsOccupied } from "../rules/hands.mjs";
 import { ordinatorLoader, ordinatorLoaderCost } from "../rules/secutor-talents.mjs";
 import { getModEffects, effectiveClipMax } from "./weapon-mods.mjs";
+import { helicalReloadAp } from "../rules/integrated-gun.mjs";
 import { modReloadAp, magazineAfterReload, rapidReloadAllowed } from "../rules/weapon-mod-reload.mjs";
 import { roundKeyOf } from "../rules/resource-pools.mjs";
 
@@ -278,7 +279,10 @@ export async function _reloadWeapon(actor, weapon, { profileIdx = null } = {}) {
     : getModEffects(actor, weapon, { profile: ownIdx >= 0 ? prof : null }); // штык: магазин и моды винтовки
   const duplusMod = modFx.duplusModId ? actor.items.get(modFx.duplusModId) : null;
   const duplusFlip = !!duplusMod && !duplusMod.system?.duplusFlipped;
-  const baseCost = modReloadAp(reloadApCost(sys.reload, modFx.reloadMod), modFx, { duplusFlip });
+  // Спиральный Магазин с подствольником (core стр. 200, решение Сергея 08.12): Rld магазина = ½ Rld подствольника,
+  // но не ниже своей.
+  const ownCost = modReloadAp(reloadApCost(sys.reload, modFx.reloadMod), modFx, { duplusFlip });
+  const baseCost = ownIdx < 0 ? helicalReloadAp(weapon, ownCost) : ownCost;
   // Ординатор: технический + манипулирующий мехадендриты работают Заряжающим (Rld −1).
   // Складывается с прочими ускорениями (решение Сергея 21.11.2026): сперва Rld −1,
   // потом лучшее из Быстрой Перезарядки и Во Всеоружии (те двое между собой не складываются).

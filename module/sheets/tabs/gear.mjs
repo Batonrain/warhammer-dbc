@@ -515,8 +515,17 @@ export function activateGearListeners(root, actor, {
   // Древкопушка / Ствол-рукоятка (core стр. 222, вариант Б): встроить ствол в носитель или извлечь.
   on(root, ".weapon-mod-integrate", "click", async ev => {
     ev.preventDefault(); ev.stopPropagation();
+    const mod = actor.items.get(ev.currentTarget.dataset.itemId); // до await: потом currentTarget — null (QA 08.12)
     const { toggleIntegratedGun } = await import("../../combat/integrated-gun.mjs");
-    await toggleIntegratedGun(actor, actor.items.get(ev.currentTarget.dataset.itemId));
+    await toggleIntegratedGun(actor, mod);
+  });
+
+  // Комби-Болтер (core стр. 171): «Заменить ствол» / «⏏ Извлечь» подствольника без мода Комби.
+  on(root, ".weapon-replace-barrel", "click", async ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    const host = actor.items.get(ev.currentTarget.dataset.itemId); // до await: потом currentTarget — null
+    const { toggleBarrelSwap } = await import("../../combat/integrated-gun.mjs");
+    await toggleBarrelSwap(actor, host);
   });
 
   // Заряды мода (И-7): бак Прометеева Поля, Ядовитый Желоб, батарея Подавителя Инерции.

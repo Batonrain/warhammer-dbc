@@ -69,7 +69,11 @@ export function powerModeOf(weapon) {
  * Поправки выбранного режима для getModEffects ({} — режим обычный или Power Setting нет).
  * @returns {{damageMod:number, penMod:number, reliabilityMod:number, addProps:object[], label:string}|null}
  */
-export function powerSettingEffects(weapon, activeMods = [], { riza = false } = {}) {
+export function powerSettingEffects(weapon, activeMods = [], { riza = false, lucius = false } = {}) {
+  // Паттерн Люций (core стр. 171, Лонглаз): «Настройка мощности перманентно в режиме Перегрузки
+  // (Dmg +2, Pen +2, Surge (4)), но без обычного штрафа –2 к Надежности» — флаг режима не читается.
+  if (lucius && weapon?.type === "weapon") return { damageMod: 2, penMod: 2, reliabilityMod: 0,
+    addProps: [{ key: "surge", rating: 4, rating2: 0 }], label: "Настройка Мощности: Перегрузка (Паттерн Люций)" };
   if (!hasPowerSetting(weapon, activeMods)) return null;
   const mode = POWER_MODES[powerModeOf(weapon)];
   if (!mode.key) return null;

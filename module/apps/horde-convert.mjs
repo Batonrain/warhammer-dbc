@@ -79,7 +79,8 @@ export async function convertActorToHorde(actor) {
   });
   if (!horde) return null;
 
-  if (kept.length) await horde.createEmbeddedDocuments("Item", kept);
+  // keepId: моды держатся за id оружия (installedOn) — иначе встроенный штык/подствольник срезался бы.
+  if (kept.length) await horde.createEmbeddedDocuments("Item", kept, { keepId: true });
 
   ui.notifications.info(
     `Орда «${horde.name}» создана: Магнитуда ${start}, предметов перенесено ${kept.length}.`);
@@ -141,7 +142,7 @@ export async function convertHordeToActor(horde) {
   });
   if (!actor) return null;
 
-  if (kept.length) await actor.createEmbeddedDocuments("Item", kept);
+  if (kept.length) await actor.createEmbeddedDocuments("Item", kept, { keepId: true });
 
   ui.notifications.info(
     `«${actor.name}» создан из Орды: предметов перенесено ${kept.length}. Расставьте Расу/Архетип/Броню вручную (см. Заметки).`);

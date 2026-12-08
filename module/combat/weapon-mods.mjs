@@ -13,6 +13,7 @@ import { itemHasKey } from "../rules/item-marker.mjs";
 import { isItemActive } from "../apps/effects.mjs";
 import { retinalDisplayBlocked } from "../rules/vision-aids.mjs";
 import { powerSettingEffects } from "../rules/power-setting.mjs";
+import { BARREL_SWAP } from "../rules/integrated-gun.mjs";
 import { sightEffectsOf, sightGrants, SIGHT_EFFECT } from "../rules/sight-effects.mjs";
 import { buffValue, isUnarmedBuffTarget } from "../rules/psy-weapon-buff.mjs";
 import { modProfileMatches } from "../rules/weapon-mod-profile.mjs";
@@ -205,7 +206,7 @@ export function getModEffects(actor, weapon, { profile = null, weaponOff = false
     laserDot: false,
     // Режим мода (И-6, rules/weapon-mod-mode.mjs): урон/Пробитие/дальность «задать», ± кубики, ½ урона по дистанциям.
     rangeSet: 0, penMult: 1, damageDiceMod: 0, damageSet: "", swarmBonusDice: 0, halfDamageBands: [],
-    twinLinkedNoHit: false, noAmmoUse: false, smokeOnShooter: 0, rofFullSet: 0,
+    twinLinkedNoHit: false, noAmmoUse: false, smokeOnShooter: 0, rofFullSet: 0, rofSingleOnly: false,
     // Моды, которые после атаки в режиме изнашиваются (Бласт) или тратят заряд (бак Вспышки): [{id, name, wear, charge}].
     modeAfterAttack: [],
     // Бласт Модуль: «при Надёжности −1 режим нельзя использовать — оружие Заклинивает».
@@ -235,7 +236,12 @@ export function getModEffects(actor, weapon, { profile = null, weaponOff = false
   // Накопленный износ режима (Бласт Модуль) — Надёжность оружия, даже когда режим выключен, до ремонта.
   for (const m of getInstalledMods(actor, weapon)) fx.reliabilityMod -= Math.max(0, Number(m.system?.wear) || 0);
   // Древкопушка: «интеграция винтовки без Combi снижает Баланс оружия на 1» — пока ствол встроен (не для выстрела).
-  if (!profile?.integrated) for (const p of (weapon?.system?.profiles ?? [])) fx.balanceMod += Number(p?.integratedBalance) || 0;
+  // Комби-Болтер (core стр. 171): ствол заменён подствольником — «теряет свойство Twin-Linked и второй магазин»
+  // (второй магазин — двойной расход Twin-Linked; магазин в системе один).
+  if (!profile?.integrated) for (const p of (weapon?.system?.profiles ?? [])) {
+    fx.balanceMod += Number(p?.integratedBalance) || 0;
+    if (p?.integratedModId === BARREL_SWAP) fx.removeProps.push("twinLinked");
+  }
   const activeMods = getActiveMods(actor, weapon, { profile });
   fx.laserDot = !!sightGrants(activeMods, SIGHT_EFFECT.laserDot);
   for (const mod of activeMods) {
@@ -355,7 +361,10 @@ export function getModEffects(actor, weapon, { profile = null, weaponOff = false
   // Power Setting / Настройка Мощности (rules/power-setting.mjs): выбранный режим — Усиление или
   // Перегрузка — даёт Dmg/Pen/Надёжность и Surge поверх обычных эффектов модов.
   // Паттерн Риза (И-11) на этом же оружии смягчает режимы (rules/power-setting.mjs).
-  const power = powerSettingEffects(weapon, activeMods, { riza: activeMods.some(m => m.system?.effects?.rizaTuning) });
+  const lucius = activeMods.some(m => m.system?.effects?.luciusTuning);
+  const power = powerSettingEffects(weapon, activeMods, { riza: activeMods.some(m => m.system?.effects?.rizaTuning), lucius });
+  // Паттерн Люций: «RoF уменьшается до S/–/–» (rules/weapon-mod-mode.mjs::sysWithModRof).
+  if (lucius) fx.rofSingleOnly = true;
   if (power) {
     fx.damageMod += power.damageMod;
     fx.penMod += power.penMod;

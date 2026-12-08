@@ -469,6 +469,12 @@ export function palmsFree(actor) {
   return occ.max - (occ.used - Math.max(0, notPalm));
 }
 
+/** Флаг актора «Не считать руки» (Сергей 08.12): НПС держит в руках всё своё оружие сразу. */
+export const IGNORE_HANDS_FLAG = "ignoreHands";
+
+/** Галочка «Не считать руки»: снимает только запрет взять оружие, когда руки заняты. */
+export const ignoresHands = actor => !!actor?.flags?.["warhammer-dbc"]?.[IGNORE_HANDS_FLAG];
+
 /**
  * Хватит ли рук, чтобы ДОПОЛНИТЕЛЬНО экипировать предмет. Проверяет только
  * прирост от этого конкретного действия — уже существующие «нелегальные»
@@ -479,6 +485,7 @@ export function palmsFree(actor) {
  * тогда здоровая рука не нужна.
  */
 export function canEquipInHands(actor, item) {
+  if (ignoresHands(actor)) return true;
   if (isWristMounted(item, actor)) {
     const occ = handsOccupied(actor, { exclude: item.id });
     return occ.wristUsed + 1 <= occ.wrists;

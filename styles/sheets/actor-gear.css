@@ -363,6 +363,14 @@
 }
 
 .warhammer-dbc .gear-cat-body { padding: 4px 6px 6px; }
+/* «Заменить ствол» Комби-Болтера (core стр. 171): кнопка как у «Встроить ствол», пометка потери Twin-Linked */
+.warhammer-dbc .weapon-replace-barrel { flex: 0 0 auto; width: auto; margin-left: 4px; padding: 0 6px; font-size: 0.82em; line-height: 1.5; }
+.warhammer-dbc .gear-barrel-lost { font-size: 0.82em; color: #ffcf70; }
+/* «Не считать руки» (rules/hands.mjs::IGNORE_HANDS_FLAG) — только ГМу, над таблицей оружия */
+.warhammer-dbc .gear-ignore-hands { display: flex; align-items: center; gap: 5px; padding: 2px 4px 5px; font-size: 0.82em; cursor: pointer; }
+.warhammer-dbc .gear-ignore-hands input { flex: 0 0 auto; width: auto; height: auto; margin: 0; }
+.warhammer-dbc .gear-ignore-hands .gih-hint { opacity: 0.75; }
+.warhammer-dbc .gear-ignore-hands .gih-gm { padding: 0 5px; font-size: 0.85em; color: #ffcf70; border: 1px solid #ffcf70; border-radius: 3px; }
 .warhammer-dbc .gear-cat.collapsed .gear-cat-body { display: none; }
 
 /* Носитель с установленными модами */

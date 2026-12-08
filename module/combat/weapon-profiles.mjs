@@ -404,7 +404,9 @@ export function sysWithProfileFire(sys, profile) {
     ...(profile.integrated ? { damageSubtype: profile.damageSubtype ?? "" } : {}),
     // Встроенный ствол рукопашного оружия (Древкопушка/Ствол-рукоятка, rules/integrated-gun.mjs):
     // выстрел из него — стрелковая атака классом самого ствола (attackIsMelee читает weaponClass).
-    ...(profile.fireClass ? { weaponClass: profile.fireClass } : {})
+    ...(profile.fireClass ? { weaponClass: profile.fireClass } : {}),
+    // Подствольник Комбищита: штраф как у атаки щитом (rules/integrated-gun.mjs).
+    ...(Number(profile.attackMod) ? { attackBonus: (Number(sys.attackBonus) || 0) + Number(profile.attackMod) } : {})
   };
 }
 

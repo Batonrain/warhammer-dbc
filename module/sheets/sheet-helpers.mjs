@@ -66,7 +66,7 @@ const TALENT_TYPE = (() => {
 import { getModEffects, effectiveClipMax, getInstalledMods } from "../combat/weapon-mods.mjs";
 import { onGunCarriage } from "../rules/launcher-mods.mjs";
 import { modRange, modePen, modeDamage, modBalance, modReloadApCost } from "../rules/weapon-mod-mode.mjs";
-import { integratedProfileOf } from "../rules/integrated-gun.mjs";
+import { integratedProfileOf, INTEGRATE_UI, BARREL_SWAP, barrelSwapOk } from "../rules/integrated-gun.mjs";
 import { qualityEffects, armorQualityView, wornArmorQuality } from "../constants/quality.mjs";
 import { armorFigureView } from "./armor-figure.mjs";
 import { ammoFitsWeapon }                           from "../rules/ammo-override.mjs";
@@ -685,7 +685,7 @@ function buildGetDataUncached(actor) {
       damage:          (modeDamage(s.damage || "", modFx) || "") + dmgSuffix,
       damageType:      DAMAGE_TYPES[s.damageType] ?? s.damageType,
       penetration:     effPen,
-      rof:             `${s.rof_single}/${s.rof_semi + (modFx.rofSemiMod || 0)}/${Math.max(s.rof_full + (modFx.rofFullMod || 0), modFx.rofFullSet || 0)}`,
+      rof:             modFx.rofSingleOnly ? `${s.rof_single}/0/0` : `${s.rof_single}/${s.rof_semi + (modFx.rofSemiMod || 0)}/${Math.max(s.rof_full + (modFx.rofFullMod || 0), modFx.rofFullSet || 0)}`,
       magazineCur:     s.magazineCur || 0,
       magazineMax:     effClipMax || 0,
       special:         s.special,
@@ -816,6 +816,7 @@ function buildGetDataUncached(actor) {
       installedOn: i.system.installedOn || "",
       // Древкопушка / Ствол-рукоятка (вариант Б): кнопка «Встроить ствол / Извлечь» (.weapon-mod-integrate).
       integrable:  !!i.system.effects?.integratesWeapon && !!i.system.installedOn,
+      integrateUi: INTEGRATE_UI[i.system.effects?.integratesWeapon] ?? INTEGRATE_UI.polearm,
       integratedName: i.system.effects?.integratesWeapon
         ? (integratedProfileOf(actor.items.get(i.system.installedOn ?? ""), i.id)?.profile?.integratedName ?? "") : ""
     };
@@ -856,7 +857,10 @@ function buildGetDataUncached(actor) {
     magLabel:    magazineLabel(i),
     weight:      i.system.weight,
     infoguard:   supportsInfoguard(i) ? (i.system.infoguard || 0) : null,
-    mods:        allWeaponMods.filter(m => m.system.installedOn === i.id).map(weaponModView)
+    mods:        allWeaponMods.filter(m => m.system.installedOn === i.id).map(weaponModView),
+    // Комби-Болтер (core стр. 171): «Заменить ствол» подствольником без мода; подстрока «Подствольник: …» с «Извлечь».
+    canReplaceBarrel: barrelSwapOk(i),
+    replacedBarrel:   integratedProfileOf(i, BARREL_SWAP)?.profile?.integratedName ?? ""
   }));
 
   // Свободные моды оружия (не установлены или носитель удалён)

@@ -193,6 +193,7 @@ import { migrateNoosphereConnect } from "./module/migrations/noosphere-connect.m
 import { migrateTechPackFlags } from "./module/migrations/tech-pack-flags.mjs";
 import { migrateGearPackFlags } from "./module/migrations/gear-pack-flags.mjs";
 import { migrateIntegralWeaponMods } from "./module/migrations/integral-weapon-mods.mjs";
+import { migrateDanglingWeaponMods } from "./module/migrations/dangling-weapon-mods.mjs";
 import { migrateLegacyDynamicBonus } from "./module/migrations/legacy-dynamic-bonus.mjs";
 import { migrateRitualFailureKind } from "./module/migrations/ritual-failure-kind.mjs";
 import { migrateVehicleWeaponRange } from "./module/migrations/vehicle-weapon-range.mjs";
@@ -570,6 +571,7 @@ Hooks.once("init", () => {
     "techPackFlagsTokensVersion",
     "gearPackFlagsTokensVersion",
     "integralWeaponModsTokensVersion",
+    "danglingWeaponModsTokensVersion",
     "legacyDynamicBonusTokensVersion",
     "ritualFailureKindTokensVersion",
     "vehicleWeaponRangeTokensVersion",
@@ -831,6 +833,10 @@ Hooks.once("init", () => {
   game.settings.register("warhammer-dbc", "integralWeaponModsVersion", {
     scope: "world", config: false, type: Number, default: 0
   });
+  // Версия освобождения модов удалённого оружия (QA R4 08.12)
+  game.settings.register("warhammer-dbc", "danglingWeaponModsVersion", {
+    scope: "world", config: false, type: Number, default: 0
+  });
 
   // Версия переноса бонуса Оружия Наследия из профиля в атаку (core-8 п.2.1)
   game.settings.register("warhammer-dbc", "legacyDynamicBonusVersion", {
@@ -1078,7 +1084,7 @@ Hooks.once("ready", async () => {
 // ── Кнопка «Обзор звёздных систем» в меню управления сценой ───────────────────
 // Доступ-фолбэк (на случай иной версии API контролов): game.warhammerDBC.openSystemsOverview()
 Hooks.once("ready", () => {
-  game.warhammerDBC = foundry.utils.mergeObject(game.warhammerDBC || {}, { importBooks, openSystemsOverview, openCraftWorkshop, openCogitatorManager, openTarotReader, openRigManager, openSurgeon, openVeilMystic, veilShift, openSceneNexus, openSceneSettings, migrateWeaponGrips, migrateRemoveGeneSeed, migrateDuplicateOrigins, migrateShipHulls, migrateCharDamageSign, migrateTechPowerCosts, migrateGearEquipped, migrateGunArmSource, migrateLegionGeneSeedSize, migrateImplantAvailability, migrateBornForWarDivination, migrateWarpforgedPlate, migrateNimbleRating, migrateSightAngle, migrateStringListRestore, migrateLimbLossSides, migrateRadRating, migrateDaemonicRadiation, migrateMachineImmunities, migrateRetinalDisplayMark, migrateDrugAddictionFields, migrateDrugAddictionFlag, migrateDiseaseActive, migrateDiseaseActiveAll, migratePlagueMarineRot, migrateHominisFrame, migrateTraitShields, migratePactDisorderGrant, migrateValourOwn, migrateNoosphereConnect, migrateTechPackFlags, migrateGearPackFlags, migrateIntegralWeaponMods, migrateLegacyDynamicBonus, migrateRitualFailureKind, migrateVehicleWeaponRange, migrateDarkSoulFear, migrateWarpGiftedRating, migrateStrangeTechniqueEffect, migrateAdvancePricing, runActorSetup, backfillAspirationGrants, backfillMinionAptSource, stampContentSyncBaseline, openContentSync });
+  game.warhammerDBC = foundry.utils.mergeObject(game.warhammerDBC || {}, { importBooks, openSystemsOverview, openCraftWorkshop, openCogitatorManager, openTarotReader, openRigManager, openSurgeon, openVeilMystic, veilShift, openSceneNexus, openSceneSettings, migrateWeaponGrips, migrateRemoveGeneSeed, migrateDuplicateOrigins, migrateShipHulls, migrateCharDamageSign, migrateTechPowerCosts, migrateGearEquipped, migrateGunArmSource, migrateLegionGeneSeedSize, migrateImplantAvailability, migrateBornForWarDivination, migrateWarpforgedPlate, migrateNimbleRating, migrateSightAngle, migrateStringListRestore, migrateLimbLossSides, migrateRadRating, migrateDaemonicRadiation, migrateMachineImmunities, migrateRetinalDisplayMark, migrateDrugAddictionFields, migrateDrugAddictionFlag, migrateDiseaseActive, migrateDiseaseActiveAll, migratePlagueMarineRot, migrateHominisFrame, migrateTraitShields, migratePactDisorderGrant, migrateValourOwn, migrateNoosphereConnect, migrateTechPackFlags, migrateGearPackFlags, migrateIntegralWeaponMods, migrateDanglingWeaponMods, migrateLegacyDynamicBonus, migrateRitualFailureKind, migrateVehicleWeaponRange, migrateDarkSoulFear, migrateWarpGiftedRating, migrateStrangeTechniqueEffect, migrateAdvancePricing, runActorSetup, backfillAspirationGrants, backfillMinionAptSource, stampContentSyncBaseline, openContentSync });
 });
 
 // ── Одноразовая миграция: хваты + профили ББ из канон-текста (стр. 39, 207-221) ─
@@ -1456,6 +1462,12 @@ Hooks.once("ready", async () => {
   await runMigrationGate({
     key: "integralWeaponModsVersion", tokensKey: "integralWeaponModsTokensVersion", label: "Встроенные моды оружия",
     full: () => migrateIntegralWeaponMods(), tokensOnly: () => migrateIntegralWeaponMods({ tokensOnly: true })
+  });
+  // QA R4 08.12: моды удалённого (отданного) оружия — освободить installedOn (migrations/dangling-weapon-mods.mjs).
+  // Идемпотентна. Ручной перезапуск: game.warhammerDBC.migrateDanglingWeaponMods()
+  await runMigrationGate({
+    key: "danglingWeaponModsVersion", tokensKey: "danglingWeaponModsTokensVersion", label: "Моды без оружия",
+    full: () => migrateDanglingWeaponMods(), tokensOnly: () => migrateDanglingWeaponMods({ tokensOnly: true })
   });
   // core-8 п.2.1: бонус Оружия Наследия считает атака — снять записанный в профиль
   // при Возвышении, иначе сложится дважды. Идемпотентна (migrations/legacy-dynamic-bonus.mjs).

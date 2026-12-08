@@ -1728,7 +1728,8 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
 
   // Настройка Мощности (rules/power-setting.mjs): переключатель режима Усиление/Перегрузка. Режим лежит флагом
   // оружия, числа читает getModEffects при открытии окна — поэтому смена режима переоткрывает окно (как выбор прицела).
-  const hasPowerSettingNow = !isMelee && hasPowerSetting(item, installedMods);
+  // Паттерн Люций держит Перегрузку постоянно — переключателя нет (rules/power-setting.mjs).
+  const hasPowerSettingNow = !isMelee && hasPowerSetting(item, installedMods) && !installedMods.some(m => m.system?.effects?.luciusTuning);
   const powerModeNow = powerModeOf(item);
   const powerModeHtml = hasPowerSettingNow ? `
     <div class="av-row" title="Настройка Мощности: режим переключается свободным действием. Усиление — Dmg+1, Pen+1, Надёжность−1, Surge (2); Перегрузка — Dmg+2, Pen+2, Надёжность−2, Surge (4).">

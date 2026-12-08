@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/weaponmod.svg",
   "folder": "NvazMigqr5D1QKOM",
   "system": {
-    "description": "Настройка мощности перманентно в режиме Перегрузки (+2 Dmg, +2 Pen, Surge (4)), но без обычного штрафа −2 к Надёжности. RoF уменьшается до S/–/– (выставьте вручную).",
+    "description": "Настройка мощности перманентно в режиме Перегрузки (+2 Dmg, +2 Pen, Surge (4)), но без обычного штрафа −2 к Надёжности. RoF уменьшается до S/–/–.",
     "notes": "",
     "category": "ranged",
     "modGroup": "las",
@@ -15,8 +15,8 @@
     "quality": "common",
     "effects": {
       "attackMod": 0,
-      "damageMod": 2,
-      "penMod": 2,
+      "damageMod": 0,
+      "penMod": 0,
       "rangeMod": 0,
       "rangeMult": 1,
       "clipMod": 0,
@@ -26,13 +26,9 @@
       "reliabilityMod": 0,
       "balanceMod": 0,
       "weightPct": 0,
-      "addProps": [
-        {
-          "key": "surge",
-          "rating": 4
-        }
-      ],
-      "removeProps": []
+      "addProps": [],
+      "removeProps": [],
+      "luciusTuning": true
     },
     "drukhari": false,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 171)"
