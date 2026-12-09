@@ -21,6 +21,9 @@ describe("Полевая Сборка", () => {
     expect(fieldSwapMod(mod("Saw Bayonet / Пилоштык", "melee"))).toBe(true);
     expect(fieldSwapMod(mod("Shock Stock / Шоковый Приклад", "melee"))).toBe(false);
     expect(fieldSwapMod(mod("Silencer / Глушитель", "other"))).toBe(false);
+    // Комби-подствольник (тот же Талант, стр. 84): мод Комби встраивает его кнопкой «Встроить».
+    expect(fieldSwapMod({ type: "weaponMod", name: "Combi / Комби", system: { modGroup: "flexibility", effects: { integratesWeapon: "combi" } } })).toBe(true);
+    expect(fieldSwapMod(mod("Combi / Комби", "flexibility"))).toBe(false);
   });
 
   it("пистолет и ручное — да; тяжёлое — нет", () => {

@@ -31,7 +31,7 @@ describe("rulesFromItemMechanics: сборка правил", () => {
       label: "Локус Грации",
       when: {},
       // who — чей бросок перебрасывается; по умолчанию свой, см. capability.test.mjs
-      effects: [{ kind: "rollMode", target: "char:ag", mode: "keepBest", rolls: 2, who: "self" }]
+      effects: [{ kind: "rollMode", target: "basedon:ag", mode: "keepBest", rolls: 2, who: "self" }]
     }]);
   });
 
@@ -206,7 +206,7 @@ describe("wdbc-u0by: реальные pack-файлы «Преимущество
     const mechanics = readMechanics("packs-src/talents/Стойкость/Thumper___Громыхатель_Ju4TfiB2tCSxSx6T.json");
     const rules = rulesFromItemMechanics([asItem("Thumper", mechanics)]);
     expect(rules).toHaveLength(1);
-    expect(rules[0].effects[0]).toMatchObject({ kind: "rollMode", target: "char:t", mode: "keepBest" });
+    expect(rules[0].effects[0]).toMatchObject({ kind: "rollMode", target: "basedon:t", mode: "keepBest" });
   });
 
   it("Lying Speech Of A Liar — опциональный переброс на ЛЮБОЙ соц. тест (честное самоподтверждение, wdbc-u0by)", () => {
@@ -228,7 +228,7 @@ describe("wdbc-u0by: реальные pack-файлы «Преимущество
     expect(mechanics.length).toBeGreaterThan(1); // прежняя группа + новая
     const rules = rulesFromItemMechanics([asItem("Truth-Seer", mechanics)]);
     const rerollRule = rules.find(r => r.effects[0]?.kind === "rollMode");
-    expect(rerollRule.effects[0]).toMatchObject({ target: "char:ws", mode: "keepBest" });
+    expect(rerollRule.effects[0]).toMatchObject({ target: "basedon:ws", mode: "keepBest" });
   });
 });
 

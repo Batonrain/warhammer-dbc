@@ -64,6 +64,24 @@ describe("radiationExposure", () => {
   });
 });
 
+// QA 07.12: Рад Печь (заметка «иммунитет к радиации, кроме Poor.Q») не защищала от фона сцены.
+import { packDocById } from "../support/pack-doc.mjs";
+const RAD_FURNACE = packDocById("packs-src/implants/Адептус_Механикус/Кибернетика_Скитарии", "2lTkY4g8ealysKRr");
+const furnace = quality => ({ ...RAD_FURNACE, id: "rf", system: { ...RAD_FURNACE.system, quality },
+  getFlag: (_s, k) => (k === "installed" ? true : RAD_FURNACE.flags?.["warhammer-dbc"]?.[k]) });
+describe("Рад Печь и радиация сцены", () => {
+  it("Comm.Q — иммунитет: облучения нет", () => {
+    const hero = character({ items: [furnace("common")] });
+    globalThis.canvas = { scene: sceneWith(hero, 5) };
+    expect(radiationExposure(hero)).toMatchObject({ effective: 0, interval: null, protection: { immune: true } });
+  });
+  it("Poor.Q — без иммунитета: фон действует", () => {
+    const hero = character({ items: [furnace("poor")] });
+    globalThis.canvas = { scene: sceneWith(hero, 5) };
+    expect(radiationExposure(hero)).toMatchObject({ effective: 5 });
+  });
+});
+
 describe("sceneRadiationClock", () => {
   it("фон 4: за 3 часа три тика урона в T, карточка в чате", async () => {
     const hero = character();

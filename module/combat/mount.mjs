@@ -1021,8 +1021,11 @@ export async function ironMountTest(rider, { attack = "" } = {}) {
   if (passed && combat) await rider.setFlag("warhammer-dbc", IRON_MOUNT_REDIRECT_FLAG, {
     mountUuid: mount.uuid, ap, combatId: combat.id, round: combat.round, attack });
   const body = passed
-    ? `<div class="roll-outcome"><span class="roll-success">Успех — ${deg} ${_degWord(deg)}. Попадание(я) этой атаки перенесено на скакуна — ${esc(mount.name)}: урон, применённый к всаднику, уйдёт скакуну сам.</span></div>
-       ${ap ? `<div class="roll-defense-note">3+ Успеха: скакуну ещё <b>+${ap} AP</b> от этой атаки (Успехи−2) — прибавится само.</div>` : ""}`
+    ? `<div class="roll-outcome"><span class="roll-success">Успех — ${deg} ${_degWord(deg)}. Попадание(я) этой атаки перенесено на скакуна — ${esc(mount.name)}${combat
+         ? ": урон, применённый к всаднику, уйдёт скакуну сам."
+         // Вне боя Раунда нет — метку не на что ограничить (QA task-12, 08.12): урон применяют скакуну руками.
+         : ". Вне боя система урон не переносит — примените его к скакуну (выделите его токен)."}</span></div>
+       ${ap ? `<div class="roll-defense-note">3+ Успеха: скакуну ещё <b>+${ap} AP</b> от этой атаки (Успехи−2)${combat ? " — прибавится само" : " — учтите при применении урона"}.</div>` : ""}`
     : `<div class="roll-outcome"><span class="roll-failure">Провал — ${deg} ${_degWord(deg)}. Попадание остаётся на всаднике.</span></div>`;
 
   await postCard(rider, {

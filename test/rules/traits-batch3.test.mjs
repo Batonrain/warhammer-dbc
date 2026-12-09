@@ -58,6 +58,9 @@ describe("Подхалим", () => {
     expect(s.code).toContain("system.loyalty.value");
     expect(s.code).toContain("poolApplied");
     expect(s.code).toMatch(/amount = 15/);
+    // QA 07.12: без «При выдаче» запись — только кнопка, Лояльность не росла; повтор не удваивает.
+    expect(s.scriptOnGrant).toBe(true);
+    expect(s.code).toContain(`if (item.getFlag("warhammer-dbc", "poolApplied")) return;`);
     // код синтаксически исполним как тело async-функции
     expect(() => new Function(`return (async function(actor,item){${s.code}})`)).not.toThrow();
   });

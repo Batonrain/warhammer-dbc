@@ -70,7 +70,7 @@ export function diseaseSymptomRules(item, now, { anyFused = false } = {}) {
   if (s.recallAuto) out.push({ id: `disease.recall.${id}`, label: `${name}: идеальная память`, when: {},
     effects: [{ kind: "autoSuccess", target: "all", label: `🧠 Вспоминаю (${name}): автоуспех` }] });
   if (Number(s.curiosityMod)) out.push({ id: `disease.curiosity.${id}`, label: `${name}: тяга к новому`, when: {},
-    effects: [{ kind: "rollBonus", target: "char:wp", value: Number(s.curiosityMod), askOnly: true, label: `🧠 Устоять перед новым знанием (${name})` }] });
+    effects: [{ kind: "rollBonus", target: "basedon:wp", value: Number(s.curiosityMod), askOnly: true, label: `🧠 Устоять перед новым знанием (${name})` }] });
   const social = memovirusSocialPenalty(s, now);
   if (social < 0) out.push({ id: `disease.social.${id}`, label: `${name}: потеря интереса к людям`, when: {},
     effects: [{ kind: "rollBonus", target: "social", value: social, preChecked: true, label: `🧠 ${name}: узнать новое тут нельзя` }] });

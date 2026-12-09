@@ -198,13 +198,16 @@ export async function activateSabreSecondAttack(actorUuid, itemId) {
   if (!actor || !item) return ui.notifications?.warn("Сабля: персонаж или оружие не найдены.");
   // Условия, не зависящие от оружия (цель, Ход, верхом, полудействие), — ДО окна
   // выбора: незачем выбирать оружие, чтобы потом услышать «выберите цель».
+  // Вторая атака Гусара (не Сабли) — отказы подписаны «Гусар» (QA 07.12).
+  const hussar = !!actor.getFlag?.(NS, SABRE_PENDING_FLAG)?.hussar;
+  const who = hussar ? "Гусар" : "Сабля";
   let reason = sabreSecondAttackBlockFor(actor, item);
-  if (reason) return ui.notifications?.warn(`Сабля: ${reason}.`);
-  if (actor.getFlag?.(NS, SABRE_PENDING_FLAG)?.hussar) {
+  if (reason) return ui.notifications?.warn(`${who}: ${reason}.`);
+  if (hussar) {
     item = await chooseHussarWeapon(actor, itemId);
     if (!item) return null;
     reason = sabreSecondAttackBlockFor(actor, item);   // пока выбирали, сцена могла измениться
-    if (reason) return ui.notifications?.warn(`Сабля: ${reason}.`);
+    if (reason) return ui.notifications?.warn(`${who}: ${reason}.`);
   }
   const { showAttackDialog } = await import("../sheets/attack-dialog.mjs");
   return showAttackDialog(actor, item, { sabreSecondAttack: true, forceBase: "mounted" });

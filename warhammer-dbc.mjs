@@ -1296,7 +1296,8 @@ Hooks.once("ready", async () => {
   await runMigrationGate({
     // Версия 2: к радиации (v1) добавлены яды и болезни (daemonic-force-sanctified-warp-weapon
     // п.1–2) — миры, где v1 уже отработала, догоняют недостающие группы.
-    key: "daemonicRadiationVersion", tokensKey: "daemonicRadiationTokensVersion", version: 2, tokensVersion: 2,
+    // Версия 3: копии «Daemonic (+N)» Элитных архетипов (QA 08.12).
+    key: "daemonicRadiationVersion", tokensKey: "daemonicRadiationTokensVersion", version: 3, tokensVersion: 3,
     label: "Иммунитеты Daemonic к радиации, ядам и болезням",
     full: () => migrateDaemonicRadiation(), tokensOnly: () => migrateDaemonicRadiation({ tokensOnly: true })
   });
@@ -1446,7 +1447,7 @@ Hooks.once("ready", async () => {
   // (migrations/gear-pack-flags.mjs). Идемпотентна; новые флаги — дописать в GEAR_FLAG_KEYS и поднять version.
   // Ручной перезапуск: game.warhammerDBC.migrateGearPackFlags()
   await runMigrationGate({
-    key: "gearPackFlagsVersion", tokensKey: "gearPackFlagsTokensVersion", label: "Автоматика снаряжения (С-3б)", version: 3, tokensVersion: 3,
+    key: "gearPackFlagsVersion", tokensKey: "gearPackFlagsTokensVersion", label: "Автоматика снаряжения (С-3б)", version: 4, tokensVersion: 4,
     full: () => migrateGearPackFlags(), tokensOnly: () => migrateGearPackFlags({ tokensOnly: true })
   });
   // 595-r0: встроенные моды (Прицел Игловинтовки) у оружия, купленного не надетым, —
@@ -2456,6 +2457,17 @@ Hooks.on("createItem", handleItemCreated);
 // выдались бы никогда. Собственные записи Конструктора (mechanicsApplied,
 // rollMods, system.effects от weaponProp) под предикат не попадают — рекурсии
 // нет.
+/**
+ * Актор создан сразу с предметами (импорт из бестиария, Actor.create): createItem
+ * на вложенных предметах не срабатывает, и флаг ауры (Daemonic Presence) не
+ * появлялся до пересинхронизации — QA 07.12. Ставим его здесь, у создавшего.
+ */
+export async function syncAurasOnActorCreated(actor, options, userId) {
+  if (game.user.id !== userId || actor.pack) return;
+  for (const item of actor.items ?? []) await syncAuraFlag(item);
+}
+Hooks.on("createActor", syncAurasOnActorCreated);
+
 Hooks.on("updateItem", async (item, changed, options, userId) => {
   if (game.user.id !== userId) return;
   // Качество сменили — записи с гейтом «Когда Качество» (эффекты, Таланты
@@ -2467,9 +2479,11 @@ Hooks.on("updateItem", async (item, changed, options, userId) => {
   // Долговечные записи со значением «rating» (+X Бонуса шаблона Unnatural,
   // +X SPD Двусоставного) тоже пересобираются: сверка идемпотентна и без
   // формулы от рейтинга ничего не пишет (19.11.2026).
-  if (changed?.system?.rating !== undefined && item.parent instanceof Actor
+  // Радиус и ступень ауры по рейтингам (Daemonic Presence X/Y, QA 07.12) — rating2 тоже.
+  if ((changed?.system?.rating !== undefined || changed?.system?.rating2 !== undefined) && item.parent instanceof Actor
       && !mechanicsRelevantChange(changed)) {
     await syncMechanicsEffects(item);
+    await syncAuraFlag(item);
     return syncGrantedEquipment(item);
   }
   // Интегральная атака надеваемого предмета — пока он надет.
@@ -3156,7 +3170,20 @@ function _integralProtected(item) {
   return isItemActive(source);
 }
 
+/**
+ * Подрывной Жилет (Хаос стр. 50; описание предмета — «снять или обезвредить
+ * его самостоятельно нельзя»): смертник не снимает и не выбрасывает его сам,
+ * это делает только ГМ. Раньше значилось «за столом» в заметках предмета.
+ */
+export function demolitionVestLocked(item, isGM = game.user.isGM) {
+  return !isGM && item?.parent instanceof Actor && !!item.getFlag?.("warhammer-dbc", "demolitionVest");
+}
+
 Hooks.on("preDeleteItem", (item) => {
+  if (demolitionVestLocked(item)) {
+    ui.notifications?.warn(`«${item.name}» — смертник не может снять или выбросить его сам: это делает ГМ.`);
+    return false;
+  }
   if (!_integralProtected(item)) return true;
   ui.notifications?.warn(
     `«${item.name}» — интегральная атака: она есть, пока работает то, что её даёт. Убрать можно только источник.`);
@@ -3167,6 +3194,10 @@ Hooks.on("preUpdateItem", (item, changed) => {
   // Ловим только попытку СНЯТЬ: надеть её обратно никто не мешает, а прочие
   // правки оружия (боезапас, модификации, переименование) не запрещены вовсе.
   if (changed?.system?.equipped !== false) return true;
+  if (demolitionVestLocked(item)) {
+    ui.notifications?.warn(`«${item.name}» — смертник не может снять его сам: это делает ГМ.`);
+    return false;
+  }
   if (!_integralProtected(item)) return true;
   ui.notifications?.warn(`«${item.name}» — интегральная атака: снять её нельзя.`);
   return false;
@@ -3262,6 +3293,6 @@ for (const hook of ["createItem", "deleteItem"]) {
   Hooks.on(hook, item => {
     if (game.users.activeGM !== game.user) return;
     if (!(item?.parent instanceof Actor) || !_nullZoneRelevant(item)) return;
-    syncNullZoneSuppression(item.parent).catch(e => console.error("Warhammer DBC | зона Парии/Дискорданта:", e));
+    syncNullZoneSuppression(item.parent, { zoneChanged: item.type === "trait" }).catch(e => console.error("Warhammer DBC | зона Парии/Дискорданта:", e));
   });
 }

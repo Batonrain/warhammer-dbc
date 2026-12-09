@@ -43,7 +43,7 @@ import { useFinalPush, useNeverDie, usePainIllusion, useUnstoppableWrath, finalP
 import { rollNailsTest, giveInToNails, claimSkullOffering, khorneTurnEnd, clearKhorneCombat, temperedGuardDestroy } from "./combat/khorne-berserker.mjs";
 import { harbingerRerollBonus } from "./rules/dark-apostle.mjs";
 import { gmPickMartyrDemon, grantMortalShield, summonMortalDaemon, clearLitanyOnCombatEnd } from "./combat/dark-apostle.mjs";
-import { rollMutationOrGift } from "./sheets/tabs/mutations.mjs";
+import { rollMutationFromCard } from "./sheets/tabs/mutations.mjs";
 import { isSocialSkill } from "./rules/resolve-test.mjs";
 import { applyCritTalentState, collectCritEffects } from "./combat/crit-talents.mjs";
 import { rollShockDeath, rollBleedingTest } from "./combat/shock-death.mjs";
@@ -1245,7 +1245,7 @@ export function registerHooks() {
         if (!apostle) return ui.notifications.warn("Апостол не найден.");
         const run = async () => {
           if (el.dataset.kind === "shield") { await grantMortalShield(apostle); return true; }
-          if (el.dataset.kind === "mutation") { await rollMutationOrGift(apostle); return true; }
+          if (el.dataset.kind === "mutation") return rollMutationFromCard(apostle, message.id);
           return summonMortalDaemon(apostle);
         };
         const done = await runCardOnce(message, "mortalInstrumentUsed", run, "Боги уже ответили по этой карточке.");
@@ -2553,7 +2553,7 @@ export function registerHooks() {
           const el = ev.currentTarget;
           const actor = await fromUuid(el.dataset.actorUuid).catch(() => null);
           const { handleCorruptionButton } = await import("./combat/corruption-thresholds.mjs");
-          if (await runCardOnce(message, "corCardUsed", () => handleCorruptionButton(kind, actor, el.dataset),
+          if (await runCardOnce(message, "corCardUsed", () => handleCorruptionButton(kind, actor, { ...el.dataset, messageId: message.id }),
             "С этой карточки решение уже принято.")) el.disabled = true;
         });
       });
@@ -5316,7 +5316,7 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
       [`flags.warhammer-dbc.${GRAV_STOP_FLAG}`]: now + SECONDS_PER_COMBAT_ROUND
     });
     const pilot = gv.pilotFail
-      ? `<div class="roll-threshold">Пилот: тест Operate(A)${gv.pilotMod >= 0 ? "+" : ""}${gv.pilotMod} (−10 и Манёвренность) — провал: машина ${gv.pilotFail}.</div>` : "";
+      ? `<div class="roll-threshold">Пилот: тест Operate(A)${gv.pilotMod >= 0 ? "+" : ""}${gv.pilotMod} (−10 и Манёвренность ${gv.pilotMod + 10 >= 0 ? "+" : ""}${gv.pilotMod + 10}) — провал: машина ${gv.pilotFail}.</div>` : "";
     return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
       content: `<div class="wh-roll-result"><div class="roll-header">${label} → ${esc(actor.name)}</div>
         <div class="roll-threshold">Размер ${gv.size}: ${gv.damage} непоглощаемого урона в Шасси — Структура ${cur} → ${next}${overflow ? `, Крит. +${overflow}` : ""}. SPD 0 на 1 Раунд.</div>${pilot}</div>` });

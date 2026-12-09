@@ -179,7 +179,17 @@ describe("запись Конструктора «Модификатор тес�
 
   it("области берутся те же, что у Переброса", () => {
     const rules = rulesFromItemMechanics([item("И", [testMod({ modScope: "char", rerollChar: "wp" })])]);
-    expect(rules[0].effects[0].target).toBe("char:wp");
+    expect(rules[0].effects[0].target).toBe("basedon:wp");
+  });
+
+  // Правило Сергея 08.12.2026: модификатор теста характеристики доходит до навыков на ней.
+  it("модификатор характеристики из Конструктора доходит и до навыка на ней, но не до атаки и чужой характеристики", () => {
+    const rules = rulesFromItemMechanics([item("Противогаз", [testMod({ modScope: "char", rerollChar: "t", value: 30 })])]);
+    const val = ctx => rollModsFromRules(rules, ctx).map(m => m.value);
+    expect(val({ kind: "skill", char: "t" })).toEqual([30]);
+    expect(val({ kind: "skill", skill: "athletics", char: "t" })).toEqual([30]);
+    expect(val({ kind: "skill", skill: "athletics", char: "s" })).toEqual([]);
+    expect(val({ kind: "attack", char: "t" })).toEqual([]);
   });
 
   it("modCharBonusMultiplier пишет multiplier в valueFrom («+2×PR», wdbc-jw81)", () => {

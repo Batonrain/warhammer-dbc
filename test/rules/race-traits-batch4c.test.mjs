@@ -3,7 +3,7 @@ import "../support/foundry-stub.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, it, expect } from "vitest";
-import { absorbPainAvailable, absorbPainInRange, absorbPainGain, absorbPainRoundKey } from "../../module/rules/absorb-pain.mjs";
+import { absorbPainAvailable, absorbPainInRange, absorbPainGain, absorbPainRoundKey, absorbPainTargetKey } from "../../module/rules/absorb-pain.mjs";
 import { CAPABILITIES } from "../../module/constants/capabilities.mjs";
 
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => {
@@ -16,12 +16,21 @@ const entries = prefix => docs.find(j => (j.name || "").startsWith(prefix)).flag
 describe("Впитать боль", () => {
   it("раз в Раунд боя с одной цели; другая цель и вне боя — можно", () => {
     const combat = { id: "c1", round: 2 };
-    const map = { "Actor.a": "c1:2" };
+    const map = { [absorbPainTargetKey("Actor.a")]: "c1:2" };
     expect(absorbPainAvailable(map, "Actor.a", combat)).toBe(false);
     expect(absorbPainAvailable(map, "Actor.b", combat)).toBe(true);
     expect(absorbPainAvailable(map, "Actor.a", { id: "c1", round: 3 })).toBe(true);
     expect(absorbPainAvailable(map, "Actor.a", null)).toBe(true);
     expect(absorbPainRoundKey(null)).toBe("");
+  });
+  // QA 07.12: ключ «Actor.a» в update Foundry разворачивался в absorbPainRounds.Actor.a — проверка не находила его.
+  it("ключ цели без точек — переживает разворот update, и у статиста (uuid токена) тоже", () => {
+    for (const uuid of ["Actor.a", "Scene.s.Token.t.Actor.a"]) {
+      const k = absorbPainTargetKey(uuid);
+      expect(k).not.toContain(".");
+      expect(absorbPainAvailable({ [k]: "c1:2" }, uuid, { id: "c1", round: 2 })).toBe(false);
+    }
+    expect(absorbPainTargetKey("Scene.s.Token.t.Actor.a")).not.toBe(absorbPainTargetKey("Actor.a"));
   });
   it("радиус P.b метров; неизвестное расстояние не блокирует", () => {
     expect(absorbPainInRange(4, 4)).toBe(true);

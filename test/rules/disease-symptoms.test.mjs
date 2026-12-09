@@ -23,7 +23,7 @@ describe("Мемовирус", () => {
     const fx = rules.flatMap(r => r.effects);
     expect(fx.find(e => e.kind === "autoSuccess")).toMatchObject({ target: "all" });
     // askOnly: только галочкой в окне — ритуал и тесты без окна −20 не получают (ревью).
-    expect(fx.find(e => e.target === "char:wp")).toMatchObject({ kind: "rollBonus", value: -20, askOnly: true });
+    expect(fx.find(e => e.target === "basedon:wp")).toMatchObject({ kind: "rollBonus", value: -20, askOnly: true });
     expect(fx.find(e => e.target === "social")).toMatchObject({ value: -10, preChecked: true });
     expect(fx.some(e => e.auto)).toBe(false);
   });

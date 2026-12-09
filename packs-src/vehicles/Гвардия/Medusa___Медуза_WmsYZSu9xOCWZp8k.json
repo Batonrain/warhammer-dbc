@@ -1,5 +1,5 @@
 {
-  "name": "Medusa / Медуза (САУ)",
+  "name": "Medusa / Медуза",
   "type": "vehicle",
   "img": "systems/warhammer-dbc/assets/art/doombc-machines/meduza.webp",
   "folder": "4YpNrnjyLQcEIx4x",
@@ -485,7 +485,7 @@
   ],
   "_id": "WmsYZSu9xOCWZp8k",
   "prototypeToken": {
-    "name": "Medusa / Медуза (САУ)",
+    "name": "Medusa / Медуза",
     "displayName": 30,
     "actorLink": false,
     "width": 1,

@@ -387,6 +387,9 @@ export function profileHasOwnFire(profile) {
 
 /** system оружия, каким его видит атака/перезарядка этим профилем. */
 export function sysWithProfileFire(sys, profile) {
+  // Примкнутый штык (rules/integrated-gun.mjs, core стр. 199): удар — рукопашная атака телом штыка
+  // (класс, хват, Баланс, досягаемость, категория), магазин и режимы ствола в ней не участвуют.
+  if (profile?.meleeBody) return { ...sys, ...profile.meleeBody };
   if (!profileHasOwnFire(profile)) return sys;
   const n = k => Number(profile[k]) || 0;
   return {
@@ -397,6 +400,8 @@ export function sysWithProfileFire(sys, profile) {
     ...(n("range") > 0 ? { range: n("range") } : {}),
     weaponType: profile.weaponType || sys.weaponType,
     loadedAmmoId: profile.loadedAmmoId || "",
+    // Встроенный ствол — свой подвид урона, даже пустой (не лазерный подвид винтовки-носителя).
+    ...(profile.integrated ? { damageSubtype: profile.damageSubtype ?? "" } : {}),
     // Встроенный ствол рукопашного оружия (Древкопушка/Ствол-рукоятка, rules/integrated-gun.mjs):
     // выстрел из него — стрелковая атака классом самого ствола (attackIsMelee читает weaponClass).
     ...(profile.fireClass ? { weaponClass: profile.fireClass } : {})

@@ -324,7 +324,7 @@ export function buildSelection(v) {
     const gDefRaw = isMelee
       ? (GRIPS[gKey] ? gripEffects(gKey, gKey !== primGrip,
           // Прикладный Хват: штык в «1р» — WS −10 вместо −5
-          (gKey === "1р" && stockGripActive(actor, item)) ? { secWs: STOCK_GRIP_SECONDARY_WS, spear: isSpear }
+          (gKey === "1р" && stockGripActive(actor, { system: sys })) ? { secWs: STOCK_GRIP_SECONDARY_WS, spear: isSpear }
             // Могущество: двуручное одной рукой без штрафа WS вторичного хвата.
             : (gKey === "1р" && potenceGripActive(actor, item)) ? { secWs: 0, spear: isSpear } : { spear: isSpear }) : null)
       : (RANGED_GRIPS[gKey] ? rangedGripEffects(gKey) : null);

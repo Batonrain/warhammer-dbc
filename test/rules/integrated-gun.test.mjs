@@ -51,6 +51,42 @@ describe("правило встроенного ствола", () => {
     expect(attackIsMelee(sys, { profile: p })).toBe(false);
     expect(attackIsMelee({ weaponClass: "melee" }, { profile: null })).toBe(true);
   });
+  it("Комби (стр. 199): гость со свойством Combi на винтовку; на пистолет — только Компактный; Легион — только на Легион", () => {
+    const melta = gun("basic", { weaponProps: [{ key: "combi" }] });
+    const lasgun = gun("basic").system, pistol = gun("pistol").system;
+    expect(integrateGuestOk(INTEGRATE.COMBI, melta, [], lasgun)).toBe(true);
+    expect(integrateGuestOk(INTEGRATE.COMBI, gun("basic"), [], lasgun)).toBe(false);
+    expect(integrateGuestOk(INTEGRATE.COMBI, melta, [], pistol)).toBe(false);
+    expect(integrateGuestOk(INTEGRATE.COMBI, melta, ["Compact / Компактное"], pistol)).toBe(true);
+    const legionMelta = gun("basic", { weaponProps: [{ key: "combi" }, { key: "legion" }] });
+    expect(integrateGuestOk(INTEGRATE.COMBI, legionMelta, [], lasgun)).toBe(false);
+    expect(integrateGuestOk(INTEGRATE.COMBI, legionMelta, [], { ...lasgun, weaponProps: [{ key: "legion" }] })).toBe(true);
+    expect(integrateGuestOk(INTEGRATE.COMBI, melta, [], { ...lasgun, weaponProps: [{ key: "legion" }] })).toBe(true);
+  });
+  it("профиль подствольника: свой ствол, класс НОСИТЕЛЯ, свойства и Rld без правок Древкопушки", () => {
+    const melta = gun("pistol", { weaponProps: [{ key: "accurate" }, { key: "combi" }], reload: "2", weight: 3 }).system;
+    const p = buildIntegratedProfile(INTEGRATE.COMBI, melta, "Комби-Мельта", "mod2", { _id: "g2" }, { hostClass: "basic" });
+    expect(p).toMatchObject({ ownFire: true, fireClass: "basic", reload: "2", magazineMax: 18, integratedModId: "mod2",
+      integratedWeight: 3, integratedBalance: 0, label: "Подствольник: Комби-Мельта" });
+    expect(p.weaponProps.map(x => x.key)).toEqual(["accurate", "combi"]);
+    expect(p.melee).toBeFalsy();
+  });
+  it("Штык (стр. 199): гость — рукопашное категории «Штык»; профиль — рукопашная атака телом штыка", () => {
+    const bay = { type: "weapon", id: "b1", name: "Штык (Винтовка)", system: { weaponClass: "melee", meleeCategory: "Штык",
+      grips: "2р (Бл)", balance: -1, range: 4, rangeMin: 3, damage: "1d10", damageType: "rending", penetration: 0,
+      weaponProps: [{ key: "primitive" }], weight: 0 } };
+    expect(integrateGuestOk(INTEGRATE.BAYONET, bay)).toBe(true);
+    expect(integrateGuestOk(INTEGRATE.BAYONET, { ...bay, system: { ...bay.system, meleeCategory: "Нож" } })).toBe(false);
+    expect(integrateGuestOk(INTEGRATE.BAYONET, gun("basic"))).toBe(false);
+    const p = buildIntegratedProfile(INTEGRATE.BAYONET, bay.system, bay.name, "mod3", { _id: "b1" });
+    expect(p).toMatchObject({ melee: true, meleeCategory: "Штык", damage: "1d10", damageType: "rending", integratedWeight: 0,
+      label: "Штык: Штык (Винтовка)" });
+    expect(p.ownFire).toBeFalsy();
+    // Окно атаки и бросок видят лазган телом штыка: рукопашный класс, хват, Баланс, досягаемость.
+    const sys = sysWithProfileFire({ weaponClass: "basic", grips: "2р", range: 100, balance: 0, rof_single: 1 }, p);
+    expect(sys).toMatchObject({ weaponClass: "melee", meleeCategory: "Штык", grips: "2р (Бл)", balance: -1, range: 4, rangeMin: 3 });
+    expect(attackIsMelee(sys, { profile: p })).toBe(true);
+  });
   it("моды клинка на выстрел ствола не действуют, Баланс носителя −1 от винтовки", () => {
     const lathe = { id: "lathe", type: "weaponMod", name: "Латейская Сталь", system: { installedOn: "h1", requiresWorn: [], effects: { damageMod: 2 } } };
     const actor = { id: "a", items: Object.assign([lathe], { filter: f => [lathe].filter(f) }) };

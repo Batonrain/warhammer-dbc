@@ -46,6 +46,9 @@ describe("отправка ГМу", () => {
       for (const m of text.matchAll(/socket\??\.emit\([^,]+,\s*\{\s*action:\s*"(\w+)"/g)) raw.add(m[1]);
     }
     expect([...raw].filter(a => !Object.hasOwn(ALL_CLIENTS, a))).toEqual([]);
+    // И обратно (П14.2, 07.12.2026): сообщение для всех без отправителя — мёртвый приёмник.
+    raw.add("contestResolved"); // opposed-contest.mjs::_deliver — payload собирается до emit
+    expect(Object.keys(ALL_CLIENTS).filter(a => !raw.has(a))).toEqual([]);
   });
 });
 

@@ -278,7 +278,11 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // Закрепление — условие Скорострельного Модуля (И-6): окно видит тот же RoF, что бросок.
   const modFx       = getModEffects(actor, item, { profile: startProfile, shot: isMelee ? {} : { braced: isBraced(actor, item) } });
   if (!isMelee) sys = sysWithModRof(sys, modFx);
-  let _entries      = mergeWeaponPropEntries(item, modFx);
+  // Свойства профиля — как в броске (combat/attack.mjs, _propSource): у штыка и встроенного ствола свои.
+  const _propSrc    = (startProfile && Array.isArray(startProfile.weaponProps)
+    && (startProfile.weaponProps.length || startProfile.tandem || startProfile.integrated))
+    ? { system: { weaponProps: startProfile.weaponProps } } : item;
+  let _entries      = mergeWeaponPropEntries(_propSrc, modFx);
   // Свойства заряженного боеприпаса (стр. 203) — чтобы порог и памятки в
   // диалоге совпадали с тем, что реально применит бросок.
   {
@@ -359,7 +363,8 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   const pathOneHandGrip = (!isMelee && isPathOneHandedWeapon(item)
                         && hasRuleFlag(actor, "weapon.oneHandedWarriorPath")) ? "1р" : null;
   // Прикладный Хват (Sahara 3-8dc5): штык одной рукой — «1р» выдаёт Талант, WS −10 (selection.mjs).
-  const stockGripGrip = (isMelee && stockGripActive(actor, item)) ? "1р" : null;
+  // sys, а не предмет: примкнутый к винтовке штык (профиль meleeBody) — тоже штык.
+  const stockGripGrip = (isMelee && stockGripActive(actor, { system: sys })) ? "1р" : null;
   // Могущество (Броненосец): двуручное рукопашное — одной рукой.
   const potenceGrip = (isMelee && potenceGripActive(actor, item)) ? "1р" : null;
   const extraGrips = [...modGrantedGrips, ...(commandoGrip ? [commandoGrip] : []),

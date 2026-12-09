@@ -465,7 +465,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   effDamage = modeDamage(effDamage, modFx, { swarm: !!(modeTarget && modFx.swarmBonusDice && hasRuleFlag(modeTarget, SWARM_CAP)) });
   effPen0 = modePen(effPen0, modFx);
   // Тандем: у встроенного оружия свойства СВОИ, даже пустые — иначе оно подхватило бы свойства тяжёлого носителя.
-  const _propSource = (P && Array.isArray(P.weaponProps) && (P.weaponProps.length || P.tandem))
+  const _propSource = (P && Array.isArray(P.weaponProps) && (P.weaponProps.length || P.tandem || P.integrated))
     ? { system: { weaponProps: P.weaponProps } }
     : item;
   let _mergedEntries = mergeExtraProps(mergeWeaponPropEntries(_propSource, modFx), {
@@ -2279,8 +2279,12 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   let resonanceFinal = resonanceStart;
 
   // Саботаж бьёт по оружию цели, а не по телу: урона существу не бросается (sabotageOn).
-  if (hit && hitsCount > 0 && (effDamage || isMelee) && !sabotageOn) {
-    for (let i = 0; i < hitsCount; i++) {
+  // Взрыв, сместившийся при промахе (blastScatter выше): один бросок урона на всех, кого накроет шаблон в
+  // точке смещения (wdbc-x1nz-4-flak, решение Сергея 08.12 «Добавить кнопки»). Прямого попадания нет —
+  // primaryTokens у промаха пуст, Флак удваивает AP всем, как соседям в радиусе.
+  const dmgHits = hit ? hitsCount : (blastScatter ? 1 : 0);
+  if (dmgHits > 0 && (effDamage || isMelee) && !sabotageOn) {
+    for (let i = 0; i < dmgHits; i++) {
       // Резонанс этого попадания (см. выше): уровень после наложения пункта.
       const resonanceNow = resonantTarget ? resonanceAfterHits(resonanceStart, i + 1, resonanceMax) : 0;
       resonanceFinal = resonanceNow || resonanceFinal;

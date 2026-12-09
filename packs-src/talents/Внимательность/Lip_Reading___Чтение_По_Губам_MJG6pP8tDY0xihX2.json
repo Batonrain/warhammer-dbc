@@ -38,7 +38,8 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "narrative": true
     }
   },
   "_stats": {

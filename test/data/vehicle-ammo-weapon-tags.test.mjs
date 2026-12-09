@@ -23,8 +23,10 @@ describe("снаряды техники ↔ орудия", () => {
 
   for (const shell of shells) {
     it(`${shell.name}: орудие «${shell.system.weaponTag}» есть в паке`, () => {
-      const tag = shell.system.weaponTag.trim().toLowerCase();
-      expect(tags.has(tag)).toBe(true);
+      // Меток может быть несколько через «|» (ammo-override.mjs::ammoFitsWeapon): новое имя орудия
+      // и прежнее — для уже выданных в мир пушек (Кратос, 07.12). Хоть одна — орудие пака.
+      const own = shell.system.weaponTag.split("|").map(t => t.trim().toLowerCase()).filter(Boolean);
+      expect(own.some(t => tags.has(t))).toBe(true);
     });
   }
 });

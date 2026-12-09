@@ -3,7 +3,7 @@
 // Ауры Хаоса и Черты Даров-форм сверяются с Проявлением.
 import "../support/foundry-stub.mjs";
 import { describe, it, expect } from "vitest";
-import { auraOfChaosShieldData, syncAuraOfChaos, syncManifestTraits } from "../../module/apps/twin-spirit.mjs";
+import { auraOfChaosShieldData, syncAuraOfChaos, syncManifestTraits, syncTwinSpirit } from "../../module/apps/twin-spirit.mjs";
 import { AURA_OF_CHAOS_FLAG, MANIFEST_GRANT_FLAG } from "../../module/rules/twin-spirit.mjs";
 
 const NS = "warhammer-dbc";
@@ -47,6 +47,19 @@ describe("Аура Хаоса — предмет-щит", () => {
     h.system.possession.manifested = false;
     await syncAuraOfChaos(h);
     expect(h.deleted).toEqual(["new0"]);
+    globalThis.fromUuidSync = () => null;
+  });
+});
+
+describe("сверки одного хоста — по очереди (QA 07.12)", () => {
+  it("два хука разом — Черты Наслоения выданы один раз", async () => {
+    globalThis.fromUuidSync = u => (u === "Actor.d1" ? demon : null);
+    const h = hostWith([{ id: "g", type: "talent", name: "Stacking / Дар: Наслоение" }]);
+    h.getFlag = () => undefined;
+    const create = h.createEmbeddedDocuments;
+    h.createEmbeddedDocuments = async (...a) => { await new Promise(r => setTimeout(r, 5)); return create(...a); };
+    await Promise.all([syncTwinSpirit(h), syncTwinSpirit(h)]);
+    expect(h.created.filter(d => d.name === "Жажда Крови")).toHaveLength(1);
     globalThis.fromUuidSync = () => null;
   });
 });

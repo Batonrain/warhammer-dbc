@@ -71,8 +71,12 @@ export function mutationPool(type, god, roll1, roll2, infB, failed, freeChoice =
  *   прежняя собственная мутация удаляется после выдачи новой; несколько — решает Мастер.
  * @param {string} [opts.replaceId]  Рубрика Аримана: эта старая мутация удаляется только после
  *   «Получить» — «Отмена» или закрытое окно её не теряют.
+ * @param {number[]} [opts.rolls]  Готовый бросок [d100, второй d100] вместо нового.
+ * @param {Function} [opts.onRolled]  Получает [d100, второй d100] нового броска (запомнить за карточкой).
+ * @returns {Promise<Item|null>}  Окно ждёт ответа: выданное или null («Отмена», крестик, мутация
+ *   уже заменена) — вызывающий удаляет старое только после выдачи нового.
  */
-export async function rollMutationOrGift(actor, { failed: failedPreset = false, replaceOld = false, replaceId = "" } = {}) {
+export async function rollMutationOrGift(actor, { failed: failedPreset = false, replaceOld = false, replaceId = "", rolls = null, onRolled = null } = {}) {
   // «Не получает физических мутаций» (Серый Человек, wdbc-gzuf) — таблица
   // «Общие мутации» недоступна, только Дары Богов. Второй бросок Неделимого
   // тоже не нужен: mutationPool() читает roll2 только для type:"mutation".
@@ -84,8 +88,11 @@ export async function rollMutationOrGift(actor, { failed: failedPreset = false, 
   const undivided = !physImmune && patron === "undivided" && !hasRuleFlag(actor, "mutation.singleDie");
   // Рубрика Аримана: «бросает два кубика на Мутации и выбирает один» — второй бросок попадает в тот же пул выбора, что у Неделимого.
   const rubric = !physImmune && hasRubricOfAhriman(actor);
-  const roll1 = await new Roll("1d100").evaluate();
-  const roll2 = (undivided || rubric) ? await new Roll("1d100").evaluate() : null;
+  // rolls — бросок, уже показанный с этой карточки (rollMutationFromCard): окно повторяет его, а не бросает заново.
+  const [r1, r2] = rolls ?? [];
+  const roll1 = await new Roll(r1 != null ? String(r1) : "1d100").evaluate();
+  const roll2 = (undivided || rubric) ? await new Roll(r2 != null ? String(r2) : "1d100").evaluate() : null;
+  if (!rolls) await onRolled?.([roll1.total, roll2?.total ?? null]);
   let freeChoice = false;
   const defaultGod = GOD_GIFTS[patron] ? patron : Object.keys(GOD_GIFTS)[0];
   const godOptions = Object.entries(GOD_GIFTS)
@@ -127,54 +134,61 @@ export async function rollMutationOrGift(actor, { failed: failedPreset = false, 
       <div class="wh-item-picker mg-pool" id="mg-pool"></div>
     </form>`;
 
-  new Dialog({
+  /** «Получить»: выдать выбранное, убрать заменяемое. Возвращает выданный предмет или null. */
+  const grant = async (html) => {
+    // Два окна на одну старую мутацию: второе «Получить» не выдаёт лишнюю.
+    if (replaceId && !actor.items.get(replaceId)) { ui.notifications?.warn("Эта мутация уже заменена — второй раз не выдаётся."); return null; }
+    const type  = String(html.find("#mg-type").val() || "mutation");
+    const god   = String(html.find("#mg-pick-god").val() || "");
+    const failed = html.find("#mg-fail").is(":checked");
+    const name  = String(html.find("#mg-pick-name").val() || defaultName);
+    const data  = foundry.utils.deepClone(await mutationItemData(name, type === "gift" ? god : ""));
+    delete data.folder; delete data.folderParent; delete data._id;
+    const [item] = await actor.createEmbeddedDocuments("Item", [data]);
+    // Чистые (стр. 439): мутация у них одна — новая заменяет прежнюю.
+    const replaceLines = [];
+    if (replaceOld && item && type === "mutation") {
+      const { replace, ambiguous } = pureReplaceTarget(actor.items, item.id);
+      if (replace) {
+        await actor.deleteEmbeddedDocuments("Item", [replace.id]);
+        replaceLines.push(`<div class="roll-threshold">Мутация у Чистого одна: заменила «${esc(replace.name)}».</div>`);
+      } else if (ambiguous) {
+        replaceLines.push(`<div class="roll-threshold"><span class="roll-warning">У персонажа несколько мутаций — какую убрать, решает Мастер.</span></div>`);
+      }
+    }
+    const oldOne = item && replaceId ? actor.items.get(replaceId) : null;
+    if (oldOne) {
+      await actor.deleteEmbeddedDocuments("Item", [oldOne.id]);
+      replaceLines.push(`<div class="roll-threshold">Переброс: заменила «${esc(oldOne.name)}».</div>`);
+    }
+    // Выдача по таблице: Порога нет, но бросок есть — карточка собирается
+    // и публикуется общим helpers/test-card.mjs (wdbc-kuun). Своя сборка
+    // не проходила через applyRollMode и не давала звука кубика — теперь
+    // карточка мутации ведёт себя как любой другой бросок системы.
+    postTestCard(actor, {
+      title: type === "gift" ? `Дар ${GOD_GIFTS[god]?.label || god}` : "Мутация",
+      lines: [`<div class="roll-statline"><span class="roll-stat"><label>Бросок</label><b>${rollsLabel}</b></span></div>`, ...replaceLines],
+      outcome: `<b>${esc(name)}</b>`
+    }, { rolls: [roll1, ...(roll2 && (!failed || rubric) ? [roll2] : [])] });
+    // Субмутация бросается сразу за мутацией — она часть той же выдачи
+    // (стр. 440), и её сдвиг тоже закрыт Порчей за Провал.
+    if (item && hasSubmutations(item.system?.benefit || ""))
+      await rollSubmutation(item, { actor, fromFailure: failed });
+    item?.sheet?.render(true);
+    return item ?? null;
+  };
+
+  // Dialog v1 зовёт close сразу после колбэка «Получить», не дождавшись его; обещание уже
+  // разрешено выдачей, и поздний resolve(null) из close ничего не меняет.
+  return new Promise(resolve => new Dialog({
     title: "🧬 Мутация / Дар Бога",
     content,
     buttons: {
-      ok: { label: "Получить", callback: async (html) => {
-        // Два окна на одну старую мутацию: второе «Получить» не выдаёт лишнюю.
-        if (replaceId && !actor.items.get(replaceId)) return ui.notifications?.warn("Эта мутация уже заменена — второй раз не выдаётся.");
-        const type  = String(html.find("#mg-type").val() || "mutation");
-        const god   = String(html.find("#mg-pick-god").val() || "");
-        const failed = html.find("#mg-fail").is(":checked");
-        const name  = String(html.find("#mg-pick-name").val() || defaultName);
-        const data  = foundry.utils.deepClone(await mutationItemData(name, type === "gift" ? god : ""));
-        delete data.folder; delete data.folderParent; delete data._id;
-        const [item] = await actor.createEmbeddedDocuments("Item", [data]);
-        // Чистые (стр. 439): мутация у них одна — новая заменяет прежнюю.
-        const replaceLines = [];
-        if (replaceOld && item && type === "mutation") {
-          const { replace, ambiguous } = pureReplaceTarget(actor.items, item.id);
-          if (replace) {
-            await actor.deleteEmbeddedDocuments("Item", [replace.id]);
-            replaceLines.push(`<div class="roll-threshold">Мутация у Чистого одна: заменила «${esc(replace.name)}».</div>`);
-          } else if (ambiguous) {
-            replaceLines.push(`<div class="roll-threshold"><span class="roll-warning">У персонажа несколько мутаций — какую убрать, решает Мастер.</span></div>`);
-          }
-        }
-        const oldOne = item && replaceId ? actor.items.get(replaceId) : null;
-        if (oldOne) {
-          await actor.deleteEmbeddedDocuments("Item", [oldOne.id]);
-          replaceLines.push(`<div class="roll-threshold">Переброс: заменила «${esc(oldOne.name)}».</div>`);
-        }
-        // Выдача по таблице: Порога нет, но бросок есть — карточка собирается
-        // и публикуется общим helpers/test-card.mjs (wdbc-kuun). Своя сборка
-        // не проходила через applyRollMode и не давала звука кубика — теперь
-        // карточка мутации ведёт себя как любой другой бросок системы.
-        postTestCard(actor, {
-          title: type === "gift" ? `Дар ${GOD_GIFTS[god]?.label || god}` : "Мутация",
-          lines: [`<div class="roll-statline"><span class="roll-stat"><label>Бросок</label><b>${rollsLabel}</b></span></div>`, ...replaceLines],
-          outcome: `<b>${esc(name)}</b>`
-        }, { rolls: [roll1, ...(roll2 && (!failed || rubric) ? [roll2] : [])] });
-        // Субмутация бросается сразу за мутацией — она часть той же выдачи
-        // (стр. 440), и её сдвиг тоже закрыт Порчей за Провал.
-        if (item && hasSubmutations(item.system?.benefit || ""))
-          await rollSubmutation(item, { actor, fromFailure: failed });
-        item?.sheet?.render(true);
-      }},
+      ok: { label: "Получить", callback: html => resolve(grant(html)) },
       cancel: { label: "Отмена" }
     },
     default: "ok",
+    close: () => resolve(null),
     render: html => {
       const select = (row, name, god) => {
         html.find(".mg-pool .pick-row").each((_, r) => r.classList.remove("mg-selected"));
@@ -225,7 +239,24 @@ export async function rollMutationOrGift(actor, { failed: failedPreset = false, 
       html.find("#mg-god-row").toggle(html.find("#mg-type").val() === "gift");
       renderPool();
     }
-  }, { classes: ["dialog", "warhammer-dbc", "wh-holo"], width: 480 }).render(true);
+  }, { classes: ["dialog", "warhammer-dbc", "wh-holo"], width: 480 }).render(true));
+}
+
+/** Броски окна мутаций, показанные с карточки: flags.warhammer-dbc.cardMutationRolls.<id сообщения>. */
+export const CARD_MUTATION_ROLLS = "cardMutationRolls";
+
+/**
+ * Мутация с карточки чата (Порог Порчи, Ответ Богов Апостолу). От неё не уйти (решение Сергея
+ * 07.12): «Отмена» или крестик не гасят карточку, а повторное нажатие показывает тот же бросок —
+ * перебросить d100 закрытием окна нельзя. true — мутация выдана, карточку можно гасить.
+ */
+export async function rollMutationFromCard(actor, cardKey, opts = {}) {
+  const path = cardKey ? `${CARD_MUTATION_ROLLS}.${cardKey}` : "";
+  const rolls = path ? actor.getFlag?.("warhammer-dbc", path) ?? null : null;
+  const item = await rollMutationOrGift(actor, { ...opts, rolls,
+    onRolled: r => (path ? actor.setFlag("warhammer-dbc", path, r) : null) });
+  if (item && path) await actor.unsetFlag("warhammer-dbc", path);
+  return !!item;
 }
 
 /**

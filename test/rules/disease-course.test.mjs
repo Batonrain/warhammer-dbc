@@ -210,8 +210,9 @@ describe("данные паков", () => {
   it("Тяжёлая: −20 к физическим и без Бега — записями Конструктора", () => {
     const e = all.find(j => j.name.startsWith("Тяж")).flags["warhammer-dbc"].mechanics.flatMap(g => g.entries);
     expect(e.filter(x => x.kind === "testMod" && x.value === -20 && x.modAuto && x.modScope === "char").map(x => x.rerollChar)).toEqual(["ws", "bs", "s", "t", "ag"]);
-    // QA прогон 27: −20 и к атакам, и к Избеганиям — своими областями.
-    expect(e.filter(x => x.kind === "testMod" && x.modScope !== "char").map(x => x.modScope).sort()).toEqual(["attack", "evasion"]);
+    // QA прогон 27: −20 и к атакам своей областью. Избегание (Уклонение A, Парирование WS) с 08.12.2026
+    // ловит сама область «char» (basedon:), отдельная запись дала бы −40.
+    expect(e.filter(x => x.kind === "testMod" && x.modScope !== "char").map(x => x.modScope).sort()).toEqual(["attack"]);
     expect(e.some(x => x.capabilityKey === "movement.noRun")).toBe(true);
   });
 });

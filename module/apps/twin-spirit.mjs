@@ -182,9 +182,23 @@ export async function syncSymbioteLocus(host) {
   else if (cur) await gift.unsetFlag(NS, "aura");
 }
 
-/** Всё, что зависит от Проявления и листа демона: щит, Черты, Локус; выход — снять Ментора и Интроспекцию. */
-export async function syncTwinSpirit(host) {
-  if (!host?.isOwner) return;
+const _twinRuns = new Map();
+
+/**
+ * Всё, что зависит от Проявления и листа демона: щит, Черты, Локус; выход — снять Ментора и Интроспекцию.
+ * Сверки одного хоста идут по очереди (QA 07.12): первое Проявление сразу после создания листа
+ * демона будило два хука, оба видели недостающие Черты и выдавали их дважды.
+ */
+export function syncTwinSpirit(host) {
+  if (!host?.isOwner) return Promise.resolve();
+  const key = host.uuid;
+  const run = (_twinRuns.get(key) ?? Promise.resolve()).catch(() => {}).then(() => syncTwinSpiritNow(host));
+  _twinRuns.set(key, run);
+  run.catch(() => {}).finally(() => { if (_twinRuns.get(key) === run) _twinRuns.delete(key); });
+  return run;
+}
+
+async function syncTwinSpiritNow(host) {
   await syncAuraOfChaos(host);
   await syncManifestTraits(host);
   await syncSymbioteLocus(host);

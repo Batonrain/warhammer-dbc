@@ -24,6 +24,7 @@
 //  Ступор в момент входа (хук createItem).
 // ════════════════════════════════════════════════════════════════════════════
 
+import { roundsPassed } from "../rules/rounds-passed.mjs";
 import {
   isBoneHead, decayedHaywire, boneHeadHaywireEffects, HAYWIRE_FIELD_FLAG,
   HAYWIRE_IMPAIR_MIN, HAYWIRE_AREA_FLAG, INT_TEST_AP_COST, leftHaywireField
@@ -174,10 +175,8 @@ export function initBoneHeadHooks() {
 
 /** Смена Раунда: поля комбатантов гаснут на 2 за каждый Раунд вперёд. */
 export async function decayHaywireFields(combat, changed) {
-  const now = Number(changed?.round);
-  const prev = Number(combat?.previous?.round ?? now - 1);
-  const rounds = now - prev;
-  if (!(rounds > 0)) return;
+  const rounds = roundsPassed(combat, changed);
+  if (!rounds) return;
   for (const combatant of combat.combatants ?? []) {
     const actor = combatant.actor;
     const cur = storedField(actor);

@@ -30,9 +30,12 @@
 //     получили запись тем же днём — этот проход догоняет уже созданных из
 //     них акторов мира.
 //
-//  ЧТО НЕ ТРОГАЕТСЯ. «Daemonic (+X) / Демонический» Элитных архетипов Друкхари
-//  (предметы без рейтинга с текстом «+X к рейтингу Daemonic» — отдельная
-//  задача: у них нет и надбавки к T.b), vehicleTrait «Daemonic (X)» Техники
+//   - «Daemonic (+X) / Демонический» Элитных архетипов (Житель Бездны,
+//     Избиратель Плоти, Тенеткач, Коготь Варпа) — по имени, с версии 3: книга
+//     пишет «(+X)» и у Демон-Принца — персонажу без своей Daemonic это и есть
+//     Daemonic, с ней иммунитеты просто совпадают (QA 08.12).
+//
+//  ЧТО НЕ ТРОГАЕТСЯ. vehicleTrait «Daemonic (X)» Техники
 //  (радиация по Технике бьёт экипаж, у каждого на борту свои Черты).
 //  Daemonic Armament, Presence и Dread — другие Черты. Копия, у которой иммунитет уже есть (в
 //  том числе вписанный ГМом руками), и копия, где ГМ снял его через окно
@@ -62,6 +65,8 @@ export const DAEMONIC_BASE_NAME = "Daemonic / Демонический (X)";
  * на источник.
  */
 const BESTIARY_NAME = /^Daemonic \(\d+\)(?: \/ Демонический \(\d+\))?$/i;
+/** Надбавка Элитных архетипов: «Daemonic (+4) / Демонический». */
+const ELITE_NAME = /^Daemonic \(\+\d+\) \/ Демонический$/i;
 
 /** Есть ли среди групп Механики запись «Иммунитет к радиации». */
 export function hasRadiationImmunity(groups) {
@@ -135,7 +140,8 @@ export function daemonicContextComplete(ctx) {
 /** Опознаётся ли копия как Daemonic: группы-образцы, если да, иначе null. */
 function daemonicGroupsFor(item, ctx) {
   if (item?.type !== "trait") return null;
-  if (BESTIARY_NAME.test(String(item.name ?? "").trim())) return ctx.groups;
+  const name = String(item.name ?? "").trim();
+  if (BESTIARY_NAME.test(name) || ELITE_NAME.test(name)) return ctx.groups;
   return packValueFor(item, ctx.index) || null;
 }
 

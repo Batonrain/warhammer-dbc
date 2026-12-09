@@ -12,6 +12,12 @@ describe("Грав по технике", () => {
   it("Шагоход — тест пилота −10 с Манёвренностью, провал — Опрокидывается", () => {
     expect(gravVehicleEffect(veh(2, "walker", 5))).toMatchObject({ damage: 4, pilotFail: "Опрокидывается", pilotMod: -5 });
   });
+  // QA 07.12: Опустошитель (Манёвренность 30, скиммер +10) — +30, а не −10: книга «Operate(A)–10 (с модификатором Маневренности)».
+  it("Опустошитель: −10 и Манёвренность +40 = Operate(A)+30, провал — Крушение", () => {
+    const system = { size: 3, manoeuvrability: 30, chassis: { spd: 30, type: "skimmer" }, structure: { value: 10, max: 10 } };
+    prepareVehicleDerived([], system, {});
+    expect(gravVehicleEffect({ system })).toMatchObject({ pilotFail: "терпит Крушение", pilotMod: 30 });
+  });
   it("Размер 4+ — иммунитет", () => {
     expect(gravVehicleEffect(veh(4, "tracked")).immune).toBe(true);
   });

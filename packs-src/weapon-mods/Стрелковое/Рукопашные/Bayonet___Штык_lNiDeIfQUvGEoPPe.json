@@ -27,7 +27,8 @@
       "balanceMod": 0,
       "weightPct": 10,
       "addProps": [],
-      "removeProps": []
+      "removeProps": [],
+      "integratesWeapon": "bayonet"
     },
     "drukhari": false,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 199)"

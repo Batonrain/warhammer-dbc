@@ -104,17 +104,6 @@
               "rerollChar": "ag"
             },
             {
-              "id": "ZmJdNVVKzbkZaYS5",
-              "kind": "testMod",
-              "modScope": "evasion",
-              "modValueMode": "flat",
-              "value": -20,
-              "label": "Тяжёлая болезнь: −20 к физическим действиям (Избегания)",
-              "askOnly": true,
-              "modAuto": true,
-              "rerollChar": ""
-            },
-            {
               "id": "VQFgOOOvji34rxiI",
               "kind": "testMod",
               "modScope": "attack",

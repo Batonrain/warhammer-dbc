@@ -55,6 +55,19 @@ const IGNORE_LINGER_CAPABILITY = "ignore.lingerTemplates";
 // точке в ключе от системы — см. system.json → documentTypes.RegionBehavior).
 export const LINGER_ZONE_TYPE = "lingerZone";
 
+// Кого зона уже задела в этот Ход — синхронно, до записи hitLog в базу: смещение зоны бьёт
+// токены само и тут же вызывает у Foundry «вошёл в регион» — без метки карточка приходила дважды
+// (возврат QA 07.12, Вихревая). Ключ — сама зона (её поведение), внутри — tokenId → "раунд-ход".
+const _hitNow = new WeakMap();
+function claimHit(zone, tokenId, key) {
+  const owner = zone.behavior ?? zone;
+  let m = _hitNow.get(owner);
+  if (!m) _hitNow.set(owner, (m = new Map()));
+  if (m.get(tokenId) === key || zone.hitLog?.[tokenId] === key) return false;
+  m.set(tokenId, key);
+  return true;
+}
+
 export class LingerZoneBehaviorType extends foundry.data.regionBehaviors.RegionBehaviorType {
 
   /** @override */
@@ -113,6 +126,7 @@ export class LingerZoneBehaviorType extends foundry.data.regionBehaviors.RegionB
     // Обычная зона «Остаётся» конца Хода не слушает.
     const cage = this.damageData.psyZone === "foulCage";
     if (cage ? event.name === CONST.REGION_EVENTS.TOKEN_TURN_START : event.name === CONST.REGION_EVENTS.TOKEN_TURN_END) return;
+    if (!claimHit(this, token.id, key)) return; // уже задело смещением зоны
     if (cage) {
       await this.behavior.update({ [`system.hitLog.${token.id}`]: key });
       const { foulCageHit } = await import("../combat/psy-tails.mjs");
@@ -182,8 +196,12 @@ export class LingerZoneBehaviorType extends foundry.data.regionBehaviors.RegionB
 
     for (const t of tokensInRegion(region)) before.set(t.id, t); // объединение «было ∪ стало» — путь дрейфа
     const driftedHits = [];
+    const combat = game.combat;
+    const key = combat ? `${combat.round}-${combat.turn}` : null;
     for (const token of before.values()) {
       if (!token.actor || hasRuleFlag(token.actor, IGNORE_LINGER_CAPABILITY)) continue;
+      if (key && !claimHit(this, token.id, key)) continue; // «вошёл в регион» успел раньше
+      if (key) await this.behavior.update({ [`system.hitLog.${token.id}`]: key });
       await this._hitActor(token.actor);
       driftedHits.push(token);
     }

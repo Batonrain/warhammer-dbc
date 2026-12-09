@@ -30,6 +30,7 @@ import {
 } from "../rules/run-and-gun.mjs";
 import { RUNNING_THROW_PENDING_FLAG, runningThrowEligibleWeapon } from "../rules/throwing-talents.mjs";
 import { enemyContactTokenDocs } from "./free-attack.mjs";
+import { weaponProfiles, isMeleeProfile } from "./weapon-profiles.mjs";
 import { FLY_BY_FLAG, flyByBlockReason, flyByRoundKey, flyByAfterShot,
   CHAIN_SHOT_FLAG, chainShotBlockReason, chainShotAfterShot } from "../rules/moritat-talents.mjs";
 
@@ -195,6 +196,15 @@ export function drawFireOfferHtml(actor, item) {
 }
 
 /**
+ * Свободный выстрел — выстрел, а не удар: выбранный в HUD рукопашный профиль (примкнутый штык, приклад)
+ * на него не переносится, окно открывается основным стволом (Штыковая Атака после удара штыком, core стр. 199).
+ */
+export function shotOpts(item, kind) {
+  const cur = weaponProfiles(item)[Number(item.getFlag?.(NS, "hudProfile") ?? -1)];
+  return isMeleeProfile(cur) ? { freeShot: kind, profileIdx: -1 } : { freeShot: kind };
+}
+
+/**
  * Клик по кнопке бесплатного выстрела в чате: проверить условия и открыть окно атаки.
  * @param {string} actorUuid
  * @param {"hipShooting"|"drawFire"} kind
@@ -211,7 +221,7 @@ export async function activateFreeShot(actorUuid, kind, itemId = "") {
       return ui.notifications?.warn("Стрельба от Бедра: нужно экипированное оружие — не длинная винтовка и не тяжёлое.");
     }
     const { showAttackDialog } = await import("../sheets/attack-dialog.mjs");
-    return showAttackDialog(actor, item, { freeShot: kind });
+    return showAttackDialog(actor, item, shotOpts(item, kind));
   }
   if (kind === FREE_SHOT_KINDS.runAndGun || kind === FREE_SHOT_KINDS.bayonetCharge) {
     const label = kind === FREE_SHOT_KINDS.runAndGun ? "Стрельба на Бегу" : "Штыковая Атака";
@@ -223,35 +233,35 @@ export async function activateFreeShot(actorUuid, kind, itemId = "") {
       return ui.notifications?.warn(`${label}: нужно экипированное ${kind === FREE_SHOT_KINDS.runAndGun ? "не-тяжёлое оружие" : "огнестрельное оружие (Пистолет или Ручное)"}.`);
     }
     const { showAttackDialog } = await import("../sheets/attack-dialog.mjs");
-    return showAttackDialog(actor, item, { freeShot: kind });
+    return showAttackDialog(actor, item, shotOpts(item, kind));
   }
   if (kind === FREE_SHOT_KINDS.runningThrow) {
     if (!actor.getFlag?.(NS, RUNNING_THROW_PENDING_FLAG)) return ui.notifications?.warn("Бросок на Бегу: бросок уже сделан или Ход закончился.");
     const item = itemId && actor.items.get(itemId);
     if (!item || !runningThrowEligibleWeapon(item)) return ui.notifications?.warn("Бросок на Бегу: нужно метательное оружие или граната (бомбой нельзя).");
     const { showAttackDialog } = await import("../sheets/attack-dialog.mjs");
-    return showAttackDialog(actor, item, { freeShot: kind });
+    return showAttackDialog(actor, item, shotOpts(item, kind));
   }
   if (kind === FREE_SHOT_KINDS.independent) {
     const item = actor.items.get(itemId);
     if (!item || !isIndependentWeapon(item, actor)) return ui.notifications?.warn("Независимое оружие не найдено.");
     if (!isRoundCapabilityAvailable(actor, INDEPENDENT_SHOT_ROUND_FLAG)) return ui.notifications?.warn("Независимое оружие: в этом Раунде уже стреляло.");
     const { showAttackDialog } = await import("../sheets/attack-dialog.mjs");
-    return showAttackDialog(actor, item, { freeShot: kind });
+    return showAttackDialog(actor, item, shotOpts(item, kind));
   }
   if (kind === FREE_SHOT_KINDS.flyBy) {
     const item = actor.items.get(itemId);
     const reason = item ? flyByBlockReason(actor.getFlag?.(NS, FLY_BY_FLAG), item.id, flyByRoundKey(game.combat)) : "Пролётом: оружие не найдено";
     if (reason) return ui.notifications?.warn(reason);
     const { showAttackDialog } = await import("../sheets/attack-dialog.mjs");
-    return showAttackDialog(actor, item, { freeShot: kind });
+    return showAttackDialog(actor, item, shotOpts(item, kind));
   }
   if (kind === FREE_SHOT_KINDS.chainShot) {
     const item = actor.items.get(itemId);
     const reason = item ? chainShotBlockReason(actor.getFlag?.(NS, CHAIN_SHOT_FLAG), item.id, flyByRoundKey(game.combat)) : "Цепной Выстрел: оружие не найдено";
     if (reason) return ui.notifications?.warn(reason);
     const { showAttackDialog } = await import("../sheets/attack-dialog.mjs");
-    return showAttackDialog(actor, item, { freeShot: kind });
+    return showAttackDialog(actor, item, shotOpts(item, kind));
   }
   if (kind === FREE_SHOT_KINDS.drawFire) {
     const item = actor.items.get(itemId);
@@ -260,7 +270,7 @@ export async function activateFreeShot(actorUuid, kind, itemId = "") {
     // «Раз в Раунд» отмечается, когда выстрел реально сделан (sheets/attack/dialog.mjs → consumeFreeShot),
     // а не при открытии окна: отмена окна использование не сжигает.
     const { showAttackDialog } = await import("../sheets/attack-dialog.mjs");
-    return showAttackDialog(actor, item, { freeShot: kind });
+    return showAttackDialog(actor, item, shotOpts(item, kind));
   }
 }
 

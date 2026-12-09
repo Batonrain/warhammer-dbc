@@ -300,19 +300,27 @@ export async function sweepConditionClock(actor, { from, to } = {}) {
 export function sweepAllConditionClocks(worldTime, dt) {
   // Прогоны по очереди (wdbc-t3c3t.13): авто-течение Календаря и ручной сдвиг
   // могут прийти, пока предыдущий ещё идёт, — иначе оба увидели бы одну и ту
-  // же метку Гангрены и ударили дважды. Отрезок не теряется, а ждёт своей
-  // очереди; сбой одного прогона не рвёт цепочку.
-  const run = sweepChain.then(() => sweepAllOnce(worldTime, dt));
-  sweepChain = run.catch(() => {});
-  return run;
+  // же метку Гангрены и ударили дважды. Сбой одного прогона не рвёт цепочку.
+  // Ждёт в очереди не больше одного прогона (QA 07.12: тики авто-течения раз в 2 с
+  // копили очередь, а обход большого мира длится дольше): новый сдвиг дописывается
+  // в его отрезок — время не теряется и не считается дважды.
+  const to = Number(worldTime);
+  if (pending) { pending.to = to; return pending.run; }
+  const span = pending = { from: to - (Number(dt) || 0), to };
+  span.run = sweepChain.then(() => {
+    if (pending === span) pending = null;
+    return sweepAllOnce(span.from, span.to);
+  });
+  sweepChain = span.run.catch(() => {});
+  return span.run;
 }
 
 let sweepChain = Promise.resolve();
+/** Ещё не начатый прогон { from, to, run } — в него склеиваются новые сдвиги. */
+let pending = null;
 
-async function sweepAllOnce(worldTime, dt) {
+async function sweepAllOnce(from, to) {
   if (!game.users?.activeGM || game.user?.id !== game.users.activeGM.id) return;
-  const to = Number(worldTime);
-  const from = to - (Number(dt) || 0);
   for (const actor of game.actors ?? []) await sweepConditionClock(actor, { from, to });
   // Несвязанные токены (статисты, wdbc-t3c3t.11): их синтетических акторов в
   // game.actors нет. Мёртвые и без Состояний отсекаются в sweepConditionClock

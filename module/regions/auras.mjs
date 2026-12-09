@@ -61,6 +61,9 @@ async function rollWardShield(actor, shield, label) {
 
 /* ---------------------------------------- Чистая логика ---------------------------------------- */
 
+/** Подпись выдачи ауры — что именно и с каким рейтингом выдано цели. */
+const grantKey = g => `${g.uuid}|${g.rating ?? ""}`;
+
 /**
  * Нормализованные дескрипторы ауры со всех активных предметов актора
  * (isItemActive — та же проверка, что решает включённость эффектов).
@@ -243,6 +246,11 @@ export async function sweepAurasOnScene(scene) {
       // Источнику сменили Качество — метка с прежним Качеством выдаётся заново.
       const srcQ = bySourceUuid.get(src)?.quality;
       if (srcQ && (item.getFlag(FLAG, "auraQuality") ?? srcQ) !== srcQ) staleSources.add(src);
+      // Источнику сменили рейтинг (Daemonic Presence 5/5 → 15/20: другая ступень Ужаса) —
+      // метка прежней выдачи устарела (QA 07.12). Метки без auraGrant (до правки) не трогаем.
+      const gk = item.getFlag(FLAG, "auraGrant");
+      const desc = bySourceUuid.get(src);
+      if (gk && desc?.grant && !desc.grant.some(g => grantKey(g) === gk)) staleSources.add(src);
       if (!have.has(src)) have.set(src, []);
       have.get(src).push(item.id);
     }
@@ -282,7 +290,7 @@ export async function sweepAurasOnScene(scene) {
           data.system.rating = g.rating;
         }
         data.flags = foundry.utils.mergeObject(data.flags || {}, { [FLAG]: { auraSource: src, auraScene: scene.id,
-          auraQuality: descriptor.quality ?? "common" } });
+          auraQuality: descriptor.quality ?? "common", auraGrant: grantKey(g) } });
         if (isDaemonicDread(data)) data.flags[FLAG].auraReduce = dreadCut();
         toCreate.push(data);
       }

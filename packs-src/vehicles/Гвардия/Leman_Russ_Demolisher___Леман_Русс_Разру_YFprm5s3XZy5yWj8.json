@@ -1,32 +1,32 @@
 {
-  "name": "Onager / Онагр Дюнокрав",
+  "name": "Leman Russ Demolisher / Леман Русс Разрушитель",
   "type": "vehicle",
-  "img": "systems/warhammer-dbc/assets/art/doombc-machines/onagr.webp",
-  "folder": "HuVo4wgcawl9Rvu6",
+  "img": "systems/warhammer-dbc/assets/art/doombc-machines/razrushitel.webp",
+  "folder": "4YpNrnjyLQcEIx4x",
   "system": {
-    "vehicleClass": "Onager",
-    "vehicleType": "walker",
+    "vehicleClass": "Леман Русс",
+    "vehicleType": "tank",
     "origin": "",
     "commander": "",
-    "manoeuvrability": 10,
+    "manoeuvrability": -15,
     "operate": 0,
     "size": 3,
     "chassis": {
-      "type": "walker",
-      "spd": 8,
+      "type": "tracked",
+      "spd": 12,
       "spdDamage": 0,
       "manoeuvreDamage": 0,
-      "strength": 60,
-      "unnaturalS": 6
+      "strength": 0,
+      "unnaturalS": 0
     },
     "armour": {
-      "front": 32,
-      "side": 32,
+      "front": 40,
+      "side": 35,
       "rear": 25
     },
     "structure": {
-      "value": 40,
-      "max": 40,
+      "value": 55,
+      "max": 55,
       "critical": 0
     },
     "ammoReloads": 10,
@@ -34,14 +34,42 @@
     "traits": "",
     "stations": [
       {
-        "id": "3PFoGZTYz7yBCZVB",
-        "role": "pilot",
+        "id": "vdQpjoLm5lmkvavC",
+        "role": "commander",
         "uuid": "",
         "name": "",
         "img": ""
       },
       {
-        "id": "rPikg2tkx34e3ts2",
+        "id": "daMlohBVx5o2GrLs",
+        "role": "driver",
+        "uuid": "",
+        "name": "",
+        "img": ""
+      },
+      {
+        "id": "eWYehk868b3rXFNq",
+        "role": "gunner",
+        "uuid": "",
+        "name": "",
+        "img": ""
+      },
+      {
+        "id": "ECOM8rZpEABInmzr",
+        "role": "loader",
+        "uuid": "",
+        "name": "",
+        "img": ""
+      },
+      {
+        "id": "hXdbrNV8TbZpLPKL",
+        "role": "gunner",
+        "uuid": "",
+        "name": "",
+        "img": ""
+      },
+      {
+        "id": "xhsBCPxHMODmFqqz",
         "role": "gunner",
         "uuid": "",
         "name": "",
@@ -49,13 +77,13 @@
       }
     ],
     "damageStates": [],
-    "notes": "<p><b>Адептус Механикус.</b> Онагр Дюнокрав — тяжёлый четырёхногий шагоход-платформа. Главное орудие в корпусе (Излучатель/Фосфорный Бластер/Нейтронный Лазер). <b>Многоногая (4)</b>, <b>Мультиприцел</b>.</p>",
+    "notes": "<p><b>Гвардия.</b> Осадный паттерн Леман Русса: короткоствольные разрушительные орудия (Разрушитель/Каратель/Плазм-Разрушитель), толще борт/корма (35/25). <b>Осадная</b> (Siege). В этой книге у Русса два паттерна: стандартный и «Разрушитель».</p>",
     "gmNotes": "",
-    "availability": 3
+    "availability": 2
   },
   "items": [
     {
-      "name": "Eradication Ray / Искореняющий Излучатель",
+      "name": "Demolisher Cannon / Пушка Разрушитель",
       "type": "weapon",
       "img": "systems/warhammer-dbc/assets/actor-icons/vehicle.svg",
       "system": {
@@ -66,31 +94,43 @@
         "gripProps2h": [],
         "corEffects": [],
         "weaponClass": "heavy",
-        "weaponType": "exotic",
-        "range": 60,
+        "weaponType": "solid",
+        "range": 100,
         "balance": 0,
         "grips": "",
         "profileLabel": "",
         "profiles": [],
-        "reload": "2",
-        "magazineCur": 5,
-        "magazineMax": 5,
+        "reload": "3",
+        "magazineCur": 1,
+        "magazineMax": 1,
         "rof_single": 1,
         "rof_semi": 0,
         "rof_full": 0,
-        "damage": "1d10+4",
-        "damageType": "energy",
-        "penetration": 3,
+        "damage": "4d10+20",
+        "damageType": "blast",
+        "penetration": 10,
         "quality": "common",
         "availability": 2,
         "weight": 0,
         "attackBonus": 0,
-        "special": "Cognis. На 10–20 м +1d10 Dmg/+3 Pen; до 10 м +2d10 Dmg/+6 Pen.",
+        "special": "Боезапас в укладке: 25",
         "equipped": false,
         "loadedAmmoId": "",
         "weaponProps": [
           {
-            "key": "spray"
+            "key": "concussive",
+            "rating": 3
+          },
+          {
+            "key": "blast",
+            "rating": 10
+          },
+          {
+            "key": "ordnance"
+          },
+          {
+            "key": "wrecker",
+            "rating": 3
           }
         ],
         "needsRecharge": false,
@@ -113,22 +153,22 @@
         "vehicleMount": {
           "isMounted": true,
           "operator": "gunner",
-          "stationId": "rPikg2tkx34e3ts2",
-          "mount": "hull",
-          "hArc": "−15°..+15°",
-          "vArc": "−32°..+90°",
+          "stationId": "vdQpjoLm5lmkvavC",
+          "mount": "turret",
+          "hArc": "360°",
+          "vArc": "−8°..+22°",
           "standard": true,
           "reloads": 10,
-          "slotId": "rAAvSPox9UV90tPQ",
+          "slotId": "IaTwHOgEU52jiBxL",
           "options": [
-            "Eradication Ray / Искореняющий Излучатель",
-            "Twin Heavy Phosphor Blaster / Спаренный Тяжёлый Фосфорный Бластер",
-            "Neutron Laser / Нейтронный Лазер"
+            "Demolisher Cannon / Пушка Разрушитель",
+            "Punisher Gatling Cannon / Гатлинг-Пушка Каратель",
+            "Plasma Destroyer / Плазменный Разрушитель"
           ]
         },
         "drukhari": false
       },
-      "_id": "GurQWKlPdlXHI6cS",
+      "_id": "ysFiZi5KID10ZMSD",
       "effects": [],
       "folder": null,
       "sort": 0,
@@ -147,10 +187,10 @@
         "createdTime": null,
         "modifiedTime": null
       },
-      "_key": "!actors.items!mGPhEF5eb7SQn3iQ.GurQWKlPdlXHI6cS"
+      "_key": "!actors.items!YFprm5s3XZy5yWj8.ysFiZi5KID10ZMSD"
     },
     {
-      "name": "Heavy Stubber / Тяжёлый Стаббер",
+      "name": "Heavy Bolter / Тяжёлый Болтер",
       "type": "weapon",
       "img": "systems/warhammer-dbc/assets/actor-icons/vehicle.svg",
       "system": {
@@ -161,29 +201,33 @@
         "gripProps2h": [],
         "corEffects": [],
         "weaponClass": "heavy",
-        "weaponType": "solid",
-        "range": 240,
+        "weaponType": "bolt",
+        "range": 300,
         "balance": 0,
         "grips": "",
         "profileLabel": "",
         "profiles": [],
-        "reload": "2",
-        "magazineCur": 200,
-        "magazineMax": 200,
+        "reload": "1",
+        "magazineCur": 160,
+        "magazineMax": 160,
         "rof_single": 1,
-        "rof_semi": 0,
-        "rof_full": 12,
-        "damage": "1d10+8",
-        "damageType": "impact",
-        "penetration": 3,
+        "rof_semi": 4,
+        "rof_full": 8,
+        "damage": "2d10+8",
+        "damageType": "blast",
+        "penetration": 5,
         "quality": "common",
-        "availability": 0,
+        "availability": 2,
         "weight": 0,
         "attackBonus": 0,
         "special": "",
         "equipped": false,
         "loadedAmmoId": "",
-        "weaponProps": [],
+        "weaponProps": [
+          {
+            "key": "tearing"
+          }
+        ],
         "needsRecharge": false,
         "legacyWeapon": false,
         "sacred": false,
@@ -204,21 +248,21 @@
         "vehicleMount": {
           "isMounted": true,
           "operator": "gunner",
-          "stationId": "3PFoGZTYz7yBCZVB",
-          "mount": "pintle",
-          "hArc": "360°",
-          "vArc": "−35°..+90°",
-          "standard": false,
+          "stationId": "eWYehk868b3rXFNq",
+          "mount": "hull",
+          "hArc": "−25°..+25°",
+          "vArc": "−10°..+25°",
+          "standard": true,
           "reloads": 10,
-          "slotId": "uRoxIYvHpiHteftE",
+          "slotId": "U7OktKgLvQQPN8Bj",
           "options": [
-            "Heavy Stubber / Тяжёлый Стаббер",
-            "Icarus Stormcannon / Штормпушка Икар"
+            "Heavy Bolter / Тяжёлый Болтер",
+            "Lascannon / Лазпушка"
           ]
         },
         "drukhari": false
       },
-      "_id": "887XsGVGEVYA3KBV",
+      "_id": "cjCxnW20iB7YHh4d",
       "effects": [],
       "folder": null,
       "sort": 0,
@@ -237,16 +281,206 @@
         "createdTime": null,
         "modifiedTime": null
       },
-      "_key": "!actors.items!mGPhEF5eb7SQn3iQ.887XsGVGEVYA3KBV"
+      "_key": "!actors.items!YFprm5s3XZy5yWj8.cjCxnW20iB7YHh4d"
     },
     {
-      "name": "Advanced Targeting / Продвинутые Прицельные Системы",
+      "name": "Heavy Bolter / Тяжёлый Болтер",
+      "type": "weapon",
+      "img": "systems/warhammer-dbc/assets/actor-icons/vehicle.svg",
+      "system": {
+        "description": "",
+        "notes": "",
+        "rangeBands": [],
+        "offProfile": {},
+        "gripProps2h": [],
+        "corEffects": [],
+        "weaponClass": "heavy",
+        "weaponType": "bolt",
+        "range": 300,
+        "balance": 0,
+        "grips": "",
+        "profileLabel": "",
+        "profiles": [],
+        "reload": "1",
+        "magazineCur": 160,
+        "magazineMax": 160,
+        "rof_single": 1,
+        "rof_semi": 4,
+        "rof_full": 8,
+        "damage": "2d10+8",
+        "damageType": "blast",
+        "penetration": 5,
+        "quality": "common",
+        "availability": 2,
+        "weight": 0,
+        "attackBonus": 0,
+        "special": "",
+        "equipped": false,
+        "loadedAmmoId": "",
+        "weaponProps": [
+          {
+            "key": "tearing"
+          }
+        ],
+        "needsRecharge": false,
+        "legacyWeapon": false,
+        "sacred": false,
+        "daemonWeapon": {
+          "bound": false,
+          "god": "",
+          "demonName": "",
+          "binding": 0,
+          "demonWb": 0,
+          "demonInf": 0,
+          "subdued": false,
+          "runic": false,
+          "properties": [],
+          "preProps": [],
+          "preDamage": "",
+          "prePen": 0
+        },
+        "vehicleMount": {
+          "isMounted": true,
+          "operator": "gunner",
+          "stationId": "eWYehk868b3rXFNq",
+          "mount": "sponson",
+          "hArc": "−5°..−175°",
+          "vArc": "—",
+          "standard": false,
+          "reloads": 10,
+          "slotId": "zZrnBiHOILVGBn7R",
+          "options": [
+            "Heavy Bolter / Тяжёлый Болтер",
+            "Multimelta / Мультимельта",
+            "Plasma Cannon / Плазменная Пушка"
+          ]
+        },
+        "drukhari": false
+      },
+      "_id": "XS6VYEQgT4rpKmI6",
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null,
+        "createdTime": null,
+        "modifiedTime": null
+      },
+      "_key": "!actors.items!YFprm5s3XZy5yWj8.XS6VYEQgT4rpKmI6"
+    },
+    {
+      "name": "Heavy Bolter / Тяжёлый Болтер",
+      "type": "weapon",
+      "img": "systems/warhammer-dbc/assets/actor-icons/vehicle.svg",
+      "system": {
+        "description": "",
+        "notes": "",
+        "rangeBands": [],
+        "offProfile": {},
+        "gripProps2h": [],
+        "corEffects": [],
+        "weaponClass": "heavy",
+        "weaponType": "bolt",
+        "range": 300,
+        "balance": 0,
+        "grips": "",
+        "profileLabel": "",
+        "profiles": [],
+        "reload": "1",
+        "magazineCur": 160,
+        "magazineMax": 160,
+        "rof_single": 1,
+        "rof_semi": 4,
+        "rof_full": 8,
+        "damage": "2d10+8",
+        "damageType": "blast",
+        "penetration": 5,
+        "quality": "common",
+        "availability": 2,
+        "weight": 0,
+        "attackBonus": 0,
+        "special": "",
+        "equipped": false,
+        "loadedAmmoId": "",
+        "weaponProps": [
+          {
+            "key": "tearing"
+          }
+        ],
+        "needsRecharge": false,
+        "legacyWeapon": false,
+        "sacred": false,
+        "daemonWeapon": {
+          "bound": false,
+          "god": "",
+          "demonName": "",
+          "binding": 0,
+          "demonWb": 0,
+          "demonInf": 0,
+          "subdued": false,
+          "runic": false,
+          "properties": [],
+          "preProps": [],
+          "preDamage": "",
+          "prePen": 0
+        },
+        "vehicleMount": {
+          "isMounted": true,
+          "operator": "gunner",
+          "stationId": "eWYehk868b3rXFNq",
+          "mount": "sponson",
+          "hArc": "+175°..+5°",
+          "vArc": "—",
+          "standard": false,
+          "reloads": 10,
+          "slotId": "6Mzn4LQE4LmeAv6p",
+          "options": [
+            "Heavy Bolter / Тяжёлый Болтер",
+            "Multimelta / Мультимельта",
+            "Plasma Cannon / Плазменная Пушка"
+          ]
+        },
+        "drukhari": false
+      },
+      "_id": "d478XpYz6TR8nAhs",
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null,
+        "createdTime": null,
+        "modifiedTime": null
+      },
+      "_key": "!actors.items!YFprm5s3XZy5yWj8.d478XpYz6TR8nAhs"
+    },
+    {
+      "name": "Conductive Plating / Проводящая Броня",
       "type": "vehicleTrait",
       "img": "systems/warhammer-dbc/assets/actor-icons/vehicle.svg",
       "system": {
-        "description": "Орудия этой машины настроены на общую прицельную систему. Это позволяет члену экипажа одним действием выстрелить из всех орудий, которыми он управляет, по одной цели или группе целей не более чем в 2 м от основной цели. Только первый выстрел получает преимущество Прицеливания.",
+        "description": "Броня проводит электричество: её AP со всех сторон считается вдвое ниже реального (окр.▲) против E(El) Dmg.",
         "notes": "",
-        "benefit": "Может стрелять из множественных орудий.",
+        "benefit": "E(El) Dmg игнорирует половину AP машины.",
         "availability": 0,
         "hasRating": false,
         "rating": 0,
@@ -274,80 +508,10 @@
           "deflectorDaemonic": false,
           "ignoreCrewCrits": false,
           "autonomous": false,
-          "flickerfield": false,
-          "amphibious": false,
-          "ceramitePlating": false,
-          "sidecarStructure": false,
-          "voidShields": false,
-          "volatile": false,
-          "fallBreaks": false,
-          "orbitalDeployment": false,
-          "onslaught": false,
-          "multiTargeter": false,
-          "advancedTargeting": true,
-          "advancedControls": false
-        }
-      },
-      "_id": "X96nD3BmHFndkGdW",
-      "effects": [],
-      "folder": null,
-      "sort": 0,
-      "ownership": {
-        "default": 0
-      },
-      "flags": {},
-      "_stats": {
-        "compendiumSource": null,
-        "duplicateSource": null,
-        "exportSource": null,
-        "coreVersion": "14.365",
-        "systemId": "warhammer-dbc",
-        "systemVersion": "0.1.0",
-        "lastModifiedBy": null,
-        "createdTime": null,
-        "modifiedTime": null
-      },
-      "_key": "!actors.items!mGPhEF5eb7SQn3iQ.X96nD3BmHFndkGdW"
-    },
-    {
-      "name": "Auto-Loader / Автозарядник",
-      "type": "vehicleTrait",
-      "img": "systems/warhammer-dbc/assets/actor-icons/vehicle.svg",
-      "system": {
-        "description": "Автоматизированная система перезарядки орудий: машина считается имеющей Заряжающего с Талантом Rapid Reload.",
-        "notes": "",
-        "benefit": "Серворука-заряжающий.",
-        "availability": 0,
-        "hasRating": false,
-        "rating": 0,
-        "hasRating2": false,
-        "rating2": 0,
-        "hasRating3": false,
-        "rating3": 0,
-        "effects": {
-          "openTopped": false,
-          "manoeuvreMod": 0,
-          "spdMod": 0,
-          "spdDamageReduce": 0,
-          "noMove": false,
-          "swerveDisabled": false,
-          "fullMoveSpdMult": 0,
-          "smallMoveOnly": false,
-          "ignoreDifficultTerrain": false,
-          "critHalved": false,
-          "trackHitsToHull": false,
-          "siege": false,
-          "reloadRapid": true,
-          "commandBonus": 0,
-          "repairBonus": 0,
-          "deflectorShield": false,
-          "deflectorDaemonic": false,
-          "ignoreCrewCrits": false,
-          "autonomous": false,
           "flickerfield": false
         }
       },
-      "_id": "8euScCakc9HGP9j6",
+      "_id": "ccIzfSCVMouAa4cC",
       "effects": [],
       "folder": null,
       "sort": 0,
@@ -366,7 +530,7 @@
         "createdTime": null,
         "modifiedTime": null
       },
-      "_key": "!actors.items!mGPhEF5eb7SQn3iQ.8euScCakc9HGP9j6"
+      "_key": "!actors.items!YFprm5s3XZy5yWj8.ccIzfSCVMouAa4cC"
     },
     {
       "name": "Enclosed / Закрытая",
@@ -421,7 +585,7 @@
           "sealed": false
         }
       },
-      "_id": "X0SgupDlRlUu9ySo",
+      "_id": "2yYsHa0xBo7hwdkE",
       "effects": [],
       "folder": null,
       "sort": 0,
@@ -440,16 +604,16 @@
         "createdTime": null,
         "modifiedTime": null
       },
-      "_key": "!actors.items!mGPhEF5eb7SQn3iQ.X0SgupDlRlUu9ySo"
+      "_key": "!actors.items!YFprm5s3XZy5yWj8.2yYsHa0xBo7hwdkE"
     },
     {
-      "name": "Indestructible Chassis / Неразрушимое Шасси",
+      "name": "Ponderous / Громоздкая",
       "type": "vehicleTrait",
       "img": "systems/warhammer-dbc/assets/actor-icons/vehicle.svg",
       "system": {
-        "description": "Ремонт критических повреждений восстанавливает 1 Структуры за каждый нечётный Успех. Уничтоженную машину всё ещё можно ремонтировать, как если бы у неё было −10 Структуры. Уничтоженную Ходовую чинят как Сломанную.",
+        "description": "Слишком громоздка: не может двигаться быстрее Малого Хода, а её Малый Ход тратит полное действие вместо полудействия. Не сдвигается при получении Тарана.",
         "notes": "",
-        "benefit": "Восстановление после уничтожения.",
+        "benefit": "Может двигаться только Малым Ходом.",
         "availability": 0,
         "hasRating": false,
         "rating": 0,
@@ -465,7 +629,7 @@
           "noMove": false,
           "swerveDisabled": false,
           "fullMoveSpdMult": 0,
-          "smallMoveOnly": false,
+          "smallMoveOnly": true,
           "ignoreDifficultTerrain": false,
           "critHalved": false,
           "trackHitsToHull": false,
@@ -480,7 +644,7 @@
           "flickerfield": false
         }
       },
-      "_id": "aGczbL1hRvf4LZoX",
+      "_id": "tvrRUg6ldFogM1CA",
       "effects": [],
       "folder": null,
       "sort": 0,
@@ -499,136 +663,7 @@
         "createdTime": null,
         "modifiedTime": null
       },
-      "_key": "!actors.items!mGPhEF5eb7SQn3iQ.aGczbL1hRvf4LZoX"
-    },
-    {
-      "name": "Multi-Legged / Многоногая",
-      "type": "vehicleTrait",
-      "img": "systems/warhammer-dbc/assets/actor-icons/vehicle.svg",
-      "system": {
-        "description": "У Шагохода больше 2 ног. При Опрокидывании всегда урон по Лобовой броне, может Встать полудействием, экипаж +20 на тест против Оглушения. Поломки «Ходовая Часть Повреждена/Сломана» снижают SPD на X меньше (до 0 — игнорируются). Может Карабкаться как персонажи.",
-        "notes": "",
-        "benefit": "Легче переносит Опрокидывание.",
-        "availability": 0,
-        "hasRating": true,
-        "rating": 4,
-        "hasRating2": false,
-        "rating2": 0,
-        "hasRating3": false,
-        "rating3": 0,
-        "effects": {
-          "openTopped": false,
-          "manoeuvreMod": 0,
-          "spdMod": 0,
-          "spdDamageReduce": true,
-          "noMove": false,
-          "swerveDisabled": false,
-          "fullMoveSpdMult": 0,
-          "smallMoveOnly": false,
-          "ignoreDifficultTerrain": false,
-          "critHalved": false,
-          "trackHitsToHull": false,
-          "siege": false,
-          "reloadRapid": false,
-          "commandBonus": 0,
-          "repairBonus": 0,
-          "deflectorShield": false,
-          "deflectorDaemonic": false,
-          "ignoreCrewCrits": false,
-          "autonomous": false,
-          "flickerfield": false
-        }
-      },
-      "_id": "iL5aEKzODhNZArDx",
-      "effects": [],
-      "folder": null,
-      "sort": 0,
-      "ownership": {
-        "default": 0
-      },
-      "flags": {},
-      "_stats": {
-        "compendiumSource": null,
-        "duplicateSource": null,
-        "exportSource": null,
-        "coreVersion": "14.365",
-        "systemId": "warhammer-dbc",
-        "systemVersion": "0.1.0",
-        "lastModifiedBy": null,
-        "createdTime": null,
-        "modifiedTime": null
-      },
-      "_key": "!actors.items!mGPhEF5eb7SQn3iQ.iL5aEKzODhNZArDx"
-    },
-    {
-      "name": "Multi-Targeter / Мультиприцел",
-      "type": "vehicleTrait",
-      "img": "systems/warhammer-dbc/assets/actor-icons/vehicle.svg",
-      "system": {
-        "description": "Системы наведения позволяют вести несколько целей с разных направлений: пилот может стрелять по разным целям независимо от углового расстояния между ними.",
-        "notes": "",
-        "benefit": "Независимая стрельба в разные стороны.",
-        "availability": 0,
-        "hasRating": false,
-        "rating": 0,
-        "hasRating2": false,
-        "rating2": 0,
-        "hasRating3": false,
-        "rating3": 0,
-        "effects": {
-          "openTopped": false,
-          "manoeuvreMod": 0,
-          "spdMod": 0,
-          "spdDamageReduce": 0,
-          "noMove": false,
-          "swerveDisabled": false,
-          "fullMoveSpdMult": 0,
-          "smallMoveOnly": false,
-          "ignoreDifficultTerrain": false,
-          "critHalved": false,
-          "trackHitsToHull": false,
-          "siege": false,
-          "reloadRapid": false,
-          "commandBonus": 0,
-          "repairBonus": 0,
-          "deflectorShield": false,
-          "deflectorDaemonic": false,
-          "ignoreCrewCrits": false,
-          "autonomous": false,
-          "flickerfield": false,
-          "amphibious": false,
-          "ceramitePlating": false,
-          "sidecarStructure": false,
-          "voidShields": false,
-          "volatile": false,
-          "fallBreaks": false,
-          "orbitalDeployment": false,
-          "onslaught": false,
-          "multiTargeter": true,
-          "advancedTargeting": false,
-          "advancedControls": false
-        }
-      },
-      "_id": "siU0kBxGYYwzMAyB",
-      "effects": [],
-      "folder": null,
-      "sort": 0,
-      "ownership": {
-        "default": 0
-      },
-      "flags": {},
-      "_stats": {
-        "compendiumSource": null,
-        "duplicateSource": null,
-        "exportSource": null,
-        "coreVersion": "14.365",
-        "systemId": "warhammer-dbc",
-        "systemVersion": "0.1.0",
-        "lastModifiedBy": null,
-        "createdTime": null,
-        "modifiedTime": null
-      },
-      "_key": "!actors.items!mGPhEF5eb7SQn3iQ.siU0kBxGYYwzMAyB"
+      "_key": "!actors.items!YFprm5s3XZy5yWj8.tvrRUg6ldFogM1CA"
     },
     {
       "name": "Reinforced Armour / Укреплённая Броня",
@@ -668,7 +703,7 @@
           "flickerfield": false
         }
       },
-      "_id": "KYst7b1rlHZH9LuY",
+      "_id": "BLTmPyAEYEGeZ5Pl",
       "effects": [],
       "folder": null,
       "sort": 0,
@@ -687,7 +722,66 @@
         "createdTime": null,
         "modifiedTime": null
       },
-      "_key": "!actors.items!mGPhEF5eb7SQn3iQ.KYst7b1rlHZH9LuY"
+      "_key": "!actors.items!YFprm5s3XZy5yWj8.BLTmPyAEYEGeZ5Pl"
+    },
+    {
+      "name": "Rugged / Простая",
+      "type": "vehicleTrait",
+      "img": "systems/warhammer-dbc/assets/actor-icons/vehicle.svg",
+      "system": {
+        "description": "Спроектирована для быстрого и простого ремонта: ремонт этой машины получает +20.",
+        "notes": "",
+        "benefit": "Легко чинится.",
+        "availability": 0,
+        "hasRating": false,
+        "rating": 0,
+        "hasRating2": false,
+        "rating2": 0,
+        "hasRating3": false,
+        "rating3": 0,
+        "effects": {
+          "openTopped": false,
+          "manoeuvreMod": 0,
+          "spdMod": 0,
+          "spdDamageReduce": 0,
+          "noMove": false,
+          "swerveDisabled": false,
+          "fullMoveSpdMult": 0,
+          "smallMoveOnly": false,
+          "ignoreDifficultTerrain": false,
+          "critHalved": false,
+          "trackHitsToHull": false,
+          "siege": false,
+          "reloadRapid": false,
+          "commandBonus": 0,
+          "repairBonus": 20,
+          "deflectorShield": false,
+          "deflectorDaemonic": false,
+          "ignoreCrewCrits": false,
+          "autonomous": false,
+          "flickerfield": false
+        }
+      },
+      "_id": "8r19TjX46DXhfNdh",
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null,
+        "createdTime": null,
+        "modifiedTime": null
+      },
+      "_key": "!actors.items!YFprm5s3XZy5yWj8.8r19TjX46DXhfNdh"
     },
     {
       "name": "Sealed / Герметичная",
@@ -742,7 +836,7 @@
           "sealed": true
         }
       },
-      "_id": "didZeTtabQU49gan",
+      "_id": "xsDjR9mvPwEFwA1o",
       "effects": [],
       "folder": null,
       "sort": 0,
@@ -761,18 +855,77 @@
         "createdTime": null,
         "modifiedTime": null
       },
-      "_key": "!actors.items!mGPhEF5eb7SQn3iQ.didZeTtabQU49gan"
+      "_key": "!actors.items!YFprm5s3XZy5yWj8.xsDjR9mvPwEFwA1o"
+    },
+    {
+      "name": "Siege / Осадная",
+      "type": "vehicleTrait",
+      "img": "systems/warhammer-dbc/assets/actor-icons/vehicle.svg",
+      "system": {
+        "description": "Крыша машины использует АР Лба (а не Бортов), а её днище — АР Бортов (а не Кормы).",
+        "notes": "",
+        "benefit": "Крыша имеет АР Лба, а днище — Бортов.",
+        "availability": 0,
+        "hasRating": false,
+        "rating": 0,
+        "hasRating2": false,
+        "rating2": 0,
+        "hasRating3": false,
+        "rating3": 0,
+        "effects": {
+          "openTopped": false,
+          "manoeuvreMod": 0,
+          "spdMod": 0,
+          "spdDamageReduce": 0,
+          "noMove": false,
+          "swerveDisabled": false,
+          "fullMoveSpdMult": 0,
+          "smallMoveOnly": false,
+          "ignoreDifficultTerrain": false,
+          "critHalved": false,
+          "trackHitsToHull": false,
+          "siege": true,
+          "reloadRapid": false,
+          "commandBonus": 0,
+          "repairBonus": 0,
+          "deflectorShield": false,
+          "deflectorDaemonic": false,
+          "ignoreCrewCrits": false,
+          "autonomous": false,
+          "flickerfield": false
+        }
+      },
+      "_id": "TASSkk9lIXphmrDD",
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null,
+        "createdTime": null,
+        "modifiedTime": null
+      },
+      "_key": "!actors.items!YFprm5s3XZy5yWj8.TASSkk9lIXphmrDD"
     }
   ],
-  "_id": "mGPhEF5eb7SQn3iQ",
+  "_id": "YFprm5s3XZy5yWj8",
   "prototypeToken": {
-    "name": "Onager / Онагр Дюнокрав",
+    "name": "Leman Russ Demolisher / Леман Русс Разрушитель",
     "displayName": 30,
     "actorLink": false,
     "width": 1,
     "height": 1,
     "texture": {
-      "src": "systems/warhammer-dbc/assets/art/doombc-machines/onagr.webp",
+      "src": "systems/warhammer-dbc/assets/art/doombc-machines/razrushitel.webp",
       "anchorX": 0.5,
       "anchorY": 0.5,
       "fit": "contain",
@@ -875,5 +1028,5 @@
     "modifiedTime": 1783869241261,
     "lastModifiedBy": "ezwAfZRyYM6SLFHL"
   },
-  "_key": "!actors!mGPhEF5eb7SQn3iQ"
+  "_key": "!actors!YFprm5s3XZy5yWj8"
 }

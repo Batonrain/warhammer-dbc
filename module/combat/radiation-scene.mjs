@@ -22,6 +22,8 @@ import { applyCharDamage } from "./char-damage.mjs";
 import { rollConditionCharTest } from "./condition-ticks.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { isImmuneToCondition } from "../rules/condition-guards.mjs";
+import { isItemActive } from "../apps/effects.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -46,7 +48,10 @@ export function radiationExposure(actor) {
   if (!scene) return null;
   const level = Number(readEnvForScene(scene).rad) || 0;
   const shelter = actor.getFlag?.(NS, RAD_SHELTER_FLAG) ?? "";
-  const protection = radProtectionOf(actor, shelter);
+  // Иммунитет к радиации записью Конструктора (Рад Печь Comm.Q+, condKey radiation) гасит и фон сцены —
+  // та же проверка, что у Рад-урона (combat/radiation.mjs) и ауры Рад Печи (regions/auras.mjs).
+  const protection = isImmuneToCondition(actor, "radiation", isItemActive)
+    ? { immune: true, total: 0, parts: ["Иммунитет к радиации"] } : radProtectionOf(actor, shelter);
   const effective = effectiveRadiation(level, protection);
   return { scene, level, shelter, protection, effective, interval: effective > 0 ? radIntervalSeconds(effective) : null };
 }

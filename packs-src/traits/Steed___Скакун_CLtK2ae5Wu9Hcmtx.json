@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
   "system": {
     "description": "Персонаж может ездить на Миньоне верхом, если вес ношения Миньона выше веса персонажа. Открывает Трейты скакунов: по цене −1 — Unruly; по цене ½ — All-Terrain, Blades (1d10+2 R, Pen 0), Legion, Maneuverable, Stand, War-Trained; по цене 1 — Ablative Plating, Blades (2d10+2 R, Pen 2, Tearing). Комплексный Трейт Миньона: стоит 1 Очко Трейтов, доступен Зверю, Машине и Демону (корбук стр. 112).",
-    "notes": "Реализовано (19.11.2026; Legion — Sahara 578-legion): в генераторе Миньона Трейты скакунов (Unruly −1; All-Terrain, Legion, Maneuverable, Stand, War-Trained, лёгкие Лезвия — ½; Ablative Plating, тяжёлые Лезвия — 1) появляются только после выбора Steed (constants/minion-traits.mjs, requires). Сесть на Миньона без Steed можно, но лист предупреждает (sheets/tabs/mount-panel.mjs). За столом: «вес ношения Миньона выше веса персонажа» — веса персонажа в системе нет.",
+    "notes": "Считает игра (19.11.2026; Legion — Sahara 578-legion): в генераторе Миньона Трейты скакунов (Unruly −1; All-Terrain, Legion, Maneuverable, Stand, War-Trained, лёгкие Лезвия — ½; Ablative Plating, тяжёлые Лезвия — 1) появляются только после выбора Steed (constants/minion-traits.mjs, requires). Сесть на Миньона без Steed можно, но лист предупреждает (sheets/tabs/mount-panel.mjs). За столом: «вес ношения Миньона выше веса персонажа» — веса персонажа в системе нет.",
     "benefit": "На Миньоне можно ездить верхом; открывает Трейты скакунов.",
     "source": "миньоны",
     "hasRating": false,

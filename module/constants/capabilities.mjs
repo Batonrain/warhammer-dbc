@@ -1944,7 +1944,7 @@ export const CAPABILITIES = {
   "occultist.core.gloriousPurpose": {
     label: "При использовании демонического оружия персонаж может использовать свой Inf вместо W или F для всех тестов против демона.",
     source: "Glorious Purpose / Славное Назначение",
-    reader: "module/rules/occultist-talents.mjs::gloriousPurposeBonus (rollBonus-приём разницы Inf−char, через rules/sources.mjs registerRuleSource) — ТОЛЬКО тесты char:wp/char:fel (прямая характеристика, resolve-test.mjs::effectAppliesTo). Навыки, основанные на W/F (Scrutiny, Intimidate и т.п.) эту разницу не подхватывают — честно не покрыто, книжное «все тесты против демона» шире одной записи реестра."
+    reader: "module/rules/occultist-talents.mjs::gloriousPurposeBonus (rollBonus-приём разницы Inf−char, через rules/sources.mjs registerRuleSource) — тесты W/F и навыки на них (basedon:wp/basedon:fel, resolve-test.mjs::effectAppliesTo; правило Сергея 08.12.2026)."
   },
   "occultist.core.infernalMaster": {
     label: "Персонаж может использовать Forbidden Lore (Daemons)(W) вместо Command в тестах командования демонами, демонхостами, демоническими машинами и Одержимыми с доминирующей личностью демона. Его Миньоны-демоны получают +10 Лояльности.",

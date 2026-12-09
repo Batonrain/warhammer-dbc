@@ -170,6 +170,9 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
         vArc:      new StringField({ initial: "", label: "Сектор по вертикали" }),
         standard:  new BooleanField({ initial: false, label: "Штатное" }),
         reloads:   num(10, "Боекомплект"),
+        // Варианты орудия на этом разъёме (Книга Машин) — список «Вариант орудия» на листе техники.
+        // Был только в паке, без поля Foundry его отбрасывал и список не показывался (Аудит 07.12).
+        options:   new ArrayField(new StringField(), { label: "Варианты орудия" }),
         // Размер машины, с которой снято орудие (наименьший из машин, что его несут; Книга
         // Машин). null — неизвестно. Читает Ординатор: «оружие техники Размером 3 и меньше»
         // (решение Сергея 27.11.2026, rules/secutor-talents.mjs::ordinatorGunRefusal).

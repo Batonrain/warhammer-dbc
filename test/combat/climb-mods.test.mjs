@@ -21,3 +21,17 @@ describe("climbOnlyMods", () => {
     expect(mods.map(m => m.value)).toEqual([30]);
   });
 });
+
+// Возврат QA 07.12: «+20 Карабканье» Бионической Руки Best.Q (Магнитный захват) — где галочка?
+// В окне Карабканья галочек нет: бонус встаёт в «Доп. мод» сам, если выбран этот эффект.
+describe("Бионическая Рука Best.Q: Магнитный захват", async () => {
+  const { packDocByFileHint } = await import("../support/pack-doc.mjs");
+  const doc = packDocByFileHint("packs-src/implants/Бионика/Bionic_Arm__Standard____Бионическая_Рука_0k3GiXwu7JTS57ni.json");
+  const arm = chosen => ({ ...doc, id: "arm", system: { ...doc.system, quality: "best", chosenEffects: chosen },
+    getFlag: (_s, k) => (k === "installed" ? "rightArm" : undefined) });
+  const actor = item => ({ items: Object.assign([item], { contents: [item] }), system: { characteristics: {} } });
+  it("выбран захват — +20 в Карабканье само; другой эффект — нет", () => {
+    expect(climbOnlyMods(actor(arm([{ label: "Магнитный захват" }]))).map(m => m.value)).toEqual([20]);
+    expect(climbOnlyMods(actor(arm([{ label: "Полость" }])))).toEqual([]);
+  });
+});

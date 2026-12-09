@@ -22,6 +22,11 @@ describe("машинный слуга Архимагоса", () => {
     expect(isMachineServant({ items: [implant("bioimplant")] })).toBe(false);
     expect(isMachineServant({ items: [] })).toBe(false);
   });
+  it("сервитор без Machine (X) — машина (core стр. 111: «Машина — сервиторы, роботы и дроны»)", () => {
+    expect(isMachineServant({ items: [trait("Servitor / Сервитор")] })).toBe(true);
+    expect(isMachineServant({ type: "minion", system: { minionGroup: "machine" }, items: [] })).toBe(true);
+    expect(isMachineServant({ items: [trait("Servitor / Сервитор"), daemonic] })).toBe(false);
+  });
   it("демоническая машина — машина только с Инфернаксом", () => {
     const engine = { items: [machine, daemonic] };
     expect(isMachineServant(engine)).toBe(false);

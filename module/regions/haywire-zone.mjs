@@ -13,6 +13,7 @@
 //  движению токенов (scene-live-recalc), затухание — на смене Раунда.
 // ═══════════════════════════════════════════════════════════════════════════
 
+import { roundsPassed } from "../rules/rounds-passed.mjs";
 import { tokenDocsInRegion, blastCircleShape, pxPerMeter } from "../combat/templates.mjs";
 import { haywireFieldPowerAfter, haywireFieldAlive, haywireFieldNewcomers } from "../rules/haywire-field.mjs";
 import { esc } from "../helpers/utils.mjs";
@@ -106,10 +107,8 @@ async function _sweep(scene) {
 export async function decayHaywireZones(combat, changed) {
   // Один активный ГМ, иначе при двух ГМах поле теряло бы −4 за Раунд (ревью 01.12 п.8).
   if (!game.users?.activeGM?.isSelf) return;
-  const now = Number(changed?.round);
-  const prev = Number(combat?.previous?.round ?? now - 1);
-  const rounds = now - prev;
-  if (!(rounds > 0)) return;
+  const rounds = roundsPassed(combat, changed);
+  if (!rounds) return;
   for (const scene of game.scenes ?? []) {
     const gone = [];
     for (const { region, behavior } of zonesOf(scene)) {

@@ -10,9 +10,9 @@
 //  стоит полное действие (2 ОД) — одно на оружие за Ход: снять старый прицел и
 //  поставить новый — одна пересборка. Вне боя ничего не меняется.
 //
-//  Комби-подствольник в системе — второй профиль оружия (combat/weapon-
-//  profiles.mjs, ownFire), а не съёмный мод: его замена и перезарядка за
-//  полное действие — вручную.
+//  Комби-подствольник и штык встраиваются кнопкой мода «Встроить/Извлечь»
+//  (combat/integrated-gun.mjs) через этот же шлюз. Перезарядка подствольника
+//  за полное действие — вручную (обычная перезарядка профиля по его Rld).
 // ════════════════════════════════════════════════════════════════════════
 
 import { itemHasName } from "./predicates.mjs";
@@ -27,6 +27,8 @@ export const hasFieldAssembly = actor =>
 /** Штык или прицел (модгруппы паков weapon-mods: «sights», штыки в «melee»). */
 export function fieldSwapMod(mod) {
   if (mod?.type !== "weaponMod") return false;
+  // Мод Комби: подствольник встраивается кнопкой «Встроить» (rules/integrated-gun.mjs) — та же пересборка.
+  if (mod.system?.effects?.integratesWeapon === "combi") return true;
   const g = mod.system?.modGroup;
   if (g === "sights") return true;
   return g === "melee" && /bayonet|штык/i.test(String(mod.name ?? ""));
@@ -46,7 +48,7 @@ const sameTurn = (a, b) => !!a && !!b && a.combatId === b.combatId && a.round ==
  */
 export function fieldAssemblyVerdict({ inCombat, hasTalent, mod, host, turn = null }) {
   if (!inCombat || !host || !fieldSwapMod(mod) || !fieldSwapHost(host)) return { applies: false };
-  const word = mod.system?.modGroup === "sights" ? "прицел" : "штык";
+  const word = mod.system?.modGroup === "sights" ? "прицел" : mod.system?.effects?.integratesWeapon === "combi" ? "подствольник" : "штык";
   if (!hasTalent) {
     return { applies: true, allowed: false,
       reason: `В бою сменить ${word} на «${host.name}» можно только с Талантом «Полевая Сборка» (полное действие). Вне боя — обычной установкой.` };
