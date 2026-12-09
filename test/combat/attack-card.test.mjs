@@ -85,6 +85,14 @@ describe("карточка атаки", () => {
     expect(html).toContain("+3 (Обратный хват: Выпад Полной Атакой)");
   });
 
+  it("зона «Остаётся» несёт Flush/Spray: игнор укрытия и ручного щита (как кнопка урона)", () => {
+    const html = card({ wp: { spray: true, lingerRating: 2, ignoreCover: true, ignoreHandShield: true } });
+    const at = html.indexOf('data-linger="2"');
+    const zone = html.slice(at, html.indexOf(">", at));
+    expect(zone).toContain('data-ignore-cover="1"');
+    expect(zone).toContain('data-ignore-hand-shield="1"');
+  });
+
   it("кнопка урона несёт число, место и свойства оружия", () => {
     const html = card({ pen: 6, dtLabel: "Взрывной", damageType: "explosive",
       wp: { fellingRating: 2, primitive: true } });

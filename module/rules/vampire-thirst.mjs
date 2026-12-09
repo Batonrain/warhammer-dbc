@@ -33,7 +33,7 @@ export function vampireStage(actor) {
   let st = 0;
   for (const i of actor?.items ?? []) {
     if (i?.type !== "talent") continue;
-    const m = String(i.name ?? "").match(/Pact Stage (\d)/i);
+    const m = String(i.name ?? "").match(/^Pact Stage (\d)/i);   // не «Cogitor/Maester Pact Stage N»
     if (m) st = Math.max(st, Number(m[1]));
   }
   return Math.min(5, st);

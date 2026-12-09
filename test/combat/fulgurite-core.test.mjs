@@ -58,6 +58,14 @@ describe("Фульгуритовое Ядро", () => {
     expect(captured.dialog?.window?.title).toBe("Фульгуритовое Ядро");
   });
 
+  it("успех не срезает ⚡ выше базового max до него: потолок — maxTotal (Катушки)", async () => {
+    const actor = makeActor({ energy: 18 });
+    Object.assign(actor.system.energy, { max: 10, maxTotal: 20 });
+    captured.dice = [20];
+    await applyDamageToActor(actor, hit());
+    expect(actor.system.energy.value).toBe(18);
+  });
+
   it("тест провален — урон проходит", async () => {
     const actor = makeActor();
     captured.dice = [90];

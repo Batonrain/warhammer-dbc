@@ -28,6 +28,7 @@ import { postTestCard, rollStatLine } from "../helpers/test-card.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { isImmuneToCondition } from "../rules/condition-guards.mjs";
+import { isItemActive } from "../apps/effects.mjs";
 
 const FLAG = "warhammer-dbc";
 const TEST_AT_FLAG = "thinAirTestAt";
@@ -36,7 +37,7 @@ export const THIN_AIR_KEYS = ["ws", "bs", "s", "t", "ag", "int", "per", "wp", "f
 
 /** Не дышит — тест не нужен (иммунитет к Удушью: пузырь воздуха, Саркофаг…). */
 export function breathesAir(actor) {
-  return !isImmuneToCondition(actor, "suffocating");
+  return !isImmuneToCondition(actor, "suffocating", isItemActive);
 }
 
 /**

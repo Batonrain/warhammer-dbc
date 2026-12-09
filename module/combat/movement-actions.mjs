@@ -530,6 +530,14 @@ export async function declareCharge(actor) {
   if (MELEE_STANCES[stanceKey]?.noCharge) {
     return ui.notifications.warn(`⚠️ Недоступно в Стойке «${MELEE_STANCES[stanceKey].label}».`);
   }
+  // Прикрывающий Огонь (Талант Стрелка): бывшие противники стрелка проходят тест Подавления при Натиске на него;
+  // провал — Натиск не объявляется (проверка ДО отметок Натиска и движения).
+  if (chargeFailedThisRound(actor)) {
+    return ui.notifications.warn(`⚠️ ${actor.name}: тест Подавления (Прикрывающий Огонь) в этом Раунде уже провален — Натиск не удался.`);
+  }
+  // Ползун (core-12-m п.9): Бег или Натиск — раз в 2 Раунда.
+  const crawlerCharge = crawlerMoveBan(actor) || critNoRunBan(actor);
+  if (crawlerCharge) return ui.notifications.warn(`⚠️ ${crawlerCharge}`);
   // wdbc-x1nz.2.97 п.4: без обеих стоп — тот же бросок, что у ходьбы. ОД
   // Натиска обычно списываются на броске атаки; раз до атаки дело не дошло,
   // провал списывает их здесь (Полное действие потрачено на попытку — тот же
@@ -545,14 +553,6 @@ export async function declareCharge(actor) {
     await grantMoveAllowance(actor, "charge", Math.floor((Number(actor.system.movement?.charge) || 0) / 2));
     return;
   }
-  // Прикрывающий Огонь (Талант Стрелка): бывшие противники стрелка проходят тест Подавления при Натиске на него;
-  // провал — Натиск не объявляется (проверка ДО отметок Натиска и движения).
-  if (chargeFailedThisRound(actor)) {
-    return ui.notifications.warn(`⚠️ ${actor.name}: тест Подавления (Прикрывающий Огонь) в этом Раунде уже провален — Натиск не удался.`);
-  }
-  // Ползун (core-12-m п.9): Бег или Натиск — раз в 2 Раунда.
-  const crawlerCharge = crawlerMoveBan(actor) || critNoRunBan(actor);
-  if (crawlerCharge) return ui.notifications.warn(`⚠️ ${crawlerCharge}`);
   const { coveringFireChargeCheck } = await import("./covering-fire.mjs");
   if (!await coveringFireChargeCheck(actor)) {
     await markChargeFailed(actor);

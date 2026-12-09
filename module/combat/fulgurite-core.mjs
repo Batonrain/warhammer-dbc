@@ -100,7 +100,7 @@ export async function fulguriteCoreNegates(actor, { damageSubtype = "", rawDamag
   }
 
   if (success) {
-    const en = fulguriteEnergy(actor.system?.energy?.value, actor.system?.energy?.max);
+    const en = fulguriteEnergy(actor.system?.energy?.value, actor.system?.energy?.maxTotal ?? actor.system?.energy?.max);
     const upd = { "system.energy.value": en.energy };
     let fatRes = null;
     if (en.fatigue > 0) {

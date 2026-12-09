@@ -47,7 +47,7 @@ export function luminenDrainGain(caster, src) {
   if (caster?.flags?.[NS]?.[LUMINEN_DRAIN_ACT_FLAG] === src.act && src.act) return 0;
   const en = caster?.system?.energy ?? {};
   const value = Number(en.value) || 0;
-  const max = Number(en.max) || 0;
+  const max = Number(en.maxTotal ?? en.max) || 0;
   const want = src.enPaid + 1;
   return max > 0 ? Math.max(0, Math.min(want, max - value)) : want;
 }

@@ -95,5 +95,8 @@ describe("Люминен Вытягивание", () => {
     expect(parseTechSource("Item.x;a;2")).toEqual({ uuid: "Item.x", act: "a", enPaid: 2 });
     const p = { system: { energy: { value: 5, max: 6 } }, flags: {} };
     expect(luminenDrainGain(p, { act: "z", enPaid: 1 })).toBe(1);
+    // Потолок — с Катушками и имплантами (maxTotal), не базовый max.
+    const coils = { system: { energy: { value: 15, max: 10, maxTotal: 20 } }, flags: {} };
+    expect(luminenDrainGain(coils, { act: "z", enPaid: 1 })).toBe(2);
   });
 });
