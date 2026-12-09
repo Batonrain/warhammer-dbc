@@ -19,6 +19,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { esc } from "../helpers/utils.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 /** Имя нового листа: персонажа ещё не назвали, назовут в Мастере. */
 export const NEW_CHARACTER_NAME = "Новый персонаж";
@@ -40,7 +41,7 @@ export async function startCharacterCreation() {
 
 /**
  * Просьба к Мастеру завести персонажа. Ответ придёт сообщением
- * `characterStarted` (обработчик сокета в warhammer-dbc.mjs).
+ * `characterStarted` (обработчик сокета в module/socket-handlers.mjs).
  */
 function requestCharacterFromGM() {
   if (!game.users?.activeGM) {
@@ -49,7 +50,7 @@ function requestCharacterFromGM() {
       + "или попросите выдать вашей роли право «Create New Actors».");
     return null;
   }
-  game.socket?.emit("system.warhammer-dbc", { action: "startCharacter", userId: game.user.id });
+  sendToGM("startCharacter");
   ui.notifications?.info("Мастер заводит лист — он откроется сам через мгновение.");
   return null;
 }

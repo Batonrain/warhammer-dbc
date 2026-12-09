@@ -5,7 +5,8 @@
 // момент «убил рукопашной» подтверждает игрок, а не автодетект.
 
 import { isTirelessWarriorItem, tirelessWarriorFatigueRelief, tirelessWarriorDamagedCharacteristics,
-         tirelessWarriorHealWounds } from "../rules/tireless-warrior.mjs";
+       } from "../rules/tireless-warrior.mjs";
+import { computeWoundHealing } from "../sheets/tabs/wounds.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { CHARACTERISTICS } from "../constants/characteristics.mjs";
@@ -63,8 +64,8 @@ export async function useTirelessWarriorKill(actor, item) {
   const update = { ...fatRes.fields };
   let healLine;
   if (target === "wounds") {
-    const newWounds = tirelessWarriorHealWounds(actor.system, healAmount);
-    update["system.wounds.value"] = newWounds;
+    Object.assign(update, computeWoundHealing(actor.system, healAmount));
+    const newWounds = update["system.wounds.value"];
     healLine = `Раны: <b>${newWounds}</b> (+${healAmount})`;
   } else {
     // Урон по книге (charLoss) и старый минус в «Мод.» — wdbc-x1nz.2.83.

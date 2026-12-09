@@ -28,6 +28,10 @@ export const RAD_DOSE_FLAG = "radDose";
 
 /** Крепкий как Камень (Скват): «защита против радиации –3» (rules/squat-traits.mjs). */
 const HARD_AS_STONE = "trait.hardAsStone";
+// Омнионный Щит (импланты 05.12): «иммунитет к фоновой радиации» — на всех
+// Качествах (Poor.Q защищает только от фона, свойство Rad гасит отдельная
+// запись иммунитета к Состоянию «Радиация» на Comm/Good/Best).
+export const RAD_BACKGROUND_IMMUNE = "radiation.backgroundImmune";
 
 /** Возможность импланта «Меланохром»: «Работающий Меланохром (геносемя) −1» (таблица защиты, стр. 484). */
 export const MELANOCHROME_KEY = "implant.melanochrome";
@@ -118,6 +122,30 @@ export function melanochromeMode(actor) {
   return blackMantleSwitchedOn(actor) && blackMantleAvailable(actor) ? "enhanced" : "base";
 }
 
+/**
+ * Прогулочное Поле (core, Кибернетика Механикум): включённое тумблером ТЕХ
+ * (flags.techActive) — «фоновая радиация −3»; Poor.Q «без защиты от радиации»,
+ * Good/Best.Q — «полный блок фоновой радиации». Только носитель: аура 5 м для
+ * соседей — за столом.
+ * @returns {{immune:boolean, value:number}|null} null — поля нет, выключено или Poor.Q
+ */
+export function excursionFieldRad(actor) {
+  const field = items(actor).find(i => i?.type === "implant" && itemHasName(i, "Excursion Field")
+    && isImplantActive(i) && i.flags?.["warhammer-dbc"]?.techActive);
+  const q = field?.system?.quality || "common";
+  if (!field || q === "poor") return null;
+  return q === "good" || q === "best" ? { immune: true, value: 0 } : { immune: false, value: 3 };
+}
+
+/**
+ * Благословенная Автосимулякра (core стр. 270): «подавляет эффект лучевой
+ * болезни … пока этот имплант установлен и работает» — урон T болезни не идёт.
+ * @returns {string} имя импланта-подавителя или ""
+ */
+export function radiationSicknessSuppressor(actor) {
+  return items(actor).find(i => i?.type === "implant" && itemHasName(i, "Blessed Autosimulacra") && isImplantActive(i))?.name ?? "";
+}
+
 /** Установлен ли работающий Мукраноид (по имени: записи Конструктора на нём нет, возможности под него не заводились). */
 function mucranoidInstalled(actor) {
   return items(actor).some(i => i?.type === "implant" && itemHasName(i, "Mucranoid") && isImplantActive(i));
@@ -145,6 +173,10 @@ export function radProtectionOf(actor, shelterKey = "") {
   const armour = armourRadProtection(actor);
   if (armour.immune) return { immune: true, total: 0, parts: [armour.label] };
   if (hasTraitNamed(actor, "Stuff of Nightmares")) return { immune: true, total: 0, parts: ["Существо из Кошмаров"] };
+  if (hasRuleFlag(actor, RAD_BACKGROUND_IMMUNE)) return { immune: true, total: 0, parts: ["Омнионный Щит"] };
+  const excursion = excursionFieldRad(actor);
+  if (excursion?.immune) return { immune: true, total: 0, parts: ["Прогулочное Поле"] };
+  if (excursion?.value) { total += excursion.value; parts.push(`Прогулочное Поле −${excursion.value}`); }
   const shelter = RAD_SHELTERS[shelterKey] ?? RAD_SHELTERS[""];
   if (shelter.immune) return { immune: true, total: 0, parts: [shelter.label] };
   if (armour.value) { total += armour.value; parts.push(`${armour.label} −${armour.value}`); }

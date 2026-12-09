@@ -34,6 +34,7 @@ import { sunderingCloneSystem, sunderingCloneTraits, SUNDERING_COPY_FLAG, SUNDER
   from "../rules/sundering.mjs";
 import { currentScene } from "../constants/scene-nexus.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 const FLAG = "warhammer-dbc";
 
@@ -125,7 +126,7 @@ export async function spawnSunderingCopies(championUuid) {
   return { ok: true, copyUuids: [first.actor.uuid, second.actor.uuid] };
 }
 
-/** ГМ — напрямую; иначе сокет-релей (обработчик — warhammer-dbc.mjs, action:"spawnSundering"). */
+/** ГМ — напрямую; иначе сокет-релей (обработчик — module/socket-handlers.mjs, action:"spawnSundering"). */
 export async function defaultSpawnSunderingFn(championUuid) {
   if (!championUuid) return;
   if (game.user?.isGM) {
@@ -137,7 +138,7 @@ export async function defaultSpawnSunderingFn(championUuid) {
     ui.notifications?.warn("Нет активного Мастера — копии Разделения нужно создать вручную.");
     return;
   }
-  game.socket?.emit("system.warhammer-dbc", { action: "spawnSundering", userId: game.user?.id, championUuid });
+  sendToGM("spawnSundering", { championUuid });
 }
 
 /** Удаляет Актора-копию (если ещё существует) и, вместе с ним, её токен на текущей сцене. */

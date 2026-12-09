@@ -4,7 +4,7 @@
 // сам бросок кубика тут не участвует, только арифметика книги.
 
 import { describe, it, expect } from "vitest";
-import { testOutcome, criticalOutcome } from "../../module/rules/roll-outcome.mjs";
+import { testOutcome, criticalOutcome, signedDegrees } from "../../module/rules/roll-outcome.mjs";
 
 describe("testOutcome", () => {
   it("бросок равный порогу — успех с 1 степенью", () => {
@@ -43,6 +43,16 @@ describe("testOutcome", () => {
 
   it("без autoSuccess перебор броска — обычный провал", () => {
     expect(testOutcome(80, 45)).toEqual({ success: false, deg: 4 });
+  });
+});
+
+describe("signedDegrees (аудит 26/27: Крафт, ритуалы, корабли)", () => {
+  it("успех — плюс, провал — минус, крит решает исход", () => {
+    expect(signedDegrees(23, 45)).toBe(3);
+    expect(signedDegrees(60, 45)).toBe(-2);
+    expect(signedDegrees(55, 45)).toBe(-2);   // ровно 10 сверху — 2 Провала, как в testOutcome
+    expect(signedDegrees(4, 2)).toBe(1);      // крит-успех при пороге ниже броска
+    expect(signedDegrees(97, 120)).toBe(-1);  // крит-провал
   });
 });
 

@@ -39,8 +39,6 @@
 //  всех покупок Архетипов вообще — отдельная, более широкая тема.
 // ════════════════════════════════════════════════════════════════════════
 
-export const ARMOUR_OF_THE_GODS_CAPABILITY = "mutation.armourOfTheGods";
-
 /** Точное имя предмета архетипа в компендиуме (packs-src/elite-archetypes). */
 export const IRONCLAD_ARCHETYPE_NAME = "Ironclad / Броненосец";
 

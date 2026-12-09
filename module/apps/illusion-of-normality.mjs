@@ -42,6 +42,7 @@ import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 const NAME = "Illusion of Normality";
 const CAPABILITY_KEY = "mutation.illusionOfNormality";
@@ -112,7 +113,7 @@ export async function attemptNoticeIllusion(item, actor) {
   const threshold = skill + bonus + ruleMods.total;
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const success = rv <= threshold;
+  const success = testOutcome(rv, threshold).success;
 
   if (success) await markRuleUsageUsed(observer, noticeFlagKey(CAPABILITY_KEY, actor.id));
 
@@ -150,7 +151,7 @@ export async function attemptSeeThroughIllusion(item, actor) {
   const wpThreshold = wp + ruleMods.total;
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const success = rv <= wpThreshold;
+  const success = testOutcome(rv, wpThreshold).success;
 
   // Попытка расходуется в любом случае — «не более одной попытки», а не
   // «пока не получится».

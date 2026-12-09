@@ -8,6 +8,7 @@
 
 import { esc } from "../helpers/utils.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
+import { advanceWorldClock, SHIFT_SECONDS } from "../helpers/world-clock.mjs";
 import { hasItemNamed } from "../rules/req-atom.mjs";
 import { isSkitariiModule, skitariiModuleTalents, skitariiModuleSummary,
          mantleSwapAllowed, mantleSwapMark, MANTLE_SWAP_FLAG, arkhanCanPayCharge } from "../rules/skitarii-modules.mjs";
@@ -156,6 +157,6 @@ export async function useBoonOfOmnissiah(actor) {
   }
   await postTestCard(actor, {
     icon: "⚙", title: `Дар Омниссии — ${esc(actor.name)}`,
-    lines: [`<div class="roll-threshold">Смена работы у электросети: ${text}</div>`]
+    lines: [`<div class="roll-threshold">Смена работы у электросети: ${text}</div>`, `<div class="roll-threshold">${await advanceWorldClock(SHIFT_SECONDS)}</div>`]
   }, { sound: false });
 }

@@ -31,6 +31,7 @@ import { isEncounterActive, hasActionEconomy, canSpendActionPoints, spendActionP
 import { askSelect, targetedActors } from "./psyker-elite-common.mjs";
 import { postTestCard, outcomeHtml } from "../helpers/test-card.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 const line = html => `<div class="roll-threshold">${html}</div>`;
 
@@ -101,7 +102,7 @@ async function removeCrippling(medic, patient) {
   const { conditionRemoveFields } = await import("../sheets/tabs/conditions.mjs");
   const eff = medicaeEff(medic, patient, 0);
   const roll = await new Roll("1d100").evaluate();
-  const success = roll.total <= eff;
+  const success = testOutcome(roll.total, eff).success;
   const lines = [];
   if (success) {
     const crip = !!patient.system?.conditions?.crippling, keys = piercedKeys(patient);

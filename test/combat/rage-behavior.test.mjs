@@ -540,7 +540,7 @@ describe("Выход из Ярости: тест W+0", () => {
     captured.nextRoll = 99;
     const p = attemptRageExit(a);
     await new Promise(r => setTimeout(r, 0));
-    expect(captured.dialog.content).toContain('value="5"');            // (600 − 570) / 6
+    expect(captured.dialog.content).toContain('value="6"');            // (600 − 570) / 5
     await captured.press("roll", { elements: { turns: { value: "5" }, lost: { checked: false } } });
     await p;
     expect(thresholdOf(lastCard())).toBe(50 + 50);
@@ -562,14 +562,14 @@ describe("Выход из Ярости: края", () => {
     const a = makeActor({ items: [frenzy()] });
     const p = attemptRageExit(a);
     await new Promise(r => setTimeout(r, 0));
-    a.store[RAGE_EXIT_TRIED_FLAG] = { combatId: "", turn: 100 };      // 600 с / 6
+    a.store[RAGE_EXIT_TRIED_FLAG] = { combatId: "", turn: 120 };      // 600 с / 5
     await captured.press("roll", { elements: { turns: { value: "0" }, lost: { checked: false } } });
     expect(await p).toBeNull();
     expect(captured.rolls).toEqual([]);
   });
 
   it("вне боя причина отказа называет стоящие часы", async () => {
-    const a = makeActor({ items: [frenzy()], flags: { [RAGE_EXIT_TRIED_FLAG]: { combatId: "", turn: 100 } } });
+    const a = makeActor({ items: [frenzy()], flags: { [RAGE_EXIT_TRIED_FLAG]: { combatId: "", turn: 120 } } });
     await attemptRageExit(a, { choice: { turns: 0, lost: false, battleRage: false } });
     expect(captured.warnings.join(" ")).toContain("прокрутите время");
   });

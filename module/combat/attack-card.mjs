@@ -25,7 +25,7 @@ import { isCompressibleLocation, normalizeCompressibleLocation } from "../rules/
 import { testCardHtml, statLine, outcomeHtml } from "../helpers/test-card.mjs";
 import { arcExtraAttrs, arcCountFromHits } from "../rules/arc-extra.mjs";
 import { hasLinger } from "./weapon-properties.mjs";
-import { isEndlessLinger } from "../regions/linger-special.mjs";
+import { isEndlessLinger, LINGER_MODES } from "../regions/linger-special.mjs";
 
 /** Знак перед числом модификатора: −10 печатается как есть, +10 — со знаком. */
 const signed = n => `${n >= 0 ? "+" : ""}${n}`;
@@ -120,6 +120,40 @@ function haywireOnlySection(wp, { weaponName, attackerUuid, itemUuid }) {
     <button class="wh-apply-haywire-btn" type="button" data-rating="${wp.haywireRating ?? 0}" data-dmg2="${wp.haywireDamage2 || ""}"
       data-weapon-name="${weaponName}">📡 ЭМИ (${wp.haywireRating ?? 0} м) — по отмеченным целям</button>
   </div>`;
+}
+
+/**
+ * Гранаты без урона (core стр. 187: Dmg «Нет» у Оглушающей, Фотонной, Галлюциногенной, Паутинной, Дымовой,
+ * «†» у Вихревой; возврат QA 05.12): шаблон и дым рисовались только внутри «Применить урон»
+ * (applyDamageSection), которого без урона нет. Здесь — тот же шаблон Взрывного (отметить цели; эффекты
+ * свойств — кнопками блока целей) и дым. «Остаётся» без урона ставится зоной только у портала Вихревой:
+ * его попадание — карточка «уничтожен» ГМу (regions/linger-zone.mjs::_hitActor), а у прочих зона била бы
+ * уроном 0 каждый ход. ЭМИ без урона — своя секция выше (haywireOnlySection).
+ */
+function noDamageZoneSection(wp, { weaponName: rawWeapon = "", attackerUuid, itemUuid, actorName: rawActor = "" }) {
+  const weaponName = esc(rawWeapon);
+  const actorName = esc(rawActor);
+  const vortex = wp.lingerMode === LINGER_MODES.vortex && hasLinger(wp);
+  // Облако газа (Газовая Бомба: Toxic, Linger 1d10, стр. 188): попадание зоны — кнопки свойств по вошедшему.
+  const gas = !vortex && hasLinger(wp) && (wp.breachProps?.length ?? 0) > 0;
+  const template = (wp.blastRating > 0 && !wp.haywire) ? `
+    <button class="wh-place-template-btn" type="button" data-shape="circle" data-meters="${wp.blastRating}"
+      data-weapon-name="${weaponName}" data-attacker-uuid="${attackerUuid}" data-item-uuid="${itemUuid}"${(vortex || gas) ? `
+      data-linger="${wp.lingerRating}" data-linger-drift="${wp.lingerDrift ?? 0}" data-linger-mode="${vortex ? wp.lingerMode : LINGER_MODES.gas}"
+      data-damage="0" data-penetration="0" data-attacker="${actorName}"` : ""}${gas ? ` data-gas-props="${esc(JSON.stringify(wp.breachProps))}"` : ""}>
+      🎯 ${vortex
+        ? `Разместить зону «Остаётся» (${isEndlessLinger(wp.lingerRating) ? "бессрочно, до конца по правилу оружия" : `${wp.lingerRating} раунд.`}) — портал Вихревой`
+        : gas ? `Разместить облако газа «Остаётся» (${wp.lingerRating} раунд.) — травит вошедших`
+        : "Разместить шаблон и отметить цели"}
+    </button>` : "";
+  const smoke = wp.smokeRating > 0 ? `
+    <button class="wh-place-smoke-btn" type="button"
+      data-meters="${wp.smokeRating}" data-weapon-name="${weaponName}">
+      🌫️ Разместить дымовую завесу (${wp.smokeRating}м)
+    </button>` : "";
+  return (template || smoke) ? `
+  <div class="roll-apply-dmg-section">${template}${smoke}
+  </div>` : "";
 }
 
 /** Огнетушитель (core стр. 261): урона нет — кнопка конуса, в котором гаснет пламя. */
@@ -1114,7 +1148,7 @@ export function attackCard({
   // обычно, без блокировки и без кнопок засечения. unseenPenalty — штраф
   // на реактивный тест засечения (Сокрытая Угроза даёт −50, иначе 0). Этот
   // модуль документов Foundry не касается, как и pool/swarm выше.
-  unseen = false, unseenDetected = false, unseenPenalty = 0,
+  unseen = false, unseenDetected = false, unseenPenalty = 0, ambush = false,
   // Sixth Sense/Music of Battle (wdbc-1rno.2, rules/unseen-talents.mjs) —
   // считаются в attack.mjs (Очки Бесчестия защищающегося уже известны там),
   // рендерят кнопку «потратить Очко Бесчестия» рядом с кнопками засечения.
@@ -1365,7 +1399,7 @@ export function attackCard({
       ${blocks.dice}
     </details>` : "",
       hit ? `
-    <button class="wh-mount-hit-btn" type="button" data-roll="${rv}" data-unseen="${unseen ? 1 : 0}" data-attack="${attackerUuid}|${itemUuid}" title="Цель верхом: по книжной формуле (дубль/чётность) определяет, попало по всаднику или скакуну — бросок уже в карточке, перепечатывать не нужно">
+    <button class="wh-mount-hit-btn" type="button" data-roll="${rv}" data-unseen="${unseen || ambush ? 1 : 0}" data-attack="${attackerUuid}|${itemUuid}" title="Цель верхом: по книжной формуле (дубль/чётность) определяет, попало по всаднику или скакуну — бросок уже в карточке, перепечатывать не нужно">
       🐎 Верховое попадание (выберите токен цели)
     </button>` : "",
       // Распыление (стр. 168): книга даёт против потока ОДНУ защиту — тест
@@ -1385,6 +1419,7 @@ export function attackCard({
                                             fanaticIntercepts, burstSecondary: burstSecondaryTargets.length > 0,
                                             unseenHit: !!unseen && !unseenDetected, attackId: cardAttackId, primaryTokens }),
       (hit && !hits.length && wp.haywire) ? haywireOnlySection(wp, { weaponName, attackerUuid, itemUuid }) : "",
+      (hit && !hits.length) ? noDamageZoneSection(wp, { weaponName, attackerUuid, itemUuid, actorName }) : "",
       (hit && extinguisher) ? extinguisherSection({ weaponName, attackerUuid, meters: weaponRange }) : "",
       tempormortis ? tempormortisSection(tempormortis, { attackerUuid, actorName }) : "",
       misfireHitsSection(misfireHits, { wp, pen, damageType, damageSubtype, weaponName, actorUuid: attackerUuid, itemUuid }),

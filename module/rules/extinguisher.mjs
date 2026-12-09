@@ -18,7 +18,6 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 export const EXTINGUISHER_FLAG = "extinguisher";
-export const EXTINGUISHER_CHARGE_FLAG = "extinguisherCharge";
 export const BURNING_WEAKENED_FLAG = "burningWeakened";
 export const STANDARD_FLAME = "1d10";
 export const EXTINGUISH_THRESHOLD = 10;

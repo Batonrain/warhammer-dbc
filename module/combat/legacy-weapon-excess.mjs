@@ -14,6 +14,7 @@
 import { esc } from "../helpers/utils.mjs";
 import { autoTestMods } from "../rules/roll-mods.mjs";
 import { postTestCard, rollStatLine } from "../helpers/test-card.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 /** Вызывается ТОЛЬКО когда тест с +10 Наследия Излишеств провален. */
 export async function rollExcessLegacyRiskTest(actor) {
@@ -22,7 +23,7 @@ export async function rollExcessLegacyRiskTest(actor) {
   const threshold = wp + ruleMods.total;
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const success = rv <= threshold;
+  const success = testOutcome(rv, threshold).success;
 
   if (!success) {
     const cur = Number(actor.system?.corruption?.value) || 0;

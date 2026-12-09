@@ -25,6 +25,7 @@ import { writeToTarget } from "./gm-relay.mjs";
 import { spendActionPoints } from "./action-economy.mjs";
 import { tokenDocDistance } from "../rules/token-distance.mjs";
 import { extinguisherOutcome, isStandardFlame } from "../rules/extinguisher.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -54,7 +55,7 @@ async function extinguishCoversUnder(region) {
   if (!covers.length) return [];
   const payload = { sceneId: canvas.scene.id, regionIds: covers.map(r => r.id) };
   if (game.user.isGM) await extinguishCoversRelay(payload);
-  else if (game.users?.activeGM) game.socket?.emit("system.warhammer-dbc", { action: "extinguishCovers", userId: game.user.id, ...payload });
+  else if (game.users?.activeGM) sendToGM("extinguishCovers", payload);
   else return [];
   return covers;
 }

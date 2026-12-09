@@ -61,6 +61,18 @@ describe("Ксанитские Врата", () => {
 });
 
 describe("Ад в Бутылке", () => {
+  it("без цели (T) — отказ ДО 8 ч Инструктора: повторный клик не двигает Календарь дважды", async () => {
+    let moved = 0;
+    const savedTime = game.time;
+    game.time = { worldTime: 0, advance: async s => { moved += s; } };
+    try {
+      const actor = person("Actor.rit", "Колдун", [{ type: "talent", name: "Instructor / Инструктор", system: {} }]);
+      const res = await castRitual(baseR({ instructorPrepared: true }), actor, { item: bottleItem, dominionDemonsFn: () => [] });
+      expect(res).toBeNull();
+      expect(moved).toBe(0);
+      expect(captured.chat).toEqual([]);
+    } finally { game.time = savedTime; }
+  });
   it("победа во встречном тесте — запись на Успехи лет, обида участнику, призыв не идёт", async () => {
     captured.dice = [1, 99];
     const actor = person("Actor.rit", "Колдун"), spawned = [];

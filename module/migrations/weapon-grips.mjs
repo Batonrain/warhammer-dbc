@@ -116,8 +116,8 @@ function autoFlag(doc, key) {
   return !!doc.getFlag?.(SYSTEM, key);
 }
 
-// Патч одного оружия. force — переписать даже ручные значения.
-function weaponPatch(doc, force) {
+// Патч одного оружия. force — переписать даже ручные значения. Экспорт — для теста.
+export function weaponPatch(doc, force) {
   const s = doc.system || {};
   if (s.weaponClass !== "melee") return null;
 
@@ -154,7 +154,7 @@ function weaponPatch(doc, force) {
 // Основная миграция. force — переписать даже заполненные вручную поля.
 export async function migrateWeaponGrips({ force = false } = {}) {
   if (!game.user?.isGM) { ui.notifications?.warn("Миграция оружия: только для ГМа."); return; }
-  let packCount = 0, worldCount = 0, actorCount = 0;
+  let packCount = 0, worldCount = 0, actorCount = 0, failed = 0;
 
   // 1) Компендиум warhammer-dbc.weapons
   const pack = game.packs.get(`${SYSTEM}.weapons`);
@@ -167,6 +167,7 @@ export async function migrateWeaponGrips({ force = false } = {}) {
       if (updates.length) await Item.updateDocuments(updates, { pack: pack.collection });
       packCount = updates.length;
     } catch (e) {
+      failed++;
       console.error("Warhammer DBC | Миграция оружия (компендиум):", e);
     } finally {
       if (wasLocked) await pack.configure({ locked: true });
@@ -179,7 +180,7 @@ export async function migrateWeaponGrips({ force = false } = {}) {
       .map(i => weaponPatch(i, force)).filter(Boolean);
     if (updates.length) await Item.updateDocuments(updates);
     worldCount = updates.length;
-  } catch (e) { console.error("Warhammer DBC | Миграция оружия (мир):", e); }
+  } catch (e) { failed++; console.error("Warhammer DBC | Миграция оружия (мир):", e); }
 
   // 3) Оружие у акторов
   try {
@@ -188,10 +189,10 @@ export async function migrateWeaponGrips({ force = false } = {}) {
         .map(i => weaponPatch(i, force)).filter(Boolean);
       if (updates.length) { await actor.updateEmbeddedDocuments("Item", updates); actorCount += updates.length; }
     }
-  } catch (e) { console.error("Warhammer DBC | Миграция оружия (акторы):", e); }
+  } catch (e) { failed++; console.error("Warhammer DBC | Миграция оружия (акторы):", e); }
 
   const msg = `Хваты/профили проставлены: компендиум ${packCount}, мир ${worldCount}, акторы ${actorCount}.`;
   console.log("Warhammer DBC |", msg);
   ui.notifications?.info("Warhammer DBC: " + msg);
-  return { packCount, worldCount, actorCount };
+  return { packCount, worldCount, actorCount, failed };
 }

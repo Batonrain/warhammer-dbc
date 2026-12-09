@@ -8,6 +8,7 @@
 
 import { hasItemNamed } from "./req-atom.mjs";
 import { SKILL_RANKS } from "../constants/characteristics.mjs";
+import { isItemActivated } from "./item-activation.mjs";
 
 const isDouble = rv => { const n = Number(rv) || 0; return n >= 11 && n <= 99 && n % 11 === 0; };
 const isReverse = reroll => !!reroll && (reroll.mode === "reverse" || !!reroll.reverse);
@@ -33,7 +34,7 @@ export const slayerDouble = (reroll, rv) => isDouble(rv) && labelHas(reroll, "У
 export function shadowStalkerDice(actor, rv, { fromStealth = false } = {}) {
   if (!fromStealth || !isDouble(rv)) return 0;
   const talent = [...(actor?.items ?? [])].find(i => hasItemNamed({ items: [i] }, "Shadow Stalker", ["talent"]));
-  return talent?.system?.activated ? 2 : 0;
+  return isItemActivated(talent) ? 2 : 0;
 }
 
 const LORE_GROUPS = ["forbiddenLore", "commonLore", "scholasticLore"];

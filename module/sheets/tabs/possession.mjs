@@ -16,6 +16,7 @@ import { collectTestMods } from "../../rules/roll-mods.mjs";
 import { twinDemonOf, twinDemonStats, controlTime, introspectionBonus, introspectionExtraGift } from "../../rules/twin-spirit.mjs";
 import { requestTwinDemonSheet, openTwinDemonSheet, rollIntrospection, chooseMentor, castSharedSorcery, ascendTwinDemon } from "../../apps/twin-spirit.mjs";
 import { hasActionEconomy, isEncounterActive, canSpendActionPoints, spendActionPoints } from "../../combat/action-economy.mjs";
+import { testOutcome } from "../../rules/roll-outcome.mjs";
 
 /** Талант «Reality Ripple / Рябь Реальности» (корбук стр. 114). */
 const hasRealityRipple = actor => [...(actor?.items ?? [])].some(i => i?.type === "talent" && itemHasName(i, "Reality Ripple"));
@@ -141,7 +142,7 @@ export async function toggleManifest(actor) {
     const ruleMods = collectTestMods(actor, { kind: "skill", char: "cor" });
     const target = Math.min(100, cor + 20) + ruleMods.total;
     const roll   = await (new Roll("1d100")).evaluate();
-    const success = roll.total <= target;
+    const success = testOutcome(roll.total, target).success;
     const corGain = (success ? 0 : 1) + rippleCor;
     if (corGain) updates["system.corruption.value"] = Math.min(100, cor + corGain);
     // Дар «Гигант»: «+10 к максимуму И ТЕКУЩЕМУ количеству Ран». Максимум

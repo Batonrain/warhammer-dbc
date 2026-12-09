@@ -46,6 +46,7 @@ import { itemHasName } from "../rules/predicates.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { spendReaction, canSpendReaction } from "../combat/action-economy.mjs";
 import { rollStatLine } from "../helpers/test-card.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 // Foundry v14: системный тип, без префикса пакета — см. остальные *_ZONE_TYPE.
 export const VORTEX_ZONE_TYPE = "vortexZone";
@@ -57,11 +58,6 @@ function sustainThreshold(actor, xValue) {
   return w + 5 * tpr - 5 * xValue;
 }
 
-/** Степень(и) успеха того же способа, что весь остальной проект. */
-function degOf(rv, threshold) {
-  return Math.floor(Math.abs(rv - threshold) / 10) + 1;
-}
-
 /**
  * Итог одного броска теста поддержания — для контролёра И для реагирующего
  * псайкера одинаково (книга: «тоже бросить», без иной формулы).
@@ -71,8 +67,7 @@ async function rollSustainTest(actor, xValue) {
   const threshold = sustainThreshold(actor, xValue);
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const success = rv <= threshold;
-  const deg = degOf(rv, threshold);
+  const { success, deg } = testOutcome(rv, threshold);
   return {
     success, deg, rv, threshold, roll,
     tpr: Number(actor?.system?.psyker?.currentRating) || 0,

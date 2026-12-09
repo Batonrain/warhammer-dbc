@@ -12,6 +12,7 @@ import { applyShieldOverloadQuality } from "../constants/quality.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { psyShieldProfile } from "../rules/shield-gates.mjs";
+import { isEmbeddedRefractor } from "../rules/shared-domes.mjs";
 
 // Источник состояния щита: у forcefield — прямо в system; у импланта (Боевые Латы
 // Скитарии и т.п. со встроенным дефлектором) — в system.shield. Возвращаем сам
@@ -24,9 +25,13 @@ function _sstate(item) {
 
 // ── Вкл/выкл щит ─────────────────────────────────────────────────────────────
 
+// Встроенный Рефрактор после перегрузки — только перезапуск за 1⚡ и 3⚙ (core стр. 263).
+const REFRACTOR_RESTART_HINT = "Встроенный Рефрактор после перегрузки перезапускается кнопкой импланта (1⚡ и 3⚙).";
+
 export async function _toggleShield(actor, item) {
   const { sys, p } = _sstate(item);
   const status = sys.status || "inactive";
+  if (status === "overloaded" && isEmbeddedRefractor(item)) return ui.notifications?.warn(REFRACTOR_RESTART_HINT);
 
   // Перегружен/повреждён — только выключить
   if (status === "overloaded" || status === "damaged") {
@@ -146,6 +151,8 @@ async function _enforceSingleShieldPerNature(actor, newItem, newSys) {
   let selfOverload = false;
 
   for (const other of others) {
+    // Рефрактор держится вместе с другим техщитом — бросается сильнейший.
+    if (isEmbeddedRefractor(newItem) || isEmbeddedRefractor(other)) continue;
     const os = other.system;
     const otherDeflector = os.shieldType === "deflector";
     const otherOverloads = (os.overloadThreshold || 0) > 0;
@@ -232,7 +239,7 @@ export async function _rollShieldActivation(actor, item) {
       <div class="wh-shield-msg ${msgCss}">
         <div class="shield-msg-header">${msgTitle}</div>
         <div class="shield-msg-shield-name">
-          ${_shieldNatureIcon(sys.shieldNature)} ${item.name}
+          ${_shieldNatureIcon(sys.shieldNature)} ${esc(item.name)}
         </div>
         <div class="shield-msg-body">${msgBody}</div>
         <div class="shield-msg-stats">
@@ -254,6 +261,7 @@ export async function _rollShieldActivation(actor, item) {
 
 export async function _repairShield(actor, item) {
   const { p } = _sstate(item);
+  if (item.system?.status === "overloaded" && isEmbeddedRefractor(item)) return ui.notifications?.warn(REFRACTOR_RESTART_HINT);
   // Корона Красной Бронзы (стр. 241): перезарядка — окропить своей кровью,
   // 1 непоглощаемого R Dmg себе (ритуал 8 минут — за столом).
   const blood = Number(item.getFlag?.("warhammer-dbc", "shieldRepairBloodDamage")) || 0;
@@ -298,7 +306,7 @@ async function _shieldChatMsg(actor, item, title, body, css) {
       <div class="wh-shield-msg ${css}">
         <div class="shield-msg-header">${title}</div>
         <div class="shield-msg-shield-name">
-          ${_shieldNatureIcon(_sstate(item).sys.shieldNature)} ${item.name}
+          ${_shieldNatureIcon(_sstate(item).sys.shieldNature)} ${esc(item.name)}
         </div>
         <div class="shield-msg-body">${body}</div>
       </div>`

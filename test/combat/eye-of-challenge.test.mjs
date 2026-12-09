@@ -122,20 +122,20 @@ describe("processEyeOfChallengeDeadline", () => {
 describe("срок Ока Вызова в бою считается Раундами", () => {
   const combat = (id, round) => ({ id, round });
 
-  it("в бою запоминается Раунд срока — минута это десять Раундов", async () => {
+  it("в бою запоминается Раунд срока — минута это 12 Раундов (core стр. 43)", async () => {
     const actor = mockActor();
     await startEyeOfChallenge(actor, { targetName: "Цель", worldTime: 0, combat: combat("c1", 3) });
     const info = eyeOfChallengeInfo(actor);
-    expect(info.deadlineRound).toBe(13);
+    expect(info.deadlineRound).toBe(15);
     expect(info.combatId).toBe("c1");
   });
 
-  it("десятый Раунд того же боя — срок истёк, хотя время стоит", async () => {
+  it("двенадцатый Раунд того же боя — срок истёк, хотя время стоит", async () => {
     const actor = mockActor();
     await startEyeOfChallenge(actor, { targetName: "Цель", worldTime: 0, combat: combat("c1", 1) });
     const info = eyeOfChallengeInfo(actor);
-    expect(isEyeOfChallengeExpired(info, { worldTime: 0, combat: combat("c1", 10) })).toBe(false);
-    expect(isEyeOfChallengeExpired(info, { worldTime: 0, combat: combat("c1", 11) })).toBe(true);
+    expect(isEyeOfChallengeExpired(info, { worldTime: 0, combat: combat("c1", 12) })).toBe(false);
+    expect(isEyeOfChallengeExpired(info, { worldTime: 0, combat: combat("c1", 13) })).toBe(true);
   });
 
   it("Раунды ЧУЖОГО боя срок не двигают", async () => {

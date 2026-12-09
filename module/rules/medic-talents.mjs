@@ -1,4 +1,5 @@
 // module/rules/medic-talents.mjs
+import { SECONDS_PER_ROUND } from "./condition-duration.mjs";
 //
 // Таланты Медика главы 3 (корбук, «Медик»): чистая арифметика без Foundry.
 // Диалог Лечения (sheets/tabs/healing.mjs) и «Реанимировать» (combat/reanimate.mjs)
@@ -126,8 +127,8 @@ export function councilWounds(councilium, count) {
 
 // ── Реанимировать ───────────────────────────────────────────────────────────
 
-/** Раунд — 6 секунд (корбук). */
-export const ROUND_SECONDS = 6;
+/** Раунд в секундах (core стр. 32) — rules/condition-duration.mjs. */
+export const ROUND_SECONDS = SECONDS_PER_ROUND;
 
 /**
  * Сколько Раундов назад умер пациент. В бою (та же схватка и Раунд записаны

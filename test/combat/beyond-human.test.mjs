@@ -199,11 +199,11 @@ describe("стыковка: меню Очков и карточки (hooks.mjs)"
     expect(HOOKS.match(/champion, championSpend: champion \? reroll1 : null/g)).toHaveLength(2);
   });
 
-  it("сокет возврата Очка Чемпиона подключён у ГМа (warhammer-dbc.mjs)", () => {
-    const MAIN = fs.readFileSync(path.join(ROOT, "warhammer-dbc.mjs"), "utf8");
-    const at = MAIN.indexOf(`data.action === "inspiringPresenceRefund"`);
+  it("сокет возврата Очка Чемпиона подключён у ГМа (module/socket-handlers.mjs)", () => {
+    const MAIN = fs.readFileSync(path.join(ROOT, "module/socket-handlers.mjs"), "utf8");
+    const at = MAIN.indexOf(`inspiringPresenceRefund: async (data, requester)`);
     expect(at).toBeGreaterThan(0);
-    expect(MAIN.slice(at, at + 500)).toMatch(/applyInspiringRefundRelay\(data, requester\)/);
+    expect(MAIN.slice(at, at + 300)).toMatch(/applyInspiringRefundRelay\(data, requester\)/);
   });
 
   it("кнопка «оставить первый» гаснет по отметке, что ставит обработчик", () => {

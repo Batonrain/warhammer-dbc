@@ -16,7 +16,7 @@ import { isItemActive } from "../../apps/effects.mjs";
 import { rollIcon } from "../../constants/roll-icons.mjs";
 import { hasRuleFlag } from "../../rules/flags.mjs";
 import { effectiveFatigue, lockedFatigueExtra, FATIGUE_IMMUNE_CAPABILITY } from "../../rules/situational.mjs";
-import { faintHeldByLock, lockFatigueFields, releaseFatigueLockFields, storedFatigueLocks,
+import { faintHeldByLock, lockFatigueFields, releaseFatigueLockFields,
   fatigueLockSummary, diseaseFatigueRules, FATIGUE_LOCK_LABELS } from "../../rules/fatigue-locks.mjs";
 import { fatigueFaintThreshold } from "../../rules/resilience-talents.mjs";
 import { raceMatches } from "../../rules/race.mjs";
@@ -173,11 +173,6 @@ export async function releaseFatigueLock(actor, key) {
 /** «Гангрена 1, жажда 1» — что держит неснимаемую Усталость. */
 export function lockedFatigueNote(actor) {
   return fatigueLockSummary(actor);
-}
-
-/** Есть ли у актора хранимый замок этого источника. */
-export function hasFatigueLock(actor, key) {
-  return (storedFatigueLocks(actor)[key] || 0) > 0;
 }
 
 export { FATIGUE_LOCK_LABELS };

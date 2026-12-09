@@ -10,6 +10,8 @@ import { isBladeWeapon } from "../rules/melee-talents.mjs";
 import { tokenDocEdgeDistance } from "../rules/token-distance.mjs";
 import { MUSIC_FLAG, SYMPHONY_MIN, musicMark, musicDeg, overtureDeg, ariaWeaponOk, ARIA_TURN_FLAG, ariaTurnMark, ariaUsedThisTurn } from "../rules/battle-music.mjs";
 import { actorHasInfamyPoint, actorInfamyPath, spendFromInfamyPool } from "../apps/infamy-points.mjs";
+import { sceneIsVacuum } from "./vacuum.mjs";
+import { currentScene } from "../constants/scene-nexus.mjs";
 
 const NS = "warhammer-dbc";
 const activeCombat = () => (game.combat?.started ? game.combat : null);
@@ -27,6 +29,9 @@ export async function useAria(actor) {
   if (!actor || !hasItemNamed(actor, "Aria", ["talent"])) return ui.notifications.warn("⚠️ У актора нет Таланта Ария.");
   const blade = [...actor.items].find(i => i.system?.equipped && ariaWeaponOk(i, isBladeWeapon));
   if (!blade) return ui.notifications.warn("⚠️ Нужно клинковое оружие с Балансом не ниже 0 в руках.");
+  // «В вакууме и под водой не звучит»: вакуум — флаг сцены (окно «Окружение»), воды как флага нет.
+  const scene = actor.getActiveTokens?.()?.[0]?.document?.parent ?? currentScene();
+  if (sceneIsVacuum(scene)) return ui.notifications.warn("⚠️ Ария: в вакууме музыка не звучит — на сцене нет воздуха.");
   // Книга: «раз в Ход … может пройти тест» — считается попытка, не только Успех.
   const combat = activeCombat();
   if (ariaUsedThisTurn(actor, combat)) return ui.notifications.warn("⚠️ Ария — раз в Ход: в этом Ходу тест уже был.");
@@ -43,7 +48,7 @@ export async function useAria(actor) {
     threshold: rollStatLine({ label: "Trade (Dancer)", base, parts: ["Ария −10", ...rm.parts], threshold, rv: roll.total }),
     outcome: outcomeHtml(success, `${success ? "Успех" : "Провал"} — ${deg} ${_degWord(deg)}`),
     lines: [`<div class="roll-threshold">${success
-      ? `${esc(blade.name)} поёт: музыка на ${deg} ${_degWord(deg)} вживую до следующего Хода.${deg >= SYMPHONY_MIN && hasItemNamed(actor, "Symphony", ["talent"]) ? " Симфония: рукопашные и метательные атаки получают Felling и Precise — ставится само." : ""} В вакууме и под водой не звучит.`
+      ? `${esc(blade.name)} поёт: музыка на ${deg} ${_degWord(deg)} вживую до следующего Хода.${deg >= SYMPHONY_MIN && hasItemNamed(actor, "Symphony", ["talent"]) ? " Симфония: рукопашные и метательные атаки получают Felling и Precise — ставится само." : ""} Под водой не звучит.`
       : "Клинки молчат."}</div>`]
   }, { rolls: [roll] });
 }

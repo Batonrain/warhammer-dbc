@@ -402,6 +402,18 @@ describe("Повелитель Големов: создание", () => {
     expect(lastCard()).toContain("Терминаторский Голем");
   });
 
+  it("интегральная атака (кулак Расы) в список оружия Голема не попадает, обычное оружие — да", async () => {
+    const fist = itemOf({ type: "weapon", name: "Кулак", system: {}, flags: { [NS]: { integralAttack: true } } });
+    const sword = itemOf({ type: "weapon", name: "Цепной меч", system: {}, flags: {} });
+    const a = hero({ items: [itemOf(GOLEM_MASTER), fist, sword] });
+    globalThis.game.actors = [a];
+    let content = "";
+    foundry.applications.api.DialogV2.prompt = async o => { content = o.content; return null; };
+    await startGolemCreation(a);
+    expect(content).toContain("Цепной меч");
+    expect(content).not.toContain("Кулак");
+  });
+
   it("Сехмет без выбранной брони — отказ до теста, ничего не потрачено", async () => {
     const a = hero({ items: [itemOf(GOLEM_MASTER), itemOf(SEKHMET)] });
     globalThis.game.actors = [a];

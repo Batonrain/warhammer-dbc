@@ -28,7 +28,14 @@ export function halfCorB(actor) {
   return Math.ceil(corB / 2);
 }
 
-/** Бонус Характеристики. */
+/** Cor.b: посчитанный листом corruptionBonus (0 тоже настоящий — временный модификатор);
+ *  у кого поля нет вовсе (Орда, Техника) — floor(Cor/10) (аудит 27). */
+export function corBonusOf(actor) {
+  const s = actor?.system ?? {};
+  return Math.max(0, Number(s.corruptionBonus ?? Math.floor((Number(s.corruption?.value) || 0) / 10)) || 0);
+}
+
+/** Бонус Характеристики (не ниже 0) — общий на все модули (аудит 27). */
 export function charBonus(actor, key) {
   return Math.max(0, Number(actor?.system?.characteristics?.[key]?.bonus) || 0);
 }

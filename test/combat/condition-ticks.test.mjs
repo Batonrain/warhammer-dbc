@@ -513,6 +513,17 @@ describe("processConditionTurnEnd: предел Обескровливания",
     expect(actor.getFlag("warhammer-dbc", "haemorrhageFaint")).toBeUndefined();
   });
 
+  it("Ментальная Стойкость: Усталость ниже T.b + 2×W.b не держит — будит (аудит 21)", async () => {
+    const actor = bled(7);
+    actor.system.characteristics.t.bonus = 2; // порог 2 + 2×3 = 8
+    actor.system.fatigue.value = 5;
+    actor.items.push({ type: "talent", name: "Mental Fortitude / Ментальная Стойкость" });
+    actor.system.conditions.unconscious = true;
+    await actor.setFlag("warhammer-dbc", "haemorrhageFaint", true);
+    await wakeFromHaemorrhageOnDamage(actor);
+    expect(actor.system.conditions.unconscious).toBe(false);
+  });
+
   it("чужое Без сознания (без метки) урон от Обескровливания не снимает", async () => {
     const actor = bled(7);
     actor.system.conditions.unconscious = true;

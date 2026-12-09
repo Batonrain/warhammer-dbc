@@ -237,7 +237,7 @@ describe("маршрутизация вызова (defaultBindDemonMountFn)", ()
 
     expect(emitted).toEqual([{
       channel: "system.warhammer-dbc",
-      data: { action: "bindDemonMount", userId: "user-1", mountUuid: "Actor.mount", riderUuid: "Actor.rider", demonName: "Джаггернаут", god: "khorne" }
+      data: { action: "bindDemonMount", mountUuid: "Actor.mount", riderUuid: "Actor.rider", demonName: "Джаггернаут", god: "khorne" }
     }]);
   });
 

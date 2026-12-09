@@ -77,8 +77,7 @@ export function speedKeyOf(rider) {
 async function rollAgainst(threshold, forcedRv = null) {
   const roll = await new Roll(forcedRv ? String(forcedRv) : "1d100").evaluate();
   const rv = roll.total;
-  const passed = rv <= threshold;
-  const deg = Math.floor(Math.abs(passed ? threshold - rv : rv - threshold) / 10) + 1;
+  const { success: passed, deg } = testOutcome(rv, threshold);
   const critLine = critLineHtml(criticalOutcome(rv));
   return { roll, rv, passed, deg, critLine };
 }

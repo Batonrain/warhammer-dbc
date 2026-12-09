@@ -1,0 +1,23 @@
+{
+  "name": "Встроенные в импланты",
+  "type": "Item",
+  "folder": "AnN2qDXTrN7Qt3MS",
+  "sorting": "m",
+  "_id": "ImplShldFld0512a",
+  "description": "",
+  "sort": 0,
+  "color": null,
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!folders!ImplShldFld0512a"
+}

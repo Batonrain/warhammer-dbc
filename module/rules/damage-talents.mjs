@@ -17,6 +17,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { hasAbility } from "./ability-by-key.mjs";
+import { hasRuleFlag } from "./flags.mjs";
 
 /** Ключи Возможностей (module/constants/capabilities.mjs) и имена Талантов. */
 export const DAMAGE_TALENTS = Object.freeze({
@@ -135,6 +136,8 @@ export function plasmaMasteryBlastChoice(actor, { isMelee, sys, maximalAvailable
  */
 export function unstablePlatformPenalty(actor, { weaponClass, base }) {
   const b = Number(base) || 0;
+  // Гироскопические Якоря включены: «игнорировать все штрафы за нестабильную платформу».
+  if (b < 0 && hasRuleFlag(actor, "implant.gyroscopicAnchors.stable")) return { value: 0, note: "Гироскопические Якоря: штраф нестабильной платформы снят" };
   if (b >= 0 || (weaponClass !== "pistol" && weaponClass !== "basic")) return { value: b, note: "" };
   if (hasDamageTalent(actor, "masterDragoon")) return { value: 0, note: "Мастер-Драгун: штраф нестабильной платформы снят" };
   if (hasDamageTalent(actor, "dragoon")) return { value: Math.min(0, b + 10), note: "Драгун: штраф нестабильной платформы меньше на 10" };

@@ -29,6 +29,8 @@ import { uselessCount, isSideUseless } from "./useless-limbs.mjs";
 import { BODY_SIDES, isLostOn } from "./limb-loss.mjs";
 import { runtForbidsOneHand } from "./runt.mjs";
 import { ironGardenHandsDiscount, ironGardenSharesHand } from "./iron-garden.mjs";
+import { isMechadendriteWeapon } from "./mechadendrites.mjs";
+import { isIntegralAttack } from "../combat/equipped-melee.mjs";
 import { livingArsenalOneHand, isShoulderWeapon } from "./obliterator-talents.mjs";
 import { precisionTelekinesisArms } from "./telekinetic-blades.mjs";
 import { equippedTerminatorArmour } from "./terminator-armour.mjs";
@@ -451,6 +453,20 @@ export function handsOccupied(actor, { exclude = null } = {}) {
     max, used, free: Math.max(0, max - used), over: used > max || wristUsed > wrists, items,
     wrists, wristUsed, stumps, stumpShields, freeStumps: stumps - stumpShields
   };
+}
+
+/**
+ * Свободные ладони — для «пустой руки» (Зов, стр. 295; Бесконечная Хватка, стр. 252).
+ * Встроенные атаки (Укус, Рога, Серво-Коготь) и оружие-мехадендриты в общем бюджете
+ * рук числятся, но ладонь не держат (ревью 05.12 — иначе у мутанта с Укусом Зов
+ * пропадал навсегда); скидка Железного Сада уже вычтена из used, здесь — из них же.
+ */
+export function palmsFree(actor) {
+  const occ = handsOccupied(actor);
+  const hands = i => weaponHandsRequired(i, actor);
+  const notPalm = occ.items.reduce((s, i) => s + (isIntegralAttack(i) || isMechadendriteWeapon(i) ? hands(i) : 0), 0)
+    - ironGardenHandsDiscount(actor, hands);
+  return occ.max - (occ.used - Math.max(0, notPalm));
 }
 
 /**

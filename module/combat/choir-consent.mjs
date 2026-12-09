@@ -8,7 +8,7 @@
 //  Поток:
 //   Хормейстер: requestChoirConsent(chorister, master, power) → Promise<boolean>
 //     — сокет {action:"choirConsentAsk"} игроку-владельцу Хориста, таймер 60 с.
-//   Владелец:   onChoirConsentAsk(data) (сокет-обработчик warhammer-dbc.mjs) →
+//   Владелец:   onChoirConsentAsk(data) (сокет-обработчик module/socket-handlers.mjs) →
 //     CHOIR_CONSENT.prompt(data) — показ вопроса; ответ уходит answerChoirConsent.
 //   Хормейстер: onChoirConsentAnswer(data) → промис разрешается.
 //

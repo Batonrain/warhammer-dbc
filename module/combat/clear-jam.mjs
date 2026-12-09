@@ -36,6 +36,7 @@ import { hasSpeedTalent, clearJamApCost } from "../rules/speed-talents.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 /** Запись Trade(Weaponsmith)/Оружейник в групповых Навыках актора, если она есть. */
 function tradeWeaponsmithEntry(actor) {
@@ -99,7 +100,7 @@ export async function rollClearJam(actor, item) {
 
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const success = rv <= threshold;
+  const success = testOutcome(rv, threshold).success;
   // Саботаж по питанию лентой/кабелем: после Расклина магазин отсоединён до «Перезарядить» (combat/reload.mjs).
   const patch = success ? unjamPatch(item) : null;
   const refeed = !!patch && "flags.warhammer-dbc.feedDisconnected" in patch;
@@ -138,7 +139,7 @@ export async function rollRestoreJammedAmmo(actor, item) {
 
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const success = rv <= threshold;
+  const success = testOutcome(rv, threshold).success;
   if (success) {
     const sys = item.system;
     const restored = Number(sys.jammedAmmo) || 0;

@@ -30,7 +30,7 @@ import { bloodFlameButtonHtml, useBloodFlame }       from "../apps/blood-flame.m
 import { handOfKhorneButtonHtml, useHandOfKhorne }   from "../apps/hand-of-khorne.mjs";
 import { organOfChaosButtonHtml, useOrganOfChaos }   from "../apps/organ-of-chaos.mjs";
 import { becomeParasiteHostButtonHtml, becomeParasiteHost } from "../apps/maggot-parasite.mjs";
-import { beginParasiticContactButtonHtml, beginParasiticContact } from "../apps/parasite-trait.mjs";
+import { beginParasiticContactButtonHtml, beginParasiticContact, leaveParasiticHost } from "../apps/parasite-trait.mjs";
 import { stabilizeRealityRendingButtonHtml, useStabilizeRealityRending } from "../apps/wrapped-in-chaos.mjs";
 import { gunArmButtonHtml, useGunArm }              from "../apps/gun-arm.mjs";
 import { blackMantleHtml, setBlackMantleOn }        from "../apps/black-mantle.mjs";
@@ -110,6 +110,7 @@ import { factionRosterContext, originTreeContext,
 import { ritualTestContext }                         from "./tabs/rituals.mjs";
 import { onTab, whenEditable, linesToArray }         from "./v2-helpers.mjs";
 import { relayItemUpdate, esc }                       from "../helpers/utils.mjs";
+import { advanceWorldClock }                          from "../helpers/world-clock.mjs";
 import { rowsAdd, rowsRemove, rowsPatch, BLANK_VECTOR, BLANK_EFFECT, EFFECT_KINDS } from "../rules/disease-infection.mjs";
 import { TECH_AUTO_TEST }                            from "../rules/tech-miracle-data.mjs";
 
@@ -119,20 +120,8 @@ function _typeLabel(map, key) {
   return typeof v === "string" ? v : (v?.label ?? key);
 }
 
-/**
- * Надевание/снятие силовой брони (стр. 233, wdbc-x1nz.4) двигает
- * Летоисчисление — тот же приём, что Отдых (sheets/tabs/conditions.mjs::
- * advanceRestClock): game.time.advance доступен только ГМу (core.time —
- * мировая настройка), у игрока лист только просит ГМа сдвинуть время сам.
- */
-async function advancePowerArmourClock(minutes) {
-  const time = globalThis.game?.time;
-  if (globalThis.game?.user?.isGM && typeof time?.advance === "function") {
-    await time.advance(minutes * 60);
-    return `Календарь сдвинут на ${minutes} мин.`;
-  }
-  return `Время двигает ГМ — сдвиньте Календарь на ${minutes} мин.`;
-}
+/** Надевание/снятие силовой брони (стр. 233, wdbc-x1nz.4) двигает Календарь — helpers/world-clock.mjs. */
+const advancePowerArmourClock = minutes => advanceWorldClock(minutes * 60);
 
 // ── Сохранение Механики и Требований ────────────────────────────────────────
 // Приём один на оба блока: read-mutate-clone-save. Полагаемся на авто-рендер
@@ -2260,6 +2249,11 @@ export class WarhammerItemSheet
       ev.preventDefault();
       const actor = this.item.parent;
       if (actor) await beginParasiticContact(actor);
+    });
+    on(".parasite-leave-host-btn", "click", async ev => {
+      ev.preventDefault();
+      const actor = this.item.parent;
+      if (actor) { await leaveParasiticHost(actor); this.render(false); }
     });
 
     // ── Мутация «Укутанный в Хаос», субмутация «Рассечение Реальности» (wdbc-1rno) ──

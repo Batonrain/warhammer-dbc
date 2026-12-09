@@ -515,7 +515,15 @@ async function createMinionActor(master, state) {
       docs.push(item);
     }
   }
-  if (docs.length) await actor.createEmbeddedDocuments("Item", docs);
+  const created = docs.length ? (await actor.createEmbeddedDocuments("Item", docs)) ?? [] : [];
+  // Мутант: «может выбирать субмутацию к этой мутации в пределах 1-10» — окно выбора
+  // строки (apps/submutations.mjs::chooseSubmutation). Мутации в пачке — только выпавшие
+  // (Таланты/Черты/снаряжение окна мутаций не дают).
+  const mutations = created.filter(i => i?.type === "mutation");
+  if (mutations.length) {
+    const { chooseSubmutation } = await import("./submutations.mjs");
+    for (const item of mutations) await chooseSubmutation(item, { actor });
+  }
   if (mutationRolls.length) {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor }),

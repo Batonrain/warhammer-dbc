@@ -4,10 +4,10 @@
   "img": "systems/warhammer-dbc/assets/item-icons/implant.svg",
   "system": {
     "description": "R:2. Прочее.",
-    "notes": "Значение/эффект меняется по Качеству (Poor/Good/Best), и тиры переопределяют разные числа для разных под-эффектов, а не растягивают одну шкалу — общей схемы масштабирования по Качеству для generic testMod/characteristic не существует (в отличие от выделенных полей energyMax/compensator у профильных имплантов). Плюс активация/поддержка тратит Энергию (⚡) как ресурс — расход ресурса тоже не читается generic testMod.",
+    "notes": "Считает игра: кнопки «встать» (снимает Повален) и «без штрафов нестабильной платформы до следующего Хода» — за 2⚙ (Poor.Q 3⚙, Good.Q/Best.Q 1⚙); Best.Q — одно бесплатное применение в Раунд на оба действия. За столом: «не упасть от Сбивания/смещения» — игрок жмёт «встать» сразу после Сбивания.",
     "category": "mechOther",
     "quality": "common",
-    "effect": "Гироскопы: потратить 2 ⚡ — Встать свободным действием (даже вне Хода), проигнорировать Сбивание/смещение (кроме телепортации) или на 1 Раунд игнорировать штрафы за нестабильную платформу. Poor.Q: 3 ⚡; Good.Q: 1 ⚡; Best.Q: раз/Раунд бесплатно, далее 1 ⚡.",
+    "effect": "Гироскопы: потратить 2⚙ — Встать свободным действием (даже вне Хода), проигнорировать Сбивание/смещение (кроме телепортации) или на 1 Раунд игнорировать штрафы за нестабильную платформу. Poor.Q: 3⚙; Good.Q: 1⚙; Best.Q: раз/Раунд бесплатно, далее 1⚙.",
     "installed": "",
     "linkedWeapon": "",
     "effects": {
@@ -51,7 +51,275 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "mechanics": [
+        {
+          "id": "mcgNnWPvtKGkBLg1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "gaStpoNnWPvtKGk",
+              "kind": "script",
+              "label": "Гироскопические Якоря (Poor.Q): встать (свободное действие)",
+              "code": "return await useGyroAnchors(item, \"stand\");",
+              "capabilityCostPool": "cognition",
+              "capabilityCostAmount": 3,
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 1,
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "poor"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "gaStcoNnWPvtKGk",
+              "kind": "script",
+              "label": "Гироскопические Якоря: встать (свободное действие)",
+              "code": "return await useGyroAnchors(item, \"stand\");",
+              "capabilityCostPool": "cognition",
+              "capabilityCostAmount": 2,
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 1,
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "common"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "gaStgoNnWPvtKGk",
+              "kind": "script",
+              "label": "Гироскопические Якоря (Good.Q/Best.Q): встать (свободное действие)",
+              "code": "return await useGyroAnchors(item, \"stand\");",
+              "capabilityCostPool": "cognition",
+              "capabilityCostAmount": 1,
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 1,
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "good",
+                  "best"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "gaStfrNnWPvtKGk",
+              "kind": "script",
+              "label": "Гироскопические Якоря (Best.Q): встать (свободное действие) — даром, раз в Раунд",
+              "code": "return await useGyroAnchors(item, \"stand\", { free: true });",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 1,
+              "scriptThrottleUnit": "round",
+              "scriptThrottleMax": 1,
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "best"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "gaSbpoNnWPvtKGk",
+              "kind": "script",
+              "label": "Гироскопические Якоря (Poor.Q): без штрафов нестабильной платформы до следующего Хода",
+              "code": "return await useGyroAnchors(item, \"stable\");",
+              "capabilityCostPool": "cognition",
+              "capabilityCostAmount": 3,
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 1,
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "poor"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "gaSbcoNnWPvtKGk",
+              "kind": "script",
+              "label": "Гироскопические Якоря: без штрафов нестабильной платформы до следующего Хода",
+              "code": "return await useGyroAnchors(item, \"stable\");",
+              "capabilityCostPool": "cognition",
+              "capabilityCostAmount": 2,
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 1,
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "common"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "gaSbgoNnWPvtKGk",
+              "kind": "script",
+              "label": "Гироскопические Якоря (Good.Q/Best.Q): без штрафов нестабильной платформы до следующего Хода",
+              "code": "return await useGyroAnchors(item, \"stable\");",
+              "capabilityCostPool": "cognition",
+              "capabilityCostAmount": 1,
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 1,
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "good",
+                  "best"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "gaSbfrNnWPvtKGk",
+              "kind": "script",
+              "label": "Гироскопические Якоря (Best.Q): без штрафов нестабильной платформы до следующего Хода — даром, раз в Раунд",
+              "code": "return await useGyroAnchors(item, \"stable\", { free: true });",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 1,
+              "scriptThrottleUnit": "round",
+              "scriptThrottleMax": 1,
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "best"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "gaCpNnWPvtKGkB",
+              "kind": "capability",
+              "group": null,
+              "corruptionValue": "1",
+              "woundsValue": "1",
+              "cohesionRole": "any",
+              "cohesionValue": "1",
+              "charKey": "t",
+              "field": "total",
+              "op": "add",
+              "value": 0,
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "specialization": "",
+              "minionGroup": "",
+              "minionTier": "",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "specChoiceKeys": [],
+              "specChoiceCount": 1,
+              "rank": "untrained",
+              "weightScope": "all",
+              "weightMode": "kg",
+              "weightValue": 1,
+              "movementTarget": "spd",
+              "movementValue": 1,
+              "armourLocation": "body",
+              "armourValue": 1,
+              "ignoreTerrainProps": [],
+              "ccDamage": "1d5",
+              "ccPen": 0,
+              "ccDamageType": "rending",
+              "ccTearing": false,
+              "ccOnMiss": true,
+              "ccOnUnarmedOrGrapple": true,
+              "ccLabel": "",
+              "rerollScope": "all",
+              "rerollChar": "t",
+              "rerollMode": "keepBest",
+              "modScope": "char",
+              "modValueMode": "flat",
+              "modCharBonus": "inf",
+              "rerollWho": "self",
+              "capabilityKey": "implant.gyroscopicAnchors.stable",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 1,
+              "capabilityMode": "flag",
+              "capabilityAptScope": "skill",
+              "capabilityAptMatch": "",
+              "capabilityAptAlign": "ally",
+              "fatigueAction": "threshold",
+              "fatigueThresholdChar": "t",
+              "condKey": "",
+              "condMode": "apply",
+              "condLevel": "1",
+              "condMitigate": "ignore",
+              "condDurationValue": "1",
+              "condDurationUnit": "",
+              "equipMode": "direct",
+              "equipQty": 1,
+              "equipSourceUuid": "",
+              "equipSourceName": "",
+              "equipSourceImg": "",
+              "equipCategoryPack": "weapons",
+              "equipWeaponType": "",
+              "equipWeaponProp": "",
+              "equipArmorType": "",
+              "equipMaxAvailability": 5,
+              "equipQuality": "common",
+              "equipTalentTier": "",
+              "equipMaxPsyRating": "",
+              "equipImplantCategory": "",
+              "equipPrRequiredDelta": 0,
+              "equipBudgetMode": "count",
+              "equipBudgetValue": 1,
+              "loyaltyMinionType": "",
+              "loyaltyOp": "add",
+              "loyaltyValue": 1,
+              "auraRadius": "1",
+              "auraAffects": "allies",
+              "auraIncludesSelf": false,
+              "auraImmuneTraits": "",
+              "weaponPropAction": "add",
+              "weaponPropKey": "",
+              "weaponPropLabel": "",
+              "weaponPropHasRating": false,
+              "weaponPropHasRating2": false,
+              "weaponPropValue": "1",
+              "weaponPropValue2": "0",
+              "weaponPropNewKey": "",
+              "weaponPropNewLabel": "",
+              "weaponPropNewHasRating": false,
+              "weaponPropNewHasRating2": false,
+              "weaponPropNewValue": "1",
+              "weaponPropNewValue2": "0",
+              "label": "Гироскопические Якоря: нестабильная платформа без штрафов",
+              "code": "",
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 1,
+              "scriptTrigger": "",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [],
+                "negateQuality": false,
+                "requireActivated": true
+              }
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

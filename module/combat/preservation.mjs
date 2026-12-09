@@ -18,7 +18,7 @@
 //  это ограничение существующего конвейера, не добавлено этой правкой.
 // ════════════════════════════════════════════════════════════════════════
 
-import { itemHasName } from "../rules/predicates.mjs";
+import { sizeOf } from "../rules/predicates.mjs";
 import { hasAbility } from "../rules/ability-by-key.mjs";
 import { isThrottleCountAvailable, incrementThrottleCount } from "../rules/cooldown.mjs";
 import { tokensWithinRadius } from "../rules/aoe-target.mjs";
@@ -73,7 +73,7 @@ async function spendAndCount(actor) {
 /** Одиночная цель — щит-дефлектор, база 1-50/−. */
 export async function applyPreservationSingle(actor, targetActor) {
   await spendAndCount(actor);
-  const size = Number(targetActor.system?.size) || 0;
+  const size = sizeOf(targetActor);
   const reduction = preservationSizeReduction(actor, size);
   const rating = await grantShield(targetActor, { shieldType: "deflector", ratingMax: 50, reduction });
 
@@ -91,7 +91,7 @@ export async function applyPreservationArea(actor, casterToken) {
   const lines = [];
   for (const tokenDoc of inRange) {
     const vehicleActor = tokenDoc.actor;
-    const size = Number(vehicleActor.system?.size) || 0;
+    const size = sizeOf(vehicleActor);
     const reduction = preservationSizeReduction(actor, size);
     const rating = await grantShield(vehicleActor, { shieldType: "dome", ratingMax: 35, reduction });
     lines.push(`${esc(vehicleActor.name)}: щит-купол ${rating}-/−${reduction ? ` (−${reduction}, Размер ${size})` : ""}`);

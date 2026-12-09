@@ -19,7 +19,7 @@
 //  метка Аватара Резни/транс Духа героя).
 // ════════════════════════════════════════════════════════════════════════
 
-import { itemHasName } from "../rules/predicates.mjs";
+import { sizeOf } from "../rules/predicates.mjs";
 import { hasAbility } from "../rules/ability-by-key.mjs";
 import { isThrottleCountAvailable, incrementThrottleCount } from "../rules/cooldown.mjs";
 import { tokensWithinRadius } from "../rules/aoe-target.mjs";
@@ -85,7 +85,7 @@ async function spendAndCount(actor) {
 /** Одиночная цель. */
 export async function applySongOfSwiftnessSingle(actor, targetActor) {
   await spendAndCount(actor);
-  const size = Number(targetActor.system?.size) || 0;
+  const size = sizeOf(targetActor);
   const { spd, man } = songOfSwiftnessBonus(actor, size, "single");
   await grantBuff(targetActor, { spd, man });
 
@@ -106,7 +106,7 @@ export async function applySongOfSwiftnessArea(actor, casterToken) {
   const lines = [];
   for (const tokenDoc of inRange) {
     const vehicleActor = tokenDoc.actor;
-    const size = Number(vehicleActor.system?.size) || 0;
+    const size = sizeOf(vehicleActor);
     const { spd, man } = songOfSwiftnessBonus(actor, size, "area");
     await grantBuff(vehicleActor, { spd, man });
     lines.push(`${esc(vehicleActor.name)}: +${spd} SPD, +${man} Манёвренность${size >= SUPERHEAVY_SIZE ? " (сверхтяжёлая)" : ""}`);

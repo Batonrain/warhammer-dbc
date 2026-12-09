@@ -1,7 +1,6 @@
 // module/rules/amorphous.mjs
 // Аморфный (Amorphous): «вдвое (окр. вверх) уменьшает SPD пешком». Минимум SPD — 0.5 (стр. 28).
 export const AMORPHOUS_SPD_CAP = "movement.walkHalved";
-export const AMORPHOUS_ESCAPE_CAP = "grapple.autoEscape";
 
 /** SPD после деления пополам с округлением вверх; не ниже книжного минимума 0.5. */
 export const amorphousSpd = spd => Math.max(0.5, Math.ceil((Number(spd) || 0) / 2));

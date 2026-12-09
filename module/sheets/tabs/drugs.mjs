@@ -38,7 +38,12 @@ import { rollD100WithReroll } from "../../rules/test-kind-widget.mjs";
 // «это Пария», rules/null-zones.mjs), это и есть читаемый примитив под
 // книжный пример. Другие источники «иммунитета к психосилам целиком» (From
 // Beyond и т.п.) им не покрываются — см. отчёт/задачу Sahara.
-import { PARIAH_SELF } from "../../rules/null-zones.mjs";
+import { PARIAH_SELF, PARIAH_SCAR_FLAG, supernaturalHealAllowed } from "../../rules/null-zones.mjs";
+
+/** Чародейский эликсир не лечит Раны касания Парии (аудит 20); прочие препараты — лечат. @returns {{allowed:number, blocked:number}} */
+const drugHealable = (actor, n, elixir) => elixir
+  ? supernaturalHealAllowed(actor.system, actor.getFlag?.("warhammer-dbc", PARIAH_SCAR_FLAG), n) : { allowed: n, blocked: 0 };
+const pariahLine = blocked => `${blocked} Ран от касания Парии эликсир не лечит — только обычное лечение.`;
 // Иммунитет/бонус цели против психосил для Эликсиров (книга «Эликсиры»,
 // wdbc-x1nz.4): опознание Таланта «Bastion of Iron Will» по имени предмета
 // (module/rules/ability-by-key.mjs::hasAbility) — НЕ hasTalentCapability:
@@ -62,6 +67,7 @@ import { startWithdrawal, endWithdrawal, markBreakTested } from "../../combat/dr
 // Шумовой Десантник (Sahara 1-54b9): Нектар Богов и Дистиллированная Мука читают каждую принятую дозу.
 import { nectarOfTheGodsOnDose, hasNectarOfTheGods } from "../../combat/noise-marine.mjs";
 import { noteDrugTaken } from "../../combat/distilled-torment.mjs";
+import { testOutcome } from "../../rules/roll-outcome.mjs";
 // New Men / Новые Люди (Йигори): срок вдвое, без пост-эффекта, разовый эффект
 // медикамента вдвое (module/rules/new-men.mjs).
 import { newMenDrugDuration, newMenInstantMedicine, halvesInstantMedicine,
@@ -143,7 +149,7 @@ function rollTermsText(roll, total) {
  * Применяет «доп.» (мульти-) эффекты блока к цели: снятие Обескровливания,
  * лечение по формуле, доп. Усталость, непоглощаемый урон в Раны.
  */
-export async function applyEffectExtras(target, fx, { halveHeal = false, poisonSource = false } = {}) {
+export async function applyEffectExtras(target, fx, { halveHeal = false, poisonSource = false, elixir = false } = {}) {
   const updates = {};
   const lines = [];
   const rolls = [];
@@ -161,8 +167,10 @@ export async function applyEffectExtras(target, fx, { halveHeal = false, poisonS
       rolls.push(r);
       // Разовый эффект медикамента у Нового Человека — вдвое (окр.▼).
       const healed = halveHeal ? halveDown(r.total) : r.total;
-      Object.assign(updates, computeWoundHealing(target.system, healed));
+      const heal = drugHealable(target, healed, elixir);
+      Object.assign(updates, computeWoundHealing(target.system, heal.allowed));
       lines.push(`${rollIcon("heart","#ff8a8a")}Лечение: <b>${fx.healFormula}</b> = <b>${r.total}</b>${halveHeal ? ` → Новые Люди: вдвое = <b>${healed}</b>` : ""}`);
+      if (heal.blocked > 0) lines.push(pariahLine(heal.blocked));
     } catch(e) {
       console.error("healFormula:", e);
     }
@@ -397,9 +405,8 @@ export async function applyDrug(owner, item, recipient = null) {
     fat.touched = true;
   }
 
-  if (fx.removesWounds > 0) {
-    Object.assign(actorUpdates, computeWoundHealing(actor.system, fx.removesWounds));
-  }
+  const woundsHeal = fx.removesWounds > 0 ? drugHealable(actor, fx.removesWounds, sys.drugCategory === "elixir") : null;
+  if (woundsHeal) Object.assign(actorUpdates, computeWoundHealing(actor.system, woundsHeal.allowed));
 
   if (fx.removesCondition) {
     const lvlToRemove = fx.removesConditionLevel || 0;
@@ -441,7 +448,7 @@ export async function applyDrug(owner, item, recipient = null) {
     }
   }
 
-  const extras = await applyEffectExtras(actor, fx, { halveHeal, poisonSource: sys.drugCategory === "poison" });
+  const extras = await applyEffectExtras(actor, fx, { halveHeal, poisonSource: sys.drugCategory === "poison", elixir: sys.drugCategory === "elixir" });
   Object.assign(actorUpdates, extras.updates);
   if (extras.fatigueDelta) { fat.delta += extras.fatigueDelta; fat.touched = true; }
   const fatRes = drugFatigueChange(actor, fat);
@@ -529,8 +536,8 @@ export async function applyDrug(owner, item, recipient = null) {
     chatContent += `<div class="roll-threshold">${rollIcon("blood","#ff6b6b")}Снято ур. Кровотечения: <b>${fx.removesBleedingLevels}</b></div>`;
   if (fx.removesFatigueLevels > 0)
     chatContent += `<div class="roll-threshold">${rollIcon("warn","#ffb84d")}Снято ур. Усталости: <b>${fx.removesFatigueLevels}</b></div>`;
-  if (fx.removesWounds > 0)
-    chatContent += `<div class="roll-threshold">${rollIcon("heart","#ff8a8a")}Восстановлено Ран: <b>${fx.removesWounds}</b></div>`;
+  if (woundsHeal)
+    chatContent += `<div class="roll-threshold">${rollIcon("heart","#ff8a8a")}Восстановлено Ран: <b>${woundsHeal.allowed}</b>${woundsHeal.blocked > 0 ? ` ${pariahLine(woundsHeal.blocked)}` : ""}</div>`;
   for (const line of extras.lines)
     chatContent += `<div class="roll-threshold">${line}</div>`;
   if (fx.removesCondition) {
@@ -605,7 +612,7 @@ export async function rollPoisonResistTest(actor, item) {
   // Алхимическое Чудовище (Репликант): «должен перебрасывать успешные тесты
   // против ядов» — тот же приём, что у Toxic (hooks.mjs) и теста Зависимости.
   let alchemNote = "";
-  if (mustRerollSuccess(rv <= eff, hasRuleFlag(actor, ALCHEM_MONSTER))) {
+  if (mustRerollSuccess(testOutcome(rv, eff).success, hasRuleFlag(actor, ALCHEM_MONSTER))) {
     const first = rv;
     const second = await new Roll("1d100").evaluate();
     rolls.push(second);
@@ -613,8 +620,7 @@ export async function rollPoisonResistTest(actor, item) {
     alchemNote = `<div class="roll-threshold">⚗️ Алхимическое Чудовище: успех против яда (${first}) обязательно перебрасывается → <b>${rv}</b></div>`;
   }
 
-  const success = rv <= eff;
-  const deg = Math.floor(Math.abs(rv - eff) / 10) + 1;
+  const { success, deg } = testOutcome(rv, eff);
 
   await postTestCard(actor, {
     icon: rollIcon("skull", "#8b0000"), title: `Спасбросок против яда — ${esc(item?.name ?? "Яд")}`,
@@ -724,9 +730,8 @@ export async function triggerAfterEffect(actor, item) {
     fat.touched = true;
   }
 
-  if (fx.removesWounds > 0) {
-    Object.assign(actorUpdates, computeWoundHealing(actor.system, fx.removesWounds));
-  }
+  const woundsHeal = fx.removesWounds > 0 ? drugHealable(actor, fx.removesWounds, sys.drugCategory === "elixir") : null;
+  if (woundsHeal) Object.assign(actorUpdates, computeWoundHealing(actor.system, woundsHeal.allowed));
 
   if (fx.grantsCondition) {
     const lvlToGrant = afterRoll ? Math.max(0, afterRollTotal) : (fx.grantsConditionLevel ?? 1);
@@ -743,7 +748,7 @@ export async function triggerAfterEffect(actor, item) {
     if (stunTaint) actorUpdates[`flags.warhammer-dbc.${STUN_TAINT_ACTOR_FLAG}`] = stunTaint;
   }
 
-  const extras = await applyEffectExtras(actor, fx, { poisonSource: sys.drugCategory === "poison" });
+  const extras = await applyEffectExtras(actor, fx, { poisonSource: sys.drugCategory === "poison", elixir: sys.drugCategory === "elixir" });
   Object.assign(actorUpdates, extras.updates);
   if (extras.fatigueDelta) { fat.delta += extras.fatigueDelta; fat.touched = true; }
   const fatRes = drugFatigueChange(actor, fat);
@@ -863,8 +868,8 @@ export async function triggerAfterEffect(actor, item) {
         chatContent += `<div class="roll-threshold">${rollIcon("blood","#ff6b6b")}Снято ур. Кровотечения: <b>${fx.removesBleedingLevels}</b></div>`;
       if (fx.removesFatigueLevels > 0)
         chatContent += `<div class="roll-threshold">${rollIcon("warn","#ffb84d")}Снято ур. Усталости: <b>${fx.removesFatigueLevels}</b></div>`;
-      if (fx.removesWounds > 0)
-        chatContent += `<div class="roll-threshold">${rollIcon("heart","#ff8a8a")}Снято Ран: <b>${fx.removesWounds}</b></div>`;
+      if (woundsHeal)
+        chatContent += `<div class="roll-threshold">${rollIcon("heart","#ff8a8a")}Снято Ран: <b>${woundsHeal.allowed}</b>${woundsHeal.blocked > 0 ? ` ${pariahLine(woundsHeal.blocked)}` : ""}</div>`;
       if (fx.grantsCondition) {
         const lvl = fx.grantsConditionLevel ?? 1;
         chatContent += afterRoll
@@ -1020,7 +1025,7 @@ export async function rollAddictionTest(actor, item, charKey = "t", testMod = 0,
   const aftermathImmune = drugAftermathImmunity(actor);
   if (aftermathImmune) {
     await postTestCard(actor, {
-      icon: rollIcon("shield", "#9d7cd8"), title: `Тест Зависимости — ${item?.name ?? "Наркотик"}`,
+      icon: rollIcon("shield", "#9d7cd8"), title: `Тест Зависимости — ${esc(item?.name ?? "Наркотик")}`,
       threshold: `<div class="roll-threshold">${esc(aftermathImmune)} — иммунитет к пост-эффектам и зависимости от наркотиков.</div>`,
       rv: "—", outcome: `<span class="roll-success">Зависимость невозможна — тест не требуется.</span>`
     }, { sound: false });
@@ -1056,7 +1061,7 @@ export async function rollAddictionTest(actor, item, charKey = "t", testMod = 0,
   // перебрасывают тест Зависимости — прочтено как «успех перебрасывается»,
   // по образцу Алхимического Чудовища и Отравителя (книга уточнения не даёт).
   const hooked = isHookedUp(item);
-  if (mustRerollSuccess(roll.total <= eff, hasRuleFlag(actor, ALCHEM_MONSTER) || hooked)) {
+  if (mustRerollSuccess(testOutcome(roll.total, eff).success, hasRuleFlag(actor, ALCHEM_MONSTER) || hooked)) {
     const first = roll.total;
     roll = await new Roll("1d100").evaluate();
     rolls.push(roll);
@@ -1064,8 +1069,7 @@ export async function rollAddictionTest(actor, item, charKey = "t", testMod = 0,
     rerollNote = `<div class="roll-threshold">⚗️ ${who}: успех (${first}) обязательно перебрасывается → <b>${roll.total}</b></div>`;
   }
   const rv = roll.total;
-  const success = rv <= eff;
-  const deg = Math.floor(Math.abs(rv - eff) / 10) + 1;
+  const { success, deg } = testOutcome(rv, eff);
   const name = item?.name ?? "Наркотик";
 
   let outcome;
@@ -1093,7 +1097,7 @@ export async function rollAddictionTest(actor, item, charKey = "t", testMod = 0,
   }
 
   await postTestCard(actor, {
-    icon: rollIcon("warn", "#ffb84d"), title: `Тест Зависимости — ${name}`,
+    icon: rollIcon("warn", "#ffb84d"), title: `Тест Зависимости — ${esc(name)}`,
     threshold: rollStatLine({
       label: abbr, base: charTotal,
       parts: [...(testMod !== 0 ? [`${testMod >= 0 ? "+" : ""}${testMod}`] : []), ...ruleMods.parts],

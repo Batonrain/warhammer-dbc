@@ -25,6 +25,7 @@ import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { hasRapidReaction } from "../rules/rapid-reaction.mjs";
 import { resetActionEconomy } from "./action-economy.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 /** Нужна ли подсказка «Быстрая Реакция» в начале этого Хода. */
 export function shouldOfferRapidReaction(actor, wasSurprised) {
@@ -54,7 +55,7 @@ export async function rollRapidReactionTest(actor) {
   const ag = Number(actor.system?.characteristics?.ag?.total) || 0;
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const success = rv <= ag;
+  const success = testOutcome(rv, ag).success;
 
   if (success) await resetActionEconomy(actor);
 

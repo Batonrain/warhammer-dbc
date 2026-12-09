@@ -76,7 +76,7 @@ describe("_performUnseenDetect", () => {
   });
 
   it("Ноосканирование — другой Навык/Характеристика", async () => {
-    captured.nextRoll = 5;
+    captured.nextRoll = 6; // 01–05 — крит Успех при любом Пороге (стр. 25)
     // Tech-Use(P): ранг (итог 40 − Int 40 = 0) на Восприятие 30; подключён к Ноосфере (ревью 01.12).
     const a = { name: "Наблюдатель", system: { skills: { techUse: { total: 40 } }, noosphereConnected: true,
       characteristics: { int: { total: 40 }, per: { total: 30 } } }, getFlag: () => undefined };

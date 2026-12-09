@@ -7,6 +7,7 @@
 //  Фаза 2: пароль, вход по броску, скрапкод/повреждение, вид техножреца.
 // ════════════════════════════════════════════════════════════════════════
 import { esc } from "../helpers/utils.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 const NS = "warhammer-dbc";
@@ -506,10 +507,7 @@ export class CogitatorConsole extends HandlebarsApplicationMixin(ApplicationV2) 
       else { (pg.entries ||= {})[game.user.id] = val; }
       j.update({ [`flags.${NS}.${FLAG}.pages`]: pages });   // хук updateJournalEntry перерисует консоли
     } else {
-      game.socket.emit("system.warhammer-dbc", {
-        action: "cogitatorDiary", journalId: this.journalId,
-        pageId: page.id, text: val, shared, userId: game.user.id
-      });
+      sendToGM("cogitatorDiary", { journalId: this.journalId, pageId: page.id, text: val, shared });
       this.cmdMsg = "> ЗАПИСЬ ОТПРАВЛЕНА";
       this.render(false);
     }

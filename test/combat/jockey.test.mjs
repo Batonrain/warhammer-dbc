@@ -179,3 +179,16 @@ describe("resolveJockeySuccess / endJockey / бонус атак", () => {
     expect(foe.getFlag(NS, JOCKEY_MOUNTED_FLAG)).toBeUndefined();
   });
 });
+
+// Разведка п.6: оседланная цель не может атаковать своего Жокея (окно атаки отказывает).
+describe("jockeyAttackBlockReason", () => {
+  const who = (uuid, flags = {}) => ({ uuid, getFlag: (_s, k) => flags[k] });
+  it("цель бьёт своего Жокея — отказ; другого — можно; без метки — можно", async () => {
+    const { jockeyAttackBlockReason } = await import("../../module/combat/jockey.mjs");
+    const mount = who("Actor.mount", { jockeyMountedBy: "Actor.j" });
+    expect(jockeyAttackBlockReason(mount, who("Actor.j"))).toContain("Жокей");
+    expect(jockeyAttackBlockReason(mount, who("Actor.other"))).toBe("");
+    expect(jockeyAttackBlockReason(who("Actor.free"), who("Actor.j"))).toBe("");
+    expect(jockeyAttackBlockReason(mount, null)).toBe("");
+  });
+});

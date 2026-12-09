@@ -121,6 +121,7 @@ import { fatiguePenalty } from "../../rules/situational.mjs";
 import { actorPatronKey } from "../../rules/talent-targets.mjs";
 import { hasLinger } from "../../combat/weapon-properties.mjs";
 import { parseRangeMeters } from "../../rules/psy-range.mjs";
+import { testOutcome } from "../../rules/roll-outcome.mjs";
 
 /**
  * Через что кастуется психосила. Прорицание (divination) — через навык
@@ -1371,8 +1372,7 @@ export async function executePsychotest(actor, item, opts) {
   // психотеста (attack-outcome.mjs::hitLocation). Психическая Точность перекрывает.
   if (!hitLocChosen && isPsychicShooting(sys)) hitLoc = rollHitLocation({ rv, hit: true }).label;
   if (ruleRerollNote) talentLines.push(ruleRerollNote);
-  let success = rv <= threshold;
-  let deg  = Math.floor(Math.abs(rv - threshold) / 10) + 1;
+  let { success, deg } = testOutcome(rv, threshold);
   const allRolls = focusRoll ? [roll, focusRoll] : [roll];
   allRolls.push(...conduitRolls);
 
@@ -1790,7 +1790,7 @@ export async function executePsychotest(actor, item, opts) {
                 data-damage="${dmgRoll.total}" data-penetration="${pen}"
                 data-damage-type="${atk.damageType}" data-damage-subtype="${atk.damageSubtype}"
                 data-hit-location="${esc(hLoc)}"
-                data-weapon-name="${item.name}" data-attacker="${actor.name}" data-attacker-uuid="${actor.uuid}"
+                data-weapon-name="${esc(item.name)}" data-attacker="${esc(actor.name)}" data-attacker-uuid="${actor.uuid}"
                 data-psychic="1" data-psy-power-type="${esc(item.system?.powerType || "")}"
                 data-psy-indirect="${isIndirectPower(item.system) ? 1 : ""}"
                ${psyHitAttrs(wp, { hasExtreme: ext.hasExtreme, haywire })}${tail ? psyTailAttrs(tail, { pr: ratingPR, deg, itemUuid: item.uuid, formula: tail === "stormOfChange" ? dmgFormula : tailMode, heal: leech?.heal ?? "" }) : ""}>
@@ -1807,8 +1807,8 @@ export async function executePsychotest(actor, item, opts) {
       // (.wh-arc-btn) общий, ничего своего заводить не пришлось.
       const arcBtn = (wp.arcRating > 0 && firstHitTotal != null && firstHitTotal >= wp.arcRating) ? `
         <button class="wh-arc-btn" type="button"
-          data-arc-damage="${wp.arcDamage}" data-weapon-name="${item.name}"${arcExtraAttrs(wp)}
-          data-attacker="${actor.name}" data-attacker-uuid="${actor.uuid}">
+          data-arc-damage="${wp.arcDamage}" data-weapon-name="${esc(item.name)}"${arcExtraAttrs(wp)}
+          data-attacker="${esc(actor.name)}" data-attacker-uuid="${actor.uuid}">
           ⚡ Дуга: выберите поражённую цель → ближайшая вторая в 5м (${wp.arcDamage}(El) Pen ${wp.arcDamage})
         </button>` : "";
       // Шаблон Взрывной психосилы — та же кнопка, что у оружия (hooks.mjs .wh-place-template-btn):
@@ -2293,8 +2293,7 @@ export async function rollPsyWpTest(actor, label, note) {
   const eff = wp + 5 * pr;
   const roll = await new Roll("1d100").evaluate();
   const rv   = roll.total;
-  const success = rv <= eff;
-  const deg  = Math.floor(Math.abs(rv - eff) / 10) + 1;
+  const { success, deg } = testOutcome(rv, eff);
   await postTestCard(actor, {
     title: label,
     threshold: rollStatLine({ label: "WP", base: wp, parts: [`5×PR(${pr})`], threshold: eff, rv }),
@@ -2316,8 +2315,7 @@ export async function activateNavigatorPower(actor, item) {
 
   const roll    = await new Roll("1d100").evaluate();
   const rv      = roll.total;
-  const success = rv <= eff;
-  const deg     = Math.floor(Math.abs(rv - eff) / 10) + 1;
+  const { success, deg } = testOutcome(rv, eff);
   const allRolls = [roll];
 
   // Урон (если задан и сила сработала)
@@ -2336,7 +2334,7 @@ export async function activateNavigatorPower(actor, item) {
             <button class="wh-apply-dmg-btn" type="button"
               data-damage="${dmgRoll.total}" data-penetration="${pen}"
               data-damage-type="${sys.damageType}" data-hit-location="Торс"
-              data-weapon-name="${item.name}" data-attacker="${actor.name}"
+              data-weapon-name="${esc(item.name)}" data-attacker="${esc(actor.name)}"
               data-psychic="1" data-psy-power-type="${esc(item.system?.powerType || "")}"
               data-psy-indirect="${isIndirectPower(item.system) ? 1 : ""}">
               Применить урон: ${dmgRoll.total} → Торс

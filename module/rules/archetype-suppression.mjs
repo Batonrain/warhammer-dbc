@@ -119,9 +119,6 @@ export function itemShouldBeSuppressed(actor, item, now = 0, set = suppressedArc
   return !!arch && set.has(arch);
 }
 
-/** Флаг подавления, поставленный на предмете (читается из isItemActive и itemsNamed). */
-export const isSuppressedItem = item => !!flagOf(item, ITEM_FLAG);
-
 // ── Соглашение Доблести ─────────────────────────────────────────────────────
 
 export const hasValourousAccord = actor =>

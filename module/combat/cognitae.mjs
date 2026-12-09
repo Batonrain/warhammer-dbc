@@ -15,6 +15,7 @@ import {
   hypnoAdvance, eightSpokesPenalty, hypnoVictimMod, hypnoPersonalityNeed, hypnoProgress
 } from "../rules/cognitae-talents.mjs";
 import { NS, CANCEL, firstTarget, writeOrWarn, askNumber, askChoice, cultCard, rollCultTest } from "./cult-common.mjs";
+import { advanceWorldClock } from "../helpers/world-clock.mjs";
 
 const ICON = "🌀";
 const now = () => Number(globalThis.game?.time?.worldTime) || 0;
@@ -45,17 +46,18 @@ export async function useHypnoProgramming(actor) {
     targetActor: victim, ...spokes(actor)
   });
   const vMod = hypnoVictimMod(victim);
+  const clock = await advanceWorldClock(8 * 3600);   // сеанс — 8 часов (стр. 149)
   const theirs = await rollCultTest(victim, {
     title: "Сопротивление гипнозу", icon: "🧠", tests: [{ char: "wp", mod: vMod }],
     ...(vMod ? { lines: ["Каталептический Узел: −30."] } : {})
   });
   const res = resolveOpposed(mine, theirs);
   if (res.winner !== "mine") {
-    await cultCard(actor, "Гипно-Программирование", [`«${esc(victim.name)}» устоял — сеанс впустую.`], { icon: ICON });
+    await cultCard(actor, "Гипно-Программирование", [`«${esc(victim.name)}» устоял — сеанс впустую.`, clock], { icon: ICON });
     return false;
   }
   const s = Math.max(1, mine.deg);
-  const lines = [`Встречный тест выигран: <b>${s}</b> Успехов.`];
+  const lines = [`Встречный тест выигран: <b>${s}</b> Успехов.`, clock];
   if (pick.value === "long") {
     const need = hypnoPersonalityNeed(victim);
     const total = hypnoProgress(victim, actor.uuid) + s;

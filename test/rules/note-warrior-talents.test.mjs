@@ -7,7 +7,7 @@ import {
 
 const warrior = (names = [], dancer = "trained") => ({
   items: names.map(n => ({ type: "talent", name: n })),
-  system: { characteristics: { ag: { total: 55 } },
+  system: { characteristics: { ag: { total: 55, bonus: 5 } },
             groupSkills: { trade: dancer ? [{ specKey: "dancer", rank: dancer }] : [] } }
 });
 

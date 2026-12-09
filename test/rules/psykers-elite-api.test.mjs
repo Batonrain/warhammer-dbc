@@ -14,7 +14,8 @@ import "../support/foundry-stub.mjs";
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const MODULES = {
   "wild-psyker": "WILD_PSYKER_API", archmagus: "ARCHMAGUS_API", insorcist: "INSORCIST_API",
-  kenetai: "KENETAI_API", medusa: "MEDUSA_API", warlock: "WARLOCK_API"
+  kenetai: "KENETAI_API", medusa: "MEDUSA_API", warlock: "WARLOCK_API",
+  "rubric-reroll": "RUBRIC_REROLL_API" // Рубрика Аримана, пачка Б2 05.12
 };
 
 describe("API пачки psykers", () => {

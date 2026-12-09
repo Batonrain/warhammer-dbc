@@ -46,10 +46,6 @@ export function fusionGiftHolds(item) {
   return !!actor && item?.type === "weapon" && fusedWeaponId(actor) === item.id && hasGift(actor, "Слияние");
 }
 
-export function hasFusionGift(actor) {
-  return [...(actor?.items ?? [])].some(i => i?.type === "talent" && itemHasName(i, "Fusion"));
-}
-
 export function fusedWeaponId(actor) {
   return String(actor?.flags?.[NS]?.[FUSED_WEAPON_FLAG] ?? actor?.getFlag?.(NS, FUSED_WEAPON_FLAG) ?? "");
 }

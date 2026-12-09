@@ -9,6 +9,28 @@ import { hasItemNamed } from "./req-atom.mjs";
 
 export const hasCorruptedNoosphere = actor => hasItemNamed(actor, "Corrupted Noosphere", ["trait"]);
 export const hasDaemonicUplink = actor => hasItemNamed(actor, "Daemonic Uplink", ["trait"]);
+
+/**
+ * Демоническое Подключение работает только с одержимой/демонической машиной:
+ * машина из папки «Демонические Машины» пака vehicles (флаг `daemonEngine` — у них
+ * в данных нет отдельной Черты), Черта «Daemonic (X)» или Черта Техники «Daemonic Possession».
+ */
+export const isDaemonicMachine = actor => actor?.flags?.["warhammer-dbc"]?.daemonEngine === true
+  || DAEMON_ENGINE_IDS.has(sourceDocId(actor))
+  || hasItemNamed(actor, "Daemonic") || hasItemNamed(actor, "Daemonic Possession");
+
+/** _id машин папки «Демонические Машины»: копии в мире, сделанные до флага daemonEngine, узнаются по источнику. */
+export const DAEMON_ENGINE_IDS = new Set(["CEPZbRLuAQVE79og", "eUElNnkSUXdaO2pX", "KGv6kUYRRgIyS6uP",
+  "hS7tLkr2dQv9XeWm", "p6PV7b8XSCCNvF7p", "DpF9vZMUDuRTVsee", "ynh9SoJLMI1MenNY"]);
+const sourceDocId = actor => String(actor?._stats?.compendiumSource || actor?.flags?.core?.sourceId || "").split(".").pop();
+
+/**
+ * «Дружественная» машина: на одной стороне с Лордом (то же отношение токена) или своя —
+ * игрок Лорда ей владеет (Сталкер, выданный из пака, приходит с токеном «враждебный»).
+ * Владение ГМа не в счёт — ГМ владеет всеми, иначе его Лорд подключался бы к вражеским.
+ */
+export const friendlyMachine = (myDisposition, targetDisposition, owned = false) =>
+  !!owned || (myDisposition != null && Number(myDisposition) === Number(targetDisposition));
 export const hasMachineSpiritThief = actor => hasItemNamed(actor, "Machine Spirit Thief", ["trait"]);
 export const hasDiscordantDuo = actor => hasItemNamed(actor, "Discordant Duo", ["talent"]);
 export const hasHellbound = actor => hasItemNamed(actor, "Hellbound", ["talent"]);

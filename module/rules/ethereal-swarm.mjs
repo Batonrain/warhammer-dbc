@@ -26,7 +26,6 @@
 // ════════════════════════════════════════════════════════════════════════
 
 const FLAG_KEY = "etherealSwarm";
-export const ETHEREAL_SWARM_CAPABILITY = "gift.tzeentch.etherealSwarm";
 
 /** Текущий остаток стаи — null, если не призывалась, пуста или истекла. */
 export function activeSwarm(actor, worldTime) {

@@ -42,7 +42,7 @@ const sceneTokens = () => [...(globalThis.canvas?.scene?.tokens ?? [])];
 
 /** Тест Характеристики с броском: «W+0 (Порог): бросок». */
 const testText = (label, t) => `тест ${label} (<b>${t.eff}</b>): <b>${t.rv}</b>`;
-const failures = t => Math.floor(Math.abs(t.rv - t.eff) / 10) + 1;
+const failures = t => testOutcome(t.rv, t.eff).deg;
 
 /** Тест Навыка: итог Навыка + модификаторы правил + mod; { eff, rv, roll, success, deg }. */
 async function rollSkillQuick(actor, skill, mod = 0, char = "") {
@@ -255,7 +255,7 @@ export async function useNamtharThorn(item) {
   const lines = [line(`Сняты «счётчики»: ${cleared.length ? esc(cleared.join(", ")) : "нечего снимать"}.`)];
   const hit = async (who, formula, label) => {
     if (!formula) return;
-    const flat = /^d+$/.test(formula) ? Number(formula) : null;
+    const flat = /^\d+$/.test(formula) ? Number(formula) : null;
     await writeToTarget(who, { kind: "charDamage", keys: ["t"], ...(flat != null ? { amount: flat } : { formula }),
       permanent: false, source: String(item.name).slice(0, 80), untilHours: 0, lock: "" }, actor);
     lines.push(line(`${label}: урон в Т <b>${formula}</b>.`));

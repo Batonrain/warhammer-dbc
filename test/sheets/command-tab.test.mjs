@@ -204,6 +204,13 @@ describe("броски Команд без Отряда", () => {
     expect((await rollCommand(boss, "short", { shortKey: "personal" })).successes).toBe(7);
   });
 
+  it("крит 01–05 при пороге ниже броска — Успех на 1 Успех, не отрицательные Успехи (ревью 17/19)", async () => {
+    const boss = commander({ command: 0 });
+    captured.nextRoll = 4;
+    const res = await rollCommand(boss, "short", { shortKey: "personal" });
+    expect(res.successes).toBe(1);
+  });
+
   it("успешное Присутствие включается и запоминает преимущество", async () => {
     const boss = commander();
     captured.nextRoll = 10;

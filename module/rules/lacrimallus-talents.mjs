@@ -16,12 +16,8 @@ const num = v => Number(v) || 0;
 const NS = "warhammer-dbc";
 
 export const hasToilseer = a => hasItemNamed(a, "Toilseer", ["trait"]);
-export const hasAssemblyLine = a => hasItemNamed(a, "Assembly Line", ["talent"]);
-export const hasChainsOfProductionTalent = a => hasItemNamed(a, "Chains of Production", ["talent"]);
 export const hasCyberShepherd = a => hasItemNamed(a, "Cyber-Shepherd", ["talent"]);
 export const hasInhumanResources = a => hasItemNamed(a, "Inhuman Resources", ["talent"]);
-export const hasRapidEmbrace = a => hasItemNamed(a, "Rapid Embrace", ["talent"]);
-export const hasThrallOverclock = a => hasItemNamed(a, "Thrall Overclock", ["talent"]);
 
 const THRALL_RE = /тралл|thrall/i;
 const SERVITOR_RE = /сервитор|servitor/i;

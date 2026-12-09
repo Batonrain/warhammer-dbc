@@ -3,7 +3,7 @@ import globals from "globals";
 export default [
   {
     files: ["**/*.mjs"],
-    ignores: ["node_modules/**", "packs/**", "assets/**", ".claude/worktrees/**"],
+    ignores: ["node_modules/**", "packs/**", "assets/**", ".claude/**"], // .claude — локальные инструменты сессий, не код системы
     languageOptions: {
       ecmaVersion: 2023,
       sourceType: "module",

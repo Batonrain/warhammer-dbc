@@ -47,6 +47,9 @@ import { addEvasionSurplus } from "./evasion-pool.mjs";
 import { recoilButtonHtml } from "./recoil.mjs";
 import { overpenetrationButtonHtml } from "./overpenetration.mjs";
 import { stunningLegacyButtonHtml } from "./legacy-weapon-stunning.mjs";
+import { legacyBalanceFloor, legacyDefenceRerollRules, pendulumLegacyBonus, LEGACY_PENDULUM_FLAG } from "../rules/legacy-weapon.mjs";
+import { registerRuleSource } from "../rules/source-registry.mjs";
+import { isInCover } from "./hunker-down.mjs";
 import { danceOfFireAdvantage } from "../rules/dodge-advantage.mjs";
 import { duckAndCoverAdvantage } from "../rules/duck-and-cover.mjs";
 import { oneAgainstAHundredAdvantage } from "../rules/one-against-a-hundred.mjs";
@@ -54,7 +57,6 @@ import { testOutcome } from "../rules/roll-outcome.mjs";
 import { adroitDegreeBonus } from "../rules/adroit.mjs";
 import { retractPart, extendPart, allLimbsCompressed } from "../rules/compression.mjs";
 import { activeSwarm, consumeSwarmScreamer } from "../rules/ethereal-swarm.mjs";
-import { degreesOfSuccess } from "../constants/craft.mjs";
 import { determinationToFightParryBonus } from "../rules/determination-to-fight.mjs";
 import { canParryPsychic, psychicParryOutcome, hasBladeShield, bladeShieldPenNeedsPowerField } from "./blade-shield.mjs";
 import { crossblockPair, CROSSBLOCK_SIZE_STEPS, maineGaucheParryReroll }
@@ -82,6 +84,22 @@ import { RAN_METERS_FLAG } from "../rules/movement-path.mjs";
 import { DEFENCE_TEST_FLAG, defenceRerollsFor, defenceRerollSectionHtml } from "../rules/defence-reroll.mjs";
 import { qualityEffects } from "../constants/quality.mjs";
 import { ironGardenQuality } from "../rules/iron-garden.mjs";
+
+// Перебросы Избегания от Мутаций Наследия (Неприкасаемый, Неприступное, Защитник) — здесь,
+// а не в rules/sources.mjs: Укрытие Неприкасаемого считается по зоне под токеном.
+registerRuleSource("legacyDefence", a => legacyDefenceRerollRules(a, () => isInCover(a)));
+
+/**
+ * Маятник, Оружие Наследия (стр. 427): бонус к Избеганию = модификатор последней атаки этим
+ * оружием, один раз до начала следующего Хода. Только положительный («может получить»);
+ * переброс берёт его из carry, флаг гасит первый бросок (consume).
+ */
+function pendulumBonus(actor, reroll, carry) {
+  return reroll ? Number(carry?.pendulum) || 0 : Math.max(0, pendulumLegacyBonus(actor));
+}
+const consumePendulum = async (actor, bonus, reroll) => {
+  if (bonus && !reroll) await actor.unsetFlag?.("warhammer-dbc", LEGACY_PENDULUM_FLAG);
+};
 
 // Контратака (стр. 12, Талант Counter Attack) — «раз в Раунд» ключ учёта,
 // тот же примитив, что у Локуса Сокрушения (constants/capabilities.mjs).
@@ -343,7 +361,10 @@ export async function _performDodge(actor, {
   // Переброс после провала ещё возможен (Талант есть, в этом Раунде не использован, +30 не брали).
   const slipRerollAvailable = !slipReroll && !reroll && slip === "none" && grappleAttack && hasDodgeTalent(actor, "slipAway")
     && isThrottleReady(actor, SLIP_AWAY_FLAG, "round");
-  const { agTotal, threshold: dodgeThreshold, rankBonus: dodgeRank, modParts } = dodgeProfile(actor, extraMod + speedAw.value + (slip === "bonus" ? 30 : 0) + fullAtkLock.penalty + termDodge.penalty, { clairvoyance });
+  const pendulum = pendulumBonus(actor, reroll, carry);
+  await consumePendulum(actor, pendulum, reroll);
+  const { agTotal, threshold: dodgeThreshold, rankBonus: dodgeRank, modParts } = dodgeProfile(actor, extraMod + speedAw.value + pendulum + (slip === "bonus" ? 30 : 0) + fullAtkLock.penalty + termDodge.penalty, { clairvoyance });
+  if (pendulum) modParts.push(`Маятник (Наследие) +${pendulum}`);
   // Полёт (стр. 30, core-12-m п.11.1): Уклонение на любой высоте — Комбинированное с Operate (Aeronautica)(A).
   const flightCombo = clairvoyance ? null : flightCombinedDodge(actor, { threshold: dodgeThreshold, rankBonus: dodgeRank });
   if (flightCombo) modParts.push(`В полёте: Комбинированный с Operate (Aeronautica) (${flightCombo.aero})`);
@@ -508,7 +529,7 @@ export async function _performDodge(actor, {
   }, { rolls: [roll], flags: defenceTestFlags(actor, "dodge", {
     extraMod, forcedReroll, hitsCount, attackerUuid, isMelee, burst, attackerIsHorde, attackId, itemUuid, grappleAttack, evadeCost,
     ...(clairvoyance ? { clairvoyance } : {})
-  }, { speedAw, logisRoutine }, { passed, rerolled: !!(reroll || slipReroll),
+  }, { speedAw, logisRoutine, pendulum }, { passed, rerolled: !!(reroll || slipReroll),
     undo: passed ? { momentum: momentumGained, evaded: negated > 0 ? attackId || "" : "", banked: banked ? leftover : 0 } : null }) });
 }
 
@@ -572,10 +593,7 @@ export async function _performSprayCancel(actor, { attacker = null, doubled = fa
 
   const roll = await new Roll("1d100").evaluate();
   const rv     = roll.total;
-  const passed = rv <= threshold;
-  const deg    = passed
-    ? Math.floor((threshold - rv) / 10) + 1
-    : Math.floor((rv - threshold) / 10) + 1;
+  const { success: passed, deg } = testOutcome(rv, threshold);
 
   const modParts = [];
   if (rankBonus !== -20) modParts.push(`навык ${rankBonus >= 0 ? "+" : ""}${rankBonus}`);
@@ -658,7 +676,7 @@ export function parryProfile(actor, extraMod = 0, weaponOverride = null, { useCr
   // Могущество (Броненосец): двуручное в одной руке — Баланс −2.
   const potenceBal = meleeWeapon ? potenceBalance(actor, meleeWeapon, gripKeyNow, { freeHand: handsOccupied(actor).free >= 1 }) : null;
   // Подавитель Инерции (мод И-7): Баланс «поднят до» выбранного уровня.
-  const balance    = modBalance((gripFx?.balSet ?? potenceBal ?? baseBalance) + (modFx.balanceMod || 0), modFx);
+  const balance    = legacyBalanceFloor(meleeWeapon, modBalance((gripFx?.balSet ?? potenceBal ?? baseBalance) + (modFx.balanceMod || 0), modFx));
   const balanceMod = BALANCE_PARRY_MOD[String(balance)];
 
   const stance    = actor.system.meleeStance || "standard";
@@ -967,10 +985,12 @@ export async function _performParry(actor, {
   }
   const speedAw = reroll ? (carry?.speedAw ?? { value: 0, part: "" }) : await _speedAwarenessMod(actor);
   if (speedAw === null) return;
+  const pendulum = pendulumBonus(actor, reroll, carry);
   const { wsTotal, meleeWeapon, balance, balanceMod, threshold: parryProfileThreshold, modParts, pwp, crossblock, modFx: parryModFx } =
-    parryProfile(actor, extraMod + speedAw.value,
+    parryProfile(actor, extraMod + speedAw.value + pendulum,
       chomperBite ? biteAsBalanceZero(chomperBite) : (parryWith?.improvisedFrom ? parryWith : null), { useCrossblock, clairvoyance });
   if (speedAw.part) modParts.push(speedAw.part);
+  if (pendulum) modParts.push(`Маятник (Наследие) +${pendulum}`);
   // Секуторий (Гладиатор): прижатым щитом оружием и самим занятым щитом не парируют.
   const pinWhy = meleeWeapon ? secutorPinRefusal(actor, meleeWeapon) : "";
   if (pinWhy) return _bladeShieldRefusal(actor, esc(pinWhy));
@@ -1099,6 +1119,7 @@ export async function _performParry(actor, {
   else if (!reroll && !freeReaction
       && !(await spendReaction(actor, { forDefense: true, attackId, parryAgainst: attackerActor }))
       && !(await borrowCoverReaction(actor))) return _noReactionCard(actor, "Парирование");
+  await consumePendulum(actor, pendulum, reroll);
   if (reroll) modParts.push(`Переброс: ${esc(reroll.label || "")}`);
   if (freeReaction) modParts.push(`${esc(freeReaction)}: без Реакции`);
 
@@ -1455,7 +1476,7 @@ export async function _performParry(actor, {
   }, { rolls: allRolls, flags: defenceTestFlags(actor, "parry", {
     extraMod, attackerUuid, hitsCount, burst, attackerIsHorde, isMelee, attackerWeaponUuid, attackId,
     chomper, forAlly, evadeCost, attackBaseKey, ...(clairvoyance ? { clairvoyance } : {})
-  }, { speedAw, useCrossblock, logisRoutine }, { passed, rerolled: !!reroll }) });
+  }, { speedAw, useCrossblock, logisRoutine, pendulum }, { passed, rerolled: !!reroll }) });
 }
 
 /**
@@ -1630,8 +1651,7 @@ export async function _performEtherealSwarm(actor, attackerUuid = "") {
   const cor = Number(actor.system?.corruption?.value) || 0;
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const success = rv <= cor;
-  const dof = Math.abs(degreesOfSuccess(rv, cor));
+  const { success, deg: dof } = testOutcome(rv, cor);
   if (success) await consumeSwarmScreamer(actor);
 
   await postTestCard(actor, {

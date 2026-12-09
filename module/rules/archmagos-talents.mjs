@@ -26,11 +26,8 @@ export const MECHANICUS_IMPLANT_CATEGORIES = ["mechanicus", "mechOther", "mechFo
 export const hasArchDominus = a => hasItemNamed(a, "Arch-Dominus", ["talent"]);
 export const hasAvatarOfMetal = a => hasItemNamed(a, "Avatar of Metal", ["talent"]);
 export const hasConcordax = a => hasItemNamed(a, "Concordax", ["talent"]);
-export const hasDogmatix = a => hasItemNamed(a, "Dogmatix", ["talent"]);
 export const hasInfernax = a => hasItemNamed(a, "Infernax", ["talent"]);
-export const hasVisioIrae = a => hasItemNamed(a, "Visio Irae", ["talent"]);
 export const hasDoctrinaImperative = a => hasItemNamed(a, "Doctrina Imperative", ["trait"]);
-export const hasMasterpieceFrame = a => hasItemNamed(a, "Masterpiece Frame", ["trait"]);
 
 /** Есть ли у актора хоть один Имплант Механикум. */
 export function hasMechanicusImplants(actor) {
@@ -107,8 +104,6 @@ export function doctrinaReaches(giver, subordinate) {
     && isMachineServant(subordinate, { infernax: hasInfernax(giver) });
 }
 
-/** Прикрытие Доктрины — «с 1 Успехом»: +3 к Избеганию. */
-export const DOCTRINA_COVER_SUCCESSES = 1;
 /** Таланты Доктрины — ключи возможностей их читателей (rules/damage-talents.mjs, rules/target-selection.mjs). */
 export const DOCTRINA_TALENT_KEYS = ["meleeCore.core.doubleTeam", "rangedCore.core.targetSelection"];
 

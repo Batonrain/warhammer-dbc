@@ -13,6 +13,7 @@ import { SKILL_RANKS } from "../constants/characteristics.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { postTestCard, rollStatLine } from "../helpers/test-card.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -75,8 +76,9 @@ export async function prepareSacrifice(actor) {
   const threshold = int + (SKILL_RANKS[rank]?.bonus ?? 0) + mods.total;
   const roll = await new Roll("1d100").evaluate();
   const minutes = await new Roll("1d5").evaluate();
-  const ok = roll.total <= threshold;
-  const deg = ok ? Math.floor((threshold - roll.total) / 10) + 1 : 0;
+  const tOut = testOutcome(roll.total, threshold);
+  const ok = tOut.success;
+  const deg = ok ? tOut.deg : 0;
   if (ok) await actor.setFlag(NS, SACRIFICE_FLAG, { deg });
   else await actor.unsetFlag?.(NS, SACRIFICE_FLAG);
   await postTestCard(actor, {

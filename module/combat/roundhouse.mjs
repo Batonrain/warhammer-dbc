@@ -36,14 +36,15 @@ import { postTestCard } from "../helpers/test-card.mjs";
 import { statusApplyFields } from "./status-resist.mjs";
 import { writeToTarget } from "./gm-relay.mjs";
 import { sizeOf } from "../rules/predicates.mjs";
+import { charBonus } from "../rules/astartes-elite-common.mjs";
 import { hasPugilistTalent } from "../rules/pugilist-talents.mjs";
 import { isIntegralAttack } from "./equipped-melee.mjs";
 import { baseIsCharge } from "../rules/melee-base.mjs";
+import { wallPushDestination, knockbackWithinLimit } from "../rules/noise-marine.mjs";
+import { displaceToken } from "../rules/movement-path.mjs";
 
 /** Бонус инициатора: Athletics(S)+10 против Athletics(S)+0. */
 export const ROUNDHOUSE_INITIATOR_BONUS = 10;
-
-const bonusOf = (actor, key) => Number(actor?.system?.characteristics?.[key]?.bonus) || 0;
 
 /**
  * Дальность отброса и сбив с ног по книге.
@@ -92,11 +93,17 @@ export async function resolveRoundhouseSuccess(actor, { deg, target } = {}) {
     return ui.notifications?.warn(`${actor.name}: цель Пинка с Разворота не найдена — эффект не наложен.`);
   }
   const k = roundhouseKnockback({
-    deg, strengthBonus: bonusOf(actor, "s"), targetAgilityBonus: bonusOf(target, "ag")
+    deg, strengthBonus: charBonus(actor, "s"), targetAgilityBonus: charBonus(target, "ag")
   });
+  // Токен цели отлетает по прямой от бьющего; стены и чужие токены не учитываются — поправит стол.
+  const myTok = actor.getActiveTokens?.(false, true)?.[0];
+  const tok = target.getActiveTokens?.(false, true)?.[0];
+  const moved = k.distance > 0 && myTok && tok && tok.parent?.grid
+    ? await writeToTarget(target, { kind: "roundhousePush", tokenUuid: tok.uuid, ...wallPushDestination(myTok, tok, tok.parent.grid, k.distance) }, actor)
+    : false;
   const sections = [
     `<div class="roll-threshold">${esc(target.name)} отброшен(а) от ${esc(actor.name)} на <b>${k.distance}</b> м `
-    + `(½ м за Успех, не дальше ½S.b = ${k.cap} м) — сдвиньте токен вручную.</div>`
+    + `(½ м за Успех, не дальше ½S.b = ${k.cap} м)${moved ? " — токен сдвинут" : k.distance > 0 ? " — сдвиньте токен вручную" : ""}.</div>`
   ];
   if (k.distance <= 0) {
     sections.push(`<div class="roll-threshold">Дальность 0 — цель остаётся на месте.</div>`);
@@ -119,6 +126,16 @@ export async function resolveRoundhouseSuccess(actor, { deg, target } = {}) {
     title: `Пинок с Разворота: ${esc(target.name)}`,
     sections
   }, { sound: false });
+}
+
+/** Запись отброса на клиенте ГМа/владельца (combat/gm-relay.mjs::performTargetWrite): не дальше ½S.b м инициатора. */
+export async function performRoundhousePush(target, op, initiator) {
+  const tokenDoc = await globalThis.fromUuid?.(op.tokenUuid).catch(() => null);
+  const grid = tokenDoc?.parent?.grid;
+  const sameActor = tokenDoc?.actor && (tokenDoc.actor.uuid === target.uuid || tokenDoc.actor.id === target.id);
+  if (!tokenDoc || !grid || !sameActor) return null;
+  if (!knockbackWithinLimit(tokenDoc, { x: op.x, y: op.y }, grid, charBonus(initiator, "s") / 2)) return null;
+  return displaceToken(tokenDoc, { x: Math.round(op.x), y: Math.round(op.y) }, { forced: true, walls: false, options: { animate: false } });
 }
 
 /**

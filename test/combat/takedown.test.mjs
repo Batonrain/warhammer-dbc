@@ -233,7 +233,7 @@ describe("Игрок не владеет целью: правку делает �
     const msg = fakeMessage();
     expect(await takedownKnockdown(msg, "Actor.atk", "Actor.tgt")).toBe(true);
     expect(target.updates).toEqual([]);
-    expect(emitted).toEqual([{ action: "takedownKnockdown", userId: "u-player", attackerUuid: "Actor.atk", targetUuid: "Actor.tgt" }]);
+    expect(emitted).toEqual([{ action: "takedownKnockdown", attackerUuid: "Actor.atk", targetUuid: "Actor.tgt" }]);
   });
 
   it("ГМа в игре нет — отказ, карточка не помечена", async () => {

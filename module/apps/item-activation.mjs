@@ -18,7 +18,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { ACTIVATED_FLAG, activationState, activationData, endsWithCombat, endsWithScene, activationExpired,
-         activationExpiryAction } from "../rules/item-activation.mjs";
+         activationExpiryAction, endsAtTurnStart } from "../rules/item-activation.mjs";
 import { combatOfActor } from "../combat/actor-combat.mjs";
 import { worldAndTokenActors } from "../migrations/unlinked-tokens.mjs";
 import { esc } from "../helpers/utils.mjs";
@@ -39,7 +39,7 @@ async function postCard(actor, title, text) {
  * Включить предмет до конца боя или сцены.
  * @returns {Promise<string|undefined>} строка — отказ (цена не списывается)
  */
-export async function activateItemUntil(item, { label = "", text = "", sceneOnly = false, seconds = 0, renew = null } = {}) {
+export async function activateItemUntil(item, { label = "", text = "", sceneOnly = false, seconds = 0, renew = null, untilTurn = false } = {}) {
   const actor = item?.actor ?? item?.parent ?? null;
   const name = label || item?.name || "Способность";
   if (!actor) return ui.notifications?.warn(`«${name}»: нет персонажа-владельца.`) || "нет владельца";
@@ -54,9 +54,9 @@ export async function activateItemUntil(item, { label = "", text = "", sceneOnly
   const combat = sceneOnly || dur ? null : combatOfActor(actor);
   await item.setFlag(NS, ACTIVATED_FLAG, activationData({
     combatId: combat?.started ? combat.id : "", at: now, until: dur ? now + dur : 0,
-    renew: renew ? { ...renew, seconds: dur } : null
+    renew: renew ? { ...renew, seconds: dur } : null, untilTurn
   }));
-  const term = dur
+  const term = untilTurn ? `Действует до начала следующего Хода${combat?.started ? "" : " (вне боя — до конца сцены)"}.` : dur
     ? `Действует ${Math.round(dur / 60)} мин. игрового времени (снимется само, когда «Летоисчисление» дойдёт до срока) или до возврата кнопкой.`
     : `Действует до конца ${combat?.started ? "боя или сцены" : "сцены"}.`;
   await postCard(actor, `${name} — ${actor.name}`, `${text ? `${text} ` : ""}${term}`);
@@ -91,6 +91,14 @@ export async function clearActivationsOnCombatEnd(combat) {
     for (const item of activatedItems(actor)) {
       if (endsWithCombat(activationState(item), combat.id)) await deactivateItem(item, { silent: true });
     }
+  }
+}
+
+/** Начало Хода: выключить у ходящего то, что включено «до начала следующего Хода». */
+export async function clearActivationsOnTurnStart(combat) {
+  const actor = combat?.combatant?.actor;
+  for (const item of activatedItems(actor)) {
+    if (endsAtTurnStart(activationState(item), combat.id)) await deactivateItem(item);
   }
 }
 

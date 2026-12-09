@@ -1,3 +1,4 @@
+import { sendToGM } from "./gm-socket.mjs";
 /**
  * Экранировать текст перед вставкой в HTML: & < > " ' — всё, чем можно выйти
  * из текста или из атрибута. Имена предметов и акторов задаёт игрок у себя на
@@ -42,7 +43,7 @@ export const on = (root, selector, event, handler) =>
  * которым сейчас пользуются за столом (снаряжение из мира/компендиума,
  * особенности комплекта силовой брони), «своим» для игрока не бывает — по
  * владению доступ давать нечему. Владелец пишет сам; иначе правка уходит
- * активному Мастеру системным сокетом (module/warhammer-dbc.mjs ловит
+ * активному Мастеру системным сокетом (module/socket-handlers.mjs ловит
  * action:"itemUpdate") — без этого запись молча падала бы на проверке прав
  * Foundry, а не превращалась в понятную ошибку.
  */
@@ -53,8 +54,7 @@ export async function relayItemUpdate(item, data) {
     return ui.notifications?.warn(
       "Правка не сохранена: предмет не ваш, а Мастера нет в игре — записать её некому.");
   }
-  game.socket?.emit("system.warhammer-dbc",
-    { action: "itemUpdate", uuid: item.uuid, data, userId: game.user.id });
+  sendToGM("itemUpdate", { uuid: item.uuid, data });
 }
 
 /**

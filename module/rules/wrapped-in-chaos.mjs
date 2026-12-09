@@ -30,6 +30,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { itemIs } from "./item-marker.mjs";
+import { tokenDocDistance } from "./token-distance.mjs";
 
 const NAME = "Wrapped in Chaos";
 
@@ -93,27 +94,6 @@ export const REALITY_RENDING_EXCLUDED_FLAG = "realityRendingExcluded";
 
 function isRealityRendingItem(it) {
   return isWrappedInChaosItem(it) && wrappedInChaosKindByLabel(it.system?.submutation?.label) === "realityRending";
-}
-
-/**
- * Дистанция между двумя TokenDocument (центр-к-центру, с учётом высоты) —
- * ТА ЖЕ формула, что module/regions/auras.mjs::tokenDocDistance, продублирована
- * НЕ импортом: тот модуль тянет apps/mechanics.mjs → regions/difficult-
- * terrain.mjs, чей класс на верхнем уровне объявлен как `extends foundry.
- * data.regionBehaviors.RegionBehaviorType` — требует глобальный `foundry`
- * уже на этапе импорта. rules/wrapped-in-chaos.mjs (как и rules/psychic-
- * sustain-target.mjs, чистый без единого импорта) обязан работать в чистых
- * юнит-тестах без единого Foundry-стаба — импорт того модуля сломал бы это
- * для character.mjs (который сам зовётся на голых объектах в части тестов).
- */
-function tokenDocDistance(a, b, grid) {
-  const size = Number(grid?.size) || 100;
-  const unit = Number(grid?.distance) || 1;
-  const ax = a.x + (a.width * size) / 2, ay = a.y + (a.height * size) / 2;
-  const bx = b.x + (b.width * size) / 2, by = b.y + (b.height * size) / 2;
-  const flat = Math.hypot(ax - bx, ay - by) / size * unit;
-  const dz = (Number(a.elevation) || 0) - (Number(b.elevation) || 0);
-  return Math.hypot(flat, dz);
 }
 
 /** Вклад "Рассечения Реальности" в system.incomingDamageReduction ЭТОГО актора (сумма от всех источников в радиусе). */

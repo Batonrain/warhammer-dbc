@@ -96,7 +96,7 @@ describe("Гимн у игрока: чужой союзник продлевае
     const { ally, priest } = setup();
     await kataphaticHymn(priest);
     expect(priest.system.cognition.value).toBe(6);
-    expect(emitted).toEqual([{ action: "targetActorWrite", userId: "u1", initiatorUuid: "Actor.tp", targetUuid: "Actor.A",
+    expect(emitted).toEqual([{ action: "targetActorWrite", initiatorUuid: "Actor.tp", targetUuid: "Actor.A",
       op: { kind: "imperativeExtend", sourceUuid: "Item.prot", extensions: 1 } }]);
     // Сам игрок в чужой лист не пишет.
     expect(ally.items[0].flags[NS].imperativeExpireRound).toBe(3);

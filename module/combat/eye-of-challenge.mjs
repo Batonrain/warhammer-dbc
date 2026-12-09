@@ -20,16 +20,17 @@
 
 import { woundLossUpdates } from "../rules/wounds.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { SECONDS_PER_ROUND } from "../rules/condition-duration.mjs";
 
 export const EYE_OF_CHALLENGE_FLAG = "eyeOfChallenge";
 export const DEADLINE_SECONDS = 60; // книжная «минута»
-// Та же минута, посчитанная Раундами боя (Раунд — 6 секунд, стр. 25). Нужна
+// Та же минута, посчитанная Раундами боя (Раунд — 5 секунд, стр. 32: минута = 12 Раундов). Нужна
 // потому, что боевые Раунды в этой системе игровое время НЕ двигают:
 // CONFIG.time.roundTime не задан, worldTime меняют только виджет
 // «Летоисчисление» и авто-течение. По одному лишь worldTime срок в бою не
 // истекал вовсе, а штраф прилетал потом — когда ГМ после боя перематывал
 // время на отдых, по уже подлеченному чемпиону (wdbc-6dk).
-export const DEADLINE_ROUNDS = DEADLINE_SECONDS / 6;
+export const DEADLINE_ROUNDS = DEADLINE_SECONDS / SECONDS_PER_ROUND;
 const PENALTY_FORMULA = "2d10+8";
 
 /** Активная метка вызова актора, или null. */

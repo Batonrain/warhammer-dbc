@@ -19,6 +19,7 @@ import { infamyContext } from "../apps/infamy-points.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { rollStatLine } from "../helpers/test-card.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 // Дары с полной автоматизацией (создают предметы / меняют числа при взятии).
 const DP_AUTO_GIFTS = new Set([
@@ -300,8 +301,7 @@ export class WarhammerDemonPrinceSheet extends WarhammerCharacterSheet {
     const ruleMods = collectTestMods(this.actor, { kind: "instability", char: "wp" });
     const threshold = wp + ruleMods.total;
     const roll = await new Roll("1d100").evaluate();
-    const success = roll.total <= threshold;
-    const deg = Math.floor(Math.abs(roll.total - threshold) / 10) + 1;
+    const { success, deg } = testOutcome(roll.total, threshold);
     const g = this._god;
     const rollMode = game.settings.get("core", "rollMode");
     await ChatMessage.create(ChatMessage.applyRollMode({
@@ -703,7 +703,9 @@ Hooks.on("preCreateActor", (actor, data) => {
   });
 });
 
-Hooks.on("updateActor", async (actor, changes) => {
+Hooks.on("updateActor", async (actor, changes, _options, userId) => {
+  // Пишет тот, кто сменил бога: хук стреляет у всех клиентов (аудит 30).
+  if (game.user.id !== userId) return;
   if (actor.type !== "demonPrince" || changes?.system?.allegiance === undefined) return;
   const m = dpGodMeta(actor.system.allegiance);
   const upd = {};

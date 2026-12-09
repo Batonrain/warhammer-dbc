@@ -20,6 +20,7 @@ import { collectTestMods } from "../rules/roll-mods.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 const FLAG = "warhammer-dbc";
 const BRIEFED_FLAG = "hololithBriefed";
@@ -38,7 +39,7 @@ export async function useHololithBriefing(actor, item) {
 
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const success = rv <= threshold;
+  const success = testOutcome(rv, threshold).success;
   if (success) await actor.setFlag(FLAG, BRIEFED_FLAG, true);
 
   const dice = await roll.render();

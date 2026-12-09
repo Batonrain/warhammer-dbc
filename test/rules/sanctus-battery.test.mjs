@@ -39,10 +39,10 @@ describe("Санктус Батарея", () => {
     expect(sanctusBatteryBonus(a, { ...inCombat, round: 3 })).toBe(20);
   });
 
-  it("вне боя Ход — 6 секунд игрового времени", () => {
+  it("вне боя Ход — 5 секунд игрового времени", () => {
     const a = actor({ ib: 4, mark: compensatorTestMark(actor(), { worldTime: 60 }) });
-    expect(sanctusBatteryBonus(a, { worldTime: 65 })).toBe(10);
-    expect(sanctusBatteryBonus(a, { worldTime: 66 })).toBe(20);
+    expect(sanctusBatteryBonus(a, { worldTime: 64 })).toBe(10);
+    expect(sanctusBatteryBonus(a, { worldTime: 65 })).toBe(20);
   });
 
   it("Батарея не в Процессах или её нет — бонуса нет", () => {

@@ -24,6 +24,7 @@ export const API = {
   ...group(() => import("../insorcist.mjs"), "INSORCIST_API",
     ["useNameSeal", "useInsorcism", "useBlackHand", "useMarkOfSubjugator"]),
   ...group(() => import("../kenetai.mjs"), "KENETAI_API", ["useOccultBlade", "useSharedConsciousness"]),
+  ...group(() => import("../rubric-reroll.mjs"), "RUBRIC_REROLL_API", ["rerollOldMutations"]),
   ...group(() => import("../medusa.mjs"), "MEDUSA_API",
     ["useMedusae", "useEmotionalExplosion", "useExtremeSensations", "useEmotionalVision"])
 };

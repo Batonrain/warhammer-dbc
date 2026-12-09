@@ -21,6 +21,8 @@
 import { getHeldHand } from "../rules/hands.mjs";
 import { weaponDemonW } from "../rules/demonic-dominion.mjs";
 import { resolveWeaponProps, aggregateAuto } from "./weapon-properties.mjs";
+import { modWornRequirementMet } from "./weapon-mods.mjs";
+import { itemHasName } from "../rules/predicates.mjs";
 import { shieldModsOn, shieldApDelta, shieldFolded, paviseDeployed, shieldBlastMult, shieldArmKey, reactivePlateOn } from "../rules/shield-mods.mjs";
 
 // Ключи локаций брони системы.
@@ -49,7 +51,7 @@ export function parseShieldZones(zones, shieldHand = "left") {
   const armSelf  = shieldHand === "right" ? LOC.rightArm : LOC.leftArm;
   const armOther = shieldHand === "right" ? LOC.leftArm  : LOC.rightArm;
   if (/^вс[её]/i.test(src)) { out.full = [...ALL_LOCS]; return out; }
-  // «Как у стандартного» — зоны копируются у щита-донора, здесь пусто.
+  // «Как у стандартного» — разбирает shieldZonesOf по форме щита; здесь пусто.
   if (/как у/i.test(src)) return out;
 
   const tokenToLoc = (t) => {
@@ -86,6 +88,22 @@ export function parseShieldZones(zones, shieldHand = "left") {
   out.full    = [...new Set(out.full)];
   out.partial = [...new Set(out.partial)].filter(l => !out.full.includes(l));
   return out;
+}
+
+/**
+ * Зоны стандартных щитов по форме (стр. 215, «Стандартные»). Рунический Щит и
+ * Президиум Протектива — Подтип «Любой», Защита «Как у стандартного»: зоны того
+ * стандартного щита, форма которого записана в system.shieldForm.
+ */
+export const STANDARD_SHIELD_ZONES = Object.freeze({
+  "Баклер": "", "Тарг": "Р1", "Экю": "Р1+Т+(Г)", "Круглый": "Т+Р1+Р2+(Г)",
+  "Каплевидный": "Т+Р1+(Г)/(Н1+Н2)", "Л. Башенный": "Т+Р1+Н1+Н2+(Г+Р2)", "Башенный": "Т+Р1+Р2+Н1+Н2+(Г)"
+});
+
+/** Строка зон щита; «Как у стандартного» — по форме (форма «Любой», не выбранная, — зон нет). */
+export function shieldZonesOf(item) {
+  const z = item?.system?.shieldZones;
+  return /как у/i.test(z ?? "") ? STANDARD_SHIELD_ZONES[item.system?.shieldForm] ?? "" : z;
 }
 
 /** Является ли предмет ручным щитом с механикой. */
@@ -139,7 +157,7 @@ function shieldLocations(item, mods = shieldModsOn(item?.parent, item?.id)) {
   const hand   = getHeldHand(item) || "left";
   if (shieldFolded(mods)) return [shieldArmKey(hand)];
   const raised = !!item.getFlag?.("warhammer-dbc", "shieldRaised");
-  const z = parseShieldZones(item.system?.shieldZones, hand);
+  const z = parseShieldZones(shieldZonesOf(item), hand);
   const locs = [...z.full];
   if (raised) {
     locs.push(...z.partial);
@@ -208,12 +226,19 @@ export function shieldArmorByLocation(actor) {
  * перекрывает себе обзор»). Только явный подъём (shieldRaised) с головой в
  * скобочной зоне или выбранном варианте; голова в постоянных зонах («Все»,
  * «Г» без скобок) — пассивное покрытие, не слепит (wdbc-t3c3t.1).
+ * Автосенсор на щите (мод, «Модификации → Щиты»): пикт-фидер передаёт картинку
+ * на Авточувства силовой брони или Бионический Глаз — с ними поднятый щит не слепит
+ * (условие — requiresWorn мода, combat/weapon-mods.mjs::modWornRequirementMet).
  */
+export const shieldSeesThrough = (actor, shieldId) => shieldModsOn(actor, shieldId)
+  .some(m => itemHasName(m, "Auto-sensor") && modWornRequirementMet(actor, m));
+
 export function shieldRaisedToHead(actor) {
   return actor.items.some(item => {
     if (!isHandShield(item) || !item.system.equipped || !(Number(item.system.shieldAP) > 0)) return false;
     if (!item.getFlag?.("warhammer-dbc", "shieldRaised")) return false;
-    const z = parseShieldZones(item.system.shieldZones, getHeldHand(item) || "left");
+    if (shieldSeesThrough(actor, item.id)) return false;
+    const z = parseShieldZones(shieldZonesOf(item), getHeldHand(item) || "left");
     const pick = Number(item.getFlag?.("warhammer-dbc", "shieldVariant") ?? 0);
     return z.partial.includes(LOC.head) || z.variants.some(v => (v[pick] || v[0] || []).includes(LOC.head));
   });
@@ -223,7 +248,7 @@ export function shieldRaisedToHead(actor) {
 export function shieldCoverageLabel(item) {
   if (!isHandShield(item)) return "";
   const hand = getHeldHand(item) || "left";
-  const z = parseShieldZones(item.system.shieldZones, hand);
+  const z = parseShieldZones(shieldZonesOf(item), hand);
   const RU = { head: "Голова", body: "Торс", leftArm: "Л.рука", rightArm: "П.рука",
                leftLeg: "Л.нога", rightLeg: "П.нога" };
   const f = z.full.map(l => RU[l]).join(", ");

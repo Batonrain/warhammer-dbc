@@ -12,8 +12,6 @@ import "./module/rules/adjutant.mjs";
 import "./module/rules/red-echo-veil.mjs";
 // Источник правил «command» (бонусы Команд к броскам подчинённых, глава
 // «Командование») — тоже саморегистрация, по той же причине, что Адъютант.
-import { applyRelayedCommandUpdate } from "./module/combat/command-state.mjs";
-import { CARD_ONCE_FLAGS } from "./module/combat/card-once.mjs";
 import { RACES, SUBRACES }            from "./module/constants/races.mjs";
 import { CHARACTERISTICS, IMPROVEMENTS,
          IMPROVEMENT_BONUS,
@@ -53,10 +51,11 @@ import { sweepStaleArmourMonger } from "./module/combat/armour-monger.mjs";
 import { sweepSweetMistExpiry } from "./module/apps/wrapped-in-chaos.mjs";
 import { sweepLimbLossGangrene } from "./module/combat/limb-loss.mjs";
 import { sweepAllConditionClocks } from "./module/combat/condition-clock.mjs";
-import { showFateTurnBanner } from "./module/apps/game-session.mjs";
+import { SOCKET } from "./module/helpers/gm-socket.mjs";
+import { onSocketMessage } from "./module/socket-handlers.mjs";
 import { runAutoScripts }             from "./module/apps/item-script.mjs";
 import { applyItemMechanics, syncMechanicsEffects, reconcileCohesionForActor, initEquipmentIndex,
-         saveItemMechanics, mechanicsRelevantChange, syncGrantedEquipment, syncIntegralAttacksOnEquip, onItemQualityChanged,
+         mechanicsRelevantChange, syncGrantedEquipment, syncIntegralAttacksOnEquip, onItemQualityChanged,
          syncNullZoneSuppression, syncArchetypeSuppression, syncGrantedAbilities, hasWhenGatedAbilityGrant,
          getItemMechanics, findMechEntryById, hasPendingWhenEntries, syncAuraFlag,
          syncPsyPowerMechanics } from "./module/apps/mechanics.mjs";
@@ -114,14 +113,8 @@ import { refreshVeilOverlay } from "./module/apps/veil-overlay.mjs";
 import { openSceneNexus, refreshSceneNexus, execSceneTeleport } from "./module/apps/scene-nexus.mjs";
 import { openSceneSettings, refreshSceneSettings } from "./module/apps/scene-settings.mjs";
 import { initSceneControlsGuard, registerHubOpener } from "./module/apps/scene-controls-guard.mjs";
-import { spawnDemonOnScene } from "./module/apps/demon-summon.mjs";
-import { spawnHunterHound } from "./module/combat/the-hunter.mjs";
-import { spawnGolem, syncRubricShield } from "./module/combat/rubric-sorcerer.mjs";
+import { syncRubricShield } from "./module/combat/rubric-sorcerer.mjs";
 import { hasShieldOfRubric } from "./module/rules/rubric-sorcerer.mjs";
-import { spawnSunderingCopies } from "./module/combat/sundering.mjs";
-import { bindArmigerWeapon } from "./module/apps/armiger-weapon.mjs";
-import { bindDemonMount } from "./module/apps/demon-mount.mjs";
-import { grantControlOwnership, revokeControlOwnership } from "./module/apps/actor-control.mjs";
 import { refreshEnvWidget } from "./module/apps/environment.mjs";
 import { initHUD, refreshHUD } from "./module/apps/hud.mjs";
 import { initConditionStatusEffects } from "./module/apps/token-conditions.mjs";
@@ -215,8 +208,7 @@ import { ContentSyncApp, openContentSync } from "./module/apps/content-sync-app.
 import { SessionRewardsApp, openSessionRewards } from "./module/apps/session-rewards-app.mjs";
 import { runActorSetup } from "./module/apps/actor-setup.mjs";
 
-import { registerFeatureSettings, registerSettingsSections,
-         isFeatureEnabled }           from "./module/constants/features.mjs";
+import { registerFeatureSettings, registerSettingsSections } from "./module/constants/features.mjs";
 import { registerDuplicateGrantSettings, initTalentGroupIndex } from "./module/rules/duplicate-grants.mjs";
 import { registerAdvancePricingSettings, initTalentGodIndex } from "./module/constants/patronage.mjs";
 import { registerCreationMethodSetting } from "./module/constants/creation-method.mjs";
@@ -230,7 +222,7 @@ import { setSystemPackLocks,
 import { importBooks }                from "./module/apps/books.mjs";
 import { registerHandlebarsHelpers }  from "./module/helpers/handlebars.mjs";
 import { registerHooks }              from "./module/hooks.mjs";
-import { registerCharacterStartButton, openStartedCharacter, NEW_CHARACTER_NAME } from "./module/apps/character-start.mjs";
+import { registerCharacterStartButton } from "./module/apps/character-start.mjs";
 import { showApplyDamageDialog }      from "./module/combat/damage.mjs";
 import { PACIFISM_CAPABILITY, PACIFISM_ATTACKED_FLAG, postPacifismGateCard } from "./module/combat/pacifism.mjs";
 import { blockRageReentry } from "./module/combat/frenzy.mjs";
@@ -1069,455 +1061,10 @@ registerHooks();
 // с неё начинается новый персонаж — с выбора Уровня стартовой игры.
 registerCharacterStartButton();
 
-// ── Сокет: посадка игрока в чужую технику через активного ГМа ─────────────────
-// Игрок не может обновлять актора-технику, которым не владеет. Клиент игрока
-// шлёт запрос, активный ГМ применяет его — но только если игрок сажает/высаживает
-// персонажа, которым владеет, и не добавляет/не удаляет сами места.
-
-Hooks.once("ready", () => {
-  // Проверка: набор мест не изменён, а любое изменение занятости касается
-  // только персонажа, которым владеет запросивший игрок.
-  const _validSeatChange = (before, next, requester) => {
-    const ids = arr => arr.map(s => s.id).sort().join(",");
-    if (ids(before) !== ids(next)) return false;
-    const byId = new Map(before.map(s => [s.id, s]));
-    const owns = (u) => {
-      if (!u) return true;
-      try { const d = fromUuidSync(u); const a = d?.actor ?? d; return !!a?.testUserPermission(requester, "OWNER"); }
-      catch (e) { return false; }
-    };
-    for (const s of next) {
-      const oldU = (byId.get(s.id)?.uuid) || "", newU = s.uuid || "";
-      if (oldU === newU) continue;
-      if (!owns(oldU) || !owns(newU)) return false;
-    }
-    return true;
-  };
-
-  // Отряд: в отличие от мест техники, состав можно пополнять и сокращать, но
-  // только своими персонажами. Любая правка чужой строки состава или чужого
-  // поста (Лидер/Командир/Координатор) — отказ.
-  const _validSquadChange = (before, next, requester) => {
-    const owns = (u) => {
-      if (!u) return false;
-      try { const d = fromUuidSync(u); const a = d?.actor ?? d; return !!a?.testUserPermission(requester, "OWNER"); }
-      catch (e) { return false; }
-    };
-
-    // Посты: изменившийся слот должен касаться только своего персонажа.
-    for (const key of ["leader", "commander", "coordinator"]) {
-      const oldU = before.posts?.[key]?.uuid || "", newU = next.posts?.[key]?.uuid || "";
-      if (oldU === newU) continue;
-      if (oldU && !owns(oldU)) return false;
-      if (newU && !owns(newU)) return false;
-    }
-
-    // Состав: добавленные и удалённые строки — только свои акторы.
-    const beforeById = new Map((before.members || []).map(m => [m.id, m]));
-    const nextById   = new Map((next.members   || []).map(m => [m.id, m]));
-    for (const [id, m] of beforeById) {
-      if (!nextById.has(id) && !owns(m.uuid)) return false;          // чужого не выгнать
-    }
-    for (const [id, m] of nextById) {
-      const old = beforeById.get(id);
-      if (!old) { if (!owns(m.uuid)) return false; continue; }        // чужого не привести
-      // Существующая строка: править её (uuid, заметку, отметку Морали) может
-      // только владелец этого персонажа.
-      if (JSON.stringify(old) !== JSON.stringify(m) && !owns(old.uuid)) return false;
-    }
-    return true;
-  };
-
-  game.socket.on("system.warhammer-dbc", async (data) => {
-    try {
-      // Баннер Сессии/Сцены — у ВСЕХ клиентов (не только у активного ГМа).
-      if (data.action === "sessionSceneBanner") { showFateTurnBanner(data.text, { fontFamily: data.fontFamily }); return; }
-      // Ответ Мастера на просьбу завести персонажа: лист и Мастер создания
-      // открываются у того, кто просил, — остальные это сообщение пропускают.
-      if (data.action === "characterStarted") {
-        if (data.userId !== game.user.id) return;
-        const actor = await fromUuid(data.uuid).catch(() => null);
-        if (actor) await openStartedCharacter(actor);
-        return;
-      }
-      // Встречный тест приёма (wdbc-x1nz.2.73): противник бросил — эффект
-      // исполняет клиент того, кто бросал приём (там живёт его onSuccess).
-      if (data.action === "contestResolved") {
-        if (data.userId !== game.user.id) return;
-        const { runContestOutcome } = await import("./module/combat/opposed-contest.mjs");
-        await runContestOutcome(data);
-        return;
-      }
-      // Согласие Хориста (Психический Хор, вариант Б): вопрос владельцу и ответ Хормейстеру.
-      if (data.action === "choirConsentAsk") { (await import("./module/combat/choir-consent.mjs")).onChoirConsentAsk(data); return; }
-      if (data.action === "choirConsentAnswer") { (await import("./module/combat/choir-consent.mjs")).onChoirConsentAnswer(data); return; }
-      if (data.action === "choirConsentMirror") { (await import("./module/combat/choir-consent.mjs")).onChoirConsentMirror(data); return; }
-      if (data.action === "choirConsentSkip") { (await import("./module/combat/choir-consent.mjs")).onChoirConsentSkip(data); return; }
-      if (game.user !== game.users.activeGM) return;      // применяет ровно один ГМ
-      const requester = game.users.get(data?.userId);
-      if (!requester) return;
-
-      // Правка командования чужого документа (Отряд, подчинённый) — с клиента
-      // без прав; module/combat/command-state.mjs::updateOrRelay.
-      if (data.action === "commandUpdate") {
-        await applyRelayedCommandUpdate(data);
-        return;
-      }
-      // Вырубание (Takedown): игрок сбивает с ног чужую цель — писать в неё
-      // может только ГМ; module/combat/takedown.mjs::applyTakedownRelay.
-      if (data.action === "takedownKnockdown") {
-        const { applyTakedownRelay } = await import("./module/combat/takedown.mjs");
-        await applyTakedownRelay(data, requester);
-        return;
-      }
-      // Захват, Повал, Жокей, Удушение, Вдохновить Гнев: запись в чужого
-      // актора-цель; combat/gm-relay.mjs сверяет список полей и владение
-      // инициатором (Sahara riding-the-momentum).
-      if (data.action === "targetActorWrite") {
-        const { applyTargetWriteRelay } = await import("./module/combat/gm-relay.mjs");
-        await applyTargetWriteRelay(data, requester);
-        return;
-      }
-      // Пироман: игрок поджёг укрытия под шаблоном огнемёта — зоны сцены правит
-      // только ГМ; combat/burning-cover.mjs::applyBurningCovers сама проверяет, что это Укрытия.
-      // Шаблон Техночуда (пачка Ж): Region с поведением создаёт только ГМ — regions/tech-zone.mjs сверяет владение и I.b.
-      // Стены (combat/wall-pass.mjs): проём после «Сквозь стены» — дыра Ключа от Всех Дверей или дверь Псалма; сверяет ГМ.
-      // Засечение чужой психосилы и Ока Мщения (combat/psy-detect.mjs): шёпоты пишет ГМ, сверяя владение.
-      if (data.action === "psyDetect") {
-        const { applyPsyDetectRelay } = await import("./module/combat/psy-detect.mjs");
-        await applyPsyDetectRelay(data, requester);
-        return;
-      }
-      if (data.action === "wallCut") {
-        const { applyWallCut } = await import("./module/combat/wall-pass.mjs");
-        await applyWallCut(data, requester);
-        return;
-      }
-      // Дым на стрелке/носителе (Выхлопной Тормоз, Выгорающий Банк, Кадило) — Region с поведением ставит ГМ.
-      if (data.action === "smokeZonePlace") {
-        const { createSmokeZone } = await import("./module/regions/difficult-terrain.mjs");
-        await createSmokeZone(data.shape, String(data.name || "Дым").slice(0, 80), { sceneId: data.sceneId });
-        return;
-      }
-      if (data.action === "glimmerCloudClear") {
-        const { clearGlimmerZone } = await import("./module/combat/glimmerstone.mjs");
-        await clearGlimmerZone(data);
-        return;
-      }
-      // Стоящие зоны психосил (combat/psy-fields.mjs).
-      if (data.action === "psyZone") {
-        await (await import("./module/combat/psy-fields.mjs")).applyPsyZone(data, requester);
-        return;
-      }
-      if (data.action === "terrainZonePlace") {
-        const { createTerrainZone } = await import("./module/regions/difficult-terrain.mjs");
-        await createTerrainZone(data.shape, data.extraMod, data.name, { sceneId: data.sceneId });
-        return;
-      }
-      if (data.action === "caltropsZonePlace") {
-        const { createCaltropsZone } = await import("./module/regions/difficult-terrain.mjs");
-        await createCaltropsZone(data.shape, data.name, { sceneId: data.sceneId });
-        return;
-      }
-      if (data.action === "techZonePlace") {
-        const { createTechZone } = await import("./module/regions/tech-zone.mjs");
-        await createTechZone(data, requester);
-        return;
-      }
-      if (data.action === "extinguishCovers") {
-        const { extinguishCoversRelay } = await import("./module/combat/extinguisher.mjs");
-        await extinguishCoversRelay(data);
-        return;
-      }
-      if (data.action === "removeLingerZones") {
-        // Наниты отключены оператором-игроком: зоны удаляет активный ГМ.
-        const { removeLingerRegionsRelay } = await import("./module/regions/linger-zone.mjs");
-        await removeLingerRegionsRelay(data);
-        return;
-      }
-      if (data.action === "burnCovers") {
-        const { applyBurningCovers } = await import("./module/combat/burning-cover.mjs");
-        await applyBurningCovers(data);
-        return;
-      }
-      if (data.action === "inspiringPresenceSpend") {
-        // Вдохновляющее Присутствие (Чемпион): союзник тратит Очко чужого
-        // Чемпиона — module/combat/inspiring-presence.mjs сверяет Черту,
-        // Очко и владение перебрасывающим.
-        const { applyInspiringSpendRelay } = await import("./module/combat/inspiring-presence.mjs");
-        await applyInspiringSpendRelay(data, requester);
-        return;
-      }
-      if (data.action === "inspiringPresenceRefund") {
-        // За Гранью Человека оставил первый результат переброса за Очко Чемпиона —
-        // Очко возвращается Чемпиону (Sahara 596-r13); проверки — combat/inspiring-presence.mjs.
-        const { applyInspiringRefundRelay } = await import("./module/combat/inspiring-presence.mjs");
-        await applyInspiringRefundRelay(data, requester);
-        return;
-      }
-      if (data.action === "angelHuntersSpend") {
-        // Охотники на Ангелов (Йигори): переброс стаи — сосед тратит чужой
-        // переброс; combat/angel-hunters.mjs сверяет Черту и владение.
-        const { applyAngelHuntersSpendRelay } = await import("./module/combat/angel-hunters.mjs");
-        await applyAngelHuntersSpendRelay(data, requester);
-        return;
-      }
-      if (data.action === "veilShift") {
-        // Отвращение Варпа от игрока (module/apps/ritual-cast.mjs,
-        // defaultVeilShiftFn) — у не-ГМ veilShift() тихо не срабатывает,
-        // сдвиг сцены применяет активный ГМ.
-        const delta = Number(data.delta);
-        if (!Number.isFinite(delta) || !delta) return;
-        await veilShift(delta, String(data.note ?? "").slice(0, 200));
-        return;
-      }
-      if (data.action === "summonDemon") {
-        // Токен призванного демона (module/apps/demon-summon.mjs) — игрок не
-        // читает Бестиарий (ownership.PLAYER:"NONE"), поиск по имени и
-        // создание Актора/Токена делает активный ГМ. asMinion (wdbc-1rno) —
-        // призванный сразу привязывается Миньоном без слота к ритуалисту.
-        const res = await spawnDemonOnScene(String(data.name ?? "").slice(0, 200), data.ritualistUuid || "",
-          { asMinion: !!data.asMinion, veilThinner: !!data.veilThinner, startDestabilize: data.startDestabilize === "vessel" ? "vessel" : !!data.startDestabilize,
-            budget: ["vilest", "host"].includes(data.budget) ? data.budget : "",
-            successes: Math.max(0, Math.min(30, Number(data.successes) || 0)),
-            demonUuid: String(data.demonUuid ?? ""), hostile: !!data.hostile,
-            immuneSuccesses: Math.max(0, Math.min(30, Number(data.immuneSuccesses) || 0)) });
-        if (!res.ok) console.warn("Warhammer DBC | Призыв демона:", res.reason);
-        return;
-      }
-      if (data.action === "horrorSplit") {
-        // Разделение Ужасов (module/combat/horror-split.mjs): Бестиарий скрыт от
-        // игрока — меньших Ужасов создаёт ГМ.
-        const { spawnHorrorSplit } = await import("./module/combat/horror-split.mjs");
-        const res = await spawnHorrorSplit(String(data.actorUuid ?? ""), Math.min(3, Math.max(1, Number(data.count) || 2)), String(data.into ?? "").slice(0, 100));
-        if (!res.ok) console.warn("Warhammer DBC | Разделение Ужасов:", res.reason);
-        return;
-      }
-      if (data.action === "psyCreature") {
-        // Существо психосилы (combat/psy-creatures.mjs): просящий обязан владеть псайкером.
-        const { spawnPsyCreature } = await import("./module/combat/psy-creatures.mjs");
-        const power = await fromUuid(String(data.itemUuid ?? "")).catch(() => null);
-        if (!power?.actor || !(requester?.isGM || power.actor.testUserPermission?.(requester, "OWNER"))) return;
-        const res = await spawnPsyCreature(power.uuid, data.spec ?? {});
-        if (!res.ok) console.warn("Warhammer DBC | Призыв психосилы:", res.reason);
-        return;
-      }
-      if (data.action === "createTwinDemon") {
-        // Лист демона Двойного Духа (module/apps/twin-spirit.mjs) — тот же приём,
-        // что summonDemon: копию из скрытого Бестиария создаёт ГМ. Просящий
-        // обязан владеть хостом.
-        const { createTwinDemonSheet } = await import("./module/apps/twin-spirit.mjs");
-        const host = await fromUuid(String(data.hostUuid ?? "")).catch(() => null);
-        if (!host || !(requester?.isGM || host.testUserPermission?.(requester, "OWNER"))) return;
-        const res = await createTwinDemonSheet(host);
-        if (!res.ok) console.warn("Warhammer DBC | Лист демона:", res.reason);
-        return;
-      }
-      if (data.action === "createGolem") {
-        // Голем Рубрики (Повелитель Големов, module/combat/rubric-sorcerer.mjs) — тот же приём, что summonDemon:
-        // Бестиарий скрыт от игрока, актора-Миньона и токен создаёт активный ГМ по плану из диалога игрока.
-        const res = await spawnGolem(data.plan ?? {}, { requester });
-        if (!res.ok) console.warn("Warhammer DBC | Голем Рубрики:", res.reason);
-        return;
-      }
-      if (data.action === "summonHunterHound") {
-        // Загонщик/The Hunter (wdbc-1rno, Кхорн) — тот же приём, что
-        // summonDemon выше: Бестиарий скрыт от игрока, спавн+метка+синк
-        // инициативы делает активный ГМ (module/combat/the-hunter.mjs).
-        const res = await spawnHunterHound(String(data.championUuid ?? ""), String(data.itemId ?? ""));
-        if (!res.ok) console.warn("Warhammer DBC | Загонщик:", res.reason);
-        return;
-      }
-      if (data.action === "summonWormSwarm") {
-        // Повелитель Червей (combat/worm-master.mjs): Рой из Бестиария ставит ГМ. Просящий
-        // обязан владеть Повелителем; предел Роёв и Раны ГМ сверяет сам.
-        const { spawnWormSwarm } = await import("./module/combat/worm-master.mjs");
-        const master = await fromUuid(String(data.masterUuid ?? "")).catch(() => null);
-        if (!master || !(requester?.isGM || master.testUserPermission?.(requester, "OWNER"))) return;
-        const res = await spawnWormSwarm(master.uuid, data.bonusWounds);
-        if (!res.ok) console.warn("Warhammer DBC | Повелитель Червей:", res.reason);
-        return;
-      }
-      if (data.action === "dismissWormSwarms") {
-        // Повелитель Червей: рассеять Рои (удалить их токены и акторов) может только ГМ.
-        const { dismissWormSwarms } = await import("./module/combat/worm-master.mjs");
-        const master = await fromUuid(String(data.masterUuid ?? "")).catch(() => null);
-        if (!master || !(requester?.isGM || master.testUserPermission?.(requester, "OWNER"))) return;
-        await dismissWormSwarms(master);
-        return;
-      }
-      if (data.action === "spawnSundering") {
-        // Sundering/Разделение (wdbc-1rno, Тзинч) — тот же приём: клон САМОГО
-        // умирающего персонажа требует прав ГМа на Actor.create, спавн+метки+
-        // синхронизацию инициативы делает активный ГМ (module/combat/sundering.mjs).
-        const res = await spawnSunderingCopies(String(data.championUuid ?? ""));
-        if (!res.ok) console.warn("Warhammer DBC | Разделение:", res.reason);
-        return;
-      }
-      if (data.action === "bindArmigerWeapon") {
-        // Демон-Оруженосец в оружие (module/apps/armiger-weapon.mjs, wdbc-1rno
-        // шаг D) — тот же приём: реальный Inf демона узнаётся из скрытого от
-        // игрока Бестиария, связывание пишет активный ГМ.
-        const res = await bindArmigerWeapon(data.weaponUuid, String(data.demonName ?? "").slice(0, 200), data.god || "undivided");
-        if (!res.ok) console.warn("Warhammer DBC | Демон-Оруженосец в оружие:", res.reason);
-        return;
-      }
-      if (data.action === "bindDemonMount") {
-        // Демон-скакун Рыцаря Бога в скакуна/технику (module/apps/demon-mount.mjs,
-        // wdbc-1rno) — тот же приём: Inf демона узнаётся из скрытого от игрока
-        // Бестиария, вселение пишет активный ГМ.
-        const riderActor = data.riderUuid ? await fromUuid(data.riderUuid).catch(() => null) : null;
-        const res = await bindDemonMount(data.mountUuid, riderActor, String(data.demonName ?? "").slice(0, 200), data.god || "undivided");
-        if (!res.ok) console.warn("Warhammer DBC | Демон-скакун Рыцаря Бога в скакуна/технику:", res.reason);
-        return;
-      }
-      if (data.action === "grantActorControlOwnership") {
-        // Контроль чужого токена (wdbc-ux8a) — реальная передача Foundry-
-        // владения, тот же relay-приём, что bindDemonMount выше. Владение —
-        // GM-only поле на сервере, поэтому исполняет только активный ГМ.
-        const target = await fromUuid(data.targetUuid).catch(() => null);
-        if (target) await grantControlOwnership(target, data.controllerUserId);
-        return;
-      }
-      if (data.action === "revokeActorControlOwnership") {
-        const target = await fromUuid(data.targetUuid).catch(() => null);
-        if (target) await revokeControlOwnership(target, data.controllerUserId);
-        return;
-      }
-      if (data.action === "vehicleStations") {
-        const veh = (await fromUuid(data.vehicleUuid))?.actor ?? await fromUuid(data.vehicleUuid);
-        if (veh?.type !== "vehicle") return;
-        const before = Array.isArray(veh.system.stations) ? veh.system.stations : [];
-        const next   = Array.isArray(data.stations) ? data.stations : [];
-        if (!_validSeatChange(before, next, requester))
-          return console.warn("Warhammer DBC | Посадка (техника) отклонена.");
-        await veh.update({ "system.stations": next });
-      }
-      else if (data.action === "shipOfficers") {
-        const ship = (await fromUuid(data.shipUuid))?.actor ?? await fromUuid(data.shipUuid);
-        if (ship?.type !== "ship") return;
-        const before = Array.isArray(ship.system.officers) ? ship.system.officers : [];
-        const next   = Array.isArray(data.officers) ? data.officers : [];
-        if (!_validSeatChange(before, next, requester))
-          return console.warn("Warhammer DBC | Посадка (офицер) отклонена.");
-        await ship.update({ "system.officers": next });
-      }
-      else if (data.action === "squadRoster") {
-        const sq = (await fromUuid(data.squadUuid))?.actor ?? await fromUuid(data.squadUuid);
-        if (sq?.type !== "squad") return;
-        const before = { posts: sq.system.posts || {}, members: Array.isArray(sq.system.members) ? sq.system.members : [] };
-        const next   = { posts: data.posts || {},      members: Array.isArray(data.members) ? data.members : [] };
-        if (!_validSquadChange(before, next, requester))
-          return console.warn("Warhammer DBC | Изменение состава отряда отклонено.");
-        await sq.update({ "system.posts": next.posts, "system.members": next.members });
-      }
-      else if (data.action === "formationRoster") {
-        if (!isFeatureEnabled("battleBook")) return;   // подсистема выключена — запросы не применяем
-        const fm = (await fromUuid(data.formationUuid))?.actor ?? await fromUuid(data.formationUuid);
-        if (fm?.type !== "formation") return;
-        // Тот же контроль, что у отряда: пост командира — как один «слот»,
-        // приданные герои — как список, и трогать можно только своих.
-        const before = {
-          posts:   { leader: fm.system.posts?.commander || {}, commander: {}, coordinator: {} },
-          members: Array.isArray(fm.system.attached) ? fm.system.attached : []
-        };
-        const next = {
-          posts:   { leader: data.posts?.commander || {}, commander: {}, coordinator: {} },
-          members: Array.isArray(data.attached) ? data.attached : []
-        };
-        if (!_validSquadChange(before, next, requester))
-          return console.warn("Warhammer DBC | Изменение состава формирования отклонено.");
-        await fm.update({ "system.posts": data.posts, "system.attached": next.members });
-      }
-      else if (data.action === "itemMechanics") {
-        // Механику предмета настраивают все за столом, но писать чужой предмет
-        // клиенту не дают — правка приходит сюда и ложится нашей рукой.
-        const item = await fromUuid(data.uuid).catch(() => null);
-        if (!(item instanceof Item) || !Array.isArray(data.groups)) return;
-        await saveItemMechanics(item, data.groups);
-      }
-      else if (data.action === "itemUpdate") {
-        // Общий релей (relayItemUpdate, module/helpers/utils.mjs) для блоков листа
-        // предмета, которые обязаны работать не только у владельца — напр.
-        // «Особенность комплекта» силовой брони (module/apps/armour-history.mjs).
-        // В отличие от itemMechanics (пишет только через доверенный
-        // saveItemMechanics), здесь клиент присылает произвольный object для
-        // item.update() — без сужения путей любой подключённый клиент мог бы
-        // socket-сообщением переписать ЛЮБОЕ поле ЛЮБОГО предмета в игре, а не
-        // только «Особенность брони» и «Инфограждение». Сейчас все настоящие
-        // вызыватели пишут только под system.history.* (armour-history.mjs,
-        // item-sheet.mjs) или system.infoguard (module/apps/infoguard.mjs) —
-        // разрешаем ровно эти два пути, остальное отклоняем.
-        const item = await fromUuid(data.uuid).catch(() => null);
-        if (!(item instanceof Item) || !data.data || typeof data.data !== "object") return;
-        // + Саботаж (Талант Разбойника, combat/sabotage.mjs): игрок Клинит оружие чужого NPC —
-        // ровно system.jammed = true на оружии (снять Клин тем же путём нельзя).
-        const allowed = Object.keys(data.data).every(k => k === "system.history"
-          || k.startsWith("system.history.") || k === "system.infoguard"
-          || (k === "system.jammed" && data.data[k] === true && item.type === "weapon")
-          || (k === "flags.warhammer-dbc.sabotageKnife" && typeof data.data[k] === "string" && item.type === "weapon")
-          || (k === "flags.warhammer-dbc.sabotageRefeed" && data.data[k] === true && item.type === "weapon")
-          // + Плоть от Плоти (руническая вязь, core-9): оружие запоминает последнюю раненую душу (uuid строкой).
-          || (k === "flags.warhammer-dbc.fleshOfFleshTarget" && typeof data.data[k] === "string" && item.type === "weapon")
-          // + Заряды модов оружия, которые тратит НЕ владелец оружия (ревью 01.12): Трещотка списывает заряд, когда
-          // парирует игрок; разряд Эфирного Накопителя жмёт владелец цели — заряд, срок «12 Раундов» и перезарядка.
-          // Только мод с таким свойством, заряды — только вниз.
-          || (item.type === "weaponMod" && k === "system.charges.value" && Number.isInteger(data.data[k])
-              && data.data[k] >= 0 && data.data[k] < (Number(item.system?.charges?.value) || 0)
-              && (item.system?.effects?.rattle || item.system?.effects?.aethericAccumulator))
-          || (item.type === "weaponMod" && item.system?.effects?.aethericAccumulator
-              && ["system.bane.combatId", "system.bane.untilRound", "system.bane.untilTime", "system.rechargeAt"].includes(k)));
-        if (!allowed) return console.warn("Warhammer DBC | itemUpdate отклонён: путь вне system.history.*/system.infoguard/system.jammed", data.data);
-        await item.update(data.data);
-      }
-      else if (data.action === "messageDamageBoost") {
-        // Прибавка к попаданию на чужой карточке чата (Огонь Души, Смертельная
-        // Ловушка — persistDamageBoost, module/combat/soulfire.mjs,
-        // wdbc-t3c3t.9). Путь сужен до флага прибавок, как у itemUpdate выше.
-        const message = game.messages.get(data.messageId);
-        if (!message || !data.data || typeof data.data !== "object") return;
-        const allowed = Object.keys(data.data).every(k => k.startsWith("flags.warhammer-dbc.damageBoosts."));
-        if (!allowed) return console.warn("Warhammer DBC | messageDamageBoost отклонён: путь вне damageBoosts", data.data);
-        await message.update(data.data);
-      }
-      else if (data.action === "messageUsedFlag") {
-        // Одноразовое действие с чужой карточки (Огневая Точка, Хирургия
-        // Легиона, «провал → успех» — module/combat/card-once.mjs,
-        // wdbc-6rjtc.2/.3): ставим только флаг «использовано» из белого списка.
-        const message = game.messages.get(data.messageId);
-        if (!message || !CARD_ONCE_FLAGS.includes(data.key)) return;
-        await message.setFlag("warhammer-dbc", data.key, true);
-      }
-      else if (data.action === "startCharacter") {
-        // Игрок нажал «Начать создание персонажа», а права заводить Актёров у
-        // его роли нет. Лист создаём мы и сразу отдаём его во владение
-        // просителю — дальше он сам работает Мастером создания.
-        const actor = await Actor.create({
-          name: NEW_CHARACTER_NAME,
-          type: "character",
-          ownership: { [requester.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER }
-        });
-        if (!actor) return;
-        game.socket.emit("system.warhammer-dbc",
-          { action: "characterStarted", userId: requester.id, uuid: actor.uuid });
-      }
-      else if (data.action === "cogitatorDiary") {
-        // Игрок ведёт запись на странице-дневнике когитатора — пишет ГМ.
-        const j = game.journal.get(data.journalId);
-        const cog = j?.getFlag("warhammer-dbc", "cogitator");
-        if (!j || !cog) return;
-        if (!j.testUserPermission(requester, "OBSERVER")) return;   // нужен доступ к когитатору
-        const pages = foundry.utils.deepClone(cog.pages || []);
-        const page  = pages.find(p => p.id === data.pageId);
-        if (!page || !page.input) return;
-        const text = String(data.text ?? "").slice(0, 20000);
-        if (data.shared) page.inputText = text;
-        else { (page.entries ||= {})[requester.id] = text; }        // всегда под id отправителя
-        await j.update({ "flags.warhammer-dbc.cogitator.pages": pages });
-      }
-    } catch (e) { console.warn("Warhammer DBC | seat socket:", e); }
-  });
-});
+// ── Сокет: просьбы игрока к Мастеру и сообщения всем клиентам ─────────────────
+// Таблица действий и проверки прав — module/socket-handlers.mjs; отправка ГМу —
+// module/helpers/gm-socket.mjs::sendToGM (аудит п.7, 06.12.2026).
+Hooks.once("ready", () => game.socket.on(SOCKET, onSocketMessage));
 
 // ── Щит Рубрики у уже существующих Колдунов (идемпотентно, module/combat/rubric-sorcerer.mjs) ──
 Hooks.once("ready", async () => {
@@ -1537,19 +1084,14 @@ Hooks.once("ready", () => {
 // ── Одноразовая миграция: хваты + профили ББ из канон-текста (стр. 39, 207-221) ─
 // Ручной перезапуск (в т.ч. с перезаписью): game.warhammerDBC.migrateWeaponGrips({force:true})
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
-  const VERSION = 2;
-  if ((game.settings.get("warhammer-dbc", "weaponGripsVersion") || 0) >= VERSION) return;
-  try {
-    await migrateWeaponGrips();
-    await game.settings.set("warhammer-dbc", "weaponGripsVersion", VERSION);
-  } catch (e) { console.error("Warhammer DBC | Авто-миграция хватов:", e); }
+  if (!game.users.activeGM?.isSelf) return;
+  await runMigrationGate({ key: "weaponGripsVersion", label: "Авто-миграция хватов", version: 2, full: () => migrateWeaponGrips() });
 });
 
 // ── Одноразовая чистка: остатки снятой системы Органов Геносемени ─────────────
 // Ручной перезапуск: game.warhammerDBC.migrateRemoveGeneSeed()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
+  if (!game.users.activeGM?.isSelf) return;
   // wdbc-059h + wdbc-gbd3: версии ставятся только при полном успехе; проход
   // по несвязанным токенам — под своим ключом (module/migrations/unlinked-tokens.mjs).
   await runMigrationGate({
@@ -1561,20 +1103,14 @@ Hooks.once("ready", async () => {
 // ── Одноразовая чистка: задвоенные носители Родного мира/Предсказания (wdbc-gbpe) ──
 // Ручной перезапуск: game.warhammerDBC.migrateDuplicateOrigins()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
-  const VERSION = 1;
-  if ((game.settings.get("warhammer-dbc", "duplicateOriginCleanupVersion") || 0) >= VERSION) return;
-  try {
-    const result = await migrateDuplicateOrigins();
-    if (!result?.failed) await game.settings.set("warhammer-dbc", "duplicateOriginCleanupVersion", VERSION);
-    else console.warn("Warhammer DBC | Чистка дублей Происхождения: версия не проставлена из-за частичных ошибок, миграция повторится при следующей загрузке.");
-  } catch (e) { console.error("Warhammer DBC | Чистка дублей Происхождения:", e); }
+  if (!game.users.activeGM?.isSelf) return;
+  await runMigrationGate({ key: "duplicateOriginCleanupVersion", label: "Чистка дублей Происхождения", full: () => migrateDuplicateOrigins() });
 });
 
 // ── Одноразовый перевод: Корпуса кораблей со старых узлов на тип shipHull ─────
 // Ручной перезапуск: game.warhammerDBC.migrateShipHulls()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
+  if (!game.users.activeGM?.isSelf) return;
   // wdbc-059h + wdbc-gbd3: версии ставятся только при полном успехе; проход
   // по несвязанным токенам — под своим ключом (module/migrations/unlinked-tokens.mjs).
   await runMigrationGate({
@@ -1585,7 +1121,7 @@ Hooks.once("ready", async () => {
 
 // Черты техники: дополнить effects встроенных копий из компендиума (wdbc-y33b)
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
+  if (!game.users.activeGM?.isSelf) return;
   // wdbc-059h + wdbc-gbd3: версии ставятся только при полном успехе; проход
   // по несвязанным токенам — под своим ключом (module/migrations/unlinked-tokens.mjs).
   await runMigrationGate({
@@ -1597,7 +1133,7 @@ Hooks.once("ready", async () => {
 // ── Одноразовая инверсия: знак Мод. характеристик (бывший «Урон в характеристику»)
 // Ручной перезапуск: game.warhammerDBC.migrateCharDamageSign()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
+  if (!game.users.activeGM?.isSelf) return;
   // wdbc-059h + wdbc-gbd3: версии ставятся только при полном успехе; проход
   // по несвязанным токенам — под своим ключом (module/migrations/unlinked-tokens.mjs).
   await runMigrationGate({
@@ -1614,7 +1150,7 @@ Hooks.once("ready", async () => {
 // ── Одноразовая довыдача: цены Техночудес вложенным копиям старых актёров ─────
 // Ручной перезапуск: game.warhammerDBC.migrateTechPowerCosts()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
+  if (!game.users.activeGM?.isSelf) return;
   // wdbc-059h + wdbc-gbd3: версии ставятся только при полном успехе; проход
   // по несвязанным токенам — под своим ключом (module/migrations/unlinked-tokens.mjs).
   await runMigrationGate({
@@ -1626,7 +1162,7 @@ Hooks.once("ready", async () => {
 // ── Одноразовая простановка: «надето» носимому снаряжению (wdbc-9h7g) ────────
 // Ручной перезапуск («надеть всё носимое заново»): game.warhammerDBC.migrateGearEquipped()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
+  if (!game.users.activeGM?.isSelf) return;
   // wdbc-059h + wdbc-gbd3: версии ставятся только при полном успехе; проход
   // по несвязанным токенам — под своим ключом (module/migrations/unlinked-tokens.mjs).
   await runMigrationGate({
@@ -1641,7 +1177,7 @@ Hooks.once("ready", async () => {
 // ── Одноразовая простановка: вросшее оружие Дара «Рука-Пушка» (wdbc-vkt) ─────
 // Ручной перезапуск: game.warhammerDBC.migrateGunArmSource()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
+  if (!game.users.activeGM?.isSelf) return;
   // wdbc-059h + wdbc-gbd3: версии ставятся только при полном успехе; проход
   // по несвязанным токенам — под своим ключом (module/migrations/unlinked-tokens.mjs).
   await runMigrationGate({
@@ -1653,7 +1189,7 @@ Hooks.once("ready", async () => {
 // ── Одноразовая правка: Размер Геносемени легиона у уже созданных Черт (wdbc-nesq) ──
 // Ручной перезапуск: game.warhammerDBC.migrateLegionGeneSeedSize()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
+  if (!game.users.activeGM?.isSelf) return;
   // wdbc-059h + wdbc-gbd3: версии ставятся только при полном успехе; проход
   // по несвязанным токенам — под своим ключом (module/migrations/unlinked-tokens.mjs).
   await runMigrationGate({
@@ -1666,17 +1202,8 @@ Hooks.once("ready", async () => {
 // уже применённых копий — снятая альтернатива «Т» и знак Int/Fel (wdbc-7ba) ──
 // Ручной перезапуск: game.warhammerDBC.migrateBornForWarDivination()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
-  const VERSION = 1;
-  if ((game.settings.get("warhammer-dbc", "bornForWarFixVersion") || 0) >= VERSION) return;
-  try {
-    const result = await migrateBornForWarDivination();
-    // wdbc-059h: версия штампуется, только когда ВСЕ акторы/токены прошли без
-    // ошибок — иначе недомигрированные молча остались бы такими навсегда:
-    // повторный запуск больше не подхватил бы их, гейт по версии уже пройден.
-    if (!result?.failed) await game.settings.set("warhammer-dbc", "bornForWarFixVersion", VERSION);
-    else console.warn("Warhammer DBC | «Ты рождён для войны»: версия не проставлена из-за частичных ошибок, миграция повторится при следующей загрузке.");
-  } catch (e) { console.error("Warhammer DBC | «Ты рождён для войны»:", e); }
+  if (!game.users.activeGM?.isSelf) return;
+  await runMigrationGate({ key: "bornForWarFixVersion", label: "«Ты рождён для войны»", full: () => migrateBornForWarDivination() });
 });
 
 // ── «Ты рождён для войны», второй проход (wdbc-o28t): кто выбирал снятую «Т» —
@@ -1684,7 +1211,7 @@ Hooks.once("ready", async () => {
 // есть: список пустеет сам по мере выбора, вопрос не теряется. Ничего не
 // меняет без клика. ──
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
+  if (!game.users.activeGM?.isSelf) return;
   try { await announceBornForWarRepicks(); }
   catch (e) { console.error("Warhammer DBC | «Ты рождён для войны», переспрос:", e); }
 });
@@ -1694,14 +1221,8 @@ Hooks.once("ready", async () => {
 // надбавкой и даёт 24 AP вместо книжных 12 ──
 // Ручной перезапуск: game.warhammerDBC.migrateWarpforgedPlate()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
-  const VERSION = 1;
-  if ((game.settings.get("warhammer-dbc", "warpforgedPlateFixVersion") || 0) >= VERSION) return;
-  try {
-    const result = await migrateWarpforgedPlate();
-    if (!result?.failed) await game.settings.set("warhammer-dbc", "warpforgedPlateFixVersion", VERSION);
-    else console.warn("Warhammer DBC | «Закалённые Варпом Латы»: версия не проставлена из-за частичных ошибок, миграция повторится при следующей загрузке.");
-  } catch (e) { console.error("Warhammer DBC | «Закалённые Варпом Латы»:", e); }
+  if (!game.users.activeGM?.isSelf) return;
+  await runMigrationGate({ key: "warpforgedPlateFixVersion", label: "«Закалённые Варпом Латы»", full: () => migrateWarpforgedPlate() });
 });
 
 // ── Одноразовая правка: Рейтинг у уже выданных копий Черты «Проворный» —
@@ -1709,16 +1230,8 @@ Hooks.once("ready", async () => {
 // пришли без него и давали молчаливый −0 (wdbc-b079) ──
 // Ручной перезапуск: game.warhammerDBC.migrateNimbleRating()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
-  const VERSION = 1;
-  if ((game.settings.get("warhammer-dbc", "nimbleRatingVersion") || 0) >= VERSION) return;
-  try {
-    const result = await migrateNimbleRating();
-    // wdbc-059h: версия штампуется только при полном успехе — иначе
-    // недомигрированные акторы остались бы с −0 навсегда.
-    if (!result?.failed) await game.settings.set("warhammer-dbc", "nimbleRatingVersion", VERSION);
-    else console.warn("Warhammer DBC | «Проворный»: версия не проставлена из-за частичных ошибок, миграция повторится при следующей загрузке.");
-  } catch (e) { console.error("Warhammer DBC | «Проворный»:", e); }
+  if (!game.users.activeGM?.isSelf) return;
+  await runMigrationGate({ key: "nimbleRatingVersion", label: "«Проворный»", full: () => migrateNimbleRating() });
 });
 
 // ── Одноразовая правка: угол обзора 210° у акторов и токенов, созданных до
@@ -1726,14 +1239,8 @@ Hooks.once("ready", async () => {
 // (wdbc-bjy1.6) ──
 // Ручной перезапуск: game.warhammerDBC.migrateSightAngle()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
-  const VERSION = 1;
-  if ((game.settings.get("warhammer-dbc", "sightAngleVersion") || 0) >= VERSION) return;
-  try {
-    const result = await migrateSightAngle();
-    if (!result?.failed) await game.settings.set("warhammer-dbc", "sightAngleVersion", VERSION);
-    else console.warn("Warhammer DBC | Угол обзора: версия не проставлена из-за частичных ошибок, миграция повторится при следующей загрузке.");
-  } catch (e) { console.error("Warhammer DBC | Угол обзора:", e); }
+  if (!game.users.activeGM?.isSelf) return;
+  await runMigrationGate({ key: "sightAngleVersion", label: "Угол обзора", full: () => migrateSightAngle() });
 });
 
 // ── Одноразовая правка: свойства брони, пути отравления и снимаемые
@@ -1741,35 +1248,23 @@ Hooks.once("ready", async () => {
 // берутся из компендиума-источника (wdbc-x1nz.2.81) ──
 // Ручной перезапуск: game.warhammerDBC.migrateStringListRestore()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
-  const VERSION = 1;
-  if ((game.settings.get("warhammer-dbc", "stringListRestoreVersion") || 0) >= VERSION) return;
-  try {
-    const result = await migrateStringListRestore();
-    if (!result?.failed) await game.settings.set("warhammer-dbc", "stringListRestoreVersion", VERSION);
-    else console.warn("Warhammer DBC | Свойства брони: версия не проставлена из-за частичных ошибок, миграция повторится при следующей загрузке.");
-  } catch (e) { console.error("Warhammer DBC | Свойства брони:", e); }
+  if (!game.users.activeGM?.isSelf) return;
+  await runMigrationGate({ key: "stringListRestoreVersion", label: "Свойства брони", full: () => migrateStringListRestore() });
 });
 
 // ── Одноразовая запись: потеря конечностей по сторонам у уже покалеченных
 // (module/migrations/limb-loss-sides.mjs) ──
 // Ручной перезапуск: game.warhammerDBC.migrateLimbLossSides()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
-  const VERSION = 1;
-  if ((game.settings.get("warhammer-dbc", "limbLossSidesVersion") || 0) >= VERSION) return;
-  try {
-    const result = await migrateLimbLossSides();
-    if (!result?.failed) await game.settings.set("warhammer-dbc", "limbLossSidesVersion", VERSION);
-    else console.warn("Warhammer DBC | Потеря конечностей: версия не проставлена из-за частичных ошибок, миграция повторится при следующей загрузке.");
-  } catch (e) { console.error("Warhammer DBC | Потеря конечностей:", e); }
+  if (!game.users.activeGM?.isSelf) return;
+  await runMigrationGate({ key: "limbLossSidesVersion", label: "Потеря конечностей", full: () => migrateLimbLossSides() });
 });
 
 // ── Одноразовая простановка: рейтинг Рад (X) у радиевого оружия, выданного до
 // правки пака — без него кнопка Рад не бьёт в T (rad-x-956a) ──
 // Ручной перезапуск: game.warhammerDBC.migrateRadRating()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
+  if (!game.users.activeGM?.isSelf) return;
   // Идемпотентна (проставляет только пустой рейтинг), так что и проход по
   // несвязанным токенам повторять безопасно.
   await runMigrationGate({
@@ -1782,7 +1277,7 @@ Hooks.once("ready", async () => {
 // Черты Машина на акторах (снимки до правки пака, Бестиарий) — иммунитеты тела
 // по книге (core стр. 108). Ручной перезапуск: game.warhammerDBC.migrateMachineImmunities()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
+  if (!game.users.activeGM?.isSelf) return;
   await runMigrationGate({
     key: "machineImmunitiesVersion", tokensKey: "machineImmunitiesTokensVersion", version: 1, tokensVersion: 1,
     label: "Иммунитеты тела Черты Машина",
@@ -1795,7 +1290,7 @@ Hooks.once("ready", async () => {
 // daemonic-force-sanctified-warp-weapon) ──
 // Ручной перезапуск: game.warhammerDBC.migrateDaemonicRadiation()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
+  if (!game.users.activeGM?.isSelf) return;
   // Идемпотентна (дописывает группу только при отсутствии иммунитета), проход
   // по несвязанным токенам повторять безопасно.
   await runMigrationGate({
@@ -1814,14 +1309,8 @@ Hooks.once("ready", async () => {
 // успехе, как у соседних миграций.
 // Ручной перезапуск: game.warhammerDBC.migrateAdvancePricing()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
-  const VERSION = 1;
-  if ((game.settings.get("warhammer-dbc", "advancePricingBaselineVersion") || 0) >= VERSION) return;
-  try {
-    const result = await migrateAdvancePricing();
-    if (!result?.failed) await game.settings.set("warhammer-dbc", "advancePricingBaselineVersion", VERSION);
-    else console.warn("Warhammer DBC | Цены Продвижения: версия не проставлена из-за частичных ошибок, миграция повторится при следующей загрузке.");
-  } catch (e) { console.error("Warhammer DBC | Цены Продвижения:", e); }
+  if (!game.users.activeGM?.isSelf) return;
+  await runMigrationGate({ key: "advancePricingBaselineVersion", label: "Цены Продвижения", full: () => migrateAdvancePricing() });
 });
 
 // ── Одноразовая простановка: метка встроенного ретинального дисплея у брони,
@@ -1829,7 +1318,7 @@ Hooks.once("ready", async () => {
 // Омни-Прицел «бесполезны» (task-9b5f) ──
 // Ручной перезапуск: game.warhammerDBC.migrateRetinalDisplayMark()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
+  if (!game.users.activeGM?.isSelf) return;
   // Идемпотентна (метку, которая уже есть, не дописывает), проход по
   // несвязанным токенам повторять безопасно. Версия 2 (task-1a59): метку
   // получила ещё силовая броня смертных (4 записи) — в мирах, где версия 1
@@ -1854,7 +1343,7 @@ Hooks.once("ready", async () => {
 // «ready», и перенос успевал снять снимок настроек во флаг актора со старой,
 // ещё не долитой копии (доливка сперва долго грузит паки).
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
+  if (!game.users.activeGM?.isSelf) return;
   // Идемпотентна (заполняет только пустые поля и исправляет только прежние
   // неверные числа), проход по несвязанным токенам повторять безопасно.
   await runMigrationGate({
@@ -1875,7 +1364,7 @@ Hooks.once("ready", async () => {
 // выключенными; без прохода текущие больные потеряли бы эффект (wdbc-dbveg) ──
 // Ручной перезапуск: game.warhammerDBC.migrateDiseaseActive()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
+  if (!game.users.activeGM?.isSelf) return;
   // Повтор безопасен: включённая копия несёт метку diseaseActiveMigrated и больше
   // не трогается, даже если ГМ её потом выключил (migrations/disease-active.mjs).
   await runMigrationGate({
@@ -1890,7 +1379,7 @@ Hooks.once("ready", async () => {
 // пропала бы (task-3ab7) ──
 // Ручной перезапуск: game.warhammerDBC.migrateDiseaseActiveAll()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
+  if (!game.users.activeGM?.isSelf) return;
   // Отдельный ключ версии: проход disease-active уже выпущен, его VERSION не
   // поднимается. Копия с меткой diseaseActiveMigrated не трогается — повтор
   // безопасен (migrations/disease-active-all.mjs).
@@ -2006,7 +1495,7 @@ Hooks.once("ready", async () => {
 // Реакция теперь отдельный пул «странных» атак (Sahara 3-8dc5) ──
 // Ручной перезапуск: game.warhammerDBC.migrateStrangeTechniqueEffect()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
+  if (!game.users.activeGM?.isSelf) return;
   // Идемпотентна: нечего снимать — нет записей (migrations/strange-technique-effect.mjs).
   await runMigrationGate({
     key: "strangeTechniqueEffectVersion", tokensKey: "strangeTechniqueEffectTokensVersion", label: "Странная Техника (общая Реакция)",
@@ -2017,7 +1506,7 @@ Hooks.once("ready", async () => {
 // ── Одноразовая доливка: биоимпланты, выданные до появления Доступности ──────
 // Ручной перезапуск: game.warhammerDBC.migrateImplantAvailability()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
+  if (!game.users.activeGM?.isSelf) return;
   // wdbc-059h + wdbc-gbd3: версии ставятся только при полном успехе; проход
   // по несвязанным токенам — под своим ключом (module/migrations/unlinked-tokens.mjs).
   await runMigrationGate({
@@ -2029,19 +1518,14 @@ Hooks.once("ready", async () => {
 // ── Одноразовая довыдача: Стремления, выбранные до автоматизации бонусов ──────
 // Ручной перезапуск: game.warhammerDBC.backfillAspirationGrants()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
-  const VERSION = 1;
-  if ((game.settings.get("warhammer-dbc", "aspirationGrantsVersion") || 0) >= VERSION) return;
-  try {
-    await backfillAspirationGrants();
-    await game.settings.set("warhammer-dbc", "aspirationGrantsVersion", VERSION);
-  } catch (e) { console.error("Warhammer DBC | Довыдача Стремлений:", e); }
+  if (!game.users.activeGM?.isSelf) return;
+  await runMigrationGate({ key: "aspirationGrantsVersion", label: "Довыдача Стремлений", full: () => backfillAspirationGrants() });
 });
 
 // ── Одноразовый бутстрап: опора для «Обновить мир» у существующих предметов ───
 // Ручной перезапуск: game.warhammerDBC.stampContentSyncBaseline()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
+  if (!game.users.activeGM?.isSelf) return;
   // wdbc-059h + wdbc-gbd3: версии ставятся только при полном успехе; проход
   // по несвязанным токенам — под своим ключом (module/migrations/unlinked-tokens.mjs).
   await runMigrationGate({
@@ -2053,13 +1537,8 @@ Hooks.once("ready", async () => {
 // ── Одноразовая довыдача: aptSource Миньонам Хаоса, купленным до фикса цены ───
 // Ручной перезапуск: game.warhammerDBC.backfillMinionAptSource()
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
-  const VERSION = 1;
-  if ((game.settings.get("warhammer-dbc", "minionAptSourceVersion") || 0) >= VERSION) return;
-  try {
-    await backfillMinionAptSource();
-    await game.settings.set("warhammer-dbc", "minionAptSourceVersion", VERSION);
-  } catch (e) { console.error("Warhammer DBC | Довыдача aptSource Миньонам:", e); }
+  if (!game.users.activeGM?.isSelf) return;
+  await runMigrationGate({ key: "minionAptSourceVersion", label: "Довыдача aptSource Миньонам", full: () => backfillMinionAptSource() });
 });
 
 // ── Шрифт интерфейса (мир + личный оверрайд, wdbc-9m83) ────────────────────
@@ -2182,7 +1661,7 @@ Hooks.on("updateUser", async (user, changes) => {
 // packFolders из манифеста не переприменяется к уже созданному миру, поэтому
 // раскладываем программно один раз (по версии-флагу; ручную перестановку не трогаем).
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
+  if (!game.users.activeGM?.isSelf) return;
   const VERSION = 6;
   if ((game.settings.get("warhammer-dbc", "packFoldersVersion") || 0) >= VERSION) return;
   const STRUCT = [
@@ -2838,7 +2317,7 @@ Hooks.on("applyActiveEffect", (targetDoc, change) => {
 // соседние ready-хуки не дожидается — в разных хуках она читала бы замок
 // посреди чужой правки и закрывала паки, которые ГМ просил открыть.
 Hooks.once("ready", async () => {
-  if (!game.user.isGM) return;
+  if (!game.users.activeGM?.isSelf) return;
   await setSystemPackLocks(!_libsUnlocked());
   // Пустой компендиум системы = база под него не собрана. Молча это выглядит
   // как «контент забыли», поэтому ГМу говорится сразу и с командой починки.

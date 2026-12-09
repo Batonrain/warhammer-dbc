@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Бьющееся человеческое сердце с тремя заключёнными Низшими Демонами/Малыми Зверями.",
-    "notes": "Не смоделировано целиком: призыв демона через гранаты-плоды — новая механика, не тест.",
+    "notes": "Считает игра (combat/neverborn-cage.mjs): кнопка «Метнуть плод» (надетая Клеть, полудействие) — демон плода встаёт на сцену враждебным, изгоняется через 1d5+3 Хода; имя демона спрашивается при первом броске и запоминается за плодом. Кнопка «Ритуал отращивания» — плод отрастает, урон в W по Качеству; при 8+ карточка предупреждает об Атаке Одержимостью. За столом: сам бросок как граната и куда встаёт токен демона.",
     "quantity": 1,
     "weight": 2,
     "availability": 4,
@@ -38,7 +38,36 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "neverbornCage01",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "cageThrow000001",
+              "kind": "script",
+              "label": "Клеть: сорвать и метнуть плод (полудействие)",
+              "code": "return await throwCageFruit(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
+            },
+            {
+              "id": "cageRegrow00001",
+              "kind": "script",
+              "label": "Клеть: ритуал отращивания плода (5 минут, урон в W)",
+              "code": "return await regrowCageFruit(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

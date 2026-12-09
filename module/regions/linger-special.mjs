@@ -24,7 +24,8 @@
 export const LINGER_ENDLESS = "?";
 
 /** Режимы особых зон: пусто — обычная зона «Остаётся». */
-export const LINGER_MODES = Object.freeze({ vortex: "vortex", nanite: "nanite" });
+// gas — облако газа без урона (Газовая Бомба, стр. 188): попадание зоны — кнопки Toxic & Co. по вошедшему.
+export const LINGER_MODES = Object.freeze({ vortex: "vortex", nanite: "nanite", gas: "gas" });
 
 /** Радиус, на котором наниты делятся, и радиус каждой из половин (стр. 188). */
 export const NANITE_SPLIT_AT = 5;

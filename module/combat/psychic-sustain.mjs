@@ -139,8 +139,6 @@ export function overstretchedTriggered(actor) {
   return (Number(raw) || 0) < 0 && sustainedPowers(actor).length > 0;
 }
 
-export const TWINS_KEY = "runicWeave.twins";
-
 /**
  * Встало ли в этой правке Оглушение (Ступор — нет). Вязь «Близнецы» (стр. 433,
  * 9-core): «Оглушается только на один Раунд — не развеивает силы Медитации» —

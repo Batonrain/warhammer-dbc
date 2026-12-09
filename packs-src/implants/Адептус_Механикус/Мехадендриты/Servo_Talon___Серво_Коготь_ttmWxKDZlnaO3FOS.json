@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/implant.svg",
   "system": {
     "description": "R:4. Оружие.",
-    "notes": "Встроенное оружие (Rng 1–5, 2d10+18 E, Pen 10, Imprecise, Power Field) выдано встроенной атакой (kind:integralAttack, оружие «Servo-Talon»). Два порта Кибер-Мантии считает rules/mechadendrites.mjs; защита от вражеского силового оружия — за столом.",
+    "notes": "Считает игра: встроенное оружие (Rng 1–5, 2d10+18 E, Pen 10, Imprecise, Power Field) — встроенной атакой (оружие «Servo-Talon»); два порта Кибер-Мантии (rules/mechadendrites.mjs); Power Field когтя: при парировании вражеским силовым оружием коготь не ломается (combat/defense.mjs).",
     "category": "mechadendrite",
     "quality": "common",
     "effect": "S 75 (Unn 7), Дл. 1.5м, Rng 1-5. Удар 2d10+18 E, Pen 10, Imprecise, Power Field, Bl −2. Боевая версия Серво-Руки с генератором силового поля (защита от вражеского силового оружия). Занимает 2 порта Кибер-Мантии.",

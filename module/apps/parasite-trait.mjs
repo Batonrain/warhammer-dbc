@@ -19,8 +19,10 @@ import { hasRuleFlag } from "../rules/flags.mjs";
 import { conditionApplyFields, conditionRemoveFields } from "../sheets/tabs/conditions.mjs";
 import {
   PARASITE_TRAIT_CAPABILITY, PARASITIC_CONTACT_SOURCE_FLAG, POSSESSED_BY_PARASITE_FLAG,
-  TORN_OFF_DAMAGE_FORMULA, parasiticContactSourceUuid
+  TORN_OFF_DAMAGE_FORMULA, parasiticContactSourceUuid, parasiteHostsOf
 } from "../rules/parasite-trait.mjs";
+import { writeToTarget } from "../combat/gm-relay.mjs";
+import { spendActionPoints, apCostForActionType } from "../combat/action-economy.mjs";
 import { MAGGOT_PARASITE_CAPABILITY } from "../rules/maggot-parasite.mjs";
 import { captureNewHost } from "./maggot-parasite.mjs";
 import { establishControl, releaseControl } from "../rules/actor-control.mjs";
@@ -38,13 +40,27 @@ async function _card(actor, title, bodyHtml, { rolls = [] } = {}) {
   }, game.settings.get("core", "rollMode")));
 }
 
-/** Кнопка на предмете-Трейте «Parasite» — пусто у остальных предметов. */
+/** Кнопки на предмете-Трейте «Parasite» — пусто у остальных предметов. «Покинуть хоста» — пока он есть. */
 export function beginParasiticContactButtonHtml(item, actor) {
   if (!itemHasKey(item, PARASITE_TRAIT_CAPABILITY) || !actor) return "";
+  const leave = parasiteHostsOf(actor).length ? `
+    <button type="button" class="parasite-leave-host-btn" data-actor-uuid="${esc(actor.uuid)}">
+      ${rollIcon("run","#8a9a4e")}Покинуть хоста (Полное действие)</button>` : "";
   return `<div class="hand-of-death-panel">
     <button type="button" class="parasite-begin-contact-btn" data-actor-uuid="${esc(actor.uuid)}">
-      ${rollIcon("spark","#8a9a4e")}Начать заражение (цель — game.user.targets)</button>
+      ${rollIcon("spark","#8a9a4e")}Начать заражение (цель — game.user.targets)</button>${leave}
   </div>`;
+}
+
+/**
+ * «Паразит может покинуть Хост добровольно, за полное действие» (core стр. 109). Хост
+ * обычно чужой — снятие слияния идёт через ГМа (combat/gm-relay.mjs, op «parasiteLeave»).
+ */
+export async function leaveParasiticHost(parasiteActor) {
+  const host = parasiteHostsOf(parasiteActor)[0];
+  if (!host) return ui.notifications?.warn("Паразит сейчас не управляет хостом.");
+  if (!await spendActionPoints(parasiteActor, apCostForActionType("Полное действие"), { physical: true })) return;
+  await writeToTarget(host, { kind: "parasiteLeave" }, parasiteActor);
 }
 
 /**

@@ -111,7 +111,7 @@ describe("Огонь Души: прибавка живёт в ChatMessage (wdbc-
     try {
       await boostHit(psyker(), applyBtn, btn, 3);
     } finally { Object.assign(game, prev); }
-    expect(emitted).toContainEqual({ action: "messageDamageBoost", messageId: "m1", userId: "u1",
+    expect(emitted).toContainEqual({ action: "messageDamageBoost", messageId: "m1",
       data: { "flags.warhammer-dbc.damageBoosts.1.damage": 23,
         "flags.warhammer-dbc.damageBoosts.1.ignoreSubtypeImmunity": true } });
   });

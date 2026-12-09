@@ -20,7 +20,6 @@ import { findGroupEntry } from "../constants/skill-specializations.mjs";
 import { FEATURES, isFeatureEnabled } from "../constants/features.mjs";
 import { CHARACTERISTICS } from "../constants/characteristics.mjs";
 import { SKILLS_DEF, GROUP_SKILLS_DEF } from "../constants/skills.mjs";
-import { degreesOfSuccess } from "../constants/craft.mjs";
 import { _degWord, esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { whenEditable, onTab, filePicker } from "./v2-helpers.mjs";
@@ -28,6 +27,7 @@ import { activateFactionFieldListeners } from "../apps/actor-factions.mjs";
 import { WarhammerStructuralSheet } from "./structural-sheet.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 // ── Действия листа ───────────────────────────────────────────────────────────
 // ApplicationV2 зовёт обработчик [data-action] с this = лист и элементом-
@@ -144,7 +144,7 @@ export class WarhammerFormationSheet extends WarhammerStructuralSheet {
   };
 
   static PARTS = {
-    body: { template: "systems/warhammer-dbc/templates/actor/formation-sheet.hbs", root: true }
+    body: { template: "systems/warhammer-dbc/templates/actor/formation-sheet.hbs", root: true, scrollable: [".sheet-body"] }
   };
 
   static TABS = {
@@ -619,8 +619,7 @@ export class WarhammerFormationSheet extends WarhammerStructuralSheet {
     // ruleMods нужен только за подписями (Черты, Усталость) для карточки.
     const ruleMods = this._formationTestMods(o?.test);
     const roll = await new Roll("1d100").evaluate();
-    const rv = roll.total, ok = rv <= threshold;
-    const deg = Math.abs(degreesOfSuccess(rv, threshold));
+    const rv = roll.total, { success: ok, deg } = testOutcome(rv, threshold);
 
     const update = { "system.order.key": key };
     const extra  = [];
@@ -963,8 +962,7 @@ export class WarhammerFormationSheet extends WarhammerStructuralSheet {
           const target = base + mod + rally;
 
           const roll = await new Roll("1d100").evaluate();
-          const rv = roll.total, ok = rv <= target;
-          const deg = Math.abs(degreesOfSuccess(rv, target));
+          const rv = roll.total, { success: ok, deg } = testOutcome(rv, target);
           if (!ok) await this.actor.update({ "system.status.fled": true });
 
           await postTestCard(this.actor, {
@@ -1091,8 +1089,7 @@ export class WarhammerFormationSheet extends WarhammerStructuralSheet {
     // ruleMods здесь нужен только за подписями (Черты, Усталость) в карточке.
     const ruleMods = this._formationTestMods(e?.test);
     const roll = await new Roll("1d100").evaluate();
-    const rv = roll.total, ok = rv <= threshold;
-    const deg = Math.abs(degreesOfSuccess(rv, threshold));
+    const rv = roll.total, { success: ok, deg } = testOutcome(rv, threshold);
 
     const rolls = [roll];
     const update = {};

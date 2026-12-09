@@ -12,7 +12,7 @@ import { testOutcome } from "../rules/roll-outcome.mjs";
 import { resolveOpposed } from "../rules/test-kind.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
-import { itemHasName } from "../rules/predicates.mjs";
+import { itemHasName, sizeOf } from "../rules/predicates.mjs";
 import { bodyWeightOrEstimate } from "../rules/improvised-weapon.mjs";
 import { conditionApplyFields, conditionRemoveFields } from "../sheets/tabs/conditions.mjs";
 import { rollConditionCharTest } from "./condition-ticks.mjs";
@@ -390,7 +390,7 @@ export async function resolvePsyTailButton(ds, message = null) {
 
 /** Лучший из S и Athletics против пики: { thr, label, roll, ok }. */
 export async function impaleRoll(actor, pr) {
-  const mod = impaleMod(pr, actor.system?.size);
+  const mod = impaleMod(pr, sizeOf(actor));
   const s = num(actor.system?.characteristics?.s?.total), ath = num(actor.system?.skills?.athletics?.total);
   const skill = ath > s;
   const mods = collectTestMods(actor, skill ? { kind: "skill", key: "athletics", char: "s" } : { kind: "skill", char: "s" });

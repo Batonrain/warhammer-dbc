@@ -1,4 +1,5 @@
 import { crownOfSensationOnWounds } from "./combat/crown-of-sensation.mjs";
+import { sizeOf } from "./rules/predicates.mjs";
 import { swappedDamage } from "./rules/die-swap.mjs";
 import { SALTS_FLAG, saltsWardedCorruption, saltsWardEnds } from "./rules/cleansing-salts.mjs";
 import { NO_HEAL_FLAG, ASPHYX_FLAG, markActive, roundsMark, blockWoundRecovery, isAsphyxAmmoName, asphyxPiercesImmunity } from "./rules/ammo-hit.mjs";
@@ -149,6 +150,7 @@ import { blastCircleShape, sprayConeShape, placeAttackTemplate, targetTokens, px
 import { takeTimedExplosionPoint, injectPitatiButtons } from "./combat/pitati.mjs";
 import { bindSecutorPinButtons } from "./combat/gladiator.mjs";
 import { triggerBlastAnimation } from "./integrations/autoanimations.mjs";
+import { gasProtectionBonus } from "./rules/gas.mjs";
 import { placeLingerZone, processShooterTurnStart, clearAllLingerZones, naniteButtonsHtml, naniteButton, applyVortexDoom } from "./regions/linger-zone.mjs";
 import { isEndlessLinger, LINGER_MODES } from "./regions/linger-special.mjs";
 import { mechRollData } from "./rules/mech-formula.mjs";
@@ -312,6 +314,7 @@ import { sparksSwap, igniterFollowUp } from "./rules/gunsmith-talents.mjs";
 import { applyDamageOverrides, recordDamageOverride, DMG_OVERRIDES_FLAG } from "./combat/damage-override.mjs";
 import { applyScatterOverride, SCATTER_FLAG } from "./combat/grenadier.mjs";
 import { ogrynRegenCombatRound } from "./combat/ogryn-regen.mjs";
+import { shriekerCombatRound } from "./combat/sonic-shrieker.mjs";
 import { decayHaywireFields, onDiscordantFieldEntered, onDiscordantFieldLeft } from "./combat/bone-head.mjs";
 import { snareEscapeButtonsHtml, resolveSnareButton } from "./combat/snare.mjs";
 import { loomRerolls } from "./rules/psy-fields.mjs";
@@ -335,6 +338,7 @@ import { jacksToDisconnect } from "./rules/autosense-jacks.mjs";
 // Возвышенная Икона: регистрирует источник правил «exaltedIcon» и решатель дара при загрузке.
 import { nurgleIconTurnStart } from "./combat/exalted-icon.mjs";
 import { hasDarkArts } from "./rules/warlock-talents.mjs";
+import { testOutcome } from "./rules/roll-outcome.mjs";
 
 // Последний обработанный ходящий на Combat.id — экономика действий (см. блок
 // updateCombat ниже) сама отслеживает, чей Ход только что закончился.
@@ -1001,6 +1005,7 @@ export function registerHooks() {
         if (cardOnceUsed(message, CLEAVE_CARD_FLAG)) return ui.notifications.warn("Разрубить с этой карточки уже использовано.");
         game.user.targets.forEach(t => t.setTarget(false, { user: game.user, releaseOthers: false }));
         await attacker.sheet._showAttackDialog?.(weapon, { modifier: CLEAVE_PENALTY, forceBase: "standard", cleave: true,
+          cleaveOrigin: el.dataset.originToken || "",
           payOnRoll: { label: "Разрубить", cardId: message.id, cardKey: CLEAVE_CARD_FLAG } });
       });
     });
@@ -1078,7 +1083,7 @@ export function registerHooks() {
           el.disabled = true;
           await postTestCard(killer, {
             icon: rollIcon("skull", "#c9a24a"),
-            title: `Трофей засчитан — ${killer.name}`,
+            title: `Трофей засчитан — ${esc(killer.name)}`,
             lines: [`<div class="roll-threshold">+${outcome.added} Очков Трофеев (${killer.system?.trophyPoints?.value}/${killer.system?.trophyPoints?.max}).</div>`]
           }, { sound: false });
         } else if (outcome?.reason === "full") ui.notifications.warn("⚠️ Пул Очков Трофеев уже полон (максимум P.b).");
@@ -3264,6 +3269,8 @@ export function registerHooks() {
             haywirePower:    ds.haywirePower ? parseInt(ds.haywirePower) : null,
             haywireDamage2:  ds.haywireDmg2 || "",
             throughShot:     ds.throughShot === "1",
+            // Облако газа (LINGER_MODES.gas): свойства «при пробитии» для кнопок по вошедшему.
+            ...(ds.gasProps ? { gasProps: JSON.parse(ds.gasProps) } : {}),
             // Зона от психосилы — тоже психосила (Пустота Парии, иммунитеты Daemonic).
             ...(ds.psychic === "1" ? { psychicPowerType: ds.psyPowerType || "", psychicIndirect: ds.psyIndirect === "1" } : {})
           };
@@ -3978,6 +3985,19 @@ export function registerHooks() {
         await psyHoodReact(det, { casterName: ds.casterName || "", powerName: ds.powerName || "" });
       });
     });
+    // Вмешательство из шёпота о манифестации соседа (toad-psykers, task-53a7, combat/psy-detect.mjs).
+    html.querySelectorAll(".wh-psy-interfere-btn").forEach(btn => {
+      btn.addEventListener("click", async ev => {
+        ev.preventDefault();
+        const el = ev.currentTarget;
+        const ds = { ...el.dataset };
+        const actor = await fromUuid(ds.actorUuid || "").catch(() => null);
+        if (!actor?.isOwner) return ui.notifications.warn("⚠️ Вмешательство бросает владелец персонажа или ГМ.");
+        el.disabled = true;
+        const { interfereReact } = await import("./combat/psy-detect.mjs");
+        await interfereReact(actor, { casterName: ds.casterName || "", powerName: ds.powerName || "" });
+      });
+    });
     // Люминен Осквернение (пачка Ж): разряд батареи цели — +1 ⚡ жрецу, не выше максимума Катушки.
     html.querySelectorAll(".wh-tech-battery-drain-btn").forEach(btn => {
       btn.addEventListener("click", async ev => {
@@ -4309,12 +4329,19 @@ export function registerHooks() {
         el.disabled = true;
         const choice = el.dataset.choice;
         const roll = await new Roll(el.dataset.dice || "1d5").evaluate();
+        let shown = roll.total, note = "";
         if (choice === "fatigue") {
           // Единый путь смены Усталости (wdbc-x1nz.2.95): setFatigue сам
           // выводит из обморока от Усталости и пишет карточку «приходит в
           // себя» — чистая eaterOfPainBenefitUpdate карточку дать не может.
           const cur = Number(eater.system?.fatigue?.value) || 0;
           await setFatigue(eater, Math.max(0, cur - (Number(roll.total) || 0)));
+        } else if (choice === "wounds") {
+          // Дар Слаанеш — Раны касания Парии не лечит (аудит 20).
+          const { healActor } = await import("./combat/heal-target.mjs");
+          const r = await healActor(eater, roll.total, { supernatural: true });
+          shown = r.applied;
+          if (r.pariahNote) note = `<div class="roll-threshold">${esc(r.pariahNote)}</div>`;
         } else {
           const update = eaterOfPainBenefitUpdate(eater.system, choice, roll.total);
           if (Object.keys(update).length) await eater.update(update);
@@ -4322,7 +4349,7 @@ export function registerHooks() {
         const labels = { fatigue: "Усталость снята", wounds: "Раны исцелены", char: "Характеристики восстановлены" };
         await postTestCard(eater, {
           icon: rollIcon("heart", "#ff6bd6"), title: `Пожиратель Боли — ${esc(eater.name)}`,
-          outcome: `<div class="roll-outcome">${labels[choice] || choice}: <b>${roll.total}</b></div>`
+          outcome: `<div class="roll-outcome">${labels[choice] || choice}: <b>${shown}</b></div>${note}`
         }, { rolls: [roll], sound: false });
       });
     });
@@ -5032,7 +5059,7 @@ export function breachFirstWarning(label, actor, messageId) {
  * без T.b (absorption.body хранит AP + T.b, documents/actor.mjs).
  */
 export function gravTestMod(actor) {
-  const size = Math.max(0, Number(actor?.system?.sizeTotal ?? actor?.system?.size) || 0);
+  const size = Math.max(0, sizeOf(actor));
   const abs = actor?.system?.absorption ?? {};
   const torsoAP = Math.max(0, Number(abs.armorOnly?.body ?? ((Number(abs.body) || 0) - (Number(abs.toughnessBonus) || 0))) || 0);
   return 0 - (20 * size + 3 * torsoAP);
@@ -5117,7 +5144,7 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
   // кнопки, повторно проверять нечего.
   const reqSuccesses = parseInt(ds.wpRequiredSuccesses || "0") || 0;
   if (reqSuccesses > 0 && ds.wpRequiredSuccessesSize === "1") {
-    const size = Math.max(0, Number(actor.system?.size) || 0);
+    const size = Math.max(0, sizeOf(actor));
     const effectiveReq = reqSuccesses * Math.pow(2, size);
     const deg = parseInt(ds.wpDeg || "0") || 0;
     if (deg < effectiveReq) {
@@ -5179,6 +5206,15 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
       rolls: [],
       sound: null
     }, rollMode));
+  }
+
+  // Газ (Газовая Бомба, стр. 188): «автоматически пробивает негерметичную броню» — герметичную не берёт.
+  if (ds.wpGas && !force && actor.system?.sealedFullSuit) {
+    return ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="wh-roll-result"><div class="roll-header">${label} → ${esc(actor.name)}</div>
+        <div class="roll-outcome"><span class="roll-success">Герметичная броня — газ не берёт</span></div></div>`
+    });
   }
 
   // «При пробитии брони» (Rad/Toxic/Сновидение/Погибель; стр. 42,
@@ -5252,7 +5288,7 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
 
   // Grav (05-01): «Цели Размером 4+ иммунны»; тест S−(20×Размер)−(3×AP на торсе);
   // при провале — 1d10+Провалы I(Cr) в случайную ногу (в торс, если цель уже лежит).
-  const gravSize = Math.max(0, Number(actor.system?.sizeTotal ?? actor.system?.size) || 0);
+  const gravSize = Math.max(0, sizeOf(actor));
   if (kind === "grav" && actor.type !== "vehicle" && gravSize >= 4) {
     return ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor }),
@@ -5315,7 +5351,9 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
     }
     const pyroCoverMod = pyroEnemy
       ? pyromaniacCoverPenalty(coverApForToken(actor.getActiveTokens?.()?.[0] ?? null)) : 0;
-    const threshold = charTotal + testMod + gravMod + resistMods.total + pyroCoverMod;
+    // Противогаз/Респиратор/Затычки (rules/gas.mjs): вдыхаемый газ без окна теста — лучший из надетых, сам.
+    const gasGuard = ds.wpGas === "breath" ? gasProtectionBonus(actor) : null;
+    const threshold = charTotal + testMod + gravMod + resistMods.total + pyroCoverMod + (gasGuard?.value ?? 0);
     // Преимущество против яда (Крепкий как Камень, rules/squat-traits.mjs):
     // дважды, берётся лучший — тот же бросок, что у Кубика диалога.
     let { rv, rolls: resistRolls, rerollNote } =
@@ -5329,7 +5367,7 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
     // Отравитель (Талант Медика): тот же переброс успеха, если яд пришёл
     // Избирательным попаданием атакующего с Талантом (data-wp-poisoner).
     if (condition === "poisoned"
-        && mustRerollSuccess(rv <= threshold, hasFleshmetalFlag(actor, ALCHEM_MONSTER) || ds.wpPoisoner === "1")) {
+        && mustRerollSuccess(testOutcome(rv, threshold).success, hasFleshmetalFlag(actor, ALCHEM_MONSTER) || ds.wpPoisoner === "1")) {
       const first = rv;
       const roll = await new Roll("1d100").evaluate();
       allRolls.push(roll);
@@ -5342,15 +5380,14 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
     const igniterTorso = ds.wpIgniter === "torso" && condition === "burning";
     // Веретено в Огне (rules/psy-fields.mjs): то же — успех против свойства Flame перебрасывается.
     const loom = condition === "burning" && loomRerolls(actor);
-    if ((pyromaniac || igniterTorso || loom) && mustRerollSuccess(rv <= threshold, true)) {
+    if ((pyromaniac || igniterTorso || loom) && mustRerollSuccess(testOutcome(rv, threshold).success, true)) {
       const first = rv;
       const roll = await new Roll("1d100").evaluate();
       allRolls.push(roll);
       rv = roll.total;
       alchemNote += `<div class="roll-threshold">🔥 ${pyromaniac ? "Пироман" : igniterTorso ? "Поджигатель" : "Веретено в Огне"}: успех против загорания (${first}) обязательно перебрасывается → <b>${rv}</b></div>`;
     }
-    resisted        = rv <= threshold;
-    deg             = Math.max(1, Math.floor(Math.abs(rv - threshold) / 10) + 1);
+    ({ success: resisted, deg } = testOutcome(rv, threshold));
     // Замена Крови «Алкоголь» (597-r6): облитый спиртом проваливает тест против Загорания сам.
     if (resisted && condition === "burning") {
       const { alcoholSoaked } = await import("./rules/blood-replacement.mjs");
@@ -5376,7 +5413,7 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
         const agThr = (actor.system.characteristics?.ag?.total ?? 0) + testMod + agMods.total;
         const agRoll = await new Roll("1d100").evaluate();
         allRolls.push(agRoll);
-        const agOk = agRoll.total <= agThr;
+        const agOk = testOutcome(agRoll.total, agThr).success;
         alchemNote += `<div class="roll-threshold">🥊 Скользить за Ударами: второй тест через A (<b>${agThr}</b>): <b>${agRoll.total}</b> — ${agOk ? "Успех, Оглушение не прошло" : "тоже провал"}</div>`;
         if (agOk) resisted = true;
       }
@@ -5385,7 +5422,7 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
     // перечисляются в подсказке ячейки Порога, как в боевых карточках.
     resistThreshold = rollStatLine({
       label: testChar.toUpperCase(), base: charTotal,
-      parts: [testMod !== 0 ? `${testMod >= 0 ? "+" : ""}${testMod}` : "", gravMod ? `Грав: Размер и AP торса ${gravMod}` : "", ...resistMods.parts, pyroCoverMod ? `Пироман: в укрытии ${pyroCoverMod}` : ""],
+      parts: [testMod !== 0 ? `${testMod >= 0 ? "+" : ""}${testMod}` : "", gravMod ? `Грав: Размер и AP торса ${gravMod}` : "", ...resistMods.parts, pyroCoverMod ? `Пироман: в укрытии ${pyroCoverMod}` : "", gasGuard ? `${gasGuard.label} +${gasGuard.value}` : ""],
       threshold, rv
     }) + alchemNote;
     resistOutcome = rerollNote + (resisted
@@ -5694,9 +5731,8 @@ export async function _executeSoulBurn(attacker, target, { weaponId = "", heart 
   // Бросок псайкера
   const pRoll = await new Roll("1d100").evaluate(); allRolls.push(pRoll);
   const pRv   = pRoll.total;
-  const pSucc = pRv <= pEff;
-  const pDoS  = pSucc ? Math.floor((pEff - pRv) / 10) + 1 : 0;
-  const pDeg  = Math.floor(Math.abs(pEff - pRv) / 10) + 1;
+  const { success: pSucc, deg: pDeg } = testOutcome(pRv, pEff);
+  const pDoS  = pSucc ? pDeg : 0;
 
   // Встречный бросок цели. Диалога с галочками у Выжигания Души нет, поэтому
   // Неповиновение (Defiance: Преимущество на встречные тесты против выжигания
@@ -5706,9 +5742,8 @@ export async function _executeSoulBurn(attacker, target, { weaponId = "", heart 
   const defianceReroll = psychicResistReroll(target, attacker);
   const { rolls: tRolls, rv: tRv, rerollNote } = await rollD100WithReroll(defianceReroll);
   allRolls.push(...tRolls);
-  const tSucc = tRv <= tEff;
-  const tDoS  = tSucc ? Math.floor((tEff - tRv) / 10) + 1 : 0;
-  const tDeg  = Math.floor(Math.abs(tEff - tRv) / 10) + 1;
+  const { success: tSucc, deg: tDeg } = testOutcome(tRv, tEff);
+  const tDoS  = tSucc ? tDeg : 0;
 
   // Встречный тест (стр. 25): больше Успехов (или меньше Провалов) побеждает с
   // разницей; ничья — по Порогу; Сверхъестественная W — общим resolveOpposed.
@@ -6148,10 +6183,9 @@ function _attachFateContextMenu(message, html) {
         champion, championSpend: champion ? reroll1 : null }) : null;
 
       const rv  = newRoll.total;
-      const hit = threshold !== null ? rv <= threshold : null;
-      const deg = threshold !== null
-        ? Math.floor(Math.abs(rv - threshold) / 10) + 1
-        : null;
+      const tOut = threshold !== null ? testOutcome(rv, threshold) : null;
+      const hit = tOut?.success ?? null;
+      const deg = tOut?.deg ?? null;
 
       const outcomeSpan = (threshold !== null && hit !== null)
         ? (hit
@@ -6480,7 +6514,7 @@ function _attachFateContextMenu(message, html) {
   // накопитель живёт ровно один Раунд боя. Чистит только ГМ: флаги пишет
   // владелец документа, и дублировать запись с каждого клиента незачем.
   Hooks.on("updateCombat", async (combat, changed) => {
-    if (!game.user.isGM || changed?.round === undefined) return;
+    if (!game.users.activeGM?.isSelf || changed?.round === undefined) return;
     for (const combatant of combat.combatants ?? []) {
       const actor = combatant.actor;
       if (actor?.type !== "horde") continue;
@@ -6679,8 +6713,9 @@ function _attachFateContextMenu(message, html) {
   // вокруг BONE-Head. Раунд в этой системе worldTime не двигает (см. ниже),
   // поэтому часы Календаря этих секунд не видят.
   Hooks.on("updateCombat", async (combat, changed) => {
-    if (!game.user.isGM || changed?.round === undefined) return;
+    if (!game.users.activeGM?.isSelf || changed?.round === undefined) return;
     await ogrynRegenCombatRound(combat, changed);
+    await shriekerCombatRound(combat, changed);
     await decayHaywireFields(combat, changed);
     await decayHaywireZones(combat, changed);
   });
@@ -6772,7 +6807,7 @@ function _attachFateContextMenu(message, html) {
   // temp-grant вне боя (истечение по worldTime у актора не в бою) отловит
   // updateWorldTime-хук ниже отдельно.
   Hooks.on("updateCombat", async (combat, changed) => {
-    if (!game.user.isGM) return;
+    if (!game.users.activeGM?.isSelf) return;
     // Контроль чужого токена (wdbc-ux8a): срок в Раундах этого боя.
     if (changed?.round !== undefined || changed?.turn !== undefined) await sweepCombatControl(combat);
     // Смена Хода без смены Раунда: только temp-grant со сроком до Хода (expiresAtTurn — Страх Окончательной
@@ -7051,9 +7086,11 @@ function _attachFateContextMenu(message, html) {
   // экономики действий ниже (тому «чей ход» нужен только для разницы
   // prev/next, здесь достаточно текущего combat.combatant).
   Hooks.on("updateCombat", async (combat, changed) => {
-    if (!game.user.isGM) return;
+    if (!game.users.activeGM?.isSelf) return;
     if (changed?.round === undefined && changed?.turn === undefined) return;
     if (combat.combatant) await processShooterTurnStart(combat.combatant);
+    // «До начала следующего Хода» (Шумовой Редуктор и др., apps/item-activation.mjs).
+    if (combat.combatant) await (await import("./apps/item-activation.mjs")).clearActivationsOnTurnStart(combat);
   });
 
   // Педаль в Пол (combat/pedal-to-metal.mjs): истёкшая метка снимается в начале Хода, чтобы SPD машины пересчитался.
@@ -7068,7 +7105,7 @@ function _attachFateContextMenu(message, html) {
   // триггер, что и у «Остаётся»: усыхание на 1м привязано к началу Хода
   // именно СТРЕЛКА, своя отдельная пара Hooks.on по тому же принципу.
   Hooks.on("updateCombat", async (combat, changed) => {
-    if (!game.user.isGM) return;
+    if (!game.users.activeGM?.isSelf) return;
     if (changed?.round === undefined && changed?.turn === undefined) return;
     if (combat.combatant) await processGravitonShooterTurnStart(combat.combatant);
   });
@@ -7076,7 +7113,7 @@ function _attachFateContextMenu(message, html) {
   // Корона Красной Бронзы (regions/aura-ward.mjs, стр. 241): в начале Хода псайкера,
   // поддерживающего ауру, носители щита внутри бросают его заново.
   Hooks.on("updateCombat", async (combat, changed) => {
-    if (!game.user.isGM) return;
+    if (!game.users.activeGM?.isSelf) return;
     if (changed?.round === undefined && changed?.turn === undefined) return;
     const caster = combat.combatant?.actor;
     const scene = combat.scene ?? canvas?.scene;
@@ -7091,7 +7128,7 @@ function _attachFateContextMenu(message, html) {
   // изначальному кастеру — контроль над Вихрем может переходить другому
   // псайкеру Реакцией.
   Hooks.on("updateCombat", async (combat, changed) => {
-    if (!game.user.isGM) return;
+    if (!game.users.activeGM?.isSelf) return;
     if (changed?.round === undefined && changed?.turn === undefined) return;
     if (combat.combatant) await processVortexTurnStart(combat.combatant);
   });

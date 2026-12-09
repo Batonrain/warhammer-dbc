@@ -23,6 +23,7 @@ import { postTestCard } from "../helpers/test-card.mjs";
 import { statusApplyFields } from "./status-resist.mjs";
 import { runCardOnce } from "./card-once.mjs";
 import { hasTakedown, hasThatsNotAll, LEAP_UP_DENIED_FLAG } from "../rules/takedown.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 /** Ключ отметки на карточке (белый список сокета — card-once.mjs::CARD_ONCE_FLAGS). */
 export const TAKEDOWN_CARD_FLAG = "takedownKnockdown";
@@ -81,8 +82,7 @@ export async function takedownKnockdown(message, attackerUuid, targetUuid) {
         ui.notifications?.warn("⚠️ Цель не ваша, а Мастера нет в игре — сбить с ног некому.");
         return false;
       }
-      game.socket?.emit("system.warhammer-dbc",
-        { action: "takedownKnockdown", userId: game.user.id, attackerUuid, targetUuid });
+      sendToGM("takedownKnockdown", { attackerUuid, targetUuid });
       ui.notifications?.info(`Вырубание: Мастер сбивает с ног ${target.name}.`);
       return true;
     }

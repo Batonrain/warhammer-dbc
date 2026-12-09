@@ -498,6 +498,7 @@ import { dreadUuidForRating, isDreadUuid }    from "../rules/daemonic-dread.mjs"
 import { esc } from "../helpers/utils.mjs";
 import { TRAIT_LIB_PACKS, TALENT_LIB_PACKS } from "../constants/library-packs.mjs";
 import { anySpecCount, talentSpecOptions, withPickedSpecs } from "../rules/talent-spec-choice.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 const FLAG = "warhammer-dbc";
 // Подсказка полям «Значение»/«Рейтинг», принимающим формулу mech-formula.mjs
@@ -784,6 +785,14 @@ const REROLL_SCOPES = [
   // Санктус Чистка (пачка Ж): «+3×I.b на все тесты против ядов и болезней».
   ["poison",      "тесты против яда"],
   ["disease",     "тесты против болезни"],
+  // Импланты 05.12 (справка Аудита za-stolom §7): Жара/Холод окружения
+  // (combat/temperature-hazard.mjs, heatTest/coldTest), тест T Регенерации
+  // (combat/rubric-sorcerer.mjs, ctx.regeneration) и встречный тест «удержать
+  // оружие» против Обезоруживания (combat/opposed-contest.mjs, ctx.disarmResist).
+  ["heat",         "тесты против жары окружения"],
+  ["cold",         "тесты против холода окружения"],
+  ["regeneration", "тест Регенерации"],
+  ["disarmResist", "удержать оружие (против Обезоруживания)"],
   // Манифестация психосилы (wdbc-4bxa) — «power» само по себе уже область
   // («любая психосила»), имя (powerName) необязательно сужает до конкретной.
   ["power",      "манифестация психосилы"]
@@ -1387,6 +1396,10 @@ export function describeMechEntry(entry) {
         ? "½ штрафа (вкл. необученность)"
         : entry.modValueMode === "autoSuccess"
         ? "автоуспех (галочка)"
+        : entry.modValueMode === "autoFail"
+        ? "автопровал (сам)"
+        : entry.modValueMode === "autoFailAsk"
+        ? "автопровал (галочка)"
         : entry.modValueMode === "successMul"
         ? `Успехи ×${Number(entry.value) || 2} (галочка)`
         : entry.modValueMode === "formula"
@@ -1629,7 +1642,7 @@ function isEntryComplete(e) {
       if (e.modScope === "char")  return !!e.rerollChar;
       if (e.modScope === "skill") return !!e.skillKey;
       // power не требует имени — «power» само по себе валидная область (см. item-rules.mjs::scopeTarget).
-      if (e.modValueMode === "halvePenalty" || e.modValueMode === "autoSuccess") return !!e.modScope;
+      if (["halvePenalty", "autoSuccess", "autoFail", "autoFailAsk"].includes(e.modValueMode)) return !!e.modScope;
       if (e.modValueMode === "charBonus" || e.modValueMode === "masterCharBonus") return !!e.modCharBonus;
       if (e.modValueMode === "formula") return !!e.modScope && formulaOk(e.value);
       return !!e.modScope && numOk(e.value);
@@ -3209,6 +3222,35 @@ export async function onItemQualityChanged(item, changed) {
   if (!(item?.parent instanceof Actor) || !hasQualityGatedEntry(item)) return;
   await syncMechanicsEffects(item);
   await syncLiveGrants(item);
+  // Выдача предметом по Качеству (импланты 05.12: Когти-Лезвия Good.Q — оружие
+  // с Tearing, Встроенный Рефрактор — щит своего рейтинга). Только при записи
+  // снаряжения/интегральной атаки С гейтом Качества: у прочих разовая выдача
+  // при смене Качества заново не создаётся (проданное не вернётся).
+  if (hasQualityGatedEquipment(item)) await syncQualityEquipment(item);
+  await syncAuraFlag(item);
+}
+
+// Очередь сверок выдачи по Качеству — как _liveGrantRuns: два хука подряд
+// (стрелка ↓↓ по Качеству Рефрактора) иначе оба создали бы щит — дубль.
+const _qualityEquipRuns = new Map();
+
+/** Сверка выданного снаряжения/встроенных атак после смены Качества, по очереди на предмет. */
+export function syncQualityEquipment(item) {
+  const key = item?.uuid || item?.id;
+  if (!key) return syncGrantedEquipment(item);
+  const run = (_qualityEquipRuns.get(key) ?? Promise.resolve())
+    .catch(() => {})
+    .then(() => syncGrantedEquipment(item));
+  _qualityEquipRuns.set(key, run);
+  run.catch(() => {}).finally(() => { if (_qualityEquipRuns.get(key) === run) _qualityEquipRuns.delete(key); });
+  return run;
+}
+
+/** Есть ли запись «Снаряжение»/«Интегральная атака» с условием «Когда Качество». */
+function hasQualityGatedEquipment(item) {
+  const walk = entries => (entries || []).some(e =>
+    e?.kind === "group" ? walk(e.group?.entries) : ((e?.kind === "equipment" || e?.kind === "integralAttack") && whenQuality(e?.when).length > 0));
+  return getItemMechanics(item).some(g => walk(g.entries));
 }
 
 /**
@@ -4281,6 +4323,8 @@ function buildEntryFieldsHtml(groupId, ent, canEdit) {
     const modeOpts = [["flat", "число"], ["formula", "формула (½Cor и т.п.)"], ["charBonus", "бонус характеристики"],
       ["masterCharBonus", "бонус характеристики ХОЗЯИНА (system.masterUuid)"], ["halvePenalty", "ополовинить штраф (½, вкл. необученность)"],
       ["autoSuccess", "автоуспех теста (галочка в окне броска)"],
+      ["autoFail", "автопровал теста (всегда, сам)"],
+      ["autoFailAsk", "автопровал теста (галочка в окне броска — «в условии»)"],
       ["successMul", "умножить Успехи (галочка в окне броска; число — множитель)"]]
       .map(([v, l]) => `<option value="${v}" ${ent.modValueMode === v ? "selected" : ""}>${esc(l)}</option>`).join("");
     const charSel = (cls, val, extra = []) => `<select class="${cls}" data-group-id="${groupId}" data-entry-id="${ent.id}" ${dis}>${
@@ -4304,7 +4348,7 @@ function buildEntryFieldsHtml(groupId, ent, canEdit) {
       ? charSel("mech-mod-char", ent.modCharBonus, [["pr", "Пси-Рейтинг"], ["cor", "Порча (Cor.b)"]])
         + `<input type="number" class="mech-mod-char-mult" min="0.1" step="0.1" title="множитель бонуса (1 — как есть; 0.5 — «½Cor.b», книга всегда округляет вверх)"
                   value="${esc(ent.modCharBonusMultiplier || 1)}" data-group-id="${groupId}" data-entry-id="${ent.id}" ${dis}/>×`
-      : (ent.modValueMode === "halvePenalty" || ent.modValueMode === "autoSuccess") ? ""
+      : ["halvePenalty", "autoSuccess", "autoFail", "autoFailAsk"].includes(ent.modValueMode) ? ""
       : ent.modValueMode === "formula"
       ? `<input type="text" class="mech-mod-formula" value="${esc(ent.value ?? "")}"
                 placeholder="напр. ceil(cor/2)" title="${esc(MECH_FORMULA_HINT)}"
@@ -5202,6 +5246,29 @@ export function scriptAbilityRow(item, groupId, entryId) {
   };
 }
 
+/** Исполняемая часть записей kind:"script" (с подгруппами) по id: код, запуск при выдаче, триггер. */
+function scriptEntriesOf(groups) {
+  const out = new Map();
+  const walk = entries => {
+    for (const e of entries || []) {
+      if (e?.kind === "script") out.set(String(e.id), JSON.stringify([e.code ?? "", !!e.scriptOnGrant, e.scriptTrigger ?? ""]));
+      else if (e?.kind === "group") walk(e.group?.entries);
+    }
+  };
+  for (const g of groups || []) walk(g?.entries);
+  return out;
+}
+
+/**
+ * Поменялся ли код записей «Код» (добавлен, правлен, удалён). Чужой предмет
+ * правит ГМ по сокету — без этой проверки игрок вписал бы в чужую Черту код,
+ * который исполнится у владельца (scriptOnGrant) или по его кнопке.
+ */
+export function scriptEntriesChanged(before, after) {
+  const a = scriptEntriesOf(before), b = scriptEntriesOf(after);
+  return a.size !== b.size || [...a].some(([id, s]) => b.get(id) !== s);
+}
+
 /**
  * Записать механику предмета. Настраивают её все за столом, а не один Мастер:
  * Черты, Таланты и снаряжение лежат в компендиумах и в мире, и своими для
@@ -5241,11 +5308,13 @@ export async function saveItemMechanics(item, groups) {
       return ui.notifications?.warn(
         "Правка не сохранена: предмет не ваш, а Мастера нет в игре — записать её некому.");
     }
+    if (scriptEntriesChanged(getItemMechanics(item), groups)) {
+      return ui.notifications?.warn("Правка не сохранена: код записей «Код» на чужом предмете меняет только Мастер или владелец.");
+    }
     // Не свой предмет: правку исполнит ГМ по сокету. Подтверждения отсюда не
     // видно, документ обновится приходом его правки — как и раньше; очередь
     // ниже всё равно держит порядок отправки.
-    game.socket?.emit("system.warhammer-dbc",
-      { action: "itemMechanics", uuid: item.uuid, groups, userId: game.user.id });
+    sendToGM("itemMechanics", { uuid: item.uuid, groups });
   };
 
   // Очередь на предмет (wdbc-kntg, см. _mechPending выше): следующее

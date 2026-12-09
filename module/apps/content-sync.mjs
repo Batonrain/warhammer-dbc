@@ -466,7 +466,10 @@ const GRANT_ON_SYNC = new Set([
   "5jsWGZmxWsUJf8WZ",                                                                                 // Эмоциональный Взрыв
   "W90bAwjpOOuU8nPd",                                                                                 // Материальное Крушение
   // Встроенные атаки Клыков, Сердца, Жилета: копии старше записи остались бы без оружия. Пара того же имени на листе — выдачи нет.
-  "ia08fv72FjBT3Z", "bskBlast0000001", "demoVestAtk0001"
+  "ia08fv72FjBT3Z", "bskBlast0000001", "demoVestAtk0001",
+  // Импланты 05.12: Когти-Лезвия и Звуковой Крикун (встроенные атаки), Встроенный Рефрактор (щит) — по Качеству.
+  "i500nFV6Or2LPv", "i501nFV6Or2LPv", "i502nFV6Or2LPv", "i503nFV6Or2LPv", "i500t9ncnfJySL",
+  "i500Tz0o9t0KWZ", "i501Tz0o9t0KWZ", "i502Tz0o9t0KWZ", "i503Tz0o9t0KWZ"
 ]);
 
 /**

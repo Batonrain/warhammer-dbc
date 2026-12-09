@@ -120,6 +120,7 @@ export const TURN_SCOPED_FLAGS = {
   dendriteFocus: "Мехадендриты в бою (книга, «Мехадендриты»; Разобрать 2qtgp): персонаж сосредоточен на дендритах — Multiple Arms (X) по их числу, оружием в этот Ход служат только они (rules/mechadendrites.mjs::DENDRITE_FOCUS_FLAG)",
   ironWhirlwindHalves: "Псалом Железного Вихря (пачка Ж): сколько атак Дендрит-Лезвием/Мехатендрилом за ⚙ было в этот Ход — ½ ⚙ каждая, окр.▲ (rules/iron-whirlwind.mjs)",
   dendriteReactionAttacks: "Мехадендриты в бою (Разобрать 2qtgp): id дендритов, которыми уже атаковали за Реакцию — «не несколько раз одним и тем же» (rules/mechadendrites.mjs::DENDRITE_REACTION_FLAG)",
+  chrysalisStill: "Куколка (Техно-Ассасин): «1 Раунд без движения» — Действия Движения этого Хода закрыты (combat/tech-assassin.mjs::useChrysalis, combat/movement-actions.mjs)",
   pinDownHold: "Прижать (Талант Пугилиста, стр. 62, 3-eddb): штраф цели на физические действия и отмена +20 за Борьбу по прижимающему — до начала СЛЕДУЮЩЕГО Хода прижимающего; заодно метка «раз в Ход» (combat/grapple-talents.mjs, rules/situational.mjs)"
 };
 

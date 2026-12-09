@@ -19,8 +19,13 @@
 //   • Око Мщения (п.7, стр. 81): announceWarpAnomaly — засекают Варп-зрение и Пси-чутьё 3+.
 //   • Шёпоты пишет активный ГМ (ревью 01.12): автор видит все свои шёпоты, и
 //     клиент манифестирующего игрока узнал бы о засаде; игрок шлёт запрос
-//     psyDetect по сокету (warhammer-dbc.mjs), ГМ сверяет владение и рассылает.
+//     psyDetect по сокету (module/socket-handlers.mjs), ГМ сверяет владение и рассылает.
 //     Спрятанные токены ГМа засекающими не считаются.
+//   • Вмешательство (toad-psykers, «Дополнительное действие и Таланты»): псайкеру
+//     в Боевом контакте с манифестирующим — кнопка в шёпоте, засёк он силу или нет;
+//     Реакция, рукопашный тест WS (цель избегает по обычным правилам), попал —
+//     W+тPR×5, Успехи вычесть. Не Бухти! — не-псайкеру, только WS; Битва Умов — без
+//     WS и не Физическое; Контрмера — Пси-капюшон тем же действием (interfereReact).
 //  Не сделано (Разобрать): Warp-Whistle; наличие самого пси-капюшона не
 //  проверяется (как и кнопка листа); вычет Успехов в карточке силы — строкой;
 //  поддерживаемые силы носителя Белого Шума не засекаются — сводка о
@@ -39,9 +44,12 @@ import { testOutcome } from "../rules/roll-outcome.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
 import { esc, _degWord } from "../helpers/utils.mjs";
 import { itemHasName } from "../rules/predicates.mjs";
+import { hasRuleFlag } from "../rules/flags.mjs";
+import { inMeleeContact } from "./rig-steal.mjs";
 import { tokenDistance } from "./facing.mjs";
 import { spendReaction } from "./action-economy.mjs";
 import { darkArtsDetectBonus } from "../rules/warlock-talents.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 const NS = "warhammer-dbc";
 const ICON = "🜏";
@@ -59,7 +67,7 @@ function sceneActors(exclude, scene = globalThis.canvas?.scene) {
 /** Рассылку засечения делает ГМ: у игрока — запрос по сокету. @returns {boolean} ушло ГМу (самому не делать) */
 function relayToGm(payload) {
   if (globalThis.game?.user?.isGM) return false;
-  if (globalThis.game?.users?.activeGM) globalThis.game.socket?.emit("system.warhammer-dbc", { action: "psyDetect", userId: game.user.id, ...payload });
+  if (globalThis.game?.users?.activeGM) sendToGM("psyDetect", payload);
   return true;
 }
 
@@ -132,15 +140,18 @@ export async function announcePsyDetection(caster, power, { whisperX = 0, safe =
   const summary = [];
   for (const det of sceneActors(caster)) {
     const r = detectionFor(det, ev);
-    if (!r) continue;
-    let body;
-    if (r.offerWarpSense) body = `<div class="roll-threshold">${esc(det.name)}: рядом что-то происходит в Варпе (Варп-Чутьё) — можно пройти Пси-чутьё прямо сейчас.</div>${warpSenseButton(det, ev, "Пси-чутьё (Варп-Чутьё)")}`;
+    const interfere = interferenceButton(det, caster, ev);
+    if (!r && !interfere) continue;
+    let body = "";
+    if (!r) body = `<div class="roll-threshold">${esc(det.name)}: ${esc(ev.casterName)} рядом творит психосилу.</div>`;
+    else if (r.offerWarpSense) body = `<div class="roll-threshold">${esc(det.name)}: рядом что-то происходит в Варпе (Варп-Чутьё) — можно пройти Пси-чутьё прямо сейчас.</div>${warpSenseButton(det, ev, "Пси-чутьё (Варп-Чутьё)")}`;
     else if (r.reroll) body = `<div class="roll-threshold">${esc(det.name)}: Варповый Шёпот в Безопасном режиме — успешное Пси-чутьё нужно перебросить.</div>${warpSenseButton(det, ev, "Перебросить Пси-чутьё")}`;
     else {
       body = `<div class="roll-threshold">${esc(det.name)} (${r.how}${r.deg ? `, ${r.deg} ${_degWord(r.deg)}` : ""}): ${esc(psyDetectLine(r.level, { ...ev, disciplineLabel }))}</div>`
         + (r.level !== "blurred" ? psyHoodButton(det, caster, ev) : "");
       summary.push(`${esc(det.name)} (${r.how}${r.deg ? ` ${r.deg}` : ""})`);
     }
+    body += interfere;
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: det }), whisper: ownersOf(det),
       content: `<div class="wh-roll-result"><div class="roll-header">${ICON} Засечение в Варпе</div>${body}</div>` });
   }
@@ -195,11 +206,12 @@ export async function warpSensePsySense(detector, ev) {
  * Кнопка «Пси-капюшон» в шёпоте засёкшего: Реакция; псайкер — W+тPR×5, Runic
  * Interrupt — Tech-Use(I)+0 и 1 ⚙ сверх Реакции. Успехи — вычесть из манифестации.
  */
-export async function psyHoodReact(detector, { casterName = "", powerName = "" } = {}) {
+export async function psyHoodReact(detector, { casterName = "", powerName = "", free = false } = {}) {
   const hood = psyHoodMode(detector);
   if (!hood) return ui.notifications?.warn(`${detector.name}: Пси-капюшон — только псайкеру или при Руническом Прерывании.`);
   if (hood.mode === "tech" && (Number(detector.system?.cognition?.value) || 0) < 1) return ui.notifications?.warn("Руническое Прерывание: для Пси-капюшона нужна 1 ⚙.");
-  if (!await spendReaction(detector, { physical: false })) return ui.notifications?.warn("⚠️ Реакций не осталось.");
+  // free — Контрмера: Пси-капюшон тем же действием, что и Вмешательство.
+  if (!free && !await spendReaction(detector, { physical: false })) return ui.notifications?.warn("⚠️ Реакций не осталось.");
   const pr = Number(detector.system?.psyker?.currentRating ?? detector.system?.psyker?.rating) || 0;
   const tech = hood.mode === "tech";
   const base = tech ? Number(detector.system?.skills?.techUse?.total) || 0 : Number(detector.system?.characteristics?.wp?.total) || 0;
@@ -213,6 +225,68 @@ export async function psyHoodReact(detector, { casterName = "", powerName = "" }
     lines: [tech ? `<div class="roll-threshold" style="font-size:0.85em;">Руническое Прерывание: −1 ⚙.</div>` : ""],
     outcome: outcomeHtml(success, success ? `Вычтите ${deg} ${_degWord(deg)} из Успехов манифестации; не осталось — сила погашена.` : `Провал — сила не ослаблена.`)
   }, { rolls: [roll] });
+}
+
+export const INTERFERE_MUNDANE = "psychic.interference.singleTestVsMundane";
+export const INTERFERE_MIND = "psychic.interference.noPhysicalNoMeleeTest";
+export const INTERFERE_COUNTER = "psychic.interference.plusPsychicHoodSameRound";
+
+/** Как актор может Вмешаться: { psy, mind, counter } или null (не псайкер и без «Не Бухти!»). */
+export function interferenceMode(actor) {
+  const psy = (Number(actor?.system?.psyker?.currentRating ?? actor?.system?.psyker?.rating) || 0) > 0;
+  if (!psy && !hasRuleFlag(actor, INTERFERE_MUNDANE)) return null;
+  return { psy, mind: psy && hasRuleFlag(actor, INTERFERE_MIND), counter: psy && hasRuleFlag(actor, INTERFERE_COUNTER) };
+}
+
+function interferenceButton(actor, caster, ev) {
+  const a = caster?.getActiveTokens?.(false)?.[0], b = actor?.getActiveTokens?.(false)?.[0];
+  if (!inMeleeContact(a, b)) return "";   // сначала дешёвое: правила актора собираются только у соседей
+  const mode = interferenceMode(actor);
+  if (!mode) return "";
+  const how = mode.mind ? "W+тPR×5" : mode.psy ? "WS, затем W+тPR×5" : "WS";
+  return `<button class="wh-psy-interfere-btn" type="button" data-actor-uuid="${esc(actor.uuid)}" data-caster-name="${esc(ev.casterName)}"
+    data-power-name="${esc(ev.powerName)}">✋ Вмешательство (Реакция, ${how}${mode.counter ? ", + Пси-капюшон" : ""})</button>`;
+}
+
+async function rollTest(actor, char, extra = 0) {
+  const base = Number(actor.system?.characteristics?.[char]?.total) || 0;
+  const mods = collectTestMods(actor, { kind: "characteristic", char });
+  const threshold = base + extra + mods.total;
+  const roll = await new Roll("1d100").evaluate();
+  return { roll, base, mods, threshold, ...testOutcome(roll.total, threshold) };
+}
+
+/**
+ * Кнопка «Вмешательство»: Реакция; рукопашный тест WS (кроме Битвы Умов), попадание —
+ * W+тPR×5 (не-псайкер с «Не Бухти!» берёт Успехи WS). Успехи — вычесть из психотеста.
+ * Контрмера: тем же действием Пси-капюшон, его Успехи вычитаются тоже.
+ */
+export async function interfereReact(actor, { casterName = "", powerName = "" } = {}) {
+  const mode = interferenceMode(actor);
+  if (!mode) return ui.notifications?.warn(`${actor.name}: Вмешательство — только псайкеру или с Талантом «Не Бухти!».`);
+  if (!await spendReaction(actor, { physical: !mode.mind })) return ui.notifications?.warn("⚠️ Реакций не осталось.");
+  const rolls = [], lines = [];
+  let success = true, deg = 0;
+  if (!mode.mind) {
+    const ws = await rollTest(actor, "ws");
+    rolls.push(ws.roll);
+    ({ success, deg } = ws);
+    lines.push(rollStatLine({ prefix: "Рукопашная атака", label: "WS", base: ws.base, parts: ws.mods.parts, threshold: ws.threshold, rv: ws.roll.total }),
+      `<div class="roll-threshold" style="font-size:0.85em;">${success ? `Попадание без урона — ${esc(casterName)} может Уклониться или Парировать по обычным правилам; избежал — Вмешательство сорвано.` : "Промах — Вмешательство сорвано."}</div>`);
+  }
+  const pr = Number(actor.system?.psyker?.currentRating ?? actor.system?.psyker?.rating) || 0;
+  if (success && mode.psy) {
+    const w = await rollTest(actor, "wp", 5 * pr);
+    rolls.push(w.roll);
+    ({ success, deg } = w);
+    lines.push(rollStatLine({ label: "W", base: w.base, parts: [`+5×${pr}`, ...w.mods.parts], threshold: w.threshold, rv: w.roll.total }));
+  }
+  if (mode.counter) lines.push(`<div class="roll-threshold" style="font-size:0.85em;">Контрмера: Пси-капюшон тем же действием — его Успехи вычитаются тоже.</div>`);
+  await postTestCard(actor, {
+    icon: "✋", title: `Вмешательство против «${esc(powerName)}» (${esc(casterName)})`, lines,
+    outcome: outcomeHtml(success, success ? `Вычтите ${deg} ${_degWord(deg)} из психотеста (не ниже 0); не осталось — сила погашена.` : "Провал — психотест не ослаблен.")
+  }, { rolls });
+  if (mode.counter) await psyHoodReact(actor, { casterName, powerName, free: true });
 }
 
 /**

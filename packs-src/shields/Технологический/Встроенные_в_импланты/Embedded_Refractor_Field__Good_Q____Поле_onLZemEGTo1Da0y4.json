@@ -1,0 +1,43 @@
+{
+  "name": "Embedded Refractor Field (Good.Q) / Поле Встроенного Рефрактора (Good.Q)",
+  "type": "forcefield",
+  "folder": "ImplShldFld0512a",
+  "system": {
+    "description": "Купол Встроенного Рефрактора (имплант Механикум) Good.Q: 1-40/5. Выдаётся имплантом «Встроенный Рефрактор», отдельно не покупается.",
+    "notes": "Служебный щит импланта «Встроенный Рефрактор» (импланты 05.12): выдаётся и снимается вместе с имплантом, рейтинг — по Качеству импланта (числа уже книжные для этого Качества, поэтому у самого щита Качество обычное — иначе перегрузка сдвинулась бы второй раз). Расширение купола до 3 м (1⚙) и включение после перегрузки (1⚡ и 3⚙) — за столом.",
+    "shieldNature": "technological",
+    "shieldType": "dome",
+    "ratingMin": 1,
+    "ratingMax": 40,
+    "overloadThreshold": 5,
+    "currentRating": 0,
+    "isSpecialRating": false,
+    "equipped": false,
+    "status": "inactive",
+    "quality": "common",
+    "availability": 2,
+    "weight": 0,
+    "bookSource": "DoomBC — Основная книга, БИОНИКА И КИБЕРНЕТИКА (стр. 263-275)"
+  },
+  "_id": "onLZemEGTo1Da0y4",
+  "img": "systems/warhammer-dbc/assets/item-icons/forcefield.svg",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0,
+    "ezwAfZRyYM6SLFHL": 3
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1781949805492,
+    "modifiedTime": 1782752979845,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!onLZemEGTo1Da0y4"
+}

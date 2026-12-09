@@ -53,27 +53,31 @@ import { hasBackToBack, backToBackGrantCap } from "../rules/leadership-talents.m
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { isCapabilityAvailable, markCapabilityUsed } from "../rules/cooldown.mjs";
 import { worldAndTokenActors } from "../migrations/unlinked-tokens.mjs";
+import { tokenDocEdgeDistance } from "../rules/token-distance.mjs";
 
 const BACK_TO_BACK_FREE_USE_FLAG = "backToBackFreeUse";
-const MELEE_REACH_MULT = 1.5; // combat/rig-steal.mjs::inMeleeContact — своя копия, см. заголовок файла.
+// Базовый контакт: край к краю не дальше полклетки (у 1×1 токенов — то же, что прежние 1.5 клетки центр-центр, вкл. диагональ).
+const MELEE_CONTACT_EDGE_CELLS = 0.5;
 
-/** Евклидова дистанция центров двух токенов в метрах сцены (своя копия combat/facing.mjs::tokenDistance). */
+const sceneGrid = () => ({
+  size: (typeof canvas !== "undefined" && canvas?.grid?.size) || 100,
+  distance: (typeof canvas !== "undefined" && (canvas?.scene?.grid?.distance ?? canvas?.grid?.distance)) || 1
+});
+
+/** Дистанция «край Базы — край Базы» двух токенов в метрах сцены (core стр. 30). */
 export function tokenDistance(tokenA, tokenB) {
   const docA = tokenA?.document ?? tokenA, docB = tokenB?.document ?? tokenB;
   if (!docA || !docB) return null;
-  const size = (typeof canvas !== "undefined" && canvas?.grid?.size) || 100;
-  const unit = (typeof canvas !== "undefined" && (canvas?.scene?.grid?.distance ?? canvas?.grid?.distance)) || 1;
-  const cx = doc => (Number(doc.x) || 0) + (Number(doc.width) || 1) * size / 2;
-  const cy = doc => (Number(doc.y) || 0) + (Number(doc.height) || 1) * size / 2;
-  return Math.hypot(cx(docA) - cx(docB), cy(docA) - cy(docB)) / size * unit;
+  return tokenDocEdgeDistance(docA, docB, sceneGrid());
 }
 
-/** В базовом контакте ли два токена — 1.5 клетки сцены (своя копия combat/rig-steal.mjs::inMeleeContact). */
+const flatDoc = t => { const d = t?.document ?? t; return d && { x: d.x, y: d.y, width: d.width, height: d.height }; };
+
+/** В базовом контакте ли два токена — по плоскости, без высоты (как combat/rig-steal.mjs::inMeleeContact). */
 function inMeleeContact(tokenA, tokenB) {
   if (!tokenA || !tokenB) return false;
-  const unit = (typeof canvas !== "undefined" && (canvas?.scene?.grid?.distance ?? canvas?.grid?.distance)) || 1;
-  const d = tokenDistance(tokenA, tokenB);
-  return d != null && d <= unit * MELEE_REACH_MULT;
+  const d = tokenDistance(flatDoc(tokenA), flatDoc(tokenB));
+  return d != null && d <= sceneGrid().distance * MELEE_CONTACT_EDGE_CELLS;
 }
 
 const NS = "warhammer-dbc";

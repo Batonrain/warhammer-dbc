@@ -57,6 +57,13 @@ describe("Черта тяжёлого тела", () => {
     expect(heavyBodyMovementCap({ halfMove: 4, move: 8, charge: 24, run: 24 }, giant).charge).toBe(12);
   });
 
+  it("Гигант с множителем Черты: потолок — настоящий SPD×3, а не Полудвижение×3 (аудит 24)", () => {
+    const giant = heavyBodyOf(actorOf([itemOf(LUMBERING)]));
+    // Почитатели Танца: Полудвижение уже SPD×2 = 8 при SPD 4.
+    expect(heavyBodyMovementCap({ halfMove: 8, move: 16, charge: 24, run: 48, spd: 4 }, giant).run).toBe(12);
+    expect(heavyBodyTurnCap({ items: [itemOf(LUMBERING)], system: { movement: { halfMove: 8, spdNow: 4 } } })).toBe(12);
+  });
+
   it("Громыхающий Гигант: сумма движения за Ход не больше SPD×3", () => {
     const mk = items => ({ items, system: { movement: { halfMove: 4 } } });
     const giant = mk([itemOf(LUMBERING)]);

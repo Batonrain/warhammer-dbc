@@ -125,6 +125,10 @@ describe("hitLocation", () => {
     expect(hitLocation({ rv: 5, hit: true }).locRoll).toBe(50);
   });
 
+  it("100 читается как 100 — Левая Нога, а не Голова (аудит 23)", () => {
+    expect(hitLocation({ rv: 100, hit: true })).toEqual({ locRoll: 100, label: "Л. Нога" });
+  });
+
   it("Избирательная атака кладёт попадание в выбранное место", () => {
     expect(hitLocation({ rv: 23, hit: true, aimTarget: { value: "head" } }).label).toBe("Голова");
     expect(hitLocation({ rv: 23, hit: true, aimTarget: { value: "eye" } }).label).toBe("Глаз (Голова)");

@@ -168,6 +168,17 @@ describe("drug addiction test", () => {
     expect(a.flags["warhammer-dbc"].drugWithdrawal["Пыльца"]).toBeNull();
     expect(captured.chat[0].content).toContain("Зависимость преодолена");
   });
+
+  it("имя препарата в заголовке карточки экранируется (postTestCard вставляет title как есть)", async () => {
+    const item = drug({ name: "<b>X</b>" });
+    const a = actor({ items: [item], t: 40 });
+    captured.nextRoll = 20;
+
+    await rollAddictionTest(a, item, "t", 0);
+
+    expect(captured.chat[0].content).not.toContain("<b>X</b>");
+    expect(captured.chat[0].content).toContain("&lt;b&gt;X&lt;/b&gt;");
+  });
 });
 
 describe("Lord of Sloth / Владыка Праздности (gift.slaanesh.lordOfSloth) — иммунитет к зависимости от наркотиков (wdbc-1rno)", () => {

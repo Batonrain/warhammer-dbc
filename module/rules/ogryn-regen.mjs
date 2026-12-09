@@ -37,9 +37,10 @@ export const OGRYN_REGEN_BANK_FLAG = "ogrynRegenBank";
  * @param {object} system  system актора (wounds, characteristics.t.bonus)
  * @param {number} bank    накопленные секунды с прошлого раза
  * @param {number} addSeconds  сколько игрового времени прошло
+ * @param {(level:string)=>number} [periodOf]  секунды на Рану по уровню ранения (Автосангвина — один срок)
  * @returns {{healed: number, bank: number, wounds: {value: number, critical: number}}}
  */
-export function ogrynRegenStep(system, bank, addSeconds) {
+export function ogrynRegenStep(system, bank, addSeconds, periodOf = level => OGRYN_REGEN_PERIOD[level]) {
   const wounds = {
     value: Number(system?.wounds?.value) || 0,
     critical: Number(system?.wounds?.critical) || 0
@@ -52,7 +53,7 @@ export function ogrynRegenStep(system, bank, addSeconds) {
   let left = Math.max(0, Number(bank) || 0) + Math.max(0, Number(addSeconds) || 0);
   let healed = 0;
   while (woundedNow()) {
-    const period = OGRYN_REGEN_PERIOD[woundLevel(view()).key];
+    const period = periodOf(woundLevel(view()).key);
     if (left < period) break;
     left -= period;
     healed++;

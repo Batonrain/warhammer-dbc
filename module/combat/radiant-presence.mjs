@@ -9,7 +9,8 @@
 //     Запугивание, Полевая Казнь) ставят галочку «Блистательное Присутствие»
 //     при открытии, а ГМ/игрок могут её снять или поставить руками.
 //   radiantPresenceHint(seen) — подсказка к галочке: что проставлено по
-//     видимости и кто увиден; «слышит» — только руками.
+//     восприятию и кто замечен. «Слышит» — голос в 30 м без звуковой стены
+//     (rules/perception.mjs::hears), глухой не слышит.
 //   resolveCardRadiantPresence(checkbox, actor, sourceActor) — то же для
 //     галочки на карточке атаки (Подавление), у которой диалога нет: чекбокс
 //     в «прочерке» (indeterminate) значит «решит видимость», отмеченный или
@@ -17,6 +18,9 @@
 
 import { hasRadiantPresence } from "../rules/leadership-talents.mjs";
 import { radiantHoldersInSight } from "../rules/radiant-presence-sight.mjs";
+import { isTokenInSight } from "../rules/vision-target.mjs";
+import { hears } from "../rules/perception.mjs";
+import { liveCtx } from "./perception-scene.mjs";
 
 const docOf = t => t?.document ?? t;
 
@@ -40,15 +44,17 @@ export function radiantPresenceSeenBy(actor, { sourceActor = null } = {}) {
   const candidates = placeables
     .filter(t => t.actor && hasRadiantPresence(t.actor))
     .map(t => ({ actorId: t.actor.id, hasTalent: true, token: docOf(t), name: t.actor.name ?? t.name }));
-  const found = radiantHoldersInSight({ ownTokens: ownTokensOf(actor, placeables), candidates, grid, sourceActorId: sourceActor?.id ?? null });
+  const ctx = liveCtx();
+  const perceives = (o, tok, g) => isTokenInSight(o, tok, g) || hears(o, tok, g, ctx);
+  const found = radiantHoldersInSight({ ownTokens: ownTokensOf(actor, placeables), candidates, grid, sourceActorId: sourceActor?.id ?? null, perceives });
   return { seen: found.length > 0, holders: found.map(c => c.name).filter(Boolean) };
 }
 
-/** Подсказка галочки: проставлена по видимости и кем; «слышит» не считается. */
+/** Подсказка галочки: проставлена по восприятию (видит или слышит) и кем. */
 export function radiantPresenceHint(seen) {
-  const base = "Блистательное Присутствие: цель видит или слышит союзника или нейтрального, обладающего этим Талантом — +10 на этот тест Морали. «Видит» проставляется само по полю зрения токена; «слышит» отметьте руками.";
+  const base = "Блистательное Присутствие: цель видит или слышит союзника или нейтрального, обладающего этим Талантом — +10 на этот тест Морали. Галочка ставится сама: видит — по полю зрения токена, слышит — в 30 м, если не оглох и звук не глушит стена. Иное — отметьте или снимите руками.";
   if (!seen?.seen) return base;
-  const who = seen.holders.length ? ` Проставлено по видимости: ${seen.holders.join(", ")}.` : " Проставлено по видимости.";
+  const who = seen.holders.length ? ` Проставлено (видит или слышит): ${seen.holders.join(", ")}.` : " Проставлено (видит или слышит).";
   return base + who;
 }
 

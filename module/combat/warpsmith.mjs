@@ -26,7 +26,7 @@ import { isWounded } from "../rules/healing-clock.mjs";
 import { actorInfamyValue } from "../apps/infamy-points.mjs";
 import { mechanicusImplantData } from "../apps/mechanicus-implant-grant.mjs";
 import { hasAbility } from "../rules/ability-by-key.mjs";
-import { computeWoundHealing } from "../sheets/tabs/wounds.mjs";
+import { healActor } from "./heal-target.mjs";
 import { applyConditionWithDuration } from "./condition-effects.mjs";
 import { applyCharDamage } from "./char-damage.mjs";
 import { spendInfamyPoint } from "./noise-marine.mjs";
@@ -117,11 +117,11 @@ export async function warpforgedRegenClock(actor, { from, to }) {
   const max = Number(wounds.effectiveMax ?? wounds.max) || 0;
   const missing = Math.max(0, max - (Number(wounds.value) || 0)) + (Number(wounds.critical) || 0);
   const plan = regenPlan({ elapsed: Number(to) - Number(from), carry, interval: regenIntervalSeconds(actor), missing });
-  if (plan.heal > 0) {
-    await actor.update(computeWoundHealing({ wounds }, plan.heal));
+  const r = plan.heal > 0 ? await healActor(actor, plan.heal, { supernatural: true }) : null;
+  if (r?.applied > 0) {   // только касание Парии — молчим, иначе карточка «+0» на каждый интервал
     await postTestCard(actor, {
       icon: rollIcon("heart", "#e0a050"), title: `Закалённые Варпом Латы — ${esc(actor.name)}`,
-      lines: [`<div class="roll-threshold">Регенерация: +${plan.heal} Ран (1 Рана за ${Math.round(regenIntervalSeconds(actor) / 60)} мин).</div>`]
+      lines: [`<div class="roll-threshold">Регенерация: +${r.applied} Ран (1 Рана за ${Math.round(regenIntervalSeconds(actor) / 60)} мин).${r.pariahNote ? ` ${esc(r.pariahNote)}` : ""}</div>`]
     }, { sound: false });
   }
   if (plan.carry !== carry) {

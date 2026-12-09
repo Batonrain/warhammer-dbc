@@ -35,6 +35,10 @@ describe("AP высокотехнологичной брони и SPD", () => {
     expect(ch["system.movement.spdBonus"]).toBe(3);
     expect(ch["system.armorBonus.head"]).toBe(-2);
   });
+  it("Оплот: минимум 1 считается от настоящего SPD, а не от Полудвижения с множителем (аудит 24)", () => {
+    const t = { items: [], system: { movement: { halfMove: 6, spdNow: 3 } } };   // Почитатели Танца: SPD 3 → Полудвижение 6
+    expect(byKey(imperativeTargetChanges(t, imp("Bulwark Imperative")))["system.movement.spdBonus"]).toBe(-2);
+  });
   it("без брони Оплот меняет только SPD", () => {
     expect(imperativeTargetChanges(target([], 1), imp("Bulwark Imperative"))).toEqual([]);
   });

@@ -35,7 +35,6 @@ export const hasAlienConsciousness = actor => hasTalent(actor, "Alien Consciousn
 export const hasEmotionalExplosion = actor => hasTalent(actor, "Emotional Explosion");
 export const hasEmotionalVision = actor => hasTalent(actor, "Emotional Vision");
 export const hasExtremeSensations = actor => hasTalent(actor, "Extreme Sensations");
-export const hasMaterialWreck = actor => hasTalent(actor, "Material Wreck");
 
 /** Атака медузы (идёт тестом W). Урон +бPR — у Глазной Вспышки, Волны Эмпатии и Материального Крушения. */
 export function medusaAttackKind(item) {

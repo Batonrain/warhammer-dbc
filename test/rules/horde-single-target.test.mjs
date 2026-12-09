@@ -10,7 +10,7 @@ import "../support/foundry-stub.mjs";
 
 import { describe, it, expect } from "vitest";
 import { packDocById } from "../support/pack-doc.mjs";
-import { evadesHordeAsSingle, hordeHitEvasionBlock, sizeTotalOf }
+import { evadesHordeAsSingle, hordeHitEvasionBlock }
   from "../../module/rules/horde-single-target.mjs";
 
 const QATD = packDocById("packs-src/traits", "Iqc2Fn8gX8USBY3D");
@@ -47,9 +47,5 @@ describe("Быстрые и Мёртвые — атаки Орды как оди
 
   it("промах Орды Избегать может любой", () => {
     expect(hordeHitEvasionBlock(actor({ withTrait: false }), false)).toBe("");
-  });
-
-  it("sizeTotalOf без sizeTotal складывает базу и модификаторы", () => {
-    expect(sizeTotalOf({ system: { size: 1, sizeMod: 1, sizeModNoSpd: 0 } })).toBe(2);
   });
 });

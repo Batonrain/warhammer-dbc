@@ -174,5 +174,13 @@ export async function runBestQChoice(item) {
   const update = bestQChoiceUpdate(item.system?.bestQualityEffects || [], counts, item.system?.availability);
   if (!update) return false;
   await item.update(update);
+  // Выдачи с условием «Когда выбран эффект Best.Q» (нож в ноге — встроенная атака,
+  // Preternatural Speed — Талант, бионика 05.12): при получении предмета выбора ещё
+  // не было, и они не выдались — сверить сейчас.
+  if (item.parent) {
+    const { syncLiveGrants, syncQualityEquipment } = await import("./mechanics.mjs");
+    await syncLiveGrants(item);
+    await syncQualityEquipment(item);
+  }
   return true;
 }

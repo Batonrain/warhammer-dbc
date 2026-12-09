@@ -62,6 +62,15 @@ describe("readMirror: флаг актора", () => {
   });
 });
 
+describe("Немота от Черты Рубрикант (05.12.2026)", () => {
+  it("«не может говорить» — пока Черта Rubricae на акторе; Рубрика Аримана — не она", () => {
+    const trait = name => ({ type: "trait", name });
+    expect(readMirror(actor({ items: [trait("Rubricae / Рубрикант")] }), "mute")).toBe(true);
+    expect(readMirror(actor({ items: [trait("Rubric of Ahriman / Рубрика Аримана")] }), "mute")).toBe(false);
+    expect(readMirror(actor(), "mute")).toBe(false);
+  });
+});
+
 describe("вторая волна меток (wdbc-5uae): что ещё было невидимым", () => {
   it("Устрашён, Лишь Свет и Лучевая болезнь — обычные флаги", () => {
     expect(readMirror(actor({ flags: { dreadWailFeared: true } }), "dreadWailFeared")).toBe(true);

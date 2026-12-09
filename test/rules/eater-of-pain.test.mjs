@@ -114,16 +114,8 @@ describe("eaterOfPainBenefitUpdate", () => {
     });
   });
 
-  it("wounds — лечит Раны, не выше эффективного максимума", () => {
-    expect(eaterOfPainBenefitUpdate({ wounds: { value: 10, max: 20 } }, "wounds", 5))
-      .toEqual({ "system.wounds.value": 15 });
-    expect(eaterOfPainBenefitUpdate({ wounds: { value: 18, max: 20 } }, "wounds", 5))
-      .toEqual({ "system.wounds.value": 20 });
-  });
-
-  it("wounds — effectiveMax (Саркофаг Дредноута) побеждает обычный max", () => {
-    expect(eaterOfPainBenefitUpdate({ wounds: { value: 10, max: 20, effectiveMax: 15 } }, "wounds", 10))
-      .toEqual({ "system.wounds.value": 15 });
+  it("wounds — чистая функция Раны не пишет: их лечит healActor в hooks.mjs (Пария, аудит 20)", () => {
+    expect(eaterOfPainBenefitUpdate({ wounds: { value: 10, max: 20 } }, "wounds", 5)).toEqual({});
   });
 
   it("char — лечит ТОЛЬКО повреждённые Характеристики, клэмп к 0", () => {

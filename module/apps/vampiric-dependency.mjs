@@ -14,6 +14,7 @@ import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 export { isVampiricDependencyItem };
 
@@ -60,7 +61,7 @@ export async function useVampiricTest(actor, item) {
   const ruleMods = collectTestMods(actor, { kind: "skill", char: "t" });
   const target  = Math.max(0, t + penalty + ruleMods.total);
   const roll    = await (new Roll("1d100")).evaluate();
-  const success = roll.total <= target;
+  const success = testOutcome(roll.total, target).success;
   const cor     = actor.system.corruption?.value ?? 0;
   if (!success) await actor.update({ "system.corruption.value": Math.min(100, cor + 1) });
 

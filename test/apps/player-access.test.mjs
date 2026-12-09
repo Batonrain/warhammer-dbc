@@ -81,7 +81,7 @@ describe("«Начать создание персонажа»", () => {
     const actor = await startCharacterCreation();
 
     expect(Actor.create).not.toHaveBeenCalled();
-    expect(emit).toHaveBeenCalledWith("system.warhammer-dbc", { action: "startCharacter", userId: "u1" });
+    expect(emit).toHaveBeenCalledWith("system.warhammer-dbc", { action: "startCharacter" });
     expect(actor).toBeNull();
   });
 

@@ -69,7 +69,7 @@ describe("runCardOnce — раз на карточку", () => {
     expect(await runCardOnce(message, "legionSurgeryUsed", async () => { runs++; return true; })).toBe(true);
     expect(runs).toBe(1);
     expect(emitted).toEqual([{ ch: "system.warhammer-dbc", action: "messageUsedFlag",
-      messageId: message.id, key: "legionSurgeryUsed", userId: "u1" }]);
+      messageId: message.id, key: "legionSurgeryUsed" }]);
     // Пока ГМ не записал флаг — повтор на этом клиенте всё равно закрыт.
     expect(await runCardOnce(message, "legionSurgeryUsed", async () => { runs++; return true; })).toBe(false);
     expect(runs).toBe(1);
@@ -138,9 +138,9 @@ describe("стыковка: Хирургия Легиона и «провал �
 });
 
 describe("стыковка: ретрансляция отметки ГМу", () => {
-  it("warhammer-dbc.mjs принимает messageUsedFlag только из белого списка", () => {
-    const main = read("warhammer-dbc.mjs");
-    const at = main.indexOf('data.action === "messageUsedFlag"');
+  it("ГМ (module/socket-handlers.mjs) принимает messageUsedFlag только из белого списка", () => {
+    const main = read("module/socket-handlers.mjs");
+    const at = main.indexOf("messageUsedFlag: async data");
     expect(at).toBeGreaterThan(0);
     expect(main.slice(at, at + 600)).toMatch(/CARD_ONCE_FLAGS\.includes\(data\.key\)/);
   });

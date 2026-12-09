@@ -42,10 +42,12 @@ export function destabilizeRungSeconds(veilTotal) {
  * «1d5+2×W.b–Inf.b (мин. 2) демона Дней» с той же лестницей Завесы — значит
  * старт со ступени «Дни» (смещение 3), и отрицательная Завеса ниже Дней не
  * опускает (справка Аудита core-9, 03.12).
- * @param {boolean|"vessel"} form значение startDestabilize
- * @returns {{die:string, veilFor:(veil:number)=>number}}
+ * Клеть Нерождённых ("cage", core стр. 251): ровно 1d5+3 Ходов — без W.b/Inf.b и без Завесы.
+ * @param {boolean|"vessel"|"cage"} form значение startDestabilize
+ * @returns {{die:string, veilFor:(veil:number)=>number, fixed?:boolean}}
  */
 export function destabilizeFormSpec(form) {
+  if (form === "cage") return { die: "1d5+3", veilFor: () => 0, fixed: true };
   if (form === "vessel") return { die: "1d5", veilFor: veil => Math.max(0, Math.floor(Number(veil) || 0)) + 3 };
   return { die: "1d10", veilFor: veil => Number(veil) || 0 };
 }

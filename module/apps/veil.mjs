@@ -59,6 +59,7 @@ import { addFatigue } from "../sheets/tabs/conditions.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { fatigueFaintThreshold } from "../rules/resilience-talents.mjs";
 import { postTestCard, testCardHtml, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 export { veilShift };
 
@@ -645,9 +646,10 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     const threshold = data.threshold + ruleMods.total;
     const roll = await new Roll("1d100").evaluate();
     const rv = roll.total;
-    const success = rv <= threshold;
-    const dos = success ? (1 + Math.floor((threshold - rv) / 10)) : 0;
-    const fails = success ? 0 : (1 + Math.floor((rv - threshold) / 10));
+    const tOut = testOutcome(rv, threshold);
+    const success = tOut.success;
+    const dos = success ? tOut.deg : 0;
+    const fails = success ? 0 : tOut.deg;
     const godMeta = data.godMeta;
     // Провал: Отвращение Варпа по-настоящему, +10 за каждый Провал после первого
     // (core-8 п.3.4) — тем же кодом, что у ритуалов, с кнопками на Ритуалиста.
@@ -1077,8 +1079,7 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     const eff = base + mod + ruleMods.total;
     const roll = await new Roll("1d100").evaluate();
     const rv = roll.total;
-    const success = rv <= eff;
-    const deg = Math.floor(Math.abs(rv - eff) / 10) + 1;
+    const { success, deg } = testOutcome(rv, eff);
     const info = veilLevelInfo(total);
     // Настоящий тест с Порогом — единственный такой в этом окне вместе с
     // Выходом из варпа, поэтому собирается общим строителем. Слагаемые Порога
@@ -1156,7 +1157,8 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
   async _roll(eff) {
     const roll = await new Roll("1d100").evaluate();
     const rv = roll.total;
-    const deg = rv <= eff ? 1 + Math.floor((eff - rv) / 10) : -(1 + Math.floor((rv - eff) / 10));
+    const tOut = testOutcome(rv, eff);
+    const deg = tOut.success ? tOut.deg : -tOut.deg;
     return { roll, rv, eff, deg, success: deg > 0 };
   }
   /**

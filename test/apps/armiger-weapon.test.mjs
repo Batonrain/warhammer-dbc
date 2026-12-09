@@ -127,7 +127,7 @@ describe("маршрутизация вызова (defaultBindArmigerWeaponFn)",
 
     expect(emitted).toEqual([{
       channel: "system.warhammer-dbc",
-      data: { action: "bindArmigerWeapon", userId: "user-1", weaponUuid: "Item.w1", demonName: "Кровопускатель", god: "khorne" }
+      data: { action: "bindArmigerWeapon", weaponUuid: "Item.w1", demonName: "Кровопускатель", god: "khorne" }
     }]);
   });
 

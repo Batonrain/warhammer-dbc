@@ -62,11 +62,23 @@ describe("rangeBandBoundaries: границы полос в метрах (общ
     expect(rangeBandBoundaries(30)).toEqual({ pointBlank: 3, short: 15, combat: 30, long: 60, extreme: 90 });
   });
 
-  it("нечётный Rng — граница короткой полосы округляется вверх (для подсказки/колец), сам rangeBandKey делит по точной половине", () => {
+  it("нечётный Rng — граница короткой ровно Rng/2 (стр. 35), как у rangeBandKey (аудит 29)", () => {
     const b = rangeBandBoundaries(15);
-    expect(b.short).toBe(8);
+    expect(b.short).toBe(7.5);
     expect(rangeBandKey(7, 15)).toBe("short");
     expect(rangeBandKey(8, 15)).toBe("combat");
+  });
+
+  it("подсказка и автоотметка согласны: каждая дистанция попадает в полосу по тем же границам", () => {
+    const order = ["pointBlank", "short", "combat", "long", "extreme"];
+    for (let rng = 1; rng <= 40; rng++) {
+      const b = rangeBandBoundaries(rng);
+      for (let d = 1; d <= rng * 3; d++) {
+        // первая полоса, чей верхний край не меньше дистанции (вырожденные пропускаются тем же «≤»)
+        const fromBounds = order.find(k => d <= b[k]);
+        expect(rangeBandKey(d, rng), `Rng ${rng}, ${d} м`).toBe(fromBounds);
+      }
+    }
   });
 
   it("Rng 0 или отсутствующий — все границы схлопываются в 0, кроме упора", () => {

@@ -15,7 +15,7 @@ import { ruleFlagLabels, hasRuleFlag } from "../../rules/flags.mjs";
 import { wearsHardArmour, vsHardArmourAttackMod } from "../../rules/hard-armour.mjs";
 import { getInstalledMods, getModEffects } from "../../combat/weapon-mods.mjs";
 import { sameModAttackPenalty } from "../../rules/weapon-mod-fumble.mjs";
-import { isStunnedOrDazed, manifestedGift } from "../../rules/predicates.mjs";
+import { isStunnedOrDazed, manifestedGift, sizeOf } from "../../rules/predicates.mjs";
 import { meleeContactCount, hasHighGround } from "../../combat/tactical-map.mjs";
 import { rangeBandKey }           from "../../rules/tactical-map.mjs";
 import { getTerrainInfoForToken } from "../../regions/difficult-terrain.mjs";
@@ -498,7 +498,7 @@ export function situationalMods(v) {
   const lengthSys = weapon ? sysWithMeleeProfileReach(weapon.system, weaponProfile) : null;
   const meleeAttackerRange = (isMelee && weapon)
     ? meleeEffectiveRange(lengthSys?.range, parseGrips(lengthSys?.grips)[0] ?? null, "standard", false,
-        Math.max(0, Number(actor?.system?.size) || 0))
+        Math.max(0, sizeOf(actor)))
     : 0;
   const longerWeaponAuto  = isMelee ? longerWeaponBonus(meleeAttackerRange, attackCtx.targetActor) : false;
   const closeQuartersAuto = (isMelee && inContactWithTarget && weapon) ? closeQuartersPenalty(closeQuartersRange(lengthSys, { zeroMin: isMechadendriteWeapon(weapon) })) : 0;

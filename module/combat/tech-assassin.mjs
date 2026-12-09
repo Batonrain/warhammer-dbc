@@ -186,12 +186,17 @@ export async function useChrysalis(actor) {
     rejectClose: false
   }).catch(() => null);
   if (target == null) return;
+  if (target !== "__reset" && game.combat?.started) {
+    if (actor.getFlag(NS, "movedThisTurn")) return ui.notifications.warn("⚠️ Куколка: нужен Раунд без движения, а в этом Ходу уже двигался.");
+    await actor.setFlag(NS, "chrysalisStill", true);
+  }
   if (target === "__reset") {
     await saveFrame(actor, chrysalisReset(state));
     return card(actor, "Куколка", ["Контакт с материалами прерван — накопленные на отращивание Раны потеряны."]);
   }
   const t = Number(actor.system?.characteristics?.t?.total) || 0;
-  const mods = collectTestMods(actor, { kind: "skill", char: "t" });
+  // regeneration — область «тест Регенерации» (Благословенная Автосимулякра Good/Best.Q +20).
+  const mods = collectTestMods(actor, { kind: "skill", char: "t", regeneration: true });
   const threshold = t + mods.total;
   const { rv, rolls } = await rollD100WithReroll(null);
   const { success, deg } = testOutcome(rv, threshold);

@@ -25,6 +25,8 @@
 //  Чистый модуль: без Foundry.
 // ════════════════════════════════════════════════════════════════════════════
 
+import { corBonusOf } from "./astartes-elite-common.mjs";
+
 const NS = "warhammer-dbc";
 export const CHAOS_THRONE_FLAG = "chaosThrone";
 export const CHAOS_THRONE_SHIELD_FLAG = "chaosThroneShield";
@@ -76,6 +78,5 @@ export function throneFeed(item, wpBonus) {
 
 /** Радиус «рядом с троном» для подпитки — Cor.b чемпиона, м. */
 export function throneFeedRadius(actor) {
-  const sys = actor?.system ?? {};
-  return Math.max(0, Number(sys.corruptionBonus ?? Math.floor((Number(sys.corruption?.value) || 0) / 10)) || 0);
+  return corBonusOf(actor);
 }

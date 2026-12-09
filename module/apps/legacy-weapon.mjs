@@ -39,6 +39,7 @@ import { actorInfamyValue, actorInfamyPath, spendFromInfamyPool } from "./infamy
 import { canSpendReaction, spendReaction } from "../combat/action-economy.mjs";
 import { isActorsOwnTurn } from "../combat/delay-action.mjs";
 import { weaponHandsRequired, getHeldHand } from "../rules/hands.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 const sgn = n => `${n >= 0 ? "+" : ""}${n}`;
 
@@ -173,8 +174,7 @@ export async function rollAscension(item, { deedBonus = 0, legendary = false } =
   const threshold = ritualThreshold + ruleMods.total;
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const passed = rv <= threshold;
-  const deg = Math.floor(Math.abs(passed ? threshold - rv : rv - threshold) / 10) + 1;
+  const { success: passed, deg } = testOutcome(rv, threshold);
 
   if (passed) await applyLegacy(item, { legendary });
 
@@ -509,7 +509,7 @@ export async function activateSoulboundLegacyBonus(item, { psychic = false } = {
   const threshold = psychic ? wpTotal + 5 * pr : wpTotal;
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const success = rv <= threshold;
+  const success = testOutcome(rv, threshold).success;
 
   let willJam = false;
   let jamNote = "";

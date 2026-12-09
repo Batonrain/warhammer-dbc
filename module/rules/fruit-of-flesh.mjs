@@ -37,14 +37,6 @@ export function fruitKindByLabel(label) {
   return KIND_BY_LABEL[String(label ?? "").trim()] || "";
 }
 
-/** Раны после лечения healAmount (клэмп к максимуму, не ниже текущих). */
-export function fruitHealWounds(system, healAmount) {
-  const heal = Math.max(0, Number(healAmount) || 0);
-  const cur  = Number(system?.wounds?.value) || 0;
-  const max  = Number(system?.wounds?.max) || 0;
-  return Math.min(max, cur + heal);
-}
-
 /** Сколько реально исцеляет созревший Плод Исцеления: не больше поглощённого. */
 export function fruitHealAmount(rollTotal, capacity) {
   return Math.max(0, Math.min(Number(rollTotal) || 0, Number(capacity) || 0));

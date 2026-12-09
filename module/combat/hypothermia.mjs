@@ -16,7 +16,7 @@ export const HYPOTHERMIA_FLAG = "hypothermia";
 const reroll = (id, char) => ({ id, kind: "reroll", rerollScope: "char", rerollChar: char, rerollMode: "keepWorst", label: "Гипотермия" });
 
 /** Данные временной Черты. */
-export function hypothermiaItemData({ rounds = 1, combat = null, now = 0, move = 0, secondsPerRound = 6 } = {}) {
+export function hypothermiaItemData({ rounds = 1, combat = null, now = 0, move = 0, secondsPerRound = 5 } = {}) {
   const n = Math.max(1, Number(rounds) || 1);
   const tempGrant = combat?.id
     ? { unit: "round", combatId: combat.id, expiresAtRound: (Number(combat.round) || 0) + n, expiresAtTurn: Number(combat.turn) || 0, label: "Гипотермия" }

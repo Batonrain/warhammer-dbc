@@ -93,6 +93,11 @@ import { movementApCost, movementApNote } from "./psychic-sprint.mjs";
 // Действия Борьбы (Оторваться и т.п.) живут в combat/grapple.mjs и этот гейт
 // не проходят — им сюда не заходить.
 function _blockedByGrapple(actor, { move = false } = {}) {
+  // Куколка в контакте с металлом: Раунд без движения (combat/tech-assassin.mjs::useChrysalis).
+  if (actor?.getFlag?.("warhammer-dbc", "chrysalisStill")) {
+    ui.notifications.warn("⚠️ Куколка: в этом Раунде без движения.");
+    return true;
+  }
   if (!isGrappled(actor)) return false;
   // «Полудвижение и Движение, если его Размер больше цели» — держащему
   // (wdbc-x1nz.2.75); Бег/Натиск/Вольт и прочее — нет.
@@ -184,6 +189,35 @@ async function _rollWalkOnStumps(actor, moveLabel) {
   await _postCard(actor, `<div class="wh-roll-result">
     <div class="roll-header">${rollIcon("run", passed ? "#b0a080" : "#c0392b")}${esc(actor.name)} — Ходьба без обеих стоп</div>
     ${rollStatLine({ label: "Acrobatics", base: acro, parts: ["−10 (без обеих стоп)", ...bodyMods.parts], threshold, rv })}
+    <div class="roll-outcome">${outcome}</div>${unnatLine}
+  </div>`);
+  return passed;
+}
+
+/**
+ * Бионическая Нога Poor.Q (core стр. 263): «при совершении Бега или Натиска персонаж должен
+ * пройти тест на А+0, или падает и останавливается на полпути к назначенному месту».
+ * Провал — Повален; сколько ещё можно пройти (половину) решает вызыватель.
+ * @returns {Promise<boolean>} true — ноги выдержали (или Poor.Q ноги нет)
+ */
+export async function rollPoorBionicLeg(actor, moveLabel) {
+  const leg = [...(actor?.items ?? [])].find(i => i?.type === "implant" && i.system?.installed
+    && i.system?.quality === "poor" && itemHasName(i, "Bionic Leg"));
+  if (!leg) return true;
+  const ag = Number(actor.system.characteristics?.ag?.total) || 0;
+  const bodyMods = collectTestMods(actor, { kind: "characteristic", char: "ag" });
+  const threshold = ag + bodyMods.total;
+  const { rv, passed, deg, unnatLine } = await _d100(threshold, actor, { charKey: "ag" });
+  if (!passed) {
+    const fields = conditionApplyFields("prone", null, actor);
+    if (Object.keys(fields).length) await actor.update(fields);
+  }
+  const outcome = passed
+    ? `<span class="roll-success">Успех — ${deg} ${_degWord(deg)}. Нога выдержала: ${esc(moveLabel)}.</span>`
+    : `<span class="roll-failure">Провал — ${deg} ${_degWord(deg)}. Падает на полпути: пройти можно только половину, дальше — Повален.</span>`;
+  await _postCard(actor, `<div class="wh-roll-result">
+    <div class="roll-header">${rollIcon("run", passed ? "#b0a080" : "#c0392b")}${esc(actor.name)} — ${esc(moveLabel)} на Бионической Ноге Poor.Q</div>
+    ${rollStatLine({ label: "A", base: ag, parts: bodyMods.parts, threshold, rv })}
     <div class="roll-outcome">${outcome}</div>${unnatLine}
   </div>`);
   return passed;
@@ -504,6 +538,13 @@ export async function declareCharge(actor) {
     await spendActionPoints(actor, 2, { physical: true });
     return;
   }
+  // Бионическая Нога Poor.Q: упал на полпути — до врага не добежал, Натиска нет, ОД потрачены.
+  if (!await rollPoorBionicLeg(actor, "Натиск")) {
+    await spendActionPoints(actor, 2, { physical: true });
+    await markMovedThisTurn(actor);
+    await grantMoveAllowance(actor, "charge", Math.floor((Number(actor.system.movement?.charge) || 0) / 2));
+    return;
+  }
   // Прикрывающий Огонь (Талант Стрелка): бывшие противники стрелка проходят тест Подавления при Натиске на него;
   // провал — Натиск не объявляется (проверка ДО отметок Натиска и движения).
   if (chargeFailedThisRound(actor)) {
@@ -724,6 +765,7 @@ export async function declareRun(actor) {
   if (!await spendActionPoints(actor, runAp, { physical: true })) return ui.notifications.warn("⚠️ Не хватает ОД.");
   // wdbc-x1nz.2.97 п.4: Бег без обеих стоп — тот же бросок (раньше не было).
   if (_bothFeetLost(actor) && !await _rollWalkOnStumps(actor, "Бег")) return;
+  const legFell = !await rollPoorBionicLeg(actor, "Бег");
   await actor.setFlag("warhammer-dbc", "running", true);
   await markCrawlerMove(actor);
   await critRunFatigue(actor);
@@ -732,13 +774,14 @@ export async function declareRun(actor) {
   await markMoveDegreeThisTurn(actor, "full");
   // Дальность по ответу игрока на вопрос Спринта: «нет» — дальше SPD×6 не
   // пустят, «да» — до SPD×12. Раньше система верила на слово и не мерила.
-  const runMeters = sprintFar ? (actor.system.movement?.sprintRun || actor.system.movement?.run) : actor.system.movement?.run;
+  const runFull = sprintFar ? (actor.system.movement?.sprintRun || actor.system.movement?.run) : actor.system.movement?.run;
+  const runMeters = legFell ? Math.floor((Number(runFull) || 0) / 2) : runFull;
   await grantMoveAllowance(actor, "run", runMeters);
   _showReachRing(actor, runMeters);
   const sprintNote = sprintFar ? await _noteSprintFar(actor) : "";
   await _postCard(actor, `<div class="wh-roll-result">
     <div class="roll-header">${rollIcon("run","#4dffa6")}${esc(actor.name)} — Бег</div>
-    <div class="roll-threshold">Полное действие (${runAp} ОД). Перемещение до ${sprintFar ? "SPD×12 (Спринт)" : "SPD×6"}.</div>${movementApNote(actor)}${sprintNote}
+    <div class="roll-threshold">Полное действие (${runAp} ОД). Перемещение до ${sprintFar ? "SPD×12 (Спринт)" : "SPD×6"}${legFell ? `, но упал на полпути — не дальше ${runMeters} м` : ""}.</div>${movementApNote(actor)}${sprintNote}
     <div class="roll-threshold" style="font-size:0.85em;">До начала следующего Хода: нельзя Реакции, вся Стрельба по персонажу −20, вся Рукопашная по нему +20.</div>
   </div>`);
 }
@@ -1374,7 +1417,7 @@ export async function _resolveClimb(actor, type, ath, acro, mod, spd) {
     } else {
       const sTotal = Number(actor.system.characteristics?.s?.total) || 0;
       const sRoll = await new Roll("1d100").evaluate();
-      const sHeld = sRoll.total <= sTotal;
+      const sHeld = testOutcome(sRoll.total, sTotal).success;
       extraNote = `<div class="roll-threshold">S+0 <b>${sTotal}</b> · 1d100: <b>${sRoll.total}</b> — ${sHeld ? "удержался" : "падает со стартовой позиции!"}</div>`;
       outcomeText = sHeld
         ? `<span class="roll-failure">Провал (${deg} ст.) — не продвинулся, но удержался.</span>`
@@ -1396,13 +1439,12 @@ export async function _resolveClimb(actor, type, ath, acro, mod, spd) {
     const acroThreshold = acro + mod + acroMods.total;
     const roll = await new Roll("1d100").evaluate();
     const rv = roll.total;
-    const passA = rv <= athThreshold;
-    const passB = rv <= acroThreshold;
+    const athOut = testOutcome(rv, athThreshold), acroOut = testOutcome(rv, acroThreshold);
+    const passA = athOut.success;
+    const passB = acroOut.success;
     passed = passA && passB;
-    const worstDiff = passed
-      ? Math.min(athThreshold - rv, acroThreshold - rv)
-      : Math.max(rv - athThreshold, rv - acroThreshold);
-    deg = Math.floor(Math.abs(worstDiff) / 10) + 1;
+    // Успех — по худшему из двух Пределов, Провал — по самому глубокому провалу.
+    deg = passed ? Math.min(athOut.deg, acroOut.deg) : Math.max(passA ? 0 : athOut.deg, passB ? 0 : acroOut.deg);
     // Два НЕЗАВИСИМЫХ Предела разом (оба должны пройти) — в одну ячейку
     // Порога (wdbc-fyvv) не сводятся: плашка несёт только Бросок, сама
     // пара Пределов — строкой под ней, как раньше.

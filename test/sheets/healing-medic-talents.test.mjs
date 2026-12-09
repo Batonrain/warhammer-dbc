@@ -67,10 +67,10 @@ describe("Полевой Хирург: операции без стациона�
     expect(patient.system.conditions.gangrene).toBe(true);
   });
 
-  it("с Талантом — операция идёт в поле: порог 40−30−20=-10 → провал даже на 5; со стационаром 10 → успех", async () => {
+  it("с Талантом — операция идёт в поле: порог 40−30−20=-10 → провал даже на 6 (01–05 — крит Успех, стр. 25); со стационаром 10 → успех", async () => {
     grant("medic.core.fieldSurgeon");
     const field = gangrenous();
-    captured.nextRoll = 5;
+    captured.nextRoll = 6;
     await applyHealing(person({ medicae: 40 }), field, { mode: "gangreneSurgery", mod: 0, limb: "leg", theatre: false });
     expect(captured.rolls).toHaveLength(1);
     expect(field.system.conditions.gangrene).toBe(true);

@@ -119,7 +119,7 @@ export async function useThrowItem(actor, item) {
     const aTotal = actor.system.characteristics.ag?.total ?? 0;
     const sRoll = await new Roll("1d100").evaluate();
     const aRoll = await new Roll("1d100").evaluate();
-    if (!(sRoll.total <= sTotal - 30 && aRoll.total <= aTotal - 30)) {
+    if (!(testOutcome(sRoll.total, sTotal - 30).success && testOutcome(aRoll.total, aTotal - 30).success)) {
       knockedDown = true;
       halved = true;
       await actor.update(conditionApplyFields("prone", null, actor));

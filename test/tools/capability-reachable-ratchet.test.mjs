@@ -73,14 +73,6 @@ const ALLOWED = {
   // анализатор не видел. С 19.11.2026 шаблоны несут запись Конструктора, и
   // исключение снято.
 
-  // Альтернативные чувства против Ослепления (wdbc-x1nz.2.89): тот же случай,
-  // что была у Сверхъестественной Характеристики — главный включатель ИМЯ Черты
-  // (rules/library/conditions.mjs::ALT_SENSES_TRAITS; packs-src/traits/
-  // Sonar_Sense, Unnatural_Senses, бестиарий). Ключ Конструктора — второй,
-  // запасной путь для предметов «даёт Трейт Sonar Sense» (Sonar Visor,
-  // импланты), которые его пока не несут.
-  "trait.sonarSense":      "включается по имени Черты (Sonar Sense / Сонарное Чувство), ключ Конструктора — запасной путь",
-
   // Скорость полёта (Гарпия, глава I): как Sonar Sense — включатель ИМЯ Черты
   // Flyer/Hoverer (rules/flight-speed.mjs, combat/movement-actions.mjs держат
   // имена массивом, литерала в вызове itemHasName анализатор не видит).
@@ -178,9 +170,6 @@ const ALLOWED = {
   "resurrection.necron.reanimationProtocols": "нет контента: в паках нет ни Черты, ни существ с ней (справка Аудита 04.12.2026) — reader хранит решение, читателя в коде нет",
   "resurrection.necron.phaseEvacuation": "нет контента: в паках нет ни Черты, ни существ с ней (справка Аудита 04.12.2026) — reader хранит решение, читателя в коде нет",
   "fury.necron.destroyerCult.bsInsteadOfPenalty": "нет контента: в паках нет ни Черты, ни существ с ней (справка Аудита 04.12.2026) — reader хранит решение, читателя в коде нет",
-  "psychic.interference.singleTestVsMundane": "ждёт подсистему — действие «Вмешательство» (toad-psykers), отдельная задача; включателя пока нет",
-  "psychic.interference.noPhysicalNoMeleeTest": "ждёт подсистему — действие «Вмешательство» (toad-psykers), отдельная задача; включателя пока нет",
-  "psychic.interference.plusPsychicHoodSameRound": "ждёт подсистему — действие «Вмешательство» (toad-psykers), отдельная задача; включателя пока нет",
   "craft.core.stableBuild": "правило стола (решено за столом 29.11.2026) — механики нет по решению, reader хранит решение",
   "awareness.core.lipReading": "правило стола (решено за столом 29.11.2026) — механики нет по решению, reader хранит решение",
   "pilot.core.dive": "правило стола (решено за столом 29.11.2026) — механики нет по решению, reader хранит решение",
@@ -202,6 +191,9 @@ const ALLOWED = {
   "leadership.core.radiantPresence": "включается по имени Таланта через массивы имён в rules/leadership-talents.mjs (hasBravado и т.п.) — анализатор такую форму не распознаёт",
   "leadership.core.rally": "включается по имени Таланта через массивы имён в rules/leadership-talents.mjs (hasBravado и т.п.) — анализатор такую форму не распознаёт",
   "leadership.core.rancor": "включается по имени Таланта через массивы имён в rules/leadership-talents.mjs (hasBravado и т.п.) — анализатор такую форму не распознаёт",
+  // Читатели проставлены 05.12.2026 (справка Аудита spravka-ostatok-talanty-cherty-0512): обе работали давно, заглушка была пустой.
+  "leadership.core.backToBack": "включается по имени Таланта через массивы имён в rules/leadership-talents.mjs (hasBackToBack) — анализатор такую форму не распознаёт",
+  "leadership.core.warChant": "включается по имени Таланта через массивы имён в rules/leadership-talents.mjs (hasWarChant) — анализатор такую форму не распознаёт",
   "sage.core.totalRecall": "работает по имени Таланта (Total Recall) в sheets/item-picker.mjs — флага нет",
   "minion.core.minionOfChaos": "работает по имени Таланта при покупке (apps/minion-talent.mjs) — флага нет",
   "psyker.core.alpha": "работает без включателя: лист не ограничивает бPR по W.b и Cor.b — флага нет",

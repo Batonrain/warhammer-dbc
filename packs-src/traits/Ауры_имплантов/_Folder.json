@@ -1,0 +1,23 @@
+{
+  "name": "Ауры имплантов",
+  "type": "Item",
+  "sorting": "m",
+  "_id": "ImplAuraFld0512a",
+  "description": "",
+  "folder": null,
+  "sort": 0,
+  "color": null,
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!folders!ImplAuraFld0512a"
+}

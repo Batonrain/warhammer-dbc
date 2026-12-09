@@ -22,6 +22,7 @@ import { WALL_PASS_ACTION, SACRED_WALL_FLAG, WARP_WALL_FLAG, SEE_THROUGH_MODE, w
   barrierOnPath, wallsCrossed, cutWallPlan } from "../rules/wall-pass.mjs";
 import { isItemActive, syncItemEffectsDisabled } from "../apps/effects.mjs";
 import { PSY_TIMED_FLAG } from "../rules/psy-duration.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 const NS = "warhammer-dbc";
 const actorOf = token => token?.actor ?? token?.document?.actor ?? null;
@@ -142,7 +143,7 @@ function onMoveToken(tokenDoc, movement, _operation, user) {
     width: Math.round((Number(tokenDoc.width) || 1) * (canvas?.grid?.size || 100)), cuts };
   if (game.user?.isGM) return applyWallCut(payload, game.user);
   if (!game.users?.activeGM) return ui.notifications?.warn("Стену после прохода правит Мастер — его нет в игре: проём не создан.");
-  game.socket?.emit("system.warhammer-dbc", { action: "wallCut", userId: game.user.id, ...payload });
+  sendToGM("wallCut", payload);
 }
 
 /** Псалом Открытых Врат вне боя: после первого прохода сквозь стены срок «до конца Хода» снимается. */

@@ -12,7 +12,7 @@
 // (combat/attack.mjs). Три последних спрашивают ЭТОТ файл — один ответ на
 // вопрос «страдает ли актор от слепоты», а не три копии проверки Черт.
 
-import { isBlindedActor, itemHasName, blindsightActive, manifestedGift } from "./predicates.mjs";
+import { isBlindedActor, itemHasName, blindsightActive, manifestedGift, voidBlindsDaemon } from "./predicates.mjs";
 import { hasRuleFlag } from "./flags.mjs";
 import { ALT_SENSES_TRAITS, ALT_SENSES_CAPABILITIES } from "./library/conditions.mjs";
 
@@ -42,5 +42,5 @@ export function hasAlternativeSenses(actor) {
  */
 export function suffersBlindness(actor, { extraBlind = false } = {}) {
   if (!(isBlindedActor(actor) || extraBlind)) return false;
-  return !hasAlternativeSenses(actor);
+  return voidBlindsDaemon(actor) || !hasAlternativeSenses(actor);
 }

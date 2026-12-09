@@ -93,6 +93,23 @@ describe("radiantPresenceSeenBy — сцена", () => {
     expect(radiantPresenceSeenBy(actor("Боец")).seen).toBe(false);
   });
 
+  it("носитель за спиной цели (вне сектора обзора), но в 30 м — слышит, засчитан", () => {
+    const holder = actor("Лидер", [RADIANT]);
+    const me = actor("Боец");
+    scene([token(holder, 300), token(me, 0, { rotation: 180, angle: 90 })]);
+    expect(radiantPresenceSeenBy(me)).toEqual({ seen: true, holders: ["Лидер"] });
+  });
+
+  it("за спиной, но цель оглохла — не засчитан", () => {
+    const holder = actor("Лидер", [RADIANT]);
+    const me = actor("Боец");
+    me.system.conditions = { deafened: true };
+    const myTok = token(me, 0, { rotation: 180, angle: 90 });
+    myTok.document.actor = me;
+    scene([token(holder, 300), myTok]);
+    expect(radiantPresenceSeenBy(me).seen).toBe(false);
+  });
+
   it("токен цели берётся из getActiveTokens, если он есть у актора", () => {
     const holder = actor("Лидер", [RADIANT]);
     const me = actor("Боец");
@@ -104,13 +121,13 @@ describe("radiantPresenceSeenBy — сцена", () => {
 });
 
 describe("radiantPresenceHint", () => {
-  it("без видимости — только объяснение, что «слышит» ставится руками", () => {
+  it("никого не заметил — только объяснение, как ставится галочка", () => {
     const t = radiantPresenceHint({ seen: false, holders: [] });
-    expect(t).toContain("слышит");
+    expect(t).toContain("слышит — в 30 м");
     expect(t).not.toContain("Проставлено");
   });
   it("с видимостью — называет носителя", () => {
-    expect(radiantPresenceHint({ seen: true, holders: ["Лидер"] })).toContain("Проставлено по видимости: Лидер");
+    expect(radiantPresenceHint({ seen: true, holders: ["Лидер"] })).toContain("Проставлено (видит или слышит): Лидер");
   });
 });
 
@@ -158,7 +175,7 @@ describe("диалог Теста Страха — галочка по види�
     scene([token(h, 300), token(m, 0)]);
     openFearDialog(m);
     expect(captured.dialog.content).toContain('id="fear-prop-radiant" type="checkbox" checked');
-    expect(captured.dialog.content).toContain("Проставлено по видимости: Лидер");
+    expect(captured.dialog.content).toContain("Проставлено (видит или слышит): Лидер");
     expect(captured.dialog.content).toContain('id="fear-prop-jaws" type="checkbox"/>');
   });
 
@@ -192,7 +209,7 @@ describe("диалог Запугивания и Полевой Казни — �
     scene([token(h, 300), token(target, 0), token(attacker, 600, { disposition: -1 })]);
     await intimidateDialog(attacker, target);
     expect(captured.dialog.content).toContain('id="intim-radiant" type="checkbox" checked');
-    expect(captured.dialog.content).toContain("Проставлено по видимости: Лидер");
+    expect(captured.dialog.content).toContain("Проставлено (видит или слышит): Лидер");
     expect(captured.dialog.content).toContain('id="intim-jaws" type="checkbox"/>');
   });
 

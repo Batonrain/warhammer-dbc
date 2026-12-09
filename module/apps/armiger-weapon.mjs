@@ -17,7 +17,7 @@
 //  Бестиарий скрыт от игрока (ownership.PLAYER:"NONE") — как и в
 //  module/apps/demon-summon.mjs, реальный Inf демона узнаёт только ГМ,
 //  поэтому здесь тот же приём: ГМ — напрямую, иначе сокет-релей
-//  (action:"bindArmigerWeapon", обработчик — warhammer-dbc.mjs).
+//  (action:"bindArmigerWeapon", обработчик — module/socket-handlers.mjs).
 //
 //  W.b демона — не берётся из профиля конкретного бестиарного актора (тот же
 //  подход, что у GM-инструмента Осквернения — DEMON_INF_FORMULAS): все четыре
@@ -26,6 +26,7 @@
 
 import { DEMON_WEAPON_COMMON, addFlatDamage } from "../constants/demon-weapon.mjs";
 import { findBestiaryActor } from "./demon-summon.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 export { DEMON_WEAPON_COMMON };
 
@@ -75,7 +76,7 @@ export async function bindArmigerWeapon(weaponUuid, demonName, god = "undivided"
   return { ok: true, weaponName: weapon.name };
 }
 
-/** ГМ — напрямую; иначе сокет-релей (обработчик — warhammer-dbc.mjs, action:"bindArmigerWeapon"). */
+/** ГМ — напрямую; иначе сокет-релей (обработчик — module/socket-handlers.mjs, action:"bindArmigerWeapon"). */
 export async function defaultBindArmigerWeaponFn(weaponUuid, demonName, god) {
   if (!weaponUuid || !demonName) return;
   if (game.user?.isGM) {
@@ -90,8 +91,7 @@ export async function defaultBindArmigerWeaponFn(weaponUuid, demonName, god) {
     ui.notifications?.warn("Нет активного Мастера — оружие не осквернено, свяжите демона вручную во вкладке «Осквернение».");
     return { ok: false, reason: "Нет активного Мастера." };
   }
-  game.socket?.emit("system.warhammer-dbc",
-    { action: "bindArmigerWeapon", userId: game.user?.id, weaponUuid, demonName, god });
+  sendToGM("bindArmigerWeapon", { weaponUuid, demonName, god });
   // За сокетом результат недоступен по устройству: вселение выполнит ГМ у себя.
   return { ok: true, relayed: true };
 }

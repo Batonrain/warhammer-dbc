@@ -56,3 +56,21 @@ describe("Пожиратель Мертвечины", () => {
     expect(() => new Function("devourCorpse", "actor", `return (async function(){${s.code}})`)).not.toThrow();
   });
 });
+
+describe("Пожиратель Мертвечины: труп на расстоянии рукопашной (стр. 152)", () => {
+  it("далёкий труп — предупреждение без пиршества", async () => {
+    const { devourCorpse } = await import("../../module/combat/plague-monk.mjs");
+    const { captured, resetCaptured } = await import("../support/foundry-stub.mjs");
+    resetCaptured();
+    globalThis.canvas = { grid: { size: 100, distance: 1 }, scene: { grid: { size: 100, distance: 1 } } };
+    const corpse = { name: "Труп", system: { characteristics: { t: { bonus: 3 } } } };
+    globalThis.game.user.targets = new Set([{ actor: corpse, document: { x: 900, y: 0, width: 1, height: 1 } }]);
+    const monk = { name: "Монах", items: [{ type: "trait", name: "Carrion Eater / Пожиратель Мертвечины" }], system: {},
+      getActiveTokens: () => [{ document: { x: 0, y: 0, width: 1, height: 1 } }] };
+    await devourCorpse(monk);
+    expect(captured.warnings.join(" ")).toContain("дальше рукопашной");
+    expect(captured.rolls.length).toBe(0);
+    delete globalThis.canvas;
+    globalThis.game.user.targets = new Set();
+  });
+});

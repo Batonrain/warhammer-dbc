@@ -23,6 +23,7 @@ import { CHARACTERISTICS } from "../constants/characteristics.mjs";
 import { WEAPON_PROPERTIES } from "../constants/weapon-properties.mjs";
 import { isCapabilityAvailable, markCapabilityUsed } from "./cooldown.mjs";
 import { baseIsCharge } from "./melee-base.mjs";
+import { onceLimitKey } from "./once-limit.mjs";
 
 // ВОССТАНОВЛЕНО 21.09.2026 после потери незакоммиченных правок (параллельная
 // сессия влила origin/main в эту же рабочую копию и откатила отслеживаемые
@@ -673,11 +674,7 @@ export const LEGACY_GUARDIAN_FLAG = "legacyGuardianMark";
  * же приём, что hatredRules — предикат сам решает, применяется ли).
  *
  * Рукопашная ветка («перебросить один проваленный тест Парирования в Раунд,
- * Баланс поднимается до 0») реализована напрямую в combat/defense.mjs —
- * НЕ через общий resolveTest-конвейер (Парирование, как и Уклонение, считает
- * свой Порог/переброс напрямую), а через локальный примитив этого файла же
- * (guardianLegacyMeleeActive/guardianLegacyBalanceFloor/
- * LEGACY_GUARDIAN_PARRY_REROLL_CAPABILITY, раз-в-Раунд, ниже).
+ * Баланс поднимается до 0») — legacyDefenceRerollRules и legacyBalanceFloor ниже.
  */
 /**
  * Скорая Кончина/versatile 7-7 (стр. 428): «Первое успешное попадание этого
@@ -872,68 +869,52 @@ export function pendulumLegacyFlagValue(weapon, attackModifier) {
   return { weaponId: weapon.id, bonus: Number(attackModifier) || 0 };
 }
 
-/** Бонус к текущему тесту Избегания от Маятника — 0, если флага нет (defense.mjs гасит его после чтения, «один раз»). */
+/** Бонус к тесту Избегания от Маятника — 0, если флага нет (combat/defense.mjs гасит флаг, когда бонус взят, «один раз»). */
 export function pendulumLegacyBonus(actor) {
   return Number(actor?.getFlag?.("warhammer-dbc", LEGACY_PENDULUM_FLAG)?.bonus) || 0;
 }
 
-/** Раз-в-Раунд ключ переброса Парирования (module/rules/cooldown.mjs, unit:"round"). */
-export const LEGACY_GUARDIAN_PARRY_REROLL_CAPABILITY = "mutation.legacyGuardianParryReroll";
-
 /**
- * Защитник/vigilant 8-8, рукопашная ветка (wdbc-1rno.35, стр. 428): «Может
- * перебросить один проваленный тест Парирования в Раунд. Если его Баланс
- * ниже 0, он поднимается до 0.» Реализовано напрямую в combat/defense.mjs —
- * тест Парирования не проходит через общий resolveTest-конвейер.
+ * Защитник/vigilant 8-8 (рукопашная) и Неприступное/versatile 5-6 (стр. 428): «Если его
+ * Баланс ниже 0, он поднимается до 0» — Баланс этого оружия при Парировании
+ * (combat/defense.mjs::parryProfile). «Игнорируя негативные модификаторы от этого оружия»
+ * Неприступного — это и есть его отрицательный Баланс.
  */
-export function guardianLegacyMeleeActive(weapon) {
-  return weapon?.system?.weaponClass === "melee" && takenMutationNames(weapon).has("Защитник");
-}
-
-/** Баланс не ниже 0 при активном Защитнике на этом оружии — 0 подставляется вместо отрицательного. */
-export function guardianLegacyBalanceFloor(weapon, rawBalance) {
-  if (!guardianLegacyMeleeActive(weapon)) return rawBalance;
-  return Math.max(0, Number(rawBalance) || 0);
+export function legacyBalanceFloor(weapon, rawBalance) {
+  const names = takenMutationNames(weapon);
+  const on = names.has("Неприступное") || (names.has("Защитник") && weapon?.system?.weaponClass === "melee");
+  return on ? Math.max(0, Number(rawBalance) || 0) : rawBalance;
 }
 
 /**
- * Неприкасаемый/vigilant 5-6 (стр. 428): «Рукопашная: в Защитной Стойке
- * персонаж может перебрасывать тесты Избегания. Стрелковая: находясь в
- * Укрытии — то же.» Книга не говорит «этим оружием» (в отличие от
- * Защитника выше) — это личная способность от факта ношения ЛЮБОГО
- * экипированного Оружия Наследия с этой Мутацией, не только того, которым
- * защищаются (то же чтение, что Наследие Ярости/Крови — «пока вооружён»).
- * Мелкий/стрелковый класс оружия С ЭТОЙ Мутацией решает, какое условие
- * действует (Стойка или Укрытие) — оружие только одно, обе ветки книги не
- * бывают активны разом у одного персонажа.
- *
- * `inCover` вычисляет вызывающая сторона (defense.mjs, через уже готовый
- * combat/cover.mjs::coverBonusForShot) — этот модуль документов Foundry не
- * касается.
+ * Неприкасаемый/vigilant 5-6 (стр. 428): «Рукопашная: в Защитной Стойке персонаж может
+ * перебрасывать тесты Избегания. Стрелковая: находясь в Укрытии — то же.» Не «этим
+ * оружием» — достаточно носить экипированное Оружие Наследия с Мутацией; его класс решает,
+ * какое условие действует. `inCover` — функция: зону Укрытия под токеном считает
+ * Foundry-сторона (combat/hunker-down.mjs::isInCover), и только для стрелковой ветки.
  */
-export function unassailableLegacyDodgeAdvantage(actor, inCover) {
+export function unassailableLegacyDodgeAdvantage(actor, inCover = () => false) {
   const weapon = equippedLegacyWeaponWithMutation(actor, "Неприкасаемый");
   if (!weapon) return false;
   const melee = weapon.system?.weaponClass === "melee" || weapon.system?.weaponClass === "thrown";
-  return melee ? actor?.system?.meleeStance === "defensive" : !!inCover;
+  return melee ? actor?.system?.meleeStance === "defensive" : !!inCover();
 }
-
-/** Раз-в-Раунд ключ переброса (module/rules/cooldown.mjs, unit:"round"). */
-export const LEGACY_UNBREAKABLE_REROLL_CAPABILITY = "mutation.legacyUnbreakableReroll";
 
 /**
- * Неприступное/versatile 5-6 (стр. 428): «Раз в Раунд может перебросить
- * тест на Избегание, игнорируя негативные модификаторы этого оружия.»
- * Реализовано напрямую в defense.mjs, тем же приёмом, что Защитник выше.
+ * Перебросы Избегания от Мутаций Наследия — кнопкой на карточке проваленной защиты
+ * (rules/defence-reroll.mjs, область Уклонения и Парирования): Неприкасаемый — без
+ * ограничения; Неприступное — раз в Раунд; Защитник (рукопашное) — один проваленный тест
+ * Парирования в Раунд. Источник правил регистрирует combat/defense.mjs.
  */
-export function unbreakableLegacyActive(weapon) {
-  return takenMutationNames(weapon).has("Неприступное");
-}
-
-/** Игнорирует отрицательный Баланс этого оружия — используется вместе с переброс-капабилити выше. */
-export function unbreakableLegacyBalanceFloor(weapon, rawBalance) {
-  if (!unbreakableLegacyActive(weapon)) return rawBalance;
-  return Math.max(0, Number(rawBalance) || 0);
+export function legacyDefenceRerollRules(actor, inCover = () => false) {
+  const rules = [];
+  const add = (id, target, label, perRound) => rules.push({ id, label, effects: [{ kind: "rollMode", target,
+    mode: "keepBest", rolls: 2, label, ...(perRound ? { limit: onceLimitKey("round", id) } : {}) }] });
+  if (unassailableLegacyDodgeAdvantage(actor, inCover)) add("legacyUnassailable.reroll", "evasion", "Неприкасаемый (Наследие)", false);
+  if (equippedLegacyWeaponWithMutation(actor, "Неприступное")) add("legacyUnbreakable.reroll", "evasion", "Неприступное (Наследие): раз в Раунд", true);
+  const guardian = equippedLegacyWeaponWithMutation(actor, "Защитник");
+  if (guardian?.system?.weaponClass === "melee") add("legacyGuardian.parryReroll", "skill:parry", "Защитник (Наследие): раз в Раунд", true);
+  return rules;
 }
 
 /** Флаг «накопленный штраф Карателя» на ЦЕЛИ, ключ — id оружия. */

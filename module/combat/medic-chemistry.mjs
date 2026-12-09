@@ -6,6 +6,7 @@ import { esc, _degWord } from "../helpers/utils.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
+import { advanceWorldClock } from "../helpers/world-clock.mjs";
 import { spendInfamyPoint } from "./noise-marine.mjs";
 import { actorHasInfamyPoint } from "../apps/infamy-points.mjs";
 import { writeToTarget } from "./gm-relay.mjs";
@@ -96,7 +97,7 @@ export async function cookMixes(actor) {
   await saveStock(actor, "cook", drug, n);
   await postTestCard(actor, {
     icon: "🧪", title: `Повар — ${esc(actor.name)}`,
-    lines: [`<div class="roll-threshold">Потрачено 1 Очко Бесчестия, 5 минут: <b>${n}</b> смес${n === 1 ? "ь" : "ей"} против «${esc(drug)}» (I.b). Запас: ${medicStock(actor).cook[stockKey(drug)] ?? n}. Смесь утоляет зависимость как полноценная доза — кнопка «Дать смесь».</div>`]
+    lines: [`<div class="roll-threshold">Потрачено 1 Очко Бесчестия, 5 минут: <b>${n}</b> смес${n === 1 ? "ь" : "ей"} против «${esc(drug)}» (I.b). Запас: ${medicStock(actor).cook[stockKey(drug)] ?? n}. Смесь утоляет зависимость как полноценная доза — кнопка «Дать смесь».</div>`, `<div class="roll-threshold">${await advanceWorldClock(5 * 60)}</div>`]
   }, { sound: false });
 }
 

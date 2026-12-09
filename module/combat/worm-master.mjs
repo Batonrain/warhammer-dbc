@@ -19,6 +19,7 @@ import { payActions } from "./cult-common.mjs";
 import { applyWoundLoss } from "../rules/wounds.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -67,7 +68,7 @@ export async function useWormMaster(actor) {
     const res = await spawnWormSwarm(actor.uuid, bonus);
     if (!res.ok) ui.notifications.warn(res.reason);
   } else if (game.users?.activeGM) {
-    game.socket?.emit("system.warhammer-dbc", { action: "summonWormSwarm", userId: game.user.id, masterUuid: actor.uuid, bonusWounds: bonus });
+    sendToGM("summonWormSwarm", { masterUuid: actor.uuid, bonusWounds: bonus });
   } else {
     ui.notifications.warn(`Нет активного Мастера — Рой (+${bonus} Ран) нужно разместить вручную.`);
   }
@@ -111,7 +112,7 @@ export async function dismissWormSwarms(actor) {
   if (!swarms.length) return 0;
   if (!game.user?.isGM) {
     if (!game.users?.activeGM) { ui.notifications?.warn("Нет активного Мастера — Рои уберите вручную."); return 0; }
-    game.socket?.emit("system.warhammer-dbc", { action: "dismissWormSwarms", userId: game.user?.id, masterUuid: actor.uuid });
+    sendToGM("dismissWormSwarms", { masterUuid: actor.uuid });
     return swarms.length;
   }
   for (const s of swarms) {

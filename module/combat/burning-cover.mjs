@@ -27,6 +27,7 @@ import {
   burningCoverUntil, isCoverBurning, turnEndRound,
   coverIgnitionPatch, coverExtinguishPatch, regionsOverlapBySampling
 } from "../rules/burning-cover.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 /** Это зона Укрытия (поведение cover, не отключённое)? */
 export function isCoverRegion(region) {
@@ -91,7 +92,7 @@ export async function igniteCoversUnderTemplate(templateRegion, { attackerName =
   if (game.user.isGM) {
     await applyBurningCovers(payload);
   } else if (game.users?.activeGM) {
-    game.socket?.emit("system.warhammer-dbc", { action: "burnCovers", userId: game.user.id, ...payload });
+    sendToGM("burnCovers", payload);
   } else {
     ui.notifications.warn("⚠️ Пироман: Мастера нет в игре — укрытия подожечь некому.");
     return [];

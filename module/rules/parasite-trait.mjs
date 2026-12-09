@@ -120,18 +120,21 @@ export function applyParasiteFusion(actor, system) {
  * флаг в дельте). Возвращает число пересчитанных.
  */
 export function refreshParasiteHosts(parasite) {
+  const hosts = parasiteHostsOf(parasite);
+  for (const host of hosts) {
+    host.reset?.();
+    if (host.sheet?.rendered) host.sheet.render(false);
+  }
+  return hosts.length;
+}
+
+/** Хосты, которыми сейчас управляет этот паразит: мировые акторы и акторы токенов сцены. */
+export function parasiteHostsOf(parasite) {
   const uuid = parasite?.uuid;
-  if (!uuid || typeof game === "undefined") return 0;
+  if (!uuid || typeof game === "undefined") return [];
   const candidates = new Set([
     ...(game.actors ?? []),
     ...((typeof canvas !== "undefined" && canvas?.tokens?.placeables) || []).map(t => t?.actor).filter(Boolean)
   ]);
-  let n = 0;
-  for (const host of candidates) {
-    if (possessingParasiteUuid(host) !== uuid) continue;
-    host.reset?.();
-    if (host.sheet?.rendered) host.sheet.render(false);
-    n++;
-  }
-  return n;
+  return [...candidates].filter(host => possessingParasiteUuid(host) === uuid);
 }

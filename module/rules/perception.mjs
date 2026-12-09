@@ -32,7 +32,7 @@
 import { tokenDocDistance } from "../regions/auras.mjs";
 import { isWithinArc, bearingDegrees, facingBearing } from "./facing.mjs";
 import { sightRangeOf } from "./vision-target.mjs";
-import { itemHasName, isBlindedActor, manifestedGift, blindsightActive } from "./predicates.mjs";
+import { itemHasName, isBlindedActor, manifestedGift, blindsightActive, isTrueFormDaemon, inPariahVoidTrait } from "./predicates.mjs";
 import { hasRuleFlag } from "./flags.mjs";
 import { liveTraitRating } from "./flight-speed.mjs";
 import { mechRollData } from "./mech-formula.mjs";
@@ -45,7 +45,6 @@ import { headlessSightAngle } from "./headless.mjs";
 
 /** Ступени освещённости книги (Нимб Тьмы). */
 export const LIGHT = Object.freeze({ blinding: "blinding", bright: "bright", dim: "dim", dark: "dark" });
-export const LIGHT_LABELS = Object.freeze({ blinding: "Ослепительный", bright: "Яркий", dim: "Слабый", dark: "Тьма" });
 
 export const SONAR_RANGE_M = 30;
 export const VOICE_RANGE_M = 30;
@@ -191,6 +190,10 @@ export function perceives(observerDoc, targetDoc, grid, ctx = {}) {
   const from = tokenCenter(observerDoc, size);
   const to = tokenCenter(targetDoc, size);
   const walled = !!ctx.sightBlocked?.(from, to);
+
+  // Демон в Истинной Форме ничего не видит и не чувствует в ауре Парии — ни сам в ней, ни цель в ней.
+  if (isTrueFormDaemon(actor) && (inPariahVoidTrait(actor) || inPariahVoidTrait(targetDoc.actor)))
+    return { seen: false, by: null, why: "Пустота Парии" };
 
   // Сонар: круговой, 30 м, сквозь стены (запертую комнату решает ГМ), без света.
   if (senses.sonar && d <= senses.sonar) return { seen: true, by: "sonar", why: "Сонарное Чувство" };

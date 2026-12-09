@@ -15,6 +15,7 @@
 
 import { warpSoakPoolDef, warpPoolAbsorb, resourcePoolValue, resourceAmountLabel, resourcePoolMaxLabel } from "../rules/resource-pools.mjs";
 import { rollResilienceTest } from "./resilience-test.mjs";
+import { esc } from "../helpers/utils.mjs";
 import { statusApplyFields } from "./status-resist.mjs";
 import { conditionLevelField } from "../constants/conditions.mjs";
 
@@ -35,7 +36,7 @@ export async function thirstWarpIntercept(actor, rawNet) {
   let note = `${def.label}: урон варп-оружия ${r.absorbed} поглощён — потрачено ${resourceAmountLabel(def.key, r.spent, def)}`
     + ` (осталось ${have - r.spent} / ${resourcePoolMaxLabel(def)})${r.remaining ? `, ${r.remaining} — в Раны` : ""}.`;
   const test = await rollResilienceTest(actor, "t", {
-    title: `${def.label}: тошнит кровью`, mod: 10, charLabel: "T",
+    title: `${esc(def.label)}: тошнит кровью`, mod: 10, charLabel: "T",
     successText: "Устоял на ногах", failText: "Оглушён на 1 Раунд"
   });
   if (!test.success) {

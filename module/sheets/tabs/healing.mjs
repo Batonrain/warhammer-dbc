@@ -465,7 +465,7 @@ async function charTest(actor, char, extra = 0) {
   const threshold = base + ruleMods.total + extra;
   const roll = await new Roll("1d100").evaluate();
   const rules = ruleMods.parts.length ? ` (${esc(ruleMods.parts.join(", "))})` : "";
-  return { roll, threshold, success: roll.total <= threshold, rules };
+  return { roll, threshold, success: testOutcome(roll.total, threshold).success, rules };
 }
 
 /**
@@ -555,7 +555,7 @@ async function applyAmputate(medic, patient, { mod, limb, narthecium, bodySide =
     const roll = await new Roll("1d100").evaluate();
     rolls.push(roll);
     const butcher = butcherAutoPass(medic, narthecium);
-    success = butcher || roll.total <= eff;
+    success = butcher || testOutcome(roll.total, eff).success;
     lines.push(`${rollIcon("blood","#ff6b6b")}<b>Ампутация</b> (${def.label}): Медицина−10${mod ? `${mod >= 0 ? "+" : ""}${mod}` : ""} → порог <b>${eff}</b>, бросок <b>${roll.total}</b> — ${success ? `<span class="roll-success">Успех</span>` : `<span class="roll-failure">Провал</span>`}`);
     if (butcher) lines.push("Мясник с Нартецием — тест пройден автоматически.");
     const ls = await legionSurgeryPass(medic, success, "Ампутация");
@@ -610,7 +610,7 @@ async function applySetLimb(medic, patient, { mod, side, narthecium }) {
   const roll = await new Roll("1d100").evaluate();
   const rolls = [roll];
   const butcher = butcherAutoPass(medic, narthecium);
-  const rolled = butcher || roll.total <= eff;
+  const rolled = butcher || testOutcome(roll.total, eff).success;
   const ls = await legionSurgeryPass(medic, rolled, "Фиксация конечности");
   const success = ls.success;
   const modTxt = [limbMod ? `${limbMod} (конечность)` : "", mod ? `${mod >= 0 ? "+" : ""}${mod}` : ""].filter(Boolean).join(" ");
@@ -663,7 +663,7 @@ async function applyReattach(medic, patient, { mod, limb, bodySide = "", theatre
   const eff = medicaeEff(medic, patient, mod + pen + field.penalty);
   const roll = await new Roll("1d100").evaluate();
   const rolls = [roll];
-  const rolled = roll.total <= eff;
+  const rolled = testOutcome(roll.total, eff).success;
   const ls = await legionSurgeryPass(medic, rolled, "Пришивание конечности");
   const success = ls.success;
   const lines = [
@@ -713,7 +713,7 @@ async function applyStumpCare(medic, patient, { mod, limb, bodySide = "" }) {
   const pMod = patientHealingMod(patient);
   const eff = medicaeEff(medic, patient, mod - 10);
   const roll = await new Roll("1d100").evaluate();
-  const rolled = roll.total <= eff;
+  const rolled = testOutcome(roll.total, eff).success;
   const ls = await legionSurgeryPass(medic, rolled, "Обработка обрубка");
   const success = ls.success;
   const lines = [
@@ -790,7 +790,7 @@ async function applyStopBleeding(medic, patient, { mod, tourniquet, patientActiv
     return { success: true, auto: true };
   }
   const roll = await new Roll("1d100").evaluate();
-  const rolled = roll.total <= eff;
+  const rolled = testOutcome(roll.total, eff).success;
   const ls = await legionSurgeryPass(medic, rolled, "Остановить Кровотечение");
   const success = ls.success;
   const why = [
@@ -849,7 +849,7 @@ async function applyGangreneSurgery(medic, patient, { mod, limb, theatre, bodySi
   const pMod = patientHealingMod(patient);
   const eff = medicaeEff(medic, patient, mod - 30 + field.penalty);
   const roll = await new Roll("1d100").evaluate();
-  const rolled = roll.total <= eff;
+  const rolled = testOutcome(roll.total, eff).success;
   const ls = await legionSurgeryPass(medic, rolled, "Операция от Гангрены");
   const success = ls.success;
   const lines = [
@@ -915,7 +915,7 @@ async function applyComaWake(medic, patient, { mod }) {
   const pMod = patientHealingMod(patient);
   const eff = medicaeEff(medic, patient, mod - 40);
   const roll = await new Roll("1d100").evaluate();
-  const rolled = roll.total <= eff;
+  const rolled = testOutcome(roll.total, eff).success;
   const ls = await legionSurgeryPass(medic, rolled, "Вывод из комы");
   const success = ls.success;
   const lines = [
@@ -958,7 +958,7 @@ async function applyDiseaseCure(medic, patient, { mod, diseaseCare, diseaseId })
   const pray = prayer ? prayerCureThreshold(medic) : null;
   const eff = prayer ? pray.value + mod : medicaeEff(medic, patient, mod + careMod + dMod);
   const roll = await new Roll("1d100").evaluate();
-  const rolled = roll.total <= eff;
+  const rolled = testOutcome(roll.total, eff).success;
   const ls = prayer ? { success: rolled, line: "" } : await legionSurgeryPass(medic, rolled, "Лечение болезни");
   const success = ls.success;
   const careLabel = { bedRest: "постельный режим", rest: "просто отдых", none: "ни то ни другое" }[diseaseCare] ?? "постельный режим";
@@ -1071,7 +1071,7 @@ export async function resolveBionicTest(medic, patient, { mod, limb, bodySide = 
   const eff = medicaeEff(medic, patient, mod + pen + field.penalty + (gsBionic?.mod ?? 0));
   const roll = await new Roll("1d100").evaluate();
   const rolls = [roll];
-  const rolled = roll.total <= eff;
+  const rolled = testOutcome(roll.total, eff).success;
   const ls = await legionSurgeryPass(medic, rolled, "Установка бионики/кибернетики");
   const success = ls.success;
   const lines = [
@@ -1222,8 +1222,9 @@ export async function applyHealing(medic, patient, rawOpts) {
     // «Просто Царапина» (Талант Медика): автоуспех Первой Помощи легко
     // раненным — возможность medic.core.butAScratch.
     const autoPass = lvl.key === "light" && hasRuleFlag(medic, "medic.core.butAScratch");
-    const rolled = autoPass || rv <= eff;
-    const deg = autoPass ? 1 : Math.floor(Math.abs(rolled ? eff - rv : rv - eff) / 10) + 1;
+    const tOut = testOutcome(rv, eff, { autoSuccess: autoPass });
+    const rolled = tOut.success;
+    const deg = autoPass ? 1 : tOut.deg;
     // Быстрые Стежки: I.b медика для эффективности вдвое ниже (окр.▲).
     const medicIb = medic.system.characteristics?.int?.bonus ?? 0;
     const fast = !!opts.fastStitches && hasTalentCapability(medic, FAST_STITCHES_CAP);
@@ -1272,7 +1273,7 @@ export async function applyHealing(medic, patient, rawOpts) {
       const eff = medSkill() + careMod;
       const roll = await new Roll("1d100").evaluate();
       rolls.push(roll);
-      const ls = await legionSurgeryPass(medic, roll.total <= eff, "Медицинский уход");
+      const ls = await legionSurgeryPass(medic, testOutcome(roll.total, eff).success, "Медицинский уход");
       const ok = ls.success;
       careSucceeded = ok;
       if (lvl.key === "critical") {

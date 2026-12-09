@@ -38,6 +38,8 @@
 //      Апокрифа цели); нужен соответствующий Талант у инициатора, а для ⚙ — цель,
 //      подключённая к Ноосфере. Расстояние и согласие цели ведёт стол. Записи по одной
 //      цели идут по очереди (SERIAL_KINDS), чтобы две одновременные передачи складывались.
+//    • passByMove — Пропустить (Ворон): токен атакующего за спину Ворона; точку считает ГМ сам.
+//    • roundhousePush — Пинок с Разворота: отброс токена цели, не дальше ½S.b м инициатора (сверяет ГМ).
 //    • singForMeDamage / singForMeBoon / wallPush — Шумовой Десантник (Sahara 1-54b9): «Спой Мне!»
 //      (2d10 непоглощаемого R урона жертве; +1 Очко Бесчестия и снятие Усталости палачу и наблюдателям —
 //      поклонникам Слаанеш) и Стена Диссонанса (отброс токена цели; дальность ограничена Cor.b×3 м
@@ -54,6 +56,9 @@
 //    • soulBondLink / soulBondShare / soulBondDeathLoss — Связывание Души (combat/soul-binding.mjs): метка связи
 //      цели (инициатор уже записал её у себя), доля урона Выжигания/Варп-Оружия партнёру (1…200), потеря 2d10 W
 //      Ритуалистом при смерти цели (инициатор — мёртвая цель). Цель и инициатор обязаны быть связаны.
+//    • observerGrant — «видеть его глазами» (rules/observer-vision.mjs): игрокам-владельцам инициатора право
+//      «Наблюдатель» на цель; цель — связанный душой партнёр или носитель-псайбер инициатора. Права пишет только ГМ
+//      (writeViaGM), поэтому и владелец цели шлёт запись ГМу.
 //    • crownOfThorns — Корона Шипов (руническая вязь, core-9): 1…10 непоглощаемого урона псайкеру, проигравшему
 //      встречный W носителю; нужна вязь у инициатора.
 //    • voltagheistChapel — Вольтагейст Капелла (core-7 п.6): щит-купол союзнику; без полезной нагрузки,
@@ -78,6 +83,8 @@ import { checkImperativeOp } from "./imperative-write.mjs";
 import { isVoltagheistChapel, voltagheistShieldSustained } from "../rules/voltagheist.mjs";
 import { hasInspireWrath, inspiredHatredData, HATRED_PACK_ID } from "../rules/inspire-wrath.mjs";
 import { hasAbility } from "../rules/ability-by-key.mjs";
+import { hasPugilistTalent } from "../rules/pugilist-talents.mjs";
+import { hasPassBy } from "../rules/raven-talents.mjs";
 import {
   hasHarbingerOfHeresy, hasLitanyOfChaos, hasLayOnHands, hasMartyr, litanyOptions, isSubordinateOf, isFaithfulOf,
   LAY_ON_HANDS_USAGE
@@ -95,8 +102,11 @@ import { resonanceCap } from "../rules/resonance.mjs";
 import { sizeOf } from "../rules/predicates.mjs";
 import { isPariah, pariahTouchOutcome } from "../rules/null-zones.mjs";
 import { revenantStage, isSwornEnemy } from "../rules/revenant.mjs";
+import { possessingParasiteUuid } from "../rules/parasite-trait.mjs";
 import { FATE_SAVE_FAILED_FLAG } from "../rules/death-save.mjs";
 import { soulBondPartners } from "../rules/soul-binding.mjs";
+import { getPsychicVessel } from "../rules/psychic-vessel.mjs";
+import { observerOwnershipPatch } from "../rules/observer-vision.mjs";
 import { hasMeleeTalent } from "../rules/melee-talents.mjs";
 import { hasThirst } from "../rules/vampire-thirst.mjs";
 import { hasInfoParry, hasInfoLeech } from "../rules/noosphere-scan.mjs";
@@ -106,6 +116,7 @@ import { FLAME_EATER_FLAG, FLAME_EATER_CAPABILITY } from "../rules/flame-eater.m
 import { hasCloudCognition, hasMotiveEucharist, hasApocryphaCoil, planCloudCognition, planMotiveEucharist,
          cloudCognitionCap, receivedNow, receivedFlagValue, CLOUD_COGNITION_MAX, MOTIVE_EUCHARIST_MAX, CLOUD_COGNITION_RECEIVED_FLAG }
   from "../rules/technomystic-resources.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 /** Какие поля урона приёма разрешено присылать по сокету и их типы (applyDamage). */
 export const RELAY_DAMAGE_FIELDS = Object.freeze({
@@ -123,7 +134,7 @@ const RELAY_DAMAGE_SOURCES = ["grapple", "contact"];
 
 const NS = "warhammer-dbc";
 
-/** Действие сокета (warhammer-dbc.mjs). */
+/** Действие сокета (module/socket-handlers.mjs). */
 export const TARGET_WRITE_ACTION = "targetActorWrite";
 
 /** Флаги Захвата/Жокея, которые разрешено писать в цель (имена — grapple.mjs, jockey.mjs; сверяет тест). */
@@ -289,6 +300,12 @@ export function checkTargetWrite(op, ctx = {}) {
     if (Object.keys(op).some(k => k !== "kind")) return { ok: false, reason: "thrallWyrdDeath: лишние поля" };
     return { ok: true };
   }
+  // Паразит покидает хоста (Трейт Parasite): цель — хост именно этого паразита.
+  if (op.kind === "parasiteLeave") {
+    if (Object.keys(op).some(k => k !== "kind")) return { ok: false, reason: "parasiteLeave: лишние поля" };
+    return possessingParasiteUuid(ctx.target) === ctx.initiator?.uuid
+      ? { ok: true } : { ok: false, reason: "цель не хост этого паразита" };
+  }
   // Лечение сняло штрафы крита (core-14): только вид лечения, списки ГМ фильтрует сам.
   if (op.kind === "critHeal") {
     if (Object.keys(op).some(k => k !== "kind" && k !== "scope")) return { ok: false, reason: "critHeal: лишние поля" };
@@ -338,6 +355,13 @@ export function checkTargetWrite(op, ctx = {}) {
     if (op.kind === "soulBondDeathLoss" && !ctx.initiator?.getFlag?.(NS, "deceased")) return { ok: false, reason: "связанная цель не мертва" };
     return { ok: true };
   }
+  // «Видеть его глазами»: цель связана с инициатором душой или назначена его носителем-псайбером.
+  if (op.kind === "observerGrant") {
+    if (Object.keys(op).some(k => k !== "kind")) return { ok: false, reason: "observerGrant: лишние поля" };
+    const tu = ctx.target?.uuid;
+    const linked = !!tu && (soulBondPartners(ctx.initiator).includes(tu) || getPsychicVessel(ctx.initiator)?.uuid === tu);
+    return linked ? { ok: true } : { ok: false, reason: "цель не связана с инициатором" };
+  }
   // Корона Шипов (руническая вязь, core-9): 1d10 непоглощаемого урона псайкеру, проигравшему носителю встречный W.
   if (op.kind === "crownOfThorns") {
     if (Object.keys(op).some(k => k !== "kind" && k !== "amount")) return { ok: false, reason: "crownOfThorns: лишние поля" };
@@ -377,6 +401,21 @@ export function checkTargetWrite(op, ctx = {}) {
     // Живой Стяг (Герольд, combat/living-banner.mjs): +1 Очко Бесчестия соратнику; число не присылается.
     if (Object.keys(op).some(k => k !== "kind")) return { ok: false, reason: "livingBannerBoon: лишние поля" };
     if (!hasLivingBanner(ctx.initiator)) return { ok: false, reason: "у инициатора нет Живого Стяга" };
+    return { ok: true };
+  }
+  if (op.kind === "passByMove") {
+    // Пропустить (Ворон, combat/raven.mjs): точку за спиной Ворона ГМ считает сам — клиент шлёт только токен.
+    if (Object.keys(op).some(k => !["kind", "tokenUuid"].includes(k))) return { ok: false, reason: "passByMove: лишние поля" };
+    if (typeof op.tokenUuid !== "string" || op.tokenUuid.length > 200) return { ok: false, reason: "passByMove: нет токена" };
+    if (!hasPassBy(ctx.initiator)) return { ok: false, reason: "у инициатора нет Пропустить" };
+    return { ok: true };
+  }
+  if (op.kind === "roundhousePush") {
+    // Пинок с Разворота (combat/roundhouse.mjs): отброс токена цели; дальность ½S.b м инициатора сверяет ГМ при записи.
+    if (Object.keys(op).some(k => !["kind", "tokenUuid", "x", "y"].includes(k))) return { ok: false, reason: "roundhousePush: лишние поля" };
+    if (typeof op.tokenUuid !== "string" || op.tokenUuid.length > 200) return { ok: false, reason: "roundhousePush: нет токена" };
+    if (!Number.isFinite(op.x) || !Number.isFinite(op.y)) return { ok: false, reason: "roundhousePush: точка вне числа" };
+    if (!hasPugilistTalent(ctx.initiator, "roundhouseKick")) return { ok: false, reason: "у инициатора нет Пинка с Разворота" };
     return { ok: true };
   }
   if (op.kind === "wallPush") {
@@ -792,6 +831,14 @@ async function _performTargetWrite(target, op, initiator) {
     if (scar > 0) await target.setFlag("warhammer-dbc", PARIAH_SCAR_FLAG, scar);
     return res;
   }
+  if (op.kind === "passByMove") {
+    const { performPassByMove } = await import("./raven.mjs");
+    return performPassByMove(target, op, initiator);
+  }
+  if (op.kind === "roundhousePush") {
+    const { performRoundhousePush } = await import("./roundhouse.mjs");
+    return performRoundhousePush(target, op, initiator);
+  }
   if (op.kind === "singForMeDamage" || op.kind === "singForMeBoon" || op.kind === "wallPush") {
     const { performNoiseMarineWrite } = await import("./noise-marine.mjs");
     return performNoiseMarineWrite(target, op, initiator);
@@ -811,6 +858,10 @@ async function _performTargetWrite(target, op, initiator) {
   if (op.kind === "soulBondLink" || op.kind === "soulBondShare" || op.kind === "soulBondDeathLoss") {
     const { performSoulBondWrite } = await import("./soul-binding.mjs");
     return performSoulBondWrite(target, op, initiator);
+  }
+  if (op.kind === "observerGrant") {
+    const patch = observerOwnershipPatch(target, initiator, game.users ?? []);
+    return Object.keys(patch).length ? target.update(patch) : null;
   }
   if (op.kind === "charDamage") {
     const { applyCharDamageButton } = await import("./char-damage-button.mjs");
@@ -832,6 +883,10 @@ async function _performTargetWrite(target, op, initiator) {
   if (op.kind === "thrallWyrdDeath") {
     const { performThrallWyrdDeath } = await import("./thrall-wyrd.mjs");
     return performThrallWyrdDeath(target, initiator);
+  }
+  if (op.kind === "parasiteLeave") {
+    const { endParasiticPossession } = await import("../apps/parasite-trait.mjs");
+    return endParasiticPossession(target);
   }
   if (op.kind === "critHeal") {
     const { performCritHeal } = await import("./crit-penalties.mjs");
@@ -916,10 +971,19 @@ export async function writeToTarget(target, op, initiator) {
     ui.notifications?.warn(`⚠️ ${target.name} не ваш, а Мастера нет в игре — записать на него действие некому.`);
     return false;
   }
-  game.socket?.emit("system.warhammer-dbc", {
-    action: TARGET_WRITE_ACTION, userId: game.user.id,
-    initiatorUuid: initiator?.uuid ?? "", targetUuid: target.uuid, op
-  });
+  sendToGM(TARGET_WRITE_ACTION, { initiatorUuid: initiator?.uuid ?? "", targetUuid: target.uuid, op });
+  return true;
+}
+
+/**
+ * Запись, которую может сделать только ГМ (права на документ — observerGrant): ГМ пишет сам,
+ * игрок — даже владелец цели — шлёт ГМу; без ГМа в игре — молча ничего (права выдаст ГМ потом).
+ */
+export async function writeViaGM(target, op, initiator) {
+  if (!target || !op) return false;
+  if (game.user?.isGM) { await performTargetWrite(target, op, initiator); return true; }
+  if (!game.users?.activeGM) return false;
+  sendToGM(TARGET_WRITE_ACTION, { initiatorUuid: initiator?.uuid ?? "", targetUuid: target.uuid, op });
   return true;
 }
 

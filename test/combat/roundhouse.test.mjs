@@ -147,6 +147,48 @@ describe("resolveRoundhouseSuccess", () => {
     expect(captured.chat.at(-1).content).toContain("на ногах");
   });
 
+  it("токены на сцене: цель отлетает по прямой от бьющего на дальность отброса (разведка п.6)", async () => {
+    const actor = body({ sb: 4 }), target = body({ agb: 4 });
+    target.update = async () => {};
+    const scene = { grid: { size: 100, distance: 1 } };
+    const myTok = { uuid: "Scene.s.Token.me", x: 0, y: 0, width: 1, height: 1, parent: scene, actor };
+    const moves = [];
+    const tok = { uuid: "Scene.s.Token.t", x: 100, y: 0, width: 1, height: 1, parent: scene, actor: target,
+      move: async m => { moves.push(m); return true; } };
+    actor.getActiveTokens = () => [myTok];
+    target.getActiveTokens = () => [tok];
+    const saved = globalThis.fromUuid;
+    globalThis.fromUuid = async u => (u === tok.uuid ? tok : null);
+    try { await resolveRoundhouseSuccess(actor, { deg: 3, target }); } finally { globalThis.fromUuid = saved; }
+    expect(moves).toHaveLength(1);
+    expect(moves[0]).toMatchObject({ x: 250, y: 0 });                 // 1,5 м вправо
+    expect(captured.chat.at(-1).content).toContain("токен сдвинут");
+  });
+
+  it("ГМ не двигает дальше ½S.b м инициатора", async () => {
+    const { performRoundhousePush } = await import("../../module/combat/roundhouse.mjs");
+    const initiator = body({ sb: 4 }), target = body();
+    const moves = [];
+    const tok = { uuid: "T", x: 0, y: 0, width: 1, height: 1, parent: { grid: { size: 100, distance: 1 } }, actor: target,
+      move: async m => { moves.push(m); return true; } };
+    const saved = globalThis.fromUuid;
+    globalThis.fromUuid = async () => tok;
+    try {
+      expect(await performRoundhousePush(target, { kind: "roundhousePush", tokenUuid: "T", x: 900, y: 0 }, initiator)).toBeNull();
+      await performRoundhousePush(target, { kind: "roundhousePush", tokenUuid: "T", x: 200, y: 0 }, initiator);
+    } finally { globalThis.fromUuid = saved; }
+    expect(moves).toEqual([expect.objectContaining({ x: 200, y: 0 })]);
+  });
+
+  it("сокет: отброс принимается только от носителя Таланта и без лишних полей", async () => {
+    const { checkTargetWrite } = await import("../../module/combat/gm-relay.mjs");
+    const op = { kind: "roundhousePush", tokenUuid: "T", x: 200, y: 0 };
+    const target = body();
+    expect((await checkTargetWrite(op, { initiatorOwned: true, initiator: body({ items: [TALENT] }), target })).ok).toBe(true);
+    expect((await checkTargetWrite(op, { initiatorOwned: true, initiator: body(), target })).ok).toBe(false);
+    expect((await checkTargetWrite({ ...op, meters: 99 }, { initiatorOwned: true, initiator: body({ items: [TALENT] }), target })).ok).toBe(false);
+  });
+
   it("без цели — предупреждение", async () => {
     await resolveRoundhouseSuccess(body(), { deg: 3, target: null });
     expect(captured.warnings.some(w => w.includes("не найдена"))).toBe(true);

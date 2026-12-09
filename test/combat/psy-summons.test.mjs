@@ -4,6 +4,8 @@ import { afterEach, describe, it, expect } from "vitest";
 import { allPackDocuments } from "../support/pack-docs.mjs";
 import { PSY_SUMMONS, psySummonOf, LESSER_DAEMONS, SOUL_WEIGHTS, soulWeight, soulLoad, soulRoom, markLimit, markedItems, isMarkedBy, calledPatch, displacedArmour } from "../../module/rules/psy-summons.mjs";
 import { psySummonOnSuccess, performArsenalPull } from "../../module/combat/psy-summons.mjs";
+import { palmsFree } from "../../module/rules/hands.mjs";
+const callHandBusy = actor => palmsFree(actor) < 1;
 import { checkTargetWrite } from "../../module/combat/gm-relay.mjs";
 
 const NS = "warhammer-dbc";
@@ -65,6 +67,31 @@ describe("Арсенал и Зов", () => {
     expect(calledPatch({ system: { equipped: false, stored: true } })).toEqual({ "system.equipped": true, "system.stored": false });
     const worn = { id: "w", type: "armor", system: { equipped: true } };
     expect(displacedArmour({ items: [worn] }, { id: "n", type: "armor" })).toEqual([worn]);
+  });
+  it("Зов призывает только в пустую руку (стр. 295)", () => {
+    const blade = id => ({ id, type: "weapon", name: `Меч ${id}`, system: { weaponClass: "melee", grips: "1р", equipped: true } });
+    const holder = items => ({ uuid: "Actor.h", system: {}, items });
+    expect(callHandBusy(holder([]))).toBe(false);
+    expect(callHandBusy(holder([blade("1")]))).toBe(false);
+    expect(callHandBusy(holder([blade("1"), blade("2")]))).toBe(true);
+  });
+  it("Зов: встроенная атака и оружие-дендрит пустую ладонь не занимают (ревью 05.12)", () => {
+    const blade = { id: "s", type: "weapon", name: "Меч", system: { weaponClass: "melee", grips: "1р", equipped: true } };
+    const bite = { id: "b", type: "weapon", name: "Bite / Укус", system: { weaponClass: "melee", grips: "1р", equipped: true },
+      flags: { [NS]: { integralAttack: true } }, getFlag: (s, k) => (s === NS && k === "integralAttack") };
+    const dendrite = id => ({ id, type: "weapon", name: `Servo-Arm / Серво-Рука ${id}`, system: { weaponClass: "melee", grips: "1р", equipped: true, profileLabel: "Мехадендрит" } });
+    const holder = items => ({ uuid: "Actor.h", system: {}, items });
+    expect(callHandBusy(holder([bite, blade]))).toBe(false);
+    expect(callHandBusy(holder([dendrite("1"), dendrite("2")]))).toBe(false);
+    expect(callHandBusy(holder([bite, blade, { ...blade, id: "s2" }]))).toBe(true);
+  });
+  it("Зов: Железный Сад — два одноимённых дендрита (одна «рука») ладонь не занимают", () => {
+    const blade = id => ({ id, type: "weapon", name: `Меч ${id}`, system: { weaponClass: "melee", grips: "1р", equipped: true } });
+    const dendrite = id => ({ id, type: "weapon", name: "Servo-Arm / Серво-Рука", system: { weaponClass: "melee", grips: "1р", equipped: true, profileLabel: "Мехадендрит" } });
+    const garden = { id: "ig", type: "talent", name: "Iron Garden / Железный Сад", system: {} };
+    const holder = items => ({ uuid: "Actor.h", system: {}, items: [garden, ...items] });
+    expect(palmsFree(holder([blade("1"), dendrite("d1"), dendrite("d2")]))).toBe(1);
+    expect(palmsFree(holder([blade("1"), blade("2"), dendrite("d1"), dendrite("d2")]))).toBe(0);
   });
   it("с чужого листа — по метке, через ГМа", async () => {
     const item = { flags: mark("arsenal"), toObject: () => ({ _id: "x", name: "Меч", type: "weapon", system: { equipped: false, stored: true }, flags: mark("arsenal") }), delete: async () => { item.gone = true; } };

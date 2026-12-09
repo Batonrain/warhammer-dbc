@@ -29,7 +29,7 @@ import { hasStuffOfNightmares } from "../rules/stuff-of-nightmares.mjs";
 import { poisonImmunityOnlyDaemonic } from "../rules/daemonic-bypass.mjs";
 import { isItemActive } from "../apps/effects.mjs";
 import { combatEntryOf, combatOfActor } from "./actor-combat.mjs";
-import { radDamageAfterMelanochrome } from "../rules/radiation-scene.mjs";
+import { radDamageAfterMelanochrome, radiationSicknessSuppressor } from "../rules/radiation-scene.mjs";
 import {
   COMBAT_RAD_FLAG, COMBAT_RAD_TEST_THRESHOLD, combatRadiationAfterHit, combatRadiationDue,
   radiationTestExempt, vehicleOccupantUuids
@@ -57,6 +57,12 @@ export async function useRadiationSicknessTest(actor) {
   const remaining = radiationSicknessRemaining(testAt, game.time.worldTime);
   if (remaining > 0) {
     return ui.notifications.warn("Лучевая болезнь ещё не накопилась на новый урон T.");
+  }
+  // Автосимулякра подавляет болезнь, пока установлена: урона нет, срок идёт заново.
+  const suppressor = radiationSicknessSuppressor(actor);
+  if (suppressor) {
+    await actor.setFlag(FLAG, TEST_AT_FLAG, game.time.worldTime);
+    return radNoteCard(actor, "Лучевая болезнь", `подавлена (${suppressor}) — урона в T нет`);
   }
 
   // Единый конвейер урона в Характеристики (wdbc-x1nz.2.83).

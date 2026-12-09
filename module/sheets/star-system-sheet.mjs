@@ -208,7 +208,7 @@ export class WarhammerStarSystemSheet extends WarhammerStructuralSheet {
   };
 
   static PARTS = {
-    body: { template: "systems/warhammer-dbc/templates/actor/star-system-sheet.hbs", root: true }
+    body: { template: "systems/warhammer-dbc/templates/actor/star-system-sheet.hbs", root: true, scrollable: [".sheet-body"] }
   };
 
   static TABS = {

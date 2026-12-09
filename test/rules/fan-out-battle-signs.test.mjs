@@ -30,3 +30,20 @@ describe("Разбежаться!", () => {
     expect(fanOutCount(1, 5)).toBe(1);
   });
 });
+
+// Аудит 06.12 пачка 4: жесты нужно видеть — командир вне поля зрения (стена, тьма) жестами не командует.
+describe("Боевые Жесты: подчинённый должен видеть командира", () => {
+  it("не видит — Оглох; без сцены и токенов — как раньше", () => {
+    expect(battleSignsReach(deaf, [squad, boss(true), deaf], () => false)).toBe(false);
+    expect(battleSignsReach(deaf, [squad, boss(true), deaf], () => true)).toBe(true);
+    expect(battleSignsReach(deaf, [squad, boss(true), deaf])).toBe(true);
+  });
+});
+describe("Боевые Жесты: живая сцена подключена", () => {
+  it("perception-scene ставит проверку зрения подчинённого на командира", async () => {
+    const fs = await import("node:fs");
+    const src = fs.readFileSync("module/combat/perception-scene.mjs", "utf8");
+    expect(src).toMatch(/setBattleSignsSight\(seesCommander\)/);
+    expect(src).toMatch(/tokensPerceivedBy\(mine, \[theirs\]\)/);
+  });
+});

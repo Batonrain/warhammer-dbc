@@ -32,7 +32,6 @@ const LIMB_PART = { lostHands: "Hand", lostArms: "Arm", lostFeet: "Foot", lostLe
 
 /** Стороны тела. Порядок — порядок заполнения «первой свободной». */
 export const BODY_SIDES = ["right", "left"];
-export const BODY_SIDE_LABELS = { right: "правая", left: "левая" };
 export const BODY_SIDE_SHORT = { right: "П.", left: "Л." };
 
 /** Ключ стороны в system.lostLimbs: ("lostArms", "left") → "leftArm". */

@@ -26,11 +26,10 @@
 //    на Жокее jockeyRiding (uuid цели), на цели jockeyMountedBy (uuid Жокея).
 //  • Окно атаки: по оседланной цели — строка +10 (половина бонуса Борьбы +20)
 //    для всех, кроме самого Жокея (jockeyMountedBonus).
-//  • Карточка победы напоминает остальное: цель не может атаковать Жокея.
+//  • Цель не может атаковать Жокея: окно атаки отказывает (jockeyAttackBlockReason).
 //  • Метка снимается кнопкой «Спешиться» на карточке и по концу боя.
 //
-//  НЕ автоматизировано: запрет цели атаковать Жокея (стол помнит; нет гейта на
-//  выбор цели), управление Полудвижением цели (Acrobatics(A)+30 vs Athletics(S)+0
+//  НЕ автоматизировано: управление Полудвижением цели (Acrobatics(A)+30 vs Athletics(S)+0
 //  раз в Раунд — тестом вручную), перенос токена Жокея вместе с целью.
 // ════════════════════════════════════════════════════════════════════════
 
@@ -90,6 +89,12 @@ export function jockeyMountedBonus(targetActor, attackerActor) {
   const jockeyUuid = targetActor?.getFlag?.(NS, JOCKEY_MOUNTED_FLAG);
   if (!jockeyUuid) return 0;
   return attackerActor?.uuid === jockeyUuid ? 0 : JOCKEY_ATTACK_BONUS;
+}
+
+/** Оседланная цель бьёт своего Жокея — нельзя (стр. 62); прочих — можно. "" — атака разрешена. */
+export function jockeyAttackBlockReason(attackerActor, targetActor) {
+  const jockeyUuid = attackerActor?.getFlag?.(NS, JOCKEY_MOUNTED_FLAG);
+  return jockeyUuid && targetActor?.uuid === jockeyUuid ? "на вас сидит Жокей — его атаковать нельзя" : "";
 }
 
 /** Победа Жокея во встречном тесте: взобраться на цель. */

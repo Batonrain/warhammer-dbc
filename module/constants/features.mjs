@@ -100,12 +100,6 @@ export function featureForActorType(type) {
   return Object.values(FEATURES).find(f => (f.actorTypes || []).includes(type)) || null;
 }
 
-/** Отключён ли тип актора выключенной подсистемой. */
-export function isActorTypeDisabled(type) {
-  const f = featureForActorType(type);
-  return !!f && !isFeatureEnabled(f.key);
-}
-
 /** Подсистема, которой принадлежит раса (или null). */
 export function featureForRace(raceKey) {
   return Object.values(FEATURES).find(f => (f.raceKeys || []).includes(raceKey)) || null;

@@ -9,6 +9,7 @@ import { psyCreatureOf, creatureData, creatureList, creatureLimit, applyAspect, 
   ASPECTS, STAG_TRAITS, CREATURE_BESTIARY, CREATURE_FLAG, CREATURE_LIST_FLAG, HOLD_FLAG } from "../rules/psy-creatures.mjs";
 import { rollConditionCharTest } from "./condition-ticks.mjs";
 import { psyTailButton, canWrite, isMainGM, tokenDocOf, byUuid, combatNow, sceneActors } from "./psy-tails.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 const NS = "warhammer-dbc";
 const num = v => Number(v) || 0;
@@ -60,7 +61,7 @@ async function requestCreature(power, spec) {
     const res = await spawnPsyCreature(power.uuid, spec);
     if (!res.ok) ui.notifications?.warn(res.reason);
   } else if (!game.users?.activeGM) ui.notifications?.warn("Нет активного Мастера — существо не размещено.");
-  else game.socket?.emit("system.warhammer-dbc", { action: "psyCreature", userId: game.user?.id, itemUuid: power.uuid, spec });
+  else sendToGM("psyCreature", { itemUuid: power.uuid, spec });
 }
 
 /** Черты/Таланты из пака по английскому имени: [имя, рейтинг, второй рейтинг]. */

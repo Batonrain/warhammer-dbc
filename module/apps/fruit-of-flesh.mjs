@@ -11,7 +11,7 @@
 //  activateFruitOfFlesh() для их подписи субмутации только предупреждает.
 // ════════════════════════════════════════════════════════════════════════
 
-import { fruitKindByLabel, fruitHealWounds, fruitHealAmount, fruitMaturityRemaining,
+import { fruitKindByLabel, fruitHealAmount, fruitMaturityRemaining,
          fruitFlameRating, fruitRadRating, fruitBlastRating } from "../rules/fruit-of-flesh.mjs";
 import { tokensWithinRadius } from "../rules/aoe-target.mjs";
 import { conditionRemoveFields } from "../sheets/tabs/conditions.mjs";
@@ -19,6 +19,7 @@ import { DIFFICULT_TERRAIN_TYPE } from "../regions/difficult-terrain.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
+import { healActor } from "../combat/heal-target.mjs";
 import { SECONDS_PER_DAY } from "../constants/imperial-calendar.mjs";
 import { sustainRangeText } from "../rules/psy-range.mjs";
 
@@ -95,8 +96,8 @@ async function activateHealFruit(actor, item) {
   const amount = await promptUnabsorbedDamage();
   if (!amount) return;
 
-  const newWounds = fruitHealWounds(actor.system, amount);
-  await actor.update({ "system.wounds.value": newWounds });
+  const healed = await healActor(actor, amount, { supernatural: true });
+  const newWounds = Number(actor.system.wounds?.value) || 0;
   await item.setFlag("warhammer-dbc", CAPACITY_FLAG, amount);
   await item.setFlag("warhammer-dbc", MATURITY_FLAG, game.time.worldTime + MATURITY_DAYS * SECONDS_PER_DAY);
 
@@ -104,7 +105,7 @@ async function activateHealFruit(actor, item) {
     icon: rollIcon("heart", "#7fdc5f"),
     title: `Плод Плоти — ${esc(item.name)}`,
     lines: [
-      `<div class="roll-threshold">Втянуто ${amount} непоглощённого урона — Раны: <b>${newWounds}</b> (+${amount}, эффект проигнорирован).</div>`,
+      `<div class="roll-threshold">Втянуто ${amount} непоглощённого урона — Раны: <b>${newWounds}</b> (+${healed.applied}, эффект проигнорирован).${healed.pariahNote ? ` ${esc(healed.pariahNote)}` : ""}</div>`,
       `<div class="roll-threshold">Плод созревает 3 дня — вместимость <b>${amount}</b> Ран.</div>`
     ]
   }, { sound: false });
@@ -128,15 +129,15 @@ export async function eatHealFruit(actor, item) {
 
   const roll = await new Roll("2d10").evaluate();
   const heal = fruitHealAmount(roll.total, capacity);
-  const newWounds = fruitHealWounds(actor.system, heal);
-  await actor.update({ "system.wounds.value": newWounds });
+  const healed = await healActor(actor, heal, { supernatural: true });
+  const newWounds = Number(actor.system.wounds?.value) || 0;
   await item.unsetFlag("warhammer-dbc", CAPACITY_FLAG);
   await item.unsetFlag("warhammer-dbc", MATURITY_FLAG);
 
   await postTestCard(actor, {
     icon: rollIcon("heart", "#7fdc5f"),
     title: `Плод съеден — ${esc(item.name)}`,
-    lines: [`<div class="roll-threshold">2d10 = ${roll.total}, вместимость ${capacity} → лечит <b>${heal}</b>. Раны: <b>${newWounds}</b>.</div>`]
+    lines: [`<div class="roll-threshold">2d10 = ${roll.total}, вместимость ${capacity} → лечит <b>${healed.applied}</b>. Раны: <b>${newWounds}</b>.${healed.pariahNote ? ` ${esc(healed.pariahNote)}` : ""}</div>`]
   }, { rolls: [roll], sound: false });
 }
 

@@ -160,7 +160,9 @@ export function rangeBandBoundaries(effRng) {
   // — фиксированный упор в 0,5–3 м их поглощает. Границы держим монотонными
   // (clamp снизу предыдущей), иначе кольца/подсказка рисовали бы полосу «назад»
   // (напр. Rng 3 без clamp: короткая до 2 м — раньше конца упора в 3 м).
-  const short   = Math.max(Math.ceil(rng / 2), pointBlank);
+  // Ровно Rng/2 (стр. 35), без округления: иначе подсказка «Короткая до 8 м» при Rng 15,
+  // а окно на 8 м ставит Боевую (rangeBandKey) — аудит 29.
+  const short   = Math.max(rng / 2, pointBlank);
   const combat  = Math.max(rng,                short);
   const long    = Math.max(rng * 2,            combat);
   const extreme = Math.max(rng * 3,            long);

@@ -24,6 +24,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { itemHasName } from "./predicates.mjs";
+import { testOutcome } from "./roll-outcome.mjs";
 
 const sustainedTech = (actor, name) => [...(actor?.items ?? [])].some(i =>
   i?.type === "techPower" && i.system?.sustained && itemHasName(i, name));
@@ -60,9 +61,10 @@ export function psySenseDetects(sense, { whisperX = 0, safe = false, bonus = 0 }
   }
   // bonus — прибавка ко всем тестам засекания этой силы (Тёмные Искусства Чернокнижника: +40).
   const eff = thr - 10 * x + (Number(bonus) || 0);
-  if (rv > eff) return { detected: false, deg: 0, reroll: false };
+  const out = testOutcome(rv, eff);
+  if (!out.success) return { detected: false, deg: 0, reroll: false };
   // Психосила Warp-Sight: к успешному Пси-чутью +PR Успехов (bonusDeg при метке).
-  const deg = Math.floor((eff - rv) / 10) + 1 + Math.max(0, Number(sense.bonusDeg) || 0);
+  const deg = out.deg + Math.max(0, Number(sense.bonusDeg) || 0);
   return { detected: true, deg, reroll: x > 0 && !!safe };
 }
 

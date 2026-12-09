@@ -20,6 +20,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { activeImperativeBonuses } from "./imperative.mjs";
+import { spdOfMovement } from "./speed-multipliers.mjs";
 
 export const AP_LOCS = ["head", "body", "leftArm", "rightArm", "leftLeg", "rightLeg"];
 
@@ -53,7 +54,7 @@ export function imperativeTargetChanges(target, config = {}) {
   }
   const spdDelta = Number(config.spd) || 0;
   if (spdDelta) {
-    const spd = Number(target?.system?.movement?.halfMove) || 0;
+    const spd = spdOfMovement(target?.system?.movement);
     const d = spdDelta > 0 ? spdDelta : -Math.min(-spdDelta, Math.max(0, spd - 1));
     if (d) add("system.movement.spdBonus", d);
   }

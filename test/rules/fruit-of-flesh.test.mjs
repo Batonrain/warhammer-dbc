@@ -1,6 +1,6 @@
 // test/rules/fruit-of-flesh.test.mjs
 import { describe, it, expect } from "vitest";
-import { fruitKindByLabel, fruitHealWounds, fruitHealAmount, fruitMaturityRemaining,
+import { fruitKindByLabel, fruitHealAmount, fruitMaturityRemaining,
          fruitFlameRating, fruitRadRating, fruitBlastRating } from "../../module/rules/fruit-of-flesh.mjs";
 
 describe("fruitKindByLabel", () => {
@@ -23,15 +23,6 @@ describe("fruitKindByLabel", () => {
   });
 });
 
-describe("fruitHealWounds", () => {
-  it("прибавляет лечение, клэмп к максимуму", () => {
-    expect(fruitHealWounds({ wounds: { value: 5, max: 12 } }, 10)).toBe(12);
-    expect(fruitHealWounds({ wounds: { value: 5, max: 12 } }, 3)).toBe(8);
-  });
-  it("отрицательное/NaN лечение не уменьшает Раны", () => {
-    expect(fruitHealWounds({ wounds: { value: 5, max: 12 } }, -3)).toBe(5);
-  });
-});
 
 describe("fruitHealAmount", () => {
   it("не больше вместимости плода", () => {

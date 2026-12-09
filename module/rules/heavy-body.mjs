@@ -29,6 +29,7 @@
 
 import { itemHasName } from "./predicates.mjs";
 import { mutilatorActive, ARSENAL_FLAG } from "./obliterator-talents.mjs";
+import { spdOfMovement } from "./speed-multipliers.mjs";
 
 export const HEAVY_BODIES = Object.freeze([
   { names: ["Fleshmetal Body", "Тело Из Плотеметалла"], label: "Тело Из Плотеметалла", noArmour: true, mutilator: true, cap: "move" },
@@ -52,8 +53,8 @@ export function heavyBodyLimitsRun(actor) {
  * Полного Движения; Гигант — ничто не дальше SPD×3 (Натиск целиком).
  * Без тела (старый вызов) — как у Облитератора.
  */
-export function heavyBodyMovementCap({ halfMove, move, charge, run }, body = null) {
-  const lim = body?.cap === "spd3" ? halfMove * 3 : move;
+export function heavyBodyMovementCap({ halfMove, move, charge, run, spd = halfMove }, body = null) {
+  const lim = body?.cap === "spd3" ? spd * 3 : move;
   return { halfMove, move: Math.min(move, lim), charge: Math.min(charge, lim), run: Math.min(run, lim) };
 }
 
@@ -61,7 +62,7 @@ export function heavyBodyMovementCap({ halfMove, move, charge, run }, body = nul
 export function heavyBodyTurnCap(actor) {
   const body = heavyBodyOf(actor);
   if (body?.cap !== "spd3") return null;
-  const spd = Number(actor?.system?.movement?.halfMove) || 0;
+  const spd = spdOfMovement(actor?.system?.movement);
   return spd > 0 ? spd * 3 : null;
 }
 

@@ -90,7 +90,7 @@ export function clearRageStatePatch(actor) {
 
 /**
  * Бой кончился: у каждого, кто остался в Ярости, ставится момент конца боя —
- * от него считаются «Ходы после боя» (по 6 секунд игрового времени).
+ * от него считаются «Ходы после боя» (по 5 секунд игрового времени, core стр. 32).
  * @param {Combat} combat
  */
 export async function stampRageCombatEnd(combat) {

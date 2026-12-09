@@ -31,7 +31,8 @@ describe("Ветеран: дубль при обращении", () => {
     expect(slayerDouble(rev("Убийца Чемпионов: против отмеченного"), 44)).toBe(true);
   });
   it("Крадущийся в Тенях: только включённый и из скрытности", () => {
-    const on = { items: [talent("Shadow Stalker / Крадущийся в Тенях", { activated: true })] };
+    // Кнопка Таланта включает его флагом activated (apps/item-activation.mjs::activateItemUntil), не полем system.
+    const on = { items: [{ ...talent("Shadow Stalker / Крадущийся в Тенях"), flags: { "warhammer-dbc": { activated: { combatId: "" } } } }] };
     const off = { items: [talent("Shadow Stalker / Крадущийся в Тенях")] };
     expect(shadowStalkerDice(on, 11, { fromStealth: true })).toBe(2);
     expect(shadowStalkerDice(on, 11)).toBe(0);

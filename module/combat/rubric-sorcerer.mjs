@@ -39,21 +39,25 @@ import { findBestiaryActor } from "../apps/demon-summon.mjs";
 import { slotUsage } from "../rules/minion-build.mjs";
 import { currentScene } from "../constants/scene-nexus.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { isIntegralAttack } from "./equipped-melee.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
 import { rollD100WithReroll } from "../rules/test-kind-widget.mjs";
 import { isCapabilityAvailable, markCapabilityUsed } from "../rules/cooldown.mjs";
-import { computeWoundHealing } from "../sheets/tabs/wounds.mjs";
+import { healActor } from "./heal-target.mjs";
+import { supernaturalHealAllowed, PARIAH_SCAR_FLAG } from "../rules/null-zones.mjs";
 import { addCondition, removeCondition } from "../sheets/tabs/conditions.mjs";
 import { setDeceased } from "../sheets/tabs/body.mjs";
 import { spendInfamyPoint } from "./noise-marine.mjs";
 import { actorHasInfamyPoint } from "../apps/infamy-points.mjs";
 import { infamyFailSuccessButtonsHtml } from "../apps/infamy-fail-success.mjs";
 import { combatOfActor } from "./actor-combat.mjs";
+import { advanceWorldClock } from "../helpers/world-clock.mjs";
 import { setPsychicVessel } from "../rules/psychic-vessel.mjs";
 import { traitShieldSpec, traitShieldData, traitShieldPlan, syncTraitShields } from "./trait-shield.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 const NS = "warhammer-dbc";
 const ICON = () => rollIcon("warp", "#7f5cff");
@@ -69,20 +73,8 @@ const confirm = (title, text, yes, no) => foundry.applications.api.DialogV2.conf
   window: { title }, content: `<p>${text}</p>`, yes: { label: yes }, no: { label: no }, rejectClose: false
 }).then(r => !!r).catch(() => false);
 
-/**
- * Обряды Колдуна Рубрики двигают Календарь сами (остаток PR #596; тот же приём, что Отдых —
- * sheets/tabs/conditions.mjs::advanceRestClock): game.time.advance доступен только ГМу, у игрока
- * карточка просит ГМа сдвинуть время.
- * @returns {Promise<string>} строка карточки
- */
-async function advanceRiteClock(hours) {
-  const time = globalThis.game?.time;
-  if (globalThis.game?.user?.isGM && typeof time?.advance === "function") {
-    await time.advance(hours * 3600);
-    return `Календарь сдвинут на ${hours} ч.`;
-  }
-  return `Время двигает ГМ — сдвиньте Календарь на ${hours} ч.`;
-}
+/** Обряды Колдуна Рубрики двигают Календарь сами (остаток PR #596) — общий helpers/world-clock.mjs. */
+const advanceRiteClock = hours => advanceWorldClock(hours * 3600);
 
 // ── Рубрика Аримана ───────────────────────────────────────────────────────
 
@@ -242,7 +234,7 @@ export async function spawnGolem(plan, { requester = null } = {}) {
   return { ok: true, actorUuid: golem.uuid, actorName: golem.name };
 }
 
-/** ГМ — напрямую; иначе сокет-релей (warhammer-dbc.mjs, action:"createGolem"). */
+/** ГМ — напрямую; иначе сокет-релей (module/socket-handlers.mjs, action:"createGolem"). */
 export async function defaultSpawnGolemFn(plan) {
   if (game.user?.isGM) {
     const res = await spawnGolem(plan);
@@ -253,12 +245,13 @@ export async function defaultSpawnGolemFn(plan) {
     ui.notifications?.warn("Нет активного Мастера — Голема нужно создать вручную.");
     return { ok: false };
   }
-  game.socket?.emit("system.warhammer-dbc", { action: "createGolem", userId: game.user?.id, plan });
+  sendToGM("createGolem", { plan });
   return { ok: true, relayed: true };
 }
 
 const armourOptions = master => [...(master?.items ?? [])].filter(i => i?.type === "armor");
-const weaponOptions = master => [...(master?.items ?? [])].filter(i => i?.type === "weapon" && !i.system?.integral && !i.system?.natural);
+// Интегральные атаки (кулаки, когти Расы/Черты) Голему не передаются — у колдуна они не предметы снаряжения.
+const weaponOptions = master => [...(master?.items ?? [])].filter(i => i?.type === "weapon" && !isIntegralAttack(i));
 
 /** Свободные слоты Миньона колдуна: те же слоты, что считает панель СОЦИУМа. */
 function freeSlotsOf(master) {
@@ -438,7 +431,7 @@ export async function syncNexusInitiatives(combat) {
 
 // ── Регенерация и Психическое Эхо ─────────────────────────────────────────
 
-/** Лечение Регенерацией: Раны вверх, Критические вниз (computeWoundHealing). */
+/** Лечение Регенерацией: Раны вверх, Критические вниз; Раны касания Парии — нет (аудит 20). */
 async function healByRegeneration(actor, amount) {
   const w = actor.system?.wounds ?? {};
   const max = Number(w.effectiveMax ?? w.max) || 0;
@@ -446,23 +439,28 @@ async function healByRegeneration(actor, amount) {
   // Дар Одержимого: урон Sanctified-оружия не регенерирует (rules/unregenerable.mjs).
   const can = regenerableAmount(actor, Math.max(0, amount), regenerationSource(actor).test === "cor");
   const applied = Math.min(can, missing);
-  if (applied > 0) await actor.update(computeWoundHealing(actor.system, applied));
-  return applied;
+  if (applied <= 0) return { applied: 0, note: "" };
+  const r = await healActor(actor, applied, { supernatural: true });
+  return { applied: r.applied, note: r.pariahNote ? ` ${esc(r.pariahNote)}` : "" };
 }
+
+/** Есть ли что регенерировать сверх Ран касания Парии (их Регенерация не лечит). */
+const regenHasRoom = actor =>
+  supernaturalHealAllowed(actor.system, actor.getFlag?.(NS, PARIAH_SCAR_FLAG), Infinity).allowed > 0;
 
 /** Начало Хода: ранен и есть Regeneration (X) — карточка с тестом T+0 или пропуском действий; Эхо — автоуспех ×2. */
 export async function regenerationTurnStart(actor) {
   const rating = regenerationRating(actor);
   // У Принца Демонов Regeneration — «авто-активация без тестов» (constants/demon-prince.mjs): карточки с тестом ему не нужно.
-  if (!rating || actor?.type === "demonPrince" || isDeceased(actor) || !isWounded(actor)) return null;
+  if (!rating || actor?.type === "demonPrince" || isDeceased(actor) || !isWounded(actor) || !regenHasRoom(actor)) return null;
   const echo = actor.getFlag?.(NS, ECHO_PENDING_FLAG);
   if (echo) {
     await actor.unsetFlag(NS, ECHO_PENDING_FLAG);
     const heal = regenerationHeal(rating, { echo: true });
-    const applied = await healByRegeneration(actor, heal);
+    const { applied, note } = await healByRegeneration(actor, heal);
     await postTestCard(actor, {
       icon: ICON(), title: `Регенерация — ${esc(actor.name)}`,
-      lines: [`<div class="roll-threshold">Психическое Эхо: тест Регенерации пройден автоматически, восстановлено вдвое больше Ран — <b>${applied}</b> (вместо ${rating}).</div>`],
+      lines: [`<div class="roll-threshold">Психическое Эхо: тест Регенерации пройден автоматически, восстановлено вдвое больше Ран — <b>${applied}</b> (вместо ${rating}).${note}</div>`],
       outcome: outcomeHtml(true, "Регенерация усилена Эхом")
     }, { sound: false });
     return { echo: true, applied };
@@ -487,16 +485,16 @@ const regenTestLabel = actor => {
 /** Кнопка карточки Регенерации: тест T+0 или автоуспех ценой всех действий Хода. */
 export async function rollRegeneration(actor, { auto = false } = {}) {
   const rating = regenerationRating(actor);
-  if (!rating || !isWounded(actor)) {
-    ui.notifications?.warn(`${actor?.name ?? "Актор"}: Регенерировать нечего.`);
+  if (!rating || !isWounded(actor) || !regenHasRoom(actor)) {
+    ui.notifications?.warn(`${actor?.name ?? "Актор"}: Регенерировать нечего (Раны касания Парии Регенерация не лечит).`);
     return false;
   }
   if (auto) {
     if (actor.system?.actionPoints) await actor.update({ "system.actionPoints.value": 0 });
-    const applied = await healByRegeneration(actor, regenerationHeal(rating));
+    const { applied, note } = await healByRegeneration(actor, regenerationHeal(rating));
     await postTestCard(actor, {
       icon: ICON(), title: `Регенерация — ${esc(actor.name)}`,
-      lines: [`<div class="roll-threshold">Все действия этого Хода пропущены, тест пройден автоматически: восстановлено <b>${applied}</b> Ран.</div>`],
+      lines: [`<div class="roll-threshold">Все действия этого Хода пропущены, тест пройден автоматически: восстановлено <b>${applied}</b> Ран.${note}</div>`],
       outcome: outcomeHtml(true, "Регенерация")
     }, { sound: false });
     return true;
@@ -507,7 +505,7 @@ export async function rollRegeneration(actor, { auto = false } = {}) {
   // Когитор Стадии 4 (core-13 п.10): I или W вместо T — большая из двух.
   const testChar = srcTest === "intwp" ? regenerationIntWpChar(actor) : "t";
   const t = byCor ? (Number(actor.system?.corruption?.value) || 0) : (Number(actor.system?.characteristics?.[testChar]?.total) || 0);
-  const mods = byCor ? { total: 0, parts: [] } : collectTestMods(actor, { kind: "skill", char: testChar });
+  const mods = byCor ? { total: 0, parts: [] } : collectTestMods(actor, { kind: "skill", char: testChar, regeneration: true });
   // Особые источники (task-4ae5): +2×PR психосилы Regeneration, бонус/автоуспех Целительного Прожектора.
   const extra = (byCor || testChar !== "t") ? { mod: 0, auto: false, parts: [], projector: false } : regenerationTestBonus(actor);
   const threshold = t + mods.total + extra.mod;
@@ -515,9 +513,10 @@ export async function rollRegeneration(actor, { auto = false } = {}) {
   const { success, deg } = testOutcome(rv, threshold, { autoSuccess: extra.auto });
   // Бонус Прожектора — «на свой СЛЕДУЮЩИЙ тест T»: тратится этим броском.
   if (extra.projector) await actor.unsetFlag?.(NS, PROJECTOR_REGEN_FLAG);
-  const applied = success ? await healByRegeneration(actor, regenerationHeal(rating)) : 0;
+  const { applied, note } = success ? await healByRegeneration(actor, regenerationHeal(rating)) : { applied: 0, note: "" };
   await postTestCard(actor, {
     icon: ICON(), title: `Регенерация — ${esc(actor.name)}`,
+    lines: note ? [`<div class="roll-threshold">${note.trim()}</div>`] : [],
     threshold: rollStatLine({ label: regenTestLabel(actor), base: t, parts: [...mods.parts, ...extra.parts].map(esc), threshold, rv }),
     outcome: outcomeHtml(success, success ? `Успех (${deg}) — восстановлено ${applied} Ран` : "Провал — Раны не восстановились"),
     // Провал теста T Регенерации → Успех за очко пула (Культивация Мейстера,
@@ -536,10 +535,10 @@ export async function rollRegeneration(actor, { auto = false } = {}) {
 export async function regenerationReplacedSuccess(actor) {
   const rating = regenerationRating(actor);
   if (!rating || !isWounded(actor)) return 0;
-  const applied = await healByRegeneration(actor, regenerationHeal(rating));
+  const { applied, note } = await healByRegeneration(actor, regenerationHeal(rating));
   await postTestCard(actor, {
     icon: ICON(), title: `Регенерация — ${esc(actor.name)}`,
-    lines: [`<div class="roll-threshold">Провал заменён Успехом: восстановлено <b>${applied}</b> Ран.</div>`],
+    lines: [`<div class="roll-threshold">Провал заменён Успехом: восстановлено <b>${applied}</b> Ран.${note}</div>`],
     outcome: outcomeHtml(true, "Регенерация")
   }, { sound: false });
   return applied;

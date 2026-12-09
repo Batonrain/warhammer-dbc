@@ -116,7 +116,7 @@ describe("Саботаж: стыковка", () => {
     expect(block).toContain('runCardOnce(message, "sabotageApplied"');
   });
   it("сокет itemUpdate пропускает только system.jammed=true на оружии", () => {
-    const main = read("warhammer-dbc.mjs");
+    const main = read("module/socket-handlers.mjs");
     expect(main).toMatch(/k === "system\.jammed" && data\.data\[k\] === true && item\.type === "weapon"/);
   });
   it("лист показывает Клин и у рукопашного оружия", () => {

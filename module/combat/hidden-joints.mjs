@@ -32,9 +32,6 @@ import { testOutcome } from "../rules/roll-outcome.mjs";
 import { postTestCard, rollStatLine } from "../helpers/test-card.mjs";
 import { esc, _degWord } from "../helpers/utils.mjs";
 
-/** Штраф «Скрытые Сочленения» (sheets/attack-dialog.mjs), который компенсирует успешный тест. */
-export const HIDDEN_JOINTS_PENALTY = -10;
-
 /** Порог Common Lore (War)+0: запись специализации, иначе Int−20 как нетренированный. */
 function loreThreshold(actor) {
   const entry = findGroupEntry(actor, "commonLore", "War");

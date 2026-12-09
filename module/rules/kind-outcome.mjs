@@ -205,7 +205,7 @@ export async function applyAssistedMasteryCrit(actor, outcome, skillCtx, deg) {
 }
 
 export async function resolveKindOutcome(actor, { baseEff, rv, ctx, combined, extended, opposed,
-    opposedSelected = false, opposedSafeSelected = false, autoSuccess = false, successMul = 1, successAdd = 0, fixedDeg = null }) {
+    opposedSelected = false, opposedSafeSelected = false, autoSuccess = false, autoFail: askedFail = [], successMul = 1, successAdd = 0, fixedDeg = null }) {
   // opposedSelected/opposedSafeSelected — сама галочка «Встречный», отдельно
   // от opposed (данные соперника): полтеста без Порога/Броска соперника
   // (сравнивается вручную позже) — всё равно Встречный тест по RAW, шапка
@@ -280,6 +280,8 @@ export async function resolveKindOutcome(actor, { baseEff, rv, ctx, combined, ex
   }
 
   const resolved = resolveTest(ctx);
+  // Галочки «автопровал» из окна броска (Громыхающий Гигант: бесшумное передвижение).
+  if (askedFail.length) resolved.autoFail = [...(resolved.autoFail ?? []), ...askedFail];
   // Автопровал от правила (wdbc-x1nz.2.89, эффект autoFail — Ослеплённый
   // «автоматически проваливает тесты на BS», «Раны и Урон», «Статусы»).
   // Сильнее autoSuccess: тот — про цель/обстоятельство, а этот — про то, что

@@ -33,11 +33,11 @@ describe("состояние срока", () => {
     expect(psyTimedActive(item, { combat: { id: "c1", round: 5, turn: 1 } })).toBe(false);
     expect(psyTimedActive(item, { combat: { id: "c2", round: 3, turn: 0 } })).toBe(false);
   });
-  it("вне боя Раунды считаются по Летоисчислению (6 с)", () => {
+  it("вне боя Раунды считаются по Летоисчислению (5 с)", () => {
     const st = psyTimedState({ amount: 3, unit: "round" }, { worldTime: 100, combat: null });
     const item = { flags: { "warhammer-dbc": { [PSY_TIMED_FLAG]: st } } };
-    expect(psyTimedActive(item, { worldTime: 117, combat: null })).toBe(true);
-    expect(psyTimedActive(item, { worldTime: 118, combat: null })).toBe(false);
+    expect(psyTimedActive(item, { worldTime: 114, combat: null })).toBe(true);
+    expect(psyTimedActive(item, { worldTime: 115, combat: null })).toBe(false);
   });
   it("минуты — по Летоисчислению", () => {
     const st = psyTimedState({ amount: 2, unit: "minute" }, { worldTime: 0, combat: null });

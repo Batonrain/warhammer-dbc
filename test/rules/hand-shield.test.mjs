@@ -212,3 +212,23 @@ describe("Купол Демонического Щита", () => {
     expect(daemonShieldDome(actor([dshield({ subdued: false })]), "body")).toBeNull();
   });
 });
+
+// Аудит 15 (05.12): Рунический Щит и Президиум Протектива — Подтип «Любой», Защита
+// «Как у стандартного» (стр. 215). Раньше разбор давал 0 зон, щит не прикрывал ничего.
+import { shieldZonesOf, STANDARD_SHIELD_ZONES } from "../../module/combat/hand-shield.mjs";
+import { packDocById } from "../support/pack-doc.mjs";
+
+describe("«Как у стандартного» — зоны стандартного щита той же формы", () => {
+  it("форма Экю — Р1+Т+(Г); форма «Любой» без выбора — зон нет", () => {
+    const s = form => shield({ id: "s-" + form, system: { shieldAP: 5, shieldZones: "Как у стандартного", shieldForm: form } });
+    expect(shieldArmorByLocation(actor([s("Экю")]))).toMatchObject({ body: 5, leftArm: 5, head: 0 });
+    expect(shieldZonesOf(s("Любой"))).toBe("");
+  });
+  it("таблица совпадает с зонами стандартных щитов пака", () => {
+    const dir = "packs-src/weapons/Имперское/Щиты";
+    for (const [id, form] of [["ixQOMkoU1OkFhmmB", "Баклер"], ["tX26GHnEovts2mBr", "Тарг"], ["JXzUwyF7VQDJssRa", "Экю"],
+      ["4MzycjEgnIx2Asv1", "Круглый"], ["FdrX8dbV5JmMASck", "Каплевидный"], ["Q8pW8mjibw35uAoO", "Л. Башенный"], ["pSIhxOj8cHvHwbC2", "Башенный"]]) {
+      expect(packDocById(dir, id).system.shieldZones).toBe(STANDARD_SHIELD_ZONES[form]);
+    }
+  });
+});

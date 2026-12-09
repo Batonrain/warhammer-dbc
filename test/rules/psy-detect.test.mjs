@@ -1,6 +1,6 @@
 // test/rules/psy-detect.test.mjs — засекание чужой психосилы (справка «Варп-зрение» п.2–3, 5, 6, 10а).
 import "../support/foundry-stub.mjs";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import {
   warpSightKind, psySenseDetects, warpSightPowerBoost, psyUnderstanding, psyDetectLine, hasWarpSense, sustainsWarpSightPower
 } from "../../module/rules/psy-detect.mjs";
@@ -96,5 +96,66 @@ describe("Око Мщения засекается Пси-чутьём 3+ (п.7)
       expect(await announceWarpAnomaly(src, { label: "x", minDeg: 3 })).toEqual([]);
       expect(emitted[0]).toMatchObject({ action: "psyDetect", kind: "anomaly", casterUuid: "Actor.Стрелок", minDeg: 3 });
     } finally { game.user = prevUser; game.users = prevUsers; game.socket = prevSocket; }
+  });
+});
+
+// task-53a7: Вмешательство (toad-psykers, «Дополнительное действие и Таланты») + Не Бухти!, Битва Умов, Контрмера.
+describe("Вмешательство", async () => {
+  const { interferenceMode, interfereReact, announcePsyDetection, INTERFERE_MUNDANE, INTERFERE_MIND } = await import("../../module/combat/psy-detect.mjs");
+  const { captured } = await import("../support/foundry-stub.mjs");
+  const cap = key => ({ type: "talent", name: key, flags: { [NS]: { mechanics: [{ id: "g", operator: "AND", entries: [{ id: "e", kind: "capability", capabilityKey: key, when: {} }] }] } } });
+  const mk = ({ pr = 0, items = [], ws = 40, wp = 40, name = "Я", x = 0 } = {}) => {
+    const tok = { x, y: 0 };
+    const a = { name, uuid: `Actor.${name}`, items, flags: {}, getActiveTokens: () => [tok],
+      system: { psyker: { rating: pr }, characteristics: { ws: { total: ws }, wp: { total: wp } } } };
+    tok.actor = a;
+    return a;
+  };
+  const cards = [];
+  // соседний тест Ока Мщения подменяет ChatMessage на время прогона — ставим свой перед каждым
+  beforeEach(() => { cards.length = 0; globalThis.ChatMessage = class { static getSpeaker() { return {}; } static applyRollMode(d) { return d; } static async create(d) { cards.push(d); return d; } }; });
+
+  it("псайкер — да; не-псайкер — только с «Не Бухти!»; Битва Умов — без WS", () => {
+    expect(interferenceMode(mk({ pr: 3 }))).toEqual({ psy: true, mind: false, counter: false });
+    expect(interferenceMode(mk())).toBeNull();
+    expect(interferenceMode(mk({ items: [cap(INTERFERE_MUNDANE)] }))).toEqual({ psy: false, mind: false, counter: false });
+    expect(interferenceMode(mk({ pr: 6, items: [cap(INTERFERE_MIND)] })).mind).toBe(true);
+  });
+
+  it("«Не Бухти!»: один тест WS, его Успехи вычесть", async () => {
+    cards.length = 0; captured.nextRoll = 15;
+    await interfereReact(mk({ items: [cap(INTERFERE_MUNDANE)] }), { casterName: "Колдун", powerName: "Молния" });
+    expect(cards).toHaveLength(1);
+    expect(cards[0].rolls).toHaveLength(1);
+    expect(cards[0].content).toMatch(/Вычтите 3 /);
+  });
+
+  it("псайкер: попал WS — W+тPR×5; промах — дальше не бросает; Битва Умов — сразу W", async () => {
+    cards.length = 0; captured.nextRoll = 15;
+    await interfereReact(mk({ pr: 3 }), { casterName: "Колдун", powerName: "Молния" });
+    expect(cards[0].rolls).toHaveLength(2);
+    expect(cards[0].content).toMatch(/Вычтите 5 /);          // W 40 + 5×3 = 55, бросок 15
+    cards.length = 0; captured.nextRoll = 90;
+    await interfereReact(mk({ pr: 3 }), {});
+    expect(cards[0].rolls).toHaveLength(1);
+    expect(cards[0].content).toMatch(/Промах/);
+    cards.length = 0; captured.nextRoll = 15;
+    await interfereReact(mk({ pr: 6, items: [cap(INTERFERE_MIND)] }), {});
+    expect(cards[0].rolls).toHaveLength(1);
+    expect(cards[0].content).toMatch(/Вычтите 6 /);          // W 40 + 5×6 = 70, бросок 15
+  });
+
+  it("кнопка — псайкеру в Боевом контакте с манифестирующим, даже если не засёк силу", async () => {
+    const caster = mk({ pr: 2, name: "Колдун" });
+    const near = mk({ pr: 1, name: "Сосед", x: 100 }), far = mk({ pr: 1, name: "Дальний", x: 1000 }), dull = mk({ name: "Солдат", x: 100 });
+    globalThis.canvas = { grid: { size: 100, distance: 1 }, scene: { grid: { distance: 1 }, tokens: [caster, near, far, dull].map(a => a.getActiveTokens()[0]) } };
+    const prevUser = game.user, prevUsers = game.users;
+    try {
+      game.user = { id: "gm", isGM: true }; game.users = [];
+      cards.length = 0;
+      await announcePsyDetection(caster, { name: "Молния", uuid: "x", system: { discipline: "" } });
+      expect(cards).toHaveLength(1);
+      expect(cards[0].content).toMatch(/wh-psy-interfere-btn[^>]*Actor\.Сосед/);
+    } finally { game.user = prevUser; game.users = prevUsers; }
   });
 });

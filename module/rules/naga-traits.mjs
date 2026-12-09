@@ -164,8 +164,6 @@ export function patronChangeBlocked(nextPatron) {
 // ── Vanity Unbound / Безграничное Тщеславие ─────────────────────────────────
 /** «Она не может признавать ничьего авторитета и получать преимущества Командования». */
 export const NO_COMMAND_CAPABILITY = "command.cannotReceive";
-/** «…штраф –20 на социальные взаимодействия» со змееподобными. */
-export const VANITY_SOCIAL_PENALTY = -20;
 
 /**
  * Змееподобное существо для «едва может сдерживать гордыню в общении с

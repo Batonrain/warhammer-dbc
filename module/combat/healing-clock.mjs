@@ -31,6 +31,7 @@ import {
   REGIMEN_HEAL_LABELS, astartesRegimen, regimenHeal, careTestMod,
   healPeriodSeconds, effectiveHealKey, isWounded, healLevel
 } from "../rules/healing-clock.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 /** Страховка от бесконечного цикла: 8-часовых периодов в прыжке на полгода. */
 const MAX_PERIODS = 600;
@@ -61,7 +62,7 @@ async function rollCare(actor, key) {
   const mod = careTestMod(key);
   const eff = medicaeEff(medic, actor, mod);
   const roll = await new Roll("1d100").evaluate();
-  const ok = roll.total <= eff;
+  const ok = testOutcome(roll.total, eff).success;
   const gain = key === "critical" ? "лечится как тяжёлый" : "следующее лечение через 8 ч";
   const line = `Мед. уход (${esc(medic.name)}): Медицина${mod ? mod : "+0"} → порог <b>${eff}</b>, бросок <b>${roll.total}</b> — ${ok
     ? `<span class="roll-success">Успех, ${gain}</span>` : `<span class="roll-failure">Провал</span>`}`;
@@ -74,7 +75,7 @@ async function rollToughness(actor) {
   const mods = collectTestMods(actor, { kind: "skill", char: "t" });
   const threshold = base + mods.total;
   const roll = await new Roll("1d100").evaluate();
-  return { ok: roll.total <= threshold, threshold, roll };
+  return { ok: testOutcome(roll.total, threshold).success, threshold, roll };
 }
 
 /**

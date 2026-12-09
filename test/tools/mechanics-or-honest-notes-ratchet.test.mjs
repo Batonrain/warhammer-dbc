@@ -151,7 +151,6 @@ const PART = "заметка называет немоделированную �
  * заметки роняет тест (аудит тестов, фаза B, 29.10.2026).
  */
 const NOT_MODELED_KNOWN = {
-  fecdf8u22rkLuGCW: `Spy Mask — ${PART}`,
   OMrgsJjGCUF6OEVk: `Dancing Among The Fire — ${TEMPLATE}`,
   "25aXMVI2JipSNQLC": `Fast And Swift — ${TEMPLATE}`,
   EuAJLSf02w7IqXT3: `Bow to the Audience — ${TEMPLATE}`,

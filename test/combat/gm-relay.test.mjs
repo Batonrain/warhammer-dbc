@@ -172,7 +172,7 @@ describe("writeToTarget", () => {
     const t = target(false);
     expect(await writeToTarget(t, op, ME)).toBe(true);
     expect(t.updates).toEqual([]);
-    expect(emitted).toEqual([{ action: TARGET_WRITE_ACTION, userId: "u1", initiatorUuid: "Actor.me", targetUuid: "Actor.t", op }]);
+    expect(emitted).toEqual([{ action: TARGET_WRITE_ACTION, initiatorUuid: "Actor.me", targetUuid: "Actor.t", op }]);
   });
 
   it("чужая цель и ГМа нет в игре — false и предупреждение, запрос не отправляется", async () => {

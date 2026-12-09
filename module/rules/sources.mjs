@@ -56,6 +56,7 @@ import { possessionWeaponGiftRules } from "./possession-weapon-gifts.mjs";
 import { rageRules } from "./rage.mjs";
 import { cogitorAccelRules, cogitorPactRules } from "./cogitor-accel.mjs";
 import { possessionSwapRules } from "./twin-spirit.mjs";
+import { brotherhoodArmRules } from "./brotherhood-arms.mjs";
 import { socialTalentRules } from "./social-talents.mjs";
 import { awarenessTalentRules } from "./awareness-talents.mjs";
 import { situationalSocialRules } from "./situational-social-talents.mjs";
@@ -311,6 +312,8 @@ registerRuleSource("rage", a => rageRules(a));
 registerRuleSource("cogitorAccel", (a, ctx) => [...cogitorAccelRules(a, ctx), ...cogitorPactRules(a, ctx)]);
 // Двойной Дух: подмена WS/BS характеристикой демона (597-r0, rules/twin-spirit.mjs).
 registerRuleSource("possessionSwap", (a, ctx) => possessionSwapRules(a, ctx));
+// Дар «Братство»: галочка «рукой демона» — WS/BS/S/A демона (rules/brotherhood-arms.mjs).
+registerRuleSource("brotherhoodArm", (a, ctx) => brotherhoodArmRules(a, ctx));
 
 // Peer/Связи, Good Reputation/Хорошая Репутация, Enemy/Враг (глава 3,
 // «Социальные», Sahara peer-ancient-warrior-… ч. «а» и 3-5e84): +10 / +10 /

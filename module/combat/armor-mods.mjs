@@ -18,6 +18,7 @@ import { gracefulGiantAgilityBonus } from "../rules/terminator-armour.mjs";
 import { qualityEffects } from "../constants/quality.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 const FLAG = "warhammer-dbc";
 const OVERLOAD_TEST_AT_FLAG = "disabledArmourOverloadTestAt";
@@ -256,7 +257,7 @@ export async function useDisabledArmourPeriodicTest(actor) {
   const threshold = t + ruleMods.total;
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const success = rv <= threshold;
+  const success = testOutcome(rv, threshold).success;
   if (!success) await addFatigue(actor, 1);
   await markWorldTimeCooldownUsed(actor, OVERLOAD_TEST_AT_FLAG);
 
@@ -309,7 +310,7 @@ export async function useDisabledArmourForkTest(actor, { skillKey } = {}) {
 
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
-  const success = rv <= eff;
+  const success = testOutcome(rv, eff).success;
 
   let resultNote;
   if (overload.tier === 2) {

@@ -13,11 +13,12 @@ import {
 import { spendActionPoints, apCostForActionType, isEncounterActive } from "./action-economy.mjs";
 import { addCondition } from "../sheets/tabs/conditions.mjs";
 import { esc } from "../helpers/utils.mjs";
-import { eliteTest, askSelect, askNumber, infoCard } from "./psyker-elite-common.mjs";
+import { charBonus } from "../rules/astartes-elite-common.mjs";
+import { eliteTest, askSelect, askNumber, infoCard, targetedActors } from "./psyker-elite-common.mjs";
+import { deathAgeRounds, DAY_ROUNDS } from "./recent-deaths.mjs";
 
 const NS = "warhammer-dbc";
 const line = html => `<div class="roll-threshold">${html}</div>`;
-const tb = (actor, k) => Math.max(0, Number(actor?.system?.characteristics?.[k]?.bonus) || 0);
 
 /** Снять ограничения Тёмных Искусств на n своих Ходов. */
 export async function freeDarkArts(actor, turns, source) {
@@ -50,7 +51,7 @@ export async function warlockAfterManifest(actor, { path = "", phenomena = false
     out.push(line("Маг-Каннибал: Феномен прервал действие съеденного — его тошнит, <b>Оглушение на 1 Раунд</b> (наложено)."));
   }
   if (path === "sacrifice" && hasFinalEcho(actor) && !reroll) {
-    const n = tb(actor, "wp");
+    const n = charBonus(actor, "wp");
     await freeDarkArts(actor, n, "echo");
     out.push(line(`Последнее Эхо: ${n} Ходов (W.b, включая этот) — манифестирует как обычный псайкер, без ограничений Тёмных Искусств.`));
   }
@@ -60,9 +61,14 @@ export async function warlockAfterManifest(actor, { path = "", phenomena = false
 /** Маг-Каннибал: полное действие — T.b×2 Ходов как обычный псайкер. */
 export async function useCannibalMage(actor) {
   if (!hasCannibalMage(actor)) return ui.notifications.warn("⚠️ Нет Таланта Маг-Каннибал.");
+  // Выцеленный труп проверяется сам: мёртв и не старше суток. Без цели — как раньше, решает стол.
+  const corpse = targetedActors()[0];
+  if (corpse && !corpse.getFlag?.(NS, "deceased")) return ui.notifications.warn(`⚠️ «${corpse.name}» жив — есть можно только мёртвого.`);
+  const age = corpse ? deathAgeRounds(corpse) : null;
+  if (age != null && age > DAY_ROUNDS) return ui.notifications.warn(`⚠️ «${corpse.name}» умер больше суток назад.`);
   if (isEncounterActive() && !(await spendActionPoints(actor, apCostForActionType("Полное действие"), { physical: true })))
     return ui.notifications.warn("⚠️ Не хватает ОД на полное действие.");
-  const n = tb(actor, "t") * 2;
+  const n = charBonus(actor, "t") * 2;
   await freeDarkArts(actor, n + 1, "cannibal");
   await infoCard(actor, "Маг-Каннибал", [
     line(`Съедена часть разумного (умершего не больше суток назад): <b>${n}</b> Ходов (T.b×2) — манифестирует как обычный псайкер, без ограничений Тёмных Искусств (окно манифестации их не проверяет).`),

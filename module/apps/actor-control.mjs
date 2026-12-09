@@ -30,6 +30,7 @@
 import { _showContestDialog } from "../combat/techniques.mjs";
 import { establishControl } from "../rules/actor-control.mjs";
 import { restoreOwnership } from "../helpers/ownership.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 /**
  * Открыть диалог встречного теста; при успехе устанавливает контроль над
@@ -62,9 +63,8 @@ export async function attemptSeizeControl(actor, {
   await _showContestDialog(actor, techDef);
 }
 
-const SOCKET = "system.warhammer-dbc";
 
-/** ГМ — напрямую; иначе сокет-релей (обработчик — warhammer-dbc.mjs). */
+/** ГМ — напрямую; иначе просьба ГМу (helpers/gm-socket.mjs, обработчик — module/socket-handlers.mjs). */
 export async function requestControlOwnership(targetActor, controllerActor) {
   const userId = _ownerUserIdOf(controllerActor);
   if (!userId) {
@@ -76,7 +76,7 @@ export async function requestControlOwnership(targetActor, controllerActor) {
     ui.notifications?.warn("Нет активного Мастера — реальное владение токеном не передано, флаг контроля всё равно установлен.");
     return { ok: false, reason: "Нет активного Мастера." };
   }
-  game.socket?.emit(SOCKET, { action: "grantActorControlOwnership", userId: game.user?.id, targetUuid: targetActor.uuid, controllerUserId: userId });
+  sendToGM("grantActorControlOwnership", { targetUuid: targetActor.uuid, controllerUserId: userId });
   return { ok: true, relayed: true };
 }
 
@@ -100,7 +100,7 @@ export async function requestRevokeControlOwnership(targetActor, controllerActor
     ui.notifications?.warn("Нет активного Мастера — реальное владение токеном осталось у контролирующего игрока, снимите вручную.");
     return { ok: false, reason: "Нет активного Мастера." };
   }
-  game.socket?.emit(SOCKET, { action: "revokeActorControlOwnership", userId: game.user?.id, targetUuid: targetActor.uuid, controllerUserId: userId });
+  sendToGM("revokeActorControlOwnership", { targetUuid: targetActor.uuid, controllerUserId: userId });
   return { ok: true, relayed: true };
 }
 

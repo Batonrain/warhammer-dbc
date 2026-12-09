@@ -20,6 +20,7 @@ import { fatigueChangeFields, announceFatigueChange } from "../sheets/tabs/condi
 import {
   VAMPIRE_HEAL_FORMULA, VAMPIRE_USAGE_KEY, vampireDrug, vampireOffered, vampireWhy
 } from "../rules/psychic-vampire.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
 
 /** Ключ отметки на карточке (белый список сокета — card-once.mjs::CARD_ONCE_FLAGS). */
 export const VAMPIRE_CARD_FLAG = "vampireUsed";
@@ -86,8 +87,7 @@ export async function handleVampireClick(message, btn) {
     const threshold = wp + (Number(mods.total) || 0);
     const roll = await new Roll("1d100").evaluate();
     const rv = roll.total;
-    const success = rv <= threshold;
-    const deg = Math.floor(Math.abs(rv - threshold) / 10) + 1;
+    const { success, deg } = testOutcome(rv, threshold);
     const lines = [];
     const rolls = [roll];
     let outcome = outcomeHtml(false, `Провал — ${deg} ст.: душа ускользнула`);

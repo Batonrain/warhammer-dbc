@@ -129,9 +129,10 @@ describe("remainingRounds: то число, что видит игрок вме�
 
   it("время переводится в Раунды ВВЕРХ — неполный Раунд ещё идёт, а не пропал", () => {
     const d = (secs) => prepared({ units: "minutes", remaining: 1, secondsRemaining: secs });
-    expect(remainingRounds(d(60))).toBe(60 / SECONDS_PER_ROUND);
-    // 55 секунд осталось — это ещё целых 10 Раундов, а не 9
-    expect(remainingRounds(d(55))).toBe(10);
+    expect(SECONDS_PER_ROUND).toBe(5);   // «каждый Раунд занимает 5 секунд», core стр. 32
+    expect(remainingRounds(d(60))).toBe(12);   // минута = 12 Ходов, стр. 43
+    // 56 секунд осталось — это ещё целых 12 Раундов, а не 11
+    expect(remainingRounds(d(56))).toBe(12);
     expect(remainingRounds(d(1))).toBe(1);
   });
 

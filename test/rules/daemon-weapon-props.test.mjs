@@ -122,9 +122,18 @@ describe("Демоническое оружие: Пронзатель", () => {
 });
 
 describe("Демоническое оружие: Вопль поверх своего Страха", () => {
-  it("character.mjs: Вопль даёт 1 или +1 к уже имеющемуся рейтингу Страха", async () => {
-    const fs = await import("node:fs");
-    expect(fs.readFileSync("module/rules/character.mjs", "utf8"))
-      .toMatch(/if \(daemonScream\) traitFearRating = traitFearRating > 0 \? traitFearRating \+ daemonScream : daemonScream;/);
+  // Страх Черты из пака (Fear (2)) — эффект upgrade фазы final, он уже лёг к моменту WarhammerActor#prepareData.
+  const fearAfter = async (fearRating, heldFearBonus) => {
+    await import("../support/foundry-stub.mjs");
+    const { WarhammerActor } = await import("../../module/documents/actor.mjs");
+    const self = { system: { fearRating, heldFearBonus }, items: [] };
+    WarhammerActor.prototype.prepareData.call(self);
+    return self.system.fearRating;
+  };
+  it("Вопль даёт 1 или +1 к уже имеющемуся рейтингу Страха — после финальных эффектов", async () => {
+    expect(await fearAfter(0, 1)).toBe(1);
+    expect(await fearAfter(2, 1)).toBe(3);   // возврат QA 01.12: было 2
+    expect(await fearAfter(4, 1)).toBe(5);   // предела у Вопля нет (в отличие от Тёмной Души)
+    expect(await fearAfter(2, 0)).toBe(2);
   });
 });

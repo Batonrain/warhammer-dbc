@@ -397,7 +397,9 @@ Hooks.on("preCreateActor", (actor, data) => {
   });
 });
 
-Hooks.on("updateActor", async (actor, changes) => {
+Hooks.on("updateActor", async (actor, changes, _options, userId) => {
+  // Пишет тот, кто сменил бога: хук стреляет у всех клиентов (аудит 30).
+  if (game.user.id !== userId) return;
   if (actor.type !== "daemon" || changes?.system?.allegiance === undefined) return;
   const m = allegianceMeta(actor.system.allegiance);
   // Бог с canPsyker:false (Кхорн ненавидит колдовство) — его демон не может быть псайкером.

@@ -22,14 +22,16 @@ import {
   hasShieldOfChains, hasChainRejection, hasChainScars, hasChainsOfAlacrity, hasDeathEater, hasHeartFire,
   hasPowerOverwhelming, hasResidualAbsorption, hasWitheringCharge,
   chainShieldMax, chainShieldValue, chainShieldDown, chainShieldTurnStart, chainShieldHit, chainScarsReduce,
-  deathEaterMod, witheringActive, currentPr, charBonus, rejectionWeeks
+  deathEaterMod, witheringActive, currentPr, rejectionWeeks
 } from "../rules/wild-psyker-talents.mjs";
+import { charBonus } from "../rules/astartes-elite-common.mjs";
 import { veilStepsFor } from "../rules/veil-steps.mjs";
 import { applyCharDamage } from "./char-damage.mjs";
 import { spendReaction } from "./action-economy.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { eliteTest, askNumber, infoCard, setTurnFlag, tickTurnFlags, actorsDistance } from "./psyker-elite-common.mjs";
 import { setPendingManifest, pendingManifest } from "./psyker-elite-hooks-state.mjs";
+import { recentDeathsNear } from "./recent-deaths.mjs";
 
 const NS = "warhammer-dbc";
 const SHIELD = "🛡";
@@ -221,7 +223,10 @@ export async function useDeathEater(actor) {
   if (!hasDeathEater(actor)) return ui.notifications.warn("⚠️ Нет Таланта Пожиратель Смерти.");
   if (!hasShieldOfChains(actor)) return ui.notifications.warn("⚠️ Нет Черты Щит Цепей.");
   const cor = Number(actor.system?.corruption?.value) || 0;
-  const deaths = await askNumber("Пожиратель Смерти", `Сколько разумных с душой умерло в пределах ${cor} м с начала прошлого Хода`, 1, { min: 0, max: 50 });
+  // Сцена знает умерших с меткой момента смерти: этот и прошлый Раунд, в Cor м. «С душой» — решает стол, число правится.
+  const seen = actor.getActiveTokens?.(false, true)?.length ? recentDeathsNear(actor, cor, 1) : null;
+  const hint = seen?.length ? `По сцене: ${seen.map(t => esc(t.name ?? t.actor?.name)).join(", ")}.` : "";
+  const deaths = await askNumber("Пожиратель Смерти", `Сколько разумных с душой умерло в пределах ${cor} м с начала прошлого Хода`, seen ? seen.length : 1, { min: 0, max: 50, hint });
   if (!deaths) return;
   const mod = deathEaterMod(deaths);
   const t = await eliteTest(actor, {

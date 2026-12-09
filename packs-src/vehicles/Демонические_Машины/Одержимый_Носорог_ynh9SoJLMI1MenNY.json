@@ -891,7 +891,11 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "daemonEngine": true
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

@@ -58,7 +58,7 @@
 //     rules/psychic-vessel.mjs даёт лишь ИМЯ носителя в заметке.
 // ════════════════════════════════════════════════════════════════════════
 
-import { itemHasName } from "../rules/predicates.mjs";
+import { sizeOf } from "../rules/predicates.mjs";
 import { hasAbility } from "../rules/ability-by-key.mjs";
 import { hasActionEconomy, isEncounterActive, spendActionPoints, apCostForActionType } from "./action-economy.mjs";
 import { isThrottleCountAvailable, incrementThrottleCount } from "../rules/cooldown.mjs";
@@ -114,7 +114,7 @@ export function spiritTalkGate(actor) {
   if (targets.length !== 1) return { disabled: true, title: "Наведите ровно один таргет (T) на психокостяной конструкт" };
   const targetActor = targets[0].actor;
   if (targetActor?.type !== "vehicle") return { disabled: true, title: "Цель должна быть Техникой (психокостяной конструкт)" };
-  const size = Number(targetActor.system?.size) || 0;
+  const size = sizeOf(targetActor);
   if (size > WRAITHLORD_SIZE)
     return { disabled: true, title: `Конструкт крупнее призрачного лорда (Размер ${size} > ${WRAITHLORD_SIZE}) — вне действия Таланта` };
   const radius = spiritTalkRadius(actor);

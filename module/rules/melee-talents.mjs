@@ -170,6 +170,14 @@ export const CLEAVE_MIN_DAMAGE = 16;
 export const CLEAVE_PENALTY = -10;
 
 /**
+ * «Ещё один персонаж рядом с изначальной целью» (стр. 72). Число книга не даёт;
+ * берём 2 м от края до края Баз — как «рядом» у износа укрытия (combat/cover-wear.mjs).
+ * Дальше — только предупреждение: решает ГМ.
+ */
+export const CLEAVE_NEAR_M = 2;
+export const cleaveTooFar = meters => Number.isFinite(meters) && meters > CLEAVE_NEAR_M;
+
+/**
  * Разрубить / Cleave (core.json, pdf-стр. 61): «Если его рукопашная атака нанесла
  * цели 16 и более непоглощенного урона и вывела ее из строя, персонаж может за
  * свободное действие атаковать базовой атакой еще одного персонажа рядом с

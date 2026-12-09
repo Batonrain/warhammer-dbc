@@ -27,6 +27,7 @@ import { postTestCard } from "../helpers/test-card.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { applyCharDamage } from "./char-damage.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 const BTN_CLASS = "wh-soulfire-btn";
 
@@ -117,8 +118,7 @@ export async function persistDamageBoost(applyBtn, patch) {
   if (!game.users?.activeGM) {
     return ui.notifications?.warn("Прибавка к урону видна только вам: карточка не ваша, а Мастера нет в игре.");
   }
-  game.socket?.emit("system.warhammer-dbc",
-    { action: "messageDamageBoost", messageId: message.id ?? msgEl.dataset.messageId, userId: game.user.id, data });
+  sendToGM("messageDamageBoost", { messageId: message.id ?? msgEl.dataset.messageId, data });
 }
 
 /** Наложить сохранённые прибавки (persistDamageBoost) на отрисованную карточку. */

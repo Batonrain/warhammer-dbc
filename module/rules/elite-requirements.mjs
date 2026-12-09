@@ -366,7 +366,3 @@ export function eliteWho(actor) {
   };
 }
 
-/** Сколько Элитных архетипов уже взято — от этого удваивается цена. */
-export function eliteTakenCount(actor) {
-  return [...(actor?.items ?? [])].filter(i => i.type === "eliteArchetype").length;
-}

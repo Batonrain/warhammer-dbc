@@ -45,15 +45,6 @@ function findButton(group, key) {
   return [...group.querySelectorAll(`.${cls}`)][Number(idx)] ?? null;
 }
 
-/** Выставить число урона на кнопке «Применить урон» группы (правка DOM у нажавшего клиента). */
-export function setGroupDamage(group, damage) {
-  const apply = group?.querySelector?.(".wh-apply-dmg-btn");
-  if (!apply) return;
-  apply.dataset.damage = String(damage);
-  const b = apply.querySelector("b");
-  if (b) b.textContent = String(damage);
-}
-
 /**
  * Наложить сохранённые тексты и погашенные кнопки на разметку карточки (при каждой отрисовке сообщения).
  * Число урона накладывает combat/soulfire.mjs::applyDamageBoosts.

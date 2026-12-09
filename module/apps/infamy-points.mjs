@@ -14,7 +14,7 @@ import { esc } from "../helpers/utils.mjs";
 import { conditionRemoveFields, fatigueChangeFields, announceFatigueChange } from "../sheets/tabs/conditions.mjs";
 import { tempInfamyInfo, tempInfamyAmount, spendTempInfamy } from "../rules/temp-infamy.mjs";
 import { chaosPatronMeta } from "../constants/chaos-patron.mjs";
-import { inPariahVoid } from "../rules/null-zones.mjs";
+import { inPariahVoid, supernaturalHealAllowed, PARIAH_SCAR_FLAG } from "../rules/null-zones.mjs";
 import { cruelSunBlocksFate } from "../rules/cruel-sun.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { infamyBoostNotes } from "../rules/infamy-fail-success.mjs";
@@ -358,6 +358,10 @@ export async function spendInfamy(actor, key, { godKey, ipFullPath, ipMax, meta,
     const { NO_HEAL_FLAG, markActive } = await import("../rules/ammo-hit.mjs");
     if (markActive(actor.getFlag?.("warhammer-dbc", NO_HEAL_FLAG), { combatId: game.combat?.started ? game.combat.id : null, round: game.combat?.round ?? 0, worldTime: game.time?.worldTime ?? 0 }))
       return ui.notifications.warn(`${actor.name}: Деревенант — Раны не восстанавливаются, «Исцеление» сейчас невозможно.`);
+    // Все недостающие Раны — касание Парии: лечить даром нечего, Очко цело (аудит 20).
+    const pre = supernaturalHealAllowed(s, actor.getFlag?.("warhammer-dbc", PARIAH_SCAR_FLAG), Infinity);
+    if (pre.allowed === 0 && pre.blocked > 0)
+      return ui.notifications.warn(`${actor.name}: все недостающие Раны — от касания Парии, «Исцеление» их не лечит.`);
   }
   const spend = free
     ? { tempSpent: 0, poolSpent: 0, poolValue: ip, tempSource: "", tempRestriction: "" }
@@ -399,14 +403,19 @@ export async function spendInfamy(actor, key, { godKey, ipFullPath, ipMax, meta,
     // игнорируя правило „лечение из отрицательных Ран поднимает их только до 0“» —
     // лечение идёт сперва в Отрицательные Раны, как у обычного лечения.
     const undyingDying = !!actor.getFlag?.("warhammer-dbc", "undyingDying");
-    if (undyingDying && !clearNeg) {
+    // Дар Покровителя — Раны касания Парии им не лечатся (аудит 20); снятие Отрицательных Ран — тоже лечение.
+    const crit = Number(s.wounds?.critical) || 0;
+    const cap = supernaturalHealAllowed(s, actor.getFlag?.("warhammer-dbc", PARIAH_SCAR_FLAG), healed + (clearNeg ? crit : 0));
+    if (undyingDying || clearNeg) {
       const { computeWoundHealing } = await import("../sheets/tabs/wounds.mjs");
-      Object.assign(upd, computeWoundHealing(s, healed));
+      Object.assign(upd, computeWoundHealing(s, cap.allowed));
+      healed = Math.max(0, cap.allowed - (clearNeg ? crit : 0));
     } else {
+      healed = Math.min(healed, cap.allowed);
       upd["system.wounds.value"] = Math.min(wmax, val + healed);
-      if (clearNeg) upd["system.wounds.critical"] = 0;
     }
-    lines.push(`Исцеление: восстановлено <b>${healed}</b> Ран${clearNeg ? ", сняты Отрицательные Раны" : ""}.`);
+    lines.push(`Исцеление: восстановлено <b>${healed}</b> Ран${clearNeg && cap.allowed >= crit ? ", сняты Отрицательные Раны" : ""}.`);
+    if (cap.blocked > 0) lines.push(`${cap.blocked} Ран от касания Парии не лечатся сверхъестественным — только обычным лечением.`);
   } else if (key === "speed") {
     // Скорость (Cor 60+, стр. 438, core-10 п.4): кубик Инициативы = 10.
     const { applyInfamySpeed } = await import("../combat/infamy-speed-awaken.mjs");

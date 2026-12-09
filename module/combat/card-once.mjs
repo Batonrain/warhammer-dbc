@@ -1,3 +1,4 @@
+import { sendToGM } from "../helpers/gm-socket.mjs";
 // module/combat/card-once.mjs
 // ════════════════════════════════════════════════════════════════════════
 //  Одноразовое действие с карточки чата (wdbc-6rjtc.2/.3): бесплатный
@@ -7,7 +8,7 @@
 //  «Уже сделано» — флаг на самом ChatMessage: виден всем клиентам и
 //  переживает перезагрузку. Поставить его может только владелец сообщения;
 //  если нажал не автор карточки (ГМ бросил тест с листа игрока), отметку
-//  ставит активный ГМ сокетом (action "messageUsedFlag", warhammer-dbc.mjs) —
+//  ставит активный ГМ сокетом (action "messageUsedFlag", module/socket-handlers.mjs) —
 //  тот же приём, что persistDamageBoost (combat/soulfire.mjs). Пока действие
 //  идёт и пока ГМ не записал флаг, держит локальная метка: двойной клик не
 //  успевает списать Очко дважды.
@@ -204,8 +205,7 @@ export async function unmarkCardOnce(message, key) {
 export async function markCardOnce(message, key) {
   local.add(localKey(message, key));
   if (message.isOwner) return message.setFlag(NS, key, true);
-  game.socket?.emit("system.warhammer-dbc",
-    { action: "messageUsedFlag", messageId: message.id, key, userId: game.user.id });
+  sendToGM("messageUsedFlag", { messageId: message.id, key });
 }
 
 /**

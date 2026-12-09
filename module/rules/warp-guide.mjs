@@ -21,6 +21,7 @@
 
 import { isPossessed, hasEliteArchetype } from "./predicates.mjs";
 import { hasAbility } from "./ability-by-key.mjs";
+import { testOutcome } from "./roll-outcome.mjs";
 
 export const GUIDE_KINDS = {
   navigator:    { label: "Навигатор" },
@@ -122,7 +123,7 @@ export function guideLoyaltyDefaultMode(guide) {
  * @returns {{loyal:boolean, partyDeg:number, guideDeg:number}}
  */
 export function resolveGuideLoyalty(mode, party, guide) {
-  const signed = ({ value, rv }) => rv <= value ? 1 + Math.floor((value - rv) / 10) : -(1 + Math.floor((rv - value) / 10));
+  const signed = ({ value, rv }) => { const t = testOutcome(rv, value); return t.success ? t.deg : -t.deg; };
   if (mode === "loyalty") {
     const g = signed(guide);
     return { loyal: g > 0, partyDeg: 0, guideDeg: g };

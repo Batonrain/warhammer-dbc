@@ -443,6 +443,7 @@ globalThis.ChatMessage = class {
 
 globalThis.Actor = class {
   prepareBaseData() {}
+  prepareData() {}   // настоящий применяет эффекты; здесь — только чтобы звать WarhammerActor#prepareData
   /**
    * wdbc-5280/wdbc-kcb5: настоящий Foundry v14 (client/documents/actor.mjs) —
    * `getActiveTokens(linked=false, document=false)`. `linked=true` оставляет

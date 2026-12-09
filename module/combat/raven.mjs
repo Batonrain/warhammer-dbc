@@ -6,16 +6,18 @@
 import { esc } from "../helpers/utils.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 import { gainResource } from "../apps/resource-pools.mjs";
-import { resourcePoolValue } from "../rules/resource-pools.mjs";
 import { actorHasInfamyPoint, actorInfamyPath, spendFromInfamyPool } from "../apps/infamy-points.mjs";
 import { isThrottleReady, markThrottleUsed } from "../rules/cooldown.mjs";
 import { sizeOf } from "../rules/predicates.mjs";
+import { displaceToken } from "../rules/movement-path.mjs";
+import { tokenDocEdgeDistance } from "../rules/token-distance.mjs";
 import {
   BLADES_POOL, RAVEN_STANCE_FLAG, RAVEN_STANCES, PASS_BY_COST,
   hasBladesOfFate, hasFlowReader, hasStancesOfDeceit, hasHiddenPatterns, hasAcupuncture,
-  hasPassBy, hasRedirectBlow, maxRavenStances, ravenStancesOf, tripApplies
+  hasPassBy, hasRedirectBlow, maxRavenStances, ravenStancesOf, tripApplies, passByDestination
 } from "../rules/raven-talents.mjs";
 import { firstTargetActor, opposedTestCard, wsSide } from "./duelist-tests.mjs";
+import { writeToTarget } from "./gm-relay.mjs";
 
 const NS = "warhammer-dbc";
 const card = (actor, icon, title, lines) => postTestCard(actor, {
@@ -92,13 +94,32 @@ export async function usePassBy(actor) {
   const target = firstTargetActor();
   if (!target) return ui.notifications.warn("⚠️ Наведите цель — атакующего, от которого только что ушли.");
   const me = wsSide(actor), them = wsSide(target);
-  await opposedTestCard(actor, target, {
+  const res = await opposedTestCard(actor, target, {
     icon: "🪶", title: "Пропустить",
     mine: { label: me.label, base: me.value, ctx: me.ctx }, theirs: { label: them.label, base: them.value, ctx: them.ctx },
     lines: r => [`Цена: ${PASS_BY_COST} Успеха из Избегания на 5+.`, r.winner === "mine"
-      ? `${esc(target.name)} проходит сквозь ${esc(actor.name)} на противоположную сторону, остаётся к нему спиной и немедленно заканчивает свой Ход — сдвиньте токен.`
+      ? `${esc(target.name)} проходит сквозь ${esc(actor.name)} на противоположную сторону, остаётся к нему спиной и немедленно заканчивает свой Ход (токен переставляется сам, если оба на сцене).`
       : "Атакующий не поддался."]
   });
+  const tok = [...(game.user?.targets ?? [])][0]?.document;
+  if (res?.winner === "mine" && tok) await writeToTarget(target, { kind: "passByMove", tokenUuid: tok.uuid }, actor);
+}
+
+/** Запись на клиенте ГМа/владельца (gm-relay::performTargetWrite): точку считает сам по токенам Ворона и атакующего. */
+export async function performPassByMove(target, op, initiator) {
+  const tokenDoc = await globalThis.fromUuid?.(op.tokenUuid).catch(() => null);
+  const scene = tokenDoc?.parent;
+  const sameActor = tokenDoc?.actor && (tokenDoc.actor.uuid === target.uuid || tokenDoc.actor.id === target.id);
+  if (!tokenDoc || !scene?.grid || !sameActor) return null;
+  const toks = [...(scene.tokens ?? [])].filter(t => t.actor);
+  // Несвязанные копии одного NPC делят id — сперва точное совпадение по uuid.
+  const raven = toks.find(t => t.actor.uuid === initiator?.uuid) ?? toks.find(t => t.actor.id === initiator?.id);
+  if (!raven) return null;
+  // Пропустить — ответ на рукопашную атаку: атакующий в контакте (край к краю ≤ 1 клетки), иначе не двигаем.
+  if (tokenDocEdgeDistance(raven, tokenDoc, scene.grid) > (Number(scene.grid.distance) || 1)) return null;
+  const { x, y, rotation } = passByDestination(raven, tokenDoc, scene.grid);
+  await displaceToken(tokenDoc, { x, y }, { forced: true, walls: false, options: { animate: false } });
+  return tokenDoc.update({ rotation });
 }
 
 // Ключ отметки «раз в Раунд». Не «const flag = …»: tools/capability-reachability.mjs
@@ -134,5 +155,3 @@ export async function tripAfterContest(actor, target, { side, margin } = {}) {
   return true;
 }
 
-/** Для листа: сколько бонусных Очков Клинков Судьбы сейчас. */
-export const bladesOfFateLeft = actor => resourcePoolValue(actor, BLADES_POOL);

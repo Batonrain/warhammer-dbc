@@ -40,6 +40,7 @@ import { inVoidMark } from "./void-split.mjs";
 import { isHaemonculus } from "../constants/haemonculus.mjs";
 import { POLYMATH_CHAIN_MAX } from "../constants/craft.mjs";
 import { craftedItemsOf, prototypingFor } from "./craft-memory.mjs";
+import { charBonus } from "./astartes-elite-common.mjs";
 
 const hasItem = (actor, type, name) =>
   !!actor?.items?.some(i => i.type === type && itemHasName(i, name));
@@ -185,9 +186,7 @@ export function craftShiftTitle(proj) {
 
 /** Успехов за смену автоуспеха — I.b крафтера (не меньше 0). */
 export function masterEngineseerAutoSuccesses(crafter) {
-  const ib = Number(crafter?.system?.characteristics?.int?.bonus);
-  if (Number.isFinite(ib)) return Math.max(0, ib);
-  return Math.max(0, Math.floor((Number(crafter?.system?.characteristics?.int?.total) || 0) / 10));
+  return charBonus(crafter, "int");
 }
 
 /** Имя возможности «+10 на тесты Исследований» (Стремление «Инновация»). */

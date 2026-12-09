@@ -38,6 +38,15 @@ export function testOutcome(rv, threshold, { autoSuccess = false, crit = null } 
 }
 
 /**
+ * Степени со знаком: +N Успехов, −N Провалов (расширенные тесты Крафта,
+ * обучение, ритуалы, встречные броски кораблей). Тот же testOutcome — с критами.
+ */
+export function signedDegrees(rv, threshold, opts) {
+  const { success, deg } = testOutcome(rv, threshold, opts);
+  return success ? deg : -deg;
+}
+
+/**
  * Критический Успех/Провал (стр. 25): натуральные 1–5 и 96–100 всегда
  * драматичны, независимо от Предела и степени — этим отличается от `deg`
  * выше, который степень как раз от Предела и считает. Диапазон расширяется

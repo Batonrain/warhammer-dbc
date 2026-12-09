@@ -8,7 +8,7 @@
 //
 //  Бестиарий скрыт от игрока (ownership.PLAYER:"NONE"), поэтому лист создаёт
 //  активный ГМ — напрямую или сокет-релеем (action:"createTwinDemon",
-//  обработчик — warhammer-dbc.mjs), тот же приём, что summonDemon.
+//  обработчик — module/socket-handlers.mjs), тот же приём, что summonDemon.
 // ════════════════════════════════════════════════════════════════════════
 
 import { findBestiaryActor } from "./demon-summon.mjs";
@@ -33,6 +33,7 @@ import { SKILLS_DEF, GROUP_SKILLS_DEF } from "../constants/skills.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 import { payActions } from "../combat/cult-common.mjs";
+import { sendToGM } from "../helpers/gm-socket.mjs";
 
 const NS = "warhammer-dbc";
 const TRAITS_PACK = "warhammer-dbc.traits";
@@ -89,7 +90,7 @@ export async function requestTwinDemonSheet(host) {
     ui.notifications?.warn("Нет активного Мастера — лист демона создаст ГМ.");
     return { ok: false };
   }
-  game.socket?.emit("system.warhammer-dbc", { action: "createTwinDemon", userId: game.user?.id, hostUuid: host.uuid });
+  sendToGM("createTwinDemon", { hostUuid: host.uuid });
   ui.notifications?.info("Запрос отправлен Мастеру — лист демона появится через мгновение.");
   return { ok: true, pending: true };
 }

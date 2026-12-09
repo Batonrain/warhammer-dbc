@@ -32,6 +32,7 @@ import { BAYONET_CHARGE, hasBayonetCharge } from "../../rules/run-and-gun.mjs";
 import { grindFullSb, holdsInGrapple, hasMeleeTalent, reverseStrikeSecondProfileIdx, stockGripActive, STOCK_GRIP_SECONDARY_WS } from "../../rules/melee-talents.mjs";
 import { potenceGripActive } from "../../rules/bronenosets-talents.mjs";
 import { actorIdentityUuids } from "../../combat/command-state.mjs";
+import { sizeOf } from "../../rules/predicates.mjs";
 
 /**
  * @param {object} v оружие, профиль, состояние актора и уже посчитанные бонусы
@@ -374,7 +375,7 @@ export function buildSelection(v) {
       ? Math.min(sys.range, Math.max(sys.rangeMin, Number(sel.length ?? sys.range) || sys.range))
       : sys.range;
     // Длинные Руки (wdbc-x1nz.2.68, стр. 39): Размер 1+ атакующего.
-    const sizeBonus = Math.max(0, Number(actor?.system?.size) || 0);
+    const sizeBonus = Math.max(0, sizeOf(actor));
     const effRange = isMelee ? meleeEffectiveRange(length, gKey, maneuverKey, gKey !== primGrip, sizeBonus) : 0;
 
     // Обратный Хват (Об, стр. 39): приём Выпад «просто не получает штрафа»

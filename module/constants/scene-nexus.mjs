@@ -163,8 +163,8 @@ export function currentScene() { return canvas?.scene ?? game.scenes?.current ??
 // Публичный помощник: сдвинуть завесу текущей сцены (для феноменов/ритуалов).
 // Живёт здесь (не в apps/veil.mjs), чтобы module/apps/ritual-cast.mjs мог
 // звать его без циклического импорта apps/veil.mjs ⇄ apps/ritual-cast.mjs.
-// Молча не срабатывает у не-ГМ: провёдший ритуал игрок должен слать
-// сдвиг через сокет-релей (см. warhammer-dbc.mjs, action:"veilShift").
+// Только ГМ: у игрока путей сдвига нет — Отвращение Варпа Завесу не двигает
+// (решение Сергея 28.11.2026, вопрос 20), сокет-просьба снята как мёртвая.
 export async function veilShift(delta, note = "") {
   const scene = currentScene();
   if (!scene || !game.user.isGM) return;
