@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Психо-резонансное устройство (на силовую броню или как тяжёлый воротник с блоком на спине). Считается шлемом: AP 4 только от атак с задней арки 180°.",
-    "notes": "Не смоделировано: +5 на ВСЕ психотесты — нет области testMod «психотест» в реестре (см. wdbc-jw81 про тот же класс пробела); действие Пси-Капюшон — не числовой эффект.",
+    "notes": "Механизировано (сверка core, пачка 4): +5 на все психотесты — запись Конструктора, область «манифестация», сама. Действие Пси-Капюшон — отдельное действие, не числовой эффект.",
     "quantity": 1,
     "weight": 2,
     "availability": 3,
@@ -38,7 +38,28 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "psyHoodPoweGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "psyHoodPower001",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "power",
+              "value": 5,
+              "modValueMode": "flat",
+              "modAuto": true,
+              "label": "Психический Капюшон: +5 на психотесты"
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

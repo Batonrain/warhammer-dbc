@@ -490,7 +490,8 @@ import { grantedTraitFlags } from "../rules/trait-grant.mjs";
 import { INTEGRAL_CHOSEN_FLAG, RATING_TEMPLATE_FLAG, sourceRating, ratingTemplateOf, applyRatingTemplate,
          optionalIntegralEntries, integralEntrySelected, presetIntegralChoice } from "../rules/integral-rating.mjs";
 import { parseSubmutations } from "../rules/submutations.mjs";
-import { mechFormulaTotal, mechFormulaTotalSafe, mechRollData } from "../rules/mech-formula.mjs";
+import { mechFormulaTotal, mechFormulaTotalSafe, mechRollData, mechItemRollData } from "../rules/mech-formula.mjs";
+import { psyGrantsToRegrant }                from "../rules/psy-grants.mjs";
 import { hasEliteArchetype }                  from "../rules/predicates.mjs";
 import { dreadUuidForRating, isDreadUuid }    from "../rules/daemonic-dread.mjs";
 import { esc } from "../helpers/utils.mjs";
@@ -2395,7 +2396,8 @@ export async function applyMechEntry(actor, entry, sourceItem, fromChoice = fals
     // equipEntryId — какая именно запись Механики это выдала; читает
     // syncGrantedEquipment ниже, чтобы не плодить дубли и опознавать «своё»
     // при пересинхронизации по активности источника (импланты — installed/disabled).
-    data.flags = { ...(data.flags || {}), [FLAG]: { ...(data.flags?.[FLAG] || {}), grantedByItem: sourceItem.id, equipEntryId: entry.id } };
+    data.flags = { ...(data.flags || {}), [FLAG]: { ...(data.flags?.[FLAG] || {}), grantedByItem: sourceItem.id, equipEntryId: entry.id,
+      ...grantedInstallFlag(entry, data) } };
     // Многократный Талант (system.hasRating — Enemy и т.п.), уже взятый
     // раньше, не задваивается: createOrRankTalent поднимает ему ранг вместо
     // создания второго предмета. Для любых других выдач — обычное создание.
@@ -2677,13 +2679,31 @@ export async function applyMechEntry(actor, entry, sourceItem, fromChoice = fals
 }
 
 /** Диалог выбора одной записи из ИЛИ-группы при получении предмета. */
+/** Подсказка у варианта ИЛИ, доступного только при создании персонажа (entry.creationOnly). */
+export const CREATION_ONLY_HINT = "Берётся только при создании персонажа";
+
+/**
+ * Строки окна выбора ИЛИ. Вариант с creationOnly (Адаптация Ветерана: Черты
+ * псайкеров — «только при создании персонажа», задача 4-d16e) вне создания
+ * виден серым и не выбирается; при создании (creation) — как все.
+ */
+export function mechChoiceRowsHtml(entries, { creation = false } = {}) {
+  const locked = e => !creation && !!e?.creationOnly;
+  const first = entries.findIndex(e => !locked(e));
+  return entries.map((e, i) => {
+    const off = locked(e);
+    return `<label class="grant-choice-row${off ? " is-locked" : ""}"${off ? ` title="${esc(CREATION_ONLY_HINT)}"` : ""}>
+      <input type="radio" name="mech-choice" value="${i}" ${i === first ? "checked" : ""}${off ? " disabled" : ""}/>
+      <span>${esc(describeMechEntry(e))}${off ? ` — <i>${esc(CREATION_ONLY_HINT.toLowerCase())}</i>` : ""}</span></label>`;
+  }).join("");
+}
+
 function showMechChoiceDialog(item, entries) {
   if (_activeMechCollector) return _activeMechCollector.choose(item, entries);
   return new Promise(resolve => {
     let resolved = false;
-    const rows = entries.map((e, i) => `<label class="grant-choice-row">
-      <input type="radio" name="mech-choice" value="${i}" ${i === 0 ? "checked" : ""}/>
-      <span>${esc(describeMechEntry(e))}</span></label>`).join("");
+    // Окно Dialog открывается только вне Мастера создания (там выбор собирает коллектор).
+    const rows = mechChoiceRowsHtml(entries, { creation: false });
     new Dialog({
       title: `Выбор — ${item.name}`,
       content: `<div class="wh-grant-choice">
@@ -2694,7 +2714,7 @@ function showMechChoiceDialog(item, entries) {
           callback: html => {
             if (resolved) return;
             resolved = true;
-            const idx = parseInt(html.find('input[name="mech-choice"]:checked').val());
+            const idx = parseInt(html.find('input[name="mech-choice"]:checked:not(:disabled)').val());
             resolve(entries[idx] ?? null);
           }
         },
@@ -2776,7 +2796,7 @@ async function buildIntegralAttackData(entry, sourceItem) {
   // владельца на момент выдачи и пересчитывается при пересинхронизации.
   const ratingFormula = String(entry.integralRating ?? "").trim();
   const rating = sourceRating(sourceItem.system)
-    ?? (ratingFormula ? mechFormulaTotalSafe(ratingFormula, mechRollData(sourceItem.parent)) : null);
+    ?? (ratingFormula ? mechFormulaTotalSafe(ratingFormula, mechItemRollData(sourceItem.parent, sourceItem)) : null);
   const rated = !!template && rating !== null;
   if (rated) Object.assign(data.system, applyRatingTemplate(template, rating));
   // equipSourceUuid — устойчивый идентификатор вида удара (кулак/пинок/…):
@@ -2815,12 +2835,14 @@ function collectDirectEquipmentEntries(groups, actor = null, item = null, { igno
 // Записи kind:"aura" из АНД-цепочек — та же оговорка про ИЛИ-ветки, что и у
 // equipment/ability выше: аура не переспрашивает разовый выбор на каждой
 // пересинхронизации.
-function collectAuraEntries(groups) {
+// radiusOnly — у психосилы запись ауры без выдачи задаёт только радиус: её записи
+// «на цель» действуют на всех в радиусе (rules/psychic-sustain-target.mjs, core-6 6b).
+function collectAuraEntries(groups, { radiusOnly = false } = {}) {
   const out = [];
   const walk = (entries, operator) => {
     if (operator === "OR") return;
     for (const e of entries || []) {
-      if (e.kind === "aura" && isEntryComplete(e)) out.push(e);
+      if (e.kind === "aura" && (isEntryComplete(e) || (radiusOnly && isEntryComplete({ ...e, sourceUuid: "radius-only" })))) out.push(e);
       else if (e.kind === "group" && e.group) walk(e.group.entries || [], e.group.operator);
     }
   };
@@ -2860,7 +2882,8 @@ function collectAuraEntries(groups) {
  */
 export async function syncAuraFlag(item) {
   const actor = item.parent instanceof Actor ? item.parent : null;
-  const entries = collectAuraEntries(getItemMechanics(item)).filter(e => entryWhenOk(actor, e, item));
+  const entries = collectAuraEntries(getItemMechanics(item), { radiusOnly: item.type === "psychicPower" })
+    .filter(e => entryWhenOk(actor, e, item));
   const cur = item.getFlag(FLAG, "aura") || null;
   if (!entries.length) {
     // Снимается только флаг, поставленный этой же синхронизацией (managed):
@@ -2873,6 +2896,9 @@ export async function syncAuraFlag(item) {
   // «rating» и «rating2» и живут вместе с рейтингом предмета (dbc-114, 13.11.2026).
   const rd = { ...mechRollData(actor),
     rating: Number(item.system?.rating) || 0, rating2: Number(item.system?.rating2) || 0 };
+  // Аура психосилы (core-6 п.3): «PR м» / «PR×N м» — от эPR каста (sustainedEpr), как и
+  // бонусы поддерживаемых сил (rules/item-rules.mjs); без каста — от бPR, как раньше.
+  if (item.type === "psychicPower" && item.system?.sustainedEpr != null) rd.pr = Number(item.system.sustainedEpr) || 0;
   const first = entries[0];
   // {uuid, rating} — не голый uuid: «Аура Жизни» выдаёт Regeneration(1), а
   // шаблон в паке хранит Regeneration(3) — без рейтинга запись auras.mjs
@@ -2964,7 +2990,10 @@ export async function syncGrantedEquipment(sourceItem) {
     const qty = Math.max(1, parseInt(e.equipQty) || 1);
     if ("quantity" in (data.system || {})) data.system.quantity = qty;
     if (data.type === "disease") data.system.active = true;
-    data.flags = { ...(data.flags || {}), [FLAG]: { ...(data.flags?.[FLAG] || {}), grantedByItem: sourceItem.id, equipEntryId: e.id } };
+    // Качество и «сразу установлен» — как у разовой выдачи (applyMechEntry).
+    if (e.equipQuality && e.equipQuality !== "common" && "quality" in (data.system || {})) data.system.quality = e.equipQuality;
+    data.flags = { ...(data.flags || {}), [FLAG]: { ...(data.flags?.[FLAG] || {}), grantedByItem: sourceItem.id, equipEntryId: e.id,
+      ...grantedInstallFlag(e, data) } };
     toCreate.push(data);
   }
   if (toCreate.length) await actor.createEmbeddedDocuments("Item", toCreate);
@@ -2986,7 +3015,7 @@ async function syncIntegralRatings(sourceItem, granted) {
     // Рейтинг от формулы записи (integralRating), а не от самого источника.
     const formula = w.getFlag?.(FLAG, "integralRatingFormula");
     const rating = sourceR !== null ? sourceR
-      : formula ? mechFormulaTotalSafe(formula, mechRollData(sourceItem.parent)) : null;
+      : formula ? mechFormulaTotalSafe(formula, mechItemRollData(sourceItem.parent, sourceItem)) : null;
     if (rating === null) continue;
     const want = applyRatingTemplate(template, rating);
     const patch = {};
@@ -3075,6 +3104,12 @@ export function hasWhenGatedAbilityGrant(item) {
  * сняла бы выданное у органа без флага «установлен».
  */
 export function hasLiveSyncedGrants(item) {
+  // Психосила выдаёт Черты/Таланты только пока активна (поддержание или срок,
+  // core-6 6a): разовая выдача при изучении силы клала бы их навсегда и
+  // возвращала опыт за уже купленный Талант. Ведёт syncPsyPowerMechanics.
+  // Техночудо — то же, пока оно в Процессах (core-7 п.6, Маглев: Flyer/Hoverer).
+  if (item?.type === "psychicPower" || item?.type === "techPower")
+    return collectDirectAbilityEntries(getItemMechanics(item), null, item, { ignoreWhen: true }).length > 0;
   if (item?.type !== "implant") return false;
   return collectDirectAbilityEntries(getItemMechanics(item), null, item, { ignoreWhen: true })
     .some(e => whenQuality(e.when).length > 0);
@@ -3182,7 +3217,11 @@ export async function syncGrantedAbilities(sourceItem) {
       data.system = { ...(data.system || {}), granted: true, purchased: false, cost: 0 };
     }
     if (e.kind === "trait" && e.rating !== "" && e.rating != null && "rating" in (data.system || {})) {
-      data.system.rating = mechFormulaTotalSafe(e.rating, mechRollData(actor));
+      // Черта-шаблон «(X)»: эффект двигается вместе с рейтингом, как у applyMechEntry
+      // («Unnatural T (+PR)» психосилы иначе давала бы +1 шаблона, core-6 6a).
+      const r = mechFormulaTotalSafe(e.rating, mechItemRollData(actor, sourceItem));
+      rescaleTraitByRating(data, r);
+      data.system.rating = r;
     }
     if (e.kind === "talent" && e.specialization) data.system.specialization = e.specialization;
     data.flags = { ...(data.flags || {}), [FLAG]: { ...(data.flags?.[FLAG] || {}),
@@ -3333,6 +3372,40 @@ export async function syncNullZoneSuppression(actor) {
   return names;
 }
 
+/**
+ * Психосила включилась/погасла (поддержание, срок) или сменила эPR каста
+ * (core-6 6a, rules/psy-grants.mjs): эффекты, свойства, выдачи Черт/Талантов
+ * и снаряжения — по isItemActive; при новом эPR пересобираются формулы «pr»
+ * долговечных записей, а Черты с рейтингом от PR выдаются заново («Burrower (PR)»).
+ */
+// Очередь на силу: манифестация пишет срок и эPR двумя update подряд — два хука
+// вперемешку оба не нашли бы выдачу и создали бы её дважды.
+const _psySyncQueue = new Map();
+export function syncPsyPowerMechanics(item, opts = {}) {
+  const key = item?.uuid ?? item?.id;
+  const prev = _psySyncQueue.get(key) ?? Promise.resolve();
+  const next = prev.catch(() => {}).then(() => _syncPsyPowerMechanics(item, opts));
+  _psySyncQueue.set(key, next);
+  const done = () => { if (_psySyncQueue.get(key) === next) _psySyncQueue.delete(key); };
+  next.then(done, done);
+  return next;
+}
+async function _syncPsyPowerMechanics(item, { epr = false } = {}) {
+  const actor = item?.parent;
+  if (!(actor instanceof Actor)) return;
+  if (epr) await syncMechanicsEffects(item);
+  await syncItemEffectsDisabled(item);
+  await syncWeaponPropItemEffects(item);
+  if (epr && isItemActive(item)) {
+    const entries = collectDirectAbilityEntries(getItemMechanics(item), actor, item, { ignoreWhen: true });
+    const granted = actor.items.filter(i => i.getFlag(FLAG, "grantedByItem") === item.id);
+    const stale = psyGrantsToRegrant(entries, granted, mechItemRollData(actor, item));
+    if (stale.length) await actor.deleteEmbeddedDocuments("Item", stale);
+  }
+  await syncGrantedAbilities(item);
+  await syncGrantedEquipment(item);
+}
+
 export async function setMutationsSuppressed(sourceItem, suppressed) {
   return _setMutationsSuppressed(sourceItem, suppressed, {
     syncItemEffectsDisabled, syncWeaponPropItemEffects, syncGrantedAbilities, syncGrantedEquipment
@@ -3348,6 +3421,16 @@ export async function setMutationsSuppressed(sourceItem, suppressed) {
 //
 // Разовых записей (Порча, Раны, Слаженность, выдача предмета/Черты/Таланта,
 // Код) это не касается: повтор бросил бы кубик заново и выдал второй предмет.
+/**
+ * equipInstall (только в JSON пака, редактора нет — как equipBudgetMin):
+ * выданный имплант сразу «хирургически установлен» (флаг installed, читает
+ * rules/item-gates.mjs::isImplantActive). Фрейм Паладина: бионика фрейма — его
+ * тело, а не запчасти в рюкзаке (решение Сергея 27.11.2026).
+ */
+export function grantedInstallFlag(entry, data) {
+  return entry?.equipInstall && data?.type === "implant" ? { installed: true } : {};
+}
+
 export const DURABLE_MECH_KINDS = new Set(["characteristic", "weight", "movement", "poolMax", "armour", "absorption"]);
 
 /**
@@ -3364,7 +3447,7 @@ export const DURABLE_MECH_KINDS = new Set(["characteristic", "weight", "movement
  */
 function mechEffectData(entry, sourceItem, actor = null) {
   // «rating» — рейтинг самой Черты (Двусоставный (X) → +X к SPD).
-  const rd = { ...mechRollData(actor), rating: Number(sourceItem?.system?.rating) || 0 };
+  const rd = mechItemRollData(actor, sourceItem);
   const num = f => mechFormulaTotalSafe(f, rd);
   const changes = [];
   if (entry.kind === "characteristic") {
@@ -5102,7 +5185,21 @@ export const REQ_KIND_LABELS = {
   reqPatron:     "Покровительство Бога",
   reqCapability: "Возможность",
   reqStat:       "Показатель (характеристика/Порча/Психорейтинг)",
-  reqPower:      "Психосила"
+  reqPower:      "Психосила",
+  // Техночудо-предшественник («Требования: Vox Warding», стр. 367–392, core-7 п.5).
+  reqTech:       "Техночудо"
+};
+
+/**
+ * Требования «есть предмет с таким именем»: тип предмета и подписи. Одна
+ * таблица на описание, проверку, поле перетаскивания и приём перетаскивания
+ * в листе предмета — чтобы пятый такой вид не правился в четырёх местах.
+ */
+export const REQ_SOURCE_KINDS = {
+  reqTalent: { type: "talent",       what: "Талант",    acc: "Талант" },
+  reqTrait:  { type: "trait",        what: "Черта",     acc: "Черту" },
+  reqPower:  { type: "psychicPower", what: "Психосила", acc: "Психосилу" },
+  reqTech:   { type: "techPower",    what: "Техночудо", acc: "Техночудо" }
 };
 
 // Показатель — общий числовой порог: 10 характеристик + Порча + Психорейтинг.
@@ -5158,8 +5255,9 @@ export function describeReqEntry(e) {
     }
     case "reqTalent":
     case "reqTrait":
-    case "reqPower": {
-      const what = e.kind === "reqTalent" ? "Талант" : e.kind === "reqTrait" ? "Черта" : "Психосила";
+    case "reqPower":
+    case "reqTech": {
+      const what = REQ_SOURCE_KINDS[e.kind].what;
       if (!e.sourceName) return `${what}: (перетащите)`;
       const r = (e.kind === "reqTrait" && e.rating !== "" && e.rating != null)
         ? ` — рейтинг не ниже ${e.rating}` : "";
@@ -5195,7 +5293,8 @@ export function isReqComplete(e) {
     // Сверка идёт по имени, поэтому один только UUID проверять нечем.
     case "reqTalent":
     case "reqTrait":
-    case "reqPower":     return !!e.sourceName;
+    case "reqPower":
+    case "reqTech":      return !!e.sourceName;
     case "reqRace":      return !!e.raceKey;
     case "reqArchetype": return !!e.archetypeName;
     case "reqPatron":    return !!e.patronKey;
@@ -5227,8 +5326,9 @@ export function actorMeetsReq(actor, e) {
     }
     case "reqTalent":
     case "reqTrait":
-    case "reqPower": {
-      const type = e.kind === "reqTalent" ? "talent" : e.kind === "reqTrait" ? "trait" : "psychicPower";
+    case "reqPower":
+    case "reqTech": {
+      const type = REQ_SOURCE_KINDS[e.kind].type;
       // Сверка имени — общий слой (rules/req-atom.mjs → itemHasName):
       // двуязычная, по любой половине «Eng / Рус», специализация в скобках
       // на конце отбрасывается. Тот же канон, что и у elite-requirements.mjs
@@ -5305,8 +5405,9 @@ function buildReqFieldsHtml(reqKey, groupId, e, dis) {
     }
     case "reqTalent":
     case "reqTrait":
-    case "reqPower": {
-      const what = e.kind === "reqTalent" ? "Талант" : e.kind === "reqTrait" ? "Черту" : "Психосилу";
+    case "reqPower":
+    case "reqTech": {
+      const what = REQ_SOURCE_KINDS[e.kind].acc;
       const inner = (e.sourceUuid || e.sourceName)
         ? `<img src="${esc(e.sourceImg || "icons/svg/aura.svg")}" class="grant-drop-img"/>
            <span class="grant-drop-name">${esc(e.sourceName || "?")}</span>

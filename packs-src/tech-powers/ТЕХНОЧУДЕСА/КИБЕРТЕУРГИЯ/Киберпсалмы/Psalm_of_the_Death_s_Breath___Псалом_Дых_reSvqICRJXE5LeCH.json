@@ -5,14 +5,14 @@
   "folder": "E4orK1NdRaBbgKla",
   "system": {
     "description": "",
-    "notes": "Не смоделировано: тип «imperative» — активируется разово/по условию, не держится через system.sustained; testMod на этом предмете гейтился бы isItemActive так же, как sustained-техночудеса, и никогда не считался бы активным для этого типа (module/apps/effects.mjs). Императив/Компенсатор/Манипула/Славословие/Анима/Доктрина — во всей категории.",
+    "notes": "Автоматизировано: цена ⚙/⚡, Железо, тест активации, урон и свойства атаки (core-7 п.1–5). Эффект по тексту — не автоматизирован, решает ГМ (Разобрать, core-7 п.6).",
     "discipline": "cybertheurgy",
     "subtype": "Киберпсалмы",
-    "miracleType": "imperative",
+    "miracleType": "",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Solar Converter, Omnion Shield",
     "cost": 500,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 4,
     "energyCost": 2,
     "sustainCost": 0,
@@ -28,7 +28,19 @@
     "penetration": 10,
     "weaponProps": [
       {
-        "key": "unseen"
+        "key": "felling",
+        "rating": 4,
+        "rating2": ""
+      },
+      {
+        "key": "rad",
+        "rating": "2d10",
+        "rating2": ""
+      },
+      {
+        "key": "spray",
+        "rating": "",
+        "rating2": ""
       }
     ],
     "effect": "[Железо: Solar Converter, Omnion Shield · Цена: 4К+2Э · Процесс: Нет · Тип: Незримое, Стрельба, Физическое] Треб.: Tech-Use+20. Стрельба: 30м, 2d10+4 E, Pen 10, Felling (4), Rad (2d10), Spray (Незримая, если цель не засекает радиацию/само техночудо). Солнечный Конвертер отключается. Не тип Атака — не мешает др. атакам.",
@@ -38,7 +50,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Киберпсалмы», стр. 378)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Киберпсалмы», стр. 378)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "reSvqICRJXE5LeCH",
   "effects": [],
@@ -49,7 +67,35 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "mHuxzxeD6yA5c6Pl",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "VH7mmOYWL1lcj6kB",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "techUse",
+              "specKey": "",
+              "specialty": "",
+              "rank": "veteran",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     },
     "autoanimations": {
       "id": "88f25065-6bbb-4853-b207-101fb900b932",

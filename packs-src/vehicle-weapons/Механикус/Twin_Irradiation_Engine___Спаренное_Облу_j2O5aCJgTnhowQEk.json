@@ -76,7 +76,8 @@
       "hArc": "360°",
       "vArc": "",
       "standard": false,
-      "reloads": 10
+      "reloads": 10,
+      "sourceSize": 3
     },
     "bookSource": "DoomBC — Машины, «II. МАШИНЫ ЧЕЛОВЕЧЕСТВА — Макрокарид» (стр. 80)"
   },

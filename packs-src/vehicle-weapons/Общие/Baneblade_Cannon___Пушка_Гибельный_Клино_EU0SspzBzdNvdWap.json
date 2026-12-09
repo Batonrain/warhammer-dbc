@@ -67,7 +67,8 @@
       "hArc": "360°",
       "vArc": "",
       "standard": false,
-      "reloads": 22
+      "reloads": 22,
+      "sourceSize": 5
     },
     "bookSource": "DoomBC — Машины, «II. МАШИНЫ ЧЕЛОВЕЧЕСТВА — Башенные танки» (R:5 Baneblade, Командир / Turret)"
   },

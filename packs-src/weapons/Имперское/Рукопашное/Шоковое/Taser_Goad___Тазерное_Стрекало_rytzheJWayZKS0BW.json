@@ -28,10 +28,22 @@
     "availability": 1,
     "weight": 1.2,
     "attackBonus": 0,
-    "special": "Рапира; Хват 1р [2р]; Досягаемость 2–4. Моды: 6), Contained, Shocking. Arc (6/2d10",
+    "special": "Рапира; Хват 1р [2р]; Досягаемость 2–4.",
     "equipped": false,
     "loadedAmmoId": "",
-    "weaponProps": [],
+    "weaponProps": [
+      {
+        "key": "arc",
+        "rating": 6,
+        "rating2": "2d10+6"
+      },
+      {
+        "key": "contained"
+      },
+      {
+        "key": "shocking"
+      }
+    ],
     "needsRecharge": false,
     "legacyWeapon": false,
     "sacred": false,

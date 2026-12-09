@@ -1,0 +1,153 @@
+{
+  "name": "Dominus / Доминус",
+  "type": "implant",
+  "img": "systems/warhammer-dbc/assets/item-icons/implant.svg",
+  "system": {
+    "description": "R:3. Фрейм.",
+    "notes": "Сами: броня +1/3/2/2 AP (голова/тело/руки/ноги), Cybernetic Excellence всегда дружественный, Common Lore (War) не ниже +0, галочкой в окне броска — +30 к опознанию оружия/техники/тактики/бойцов; доп. полудействие в Ход — снимается с цены Прицеливания (HUD) или Команды (лист Отряда); 1 бонусная ⚙ в Ход тратится первой на Cognis-оружие (атака через I, Псалом Наставления); штрафы — −20 к тестам A без бионических ног Гусеницы/Арахнид/Серпентин, −20 к BS и стрельбе естественными руками (оружие на мехадендрите/турели — без штрафа) (rules/frames.mjs). Вручную: прочие Знания для опознания на +0.",
+    "category": "mechFrame",
+    "quality": "common",
+    "effect": "Фрейм Доминуса предназначен для поля боя – как для поддержки бойцов Скитарии и Тагматы командованием и оптимизацией их боевых протоколов, так и для личного участия в бою. Его можно узнать по характерной сгорбленной осанке, скрывающей дополнительные банки данных боевой оптимизации на спине, и укрепленных листах сегментированной брони. Доминус получает дополнительное полудействие в Ход, которое он может потратить только на командование или прицеливание, а его броня укрепляется на +1/3/2/2 АР. Он получает 1 бонусной⚙ в Ход, которую он может потратить только на оружие со свойством Cognis. Он также получает +30 на все тесты опознания оружия, боевой техники, тактики, и бойцов (обычно это Common Lore (War)), считая все нужные для этого Знания изученными на +0, если они уже не выше. Доминус также всегда считает Талант Cybernetic Excellence дружественным (в т.ч. ретроактивно, если он у персонажа уже был при установке фрейма). Фрейм Доминус плохо сбалансирован для гуманоидных локомотивных систем и дает –20 к А, если передвигается пешком, кроме как на бионических ногах вариаций Гусеницы, Арахнид, или Серпентин Шасси. Он также получает штраф –20 на все тесты BS с использованием своих естественных рук (даже если они были заменены бионикой), но не дополнительных рук, вроде от Таланта Cybernetic Excellence.",
+    "installed": "Всё тело",
+    "linkedWeapon": "",
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "charBonuses": [],
+      "charValueBonuses": [],
+      "armourAll": 0,
+      "apHead": 0,
+      "apBody": 0,
+      "apArms": 0,
+      "apLegs": 0,
+      "fearRating": 0,
+      "sizeMod": 0,
+      "initMod": 0,
+      "speedMod": 0
+    },
+    "shield": {
+      "enabled": false,
+      "shieldNature": "technological",
+      "shieldType": "deflector",
+      "ratingMin": 1,
+      "ratingMax": 10,
+      "overloadThreshold": 0,
+      "isSpecialRating": false,
+      "currentRating": 0,
+      "equipped": false,
+      "status": "inactive"
+    },
+    "bookSource": "DoomBC — Основная книга, БИОНИКА И КИБЕРНЕТИКА (стр. 273-274)",
+    "techClass": "electric",
+    "availability": 3
+  },
+  "folder": "cLq0tI1jkszp88r7",
+  "_id": "4OYiGf6ZOEbXwl3d",
+  "effects": [],
+  "sort": 700000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "migratedEffect": true,
+      "mechanics": [
+        {
+          "id": "u9jXfyPe7NDksXDx",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "9jdcCbBrBBEYoIW2",
+              "kind": "armour",
+              "op": "add",
+              "armourLocation": "head",
+              "armourValue": 1,
+              "label": "Фрейм Доминус: +1 AP"
+            },
+            {
+              "id": "reXOzEcD4QaQnp26",
+              "kind": "armour",
+              "op": "add",
+              "armourLocation": "body",
+              "armourValue": 3,
+              "label": "Фрейм Доминус: +3 AP"
+            },
+            {
+              "id": "z3Qx8T2It83bGL8h",
+              "kind": "armour",
+              "op": "add",
+              "armourLocation": "leftArm",
+              "armourValue": 2,
+              "label": "Фрейм Доминус: +2 AP"
+            },
+            {
+              "id": "dfYE0CyJmL7jfhhR",
+              "kind": "armour",
+              "op": "add",
+              "armourLocation": "rightArm",
+              "armourValue": 2,
+              "label": "Фрейм Доминус: +2 AP"
+            },
+            {
+              "id": "4agky9IdLFBNEiTo",
+              "kind": "armour",
+              "op": "add",
+              "armourLocation": "leftLeg",
+              "armourValue": 2,
+              "label": "Фрейм Доминус: +2 AP"
+            },
+            {
+              "id": "zq8FafmpJqNeNlTZ",
+              "kind": "armour",
+              "op": "add",
+              "armourLocation": "rightLeg",
+              "armourValue": 2,
+              "label": "Фрейм Доминус: +2 AP"
+            },
+            {
+              "id": "mcNlP0rpyOMGmSEg",
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 30,
+              "label": "Фрейм Доминус: опознание оружия, техники, тактики, бойцов",
+              "modAuto": false,
+              "skillScope": "group",
+              "skillKey": "commonLore"
+            },
+            {
+              "id": "MpzmVzMOzjwMrheE",
+              "kind": "skill",
+              "skillScope": "group",
+              "skillKey": "commonLore",
+              "specKey": "war",
+              "specialty": "",
+              "rank": "knows",
+              "label": "Фрейм Доминус: Common Lore (War) не ниже +0"
+            },
+            {
+              "id": "J1pNBDFEPSUlNbqg",
+              "kind": "capability",
+              "capabilityKey": "",
+              "capabilityMode": "aptOverride",
+              "capabilityAptScope": "talent",
+              "capabilityAptMatch": "Cybernetic Excellence",
+              "capabilityAptAlign": "ally",
+              "label": "Фрейм Доминус: Cybernetic Excellence — дружественный"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!4OYiGf6ZOEbXwl3d"
+}

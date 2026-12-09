@@ -42,7 +42,8 @@
         "key": "flush"
       },
       {
-        "key": "linger"
+        "key": "linger",
+        "rating": "2d10"
       },
       {
         "key": "toxic",

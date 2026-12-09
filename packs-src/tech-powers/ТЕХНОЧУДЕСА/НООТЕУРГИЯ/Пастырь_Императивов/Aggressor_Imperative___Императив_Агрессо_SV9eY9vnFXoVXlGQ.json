@@ -5,14 +5,19 @@
   "folder": "XNujjsA0fvZbmVy6",
   "system": {
     "description": "",
-    "notes": "Не смоделировано: тип «imperative» — активируется разово/по условию, не держится через system.sustained; testMod на этом предмете гейтился бы isItemActive так же, как sustained-техночудеса, и никогда не считался бы активным для этого типа (module/apps/effects.mjs). Императив/Компенсатор/Манипула/Славословие/Анима/Доктрина — во всей категории.",
+    "notes": "Автоматизировано (core-7 п.6): при успешной активации на выбранные цели (Foundry-таргет, не больше X = I.b×2) накладывается Императив — SPD +3, AP по зонам надетой не-Примитивной брони −4 до минимума 1; до конца следующего Хода техножреца или до другого Императива.",
     "discipline": "nootheurgy",
     "subtype": "Пастырь Императивов",
     "miracleType": "imperative",
-    "extraTypes": [],
-    "iron": "",
+    "extraTypes": [
+      {
+        "type": "slavoslovie",
+        "x": 1
+      }
+    ],
+    "iron": "Noospheric Uplink",
     "cost": 200,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 2,
     "energyCost": 0,
     "sustainCost": 0,
@@ -32,7 +37,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Пастырь Императивов», стр. 384)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Пастырь Императивов», стр. 384)",
+    "ratingFormula": "I.b*2",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "SV9eY9vnFXoVXlGQ",
   "effects": [],
@@ -43,7 +54,8 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": []
     }
   },
   "_stats": {

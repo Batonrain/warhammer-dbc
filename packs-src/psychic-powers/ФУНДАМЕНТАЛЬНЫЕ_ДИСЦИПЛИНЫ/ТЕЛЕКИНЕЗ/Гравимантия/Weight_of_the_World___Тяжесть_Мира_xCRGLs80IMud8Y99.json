@@ -22,10 +22,21 @@
     "sustainAction": "free",
     "damage": "",
     "damageType": "impact",
-    "penetration": 0,
+    "penetration": "3*PR",
     "weaponProps": [
       {
         "key": "unseen"
+      },
+      {
+        "key": "blast",
+        "rating": "PR"
+      },
+      {
+        "key": "felling",
+        "rating": "ceil(PR/2)"
+      },
+      {
+        "key": "grav"
       }
     ],
     "charDamageStat": "",

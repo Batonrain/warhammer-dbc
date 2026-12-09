@@ -10,7 +10,12 @@
     "discipline": "runesFateBattle",
     "subtype": "Руна Судьбы: Феникса",
     "powerType": "change",
-    "extraTypes": [],
+    "extraTypes": [
+      {
+        "type": "touch",
+        "x": 0
+      }
+    ],
     "shootSubtype": "",
     "prRequired": 9,
     "requirement": "PR 9, полная ветка Руны Исцеления/Руны Владыки (нет Фокуса Дисциплины, изучается только от другого эльдарского псайкера, либо создаётся самостоятельно)",

@@ -5,14 +5,14 @@
   "folder": "JA7fAQ1BNUz89Q34",
   "system": {
     "description": "",
-    "notes": "Не смоделировано целиком: новая механика/подсистема (призыв, управление, альтернативное состояние, GM-адъюдицируемый эффект), не сводится к тестовому модификатору Навыка/Характеристики.",
+    "notes": "Автоматизировано: в окне щита Вольтагейст (Щит и Капелла) на каждое попадание появляется кнопка «С Ризой» — рейтинг 1-I вместо ½I+10, отражение на 1 ⚡ дороже и Компенсатор +1. По умолчанию — без Ризы. Кнопка есть, только если Риза поднимает рейтинг (I > 20).",
     "discipline": "motivotheurgy",
     "subtype": "Вольтагейст",
     "miracleType": "passive",
     "extraTypes": [],
-    "iron": "",
-    "cost": 600,
-    "rating": 1,
+    "iron": "Ferric Lure Implants, Luminen Capacitors",
+    "cost": 500,
+    "rating": 0,
     "cognitionCost": 0,
     "energyCost": 0,
     "sustainCost": 0,
@@ -32,7 +32,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Вольтагейст», стр. 370)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Вольтагейст», стр. 370)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "jrDcrbcb8mH7qz6H",
   "effects": [],
@@ -43,7 +49,87 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "6q1LeAT37as9cW5y",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "w7PbN6xF0gEWMi0b",
+              "kind": "reqStat",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "t",
+              "statThreshold": "40"
+            }
+          ]
+        },
+        {
+          "id": "06lqlVPSswjjAfK8",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "nVh2gs7fOFddZcPP",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "techUse",
+              "specKey": "",
+              "specialty": "",
+              "rank": "veteran",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "MkvWbEaQ4nmzchSt",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "iC6cjY6OkXl1H4iF",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Voltagheist Shield / Вольтагейст Щит",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

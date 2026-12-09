@@ -9,6 +9,7 @@
     "weaponClass": "melee",
     "weaponType": "lowtech",
     "range": 7,
+    "rangeMin": 6,
     "balance": -2,
     "grips": "2р",
     "profileLabel": "Кистень",

@@ -43,7 +43,7 @@
     "penetration": 0,
     "quality": "common",
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Рукопашное оружие», стр. 207)",
-    "availability": -3,
+    "availability": -2,
     "weight": 0.8,
     "attackBonus": 0,
     "special": "Молот; Хват 1р [2р, Бл]; Досягаемость 3. Крюк: 1d10+1 R, Pen 3, Felling (2), Primitive.",

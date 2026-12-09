@@ -141,8 +141,9 @@ describe("состояние Орды", () => {
     expect(hordeState({ value: 31, start: 60 })).toBe("steady");
   });
 
-  it("ровно половина — уже Ослаблена", () => {
-    expect(hordeState({ value: 30, start: 60 })).toBe("weakened");
+  it("ровно половина — ещё боеспособна, Ослаблена при потере БОЛЕЕ 50% (стр. 52)", () => {
+    expect(hordeState({ value: 30, start: 60 })).toBe("steady");
+    expect(hordeState({ value: 29, start: 60 })).toBe("weakened");
   });
 
   it("четверть и меньше — Сломлена", () => {

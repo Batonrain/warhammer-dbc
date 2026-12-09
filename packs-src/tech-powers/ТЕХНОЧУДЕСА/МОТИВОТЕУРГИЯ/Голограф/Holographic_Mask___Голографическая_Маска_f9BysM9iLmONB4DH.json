@@ -5,14 +5,14 @@
   "folder": "8GjXrSY6ECJk7Qm5",
   "system": {
     "description": "",
-    "notes": "Не смоделировано: тип «imperative» — активируется разово/по условию, не держится через system.sustained; testMod на этом предмете гейтился бы isItemActive так же, как sustained-техночудеса, и никогда не считался бы активным для этого типа (module/apps/effects.mjs). Императив/Компенсатор/Манипула/Славословие/Анима/Доктрина — во всей категории.",
+    "notes": "Автоматизировано: цена ⚙/⚡, Процесс, Железо, тест активации (core-7 п.1–5). Эффект по тексту — не автоматизирован, решает ГМ (Разобрать, core-7 п.6).",
     "discipline": "motivotheurgy",
     "subtype": "Голограф",
-    "miracleType": "imperative",
+    "miracleType": "",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Maglev Coils, Luminen Capacitors",
     "cost": 500,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 0,
     "energyCost": 0,
     "sustainCost": 0,
@@ -32,7 +32,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Голограф», стр. 370)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Голограф», стр. 370)",
+    "ratingFormula": "",
+    "costX": true,
+    "process": true,
+    "sustainEnergy": 0,
+    "sustainCostX": true,
+    "uniqueProcess": true
   },
   "_id": "f9BysM9iLmONB4DH",
   "effects": [],
@@ -43,7 +49,87 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "Ld4St9Pm514cP7UU",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "XSGAcLH5FDIcaXOr",
+              "kind": "reqStat",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "per",
+              "statThreshold": "40"
+            }
+          ]
+        },
+        {
+          "id": "zZj0N3in6GY1deg9",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "eXoilzRhgUZSEqhE",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "techUse",
+              "specKey": "",
+              "specialty": "",
+              "rank": "veteran",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "v7r6j8ymJZpcaAKr",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "QMuxRwVlrVOcLblB",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Holographic Veil / Голографическая Вуаль",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

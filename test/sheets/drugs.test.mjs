@@ -533,9 +533,12 @@ describe("triggerAfterEffect", () => {
       "system.activeEffect.isActive": true,
       "system.activeEffect.isAfterEffect": true,
       "system.activeEffect.roundsRemaining": 0,
-      "system.activeEffect.charDamageStat": "int",
-      "system.activeEffect.charDamageAmount": 2
+      // Урон в Характеристику — обычный урон (system.charLoss), не временная
+      // правка пост-эффекта: он остаётся и после «Эффект завершён».
+      "system.activeEffect.charDamageStat": "",
+      "system.activeEffect.charDamageAmount": 0
     });
+    expect(a.updates.some(u => u["system.charLoss.int"] === 2)).toBe(true);
     expect(captured.chat[0].content).toContain("Пост-эффект");
     expect(captured.chat[0].content).toContain("Модификаторы");
     expect(captured.chat[0].content).toContain("Урон в характеристику");
@@ -726,5 +729,63 @@ describe("drug sheet listeners", () => {
       "system.activeEffect.isActive": false,
       "system.activeEffect.isAfterEffect": false
     });
+  });
+});
+
+// Сверка Основной книги, пачка 4 «Химия». Книга, стр. 276: «Иммунитет к ядам
+// также дает иммунитет к пост-эффектам Химии», но «Иммунитет к ядам не дает
+// иммунитета к эффектам зависимости». Урон пост-эффекта — обычный урон в
+// Характеристику («Наносит 1d5 урона в S и T», Шквал): лечится как урон и не
+// пропадает по кнопке «Эффект завершён».
+describe("пачка 4: пост-эффект по книге", () => {
+  beforeEach(() => resetCaptured());
+
+  const afterDrug = (extra = {}) => drug({ system: {
+    hasAfterEffect: true, drugCategory: "narcotic", afterEffect: "Откат",
+    afterEffectCharDamage: { stat: "s,t", formula: "1d5" },
+    activeEffect: { isActive: true }, ...extra
+  } });
+  const withST = a => {
+    a.system.characteristics.s = { total: 40, bonus: 4 };
+    return a;
+  };
+
+  it("иммунитет к ядам гасит пост-эффект", async () => {
+    const item = afterDrug();
+    const a = withST(actor({ items: [item, capabilityItem("poison.immune", { name: "Неумирающий" })] }));
+    captured.nextRoll = 3;
+    await triggerAfterEffect(a, item);
+    expect(a.updates.some(u => "system.charLoss.s" in u)).toBe(false);
+    expect(captured.chat[0].content).toContain("иммунитет к пост-эффектам");
+    expect(item.system.activeEffect.isActive).toBe(false);
+  });
+
+  it("иммунитет к ядам не спасает от теста Зависимости", async () => {
+    const { drugAftermathImmunity } = await import("../../module/sheets/tabs/drugs.mjs");
+    const a = actor({ items: [capabilityItem("poison.immune")] });
+    expect(drugAftermathImmunity(a)).toBe("");
+  });
+
+  it("урон «в S и T» — один бросок, обычным уроном в обе Характеристики", async () => {
+    const item = afterDrug();
+    const a = withST(actor({ items: [item] }));
+    captured.nextRoll = 3;
+    await triggerAfterEffect(a, item);
+    expect(a.updates.some(u => u["system.charLoss.s"] === 3)).toBe(true);
+    expect(a.updates.some(u => u["system.charLoss.t"] === 3)).toBe(true);
+    expect(item.system.activeEffect.charDamageAmount).toBe(0);
+    expect(captured.chat[0].content).toContain("восстанавливается по 1 в час");
+  });
+
+  it("срок пост-эффекта в часах ставит отметку конца", async () => {
+    globalThis.game.time = { worldTime: 1000 };
+    const item = afterDrug({ afterEffectCharDamage: { stat: "", formula: "" },
+      afterEffectDuration: "1", afterEffectDurationUnit: "hours", afterEffectTestMods: "basedon:wp=-20" });
+    const a = actor({ items: [item] });
+    captured.nextRoll = 1;
+    try { await triggerAfterEffect(a, item); } finally { delete globalThis.game.time; }
+    expect(item.system.activeEffect.expiresAt).toBe(1000 + 3600);
+    expect(item.system.activeEffect.isAfterEffect).toBe(true);
+    expect(captured.chat[0].content).toContain("тесты W −20");
   });
 });

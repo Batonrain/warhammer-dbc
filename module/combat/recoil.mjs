@@ -34,7 +34,7 @@
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard, outcomeHtml } from "../helpers/test-card.mjs";
-import { spdMeters, recoilRemaining, spendRecoil } from "./recoil-pool.mjs";
+import { recoilSpdMeters, recoilRemaining, spendRecoil } from "./recoil-pool.mjs";
 import { coverApForToken } from "./cover.mjs";
 import { spendPoolSuccesses } from "./evasion-pool.mjs";
 import { coverApImperativeAdjust } from "./imperative-bonuses.mjs";
@@ -96,7 +96,7 @@ export async function showRecoilDialog(actor) {
     ui.notifications?.warn("⚠️ Дистанция Отскока в этом Раунде исчерпана.");
     return null;
   }
-  const spd = spdMeters(actor);
+  const spd = recoilSpdMeters(actor);
   const defaultMeters = Math.min(spd || 1, Number.isFinite(remaining) ? remaining : (spd || 1));
   const token = tokenFor(actor);
   // Императив Крепости/Избегания (wdbc-yu32) может усилить/ослабить AP

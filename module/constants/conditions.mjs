@@ -549,7 +549,7 @@ export const CONDITION_ICONS = Object.fromEntries(
   Object.entries(CONDITIONS).map(([key, c]) => [key, { color: c.color, body: c.body }])
 );
 
-/** Состояния «N раундов», тикающие в начале Хода их обладателя (было combat/condition-ticks.mjs::ROUND_CONDITIONS). */
+/** Состояния «N раундов», тикающие в КОНЦЕ Хода их обладателя (книга, «Длительность Эффектов») (было combat/condition-ticks.mjs::ROUND_CONDITIONS). */
 export const ROUND_TICK_CONDITIONS = Object.entries(CONDITIONS)
   .filter(([, c]) => c.counter === "rounds")
   .map(([key, c]) => ({ key, field: key + "Rounds", label: c.tickLabel || c.label }));

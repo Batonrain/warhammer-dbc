@@ -25,7 +25,7 @@
 //  в графе sources.mjs и он не должен туда попадать (source-registry-acyclic).
 // ════════════════════════════════════════════════════════════════════════════
 
-import { wraithboneRegenIgnoresBreach } from "./void-air.mjs";
+import { armourKeepsSealOnBreach } from "./void-air.mjs";
 import { hasStuffOfNightmares } from "./stuff-of-nightmares.mjs";
 import { findGroupEntry } from "../constants/skill-specializations.mjs";
 import { GROUP_SKILLS_DEF } from "../constants/skills.mjs";
@@ -56,7 +56,7 @@ export function voidArmourOf(actor) {
   for (const i of actor?.items ?? []) {
     if (i?.type !== "armor" || !i.system?.equipped) continue;
     if (!(i.system.properties ?? []).includes("void")) continue;
-    if (i.system.breached && !wraithboneRegenIgnoresBreach(i)) continue;
+    if (i.system.breached && !armourKeepsSealOnBreach(i, actor)) continue;
     return i;
   }
   return null;

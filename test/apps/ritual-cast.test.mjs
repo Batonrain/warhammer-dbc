@@ -671,9 +671,10 @@ describe("проведение ритуала (castRitual)", () => {
     expect(captured.chat[0].content).not.toContain("Накладывает");
   });
 
-  it("провал с типом «summon» вызывает Отвращение Варпа и инжектированный сдвиг Завесы", async () => {
+  it("провал с типом «summon» вызывает Отвращение Варпа, но Завесу не двигает (core-8 п.1.2)", async () => {
     // Порог = −20 (нет навыка) + 0 (сложность) = −20; провал на 95 → 12 Провалов,
-    // extra = 11×5 = 55; аверсия 40 → 95 = «Сражён» (81-90)? 40+55=95 → «Нападение» (91-100), veil 2.
+    // extra = 11×5 = 55; аверсия 40+55=95 → «Нападение» (91-100). О Завесе в
+    // таблице книги ни слова — прежний сдвиг +2 снят (решение Сергея, вопрос 20).
     captured.dice = [95, 40];
     const shifts = [];
     const res = await castRitual(baseR({ gmMod: 0, type: "summon" }), actor(),
@@ -681,7 +682,7 @@ describe("проведение ритуала (castRitual)", () => {
 
     expect(res.success).toBe(false);
     expect(captured.chat[0].content).toContain("Отвращение Варпа");
-    expect(shifts).toEqual([{ delta: 2, note: expect.stringContaining("Отвращение Варпа") }]);
+    expect(shifts).toEqual([]);
   });
 
   it("провал с типом «circle» (failure:none) не бросает Отвращение и не двигает Завесу", async () => {

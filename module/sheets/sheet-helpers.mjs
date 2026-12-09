@@ -1,6 +1,7 @@
 // module/sheets/sheet-helpers.mjs
 
 import { CHARACTERISTICS, APTITUDES }   from "../constants/characteristics.mjs";
+import { isEnunciation, enunciationQualifies, enunciationRow, hasEnunciationTalent } from "../rules/enunciation.mjs";
 import { isDendriteShield, hasTestudo } from "../rules/testudo.mjs";
 import { hasJuryRigging, juryRiggedOriginal } from "../rules/jury-rigging.mjs";
 import { severityTestMod, severityNote } from "../rules/disorder-severity.mjs";
@@ -24,7 +25,8 @@ import { isAeldariRace }                             from "../apps/race-library.
 import { shieldCoverageLabel }                        from "../combat/hand-shield.mjs";
 import { getLegion, getChapter, buildChapterOptions,
          buildCultureLegionOptions, resolveCulture } from "../constants/legions.mjs";
-import { TECH_MIRACLE_TYPES, TECH_ACTIONS, NOOSPHERE_ACTIONS } from "../constants/tech.mjs";
+import { TECH_ACTIONS, NOOSPHERE_ACTIONS } from "../constants/tech.mjs";
+import { techTypeLabel } from "../rules/tech-miracle-data.mjs";
 import { COIL_FATIGUE_COST } from "../rules/potentia-coil.mjs";
 import { PSY_DISCIPLINES, TECH_DISCIPLINES, canHaveFocusDiscipline } from "../constants/disciplines.mjs";
 import { effectiveFocusDisciplines, ownFocusDisciplines, grantedFocusDisciplines,
@@ -819,6 +821,8 @@ function buildGetDataUncached(actor) {
     stored:    !!i.system.stored,
     armorType: i.system.armorType  ?? "simple",
     isPower:   ["power", "aspect"].includes(i.system.armorType),
+    // Подпись качества после названия (Common не выводится).
+    qualityTag: { poor: "Poor", good: "Good", best: "Best" }[i.system.quality] || "",
     head:      i.system.head       ?? 0,
     body:      i.system.body       ?? 0,
     leftArm:   i.system.leftArm    ?? 0,
@@ -960,7 +964,7 @@ function buildGetDataUncached(actor) {
   }));
 
   // ── Импланты (Механикус/Бионика/Кибернетика) ────────────────────────────────
-  const IMPL_CAT = { mechanicus: "Механикус", mechEnergy: "Механикус", mechFocus: "Механикус", mechOther: "Механикус", mechadendrite: "Механикус", bionic: "Бионика", "bionic-arm": "Бионика", "bionic-leg": "Бионика", cybernetic: "Кибернетика", psybernetic: "Псибернетика", archeotech: "Археотех", skitarii: "Скитарии", bioimplant: "Биоимплант", astartes: "Импланты Астартес" };
+  const IMPL_CAT = { mechanicus: "Механикус", mechEnergy: "Механикус", mechFocus: "Механикус", mechOther: "Механикус", mechFrame: "Механикус", mechadendrite: "Механикус", bionic: "Бионика", "bionic-arm": "Бионика", "bionic-leg": "Бионика", cybernetic: "Кибернетика", psybernetic: "Псибернетика", archeotech: "Археотех", skitarii: "Скитарии", bioimplant: "Биоимплант", astartes: "Импланты Астартес" };
   const QUAL = { poor: "Poor.Q", common: "Comm.Q", good: "Good.Q", best: "Best.Q" };
   // Органы Астартес (category "astartes") показаны отдельным блоком ГЕНОСЕМЯ
   // на вкладке ТЕЛО (context.geneSeedOrgans ниже) — здесь исключены, чтобы не
@@ -1357,7 +1361,12 @@ function buildGetDataUncached(actor) {
   const _inCombat = !!game.combat?.started;
   // Рана в Реальности (пачка I2): «бесплатно» у поддерживаемой силы — только носителям Таланта.
   const _wound = hasWoundInReality(actor) ? woundSustainSplit(actor) : null;
-  context.psyPowers = allItems.filter(i => i.type === "psychicPower").map(i => {
+  // Энунция (core-9, решение Сергея 28.11): свой раздел вкладки МИСТИКА —
+  // шаблоны психосил с зафиксированными числами, в общий список сил не идут.
+  const _enunGate = enunciationQualifies(actor, hasEnunciationTalent);
+  context.enunciations = allItems.filter(isEnunciation).map(i => enunciationRow(actor, i, _enunGate));
+  context.enunciationGate = { ok: !!_enunGate, label: _enunGate?.label ?? "" };
+  context.psyPowers = allItems.filter(i => i.type === "psychicPower" && !isEnunciation(i)).map(i => {
     const s = i.system;
     // Порог считаем только для тестов по характеристике (не Порча/Псинаука-навык).
     const stdChar = (s.testChar && s.testChar !== "cor" && s.testChar !== "psyniscience") ? s.testChar : null;
@@ -1613,7 +1622,8 @@ function buildGetDataUncached(actor) {
     return {
       id:            i.id,
       name:          i.name,
-      typeLabel:     TECH_MIRACLE_TYPES[s.miracleType]?.label ?? s.miracleType ?? "",
+      // «Императив (4), Славословие (1)»; без моделируемого типа — «—» (core-7 п.1).
+      typeLabel:     techTypeLabel(actor, i),
       disciplineLabel: TECH_DISCIPLINES[s.discipline]?.label ?? "",
       subtype:       s.subtype || "",
       rating:        s.rating ?? 0,

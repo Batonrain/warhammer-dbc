@@ -153,3 +153,26 @@ describe("Множитель укрытия против Взрыва: ×2/×3/�
     expect(actor.system.cover.ap).toBe(3);
   });
 });
+
+// Сверка core, пачка 2: Flush (и Spray, у которого он встроен) — «игнорирует
+// укрытия цели» (05-01). AP укрытия не идёт в поглощение и не изнашивается.
+describe("Омывание (Flush/Spray) игнорирует укрытие", () => {
+  it("укрытие 6 AP: без Омывания урон 10 → 4, с Омыванием → 10, укрытие цело", async () => {
+    const plain = characterActor({ coverAp: 6 });
+    await applyDamageToActor(plain, damage({ rawDamage: 10 }));
+    expect(plain.system.wounds.value).toBe(26);
+
+    const flushed = characterActor({ coverAp: 6 });
+    await applyDamageToActor(flushed, damage({ rawDamage: 10, ignoreCover: true }));
+    expect(flushed.system.wounds.value).toBe(20);
+    expect(flushed.system.cover.ap).toBe(6);
+    expect(captured.chat.at(-1).content).toContain("Омывание: укрытие (6 AP) проигнорировано");
+  });
+
+  it("aggregateAuto: Flush и Spray дают ignoreCover", async () => {
+    const { aggregateAuto, resolveWeaponPropsList } = await import("../../module/combat/weapon-properties.mjs");
+    expect(aggregateAuto(resolveWeaponPropsList([{ key: "flush" }])).ignoreCover).toBe(true);
+    expect(aggregateAuto(resolveWeaponPropsList([{ key: "spray" }])).ignoreCover).toBe(true);
+    expect(aggregateAuto(resolveWeaponPropsList([{ key: "tearing" }])).ignoreCover).toBe(false);
+  });
+});

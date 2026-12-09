@@ -21,8 +21,15 @@
     "rangeMod": 0,
     "rangeMultiplier": 0.5,
     "special": "Spray; убирает Scatter",
-    "properties": [],
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Специальные Боеприпасы: Патроны для Дробовика», стр. 204)"
+    "properties": [
+      {
+        "key": "spray"
+      }
+    ],
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Специальные Боеприпасы: Патроны для Дробовика», стр. 204)",
+    "removeProps": [
+      "scatter"
+    ]
   },
   "_id": "Z3AHST96UfhnAs41",
   "effects": [],

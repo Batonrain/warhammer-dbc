@@ -152,3 +152,22 @@ describe("spdMeters", () => {
     expect(spdMeters(null)).toBe(0);
   });
 });
+
+// Книга, «Пружинящая Стойка»: «уменьшает свою SPD на 2 в расчете движения, но
+// увеличивает на 2 в расчете Отскока». halfMove уже несёт −2 движения
+// (rules/character/movement.mjs), поэтому Отскоку — +4 к нему.
+describe("Пружинящая Стойка — SPD+2 для Отскока", () => {
+  it("предел Отскока = SPD+2 (halfMove 2 при SPD 4 → 6)", () => {
+    const a = actor({ halfMove: 2 });
+    a.system.meleeStance = "springing";
+    expect(recoilLimit(a)).toBe(6);
+  });
+
+  it("за непотраченное ОД предел растёт тоже на SPD+2", async () => {
+    globalThis.game.combat = { started: true, id: "c1", combatant: { id: "cbt-1" } };
+    const a = actor({ halfMove: 2 });
+    a.system.meleeStance = "springing";
+    await grantRecoilBonus(a, 1);
+    expect(recoilLimit(a)).toBe(12);
+  });
+});

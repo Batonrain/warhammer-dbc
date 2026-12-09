@@ -1,0 +1,124 @@
+{
+  "name": "Lexmechanic / Лексмеханик",
+  "type": "implant",
+  "img": "systems/warhammer-dbc/assets/item-icons/implant.svg",
+  "system": {
+    "description": "R:2. Фрейм.",
+    "notes": "Сами: Талант Infused Knowledge, +10 к тестам Знаний, +1⚙ к восстановлению в Ход; штрафы — −2 к максимуму ⚡, −3 к максимуму Ран, T.b в поглощении урона −2 (rules/frames.mjs). Вручную: смена Исследований 4 часа вместо 8, +20 к тестам слуха противника, чтобы его обнаружить (шум охлаждения).",
+    "category": "mechFrame",
+    "quality": "common",
+    "effect": "Фрейм Лексмеханика создан для обработки больших массивов данных и сложных вычислений. Его легко распознать по блокам дата-стаков на спине и жужжании систем их охлаждения. Лексмеханик получает бонус +10 на все тесты Знаний для вспоминания информации и Исследований, +1 к генерации⚙ в Ход и Талант Infused Knowledge. Он сокращает время смены для Исследований до 4 часов вместо 8 как обычно. Фрейм Лексмеханика хрупок и не предназначен для опасности, а системы охлаждения его когнитивных машин ограничивают его запасы энергии. Он уменьшает максимум⚡ на 2, максимум Ран на 3 и T.b в расчете поглощения урона на 2. Все тесты слуха для его обнаружения получают бонус +20 из-за шума систем охлаждения.",
+    "installed": "Всё тело",
+    "linkedWeapon": "",
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "charBonuses": [],
+      "charValueBonuses": [],
+      "armourAll": 0,
+      "apHead": 0,
+      "apBody": 0,
+      "apArms": 0,
+      "apLegs": 0,
+      "fearRating": 0,
+      "sizeMod": 0,
+      "initMod": 0,
+      "speedMod": 0
+    },
+    "shield": {
+      "enabled": false,
+      "shieldNature": "technological",
+      "shieldType": "deflector",
+      "ratingMin": 1,
+      "ratingMax": 10,
+      "overloadThreshold": 0,
+      "isSpecialRating": false,
+      "currentRating": 0,
+      "equipped": false,
+      "status": "inactive"
+    },
+    "bookSource": "DoomBC — Основная книга, БИОНИКА И КИБЕРНЕТИКА (стр. 273-274)",
+    "techClass": "electric",
+    "availability": 2
+  },
+  "folder": "cLq0tI1jkszp88r7",
+  "_id": "GNycL9SYyxpiylCX",
+  "effects": [],
+  "sort": 500000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "migratedEffect": true,
+      "mechanics": [
+        {
+          "id": "BQUDFsha4zGg53Mc",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "ibWF4lH5Zs0p3oGD",
+              "kind": "talent",
+              "sourceName": "Infused Knowledge / Вложенные Знания",
+              "sourceUuid": "Compendium.warhammer-dbc.talents.Item.6XAfVIPWuy6LP3ST",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "poor",
+                  "common",
+                  "good",
+                  "best"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "ffj0HeEZjLT34TrY",
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 10,
+              "label": "Фрейм Лексмеханика: Знания",
+              "modAuto": true,
+              "skillScope": "group",
+              "skillKey": "commonLore"
+            },
+            {
+              "id": "rg190o5LXLUxCIJt",
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 10,
+              "label": "Фрейм Лексмеханика: Знания",
+              "modAuto": true,
+              "skillScope": "group",
+              "skillKey": "forbiddenLore"
+            },
+            {
+              "id": "OuJHWBbl0WGHgnOK",
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 10,
+              "label": "Фрейм Лексмеханика: Знания",
+              "modAuto": true,
+              "skillScope": "group",
+              "skillKey": "scholasticLore"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!GNycL9SYyxpiylCX"
+}

@@ -6,7 +6,7 @@
     "description": "Личная версия пустотного щита. Рейтинг особый.",
     "notes": "",
     "shieldNature": "technological",
-    "shieldType": "penetrating",
+    "shieldType": "dome",
     "ratingMin": 0,
     "ratingMax": 0,
     "overloadThreshold": 0,

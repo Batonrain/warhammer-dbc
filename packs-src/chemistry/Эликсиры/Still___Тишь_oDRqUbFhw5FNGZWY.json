@@ -99,7 +99,8 @@
       "charDamageStat": "",
       "charDamageAmount": 0
     },
-    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Эликсиры» стр. 284)"
+    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Эликсиры» стр. 284)",
+    "durationUnit": "rounds"
   },
   "folder": "QwXR2r5BwSg9Txjm",
   "_id": "oDRqUbFhw5FNGZWY",

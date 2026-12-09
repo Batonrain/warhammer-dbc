@@ -51,10 +51,28 @@ export function isItemActivated(item) {
  * Sahara 583-deadly-natural-weapons-fear-flyer); 0 — без срока, до конца
  * боя/сцены, и тогда поля в флаге нет вовсе.
  */
-export function activationData({ combatId = "", at = 0, until = 0 } = {}) {
+export function activationData({ combatId = "", at = 0, until = 0, renew = null } = {}) {
   const out = { combatId: String(combatId || ""), at: Number(at) || 0 };
   if (Number(until) > 0) out.until = Number(until);
+  // renew — по сроку не снимать молча, а предложить «вернуться или заплатить
+  // ещё» (Боевая форма Вампира: «обязан либо вернуться, либо потратить ещё
+  // 3 Жажды», #595). Только у срочной активации и только с ценой.
+  const pool = String(renew?.pool || "");
+  const amount = Math.max(0, Math.round(Number(renew?.amount) || 0));
+  if (out.until && pool && amount > 0) {
+    out.renew = { pool, amount, label: String(renew.label || ""), ...(Number(renew.seconds) > 0 ? { seconds: Number(renew.seconds) } : {}) };
+  }
   return out;
+}
+
+/**
+ * Что делать с активацией, чей срок вышел: "deactivate" — снять (как всегда),
+ * "offer" — предложить продление карточкой, "wait" — карточка уже висит, ждём
+ * выбора игрока (форма держится).
+ */
+export function activationExpiryAction(state) {
+  if (!state?.renew) return "deactivate";
+  return state.pending ? "wait" : "offer";
 }
 
 /** Срочная активация: у неё есть until (момент worldTime). */

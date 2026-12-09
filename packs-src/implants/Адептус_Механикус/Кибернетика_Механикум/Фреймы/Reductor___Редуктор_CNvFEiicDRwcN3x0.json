@@ -1,0 +1,83 @@
+{
+  "name": "Reductor / Редуктор",
+  "type": "implant",
+  "img": "systems/warhammer-dbc/assets/item-icons/implant.svg",
+  "system": {
+    "description": "R:3. Фрейм.",
+    "notes": "Сами: Размер +1 (кроме SPD). Вручную: расчёт траектории Arcing автоуспехом за 1⚙ вместо полудействия; за 2⚙ технике +30/15/10 (Электро-Графты) или +20/10/5 (Ноосфера) на 1 Раунд; штраф Избирательной атаки в голову по нему −10.",
+    "category": "mechFrame",
+    "quality": "common",
+    "effect": "Фрейм Редуктора узкоспециализирован для поддержки формаций тяжелой артиллерии и сверхтяжелой техники, и командования осадами. Его форму легко узнать по массивному блоку баллистических когитаторов на плечах, загибающемуся назад и вниз сегментированной аркой. Редуктор может автоматически преуспеть в расчете траектории для оружия со свойством Arcing, тратя на это 1⚙ вместо полудействия. Он может потратить 2⚙, чтобы дать любой технике бонусы +30/15/10 на стрельбу из главного орудия / стрельбу остальных орудий / тесты маневрирования, если он подключился к ней напрямую Электро-Графтами или +20/10/5, если подключился через Ноосферу. Бонус действует 1 Раунд и машина не может получать больше одного такого бонуса одновременно. Фрейм получает +1 к Размеру, кроме как в расчете SPD, а штраф на Избирательные атаки в голову (но не глаза или сочленения шеи) по нему уменьшается до –10.",
+    "installed": "Всё тело",
+    "linkedWeapon": "",
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "charBonuses": [],
+      "charValueBonuses": [],
+      "armourAll": 0,
+      "apHead": 0,
+      "apBody": 0,
+      "apArms": 0,
+      "apLegs": 0,
+      "fearRating": 0,
+      "sizeMod": 0,
+      "initMod": 0,
+      "speedMod": 0
+    },
+    "shield": {
+      "enabled": false,
+      "shieldNature": "technological",
+      "shieldType": "deflector",
+      "ratingMin": 1,
+      "ratingMax": 10,
+      "overloadThreshold": 0,
+      "isSpecialRating": false,
+      "currentRating": 0,
+      "equipped": false,
+      "status": "inactive"
+    },
+    "bookSource": "DoomBC — Основная книга, БИОНИКА И КИБЕРНЕТИКА (стр. 273-274)",
+    "techClass": "electric",
+    "availability": 3
+  },
+  "folder": "cLq0tI1jkszp88r7",
+  "_id": "CNvFEiicDRwcN3x0",
+  "effects": [],
+  "sort": 800000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "migratedEffect": true,
+      "mechanics": [
+        {
+          "id": "WI1tVefyLLHpmlne",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "8M4KzZKObVeLpy4U",
+              "kind": "characteristic",
+              "charKey": "sizeNoSpd",
+              "field": "total",
+              "op": "add",
+              "value": 1,
+              "label": "Фрейм Редуктора: Размер +1 (кроме SPD)"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!CNvFEiicDRwcN3x0"
+}

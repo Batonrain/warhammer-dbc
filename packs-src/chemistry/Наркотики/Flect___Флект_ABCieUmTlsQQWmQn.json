@@ -11,7 +11,7 @@
     "weight": 0,
     "availability": 1,
     "quality": "common",
-    "duration": "",
+    "duration": "8",
     "effect": "Ступор 1 Раунд, затем 4 часа иммунитет к Страху/Запугиванию/расстройствам; снимает ментальные расстройства. Псайкер бросает d100 Феномен (35+ → Феномен).",
     "afterEffect": "1d5 Усталость; на 1-3 Провала 1 Порча (макс 60) или Феномен W+30−10×Провал; при Критическом — расстройство Мёртвый Внутри.",
     "afterEffectDice": "",
@@ -99,7 +99,8 @@
       "charDamageStat": "",
       "charDamageAmount": 0
     },
-    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 282)"
+    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 282)",
+    "durationUnit": "hours"
   },
   "folder": "9yEMAbbNXEXq8KDs",
   "_id": "ABCieUmTlsQQWmQn",

@@ -13,12 +13,7 @@
     "effects": {
       "charBonusStat": "",
       "charBonusValue": 0,
-      "charBonuses": [
-        {
-          "stat": "int",
-          "value": 2
-        }
-      ],
+      "charBonuses": [],
       "charValueBonuses": [],
       "armourAll": 0,
       "apHead": 0,
@@ -48,54 +43,7 @@
   },
   "folder": "QoiEzJ5FFywJIo98",
   "_id": "8FC8jhcKtCIvuBxg",
-  "effects": [
-    {
-      "name": "Cortical Implant / Кортикальный Имплант (перенесено)",
-      "img": "systems/warhammer-dbc/assets/item-icons/implant.svg",
-      "disabled": true,
-      "system": {
-        "changes": [
-          {
-            "key": "system.characteristics.int.bonusFx",
-            "type": "add",
-            "value": 2,
-            "phase": "initial",
-            "priority": 0
-          }
-        ]
-      },
-      "_id": "u6rIFCRZMlxLCw7M",
-      "type": "base",
-      "start": null,
-      "duration": {
-        "value": null,
-        "units": "seconds",
-        "expiry": null,
-        "expired": false
-      },
-      "description": "",
-      "origin": null,
-      "tint": "#ffffff",
-      "transfer": true,
-      "statuses": [],
-      "showIcon": 1,
-      "folder": null,
-      "sort": 0,
-      "flags": {},
-      "_stats": {
-        "coreVersion": "14.365",
-        "systemId": "warhammer-dbc",
-        "systemVersion": "0.1.0",
-        "createdTime": 1786993505110,
-        "modifiedTime": 1786993505110,
-        "lastModifiedBy": "4Q6l1C4FQOMQVofr",
-        "compendiumSource": null,
-        "duplicateSource": null,
-        "exportSource": null
-      },
-      "_key": "!items.effects!8FC8jhcKtCIvuBxg.u6rIFCRZMlxLCw7M"
-    }
-  ],
+  "effects": [],
   "sort": 0,
   "ownership": {
     "default": 0,
@@ -103,7 +51,114 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "mechanics": [
+        {
+          "id": "cortImplGroup01",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "cortGoodUnInt01",
+              "kind": "characteristic",
+              "group": null,
+              "charKey": "int",
+              "field": "bonus",
+              "op": "add",
+              "value": 2,
+              "label": "Кортикальный Имплант (Good.Q/Best.Q): Unnatural I (+2)",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "good",
+                  "best"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "cortGoodLogic01",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "skillKey": "logic",
+              "value": 20,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Кортикальный Имплант (Good.Q/Best.Q): +20 Logic — вспомнить важное",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "good",
+                  "best"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "cortGoodLoreC01",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "skillKey": "commonLore",
+              "value": 20,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Кортикальный Имплант (Good.Q/Best.Q): +20 Знания — вспомнить важное",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "good",
+                  "best"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "cortGoodLoreF01",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "skillKey": "forbiddenLore",
+              "value": 20,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Кортикальный Имплант (Good.Q/Best.Q): +20 Знания — вспомнить важное",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "good",
+                  "best"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "cortGoodLoreS01",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "skillKey": "scholasticLore",
+              "value": 20,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Кортикальный Имплант (Good.Q/Best.Q): +20 Знания — вспомнить важное",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "good",
+                  "best"
+                ],
+                "negateQuality": false
+              }
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

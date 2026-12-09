@@ -124,6 +124,16 @@ export function resolvePropRating(rating, prValue, { deg, rollData, x } = {}) {
   return mechFormulaTotalSafe(withSuccesses, { ...rollData, pr: prValue });
 }
 
+/**
+ * Уровень (раунды) состояния от числа Провалов цели. mode — значение
+ * data-wp-level-per-dop: "odd" — по одному за каждый НЕЧЁТНЫЙ Провал
+ * (1, 3, 5…, Blinding по книге), иначе — по одному за каждый Провал.
+ */
+export function levelFromDoP(mode, deg) {
+  const d = Math.max(0, Number(deg) || 0);
+  return mode === "odd" ? Math.ceil(d / 2) : d;
+}
+
 /** Рейтинг — кубик («1d5», «2d10»), а не число. */
 export function isDiceRating(r) {
   return typeof r === "string" && /^\s*\d*d\d+\s*$/i.test(r);
@@ -190,13 +200,13 @@ export function filterPropsBySuccesses(props, deg) {
 export function aggregateAuto(props) {
   const a = {
     attackMod: 0, noAim: false, noCalledShot: false, calledShotMod: 0,
-    accurate: false, tearing: false, provenRating: 0, extremeThreshold: 10,
+    accurate: false, tearing: false, provenRating: 0, extremeThreshold: 10, extremeProp: false,
     razorSharp: false, meltaShort: false, mightySB: false, containedSB: false,
     fellingRating: 0, primitive: false, flexible: false, defensive: false,
     duelingParry: false, stepByStep: false, impulse: false, prismaRating: 0, throughShot: false, changeRating: 0,
     powerField: false, reinforced: false, reliabilityScore: 0, recharge: false,
     extraHits: null, multiStrikeRating: 0, stormRating: 0, ammoMult: 1, scatter: false,
-    maximal: false, ignoreShield: false, lance: false, taintedCorB: false,
+    maximal: false, ignoreShield: false, ignoreHandShield: false, ignoreCover: false, lance: false, taintedCorB: false,
     spray: false, forcePR: false, deflagrate: false, deflagrateRating: 0,
     warpSoak: false, sanctified: false,
     // Незримое (wdbc-1rno.2) — гейт Уклонения/Парирования читает
@@ -254,7 +264,7 @@ export function aggregateAuto(props) {
     if (au.accurate)      a.accurate = true;
     if (au.tearing)       a.tearing = true;
     if (au.proven)        a.provenRating = Math.max(a.provenRating, r);
-    if (au.extreme)       a.extremeThreshold = Math.min(a.extremeThreshold, r || 10);
+    if (au.extreme)     { a.extremeThreshold = Math.min(a.extremeThreshold, r || 10); a.extremeProp = true; }
     if (au.razorSharp)    a.razorSharp = true;
     if (au.meltaShort)    a.meltaShort = true;
     if (au.mightySB)      a.mightySB = true;
@@ -283,6 +293,8 @@ export function aggregateAuto(props) {
     if (au.scatter)       a.scatter = true;
     if (au.maximal)       a.maximal = true;
     if (au.ignoreShield)  a.ignoreShield = true;
+    if (au.ignoreCover)   a.ignoreCover = true;
+    if (au.ignoreHandShield) a.ignoreHandShield = true;
     if (au.lance)         a.lance = true;
     if (au.taintedCorB)   a.taintedCorB = true;
     if (au.spray)         a.spray = true;
@@ -576,7 +588,7 @@ export function buildTargetEffectButtons(props, { hit, ammoName = "", forceActor
         `data-wp-condition="${te.condition ?? ""}"`,
         `data-wp-test-char="${te.testChar ?? ""}"`,
         `data-wp-test-mod="${testMod}"`,
-        `data-wp-level-per-dop="${te.levelPerDoP ? 1 : 0}"`,
+        `data-wp-level-per-dop="${te.levelPerDoP === "odd" ? "odd" : te.levelPerDoP ? 1 : 0}"`,
         `data-wp-rounds="${te.rounds ? 1 : 0}"`,
         `data-wp-fixed-rounds="${te.fixedRounds ?? 0}"`,
         `data-wp-damage="${te.damageFromRating ? (p.rating || "") : (te.damageFromRating2 ? (p.rating2 || te.damage || "") : (te.damage ?? ""))}"`,

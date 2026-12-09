@@ -118,6 +118,16 @@
                 "negate": false,
                 "conditions": []
               }
+            },
+            {
+              "id": "hazofetTrapScr01",
+              "kind": "script",
+              "label": "Ловушка Хазофета: демон (T) провёл Одержимость",
+              "code": "return await springHazofetTrap(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 1
             }
           ]
         }

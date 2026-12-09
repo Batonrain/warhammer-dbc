@@ -53,7 +53,9 @@ import { runAutoScripts }             from "./module/apps/item-script.mjs";
 import { applyItemMechanics, syncMechanicsEffects, reconcileCohesionForActor, initEquipmentIndex,
          saveItemMechanics, mechanicsRelevantChange, syncGrantedEquipment, onItemQualityChanged,
          syncNullZoneSuppression, syncArchetypeSuppression, syncGrantedAbilities, hasWhenGatedAbilityGrant,
-         getItemMechanics, findMechEntryById, hasPendingWhenEntries } from "./module/apps/mechanics.mjs";
+         getItemMechanics, findMechEntryById, hasPendingWhenEntries, syncAuraFlag,
+         syncPsyPowerMechanics } from "./module/apps/mechanics.mjs";
+import { psyMechanicsChange } from "./module/rules/psy-grants.mjs";
 import { entryWhenOk } from "./module/rules/mech-when.mjs";
 import { isItemActive, syncOrphanedModEffects, syncWhenGatedEffects } from "./module/apps/effects.mjs";
 import { raceKeyOf } from "./module/apps/race-library.mjs"; // + хуки кэша рас (пак читается по готовности мира)
@@ -128,6 +130,7 @@ import { initForceMoveHud } from "./module/combat/force-move-menu.mjs";
 import { registerDevourerMovementAction } from "./module/combat/devourer.mjs";
 import { valourOnEquip } from "./module/combat/valourous-accord.mjs";
 import { suppressibleArchetypeOf } from "./module/rules/archetype-suppression.mjs";
+import { isFrameItem } from "./module/rules/frames.mjs";
 import { initTearOpenHud } from "./module/combat/tear-open.mjs";
 import { initFreeAttackHooks } from "./module/combat/free-attack.mjs";
 import { initPathLimitHooks } from "./module/combat/path-limit.mjs";
@@ -180,6 +183,11 @@ import { migrateHominisFrame } from "./module/migrations/hominis-frame.mjs";
 import { migrateTraitShields } from "./module/migrations/trait-shields.mjs";
 import { migratePactDisorderGrant } from "./module/migrations/pact-disorder-grant.mjs";
 import { migrateValourOwn } from "./module/migrations/valour-own.mjs";
+import { migrateNoosphereConnect } from "./module/migrations/noosphere-connect.mjs";
+import { migrateLegacyDynamicBonus } from "./module/migrations/legacy-dynamic-bonus.mjs";
+import { migrateRitualFailureKind } from "./module/migrations/ritual-failure-kind.mjs";
+import { initTraitRatingRescale } from "./module/rules/trait-rating-rescale.mjs";
+import { isNoosphereConnector, hasNoosphereConnector } from "./module/rules/noosphere.mjs";
 import { migrateWarpGiftedRating } from "./module/migrations/warp-gifted-rating.mjs";
 import { migrateStrangeTechniqueEffect } from "./module/migrations/strange-technique-effect.mjs";
 import { migrateDrugAddictionFlag } from "./module/migrations/drug-addiction-flag.mjs";
@@ -215,6 +223,8 @@ import { applySymbolOfPowerGrant, hasSymbolOfPower } from "./module/combat/beast
 import { regenOnPreUpdate } from "./module/combat/limb-regen.mjs";
 import { needsBestQChoice, runBestQChoice } from "./module/apps/implant-bestq-choice.mjs";
 import { diseaseCreateBlocked } from "./module/rules/new-men.mjs";
+import { syncVoltagheistShield, syncAllVoltagheistShields } from "./module/combat/voltagheist.mjs";
+import { isVoltagheistShieldMiracle } from "./module/rules/voltagheist.mjs";
 
 // ─── Инициализация ────────────────────────────────────────────────────────────
 
@@ -532,6 +542,9 @@ Hooks.once("init", () => {
     "traitShieldsTokensVersion",
     "pactDisorderGrantTokensVersion",
     "valourOwnTokensVersion",
+    "noosphereConnectTokensVersion",
+    "legacyDynamicBonusTokensVersion",
+    "ritualFailureKindTokensVersion",
     "warpGiftedRatingTokensVersion",
     "strangeTechniqueEffectTokensVersion",
     "drugAddictionFlagTokensVersion"
@@ -751,6 +764,21 @@ Hooks.once("init", () => {
 
   // Версия отметки «своё снаряжение» у уже играющих Кузнецов Крови (приёмка #597)
   game.settings.register("warhammer-dbc", "valourOwnVersion", {
+    scope: "world", config: false, type: Number, default: 0
+  });
+
+  // Версия включения тумблера Ноосферы у техножрецов (core-7 п.4)
+  game.settings.register("warhammer-dbc", "noosphereConnectVersion", {
+    scope: "world", config: false, type: Number, default: 0
+  });
+
+  // Версия переноса бонуса Оружия Наследия из профиля в атаку (core-8 п.2.1)
+  game.settings.register("warhammer-dbc", "legacyDynamicBonusVersion", {
+    scope: "world", config: false, type: Number, default: 0
+  });
+
+  // Версия проставления вида Цены Ошибки ритуалам на листах (core-8 п.1.1)
+  game.settings.register("warhammer-dbc", "ritualFailureKindVersion", {
     scope: "world", config: false, type: Number, default: 0
   });
 
@@ -1104,7 +1132,9 @@ Hooks.once("ready", () => {
         // создание Актора/Токена делает активный ГМ. asMinion (wdbc-1rno) —
         // призванный сразу привязывается Миньоном без слота к ритуалисту.
         const res = await spawnDemonOnScene(String(data.name ?? "").slice(0, 200), data.ritualistUuid || "",
-          { asMinion: !!data.asMinion, veilThinner: !!data.veilThinner, startDestabilize: !!data.startDestabilize });
+          { asMinion: !!data.asMinion, veilThinner: !!data.veilThinner, startDestabilize: !!data.startDestabilize,
+            budget: ["vilest", "host"].includes(data.budget) ? data.budget : "",
+            successes: Math.max(0, Math.min(30, Number(data.successes) || 0)) });
         if (!res.ok) console.warn("Warhammer DBC | Призыв демона:", res.reason);
         return;
       }
@@ -1268,7 +1298,9 @@ Hooks.once("ready", () => {
         // ровно system.jammed = true на оружии (снять Клин тем же путём нельзя).
         const allowed = Object.keys(data.data).every(k => k === "system.history"
           || k.startsWith("system.history.") || k === "system.infoguard"
-          || (k === "system.jammed" && data.data[k] === true && item.type === "weapon"));
+          || (k === "system.jammed" && data.data[k] === true && item.type === "weapon")
+          // + Плоть от Плоти (руническая вязь, core-9): оружие запоминает последнюю раненую душу (uuid строкой).
+          || (k === "flags.warhammer-dbc.fleshOfFleshTarget" && typeof data.data[k] === "string" && item.type === "weapon"));
         if (!allowed) return console.warn("Warhammer DBC | itemUpdate отклонён: путь вне system.history.*/system.infoguard/system.jammed", data.data);
         await item.update(data.data);
       }
@@ -1333,7 +1365,7 @@ Hooks.once("ready", async () => {
 // ── Кнопка «Обзор звёздных систем» в меню управления сценой ───────────────────
 // Доступ-фолбэк (на случай иной версии API контролов): game.warhammerDBC.openSystemsOverview()
 Hooks.once("ready", () => {
-  game.warhammerDBC = foundry.utils.mergeObject(game.warhammerDBC || {}, { importBooks, openSystemsOverview, openCraftWorkshop, openCogitatorManager, openTarotReader, openRigManager, openSurgeon, openVeilMystic, veilShift, openSceneNexus, openSceneSettings, migrateWeaponGrips, migrateRemoveGeneSeed, migrateDuplicateOrigins, migrateShipHulls, migrateCharDamageSign, migrateTechPowerCosts, migrateGearEquipped, migrateGunArmSource, migrateLegionGeneSeedSize, migrateImplantAvailability, migrateBornForWarDivination, migrateWarpforgedPlate, migrateNimbleRating, migrateSightAngle, migrateStringListRestore, migrateLimbLossSides, migrateRadRating, migrateDaemonicRadiation, migrateRetinalDisplayMark, migrateDrugAddictionFields, migrateDrugAddictionFlag, migrateDiseaseActive, migrateDiseaseActiveAll, migratePlagueMarineRot, migrateHominisFrame, migrateTraitShields, migratePactDisorderGrant, migrateValourOwn, migrateWarpGiftedRating, migrateStrangeTechniqueEffect, migrateAdvancePricing, runActorSetup, backfillAspirationGrants, backfillMinionAptSource, stampContentSyncBaseline, openContentSync });
+  game.warhammerDBC = foundry.utils.mergeObject(game.warhammerDBC || {}, { importBooks, openSystemsOverview, openCraftWorkshop, openCogitatorManager, openTarotReader, openRigManager, openSurgeon, openVeilMystic, veilShift, openSceneNexus, openSceneSettings, migrateWeaponGrips, migrateRemoveGeneSeed, migrateDuplicateOrigins, migrateShipHulls, migrateCharDamageSign, migrateTechPowerCosts, migrateGearEquipped, migrateGunArmSource, migrateLegionGeneSeedSize, migrateImplantAvailability, migrateBornForWarDivination, migrateWarpforgedPlate, migrateNimbleRating, migrateSightAngle, migrateStringListRestore, migrateLimbLossSides, migrateRadRating, migrateDaemonicRadiation, migrateRetinalDisplayMark, migrateDrugAddictionFields, migrateDrugAddictionFlag, migrateDiseaseActive, migrateDiseaseActiveAll, migratePlagueMarineRot, migrateHominisFrame, migrateTraitShields, migratePactDisorderGrant, migrateValourOwn, migrateNoosphereConnect, migrateLegacyDynamicBonus, migrateRitualFailureKind, migrateWarpGiftedRating, migrateStrangeTechniqueEffect, migrateAdvancePricing, runActorSetup, backfillAspirationGrants, backfillMinionAptSource, stampContentSyncBaseline, openContentSync });
 });
 
 // ── Одноразовая миграция: хваты + профили ББ из канон-текста (стр. 39, 207-221) ─
@@ -1729,6 +1761,27 @@ Hooks.once("ready", async () => {
     key: "valourOwnVersion", tokensKey: "valourOwnTokensVersion", label: "Соглашение Доблести (своё снаряжение)",
     full: () => migrateValourOwn(), tokensOnly: () => migrateValourOwn({ tokensOnly: true })
   });
+  // core-7 п.4: техночудеса требуют Ноосферы — включить тумблер всем, у кого есть
+  // чем подключаться. Идемпотентна (migrations/noosphere-connect.mjs).
+  // Ручной перезапуск: game.warhammerDBC.migrateNoosphereConnect()
+  await runMigrationGate({
+    key: "noosphereConnectVersion", tokensKey: "noosphereConnectTokensVersion", label: "Подключение к Ноосфере",
+    full: () => migrateNoosphereConnect(), tokensOnly: () => migrateNoosphereConnect({ tokensOnly: true })
+  });
+  // core-8 п.2.1: бонус Оружия Наследия считает атака — снять записанный в профиль
+  // при Возвышении, иначе сложится дважды. Идемпотентна (migrations/legacy-dynamic-bonus.mjs).
+  // Ручной перезапуск: game.warhammerDBC.migrateLegacyDynamicBonus()
+  await runMigrationGate({
+    key: "legacyDynamicBonusVersion", tokensKey: "legacyDynamicBonusTokensVersion", label: "Бонус Оружия Наследия",
+    full: () => migrateLegacyDynamicBonus(), tokensOnly: () => migrateLegacyDynamicBonus({ tokensOnly: true })
+  });
+  // core-8 п.1.1: вид Цены Ошибки по книге — копиям ритуалов на листах (из компендиума).
+  // Идемпотентна (migrations/ritual-failure-kind.mjs). Ручной перезапуск:
+  // game.warhammerDBC.migrateRitualFailureKind()
+  await runMigrationGate({
+    key: "ritualFailureKindVersion", tokensKey: "ritualFailureKindTokensVersion", label: "Цена Ошибки ритуалов",
+    full: () => migrateRitualFailureKind(), tokensOnly: () => migrateRitualFailureKind({ tokensOnly: true })
+  });
   // Идемпотентна: копия с hasRating не трогается (migrations/warp-gifted-rating.mjs).
   // Ручной перезапуск: game.warhammerDBC.migrateWarpGiftedRating()
   await runMigrationGate({
@@ -1821,6 +1874,8 @@ Hooks.once("init", () => initSqueezeHooks());
 // BONE-Head (Огрин): вышел из поля Haywire — сбой импланта и Ступор от поля снимаются сами.
 Hooks.once("init", () => initBoneHeadHooks());
 Hooks.once("init", () => initWarpsmithHooks());
+// core-12 п.3: смена рейтинга выданной Черты «(X)» двигает её эффекты (rules/trait-rating-rescale.mjs).
+Hooks.once("init", () => initTraitRatingRescale());
 Hooks.once("init", () => initOverwatchHooks());
 // Огневая Точка (Хавок): сдвиг токена / Повален гасят точку (combat/fire-point.mjs).
 Hooks.once("init", () => initFirePointHooks());
@@ -2473,6 +2528,24 @@ Hooks.on("updateItem", async (item, changed, options, userId) => {
   await runBestQChoice(item);
 });
 
+// Вольтагейст Щит (core-7 п.6, combat/voltagheist.mjs): щит-купол на акторе,
+// пока чудо в Процессах — встал/снят Процесс, чудо пришло или ушло; на ready ГМ
+// досинхронизирует мир (Щит, вставший в Процессы до этой версии, купола не имел).
+Hooks.on("updateItem", async (item, changed, options, userId) => {
+  if (game.user.id !== userId || !(item.parent instanceof Actor) || !isVoltagheistShieldMiracle(item)) return;
+  if (changed?.system?.sustained === undefined) return;
+  await syncVoltagheistShield(item.parent);
+});
+for (const hook of ["createItem", "deleteItem"]) {
+  Hooks.on(hook, async (item, options, userId) => {
+    if (game.user.id !== userId || !(item.parent instanceof Actor) || !isVoltagheistShieldMiracle(item)) return;
+    await syncVoltagheistShield(item.parent);
+  });
+}
+Hooks.once("ready", async () => {
+  if (game.user?.isActiveGM ?? game.user?.isGM) await syncAllVoltagheistShields();
+});
+
 // Кэш библиотек Происхождения и Предсказаний для дропдаунов в шапке листа.
 initPackCaches();
 
@@ -2684,9 +2757,30 @@ Hooks.on("updateItem", async (item, changed, options, userId) => {
     await syncMechanicsEffects(item);
     return syncGrantedEquipment(item);
   }
+  // Аура психосилы: радиус от эPR каста (core-6 п.3) — новый каст пересчитывает радиус.
+  if (item.type === "psychicPower" && changed?.system?.sustainedEpr !== undefined && item.parent instanceof Actor
+      && !mechanicsRelevantChange(changed)) return syncAuraFlag(item);
   if (!mechanicsRelevantChange(changed)) return;
   if (item.parent instanceof Actor) await applyItemMechanics(item);
   else await syncMechanicsEffects(item);
+});
+
+// Психосила включилась/погасла (поддержание, срок) или сменила эPR каста — её
+// Черты, Таланты, снаряжение и формулы «pr» пересобираются (core-6 6a,
+// rules/psy-grants.mjs). Раньше включение поддержания гасило/зажигало только
+// ActiveEffect: Камнеходец не получал Burrower. userId-гвард — одна копия выдачи.
+Hooks.on("updateItem", async (item, changed, options, userId) => {
+  if (game.user.id !== userId || item.type !== "psychicPower" || !(item.parent instanceof Actor)) return;
+  const ch = psyMechanicsChange(changed);
+  if (ch.sync) await syncPsyPowerMechanics(item, { epr: ch.epr });
+});
+// Техночудо встало в Процессы или вышло (или Славословие скомпилировано): его
+// выдачи Черт/Талантов/снаряжения следуют за активностью так же, как у психосил
+// (core-7 п.6, Маглев: Flyer/Hoverer, пока чудо в Процессах).
+Hooks.on("updateItem", async (item, changed, options, userId) => {
+  if (game.user.id !== userId || item.type !== "techPower" || !(item.parent instanceof Actor)) return;
+  if (changed?.system?.sustained === undefined && changed?.system?.compiled === undefined) return;
+  await syncPsyPowerMechanics(item);
 });
 
 // Выдача Черт/Талантов с условием «Когда Ярость/Тир Ран/Состояние/Покровитель» (wdbc-0diqq)
@@ -2712,6 +2806,21 @@ Hooks.on("updateActor", async (actor, changed, options, userId) => {
 // заводят/обновляют/убирают его на создании, правке рейтинга и удалении
 // самого Таланта; userId-гвард, иначе каждый подключённый клиент писал бы
 // свою копию поверх других (см. doombc-foundry-v13-gotchas).
+// ── Ноосфера (core-7 п.4, rules/noosphere.mjs): получил Импланты Механикум,
+// Ноосферное Подключение или Латы Скитарии — тумблер подключения включается сам
+// (умолчание false, а без подключения техночудеса не работают). Выключить —
+// руками на вкладке ТЕХ. Создание актора с такими предметами — preCreateActor.
+Hooks.on("createItem", async (item, options, userId) => {
+  if (game.user.id !== userId) return;
+  const actor = item.parent;
+  if (!(actor instanceof Actor) || actor.system?.noosphereConnected !== false) return;
+  if (isNoosphereConnector(item)) await actor.update({ "system.noosphereConnected": true });
+});
+Hooks.on("preCreateActor", (doc, data) => {
+  if (doc.system?.noosphereConnected !== false) return;
+  if (hasNoosphereConnector(data?.items ?? [])) doc.updateSource({ "system.noosphereConnected": true });
+});
+
 Hooks.on("createItem", async (item, options, userId) => {
   if (game.user.id !== userId) return;
   if (!isCyberneticExcellence(item) || !(item.parent instanceof Actor)) return;
@@ -3287,6 +3396,8 @@ Hooks.on("preUpdateItem", (item, changed) => {
 const ARCH_SUPPRESS_TRIGGERS = /^(machine|fleshmetal|mechanoid|механоид|hominis frame|assassin frame|paladin frame|masterpiece frame|power from flesh)\b/i;
 function _archSuppressRelevant(item) {
   if (item?.type === "eliteArchetype") return true;
+  // Имплант-фрейм Кибернетики Механикум (rules/frames.mjs): любой, кроме Хоминис, гасит Электрожреца.
+  if (isFrameItem(item)) return true;
   if (!["trait", "talent", "mutation"].includes(item?.type)) return false;
   return ARCH_SUPPRESS_TRIGGERS.test(String(item.name || "").trim()) || !!suppressibleArchetypeOf(item);
 }
@@ -3300,6 +3411,10 @@ for (const hook of ["createItem", "deleteItem"]) {
 Hooks.on("updateItem", (item, changes, _o, userId) => {
   if (userId !== game.user.id || !(item?.parent instanceof Actor)) return;
   valourOnEquip(item, changes).catch(e => console.error("Warhammer DBC | Соглашение Доблести:", e));
+  // Фрейм установлен/извлечён/повреждён (флаги installed/disabled) — пересчёт подавления.
+  if (isFrameItem(item) && changes?.flags?.["warhammer-dbc"]) {
+    syncArchetypeSuppression(item.parent).catch(e => console.error("Warhammer DBC | подавление Архетипа:", e));
+  }
 });
 // Загрузка мира: условия подавления могли смениться без события предмета —
 // новая версия системы (Фрейм Хоминис стал обязательным, PR #588), истёкший

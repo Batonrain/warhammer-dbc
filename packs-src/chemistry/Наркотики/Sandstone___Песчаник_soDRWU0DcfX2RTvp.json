@@ -12,8 +12,8 @@
     "availability": 0,
     "quality": "common",
     "duration": "1d5+3",
-    "effect": "1d5+3 Ходов: +20 на все тесты W, но −20 на все тесты нюха.",
-    "afterEffect": "−20 на все тесты и потеря нюха (пока штраф сохраняется).",
+    "effect": "1d5+3 часов: +20 на все тесты W, но −20 на все тесты P и потеря нюха.",
+    "afterEffect": "Ещё 3 часа: −20 на все тесты P и потеря нюха.",
     "afterEffectDice": "",
     "afterEffectCharDamage": {
       "stat": "",
@@ -37,19 +37,19 @@
       "ag": 0,
       "int": 0,
       "per": 0,
-      "wp": 20,
+      "wp": 0,
       "fel": 0
     },
     "afterEffectStatMods": {
-      "ws": -20,
-      "bs": -20,
-      "s": -20,
-      "t": -20,
-      "ag": -20,
-      "int": -20,
-      "per": -20,
-      "wp": -20,
-      "fel": -20
+      "ws": 0,
+      "bs": 0,
+      "s": 0,
+      "t": 0,
+      "ag": 0,
+      "int": 0,
+      "per": 0,
+      "wp": 0,
+      "fel": 0
     },
     "specialEffects": {
       "removesBleedingLevels": 0,
@@ -99,7 +99,12 @@
       "charDamageStat": "",
       "charDamageAmount": 0
     },
-    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 281)"
+    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 281)",
+    "durationUnit": "hours",
+    "testMods": "basedon:wp=20; basedon:per=-20",
+    "afterEffectTestMods": "basedon:per=-20",
+    "afterEffectDuration": "3",
+    "afterEffectDurationUnit": "hours"
   },
   "folder": "9yEMAbbNXEXq8KDs",
   "_id": "soDRWU0DcfX2RTvp",

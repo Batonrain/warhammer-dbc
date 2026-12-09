@@ -22,11 +22,21 @@
   </div>
 
   <div class="weapon-row">
-    <label class="wr-label" title="Движковый тип — какой вид Цены Ошибки при провале (Отвращение Варпа/Феномен/Проклятье/ничего). Его использует консоль Завесы.">Тип провала</label>
+    <label class="wr-label" title="Движковый тип ритуала: включает Модификаторы Призыва и токен демона в консоли Завесы. Какую таблицу бросать при провале, задаёт поле «Цена Ошибки» ниже; если там «— по типу —», вид берётся отсюда.">Тип ритуала (движок)</label>
     <select name="system.failureType" class="wr-select-md">
       <option value="">— не выбран —</option>
       {{#each ritualFailureTypes as |t|}}
       <option value="{{t.key}}" {{#if (eq t.key ../system.failureType)}}selected{{/if}}>{{t.label}}</option>
+      {{/each}}
+    </select>
+  </div>
+
+  <div class="weapon-row">
+    <label class="wr-label" title="Какой таблицей кончается провал по книге. «Своя» — таблица не бросается, в карточке чата только текст Цены Ошибки. «— по типу —» — вид берётся от движкового типа выше.">Цена Ошибки</label>
+    <select name="system.failureKind" class="wr-select-md">
+      <option value="" {{#unless system.failureKind}}selected{{/unless}}>— по типу —</option>
+      {{#each ritualFailureKinds as |k|}}
+      <option value="{{k.key}}" {{#if (eq k.key ../system.failureKind)}}selected{{/if}}>{{k.label}}</option>
       {{/each}}
     </select>
   </div>

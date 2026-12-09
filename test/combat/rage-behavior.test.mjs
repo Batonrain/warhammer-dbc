@@ -214,7 +214,7 @@ describe("Социальный тест в Ярости через лист: а�
       expect(captured.chat.some(c => String(c.content).includes("нечленораздельные вопли"))).toBe(true);
       expect(captured.rolls).toEqual([]);
       const cmp = comparison();
-      expect(cmp).toContain("Побеждает <b>Инициатор</b>, margin <b>5</b>");     // успех 4 против провала 1
+      expect(cmp).toContain("Побеждает <b>Инициатор</b>, разница <b>5</b> Успех(ов)");     // успех 4 против провала 1
       expect(cmp).toContain("автопровал (Ярость)");
       expect(cmp).toContain("Подставной: Порог <b>0</b>");
     });
@@ -222,7 +222,7 @@ describe("Социальный тест в Ярости через лист: а�
     it("инициатор тоже провалил: решают степени провала (обычные правила встречного теста)", async () => {
       await sheet(true)._rollSkill("Очарование", 40, "fel", { skill: "charm" },
         { opposedRequest: request({ success: false, deg: 3, threshold: 30, roll: 60 }) });
-      expect(comparison()).toContain("Побеждает <b>Подставной</b>, margin <b>2</b>");
+      expect(comparison()).toContain("Побеждает <b>Подставной</b>, разница <b>2</b> Успех(ов)");
     });
 
     it("Запугивание — ответчик не автопроваливается: сравнение не публикуется до его броска", async () => {

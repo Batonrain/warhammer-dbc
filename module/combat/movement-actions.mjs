@@ -25,7 +25,7 @@
 //      Полёт) — по образцу showDifficultTerrainDialog из movement-terrain.mjs:
 //      Dialog + тест 1d100 + чат-карточка исхода.
 //   C. Марш/Бег/Форсированный марш вне боя (нарратив) — кумулятивный тест T
-//      каждый час (flags.warhammer-dbc.marchFailStreak), провал → addFatigue
+//      каждый час (flags.warhammer-dbc.marchHours, −10 за каждый час), провал → addFatigue
 //      (module/sheets/tabs/conditions.mjs), побочный флаг marchPPenalty
 //      читает marchPenalty() там же (actor-sheet.mjs, _getMarchPenalty).
 //  Кнопка Token HUD — initMovementActionsHud(), по образцу
@@ -56,6 +56,7 @@ import { showReachableCells } from "./reachable-cells.mjs";
 import { isThrottleReady, markThrottleUsed } from "../rules/cooldown.mjs";
 import { spendRecoil, recoilRemaining, spdMeters } from "./recoil-pool.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
+import { unnaturalRating, unnaturalDegreeBonus } from "../rules/unnatural-characteristic.mjs";
 import { resolveTest } from "../rules/resolve-test.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { NO_RUN_CAP, RUBRICAE } from "../rules/rubricae.mjs";
@@ -73,7 +74,7 @@ import { uselessCount } from "../rules/useless-limbs.mjs";
 import { divineProtectionActive } from "../rules/death-save.mjs";
 import { hasDodgeTalent, catfallHeight, catfallLeg, CATFALL_TUCK_BONUS } from "../rules/dodge-talents.mjs";
 import { equippedTerminatorArmour } from "../rules/terminator-armour.mjs";
-import { heavyBodyMoveBan, heavyBodyLimitsRun } from "../rules/heavy-body.mjs";
+import { heavyBodyMoveBan, heavyBodyLimitsRun, heavyBodyOf } from "../rules/heavy-body.mjs";
 import { hasSpeedTalent, standUpApCost, jumpApCost, repositionAvailable, sprintFatigueDue, breacherReady } from "../rules/speed-talents.mjs";
 import { leapUpDenied, standUpExtraApCost } from "../rules/takedown.mjs";
 import { isHandShield } from "./hand-shield.mjs";
@@ -172,7 +173,7 @@ async function _rollWalkOnStumps(actor, moveLabel) {
   const acro = skillTotal(actor, "acrobatics");
   const bodyMods = collectTestMods(actor, { kind: "skill", skill: "acrobatics", char: "ag" });
   const threshold = acro - 10 + bodyMods.total;
-  const { rv, passed, deg } = await _d100(threshold, actor);
+  const { rv, passed, deg } = await _d100(threshold, actor, { charKey: "ag" });
   const outcome = passed
     ? `<span class="roll-success">Успех — ${deg} ${_degWord(deg)}. Удержался на обрубках: ${esc(moveLabel)}.</span>`
     : `<span class="roll-failure">Провал — ${deg} ${_degWord(deg)}. Не удержал равновесие: ${esc(moveLabel)} не совершено.</span>`;
@@ -324,7 +325,7 @@ export function skillTotal(actor, key) {
  * чем один следующий тест, книжная Помеха не рассчитана. Прочие вызыватели
  * _d100 (Падение, Марш) actor не передают — их Полное Движение не касается.
  */
-async function _d100(threshold, actor = null) {
+async function _d100(threshold, actor = null, { charKey = null, unnaturalOf = actor } = {}) {
   let roll = await new Roll("1d100").evaluate();
   let rv = roll.total;
   if (actor?.getFlag?.("warhammer-dbc", "fullMoveDisadvantage")) {
@@ -333,8 +334,13 @@ async function _d100(threshold, actor = null) {
     if (picked.index === 1) { roll = roll2; rv = picked.value; }
     await actor.unsetFlag("warhammer-dbc", "fullMoveDisadvantage");
   }
-  const { success: passed, deg } = testOutcome(rv, threshold);
-  return { roll, rv, passed, deg };
+  const { success: passed, deg: rawDeg } = testOutcome(rv, threshold);
+  // Сверхъестественная Характеристика (книга, стр. 26): на Успехе +1 Успех за
+  // каждые полные 2 рейтинга по Характеристике теста — и в карабканье,
+  // прыжках, плавании, Группировании и маршах, где от Успехов прямо зависят
+  // метры и урон (пример книги: Раптор с Unnatural S (4) — +2 Успеха Athletics).
+  const unnat = passed ? unnaturalDegreeBonus(unnaturalRating(unnaturalOf, charKey)) : 0;
+  return { roll, rv, passed, deg: rawDeg + unnat, unnat };
 }
 
 /**
@@ -501,7 +507,7 @@ export async function declareCharge(actor) {
   _showReachRing(actor, actor.system.movement?.charge);
   await _postCard(actor, `<div class="wh-roll-result">
     <div class="roll-header">${rollIcon("sword","#ff9d4d")}${esc(actor.name)} — Натиск</div>${runAndGunOfferHtml(actor)}
-    <div class="roll-threshold">Перемещение до ${heavyBodyLimitsRun(actor) ? `${actor.system.movement?.charge ?? 0} м (тяжёлое тело — не дальше Полного Движения)` : hasSpeedTalent(actor, "preternaturalSpeed") ? "SPD×6 (Запредельная Скорость — на дистанцию Бега)" : "SPD×3"} (не менее 4м), заканчивая в контакте с противником.</div>
+    <div class="roll-threshold">Перемещение до ${heavyBodyLimitsRun(actor) ? `${actor.system.movement?.charge ?? 0} м (${heavyBodyOf(actor)?.cap === "spd3" ? "Громыхающий Гигант — всего не больше SPD×3 за Ход" : "тяжёлое тело — не дальше Полного Движения"})` : hasSpeedTalent(actor, "preternaturalSpeed") ? "SPD×6 (Запредельная Скорость — на дистанцию Бега)" : "SPD×3"} (не менее 4м), заканчивая в контакте с противником.</div>
     <div class="roll-threshold" style="font-size:0.85em;">База «Натиск» выбрана — рукопашный приём +20, ${movementApCost(actor, 2)} ОД спишутся на броске атаки.</div>${movementApNote(actor)}
   </div>`);
 }
@@ -1002,7 +1008,7 @@ export async function _standUpPlain(actor) {
 
 export async function _standUpJump(actor) {
   const acro = skillTotal(actor, "acrobatics");
-  const { rv, passed, deg } = await _d100(acro, actor);
+  const { rv, passed, deg } = await _d100(acro, actor, { charKey: "ag" });
   const statLineHtml = rollStatLine({ label: "Acrobatics", base: acro, threshold: acro, rv });
   // «Ещё Не Всё» (rules/takedown.mjs): помеченный платит +1 ОД за ЛЮБОЙ способ встать.
   // Считается до снятия «Повален» — вместе с ним уходит и метка.
@@ -1085,7 +1091,7 @@ async function _rollVaultContest(actor) {
       highGuardNote = `<div class="roll-threshold" style="font-size:0.85em;">Высокая Защитная Стойка: Parry(WS) вместо Acrobatics(A), Баланс оружия ${prof.balance >= 0 ? "+" : ""}${prof.balance} (${(prof.balanceMod ?? 0) >= 0 ? "+" : ""}${prof.balanceMod ?? 0}).</div>`;
     }
   }
-  const { rv, passed, deg } = await _d100(acro, actor);
+  const { rv, passed, deg } = await _d100(acro, actor, { charKey: skillLabel === "Parry" ? "ws" : "ag" });
   const moverScore = passed ? deg : -deg;
   const tokenDoc = actor.getActiveTokens?.(false, true)?.[0] ?? null;
   const contacts = tokenDoc ? enemyContactTokenDocs(tokenDoc) : [];
@@ -1106,16 +1112,14 @@ async function _rollVaultContest(actor) {
 }
 
 /**
- * Дальность Вольта (Отскока) в клетках — Пружинящая Стойка (стр. 15,
- * wdbc-x1nz.2.66.8) даёт ей SPD+2 вместо обычного SPD−2 движения. halfMove
- * уже несёт готовый −2 (module/rules/character/movement.mjs — общий для
- * ЛЮБОГО движения), поэтому здесь нужно снять этот минус и прибавить свою
- * книжную +2 — то есть +4 к уже посчитанному halfMove, только для Вольта.
+ * Дальность Вольта в клетках — Полудвижение. Пружинящая Стойка «уменьшает
+ * свою SPD на 2 в расчете движения, но увеличивает на 2 в расчете Отскока»
+ * (книга, «Стойки»): Вольт — действие движения, его −2 уже в halfMove
+ * (module/rules/character/movement.mjs). Прибавка +2 Отскоку — в
+ * combat/recoil-pool.mjs (recoilSpdMeters).
  */
 export function vaultHalfMove(actor) {
-  const halfMove = actor.system.movement?.halfMove;
-  // Поправка +4 привязана к SPD (−2 Стойки уже в нём): множитель Черты Полудвижения её бы сломал.
-  return actor.system?.meleeStance === "springing" ? spdMeters(actor) + 4 : halfMove;
+  return actor.system.movement?.halfMove;
 }
 
 /** Перебежка: SPD×2 от самого SPD, а не от Полного Движения (у Черт-множителей оно SPD×3 и больше). */
@@ -1236,6 +1240,18 @@ export async function declareDuckAndCover(actor) {
 // ════════════════════════════════════════════════════════════════════════
 
 // ── Карабканье ──────────────────────────────────────────────────────────
+/**
+ * Модификаторы только области «Карабканье» — и галочки, и «сами» (modAuto:
+ * Альпинистская Разгрузка +30, QA core-4). Общие модификаторы Athletics сюда
+ * не входят: их кладёт сбор теста в _resolveClimb, иначе задвоились бы.
+ */
+export function climbOnlyMods(actor) {
+  const base = collectTestMods(actor, { kind: "skill", skill: "athletics", char: "s" }).list;
+  const r = resolveTest({ actor, kind: "skill", skill: "athletics", char: "s", climbing: true });
+  return [...r.autoMods, ...r.mods.filter(m => !m.askOnly)]
+    .filter(m => !base.some(b => b.label === m.label && Number(b.value) === Number(m.value)));
+}
+
 export function showClimbDialog(actor) {
   if (!actor) return;
   const ath  = skillTotal(actor, "athletics");
@@ -1246,7 +1262,7 @@ export function showClimbDialog(actor) {
   // жмёт "Тест!", а не отдельная галочка: тот же неопросный приём, что и у
   // Усталости в этом же диалоге ниже (не общий диалог Навыка с чекбоксами).
   // Предзаполнено в «Доп. мод», редактируемо — источник виден подписью.
-  const climbMods  = resolveTest({ actor, kind: "skill", skill: "athletics", climbing: true }).mods;
+  const climbMods  = climbOnlyMods(actor);
   const climbBonus = climbMods.reduce((sum, m) => sum + (Number(m.value) || 0), 0);
   const climbNote  = climbMods.length
     ? `<div style="font-size:0.82em;color:#8fd0ff;">${climbMods.map(m => `${sgn(m.value)} ${esc(m.label)}`).join(", ")}</div>`
@@ -1308,7 +1324,7 @@ export async function _resolveClimb(actor, type, ath, acro, mod, spd) {
     // на S+0 (сырая Сила, не навык — тот же приём, что тест T у Марша) или
     // падение со стартовой позиции.
     const threshold = ath + 10 + mod + athMods.total;
-    const r = await _d100(threshold, actor);
+    const r = await _d100(threshold, actor, { charKey: "s" });
     statLineHtml = rollStatLine({
       label: "Athletics", base: ath,
       parts: ["+10 (верёвка)", mod ? sgn(mod) : "", ...athMods.parts],
@@ -1361,7 +1377,7 @@ export async function _resolveClimb(actor, type, ath, acro, mod, spd) {
     extraNote = `<div class="roll-threshold">Athletics−10 <b>${athThreshold}</b>${modsNote(athMods)} и Acrobatics <b>${acroThreshold}</b>${modsNote(acroMods)} (оба)</div>`;
   } else {
     const threshold = ath + mod + athMods.total;
-    const r = await _d100(threshold, actor);
+    const r = await _d100(threshold, actor, { charKey: "s" });
     passed = r.passed; deg = r.deg;
     statLineHtml = rollStatLine({
       label: "Athletics", base: ath,
@@ -1456,7 +1472,7 @@ export async function _resolveJump(actor, type, acro, runup, mod, sb, { partOfCh
   // Штрафы состояния тела — общим сбором, как у Карабканья выше (wdbc-kuun).
   const bodyMods = collectTestMods(actor, { kind: "skill", skill: "acrobatics", char: "ag" });
   const threshold = acro + runup + mod + bodyMods.total;
-  const { rv, passed, deg } = await _d100(threshold, actor);
+  const { rv, passed, deg } = await _d100(threshold, actor, { charKey: "ag" });
   const f = JUMP_FORMULAS[type];
   const dist = passed ? f.dist(sb, deg).toFixed(1) : 0;
   const outcome = passed
@@ -1520,7 +1536,7 @@ export async function _resolveSwim(actor, ath, heavy, ext, mod, sb) {
   // список, это не требует своей цены действия.
   const bodyMods = collectTestMods(actor, { kind: "skill", skill: "athletics", char: "s" });
   const threshold = ath + (heavy ? -30 : 0) + mod + bodyMods.total;
-  const { rv, passed, deg } = await _d100(threshold, actor);
+  const { rv, passed, deg } = await _d100(threshold, actor, { charKey: "s" });
   const dist = passed ? (sb / 2).toFixed(1) : 0;
   if (passed) await grantMoveAllowance(actor, "swim", Number(dist)); // плыть тоже путь токена (wdbc-l2urs)
   const outcome = passed
@@ -1534,7 +1550,7 @@ export async function _resolveSwim(actor, ath, heavy, ext, mod, sb) {
   if (ext) {
     const t = Number(actor.system.characteristics?.t?.total) || 0;
     const s = await _hourlyTest(actor, { threshold: t, slow: false });
-    staminaLine = `<div class="roll-threshold">Выносливость (T${s.streak ? `, −${s.streak * 10} кумулятив` : ""}) <b>${s.effThreshold}</b> · 1d100: <b>${s.rv}</b> — ${s.passed ? "Успех" : "Провал, +1 Усталость"}</div>`;
+    staminaLine = `<div class="roll-threshold">Выносливость (T${s.penalty ? `, −${s.penalty} кумулятив` : ""}) <b>${s.effThreshold}</b> · 1d100: <b>${s.rv}</b> — ${s.passed ? "Успех" : "Провал, +1 Усталость"}</div>`;
   }
 
   await _postCard(actor, `<div class="wh-roll-result">
@@ -1572,7 +1588,7 @@ export async function _resolveFallDamage(actor, height, { tuck = false } = {}) {
     // Двусоставный (X): +5×X на Группирование (rules/digitigrade.mjs, wdbc-ird9n).
     const digi = digitigradeGroupingBonus(actor);
     const acro = skillTotal(actor, "acrobatics") + digi + (catfall ? CATFALL_TUCK_BONUS : 0);
-    const { rv, passed, deg } = await _d100(acro);
+    const { rv, passed, deg } = await _d100(acro, null, { charKey: "ag", unnaturalOf: actor });
     reduction = passed ? deg : 0;
     // Стр. 30: «Если на Группировании набрано больше Успехов, чем высота
     // падения, персонаж приземляется на ноги и не получает никакого урона» —
@@ -1640,7 +1656,7 @@ export function showFallDialog(actor) {
           const vol  = html.find("#fl-vol").is(":checked");
           if (vol) {
             const acro = skillTotal(actor, "acrobatics");
-            const { passed } = await _d100(acro);
+            const { passed } = await _d100(acro, null, { charKey: "ag", unnaturalOf: actor });
             if (passed) h = Math.max(0, h - ab);
             ui.notifications.info(passed
               ? `Добровольный прыжок удался — высота падения −${ab}м.`
@@ -1900,18 +1916,24 @@ export function narrativeSpeed(spd) {
   };
 }
 
-/** Общий кумулятивный тест «час за часом» (Марш/Бег/Форс.марш/длит. Плавание):
- *  штраф −10× уже проваленных часов подряд, провал → +1 к счётчику и Усталость. */
-async function _hourlyTest(actor, { threshold, slow = false }) {
-  const streak = Number(actor.getFlag("warhammer-dbc", "marchFailStreak")) || 0;
-  const effThreshold = threshold - 10 * streak;
-  const { rv, passed, deg } = await _d100(effThreshold);
-  if (!passed) {
-    await actor.setFlag("warhammer-dbc", "marchFailStreak", streak + 1);
-    await addFatigue(actor, 1, { slow });
-  }
-  return { rv, passed, deg, effThreshold, streak };
+/** Общий кумулятивный тест «час за часом» (Марш/Бег/Форс.марш/длит. Плавание).
+ *  Книга (стр. 29): «тест на T с кумулятивными модификаторами −10 (−10 за первый
+ *  час, −20 за второй, −30 за третий…)» — штраф растёт КАЖДЫЙ час, а не только
+ *  после провала. startPenalty — штраф первого теста: у Ускоренного марша первый
+ *  тест (по истечении T.b часов) идёт на T+0, дальше −10, −20…
+ *  Провал → +1 Усталость. */
+async function _hourlyTest(actor, { threshold, slow = false, startPenalty = 10 }) {
+  const hours = Number(actor.getFlag("warhammer-dbc", MARCH_HOURS_FLAG)) || 0;
+  const penalty = startPenalty + 10 * hours;
+  const effThreshold = threshold - penalty;
+  const { rv, passed, deg } = await _d100(effThreshold, null, { charKey: "t", unnaturalOf: actor });
+  await actor.setFlag("warhammer-dbc", MARCH_HOURS_FLAG, hours + 1);
+  if (!passed) await addFatigue(actor, 1, { slow });
+  return { rv, passed, deg, effThreshold, penalty, nextPenalty: penalty + 10 };
 }
+
+/** Сколько часовых тестов уже пройдено в этом марше/заплыве (кумулятив −10 за каждый). */
+const MARCH_HOURS_FLAG = "marchHours";
 
 const MARCH_KINDS = {
   accelerated: {
@@ -1933,8 +1955,9 @@ export function showMarchDialog(actor, kind) {
   const def = MARCH_KINDS[kind];
   if (!def) return;
   const t = Number(actor.system.characteristics?.t?.total) || 0;
-  const streak = Number(actor.getFlag("warhammer-dbc", "marchFailStreak")) || 0;
   const active = actor.getFlag("warhammer-dbc", "marchKind") === kind;
+  const hours = active ? Number(actor.getFlag("warhammer-dbc", MARCH_HOURS_FLAG)) || 0 : 0;
+  const nextPenalty = (kind === "accelerated" ? 0 : 10) + 10 * hours;
   const astartesExempt = kind === "forced" && raceMatches(actor.system, "astartes");
 
   new Dialog({
@@ -1942,7 +1965,7 @@ export function showMarchDialog(actor, kind) {
     content: `
       <form class="wh-vehicle-dialog" style="padding:6px;">
         <div class="atk-dlg-row"><label>Toughness (T):</label><input id="mch-t" type="number" value="${t}"/></div>
-        <div class="atk-dlg-row"><label>Текущий кумулятив:</label><span>−${streak * 10}</span></div>
+        <div class="atk-dlg-row"><label>Штраф этого часа:</label><span>−${nextPenalty}</span></div>
         <div class="atk-range-info" style="font-size:0.82em;">${def.note}</div>
         <div class="atk-range-info" style="font-size:0.82em;">
           Скорость ${def.mult}. Побочно: P ${def.pPenalty !== 0 ? sgn(def.pPenalty) : "+0"}${def.trackBonus ? `, тестам обнаружения персонажа +${def.trackBonus}` : ""}.
@@ -1954,6 +1977,8 @@ export function showMarchDialog(actor, kind) {
         callback: async html => {
           const tv = parseInt(html.find("#mch-t").val()) || 0;
           if (!active) {
+            // Новый марш — кумулятив с нуля (книга: −10 за первый час, −20 за второй…).
+            await actor.unsetFlag("warhammer-dbc", MARCH_HOURS_FLAG);
             await actor.setFlag("warhammer-dbc", "marchKind", kind);
             await actor.setFlag("warhammer-dbc", "marchPPenalty", def.pPenalty);
             // Стр. 29: «тесты на его отслеживание или засекание получают
@@ -1962,12 +1987,12 @@ export function showMarchDialog(actor, kind) {
             // marchTrackBonus), не сам маршируюший.
             await actor.setFlag("warhammer-dbc", "marchTrackBonus", def.trackBonus);
           }
-          await _resolveMarchHour(actor, def, tv, kind === "forced");
+          await _resolveMarchHour(actor, def, tv, kind === "forced", { startPenalty: kind === "accelerated" ? 0 : 10 });
         } },
       stop: { label: "Закончить марш",
         callback: async () => {
           await actor.unsetFlag("warhammer-dbc", "marchKind");
-          await actor.unsetFlag("warhammer-dbc", "marchFailStreak");
+          await actor.unsetFlag("warhammer-dbc", MARCH_HOURS_FLAG);
           await actor.unsetFlag("warhammer-dbc", "marchPPenalty");
           await actor.unsetFlag("warhammer-dbc", "marchTrackBonus");
           ui.notifications.info(`${actor.name}: марш закончен.`);
@@ -1978,7 +2003,7 @@ export function showMarchDialog(actor, kind) {
   }, { classes: ["dialog", "wh-attack-dialog"], width: 420 }).render(true);
 }
 
-export async function _resolveMarchHour(actor, def, t, slow) {
+export async function _resolveMarchHour(actor, def, t, slow, { startPenalty = 10 } = {}) {
   // Космодесантники (стр. 29): «в силу своей физиологии не имеют этого
   // ограничения и могут маршировать сутки напролёт без каких-либо негативных
   // последствий» — исключение только у Форсированного марша (slow=true,
@@ -1993,16 +2018,16 @@ export async function _resolveMarchHour(actor, def, t, slow) {
     </div>`);
     return;
   }
-  const { rv, passed, deg, effThreshold, streak } = await _hourlyTest(actor, { threshold: t, slow });
+  const { rv, passed, deg, effThreshold, penalty, nextPenalty } = await _hourlyTest(actor, { threshold: t, slow, startPenalty });
   const outcome = passed
-    ? `<span class="roll-success">Успех — ${deg} ${_degWord(deg)}.</span>`
-    : `<span class="roll-failure">Провал — ${deg} ${_degWord(deg)}. +1 Усталость, кумулятив теперь −${(streak + 1) * 10}.</span>`;
+    ? `<span class="roll-success">Успех — ${deg} ${_degWord(deg)}. Следующий час: −${nextPenalty}.</span>`
+    : `<span class="roll-failure">Провал — ${deg} ${_degWord(deg)}. +1 Усталость, следующий час: −${nextPenalty}.</span>`;
 
   await _postCard(actor, `<div class="wh-roll-result">
     <div class="roll-header">${rollIcon("run","#b0a080")}${def.label} — ${esc(actor.name)}</div>
     ${rollStatLine({
       label: "T", base: t,
-      parts: [streak ? `− ${streak * 10} (кумулятив)` : ""],
+      parts: [penalty ? `− ${penalty} (кумулятив)` : ""],
       threshold: effThreshold, rv
     })}
     <div class="roll-outcome">${outcome}</div>

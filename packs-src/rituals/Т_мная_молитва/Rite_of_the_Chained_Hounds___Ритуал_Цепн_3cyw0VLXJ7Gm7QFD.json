@@ -22,7 +22,8 @@
     "testChar": "wp",
     "testMod": 0,
     "failureType": "binding",
-    "aversionPerFail": 5,
+    "failureKind": "aversion",
+    "aversionPerFail": 0,
     "rollPaths": [
       {
         "scope": "group",

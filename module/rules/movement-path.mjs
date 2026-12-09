@@ -405,7 +405,8 @@ export function pathLimitMessage(name, verdict, allowance = null) {
     tail = " Движение не объявлено — доступно только Полудвижение; для большего объявите Движение в меню токена.";
   }
   const cap = v.capped
-    ? ` Надёжная Поступь: пешком не более 3×SPD (${fmtMeters(v.ceiling)} м) за Ход.`
+    ? ` ${v.ceilingLabel ?? "Надёжная Поступь: пешком"} не более 3×SPD (${fmtMeters(v.ceiling)} м) за Ход.`
     : "";
   return head + tail + cap;
 }
+

@@ -1,0 +1,67 @@
+{
+  "name": "Signposts / Указатели",
+  "type": "gear",
+  "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
+  "system": {
+    "description": "<p>Указатели (+0/12 У), 5 Зарядов Этот Фетиш создается из костей фаланг пальцев чемпиона, вырезанных в плоские таблички с рунами. При активации Фетиша за полное действие персонаж бросает косточки перед собой, концентрируясь на мысли о том, что или кого он желает найти. Руны на костяшках дают ему (и только ему – остальные видевшие бросок не могут понять их смысла) понимание двух направлений до его цели – напрямую и направление до ближайшей «промежуточной» цели, что ведет его к искомому. Если цель находится на другом мире или в межзвездной пустоте, руны дают приблизительное понимание как до них добраться.</p>",
+    "notes": "core-9: кнопка «применить» — первое нажатие с отмеченным (T) трупом снимает с него силу (снимок умершего), дальше каждое нажатие тратит Заряд и применяет эффект (module/combat/fetish.mjs). Создание — длительный комбинированный тест Forbidden Lore (Warp) и Medicae (Tech-Use) с Раздирающим комплектом — проводит Мастер.",
+    "quantity": 1,
+    "weight": 0,
+    "availability": 0,
+    "quality": "common",
+    "gearCategory": "mystic",
+    "worn": "",
+    "effect": "Фетиш, 5 Зарядов. Создание +0/12 У.",
+    "reminder": "",
+    "qualityEffects": {
+      "poor": "",
+      "good": "",
+      "best": ""
+    },
+    "isRig": false,
+    "rig": {
+      "comfort": "normal",
+      "backSlot": false,
+      "slots": [],
+      "magLocks": []
+    },
+    "itemSize": "",
+    "bonuses": [],
+    "linkedWeapon": "",
+    "bookSource": "DoomBC — Основная книга, VI. Мистика («Фетиши», стр. 435)"
+  },
+  "folder": "gx4qw4kEbnenugoI",
+  "_id": "LdCNo39WZ8M1pMxz",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "fetish": {
+        "key": "signposts",
+        "charges": 5
+      },
+      "mechanics": [
+        {
+          "id": "DYXx83LEztzgYfvk",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "U7Bau6LlnEaBM5uo",
+              "kind": "script",
+              "label": "Фетиш «Указатели»: применить (Заряд)",
+              "code": "return await useFetish(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_key": "!items!LdCNo39WZ8M1pMxz"
+}

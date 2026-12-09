@@ -22,8 +22,12 @@
     "sustainAction": "free",
     "damage": "1d10+3*PR",
     "damageType": "rending",
-    "penetration": 0,
-    "weaponProps": [],
+    "penetration": "PR",
+    "weaponProps": [
+      {
+        "key": "independent"
+      }
+    ],
     "charDamageStat": "",
     "charDamageFormula": "",
     "profiles": [],

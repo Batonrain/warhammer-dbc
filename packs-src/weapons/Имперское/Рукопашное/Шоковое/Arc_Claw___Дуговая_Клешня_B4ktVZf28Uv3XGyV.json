@@ -26,10 +26,26 @@
     "availability": 3,
     "weight": 5,
     "attackBonus": 0,
-    "special": "Когти.Р; Хват П+Л; Досягаемость 0. Моды: 2), Contained, Shocking, Haywire (0). Arc (8/3d10",
+    "special": "Когти.Р; Хват П+Л; Досягаемость 0.",
     "equipped": false,
     "loadedAmmoId": "",
-    "weaponProps": [],
+    "weaponProps": [
+      {
+        "key": "arc",
+        "rating": 8,
+        "rating2": "3d10+2"
+      },
+      {
+        "key": "contained"
+      },
+      {
+        "key": "shocking"
+      },
+      {
+        "key": "haywire",
+        "rating": 0
+      }
+    ],
     "needsRecharge": false,
     "legacyWeapon": false,
     "sacred": false,

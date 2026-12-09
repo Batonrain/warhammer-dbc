@@ -5,17 +5,17 @@
   "folder": "OsKMCc8nMJXB6uvq",
   "system": {
     "description": "",
-    "notes": "Не смоделировано: тип «imperative» — активируется разово/по условию, не держится через system.sustained; testMod на этом предмете гейтился бы isItemActive так же, как sustained-техночудеса, и никогда не считался бы активным для этого типа (module/apps/effects.mjs). Императив/Компенсатор/Манипула/Славословие/Анима/Доктрина — во всей категории.",
+    "notes": "Автоматизировано: цена ⚙/⚡, Процесс, Железо, тест активации (core-7 п.1–5). Эффект по тексту — не автоматизирован, решает ГМ (Разобрать, core-7 п.6).",
     "discipline": "cybertheurgy",
     "subtype": "Инфрапеснь",
-    "miracleType": "imperative",
+    "miracleType": "",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Respirator Unit",
     "cost": 400,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 1,
     "energyCost": 0,
-    "sustainCost": 0,
+    "sustainCost": 0.5,
     "sustainAction": "free",
     "testSkill": "techUse",
     "testMod": 0,
@@ -33,7 +33,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Инфрапеснь», стр. 376)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Инфрапеснь», стр. 376)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": true
   },
   "_id": "SlPda1Hi2gyTwUSH",
   "effects": [],
@@ -44,7 +50,61 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "UWRpt8lxYRjDjolN",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "FDYJncRE5I875UrL",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "medicae",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "uyRlWxY1JrFfkjxd",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "iHn4AvRj2Zs4bax6",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Feedback Screech / Кольцевой Визг",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

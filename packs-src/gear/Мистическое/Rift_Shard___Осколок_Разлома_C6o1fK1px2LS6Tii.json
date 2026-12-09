@@ -1,0 +1,67 @@
+{
+  "name": "Rift Shard / Осколок Разлома",
+  "type": "gear",
+  "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
+  "system": {
+    "description": "<p>Осколок Разлома (–20/40 У), 1 Заряд Этот Фетиш создается из бальзамированной отсеченной головы или черепа чемпиона-псайкера и может быть использован только другим псайкером. При активации за полудействие персонаж узнает какие психосилы знал умерший, и может выбрать перманентно добавить 3 из них (кроме сил Высшего Колдовства и Божественных дисциплин) к своему психическому пониманию, как если бы он имел фокус дисциплины на эти конкретные силы. Он также может до конца сцены или боя или пока не выпустит Фетиш из руки (что первое) манифестировать эти 3 психосилы, как если бы он сам знал их</p>",
+    "notes": "core-9: кнопка «применить» — первое нажатие с отмеченным (T) трупом снимает с него силу (снимок умершего), дальше каждое нажатие тратит Заряд и применяет эффект (module/combat/fetish.mjs). Создание — длительный комбинированный тест Forbidden Lore (Warp) и Medicae (Tech-Use) с Раздирающим комплектом — проводит Мастер.",
+    "quantity": 1,
+    "weight": 0,
+    "availability": 2,
+    "quality": "common",
+    "gearCategory": "mystic",
+    "worn": "",
+    "effect": "Фетиш, 1 Зарядов. Создание −20/40 У.",
+    "reminder": "",
+    "qualityEffects": {
+      "poor": "",
+      "good": "",
+      "best": ""
+    },
+    "isRig": false,
+    "rig": {
+      "comfort": "normal",
+      "backSlot": false,
+      "slots": [],
+      "magLocks": []
+    },
+    "itemSize": "",
+    "bonuses": [],
+    "linkedWeapon": "",
+    "bookSource": "DoomBC — Основная книга, VI. Мистика («Фетиши», стр. 435)"
+  },
+  "folder": "gx4qw4kEbnenugoI",
+  "_id": "C6o1fK1px2LS6Tii",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "fetish": {
+        "key": "riftShard",
+        "charges": 1
+      },
+      "mechanics": [
+        {
+          "id": "A6zVqOjwQWjEpLQp",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "MEocneoSlVG1b4mY",
+              "kind": "script",
+              "label": "Фетиш «Осколок Разлома»: применить (Заряд)",
+              "code": "return await useFetish(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_key": "!items!C6o1fK1px2LS6Tii"
+}

@@ -324,6 +324,11 @@ const RELAYED_COMBAT_MARKS = {
   "flags.warhammer-dbc.bloodGodKills": v => isIntIn(v, 0, BLOOD_GOD_MAX / BLOOD_GOD_STEP),
   "flags.warhammer-dbc.warpInstabHurt": v => v === true,
   "flags.warhammer-dbc.warpInstabDealt": v => v === true,
+  // Волнолом (руническая вязь, core-9): метка Раунда «уже применён» на цели.
+  "flags.warhammer-dbc.breakwaterRound": v => typeof v === "string" && v.length <= 64,
+  // Фетиши (core-9): труп уже разобран (uuid Фетиша); откат Целебного Сала на цели (worldTime).
+  "flags.warhammer-dbc.fetishHarvested": v => typeof v === "string" && v.length <= 128,
+  "flags.warhammer-dbc.healingTallowUntil": v => Number.isFinite(v) && v >= 0,
   "flags.warhammer-dbc.-=momentum": v => v === null,
   "flags.warhammer-dbc.-=momentumSeen": v => v === null,
   "flags.warhammer-dbc.-=bloodGodKills": v => v === null,

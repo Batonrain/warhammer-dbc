@@ -17,7 +17,7 @@
     "testMod": 0,
     "action": "half",
     "range": "PR×20м",
-    "sustainable": true,
+    "sustainable": false,
     "sustainCost": 1,
     "sustainAction": "free",
     "damage": "",

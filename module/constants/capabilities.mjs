@@ -2108,7 +2108,7 @@ export const CAPABILITIES = {
   // ── Пилот
   "pilot.core.aceOperator": {
     label: "Персонаж может потратить Очко Бесчестия, чтобы уменьшить число Провалов на вождение техники на A.b, потенциально превращая Провал в Успех,",
-    source: "Ace Operator / Ас Оператор", reader: "module/combat/ace-operator.mjs::aceOperatorButtonHtml/useAceOperator ← combat/vehicle.mjs (Вираж, Трудный Ландшафт)"
+    source: "Ace Operator / Ас Оператор", reader: "module/combat/ace-operator.mjs::aceOperatorButtonHtml/useAceOperator ← combat/vehicle.mjs (Вираж, Трудный Ландшафт, встречный Вираж против Тарана — обе стороны)"
   },
   "pilot.core.dive": {
     label: "Находясь на Высокой высоте, пилот может вместо Виража спуститься на Приземную высоту и избежать всех атак по нему,",
@@ -3136,7 +3136,7 @@ export const CAPABILITIES = {
     reader: "module/rules/healing-clock.mjs::healLevel (ключ уровня ранения для лечения всегда light, в т.ч. при критических Ранах) → combat/healing-clock.mjs (часы Календаря) и sheets/tabs/healing.mjs (кнопка Лечения: Первая Помощь, Отдых, Мед. уход). Уровень на листе и регенерация Огрина не затронуты"
   },
   "resilience.core.headGuard": {
-    label: "Реализовано (сверка главы 3): когда носитель получает попадание в «Голову» (не «Глаз (Голова)» и не «Сочленение / Шея»), до расчёта поглощения открывается окно: в правую руку, в левую или не переносить; перенесённое попадание считается как удар в руку (AP, укрытие, таблица Крит. Эффекта), в карточке урона есть пометка. Раз в Раунд (apps/game-session.mjs); отказ и аннулированное щитом попадание Раунд не тратят. НЕ покрыто: вне боя Раундов нет — окно предлагается на каждое попадание в голову; потерянную или бесполезную руку система не проверяет; щит-дефлектор бросается до переноса, по исходному месту.",
+    label: "Реализовано (сверка главы 3): когда носитель получает попадание в «Голову» (не «Глаз (Голова)» и не «Сочленение / Шея»), до расчёта поглощения открывается окно: в правую руку, в левую или не переносить; перенесённое попадание считается как удар в руку (AP, укрытие, таблица Крит. Эффекта), в карточке урона есть пометка. Раз в Раунд (apps/game-session.mjs); отказ Раунд не тратит; щит бросается после переноса и Поглощения (стр. 240), так что перенос тратится и на попадание, которое потом погасит щит. НЕ покрыто: вне боя Раундов нет — окно предлагается на каждое попадание в голову; потерянную или бесполезную руку система не проверяет.",
     source: "Head Guard / Прикрытие Головы",
     reader: "module/combat/head-guard.mjs (headGuardOffer); module/combat/damage.mjs (applyDamageToActor, до расчёта поглощения); module/rules/resilience-talents.mjs (headGuardApplies)"
   },
@@ -3930,7 +3930,7 @@ export const CAPABILITIES = {
   },
   "elite.talantyAstartes.poveliteliNochi.theLongNightmare": {
     label: "Когда ГМ посылает персонажу пророческий сон с его смертью, он может пройти тест W+20 и при Успехе растянуть сон на 2 часа за каждый Успех,",
-    source: "The Long Nightmare / Долгий Кошмар", reader: ""
+    source: "The Long Nightmare / Долгий Кошмар", reader: "packs-src Долгий Кошмар: kind:\"script\" → combat/trait-test.mjs::rollTraitTest (W+20, часы сна = 2×Успехи на карточке)"
   },
   // ── Таланты_одержимых\Дары___Движение — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite.talantyOderzhimyh.daryDvizhenie.beastLegs": {
@@ -4049,7 +4049,7 @@ export const CAPABILITIES = {
   },
   "elite.talantyOderzhimyh.talantyArhetipa.realityRipple": {
     label: "Проявление или смена любого числа Даров за свободное действие, получая 1 Порчи.",
-    source: "Reality Ripple / Рябь Реальности", reader: "module/sheets/tabs/possession.mjs::toggleManifest — в бою Проявление за полудействие, с Талантом выбор «свободно за 1 Порчу»"
+    source: "Reality Ripple / Рябь Реальности", reader: "module/sheets/tabs/possession.mjs::toggleManifest — в бою Проявление за полудействие, с Талантом выбор «свободно за 1 Порчу»; ::realityRippleSwapGifts — смена Даров за свободное действие и 1 Порчу (кнопка .poss-reality-ripple-btn, флаг контекста possession.realityRipple)"
   },
   "elite.talantyOderzhimyh.talantyArhetipa.risingTogether": {
     label: "Демон становится Возвышенным (вариации выбирает игрок).",
@@ -6149,7 +6149,7 @@ export const CAPABILITIES = {
   },
   "trait.warpGifted": {
     label: "Врождённая психосила.",
-    source: "Warp Gifted / Одарённый Варпом", reader: "module/combat/warp-gifted.mjs::useWarpGifted (кнопка Черты: психосила, Характеристика теста W или другая по решению ГМа, подтверждение без Daemonic) → module/sheets/tabs/psychic.mjs::executePsychotest (opts.castChar, opts.warpGifted); rules/warp-gifted.mjs"
+    source: "Warp Gifted / Одарённый Варпом", reader: "module/combat/warp-gifted.mjs::useWarpGifted (кнопка Черты: психосила, Характеристика теста W или другая по решению ГМа, без Daemonic — отказ) → module/sheets/tabs/psychic.mjs::executePsychotest (opts.castChar, opts.warpGifted); rules/warp-gifted.mjs"
   },
   "trait.warpInstability": {
     label: "Может быть изгнан в Варп при уроне.",
@@ -6876,7 +6876,7 @@ export const CAPABILITIES = {
   },
   "trait.elitnyeArhetipy.sekutor.paladinFrame": {
     label: "Фрейм почти полностью заменяет тело, оставляя головной и спинной мозг. Оборудован всеми кибернетическими чувствами Best.Q,",
-    source: "Paladin Frame / Фрейм Паладина", reader: "ЧАСТИЧНО (21.11.2026): запись Конструктора kind:talent выдаёт Stonewall / Стена; бионика Best.Q — Хирургикон вручную"
+    source: "Paladin Frame / Фрейм Паладина", reader: "записи Конструктора на Черте: kind:talent выдаёт Stonewall / Стена; kind:equipment с equipInstall выдаёт и сразу ставит бионику Best.Q (глаза ×2, слух, нюх, руки ×2 + руки-оружие ×2, ноги ×2) — apps/mechanics.mjs::grantedInstallFlag (27.11.2026). Вручную: винтовки на баллистических мехадендритах"
   },
   "trait.elitnyeArhetipy.sekutor.structuralAnalysis": {
     label: "Церебральные импланты позволяют определять слабые места в любой структуре и поражать их. Проводя одиночную Избирательную атаку,",
@@ -6971,7 +6971,7 @@ export const CAPABILITIES = {
   // ── Черты: packs-src/traits/Элитные_архетипы\Тех_Ассасин — Фаза 2, capability-документация ──
   "trait.elitnyeArhetipy.tehAssasin.assassinFrame": {
     label: "Фрейм почти полностью заменяет тело, оставляя только головной и спинной мозг, биологические глаза и уши.",
-    source: "Assassin Frame / Фрейм Ассасина", reader: "ЧАСТИЧНО (19.11.2026): записи Конструктора на Черте — testMod +10 S, +10 A, +20 Карабканье, сами; остальное пишет в чат кнопка-памятка, считает ГМ"
+    source: "Assassin Frame / Фрейм Ассасина", reader: "записи Конструктора на Черте — testMod +10 S, +10 A, +20 Карабканье (сами), +20 Атлетика-прыжки (галочка), Талант Sprint; Haywire −4 для бионики — rules/tech-assassin.mjs::assassinFrameHaywireReduction → combat/damage.mjs::_applyHaywire (27.11.2026). Вручную: скрытые полости"
   },
   "trait.elitnyeArhetipy.tehAssasin.paradoxVeil": {
     label: "Наполовину технологическое, наполовину демоническое устройство стирает его с восприятия любых технологических сенсоров и Ноосферы: микрофоны…",
@@ -7050,7 +7050,7 @@ export const CAPABILITIES = {
   },
   "trait.elitnyeArhetipy.elektrozhrets.powerFromFlesh": {
     label: "Все эффекты Архетипа (включая бонусы к Характеристикам) действуют только с фреймом Хоминис и теряются при установке другого Фрейма.",
-    source: "Power From Flesh / Сила Из Плоти", reader: "module/rules/electropriest.mjs::electropriestActive/otherFrameInstalled → rules/archetype-suppression.mjs → apps/mechanics.mjs::syncArchetypeSuppression (флаги на Талантах/Чертах и бонусах Архетипа)"
+    source: "Power From Flesh / Сила Из Плоти", reader: "module/rules/electropriest.mjs::electropriestActive/otherFrameInstalled (Черты-фреймы архетипов + установленный имплант-фрейм, кроме Хоминис — rules/frames.mjs::nonHominisFrameInstalled) → rules/archetype-suppression.mjs → apps/mechanics.mjs::syncArchetypeSuppression (флаги на Талантах/Чертах и бонусах Архетипа)"
   },
   // ── Дары Богов Хаоса (wdbc-1rno) — активные/условные способности без
   // подходящего поля Конструктора, заглушка данными, reader пуст сознательно ──
@@ -7813,9 +7813,9 @@ export const CAPABILITIES = {
     reader: "module/sheets/tabs/death.mjs — doMiraculousSave/showDeathSaveDialog, corDie сужен до 1d5"
   },
   "runicWeave.owlFeather": {
-    label: "Несёт личную руну псайкера: +15 манифестации сил на носителя, +30 Пси-чутью на определение сил против носителя — нет условия «против носителя» в testMod-области power/skill, не автоматизировано",
+    label: "Несёт личную руну псайкера (flags.warhammer-dbc.runeOwnerUuid на вязи): +15 к психотесту силы, чья единственная цель — носитель. ЧАСТИЧНО: +30 Пси-чутью при определении сил на носителе — не автоматизировано (у теста Пси-чутья нет контекста цели)",
     source: "Руническая Вязь «Совиное Перо» (Core, стр. 433)",
-    reader: ""
+    reader: "module/rules/runic-weave.mjs::owlFeatherBonus ← module/sheets/tabs/psychic.mjs::executePsychotest и окно манифестации (core-9)"
   },
   "runicWeave.shieldOfRevulsion": {
     label: "−5 к штрафу W от демонического присутствия (ауры Daemonic Presence); складывается с Инфернальным Знакомством и другими щитами",
@@ -7833,9 +7833,9 @@ export const CAPABILITIES = {
     reader: ""
   },
   "runicWeave.breakwater": {
-    label: "Раз/Раунд заставляет псайкера развеять/отменить на себе Телекинез или принудительное перемещение — Телекинез не выделен отдельной проверяемой силой в коде, не автоматизировано",
+    label: "Раз в Раунд на силу дисциплины Телекинез (кнопка Сопротивления у цели) — окно: развеять силу или отменить её эффекты только на себе; тест Сопротивления не нужен. ЧАСТИЧНО: силы других дисциплин, перемещающие против воли, кодом не различаются; поддержание развеянной силы псайкер снимает сам",
     source: "Руническая Вязь «Волнолом» (Core, стр. 433)",
-    reader: ""
+    reader: "module/combat/runic-weaves.mjs::offerBreakwater (module/rules/runic-weave.mjs::breakwaterAvailable) ← module/hooks.mjs .psy-resist-request-btn — core-9"
   },
   "runicWeave.secondSkin": {
     label: "Броня функционально становится частью тела для психосил (Касание Плоти, Огненная Форма и т.п.) — нет различия «часть тела vs надетый предмет» в схеме психосил-касания, не автоматизировано",
@@ -7848,14 +7848,14 @@ export const CAPABILITIES = {
     reader: ""
   },
   "runicWeave.bloodScript": {
-    label: "Манифестация силы в помещении наносит эPR непоглощаемого R Dmg в голову + Кровотечение; исписаны все стены/пол/потолок — нет триггера «манифестация в этом помещении» (Region), не автоматизировано",
+    label: "Вязь на помещении (Регион): манифестирующий внутри получает эPR силы непоглощаемого R Dmg в голову и Кровотечение — само, строкой в карточке психотеста",
     source: "Руническая Вязь «Письмена Крови» (Core, стр. 433)",
-    reader: ""
+    reader: "module/combat/runic-weaves.mjs::applyBloodScript ← module/sheets/tabs/psychic.mjs::executePsychotest (ключ у стоящих в Регионе — module/regions/runic-weave-zone.mjs) — core-9"
   },
   "runicWeave.fleshOfFlesh": {
-    label: "Оружие — фокус +60 для Проклятий на последнее раненное им живое существо с душой — нет авто-слежения «последняя раненная этим оружием цель», не автоматизировано",
+    label: "Оружие запоминает последнее раненое им живое существо с душой (не демон, не техника); Проклятие на эту цель (единственный отмеченный токен) получает строку Порога «Плоть от Плоти: фокус +60» вместо Симпатии «фокус…»",
     source: "Руническая Вязь «Плоть от Плоти» (Core, стр. 433)",
-    reader: ""
+    reader: "module/combat/runic-weaves.mjs::markFleshOfFlesh ← module/combat/damage.mjs (непоглощённый урон оружием); module/rules/runic-weave.mjs::fleshOfFleshFocusWeapon ← module/apps/ritual-cast.mjs::ritualThreshold — core-9"
   },
   "runicWeave.brokenMirror": {
     label: "Скрытая вязь показывает Прорицанию только размытое пятно без слов/действий — Прорицание (Divination) не имеет кода-обнаружителя, не автоматизировано",
@@ -7863,9 +7863,9 @@ export const CAPABILITIES = {
     reader: ""
   },
   "runicWeave.bannerOfTheLeader": {
-    label: "+10 Демоническому Владычеству над низшими демонами/зверями, если те видят вязь — «Демоническое Владычество» не оформлено отдельным проверяемым тестом в коде, не автоматизировано",
+    label: "+10 Демоническому Владычеству над низшими демонами и демоническими зверями (все ранги ниже Герольда). «Если видят вязь» — по умолчанию видят, Мастер снимает бонус руками",
     source: "Руническая Вязь «Стяг Предводителя» (Core, стр. 433)",
-    reader: ""
+    reader: "module/rules/runic-weave.mjs::bannerDominionBonus ← module/apps/demonic-dominion.mjs::rollDemonicDominion: Порог ритуалиста +10 против этого демона (core-9)"
   },
   "runicWeave.shieldOfSerenity": {
     label: "−10 к штрафу W от демонического присутствия (ауры Daemonic Presence); складывается с Инфернальным Знакомством и другими щитами",
@@ -7883,9 +7883,9 @@ export const CAPABILITIES = {
     reader: "module/rules/runic-weave.mjs::ringWeaveBonus ← module/apps/ritual-cast.mjs::ritualThreshold: строка Порога «Руническая Вязь» у ритуалов типа «Ритуальный круг»; две вязи не складываются (Sahara runic-weaves-29)"
   },
   "runicWeave.sipOfReality": {
-    label: "Провал против Hallucinogenic даёт повторный тест W+0 — свойство Hallucinogenic не хранит состояние «провален ли тест» для последующего переброса, не автоматизировано",
+    label: "Провал теста против Hallucinogenic — тест W+0 сразу в той же карточке; при Успехе тест считается пройденным и галлюцинации не накладываются. «Шлем или капюшон» — подсказка при нанесении, кодом не проверяется",
     source: "Руническая Вязь «Глоток Реальности» (Core, стр. 434)",
-    reader: ""
+    reader: "module/hooks.mjs::_applyWeaponPropEffect — SIP_OF_REALITY_KEY (module/rules/runic-weave.mjs), тест W+0 через rollConditionCharTest (core-9)"
   },
   "runicWeave.reaper": {
     label: "Выжигание Души на ×2 максимума Ран цели восстанавливает псайкеру W.b цели Ран (урон Характеристики вместо Ран — правкой листа); после 3 применений вязь выгорает и перестаёт быть активной. Вязь любого оружия псайкера — какое оружие выжигало, кнопка Выжигания Души не знает",
@@ -7893,19 +7893,19 @@ export const CAPABILITIES = {
     reader: "module/hooks.mjs::_reaperWeave (из _executeSoulBurn), module/rules/runic-weave.mjs::reaperTriggers/weaveAfterUse, module/apps/effects.mjs::isItemActive (runeBurnedOut) — Sahara runic-weaves-29"
   },
   "runicWeave.scapegoat": {
-    label: "Пара вязей на двух носителях: урон от психосил/варп-оружия по первому переходит второму в 90м — нет механики переноса урона между предметами/акторами, не автоматизировано",
+    label: "Пара вязей: кнопка на вязи первого носителя связывает её с отмеченным (T) носителем второй. Урон психосил и варп-оружия по первому уходит второму, если его токен на той же сцене в 90 м и вторая вязь действует (карточка «Козёл Отпущения»)",
     source: "Руническая Вязь «Козел Отпущения» (Core, стр. 434)",
-    reader: ""
+    reader: "module/combat/runic-weaves.mjs::linkScapegoatWeave (кнопка kind:\"script\" в паке) и scapegoatRedirect ← module/combat/damage.mjs::applyDamageToActor (в начале) — core-9"
   },
   "runicWeave.crownOfThorns": {
-    label: "1d10 непогл. X Dmg в голову атакующему психосилой/демонич. даром/одержимостью при проигрыше встречного W — встречный W-тест против атаки психосилой не оформлен переиспользуемой функцией, не автоматизировано",
+    label: "1d10 непоглощаемого X Dmg в голову псайкеру, проигравшему носителю встречный тест Сопротивления на W — само, в карточке сравнения. ЧАСТИЧНО: демонический дар и одержимость встречным тестом не моделируются — их урон Мастер наносит руками. «Шлем или капюшон» — подсказка при нанесении",
     source: "Руническая Вязь «Корона Шипов» (Core, стр. 434)",
-    reader: ""
+    reader: "module/combat/runic-weaves.mjs::crownOfThornsRetaliation ← module/sheets/actor-sheet.mjs::_maybePostOpposedComparison (opposedRequest.psychic из hooks.mjs genericTest); запись в псайкера — gm-relay op crownOfThorns (core-9)"
   },
   "runicWeave.labyrinthOfCracks": {
-    label: "Аннулирует Феномен/Прорыв ценой психического урона и призыва враждебного демона; выгорает после 9 применений — таблица Феноменов (psyker-tables.mjs) не имеет исхода «аннулирован», не автоматизировано",
+    label: "Кнопка под Феноменом/Прорывом карточки манифестации: аннулировать его — 1d5+эPR непоглощаемого E в голову и случайный враждебный демон из Бестиария (Феномен — низший, 1 заряд; Прорыв — 1d5 зарядов, на 3-4 высший зверь, на 5 герольд); после 9 зарядов вязь выгорает",
     source: "Руническая Вязь «Лабиринт Трещин» (Core, стр. 434)",
-    reader: ""
+    reader: "module/combat/runic-weaves.mjs::labyrinthButtonsHtml/handleLabyrinthClick (module/rules/runic-weave.mjs::labyrinthOutcome) ← module/sheets/tabs/psychic.mjs (Феномен), module/hooks.mjs (.wh-labyrinth-btn) — core-9"
   },
   "runicWeave.shieldOfInevitability": {
     label: "Полностью нивелирует штраф W от демонического присутствия (ауры Daemonic Presence): штраф не выдаётся",
@@ -7923,9 +7923,9 @@ export const CAPABILITIES = {
     reader: "module/rules/character.mjs — prepareCharacterDerived(), sustainedCost −1 перед currentRating"
   },
   "runicWeave.cobaltFlame": {
-    label: "Непоглощённый урон по заражённому — тест T на исцеление болезни, урон Нурглову покровительствуемому — предметы типа disease не имеют тестовой функции лечения (чистый текстовый StringField), не автоматизировано",
+    label: "Оружие с вязью нанесло непоглощённый урон цели с болезнями (предметы типа «Болезнь»): тест T−2×урон; за каждый нечётный Провал удаляется одна случайная болезнь, у Нургла — ещё 3 непоглощаемого E за каждую; Успех — иммунитет к вязи на 7 дней",
     source: "Руническая Вязь «Кобальтовое Пламя» (Core, стр. 434)",
-    reader: ""
+    reader: "module/combat/runic-weaves.mjs::cobaltFlameOnDamage (module/rules/runic-weave.mjs::cobaltThreshold/cobaltCures) ← module/combat/damage.mjs (непоглощённый урон оружием) — core-9"
   },
   "runicWeave.brand": {
     label: "Рана от оружия считается личной руной для Пути Силы Нечестивые Символы — требование «своя руна» у Нечестивых Символов не проверяется кодом (текстовое поле), не автоматизировано",
@@ -7933,29 +7933,29 @@ export const CAPABILITIES = {
     reader: ""
   },
   "runicWeave.fireOfPower": {
-    label: "Встроенный психофокус в древко — манифестация через оружие без занятой руки — требование «свободная рука» у Психофокуса не проверяется кодом (текстовое поле), не автоматизировано",
+    label: "Оружие с вязью — кандидат в Психофокус (выбор привязки на вкладке МИСТИКА), даёт его бонус к психотесту. ЧАСТИЧНО: «не занимает руку» — у системы нет проверки свободной руки для психосил, нечего снимать; «развеиваются, если оружие выпустить» — Мастер снимает поддержание руками",
     source: "Руническая Вязь «Огонь Власти» (Core, стр. 434)",
-    reader: ""
+    reader: "module/rules/psy-focus.mjs::hasFireOfPowerWeave ← isPsyFocusItem/psyFocusCandidates — core-9"
   },
   "runicWeave.churningStream": {
-    label: "Манифестация/Выжигание Души рядом с носителем автоматически вызывает Феномен (+30, если он и так случился бы) — нет триггера «манифестация ДРУГОГО актора рядом», не автоматизировано",
+    label: "Манифестация психосилы в 4 м от носителя (и самим носителем) вызывает Феномен автоматически; если он и так случился бы — +30 к его броску. ЧАСТИЧНО: Выжигание Души рядом с носителем — Феномен Мастер бросает руками",
     source: "Руническая Вязь «Бурлящий Поток» (Core, стр. 434)",
-    reader: ""
+    reader: "module/combat/runic-weaves.mjs::churningStreamNear, module/rules/runic-weave.mjs::churningStreamPhenomena ← module/sheets/tabs/psychic.mjs::executePsychotest — core-9"
   },
   "runicWeave.mirrorOfRsuleira": {
-    label: "Раз в 9 дней аннулирует подействовавшую психосилу Реакцией, можно вернуть её манифестанту за Бесчестие — нет механики «отменить силу постфактум» и счётчика «раз в N дней» на предмете, не автоматизировано",
+    label: "Раз в 9 дней (по игровому времени): психосила подействовала после встречного теста Сопротивления — окно: Реакцией аннулировать её (и на других целях), за Очко Бесчестия ещё и обратить против псайкера. ЧАСТИЧНО: эффект силы на псайкера и снятие с прочих целей Мастер применяет по карточке; силы без встречного теста Зеркало не ловит",
     source: "Руническая Вязь «Зеркало Р’Сулейра» (Core, стр. 434)",
-    reader: ""
+    reader: "module/combat/runic-weaves.mjs::offerMirror (module/rules/runic-weave.mjs::mirrorReady) ← module/sheets/actor-sheet.mjs::_maybePostOpposedComparison — core-9"
   },
   "runicWeave.trapOfHazofet": {
-    label: "Провал демона по Одержимости — тест W-30 или вселение в оружие носителя Демоническим оружием — Одержимость решается вручную ГМом (нет авто-триггера провала), не автоматизировано",
+    label: "Кнопка на вязи (жмёт Мастер, отметив демона): демон после успешной Одержимости тестирует W−30; Успех — Одержимость проиграна, Провал — демон вселяется в выбранное оружие носителя (Демоническое оружие, Связывание +1 за каждый нечётный Провал после 1-го, свойства — тем же кодом, что Кузница Душ). Вязь выгорает в любом случае. Саму Одержимость кодом не моделирует",
     source: "Руническая Вязь «Ловушка Хазофета» (Core, стр. 434)",
-    reader: ""
+    reader: "module/combat/runic-weaves.mjs::springHazofetTrap (кнопка kind:\"script\" в паке; module/rules/runic-weave.mjs::hazofetBinding) → module/apps/demon-weapon-forge.mjs::bindDemonIntoWeapon — core-9"
   },
   "runicWeave.runicArmourOfFenris": {
-    label: "Не перегружающийся щит-дефлектор 1-65 против психосил/Варп-оружия/Выжигания Души — существующий forcefield-щит (combat/damage.mjs _rollActiveShield) явно обходится Варп-оружием (ignoreShield) и не вызывается Выжиганием Души; завести отдельный тип щита не входит в объём этого прохода, не автоматизировано",
+    label: "Не перегружающийся чародейский щит-дефлектор 1-65 против урона психосил (кроме непрямых), Варп-оружия и Выжигания Души. Участвует в выборе «сильнейший щит»: если надет щит-предмет сильнее 65, катится он. Освящённое оружие и обход демонических щитов Фенриса пропускают",
     source: "Руническая Вязь «Рунная Броня Фенриса» (Core, стр. 434)",
-    reader: ""
+    reader: "module/combat/damage.mjs::_rollActiveShield (opts.fenris, module/rules/runic-weave.mjs::fenrisApplies) → module/combat/runic-weaves.mjs::rollFenrisWard; module/hooks.mjs::_executeSoulBurn — core-9"
   },
 
   // ── Выдаются ПРАВИЛОМ из кода, а не записью Конструктора (wdbc-m7we) ─────
@@ -8151,6 +8151,11 @@ export const CAPABILITIES = {
     label: "Иммунитет к психосилам, влияющим на разум (Телепатия: Мезмеризм, Иллюзионизм): тест Сопротивления не открывается, если цель сама не пожелает",
     source: "Trait: From Beyond / Не От Мира Сего",
     reader: "module/rules/mind-immunity.mjs mindImmunityBlocksPower() — module/hooks.mjs (гейт «Тест Сопротивления», спрашивает «пустить силу?»)"
+  },
+  "soak.bodyTbPlusOne": {
+    label: "+1 к T.b в расчёте поглощения урона торсом (не к значению T)",
+    source: "Implant: Bionic Heart / Бионическое Сердце (Good.Q и Best.Q)",
+    reader: "module/combat/damage.mjs::applyDamageToActor — tb += 1 при попадании в торс"
   },
   "poison.immune": {
     label: "Иммунитет к ядам: Toxic не травит (ни теста, ни Отравления, ни урона), яды-препараты не действуют",

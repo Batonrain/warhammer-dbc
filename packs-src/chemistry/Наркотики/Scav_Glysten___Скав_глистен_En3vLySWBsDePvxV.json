@@ -11,7 +11,7 @@
     "weight": 0,
     "availability": 0,
     "quality": "common",
-    "duration": "",
+    "duration": "8",
     "effect": "Через 30 минут и в течение 8 часов: запах не оставляет следа для выслеживания; +30 vs заражённые болезнями раны; кожа чешется 1d5 минут (−10 на тесты T и +20 vs выслеживание по запаху).",
     "afterEffect": "",
     "afterEffectDice": "",
@@ -99,7 +99,8 @@
       "charDamageStat": "",
       "charDamageAmount": 0
     },
-    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 281)"
+    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 281)",
+    "durationUnit": "hours"
   },
   "folder": "9yEMAbbNXEXq8KDs",
   "_id": "En3vLySWBsDePvxV",

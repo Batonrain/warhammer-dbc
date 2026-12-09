@@ -55,10 +55,10 @@ function makeActor(overrides = {}) {
 
 beforeEach(() => { resetCaptured(); completeInfection.mockClear(); });
 
-describe("processConditionTurnStart: декремент длительности", () => {
+describe("processConditionTurnEnd: декремент длительности", () => {
   it("Оглушение 3 → 2, состояние остаётся, карточка с числами", async () => {
     const actor = makeActor({ conditions: { stunned: true, stunnedRounds: 3 } });
-    await processConditionTurnStart(actor);
+    await processConditionTurnEnd(actor);
 
     expect(actor.system.conditions.stunnedRounds).toBe(2);
     expect(actor.system.conditions.stunned).toBe(true);
@@ -67,7 +67,7 @@ describe("processConditionTurnStart: декремент длительности
 
   it("Оглушение 1 → 0 снимает состояние и пишет «снято»", async () => {
     const actor = makeActor({ conditions: { stunned: true, stunnedRounds: 1 } });
-    await processConditionTurnStart(actor);
+    await processConditionTurnEnd(actor);
 
     expect(actor.system.conditions.stunnedRounds).toBe(0);
     expect(actor.system.conditions.stunned).toBe(false);
@@ -90,7 +90,7 @@ describe("processConditionTurnStart: декремент длительности
     it("метка стоит, Оглушение 1 → 0 — Очко возвращается, метка снимается", async () => {
       const actor = withFateActor();
       await actor.setFlag("warhammer-dbc", BLESSED_FITS_PENDING_FLAG, true);
-      await processConditionTurnStart(actor);
+      await processConditionTurnEnd(actor);
 
       expect(actor.system.conditions.stunned).toBe(false);
       expect(actor.system.fate.value).toBe(6); // 5 + 1
@@ -100,7 +100,7 @@ describe("processConditionTurnStart: декремент длительности
 
     it("без метки — обычный декремент, Очко не трогается", async () => {
       const actor = withFateActor();
-      await processConditionTurnStart(actor);
+      await processConditionTurnEnd(actor);
 
       expect(actor.system.fate.value).toBe(5);
       expect(captured.chat[0].content).not.toContain("Благословенные Припадки");
@@ -109,7 +109,7 @@ describe("processConditionTurnStart: декремент длительности
     it("метка стоит, но Оглушение ещё НЕ на 0 (было 2) — рано, Очко не трогается", async () => {
       const actor = withFateActor({ conditions: { stunned: true, stunnedRounds: 2 } });
       await actor.setFlag("warhammer-dbc", BLESSED_FITS_PENDING_FLAG, true);
-      await processConditionTurnStart(actor);
+      await processConditionTurnEnd(actor);
 
       expect(actor.system.conditions.stunnedRounds).toBe(1);
       expect(actor.system.fate.value).toBe(5);
@@ -119,7 +119,7 @@ describe("processConditionTurnStart: декремент длительности
     it("Оглушения нет вовсе (снято раньше срока) — метка просто повисает без возврата", async () => {
       const actor = withFateActor({ conditions: {} });
       await actor.setFlag("warhammer-dbc", BLESSED_FITS_PENDING_FLAG, true);
-      await processConditionTurnStart(actor);
+      await processConditionTurnEnd(actor);
 
       expect(actor.system.fate.value).toBe(5);
       expect(actor.getFlag("warhammer-dbc", BLESSED_FITS_PENDING_FLAG)).toBe(true);
@@ -131,7 +131,7 @@ describe("processConditionTurnStart: декремент длительности
   describe("Parasite/Паразит: parasiticContact → 0 зовёт completeInfection", () => {
     it("1 → 0 — снимает счётчик и зовёт completeInfection", async () => {
       const actor = makeActor({ conditions: { parasiticContact: true, parasiticContactRounds: 1 } });
-      await processConditionTurnStart(actor);
+      await processConditionTurnEnd(actor);
 
       expect(actor.system.conditions.parasiticContactRounds).toBe(0);
       expect(actor.system.conditions.parasiticContact).toBe(false);
@@ -140,7 +140,7 @@ describe("processConditionTurnStart: декремент длительности
 
     it("3 → 2 — рано, completeInfection не зовётся", async () => {
       const actor = makeActor({ conditions: { parasiticContact: true, parasiticContactRounds: 3 } });
-      await processConditionTurnStart(actor);
+      await processConditionTurnEnd(actor);
 
       expect(actor.system.conditions.parasiticContactRounds).toBe(2);
       expect(completeInfection).not.toHaveBeenCalled();
@@ -153,25 +153,49 @@ describe("processConditionTurnStart: декремент длительности
   // приёмом, что Оглушение/Ослепление (не Удушье — то особый случай выше).
   it("Галлюцинации тикают и снимаются на 0, как Оглушение/Ослепление", async () => {
     const actor = makeActor({ conditions: { hallucinogenic: true, hallucinogenicRounds: 1 } });
-    await processConditionTurnStart(actor);
+    await processConditionTurnEnd(actor);
     expect(actor.system.conditions.hallucinogenicRounds).toBe(0);
     expect(actor.system.conditions.hallucinogenic).toBe(false);
     expect(captured.chat[0].content).toContain("Галлюцинации");
     expect(captured.chat[0].content).toContain("снято");
   });
 
-  it("Ослепление и Удушье тикают независимо друг от друга и от Оглушения", async () => {
+  it("Ослепление и Удушье тикают независимо: Удушье в начале Хода, Ослепление в конце", async () => {
     const actor = makeActor({ conditions: {
       blinded: true, blindedRounds: 2,
       suffocating: true, suffocatingRounds: 5
     } });
     await processConditionTurnStart(actor);
+    expect(actor.system.conditions.blindedRounds).toBe(2);
+    expect(actor.system.conditions.suffocatingRounds).toBe(4);
+    expect(captured.chat[0].content).toContain("Удушье");
 
+    await processConditionTurnEnd(actor);
     expect(actor.system.conditions.blindedRounds).toBe(1);
     expect(actor.system.conditions.suffocatingRounds).toBe(4);
-    const content = captured.chat[0].content;
-    expect(content).toContain("Ослепление");
-    expect(content).toContain("Удушье");
+    expect(captured.chat.at(-1).content).toContain("Ослепление");
+  });
+
+  // Книга, «Длительность Эффектов»: эффект на N Раундов кончается в КОНЦЕ Хода.
+  // «Ослеплён на 1 Раунд» противником — весь свой Ход жертва слепа.
+  it("начало Хода счётчики Раундов не трогает (Ослепление 1 держится весь Ход)", async () => {
+    const actor = makeActor({ conditions: { blinded: true, blindedRounds: 1, stunned: true, stunnedRounds: 1 } });
+    await processConditionTurnStart(actor);
+    expect(actor.system.conditions.blinded).toBe(true);
+    expect(actor.system.conditions.blindedRounds).toBe(1);
+    expect(actor.system.conditions.stunnedRounds).toBe(1);
+  });
+
+  it("наложено в свой Ход (метка) — конец этого Хода срок не трогает, метка снимается", async () => {
+    const actor = makeActor({ conditions: { stunned: true, stunnedRounds: 1 } });
+    await actor.setFlag("warhammer-dbc", "roundCondOwnTurn", { stunned: true });
+    await processConditionTurnEnd(actor);
+    expect(actor.system.conditions.stunned).toBe(true);
+    expect(actor.system.conditions.stunnedRounds).toBe(1);
+    expect(actor.getFlag("warhammer-dbc", "roundCondOwnTurn")).toBeUndefined();
+    // Конец СЛЕДУЮЩЕГО своего Хода — снято.
+    await processConditionTurnEnd(actor);
+    expect(actor.system.conditions.stunned).toBe(false);
   });
 
   it("без активных состояний — ни update, ни карточки", async () => {
@@ -581,16 +605,18 @@ describe("processConditionTurnEnd: возможности Саркофага Д�
     await processConditionTurnEnd(actor);
 
     expect(actor.system.conditions.stunned).toBe(true);
-    expect(captured.chat).toHaveLength(0);
+    // Обычный тик конца Хода (2 → 1), но не электрошок.
+    expect(actor.system.conditions.stunnedRounds).toBe(1);
+    expect(captured.chat.map(c => c.content).join("")).not.toContain("Электрошок");
   });
 
-  it("без возможности Оглушение остаётся до конца Хода", async () => {
+  it("без возможности Оглушение не снимается целиком — только тик счётчика 2 → 1", async () => {
     clearRuleSources();
     const actor = makeActor({ conditions: { stunned: true, stunnedRounds: 2 } });
     await processConditionTurnEnd(actor);
 
     expect(actor.system.conditions.stunned).toBe(true);
-    expect(actor.updates).toHaveLength(0);
+    expect(actor.system.conditions.stunnedRounds).toBe(1);
   });
 });
 
@@ -862,6 +888,8 @@ describe("processConditionTurnStart: Состояния со сроком Durati
       { stunned: true, stunnedRounds: 3, blinded: true, blindedRounds: 3 });
 
     await processConditionTurnStart(actor);
+    expect(actor.system.conditions.blindedRounds).toBe(3);
+    await processConditionTurnEnd(actor);
 
     expect(actor.system.conditions.blindedRounds).toBe(2);
   });

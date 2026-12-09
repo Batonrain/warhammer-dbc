@@ -1,0 +1,80 @@
+{
+  "name": "Anathema's Bane / Рок Анафемы",
+  "type": "gear",
+  "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
+  "system": {
+    "description": "<p>Рок Анафемы (–10/15 У), 3 Заряда Этот Фетиш создается из отсеченной забальзамированной головы Космодесантника (не обязательно даже чемпиона – любой подойдет). При активации Фетиша за полудействие все атаки персонажа получают свойство Felling (4) против Космодесантников и игнорируют эффекты всех органов Геносемени, кроме Сус-ан мембраны, до конца сцены или боя, или пока персонаж не выпустит Фетиш из руки.</p>",
+    "notes": "core-9: кнопка «применить» — первое нажатие с отмеченным (T) трупом снимает с него силу (снимок умершего), дальше каждое нажатие тратит Заряд и применяет эффект (module/combat/fetish.mjs). Создание — длительный комбинированный тест Forbidden Lore (Warp) и Medicae (Tech-Use) с Раздирающим комплектом — проводит Мастер.",
+    "quantity": 1,
+    "weight": 0,
+    "availability": 1,
+    "quality": "common",
+    "gearCategory": "mystic",
+    "worn": "",
+    "effect": "Фетиш, 3 Зарядов. Создание −10/15 У.",
+    "reminder": "",
+    "qualityEffects": {
+      "poor": "",
+      "good": "",
+      "best": ""
+    },
+    "isRig": false,
+    "rig": {
+      "comfort": "normal",
+      "backSlot": false,
+      "slots": [],
+      "magLocks": []
+    },
+    "itemSize": "",
+    "bonuses": [],
+    "linkedWeapon": "",
+    "bookSource": "DoomBC — Основная книга, VI. Мистика («Фетиши», стр. 435)"
+  },
+  "folder": "gx4qw4kEbnenugoI",
+  "_id": "2z75OW3WrAuJwJYy",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "fetish": {
+        "key": "anathemasBane",
+        "charges": 3
+      },
+      "mechanics": [
+        {
+          "id": "T4V78exiPgjKoPDp",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "CrfHaSlhKKi61D60",
+              "kind": "script",
+              "label": "Фетиш «Рок Анафемы»: применить (Заряд)",
+              "code": "return await useFetish(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 1
+            },
+            {
+              "id": "QTgVYYh6MUA2uMdx",
+              "kind": "attackProp",
+              "label": "Рок Анафемы: Felling (4) против Космодесантников",
+              "apScope": "attack",
+              "apKey": "felling",
+              "apRating": 4,
+              "apRating2": 0,
+              "when": {
+                "requireActivated": true
+              },
+              "apTargetAstartes": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_key": "!items!2z75OW3WrAuJwJYy"
+}

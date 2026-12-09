@@ -5,12 +5,12 @@
   "folder": "UgkBDS5lckPm4iaG",
   "system": {
     "description": "",
-    "notes": "Не смоделировано: тип «manipula» — активируется разово/по условию, не держится через system.sustained; testMod на этом предмете гейтился бы isItemActive так же, как sustained-техночудеса, и никогда не считался бы активным для этого типа (module/apps/effects.mjs). Императив/Компенсатор/Манипула/Славословие/Анима/Доктрина — во всей категории.",
+    "notes": "Автоматизировано: цена ⚙/⚡, Железо, тест активации (core-7 п.1–5). Эффект по тексту — не автоматизирован, решает ГМ (Разобрать, core-7 п.6).",
     "discipline": "motivotheurgy",
     "subtype": "Феррик",
     "miracleType": "manipula",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Ferric Lure Implants",
     "cost": 150,
     "rating": 1,
     "cognitionCost": 1,
@@ -37,7 +37,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Феррик», стр. 373)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Феррик», стр. 373)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "Onn60nmJaudW3NtF",
   "effects": [],
@@ -48,7 +54,8 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": []
     }
   },
   "_stats": {

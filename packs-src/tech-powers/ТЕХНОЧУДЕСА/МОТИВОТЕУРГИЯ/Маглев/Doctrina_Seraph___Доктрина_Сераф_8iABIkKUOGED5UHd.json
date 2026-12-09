@@ -5,14 +5,19 @@
   "folder": "fvfKnxsWuCnMitLa",
   "system": {
     "description": "",
-    "notes": "Не смоделировано: тип «doctrine» — активируется разово/по условию, не держится через system.sustained; testMod на этом предмете гейтился бы isItemActive так же, как sustained-техночудеса, и никогда не считался бы активным для этого типа (module/apps/effects.mjs). Императив/Компенсатор/Манипула/Славословие/Анима/Доктрина — во всей категории.",
+    "notes": "Автоматизировано: цена ⚙/⚡, Процесс, Железо, тест активации (core-7 п.1–5). Эффект по тексту — не автоматизирован, решает ГМ (Разобрать, core-7 п.6).",
     "discipline": "motivotheurgy",
     "subtype": "Маглев",
     "miracleType": "doctrine",
-    "extraTypes": [],
-    "iron": "",
+    "extraTypes": [
+      {
+        "type": "compensator",
+        "x": 1
+      }
+    ],
+    "iron": "Maglev Coils",
     "cost": 500,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 2,
     "energyCost": 1,
     "sustainCost": 1,
@@ -32,7 +37,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Маглев», стр. 374)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Маглев», стр. 374)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "8iABIkKUOGED5UHd",
   "effects": [],
@@ -43,7 +54,61 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "e3xrB9OfygHQaKA2",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "gKN3Z0YujCWYq0Vf",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "techUse",
+              "specKey": "",
+              "specialty": "",
+              "rank": "trained",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        },
+        {
+          "id": "dYzJYAt5SXEStllo",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "SuDvEeYIDvEL08eV",
+              "kind": "reqTech",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "rank": "knows",
+              "sourceUuid": "",
+              "sourceName": "Maglev Transcendence / Маглев Просветление",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/techpower.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

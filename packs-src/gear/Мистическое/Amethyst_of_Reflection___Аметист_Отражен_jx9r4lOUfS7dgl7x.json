@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Продвинутый аметистовый амулет К'Сала с многослойными вязями.",
-    "notes": "Не смоделировано: +15 на сопротивление психосилам/дарам/Одержимости — нет области testMod, охватывающей именно эти встречные тесты как класс.",
+    "notes": "Механизировано (сверка core, пачка 4): бонус к Сопротивлению психосилам по Качеству (+15 / Good +25 / Best +35), сам. Против демонических даров и Одержимости — решает ГМ: у этих тестов нет своей области.",
     "quantity": 1,
     "weight": 0,
     "availability": 3,
@@ -38,7 +38,73 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "amReflBase0Grp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "amReflBase00001",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "psychicPower",
+              "value": 15,
+              "modValueMode": "flat",
+              "modAuto": true,
+              "label": "Аметист Отражения: +15 против психосил",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "poor",
+                  "common"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "amReflGood00001",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "psychicPower",
+              "value": 25,
+              "modValueMode": "flat",
+              "modAuto": true,
+              "label": "Аметист Отражения (Good.Q): +25 против психосил",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "good"
+                ],
+                "negateQuality": false
+              }
+            },
+            {
+              "id": "amReflBest00001",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "psychicPower",
+              "value": 35,
+              "modValueMode": "flat",
+              "modAuto": true,
+              "label": "Аметист Отражения (Best.Q): +35 против психосил",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "best"
+                ],
+                "negateQuality": false
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

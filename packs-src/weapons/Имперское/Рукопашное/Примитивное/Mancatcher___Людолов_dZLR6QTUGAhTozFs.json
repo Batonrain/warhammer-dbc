@@ -9,7 +9,8 @@
     "weaponClass": "melee",
     "weaponType": "lowtech",
     "range": 7,
-    "balance": -1,
+    "rangeMin": 5,
+    "balance": 0,
     "grips": "2р",
     "profileLabel": "Копьё",
     "profiles": [
@@ -18,6 +19,7 @@
         "range": "2-4",
         "damage": "1d10-2",
         "damageType": "impact",
+        "damageSubtype": "crushing",
         "penetration": 0,
         "weaponProps": [
           {
@@ -39,7 +41,7 @@
     "rof_single": 0,
     "rof_semi": 0,
     "rof_full": 0,
-    "damage": "1d10",
+    "damage": "1d10-1",
     "damageType": "rending",
     "penetration": 0,
     "quality": "common",

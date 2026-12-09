@@ -3,10 +3,24 @@
 //  Псайкана и Силы навигатора. Функции принимают актора, а не лист.
 // ════════════════════════════════════════════════════════════════════════════
 
+import { psyDurationFor, psyTimedState, PSY_TIMED_FLAG } from "../../rules/psy-duration.mjs";
+import { isTouchPower, touchUsedThisRound, PSY_TOUCH_FLAG } from "../../rules/psy-touch.mjs";
+import { phenFxFor, phenFxHtml, noManifestBlocks } from "../../combat/psy-phen-fx.mjs";
+import { CHOIR_FLAG, choirBonus, choirBlocksManifest } from "../../rules/psychic-choir.mjs";
+import { SACRIFICE_FLAG, sacrificeEprBonus, sacrificeIgnoresPhenomena } from "../../rules/sacrifice.mjs";
+import { hitLocation as rollHitLocation, locationForHit } from "../../combat/attack-outcome.mjs";
+import { psyResistDataset } from "../../rules/psy-resist.mjs";
+import { hasUnnaturalCharacteristic } from "../../rules/unnatural-characteristic.mjs";
+import { isAstartes } from "../../rules/legacy-weapon.mjs";
+import { isDaemonActor } from "../../rules/predicates.mjs";
+import { applyCharDamage } from "../../combat/char-damage.mjs";
 import { CHARACTERISTICS } from "../../constants/characteristics.mjs";
 import { SKILLS_DEF } from "../../constants/skills.mjs";
 import { DAMAGE_TYPES } from "../../constants/items.mjs";
 import { hasRuleFlag } from "../../rules/flags.mjs";
+import { owlFeatherBonus, OWL_FEATHER_BONUS, churningStreamPhenomena } from "../../rules/runic-weave.mjs";
+import { isEnunciation } from "../../rules/enunciation.mjs";
+import { applyBloodScript, churningStreamNear, labyrinthButtonsHtml, blackTongueButtonsHtml } from "../../combat/runic-weaves.mjs";
 import { isPossessedByParasite } from "../../rules/parasite-trait.mjs";
 import { isMentalActionBlocked, itemHasName } from "../../rules/predicates.mjs";
 import { rageBlocksMental } from "../../rules/rage.mjs";
@@ -32,11 +46,10 @@ import { triggerAttackAnimation } from "../../integrations/autoanimations.mjs";
 import { ruleRollModsHtml, ruleRerollsHtml } from "../../rules/roll-mods.mjs";
 import { rollD100WithReroll } from "../../rules/test-kind-widget.mjs";
 import { syncItemEffectsDisabled } from "../../apps/effects.mjs";
-import { woundLossUpdates } from "../../rules/wounds.mjs";
 import { autoModsTotal, autoTestMods } from "../../rules/roll-mods.mjs";
 import { nailsForcePeril } from "../../rules/khorne-berserker.mjs";
 import { resolveTest } from "../../rules/resolve-test.mjs";
-import { getPsychicVessel } from "../../rules/psychic-vessel.mjs";
+import { getPsychicVessel, familiarPathBlock } from "../../rules/psychic-vessel.mjs";
 import { manifestEprFlags, safeModeEpr, CHILD_OF_THE_WARP_PUSH_BONUS, disciplineEprBonus } from "../../rules/psyker.mjs";
 import { techniqueFocusFor, TECHNIQUE_FOCUS_TEST_BONUS, TECHNIQUE_FOCUS_PHEN_MOD,
          psychicSpiteApplies, hasPsychicSpite, normalizeSpiteChoice, PSYCHIC_SPITE_BONUS,
@@ -93,6 +106,11 @@ export function resolvePsyCastAttr(actor, sys) {
   if (sys.discipline === "divination" && (key === "per" || !sys.testChar)) key = "psyniscience";
   if (key === "psyniscience") {
     return { key, val: actor.system.skills?.psyniscience?.total ?? -20, abbr: "Псинаука" };
+  }
+  // Техномантия: «Logic(I) вместо W» (06-07, стр. 223) — Навык, не голая I.
+  if (sys.discipline === "technomancy" && key === "int") {
+    const logic = actor.system.skills?.logic?.total;
+    return { key: "logic", val: logic ?? ((actor.system.characteristics?.int?.total ?? 0) - 20), abbr: "Логика" };
   }
   if (key === "cor") {
     // Психотест на Порчу (колдовство/демонология): бросок против значения Порчи.
@@ -203,12 +221,27 @@ export async function learnSigilliteRune(actor, item) {
  */
 export function pathAvailable(actor, path) {
   if (path?.flag && !hasRuleFlag(actor, path.flag)) return false;
+  // Телесная Конверсия: «Укрепленная плоть Астартес, эфемерные тела демонов…» — не способны.
+  if (path?.corpusConversion && (isAstartes(actor) || isDaemonActor(actor) || actor?.system?.possessed)) return false;
   if (path?.talent && ![...(actor?.items ?? [])].some(i =>
     (i?.type === "talent" || i?.type === "trait") && itemHasName(i, path.talent))) return false;
   return true;
 }
 
 export function showManifestDialog(actor, item, extraOpts = {}) {
+  // Энунциация (core-9) не манифестируется окном: её «произносят» без теста (combat/enunciation.mjs).
+  if (isEnunciation(item)) return import("../../combat/enunciation.mjs").then(m => m.speakEnunciation(item));
+  // Духовное Иссушение (Варп-Прорыв, книга стр. 292): час без манифестаций (combat/psy-phen-fx.mjs).
+  if (noManifestBlocks(actor)) {
+    ui.notifications.warn(`«${item.name}»: Духовное Иссушение — псайкер не может манифестировать психосилы в течение часа.`);
+    return;
+  }
+  // Психический Хор (книга стр. 291): Хорист, связанный с Хормейстером, не манифестирует.
+  const choirMaster = choirBlocksManifest(actor, [...(game.actors ?? [])]);
+  if (choirMaster) {
+    ui.notifications.warn(`«${item.name}»: ${actor.name} — Хорист в Хоре «${choirMaster.name}», манифестировать нельзя, пока связь не разорвана.`);
+    return;
+  }
   // Варп-Замок (rules/warp-lock.mjs): до начала следующего Хода персонаж не псайкер и манифестировать не может.
   if (warpLockBlocksManifest(actor)) {
     ui.notifications.warn(`«${item.name}»: Варп-Замок — до начала следующего Хода вы не псайкер и не можете манифестировать психосилы.`);
@@ -354,7 +387,7 @@ export function showManifestDialog(actor, item, extraOpts = {}) {
           <div class="pm-input pm-wide" style="border:none;background:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;">
             <label style="display:flex;gap:4px;align-items:center;"><input type="checkbox" id="psy-sub-incantation"/> Инкантация (+1 эPR, +20 Феномен, действие→полное)</label>
             <label style="display:flex;gap:4px;align-items:center;"><input type="checkbox" id="psy-sub-meditation"/> Медитация (+3 эPR, концентрация)</label>
-            <label style="display:flex;gap:4px;align-items:center;"><input type="checkbox" id="psy-sub-unholy"/> Нечестивые Символы (−20 Феномен)</label>
+            <label style="display:flex;gap:4px;align-items:center;"><input type="checkbox" id="psy-sub-unholy"/> Нечестивые Символы (−10 к психотесту)</label>
           </div>
         </div>`;
 
@@ -368,6 +401,7 @@ export function showManifestDialog(actor, item, extraOpts = {}) {
     pushBonusType: NATx.pushBonusType || "fixed",
     pushBonus:     NATx.pushBonus || 0,
     pushFormula:   NATx.pushFormula || "",
+    pushChoiceMax: NATx.pushChoiceMax || 0,
     pushPhenType:  NATx.pushPhenType || "flat",
     pushPhenValue: NATx.pushPhenValue || 0
   };
@@ -386,7 +420,7 @@ export function showManifestDialog(actor, item, extraOpts = {}) {
   // Именно autoMods, а НЕ collectTestMods: галочки правил у психотеста уже
   // есть свои (ruleRollModsHtml ниже) и приезжают отдельным числом из
   // диалога — общий сбор сложил бы их второй раз.
-  const fatigue = autoModsTotal(resolveTest({ actor, kind: "power", power: item, char: cast.key }).autoMods);
+  const fatigue = autoModsTotal(resolveTest({ actor, kind: "power", power: item, char: cast.key === "logic" ? "int" : cast.key }).autoMods);
   // Сдержанность (Безопасный) и Дитя Варпа (Усиленный) — Таланты, меняющие эПР;
   // тот же расчёт, что в executePsychotest (rules/psyker.mjs), иначе окно и
   // бросок разошлись бы в числе.
@@ -397,6 +431,8 @@ export function showManifestDialog(actor, item, extraOpts = {}) {
   const techFocus = techniqueFocusFor(actor, item);
   const targetActors = [...(game.user?.targets ?? [])].map(t => t.actor ?? null);
   const spiteOk = psychicSpiteApplies(actor, targetActors);
+  // Совиное Перо (руническая вязь, core-9): +15, если единственная цель несёт вязь с руной псайкера.
+  const owlMod = owlFeatherBonus(actor, targetActors, hasRuleFlag);
   const whisper = hasWarpWhisper(actor);
   const conduit = hasWarpConduit(actor);
   // Быстрое Плетение (пачка I1): отдельный пул 2 ОД — строка окна есть только у носителя Таланта.
@@ -411,11 +447,12 @@ export function showManifestDialog(actor, item, extraOpts = {}) {
     return { text: `Действие силы (${PSY_ACTIONS[plan.action] ?? PSY_ACTIONS.half}) в бою стоит ${plan.cost} ОД (есть ${Number(actor.system.actionPoints?.value) || 0}).`, cover };
   };
   const psyMeta = { charVal, charAbbr, powerMod, natData, pathData, dynBonus, variantMods, isEldar, fatigue,
-                    runeBase, techFocus, apPreview, ...eprTalents,
+                    runeBase, techFocus, owlMod, apPreview, ...eprTalents,
                     // Паразитический Проводник и подобные: +эPR силам своей дисциплины.
                     discEpr: disciplineEprBonus(actor, item).bonus };
   const talentRows = [
     psyMeta.discEpr ? `<div class="pm-note">${esc(disciplineEprBonus(actor, item).labels.join(", "))} к эPR этой силы (дисциплина) — учтено.</div>` : "",
+    owlMod ? `<div class="pm-note">Совиное Перо: цель несёт вашу личную руну — +${OWL_FEATHER_BONUS} к психотесту — учтено.</div>` : "",
     techFocus ? `<div class="pm-note">Фокус Техники: +${TECHNIQUE_FOCUS_TEST_BONUS} к психотесту этой силы, ${TECHNIQUE_FOCUS_PHEN_MOD} к её Феноменам — учтено.</div>`
       : (hasTechniqueFocus(actor) ? `<div class="pm-note" style="opacity:.75;">Фокус Техники: выбранная сила записана в поле «Специализация» Таланта; для «${esc(item.name)}» не выбрана.</div>` : ""),
     spiteOk ? `
@@ -491,8 +528,8 @@ export function showManifestDialog(actor, item, extraOpts = {}) {
   // сила лежит в контексте целиком — по ней область и находит нужную
   // (rules/resolve-test.mjs).
   const ruleCtx = {
-    kind: "power", power: item, char: cast.key,
-    skill: cast.key === "psyniscience" ? "psyniscience" : undefined,
+    kind: "power", power: item, char: cast.key === "logic" ? "int" : cast.key,
+    skill: cast.key === "psyniscience" || cast.key === "logic" ? cast.key : undefined,
     targetActor: [...(game.user?.targets ?? [])][0]?.actor ?? null
   };
   const ruleMods = ruleRollModsHtml(actor, ruleCtx);
@@ -536,11 +573,10 @@ export function showManifestDialog(actor, item, extraOpts = {}) {
         <div class="pm-row">
           <label>Манифест. PR</label>
           <select id="psy-pr" class="pm-input">${prOptions}</select>
-          ${isEldar ? `
+          ${(isEldar || natData.pushBonusType === "choice") ? `
           <label class="pm-push-lbl">Усиление</label>
-          <select id="psy-push-bonus" class="pm-input">
-            <option value="1">+1</option><option value="2">+2</option>
-            <option value="3">+3</option><option value="4">+4</option>
+          <select id="psy-push-bonus" class="pm-input" title="Бонус к эPR в Усиленном режиме — на выбор (книга, «Природа Дара»)">
+            ${Array.from({ length: natData.pushChoiceMax || 4 }, (_, i) => `<option value="${i + 1}">+${i + 1}</option>`).join("")}
           </select>` : ""}
         </div>
         ${prWarn}
@@ -756,7 +792,7 @@ export function wirePsyManifestPreview(html, m) {
     });
     const thr = attackThreshold({
       base: m.charVal + 5 * ePRTest,
-      mods: [mod, ruleMod, pathTest, m.powerMod, varMod, m.fatigue, m.techFocus ? TECHNIQUE_FOCUS_TEST_BONUS : 0],
+      mods: [mod, ruleMod, pathTest, m.powerMod, varMod, m.fatigue, m.techFocus ? TECHNIQUE_FOCUS_TEST_BONUS : 0, m.owlMod || 0],
       halvePenalty: halveRule
     });
 
@@ -795,6 +831,15 @@ export function wirePsyManifestPreview(html, m) {
   recalc();
 }
 
+/** +10 к Феноменам, пока поддерживается хотя бы одна психосила (книга стр. 289). */
+export const SUSTAIN_PHEN_MOD = 10;
+/** Поддерживает ли актор какую-то психосилу, кроме `item`. */
+export function actorSustainsOtherPower(actor, item) {
+  // Энунциации (core-9) «не влияют на tPR и феномены пользователя» — не в счёт.
+  return [...(actor?.items ?? [])].some(i => i?.type === "psychicPower" && i.system?.isSustained && !isEnunciation(i)
+    && i !== item && (i.id == null || i.id !== item?.id));
+}
+
 export async function executePsychotest(actor, item, opts) {
   const sys      = item.system;
   const psy      = actor.system.psyker || {};
@@ -818,10 +863,27 @@ export async function executePsychotest(actor, item, opts) {
     ui.notifications.warn(`⚠️ ${actor.name}: «${item.name}» — ${actionPlan.reason}`);
     return;
   }
+  // Одно Касание в Раунд (книга стр. 289, core-6 п.4, rules/psy-touch.mjs).
+  if (!opts.reroll && isTouchPower(sys) && game.combat?.started) {
+    if (touchUsedThisRound(actor.getFlag?.("warhammer-dbc", PSY_TOUCH_FLAG), game.combat)) {
+      ui.notifications.warn(`⚠️ ${actor.name}: в этом Раунде Касание уже было — второе нельзя.`);
+      return;
+    }
+    await actor.setFlag?.("warhammer-dbc", PSY_TOUCH_FLAG, { combatId: game.combat.id, round: game.combat.round });
+  }
   // Путь «Псайбер-Фамильяр» — если сейчас назначен носитель (rules/
   // psychic-vessel.mjs: Spirit Talk на время захвата, либо связанный
   // фамильяр), заметка называет его по имени вместо общей формулировки.
   const vessel   = PATH === PSY_PATHS.familiar ? getPsychicVessel(actor) : null;
+  // Путь «Псайбер-Фамильяр» (книга стр. 291, core-5 п.8): фамильяр не дальше W м, не для «сам».
+  if (PATH === PSY_PATHS.familiar && !opts.reroll) {
+    const vDoc = vessel?.uuid ? (globalThis.fromUuidSync?.(vessel.uuid) ?? null) : null;
+    const vActor = vDoc?.actor ?? vDoc;
+    const ta = actor.getActiveTokens?.(false)?.[0], tb = vActor?.getActiveTokens?.(false)?.[0];
+    const distM = ta && tb ? (measureTokens(ta, tb)?.edgeM ?? null) : null;
+    const why = familiarPathBlock({ range: sys.range, distM, wTotal: actor.system.characteristics?.wp?.total, hasVessel: !!vessel });
+    if (why) { ui.notifications.warn(`⚠️ Путь «Псайбер-Фамильяр»: ${why}.`); return; }
+  }
   // Одарённый Варпом (rules/warp-gifted.mjs): Характеристику теста назначает окно Черты (W или другая по решению ГМа).
   const cast     = resolvePsyCastAttr(actor, opts.castChar ? { ...sys, testChar: opts.castChar } : sys);
   const charVal  = cast.val;
@@ -841,8 +903,15 @@ export async function executePsychotest(actor, item, opts) {
   // только за Очко Бесчестия, метка живёт до начала следующего Хода. Нет Очка —
   // манифестации нет (spendCapabilityCost уже сказал об этом игроку).
   const prCeiling = manifestPrCeiling(actor, item, { combatId: isEncounterActive() ? game.combat.id : null });
+  // тPR 0 (всё ушло на поддержание): «не может манифестировать новые психосилы» (стр. 289) —
+  // кроме Психического Возрождения. Переброс уже манифестированной силы не останавливается.
+  // Энунциация (core-9) идёт не от Пси-Рейтинга: эPR фразы задан, тPR не нужен.
+  if (!opts.enunciation && !opts.warpGifted && !opts.reroll && Number(psy.rating) > 0 && prCeiling.max <= 0 && !prCeiling.canResurge) {
+    ui.notifications.warn(`⚠️ ${actor.name}: тPR = 0 — все PR уходят на поддержание, новые психосилы манифестировать нельзя.`);
+    return;
+  }
   let resurgenceLine = "";
-  if (!opts.warpGifted && prCeiling.canResurge && (opts.mPR || 0) > prCeiling.max) {
+  if (!opts.enunciation && !opts.warpGifted && prCeiling.canResurge && (opts.mPR || 0) > prCeiling.max) {
     const paid = opts.reroll || await spendCapabilityCost(actor, { pool: "infamy", amount: 1 }, "Психическое Возрождение");
     if (!paid) return;
     // Метка «до начала следующего Хода» гасится началом Хода В БОЮ; вне боя её
@@ -857,7 +926,7 @@ export async function executePsychotest(actor, item, opts) {
   let ePR = mPR;
   let pushBonus = 0;
   // Выпавшее в этой попытке (Психофокус, Проводник): кладётся во флаг карточки для переброса.
-  let rolledFocus = null, rolledConduit = null;
+  let rolledFocus = null, rolledConduit = null, rolledSacrificeDeg = null, rolledChoirBonus = null;
   let phenMod = 0;
   const eprTalents = manifestEprFlags(actor);
   if (opts.mode === "safe") {
@@ -890,6 +959,49 @@ export async function executePsychotest(actor, item, opts) {
   // нулевой по построению (subPathTotals фильтрует по `PATH.subPaths`).
   const subTotals = subPathTotals(opts.path, opts.sigilliteSubs);
   ePR     += PATH.ePR || 0;
+  // Путь «Жертва» (книга стр. 291, core-5 п.8): +1 эPR за нечётный Успех подготовки, потолок
+  // по Forbidden Lore (Warp); подготовка тратится одним кастом (переброс берёт ту же).
+  // Психический Хор (книга стр. 291, core-5 п.8): Хористы — выцеленные (T) псайкеры в радиусе
+  // W.b м; +1 бPR за каждого, не выше P.b + уровней Forbidden Lore (Warp). Каст без Хора
+  // разрывает прежнюю связь. Согласие Хористов и разрыв по дистанции/сознанию — за столом.
+  let choirLine = "";
+  if (opts.path === "choir") {
+    let bonus = 0, members = [];
+    if (opts.reroll) bonus = Number(opts.rolled?.choirBonus) || 0;
+    else {
+      const me = actor.getActiveTokens?.(false)?.[0] ?? null;
+      const wb = Number(actor.system.characteristics?.wp?.bonus) || 0;
+      members = [...(game.user?.targets ?? [])].map(t => t.actor).filter(a => a && a !== actor
+        && Number(a.system?.psyker?.rating) > 0
+        && (() => { const t = a.getActiveTokens?.(false)?.[0]; const d = me && t ? measureTokens(me, t)?.edgeM : null; return d == null || d <= wb; })());
+      bonus = choirBonus(actor, members.length);
+      await actor.setFlag?.("warhammer-dbc", CHOIR_FLAG, { members: members.map(a => a.uuid) });
+    }
+    ePR += bonus;
+    rolledChoirBonus = bonus;
+    choirLine = `<div class="roll-threshold" style="font-size:0.85em;">Психический Хор: +${bonus} бPR${members.length ? ` (Хористы: ${members.map(a => esc(a.name)).join(", ")})` : ""}; потолок — P.b + уровни Forbidden Lore (Warp). Хористы не манифестируют, пока связаны.</div>`;
+  } else if (!opts.reroll && actor.getFlag?.("warhammer-dbc", CHOIR_FLAG)) {
+    await actor.unsetFlag?.("warhammer-dbc", CHOIR_FLAG);
+  }
+  let sacrificeLine = "";
+  if (opts.path === "sacrifice") {
+    let prepDeg = opts.reroll ? Number(opts.rolled?.sacrificeDeg) || 0 : Number(actor.getFlag?.("warhammer-dbc", SACRIFICE_FLAG)?.deg) || 0;
+    if (!prepDeg && !opts.reroll) {
+      const prep = await foundry.applications.api.DialogV2.confirm({
+        window: { title: "Путь «Жертва»" }, rejectClose: false,
+        content: "<p>Жертва не подготовлена. Провести подготовку сейчас — тест Forbidden Lore (Warp)+0, 1d5 минут?</p><p>Ритуальное убийство (полное действие) и срок T.b Ходов жертвы сверяет стол.</p>"
+      });
+      if (!prep) return;
+      const { prepareSacrifice } = await import("../../combat/sacrifice.mjs");
+      prepDeg = await prepareSacrifice(actor);
+      if (!prepDeg) return;
+    }
+    const bonus = sacrificeEprBonus(actor, prepDeg);
+    ePR += bonus;
+    rolledSacrificeDeg = prepDeg;
+    if (!opts.reroll) await actor.unsetFlag?.("warhammer-dbc", SACRIFICE_FLAG);
+    sacrificeLine = `<div class="roll-threshold" style="font-size:0.85em;">Жертва: +${bonus} эPR (${prepDeg} Усп. подготовки, нечётных — ${Math.ceil(prepDeg / 2)}; потолок по Forbidden Lore (Warp)).</div>`;
+  }
   phenMod += PATH.phenMod || 0;
   ePR     += subTotals.ePR;
   phenMod += subTotals.phenMod;
@@ -925,7 +1037,9 @@ export async function executePsychotest(actor, item, opts) {
   const precisionKey = (hasPsychicPrecision(actor) && isPsychicShooting(sys)) ? String(opts.precision || "") : "";
   const precisionCut = precisionCost(precisionKey, ePR);
   let hitLoc = "Торс";
+  let hitLocChosen = false;   // Психическая Точность назвала место — кубик не читаем
   if (precisionCut) {
+    hitLocChosen = true;
     ePR -= precisionCut;
     hitLoc = HIT_LOCATIONS.find(l => l.label === opts.precisionLoc)?.label ?? "Торс";
     talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;">Психическая Точность: эPR −${precisionCut}, попадание — <b>${esc(hitLoc)}</b>${precisionKey === "fine" ? " (сочленение/глаза)" : ""}.</div>`);
@@ -942,6 +1056,11 @@ export async function executePsychotest(actor, item, opts) {
   }
   // Элитные архетипы: Пламя Сердца / Мощь Переполняет (эPR), Чародейский Посох (Порог).
   ePR = await eliteManifestEpr(actor, item, opts, ePR, talentLines);
+  // Энунциация (core-9): эPR жёстко задан фразой — Пути, Таланты и режим его не двигают.
+  if (opts.enunciation) {
+    ePR = opts.enunciation.epr;
+    talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;">Энунциация: без теста — <b>${opts.enunciation.deg}</b> Успех(ов), эPR <b>${ePR}</b>; Феноменов нет, действие не тратится, поддержание не стоит tPR.</div>`);
+  }
   const eprTest = ePR + (spiteChoice === "test" ? PSYCHIC_SPITE_BONUS : 0);
   const conduitRolls = [];
   if (opts.conduit && hasWarpConduit(actor)) {
@@ -969,7 +1088,16 @@ export async function executePsychotest(actor, item, opts) {
     phenMod += woundPhen;
     talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;color:#a33;">Рана в Реальности (аура): +${woundPhen} к броску Феномена.</div>`);
   }
+  // Книга стр. 289: «Пока псайкер поддерживает хотя бы одну психосилу, он получает +10 на все
+  // Феномены» (core-5 п.4). Сама манифестируемая сила не в счёт; «бесплатные» (Цикл, Рана в
+  // Реальности) — в счёт: поддержание есть, просто без цены в тPR.
+  if (actorSustainsOtherPower(actor, item)) {
+    phenMod += SUSTAIN_PHEN_MOD;
+    talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;">Феномены: поддержание +${SUSTAIN_PHEN_MOD} (поддерживается другая психосила).</div>`);
+  }
   if (resurgenceLine) talentLines.push(resurgenceLine);
+  if (sacrificeLine) talentLines.push(sacrificeLine);
+  if (choirLine) talentLines.push(choirLine);
   const pathLabel = PATH.label || "";
   // Динамический бонус Пути от характеристики (Телесная Конверсия: +T.b)
   const pathDynMod = PATH.dynamicTestMod
@@ -1074,16 +1202,19 @@ export async function executePsychotest(actor, item, opts) {
   // автоматических штрафов — несколько уровней Усталости, выключенная силовая
   // броня, Перевес инвентаря. Порог считался верно, врала подпись, и понять
   // по карточке, откуда взялось число, было нельзя.
-  const bodyMods = autoTestMods(actor, { kind: "power", power: item, char: cast.key });
+  const bodyMods = autoTestMods(actor, { kind: "power", power: item, char: cast.key === "logic" ? "int" : cast.key });
   const fatigue = bodyMods.total;
   // Складываем тем же счётчиком, что и атака: галочка «ополовинить штраф»
   // делит сумму, только если она в минус, и округляет в пользу игрока.
   // Фокус Техники — +10 на психотест выбранной силы (rules/psyker-talents.mjs);
   // эPR порога — с надбавкой Злобы «в психотесте» (eprTest), без Проводника.
   const tfMod = techFocus ? TECHNIQUE_FOCUS_TEST_BONUS : 0;
+  // Совиное Перо (руническая вязь, core-9): единственная цель несёт вязь с руной этого псайкера.
+  const owlMod = owlFeatherBonus(actor, spiteTargets, hasRuleFlag);
+  if (owlMod) talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;">Совиное Перо: цель несёт вашу личную руну — +${owlMod} к психотесту.</div>`);
   const threshold = attackThreshold({
     base: charVal + 5 * eprTest,
-    mods: [opts.modifier || 0, opts.ruleMod || 0, pathTestMod, powerMod, variantMod, fatigue, tfMod],
+    mods: [opts.modifier || 0, opts.ruleMod || 0, pathTestMod, powerMod, variantMod, fatigue, tfMod, owlMod],
     halvePenalty: !!opts.halveRulePenalty
   });
   // Списание действия (пачка I3): ОД/Реакция по плану, пул Быстрого Плетения (отдельный пул 2 ОД,
@@ -1097,6 +1228,10 @@ export async function executePsychotest(actor, item, opts) {
     talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;">⚜ Переброс психотеста (Ключевая Сила): ${esc(opts.rerollNote || "")}. Результат прежней карточки заменён этим; те же модификаторы, поддержание и Феномен пересчитаны. Разовые траты первой попытки (ОД, Рун, Очки Возрождения/Проводника) заново не платились.</div>`);
   }
   const { roll, rv, rerollNote: ruleRerollNote } = await rollD100WithReroll(opts.ruleReroll ?? null);
+  // Психострельба (книга стр. 289, core-5 п.2): Снаряд — как одиночный выстрел,
+  // Обстрел/Шторм — как очереди: место попадания по перевёрнутому кубику
+  // психотеста (attack-outcome.mjs::hitLocation). Психическая Точность перекрывает.
+  if (!hitLocChosen && isPsychicShooting(sys)) hitLoc = rollHitLocation({ rv, hit: true }).label;
   if (ruleRerollNote) talentLines.push(ruleRerollNote);
   let success = rv <= threshold;
   let deg  = Math.floor(Math.abs(rv - threshold) / 10) + 1;
@@ -1110,6 +1245,19 @@ export async function executePsychotest(actor, item, opts) {
   }
   // Варп-Танцор (Чернокнижник): второй бросок A, берётся худший.
   ({ success, deg } = await eliteManifestRoll(actor, item, opts, { success, deg, rv, threshold, charVal }, talentLines, allRolls));
+  // Энунциация (core-9): «не требует никакого теста» — Успехи заданы фразой.
+  if (opts.enunciation) { success = true; deg = Math.max(1, Number(opts.enunciation.deg) || 1); }
+
+  // Телесная Конверсия (книга стр. 291): только после успеха — +T.b Успехов и 1d10 урона в T.
+  // Дубль Феномена решается по самому броску — добавленные Успехи на него не влияют.
+  if (PATH.corpusConversion && success && pathAvailable(actor, PATH)) {
+    const tb = Number(actor.system.characteristics?.t?.bonus) || 0;
+    deg += tb;
+    const cr = await new Roll("1d10").evaluate();
+    allRolls.push(cr);
+    const dmg = await applyCharDamage(actor, "t", cr.total);
+    talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;color:#8b0000;">${rollIcon("blood","#ff6b6b")}Телесная Конверсия: +${tb} Успехов, ${cr.total} урона в T (${dmg.before} → ${dmg.after}).</div>`);
+  }
 
   // ── Будет ли Феномен — решается СРАЗУ после психотеста ────────────────────
   // Раньше определялось ниже, прямо перед броском Феномена. Вынесено сюда
@@ -1143,8 +1291,23 @@ export async function executePsychotest(actor, item, opts) {
   } else if (MODE.phenomena === "double") {
     phenomena = (success && isDouble) || rv === 99;
   }
+  // Бурлящий Поток (руническая вязь, core-9): в 4 м от носителя Феномен автоматический,
+  // а если он и так случился бы — +30 к его броску.
+  if (await churningStreamNear(actor)) {
+    const cs = churningStreamPhenomena(phenomena, true);
+    talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;color:#a33;">Бурлящий Поток (вязь в 4 м): ${phenomena ? `Феномен +${cs.phenMod}` : "Феномен вызван автоматически"}.</div>`);
+    phenomena = cs.phenomena;
+    phenMod += cs.phenMod;
+  }
   // Одарённый Варпом (rules/warp-gifted.mjs): «не вызывает Феноменов или Прорывов».
   if (opts.warpGifted) phenomena = false;
+  // Энунциация (core-9): Феноменов не вызывает.
+  if (opts.enunciation) phenomena = false;
+  // Жертва: Феномен/Прорыв не в Усиленном режиме игнорируется — тело жертвы рассыпается пеплом.
+  if (opts.path === "sacrifice" && phenomena && sacrificeIgnoresPhenomena(opts.mode)) {
+    phenomena = false;
+    talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;color:#5a4a30;">Жертва: Феномен проигнорирован — тело жертвы рассыпается пеплом.</div>`);
+  }
 
   // Исчисления: снять 1 эPR ради −2×I.b к броску Феномена. Спрашиваем только
   // когда Феномен действительно выпал, есть что снимать (эPR ≥ 2) и мод не нулевой.
@@ -1187,7 +1350,32 @@ export async function executePsychotest(actor, item, opts) {
   // МОМЕНТА КАСТА (книга), а не по текущему тPR персонажа на момент того
   // позднего теста. item-rules.mjs (modCharBonus:"pr") читает это поле вместо
   // currentRating, если оно не null.
+  // Срок без поддержания (core-6 п.1): успешная манифестация силы со сроком включает её
+  // записи Конструктора на этот срок (apps/effects.mjs::isItemActive); провал прежний срок не трогает.
+  // Цели каста (core-6 6c): записи «на цель» действуют на всех выделенных при
+  // успешной манифестации (Изменение (X)) — rules/psychic-sustain-target.mjs.
+  if (success) {
+    const uuids = [...(game.user?.targets ?? [])].map(t => t.actor?.uuid).filter(Boolean);
+    await item.setFlag?.("warhammer-dbc", "psyTargets", uuids);
+  }
+  {
+    const dur = success ? psyDurationFor(sys, ePR, { deg, cor: Number(actor.system?.corruptionBonus) || 0 }) : null;
+    if (dur) {
+      await item.setFlag?.("warhammer-dbc", PSY_TIMED_FLAG, psyTimedState(dur, { worldTime: game.time?.worldTime ?? 0, combat: game.combat?.started ? game.combat : null }));
+      await syncItemEffectsDisabled(item);
+      talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;">Эффект действует ${dur.amount} ${{ round: "Раунд(ов)", minute: "мин.", hour: "ч.", day: "дн." }[dur.unit] ?? dur.unit} без поддержания — снимется сам.</div>`);
+    }
+  }
+  // Медитация (Путь или подпуть Рун Сигиллитов): поддерживаемая сила развеется при Оглушении
+  // (книга стр. 289, combat/psychic-sustain.mjs::dropMeditationOnStun).
+  const viaMeditation = opts.path === "meditation" || (opts.sigilliteSubs ?? []).includes("meditation");
   await item.update({ "system.sustainedDegree": success ? deg : null, "system.sustainedEpr": success ? ePR : null });
+  if ((success && viaMeditation) !== !!item.getFlag?.("warhammer-dbc", "sustainMeditation"))
+    await item.update({ "flags.warhammer-dbc.sustainMeditation": success && viaMeditation });
+  // Личный Фокус: выход цели из дальности поддержание не снимает (core-5 п.7б).
+  const viaPersonal = opts.path === "personal";
+  if ((success && viaPersonal) !== !!item.getFlag?.("warhammer-dbc", "sustainPersonal"))
+    await item.update({ "flags.warhammer-dbc.sustainPersonal": success && viaPersonal });
   // Переброс провалился, а сила уже поддерживается прежним успехом: поддерживать нечего — снимается так же, как
   // галочкой «Подд.» (купленные свойства Силового Клинка, метка «бесплатная», цель — общим патчом).
   if (opts.reroll && !success && item.system?.isSustained) {
@@ -1214,10 +1402,6 @@ export async function executePsychotest(actor, item, opts) {
   // призванные клинки на лист, Лезвие — усиление на одно оружие, Точный Телекинез — руки.
   if (success) await runPsychicSummon(actor, item, { epr: ePR });
 
-  // Телесная Конверсия — цена в Ранах (платится при использовании Пути)
-  if (PATH.woundCost && !opts.reroll) {
-    Object.assign(actorUpdates, woundLossUpdates(actor.system, PATH.woundCost));
-  }
 
   // ── Цена в Рунах (wdbc-fsl9) ──────────────────────────────────────────────
   // Списывается ПОСЛЕ броска, потому что размер возврата зависит от исхода:
@@ -1341,7 +1525,10 @@ export async function executePsychotest(actor, item, opts) {
         allRolls.push(dmgRoll);
         if (h === 0) firstHitTotal = dmgRoll.total;
         // Экстремальный урон (стр. 166-170) — тот же расчёт, что у оружия.
-        const ext = await rollExtremeDamage(dmgRoll, { wp, damageType: atk.damageType, hitLocation: hitLoc, attacker: actor });
+        // Очередь (Обстрел/Шторм): первые два попадания — в место по кубику, остальные в Торс
+        // (attack-outcome.mjs::locationForHit, как у оружия); Точность — все в названное место.
+        const hLoc = hitLocChosen ? hitLoc : locationForHit(h, { label: hitLoc, hitsCount: hits });
+        const ext = await rollExtremeDamage(dmgRoll, { wp, damageType: atk.damageType, hitLocation: hLoc, attacker: actor });
         if (ext.exRoll) allRolls.push(ext.exRoll);
         const extStr = ext.hasExtreme ? `
               <div class="roll-extreme-block">
@@ -1354,7 +1541,7 @@ export async function executePsychotest(actor, item, opts) {
               <button class="wh-apply-dmg-btn" type="button"
                 data-damage="${dmgRoll.total}" data-penetration="${pen}"
                 data-damage-type="${atk.damageType}" data-damage-subtype="${atk.damageSubtype}"
-                data-hit-location="${esc(hitLoc)}"
+                data-hit-location="${esc(hLoc)}"
                 data-weapon-name="${item.name}" data-attacker="${actor.name}" data-attacker-uuid="${actor.uuid}"
                 data-psychic="1" data-psy-power-type="${esc(item.system?.powerType || "")}"
                 data-psy-indirect="${isIndirectPower(item.system) ? 1 : ""}"
@@ -1365,7 +1552,7 @@ export async function executePsychotest(actor, item, opts) {
                 data-lance="${wp.lance ? 1 : 0}"
                 data-sanctified="${wp.sanctified ? 1 : 0}"
                 data-has-extreme="${ext.hasExtreme ? 1 : 0}">
-                ${dmgRoll.total} → ${esc(hitLoc)}
+                ${dmgRoll.total} → ${esc(hLoc)}
               </button>
             </div>${extStr}`);
       }
@@ -1476,6 +1663,7 @@ export async function executePsychotest(actor, item, opts) {
           <div class="psy-phen-header">⚠️ Психический Феномен (бросок ${phenVal}${phenMod !== 0 ? `, мод ${phenMod >= 0 ? "+" : ""}${phenMod}` : ""})${favouredNote}</div>
           <div class="psy-phen-name">${phen.label}</div>
           <div class="psy-phen-text">${phen.text}</div>
+          ${phen.overflow ? "" : phenFxHtml(phenFxFor(phen.label, { daemonicNature: !!NAT.ignoresOwnPhenomena }), actor.uuid)}
         </div>`;
 
     // Прорыв (если Феномен переходит в Прорыв)
@@ -1488,6 +1676,7 @@ export async function executePsychotest(actor, item, opts) {
             <div class="psy-peril-header">💀 ВАРП-ПРОРЫВ! (бросок ${perilRoll.total})${perilRoll.note}</div>
             <div class="psy-peril-name">${peril.label}</div>
             <div class="psy-peril-text">${peril.text}</div>
+            ${phenFxHtml(phenFxFor(peril.label, { peril: true }), actor.uuid)}
           </div>`;
     }
     // «Усмирение Варпа» (Очко Бесчестия, Cor 20+) — переброс Феномена/Прорыва
@@ -1496,6 +1685,8 @@ export async function executePsychotest(actor, item, opts) {
     phenSection += calmWarpButtonsHtml(actor, { phenMod, peril: perilTriggered, powerUuid: item.uuid });
     // Варп-Замок (Талант Псайканы, пачка I2): игнорировать выпавший Феномен/Прорыв ценой 1d5 E в голову.
     phenSection += warpLockButtonsHtml(actor);
+    // Лабиринт Трещин (руническая вязь) и Чёрный Язык (Фетиш) — core-9.
+    phenSection += labyrinthButtonsHtml(actor, { peril: perilTriggered, ePR }) + blackTongueButtonsHtml(actor);
   } else if (opts.mode === "safe") {
     phenSection = `<div class="roll-threshold" style="font-size:0.85em;">Безопасный режим — Феномены не вызываются.</div>`;
   } else {
@@ -1515,6 +1706,7 @@ export async function executePsychotest(actor, item, opts) {
           <div class="psy-peril-header">💀 ВАРП-ПРОРЫВ! Гвозди Мясника (бросок ${perilRoll.total})${perilRoll.note}</div>
           <div class="psy-peril-name">${peril.label}</div>
           <div class="psy-peril-text">${peril.text}</div>
+          ${phenFxHtml(phenFxFor(peril.label, { peril: true }), actor.uuid)}
         </div>`;
     phenSection += warpLockButtonsHtml(actor);
   }
@@ -1522,6 +1714,11 @@ export async function executePsychotest(actor, item, opts) {
   const eliteExtra = await eliteExtraPeril(actor, opts, allRolls);
   if (eliteExtra) { phenSection += eliteExtra + warpLockButtonsHtml(actor); perilTriggered = true; forcedPeril = true; }
   talentLines.push(...await eliteManifestAfter(actor, item, opts, { success, deg, ePR, phenomena, perilTriggered }));
+  // Письмена Крови (руническая вязь на помещении, core-9): эPR R в голову и Кровотечение.
+  if (!opts.reroll) {
+    const blood = await applyBloodScript(actor, ePR);
+    if (blood) talentLines.push(blood);
+  }
 
   // ── Варп-Шок: не-Хаоситы получают Порчу при Феномене (1d5 при Прорыве) ──────
   let warpShockSection = "";
@@ -1529,7 +1726,9 @@ export async function executePsychotest(actor, item, opts) {
   // снимает ровно столько (combat/psyker-pools.mjs::returnWarpShock), а не пересчитывает заново — Порча других
   // источников и прежние ручные правки не трогаются.
   let warpShockApplied = 0;
-  if ((phenomena && !NAT.isChaos) || forcedPeril) {
+  // Хаосит — Демонический дар или еретик (alignment, как в rules/perfect-sorcerer.mjs).
+  const chaosPsyker = NAT.isChaos || actor.system?.alignment === "heretic";
+  if ((phenomena && !chaosPsyker) || forcedPeril) {
     let corrAmt = 1;
     if (perilTriggered) {
       const corrRoll = await new Roll("1d5").evaluate();
@@ -1545,12 +1744,15 @@ export async function executePsychotest(actor, item, opts) {
     warpShockSection = `<div class="psy-warpshock">🌀 Варп-Шок: <b>+${corrAmt} Порчи</b>${gaze ? ` (Взгляд в Бездну −${gaze})` : ""}${perilTriggered ? " (1d5 — за Прорыв)" : ""}. Не-Хаоситы в радиусе PR×5 м от Прорыва: тест W+0 или +1 Порчи.</div>`;
   } else if (phenomena && NAT.isChaos) {
     warpShockSection = `<div class="roll-threshold" style="font-size:0.82em;color:#5a4a30;">Демонический дар игнорирует негативные эффекты собственных Феноменов (но не Прорывов).</div>`;
+  } else if (phenomena) {
+    warpShockSection = `<div class="roll-threshold" style="font-size:0.82em;color:#5a4a30;">Варп-Шок: псайкер-Хаосит Порчи за свой Феномен не получает.</div>`;
   }
-
-  // Цена Конверсии в чат
-  let conversionLine = "";
-  if (PATH.woundCost) {
-    conversionLine = `<div class="roll-threshold" style="font-size:0.85em;color:#8b0000;">${rollIcon("blood","#ff6b6b")}Телесная Конверсия: −${PATH.woundCost} Раны.</div>`;
+  // Колдовство (книга стр. 293, core-5 п.9): «Псайкеры не-Хаоситы получают 1 Порчи … при каждой
+  // ее успешной манифестации». Складывается с Порчей Варп-Шока этой же карточки.
+  if (success && sys.discipline === "sorcery" && actor.system?.alignment !== "heretic" && !opts.reroll) {
+    const base = actorUpdates["system.corruption.value"] ?? (actor.system.corruption?.value || 0);
+    actorUpdates["system.corruption.value"] = Math.min(100, base + 1);
+    warpShockSection += `<div class="roll-threshold" style="font-size:0.85em;color:#a33;">Колдовство: не-Хаосит — <b>+1 Порчи</b> за успешную манифестацию.</div>`;
   }
 
   // ── Тест Сопротивления ЦЕЛИ (wdbc-5vf4) ────────────────────────────────────
@@ -1584,13 +1786,14 @@ export async function executePsychotest(actor, item, opts) {
            data-target-token-uuid="${esc(targetToken?.document?.uuid || "")}"
            data-item-uuid="${esc(item.uuid)}"
            data-psy-indirect="${isIndirectPower(item.system) ? 1 : ""}"
+           ${psyResistDataset({ deg, success, threshold, roll: rv, unnatural: hasUnnaturalCharacteristic(actor, cast.key) })}
            data-label="${esc(`Сопротивление: ${item.name}`)}">
            📨 Запросить тест Сопротивления у ${esc(targetActor.name)}
          </button>`
       : `<div class="roll-threshold" style="font-size:0.78em;opacity:0.8;">Наведите цель (T на токене сцены) до манифестации — тогда кнопка откроет тест сразу у неё.</div>`;
     resistSection = `
         <div class="psy-resist-section roll-threshold">
-          Цель делает тест Сопротивления: <b>${resistAbbr} ${resistModTxt}</b>
+          Цель делает встречный тест Сопротивления: <b>${resistAbbr} ${resistModTxt}</b> против ${deg} Успехов псайкера (Порог ${threshold})
           ${resistBtn}
         </div>`;
   }
@@ -1692,14 +1895,14 @@ export async function executePsychotest(actor, item, opts) {
     outcome: outcomeHtml(success, success
       ? `Манифестация удалась — ${deg} ${_degWord(deg)}`
       : `Психотест провален — ${deg} ${_degWord(deg)}`),
-    sections: [conversionLine, mentalRageSection, bluntedSection, resistSection, bladeShieldSection, damageSection, charDamageSection,
+    sections: [mentalRageSection, bluntedSection, resistSection, bladeShieldSection, damageSection, charDamageSection,
                attackPropsSection, signatureFreeHtml(actor, item, { success, rerollable: signatureRerollable, freeSpent: !!opts.signatureFreeSpent }), phenSection, warpShockSection,
                success ? psychicEchoButtonHtml(actor) : ""]
   }, { rolls: allRolls, flags: signatureRerollable
     // Параметры броска — чтобы кнопка «Переброс» с карточки повторила тест с теми же модификаторами.
     // JSON-круг выкидывает функции (onResult и т.п.): во флаге только данные.
     ? { "warhammer-dbc": { psyManifest: { actorUuid: actor.uuid, powerUuid: item.uuid, opts: JSON.parse(JSON.stringify(opts)),
-        rolled: { focusRoll: rolledFocus, pushBonus: pushBonus || null, conduit: rolledConduit },
+        rolled: { focusRoll: rolledFocus, pushBonus: pushBonus || null, conduit: rolledConduit, sacrificeDeg: rolledSacrificeDeg, choirBonus: rolledChoirBonus },
         warpShock: warpShockApplied } } }
     : null });
   // Бесплатное Очко Ключевых Сил этого переброса уже занято (вне боя Раунда нет — иначе новая карточка дала бы второе).
@@ -1825,6 +2028,21 @@ export async function activateNavigatorPower(actor, item) {
 }
 
 export function activatePsychicListeners(html, actor, { rollSkill, resolveSoulBurn } = {}) {
+  // ── Энунция (core-9): раздел вкладки МИСТИКА, вёрстка — роль UI ──────────
+  // Контракт шаблона: [data-action="enunciation-create"] — окно «Создать
+  // Энунциацию»; [data-action="enunciation-speak"][data-item-id] — «Произнести».
+  html.find('[data-action="enunciation-create"]').click(async ev => {
+    ev.preventDefault();
+    const { promptCreateEnunciation } = await import("../../combat/enunciation.mjs");
+    await promptCreateEnunciation(actor);
+  });
+  html.find('[data-action="enunciation-speak"]').click(async ev => {
+    ev.preventDefault();
+    const item = actor.items.get(ev.currentTarget.dataset.itemId);
+    if (!item) return;
+    const { speakEnunciation } = await import("../../combat/enunciation.mjs");
+    await speakEnunciation(item);
+  });
   // ── Силы навигатора (вкладка НАВ) ──────────────────────────────────────
   html.find(".nav-add-btn").click(async ev => {
     ev.preventDefault();
@@ -1943,8 +2161,20 @@ export function activatePsychicListeners(html, actor, { rollSkill, resolveSoulBu
       // (себе тоже можно), просто без cross-actor эффекта на посторонней цели.
       const targetActor = [...(game.user?.targets ?? [])][0]?.actor;
       upd["system.sustainedTargetUuid"] = targetActor?.uuid || "";
+      // Одноимённые силы на одной цели не складываются (книга стр. 289, core-5 п.7д) — предупредить.
+      if (targetActor?.uuid) {
+        const { sameNameSustainOnTarget } = await import("../../combat/psychic-sustain.mjs");
+        const all = [...(game.actors ?? [])].flatMap(a => [...(a.items ?? [])]);
+        if (sameNameSustainOnTarget(all, item, targetActor.uuid).length)
+          ui.notifications?.warn(`«${item.name}» уже поддерживается на «${targetActor.name}»: одноимённые психосилы на одной цели не складываются.`);
+      }
     }
     await item.update(upd); await syncItemEffectsDisabled(item);
+    // тPR ушёл ниже нуля этим поддержанием — по книге развеивается всё (core-5 п.7г).
+    if (turningOn) {
+      const { dropSustainOnOverstretch } = await import("../../combat/psychic-sustain.mjs");
+      await dropSustainOnOverstretch(actor);
+    }
   });
   // Ключевые Силы (пачка I1): звёздочка у силы — отметить/снять; список хранится на самом Таланте.
   html.find(".psy-signature-toggle").click(async ev => {

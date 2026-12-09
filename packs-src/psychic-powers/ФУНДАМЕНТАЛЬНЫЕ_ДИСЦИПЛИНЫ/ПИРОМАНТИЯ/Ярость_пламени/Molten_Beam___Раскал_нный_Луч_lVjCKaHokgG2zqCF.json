@@ -23,7 +23,7 @@
     "damage": "3d10+2*PR",
     "damageType": "energy",
     "damageSubtype": "flame",
-    "penetration": 0,
+    "penetration": "2*PR",
     "weaponProps": [
       {
         "key": "flame"

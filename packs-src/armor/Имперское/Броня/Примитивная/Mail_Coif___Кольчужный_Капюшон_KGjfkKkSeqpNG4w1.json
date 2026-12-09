@@ -21,7 +21,8 @@
     "properties": [
       "conductive",
       "open",
-      "primitive"
+      "primitive",
+      "soft"
     ],
     "strengthBonus": 0,
     "wpBonus": 0,

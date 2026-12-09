@@ -9,7 +9,7 @@
     "deliveryMethod": "liquid",
     "quantity": 1,
     "weight": 0,
-    "availability": 3,
+    "availability": 4,
     "quality": "common",
     "duration": "10",
     "effect": "Исцеляет все яды и болезни и на 10 Раундов даёт иммунитет к ядам и болезням.",
@@ -99,7 +99,8 @@
       "charDamageStat": "",
       "charDamageAmount": 0
     },
-    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Эликсиры» стр. 284)"
+    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Эликсиры» стр. 284)",
+    "durationUnit": "rounds"
   },
   "folder": "QwXR2r5BwSg9Txjm",
   "_id": "D53pipaJzITlMLdu",

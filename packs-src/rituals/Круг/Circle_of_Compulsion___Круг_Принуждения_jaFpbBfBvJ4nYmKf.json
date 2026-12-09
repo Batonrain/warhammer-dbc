@@ -22,6 +22,7 @@
     "testChar": "int",
     "testMod": -30,
     "failureType": "circle",
+    "failureKind": "none",
     "aversionPerFail": 5
   },
   "_id": "jaFpbBfBvJ4nYmKf",

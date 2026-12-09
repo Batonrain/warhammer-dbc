@@ -5,12 +5,12 @@
   "folder": "f9otPZYmgnLApc8A",
   "system": {
     "description": "",
-    "notes": "Не смоделировано: тип «anima» — активируется разово/по условию, не держится через system.sustained; testMod на этом предмете гейтился бы isItemActive так же, как sustained-техночудеса, и никогда не считался бы активным для этого типа (module/apps/effects.mjs). Императив/Компенсатор/Манипула/Славословие/Анима/Доктрина — во всей категории.",
+    "notes": "Автоматизировано: цена ⚙/⚡, Железо, тест активации (core-7 п.1–5). Эффект по тексту — не автоматизирован, решает ГМ (Разобрать, core-7 п.6).",
     "discipline": "animatheurgy",
     "subtype": "Моравек",
-    "miracleType": "anima",
+    "miracleType": "slavoslovie",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Repository of Moravec",
     "cost": 500,
     "rating": 1,
     "cognitionCost": 3,
@@ -32,7 +32,13 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Моравек», стр. 391)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Моравек», стр. 391)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false
   },
   "_id": "RejX32KoioQmNJYp",
   "effects": [],
@@ -43,7 +49,35 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "7ToUpBpKcn0htVdh",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "81DxYmFBsDFiFAqT",
+              "kind": "reqSkill",
+              "skillScope": "group",
+              "skillKey": "forbiddenLore",
+              "specKey": "warp",
+              "specialty": "Варп",
+              "rank": "veteran",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

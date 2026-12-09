@@ -8,6 +8,7 @@
 // (test/combat/attack-outcome.test.mjs), а _executeAttackRoll остаётся
 // оркестратором — он бросает кубы и собирает карточку из этих чисел.
 
+import { JOINT_AIM_LOCATIONS } from "../rules/joint-hits.mjs";
 import { HIT_LOCATIONS }                          from "../constants/combat.mjs";
 import { resolveCharFormula }                     from "../helpers/utils.mjs";
 import { applyDamageDiceMods }                    from "./weapon-properties.mjs";
@@ -41,11 +42,11 @@ import { testOutcome }                            from "../rules/roll-outcome.mj
  *   не от броска: "spray" | "fixed" | "forceFail" | "" (карточка печатает это игроку).
  */
 export function attackHitOutcome({ rv, threshold, isMelee = false, wp = {},
-                                   forceHit = false, forceFail = false, fixedSuccessDeg = null } = {}) {
+                                   forceHit = false, forceFail = false, fixedSuccessDeg = null, crit = null } = {}) {
   if (fixedSuccessDeg != null) return { success: true, deg: fixedSuccessDeg, auto: "fixed" };
   if (forceFail)               return { success: false, deg: 1, auto: "forceFail" };
   if (!isMelee && wp?.spray)   return { success: true, deg: 1, auto: "spray" };
-  return { ...testOutcome(rv, threshold, { autoSuccess: !!forceHit }), auto: "" };
+  return { ...testOutcome(rv, threshold, { autoSuccess: !!forceHit, crit }), auto: "" };
 }
 
 /** Подписи режимов стрельбы в карточке. */
@@ -56,10 +57,12 @@ const ROF_LABELS = {
   suppression: "Подавление"
 };
 
-/** Куда смотрит Избирательная атака (стр. 35). */
+/** Куда смотрит Избирательная атака (стр. 35). Сторону конечности и место
+ *  Сочленения выбирает атакующий (rules/joint-hits.mjs): «Рука»/«Нога» без
+ *  стороны — правая, как у брони (damage.mjs::LOCATION_TO_ARMOR). */
 const AIM_LOCATIONS = {
-  torso: "Торс", leg: "Нога", arm: "Рука",
-  head: "Голова", joint: "Сочленение / Шея", eye: "Глаз (Голова)"
+  torso: "Торс", leg: "Нога", arm: "Рука", legL: "Л. Нога", armL: "Л. Рука",
+  head: "Голова", eye: "Глаз (Голова)", ...JOINT_AIM_LOCATIONS
 };
 
 /**
@@ -105,7 +108,9 @@ export function hitCount({ hit, isMelee, rofMode, deg, wp, sys = {}, isSwift = f
   }
   // Шторм (X) — попадания и потолок RoF умножаются на X; Спаренное/Квад — +1 при успехе.
   if (wp.extraHits === "storm")                          count *= (wp.stormRating || 2);
-  else if (wp.extraHits === "twinLinked" && count > 0)   count += 1;
+  // Спаренное: +1 — только когда оба броска залпа успешны (wp.twinBothHit, combat/attack.mjs);
+  // пути без залпа (не задано) — как раньше.
+  else if (wp.extraHits === "twinLinked" && count > 0 && wp.twinBothHit !== false) count += 1;
   return { count, label };
 }
 

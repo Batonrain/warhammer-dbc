@@ -22,6 +22,7 @@
     "testChar": "wp",
     "testMod": -30,
     "failureType": "blessing",
+    "failureKind": "aversion",
     "aversionPerFail": 10
   },
   "_id": "jdibb3ZMuUIckd5r",

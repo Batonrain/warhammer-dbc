@@ -25,8 +25,14 @@ export class TechPowerData extends foundry.abstract.TypeDataModel {
       notes:         new HTMLField({ initial: "", label: "Заметки" }),
       discipline:    new StringField({ initial: "", label: "Дисциплина" }),
       subtype:       new StringField({ initial: "", label: "Подтип" }),
-      miracleType:   new StringField({ initial: "imperative", label: "Тип чуда" }),
+      // Пусто — у чуда нет моделируемого типа (в книге «Тип: –» или только
+      // Реагирование/Физическое/Стрельба…, core-7 п.1). Раньше умолчание было
+      // «imperative», и 59 чудес книги без типа показывали «Императив (X)».
+      miracleType:   new StringField({ initial: "", label: "Тип чуда" }),
       extraTypes:    new ArrayField(new ObjectField(), { label: "Дополнительные типы" }),
+      // X основного типа формулой («Императив (I.b×2)»): «I.b», «I.b*2».
+      // Пусто — X берётся числом из rating (rules/tech-miracle-data.mjs::techRating).
+      ratingFormula: new StringField({ initial: "", label: "X формулой" }),
       iron:          new StringField({ initial: "", label: "Железо" }),
       // Книжная цена в Опыте (wdbc-2b61) — фиксированная, не зависит от
       // Склонностей/Мировоззрения (мигрирована в module/migrations/tech-power-costs.mjs).
@@ -34,7 +40,22 @@ export class TechPowerData extends foundry.abstract.TypeDataModel {
       rating:        num(1, "Рейтинг"),
       cognitionCost: num(1, "Расход Когнитивности"),
       energyCost:    num(0, "Расход энергии"),
+      // Цена активации «X ⚙» (стр. 367–392: Вокс Всеведенье, Голографическая
+      // Маска…): X выбирает техножрец при активации, выбор кладётся в xValue.
+      costX:         new BooleanField({ initial: false, label: "Цена X ⚙ (выбор при активации)" }),
+      xValue:        num(0, "Выбранный X"),
+      // Процесс (стр. 368): чудо можно держать активным, платя цену в начале
+      // Хода. «Процесс: Да» — бесплатно (process без цены); «Нет» — false.
+      process:       new BooleanField({ initial: false, label: "Процесс" }),
       sustainCost:   num(0, "Стоимость поддержания"),
+      // Цена Процесса в ⚡ (7 чудес, «1 ⚙, 1 ⚡»): платится Катушкой, при
+      // нехватке — Усталостью, Компенсатор снижает (core-7 п.3).
+      sustainEnergy: num(0, "Поддержание в ⚡"),
+      // «X ⚙ (У)» у Процесса — цена Процесса равна выбранному X (xValue).
+      sustainCostX:  new BooleanField({ initial: false, label: "Цена Процесса = X" }),
+      // «(У)» — Уникальный Процесс: «можно держать в Процессах только по
+      // одному каждое» — второе одноимённое в Процесс не встаёт.
+      uniqueProcess: new BooleanField({ initial: false, label: "Уникальный Процесс" }),
       sustainAction: new StringField({ initial: "free", label: "Действие поддержания" }),
       testSkill:     new StringField({ initial: "techUse", label: "Навык проверки" }),
       testMod:       num(0, "Модификатор проверки"),

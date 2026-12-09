@@ -40,6 +40,12 @@ export class RitualData extends foundry.abstract.TypeDataModel {
       // failureType — движковый тип (RITUAL_TYPES): summon/dominion/binding/
       // exorcism/curse/circle/gate/blessing/other. Пустое — не заполнено.
       failureType:    new StringField({ initial: "", label: "Тип провала" }),
+      // failureKind — вид Цены Ошибки по книге (RITUAL_FAILURE_KINDS):
+      // aversion/phenomenon/peril/curse/none/custom. Отдельно от failureType
+      // (core-8 п.1.1, решение Сергея 28.11.2026): тип включает Модификаторы
+      // Призыва и токен демона, а таблица провала у 81 ритуала из 140 по
+      // книге другая. Пустое — «по типу», как было до поля (старые миры).
+      failureKind:    new StringField({ initial: "", label: "Цена Ошибки (вид)" }),
 
       // wdbc-1rno: несколько книжных Даров (Инфернальный Оруженосец, Рыцарь
       // Бога) дают персонажу ГОТОВЫЙ ритуал «простым Х-минутным ритуалом, не

@@ -28,6 +28,27 @@
 // isSustained, а источник "items" уже читает собственные предметы владельца.
 
 import { entryWhenOk } from "./mech-when.mjs";
+import { rulesFromTargetEntries } from "./item-rules.mjs";
+import { psyTimedActive } from "./psy-duration.mjs";
+import { tokenRelationship, tokenDocEdgeDistance } from "./token-distance.mjs";
+
+const tokenDocOf = a => a?.token ?? a?.getActiveTokens?.(false, true)?.[0] ?? null;
+
+/**
+ * Задет ли actor аурой силы (флаг aura — радиус от эPR каста, apps/mechanics.mjs::
+ * syncAuraFlag): та же арифметика, что у regions/auras.mjs — от края Базы, по
+ * диспозиции токенов; сам псайкер — по includesSelf (core-6 6b).
+ */
+function inPsyAura(caster, actor, aura) {
+  if (caster === actor || caster?.uuid === actor?.uuid) return !!aura.includesSelf;
+  const a = tokenDocOf(caster), b = tokenDocOf(actor);
+  if (!a || !b) return false;
+  const grid = a.parent?.grid ?? game.scenes?.viewed?.grid ?? { size: 100, distance: 1 };
+  if (tokenDocEdgeDistance(a, b, grid) > Number(aura.radius)) return false;
+  if (aura.affects === "all") return true;
+  const rel = tokenRelationship(a.disposition, b.disposition);
+  return aura.affects === "enemies" ? rel === "enemy" : rel === "ally";
+}
 
 const TARGET_PREFIX = "target:";
 
@@ -58,8 +79,21 @@ export function psychicSustainTargetRules(actor) {
   const rules = [];
   for (const caster of game.actors ?? []) {
     for (const item of caster?.items ?? []) {
-      if (item.type !== "psychicPower" || !item.system?.isSustained) continue;
-      if (item.system?.sustainedTargetUuid !== actor.uuid) continue;
+      if (item.type !== "psychicPower") continue;
+      // Поддерживается — или действует срок (core-6 6c, rules/psy-duration.mjs).
+      const ctx = { worldTime: game.time?.worldTime ?? 0, combat: game.combat ?? null };
+      if (!item.system?.isSustained && !psyTimedActive(item, ctx)) continue;
+      // Цели каста: поддержанная (sustainedTargetUuid) и все выделенные при манифестации
+      // (flags.psyTargets — Изменение (X), сила со сроком).
+      // У силы-ауры целями считаются все в её радиусе (core-6 6b).
+      const aura = item.flags?.["warhammer-dbc"]?.aura;
+      if (Number(aura?.radius) > 0) {
+        if (!inPsyAura(caster, actor, aura)) continue;
+      } else {
+        const targets = [item.system?.sustainedTargetUuid, ...(item.flags?.["warhammer-dbc"]?.psyTargets ?? [])];
+        if (!targets.includes(actor.uuid)) continue;
+      }
+      rules.push(...rulesFromTargetEntries(item, caster));
       for (const entry of targetCapabilityEntries(item)) {
         // Условие записи — по владельцу силы, как у любой записи предмета
         // (wdbc-4a92: раньше не проверялось, условная запись срабатывала всегда).

@@ -22,6 +22,7 @@
     "testChar": "inf",
     "testMod": 30,
     "failureType": "binding",
+    "failureKind": "none",
     "aversionPerFail": 5
   },
   "_id": "WbaC6VSctwipskBn",

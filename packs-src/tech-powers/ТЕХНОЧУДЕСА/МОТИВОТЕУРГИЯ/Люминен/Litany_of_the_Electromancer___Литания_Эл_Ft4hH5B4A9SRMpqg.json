@@ -5,12 +5,21 @@
   "folder": "8Myy7biwI0W0j67k",
   "system": {
     "description": "",
-    "notes": "Не смоделировано: тип «compensator» — активируется разово/по условию, не держится через system.sustained; testMod на этом предмете гейтился бы isItemActive так же, как sustained-техночудеса, и никогда не считался бы активным для этого типа (module/apps/effects.mjs). Императив/Компенсатор/Манипула/Славословие/Анима/Доктрина — во всей категории.",
+    "notes": "Автоматизировано: цена ⚙/⚡, Процесс, Железо, тест активации, урон и свойства атаки (core-7 п.1–5). Эффект по тексту — не автоматизирован, решает ГМ (Разобрать, core-7 п.6).",
     "discipline": "motivotheurgy",
     "subtype": "Люминен",
     "miracleType": "compensator",
-    "extraTypes": [],
-    "iron": "",
+    "extraTypes": [
+      {
+        "type": "manipula",
+        "x": 1
+      },
+      {
+        "type": "slavoslovie",
+        "x": 1
+      }
+    ],
+    "iron": "Luminen Capacitors",
     "cost": 500,
     "rating": 1,
     "cognitionCost": 3,
@@ -34,7 +43,25 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Люминен», стр. 372)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Люминен», стр. 372)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": true,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": true,
+    "weaponProps": [
+      {
+        "key": "extreme",
+        "rating": 7,
+        "rating2": ""
+      },
+      {
+        "key": "shocking",
+        "rating": "",
+        "rating2": ""
+      }
+    ]
   },
   "_id": "Ft4hH5B4A9SRMpqg",
   "effects": [],
@@ -45,7 +72,35 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "laDyLJkChe5kbApm",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "99I3cxWt5X1fpUFt",
+              "kind": "reqSkill",
+              "skillScope": "group",
+              "skillKey": "forbiddenLore",
+              "specKey": "mechanicum",
+              "specialty": "Механикум",
+              "rank": "veteran",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     },
     "autoanimations": {
       "id": "cfb163d8-15d0-4875-a530-931461049eb0",

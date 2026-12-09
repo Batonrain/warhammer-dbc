@@ -10,7 +10,12 @@
     "discipline": "farseer",
     "subtype": "Власть Над Временем",
     "powerType": "infusion",
-    "extraTypes": [],
+    "extraTypes": [
+      {
+        "type": "touch",
+        "x": 0
+      }
+    ],
     "shootSubtype": "",
     "prRequired": 1,
     "requirement": "PR 1",

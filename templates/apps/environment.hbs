@@ -71,7 +71,11 @@
         {{#if env.temp.active}}
           <div class="wh-env-fx-zone">{{env.temp.label}}</div>
           <div class="wh-env-fx-mech">Тест <b>Стойкости {{env.temp.testSigned}}</b> · {{env.temp.freq}}</div>
-          <div class="wh-env-fx-note">При провале — 1 Усталость (жара) или урон/Усталость (холод); при потере сознания — 1d5 урона. Тёплая одежда/броня могут поднять ощущаемый уровень.</div>
+          <div class="wh-env-fx-note">При провале — 1 Усталость (не снимается, пока персонаж в жаре); при потере сознания — 1d5 урона в T. Тёплая одежда/броня могут поднять ощущаемый уровень.</div>
+        {{else if (eq env.temp.kind "cold")}}
+          <div class="wh-env-fx-zone">Холод</div>
+          <div class="wh-env-fx-mech">Тест <b>Стойкости</b> — модификатор и частоту назначает ГМ</div>
+          <div class="wh-env-fx-note">При провале — 1 Усталость и Провалы урона в T; не снимаются, пока персонаж не отогреется. Голод — −20 к тестам против Холода.</div>
         {{else}}
           <div class="wh-env-fx-zone ok">Комфортная зона — тесты не нужны.</div>
         {{/if}}

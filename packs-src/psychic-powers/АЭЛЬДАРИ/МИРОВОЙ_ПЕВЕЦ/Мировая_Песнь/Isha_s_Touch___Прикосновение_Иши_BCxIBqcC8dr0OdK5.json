@@ -10,7 +10,12 @@
     "discipline": "worldSinger",
     "subtype": "Мировая Песнь",
     "powerType": "change",
-    "extraTypes": [],
+    "extraTypes": [
+      {
+        "type": "touch",
+        "x": 0
+      }
+    ],
     "shootSubtype": "",
     "prRequired": 8,
     "testChar": "wp",

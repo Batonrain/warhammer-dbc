@@ -116,11 +116,11 @@ describe("каждое объявление записывает свою дис
     expect(allowanceOf(a)).toMatchObject({ total: 4, entries: [{ kind: "disengage", meters: 4 }] });
   });
 
-  it("Вольт — SPD×1 (с Пружинящей Стойкой +4)", async () => {
+  it("Вольт — SPD×1 (Пружинящая Стойка: её −2 уже в halfMove, прибавки нет)", async () => {
     const a = fighter(); await declareVault(a);
     expect(allowanceOf(a)).toMatchObject({ total: 4, entries: [{ kind: "vault", meters: 4 }] });
     const b = fighter({ system: { meleeStance: "springing" } }); await declareVault(b);
-    expect(allowanceOf(b).total).toBe(8);
+    expect(allowanceOf(b).total).toBe(4);
   });
 
   it("Перебежка — SPD×2", async () => {

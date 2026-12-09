@@ -10,7 +10,12 @@
     "discipline": "revenant",
     "subtype": "Воля Феникса",
     "powerType": "other",
-    "extraTypes": [],
+    "extraTypes": [
+      {
+        "type": "touch",
+        "x": 0
+      }
+    ],
     "shootSubtype": "",
     "prRequired": 6,
     "requirement": "PR 6, Gift Of Life",

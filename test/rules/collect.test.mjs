@@ -159,13 +159,17 @@ describe("источники по умолчанию", () => {
                 "daemonInevitability",
                 // darkApostle (Тёмный Апостол, Sahara 1-54b9) — Литания Слаанеш: +30 на Командование Апостола.
                 "darkApostle", "devourerOfKnowledge", "dreadnought",
+                // drugActive (сверка core, пачка 4) — «+X на тесты» действующего препарата.
+                "drugActive",
                 // drugWithdrawal (wdbc-gyqf2, 25.10.2026) — штраф зависимого наркотика, пока доза просрочена.
                 "drugWithdrawal",
                 // eliteMech2 (21.11.2026) — пачка элитных архетипов mech2 (rules/mech2-sources.mjs).
                 "eliteMech2",
                 // gladiatorArena (Гладиатор, 21.11.2026) — Бестиарий: второй бонус Момента против естественного оружия.
                 "gladiatorArena",
-                "hatred", "homeworld", "items",
+                "hatred", "homeworld",
+                // imperative (core-7 п.6) — Защитник/Завоеватель: ±30 к тестам BS/WS от носителя Императива.
+                "imperative", "items",
                 // khorneBerserker (Берсерк Кхорна, Sahara 1-54b9) — Гвозди Мясника вне Ярости и Закалённое в Крови.
                 "khorneBerserker",
                 "leadershipTalents", "legacyBloodPsychic", "legacyDistractingCharSwap", "legacyExcess", "legacyGuardian",
@@ -174,7 +178,9 @@ describe("источники по умолчанию", () => {
                 // monodevotant (Монозависимый, 20.11.2026) — ломка без субстанции, правило от времени мира.
                 "monodevotant",
                 "noiseMarine", "nullZones",
-                "occultistTalents", "opposedTarget", "paths", "patron",
+                "occultistTalents", "opposedTarget",
+                // ordnanceRecoil (сверка core, пачка 2) — Артиллерия: −30 к прочим атакам до начала своего Хода.
+                "ordnanceRecoil", "paths", "patron",
                 // possessionWeaponGifts (Разобрать m9zer, 20.11.2026) — Дары-усилители на слитом оружии.
                 "possessionWeaponGifts", "prophetOfGallerpox",
                 // requisitionTalents (Sahara peer-ancient-warrior-…, 25.10.2026) — галочки и +20 теста «Достать снаряжение».

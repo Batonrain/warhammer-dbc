@@ -15,7 +15,7 @@ function makeActor({ items = [] } = {}) {
     id: "a1", name: "Техномагос",
     items,
     system: {
-      cognition: { value: 10, max: 10 },
+      noosphereConnected: true, cognition: { value: 10, max: 10 },
       energy: { value: 10, max: 10 },
       characteristics: { t: { total: 50 }, int: { total: 40, bonus: 4 } },
       skills: { techUse: { total: 40 } },

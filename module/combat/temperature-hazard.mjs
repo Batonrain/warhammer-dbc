@@ -1,12 +1,12 @@
 // module/combat/temperature-hazard.mjs
 // ════════════════════════════════════════════════════════════════════════
-//  Тест на Жару/Холод (wdbc-1rno) — Foundry-обвязка поверх module/rules/
+//  Тест на Жару (wdbc-1rno) — Foundry-обвязка поверх module/rules/
 //  temperature-hazard.mjs. Тот же приём, что Лучевая болезнь (combat/
 //  radiation.mjs): кнопка жмётся вручную, worldTime-кулдаун гейтит повтор,
 //  провал даёт +1 Усталости (та же цена, что «Удушье», combat/condition-
-//  ticks.mjs, — книга не задаёт для жары/холода своего отдельного
-//  наказания на этой странице, «доп. урон» описан только у более тяжёлых
-//  осложнений соседних правил).
+//  ticks.mjs). Холод автоматически не катается: книга отдаёт его
+//  модификатор и период ГМу (решение Сергея 27.11.2026 — таблицу холода,
+//  придуманную прежде, сняли).
 //
 //  Breeze/Бриз (Общие Мутации, wdbc-1rno): «не получает штрафов за
 //  экстремальную жару или холод» — держателю тест не нужен вовсе, кнопка
@@ -61,6 +61,9 @@ export async function rollTempHazardTest(actor) {
 
   const env = readEnvForScene(currentScene());
   const effect = tempEffect(env.temp);
+  // Холод (книга, стр. 483): модификатор и период — «по усмотрению ГМа»,
+  // своей таблицы у системы нет (решение Сергея 27.11.2026).
+  if (effect.kind === "cold") return ui.notifications?.info("Холод: тест T, его модификатор и частоту назначает ГМ (книга, «Холод») — автоматического теста нет.");
   if (!effect.active) return ui.notifications?.info("Температура в комфортной зоне — тест не нужен.");
 
   const interval = tempHazardIntervalSeconds(effect.freq);
@@ -72,10 +75,9 @@ export async function rollTempHazardTest(actor) {
   }
 
   // Общий сбор модификаторов (как Лучевая болезнь/Страх): Усталость и Черты —
-  // Сопротивление (Cold/Heat) +10, Закалённый Кокон +10 — раньше тест шёл
+  // Сопротивление (Heat) +10, Закалённый Кокон +10 — раньше тест шёл
   // голым T+штраф и ничего из этого не видел (3-b530, 3-edc4 п.7).
-  const isCold = effect.kind === "cold";
-  const ruleMods = collectTestMods(actor, { kind: "skill", char: "t", ...(isCold ? { coldTest: true } : { heatTest: true }) });
+  const ruleMods = collectTestMods(actor, { kind: "skill", char: "t", heatTest: true });
   const t = Number(actor.system?.characteristics?.t?.total) || 0;
   const threshold = t + (Number(effect.test) || 0) + ruleMods.total;
   // Закалённый Кокон: «вместо переброса этих тестов от Мукраноида — Преимущество»
@@ -91,8 +93,8 @@ export async function rollTempHazardTest(actor) {
 
   const sign = effect.test >= 0 ? `+${effect.test}` : `${effect.test}`;
   await postTestCard(actor, {
-    icon: rollIcon(isCold ? "shield" : "burst", effect.tone || "#ff8a5a"),
-    title: `${isCold ? "Холод" : "Жара"} — ${esc(actor.name)}`,
+    icon: rollIcon("burst", effect.tone || "#ff8a5a"),
+    title: `Жара — ${esc(actor.name)}`,
     threshold: rollStatLine({ label: "T", base: t, parts: [sign, esc(effect.label), ...ruleMods.parts.map(esc)], threshold, rv: roll.total }),
     outcome: (advantage ? `<div class="roll-threshold">Закалённый Кокон: Преимущество — броски ${rolls.map(r => r.total).join(" и ")}, берётся лучший.</div>` : "")
       + (success

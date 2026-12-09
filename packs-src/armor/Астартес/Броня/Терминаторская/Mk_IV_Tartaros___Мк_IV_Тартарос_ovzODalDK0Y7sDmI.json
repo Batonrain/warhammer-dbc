@@ -21,11 +21,14 @@
     "availability": 5,
     "weight": 800,
     "properties": [
-      "gorget"
+      "gorget",
+      "hard",
+      "heavy",
+      "sealed"
     ],
     "strengthBonus": 30,
     "wpBonus": 0,
-    "special": "Сверхброня. Второй профиль AP: 3/5/4/4. +10 аблативных Ран. Штраф −15 к Ловкости. Самая подвижная. Неперегружаемый щит-дефлектор 1–35.",
+    "special": "Сверхброня. Второй профиль AP: 3/5/4/4. +10 аблативных Ран. Штраф −15 к Ловкости. Самая подвижная. Неперегружаемый щит-дефлектор 1–35. Встроены модификации Thermal, Foam Sealant, Thrusters и Cooler, когитатор Good.Q.",
     "isRig": true,
     "rig": {
       "comfort": "normal",
@@ -118,7 +121,14 @@
     "propRatings": {
       "gorget": 6
     },
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Силовая броня», стр. 235)"
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Силовая броня», стр. 235)",
+    "apSecond": {
+      "head": 3,
+      "body": 5,
+      "arms": 4,
+      "legs": 4,
+      "kind": "super"
+    }
   },
   "_id": "ovzODalDK0Y7sDmI",
   "img": "systems/warhammer-dbc/assets/item-icons/armor.svg",
@@ -226,6 +236,20 @@
           ]
         },
         {
+          "id": "PwrArmCoolerGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "PwrArmCoolerEnt1",
+              "kind": "burningGrace",
+              "when": {
+                "negate": false,
+                "conditions": []
+              }
+            }
+          ]
+        },
+        {
           "id": "rgovzODalDK0Y7sDmI",
           "operator": "AND",
           "entries": [
@@ -328,7 +352,14 @@
             }
           ]
         }
-      ]
+      ],
+      "integratedShield": {
+        "shieldType": "deflector",
+        "ratingMax": 35,
+        "overload": 0,
+        "nature": "technological"
+      },
+      "builtinFoamSealant": true
     }
   },
   "_stats": {

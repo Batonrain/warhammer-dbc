@@ -18,6 +18,7 @@
 import { spendActionPoints } from "./action-economy.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
+import { unnaturalSuccessBonus } from "../rules/unnatural-characteristic.mjs";
 import { addFatigue } from "../sheets/tabs/conditions.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
@@ -70,7 +71,8 @@ export async function useTearOpen(actor, { targetAP = 0, targetLabel = "цель
   const { success, deg } = testOutcome(rv, threshold);
   if (!success && deg >= 2) await addFatigue(actor, 1);
 
-  const boostedSbTb = sbtb + (success ? deg : 0);
+  // Сверхъестественная Сила: +1 Успех за 2 рейтинга (стр. 26).
+  const boostedSbTb = sbtb + (success ? deg + unnaturalSuccessBonus(actor, "s", success) : 0);
   const torn = boostedSbTb > targetAP;
   const dice = await roll.render();
 

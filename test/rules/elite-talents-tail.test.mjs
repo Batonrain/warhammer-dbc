@@ -139,6 +139,14 @@ describe("Ординатор: оружие техники", () => {
     expect(ordinatorGunRefusal(ord(), vehGun("turret"))).toBe("");
     expect(ordinatorGunRefusal(actor(), vehGun("hull", main))).toBe("");
   });
+  // 587-3 (решение Сергея 27.11.2026): «Размером 3 и меньше» — Размер машины, с которой снято орудие.
+  it("орудие с машины Размера 4+ — нельзя, до 3 и неизвестный — можно", () => {
+    const sized = size => { const w = vehGun("turret"); w.system.vehicleMount.sourceSize = size; return w; };
+    expect(ordinatorGunRefusal(ord(), sized(5))).toMatch(/Размера 5/);
+    expect(ordinatorGunRefusal(ord(), sized(3))).toBe("");
+    expect(ordinatorGunRefusal(ord(), sized(null))).toBe("");
+    expect(ordinatorGunRefusal(actor(), sized(5))).toBe("");
+  });
   it("стрельба на ходу со штрафом — только оружие техники у Ординатора", () => {
     expect(ordinatorVehicleGun(ord(), vehGun("turret"))).toBe(true);
     expect(ordinatorVehicleGun(ord(), { type: "weapon", system: {} })).toBe(false);

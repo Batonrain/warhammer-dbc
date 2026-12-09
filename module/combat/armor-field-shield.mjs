@@ -14,6 +14,13 @@
 //  id брони), а не список на акторе — снять предмет значит снять метку,
 //  рассинхрону взяться неоткуда (тот же приём, что rules/temp-grant.mjs).
 //
+//  Тем же сроком жизни живёт встроенный щит Терминаторской брони (стр. 235,
+//  сверка Основной книги, пачка 3): Катафракт — «не перегружающийся
+//  щит-купол 1-50», Индоминус, Тартарос и Эгида — «не перегружающийся
+//  щит-дефлектор 1-35». Профиль — флаг брони integratedShield
+//  { shieldType, ratingMax, overload, nature }; выключенная силовая броня
+//  («все её системы выключаются», стр. 233) щита не даёт.
+//
 //  Перегрузка: книжное «при перегрузке режим недоступен минуту» — щит уходит
 //  в «перегружен» обычным конвейером и НЕ пересоздаётся, пока режим включён:
 //  игрок видит перегруженный щит в инвентаре и поднимает его штатной кнопкой
@@ -24,16 +31,40 @@ import { fieldModeEffects, fieldSuitFor } from "../constants/drukhari-armor-fiel
 
 const NS = "warhammer-dbc";
 export const ARMOR_FIELD_SHIELD_FLAG = "armorFieldShield";
+export const INTEGRATED_SHIELD_FLAG = "integratedShield";
+
+const TYPE_LABEL = { dome: "щит-купол", deflector: "щит-дефлектор", penetrating: "сквозной щит" };
+
+/** Встроенный щит самой брони (Терминаторская): профиль или null. */
+function integratedShieldOf(item) {
+  const cfg = item?.getFlag?.(NS, INTEGRATED_SHIELD_FLAG) ?? item?.flags?.[NS]?.[INTEGRATED_SHIELD_FLAG];
+  if (!cfg || !(Number(cfg.ratingMax) > 0)) return null;
+  if (item.system?.armorType === "power" && item.system?.active === false) return null;
+  return cfg;
+}
 
 /**
  * Какие щиты полей должны висеть на акторе: по одному на надетую броню с
  * включённым Защитным полем. Чистая функция.
- * @returns {Array<{armorId: string, name: string, ratingMax: number, overload: number}>}
+ * @returns {Array<{armorId: string, name: string, ratingMax: number, overload: number, shieldType?: string, nature?: string}>}
  */
 export function desiredArmorFieldShields(actor) {
   const out = [];
   for (const item of actor?.items ?? []) {
     if (item?.type !== "armor" || !item.system?.equipped) continue;
+    const own = integratedShieldOf(item);
+    if (own) {
+      const type = own.shieldType || "dome";
+      out.push({
+        armorId: item.id,
+        name: `Встроенный ${TYPE_LABEL[type] ?? "щит"} (${item.name})`,
+        ratingMax: Number(own.ratingMax) || 0,
+        overload: Number(own.overload) || 0,
+        shieldType: type,
+        nature: own.nature || "technological"
+      });
+      continue;
+    }
     const sh = fieldModeEffects(item).shield;
     if (!sh) continue;
     const suit = fieldSuitFor(item);
@@ -79,7 +110,7 @@ export async function syncArmorFieldShields(actor) {
     type: "forcefield",
     img: "systems/warhammer-dbc/assets/item-icons/forcefield.svg",
     system: {
-      shieldNature: "technological", shieldType: "dome",
+      shieldNature: w.nature || "technological", shieldType: w.shieldType || "dome",
       ratingMin: 1, ratingMax: w.ratingMax, overloadThreshold: w.overload,
       currentRating: w.ratingMax, isSpecialRating: false,
       equipped: true, status: "active", quality: "common", availability: 0, weight: 0

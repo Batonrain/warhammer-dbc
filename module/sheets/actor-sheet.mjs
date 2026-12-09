@@ -1809,6 +1809,54 @@ export class WarhammerCharacterSheet
       return this.actor.createEmbeddedDocuments("Item", [applyCannonFodderPick(src.toObject(), pick)]);
     }
 
+    // Изучение психосил (книга стр. 293, core-5 п.9): бPR, Фокус, Колдовство/Тауматургия/
+    // Демонология, Высшее Колдовство и божественные дисциплины — rules/psy-learn.mjs.
+    // ГМ с зажатым Shift кладёт силу без проверок (стартовые силы, NPC); перенос
+    // внутри своего листа — не изучение.
+    if (src?.type === "psychicPower" && this.actor.type === "character" && src.parent !== this.actor
+        && !(game.user?.isGM && event?.shiftKey)) {
+      const { psyLearnVerdict } = await import("../rules/psy-learn.mjs");
+      const { PSY_DISCIPLINES } = await import("../constants/disciplines.mjs");
+      const discLabel = PSY_DISCIPLINES[src.system?.discipline]?.label || src.system?.discipline || "";
+      const v = psyLearnVerdict(this.actor, src);
+      if (v.block) {
+        ui.notifications?.warn(`«${src.name}»: нельзя изучить — ${v.block}. (ГМ: Shift при переносе — без проверок.)`);
+        return;
+      }
+      if (v.needMentor) {
+        const ok = await foundry.applications.api.DialogV2.confirm({
+          window: { title: `Изучение: ${src.name}` },
+          content: `<p>Дисциплина «${esc(discLabel)}» не изучается Фокусом персонажа. По книге нужен наставник, владеющий этой силой, или литература.</p><p>Есть наставник или литература? (решает ГМ)</p>`,
+          rejectClose: false
+        });
+        if (!ok) return;
+      }
+      const created = await super._onDropItem(event, data);
+      if (v.corruption) {
+        const cor = Number(this.actor.system.corruption?.value) || 0;
+        await this.actor.update({ "system.corruption.value": Math.min(100, cor + v.corruption) });
+        await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this.actor }),
+          content: `<div class="wh-roll-result"><div class="roll-header">${esc(src.name)} — ${esc(this.actor.name)}</div><div class="roll-threshold">Изучено Колдовство: не-Хаосит — +${v.corruption} Порчи (${cor} → ${Math.min(100, cor + v.corruption)}).</div></div>` });
+      }
+      return created;
+    }
+
+    // Изучение Техночуда (core-7 п.5): требования профиля книги — rules/tech-learn.mjs.
+    // Не выполнены — решает ГМ; Shift у ГМа — без проверок; перенос внутри листа — не изучение.
+    if (src?.type === "techPower" && this.actor.type === "character" && src.parent !== this.actor
+        && !(game.user?.isGM && event?.shiftKey)) {
+      const { techLearnVerdict } = await import("../rules/tech-learn.mjs");
+      const v = techLearnVerdict(this.actor, src);
+      if (!v.ok) {
+        const ok = await foundry.applications.api.DialogV2.confirm({
+          window: { title: `Изучение: ${src.name}` },
+          content: `<p>Требования Техночуда не выполнены:</p><ul>${v.failed.map(f => `<li>${esc(f)}</li>`).join("")}</ul><p>Изучить всё равно? (решает ГМ)</p>`,
+          rejectClose: false
+        });
+        if (!ok) return;
+      }
+    }
+
     return super._onDropItem(event, data);
   }
 
@@ -3247,10 +3295,20 @@ export class WarhammerCharacterSheet
         game.time?.worldTime ?? 0, cap);
       await this.actor.setFlag("warhammer-dbc", PERSONAL_ADAPTATION_FLAG, nextList);
     }
+    // Корона Шипов (руническая вязь, core-9): псайкер проиграл встречный W носителю — 1d10 X в голову.
+    const { crownOfThornsRetaliation } = await import("../combat/runic-weaves.mjs");
+    const crownLine = await crownOfThornsRetaliation(this.actor, initiatorActor,
+      { psychic: !!opposedRequest.psychic, charKey, winner: result.winner });
+    // Зеркало Р'Сулейра (руническая вязь, core-9): сила подействовала (псайкер победил) — раз в 9 дней
+    // Реакцией аннулировать её «после встречных тестов».
+    if (opposedRequest.psychic && result.winner === "mine") {
+      const { offerMirror } = await import("../combat/runic-weaves.mjs");
+      await offerMirror(this.actor, { label, caster: initiatorActor });
+    }
     const content = opposedComparisonHtml({
       label, mineName: opposedRequest.initiatorName, mine: opposedRequest.initiatorSide,
       theirsName: this.actor.name, theirs: { threshold: theirsEff, roll: rv }, result,
-      theirsNote: personalAdaptationLine
+      theirsNote: personalAdaptationLine, afterNote: crownLine
     });
     // Не карточка теста, а готовое сравнение двух уже сделанных бросков
     // (своя разметка в rules/test-kind-widget.mjs) — и намеренно мимо режима
@@ -3450,7 +3508,13 @@ export class WarhammerCharacterSheet
     // источник несёт такую запись (живьём, см. rules/on-target-fail.mjs).
     // На успехе цели — не звать вовсе, книга ничего не накладывает.
     let onFailNote = "";
-    if (!outcome.success && onFailItemUuid) {
+    // Встречный тест сопротивления психосиле (core-5 п.1): Состояние ложится,
+    // когда цель ПРОИГРАЛА сравнение с Успехами псайкера, а не только провалила свой тест.
+    const targetLost = opposedRequest && onFailItemUuid
+      ? resolveOpposed(opposedRequest.initiatorSide, { deg: outcome.deg, success: outcome.success, threshold: baseEff,
+          unnatural: hasUnnaturalCharacteristic(this.actor, charKey) }).winner === "mine"
+      : !outcome.success;
+    if (targetLost && onFailItemUuid) {
       const applied = await applyOnTargetFailConditions(onFailItemUuid, effectActor);
       if (applied.length) {
         onFailNote = `<div class="roll-threshold">${applied.map(a =>

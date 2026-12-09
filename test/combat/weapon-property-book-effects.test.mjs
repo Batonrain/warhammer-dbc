@@ -6,7 +6,7 @@ import { describe, it, expect } from "vitest";
 import "../support/foundry-stub.mjs";
 import { WEAPON_PROPERTIES } from "../../module/constants/weapon-properties.mjs";
 import { buildTargetEffectButtons } from "../../module/combat/weapon-properties.mjs";
-import { resolveWeaponPropsList } from "../../module/combat/weapon-properties.mjs";
+import { resolveWeaponPropsList, levelFromDoP } from "../../module/combat/weapon-properties.mjs";
 import { deflagrateBranch, DEFLAGRATE_MIN_AP } from "../../module/combat/damage.mjs";
 
 const buttons = (key, rating = 0) => buildTargetEffectButtons(
@@ -57,5 +57,17 @@ describe("названия по книге", () => {
   it("Пика описана как потолок AP 20 (а не «AP×СУ»), Артиллерия — без «раз в 2 раунда»", () => {
     expect(WEAPON_PROPERTIES.lance.desc).toContain("20 AP");
     expect(WEAPON_PROPERTIES.ordnance.desc).not.toContain("раз в 2");
+  });
+});
+
+describe("Ослепляющее (Blinding): «1 Раунд за каждый нечётный Провал (1, 3, 5…)»", () => {
+  it("кнопка помечает счёт по нечётным Провалам, а не по каждому", () => {
+    const html = buttons("blinding", 1);
+    expect(html).toContain('data-wp-level-per-dop="odd"');
+    expect(WEAPON_PROPERTIES.blinding.desc).toContain("нечётн");
+  });
+  it("раунды: 1 Провал → 1, 2 → 1, 3 → 2, 5 → 3; обычный режим — по каждому", () => {
+    expect([1, 2, 3, 4, 5].map(d => levelFromDoP("odd", d))).toEqual([1, 1, 2, 2, 3]);
+    expect(levelFromDoP("1", 4)).toBe(4);
   });
 });

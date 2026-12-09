@@ -121,11 +121,11 @@ describe("triggerAfterEffect: Струп ставит флаг Порчи на �
 });
 
 describe("processConditionTurnStart: Порча за Ход Оглушения", () => {
-  it("Оглушён, не Нургл — +1 Порчи, строка в чате, счётчик Раундов тикает", async () => {
+  it("Оглушён, не Нургл — +1 Порчи, строка в чате; счётчик Раундов тикает только в конце Хода", async () => {
     const a = makeActor({ conditions: { stunned: true, stunnedRounds: 3 }, taint: TAINT, patronGod: "khorne" });
     await processConditionTurnStart(a);
     expect(a.system.corruption.value).toBe(11);
-    expect(a.system.conditions.stunnedRounds).toBe(2);
+    expect(a.system.conditions.stunnedRounds).toBe(3);
     expect(captured.chat.some(c => /Порч/.test(c.content) && c.content.includes("Струп"))).toBe(true);
     expect(a.flags[NS][STUN_TAINT_ACTOR_FLAG]).toEqual(TAINT);
   });

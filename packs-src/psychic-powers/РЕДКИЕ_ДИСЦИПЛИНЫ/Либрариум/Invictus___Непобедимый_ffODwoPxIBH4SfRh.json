@@ -48,7 +48,8 @@
         "addProps": []
       }
     },
-    "bookSource": "DoomBC — Основная книга, РЕДКИЕ ДИСЦИПЛИНЫ («Либрариум» стр. 364)"
+    "bookSource": "DoomBC — Основная книга, РЕДКИЕ ДИСЦИПЛИНЫ («Либрариум» стр. 364)",
+    "cycle": 5
   },
   "_id": "ffODwoPxIBH4SfRh",
   "effects": [],

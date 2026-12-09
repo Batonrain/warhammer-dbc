@@ -31,7 +31,8 @@
     "loadedAmmoId": "",
     "weaponProps": [
       {
-        "key": "hefty"
+        "key": "hefty",
+        "heftyType": "rending"
       },
       {
         "key": "legion"

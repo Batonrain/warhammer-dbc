@@ -410,3 +410,43 @@ describe("applyDamage: урон приёма через ГМа", () => {
     } finally { Object.assign(globalThis.game, prev); }
   });
 });
+
+describe("checkTargetWrite: Вольтагейст Капелла (core-7 п.6)", () => {
+  const tp = (name, sys = {}) => ({ type: "techPower", name, system: sys });
+  const priest = items => ({ items });
+  const chapel = tp("Voltagheist Chapel / Вольтагейст Капелла");
+  it("нужны Капелла и Щит в Процессах, без лишних полей", () => {
+    const ok = priest([chapel, tp("Voltagheist Shield / Вольтагейст Щит", { sustained: true })]);
+    expect(checkTargetWrite({ kind: "voltagheistChapel" }, { initiatorOwned: true, initiator: ok })).toEqual({ ok: true });
+    expect(checkTargetWrite({ kind: "voltagheistChapel", rating: 99 }, { initiatorOwned: true, initiator: ok }).ok).toBe(false);
+    const noShield = priest([chapel, tp("Voltagheist Shield / Вольтагейст Щит", { sustained: false })]);
+    expect(checkTargetWrite({ kind: "voltagheistChapel" }, { initiatorOwned: true, initiator: noShield }).ok).toBe(false);
+    expect(checkTargetWrite({ kind: "voltagheistChapel" }, { initiatorOwned: true, initiator: priest([]) }).ok).toBe(false);
+  });
+});
+
+// core-8 п.1.4: Демоническое Владычество — флаги подчинения и блокировки на чужом демоне.
+// Игрок пишет через ГМа только СВОЁ подчинение/блок, только демону и с разумным сроком.
+describe("checkTargetWrite: флаги Владычества", () => {
+  const NOW = 1000;
+  const demon = { type: "daemon", system: {} };
+  const ctx = (target = demon) => ({ initiatorOwned: true, initiator: { uuid: "Actor.x" }, target, now: NOW });
+  const ok = (data, target) => checkTargetWrite({ kind: "update", data }, ctx(target)).ok;
+  it("своё подчинение простыми значениями проходит", () => {
+    expect(ok({ "flags.warhammer-dbc.dominionMaster": "Actor.x", "flags.warhammer-dbc.dominionUntil": NOW + 5 * 86400,
+      "flags.warhammer-dbc.dominionDeg": 2, "flags.warhammer-dbc.dominionMasterName": "Колдун" })).toBe(true);
+  });
+  it("чужой хозяин, срок на годы, Успехи 99, не демон — отказ", () => {
+    expect(ok({ "flags.warhammer-dbc.dominionMaster": "Actor.y" })).toBe(false);
+    expect(ok({ "flags.warhammer-dbc.dominionUntil": NOW + 400 * 86400 })).toBe(false);
+    expect(ok({ "flags.warhammer-dbc.dominionDeg": 99 })).toBe(false);
+    expect(ok({ "flags.warhammer-dbc.dominionMaster": "Actor.x" }, { type: "character", system: {} })).toBe(false);
+  });
+  it("блокировка — только против себя, ключ без точек, срок в пределах", () => {
+    expect(ok({ "flags.warhammer-dbc.dominionBlock.Actor_x": NOW + 99 })).toBe(true);
+    expect(ok({ "flags.warhammer-dbc.dominionBlock.Actor_y": NOW + 99 })).toBe(false);
+    expect(ok({ "flags.warhammer-dbc.dominionBlock.Actor_x": 0 })).toBe(false);
+    expect(ok({ "flags.warhammer-dbc.dominionBlock.Actor.x": NOW + 99 })).toBe(false);
+    expect(ok({ "flags.warhammer-dbc.dominionBlock": 99 })).toBe(false);
+  });
+});

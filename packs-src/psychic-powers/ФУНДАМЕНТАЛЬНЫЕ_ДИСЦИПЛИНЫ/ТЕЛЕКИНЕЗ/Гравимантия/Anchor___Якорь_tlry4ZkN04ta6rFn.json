@@ -5,12 +5,17 @@
   "folder": "KmcWnY7WY8e7fAqC",
   "system": {
     "description": "",
-    "notes": "Сопротивление цели не заполнено: сдвинуть приклеенную цель можно, набрав фиксированный порог «>2×PR Успехов» — это порог успехов, а не встречный тест характеристики, resistChar/resistMod сюда не ложится.",
+    "notes": "Не автоматизировано (core-6 6c): эффект на цель по тексту силы применяет ГМ/игрок; в списке «Разобрать».",
     "cost": 200,
     "discipline": "telekinesis",
     "subtype": "Гравимантия",
     "powerType": "change",
-    "extraTypes": [],
+    "extraTypes": [
+      {
+        "type": "touch",
+        "x": 0
+      }
+    ],
     "shootSubtype": "",
     "prRequired": 3,
     "testChar": "wp",

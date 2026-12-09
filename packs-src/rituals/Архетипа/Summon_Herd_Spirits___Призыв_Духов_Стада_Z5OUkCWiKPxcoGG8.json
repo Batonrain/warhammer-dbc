@@ -9,6 +9,7 @@
     "bookSource": "DoomBC — Психокеры-Жабы (Toad Psykers), стр. 102-104",
     "ritualType": "archetype",
     "failureType": "summon",
+    "failureKind": "custom",
     "record": 0,
     "assistMin": 0,
     "assistMax": 4,

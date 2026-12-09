@@ -362,11 +362,11 @@ describe("Психическая Точность", () => {
     expect(chatText()).toContain('data-hit-location="П. Рука"');
   });
 
-  it("не хватает эPR (после снятия меньше 1) — выбор не применяется, место Торс", async () => {
+  it("не хватает эPR (после снятия меньше 1) — выбор не применяется, место по кубику", async () => {
     const p = shoot();
-    await cast(a(), p, opts(2, "normal", { precision: "part", precisionLoc: "Голова" }));
+    await cast(a(), p, opts(2, "normal", { precision: "part", precisionLoc: "П. Рука" }));
     expect(epr(p)).toBe(2);
-    expect(chatText()).toContain('data-hit-location="Торс"');
+    expect(chatText()).toContain('data-hit-location="Голова"');   // бросок 01 → 10 → Голова
     expect(chatText()).toContain("не применена");
   });
 
@@ -375,8 +375,33 @@ describe("Психическая Точность", () => {
     await cast(a(), p1, opts(9, "normal", { precision: "part", precisionLoc: "Голова" }));
     expect(epr(p1)).toBe(9);
     const p2 = shoot();
-    await cast(actor(), p2, opts(9, "normal", { precision: "part", precisionLoc: "Голова" }));
+    await cast(actor(), p2, opts(9, "normal", { precision: "part", precisionLoc: "П. Рука" }));
     expect(epr(p2)).toBe(9);
+    expect(chatText()).toContain('data-hit-location="Голова"');   // без Таланта — по кубику (01 → 10)
+  });
+});
+
+// Книга стр. 289: Психический Снаряд — как одиночный выстрел, Обстрел/Шторм — как
+// очереди: место попадания по перевёрнутому кубику психотеста (core-5 п.2).
+describe("Место попадания психострельбы", () => {
+  const shoot = (extra = {}) => power({ powerType: "psychicShoot", damage: "1d10+PR", damageType: "energy", penetration: 0, ...extra });
+  const castRv = async (p, rv, o = opts(3, "normal")) => {
+    captured.chat.length = 0; captured.rolls.length = 0; captured.nextRoll = rv;
+    await executePsychotest(actor(), p, o);
+  };
+  it("бросок 50 → 05 → Голова; 27 → 72 → П. Нога", async () => {
+    await castRv(shoot(), 50);
+    expect(chatText()).toContain('data-hit-location="Голова"');
+    await castRv(shoot(), 27);
+    expect(chatText()).toContain('data-hit-location="П. Нога"');
+  });
+  it("Шторм: первые два попадания в место по кубику, остальные в Торс (как очередь)", async () => {
+    await castRv(shoot({ shootSubtype: "storm" }), 27);            // Порог 55, 27 → 3 Успеха → 3 попадания
+    const locs = [...chatText().matchAll(/data-hit-location="([^"]+)"/g)].map(m => m[1]);
+    expect(locs).toEqual(["П. Нога", "П. Нога", "Торс"]);
+  });
+  it("не стрелковая атака — Торс, как раньше", async () => {
+    await castRv(power({ powerType: "attack", damage: "1d10+PR", damageType: "energy", penetration: 0 }), 27);
     expect(chatText()).toContain('data-hit-location="Торс"');
   });
 });
@@ -433,5 +458,64 @@ describe("окно манифестации: число в предпросмо�
     const fromCard = shownThreshold();
     const fromWindow = shown({ "#psy-whisper": "2", "#psy-spite": "test" }, meta({ techFocus: true })).thr;
     expect(fromCard).toBe(fromWindow);
+  });
+});
+
+describe("Совиное Перо (руническая вязь, core-9)", () => {
+  const owl = owner => ({ id: "owl", type: "runicWeave", name: "Совиное Перо", system: { installedOnType: "vehicle" },
+    flags: { "warhammer-dbc": { runeOwnerUuid: owner,
+      mechanics: [{ id: "g", operator: "AND", entries: [{ id: "e", kind: "capability", capabilityKey: "runicWeave.owlFeather", when: {} }] }] } } });
+  const target = items => ({ actor: { uuid: "Actor.w", name: "Носитель", type: "character", system: {}, items } });
+  it("единственная цель несёт вязь с руной этого псайкера — +15 к Порогу психотеста", async () => {
+    await cast(actor(), power(), opts(9, "normal"));
+    const base = shownThreshold();
+    globalThis.game.user = { targets: new Set([target([owl("Actor.actor-1")])]) };
+    await cast(actor(), power(), opts(9, "normal"));
+    expect(shownThreshold()).toBe(base + 15);
+    expect(chatText()).toContain("Совиное Перо");
+    globalThis.game.user = { targets: new Set([target([owl("Actor.other")])]) };
+    await cast(actor(), power(), opts(9, "normal"));
+    expect(shownThreshold()).toBe(base);
+  });
+});
+
+describe("Письмена Крови и Бурлящий Поток (рунические вязи, core-9)", () => {
+  const weave = key => ({ id: "wv-" + key, type: "runicWeave", name: key, system: { installedOnType: "vehicle" },
+    flags: { "warhammer-dbc": { mechanics: [{ id: "g", operator: "AND", entries: [{ id: "e", kind: "capability", capabilityKey: key, when: {} }] }] } } });
+
+  it("Письмена Крови: эPR непоглощаемых Ран и Кровотечение манифестирующему", async () => {
+    const a = actor([weave("runicWeave.bloodScript")]);
+    a.system.wounds.value = 10; a.system.wounds.max = 20; a.system.conditions = {};
+    await cast(a, power(), opts(3, "normal"));
+    expect(chatText()).toContain("Письмена Крови");
+    expect(a.system.wounds.value).toBe(7);
+    expect(a.system.conditions.bleeding || a.system.conditions.bleedingLevel).toBeTruthy();
+  });
+  it("без вязи — ни урона, ни строки", async () => {
+    const a = actor();
+    await cast(a, power(), opts(3, "normal"));
+    expect(chatText()).not.toContain("Письмена Крови");
+    expect(a.system.wounds.value).toBe(8);
+  });
+  it("Бурлящий Поток рядом: Феномен без дубля в Обычном режиме", async () => {
+    await cast(actor(), power(), opts(9, "normal"));
+    const plain = phenMods().length;
+    await cast(actor([weave("runicWeave.churningStream")]), power(), opts(9, "normal"));
+    expect(phenMods().length).toBe(plain + 1);
+    expect(chatText()).toContain("Бурлящий Поток");
+  });
+});
+
+describe("Энунциация: манифестация без теста (core-9, решение Сергея 28.11)", () => {
+  it("провальный бросок не мешает: успех с заданными Успехами, эPR фразы, Феномена нет", async () => {
+    const { enunciationManifestOpts } = await import("../../module/rules/enunciation.mjs");
+    const p = power();
+    p.flags = { "warhammer-dbc": { enunciation: { epr: 7, successes: 4, sourceName: "Взор Варпа" } } };
+    captured.dice = [99];   // дубль 99 — в обычном режиме был бы Феномен и провал
+    await cast(actor([], { psyker: { rating: 0, currentRating: 0 } }), p, enunciationManifestOpts(p));
+    const text = chatText();
+    expect(text).toContain("Энунциация: без теста");
+    expect(text).toContain("эPR <b>7</b>");
+    expect(phenMods()).toEqual([]);
   });
 });

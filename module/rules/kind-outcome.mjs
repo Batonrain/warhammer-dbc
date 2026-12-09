@@ -289,7 +289,7 @@ export async function resolveKindOutcome(actor, { baseEff, rv, ctx, combined, ex
   const critOnlyMiss = critGate.length > 0 && !criticalOutcome(rv, resolved.crit).success;
   const autoFail = (resolved.autoFail ?? []).length > 0 || critOnlyMiss;
   if (critOnlyMiss && !(resolved.autoFail ?? []).length) resolved.autoFail = critGate;
-  const outcome0 = testOutcome(rv, eff, { autoSuccess: autoSuccess && !autoFail });
+  const outcome0 = testOutcome(rv, eff, { autoSuccess: autoSuccess && !autoFail, crit: resolved.crit });
   const success = autoFail ? false : outcome0.success;
   // Минимум Провалов от правила (эффект autoFail.degrees, по умолчанию 1): если
   // бросок и так провален глубже — остаётся он, иначе берётся минимум.

@@ -5,14 +5,14 @@
   "folder": "E4orK1NdRaBbgKla",
   "system": {
     "description": "",
-    "notes": "Не смоделировано: тип «imperative» — активируется разово/по условию, не держится через system.sustained; testMod на этом предмете гейтился бы isItemActive так же, как sustained-техночудеса, и никогда не считался бы активным для этого типа (module/apps/effects.mjs). Императив/Компенсатор/Манипула/Славословие/Анима/Доктрина — во всей категории.",
+    "notes": "Автоматизировано: цена ⚙/⚡, Железо, тест активации, урон и свойства атаки (core-7 п.1–5). Эффект по тексту — не автоматизирован, решает ГМ (Разобрать, core-7 п.6).",
     "discipline": "cybertheurgy",
     "subtype": "Киберпсалмы",
-    "miracleType": "imperative",
+    "miracleType": "",
     "extraTypes": [],
-    "iron": "",
+    "iron": "Plasma Cutter, Energeia Enhancer",
     "cost": 500,
-    "rating": 1,
+    "rating": 0,
     "cognitionCost": 4,
     "energyCost": 2,
     "sustainCost": 0,
@@ -33,7 +33,30 @@
       "charBonusValue": 0,
       "charBonuses": []
     },
-    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Киберпсалмы», стр. 378)"
+    "bookSource": "DoomBC — Основная книга, ТЕХНОЧУДЕСА («Киберпсалмы», стр. 378)",
+    "ratingFormula": "",
+    "costX": false,
+    "process": false,
+    "sustainEnergy": 0,
+    "sustainCostX": false,
+    "uniqueProcess": false,
+    "weaponProps": [
+      {
+        "key": "blinding",
+        "rating": 1,
+        "rating2": ""
+      },
+      {
+        "key": "devastating",
+        "rating": "I.b",
+        "rating2": ""
+      },
+      {
+        "key": "extreme",
+        "rating": 9,
+        "rating2": ""
+      }
+    ]
   },
   "_id": "biECoqVVaDTWdbZT",
   "effects": [],
@@ -44,7 +67,35 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "req": [
+        {
+          "id": "hi977tGXTo1cfdFz",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "rYJOeE728sARlOAd",
+              "kind": "reqSkill",
+              "skillScope": "plain",
+              "skillKey": "techUse",
+              "specKey": "",
+              "specialty": "",
+              "rank": "veteran",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "raceKey": "",
+              "archetypeName": "",
+              "patronKey": "",
+              "capabilityKey": "",
+              "statKey": "",
+              "statThreshold": ""
+            }
+          ]
+        }
+      ]
     },
     "autoanimations": {
       "id": "f76361e6-a9c5-4b63-8de2-94d7e2ecd62d",

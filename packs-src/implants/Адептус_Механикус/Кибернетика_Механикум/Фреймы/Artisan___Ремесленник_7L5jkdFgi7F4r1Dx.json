@@ -1,0 +1,94 @@
+{
+  "name": "Artisan / Ремесленник",
+  "type": "implant",
+  "img": "systems/warhammer-dbc/assets/item-icons/implant.svg",
+  "system": {
+    "description": "R:3. Фрейм.",
+    "notes": "Сами: Размер +1 (без влияния на SPD); галочкой в окне броска — +10 к тестам Крафта через Интерфейсные Порты; штрафы — −1 SPD всеми методами передвижения, −10 к Уклонению (rules/frames.mjs). Вручную: Интерфейсные Порты к инструментам, смена Крафта и ремонта короче на 2 часа, Качество создаваемого на 1 ниже в расчёте сложности и Банка, Инфограждение без ополовинивания Успехов, Бег не быстрее Натиска.",
+    "category": "mechFrame",
+    "quality": "common",
+    "effect": "Фрейм Ремесленника создан для высших чинов Технопровидцев, как одновременно символ ранга и набор аугментаций для созидания благословенных машин и ремонта. Характерной чертой внешности этого фрейма является вереница тонких мехадендритов с портами подсоединения ко всевозможным инструментам и верстакам, расходящаяся от его пояса, как металлическая юбка. Ремесленник получает Интерфейсные Порты ко всем распространенным и большинству редких инструментов для Крафта, и дополнительно +10 на все тесты Крафта, если он подключился к инструментам через эти порты. Он уменьшает время смены для Крафта и ремонта на 2 часа и считает Качество предмета, который он создает Крафтом, на 1 ниже настоящего в расчете сложности и Банка Успехов. Он также не уменьшает вдвое Успехи на тесты Инфограждения. Фрейм Ремесленника громоздок и неспешен. Он получает –1 SPD всеми методами передвижения, –10 на тесты Уклонения, и считается на 1 Размер больше реального в расчете атак по нему и скрытности. Его скорость Бега уменьшается до скорости Натиска.",
+    "installed": "Всё тело",
+    "linkedWeapon": "",
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "charBonuses": [],
+      "charValueBonuses": [],
+      "armourAll": 0,
+      "apHead": 0,
+      "apBody": 0,
+      "apArms": 0,
+      "apLegs": 0,
+      "fearRating": 0,
+      "sizeMod": 0,
+      "initMod": 0,
+      "speedMod": 0
+    },
+    "shield": {
+      "enabled": false,
+      "shieldNature": "technological",
+      "shieldType": "deflector",
+      "ratingMin": 1,
+      "ratingMax": 10,
+      "overloadThreshold": 0,
+      "isSpecialRating": false,
+      "currentRating": 0,
+      "equipped": false,
+      "status": "inactive"
+    },
+    "bookSource": "DoomBC — Основная книга, БИОНИКА И КИБЕРНЕТИКА (стр. 273-274)",
+    "techClass": "electric",
+    "availability": 3
+  },
+  "folder": "cLq0tI1jkszp88r7",
+  "_id": "7L5jkdFgi7F4r1Dx",
+  "effects": [],
+  "sort": 600000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "migratedEffect": true,
+      "mechanics": [
+        {
+          "id": "SZEpmc3HdZ9ZRgxR",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "MoicjijfJYeD9D0V",
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 10,
+              "label": "Фрейм Ремесленника: Крафт через Интерфейсные Порты",
+              "modAuto": false,
+              "skillScope": "group",
+              "skillKey": "trade"
+            },
+            {
+              "id": "Vk6vQ7sTwSkZ57aT",
+              "kind": "characteristic",
+              "charKey": "sizeNoSpd",
+              "field": "total",
+              "op": "add",
+              "value": 1,
+              "label": "Фрейм Ремесленника: Размер +1 для атак по нему и скрытности"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!7L5jkdFgi7F4r1Dx"
+}

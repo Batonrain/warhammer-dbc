@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/tool.svg",
   "system": {
     "description": "Защитная дубинка от психосил с мерцающим нимбом силы.",
-    "notes": "Не смоделировано: +30 на встречные броски против психосил — нет области testMod для «встречный тест против психосилы» как класса (тот же пробел, что в wdbc-jw81); −30/−10 псайкерам рядом — эффект на ДРУГИХ, не владельца.",
+    "notes": "Механизировано (сверка core, пачка 4): +30 на встречные тесты против психосил — запись Конструктора, сама. Не смоделировано: −30/−10 псайкерам рядом при включении (эффект на других) и запрет манифестации с жезлом в руках.",
     "quantity": 1,
     "weight": 1,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Инструменты», стр. 256)",
@@ -29,7 +29,28 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "nullRodResiGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "nullRodResist01",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "psychicPower",
+              "value": 30,
+              "modValueMode": "flat",
+              "modAuto": true,
+              "label": "Нуль Жезл: +30 на встречные тесты против психосил"
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

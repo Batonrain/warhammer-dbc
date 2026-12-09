@@ -3,7 +3,7 @@
   "type": "forcefield",
   "folder": "IRQ8ooDLYqL9rtA6",
   "system": {
-    "description": "Чародейский сквозной щит особой природы. Рейтинг определяется индивидуально.",
+    "description": "Чародейский сквозной щит. У псайкера рейтинг 1-PR×9 (не выше 81), перегрузка PR×2; у не-псайкера щита нет.",
     "notes": "",
     "shieldNature": "warp",
     "shieldType": "penetrating",
@@ -27,7 +27,15 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "shieldPsyRating": {
+        "mult": 9,
+        "cap": 81,
+        "overloadMult": 2
+      }
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

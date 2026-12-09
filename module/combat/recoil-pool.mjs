@@ -44,6 +44,16 @@ export function spdMeters(actor) {
   return spdOfMovement(actor?.system?.movement);
 }
 
+/**
+ * SPD в расчёте Отскока. Пружинящая Стойка «уменьшает свою SPD на 2 в расчете
+ * движения, но увеличивает на 2 в расчете Отскока» (книга, «Стойки»): spdNow
+ * уже несёт −2 движения (rules/character/movement.mjs), поэтому Отскоку +4.
+ */
+export function recoilSpdMeters(actor) {
+  const spd = spdMeters(actor);
+  return actor?.system?.meleeStance === "springing" ? spd + 4 : spd;
+}
+
 function tracked(actor) {
   return isEncounterActive() && hasActionEconomy(actor);
 }
@@ -55,7 +65,7 @@ function tracked(actor) {
  */
 export function recoilLimit(actor) {
   const pool = actor?.getFlag?.("warhammer-dbc", FLAG);
-  const base = (spdMeters(actor) + recoilItemBonus(actor)) * recoilItemMultiplier(actor);
+  const base = (recoilSpdMeters(actor) + recoilItemBonus(actor)) * recoilItemMultiplier(actor);
   return base + (Number(pool?.bonus) || 0);
 }
 
@@ -97,7 +107,7 @@ export async function spendRecoil(actor, meters) {
  * только прибавляет предел, деньгами не занимается.
  */
 export async function grantRecoilBonus(actor, apSpent) {
-  const bonus = Math.max(0, Number(apSpent) || 0) * spdMeters(actor);
+  const bonus = Math.max(0, Number(apSpent) || 0) * recoilSpdMeters(actor);
   if (bonus <= 0) return 0;
   const pool = actor.getFlag("warhammer-dbc", FLAG) || { spent: 0, bonus: 0 };
   await actor.setFlag("warhammer-dbc", FLAG, { ...pool, bonus: (Number(pool.bonus) || 0) + bonus });

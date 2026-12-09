@@ -47,6 +47,11 @@
 //    • soulBondLink / soulBondShare / soulBondDeathLoss — Связывание Души (combat/soul-binding.mjs): метка связи
 //      цели (инициатор уже записал её у себя), доля урона Выжигания/Варп-Оружия партнёру (1…200), потеря 2d10 W
 //      Ритуалистом при смерти цели (инициатор — мёртвая цель). Цель и инициатор обязаны быть связаны.
+//    • crownOfThorns — Корона Шипов (руническая вязь, core-9): 1…10 непоглощаемого урона псайкеру, проигравшему
+//      встречный W носителю; нужна вязь у инициатора.
+//    • voltagheistChapel — Вольтагейст Капелла (core-7 п.6): щит-купол союзнику; без полезной нагрузки,
+//      рейтинг и срок считает ГМ по жрецу (combat/voltagheist.mjs::placeChapelShield). Нужны Капелла у
+//      инициатора и Вольтагейст Щит в Процессах.
 //  Просящий обязан владеть актором-инициатором (ГМ сверяет сам).
 //
 //  Порядок у вызывающего: сперва запись в цель (writeToTarget вернул false —
@@ -55,6 +60,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { hasRuleFlag } from "../rules/flags.mjs";
+import { isVoltagheistChapel, voltagheistShieldSustained } from "../rules/voltagheist.mjs";
 import { hasInspireWrath, inspiredHatredData, HATRED_PACK_ID } from "../rules/inspire-wrath.mjs";
 import { hasAbility } from "../rules/ability-by-key.mjs";
 import {
@@ -107,8 +113,34 @@ export const RELAY_TARGET_FLAGS = Object.freeze([
   // Разбежаться! (combat/fan-out.mjs): id боя, в котором у члена отряда есть Reposition.
   "fanOutReposition",
   // Дары соратникам пачки «astartes» (rules/astartes-elite-common.mjs): строка «бой|сцена|число|подпись».
-  "astartesBoon.morale", "astartesBoon.herald"
+  "astartesBoon.morale", "astartesBoon.herald",
+  // Демоническое Владычество (apps/demonic-dominion.mjs, core-8 п.1.4): кто держит демона и до когда.
+  // Значения сверяет dominionRelayError ниже — только свой uuid, только демону, сроки в пределах.
+  "dominionMaster", "dominionMasterName", "dominionUntil", "dominionDeg"
 ]);
+const DOMINION_RELAY_KEYS = ["dominionMaster", "dominionMasterName", "dominionUntil", "dominionDeg"];
+/** Самый долгий срок Владычества/блокировки через ГМа: W.b или W.b+Inf.b — дни, не годы. */
+const DOMINION_RELAY_MAX_SECONDS = 40 * 86400;
+
+/** Проверка значения флага Владычества (core-8 п.1.4). «» — годится. */
+function dominionRelayError(name, value, ctx) {
+  const target = ctx.target;
+  const isDemon = target?.type === "daemon" || target?.type === "demonPrince" || !!target?.system?.isDaemon;
+  if (!isDemon) return "Владычество пишется только демону";
+  const now = Number(ctx.now) || 0;
+  const uuid = ctx.initiator?.uuid || "";
+  const within = v => Number.isFinite(Number(v)) && Number(v) >= now && Number(v) <= now + DOMINION_RELAY_MAX_SECONDS;
+  if (name.startsWith("dominionBlock.")) {
+    if (name !== `dominionBlock.${uuid.replace(/\./g, "_")}`) return "блок только против самого инициатора";
+    return within(value) ? "" : "срок блока вне пределов";
+  }
+  if (name === "dominionMaster") return value === uuid ? "" : "хозяином может стать только инициатор";
+  if (name === "dominionUntil") return within(value) ? "" : "срок Владычества вне пределов";
+  if (name === "dominionDeg") return Number.isInteger(value) && value >= 0 && value <= 10 ? "" : "Успехи вне 0…10";
+  return "";
+}
+/** Флаги-словари: имя.<ключ> с простым значением (блокировка Владычества по ритуалисту). */
+export const RELAY_TARGET_FLAG_MAPS = Object.freeze(["dominionBlock"]);
 /** Состояния, которые можно наложить/снять на цель из этих приёмов. */
 export const RELAY_TARGET_CONDITIONS = Object.freeze(["grappling", "prone"]);
 /** Верхняя граница Усталости за одну запись: Удушение даёт единицы, не десятки. */
@@ -144,7 +176,12 @@ export function checkTargetWrite(op, ctx = {}) {
         const rest = key.slice(FLAG_PREFIX.length);
         const removal = rest.startsWith("-=");
         const name = removal ? rest.slice(2) : rest;
-        if (!RELAY_TARGET_FLAGS.includes(name)) return { ok: false, reason: `флаг вне списка: ${key}` };
+        const inMap = RELAY_TARGET_FLAG_MAPS.some(m => name.startsWith(m + ".") && /^[A-Za-z0-9_-]+$/.test(name.slice(m.length + 1)));
+        if (!RELAY_TARGET_FLAGS.includes(name) && !inMap) return { ok: false, reason: `флаг вне списка: ${key}` };
+        if (!removal && (inMap || DOMINION_RELAY_KEYS.includes(name))) {
+          const err = dominionRelayError(name, value, ctx);
+          if (err) return { ok: false, reason: `${err}: ${key}` };
+        }
         if (removal ? value !== null : !["string", "number", "boolean"].includes(typeof value)) {
           return { ok: false, reason: `недопустимое значение: ${key}` };
         }
@@ -207,6 +244,13 @@ export function checkTargetWrite(op, ctx = {}) {
       || (op.kind !== "soulBondLink" && soulBondPartners(ctx.target).includes(iu)));
     if (!linked) return { ok: false, reason: "цель не связана душой с инициатором" };
     if (op.kind === "soulBondDeathLoss" && !ctx.initiator?.getFlag?.(NS, "deceased")) return { ok: false, reason: "связанная цель не мертва" };
+    return { ok: true };
+  }
+  // Корона Шипов (руническая вязь, core-9): 1d10 непоглощаемого урона псайкеру, проигравшему носителю встречный W.
+  if (op.kind === "crownOfThorns") {
+    if (Object.keys(op).some(k => k !== "kind" && k !== "amount")) return { ok: false, reason: "crownOfThorns: лишние поля" };
+    if (!Number.isInteger(op.amount) || op.amount < 1 || op.amount > 10) return { ok: false, reason: "crownOfThorns: урон вне 1…10" };
+    if (!hasRuleFlag(ctx.initiator, "runicWeave.crownOfThorns")) return { ok: false, reason: "у инициатора нет Короны Шипов" };
     return { ok: true };
   }
   if (op.kind === "singForMeDamage") {
@@ -326,6 +370,14 @@ export function checkTargetWrite(op, ctx = {}) {
     if (typeof op.name !== "string" || !op.name.trim() || op.name.length > 200) return { ok: false, reason: "martyrSummon: нет имени демона" };
     if (!hasMartyr(ctx.initiator)) return { ok: false, reason: "у инициатора нет Martyr" };
     if (!isFaithfulOf(ctx.target, ctx.initiator)) return { ok: false, reason: "цель не Правоверный инициатора" };
+    return { ok: true };
+  }
+
+  // Вольтагейст Капелла: только сам факт, щит собирает исполнитель.
+  if (op.kind === "voltagheistChapel") {
+    if (Object.keys(op).some(k => k !== "kind")) return { ok: false, reason: "voltagheistChapel: лишние поля" };
+    if (![...(ctx.initiator?.items ?? [])].some(isVoltagheistChapel)) return { ok: false, reason: "у инициатора нет Voltagheist Chapel" };
+    if (!voltagheistShieldSustained(ctx.initiator)) return { ok: false, reason: "у инициатора Вольтагейст Щит не в Процессах" };
     return { ok: true };
   }
 
@@ -456,7 +508,8 @@ async function _performTargetWrite(target, op, initiator) {
   }
   if (op.kind === "applyDamage") {
     const { applyDamageToActor } = await import("./damage.mjs");
-    return applyDamageToActor(target, op.damage);
+    // Приём Борьбы: купол и сквозной щит против него не срабатывают (стр. 240).
+    return applyDamageToActor(target, op.source === "grapple" ? { ...op.damage, grappleAttack: true } : op.damage);
   }
   if (op.kind === "grantCognition") {
     // Потолок ½I.b за Раунд считается только в бою: вне боя Раунда нет (как «раз в Ход» у Разгона).
@@ -485,6 +538,10 @@ async function _performTargetWrite(target, op, initiator) {
       ...(plan.toApoc ? { "system.apocryphaEnergy.value": (Number(ap.value) || 0) + plan.toApoc } : {})
     });
   }
+  if (op.kind === "voltagheistChapel") {
+    const { placeChapelShield } = await import("./voltagheist.mjs");
+    return placeChapelShield(target, initiator);
+  }
   if (op.kind === "medicChem") {
     const { performMedicChemWrite } = await import("./medic-chemistry.mjs");
     return performMedicChemWrite(target, op, initiator);
@@ -492,6 +549,10 @@ async function _performTargetWrite(target, op, initiator) {
   if (op.kind === "livingBannerBoon") {
     const { changeActorInfamy } = await import("../apps/infamy-points.mjs");
     return changeActorInfamy(target, 1);
+  }
+  if (op.kind === "crownOfThorns") {
+    const { applyWoundLoss } = await import("../rules/wounds.mjs");
+    return applyWoundLoss(target, Number(op.amount));
   }
   if (op.kind === "pariahTouch") {
     const { applyWoundLoss } = await import("../rules/wounds.mjs");
@@ -577,7 +638,7 @@ export async function applyTargetWriteRelay(data, requester) {
   // Борьба: цель — партнёр инициатора (флаг на любом из двух), нужно для урона источника «grapple».
   const partners = initiator.getFlag?.(NS, "grapplePartnerUuid") === targetActor.uuid
     || targetActor.getFlag?.(NS, "grapplePartnerUuid") === initiator.uuid;
-  const verdict = checkTargetWrite(data?.op, { initiatorOwned, initiator, partners, target: targetActor, allActors: [...(game.actors ?? [])] });
+  const verdict = checkTargetWrite(data?.op, { initiatorOwned, initiator, partners, target: targetActor, allActors: [...(game.actors ?? [])], now: game.time?.worldTime ?? 0 });
   if (!verdict.ok) {
     console.warn(`Warhammer DBC | ${TARGET_WRITE_ACTION} отклонён: ${verdict.reason}`, data?.op);
     return false;

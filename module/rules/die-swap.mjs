@@ -46,13 +46,15 @@ export function isChargeFromFlight({ charge, altitude, inFlightAltitudes = [] } 
 }
 
 /**
- * Какие кубики попадания предложить на замену: обычно один (первый
- * оставленный), у Хищника Небес на Натиске с полёта — до двух.
+ * Какие кубики попадания предложить на замену: обычно один, у Хищника Небес
+ * на Натиске с полёта — до двух. Берутся НАИМЕНЬШИЕ оставленные (сверка core,
+ * пачка 1): замена выгодна игроку ровно настолько, насколько кубик меньше
+ * Успехов, и игрок по книге выбирает кубик сам — разумный выбор всегда худший.
  * @param {number[]} activeResults
  * @param {{skyPredator?:boolean}} [opts]
  * @returns {number[]}
  */
 export function swapDiceFor(activeResults, { skyPredator = false } = {}) {
   const n = skyPredator ? SKY_PREDATOR_DICE : 1;
-  return (activeResults ?? []).slice(0, n);
+  return [...(activeResults ?? [])].sort((a, b) => a - b).slice(0, n);
 }

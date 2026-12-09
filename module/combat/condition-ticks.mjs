@@ -23,7 +23,7 @@ import { rollIcon } from "../constants/roll-icons.mjs";
 import { hasWarpforgedPlate } from "../rules/warpsmith.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { applyWoundLoss, woundDeathThreshold } from "../rules/wounds.mjs";
-import { addFatigue, conditionAdjustFields, conditionApplyFields, conditionRemoveFields } from "../sheets/tabs/conditions.mjs";
+import { addFatigue, conditionAdjustFields, conditionApplyFields, conditionRemoveFields, ROUND_OWN_TURN_FLAG } from "../sheets/tabs/conditions.mjs";
 import { rollMoraleTest } from "../rules/morale-test.mjs";
 import { postShockRecoveryPrompt } from "./fear.mjs";
 import { applyLordOfExoditesFailPenalty } from "./lord-of-exodites.mjs";
@@ -608,8 +608,9 @@ async function applyStunTaint(actor, updates) {
 }
 
 /**
- * Начало Хода актора: Паника от Горения (если Горит), декремент счётчиков
- * длительности, снятие состояния на нуле. Зовётся из hooks.mjs::updateCombat
+ * Начало Хода актора: Паника от Горения (если Горит), Удушье, подметание
+ * штатных сроков. Счётчики «N Раундов» тикают в конце Хода
+ * (processConditionTurnEnd → tickRoundConditions). Зовётся из hooks.mjs::updateCombat
  * рядом с resetActionEconomy (после него — панике нужно обнулить уже
  * восстановленные ОД, а не значение до сброса).
  */
@@ -660,6 +661,47 @@ export async function processConditionTurnStart(actor) {
   const taintLine = await applyStunTaint(actor, updates);
   if (taintLine) lines.push(taintLine);
 
+  // Счётчики «N Раундов» (Оглушение, Ослепление, Стазис, Галлюцинации, контакт
+  // Паразита, бесполезная конечность) уменьшает КОНЕЦ Хода, не начало — книга,
+  // «Длительность Эффектов»: эффект кончается в конце Хода, а не в начале.
+  // См. tickRoundConditions ниже.
+
+  // Удушье (книга, «Удушье», wdbc-x1nz.2.94): ВО ВРЕМЯ задержки — тест T+0
+  // каждый Ход (провал +1 Усталости), запас suffocatingRounds тает на 1; не
+  // вздохнул за отведённое время (запас кончился) — Без сознания; без
+  // сознания — смерть через T.b Раундов. Тег «Задыхается» на нуле запаса НЕ
+  // гасится общим циклом выше (там 0 = «эффект кончился»), поэтому своя ветка.
+  // Режим «в покое» (T.b минут, тест раз в минуту) ведут часы игрового
+  // времени — suffocationRestClock ниже; Ходы его не трогают.
+  const suffState = actor.getFlag?.(NS, SUFFOCATION_FLAG);
+  if (conds.suffocating && !actor.getFlag?.(NS, SUFFOCATION_REST_FLAG)) {
+    lines.push(...await stepSuffocationTurn(actor));
+  } else if (!conds.suffocating && suffState) {
+    // Вздохнул (тег снят) — отсчёт окончен. Без сознания книга после вздоха не
+    // снимает сама — остаётся на решение ГМа.
+    await actor.update({ [`flags.${NS}.-=${SUFFOCATION_FLAG}`]: null });
+    if (suffState.phase === "unconscious") {
+      lines.push(`<div class="roll-threshold">${rollIcon("run","#8fb0c4")}Удушье снято — вздохнул, смерть от удушья отменена (Без сознания снимает ГМ)</div>`);
+    }
+  }
+
+  if (!Object.keys(updates).length && !lines.length) return;
+  if (Object.keys(updates).length) await actor.update(updates);
+  await postConditionCard(actor, lines);
+}
+
+/**
+ * Конец Хода носителя: счётчики «N Раундов» −1, на нуле Состояние снято
+ * (книга, «Длительность Эффектов»: эффект на N Раундов кончается в конце
+ * соответствующего Хода, а не в начале). Наложенное противником в его Ход:
+ * Ход жертвы входит в срок, «Ослеплён на 1 Раунд» действует весь её Ход.
+ * Наложенное в свой Ход (метка ROUND_OWN_TURN_FLAG) этот конец Хода
+ * пропускает. Пишет патч в updates и строки в lines.
+ */
+async function tickRoundConditions(actor, updates, lines) {
+  const conds = actor.system?.conditions ?? {};
+  const ownTurn = actor.getFlag?.(NS, ROUND_OWN_TURN_FLAG) ?? {};
+  if (Object.keys(ownTurn).length) updates[`flags.${NS}.-=${ROUND_OWN_TURN_FLAG}`] = null;
   for (const { key, field, label } of ROUND_CONDITIONS) {
     // Удушье (стр. 30-31, wdbc-r5o7.6, wdbc-x1nz.2.94) — особый случай, не
     // общий приём этого цикла: у Оглушения/Ослепления «0 = снято» верно
@@ -671,8 +713,10 @@ export async function processConditionTurnStart(actor) {
     // Срок ведёт Duration — свой декремент этому Состоянию не нужен и был бы
     // двойным: остаток уже пересчитан подметанием выше.
     if (hasConditionDuration(actor, key)) continue;
-    // Срок «до конца своего Хода» снимает конец Хода, не начало (rules/until-turn-end.mjs).
+    // Срок «до конца своего Хода» ведёт своя метка (rules/until-turn-end.mjs).
     if (untilTurnEndHeld(actor, key)) continue;
+    // Наложено в свой же Ход — кончается в конце СЛЕДУЮЩЕГО своего Хода.
+    if (ownTurn[key]) continue;
     const cur = Number(conds[field]) || 0;
     if (cur <= 0) continue;
     const next = cur - 1;
@@ -710,28 +754,6 @@ export async function processConditionTurnStart(actor) {
       : `<div class="roll-threshold">Бесполезна (${SIDE_LABELS[t.side]}): <b>${t.from}</b> → <b>${t.to}</b></div>`);
   }
 
-  // Удушье (книга, «Удушье», wdbc-x1nz.2.94): ВО ВРЕМЯ задержки — тест T+0
-  // каждый Ход (провал +1 Усталости), запас suffocatingRounds тает на 1; не
-  // вздохнул за отведённое время (запас кончился) — Без сознания; без
-  // сознания — смерть через T.b Раундов. Тег «Задыхается» на нуле запаса НЕ
-  // гасится общим циклом выше (там 0 = «эффект кончился»), поэтому своя ветка.
-  // Режим «в покое» (T.b минут, тест раз в минуту) ведут часы игрового
-  // времени — suffocationRestClock ниже; Ходы его не трогают.
-  const suffState = actor.getFlag?.(NS, SUFFOCATION_FLAG);
-  if (conds.suffocating && !actor.getFlag?.(NS, SUFFOCATION_REST_FLAG)) {
-    lines.push(...await stepSuffocationTurn(actor));
-  } else if (!conds.suffocating && suffState) {
-    // Вздохнул (тег снят) — отсчёт окончен. Без сознания книга после вздоха не
-    // снимает сама — остаётся на решение ГМа.
-    await actor.update({ [`flags.${NS}.-=${SUFFOCATION_FLAG}`]: null });
-    if (suffState.phase === "unconscious") {
-      lines.push(`<div class="roll-threshold">${rollIcon("run","#8fb0c4")}Удушье снято — вздохнул, смерть от удушья отменена (Без сознания снимает ГМ)</div>`);
-    }
-  }
-
-  if (!Object.keys(updates).length && !lines.length) return;
-  if (Object.keys(updates).length) await actor.update(updates);
-  await postConditionCard(actor, lines);
 }
 
 /**
@@ -821,7 +843,7 @@ export async function processConditionTurnEnd(actor) {
   if (!actor.getFlag?.(NS, "deceased")) await processHaemorrhageLimit(actor, lines);
 
   // Саркофаг Дредноута (стр. 57): электрошок в конце Хода снимает Оглушение
-  // целиком (не декремент stunnedRounds, как в processConditionTurnStart) —
+  // целиком (не декремент stunnedRounds, как в tickRoundConditions) —
   // кроме Галлюцинаций: если Оглушение вызвано ими (conds.hallucinogenic),
   // электрошок по мозгу их не лечит.
   if (conds.stunned && !conds.hallucinogenic && hasRuleFlag(actor, "sarcophagus.autoWakeFromStun")) {
@@ -939,6 +961,12 @@ export async function processConditionTurnEnd(actor) {
     }
     await actor.update(upd);
   }
+
+  // Счётчики «N Раундов» — последними: снятия выше (саркофаг, Громила) уже
+  // легли на актора, их не декрементируем повторно.
+  const roundUpdates = {};
+  await tickRoundConditions(actor, roundUpdates, lines);
+  if (Object.keys(roundUpdates).length) await actor.update(roundUpdates);
 
   if (lines.length) await postConditionCard(actor, lines);
 }

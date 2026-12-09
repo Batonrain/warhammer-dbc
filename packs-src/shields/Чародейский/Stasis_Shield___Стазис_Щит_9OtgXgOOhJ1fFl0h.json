@@ -5,7 +5,7 @@
   "system": {
     "description": "Чародейский дефлектор стазисной природы.",
     "notes": "",
-    "shieldNature": "warp",
+    "shieldNature": "technological",
     "shieldType": "deflector",
     "ratingMin": 1,
     "ratingMax": 60,
@@ -16,7 +16,7 @@
     "status": "inactive",
     "quality": "common",
     "availability": 4,
-    "weight": 4,
+    "weight": 2,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Силовые щиты» стр. 242)"
   },
   "_id": "9OtgXgOOhJ1fFl0h",

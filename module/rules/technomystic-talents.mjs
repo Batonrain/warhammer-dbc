@@ -120,7 +120,8 @@ export function recompileSources(items, target) {
 export function processCostOf(power) {
   const s = power?.system ?? {};
   if (isSlavoslovie(power) && s.compiled && !s.sustained) return slavoRating(power) / 2;
-  if (s.sustained) return Math.max(0, Number(s.sustainCost) || 0);
+  // «Процесс: X ⚙» (Голографическая Маска, Обряд Открытого Разума) — X, выбранный при активации.
+  if (s.sustained) return Math.max(0, Number(s.sustainCostX ? s.xValue : s.sustainCost) || 0);
   return 0;
 }
 

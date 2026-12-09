@@ -1,5 +1,6 @@
 // module/combat/damage.mjs
 
+import { isJointLocation } from "../rules/joint-hits.mjs";
 import { chainShieldIntercept } from "./wild-psyker.mjs";
 import { AURA_OF_CHAOS_FLAG, auraOfChaosPhenomenon } from "../rules/twin-spirit.mjs";
 import { anointedShieldBonus, ANOINTED_SHIELD_FLAG } from "../rules/terminator-talents.mjs";
@@ -30,6 +31,7 @@ import { applyDamageToHorde }   from "./horde-damage.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard, outcomeHtml, rollStatLine } from "../helpers/test-card.mjs";
 import { arkhanHaywireNote } from "./skitarii-modules.mjs";
+import { assassinFrameHaywireReduction } from "../rules/tech-assassin.mjs";
 import { haywireImmuneDevices, hasWarpforgedPlate } from "../rules/warpsmith.mjs";
 import { ablativeDamage, mountRangedApBonus, unrulyRiders } from "../rules/mount.mjs";
 import { LAST_DAMAGE_WEAPON_FLAG } from "./blood-flame.mjs";
@@ -47,6 +49,8 @@ import { conditionApplyFields } from "../sheets/tabs/conditions.mjs";
 import { conditionLevelField } from "../constants/conditions.mjs";
 import { isFrontArcHit, resolveAttackerToken } from "./facing.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
+/** Бионическое Сердце Good.Q/Best.Q: +1 T.b поглощения торсом (constants/capabilities.mjs). */
+export const BODY_TB_BONUS_CAPABILITY = "soak.bodyTbPlusOne";
 import { BONELESS_CAP, bonelessDamage, isFractureCrit } from "../rules/boneless.mjs";
 import { hasPugilistTalent, rollingWithPunchesBonus } from "../rules/pugilist-talents.mjs";
 import { hardenedSoulSoakBonus, hasResilienceTalent, trueGritDamage, HUNKER_DOWN_FLAG } from "../rules/resilience-talents.mjs";
@@ -95,6 +99,7 @@ import { processNurglingInfestation } from "./nurgling-infestation.mjs";
 import { throughShotPierces, throughShotReductionDie } from "./through-shot.mjs";
 import { activeAblativeArmorMods, getInstalledArmorMods } from "./armor-mods.mjs";
 import { ablativeApAfterHit } from "../rules/ablative-ap.mjs";
+import { FENRIS_KEY, FENRIS_RATING, fenrisApplies } from "../rules/runic-weave.mjs";
 import { determinationToFightReduction, determinationToFightWsReduction } from "../rules/determination-to-fight.mjs";
 import { justTheLightReduction } from "./just-the-light.mjs";
 import { coverApForLocation } from "../rules/cover-locations.mjs";
@@ -107,6 +112,11 @@ import { legacyHatredShieldApForLocation } from "../rules/legacy-weapon.mjs";
 import { applyHaywireToBoneHead } from "./bone-head.mjs";
 import { hasFleshmetal, fleshmetalMachineApCut, fleshmetalHaywireText } from "../rules/fleshmetal.mjs";
 import { negativeWoundsBonus } from "../rules/gunner-talents.mjs";
+import { superiorArmourAt, superiorArmourApplies, superiorArmourDamage } from "../rules/superior-armour.mjs";
+import { shieldGateOpen, psyShieldProfile } from "../rules/shield-gates.mjs";
+import { voltagheistShieldProfile, onVoltagheistShieldRoll, voltagheistShieldExpired, askVoltagheistUse } from "./voltagheist.mjs";
+import { luminenDrainOnDamage } from "./luminen-drain.mjs";
+import { fulguriteCoreNegates } from "./fulgurite-core.mjs";
 
 /** Электродуга Best.Q «Электрическая регенерация» (wdbc-3hgd0). */
 /** Отметка «этот всадник уже проходил тест удержания с этой карточки урона» (строка = номер всадника; дальше — без отметки). */
@@ -350,7 +360,21 @@ async function _applyHaywire(actor, rating, damage2 = "") {
   const cellNote = immune.length
     ? `<div class="dmg-tb-note">⛓ Ячейка Позора: ${immune.map(i => esc(i.name)).join(", ")} — иммунно к ЭМИ, работает как обычно.</div>`
     : "";
-  return `<div class="dmg-tb-note">📡 ЭМИ${rating ? ` (радиус ${rating} м)` : ""}: 1d10=<b>${total}</b> → <b>${tier.label}</b>. ${text}</div>${boneHeadNote}${arkhanNote}${armourNote}${cellNote}`;
+  // Демоническое оружие «игнорирует эффекты Haywire» (стр. 429, core-8 п.3.5).
+  const daemonArms = [...(actor?.items ?? [])].filter(i => i.type === "weapon" && i.system?.daemonWeapon?.bound);
+  const daemonNote = daemonArms.length
+    ? `<div class="dmg-tb-note">⛧ Демоническое оружие: ${daemonArms.map(i => esc(i.name)).join(", ")} — ЭМИ на него не действует.</div>`
+    : "";
+  // Фрейм Ассасина (Тех-Ассасин): «считает любой эффект Haywire на 4 меньше, чем
+  // он есть, в отношении своей бионики и кибернетики» (rules/tech-assassin.mjs).
+  const frameShield = assassinFrameHaywireReduction(actor);
+  let frameNote = "";
+  if (frameShield) {
+    const low = total - frameShield;
+    const lowTier = low >= 1 ? HAYWIRE_TABLE.find(t => low <= t.max) : null;
+    frameNote = `<div class="dmg-tb-note">🛡 Фрейм Ассасина: для его бионики и кибернетики мощность ${total}−${frameShield}=<b>${low}</b> → ${lowTier ? `<b>${lowTier.label}</b>` : "<b>без эффекта</b>"}.</div>`;
+  }
+  return `<div class="dmg-tb-note">📡 ЭМИ${rating ? ` (радиус ${rating} м)` : ""}: 1d10=<b>${total}</b> → <b>${tier.label}</b>. ${text}</div>${frameNote}${boneHeadNote}${arkhanNote}${armourNote}${cellNote}${daemonNote}`;
 }
 
 // ─── Маппинг места попадания → поле брони актора ──────────────────────────────
@@ -364,6 +388,11 @@ export const LOCATION_TO_ARMOR = {
   "Л. Нога":          "leftLeg",
   "Нога":             "rightLeg",
   "Сочленение / Шея": "head",
+  // Сочленения конечностей (rules/joint-hits.mjs): броня той самой конечности, AP÷3.
+  "Сочленение / П. Рука": "rightArm",
+  "Сочленение / Л. Рука": "leftArm",
+  "Сочленение / П. Нога": "rightLeg",
+  "Сочленение / Л. Нога": "leftLeg",
   "Глаз (Голова)":    "head"
 };
 
@@ -444,6 +473,10 @@ export function burningGraceSourceItem(actor) {
   }
   for (const armor of actor?.items ?? []) {
     if (armor.type !== "armor" || !armor.system?.equipped) continue;
+    // Силовая броня корбука (стр. 233): «Броня имеет модификации Thermal, Foam Sealant,
+    // Thrusters и Cooler» — встроенный Охладитель записан прямо на броне (wdbc-x1nz.4).
+    // Выключенная броня (active === false) «все её системы выключаются» — не действует.
+    if (armor.system?.active !== false && _hasMechKind(armor, "burningGrace")) return armor;
     for (const mod of getInstalledArmorMods(actor, armor)) {
       if (_hasMechKind(mod, "burningGrace")) return mod;
     }
@@ -525,10 +558,11 @@ async function _applyShieldOverload(shieldItem, actor, s, { attackerUuid = "", i
     if (attackerActor) {
       const retRoll = await new Roll(s.overloadRetaliateFormula).evaluate();
       overloadRolls.push(retRoll);
-      overloadExtraHtml += `<div class="roll-threshold" style="color:#c07000;">Перегрузка бьёт лучом в атакующего (${esc(attackerActor.name)}): <b>${retRoll.total}</b> E, Pen ${s.overloadRetaliatePen}, Незримое.</div>`;
+      const retWarp = !!s.overloadRetaliateWarp;
+      overloadExtraHtml += `<div class="roll-threshold" style="color:#c07000;">Перегрузка бьёт лучом в атакующего (${esc(attackerActor.name)}): <b>${retRoll.total}</b> E, Pen ${s.overloadRetaliatePen}, ${retWarp ? "Варп-Оружие" : "Незримое"}.</div>`;
       await applyDamageToActor(attackerActor, {
         rawDamage: retRoll.total, penetration: Number(s.overloadRetaliatePen) || 0,
-        damageType: "energy", hitLocation: "Торс",
+        damageType: "energy", hitLocation: "Торс", warpSoak: retWarp,
         attackerUuid: actor.uuid, attackerName: actor.name,
         weaponName: `${shieldItem.name}: Перегрузка`, weaponUuid: shieldItem.uuid,
         isRetaliation: true
@@ -551,7 +585,12 @@ async function _attackerIgnoresDaemonShield(attackerUuid, target) {
   return !!attacker && hasRuleFlag(attacker, "shield.ignoreDaemon");
 }
 
-async function _rollActiveShield(actor, { skipWarp = false, melee = false, damageSubtype = "", hitLocation = "", attackerUuid = "", isRetaliation = false, ignoreDomeShields = false } = {}) {
+async function _rollActiveShield(actor, opts = {}) {
+  const { skipWarp = false, melee = false, damageSubtype = "", hitLocation = "", attackerUuid = "", isRetaliation = false, ignoreDomeShields = false, grappleAttack = false, warpWeapon = false, psychicPower = false,
+    // Вольтагейст: щиты, которые на этом попадании решили не применять (окно выбора ниже).
+    excludeIds = [], rawDamage = 0,
+    // Рунная Броня Фенриса (core-9): контекст попадания; щит вязи — кандидат наравне с предметами.
+    fenris = null } = opts;
   // Ищем самый мощный активный щит (по currentRating). Освящённое оружие
   // (skipWarp) пропускает чародейские (варп-природные) щиты. Кровопомазанник
   // (wdbc-1rno, combat/turn-state-shield.mjs) даёт щит ТОЛЬКО от стрелковых
@@ -586,14 +625,39 @@ async function _rollActiveShield(actor, { skipWarp = false, melee = false, damag
       !(_hasShieldArmorGate(i) && (!_hasHardArmorAtBody(actor) || Number(wornOnly[hitArmorKey]) <= 0)) &&
       // Приём Пила (стр. 14, wdbc-x1nz.2.67): «игнорирует силовые щиты-купола»
       // — только shieldType "dome" (по умолчанию), не Дефлекторный/Сквозной.
-      !(ignoreDomeShields && (i.system.shieldType || "dome") === "dome")
+      !(ignoreDomeShields && (i.system.shieldType || "dome") === "dome") &&
+      // Вольтагейст Капелла вне своего срока (combat/voltagheist.mjs) — не участвует.
+      !voltagheistShieldExpired(i) && !excludeIds.includes(i.id) &&
+      // Борьба, Варп-Оружие против технологичных Poor.Q, Покровитель, «только
+      // от варпа и психосил», щит от Пси-Рейтинга, щит одной руки —
+      // rules/shield-gates.mjs (сверка Основной книги, пачка 3).
+      shieldGateOpen(i, actor, { grappleAttack, warpWeapon, psychicPower, hitLocation })
     )
     .sort((a, b) => (b.system.currentRating ?? 0) - (a.system.currentRating ?? 0))[0];
 
+  // Рунная Броня Фенриса (руническая вязь, core-9): 1-65 против психосил/Варп-оружия/Выжигания —
+  // бросается, только если нет щита-предмета сильнее (система катит один, сильнейший).
+  if (fenris && hasRuleFlag(actor, FENRIS_KEY) && fenrisApplies(fenris)
+      && (!shieldItem || (Number(shieldItem.system?.currentRating) || 0) < FENRIS_RATING)) {
+    const { rollFenrisWard } = await import("./runic-weaves.mjs");
+    return rollFenrisWard(actor, fenris);
+  }
   if (!shieldItem) return null;
 
   const s          = shieldItem.system;
-  const threshold  = s.overloadThreshold ?? 0;
+  // Мерцающие Робы: рейтинг и перегрузка — от бPR носителя на момент попадания.
+  const psyProfile = psyShieldProfile(shieldItem, actor);
+  // Вольтагейст Щит/Капелла (core-7 п.6, combat/voltagheist.mjs): рейтинг — по I
+  // техножреца на момент попадания (с Ризой — до I), не перегружается. Книга:
+  // «при каждом попадании выбирает, применять щит или нет», Ризу — «до броска»:
+  // окно; «не применять» — следующий по силе щит, если есть.
+  let vgProfile = null;
+  if (voltagheistShieldProfile(shieldItem, actor)) {
+    const use = await askVoltagheistUse(shieldItem, actor, { rawDamage });
+    if (!use.apply) return _rollActiveShield(actor, { ...opts, excludeIds: [...excludeIds, shieldItem.id] });
+    vgProfile = voltagheistShieldProfile(shieldItem, actor, { vestments: use.vestments });
+  }
+  const threshold  = psyProfile ? psyProfile.overload : vgProfile ? 0 : (s.overloadThreshold ?? 0);
   const shieldType = s.shieldType        || "dome";
   const shieldNature = s.shieldNature    || "technological";
 
@@ -605,7 +669,8 @@ async function _rollActiveShield(actor, { skipWarp = false, melee = false, damag
     : null;
   // Помазанник (Чемпион Терминатор, rules/terminator-talents.mjs): разовые +35 к рейтингу против этого попадания.
   const anointedBonus = anointedShieldBonus(actor);
-  const rating = (subtypeOverride ? Number(subtypeOverride.shieldSubtypeRatingMax) : (s.currentRating ?? 0)) + anointedBonus;
+  const baseRating = psyProfile ? psyProfile.rating : vgProfile ? vgProfile.rating : (s.currentRating ?? 0);
+  const rating = (subtypeOverride ? Number(subtypeOverride.shieldSubtypeRatingMax) : baseRating) + anointedBonus;
   if (anointedBonus) await actor.unsetFlag("warhammer-dbc", ANOINTED_SHIELD_FLAG);
 
   // Бросок d100
@@ -624,6 +689,12 @@ async function _rollActiveShield(actor, { skipWarp = false, melee = false, damag
   let overloadRolls = [];
   let overloadExtraHtml = "";
   if (overloaded) ({ overloadRolls, overloadExtraHtml } = await _applyShieldOverload(shieldItem, actor, s, { attackerUuid, isRetaliation }));
+  // Вольтагейст: успешное отражение стоит техножрецу ⚡ (Компенсатор) и даёт заряд Воздаяния.
+  if (vgProfile && blocked) {
+    const vg = await onVoltagheistShieldRoll(shieldItem, vgProfile, blocked);
+    overloadRolls.push(...vg.rolls);
+    overloadExtraHtml += vg.html;
+  }
 
   // Аура Хаоса (Дар Одержимого, apps/twin-spirit.mjs): «на любом дубле при
   // успешном броске на щит он вызывает Феномен» — бросок по таблице сразу.
@@ -841,6 +912,14 @@ export async function applyDamageToActor(actor, damageData) {
     }, { sound: false });
     return;
   }
+  // Козёл Отпущения (руническая вязь, core-9): урон психосил и варп-оружия уходит носителю второй вязи в 90 м.
+  { const { scapegoatRedirect } = await import("./runic-weaves.mjs");
+    const goat = await scapegoatRedirect(actor, damageData);
+    if (goat) {
+      await postTestCard(actor, { title: `Козёл Отпущения: ${esc(actor.name)} → ${esc(goat.name)}`,
+        lines: [`<div class="roll-threshold">Урон «${esc(damageData.weaponName || "")}» получает носитель второй вязи — ${esc(goat.name)}.</div>`] }, { sound: false });
+      return applyDamageToActor(goat, { ...damageData, scapegoatRedirected: true });
+    } }
   // «Крайне миролюбив» (wdbc-gzuf, Серый Человек) — флаг «атакован в этом
   // бою» взводится здесь, в единой точке резолва урона (обычные атаки через
   // hooks.mjs, атаки Орды через horde-sheet.mjs — оба пути доходят сюда).
@@ -945,7 +1024,7 @@ export async function applyDamageToActor(actor, damageData) {
       blast: damageData.blast, flame: damageData.flame, spray: damageData.spray, scatter: damageData.scatter }) };
   }
   const {
-    rawDamage,       // число — урон до поглощения
+    rawDamage: rawDamageIn, // число — урон до поглощения (Сверхброня ниже может его уполовинить)
     penetration,     // число — бронепробитие
     damageType,      // строка — "impact", "rending" и т.д.
     damageSubtype = "", // строка — подвид в скобках книги: "crushing"/"fragmentation"/
@@ -956,9 +1035,11 @@ export async function applyDamageToActor(actor, damageData) {
     isRetaliation = false, // Перегрузка-возмездие щита (wdbc-1rno.2): true — это САМ ответный удар, обрывает цепь у _rollActiveShield ниже
     weaponName,      // строка
     weaponUuid = "", // Кровавое Пламя (wdbc-1rno): «убил этим оружием» — deathButtonHtml ниже
-    felling = 0,     // Разящее (X): −X к Сверхъест. Стойкости цели
+    techSource = "", // Техночудо-источник урона «uuid;активация;⚡ уплачено»: Люминен Вытягивание (combat/luminen-drain.mjs)
+    felling = 0,    // Разящее (X): −X к Сверхъест. Стойкости цели
     primitive = false, // Примитивное: броня цели ×2 (макс +6)
     ignoreShield = false, // Омывание (Flush) / Варп-Оружие: игнор щита
+    ignoreCover = false,  // Омывание (Flush) / Спрей: «игнорирует укрытия цели» (05-01)
     ignoreDomeShields = false, // Приём Пила (стр. 14, wdbc-x1nz.2.67): игнор щитов-куполов
     stunManeuver = false, // Приём Оглушить (стр. 14, wdbc-x1nz.2.66.3): непоглощённый урон → Оглушение вместо Ран
     warpSoak = false,  // Варп-Оружие: поглощение по W.b вместо AP+T.b
@@ -981,7 +1062,7 @@ export async function applyDamageToActor(actor, damageData) {
     ignoreArmour = false, // Заломить (стр. 12, Борьба): урон "игнорирующий броню" — AP=0, T.b всё равно поглощает
     blast = 0,   // Взрывное(X): уже в damageData для доп. попаданий по Орде — Странной Неуязвимости нужен сам факт свойства (wdbc-1rno)
     spray = false, // Распыление: свойство присутствует (wdbc-1rno)
-    hasExtreme = false, // Экстремальный Урон (wdbc-x1nz.2.50): гарантирует 1 непоглощаемого урона ниже
+    hasExtreme: hasExtremeIn = false, // Экстремальный Урон (wdbc-x1nz.2.50): гарантирует 1 непоглощаемого урона ниже
     opportunistFloor = false, // Оппортунист/versatile 10-10 (wdbc-1rno.35): минимум 1d10−2(мин.1) вместо флэт-1
     breachNoDouble = false, // Облучить (Талант Оружейника): пробитие брони Rad без удвоения AP цели
     negWoundsBonus = 0, // Пробивной Удар (rules/gunner-talents.mjs): +N к урону, если Раны уйдут в минус
@@ -992,8 +1073,13 @@ export async function applyDamageToActor(actor, damageData) {
     oneWillGoDown = false, // Один Из Нас Падёт (combat/one-will-go-down.mjs): цель выведена из строя → 1 Усталости атакующему
     haymaker = false,    // Тяжёлый Хук (combat/pugilist-strikes.mjs): попавшая цель проходит S+0 vs S+0 или Ничком — кнопка в карточке
     ignoreSubtypeImmunity = false, // Огонь Души (combat/soulfire.mjs): иммунитет к подвиду этого попадания не действует
+    ignoreHandShield = false, // Омывание (Flush) / Спрей: «игнорирует бонусные AP от Защиты щитов» (ручных, стр. 202)
+    grappleAttack = false, // Урон приёма в Борьбе (gm-relay source "grapple"): купол и сквозной щит не срабатывают (стр. 240)
+    psychicPowerType = null, // Урон психосилы (null — не психосила): Корона Красной Бронзы срабатывает только от варпа и психосил
     sourceMessageId = "" // карточка атаки, с которой пришёл урон — к ней привязан итог пробития (wdbc-x1nz.2.79)
   } = damageData;
+  let rawDamage = rawDamageIn;
+  let hasExtreme = hasExtremeIn;
 
   // Упорство (combat/tenacity.mjs): урон по этой карточке применён — повтор больше не переспрашивает.
   if (melee) await markMeleeDamageApplied(attackerUuid, sourceMessageId);
@@ -1006,13 +1092,12 @@ export async function applyDamageToActor(actor, damageData) {
   // let: Прикрытие Головы (Талант Стойкости) ниже может перенести попадание на руку.
   let hitLocation = redirectHitLocationForHeadless(redirectHitLocationForMachine(rawHitLocation, actor), actor);
 
-  // ── Бросок щита (если есть активный) ─────────────────────────────────────
-  // ignoreShield (Flush/Варп) — щит не катится совсем; sanctified — катится, но
-  // варп-природные (чародейские) щиты пропускаются.
-  const shieldResult = ignoreShield ? null : await _rollActiveShield(actor, { skipWarp: sanctified || await _attackerIgnoresDaemonShield(attackerUuid, actor), melee, damageSubtype, hitLocation, attackerUuid, isRetaliation, ignoreDomeShields });
-
-  // Если щит заблокировал — урон аннулирован, выходим
-  if (shieldResult?.blocked) return;
+  // Бросок щита — ниже, после Поглощения (стр. 240, решение Сергея 27.11.2026
+  // по вопросу 13 сверки): «Силовые щиты обеспечивают дополнительный уровень
+  // защиты после Избегания и Поглощения. Когда персонаж получает попадание,
+  // наносящее непоглощенный урон или другой вредоносный эффект, он должен
+  // пройти тест…». Попадание, которое броня поглотила целиком, щит не трогает.
+  let shieldResult = null;
 
   // ── Расчёт поглощения ─────────────────────────────────────────────────────
   const system    = actor.system;
@@ -1055,14 +1140,25 @@ export async function applyDamageToActor(actor, damageData) {
   if (chainShield.handled) return;
 
   // Прикрытие Головы (Талант Стойкости): раз в Раунд попадание в голову можно
-  // перенести на руку. Здесь, а не раньше: попадание, которое щит аннулировал или
-  // иммунитет проигнорировал, Раунд не тратит; и до armorKey/поглощения — от места
+  // перенести на руку. Здесь, а не раньше: попадание, которое иммунитет
+  // проигнорировал, Раунд не тратит (щит бросается позже, после Поглощения, по
+  // уже перенесённому месту); и до armorKey/поглощения — от места
   // зависят AP брони, укрытие и таблица Критического Эффекта.
   const headGuard = await headGuardOffer(actor, hitLocation);
   hitLocation = headGuard.hitLocation;
 
   const absorption = system.absorption || {};
   const armorKey  = LOCATION_TO_ARMOR[hitLocation] || "body";
+  // Сверхброня (стр. 235, rules/superior-armour.mjs): Pen ≤ второго профиля —
+  // урон вдвое (окр.▲) до поглощения и без Экстремального Урона. Варп-Оружие
+  // и «игнорирующий броню» урон броню обходят целиком — сверхброни для них нет.
+  const superior = (warpSoak || ignoreArmour) ? { rating: 0, item: null } : superiorArmourAt(actor, armorKey, hitLocation);
+  const superiorHalved = superiorArmourApplies(superior.rating, penetration);
+  const superiorRawBefore = rawDamage;
+  if (superiorHalved) {
+    rawDamage = superiorArmourDamage(rawDamage);
+    hasExtreme = false;
+  }
   // Замена Крови, субмутация «Ртуть» (wdbc-q0q8): часть тела, отмеченная
   // прошлым ранением, иммунна к E(Ls) — полный игнор попадания, тот же приём,
   // что damageImmunity.subtype.* выше, но по конкретной локации, а не всему
@@ -1154,6 +1250,10 @@ export async function applyDamageToActor(actor, damageData) {
       tb -= Math.min(felling, Math.max(0, unnaturalT));
       tb  = Math.max(0, tb);
     }
+    // Бионическое Сердце Good.Q/Best.Q (книга, стр. 259): «+1 к T.b в расчёте
+    // поглощения урона торсом» — только торс и только T.b, не значение T
+    // (сверка core, пачка 4; раньше имплант давал +1 к T любого Качества).
+    if (armorKey === "body" && hasRuleFlag(actor, BODY_TB_BONUS_CAPABILITY)) tb += 1;
     // Пестигор Плакальщик: T.b ×2 в течение 1 Раунда после применения (wdbc-gao07).
     tb = mournerTb(actor, tb);
     // Daemonic (X): психосилы, Force/Sanctified/Warp Weapon, Демоническое и
@@ -1197,7 +1297,9 @@ export async function applyDamageToActor(actor, damageData) {
       // «Применить урон» (attack-card.mjs/hooks.mjs). Срабатывает, только
       // если щит реально дал максимум этой локации (shieldSourceLoc) —
       // иначе выключать нечего, победила обычная броня.
-      const shieldExcluded = shieldOutOfArc && !!absorption.shieldSourceLoc?.[armorKey];
+      // Омывание/Спрей (стр. 202): «игнорирует… бонусные AP от Защиты щитов» —
+      // тот же расчёт без ручного щита, что и у атаки вне его арки.
+      const shieldExcluded = (shieldOutOfArc || ignoreHandShield) && !!absorption.shieldSourceLoc?.[armorKey];
       const baseArmorAP = shieldExcluded
         ? (absorption.noShield?.[armorKey] ?? 0) - (absorption.toughnessBonus ?? 0)
         : (absorption[armorKey] ?? 0) - (absorption.toughnessBonus ?? 0);
@@ -1306,7 +1408,9 @@ export async function applyDamageToActor(actor, damageData) {
       // Больший, а не сумма: это одна и та же стена, и сложить её с собой
       // значило бы дать двойную защиту тому, кто и стоял за ней, и отскочил в неё.
       const declaredCover = Math.max(recoilCover, regionAp);
-      const combinedCoverBase = Math.max(coverApForLocation(system.cover, armorKey, declaredCover, { hunker }), manualCover);
+      const coverBeforeFlush = Math.max(coverApForLocation(system.cover, armorKey, declaredCover, { hunker }), manualCover);
+      if (ignoreCover && coverBeforeFlush > 0) coverWearNote = `Омывание: укрытие (${coverBeforeFlush} AP) проигнорировано`;
+      const combinedCoverBase = ignoreCover ? 0 : coverBeforeFlush;
       coverFromRecoil = recoilCover > 0 && combinedCoverBase === recoilCover && manualCover < recoilCover && regionAp < recoilCover;
       // Взрывы и Окружение (стр. 36, wdbc-x1nz.2.63): укрытие вдвое эффективнее
       // против любого Взрывного, втрое — против взрывов X Dmg, вчетверо —
@@ -1379,6 +1483,36 @@ export async function applyDamageToActor(actor, damageData) {
   // его до 1, пока запас Ран полон, — первый же удар снимает слой, и дальше
   // Черта молчит до полного восстановления.
   let rawNet = Math.max(0, rawDamage - totalAbsorption - incomingReduction);
+
+  // ── Бросок щита (стр. 240): после Избегания и Поглощения ────────────────
+  // Только если попадание наносит непоглощённый урон «или другой вредоносный
+  // эффект»: Экстремальный минимум, ЭМИ, разъедание брони (Разъедающее,
+  // Касание Энтропии). ignoreShield — приём/источник, который щит обходит
+  // целиком; sanctified — катится, но чародейские щиты пропускаются.
+  const harmfulEffect = hasExtreme || haywireActive || corrosiveRating > 0 || entropyRating > 0;
+  // Фульгуритовое Ядро (core-7 п.6, combat/fulgurite-core.mjs): Реакцией
+  // нивелирует попадание E(El) целиком — раньше щита, чтобы игрок решал сам.
+  if ((rawNet > 0 || harmfulEffect) && await fulguriteCoreNegates(actor, { damageSubtype, rawDamage })) {
+    if (actorUpdate["system.cover.ap"] !== undefined) await actor.update({ "system.cover.ap": actorUpdate["system.cover.ap"] });
+    return;
+  }
+  if (!ignoreShield && (rawNet > 0 || harmfulEffect)) {
+    const skipWarp = sanctified || await _attackerIgnoresDaemonShield(attackerUuid, actor);
+    shieldResult = await _rollActiveShield(actor, {
+      skipWarp,
+      melee, damageSubtype, hitLocation, attackerUuid, isRetaliation, ignoreDomeShields,
+      grappleAttack, warpWeapon: warpSoak, psychicPower: psychicPowerType != null, rawDamage: rawNet,
+      // Рунная Броня Фенриса (руническая вязь, core-9): участвует в выборе «сильнейший щит».
+      fenris: { warpWeapon: warpSoak, psychicPower: psychicPowerType != null,
+        psychicIndirect: !!damageData.psychicIndirect, sanctified: skipWarp }
+    });
+    if (shieldResult?.blocked) {
+      // Попадание аннулировано: ни Ран, ни пробития, ни разъедания брони.
+      // Износ укрытия остаётся — выстрел прошёл сквозь стену до щита.
+      if (actorUpdate["system.cover.ap"] !== undefined) await actor.update({ "system.cover.ap": actorUpdate["system.cover.ap"] });
+      return;
+    }
+  }
   // Пробитие (wdbc-k0ff): броня этой локации скомпрометирована. Считается
   // своим расчётом книги (стр. 42, wdbc-x1nz.2.78: AP ×2, ×3 против I(Cr),
   // без T.b — armorBreachOutcome), а не «любой непоглощённый урон»: удар,
@@ -1673,8 +1807,17 @@ export async function applyDamageToActor(actor, damageData) {
   // признаёт смерть (галочка на вкладке Тело ИЛИ кнопка в крит-строке), а не
   // только по редкой крит-строке с явным глаголом смерти. Пишется на любом
   // ранении: «последнее» и есть то, от которого умерли.
+  // Люминен Вытягивание (core-7 п.6): Люминен Шок нанёс непоглощённый урон —
+  // техножрецу +1 ⚡ и возврат цены Шока (автоуспех Компенсатора), цели +1 Усталости.
+  if (techSource && netDamage > 0) await luminenDrainOnDamage(actor, { techSource, attackerUuid });
+
   if (weaponUuid && netDamage > 0) {
     await actor.setFlag("warhammer-dbc", LAST_DAMAGE_WEAPON_FLAG, weaponUuid);
+    // Плоть от Плоти (руническая вязь, core-9): оружие запоминает последнюю раненую им душу.
+    const { markFleshOfFlesh, cobaltFlameOnDamage } = await import("./runic-weaves.mjs");
+    await markFleshOfFlesh(weaponUuid, actor);
+    // Кобальтовое Пламя (руническая вязь, core-9): заражённая цель — тест T на исцеление болезней.
+    await cobaltFlameOnDamage(weaponUuid, actor, netDamage);
     // Закалённое в Крови (Берсерк Кхорна): рукопашное R-оружие нанесло урон — до конца боя его не выбить.
     await temperedOnDamage(attackerUuid, weaponUuid, netDamage);
     // Жнец (combat/reaper-chain.mjs): был ли это рукопашный Натиск — решит setDeceased, когда смерть констатируют.
@@ -1702,7 +1845,7 @@ export async function applyDamageToActor(actor, damageData) {
   // теста, в отличие от Жнеца выше. Сочленение — только Избирательная атака
   // «Сочленение / Шея» (attack-outcome.mjs).
   let butcherBleedNote = "";
-  if (reaperWeaponItem && hitLocation === "Сочленение / Шея" && itemHasName(reaperWeaponItem, "Нартеций")
+  if (reaperWeaponItem && isJointLocation(hitLocation) && itemHasName(reaperWeaponItem, "Нартеций")
       && reaperWeaponItem.parent && hasRuleFlag(reaperWeaponItem.parent, "medic.core.butcher")) {
     const bleed = conditionApplyFields("bleeding", null, actor);
     if (Object.keys(bleed).length) {
@@ -1913,7 +2056,8 @@ export async function applyDamageToActor(actor, damageData) {
   if (mournerNote) propNotes.push(mournerNote);
   if (adaptOnlyBonus > 0) propNotes.push(`Адаптация: +${adaptOnlyBonus} Поглощения`);
   if (rollingBonus > 0) propNotes.push(`Скользить за Ударами: +${rollingBonus} Поглощения (½A.b против безоружной атаки)`);
-  if (ignoreShield && !warpSoak) propNotes.push("Омывание: щит проигнорирован");
+  if (ignoreHandShield && absorption.shieldSourceLoc?.[armorKey]) propNotes.push("Омывание: AP ручного щита не считается");
+  if (superiorHalved) propNotes.push(`Сверхброня (${superior.item?.name ?? "броня"}, ${superior.rating}): Pen ${penetration || 0} — урон вдвое ${superiorRawBefore} → ${rawDamage}, без Экстремального Урона (крит с карточки атаки не применять)`);
   if (ignoreArmour && !warpSoak) propNotes.push("Приём Борьбы: броня проигнорирована");
   if (!warpSoak) {
     const pfNote = absorption.propFlags?.[armorKey] || {};
@@ -1935,10 +2079,18 @@ export async function applyDamageToActor(actor, damageData) {
     if (damageSubtype && pfNote.tripleApVsSubtype?.[damageSubtype])
       propNotes.push(`AP брони ×3 против ${DAMAGE_SUBTYPES[damageSubtype]?.label || damageSubtype}`);
     if (pfNote.noRanged && !melee)                    propNotes.push("Стержни: без AP от стрелковой атаки");
-    if (pfNote.noJointCalled && hitLocation === "Сочленение / Шея") propNotes.push("Стержни: без AP в Сочленение");
+    if (pfNote.noJointCalled && isJointLocation(hitLocation)) propNotes.push("Стержни: без AP в Сочленение");
     if (pfNote.noEyeCalled  && hitLocation === "Глаз (Голова)")     propNotes.push("Открытый шлем: без AP в Глаз");
-    if (!pfNote.noJointCalled && hitLocation === "Сочленение / Шея")
-      propNotes.push(pfNote.noJointReduction ? "Мягкая: без сочленений, полный AP" : "Сочленение: AP÷3");
+    if (!pfNote.noJointCalled && isJointLocation(hitLocation)) {
+      // Подпись по тем же слоям, что расчёт resolveArmorAbsorptionAP: смесь
+      // Мягкой с Жёсткой — не «полный AP», а лучшее из ÷3 и AP Мягкой
+      // (Скрытые Сочленения; живая проверка 27.11.2026, Sahara task-36b1).
+      const jl = absorption.layers?.[armorKey];
+      const soft = Array.isArray(jl) ? jl.some(l => l.nullers?.isSoft) : !!pfNote.noJointReduction;
+      const hard = Array.isArray(jl) && jl.some(l => !l.nullers?.isSoft);
+      propNotes.push(soft && !hard ? "Мягкая: без сочленений, полный AP"
+        : soft ? "Сочленение: лучшее из AP÷3 и AP Мягкой (Скрытые Сочленения)" : "Сочленение: AP÷3");
+    }
     if (!pfNote.noEyeCalled && hitLocation === "Глаз (Голова)")
       propNotes.push(pfNote.isPowerArmor ? "Силовой шлем: 4 AP на глаза" : "Глаз: AP шлема проигнорирован");
     if (primitive && pfNote.blocksPrimitiveDouble)    propNotes.push("Примитивная броня: без бонуса AP примитивного оружия");

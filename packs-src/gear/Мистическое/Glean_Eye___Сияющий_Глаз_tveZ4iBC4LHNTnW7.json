@@ -83,7 +83,7 @@
               "rerollScope": "all",
               "rerollChar": "ag",
               "rerollMode": "keepBest",
-              "modScope": "skill",
+              "modScope": "evasion",
               "modValueMode": "flat",
               "modCharBonus": "inf",
               "rerollWho": "self",

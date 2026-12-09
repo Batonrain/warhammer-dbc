@@ -22,6 +22,7 @@
     "testChar": "int",
     "testMod": -30,
     "failureType": "summon",
+    "failureKind": "aversion",
     "aversionPerFail": 5,
     "rollPaths": [
       {

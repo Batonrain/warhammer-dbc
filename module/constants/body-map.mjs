@@ -65,6 +65,7 @@ const CAT_COLORS = {
   mechEnergy:   "#ff9a3c",   // семейство Механикус — единый янтарь
   mechFocus:    "#ff9a3c",
   mechOther:    "#ff9a3c",
+  mechFrame:    "#ff9a3c",
   mechadendrite:"#ff9a3c",
   bionic:       "#4dd2ff",
   "bionic-arm": "#4dd2ff",   // подвид "bionic" (wdbc-hgua) — та же бионика, свой цвет не нужен

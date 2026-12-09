@@ -286,9 +286,13 @@
         </div>
         {{#if isSummonLike}}
         <div class="wv-block wv-lore">
-          <div class="wv-block-title">ФОРМЫ ПРИЗЫВА</div>
+          <div class="wv-block-title" title="Вселение и Хост не дестабилизируются; Истинная Форма нестабильна">ФОРМА ПРИЗЫВА</div>
           {{#each summonForms as |f|}}
-          <div class="wv-form"><b>{{f.label}}</b> — {{f.dur}}<div class="wv-form-note">{{f.note}}</div></div>
+          <label class="wv-form wv-form-pick {{#if f.selected}}on{{/if}}">
+            <input type="radio" name="ritSummonForm" value="{{f.key}}" {{#if f.selected}}checked{{/if}}/>
+            <b>{{f.label}}</b> — {{f.dur}}
+            <div class="wv-form-note">{{#unless (eq f.key "trueForm")}}Без дестабилизации. {{/unless}}{{f.note}}</div>
+          </label>
           {{/each}}
         </div>
         {{/if}}

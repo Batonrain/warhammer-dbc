@@ -25,6 +25,7 @@ import { legacyInstinctiveInitiativeBonus, legacyForewarnedInitiativeBonus } fro
 import { apocryphaMax, hasApocryphaCoil } from "../technomystic-resources.mjs";
 import { coilsEnergyMaxBonus, coilsInitiativeBonus } from "../electropriest.mjs";
 import { brokenChainsPrBonus } from "../wild-psyker-talents.mjs";
+import { frameCognitionMaxMod, frameCognitionRegenMod, frameEnergyMaxMod } from "../frames.mjs";
 
 /**
  * @param {object} actor            актор — для возможностей (hasRuleFlag) и предметов
@@ -83,8 +84,10 @@ export function prepareFinalPools(actor, system, { chars, agBonus, traitInitMod,
     const ib = chars.int?.bonus ?? 0;
     const virtualMemoryCopies = system.noosphereConnected
       ? Math.min(3, ruleFlagLabels(actor, "technomystic.core.virtualMemory").length) : 0;
-    system.cognition.max   = ib + virtualMemoryCopies * 2;
-    system.cognition.regen = Math.ceil(ib / 2);
+    // Фреймы (rules/frames.mjs): Максимус +5 к максимуму; Лексмеханик +1,
+    // Эксплоратор −1 к восстановлению в Ход.
+    system.cognition.max   = ib + virtualMemoryCopies * 2 + frameCognitionMaxMod(actor);
+    system.cognition.regen = Math.max(0, Math.ceil(ib / 2) + frameCognitionRegenMod(actor));
   }
 
   // ── Энергия (Катушка Потенции) + Техночудеса Кибернетики Механикум ──────
@@ -97,7 +100,8 @@ export function prepareFinalPools(actor, system, { chars, agBonus, traitInitMod,
     const powerCacheBonus = hasRuleFlag(actor, "technomystic.core.powerCache")
       ? Math.ceil((chars.int?.bonus ?? 0) / 2) : 0;
     // Катушки Электрожреца: +W.b к максимуму заряда (rules/electropriest.mjs).
-    const coilsMax = coilsEnergyMaxBonus(actor);
+    // Фреймы (rules/frames.mjs): Лексмеханик −2, Максимус +5.
+    const coilsMax = coilsEnergyMaxBonus(actor) + frameEnergyMaxMod(actor);
     system.energy.bonusMax = implantEnergyMax + powerCacheBonus + coilsMax;
     // Астральный Конвертер (Малагра): «Катушка Потенции с 10 зарядами» — база не ниже 10.
     const energyBase = Math.max(system.energy.max || 0, astralConverterBase(actor));
@@ -155,6 +159,9 @@ export function prepareFinalPools(actor, system, { chars, agBonus, traitInitMod,
     }
     system.psyker.sustain       = sustainedCost;
     system.psyker.currentRating = Math.max(0, (system.psyker.rating || 0) - sustainedCost);
+    // Не в схеме (производное): тPR без пола 0 — «тPR < 0 — все поддерживаемые развеиваются»
+    // (книга стр. 289, combat/psychic-sustain.mjs::overstretchedTriggered).
+    system.psyker.rawRating = (system.psyker.rating || 0) - sustainedCost;
     // «Независимо от обстоятельств всегда считается Связанным» (Серый
     // Человек, wdbc-gzuf) — Природа Дара выставляется один раз в чаргене
     // (дропдаун), но здесь пересчитывается каждый цикл, так что ручная

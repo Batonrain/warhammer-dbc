@@ -12,6 +12,8 @@ import { collectTestMods } from "../../rules/roll-mods.mjs";
 import { antivenomImmune } from "../../rules/medic-chemistry.mjs";
 import { stunTaintFor, STUN_TAINT_ACTOR_FLAG } from "../../rules/stun-taint.mjs";
 import { expiryAtFor } from "../../rules/drug-expiry.mjs";
+import { isTimedUnit, drugExpiryAt, roundsCounterFor, charDamageStats, drugDurationLabel, testModsLabel } from "../../rules/drug-effects.mjs";
+import { applyCharDamage } from "../../combat/char-damage.mjs";
 import { computeWoundHealing } from "./wounds.mjs";
 import { woundLossUpdates } from "../../rules/wounds.mjs";
 import { conditionLevelField, CONDITIONS } from "../../constants/conditions.mjs";
@@ -341,8 +343,16 @@ export async function applyDrug(owner, item, recipient = null) {
   // Срок по игровому времени (поле gameMinutes, rules/drug-expiry.mjs): те же
   // поправки получателя, что у срока выше (Новые Люди вдвое, Пожиратель Змей,
   // Алхимическое Чудовище), — пропорционально ему. null — вручную.
+  // Срок в единицах книги (durationUnit, rules/drug-effects.mjs) — бросок срока
+  // уже с поправками получателя; без единицы — прежнее поле gameMinutes.
+  const unit = sys.durationUnit || "";
   const gameMinutes = (Number(sys.gameMinutes) || 0) * (rolledRounds > 0 ? resolvedRounds / rolledRounds : 1);
-  const expiresAt = expiryAtFor({ gameMinutes }, game.time.worldTime);
+  const expiresAt = isTimedUnit(unit)
+    ? drugExpiryAt(resolvedRounds, unit, game.time.worldTime)
+    : expiryAtFor({ gameMinutes }, game.time.worldTime);
+  // Счётчик Раундов боя — только у срока в Раундах («60 ход.» у часового
+  // Потрошителя вводил в заблуждение); без единицы — как раньше.
+  const roundsLeft = unit ? roundsCounterFor(resolvedRounds, unit) : resolvedRounds;
 
   const itemUpdates = {
     "system.quantity": qty,
@@ -350,7 +360,7 @@ export async function applyDrug(owner, item, recipient = null) {
     "system.activeEffect.isAfterEffect": false,
     "system.activeEffect.appliedAt": game.time.worldTime,
     "system.activeEffect.expiresAt": expiresAt,
-    "system.activeEffect.roundsRemaining": resolvedRounds,
+    "system.activeEffect.roundsRemaining": roundsLeft,
     "system.activeEffect.charDamageStat": "",
     "system.activeEffect.charDamageAmount": 0
   };
@@ -457,7 +467,7 @@ export async function applyDrug(owner, item, recipient = null) {
         isAfterEffect: false,
         appliedAt: game.time.worldTime,
         expiresAt,
-        roundsRemaining: resolvedRounds,
+        roundsRemaining: roundsLeft,
         charDamageStat: "",
         charDamageAmount: 0
       };
@@ -489,7 +499,7 @@ export async function applyDrug(owner, item, recipient = null) {
   }
   if (sys.duration) {
     chatContent += durationRollStr
-      ? `<div class="roll-threshold">⏱ Длительность: <b>${sys.duration}</b> → <b>${durationRollStr}</b> раундов/минут</div>`
+      ? `<div class="roll-threshold">⏱ Длительность: <b>${sys.duration}</b> → <b>${durationRollStr}</b> ${isTimedUnit(sys.durationUnit) ? `(${drugDurationLabel(resolvedRounds, sys.durationUnit)}, кончится само)` : "раундов/минут"}</div>`
       : `<div class="roll-threshold">⏱ Длительность: <b>${sys.duration}</b></div>`;
   }
   if (sys.effect) {
@@ -497,6 +507,9 @@ export async function applyDrug(owner, item, recipient = null) {
   }
   if (statModParts.length > 0) {
     chatContent += `<div class="roll-threshold">${rollIcon("chart","#8fd0ff")}Модификаторы: <b>${statModParts.join(", ")}</b></div>`;
+  }
+  if (sys.testMods) {
+    chatContent += `<div class="roll-threshold">${rollIcon("chart","#8fd0ff")}К тестам (не к Характеристикам): <b>${esc(testModsLabel(sys.testMods))}</b></div>`;
   }
 
   if (fx.removesBleedingLevels > 0)
@@ -649,7 +662,14 @@ export async function triggerAfterEffect(actor, item) {
   // действие препарата просто кончается, пост-эффект не наступает — раньше
   // Дар гасил только тест Зависимости, а пост-эффект приходил как обычно.
   // Новые Люди (Йигори): «игнорирует побочные эффекты» — тот же исход.
-  const aftermathImmune = drugAftermathImmunity(actor) || (ignoresDrugSideEffects(actor) ? "Новые Люди" : "")
+  // Иммунитет к ядам (книга, стр. 276: «Иммунитет к ядам также дает иммунитет к
+  // пост-эффектам Химии») — только здесь: от зависимости он не спасает
+  // («Иммунитет к ядам не дает иммунитета к эффектам зависимости»), поэтому в
+  // drugAftermathImmunity (её читает и тест Зависимости) его нет.
+  const poisonImmune = hasRuleFlag(actor, POISON_IMMUNE_CAPABILITY)
+    ? (ruleFlagLabels(actor, POISON_IMMUNE_CAPABILITY)[0] || "Иммунитет к ядам") : "";
+  const aftermathImmune = drugAftermathImmunity(actor) || poisonImmune
+    || (ignoresDrugSideEffects(actor) ? "Новые Люди" : "")
     || (hasNectarOfTheGods(actor) ? "Талант «Нектар Богов»" : "");
   if (aftermathImmune) {
     await deactivateDrugEffect(item);
@@ -719,32 +739,63 @@ export async function triggerAfterEffect(actor, item) {
   if (Object.keys(actorUpdates).length > 0) await actor.update(actorUpdates);
   if (fatRes) await announceFatigueChange(actor, fatRes);
 
+  // Урон в Характеристики пост-эффекта — обычный урон (книга: «Наносит 3d10
+  // урона в P»): единой точкой combat/char-damage.mjs, в system.charLoss —
+  // держится после конца пост-эффекта и лечится как любой урон (1 в час).
+  // Раньше он вычитался, только пока препарат отмечен активным, и пропадал по
+  // кнопке «Эффект завершён». Несколько Характеристик («s,t» — Шквал) — бросок
+  // один на все («бросать один раз для обоих», Стимул).
   const cd = sys.afterEffectCharDamage || {};
-  let charDamageStat = "";
+  const charDamageKeys = charDamageStats(cd.stat);
   let charDamageAmount = 0;
   let charDamageRoll = null;
   let charDamageDiceStr = "";
+  const charDamageApplied = [];
 
-  if (cd.stat && cd.formula) {
+  if (charDamageKeys.length && cd.formula) {
     const chars = actor.system.characteristics;
     const resolved = resolveCharFormula(cd.formula, chars, actor.system.corruptionBonus ?? 0);
     try {
       charDamageRoll = await new Roll(resolved).evaluate();
       charDamageAmount = Math.max(0, charDamageRoll.total);
-      charDamageStat = cd.stat;
       charDamageDiceStr = rollTermsExpression(charDamageRoll);
     } catch(e) {
       ui.notifications.warn(`Не удалось бросить формулу урона в характеристику: ${cd.formula}`);
       console.error(e);
+    }
+    if (charDamageAmount > 0) {
+      for (const key of charDamageKeys) {
+        const res = await applyCharDamage(actor, key, charDamageAmount, { cause: "toughness" });
+        charDamageApplied.push({ key, ...res });
+      }
+    }
+  }
+
+  // Срок самого пост-эффекта (afterEffectDuration + единица): «штраф –20 на все
+  // тесты W в течение 1 часа» (Мортис) кончается сам, как основной эффект.
+  let afterLeft = 0, afterExpiresAt = null, afterDurationLine = "";
+  const afterUnit = sys.afterEffectDurationUnit || "";
+  if (sys.afterEffectDuration && isTimedUnit(afterUnit)) {
+    try {
+      const resolved = resolveCharFormula(sys.afterEffectDuration, actor.system.characteristics, actor.system.corruptionBonus ?? 0);
+      const r = await new Roll(resolved).evaluate();
+      const n = snakeEaterHalve(actor, Math.max(0, r.total));
+      afterExpiresAt = drugExpiryAt(n, afterUnit, globalThis.game?.time?.worldTime ?? 0);
+      afterLeft = roundsCounterFor(n, afterUnit);
+      afterDurationLine = `${rollIcon("dice","#6fe6ff")}Срок пост-эффекта: <b>${esc(sys.afterEffectDuration)}</b> → <b>${drugDurationLabel(n, afterUnit)}</b>, кончится сам`;
+    } catch (e) {
+      console.warn(`Не удалось бросить срок пост-эффекта: ${sys.afterEffectDuration}`, e);
     }
   }
 
   await item.update({
     "system.activeEffect.isActive": true,
     "system.activeEffect.isAfterEffect": true,
-    "system.activeEffect.roundsRemaining": 0,
-    "system.activeEffect.charDamageStat": charDamageStat,
-    "system.activeEffect.charDamageAmount": charDamageAmount
+    "system.activeEffect.appliedAt": globalThis.game?.time?.worldTime ?? 0,
+    "system.activeEffect.expiresAt": afterExpiresAt,
+    "system.activeEffect.roundsRemaining": afterLeft,
+    "system.activeEffect.charDamageStat": "",
+    "system.activeEffect.charDamageAmount": 0
   });
 
   const categoryIcon = DRUG_CATEGORY_ICON[sys.drugCategory] || "💊";
@@ -760,10 +811,17 @@ export async function triggerAfterEffect(actor, item) {
     chatContent += `<div class="roll-threshold">${rollIcon("chart","#8fd0ff")}Модификаторы: <b>${afterModParts.join(", ")}</b></div>`;
   }
 
-  if (charDamageStat && charDamageAmount > 0) {
-    const label = CHARACTERISTICS[charDamageStat]?.abbr ?? charDamageStat.toUpperCase();
-    chatContent += `<div class="roll-threshold">${rollIcon("burst","#ffb84d")}Урон в характеристику <b>${label}</b>: ${charDamageDiceStr ? `${charDamageDiceStr} = ` : ""}<b style="color:#8b0000;">−${charDamageAmount}</b> <span style="font-size:0.85em;color:#5a4a30;">(действует, пока активен пост-эффект)</span></div>`;
+  if (charDamageApplied.length) {
+    const label = charDamageApplied.map(d => CHARACTERISTICS[d.key]?.abbr ?? d.key.toUpperCase()).join(" и ");
+    const extra = charDamageApplied.filter(d => d.applied !== charDamageAmount)
+      .map(d => `${CHARACTERISTICS[d.key]?.abbr ?? d.key.toUpperCase()} −${d.applied}`);
+    const died = charDamageApplied.some(d => d.died);
+    chatContent += `<div class="roll-threshold">${rollIcon("burst","#ffb84d")}Урон в характеристику <b>${label}</b>: ${charDamageDiceStr ? `${charDamageDiceStr} = ` : ""}<b style="color:#8b0000;">−${charDamageAmount}</b>${extra.length ? ` (фактически: ${extra.join(", ")})` : ""} <span style="font-size:0.85em;color:#5a4a30;">(обычный урон: восстанавливается по 1 в час)</span>${died ? ` <b style="color:#8b0000;">— T упала до 0: смерть</b>` : ""}</div>`;
   }
+  if (sys.afterEffectTestMods) {
+    chatContent += `<div class="roll-threshold">${rollIcon("chart","#8fd0ff")}К тестам (не к Характеристикам): <b>${esc(testModsLabel(sys.afterEffectTestMods))}</b></div>`;
+  }
+  if (afterDurationLine) chatContent += `<div class="roll-threshold">${afterDurationLine}</div>`;
 
   for (const line of extras.lines)
     chatContent += `<div class="roll-threshold">${line}</div>`;

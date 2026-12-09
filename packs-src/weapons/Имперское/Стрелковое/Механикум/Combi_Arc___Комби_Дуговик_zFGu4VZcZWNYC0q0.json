@@ -32,7 +32,8 @@
     "weaponProps": [
       {
         "key": "arc",
-        "rating": 9
+        "rating": 9,
+        "rating2": "2d10"
       },
       {
         "key": "combi"

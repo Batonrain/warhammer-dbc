@@ -59,9 +59,24 @@ function stripTags(s) {
   return String(s ?? "").replace(/<[^>]*>/g, " ");
 }
 
+// Огонь Власти (руническая вязь, стр. 434, core-9): «в оружие можно встроить
+// психофокус на один из кончиков древка и использовать само оружие как этот
+// фокус». Оружие с невыгоревшей вязью — кандидат в Психофокус.
+export const FIRE_OF_POWER_KEY = "runicWeave.fireOfPower";
+
+/** На оружии нанесена невыгоревшая вязь «Огонь Власти». */
+export function hasFireOfPowerWeave(item) {
+  if (item?.type !== "weapon") return false;
+  return Array.from(item.parent?.items ?? []).some(w => w?.type === "runicWeave"
+    && w.system?.installedOn === item.id && !w.flags?.["warhammer-dbc"]?.runeBurnedOut
+    && (w.flags?.["warhammer-dbc"]?.mechanics ?? []).some(g => (g?.entries ?? [])
+      .some(e => e?.kind === "capability" && e.capabilityKey === FIRE_OF_POWER_KEY)));
+}
+
 /** Выглядит ли предмет как Психофокус (по тексту; окончательно решает игрок выбором). */
 export function isPsyFocusItem(item) {
   if (!item || !FOCUS_ITEM_TYPES.includes(item.type)) return false;
+  if (hasFireOfPowerWeave(item)) return true;
   const s = item.system ?? {};
   return FOCUS_ITEM_RE.test(`${item.name ?? ""} ${stripTags(s.description)} ${stripTags(s.effect)}`);
 }

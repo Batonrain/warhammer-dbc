@@ -21,7 +21,15 @@
     "rangeMod": 0,
     "rangeMultiplier": 0.5,
     "special": "Concussive (0), Primitive; +1d10 по неподвижным целям в упор",
-    "properties": [],
+    "properties": [
+      {
+        "key": "concussive",
+        "rating": 0
+      },
+      {
+        "key": "primitive"
+      }
+    ],
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Специальные Боеприпасы: Патроны для Дробовика», стр. 204)"
   },
   "_id": "PM4SCz1gSmiqNLFl",

@@ -66,7 +66,7 @@ describe("Струп: отметка конца при приёме", () => {
   }, PACK_SCAN_TIMEOUT);
 
   it("препарат без gameMinutes отметки не получает (вручную, как раньше)", async () => {
-    const item = drugItem({ ...SCAB_SYSTEM(), gameMinutes: 0 });
+    const item = drugItem({ ...SCAB_SYSTEM(), gameMinutes: 0, durationUnit: "" });
     const a = holder([item]);
     captured.nextRoll = 60;
     await applyDrug(a, item);

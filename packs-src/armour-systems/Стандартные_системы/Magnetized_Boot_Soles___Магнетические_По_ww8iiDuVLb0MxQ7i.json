@@ -5,7 +5,7 @@
   "folder": "PJGdkJLkUXdx2JTp",
   "system": {
     "description": "Электромагниты в подошвах. Активация (своб. действие): −10 к А (и SPD), нельзя Бежать, но можно ходить по магнитным поверхностям в невесомости как обычно и +20 к Карабканью по ним.",
-    "notes": "+20 Карабканье по магнитным поверхностям — та же неточность ключа Навыка и условие поверхности/переключения, что у Якорей/Маг-Перчаток; −10 A/SPD при активации не смоделировано (переключаемое состояние).",
+    "notes": "Механизировано (сверка core, пачка 4): +20 на Карабканье по магнитным поверхностям — галочка в окне теста Карабканья. Не смоделировано: −10 к A и запрет Бега при включении.",
     "category": "powerSystem",
     "modGroup": "legs",
     "requirement": "Установка: Tech-Use+0 или Trade (Armourer)+20 (если не с бронёй).",
@@ -38,7 +38,28 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "magSolesCliGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "magSolesClimb01",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "climbing",
+              "value": 20,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Магнетические Подошвы: +20 Карабканье по магнитной поверхности"
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

@@ -21,11 +21,14 @@
     "availability": 5,
     "weight": 1600,
     "properties": [
-      "gorget"
+      "gorget",
+      "hard",
+      "heavy",
+      "sealed"
     ],
     "strengthBonus": 40,
     "wpBonus": 0,
-    "special": "Сверхброня. Второй профиль AP: 4/6/5/5. +15 аблативных Ран. Штраф −30 к Ловкости. Экспериментальная: нельзя Бежать, поворот ≤90°/ход, скорость Натиска вдвое, обзор 90°. На спину — тяжёлое/длинное оружие (Shoulder Mount).",
+    "special": "Сверхброня. Второй профиль AP: 4/6/5/5. +15 аблативных Ран. Штраф −30 к Ловкости. Экспериментальная: нельзя Бежать, поворот ≤90°/ход, скорость Натиска вдвое, обзор 90°. На спину — тяжёлое/длинное оружие (Shoulder Mount). Встроены модификации Thermal, Foam Sealant, Thrusters и Cooler, когитатор Good.Q.",
     "isRig": true,
     "rig": {
       "comfort": "normal",
@@ -233,6 +236,20 @@
           ]
         },
         {
+          "id": "PwrArmCoolerGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "PwrArmCoolerEnt1",
+              "kind": "burningGrace",
+              "when": {
+                "negate": false,
+                "conditions": []
+              }
+            }
+          ]
+        },
+        {
           "id": "rgVc9Z3nBpXbNfshzZ",
           "operator": "AND",
           "entries": [
@@ -335,7 +352,8 @@
             }
           ]
         }
-      ]
+      ],
+      "builtinFoamSealant": true
     }
   },
   "_stats": {

@@ -22,7 +22,7 @@
     "sustainAction": "free",
     "damage": "2d10+PR",
     "damageType": "energy",
-    "penetration": 0,
+    "penetration": "PR",
     "weaponProps": [],
     "charDamageStat": "",
     "charDamageFormula": "",

@@ -43,6 +43,7 @@
 
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { SURE_TREAD, sureTreadWalkCeiling } from "../rules/squat-traits.mjs";
+import { heavyBodyTurnCap } from "../rules/heavy-body.mjs";
 import {
   PATH_LIMIT_SETTING, PATH_LIMIT_DEFAULT, PATH_LIMIT_ACTOR_TYPES, PATH_LIMITED_METHODS,
   MOVE_ALLOWANCE_FLAG, PATH_LIMIT_OFF_FLAG, RAN_METERS_FLAG, isForcedMove, forcedMoveOptions,
@@ -133,6 +134,20 @@ function walkCeilingOf(actor) {
 }
 
 /**
+ * Потолок пути за Ход и его подпись: Громыхающий Гигант (книга, стр. 114) —
+ * «не более SPD×3 в Ход, как пешком, так и любыми другими способами, кроме
+ * телепортации» (телепорт в путь не входит и так), в полёте тоже; иначе —
+ * Надёжная Поступь. Берётся меньший.
+ */
+export function pathCeilingOf(actor) {
+  const walk = walkCeilingOf(actor);
+  const giant = heavyBodyTurnCap(actor) ?? Infinity;
+  return giant < walk
+    ? { ceiling: giant, label: "Громыхающий Гигант: всего" }
+    : { ceiling: walk, label: null };
+}
+
+/**
  * Вердикт по просимому перемещению токена. null — токен вне лимита вообще
  * (не тот тип актора, верхом, нет актора).
  * @param {TokenDocument} tokenDoc
@@ -147,6 +162,7 @@ export function checkPreMove(tokenDoc, movement, env = {}) {
   const allowance = actor.getFlag?.(NS, MOVE_ALLOWANCE_FLAG) ?? null;
   const actions = env.actions ?? globalThis.CONFIG?.Token?.movement?.actions;
   const { used, step } = measureMovement(movement, { skipGM: true, actions, forcedIds: forcedMovementIds(actor.uuid) });
+  const ceil = pathCeilingOf(actor);
   const verdict = evaluatePath({
     mode: env.mode ?? pathLimitMode(),
     gm: !!env.gm,
@@ -162,9 +178,9 @@ export function checkPreMove(tokenDoc, movement, env = {}) {
     movement: actor.system?.movement,
     // Лист посчитал Движение сам (есть разбор SPD) — нуль у него значит «не может идти».
     speedKnown: Array.isArray(actor.system?.movement?.spdBreakdown),
-    ceiling: walkCeilingOf(actor)
+    ceiling: ceil.ceiling
   });
-  return { ...verdict, allowance, actorName: tokenDoc.name || actor.name };
+  return { ...verdict, ...(ceil.label ? { ceilingLabel: ceil.label } : {}), allowance, actorName: tokenDoc.name || actor.name };
 }
 
 /**

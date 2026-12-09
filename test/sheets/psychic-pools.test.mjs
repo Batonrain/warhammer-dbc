@@ -78,7 +78,7 @@ function actor(items = [], { fate = 3, surprised = false, int = 4, cor = 30, cls
       conditions: { surprised },
       actionPoints: { value: 2, max: 2 },
       reactions: { value: 1, max: 1, defenseValue: 0, strangeValue: 0 },
-      characteristics: { wp: { total: 40, value: 40, bonus: 4 }, int: { total: 40, value: 40, bonus: int } }
+      characteristics: { wp: { total: 40, value: 40, bonus: 4 }, int: { total: 40, value: 40, bonus: int }, t: { total: 40, bonus: 4 } }
     },
     update: async d => { a.updates.push(d); for (const [k, v] of Object.entries(d)) {
       const keys = k.split("."); let o = a; for (const kk of keys.slice(0, -1)) o = (o[kk] ??= {}); o[keys.at(-1)] = v; } return d; },
@@ -775,12 +775,14 @@ describe("Ключевые Силы: переброс психотеста с к
   it("переброс берёт те же Психофокус и Усиление, а не бросает их заново", async () => {
     const a = sigActor({ fate: 3, cls: "unbound" }), p = power();
     wire(a, p);
-    await cast(a, p, opts(9, "push", { path: "psychofocus" }), [4, 10, 95, 20]);  // d5 Усиления 4, фокус 10, тест 95, Феномен 20
+    // Несвязанный: Усиление выбирает игрок (книга стр. 289, «от +1 до +5»), не d5.
+    await cast(a, p, opts(9, "push", { path: "psychofocus", pushChoice: 4 }), [10, 95, 20]);  // фокус 10, тест 95, Феномен 20
     const saved = lastCard().flags["warhammer-dbc"].psyManifest;
-    expect(saved.rolled).toMatchObject({ focusRoll: 10, pushBonus: 4 });
+    expect(saved.rolled).toMatchObject({ focusRoll: 10 });
+    expect(saved.opts.pushChoice).toBe(4);
     const old = messageOf(lastCard());
     captured.chat.length = 0; captured.rolls.length = 0;
-    captured.dice = [30, 20];                                  // ТОЛЬКО тест и Феномен: фокус и d5 повторно не бросаются
+    captured.dice = [30, 20];                                  // ТОЛЬКО тест и Феномен: фокус повторно не бросается
     expect(await handlePsyRerollClick(old, btn(a, p))).toBe(true);
     expect(plain()).toContain("Усиление +4");
     expect(plain()).toContain("бросок 10");                    // тот же Психофокус
@@ -875,16 +877,20 @@ describe("Ключевые Силы: переброс психотеста с к
     expect(a.system.actionPoints.value).toBe(2);
   });
 
-  it("переброс не платит Раны Телесной Конверсии второй раз", async () => {
+  // Книга стр. 291: «после успешного психотеста … +T.b дополнительных Успехов и 1d10 урона в T» (core-5 п.3).
+  it("Телесная Конверсия: провал ничего не стоит; переброс в успех — урон в T один раз", async () => {
     const a = sigActor({ fate: 2 }), p = power();
+    a.items.push({ id: "cc", type: "talent", name: "Corpus Conversion / Телесная Конверсия", system: {}, flags: {}, getFlag: () => undefined });
     wire(a, p);
+    const w0 = a.system.wounds.value;
     await cast(a, p, opts(9, "normal", { path: "corpus" }), [95]);
-    const afterFirst = a.system.wounds.value;
-    expect(afterFirst).toBeLessThan(8);
+    expect(a.system.wounds.value).toBe(w0);                     // Раны больше не тратятся
+    expect(plain()).not.toContain("Телесная Конверсия: +");
     const old = messageOf(lastCard());
-    captured.dice = [30];
+    captured.dice = [30, 7];                                    // успех, 1d10 = 7
     await handlePsyRerollClick(old, btn(a, p));
-    expect(a.system.wounds.value).toBe(afterFirst);
+    expect(plain()).toContain("Телесная Конверсия");
+    expect(plain()).toContain("7 урона в T");
   });
 
   it("переброс не платит Очко Психического Возрождения второй раз", async () => {
@@ -1010,8 +1016,155 @@ describe("Ключевые Силы: переброс психотеста с к
 });
 
 // ── Переброс откатывает Порчу Варп-Шока своей карточки (пачка I4, решение владельца 27.10.2026) ───────
+describe("Усиленный режим по Природе Дара (книга стр. 289)", () => {
+  it("Несвязанный: +1…+5 к эPR на выбор, +5 к Феноменам за пункт", async () => {
+    const a = actor([], { cls: "unbound" }), p = power();
+    await cast(a, p, opts(3, "push", { pushChoice: 5 }), [30, 20]);
+    expect(plain()).toContain("эPR 8 (Усиление +5)");
+    expect(plain()).toContain("+25");
+    await cast(a, p, opts(3, "push", { pushChoice: 9 }), [30, 20]);
+    expect(plain()).toContain("(Усиление +5)");                // потолок 5
+  });
+  it("Демонический: +1…+4 на выбор, +10 к Феноменам за пункт", async () => {
+    const a = actor([], { cls: "daemonic" }), p = power();
+    await cast(a, p, opts(3, "push", { pushChoice: 4 }), [30, 20]);
+    expect(plain()).toContain("эPR 7 (Усиление +4)");
+    expect(plain()).toContain("+40");
+    await cast(a, p, opts(3, "push", { pushChoice: 5 }), [30, 20]);
+    expect(plain()).toContain("(Усиление +4)");                // потолок 4
+  });
+});
+
+// Книга стр. 289: «Пока псайкер поддерживает хотя бы одну психосилу, он получает +10 на все Феномены».
+describe("Телесная Конверсия (core-5 п.3, книга стр. 291)", () => {
+  const cc = () => ({ id: "cc", type: "talent", name: "Corpus Conversion / Телесная Конверсия", system: {}, flags: {}, getFlag: () => undefined });
+  it("успех: +T.b Успехов и 1d10 урона в T; Раны не тратятся", async () => {
+    const a = actor([cc()]), p = power();
+    const w0 = a.system.wounds.value, t0 = a.system.characteristics.t.total;
+    const tb = a.system.characteristics.t.bonus;
+    await cast(a, p, opts(3, "normal", { path: "corpus" }), [54, 6]);       // Порог 55: 54 → 1 Успех; 1d10 = 6
+    expect(plain()).toContain(`+${tb} Успехов`);
+    expect(plain()).toContain("6 урона в T");
+    expect(a.system.wounds.value).toBe(w0);
+    expect(t0).toBeGreaterThan(0);
+  });
+  it("Астартес, демонам и Одержимым Путь недоступен", async () => {
+    const { pathAvailable } = await import("../../module/sheets/tabs/psychic.mjs");
+    const { PSY_PATHS } = await import("../../module/constants/psyker.mjs");
+    const corpus = PSY_PATHS.corpus;
+    expect(pathAvailable(actor([cc()]), corpus)).toBe(true);
+    const ast = actor([cc()]); ast.system.race = "astartes";
+    expect(pathAvailable(ast, corpus)).toBe(false);
+    const dae = actor([cc(), { id: "d", type: "trait", name: "Daemonic / Демонический (2)", system: {}, flags: {}, getFlag: () => undefined }]);
+    expect(pathAvailable(dae, corpus)).toBe(false);
+    const pos = actor([cc()]); pos.system.possessed = true;
+    expect(pathAvailable(pos, corpus)).toBe(false);
+  });
+});
+
+describe("Путь «Жертва» (core-5 п.8, книга стр. 291)", () => {
+  const sac = () => ({ id: "sac", type: "talent", name: "Sacrifice / Жертвоприношение", system: {}, flags: {}, getFlag: () => undefined });
+  const withPrep = (rank, deg) => {
+    const a = actor([sac()]);
+    a.system.groupSkills = { forbiddenLore: [{ specialty: "Warp", rank }] };
+    a.flagsStore["warhammer-dbc.sacrificePrep"] = { deg };
+    return a;
+  };
+  it("подготовка 5 Успехов, Навык +10 → +3 эPR (потолок 3), подготовка тратится", async () => {
+    const a = withPrep("trained", 5);
+    await cast(a, power(), opts(3, "normal", { path: "sacrifice" }), [30, 20]);
+    expect(plain()).toContain("эPR 6");
+    expect(plain()).toContain("Жертва: +3 эPR");
+    expect(a.getFlag("warhammer-dbc", "sacrificePrep")).toBeUndefined();
+  });
+  it("Навык +0 — не больше +2", async () => {
+    const a = withPrep("knows", 9);
+    await cast(a, power(), opts(3, "normal", { path: "sacrifice" }), [30, 20]);
+    expect(plain()).toContain("Жертва: +2 эPR");
+  });
+  it("Феномен вне Усиленного режима — пеплом, Феномена нет", async () => {
+    const a = withPrep("knows", 1);
+    await cast(a, power(), opts(3, "normal", { path: "sacrifice" }), [22, 20]);   // дубль 22 на успехе
+    expect(plain()).toContain("рассыпается пеплом");
+    expect(plain()).not.toContain("Психический Феномен");
+  });
+});
+
+describe("Психический Хор (core-5 п.8)", () => {
+  const chorister = n => ({ uuid: `Actor.c${n}`, name: `Хорист ${n}`, system: { psyker: { rating: 1 } }, getActiveTokens: () => [] });
+  it("два выцеленных псайкера → +2 к эPR, связь записана; каст без Хора её снимает", async () => {
+    const a = actor([]);
+    a.system.characteristics.per = { total: 40, bonus: 6 };
+    a.system.psyker.rating = 3;
+    a.system.groupSkills = { forbiddenLore: [{ specialty: "Warp", rank: "knows" }] };
+    globalThis.game.user = { targets: new Set([{ actor: chorister(1) }, { actor: chorister(2) }]) };
+    await cast(a, power(), opts(3, "normal", { path: "choir" }), [30, 20]);
+    expect(plain()).toContain("Психический Хор: +2 бPR");
+    expect(plain()).toContain("эPR 5");
+    expect(a.getFlag("warhammer-dbc", "psychicChoir")).toEqual({ members: ["Actor.c1", "Actor.c2"] });
+    globalThis.game.user = { targets: new Set() };
+    await cast(a, power(), opts(3, "normal"), [30, 20]);
+    expect(a.getFlag("warhammer-dbc", "psychicChoir")).toBeUndefined();
+  });
+});
+
+describe("Срок психосилы без поддержания (core-6 п.1)", () => {
+  it("успех силы «Длительное (PR)» — метка срока на силе; провал прежний срок не трогает", async () => {
+    globalThis.game.time = { worldTime: 0 };
+    const p = power({ effect: "Тип: Длительное (PR)" });
+    p.setFlag = async (s, k, v) => { applyPath(p, `flags.${s}.${k}`, v); };
+    p.unsetFlag = async () => {};
+    p.effects = [];
+    const a = actor([p]);
+    await cast(a, p, opts(3, "normal"), [30, 20]);
+    expect(p.flags["warhammer-dbc"].psyTimed).toMatchObject({ unit: "worldTime", expiresAt: 18 });
+    expect(plain()).toContain("действует 3 Раунд");
+    await cast(a, p, opts(3, "normal"), [95, 20]);
+    expect(p.flags["warhammer-dbc"].psyTimed).toBeTruthy();
+  });
+});
+
+describe("Колдовство: не-Хаосит +1 Порчи за успешную манифестацию (core-5 п.9, стр. 293)", () => {
+  it("лоялист — +1, Хаосит — нет, провал — нет", async () => {
+    const loyal = actor([], { cor: 10 }); loyal.system.alignment = "loyal";
+    await cast(loyal, power({ discipline: "sorcery" }), opts(3, "normal"), [30, 20]);
+    expect(loyal.system.corruption.value).toBe(11);
+    const heretic = actor([], { cor: 10 }); heretic.system.alignment = "heretic";
+    await cast(heretic, power({ discipline: "sorcery" }), opts(3, "normal"), [30, 20]);
+    expect(heretic.system.corruption.value).toBe(10);
+    const failed = actor([], { cor: 10 }); failed.system.alignment = "loyal";
+    await cast(failed, power({ discipline: "sorcery" }), opts(3, "normal"), [95, 20]);
+    expect(failed.system.corruption.value).toBe(10);
+  });
+});
+
+describe("+10 к Феноменам при поддержании (core-5 п.4)", () => {
+  const other = (on, extraFlags = {}) => {
+    const it = power({ isSustained: on }, "Щит / Shield");
+    it.id = "p2"; it.uuid = "Actor.actor-1.Item.p2"; it.flags = extraFlags;
+    return it;
+  };
+  it("поддерживается другая сила — +10 и подпись", async () => {
+    const a = actor([other(true)]), p = power();
+    await cast(a, p, opts(3, "normal"), [11, 20]);              // дубль 11 → Феномен, мод +10
+    expect(plain()).toContain("поддержание +10");
+    expect(plain()).toContain("мод +10");
+  });
+  it("ничего не поддерживается — бонуса нет", async () => {
+    const a = actor([other(false)]), p = power();
+    await cast(a, p, opts(3, "normal"), [11, 20]);
+    expect(plain()).not.toContain("поддержание +10");
+  });
+  it("сама манифестируемая сила не считается", async () => {
+    const p = power({ isSustained: true });
+    const a = actor([p]);
+    await cast(a, p, opts(3, "normal"), [11, 20]);
+    expect(plain()).not.toContain("поддержание +10");
+  });
+});
+
 describe("Ключевые Силы: переброс снимает Порчу Варп-Шока, начисленную этой же карточкой", () => {
-  // Неограниченный псайкер: Усиление — бросок d5 (первый кубик очереди), как в соседних тестах переброса.
+  // Несвязанный псайкер: Усиление выбрано (+4) — кубик на него не тратится.
   const sigActor = (opt = {}) => actor([talent(SIG, { [SIGNATURE_FLAG]: ["Aegis"] })], { cls: "unbound", ...opt });
   let seq = 0;
   const messageOf = card => {
@@ -1022,12 +1175,12 @@ describe("Ключевые Силы: переброс снимает Порчу 
   const btn = (a, p) => ({ dataset: { actorUuid: a.uuid, powerUuid: p.uuid }, disabled: false });
   const wire = (a, p) => { globalThis.fromUuid = async uuid => (uuid === a.uuid ? a : uuid === p.uuid ? p : null); };
   const corr = a => a.system.corruption.value;
-  // Первый бросок: Усиление d5 = 4, провал психотеста (95), Феномен 95 → Варп-Прорыв (перил 50), Порча за Прорыв — d5 = 3.
-  const PERIL = () => [4, 95, 95, 50, 3];   // свежий массив: очередь кубов заглушка съедает
+  // Усиление +4 (выбор), провал психотеста (95), Феномен 95 → Варп-Прорыв (перил 50), Порча за Прорыв — d5 = 3.
+  const PERIL = () => [95, 95, 50, 3];   // свежий массив: очередь кубов заглушка съедает
 
   it("карточка запоминает величину начисленной Порчи во флаге", async () => {
     const a = sigActor({ cor: 10 }), p = power();
-    await cast(a, p, opts(9, "push"), PERIL());
+    await cast(a, p, opts(9, "push", { pushChoice: 4 }), PERIL());
     expect(corr(a)).toBe(13);
     expect(lastCard().flags["warhammer-dbc"].psyManifest.warpShock).toBe(3);
   });
@@ -1037,7 +1190,7 @@ describe("Ключевые Силы: переброс снимает Порчу 
     wire(a, p);
     const realUpdate = a.update;
     a.update = async d => realUpdate(Object.fromEntries(Object.entries(d).filter(([k]) => k !== "system.corruption.value")));
-    await cast(a, p, opts(9, "push"), PERIL());
+    await cast(a, p, opts(9, "push", { pushChoice: 4 }), PERIL());
     expect(corr(a)).toBe(10);
     const card = lastCard();
     expect(card.flags["warhammer-dbc"].psyManifest.warpShock).toBe(0);
@@ -1050,7 +1203,7 @@ describe("Ключевые Силы: переброс снимает Порчу 
   it("переброс снимает прежние +3 и начисляет заново по новому результату", async () => {
     const a = sigActor({ fate: 3, cor: 10 }), p = power();
     wire(a, p);
-    await cast(a, p, opts(9, "push"), PERIL());
+    await cast(a, p, opts(9, "push", { pushChoice: 4 }), PERIL());
     const old = messageOf(lastCard());
     captured.chat.length = 0; captured.rolls.length = 0;
     captured.dice = [30, 20];                               // психотест 30, Феномен 20 (обычный: +1 Порчи)
@@ -1074,7 +1227,7 @@ describe("Ключевые Силы: переброс снимает Порчу 
   it("Порча из других источников не откатывается", async () => {
     const a = sigActor({ fate: 3, cor: 10 }), p = power();
     wire(a, p);
-    await cast(a, p, opts(9, "push"), PERIL());               // 13
+    await cast(a, p, opts(9, "push", { pushChoice: 4 }), PERIL());               // 13
     a.system.corruption.value += 5;                         // между попытками персонаж получил Порчу из другого источника: 18
     const old = messageOf(lastCard());
     captured.dice = [30, 20];
@@ -1085,7 +1238,7 @@ describe("Ключевые Силы: переброс снимает Порчу 
   it("если Порча с тех пор упала ниже начисленного — уходит не глубже нуля", async () => {
     const a = sigActor({ fate: 3, cor: 0 }), p = power();
     wire(a, p);
-    await cast(a, p, opts(9, "push"), PERIL());               // 3
+    await cast(a, p, opts(9, "push", { pushChoice: 4 }), PERIL());               // 3
     a.system.corruption.value = 1;                          // сняли вручную
     const old = messageOf(lastCard());
     captured.dice = [30, 20];
@@ -1109,7 +1262,7 @@ describe("Ключевые Силы: переброс снимает Порчу 
     const { returnWarpShock } = await import("../../module/combat/psyker-pools.mjs");
     const a = sigActor({ fate: 3, cor: 10 }), p = power();
     wire(a, p);
-    await cast(a, p, opts(9, "push"), PERIL());               // 13
+    await cast(a, p, opts(9, "push", { pushChoice: 4 }), PERIL());               // 13
     const old = messageOf(lastCard());
     const saved = old.getFlag("warhammer-dbc", "psyManifest");
     expect(await returnWarpShock(a, old, saved)).toBe(3);
@@ -1120,11 +1273,43 @@ describe("Ключевые Силы: переброс снимает Порчу 
 
   it("Варп-Замок остаётся как был: Порча Замком не откатывается", async () => {
     const a = actor([talent(SIG, { [SIGNATURE_FLAG]: ["Aegis"] }), talent(WARP_LOCK)], { cls: "unbound", cor: 10 });
-    await cast(a, power(), opts(9, "push"), PERIL());
+    await cast(a, power(), opts(9, "push", { pushChoice: 4 }), PERIL());
     expect(corr(a)).toBe(13);
     captured.chat.length = 0; captured.dice = [2];
     expect(await applyWarpLock(a, "emergency")).toBe(true);
     expect(corr(a)).toBe(13);
     expect(plain()).toContain("Порча Варп-Шока, уже начисленная карточкой манифестации, остаётся");
+  });
+});
+
+// ── Варп-Шок: Порчу за Феномен получают только не-Хаоситы (книга, «Феномены и Прорывы») ───────
+describe("Варп-Шок: еретик-псайкер не получает Порчу за свой Феномен", () => {
+  it("лоялист: дубль на психотесте → Феномен → +1 Порчи", async () => {
+    const a = actor([], { cor: 10 });
+    await cast(a, power(), opts(9, "normal"), [33, 20]);
+    expect(a.system.corruption.value).toBe(11);
+  });
+  it("еретик (alignment heretic) со Связанным даром: тот же Феномен Порчи не даёт", async () => {
+    const a = actor([], { cor: 10 });
+    a.system.alignment = "heretic";
+    await cast(a, power(), opts(9, "normal"), [33, 20]);
+    expect(a.system.corruption.value).toBe(10);
+    expect(plain()).not.toContain("Варп-Шок: +");
+  });
+});
+
+// ── тPR 0: новые психосилы манифестировать нельзя (книга, стр. 289) ───────
+describe("тPR 0: манифестация не бросается", () => {
+  it("все PR ушли на поддержание — ни броска, ни карточки", async () => {
+    const a = actor([], { cor: 10 });
+    Object.assign(a.system.psyker, { rating: 3, currentRating: 0, sustain: 3 });
+    await cast(a, power(), opts(1, "normal"), [30]);
+    expect(captured.chat.length).toBe(0);
+  });
+  it("тPR 1 — бросок есть", async () => {
+    const a = actor([], { cor: 10 });
+    Object.assign(a.system.psyker, { rating: 3, currentRating: 1, sustain: 2 });
+    await cast(a, power(), opts(1, "normal"), [30]);
+    expect(captured.chat.length).toBeGreaterThan(0);
   });
 });

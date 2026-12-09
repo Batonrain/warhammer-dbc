@@ -23,6 +23,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { hasItemNamed } from "./req-atom.mjs";
+import { nonHominisFrameInstalled } from "./frames.mjs";
 
 export const hasCoils = actor => hasItemNamed(actor, "Electropriest Coils", ["trait"]);
 export const hasPowerFromFlesh = actor => hasItemNamed(actor, "Power From Flesh", ["trait"]);
@@ -52,7 +53,10 @@ const energyOf = actor => Math.max(0, Number(actor?.system?.energy?.value) || 0)
 export const OTHER_FRAMES = ["Assassin Frame", "Paladin Frame", "Masterpiece Frame"];
 export const HOMINIS_FRAME = "Hominis Frame";
 export const hasHominisFrame = actor => hasItemNamed(actor, HOMINIS_FRAME, ["trait"]);
-export const otherFrameInstalled = actor => OTHER_FRAMES.some(n => hasItemNamed(actor, n, ["trait"]));
+// Плюс установленный имплант-фрейм Кибернетики Механикум, кроме Хоминис
+// (rules/frames.mjs; решение Сергея 27.11.2026 — «любой фрейм, кроме Хоминис»).
+export const otherFrameInstalled = actor => OTHER_FRAMES.some(n => hasItemNamed(actor, n, ["trait"]))
+  || nonHominisFrameInstalled(actor);
 
 /**
  * Сила Из Плоти: с Чертой Machine эффекты Архетипа не действуют, если нет

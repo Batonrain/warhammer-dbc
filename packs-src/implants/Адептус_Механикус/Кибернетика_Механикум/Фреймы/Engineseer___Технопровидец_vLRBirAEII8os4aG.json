@@ -1,0 +1,114 @@
+{
+  "name": "Engineseer / Технопровидец",
+  "type": "implant",
+  "img": "systems/warhammer-dbc/assets/item-icons/implant.svg",
+  "system": {
+    "description": "R:2. Фрейм.",
+    "notes": "Сами: +2 AP везде, кроме головы; штрафы — +1 к рейтингу Славословий (кроме Кибертеургии) при компиляции и +1⚙ к цене активации Ноотеургии и Аниматеургии (rules/frames.mjs). Вручную: смена Крафта и ремонта техники короче на 2 часа, Манипуляционный Дендрит/Серво-Рука/Серво-Коготь как ассистенты, переброс проваленной диагностики поломок.",
+    "category": "mechFrame",
+    "quality": "common",
+    "effect": "Фрейм Технопровидца создан для техножрецов, обслуживающих технику непосвященных союзников, и наиболее знаком вне техножречества. Его можно распознать по укреплениям торса и конечностей, интегрированных в носимую броню. Технопровидец снижает время смены для Крафта и ремонта техники на 2 часа и считает Манипуляционный Дендрит, Серво-Руку или Серво-Коготь как ассистентов на эти тесты. Он может перебрасывать неудачные тесты диагностики поломок техники. Технопровидец получает +2 АР во все части тела, кроме головы. Системы фрейма оптимизированы для ремонта и хуже справляются со многими священными вычислениями: Технопровидец увеличивает рейтинг всех Славословий, кроме Славословий школы Кибертеургии, на 1, и поднимает цену активации (но не Процессов) всех Техночудес Ноотеургии и Аниматеургии на 1⚙.",
+    "installed": "Всё тело",
+    "linkedWeapon": "",
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "charBonuses": [],
+      "charValueBonuses": [],
+      "armourAll": 0,
+      "apHead": 0,
+      "apBody": 0,
+      "apArms": 0,
+      "apLegs": 0,
+      "fearRating": 0,
+      "sizeMod": 0,
+      "initMod": 0,
+      "speedMod": 0
+    },
+    "shield": {
+      "enabled": false,
+      "shieldNature": "technological",
+      "shieldType": "deflector",
+      "ratingMin": 1,
+      "ratingMax": 10,
+      "overloadThreshold": 0,
+      "isSpecialRating": false,
+      "currentRating": 0,
+      "equipped": false,
+      "status": "inactive"
+    },
+    "bookSource": "DoomBC — Основная книга, БИОНИКА И КИБЕРНЕТИКА (стр. 273-274)",
+    "techClass": "electric",
+    "availability": 2
+  },
+  "folder": "cLq0tI1jkszp88r7",
+  "_id": "vLRBirAEII8os4aG",
+  "effects": [],
+  "sort": 200000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "migratedEffect": true,
+      "mechanics": [
+        {
+          "id": "vknepepJrwUBMMbL",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "fYkDc96kVncLVPFj",
+              "kind": "armour",
+              "op": "add",
+              "armourLocation": "body",
+              "armourValue": 2,
+              "label": "Фрейм Технопровидца: +2 AP"
+            },
+            {
+              "id": "TTZ2bdC37H4KVPRI",
+              "kind": "armour",
+              "op": "add",
+              "armourLocation": "leftArm",
+              "armourValue": 2,
+              "label": "Фрейм Технопровидца: +2 AP"
+            },
+            {
+              "id": "VrEScHcEYpYGky8q",
+              "kind": "armour",
+              "op": "add",
+              "armourLocation": "rightArm",
+              "armourValue": 2,
+              "label": "Фрейм Технопровидца: +2 AP"
+            },
+            {
+              "id": "06jrTAGiDO5psXGH",
+              "kind": "armour",
+              "op": "add",
+              "armourLocation": "leftLeg",
+              "armourValue": 2,
+              "label": "Фрейм Технопровидца: +2 AP"
+            },
+            {
+              "id": "gQT4Rrg3iuRfFkKf",
+              "kind": "armour",
+              "op": "add",
+              "armourLocation": "rightLeg",
+              "armourValue": 2,
+              "label": "Фрейм Технопровидца: +2 AP"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!vLRBirAEII8os4aG"
+}

@@ -10,6 +10,7 @@
 //  - module/combat/damage.mjs читает propFlags[armorKey] при поглощении урона.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { isJointLocation } from "../rules/joint-hits.mjs";
 import { ARMOR_PROPERTIES } from "../constants/items.mjs";
 
 /** Разрешает system.properties[] (массив строк-ключей) брони в список с .def. */
@@ -242,7 +243,7 @@ export function armorNulledBy(f, { damageType, damageSubtype = "", melee = false
     || (f.noImpact && damageType === "impact")
     || (damageSubtype && f.noApVsSubtype?.[damageSubtype])
     || (f.noRanged && !melee)
-    || (f.noJointCalled && hitLocation === "Сочленение / Шея")
+    || (f.noJointCalled && isJointLocation(hitLocation))
     || (f.noEyeCalled && hitLocation === "Глаз (Голова)")
     || (f.frontArcNoProtect && frontArcHit));
 }
@@ -382,7 +383,7 @@ export function resolveArmorAbsorptionAP({
   // Попадание в Сочленение/Шею — AP этой части тела втрое меньше настоящего,
   // округление вниз (стр. 34). У брони без сочленений (чисто Мягкая, без
   // жёсткой на той же локации) выцелить нечего — идёт полный AP.
-  if (hitLocation === "Сочленение / Шея") {
+  if (isJointLocation(hitLocation)) {
     // С отдельными слоями (wdbc-x1nz.2.81 и далее wdbc-x1nz.4, «Скрытые
     // Сочленения»): смотрим на КОНКРЕТНЫЕ предметы этой локации, не на
     // слитый pf.noJointReduction — он не различает «вся локация мягкая»

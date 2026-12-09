@@ -122,3 +122,16 @@ describe("Крестовой Блок: цена — нет Контратаки 
     expect(captured.chat.at(-1).content).toContain("Крестовой Блок");
   });
 });
+
+// Сверка core, пачка 2: Качество (05-00) — «ко всем тестам с этим оружием»,
+// и Парирование тоже; Утяжелённое (−10 на все тесты использования) — туда же.
+describe("Парирование: Качество и Утяжелённое оружия", () => {
+  it("Лучший клинок +10, Плохой −10 к порогу Парирования", () => {
+    const common = parryProfile(hero([melee({ id: "w1" })]), 0).threshold;
+    const best = melee({ id: "w1" }); best.system.quality = "best";
+    const poor = melee({ id: "w1" }); poor.system.quality = "poor";
+    expect(parryProfile(hero([best]), 0).threshold - common).toBe(10);
+    expect(parryProfile(hero([poor]), 0).threshold - common).toBe(-10);
+    expect(parryProfile(hero([best]), 0).modParts).toContain("Качество +10");
+  });
+});

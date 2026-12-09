@@ -29,7 +29,8 @@ import { quadrupedMultiplier } from "../quadruped.mjs";
 import { amorphousSpd, AMORPHOUS_SPD_CAP, AMORPHOUS_SIZE_CAP, amorphousSizeShiftOf } from "../amorphous.mjs";
 import { frameSizeShift } from "../tech-assassin.mjs";
 import { coilsSpeedBonus } from "../electropriest.mjs";
-import { heavyBodyLimitsRun, heavyBodyMovementCap } from "../heavy-body.mjs";
+import { frameSpeedMod } from "../frames.mjs";
+import { heavyBodyLimitsRun, heavyBodyMovementCap, heavyBodyOf } from "../heavy-body.mjs";
 
 // Высоты «в воздухе» — те же, что combat/movement-actions.mjs::IN_FLIGHT_ALTITUDES
 // (отсюда тот модуль не импортируется: он тянет интерфейс и Foundry).
@@ -116,7 +117,8 @@ export function prepareMovementDerived(actor, system, { chars, agBonus, traitSiz
   // т.е. уже на месте к этому моменту расчёта.
   const spdBonus = flightSpd !== null ? 0 : (Number(system.movement.spdBonus) || 0);
   // Катушки Электрожреца без одежды: +заряд к SPD пешком (rules/electropriest.mjs).
-  const traitSpeedMod = flightSpd !== null ? 0 : walkSpeedMod + coilsSpeedBonus(actor);
+  // Фрейм Ремесленника: −1 SPD всеми методами передвижения, полёт тоже (rules/frames.mjs).
+  const traitSpeedMod = (flightSpd !== null ? 0 : walkSpeedMod + coilsSpeedBonus(actor)) + frameSpeedMod(actor);
   // Перевес выключенной силовой брони (стр. 233) — SPD −1 с тира 1 и выше;
   // остальные последствия каскада (штраф теста, только Полное действие на
   // движение, Беспомощность) — не расчёт, а игровое событие, выведены
@@ -258,10 +260,11 @@ export function prepareMovementDerived(actor, system, { chars, agBonus, traitSiz
       sprint:        hasSpeedTalent(actor, "sprint")
     }));
   }
-  // Тяжёлое тело (rules/heavy-body.mjs): Тело Из Плотеметалла и Громыхающий Гигант — Натиск и Бег
-  // не дальше Полного Движения (Расчленитель Облитератора в режиме ближнего боя снимает ограничение).
+  // Тяжёлое тело (rules/heavy-body.mjs): Тело Из Плотеметалла — Натиск и Бег не дальше Полного
+  // Движения (Расчленитель в режиме ближнего боя снимает); Громыхающий Гигант — не дальше SPD×3.
   const heavyBody = flightSpd === null && heavyBodyLimitsRun(actor);
-  if (heavyBody) ({ halfMove, move, charge, run } = heavyBodyMovementCap({ halfMove, move, charge, run }));
+  const heavyBodyDef = heavyBody ? heavyBodyOf(actor) : null;
+  if (heavyBody) ({ halfMove, move, charge, run } = heavyBodyMovementCap({ halfMove, move, charge, run }, heavyBodyDef));
 
   system.movement.halfMove = halfMove;
   // Не в схеме (производное): текущий SPD без множителей Черт — для подсказок листа (нарративная
@@ -312,7 +315,7 @@ export function prepareMovementDerived(actor, system, { chars, agBonus, traitSiz
   }
   if (expectedHalfMove !== spdNow) spdBreakdown.push({ label: "Минимум SPD", value: null, floor: 0.5 });
   if (sureTread) spdBreakdown.push({ label: "Надёжная Поступь: Бег (пешком ≤3×SPD)", value: null, cap: run });
-  if (heavyBody) spdBreakdown.push({ label: "Тяжёлое тело: Натиск и Бег (не дальше Полного Движения)", value: null, cap: charge });
+  if (heavyBody) spdBreakdown.push({ label: heavyBodyDef?.cap === "spd3" ? "Громыхающий Гигант: движение не больше SPD×3 в Ход" : "Тяжёлое тело: Натиск и Бег (не дальше Полного Движения)", value: null, cap: charge });
   system.movement.spdBreakdown = spdBreakdown;
 
 }

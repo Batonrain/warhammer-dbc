@@ -70,7 +70,8 @@
       "hArc": "360°",
       "vArc": "",
       "standard": false,
-      "reloads": 24
+      "reloads": 24,
+      "sourceSize": 5
     },
     "bookSource": "DoomBC — Машины (R:4 Twin Accelerator, Стрелок)"
   },

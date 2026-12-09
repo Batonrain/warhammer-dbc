@@ -49,7 +49,8 @@
     },
     "resistChar": "wp",
     "resistMod": 0,
-    "bookSource": "DoomBC — Основная книга, ПСИХОСИЛЫ («Амальгамы» стр. 306)"
+    "bookSource": "DoomBC — Основная книга, ПСИХОСИЛЫ («Амальгамы» стр. 306)",
+    "cycle": 7
   },
   "_id": "PCMUMqBY0cBegMzx",
   "effects": [],

@@ -35,7 +35,7 @@
         "rating": 3
       },
       {
-        "key": "grav"
+        "key": "graviton"
       },
       {
         "key": "blast",
@@ -48,9 +48,6 @@
       {
         "key": "haywire",
         "rating": 5
-      },
-      {
-        "key": "legion"
       }
     ],
     "needsRecharge": false,

@@ -32,6 +32,8 @@
 const MACHINE_TRAIT_NAME = "Machine / Машина";
 
 /** Активен ли сейчас Трейт Machine (embedded Item, синкается с Яростью). */
+import { JOINT_LIMB_TO_LIMB } from "./joint-hits.mjs";
+
 export function hasActiveMachineTrait(actor) {
   return !!actor?.items?.some(i => i?.type === "trait" && i?.name?.startsWith(MACHINE_TRAIT_NAME));
 }
@@ -43,6 +45,8 @@ export function hasActiveMachineTrait(actor) {
 export function redirectHitLocationForMachine(hitLocation, actor) {
   if (!hasActiveMachineTrait(actor)) return hitLocation;
   if (hitLocation === "Сочленение / Шея") return "Рука";
+  // Сочленение конечности у Машины — сама конечность (без ÷3).
+  if (JOINT_LIMB_TO_LIMB[hitLocation]) return JOINT_LIMB_TO_LIMB[hitLocation];
   if (hitLocation === "Глаз (Голова)") return "Голова";
   return hitLocation;
 }

@@ -32,7 +32,7 @@
     "weaponProps": [
       {
         "key": "haywire",
-        "rating": 10
+        "rating": 7
       }
     ],
     "needsRecharge": false,

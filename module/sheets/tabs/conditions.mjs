@@ -8,7 +8,7 @@
 // теперь импортируют apps/combat-модули (единая точка наложения/снятия), а
 // sheet-helpers.mjs тянет за собой тяжёлые модули листа (race-library.mjs и
 // т.п.) с побочными эффектами при импорте (Hooks.once вне заглушки Foundry).
-import { CONDITIONS_DEF } from "../../constants/conditions.mjs";
+import { CONDITIONS_DEF, ROUND_TICK_CONDITIONS } from "../../constants/conditions.mjs";
 import { isImmuneToCondition } from "../../rules/condition-guards.mjs";
 import { isMirroredCondition, mirrorClearPatch, isMirrorClearable }
   from "../../rules/condition-mirrors.mjs";
@@ -270,8 +270,22 @@ async function advanceRestClock(hours, actor) {
  * медленнее), каждая такая единица требует 2 вызовов этой функции —
  * flags.warhammer-dbc.slowFatigueParity считает чётность вызова.
  */
+/**
+ * Жёсткая броня (Hard, стр. 228): «Сон и отдых в этой броне не может снимать
+ * последний оставшийся уровень Усталости». Надетый предмет брони со свойством
+ * Hard, не убранный в хранение. Сверка Основной книги, пачка 3.
+ */
+export function wearsHardArmour(actor) {
+  return [...(actor?.items ?? [])].some(i => i?.type === "armor" && i.system?.equipped && !i.system?.stored
+    && (i.system?.properties ?? []).includes("hard"));
+}
+
 export async function fatiguePeriodRest(actor) {
   const current = actor.system.fatigue?.value ?? 0;
+  if (current === 1 && wearsHardArmour(actor)) {
+    ui.notifications.info(`${actor.name}: в Жёсткой броне отдых не снимает последний уровень Усталости — снимите броню.`);
+    return;
+  }
   if (current <= 0) {
     ui.notifications.info(gangreneFatigueExtra(actor)
       ? `${actor.name}: снимать нечего — осталась только Усталость Гангрены, она держится до излечения.`
@@ -328,12 +342,14 @@ export async function fatigueSleep(actor) {
   const current = actor.system.fatigue?.value ?? 0;
   const { threshold } = fatigueThreshold(actor);
   const hours = sleepHours(actor);
+  // Жёсткая броня: последний уровень Усталости сон не снимает.
+  const hardKeeps = current > 0 && wearsHardArmour(actor) ? 1 : 0;
 
   // Без сознания снимается любое (не только обморок от Усталости) — как и
   // было: проспав полноценный сон, персонаж просыпается. conditionRemoveFields
   // гасит и таймер обморока — updateWorldTime от сдвига ниже его не найдёт.
   await actor.update({
-    "system.fatigue.value": 0,
+    "system.fatigue.value": hardKeeps,
     "system.fatigue.max": threshold,
     ...conditionRemoveFields("unconscious")
   });
@@ -352,7 +368,9 @@ export async function fatigueSleep(actor) {
     content: `<div class="wh-roll-result">
       <div class="roll-header">${rollIcon("spark","#4dffa6")}${esc(actor.name)} — Полноценный сон (${hours} ч.)</div>
       <div class="roll-outcome">
-        <span class="roll-success">Вся Усталость снята (было: <b>${current}</b>).</span>
+        <span class="roll-success">${hardKeeps
+          ? `Усталость снята до 1 (было: <b>${current}</b>): в Жёсткой броне последний уровень не снимается.`
+          : `Вся Усталость снята (было: <b>${current}</b>).`}</span>
       </div>
       ${gangreneNote}
       <div class="roll-threshold" style="font-size:0.85em;">${clockLine}</div>
@@ -373,6 +391,31 @@ export async function fatigueSleep(actor) {
 // actor.update, но НЕ пишут сами — нужны местам, которые сливают несколько
 // полей (Состояние + другие system.*/flags.*) в один вызов actor.update.
 // addCondition/removeCondition — те же пары полей, но уже отправленные.
+
+
+// ── «N Раундов», наложенное в СВОЙ Ход (книга, «Длительность Эффектов») ──────
+// Счётчик Раундов Состояния уменьшается в КОНЦЕ Хода носителя
+// (combat/condition-ticks.mjs::processConditionTurnEnd). Наложенное противником
+// в его Ход так и кончается «в конце следующего Хода противника»: Ход носителя
+// между ними входит в срок. Но наложенное в свой же Ход («активировал растяжку
+// гранаты») по книге кончается в конце СЛЕДУЮЩЕГО своего Хода — значит, конец
+// текущего Хода этот срок не трогает. Метка ставится здесь, в единственных
+// точках наложения, и снимается концом Хода.
+export const ROUND_OWN_TURN_FLAG = "roundCondOwnTurn";
+const ROUND_TICK_KEYS = new Set(ROUND_TICK_CONDITIONS.map(c => c.key).filter(k => k !== "suffocating"));
+
+/** Носитель сейчас ходит (его Ход в активном бою). */
+function isActorsTurn(actor) {
+  const cur = globalThis.game?.combat?.combatant?.actor;
+  if (!cur || !actor) return false;
+  return cur === actor || (cur.uuid != null && cur.uuid === actor.uuid);
+}
+
+/** Патч метки «наложено в свой Ход» для Состояния со счётчиком Раундов (иначе {}). */
+export function roundOwnTurnMarkFields(actor, key) {
+  if (!ROUND_TICK_KEYS.has(key) || !isActorsTurn(actor)) return {};
+  return { [`flags.${NS}.${ROUND_OWN_TURN_FLAG}.${key}`]: true };
+}
 
 /**
  * Патч { "system.conditions.<key>": true, [.<levelField>]: level } — если у
@@ -402,6 +445,7 @@ export function conditionApplyFields(key, level = null, actor = null) {
   const fields = { [`system.conditions.${key}`]: true };
   if (def.hasLevel && def.levelField && level != null) {
     fields[`system.conditions.${def.levelField}`] = Number(level) || 0;
+    if ((Number(level) || 0) > 0) Object.assign(fields, roundOwnTurnMarkFields(actor, key));
   }
   // Врасплох (стр. 12, wdbc-x1nz.2.26): «не получает Реакции в этот Раунд» —
   // не только на СВОЁМ Ходу (там 0 Реакций даёт resetActionEconomy), но и
@@ -518,7 +562,9 @@ export function conditionAdjustFields(actor, key, delta) {
   }
   const cur  = Number(actor.system.conditions?.[def.levelField]) || 0;
   const next = Math.max(0, cur + delta);
-  return { [`system.conditions.${key}`]: next > 0, [`system.conditions.${def.levelField}`]: next };
+  const out = { [`system.conditions.${key}`]: next > 0, [`system.conditions.${def.levelField}`]: next };
+  if (delta > 0) Object.assign(out, roundOwnTurnMarkFields(actor, key));
+  return out;
 }
 
 /**

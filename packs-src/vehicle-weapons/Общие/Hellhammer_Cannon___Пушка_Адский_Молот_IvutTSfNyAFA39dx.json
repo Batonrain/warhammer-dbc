@@ -67,7 +67,8 @@
       "hArc": "360°",
       "vArc": "",
       "standard": false,
-      "reloads": 10
+      "reloads": 10,
+      "sourceSize": 5
     },
     "bookSource": "DoomBC — Машины, «II. МАШИНЫ ЧЕЛОВЕЧЕСТВА — Башенные танки» (стр. 35)",
     "damageSubtype": "fragmentation"

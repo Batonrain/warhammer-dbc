@@ -13,10 +13,10 @@
     "quality": "common",
     "duration": "T.b+2",
     "effect": "T.b+2 суток: не нужен сон, нет Усталости от марша (Talant Sprint). +биологический возраст 1d5 месяцев/доза.",
-    "afterEffect": "5d10 урона в S И в A (по большему кубику). Урон в A — ГМ применяет вручную/вторым запуском.",
+    "afterEffect": "5d10 урона в S и в A (один бросок на обе) и биологический возраст +1d5 месяцев за дозу.",
     "afterEffectDice": "",
     "afterEffectCharDamage": {
-      "stat": "s",
+      "stat": "s,ag",
       "formula": "5d10"
     },
     "hasAfterEffect": true,
@@ -99,7 +99,8 @@
       "charDamageStat": "",
       "charDamageAmount": 0
     },
-    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 281)"
+    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 281)",
+    "durationUnit": "days"
   },
   "folder": "9yEMAbbNXEXq8KDs",
   "_id": "45FhyL6pc4Q6bPEM",

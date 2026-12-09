@@ -19,7 +19,8 @@ import { aimApCost } from "../rules/aiming.mjs";
 import { isTokenInSight } from "../rules/vision-target.mjs";
 import { hasAimFocus, AIM_FOCUS_PENDING_FLAG, AIM_FOCUS_EXTENDED_FLAG } from "../rules/aim-focus.mjs";
 import { hasTrackingAim, TRACKING_AIM_PENDING_FLAG, TRACKING_AIM_ACTIVE_FLAG } from "../rules/tracking-aim.mjs";
-import { psalmCognitionCost, canSpendCognition, spendCognition } from "../rules/psalm-of-guidance.mjs";
+import { psalmCognitionCost } from "../rules/psalm-of-guidance.mjs";
+import { cognisSpendPlan, spendCognisCognition, dominusDiscount, markDominusHalfActionUsed } from "../rules/frames.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
@@ -85,8 +86,10 @@ async function rollTrackingAimTest(actor) {
 function declareAim(actor, level) {
   return async () => {
     const cogCost = psalmCognitionCost(actor, level);
-    const paidWithCognition = cogCost != null && canSpendCognition(actor, cogCost)
-      && await spendCognition(actor, cogCost);
+    // Когниция идёт на Cognis-оружие — первой тратится бонусная ⚙ Фрейма
+    // Доминус (rules/frames.mjs::spendCognisCognition), остаток — из пула.
+    const paidWithCognition = cogCost != null && cognisSpendPlan(actor, cogCost).ok
+      && await spendCognisCognition(actor, cogCost);
     if (!paidWithCognition) {
       let cost = aimApCost(actor, level, { seesTarget: actorSeesAnyTarget(actor) });
       // Детальная Команда «Залповый Огонь»: доп. полудействие в Ход — только на
@@ -94,11 +97,16 @@ function declareAim(actor, level) {
       const cs = await import("./command-state.mjs");
       const volley = cost > 0 && cs.volleyAimAvailable(actor);
       if (volley) cost -= 1;
+      // Фрейм Доминус: своё доп. полудействие в Ход — на командование или
+      // прицеливание (rules/frames.mjs).
+      const dominus = dominusDiscount(actor, cost);
+      cost = dominus.cost;
       if (!await spendActionPoints(actor, cost)) {
         ui.notifications?.warn(`⚠️ Не хватает ОД (нужно ${cost}).`);
         return false;
       }
       if (volley) await cs.markVolleyAimUsed(actor);
+      if (dominus.used) await markDominusHalfActionUsed(actor);
     }
     const wantsFocus = hasAimFocus(actor) && !!actor.getFlag?.("warhammer-dbc", AIM_FOCUS_PENDING_FLAG);
     let focusApplied = false;
@@ -127,10 +135,11 @@ function declareAim(actor, level) {
  */
 function aimCostLabel(actor, level, seesTarget) {
   const cogCost = psalmCognitionCost(actor, level);
-  if (cogCost != null && canSpendCognition(actor, cogCost)) {
+  if (cogCost != null && cognisSpendPlan(actor, cogCost).ok) {
     return `${cogCost} ${cogCost === 1 ? "Когниция" : "Когниции"}`;
   }
-  const apCost = aimApCost(actor, level, { seesTarget });
+  // Доп. полудействие Доминуса снимает 1 ОД с цены (rules/frames.mjs).
+  const apCost = dominusDiscount(actor, aimApCost(actor, level, { seesTarget })).cost;
   return apCost ? `${apCost} ОД` : "Свободное";
 }
 

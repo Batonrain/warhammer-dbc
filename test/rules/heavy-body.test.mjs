@@ -9,8 +9,10 @@ import "../support/foundry-stub.mjs";
 import { describe, it, expect } from "vitest";
 import { packDocById } from "../support/pack-doc.mjs";
 import {
-  heavyBodyOf, heavyBodyLimitsRun, heavyBodyMovementCap, heavyBodyMoveBan, heavyBodyArmourBan
+  heavyBodyOf, heavyBodyLimitsRun, heavyBodyMovementCap, heavyBodyMoveBan, heavyBodyArmourBan, heavyBodyTurnCap
 } from "../../module/rules/heavy-body.mjs";
+import { pathBudget, pathLimitMessage } from "../../module/rules/movement-path.mjs";
+import { pathCeilingOf } from "../../module/combat/path-limit.mjs";
 import { prepareMovementDerived } from "../../module/rules/character/movement.mjs";
 import { ACTOR_DATA_MODELS } from "../../module/data/index.mjs";
 import { ACTIVATED_FLAG } from "../../module/rules/item-activation.mjs";
@@ -40,9 +42,39 @@ describe("Черта тяжёлого тела", () => {
     expect(heavyBodyOf(actorOf([itemOf({ type: "talent", name: "Fleshmetal / Плотеметалл" })]))).toBeNull();
   });
 
-  it("Натиск и Бег урезаны до Полного Движения", () => {
-    expect(heavyBodyMovementCap({ halfMove: 4, move: 8, charge: 12, run: 24 }))
+  it("Облитератор: Натиск и Бег урезаны до Полного Движения", () => {
+    expect(heavyBodyMovementCap({ halfMove: 4, move: 8, charge: 12, run: 24 }, heavyBodyOf(actorOf([itemOf(FLESHMETAL)]))))
       .toEqual({ halfMove: 4, move: 8, charge: 8, run: 8 });
+  });
+
+  // Книга, стр. 114: Гигант «не может совершать Бег, Прыжки или движение на
+  // более SPD×3 в Ход» — Натиск (SPD×3) разрешён целиком.
+  it("Громыхающий Гигант: Натиск SPD×3 не урезан, ничего сверх SPD×3", () => {
+    const giant = heavyBodyOf(actorOf([itemOf(LUMBERING)]));
+    expect(heavyBodyMovementCap({ halfMove: 4, move: 8, charge: 12, run: 24 }, giant))
+      .toEqual({ halfMove: 4, move: 8, charge: 12, run: 12 });
+    // Запредельная Скорость подняла бы Натиск до Бега — у Гиганта всё равно SPD×3.
+    expect(heavyBodyMovementCap({ halfMove: 4, move: 8, charge: 24, run: 24 }, giant).charge).toBe(12);
+  });
+
+  it("Громыхающий Гигант: сумма движения за Ход не больше SPD×3", () => {
+    const mk = items => ({ items, system: { movement: { halfMove: 4 } } });
+    const giant = mk([itemOf(LUMBERING)]);
+    expect(heavyBodyTurnCap(giant)).toBe(12);
+    // Полудвижение + Натиск объявлены (16 м), но путь за Ход — не больше 12.
+    const allowance = { total: 16, entries: [{ kind: "half", meters: 4 }, { kind: "charge", meters: 12 }] };
+    const b = pathBudget({ allowance, ceiling: heavyBodyTurnCap(giant) });
+    expect(b.limit).toBe(12);
+    expect(b.capped).toBe(true);
+    expect(pathLimitMessage("Секутор", { ...b, used: 12, step: 2, remaining: 0, ceilingLabel: "Громыхающий Гигант: всего" }))
+      .toContain("Громыхающий Гигант");
+    // Облитератору и обычному персонажу общий потолок за Ход не ставится.
+    expect(heavyBodyTurnCap(mk([itemOf(FLESHMETAL)]))).toBeNull();
+    expect(heavyBodyTurnCap(mk([]))).toBeNull();
+    // Лимит пути токена берёт этот потолок (и в полёте — «любыми способами»).
+    expect(pathCeilingOf(giant)).toEqual({ ceiling: 12, label: "Громыхающий Гигант: всего" });
+    expect(pathCeilingOf({ ...giant, system: { movement: { halfMove: 4, altitude: "high" } } }).ceiling).toBe(12);
+    expect(pathCeilingOf(mk([])).ceiling).toBe(Infinity);
   });
 
   it("Бег и Прыжок запрещены; Расчленитель снимает запрет Бега, но не Прыжков", () => {
@@ -78,5 +110,8 @@ describe("Черта тяжёлого тела", () => {
     const obl = run([itemOf(FLESHMETAL)]);
     expect(obl.charge).toBe(obl.move);
     expect(obl.run).toBe(obl.move);
+    const giant = run([itemOf(LUMBERING)]);
+    expect(giant.charge).toBe(giant.halfMove * 3);
+    expect(giant.charge).toBeGreaterThan(giant.move);
   });
 });

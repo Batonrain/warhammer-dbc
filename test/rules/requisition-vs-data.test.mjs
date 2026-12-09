@@ -87,8 +87,9 @@ describe("признаки предметов на настоящих данны
     // Механикус; того же дня добавлены Скитарии (кибернетика Скитариев —
     // тоже имплант-техника). Археотех, биоимпланты Друкхари и органы Астартес —
     // отдельные подписи листа (IMPL_CAT в sheets/sheet-helpers.mjs), не входят.
+    // Фреймы (mechFrame, 27.11.2026) — Кибернетика Механикум книги, в «Механикус».
     const TECH = ["bionic", "bionic-arm", "bionic-leg", "cybernetic", "mechEnergy", "mechFocus",
-      "mechOther", "mechadendrite", "mechanicus", "psybernetic", "skitarii"];
+      "mechOther", "mechFrame", "mechadendrite", "mechanicus", "psybernetic", "skitarii"];
     const NOT_TECH = ["astartes", "bioimplant", "archeotech"];
     const implants = packDocuments("implants", "implant").map(d => d.doc);
     const byCat = {};

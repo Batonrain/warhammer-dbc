@@ -64,7 +64,7 @@ export function talentMoveRows(actor) {
   const rows = [];
   for (const def of talentMoveDefsFor(actor)) {
     for (const move of def.moves) {
-      const limitReady = move.limit ? isCapabilityAvailable(actor, talentMoveLimitKey(def.id, move.id), move.limit.unit) : true;
+      const limitReady = move.limit ? isCapabilityAvailable(actor, talentMoveLimitKey(def.id, move.id, move), move.limit.unit) : true;
       let gate = talentMoveGate(move, { ...ctx, limitReady });
       const meters = resolveTalentMoveMeters(move, ctx);
       if (gate.ok && !meters.ok) gate = { ok: false, reason: meters.reason };
@@ -137,7 +137,7 @@ export async function declareTalentMove(actor, defId, moveId) {
     if (bothLegsLost(actor)) { ui.notifications.warn("⚠️ Нет обеих ног (или они бесполезны) — Движение недоступно."); return false; }
   }
 
-  const limitKey = talentMoveLimitKey(def.id, move.id);
+  const limitKey = talentMoveLimitKey(def.id, move.id, move);
   let lines;
   if (move.mode === "teleport") {
     const tokenDoc = tokenDocOf(actor);

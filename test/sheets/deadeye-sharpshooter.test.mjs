@@ -66,7 +66,7 @@ describe("окно атаки: пункты прицела", () => {
     showAttackDialog(who([DEADEYE, w]), w);
     const html = captured.dialog.content;
     expect(html).toMatch(/value="torso" data-penalty="0"[^>]*>Торс \(0\)/);
-    expect(html).toMatch(/value="leg" data-penalty="-5"[^>]*>Нога \(-5\)/);
+    expect(html).toMatch(/value="leg" data-penalty="-5"[^>]*>Нога правая \(-5\)/);
     expect(html).toMatch(/value="arm" data-penalty="-10"/);
     expect(html).toMatch(/value="head" data-penalty="-10"/);
     expect(html).toMatch(/value="eye" data-penalty="-40"/);

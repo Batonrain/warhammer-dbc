@@ -26,11 +26,13 @@ import { VEIL_FACTORS, VEIL_EVENTS, WARP_GODS, warpGod, defaultVeil, veilTotal, 
   from "../constants/veil.mjs";
 import { RITUAL_TYPES, TEST_CHARS, RITUAL_SUMMON_MODS, CURSE_FAMILIARITY, CURSE_SYMPATHY,
          NUMEROLOGY, SUMMON_FORMS, buildRitualSkills, applyRitualItem } from "../constants/rituals.mjs";
-import { ritualThreshold, castRitual, psykerMaxBonus } from "./ritual-cast.mjs";
+import { ritualThreshold, castRitual, psykerMaxBonus, rollWarpAversion } from "./ritual-cast.mjs";
+import { phenFxHtml } from "../combat/psy-phen-fx.mjs";
+import { bindDemonIntoWeapon } from "./demon-weapon-forge.mjs";
 import { TAROT_DECK, SUITS, SUIT_HINTS, TAROT_SPREADS, TAROT_GUIDE,
          cardByN, cardTitle, cardSuitLine, cardImgSrc } from "../constants/tarot.mjs";
-import { DW_GODS, DW_GODS_MAP, DEMON_INF_FORMULAS, VESSEL_RESONANCE, VESSEL_RESONANCE_GROUPS,
-         DEMON_WEAPON_COMMON, rollDemonProperty, propsFromRow, addFlatDamage } from "../constants/demon-weapon.mjs";
+import { DW_GODS, DW_GODS_MAP, DEMON_INF_FORMULAS, VESSEL_RESONANCE, VESSEL_RESONANCE_GROUPS, vesselResonanceTotal,
+         DEMON_WEAPON_COMMON } from "../constants/demon-weapon.mjs";
 import { MOUNT_POSSESSION_COMMON, mountRitualMods, rollMountProperty, possessionFlags }
   from "../constants/mount-possession.mjs";
 import { MOUNT_ACTOR_TYPES, isPossessed } from "../rules/mount.mjs";
@@ -226,7 +228,8 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
       sympMods: CURSE_SYMPATHY.map(m => ({ ...m, signed: sgn(m.value), active: !!R.curseSymp[m.key] })),
       numerology: NUMEROLOGY.map(n => ({ ...n, active: !!R.numerology[n.key] })),
       numMod: R.numMod, psyker: R.psyker, psykerBonus: R.psykerBonus, prMax: d.prMax,
-      summonForms: SUMMON_FORMS,
+      // Выбор формы призыва (core-8 п.1.5): Вселение/Хост снимают дестабилизацию.
+      summonForms: SUMMON_FORMS.map(f => ({ ...f, selected: f.key === (R.summonForm || "trueForm") })),
       ritualItems: ritualItems.map(i => ({ id: i.id, name: i.name, selected: i.id === R.itemId })),
       hasRitualItems: ritualItems.length > 0,
       reqOk: d.reqOk, reqFailed: d.reqFailed,
@@ -241,7 +244,9 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     const R = this.ritual;
     const actor = game.actors.get(R.ritualistId);
     const item = itemId ? actor?.items?.get(itemId) : null;
-    if (!item) { R.itemId = ""; this.render(false); return; }
+    // Снят предмет — сбросить и его вид Цены Ошибки (core-8 п.1.1): иначе провал
+    // ритуала «руками» шёл бы таблицей прошлого предмета, а не выбранного типа.
+    if (!item) { R.itemId = ""; R.failureKind = ""; this.render(false); return; }
     Object.assign(R, applyRitualItem(actor, item, buildRitualSkills));
     this.render(false);
   }
@@ -552,11 +557,8 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
         pos: m.value > 0, active: !!(D.resonance[m.key] ?? auto[m.key])
       }))
     }));
-    let resonanceTotal = 0;
-    for (const m of VESSEL_RESONANCE) {
-      const on = (D.resonance[m.key] ?? auto[m.key]);
-      if (on) resonanceTotal += m.value;
-    }
+    // Одна природа — только наибольший бонус (core-8 п.3.3, стр. 429).
+    let resonanceTotal = vesselResonanceTotal(key => !!(D.resonance[key] ?? auto[key]));
     resonanceTotal += Number(D.ironwork || 0);  // −5..−30 доп. иконография → +резонанс
 
     // Ритуалист со сцены + его Навык (динамические знания: FL Демоны/Варп/Ересь).
@@ -644,7 +646,16 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     const rv = roll.total;
     const success = rv <= threshold;
     const dos = success ? (1 + Math.floor((threshold - rv) / 10)) : 0;
+    const fails = success ? 0 : (1 + Math.floor((rv - threshold) / 10));
     const godMeta = data.godMeta;
+    // Провал: Отвращение Варпа по-настоящему, +10 за каждый Провал после первого
+    // (core-8 п.3.4) — тем же кодом, что у ритуалов, с кнопками на Ритуалиста.
+    const aversion = success ? null : await rollWarpAversion({ failures: fails, perFail: 10, actor: ritualist });
+    // Цена успеха: «участники с Cor<75 получают +1d5+1 Порчи (до 75)» — кнопкой Ритуалисту.
+    const corBtn = (success && ritualist)
+      ? phenFxHtml([{ kind: "cor", who: "self", formula: "1d5+1", cap: 75, source: "Цена Ритуала Создания Демонического Оружия",
+          text: `☠ ${ritualist.name}: +1d5+1 Порчи (до 75)` }], ritualist.uuid)
+      : "";
 
     const vessel = data.isMountVessel ? "скакуна" : "оружие";
     let body = `<div class="wh-warp-card wv-defile-card" style="--gc:${godMeta.color}">
@@ -652,18 +663,20 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
       <div class="roll-outcome"><b>${rv}</b> vs Порог <b>${data.thresholdSigned}</b>${ruleMods.parts.map(p => ` ${p}`).join("")}${ruleMods.total ? ` = <b>${threshold}</b>` : ""} → ${success
         ? `<span class="roll-success">Успех (${dos} ст.)</span>` : `<span class="roll-failure">Провал</span>`}</div>`;
     if (success) {
-      body += `<div class="dc-line">Демон вселён в ${vessel}. Связывание установлено до <b>${Math.min(dos, Number(D.binding) || 0) || dos}</b> (≤ успехов).</div>
+      body += `<div class="dc-line">Демон вселён в ${vessel}. Связывание установлено до <b>${Math.min(dos, Math.max(0, Number(D.binding) || 0))}</b> (не больше Успехов).</div>
         <div class="dc-line">Нажмите «Осквернить» на панели, чтобы применить свойства.</div>`;
     } else {
-      body += `<div class="dc-line">Демон вырывается: Сосуд уничтожен, +5 ко всем Хар-кам демона и +2 Раны за каждый Провал Часов. Отвращение Варпа. Участники с Cor&lt;75 получают +1d5+1 Порчи.</div>`;
+      body += `<div class="dc-line">Демон вырывается: Сосуд уничтожен, +5 ко всем Хар-кам демона и +2 Раны за каждый Провал Часов.</div>${aversion.html}`;
     }
-    body += `<div class="dc-foot">Цена: Ритуалист и ассистенты — 2d10 урона во все Характеристики; Феномен.</div></div>`;
+    body += `<div class="dc-foot">${success ? "Цена: Ритуалист и ассистенты — 2d10 урона во все Характеристики; Феномен; участники с Cor&lt;75 получают +1d5+1 Порчи (до 75)." : "Цена Ошибки — выше."}</div>${corBtn}</div>`;
     // Это ТЕСТ (бросок против Порога), но разметка остаётся своей: корень —
     // wv-defile-card с цветом бога в inline-стиле и БЕЗ wh-roll-result,
     // который общий строитель ставит всегда (своя рамка и отступы в
     // styles/ui/chat.css). Общей стала публикация: спикер «Кузница Душ».
     await postTestCard(null, body, { sound: false, speaker: { alias: "Кузница Душ" } });
-    this._defileLastSuccess = success ? { dos } : null;
+    // Итог ритуала привязан к СВОЕМУ сосуду (ревью core-8): чужой ритуал не
+    // урезает Связывание, а после провала «Осквернить» не срабатывает.
+    this._defileLastSuccess = { uuid: D.weaponUuid, dos, failed: !success };
     this.render(false);
   }
   async _defileApply() {
@@ -673,67 +686,15 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     if (item.documentName === "Actor") return this._defileApplyMount(item);
     if (item.system?.daemonWeapon?.bound) { ui.notifications?.warn("Это оружие уже демоническое."); return; }
     const wb = Math.max(1, Number(D.demonWb) || 1);
-    const binding = Math.max(0, Number(D.binding) || 0);
-    const count = Math.max(1, wb - binding);
-    const godMeta = DW_GODS_MAP[D.god] || DW_GODS_MAP.undivided;
+    // Связывание не больше Успехов Ритуала Создания (core-8 п.3.2, стр. 431) —
+    // то же число, что показала карточка ритуала.
+    const last = defileRitualFor(this._defileLastSuccess, D.weaponUuid);
+    if (last?.failed) { ui.notifications?.warn("Ритуал Создания провален — Сосуд уничтожен, осквернять нечего."); return; }
+    const binding = defileBinding(D.binding, last?.dos);
 
-    // Генерация N свойств: минимум одно по таблице бога (если не Неделимый), остальные — Неделимый/бог.
-    const generated = [];
-    const usedNames = new Set();
-    for (let n = 0; n < count; n++) {
-      const useGod = (D.god !== "undivided") && (n === 0 || Math.random() < 0.5) ? D.god : "undivided";
-      let r, guard = 0;
-      do { r = rollDemonProperty(useGod); guard++; } while (usedNames.has(r.name) && guard < 12);
-      usedNames.add(r.name);
-      generated.push(r);
-    }
-
-    // Снимок исходного состояния — для корректного возврата при освобождении демона.
-    const preProps  = foundry.utils.deepClone(item.system.weaponProps || []);
-    const preDamage = item.system.damage || "";
-    const prePen    = Number(item.system.penetration) || 0;
-    const preKeys   = new Set(preProps.map(p => p.key));
-
-    // Свойства оружия: базовые демон-свойства + сгенерированные prop'ы (авто).
-    let props = foundry.utils.deepClone(preProps);
-    const addProp = (p) => { if (!p?.key) return; const ex = props.find(x => x.key === p.key); if (ex) { if (p.rating != null) ex.rating = Math.max(ex.rating || 0, p.rating); } else props.push(p); };
-    props = props.filter(p => p.key !== "primitive" && p.key !== "sanctified"); // теряет Primitive/Sanctified
-    addProp({ key: "reinforced" });
-    for (const g of generated) for (const p of propsFromRow(g.prop, wb)) addProp(p);
-
-    // +W.b к Dmg и Pen (Dmg — правим строку, Pen — число).
-    const newDamage = addFlatDamage(preDamage, wb);
-    const newPen    = prePen + wb;
-
-    const propertiesStore = generated.map(g => ({ god: g.god, godLabel: (DW_GODS_MAP[g.god]?.label || "Неделимый"), name: g.name, text: g.text, roll: g.total }));
-
-    await item.update({
-      "system.weaponProps": props,
-      "system.damage": newDamage,
-      "system.penetration": newPen,
-      "system.daemonWeapon": {
-        bound: true, god: D.god, demonName: D.demonName || "",
-        binding, demonWb: wb, demonInf: Number(D.demonInf) || 0,
-        subdued: !!D.demonWilling, runic: false, properties: propertiesStore,
-        preProps, preDamage, prePen
-      }
-    });
-
-    // Не тест (броска нет), и разметка та же своя, что у _defileRitual выше:
-    // wv-defile-card без wh-roll-result. Общая — публикация («Кузница Душ»).
-    const propHtml = generated.map(g => `<div class="dc-prop"><span class="dc-prop-god" style="color:${(DW_GODS_MAP[g.god]?.color)||'#b477ff'}">${(DW_GODS_MAP[g.god]?.label)||'Неделимый'}</span> <b>${esc(g.name)}</b> — ${esc(g.text)}</div>`).join("");
-    await postTestCard(null, `<div class="wh-warp-card wv-defile-card" style="--gc:${godMeta.color}">
-        <div class="roll-header">⛧ ${esc(item.name)} осквернено — Демоническое Оружие</div>
-        <div class="dc-line">Связывание ${binding} · W.b демона ${wb} · +${wb} к Dmg/Pen · Reinforced · теряет Primitive/Sanctified.</div>
-        <div class="dc-props">${propHtml}</div>
-        <div class="dc-foot">Игнорирует T.b и иммунитеты Daemonic/Stuff of Nightmares; не тратит боеприпасы; игнорирует Haywire.</div>
-      </div>`, {
-      sound: false, speaker: { alias: "Кузница Душ" },
-      // Не бросок, а выпавшие оружию свойства: скрытый режим броска не должен
-      // прятать от игрока то, что он получил (wdbc-kuun, решение по вопросу
-      // агента при переводе).
-      ignoreRollMode: true
-    });
+    const done = await bindDemonIntoWeapon(item, { god: D.god || "undivided", demonName: D.demonName || "",
+      demonWb: wb, demonInf: Number(D.demonInf) || 0, binding, subdued: !!D.demonWilling });
+    if (!done) return;
     this._defileLastSuccess = null;
     this.render(false);
   }
@@ -747,8 +708,11 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
   async _defileApplyMount(mount) {
     const D = this.defile;
     if (isPossessed(mount)) { ui.notifications?.warn("Этот скакун уже одержим."); return; }
+    const last = defileRitualFor(this._defileLastSuccess, D.weaponUuid);
+    if (last?.failed) { ui.notifications?.warn("Ритуал Создания провален — Сосуд уничтожен, осквернять нечего."); return; }
     const wb = Math.max(1, Number(D.demonWb) || 1);
-    const binding = Math.max(0, Number(D.binding) || 0);
+    // Связывание не больше Успехов ритуала — как у оружия (карточка обещает то же).
+    const binding = defileBinding(D.binding, last?.dos);
     const count = Math.max(1, wb - binding);
     const godMeta = DW_GODS_MAP[D.god] || DW_GODS_MAP.undivided;
 
@@ -991,6 +955,9 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
       R.numerology[cb.dataset.num] = e.target.checked; rr2();
     }));
     el.querySelector("[name=ritItem]")?.addEventListener("change", e => this._applyRitualItem(e.target.value));
+    el.querySelectorAll("[name=ritSummonForm]").forEach(rb => rb.addEventListener("change", e => {
+      if (e.target.checked) { R.summonForm = e.target.value; rr2(); }
+    }));
     el.querySelector("[name=ritName]")?.addEventListener("change", e => { R.name = e.target.value; });
     // Псайкер-Ритуалист (стр. 393): «может выбрать получить бонус ДО +2×PR» —
     // галочка сама подставляет максимум, а не заставляет искать/множить PR
@@ -1371,7 +1338,10 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     const a = this._journeyNav(); if (!a) { ui.notifications?.warn("Навигация: нет Проводника."); return; }
     const pcs = (game.actors ?? []).filter(x => x.type === "character" && x.hasPlayerOwner && x.id !== a.id);
     const charOf = (x, k) => Number(x?.system?.characteristics?.[k]?.total) || 0;
-    const best = [...pcs].sort((x, y) => charOf(y, "inf") - charOf(x, "inf"))[0];
+    // По умолчанию встречную сторону ведёт Хозяин Проводника (system.masterUuid),
+    // а не самый влиятельный персонаж мира (живая проверка 27.11.2026, Sahara 584-7155).
+    const best = pcs.find(x => x.uuid === a.system?.masterUuid)
+      ?? [...pcs].sort((x, y) => charOf(y, "inf") - charOf(x, "inf"))[0];
     const mode0 = guideLoyaltyDefaultMode(a);
     const modes = [["inf", "Inf персонажей против Inf демона"], ["wp", "W против W (демон сломлен и принуждён)"],
       ["loyalty", "Лояльность (демон — Миньон)"]];
@@ -1679,3 +1649,18 @@ Hooks.on("canvasReady", () => {
   refreshVeilOverlay();
 });
 Hooks.once("ready", () => refreshVeilOverlay());
+
+/**
+ * Связывание демонического оружия: заказанное ритуалистом, но не больше Успехов
+ * Ритуала Создания (core-8 п.3.2). Без броска (ГМ накладывает вручную) — как заказано.
+ */
+export function defileBinding(wanted, successes) {
+  const w = Math.max(0, Number(wanted) || 0);
+  const dos = Number(successes);
+  return Number.isFinite(dos) && dos > 0 ? Math.min(w, dos) : w;
+}
+
+/** Итог Ритуала Создания для ЭТОГО сосуда (или null — бросали для другого / не бросали). */
+export function defileRitualFor(last, vesselUuid) {
+  return last && last.uuid && last.uuid === vesselUuid ? last : null;
+}

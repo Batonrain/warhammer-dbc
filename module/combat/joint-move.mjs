@@ -23,6 +23,7 @@
 import { spendActionPoints } from "./action-economy.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
+import { unnaturalSuccessBonus } from "../rules/unnatural-characteristic.mjs";
 import { assistThresholdBonus, assistDegrees, DEFAULT_ASSIST_MAX } from "../rules/assists.mjs";
 import { forceMoveDistance, forceMoveSpd } from "./force-move.mjs";
 import { esc } from "../helpers/utils.mjs";
@@ -86,7 +87,8 @@ export async function useJointMove(lead, assistants, { mode = "lift", weight = 0
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;
   const outcome = testOutcome(rv, threshold);
-  const successes = assistDegrees(outcome.success ? outcome.deg : 0, summary.assistCount, outcome.success);
+  // Сверхъестественная Сила ведущего: +1 Успех за 2 рейтинга (стр. 26).
+  const successes = assistDegrees(outcome.success ? outcome.deg + unnaturalSuccessBonus(lead, "s", true) : 0, summary.assistCount, outcome.success);
   const distance = outcome.success ? forceMoveDistance(mode, successes, forceMoveSpd(lead)) : 0;
 
   const parts = [...ruleMods.parts];

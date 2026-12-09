@@ -25,14 +25,14 @@ function setPath(obj, path, value) {
   cur[keys.at(-1)] = value;
 }
 
-function makeHost({ t = 30 } = {}) {
+function makeHost({ t = 30, cor = 0 } = {}) {
   const flags = { [POSSESSION_HOST_FLAG]: { possessorUuid: "Actor.demon", woundsBonus: 0 } };
   const host = {
     name: "Хост", uuid: "Actor.host", statuses: new Set(), effects: [],
     system: {
       characteristics: Object.fromEntries(Object.keys(CHARACTERISTICS).map(k => [k, { total: k === "t" ? t : 30 }])),
       charLoss: {}, charLossAt: {}, charLossPortions: [],
-      wounds: { max: 12, value: 10 }, corruption: { value: 0 }
+      wounds: { max: 12, value: 10 }, corruption: { value: cor }
     },
     getFlag: (_s, k) => flags[k],
     setFlag: async (_s, k, v) => { flags[k] = v; },
@@ -75,5 +75,23 @@ describe("выход демона из хоста — урон Характер�
     await leavePossessionHost({ uuid: "Actor.demon", name: "Демон" });
 
     expect(host.system.charLossPortions.find(p => p.key === "t").amount).toBe(5);
+  });
+});
+
+// Книга 08-01: «Начиная с Cor 90, персонаж более не может получать Порчу от
+// Феноменов, Прорывов, Отвращения Варпа и атак Одержимостью».
+describe("выход демона из хоста — 1d10 Порчи", () => {
+  it("хост с Cor < 90 получает 1d10 Порчи", async () => {
+    const host = makeHost({ cor: 89 });
+    globalThis.game.actors = { contents: [host] };
+    await leavePossessionHost({ uuid: "Actor.demon", name: "Демон" });
+    expect(host.system.corruption.value).toBe(96);
+  });
+
+  it("хост с Cor 90+ Порчу от Одержимости не получает", async () => {
+    const host = makeHost({ cor: 90 });
+    globalThis.game.actors = { contents: [host] };
+    await leavePossessionHost({ uuid: "Actor.demon", name: "Демон" });
+    expect(host.system.corruption.value).toBe(90);
   });
 });

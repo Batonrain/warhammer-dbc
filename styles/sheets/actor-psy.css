@@ -273,3 +273,23 @@
 /* ── Варп-маршруты (wdbc-r0w9): Знание Проводника ── */
 .warhammer-dbc .warp-routes-table .item-row.dim { opacity: 0.55; font-style: italic; }
 .warhammer-dbc .warp-route-level-select { width: 100%; }
+
+/* Энунция (core-9): кнопка «＋ Создать», строка допуска, пустой список */
+.warhammer-dbc .psy-enun-create {
+  display: inline-flex; align-items: center; margin-left: 8px; padding: 0 8px; height: 19px; min-height: 0;
+  background: color-mix(in srgb, var(--pc) 24%, transparent); border: 1px solid var(--pc);
+  border-radius: 3px; cursor: pointer; font-size: 0.85em; line-height: 1; color: #eef4ff; flex-shrink: 0; letter-spacing: 0;
+}
+.warhammer-dbc .psy-enun-create:hover { background: color-mix(in srgb, var(--pc) 42%, transparent); box-shadow: 0 0 10px -2px var(--pc); }
+.warhammer-dbc .psy-enun-gate { font-size: 0.82em; padding: 3px 8px; }
+.warhammer-dbc .psy-enun-gate.ok { color: #8fe3a0; }
+.warhammer-dbc .psy-enun-gate.no { color: #ff9a9a; }
+.warhammer-dbc .psy-enun-empty { font-size: 0.82em; padding: 4px 8px; opacity: 0.8; }
+.warhammer-dbc .psy-enun-speak {
+  padding: 3px 11px; border-radius: 4px; cursor: pointer; font-family: inherit;
+  font-size: 0.82em; font-weight: 700; white-space: nowrap; color: #f2f6ff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pc) 46%, #10141c), color-mix(in srgb, var(--pc) 26%, #0b0e14));
+  border: 1px solid var(--pc); box-shadow: 0 0 12px -5px var(--pc);
+}
+.warhammer-dbc .psy-enun-speak:hover:not(:disabled) { box-shadow: 0 0 16px -2px var(--pc); }
+.warhammer-dbc .psy-enun-speak:disabled { opacity: 0.4; cursor: not-allowed; }

@@ -12,7 +12,7 @@
     "availability": 2,
     "quality": "common",
     "duration": "60",
-    "effect": "1 час: +30 на встречные тесты против социальных взаимодействий; +10 на соц. взаимодействия (кроме Commerce и Intimidate).",
+    "effect": "1 час: +30 на встречные тесты против социальных взаимодействий; −10 на свои социальные взаимодействия (кроме Commerce и Intimidate).",
     "afterEffect": "",
     "afterEffectDice": "",
     "afterEffectCharDamage": {
@@ -27,7 +27,11 @@
       "testChar": "wp",
       "testMod": 10,
       "frequency": "3 дня",
-      "penalty": "ментальное расстройство Мания Преследования (тяжесть 0)"
+      "penalty": "ментальное расстройство Мания Преследования (тяжесть 0)",
+      "penaltyDisorder": {
+        "name": "Мания Преследования",
+        "severity": 0
+      }
     },
     "statMods": {
       "ws": 0,
@@ -38,7 +42,7 @@
       "int": 0,
       "per": 0,
       "wp": 0,
-      "fel": 10
+      "fel": 0
     },
     "afterEffectStatMods": {
       "ws": 0,
@@ -99,7 +103,9 @@
       "charDamageStat": "",
       "charDamageAmount": 0
     },
-    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 283)"
+    "bookSource": "DoomBC — Основная книга, ХИМИЯ («Наркотики» стр. 283)",
+    "durationUnit": "minutes",
+    "testMods": "skill:charm,skill:command,skill:deceive,skill:inquiry,skill:interrogate=-10"
   },
   "folder": "9yEMAbbNXEXq8KDs",
   "_id": "JNd60Tp0sWWRV84K",

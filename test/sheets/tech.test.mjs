@@ -37,7 +37,7 @@ function actor({ items = [], fatigue = 0, system = {} } = {}) {
     updates: [],
     system: {
       fatigue: { value: fatigue },
-      cognition: { value: 5, max: 6, regen: 2 },
+      noosphereConnected: true, cognition: { value: 5, max: 6, regen: 2 },
       energy: { value: 5, max: 6, maxTotal: 6 },
       skills: { techUse: { total: 50 } },
       techFocus: [],
@@ -99,6 +99,18 @@ describe("activateTechMiracle", () => {
     expect(a.updates).toEqual([]);
     expect(captured.chat).toEqual([]);
     expect(captured.warnings.some(w => w.includes("мононить блокирует техночудеса"))).toBe(true);
+  });
+
+  // core-7 п.4 (книга стр. 369): без подключения к Ноосфере Техночудо не сработает.
+  it("не подключён к Ноосфере — отказ без трат и карточки", async () => {
+    const a = actor({ system: { noosphereConnected: false } });
+    const miracle = item({ system: { cognitionCost: 1, energyCost: 0 } });
+
+    await activateTechMiracle(a, miracle);
+
+    expect(a.updates).toEqual([]);
+    expect(captured.chat).toEqual([]);
+    expect(captured.warnings.some(w => w.includes("не подключён к Ноосфере"))).toBe(true);
   });
 
   it("mimicWire стоит, но без mimicWireBlocksPowers — Техночудо доступно", async () => {
@@ -238,6 +250,23 @@ describe("activateTechMiracle", () => {
     expect(captured.chat[0].content).toContain("3→1");
   });
 
+  it("Компенсатор (0): тест T−0 всё равно бросается (у 10 чудес книги X=0)", async () => {
+    const a = actor({ system: { energy: { value: 2, max: 6, maxTotal: 6 } } });
+    const miracle = item({ system: {
+      miracleType: "compensator",
+      rating: 0,
+      cognitionCost: 1,
+      energyCost: 3,
+      testSkill: "techUse"
+    } });
+    captured.dice = [20, 30];
+
+    await activateTechMiracle(a, miracle);
+
+    expect(captured.chat[0].content).toContain("Компенсатор (X0)");
+    expect(captured.chat[0].content).toContain("3→0");
+  });
+
   it("Железо требует установленный технофокус", async () => {
     const a = actor();
     const miracle = item({ system: { iron: "Печь", cognitionCost: 0, energyCost: 0 } });
@@ -249,10 +278,12 @@ describe("activateTechMiracle", () => {
   });
 
   it("качество Железа меняет порог и попадает в карточку", async () => {
+    // core-7 п.2: Железо ищется среди предметов актора по имени целиком
+    // (rules/tech-iron.mjs), Качество — у Технофокуса (ironFocus).
     const a = actor({
-      system: { techFocus: [{ name: "Печь Плоти / Flesh Furnace", quality: "best" }] }
+      items: [{ id: "ff", name: "Flesh Furnace / Печь Плоти", type: "implant", system: { quality: "best", ironFocus: true } }]
     });
-    const miracle = item({ system: { iron: "Печь", cognitionCost: 0, energyCost: 0, testSkill: "techUse" } });
+    const miracle = item({ system: { iron: "Flesh Furnace", cognitionCost: 0, energyCost: 0, testSkill: "techUse" } });
     captured.nextRoll = 60;
 
     await activateTechMiracle(a, miracle);
@@ -329,6 +360,26 @@ describe("activateTechMiracle: Императив (wdbc-yu32)", () => {
     expect(captured.chat[0].content).toContain("Императив Избегания: +30 на Избегания → Цель 1");
   });
 
+  // core-7 п.6: простые Императивы — без диалога; Императив (Х) — не больше Х целей.
+  it("Императив Оплота: без диалога, AP/SPD эффектом носителя, лишние цели отсечены по X", async () => {
+    const armored = Object.assign(imperativeTarget("Скитарий"), { system: { movement: { halfMove: 4 } } });
+    armored.items.push({ id: "pl", type: "armor", system: { equipped: true, properties: [], head: 5, body: 5, leftArm: 0, rightArm: 0, leftLeg: 0, rightLeg: 0 } });
+    const extra = imperativeTarget("Лишний");
+    globalThis.game.user = { targets: [{ actor: armored }, { actor: extra }] };
+    const miracle = item({ name: "Bulwark Imperative / Императив Оплота",
+      system: { miracleType: "imperative", rating: 1, cognitionCost: 0, energyCost: 0, testSkill: "techUse" } });
+    captured.nextRoll = 10;
+
+    await activateTechMiracle(actor(), miracle);
+
+    const carrier = armored.items.find(i => i.flags?.["warhammer-dbc"]?.imperativeCarrier);
+    const ch = Object.fromEntries(carrier.effects[0].changes.map(c => [c.key, Number(c.value)]));
+    expect(ch["system.armorBonus.head"]).toBe(4);
+    expect(ch["system.movement.spdBonus"]).toBe(-3);
+    expect(extra.items).toHaveLength(0);
+    expect(captured.chat[0].content).toContain("лишние цели не затронуты — Лишний");
+  });
+
   it("отмена диалога — Императив не накладывается", async () => {
     const target = imperativeTarget("Цель 1");
     target.createEmbeddedDocuments = async () => { throw new Error("не должен вызываться при отмене"); };
@@ -359,7 +410,7 @@ describe("tech resources", () => {
 
   it("techGenResource конвертирует Когницию в Энергию по качеству", async () => {
     const a = actor({ system: {
-      cognition: { value: 6, max: 6, regen: 2 },
+      noosphereConnected: true, cognition: { value: 6, max: 6, regen: 2 },
       energy: { value: 1, max: 6, maxTotal: 6 }
     } });
     const implant = item({ name: "Двигатель Холодного Синтеза", type: "implant", system: { quality: "poor" } });

@@ -86,6 +86,8 @@ describe("проводка", () => {
     const src = fs.readFileSync("module/sheets/tabs/psychic.mjs", "utf8");
     expect(src).toContain("opts.reroll ? \"\"");
     expect(src).toContain("applyMentalRage(actor, item,");
-    expect(src).toMatch(/sections: \[conversionLine, mentalRageSection,/);
+    // conversionLine (цена Телесной Конверсии в Ранах) снята в core-5 п.3: по книге Конверсия
+    // платит 1d10 урона в T строкой talentLines, а не Ранами. Секция Ментальной Ярости — первой.
+    expect(src).toMatch(/sections: \[mentalRageSection,/);
   });
 });

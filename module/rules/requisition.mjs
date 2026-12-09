@@ -216,7 +216,7 @@ const weaponPropKeys = item => (item?.system?.weaponProps ?? [])
  */
 export const IMPLANT_TECH_CATEGORIES = Object.freeze([
   "cybernetic", "bionic", "bionic-arm", "bionic-leg", "psybernetic",
-  "mechanicus", "mechEnergy", "mechFocus", "mechOther", "mechadendrite", "skitarii"
+  "mechanicus", "mechEnergy", "mechFocus", "mechOther", "mechFrame", "mechadendrite", "skitarii"
 ]);
 
 /**

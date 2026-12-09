@@ -17,6 +17,7 @@
 //  (AGENTS.md → «Источники правил»: круг вешает загрузку модулей).
 // ════════════════════════════════════════════════════════════════════════════
 
+import { isJointAim } from "./joint-hits.mjs";
 import { itemHasName } from "./predicates.mjs";
 import { holdsCapability } from "./pugilist-talents.mjs";
 import { weaponTechClass } from "./null-zones.mjs";
@@ -148,7 +149,7 @@ export function closeQuartersMod(defender, attackerRng, longerBonus) {
  */
 export function coupDeGraceActive({ actor, weapon, gripKey, aimValue, targetActor, isMelee = true }) {
   if (!isMelee || !hasRogueTalent(actor, "coupDeGrace")) return false;
-  if (aimValue !== "joint" && aimValue !== "eye") return false;
+  if (!isJointAim(aimValue) && aimValue !== "eye") return false;
   const c = targetActor?.system?.conditions ?? {};
   if (!c.stunned && !c.prone) return false;
   if (isKnifeWeapon(weapon)) return true;

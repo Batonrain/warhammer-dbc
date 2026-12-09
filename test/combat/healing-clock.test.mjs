@@ -54,6 +54,12 @@ describe("таблица режимов (книга, «Лечение»)", () =>
     expect(regimenHeal("rest", "heavy", 5)).toEqual({ amount: 1, needT: false });
     expect(regimenHeal("rest", "critical", 5)).toEqual({ amount: 0, needT: true });
   });
+  it("Отдых, лёгкое: ½T.b всегда вниз — в книге нет «окр.▲» (решение Сергея 27.11.2026)", () => {
+    expect(regimenHeal("rest", "light", 1).amount).toBe(0);
+    expect(regimenHeal("rest", "light", 3).amount).toBe(1);
+    expect(regimenHeal("rest", "light", 4).amount).toBe(2);
+    expect(regimenHeal("rest", "light", 7).amount).toBe(3);
+  });
   it("Постельный: T.b, ½T.b (окр.▲), 1", () => {
     expect(regimenHeal("bedRest", "light", 5)).toEqual({ amount: 5, needT: false });
     expect(regimenHeal("bedRest", "heavy", 5)).toEqual({ amount: 3, needT: false });

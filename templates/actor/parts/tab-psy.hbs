@@ -207,6 +207,44 @@
     </table>
   </div>
 
+  {{!-- ── ЭНУНЦИЯ (core-9, стр. 436): заготовленные фразы — шаблоны психосил
+        с зафиксированными эPR и Успехами; произносятся без теста. --}}
+  <div class="psy-panel psy-enunciation-panel" data-collapse-key="psy-enunciation">
+    <div class="psy-panel-title" data-action="panelCollapse">ЭНУНЦИЯ
+      <button type="button" class="psy-enun-create" data-action="enunciation-create" title="Создать Энунциацию из своей психосилы">＋ Создать</button>
+    </div>
+    <div class="psy-enun-gate {{#if enunciationGate.ok}}ok{{else}}no{{/if}}">
+      {{#if enunciationGate.ok}}✓ Допуск: {{enunciationGate.label}}{{else}}✗ Нет допуска — нужен один из наборов: F 60, Linguistics +10; F 50, Linguistics +20; F 40, Linguistics +20, Mimic; I 60, Trade (Linguist) +10; I 50, Trade (Linguist) +20; I 40, Trade (Linguist) +20, Total Recall{{/if}}
+    </div>
+    {{#if enunciations.length}}
+    <table class="items-table psy-enun-table">
+      <thead><tr>
+        <th class="col-wide">Фраза</th>
+        <th class="col-narrow">эPR</th>
+        <th class="col-narrow">Успехи</th>
+        <th class="col-narrow" title="Урон произносящему: непоглощаемый R в голову и урон в I и F">Цена</th>
+        <th class="col-narrow">Подд.</th>
+        <th></th>
+      </tr></thead>
+      <tbody>
+        {{#each enunciations as |e|}}
+        <tr class="item-row" data-item-id="{{e.id}}">
+          <td class="item-name-cell"><span class="psy-power-name">{{e.name}}</span>{{#if e.sourceName}}<div class="psy-discipline-sub">из силы «{{e.sourceName}}»</div>{{/if}}</td>
+          <td class="psy-pr-cell">{{e.epr}}</td>
+          <td class="psy-pr-cell">{{e.successes}}</td>
+          <td class="psy-pr-cell">{{e.cost}}</td>
+          <td class="psy-pr-cell">{{#if e.isSustained}}<span class="psy-type-chip">держится</span>{{else}}—{{/if}}</td>
+          <td class="psy-actions-cell"><button type="button" class="psy-enun-speak" data-action="enunciation-speak" data-item-id="{{e.id}}" {{#unless e.canSpeak}}disabled title="Нет допуска: {{e.gateHint}}"{{else}}title="Произнести: без теста, свободное действие или Реакция, раз в Раунд"{{/unless}}>Произнести</button></td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{else}}
+    <div class="psy-enun-empty"><em>Нет Энунциаций — нажмите «＋ Создать» и выберите психосилу.</em></div>
+    {{/if}}
+    <div class="psy-hint">Без теста и Феноменов; свободное действие или Реакция, не больше одной за Раунд; в этом Раунде говорить нельзя. Цена — непоглощаемый R в голову и урон в I и F (демону вдвое). Числа фразы после создания не меняются.</div>
+  </div>
+
   {{!-- ── ПРОЧИЕ ПСИХИЧЕСКИЕ ДЕЙСТВИЯ ──────────────────────────────────────── --}}
   <div class="psy-panel" data-collapse-key="psy-other-actions">
     <div class="psy-panel-title" data-action="panelCollapse">ПРОЧИЕ ПСИХИЧЕСКИЕ ДЕЙСТВИЯ</div>

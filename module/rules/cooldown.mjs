@@ -59,7 +59,10 @@ function liveValue(unit, doc = null) {
   if (unit === "day")   return Math.floor((Number(game.time?.worldTime) || 0) / SECONDS_PER_DAY);
   if (unit === "month") return Math.floor((Number(game.time?.worldTime) || 0) / SECONDS_PER_MONTH);
   if (!game.combat) return undefined;
-  if (unit === "round")  return game.combat.round;
+  // «Раз в Раунд» (книга, Бой: «от начала Хода персонажа до начала его
+  // следующего Хода») — тот же счёт, что «раз в Ход»: ходящий последним не
+  // получает второе использование в начале нового Раунда до своего Хода.
+  if (unit === "round")  return turnValue(game.combat, doc?.actor ?? doc);
   if (unit === "battle") return game.combat.id;
   if (unit === "turn")   return turnValue(game.combat, doc?.actor ?? doc);
   return undefined;

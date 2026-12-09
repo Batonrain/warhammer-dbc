@@ -195,7 +195,7 @@ describe("Выжигание Души × Божественная Защита",
     resetCaptured();
     globalThis.game = { ...STUB_GAME, combat: { id: "c1", round: 2 } };
     const target = dpTarget();
-    captured.dice = [4, 95, 95];
+    captured.dice = [4, 95, 5];   // цель устояла — d10 урона не нужны
     await _executeSoulBurn(burner(), target);
     expect(captured.chat[0].content).toContain("Попытка в этом Раунде потрачена");
     expect(captured.chat.length).toBeGreaterThan(1);
@@ -205,7 +205,7 @@ describe("Выжигание Души × Божественная Защита",
     resetCaptured();
     globalThis.game = { ...STUB_GAME, combat: { id: "c1", round: 2 } };
     const target = dpTarget({ warpGuardRound: "c1:2" });
-    captured.dice = [95, 95];
+    captured.dice = [95, 5];
     await _executeSoulBurn(burner(), target);
     expect(captured.chat.map(c => c.content).join("")).not.toContain("Божественная Защита");
   });

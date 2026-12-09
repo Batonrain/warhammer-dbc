@@ -60,6 +60,9 @@ function presenceGrants(commandNode, key) {
  */
 export function minionCanCauseExtremeDamage(actor) {
   if (actor?.type !== "minion" && actor?.type !== "horde") return true;
+  // Превосходящий Миньон «способен наносить Экстремальный Урон как игровой
+  // персонаж или важный NPC» (книга, «Миньоны») — гейт Присутствия не для него.
+  if (actor?.system?.minionTier === "superior") return true;
   // Оглох/Без сознания — Присутствие не доходит вовсе (rules/command.mjs).
   if (commandBlockReason(actor)) return false;
   // Литания Хаоса Неделимого: подчинённым выдано свойство Extreme (9/−1) на все атаки.

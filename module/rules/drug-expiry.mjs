@@ -30,9 +30,10 @@ export function expiryAtFor(system, now) {
 }
 
 /**
- * Препараты, чей срок вышел к моменту `to`: действуют (не пост-эффект), отметка
- * стоит и достигнута. Идущий пост-эффект и снятые не берутся — второй раз
- * препарат закончиться не может.
+ * Препараты, чей срок вышел к моменту `to`: действуют, отметка стоит и
+ * достигнута. С пачки 4 сверки core срок бывает и у пост-эффекта (Мортис: «в
+ * течение 1 часа штраф –20 на все тесты W») — его отметку пишет
+ * triggerAfterEffect, и часы снимают его так же. Снятые не берутся.
  * @param {Iterable<object>} items
  * @param {number} to  worldTime, секунды
  */
@@ -41,7 +42,7 @@ export function dueDrugs(items, to) {
   return [...(items ?? [])].filter(i => {
     if (i?.type !== "drug") return false;
     const fx = i.system?.activeEffect;
-    if (!fx?.isActive || fx.isAfterEffect) return false;
+    if (!fx?.isActive) return false;
     const at = fx.expiresAt;
     return at != null && Number.isFinite(Number(at)) && now >= Number(at);
   });
