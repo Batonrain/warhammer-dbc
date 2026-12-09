@@ -126,6 +126,18 @@ describe("Эфирный Кокон: +2 за каждую действующую
   });
 });
 
+describe("Эфирный Кокон: поглощение от варп-оружия", () => {
+  // QA 02.12: в регулярке имени Таланта вместо \b стоял символ Backspace — прибавка всегда была 0.
+  it("две действующие силы — +2, без Таланта — 0", async () => {
+    const { aetherCocoonWarpAp } = await import("../../module/combat/damage.mjs");
+    const withTalent = { type: "character", uuid: "Actor.me", system: {}, items: [talentItem("Aether Cocoon / Эфирный Кокон"), power("aura"), power("infusion")] };
+    const without = { type: "character", uuid: "Actor.me", system: {}, items: [power("aura"), power("infusion")] };
+    globalThis.game = { actors: [withTalent] };
+    expect(aetherCocoonWarpAp(withTalent)).toBe(2);
+    expect(aetherCocoonWarpAp(without)).toBe(0);
+  }, 120000);
+});
+
 describe("Отверженный", () => {
   const me = () => ({ type: "character", uuid: "Actor.me", system: { characteristics: { wp: { total: 40 } } },
     items: [talentItem("Forsaken / Отверженный")] });
@@ -315,13 +327,22 @@ describe("кнопки предложений", () => {
     expect(msg.content).toContain("30");
     expect(msg.whisper ?? msg.data?.whisper).toBeTruthy();
   });
-  it("Обвал: снимает собственную поддерживаемую силу и кидает Феномен", async () => {
+  it("Обвал: развеивает свою силу и чужую на себе, кидает Феномен; чужой нет — не срабатывает", async () => {
     resetCaptured();
     captured.dice = [40];
-    const p = { ...power("infusion"), name: "Покров", update: async function (u) { (this._u ??= []).push(u); }, getFlag: () => undefined };
+    const track = extra => ({ ...power("infusion", extra), name: "Покров", update: async function (u) { (this._u ??= []).push(u); }, getFlag: () => undefined });
+    const p = track({});
     const a = holder(["Psychic_Coll"], { items: [p] });
+    globalThis.game = { ...globalThis.game, actors: [a] };
+    await guard.runWarpOffer("collapse", a);
+    expect(p._u).toBeUndefined();
+    const foreign = Object.assign(track({ sustainedTargetUuid: "Actor.h" }), { id: "f1", uuid: "U.f1" });
+    const foe = { uuid: "Actor.foe", name: "Колдун", isOwner: true, items: Object.assign([foreign], { get: id => (id === "f1" ? foreign : undefined) }), system: {} };
+    foreign.actor = foe;
+    globalThis.game.actors = [a, foe];
     await guard.runWarpOffer("collapse", a);
     expect(p._u?.[0]["system.isSustained"]).toBe(false);
+    expect(foreign._u?.[0]["system.isSustained"]).toBe(false);
     expect(captured.chat.at(-1).content).toContain("Феномен");
   });
 });

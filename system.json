@@ -18,6 +18,7 @@
   "license": "LICENSE",
   "readme": "README.md",
   "bugs": "https://github.com/Batonrain/warhammer-dbc/issues",
+  "socket": true,
   "esmodules": [
     "warhammer-dbc.mjs"
   ],
@@ -887,8 +888,10 @@
       "difficultTerrain": {},
       "lingerZone": {},
       "gravitonZone": {},
+      "haywireZone": {},
       "cover": {},
       "runicWeaveZone": {},
+      "techZone": {},
       "vortexZone": {},
       "wastelandZone": {}
     }

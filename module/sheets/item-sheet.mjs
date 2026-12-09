@@ -77,6 +77,7 @@ import { CHARACTERISTICS, APTITUDES }                from "../constants/characte
 import { dynamicAptKind }                            from "../constants/advancement.mjs";
 import { masteryTargets }                            from "../rules/mastery-targets.mjs";
 import { activeRunicWeaveId, siblingRunicWeaves, OWL_FEATHER_KEY, RUNE_OWNER_FLAG } from "../rules/runic-weave.mjs";
+import { weaveNeedsVisibility } from "../rules/runic-weave-visibility.mjs";
 import { fetishData, FETISHES }                      from "../rules/fetish.mjs";
 import { RUNIC_WEAVE_POSITIONS, RUNIC_WEAVE_INSTALLED_ON_TYPES,
          RUNIC_WEAVE_SURFACE_KINDS }                  from "../constants/runic-weaves.mjs";
@@ -110,6 +111,7 @@ import { ritualTestContext }                         from "./tabs/rituals.mjs";
 import { onTab, whenEditable, linesToArray }         from "./v2-helpers.mjs";
 import { relayItemUpdate, esc }                       from "../helpers/utils.mjs";
 import { rowsAdd, rowsRemove, rowsPatch, BLANK_VECTOR, BLANK_EFFECT, EFFECT_KINDS } from "../rules/disease-infection.mjs";
+import { TECH_AUTO_TEST }                            from "../rules/tech-miracle-data.mjs";
 
 // Метка типа (в PSY это строки, в TECH — объекты {label})
 function _typeLabel(map, key) {
@@ -1254,6 +1256,8 @@ export class WarhammerItemSheet
       const g  = DW_GODS_MAP[dw.god] || null;
       context.daemonWeaponColor    = g?.color || "#b477ff";
       context.daemonWeaponGodLabel = g?.label || "Неделимый";
+      // W демона: пусто (0) — в расчётах 10×W.b (rules/demonic-dominion.mjs::weaponDemonW).
+      context.daemonW = { value: Number(dw.demonW) > 0 ? Number(dw.demonW) : "", fallback: 10 * (Number(dw.demonWb) || 0) };
       (dw.properties || []).forEach(dp => { dp.godLabel = (DW_GODS_MAP[dp.god]?.label) || "Неделимый"; });
     }
 
@@ -1296,6 +1300,13 @@ export class WarhammerItemSheet
     // ── Болезнь ─────────────────────────────────────────────────────────────────
     if (this.item.type === "disease") {
       context.diseaseGodOptions = DISEASE_GODS;
+      // Лечение (core-11): показ «набрано Успехов» и «пройдёт сама через N сут.».
+      { const s = this.item.system, now = Number(game.time?.worldTime) || 0;
+        const left = Number(s.cureEndsAt) > now ? Math.ceil((Number(s.cureEndsAt) - now) / 86400) : 0;
+        // Отдых (rest): restSince — начало непрерывного отдыха (worldTime), как в rules/disease-course.mjs::restCureStep.
+        const since = Number(s.restSince) || 0;
+        const restDone = since > 0 ? Math.min(Number(s.cureRestDays) || 0, Math.max(0, Math.floor((now - since) / 86400))) : 0;
+        context.diseaseCure = { bankPct: s.cureBank > 0 ? Math.min(100, Math.round(100 * (s.cureProgress || 0) / s.cureBank)) : 0, daysLeft: left, restStarted: since > 0, restDone }; }
       // Выпадающие списки редакторов строк: Характеристика теста/урона и вид последствия.
       context.diseaseCharOptions = Object.entries(CHARACTERISTICS).map(([key, d]) => ({ key, label: d.abbr }));
       context.diseaseEffectKinds = Object.entries(EFFECT_KINDS).map(([key, label]) => ({ key, label }));
@@ -1543,6 +1554,9 @@ export class WarhammerItemSheet
       context.runicWeavePositions = RUNIC_WEAVE_POSITIONS;
       context.runicWeaveInstalledOnTypes = RUNIC_WEAVE_INSTALLED_ON_TYPES;
       context.runicWeaveUuid = this.item.uuid;
+      // Галочка «Вязь на виду» — только у Водной Глади и Разбитого Зеркала (core стр. 433),
+      // на любом носителе, в т.ч. на помещении (rules/runic-weave-visibility.mjs).
+      context.runicWeaveVisibility = weaveNeedsVisibility(this.item);
 
       const sys = context.system;
       if (!Array.isArray(sys.surfaceKinds)) sys.surfaceKinds = [];
@@ -1642,8 +1656,9 @@ export class WarhammerItemSheet
       }
 
       if (isTech) {
-        context.techSkillOptions = Object.entries(SKILLS_DEF)
-          .map(([k, d]) => ({ key: k, label: d.label }));
+        // «Автоматически» — книжный «Тест: Автоматически» (без броска, пачка Ж).
+        context.techSkillOptions = [{ key: TECH_AUTO_TEST, label: "Автоматически (без броска)" },
+          ...Object.entries(SKILLS_DEF).map(([k, d]) => ({ key: k, label: d.label }))];
       }
 
       // Дисциплина → зависимый подтип
@@ -1775,6 +1790,8 @@ export class WarhammerItemSheet
           ? `/${sys.overloadThreshold}` : "/−";
       }
       context.statusInfo = SHIELD_STATUS[sys.status] || SHIELD_STATUS.inactive;
+      // Щит «в руку» (Руническая Перчатка): выбор руки только при флаге shieldHand.
+      context.shieldHand = this.item.flags?.["warhammer-dbc"]?.shieldHand ?? null;
     }
 
     // ── Препараты / Химия ─────────────────────────────────────────────────────
@@ -2307,6 +2324,14 @@ export class WarhammerItemSheet
       ev.preventDefault();
       const actor = this.item.parent;
       if (actor) await useKingsPlate(actor, this.item);
+      this.render();   // Черта появилась на акторе — лист Таланта сам не перерисуется (QA 29.11)
+    });
+    // «Развеять латы» (core-13 п.7) — кнопку .kings-plate-dispel-btn верстает UI.
+    on(".kings-plate-dispel-btn", "click", async ev => {
+      ev.preventDefault();
+      const actor = this.item.parent;
+      if (actor) await (await import("../apps/kings-plate.mjs")).dispelKingsPlate(actor);
+      this.render();
     });
 
     // ── Талант «Blood Shield»: убийство рукопашной демон-оружием (wdbc-173l) ─

@@ -16,7 +16,7 @@ import {
   OCCULT_BLADE_FLAG, SOUL_BURN_ROUND_FLAG, SHARED_MIND_FLAG,
   hasOccultBlade, hasSharedConsciousness, hasSoulThrust, hasSpellBreaker, hasWayOfTwoBlades,
   isForceMelee, occultBladeAllowed, soulBurnBlockedByOccultBlade, sharedMindRange, sharedMindCap,
-  setSharedMindResolver
+  setSharedMindResolver, sharedInitiative
 } from "../rules/kenetai-talents.mjs";
 import { resolveOpposed } from "../rules/test-kind.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
@@ -24,6 +24,7 @@ import { collectTestMods } from "../rules/roll-mods.mjs";
 import { showManifestDialog } from "../sheets/tabs/psychic.mjs";
 import { roundTag, markOccultBladeUse } from "./kenetai-state.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { tokenDistance } from "./facing.mjs";
 import { askSelect, askNumber, askConfirm, infoCard, actorsDistance, targetedActors } from "./psyker-elite-common.mjs";
 
 const NS = "warhammer-dbc";
@@ -175,15 +176,51 @@ async function spellBreaker(actor, weaponUuid) {
 }
 
 /** Общее Сознание: связать выделенных союзников (до бPR) или распустить связь. */
+/**
+ * «В начале Раунда согласные союзники в радиусе могут усреднить Инициативу (окр.▼) и действовать одновременно»:
+ * Кенетаи и отмеченные связанные в радиусе получают общую Инициативу.
+ */
+async function syncSharedInitiative(actor, memberUuids) {
+  const combat = game.combat;
+  const me = combat?.combatants.find(c => c.actor?.uuid === actor.uuid);
+  if (!me || me.initiative == null) return ui.notifications.warn("⚠️ Общее Сознание: Кенетаи не в бою или без Инициативы.");
+  const range = sharedMindRange(actor);
+  const myToken = actor.getActiveTokens?.(false)?.[0] ?? null;
+  const near = combat.combatants.filter(c => {
+    if (c.id === me.id || c.initiative == null || !memberUuids.includes(c.actor?.uuid)) return false;
+    const t = c.token?.object ?? c.actor?.getActiveTokens?.(false)?.[0] ?? null;
+    const d = myToken && t ? tokenDistance(myToken, t) : null;
+    return d == null || d <= range;
+  });
+  if (!near.length) return ui.notifications.warn(`⚠️ Связанных союзников в бою не дальше ${range} м нет.`);
+  const picked = await foundry.applications.api.DialogV2.wait({
+    window: { title: "Общее Сознание: общая Инициатива" }, classes: ["warhammer-dbc", "wh-holo"], rejectClose: false,
+    content: `<p style="margin:4px 6px;">Кто согласен действовать одновременно?</p>${near.map(c =>
+      `<label style="display:block;margin:2px 6px;"><input type="checkbox" name="m" value="${c.id}" checked/> ${esc(c.name)} (${c.initiative})</label>`).join("")}`,
+    buttons: [{ action: "ok", label: "Усреднить", default: true,
+      callback: (ev, b) => [...b.form.querySelectorAll("[name=m]:checked")].map(i => i.value) }]
+  });
+  const list = near.filter(c => picked?.includes?.(c.id));
+  if (!list.length) return;
+  if (!game.user.isGM && list.some(c => !c.isOwner)) return ui.notifications.warn("⚠️ Менять Инициативу чужих бойцов может ГМ.");
+  const avg = sharedInitiative([me, ...list].map(c => c.initiative));
+  for (const c of [me, ...list]) await combat.setInitiative(c.id, avg);
+  await infoCard(actor, "Общее Сознание", [
+    line(`Общая Инициатива <b>${avg}</b>: ${[me, ...list].map(c => esc(c.name)).join(", ")} — действуют одновременно (при равной Инициативе — A Кенетаи), пока кто-то не кончит Ход вне ${range} м.`)
+  ], { icon: "🧠" });
+}
+
 export async function useSharedConsciousness(actor) {
   if (!hasSharedConsciousness(actor)) return ui.notifications.warn("⚠️ Нет Черты Общее Сознание.");
   const st = actor.getFlag(NS, SHARED_MIND_FLAG);
   if (st?.members?.length) {
     const what = await askSelect("Общее Сознание", "Связь уже есть", [
+      { value: "sync", label: "Начало Раунда: усреднить Инициативу связанных в радиусе" },
       { value: "relink", label: "Новый ритуал на выделенных союзников" },
       { value: "drop", label: "Разорвать связь" }
     ]);
     if (!what) return;
+    if (what === "sync") return syncSharedInitiative(actor, st.members);
     if (what === "drop") {
       await actor.unsetFlag(NS, SHARED_MIND_FLAG);
       return infoCard(actor, "Общее Сознание", [line("Связь разумов разорвана.")], { icon: "🧠" });
@@ -198,7 +235,7 @@ export async function useSharedConsciousness(actor) {
   await infoCard(actor, "Общее Сознание", [
     line(`Ритуал 5 минут: разум связан с ${allies.map(a => `<b>${esc(a.name)}</b>`).join(", ")}.`),
     line(`Пока связанные не дальше <b>${range} м</b>, все получают к тестам WS (и рукопашным атакам) +2 за каждого другого связанного рядом (Кенетаи — +5) — само, в каждом броске.`),
-    line("Синхронизация Инициативы, общий обзор и парирование за союзника в 3 м — по договорённости за столом.")
+    line("Общая Инициатива — эта же кнопка в начале Раунда; общий обзор и парирование за союзника в 3 м — за столом.")
   ], { icon: "🧠" });
 }
 

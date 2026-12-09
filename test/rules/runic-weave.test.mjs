@@ -97,3 +97,18 @@ describe("Плоть от Плоти: оружие — фокус +60 для П�
     expect(d.rows.find(r => r.label === "Симпатия")?.val).toBe(30);
   });
 });
+
+import { owlFeatherSenseRules } from "../../module/rules/runic-weave.mjs";
+describe("Совиное Перо: +30 Пси-чутью владельцу руны (галочка)", () => {
+  const owl = (owner, system = { installedOn: "arm1" }) => ({ type: "runicWeave", system, flags: { "warhammer-dbc": { [RUNE_OWNER_FLAG]: owner,
+    mechanics: [{ entries: [{ kind: "capability", capabilityKey: "runicWeave.owlFeather" }] }] } } });
+  it("галочка за носителя вязи с руной этого псайкера; чужая руна и ненанесённая — нет", () => {
+    const actors = [{ id: "w1", name: "Вирд", items: [owl("Actor.psy")] }, { id: "w2", name: "Б", items: [owl("Actor.x")] },
+      { id: "w3", name: "В", items: [owl("Actor.psy", { installedOn: "" })] }];
+    const r = owlFeatherSenseRules({ uuid: "Actor.psy" }, actors);
+    expect(r).toHaveLength(1);
+    expect(r[0].effects[0]).toMatchObject({ kind: "rollBonus", target: "skill:psyniscience", value: 30 });
+    expect(r[0].effects[0].auto).toBeUndefined();
+    expect(r[0].label).toContain("Вирд");
+  });
+});

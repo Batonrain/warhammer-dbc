@@ -120,3 +120,16 @@ describe("sweepRunicWeaveZones", () => {
     expect(actor.createEmbeddedDocuments).not.toHaveBeenCalled();
   });
 });
+
+// 2-2 (QA прогон 21): копия вязи в помещении всегда «region», вход — по клеткам токена.
+describe("Вязь в Регионе без ручной смены носителя", () => {
+  it("копия из вязи-«carrier» получает installedOnType region; зона спрашивает клетки токена", async () => {
+    globalThis.fromUuid = vi.fn().mockResolvedValue({ toObject: () => ({ name: "Вязь", flags: {}, system: { installedOnType: "carrier", installedOn: "abc" } }) });
+    const actor = fakeActor("Actor.a1", []);
+    tokensInRegion.mockReturnValue([fakeToken(actor)]);
+    await sweepRunicWeaveZones({ regions: [fakeRegion("r1")], tokens: { contents: [fakeToken(actor)] } });
+    const [, docs] = actor.createEmbeddedDocuments.mock.calls[0];
+    expect(docs[0].system).toMatchObject({ installedOnType: "region", installedOn: "" });
+    expect(tokensInRegion.mock.calls[0][1]).toEqual({ footprint: true });
+  });
+});

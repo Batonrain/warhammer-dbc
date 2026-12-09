@@ -78,3 +78,34 @@ export async function linkPsyberToMaster(psyber) {
   await setPsychicVessel(master, psyber, { label: psyber.name });
   ui.notifications.info(`Псайбер: ${psyber.name} связан с хозяином ${master.name}.`);
 }
+
+// ── «Всегда знает направление и расстояние до хозяина» (596-r12) ────────────
+const COMPASS = ["восток", "юго-восток", "юг", "юго-запад", "запад", "северо-запад", "север", "северо-восток"];
+
+/**
+ * Направление по карте (верх карты — север) и расстояние в метрах.
+ * dx, dy — смещение хозяина от псайбера в пикселях; pxPerMeter — масштаб сцены.
+ */
+export function bearingText(dx, dy, pxPerMeter = 1) {
+  const m = Math.hypot(dx, dy) / (Number(pxPerMeter) || 1);
+  if (m < 0.5) return { dir: "рядом", meters: 0 };
+  const sector = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
+  return { dir: COMPASS[((sector % 8) + 8) % 8], meters: Math.round(m) };
+}
+
+/** Кнопка Черты «Где хозяин»: направление и расстояние до хозяина на этой сцене. */
+export async function psyberBearing(psyber) {
+  if (!psyber) return;
+  const master = mastersOf(game.actors?.contents ?? [], psyber)[0];
+  if (!master) return ui.notifications.warn("Псайбер: хозяин не назначен — сначала «Связать с хозяином».");
+  const me = psyber.getActiveTokens?.()[0], him = master.getActiveTokens?.()[0];
+  let text;
+  if (!me || !him || me.scene?.id !== him.scene?.id) text = `${esc(master.name)} не на этой сцене — псайбер чувствует лишь, что связь цела.`;
+  else {
+    const g = canvas.grid; const ppm = (g?.size || 100) / (g?.distance || 1);
+    const b = bearingText(him.center.x - me.center.x, him.center.y - me.center.y, ppm);
+    text = b.dir === "рядом" ? `${esc(master.name)} рядом.` : `${esc(master.name)}: ${b.dir}, ${b.meters} м.`;
+  }
+  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: psyber }), whisper: ChatMessage.getWhisperRecipients?.("GM")?.map(u => u.id) ?? [],
+    content: `<div class="wh-roll-result"><div class="roll-header">Псайбер — где хозяин</div><div class="roll-threshold">${text}</div></div>` });
+}

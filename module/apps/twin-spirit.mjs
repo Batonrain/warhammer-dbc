@@ -18,17 +18,18 @@ import {
   AURA_OF_CHAOS_FLAG, auraOfChaosRating,
   INTROSPECTION_TURN_FLAG, introspectionThresholds, introspectionBonus,
   SHARED_SORCERY_FLAG, sharedSorceryAvailable, sharedSorceryMark, demonPowers,
-  MENTOR_GRANT_FLAG, MENTOR_SKILLS_FLAG, MENTOR_LIMIT, mentorChoices, mentorSkillRestore,
+  MENTOR_GRANT_FLAG, MENTOR_SKILLS_FLAG, MENTOR_LIMIT, mentorChoices, mentorSkillRestore, mentorGroupGrant, mentorGroupRestore,
   demonAscensionUpdate, greaterPossessedInf,
   MANIFEST_GRANT_FLAG, manifestTraitDiff,
-  demonLoci, locusRadius, symbioteLocusActive
+  demonLoci, locusRadius, symbioteLocusActive,
+  demonStackingSource
 } from "../rules/twin-spirit.mjs";
 import { itemHasName } from "../rules/predicates.mjs";
 import { isCapabilityAvailable, markCapabilityUsed } from "../rules/cooldown.mjs";
 import { resolveOpposed } from "../rules/test-kind.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
 import { SKILL_RANKS } from "../constants/characteristics.mjs";
-import { SKILLS_DEF } from "../constants/skills.mjs";
+import { SKILLS_DEF, GROUP_SKILLS_DEF } from "../constants/skills.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 import { payActions } from "../combat/cult-common.mjs";
@@ -104,7 +105,7 @@ export function openTwinDemonSheet(host) {
 async function traitSourceData(demon, entry) {
   // Сначала лист демона: Особые Черты (Мост Между Мирами, Жажда Крови…) лежат
   // там под своими именами и в общем паке Черт их нет.
-  const own = [...(demon?.items ?? [])].find(i => i?.type === "trait" && itemHasName(i, entry.name));
+  const own = demonStackingSource(demon, entry.name);
   let data = own ? own.toObject() : null;
   if (!data) {
     const pack = game.packs?.get(TRAITS_PACK);
@@ -241,7 +242,7 @@ export async function clearMentor(host) {
   if (ids.length) await host.deleteEmbeddedDocuments("Item", ids);
   const granted = host.getFlag(NS, MENTOR_SKILLS_FLAG);
   if (granted?.length) {
-    const upd = mentorSkillRestore(host, granted);
+    const upd = { ...mentorSkillRestore(host, granted), ...mentorGroupRestore(host, granted) };
     upd[`flags.${NS}.-=${MENTOR_SKILLS_FLAG}`] = null;
     await host.update(upd);
   }
@@ -256,11 +257,13 @@ export async function chooseMentor(host) {
   if (!demon) return ui.notifications?.warn("Ментор: сначала создайте лист демона.");
   if (!host.system?.possession?.manifested) return ui.notifications?.warn("Ментор: демон должен быть проявлен.");
   await clearMentor(host);
-  const { talents, skills } = mentorChoices(host, demon);
-  if (!talents.length && !skills.length) return ui.notifications?.info("Ментор: демону нечему научить хоста.");
+  const { talents, skills, groups } = mentorChoices(host, demon);
+  if (!talents.length && !skills.length && !groups.length) return ui.notifications?.info("Ментор: демону нечему научить хоста.");
   const rankLabel = r => SKILL_RANKS[r]?.label ?? r;
+  const groupLabel = g => `Навык ${GROUP_SKILLS_DEF[g.group]?.label ?? g.group} (${g.specialty})`;
   const rows = [
     ...skills.map(s => `<label class="atk-dlg-row"><input type="checkbox" name="s:${esc(s.key)}"/> Навык ${esc(SKILLS_DEF[s.key]?.label ?? s.key)}: ${esc(rankLabel(s.hostRank))} → <b>${esc(rankLabel(s.rank))}</b></label>`),
+    ...groups.map((g, i) => `<label class="atk-dlg-row"><input type="checkbox" name="g:${i}"/> ${esc(groupLabel(g))}: ${esc(rankLabel(g.hostRank ?? "untrained"))} → <b>${esc(rankLabel(g.rank))}</b></label>`),
     ...talents.map(t => `<label class="atk-dlg-row"><input type="checkbox" name="t:${esc(t.id)}"/> Талант ${esc(t.name)}</label>`)
   ].join("");
   const picked = await foundry.applications.api.DialogV2.prompt({
@@ -282,6 +285,13 @@ export async function chooseMentor(host) {
       d.flags = foundry.utils.mergeObject(d.flags ?? {}, { [NS]: { [MENTOR_GRANT_FLAG]: true } });
       docs.push(d);
       names.push(it.name);
+    } else if (kind === "g") {
+      const g = groups[Number(id)];
+      if (!g) continue;
+      const path = `system.groupSkills.${g.group}`;
+      skillUpd[path] = mentorGroupGrant(skillUpd[path] ?? host.system.groupSkills?.[g.group], g);
+      granted.push({ group: g.group, specialty: g.specialty, specKey: g.specKey, rank: g.rank, prevRank: g.hostRank });
+      names.push(`${groupLabel(g)} — ${rankLabel(g.rank)}`);
     } else {
       const s = skills.find(x => x.key === id);
       if (!s) continue;

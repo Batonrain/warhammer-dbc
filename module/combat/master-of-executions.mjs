@@ -152,7 +152,13 @@ export async function prepareMistwalker(actor, tokenDoc, { meters } = {}) {
         await endGrapple(actor);
         lines.push("Вышел из Захвата.");
       }
-      lines.push("Путы с себя снимите вручную — в системе их нет.");
+      // Путы (Snare: Беспомощность с кнопками освобождения, combat/snare.mjs) — телепорт
+      // выводит из них (допы 20:40). Беспомощный иначе Туманоходцем не воспользовался бы.
+      if (actor.system?.conditions?.helpless) {
+        const { conditionRemoveFields } = await import("../sheets/tabs/conditions.mjs");
+        await actor.update(conditionRemoveFields("helpless"));
+        lines.push("Вышел из пут — Беспомощность снята.");
+      }
       if (swapAlly) {
         if (!res.ok || res.stopped) lines.push(`Обмен с ${swapAlly.name ?? swapAlly.actor?.name}: путь перегородила стена — союзник остался на месте.`);
         else {

@@ -21,10 +21,11 @@ export function parseRangeMeters(rangeText, prValue = 0) {
   if (!rangeText) return null;
   const text = String(rangeText).replace(/\([^)]*\)/g, "").trim();
   if (!text || text.includes("/")) return null;
-  const m = text.match(/^(PR\s*[×x]\s*)?(\d+(?:[.,]\d+)?)\s*(км|м)$/i);
+  // Единица и полным словом: «PR×10 метров», «2 километра» (Sahara pr-10).
+  const m = text.match(/^(PR\s*[×x]\s*)?(\d+(?:[.,]\d+)?)\s*(км|километр(?:ов|а|ы)?|м|метр(?:ов|а|ы)?)\.?$/i);
   if (!m) return null;
   const num = parseFloat(m[2].replace(",", "."));
-  const meters = /^км$/i.test(m[3]) ? num * 1000 : num;
+  const meters = /^(км|километр)/i.test(m[3]) ? num * 1000 : num;
   return m[1] ? meters * (Number(prValue) || 0) : meters;
 }
 

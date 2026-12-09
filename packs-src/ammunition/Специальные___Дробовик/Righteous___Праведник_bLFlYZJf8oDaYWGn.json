@@ -5,7 +5,7 @@
   "folder": "7tMmZVfLVWW2UvjL",
   "system": {
     "description": "Выстрел, начинённый священными солями из слёз пилигримов на священных мирах Экклезиархии. Даёт +½ Cor.b цели (округление вверх) к урону и свойство Sanctified.",
-    "notes": "Не смоделирован доп. урон +½ Cor.b цели (окр. вверх) — нет точки входа для урона, зависящего от Порчи ЦЕЛИ.",
+    "notes": "Sanctified (свойство). Попадание сам добавляет +½ Cor.b цели (окр. вверх) к урону до Поглощения — строка в карточке урона; у целей без Порчи 0.",
     "weaponTypes": [
       "solid"
     ],
@@ -37,7 +37,11 @@
     "default": 0,
     "0avJJRhWNcjVNZyk": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "targetCorruptionDmg": true
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

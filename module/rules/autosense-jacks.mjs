@@ -32,6 +32,12 @@ const JACKS_NAMES = ["Auto-senses Ports", "Порты Авточувств"];
 /** Порты Авточувств ли этот мод. */
 export const isAutosenseJacks = mod => JACKS_NAMES.some(n => itemIs(mod, "weaponMod", null, n));
 
+/**
+ * Цена переключения тумблера в ОД (595-r0): подключить порты — «за полное
+ * действие» (2 ОД); отключить и любой другой включаемый мод — бесплатно.
+ */
+export const modToggleApCost = (mod, turningOn) => (turningOn && isAutosenseJacks(mod) ? 2 : 0);
+
 /** Подключены ли порты среди действующих модов оружия. */
 export const jacksLinked = mods => (mods ?? []).some(m => isAutosenseJacks(m) && !!m.system?.active);
 

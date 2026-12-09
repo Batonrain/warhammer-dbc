@@ -170,7 +170,11 @@ export function commandReachFor(actorType, benefitKey = "", actor = null, { mora
   // Присутствие. Раньше Присутствие глухоту не проверяло вовсе.
   const blockedBy = commandBlockReason(actor);
   const lost = !!moraleLost;
-  const presence = (blockedBy || lost) ? [] : presenceBenefitsFor(actorType);
+  // Оглохший слышит только жестами (Боевые Жесты): «Командиры могут отдавать им только Короткие
+  // Команды, и не более одной в Раунд» — ни Присутствия, ни Детальных.
+  const signsOnly = !blockedBy && !!actor?.system?.conditions?.deafened
+    && !hasRuleFlag(actor, "communication.deafExempt");
+  const presence = (blockedBy || lost || signsOnly) ? [] : presenceBenefitsFor(actorType);
   const notes = [];
 
   if (actorType === "horde") {
@@ -188,6 +192,8 @@ export function commandReachFor(actorType, benefitKey = "", actor = null, { mora
     notes.push("Оглох: не получает Команды и Присутствие (кроме жестов/телепатии/Ноосферы).");
   if (blockedBy === "Без сознания")
     notes.push("Без сознания: не видит и не слышит — ни Команды, ни Присутствие не доходят.");
+  if (signsOnly)
+    notes.push("Оглох, командуют Боевыми Жестами: только Короткие Команды, не более одной в Раунд.");
   if (lost && !blockedBy)
     notes.push("Провалил тест Морали: преимущества Командования потеряны; в следующий Раунд доходят только «Укрепление Морали» и «Храбрость».");
 
@@ -195,7 +201,8 @@ export function commandReachFor(actorType, benefitKey = "", actor = null, { mora
     presence,
     // Без выбранного преимущества «доходит ли Присутствие вообще» — у
     // Оглохшего/Без сознания нет (раньше !benefitKey давал true всем).
-    presenceApplies: (blockedBy || lost) ? false : (!benefitKey || presence.includes(benefitKey)),
+    signsOnly,
+    presenceApplies: (blockedBy || lost || signsOnly) ? false : (!benefitKey || presence.includes(benefitKey)),
     blockedBy,
     moraleLost: lost,
     commands,

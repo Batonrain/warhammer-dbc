@@ -146,6 +146,12 @@ export function sharedConsciousnessRules(actor) {
   }];
 }
 
+/** Общая Инициатива: среднее, округление вниз. */
+export function sharedInitiative(values) {
+  const v = (values ?? []).map(Number).filter(Number.isFinite);
+  return v.length ? Math.floor(v.reduce((a, b) => a + b, 0) / v.length) : 0;
+}
+
 // ── Клинки Братства: сила на клинках связанных союзников ───────────────────
 // «Манифестируя Психический Клинок на своё оружие, может распространить эффект
 // на рукопашное оружие всех связанных союзников в радиусе Общего Сознания, но

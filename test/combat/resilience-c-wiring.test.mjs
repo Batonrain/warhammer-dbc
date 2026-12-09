@@ -43,7 +43,9 @@ describe("единая точка наложения подключена к и�
     // Тяжёлый Хук (Пугилист, 3-eddb): проигрыш во встречном S+0 vs S+0 сбивает с ног — Стена спрашивается.
     "module/combat/pugilist-strikes.mjs": 'statusApplyFields(target, "prone"',
     // Поколотить (Талант Метания, 3-8318): Провал S-теста от тяжёлого метательного сбивает с ног — Стена спрашивается.
-    "module/combat/clobber.mjs": 'statusApplyFields(target, "prone"'
+    "module/combat/clobber.mjs": 'statusApplyFields(target, "prone"',
+    // Когитор: Оглушение в Пустоте Парии (Haywire 6).
+    "module/combat/cogitor.mjs": "statusApplyFields("
   };
   for (const [file, needle] of Object.entries(WIRED)) {
     it(`${file} спрашивает единую точку`, () => expect(read(file)).toContain(needle));
@@ -66,7 +68,7 @@ describe("единая точка наложения подключена к и�
     };
     walk("module");
     expect(users.sort()).toEqual([
-      "module/combat/bulldoze.mjs", "module/combat/clobber.mjs", "module/combat/crit-effect-parser.mjs", "module/combat/damage.mjs",
+      "module/combat/bulldoze.mjs", "module/combat/clobber.mjs", "module/combat/cogitor.mjs", "module/combat/crit-effect-parser.mjs", "module/combat/damage.mjs",
       "module/combat/dread-wail.mjs", "module/combat/grapple.mjs", "module/combat/hamstring.mjs", "module/combat/knockdown.mjs",
       "module/combat/mount.mjs", "module/combat/pugilist-strikes.mjs", "module/combat/roundhouse.mjs", "module/combat/takedown.mjs", "module/combat/thirst-warp.mjs", "module/hooks.mjs",
       "module/rules/on-target-fail.mjs"

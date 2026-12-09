@@ -20,6 +20,9 @@ import {
 } from "../rules/possession-attack.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
+import { gazeIntoAbyssReduction } from "../rules/defiance-talents.mjs";
+import { possessionResistReroll } from "../rules/psychic-resist-reroll.mjs";
+import { rollD100WithReroll } from "../rules/test-kind-widget.mjs";
 import { hasUnnaturalCharacteristic, unnaturalRating, unnaturalDegreeBonus } from "../rules/unnatural-characteristic.mjs";
 import { establishControl, releaseControl, controlOf } from "../rules/actor-control.mjs";
 import { applyWoundLoss } from "../rules/wounds.mjs";
@@ -39,20 +42,22 @@ function tokenOf(actor) {
   return actor?.getActiveTokens?.()?.[0] ?? null;
 }
 
-async function rollWill(actor) {
-  const mods = collectTestMods(actor, { kind: "characteristic", char: "wp" });
+/** Тест W. against — вселяющийся: тогда это тест жертвы (область possession, переброс берётся сам). */
+async function rollWill(actor, against = null) {
+  const mods = collectTestMods(actor, { kind: "characteristic", char: "wp", ...(against ? { possession: true, targetActor: against } : {}) });
   const threshold = (Number(actor.system?.characteristics?.wp?.total) || 0) + mods.total;
-  const roll = await new Roll("1d100").evaluate();
-  const out = testOutcome(roll.total, threshold);
+  const reroll = against ? possessionResistReroll(actor, against) : null;
+  const { roll, rv, rolls, rerollNote } = await rollD100WithReroll(reroll);
+  const out = testOutcome(rv, threshold);
   // Unnatural W добавляет Успехи к удачному тесту (стр. 26).
   const deg = out.success ? out.deg + unnaturalDegreeBonus(unnaturalRating(actor, "wp")) : out.deg;
-  return { roll, rv: roll.total, threshold, parts: mods.parts ?? [], success: out.success, deg,
+  return { roll, rolls, rerollNote, rv, threshold, parts: mods.parts ?? [], success: out.success, deg,
            unnatural: hasUnnaturalCharacteristic(actor, "wp") };
 }
 
 const sideLine = (actor, r) =>
   `W (${esc(actor.name)}): <b>${r.threshold}</b>${r.parts.length ? ` (${r.parts.join(", ")})` : ""}`
-  + ` → бросок <b>${r.rv}</b> — ${r.success ? "Успех" : "Провал"} ${r.deg}`;
+  + ` → бросок <b>${r.rv}</b> — ${r.success ? "Успех" : "Провал"} ${r.deg}${r.rerollNote ?? ""}`;
 
 /**
  * Один Ход Атаки Одержимостью по текущей цели (game.user.targets). Книга:
@@ -93,8 +98,13 @@ export async function attemptPossessionAttack(actor) {
   const tally = prev?.targetUuid === target.uuid ? Number(prev.tally) || 0 : 0;
 
   const mine = await rollWill(actor);
-  const theirs = await rollWill(target);
-  const step = possessionStep(tally, mine, theirs);
+  const theirs = await rollWill(target, actor);
+  let step = possessionStep(tally, mine, theirs);
+  // Психический Обвал жертвы: ценой своей силы победить в этом тесте (combat/warp-guard.mjs).
+  if (step.delta >= 0) {
+    const { offerCollapseAgainstPossession } = await import("../combat/warp-guard.mjs");
+    if (await offerCollapseAgainstPossession(target, actor)) step = possessionStep(tally, mine, theirs, { autoWin: true });
+  }
 
   const lines = [sideLine(actor, mine), sideLine(target, theirs),
     `Счёт: ${tally} ${step.delta >= 0 ? "+" : "−"} ${Math.abs(step.delta)} = <b>${step.tally}</b> (нужно ±${POSSESSION_GOAL})`];
@@ -122,13 +132,13 @@ export async function attemptPossessionAttack(actor) {
     icon: ICON,
     title: `Атака Одержимостью — ${esc(actor.name)} → ${esc(target.name)}`,
     lines: lines.map(l => `<div class="roll-threshold">${l}</div>`)
-  }, { rolls: [mine.roll, theirs.roll, ...(mine.extraRolls ?? [])] });
+  }, { rolls: [mine.roll, ...(theirs.rolls ?? [theirs.roll]), ...(mine.extraRolls ?? [])] });
   return step;
 }
 
 /** Вселение: контроль над телом, +10 S/T эффектом, +1d10+3 Ран. */
 export async function possessHost(host, possessor) {
-  await establishControl(host, possessor.uuid, { permanent: true });
+  await establishControl(host, possessor.uuid, { permanent: true, extra: { kind: "possession" } });
   const r = await new Roll("1d10+3").evaluate();
   const bonus = r.total;
   const changes = ["s", "t"].map(k => {
@@ -165,7 +175,7 @@ export async function leavePossessionHost(actor) {
   const state = host.getFlag(NS, POSSESSION_HOST_FLAG);
   const fxIds = host.effects.filter(e => e.getFlag?.(NS, POSSESSION_HOST_FLAG)).map(e => e.id);
   if (fxIds.length) await host.deleteEmbeddedDocuments("ActiveEffect", fxIds);
-  await releaseControl(host);
+  await releaseControl(host, { kind: "possession" });
 
   const bonus = Number(state?.woundsBonus) || 0;
   const max = Math.max(1, (Number(host.system?.wounds?.max) || 0) - bonus);
@@ -192,8 +202,10 @@ export async function leavePossessionHost(actor) {
     else {
       const cor = await new Roll("1d10").evaluate();
       rolls.push(cor);
-      upd["system.corruption.value"] = hostCor + cor.total;
-      lines.push(`Порча +${cor.total}.`);
+      // Взгляд в Бездну: «на 1 Порчи меньше от… Атаки Одержимостью».
+      const gaze = Math.min(cor.total, gazeIntoAbyssReduction(host));
+      upd["system.corruption.value"] = hostCor + cor.total - gaze;
+      lines.push(`Порча +${cor.total - gaze}${gaze ? ` (Взгляд в Бездну −${gaze})` : ""}.`);
     }
   }
   await host.update(upd);

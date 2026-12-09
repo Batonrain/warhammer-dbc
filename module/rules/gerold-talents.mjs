@@ -56,7 +56,7 @@ const centerOf = t => ({
 });
 
 /** Правила Ни Шагу Назад для актора: Преимущество на Мораль у знамени союзного Герольда. */
-export function standYourGroundRules(actor) {
+export function standYourGroundRules(actor, ctx = {}) {
   const cv = globalThis.canvas;
   const scene = cv?.scene;
   const tokens = cv?.tokens?.placeables ?? [];
@@ -64,16 +64,23 @@ export function standYourGroundRules(actor) {
   const mine = tokens.find(t => t.actor === actor || (actor?.uuid && t.actor?.uuid === actor.uuid));
   if (!mine) return [];
   const grid = { size: scene.grid?.size ?? cv.grid?.size, distance: scene.grid?.distance ?? cv.grid?.distance };
+  const out = [];
   for (const t of tokens) {
     const herald = t.actor;
     const banner = plantedBanner(herald);
     if (!banner || !hasItemNamed(herald, "Stand Your Ground", ["talent"])) continue;
     const ht = centerOf(t);
+    // «…а их командиры получают бонус +20 на все тесты Командования на них»: командир той же стороны, галочкой.
+    if (ctx?.skill === "command" && banner.sceneId === scene.id && centerOf(mine).disposition === ht.disposition) {
+      out.push({ id: "astartes.standYourGround.command", label: "Ни Шагу Назад", effects: [{ kind: "rollBonus", target: "skill:command", value: 20,
+        askOnly: true, label: `🚩 Ни Шагу Назад: Командование защищающими знамя (${herald.name})` }] });
+    }
     if (defendsBanner(centerOf(mine), banner, { disposition: ht.disposition, radius: bannerRadius(herald), sceneId: scene.id, grid })) {
       const label = `🚩 Ни Шагу Назад (знамя ${herald.name}): Преимущество`;
-      return [{ id: "astartes.standYourGround", label,
-        effects: [{ kind: "rollMode", target: "morale", mode: "keepBest", rolls: 2, label }] }];
+      out.push({ id: "astartes.standYourGround", label,
+        effects: [{ kind: "rollMode", target: "morale", mode: "keepBest", rolls: 2, label }] });
+      break;
     }
   }
-  return [];
+  return out;
 }

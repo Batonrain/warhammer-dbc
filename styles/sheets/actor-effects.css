@@ -1077,3 +1077,13 @@
   display: flex; align-items: center; gap: 4px;
   flex: 0 0 auto; margin-left: auto; margin-right: 8px;
 }
+
+/* Последствия критов (core-14): строка штрафа, срок, ✕ у ГМа */
+.warhammer-dbc .crit-penalties-list { display: flex; flex-direction: column; }
+.warhammer-dbc .crit-penalty-row { display: flex; align-items: center; gap: 8px; padding: 3px 8px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 0.85em; }
+.warhammer-dbc .crit-penalty-row:last-child { border-bottom: none; }
+.warhammer-dbc .crit-penalty-label::before { content: "🩸 "; }
+.warhammer-dbc .crit-penalty-label { flex: 1; }
+.warhammer-dbc .crit-penalty-term { white-space: nowrap; color: #ffd27a; }
+.warhammer-dbc .crit-penalty-remove { width: auto; padding: 0 6px; line-height: 1.3; background: rgba(139,26,26,0.6); border: 1px solid #a33; color: #fcc; cursor: pointer; }
+.warhammer-dbc .crit-penalties-hint { font-size: 0.75em; font-style: italic; opacity: 0.7; padding: 3px 8px; }

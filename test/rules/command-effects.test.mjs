@@ -69,6 +69,13 @@ describe("commandRulesFor", () => {
     expect(bonusOf(commandRulesFor({ ...soldier(), uuid: "Actor.x" }, [pers], ATTACK))).toBe(0);
   });
 
+  it("Фантазм Поле (core стр. 223): +1 Успех к эффекту полученной Команды, к неотданной — ничего", () => {
+    const n = node({ short: { active: true, key: "inspire", successes: 2 } });
+    expect(bonusOf(commandRulesFor(soldier(), [n], ATTACK, { extraSuccesses: 1 }))).toBe(3);
+    const none = node({ short: { active: true, key: "inspire", successes: 0 } });
+    expect(bonusOf(commandRulesFor(soldier(), [none], ATTACK, { extraSuccesses: 1 }))).toBe(0);
+  });
+
   it("несколько Коротких Команд не складываются — берётся наибольшая", () => {
     const a = node({ short: { active: true, key: "inspire", successes: 3 } });
     const b = node({ label: "Сержант", short: { active: true, key: "inspire", successes: 5 } });
@@ -272,5 +279,29 @@ describe("Боевая Песнь (node.chant)", () => {
     const horde = { ...soldier(), type: "horde" };
     expect(commandEffectNode(horde, [chant()], "presence:focus")).toBe(null);
     expect(commandEffectNode(horde, [chant()], "presence:extreme")).toBeTruthy();
+  });
+});
+
+// Доктрина Императив (task-c2d9, стр. 147): машинный слуга под активным Присутствием
+// Архимагоса — все три эффекта Присутствия и Прикрытие «с 1 Успехом» (+3 Избеганию).
+import { doctrinaReaches } from "../../module/rules/archmagos-talents.mjs";
+describe("Доктрина Императив (node.doctrina)", () => {
+  const doc = (over = {}) => node({ doctrina: true, presence: { active: true, benefit: "extreme" }, ...over });
+  it("все три эффекта Присутствия, пока Присутствие активно", () => {
+    expect(effectivePresence(doc()).benefits).toHaveLength(3);
+    expect(effectivePresence(doc({ presence: { active: false, benefit: "extreme" } })).benefits).toEqual(["extreme"]);
+  });
+  it("Прикрытие +3 на Избегание; Детальное Прикрытие больше — берётся оно", () => {
+    expect(bonusOf(commandRulesFor(soldier(), [doc()], DODGE))).toBe(3);
+    expect(bonusOf(commandRulesFor(soldier(), [doc()], ATTACK))).toBe(0);
+    expect(bonusOf(commandRulesFor(soldier(), [doc({ presence: { active: false } })], DODGE))).toBe(0);
+    expect(bonusOf(commandRulesFor(soldier(), [doc({ detail: { active: true, picks: ["cover"], coverSuccesses: 4 } })], DODGE))).toBe(12);
+  });
+  it("доходит только машинному слуге Архимагоса с Доктриной", () => {
+    const arch = { items: [{ type: "trait", name: "Doctrina Imperative / Доктрина Императив" }] };
+    const servitor = { items: [{ type: "trait", name: "Machine (2) / Машина (2)" }] };
+    expect(doctrinaReaches(arch, servitor)).toBe(true);
+    expect(doctrinaReaches(arch, { items: [] })).toBe(false);
+    expect(doctrinaReaches({ items: [] }, servitor)).toBe(false);
   });
 });

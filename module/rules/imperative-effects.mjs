@@ -57,6 +57,10 @@ export function imperativeTargetChanges(target, config = {}) {
     const d = spdDelta > 0 ? spdDelta : -Math.min(-spdDelta, Math.max(0, spd - 1));
     if (d) add("system.movement.spdBonus", d);
   }
+  // Характеристика (Песнь Беспощадного Кулака: +20 к S) — по готовому итогу, фаза final.
+  for (const [k, v] of Object.entries(config.charTotal ?? {})) {
+    if (Number(v)) changes.push({ key: `system.characteristics.${k}.total`, type: "add", value: String(Number(v)), phase: "final", priority: 0 });
+  }
   return changes;
 }
 
@@ -68,11 +72,16 @@ const TEST_TARGETS = {
 /** Правила-модификаторы тестов от активного Императива актора (источник правил). */
 export function imperativeRules(actor) {
   const b = activeImperativeBonuses(actor);
+  // Эффекты правил Императива (пачка Ж: перебросы Благословения, Железной Души, Машинного Гнева).
+  const extra = (b?.rules ?? []).map((effect, i) => ({ id: `imperative.rule.${i}`,
+    label: effect.label || b.label || "Императив", effects: [effect] }));
   const mods = b?.testMods;
-  if (!mods) return [];
-  return Object.entries(mods).filter(([k, v]) => TEST_TARGETS[k] && Number(v)).map(([k, v]) => ({
+  if (!mods) return extra;
+  return [...extra, ...Object.entries(mods).filter(([k, v]) => TEST_TARGETS[k] && Number(v)).map(([k, v]) => ({
     id: `imperative.${k}`,
-    label: `${b.label || "Императив"}: ${k.toUpperCase()} ${Number(v) > 0 ? "+" : ""}${v}`,
+    // Число в подпись не вписываем: строка окна показывает значение отдельной колонкой —
+    // иначе выходило «BS +30 +30», будто бонус двойной (Sahara task-37bf).
+    label: `${b.label || "Императив"}: тесты ${k.toUpperCase()}`,
     effects: [{ kind: "rollBonus", target: TEST_TARGETS[k], value: Number(v), auto: true }]
-  }));
+  }))];
 }

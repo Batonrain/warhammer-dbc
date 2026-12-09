@@ -5,7 +5,7 @@
   "folder": "UgkBDS5lckPm4iaG",
   "system": {
     "description": "",
-    "notes": "Автоматизировано: цена ⚙/⚡, Железо, тест активации (core-7 п.1–5). Эффект по тексту — не автоматизирован, решает ГМ (Разобрать, core-7 п.6).",
+    "notes": "Автоматизировано: цена ⚙/⚡, Железо, тест активации (core-7 п.1–5). Эффект — правило стола: металлический предмет до I.b×10 кг в I м влетает в руку; у другого персонажа — встречный I+0 vs S+0 жреца, победа — вырвал. Перенос предмета между листами — руками.",
     "discipline": "motivotheurgy",
     "subtype": "Феррик",
     "miracleType": "manipula",
@@ -17,7 +17,7 @@
     "energyCost": 0,
     "sustainCost": 0,
     "sustainAction": "free",
-    "testSkill": "techUse",
+    "testSkill": "auto",
     "testMod": 0,
     "action": "half",
     "sustained": false,

@@ -117,11 +117,13 @@ describe("useVehiclePushContest", () => {
     captured.nextRoll = 5; // и атакующий, и пилот берут этот же nextRoll (без dice-очереди)
     // Атакующий — НАСТОЯЩИЙ персонаж (схема + пересчёт листа): прежняя фикстура с выдуманным
     // `movement.spd` скрывала, что потолок Толкания всегда 0 (Sahara spd-0).
-    const attacker = realCreature({ athletics: 90, spd: 10 }); // высокий Athletics → много Успехов
+    // Высокий Athletics → много Успехов. S в фикстуре = athletics + 20 (нетренирован −20),
+    // а Характеристика выше 100 не бывает (core-12-m п.2) — потому 80, не 90.
+    const attacker = realCreature({ athletics: 80, spd: 10 });
     const pilot = actor({ operate: 10 }); // низкий Operate+20=30, тот же rv=5 даёт меньше Успехов
     await useVehiclePushContest(attacker, pilot, { mode: "push" });
     expect(captured.chat.length).toBe(1);
-    // 9 Успехов (Порог 90, бросок 5) × 0,5м = 4,5м при SPD 10 — потолок не режет, но и не 0м
-    expect(captured.chat[0].content).toContain("сдвинуто на 4.5м");
+    // 8 Успехов (Порог 80, бросок 5) × 0,5м = 4м при SPD 10 — потолок не режет, но и не 0м
+    expect(captured.chat[0].content).toContain("сдвинуто на 4м");
   });
 });

@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/tool.svg",
   "system": {
     "description": "Еретех Тёмных Механикус для связывания/хранения демонов (для машин/оружия).",
-    "notes": "Не смоделировано целиком: многоступенчатый ритуал призыва/удержания демона (Tech-Use(I) вместо W, вместимость по типу демона) — вне схемы testMod.",
+    "notes": "Галочка в окне теста ритуала «призыв в круг с Душеклетью» (+20). Калибровка Tech-Use, вместимость и телепортация демонов — за столом.",
     "quantity": 1,
     "weight": 0,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Инструменты», стр. 260)",
@@ -29,7 +29,29 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "toolsC1Grp000001",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "toolsC1e00000025",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "ritual",
+              "value": 20,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Кастрианская Душеклеть: +20 призыв в круг с Душеклетью",
+              "askOnly": true
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

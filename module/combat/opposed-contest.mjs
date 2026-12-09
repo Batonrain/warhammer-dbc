@@ -32,9 +32,12 @@ import { rollIcon } from "../constants/roll-icons.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
 import { resolveOpposed } from "../rules/test-kind.mjs";
 import { pickReroll } from "../rules/reroll-pick.mjs";
+import { logisLogarithmSpend } from "../rules/logis-phase2.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
 import { ravenResistOptions } from "../rules/raven-talents.mjs";
+import { autocephalyResistOptions } from "../rules/maglev.mjs";
+import { hasRuleFlag } from "../rules/flags.mjs";
 import { warSeerUndeceivable } from "../rules/vitkis-talents.mjs";
 
 const SOCKET = "system.warhammer-dbc";
@@ -127,7 +130,9 @@ export function registerContest(actor, techDef, result, opponents) {
   const optsFor0 = o => (techDef.label === "Финт" && hasDodgeTalent(o, "counterfeint"))
     ? [...opts, { skill: "awareness", char: "", mod: 0 }] : opts;
   // Ложный Клинок / Рычаг защищающегося Ворона — Deceive(WS), Athletics(WS)…
-  const optsFor = o => { const base = optsFor0(o); return [...base, ...ravenResistOptions(o, base)]; };
+  // Маглев Автокефалия (стр. 374): I вместо S против Борьбы, сдвига и сбивания с ног.
+  const optsFor = o => { const base = optsFor0(o); const more = [...base, ...ravenResistOptions(o, base)];
+    return [...more, ...autocephalyResistOptions(o, more, hasRuleFlag)]; };
   const buttons = opponents.map(o => `
     <button type="button" class="wh-contest-resist-btn"
       data-contest-id="${id}" data-user-id="${game.user.id}"
@@ -201,7 +206,8 @@ export async function resolveResistClick(ds) {
   if (!side) return;
 
   const base = sideValue(opponent, side);
-  const ruleMods = collectTestMods(opponent, sideContext(side));
+  // Сопротивление «Обезоружить» — тест удержать оружие (Вирус Облитератора +20, область disarmresist).
+  const ruleMods = collectTestMods(opponent, { ...sideContext(side), logisOpponent: actor, ...(ds.label === "Обезоружить" ? { disarmResist: true } : {}) });
   const extraTotal = extra.reduce((n, m) => n + (Number(m.value) || 0), 0);
   const threshold = base + (Number(side.mod) || 0) + ruleMods.total + extraTotal;
   // Помеха сопротивляющемуся (Благословенный Гноем у начавшего приём, combat/grapple.mjs::grappleTechDef): худший
@@ -213,7 +219,9 @@ export async function resolveResistClick(ds) {
   for (let i = 0; i < rollsN; i++) rolled.push(await new Roll("1d100").evaluate());
   const picked = pickReroll(rolled.map(r => r.total), hindrance && handsN === 1 ? "keepWorst" : "keepBest");
   const rv = picked.value;
-  const theirs = testOutcome(rv, threshold);
+  // Логарифм сопротивляющегося жреца по инициатору: автоуспех, 3 Успеха за ЛД (core стр. 387).
+  const logisSpend = logisLogarithmSpend(opponent, actor.uuid);
+  const theirs = logisSpend ? { success: true, deg: 3 * logisSpend } : testOutcome(rv, threshold);
   const mine = { success: ds.success === "1", deg: Number(ds.deg) || 0, threshold: Number(ds.threshold) || 0 };
   const { winner, margin } = resolveOpposed(mine, { ...theirs, threshold });
   const initiatorWins = winner === "mine";
@@ -221,7 +229,8 @@ export async function resolveResistClick(ds) {
   const parts = [
     side.mod ? `${side.mod >= 0 ? "+" : ""}${side.mod}` : "",
     ...ruleMods.parts,
-    ...extra.filter(m => m.value).map(m => `${m.label} ${m.value >= 0 ? "+" : ""}${m.value}`)
+    ...extra.filter(m => m.value).map(m => `${m.label} ${m.value >= 0 ? "+" : ""}${m.value}`),
+    ...(logisSpend ? [`Логарифм Определённости: автоуспех, ${3 * logisSpend} Успех.`] : [])
   ];
   await postTestCard(opponent, {
     icon: rollIcon("shield"), title: `Сопротивление: ${esc(ds.label)} — ${esc(opponent.name)}`, actorUuid: opponent.uuid,
@@ -232,7 +241,7 @@ export async function resolveResistClick(ds) {
     outcome: initiatorWins
       ? outcomeHtml(false, `${esc(actor.name)} побеждает во встречном тесте (${theirs.success ? "Успех" : "Провал"} ${theirs.deg} ${_degWord(theirs.deg)}) — «${esc(ds.label)}» удаётся.`)
       : outcomeHtml(true, `${esc(opponent.name)} отбивается (${theirs.success ? "Успех" : "Провал"} ${theirs.deg} ${_degWord(theirs.deg)}) — «${esc(ds.label)}» не удаётся.`)
-  }, { rolls: rolled });
+  }, { rolls: rolled, flags: { "warhammer-dbc": { logisTarget: actor.uuid } } });
 
   // Чтец Клинков (глава 3): «может перебрасывать встречные тесты против
   // Финта, и переброс (но не начальный бросок) делается через Scrutiny(WS)».

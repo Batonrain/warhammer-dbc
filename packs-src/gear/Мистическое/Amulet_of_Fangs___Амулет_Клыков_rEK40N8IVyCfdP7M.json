@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Овальный амулет из трансмутированного сердца биоманта/одержимого.",
-    "notes": "Оговорка не смоделирована: +5 WS — только для атак естественным/безоружным оружием, здесь на все тесты WS. Бонусное Очко Бесчестия не смоделировано.",
+    "notes": "+5 к атаке естественным оружием или безоружной — в окне атаки сама (область «тест атаки безоружной/естественным оружием»). Бонусное Очко Бесчестия — за столом.",
     "quantity": 1,
     "weight": 0,
     "availability": 2,
@@ -83,7 +83,7 @@
               "rerollScope": "all",
               "rerollChar": "ws",
               "rerollMode": "keepBest",
-              "modScope": "char",
+              "modScope": "weapon:unarmed",
               "modValueMode": "flat",
               "modCharBonus": "inf",
               "rerollWho": "self",
@@ -125,7 +125,7 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "Амулет Клыков",
+              "label": "Амулет Клыков: +5 к атаке естественным оружием или безоружной",
               "code": "",
               "when": {
                 "negate": false,

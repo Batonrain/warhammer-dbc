@@ -6,6 +6,8 @@ import { testOutcome } from "../rules/roll-outcome.mjs";
 import { applyWoundLoss } from "../rules/wounds.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { chaosIconInstabilityBonus } from "../rules/chaos-icon.mjs";
+import { tokenDocDistance } from "../rules/token-distance.mjs";
 import { insorcistAnchorsDemon, insorcistOnBanished } from "./insorcist-warp.mjs";
 import { inPariahVoid, voidInstabilityPenalty, PARIAH_VOID } from "../rules/null-zones.mjs";
 import {
@@ -92,11 +94,24 @@ export async function warpInstabilityTurnEnd(actor) {
  * без поглощения, Раны ниже 0 — изгнание. Без отметок Хода: зовут и конец Хода
  * (выше), и Энунция («сразу после получения урона — тест на Нестабильность»).
  */
+/** Источники рядом с демоном для Иконы Хаоса: [{ actor, distance }] (сам — 0 м). */
+function iconSourcesAround(actor) {
+  const out = [{ actor, distance: 0 }];
+  const scene = globalThis.canvas?.scene;
+  const mine = actor?.getActiveTokens?.(false, true)?.[0];
+  if (scene && mine) for (const t of scene.tokens ?? []) {
+    if (t.actor && t !== mine && t.actor !== actor) out.push({ actor: t.actor, distance: tokenDocDistance(mine, t, scene.grid) });
+  }
+  return out;
+}
+
 export async function rollInstabilityTest(actor, { inVoid = inPariahVoid(actor) } = {}) {
   const wp = Number(actor.system?.characteristics?.wp?.total) || 0;
   // Пустота Парии: штраф в W Парии (сильнейшей, если их несколько).
   const voidPenalty = inVoid ? voidInstabilityPenalty(pariahWpsAround(actor)) : 0;
-  const eff = wp + voidPenalty;
+  // Икона Хаоса в руке в 30 м (rules/chaos-icon.mjs): +30.
+  const icon = chaosIconInstabilityBonus(iconSourcesAround(actor));
+  const eff = wp + voidPenalty + icon.bonus;
   const roll = await new Roll("1d100").evaluate();
   const { success, deg } = testOutcome(roll.total, eff);
   let detail = `<span class="roll-success">Успех — Варп держит</span>`;
@@ -108,8 +123,8 @@ export async function rollInstabilityTest(actor, { inVoid = inPariahVoid(actor) 
   }
   await postTestCard(actor, {
     icon: rollIcon("skull", "#c070ff"), title: `Варп-Нестабильность — ${esc(actor.name)}`,
-    threshold: voidPenalty
-      ? `W${voidPenalty} — 🕳 Пустота Парии (<b>${eff}</b>): <b>${roll.total}</b>`
+    threshold: (voidPenalty || icon.bonus)
+      ? `W${voidPenalty + icon.bonus >= 0 ? "+" : ""}${voidPenalty + icon.bonus} — ${[voidPenalty ? `🕳 Пустота Парии ${voidPenalty}` : "", icon.bonus ? `Икона Хаоса (${esc(icon.holder?.name ?? "")}) +${icon.bonus}` : ""].filter(Boolean).join(", ")} (<b>${eff}</b>): <b>${roll.total}</b>`
       : `W+0 (<b>${wp}</b>): <b>${roll.total}</b>`,
     outcome: detail
   }, { rolls: [roll] });

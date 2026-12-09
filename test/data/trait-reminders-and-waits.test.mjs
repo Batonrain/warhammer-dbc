@@ -46,8 +46,9 @@ describe("Черты, ждущие подсистему", () => {
   // получили свои кнопки (combat/living-banner.mjs, combat/worm-master.mjs).
   // 21.11.2026 пачки элитных архетипов (mech1, mech2, cults, psykers, astartes) дали
   // механику Чертам Механикум, Иерофанта, Герольда и др.
-  it("4 Черт, у каждой в читателе номер задачи Sahara", () => {
-    expect(waiting).toHaveLength(4);
+  // 02.12.2026 Рунный Выстрел (Питати) получил механику.
+  it("3 Черты, у каждой в читателе номер задачи Sahara", () => {
+    expect(waiting).toHaveLength(3);
     for (const [k, v] of waiting) expect(v.reader, k).toMatch(/task-[0-9a-f]{4}/);
   });
 });

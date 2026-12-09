@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/tool.svg",
   "system": {
     "description": "Комплекс диагностики + операционная + биохим-лаборатория. Нужен для операций и продвинутых мед-процедур.",
-    "notes": "Не смоделировано: 5 тиров бонусов по Редкости предмета (R1..R5) к трём разным Навыкам — переменная величина, зависящая от конкретного экземпляра, не фиксированный testMod.",
+    "notes": "Галочки в окне теста (работа в апотекарионе): Medicae, Scholastic Lore (Chymistry), Trade (Chymist), Forbidden Lore (Astartes Implants) — по Редкости предмета (поле «Доступность» 1…5: R1 Полевой госпиталь +10/+10/+0 … R5 Археотеховая автоклиника +90/+50/+40) и Качеству (Poor −10, Good +10, Best +20). Специализацию в групповых навыках отмечает игрок. Необходимость апотекариона для операций — за столом.",
     "quantity": 1,
     "weight": 0,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Инструменты», стр. 259)",
@@ -29,7 +29,11 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "apothecarion": true
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

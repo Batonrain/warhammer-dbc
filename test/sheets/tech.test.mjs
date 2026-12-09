@@ -45,6 +45,7 @@ function actor({ items = [], fatigue = 0, system = {} } = {}) {
       corruptionBonus: 0,
       characteristics: {
         int: { total: 45, value: 45, bonus: 4 },
+        per: { total: 35, value: 35, bonus: 3 },
         t: { total: 40, value: 40, bonus: 4 }
       },
       ...system
@@ -429,7 +430,7 @@ describe("tech resources", () => {
 
     rollTechScan(actor(), (...args) => calls.push(args));
 
-    expect(calls[0]).toEqual(["📡 Ноосферное Сканирование (Tech-Use)", 50, "int", { skill: "techUse", noosphere: true }]);
+    expect(calls[0]).toEqual(["📡 Ноосферное Сканирование (Tech-Use(P))", 40, "per", { skill: "techUse", noosphere: true, nooscan: true }]);
   });
 });
 
@@ -458,7 +459,7 @@ describe("tech sheet listeners", () => {
     expect(a.updates[0]).toEqual({ "system.cognition.value": 4 });
     expect(a.updates[1]).toEqual({ "system.energy.value": 3 });
     expect(a.updates[2]).toEqual({ "system.cognition.value": 6 });
-    expect(rolls[0]).toEqual(["📡 Ноосферное Сканирование (Tech-Use)", 50, "int", { skill: "techUse", noosphere: true }]);
+    expect(rolls[0]).toEqual(["📡 Ноосферное Сканирование (Tech-Use(P))", 40, "per", { skill: "techUse", noosphere: true, nooscan: true }]);
     expect(implant.flags[0]).toEqual({ scope: "warhammer-dbc", key: "techActive", value: true });
   });
 });

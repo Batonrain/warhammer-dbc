@@ -16,7 +16,7 @@
 import "../support/foundry-stub.mjs";
 import fs from "node:fs";
 import path from "node:path";
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, beforeAll } from "vitest";
 import { parseRequirement, checkRequirement, requiredMarks }
   from "../../module/constants/talent-requirements.mjs";
 import { clearRuleSources, registerRuleSource, getRuleSources } from "../../module/rules/sources.mjs";
@@ -231,11 +231,16 @@ describe("лист показывает требование, не дожида�
   // Гейт на манифестации был и раньше, но игрок узнавал о нём только по отказу.
   // В проекте, где «игрок минимально считает и помнит сам», причина обязана
   // стоять там, где силу выбирают (ревью 07.09.2026).
-  it("в строке психосилы есть книжное требование и пометка отсутствующей Метки", async () => {
-    const { sheetOf } = await import("../support/foundry-stub.mjs");
-    const { WarhammerCharacterSheet } = await import("../../module/sheets/actor-sheet.mjs");
-    const { buildGetData } = await import("../../module/sheets/sheet-helpers.mjs");
+  // Лист персонажа — самый тяжёлый граф модулей: его первый импорт внутри теста
+  // съедал весь срок в 20 с (QA 30.11.2026), поэтому грузим заранее, со своим сроком.
+  let sheetOf, WarhammerCharacterSheet, buildGetData;
+  beforeAll(async () => {
+    ({ sheetOf } = await import("../support/foundry-stub.mjs"));
+    ({ WarhammerCharacterSheet } = await import("../../module/sheets/actor-sheet.mjs"));
+    ({ buildGetData } = await import("../../module/sheets/sheet-helpers.mjs"));
+  }, 180_000);
 
+  it("в строке психосилы есть книжное требование и пометка отсутствующей Метки", async () => {
     clearRuleSources();
     registerRuleSource("test", () => []);   // Метки у персонажа нет
 

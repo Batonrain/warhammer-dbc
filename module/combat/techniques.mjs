@@ -5,6 +5,7 @@ import { MELEE_STANCES }                    from "../constants/combat.mjs";
 import { ruleRerollsHtml }                  from "../rules/roll-mods.mjs";
 import { pickReroll }                       from "../rules/reroll-pick.mjs";
 import { testOutcome }                      from "../rules/roll-outcome.mjs";
+import { logisLogarithmSpend, logisPenalty } from "../rules/logis-phase2.mjs";
 import { hasRuleFlag, ruleFlagLabels }      from "../rules/flags.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
@@ -54,7 +55,8 @@ export async function _showContestDialog(actor, techDef) {
   // тест Навыка, Ранг (нетренированный −20, +10/+20/+30) входит в порог.
   // techDef.skills: { s: "athletics", ag: "acrobatics" } — какой ключ списка
   // бросается Навыком; остальные — Характеристикой, как раньше (WS у Финта).
-  const sideFor = key => techDef.skills?.[key] ? { skill: techDef.skills[key] } : { char: key };
+  // techDef.skillChars — тот же Навык от другой Характеристики (Athletics(A) Аспекта Ивы).
+  const sideFor = key => techDef.skills?.[key] ? { skill: techDef.skills[key], ...(techDef.skillChars?.includes(key) ? { char: key } : {}) } : { char: key };
   const baseVal     = sideValue(actor, sideFor(defaultChar))
                      + (defaultChar === "ws" ? stanceWsBonus : 0)
                      + extraBonus;
@@ -157,6 +159,12 @@ export async function _showContestDialog(actor, techDef) {
          ⚠️ ${esc(target.name)}: нельзя обезоружить${immuneLabels ? ` (${esc(immuneLabels)})` : ""} — бросок пройдёт, но эффект списывается вручную
        </div>`
     : "";
+  const partial = !immune && techDef.targetPartialImmunityFlag && target && hasRuleFlag(target, techDef.targetPartialImmunityFlag);
+  const partialNote = partial
+    ? `<div style="font-size:0.85em;color:#e08a3a;margin-bottom:6px;">
+         ⚠️ ${esc(target.name)}: ${esc(ruleFlagLabels(target, techDef.targetPartialImmunityFlag).join(", "))}
+       </div>`
+    : "";
 
   new Dialog({
     title: techDef.label,
@@ -177,6 +185,7 @@ export async function _showContestDialog(actor, techDef) {
         ${stanceBonusNote}
         ${extraBonusNote}
         ${immunityNote}
+        ${partialNote}
 
         <div class="atk-dlg-row">
           <label>Характеристика:</label>
@@ -301,7 +310,10 @@ export async function _showContestDialog(actor, techDef) {
           for (let i = 0; i < nRolls; i++) rolled.push(await new Roll("1d100").evaluate());
           const picked = pickReroll(rolled.map(r => r.total), forcedMode || (useReroll ? mode : "keepBest"));
           const rv     = picked.value;
-          const { success: hit, deg: rolledDeg } = testOutcome(rv, eff);
+          // Логарифм Определённости (Логис): автоуспех с 3 Успехами за вложенный ЛД, цели −5 за ЛД.
+          const logisSpend = target ? logisLogarithmSpend(actor, target.uuid) : 0;
+          const { success: hit, deg: rolledDeg } = logisSpend ? { success: true, deg: 3 * logisSpend } : testOutcome(rv, eff);
+          if (logisSpend) talentParts.push(`Логарифм Определённости: автоуспех, ${3 * logisSpend} Успех.`);
           // Бой Один На Один / Искусный: +1 Успех к успешному тесту приёма (wdbc-r3379).
           let deg = rolledDeg + extraSuccessDegrees(actor, { success: hit, charKey });
           if (doubleSuccesses && hit) deg *= 2;
@@ -347,7 +359,8 @@ export async function _showContestDialog(actor, techDef) {
                 // Переброс Ускользнуть после провала: всё, что нужно, чтобы повторить тот же бросок (slipAwayContestReroll).
                 slipReroll: slipAwayReady && slipChoice === "none" && !hit,
                 rerollCtx: { label: danceOpt ? danceOpt.label : (charMeta?.abbr ?? charKey), base: selfVal, parts: modParts, charKey, doubleSuccesses },
-                resistMods: Object.fromEntries(opponents.map(o => [o.uuid, techDef.resistMods?.(o, actor) ?? []])),
+                resistMods: Object.fromEntries(opponents.map(o => [o.uuid, [...(techDef.resistMods?.(o, actor) ?? []),
+                  ...(logisSpend && o.uuid === target.uuid ? [{ value: logisPenalty(logisSpend), label: "Логарифм Определённости" }] : [])]])),
                 resistRolls: Object.fromEntries(opponents.map(o => [o.uuid, techDef.resistRolls?.(o, actor) ?? 1])),
                 resistHindrance: Object.fromEntries(opponents.map(o => [o.uuid, techDef.resistHindrance?.(o, actor) ?? ""]))
               }, opponents),
@@ -358,7 +371,7 @@ export async function _showContestDialog(actor, techDef) {
                 : "",
               freeActionNote
             ]
-          }, { rolls: rolled });
+          }, { rolls: rolled, flags: target?.uuid ? { "warhammer-dbc": { logisTarget: target.uuid } } : null });
 
           // Опциональный колбэк на успех (техника несёт реальный эффект, не
           // только прозу-заметку) — «Заломить» (grapple.mjs), «Финт»/«Давление»

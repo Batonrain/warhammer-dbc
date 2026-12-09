@@ -171,15 +171,53 @@ const TYPES = {
       infoguard: 0,
       effects: {
         attackMod: 0, damageMod: 0, penMod: 0, rangeMod: 0, rangeMult: 1,
-        clipMod: 0, clipMult: 1, rofSemiMod: 0, rofFullMod: 0, reliabilityMod: 0,
+        clipMod: 0, clipMult: 1, rofSemiMod: 0, rofFullMod: 0, reliabilityMod: 0, vsHardArmourAttackMod: 0, reloadMod: 0,
         rofSingleAttackMod: 0, rofSemiAttackMod: 0, rofFullAttackMod: 0,
         balanceMod: 0, weightPct: 0,
         grantsGrip: "", gripRangeMult: 1,
         hipFireSemiMod: 0, hipFireFullMod: 0, hipFireSuppressionMod: 0,
         aimAttackMod: 0, aimIgnoresRunning: false,
-        fittedToId: "", fittedBonus: 0,
-        addProps: [], removeProps: [], mechAddProps: [], mechRemoveProps: []
+        fittedToId: "", fittedBonus: 0, parryFittedMod: 0,
+        addProps: [], removeProps: [], mechAddProps: [], mechRemoveProps: [],
+        rofSingleDamageMod: 0, rofSemiDamageMod: 0, rofFullDamageMod: 0,
+        rangeDamageMod: { pointBlank: 0, short: 0, long: 0, extreme: 0 }, rangeDamageType: "",
+        profileFilter: { props: [], damageTypes: [], subtypes: [], excludeLabels: [] }, concussiveBonus: 0, powerFieldStabilizer: false,
+        // Режим мода (И-6, core стр. 171): по умолчанию ничего не меняет.
+        rangeSet: 0, penMult: 1, damageDiceMod: 0, damageSet: "", twinLinkedNoHit: false, rofFullSet: 0,
+        requiresBraced: false, requiresStill: false, rofOnly: "", rofLock: false, noAmmoUse: false,
+        halfDamageBands: [], swarmBonusDice: 0, wearPerAttack: 0, chargePerAttack: 0, smokeOnShooter: 0,
+        // Заряды (И-7): расход за попадание, уровни Подавителя Инерции, «до следующего Хода».
+        chargePerHit: 0, balanceTiers: [], untilNextTurn: false,
+        // Магазин и перезарядка (И-3).
+        reloadMult: 1, reloadCap: 0, clipSet: 0, reloadHalfAlternate: false, reloadOneRound: false, rapidReloadOncePerRound: false,
+        // Критический Провал и Power Field (И-4).
+        fumbleShift: 0, fumbleSelfHitOn100Only: false, vsSameModAttackMod: 0, stormField: false, powerFieldFragile: false, swiftExtraHits: 0,
+        // Условия по цели (И-8).
+        aetherConduit: false, vsMachineDice: 0, evasionMod: 0, selfBlinding: 0, closeEvadeCost: 0, depulsorField: false, extremeFlame: false,
+        // Встроенный ствол (Древкопушка/Ствол-рукоятка, вариант Б).
+        integratesWeapon: "",
+        // И-9 (core стр. 226): Клинколомы, Фонарь, Безопасная Гарда, Зеркало, Якоря, Коготь Корвус.
+        bladebreakers: false, lanternBlinding: 0, safeguardAp: 0, gauntletProfile: false, rearMirror: false, anchors: false, corvusTalon: false,
+        // И-10: AP щита.
+        shieldApMod: 0, shieldFoldable: false, blastShielding: false, reactivePlate: false, pavise: false,
+        // И-11: перегрев плазмы, Настройка Мощности.
+        burnoutHeatsink: false, criticalCapacitor: false, delayerHeatsink: false, maximalNoRecharge: false, rizaTuning: false,
+        // И-12: ракеты, гранаты, Лафет.
+        ricochetGrenade: false, safetyFuse: false, fuseInertDamage: "", gunCarriage: false,
+        // Остаток И-7/И-8 и одиночные.
+        aethericAccumulator: false, rattle: false, censer: false, pentagrammicSeals: false, lasTracker: false,
+        calledShotReduce: 0, calledShotReduceCover: 0, overwatchArc: 0, jarnthruma: false, phantasmField: false
       },
+      seal: { god: "", name: "", actorId: "" },
+      censerFill: { name: "", uuid: "" },
+      bane: { combatId: "", untilRound: 0, untilTime: 0 },
+      rechargeAt: 0,
+      duplusFlipped: false,
+      spent: false,
+      chargedEffects: { damageMod: 0, damageDiceMod: 0, addProps: [] }, chosenBalance: 0,
+      // Морозное Поле: набор «когда оружие выключено»; переключение в ОД; износ и заряды режима.
+      offEffects: { damageMod: 0, penMod: 0, addProps: [] },
+      toggleApCost: 0, wear: 0, charges: { value: 0, max: 0, reload: 0 },
       drukhari: false
     }
   },
@@ -397,7 +435,24 @@ const TYPES = {
     defaults: {
       diseaseType: "warp", severity: "", god: "nurgle", contagion: "",
       incubation: "", symptoms: "", vectors: "", vectorTests: [], infectionEffects: [], cure: "", active: false,
-      description: "", notes: "", bookSource: ""
+      description: "", notes: "", bookSource: "",
+      // Течение болезни (core-11 п.2): пусто — болезнь только текстом, как раньше.
+      fatigueLock: 0, fatigueKeepLast: false, fatigueNoRemoval: false, faintIsDeath: false, periodicTests: [],
+      cureMode: "", cureMod: 0, cureBank: 0, cureEveryHours: 0, cureDays: "",
+      infectedAt: 0, cureProgress: 0, cureLastAt: 0, cureEndsAt: 0,
+      // Нарастающая болезнь (Чума Разрушения): нули — не нарастает.
+      failStage: { count: 0, deathAt: 0, bonusFrom: 0, bonusTo: 0, bonusChar: "", bonusValue: 0, deathText: "", stageTexts: [],
+        unbreakable: false, impactBonus: 0, capFrom: 0, capTo: 0, capChars: "", capValue: 0, apCap: -1, reactionsCap: -1, painChar: "", painMod: 0 },
+      onInfect: { char: "", mod: 0, successTurnWounds: 0, failStunRounds: 0, failTraitId: "" }, infectResult: "",
+      fatigueWave: { radius: 0, char: "t", mod: 0 },
+      meleeSpread: { trait: "", char: "", mod: 0, killedInfect: false, killedRise: false },
+      riseOnDeath: { traitId: "", delayMinutes: 0, doubleWounds: false },
+      onDeathSummon: { actorId: "", altActorId: "", altInfMin: 0, days: 0 },
+      recallAuto: false, curiosityMod: 0, socialPerWeek: 0, socialMax: 0, obliteratorVirus: false, oblStage: 0, cureWindowDays: 0,
+      strain: "", immunePatron: "", immuneTraits: "", losesCommonImmunity: false, toxicPlusTb: false, deathChar: "",
+      tFloor: 0, comaAtZeroWp: false, comaRecoverWeeks: 0, comaRecoverFormula: "", comaAt: 0, immunityLossAtT: 0, meditationHours: 0, cureRestDays: 0, cureChar: "t", restSince: 0,
+      allApDamage: { formula: "", keys: "" },
+      escalation: { perDay: 0, helplessAboveT: false, burstDay: 0, astartesCycles: 0, burstText: "", cycleText: "", cycle: 0, cycleAt: 0 }
     }
   },
   mentalDisorder: {
@@ -425,7 +480,7 @@ const TYPES = {
       loadedAmmoId: "", weaponProps: [], needsRecharge: false, rechargeTurnsRemaining: 0, prismaCharge: 0, legacyWeapon: false,
       sacred: false,
       daemonWeapon: {
-        bound: false, god: "", demonName: "", binding: 0, demonWb: 0, demonInf: 0,
+        bound: false, god: "", demonName: "", binding: 0, demonWb: 0, demonW: 0, demonInf: 0,
         subdued: false, runic: false, properties: [], preProps: [], preDamage: "", prePen: 0
       },
       // Оружие Наследия (стр. 426-428) заведено позже template.json: признак
@@ -458,7 +513,7 @@ const TYPES = {
       rarity: 0, quantity: 0, weight: 0, availability: 0, attackMod: 0,
       // Хранится не при себе (wdbc-6rj) — не учитывается в Нагрузке.
       stored: false,
-      damageMod: 0, damageDiceMod: 0, damageTypeOverride: "", damageSubtypeOverride: "", penetrationMod: 0,
+      damageMod: 0, damageDiceMod: 0, damageDieOverride: 0, permReliabilityMod: 0, ignoreNaturalArmourBio: false, shieldbreaker: false, damageTypeOverride: "", damageSubtypeOverride: "", penetrationMod: 0,
       rangeMod: 0, rangeMultiplier: 1, special: "", properties: [], condMods: [],
       // Снаряд орудия техники (wdbc-nzzgn): абсолютные значения взамен базы орудия.
       damageOverride: "", penetrationOverride: null, rangeOverride: 0, weaponTag: "",
@@ -561,7 +616,7 @@ const TYPES = {
       cognitionCost: 1, energyCost: 0, costX: false, xValue: 0, process: false,
       sustainCost: 0, sustainEnergy: 0, sustainCostX: false, uniqueProcess: false, sustainAction: "free",
       testSkill: "techUse", testMod: 0, action: "full", sustained: false,
-      compiled: false, range: "", damage: "", damageType: "energy", damageSubtype: "",
+      compiled: false, activeDuration: "", activeUnit: "round", range: "", damage: "", damageType: "energy", damageSubtype: "",
       penetration: 0, penetrationFormula: "", weaponProps: [], effect: "", harmful: false,
       effects: { charBonusStat: "", charBonusValue: 0, charBonuses: [] },
       bookSource: ""
@@ -748,7 +803,7 @@ const TYPES = {
     defaults: {
       description: "", notes: "", availability: 0, craftDiff: 0, craftBank: 0,
       surface: "", surfaceKinds: [], installedOnType: "", installedOn: "",
-      wornPosition: "", active: false, bookSource: ""
+      wornPosition: "", active: false, exposed: false, bookSource: ""
     }
   },
 

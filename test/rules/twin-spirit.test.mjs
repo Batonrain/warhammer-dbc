@@ -195,3 +195,45 @@ describe("Локус Симбиоза", () => {
     expect(isManifestedPossessed(host())).toBe(true);
   });
 });
+
+import { demonStackingSource } from "../../module/rules/twin-spirit.mjs";
+describe("Наслоение: способность с листа демона (возврат QA 597-t1)", () => {
+  it("Мост Между Мирами — Талант на листе Катарта, тоже находится", () => {
+    const demon = { items: [{ type: "talent", name: "Мост Между Мирами" }, { type: "weapon", name: "Мост Между Мирами" }] };
+    expect(demonStackingSource(demon, "Мост Между Мирами")?.type).toBe("talent");
+  });
+  it("точное имя раньше нечёткого: «Стойкость», а не «Истинная Стойкость»", () => {
+    const demon = { items: [{ type: "talent", name: "Истинная Стойкость" }, { type: "talent", name: "Стойкость" }] };
+    expect(demonStackingSource(demon, "Стойкость")?.name).toBe("Стойкость");
+  });
+  it("нет — null", () => expect(demonStackingSource({ items: [] }, "Flyer")).toBeNull());
+});
+
+import { symbiosisChange, symbiosisLimit, symbiosisXpSpent } from "../../module/rules/twin-spirit.mjs";
+describe("Симбиоз за опыт (596-r3, стр. 129)", () => {
+  it("предел — min(Inf, Cor)/15 окр.▼, не выше 5", () => {
+    expect(symbiosisLimit(47, 62)).toBe(3);
+    expect(symbiosisLimit(99, 99)).toBe(5);
+  });
+  it("поднять на 2 — 500 xp; выше предела игроку нельзя, ГМу можно с пометкой; снизить — возврат", () => {
+    expect(symbiosisChange({ from: 1, to: 3, limit: 3 })).toMatchObject({ ok: true, xp: 500 });
+    expect(symbiosisChange({ from: 3, to: 4, limit: 3 }).ok).toBe(false);
+    expect(symbiosisChange({ from: 3, to: 4, limit: 3, isGM: true })).toMatchObject({ ok: true, xp: 250 });
+    expect(symbiosisChange({ from: 2, to: 1, limit: 3 })).toMatchObject({ ok: true, xp: -250 });
+  });
+  it("трата в листе — 250 за пункт", () => expect(symbiosisXpSpent(3)).toBe(750));
+});
+
+import { possessionSwapRules } from "../../module/rules/twin-spirit.mjs";
+describe("подмена WS/BS демоном (597-r0)", () => {
+  const demon = { uuid: "D", system: { characteristics: { ws: { total: 55 }, bs: { total: 25 } } } };
+  const host = (swapWs, swapBs) => ({ system: { possession: { demonUuid: "D", swapWs, swapBs }, characteristics: { ws: { total: 40 }, bs: { total: 45 } } } });
+  const resolve = u => (u === "D" ? demon : null);
+  const val = (h, ch) => possessionSwapRules(h, { char: ch }, resolve)[0]?.effects[0].value ?? 0;
+  it("галочка WS — тесты и атаки WS по демону (+15); BS без галочки — как есть", () => {
+    expect(val(host(true, false), "ws")).toBe(15);
+    expect(val(host(true, false), "bs")).toBe(0);
+  });
+  it("галочка BS — разница может быть и минусом (выбор игрока)", () => expect(val(host(false, true), "bs")).toBe(-20));
+  it("без демона — ничего", () => expect(possessionSwapRules(host(true, true), { char: "ws" }, () => null)).toEqual([]));
+});

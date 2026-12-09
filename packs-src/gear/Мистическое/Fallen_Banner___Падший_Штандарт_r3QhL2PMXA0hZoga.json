@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Стяг Нургла, сплетённый из 7 любимых Отцом Чумы трупов.",
-    "notes": "Не смоделировано: +1/−1 SPD и тест T+0 — эффект на группу существ в радиусе по критерию Покровительства, не личный testMod.",
+    "notes": "Носитель с Покровительством Нургла: аура W.b м — всем в радиусе (и ему самому) метка «Под Падшим Штандартом». Нурглиты +1 SPD (Good/Best +2), в начале Хода с Усталостью сами бросают T+0 (Good/Best +10) — успех снимает 1 Усталость; прочие −1 SPD (Poor/Best −2), в начале Хода T+0 (Poor/Best −10), провал — +1 Усталость. Ношение на Трофейной Стойке — за столом.",
     "quantity": 1,
     "weight": 2,
     "availability": 2,
@@ -38,7 +38,43 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "fallenBannerGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "fallenBannerAura",
+              "kind": "aura",
+              "group": null,
+              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.FallenBannerAur1",
+              "sourceName": "Under the Fallen Banner / Под Падшим Штандартом",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "equipSourceUuid": "",
+              "auraRadius": "wp",
+              "auraAffects": "all",
+              "auraIncludesSelf": true,
+              "auraImmuneTraits": "",
+              "label": "Падший Штандарт: аура W.b м",
+              "code": "",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "patronGod": [
+                  "nurgle"
+                ],
+                "negatePatronGod": false
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

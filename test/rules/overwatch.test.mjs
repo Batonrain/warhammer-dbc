@@ -56,4 +56,9 @@ describe("overwatchMaxArc", () => {
   it("Потеря глаза перекрывает Scanning Advance — 30°, не 90°", () => {
     expect(overwatchMaxArc(true, true)).toBe(OVERWATCH_LOST_EYE_MAX_ARC);
   });
+  it("Широкоугловой Прицел (core стр. 171) — до 180°, Потеря глаза режет и его", () => {
+    expect(overwatchMaxArc(false, false, 180)).toBe(180);
+    expect(overwatchMaxArc(true, false, 0)).toBe(OVERWATCH_SCANNING_ADVANCE_MAX_ARC);
+    expect(overwatchMaxArc(false, true, 180)).toBe(OVERWATCH_LOST_EYE_MAX_ARC);
+  });
 });

@@ -329,3 +329,13 @@ describe("bonusDamageDice", () => {
     });
   });
 });
+
+// Воскблок (боеприпас, core стр. 171): кубик Scatter и на Короткой.
+describe("bonusDamageDice — Воскблок", () => {
+  it("Scatter на Короткой: +1 только с Воскблоком; в Упор не задваивается", () => {
+    expect(bonusDamageDice({ wp: { scatter: true }, hit: true, shortRange: true })).toBe(0);
+    expect(bonusDamageDice({ wp: { scatter: true, waxblock: true }, hit: true, shortRange: true })).toBe(1);
+    expect(bonusDamageDice({ wp: { scatter: true, waxblock: true }, hit: true, shortRange: true, pointBlank: true })).toBe(1);
+    expect(bonusDamageDice({ wp: { waxblock: true }, hit: true, shortRange: true })).toBe(0);
+  });
+});

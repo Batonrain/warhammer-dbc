@@ -20,7 +20,8 @@ import { isFatedElite, fatedEliteCost, eliteTakenForPrice, FATED_DISCOUNT } from
 import { hasEliteDiscount, consumeEliteDiscount, TRAINING_ELITE_DISCOUNT_FLAG } from "../rules/training.mjs";
 import { isAstartes } from "../rules/legacy-weapon.mjs";
 import { esc } from "../helpers/utils.mjs";
-import { grantEliteGear } from "./gear-grant.mjs";
+import { grantEliteGear, START_ONLY_RE } from "./gear-grant.mjs";
+import { cultureEliteDiscount } from "../rules/legion-culture.mjs";
 
 /**
  * Базовая цена архетипа для этого персонажа, ещё без множителя за взятые.
@@ -50,13 +51,39 @@ export function eliteCostFor(actor, doc) {
     return { cost: fatedEliteCost(doc?.system?.cost), taken, fated: true,
              note: `Предначертанный Путь: −${FATED_DISCOUNT}, всегда базовая цена` };
   }
-  const base = eliteCost(eliteBaseCost(actor, doc), taken);
+  // Культура Легиона (core-11 п.4, rules/legion-culture.mjs): «–500 XP к
+  // стоимости этого Элитного Архетипа» — от цены с множителем, не ниже 0.
+  const culture = cultureEliteDiscount(actor, doc);
+  const base = Math.max(0, eliteCost(eliteBaseCost(actor, doc), taken) - (culture?.amount || 0));
+  const cultureNote = culture?.amount ? `${culture.label}: −${culture.amount} xp` : "";
   const discountLog = actor?.getFlag?.("warhammer-dbc", TRAINING_ELITE_DISCOUNT_FLAG) ?? [];
   if (hasEliteDiscount(discountLog, doc?.name)) {
     return { cost: Math.ceil(base / 2), taken, fated: false, klaivex: true,
-             note: [eliteCostNote(taken), "Клэйвекс: курс отходил, цена вдвое дешевле"].filter(Boolean).join("; ") };
+             note: [eliteCostNote(taken), cultureNote, "Клэйвекс: курс отходил, цена вдвое дешевле"].filter(Boolean).join("; ") };
   }
-  return { cost: base, taken, fated: false, note: eliteCostNote(taken) };
+  return { cost: base, taken, fated: false, culture: !!culture,
+           note: [eliteCostNote(taken), cultureNote].filter(Boolean).join("; ") };
+}
+
+/** Есть ли у архетипа снаряжение «только при старте» (текст или запись Конструктора startOnly). */
+export function hasStartOnlyGear(doc) {
+  if (START_ONLY_RE.test(String(doc?.system?.gear ?? ""))) return true;
+  const groups = doc?.flags?.["warhammer-dbc"]?.mechanics ?? [];
+  return groups.some(g => (g?.entries ?? []).some(e => e?.kind === "equipment" && e.startOnly));
+}
+
+/** «Персонаж начинает игру с этим Архетипом?» — true/false; null — окно закрыли. */
+async function askStartsWithArchetype(doc) {
+  const res = await foundry.applications.api.DialogV2.wait({
+    window: { title: doc.name },
+    content: `<p>Часть снаряжения «${esc(doc.name)}» книга выдаёт только при старте с Архетипом.</p><p>Персонаж начинает игру с этим Архетипом?</p>`,
+    buttons: [
+      { action: "yes", label: "Да, со старта", default: true, callback: () => true },
+      { action: "no", label: "Нет, берёт позже", callback: () => false }
+    ],
+    rejectClose: false
+  });
+  return res === true ? true : res === false ? false : null;
 }
 
 /**
@@ -91,7 +118,7 @@ function confirmUnmet(doc, check) {
  *
  * @returns {Promise<Item|null>} созданный предмет либо null, если отменили
  */
-export async function buyEliteArchetype(actor, doc) {
+export async function buyEliteArchetype(actor, doc, { force = false, reason = "" } = {}) {
   if (!actor || !doc) return null;
 
   const check = checkEliteRequirements(doc.system?.requirements, eliteWho(actor));
@@ -99,14 +126,20 @@ export async function buyEliteArchetype(actor, doc) {
   // Избранному Предначертанного Пути сюжетные условия («проверяет ГМ»)
   // выполняются сами — окно о них не спрашивает (rules/fated-path.mjs).
   if (fated) check.manual = [];
-  if (check.warn && !(await confirmUnmet(doc, check))) return null;
+  // «Позволяет брать… даже при недостаточных требованиях» (Гвардия Смерти и
+  // её ордена — Чумной Десантник): требования не спрашиваются.
+  if (cultureEliteDiscount(actor, doc)?.bypassReq) { check.warn = false; check.manual = []; }
+  // force — архетип даёт сама игра (Вирус Облитератора, стадия 6): требования
+  // не спрашиваются, опыт уходит в долг без вопроса («не может прокачивать
+  // ничего, пока не погасит долг»).
+  if (!force && check.warn && !(await confirmUnmet(doc, check))) return null;
 
   const s = actor.system ?? {};
   const exp = s.experience ?? {};
   const current = Number(exp.current) || 0;
 
   // Опыта не хватает — тоже вопрос, а не запрет: за столом бывает «в долг».
-  if (cost > current) {
+  if (!force && cost > current) {
     const ok = await Dialog.confirm({
       title: `${doc.name}: не хватает опыта`,
       content: `<p>Нужно <b>${cost}</b>${note ? ` (${esc(note)})` : ""}, свободно <b>${current}</b>. Взять всё равно?</p>`
@@ -114,10 +147,21 @@ export async function buyEliteArchetype(actor, doc) {
     if (!ok) return null;
   }
 
+  // Снаряжение «только при старте с Архетипом» (core-13 п.3, вопрос 34 —
+  // Сергей: «спрашивать»): Чемпион-Терминатор (броня Мк I–IV), Моритат (Power
+  // Pack). Закрыли окно — покупка отменена, опыт не списан.
+  let startDeclined = false;
+  if (!force && hasStartOnlyGear(doc)) {
+    const starts = await askStartsWithArchetype(doc);
+    if (starts === null) return null;
+    startDeclined = !starts;
+  }
+
   const data = doc.toObject();
   delete data._id;
   data.system = data.system || {};
   data.system.paidCost = cost;
+  if (startDeclined) foundry.utils.setProperty(data, "flags.warhammer-dbc.startGearDeclined", true);
 
   const [item] = await actor.createEmbeddedDocuments("Item", [data]);
 
@@ -134,7 +178,7 @@ export async function buyEliteArchetype(actor, doc) {
   if (cost) {
     const log = Array.isArray(exp.log) ? foundry.utils.deepClone(exp.log) : [];
     log.push({ at: Date.now(), amount: -cost, kind: "spend",
-               reason: `Элитный архетип «${doc.name}»${note ? ` (${note})` : ""}` });
+               reason: `Элитный архетип «${doc.name}»${note ? ` (${note})` : ""}${reason ? ` — ${reason}` : ""}` });
     upd["system.experience.log"] = log;
   }
   if (Object.keys(upd).length) await actor.update(upd);
@@ -157,7 +201,7 @@ export async function buyEliteArchetype(actor, doc) {
   // Снаряжение архетипа — часть стартового (стр. 24): что найдётся в
   // компендиумах по имени, ложится на лист, остальное — шёпотом ГМу. Сбой
   // выдачи не отменяет уже оплаченную покупку.
-  try { await grantEliteGear(actor, doc); }
+  try { await grantEliteGear(actor, doc, { startDeclined }); }
   catch (err) { console.error("Warhammer DBC | снаряжение Элитного Архетипа не выдано", err); }
 
   return item;

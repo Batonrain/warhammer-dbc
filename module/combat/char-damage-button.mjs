@@ -55,12 +55,16 @@ function keysLabel(keys) {
  */
 export function charDamageButtonHtml(e, { actorUuid = "", source = "" } = {}) {
   if (!e?.keys?.length) return "";
+  // untilHours — «не может восстанавливать урон… пока не пройдут сутки» (Пытка,
+  // core-12-m п.1): урон порцией, восстанавливается не раньше чем через N часов.
+  const until = (Number(e.untilHours) > 0 ? ` data-until-hours="${Number(e.untilHours)}"` : "")
+    + (e.lock ? ` data-lock="${esc(e.lock)}"` : "");
   const what = e.amount != null ? String(e.amount) : e.formula;
   const perm = e.permanent ? " (перманентно)" : "";
   return `<button type="button" class="wh-char-dmg-btn" data-actor-uuid="${esc(actorUuid)}"
     data-keys="${e.keys.join(",")}" data-formula="${esc(e.formula || "")}"
     data-amount="${e.amount != null ? Number(e.amount) : ""}" data-permanent="${e.permanent ? 1 : 0}"
-    data-source="${esc(source)}"
+    data-source="${esc(source)}"${until}
     title="${actorUuid ? "Нанести цели карточки" : "Нанести выделенному токену"}">
     🩸 Урон ${esc(what)} в ${esc(keysLabel(e.keys))}${perm}</button>`;
 }
@@ -76,7 +80,7 @@ export function critCharDamageHtml(text, actorUuid) {
  * Применить урон по данным кнопки к актору и сказать об этом в чате.
  * @returns {Promise<?{amount:number, results:object[]}>}
  */
-export async function applyCharDamageButton(actor, { keys = [], formula = "", amount = null, permanent = false, source = "" } = {}) {
+export async function applyCharDamageButton(actor, { keys = [], formula = "", amount = null, permanent = false, source = "", untilHours = 0, lock = "" } = {}) {
   if (!actor || !keys.length) return null;
   let value = Number(amount);
   let roll = null;
@@ -84,7 +88,11 @@ export async function applyCharDamageButton(actor, { keys = [], formula = "", am
     roll = await new Roll(String(formula || "0")).evaluate();
     value = roll.total;
   }
-  const portion = permanent ? { hours: 0, source: source || "перманентный урон" } : null;
+  const now = Number(globalThis.game?.time?.worldTime) || 0;
+  const portion = permanent ? { hours: 0, source: source || "перманентный урон" }
+    : (Number(untilHours) > 0 || lock
+      ? { hours: 1, until: Number(untilHours) > 0 ? now + Number(untilHours) * 3600 : 0, source: source || "урон", ...(lock ? { lock } : {}) }
+      : null);
   const results = [];
   for (const key of keys) {
     const r = await applyCharDamage(actor, key, value, { portion });

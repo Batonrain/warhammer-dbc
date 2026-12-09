@@ -25,6 +25,7 @@ export const EFFECT_KINDS = {
   scriptAbility: ["itemId", "entryId"], // кнопка kind:"script" на панели ВОЗМОЖНОСТИ СЕЙЧАС (wdbc-suwp); на бросок не влияет
   autoSuccess: ["target"],            // галочка диалога «тест пройден автоматически» (Зверь — Survival в родном биоме, 19.11.2026)
   successMul:  ["target", "value"],   // галочка диалога «Успехи ×N» на успешном тесте (Кортекс Малагры ×3/×2, 20.11.2026)
+  successAdd:  ["target", "value"],   // галочка диалога «+N Успехов» на успешном тесте (Повелители Ночи — ужасающая обстановка, 29.11.2026); markFlag — метка актора после успеха
   autoFail:    ["target"],            // тест провален без броска (Ослеплён — BS, wdbc-x1nz.2.89); `degrees` необязателен — минимум Провалов (Рог Чумоноса — 3)
   successDegMax: ["target", "value"], // потолок Успехов при Успехе (BONE-Head Огрина — тесты I)
   script:      ["code"]               // аварийный выход, см. docs/rules-format.md

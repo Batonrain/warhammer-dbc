@@ -12,6 +12,9 @@
 // ══════════════════════════════════════════════════════════════════════════
 
 import { ruleFlagLabels, hasRuleFlag } from "../../rules/flags.mjs";
+import { wearsHardArmour, vsHardArmourAttackMod } from "../../rules/hard-armour.mjs";
+import { getInstalledMods, getModEffects } from "../../combat/weapon-mods.mjs";
+import { sameModAttackPenalty } from "../../rules/weapon-mod-fumble.mjs";
 import { isStunnedOrDazed, manifestedGift } from "../../rules/predicates.mjs";
 import { meleeContactCount, hasHighGround } from "../../combat/tactical-map.mjs";
 import { rangeBandKey }           from "../../rules/tactical-map.mjs";
@@ -26,6 +29,7 @@ import { isNearestUndamagedEnemy } from "../../combat/legacy-weapon-mutations.mj
 import { isActorsOwnTurn } from "../../combat/delay-action.mjs";
 import { meleeEffectiveRange, parseGrips } from "../../constants/combat.mjs";
 import { longerWeaponBonus, closeQuartersPenalty, closeQuartersRange } from "../../rules/weapon-length.mjs";
+import { isMechadendriteWeapon } from "../../rules/mechadendrites.mjs";
 import { sysWithMeleeProfileReach } from "../../combat/weapon-profiles.mjs";
 import { getHeldHand, weaponHandsRequired } from "../../rules/hands.mjs";
 import { BODY_SIDES, fingersLostOn } from "../../rules/limb-loss.mjs";
@@ -44,11 +48,15 @@ import { getActiveMods } from "../../combat/weapon-mods.mjs";
 import { sightEffectsOf } from "../../rules/sight-effects.mjs";
 import { sightAiming } from "../../rules/autosense-jacks.mjs";
 import { attackVisibility } from "../../combat/perception-scene.mjs";
+import { psyLineMods } from "../../combat/psy-fields.mjs";
+import { edgeHardArmourMod } from "../../rules/telekinetic-blades.mjs";
 import { LIGHT } from "../../rules/perception.mjs";
 import { jockeyMountedBonus, JOCKEY_ATTACK_BONUS } from "../../combat/jockey.mjs";
 import { closeQuartersMod } from "../../rules/rogue-talents.mjs";
 import { pinDownHoldOf } from "../../rules/pugilist-talents.mjs";
 import { meleeShotClass, ordinatorVehicleGun } from "../../rules/secutor-talents.mjs";
+import { lerneanUnbound } from "../../rules/lernean.mjs";
+import { motiveSightApplies } from "../../rules/electropriest.mjs";
 
 /** Подписи диспозиции токена — для примечания «Связан в Рукопашной». */
 const DISPOSITION_LABELS = { "-2": "Тайный", "-1": "Враждебный", 0: "Нейтральный", 1: "Дружественный" };
@@ -148,6 +156,8 @@ export function situationalMods(v) {
   // Свет у цели и дым на линии атаки по живой сцене (wdbc-1rno.36).
   const sceneVis = attackVisibility(attackerToken, targetToken);
   const commonMods = [
+    // Варп-Вихрь и Тьма на линии огня (combat/psy-fields.mjs).
+    ...psyLineMods(attackerToken, targetToken, { isMelee, subtype: weapon?.system?.damageSubtype }),
     ...(tgtAntiAim ? [{ label: "Антиприцел цели", value: 0, autofail: true, autoCheck: aimingOn,
       note: aimingOn ? "вы прицелились — атака автоматически промахивается (Странная Неуязвимость)"
                      : "атаки с Прицеливанием по этой цели автоматически промахиваются" }] : []),
@@ -413,6 +423,11 @@ export function situationalMods(v) {
   // скорость цели, вроде –20 за Бег» — гасит именно эту строку, не отдельный
   // штраф (в диалоге атаки его отдельно и не было, штрафа скорости цели вне
   // «Цель бежит» книга не даёт числом).
+  // Мотивное Зрение (Электрожрец): «игнорирует штрафы за скорость… цели».
+  if (!isMelee && motiveSightApplies(actor, attackCtx.targetActor)) {
+    const runMod = commonMods.find(m => m.label === "Цель бежит" && !m.immune);
+    if (runMod) { runMod.value = 0; runMod.immune = true; runMod.note = "Мотивное Зрение: игнорирует штраф скорости цели"; }
+  }
   if (!isMelee && wp.antiAir) {
     const runMod = commonMods.find(m => m.label === "Цель бежит");
     if (runMod && !runMod.immune) {
@@ -463,8 +478,11 @@ export function situationalMods(v) {
   // Связан в Рукопашной (стр. 30, wdbc-x1nz.2.64): стрелок сам заперт врагом
   // с рукопашным оружием/Пистолетом в Базовом/Глубоком контакте — «не может
   // стрелять в цели ВНЕ рукопашной». Геометрия та же, что у Свободной Атаки.
-  const lockedByEnemies = (!isMelee && attackerToken)
+  const lockers = (!isMelee && attackerToken)
     ? lockingContactTokenDocs(attackerToken.document ?? attackerToken) : [];
+  // Лернеец: связан только с теми, кто меньше Размером, — стреляет, как несвязанный.
+  const lernean = lerneanUnbound(actor, lockers);
+  const lockedByEnemies = lernean ? [] : lockers;
   const inContactWithTarget = !!measured?.contact && measured.contact !== "none";
   // Стрельба ПО цели, которая сама Связана в Рукопашной с кем-то ТРЕТЬИМ (не
   // самим стрелком — тот случай уже покрыт «Стрельба в рукопашную» ниже, со
@@ -483,14 +501,30 @@ export function situationalMods(v) {
         Math.max(0, Number(actor?.system?.size) || 0))
     : 0;
   const longerWeaponAuto  = isMelee ? longerWeaponBonus(meleeAttackerRange, attackCtx.targetActor) : false;
-  const closeQuartersAuto = (isMelee && inContactWithTarget && weapon) ? closeQuartersPenalty(closeQuartersRange(lengthSys)) : 0;
+  const closeQuartersAuto = (isMelee && inContactWithTarget && weapon) ? closeQuartersPenalty(closeQuartersRange(lengthSys, { zeroMin: isMechadendriteWeapon(weapon) })) : 0;
   // Прикрывающая Стойка (стр. 15, wdbc-x1nz.2.66.7): −20 рукопашным атакам
   // по союзникам, стоящим в Базовом/Глубоком контакте с персонажем в этой
   // Стойке — то же соседство, что Свободная Атака/Связан в Рукопашной
   // (module/combat/free-attack.mjs::coveringDefendersOf).
   const coveringDefenders = (isMelee && targetToken)
     ? coveringDefendersOf(targetToken.document ?? targetToken) : [];
+  // Пернатое/Шипованное (стр. 222): «+5 на попадание … по противникам в жёсткой броне».
+  const hardArmourBonus = (isMelee && weapon && wearsHardArmour(attackCtx.targetActor))
+    ? Math.max(vsHardArmourAttackMod(getInstalledMods(actor, weapon)), edgeHardArmourMod(actor, weapon)) : 0;
+  // Депульсорные Предохранители (мод И-4, core стр. 207): «−10 атаки по персонажам, что тоже носят
+  // депульсорные ремни» — такой же мод на оружии цели.
+  const depulsorTarget = attackCtx.targetActor;
+  const sameModPenalty = (isMelee && weapon && depulsorTarget?.items) ? sameModAttackPenalty(getModEffects(actor, weapon).vsSameMod,
+    depulsorTarget.items.filter(i => i.type === "weaponMod" && i.system?.installedOn).map(i => i.name)) : 0;
   const specificMods = isMelee ? [
+    ...(sameModPenalty ? [{
+      label: "Цель тоже в депульсорных ремнях", value: sameModPenalty, autoCheck: true,
+      note: "Депульсорные Предохранители: поля отталкивают друг друга (стр. 207)"
+    }] : []),
+    ...(hardArmourBonus ? [{
+      label: "Цель в жёсткой броне (модификация или Телекинетическое Лезвие)", value: hardArmourBonus, autoCheck: true,
+      note: "Пернатое/Шипованное: рёбра и шипы цепляют жёсткую броню (стр. 222)"
+    }] : []),
     ...(coveringDefenders.length ? [{
       label: "Прикрывающая Стойка союзника рядом", value: -20, autoCheck: true,
       note: `${coveringDefenders.map(d => d.name).join(", ")} прикрывает цель (стр. 15)`
@@ -569,8 +603,9 @@ export function situationalMods(v) {
     // связан в ближнем бою» — штрафа за стрельбу в рукопашной нет (Sahara pyromaniac-20 п.3); бонус Уклонения
     // цели (meleeShotDodgeBonus, attack.mjs) не тронут.
     { id: "atk-melee-shot", label: "Стрельба в рукопашную", seeker: "melee",
-      value: (meleeShot.cls === "pistol" || pointBlankForced) ? 0 : -20,
-      note: meleeShot.cls === "pistol" ? (meleeShot.myrmidon ? "Мирмидон: винтовка как пистолет — без штрафов в рукопашную" : "Пистолет: без штрафов в рукопашную")
+      value: (meleeShot.cls === "pistol" || pointBlankForced || lernean) ? 0 : -20,
+      note: lernean ? "Лернеец: противники меньше Размером — стреляет как несвязанный"
+        : meleeShot.cls === "pistol" ? (meleeShot.myrmidon ? `${meleeShot.label ?? "Мирмидон"}: винтовка как пистолет — без штрафов в рукопашную` : "Пистолет: без штрафов в рукопашную")
         : pointBlankForced ? "Штыковая Атака: выстрел как в упор, без штрафа за стрельбу в рукопашной" : undefined },
     // Связан в Рукопашной (стр. 30, wdbc-x1nz.2.64): полный запрет стрелять в
     // цели ВНЕ рукопашной, если стрелок сам заперт врагом с рукопашным
@@ -608,12 +643,12 @@ export function situationalMods(v) {
     // weaponClass "heavy" гейтится напрямую, без отдельного флага в паке.
     { label: "Тяжёлое/Длинная Винтовка: нельзя стрелять в рукопашную",
       value: 0,
-      autofail: meleeShot.noMeleeFire,
-      immune: !meleeShot.noMeleeFire,
+      autofail: meleeShot.noMeleeFire && !lernean,
+      immune: !meleeShot.noMeleeFire || lernean,
       autoCheck: !!measured?.contact && measured.contact !== "none",
       note: meleeShot.noMeleeFire
         ? "класс оружия не допускает стрельбу в ближнем бою (стр. 40)"
-        : meleeShot.myrmidon ? "Мирмидон: считается винтовкой — стрелять в рукопашной можно" : undefined },
+        : meleeShot.myrmidon ? `${meleeShot.label ?? "Мирмидон"}: считается винтовкой — стрелять в рукопашной можно` : undefined },
     // Стр. 40: «Стрельба в ближнем бою считается дистанцией в упор, но имеет
     // модификатор на попадание +0, как будто это боевая дистанция» — контакт
     // Баз (measured.contact, tactical-map.mjs::measureTokens) уже даёт

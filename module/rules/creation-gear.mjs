@@ -66,7 +66,7 @@ const PACK_LABELS = {
   weapons: "Оружие", armor: "Броня", gear: "Снаряжение", tools: "Инструменты",
   "weapon-mods": "Модификации оружия", "armor-mods": "Модификации брони",
   "armour-systems": "Системы силовой брони", chemistry: "Химия", ammunition: "Боеприпасы",
-  implants: "Импланты", rituals: "Ритуалы", shields: "Силовые щиты"
+  implants: "Импланты", rituals: "Ритуалы", shields: "Силовые щиты", "runic-weaves": "Рунические вязи"
 };
 
 const QUALITY_LABELS = { good: "Хорошее", best: "Высшее", common: "Обычное" };
@@ -363,6 +363,7 @@ function detectCategory(body, full) {
   if (/runic\s*weapon/u.test(t)) return { packs: ["weapons"], folders: [F.primitiveMelee], runic: true };
 
   if (hasWord(t, "ритуал")) return { packs: ["rituals"], rituals: true };
+  if (hasWord(t, "вяз")) return { packs: ["runic-weaves"] };
   if (hasWord(t, "хими") || hasWord(t, "доз")) return { packs: ["chemistry"] };
   if (hasWord(t, "магазин") || hasWord(t, "обойм") || hasWord(t, "патрон")) {
     return { packs: ["ammunition"], ammoType: hasWord(t, "болт") ? "bolt" : undefined };
@@ -417,6 +418,24 @@ function detectCategory(body, full) {
     return { packs, folders: folders.length ? folders : undefined };
   }
   return null;
+}
+
+// ── Стартовые вязи оккультиста (core стр. 433, 9-core) ─────────────────────
+// «Персонаж с Навыком Scholastic Lore (Occult) может начать игру с одной вязью
+// Редкостью 0 или ниже и ещё одной за каждый уровень продвижения Навыка поверх
+// +0 (до R 1 при +10, R 2 при +20, R 3 при +30)».
+const LORE_RANK_STEPS = { knows: 0, trained: 1, veteran: 2, expert: 3 };
+
+/**
+ * Строки Стартового Снаряжения «1 Руническая вязь (до R…)» по рангу
+ * Schol.Lore(Occult) — Мастер дописывает их к строкам Расы/Архетипа.
+ * @param {string} rank  ранг навыка (SKILL_RANKS): untrained/knows/trained/veteran/expert
+ * @returns {string[]}
+ */
+export function startingRunicWeaveLines(rank) {
+  const steps = LORE_RANK_STEPS[rank];
+  if (steps === undefined) return [];
+  return Array.from({ length: steps + 1 }, (_, i) => `1 Руническая вязь (до R${i})`);
 }
 
 /**

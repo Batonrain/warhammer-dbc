@@ -4,6 +4,16 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { SKILLS_DEF } from "../../constants/skills.mjs";
+import { NOOSCAN_CHAR, NOOSCAN_ROUND_FLAG, nooscanRoundKey, nooscanBlockReason, nooscanSkillTotal,
+         INFO_WHISPER_FLAG, isInfoWhisper, isOpenChannelMiracle } from "../../rules/noosphere-scan.mjs";
+import { nooscanCardSection, rollDigitalGhostForMiracle } from "../../combat/nooscan-detect.mjs";
+import { LOGIS_FLAG, logisMiracleSpec, logisCap, logisCount, logisSeedSelf, logisSpendPlan } from "../../rules/logis-data.mjs";
+import { LOGIS_CARD_SKIP, LOGIS_KEEP_LOGARITHM, LOGIS_LOGARITHM_FLAG, LOGIS_PROPHECY_FLAG, LOGIS_REACTION_FLAG, LOGIS_ROUTINE_FLAG, logisCountFor } from "../../rules/logis-phase2.mjs";
+import { itemHasName } from "../../rules/predicates.mjs";
+
+/** Хор Непросвещённых: метка числа целей до начала следующего Хода жреца. */
+export const CHOIR_FLAG = "choirPending";
+const isChoirOfUnenlightened = item => itemHasName(item, "Choir of the Unenlightened") || itemHasName(item, "Хор Непросвещённых");
 import { COIL_FATIGUE_COST, coilFatigueRelief, electooChargeGain } from "../../rules/potentia-coil.mjs";
 import { fatigueChangeFields, announceFatigueChange } from "./conditions.mjs";
 import { DAMAGE_TYPES } from "../../constants/items.mjs";
@@ -22,8 +32,7 @@ import { rollInfoguard, infoguardInteractionSection } from "../../apps/infoguard
 import { showDelegateTestPicker } from "../../rules/delegate-test.mjs";
 import { triggerAttackAnimation } from "../../integrations/autoanimations.mjs";
 import { findTechImperative } from "../../constants/tech-imperatives.mjs";
-import { applyImperative } from "../../rules/imperative.mjs";
-import { imperativeTargetChanges } from "../../rules/imperative-effects.mjs";
+import { imposeImperative, canWriteImperative } from "../../combat/imperative-write.mjs";
 import { isPsalmUnseenFortressItem, psalmUnseenFortressGrant } from "../../rules/psalm-unseen-fortress.mjs";
 import { hasElectrovigour } from "../../rules/electrovigour.mjs";
 import { sanctusBatteryBonus, hasSanctusBattery, compensatorTestMark, COMPENSATOR_TESTS_FLAG } from "../../rules/sanctus-battery.mjs";
@@ -40,7 +49,7 @@ import { techActivationCost } from "../../rules/digital-hatred.mjs";
 import { hasGlimpseOfOmniscience, hasOmnimnesis, hasDecompile, hasOverclock, hasRecompile, hasVotiveMass,
          COGNITION_REROLL_COST, DECOMPILE_COST, RECOMPILE_COST, OVERCLOCK_ENERGY_COST,
          OVERCLOCK_SELF_DAMAGE_PER_COG, OVERCLOCK_FLAG, overclockMax, votiveMassCost,
-         recompileSources, processCostTotal, settleProcessCost, PROCESS_PAID_FLAG } from "../../rules/technomystic-talents.mjs";
+         recompileSources, processCostTotal, processCostOf, settleProcessCost, PROCESS_PAID_FLAG } from "../../rules/technomystic-talents.mjs";
 import { applyCharDamage } from "../../combat/char-damage.mjs";
 import { isEncounterActive, spendActionPoints } from "../../combat/action-economy.mjs";
 import { tokenDistance } from "../../combat/facing.mjs";
@@ -51,19 +60,54 @@ import { hasApocryphaCoil, hasCloudCognition, hasMotiveEucharist, planCoilTransf
          CLOUD_COGNITION_TURN_FLAG, MOTIVE_EUCHARIST_TURN_FLAG, CLOUD_COGNITION_RECEIVED_FLAG }
   from "../../rules/technomystic-resources.mjs";
 import { coilsTechBonus } from "../../rules/electropriest.mjs";
-import { techPowerPenetration } from "../../rules/tech-power-pen.mjs";
-import { techRating, techPropRatings } from "../../rules/tech-miracle-data.mjs";
+import { techPowerPenetration, techPenFormulaValue } from "../../rules/tech-power-pen.mjs";
+import { techRating, techPropRatings, techTestIsAuto, techDurationFor, techHitsFor, techDurationHasDice, techDurationDiceExpr } from "../../rules/tech-miracle-data.mjs";
+import { mechItemRollData } from "../../rules/mech-formula.mjs";
+import { techZoneConfig, placeTechZone } from "../../regions/tech-zone.mjs";
+import { applyTechMiracleFx } from "../../combat/tech-miracle-fx.mjs";
+import { techAttackSpec, evadeMinDegLine, techBoltCount, techDamageDeferred, coronaTargetMax, maxDieOf, techRequiresBlock } from "../../rules/tech-attack-extras.mjs";
+import { layElectroCorona } from "../../combat/electro-corona.mjs";
+import { doctrineAttackMods, doctrineDropsCompensator, negavoltSpendMax, negavoltHated } from "../../rules/tech-doctrines.mjs";
+import { psyTimedState, PSY_TIMED_FLAG, combatOfCaster } from "../../rules/psy-duration.mjs";
 import { manipulaHands, uniqueProcessBlock, doctrinesToDrop, energyShortfall, sustainedTechPowers } from "../../rules/tech-process.mjs";
 import { handsOccupied } from "../../rules/hands.mjs";
 import { voltaicConfluenceReroll } from "../../combat/electropriest.mjs";
 import { corruptedNoosphereLord, corruptedNoosphereDrain, CORRUPTED_NOOSPHERE_PROCESS } from "../../combat/lord-discordant.mjs";
+import { toggleSightMask, isSightMaskOn } from "../../apps/sight-overlay.mjs";
 
 /** Карточка-уведомление Техножреца (компиляция, Разгон, Процессы, Декомпиляция) — ни броска, ни Порога. */
-async function techNote(actor, title, line) {
+async function techNote(actor, title, line, extra = "") {
   await ChatMessage.create(ChatMessage.applyRollMode({
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="wh-roll-result"><div class="roll-header">${rollIcon("chart", "#8fd0ff")}${esc(title)}</div><div class="roll-threshold">${line}</div></div>`
+    content: `<div class="wh-roll-result"><div class="roll-header">${rollIcon("chart", "#8fd0ff")}${esc(title)}</div><div class="roll-threshold">${line}</div>${extra}</div>`
   }, game.settings.get("core", "rollMode")));
+}
+
+/**
+ * «Отключить Процесс» — то же, что снятая галочка Процесса на листе (макет UI п.1,
+ * одобрен Сергеем 01.12): чудо выходит из Процессов, его эффекты гаснут.
+ * @returns {Promise<string>} имя отключённого чуда или "" — нечего отключать
+ */
+export async function disableTechProcess(actor, itemId) {
+  const item = actor?.items?.get?.(itemId);
+  if (!item || item.type !== "techPower" || !item.system?.sustained) return "";
+  await item.update({ "system.sustained": false });
+  await syncItemEffectsDisabled(item);
+  return item.name;
+}
+
+/**
+ * Блок «Отключить Процесс» карточки «Начало Хода: Процессы» (макет UI п.1, разметка
+ * под styles/ui/tech-process-card.css): «Осталось покрыть: N ⚙» и кнопка на каждое
+ * чудо в Процессах с его ценой (data-cost — кнопка вычитает её из остатка).
+ */
+export function processOffButtons(actor, powers, shortfall = 0, costOf = processCostOf) {
+  if (!powers?.length) return "";
+  const left = Math.max(0, Number(shortfall) || 0);
+  return `<div class="wh-process-shortfall" data-left="${left}"><div class="wh-process-left">Осталось покрыть: <b>${left}</b> ⚙</div><div class="wh-process-off-list">${powers.map(p => {
+    const c = Math.max(0, Number(costOf(p)) || 0);
+    return `<button class="wh-tech-process-off-btn" type="button" data-actor-uuid="${esc(actor.uuid)}" data-item-id="${esc(p.id)}" data-cost="${c}">⏻ Отключить «${esc(p.name)}» (${c} ⚙)</button>`;
+  }).join("")}</div></div>`;
 }
 
 /**
@@ -215,7 +259,37 @@ async function askTechX(actor, item, free) {
 }
 
 /** Активация Техночуда: Когниция + Энергия + тест Tech-Use (Ментальное) + урон. */
-export async function activateTechMiracle(actor, item) {
+/**
+ * Доктрина Негавольт (пачка Ж): сколько ⚙ потратить на доп. кубики урона Люминен.
+ * @returns {Promise<{dice:number, line:string}>}
+ */
+async function askNegavoltDice(actor, item, { hated = false } = {}) {
+  const max = negavoltSpendMax(actor, item, { hated });
+  if (!max) return { dice: 0, line: "" };
+  const have = Math.max(0, Number(actor.system?.cognition?.value) || 0);
+  const can = Math.min(max, have);
+  let spend = 0;
+  if (can > 0) {
+    const raw = await foundry.applications.api.DialogV2.wait({
+      window: { title: "Доктрина Негавольт" },
+      content: `<p>Потратить ⚙ на доп. кубики урона (по одной цели)? Есть ${have} ⚙, можно до ${can}.${hated ? " Цель Ненавистная — один кубик даром." : ""}</p>
+        <label>⚙: <input type="number" name="n" value="0" min="0" max="${can}" autofocus/></label>`,
+      buttons: [{ action: "ok", label: "Бросить", default: true, callback: (_e, b) => b.form.querySelector('[name="n"]')?.value },
+        { action: "no", label: "Без траты", callback: () => 0 }],
+      rejectClose: false
+    });
+    spend = Math.max(0, Math.min(can, Math.floor(Number(raw) || 0)));
+    if (spend) await actor.update({ "system.cognition.value": have - spend });
+  }
+  const dice = spend + (hated ? 1 : 0);
+  return { dice, line: dice ? `Доктрина Негавольт: +${dice}d10 урона${spend ? ` (−${spend} ⚙)` : ""}${hated ? ", Ненавистная цель" : ""}` : "" };
+}
+
+/**
+ * Активация Техночуда. logisTargetUuid — объект чуда Логис с карточки теста (Ясность), вместо Foundry-таргета.
+ * @returns {Promise<?{success:boolean, deg:number}>} null/undefined — не активировано
+ */
+export async function activateTechMiracle(actor, item, { logisTargetUuid = "" } = {}) {
   const sys      = item.system;
   // Цифровая Ненависть (rules/digital-hatred.mjs, Sahara 3-2501): −1 ⚙ к цене
   // активации (не Процессов) вредящего Техночуда, если ВСЕ цели — Ненавистные.
@@ -241,6 +315,11 @@ export async function activateTechMiracle(actor, item) {
     ui.notifications.warn(`«${item.name}»: мононить блокирует техночудеса.`);
     return;
   }
+  // Императив на чужих союзников накладывает ГМ — нет его в игре, ⚙ не тратим.
+  if (findTechImperative(item) && !canWriteImperative(hatredTargets.filter(Boolean))) {
+    ui.notifications.warn(`«${item.name}»: цели Императива не ваши, а Мастера нет в игре — наложить некому, ⚙ не списана.`);
+    return;
+  }
 
   // Ноосфера (книга стр. 369, core-7 п.4): «без подключения Техночудо не
   // сработает». Тумблер включается сам у владельцев Имплантов Механикум и Лат
@@ -253,6 +332,9 @@ export async function activateTechMiracle(actor, item) {
   // Вольтагейст: Капелла — только с Щитом в Процессах; Воздаяние — от 1 заряда (rules/voltagheist.mjs).
   const vgBlock = voltagheistActivationBlock(actor, item);
   if (vgBlock) { ui.notifications.warn(`${vgBlock}.`); return; }
+  // «Можно активировать только с … в Процессах» (пачка Ж, флаг techRequires).
+  const reqBlock = techRequiresBlock(actor, item, itemHasName);
+  if (reqBlock) { ui.notifications.warn(`${reqBlock}.`); return; }
 
   // Манипула (Х): «требует хотя бы Х свободных рук» (стр. 368, core-7 п.3) —
   // занятость рук считает общий агрегатор rules/hands.mjs.
@@ -263,6 +345,53 @@ export async function activateTechMiracle(actor, item) {
       ui.notifications.warn(`«${item.name}» — Манипула (${needHands}): нужно ${needHands} свободн. рук, свободно ${free}.`);
       return;
     }
+  }
+
+  // Логис-Данные (core стр. 386): чудеса Логис читают ЛД объекта, связанного с
+  // тестом, — цель берём из Foundry-таргета. Ясность/Ясновидение/Пророчество/
+  // Логарифм без ЛД на цели не активируются; Логарифм — сколько ЛД потратить.
+  const logisSpec = logisMiracleSpec(item);
+  let logis = null;
+  if (logisSpec) {
+    const ltDoc = logisTargetUuid ? await fromUuid(logisTargetUuid).catch(() => null) : null;
+    const lt = logisTargetUuid ? ltDoc : [...(game.user?.targets ?? [])][0];
+    const picked = lt?.actor ?? (logisTargetUuid ? lt : null);
+    // Рутина и Ясность годятся на любой тест: без цели объект — сам жрец или статичный предмет (максимум ЛД).
+    const selfOk = logisSpec.key === "routine" || logisSpec.key === "clarity";
+    const isSelf = selfOk && (!picked || picked.uuid === actor.uuid);
+    const ltActor = isSelf ? actor : (picked && picked.uuid !== actor.uuid ? picked : null);
+    const lmapRaw = actor.getFlag?.("warhammer-dbc", LOGIS_FLAG) ?? {};
+    const lmap = isSelf ? logisSeedSelf(lmapRaw, actor.uuid, logisCap(actor)) : lmapRaw;
+    const ln = isSelf ? logisCountFor(actor, actor.uuid) : (ltActor ? logisCount(lmap, ltActor.uuid) : 0);
+    // Рутина: «одна попытка на тест» — прошлая ещё ждёт своего теста.
+    if (logisSpec.key === "routine" && actor.getFlag?.("warhammer-dbc", LOGIS_ROUTINE_FLAG)?.targetUuid === ltActor?.uuid) {
+      const again = await foundry.applications.api.DialogV2.confirm({
+        window: { title: item.name },
+        content: `<p>Рутина по этому объекту уже пробовалась, а теста ещё не было: на один тест — одна попытка. Пробовать всё равно?</p>`,
+        rejectClose: false
+      });
+      if (!again) return;
+    }
+    if (logisSpec.needs && ln < 1) {
+      ui.notifications.warn(`«${item.name}»: нужна цель (Foundry-таргет) с накопленными Логис-Данными${ltActor ? ` — на ${ltActor.name} их нет` : ""}.`);
+      return;
+    }
+    let spend = logisSpec.spend === "choose" ? 0 : logisSpec.spend;
+    if (logisSpec.spend === "choose") {
+      const raw = await foundry.applications.api.DialogV2.wait({
+        window: { title: `${item.name}: сколько ЛД потратить` },
+        content: `<p>ЛД на ${esc(ltActor.name)}: <b>${ln}</b>. Каждый — 3 Успеха теста и −5 цели к Избеганиям и встречным.</p>
+          <label>ЛД: <input type="number" name="k" value="${ln}" min="1" max="${ln}" autofocus/></label>`,
+        buttons: [
+          { action: "go", label: "Потратить", default: true, callback: (_ev, button) => button.form.querySelector('[name="k"]')?.value },
+          { action: "cancel", label: "Отмена", callback: () => null }
+        ],
+        rejectClose: false
+      });
+      if (raw === null || raw === undefined || raw === "cancel") return;
+      spend = Math.max(1, Math.min(ln, parseInt(raw) || 1));
+    }
+    logis = { spec: logisSpec, target: ltActor, name: isSelf ? (lt?.name ?? "себе") : (lt?.name ?? ltActor?.name ?? ""), self: isSelf, n: ln, spend, mod: logisSpec.per * ln, map: lmap };
   }
 
   // Цена «X ⚙» (core-7 п.1): X выбирает техножрец при активации; выбор
@@ -308,6 +437,11 @@ export async function activateTechMiracle(actor, item) {
   const slavoExtra = (sys.extraTypes || []).find(e => e.type === "slavoslovie");
   const isSlavo = sys.miracleType === "slavoslovie" || !!slavoExtra;
   if (isSlavo && !sys.compiled) {
+    // Ксанитские Врата: компилируются только в конце успешного ритуала призыва (apps/delayed-summon.mjs).
+    if (itemHasName(item, "Xanite Gate")) {
+      ui.notifications.warn(`«${item.name}»: компилируется в ритуале призыва, где вы Ритуалист или ассистент, — после Успеха выберите «Запереть».`);
+      return;
+    }
     // Фрейм Технопровидца: рейтинг Славословий (кроме Кибертеургии) +1 (rules/frames.mjs).
     const x = (sys.miracleType === "slavoslovie" ? (sys.rating || 1) : (slavoExtra?.x || 1)) + frameLitanyRatingMod(actor, item);
     // Вотивная Месса и Рекомпиляция (rules/technomystic-talents.mjs, Sahara 3-2501):
@@ -329,7 +463,9 @@ export async function activateTechMiracle(actor, item) {
     return;
   }
 
-  const skKey     = sys.testSkill || "techUse";
+  // «Тест: Автоматически» (пачка Ж): без броска, 1 Успех; навык для подписи — Tech-Use.
+  const autoTest  = techTestIsAuto(sys);
+  const skKey     = (!autoTest && sys.testSkill) || "techUse";
   const skillDef   = SKILLS_DEF[skKey];
   const skillLabel = skillDef?.label ?? "Tech-Use";
   const sk         = actor.system.skills?.[skKey];
@@ -337,17 +473,31 @@ export async function activateTechMiracle(actor, item) {
   // Общий сбор модификаторов (wdbc-ct65.2): раньше здесь стояла одна
   // Усталость, а «+10 к тестам Технопользования» с Черты или импланта в
   // активацию Техночуда не попадало — путь шёл мимо реестра правил.
-  const ruleMods   = collectTestMods(actor, { kind: "skill", skill: skKey, char: skillDef?.char ?? "int" });
+  const ruleMods   = collectTestMods(actor, { kind: "skill", skill: skKey, char: skillDef?.char ?? "int",
+    ...(logis ? { logisActivation: true } : {}) });
   const testMod    = sys.testMod || 0;
-  const eff        = base + ruleMods.total + testMod + ironMod;
+  const eff        = base + ruleMods.total + testMod + ironMod + (logis?.mod ?? 0);
   const allRolls   = [];
+
+  // Логис Ясновидение: тест чуда — сам тест Уклонения/Парирования по последней карточке атаки этой цели.
+  if (logis?.spec.key === "clairvoyance" && !fieldFailsTechPower(actor, logis.target)) {
+    const { clairvoyanceDefence } = await import("../../combat/logis-phase2.mjs");
+    const done = await clairvoyanceDefence(actor, item, {
+      attacker: logis.target, total: eff - ruleMods.total, n: logis.n,
+      pay: async () => { if (cogCost > 0) await actor.update({ "system.cognition.value": Math.max(0, (cog.value || 0) - cogCost) }); }
+    });
+    if (done !== null) return done ? { success: true, deg: 1 } : undefined;
+  }
 
   // ── Компенсатор (X): тест Т−(10×X) снижает цену в ⚡ на 1 за Успех ─────────
   // Мод. Качества Железа НЕ применяется. Бонус имплантов (Печь/Инферния/Solar).
   let compLine = "";
   // X = 0 — законный рейтинг (тест T−0, у 10 чудес книги), поэтому признак
   // Компенсатора — сам тип, а не X > 0.
-  const { hasComp, compX } = compensatorOf(item);
+  // Доктрина Корпускарии снимает тип Компенсатор у Люминен Всплеска (пачка Ж).
+  const compInfo = compensatorOf(item);
+  const hasComp = compInfo.hasComp && !doctrineDropsCompensator(actor, item);
+  const compX = compInfo.compX;
   // Малагра: снимок до траты зарядов — Катушка активна, пока заряды есть.
   let malagra = malagraMiracleMods(actor, item);
   // Йовекс — «может»: при Компенсаторе спрашиваем, стоит ли +1d10 потери снижения цены.
@@ -383,17 +533,17 @@ export async function activateTechMiracle(actor, item) {
   }
 
   // ── Основной тест активации ──────────────────────────────────────────────
-  const roll    = await new Roll("1d100").evaluate();
-  allRolls.push(roll);
+  const roll    = autoTest ? null : await new Roll("1d100").evaluate();
+  if (roll) allRolls.push(roll);
   // Поле Дискорданта (rules/null-zones.mjs): цель — или сам техножрец, если
   // цели нет, — в поле: «автоматически проваливаются… считается как
   // Критический Провал». Куб брошен для истории, в зачёт идёт 100.
   const fieldTarget = [...(game.user?.targets ?? [])][0]?.actor ?? null;
   const fieldFail = fieldFailsTechPower(actor, fieldTarget);
   // Провал — и при пороге ≥ 100, где «100 ≤ порога» иначе прошло бы Успехом.
-  let rv      = fieldFail ? 100 : roll.total;
-  let success = !fieldFail && rv <= eff;
-  let deg     = Math.floor(Math.abs(rv - eff) / 10) + 1;
+  let rv      = fieldFail ? 100 : (autoTest ? null : roll.total);
+  let success = !fieldFail && (autoTest || rv <= eff);
+  let deg     = autoTest ? 1 : Math.floor(Math.abs(rv - eff) / 10) + 1;
 
   // Омнимнезис: «потратить 1 ⚙, чтобы перебросить тест I на активацию Техночуда».
   // Спрашиваем только после провала (по успеху переброс обычно не нужен) и если
@@ -465,6 +615,31 @@ export async function activateTechMiracle(actor, item) {
   // одноимённый; Доктрина — выключает прежнюю Доктрину.
   const processLine = success ? await startTechProcess(actor, item) : "";
 
+  // Срок без Процесса (пачка Ж): «до начала следующего Хода» и т.п. — записи
+  // Конструктора чуда действуют этот срок (метка psyTimed, как у психосил).
+  let timedLine = "";
+  const durRd = mechItemRollData(actor, item);
+  let techDur = success ? techDurationFor(item, durRd) : null;
+  // Срок кубиком («1d5 Раундов»): бросается один раз в момент наложения, бросок — в карточку.
+  let durRollNote = "";
+  if (success && !techDur && techDurationHasDice(item)) {
+    try {
+      const durRoll = await new Roll(techDurationDiceExpr(item, durRd)).evaluate();
+      allRolls.push(durRoll);
+      const amount = Math.max(0, Math.floor(Number(durRoll.total) || 0));
+      durRollNote = ` (бросок срока ${sys.activeDuration}: ${amount})`;
+      techDur = amount > 0 ? { amount, unit: sys.activeUnit || "round" } : null;
+    } catch (e) { console.error(e); ui.notifications.warn(`«${item.name}»: не удалось бросить срок «${sys.activeDuration}».`); }
+  }
+  if (techDur) {
+    await item.setFlag?.("warhammer-dbc", PSY_TIMED_FLAG, psyTimedState(techDur, { worldTime: game.time?.worldTime ?? 0, combat: combatOfCaster(actor) }));
+    await syncItemEffectsDisabled(item);
+    timedLine = techDur.unit === "turnEnd" ? "Действует до конца этого Хода — снимется само."
+      : techDur.unit === "round" && techDur.amount === 1
+      ? "Действует до начала следующего Хода — снимется само."
+      : `Действует ${techDur.amount} ${{ round: "Раунд(ов)", minute: "мин.", hour: "ч.", day: "сут." }[techDur.unit] ?? techDur.unit}${durRollNote} — снимется само.`;
+  }
+
   // Свойства атаки Техночуда — тот же движок, что у оружия и психосил (стр.
   // 166-170): раньше поля для них не было вовсе, и Экстремальный урон/Рвущее/
   // Проверенное для техночудес не считались — только текстом в «Эффекте».
@@ -479,16 +654,38 @@ export async function activateTechMiracle(actor, item) {
   // X основного типа — числом или формулой профиля («Императив (I.b×2)»).
   // Вольтагейст Воздаяние: X — потраченные заряды щита (тратятся все, при любом исходе).
   const xRating = isVoltagheistRetribution(item) ? await spendRetributionCharges(actor) : techRating(actor, item, chars);
+  // Незримый шаблон радиусом I.b м (пачка Ж, regions/tech-zone.mjs): ставится мышью,
+  // держится, пока чудо в Процессах; задетым — записи шаблона (I.b этой активации).
+  if (success && techZoneConfig(item)) {
+    const ib = Number(chars?.int?.bonus) || 0;
+    // Сбой размещения не должен обрывать карточку: ⚙/⚡ уже списаны (ревью пачки Ж).
+    const region = await placeTechZone(actor, item, ib).catch(e => { console.error(e); return false; });
+    // Запрос ушёл ГМу — «размещён» писать рано (мелочь ревью пачки Ж).
+    timedLine += region === "relayed" ? `${timedLine ? " " : ""}Шаблон ${Math.max(1, ib)} м передан Мастеру: появится на карте после его подтверждения и будет действовать, пока чудо в Процессах.`
+      : region ? `${timedLine ? " " : ""}Шаблон ${Math.max(1, ib)} м размещён: действует на задетых, пока чудо в Процессах.`
+      : `${timedLine ? " " : ""}Шаблон не размещён — эффект не действует (ПКМ/нет сцены).`;
+  }
   // Рейтинги свойств — формулами книги («Blast (I.b)», «Arc (7/1d10+½I.b)»): rules/tech-miracle-data.mjs.
-  const atkProps = resolveWeaponPropsList(techPropRatings(sys.weaponProps, { actor, chars, x: xRating }));
+  // Доктрины Люминен правят профиль (пачка Ж, rules/tech-doctrines.mjs).
+  const docMods = success ? doctrineAttackMods(actor, item, { ib: Number(chars?.int?.bonus) || 0, deg }) : { props: [], pen: 0, lines: [] };
+  const atkProps = resolveWeaponPropsList(techPropRatings([...(sys.weaponProps ?? []), ...docMods.props], { actor, chars, x: xRating }));
   const wp       = aggregateAuto(atkProps);
 
   // Урон (если задан и активация удалась)
   let dmgSection = "";
-  if (success && sys.damage) {
+  // Добавки атаки (пачка Ж, rules/tech-attack-extras.mjs): Уклонение по Успехам,
+  // второй профиль, молнии Осквернения, корона Электроманта (урон — у атакующего).
+  const atkSpec = techAttackSpec(item);
+  if (success && sys.damage && !techDamageDeferred(atkSpec)) {
     const baseF = resolveCharFormula(String(sys.damage).replace(/(?<![A-Za-z])X(?=d\d|[^A-Za-z]|$)/g, String(xRating)), chars, actor.system.corruptionBonus ?? 0) + (coilsTech.dmg ? ` + ${coilsTech.dmg}` : "");
-    const f = applyDamageDiceMods(malagra.extraDice ? `${baseF} + ${malagra.extraDice}` : baseF, wp);
-    try {
+    // Доктрина Негавольт: до 3 ⚙ за доп. кубик урона Люминен (по Ненавистной — кубик даром, до 2 ⚙).
+    const negaDice = await askNegavoltDice(actor, item, { hated: negavoltHated(actor, hatredTargets) });
+    if (negaDice.line) docMods.lines.push(negaDice.line);
+    const extraDice = [malagra.extraDice, negaDice.dice ? `${negaDice.dice}d10` : ""].filter(Boolean).join(" + ");
+    const f = applyDamageDiceMods(extraDice ? `${baseF} + ${extraDice}` : baseF, wp);
+    // «Как очередь: 1 попадание за каждый Успех» (Глаза Моравека, пачка Ж) — по кнопке урона на попадание.
+    const hits = techHitsFor(item, deg);
+    for (let hit = 1; hit <= hits; hit++) try {
       let dmgRoll = await new Roll(f).evaluate();
       allRolls.push(dmgRoll);
       // Вольтаическое Слияние: переброс урона Люминен за 1 аблативную Рану щита.
@@ -501,15 +698,15 @@ export async function activateTechMiracle(actor, item) {
       if (ext.exRoll) allRolls.push(ext.exRoll);
       const dt  = DAMAGE_TYPES[sys.damageType] || sys.damageType;
       // Пробитие числом и формулой («Pen ½I.b»), с той же поправкой I.b, что у урона (Железо, Совершенная Катушка).
-      const pen = techPowerPenetration(sys, chars, actor.system.corruptionBonus ?? 0) + coilsTech.pen + malagra.pen;
+      const pen = techPowerPenetration(sys, chars, actor.system.corruptionBonus ?? 0) + coilsTech.pen + malagra.pen + docMods.pen;
       const extStr = ext.hasExtreme ? `
           <div class="roll-extreme-block">
             <b>Экстремальный урон</b> · d5: ${ext.extremeLevel}
             ${ext.critEffect ? `<div class="roll-crit-effect">${ext.critEffect}</div>` : ""}
           </div>` : "";
-      dmgSection = `
+      dmgSection += `
           <div class="roll-damage-section">
-            <div class="roll-damage-label">Урон (${dt}, Проб. ${pen}): <b>${dmgRoll.total}</b></div>
+            <div class="roll-damage-label">${hits > 1 ? `Попадание ${hit}/${hits}. ` : ""}Урон (${dt}, Проб. ${pen}): <b>${dmgRoll.total}</b></div>
             <button class="wh-apply-dmg-btn" type="button"
               data-damage="${dmgRoll.total}" data-penetration="${pen}"
               data-damage-type="${sys.damageType}" data-damage-subtype="${sys.damageSubtype || ""}"
@@ -522,12 +719,18 @@ export async function activateTechMiracle(actor, item) {
               data-warp-soak="${wp.warpSoak ? 1 : 0}"
               data-lance="${wp.lance ? 1 : 0}"
               data-sanctified="${wp.sanctified ? 1 : 0}"
+              data-corrosive="${wp.corrosiveRating ?? 0}" data-crippling="${wp.cripplingRating ?? 0}"
+              data-piercing="${wp.piercing ? 1 : 0}" data-ignore-armour="${atkSpec.ignoreArmour ? 1 : 0}"
+              data-haywire="${wp.haywire ? (wp.haywireRating ?? 0) : ""}" data-haywire-power="${wp.haywirePower ?? ""}" data-haywire-dmg2="${wp.haywireDamage2 || ""}"
               data-has-extreme="${ext.hasExtreme ? 1 : 0}">
               Применить урон: ${dmgRoll.total} → Торс
             </button>
+            ${atkSpec.teleportMaxDie ? `<div class="roll-defense-note">🌀 Цели полностью в шаблоне (даже без урона) телепортируются на до <b>${maxDieOf(dmgRoll)}</b> м (больший кубик урона) в незанятое место по выбору жреца.</div>` : ""}
           </div>${extStr}`;
     } catch(e) { ui.notifications.warn(`Не удалось бросить урон: ${sys.damage}`); console.error(e); }
   }
+
+  if (success) dmgSection += await techAttackExtrasSection(actor, item, atkSpec, { deg, chars, xRating, allRolls });
 
   // Свойства атаки: памятки + кнопки эффектов на цель — то же, что у оружия/психосил.
   let attackPropsSection = "";
@@ -551,6 +754,8 @@ export async function activateTechMiracle(actor, item) {
   // Injection, Techsorcism Purge) и усиливающих чудес (Techsorcism Ward,
   // Vox Warding) — module/apps/infoguard.mjs.
   const infoguardSection = await infoguardInteractionSection(actor, item, { success });
+  // Нумерика, Фантазм, Приказ Шива, Скрапкод: встречный тест цели — своей карточкой («Под контролем»).
+  if (success) await (await import("../../combat/actor-control-cast.mjs")).controlTechOnSuccess(actor, item, { deg, threshold: eff });
 
   // ── Императив (wdbc-yu32): раздача временного баффа целям, взятым из
   // Foundry-таргета (game.user.targets) — тот же приём, что у Bone Song/
@@ -560,22 +765,25 @@ export async function activateTechMiracle(actor, item) {
   let imperativeSection = "";
   const imperativeConfig = success ? findTechImperative(item) : null;
   if (imperativeConfig) {
-    const targets = [...(game.user.targets ?? [])].map(t => t.actor).filter(Boolean);
+    // Два токена одного актора — одна цель (носитель один на актора).
+    const targets = [...new Set([...(game.user.targets ?? [])].map(t => t.actor).filter(Boolean))];
     // Императив (Х): «воздействует на до Х согласных целей» — лишние отсекаются.
     const maxTargets = xRating > 0 ? xRating : targets.length;
     const cut = targets.length > maxTargets ? targets.splice(maxTargets) : [];
+    const noGmImperative = `<div class="roll-threshold" style="font-size:0.85em;">${rollIcon("warn","#ffb84d")}Императив: цели не ваши, а Мастера нет в игре — наложить некому.</div>`;
     const cutNote = cut.length ? `<div class="roll-threshold" style="font-size:0.85em;">Императив (${maxTargets}): лишние цели не затронуты — ${cut.map(t => esc(t.name)).join(", ")}.</div>` : "";
     if (!targets.length) {
       imperativeSection = `<div class="roll-threshold" style="font-size:0.85em;">${rollIcon("warn","#ffb84d")}Императив: цели не выбраны — наведите Foundry-таргет на согласных целей и активируйте снова.</div>`;
     } else if (imperativeConfig.evasionBonus == null) {
       // Простые Императивы (core-7 п.6): числа книжные, без диалога —
       // тесты BS/WS правилом, AP/SPD эффектом носителя (rules/imperative-effects.mjs).
-      const bonuses = { label: imperativeConfig.label, ...(imperativeConfig.testMods ? { testMods: imperativeConfig.testMods } : {}) };
-      for (const targetActor of targets) {
-        await applyImperative(targetActor, { sourceItem: item, casterActor: actor, label: imperativeConfig.label,
-          bonuses, changes: imperativeTargetChanges(targetActor, imperativeConfig) });
+      // Чужому союзнику Императив пишет ГМ (combat/imperative-write.mjs, gm-relay).
+      if (!canWriteImperative(targets)) {
+        imperativeSection = noGmImperative;
+      } else {
+        for (const targetActor of targets) await imposeImperative(targetActor, { item, caster: actor });
+        imperativeSection = `<div class="roll-threshold">${rollIcon("bolt","#ffd24d")}${esc(imperativeConfig.label)} → ${targets.map(t => esc(t.name)).join(", ")}. До конца следующего Хода или до замены.</div>${cutNote}`;
       }
-      imperativeSection = `<div class="roll-threshold">${rollIcon("bolt","#ffd24d")}${esc(imperativeConfig.label)} → ${targets.map(t => esc(t.name)).join(", ")}. До конца следующего Хода или до замены.</div>${cutNote}`;
     } else {
       const raw = await foundry.applications.api.DialogV2.wait({
         window: { title: imperativeConfig.label },
@@ -591,26 +799,26 @@ export async function activateTechMiracle(actor, item) {
       if (raw === null || raw === undefined) {
         imperativeSection = `<div class="roll-threshold" style="font-size:0.85em;">Императив: наложение отменено.</div>`;
       } else {
-        const chosen = Number(raw) || 0;
-        const bonuses = {
-          evasionBonus: chosen,
-          // wdbc-hdxj: recoil-специфичный знак («кроме Отскока в укрытие»,
-          // Evasion −20/Fortress +20) — фиксирован книгой, НЕ следует за
-          // отредактированным chosen выше; читается декларацией «планирую
-          // Отскочить в укрытие?» в диалоге Уклонения (imperative-bonuses.mjs
-          // ::evasionImperativeBonus, planningRecoil).
-          evasionRecoilBonus: imperativeConfig.evasionRecoilBonus,
-          coverApDelta: imperativeConfig.coverApDelta,
-          coverApFloorRatio: imperativeConfig.coverApFloorRatio,
-          coverApCeilRatio: imperativeConfig.coverApCeilRatio
-        };
-        for (const targetActor of targets) {
-          await applyImperative(targetActor, { sourceItem: item, casterActor: actor, label: imperativeConfig.label, bonuses });
-        }
-        imperativeSection = `<div class="roll-threshold">${rollIcon("bolt","#ffd24d")}${esc(imperativeConfig.label)}: ${chosen >= 0 ? "+" : ""}${chosen} на Избегания → ${targets.map(t => esc(t.name)).join(", ")}. До конца следующего Хода или до замены.</div>
+        // Бонус — целое в пределах ±100 (столько же пропускает ГМ по сокету).
+        const chosen = Math.max(-100, Math.min(100, Math.trunc(Number(raw) || 0)));
+        // Знак «кроме Отскока в укрытие» (wdbc-hdxj) фиксирован книгой и не следует
+        // за chosen — бонусы собирает combat/imperative-write.mjs::imperativeBonuses.
+        if (!canWriteImperative(targets)) imperativeSection = noGmImperative;
+        else {
+          for (const targetActor of targets) await imposeImperative(targetActor, { item, caster: actor, evasionBonus: chosen });
+          imperativeSection = `<div class="roll-threshold">${rollIcon("bolt","#ffd24d")}${esc(imperativeConfig.label)}: ${chosen >= 0 ? "+" : ""}${chosen} на Избегания → ${targets.map(t => esc(t.name)).join(", ")}. До конца следующего Хода или до замены.</div>
           <div class="roll-threshold" style="font-size:0.85em;opacity:.8;">${esc(imperativeConfig.evasionRecoilNote)}</div>${cutNote}`;
+        }
       }
     }
+  }
+
+  // Разовые эффекты (пачка Ж): лечение Санктуса/Компенсации/Псалма, ⚙ Эликсира — combat/tech-miracle-fx.mjs.
+  if (success) {
+    const fxTargets = [...(game.user?.targets ?? [])].map(t => t.actor).filter(Boolean);
+    const fxLines = await applyTechMiracleFx(actor, item, { deg, ib: Number(chars?.int?.bonus) || 0, targets: fxTargets })
+      .catch(e => { console.error(e); return [`Эффект «${esc(item.name)}» не применился — см. консоль.`]; });
+    imperativeSection += fxLines.map(l => `<div class="roll-threshold">${l}</div>`).join("");
   }
 
   // Вольтагейст Капелла (core-7 п.6): союзникам-целям — купол до начала следующего Хода техножреца.
@@ -622,14 +830,86 @@ export async function activateTechMiracle(actor, item) {
       : `<div class="roll-threshold" style="font-size:0.85em;">${rollIcon("warn","#ffb84d")}Капелла: союзник не выбран — наведите Foundry-таргет на союзника.</div>`;
   }
 
+  // Ноосферное Сканирование чужими (справка Аудита, часть 2): Инфо Шёпот ждёт
+  // следующего чуда; у остальных — кнопка «📡 Засечь» с Шёпотом, Призраком,
+  // открытым каналом Вокс Печати и потраченной ⚡ (её возвращает Инфо Парирование).
+  let nooscanSection = "";
+  if (isInfoWhisper(item)) {
+    if (success) {
+      const wx = Math.max(1, Number(item.system?.xValue) || 1);
+      await actor.setFlag("warhammer-dbc", INFO_WHISPER_FLAG, wx);
+      nooscanSection = `<div class="roll-threshold">🤫 Следующее Техночудо засечь труднее: нужно на <b>${wx}</b> Успех(а) больше.</div>`;
+    }
+  } else {
+    const whisper = Number(actor.getFlag?.("warhammer-dbc", INFO_WHISPER_FLAG)) || 0;
+    if (whisper) await actor.unsetFlag("warhammer-dbc", INFO_WHISPER_FLAG);
+    if (success && !fieldFail) {
+      const open = isOpenChannelMiracle(item);
+      const ghost = open ? { ghost: 0, roll: null, line: "" } : await rollDigitalGhostForMiracle(actor);
+      if (ghost.roll) allRolls.push(ghost.roll);
+      nooscanSection = (ghost.line ? `<div class="roll-threshold" style="font-size:0.85em;">${ghost.line}</div>` : "")
+        + nooscanCardSection({
+          activatorUuid: actor.uuid, itemId: (sys.process || techDur) ? item.id : "", itemName: item.name, discipline: sys.discipline,
+          whisper, ghost: ghost.ghost, open, energySpent: Math.max(0, enCost - enShort.fatigue), fatigueSpent: enShort.fatigue,
+          activationId: foundry.utils.randomID()
+        });
+    }
+  }
+
+  // Хор Непросвещённых (стр. 384): «в начале следующего Хода техножреца, после
+  // оплаты Процессов, за каждые полные 2 цели … восстанавливает 1 ⚙» — цели из
+  // Foundry-таргета (до рейтинга Императива), ⚙ отдаёт cognitionRest.
+  if (success && isChoirOfUnenlightened(item)) {
+    const allies = [...new Set([...(game.user?.targets ?? [])].map(t => t.actor).filter(a => a && a !== actor))];
+    const n = xRating > 0 ? Math.min(allies.length, xRating) : allies.length;
+    await actor.setFlag("warhammer-dbc", CHOIR_FLAG, n);
+    imperativeSection += `<div class="roll-threshold">🎶 Хор Непросвещённых: целей <b>${n}</b> — в начале следующего Хода +<b>${Math.floor(n / 2)}</b> ⚙ после оплаты Процессов.</div>`;
+  }
+
+  // Логис-Данные: траты и итог (rules/logis-data.mjs). Ясность теряет 1 ЛД при любой
+  // попытке («может потерять 1 ЛД … и попытаться»), Логарифм — выбранные при Успехе.
+  let logisSection = "";
+  if (logis) {
+    const who = esc(logis.name || "цель");
+    const lines = [];
+    const spendNow = logis.spec.key === "clarity" ? 1 : (success && logis.spec.key === "logarithm" ? logis.spend : 0);
+    if (spendNow) {
+      const nextMap = logisSpendPlan(logis.map, logis.target.uuid, spendNow);
+      if (nextMap) await actor.setFlag("warhammer-dbc", LOGIS_FLAG, nextMap);
+      lines.push(`−${spendNow} ЛД на ${who} (осталось ${logis.n - spendNow}).`);
+    }
+    const NSF = "warhammer-dbc";
+    // Провал Рутины тоже метится (bonus 0): «одна попытка на тест».
+    if (logis.spec.key === "routine" && logis.target) await actor.setFlag(NSF, LOGIS_ROUTINE_FLAG,
+      { targetUuid: logis.target.uuid, bonus: success ? logis.spec.bonusPer * logis.n : 0 });
+    if (success) {
+      if (logis.spec.key === "routine") lines.push(`Бонус <b>+${logis.spec.bonusPer * logis.n}</b> (+10×${logis.n} ЛД) к следующему тесту, связанному с ${who}, — встанет в Порог сам.`);
+      if (logis.spec.key === "clarity") lines.push(logisTargetUuid ? "Тест перебрасывается." : `Можно перебросить тест, связанный с ${who} (правый клик по его карточке).`);
+      if (logis.spec.key === "clairvoyance") lines.push(`Считается Уклонением или Парированием против атаки ${who}: ${deg} ${_degWord(deg)} — урон по этому попаданию не бросать, если Избегание удалось.`);
+      if (logis.spec.key === "logarithm") {
+        await actor.setFlag(NSF, LOGIS_LOGARITHM_FLAG, { targetUuid: logis.target.uuid, spend: logis.spend });
+        lines.push(`Следующий тест против ${who}: автоматически Успех с <b>${3 * logis.spend}</b> Успехами; у цели <b>−${5 * logis.spend}</b> к Избеганиям и встречным против этого действия.`);
+      }
+      if (logis.spec.key === "prophecy") {
+        await actor.setFlag(NSF, LOGIS_PROPHECY_FLAG, { targetUuid: logis.target.uuid, name: logis.name });
+        await actor.setFlag(NSF, LOGIS_REACTION_FLAG, { targetUuid: logis.target.uuid, value: 1 });
+        lines.push(`Фокус на ${who}: доп. Реакция только против её действий; <b>+${5 * logis.n}</b> к встречным и Избеганиям против её физических действий, у неё такой же штраф против ваших; раз в Раунд — переброс теста против неё или заставить её перебросить (правый клик по карточке теста).`);
+      }
+    }
+    logisSection = lines.map(l => `<div class="roll-threshold">🧮 ${l}</div>`).join("");
+  }
+
   const techDice = (await Promise.all(allRolls.map(r => r.render()))).join("");
   await postTestCard(actor, {
     icon: rollIcon("gear", "#8fd0ff"), title: `Техночудо: ${esc(item.name)}`,
-    threshold: rollStatLine({
-      label: skillLabel, base,
-      parts: [...(testMod !== 0 ? [`${testMod >= 0 ? "+" : ""}${testMod}`] : []), ...ruleMods.parts],
-      threshold: eff, rv
-    }),
+    threshold: autoTest
+      ? `<div class="roll-threshold">Тест: <b>Автоматически</b> — без броска</div>`
+      : rollStatLine({
+        label: skillLabel, base,
+        parts: [...(testMod !== 0 ? [`${testMod >= 0 ? "+" : ""}${testMod}`] : []), ...ruleMods.parts,
+          ...(logis?.mod ? [`ЛД ${logis.n}×${logis.spec.per} +${logis.mod}`] : [])],
+        threshold: eff, rv
+      }),
     lines: [
       ironLine ? `<div class="roll-threshold" style="font-size:0.85em;">${ironLine}</div>` : "",
       compLine,
@@ -640,6 +920,8 @@ export async function activateTechMiracle(actor, item) {
       noosphereLord ? `<div class="roll-threshold" style="font-size:0.85em;">☠️ Порченная Ноосфера (${esc(noosphereLord.name)}): цена активации ×2.</div>` : "",
       costLine ? `<div class="roll-threshold">${costLine}</div>` : "",
       processLine ? `<div class="roll-threshold" style="font-size:0.85em;">${processLine}</div>` : "",
+      timedLine ? `<div class="roll-threshold" style="font-size:0.85em;">${timedLine}</div>` : "",
+      ...(docMods?.lines ?? []).map(l => `<div class="roll-threshold" style="font-size:0.85em;">${esc(l)}</div>`),
       sys.range ? `<div class="roll-threshold" style="font-size:0.85em;">Дальность: <b>${sys.range}</b></div>` : ""
     ],
     outcome: fieldFail
@@ -648,13 +930,82 @@ export async function activateTechMiracle(actor, item) {
       ? `<span class="roll-success">Активировано — ${deg} ${_degWord(deg)}</span>`
       : `<span class="roll-failure">Сбой — ${deg} ${_degWord(deg)}</span>`,
     sections: [
-      dmgSection, psalmSection, attackPropsSection, infoguardSection, imperativeSection,
+      dmgSection, psalmSection, attackPropsSection, infoguardSection, imperativeSection, nooscanSection, logisSection,
       sys.effect ? `<div class="roll-threshold">${sys.effect}</div>` : "",
       `<details class="roll-dice-details"><summary>${rollIcon("chart","#8fd0ff")}Показать кубы</summary>${techDice}</details>`
     ]
-  }, { rolls: allRolls });
+  }, { rolls: allRolls, flags: { "warhammer-dbc": { [logis ? LOGIS_CARD_SKIP : LOGIS_KEEP_LOGARITHM]: true } } });
   // Automated Animations (если установлен и включён) — module/integrations/autoanimations.mjs.
   triggerAttackAnimation({ actor, item, hit: success });
+  return { success, deg };
+}
+
+/**
+ * Добавки атаки Техночуда (пачка Ж, rules/tech-attack-extras.mjs): строка
+ * Уклонения по Успехам, второй профиль (ударная волна Сокрушения), молнии
+ * Осквернения (Мёртвая Зона + разряд батарей), корона Электроманта.
+ * Броски кладёт в allRolls; возвращает HTML секций карточки.
+ */
+async function techAttackExtrasSection(actor, item, spec, { deg, chars, xRating, allRolls }) {
+  const out = [];
+  const corB = actor.system.corruptionBonus ?? 0;
+  const ib = Number(chars?.int?.bonus) || 0;
+  const evade = evadeMinDegLine(spec, deg);
+  if (evade && !spec.corona) out.push(`<div class="roll-threshold">🛡 ${evade}</div>`);
+  const sec = spec.secondary;
+  if (sec?.damage) try {
+    const props2 = resolveWeaponPropsList(techPropRatings(sec.weaponProps ?? [], { actor, chars, x: xRating }));
+    const wp2 = aggregateAuto(props2);
+    const f2 = applyDamageDiceMods(resolveCharFormula(String(sec.damage), chars, corB), wp2);
+    const r2 = await new Roll(f2).evaluate();
+    allRolls.push(r2);
+    const pen2 = (Number(sec.penetration) || 0) + techPenFormulaValue(sec.penetrationFormula, chars, corB);
+    const dt2 = sec.damageType || "blast";
+    out.push(`
+          <div class="roll-damage-section">
+            <div class="roll-damage-label">${esc(sec.label || "Второй профиль")} (${DAMAGE_TYPES[dt2] || dt2}, Проб. ${pen2}): <b>${r2.total}</b></div>
+            <button class="wh-apply-dmg-btn" type="button"
+              data-damage="${r2.total}" data-penetration="${pen2}"
+              data-damage-type="${dt2}" data-damage-subtype="${sec.damageSubtype || ""}"
+              data-hit-location="Торс"
+              data-weapon-name="${esc(item.name)}: ${esc(sec.label || "второй профиль")}" data-attacker="${esc(actor.name)}" data-attacker-uuid="${actor.uuid}"
+              data-felling="${wp2.fellingRating ?? 0}" data-primitive="${wp2.primitive ? 1 : 0}">
+              Применить урон: ${r2.total} → Торс
+            </button>
+            ${sec.note ? `<div class="roll-defense-note">${esc(sec.note)}</div>` : ""}
+          </div>${buildPropertyChatBlock(props2) || ""}${buildTargetEffectButtons(props2, { hit: true }) || ""}`);
+  } catch (e) { console.error(e); ui.notifications.warn(`«${item.name}»: не удалось бросить второй профиль.`); }
+  const bolts = techBoltCount(spec, deg);
+  if (bolts > 0) {
+    const b = spec.bolts;
+    const lines = [];
+    for (let i = 1; i <= bolts; i++) {
+      let dur = "";
+      if (b.haywireRounds) try {
+        const r = await new Roll(String(b.haywireRounds)).evaluate();
+        allRolls.push(r);
+        dur = ` на <b>${Math.max(0, r.total)}</b> Раунд(ов)`;
+      } catch (e) { console.error(e); }
+      lines.push(`Молния ${i}: Мёртвая Зона${dur}`);
+    }
+    out.push(`
+          <div class="roll-apply-dmg-section">
+            <div class="roll-threshold">⚡ Молний: <b>${bolts}</b> (по одной за нечётный Успех; от каждой можно Избегать как от стрелкового попадания). Урона нет.</div>
+            ${lines.map(l => `<div class="roll-threshold" style="font-size:0.85em;">${l}</div>`).join("")}
+            ${b.haywirePower ? `<button class="wh-apply-haywire-btn" type="button" data-rating="0" data-power="${Number(b.haywirePower) || 0}" data-weapon-name="${esc(item.name)}">📡 Мёртвая Зона — по отмеченным целям</button>` : ""}
+            ${b.batteryDrain ? `<button class="wh-tech-battery-drain-btn" type="button" data-actor-uuid="${actor.uuid}" data-item-name="${esc(item.name)}">🔋 Разряжена батарея цели: +1 ⚡ жрецу</button>
+            <div class="roll-defense-note">Каждая батарея или источник питания цели — по разу на попадание, не больше 1 ⚡ с каждого.</div>` : ""}
+          </div>`);
+  }
+  if (spec.corona) {
+    const max = coronaTargetMax(spec, ib);
+    const targets = [...new Set([...(game.user?.targets ?? [])].map(t => t.actor).filter(Boolean))].slice(0, max);
+    const formula = resolveCharFormula(String(item.system.damage || "1d10"), chars, corB);
+    const pen = techPowerPenetration(item.system, chars, corB);
+    const line = await layElectroCorona(actor, item, { targets, deg, formula, pen, combat: combatOfCaster(actor) });
+    out.push(`<div class="roll-threshold">${line}</div>`);
+  }
+  return out.join("");
 }
 
 // ── Генерация Когниции/Энергии от имплантов Кибернетики Механикум ──────────
@@ -944,12 +1295,16 @@ export async function motiveEucharist(actor) {
  * своего типа источника).
  */
 export async function rollTechScan(actor, rollSkill) {
-  const def = SKILLS_DEF.techUse;
   const sk  = actor.system.skills?.techUse;
+  // Книга (стр. 368): «Раз в Раунд… тест Tech-Use(P)+0», только подключённым к Ноосфере.
+  const combat = isEncounterActive() ? game.combat : null;
+  const blocked = nooscanBlockReason(actor, combat);
+  if (blocked) return ui.notifications.warn(`Ноосферное Сканирование: ${blocked}`);
   // noosphere — «тесты работы с Ноосферой» (Ноосферное Подключение даёт по
   // Качеству −10/+5/+10 записью Конструктора с этой областью).
-  const scan = () => rollSkill("📡 Ноосферное Сканирование (Tech-Use)", sk?.total ?? -20, def?.char ?? "int", { skill: "techUse", noosphere: true });
+  const scan = () => rollSkill("📡 Ноосферное Сканирование (Tech-Use(P))", sk ? nooscanSkillTotal(actor) : -20, NOOSCAN_CHAR, { skill: "techUse", noosphere: true, nooscan: true });
   let r = await scan();
+  if (combat && r) await actor.setFlag("warhammer-dbc", NOOSCAN_ROUND_FLAG, nooscanRoundKey(combat));
 
   // Проблеск Всеведенья (Sahara 3-2501): «потратить 1 ⚙, чтобы перебросить тест
   // Ноосферного Сканирования». Предлагаем после провала — по успеху переброс
@@ -969,8 +1324,10 @@ export async function rollTechScan(actor, rollSkill) {
     }
   }
 
+  // Кольцо-волна Сканирования (apps/sight-overlay.mjs, VFX — если стоит Sequencer).
+  try { (await import("../../apps/sight-overlay.mjs")).playScanPulse(actor); } catch (e) { console.warn("warhammer-dbc | VFX Сканирования:", e); }
   if (r?.success) {
-    await markUnseenDetectedUntilNextTurn(actor);
+    await markUnseenDetectedUntilNextTurn(actor, r.deg, { nooscan: true });
     // Декомпиляция: «засекая неизвестное Техночудо, потратить 1 ⚙, чтобы распознать
     // его, как если бы знал сам». Какое чудо засечено — решает ГМ, поэтому спрашиваем
     // при каждом успешном Сканировании и пишем в чат, что расшифровано.
@@ -1085,7 +1442,15 @@ export async function cognitionRest(actor, { auto = false } = {}) {
   const fatigueRes = enPay.fatigue > 0
     ? fatigueChangeFields(actor, (Number(actor.system.fatigue?.value) || 0) + enPay.fatigue) : null;
   if (fatigueRes) Object.assign(upd, fatigueRes.fields);
-  if (!auto || settle.after !== (cog.value || 0) || Object.keys(upd).length > 1) await actor.update(upd);
+  // Хор Непросвещённых: +1 ⚙ за каждые 2 цели — после оплаты Процессов.
+  const choirN = alreadyPaid ? 0 : Number(actor.getFlag?.("warhammer-dbc", CHOIR_FLAG)) || 0;
+  const choirGain = choirN ? Math.min(Math.floor(choirN / 2), Math.max(0, (Number(cog.max) || 0) - settle.after)) : 0;
+  if (choirGain) upd["system.cognition.value"] = settle.after + choirGain;
+  if (!auto || settle.after !== (cog.value || 0) || Object.keys(upd).length > 1 || choirGain) await actor.update(upd);
+  if (choirN) {
+    await actor.unsetFlag("warhammer-dbc", CHOIR_FLAG);
+    await techNote(actor, "Хор Непросвещённых", `${techIcon("cognition")} +<b>${choirGain}</b> (целей ${choirN}).`);
+  }
   if (fatigueRes) await announceFatigueChange(actor, fatigueRes);
   if (noosphereLord && !alreadyPaid) await corruptedNoosphereDrain(actor, noosphereLord, nv, settle.after);
   // Метка «↻ уже был в этом Ходу» — и без Процессов: иначе «↻» восстанавливал бы Когницию сколько угодно раз за Ход.
@@ -1101,7 +1466,9 @@ export async function cognitionRest(actor, { auto = false } = {}) {
     const tail = alreadyPaid
       ? `Цена в этом Ходу уже списана ранее — Когниция сейчас ${settle.after}.`
       : `Списано: ${techIcon("cognition")} <b>${settle.pay}</b> (было ${nv}, стало ${settle.after}).`
-        + (settle.shortfall > 0 ? ` Не хватило <b>${settle.shortfall}</b> ⚙ — отключите лишние Процессы: ${sustainedTechPowers(actor).map(p => `«${esc(p.name)}»`).join(", ")}.` : "");
+        + (settle.shortfall > 0 ? ` Не хватило <b>${settle.shortfall}</b> ⚙ — отключите лишние Процессы кнопками ниже.` : "");
+    // Нехватка ⚙ или ⚡ — кнопки «Отключить Процесс» (обработчик — module/hooks.mjs).
+    const offBtns = (!alreadyPaid && (settle.shortfall > 0 || enPay.fatigue > 0)) ? processOffButtons(actor, sustainedTechPowers(actor), settle.shortfall) : "";
     const enTail = (!alreadyPaid && enNeed > 0)
       ? ` ${techIcon("energy")} Процессы в Энергии: <b>${enNeed}</b>` + (enPay.fatigue ? ` — Катушка пуста, недостача <b>${enPay.fatigue}</b> взята Усталостью (или отключите Процессы).` : `, Катушка ${enPay.energyAfter}.`)
       : "";
@@ -1109,11 +1476,11 @@ export async function cognitionRest(actor, { auto = false } = {}) {
       const dice = (await Promise.all(enRolls.map(r => r.render()))).join("");
       await ChatMessage.create(ChatMessage.applyRollMode({
         speaker: ChatMessage.getSpeaker({ actor }), rolls: enRolls,
-        content: `<div class="wh-roll-result"><div class="roll-header">${rollIcon("chart", "#8fd0ff")}Начало Хода: Процессы</div><div class="roll-threshold">${parts.join(", ")}${pc.base !== pc.total ? ` (без Талантов ${pc.base})` : ""}. ${tail}${enTail}</div>${enLines.join("")}<details class="roll-dice-details"><summary>Показать кубы</summary>${dice}</details></div>`
+        content: `<div class="wh-roll-result"><div class="roll-header">${rollIcon("chart", "#8fd0ff")}Начало Хода: Процессы</div><div class="roll-threshold">${parts.join(", ")}${pc.base !== pc.total ? ` (без Талантов ${pc.base})` : ""}. ${tail}${enTail}</div>${offBtns}${enLines.join("")}<details class="roll-dice-details"><summary>Показать кубы</summary>${dice}</details></div>`
       }, game.settings.get("core", "rollMode")));
     } else {
       await techNote(actor, "Начало Хода: Процессы",
-        `${parts.join(", ")}${pc.base !== pc.total ? ` (без Талантов ${pc.base})` : ""}. ${tail}${enTail}`);
+        `${parts.join(", ")}${pc.base !== pc.total ? ` (без Талантов ${pc.base})` : ""}. ${tail}${enTail}`, offBtns);
     }
   }
 }
@@ -1137,6 +1504,12 @@ export function activateTechListeners(html, actor, { rollSkill } = {}) {
       }
     }
     await item.update({ "system.sustained": ev.currentTarget.checked }); await syncItemEffectsDisabled(item);
+  });
+  // Строка ЛД на вкладке ТЕХ: «🎯 Фокус» — та же Логис-фокусировка, что кнопка начала Хода (combat/logis-data.mjs).
+  html.find(".tech-logis-focus-btn").click(async ev => {
+    ev.preventDefault();
+    const { logisFocus } = await import("../../combat/logis-data.mjs");
+    await logisFocus(actor);
   });
   html.find(".tech-activate-btn").click(ev => {
     const item = actor.items.get(ev.currentTarget.dataset.itemId);
@@ -1162,6 +1535,9 @@ export function activateTechListeners(html, actor, { rollSkill } = {}) {
   html.find(".tech-scan-btn").click(() => {
     if (rollSkill) rollTechScan(actor, rollSkill);
   });
+  // Маска «👁 Инфозрение» (apps/sight-overlay.mjs): кнопка горит, пока маска включена.
+  html[0]?.querySelectorAll?.('.sight-toggle-btn[data-sight="info"]').forEach(b => b.classList?.toggle("active", isSightMaskOn("info")));
+  html.find('.sight-toggle-btn[data-sight="info"]').click(ev => { ev.preventDefault(); toggleSightMask("info", actor); });
   // Импланты Механикум: Катушка Потенции снимает Усталость 2⚡ за 1,
   // Электу-Индукторы заряжают её тестом Tech-Use (rules/potentia-coil.mjs).
   html.find(".coil-fatigue-btn").click(ev => { ev.preventDefault(); coilRelieveFatigue(actor); });

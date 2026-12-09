@@ -194,3 +194,11 @@
 @media (prefers-reduced-motion: reduce) {
   .wh-env-w-led, .wh-env-w-row.danger { animation: none !important; }
 }
+
+/* Холод и «мало кислорода» (core-11): поля ГМа и кнопка 🎲 */
+.wh-env-gm-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.wh-env-gm-row input[type=number] { width: 56px; }
+.wh-env-gm-row select { max-width: 150px; }
+.wh-env-roll-btn { width: auto; padding: 1px 8px; cursor: pointer; }
+.wh-env-oxygen { margin-top: 6px; }
+.wh-env-gm-row input[type=number], .wh-env-gm-row select { background: #0a1c12; color: #d8ffe8; border: 1px solid #2f6f4a; border-radius: 4px; padding: 2px 6px; font-family: inherit; }

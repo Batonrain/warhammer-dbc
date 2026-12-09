@@ -48,6 +48,11 @@ export const CAPABILITIES = {
     source: "Мутация: Burning Body / Shield of Purity (Общие мутации)",
     reader: "module/combat/weapon-properties.mjs hasWeaponPropertyImmunity() — hooks.mjs _applyWeaponPropEffect (кнопка condition:\"burning\")"
   },
+  "damageResistance.subtype.flame": {
+    label: "Сопротивление к E(Fl) урону: урон этого подвида после Поглощения вдвое (окр.▲)",
+    source: "Мутация: Blood Replacement / Замена Крови, субмутация 8 «Магма» — 597-r6",
+    reader: "module/combat/damage.mjs applyDamageToActor (damageResistance.subtype.*)"
+  },
   "damageResistance.subtype.electrical": {
     label: "Сопротивление к E(El) урону: урон этого подвида после Поглощения вдвое (окр.▲) — книги числом «сопротивление» не задают, принято как у Магмы Замены Крови (Электродуга, wdbc-3hgd0)",
     source: "Имплант: Electric Arc / Электродуга (Друкхари)",
@@ -306,6 +311,17 @@ export const CAPABILITIES = {
     reader: "module/combat/dread-wail.mjs — applyDreadWailWave(), фильтр целей в радиусе"
   },
   // ── Иммунитет к физическим мутациям (wdbc-gzuf) ──────────────────────────
+  "mutation.darkSoulFear": {
+    label: "Тёмная Душа: рейтинг Страха 1 или +1 к имеющемуся, до максимума 4 (после всех источников Страха; Страх выше 4 не снижает)",
+    source: "Мутация «Тёмная Душа» (Core, таблица мутаций 28–29)",
+    reader: "module/documents/actor.mjs::prepareData → module/rules/fear-bonus.mjs::fearWithBonus (core-10 п.9)"
+  },
+  // ── Чудеса Веры (стр. 439, «Император Хранит»; пачка 10 сверки core) ────
+  "faith.miracles": {
+    label: "Способен манифестировать Чудеса Веры: иммунен к мутациям; на Порче 100 — тест W+0",
+    source: "Выдаётся Конструктором (grantFlag); контент Чудес Веры — книга Сестёр Битвы",
+    reader: "module/combat/corruption-thresholds.mjs onCorruptionUpdate()/postCor100Card()"
+  },
   "mutation.physicalImmune": {
     label: "Не получает физических мутаций (таблица «Общие мутации» недоступна; Дары Богов — доступны)",
     source: "Раса: Серый Человек (Oteshii)",
@@ -333,6 +349,26 @@ export const CAPABILITIES = {
     label: "Не получает Порчу: любой прирост Cor отменяется (снижение проходит)",
     source: "Черта Rubricae / Рубрикант",
     reader: "module/rules/rubricae.mjs::corruptionWithImmunity (preUpdateActor в warhammer-dbc.mjs)"
+  },
+  "zombie.halfChars": {
+    label: "Все Характеристики вдвое (окр. ▲)",
+    source: "Черты Plague Zombie / Чумной Зомби, Fidae Zombie / Зомби Штамма Фидаэ (Основная книга, «Болезни» стр. 471)",
+    reader: "module/rules/plague-zombie.mjs::zombieHalfChars → module/rules/character.mjs"
+  },
+  "zombie.noSkills": {
+    label: "Теряет все Навыки (как неизученные)",
+    source: "Черты Plague Zombie / Чумной Зомби, Fidae Zombie / Зомби Штамма Фидаэ",
+    reader: "module/rules/plague-zombie.mjs::zombieNoSkills → module/rules/character.mjs"
+  },
+  "zombie.weaponTalentsOnly": {
+    label: "Таланты гаснут, кроме оружейных тренировок",
+    source: "Черта Plague Zombie / Чумной Зомби",
+    reader: "module/rules/plague-zombie.mjs::zombieTalentSuppressed → module/apps/effects.mjs::isItemActive"
+  },
+  "zombie.noTalents": {
+    label: "Все Таланты гаснут",
+    source: "Черта Fidae Zombie / Зомби Штамма Фидаэ",
+    reader: "module/rules/plague-zombie.mjs::zombieTalentSuppressed → module/apps/effects.mjs::isItemActive"
   },
   "movement.noRun": {
     label: "Не может совершать Бег",
@@ -548,7 +584,7 @@ export const CAPABILITIES = {
     // правила «Ментальное действие блокируется в Ярости/опьянении», которое
     // эта возможность должна была бы снимать — grep по frenzy.mjs/
     // attack-dialog.mjs пуст. Появится базовое правило — тогда и читатель.
-    reader: ""
+    reader: "ЗАКРЫТО БЕЗ РАБОТЫ (справка Аудита 04.12.2026, сверка кода 31.08): правила «ментальное действие блокируется» в системе нет — снимать нечего."
   },
 
   // ── Подмена характеристики ────────────────────────────────────────────────
@@ -804,6 +840,11 @@ export const CAPABILITIES = {
     source: "Мутация: Tentacle, субмутация 4-5 «С Присосками» (Общие мутации); субмутация 7 «Опутанная Корнями» (Extra Arm); gift.khorne.livingWeapon, пока активирован — все три подключены (wdbc-egll)",
     reader: "module/constants/combat.mjs MELEE_CONTESTS.disarm (targetImmunityFlag) — module/combat/techniques.mjs::_showContestDialog"
   },
+  "combat.someWeaponsUndisarmable": {
+    label: "Часть оружия в руках цели выбить нельзя (Закалённое в Крови) — окно Обезоружить предупреждает «только другое оружие», бросок проходит",
+    source: "Tempered in Blood / Закалённое в Крови (Берсерк Кхорна, core стр. 117)",
+    reader: "module/rules/khorne-berserker.mjs::temperedRules — module/constants/combat.mjs MELEE_CONTESTS.disarm (targetPartialImmunityFlag) — module/combat/techniques.mjs::_showContestDialog"
+  },
   "reroll.pathTest.sceneOnce": {
     label: "Раз за сцену/битву переброс теста своего Пути; повторный провал считается успехом с 1 успехом",
     source: "Understanding the Path / Понимание Пути",
@@ -893,35 +934,35 @@ export const CAPABILITIES = {
   //    ещё не реализован, читатель появится вместе с ним.
   "immunity.tyranid.fearPsychicWarpTempDiseasePoison": {
     label: "Иммунитет к Подавлению, психосилам/Варп-эффектам на разум, холоду, жаре, болезням и ядам",
-    source: "Tyranid / Тиранид", reader: ""
+    source: "Tyranid / Тиранид", reader: "НЕТ КОНТЕНТА (справка Аудита 04.12.2026): в паках нет ни Черты, ни существ с ней — вернуться, когда появятся."
   },
   "aura.synapticFearless.ignoreInstinct": {
     label: "Тираниды в радиусе получают Fearless и игнорируют Инстинктивное Поведение",
-    source: "Synaptic Creature / Синаптическое Существо", reader: ""
+    source: "Synaptic Creature / Синаптическое Существо", reader: "НЕТ КОНТЕНТА (справка Аудита 04.12.2026): в паках нет ни Черты, ни существ с ней — вернуться, когда появятся."
   },
   "aura.psychicPenalty.shadowInWarp": {
     label: "Псайкеры (не тираниды) в радиусе получают штраф на психотесты",
-    source: "Shadow In The Warp / Тень В Варпе", reader: ""
+    source: "Shadow In The Warp / Тень В Варпе", reader: "НЕТ КОНТЕНТА (справка Аудита 04.12.2026): в паках нет ни Черты, ни существ с ней — вернуться, когда появятся."
   },
   "behavior.instinctive.noSynapse": {
     label: "Вне синаптической связи следует одному из инстинктов профиля: Прятаться/Кормёжка/Преследование",
-    source: "Instinctive Behaviour / Инстинктивное Поведение", reader: ""
+    source: "Instinctive Behaviour / Инстинктивное Поведение", reader: "НЕТ КОНТЕНТА (справка Аудита 04.12.2026): в паках нет ни Черты, ни существ с ней — вернуться, когда появятся."
   },
   "resurrection.necron.reanimationProtocols": {
     label: "После смерти может пройти тест Regeneration(10) на восстание; при провале — шанс Phase Evacuation",
-    source: "Reanimation Protocols / Реанимационные Протоколы", reader: ""
+    source: "Reanimation Protocols / Реанимационные Протоколы", reader: "НЕТ КОНТЕНТА (справка Аудита 04.12.2026): в паках нет ни Черты, ни существ с ней — вернуться, когда появятся."
   },
   "resurrection.necron.phaseEvacuation": {
     label: "Не восставший через Reanimation Protocols с 99% шансом телепортируется в гробницу, иначе аннигилируется",
-    source: "Phase Evacuation / Фазовая Эвакуация", reader: ""
+    source: "Phase Evacuation / Фазовая Эвакуация", reader: "НЕТ КОНТЕНТА (справка Аудита 04.12.2026): в паках нет ни Черты, ни существ с ней — вернуться, когда появятся."
   },
   "fury.necron.destroyerCult.bsInsteadOfPenalty": {
     label: "Вход в Ярость — свободное действие; Ярость даёт +10 BS вместо −20",
-    source: "Destroyer Cult / Культ Уничтожения", reader: ""
+    source: "Destroyer Cult / Культ Уничтожения", reader: "НЕТ КОНТЕНТА (справка Аудита 04.12.2026): в паках нет ни Черты, ни существ с ней — вернуться, когда появятся."
   },
   "aura.heroicPresence.vehicleMorale": {
-    label: "Даёт войскам Храбрость/Сплочение/Прикрытие на 3 успеха; влияет на расчёт командования и Героический Конец",
-    source: "Heroic Presence / Героическое Присутствие", reader: ""
+    label: "Даёт войскам Храбрость/Сплочение/Прикрытие на 3 успеха; влияет на расчёт командования и Героический Конец. Сделано (585-venerable): Храбрость и Прикрытие — аурой; Сплочение, риск героя и Героический Конец — за столом",
+    source: "Heroic Presence / Героическое Присутствие", reader: "ЧАСТИЧНО: аура kind:\"aura\" Трейта машины (regions/auras.mjs) → служебная Черта «Воодушевление Героя» (traits, HeroicPresAura01): переброс Морали и +9 к Избеганию"
   },
 
   // ── Элитные Архетипы, заведённые в Фазе 1 — Сигиллиты (руны) и Шаман
@@ -1105,7 +1146,7 @@ export const CAPABILITIES = {
   },
   "ritual.beastmanShaman.summonHerdSpirits.grantsRitual": {
     label: "Открывает доступ к Ритуалу «Summon Herd Spirits / Призыв Духов Стада» (warhammer-dbc.rituals)",
-    source: "Summon Herd Spirits / Призыв Духов Стада", reader: ""
+    source: "Summon Herd Spirits / Призыв Духов Стада", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026): Талант даёт ритуал из пака rituals (Summon Herd Spirits) → module/apps/herd-spirits-summon.mjs, module/apps/ritual-cast.mjs"
   },
   "trigger.beastmanShaman.ritualBloodletting.onKillBuff": {
     label: "Убив живое существо с душой — Свободное Действие: персонаж и союзники-зверолюди в радиусе F м получают +5 ко всем тестам и иммунитет к Страху/Подавлению до начала следующего Хода (×2, если жертва была особо важной; не складывается)",
@@ -1117,7 +1158,7 @@ export const CAPABILITIES = {
   },
   "skill.beastmanShaman.symbolOfPower.aversionAndCyberneticsExemption": {
     label: "Навыки Lore/Trade не считаются враждебными от Aversion to Order (обычные правила цены), нет штрафов от кибернетики/имплантов",
-    source: "Symbol of Power / Символ Власти", reader: ""
+    source: "Symbol of Power / Символ Власти", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026): module/combat/beastman-shaman.mjs::hasSymbolOfPower/applySymbolOfPowerGrant, module/rules/predicates.mjs (lacksTrait Symbol of Power)"
   },
   "trait.beastmanShaman.symbolOfPower.loseStepchildrenOfTheGods": {
     label: "Персонаж лишается трейта Stepchildren of the Gods",
@@ -1167,27 +1208,27 @@ export const CAPABILITIES = {
   },
   "ritual.shaman.bloodletting": {
     label: "Убийство даёт разовый ритуал: +5 на тесты и иммунитет к Страху/Подавлению союзникам-зверолюдям в радиусе",
-    source: "Ritual Bloodletting / Ритуал Кровопускания", reader: ""
+    source: "Ritual Bloodletting / Ритуал Кровопускания", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026): module/combat/beastman-shaman.mjs::ritualBloodlettingAvailable/applyRitualBloodletting"
   },
   "ritual.shaman.symbolOfPower": {
     label: "Рог как пси-фокус; можно жертвовать R Dmg за +2 эPR ценой автоматического феномена",
-    source: "Symbol of Power / Символ Власти", reader: ""
+    source: "Symbol of Power / Символ Власти", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026): module/combat/beastman-shaman.mjs::hasSymbolOfPower/applySymbolOfPowerGrant"
   },
   "ritual.shaman.primalHowl": {
     label: "Раз в бой: союзники +10 S/T (по богу иначе), враги Fear(+1)",
-    source: "Primal Howl / Первобытный Вой", reader: ""
+    source: "Primal Howl / Первобытный Вой", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026): module/combat/beastman-shaman.mjs::primalHowlAvailable/applyPrimalHowl"
   },
   "ritual.shaman.hexMarkedPrey": {
     label: "Метит врага: союзники-зверолюди +15 на атаки по нему (по богу — доп. эффекты)",
-    source: "Hex-Marked Prey / Проклятая Метка", reader: ""
+    source: "Hex-Marked Prey / Проклятая Метка", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026): module/combat/beastman-shaman.mjs::hexMarkedPreyAvailable/applyHexMarkedPrey"
   },
   "ritual.shaman.selfSacrifice": {
     label: "Наносит себе урон ради +2 эPR и Tainted в ближнем бою (по богу — иначе)",
-    source: "Rite of Self-Sacrifice / Ритуал Самопожертвования", reader: ""
+    source: "Rite of Self-Sacrifice / Ритуал Самопожертвования", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026): module/combat/beastman-shaman.mjs::riteOfSelfSacrificeAvailable/applyRiteOfSelfSacrifice"
   },
   "aura.shaman.warpTainted": {
     label: "Аура: не-еретики тест W−10 или 1 Cor, союзники +20 к Сопротивлению",
-    source: "Warp-Tainted Aura / Аура Скверны", reader: ""
+    source: "Warp-Tainted Aura / Аура Скверны", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026): module/combat/beastman-shaman.mjs::warpTaintedAuraAvailable/applyWarpTaintedAura"
   },
   "rune.shaman.boneRuneEtching": {
     label: "Вырезает руну психосилы на кости; активируется бесплатно с Успехами = бPR на момент создания",
@@ -1195,22 +1236,22 @@ export const CAPABILITIES = {
   },
   "ritual.shaman.summonHerdSpirits": {
     label: "Открывает ритуал «Призыв Духов Стада» (призыв Минотавра/Тролля/Великана)",
-    source: "Summon Herd Spirits / Призыв Духов Стада", reader: ""
+    source: "Summon Herd Spirits / Призыв Духов Стада", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026): module/apps/herd-spirits-summon.mjs ← module/apps/ritual-cast.mjs (ритуал Призыв Духов Стада)"
   },
 
   // ── Мелкие Изменения (DoomBC — Особые Псайкеры, стр. 4) — правки Вмешательства/
   //    Пси-Капюшона, отдельная психическая подсистема (module/sheets/tabs/psychic.mjs).
   "psychic.interference.singleTestVsMundane": {
     label: "Вмешательство против не-псайкера проходит только первый тест, сравнивается напрямую с его психотестом",
-    source: "Stop Grumbling! / Не Бухти!", reader: ""
+    source: "Stop Grumbling! / Не Бухти!", reader: "НЕТ ОСНОВЫ (справка Аудита 04.12.2026): меняет действие «Вмешательство» (toad-psykers, «Дополнительное действие и Таланты»), которого в системе ещё нет — отдельная задача «Действие Вмешательство + 3 Таланта»."
   },
   "psychic.interference.noPhysicalNoMeleeTest": {
     label: "Вмешательство больше не Физическое и не требует рукопашного теста",
-    source: "Battle of the Wits / Битва Умов", reader: ""
+    source: "Battle of the Wits / Битва Умов", reader: "НЕТ ОСНОВЫ (справка Аудита 04.12.2026): меняет действие «Вмешательство» (toad-psykers, «Дополнительное действие и Таланты»), которого в системе ещё нет — отдельная задача «Действие Вмешательство + 3 Таланта»."
   },
   "psychic.interference.plusPsychicHoodSameRound": {
     label: "Может применить Вмешательство и Пси-Капюшон в тот же раунд за одну реакцию, эффекты складываются",
-    source: "Countermeasure / Контрмера", reader: ""
+    source: "Countermeasure / Контрмера", reader: "НЕТ ОСНОВЫ (справка Аудита 04.12.2026): меняет действие «Вмешательство» (toad-psykers, «Дополнительное действие и Таланты»), которого в системе ещё нет — отдельная задача «Действие Вмешательство + 3 Таланта»."
   },
 
   // ── Таланты Иннари (DoomBC — Аэльдари: Ответвления, ЭЛИТНЫЕ АРХЕТИПЫ ИННАРИ)
@@ -1567,7 +1608,7 @@ export const CAPABILITIES = {
   },
   "skitarii.core.cyberdeacon": {
     label: "Скитарий может генерировать и накапливать мотивирующую силу как персонаж с Имплантами Механикум, но на 1 в Ход меньше.",
-    source: "Cyberdeacon / Кибердьякон", reader: ""
+    source: "Cyberdeacon / Кибердьякон", reader: "module/rules/character/final-pools.mjs (восстановление ⚙ −1); накопление — как у носителя Имплантов Механикум"
   },
   "skitarii.core.deliveranceOfArkhan": {
     label: "Попав в поле Haywire интенсивностью 7+, Скитарий может получить 1 Усталости или потратить 1 заряд Актуаторных Банков,",
@@ -1594,11 +1635,11 @@ export const CAPABILITIES = {
   },
   "sage.core.totalRecall": {
     label: "Всегда дружественный для Космодесантников. Персонаж способен вспоминать мельчайшие детали прошедших событий без тестов и запоминать массивы…",
-    source: "Total Recall / Идеальная Память", reader: ""
+    source: "Total Recall / Идеальная Память", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Total Recall / Идеальная Память»): module/sheets/item-picker.mjs"
   },
   "sage.core.wisdomOfTheAncients": {
     label: "Персонаж может потратить 1 Очко Бесчестия, чтобы попросить ГМа о подсказке к текущей ситуации,",
-    source: "Wisdom of the Ancients / Мудрость Древних", reader: ""
+    source: "Wisdom of the Ancients / Мудрость Древних", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Wisdom of the Ancients / Мудрость Древних»): кнопка на панели «Возможности сейчас» и «▶ Запустить» в Механике — списывает 1 Очко Бесчестия (без Очка кнопка неактивна) и пишет в чат, что персонаж просит ГМа о подсказке. Вручную: сам ответ ГМа."
   },
   // ── Метание
   "throwing.core.balearic": {
@@ -1714,7 +1755,7 @@ export const CAPABILITIES = {
   "rider.core.ironMount": {
     label: "Получив попадание верхом (после Избеганий), персонаж может пройти Operate−10 или Survival−10,",
     source: "Iron Mount / Железный Скакун",
-    reader: "module/combat/mount.mjs::ironMountTest — кнопка в карточке «Попадание верхом» (resolveHitAllocation, обработчик в module/hooks.mjs): Operate/Survival−10, ½P.b раз в Раунд (module/rules/mount.mjs::ironMountLimit), на 3+ Успехах +AP скакуну (ironMountArmor). Урон на скакуна переносит игрок вручную (кнопка урона карточки атаки)."
+    reader: "module/combat/mount.mjs::ironMountTest — кнопка в карточке «Попадание верхом» (resolveHitAllocation, обработчик в module/hooks.mjs): Operate/Survival−10, ½P.b раз в Раунд (module/rules/mount.mjs::ironMountLimit). Успех — метка ironMountRedirect на всаднике: combat/damage.mjs::applyDamageToActor переносит урон той же атаки в том же Раунде на скакуна с +AP (Успехи−2) на 3+ Успехах (ironMountRedirectFor)"
   },
   "rider.core.mountSense": {
     label: "Приспособившись к ходу скакуна, оба действуют в Инициативу персонажа, а не наименьшую. Скакун получает бонус на тесты Трудного Ландшафта,",
@@ -1734,7 +1775,7 @@ export const CAPABILITIES = {
   "rider.core.skilledRider": {
     label: "Персонаж может перебрасывать тесты, чтобы удержаться в седле. При смерти/сбивании скакуна или байка он может пройти Survival(А)+10 (скакун)…",
     source: "Skilled Rider / Опытный Всадник",
-    reader: "module/combat/mount.mjs::saddleTest — кнопка «Опытный Всадник — перебросить» в карточке «Удержаться в седле» при провале (один переброс; обработчик wh-saddle-reroll-btn в hooks.mjs; Талант опознаётся по имени через rules/mount.mjs::hasTalent). Спрыгнуть на ноги без урона (Survival/Operate(А)+10) — только подсказка в блоке падения (fallSection), тест не бросается."
+    reader: "module/combat/mount.mjs::saddleTest — кнопка «Опытный Всадник — перебросить» в карточке «Удержаться в седле» при провале (один переброс; обработчик wh-saddle-reroll-btn в hooks.mjs; Талант опознаётся по имени через rules/mount.mjs::hasTalent). Спрыгнуть на ноги без урона — кнопка в блоке падения (fallSection → mount.mjs::skilledRiderLeap, Survival/Operate(А)+10)."
   },
   "rider.core.squire": {
     label: "Персонаж не получает штраф −10 на маневрирование за пассажира, а пассажир уменьшает свои штрафы на физические действия верхом на 10.",
@@ -1780,7 +1821,7 @@ export const CAPABILITIES = {
   "rogue.core.knifeFighter": {
     label: "Персонаж может перебрасывать броски на урон от ножей, а ножи, наносящие d10 урона, в его руках получают свойство Extreme (9).",
     source: "Knife Fighter / Боец на Ножах",
-    reader: "module/combat/attack.mjs _executeAttackRoll() — wp.extremeThreshold снижается до 9 для ножа (isKnifeWeapon) с d10 в формуле урона. «Перебрасывать броски на урон» не читается — нет общего примитива «переброс урона» (тот же разрыв у medic.core.poisoner)."
+    reader: "module/combat/attack.mjs _executeAttackRoll() — wp.extremeThreshold снижается до 9 для ножа (isKnifeWeapon) с d10 в формуле урона. «Перебрасывать броски на урон» — module/rules/damage-reroll.mjs (пункты «Перебросить урон» в меню Очков карточки атаки, module/hooks.mjs; каждое попадание — один раз)."
   },
   "rogue.core.razorSEdge": {
     label: "Если Инициатива персонажа выше, чем у цели, при использовании ножей он добавляет разницу в Инициативе к Dmg (максимум +10;",
@@ -1795,7 +1836,7 @@ export const CAPABILITIES = {
   "rogue.core.sabotage": {
     label: "Персонаж может совершать ножом Избирательные атаки по оружию противника (−10 тяжёлое, −20 винтовки и рукопашное Л+П,",
     source: "Sabotage / Саботаж",
-    reader: "module/rules/rogue-talents.mjs (sabotageAimEntries, sabotagePenalty, sabotageEffectKind, sabotageProfileChoices) → module/sheets/attack-dialog.mjs (цели прицела «Оружие цели: …» со штрафом по классу оружия цели) → module/combat/attack.mjs (sabotageOn: урона существу нет, hitLocLabel — оружие) → module/combat/sabotage.mjs (кнопка на карточке после попадания: стрелковое — Клин system.jammed; электрическое рукопашное — отключение тем же признаком до Расклина; комбинированное — выбор профиля) → module/sheets/sheet-helpers.mjs (Клин показывается и у рукопашного) → warhammer-dbc.mjs (сокет itemUpdate пропускает system.jammed=true). «Нож остаётся в оружии» и питание проводами не моделируются; читается по имени Таланта и по этому ключу"
+    reader: "module/rules/rogue-talents.mjs (sabotageAimEntries, sabotagePenalty, sabotageEffectKind, sabotageProfileChoices) → module/sheets/attack-dialog.mjs (цели прицела «Оружие цели: …» со штрафом по классу оружия цели) → module/combat/attack.mjs (sabotageOn: урона существу нет, hitLocLabel — оружие) → module/combat/sabotage.mjs (кнопка на карточке после попадания: стрелковое — Клин system.jammed; электрическое рукопашное — отключение тем же признаком до Расклина; комбинированное — выбор профиля) → module/sheets/sheet-helpers.mjs (Клин показывается и у рукопашного) → warhammer-dbc.mjs (сокет itemUpdate пропускает system.jammed=true и метки Саботажа); нож в оружии — combat/clear-jam.mjs (вынуть полудействием), питание лентой/кабелем — fedByLine (+20) и combat/reload.mjs (подсоединить заново); читается по имени Таланта и по этому ключу"
   },
   "rogue.core.streetFighting": {
     label: "Нанося Критические Эффекты ножом или кулаками (от Отрицательных Ран или Экстремального Урона),",
@@ -1844,7 +1885,7 @@ export const CAPABILITIES = {
   },
   "craft.core.stableBuild": {
     label: "Персонаж может потратить ½ смены работы (без теста), чтобы убрать у предмета в процессе Улучшения обычные штрафы на работу с ним,",
-    source: "Stable Build / Стабильная Сборка", reader: ""
+    source: "Stable Build / Стабильная Сборка", reader: "ПРАВИЛО СТОЛА (решено за столом 29.11.2026, справка Аудита 04.12.2026): поломок и аварий техники система не ведёт."
   },
   "craft.core.workaholic": {
     label: "Персонаж не получает штрафы за занятие одним и тем же Крафтом несколько смен подряд. Механизировано (3-3a64): штраф −30 галочки «Монотонная работа» в Мастерской с владельца снят (смена Крафта, а в Обучении — тест самого учителя/ученика с Талантом). Сама галочка по-прежнему на слове стола — система не считает, сколько смен подряд одно и то же",
@@ -1931,7 +1972,7 @@ export const CAPABILITIES = {
   },
   "awareness.core.lipReading": {
     label: "Не смоделировано (сверка главы 3): чтение по губам — повествование, тесты обычно не нужны, а когда ГМ их просит, это обычный тест Awareness без особых последствий. Автоматизировать нечего.",
-    source: "Lip Reading / Чтение По Губам", reader: ""
+    source: "Lip Reading / Чтение По Губам", reader: "ПРАВИЛО СТОЛА (решено за столом 29.11.2026, справка Аудита 04.12.2026): чтение по губам — повествование, считает ГМ."
   },
   "awareness.core.securityDetail": {
     label: "Реализовано (сверка главы 3): в окне теста Awareness галочка «Служба Безопасности: …»; при Успехе и броске P добавляется +1 Успех (Unnatural P +2 даёт ⌊2/2⌋; с уже имеющимся Unnatural считается разница), на карточке строка (rules/awareness-talents.mjs). Если бросали не P — Успехи не добавляются. НЕ покрыто: сами +2 к Бонусу P (на Успехи этого теста они больше ни на что не влияют); что ищут — решает игрок.",
@@ -2012,7 +2053,7 @@ export const CAPABILITIES = {
   },
   "speed.core.halfStep": {
     label: "В Ход, когда персонаж не совершает других движений, он может раз за свободное действие подвигаться на до ½ SPD,",
-    source: "Half-Step / Полушаг", reader: ""
+    source: "Half-Step / Полушаг", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Half-Step / Полушаг»): module/combat/movement-actions.mjs::declareHalfStep; module/combat/recoil-pool.mjs"
   },
   "speed.core.jumper": {
     label: "Реализовано (сверка главы 3): Прыжок стоит 1 ОД вместо 2; в диалоге «Прыжок» у носителя есть галочка «Как часть Натиска» (стоит сама, если Натиск уже объявлен) — тогда 0 ОД, Натиск уже оплачен (combat/movement-actions.mjs::_resolveJump, rules/speed-talents.mjs::jumpApCost). НЕ покрыто: галочка на честном слове — система не проверяет, что прыжок действительно внутри Натиска.",
@@ -2079,7 +2120,7 @@ export const CAPABILITIES = {
   },
   "minion.core.betrayer": {
     label: "Раз в сессию персонаж может убить собственного Миньона, чтобы получить +20 (+10 если Миньон легко заменим) к следующему тесту Inf или восста…",
-    source: "Betrayer / Предатель", reader: "ЧАСТИЧНО: запись Конструктора kind:testMod (Inf +20, галочка). Раз в сессию и восстановление ОБ — вручную"
+    source: "Betrayer / Предатель", reader: "module/apps/talent-rest.mjs::betrayMinion — кнопка на листе Таланта; +20/+10 к следующему тесту Inf — rules/situational.mjs (BETRAYER_FLAG)"
   },
   "minion.core.cannonFodder": {
     label: "Можно взять несколько раз для каждого Миньона. Миньон теряет 20 Лояльности, но если умирает,",
@@ -2093,7 +2134,7 @@ export const CAPABILITIES = {
   },
   "minion.core.minionOfChaos": {
     label: "Уровень: разный. Можно брать несколько раз, каждый раз даёт персонажу одного Миньона. Цены, требования и создание — в подразделе «Миньоны».",
-    source: "Minion of Chaos / Миньон Хаоса", reader: ""
+    source: "Minion of Chaos / Миньон Хаоса", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Minion of Chaos / Миньон Хаоса»): module/apps/minion-talent.mjs; module/rules/minion-build.mjs"
   },
   "minion.core.tyrant": {
     label: "Стартовая Лояльность Миньонов персонажа может использовать Inf.",
@@ -2112,15 +2153,15 @@ export const CAPABILITIES = {
   },
   "pilot.core.dive": {
     label: "Находясь на Высокой высоте, пилот может вместо Виража спуститься на Приземную высоту и избежать всех атак по нему,",
-    source: "Dive / Нырок", reader: ""
+    source: "Dive / Нырок", reader: "ПРАВИЛО СТОЛА (решено за столом 29.11.2026, справка Аудита 04.12.2026): высот авиации система не ведёт."
   },
   "pilot.core.holdHarder": {
     label: "Раз в Раунд персонаж может добавить +20 к тесту Operate на маневры. При Провале машина получает Критический Эффект 1d5 в Шасси.",
-    source: "Hold Harder! / Держитесь!", reader: ""
+    source: "Hold Harder! / Держитесь!", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Hold Harder! / Держитесь!»): на Вираже и Трудном Ландшафте машины, где персонаж водитель, перед броском спрашивается «Держитесь! +20» (раз в Раунд); провал сам бросает Критический Эффект 1d5 по Ходовой и пишет его на карточке. Дл…"
   },
   "pilot.core.hotshotPilot": {
     label: "Персонаж может водить технику ксеносов и совершенно незнакомые модели техники со штрафом −10 без всякого обучения.",
-    source: "Hotshot Pilot / Искусный Пилот", reader: ""
+    source: "Hotshot Pilot / Искусный Пилот", reader: "ПРАВИЛО СТОЛА (решено за столом 29.11.2026, справка Аудита 04.12.2026): высот авиации и аварий система не ведёт."
   },
   "pilot.core.jink": {
     label: "Тратя Очко Бесчестия на переброс Виража или Уклонения шагохода, персонаж делает второй бросок без штрафов за Размер машины и отрицательную М…",
@@ -2133,7 +2174,7 @@ export const CAPABILITIES = {
   },
   "pilot.core.pushTheLimit": {
     label: "Раз в Раунд персонаж может добавить +10 к тесту Operate на маневры. При Провале техника получает 1 непоглощаемого урона в Шасси за каждый Пр…",
-    source: "Push the Limit / Преодолеть Предел", reader: ""
+    source: "Push the Limit / Преодолеть Предел", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Push the Limit / Преодолеть Предел»): на Вираже и Трудном Ландшафте машины, где персонаж водитель, перед броском спрашивается «Преодолеть Предел +10» (раз в Раунд); провал сам снимает со Структуры по 1 непоглощаемого урона в Ходовую за Пр…"
   },
   "pilot.core.putThatOut": {
     label: "За полное действие персонаж может потушить Пожар в машине, получив 1 Усталости и 1d10 E(Fl) Dmg, игнорирующего броню.",
@@ -2141,11 +2182,11 @@ export const CAPABILITIES = {
   },
   "pilot.core.rollWithIt": {
     label: "Персонаж может Уклоняться от эффектов аварий, действующих на экипаж, как от обычных атак. Успешно уклонившись от взрыва боекомплекта,",
-    source: "Roll With It / Выдержи", reader: ""
+    source: "Roll With It / Выдержи", reader: "ПРАВИЛО СТОЛА (решено за столом 29.11.2026, справка Аудита 04.12.2026): аварий техники система не ведёт."
   },
   "pilot.core.screechingSteel": {
     label: "Персонаж может стрелять из орудий с поломкой «Орудие Заклинило», как если бы её не было,",
-    source: "Screeching Steel / С Визгом Стали", reader: ""
+    source: "Screeching Steel / С Визгом Стали", reader: "ПРАВИЛО СТОЛА (решено за столом 29.11.2026, справка Аудита 04.12.2026): аварий техники система не ведёт."
   },
   "pilot.core.senseOfBalance": {
     label: "Когда Шагоход получает эффект Опрокидывание, пилот может пройти Operate(P)−10, чтобы отменить его и устоять на ногах.",
@@ -2154,11 +2195,11 @@ export const CAPABILITIES = {
   },
   "pilot.core.tankAce": {
     label: "Персонаж может использовать Таланты группы Стрелок на орудии, которым управляет лично, а как командир машины — передать до ½ I.b (окр.",
-    source: "Tank Ace / Танковый Ас", reader: ""
+    source: "Tank Ace / Танковый Ас", reader: "module/rules/tank-ace.mjs::tankAceVehicleTalents → module/sheets/vehicle-sheet.mjs (выстрел орудием машины) → module/rules/gunner-talents.mjs::withVehicleGunnerTalents/hasGunnerTalent: свои Таланты Стрелка оператора с Танковым Асом и первые ½ I.b (окр.▲) Талантов Стрелка командира с Танковым Асом всему экипажу машины; выбор Талантов командиром не ведётся — по порядку списка. На орудии машины действуют только Таланты, что считаются внутри броска (rules/tank-ace.mjs::VEHICLE_FIRE_GUNNER_TALENTS: Меткий Выстрел, Прикладная Физика, Огонь на Подавление); остальным нужно окно атаки машины — РАЗОБРАТЬ"
   },
   "pilot.core.tankCommander": {
     label: "Когда персонаж занимает станцию командира машины, весь экипаж может действовать в Инициативу командира,",
-    source: "Tank Commander / Танковый Командир", reader: "module/combat/ace-operator.mjs::useTankCommander — Инициатива экипажа"
+    source: "Tank Commander / Танковый Командир", reader: "module/combat/ace-operator.mjs::useTankCommander — Инициатива экипажа; tankCommanderFreeCommand → module/sheets/squad-sheet.mjs — свободная Короткая Команда раз в Ход"
   },
   // ── Два оружия
   "dualWield.core.allGunsBlazing": {
@@ -2212,9 +2253,9 @@ export const CAPABILITIES = {
     reader: "module/rules/dual-wield-talents.mjs — pounderPair; module/combat/attack.mjs + attack-card.mjs — примечание notes.pounder"
   },
   "dualWield.core.savage": {
-    label: "Вооружённый парными когтями, персонаж может перебрасывать одну неудачную атаку ими в Ход и получает +2 Успеха при успешной атаке. Смоделирована вторая половина (wdbc-pb60): +2 к степени удачной атаки когтем из пары. Переброс раз в Ход не смоделирован — учёта «раз в Ход» на самой атаке пока нет.",
+    label: "Вооружённый парными когтями, персонаж может перебрасывать одну неудачную атаку ими в Ход и получает +2 Успеха при успешной атаке. Смоделировано: +2 к степени удачной атаки когтем из пары (wdbc-pb60); переброс одной неудачной атаки в Ход — пункт меню Очков карточки атаки.",
     source: "Savage / Дикарь",
-    reader: "module/rules/dual-wield-talents.mjs — savageExtraHits; module/combat/attack.mjs — надбавка к deg"
+    reader: "module/rules/dual-wield-talents.mjs — savageExtraHits (module/combat/attack.mjs — надбавка к deg), savageRerollOffered (module/hooks.mjs — переброс раз в Ход)"
   },
   "dualWield.core.sidearm": {
     label: "Персонаж уменьшает штраф за парное оружие на 10, если одно из них — пистолет, а второе — рукопашное.",
@@ -2231,7 +2272,7 @@ export const CAPABILITIES = {
   // ── Пси-стойкость
   "psyResist.core.aetherCocoon": {
     label: "За каждую действующую на него психосилу (Вливания, Изменения, Ауры, Призывы с зонами влияния) персонаж уменьшает штраф к W от Daemonic Prese…",
-    source: "Aether Cocoon / Эфирный Кокон", reader: "Правило psyResist.aetherCocoon (module/rules/library/core.mjs): rollBonus psychicDirect, valueFrom.selfPsychicPowersActing ×2 — module/rules/resolve-test.mjs ← warp-effect-guard.mjs::psychicPowersActingOn. Не смоделировано: −2 к штрафу Daemonic Presence, +1 АР против варп-оружия, дары и Одержимость."
+    source: "Aether Cocoon / Эфирный Кокон", reader: "Правило psyResist.aetherCocoon (module/rules/library/core.mjs): rollBonus psychicDirect, valueFrom.selfPsychicPowersActing ×2 — module/rules/resolve-test.mjs ← warp-effect-guard.mjs::psychicPowersActingOn. Область possession — тест против Атаки Одержимостью (apps/possession-attack.mjs); −2 за силу к штрафу Daemonic Presence — regions/auras.mjs::dreadReductionFor; +1 АР — combat/damage.mjs::aetherCocoonWarpAp. Демонические дары ведёт стол."
   },
   "psyResist.core.bastionOfIronWill": {
     label: "Персонаж получает +тPR×5 на любые встречные тесты против психосил.",
@@ -2241,7 +2282,7 @@ export const CAPABILITIES = {
   "psyResist.core.defiance": {
     label: "Преимущество на встречные тесты против психосил (кроме непрямых), выжигания души, атак одержимостью и прочих Варп-эффектов, вызванных Ненавистными врагами. Смоделирована часть «тест Сопротивления психосиле»: переброс «лучший из двух» (опциональная радиокнопка в окне теста) предлагается, только если кастер — цель Таланта Hatred; Непрямые силы исключены. Раньше запись была kind:\"reroll\" с областью «любой тест» — шире книги (3-defiance). Выжигание Души (бросок без диалога): цель с Неповиновением против псайкера из Ненавистных бросает Волю дважды и берёт лучший сама (psychic-resist-reroll.mjs). Одержимость и «прочие Варп-эффекты» не смоделированы — Преимущество там ведёт стол.",
     source: "Defiance / Неповиновение",
-    reader: "module/rules/hatred.mjs — hatredRules (правило hatred.defiance, область psychicThreat); module/hooks.mjs — genericTest (кастер → ctx.targetActor); module/rules/psychic-resist-reroll.mjs + module/hooks.mjs::_executeSoulBurn (Выжигание Души, авто-переброс)"
+    reader: "module/rules/hatred.mjs — hatredRules (правило hatred.defiance, область psychicThreat); module/hooks.mjs — genericTest (кастер → ctx.targetActor); module/rules/psychic-resist-reroll.mjs + module/hooks.mjs::_executeSoulBurn (Выжигание Души, авто-переброс); hatred.defiancePossession — Атака Одержимостью (apps/possession-attack.mjs)"
   },
   "psyResist.core.divineProtection": {
     label: "Раз в Раунд, получая эффект психосилы, демонического дара, варп-оружия, выжигания души или иной полагающийся на Варп эффект,",
@@ -2253,12 +2294,12 @@ export const CAPABILITIES = {
   },
   "psyResist.core.forsaken": {
     label: "Связанные и несвязанные псайкеры получают −10 на тесты психосил, действующих только на этого персонажа,",
-    source: "Forsaken / Отверженный", reader: "Правила psyResist.forsaken.resist (−10 к Сопротивлению силам демонов, авто) и psyResist.forsaken.cast (−10 к силе на Отверженного, галочка) — module/rules/library/core.mjs; предикаты targetIsDaemon/targetHasTalent. Атаки Одержимостью не смоделированы."
+    source: "Forsaken / Отверженный", reader: "Правила psyResist.forsaken.resist (−10 к Сопротивлению силам демонов, авто) и psyResist.forsaken.cast (−10 к силе на Отверженного, галочка) — module/rules/library/core.mjs; предикаты targetIsDaemon/targetHasTalent; psyResist.forsaken.possession (−10 против Атаки Одержимостью)."
   },
   "psyResist.core.gazeIntoAbyss": {
     label: "Персонаж получает на 1 Порчи меньше от эффектов Феноменов, Прорывов, Варп-Шока, Отвращения Варпа, Психосил и Атаки Одержимостью.",
     source: "Gaze Into Abyss / Взгляд в Бездну",
-    reader: "module/rules/defiance-talents.mjs::gazeIntoAbyssReduction; module/sheets/tabs/psychic.mjs — Порча Варп-Шока манифестации (−1 за каждое взятие)."
+    reader: "module/rules/defiance-talents.mjs::gazeIntoAbyssReduction; module/sheets/tabs/psychic.mjs — Порча Варп-Шока манифестации (−1 за каждое взятие); module/apps/possession-attack.mjs — Порча пережившего Одержимость."
   },
   "psyResist.core.infernalFamiliarity": {
     label: "Персонаж считает всех демонов имеющими Рейтинг Страха на 1 ниже настоящего и уменьшает штраф к W от Трейта Daemonic Presence на 5. Смоделировано: (1) в окне Теста Страха при галочке «Демон» рейтинг на 1 меньше, на 0 — тест не нужен (допущение по образцу Стального Сердца: книга про 0 молчит); (2) штраф Daemonic Dread, который выдаёт аура Daemonic Presence, для носителя на 5 меньше, при нуле не выдаётся. Не смоделировано: источник Страха-демон определяется галочкой «Демон» (или Чертой Daemonic у выделенной цели), а не самой системой.",
@@ -2272,25 +2313,25 @@ export const CAPABILITIES = {
   "psyResist.core.orthoproxy": {
     label: "Персонаж получает +20 на тесты сопротивления контролю разума и допросу.",
     source: "Orthoproxy / Ортопрокси",
-    reader: "Запись Конструктора testMod (область interrogation, +20) — module/rules/resolve-test.mjs::effectAppliesTo; module/apps/torture.mjs::resolveTorture ставит ctx.interrogation на встречный тест жертвы. «Контроль разума» не смоделирован."
+    reader: "Запись Конструктора testMod (область interrogation, +20) — module/rules/resolve-test.mjs::effectAppliesTo; module/apps/torture.mjs::resolveTorture ставит ctx.interrogation на встречный тест жертвы. Контроль разума — rules/library/core.mjs «psyResist.orthoproxy.mind» (галочка в тесте Воли против психосилы)."
   },
   "psyResist.core.psychicCollapse": {
     label: "За полудействие псайкер может развеять психосилу, что поддерживал на себе/оружии (поддержание которой уменьшает его тPR),",
-    source: "Psychic Collapse / Психический Обвал", reader: "module/combat/warp-guard.mjs — runWarpOffer(\"collapse\"): снимает свою поддерживаемую силу (psychic-sustain.mjs) и бросает Феномен. Чужая сила и Одержимость — стол."
+    source: "Psychic Collapse / Психический Обвал", reader: "module/combat/warp-guard.mjs — runWarpOffer(\"collapse\") → psychicCollapse: полудействие, своя сила на себе/оружии и чужая на себе развеиваются, Феномен; против Атаки Одержимостью — offerCollapseAgainstPossession (apps/possession-attack.mjs)."
   },
   "psyResist.core.shieldOfContempt": {
     label: "Потратив 1 ОБ и 5 минут на ритуал, персонаж обязан каждый раз, когда на него нацелена психосила (полезная или вредная), пройти W+0.",
-    source: "Shield of Contempt / Щит Презрения", reader: "module/combat/warp-guard.mjs::tryShieldOfContempt (гейт .psy-resist-request-btn в hooks.mjs); «Щит активен» — тумблер Таланта (manualOff, apps/effects.mjs::isItemActive). Ритуал не смоделирован."
+    source: "Shield of Contempt / Щит Презрения", reader: "module/combat/warp-guard.mjs::tryShieldOfContempt (гейт .psy-resist-request-btn в hooks.mjs); «Щит активен» — тумблер Таланта (manualOff, apps/effects.mjs::isItemActive): включение — ритуал за 1 ОБ (startContemptRitual), без сознания Щит гаснет."
   },
   "psyResist.core.solipsism": {
     label: "Персонаж может перебрасывать все встречные тесты против психосил (кроме непрямых), одержимости или выжигания души. Смоделировано (решение владельца 25.10.2026): переброс «лучший из двух» на Сопротивление психосиле (кроме непрямых; радиокнопка в окне) и автоматически на Выжигание Души; «проиграл социальное взаимодействие» ведёт игрок/ГМ ручным тумблером в строке Таланта. Одержимость — без окна теста, ведёт стол.",
     source: "Solipsism / Солипсизм",
-    reader: "Запись Конструктора kind:\"reroll\" (область psychicDirect) — module/rules/resolve-test.mjs::effectAppliesTo; ручной тумблер — module/apps/effects.mjs::isItemActive (флаг manualOff), module/sheets/actor-sheet.mjs (talentManualToggle); Выжигание Души — module/rules/psychic-resist-reroll.mjs::psychicResistReroll"
+    reader: "Запись Конструктора kind:\"reroll\" (области psychicDirect, possession) — module/rules/resolve-test.mjs::effectAppliesTo; ручной тумблер — module/apps/effects.mjs::isItemActive (флаг manualOff), module/sheets/actor-sheet.mjs (talentManualToggle); Выжигание Души — module/rules/psychic-resist-reroll.mjs::psychicResistReroll"
   },
   "psyResist.core.strongMinded": {
-    label: "Персонаж может перебрасывать встречные тесты против психосил и прочих основанных на Варпе эффектов, влияющих на его разум. Смоделировано (решение владельца 25.10.2026, вариант Б): переброс «лучший из двух» на Сопротивление психосиле, где сопротивляются Волей — оно считается «влияющим на разум» (шире текста книги). Одержимость и прочие Варп-эффекты без окна теста ведёт стол.",
+    label: "Персонаж может перебрасывать встречные тесты против психосил и прочих основанных на Варпе эффектов, влияющих на его разум. Смоделировано (решение владельца 25.10.2026, вариант Б): переброс «лучший из двух» на Сопротивление психосиле, где сопротивляются Волей — оно считается «влияющим на разум» (шире текста книги). Атака Одержимостью — тоже. Прочие Варп-эффекты без своего теста ведёт стол.",
     source: "Strong Minded / Непреклонный",
-    reader: "Запись Конструктора kind:\"reroll\" (область psychicMind) — module/rules/resolve-test.mjs::effectAppliesTo; Выжигание Души — module/rules/psychic-resist-reroll.mjs::psychicResistReroll"
+    reader: "Запись Конструктора kind:\"reroll\" (области psychicMind, possession) — module/rules/resolve-test.mjs::effectAppliesTo; Выжигание Души — module/rules/psychic-resist-reroll.mjs::psychicResistReroll"
   },
   "psyResist.core.witchfinder": {
     label: "Персонаж может перебрасывать неудачные тесты Awareness на засекание проявления психосил и тесты Forbidden Lore (Psykers) для распознания психосилы; при Успехе последнего узнаёт детали силы, как от Пси-Чутья. Смоделировано: переброс «лучший из двух» на Awareness и Forbidden Lore (Psykers) при галочке «Засекаю/распознаю психосилу» в окне броска (система не знает, зачем бросают навык, — это решает игрок). Не смоделировано: «узнаёт детали силы в полной мере» — выдача деталей за столом (теста «распознать чужую силу» в системе нет).",
@@ -2345,7 +2386,7 @@ export const CAPABILITIES = {
   "technomystic.core.omnimnesis": {
     label: "Персонаж может потратить 1 Когницию, чтобы перебросить тест I на активацию Техночуда или любой встречный тест I против чужого техночуда.",
     source: "Omnimnesis / Омнимнезис",
-    reader: "module/sheets/tabs/tech.mjs::activateTechMiracle — запрос «перебросить за 1 ⚙» после проваленной активации (rules/technomystic-talents.mjs::hasOmnimnesis). Встречные тесты I против чужого чуда — стол."
+    reader: "module/sheets/tabs/tech.mjs::activateTechMiracle — запрос «перебросить за 1 ⚙» после проваленной активации (rules/technomystic-talents.mjs::hasOmnimnesis); module/combat/nooscan-detect.mjs::performInfoParry — переброс своего встречного Tech-Use(I) Инфо Парирования за 1 ⚙."
   },
   "technomystic.core.overclock": {
     label: "Раз в Ход за свободное действие персонаж может потратить 1 Энергию (⚡), чтобы восстановить себе до I.b Когниции (⚙),",
@@ -2425,7 +2466,7 @@ export const CAPABILITIES = {
   },
   "mechanicum.core.infiniteOptimization": {
     label: "Персонаж может заменить любую свою бионику/кибернетику одноимённой другого Качества/Вариации за 1 минуту без теста.",
-    source: "Infinite Optimization / Бесконечная Оптимизация", reader: ""
+    source: "Infinite Optimization / Бесконечная Оптимизация", reader: "ПРАВИЛО СТОЛА (решено за столом 29.11.2026, справка Аудита 04.12.2026): решает ГМ."
   },
   "mechanicum.core.ironGarden": {
     label: "Если у персонажа несколько одноимённых мехадендритов, он может атаковать ими в рукопашной как одним оружием со свойством Multi-strike (X),",
@@ -2501,7 +2542,7 @@ export const CAPABILITIES = {
   "pugilist.core.rollingWithPunches": {
     label: "Персонаж увеличивает поглощение против безоружных атак на +½A.b, если не Оглушён, Беспомощен и атака не Незримая.",
     source: "Rolling With Punches / Скользить за Ударами",
-    reader: "module/combat/damage.mjs::applyDamageToActor (rollingWithPunchesBonus, rules/pugilist-talents.mjs): +½A.b (вверх) к Поглощению против рукопашной безоружной атаки (интегральное оружие нападающего по weaponUuid), если не Оглушён/Беспомощен. НЕ автоматизировано: «Незримая» атака, двойной тест Concussive в голову (T или A); читается по имени Таланта и по этому ключу"
+    reader: "module/combat/damage.mjs::applyDamageToActor (rollingWithPunchesBonus, rules/pugilist-talents.mjs): +½A.b (вверх) к Поглощению против рукопашной безоружной атаки (интегральное оружие нападающего по weaponUuid), если не Оглушён/Беспомощен и атака не Незримая (data-unseen кнопки урона); двойной тест Concussive в голову — второй тест через A в hooks.mjs::_applyWeaponPropEffect (rollingWithPunchesDoubleTest, data-wp-unarmed/data-wp-unseen); читается по имени Таланта и по этому ключу"
   },
   "pugilist.core.roundhouseKick": {
     label: "Попадая по цели равного/меньшего Размера ударом ногой с Натиска (или если её Парируют, но не Уклоняются),",
@@ -2623,11 +2664,11 @@ export const CAPABILITIES = {
   },
   "social.core.cluesFromTheCrowds": {
     label: "Персонаж может потратить сутки на расспрос в толпах мира-улья. Целенаправленные поиски дают +10 к тестам Inquiry.",
-    source: "Clues from the Crowds / Разговор с Толпой", reader: ""
+    source: "Clues from the Crowds / Разговор с Толпой", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Clues from the Crowds / Разговор с Толпой»): галочка «+10» в окне теста Расспроса. Ставит игрок, когда персонаж провёл сутки в целенаправленных поисках в толпах мира-улья — само условие система не видит."
   },
   "social.core.coldHearted": {
     label: "Любые попытки соблазнения против персонажа автоматически проваливаются, и он получает +20 на встречные тесты W против Charm.",
-    source: "Cold Hearted / Ледяное Сердце", reader: ""
+    source: "Cold Hearted / Ледяное Сердце", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Cold Hearted / Ледяное Сердце»): module/rules/opposed-skill.mjs"
   },
   "social.core.contactNetwork": {
     label: "Используя Сеть Контактов, персонаж может использовать F вместо Inf для тестов Реквизиции, делая бросок по каждому миру с ячейкой отдельно,",
@@ -2641,7 +2682,7 @@ export const CAPABILITIES = {
   },
   "social.core.demagogue": {
     label: "Персонаж может воздействовать на до F.b×100 персонажей одновременно своими речами.",
-    source: "Demagogue / Демагог", reader: ""
+    source: "Demagogue / Демагог", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Demagogue / Демагог»): module/rules/inspire-wrath.mjs"
   },
   "social.core.disturbingVoice": {
     label: "Персонаж получает +10 на тесты Intimidate, но −10 на все социальные взаимодействия (кроме запугивания) с пугливыми персонажами (большинство…",
@@ -2684,7 +2725,7 @@ export const CAPABILITIES = {
   },
   "social.core.polyglot": {
     label: "Пройдя Trade (Linguist)(I)−10, персонаж может понимать на базовом уровне незнакомые языки и проводить на них простейшие беседы.",
-    source: "Polyglot / Полиглот", reader: ""
+    source: "Polyglot / Полиглот", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Polyglot / Полиглот»): в окне теста Ремесла — галочка «Полиглот: понять незнакомый язык» с −10; при успехе персонаж понимает язык на базовом уровне. Ставит игрок, когда бросает Ремесло (Лингвист) ради чужого языка: специали…"
   },
   "social.core.unremarkable": {
     label: "Попытки идентифицировать персонажа среди других людей, описать его приметы или вспомнить черты лица выполняются со штрафом −20.",
@@ -2692,7 +2733,7 @@ export const CAPABILITIES = {
   },
   "social.core.ventriloquist": {
     label: "Персонаж может говорить, не открывая рта, и даже проецировать свой голос, чтобы казалось, что он исходит из точки в пределах 2 м.",
-    source: "Ventriloquist / Чревовещатель", reader: ""
+    source: "Ventriloquist / Чревовещатель", reader: "ПРАВИЛО СТОЛА (решено за столом 29.11.2026, справка Аудита 04.12.2026): повествование, решает ГМ."
   },
   "social.core.warCry": {
     label: "В начале Хода персонаж может как Свободное действие провести боевой клич и получить рейтинг Страха 1 (или +1 к текущему) до начала следующег…",
@@ -2716,7 +2757,7 @@ export const CAPABILITIES = {
   },
   "weaponsmith.core.fieldAssembly": {
     label: "За полное действие персонаж может пересобрать один пистолет, винтовку или дл. винтовку, поменяв штык, прицел или комби-подствольник.",
-    source: "Field Assembly / Полевая Сборка", reader: ""
+    source: "Field Assembly / Полевая Сборка", reader: "module/combat/field-assembly.mjs::fieldAssemblyGate ← sheets/tabs/gear.mjs (installGearMod/uninstallGearMod) + rules/field-assembly.mjs: в бою штык/прицел на пистолете или ручном оружии — только с Талантом, полное действие (2 ОД) на оружие за Ход. Комби-подствольник — профиль оружия, его замена и перезарядка — вручную"
   },
   "weaponsmith.core.galvanicResonance": {
     label: "Попадая в цель из Гальванического оружия после любого прицеливания, персонаж узнаёт расчётные Т.b,",
@@ -2832,11 +2873,11 @@ export const CAPABILITIES = {
   },
   "medic.core.masterChirurgeon": {
     label: "Персонаж получает +10 на все тесты Medicae на лечение, и его пациенты восстанавливают +2 Раны от его Первой Помощи и любого другого лечения.",
-    source: "Master Chirurgeon / Мастер-Хирургеон", reader: ""
+    source: "Master Chirurgeon / Мастер-Хирургеон", reader: "module/sheets/tabs/healing.mjs applyHealing — +2 к восстановленным Ранам в каждом исходе лечения (rules/medic-talents.mjs::masterChirurgeonWounds), рядом с надбавкой Консилиума; +10 Medicae — запись testMod на Таланте"
   },
   "medic.core.placebo": {
     label: "За полудействие персонаж может ввести что-то другому и пройти комбинированный тест Deceive(I)+0 и Medicae(I)−10,",
-    source: "Placebo / Плацебо", reader: "module/combat/medic-chemistry.mjs::usePlacebo ← rules/situational.mjs::fatiguePenalty (placeboActive)"
+    source: "Placebo / Плацебо", reader: "module/combat/medic-chemistry.mjs::usePlacebo ← rules/situational.mjs::fatiguePenalty, rules/character.mjs (урон в Характеристики), rules/crit-penalties.mjs (placeboNow)"
   },
   "medic.core.poisoner": {
     label: "Нанося Избирательное попадание оружием со свойством Toxic или заряженным ядом, цель должна перебрасывать успешные тесты против этого яда,",
@@ -2865,7 +2906,7 @@ export const CAPABILITIES = {
   },
   "medic.core.tolerance": {
     label: "Персонаж увеличивает минимальное опасное количество применений в неделю для всех наркотиков на 1. Этот Талант можно брать до P.b раз.",
-    source: "Tolerance / Толерантность", reader: ""
+    source: "Tolerance / Толерантность", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Tolerance / Толерантность»): module/rules/drug-doses.mjs"
   },
   "medic.core.torturer": {
     label: "Проводя пытки или ассистируя в них, персонаж может пройти тест Medicae−10 и при Успехе дать жертве −3×Успехи на её встречные тесты;",
@@ -2883,7 +2924,7 @@ export const CAPABILITIES = {
   },
   "leadership.core.airOfAuthority": {
     label: "Персонаж может применять Command (и Intimidate на подчинённых) на до F.b×20 целей одновременно. Его Миньоны-люди получают +10 Лояльности.",
-    source: "Air of Authority / Аура Власти", reader: ""
+    source: "Air of Authority / Аура Власти", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Air of Authority / Аура Власти»): module/apps/mechanics.mjs; module/rules/leadership-talents.mjs::commandTargetLimit; module/sheets/tabs/command.mjs; module/combat/command-state.mjs::subordinatesOf"
   },
   "leadership.core.backToBack": {
     label: "Успешно совершив Команду, персонаж может получить Трейт Fanatic и дать его до ½F.b (окр.",
@@ -2895,23 +2936,23 @@ export const CAPABILITIES = {
   },
   "leadership.core.bravado": {
     label: "Персонаж считает свой уровень Риска на 1 выше реального, если он не равен 1.",
-    source: "Bravado / Бравада", reader: ""
+    source: "Bravado / Бравада", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Bravado / Бравада»): module/rules/leadership-talents.mjs::bravadoRiskLevel; module/sheets/squad-sheet.mjs::_effectiveRisk"
   },
   "leadership.core.bringItDown": {
     label: "Давая Короткую Команду на бонус к попаданию по цели Размером 2+, персонаж может уменьшить бонус на 20, чтобы дать +1d10 Dmg по этой цели,",
-    source: "Bring It Down! / Валите Это!", reader: ""
+    source: "Bring It Down! / Валите Это!", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Bring It Down! / Валите Это!»): module/rules/leadership-talents.mjs::bringItDownAccuracyPenalty/bringItDownStacksFor; module/sheets/squad-sheet.mjs::_commandRoll; module/rules/command-effects.mjs::shortCommandBonus; module/sheets/attack/dialog.mjs; module/combat/attack.mjs"
   },
   "leadership.core.camaraderie": {
     label: "В начале миссии персонаж поднимает Слаженность отряда до +20, даже если ведёт этих солдат впервые,",
-    source: "Camaraderie / Дружество", reader: ""
+    source: "Camaraderie / Дружество", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Camaraderie / Дружество»): module/rules/leadership-talents.mjs::camaraderieStartCohesion; module/sheets/squad-sheet.mjs::_startMission"
   },
   "leadership.core.dutyAboveAll": {
     label: "Если персонаж — Лидер отряда, Конфликты между членами отряда не понижают его Слаженность (постоянную и во время миссии).",
-    source: "Duty Above All / Долг Превыше Всего", reader: ""
+    source: "Duty Above All / Долг Превыше Всего", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Duty Above All / Долг Превыше Всего»): module/rules/leadership-talents.mjs::dutyAboveAllBlocks; module/sheets/squad-sheet.mjs::_changeCohesion; module/constants/squad.mjs::COHESION_EVENTS"
   },
   "leadership.core.eloquence": {
     label: "Отдавая Команду на языке с Linguistics +10 и выше, персонаж получает +5 на эту Команду за каждый уровень продвижения выше +0,",
-    source: "Eloquence / Красноречие", reader: ""
+    source: "Eloquence / Красноречие", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Eloquence / Красноречие»): module/rules/leadership-talents.mjs::eloquenceCommandBonus/eloquenceRiskCapBonus; module/rules/sources.mjs"
   },
   "leadership.core.fanOut": {
     label: "В начале боя сразу после бросков Инициативы персонаж может пройти Command (P)+0 (с бонусами Слаженности),",
@@ -2919,39 +2960,39 @@ export const CAPABILITIES = {
   },
   "leadership.core.fieldExecution": {
     label: "Когда подчинённый в Шоке/Подавлен/запуган/отступает, персонаж может пройти Intimidate(W)+0 vs W+0 против него и при успехе атаковать его как…",
-    source: "Field Execution / Полевая Казнь", reader: ""
+    source: "Field Execution / Полевая Казнь", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Field Execution / Полевая Казнь»): module/combat/field-execution.mjs::rollFieldExecutionContest; module/combat/intimidate.mjs::rollIntimidateContest"
   },
   "leadership.core.frontlineCommander": {
     label: "Если персонаж не дальше от ближайшего врага, чем любой из его подчинённых, он может перебрасывать тесты на Command. Связанный в рукопашной,",
-    source: "Frontline Commander / Фронтовой Командир", reader: ""
+    source: "Frontline Commander / Фронтовой Командир", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Frontline Commander / Фронтовой Командир»): module/rules/leadership-talents.mjs; module/sheets/squad-sheet.mjs::_commandApCost; module/combat/facing.mjs"
   },
   "leadership.core.intoTheJawsOfHell": {
     label: "Если персонаж сражается рядом с подчинёнными, все они автоматически проходят тесты Морали, кроме вызванных им самим.",
-    source: "Into the Jaws of Hell / В Самое Пекло", reader: ""
+    source: "Into the Jaws of Hell / В Самое Пекло", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Into the Jaws of Hell / В Самое Пекло»): module/rules/leadership-talents.mjs::intoTheJawsOfHellActive; module/combat/fear.mjs; module/sheets/tabs/disorders.mjs; module/combat/suppression.mjs; module/combat/attack-card.mjs; module/combat/intimidate.mjs; module/combat/field-execution.mjs; module/rules/leadership-talents.mjs::anyIntoTheJawsOfHellHolderExists"
   },
   "leadership.core.ironDiscipline": {
     label: "Все подчинённые персонажа могут перебрасывать проваленные тесты Морали, кроме вызванных самим персонажем. Работает даже без персонажа рядом.",
-    source: "Iron Discipline / Железная Дисциплина", reader: ""
+    source: "Iron Discipline / Железная Дисциплина", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Iron Discipline / Железная Дисциплина»): module/rules/leadership-talents.mjs::ironDisciplineRerollRules; module/rules/sources.mjs; module/rules/adjutant.mjs::subordinatesOf; module/rules/hatred.mjs"
   },
   "leadership.core.livingLegend": {
     label: "Персонаж может использовать Inf вместо F во всех механиках командования и лидерства, если только его цель не имеет соразмерное Inf (начиная…",
-    source: "Living Legend / Живая Легенда", reader: ""
+    source: "Living Legend / Живая Легенда", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Living Legend / Живая Легенда»): module/rules/command-substitution.mjs"
   },
   "leadership.core.protege": {
     label: "Персонаж может выбрать одного подчинённого/Миньона и раз в Ход отдавать ему Личную Команду свободным действием,",
-    source: "Protege / Протеже", reader: ""
+    source: "Protege / Протеже", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Protege / Протеже»): module/rules/leadership-talents.mjs::protegeFreeCommandActive/protegePenalty/protegeActivationPatch; module/sheets/squad-sheet.mjs::_commandApCost/_executeCommand"
   },
   "leadership.core.radiantPresence": {
     label: "Все союзники, способные видеть или слышать персонажа, получают +10 на тесты Морали, кроме вызванных самим персонажем.",
-    source: "Radiant Presence / Блистательное Присутствие", reader: ""
+    source: "Radiant Presence / Блистательное Присутствие", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Radiant Presence / Блистательное Присутствие»): module/rules/radiant-presence-sight.mjs; module/combat/fear.mjs; module/sheets/tabs/disorders.mjs; module/combat/suppression.mjs; module/combat/attack-card.mjs; module/combat/intimidate.mjs; module/combat/field-execution.mjs; module/rules/leadership-talents.mjs::anyRadiantPresenceHolderExists"
   },
   "leadership.core.rally": {
     label: "Когда у отряда падает Слаженность и Лидер имеет Риск 3+, он может за Реакцию пройти Command (W)+0, и при Успехе отряд не теряет Слаженность.",
-    source: "Rally / Сплотить", reader: ""
+    source: "Rally / Сплотить", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Rally / Сплотить»): module/sheets/squad-sheet.mjs; module/rules/leadership-talents.mjs"
   },
   "leadership.core.rancor": {
     label: "Отдавая Команду против Ненавистных врагов или на защиту от них, персонаж получает +10 на эту Команду и +1 к максимуму Успехов от Риска.",
-    source: "Rancor / Злопамятность", reader: ""
+    source: "Rancor / Злопамятность", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Rancor / Злопамятность»): module/rules/leadership-talents.mjs; module/rules/sources.mjs; module/rules/hatred.mjs; module/sheets/squad-sheet.mjs::_effectiveRisk; module/sheets/tabs/disorders.mjs"
   },
   "leadership.core.voiceOfGod": {
     label: "До ½Inf.b (окр.▲) раз за бой, имея Риск 4+ и успешно отдавая Личную Команду, получатель также получает Очко Бесчестия,",
@@ -3029,7 +3070,7 @@ export const CAPABILITIES = {
   "dodge.core.deflectShot": {
     label: "Реализовано (сверка главы 3, решение владельца 18.10.2026): кнопка Парирования на карточке стрелковой атаки без контакта со стрелком работает у носителя с оружием Баланса 1+ (щиты с Оплотом считаются Баланса 1), если снаряд подходит — метательное (класс thrown), луки/арбалеты (lowtech, не рукопашное), ракеты и пусковые (rocket/launcher); степени снимают попадания как у обычного Парирования (не «одно попадание» Щита Клинков); 5+ Успехов на гранате — строка «отбить обратно» (combat/defense.mjs::_performParry, rules/dodge-talents.mjs::deflectableProjectile). НЕ покрыто: признака «дозвуковой» в данных нет — классификация по классу/типу оружия; бросок гранаты обратно — вручную.",
     source: "Deflect Shot / Отбить Выстрел",
-    reader: "module/combat/defense.mjs (_performParry, deflectMode); module/rules/dodge-talents.mjs (deflectableProjectile)"
+    reader: "module/combat/defense.mjs (_performParry, deflectMode; 5+ Успехов — deflectedGrenadeHtml); module/rules/dodge-talents.mjs (deflectableProjectile)"
   },
   "dodge.core.escapeArtist": {
     label: "Реализовано (сверка главы 3): в окне Состязания «Выкрутиться» штрафы теста (Размер, Сжать и прочие, что видит окно) уменьшаются на A.b×5, Успехи удваиваются, а при штрафе ниже A.b×3 тест бросается дважды, берётся лучший (combat/techniques.mjs, combat/grapple.mjs::grappleTechDef, rules/dodge-talents.mjs::escapeArtistRelief). НЕ покрыто: «тесты против Snare» — собственного теста против Snare в системе нет (только свойство оружия); «переброс» реализован как «бросить дважды, лучший» (допущение).",
@@ -3068,7 +3109,7 @@ export const CAPABILITIES = {
   "dodge.core.salto": {
     label: "Реализовано частично. +P.b к пределу Отскока в Раунде — кодом (wdbc-9wvm, combat/recoil-item-bonuses.mjs). НЕ смоделировано: раз в Ход бесплатное Уклонение от шаблона со свойством Linger — в системе нет события «персонаж пересёк оставшийся шаблон», на которое его можно было бы повесить; уклониться от Linger-шаблона бесплатно игрок и ГМ отмечают сами.",
     source: "Salto / Сальто",
-    reader: "module/combat/recoil-item-bonuses.mjs (saltoBonus)"
+    reader: "module/combat/recoil-item-bonuses.mjs (saltoBonus); Linger раз в Ход — module/regions/linger-zone.mjs::saltoEvades"
   },
   "dodge.core.slipAway": {
     label: "Реализовано (сверка главы 3, доработка 25.10.2026): раз в Раунд на Уклонении от атаки Захватом — «+30» до броска или переброс ПОСЛЕ провала (кнопка на карточке, без второй Реакции); в Состязаниях и Борьбе («Выкрутиться» и прочие тесты A) — «+30» до броска либо переброс ПОСЛЕ провала кнопкой на карточке (combat/techniques.mjs::slipAwayContestReroll, раз в Раунд, ОД второй раз не тратятся) — combat/defense.mjs, combat/techniques.mjs, combat/grapple.mjs. НЕ покрыто: «игнорировать авто-ничью из-за Unnatural Characteristic» — встречные тесты Состязаний ничью по Unnatural вообще не разыгрывают, игнорировать нечего.",
@@ -3212,11 +3253,12 @@ export const CAPABILITIES = {
   },
   "psyker.core.alpha": {
     label: "Персонаж может продвигать свой бPR до 15 независимо от W.b и Cor.b. Существует в основном для персонажей не-Хаоситов.",
-    source: "Alpha / Альфа", reader: ""
+    source: "Alpha / Альфа", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Alpha / Альфа»): бPR на листе вводится без потолка по W.b и Cor.b — ограничения, которое снимает Талант, система не ставит; психосилы выше бPR лист спрашивает только подтверждением. Вручную: потолок 15 держит стол."
   },
   "psyker.core.blasphemousIncantation": {
     label: "Персонаж может использовать Путь Силы «Инкантация», а также увеличить время любого ритуала вдвое,",
-    source: "Blasphemous Incantation / Богохульная Инкантация", reader: ""
+    source: "Blasphemous Incantation / Богохульная Инкантация",
+    reader: "module/apps/ritual-cast.mjs::castRitual — галочка «время ×2» в окне ритуала (sheets/ritual-cast-dialog.mjs) даёт Преимущество (rules/ritual-talents.mjs::blasphemousAdvantage, 591-r5). Путь Силы «Инкантация» — выбор силы при касте, отдельной механики нет."
   },
   "psyker.core.calmWinds": {
     label: "Используя Очко Бесчестия для Усмирения Варпа, псайкер может выбрать отменить второй бросок и вернуть потраченное Очко Бесчестия,",
@@ -3235,7 +3277,7 @@ export const CAPABILITIES = {
   },
   "psyker.core.corpusConversion": {
     label: "Псайкер может использовать Путь Силы «Телесная Конверсия».",
-    source: "Corpus Conversion / Телесная Конверсия", reader: ""
+    source: "Corpus Conversion / Телесная Конверсия", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Corpus Conversion / Телесная Конверсия»): module/constants/psyker.mjs"
   },
   "psyker.core.dreamingOfMind": {
     label: "Талант позволяет поддерживать одну выбранную психосилу даже во сне или без сознания (или Оглушённым, если Оглушение прерывает поддержку).",
@@ -3263,7 +3305,7 @@ export const CAPABILITIES = {
   },
   "psyker.core.meditation": {
     label: "За 5 минут медитации персонаж получает +30 на тест Пси-чутья или использует Путь Силы «Медитация».",
-    source: "Meditation / Медитация", reader: ""
+    source: "Meditation / Медитация", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Meditation / Медитация»): галочка «+30» в окне Психочутья; Путь Силы «Медитация» — в окне психотеста; на листе Таланта кнопки «10 мин: −1 Усталости» и «20 мин: −1 урона Характеристики» (выбор Характеристики). Время считает сто…"
   },
   "psyker.core.psyRating": {
     label: "Можно брать множество раз; за каждое взятие +1 PR. Максимум PR = W.b + Cor.b (не-Хаоситы — только до W.b).",
@@ -3301,7 +3343,7 @@ export const CAPABILITIES = {
   },
   "psyker.core.sacrifice": {
     label: "Псайкер может использовать Путь Силы «Жертва».",
-    source: "Sacrifice / Жертва", reader: ""
+    source: "Sacrifice / Жертва", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Sacrifice / Жертва»): module/combat/sacrifice.mjs; module/rules/sacrifice.mjs"
   },
   "psyker.core.signaturePowers": {
     label: "Персонаж выбирает до I.b известных психосил. Раз в Раунд он может потратить Очко Бесчестия для любого теста,",
@@ -3330,7 +3372,7 @@ export const CAPABILITIES = {
   },
   "psyker.core.warpSense": {
     label: "Персонаж может использовать Варп-Чутьё как свободное действие и применяет его пассивно без концентрации.",
-    source: "Warp Sense / Варп-Чутьё", reader: ""
+    source: "Warp Sense / Варп-Чутьё", reader: "module/rules/psy-detect.mjs::hasWarpSense → module/combat/psy-detect.mjs::announcePsyDetection (шёпот с кнопкой «Пси-чутьё (Варп-Чутьё)» при чужой манифестации), ::warpSensePsySense (тест вне Хода), кнопка .wh-psy-warp-sense-btn (module/hooks.mjs)"
   },
   "psyker.core.warpWhisper": {
     label: "Персонаж может уменьшить эPR психосилы на X, чтобы наложить −10×X на тесты Пси-Чутья для её засекания.",
@@ -3389,7 +3431,7 @@ export const CAPABILITIES = {
   "meleeCore.core.everythingAWeapon": {
     label: "Персонаж не получает штрафы на попадание за импровизированное оружие (в т.ч. стрелковое как рукопашное),",
     source: "Everything a Weapon / Всё – Оружие",
-    reader: "module/combat/improvised-item.mjs useSwingItem() — снимает штраф −20 «Дубина» у обычных предметов. Стрелковое как рукопашное и снятие Primitive на торс-попаданиях не читаются (нет отдельного пути для этих случаев)."
+    reader: "module/combat/improvised-item.mjs useSwingItem() — снимает штраф −20 «Дубина» у обычных предметов. Стрелковое как рукопашное — module/combat/weapon-profiles.mjs::improvisedMeleeProfile (без штрафа) и everythingAWeaponStrips (combat/attack.mjs: Избирательная не в торс — без Primitive)."
   },
   "meleeCore.core.falseAdvance": {
     label: "Заканчивая Полудвижение или Полное движение в контакте с врагом, персонаж может провести против него один Финт или Давление за свободное дей…",
@@ -3482,7 +3524,7 @@ export const CAPABILITIES = {
   },
   "meleeCore.core.whirlwindOfDeath": {
     label: "Рукопашные атаки персонажа по Ордам наносят дополнительный урон в Магнитуду, равный ½WS.b (окр.▲).",
-    source: "Whirlwind of Death / Ураган Смерти", reader: ""
+    source: "Whirlwind of Death / Ураган Смерти", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Whirlwind of Death / Ураган Смерти»): module/combat/horde-damage.mjs"
   },
   // ── Стрелок
   "rangedCore.core.aimFocus": {
@@ -3580,7 +3622,7 @@ export const CAPABILITIES = {
   "rangedCore.core.mightyShot": {
     label: "Персонаж добавляет +½BS.b (окр.▲) ко всему своему стрелковому урону, кроме урона по площади (Blast/Spray);",
     source: "Mighty Shot / Могучий Выстрел",
-    reader: "module/rules/damage-talents.mjs::mightyShotDamage — module/combat/attack.mjs (flatBonus, строка в карточке); атаки Орд с листа — talentDamageBonus (module/sheets/horde-sheet.mjs). Распыление без бонуса; у Взрывного бонус не в числе урона, карточка напоминает прибавить его цели в центре шаблона"
+    reader: "module/rules/damage-talents.mjs::mightyShotDamage — module/combat/attack.mjs (flatBonus, строка в карточке); атаки Орд с листа — talentDamageBonus (module/sheets/horde-sheet.mjs). Распыление без бонуса; у Взрывного прибавка идёт цели прямого попадания при применении урона (combat/damage.mjs::directHitData)"
   },
   "rangedCore.core.onThisMark": {
     label: "Персонаж может без штрафов стрелять по невидимым целям, если засекает их методами, дающими только координаты (ауспекс, Mind Radiance),",
@@ -3650,7 +3692,7 @@ export const CAPABILITIES = {
   },
   "rangedCore.core.trickShooter": {
     label: "Персонаж уменьшает на 30 штраф за атаки по необычным целям, не наносящим прямого урона персонажам (выстрел по летящей гранате, сбить шапку,",
-    source: "Trick Shooter / Стрелок-Трюкач", reader: ""
+    source: "Trick Shooter / Стрелок-Трюкач", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Trick Shooter / Стрелок-Трюкач»): галочка «+30» в окне атаки — ставит игрок при выстреле по необычной цели (летящая граната, шапка, монетка). Штраф за необычную цель назначает ГМ; галочка не должна давать больше, чем этот штраф."
   },
   "rangedCore.core.vigilance": {
     label: "РЕАЛИЗОВАНО (16.09.2026, wdbc-1rno.27/.37): «При определении очерёдности одновременных действий (Задержка, Караул), если действие персонажа — стрельба, он может использовать P вместо А». Задержка как отдельное действие в системе не реализована (Караул — единственный потребитель); при Карауле реагирующая сторона сравнивается по max(Ag.total, P.total), а не по одной Ag — тот же принцип «берётся лучшая из разрешённых», что у rules/initiative.mjs::initiativeCharKey.",
@@ -3660,11 +3702,11 @@ export const CAPABILITIES = {
   // ── . — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite..voltageistBlast": {
     label: "Совершая Натиск с Техночудом Voltageist Shield в Процессах, может в конце своего Хода потратить 3⚙,",
-    source: "Voltagheist Blast / Вольтагейст Взрыв", reader: ""
+    source: "Voltagheist Blast / Вольтагейст Взрыв", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Voltagheist Blast / Вольтагейст Взрыв»): кнопка «Вольтагейст Взрыв» (нужно Техночудо Voltagheist Shield) списывает 3 заряда, бросает 1d10+W.b E(El), Pen 0 и применяет урон токенам в радиусе ½W.b (окр.▲) вокруг себя — союзников (до W.b) можно…"
   },
   "elite..voltageistBubble": {
     label: "Имея в Процессах Техночудо Voltageist Shield, может выбрать получить иммунитет к эффектам вакуума и газов,",
-    source: "Voltagheist Bubble / Вольтагейст Пузырь", reader: ""
+    source: "Voltagheist Bubble / Вольтагейст Пузырь", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Voltagheist Bubble / Вольтагейст Пузырь»): module/rules/vacuum.mjs"
   },
   // ── Азуриани — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite.azuriani.fullShelter": {
@@ -3693,8 +3735,8 @@ export const CAPABILITIES = {
     source: "Cruelty / Жестокость (Дредноут)", reader: "module/rules/dreadnought.mjs::SANITY_RECOVERY_TALENTS, module/sheets/actor-sheet.mjs::onSanityTalentRecover"
   },
   "elite.drednouty.endurance": {
-    label: "Когда пилот или Дредноут получает непоглощённый урон хотя бы 3 раза с конца своего предыдущего Хода, Смоделирована только трата/бросок (та же кнопка панели, что у Cruelty) — счётчик «3-й урон подряд» не отслеживается автоматически, самоотчёт игрока.",
-    source: "Endurance / Превозмогание", reader: "module/rules/dreadnought.mjs::SANITY_RECOVERY_TALENTS, module/sheets/actor-sheet.mjs::onSanityTalentRecover"
+    label: "Когда пилот или Дредноут получает непоглощённый урон хотя бы 3 раза с конца своего предыдущего Хода — Очко Бесчестия: вернуть потерянное Здравомыслие, иммунитет до конца следующего Хода, +2d10 (кнопка панели Дредноута; счётчик ведётся сам).",
+    source: "Endurance / Превозмогание", reader: "module/combat/endurance.mjs (счётчик попаданий, возврат, иммунитет); module/rules/dreadnought.mjs::SANITY_RECOVERY_TALENTS, module/sheets/actor-sheet.mjs::onSanityTalentRecover"
   },
   "elite.drednouty.ferumInfernus": {
     label: "Если Здравомыслие ниже ½Inf +5, каждый час восстанавливает 1 Здравомыслия. Смоделировано (module/rules/dreadnought.mjs::ferumInfernusActive/Threshold) — порог и индикатор «активна» считаются автоматически, тик +1 в час — кнопка панели (часовой таймер не тикает сам, тот же случай, что Электростимуляторы/Препараты).",
@@ -3722,7 +3764,7 @@ export const CAPABILITIES = {
   },
   "elite.drednouty.venerable": {
     label: "Использовав Избегание и всё равно получив попадание, может подставить под удар любую сторону,",
-    source: "Venerable / Почтенный", reader: ""
+    source: "Venerable / Почтенный", reader: "module/combat/venerable.mjs (venerableAfterEvasion ← combat/walker.mjs Уклонение/Парирование Шагохода; venerableAdjustHit ← combat/damage.mjs ветка техники) + module/rules/venerable.mjs: сторона с наибольшей бронёй, Ходовая/Орудие → Корпус, первое попадание — переброс кубиков урона, меньший. Heroic Presence на Дредноут — вручную (Черта машины)"
   },
   // ── Книга_Пустоты\Варп_навигация — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite.knigaPustoty.varpNavigatsiya.burdenOfResponsibility": {
@@ -3935,7 +3977,7 @@ export const CAPABILITIES = {
   // ── Таланты_одержимых\Дары___Движение — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite.talantyOderzhimyh.daryDvizhenie.beastLegs": {
     label: "Digitigrade (4) + Deadly Natural Weapon (Копыта) от Проявления; если руки — когти, ещё Quadruped (1).",
-    source: "Beast Legs / Дар: Звериные Ноги", reader: "module/apps/mechanics.mjs (kind:\"integralAttack\") + module/rules/invocation-natural.mjs invocationNaturalAdd() — рейтинг DNW от Проявления по Порче (wdbc-o368c); Digitigrade (4) — kind:\"trait\"; Quadruped при когтях — не механизировано"
+    source: "Beast Legs / Дар: Звериные Ноги", reader: "module/apps/mechanics.mjs (kind:\"integralAttack\") + module/rules/invocation-natural.mjs invocationNaturalAdd() — рейтинг DNW от Проявления по Порче (wdbc-o368c); Digitigrade (4) — kind:\"trait\"; Quadruped при когтях — module/rules/twin-spirit.mjs::manifestTraitPlan"
   },
   "elite.talantyOderzhimyh.daryDvizhenie.fluidForm": {
     label: "Amorphous + Crawler: просачивается через узкие проходы, облепляет врага.",
@@ -3960,7 +4002,7 @@ export const CAPABILITIES = {
   },
   "elite.talantyOderzhimyh.daryEdinenie.mentor": {
     label: "Хост получает до 3 Навыков/Талантов уровня демона (если демон позволяет); набор меняется при активации.",
-    source: "Mentor / Дар: Ментор", reader: "module/apps/twin-spirit.mjs::chooseMentor — до 3 Талантов/Навыков с листа демона до конца Проявления (clearMentor). Групповые Навыки — вручную"
+    source: "Mentor / Дар: Ментор", reader: "module/apps/twin-spirit.mjs::chooseMentor — до 3 Талантов/Навыков с листа демона до конца Проявления (clearMentor), групповые Навыки — тоже"
   },
   "elite.talantyOderzhimyh.daryEdinenie.stacking": {
     label: "Daemonic Presence (10/10) + способности по демону (зависит от Двойного Духа — см. блок Наслоения).",
@@ -3993,7 +4035,7 @@ export const CAPABILITIES = {
   },
   "elite.talantyOderzhimyh.daryZaschita.veilOfDarkness": {
     label: "Облако тьмы: все зрячие атаки по нему −20.",
-    source: "Veil of Darkness / Дар: Завеса Тьмы", reader: ""
+    source: "Veil of Darkness / Дар: Завеса Тьмы", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Veil of Darkness / Дар: Завеса Тьмы»): module/sheets/attack/mods.mjs"
   },
   // ── Таланты_одержимых\Дары___Оружие — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite.talantyOderzhimyh.daryOruzhie.fusion": {
@@ -4002,7 +4044,7 @@ export const CAPABILITIES = {
   },
   "elite.talantyOderzhimyh.daryOruzhie.gunArm": {
     label: "Пистолет/винтовка втягивается в предплечье: одной рукой без штрафов, не тратит боеприпасы; Reinforced, Wrist, Дары-усилители.",
-    source: "Gun Arm / Дар: Рука-Пушка", reader: ""
+    source: "Gun Arm / Дар: Рука-Пушка", reader: "module/rules/gun-arm.mjs (одной рукой, без стандартных боеприпасов); module/rules/possession-weapon-gifts.mjs (Reinforced, Wrist, Дары-усилители)"
   },
   // ── Таланты_одержимых\Дары___Трансформация — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite.talantyOderzhimyh.daryTransformatsiya.horns": {
@@ -4015,7 +4057,7 @@ export const CAPABILITIES = {
   },
   "elite.talantyOderzhimyh.daryTransformatsiya.massiveMaw": {
     label: "Bite + Deadly Natural Weapon (Укус) от Проявления; при попадании укусом — Захват; может не наносить урон.",
-    source: "Massive Maw / Дар: Огромная Пасть", reader: "module/apps/mechanics.mjs (kind:\"integralAttack\") + module/rules/invocation-natural.mjs invocationNaturalAdd() — рейтинг DNW от Проявления по Порче (wdbc-o368c); Захват при попадании и отказ от урона — не механизированы"
+    source: "Massive Maw / Дар: Огромная Пасть", reader: "module/apps/mechanics.mjs (kind:\"integralAttack\") + module/rules/invocation-natural.mjs invocationNaturalAdd() — рейтинг DNW от Проявления по Порче (wdbc-o368c); Захват при попадании — module/combat/possession-maw.mjs (кнопка карточки)"
   },
   "elite.talantyOderzhimyh.daryTransformatsiya.maw": {
     label: "Bite с рейтингом Deadly Natural Weapon от Проявления.",
@@ -4057,7 +4099,7 @@ export const CAPABILITIES = {
   },
   "elite.talantyOderzhimyh.talantyArhetipa.sharedDefense": {
     label: "Доп. Реакция, тратит её только неконтролирующая тело душа (свои Хар-ки/Навыки без Проявления и Даров).",
-    source: "Shared Defense / Общая Защита", reader: ""
+    source: "Shared Defense / Общая Защита", reader: "module/combat/body-control.mjs::chooseSharedDefense/spendSharedDefense ← combat/defense.mjs (_performDodge/_performParry): в бою окно «тело или вторая душа», доп. Реакция раз в Раунд; бросок по A/WS и Навыку неконтролирующей души (демон — связанный лист, хост — свой) без поправок Даров и подмены WS/BS (rules/body-control.mjs::secondSoulDefence/withoutPossessionMods)"
   },
   "elite.talantyOderzhimyh.talantyArhetipa.sharedPain": {
     label: "В Проявлении: потратить ОБ, уменьшить непоглощённый урон до 1; проигнорированный урон переносится на дух демона.",
@@ -4077,7 +4119,7 @@ export const CAPABILITIES = {
   },
   "elite.talantyOderzhimyh.talantyArhetipa.switch": {
     label: "Хост или демон раз в Ход за свободное действие передаёт контроль над телом другому.",
-    source: "Switch / Подменить", reader: ""
+    source: "Switch / Подменить", reader: "кнопка Таланта (kind:script usePossessedSwitch) → module/combat/body-control.mjs::useSwitch: метка bodyControl (кто ведёт тело), раз в Ход в бою, карточка в чат. Захват тела демоном тестом W vs W — вручную"
   },
   // ── Элитные_архетипы\Архимаг — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite.elitnyeArhetipy.arhimag.exemptus": {
@@ -4111,7 +4153,7 @@ export const CAPABILITIES = {
   },
   "elite.elitnyeArhetipy.arhimagos.avatarOfMetal": {
     label: "Разум полностью перехватывает контроль над одним из слуг. В свой Ход может взять под прямой контроль одного из подчинённых,",
-    source: "Avatar of Metal / Аватар Металла", reader: "combat/archmagos.mjs::useAvatarOfMetal (I Архимагоса вместо WS/BS слуги), Процесс — rules/technomystic-talents.mjs::processCostTotal ← archmagos-talents.mjs::avatarProcessCost"
+    source: "Avatar of Metal / Аватар Металла", reader: "combat/archmagos.mjs::useAvatarOfMetal (I Архимагоса вместо WS/BS слуги), «Под контролем» — combat/actor-control-sync.mjs::syncAvatarControl (права, Инициатива, Очко Бесчестия), Процесс — rules/technomystic-talents.mjs::processCostTotal ← archmagos-talents.mjs::avatarProcessCost"
   },
   "elite.elitnyeArhetipy.arhimagos.concordax": {
     label: "Достигает истинного машинного единения со слугами, сливая их сознание в единый вычислительный хор.",
@@ -4153,27 +4195,27 @@ export const CAPABILITIES = {
   // ── Элитные_архетипы\Берсерк_Кхорна — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite.elitnyeArhetipy.berserkKhorna.bloodOffering": {
     label: "Когда с лезвий стекает кровь жизни, мощь Владыки Резни пробивает барьеры и трюки трусливых чародеев и демонов.",
-    source: "Blood Offering / Кровавое Подношение", reader: ""
+    source: "Blood Offering / Кровавое Подношение", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Blood Offering / Кровавое Подношение»): module/sheets/tabs/body.mjs::setDeceased; module/combat/khorne-berserker.mjs::registerKhorneKill; module/combat/attack.mjs"
   },
   "elite.elitnyeArhetipy.berserkKhorna.forHeCaresNot": {
     label: "Кхорн награждает дарящих кровью — как врагов, так и последователей. Когда Берсерк страдает от Кровотечения,",
-    source: "For He Cares Not / Ему Не Важно", reader: ""
+    source: "For He Cares Not / Ему Не Важно", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «For He Cares Not / Ему Не Важно»): module/rules/berserker-talents.mjs::meleeBaseBonus; module/rules/khorne-berserker.mjs::forHeCaresNotBonus; module/combat/khorne-berserker.mjs::payFuriousReaction; module/sheets/attack/dialog.mjs"
   },
   "elite.elitnyeArhetipy.berserkKhorna.paintItRed": {
     label: "Лезвия пропитаны жаждой крови. Рукопашное оружие R Dmg наносит Экстремальный Урон, если на любом кубике урона (даже отброшенном) выпало 8 в…",
-    source: "Paint It Red / Окрась Всё в Красный", reader: ""
+    source: "Paint It Red / Окрась Всё в Красный", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Paint It Red / Окрась Всё в Красный»): module/combat/attack.mjs::rollExtremeDamage; module/combat/damage.mjs; module/combat/khorne-berserker.mjs::paintItRedBleeds"
   },
   "elite.elitnyeArhetipy.berserkKhorna.redStreak": {
     label: "Если вооружён рукопашным оружием, наносящим R Dmg, может свободным действием нанести себе 1 непоглощаемого R Dmg и покрыть клинки кровью.",
-    source: "Red Streak / Красная Полоса", reader: ""
+    source: "Red Streak / Красная Полоса", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Red Streak / Красная Полоса»): module/combat/khorne-berserker.mjs::useRedStreak"
   },
   "elite.elitnyeArhetipy.berserkKhorna.skullOffering": {
     label: "Череп достойного противника — лучшее подношение Кхорну. Убив в рукопашном бою вражеского командира, чемпиона,",
-    source: "Skull Offering / Подношение Черепов", reader: ""
+    source: "Skull Offering / Подношение Черепов", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Skull Offering / Подношение Черепов»): module/combat/khorne-berserker.mjs::registerKhorneKill; module/combat/attack.mjs; module/rules/khorne-berserker.mjs::skullOfferingBonus"
   },
   "elite.elitnyeArhetipy.berserkKhorna.temperedInBlood": {
     label: "Мощь кузницы Кровавого Бога пронизывает оружие сквозь покрывающую его кровь. Если рукопашное оружие R Dmg нанесло хотя бы 1 урона в этом бою…",
-    source: "Tempered in Blood / Закалённое в Крови", reader: ""
+    source: "Tempered in Blood / Закалённое в Крови", reader: "module/rules/khorne-berserker.mjs (temperedRules, stripTemperedDestroy) + module/combat/khorne-berserker.mjs (temperedOnDamage, temperedGuardDestroy)"
   },
   // ── Элитные_архетипы\Броненосец — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite.elitnyeArhetipy.bronenosets.chaosGreatbow": {
@@ -4190,7 +4232,7 @@ export const CAPABILITIES = {
   },
   "elite.elitnyeArhetipy.bronenosets.exaltedPlate": {
     label: "Порча в душе Броненосца проникает в его латы и укрепляет их. Может потратить Очко Бесчестия, чтобы до конца боя или сцены получить +½Cor.",
-    source: "Exalted Plate / Возвышенные Латы", reader: ""
+    source: "Exalted Plate / Возвышенные Латы", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Exalted Plate / Возвышенные Латы»): кнопка «Возвышенные Латы» на панели «Возможности сейчас» списывает 1 Очко Бесчестия и включает Талант до конца боя или сцены; пока включено, ко всем участкам тела прибавляется ½Cor.b (окр.▲) AP — Брон…"
   },
   "elite.elitnyeArhetipy.bronenosets.hedgehog": {
     label: "Узкие ломкие шипы вырастают из лат. Броня получает модификацию «Шипы», но наносимый шипами урон получает свойство Crippling (½Cor.b, окр.▲),",
@@ -4215,23 +4257,23 @@ export const CAPABILITIES = {
   // ── Элитные_архетипы\Вампир — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite.elitnyeArhetipy.vampir.pactStage1": {
     label: "Укус получает свойства Precise и Razor Sharp, наносит жертве 3d10 урона в W и 2 Обескровливания, а Вампир получает 2 Жажды.",
-    source: "Pact Stage 1 / Стадия Пакта 1", reader: ""
+    source: "Pact Stage 1 / Стадия Пакта 1", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Pact Stage 1 / Стадия Пакта 1»): максимум Жажды +3, лимит траты за Раунд +1 (из них как Очки Бесчестия +1); укус даёт 2 Жажды, 3d10 в W, 2 Обескровливания и тест W+10 на Ступор жертвы (кнопка Черты Жажда); перед решением пить видны Р…"
   },
   "elite.elitnyeArhetipy.vampir.pactStage2": {
     label: "Совершая укус, может потратить 1 Реакцию, чтобы нанести жертве ещё 1d10 урона в W и 1 Обескровливания, получая ещё 1 Жажды.",
-    source: "Pact Stage 2 / Стадия Пакта 2", reader: ""
+    source: "Pact Stage 2 / Стадия Пакта 2", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Pact Stage 2 / Стадия Пакта 2»): максимум Жажды +3, лимит за Раунд +1; укус за Реакцию — ещё 1d10/1/1. Кнопка «Боевая форма» списывает 3 Жажды и включает +10 к S, T и A (со Стадии 3 — ещё +10 одной по выбору) и Трейты на Cor.b×10 мин…"
   },
   "elite.elitnyeArhetipy.vampir.pactStage3": {
     label: "Совершая укус, может потратить 1 Реакцию, чтобы нанести ещё 2d10 урона в W и 2 Обескровливания, получая ещё 2 Жажды. Выпивая жертву до дна,",
-    source: "Pact Stage 3 / Стадия Пакта 3", reader: ""
+    source: "Pact Stage 3 / Стадия Пакта 3", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Pact Stage 3 / Стадия Пакта 3»): максимум Жажды +3, лимит за Раунд +1 (как Очки Бесчестия +1); укус за Реакцию — 2d10/2/2; 2 эффекта Испивания Души; Unnatural на ½Cor.b минут; в боевой форме ещё +10 к S, T или A по выбору (окно при в…"
   },
   "elite.elitnyeArhetipy.vampir.pactStage4": {
     label: "При укусе может потратить до 2 Реакций для увеличения урона в W и получения дополнительной Жажды.",
-    source: "Pact Stage 4 / Стадия Пакта 4", reader: ""
+    source: "Pact Stage 4 / Стадия Пакта 4", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Pact Stage 4 / Стадия Пакта 4»): максимум Жажды +3, лимит за Раунд +1; Черта Daemonic (3); до 2 Реакций на укус; кровь от когтей боевой формы (без Ступора и Реакций); в боевой форме Daemonic Presence (10/10), Nimble (10), Deadly Natu…"
   },
   "elite.elitnyeArhetipy.vampir.pactStage5": {
     label: "Может пить кровь от любого рукопашного попадания клинковым оружием, а не только укусом (но это не вводит жертву в Ступор и нельзя тратить Ре…",
-    source: "Pact Stage 5 / Стадия Пакта 5", reader: ""
+    source: "Pact Stage 5 / Стадия Пакта 5", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Pact Stage 5 / Стадия Пакта 5»): максимум Жажды +6, лимит траты за Раунд +1 (как Очки Бесчестия +1); кровь от клинкового оружия (без Ступора и Реакций); кнопки «Полудействие за 2 Жажды» и «Жажда вместо Реакции» (раз в Раунд); изгнани…"
   },
   // ── Элитные_архетипы\Варп_Кузнец — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite.elitnyeArhetipy.varpKuznets.cellOfShame": {
@@ -4282,35 +4324,35 @@ export const CAPABILITIES = {
   // ── Элитные_архетипы\Ветеран_Долгой_Войны — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite.elitnyeArhetipy.veteranDolgoyVoyny.builderOfBridges": {
     label: "Может обращать (меняя местами десятки и единицы) броски на любые социальные взаимодействия с другими Хаоситами.",
-    source: "Builder of Bridges / Строитель Мостов", reader: ""
+    source: "Builder of Bridges / Строитель Мостов", reader: "module/rules/veteran-doubles.mjs::socialDouble → sheets/actor-sheet.mjs"
   },
   "elite.elitnyeArhetipy.veteranDolgoyVoyny.diabolist": {
     label: "В свой Ход может потратить Очко Бесчестия, чтобы до конца боя/сцены иметь возможность обращать (меняя местами десятки и единицы) броски на р…",
-    source: "Diabolist / Дьяболист", reader: ""
+    source: "Diabolist / Дьяболист", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Diabolist / Дьяболист»): кнопка «Дьяболист» на панели «Возможности сейчас» списывает 1 Очко Бесчестия и включает Талант до конца боя или сцены (на листе — «ВКЛ до конца боя»); пока включено, в окне манифестации психосилы есть…"
   },
   "elite.elitnyeArhetipy.veteranDolgoyVoyny.hubReaver": {
     label: "В узких тоннелях улья, коридорах корабля или траншеях Имперской Гвардии чувствует себя как дома. В свой Ход может потратить Очко Бесчестия,",
-    source: "Hub Reaver / Разоритель Хабов", reader: ""
+    source: "Hub Reaver / Разоритель Хабов", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Hub Reaver / Разоритель Хабов»): кнопка «Разоритель Хабов» на панели «Возможности сейчас» списывает 1 Очко Бесчестия и включает Талант до конца боя или сцены; пока включено, обращение броска (десятки ↔ единицы) — строка «обратить циф…"
   },
   "elite.elitnyeArhetipy.veteranDolgoyVoyny.lordReaper": {
     label: "В свой Ход может потратить Очко Бесчестия, чтобы обращать (меняя местами десятки и единицы) любые броски на действия против рядовых противни…",
-    source: "Lord Reaper / Лорд Жнец", reader: ""
+    source: "Lord Reaper / Лорд Жнец", reader: "module/rules/veteran-doubles.mjs::lordReaperDouble → combat/attack.mjs"
   },
   "elite.elitnyeArhetipy.veteranDolgoyVoyny.proselyte": {
     label: "Может обращать (меняя местами десятки и единицы) броски на любые социальные взаимодействия с Имперцами.",
-    source: "Proselyte / Прозелит", reader: ""
+    source: "Proselyte / Прозелит", reader: "module/rules/veteran-doubles.mjs::socialDouble → sheets/actor-sheet.mjs"
   },
   "elite.elitnyeArhetipy.veteranDolgoyVoyny.shadowStalker": {
     label: "В свой Ход может потратить Очко Бесчестия, чтобы до конца боя/сцены обращать (меняя местами десятки и единицы) броски на скрытность,",
-    source: "Shadow Stalker / Крадущийся в Тенях", reader: ""
+    source: "Shadow Stalker / Крадущийся в Тенях", reader: "module/rules/veteran-doubles.mjs::shadowStalkerDice → combat/attack.mjs"
   },
   "elite.elitnyeArhetipy.veteranDolgoyVoyny.slayerOfChampions": {
     label: "В свой Ход может потратить Очко Бесчестия и отметить одного противника. До конца боя может обращать (меняя местами десятки и единицы) любые…",
-    source: "Slayer of Champions / Убийца Чемпионов", reader: ""
+    source: "Slayer of Champions / Убийца Чемпионов", reader: "module/rules/veteran-doubles.mjs::slayerDouble → combat/attack.mjs"
   },
   "elite.elitnyeArhetipy.veteranDolgoyVoyny.warSage": {
     label: "Может обращать (меняя местами десятки и единицы) броски на Знания для распознания способностей противников.",
-    source: "War Sage / Боевой Мудрец", reader: ""
+    source: "War Sage / Боевой Мудрец", reader: "module/rules/veteran-doubles.mjs::warSageRules (источник astartesElite)"
   },
   // ── Элитные_архетипы\Виткис — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite.elitnyeArhetipy.vitkis.battleSage": {
@@ -4681,23 +4723,23 @@ export const CAPABILITIES = {
   // ── Элитные_архетипы\Когитор — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite.elitnyeArhetipy.kogitor.cogitorPactStage1": {
     label: "Продолжает трансформироваться в конструкта: кровеносная и нервная системы превращаются в сети металлических трубок и проводов,",
-    source: "Cogitor Pact Stage 1 / Стадия Пакта 1 (Когитор)", reader: ""
+    source: "Cogitor Pact Stage 1 / Стадия Пакта 1 (Когитор)", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Cogitor Pact Stage 1 / Стадия Пакта 1 (Когитор)»): максимум Очков Вдохновения +1; Машина (1); кнопка «Ускорение мысли» раз в Ход списывает очко, даёт +1 ОД и ставит штраф Стадии на действия до конца Хода (сам, в бросках); Haywire без Sanctified не дей…"
   },
   "elite.elitnyeArhetipy.kogitor.cogitorPactStage2": {
     label: "Трансформация расширяется: кости становятся металлическими, мышцы превращаются в пучки ЭФМ или гидравлики,",
-    source: "Cogitor Pact Stage 2 / Стадия Пакта 2 (Когитор)", reader: ""
+    source: "Cogitor Pact Stage 2 / Стадия Пакта 2 (Когитор)", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Cogitor Pact Stage 2 / Стадия Пакта 2 (Когитор)»): максимум Очков Вдохновения +1; Машина (всего 2); вес ношения, подъёма и толкания ×2. Кнопка «Смерть в поле зрения» раз в Раунд: Реакция (на Стадии 5 — без неё) и Logic+0, при Успехе Вдохновение восста…"
   },
   "elite.elitnyeArhetipy.kogitor.cogitorPactStage3": {
     label: "Последние остатки плоти обращаются в машинную форму: кожа превращается в металлическую ткань, глаза — в кристаллические сенсоры,",
-    source: "Cogitor Pact Stage 3 / Стадия Пакта 3 (Когитор)", reader: ""
+    source: "Cogitor Pact Stage 3 / Стадия Пакта 3 (Когитор)", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Cogitor Pact Stage 3 / Стадия Пакта 3 (Когитор)»): максимум Очков Вдохновения +1, восстановление — 2 очка; Машина (всего 3); иммунитет к Кровотечению и Обескровливанию; непоглощённый R, I или X Dmg — карточка «Пламя из раны» с кнопками урона по всем в…"
   },
   "elite.elitnyeArhetipy.kogitor.cogitorPactStage4": {
     label: "Кости и мышцы трансмутируют в конструкты из сияющих кристаллов и колдовского пламени, частично просвечивающие через трещины в коже,",
-    source: "Cogitor Pact Stage 4 / Стадия Пакта 4 (Когитор)", reader: ""
+    source: "Cogitor Pact Stage 4 / Стадия Пакта 4 (Когитор)", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Cogitor Pact Stage 4 / Стадия Пакта 4 (Когитор)»): максимум Очков Вдохновения +1; Черты Daemonic (3), Daemonic Armament (½I.b/½W.b) и Regeneration (1; тест по большей из I и W), Машина (всего 4) выдаются Конструктором. Вручную: смена внешности, вынуто…"
   },
   "elite.elitnyeArhetipy.kogitor.cogitorPactStage5": {
     label: "Полностью трансформируется в конструкт из сияющих кристаллов и колдовского пламени и даже поглощает всё снаряжение,",
-    source: "Cogitor Pact Stage 5 / Стадия Пакта 5 (Когитор)", reader: ""
+    source: "Cogitor Pact Stage 5 / Стадия Пакта 5 (Когитор)", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Cogitor Pact Stage 5 / Стадия Пакта 5 (Когитор)»): максимум Очков Вдохновения +1, восстановление — 3 очка; +9 Ран и Черты Deadly Natural Weapons (3, кулаки), Warp Weapon, Swarm (1d5) и Машина (всего 5) выдаются Конструктором; «Смерть в поле зрения» бе…"
   },
   // ── Элитные_архетипы\Когнитэ — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite.elitnyeArhetipy.kognite.corruptedCall": {
@@ -4795,11 +4837,11 @@ export const CAPABILITIES = {
   },
   "elite.elitnyeArhetipy.kuznetsKrovi.daemonPlate": {
     label: "Может вселить порабощённого демона в любой полный доспех. Такой демонический доспех даёт владельцу Трейты Daemonic,",
-    source: "Daemon Plate / Демонические Латы", reader: "module/combat/blood-smith-talents.mjs::useDaemonPlate (Механика на доспехе)"
+    source: "Daemon Plate / Демонические Латы", reader: "module/combat/blood-smith-talents.mjs::useDaemonPlate (Механика на доспехе), combat/actor-control-sync.mjs::plateChanged/plateClock и actor-control-cast.mjs (Владычество носителя при надевании и каждые сутки)"
   },
   "elite.elitnyeArhetipy.kuznetsKrovi.fealty": {
     label: "Поработив демона в схватке, может потребовать его Истинное Имя, и тот обязан его раскрыть.",
-    source: "Fealty / Присяга", reader: ""
+    source: "Fealty / Присяга", reader: "ПРАВИЛО СТОЛА (справка Аудита 04.12.2026): требование Истинного Имени у порабощённого демона решает стол — галочка в окне броска."
   },
   "elite.elitnyeArhetipy.kuznetsKrovi.unforge": {
     label: "Одного слова достаточно, чтобы разрушить своё демоническое оружие. Раз в Ход за свободное действие может уничтожить одно демоническое оружие…",
@@ -4866,7 +4908,7 @@ export const CAPABILITIES = {
   },
   "elite.elitnyeArhetipy.lordDiskordant.stalkersmith": {
     label: "Даже лишённый скакуна легко его заменит за счёт рутин создания оболочки и ритуала вселения. Делает тесты Крафта оболочки Адского Сталкера,",
-    source: "Stalkersmith / Кузнец Сталкеров", reader: ""
+    source: "Stalkersmith / Кузнец Сталкеров", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Stalkersmith / Кузнец Сталкеров»): галочка +30 в окне Ремесла и Технологии — ставит игрок, когда тест касается оболочки Адского Сталкера (крафт, ремонт). Вручную: +30 к Ритуалу Машинной Одержимости для оболочки и Банк Успехов 50 для её…"
   },
   "elite.elitnyeArhetipy.lordDiskordant.torturedSpirit": {
     label: "Вырывает духи машин вместе с когитаторами из избранных повреждённых им машин и встраивает их в оболочку Адского Сталкера.",
@@ -4967,7 +5009,7 @@ export const CAPABILITIES = {
   // ── Элитные_архетипы\Монарх — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite.elitnyeArhetipy.monarh.awakening": {
     label: "Электростимуляцией и ослаблением рунических цепей пробуждает вассала к полному бодрствованию.",
-    source: "Awakening / Пробуждение", reader: "combat/monarch.mjs::useAwakening (+3 к ОД вассала, встречный W+0 — rules/test-kind.mjs::resolveOpposed)"
+    source: "Awakening / Пробуждение", reader: "combat/monarch.mjs::useAwakening (+3 к ОД вассала, встречный W+0 — rules/test-kind.mjs::resolveOpposed; проигрыш — «Под контролем» до следующего Хода)"
   },
   "elite.elitnyeArhetipy.monarh.cerebralChanneling": {
     label: "Тонкая калибровка контрольных цепей Короны позволяет эффективнее координировать долговременные усилия вассалов.",
@@ -4996,7 +5038,7 @@ export const CAPABILITIES = {
   },
   "elite.elitnyeArhetipy.moritat.loneWarrior": {
     label: "Полагается только на себя. Когда в пределах 15м нет ни одного дружественного персонажа, не получает преимуществ дружественных психосил и не находится в секторе обстрела дружественного Караула,",
-    source: "Lone Warrior / Одинокий Воин", reader: ""
+    source: "Lone Warrior / Одинокий Воин", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Lone Warrior / Одинокий Воин»): строка переброса «Одинокий Воин» в окне атаки (лучший из двух). Условия (стрелковая атака, ни одного союзника в 15 м, нет дружественных психосил и Караула) и «раз в Раунд» отмечает игрок."
   },
   "elite.elitnyeArhetipy.moritat.mortido": {
     label: "Танцует на грани верной гибели. В начале своего Хода, если в его поле зрения есть противники, может потратить все свои Реакции,",
@@ -5042,7 +5084,7 @@ export const CAPABILITIES = {
   },
   "elite.elitnyeArhetipy.obliterator.fireproof": {
     label: "Бронированное тело отращивает огнеупорный слой и систему пожаротушения. Получает иммунитет к эффекту Горения и +5 AP против E(Fl) Dmg.",
-    source: "Fireproof / Огнеупорный", reader: ""
+    source: "Fireproof / Огнеупорный", reader: "module/combat/extinguisher.mjs::useFireproof (кнопка)"
   },
   "elite.elitnyeArhetipy.obliterator.mutilator": {
     label: "Модифицирует себя для ближнего боя. Может за полудействие потерять Трейт Auto-Stabilized и убрать ограничение на Бег и скорость Натиска,",
@@ -5067,7 +5109,7 @@ export const CAPABILITIES = {
   },
   "elite.elitnyeArhetipy.pitati.piercingShot": {
     label: "Переполняет пулю чистой психической мощью, превращая её в пушечное ядро. При Рунном Выстреле может вместо вплетения психосилы за полудействи…",
-    source: "Piercing Shot / Сквозной Выстрел", reader: "module/combat/pitati.mjs::usePiercingShot → rules/runic-shot.mjs::runicShotBonus (тPR ×2)"
+    source: "Piercing Shot / Сквозной Выстрел", reader: "module/combat/pitati.mjs::usePiercingShot → rules/runic-shot.mjs::runicShotBonus (тPR ×2); пролёт к следующей цели — pitati.mjs::piercingPassThrough (кнопка карточки) → rules/runic-shot.mjs::piercingNextHit"
   },
   "elite.elitnyeArhetipy.pitati.runicArtillery": {
     label: "Способен стрелять с невероятной дальностью. Совершая рунный выстрел после Полного Прицеливания при поддержании психосилы Preternatural Aware…",
@@ -5084,23 +5126,23 @@ export const CAPABILITIES = {
   // ── Элитные_архетипы\Ревенант — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite.elitnyeArhetipy.revenant.revenantPactStage1": {
     label: "Может за свободное действие вселить Мстительный Дух в одно из своих Оружий Возмездия, сделав его Демоническим Оружием,",
-    source: "Revenant Pact Stage 1 / Стадия Пакта 1 (Ревенант)", reader: ""
+    source: "Revenant Pact Stage 1 / Стадия Пакта 1 (Ревенант)", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Revenant Pact Stage 1 / Стадия Пакта 1 (Ревенант)»): максимум Очков Мести +1; кнопка вселяет Духа в оружие — Демоническое Оружие с выбранными свойствами из таблиц Кхорна и Неделимого (число по Стадии); переселение или смена свойств — Очко Мести; «Дух ух…"
   },
   "elite.elitnyeArhetipy.revenant.revenantPactStage2": {
     label: "За свободное действие может потратить 1 Очко Мести, чтобы принять Грозную Форму до конца боя или сцены, окружив себя иллюзорной пеленой,",
-    source: "Revenant Pact Stage 2 / Стадия Пакта 2 (Ревенант)", reader: ""
+    source: "Revenant Pact Stage 2 / Стадия Пакта 2 (Ревенант)", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Revenant Pact Stage 2 / Стадия Пакта 2 (Ревенант)»): максимум Очков Мести +1; кнопка «Грозная Форма» списывает Очко и до конца боя или сцены даёт Преимущество на Interrogate и Intimidate, переброс проваленных атак по Ненавистным целям и Преимущество по …"
   },
   "elite.elitnyeArhetipy.revenant.revenantPactStage3": {
     label: "Грозная Форма принимает ещё более пугающие и демонические формы, наслаиваясь поверх лица ужасающей маской, что даёт рейтинг Страха 1.",
-    source: "Revenant Pact Stage 3 / Стадия Пакта 3 (Ревенант)", reader: ""
+    source: "Revenant Pact Stage 3 / Стадия Пакта 3 (Ревенант)", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Revenant Pact Stage 3 / Стадия Пакта 3 (Ревенант)»): максимум Очков Мести +1; Страх 1 в Грозной Форме (запись Стадии 2); −10 (Избирательные ещё −10) по Ревенанту в форме, ×2 при Заклятом Враге в бою для всех, кроме него; в начале своего Хода при Заклято…"
   },
   "elite.elitnyeArhetipy.revenant.revenantPactStage4": {
     label: "Отныне считается демоном в Хосте собственного тела и получает Трейт Daemonic (3). При смерти или изгнании может быть призван как низший демо…",
-    source: "Revenant Pact Stage 4 / Стадия Пакта 4 (Ревенант)", reader: ""
+    source: "Revenant Pact Stage 4 / Стадия Пакта 4 (Ревенант)", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Revenant Pact Stage 4 / Стадия Пакта 4 (Ревенант)»): максимум Очков Мести +1; Черта Daemonic (3); в Грозной Форме, если Дух не в оружии, — 10 Аблативных Ран и кнопка «Воплощённый Дух» (телепорт 8 м, атака вне лимита, неощутимость на Раунд; лимит атак и …"
   },
   "elite.elitnyeArhetipy.revenant.revenantPactStage5": {
     label: "Может выбрать до 2 новых Оружий Возмездия: одно до R2 и одно до R3. Его Оружие Возмездия, сделанное Оружием Наследия,",
-    source: "Revenant Pact Stage 5 / Стадия Пакта 5 (Ревенант)", reader: ""
+    source: "Revenant Pact Stage 5 / Стадия Пакта 5 (Ревенант)", reader: "РЕАЛИЗОВАНО (сверка Аудита 04.12.2026, заметка «Revenant Pact Stage 5 / Стадия Пакта 5 (Ревенант)»): максимум Очков Мести +1; кнопки — тест W+0 за убитую Ненавистную цель, «Убил Заклятого Врага» (Месть до максимума), «Пожрать душу» (W+0 против W+0, победа снимает цели Чудесное Спасение и Божественную…"
   },
   // ── Элитные_архетипы\Секутор — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite.elitnyeArhetipy.sekutor.destructor": {
@@ -5322,7 +5364,7 @@ export const CAPABILITIES = {
   },
   "elite.elitnyeArhetipy.chempionTerminator.lernean": {
     label: "Не получает штрафов к Stealth от брони. Не страдает от уменьшенного угла обзора от брони и может перебрасывать тесты Awareness на обнаружени…",
-    source: "Lernean / Лернеец", reader: ""
+    source: "Lernean / Лернеец", reader: "module/rules/lernean.mjs → sheets/attack/mods.mjs, combat/attack.mjs, sheets/actor-sheet.mjs"
   },
   "elite.elitnyeArhetipy.chempionTerminator.phoenician": {
     label: "Если вооружён древковым оружием в двуручном хвате, может совершать Прыжок или Вольт и не получает обычного штрафа −10 к Уклонению.",
@@ -5443,11 +5485,11 @@ export const CAPABILITIES = {
   // ── Элитные_архетипы\Электрожрец — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
   "elite.elitnyeArhetipy.elektrozhrets.conduitMarch": {
     label: "Обращаясь к литаниям Проводниковых Войн, наполняет тело мотивирующей силой. Может тратить по 1 Когниции, чтобы: получить +½W.b (окр.",
-    source: "Conduit March / Проводниковый Марш", reader: ""
+    source: "Conduit March / Проводниковый Марш", reader: "module/combat/electropriest.mjs::useConduitMarchSpeed/useConduitMarchRise (кнопки)"
   },
   "elite.elitnyeArhetipy.elektrozhrets.motiveSight": {
     label: "Чувствуя потоки энергии в нервах и проводах, поражает врагов без промаха. Атакуя живые существа или машины,",
-    source: "Motive Sight / Мотивное Зрение", reader: ""
+    source: "Motive Sight / Мотивное Зрение", reader: "module/rules/electropriest.mjs::motiveSightApplies/motiveSightRules → sheets/attack/mods.mjs"
   },
   "elite.elitnyeArhetipy.elektrozhrets.voltagheistBlast": {
     label: "Щит накапливает статическое электричество при движении и разряжается всплеском. Совершая Натиск с Voltagheist Shield в Процессах,",
@@ -5592,6 +5634,11 @@ export const CAPABILITIES = {
     label: "+20 на тесты Трудного Ландшафта; Leap Up, Jumper, Preternatural Speed, Sprint, Tireless, Steady Footwork — дружественные.",
     source: "Cloven One / Копытный",
     reader: "записи Черты: «Модификатор теста» области terrain (module/combat/movement-terrain.mjs, ctx.terrain) + override склонности Талантов (module/rules/aptitude-overrides.mjs)"
+  },
+  "damage.bestOfTwoVsSurprised": {
+    label: "Урон рукопашных атак по застигнутой Врасплох цели бросается дважды, берётся лучший",
+    source: "Культура Бранителей (XIX, Основная книга, «Легионы»): правило legion.culture.revilers.surprisedDamage",
+    reader: "module/combat/attack.mjs (revilersBestDamage → двойной бросок урона, как у Артиллерии)"
   },
   "trait.coldKiller": {
     label: "Экстремальный Урон: d5 Критического Результата бросается дважды, берётся больший (книга — «выбирает один»; выбор меньшего кнопкой не предусмотрен). Работает на любом пути урона, где известен атакующий: оружие, психосилы, техночудеса, Орда, выхватывание, сквозной прострел.",
@@ -6008,7 +6055,7 @@ export const CAPABILITIES = {
   },
   "trait.sophisticatedCombat": {
     label: "+1 успех на WS/A при числ. превосходстве врага; переброс WS/A в бою 1-на-1. Если WS противника ниже — Unnatural WS (+1).",
-    source: "Sophisticated Combat / Утончённый Бой", reader: "РЕАЛИЗОВАНО (Sahara 32-dbc-114): механика — записи Конструктора на Черте в паке и их читатели; что сделано и что остаётся вручную — в notes Черты"
+    source: "Sophisticated Combat / Утончённый Бой", reader: "записи Конструктора на Черте (переброс); +1 Успех против превосходства — module/combat/single-combat.mjs::sophisticatedBonus"
   },
   "trait.sophisticatedSpeech": {
     label: "+15 на соц. тесты при знании фракции собеседника (+10). Может потратить 1 Очко Боли, чтобы преуспеть в провальном соц.",
@@ -6047,7 +6094,7 @@ export const CAPABILITIES = {
   "trait.stuffOfNightmares": {
     label: "Иммунитет к Усталости/ядам/болезням/радиации/экстрим.температурам/вакууму/Кровотечению/Обескровливанию; не может быть Оглушён; не стареет;",
     source: "Stuff of Nightmares / Существо из Кошмаров",
-    reader: "module/rules/stuff-of-nightmares.mjs (hasStuffOfNightmares) — частично: болезни (module/rules/disease-immunity.mjs actorImmuneToDiseaseEffects) и вакуум/Взрывная Декомпрессия (module/rules/vacuum.mjs vacuumApplies/isDecompressionVictim); Усталость, яды, радиация, температуры, Кровотечение/Обескровливание, Оглушение, возраст и Критэффекты — текстом"
+    reader: "module/rules/stuff-of-nightmares.mjs (hasStuffOfNightmares) — частично: болезни (module/rules/disease-immunity.mjs actorImmuneToDiseaseEffects) и вакуум/Взрывная Декомпрессия (module/rules/vacuum.mjs vacuumApplies/isDecompressionVictim); температуры (combat/temperature-hazard.mjs); Кровотечение/Обескровливание/Оглушение/Отравление/радиация (rules/condition-guards.mjs SON_IMMUNE_CONDITIONS), яды (apps/naga-traits.mjs::poisonImmunitySource); Усталость извне (addFatigue external — Крит, Горение, Удушение, свойства оружия, операция; от своих действий ложится); Критэффекты кроме смерти — карточка урона (combat/damage.mjs sonIgnoresCrit). Текстом: возраст, вторичные Криты (secondary-crit, снижение уровня крита)"
   },
   "trait.servitor": {
     label: "Метка «сервитор»: персонаж без слота Миньона узнаётся целью Бинарного Владычества",
@@ -6113,7 +6160,7 @@ export const CAPABILITIES = {
   },
   "trait.thrallWyrd": {
     label: "Monodevotant и Psyker (PR 0); принимает на себя Феномен и Прорыв Варпа ценой жизни.",
-    source: "Thrall-Wyrd / Тралл-Вирд", reader: "РЕАЛИЗОВАНО (Sahara 32-dbc-114): механика — записи Конструктора на Черте в паке и их читатели; что сделано и что остаётся вручную — в notes Черты"
+    source: "Thrall-Wyrd / Тралл-Вирд", reader: "РЕАЛИЗОВАНО (Sahara 32-dbc-114): записи Конструктора на Черте; принятие Феномена/Прорыва хозяина — combat/thrall-wyrd.mjs (кнопка на карточке манифестации, sheets/tabs/psychic.mjs); что остаётся вручную — в notes Черты"
   },
   "trait.toxic": {
     label: "Естественное оружие получает Toxic (X): запись Механики kind:attackProp на самой Черте (apScope:unarmed).",
@@ -6121,7 +6168,7 @@ export const CAPABILITIES = {
   },
   "trait.undying": {
     label: "Иммунитет ядам/болезням; не умирает мгновенно.",
-    source: "Undying / Неумирающий", reader: "запись Конструктора в паке Черты: capabilities poison.immune и defence.diseaseEffectsImmune. Не смоделировано: «не умирает мгновенно» — ГМ вручную"
+    source: "Undying / Неумирающий", reader: "запись Конструктора в паке Черты: capabilities poison.immune и defence.diseaseEffectsImmune; «не умирает сразу» — combat/undying.mjs (кнопка «Констатировать смерть» ставит Без сознания на 1d5 Раундов, конец своего Хода: отрицательные Раны −7 и выше — приходит в себя, срок вышел — смерть). при умирании «Исцеление» за Бесчестие идёт сперва в Отрицательные Раны (apps/infamy-points.mjs), подъём до −7 приводит в себя сразу (hooks.mjs, updateActor). Не нуждается в воздухе — env.noBreath"
   },
   "trait.unnaturalCharacteristic": {
     label: "+X к Бонусу выбранной Характеристики; дополнительно +½X (окр.▼) степени успеха на ВСЕ успешные тесты по ней (не только встречные); в проигранном (по сырым Успехам) встречном тесте против стороны без этого Трейта — исход гасится до ничьей-по-Пределу (margin 1).",
@@ -6328,7 +6375,7 @@ export const CAPABILITIES = {
   // ── Черты: packs-src/traits/Элитные_архетипы\Архимагос — Фаза 2, capability-документация ──
   "trait.elitnyeArhetipy.arhimagos.doctrinaImperative": {
     label: "Машинные слуги — продолжение его воли; может на ходу калибровать их прицелы и актуаторы.",
-    source: "Doctrina Imperative / Доктрина Императив", reader: "ЧАСТИЧНО: combat/archmagos.mjs::useDoctrinaCalibration (±3×I.b слугам до следующего Хода); прочее — за столом"
+    source: "Doctrina Imperative / Доктрина Императив", reader: "ЧАСТИЧНО: combat/archmagos.mjs::useDoctrinaCalibration (±3×I.b слугам до следующего Хода); машинным слугам под активным Присутствием — все три эффекта Присутствия и Прикрытие +3 (rules/command-effects.mjs::doctrinaPresence), Таланты Double Team и Target Selection (источник doctrinaImperative, combat/command-state.mjs); предел ассистентов Мастерской ×2 (rules/archmagos-talents.mjs::craftAssistantCap). За столом: общие чувства слуг"
   },
   "trait.elitnyeArhetipy.arhimagos.masterpieceFrame": {
     label: "Оборудован восемью элементами бионики или кибернетики Best.Q на выбор игрока и может заменить их особые свойства от Качества на любые подход…",
@@ -6336,7 +6383,7 @@ export const CAPABILITIES = {
   },
   "trait.elitnyeArhetipy.arhimagos.voiceOfOmnissiah": {
     label: "Командные протоколы опираются на глубочайшие базы кода. Распространяет эффект Таланта Binary Dominion на всех персонажей с Имплантами Механи…",
-    source: "Voice of Omnissiah / Глас Омниссии", reader: "ЧАСТИЧНО (19.11.2026): записи Конструктора на Черте — галочка testMod +30 к социальным Навыкам; остальное пишет в чат кнопка-памятка, считает ГМ"
+    source: "Voice of Omnissiah / Глас Омниссии", reader: "запись Конструктора (testMod +30 к социальным Навыкам); Binary Dominion на Импланты Механикум — module/rules/binary-dominion.mjs::hasVoiceOfOmnissiah"
   },
   // ── Черты: packs-src/traits/Элитные_архетипы\Архонт — Фаза 2, capability-документация ──
   "trait.elitnyeArhetipy.arhont.lordOfTheSpiresOfCommoragh": {
@@ -6376,7 +6423,7 @@ export const CAPABILITIES = {
   // ── Черты: packs-src/traits/Элитные_архетипы\Броненосец — Фаза 2, capability-документация ──
   "trait.elitnyeArhetipy.bronenosets.divinePlate": {
     label: "Носит несъёмную тяжёлую броню AP 8/10/8/8, которая ведёт себя как Трейт Natural Armour. Не нуждается в еде,",
-    source: "Divine Plate / Божественные Латы", reader: "ЧАСТИЧНО (19.11.2026): записи Конструктора на Черте — kind:armour 8/10/8/8 по локациям; остальное пишет в чат кнопка-памятка, считает ГМ"
+    source: "Divine Plate / Божественные Латы", reader: "записи Конструктора: kind:armour 8/10/8/8, env.noBreath, env.vacuumImmune; еда/вода/сон — стол"
   },
   // ── Черты: packs-src/traits/Элитные_архетипы\Вампир — Фаза 2, capability-документация ──
   "trait.elitnyeArhetipy.vampir.pactProtection": {
@@ -6433,7 +6480,7 @@ export const CAPABILITIES = {
   },
   "trait.elitnyeArhetipy.vitkis.bloodFather": {
     label: "Личным примером и мудрым советом ведёт своих последователей в бой. Считает все Таланты группы Лидерство дружественными,",
-    source: "Blood Father / Отец Крови", reader: "ЧАСТИЧНО (19.11.2026): записи Конструктора на Черте — aptOverride: группа Лидерство и F дружественные; остальное пишет в чат кнопка-памятка, считает ГМ"
+    source: "Blood Father / Отец Крови", reader: "записи Конструктора (aptOverride) и пул bloodFather; только на Командование — module/rules/resource-pools.mjs::poolAllowsTest"
   },
   "trait.elitnyeArhetipy.vitkis.warSeer": {
     label: "Раз в Ход за свободное действие может сконцентрировать своё боевое всеведение на одном персонаже в том же бою и пройти тест Common Lore(War)…",
@@ -6456,7 +6503,7 @@ export const CAPABILITIES = {
   // ── Черты: packs-src/traits/Элитные_архетипы\Ворон — Фаза 2, capability-документация ──
   "trait.elitnyeArhetipy.voron.bladesOfFate": {
     label: "Оккультные практики Воронов позволяют полнее использовать вихри судьбы вокруг чемпионов в дуэли.",
-    source: "Blades of Fate / Клинки Судьбы", reader: "ПРАВИЛО СТОЛА до задачи Sahara 20-dbc-114 (Doom Crusade): кнопка-памятка kind:script пишет текст Черты в чат; механика ждёт задачу, пока считает ГМ"
+    source: "Blades of Fate / Клинки Судьбы", reader: "пул bladesOfFate (combat/raven.mjs); только рукопашные приёмы и атаки — module/rules/resource-pools.mjs::poolAllowsTest; +1d5 за переброс приёма — стол"
   },
   "trait.elitnyeArhetipy.voron.falseBlade": {
     label: "Вплетает мастерство обмана в движения своего оружия. Может проводить все свои встречные тесты WS (как в атаке,",
@@ -6482,7 +6529,7 @@ export const CAPABILITIES = {
   // ── Черты: packs-src/traits/Элитные_архетипы\Герольд — Фаза 2, capability-документация ──
   "trait.elitnyeArhetipy.gerold.delegate": {
     label: "Представляет интересы всей верхушки банды и говорит от её имени. Если геральдика на его броне отображает личную символику одного из членов б…",
-    source: "Delegate / Делегат", reader: "module/combat/gerold-talents.mjs::useDelegate (кнопка Черты)"
+    source: "Delegate / Делегат", reader: "module/combat/gerold-talents.mjs::useDelegate (кнопка Черты, Peer +10)"
   },
   "trait.elitnyeArhetipy.gerold.livingBanner": {
     label: "Воплощение банды. В свой Ход может потратить Очко Бесчестия, чтобы пройти тест Command(F)+10 или Charm(F)+10 и восстановить одно ранее потраче…",
@@ -6503,11 +6550,11 @@ export const CAPABILITIES = {
   },
   "trait.elitnyeArhetipy.gladiator.morituri": {
     label: "Тренировка Гладиаторов позволяет выдерживать невероятные ранения. При получении непоглощённого урона в часть тела с AP 2 или меньше от носим…",
-    source: "Morituri / Идущие на Смерть", reader: "запись Конструктора в паке Черты: capability damage.morituri → module/rules/morituri.mjs morituriDamage — module/combat/damage.mjs (после поглощения). Не смоделировано: траты очков Момента (очков Момента в системе нет)"
+    source: "Morituri / Идущие на Смерть", reader: "запись Конструктора в паке Черты: capability damage.morituri → module/rules/morituri.mjs morituriDamage — module/combat/damage.mjs (после поглощения); траты Момента — module/combat/momentum.mjs::spendMomentum"
   },
   "trait.elitnyeArhetipy.gladiator.redSands": {
     label: "Умелый гладиатор проливает кровь противника, но знает, что его жизнь принадлежит аудитории, а не ему.",
-    source: "Red Sands / Красные Пески", reader: "кнопка kind:script на Черте → module/combat/momentum.mjs spendMomentum (тратит очко Момента, подсказка в чат). Не смоделировано: автоматическая смена Критического Эффекта на Беспомощность"
+    source: "Red Sands / Красные Пески", reader: "кнопка kind:script на Черте → module/combat/momentum.mjs spendMomentum/performRedSands (Беспомощность цели T, чужой — gm-relay redSands)"
   },
   // ── Черты: packs-src/traits/Элитные_архетипы\Дикий_Псайкер — Фаза 2, capability-документация ──
   "trait.elitnyeArhetipy.dikiyPsayker.brokenChains": {
@@ -6560,7 +6607,7 @@ export const CAPABILITIES = {
   },
   "trait.elitnyeArhetipy.ierofant.masterOfMasses": {
     label: "Глубокое понимание души толпы позволяет управлять ордами умело и точно, как опытный офицер дисциплинированными солдатами.",
-    source: "Master of Masses / Владыка Масс", reader: "module/rules/command-substitution.mjs (Charm вместо Command для Орды), module/combat/horde-psych.mjs (Храбрость — психоурон вдвое)"
+    source: "Master of Masses / Владыка Масс", reader: "module/rules/command-substitution.mjs (Charm вместо Command для Орды), module/combat/horde-psych.mjs (Храбрость — психоурон вдвое; massesAttackBoost — Магнитуда в атаках и уроне)"
   },
   // ── Черты: packs-src/traits/Элитные_архетипы\Избиратель_Плоти — Фаза 2, capability-документация ──
   "trait.elitnyeArhetipy.izbiratelPloti.daemonic2": {
@@ -6604,7 +6651,7 @@ export const CAPABILITIES = {
   },
   "trait.elitnyeArhetipy.kenetai.sharedConsciousness": {
     label: "В бою Кенетаи и соратники действуют как единый организм. Потратив 5 минут на ритуал, может телепатически соединить свой разум с разумами до…",
-    source: "Shared Consciousness / Общее Сознание", reader: "ЧАСТИЧНО (21.11.2026): module/combat/kenetai.mjs::useSharedConsciousness (связь), бонус WS — rules/kenetai-talents.mjs::sharedConsciousnessRules (источник rules/sources.mjs); Инициатива/обзор/парирование за союзника — стол"
+    source: "Shared Consciousness / Общее Сознание", reader: "module/combat/kenetai.mjs::useSharedConsciousness (связь, общая Инициатива), бонус WS — rules/kenetai-talents.mjs::sharedConsciousnessRules; обзор/парирование за союзника — стол"
   },
   // ── Черты: packs-src/traits/Элитные_архетипы\Когитор — Фаза 2, capability-документация ──
   "trait.elitnyeArhetipy.kogitor.dreamChaser": {
@@ -6613,7 +6660,7 @@ export const CAPABILITIES = {
   },
   "trait.elitnyeArhetipy.kogitor.heartOfStone": {
     label: "При заключении Пакта сердце Когитора трансмутирует из плоти в техномагический конструкт, в который заключается его душа,",
-    source: "Heart of Stone / Каменное Сердце", reader: "ЧАСТИЧНО: damageImmunity.warpWeapon (combat/damage.mjs warpSoak); module/combat/pact-traits.mjs heartOfStoneInsight. Сердце, Выжигание Души, Одержимость, криты головы — вручную"
+    source: "Heart of Stone / Каменное Сердце", reader: "damageImmunity.warpWeapon (combat/damage.mjs warpSoak, кроме попаданий в сердце); possession.immune; module/rules/pact-traits.mjs heartOfStoneGuards (hooks.mjs _executeSoulBurn), heartOfStoneKnown (sheets/attack-dialog.mjs); module/combat/pact-traits.mjs heartOfStoneInsight. Криты головы — ГМ"
   },
   "trait.elitnyeArhetipy.kogitor.infernalInspiration": {
     label: "Разум освобождён от многих ограничений смертного тела и способен на сверхъестественную концентрацию.",
@@ -6643,7 +6690,7 @@ export const CAPABILITIES = {
   },
   "trait.elitnyeArhetipy.kogotVarpa.warpTalonSuit": {
     label: "Броня и прыжковый ранец сливаются с телом. Не способен снимать броню и прыжковый ранец,",
-    source: "Warp Talon Suit / Доспех Когтя Варпа", reader: "ЧАСТИЧНО (19.11.2026): записи Конструктора на Черте — weaponPropertyImmunity.haywire; остальное пишет в чат кнопка-памятка, считает ГМ"
+    source: "Warp Talon Suit / Доспех Когтя Варпа", reader: "записи Конструктора: weaponPropertyImmunity.haywire, armor.apVsWarpFull; AP против Горения — module/combat/condition-ticks.mjs::warpforgedBurningAp"
   },
   // ── Черты: packs-src/traits/Элитные_архетипы\Колдун_Рубрики — Фаза 2, capability-документация ──
   "trait.elitnyeArhetipy.koldunRubriki.golemMaster": {
@@ -6678,7 +6725,7 @@ export const CAPABILITIES = {
   // ── Черты: packs-src/traits/Элитные_архетипы\Кузнец_Крови — Фаза 2, capability-документация ──
   "trait.elitnyeArhetipy.kuznetsKrovi.ringOfBlood": {
     label: "Победив демона в ритуальном поединке, может поработить его. Перед призывом демона может заключить себя и его в ритуальный круг,",
-    source: "Ring of Blood / Кольцо Крови", reader: "module/combat/blood-smith-talents.mjs::useRingOfBlood, rules/blood-smith-talents.mjs::ringOfBloodWeaponUpdate/enslavedList"
+    source: "Ring of Blood / Кольцо Крови", reader: "module/combat/blood-smith-talents.mjs::useRingOfBlood, rules/blood-smith-talents.mjs::ringOfBloodWeaponUpdate/enslavedList/isEnslavedBy (apps/demonic-dominion.mjs)"
   },
   "trait.elitnyeArhetipy.kuznetsKrovi.valourousAccord": {
     label: "Связан жёстким кодексом чести — полагаться только на собственные силы. Если использует психосилы, психосиловое оружие,",
@@ -6691,7 +6738,7 @@ export const CAPABILITIES = {
   },
   "trait.elitnyeArhetipy.lakrimallus.toilseer": {
     label: "Может использовать Миньонов-сервиторов и тех-траллов как ассистентов в тестах Крафта даже без нужных Навыков (Орды считаются как 1 ассистент…",
-    source: "Toilseer / Трудовидец", reader: "combat/lacrimallus.mjs::useToilseerCrew (ассистенты и бригады Крафта из сервиторов/тех-траллов)"
+    source: "Toilseer / Трудовидец", reader: "combat/lacrimallus.mjs::useToilseerCrew (ассистенты и бригады Крафта, вписывает в проект Мастерской)"
   },
   // ── Черты: packs-src/traits/Элитные_архетипы\Ламия — Фаза 2, capability-документация ──
   "trait.elitnyeArhetipy.lamiya.blessingOfShaimesh": {
@@ -6713,7 +6760,7 @@ export const CAPABILITIES = {
   },
   "trait.elitnyeArhetipy.lordDiskordant.machineSpiritThief": {
     label: "Техно-арканные накопители в скакуне поглощают психические эхо разрушенных духов машин.",
-    source: "Machine Spirit Thief / Вор Духов Машины", reader: "module/combat/lord-discordant.mjs::useMachineSpiritThief (кнопка верхом: духи = max(Размер, I.b/3) цели, выбор эффектов, луч 2d5 с кнопкой урона)"
+    source: "Machine Spirit Thief / Вор Духов Машины", reader: "module/combat/lord-discordant.mjs::useMachineSpiritThief/rollScrapcode (кнопка верхом: духи, луч 2d5, Haywire(3), скрапкод)"
   },
   // ── Черты: packs-src/traits/Элитные_архетипы\Малагра — Фаза 2, capability-документация ──
   "trait.elitnyeArhetipy.malagra.astralConverter": {
@@ -6722,7 +6769,7 @@ export const CAPABILITIES = {
   },
   "trait.elitnyeArhetipy.malagra.digitalGhost": {
     label: "Ноосферные протоколы способны проскользнуть мимо внимания самого бдительного наблюдателя, не оставляя следов.",
-    source: "Digital Ghost / Цифровой Призрак", reader: "combat/malagra.mjs::useDigitalGhost (Stealth(P)+0 — combat/mech1-rolls.mjs)"
+    source: "Digital Ghost / Цифровой Призрак", reader: "combat/malagra.mjs::useDigitalGhost (Stealth(P)+0 — combat/mech1-rolls.mjs); combat/nooscan-detect.mjs::rollDigitalGhostForMiracle — сам бросается при активации Техночуда, Успехи вычитаются у засекающего (nooscanResolve)"
   },
   "trait.elitnyeArhetipy.malagra.malagraCortex": {
     label: "Кортикальные импланты экранированы гексаграмматическими кодами и защищают разум от вторжения чужой воли.",
@@ -6797,7 +6844,7 @@ export const CAPABILITIES = {
   },
   "trait.elitnyeArhetipy.meyster.lifeVirus": {
     label: "Потратив 5 минут работы, может синтезировать дозу персонализированного вируса, укрепляющего организм цели.",
-    source: "Life Virus / Вирус Жизни", reader: "module/combat/maester.mjs synthLifeVirus / injectLifeVirus / lifeVirusRounds; пул doses; rules/maester-talents.mjs"
+    source: "Life Virus / Вирус Жизни", reader: "module/combat/maester.mjs synthLifeVirus / injectLifeVirus / lifeVirusRounds; пул doses; rules/maester-talents.mjs::lifeVirusHolds → rules/disease-immunity.mjs, combat/healing-clock.mjs"
   },
   "trait.elitnyeArhetipy.meyster.pactProtection": {
     label: "Трейт From Beyond вызван связью его души с демоническим патроном, и (по крайней мере изначально) его разум не сильно отличается от человечес…",
@@ -6819,7 +6866,7 @@ export const CAPABILITIES = {
   // ── Черты: packs-src/traits/Элитные_архетипы\Моритат — Фаза 2, capability-документация ──
   "trait.elitnyeArhetipy.moritat.chainShot": {
     label: "Перегружая силовой ранец, может выжать из пистолетов невероятную скорострельность. Силовой ранец включает интегрированный прыжковый ранец па…",
-    source: "Chain Shot / Цепной Выстрел", reader: "ЧАСТИЧНО (19.11.2026): записи Конструктора на Черте — выдача Черты Flyer (10); остальное пишет в чат кнопка-памятка, считает ГМ"
+    source: "Chain Shot / Цепной Выстрел", reader: "module/combat/moritat-talents.mjs::useChainShot → combat/free-shot.mjs (вид chainShot, recordChainShot из attack.mjs), rules/moritat-talents.mjs::chainShot*; Надёжность −1 — combat/weapon-mods.mjs; остывание — sheets/attack/dialog.mjs. Flyer (10) — запись Конструктора. Вручную: сектор 45°"
   },
   "trait.elitnyeArhetipy.moritat.noLordNorServant": {
     label: "Путь Моритата — путь одиночества. Не может признавать авторитет командиров и не получает преимущества Командования.",
@@ -6837,7 +6884,7 @@ export const CAPABILITIES = {
   },
   "trait.elitnyeArhetipy.obliterator.livingArsenal": {
     label: "За полное действие может ассимилировать касанием любое оружие или механизм размера, которым может пользоваться космодесантник или персонаж п…",
-    source: "Living Arsenal / Живой Арсенал", reader: "module/combat/obliterator-talents.mjs::useLivingArsenal; combat/attack.mjs (без Заклинивания), rules/ammo-free.mjs, rules/hands.mjs → rules/obliterator-talents.mjs"
+    source: "Living Arsenal / Живой Арсенал", reader: "module/combat/obliterator-talents.mjs::useLivingArsenal (и пара Twin-Linked); combat/attack.mjs (без Заклинивания), rules/ammo-free.mjs, rules/hands.mjs → rules/obliterator-talents.mjs"
   },
   // ── Черты: packs-src/traits/Элитные_архетипы\Питати — Фаза 2, capability-документация ──
   "trait.elitnyeArhetipy.pitati.runicBullet": {
@@ -6846,7 +6893,7 @@ export const CAPABILITIES = {
   },
   "trait.elitnyeArhetipy.pitati.runicShot": {
     label: "Одиночные выстрелы рунной пулей получают +тPR Dmg и +½тPR Pen (окр.▼). Раз в Ход после успешной одиночной стрелковой атаки рунной пулей може…",
-    source: "Runic Shot / Рунный Выстрел", reader: "ЖДЁТ ПОДСИСТЕМУ: отдельная задача Sahara task-c8c2 (Doom Crusade); Черта пока ведётся ГМ вручную"
+    source: "Runic Shot / Рунный Выстрел", reader: "module/rules/runic-shot.mjs::runicShotBonus (combat/attack.mjs), module/combat/pitati.mjs::weaveRunicPower/dropWovenSustain, combat/psyker-pools.mjs (ступень действия), combat/psyker-elite-hooks.mjs (Клин)"
   },
   // ── Черты: packs-src/traits/Элитные_архетипы\Ревенант — Фаза 2, capability-документация ──
   "trait.elitnyeArhetipy.revenant.pactProtection": {
@@ -6994,7 +7041,7 @@ export const CAPABILITIES = {
   // ── Черты: packs-src/traits/Элитные_архетипы\Чернокнижник — Фаза 2, capability-документация ──
   "trait.elitnyeArhetipy.chernoknizhnik.darkArts": {
     label: "Работает аналогично Трейту Psyker (PR2), но исключительно в части использования психосил.",
-    source: "Dark Arts / Тёмные Искусства", reader: "ЧАСТИЧНО (21.11.2026): psyker.alwaysBound (Конструктор) + rules/warlock-talents.mjs::darkArtsGate → combat/psyker-elite-hooks.mjs::eliteManifestGate (Пути Силы, Обычный режим, без реакций); PR ≤ Cor.b и прочее — стол"
+    source: "Dark Arts / Тёмные Искусства", reader: "psyker.alwaysBound (Конструктор) + rules/warlock-talents.mjs::darkArtsGate/darkArtsPrCap/darkArtsDetectBonus → psyker-elite-hooks.mjs, rules/character/final-pools.mjs, combat/psy-detect.mjs, hooks.mjs (Оглушение), combat/attack.mjs (Психосиловое оружие)"
   },
   "trait.elitnyeArhetipy.chernoknizhnik.transcription": {
     label: "Нуждается в глубоком понимании механизмов, а не инстинктивном. Не имеет врождённого фокуса ни на одну психодисциплину, кроме божественных.",
@@ -7020,7 +7067,7 @@ export const CAPABILITIES = {
   },
   "trait.elitnyeArhetipy.chumnoyMonah.feveredSpeed": {
     label: "Энергия жизни, расходящаяся от вздутого паразитами живота, придаёт ему неестественную дёрганую скорость.",
-    source: "Fevered Speed / Горячечная Скорость", reader: "module/combat/plague-monk.mjs useFeveredSpeed; рейтинг — rules/plague-monk-talents.mjs feverState, ActiveEffect t.bonusFx"
+    source: "Fevered Speed / Горячечная Скорость", reader: "module/combat/plague-monk.mjs useFeveredSpeed; рейтинг — rules/plague-monk-talents.mjs feverState, ActiveEffect t.bonusFx; яд на оружии — feverPoisonProps (combat/weapon-mods.mjs)"
   },
   "trait.elitnyeArhetipy.chumnoyMonah.forsakeTheFlame": {
     label: "Благословения монаха отрицают оружие, что сжигает плоть, изгоняя её из цикла жизни и смерти. Не может использовать оружие,",
@@ -7147,7 +7194,7 @@ export const CAPABILITIES = {
   "gift.khorne.witchSeeker": {
     label: "+30 Выживание (выслеживание псайкеров) механизировано отдельной записью kind:\"testMod\" на этом же предмете. Capability покрывает ТОЛЬКО остаток, и он ПРОВЕРЕН заново (13.09.2026, повторно 15.09.2026): Awareness+0 (голая проверка Навыка — движку тут нечего добавить, персонаж и так может просто бросить Внимательность) поднимается до +30, ЕСЛИ псайкер манифестировал силы в этой сцене/бою — а «манифестировал силы В ЭТОЙ СЦЕНЕ» нигде не логируется: манифестация психосилы (sheets/tabs/psychic.mjs::showManifestDialog) не оставляет ни сценового, ни мирового следа «кто и когда кастовал». На 3+ Успехах опознаёт использованные психосилы, как при Крит. Успехе Пси-чутья — тоже упирается в тот же лог, которого нет: опознавать нечего без списка того, что было применено. Обе половины архитектурно упираются в ОДНУ отсутствующую сущность (общий сценовый журнал манифестаций психосил) — вынесена отдельным тикетом wdbc-1rno.4 (по просьбе пользователя, witchSeeker включён туда кандидатом).",
     source: "Дар Кхорн (Witch-Seeker)",
-    reader: ""
+    reader: "ЧЕРЕЗ ЗАПИСИ (справка Аудита 04.12.2026): механика — отдельными записями Конструктора на том же предмете, см. label. "
   },
   "gift.nurgle.absurdlyFat": {
     label: "+10 аблативных Ран и авторегенерация 1/Ход (kind:\"poolMax\"/ablativeWounds); Размер +1 без влияния на SPD — kind:\"characteristic\"/charKey:\"sizeNoSpd\" (wdbc-w8ws)",
@@ -7262,12 +7309,12 @@ export const CAPABILITIES = {
   "gift.nurgle.weepingRot": {
     label: "Реализовано полностью (wdbc-1rno) четырьмя записями weaponPropertyImmunity.{flame,crippling,corrosive,toxic} (module/combat/weapon-properties.mjs::hasWeaponPropertyImmunity) — «яды через раны» = свойство Toxic, добавлено этой находкой. Сам ключ gift.nurgle.weepingRot остаётся пустой заглушкой-«зонтиком» без своего читателя — вся механика уже доставлена другими ключами, читать нечего. Нюанс «снаряжение всё равно страдает от Corrosive» не автоматизирован (считается по актору целиком, не отдельно предмет/носитель).",
     source: "Дар Нургл (Weeping Rot)",
-    reader: ""
+    reader: "ЧЕРЕЗ ЗАПИСИ (справка Аудита 04.12.2026): механика — отдельными записями Конструктора на том же предмете, см. label. "
   },
   "gift.slaanesh.avatarOfGreed": {
     label: "Переброс атаки механизирован отдельной записью kind:\"reroll\" (rerollScope:all, rerollWho:self, БЕЗ цены) на этом же предмете — бесплатная галочка «Снаряжение лучше (решает ГМ)» в диалоге броска атаки, доступная всегда; книжное условие «цель экипирована лучше» не распознаётся автоматически, применимость решает игрок/ГМ, тот же принцип, что у остальных testMod-галочек. ПРОВЕРЕНО ЗАНОВО (13.09.2026, повторно 16.09.2026): в системе нет числового «рейтинга снаряжения» ни у одного актора — гасить нечего, условие целиком остаётся на суждение стола; по прямой просьбе пользователя (16.09.2026) подпись кнопки сокращена до «Снаряжение лучше».",
     source: "Дар Слаанеш (Avatar of Greed)",
-    reader: ""
+    reader: "ЧЕРЕЗ ЗАПИСИ (справка Аудита 04.12.2026): механика — отдельными записями Конструктора на том же предмете, см. label. "
   },
   "gift.slaanesh.blackEyes": {
     label: "РЕАЛИЗОВАНО (16.09.2026, wdbc-1rno.1 + wdbc-1rno.5): +½Cor(окр.▲) Внимательность механизировано отдельной записью kind:\"testMod\" (modValueMode:formula, wdbc-1rno) на этом же предмете, тот же навык, что Cyclops. Из трёх пороговых бонусов Cor 40+/60+/80+ реализованы ВТОРОЙ и ТРЕТИЙ: при Cor 60+ штрафы «Слабый свет»/«Дым / туман»/«Тьма» в диалоге атаки АТАКУЮЩЕГО реально гасятся (module/rules/black-eyes.mjs::hasBlackEyesDarknessImmunity, подключено в module/sheets/attack/mods.mjs) — перепроверка 16.09.2026 нашла, что эти штрафы, в отличие от старого вывода 13.09.2026 («штрафа в конвейере атаки нет»), РЕАЛЬНО существуют как галочки диалога (attack/mods.mjs:44-48), просто без механизма гашения (immuneFlag) — тот же паттерн, что уже есть у «Цель Врасплох», применён здесь к атакующему. При Cor 80+ Полу-Прицеливание бесплатно, если актор видит выбранную цель (module/rules/aiming.mjs::blackEyesFreeHalfAim, читает isBlackEyesItem отсюда; combat/aiming-action.mjs::aimApCost применяет цену в HUD-кнопке «Полу-прицеливание») — реализовано вместе с реворком Прицеливания (wdbc-1rno.5): Прицеливание раньше не списывало ОД вообще ни для одного актора, это признано багом основного конвейера, не «нечего реализовывать». «Колдовской морок/психосилы Иллюзий» из той же строки книги остаются честным остатком — отдельного числового штрафа от иллюзий на попадание в системе нет нигде (module/rules/illusion-detection.mjs — только про засечение Пси-чутьём, не про BS). Cor 40+ (ИК/УФ-зрение) — честный остаток, механики спектра зрения нет вообще ни у одного предмета.",
@@ -7332,7 +7379,7 @@ export const CAPABILITIES = {
   "gift.slaanesh.hermaphrodite": {
     label: "+30 Очарование механизировано отдельной записью kind:\"testMod\" (skillKey:charm) на этом же предмете. ПРОВЕРЕНО ЗАНОВО (13.09.2026, повторно 16.09.2026): остаток — «доступ к обычно иммунным целям» и «возврат утраченного либидо» — гасить программно нечего: в системе НЕТ иммунитета к соблазнению у Механикум/Астартес вообще (races.mjs не кодирует такую механику, Очарование против них уже работает как против любого другого), и нет счётчика/состояния «либидо потеряно» ни у одного актора. Обе половины книги обещают снять ограничение, которого движок и так не накладывает — тот же класс находки, что Ever-Youthful/Omniglot этого же тикета. Перепроверка 16.09.2026 на новых примитивах сессии — ничего не меняют.",
     source: "Дар Слаанеш (Hermaphrodite)",
-    reader: ""
+    reader: "ЧЕРЕЗ ЗАПИСИ (справка Аудита 04.12.2026): механика — отдельными записями Конструктора на том же предмете, см. label. "
   },
   "gift.slaanesh.immortalBeauty": {
     label: "РЕАЛИЗОВАНО (17.09.2026, wdbc-1rno.6): Трейт Regeneration(1) механизирован записью kind:\"trait\" с when.anyOf — тяжело/критически ранен (woundTier:[\"heavy\",\"dying\"]) ИЛИ лишился части тела (condition: lostHands/lostArms/lostFeet/lostLegs/lostEyes, реестр Состояний потери конечностей той же миграции). Лёгкое ранение — чисто косметическое заживление без реальных Ран, эффекта не требует (без изменений).",
@@ -7357,12 +7404,12 @@ export const CAPABILITIES = {
   "gift.slaanesh.nobleBearing": {
     label: "Игнор штрафов Трудного Ландшафта механизирован отдельной записью kind:\"terrainIgnore\" (все 11 свойств) на этом же предмете. ПРОВЕРЕНО ЗАНОВО (13.09.2026, повторно 16.09.2026): остаток — «ходит по поверхности жидкостей на телекинетических полях» — это не разновидность Трудного Ландшафта (тот покрывает только «лужу воды/крови» как модификатор теста, module/regions/difficult-terrain.mjs), а способность пересекать глубокую воду БЕЗ плавания/погружения; в системе нет ни подсистемы плавания/утопания, ни препятствия «глубокая вода непроходима» вообще ни для одного актора — гасить нечего, ходить по воде и так можно, потому что система не проверяет обратное. Перепроверка 16.09.2026 на новых примитивах сессии — ничего не меняют.",
     source: "Дар Слаанеш (Noble Bearing)",
-    reader: ""
+    reader: "ЧЕРЕЗ ЗАПИСИ (справка Аудита 04.12.2026): механика — отдельными записями Конструктора на том же предмете, см. label. "
   },
   "gift.slaanesh.progenitor": {
     label: "+30 социальные и +30 встречные (психосилы/психоатаки) с прямыми потомками механизированы двумя записями kind:\"testMod\" на этом же предмете (галочки — игрок решает применимость по цели). ПРОВЕРЕНО ЗАНОВО (13.09.2026, повторно 16.09.2026): остаток — репродуктивные способности вне числовых полей (нет счётчика фертильности/беременности ни у одного актора); автопобеда в тестах Одержимости и «неограниченное Бесчестие» на трансформацию Хоста при возвышении в Демоничество — гасить нечего программно: «Атака Одержимости»/трансформация демона в Хоста НИГДЕ в коде не реализована как тест (demon-mechanics.mjs::DEMON_FORMS её только упоминает текстом), автопобеждать/удешевлять нечего, пока сам тест не существует. По просьбе пользователя вынесено отдельным тикетом (найден дубль — уже существовал wdbc-q267 на ту же механику от Fruit of Flesh, wdbc-1rno.7 закрыт как дубль, Прародитель добавлен кандидатом в wdbc-q267).",
     source: "Дар Слаанеш (Progenitor)",
-    reader: ""
+    reader: "ЧЕРЕЗ ЗАПИСИ (справка Аудита 04.12.2026): механика — отдельными записями Конструктора на том же предмете, см. label. "
   },
   "gift.slaanesh.resplendentRaiment": {
     label: "Снаряжение выглядит как Best.Q (физически, не иллюзия); раз за бой/сцену+1 Бесчестия: видящие проходят W-30 или видят только чемпиона до след. Хода",
@@ -7372,7 +7419,7 @@ export const CAPABILITIES = {
   "gift.slaanesh.senseOfLust": {
     label: "Доп. чувство: засекает сексуальные эмоции в радиусе Cor.b км с направлением/природой, особенно чётко — влечение к самому чемпиону. Оставлен честной заглушкой по прямому указанию пользователя (сессия 12.09.2026, кластер Тзинч/по аналогии — тот же вывод подтверждён 13.09.2026, и ЕЩЁ РАЗ 15.09.2026 после перепроверки на новых примитивах сессии — actor-control.mjs/Cor.b-Пробитие/parasite-trait/condition-ticks generic-хук ничего не меняют, т.к. в системе физически нет данных «сексуальное влечение»/«нашёл бы привлекательным» ни у одного актора — не пробел в канале, пробел в самих данных): ни цены, ни триггера, ни числового порога в тексте нет — это чистый нарративный детектор без единого механического последствия где-либо в системе (никто не читает «нашёл бы персонажа привлекательным» программно), решение целиком за столом.",
     source: "Дар Слаанеш (Sense of Lust)",
-    reader: ""
+    reader: "ПРАВИЛО СТОЛА (решение Сергея 12–15.09.2026): честная заглушка — ГМ."
   },
   "gift.slaanesh.touchOfPain": {
     label: "+30 на тесты пыток механизировано отдельной записью kind:\"testMod\" (modScope:skill, skillKey:interrogate — тот же Навык, что Искусная Пытка/skillful-torture.mjs использует для теста пытки) на этом же предмете. РЕАЛИЗОВАНО ЗАНОВО (13.09.2026): безоружные/природные атаки игнорируют T.b Поглощения (module/combat/touch-of-pain.mjs::touchOfPainActive, гейт по integralAttack — тот же признак, что уже даёт Touch of Entropy) И получают Shocking СИНТЕТИЧЕСКИ на КАЖДОМ выстреле этого конкретного носителя (module/combat/attack.mjs добавляет запись в список свойств удара — не пишет на сам предмет Кулака/Пинка, иначе получили бы все персонажи с голыми руками). «Живых целей» не различается (в системе нет классификатора живое/неживое) — применяется шире буквы книги. НЕ смоделировано: Критические Эффекты от таких атак никогда не убивают/не калечат — Крит-Эффекты в системе свободный текст, автоподмены исхода нет ни у одного источника нигде.",
@@ -7407,7 +7454,7 @@ export const CAPABILITIES = {
   "gift.tzeentch.falseWitness": {
     label: "ПОДТВЕРЖДЕНО ЧЕСТНОЙ ЗАГЛУШКОЙ (12.09.2026, повторно 13.09.2026, повторно 15.09.2026): автослышит и распознаёт любую ложь (не честное заблуждение) в радиусе Cor м — «распознаёт ложь» движку в принципе негде проверить, правда/ложь реплики целиком в голове ГМа, данных об этом в системе нет и не может появиться. Единственный формально механический кусочек — плата 1 Очко Бесчестия за расширение радиуса до Cor км до конца сцены (реальный такт есть, apps/game-session.mjs) — но её автоматизация не имела бы функционального потребителя: ни одна часть системы не читает «в радиусе ли цель», список услышанной лжи не формируется — декоративная кнопка без механики за ней, решено не тащить. Перепроверка 15.09.2026 на новых примитивах сессии (actor-control.mjs/Cor.b-Пробитие/parasite-trait/condition-ticks generic-хук) — ничего не меняют, пробел в данных («истинность высказывания»), не в канале.",
     source: "Дар Тзинч (False Witness)",
-    reader: ""
+    reader: "ПРАВИЛО СТОЛА (решение Сергея 12–15.09.2026): честная заглушка — ГМ."
   },
   "gift.tzeentch.hiddenThreat": {
     label: "РЕАЛИЗОВАНО (15.09.2026 wdbc-1rno.1 + 16.09.2026 wdbc-1rno.2): кнопка на предмете тратит 1 Очко Бесчестия, ставит флаг actor.flags.warhammer-dbc.hiddenThreatPending. На следующей атаке этого актора (module/combat/attack.mjs) флаг снимается, атака получает общий тип Незримое (module/rules/unseen-attack.mjs) с её собственным −50 к реактивному тесту засечения, и — теперь буквально по книге (стр. 32) — Уклонение/Парирование цели РЕАЛЬНО заблокированы (disabled-кнопки с полными данными, module/combat/attack-card.mjs::defenseSection), пока цель не засечёт атаку Психочутьем/Технологиям (module/combat/unseen-attack.mjs::_performUnseenDetect) — успех снимает disabled клиентским DOM-разблоком той же карточки (module/hooks.mjs). Общий примитив (wp.unseen, гейт, персистентное засечение Ноосферным Сканированием/Варп-Зрением) — не только под этот Дар, читает любая Незримая атака системы.",
@@ -7457,7 +7504,7 @@ export const CAPABILITIES = {
   "gift.tzeentch.omniglot": {
     label: "ПОДТВЕРЖДЕНО ЧЕСТНОЙ ЗАГЛУШКОЙ (12.09.2026, повторно 13.09.2026, повторно 15.09.2026, «пока»): понимает все языки (устные и письменные) и автоматически расшифровывает любые коды/шифры, не даёт говорить/писать на них. Навык Язык реально есть, но НИГДЕ в коде понимание речи/текста/шифра не гейтится тестом Навыка — чистый нарратив, ГМ решает за столом; ни один Item/Actor не несёт поле language, текст описаний всегда виден целиком. Находка обещает автоуспех там, где в системе и так нет проверки — нечего обходить кодом. Перепроверка 15.09.2026 на новых примитивах сессии (actor-control.mjs/Cor.b-Пробитие/parasite-trait/condition-ticks generic-хук) — ничего не меняют, пробел в данных («язык документа/NPC»), не в канале. Если позже появится языковой гейт (документы/NPC-речь с полем language) — вернуться и пересмотреть.",
     source: "Дар Тзинч (Omniglot)",
-    reader: ""
+    reader: "ПРАВИЛО СТОЛА (решение Сергея 12–15.09.2026): честная заглушка — ГМ."
   },
   "gift.tzeentch.perfectSorcerer": {
     label: "Реализовано: снимает книжный запрет Высшего Колдовства по Покровительству (гейт на манифестации, не только на изучении); даёт Фокус Колдовства/Демонологии/Высшего Колдовства/всех Фундаментальных Дисциплин (wdbc-l6zg, видно на вкладке МИСТИКА как отмеченные заблокированные чипы). НЕ реализовано: обучение других психосилам (в системе такой механики нет вовсе, решено пока игнорировать)",
@@ -7482,7 +7529,7 @@ export const CAPABILITIES = {
   "gift.tzeentch.theUnnameable": {
     label: "ПОДТВЕРЖДЕНО ЧЕСТНОЙ ЗАГЛУШКОЙ (12.09.2026, повторно 13.09.2026, повторно 15.09.2026): через 9 минут после произнесения имени чемпиона вслух — получает воспоминание всего сказанного в ±9 минут в том же месте, понимая любые языки/шифры; может сознательно подавить, теряя пропущенное. Суммирует пробелы сразу нескольких находок кластера: нужно знать, ЧТО было сказано вслух в игре и КЕМ (в системе нет журнала внутриигровой речи — чат Foundry внеигровой, не «сказанное персонажем»), было ли произнесено ИМЯ чемпиона (не отслеживается), а «понимает все языки/шифры» — тот же вывод, что у Omniglot: понимание в системе и так ничем не гейтится, нечего обходить. Перепроверка 15.09.2026 на новых примитивах сессии — ничего не меняют, пробел в данных (журнал речи, триггер «имя произнесено»), не в канале.",
     source: "Дар Тзинч (The Unnameable)",
-    reader: ""
+    reader: "ПРАВИЛО СТОЛА (решение Сергея 12–15.09.2026): честная заглушка — ГМ."
   },
   "gift.tzeentch.wishGranter": {
     label: "Автоманифестация психосилы, исполняющей чужое желание, остаётся отыгрышем — какая психосила и как именно она исполняет желание, движку нечего перепроверять, capability покрывает эту половину без цены. Расплата реализована (wdbc-1rno) записью kind:\"script\" на этом же предмете (цена 1 Бесчестие): честный DialogV2.confirm «помогло ли загадавшему больше, чем чемпиону» (решение ГМа), при «да» — реальные 2d10+9 непоглощаемого урона в Раны (woundLossUpdates)",
@@ -7526,7 +7573,7 @@ export const CAPABILITIES = {
   "mutation.sentientCyst": {
     label: "+3 Провала при провале социального теста механизировано отдельной записью kind:\"failDegMod\" (wdbc-1rno, новый вид записи — считается ПОСЛЕ броска, не галочка) на этом же предмете. Capability покрывает ТОЛЬКО остаток: разум цисты перехватывает контроль на несколько мгновений при ослабевшей концентрации персонажа — по решению ГМа, без числа",
     source: "Мутация: Sentient Cyst (Общие мутации)",
-    reader: ""
+    reader: "ЧЕРЕЗ ЗАПИСИ (справка Аудита 04.12.2026): механика — отдельными записями Конструктора на том же предмете, см. label. "
   },
   "mutation.fruitOfFlesh": {
     label: "12 субмутаций (d10), раз в сутки. Реализованы кодом (kind:\"script\" fruitOfFlesh-activate/-eat на этом же предмете, module/apps/fruit-of-flesh.mjs, диспетчер по item.system.submutation.label): «0» Плод Исцеления — самоотчёт непоглощённого урона (реактивный перехват урона система не умеет, тот же принцип self-report, что Tireless Warrior), плод созревает 3 дня, съевший лечит min(2d10, вместимость). «1» ЭМИ — самоотчёт рейтинга (Haywire в этом движке мгновенный, без персистентного состояния «в поле», нечем гейтить автоматически), ЭМИ-граната Haywire(рейтинг); «не действует на самого персонажа» — не отдельный код, обычный бросок гранаты и так не задевает бросающего. «2-3» Дым — АВТОМАТИЧЕСКАЯ проверка (регион Трудного Ландшафта со свойством smoke под токеном, regions/difficult-terrain.mjs), радиус — самоотчётом (геометрия Region-фигур не читается напрямую), облако удаляется целиком; «завесовая бомба» как отдельный предмет не существует ни у одного оружия в packs-src — граната всегда обычная Дымовая. «4-5» Пламя — тушит Горение себе и радиусу Cor.b м, Flame-граната с рейтингом = максимум magnitude потушенного (condition-ticks.mjs::burningSourceDamage). «6» Оглушение/Беспомощность/Стазис — три РАЗНЫХ триггера (Оглушён/Беспомощен/в Стазисе), каждый снимает своё Состояние и даёт свою фиксированную гранату (Оглушающая/Паутинная/Стазис-Бомба); Стазис — НОВОЕ Состояние (module/constants/conditions.mjs::stasis, заведено по прямому запросу пользователя на основе этой находки): абсолютный иммунитет к урону (TOTAL_IMMUNITY-гейт в combat/damage.mjs::applyDamageToActor, до брони/Ран/Крит-эффектов), «считается Беспомощным» — чисто описательная связь (в реестре Состояний нет кросс-влияния друг на друга), «невозможно сдвинуть с места» — честно не автоматизировано (в системе нет ни одной механики принудительного перемещения вообще). «Не действует на Слаанешитов» (взрыв гранаты) — честно не автоматизировано, в системе нет общего примитива «AoE не действует на покровительство X». «7» Яд/Радиация — снимает Отравление/Радиацию себе и радиусу, граната Blast+Rad(Xd10, X — десятки снятой дозы)+Toxic; Rad(X) — урон в T при пробитии брони (wdbc-x1nz.10), радиации не снято — Рад у гранаты нет. «9» Заточение Силы (только tzeentch) — половина реализована: провал встречного теста на W — самоотчёт-выбор (как и везде в этой находке); цель ищется тем же cross-actor приёмом, что уже даёт rules/psychic-sustain-target.mjs (isSustained && sustainedTargetUuid===actor.uuid); замок — флаг fruitOfFleshLockUuid НА САМОЙ психосиле, блокирует чекбокс «Развеять» в sheets/tabs/psychic.mjs::.psy-sustain-cb (то же место, что уже блокирует Саркофаг Дредноута), разблокировка — по факту уничтожения Плода (fromUuid не резолвится, без отдельного хука на удаление). «...или покинет радиус поддержания» — заведён bd wdbc-efyl (общего понятия «радиус поддержания» нет ни у одной психосилы в системе), подключить сюда когда будет готово. Демонический полу-текст («атака Одержимостью» → «запереть демона») — заведён bd wdbc-q267 (ни «атака Одержимостью» как тестируемое событие, ни «Демонхост» не существуют в системе вообще — целая боевая подсистема, не мелкий примитив), тоже на будущее. «10» Осколки (только khorne) — рейтинг Калечащего РЕАЛЬНО хранится (system.crippledWounds[].rating, wdbc-1rno-совместимая находка вопреки первоначальной ошибочной разведке — не архитектурный пробел): растворяет ВСЕ осколки/застрявшие стрелы себе и радиусу Cor.b м (не только самый мощный), Piercing считается Crippling(3) книжной формулой, Фраг-граната получает Tainted+Crippling(максимум снятого). «11» Тройной Плод — «Бросьте 3 раза без Inf.b» реализовано ОБЩИМ механизмом субмутаций (module/rules/submutations.mjs::multiRollCount/multiRollResults, module/apps/submutations.mjs, module/data/item/mutation.mjs::submutation.multi — новое поле схемы), не точечным кодом для одной находки: точно такая же строка есть у Wings/Крылья «12 — Многокрылый» (проверено пользователем — исправила свою более раннюю ошибочную оценку «единственная во всём тексте»). Дубликаты/попадание на саму multi-roll строку схлопываются в список короче трёх (книжная фраза «или меньше, если были дубликаты» — прямая цитата). Игрок выбирает, какой из до-трёх результатов активировать сейчас (каждый — отдельно, книга не даёт «все три одним кликом»); общий суточный лимит уже даёт framework (одна кнопка kind:\"script\" на весь предмет) — досочинять не пришлось. Остаётся: «8» Пси-атака с уроном (архитектурно блокирована — нет модели «одна атака — общий список жертв» для постфактум-нивелирования у ДРУГИХ целей, и нет примитива «скопировать эффект произвольной психосилы на предмет») — честная заглушка, activateFruitOfFlesh предупреждает для её подписи субмутации.",
@@ -7561,6 +7608,51 @@ export const CAPABILITIES = {
     source: "Мутация: Burned Senses (Общие мутации)",
     reader: "module/rules/burned-senses.mjs (таблица/чистая логика); module/apps/burned-senses.mjs::resolveBurnedSenses (второй бросок + перманентное условие); packs-src Burned_Senses, запись kind:\"script\" (burnedSenses-second-roll)"
   },
+  "env.coldImmune": {
+    label: "Иммунитет к экстремальному холоду: тест на Холод не нужен, замок Усталости от холода снимается.",
+    source: "Психосила: Cold Blood / Холодная Кровь (стр. 351)",
+    reader: "module/combat/temperature-hazard.mjs::temperatureImmunity"
+  },
+  "env.temperatureImmune": {
+    label: "Иммунитет к экстремальному холоду и жаре: тест не нужен, замки Усталости снимаются.",
+    source: "Психосила: Cellular Control / Клеточный Контроль (стр. 332), выбор при касте",
+    reader: "module/combat/temperature-hazard.mjs::temperatureImmunity"
+  },
+  "env.vacuumImmune": {
+    label: "Иммунитет к высокому давлению и вакууму: тест вакуума не нужен.",
+    source: "Психосила: Cellular Control / Клеточный Контроль (стр. 332), выбор при касте",
+    reader: "module/rules/vacuum.mjs::vacuumApplies"
+  },
+  "env.noBreath": {
+    label: "Обходится без кислорода: Удушье не тратит запас и не требует тестов.",
+    source: "Психосила: Cellular Control / Клеточный Контроль (стр. 332), выбор при касте",
+    reader: "module/combat/condition-ticks.mjs::stepSuffocationHold"
+  },
+  "disease.infectReroll": {
+    label: "Переброс неудачного теста заражения болезнью (как лучший из двух).",
+    source: "Психосила: Cellular Control / Клеточный Контроль (стр. 332), выбор при касте",
+    reader: "module/rules/squat-traits.mjs::diseaseResistReroll"
+  },
+  "fatigue.noRunFatigue": {
+    label: "Не получает Усталость от бега (Спринт два Хода подряд).",
+    source: "Психосила: Cellular Control / Клеточный Контроль (стр. 332), выбор при касте",
+    reader: "module/combat/movement-actions.mjs::applySprintTurnEnd"
+  },
+  "fatigue.halved": {
+    label: "Штраф от Усталости вдвое меньше (обычно −5).",
+    source: "Техночудо: Sanctus Vigour / Санктус Рвение",
+    reader: "module/rules/situational.mjs::fatiguePenalty"
+  },
+  "fatigue.immune": {
+    label: "Не получает Усталость и игнорирует её штрафы.",
+    source: "Психосила: Ecstatic Oblivion / Экстатическое Забвение",
+    reader: "module/sheets/tabs/conditions.mjs::fatigueChangeFields, module/rules/situational.mjs::fatiguePenalty"
+  },
+  "fatigue.ignorePenalty": {
+    label: "Игнорирует штраф −10 от Усталости (сама Усталость копится, иммунитета к пыткам нет).",
+    source: "Снаряжение: Nightmare Choir / Кошмарный Хор (Покровительство Слаанеш)",
+    reader: "module/rules/situational.mjs::fatiguePenalty"
+  },
   "mutation.feelsNoPain": {
     label: "Не получает штраф −10 от Усталости (module/sheets/tabs/conditions.mjs::fatiguePenalty), иммунен к Искусной Пытке (module/apps/skillful-torture.mjs — единственная реализованная в системе пытка болью). «Риск пропустить опасные ранения мимо внимания» — на усмотрение ГМа, не смоделировано (нет механики скрытых от игрока тестов).",
     source: "Мутация: Feels No Pain (Общие мутации)",
@@ -7594,7 +7686,7 @@ export const CAPABILITIES = {
   "mutation.miasma": {
     label: "+40 выслеживанию по запаху получает ПРЕСЛЕДОВАТЕЛЬ носителя (wdbc-1rno.11; раньше запись на самом предмете давала +40 самому мутанту — наоборот книге, снята): правило core.miasmaTracking (rules/library/core.mjs) — галочка +40 к Выживанию того, кто бросает против цели с Миазмами без герметичной брони (PREDICATES.targetLacksSealedArmour). Capability покрывает ТОЛЬКО остаток: штрафы на соц. взаимодействие/Stealth без гермодоспеха — книга не даёт конкретного числа («это может давать штрафы»), ждёт решения владельца",
     source: "Мутация: Miasma (Общие мутации)",
-    reader: ""
+    reader: "ЧЕРЕЗ ЗАПИСИ (справка Аудита 04.12.2026): механика — отдельными записями Конструктора на том же предмете, см. label. "
   },
   "mutation.polymath": {
     label: "+10 на тесты Крафта и Исследований — двумя путями: Мастерская Крафта (свой пакетный расчёт, не общий конвейер теста) берёт его напрямую (module/rules/craft-advantage.mjs::polymathBonus, читает module/apps/craft-workshop.mjs::_rollShift); обычный ручной бросок Навыка группы Ремесло (Trade) — записью kind:\"testMod\" (skillKey:trade) на этом же предмете; на Запретные Знания вне Мастерской бонус НЕ действует (решение владельца 04.10.2026, выравнивание с Инновацией). Крит на тесте Ремесла — 1d5 Усталости + доп. тест немедленно — смоделирован двумя путями: для ручного (запись kind:\"script\" со scriptTrigger:critSuccess, wdbc-1rno) и в Мастерской Крафта (task-b6b8: craft-advantage.mjs::polymathCrit + craft-workshop.mjs::_rollShift — 1d5 Усталости через addFatigue и сразу вторая смена того же проекта, цепочка не длиннее POLYMATH_CHAIN_MAX = 5 смен; если проект закрылся этой сменой или мастер потерял сознание — второй смены нет). Capability покрывает только нарративный остаток без чисел: определение дистанций/пропорций на глаз, точное воспроизведение чертежей по разобранному механизму",
@@ -7650,9 +7742,24 @@ export const CAPABILITIES = {
     reader: "module/rules/blessed-fits.mjs (константы/чистая логика возврата); module/hooks.mjs::btnReroll (триггер Оглушения); module/combat/condition-ticks.mjs::processConditionTurnStart (возврат Очка на естественном декременте)"
   },
   "mutation.bloodReplacement": {
-    label: "Иммунитет к смерти от Кровотечения (бросок Кровотечения не убивает); Ранение на непоглощённом I/R/X — карточка с текстом субмутации и задетыми в 2 м, у Дыма кнопка зоны Дыма 4 м; Дым — свой дым не мешает зрению/атакам; Магма — без теста Жары/Холода. Броски задетых и пассивы Алкоголя/Света/Памяти/Личинок/Магмы (½ E(Fl))/Варпа (+1 Успех)/Кислоты — за столом (wdbc-1rno.15)",
+    label: "Иммунитет к смерти от Кровотечения (бросок Кровотечения не убивает); Ранение на непоглощённом I/R/X — карточка с текстом субмутации и задетыми в 2 м, у Дыма кнопка зоны Дыма 4 м; Дым — свой дым не мешает зрению/атакам; Магма — без теста Жары/Холода. Броски задетых (597-r6): Свет/Феромоны — кнопки Blinding (4)/Hallucinogenic (1) на каждого, Алкоголь/Личинки/Кислота — кнопка «Броски задетых», Магма/Варп — бросок шаблона и кнопки урона, Варп — метка −5 против психосил до конца боя. Пассивы — отдельными записями ниже; за столом: «слегка пьян» Алкоголя, свечение Света, Память (wdbc-1rno.15)",
     source: "Мутация: Blood Replacement (Общие мутации)",
     reader: "module/rules/blood-replacement.mjs (bloodWoundFor/bloodSmokeSight/bloodReplacementItem) ← combat/blood-replacement.mjs::maybePostBloodWound (combat/damage.mjs), combat/condition-ticks.mjs (смерть от Кровотечения), rules/vision-penalty-immunity.mjs + rules/perception.mjs (Дым), combat/temperature-hazard.mjs (Магма)"
+  },
+  "mutation.bloodReplacement.larvae": {
+    label: "Субмутация «Личинки»: рукопашное оружие, пробившее броню носителя (непоглощённый урон), теряет 1 ступень Качества до починки; ниже Poor.Q — бесполезно (строкой)",
+    source: "Мутация: Blood Replacement / Замена Крови (Общие мутации), субмутация 7 — 597-r6",
+    reader: "module/combat/blood-replacement.mjs::larvaeCorrode ← combat/damage.mjs applyDamageToActor (melee, netDamage > 0)"
+  },
+  "mutation.bloodReplacement.warpSuccess": {
+    label: "Субмутация «Варп»: +1 Успех на успешные психотесты и ритуалы",
+    source: "Мутация: Blood Replacement / Замена Крови (Общие мутации), субмутация 9 — 597-r6",
+    reader: "module/sheets/tabs/psychic.mjs (манифестация), module/apps/ritual-cast.mjs::castRitual"
+  },
+  "mutation.bloodReplacement.acidPurge": {
+    label: "Субмутация «Кислота»: Crippling и Piercing (crippledWounds, piercingWounds) снимаются в конце Хода носителя",
+    source: "Мутация: Blood Replacement / Замена Крови (Общие мутации), субмутация 10 — 597-r6",
+    reader: "module/combat/condition-ticks.mjs::processConditionTurnEnd"
   },
   "mutation.bloodReplacement.mercuryReaction": {
     label: "Субмутация «Ртуть»: непоглощённый I/R/X урон отмечает раненую часть тела — иммунна к E(Ls), но проводит ток (noEnergy) до конца боя",
@@ -7677,7 +7784,7 @@ export const CAPABILITIES = {
   "mutation.cyclops": {
     label: "−5 тесты зрения механизировано отдельной записью kind:\"testMod\" (skillKey:awareness) на этом же предмете — единственный подходящий навык в списке, косвенно подтверждён прецедентом Eyes of Chaos (тоже Awareness для глазного эффекта). Capability покрывает ТОЛЬКО остаток: автопровал измерения дистанции на глаз; доп. шанс Избегания от атак, способных опустить Раны до −7 и ниже (даже от внезапных, дважды при известной атаке); по решению ГМа W-тест на потерю полудействия от видений — не смоделированы",
     source: "Мутация: Cyclops (Общие мутации)",
-    reader: ""
+    reader: "ЧЕРЕЗ ЗАПИСИ (справка Аудита 04.12.2026): механика — отдельными записями Конструктора на том же предмете, см. label. "
   },
   "mutation.desiccated": {
     label: "Штраф от Усталости −20 вместо −10 — смоделировано (module/sheets/tabs/conditions.mjs::fatiguePenalty). Соц./ментальный штраф «в присутствии еды» не смоделирован — «присутствие еды» не детектируется программно.",
@@ -7687,7 +7794,7 @@ export const CAPABILITIES = {
   "mutation.giftOfTongues": {
     label: "+20 все социальные тесты механизировано отдельной записью kind:\"testMod\" (modScope:social) на этом же предмете — book-текст: «получает +20 на все тесты социального взаимодействия» (без сужения до провокации, это лишь цель по тексту). Capability покрывает ТОЛЬКО остаток: понимает любую речь/язык жестов душ-носителей, отвечает только оскорблениями на их языке — не смоделировано",
     source: "Мутация: Gift of Tongues (Общие мутации)",
-    reader: ""
+    reader: "ЧЕРЕЗ ЗАПИСИ (справка Аудита 04.12.2026): механика — отдельными записями Конструктора на том же предмете, см. label. "
   },
   "mutation.handOfDeath": {
     label: "Генерация боеприпасов из метаболизма (Rld×2 для нестандартных), одной рукой даже с двуручным, только Стандартный Хват в рукопашной — не автоматизировано: система хватов/расходуемых ресурсов не даёт точки входа под конкретный предмет (wdbc-hftn). Сама капабилити НЕ читается кодом — реализация идёт кнопкой на листе Мутации, не через движок правил.",
@@ -7732,12 +7839,12 @@ export const CAPABILITIES = {
   "mutation.shieldOfPurity": {
     label: "СНЯТА С ПРЕДМЕТА (wdbc-m7we). Иммунитет к Горению и свойству Corrosive полностью реализован двумя отдельными записями на том же предмете (weaponPropertyImmunity.flame + weaponPropertyImmunity.corrosive, wdbc-plsf), а эта была исторической заглушкой и ничего сверх них не читала — то есть панель показывала лишнюю строку «вручную» у того, что и так считается само. Имя оставлено в реестре, чтобы старая запись в чужом мире опозналась, а не ругалась неизвестным ключом",
     source: "Мутация: Shield of Purity (Общие мутации)",
-    reader: ""
+    reader: "ЧЕРЕЗ ЗАПИСИ (справка Аудита 04.12.2026): механика — отдельными записями Конструктора на том же предмете, см. label. "
   },
   "mutation.strangeInvulnerability": {
-    label: "Целиком в субмутациях, база сама не даёт эффекта. Работают (записи на предмете): 0 Предначертание, 2 Око Бури, 3 Упругий, 4 Пуленепробиваемый, 5 Текучая Плоть, 6 Щит Тщеславия — взрывы/спреи (очереди и рукопашные, разделённые между целями, — нет: атака одноцелевая), 9 Марионетка — варп-оружие и Выжигание Души (Одержимость и Телепатия — нет), 7 Необъятный (Захват по персонажу — без теста, он сам держит атакующего; Размер атакующего+1; «Перехватить Контроль» проваливается сам; трейт Amorphous НЕ выдаётся — у самого трейта читателя нет), 10 Бич Чемпионов, 11 Антиприцел (wdbc-1rno.24). Не сделаны 1 (неоднозначна), 8 Пожиратель Пламени — ждут решения владельца.",
+    label: "Целиком в субмутациях, база сама не даёт эффекта. Работают (записи на предмете): 0 Предначертание, 2 Око Бури, 3 Упругий, 4 Пуленепробиваемый, 5 Текучая Плоть, 6 Щит Тщеславия — взрывы/спреи (очереди и рукопашные, разделённые между целями, — нет: атака одноцелевая), 9 Марионетка — варп-оружие и Выжигание Души (Одержимость и Телепатия — нет), 7 Необъятный (Захват по персонажу — без теста, он сам держит атакующего; Размер атакующего+1; «Перехватить Контроль» проваливается сам; трейт Amorphous НЕ выдаётся — у самого трейта читателя нет), 10 Бич Чемпионов, 11 Антиприцел (wdbc-1rno.24), 1 Щит Наготы (mutation.strangeInvulnerability.nakedShield), 8 Пожиратель Пламени (mutation.strangeInvulnerability.flameEater).",
     source: "Мутация: Strange Invulnerability (Общие мутации)",
-    reader: ""
+    reader: "через записи субмутаций на предмете (mutation.strangeInvulnerability.* , weaponPropertyImmunity.*, damageImmunity.*, soulBurnImmunity, attack.antiAim)"
   },
   "mutation.strangeInvulnerability.predestined": {
     label: "Предначертание: атаки персонажа выпавшего пола (1d2 — бросается сам при первом ударе атакующего с полом и запоминается на мутации) не опускают Раны ниже половины максимума (окр.▲), уже ниже половины — отскакивают. Пол атакующего — «Телосложение» листа (муж./жен.); «Другое» и актор без этого поля (Демон, Орда, Техника) — не попадают. ВНИМАНИЕ: у Персонажа/Миньона/Принца Демонов поле по умолчанию «Мужской». В бестиарии звери, скакуны и Медуза — «Другое», Кровавая Невеста — «Женский»; остальные 18 гуманоидов (Культисты, слуги, Сибарит, Мандрак и т.п. — книга пол не называет) — «Мужской» по умолчанию, их пол ГМ правит вручную. Урон без карточки атаки (атакующий неизвестен) не режется",
@@ -7748,6 +7855,16 @@ export const CAPABILITIES = {
     label: "Необъятный: попытка взять персонажа в Захват (Приём «Захват», попадание) не открывает встречный тест — персонаж сам держит атакующего (Атакующий Борьбы — персонаж, пойманный — Цель). Размер персонажа на время Захвата — Размер атакующего + 1 (не ниже собственного; Размер без SPD). «Перехватить Контроль» у пойманного проваливается сам (тратит Полное действие, без броска); Вырваться/Выкрутиться — обычными тестами. Конец Захвата (выбрался, отпущен) возвращает форму. Выведенный из строя персонаж (Оглушён, в Ступоре, Беспомощен, Без сознания) не обволакивает: автозахвата нет, попытка идёт обычным встречным тестом (решение владельца 30.10.2026). НЕ смоделировано: Трейт Amorphous (SPD пешком ÷2, иммунитет к путам, авто-победа при высвобождении) — у самого трейта в системе нет читателя (trait.amorphous), поэтому «выдать» его нечем",
     source: "Мутация: Strange Invulnerability, субмутация 7 (wdbc-1rno.24)",
     reader: "module/combat/grapple.mjs::applyGrappleOnHit → _resolveVastGrab (автозахват; флаг vastGrappleSize), grappleTakeoverAutoFails/attemptTakeover (showGrappleDialog: «Перехватить Контроль»), grappleClearFields (форма возвращается с концом Захвата) + module/rules/character/movement.mjs::prepareMovementDerived (sizeTotal) + module/rules/strange-invulnerability.mjs::vastGrappleSize/vastSizeBonus/vastCanEnvelop"
+  },
+  "mutation.strangeInvulnerability.nakedShield": {
+    label: "Щит Наготы: попадание, не пробившее носимую броню этой части тела (обычная проверка пробития, стр. 42), отскакивает — урон 0, без минимума Экстремального Урона. Без носимой брони на этой части тела не действует; одежда без AP системой не ведётся — не в счёт. Варп-оружие и «игнорирует броню» броню не проверяют — урон как обычно (решение Сергея 04.12.2026, вариант А)",
+    source: "Мутация: Strange Invulnerability, субмутация 1 (core стр. 448)",
+    reader: "module/combat/strange-invulnerability.mjs::applyNakedShield (combat/damage.mjs::applyDamageToActor, после Предначертания) + module/rules/strange-invulnerability.mjs::nakedShieldStops"
+  },
+  "mutation.strangeInvulnerability.flameEater": {
+    label: "Пожиратель Пламени: кнопка «🔥 Пожрать пламя» на карточке стрелковой атаки с E Dmg (и Спрея) — Реакция выбранного токена; до конца Раунда стрелковые E-попадания по нему и по целям в 3 м, кроме атак со спины (вне передних 180°), втягиваются — урона нет, копятся самые мощные Dmg (по среднему формулы оружия) и Pen (отдельно). С начала его Хода после Раунда пожирания — оружие «Выпущенное пламя» (Rng 30, S, Spray, накопленные Dmg/Pen); выстрел снимает заряд, оружие убирается в начале следующего Хода. Пока заряд не выпущен, пожирать снова нельзя. Не моделируется: «Полное действие» выстрела — подсказкой в описании оружия",
+    source: "Мутация: Strange Invulnerability, субмутация 8 (core стр. 448)",
+    reader: "module/combat/flame-eater.mjs (startFlameEating ← hooks.mjs .wh-flame-eater-btn из attack-card.mjs::flameEaterSection; flameEaterIntercept ← combat/damage.mjs::applyDamageToActor; flameEaterTurnStart ← hooks.mjs начало Хода; flameEaterFired ← combat/attack.mjs) + module/rules/flame-eater.mjs"
   },
   "mutation.strangeInvulnerability.scourgeOfChampions": {
     label: "Бич Чемпионов: враг, уже нанёсший непоглощённый урон в этом бою, наносит не больше 1 непоглощённого урона с попадания. «Этот бой» — активный бой трекера (без трекера не действует); враг — конкретный атакующий из карточки атаки",
@@ -7785,9 +7902,9 @@ export const CAPABILITIES = {
     reader: "packs-src/mutations/Общие_мутации/Warp_Eater___Пожиратель_Варпа_CNYjlSI5fXnnaqYI.json (entry warpEater-feed) + module/rules/warp-eater.mjs, hooks.mjs (updateWorldTime)"
   },
   "mutation.warpTouched": {
-    label: "10 субмутаций дают психологические W-тесты/эффекты — база не даёт эффекта без субмутации. Работают отдельными записями: 1 Страх Ярости (mutation.warpTouched.rageFear), 8 Вспыльчивость (mutation.warpTouched.quickToAnger), 10 Недоверие к Лечению (mutation.warpTouched.healMistrust). 2-3, 4-5, 6, 9 (ложь, правда, кража, брезгливость) — события за столом, по решению владельца 02.10.2026 остаются текстом на усмотрение ГМа. 7 Одиночество — не сделано (wdbc-1rno.26)",
+    label: "10 субмутаций дают психологические W-тесты/эффекты — база не даёт эффекта без субмутации. Работают отдельными записями: 1 Страх Ярости (mutation.warpTouched.rageFear), 8 Вспыльчивость (mutation.warpTouched.quickToAnger), 10 Недоверие к Лечению (mutation.warpTouched.healMistrust), 7 Одиночество — запись «Модификатор теста» −10 на тесты W галочкой (одиночества система не видит, решение Сергея 04.12.2026). 2-3, 4-5, 6, 9 (ложь, правда, кража, брезгливость) — события за столом, по решению владельца 02.10.2026 остаются текстом на усмотрение ГМа",
     source: "Мутация: Warp-Touched (Общие мутации)",
-    reader: ""
+    reader: "ЧЕРЕЗ ЗАПИСИ (справка Аудита 04.12.2026): механика — отдельными записями Конструктора на том же предмете, см. label. "
   },
   "mutation.wrappedInChaos": {
     label: "10 субмутаций (d10). Группа A реализована кодом: «4-5» Дымовая Завеса — kind:\"script\" wrappedInChaos-activate, шаблон Smoke(5) (тот же примитив, что уже даёт Fruit of Flesh/Плод Плоти); Cor 30+ «видит сквозь» — честно не автоматизировано (в системе нет движка видимости вообще). «7» Мухи — НЕ кнопка на этом предмете (эффект бьёт АТАКУЮЩЕГО, не владельца): реализована прямым чтением цели в module/sheets/attack-dialog.mjs (тот же приём, что уже даёт «Цель Повалена»/«Цель Оглушена» — статический badge + строка в thresholdParts), базовый штраф −5 растёт по тиру Ран цели (healthy/light/heavy/dying) до −20, эскалация при Избирательной атаке (до −40) читает живой чекбокс f.aimPenalty. «Полагающиеся на зрение» не сужается — применяется ко всем атакам. «10» Осквернённый Клинок — 1 непоглощ. урона себе → выбранному рукопашному оружию свойство Tainted; ДЛИТЕЛЬНОСТЬ ОКРУГЛЕНА: книга даёт «12 Раундов», реализовано как «до конца боя» (module/combat/wrapped-in-chaos.mjs::clearTaintedBladeBuffs на deleteCombat, тот же приём, что Blood Flame/Кровавое Пламя) — точного счётчика Раундов для временных weaponProp-грантов в системе нет ни у одной находки. «Клинковое» не сужается — система не классифицирует оружие по форме клинка, выбор любого рукопашного оружия свободный. «9» Рассечение Реальности — реализована кодом ПОСЛЕ переоценки (изначально числилась в Группе B «несёт готовый примитив system.incomingDamageReduction», при реализации выяснилось — поле заполняется ТОЛЬКО наркотиками, rules/character.mjs, жёстко зашито под drug.specialEffects.reduceDamageOnHit; по прямому решению пользователя примитив ОБОБЩЁН, не захардкожен под находку): module/rules/wrapped-in-chaos.mjs::realityRendingPenalty — чистая пересчётная функция (тот же паттерн межакторного правила, что psychic-sustain-target.mjs — без импортов, сканирует game.actors живьём в момент вычисления, ничего не хранит на цели), читается ЖИВЬЁМ в момент урона (combat/damage.mjs, рядом с Решимостью сражаться/Лишь Свет, отдельная строка в карточке; wdbc-bjy1.3 — раньше запекалась в system.incomingDamageReduction при пересчёте актора и не следила за движением токенов); действует на всех носителей токена владельца в радиусе 3м — книга даёт «+3 ко всему входящему урону», реализовано как −3 в incomingDamageReduction (это поле ВЫЧИТАЕТСЯ из урона в combat/damage.mjs, отрицательное значение = урон выше на ту же величину), суммируется от нескольких владельцев; «стабилизировать часть пространства, исключив до W.b союзников» — кнопка-диалог на предмете (module/apps/wrapped-in-chaos.mjs::useStabilizeRealityRending/promptExcluded, список UUID акторов во flags.warhammer-dbc.realityRendingExcluded, обрезан по текущему W.b владельца). НАЙДЕН И ИСПРАВЛЕН импорт-цикл: rules/wrapped-in-chaos.mjs НЕ импортирует tokenDocDistance из regions/auras.mjs (тот тащит apps/mechanics.mjs → regions/difficult-terrain.mjs, где DifficultTerrainBehaviorType расширяет foundry.data.regionBehaviors.RegionBehaviorType на верхнем уровне модуля — ReferenceError при импорте без Foundry-стаба) — формула продублирована локально, чтобы rules/character.mjs остался безопасен для тестов на «голых» объектах без стаба. «1» Тень — ПЕРВЫЙ примитив телепортации токена в проекте (по прямому запросу пользователя, не оставлено текстом): интерактивное размещение точки через canvas.regions.placeRegion (тот же клик-механизм, что уже даёт placeSmokeZone) — временный маркер-регион, координаты снимаются, регион тут же удаляется; проверка «в темноте» (свойство ландшафта \"dark\"), дистанция ≤10м от текущей позиции (tokenCenter/pxPerMeter), «раз в Раунд» — свой троттлинг (rules/cooldown.mjs, isCapabilityAvailable/markCapabilityUsed unit:\"round\"), независимый от общего Constructor-throttle этого диспетчера (тот один на все 10 субмутаций). «6» Сладкий Туман — газ радиусом 3м, СНИМОК в момент активации (не длящаяся зона — тот же снимок-приём, что у Мух/Жара Гнева по духу этого тикета); НОВОЕ Состояние sweetMist (module/constants/conditions.mjs, по прямому указанию пользователя): «−10 W (до −20 vs Charm), 3 часа после вдыхания» — момент истечения хранится доп. полем sweetMistExpiresAt (worldTime, тот же приём ручной надстройки сверх счётчика, что уже есть у burningSourceDamage/burningGraceRounds — в реестре Состояний нет 4-го типа counter под «часы»), снимается module/apps/wrapped-in-chaos.mjs::sweepSweetMistExpiry — зовётся из ТОГО ЖЕ Hooks.on(\"updateWorldTime\",…) в warhammer-dbc.mjs, что уже двигает виджет Календаря (по прямому указанию пользователя — «привязать к виджету Календаря»), не отдельным новым хуком. Респиратор/Противогаз — НОВЫЙ предикат module/rules/predicates.mjs::wearsGasProtection (Головной слот, gearCategory:\"head\", по имени — оба предмета не несут отдельного признака иммунитета к газу в системных полях, только текст/testMod). Сам штраф −10/−20 на тесты W — ОПИСАТЕЛЬНЫЙ (как у большинства Состояний книги, poisoned/dazed и т.п.): в системе нет центральной точки резолва тестов W, куда его можно подключить одной правкой (в отличие от Атаки — там уже есть attack-dialog.mjs). ПЕРЕОЦЕНКА «2-3» Фантомные Копии: изначально числилась архитектурно блокированной («нет направленного модификатора атакующий↔защитник для Защиты — только для Атаки, как у Мух»), но при разборе выяснилось — module/combat/defense.mjs уже резолвит attackerUuid в attackerActor ДО построения профиля теста (тот же путь, что уже даёт Разница Размеров Парированию, hand-of-khorne.mjs) — перенесена в реализованные: штраф −10 Уклонению защитника от рукопашной атаки владельца (module/combat/defense.mjs::_performDodge, modParts «Фантомные Копии атакующего»), бонус +20 на тесты Финта владельцу (module/combat/techniques.mjs::_showContestDialog, гейт по имени техники techDef.label===\"Финт\", тот же приём, что уже даёт Танец Обмана). Бонус к тестам Вольтов — честный блок: «Вольт» в системе НЕ отдельный бросок с порогом (module/combat/recoil.mjs — флаг disengageActive, навешивается ПОСЛЕ уже состоявшегося успешного Уклонения), нет к чему прибавлять число. «8» Жар Гнева (половина: штраф атакам против него/союзников) — реализована тем же приёмом, что Мухи (module/sheets/attack-dialog.mjs, wrathHeatMod, только рукопашные атаки), радиус 3м до союзника-держателя — тот же скан game.actors/tokenDocDistance, что у Рассечения Реальности; гейт книги «в Ярости ИЛИ связан рукопашной» сведён к «действует всегда при самой рукопашной атаке» (решение пользователя — «связан рукопашной» тавтологично верно в момент самой атаки). Плавка краски/испарение жидкостей в радиусе 1м от «8» — косметика, не автоматизирована. Находка «2-3»/«8» закрыта полностью — субмутации 1–10 Wrapped in Chaos все разобраны, ничего в очереди не осталось.",
@@ -7813,19 +7930,29 @@ export const CAPABILITIES = {
     reader: "module/sheets/tabs/death.mjs — doMiraculousSave/showDeathSaveDialog, corDie сужен до 1d5"
   },
   "runicWeave.owlFeather": {
-    label: "Несёт личную руну псайкера (flags.warhammer-dbc.runeOwnerUuid на вязи): +15 к психотесту силы, чья единственная цель — носитель. ЧАСТИЧНО: +30 Пси-чутью при определении сил на носителе — не автоматизировано (у теста Пси-чутья нет контекста цели)",
+    label: "Несёт личную руну псайкера (flags.warhammer-dbc.runeOwnerUuid на вязи): +15 к психотесту силы, чья единственная цель — носитель; +30 Пси-чутью при определении сил на носителе — галочкой в окне теста Пси-чутья у владельца руны",
     source: "Руническая Вязь «Совиное Перо» (Core, стр. 433)",
-    reader: "module/rules/runic-weave.mjs::owlFeatherBonus ← module/sheets/tabs/psychic.mjs::executePsychotest и окно манифестации (core-9)"
+    reader: "module/rules/runic-weave.mjs::owlFeatherBonus ← module/sheets/tabs/psychic.mjs::executePsychotest и окно манифестации (core-9); owlFeatherSenseRules ← rules/sources.mjs (источник owlFeatherSense, 9-core)"
   },
   "runicWeave.shieldOfRevulsion": {
     label: "−5 к штрафу W от демонического присутствия (ауры Daemonic Presence); складывается с Инфернальным Знакомством и другими щитами",
     source: "Руническая Вязь «Щит Отвращения» (Core, стр. 433)",
     reader: "module/rules/defiance-talents.mjs::dreadReductionTotal (RUNIC_DREAD_SHIELDS) ← module/regions/auras.mjs::dreadReductionFor: штраф Daemonic Dread от ауры для носителя установленной вязи смягчается, при нуле не выдаётся (Sahara runic-weaves-29)"
   },
+  "psy.fulcrum": {
+    label: "Точка Опоры: пока не Оглушён и не в Ступоре — тяжёлое оружие всегда Закреплено, сбить с ног нельзя",
+    source: "Психосила «Точка Опоры» (Core, стр. 315)",
+    reader: "module/rules/telekinetic-blades.mjs::fulcrumActive ← module/combat/brace-weapon.mjs, module/combat/status-resist.mjs (597-r2)"
+  },
+  "maglev.autocephaly": {
+    label: "Маглев Автокефалия: во встречных тестах против Борьбы, сдвига и сбивания с ног можно сопротивляться от I вместо S (вариант в окне сопротивления)",
+    source: "Техночудо «Маглев Автокефалия» (Core, стр. 374)",
+    reader: "module/rules/maglev.mjs::autocephalyResistOptions ← module/combat/opposed-contest.mjs (7-core)"
+  },
   "runicWeave.twins": {
-    label: "Оглушение на 1 Раунд не развеивает силы, манифестированные через Медитацию — нет кода, снимающего поддерживаемые силы при Оглушении, некуда встраивать исключение, не автоматизировано",
+    label: "Оглушение на 1 Раунд не развеивает силы, манифестированные через Медитацию (срыв — только если Раундов больше одного)",
     source: "Руническая Вязь «Близнецы» (Core, стр. 433)",
-    reader: ""
+    reader: "module/combat/psychic-sustain.mjs::stunDropTriggered ← module/hooks.mjs (updateActor, 9-core)"
   },
   "runicWeave.stillWater": {
     label: "Скрывает от Света Разума/Эмпата/Выслеживания Разума и подобного; раз/Ход прерывает на себе Чтение Разума/Посылание Мыслей — эти силы не имеют механики обнаружения/прерывания в коде, не автоматизировано",
@@ -8074,7 +8201,7 @@ export const CAPABILITIES = {
   },
   "possession.immune": {
     label: "Не может быть одержим: Атака Одержимостью по носителю не начинается",
-    source: "Trait: Untouchable / Неприкосновенные",
+    source: "Trait: Untouchable / Неприкосновенные; Heart of Stone / Каменное Сердце",
     reader: "module/apps/possession-attack.mjs attemptPossessionAttack"
   },
   "shield.ignoreDaemon": {
@@ -8161,6 +8288,11 @@ export const CAPABILITIES = {
     label: "Иммунитет к ядам: Toxic не травит (ни теста, ни Отравления, ни урона), яды-препараты не действуют",
     source: "Abominable Physiology / Изуверская Физиология (Нага)",
     reader: "module/hooks.mjs::_applyWeaponPropEffect (Toxic, через apps/naga-traits.mjs::poisonImmunitySource); module/sheets/tabs/drugs.mjs::applyDrug (препарат категории «яд»). Состояние Отравление любым другим путём гасит соседняя запись kind:\"condition\" immunity на той же Черте"
+  },
+  "immunity.stimulantsMedicine": {
+    label: "Иммунитет к стимуляторам и лекарствам: препараты «Медицина» и «Наркотики» не действуют (доза тратится)",
+    source: "Machine (X) / Машина (core, стр. 108)",
+    reader: "module/rules/body-drug-immunity.mjs::bodyDrugImmunity — module/sheets/tabs/drugs.mjs::applyDrug"
   },
   "drugs.afterEffectAddictionImmune": {
     label: "Иммунитет к пост-эффектам и зависимости от наркотиков, даже сверхъестественных",
@@ -8390,9 +8522,9 @@ export const CAPABILITIES = {
     reader: "module/combat/attack.mjs::rollExtremeDamage (wp.paintItRed), module/combat/damage.mjs, module/combat/khorne-berserker.mjs::paintItRedBleeds — Sahara 1-54b9"
   },
   "ability.temperedInBlood": {
-    label: "Закалённое в Крови: R-оружие, нанёсшее урон, до конца боя нельзя выбить или вырвать (уничтожение и повреждение не моделируются)",
+    label: "Закалённое в Крови: R-оружие, нанёсшее урон, до конца боя нельзя выбить, вырвать или уничтожить (метка «Уничтожено» снимается из любой правки); выбить нельзя именно его, другое оружие — можно",
     source: "Tempered in Blood / Закалённое в Крови (packs-src/talents/Элитные_архетипы)",
-    reader: "module/combat/khorne-berserker.mjs::temperedOnDamage (damage.mjs), module/rules/khorne-berserker.mjs::temperedRules (источник khorneBerserker → combat.cannotBeDisarmed) — Sahara 1-54b9"
+    reader: "module/combat/khorne-berserker.mjs::temperedOnDamage (damage.mjs), module/rules/khorne-berserker.mjs::temperedRules (источник khorneBerserker → combat.cannotBeDisarmed / combat.someWeaponsUndisarmable), stripTemperedDestroy ← module/combat/khorne-berserker.mjs::temperedGuardDestroy (hooks.mjs preUpdateItem) — Sahara 1-54b9"
   },
   "ability.bloodOffering": {
     label: "Кровавое Подношение: убив R-оружием, следующее попадание им — +½Cor.b Dmg и Освящённое; метка теряется за Cor.b Ходов без попаданий",
@@ -8805,7 +8937,7 @@ export const CAPABILITIES = {
   "mark.khorne.bloodNoPenalty": {
     label: "Кровь и трупы: ни Трудного Ландшафта, ни штрафа от брызг",
     source: "Метка Кхорна (корбук)",
-    reader: ""
+    reader: "ПРАВИЛО СТОЛА (справка Аудита 04.12.2026): ландшафта «кровь и трупы» система не ведёт — ГМ."
   },
   "ability.mechanicumImplants": {
     label: "Импланты Механикум: полный комплект имплантов (Электро-Графты, Электу-Индукторы, Респираторный Блок, Кибер-Мантия, Катушка Потенции, Черепные Цепи, Ноосферное Подключение), выдаётся установленным; на листе открывается блок Техножреца",

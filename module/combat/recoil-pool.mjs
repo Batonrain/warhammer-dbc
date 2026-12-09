@@ -47,11 +47,15 @@ export function spdMeters(actor) {
 /**
  * SPD в расчёте Отскока. Пружинящая Стойка «уменьшает свою SPD на 2 в расчете
  * движения, но увеличивает на 2 в расчете Отскока» (книга, «Стойки»): spdNow
- * уже несёт −2 движения (rules/character/movement.mjs), поэтому Отскоку +4.
+ * уже несёт поправку движения (rules/character/movement.mjs, movement.springDelta —
+ * обычно −2, но с упором SPD в 0,5 меньше): её снимаем и прибавляем +2 к
+ * настоящему SPD (Sahara spd-0-5-4-2: при SPD 0,5 было +4).
  */
 export function recoilSpdMeters(actor) {
   const spd = spdMeters(actor);
-  return actor?.system?.meleeStance === "springing" ? spd + 4 : spd;
+  if (actor?.system?.meleeStance !== "springing") return spd;
+  const delta = actor.system.movement?.springDelta;
+  return spd - (Number.isFinite(Number(delta)) && delta !== undefined ? Number(delta) : -2) + 2;
 }
 
 function tracked(actor) {

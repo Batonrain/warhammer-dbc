@@ -94,6 +94,10 @@ export function diseaseResistReroll(actor) {
   // По имени тоже: у старой копии Черты есть запись против яда, а против болезней — нет до «Обновить мир».
   if (hasAbility(actor, DISEASE_ADVANTAGE, "Adaptation: Resilience", "trait"))
     return { rolls: 2, mode: "keepBest", label: "Преимущество против болезней" };
+  // Клеточный Контроль (стр. 332): «переброс неудачных тестов на заражение болезнью» —
+  // по исходу то же, что лучший из двух бросков.
+  if (hasRuleFlag(actor, "disease.infectReroll"))
+    return { rolls: 2, mode: "keepBest", label: "Клеточный Контроль: переброс неудачного теста заражения" };
   return null;
 }
 

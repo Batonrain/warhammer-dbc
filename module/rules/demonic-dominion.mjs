@@ -56,6 +56,17 @@ export function activeDominion(demon, now) {
   return d.masterUuid && d.until > Number(now) ? d : null;
 }
 
+/**
+ * Подчинённый Владычеством демон «считается его подчинённым в расчёте
+ * Командования» (стр. 394, 8-core п.4) — пока срок не вышел. true — демон
+ * числится в сброде этого хозяина, но его Владычество уже не действует.
+ */
+export function dominionLapsedFor(doc, sourceUuid, now) {
+  const master = flag(doc, DOMINION_FLAGS.master);
+  if (!master || master !== sourceUuid) return false;
+  return !activeDominion(doc, now);
+}
+
 /** Демон под ЧУЖИМ Владычеством: Преимущество и +10×Успехи прежнего хозяина. */
 export function foreignDominionBonus(ritualist, demon, now) {
   const d = activeDominion(demon, now);
@@ -140,12 +151,20 @@ export function summonedCount(kind, successes, demon) {
 //  набрало больше Успехов, чем 2×Inf.b демона, он Подчинён, пока оружие не
 //  попытается захватить кто-то другой». Отпустить демона: «тест на
 //  W–10×Связывание»; не желающий уйти демон — встречный W+0.
-//  W демона в оружии не хранится — только W.b: берём 10×W.b (умолчание).
+//  W демона в оружии — daemonWeapon.demonW, если её знали при вселении (демон-
+//  актор: Ловушка Хазофета, Мимолётная Одержимость); 0 — неизвестна, тогда
+//  10×W.b (старое оружие, Кузница по таблице формул; справка core-9).
 
 export const WEAPON_DOMINION_FLAG = "weaponDominion";
 
-/** W демона в оружии: 10×W.b (точной W у оружия нет). */
-export function weaponDemonW(dw) { return 10 * (Number(dw?.demonWb) || 0); }
+/** W демона в оружии: точная demonW, а без неё — 10×W.b. */
+export function weaponDemonW(dw) {
+  const w = Number(dw?.demonW) || 0;
+  return w > 0 ? w : 10 * (Number(dw?.demonWb) || 0);
+}
+
+/** Подпись к W демона на карточке: «(10×W.b)», если точной W нет. */
+export const weaponDemonWNote = dw => ((Number(dw?.demonW) || 0) > 0 ? "" : " (10×W.b)");
 
 /** Порог демона во встречном тесте против владельца: W − 5×Связывание. */
 export function weaponDemonThreshold(dw) {
@@ -167,4 +186,23 @@ export function weaponDominionResult({ win, ownerDeg = 0, owner, dw, now = 0 }) 
 /** Порог владельца на «отпустить демона»: W − 10×Связывание. */
 export function weaponReleaseThreshold(owner, dw) {
   return total(owner, "wp") - 10 * Math.max(0, Number(dw?.binding) || 0);
+}
+
+/**
+ * Непокорное оружие (стр. 429): «Раз в <20 + Связывание – W.b демона> часов демон
+ * может попытаться провести одно из … действий», пока оружие в руках. Часы; не меньше 1.
+ */
+export function demonActionIntervalHours(dw) {
+  return Math.max(1, 20 + Math.max(0, Number(dw?.binding) || 0) - Math.max(0, Number(dw?.demonWb) || 0));
+}
+
+/** Готов ли демон Непокорного оружия действовать: прошло ли интервал с последней попытки. */
+export function demonActionReady(lastAt, now, dw) {
+  if (lastAt == null) return true;
+  return Number(now) - Number(lastAt) >= demonActionIntervalHours(dw) * 3600;
+}
+
+/** Истёк ли срок Подчинения (не навсегда): оружие снова Непокорно. */
+export function subjugationExpired(flag, now) {
+  return !!flag?.subdued && !flag.permanent && Number(flag.until) > 0 && Number(now) >= Number(flag.until);
 }

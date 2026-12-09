@@ -9,7 +9,7 @@
 
 import { describe, it, expect } from "vitest";
 import { partyXp, actorXp, actorRefund, parseRewardAmount, buildRewardRows,
-  infamyRoom, infamyGain, permanentInfamy, INFAMY_PATH, INFAMY_CAP , sessionXpWithFastLearner }
+  infamyGain, permanentInfamy, INFAMY_PATH, sessionXpWithFastLearner }
   from "../../module/rules/session-rewards.mjs";
 import { XP_CATEGORIES, PARTY_KEYS, EACH_KEYS, REFUND_KEYS, outsideBookRange }
   from "../../module/constants/session-rewards.mjs";
@@ -163,59 +163,31 @@ describe("Бесчестие наградой — характеристика, 
     expect(INFAMY_PATH).toBe("system.characteristics.inf.base");
   });
 
-  it("до потолка остаётся столько, сколько не хватает ИТОГУ", () => {
-    expect(infamyRoom(withInf(40))).toBe(60);
-    // Считать по базе было бы ошибкой: сверх неё есть Продвижение и надбавки.
-    expect(infamyRoom(withInf(95, 30))).toBe(5);
+  // core-10 п.1 (вопрос 24, Сергей — «убрать»): книга, стр. 437 — «Бесчестие… может
+  // превышать 100», таблица уровней идёт до «150+». Потолка у награды нет.
+  it("прибавка не обрезается: +15 при Inf 95 — целиком (станет 110)", () => {
+    expect(infamyGain(withInf(95), 15)).toBe(15);
+    expect(infamyGain(withInf(140), 20)).toBe(20);
   });
 
-  it("прибавка обрезается потолком, а не проходит целиком", () => {
-    expect(infamyGain(withInf(98), 5)).toBe(2);
-    expect(infamyGain(withInf(100), 5)).toBe(0);
-    expect(infamyGain(withInf(40), 5)).toBe(5);
-  });
-
-  it("вычитание потолком не обрезается", () => {
-    // Потолок сторожит только верх; ноль снизу ставит уже сама запись.
+  it("вычитание проходит как есть", () => {
     expect(infamyGain(withInf(100), -10)).toBe(-10);
   });
 
-  it("у актора без характеристик прибавка упирается в полный потолок", () => {
-    expect(infamyRoom({})).toBe(INFAMY_CAP);
+  it("у актора без характеристик прибавка целиком", () => {
     expect(infamyGain({}, 5)).toBe(5);
   });
 });
 
-describe("потолок Бесчестия считается от постоянной части (wdbc-xlh1)", () => {
+describe("постоянное Бесчестие — без временных слагаемых (wdbc-xlh1; нужно покупке за опыт, core-10 п.2)", () => {
   /** Итог характеристики с разложением на постоянное и временное. */
   const inf = (fields) => ({ system: { characteristics: { inf: fields } } });
 
-  it("наркотик не съедает запас до потолка", () => {
-    // Постоянное Бесчестие 90, стимулятор даёт +10 → total 100. Считать
-    // потолок от итога значило бы «уже на потолке» и отказ в награде.
-    const doped = inf({ total: 100, drugMod: 10 });
-    expect(permanentInfamy(doped)).toBe(90);
-    expect(infamyRoom(doped)).toBe(10);
-    expect(infamyGain(doped, 5)).toBe(5);
-  });
-
-  it("ручной Мод. к Итогу не раздвигает потолок", () => {
-    // Влияние срезано на 20 вручную: итог 80, но постоянного всё те же 100.
-    const hurt = inf({ total: 80, charDamage: -20 });
-    expect(permanentInfamy(hurt)).toBe(100);
-    expect(infamyGain(hurt, 5)).toBe(0);
-  });
-
-  it("дебафф Голода/Жажды тоже не раздвигает потолок", () => {
-    // vitalMod вычитается из итога, значит обратно прибавляется здесь.
-    const hungry = inf({ total: 95, vitalMod: 5 });
-    expect(permanentInfamy(hungry)).toBe(100);
-    expect(infamyGain(hungry, 3)).toBe(0);
-  });
-
-  it("без временных модификаторов постоянное равно итогу", () => {
+  it("наркотик, ручной Мод. к Итогу и Голод/Жажда в постоянное не входят", () => {
+    expect(permanentInfamy(inf({ total: 100, drugMod: 10 }))).toBe(90);
+    expect(permanentInfamy(inf({ total: 80, charDamage: -20 }))).toBe(100);
+    expect(permanentInfamy(inf({ total: 95, vitalMod: 5 }))).toBe(100);
     expect(permanentInfamy(inf({ total: 40 }))).toBe(40);
-    expect(infamyRoom(inf({ total: 40 }))).toBe(60);
   });
 });
 
@@ -275,5 +247,24 @@ describe("«Ловит на Лету» в опыте за сессию", () => {
 
   it("нечего умножать — нечего и прибавлять", () => {
     expect(sessionXpWithFastLearner(hero(50), 0)).toBe(0);
+  });
+});
+
+// core-12-m п.7.3: Превосходящий Миньон получает треть опыта Хозяина.
+import { minionXpShare, superiorMinionOf } from "../../module/rules/session-rewards.mjs";
+describe("Превосходящий Миньон: треть опыта", () => {
+  it("треть вниз", () => {
+    expect(minionXpShare(300)).toBe(100);
+    expect(minionXpShare(250)).toBe(83);
+    expect(minionXpShare(0)).toBe(0);
+  });
+  it("свой Превосходящий — найден; чужой и обычный — нет", () => {
+    const master = { uuid: "Actor.m" };
+    const sup = { system: { masterUuid: "Actor.m", minionTier: "superior" } };
+    const low = { system: { masterUuid: "Actor.m", minionTier: "lesser" } };
+    const alien = { system: { masterUuid: "Actor.x", minionTier: "superior" } };
+    const isSup = a => a.system.minionTier === "superior";
+    expect(superiorMinionOf(master, [low, alien, sup], isSup)).toBe(sup);
+    expect(superiorMinionOf(master, [low, alien], isSup)).toBeNull();
   });
 });

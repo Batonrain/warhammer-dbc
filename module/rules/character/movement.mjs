@@ -17,6 +17,7 @@ import { isZeroedByLoss } from "../char-loss.mjs";
 import { inventoryOverloadTier } from "../encumbrance.mjs";
 import { disabledArmourOverloadTier, disabledArmourWeight } from "../../combat/armor-mods.mjs";
 import { hasRuleFlag } from "../flags.mjs";
+import { critSpdEffect } from "../crit-penalties.mjs";
 import { SURE_TREAD, sureTreadMovementCap } from "../squat-traits.mjs";
 import { flightSpeedOf } from "../flight-speed.mjs";
 import { alacrityFlightSpd } from "../wild-psyker-talents.mjs";
@@ -167,8 +168,12 @@ export function prepareMovementDerived(actor, system, { chars, agBonus, traitSiz
   }
 
   // Пружинящая стойка: SPD −2 для движения
+  // springDelta — сколько Стойка реально сняла (с упором в 0,5 может быть меньше 2):
+  // Отскок считает «+2» от настоящего SPD, а не от зажатого (combat/recoil-pool.mjs).
+  let springDelta = 0;
   if (stance === "springing") {
     const spdMod = Math.max(0.5, spd - 2);
+    springDelta = spdMod - spd;
     halfMove = spdMod;
     move     = spdMod * 2;
     charge   = spdMod * 3;
@@ -227,6 +232,18 @@ export function prepareMovementDerived(actor, system, { chars, agBonus, traitSiz
     run      = halvedSpd * 6;
   }
 
+  // Скорость после Критического Эффекта (core-14 п.8, rules/crit-penalties.mjs):
+  // «SPD уменьшена вдвое (окр.▼)», «SPD уменьшается до 1», «уменьшает SPD на 1» —
+  // тем же приёмом, что потеря ноги: режется SPD (= Полушаг), остальное ×2/×3/×6.
+  if (halfMove > 0) {
+    const cs = critSpdEffect(actor);
+    let spd = halfMove;
+    if (cs.one) spd = Math.min(spd, 1);
+    if (cs.half) spd = Math.max(0.5, Math.floor(spd / 2));
+    if (cs.minus) spd = Math.max(0.5, spd - cs.minus);
+    if (spd !== halfMove) { halfMove = spd; move = spd * 2; charge = spd * 3; run = spd * 6; }
+  }
+
   // Надёжная Поступь (Скват): «не может двигаться пешком более 3×SPD в Ход»
   // — Бег не длиннее Натиска (rules/squat-traits.mjs). После всех делений
   // выше: потолок только опускает, поднять урезанное Поваленным он не может.
@@ -270,6 +287,8 @@ export function prepareMovementDerived(actor, system, { chars, agBonus, traitSiz
   // Не в схеме (производное): текущий SPD без множителей Черт — для подсказок листа (нарративная
   // скорость, Карабканье), где Полудвижение с множителем дало бы завышенное число.
   system.movement.spdNow = spdNow;
+  // Не в схеме (производное): поправка Пружинящей Стойки к SPD движения (0 или до −2).
+  system.movement.springDelta = springDelta;
   system.movement.move     = move;
   system.movement.charge   = charge;
   system.movement.run      = run;

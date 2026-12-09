@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/tool.svg",
   "system": {
     "description": "Сканнер сигнатур r50м. Режимы: Вокс/Жизнь/Звук/Пустоты/Радиация/Тепло/Энергия. Версии 5/15/50 кг с r150/450/1500м.",
-    "notes": "Механика (Конструктор) снята (wdbc-x1nz.2): +20 — только на нахождение засекаемой цели активным сканированием («занимает руку»), не на любой тест Awareness — движок не умеет различать повод теста, автоматизация тихо давала бонус и на посторонние проверки Awareness (напр. заметить засаду в бою), пока прибор просто лежал в снаряжении. Число осталось только в effect-тексте, применяется вручную по описанию. Tech-Use+0 (настройка режима) — порог, не бонус, тоже не автоматизирован.",
+    "notes": "Галочка в окне теста Внимательности «найти то, на что настроен» (+20, Good/Best +30) — по умолчанию выключена. Настройка Tech-Use+0, режимы засекания и занятая рука (без дисплея) — за столом.",
     "quantity": 1,
     "weight": 1,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Инструменты», стр. 254)",
@@ -29,7 +29,60 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "toolsC1Grp000001",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "toolsC1e00000001",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "value": 20,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Ауспекс: +20 найти то, на что настроен",
+              "skillKey": "awareness",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "poor",
+                  "common"
+                ],
+                "negateQuality": false
+              },
+              "askOnly": true
+            },
+            {
+              "id": "toolsC1e00000002",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "value": 30,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Ауспекс: +30 найти то, на что настроен",
+              "skillKey": "awareness",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "good",
+                  "best"
+                ],
+                "negateQuality": false
+              },
+              "askOnly": true
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

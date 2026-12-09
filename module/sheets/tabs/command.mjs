@@ -259,6 +259,10 @@ export async function rollCommand(actor, kind, { mod = 0, benefit = "", shortKey
     return ui.notifications?.warn(`${actor.name}: Немота (Общительность 0 от урона) — не может отдавать Команды.`);
   // Ярость: «общаться иначе, чем нечленораздельными воплями» — приказ/речь проваливаются сами (Холодная Ярость говорить разрешает).
   if (await rageSocialRefusal(actor, { skill: "command", label: "Командование" })) return null;
+  // Ни Владыка, Ни Слуга (Моритат): только Командное Присутствие.
+  const { noLordCommandBlock } = await import("../../rules/no-lord-nor-servant.mjs");
+  const noLord = noLordCommandBlock(actor, kind);
+  if (noLord) return ui.notifications?.warn(noLord);
   const cmd = actor.system?.command ?? {};
   const cs = commandSkillOf(actor);
   if (cmd.training && kind === "detail")

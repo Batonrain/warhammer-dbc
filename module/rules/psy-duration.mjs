@@ -19,6 +19,8 @@ import { mechFormulaTotalSafe } from "./mech-formula.mjs";
 
 export const PSY_TIMED_FLAG = "psyTimed";
 const UNIT_SECONDS = { round: SECONDS_PER_ROUND, minute: 60, hour: 3600, day: 86400 };
+/** «До конца Хода» вне боя — потолок, если перемещения так и не было (1 минута = 12 Раундов). */
+export const OUT_OF_COMBAT_TURN_SECONDS = 60;
 
 /**
  * Разбор книжного «Длительное (X)»: X — число/формула с единицей
@@ -68,6 +70,15 @@ export function psyDurationFor(system, epr, ctx = {}) {
 
 /** Метка срока от «сейчас». В бою Раунды — по бою, иначе — по Летоисчислению. */
 export function psyTimedState({ amount, unit }, { worldTime = 0, combat = null } = {}) {
+  // «До конца Хода» (Псалом Открытых Врат, стр. 377): гаснет с наступлением следующего Хода в бою.
+  // Вне боя Хода нет, а Летоисчисление идёт само (замечание QA 01.12: Раунд в 5 с истекал
+  // раньше, чем жрец успевал дойти до стены) — Ход вне боя = одно перемещение: действует до
+  // первого завершённого прохода сквозь стены (untilMove, снимает combat/wall-pass.mjs),
+  // но не дольше минуты игрового времени.
+  if (unit === "turnEnd") {
+    if (combat?.id) return { unit: "round", combatId: combat.id, expiresAtRound: Number(combat.round) || 0, expiresAtTurn: (Number(combat.turn) || 0) + 1 };
+    return { unit: "worldTime", expiresAt: Number(worldTime) + OUT_OF_COMBAT_TURN_SECONDS, untilMove: true };
+  }
   if (unit === "round" && combat?.id) {
     return { unit: "round", combatId: combat.id, expiresAtRound: Number(combat.round) + amount, expiresAtTurn: Number(combat.turn) || 0 };
   }
@@ -78,5 +89,20 @@ export function psyTimedState({ amount, unit }, { worldTime = 0, combat = null }
 export function psyTimedActive(item, ctx = {}) {
   const st = item?.flags?.["warhammer-dbc"]?.[PSY_TIMED_FLAG];
   if (!st) return false;
-  return !isTempGrantExpired(st, ctx);
+  // Срок в Раундах — по своему бою, даже если ГМ смотрит другую сцену (Sahara task-3d2b).
+  const own = st.unit === "round" && st.combatId ? globalThis.game?.combats?.get?.(st.combatId) : null;
+  return !isTempGrantExpired(st, own ? { ...ctx, combat: own } : ctx);
+}
+
+/**
+ * Бой, в котором стоит псайкер (Sahara task-3d2b): game.combat — бой ПРОСМАТРИВАЕМОЙ
+ * сцены; если ГМ смотрит другую сцену, срок силы ушёл бы в Летоисчисление. Ищем
+ * начатый бой, где среди участников есть этот актор; иначе — game.combat как раньше.
+ */
+export function combatOfCaster(actor, combats = globalThis.game?.combats, current = globalThis.game?.combat) {
+  const list = [...(combats ?? [])];
+  const mine = list.find(c => c?.started && [...(c.combatants ?? [])].some(cb =>
+    cb?.actor === actor || (actor?.id && cb?.actorId === actor.id) || (actor?.uuid && cb?.actor?.uuid === actor.uuid)));
+  if (mine) return mine;
+  return current?.started ? current : null;
 }

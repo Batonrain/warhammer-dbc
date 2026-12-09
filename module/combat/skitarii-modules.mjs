@@ -120,11 +120,14 @@ export async function useBoonOfOmnissiah(actor) {
   }
   const { boonWeaponOk } = await import("../rules/skitarii-modules.mjs");
   const { _getCompatibleAmmo } = await import("./reload.mjs");
+  // Ёмкость с модами (Барабанный Магазин) — та же формула, что у перезарядки и листа.
+  const { getModEffects, effectiveClipMax } = await import("./weapon-mods.mjs");
+  const clipMax = w => effectiveClipMax(w.system.magazineMax, getModEffects(actor, w));
   const weapons = [...actor.items].filter(boonWeaponOk);
   if (!weapons.length) return ui.notifications.warn("⚠️ Нет оружия Механикум или SP с магазином.");
   const opts = [];
   for (const w of weapons) {
-    const cur = Number(w.system.magazineCur) || 0, max = Number(w.system.magazineMax) || 0;
+    const cur = Number(w.system.magazineCur) || 0, max = clipMax(w);
     if (cur < max) opts.push({ value: `reload:${w.id}`, label: `Перезарядить: ${w.name} (${cur}/${max})` });
     for (const a of _getCompatibleAmmo(actor, w)) {
       opts.push({ value: `make:${a.id}:${w.id}`, label: `Создать магазин: ${a.name} для ${w.name} (сейчас ${Number(a.system.quantity) || 0})` });
@@ -142,8 +145,9 @@ export async function useBoonOfOmnissiah(actor) {
   let text;
   if (mode === "reload") {
     const w = actor.items.get(id);
-    await w.update({ "system.magazineCur": Number(w.system.magazineMax) || 0 });
-    text = `Магазин <b>${esc(w.name)}</b> перезаряжен до ${w.system.magazineMax}.`;
+    const max = clipMax(w);
+    await w.update({ "system.magazineCur": max });
+    text = `Магазин <b>${esc(w.name)}</b> перезаряжен до ${max}.`;
   } else {
     const a = actor.items.get(id);
     const w = actor.items.get(wid);

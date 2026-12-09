@@ -13,9 +13,11 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { itemIs } from "../rules/item-marker.mjs";
+import { itemHasName } from "../rules/predicates.mjs";
 import { PSYCHIC_SPRINT_KEY, psychicSprintPendingOf } from "../rules/psychic-sprint.mjs";
 import { isInspireWrathItem } from "../rules/inspire-wrath.mjs";
-import { FORESIGHT_READY_FLAG } from "../rules/situational.mjs";
+import { FORESIGHT_READY_FLAG, BETRAYER_FLAG } from "../rules/situational.mjs";
+import { isRuleUsageUsed, markRuleUsageUsed } from "../rules/cooldown.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
@@ -29,6 +31,16 @@ export const foresightReady = actor => !!actor?.getFlag?.(SYSTEM, FORESIGHT_READ
 /** Гасит подготовку после теста I (вызывается из _runTest). Не трогает флаг, если его не было. */
 export async function clearForesight(actor) {
   if (foresightReady(actor)) await actor.unsetFlag(SYSTEM, FORESIGHT_READY_FLAG);
+}
+
+export const MEDITATION_KEY = "psykana.core.meditation";
+export const isMeditationItem = item => itemIs(item, "talent", MEDITATION_KEY, "Meditation");
+export const BETRAYER_KEY = "minions.core.betrayer";
+export const isBetrayerItem = item => item?.type === "talent" && itemHasName(item, "Betrayer");
+
+/** Гасит бонус Предателя после теста Inf (вызывается из _runTest). */
+export async function clearBetrayerBonus(actor) {
+  if (actor?.getFlag?.(SYSTEM, BETRAYER_FLAG)) await actor.unsetFlag(SYSTEM, BETRAYER_FLAG);
 }
 
 export const BLADE_JUGGLER_KEY = "rogue.core.bladeJuggler";
@@ -122,6 +134,30 @@ export function talentActionsHtml(item, actor) {
       </button>
     </div>`;
   }
+  if (isMeditationItem(item)) {
+    return `<div class="talent-action-panel">
+      <button type="button" class="talent-action-btn" data-talent-action="meditateFatigue" data-item-id="${esc(item.id)}"
+        title="10 минут медитации: −1 уровень Усталости (время за столом).">
+        ${rollIcon("heart", "#8fd0ff")}Медитация 10 мин: −1 Усталости
+      </button>
+      <button type="button" class="talent-action-btn" data-talent-action="meditateChar" data-item-id="${esc(item.id)}"
+        title="20 минут медитации: восстановить 1 урона в выбранную Характеристику (время за столом).">
+        ${rollIcon("heart", "#8fd0ff")}Медитация 20 мин: −1 урона Характеристики
+      </button>
+    </div>`;
+  }
+  if (isBetrayerItem(item)) {
+    const used = isRuleUsageUsed(actor, BETRAYER_KEY);
+    const bonus = Number(actor.getFlag?.(SYSTEM, BETRAYER_FLAG)) || 0;
+    const note = bonus ? `Ждёт следующего теста Inf: +${bonus}.` : used ? "В этой сессии уже использовано." : "";
+    return `<div class="talent-action-panel">
+      ${note ? `<div class="talent-action-status">${note}</div>` : ""}
+      <button type="button" class="talent-action-btn" data-talent-action="betrayer" data-item-id="${esc(item.id)}"
+        title="Раз в сессию: убить своего Миньона — +20 (+10, если он легко заменим) к следующему тесту Inf или +1 Очко Бесчестия.">
+        ${rollIcon("skull", "#ff8a8a")}Предать слугу (раз в сессию)
+      </button>
+    </div>`;
+  }
   if (isBladeJugglerItem(item)) {
     return `<div class="talent-action-panel">
       <button type="button" class="talent-action-btn" data-talent-action="bladeJuggler" data-item-id="${esc(item.id)}"
@@ -197,6 +233,19 @@ export async function runTalentAction(action, item, actor) {
       icon: rollIcon("skull", "#ff8a8a"), title: `Боевой клич — ${esc(actor.name)}`,
       threshold: `<div class="roll-threshold">Свободное действие в начале Хода: рейтинг Страха <b>${own > 0 ? `${own} → ${own + 1}` : "1"}</b> до начала следующего Хода — учтён на листе временным эффектом (врагам — тест Страха против него). Усталость <b>+1</b> учтена. Пси-чутьё засекает клич как сверхъестественный.</div>`
     }, { sound: false });
+    return true;
+  }
+  if (action === "meditateFatigue" || action === "meditateChar") {
+    if (!isMeditationItem(item)) return false;
+    const { meditateFatigue, meditateChar } = await import("./talent-rest.mjs");
+    return action === "meditateFatigue" ? meditateFatigue(actor) : meditateChar(actor);
+  }
+  if (action === "betrayer") {
+    if (!isBetrayerItem(item)) return false;
+    if (isRuleUsageUsed(actor, BETRAYER_KEY)) { ui.notifications?.warn("Предатель: в этой сессии уже использован."); return false; }
+    const { betrayMinion } = await import("./talent-rest.mjs");
+    if (!(await betrayMinion(actor))) return false;
+    await markRuleUsageUsed(actor, BETRAYER_KEY, "session");
     return true;
   }
   if (action === "bladeJuggler") {

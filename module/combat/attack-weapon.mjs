@@ -33,6 +33,17 @@ export function dropDamageDice(damage, n = 1, lonePenalty = 4) {
 }
 
 /**
+ * «Меняет кубик урона на 1d5» (Капсула, стр. 204): грань кубика первого броска
+ * формулы меняется, число кубиков и прибавка остаются: «1d10+4» → «1d5+4».
+ * faces ≤ 0 — замены нет.
+ */
+export function swapDamageDie(damage, faces) {
+  const f = Math.trunc(Number(faces) || 0);
+  if (f <= 0 || !damage) return damage;
+  return String(damage).replace(/^(\s*\d*)d\d+/i, (_m, head) => `${head}d${f}`);
+}
+
+/**
  * Урон, тип и Пробитие этой атаки.
  *
  * Профиль переопределяет всё, что в нём указано. Пробитие он задаёт всегда, даже

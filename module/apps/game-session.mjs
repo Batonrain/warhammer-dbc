@@ -210,6 +210,8 @@ export async function triggerNewScene() {
   // Кровавое Пламя (Дар Кхорна): книга ломает оружие «по окончании боя ИЛИ
   // СЦЕНЫ». Конец боя ловится по deleteCombat, конец сцены — здесь.
   await breakBloodFlameOnSceneEnd();
+  // Ревенант: временное Оружие Наследия — «до конца боя» или сцены.
+  await (await import("../combat/revenant-pact.mjs")).clearRevenantOnSceneEnd();
   // Sundering/Разделение (wdbc-1rno, Тзинч): «в конце сцены обе копии
   // исчезают» — тот же такт конца сцены, что и Кровавое Пламя выше.
   await revertSunderingOnSceneEnd();
@@ -242,6 +244,8 @@ export async function triggerSessionEnd() {
   await resetUsageLimit("scene");
   await resetUsageLimit("session");
   await breakBloodFlameOnSceneEnd();
+  // Ревенант: временное Оружие Наследия — «до конца боя» или сцены.
+  await (await import("../combat/revenant-pact.mjs")).clearRevenantOnSceneEnd();
   // Sundering/Разделение (wdbc-1rno, Тзинч): «в конце сцены обе копии
   // исчезают» — тот же такт конца сцены, что и Кровавое Пламя выше.
   await revertSunderingOnSceneEnd();

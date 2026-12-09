@@ -7,6 +7,7 @@
 
 import { esc } from "../helpers/utils.mjs";
 import { hasItemNamed } from "../rules/req-atom.mjs";
+import { itemHasName } from "../rules/predicates.mjs";
 import { changeActorInfamy, actorInfamyValue, actorInfamyPath } from "../apps/infamy-points.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
@@ -79,7 +80,7 @@ export async function useStandYourGround(actor) {
     `Знамя воткнуто: позиция — ${bannerRadius(actor)} м (W.b×2) вокруг.`,
     "Пока Герольд в этом радиусе, он держит знамя «как в руках» (Древний, Живой Стяг).",
     "Все соратники в радиусе получают Преимущество на тесты Страха, Шока, Паники и Подавления — сами, в окне теста.",
-    "Командиры: +20 к тестам Командования на защищающих позицию — добавляет стол."
+    "Командиры: +20 к тестам Командования на защищающих позицию — галочкой в окне теста."
   ]);
 }
 
@@ -111,14 +112,22 @@ export async function useDelegate(actor) {
   await actor.setFlag(NS, "delegateOf", member.uuid);
   const base = Number(member.system?.characteristics?.inf?.total) || 0;
   const rm = collectTestMods(member, { kind: "skill", char: "inf", requisition: true });
-  const threshold = base + rm.total;
+  // Таланты Peer члена банды: +10 с группой этого Таланта — выбирает игрок.
+  const peers = [...(member.items ?? [])].filter(i => i.type === "talent" && itemHasName(i, "Peer"));
+  const peer = peers.length ? await chooseOne("Делегат: Peer", [
+    { id: "", label: "Без Peer" },
+    ...peers.map(p => ({ id: p.id, label: `${p.name}${p.system?.targets?.length ? ` — ${p.system.targets.map(t => t?.name).filter(Boolean).join(", ")}` : ""} (+10)` }))
+  ], { prompt: `Собеседник — из группы Таланта Peer ${member.name}?` }) : null;
+  const peerBonus = peer?.id ? 10 : 0;
+  if (peerBonus) rm.parts.push("Peer +10");
+  const threshold = base + rm.total + peerBonus;
   const roll = await new Roll("1d100").evaluate();
   const { success, deg } = testOutcome(roll.total, threshold);
   await postTestCard(actor, {
     icon: "📜", title: `Делегат: Влияние ${esc(member.name)} — ${esc(actor.name)}`,
     threshold: rollStatLine({ label: "Inf", base, parts: rm.parts, threshold, rv: roll.total }),
     outcome: `<span class="roll-${success ? "success" : "failure"}">${success ? "Успех" : "Провал"} — ${deg}</span>`,
-    lines: [`<div class="roll-threshold">Переговоры, реквизиция или торговля от имени ${esc(member.name)}: его Inf и его модификаторы Inf (Таланты Peer — галочками стола).</div>`]
+    lines: [`<div class="roll-threshold">Переговоры, реквизиция или торговля от имени ${esc(member.name)}: его Inf и его модификаторы Inf${peerBonus ? ", Peer +10" : ""}.</div>`]
   }, { rolls: [roll] });
 }
 

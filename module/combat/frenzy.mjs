@@ -35,6 +35,12 @@ import { hasAbility } from "../rules/ability-by-key.mjs";
 import { itemHasName } from "../rules/predicates.mjs";
 import { spendActionPoints, isEncounterActive, hasActionEconomy } from "./action-economy.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { exaltedIconGiftOf } from "../rules/exalted-icon.mjs";
+
+/** Возвышенная Икона Кхорна (core стр. 262): «входить в Ярость за свободное действие и несколько раз за один бой». */
+export function khorneIconFrenzy(actor) {
+  return exaltedIconGiftOf(actor) === "khorne";
+}
 
 const FLAG = "frenzyReentry";
 
@@ -52,7 +58,7 @@ export function hasButchersNails(actor) {
 
 /** Заблокирован ли ПОВТОРНЫЙ вход в Ярость в этом бою (уже выходил раньше). */
 export function frenzyEntryBlocked(actor) {
-  if (hasButchersNails(actor)) return false;
+  if (hasButchersNails(actor) || khorneIconFrenzy(actor)) return false;
   return !isCapabilityAvailable(actor, FLAG, "battle");
 }
 
@@ -94,7 +100,7 @@ export function hasFireInBlood(actor) {
  * Вне боя и без экономики действий платить нечем — 0.
  */
 export function frenzyEntryApCost(actor) {
-  if (!hasFrenzyTalent(actor) || hasButchersNails(actor)) return 0;
+  if (!hasFrenzyTalent(actor) || hasButchersNails(actor) || khorneIconFrenzy(actor)) return 0;
   if (!isEncounterActive() || !hasActionEconomy(actor)) return 0;
   return hasFireInBlood(actor) ? 1 : 2;
 }

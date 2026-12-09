@@ -20,14 +20,11 @@
 //  Свободную Атаку по этому токену (module/combat/free-attack.mjs::
 //  processTokenMove), если Полудвижением персонаж покидает рукопашную.
 //
-//  НЕ подключено здесь: удвоение «длины» Таланта Малеарием
-//  (module/combat/recoil-item-bonuses.mjs::malaeriusActive, из PR #319,
-//  ещё не в main на момент этого тикета) — у Полудвижения нет отдельной
-//  «длины» помимо actor.system.movement.halfMove, удвоение уже покрывается
-//  общей формулой SPD, отдельный консьюмер не нужен.
+//  Малеарий (Гладиатор) удваивает длину — malaeriusActive,
+//  combat/recoil-item-bonuses.mjs.
 // ════════════════════════════════════════════════════════════════════════
 
-import { itemHasName } from "../rules/predicates.mjs";
+import { malaeriusActive } from "./recoil-item-bonuses.mjs";
 import { hasAbility } from "../rules/ability-by-key.mjs";
 import { isRoundCapabilityAvailable, markRoundCapabilityUsed } from "../apps/game-session.mjs";
 import { skillTotal, markMovedThisTurn } from "./movement-actions.mjs";
@@ -72,9 +69,12 @@ export async function resolveAssassinStrikeClick(actorUuid) {
   const success = rv <= threshold;
   const dof = Math.abs(degreesOfSuccess(rv, threshold));
 
+  // Малеарий (Гладиатор): с метеоритным молотом длина Удара Ассасина вдвое.
+  const mul = malaeriusActive(actor) ? 2 : 1;
+  const half = (Number(actor.system.movement?.halfMove) || 0) * mul;
   if (success) {
     await markMovedThisTurn(actor);
-    await grantMoveAllowance(actor, "assassin", actor.system.movement?.halfMove); // лимит пути (wdbc-l2urs)
+    await grantMoveAllowance(actor, "assassin", half); // лимит пути (wdbc-l2urs)
     await actor.setFlag("warhammer-dbc", "disengageActive", true);
   }
 
@@ -83,7 +83,7 @@ export async function resolveAssassinStrikeClick(actorUuid) {
     threshold: rollStatLine({ label: "Acrobatics+0", base: skillTotal(actor, "acrobatics"),
                                parts: ruleMods.parts, threshold, rv }),
     outcome: success
-      ? `<span class="roll-success">Успех — Полудвижение свободным действием (без ОД), не вызывает Свободную Атаку при выходе из рукопашной</span>`
+      ? `<span class="roll-success">Успех — Полудвижение${mul > 1 ? ` ×2 (${half} м, Малеарий)` : ""} свободным действием (без ОД), не вызывает Свободную Атаку при выходе из рукопашной</span>`
       : `<span class="roll-failure">Провал — ${dof} ${_degWord(dof)}, Полудвижение недоступно</span>`
   }, { rolls: [roll] });
   return success;

@@ -15,6 +15,16 @@
 //  Мирмидона (rules/bronze-myrmidon.mjs).
 // ════════════════════════════════════════════════════════════════════════
 
+/**
+ * Броня, поглощённая Облитератором (Самоперековывание, стр. 128, 3-core-fc1c):
+ * «Поглощение Терминаторской брони даёт сверхброню и силовой щит как у неё» —
+ * не надета, но её второй профиль и встроенный щит действуют.
+ */
+export function absorbedTerminatorArmour(item) {
+  return item?.type === "armor" && !!(item.flags?.["warhammer-dbc"]?.livingArsenal ?? item.getFlag?.("warhammer-dbc", "livingArsenal"))
+    && /saturnyne|cataphractii|indom[ie]nus|tartaros|terminator aegis|терминатор|катафракт|тартарос|сатурнин|индомитус|индоминус/i.test(String(item.name ?? ""));
+}
+
 /** Зона второго профиля для ключа брони (armorKey из LOCATION_TO_ARMOR). */
 const PROFILE_ZONE = {
   head: "head", body: "body",
@@ -40,7 +50,8 @@ export function superiorArmourAt(actor, armorKey, hitLocation) {
   if (!zone) return none;
   let best = none;
   for (const item of actor.items ?? []) {
-    if (item?.type !== "armor" || !item.system?.equipped || item.system?.stored) continue;
+    if (item?.type !== "armor" || item.system?.stored) continue;
+    if (!item.system?.equipped && !absorbedTerminatorArmour(item)) continue;
     const second = item.system?.apSecond;
     if (!second || second.kind !== "super") continue;
     if (!(Number(item.system?.[armorKey]) > 0)) continue;

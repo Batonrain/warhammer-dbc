@@ -9,16 +9,16 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { captured, resetCaptured } from "../support/foundry-stub.mjs";
 import { actorFor, char } from "../support/combat-fixtures.mjs";
 import { resolveBulldozeSuccess } from "../../module/combat/bulldoze.mjs";
-import { roadkillDamage } from "../../module/rules/mount.mjs";
+import { roadkillDamage, roadkillBikeReady } from "../../module/rules/mount.mjs";
 
 const realFromUuid = globalThis.fromUuid;
 const bike = () => ({ type: "vehicle", uuid: "Actor.bike", name: "Байк", items: [], system: {} });
 const roadkill = () => ({ id: "rk", name: "Roadkill / Переехать", type: "talent", system: {} });
 
-function rider({ items = [], onBike = true } = {}) {
+function rider({ items = [], onBike = true, tuned = true } = {}) {
   const actor = actorFor({
     items, characteristics: { ag: char(35), per: char(42), ws: char(45), s: char(40), t: char(40) },
-    mount: onBike ? { uuid: "Actor.bike", role: "rider", speed: "charge" } : { uuid: "", role: "rider", speed: "still" }
+    mount: onBike ? { uuid: "Actor.bike", role: "rider", speed: "charge", tunedBikeUuid: tuned ? "Actor.bike" : "" } : { uuid: "", role: "rider", speed: "still" }
   });
   const store = {};
   actor.getFlag = (s, k) => store[`${s}.${k}`];
@@ -83,6 +83,16 @@ describe("Roadkill в Напролом (resolveBulldozeSuccess)", () => {
     t.update = async f => { t.lastUpdate = f; };
     await resolveBulldozeSuccess(rider({ items: [roadkill()] }), { deg: 1, target: t });
     expect(t.lastUpdate).toBeUndefined();
+  });
+
+  it("байк не доработан ¼ смены (или доработан другой) — Талант молчит (макет UI п.3)", async () => {
+    const t = victim();
+    t.update = async f => { t.lastUpdate = f; };
+    await resolveBulldozeSuccess(rider({ items: [roadkill()], tuned: false }), { deg: 1, target: t });
+    expect(t.lastUpdate).toBeUndefined();
+    expect(captured.chat.at(-1).content).not.toContain("Переехать");
+    expect(roadkillBikeReady({ system: { mount: { uuid: "Actor.b1", tunedBikeUuid: "Actor.b2" } } })).toBe(false);
+    expect(roadkillBikeReady({ system: { mount: { uuid: "", tunedBikeUuid: "" } } })).toBe(false);
   });
 
   it("байк без Таланта — обычный Напролом", async () => {

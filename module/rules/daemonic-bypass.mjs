@@ -15,6 +15,38 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 
+import { chosenFlameOn } from "./bronenosets-talents.mjs";
+import { modsBaneTarget } from "./daemon-bane-mods.mjs";
+
+/** Часы для разряда Эфирного Накопителя: бой и Раунд, время мира (rules/daemon-bane-mods.mjs). */
+export function baneClock() {
+  const c = globalThis.game?.combat;
+  return { combatId: c?.started ? (c.id ?? "") : "", round: Number(c?.round) || 0,
+    worldTime: Number(globalThis.game?.time?.worldTime) || 0 };
+}
+
+/** Моды, установленные на это оружие (соседние предметы владельца). */
+const modsOn = weapon => weapon?.id
+  ? [...(weapon.parent?.items ?? [])].filter(m => m?.type === "weaponMod" && m.system?.installedOn === weapon.id) : [];
+
+/**
+ * Моды оружия велят игнорировать Daemonic и Stuff of Nightmares у этой цели: разряд Эфирного
+ * Накопителя ещё действует или Пентаграмматические Печати вписаны на её Бога / её Истинное Имя.
+ */
+export function weaponModsBaneTarget(weapon, target = null, now = baneClock()) {
+  return modsBaneTarget(modsOn(weapon), target, now);
+}
+
+/**
+ * Игнорирует ли оружие Трейт Stuff of Nightmares этой цели (Критические Эффекты): Избранное Пламя
+ * Броненосца, разряд Эфирного Накопителя, Печати.
+ */
+export function bypassesStuffOfNightmares({ weapon = null, attacker = null, target = null, now } = {}) {
+  if (!weapon) return false;
+  if (attacker && weapon.system?.weaponClass === "melee" && chosenFlameOn(attacker)) return true;
+  return weaponModsBaneTarget(weapon, target, now ?? baneClock());
+}
+
 const TB_KEY = "system.characteristics.t.bonusFx";
 // «Daemonic / Демонический (X)», «Daemonic (+4) / Демонический» — но не
 // Daemonic Dread / Uplink / Armament (другие Черты с тем же словом в начале).
@@ -49,15 +81,38 @@ export function daemonicTbBonus(actor) {
  * (может не быть), `attacker` — актор атакующего (для естественного оружия).
  */
 export function bypassesDaemonic({ weapon = null, attacker = null, psychicPowerType = null,
-  sanctified = false, warpSoak = false } = {}) {
+  sanctified = false, warpSoak = false, target = null, now } = {}) {
   if (sanctified || warpSoak) return true;
   if (psychicPowerType != null && psychicPowerType !== "") return true;
   if (!weapon) return false;
+  // Эфирный Накопитель (разряд, 12 Раундов) и Пентаграмматические Печати (core стр. 225).
+  if (weaponModsBaneTarget(weapon, target, now ?? baneClock())) return true;
   const props = [...(weapon.system?.weaponProps ?? []), ...(weapon.system?.daemonWeapon?.properties ?? [])];
   if (props.some(p => BYPASS_PROPS.has(typeof p === "string" ? p : p?.key))) return true;
   const dw = weapon.system?.daemonWeapon;
   if (dw?.bound || dw?.runic) return true;
+  // Избранное Пламя Броненосца (core-13 п.6): «Это оружие игнорирует Трейты
+  // Daemonic и Stuff of Nightmares» — рукопашное оружие, пока Пламя включено.
+  if (attacker && weapon.system?.weaponClass === "melee" && chosenFlameOn(attacker)) return true;
   // Естественное оружие другого носителя Daemonic.
-  const natural = !!weapon.getFlag?.("warhammer-dbc", "integralAttack");
-  return natural && hasDaemonicTrait(attacker ?? weapon.parent);
+  // Daemonic Armament (Черта демонов): их оружие «считается естественным оружием
+  // для Daemonic и Stuff of Nightmares» (Sahara 590-r0).
+  const owner = attacker ?? weapon.parent;
+  const armament = [...(owner?.items ?? [])].some(i => i?.type === "trait" && /^daemonic armament(?![a-z])/i.test(String(i?.name ?? "").trim()));
+  const natural = !!weapon.getFlag?.("warhammer-dbc", "integralAttack") || armament;
+  return natural && hasDaemonicTrait(owner);
+}
+
+/**
+ * Иммунитет к ядам у цели — ТОЛЬКО от Daemonic (X)? Тогда попадание оружием-обходчиком
+ * (Force/Sanctified/Warp, психосила, Демоническое/Руническое, естественное демона)
+ * его игнорирует (Sahara daemonic-force-sanctified-warp-weapon, п.12): «игнорируют
+ * дополнительный T.b и иммунитеты от этого Трейта». labels — ИСТОЧНИКИ (имена
+ * предметов) правил, давших poison.immune (rules/flags.mjs::ruleFlagSources), не
+ * подписи записей: подпись Черты Daemonic — «Иммунитет к ядам: …» (возврат QA 30.11).
+ */
+export function poisonImmunityOnlyDaemonic(actor, labels = []) {
+  if (!hasDaemonicTrait(actor)) return false;
+  const list = (labels ?? []).filter(Boolean);
+  return list.length > 0 && list.every(l => DAEMONIC_RE.test(String(l).trim()));
 }

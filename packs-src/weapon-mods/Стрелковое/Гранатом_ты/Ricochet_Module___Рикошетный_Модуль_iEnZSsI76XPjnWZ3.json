@@ -5,7 +5,7 @@
   "folder": "R1XlhRTA7APP5Ylh",
   "system": {
     "description": "Детонация после 1–2 рикошетов; Таланты Grenade Cooking и Grenadier работают как при метании гранаты.",
-    "notes": "Не смоделировано целиком: детонация после рикошетов, взаимодействие с Талантами — новая механика вне числовых полей мода.",
+    "notes": "Выстрелы получают Таланты Grenade Cooking (галочка в окне атаки) и Grenadier (сдвиг промаха), как брошенная граната. Подрыв после 1–2 рикошетов — за столом.",
     "category": "ranged",
     "modGroup": "grenade",
     "requirement": "Гранатомёт. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -27,7 +27,8 @@
       "balanceMod": 0,
       "weightPct": 0,
       "addProps": [],
-      "removeProps": []
+      "removeProps": [],
+      "ricochetGrenade": true
     },
     "drukhari": false,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 202)"

@@ -18,7 +18,7 @@ import { CAPABILITIES }            from "../../constants/capabilities.mjs";
 import { esc }                     from "../../helpers/utils.mjs";
 import { hasRuleFlag }             from "../../rules/flags.mjs";
 import { hasRecoilSuppressor }     from "../../combat/armor-mods.mjs";
-import { isFusedByHandOfDeath }    from "../../rules/hand-of-death.mjs";
+import { isFusedToHand }    from "../../rules/hand-of-death.mjs";
 import { attackIsMelee }           from "../../combat/weapon-profiles.mjs";
 import { tentacleBonusSuppressed } from "../../rules/tentacle-hand-form.mjs";
 import { legacySlaughterThresholdDelta } from "../../rules/legacy-weapon.mjs";
@@ -26,6 +26,8 @@ import { divineProtectionActive } from "../../rules/death-save.mjs";
 import { berserkChargeBonus, hasBerserkerTalent } from "../../rules/berserker-talents.mjs";
 import { baseIsCharge, baseIsFullAttack, baseFitsList } from "../../rules/melee-base.mjs";
 import { stunUnrestricted } from "../../rules/takedown.mjs";
+import { getModEffects } from "../../combat/weapon-mods.mjs";
+import { corvusAllowsTechnique, corvusThrustMod } from "../../rules/weapon-mod-guard.mjs";
 import { BAYONET_CHARGE, hasBayonetCharge } from "../../rules/run-and-gun.mjs";
 import { grindFullSb, holdsInGrapple, hasMeleeTalent, reverseStrikeSecondProfileIdx, stockGripActive, STOCK_GRIP_SECONDARY_WS } from "../../rules/melee-talents.mjs";
 import { potenceGripActive } from "../../rules/bronenosets-talents.mjs";
@@ -63,6 +65,9 @@ export function buildSelection(v) {
   } = v;
   // Копьё (стр. 41): свои поправки Одноручного и Обратного хвата — gripEffects opts.spear.
   const isSpear = isMelee && sys?.meleeCategory === "Копьё";
+  // Коготь Корвус (мод И-9, core стр. 226): профили меча/ножа/глефы/копья — Захват; Выпад ими −10.
+  const corvusFx = isMelee && actor?.items && item?.id ? getModEffects(actor, item) : null;
+  const profileAt = pIdx => (pIdx >= 0 ? (atkProfiles?.[pIdx] ?? null) : null);
 
 
   // ── Доступность Стойки/Хвата/Базы/Приёма (стр. 14-15, 62 Melee Training) ─
@@ -131,7 +136,7 @@ export function buildSelection(v) {
         || hasRuleFlag(actor, "weapon.ignoreRecoil"));
   // Рука Смерти форсирует "1р" безусловно (стр. 46) — Отдача её не блокирует,
   // тот же принцип, что и подавители Отдачи, гейт снят наравне с ними.
-  const handOfDeathFused = isFusedByHandOfDeath(item);
+  const handOfDeathFused = isFusedToHand(item);
   function computeRangedGripOptions() {
     return gripList.map(key => {
       const recoilBlocked = key === "1р" && !recoilSuppressed && !handOfDeathFused
@@ -146,10 +151,14 @@ export function buildSelection(v) {
   function computeGripOptions(pIdx) {
     if (!isMelee) return computeRangedGripOptions();
     const trained = trainingFor(pIdx).trained;
-    return gripList.map(key => ({
-      key, label: GRIPS[key]?.label || key,
-      allowed: trained || key === primGrip
-    }));
+    const category = categoryFor(pIdx);
+    // Без Тренировки — только основной Хват (стр. 62); причина видна в подсказке,
+    // иначе альтернативные хваты выглядят пропавшими (Sahara 2-0-1, Пилосекира).
+    return gripList.map(key => {
+      const allowed = trained || key === primGrip;
+      return { key, label: GRIPS[key]?.label || key, allowed,
+        reason: allowed ? "" : `Нужна Рукопашная Тренировка${category ? ` (${category})` : ""} — без неё только основной Хват` };
+    });
   }
 
   // Длина Оружия, правило 5 (стр. 39, wdbc-x1nz.2.67.2): книга даёт Rng
@@ -180,7 +189,8 @@ export function buildSelection(v) {
     return Object.entries(MELEE_MANEUVERS).map(([key, def]) => {
       // Вырубание (Takedown, rules/takedown.mjs): «приём Оглушить с любым оружием» — снимает список категорий.
       const categoryOk = key === "standard" || key === "freeattack" || !def.categories || !category || def.categories.includes(category)
-        || (key === "stun" && stunUnrestricted(actor));
+        || (key === "stun" && stunUnrestricted(actor))
+        || corvusAllowsTechnique(corvusFx, item, profileAt(pIdx), key);
       const baseOk     = !def.bases || baseFitsList(def.bases, baseKeyNow);
       const trainingOk = trained || key === "standard" || key === "freeattack";
       const balanceOk  = def.minBalance == null || ((sys.balance ?? 0) >= def.minBalance);
@@ -417,7 +427,8 @@ export function buildSelection(v) {
             ? (maneuverKey === "sweep" ? 10 : maneuverKey === "thrust" ? -10 : 0)
             : 0)
       : 0;
-    const maneuverBon = isMelee ? (mDef.wsBonus ?? 0) + maneuverCapBonus + slaughterBon + gripManeuverBon + swordSubtypeBon : 0;
+    const corvusBon = isMelee ? corvusThrustMod(corvusFx, item, profileAt(sel.profIdx ?? profIdx), maneuverKey) : 0;
+    const maneuverBon = isMelee ? (mDef.wsBonus ?? 0) + maneuverCapBonus + slaughterBon + gripManeuverBon + swordSubtypeBon + corvusBon : 0;
 
     const pIdx = sel.profIdx ?? profIdx;
     const prof = (pIdx >= 0) ? (atkProfiles[pIdx] || null) : null;
@@ -444,6 +455,7 @@ export function buildSelection(v) {
       reverseGripThrust ? `Выпад в Обратном хвате: без штрафа WS${reverseThrustFullAtk ? ", Полная Атака — полный S.b + ещё ½S.b (окр.▲) урона сверху" : ""}` : "",
       berserkBon ? `Натиск Берсерка: +${berserkBon} к приёму при Натиске (уже в Базе)` : "",
       maneuverCapBonus ? `Щупальце: +${maneuverCapBonus} на приём Захват` : "",
+      corvusBon ? `Коготь Корвус: Выпад ${corvusBon}, без Tearing` : "",
       gripManeuverBon ? `Хват: +${gripManeuverBon} на приём «${mDef.label}»` : "",
       slaughterBon ? `Наследие Бойни: ${slaughterBon > 0 ? "+" : ""}${slaughterBon} — заряжено убийством этим оружием` : "",
       chargeLengthBonus ? `Длина Оружия: цель длиннее на 3+ — Натиск даёт ей +5 Избегание` : "",

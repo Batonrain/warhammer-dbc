@@ -1,0 +1,48 @@
+{
+  "name": "Obliterator Madness / Безумие Облитератора",
+  "type": "trait",
+  "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+  "system": {
+    "description": "<p>Трансформация в Облитератора сломала рассудок (I ниже 50): он впадает в безумие, атакует всех вокруг без разбору и поглощает как можно больше оружия.</p>",
+    "notes": "Выдаётся болезнью «Вирус Облитератора» на 6-й стадии при I ниже 50. Права игрока не отнимаются (решение Сергея 29.11): метка на листе.",
+    "benefit": "Безумие: атакует всех без разбору, поглощает оружие — действует ГМ.",
+    "source": "Болезнь",
+    "hasRating": false,
+    "rating": 0,
+    "hasRating2": false,
+    "rating2": 0,
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "charBonuses": [],
+      "charValueBonuses": [],
+      "armourAll": 0,
+      "fearRating": 0,
+      "sizeMod": 0,
+      "initMod": 0,
+      "speedMod": 0
+    },
+    "bookSource": "DoomBC — Основная книга, VIII. ПРОЧЕЕ («Болезни» стр. 471–472)"
+  },
+  "_id": "OblitMadnessTr01",
+  "effects": [],
+  "folder": null,
+  "sort": 0,
+  "ownership": {
+    "default": 0,
+    "ezwAfZRyYM6SLFHL": 3
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1781652440036,
+    "modifiedTime": 1786121961579,
+    "lastModifiedBy": "4Q6l1C4FQOMQVofr"
+  },
+  "_key": "!items!OblitMadnessTr01"
+}

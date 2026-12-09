@@ -14,7 +14,13 @@ export function registerSceneLiveRecalc({ recalc, tokenFields, onDeleteToken, it
     recalc(doc.parent);
   });
   Hooks.on("updateToken", (doc, changes) => {
-    if (tokenFields.some(k => k in changes)) recalc(doc.parent);
+    if (!tokenFields.some(k => k in changes)) return;
+    // Перетаскивание в v14 анимировано: прогон мерит по _source (helpers/
+    // token-after-update.mjs::tokenPositionNow), а когда анимация кончится —
+    // ещё один пересчёт, для того, что читает поля документа (возврат QA 01.12).
+    recalc(doc.parent);
+    const anim = doc.object?.movementAnimationPromise;
+    if (anim && typeof anim.then === "function") anim.then(() => recalc(doc.parent), () => recalc(doc.parent));
   });
 
   if (itemWatch) {

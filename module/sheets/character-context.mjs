@@ -10,6 +10,8 @@
 // листе остаётся только то, что зависит от состояния окна (свёрнутые секции)
 // и от переопределяемых им путей — Очки Бесчестия у Демон-Принца.
 
+import { corvusAllowsTechnique } from "../rules/weapon-mod-guard.mjs";
+import { getModEffects } from "../combat/weapon-mods.mjs";
 import { CHARACTERISTICS, APTITUDES }            from "../constants/characteristics.mjs";
 import { CHAR_IMP_STEPS }                        from "./tabs/advance.mjs";
 import { equippedMeleeWeapon } from "../combat/equipped-melee.mjs";
@@ -189,7 +191,9 @@ export function characterContext(actor) {
   // Талантов, у которых своих ограничений в этом коде нет) — только Повалить.
   context.combatContestOptions = Object.entries(MELEE_CONTESTS)
     .filter(([key, c]) => {
-      const categoryOk = !c.categories || !meleeCategory || c.categories.includes(meleeCategory);
+      // Коготь Корвус (мод И-9): цепной меч/нож/глефа/копьё с когтем — Повалить.
+      const categoryOk = !c.categories || !meleeCategory || c.categories.includes(meleeCategory)
+        || (!!meleeItem && corvusAllowsTechnique(getModEffects(actor, meleeItem), meleeItem, null, key));
       const baseOk     = !c.bases || baseFitsList(c.bases, meleeBaseKey);
       return categoryOk && baseOk;
     })

@@ -233,24 +233,38 @@ export const CORE_RULES = [
     // действующую на него психосилу (Вливания, Изменения, Ауры, Призывы)
     // +2 на встречные тесты W против психосил (кроме непрямых), демонических
     // даров и атак Одержимостью». Число сил считает valueFrom.selfPsychicPowersActing.
-    // Дары и Одержимость — без окна теста Сопротивления, их ведёт стол.
-    // Остальные части Таланта (−2 к штрафу Daemonic Presence, +1 АР против
-    // варп-оружия) не смоделированы.
+    // Одержимость — область possession (apps/possession-attack.mjs). −2 к штрафу
+    // Daemonic Presence — regions/auras.mjs::dreadReductionFor, +1 АР против
+    // варп-оружия — combat/damage.mjs. Демонические дары ведёт стол.
     id: "psyResist.aetherCocoon",
     label: "Эфирный Кокон: +2 за каждую действующую психосилу",
     when: { hasTalent: "Aether Cocoon", charIn: ["wp"] },
-    effects: [{ kind: "rollBonus", target: "psychicDirect", auto: true,
+    effects: [{ kind: "rollBonus", target: ["psychicDirect", "possession"], auto: true,
                 valueFrom: { selfPsychicPowersActing: true, multiplier: 2 } }]
+  },
+  {
+    // Orthoproxy / Ортопрокси: «+20 на тесты сопротивления контролю разума» — какая психосила контролирует
+    // разум, книга не размечает, поэтому галочка на Сопротивлении по Воле. Допрос — запись Конструктора.
+    id: "psyResist.orthoproxy.mind",
+    label: "Ортопрокси: сила контролирует разум",
+    when: { hasTalent: "Orthoproxy" },
+    effects: [{ kind: "rollBonus", target: "psychicMind", value: 20, askOnly: true }]
   },
   {
     // Forsaken / Отверженный (Пси-Стойкость, wdbc-nzzgn), две половины.
     // 1) Сам носитель: −10 на Сопротивление силам демонических псайкеров
-    //    (в ctx.targetActor Сопротивления лежит кастер). Атаки Одержимостью —
-    //    без окна теста, ведёт стол.
+    //    (в ctx.targetActor Сопротивления лежит кастер) и на тест против Атаки
+    //    Одержимостью (вселяются только демоны — гейт по цели не нужен).
     id: "psyResist.forsaken.resist",
     label: "Отверженный: −10 к Сопротивлению силам демонов",
     when: { hasTalent: "Forsaken", targetIsDaemon: true },
     effects: [{ kind: "rollBonus", target: "psychicPower", value: -10, auto: true }]
+  },
+  {
+    id: "psyResist.forsaken.possession",
+    label: "Отверженный: −10 против Атаки Одержимостью",
+    when: { hasTalent: "Forsaken" },
+    effects: [{ kind: "rollBonus", target: "possession", value: -10, auto: true }]
   },
   {
     // 2) Чужие псайкеры: −10 на манифестацию силы, нацеленной на Отверженного.

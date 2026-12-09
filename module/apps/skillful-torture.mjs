@@ -55,6 +55,17 @@ export function interrogateIntTotal(actor) {
   return intTotal + rankBonus;
 }
 
+/**
+ * Interrogate (W) — Навык с Волей, как в книге («Навыки» → Interrogate (W)):
+ * обычная Пытка (core-12-m п.1). Int−20 остаётся только Искусной Пытке.
+ */
+export function interrogateWpTotal(actor) {
+  const rank = actor?.system?.skills?.interrogate?.rank;
+  const rankBonus = SKILL_RANKS[rank]?.bonus ?? -20;
+  const wpTotal = Number(actor?.system?.characteristics?.wp?.total) || 0;
+  return wpTotal + rankBonus;
+}
+
 /** Сколько тиров по 3 Успеха (margin встречного теста) — каждый даёт +1d5 лечения и +1 Боли. */
 export function extraTiers(margin) {
   return Math.max(0, Math.floor((Number(margin) || 0) / 3));

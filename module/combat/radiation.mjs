@@ -24,7 +24,9 @@ import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
 import { applyCharDamage } from "./char-damage.mjs";
 import { rollConditionCharTest } from "./condition-ticks.mjs";
-import { isImmuneToCondition } from "../rules/condition-guards.mjs";
+import { isImmuneToCondition, conditionEntriesOf } from "../rules/condition-guards.mjs";
+import { hasStuffOfNightmares } from "../rules/stuff-of-nightmares.mjs";
+import { poisonImmunityOnlyDaemonic } from "../rules/daemonic-bypass.mjs";
 import { isItemActive } from "../apps/effects.mjs";
 import { combatEntryOf, combatOfActor } from "./actor-combat.mjs";
 import { radDamageAfterMelanochrome } from "../rules/radiation-scene.mjs";
@@ -96,7 +98,7 @@ function radNoteCard(actor, label, text) {
  * @param {string} o.formula  рейтинг X — формула («1d5», «2d10+2») или число
  * @param {string} [o.label]  подпись свойства для карточки
  */
-export async function applyRadHit(actor, { formula = "", label = "Рад" } = {}) {
+export async function applyRadHit(actor, { formula = "", label = "Рад", daemonBypass = false } = {}) {
   if (!actor) return;
   // Техника: у неё нет Характеристики T, радиация бьёт тех, кто внутри
   // (решение владельца 02.10.2026) — экипаж и пассажиры, каждому X в T.
@@ -104,7 +106,7 @@ export async function applyRadHit(actor, { formula = "", label = "Рад" } = {}
 
   // Урон в Характеристики хранится только у существ (system.charLoss,
   // data/actor/_creature.mjs).
-  const skip = radSkipReason(actor);
+  const skip = radSkipReason(actor, daemonBypass);
   if (skip) return radNoteCard(actor, label, skip);
   const f = String(formula ?? "").trim();
   if (!f) {
@@ -130,10 +132,14 @@ export async function applyRadHit(actor, { formula = "", label = "Рад" } = {}
 }
 
 /** Почему Рад по этому существу не сработает (текст для карточки) или "". */
-function radSkipReason(actor) {
+function radSkipReason(actor, daemonBypass = false) {
   if (!actor.system?.charLoss) return "Нет Характеристики T — урон в T не нанесён";
   // Иммунитет к радиации (Рад Печь, Облучённый и т.п.) — записью Конструктора
   // kind:"condition" condKey:"radiation", тот же ключ, что гасит Состояние.
+  // Оружие-обходчик (Force/Sanctified/Warp/демоническое) игнорирует иммунитет, который даёт ТОЛЬКО Daemonic.
+  const sources = daemonBypass ? conditionEntriesOf(actor, "immunity", isItemActive)
+    .filter(({ entry }) => String(entry.condKey).trim() === "radiation").map(({ item }) => item?.name) : [];
+  if (daemonBypass && !hasStuffOfNightmares(actor, isItemActive) && poisonImmunityOnlyDaemonic(actor, sources)) return "";
   if (isImmuneToCondition(actor, "radiation", isItemActive)) return "Иммунитет к радиации — урон не нанесён";
   return "";
 }
@@ -239,13 +245,13 @@ export async function resolveCombatRadiation(combat) {
     // Демоны и Демоны-Принцы тест не бросают — «радиация — не болезнь».
     if (radiationTestExempt(actor)) continue;
 
-    const t = await rollConditionCharTest(actor, "t");
+    const t = await rollConditionCharTest(actor, "t", 0, { radiationTest: true });
     if (!t.success) await actor.setFlag(FLAG, SICKNESS_FLAG, true);
     await postTestCard(actor, {
       icon: rollIcon("warp", "#ffe14d"),
       title: `Радиация после боя — ${esc(actor.name)}`,
       threshold: rollStatLine({ label: "T+0", base: t.base, parts: t.parts, threshold: t.eff, rv: t.rv }),
-      lines: [`<div class="roll-threshold">За бой получено <b>${rec.amount}</b> урона в T от радиации (${COMBAT_RAD_TEST_THRESHOLD}+ — тест)</div>`],
+      lines: [`<div class="roll-threshold">За бой получено <b>${rec.amount}</b> урона в T от радиации (${COMBAT_RAD_TEST_THRESHOLD}+ — тест)</div>`, t.rerollNote ?? ""],
       outcome: outcomeHtml(t.success, t.success ? "Успех — без последствий" : "Провал — лучевая болезнь")
     }, { rolls: [t.roll] });
   }

@@ -517,5 +517,8 @@ describe("Энунциация: манифестация без теста (core
     expect(text).toContain("Энунциация: без теста");
     expect(text).toContain("эPR <b>7</b>");
     expect(phenMods()).toEqual([]);
+    // Теста нет — нет и плашки «Бросок / Порог» (замечание QA).
+    expect(text).not.toContain("<label>Порог</label>");
+    expect(text).toContain("Энунциация произнесена");
   });
 });

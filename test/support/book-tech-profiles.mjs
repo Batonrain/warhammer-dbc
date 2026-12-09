@@ -27,7 +27,7 @@ export function bookTechProfiles(bookPath = "packs-src/books/core.json") {
       if (!/Стоимость:/.test(txt) || !/Тип:/.test(txt)) continue;
       const f = k => txt.match(new RegExp(k + ":\\s*(.*?)\\s*" + stop))?.[1]?.trim() ?? null;
       out.push({ name, page: p.pdfPage, cost: f("Стоимость"), req: f("Требования"), iron: f("Железо"),
-        price: f("Цена"), process: f("Процесс"), type: f("Тип") });
+        price: f("Цена"), process: f("Процесс"), test: f("Тест"), type: f("Тип") });
     }
   }
   return out;

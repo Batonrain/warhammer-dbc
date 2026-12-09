@@ -176,7 +176,10 @@ describe("стыковка: ретрансляция отметки ГМу", () 
     // места (общая обёртка card-once.mjs, строки Снайпера Ужаса, onceKey кнопок
     // hooks.mjs, цена окна атаки); новое имя — разберите или впишите с причиной.
     // Сюда же попадёт поле таблицы, у которого в module/ появилось второе значение.
-    expect([...unresolved].sort()).toEqual(["key", "onceKey", "pay.cardKey", "rowKey"]);
+    // arcUsedKey/k — ключи «Дуги» arcUsed0..19 собираются в рантайме (rules/arc-extra.mjs, пачка Г п.12):
+    // белый список проверяется отдельно ниже.
+    expect([...unresolved].sort()).toEqual(["arcUsedKey", "k", "key", "onceKey", "pay.cardKey", "rowKey"]);
+    for (let i = 0; i < 20; i++) expect(CARD_ONCE_FLAGS).toContain(`arcUsed${i}`);
     // Порог ловит сузившийся разбор: сторож, видящий меньше ключей, зелёный.
     expect(keys.size).toBeGreaterThanOrEqual(40);
     expect([...keys.values()]).toEqual(expect.arrayContaining(["HAMSTRING_CARD_FLAG", "F.neverDieUsed", "\"grenadierReduceUsed\""]));

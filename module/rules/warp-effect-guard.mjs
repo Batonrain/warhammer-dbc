@@ -81,8 +81,30 @@ export const SHIELD_CAP = "psyResist.core.shieldOfContempt";
 export const WARP_OFFERS = [
   { cap: NEURAL_TRIGGERS_CAP, action: "neural", label: "Нейральные Триггеры: стать Беспомощным на 1 Раунд" },
   { cap: DONT_TRUST_CAP, action: "perception", label: "Не Верь Глазам Своим: тайный бросок ГМ (Awareness−10)" },
-  { cap: PSYCHIC_COLLAPSE_CAP, action: "collapse", label: "Психический Обвал: развеять свою поддерживаемую силу (Феномен)" }
+  { cap: PSYCHIC_COLLAPSE_CAP, action: "collapse", label: "Психический Обвал: развеять свою силу и чужую на себе (полудействие, Феномен)" }
 ];
+
+/**
+ * Силы, которыми платят за Психический Обвал: свои, поддерживаемые на себе или своём оружии, кроме тех, чьё
+ * поддержание не уменьшает тPR (woundFreeFlag — Рана в Реальности, rules/wound-in-reality.mjs).
+ */
+export function collapseOwnPowers(actor, woundFreeFlag) {
+  const mine = uuid => !uuid || uuid === actor?.uuid || String(uuid).startsWith(`${actor?.uuid}.Item.`);
+  return [...(actor?.items ?? [])].filter(i => i?.type === "psychicPower" && i.system?.isSustained
+    && mine(i.system.sustainedTargetUuid) && !i.flags?.["warhammer-dbc"]?.[woundFreeFlag]);
+}
+
+/** Чужие поддерживаемые силы, нацеленные на персонажа (по акторам мира и токенам сцены). */
+export function foreignPowersOn(actor, casters = []) {
+  const out = new Map();
+  for (const c of casters) {
+    if (!c || c === actor || c.uuid === actor?.uuid) continue;
+    for (const i of c.items ?? []) {
+      if (i?.type === "psychicPower" && i.system?.isSustained && i.system.sustainedTargetUuid === actor?.uuid) out.set(i.uuid, i);
+    }
+  }
+  return [...out.values()];
+}
 
 /** Порог тайного броска «Не Верь Глазам Своим»: Awareness−10. */
 export function perceptionThreshold(awarenessTotal) {

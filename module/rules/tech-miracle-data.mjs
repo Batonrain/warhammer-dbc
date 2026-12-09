@@ -90,3 +90,51 @@ export function techTypeLabel(actor, item) {
   const out = parts.filter(Boolean).join(", ");
   return out || "—";
 }
+
+/**
+ * «Тест: Автоматически» (книга, у 101 Техночуда): активация без броска —
+ * удаётся сама с 1 Успехом (пачка Ж, 127-7-core). Хранится в testSkill:"auto"
+ * (схема — свободная строка, тот же список на листе, что у навыков).
+ */
+export const TECH_AUTO_TEST = "auto";
+export const techTestIsAuto = sys => String(sys?.testSkill ?? "") === TECH_AUTO_TEST;
+
+/**
+ * Срок Техночуда без Процесса (пачка Ж): { amount, unit } или null. Формула —
+ * от данных записей Конструктора (mechItemRollData: «int» = I.b), «1» Раунд —
+ * «до начала следующего Хода» (метка гаснет на Ходе техножреца в следующем Раунде).
+ */
+export function techDurationFor(item, rollData = {}) {
+  const s = item?.system ?? {};
+  if (s.process || !String(s.activeDuration ?? "").trim()) return null;
+  const amount = Math.max(0, Math.floor(Number(mechFormulaTotalSafe(String(s.activeDuration), rollData)) || 0));
+  return amount > 0 ? { amount, unit: s.activeUnit || "round" } : null;
+}
+
+/**
+ * Число попаданий атаки Техночуда: «действует аналогично длинной очереди…
+ * 1 попадание за каждый Успех» (Глаза Моравека, пачка Ж) — флаг hitsPerSuccess;
+ * у прочих — одно.
+ */
+export function techHitsFor(item, deg) {
+  return item?.flags?.["warhammer-dbc"]?.hitsPerSuccess ? Math.max(1, Math.floor(Number(deg) || 1)) : 1;
+}
+
+const TECH_DICE_RE = /\d*d\d+/i;
+/** Срок без Процесса задан кубиком («1d5», «1d5+int») — бросается при активации. */
+export function techDurationHasDice(item) {
+  const s = item?.system ?? {};
+  return !s.process && TECH_DICE_RE.test(String(s.activeDuration ?? ""));
+}
+
+/**
+ * Формула броска срока: «int»/«I.b» и «x» заменены числами из rollData
+ * (mechItemRollData), кубики остаются для Roll. Не кубик — null.
+ */
+export function techDurationDiceExpr(item, rollData = {}) {
+  if (!techDurationHasDice(item)) return null;
+  return String(item.system.activeDuration)
+    .replace(/(?<![A-Za-z])I\.b(?![A-Za-z])/g, String(Number(rollData.int) || 0))
+    .replace(/(?<![a-z.])int(?![a-z])/gi, String(Number(rollData.int) || 0))
+    .replace(/(?<![a-z.])x(?![a-z])/gi, String(Number(rollData.x) || 0));
+}

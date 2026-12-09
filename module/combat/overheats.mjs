@@ -41,8 +41,20 @@ export function overheatArm(item, rnd = Math.random()) {
  * @param {object} item  оружие
  * @param {{damage:string, penetration:number, wp:object, rv:number}} p урон/пробитие выстрела (с учётом снаряда), свойства, бросок атаки
  */
-export async function resolveOverheat(actor, item, { damage, penetration = 0, wp = {}, rv } = {}) {
+export async function resolveOverheat(actor, item, { damage, penetration = 0, wp = {}, rv, skipHeatsinks = false, note = "" } = {}) {
   if (!actor || !item) return;
+  // Фторированное топливо (core стр. 206): при Перегреве — облако ядовитого газа на операторе.
+  // Откладывающий Банк (skipHeatsinks) — тот же Перегрев, отложенный: облако уже было при нём.
+  if (!skipHeatsinks) { const { fluorinatedCloud } = await import("./chem-ammo.mjs"); await fluorinatedCloud(actor, item, "Перегрев"); }
+  // Моды плазмы (И-11, combat/plasma-heatsink.mjs): Выгорающий Банк гасит урон сам; Накопитель и Откладывающий
+  // Банк — кнопки Реакции на этой карточке (урон по стрелку с неё тогда не применяется).
+  let heatsinkButtons = "";
+  if (!skipHeatsinks) {
+    const { overheatWithHeatsinks } = await import("./plasma-heatsink.mjs");
+    const h = await overheatWithHeatsinks(actor, item);
+    if (h.handled) return { loc: "", total: 0 };
+    heatsinkButtons = h.buttons;
+  }
   const loc = overheatArm(item);
   const formula = damageFormulaFor({
     damage, chars: actor.system?.characteristics, corruptionBonus: actor.system?.corruptionBonus ?? 0, wp
@@ -72,9 +84,11 @@ export async function resolveOverheat(actor, item, { damage, penetration = 0, wp
     title: `${actorName} — Перегрев: ${weaponName} бьёт по стрелку!`,
     lines: [
       `<div class="roll-threshold" style="color:#ffb86b;">♨️ Бросок ${rv ?? "—"} — Клин, но оружие с Перегревом не клинит: урон по самому стрелку, в руку, что держит оружие.</div>`,
-      `<div class="roll-threshold">Урон ${esc(formula)} = <b>${dmgRoll.total}</b>, Проб. ${pen}. Место: <b>${loc}</b></div>`
+      `<div class="roll-threshold">Урон ${esc(formula)} = <b>${dmgRoll.total}</b>, Проб. ${pen}. Место: <b>${loc}</b></div>`,
+      note ? `<div class="roll-threshold">${esc(note)}</div>` : ""
     ],
-    sections: [`<div class="roll-apply-dmg-section">${dmgBtn}</div>`]
+    sections: [`<div class="roll-apply-dmg-section">${dmgBtn}</div>`,
+      heatsinkButtons ? `<div class="roll-defense-section">${heatsinkButtons} <span class="roll-defense-note">— вместо урона по стрелку</span></div>` : ""]
   }, { rolls: [dmgRoll] });
   return { loc, total: dmgRoll.total };
 }

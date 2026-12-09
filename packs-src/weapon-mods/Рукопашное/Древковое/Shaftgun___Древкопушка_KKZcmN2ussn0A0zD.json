@@ -1,11 +1,11 @@
 {
-  "name": "Pole Cannon / Древкопушка",
+  "name": "Shaftgun / Древкопушка",
   "type": "weaponMod",
   "img": "systems/warhammer-dbc/assets/item-icons/weaponmod.svg",
   "folder": "cVyj1Vqb4Q5Z7x83",
   "system": {
     "description": "Интегрированное стрелковое оружие (любая винтовка/пистолет): теряет Accurate, получает Inaccurate, Rld ×2 (макс 10). Винтовка без Combi снижает Баланс на 1. Считается штыком для Bayonet Charge. Легион-оружие принимает не-Легион без штрафа, но не наоборот. Стрелковое добывается отдельно.",
-    "notes": "Не смоделировано: Rld×2 (макс 10, нет поля-множителя перезарядки), −1 Баланс у не-Combi винтовки (условно).",
+    "notes": "Кнопка «Встроить ствол» в строке мода (Снаряжение): винтовка или пистолет уходит в древко, у оружия появляется профиль «Ствол: имя» — без Accurate, с Inaccurate, Rld ×2 (не дольше 10); винтовка без Combi — Баланс древкового −1. «Извлечь» возвращает ствол. «Считается штыком» для Bayonet Charge — за столом.",
     "category": "melee",
     "modGroup": "polearm",
     "requirement": "Древковое оружие. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -26,16 +26,12 @@
       "reliabilityMod": 0,
       "balanceMod": 0,
       "weightPct": 0,
-      "addProps": [
-        {
-          "key": "inaccurate",
-          "rating": 0,
-          "rating2": 0
-        }
-      ],
-      "removeProps": [
-        "accurate"
-      ]
+      "addProps": [],
+      "removeProps": [],
+      "reloadMult": 1,
+      "reloadCap": 0,
+      "clipSet": 0,
+      "integratesWeapon": "polearm"
     },
     "drukhari": false,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Рукопашное оружие», стр. 222)"

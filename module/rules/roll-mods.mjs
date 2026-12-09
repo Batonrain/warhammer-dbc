@@ -10,6 +10,8 @@
 
 import { resolveTest } from "./resolve-test.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { parseOnceLimit } from "./once-limit.mjs";
+import { isThrottleReady } from "./cooldown.mjs";
 
 /** Знак перед числом модификатора: «+10», «−10», пустая строка у нуля. */
 const sgn = v => (v > 0 ? `+${v}` : (v < 0 ? `${v}` : ""));
@@ -106,6 +108,17 @@ export function successMulChecked(mods = [], checkedRuleIds = []) {
   return mods.reduce((m, x) => (x?.successMul && checked.has(x.ruleId)) ? Math.max(m, x.successMul) : m, 1);
 }
 
+/**
+ * Надбавка Успехов по отмеченным галочкам (эффект successAdd, 29.11.2026).
+ * Несколько отмеченных — складываются (разные источники «+N Успехов»).
+ * @returns {{add: number, marks: string[]}} marks — метки актора после успеха
+ */
+export function successAddChecked(mods = [], checkedRuleIds = []) {
+  const checked = new Set(checkedRuleIds);
+  const on = mods.filter(x => x?.successAdd && checked.has(x.ruleId));
+  return { add: on.reduce((s, x) => s + x.successAdd, 0), marks: on.map(x => x.markFlag).filter(Boolean) };
+}
+
 export function ruleRollModsHtml(actor, context, resolved = null) {
   // resolved — уже посчитанный resolveTest: избавляет вызывающего от
   // повторного обхода правил актора (attack-dialog зовёт трижды за диалог).
@@ -124,7 +137,7 @@ export function ruleRollModsHtml(actor, context, resolved = null) {
              data-rule-id="${esc(m.ruleId || "")}"
              ${m.setChar ? `data-set-char="${esc(m.setChar)}"` : ""}
              ${m.halvePenalty ? 'data-halve="1"' : ""}${m.preChecked ? " checked" : ""}/>
-      <span>${m.label}${sign ? ` <b>(${sign})</b>` : ""}${m.autoSuccess ? " <b>(автоуспех)</b>" : ""}${m.successMul ? ` <b>(Успехи ×${m.successMul})</b>` : ""}</span></label>`;
+      <span>${m.label}${sign ? ` <b>(${sign})</b>` : ""}${m.autoSuccess ? " <b>(автоуспех)</b>" : ""}${m.successMul ? ` <b>(Успехи ×${m.successMul})</b>` : ""}${m.successAdd ? ` <b>(+${m.successAdd} Успеха при Успехе)</b>` : ""}</span></label>`;
   }).join("");
   return {
     mods,
@@ -167,6 +180,12 @@ export function selfRerollsOffered(actor, rerolls = []) {
   const out = [];
   for (const r of rerolls || []) {
     if (r.who !== "self") continue;
+    // Общий счётчик записи Конструктора: «раз в Раунд», «раз за сцену» и т.п.
+    const once = parseOnceLimit(r.limit);
+    if (once) {
+      if (isThrottleReady(actor, once.key, once.unit)) out.push({ ...r, source: { uuid: actor?.uuid ?? "", name: actor?.name ?? "", borrowed: false } });
+      continue;
+    }
     const limiter = r.limit ? rerollLimiters.get(r.limit) : null;
     if (!limiter) { out.push(r); continue; }
     const source = limiter(actor);

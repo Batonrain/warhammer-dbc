@@ -16,7 +16,9 @@
 // категорию оружия, categoryFor/trainingFor ниже).
 
 import { isJointAim, JOINT_AIM_ARMOR_KEY } from "../rules/joint-hits.mjs";
+import { attackDialogAutoMods } from "../rules/attack-auto-mods.mjs";
 import { hateAttackDegrees } from "../rules/focused-wrath.mjs";
+import { infamyBoostBonus } from "../rules/infamy-boost.mjs";
 import { isPlagueHorn, hornRegrowLeft, regrowLabel } from "../rules/lodged-horn.mjs";
 import { hardTargetPenalty } from "../rules/hard-target.mjs";
 import { CHARACTERISTICS }                    from "../constants/characteristics.mjs";
@@ -41,9 +43,15 @@ import { resolveWeaponPropsList, aggregateAuto, visibleWeaponProps } from "../co
 import { mergeExtraProps } from "../combat/attack-weapon.mjs";
 import { getModEffects, mergeWeaponPropEntries, getActiveMods, getInstalledMods, isSightMod,
          activeSightId, modWornRequirementMet } from "../combat/weapon-mods.mjs";
+import { modRange, sysWithModRof, calledShotRelief } from "../rules/weapon-mod-mode.mjs";
+import { attackCharOf, attackCharBest, precisionRelief } from "../rules/psy-arms.mjs";
+import { armAttackBlocked } from "../combat/psy-arms.mjs";
+import { isBraced } from "../combat/brace-weapon.mjs";
 import { hasRuleFlag }                        from "../rules/flags.mjs";
 import { hasAbility }                         from "../rules/ability-by-key.mjs";
-import { volleyThrowApplies, VOLLEY_ROF_MIN, VOLLEY_ROF_MAX, balearicSbBonus, thrownRange } from "../rules/throwing-talents.mjs";
+import { armStrengthBonus } from "../rules/power-harness.mjs";
+import { daemonHeadCalledShotBonus } from "../rules/daemon-weapon-props.mjs";
+import { volleyThrowApplies, VOLLEY_ROF_MIN, VOLLEY_ROF_MAX, balearicSbBonus, thrownRange, grenadeSingleFallback } from "../rules/throwing-talents.mjs";
 import { sightEffectsOf }                     from "../rules/sight-effects.mjs";
 import { sightAiming }                        from "../rules/autosense-jacks.mjs";
 import { unstablePlatformPenalty, plasmaMasteryBlastChoice } from "../rules/damage-talents.mjs";
@@ -68,13 +76,14 @@ import { hasHiddenJoints } from "../combat/armor-properties.mjs";
 import { legionAttackPenalty, LEGION_FIT_FLAG, OVERSIZED_FIT_FLAG, GIANTS_ARMS_FLAG, wearsPowerArmour } from "../rules/legion-fit.mjs";
 import { ogrynAttackPenalty, OGRYN_FIT_FLAG } from "../rules/ogryn-fit.mjs";
 import { meleeTrainingStatus, weaponTrainingPenalty } from "../rules/weapon-training.mjs";
+import { isVengeanceWeapon } from "../rules/revenant.mjs";
 import { isMechadendriteWeapon, dendriteAttackModes, dendriteFocusActive, mechadendriteCount } from "../rules/mechadendrites.mjs";
 import { extendedReachCells, meleeContactDisplay } from "../rules/weapon-length.mjs";
 import { MELEE_CATEGORIES, sameCategory } from "../constants/weapon-categories.mjs";
 import { isHandShield } from "../combat/hand-shield.mjs";
 import { weaponHandsRequired, handsOccupied } from "../rules/hands.mjs";
 import { offHandAttackPenalty } from "../rules/off-hand.mjs";
-import { isFusedByHandOfDeath } from "../rules/hand-of-death.mjs";
+import { isFusedToHand } from "../rules/hand-of-death.mjs";
 import { collectTestMods, ruleRollModsHtml, ruleRerollsHtml, ruleAutoModsHtml } from "../rules/roll-mods.mjs";
 import { resolveTest } from "../rules/resolve-test.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
@@ -116,16 +125,11 @@ import { livingArsenalOneHand } from "../rules/obliterator-talents.mjs";
 import { seekerReady, seekerThresholdOffset, SEEKER_EFFECTS } from "../rules/runic-shot.mjs";
 import { secutorPinRefusal } from "../combat/gladiator.mjs";
 import { ordinatorGunRefusal } from "../rules/secutor-talents.mjs";
+import { runicGauntletGrips } from "../rules/shield-gates.mjs";
+import { heartOfStoneKnown, HEART_SHOT_PENALTY } from "../rules/pact-traits.mjs";
+import { shieldBypassOptions, shieldBypassMod, targetOpenHelmet, FACE_AIM } from "../rules/attack-shield-ui.mjs";
 import { hasPsalmOfGuidance, isCognisWeapon } from "../rules/psalm-of-guidance.mjs";
 
-/** Префиксы id правил элитных архетипов, чей auto-бонус идёт в Порог атаки (см. ruleAutoMods). */
-export const ELITE_ATTACK_AUTO_MODS = [
-  "vitkis.warSeer.hit", "vitkis.bookOfBattle", "gladiator.bestiarius",
-  "kenetai.sharedConsciousness", "secutor.sustainedAssault", "secutor.gunzerker",
-  "archmagos.concordax", "astartes.boon.", "frame.dominus.bs"
-];
-// frame.dominus.bs — Фрейм Доминус: −20 к BS естественными руками (rules/frames.mjs,
-// живая проверка 27.11.2026). Комментарии внутри списка нельзя: сторож читает его как JSON.
 
 // Локус Сокрушения (стр. 31): раз в Раунд любая рукопашная атака (с оружием
 // и голыми руками) считается имеющей Базу «Полная Атака» — см. meleeBaseKey
@@ -223,14 +227,29 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // окном — там же разобрано, чем именно.
   const isMelee = attackIsMelee(sys, { forceMelee, profile: startProfile });
   // Ретиарий (Гладиатор): метательное на цепи — WS вместо BS (rules/gladiator-arena.mjs).
-  const charKey = (isMelee || (sys.weaponClass === "thrown" && hasRetiarius(actor))) ? "ws" : "bs";
+  // Модуль Ярнсрума (профиль combat/weapon-profiles.mjs::jarnthrumaThrowProfile): «как WS, так и BS по выбору» — лучшая.
+  const chT = k => Number(actor.system?.characteristics?.[k]?.total) || 0;
+  // Оружие психосил (Вихрь Клинков, джеты Верхом на Пламени, телекинетические руки): W вместо WS/BS.
+  const charKey = attackCharOf(item) ? attackCharOf(item) : (isMelee || (sys.weaponClass === "thrown" && hasRetiarius(actor))) ? "ws"
+    : ((startProfile?.anyChar || attackCharBest(item)) && chT("ws") > chT("bs")) ? "ws" : "bs";
+  const armBlock = armAttackBlocked(actor, item);
+  if (armBlock) return ui.notifications.warn(`⚠️ «${item.name}»: ${armBlock}.`);
   // Сцепление Клинков (Талант «Рукопашных»): сцепленным оружием атаковать нельзя (combat/blade-binding.mjs).
   if (weaponIsBound(actor, item.id))
     return ui.notifications.warn(`⚠️ «${item.name}» сцеплено клинком противника (Сцепление Клинков) — атаковать им нельзя до начала Хода цепляющего или пока не разойдутся.`);
+  // Заманчивый Самоцвет на цели (снаряжение, core стр. 243): рукопашная атака по носителю — сперва тест W−10.
+  if (isMelee) {
+    const gemTarget = [...(game.user?.targets ?? [])][0]?.actor ?? null;
+    // Сначала дешёвая проверка по флагу — модули грузятся, только если самоцвет у цели вообще есть.
+    if (gemTarget && gemTarget !== actor && [...(gemTarget.items ?? [])].some(i => i?.flags?.["warhammer-dbc"]?.beguilingGem)) {
+      const [{ beguilingGemGate }, { isItemActive }] = await Promise.all([import("../combat/beguiling-gem.mjs"), import("../apps/effects.mjs")]);
+      if (!await beguilingGemGate(actor, gemTarget, { isActive: isItemActive })) return;
+    }
+  }
   // Нулевая WS/BS от урона в Характеристики (wdbc-x1nz.2.83): «не может
   // совершать рукопашные атаки» / «не может стрелять».
   if (isZeroedByLoss(actor.system, charKey))
-    return ui.notifications.warn(`⚠️ ${charKey === "ws" ? "WS" : "BS"} = 0 от урона — ${ZERO_EFFECTS[charKey].label.toLowerCase()}.`);
+    return ui.notifications.warn(`⚠️ ${charKey === "ws" ? "WS" : charKey === "wp" ? "W" : "BS"} = 0 от урона — ${ZERO_EFFECTS[charKey].label.toLowerCase()}.`);
 
   // ── Правила из реестра (module/rules/) ───────────────────────────────────
   //   Атака — такой же тест конвейера, как бросок навыка: вид теста «attack»,
@@ -256,7 +275,9 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   const resolvedAttack = resolveTest({ actor, ...attackCtx });
 
   // ── Особые свойства оружия (+ модификации + боеприпас + правило) ─────────
-  const modFx       = getModEffects(actor, item, { profile: startProfile });
+  // Закрепление — условие Скорострельного Модуля (И-6): окно видит тот же RoF, что бросок.
+  const modFx       = getModEffects(actor, item, { profile: startProfile, shot: isMelee ? {} : { braced: isBraced(actor, item) } });
+  if (!isMelee) sys = sysWithModRof(sys, modFx);
   let _entries      = mergeWeaponPropEntries(item, modFx);
   // Свойства заряженного боеприпаса (стр. 203) — чтобы порог и памятки в
   // диалоге совпадали с тем, что реально применит бросок.
@@ -342,6 +363,8 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // Могущество (Броненосец): двуручное рукопашное — одной рукой.
   const potenceGrip = (isMelee && potenceGripActive(actor, item)) ? "1р" : null;
   const extraGrips = [...modGrantedGrips, ...(commandoGrip ? [commandoGrip] : []),
+                      // Руническая Перчатка (стр. 242): силовой меч — Ближний Хват / Мордхау (rules/shield-gates.mjs).
+                      ...(isMelee ? runicGauntletGrips(actor, item) : []),
                       ...(stockGripGrip ? [stockGripGrip] : []),
                       ...(potenceGrip ? [potenceGrip] : []),
                       ...(doubleGripGrip ? [doubleGripGrip] : []),
@@ -360,7 +383,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // ни собственного, ни выданного модификацией/Талантом (module/rules/runt.mjs);
   // тот же фильтр стоит в rules/hands.mjs::availableRangedGrips.
   const runtTwoHands = !isMelee && runtForbidsOneHand(actor, item);
-  const gripList  = isFusedByHandOfDeath(item) ? ["1р"]
+  const gripList  = isFusedToHand(item) ? ["1р"]
                   : [...new Set([...baseGrips, ...extraGrips])].filter(k => !(runtTwoHands && k === "1р"));
   const primGrip  = gripList[0] || "";
   // S.b — нужен только для гейта Отдачи (стр. 166): персонаж с S.b меньше
@@ -375,7 +398,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // от Откатной Перчатки, источник возможности пропал — пилюль выбора уже нет,
   // а старое значение всё ещё читалось (найдено живой проверкой wdbc-4e60).
   const savedGrip = item.getFlag?.("warhammer-dbc", "hudGrip");
-  const gripKey   = isFusedByHandOfDeath(item) ? primGrip
+  const gripKey   = isFusedToHand(item) ? primGrip
                  : (techniqueOpts.gripKey
                  ?? (gripList.includes(savedGrip) ? savedGrip : null)
                  ?? primGrip);
@@ -447,7 +470,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   const weaponTraining = weaponTrainingPenalty({
     actor, weaponType: sys.weaponType, weaponClass: sys.weaponClass,
     isGrenade: sys.weaponType === "grenade", weaponName: item.name,
-    mechadendrite: isMechadendriteWeapon(item)
+    mechadendrite: isMechadendriteWeapon(item), pactWeapon: isVengeanceWeapon(item)
   });
 
   // ── Тактическая карта (wdbc-8k0i): дистанция/контакт/Укрытие по токенам ───
@@ -509,28 +532,12 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // Один обход правил актора на диалог: mods/rerolls/crit/weaponProps из
   // одного результата, посчитанного выше (до сборки _entries/wp).
   const ruleMods = ruleRollModsHtml(actor, attackCtx, resolvedAttack);
-  // Автоматические модификаторы конвейера (auto:true), которых у атаки нет
-  // своим путём: бонус Короткой Команды (rules/command-effects.mjs, «command.*»)
-  // и штраф строки Шока (rules/situational.mjs, «situational.shock»). Раньше
-  // окно их не читало вовсе — Общая Команда «Атаки» +9 и Шок −10 до броска
-  // не доезжали, хотя карточки обещают «учитывается само». Прочие autoMods
-  // сюда НЕ идут: Порог атаки собирается здесь, и часть их уже стоит своим
-  // путём (Усталость — галочкой в sheets/attack/mods.mjs), огулом — задвоение.
+  // Автоматические модификаторы конвейера (auto:true): в Порог атаки идёт всё,
+  // что конвейер счёл подходящим к атаке, кроме того, что окно считает своей
+  // строкой (Усталость — галочкой). Был белый список — три возврата QA подряд
+  // (Артиллерия, Императивы, Тяжёлая болезнь), см. rules/attack-auto-mods.mjs.
   const ruleAutoMods = ruleAutoModsHtml(actor, attackCtx, {
-    autoMods: (resolvedAttack.autoMods || []).filter(m =>
-      String(m.ruleId ?? "").startsWith("command.") || m.ruleId === "situational.shock"
-      // Пассажир верхом: «−10 на все физические действия» — атака тоже (rules/mount.mjs::passengerTestMod)
-      || m.ruleId === "situational.passenger"
-      // Скакун под меткой Драконьего Рыцаря: +3×Успехи на все Атаки (rules/dragon-knight.mjs)
-      || m.ruleId === "situational.dragonKnight"
-      // Артиллерия (Ordnance): −30 к прочим атакам до начала своего Хода (rules/sources.mjs::ordnanceRecoil)
-      || m.ruleId === "weapon.ordnanceRecoil"
-      // Императивы Защитника/Завоевателя: ±30 BS/WS цели (rules/imperative-effects.mjs)
-      || String(m.ruleId ?? "").startsWith("imperative.")
-      // Элитные архетипы (#586): бонусы, у которых своего пути в Порог атаки нет —
-      // Провидец Войны и Книга Битвы (Виткис), Бестиарий, Общее Сознание,
-      // Непрерывный Натиск и Берсерк-Стрелок, Конкордакс, дары Герольда.
-      || ELITE_ATTACK_AUTO_MODS.some(id => String(m.ruleId ?? "").startsWith(id)))
+    autoMods: attackDialogAutoMods(resolvedAttack.autoMods)
   });
   // Перебросы от правил (Локус Буйства — «перебросить любой тест атаки»).
   // Отдельным блоком: складывать их не с чем, выбирается один.
@@ -932,7 +939,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     const modSemi   = Number(modFx.rofSemiAttackMod)   || 0;
     const modFull   = Number(modFx.rofFullAttackMod)   || 0;
     const modHint   = n => n ? `, модиф. ${n > 0 ? "+" : "−"}${Math.abs(n)}` : "";
-    if (sys.rof_single > 0)
+    if (sys.rof_single > 0 || grenadeSingleFallback(sys))
       rofModes.push({ value: "single", label: `Одиночный выстрел (+${10 + modSingle}${modHint(modSingle)})`, bonus: 10 + modSingle });
     // Импульсное (стр. 73 Книги Аэльдари): +10 к очередям, вдвое (+20/+10),
     // если сам стрелок не двигался в этом Ходу — flags.warhammer-dbc.
@@ -1015,8 +1022,9 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // Локус Подношения (стр. 31, wdbc-smc): штраф Избирательной в голову меньше на 20.
   // Головолом (Талант Пугилиста, стр. 62): удар головой (не рогами) — штраф на 20 меньше; скидки складываются, но выше 0 не поднимают.
   const headPenalty = headCalledShotPenalty(
-    (hasRuleFlag(actor, "penalty.calledShot.head.reduce20") ? 20 : 0) + headcrackerHeadReduction(actor, item));
-  const headPenaltyLabel = headPenalty === 0 ? "0" : `−${-headPenalty}`;
+    (hasRuleFlag(actor, "penalty.calledShot.head.reduce20") ? 20 : 0) + headcrackerHeadReduction(actor, item)) + daemonHeadCalledShotBonus(item);
+  // Жатва Черепов (демоническое оружие Кхорна, стр. 431): +40 — штраф может стать бонусом.
+  const headPenaltyLabel = headPenalty === 0 ? "0" : headPenalty > 0 ? `+${headPenalty}` : `−${-headPenalty}`;
   // Цель — техника: прицел идёт по ЧАСТЯМ МАШИНЫ (перечень VEHICLE_AIM_TARGETS, тот же, что в
   // стрельбе самой машины, sheets/vehicle-sheet.mjs), а не по частям тела. Выбранная часть едет в
   // атаку как aimTarget.vehiclePart: туда ложится попадание и доп. Критический Эффект Сварщика
@@ -1040,6 +1048,13 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     { value: "jointLegL", label: "Сочленение: левая нога",  penalty: -40, precise: true },
     { value: "eye",    label: "Глаз",                   penalty: -50, precise: true }
   ];
+  // Лицо (−30): у цели шлем без визора (Open) — «Избирательные атаки в лицо игнорируют AP» (пачка Г п.13).
+  if (attackCtx.targetActor?.type !== "vehicle" && targetOpenHelmet(attackCtx.targetActor)) {
+    const eyeIdx = aimTargets.findIndex(t => t.value === "eye");
+    aimTargets.splice(eyeIdx < 0 ? aimTargets.length : eyeIdx, 0, { ...FACE_AIM });
+  }
+  // Каменное Сердце (Когитор): разгадавшему — Избирательная в сердце.
+  if (heartOfStoneKnown(actor, attackCtx.targetActor)) aimTargets.push({ value: "heart", label: `Сердце (−${-HEART_SHOT_PENALTY})`, penalty: HEART_SHOT_PENALTY, precise: true });
   // Неточное / Взрывное (Imprecise): «не для прицельных атак в сочленения и
   // глаза» — то есть закрыты ровно эти две цели, а по конечностям, торсу и
   // голове бить прицельно можно.
@@ -1171,9 +1186,13 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // умножает эту ветку).
   // Бросок на Бегу (Талант Метания, techniqueOpts.freeShot === "runningThrow"): Rng уменьшается до S.b×2.
   // Балеарец (dbc-162): «добавляет ½A.b к S.b в расчёте дальности и урона».
+  // Силовая Сбруя (стр. 230): Unnatural S (4) в силе рук — и в дальности броска.
+  // Модуль Ярнсрума (профиль с anyChar): Rng S.b×2 — как у Броска на Бегу.
   const gripRange = sys.weaponClass === "thrown"
-    ? thrownRange(sBonus + balearicSbBonus(actor), techniqueOpts.freeShot === "runningThrow")
-    : Math.round((Number(sys.range) || 0) * gripRangeMult);
+    ? thrownRange(sBonus + balearicSbBonus(actor) + armStrengthBonus(actor), techniqueOpts.freeShot === "runningThrow" || !!startProfile?.anyChar)
+    // Дальность с модами (Длинный Ствол, Бласт Модуль −50%, Распыление «Rng 10 м») — как на листе
+    // (rules/weapon-mod-mode.mjs::modRange); раньше сетка дистанций окна моды дальности не видела.
+    : Math.round(modRange(sys.range, modFx) * gripRangeMult);
 
   let rangeInfoHtml = "";
   // У метательного в паке range: 0 — сетка дистанций всё равно нужна: Rng живой, S.b×3 (dbc-162).
@@ -1519,6 +1538,19 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     <label class="attack-mod-check" title="Рапира, приём Выпад: игнорирует +1 к Rng этого приёма, вместо этого штраф Избирательной атаки этим Выпадом снижается на 10.">
       <input type="checkbox" id="atk-rapier-ignore-rng"/> Рапира: игнорировать +1 Rng Выпада (−10 к штрафу Избирательной атаки)
     </label>` : "";
+  // Обход щита цели (стр. 240, пачка Г п.13, макет одобрен Сергеем 30.11):
+  // «изнутри купола» — рукопашная Rng 0 или выстрел в рукопашной; «Выпад сквозь
+  // Сквозной щит» — приём Выпад. −20 к попаданию считается ниже в thresholdParts,
+  // +20 к Избеганию и пропуск щита — Код по ключу shieldBypass (rules/attack-shield-ui.mjs).
+  // Функция: дальность рукопашной (meleeAttackerRange) считается ниже по файлу.
+  const shieldBypassHtml = () => { const bypassOpts = shieldBypassOptions({ targetActor: attackCtx.targetActor, isMelee, meleeRange: meleeAttackerRange });
+  return (bypassOpts.dome ? `
+    <label class="attack-mod-check" title="Стр. 240: рукопашная атака с Rng 0 или выстрел в рукопашной. Атакующий знает о щите.">
+      <input type="checkbox" id="atk-bypass-dome"/> 🛡 Изнутри купола: −20 к попаданию, цель +20 к Избеганию, щит не срабатывает
+    </label>` : "") + (bypassOpts.penetrating ? `
+    <label class="attack-mod-check" title="Стр. 240: только приём Выпад. Атакующий знает о щите.">
+      <input type="checkbox" id="atk-bypass-pen"/> 🛡 Выпад сквозь Сквозной щит: −20, цель +20 к Избеганию, щит не срабатывает
+    </label>` : ""); };
   // Сабля (core.json, «Типы Рукопашного Оружия»): «при совершении Верховой
   // Атаки может проигнорировать бонус +20, чтобы совершить две атаки вместо
   // одной, но по разным целям на пути». Геометрии «пути Натиска» и второго
@@ -1792,7 +1824,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     wideBurstHtml: wideBurstHtml + doubleTapHtml + onThisMarkHtml + batpackHtml + talentTogglesHtml(actor, item, { isMelee, wProps, sys }),
     confinedSpaceHtml,
     targetAgainstWallHtml: targetAgainstWallHtml + braceHtml,
-    rapierIgnoreRngHtml,
+    rapierIgnoreRngHtml: rapierIgnoreRngHtml + shieldBypassHtml(),
     sabreSecondAttackHtml,
     legacyCleavingHtml,
     vehicleSideHtml,
@@ -1817,6 +1849,15 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   const seekerIdx = isMelee ? null : seekerReady(actor);
   const thresholdParts = f => {
     const sel = resolveSelectionSafe(f);
+    // Настройка Линз (rules/gunsmith-talents.mjs): «потратить заряд» даёт Precise — скидка +20 к штрафу
+    // Избирательной атаки по сочленению и глазу (если у оружия Precise уже есть, скидка в списке цели учтена).
+    const lensRelief = (f.talentToggles?.lensUse && !csMod && (isJointAim(f.aimVal) || f.aimVal === "eye")
+      && lensTuningAvailable(actor, { item, isMelee })
+      && (f.talentToggles?.lensTune || (Number(item.getFlag?.("warhammer-dbc", LENS_CHARGES_FLAG)) || 0) > 0))
+      ? Math.min(20, -(Number(f.aimPenalty) || 0)) : 0;
+    // Вместе с Линзами — общий потолок: штраф снимается, в бонус не переходит (ревью 01.12).
+    const oculusRelief = calledShotRelief({ reduce: modFx.calledShotReduce, reduceCover: modFx.calledShotReduceCover,
+      aimPenalty: Math.min(0, (Number(f.aimPenalty) || 0) + lensRelief), inCover: (Number(f.coverMod) || 0) !== 0 });
     const baseParts = [
       { label: CHARACTERISTICS[f.char]?.abbr || f.char, value: actor.system.characteristics[f.char]?.total ?? 0 },
       { label: "Бонус оружия",       value: sys.attackBonus || 0 },
@@ -1845,6 +1886,8 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
       // Выпада может проигнорировать +1 к Rng, чтобы уменьшить штраф на
       // Избирательные атаки на 10» — только пока реально выбран Выпад И
       // отмечена галочка И есть сам штраф, который уменьшать (f.aimVal).
+      // Обход щита цели (стр. 240): −20; Выпад — только пока выбран Выпад.
+      { label: "Обход щита цели", value: shieldBypassMod(f.shieldBypass, f.maneuverKey) },
       { label: "Рапира: игнорирует +1 Rng Выпада",
         value: (isMelee && sys.meleeCategory === "Меч" && sys.meleeSubtype === "Рапира"
           && f.maneuverKey === "thrust" && f.rapierIgnoreRng && f.aimVal) ? 10 : 0 },
@@ -1855,12 +1898,12 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
       { label: "Сабля: вторая атака вместо +20",
         value: (isMelee && sys.meleeCategory === "Меч" && sys.meleeSubtype === "Сабля"
           && sel.baseKey === "mounted" && f.sabreSecondAttack) ? -sel.baseBon : 0 },
-      // Настройка Линз (rules/gunsmith-talents.mjs): «потратить заряд» даёт Precise — скидка +20 к штрафу
-      // Избирательной атаки по сочленению и глазу (если у оружия Precise уже есть, скидка в списке цели учтена).
-      { label: "Настройка Линз: Precise", value: (f.talentToggles?.lensUse && !csMod && (isJointAim(f.aimVal) || f.aimVal === "eye")
-          && lensTuningAvailable(actor, { item, isMelee })
-          && (f.talentToggles?.lensTune || (Number(item.getFlag?.("warhammer-dbc", LENS_CHARGES_FLAG)) || 0) > 0))
-          ? Math.min(20, -(Number(f.aimPenalty) || 0)) : 0 },
+      { label: "Настройка Линз: Precise", value: lensRelief },
+      // Прицел Окулюс (мод, core стр. 171): штраф Избирательной меньше на 10, на 20 — если цель в укрытии (поле «Укрытие» не 0).
+      { label: "Прицел Окулюс", value: oculusRelief },
+      // Точность (психосила): на то, что осталось после Линз и Окулюса.
+      { label: "Точность (психосила)", value: calledShotRelief({ reduce: precisionRelief(actor),
+          aimPenalty: Math.min(0, (Number(f.aimPenalty) || 0) + lensRelief + oculusRelief) }) },
       // Направляющий Удар (Пугилист, rules/pugilist-talents.mjs): атака кулаком со штрафом −20 ради свободного Давления по Успеху.
       { label: "Направляющий Удар",  value: goadingStrikePenalty(actor, { weapon: item, isMelee, toggles: f.talentToggles }) },
       { label: "Прикрывающий Огонь",  value: techniqueOpts.freeShot === "coveringFire" ? COVERING_FIRE_PENALTY : 0 },
@@ -1891,6 +1934,8 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
       { label: "Жар Гнева",          value: wrathHeatMod },
       { label: "Поклон Публике",     value: bowMarkedMod },
       { label: "Шаг за шагом",       value: stepByStepMod },
+      // Усиление за Очки Бесчестия — до броска, не ополовинивается (core-10 п.3).
+      { label: "Усиление (Очки Бесчестия)", value: infamyBoostBonus(f.infamyBoost) },
       { label: "База",               value: sel.baseBon },
       { label: "Приём",              value: sel.maneuverBon },
       { label: "Стойка",             value: sel.stanceBon },
@@ -2068,6 +2113,12 @@ export async function showAttackDialogNoWeapon(actor, techDef) {
     return ui.notifications.warn("⚠️ Галлюцинации («Я маленький...») — не может совершать Атаки.");
   if (isZeroedByLoss(actor.system, "ws"))
     return ui.notifications.warn(`⚠️ WS = 0 от урона — ${ZERO_EFFECTS.ws.label.toLowerCase()}.`);
+  // Заманчивый Самоцвет на цели — и для безоружного удара (ревью 01.12).
+  { const gemTarget = [...(game.user?.targets ?? [])][0]?.actor ?? null;
+    if (gemTarget && gemTarget !== actor && [...(gemTarget.items ?? [])].some(i => i?.flags?.["warhammer-dbc"]?.beguilingGem)) {
+      const [{ beguilingGemGate }, { isItemActive }] = await Promise.all([import("../combat/beguiling-gem.mjs"), import("../apps/effects.mjs")]);
+      if (!await beguilingGemGate(actor, gemTarget, { isActive: isItemActive })) return;
+    } }
   const ws       = actor.system.characteristics.ws?.total ?? 0;
   const stance   = actor.system.meleeStance || "standard";
   const stBon    = MELEE_STANCES[stance]?.wsBonus ?? 0;
@@ -2094,7 +2145,8 @@ export async function showAttackDialogNoWeapon(actor, techDef) {
   // ни в сумму, ни в карточку).
   // Цель — в контекст: правила «по цели» (Провидец Войны, Книга Битвы, Бестиарий) без неё молчат.
   const targetActor = [...(game.user?.targets ?? [])][0]?.actor ?? null;
-  const bodyMods = collectTestMods(actor, { kind: "attack", isMelee: true, char: "ws", targetActor });
+  // unarmed — область «weapon:unarmed» (Амулет Клыков): удар без оружия — безоружная атака (ревью 01.12).
+  const bodyMods = collectTestMods(actor, { kind: "attack", isMelee: true, unarmed: true, char: "ws", targetActor });
   const fatigue  = bodyMods.total;
   // Повалена/Оглушена цель — +20, тем же кодом, что окно атаки
   // (wdbc-x1nz.2.97 п.6); Ослеплённый бьёт с −30 WS, как строка «Ослеплён»

@@ -128,7 +128,18 @@ export async function syncFromEffect(effect, options, userId, removed) {
     if (!!actor.system.conditions[key] === want) return;
     _syncing = true;
     try {
-      const fields = want ? conditionApplyFields(key, null, actor) : conditionRemoveFields(key);
+      // Эффект со сроком (флаг conditionDuration) заводит только
+      // combat/condition-effects.mjs::applyConditionWithDuration — и только
+      // ПОСЛЕ своей проверки иммунитета, с исключениями обходчика (Toxic
+      // Освящённого оружия не замечает иммунитет Черты Daemonic). Перерешивать
+      // здесь без тех исключений нельзя: мост удалял эффект, а следом лист
+      // зажигал бессрочную иконку — срок терялся (возврат QA 01.12, crb-v п.9).
+      const durationKey = effect.getFlag?.("warhammer-dbc", "conditionDuration")
+        ?? effect.flags?.["warhammer-dbc"]?.conditionDuration;
+      const checked = want && durationKey === key;
+      const fields = want
+        ? conditionApplyFields(key, null, actor, checked ? { ignoreImmunityFrom: () => true } : {})
+        : conditionRemoveFields(key);
       // Пустой патч на наложении = у актора ИММУНИТЕТ к этому Состоянию
       // (запись Конструктора kind:"condition", wdbc-tl0f). Просто пропустить
       // нельзя: иконка на токене осталась бы стоять, а на листе Состояния

@@ -38,6 +38,7 @@ import { contactType } from "../rules/tactical-map.mjs";
 import { isBaseTrackedActor } from "./tactical-map.mjs";
 import { tokenRelationship } from "../regions/auras.mjs";
 import { canSpendReaction, spendReaction, hasActionEconomy } from "./action-economy.mjs";
+import { tempormortisSlowing } from "./tempormortis.mjs";
 import { isRoundCapabilityAvailable, markRoundCapabilityUsed } from "../apps/game-session.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
@@ -246,6 +247,8 @@ export async function offerFreeAttack(reactorTokenDoc, moverTokenDoc, reasonHtml
   if (!reactor || !hasActionEconomy(reactor)) return;
   if (!freeAttackAvailable(reactor)) return;
   if (!canSpendReaction(reactor)) return;
+  // Темпормортис (core стр. 256): замедленный «не может совершать свободные атаки».
+  if (tempormortisSlowing(reactor)) return;
   const perRound = freeAttacksPerRound(reactor);
 
   const reason = reasonHtml ?? `${esc(moverTokenDoc.name)} покидает рукопашную с ${esc(reactor.name)}`;
@@ -325,14 +328,23 @@ export function initFreeAttackHooks() {
   Hooks.on("preUpdateToken", (tokenDoc, changes, options) => {
     pruneStalePreMoveContacts();
     if (!game.combat?.started || !movesPosition(changes) || !isPersonalScale(tokenDoc)) return;
-    _preMoveContacts.set(tokenDoc.id, { ids: new Set(enemyContactTokenDocs(tokenDoc).map(d => d.id)), ts: Date.now(),
-      forced: isForcedMove(options) });
+    const ids = enemyContactTokenDocs(tokenDoc).map(d => d.id);
+    _preMoveContacts.set(tokenDoc.id, { ids: new Set(ids), ts: Date.now(), forced: isForcedMove(options) });
+    // Возврат QA 29.11: «Свободная атака приходит не каждый раз». Запись по id
+    // токена гонялась: второе перемещение того же токена (путевые точки,
+    // быстрый повторный сдвиг) перезаписывало запись до прихода updateToken
+    // первого, а тот её удалял — второе перемещение оставалось без «контакта до».
+    // Контакт ДО едет в options ЭТОГО обновления; запись по id — запасной путь.
+    // По id токена: групповое перемещение — одно обновление с общими options (ревью 30.11).
+    if (options) options.whFreeAttackPre = { ...(options.whFreeAttackPre ?? {}), [tokenDoc.id]: { ids, forced: isForcedMove(options) } };
   });
 
   Hooks.on("updateToken", async (tokenDoc, changes, options, userId) => {
     pruneStalePreMoveContacts();
-    const pre = _preMoveContacts.get(tokenDoc.id);
+    const own = options?.whFreeAttackPre?.[tokenDoc.id];
+    const pre = own ? { ids: new Set(own.ids ?? []), forced: !!own.forced } : _preMoveContacts.get(tokenDoc.id);
     const before = pre?.ids;
+    // Запись по id больше не нужна: у следующего обновления свой «контакт до» в options.
     _preMoveContacts.delete(tokenDoc.id);
     // Только клиент, вызвавший перемещение, считает разрыв контакта — иначе
     // карточка в чат ушла бы с каждого подключённого клиента разом.
@@ -368,6 +380,9 @@ export async function resolveFreeAttackClick(reactorUuid, moverUuid) {
   if (!reactor.isOwner) return ui.notifications.warn("⚠️ Нет прав на этого актора.");
   if (!freeAttackAvailable(reactor)) {
     return ui.notifications.warn(`⚠️ ${reactor.name}: Свободная атака уже потрачена в этом Раунде.`);
+  }
+  if (tempormortisSlowing(reactor)) {
+    return ui.notifications.warn(`⚠️ ${reactor.name}: время замедлено Темпормортисом — Свободных Атак нет.`);
   }
   if (!await spendReaction(reactor)) {
     return ui.notifications.warn(`⚠️ ${reactor.name}: не хватает Реакции.`);

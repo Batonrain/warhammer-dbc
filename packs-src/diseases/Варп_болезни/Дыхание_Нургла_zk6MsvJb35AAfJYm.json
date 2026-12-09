@@ -22,7 +22,10 @@
     "active": false,
     "description": "<p>Эта болезнь считается священным оружием многими чумными культами и ее носители чаще всего рискуют собой на передовой, поражая врагов потоками скверны из своих легких, пусть даже каждое испускание гнева Дедушки может стать их последним.</p>",
     "notes": "",
-    "bookSource": "DoomBC — Основная книга, VIII. ПРОЧЕЕ («Болезни» стр. 470)"
+    "bookSource": "DoomBC — Основная книга, VIII. ПРОЧЕЕ («Болезни» стр. 470)",
+    "cureMode": "bank",
+    "cureBank": 1,
+    "cureMod": -20
   },
   "_id": "zk6MsvJb35AAfJYm",
   "effects": [],
@@ -31,7 +34,28 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "7AG7zb2bfqFDBHFc",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "gRfnGq5AeAkstc22",
+              "kind": "testMod",
+              "modScope": "social",
+              "modValueMode": "flat",
+              "value": -10,
+              "label": "Дыхание Нургла: −10 к социальному взаимодействию",
+              "askOnly": true,
+              "modAuto": true
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

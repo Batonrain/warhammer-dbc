@@ -34,10 +34,24 @@ export const GUNNER_TALENTS = Object.freeze({
   coveringFire:  { key: "rangedCore.core.coveringFire",  name: "Covering Fire" }
 });
 
-/** Есть ли у актора Талант из списка выше (по имени или по ключу). */
+// Танковый Ас (rules/tank-ace.mjs): выстрел орудием техники идёт от актора-машины — на время выстрела
+// машине разрешены Таланты Стрелка оператора/командира. Ключ — uuid машины.
+const vehicleGunnerTalents = new Map();
+
+/** Выполнить выстрел орудием машины с Талантами Стрелка ids (пусто — без них, как раньше). */
+export async function withVehicleGunnerTalents(vehicle, ids, fn) {
+  const key = vehicle?.uuid ?? "";
+  if (!key || !ids?.length) return fn();
+  vehicleGunnerTalents.set(key, new Set(ids));
+  try { return await fn(); } finally { vehicleGunnerTalents.delete(key); }
+}
+
+/** Есть ли у актора Талант из списка выше (по имени или по ключу). Машина — Таланты Танкового Аса на выстреле. */
 export function hasGunnerTalent(actor, id) {
   const t = GUNNER_TALENTS[id];
-  return !!t && hasAbility(actor, t.key, t.name, "talent");
+  if (!t) return false;
+  if (actor?.type === "vehicle" && vehicleGunnerTalents.get(actor.uuid ?? "")?.has(id)) return true;
+  return hasAbility(actor, t.key, t.name, "talent");
 }
 
 // ── Отрицательные Раны (общий примитив) ─────────────────────────────────────

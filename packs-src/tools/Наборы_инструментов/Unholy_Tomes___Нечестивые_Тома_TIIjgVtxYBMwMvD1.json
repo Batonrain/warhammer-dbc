@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/tool.svg",
   "system": {
     "description": "Книги, свитки, таблички или инфопланшеты, заполненные экзотическими и тайными знаниями: нечестивые проповеди из Книги Лоргара, трактаты о колдовских техниках, гриммуары истинных имён демонов.",
-    "notes": "Не смоделировано: +20 применяется к ОДНОМУ Навыку набора на выбор игрока (несколько вариантов F.L./Sch.Lore) — выбор при получении предмета не поддержан схемой testMod без ручного выбора GM.",
+    "notes": "Галочка в окне теста Forbidden Lore / Scholastic Lore «ритуалы и исследования выбранным Навыком набора» (+20, Poor +10, Good +25, Best +30). Какой Навык набора выбран — ставьте галочку только на нём.",
     "quantity": 1,
     "weight": 1,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Инструменты», стр. 258)",
@@ -30,7 +30,178 @@
     "default": 0,
     "Bh2eMXBlRSXAdCgx": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "toolsC1Grp000001",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "toolsC1e00000013",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "value": 10,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Нечестивые Тома (Poor): +10 выбранный Навык набора",
+              "skillKey": "forbiddenLore",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "poor"
+                ],
+                "negateQuality": false
+              },
+              "askOnly": true
+            },
+            {
+              "id": "toolsC1e00000014",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "value": 20,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Нечестивые Тома: +20 выбранный Навык набора",
+              "skillKey": "forbiddenLore",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "common"
+                ],
+                "negateQuality": false
+              },
+              "askOnly": true
+            },
+            {
+              "id": "toolsC1e00000015",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "value": 25,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Нечестивые Тома: +25 выбранный Навык набора",
+              "skillKey": "forbiddenLore",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "good"
+                ],
+                "negateQuality": false
+              },
+              "askOnly": true
+            },
+            {
+              "id": "toolsC1e00000016",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "value": 30,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Нечестивые Тома: +30 выбранный Навык набора",
+              "skillKey": "forbiddenLore",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "best"
+                ],
+                "negateQuality": false
+              },
+              "askOnly": true
+            },
+            {
+              "id": "toolsC1e00000017",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "value": 10,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Нечестивые Тома (Poor): +10 Sch. Lore (Occult)",
+              "skillKey": "scholasticLore",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "poor"
+                ],
+                "negateQuality": false
+              },
+              "askOnly": true
+            },
+            {
+              "id": "toolsC1e00000018",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "value": 20,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Нечестивые Тома: +20 Sch. Lore (Occult)",
+              "skillKey": "scholasticLore",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "common"
+                ],
+                "negateQuality": false
+              },
+              "askOnly": true
+            },
+            {
+              "id": "toolsC1e00000019",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "value": 25,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Нечестивые Тома: +25 Sch. Lore (Occult)",
+              "skillKey": "scholasticLore",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "good"
+                ],
+                "negateQuality": false
+              },
+              "askOnly": true
+            },
+            {
+              "id": "toolsC1e00000020",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "skill",
+              "value": 30,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Нечестивые Тома: +30 Sch. Lore (Occult)",
+              "skillKey": "scholasticLore",
+              "when": {
+                "negate": false,
+                "conditions": [],
+                "quality": [
+                  "best"
+                ],
+                "negateQuality": false
+              },
+              "askOnly": true
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

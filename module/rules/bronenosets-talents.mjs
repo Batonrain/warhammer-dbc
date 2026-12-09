@@ -62,7 +62,7 @@ export function bronenosetsWeaponBonus(actor, item, { isMelee = false } = {}) {
   }
   if (isMelee && chosenFlameOn(actor)) {
     return { dmg: half, pen: half, losesPrimitive: true,
-      note: `🔥 Избранное Пламя: +${half} к урону и Pen, без Primitive (уже в формуле); Трейты Daemonic и Stuff of Nightmares цели игнорируются — ГМ не применяет их защиту.` };
+      note: `🔥 Избранное Пламя: +${half} к урону и Pen, без Primitive (уже в формуле); Трейт Daemonic цели и Stuff of Nightmares игнорируются (учтено).` };
   }
   return none;
 }
@@ -115,7 +115,19 @@ export function potenceGripActive(actor, item) {
   return hasItemNamed(actor, "Potence", ["talent"]);
 }
 
-/** Баланс оружия при хвате «1р» по Могуществу (null — Могущество ни при чём). */
-export function potenceBalance(actor, item, gripKey) {
-  return gripKey === "1р" && potenceGripActive(actor, item) ? -2 : null;
+/** Одноручное рукопашное в режиме двуручного хвата («2р» — не основной): Могущество держит его одной рукой. */
+export function potenceTwoHandMode(actor, item, gripKey) {
+  const sys = item?.system;
+  if (!sys || sys.weaponClass !== "melee" || gripKey !== "2р") return false;
+  const grips = parseGrips(sys.grips);
+  return grips[0] !== "2р" && grips.includes("2р") && hasItemNamed(actor, "Potence", ["talent"]);
+}
+
+/**
+ * Баланс оружия в одной руке по Могуществу (null — Могущество ни при чём). freeHand — вторая рука
+ * свободна: одноручное в двуручном хвате тогда держат двумя, Баланс не падает.
+ */
+export function potenceBalance(actor, item, gripKey, { freeHand = false } = {}) {
+  if (gripKey === "1р" && potenceGripActive(actor, item)) return -2;
+  return !freeHand && potenceTwoHandMode(actor, item, gripKey) ? -2 : null;
 }

@@ -247,14 +247,15 @@ export async function eidolonAbsorb(actor) {
 export async function eidolonHeal(actor) {
   if (!hasEidolon(actor)) return ui.notifications.warn("⚠️ Нет Таланта Эйдолон.");
   const have = resourcePoolValue(actor, FLESH_POOL);
-  const w = actor.system?.wounds ?? {};
-  const missing = Math.max(0, (Number(w.effectiveMax ?? w.max) || 0) - (Number(w.value) || 0)) + (Number(w.critical) || 0);
-  const cap = Math.min(have, missing);
-  if (!cap) return ui.notifications.warn(`⚠️ Эйдолон: ${have ? "Раны целы" : "Плоти нет"}.`);
+  // Плоть — демонический дар: Раны касания Парии ею не лечатся (597-r3).
+  const { supernaturalHealAllowed, PARIAH_SCAR_FLAG } = await import("../rules/null-zones.mjs");
+  const { allowed, blocked } = supernaturalHealAllowed(actor.system, actor.getFlag?.("warhammer-dbc", PARIAH_SCAR_FLAG), Infinity);
+  const cap = Math.min(have, allowed);
+  if (!cap) return ui.notifications.warn(`⚠️ Эйдолон: ${!have ? "Плоти нет" : blocked ? "остались только Раны касания Парии — Плоть их не лечит" : "Раны целы"}.`);
   const n = await askNumber("Эйдолон: залечить", "Ран (1 Плоть за Рану):", { min: 1, max: cap, value: cap });
   if (!n) return CANCEL;
   if (!await spendResource(actor, FLESH_POOL, n, { silent: true })) return CANCEL;
-  await healActor(actor, n, { healer: actor });
+  await healActor(actor, n, { healer: actor, supernatural: true });
   await cultCard(actor, "Эйдолон", [`Плоть −${n}: залечено <b>${n}</b> Ран.`], { icon: "🐍" });
   return false;
 }

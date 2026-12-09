@@ -53,6 +53,18 @@ export class GravitonZoneBehaviorType extends foundry.data.regionBehaviors.Regio
 }
 
 /**
+ * Два поведения Гравитонного (усыхание + Трудный Ландшафт−30) — отдельно, чтобы
+ * повесить их и на зону «Остаётся» того же выстрела: у Гравитонного Ружья
+ * (стр. 171) и Linger (5), и Graviton — одна зона с обоими поведениями.
+ */
+export function gravitonBehaviors(attackerUuid, meters) {
+  return [
+    { name: "Гравитонное (усыхание)", type: GRAVITON_ZONE_TYPE, system: { attackerUuid, radiusMeters: meters } },
+    { name: "Трудный ландшафт (Гравитонное)", type: DIFFICULT_TERRAIN_TYPE, system: { extraMod: -30 } }
+  ];
+}
+
+/**
  * Разместить Гравитонную зону — тот же круг (blastCircleShape), что и у
  * обычного Взрывного, плюс усыхание + Трудный Ландшафт−30. Начальное
  * попадание по накрытым токенам НЕ применяется автоматически (как и у
@@ -76,18 +88,7 @@ export async function placeGravitonZone(shape, meters, attackerUuid, name = "Г�
     highlightMode: "coverage",
     displayMeasurements: true,
     elevation: { bottom: 0, top: Number(meters) || 0 },
-    behaviors: [
-      {
-        name: "Гравитонное (усыхание)",
-        type: GRAVITON_ZONE_TYPE,
-        system: { attackerUuid, radiusMeters: meters }
-      },
-      {
-        name: "Трудный ландшафт (Гравитонное)",
-        type: DIFFICULT_TERRAIN_TYPE,
-        system: { extraMod: -30 }
-      }
-    ]
+    behaviors: gravitonBehaviors(attackerUuid, meters)
   });
   if (!region) return null;
 

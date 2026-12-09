@@ -6,9 +6,11 @@
 // item-script.mjs. Имена ключей не должны повторять имена из item-script.mjs.
 
 import { useDestructor, useGunzerker } from "../secutor.mjs";
-import { useCoilsSelfCharge, useCoilsShield, useCoilsDamageReduction, useVoltagheistBlast, useVoltagheistBubble, useVoltaicAbsorption } from "../electropriest.mjs";
+import { useCoilsSelfCharge, useCoilsShield, useCoilsDamageReduction, useVoltagheistBlast, useVoltagheistBubble, useVoltaicAbsorption, useConduitMarchSpeed, useConduitMarchRise } from "../electropriest.mjs";
 import { useMachineSpiritThief, useTorturedSpirit, useDaemonicUplink, useDiscordantDuo, useHellbound } from "../lord-discordant.mjs";
 import { useBisection, useDisjoint, useModularAutonomy, useScorpio, useChrysalis, useParadoxVeil } from "../tech-assassin.mjs";
+import { kataphaticHymn } from "../kataphatic-hymn.mjs";
+import { calculusLogiCount } from "../calculus-logi.mjs";
 
 export const API = {
   // Тех Ассасин
@@ -16,7 +18,11 @@ export const API = {
   // Секутор
   useDestructor, useGunzerker,
   // Электрожрец
-  useCoilsSelfCharge, useCoilsShield, useCoilsDamageReduction, useVoltagheistBlast, useVoltagheistBubble, useVoltaicAbsorption,
+  useCoilsSelfCharge, useCoilsShield, useCoilsDamageReduction, useVoltagheistBlast, useVoltagheistBubble, useVoltaicAbsorption, useConduitMarchSpeed, useConduitMarchRise,
   // Лорд Дискордант
-  useMachineSpiritThief, useTorturedSpirit, useDaemonicUplink, useDiscordantDuo, useHellbound
+  useMachineSpiritThief, useTorturedSpirit, useDaemonicUplink, useDiscordantDuo, useHellbound,
+  // Пастырь Императивов: Катафатический Гимн (пачка Ж)
+  kataphaticHymn,
+  // Калькулюс Логи: подсчёт в поле зрения (Sahara 3-cc96, 596-r10)
+  calculusLogiCount
 };

@@ -262,6 +262,16 @@ describe("infoguardInteractionSection — автоматизация Техно�
     expect(html).toMatch(/>3</);
   });
 
+  it("пачка Ж: Исповедь/Инициация Скрапкода, Пробуждение Техзорцизма, Приказ Шива — тот же встречный порог", async () => {
+    const caster = { name: "Жрец", system: { characteristics: { int: { bonus: 4 } } }, items: [] };
+    const targetActor = { name: "Сервитор", system: { characteristics: { int: { bonus: 1 } } }, items: [weapon({ infoguard: 2 })] };
+    globalThis.game.user.targets = [{ actor: targetActor }];
+    for (const name of ["Scrapcode Confession / Исповедь Скрапкода", "Scrapcode Initiation / Инициация Скрапкода",
+      "Techsorcism Awakening / Пробуждение Техзорцизма", "Order of Elder Sheev / Приказ Старца Шива"]) {
+      expect(await infoguardInteractionSection(caster, { name }, { success: true }), name).toMatch(/Встречный порог/);
+    }
+  });
+
   it("цель без наложенного Инфограждения — откат на Tech-Use(I)+0 по I.b", async () => {
     const caster = { name: "Жрец", system: { characteristics: { int: { bonus: 4 } } }, items: [] };
     const targetItem = weapon({ infoguard: 0 });

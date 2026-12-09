@@ -12,7 +12,13 @@ import { gainResource, spendResource, resourceCostGate } from "../apps/resource-
 import { roundsSinceDeath } from "../rules/medic-talents.mjs";
 import { DECEASED_AT_FLAG } from "../sheets/tabs/death.mjs";
 import { setDeceased } from "../sheets/tabs/body.mjs";
-import { conditionRemoveFields, fatigueChangeFields } from "../sheets/tabs/conditions.mjs";
+import { conditionRemoveFields, conditionApplyFields, fatigueChangeFields } from "../sheets/tabs/conditions.mjs";
+import { healCharDamage } from "./char-damage.mjs";
+import { removeCritPenalty } from "./crit-penalties.mjs";
+import { CRIT_PENALTY_FLAG } from "../rules/crit-penalties.mjs";
+import { askSelect } from "./psyker-elite-common.mjs";
+import { charLossTotal } from "../rules/char-loss.mjs";
+import { CHARACTERISTICS } from "../constants/characteristics.mjs";
 import { isCapabilityAvailable, markCapabilityUsed } from "../rules/cooldown.mjs";
 import { tokensWithinRadius } from "../rules/aoe-target.mjs";
 import { spendReaction } from "./action-economy.mjs";
@@ -22,7 +28,7 @@ import {
   LIFE_VIRUS_FLAG, LV_PATIENTS_FLAG, DOSES_POOL, CULTIVATION_POOL, LIFE_VIRUS_SECONDS, AURA_RADIUS,
   STAGE3_MENU, STAGE4_MENU, hasLifeVirus, hasCultivation, maesterStage, lifeVirusRow, lifeVirusOf, lifeVirusActive,
   admitPatient, injectionAblative, projectorContribution, overchargeDecay, projectedRecently, cultivationSpoiled,
-  harvestCultivation, reviveWindowOk, reviveCost, auraHordeDamage
+  LV_DOSES_FLAG, doseFor, spendDose, harvestCultivation, reviveWindowOk, reviveCost, auraHordeDamage, lifeVirusSweepDue
 } from "../rules/maester-talents.mjs";
 import { NS, CANCEL, firstTarget, writeOrWarn, payActions, askNumber, askChoice, cultCard, rollCultTest } from "./cult-common.mjs";
 
@@ -60,9 +66,13 @@ async function grantVirusRegen(patient, rating, expiresAt) {
 /** Синтез дозы: 5 минут — +1 Инъекция (не больше максимума). */
 export async function synthLifeVirus(actor) {
   if (!hasLifeVirus(actor)) return ui.notifications.warn("⚠️ Нет Черты Вирус Жизни.");
-  const n = await askNumber("Вирус Жизни", "Синтезировать доз (5 минут каждая):", { min: 1, max: 14, value: 1 });
+  const patient = firstTarget() ?? actor;
+  const n = await askNumber("Вирус Жизни", `Синтезировать доз (5 минут каждая) для пациента «${patient.name}» (другого — выделите T):`, { min: 1, max: 14, value: 1 });
   if (!n) return CANCEL;
   await gainResource(actor, DOSES_POOL, n, { label: "Синтез Вируса Жизни" });
+  // Вирус, приготовленный для одного пациента, бесполезен для других; старые сверх максимума теряют силу.
+  const list = [...(actor.getFlag(NS, LV_DOSES_FLAG) ?? []), ...Array(n).fill(patient.uuid)];
+  await actor.setFlag(NS, LV_DOSES_FLAG, list.slice(-Math.max(0, resourcePoolValue(actor, DOSES_POOL))));
   return false;
 }
 
@@ -74,15 +84,13 @@ export async function injectLifeVirus(actor) {
   if (!canWrite(patient)) return ui.notifications.warn(`⚠️ «${patient.name}» не ваш — инъекцию внесёт ГМ.`);
   const stage = maesterStage(actor);
   const row = lifeVirusRow(stage);
-  let foreign = false;
-  if (stage >= 2) {
-    const pick = await askChoice("Вирус Жизни", "Доза:", [
-      { value: "own", label: `Приготовлена под этого пациента — ${row.ablative} Аблативных Ран` },
-      { value: "foreign", label: "Чужая доза (Стадия 2) — 3 Аблативные Раны" }]);
-    if (!pick) return CANCEL;
-    foreign = pick === "foreign";
-  }
+  const doses = resourcePoolValue(actor, DOSES_POOL);
+  const named = actor.getFlag(NS, LV_DOSES_FLAG) ?? [];
+  const kind = doseFor(named, patient.uuid, doses);
+  if (kind === "foreign" && stage < 2) return ui.notifications.warn(`⚠️ Вирус Жизни: дозы приготовлены для других пациентов — «${patient.name}» они бесполезны (до Стадии 2).`);
+  const foreign = kind === "foreign";
   if (!await spendResource(actor, DOSES_POOL, 1, { silent: true })) return CANCEL;
+  await actor.setFlag(NS, LV_DOSES_FLAG, spendDose(named, patient.uuid, doses, kind));
   const prev = lifeVirusOf(patient);
   const contribution = injectionAblative(stage, { foreign });
   const r = replaceAblativeContribution(patient.system, prev?.contribution, contribution);
@@ -97,7 +105,7 @@ export async function injectLifeVirus(actor) {
   const { list, dropped } = admitPatient(actor.getFlag(NS, LV_PATIENTS_FLAG), patient.uuid, row.patients);
   await actor.update({ [`flags.${NS}.${LV_PATIENTS_FLAG}`]: list });
   const lines = [
-    `«${esc(patient.name)}»: <b>${contribution}</b> Аблативных Ран (не складываются), Regeneration (${row.regen}) на сутки; иммунитет к симптомам болезней, лечение как на постельном режиме.`,
+    `${foreign ? "Чужая доза (Стадия 2). " : ""}«${esc(patient.name)}»: <b>${contribution}</b> Аблативных Ран (не складываются), Regeneration (${row.regen}) на сутки; иммунитет к симптомам болезней, лечение как на постельном режиме.`,
     `Пациентов: ${list.length} из ${row.patients}. Инъекций осталось: ${resourcePoolValue(actor, DOSES_POOL)}.`
   ];
   for (const u of dropped) {
@@ -144,6 +152,20 @@ export async function lifeVirusRounds(actor) {
   await actor.update({ [`flags.${NS}.${LV_PATIENTS_FLAG}`]: keep });
   await cultCard(actor, "Обход пациентов", lines.length ? lines : ["Пациентов нет."], { icon: ICON });
   return false;
+}
+
+/**
+ * Таймер Вируса Жизни (595-r10): ход «Летоисчисления» (hooks.mjs, один ГМ) —
+ * Мейстеру, у кого вирус пациента истёк или Культивация испортилась, обход
+ * пациентов запускается сам, без кнопки.
+ */
+export async function lifeVirusClock(actors, worldTime) {
+  for (const actor of actors ?? []) {
+    const list = actor?.getFlag?.(NS, LV_PATIENTS_FLAG);
+    if (!Array.isArray(list) || !list.length || !hasLifeVirus(actor)) continue;
+    const patients = list.map(u => { const d = globalThis.fromUuidSync?.(u); return d?.actor ?? d; }).filter(Boolean);
+    if (lifeVirusSweepDue(patients, actor.uuid, worldTime)) await lifeVirusRounds(actor);
+  }
 }
 
 /**
@@ -214,6 +236,13 @@ export async function useProjector(actor) {
   // Культивации не хватает — отказ до оплаты действия, а не после.
   const gate = kCost ? resourceCostGate(actor, CULTIVATION_POOL, kCost) : null;
   if (gate?.disabled) { ui.notifications.warn(`⚠️ ${gate.title}`); return CANCEL; }
+  // Какой Критический Эффект снять — до оплаты: нечего снимать или передумали — ничего не тратится.
+  if (pick.eff === "k2") {
+    const list = (p.getFlag(NS, CRIT_PENALTY_FLAG) ?? []).filter(Boolean);
+    if (!list.length) { ui.notifications.warn("⚠️ У пациента нет записанных штрафов Критических Эффектов."); return CANCEL; }
+    pick.critId = list.length > 1 ? await askSelect("Критический Эффект", "Какой эффект снять", list.map(x => ({ value: x.id, label: x.label }))) : list[0].id;
+    if (!pick.critId) return CANCEL;
+  }
   if (pick.mode !== "free" && !await payActions(actor, 1, { what: "Целительный Прожектор" })) return CANCEL;
   if (kCost && !await spendResource(actor, CULTIVATION_POOL, kCost, { silent: true })) return CANCEL;
   if (pick.mode === "free") await markCapabilityUsed(actor, "maesterProjector", "round");
@@ -232,7 +261,7 @@ export async function useProjector(actor) {
     const regenBonus = projectorRegenValue(lifeVirusRow(stage).regenBonus);
     if (regenBonus != null) upd[`flags.${NS}.${PROJECTOR_REGEN_FLAG}`] = regenBonus;
   } else {
-    for (let i = 0; i < times; i++) lines.push(...await projectorEffect(p, pick.eff, upd));
+    for (let i = 0; i < times; i++) lines.push(...await projectorEffect(p, pick.eff, upd, actor, pick.critId));
   }
   await p.update(upd, { lifeVirusSwap: true });
   await cultCard(actor, `Целительный Прожектор — ${p.name}`, [...lines, kCost ? `Потрачено Культивации: ${kCost}.` : ""], { icon: "🔦" });
@@ -254,15 +283,47 @@ function needs(p, key) {
   }
 }
 
+/** Стадия 4, 5 Культивации: чародейский щит 1-49/7 до начала следующего Хода Мейстера. */
+async function grantDeflector(p, maester) {
+  const combat = game.combat?.started ? game.combat : null;
+  const turn = combat ? [...combat.turns].findIndex(c => c.actor?.uuid === maester?.uuid) : -1;
+  await p.createEmbeddedDocuments("Item", [{
+    name: "Щит Целительного Прожектора", type: "forcefield", img: "systems/warhammer-dbc/assets/item-icons/forcefield.svg",
+    system: { shieldNature: "warp", shieldType: "deflector", ratingMin: 1, ratingMax: 49, currentRating: 49, overloadThreshold: 7,
+      overloadFatigueFormula: "1", equipped: true, status: "active", weight: 0, availability: 0,
+      notes: "Щит не сработал, а атака его не игнорирует — непоглощённый урон не больше 3 (по столу)." },
+    flags: { [NS]: { tempGrant: combat
+      ? { unit: "round", combatId: combat.id, expiresAtRound: combat.round + (turn > (Number(combat.turn) || 0) ? 0 : 1), expiresAtTurn: Math.max(0, turn), label: "Щит Прожектора" }
+      : { unit: "worldTime", expiresAt: now() + 5, label: "Щит Прожектора" } } }
+  }]);
+}
+
+/** Поднятый Мейстером: Раны поднялись до −7 — Беспомощность и метка снимаются. */
+export async function revivedSweep(actor) {
+  const f = actor.getFlag(NS, "maesterRevived");
+  if (!f || actor.getFlag(NS, "deceased")) return;
+  if ((Number(actor.system?.wounds?.critical) || 0) > 7) return;
+  await actor.unsetFlag(NS, "maesterRevived");
+  if (f.helpless) await actor.update(conditionRemoveFields("helpless"));
+}
+
 /** Один эффект меню Стадий 3–4: правит `upd`, возвращает строки карточки. */
-async function projectorEffect(p, key, upd) {
+async function projectorEffect(p, key, upd, actor, critId = "") {
   const c = p.system?.conditions ?? {};
   switch (key) {
-    case "regen": return ["Пациент немедленно делает дополнительную попытку Regeneration (тест T)."];
+    case "regen": {
+      const { rollRegeneration } = await import("./rubric-sorcerer.mjs");
+      await rollRegeneration(p);
+      return ["Дополнительная попытка Regeneration — карточка теста рядом."];
+    }
     case "fatigue": {
       Object.assign(upd, fatigueChangeFields(p, Math.max(0, (Number(p.system?.fatigue?.value) || 0) - 1)).fields);
       const r = await new Roll("1d5").evaluate();
-      return [`−1 Усталости; восстановить <b>${r.total}</b> урона одной Характеристики (выберите на листе).`];
+      const hurt = Object.keys(p.system?.characteristics ?? {})
+        .map(k => [k, charLossTotal(p.system, k)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+      if (!hurt.length) return [`−1 Усталости; 1d5 = ${r.total}, но урона в Характеристики нет.`];
+      const n = await healCharDamage(p, hurt[0][0], r.total);
+      return [`−1 Усталости; ${CHARACTERISTICS[hurt[0][0]]?.abbr ?? hurt[0][0]}: восстановлено <b>${n}</b> урона (1d5 = ${r.total}, самая пострадавшая).`];
     }
     case "poison": Object.assign(upd, conditionRemoveFields("poisoned")); return ["Отравление и эффекты ядов/наркотиков сняты."];
     case "bleed": {
@@ -283,7 +344,18 @@ async function projectorEffect(p, key, upd) {
     case "burning": Object.assign(upd, conditionRemoveFields("burning")); return ["Пламя потушено."];
     default: {
       const m = STAGE4_MENU.find(x => `k${x.cost}` === key);
-      return m ? [`${m.label} — эффект явно проявляется (снимите на листе / отметьте; щит — до начала следующего Хода цели).`] : [];
+      if (m?.key === "tempCrit") {
+        // Все записанные штрафы Критических Эффектов — временные (до лечения или срока); Раны этот эффект не лечит.
+        const gone = (p.getFlag(NS, CRIT_PENALTY_FLAG) ?? []).find(x => x?.id === critId);
+        if (gone) await removeCritPenalty(p, critId);
+        return [`${m.label}: снято «${esc(gone?.label ?? "")}».`];
+      }
+      if (m?.key === "permCrit") return [`${m.label}: потерянная конечность или орган отрастает — снимите её потерю на листе.`];
+      if (m?.key === "shield") {
+        await grantDeflector(p, actor);
+        return ["Щит-дефлектор 1-49/7 до начала следующего Хода Мейстера (перегрузка: 1 Усталости, щит не выключается)."];
+      }
+      return m ? [`${m.label} — эффект явно проявляется (снимите на листе / отметьте; щит — до начала следующего Хода Мейстера).`] : [];
     }
   }
 }
@@ -327,7 +399,10 @@ export async function maesterRevive(actor) {
   await spendResource(actor, CULTIVATION_POOL, cost.cultivation, { silent: true });
   await spendResource(actor, DOSES_POOL, cost.doses, { silent: true });
   await setDeceased(p, false);
-  await p.update({ [`flags.${NS}.maesterRevived`]: { by: actor.uuid } });
+  // «Беспомощно, пока Раны не поднимутся хотя бы до −7, но приходит в себя».
+  const helpless = (Number(p.system?.wounds?.critical) || 0) > 7;
+  await p.update({ [`flags.${NS}.maesterRevived`]: { by: actor.uuid, helpless },
+    ...(helpless ? conditionApplyFields("helpless", null, p) : {}), ...conditionRemoveFields("unconscious") });
   await cultCard(actor, `Оживление — ${p.name}`, [
     "Существо вернулось: Критические Эффекты смерти остаются, Раны не восстанавливаются; Беспомощно, пока Раны не поднимутся до −7, но в сознании и умирает только от нового урона.",
     "Вылечить нельзя, пока не заменены потерянные жизненно важные органы."
@@ -352,8 +427,8 @@ export async function maesterAura(actor) {
     if (!canWrite(a)) { lines.push(`«${esc(a.name)}» — внесёт ГМ.`); continue; }
     if (mode === "heal") {
       if (a.type === "horde") continue;
-      await healActor(a, 1, { healer: actor });
-      lines.push(`«${esc(a.name)}»: +1 Рана.`);
+      const res = await healActor(a, 1, { healer: actor, supernatural: true });
+      lines.push(res.applied ? `«${esc(a.name)}»: +1 Рана.` : `«${esc(a.name)}»: ${res.pariahNote || "лечить нечего."}`);
     } else if (a.type === "horde") {
       const dmg = auraHordeDamage(a.system?.magnitude?.value);
       if (dmg) await a.update({ "system.magnitude.value": Math.max(0, Number(a.system.magnitude.value) - dmg) });

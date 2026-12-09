@@ -1,14 +1,7 @@
 // test/apps/volunteer-actor.test.mjs
 import "../support/foundry-stub.mjs";
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { captured, resetCaptured } from "../support/foundry-stub.mjs";
-
-const requestControlOwnership = vi.fn(async () => ({ ok: true }));
-const requestRevokeControlOwnership = vi.fn(async () => ({ ok: true }));
-vi.mock("../../module/apps/actor-control.mjs", () => ({
-  requestControlOwnership: (...args) => requestControlOwnership(...args),
-  requestRevokeControlOwnership: (...args) => requestRevokeControlOwnership(...args)
-}));
 
 import {
   captureWithMimicWire, cutMimicWire, startMimicWireSurgery,
@@ -45,8 +38,6 @@ beforeEach(() => {
   resetCaptured();
   game.time = { worldTime: 1000 };
   globalThis.fromUuid = async () => null;
-  requestControlOwnership.mockClear();
-  requestRevokeControlOwnership.mockClear();
 });
 
 describe("captureWithMimicWire", () => {
@@ -64,7 +55,7 @@ describe("captureWithMimicWire", () => {
     expect(upd["system.conditions.mimicWireBlocksPowers"]).toBe(true);
 
     expect(controllerUuidOf(target)).toBe("Actor.attacker");
-    expect(requestControlOwnership).toHaveBeenCalledWith(target, attacker);
+    expect(target.getFlag("warhammer-dbc", "controlledBy").kind).toBe("mimic");
 
     const card = captured.chat.at(-1).content;
     expect(card).toContain("wh-mimic-wire-cut-btn");
@@ -90,17 +81,23 @@ describe("cutMimicWire", () => {
     flaggedActor._self = target;
     await captureWithMimicWire(attacker, target);
     await startMimicWireSurgery(target);
-    requestRevokeControlOwnership.mockClear();
 
     await cutMimicWire(target);
 
     expect(controllerUuidOf(target)).toBeNull();
     expect(target.getFlag("warhammer-dbc", MIMIC_WIRE_SURGERY_FLAG)).toBeUndefined();
     expect(target.updates.at(-1)["system.conditions.mimicWire"]).toBe(false);
-    expect(requestRevokeControlOwnership).toHaveBeenCalled();
 
     const card = captured.chat.at(-1).content;
     expect(card).toContain("wh-crit-death-btn");
+  });
+
+  it("чужой контроль с обрывом нити не уходит", async () => {
+    const target = flaggedActor();
+    flaggedActor._self = target;
+    await target.setFlag("warhammer-dbc", "controlledBy", { controllerUuid: "Actor.psy", kind: "enthrall", permanent: true });
+    await cutMimicWire(target);
+    expect(controllerUuidOf(target)).toBe("Actor.psy");
   });
 });
 
@@ -137,13 +134,11 @@ describe("confirmMimicWireExtraction", () => {
     const target = flaggedActor();
     flaggedActor._self = target;
     await captureWithMimicWire(attacker, target);
-    requestRevokeControlOwnership.mockClear();
 
     await confirmMimicWireExtraction(target);
 
     expect(controllerUuidOf(target)).toBeNull();
     expect(target.updates.at(-1)["system.conditions.mimicWire"]).toBe(false);
-    expect(requestRevokeControlOwnership).toHaveBeenCalled();
     const card = captured.chat.at(-1).content;
     expect(card).not.toContain("wh-crit-death-btn");
     expect(card).toContain("извлечена");

@@ -13,6 +13,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { itemHasName } from "./predicates.mjs";
+import { hasRuleFlag } from "./flags.mjs";
 
 export const BLOOD_REPLACEMENT_CAP = "mutation.bloodReplacement";
 export const BLOOD_WOUND_RADIUS_M = 2;
@@ -69,4 +70,100 @@ export const bloodSmokeSight = actor => bloodReplacementSub(actor) === 4;
 export function bloodWoundVictims(wound, neighbours, isEnemy = () => true) {
   if (!wound?.who) return [];
   return wound.who === "enemies" ? neighbours.filter(isEnemy) : neighbours;
+}
+
+/* ── Броски задетых (597-r6) ─────────────────────────────────────────────────
+ * Что Ранение делает с каждым задетым — по субмутации:
+ *   1 Алкоголь — метка на 1 Раунд (носитель и все в 2 м): тест против Загорания
+ *                проваливается сам, Горение бросает +1 кубик (hooks.mjs, condition-ticks.mjs);
+ *   3 Свет     — попадание Blinding (4) (кнопка свойства на каждого);
+ *   6 Феромоны — попадание Hallucinogenic (1);
+ *   7 Личинки  — враги: A−20, провал — эффект Crippling (3) в случайную часть тела;
+ *   8 Магма    — шаблон 1d10 E(Fl), Pen 0, Blast (2), Flame (против псайкеров Flame (3d10));
+ *   9 Варп     — шаблон 1d10 E, Pen 0, Blast (2), Warp Weapon; получивший урон враг −5
+ *                к тестам против психосил и выжигания души до конца боя (копится);
+ *  10 Кислота  — все, кроме носителя: A−10, провал — попадание Corrosive (3).
+ * Tainted шаблонов движок урона не читает — строкой на карточке.
+ */
+export const BLOOD_ALCOHOL_FLAG = "bloodAlcoholUntil";
+/** Раунд в секундах мирового времени (бой двигает время на 6 с за Раунд). */
+export const BLOOD_ALCOHOL_SECONDS = 6;
+export const BLOOD_WARP_HEX_FLAG = "bloodWarpHex";
+export const BLOOD_WARP_HEX_STEP = -5;
+
+/** Попадания со свойством (кнопки свойств оружия на каждого задетого). */
+export const BLOOD_PROP_HITS = Object.freeze({
+  3: { key: "blinding", rating: 4 },
+  6: { key: "hallucinogenic", rating: 1 }
+});
+
+/** Тест задетого и что даёт провал. */
+export const BLOOD_VICTIM_TESTS = Object.freeze({
+  7: { char: "ag", mod: -20, effect: "crippling", rating: 3 },
+  10: { char: "ag", mod: -10, effect: "corrosive", rating: 3 }
+});
+
+/** Шаблоны урона на носителе (Blast (2), его самого не задевают). */
+export const BLOOD_TEMPLATES = Object.freeze({
+  8: { formula: "1d10", damageType: "energy", damageSubtype: "flame", flame: true, label: "Магма" },
+  9: { formula: "1d10", damageType: "energy", damageSubtype: "", warpSoak: true, label: "Варп" }
+});
+
+/** Метка Алкоголя действует: до конца следующего Раунда (worldTime ≤ срока). */
+export function alcoholSoaked(actor, now) {
+  const until = Number(actor?.getFlag?.("warhammer-dbc", BLOOD_ALCOHOL_FLAG) ?? actor?.flags?.["warhammer-dbc"]?.[BLOOD_ALCOHOL_FLAG]);
+  return Number.isFinite(until) && until > 0 && Number(now) <= until;
+}
+
+/** Горение облитого спиртом: +1 кубик урона. */
+export function alcoholBurningFormula(formula, soaked) {
+  const f = String(formula || "1d10");
+  return soaked ? `${f}+1d10` : f;
+}
+
+/** Место попадания по d100 (та же таблица, что у атаки). */
+export function bloodHitLocation(d100, table) {
+  const n = Math.min(100, Math.max(1, Number(d100) || 1));
+  return (table ?? []).find(l => n >= l.min && n <= l.max)?.label ?? "Торс";
+}
+
+/**
+ * Кислота (10): update, снимающий Crippling (crippledWounds) и Piercing
+ * (piercingWounds) в конце Хода, или null — снимать нечего / не та кровь.
+ */
+export function acidPurgeFields(actor) {
+  if (!hasRuleFlag(actor, "mutation.bloodReplacement.acidPurge")) return null;
+  const sys = actor?.system ?? {};
+  const crippled = (sys.crippledWounds ?? []).length > 0;
+  const pierced = Object.entries(sys.piercingWounds ?? {}).filter(([, v]) => Number(v) > 0).map(([k]) => k);
+  if (!crippled && !pierced.length) return null;
+  return {
+    ...(crippled ? { "system.crippledWounds": [] } : {}),
+    ...Object.fromEntries(pierced.map(k => [`system.piercingWounds.${k}`, 0]))
+  };
+}
+
+/** Качество после коррозии Личинок: ступень ниже; null — ниже Poor.Q некуда (оружие бесполезно). */
+export function larvaeQualityAfter(quality) {
+  const order = ["poor", "common", "good", "best"];
+  const i = order.indexOf(String(quality || "common"));
+  return i <= 0 ? null : order[i - 1];
+}
+
+/** Метка Варпа: сколько раз получен урон взрыва (−5 за каждый). */
+export function bloodWarpHexCount(actor) {
+  const v = actor?.getFlag?.("warhammer-dbc", BLOOD_WARP_HEX_FLAG) ?? actor?.flags?.["warhammer-dbc"]?.[BLOOD_WARP_HEX_FLAG];
+  return Math.max(0, Number(v) || 0);
+}
+
+/** Правило для конвейера тестов: −5×N к тестам против психосил и выжигания души. */
+export function bloodWarpHexRules(actor) {
+  const n = bloodWarpHexCount(actor);
+  if (!n) return [];
+  return [{
+    id: "bloodReplacement.warpHex",
+    label: `Взрыв Варпа (Замена Крови): ${BLOOD_WARP_HEX_STEP * n} против психосил`,
+    when: {},
+    effects: [{ kind: "rollBonus", target: "psychicthreat", value: BLOOD_WARP_HEX_STEP * n, auto: true }]
+  }];
 }

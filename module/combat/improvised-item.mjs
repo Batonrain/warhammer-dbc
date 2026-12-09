@@ -25,8 +25,11 @@ import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
 import { _targetDamageSection } from "./grapple.mjs";
+import { registerNoImprovisedPenalty } from "./weapon-profiles.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { clobberOfferFor, clobberOfferHtml } from "./clobber.mjs";
+
+registerNoImprovisedPenalty(actor => hasRuleFlag(actor, "meleeCore.core.everythingAWeapon"));
 
 const TIER_LABEL = { light: "лёгкий", medium: "средний", heavy: "тяжёлый" };
 

@@ -164,7 +164,51 @@ const ALLOWED = {
   "trait.warTrained": "включается по имени Черты скакуна (War-Trained), rules/mount.mjs handsNeeded — флага нет",
   "awareness.core.lightSleeper": "включается по имени Таланта (Light Sleeper) в when.lacksTrait правила conditions.asleep, rules/library/conditions.mjs — флага нет",
   "elite.talantyOderzhimyh.daryZaschita.giant": "включается по имени Дара (Giant / Дар: Гигант) через predicates.mjs::giftNamesOf в rules/character.mjs, только в Проявлении — флага нет",
-  "occultist.core.instructor": "включается по имени Таланта (Instructor) через модульный массив имён в occultist-talents.mjs::hasInstructor — анализатор такую форму не распознаёт"
+  // Чудеса Веры (сверка core, пачка 10, 04.12.2026): в Основной книге системы Чудес нет
+  // (стр. 439 — только «Император Хранит»), контент — книга Сестёр Битвы, в паках его нет.
+  // Пока Мастер выдаёт флаг Конструктором вручную; уйдёт отсюда с контентом Чудес.
+  "faith.miracles": "ждёт контент Чудес Веры (книга Сестёр Битвы); пока выдаётся Конструктором вручную",
+  "occultist.core.instructor": "включается по имени Таланта (Instructor) через модульный массив имён в occultist-talents.mjs::hasInstructor — анализатор такую форму не распознаёт",
+  // Бумажная пачка зонтиков (справка Аудита 04.12.2026): заглушкам проставлен reader — уже работает
+  // без флага-возможности, правило стола, нет контента или ждёт подсистему.
+  "immunity.tyranid.fearPsychicWarpTempDiseasePoison": "нет контента: в паках нет ни Черты, ни существ с ней (справка Аудита 04.12.2026) — reader хранит решение, читателя в коде нет",
+  "aura.synapticFearless.ignoreInstinct": "нет контента: в паках нет ни Черты, ни существ с ней (справка Аудита 04.12.2026) — reader хранит решение, читателя в коде нет",
+  "aura.psychicPenalty.shadowInWarp": "нет контента: в паках нет ни Черты, ни существ с ней (справка Аудита 04.12.2026) — reader хранит решение, читателя в коде нет",
+  "behavior.instinctive.noSynapse": "нет контента: в паках нет ни Черты, ни существ с ней (справка Аудита 04.12.2026) — reader хранит решение, читателя в коде нет",
+  "resurrection.necron.reanimationProtocols": "нет контента: в паках нет ни Черты, ни существ с ней (справка Аудита 04.12.2026) — reader хранит решение, читателя в коде нет",
+  "resurrection.necron.phaseEvacuation": "нет контента: в паках нет ни Черты, ни существ с ней (справка Аудита 04.12.2026) — reader хранит решение, читателя в коде нет",
+  "fury.necron.destroyerCult.bsInsteadOfPenalty": "нет контента: в паках нет ни Черты, ни существ с ней (справка Аудита 04.12.2026) — reader хранит решение, читателя в коде нет",
+  "psychic.interference.singleTestVsMundane": "ждёт подсистему — действие «Вмешательство» (toad-psykers), отдельная задача; включателя пока нет",
+  "psychic.interference.noPhysicalNoMeleeTest": "ждёт подсистему — действие «Вмешательство» (toad-psykers), отдельная задача; включателя пока нет",
+  "psychic.interference.plusPsychicHoodSameRound": "ждёт подсистему — действие «Вмешательство» (toad-psykers), отдельная задача; включателя пока нет",
+  "craft.core.stableBuild": "правило стола (решено за столом 29.11.2026) — механики нет по решению, reader хранит решение",
+  "awareness.core.lipReading": "правило стола (решено за столом 29.11.2026) — механики нет по решению, reader хранит решение",
+  "pilot.core.dive": "правило стола (решено за столом 29.11.2026) — механики нет по решению, reader хранит решение",
+  "pilot.core.hotshotPilot": "правило стола (решено за столом 29.11.2026) — механики нет по решению, reader хранит решение",
+  "pilot.core.rollWithIt": "правило стола (решено за столом 29.11.2026) — механики нет по решению, reader хранит решение",
+  "pilot.core.screechingSteel": "правило стола (решено за столом 29.11.2026) — механики нет по решению, reader хранит решение",
+  "mechanicum.core.infiniteOptimization": "правило стола (решено за столом 29.11.2026) — механики нет по решению, reader хранит решение",
+  "social.core.ventriloquist": "правило стола (решено за столом 29.11.2026) — механики нет по решению, reader хранит решение",
+  "leadership.core.bravado": "включается по имени Таланта через массивы имён в rules/leadership-talents.mjs (hasBravado и т.п.) — анализатор такую форму не распознаёт",
+  "leadership.core.bringItDown": "включается по имени Таланта через массивы имён в rules/leadership-talents.mjs (hasBravado и т.п.) — анализатор такую форму не распознаёт",
+  "leadership.core.camaraderie": "включается по имени Таланта через массивы имён в rules/leadership-talents.mjs (hasBravado и т.п.) — анализатор такую форму не распознаёт",
+  "leadership.core.dutyAboveAll": "включается по имени Таланта через массивы имён в rules/leadership-talents.mjs (hasBravado и т.п.) — анализатор такую форму не распознаёт",
+  "leadership.core.eloquence": "включается по имени Таланта через массивы имён в rules/leadership-talents.mjs (hasBravado и т.п.) — анализатор такую форму не распознаёт",
+  "leadership.core.fieldExecution": "включается по имени Таланта через массивы имён в rules/leadership-talents.mjs (hasBravado и т.п.) — анализатор такую форму не распознаёт",
+  "leadership.core.frontlineCommander": "включается по имени Таланта через массивы имён в rules/leadership-talents.mjs (hasBravado и т.п.) — анализатор такую форму не распознаёт",
+  "leadership.core.intoTheJawsOfHell": "включается по имени Таланта через массивы имён в rules/leadership-talents.mjs (hasBravado и т.п.) — анализатор такую форму не распознаёт",
+  "leadership.core.livingLegend": "включается по имени Таланта через массивы имён в rules/leadership-talents.mjs (hasBravado и т.п.) — анализатор такую форму не распознаёт",
+  "leadership.core.protege": "включается по имени Таланта через массивы имён в rules/leadership-talents.mjs (hasBravado и т.п.) — анализатор такую форму не распознаёт",
+  "leadership.core.radiantPresence": "включается по имени Таланта через массивы имён в rules/leadership-talents.mjs (hasBravado и т.п.) — анализатор такую форму не распознаёт",
+  "leadership.core.rally": "включается по имени Таланта через массивы имён в rules/leadership-talents.mjs (hasBravado и т.п.) — анализатор такую форму не распознаёт",
+  "leadership.core.rancor": "включается по имени Таланта через массивы имён в rules/leadership-talents.mjs (hasBravado и т.п.) — анализатор такую форму не распознаёт",
+  "sage.core.totalRecall": "работает по имени Таланта (Total Recall) в sheets/item-picker.mjs — флага нет",
+  "minion.core.minionOfChaos": "работает по имени Таланта при покупке (apps/minion-talent.mjs) — флага нет",
+  "psyker.core.alpha": "работает без включателя: лист не ограничивает бPR по W.b и Cor.b — флага нет",
+  "psyker.core.corpusConversion": "Путь Силы в окне манифестации по имени Таланта (constants/psyker.mjs) — флага нет",
+  "psyker.core.sacrifice": "Путь Силы «Жертва» по имени Таланта (rules/sacrifice.mjs, combat/sacrifice.mjs) — флага нет",
+  "elite.talantyOderzhimyh.daryZaschita.veilOfDarkness": "включается по имени Дара (Veil of Darkness) в Проявлении, sheets/attack/mods.mjs — флага нет",
+  "mutation.shieldOfPurity": "запись-зонтик снята с предмета (wdbc-m7we): механика — weaponPropertyImmunity.flame/corrosive на том же предмете"
 };
 
 describe("возможности с читателем должны быть достижимы из игры", () => {

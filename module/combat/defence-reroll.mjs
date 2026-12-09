@@ -23,6 +23,8 @@ import { DEFENCE_TEST_FLAG, DEFENCE_REROLLED_FLAG, defenceRerollsFor, defenceRer
 import { commitRerollUse } from "./angel-hunters.mjs";
 import { runCardOnce } from "./card-once.mjs";
 import { reverseD100 } from "../rules/reroll-pick.mjs";
+import { takeBackEvasionSurplus } from "./evasion-pool.mjs";
+import { addMomentum } from "./momentum.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -101,18 +103,49 @@ export async function onDefenceRerollClick(message, ruleId) {
  * на карточку (общая отметка DEFENCE_REROLLED_FLAG). Успешную защиту не
  * повторяют: второй бросок силового поля и снятие попаданий легли бы дважды.
  * Очко списывает `pay` — только когда переброс точно состоится.
+ * forced — Логис Пророчество: цель обязана перебросить и УСПЕШНЫЙ тест против жреца.
  * @param {() => Promise<any>} pay списать Очко; ложь — не хватило, повтора нет
  * @returns {Promise<boolean>} false — карточка не защиты или актор не найден (вызывающий перебросит по-старому);
  *   true — разобрано здесь (переброшено или отказано с уведомлением)
  */
-export async function rerollDefenceCard(message, label, pay = async () => true, { point = false } = {}) {
+export async function rerollDefenceCard(message, label, pay = async () => true, { point = false, forced = false } = {}) {
   const test = defenceTestOf(message);
   if (!test) return false;
   const actor = await actorOf(test);
   if (!actor) return false;
-  if (test.passed || test.rerolled) ui.notifications?.warn("⚠️ Перебросить можно только проваленную и ещё не переброшенную защиту.");
+  if ((test.passed && !forced) || test.rerolled) ui.notifications?.warn("⚠️ Перебросить можно только проваленную и ещё не переброшенную защиту.");
+  // Успех Парирования уже бросил силовое поле и открыл ответные удары — их не отменить.
+  else if (test.passed && test.kind !== "dodge") ui.notifications?.warn("⚠️ Успешное Парирование перебросить нельзя: силовое поле и ответные удары уже применены.");
   else if (!defenceRerollWindowOpen(test, game.combat)) ui.notifications?.warn(WINDOW_CLOSED);
-  else await runCardOnce(message, DEFENCE_REROLLED_FLAG,
-    async () => !!(await pay()) && performDefenceReroll(actor, test, label, null, { point }), "Эту защиту уже перебросили.");
+  else await runCardOnce(message, DEFENCE_REROLLED_FLAG, async () => {
+    if (!(await pay())) return false;
+    if (test.passed) {
+      await undoDefenceSuccess(actor, test);
+      if (message.isOwner) await message.update({ content: disableCardButtons(message.content) });
+    }
+    return performDefenceReroll(actor, test, label, null, { point });
+  }, "Эту защиту уже перебросили.");
   return true;
+}
+
+/** Все кнопки карточки — неактивны: её исход заменён перебросом. */
+export function disableCardButtons(html = "") {
+  return String(html).replace(/<button\b(?![^>]*\bdisabled\b)/g, "<button disabled");
+}
+
+/**
+ * Снять то, что дал успех Уклонения, перед принудительным перебросом (Логис
+ * Пророчество): Момент, метку Флака «уклонился», излишек Успехов в пуле.
+ * Переброс положит их заново, если снова успешен.
+ */
+export async function undoDefenceSuccess(actor, test) {
+  const u = test?.undo;
+  if (!u) return;
+  if (u.momentum) await addMomentum(actor, -1);
+  if (u.evaded) {
+    const { EVADED_FLAG } = await import("../rules/flak.mjs");
+    const list = actor.getFlag?.(NS, EVADED_FLAG);
+    if (Array.isArray(list) && list.includes(u.evaded)) await actor.setFlag(NS, EVADED_FLAG, list.filter(id => id !== u.evaded));
+  }
+  if (u.banked > 0) await takeBackEvasionSurplus(actor, test.opts?.attackerUuid, u.banked);
 }

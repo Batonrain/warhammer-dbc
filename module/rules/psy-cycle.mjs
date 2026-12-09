@@ -9,7 +9,7 @@
 //  бесплатная по Ране в Реальности, второй раз не вычитается. Модуль чистый.
 // ════════════════════════════════════════════════════════════════════════════
 
-import { WOUND_FREE_FLAG } from "./wound-in-reality.mjs";
+import { woundSustainSplit } from "./wound-in-reality.mjs";
 
 const NS = "warhammer-dbc";
 const costOf = p => Math.max(0, Number(p?.system?.sustainCost ?? 1) || 0);
@@ -21,9 +21,12 @@ export function cycleFreeLimit(actor) {
 
 /** Поддерживаемые силы, которые Цикл держит бесплатно (в пределах лимита). */
 export function cycleFreePowers(actor) {
+  // Из Цикла выпадают только силы, РЕАЛЬНО бесплатные по Ране в Реальности: помеченная,
+  // но сверх Cor.b (при Cor.b 0 — любая) платная и остаётся в Цикле (Sahara cor-b-0).
+  const woundFree = new Set(woundSustainSplit(actor).freeIds);
   const eligible = [...(actor?.items ?? [])].filter(p => p?.type === "psychicPower" && p.system?.isSustained
     && Number(p.system?.cycle) > 0 && Number(p.system?.sustainedEpr) >= Number(p.system.cycle)
-    && !p.flags?.[NS]?.[WOUND_FREE_FLAG]);
+    && !woundFree.has(p.id));
   return eligible.slice(0, cycleFreeLimit(actor));
 }
 

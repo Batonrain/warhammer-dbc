@@ -12,6 +12,7 @@
 // ══════════════════════════════════════════════════════════════════════════
 
 import { CHARACTERISTICS } from "../../constants/characteristics.mjs";
+import { infamyBoostRowHtml } from "../../combat/infamy-boost.mjs";
 import { WEAPON_CLASSES } from "../../constants/items.mjs";
 import { esc } from "../../helpers/utils.mjs";
 import { diceModeHtml } from "../../rules/test-kind-widget.mjs";
@@ -113,6 +114,7 @@ return `
       <label>Доп. мод</label>
       <input id="atk-modifier" class="av-input av-num" type="number" value="${presetModifier}"/>
     </div>
+    ${infamyBoostRowHtml(actor)}
     ${dualWieldHtml}
     <div class="av-row">
       <label>Бонус урона</label>

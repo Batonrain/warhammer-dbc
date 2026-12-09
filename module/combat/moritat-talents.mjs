@@ -11,8 +11,10 @@ import { hasItemNamed } from "../rules/req-atom.mjs";
 import { resourcePoolValue } from "../rules/resource-pools.mjs";
 import { spendResource } from "../apps/resource-pools.mjs";
 import {
-  BELT_FEED_POOL, BELT_FED_FLAG, FLY_BY_FLAG, beltFeedEligible, beltFeedTransfer, flyByRoundKey
+  BELT_FEED_POOL, BELT_FED_FLAG, FLY_BY_FLAG, beltFeedEligible, beltFeedTransfer, flyByRoundKey,
+  CHAIN_SHOT_FLAG, chainShotEligible, chainShotStart
 } from "../rules/moritat-talents.mjs";
+import { spendInfamyPoint } from "./noise-marine.mjs";
 import { chooseOne, infoCard, payActions } from "./astartes-elite-ui.mjs";
 
 const NS = "warhammer-dbc";
@@ -45,6 +47,36 @@ export async function useBeltFeed(actor) {
     n > 0 ? `Лента подала ${n} патр. без Перезарядки: магазин ${gun.system.magazineCur}/${gun.system.magazineMax}. В ранце осталось ${pool - n}.`
       : pool > 0 ? "Магазин и так полон." : "Ранец пуст — набейте его кнопкой пула «Припасы ранца»."
   ]);
+  return undefined;
+}
+
+/**
+ * Chain Shot / Цепной Выстрел (Черта Моритата, 595-r5): Очко Бесчестия — до BS.b
+ * бесплатных Одиночных Выстрелов из каждого экипированного пистолета (или оружия
+ * на ленте), до двух сразу. Выстрелы — окно атаки вид "chainShot" (combat/free-shot.mjs).
+ */
+export async function useChainShot(actor) {
+  if (!hasItemNamed(actor, "Chain Shot", ["trait"])) return ui.notifications.warn("⚠️ У актора нет Черты Цепной Выстрел.") && "нет Черты";
+  let guns = actor.items.filter(i => chainShotEligible(i));
+  if (!guns.length) return ui.notifications.warn("⚠️ Нет экипированного пистолета (или оружия на ленте ранца).") && "нет оружия";
+  if (guns.length > 2) {
+    const a = await chooseOne("Цепной Выстрел", guns.map(g => ({ id: g.id, label: g.name })), { prompt: "Первый пистолет" });
+    if (!a) return "отмена";
+    const rest = guns.filter(g => g.id !== a.id);
+    const b = await chooseOne("Цепной Выстрел", [{ id: "", label: "— только один —" }, ...rest.map(g => ({ id: g.id, label: g.name }))], { prompt: "Второй пистолет" });
+    guns = [actor.items.get(a.id), ...(b?.id ? [actor.items.get(b.id)] : [])];
+  }
+  if (!(await spendInfamyPoint(actor, "Цепной Выстрел"))) return "нет Очка";
+  const bs = Number(actor.system?.characteristics?.bs?.bonus) || 0;
+  const combat = game.combat?.started ? game.combat : null;
+  await actor.setFlag(NS, CHAIN_SHOT_FLAG, chainShotStart(actor.getFlag(NS, CHAIN_SHOT_FLAG),
+    { weaponIds: guns.map(g => g.id), bsBonus: bs, combatId: combat?.id ?? "", round: combat?.round ?? 0 }));
+  const btns = guns.map(g => `<button class="wh-free-shot-btn" type="button" data-kind="chainShot" data-actor-uuid="${actor.uuid}" data-item-id="${g.id}">⛓ Цепной Выстрел: ${esc(g.name)}</button>`);
+  await infoCard(actor, "⛓", "Цепной Выстрел", [
+    `Очко Бесчестия потрачено. До ${bs} Одиночных Выстрелов из каждого оружия (без ОД), цели — в секторе 45°.`,
+    "Надёжность этого оружия −1 на Ход. Промах или клин обрывает цепочку этого оружия (успешное Избегание цели — не промах).",
+    "После — оружие остывает: обычной атакой им нельзя до конца следующего Раунда."
+  ], { sections: [btns.join("")] });
   return undefined;
 }
 

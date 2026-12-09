@@ -235,9 +235,9 @@ describe("Знания Веков: стыковка", () => {
   });
 
   it("карточка переброса несёт флаг skillTest исходной — «+10» на ней тоже узнаёт Навык", () => {
-    const at = hooks.indexOf("title: `Переброс за ${ft.one}`");
+    const at = hooks.indexOf("`Переброс за ${ft.one}`,\n        lines:");
     expect(at).toBeGreaterThan(0);
-    expect(hooks.slice(at, at + 900)).toMatch(/flags:[^\n]*skillTest/);
+    expect(hooks.slice(at, at + 1100)).toMatch(/flags: \{ "warhammer-dbc": \{[\s\S]{0,120}skillTest/);
   });
 
   it("обработчик кнопки повешен на карточки чата", () => {

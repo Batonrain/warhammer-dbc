@@ -63,3 +63,49 @@ describe("pxPerMeter (wdbc-8zi, п.4)", () => {
     expect(pxPerMeter()).toBe(100);
   });
 });
+
+// Возврат QA (01.12): в хуке updateToken v14 документ ещё на старом месте —
+// шаблон Техночуда/Вязь должны мерить по _source (tokenPositionNow).
+describe("tokensInRegion: позиция после перемещения, а не посреди анимации", () => {
+  it("поля документа ещё на старом месте — считается итоговая позиция из _source", async () => {
+    const { tokensInRegion } = await import("../../module/combat/templates.mjs");
+    const doc = { x: 0, y: 0, width: 1, height: 1, elevation: 0, _source: { x: 0, y: 0, width: 1, height: 1 } };
+    // Апдейт пришёл (итог в _source), а поля документа ещё в начале анимации.
+    const move = (x, y) => { doc._source.x = x; doc._source.y = y; };
+    const token = { actor: {}, document: doc, get center() { return { x: doc.x + 50, y: doc.y + 50 }; } };
+    // Зона — квадрат 1000…1200 по обеим осям.
+    const region = { testPoint: p => p.x >= 1000 && p.x <= 1200 && p.y >= 1000 && p.y <= 1200 };
+    globalThis.canvas = { grid: { size: 100 }, tokens: { placeables: [token] } };
+    try {
+      expect(tokensInRegion(region)).toHaveLength(0);
+      move(1050, 1050);
+      expect(tokensInRegion(region)).toHaveLength(1);
+      expect(tokensInRegion(region, { footprint: true })).toHaveLength(1);
+      // Обратно наружу: поля документа ещё «внутри» от прошлого шага — мерим по _source.
+      doc.x = 1050; doc.y = 1050;
+      move(0, 0);
+      expect(tokensInRegion(region)).toHaveLength(0);
+    } finally { globalThis.canvas = undefined; }
+  });
+});
+
+// Мелочь ревью пачки Ж: шаблон Техночуда не раздавал эффект, пока ГМ смотрит
+// другую сцену — токены брались с канваса. tokenDocsInRegion мерит по документам
+// сцены шаблона, канвас не нужен.
+describe("tokenDocsInRegion: сцена без канваса", () => {
+  it("фишки сцены шаблона — по _source, канваса нет", async () => {
+    const { tokenDocsInRegion } = await import("../../module/combat/templates.mjs");
+    const mk = (x, y) => ({ actor: {}, x: 0, y: 0, width: 1, height: 1, elevation: 0, _source: { x, y, width: 1, height: 1 } });
+    const inside = mk(1050, 1050), outside = mk(0, 0), noActor = { ...mk(1050, 1050), actor: null };
+    const scene = { grid: { size: 100 }, tokens: { contents: [inside, outside, noActor] } };
+    const region = { parent: scene, testPoint: p => p.x >= 1000 && p.x <= 1200 && p.y >= 1000 && p.y <= 1200 };
+    globalThis.canvas = undefined;
+    expect(tokenDocsInRegion(region)).toEqual([inside]);
+  });
+  it("sweepTechZones не отказывается от сцены, которую ГМ не смотрит", async () => {
+    const fs = await import("node:fs");
+    const src = fs.readFileSync("module/regions/tech-zone.mjs", "utf8");
+    expect(src).not.toMatch(/scene !== globalThis\.canvas\?\.scene/);
+    expect(src).toMatch(/tokenDocsInRegion\(region\)/);
+  });
+});

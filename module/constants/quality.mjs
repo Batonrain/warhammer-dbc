@@ -309,3 +309,50 @@ function drukhariQualityEffects(cat, q, info) {
   }
   return { cat, info, auto, reminders, drukhari: true };
 }
+
+// ── Качество брони на листе (макет UI «качество брони», вариант Б, 03.12) ───
+// Подпись, класс цвета и короткая строка «что даёт» — для строки брони во
+// вкладке Снаряжение и для сводки надетого во вкладке Бой. Текст строится из
+// тех же чисел, что qualityEffects (auto), — второй таблицы эффектов нет.
+
+/** Короткая строка эффекта качества брони для вкладки Бой ("" у Обычной). */
+export function armorQualityEffectText(item) {
+  const { auto } = qualityEffects(item);
+  const sign = n => (n > 0 ? `+${n}` : `−${Math.abs(n)}`);
+  const parts = [];
+  const q = normQuality(item?.system?.quality);
+  if (!isDrukhariItem(item) && (q === "good" || q === "best")) parts.push("врагу −10 на Избирательную атаку по сочленениям и визору");
+  if (auto.agiTestMod) parts.push(`${sign(auto.agiTestMod)} на все тесты Ловкости`);
+  if (auto.addsJoints) parts.push("у брони появляются Сочленения");
+  if (auto.apAll) parts.push(`Броня ${sign(auto.apAll)} на все части тела${auto.apJoints ? `, ${sign(auto.apJoints)} в сочленениях` : ""}`);
+  if (auto.maxAgiMod) parts.push(`потолок Ловкости ${sign(auto.maxAgiMod)}`);
+  return parts.join("; ");
+}
+
+/**
+ * Вид качества одной брони: qualityLabel («Низкое»/«Хорошее»/«Высшее»/
+ * «Ремесленное»; у Обычной ""), qualityClass (q-poor/q-good/q-best/q-artisan),
+ * qualityHint — полный текст эффекта (подсказка), effectText — короткая строка.
+ */
+export function armorQualityView(item) {
+  const q = normQuality(item?.system?.quality);
+  if (q === "common") return { qualityLabel: "", qualityClass: "", qualityHint: "", effectText: "" };
+  const { reminders } = qualityEffects(item);
+  return {
+    qualityLabel: ITEM_QUALITY[q].label,
+    qualityClass: `q-${q}`,
+    qualityHint: reminders.join(" ").replace(/^[^:]+:\s*/, ""),
+    effectText: armorQualityEffectText(item)
+  };
+}
+
+/** Надетая броня не Обычного качества: [{name, qualityLabel, qualityClass, effectText}]. */
+export function wornArmorQuality(items) {
+  const out = [];
+  for (const it of items ?? []) {
+    if (it?.type !== "armor" || !it.system?.equipped) continue;
+    const v = armorQualityView(it);
+    if (v.qualityLabel) out.push({ name: it.name, qualityLabel: v.qualityLabel, qualityClass: v.qualityClass, effectText: v.effectText });
+  }
+  return out;
+}

@@ -53,6 +53,31 @@ export function ruleFlagLabels(actor, flag, ctx = {}) {
 }
 
 /**
+ * Имена предметов, чьи записи дали возможность (rules/item-rules.mjs: id правила —
+ * «item.<имя предмета>.<id записи>»). Нужны там, где решает источник, а не
+ * подпись записи: «иммунитет к ядам только от Daemonic» (возврат QA 30.11 —
+ * ruleFlagLabels отдаёт подпись «Иммунитет к ядам: …», имя Черты в ней нет).
+ * Правила не от предмета (раса, наследие и т.п.) дают свою подпись/ id.
+ */
+export function ruleFlagSources(actor, flag, ctx = {}) {
+  const name = nameOf(flag);
+  if (!name) return [];
+  return collectRules(actor, ctx)
+    .filter(rule => (rule?.effects ?? []).some(
+      e => e?.kind === "grantFlag" && nameOf(e.target) === name))
+    .map(rule => {
+      const id = String(rule.id ?? "");
+      if (id.startsWith("item.")) {
+        const rest = id.slice(5);
+        const dot = rest.lastIndexOf(".");
+        return dot > 0 ? rest.slice(0, dot) : rest;
+      }
+      return rule.label || id;
+    })
+    .filter(Boolean);
+}
+
+/**
  * Цена в пуле (wdbc-1dc8, module/combat/capability-cost.mjs) у первой
  * найденной записи, давшей эту возможность — null, если возможность
  * бесплатна. Несколько источников одного имени с разной ценой — редкий

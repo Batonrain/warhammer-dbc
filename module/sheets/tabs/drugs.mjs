@@ -3,7 +3,7 @@
 //  Препараты: тест зависимости. Функции принимают актора, а не лист.
 // ════════════════════════════════════════════════════════════════════════════
 
-import { CHARACTERISTICS } from "../../constants/characteristics.mjs";
+import { CHARACTERISTICS, charBookAbbr } from "../../constants/characteristics.mjs";
 import { rollIcon } from "../../constants/roll-icons.mjs";
 import { _degWord, resolveCharFormula, esc } from "../../helpers/utils.mjs";
 import { conditionAdjustFields, conditionApplyFields, conditionRemoveFields,
@@ -23,6 +23,7 @@ import { noteWoundsRestored, woundsRestored } from "../../combat/heal-target.mjs
 import { postTestCard, rollStatLine } from "../../helpers/test-card.mjs";
 import { hasRuleFlag, ruleFlagLabels } from "../../rules/flags.mjs";
 import { DRUG_AFTERMATH_IMMUNE_CAPABILITY, POISON_IMMUNE_CAPABILITY } from "../../rules/naga-traits.mjs";
+import { bodyDrugImmunity } from "../../rules/body-drug-immunity.mjs";
 import { ALCHEM_MONSTER, alchemDurationFactor, mustRerollSuccess } from "../../rules/replicant.mjs";
 import { isReplicantSerum, takeSerum } from "../../combat/replicant.mjs";
 // Спасбросок цели против яда (книга «Яды», wdbc-x1nz.4): характеристика +
@@ -227,6 +228,18 @@ export async function applyDrug(owner, item, recipient = null) {
       icon: rollIcon("shield", "#4dffa6"), title: `${esc(item.name)} → ${esc(actor.name)}`,
       threshold: `<div class="roll-threshold">${esc(src)} — иммунитет к ядам.</div>`,
       rv: "—", outcome: `<span class="roll-success">Яд не действует (доза потрачена, осталось: ${qty}).</span>`
+    }, { sound: false });
+    return;
+  }
+
+  // Машина (core, стр. 108): «иммунен к … стимуляторам и лекарствам» — тот же исход, что у ядов.
+  const bodyImmune = bodyDrugImmunity(actor, sys);
+  if (bodyImmune) {
+    await item.update({ "system.quantity": qty });
+    await postTestCard(owner, {
+      icon: rollIcon("shield", "#4dffa6"), title: `${esc(item.name)} → ${esc(actor.name)}`,
+      threshold: `<div class="roll-threshold">${esc(bodyImmune)}.</div>`,
+      rv: "—", outcome: `<span class="roll-success">Препарат не действует (доза потрачена, осталось: ${qty}).</span>`
     }, { sound: false });
     return;
   }
@@ -586,7 +599,7 @@ export async function rollPoisonResistTest(actor, item) {
   // подключается ниже этим же тегом, а не второй отдельной проверкой.
   const ruleMods = collectTestMods(actor, { kind: "skill", char: charKey, poisonTest: true });
   const eff = charTotal + mod + ruleMods.total;
-  const abbr = CHARACTERISTICS[charKey]?.abbr ?? charKey.toUpperCase();
+  const abbr = charBookAbbr(charKey);
 
   let { rv, rolls, rerollNote } = await rollD100WithReroll(poisonResistReroll(actor, "poisoned"));
   // Алхимическое Чудовище (Репликант): «должен перебрасывать успешные тесты
@@ -812,9 +825,9 @@ export async function triggerAfterEffect(actor, item) {
   }
 
   if (charDamageApplied.length) {
-    const label = charDamageApplied.map(d => CHARACTERISTICS[d.key]?.abbr ?? d.key.toUpperCase()).join(" и ");
+    const label = charDamageApplied.map(d => charBookAbbr(d.key)).join(" и ");
     const extra = charDamageApplied.filter(d => d.applied !== charDamageAmount)
-      .map(d => `${CHARACTERISTICS[d.key]?.abbr ?? d.key.toUpperCase()} −${d.applied}`);
+      .map(d => `${charBookAbbr(d.key)} −${d.applied}`);
     const died = charDamageApplied.some(d => d.died);
     chatContent += `<div class="roll-threshold">${rollIcon("burst","#ffb84d")}Урон в характеристику <b>${label}</b>: ${charDamageDiceStr ? `${charDamageDiceStr} = ` : ""}<b style="color:#8b0000;">−${charDamageAmount}</b>${extra.length ? ` (фактически: ${extra.join(", ")})` : ""} <span style="font-size:0.85em;color:#5a4a30;">(обычный урон: восстанавливается по 1 в час)</span>${died ? ` <b style="color:#8b0000;">— T упала до 0: смерть</b>` : ""}</div>`;
   }

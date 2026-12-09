@@ -1,0 +1,40 @@
+/* ═══════════════════════════════════════════════════════
+   СОСТОЯНИЕ МОДОВ В СТРОКЕ ОРУЖИЯ (вкладка Бой; макет «износ Бласт-модуля
+   и бак Вспышки», «Верстай» Сергея 01.12). Кнопка ВКЛ/выкл — armormod-active-toggle
+   (actor-gear.css), «🔧 Починить» — обработчик Кода (.weapon-mod-wear-repair).
+═══════════════════════════════════════════════════════ */
+.warhammer-dbc .combat-mod-toggle { margin-left: 3px; }
+.warhammer-dbc .combat-mod-wear { color: #d9634f; font-size: 0.85em; font-weight: 600; white-space: nowrap; }
+.warhammer-dbc .weapon-mod-wear-repair { width: auto; padding: 0 6px; line-height: 1.5; font-size: 0.85em; }
+.warhammer-dbc .combat-mod-tank { display: inline-flex; align-items: center; gap: 4px; font-size: 0.85em; white-space: nowrap; }
+/* Квадратики бака без цикла в шаблоне: ширина = max ячеек, заливка = val ячеек. */
+.warhammer-dbc .combat-mod-tank .cmt-cells {
+  --cell: 9px; --gap: 2px;
+  display: inline-block; height: var(--cell);
+  width: calc(var(--cmt-max) * (var(--cell) + var(--gap)) - var(--gap));
+  background:
+    linear-gradient(90deg, #e08a2a 0 0) 0 0 / calc(var(--cmt-val) * (var(--cell) + var(--gap))) 100% no-repeat,
+    repeating-linear-gradient(90deg, #d8d2c4 0 var(--cell), transparent var(--cell) calc(var(--cell) + var(--gap)));
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 var(--cell), transparent var(--cell) calc(var(--cell) + var(--gap)));
+          mask: repeating-linear-gradient(90deg, #000 0 var(--cell), transparent var(--cell) calc(var(--cell) + var(--gap)));
+}
+.warhammer-dbc .combat-mod-tank .cmt-empty { color: #d9534f; font-weight: 600; }
+.warhammer-dbc .weapon-mod-recharge { width: auto; padding: 0 6px; line-height: 1.5; font-size: 0.85em; }
+.warhammer-dbc .weapon-mod-recharge:disabled { opacity: 0.45; cursor: default; }
+
+/* Встроенный ствол (макет «Встроить ствол» v2, «Верстай» Сергея 01.12) */
+.warhammer-dbc .weapon-mod-integrate,
+.warhammer-dbc .weapon-integrated-attack,
+.warhammer-dbc .weapon-integrated-reload { width: auto; padding: 0 6px; line-height: 1.5; font-size: 0.85em; margin-left: 2px; }
+.warhammer-dbc .weapon-integrated-attack:disabled { opacity: 0.45; cursor: default; }
+.warhammer-dbc .gear-mod-integrated,
+.warhammer-dbc .combat-integrated-gun { font-size: 0.85em; white-space: nowrap; margin-left: 3px; }
+.warhammer-dbc .combat-integrated-note { font-size: 0.75em; font-style: italic; opacity: 0.75; white-space: nowrap; }
+
+/* Износ мода без переключателя (макет «износ мода», «Верстай» Сергея 01.12) */
+.warhammer-dbc .combat-mod-worn {
+  display: inline-flex; align-items: center; gap: 4px; margin-left: 3px; padding: 0 4px;
+  border: 1px dashed rgba(217, 99, 79, 0.75); border-radius: 3px;
+  color: #d9634f; font-size: 0.85em; font-weight: 600; white-space: nowrap;
+}
+.warhammer-dbc .combat-mod-worn .weapon-mod-wear-repair { font-weight: normal; }

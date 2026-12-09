@@ -75,6 +75,14 @@ describe("Повреждение Укрытий: Pen ≥ AP укрытия сн�
     expect(actor.system.cover.ap).toBe(2);
   });
 
+  it("Звёздные Фантомы (стр. 492) — «удвоенный урон в АР укрытий»: −2 AP", async () => {
+    const actor = characterActor({ coverAp: 8 });
+    const attacker = { uuid: "Actor.sp", items: [], system: { geneSeed: { legion: "I", chapter: "starphantoms" } } };
+    globalThis.fromUuid = async uuid => uuid === "Actor.sp" ? attacker : null;
+    await applyDamageToActor(actor, damage({ penetration: 8, attackerUuid: "Actor.sp" }));
+    expect(actor.system.cover.ap).toBe(6);
+  });
+
   it("нет ручного укрытия (ap=0) — нечего портить, не падает", async () => {
     const actor = characterActor({ coverAp: 0 });
     await applyDamageToActor(actor, damage({ penetration: 20 }));

@@ -100,8 +100,12 @@ export function parseCritEffectPills(text) {
   for (const m of text.matchAll(roundPhrase("Беспомощ"))) push("helpless", m[1]);
 
   // Усталость: «N[dX] [уровень/уровня/уровней] Усталости»
-  for (const m of text.matchAll(/(\d+d\d+|\d+)\s+(?:уровень|уровня|уровней)?\s*Усталост[а-яёА-ЯЁ]*/giu))
+  // «На 3+ Провала она также получает 1 Усталости» (chemical/leg/2) — условная,
+  // её даёт кнопка теста T+0 (combat/crit-penalties.mjs, core-14 п.6).
+  for (const m of text.matchAll(/(\d+d\d+|\d+)\s+(?:уровень|уровня|уровней)?\s*Усталост[а-яёА-ЯЁ]*/giu)) {
+    if (/На\s+3\+\s+Провала[^.]*Усталост/iu.test(text)) continue;
     push("fatigued", m[1]);
+  }
 
   // Кровотечение — таблица никогда не даёт числа, только сам факт.
   // Условное «тест T+0, или Кровотечение» (3 строки) — у него своя кнопка с тестом
@@ -400,7 +404,7 @@ export async function applyCritEffectPill(actor, { key, formula, permanent, sour
 
   const tracked = key === "fatigued" || (def.hasLevel && def.levelField);
   if (key === "fatigued") {
-    await addFatigue(actor, amount || 1);
+    await addFatigue(actor, amount || 1, { external: true });
   } else if (def.hasLevel && def.levelField && amount != null && !permanent) {
     // Потеря части тела сюда не доходит — applyLimbLossPill выше (по сторонам).
     await actor.update(conditionAdjustFields(actor, key, amount));

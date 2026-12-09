@@ -124,11 +124,12 @@ export function trophyInfamyTestEligible(test) {
   return TROPHY_INFAMY_SKILLS.has(String(test.skill || "")) || TROPHY_INFAMY_GROUPS.has(String(test.group || ""));
 }
 
-/** Тест карточки чата для трат «как Бесчестие»: { skill, group, attack } или null. */
+/** Тест карточки чата для трат «как Бесчестие»: { skill, group, attack, char } или null. */
 export function infamyTestContext(message) {
   const f = message?.flags?.["warhammer-dbc"] ?? {};
-  if (f.skillTest) return { skill: String(f.skillTest.skill || ""), group: String(f.skillTest.group || ""), attack: false };
-  if (f.attack) return { skill: "", group: "", attack: true };
+  if (f.skillTest) return { skill: String(f.skillTest.skill || ""), group: String(f.skillTest.group || ""), attack: false,
+    char: String(f.skillTest.char || "").toLowerCase() };
+  if (f.attack) return { skill: "", group: "", attack: true, char: String(f.attack.charKey || "").toLowerCase() };
   return null;
 }
 

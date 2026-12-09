@@ -16,7 +16,10 @@
     "active": false,
     "description": "",
     "notes": "",
-    "bookSource": "DoomBC — Основная книга, VIII. ПРОЧЕЕ («Болезни» стр. 470)"
+    "bookSource": "DoomBC — Основная книга, VIII. ПРОЧЕЕ («Болезни» стр. 470)",
+    "fatigueLock": 1,
+    "cureMode": "days",
+    "cureDays": "7"
   },
   "_id": "hX6eJXn2qDH1yabI",
   "effects": [],

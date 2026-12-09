@@ -36,6 +36,7 @@ import { itemHasName } from "../rules/predicates.mjs";
 const isManifestedPossessed = actor => !!actor?.system?.possessed && !!actor?.system?.possession?.manifested;
 import { hasTalentCapability } from "../rules/ability-by-key.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
+import { psychicPowersActingOn } from "../rules/warp-effect-guard.mjs";
 import {
   INFERNAL_FAMILIARITY_CAP, dreadReductionTotal, isDaemonicDread, reduceDaemonicDread
 } from "../rules/defiance-talents.mjs";
@@ -44,8 +45,16 @@ const FLAG = "warhammer-dbc";
 
 // Отношение и дистанции токенов — чистый модуль rules/token-distance.mjs (нужен и
 // правилам целей психосил, core-6 6b); здесь — реэкспорт для прежних потребителей.
+import { tokenPositionNow } from "../helpers/token-after-update.mjs";
+import { auraWardSweep, auraWardBlocks, auraWardTurnStart, AURA_CASTER_FLAG } from "./aura-ward.mjs";
 import { tokenRelationship, tokenDocDistance, tokenDocEdgeDistance } from "../rules/token-distance.mjs";
 export { tokenRelationship, tokenDocDistance, tokenDocEdgeDistance };
+
+/** Бросок щита против психоауры (combat/damage.mjs грузится лениво: тяжёлый модуль). */
+async function rollWardShield(actor, shield, label) {
+  const { rollShieldVsPsyAura } = await import("../combat/damage.mjs");
+  return rollShieldVsPsyAura(actor, shield, label);
+}
 
 /* ---------------------------------------- Чистая логика ---------------------------------------- */
 
@@ -76,7 +85,9 @@ export function auraDescriptorsOf(actor) {
       // Nightmares иммунны») — проверяется на ЦЕЛИ, не на источнике.
       immuneTraitNames: (Array.isArray(aura.immuneTraitNames) ? aura.immuneTraitNames : []).filter(Boolean),
       // Только Одержимые в Проявлении (Дар «Локус Симбиоза», apps/twin-spirit.mjs) — и источник, и цели.
-      requireManifested: !!aura.requireManifested
+      requireManifested: !!aura.requireManifested,
+      // Качество источника — выданная метка наследует его (rules/item-gates.mjs::entryQualityOk).
+      quality: item.system?.quality || "common"
     });
   }
   return out;
@@ -91,6 +102,7 @@ export function auraDescriptorsOf(actor) {
 export function auraAffects(descriptor, { isSelf, relationship, distance, immune = false, targetActor = null }) {
   if (immune) return false;
   if (descriptor.requireManifested && !isManifestedPossessed(targetActor)) return false;
+  if (descriptor.accepts && !descriptor.accepts(targetActor)) return false;
   if (isSelf) return !!descriptor.includesSelf;
   if (distance > descriptor.radius) return false;
   if (descriptor.affects === "all") return true; // независимо от отношения, включая нейтральных
@@ -119,7 +131,10 @@ export function targetIsAuraImmune(targetActor, immuneTraitNames) {
 export function dreadReductionFor(targetActor) {
   // Вязи-щиты (Отвращения/Безмятежности/Неизбежности) — ключом Возможности установленной вязи.
   const familiarity = hasTalentCapability(targetActor, INFERNAL_FAMILIARITY_CAP);
-  return dreadReductionTotal(key => key === INFERNAL_FAMILIARITY_CAP ? familiarity : hasRuleFlag(targetActor, key));
+  // Эфирный Кокон: −2 за каждую действующую психосилу.
+  const cocoon = [...(targetActor?.items ?? [])].some(i => i?.type === "talent" && itemHasName(i, "Aether Cocoon"))
+    ? 2 * psychicPowersActingOn(targetActor) : 0;
+  return dreadReductionTotal(key => key === INFERNAL_FAMILIARITY_CAP ? familiarity : hasRuleFlag(targetActor, key)) + cocoon;
 }
 
 /* ---------------------------------------- Foundry-обвязка ---------------------------------------- */
@@ -132,6 +147,21 @@ export function dreadReductionFor(targetActor) {
  * primaryUpdater-разделения между клиентами.
  * @param {Scene} scene
  */
+/** Токен для замера: позиция из хука, пока документ посреди анимации (возврат QA 01.12). */
+function placedNow(doc) {
+  const p = tokenPositionNow(doc);
+  return p.pending ? { x: p.x, y: p.y, width: p.width, height: p.height, elevation: doc.elevation } : doc;
+}
+
+/** Ауры и зоны психосил (combat/psy-fields.mjs) — модуль боя грузится, только когда на сцене есть что считать. */
+async function psyFieldsOf(scene, visible) {
+  const on = visible.some(t => [...(t.actor.items ?? [])].some(i => i.flags?.[FLAG]?.psyAura?.field))
+    || [...(scene.regions ?? [])].some(r => r.flags?.[FLAG]?.psyField);
+  if (!on) return { auras: () => [], zones: [] };
+  const { psyAuraDescriptors, psyZoneDescriptors } = await import("../combat/psy-fields.mjs");
+  return { auras: psyAuraDescriptors, zones: await psyZoneDescriptors(scene) };
+}
+
 export async function sweepAurasOnScene(scene) {
   if (!game.user.isGM || !scene) return;
   // Зачистка идёт по ВСЕМ токенам сцены с актором (включая скрытых — иначе
@@ -145,12 +175,13 @@ export async function sweepAurasOnScene(scene) {
   const desired = new Map();
   for (const t of allTokens) desired.set(t.actor.uuid, new Set());
 
+  const psy = await psyFieldsOf(scene, visible);
   for (const source of visible) {
-    const descriptors = auraDescriptorsOf(source.actor);
+    const descriptors = [...auraDescriptorsOf(source.actor), ...psy.auras(source.actor)];
     if (!descriptors.length) continue;
     for (const target of visible) {
       const isSelf = target === source;
-      const distance = isSelf ? 0 : tokenDocEdgeDistance(source, target, scene.grid);
+      const distance = isSelf ? 0 : tokenDocEdgeDistance(placedNow(source), placedNow(target), scene.grid);
       const relationship = tokenRelationship(source.disposition, target.disposition);
       for (const d of descriptors) {
         const immune = !isSelf && d.immuneTraitNames.length > 0
@@ -163,7 +194,11 @@ export async function sweepAurasOnScene(scene) {
   }
 
   const bySourceUuid = new Map();
-  for (const t of visible) for (const d of auraDescriptorsOf(t.actor)) bySourceUuid.set(d.sourceItemUuid, d);
+  for (const t of visible) for (const d of [...auraDescriptorsOf(t.actor), ...psy.auras(t.actor)]) bySourceUuid.set(d.sourceItemUuid, d);
+  for (const { descriptor, tokens } of psy.zones) {
+    bySourceUuid.set(descriptor.sourceItemUuid, descriptor);
+    for (const t of tokens) desired.get(t.actor?.uuid)?.add(descriptor.sourceItemUuid);
+  }
 
   const seenActors = new Set();
   for (const t of allTokens) {
@@ -189,6 +224,9 @@ export async function sweepAurasOnScene(scene) {
       // Знакомство взяли или потеряли после выдачи), — устарел: убираем, и ниже
       // он выдаётся заново уже с нынешним значением.
       if (isDaemonicDread(item) && (Number(item.getFlag(FLAG, "auraReduce")) || 0) !== dreadCut()) staleSources.add(src);
+      // Источнику сменили Качество — метка с прежним Качеством выдаётся заново.
+      const srcQ = bySourceUuid.get(src)?.quality;
+      if (srcQ && (item.getFlag(FLAG, "auraQuality") ?? srcQ) !== srcQ) staleSources.add(src);
       if (!have.has(src)) have.set(src, []);
       have.get(src).push(item.id);
     }
@@ -199,9 +237,15 @@ export async function sweepAurasOnScene(scene) {
     for (const [src, ids] of have) if (!want.has(src)) toDelete.push(...ids);
     if (toDelete.length) await actor.deleteEmbeddedDocuments("Item", toDelete);
 
+    // Корона Красной Бронзы (regions/aura-ward.mjs): вход в психоауру — бросок щита;
+    // погашенное не выдаётся до начала Хода псайкера.
+    const fresh = [...want].filter(src => !have.has(src)).map(src => bySourceUuid.get(src)).filter(Boolean);
+    const warded = (fresh.some(d => d.psychic) || auraWardBlocks(actor).length)
+      ? await auraWardSweep(actor, fresh, want, rollWardShield) : new Set();
+
     const toCreate = [];
     for (const src of want) {
-      if (have.has(src)) continue;
+      if (have.has(src) || warded.has(src)) continue;
       const descriptor = bySourceUuid.get(src);
       for (const g of descriptor?.grant ?? []) {
         const source = await fromUuid(g.uuid).catch(() => null);
@@ -221,8 +265,17 @@ export async function sweepAurasOnScene(scene) {
           data.system.hasRating = true;
           data.system.rating = g.rating;
         }
-        data.flags = foundry.utils.mergeObject(data.flags || {}, { [FLAG]: { auraSource: src, auraScene: scene.id } });
+        data.flags = foundry.utils.mergeObject(data.flags || {}, { [FLAG]: { auraSource: src, auraScene: scene.id,
+          auraQuality: descriptor.quality ?? "common" } });
         if (isDaemonicDread(data)) data.flags[FLAG].auraReduce = dreadCut();
+        toCreate.push(data);
+      }
+    }
+    for (const src of want) {
+      const d = (have.has(src) || warded.has(src)) ? null : bySourceUuid.get(src);
+      for (const data of d?.grantData?.(actor) ?? []) {
+        data.flags = foundry.utils.mergeObject(data.flags || {}, { [FLAG]: { auraSource: src, auraScene: scene.id, auraQuality: d.quality ?? "common",
+          ...(d.psychic && d.casterUuid ? { [AURA_CASTER_FLAG]: d.casterUuid } : {}) } });
         toCreate.push(data);
       }
     }
@@ -251,6 +304,14 @@ function enqueueSweep(scene) {
   _sweepChain = _sweepChain
     .then(() => sweepAurasOnScene(scene))
     .catch(e => console.error("warhammer-dbc | ауры:", e));
+  return _sweepChain;
+}
+
+/** Начало Хода псайкера (Корона): снять погашенное им и прогнать ауры — в той же очереди. */
+export function enqueueAuraWardTurnStart(scene, casterUuid) {
+  _sweepChain = _sweepChain
+    .then(async () => { if (await auraWardTurnStart(scene, casterUuid)) await sweepAurasOnScene(scene); })
+    .catch(e => console.error("warhammer-dbc | ауры (Корона):", e));
   return _sweepChain;
 }
 

@@ -28,6 +28,7 @@ import { defenceRerollsFor, defenceRerollSectionHtml, defenceTestFlagsFor, jinkA
 import { spendReaction, apCostForActionType, canSpendActionPoints, spendActionPoints }
   from "./action-economy.mjs";
 import { addEvasionSurplus } from "./evasion-pool.mjs";
+import { venerableAfterEvasion } from "./venerable.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
 import { applyStructureLoss } from "./vehicle.mjs";
 import { ARMOUR_SIDES, VEHICLE_STATUS_EFFECTS } from "../constants/vehicle.mjs";
@@ -158,12 +159,14 @@ export async function performWalkerParry(vehicle, { extraMod = 0, attackerUuid =
 
   const rr = await walkerRerollBits(vehicle, crew.actor, "walkerParry",
     { extraMod, attackerUuid, hitsCount, attackId }, { passed, reroll });
+  // Почтенный: попадания прошли — сторона, корпус и переброс урона (combat/venerable.mjs).
+  const venerableLine = await venerableAfterEvasion(vehicle, crew.actor, { attackId, remaining });
   await postTestCard(vehicle, {
     icon: rollIcon("sword"), title: `Парирование (Шагоход) — ${esc(vehicle.name)}`,
     actorUuid: vehicle.uuid,
     // Без esc: rollStatLine экранирует label и parts сам (helpers/test-card.mjs).
     threshold: rollStatLine({ label: `WS ${crew.actor.name}`, base: wsTotal, parts, threshold, rv }),
-    lines: [`<div style="font-size:0.82em;color:#5a4a30;margin-bottom:2px;">Орудие: ${esc(weapon.name)} (Баланс ${sgn(balance)}) · Реакцию тратит пилот</div>`],
+    lines: [`<div style="font-size:0.82em;color:#5a4a30;margin-bottom:2px;">Орудие: ${esc(weapon.name)} (Баланс ${sgn(balance)}) · Реакцию тратит пилот</div>`, venerableLine],
     outcome: defenceOutcome("Парирование", passed, deg, totalHits, negated, remaining, "Атака отражена."),
     sections: [leftoverNote(banked, leftover), rr.section]
   }, { rolls: [roll], flags: rr.flags });
@@ -222,6 +225,7 @@ export async function performWalkerDodge(vehicle, { extraMod = 0, attackerUuid =
   // ложится; сравнение обоих Пределов остаётся читаемой строкой ниже плашки.
   const rr = await walkerRerollBits(vehicle, crew.actor, "walkerDodge",
     { extraMod, attackerUuid, hitsCount, attackId }, { passed, reroll });
+  const venerableLine = await venerableAfterEvasion(vehicle, crew.actor, { attackId, remaining });
   await postTestCard(vehicle, {
     icon: rollIcon("run"), title: `Уклонение (Шагоход) — ${esc(vehicle.name)}`,
     actorUuid: vehicle.uuid,
@@ -229,7 +233,8 @@ export async function performWalkerDodge(vehicle, { extraMod = 0, attackerUuid =
     lines: [
       `<div style="font-size:0.82em;color:#5a4a30;margin-bottom:2px;">Комбинированный тест (наименьший Предел): Уклонение ${esc(crew.actor.name)} <b>${dodgePart}</b>${
         profile.modParts.length ? ` (${profile.modParts.map(esc).join(", ")}, Размер ${sgn(walkerDefenceMod(jink ? 0 : size))})` : ` (Размер ${sgn(walkerDefenceMod(jink ? 0 : size))})`
-      } · Operate машины <b>${operatePart}</b> (${operate} −10). Ниже оказался ${lower} — по нему и бросок. Реакцию тратит пилот.</div>`
+      } · Operate машины <b>${operatePart}</b> (${operate} −10). Ниже оказался ${lower} — по нему и бросок. Реакцию тратит пилот.</div>`,
+      venerableLine
     ],
     outcome: defenceOutcome("Уклонение", passed, deg, totalHits, negated, remaining, "Атака промахивается."),
     sections: [leftoverNote(banked, leftover), rr.section]

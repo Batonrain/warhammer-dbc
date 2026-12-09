@@ -341,3 +341,13 @@ describe("штраф без дозы как правило броска", () => 
     expect(resolveTest({ actor: a, kind: "char", char: "ag" }).autoMods).toEqual([]);
   });
 });
+
+// Sahara per-p: в карточках препаратов — книжные сокращения («урон в P», а не «Per»).
+import { charBookAbbr } from "../../module/constants/characteristics.mjs";
+describe("Книжные сокращения Характеристик", () => {
+  it("per → P, ag → A, wp → W", () => {
+    expect(charBookAbbr("per")).toBe("P");
+    expect(charBookAbbr("ag")).toBe("A");
+    expect(charBookAbbr("wp")).toBe("W");
+  });
+});

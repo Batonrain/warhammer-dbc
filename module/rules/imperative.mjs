@@ -32,6 +32,17 @@
 
 const FLAG = "warhammer-dbc";
 
+/** Сколько раз Императив продлён Катафатическим Гимном (combat/kataphatic-hymn.mjs). */
+export const IMPERATIVE_EXT_FLAG = "imperativeExtensions";
+
+/**
+ * Цена продления Катафатическим Гимном (core стр. 384): «цена [Императива] +2;
+ * уже продлённый — ещё +2 за каждое продление».
+ */
+export function kataphaticCost(imperativeCost, extensions = 0) {
+  return Math.max(0, Number(imperativeCost) || 0) + 2 + 2 * Math.max(0, Number(extensions) || 0);
+}
+
 /** Активный носитель Императива на акторе, или null (ровно один на цель). */
 export function activeImperative(actor) {
   return [...(actor?.items ?? [])].find(i => i.getFlag?.(FLAG, "imperativeCarrier") === true) ?? null;
@@ -47,12 +58,12 @@ export function activeImperativeBonuses(actor) {
  * источник — правило замещения), создаёт новый носитель. `bonuses` — сырой
  * объект для читателей, движок сам его не интерпретирует.
  */
-export async function applyImperative(targetActor, { sourceItem, casterActor, label, bonuses, changes = [] } = {}) {
+export async function applyImperative(targetActor, { sourceItem, casterActor, label, bonuses, changes = [], combat = game.combat } = {}) {
   if (!targetActor) return null;
   const prior = activeImperative(targetActor);
   if (prior) await targetActor.deleteEmbeddedDocuments("Item", [prior.id]);
 
-  const expireRound = game.combat ? game.combat.round + 1 : null;
+  const expireRound = combat ? combat.round + 1 : null;
   const [created] = await targetActor.createEmbeddedDocuments("Item", [{
     name: `Императив: ${label}`,
     type: "trait",

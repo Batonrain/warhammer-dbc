@@ -175,13 +175,13 @@ export async function useAvatarOfMetal(actor) {
       system: { changes: avatarChanges(servant, archI) },
       flags: { [NS]: { [AVATAR_EFFECT_FLAG]: actor.uuid } }
     }]);
-  } else note = `${esc(servant.name)} не ваш: WS и BS = ${archI} пусть выставит ГМ.`;
+  } else note = `${esc(servant.name)} не ваш: WS и BS = ${archI} пишет клиент Мастера.`;
   await mech1Card(actor, {
     icon: "🤖", title: "Аватар Металла",
     lines: [
       `Под прямым контролем: <b>${esc(servant.name)}</b>. Свободное действие, Когниция −<b>${cost}</b>${hasArchDominus(actor) ? " (Архи-Доминус −1)" : ""}.`,
       `WS и BS слуги = I Архимагоса (<b>${archI}</b>). Процесс: ${cost} ⚙ в Ход — списывает кнопка «↻» вкладки ТЕХ.`,
-      "Аватар действует в Инициативу Архимагоса и получает 1 Очко Бесчестия, восстанавливающееся в начале каждого Хода — за столом.",
+      "Контроль, права на лист слуги, Инициатива сразу после Архимагоса и Очко Бесчестия в начале каждого Хода — сами (Мастер в игре).",
       note
     ].filter(Boolean)
   });

@@ -12,10 +12,11 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { perfectSorcererFocusDisciplines } from "./perfect-sorcerer.mjs";
+import { vampireFocusDisciplines } from "./vampire-thirst.mjs";
 
 /** Фокусы, дарованные актору способностями (в обход обычного выбора игрока). */
 export function grantedFocusDisciplines(actor) {
-  return perfectSorcererFocusDisciplines(actor);
+  return [...perfectSorcererFocusDisciplines(actor), ...vampireFocusDisciplines(actor)];
 }
 
 /** Игроком выбранные Фокусы — сырое поле актора, без дарованных способностями. */
@@ -107,7 +108,11 @@ export function psyFocusCandidates(actor) {
  */
 export function focusQualityEffect(actor, power, path = null) {
   const item = activeFocusItem(actor);
-  const quality = item?.system?.quality ?? "";
+  // Свинцовая Клеть (core стр. 243): «психофокусом Good.Q с резонансом родной дисциплины» при любом
+  // своём Качестве; её Good/Best — «игнорирует штрафы от Крит. Провала на психофокус».
+  const leadCage = !!item?.flags?.["warhammer-dbc"]?.leadCage;
+  const ownQuality = item?.system?.quality ?? "";
+  const quality = leadCage ? (ownQuality === "good" || ownQuality === "best" ? "best" : "good") : ownQuality;
   const aboveCommon = quality === "good" || quality === "best";
   const resonance = actor?.system?.psyker?.focusResonance || "";
   const discipline = power?.system?.discipline || "";

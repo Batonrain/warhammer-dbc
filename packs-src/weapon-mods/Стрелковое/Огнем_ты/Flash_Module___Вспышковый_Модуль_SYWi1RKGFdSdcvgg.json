@@ -5,7 +5,7 @@
   "folder": "2MtEBZtz7NFwM9KH",
   "system": {
     "description": "Режим воздушного взрыва: теряет Flame и Linger, +1d10 Dmg (+1d10 по Swarm). После — сменить бак (Rld 2, R0). Только для топлива E(Fl).",
-    "notes": "Не смоделировано целиком: переключаемый режим (теряет Flame/Linger, +1d10 Dmg, только для топлива E(Fl)) — не постоянная дельта.",
+    "notes": "Режим — кнопка ВКЛ/выкл на вкладке Бой. Включён: без Flame и Linger, +1d10 Dmg, ещё +1d10 по Рою (Swarm). Выстрел тратит бак — режим выключается; включить снова = сменить бак (Rld 2, 4 ОД). Только с топливом E(Fl). Сами баки как предметы (2 шт. на слот разгрузки) не ведутся.",
     "category": "ranged",
     "modGroup": "flamer",
     "requirement": "Flame оружие. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -27,10 +27,33 @@
       "balanceMod": 0,
       "weightPct": 0,
       "addProps": [],
-      "removeProps": []
+      "removeProps": [
+        "flame",
+        "linger"
+      ],
+      "damageDiceMod": 1,
+      "swarmBonusDice": 1,
+      "chargePerAttack": 1,
+      "profileFilter": {
+        "damageTypes": [
+          "energy"
+        ],
+        "subtypes": [
+          "flame"
+        ],
+        "props": [],
+        "excludeLabels": []
+      }
     },
     "drukhari": false,
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 202)"
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 202)",
+    "activatable": true,
+    "active": false,
+    "charges": {
+      "value": 1,
+      "max": 1,
+      "reload": 2
+    }
   },
   "_id": "SYWi1RKGFdSdcvgg",
   "effects": [],

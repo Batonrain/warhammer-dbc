@@ -389,6 +389,24 @@ describe("initFreeAttackHooks: подписка на Foundry-хуки", () => {
     }
   });
 
+  // Возврат QA 29.11: «Свободная атака приходит не каждый раз». Два перемещения
+  // одного токена: второй preUpdateToken пришёл раньше updateToken первого —
+  // «контакт до» второго не должен пропасть вместе с записью первого.
+  it("два перемещения внахлёст: у каждого свой «контакт до» — атака предложена", async () => {
+    globalThis.game.combat = { started: true, round: 1 };
+    const enemy = token({ id: "e", x: 2, y: 0, disposition: HOSTILE, name: "Культист", actor: fakeActor({
+      type: "character", uuid: "Actor.enemy", name: "Культист", reactions: { value: 1, max: 1, defenseValue: 0, defenseMax: 0 } }) });
+    const mover = token({ id: "m", x: 0, y: 0, disposition: FRIENDLY, actor: fakeActor({ type: "character" }), name: "Герой" });
+    canvas.tokens.placeables = [mover, enemy];
+    const o1 = {}, o2 = {};
+    fire("preUpdateToken", mover.document, { x: 1, y: 0 }, o1);       // шаг внутри контакта
+    fire("preUpdateToken", mover.document, { x: 20, y: 20 }, o2);     // уход — pre пришёл раньше update первого
+    await fire("updateToken", mover.document, { x: 1, y: 0 }, o1, "u1");
+    mover.document.x = 20; mover.document.y = 20;
+    await fire("updateToken", mover.document, { x: 20, y: 20 }, o2, "u1");
+    expect(captured.chat.filter(m => m.content.includes("Свободная атака")).length).toBe(1);
+  });
+
   it("deleteToken чистит запись ДО апдейта (п.3) — отменённый драг не всплывает контактом", async () => {
     globalThis.game.combat = { started: true, round: 1 };
     const enemy = token({ id: "e2", x: 2, y: 0, disposition: HOSTILE, actor: fakeActor({ type: "character" }) });

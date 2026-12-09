@@ -15,6 +15,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { hasActionEconomy, isEncounterActive, spendActionPoints, spendReaction, canSpendReaction } from "./action-economy.mjs";
+import { critStateActive } from "../rules/crit-penalties.mjs";
 import { aimApCost } from "../rules/aiming.mjs";
 import { isTokenInSight } from "../rules/vision-target.mjs";
 import { hasAimFocus, AIM_FOCUS_PENDING_FLAG, AIM_FOCUS_EXTENDED_FLAG } from "../rules/aim-focus.mjs";
@@ -85,6 +86,11 @@ async function rollTrackingAimTest(actor) {
  */
 function declareAim(actor, level) {
   return async () => {
+    // Крит chemical/torso/3: «не может совершать Прицеливания и Концентрации» (core-14).
+    if (critStateActive(actor, "noAim")) {
+      ui.notifications?.warn("⚠️ Крит: Прицеливание сейчас недоступно.");
+      return false;
+    }
     const cogCost = psalmCognitionCost(actor, level);
     // Когниция идёт на Cognis-оружие — первой тратится бонусная ⚙ Фрейма
     // Доминус (rules/frames.mjs::spendCognisCognition), остаток — из пула.

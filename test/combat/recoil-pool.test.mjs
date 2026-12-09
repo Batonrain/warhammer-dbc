@@ -163,6 +163,20 @@ describe("Пружинящая Стойка — SPD+2 для Отскока", ()
     expect(recoilLimit(a)).toBe(6);
   });
 
+  it("SPD 0,5 (Стойка упёрлась в минимум, springDelta 0) — Отскок 2,5, а не 4,5", () => {
+    const a = actor({ halfMove: 0.5 });
+    a.system.meleeStance = "springing";
+    a.system.movement.springDelta = 0;
+    expect(recoilLimit(a)).toBe(2.5);
+  });
+
+  it("SPD 4, springDelta −2 — по-прежнему 6", () => {
+    const a = actor({ halfMove: 2 });
+    a.system.meleeStance = "springing";
+    a.system.movement.springDelta = -2;
+    expect(recoilLimit(a)).toBe(6);
+  });
+
   it("за непотраченное ОД предел растёт тоже на SPD+2", async () => {
     globalThis.game.combat = { started: true, id: "c1", combatant: { id: "cbt-1" } };
     const a = actor({ halfMove: 2 });

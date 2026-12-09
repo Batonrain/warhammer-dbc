@@ -5,7 +5,7 @@
   "folder": "AZy9yYGenftjbgbF",
   "system": {
     "description": "Дейтериево-тритиевая смесь, запускающая термоядерную реакцию при перегрузке плазмы. В режиме Maximal даёт +2 урона и свойство Blast (1) (или +1 к Blast); во всех режимах уменьшает Надёжность на 1.",
-    "notes": "Перенесена безусловная часть (−1 Надёжность во всех режимах). Не смоделировано: +2 урона и Blast(1)/+1 к Blast конкретно в режиме Maximal — режимо-зависимая директива.",
+    "notes": "−1 Надёжность во всех режимах — свойство Unreliable. В Максимальном режиме сам: +2 Dmg и Blast (1), а у оружия с Blast — +1 к его радиусу.",
     "weaponTypes": [
       "plasma"
     ],
@@ -37,7 +37,11 @@
     "default": 0,
     "0avJJRhWNcjVNZyk": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "unstableMaximal": true
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

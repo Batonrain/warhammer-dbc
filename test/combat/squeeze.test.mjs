@@ -130,6 +130,40 @@ describe("initSqueezeHooks: подписка на Foundry-хуки", () => {
     expect(captured.chat.length).toBe(0);
   });
 
+  it("медленный сервер (594-t7): «до» едет в options — карточка есть и через 9 с, и после чистки записи", async () => {
+    vi.useFakeTimers();
+    try {
+      const actor = fakeActor();
+      actor.items = [{ type: "armor", system: { equipped: true, largeBase: true } }];
+      const doc = tokenDoc({ id: "t6", actor });
+      const options = {};
+      fire("preUpdateToken", doc, { x: 200 }, options);
+      expect(options.whSqueezeFrom).toEqual({ t6: { x: 0, y: 50 } });
+      vi.advanceTimersByTime(90000);
+      fire("deleteToken", { id: "t6" }); // запасная запись стёрта — остаётся только options
+      doc.x = 200;
+      await fire("updateToken", doc, { x: 200 }, options, "u1");
+      expect(captured.chat.length).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("групповое перемещение — общие options, у каждого токена своя позиция «до»", async () => {
+    const big = fakeActor();
+    big.items = [{ type: "armor", system: { equipped: true, largeBase: true } }];
+    const a = tokenDoc({ id: "ga", actor: big, x: 0 });
+    const b = tokenDoc({ id: "gb", actor: big, x: 300 });
+    const options = {};
+    fire("preUpdateToken", a, { x: 200 }, options);
+    fire("preUpdateToken", b, { x: 400 }, options); // b двигается правее двери, проём не пересекает
+    expect(options.whSqueezeFrom).toEqual({ ga: { x: 0, y: 50 }, gb: { x: 300, y: 50 } });
+    a.x = 200; b.x = 400;
+    await fire("updateToken", a, { x: 200 }, options, "u1");
+    await fire("updateToken", b, { x: 400 }, options, "u1");
+    expect(captured.chat.length).toBe(1);
+  });
+
   it("протухшая по TTL запись не всплывает", async () => {
     vi.useFakeTimers();
     try {
@@ -139,7 +173,7 @@ describe("initSqueezeHooks: подписка на Foundry-хуки", () => {
       const other = tokenDoc({ id: "o5", actor: fakeActor() });
 
       fire("preUpdateToken", doc, { x: 0, y: 50 });
-      vi.advanceTimersByTime(6000); // > PRE_MOVE_TTL_MS (5с)
+      vi.advanceTimersByTime(61000); // > PRE_MOVE_TTL_MS (60 с) — запасной путь
       fire("preUpdateToken", other, { x: 300, y: 50 });
 
       doc.x = 200;

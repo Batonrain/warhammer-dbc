@@ -10,9 +10,10 @@ import { hasItemNamed } from "./req-atom.mjs";
 /** Проявлен ли демон (вкладка Одержимого, system.possession.manifested). */
 export const isManifested = actor => !!actor?.system?.possession?.manifested;
 
-/** Сколькими персонажами актор идёт в численное превосходство: 2 — Общая Бойня в Проявлении. */
+/** Сколькими персонажами актор идёт в численное превосходство: 2 — Общая Бойня в Проявлении, Юстаэринец (Чемпион-Терминатор). */
 export function outnumberWeight(actor) {
   if (!actor) return 1;
+  if (hasItemNamed(actor, "Justaerin", ["talent"])) return 2;
   return isManifested(actor) && hasItemNamed(actor, "Shared Slaughter", ["talent"]) ? 2 : 1;
 }
 

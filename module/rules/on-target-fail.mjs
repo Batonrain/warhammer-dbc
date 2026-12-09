@@ -110,7 +110,7 @@ export async function applyOnTargetFailConditions(itemUuid, effectTargetActor) {
     // (иммунитеты и порог потери сознания — там же). QA core-6 6d, Кипящая Кровь.
     if (key === "fatigued") {
       const { addFatigue } = await import("../sheets/tabs/conditions.mjs");
-      const res = await addFatigue(effectTargetActor, level ?? 1);
+      const res = await addFatigue(effectTargetActor, level ?? 1, { external: true });
       out.push({ label: CONDITIONS_DEF[key]?.label ?? key, applied: !!res });
       continue;
     }

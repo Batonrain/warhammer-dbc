@@ -5,7 +5,7 @@
   "folder": "dRi5YRmgeryXAgUt",
   "system": {
     "description": "",
-    "notes": "Автоматизировано: цена ⚙/⚡, Процесс, Железо, тест активации (core-7 п.1–5). Эффект по тексту — не автоматизирован, решает ГМ (Разобрать, core-7 п.6).",
+    "notes": "Автоматизировано: цена, Процесс, Железо; ЛД — в начале Хода жреца +1 каждому видимому врагу (раз в Раунд, потолок по Logic), кнопка «🎯 Фокус» (1 ⚙, Logic(I)+0), сброс при выходе из Процессов. Тест Awareness(P) — отмеченная галочка «Логис Ввод», заменяющая её на Logic(I), когда Logic выше.",
     "discipline": "nootheurgy",
     "subtype": "Логис",
     "miracleType": "",
@@ -17,7 +17,7 @@
     "energyCost": 0,
     "sustainCost": 0.5,
     "sustainAction": "free",
-    "testSkill": "logic",
+    "testSkill": "auto",
     "testMod": 0,
     "action": "free",
     "sustained": false,

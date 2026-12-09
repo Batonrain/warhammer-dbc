@@ -768,7 +768,7 @@
         "corEffects": [],
         "weaponClass": "heavy",
         "weaponType": "solid",
-        "range": 50,
+        "range": 100,
         "balance": 0,
         "grips": "",
         "profileLabel": "",

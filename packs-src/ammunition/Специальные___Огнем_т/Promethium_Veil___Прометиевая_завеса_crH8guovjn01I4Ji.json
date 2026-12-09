@@ -5,7 +5,7 @@
   "folder": "GvPR6KfGTgZfQUph",
   "system": {
     "description": "Прометий, выпускающий густой едкий дым. Получает свойство Smoke на весь шаблон огнемёта.",
-    "notes": "Оговорка не смоделирована: Smoke в тексте — на весь шаблон огнемёта конкретно, здесь как обычное свойство оружия.",
+    "notes": "Шаблон огнемёта («Разместить шаблон») сам ставит на карте дымовую зону той же формы (Дым — блок обзора). Свойства Smoke у попадания нет — дым именно на весь шаблон.",
     "weaponTypes": [
       "flame"
     ],
@@ -21,13 +21,7 @@
     "rangeMod": 0,
     "rangeMultiplier": 1,
     "special": "Smoke на весь шаблон огнемёта",
-    "properties": [
-      {
-        "key": "smoke",
-        "rating": 0,
-        "rating2": 0
-      }
-    ],
+    "properties": [],
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Специальные Боеприпасы: Огнеметное Топливо», стр. 206)"
   },
   "_id": "crH8guovjn01I4Ji",
@@ -37,7 +31,11 @@
     "default": 0,
     "0avJJRhWNcjVNZyk": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "promethiumVeil": true
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

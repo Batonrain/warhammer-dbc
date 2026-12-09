@@ -67,7 +67,7 @@ export async function applyChokehold(actor, partner, amount, reason, { add } = {
   if (!partner || !(amount > 0)) return 0;
   // Партнёр обычно чужой NPC — Усталость пишет ГМ (combat/gm-relay.mjs). Отказ (ГМа нет в игре) приём прерывает.
   const addFatigue = add ?? ((p, n) => writeToTarget(p, { kind: "addFatigue", amount: n }, actor));
-  if ((await addFatigue(partner, amount)) === false) return 0;
+  if ((await addFatigue(partner, amount, { external: true })) === false) return 0;
   await postTestCard(actor, {
     icon: rollIcon("sword", "#e08a3a"), title: `Удушение: ${esc(reason)}`,
     outcome: `${esc(partner.name)} получает ${amount} Усталости.`,

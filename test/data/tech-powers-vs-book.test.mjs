@@ -52,6 +52,8 @@ describe("Техночудеса: пак против профилей книг�
       const pr = parseBookProcess(p.process);
       diff("Процесс", [pr.process, pr.cog, pr.en, pr.x, pr.unique],
         [!!s.process, s.sustainCost, s.sustainEnergy, !!s.sustainCostX, !!s.uniqueProcess]);
+      // Пачка Ж: «Тест: Автоматически» — активация без броска (testSkill "auto").
+      diff("тест «Автоматически»", /^Автоматическ/.test(p.test ?? ""), s.testSkill === "auto");
       const xp = XP[enOf(p.name)] ?? Number(String(p.cost).match(/\d+/)?.[0] || 0);
       if (xp) diff("опыт", xp, s.cost);
     }

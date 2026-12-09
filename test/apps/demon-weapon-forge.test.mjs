@@ -96,10 +96,17 @@ describe("Демонические Свойства: таблицы выбира
 
 describe("правки по ревью Кузницы Душ", async () => {
   const { defileRitualFor } = await import("../../module/apps/veil.mjs");
-  it("штраф одной природы не стирается бонусом-«наибольшим»: экзотика −20 и ксено −30 → −30; Высокотехнологичное отдельно", () => {
+  it("Особенность (толкование): экзотика −20 и ксено −30 → −30; Высокотехнологичное отдельно", () => {
     expect(vesselResonanceTotal(on("exotic", "xeno"))).toBe(-30);
     expect(vesselResonanceTotal(on("hitech", "xeno"))).toBe(-40);
-    expect(vesselResonanceTotal(on("resonFriend", "resonEnemy"))).toBe(-10);
+  });
+  it("Легенда — одно наибольшее на природу, и штраф той же природы тоже (стр. 431, справка core-9)", () => {
+    expect(vesselResonanceTotal(on("resonFriend", "resonEnemy"))).toBe(20);
+    expect(vesselResonanceTotal(on("underTen", "neverBlood"))).toBe(-20);
+  });
+  it("Дизайн — всё складывается (стр. 431: «Все эти бонусы складываются»)", () => {
+    expect(vesselResonanceTotal(on("dedEnemy", "dedEmperor"))).toBe(-50);
+    expect(vesselResonanceTotal(on("remainsFr", "remainsEn", "trueName"))).toBe(20);
   });
   it("итог ритуала — только для своего сосуда", () => {
     expect(defileRitualFor({ uuid: "A", dos: 1 }, "B")).toBeNull();

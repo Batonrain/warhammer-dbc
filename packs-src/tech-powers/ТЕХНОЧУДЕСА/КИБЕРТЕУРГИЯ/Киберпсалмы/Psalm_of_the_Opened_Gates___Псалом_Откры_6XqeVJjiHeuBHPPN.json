@@ -5,7 +5,7 @@
   "folder": "E4orK1NdRaBbgKla",
   "system": {
     "description": "",
-    "notes": "Автоматизировано: цена ⚙/⚡, Железо, тест активации (core-7 п.1–5). Эффект по тексту — не автоматизирован, решает ГМ (Разобрать, core-7 п.6).",
+    "notes": "Автоматизировано: цена, Железо, тест (core-7 п.1–5); до конца Хода — способ движения «Сквозь стены» в HUD токена (книга исключений не даёт); после прохода в стене остаётся открытая дверь шириной с токен (правит ГМ автоматически, combat/wall-pass.mjs). Выбор именно манипуляторных дендритов для Железа — ГМ.",
     "discipline": "cybertheurgy",
     "subtype": "Киберпсалмы",
     "miracleType": "compensator",
@@ -17,7 +17,7 @@
     "energyCost": 1,
     "sustainCost": 0,
     "sustainAction": "free",
-    "testSkill": "techUse",
+    "testSkill": "auto",
     "testMod": 0,
     "action": "free",
     "sustained": false,
@@ -38,7 +38,9 @@
     "process": false,
     "sustainEnergy": 0,
     "sustainCostX": false,
-    "uniqueProcess": false
+    "uniqueProcess": false,
+    "activeDuration": "1",
+    "activeUnit": "turnEnd"
   },
   "_id": "6XqeVJjiHeuBHPPN",
   "effects": [],

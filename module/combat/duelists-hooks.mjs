@@ -5,6 +5,7 @@
 import { processBladesOfFateTurnStart, clearBattlePools } from "./raven.mjs";
 import { expireWarSeerAtTurnStart, clearWarSeer } from "./vitkis.mjs";
 import { bloodyPerformanceTurnEnd } from "./gladiator.mjs";
+import { dropWovenSustain } from "./pitati.mjs";
 
 /** Начало Хода бойца. */
 export async function duelistsTurnStart(actor) {
@@ -12,6 +13,8 @@ export async function duelistsTurnStart(actor) {
   await processBladesOfFateTurnStart(actor);
   // Провидец Войны (Виткис): эффект живёт «до начала своего следующего Хода».
   await expireWarSeerAtTurnStart(actor);
+  // Рунный Выстрел (Питати): вплетённые поддерживаемые силы гаснут.
+  await dropWovenSustain(actor);
 }
 
 /** Конец Хода бойца. */

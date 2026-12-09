@@ -19,6 +19,7 @@ import { hasInfernalMaster, infernalMasterCommandBonus } from "./occultist-talen
 import { isDaemonActor } from "./predicates.mjs";
 import { binaryDominionCommandBonus } from "./binary-dominion.mjs";
 import { masterOfMassesCommandBonus } from "./hierophant-talents.mjs";
+import { cyberShepherdCommandBonus } from "./lacrimallus-talents.mjs";
 
 /**
  * Правило реестра (rules/sources.mjs) — максимум одно rollBonus-правило на
@@ -32,6 +33,14 @@ import { masterOfMassesCommandBonus } from "./hierophant-talents.mjs";
  * применения там, где Владыки нет вовсе или цель не демон.
  */
 export function commandSubstitutionRules(actor, ctx = {}) {
+  // Кибер-Пастырь (Лакрималлус): Орде тех-траллов Команды — «только через Tech-Use(I)», другие подмены не спорят.
+  const shepherd = cyberShepherdCommandBonus(actor, ctx);
+  if (shepherd != null) {
+    return shepherd ? [{
+      id: "cyberShepherd.command", label: `Кибер-Пастырь: Tech-Use вместо Command (${shepherd > 0 ? "+" : ""}${shepherd})`, when: {},
+      effects: [{ kind: "rollBonus", target: "skill:command", value: shepherd, auto: true, label: "Кибер-Пастырь: Tech-Use(I)" }]
+    }] : [];
+  }
   const hasLL = hasLivingLegend(actor);
   const imApplicable = hasInfernalMaster(actor) && isDaemonActor(ctx?.targetActor);
   const llBonus = hasLL ? livingLegendCommandBonus(actor, ctx) : 0;

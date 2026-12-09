@@ -87,3 +87,14 @@ describe("Фульгуритовое Ядро", () => {
     expect(fulguriteEnergy(6, 6)).toEqual({ energy: 6, fatigue: 0 });
   });
 });
+
+// Омнимнезис у Фульгуритового Ядра (7-core): переброс за 1 ⚙, если Талант есть и ⚙ хватает.
+import { omnimnesisRerollAllowed } from "../../module/combat/fulgurite-core.mjs";
+describe("Фульгуритовое Ядро: Омнимнезис", () => {
+  const talent = { type: "talent", name: "Omnimnesis / Омнимнезис", system: {} };
+  it("Талант и 1 ⚙ — переброс доступен; без ⚙ или без Таланта — нет", () => {
+    expect(omnimnesisRerollAllowed({ items: [talent], system: { cognition: { value: 1 } } })).toBe(true);
+    expect(omnimnesisRerollAllowed({ items: [talent], system: { cognition: { value: 0 } } })).toBe(false);
+    expect(omnimnesisRerollAllowed({ items: [], system: { cognition: { value: 3 } } })).toBe(false);
+  });
+});

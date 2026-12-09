@@ -178,3 +178,49 @@ describe("syncFromEffect: снятие иконки метки-с-предмет
     expect(updated).toBeTruthy(); // патч актора всё же применяется
   });
 });
+
+// ── Возврат QA 01.12 (crb-v п.9): Toxic оружием-обходчиком по демону ──────
+// applyConditionWithDuration (combat/condition-effects.mjs) сам спрашивает
+// иммунитет — с исключениями обходчика (ignoreImmunityFrom) — и только потом
+// заводит эффект со сроком (флаг conditionDuration). Мост спрашивал иммунитет
+// ЗАНОВО, уже без исключений, видел иммунитет Черты Daemonic и удалял эффект;
+// следом actor.update зажигал бессрочную иконку — срок 7 Раундов терялся,
+// Отравление не снималось само. Эффект со сроком несёт уже проверенное
+// решение — мост его не перерешивает.
+describe("syncFromEffect: эффект со сроком не перепроверяет иммунитет", () => {
+  const immuneTrait = { type: "trait", name: "Daemonic / Демонический", system: {}, getFlag: () => undefined,
+    flags: { "warhammer-dbc": { mechanics: [
+      { id: "g", operator: "AND", entries: [{ id: "e", kind: "condition", condKey: "poisoned", condMode: "immunity" }] }] } } };
+  function daemon() {
+    const a = Object.assign(new Actor(), {
+      id: "d1", name: "Демон", type: "npc",
+      system: { conditions: { poisoned: false } },
+      items: [immuneTrait],
+      getFlag: () => undefined,
+      toggleStatusEffect: async () => {}
+    });
+    a.updated = null;
+    a.update = async fields => { a.updated = fields; };
+    return a;
+  }
+  beforeEach(() => { game.user = { id: "u1" }; globalThis.ui = { notifications: { info: () => {} } }; });
+
+  it("эффект со сроком (наложен обходчиком) остаётся, Отравление ставится на лист", async () => {
+    const actor = daemon();
+    let deleted = false;
+    const effect = { parent: actor, statuses: new Set(["poisoned"]), delete: async () => { deleted = true; },
+      flags: { "warhammer-dbc": { conditionDuration: "poisoned" } } };
+    await syncFromEffect(effect, {}, "u1", false);
+    expect(deleted).toBe(false);
+    expect(actor.updated).toMatchObject({ "system.conditions.poisoned": true });
+  });
+
+  it("иконка без срока (рукой с HUD) — иммунитет по-прежнему её гасит", async () => {
+    const actor = daemon();
+    let deleted = false;
+    const effect = { parent: actor, statuses: new Set(["poisoned"]), delete: async () => { deleted = true; }, flags: {} };
+    await syncFromEffect(effect, {}, "u1", false);
+    expect(deleted).toBe(true);
+    expect(actor.updated).toBe(null);
+  });
+});

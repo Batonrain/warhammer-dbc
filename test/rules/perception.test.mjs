@@ -158,3 +158,12 @@ describe("свидетели Атраментара (588-26aa)", () => {
     expect(atramentarWitnessDocs(term, docs, sees, new Set(["f2"])).map(d => d.id)).toEqual(["f1", "f2"]);
   });
 });
+
+describe("Слепое Зрение (core стр. 64)", () => {
+  const bs = item("talent", "Blindsight / Слепое Зрение");
+  it("без шлема — Unnatural Senses (P.b); ослеплён или глаза закрыты — 3×P.b", () => {
+    expect(sensesOf(actorWith([bs])).unnatural).toBe(4);
+    expect(sensesOf(actorWith([bs], { conditions: { blinded: true } })).unnatural).toBe(12);
+    expect(sensesOf({ ...actorWith([bs]), flags: { "warhammer-dbc": { vacuumEyesClosed: true } } }).unnatural).toBe(12);
+  });
+});

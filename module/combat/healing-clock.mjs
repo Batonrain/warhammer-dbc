@@ -26,6 +26,7 @@ import { medicaeEff } from "../sheets/tabs/healing.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { noteWoundsRestored } from "./heal-target.mjs";
+import { lifeVirusHolds } from "../rules/maester-talents.mjs";
 import {
   REGIMEN_HEAL_LABELS, astartesRegimen, regimenHeal, careTestMod,
   healPeriodSeconds, effectiveHealKey, isWounded, healLevel
@@ -110,7 +111,8 @@ export async function healingClock(actor, { from, to }) {
   while (nextAt <= to && periods++ < MAX_PERIODS) {
     const lvl = healLevel(actor, view());
     if (!isWounded(wounds)) { nextAt = 0; careOk = false; break; }
-    const chosen = inCombat(actor) ? "active" : (sys.healing.regimen || "active");
+    // Вирус Жизни (Мейстер): пациент «считается на постельном режиме в расчёте лечения».
+    const chosen = lifeVirusHolds(actor, nextAt) ? "bedRest" : inCombat(actor) ? "active" : (sys.healing.regimen || "active");
     const regimen = astartesRegimen(chosen, astartes);
     const key = effectiveHealKey(lvl.key, careOk);
     const { amount, needT } = regimenHeal(regimen, key, lvl.tb);

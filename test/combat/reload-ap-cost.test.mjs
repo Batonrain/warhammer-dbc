@@ -11,7 +11,7 @@
 import "../support/foundry-stub.mjs";
 import { captured, resetCaptured } from "../support/foundry-stub.mjs";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { reloadApCost, _reloadWeapon } from "../../module/combat/reload.mjs";
+import { reloadApCost, _reloadWeapon, reloadStep } from "../../module/combat/reload.mjs";
 import { weaponFor, actorFor } from "../support/combat-fixtures.mjs";
 
 /** Боеприпас с update() — combat-fixtures.mjs::ammoFor его не даёт, а тут нужен. */
@@ -82,17 +82,33 @@ describe("_reloadWeapon: расход ОД по system.reload (wdbc-x1nz.2.54)",
     expect(actor.system.actionPoints.value).toBe(1);
   });
 
-  it('не хватает ОД на "2" (нужно 4) — блокируется целиком, магазин не трогает', async () => {
-    const weapon = weaponFor({ magazineCur: 0, magazineMax: 24, reload: "2" }, { id: "w1" });
+  it('"2" (4 ОД) при 2 ОД за Ход — Длительное действие: два Хода по 2 ОД, магазин встаёт на втором (возврат QA 30.11)', async () => {
+    const flags = {};
+    const weapon = weaponFor({ magazineCur: 0, magazineMax: 24, reload: "2" }, { id: "w1", flags });
+    weapon.setFlag = async (sc, k, v) => { flags[`${sc}.${k}`] = v; };
+    weapon.unsetFlag = async (sc, k) => { delete flags[`${sc}.${k}`]; };
     const ammo   = ammoFor({ quantity: 3, weaponTypes: ["any"] });
     const actor  = combatCharacter([weapon, ammo], { ap: 2 });
 
     await _reloadWeapon(actor, weapon);
-
     expect(weapon.system.magazineCur).toBe(0);
-    expect(actor.system.actionPoints.value).toBe(2);
-    expect(captured.warnings.length).toBeGreaterThan(0);
-    expect(captured.chat).toHaveLength(0);
+    expect(actor.system.actionPoints.value).toBe(0);
+    expect(flags["warhammer-dbc.reloadProgress"]).toMatchObject({ need: 4, paid: 2 });
+    expect(captured.chat.at(-1).content).toContain("осталось 2 ОД");
+    expect(ammo.system.quantity).toBe(3);
+
+    actor.system.actionPoints.value = 2; // новый Ход
+    await _reloadWeapon(actor, weapon);
+    expect(weapon.system.magazineCur).toBe(24);
+    expect(actor.system.actionPoints.value).toBe(0);
+    expect(ammo.system.quantity).toBe(2);
+    expect(flags["warhammer-dbc.reloadProgress"]).toBeUndefined();
+  });
+
+  it("reloadStep: шаг не больше ОД за Ход, копится до цены", () => {
+    expect(reloadStep({ need: 4, paid: 0 }, 2)).toEqual({ pay: 2, paid: 2, done: false, left: 2 });
+    expect(reloadStep({ need: 4, paid: 2 }, 2)).toEqual({ pay: 2, paid: 4, done: true, left: 0 });
+    expect(reloadStep({ need: 5, paid: 4 }, 2)).toEqual({ pay: 1, paid: 5, done: true, left: 0 });
   });
 
   it('reload="–" — бесплатно, как раньше', async () => {
@@ -132,5 +148,59 @@ describe("_reloadWeapon: расход ОД по system.reload (wdbc-x1nz.2.54)",
 
     expect(actor.system.actionPoints.value).toBe(2);
     expect(weapon.system.magazineCur).toBe(0);
+  });
+});
+
+// Барабанный Магазин (стр. 200): «Увеличивает … Rld на 1» — +1 Полное действие (2 ОД).
+describe("Rld +1 от модификации", () => {
+  it("½ → 3 ОД, 1 → 4 ОД", async () => {
+    const { reloadApCost: cost } = await import("../../module/combat/reload.mjs");
+    expect(cost("½", 1)).toBe(3);
+    expect(cost("1", 1)).toBe(4);
+    expect(cost("–", 1)).toBe(0);
+    expect(cost("½")).toBe(1);
+  });
+});
+
+// Возврат QA 01.12 (crb-a п.12): Барабанный Магазин (clipMult 2) — лист показывал
+// 60, перезарядка заряжала 30. Полный магазин — с модификациями, как на листе.
+describe("Барабанный Магазин: перезарядка до ёмкости с модификацией", () => {
+  const drum = (weaponId, effects = { clipMult: 2, reloadMod: 0 }) => ({
+    id: "drum", name: "Drum Magazine / Барабанный Магазин", type: "weaponMod",
+    system: { installedOn: weaponId, effects }, getFlag: () => undefined
+  });
+  it("clipMult 2 — 30 → 60", async () => {
+    const weapon = weaponFor({ magazineCur: 0, magazineMax: 30, reload: "½" }, { id: "w1" });
+    const actor  = combatCharacter([weapon, ammoFor({ quantity: 2 }), drum("w1")], { ap: 2 });
+    await _reloadWeapon(actor, weapon);
+    expect(weapon.system.magazineCur).toBe(60);
+  });
+  it("магазин 30/30 с барабаном не «полон» — дозаряжается до 60", async () => {
+    const weapon = weaponFor({ magazineCur: 30, magazineMax: 30, reload: "½" }, { id: "w1" });
+    const actor  = combatCharacter([weapon, ammoFor({ quantity: 2 }), drum("w1")], { ap: 2 });
+    await _reloadWeapon(actor, weapon);
+    expect(weapon.system.magazineCur).toBe(60);
+  });
+  it("модификация на другом оружии ёмкость не меняет", async () => {
+    const weapon = weaponFor({ magazineCur: 0, magazineMax: 30, reload: "½" }, { id: "w1" });
+    const actor  = combatCharacter([weapon, ammoFor({ quantity: 2 }), drum("w2")], { ap: 2 });
+    await _reloadWeapon(actor, weapon);
+    expect(weapon.system.magazineCur).toBe(30);
+  });
+  it("effectiveClipMax: множитель, прибавка, без модов", async () => {
+    const { effectiveClipMax } = await import("../../module/combat/weapon-mods.mjs");
+    expect(effectiveClipMax(30, { clipMult: 2, clipMod: 0 })).toBe(60);
+    expect(effectiveClipMax(30, { clipMult: 1, clipMod: 5 })).toBe(35);
+    expect(effectiveClipMax(30, null)).toBe(30);
+  });
+});
+
+// Хвост 1fee9d11b: «Дар Омниссии» Скитариев заряжает магазин до ёмкости с модами.
+import fsSk from "node:fs";
+describe("Дар Омниссии — ёмкость с модами", () => {
+  it("combat/skitarii-modules.mjs берёт effectiveClipMax, не сырой magazineMax", () => {
+    const src = fsSk.readFileSync("module/combat/skitarii-modules.mjs", "utf8");
+    expect(src).toMatch(/effectiveClipMax\(w\.system\.magazineMax, getModEffects\(actor, w\)\)/);
+    expect(src).not.toMatch(/"system\.magazineCur": Number\(w\.system\.magazineMax\)/);
   });
 });

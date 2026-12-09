@@ -312,6 +312,20 @@ export function warpSoakPoolDef(actor) {
   return null;
 }
 
+/**
+ * На какой тест книга разрешает тратить очки пула «как Бесчестие» (по ключу пула):
+ *   • Клинки Судьбы (Ворон) — «только на Перебросы и Успехи для рукопашных приёмов и атак»;
+ *   • Отец Крови (Виткис) — «только на броски Командования».
+ * Трата без карточки теста (с полосы Очков) таким пулом не платится.
+ */
+const POOL_TEST_LIMITS = Object.freeze({
+  bladesOfFate: t => t?.char === "ws" && t.ability !== "boost" && t.skill !== "parry",
+  bloodFather: t => t?.skill === "command"
+});
+
+/** Можно ли заплатить этим пулом за тест t (карточки): нет ограничения — можно. */
+export const poolAllowsTest = (key, t) => !POOL_TEST_LIMITS[key] || !!POOL_TEST_LIMITS[key](t);
+
 /** Пулы, которыми можно заплатить вместо Очка Бесчестия прямо сейчас. */
 export function infamyResourceOptions(actor, { roundKey = "", corThreshold = 0, test = null } = {}) {
   const out = [];
@@ -321,6 +335,7 @@ export function infamyResourceOptions(actor, { roundKey = "", corThreshold = 0, 
     // карточка атаки или трата Таланта атаки: Смертельный Удар, Верный Выстрел…).
     // Без теста трата не атака: Мастерство, хирургия, мастерская Месть не берут.
     if (d.asInfamyAttackOnly && !test?.attack) continue;
+    if (!poolAllowsTest(d.key, test)) continue;
     // «Считает при этом свою Cor 0-19»: способность с порогом Порчи выше —
     // этим пулом не оплачивается.
     if (d.asInfamyCor != null && Number(corThreshold) > d.asInfamyCor) continue;

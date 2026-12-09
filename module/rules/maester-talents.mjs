@@ -72,6 +72,28 @@ export function lifeVirusActive(patient, now = 0) {
   return !!f && Number(f.contribution) > 0 && Number(f.expiresAt) > Number(now);
 }
 
+/** «Пока эти Раны существуют»: вирус действует и Аблативные Раны ещё есть. */
+export function lifeVirusHolds(patient, now = 0) {
+  return lifeVirusActive(patient, now) && Number(patient?.system?.wounds?.ablative) > 0;
+}
+
+/** Флаг Мейстера: под кого приготовлены дозы — [uuid пациента] (по дозе на строку). */
+export const LV_DOSES_FLAG = "lifeVirusDoses";
+
+/** Какая доза пойдёт этому пациенту: "own" — приготовлена под него (или безымянная, до учёта), "foreign" — чужая, "" — нет. */
+export function doseFor(list, uuid, total) {
+  const named = (Array.isArray(list) ? list : []).slice(-Math.max(0, total));
+  if (named.includes(uuid) || named.length < total) return "own";
+  return named.length ? "foreign" : "";
+}
+
+/** Список доз после траты одной: своя — своя, иначе самая давняя чужая; безымянная списка не трогает. */
+export function spendDose(list, uuid, total, kind) {
+  const named = (Array.isArray(list) ? list : []).slice(-Math.max(0, total));
+  const i = kind === "foreign" ? 0 : named.indexOf(uuid);
+  return i < 0 ? named : named.filter((_, k) => k !== i);
+}
+
 /**
  * Новый список пациентов после инъекции: пациент в конец, давние — за
  * пределом лимита — вылетают («самый давний теряет все преимущества»).
@@ -142,6 +164,19 @@ export function cultivationSpoiled(f, now = 0) {
 }
 
 /**
+ * Таймер Вируса Жизни (595-r10): у кого из пациентов Мейстера by пора
+ * «обойти» — вирус истёк при оставшемся вкладе или Культивация испортилась.
+ * Тогда «Летоисчисление» само зовёт обход (combat/maester.mjs::lifeVirusRounds).
+ */
+export function lifeVirusSweepDue(patients, by, now = 0) {
+  return (patients ?? []).some(p => {
+    const f = lifeVirusOf(p);
+    if (!f || f.by !== by) return false;
+    return cultivationSpoiled(f, now) || (Number(f.contribution) > 0 && Number(f.expiresAt) <= Number(now));
+  });
+}
+
+/**
  * Сбор Культивации с пациента. Стадия 4 без Реакции — не больше 1.
  * @returns {{take:number, left:number}}
  */
@@ -172,7 +207,7 @@ export const STAGE4_MENU = [
   { cost: 2, key: "tempCrit", label: "Снять временный Критический Эффект (бесполезная конечность, длительный штраф)" },
   { cost: 3, key: "permCrit", label: "Снять постоянный Критический Эффект (конечность/орган отрастают)" },
   { cost: 4, key: "disease", label: "Вылечить неизлечимую болезнь / заражение Генокрадами / программирование Нейроманта" },
-  { cost: 5, key: "shield", label: "Щит-дефлектор 1-49/7 до начала следующего Хода цели" }
+  { cost: 5, key: "shield", label: "Щит-дефлектор 1-49/7 до начала следующего Хода Мейстера" }
 ];
 
 /** Меню Прожектора Стадии 3 (вместо +3 Аблативных). */

@@ -21,7 +21,9 @@
 import { RITUAL_TYPES_MAP, RITUAL_SUMMON_MODS, CURSE_FAMILIARITY, CURSE_SYMPATHY,
          lookupAversion, ritualFailureKind, perFailMod, buildRitualSkills, ritualSkillOption, ritualDegrees, charAbbr,
          applyRitualItem } from "../constants/rituals.mjs";
+import { isHellInBottle, bottleGrudgePenalty } from "../rules/hell-bottle.mjs";
 import { isSoulBindingRitual } from "../rules/soul-binding.mjs";
+import { spiresNear, spirePhenBonus, explodeSpires } from "../combat/crystal-spire.mjs";
 import { soulBindingButtonHtml } from "../combat/soul-binding.mjs";
 import { getPhenomenon, getPeril } from "../constants/psyker-tables.mjs";
 import { WARP_GODS, WARP_GODS_MAP } from "../constants/veil.mjs";
@@ -54,6 +56,7 @@ import { DARK_SEER_FLAG, darkSeerAdvantage } from "../rules/dark-seer.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { boundByBloodSacrifice } from "../rules/blood-smith-talents.mjs";
 import { postTestCard, testCardHtml, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
+import { hasBlasphemousIncantation, blasphemousAdvantage } from "../rules/ritual-talents.mjs";
 import { hasWarprod, warprodPick, splitCostDice, ritualCostText, scapegoatFor, divineMaskGod,
          brainwashedAssistants, brainwashedList, SCAPEGOAT_FLAG, BRAINWASHED_FLAG } from "../rules/ritual-talents.mjs";
 
@@ -118,7 +121,7 @@ export function newRitualState(actor, item, buildSkills = buildRitualSkills) {
     // подготовки» Таланта Инструктор, не переносится между бросками (книга:
     // «требуется каждый раз»).
     assistants: 0, assistSacrificed: 0, assistBonus: 10,
-    assistantList: [], instructorPrepared: false,
+    assistantList: [], instructorPrepared: false, blasphemousDouble: false,
     summon: {}, curseFam: "close", curseSymp: {},
     numerology: {}, numMod: 0, psyker: false, psykerBonus: 0,
     aversionPerFail: 5, extraMods: [], extraSel: {},
@@ -222,7 +225,11 @@ export function ritualThreshold(R, actor, item) {
   const ring = actor ? ringWeaveBonus(k => hasRuleFlag(actor, k), R, item) : null;
   const ringMod = ring?.bonus ?? 0;
 
-  const threshold = baseVal + (R.gmMod || 0) + assistTotal + summonTotal + autoTotal + famVal + sympTotal + prBonus + numMod + extraTotal + demonMod + ringMod + fleshMod;
+  // Ад в Бутылке: демон помнит заключивших его — −30 к призыву с участием любого из них.
+  const grudgeMod = R.type === "summon" && !isHellInBottle(item)
+    ? bottleGrudgePenalty(R.demonName, ritualParticipants(actor, R.assistantList).map(p => p.actor)) : 0;
+
+  const threshold = baseVal + (R.gmMod || 0) + assistTotal + summonTotal + autoTotal + famVal + sympTotal + prBonus + numMod + extraTotal + demonMod + ringMod + fleshMod + grudgeMod;
 
   const rows = [
     { label: skillOpt ? `${skillOpt.label} (${charAbbr(testChar)})` : "— навык —", val: baseVal, primary: true },
@@ -241,6 +248,7 @@ export function ritualThreshold(R, actor, item) {
     ...(numMod ? [{ label: "Нумерология", val: numMod }] : []),
     ...(extraTotal ? [{ label: "Модификаторы ритуала", val: extraTotal }] : []),
     ...(ringMod ? [{ label: `Руническая Вязь «${ring.label}»`, val: ringMod }] : []),
+    ...(grudgeMod ? [{ label: "Ад в Бутылке: демон помнит заключивших его", val: grudgeMod }] : []),
     ...(demonMod ? [{ label: `−Inf демона${R.demonName ? ` (${R.demonName})` : ""}`, val: demonMod }] : [])
   ].map(r => ({ ...r, signed: sgn(r.val) }));
 
@@ -250,7 +258,7 @@ export function ritualThreshold(R, actor, item) {
     isCurse, isSummonLike, testChar,
     rows, threshold, thresholdSigned: sgn(threshold), prMax,
     // Ассистенты-акторы для диалога и для перехвата провала (Запасные Планы).
-    assistantRows, assistantTally, fallbacks, instructor,
+    assistantRows, assistantTally, fallbacks, instructor, blasphemous: hasBlasphemousIncantation(actor),
     reserveMax: fallbacks ? maxReserveAssistants(actor) : 0,
     // Какие строки Призыва реально сработали и какие из них поставила система
     // сама — диалогу, чтобы подсветить пилюли, а не повторять у себя правило
@@ -479,7 +487,13 @@ export async function rollWarpAversion({ failures = 1, perFail = 5, actor = null
   const rolls = [];
   const extra = Math.max(0, (Number(failures) || 1) - 1) * perFailMod(perFail);
   const targets = actor ? ritualParticipants(actor, []) : [];
-  const html = await warpAversionBlock({ warprod }, extra, rolls, targets);
+  // Хрустальный Шпиль (core стр. 261): Отвращение ритуала у шпиля — шпиль взрывается вместо него.
+  const spires = actor ? spiresNear(actor) : [];
+  if (spires.length) return { html: await explodeSpires(spires, actor, "Отвращение Варпа"), rolls };
+  const html = await warpAversionBlock({ warprod }, extra, rolls, targets)
+    // Тралл-Вирд (core-12-m п.8): Отвращение Варпа Хозяина — на себя.
+    + (actor ? (await import("../combat/thrall-wyrd.mjs")).thrallWyrdButtonHtml(actor) : "")
+    + (actor ? (await import("../combat/chaos-throne.mjs")).throneIgnoreButtonHtml(actor) : "");
   return { html, rolls };
 }
 
@@ -494,10 +508,17 @@ async function ritualFailure(R, failures, prMax, allRolls, actor = null, item = 
   // «Феномен за каждый Провал» (Окно в Будущее, Третий Глаз Рау'Кереса) —
   // столько бросков, сколько Провалов, без надбавки за Провал.
   const each = kind === "phenomenon" && failureEachPhenomenon(item?.system?.failureCost);
-  const extra = (each ? 0 : Math.max(0, failures - 1) * perFailMod(R.aversionPerFail)) + prBonus;
-  const extraTxt = extra ? ` +${extra}` : "";
+  // Хрустальный Шпиль (core стр. 261): Феномены ритуала у шпиля +20 (+10 за каждый следующий),
+  // Отвращение Варпа — шпиль взрывается вместо него.
+  const spires = actor ? spiresNear(actor) : [];
+  if (kind === "aversion" && spires.length) return explodeSpires(spires, actor, "Отвращение Варпа");
+  const spirePhen = kind === "aversion" ? 0 : spirePhenBonus(spires);
+  const extra = (each ? 0 : Math.max(0, failures - 1) * perFailMod(R.aversionPerFail)) + prBonus + spirePhen;
+  const extraTxt = extra ? ` +${extra}${spirePhen ? ` (Шпиль +${spirePhen})` : ""}` : "";
 
-  if (kind === "aversion") return warpAversionBlock(R, extra, allRolls, targets);
+  // Трон Хаоса (core стр. 260): ритуалист у трона может проигнорировать Отвращение на себе за 10 Ран щита.
+  if (kind === "aversion") return (await warpAversionBlock(R, extra, allRolls, targets))
+    + (actor ? (await import("../combat/chaos-throne.mjs")).throneIgnoreButtonHtml(actor) : "");
   if (kind === "curse") {
     // Проклятье ложится на Ритуалиста (пилюли тех же Состояний, что ритуал
     // накладывает на цель); при ассистентах — тест Scholastic Lore (Occult) −20
@@ -562,7 +583,11 @@ export async function castRitual(R, actor, {
   spawnDemonFn = defaultSpawnDemonFn, bindWeaponFn = defaultBindArmigerWeaponFn,
   bindMountFn = defaultBindDemonMountFn, isOwnArmigerFn = isOwnArmiger,
   veilGateFn = ritualVeilGate, confirmVeil = confirmVeilTooThick,
-  fallbackChoiceFn = chooseFallbackSacrifice, dominionDemonsFn = null
+  fallbackChoiceFn = chooseFallbackSacrifice, dominionDemonsFn = null,
+  // Отложенный призыв (core стр. 395, apps/delayed-summon.mjs): вопрос «отложить?» — подменяется в тестах.
+  delayChoiceFn = null,
+  // Переброс ритуала после Провала (Освятители, Красное Эхо — combat/fail-reroll.mjs): вопрос игроку.
+  rerollConfirmFn = null
 } = {}) {
   if (!actor) { ui.notifications?.warn("Ритуал: не выбран Ритуалист."); return null; }
   // Пустота Парии (task-1452): ритуал в ауре мгновенно обрывается без
@@ -629,10 +654,17 @@ export async function castRitual(R, actor, {
       return { success: won, deg: 0, threshold: res.threshold, roll: res.rv, dominion: res.results };
     }
   }
+  // Ад в Бутылке (стр. 398): встречный тест против демона, отмеченного целью (T).
+  const bottleDaemonActor = isHellInBottle(item)
+    ? (dominionDemonsFn ?? (await import("./demonic-dominion.mjs")).targetedDemons)()[0] ?? null : null;
+  if (isHellInBottle(item) && !bottleDaemonActor) {
+    ui.notifications?.warn("Ад в Бутылке: отметьте (T) токен призванного демона.");
+    return null;
+  }
   // Общий сбор модификаторов (wdbc-ct65.3): Порог ритуала считался целиком
   // ритуальной арифметикой (ritualThreshold), мимо реестра правил — Усталость
   // Ритуалиста и его Черты в него не попадали.
-  const ruleMods = collectTestMods(actor, { kind: "skill", char: d.testChar || "wp" });
+  const ruleMods = collectTestMods(actor, { kind: "skill", char: d.testChar || "wp", ritual: true });
   const threshold = d.threshold + ruleMods.total;
   // Dominator / Покоритель (wdbc-u0by): «Преимущество на тесты Демонического
   // Владычества» — безусловно для R.type==="dominion", авто (кнопка «Провести
@@ -642,16 +674,33 @@ export async function castRitual(R, actor, {
   // идёт на «правильной» I/W, а не на подменённой. Два источника
   // Преимущества не складываются — бросков всё равно два.
   const darkSeerAdv = darkSeerAdvantage(hasRuleFlag(actor, DARK_SEER_FLAG), { ...R, testChar: d.testChar });
-  const advantage = dominatorAdv || darkSeerAdv;
+  // Богохульная Инкантация (591-r5): время ритуала ×2 — Преимущество на все его тесты.
+  const blasphemousAdv = blasphemousAdvantage(actor, R.blasphemousDouble);
+  const advantage = dominatorAdv || darkSeerAdv || blasphemousAdv;
   const rolled = [];
   for (let i = 0; i < (advantage ? 2 : 1); i++) rolled.push(await new Roll("1d100").evaluate());
   const picked = pickReroll(rolled.map(r => r.total), "keepBest");
-  const roll = rolled[picked.index];
-  const rv = roll.total;
-  const deg = ritualDegrees(rv, threshold);
-  const success = deg > 0;
+  let roll = rolled[picked.index];
+  let rv = roll.total;
+  // Переброс Культуры на Провале ритуала («ритуал с жертвой разумного» — знает игрок).
+  let ritualRerollNote = "";
+  if (ritualDegrees(rv, threshold) <= 0) {
+    const fr = await import("../combat/fail-reroll.mjs");
+    const rr = await fr.rerollOnFail(actor, { kind: "skill", char: d.testChar || "wp", ritual: true },
+      { threshold, rv, confirm: rerollConfirmFn ?? fr.confirmRitualReroll });
+    if (rr) { roll = rr.roll; rv = rr.rv; ritualRerollNote = rr.note; }
+  }
+  // Замена Крови «Варп» (597-r6): +1 Успех на успешный ритуал.
+  const warpBlood = ritualDegrees(rv, threshold) > 0 && hasRuleFlag(actor, "mutation.bloodReplacement.warpSuccess");
+  const deg = ritualDegrees(rv, threshold) + (warpBlood ? 1 : 0);
   const allRolls = [roll];
-  const advLabel = [dominatorAdv ? "Покоритель" : "", darkSeerAdv ? "Ведун Тьмы" : ""].filter(Boolean).join(", ");
+  const bottle = bottleDaemonActor ? await import("./hell-bottle.mjs") : null;
+  const contest = bottle ? await bottle.rollBottleContest(bottleDaemonActor, { success: deg > 0, deg: Math.max(1, Math.abs(deg)), threshold }, allRolls) : null;
+  const success = contest ? contest.win : deg > 0;
+  // Прошёл свой тест, но проиграл встречный — один Провал.
+  const failDeg = deg > 0 ? 1 : Math.abs(deg);
+  const advLabel = [dominatorAdv ? "Покоритель" : "", darkSeerAdv ? "Ведун Тьмы" : "",
+    blasphemousAdv ? "Богохульная Инкантация (время ритуала ×2)" : ""].filter(Boolean).join(", ");
   const dominatorNote = picked.dropped.length
     ? ` · ${advLabel}: Преимущество, отброшено ${picked.dropped.join(", ")}` : "";
   const typeLabel = RITUAL_TYPES_MAP[R.type]?.label || R.type;
@@ -682,31 +731,51 @@ export async function castRitual(R, actor, {
   }
   R.warprod = hasWarprod(actor);
   const failHtml = success ? ""
-    : fallbackHtml + (ignoreFailure ? "" : await ritualFailure(R, Math.abs(deg), d.prMax, allRolls, actor, item));
+    : fallbackHtml + (ignoreFailure ? "" : await ritualFailure(R, failDeg, d.prMax, allRolls, actor, item)
+        // Тралл-Вирд (core-12-m п.8): «Феномен, Прорыв или Отвращение Варпа» Хозяина — на себя.
+        + (actor ? (await import("../combat/thrall-wyrd.mjs")).thrallWyrdButtonHtml(actor) : ""));
   const costHtml = ignoreFailure ? "" : await ritualCostSection(R, actor, item, success, allRolls);
   const condHtml = success ? conditionPillsHtml(item) : "";
   // Токен демона — только движковый тип "summon" (действительно материализует
   // НОВОГО демона; Владычество/Связывание/Врата действуют на уже имеющегося
   // или не дают конкретной сущности) и только если ритуалист назвал демона.
   // Истинная Форма нестабильна (core-8 п.1.5): срок дестабилизации идёт у
-  // каждого призванного, кроме Вселения в труп и Хоста. Число токенов — по
+  // каждого призванного, кроме Хоста; у Вселения в труп — свой, в Днях (ниже). Число токенов — по
   // бюджету Успехов у Презреннейших и Воинства Богов (п.1.6).
   const budget = summonBudgetKind(item);
   // Ритуалы других разделов с движковым типом «призыв» (Ищейка, Возрождение…)
   // не ставят демона в Истинную Форму — у них срока нет. Форму «Вселение/Хост»
   // выбирает R.summonForm (выпадашка в окне проведения — у роли UI).
-  const trueFormSummon = (!item || item.system?.ritualType === "summon") && !["vessel", "host"].includes(R.summonForm);
-  if (success && R.type === "summon" && R.demonName) {
-    await spawnDemonFn(R.demonName, actor.uuid, { startDestabilize: trueFormSummon, budget, successes: deg });
+  const summonSection = !item || item.system?.ritualType === "summon";
+  const trueFormSummon = summonSection && !["vessel", "host"].includes(R.summonForm);
+  // Вселение в труп тоже нестабильно: 1d5+2×W.b−Inf.b (мин. 2) Дней с лестницей
+  // Завесы (стр. 394, справка Аудита core-9). Хост — своя механика, срока здесь нет.
+  const destabilize = trueFormSummon ? true : summonSection && R.summonForm === "vessel" ? "vessel" : false;
+  // Отложенный призыв (core стр. 395): четыре ритуала призыва можно держать незавершёнными до I.b часов.
+  let delayedHtml = "";
+  const participants = ritualParticipants(actor, R.assistantList).map(p => p.actor);
+  if (success && contest) {
+    delayedHtml = contest.line + await bottle.bottleDemon(actor, bottleDaemonActor, { successes: Math.max(1, deg), ritualName: item?.name ?? "", participants });
+  } else if (success && R.type === "summon" && R.demonName) {
+    const { isDelayableRitual } = await import("../rules/delayed-summon.mjs");
+    const ds = await import("./delayed-summon.mjs");
+    const delay = isDelayableRitual(item);
+    const gates = (!item || item.system?.ritualType === "summon") ? ds.xaniteParticipants(participants) : [];
+    const choice = (delay || gates.length) ? (R.delaySummon ?? await (delayChoiceFn ?? ds.askDelaySummon)(actor, R.demonName, { delay, gates })) : false;
+    const data = { demonName: R.demonName, successes: deg, budget, startDestabilize: destabilize,
+      ritualName: item?.name ?? R.name ?? "", dominionMods: dominionModsFromRows(d.rows) };
+    if (choice?.gate) delayedHtml = await ds.lockInGate(actor, choice.gate, data);
+    else if (choice && delay) delayedHtml = await ds.delaySummon(actor, data);
+    if (!delayedHtml) await spawnDemonFn(R.demonName, actor.uuid, { startDestabilize: destabilize, budget, successes: deg });
   }
-  const demonHtml = (success && R.demonName)
+  const demonHtml = delayedHtml || (contest?.line ?? "") || ((success && R.demonName)
     ? `<div class="roll-threshold" style="font-size:0.85em;">Демон: <b>${esc(R.demonName)}</b>${R.type === "summon"
       ? (budget ? ` — токены по ${deg} Успех(ам) размещает Мастер (сколько хватит Успехов).` : " — токен размещён на сцене.") : ""}</div>`
-    : "";
+    : "");
   // «Сразу после призыва Главный Ритуалист может провести Демоническое
   // Владычество над призванным демоном за свободное действие» — со всеми
   // бонусами жертв и ассистентов ритуала (стр. 393). Кнопка → module/hooks.mjs.
-  const dominionHtml = (success && R.type === "summon" && R.demonName)
+  const dominionHtml = (success && !contest && R.type === "summon" && R.demonName && !delayedHtml)
     ? `<div class="roll-threshold" style="font-size:0.85em;">
         <button type="button" class="wh-dominion-btn" data-actor-uuid="${esc(actor.uuid)}"
           data-mods="${esc(JSON.stringify(dominionModsFromRows(d.rows)))}"
@@ -736,11 +805,13 @@ export async function castRitual(R, actor, {
     classes: "wh-ritual-card",
     threshold: rollStatLine({ base: `${esc(actor.name)} · ${esc(typeLabel)}`, threshold, rv }),
     lines: [
-      `<div class="roll-threshold" style="font-size:0.8em;opacity:0.85;">${esc(breakdown)}${dominatorNote ? esc(dominatorNote) : ""}</div>`
+      `<div class="roll-threshold" style="font-size:0.8em;opacity:0.85;">${esc(breakdown)}${dominatorNote ? esc(dominatorNote) : ""}</div>`,
+      ...(ritualRerollNote ? [ritualRerollNote] : []),
+      ...(warpBlood ? [`<div class="roll-threshold">Замена Крови (Варп): +1 Успех</div>`] : [])
     ],
     outcome: success
       ? outcomeHtml(true, `Ритуал удался — ${deg} ${deg === 1 ? "Успех" : "Успех(ов)"}`)
-      : outcomeHtml(false, `Ритуал провален — ${Math.abs(deg)} Провал(ов)`),
+      : outcomeHtml(false, `Ритуал провален — ${failDeg} Провал(ов)`),
     sections: [
       demonHtml, dominionHtml, herdHtml, soulBindHtml, failHtml, costHtml, condHtml,
       `<details class="roll-dice-details"><summary>📊 Показать кубы</summary>${dice}</details>`

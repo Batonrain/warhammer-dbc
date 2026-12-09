@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Тонкий золотой психический капюшон-обруч Тысячи Сынов. Является Психическим Капюшоном, но не работает как шлем и не считается технологическим устройством.",
-    "notes": "Не смоделировано целиком: 1d100 при Феномене/Прорыве — специфика психической механики (wdbc-jw81), не testMod.",
+    "notes": "Надета: +5 на психотесты, как Психический Капюшон (действие Капюшона — за столом). Покровительство Тзинча: при Феномене или Прорыве на карточке манифестации сам бросается 1d100 — 1–81 носитель игнорирует эффекты (прочие — сполна), 99 — ещё один Феномен (бросок и строка таблицы там же).",
     "quantity": 1,
     "weight": 2,
     "availability": 4,
@@ -38,7 +38,29 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "crownOfProspero": true,
+      "mechanics": [
+        {
+          "id": "crownProspGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "crownProspPow1",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "power",
+              "value": 5,
+              "modValueMode": "flat",
+              "modAuto": true,
+              "label": "Корона Просперо (Психический Капюшон): +5 на психотесты"
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

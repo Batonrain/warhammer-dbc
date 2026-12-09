@@ -32,7 +32,81 @@
     "active": false,
     "description": "<p>Трескающиеся Кости проявили себя во время войны на одном агромире, где Серые Рыцари и Инквизиция стремились сдержать ужасающую варп–болезнь, которая была готова вырваться на свободу. Эта болезнь могла быть использована в благосклонное направление – против орков, что были на планете. Однако, усилиями последователей Нургла и орков, болезнь вырвалась на свободу. Усилиями Серых Рыцарей болезнь была запечатана вместе с демонами и изгнана. Но в Варпе Ку'гат воссоздал болезнь и многократно усилил ее, выпустив ее в материальный мир и даровав как оружие последователям Нургла.</p>",
     "notes": "",
-    "bookSource": "Книга Болезней, ВАРП–БОЛЕЗНИ («Трескающиеся Кости», стр. 26)"
+    "bookSource": "Книга Болезней, ВАРП–БОЛЕЗНИ («Трескающиеся Кости», стр. 26)",
+    "cureMode": "bank",
+    "cureBank": 49,
+    "cureMod": -40,
+    "cureEveryHours": 24,
+    "periodicTests": [
+      {
+        "label": "Утренний тест костей",
+        "everyHours": 0,
+        "morning": true,
+        "char": "t",
+        "mod": -20,
+        "formula": "",
+        "keys": "",
+        "locked": false,
+        "notInBed": false,
+        "countFail": true,
+        "minCount": 0,
+        "maxCount": 0,
+        "bleeding": false
+      },
+      {
+        "label": "Внутренняя боль",
+        "everyHours": 7,
+        "morning": false,
+        "char": "",
+        "mod": 0,
+        "formula": "1d5",
+        "keys": "wounds",
+        "locked": false,
+        "notInBed": false,
+        "countFail": false,
+        "minCount": 3,
+        "maxCount": 4,
+        "bleeding": true
+      }
+    ],
+    "failStage": {
+      "count": 0,
+      "deathAt": 7,
+      "bonusFrom": 1,
+      "bonusTo": 2,
+      "bonusChar": "t",
+      "bonusValue": 2,
+      "deathText": "кости сдавливают лёгкие, удушье",
+      "stageTexts": [
+        {
+          "from": 1,
+          "to": 2,
+          "text": "Кости крепнут: +2 T.b (+4 против I урона), переломы не действуют."
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "text": "Кости ранят изнутри: каждые 7 ч 1d5 непоглощаемого урона и Кровотечение."
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "text": "Кости искажены: S, T и A не выше 7, 1 ОД и 0 Реакций, перед каждым действием — тест боли W+10."
+        }
+      ],
+      "unbreakable": true,
+      "impactBonus": 2,
+      "capFrom": 5,
+      "capTo": 6,
+      "capChars": "s,t,ag",
+      "capValue": 7,
+      "apCap": 1,
+      "reactionsCap": 0,
+      "painChar": "wp",
+      "painMod": 10
+    },
+    "immunePatron": "nurgle",
+    "immuneTraits": "Ork"
   },
   "_id": "sE6WQTWSblQPvPeC",
   "effects": [],

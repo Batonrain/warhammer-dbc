@@ -36,12 +36,18 @@ import { postTestCard } from "../helpers/test-card.mjs";
 import { determinationToFightApBonus } from "../rules/determination-to-fight.mjs";
 import { isStunnedOrDazed } from "../rules/predicates.mjs";
 import { rageBlocksMental } from "../rules/rage.mjs";
+import { LOGIS_REACTION_FLAG, logisReactionPool } from "../rules/logis-phase2.mjs";
 import { shockApLocked, shockHalfAction } from "../rules/shock.mjs";
 import { turnStartFlagClears, turnStartAttackCarryOver, turnStartSqueezeCarryOver } from "../rules/turn-flags.mjs";
 import { rollLegacyChangeBonus, tickLegacyExcessBoost } from "../rules/legacy-weapon.mjs";
 import { implantDisrupted, mentalApCost } from "../rules/bone-head.mjs";
+import { apBarred, mentalApOf, MENTAL_AP_FLAG } from "../rules/psy-body.mjs";
 import { hasDodgeTalent } from "../rules/dodge-talents.mjs";
 import { strangeReactionMax } from "../rules/melee-talents.mjs";
+import { ringingBellOf, BELL_RANG_FLAG } from "../rules/lost-hope-bell.mjs";
+import { tempormortisActionReason } from "../rules/tempormortis.mjs";
+import { tempormortisSlowing } from "./tempormortis.mjs";
+import { isLashed, harbingerPr, controlBlocksMental } from "../rules/actor-control.mjs";
 
 /** Типы акторов, несущих экономику действий (общая часть — _creature.mjs). */
 export const ACTION_ECONOMY_ACTOR_TYPES = ["character", "daemon", "demonPrince", "minion", "horde"];
@@ -143,7 +149,11 @@ export async function resetActionEconomy(actor) {
   // атаки: считаем по самому факту Подавления).
   // Шок «ошеломлён» (стр. 53, строка 1–20): «только одно Полудействие в свой
   // следующий Ход» — то же ограничение в 1 ОД; флаг гасит реестр turn-flags.
-  const apMaxBase      = apLocked ? 0 : (sys.conditions?.pinned || shockHalfAction(actor))
+  // Крит «только одно Полудействие в следующий Ход» (core-14 п.4, rules/crit-penalties.mjs) — то же.
+  const critHalf       = (Number(actor.getFlag?.("warhammer-dbc", "critHalfActionTurns")?.turns) || 0) > 0;
+  // Плеть Подчинения: «только одно полудействие в Ход, не имеет реакций» (rules/actor-control.mjs).
+  const lashed         = isLashed(actor);
+  const apMaxBase      = apLocked ? 0 : (sys.conditions?.pinned || shockHalfAction(actor) || critHalf || lashed)
     ? Math.min(1, effectiveActionPointsMax(actor))
     : effectiveActionPointsMax(actor);
   // Пожиратель Времени (wdbc-xzfp): «теряют полудействие» — долг, записанный
@@ -153,13 +163,14 @@ export async function resetActionEconomy(actor) {
   // Поддержание психосил (книга стр. 289, core-5 п.7а): самое требовательное из поддержаний —
   // полудействие (1 ОД) или полное (2 ОД) — списывается в начале Хода; не складываются.
   const apMax          = Math.max(0, apAfterDevourerDebt(apMaxBase, devourerDebt) - (apLocked ? 0 : sustainUpkeepAp(actor)));
-  const reactMax       = apLocked ? 0 : (Number(sys.reactions?.max) || 0);
+  const reactMax       = apLocked || lashed ? 0 : (Number(sys.reactions?.max) || 0);
   const defenseMaxBase = Number(sys.reactions?.defenseMax) || 0;
   const defenseBonus   = stanceDefenseReactionBonus(actor);
   // Доп. Реакции «только на Избегание» — тоже Реакции: запрет выше
   // распространяется и на них, не только на универсальный пул.
-  const defenseMax     = apLocked ? 0 : defenseMaxBase + defenseBonus;
-  const strangeMax     = apLocked ? 0 : effectiveStrangeReactionMax(actor);
+  // Предвестник: +½PR (▲) Реакций только на Избегание.
+  const defenseMax     = apLocked || lashed ? 0 : defenseMaxBase + defenseBonus + Math.ceil(harbingerPr(actor) / 2);
+  const strangeMax     = apLocked || lashed ? 0 : effectiveStrangeReactionMax(actor);
 
   // Один update на всё (значения + снятие флагов через -=): каждая отдельная
   // запись — это раунд-трип в базу и полный re-render листов/токенов у всех
@@ -310,8 +321,18 @@ export function actionBlockReason(actor, { physical } = {}) {
   // чем нечленораздельными воплями». physical:false — как раз Ментальное/голосовое
   // (Командование, психический ритуал, тест I, ментальная Реакция псайкера).
   // Холодная Ярость запрет снимает. Sahara focused-wrath-20-bs, п.2.
+  if (physical === false && controlBlocksMental(actor)) return "под контролем (Ментальные действия недоступны)";
   if (physical === false && rageBlocksMental(actor)) return "в Ярости (Ментальные действия и речь недоступны; снимает Холодная Ярость)";
   return "";
+}
+
+/**
+ * Отказ ТОЛЬКО тратам ОД (не Реакциям): Темпормортис (core стр. 256) откладывает
+ * «атаку и все остальные действия» замедленного до конца следующего Хода
+ * держащего; Избегания книга лишь штрафует (−10, rules/tempormortis.mjs).
+ */
+export function apDelayReason(actor) {
+  return tempormortisActionReason(tempormortisSlowing(actor));
 }
 
 /** Уведомление об отказе по Состоянию — одна строка для ОД и Реакций. */
@@ -365,9 +386,10 @@ export function fullMoveHindranceActive(actor) {
 
 export function canSpendActionPoints(actor, cost, { physical, sustained = false, attack = false } = {}) {
   if (!cost || !isEncounterActive() || !hasActionEconomy(actor)) return true;
-  if (actionBlockReason(actor, { physical })) return false;
+  if (actionBlockReason(actor, { physical }) || apDelayReason(actor)) return false;
   const paid = effectiveApCost(actor, cost, { physical, sustained });
-  return (Number(actor.system.actionPoints?.value) || 0) >= paid || fullMoveHalfCovers(actor, paid, attack);
+  // Приготовленный Разум: ОД на Ментальные действия физическому и атаке не служит.
+  return (Number(actor.system.actionPoints?.value) || 0) - apBarred(actor, { physical, attack }) >= paid || fullMoveHalfCovers(actor, paid, attack);
 }
 
 /**
@@ -421,7 +443,7 @@ async function _maybeTriggerCrippling(actor, cost) {
  * формальные вызовы с cost=0 в других местах кодовой базы не должны молча
  * стирать чужое активное Прицеливание.
  */
-async function _maybeClearAiming(actor) {
+export async function _maybeClearAiming(actor) {
   if (actor?.system?.aiming && actor.system.aiming !== "none") {
     await actor.update({ "system.aiming": "none" });
   }
@@ -442,10 +464,18 @@ async function _maybeClearAiming(actor) {
  */
 export async function spendActionPoints(actor, cost, { physical, sustained = false, attack = false } = {}) {
   if (!canSpendActionPoints(actor, cost, { physical, sustained, attack })) {
-    const reason = cost && isEncounterActive() && hasActionEconomy(actor) ? actionBlockReason(actor, { physical }) : "";
+    const gated = cost && isEncounterActive() && hasActionEconomy(actor);
+    const reason = gated ? actionBlockReason(actor, { physical }) : "";
+    const delay = gated && !reason ? apDelayReason(actor) : "";
     if (reason) warnBlocked(actor, reason, "Действие");
-    else if (cost && effectiveApCost(actor, cost, { physical, sustained }) > effectiveActionPointsMax(actor))
-      globalThis.ui?.notifications?.warn?.(`⚠️ ${actor?.name ?? "Персонаж"}: BONE-Head, имплант сбоит — ментальное действие вдвое дольше и в один Ход не влезает; проведите его Длительным действием.`);
+    else if (delay) globalThis.ui?.notifications?.warn?.(`⚠️ ${actor?.name ?? "Персонаж"}: ${delay}.`);
+    else if (cost && effectiveApCost(actor, cost, { physical, sustained }) > effectiveActionPointsMax(actor)) {
+      const eff = effectiveApCost(actor, cost, { physical, sustained });
+      // Про BONE-Head — только когда цену удвоил он; иначе действие просто дороже Хода (Барабанный Магазин: 4 ОД).
+      globalThis.ui?.notifications?.warn?.(eff > cost
+        ? `⚠️ ${actor?.name ?? "Персонаж"}: BONE-Head, имплант сбоит — ментальное действие вдвое дольше и в один Ход не влезает; проведите его Длительным действием.`
+        : `⚠️ ${actor?.name ?? "Персонаж"}: действие стоит ${eff} ОД — больше, чем есть за Ход (${effectiveActionPointsMax(actor)}); проведите его Длительным действием.`);
+    }
     return false;
   }
   if (cost && isEncounterActive() && hasActionEconomy(actor)) {
@@ -454,13 +484,18 @@ export async function spendActionPoints(actor, cost, { physical, sustained = fal
     const paid = effectiveApCost(actor, cost, { physical, sustained });
     if (paid !== cost) globalThis.ui?.notifications?.info?.(`${actor.name}: BONE-Head, имплант сбоит — ментальное действие вдвое дольше (${paid} ОД вместо ${cost}).`);
     cost = paid;
-    if (value < paid) {
+    const barred = apBarred(actor, { physical, attack });
+    if (value - barred < paid) {
       // Своих ОД нет — платит полудействие Полного Движения (проверено в canSpendActionPoints).
       await actor.unsetFlag("warhammer-dbc", FULL_MOVE_HALF_FLAG);
     } else {
-      await actor.update({ "system.actionPoints.value": Math.max(0, value - cost) });
+      await actor.update({ "system.actionPoints.value": Math.max(0, value - cost), ...(mentalApOf(actor) && !barred ? { [`flags.warhammer-dbc.-=${MENTAL_AP_FLAG}`]: null } : {}) });
     }
     if (physical === true) await _maybeTriggerCrippling(actor, cost);
+    // Колокол Утраченной Надежды (снаряжение, core стр. 251): Физическое действие нурглита — звон до начала его следующего Хода.
+    if (physical === true && !actor.getFlag?.("warhammer-dbc", BELL_RANG_FLAG) && ringingBellOf(actor)) {
+      await actor.setFlag("warhammer-dbc", BELL_RANG_FLAG, true);
+    }
     await _maybeClearAiming(actor);
   }
   return true;
@@ -474,14 +509,14 @@ export async function spendActionPoints(actor, cost, { physical, sustained = fal
  * не относится к конкретной атаке — например общая кнопка «потратить
  * Реакцию» на листе) гейт не применяется вовсе.
  */
-function hasReactedToAttack(actor, attackId) {
+export function hasReactedToAttack(actor, attackId) {
   if (!attackId) return false;
   const ids = actor.getFlag("warhammer-dbc", "reactedAttackIds");
   return Array.isArray(ids) && ids.includes(attackId);
 }
 
 /** Пометить attackId как «уже обслужен» — список гасится turn-flags.mjs на начале следующего своего Хода. */
-async function markReactedToAttack(actor, attackId) {
+export async function markReactedToAttack(actor, attackId) {
   if (!attackId) return;
   const ids = actor.getFlag("warhammer-dbc", "reactedAttackIds");
   const list = Array.isArray(ids) ? ids : [];
@@ -512,7 +547,7 @@ function parryOnlyPool(actor, parryAgainst) {
   return hit ? n : 0;
 }
 
-export function canSpendReaction(actor, { forDefense = false, attackId = "", physical, strange = false, parryAgainst = null } = {}) {
+export function canSpendReaction(actor, { forDefense = false, attackId = "", physical, strange = false, parryAgainst = null, against = null } = {}) {
   if (!isEncounterActive() || !hasActionEconomy(actor)) return true;
   // Оглушение/Ступор/Без сознания/Беспомощный (wdbc-x1nz.2.87/.88): запрет по
   // самому Состоянию в любой момент Раунда, а не только с начала своего Хода.
@@ -529,12 +564,12 @@ export function canSpendReaction(actor, { forDefense = false, attackId = "", phy
   const defense    = forDefense ? (Number(actor.system.reactions?.defenseValue) || 0) : 0;
   // «Странная» Реакция (Странная Техника) годится только на странную атаку, не на Избегание.
   const strangePool = strange ? (Number(actor.system.reactions?.strangeValue) || 0) : 0;
-  return (universal + defense + strangePool + parryOnlyPool(actor, parryAgainst)) > 0;
+  return (universal + defense + strangePool + parryOnlyPool(actor, parryAgainst) + logisReactionPool(actor, against ?? parryAgainst)) > 0;
 }
 
 /** Списать Реакцию: сперва ограниченный пул на Избегание (если applicable), потом универсальный. */
-export async function spendReaction(actor, { forDefense = false, attackId = "", physical, strange = false, parryAgainst = null } = {}) {
-  if (!canSpendReaction(actor, { forDefense, attackId, physical, strange, parryAgainst })) {
+export async function spendReaction(actor, { forDefense = false, attackId = "", physical, strange = false, parryAgainst = null, against = null } = {}) {
+  if (!canSpendReaction(actor, { forDefense, attackId, physical, strange, parryAgainst, against })) {
     const reason = isEncounterActive() && hasActionEconomy(actor) ? actionBlockReason(actor, { physical }) : "";
     if (reason) warnBlocked(actor, reason, "Реакция");
     return false;
@@ -549,6 +584,10 @@ export async function spendReaction(actor, { forDefense = false, attackId = "", 
     // Самый узкий пул — первым (как defenseValue раньше универсального).
     const f = actor.getFlag("warhammer-dbc", PARRY_ONLY_REACTION_FLAG);
     await actor.setFlag("warhammer-dbc", PARRY_ONLY_REACTION_FLAG, { ...f, value: (Number(f.value) || 0) - 1 });
+  } else if (logisReactionPool(actor, against ?? parryAgainst) > 0) {
+    // Логис Пророчество: «+1 Реакция, которую может тратить только против действий цели».
+    const f = actor.getFlag("warhammer-dbc", LOGIS_REACTION_FLAG);
+    await actor.setFlag("warhammer-dbc", LOGIS_REACTION_FLAG, { ...f, value: (Number(f.value) || 0) - 1 });
   } else if (forDefense && defenseValue > 0) {
     await actor.update({ "system.reactions.defenseValue": defenseValue - 1 });
   } else {

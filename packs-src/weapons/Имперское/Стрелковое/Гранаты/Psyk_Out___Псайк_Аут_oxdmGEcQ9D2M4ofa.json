@@ -15,7 +15,7 @@
     "reload": "–",
     "magazineCur": 1,
     "magazineMax": 1,
-    "rof_single": 0,
+    "rof_single": 1,
     "rof_semi": 0,
     "rof_full": 0,
     "damage": "3d10",

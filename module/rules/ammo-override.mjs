@@ -32,8 +32,19 @@ export function ammoFitsWeapon(ammo, weapon, sysOverride = null) {
   const aTypes = ammo.system?.weaponTypes || [];
   const typeOk = aTypes.includes(sys.weaponType) || aTypes.includes(sys.weaponClass) || aTypes.includes("any");
   if (!typeOk) return false;
-  const tag = String(ammo.system?.weaponTag ?? "").trim().toLowerCase();
-  return !tag || tag === weaponAmmoTagOf(weapon);
+  // Метка — имя оружия или несколько через «|» (патроны Экзитуса: винтовка и пистолет).
+  const tags = String(ammo.system?.weaponTag ?? "").split("|").map(t => t.trim().toLowerCase()).filter(Boolean);
+  return !tags.length || tags.includes(weaponAmmoTagOf(weapon));
+}
+
+/**
+ * Щитобой Экзитуса (core стр. 188): щит-купол/сквозной не защищает, но «если щит
+ * способен перегружаться, бросать на него всё равно нужно, считая его рейтинг
+ * перегрузки вдвое выше обычного». Перегружается ли щит этим броском.
+ */
+export function shieldbreakerOverloads(rv, overloadThreshold) {
+  const t = Number(overloadThreshold) || 0;
+  return t > 0 && Number(rv) <= 2 * t;
 }
 
 const NO_DAMAGE = /^\s*(?:[–—-]|0)\s*$/;

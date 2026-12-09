@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Беруши, заглушающие особо сильные звуки, не мешая обычному слуху.",
-    "notes": "Оговорка не смоделирована: +20 T — только против оглушительно громких звуков, не любой тест Стойкости.",
+    "notes": "+20 T — галочкой в окне теста, только против оглушительных звуков (в Мораль/Страх не идёт). Best.Q — иммунитет, Poor.Q −20 к слуху — за столом.",
     "quantity": 1,
     "weight": 0,
     "availability": 1,
@@ -125,12 +125,13 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "Глушащие Беруши",
+              "label": "Глушащие Беруши: +20 T против оглушительно громкого звука",
               "code": "",
               "when": {
                 "negate": false,
                 "conditions": []
-              }
+              },
+              "askOnly": true
             }
           ]
         }

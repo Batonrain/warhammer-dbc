@@ -40,7 +40,8 @@ describe("Противогаз: механика только надетым (wd
 
   it("надет — даёт свой модификатор теста (+30 к Стойкости против газа)", () => {
     const effects = rulesOf(maskItem(true)).flatMap(r => r.effects || []);
-    expect(effects).toContainEqual({ kind: "rollBonus", target: "char:t", value: 30 });
+    // askOnly — галочка «против вдыхаемых газов» (справка «Снаряжение» С-1): в бросках без окна не складывается.
+    expect(effects).toContainEqual({ kind: "rollBonus", target: "char:t", value: 30, askOnly: true });
   });
 
   it("лежит в рюкзаке — не даёт ничего", () => {

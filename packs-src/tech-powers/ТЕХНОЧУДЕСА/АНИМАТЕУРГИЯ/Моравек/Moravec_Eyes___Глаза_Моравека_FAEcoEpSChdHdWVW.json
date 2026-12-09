@@ -5,7 +5,7 @@
   "folder": "f9otPZYmgnLApc8A",
   "system": {
     "description": "",
-    "notes": "Автоматизировано: цена ⚙/⚡, Железо, тест активации, урон и свойства атаки (core-7 п.1–5). Эффект по тексту — не автоматизирован, решает ГМ (Разобрать, core-7 п.6).",
+    "notes": "Автоматизировано: цена ⚙/⚡, Железо, тест активации (core-7 п.1–5). Эффект (пачка Ж): как длинная очередь — по кнопке урона на каждый Успех активации; профиль 1d10+I.b E, Pen 8, Corrosive (2), Extreme (8), Tearing.",
     "discipline": "animatheurgy",
     "subtype": "Моравек",
     "miracleType": "anima",
@@ -147,7 +147,8 @@
             }
           ]
         }
-      ]
+      ],
+      "hitsPerSuccess": true
     },
     "autoanimations": {
       "id": "66fba99d-85b1-4006-a0a2-36ec2f1b5079",

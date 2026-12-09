@@ -9,6 +9,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { _degWord, esc } from "../helpers/utils.mjs";
+import { critStateActive } from "../rules/crit-penalties.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
 import { getTerrainInfoForToken } from "../regions/difficult-terrain.mjs";
@@ -24,6 +25,8 @@ import { SURE_TREAD, sureTreadTerrainBase, sureTreadIgnoresTerrain,
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { litanyAutoPassesTerrain } from "../rules/dark-apostle.mjs";
 import { devourerRamming } from "../rules/terminator-talents.mjs";
+import { hardArmourOnLegs, caltropsHobbled, hobbledTerrainMod, CALTROPS_TERRAIN_KEY, CALTROPS_HOBBLED_FLAG } from "../rules/caltrops.mjs";
+import { conditionApplyFields } from "../sheets/tabs/conditions.mjs";
 
 const sgn = (n) => `${n >= 0 ? "+" : ""}${n}`;
 
@@ -65,16 +68,27 @@ function effectiveTerrainInfo(tokenDoc, actor) {
   // Поглотитель идёт Напролом — Трудный Ландшафт игнорирует.
   const ramming = devourerRamming(actor);
   const ignored = ignoredTerrainKeysForActor(actor);
+  // Чеснок (rules/caltrops.mjs): жёсткая броня на ногах — все его штрафы мимо.
+  const hardLegs = hardArmourOnLegs(actor);
+  if (hardLegs) ignored.add(CALTROPS_TERRAIN_KEY);
   const groundProps = (flying || ramming) ? [] : raw.props;
   const active = groundProps.filter(p => !ignored.has(p.key));
   const skipped = (flying || ramming) ? raw.props : raw.props.filter(p => ignored.has(p.key));
   // Sonar Sense / Unnatural Senses снимают и этот штраф Ослепления
   // (wdbc-x1nz.2.89, «все штрафы Ослепления игнорируются»).
-  const blinded = suffersBlindness(actor);
+  // Крит chemical/leg/3 (core-14): «считает весь обычный ландшафт Трудным и −20 на
+  // тесты настоящего» — ровно оборот Ослепления, поэтому та же ветка.
+  const numb = critStateActive(actor, "allDifficult");
+  const blinded = suffersBlindness(actor) || numb;
   const realTerrain = !flying && !ramming && raw.inTerrain;
   const blindedPenalty = (blinded && realTerrain) ? -20 : 0;
+  // Хромота после Чеснока: весь ландшафт Трудный −40 (в полёте не касается земли).
+  const hobbled = !flying && !hardLegs && caltropsHobbled(actor, globalThis.game?.combat?.id ?? null);
+  const baseMod = active.reduce((s, p) => s + p.mod, 0) + ((flying || ramming) ? 0 : raw.extraMod) + blindedPenalty;
   return {
-    inTerrain: realTerrain || blinded,
+    inTerrain: realTerrain || blinded || hobbled,
+    hobbled,
+    caltrops: !flying && !ramming && active.some(p => p.key === CALTROPS_TERRAIN_KEY),
     // Настоящая зона под токеном (Region), в отличие от Ослепления, которое
     // лишь ОБЯЗЫВАЕТ тестировать — сама по себе SPD не режет (та половина
     // уже посчитана отдельно, rules/character.mjs, для Поваленного; у
@@ -83,9 +97,11 @@ function effectiveTerrainInfo(tokenDoc, actor) {
     // SPD «уже уменьшена зоной», когда зоны физически нет.
     realTerrain,
     blinded,
-    mod: active.reduce((s, p) => s + p.mod, 0) + ((flying || ramming) ? 0 : raw.extraMod) + blindedPenalty,
-    labels: [...active.map(p => p.label), ...(blindedPenalty ? ["Ослеплён (−20)"] : blinded ? ["Ослеплён"] : [])],
-    ignoredLabels: [...skipped.map(p => p.label), ...(flying && raw.inTerrain ? ["Полёт — не касается земли"] : []),
+    numb: numb && !suffersBlindness(actor),
+    mod: hobbled ? hobbledTerrainMod(baseMod) : baseMod,
+    labels: [...active.map(p => p.label), ...(hobbled ? ["Чеснок в ногах (весь ландшафт −40)"] : []), ...(blindedPenalty ? [numb && !suffersBlindness(actor) ? "Онемевшая нога, крит (−20)" : "Ослеплён (−20)"]
+      : blinded ? [numb && !suffersBlindness(actor) ? "Онемевшая нога, крит" : "Ослеплён"] : [])],
+    ignoredLabels: [...skipped.map(p => p.key === CALTROPS_TERRAIN_KEY && hardLegs ? "Чеснок — жёсткая броня на ногах" : p.label), ...(flying && raw.inTerrain ? ["Полёт — не касается земли"] : []),
       ...(ramming && !flying && raw.inTerrain ? ["Поглотитель: Напролом"] : [])]
   };
 }
@@ -141,10 +157,14 @@ export async function showDifficultTerrainDialog(actor, tokenDoc = null) {
         ${sureTreadNote}
         ${rulesLine}
         <div class="atk-range-info" style="font-size:0.82em;">
-          Бег/Натиск через трудный ландшафт — тест A+0 или падение (стр. 29).${info.realTerrain
+          Бег/Натиск через трудный ландшафт — тест A+0 или падение (стр. 29).${info.caltrops
+            ? " Чеснок: тест и при полном движении (не при полудвижении); провал — падение, 1 непоглощаемый R в каждую ногу и до конца боя весь ландшафт −40."
+            : ""}${info.realTerrain
             ? " SPD уже уменьшена вдвое зоной."
             : info.blinded
-              ? " Ослеплён считает незнакомый ландшафт Трудным — тест нужен, даже когда сама зона не размечена."
+              ? (info.numb
+                ? " Онемевшая нога (крит): весь ландшафт считается Трудным — тест нужен, даже когда сама зона не размечена."
+                : " Ослеплён считает незнакомый ландшафт Трудным — тест нужен, даже когда сама зона не размечена.")
               : ""}
         </div>
       </form>`,
@@ -153,7 +173,7 @@ export async function showDifficultTerrainDialog(actor, tokenDoc = null) {
         callback: async html => {
           const agVal = parseInt(html.find("#tr-ag").val()) || 0;
           const md    = parseInt(html.find("#tr-mod").val()) || 0;
-          await _resolveDifficultTerrain(actor, agVal, info.mod, md, info.labels, base);
+          await _resolveDifficultTerrain(actor, agVal, info.mod, md, info.labels, base, { caltrops: info.caltrops });
         } },
       cancel: { label: "Отмена" }
     },
@@ -162,7 +182,7 @@ export async function showDifficultTerrainDialog(actor, tokenDoc = null) {
 }
 
 async function _resolveDifficultTerrain(actor, ag, terrainMod, extraMod, labels,
-                                       base = { char: "ag", skill: null, label: "Ag" }) {
+                                       base = { char: "ag", skill: null, label: "Ag" }, { caltrops = false } = {}) {
   if (litanyAutoPassesTerrain(actor)) {
     await postTestCard(actor, {
       icon: rollIcon("burst","#8fbf3a"), title: `Трудный Ландшафт — ${esc(actor.name)}`,
@@ -207,11 +227,33 @@ async function _resolveDifficultTerrain(actor, ag, terrainMod, extraMod, labels,
     ...ruleMods.parts
   ];
 
+  const lines = (!passed && caltrops) ? await caltropsFailure(actor) : [];
   await postTestCard(actor, {
     icon: rollIcon("burst","#b0a080"), title: `Трудный Ландшафт — ${esc(actor.name)}`,
     threshold: rollStatLine({ label: base.skill ? "Awareness (P)" : "Ag", base: ag, parts, threshold, rv }),
-    rerollNote, outcome
+    lines, rerollNote, outcome
   }, { rolls: rolls?.length ? rolls : [roll] });
+}
+
+/**
+ * Провал теста в Чесноке (rules/caltrops.mjs): падает, по 1 непоглощаемой Ране
+ * в каждую ногу, хромает до конца боя. Возвращает строки карточки.
+ */
+async function caltropsFailure(actor) {
+  const lines = [];
+  const prone = actor.system?.conditions?.prone ? {} : conditionApplyFields("prone", null, actor);
+  if (Object.keys(prone).length) await actor.update(prone);
+  const { applyWoundLoss } = await import("../rules/wounds.mjs");
+  const { secondaryCritHtml } = await import("./secondary-crit.mjs");
+  for (const [leg, legName] of [["П. Нога", "правую ногу"], ["Л. Нога", "левую ногу"]]) {
+    const loss = await applyWoundLoss(actor, 1);
+    lines.push(`<div class="roll-threshold">Чеснок: 1 непоглощаемый R в ${legName} — Раны ${loss.currentWounds} → ${loss.newWounds}${loss.gotCritical ? ` (крит. <b>${loss.newCritical}</b>)` : ""}</div>`);
+    const crit = await secondaryCritHtml(actor, loss, { damageType: "rending", hitLocation: leg });
+    if (crit) lines.push(crit);
+  }
+  await actor.setFlag("warhammer-dbc", CALTROPS_HOBBLED_FLAG, { combatId: globalThis.game?.combat?.id ?? "" });
+  lines.push(`<div class="roll-threshold">Повален; до конца боя (или до лечения) весь ландшафт для него Трудный −40.</div>`);
+  return lines;
 }
 
 // ─── Кнопка в меню токена ──────────────────────────────────────────────────

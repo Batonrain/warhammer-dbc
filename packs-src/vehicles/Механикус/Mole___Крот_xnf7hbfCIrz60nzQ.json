@@ -144,7 +144,7 @@
         "corEffects": [],
         "weaponClass": "heavy",
         "weaponType": "melta",
-        "range": 10,
+        "range": 20,
         "balance": 0,
         "grips": "",
         "profileLabel": "",

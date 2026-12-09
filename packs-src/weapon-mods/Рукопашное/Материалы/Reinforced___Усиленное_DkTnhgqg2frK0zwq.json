@@ -5,7 +5,7 @@
   "folder": "PpXujqQbgrdCQvEE",
   "system": {
     "description": "Ударные поверхности укреплены пласталью/керамитом: +1 Dmg и теряет Primitive на всех профилях I(Cr) с Primitive, кроме Посоха. Щиты также +1 AP. Бонусы материалов не складываются.",
-    "notes": "Оговорка не смоделирована: бонус в тексте — только на профилях I(Cr) с Primitive, кроме Посоха. «Щиты также +1 AP» — другая система (armor-mods), не эта запись.",
+    "notes": "Только профили I(Cr) с Primitive, кроме Посоха (И-1). «Щиты +1 AP» — отдельно (Разобрать).",
     "category": "melee",
     "modGroup": "materials",
     "requirement": "Примитивное/силовое оружие или примитивный щит. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -29,7 +29,19 @@
       "addProps": [],
       "removeProps": [
         "primitive"
-      ]
+      ],
+      "profileFilter": {
+        "props": [
+          "primitive"
+        ],
+        "damageTypes": [],
+        "subtypes": [
+          "crushing"
+        ],
+        "excludeLabels": [
+          "Посох"
+        ]
+      }
     },
     "drukhari": false,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Рукопашное оружие», стр. 222)"

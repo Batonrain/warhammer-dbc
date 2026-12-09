@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/tool.svg",
   "system": {
     "description": "Пакет металлических шипов (пирамидки по 4).",
-    "notes": "Не смоделировано целиком: Трудный ландшафт −30/−40 и урон при провале — область/местность, эффект на любого, кто туда встаёт, не тест владельца.",
+    "notes": "Кнопка: поставить мышью зону 2×2 м не дальше S.b м — Трудный Ландшафт «Чеснок» −30 (тест и при полном движении — кнопка Ландшафта в меню токена). Провал теста в зоне — Повален, 1 непоглощаемый R в каждую ногу, до конца боя (или лечения) весь ландшафт −40. Жёсткая броня на обеих ногах — без штрафов. Сверток расходуется. Тяжёлый чеснок (R0) против шин колёсной техники — за ГМом.",
     "quantity": 1,
     "weight": 0.5,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Инструменты», стр. 261)",
@@ -29,7 +29,27 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "caltropsGrp0001",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "caltropsUse0001",
+              "kind": "script",
+              "label": "Чеснок: рассыпать 2×2 м в S.b м (полудействие)",
+              "code": "return await useCaltrops(item);",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

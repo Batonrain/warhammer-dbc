@@ -5,7 +5,7 @@
   "folder": "qyeMndFytvLJ1Fu8",
   "system": {
     "description": "Выстреливающие якоря: полудействием закрепиться — пока не двинется/не сместят/не использует щит для Парирования, персонаж получает Трейт Sturdy. При попытке смещения можно Реакцией выпустить якоря для точки опоры.",
-    "notes": "Не смоделировано целиком: Трейт Sturdy пока закреплён якорями — переключаемое состояние, требует новой точки входа (даёт Трейт условно).",
+    "notes": "Кнопка ВКЛ/выкл (полудействие): выпустить якоря — Трейт Sturdy. Сдвиг токена или Парирование этим щитом убирают якоря сами. «Реакция — точка опоры против смещения» — за столом (принудительного смещения в системе нет).",
     "category": "shield",
     "modGroup": "shield",
     "requirement": "Каплевидный, Л. Башенный или Башенный щит. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -27,10 +27,14 @@
       "balanceMod": 0,
       "weightPct": 0,
       "addProps": [],
-      "removeProps": []
+      "removeProps": [],
+      "anchors": true
     },
     "drukhari": false,
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Рукопашное оружие», стр. 226)"
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Рукопашное оружие», стр. 226)",
+    "activatable": true,
+    "active": false,
+    "toggleApCost": 1
   },
   "_id": "iqHk88TPexEKXjIy",
   "effects": [],
@@ -41,7 +45,27 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "mechanics": [
+        {
+          "id": "wmAnchorsGrp0001",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "wmAnchorsSturdy1",
+              "kind": "capability",
+              "group": null,
+              "capabilityKey": "resist.sturdy",
+              "label": "Якоря выпущены: Трейт Sturdy (+20 к сопротивлению Борьбе/Оглушению, +30 — сбиванию/отбрасыванию)",
+              "code": "",
+              "when": {
+                "negate": false,
+                "conditions": []
+              }
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

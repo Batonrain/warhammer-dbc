@@ -180,3 +180,35 @@ describe("shieldCoverageLabel", () => {
     expect(label).toContain("Голова");
   });
 });
+
+// Демонический Щит (стр. 429): «+W.b демона к АР щита, и его АР работает против варп-оружия».
+import { shieldCoverageByLocation } from "../../module/combat/hand-shield.mjs";
+describe("Демонический Щит", () => {
+  it("AP 4 + W.b демона 5 = 9; daemonOnly — только щиты с демоном", () => {
+    const d = shield({ id: "d1", system: { shieldAP: 4, shieldZones: "Т", equipped: true, daemonWeapon: { bound: true, demonWb: 5 } } });
+    const p = shield({ id: "p1", system: { shieldAP: 6, shieldZones: "Р1", equipped: true } });
+    const a = actor([d, p]);
+    expect(shieldArmorByLocation(a).body).toBe(9);
+    const dOnly = shieldCoverageByLocation(a, { daemonOnly: true });
+    expect(dOnly.body.ap).toBe(9);
+    expect(dOnly.leftArm.ap).toBe(0);
+  });
+});
+
+// Купол Демонического Щита (стр. 429, 8-core п.2): подчинённый — 1-(10+W демона) с прикрываемых углов.
+import { daemonShieldDome } from "../../module/combat/hand-shield.mjs";
+describe("Купол Демонического Щита", () => {
+  const dshield = (dw, id = "d1") => shield({ id, name: "Щит Бездны", system: { shieldAP: 4, shieldZones: "Т+Р1", heldHand: "left",
+    daemonWeapon: { bound: true, demonWb: 5, ...dw } } });
+  it("подчинённый: рейтинг 10+10×W.b на прикрытой локации, на прочих — нет", () => {
+    const a = actor([dshield({ subdued: true })]);
+    expect(daemonShieldDome(a, "body")?.rating).toBe(60);
+    expect(daemonShieldDome(a, "rightLeg")).toBeNull();
+  });
+  it("точная W демона в рейтинге купола: 10+W (W 47 → 57)", () => {
+    expect(daemonShieldDome(actor([dshield({ subdued: true, demonW: 47 })]), "body")?.rating).toBe(57);
+  });
+  it("Непокорный (не подчинён) — купола нет", () => {
+    expect(daemonShieldDome(actor([dshield({ subdued: false })]), "body")).toBeNull();
+  });
+});

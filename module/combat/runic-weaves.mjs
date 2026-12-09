@@ -14,7 +14,7 @@ import { CROWN_OF_THORNS_KEY, CROWN_OF_THORNS_DAMAGE, crownOfThornsTriggers, FEN
          LABYRINTH_KEY, LABYRINTH_USES, labyrinthOutcome, weaveItemWithKey, RUNE_USES_FLAG, RUNE_BURNED_FLAG,
          SCAPEGOAT_KEY, SCAPEGOAT_FLAG, SCAPEGOAT_RANGE, scapegoatApplies, scapegoatPartnerUuid,
          MIRROR_KEY, MIRROR_USED_FLAG, mirrorReady, weaveOnItem, COBALT_FLAME_KEY, COBALT_IMMUNE_FLAG, COBALT_IMMUNE_SECONDS,
-         COBALT_NURGLE_DAMAGE, cobaltThreshold, cobaltCures, HAZOFET_MOD, hazofetBinding } from "../rules/runic-weave.mjs";
+         COBALT_NURGLE_DAMAGE, cobaltThreshold, cobaltCures, HAZOFET_MOD, hazofetBinding, burnedWeavePatch } from "../rules/runic-weave.mjs";
 
 /**
  * Корона Шипов: псайкер проиграл встречный тест на W носителю вязи —
@@ -185,7 +185,7 @@ export async function handleLabyrinthClick(message, btn) {
     const res = await applyWoundLoss(actor, dmgRoll.total);
     const used = (Number(weave.flags?.["warhammer-dbc"]?.[RUNE_USES_FLAG]) || 0) + out.charges;
     const burned = used >= LABYRINTH_USES;
-    await weave.update({ [`flags.warhammer-dbc.${RUNE_USES_FLAG}`]: used, ...(burned ? { [`flags.warhammer-dbc.${RUNE_BURNED_FLAG}`]: true } : {}) });
+    await weave.update({ [`flags.warhammer-dbc.${RUNE_USES_FLAG}`]: used, ...(burned ? burnedWeavePatch() : {}) });
     const demon = await spawnHostileDemon(out.rank, "", actor.uuid);
     const { postTestCard } = await import("../helpers/test-card.mjs");
     await postTestCard(actor, { icon: `${rollIcon("shield", "#9d7cd8")} `, title: `Лабиринт Трещин — ${esc(actor.name)}`,
@@ -390,12 +390,12 @@ export async function springHazofetTrap(item) {
       const { bindDemonIntoWeapon } = await import("../apps/demon-weapon-forge.mjs");
       const ch = demon.system?.characteristics ?? {};
       const done = await bindDemonIntoWeapon(weapon, { god: demon.system?.allegiance || "undivided", demonName: demon.name,
-        demonWb: Number(ch.wp?.bonus) || Math.floor((Number(ch.wp?.total) || 0) / 10), demonInf: Number(ch.inf?.total) || 0, binding });
+        demonWb: Number(ch.wp?.bonus) || Math.floor((Number(ch.wp?.total) || 0) / 10), demonW: Number(ch.wp?.total) || 0, demonInf: Number(ch.inf?.total) || 0, binding });
       lines.push(done ? `Демон заключён в «${esc(weapon.name)}» — Демоническое оружие, Связывание <b>${binding}</b>.`
         : `Выбор свойств отменён — «${esc(weapon.name)}» не осквернено; Мастер решает вручную.`);
     }
   }
-  await item.update({ [`flags.warhammer-dbc.${RUNE_BURNED_FLAG}`]: true });
+  await item.update(burnedWeavePatch());
   lines.push("Вязь выгорела и разрушена.");
   const { postTestCard } = await import("../helpers/test-card.mjs");
   await postTestCard(wearer, { icon: `${rollIcon("shield", "#9d7cd8")} `, title: `Ловушка Хазофета — ${esc(wearer.name)}`,

@@ -180,6 +180,16 @@ export function runningThrowEligibleWeapon(item) {
   return sys?.weaponType === "grenade" || (Number(sys?.rof_single) || 0) > 0;
 }
 
+/**
+ * Граната без скорострельности в данных — бросать одиночным (core стр. 187:
+ * «гранаты … имеют … RoF S/–/–»). Запасной путь для копий на листах, созданных
+ * до правки пака (возврат QA 01.12: попадание без кнопки урона).
+ */
+export function grenadeSingleFallback(sys) {
+  if (sys?.weaponType !== "grenade") return false;
+  return !((Number(sys.rof_single) || 0) > 0 || (Number(sys.rof_semi) || 0) > 0 || (Number(sys.rof_full) || 0) > 0);
+}
+
 /** Rng свободного броска: S.b×2 м (обычно S.b×3). */
 export const runningThrowRange = sBonus => 2 * Math.max(0, Number(sBonus) || 0);
 

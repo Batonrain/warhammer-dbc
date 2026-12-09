@@ -105,6 +105,18 @@ export const OVERCLOCK_THRALL_DAMAGE = "1d10";
 // ── Кибер-Пастырь ───────────────────────────────────────────────────────────
 
 /**
+ * «Может давать Команды Ордам тех-траллов… но только через Tech-Use(I)»: на сколько
+ * Tech-Use отличается от Command (может быть и меньше — выбора нет). null — не про эту цель.
+ */
+export function cyberShepherdCommandBonus(actor, ctx = {}) {
+  const t = ctx?.targetActor;
+  if (!isHorde(t) || !isTechThrall(t) || !hasCyberShepherd(actor)) return null;
+  const tech = Number(actor?.system?.skills?.techUse?.total);
+  const command = Number(actor?.system?.skills?.command?.total);
+  return Number.isFinite(tech) && Number.isFinite(command) ? tech - command : null;
+}
+
+/**
  * Получает ли Орда Команды как одиночный персонаж: её командир «Под моим
  * Присутствием» владеет Кибер-Пастырем, и Орда — тех-траллы.
  * @param {object} horde

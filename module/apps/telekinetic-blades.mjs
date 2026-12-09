@@ -125,7 +125,7 @@ async function applyEdge(actor, power, epr) {
   await postTestCard(actor, {
     icon: "🗡️", title: `Телекинетическое Лезвие — ${esc(actor.name)}`,
     lines: [`<div class="roll-threshold"><b>${esc(weapon?.name ?? "")}</b>: +${buff.damageMod} Dmg${buff.penMod ? `, +${buff.penMod} Pen` : ""}, Reinforced — пока сила поддерживается.</div>`,
-      buff.penMod ? "" : `<div class="roll-threshold" style="font-size:0.85em;">Профиль не R: Pen не растёт. I(Cr): шипы, +5 на попадание по жёсткой броне — учтите сами, если нет мод. Flanged/Spiked.</div>`]
+      buff.penMod ? "" : `<div class="roll-threshold" style="font-size:0.85em;">Профиль не R: Pen не растёт. I(Cr): +5 на попадание по жёсткой броне, если нет Пернатого/Шипованного.</div>`]
       .filter(Boolean)
   }, { sound: false });
 }
@@ -135,7 +135,7 @@ async function applyPrecision(actor, power) {
   await postTestCard(actor, {
     icon: "🖐️", title: `Точный Телекинез — ${esc(actor.name)}`,
     lines: [`<div class="roll-threshold">Пара телекинетических рук: +${PRECISION_TK_ARMS} руки (как Multiple Arms), пока сила поддерживается. Телекинетические Клинки бьют Незримо.</div>`,
-      `<div class="roll-threshold" style="font-size:0.85em;">WS/BS/S/T/A рук = W псайкера; безоружные атаки ими Незримы — отметьте сами.</div>`]
+      `<div class="roll-threshold" style="font-size:0.85em;">WS/BS/S/T/A рук = W псайкера; на листе — оружие «Телекинетические руки» (Незримо, W, до 5×PR м). Оружием в этих руках — W в списке Характеристик окна атаки.</div>`]
   }, { sound: false });
 }
 
@@ -143,10 +143,17 @@ async function applyPrecision(actor, power) {
  * Удавшаяся манифестация психосилы: если это Клинок Силы — сделать своё.
  * @returns {Promise<boolean>} true — сила из этой ветки обработана
  */
-export async function runPsychicSummon(actor, power, { epr = 0 } = {}) {
+export async function runPsychicSummon(actor, power, { epr = 0, deg = 1, variantIdx = -1 } = {}) {
   if (!actor || !power) return false;
   if (isTelekineticBlade(power)) { await summonBlades(actor, power, epr); return true; }
   if (isTelekineticEdge(power)) { await applyEdge(actor, power, epr); return true; }
-  if (isPrecisionTelekinesis(power)) { await applyPrecision(actor, power); return true; }
-  return false;
+  if (isPrecisionTelekinesis(power)) {
+    await (await import("../combat/psy-arms.mjs")).psyArmOnSuccess(actor, power, { epr });
+    await applyPrecision(actor, power);
+    return true;
+  }
+  if (await (await import("../combat/psy-body.mjs")).psyBodyOnSuccess(actor, power, { epr })) return true;
+  if (await (await import("../combat/psy-summons.mjs")).psySummonOnSuccess(actor, power, { epr, deg, variantIdx })) return true;
+  if (await (await import("../combat/psy-creatures.mjs")).psyCreatureOnSuccess(actor, power, { epr, deg })) return true;
+  return (await import("../combat/psy-arms.mjs")).psyArmOnSuccess(actor, power, { epr });
 }

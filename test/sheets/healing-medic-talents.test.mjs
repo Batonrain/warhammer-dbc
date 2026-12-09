@@ -269,3 +269,53 @@ describe("Консилиум: ассистенты теста лечения", (
     expect(patient.system.wounds.value).toBe(5 + 2 + 8);
   });
 });
+
+// Мастер-Хирургеон (core-12-m п.5): «его пациенты восстанавливают +2 Раны от
+// его Первой Помощи и любого другого лечения».
+describe("Мастер-Хирургеон: +2 Раны", () => {
+  const wounded = () => { const p = person(); p.system.wounds = { value: 5, max: 20, critical: 0 }; return p; };
+
+  it("Первая Помощь с Талантом — на 2 Раны больше", async () => {
+    grant("medic.core.masterChirurgeon");
+    const patient = wounded();
+    captured.nextRoll = 1;
+    await applyHealing(person({ medicae: 40 }), patient, { mode: "firstAid", mod: 0, bonus: 0 });
+    expect(patient.system.wounds.value).toBe(5 + 2 + 2);
+  });
+
+  it("провал — ничего не прибавляет", async () => {
+    grant("medic.core.masterChirurgeon");
+    const patient = wounded();
+    captured.nextRoll = 99;
+    await applyHealing(person({ medicae: 40 }), patient, { mode: "firstAid", mod: 0, bonus: 0 });
+    expect(patient.system.wounds.value).toBe(5);
+  });
+});
+
+// QA прогон 32: медик-игрок лечит чужого бойца — Раны и метки пишет ГМ по сокету.
+describe("Первая Помощь чужому бойцу", () => {
+  let prev;
+  const emitted = [];
+  beforeEach(() => {
+    emitted.length = 0;
+    prev = { socket: globalThis.game.socket, users: globalThis.game.users, user: globalThis.game.user };
+    globalThis.game.socket = { emit: (_c, p) => emitted.push(p) };
+    globalThis.game.users = { activeGM: { id: "gm" } };
+    globalThis.game.user = { id: "u1", isGM: false };
+  });
+  afterEach(() => Object.assign(globalThis.game, prev));
+  it("пациент не свой — запись уходит ГМу (Раны и метка Первой Помощи), сам лист не трогается", async () => {
+    const patient = person(); patient.system.wounds = { value: 5, max: 10, critical: 0 };
+    patient.isOwner = false;
+    patient.uuid = "Actor.patient";
+    const writes = [];
+    patient.update = async d => { writes.push(d); };
+    const medic = person(); medic.uuid = "Actor.medic";
+    captured.nextRoll = 1;
+    await applyHealing(medic, patient, { mode: "firstAid", mod: 0, bonus: 0 });
+    expect(writes).toEqual([]);
+    const op = emitted.find(e => e.op?.kind === "medicHeal")?.op;
+    expect(op).toMatchObject({ kind: "medicHeal", firstAid: { success: true }, healer: true });
+    expect(op.amount).toBeGreaterThan(0);
+  });
+});

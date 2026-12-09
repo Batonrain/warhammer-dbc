@@ -8,7 +8,9 @@ const read = p => fs.readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 describe("activeGM вместо isGM", () => {
   it("updateWorldTime со сроками активаций/Инзорцизма/Монозависимого", () => {
     const src = read("module/hooks.mjs");
-    const at = src.indexOf("clearExpiredActivations(game.time.worldTime)");
+    // Такт времени мира: «now» = game.time.worldTime (возврат QA 03.12).
+    const at = src.indexOf("clearExpiredActivations(now)");
+    expect(at).toBeGreaterThan(0);
     const head = src.slice(src.lastIndexOf('Hooks.on("updateWorldTime"', at), at);
     expect(head).toContain("game.users.activeGM?.isSelf");
     expect(head).not.toMatch(/!game\.user\.isGM\)/);

@@ -5,7 +5,7 @@
   "folder": "88LWPn2KFfFQfTyn",
   "system": {
     "description": "",
-    "notes": "Не смоделировано: числовой эффект масштабируется Пси-Рейтингом/Интеллектом, но сочетается с условием, вторым слагаемым или множественной целью, не сводясь к одной чистой testMod-записи (в отличие от 3 записей пака, механизированных отдельно).",
+    "notes": "Система делает: кнопка Blinding (PR−3) на карточке успеха; визоры от неё не спасают.",
     "cost": 75,
     "discipline": "thaumaturgy",
     "subtype": "Малые психосилы",
@@ -23,7 +23,13 @@
     "damage": "",
     "damageType": "energy",
     "penetration": 0,
-    "weaponProps": [],
+    "weaponProps": [
+      {
+        "key": "blinding",
+        "rating": "(PR-3+abs(PR-3))/2",
+        "rating2": 0
+      }
+    ],
     "charDamageStat": "",
     "charDamageFormula": "",
     "profiles": [],

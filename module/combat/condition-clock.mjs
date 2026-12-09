@@ -25,6 +25,7 @@
 import { chainRejectionClock } from "./wild-psyker.mjs";
 import { medusaHungerClock } from "./medusa.mjs";
 import { fatigueChangeFields, announceFatigueChange, conditionApplyFields } from "../sheets/tabs/conditions.mjs";
+import { faintHeldByLock } from "../rules/fatigue-locks.mjs";
 import { uselessClockStep, SIDE_LABELS } from "../rules/useless-limbs.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
@@ -34,12 +35,17 @@ import { unlinkedTokens } from "../migrations/unlinked-tokens.mjs";
 import { healingClock } from "./healing-clock.mjs";
 import { ogrynRegenClock } from "./ogryn-regen.mjs";
 import { haywireFieldClock } from "./bone-head.mjs";
+import { demonWeaponClock } from "./demon-weapon-clock.mjs";
 import { extraWoundDailyClock } from "../apps/naga-traits.mjs";
 import { charLossClockStep, actorRecoveryPolicy, charLossPortions, charLossPortionsStep } from "../rules/char-loss.mjs";
 import { serumHookClock } from "./replicant.mjs";
+import { vitalHazardsClock } from "./vital-hazards.mjs";
+import { tempLockClock } from "./temperature-hazard.mjs";
+import { diseaseCourseClock } from "./disease-course.mjs";
 import { limbRegenClock } from "./limb-regen.mjs";
 import { sceneRadiationClock } from "./radiation-scene.mjs";
 import { armourMongerClock } from "./armour-monger.mjs";
+import { critPenaltyHoursClock } from "./crit-penalties.mjs";
 import { drugWithdrawalClock } from "./drug-withdrawal.mjs";
 import { drugExpiryClock } from "./drug-expiry.mjs";
 import { rotsmithClock, gloriousRustClock } from "./plague-marine.mjs";
@@ -64,6 +70,9 @@ async function fatigueFaintClock(actor, { to }) {
     await actor.update({ "system.conditions.fatigueFaintWakeAt": 0 });
     return;
   }
+  // Обморок от жары/холода (core-11): «не может прийти в себя, пока не
+  // покинет жару / не отогреется» — таймер ждёт снятия замка.
+  if (faintHeldByLock(actor)) return;
   const stored = Math.max(0, Number(actor.system?.fatigue?.value) || 0);
   const res = fatigueChangeFields(actor, stored - 1, { wake: true });
   // Порог 0 (T.b+W.b = 0) — ветка пробуждения не срабатывает сама; таймер
@@ -155,9 +164,24 @@ async function uselessLimbsClock(actor, { to }) {
  * иначе смерть от Гангрены в том же отрезке оставила бы мёртвого «в
  * обмороке» с таймером.
  */
+/** Пси-чутьё вне боя: «до начала следующего Хода» — без Ходов метка гаснет через минуту (ревью). */
+async function psySenseExpireClock(actor, { to }) {
+  const f = actor.getFlag?.(NS, "psySenseUntilNextTurn");
+  if (f && !game.combat?.started && Number(to) - (Number(f.at) || 0) >= 60) await actor.unsetFlag(NS, "psySenseUntilNextTurn");
+}
+
 export const CONDITION_CLOCK_HANDLERS = [
+  { id: "psySenseExpire", run: psySenseExpireClock },
   { id: "fatigueFaint", run: fatigueFaintClock },
   { id: "gangrene",     run: gangreneClock },
+  // Плацебо вне боя (срок по часам, rules/medic-chemistry.mjs).
+  { id: "placebo", run: async actor => { if (actor?.flags?.[NS]?.placebo) await (await import("./medic-chemistry.mjs")).placeboSweep(actor); } },
+  // Ушёл из жары / отогрелся (core-11 п.1.2) — замок Усталости и урона в T
+  // снят, обморок от жары/холода пройдёт на следующем тике fatigueFaint.
+  { id: "temperatureLocks", run: tempLockClock },
+  // Штрафы крита «на N часов» (core-14): истёкшие снимаются записью — лист и
+  // Движение (SPD вдвое «на 1d10 часов») пересчитываются сразу после перемотки.
+  { id: "critPenaltyHours", run: critPenaltyHoursClock },
   // Обескровливание: «снимает с себя 1 Обескровливания в час» (wdbc-x1nz.2.92)
   // и пробуждение, когда уровень сошёл до предела — combat/condition-ticks.mjs.
   { id: "haemorrhage",  run: haemorrhageHourly },
@@ -179,12 +203,22 @@ export const CONDITION_CLOCK_HANDLERS = [
   // Поле Haywire вокруг Огрина с BONE-Head гаснет на 2 за каждые 5 с
   // (Раунд) — combat/bone-head.mjs.
   { id: "haywireField", run: haywireFieldClock },
+  // Демоническое оружие (стр. 429): срок Подчинения и попытки демона Непокорного оружия.
+  { id: "demonWeapon", run: demonWeaponClock },
   // «+1 Рана в сутки» сверх обычного лечения (Изуверская Физиология Наги,
   // apps/naga-traits.mjs) — после обычного лечения, чтобы видеть его итог.
   { id: "extraWoundDaily", run: extraWoundDailyClock },
   // Урон в Характеристики: 1 в час, блоки/замедления — записи charRecovery
   // (wdbc-x1nz.2.83, rules/char-loss.mjs). Молча — без карточки на каждый час.
   { id: "charLoss", run: charLossClock },
+  // Жажда, голод, недосыпание (core-11 п.1.1, «Опасности» стр. 483): каждые
+  // сутки сверх нормы — тест T, провал — урон в Характеристики, Усталость под
+  // замком (combat/vital-hazards.mjs). После charLoss — урон этого отрезка не
+  // должен тут же «восстановиться» тем же шагом.
+  { id: "vitalHazards", run: vitalHazardsClock },
+  // Течение болезней (core-11 п.2): тесты по часам, утренний урон, срок
+  // «проходит сама» — combat/disease-course.mjs. После charLoss по тому же доводу.
+  { id: "diseaseCourse", run: diseaseCourseClock },
   // Крючок Сывороток (Репликант): неделя без сыворотки — 1d5 урона в S и T
   // каждые 8 ч (combat/replicant.mjs). После charLoss: урон этого отрезка не
   // должен тут же «восстановиться» тем же шагом.
@@ -235,7 +269,14 @@ async function charLossClock(actor, { to }) {
 export async function sweepConditionClock(actor, { from, to } = {}) {
   if (!actor || !(Number(to) > Number(from))) return;
   // Мёртвому часы Состояний не идут: он не просыпается и не гниёт дальше.
-  if (actor.getFlag?.(NS, "deceased")) return;
+  // Кроме восстания Зомби (Чума Неверия: «через 7 минут он встаёт»).
+  if (actor.getFlag?.(NS, "deceased")) {
+    if (actor.getFlag?.(NS, "diseaseRise")) {
+      try { await (await import("./disease-course.mjs")).diseaseRiseClock(actor, { to: Number(to) }); }
+      catch (err) { console.error(`warhammer-dbc | восстание Зомби — ${actor.name}:`, err); }
+    }
+    return;
+  }
   for (const handler of CONDITION_CLOCK_HANDLERS) {
     try {
       await handler.run(actor, { from: Number(from), to: Number(to) });

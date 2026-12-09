@@ -16,12 +16,12 @@ import { hasRuleFlag } from "../rules/flags.mjs";
 import { tokenDocEdgeDistance } from "../regions/auras.mjs";
 import { findBestiaryActor } from "../apps/demon-summon.mjs";
 import {
-  TRANSMOGRIFICATION_CAP, horrorSplitInto, horrorSplitCount, horrorSplitBlocked, heraldLocusRadius
+  TRANSMOGRIFICATION_CAP, horrorSplitInto, horrorSplitCount, horrorSplitBlocked, heraldLocusRadius, horrorSplitInherit
 } from "../rules/horror-split.mjs";
 
 /** Стоит ли Ужас в радиусе Локуса Трансмогрификации дружественного Герольда Тзинча. */
 export function underTransmogrification(actor, scene = globalThis.canvas?.scene) {
-  const mine = actor?.getActiveTokens?.(false, true)?.[0]?.document;
+  const mine = actor?.getActiveTokens?.(false, true)?.[0]; // (false, true) уже отдаёт TokenDocument
   if (!mine || !scene) return false;
   for (const t of scene.tokens ?? []) {
     const h = t.actor;
@@ -52,7 +52,7 @@ export async function spawnHorrorSplit(actorUuid, count, into) {
   if (!orig) return { ok: false, reason: "Ужас не найден." };
   const src = await findBestiaryActor(into);
   if (!src) return { ok: false, reason: `«${into}» не найден в Бестиарии — разместите вручную.` };
-  const tok = orig.getActiveTokens?.(false, true)?.[0]?.document;
+  const tok = orig.getActiveTokens?.(false, true)?.[0]; // (false, true) уже отдаёт TokenDocument
   const scene = tok?.parent ?? globalThis.canvas?.scene;
   if (!scene) return { ok: false, reason: "Нет сцены для новых Ужасов." };
   const grid = scene.grid?.size || 100;
@@ -62,6 +62,8 @@ export async function spawnHorrorSplit(actorUuid, count, into) {
     const data = src.toObject();
     delete data._id;
     data.folder = orig.folder?.id ?? null;
+    // «Под тем же контролем» (597-r1): Хозяин, Владычество и Командование оригинала.
+    foundry.utils.mergeObject(data, horrorSplitInherit(orig));
     const a = await Actor.create(data);
     if (!a) continue;
     const [dx, dy] = offsets[i % offsets.length];

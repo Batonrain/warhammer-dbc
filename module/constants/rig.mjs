@@ -86,7 +86,7 @@ export function slotVariants(entry) {
     key:     v.key || `v${i}`,
     label:   v.label || v.size,
     size:    v.size || entry.size,
-    awkward: !!v.awkward
+    awkward: v.awkward === "veryAwkward" ? "veryAwkward" : !!v.awkward
   }));
   return [base, ...rest];
 }
@@ -163,6 +163,31 @@ export function inAwkwardRigLocation(actor, item) {
   if ((rig.system?.rig?.comfort || "normal") !== "normal") return true;
   if (isBackpack) return false;
   return !!expandSlots(rig).find(sl => sl.id === loc)?.awkward;
+}
+
+/**
+ * «Очень неудобное» место (core-12-m п.11.3, стр. 27): «не даёт… перемещаться в
+ * Ход снятия/укладки». Разгрузка целиком «очень неудобная» или такой слот.
+ */
+export function inVeryAwkwardRigLocation(actor, item) {
+  const loc = (actor?.getFlag?.(NS, FLAG) || {})[item?.id];
+  if (!loc || hasRuleFlag(actor, TAKE_EVERYTHING_FLAG)) return false;
+  const isBackpack = loc.startsWith("bp:");
+  const rig = actor.items?.get?.(isBackpack ? loc.slice(3) : loc.split(":")[0]);
+  if (!rig) return false;
+  if ((rig.system?.rig?.comfort || "normal") === "veryAwkward") return true;
+  if (isBackpack) return false;
+  return expandSlots(rig).find(sl => sl.id === loc)?.awkward === "veryAwkward";
+}
+
+/** Метка Хода «доставал/укладывал из очень неудобного места» — перемещаться нельзя. */
+export const RIG_NO_MOVE_FLAG = "rigNoMoveTurn";
+
+/** Действует ли метка в этот Ход (бой, Раунд и Ход совпадают). */
+export function rigNoMoveActive(actor, combat = globalThis.game?.combat) {
+  const m = actor?.getFlag?.(NS, RIG_NO_MOVE_FLAG);
+  if (!m || !combat?.started) return false;
+  return m.combatId === combat.id && m.round === combat.round && m.turn === combat.turn;
 }
 
 // Мелочь, надетая прямо на другой предмет (визор на шлеме, крепление на

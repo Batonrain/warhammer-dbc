@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Ранец с грав-суспензорами и парой реактивных двигателей для замедления падения.",
-    "notes": "Не смоделировано целиком: Operate(Aeronautica)+30/+0 — пороги специфичных тестов, не общий бонус группового Навыка Operate.",
+    "notes": "Надето: при падении (кнопка Падения) сам бросается Operate (Aeronautica)+30 (Good/Best +40): успех — посадка без урона, провал — высота = Провалы м и Группирование как обычно; Poor — сперва 1d10, на 1 не срабатывает. Неактивный — галочка −10 к тестам А на движение тела. Замедленное падение 5 м/Ход, SPD 3, Уклонения в падении, Flyer (4) в невесомости, батарея 60 Раундов, Best — форсаж Flyer (3) — за столом.",
     "quantity": 1,
     "weight": 12,
     "availability": 1,
@@ -38,7 +38,30 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "gravchute": true,
+      "mechanics": [
+        {
+          "id": "gravchuteGrp001",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "gravchuteAgPen1",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "char",
+              "rerollChar": "ag",
+              "value": -10,
+              "modValueMode": "flat",
+              "modAuto": false,
+              "label": "Гравишют неактивен: −10 к тестам А на движение тела"
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

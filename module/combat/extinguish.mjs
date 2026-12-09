@@ -38,6 +38,9 @@
 
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { testOutcome } from "../rules/roll-outcome.mjs";
+import { loomRerolls } from "../rules/psy-fields.mjs";
+import { unquenchable } from "../rules/psy-arms.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
 import { spendActionPoints } from "./action-economy.mjs";
 import { conditionApplyFields, conditionRemoveFields } from "../sheets/tabs/conditions.mjs";
@@ -81,6 +84,10 @@ export async function extinguishBurning(actor, patient = actor, { mod = 0, dropA
     ui.notifications.warn(`${patient.name}: не горит.`);
     return null;
   }
+  if (unquenchable(patient)) {
+    ui.notifications.warn(`${patient.name}: горит психосилой «Верхом на Пламени» — не потушить, пока она поддерживается.`);
+    return null;
+  }
   const self = sameActor(actor, patient);
   // skipContact — сближение входит в составное действие (Фронтовой Медик: Натиск к
   // союзнику), токен ещё не подошёл, а ОД уже оплачены.
@@ -103,10 +110,17 @@ export async function extinguishBurning(actor, patient = actor, { mod = 0, dropA
   const t = auto
     ? { base: 0, eff: null, rv: null, parts: [], roll: null, success: true }
     : await rollConditionCharTest(actor, "ag", bookMod + (Number(mod) || 0) + fireman);
+  // Веретено в Огне (rules/psy-fields.mjs): успешное тушение перебрасывается.
+  const loom = !auto && t.success && loomRerolls(actor) ? { first: t.rv } : null;
+  if (loom) {
+    loom.roll = await new Roll("1d100").evaluate();
+    t.rv = loom.roll.total;
+    t.success = testOutcome(t.rv, t.eff).success;
+  }
   const critFail = auto ? false : criticalOutcome(t.rv).failure;
   const success = t.success && !critFail;
 
-  const lines = [];
+  const lines = loom ? [`<div class="roll-threshold">Веретено в Огне: успех (${loom.first}) переброшен → <b>${t.rv}</b></div>`] : [];
   if (success) {
     await patient.update({
       ...conditionRemoveFields("burning"),
@@ -147,7 +161,7 @@ export async function extinguishBurning(actor, patient = actor, { mod = 0, dropA
     outcome: outcomeHtml(success, success
       ? `Пламя сбито — ${esc(patient.name)} больше не горит (${apCost > 0 ? "полудействие" : "в составе действия"}).`
       : `Не удалось — ${esc(patient.name)} всё ещё горит (${apCost > 0 ? "полудействие потрачено" : "действие потрачено"}).`)
-  }, { rolls: auto ? [] : [t.roll], sound: !auto });
+  }, { rolls: auto ? [] : [t.roll, ...(loom ? [loom.roll] : [])], sound: !auto });
   return { success, critFail, eff: t.eff, rv: t.rv, auto };
 }
 

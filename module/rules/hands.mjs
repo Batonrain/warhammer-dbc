@@ -14,12 +14,13 @@
 //  фолбэк на чтение, ничего не мигрируем на живых листах).
 // ════════════════════════════════════════════════════════════════════════════
 
+import { shieldModsOn, shieldFolded, paviseDeployed } from "./shield-mods.mjs";
 import { parseGrips, RANGED_GRIPS } from "../constants/combat.mjs";
 import { resolveWeaponPropsList, aggregateAuto } from "../combat/weapon-properties.mjs";
 import { getModEffects, mergeWeaponPropEntries, getActiveMods } from "../combat/weapon-mods.mjs";
 import { isHandShield } from "../combat/hand-shield.mjs";
 import { isMultipleArmsTrait } from "./cybernetic-excellence.mjs";
-import { isFusedByHandOfDeath } from "./hand-of-death.mjs";
+import { isFusedToHand } from "./hand-of-death.mjs";
 import { hasRuleFlag } from "./flags.mjs";
 import { hasAbility } from "./ability-by-key.mjs";
 import { manifestedGift, itemHasName } from "./predicates.mjs";
@@ -31,6 +32,7 @@ import { ironGardenHandsDiscount, ironGardenSharesHand } from "./iron-garden.mjs
 import { livingArsenalOneHand, isShoulderWeapon } from "./obliterator-talents.mjs";
 import { precisionTelekinesisArms } from "./telekinetic-blades.mjs";
 import { equippedTerminatorArmour } from "./terminator-armour.mjs";
+import { potenceTwoHandMode } from "./bronenosets-talents.mjs";
 
 const NS = "warhammer-dbc";
 const BASE_HANDS = 2;
@@ -59,7 +61,7 @@ export function currentMeleeGrip(item) {
   // Рука Смерти (wdbc-hftn, стр. 46): срослось с рукой — всегда Стандартный
   // Хват "1р", даже если раньше был другой (Об/Бл/Кл/Мх/Хв) или предмет
   // изначально двуручный. Игнорирует сохранённый hudGrip намеренно.
-  if (isFusedByHandOfDeath(item)) return "1р";
+  if (isFusedToHand(item)) return "1р";
   const flagged = item.getFlag?.(NS, "hudGrip");
   if (flagged) return flagged;
   return parseGrips(item.system?.grips)[0] || "1р";
@@ -171,13 +173,18 @@ export function weaponHandsRequired(item, actor = item?.parent) {
   const sys = item.system || {};
   // Тестудо (rules/testudo.mjs): щит на мехадендрите руку не занимает. Флаг читается
   // строкой — импорт testudo.mjs сюда не нужен.
-  if (isHandShield(item)) return (item.flags?.["warhammer-dbc"]?.dendriteMounted
-    ?? item.getFlag?.("warhammer-dbc", "dendriteMounted")) ? 0 : 1;
+  // Моды щита (И-10, rules/shield-mods.mjs): сложенный Складной «не мешает другому оружию этой рукой»,
+  // установленная Павеза стоит на земле — руку не занимают.
+  if (isHandShield(item)) {
+    if (item.flags?.["warhammer-dbc"]?.dendriteMounted ?? item.getFlag?.("warhammer-dbc", "dendriteMounted")) return 0;
+    const mods = shieldModsOn(actor, item.id);
+    return (shieldFolded(mods) || paviseDeployed(mods)) ? 0 : 1;
+  }
   // Рука Смерти: сросшееся оружие работает одной рукой, даже если профиль
   // требовал двух (стр. 46) — гейт до ветвления мелейное/дальнобойное, оба
   // случая читают sys.grips/RANGED_CLASS_HANDS ниже, которых это правило не
   // касается.
-  if (isFusedByHandOfDeath(item)) return 1;
+  if (isFusedToHand(item)) return 1;
   // «Руки не занимает» — свойство самой вещи, а не её дальнобойности: проверка
   // стоит ДО ветвления melee/ranged (wdbc-9dg8). Пальцевое (перстень на палец)
   // здесь же — по книге его можно надеть на каждый палец и стрелять
@@ -186,6 +193,8 @@ export function weaponHandsRequired(item, actor = item?.parent) {
   if (isShoulderWeapon(item)) return 0;
   const auto = effectiveAuto(item, actor);
   if (auto.independent || auto.wrist || auto.digital) return 0;
+  // Могущество (Броненосец): одноручное в режиме двуручного хвата — одной рукой.
+  if (sys.weaponClass === "melee" && potenceTwoHandMode(actor, item, currentMeleeGrip(item))) return 1;
   if (sys.weaponClass === "melee") return terminatorOneHand(actor, MELEE_GRIP_HANDS[currentMeleeGrip(item)] ?? 1);
   // Стационарное: класс решает РАНЬШЕ данных (wdbc-7utm). У станкового хват
   // «2р» описывает, как за него берутся, а не сколько рук оно отнимает у
@@ -409,6 +418,15 @@ export function grappleHandsUsed(actor) {
  * Сводка занятости рук актора. exclude — id предмета, который не учитывать
  * (проверка «хватит ли рук, если снять/не считая вот этот»).
  */
+/**
+ * Плеть Подчинения (стр. 341, пачка Ж): «Нужна свободная рука… Плеть занимает
+ * руку», пока держит жертву — пока у силы есть срок (метка psyTimed).
+ */
+export function psyLashHands(actor) {
+  return [...(actor?.items ?? [])].filter(i => i?.type === "psychicPower" && i.flags?.[NS]?.psyTimed
+    && itemHasName(i, "Lash of Submission")).length;
+}
+
 export function handsOccupied(actor, { exclude = null } = {}) {
   const items = handHeldItems(actor).filter(i => i.id !== exclude);
   // Борьба (стр. 12, wdbc-x1nz.2.77): «Одна из рук Атакующего занята
@@ -424,7 +442,7 @@ export function handsOccupied(actor, { exclude = null } = {}) {
   // exclude действует и здесь: исключённый дендрит из группы не считается.
   const used  = items.reduce((sum, i) => sum + weaponHandsRequired(i, actor), 0)
               - ironGardenHandsDiscount(actor, i => weaponHandsRequired(i, actor), { exclude })
-              - stumpShields + grappleHandsUsed(actor);
+              - stumpShields + grappleHandsUsed(actor) + psyLashHands(actor);
   const max   = maxHands(actor);
   // Запястья: предметы на запястье плюс щиты на обрубках. Без руки запястья нет.
   const wrists = maxWrists(actor);

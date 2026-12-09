@@ -77,6 +77,7 @@
 import { isKnownCapability } from "../constants/capabilities.mjs";
 import { entryWhenOk } from "./mech-when.mjs";
 import { gearQualityRollMod } from "../constants/quality.mjs";
+import { onceLimitKey } from "./once-limit.mjs";
 import { RAGE_NO_BS_PENALTY, RAGE_BS_RULE_ID } from "./rage.mjs";
 import { conditionRulesFor, ALT_SENSES_CAPABILITIES } from "./library/conditions.mjs";
 // Лист-модуль (только константы календаря): круга импортов не замыкает (wdbc-795h).
@@ -89,14 +90,22 @@ import { addictionRecords, readWithdrawalEntries } from "./drug-withdrawal.mjs";
  * как одноимённая Черта по имени (conditions.blinded.altSenses). Изнутри
  * `when` Возможность не спросить (рекурсия отбора), поэтому вытесняет
  * носитель самой Возможности.
+ *
+ * Таблица собирается при первом обращении, а не при загрузке модуля: rage.mjs через
+ * predicates.mjs замыкает круг импортов на этот файл, и если первым загружен rage.mjs,
+ * его константы здесь ещё не готовы — ключ получался «undefined», и Модуль Агрессии
+ * Best.Q переставал снимать штраф BS (красный aggression-module.test.mjs, 01.12.2026).
  */
-const CAPABILITY_OVERRIDES = {
-  ...Object.fromEntries(
-    ALT_SENSES_CAPABILITIES.map(key => [key, ["conditions.blinded", "conditions.blinded.blindFighting"]])),
-  // Модуль Агрессии Best.Q: «убирает штраф к BS в Ярости» — гасит только
-  // BS-строку Ярости; штрафы к I и F (последний снимает Cold Fury) остаются.
-  [RAGE_NO_BS_PENALTY]: [RAGE_BS_RULE_ID]
-};
+let _capabilityOverrides = null;
+function capabilityOverrides() {
+  return _capabilityOverrides ??= {
+    ...Object.fromEntries(
+      ALT_SENSES_CAPABILITIES.map(key => [key, ["conditions.blinded", "conditions.blinded.blindFighting"]])),
+    // Модуль Агрессии Best.Q: «убирает штраф к BS в Ярости» — гасит только
+    // BS-строку Ярости; штрафы к I и F (последний снимает Cold Fury) остаются.
+    [RAGE_NO_BS_PENALTY]: [RAGE_BS_RULE_ID]
+  };
+}
 
 const SYSTEM = "warhammer-dbc";
 
@@ -133,7 +142,10 @@ function scopeTarget(rawScope, entry, ruleId, what) {
   // «+20 и переброс», Cloven One / Копытный Зверолюда — «+20». Не «char:ag»:
   // тот ловил бы любой тест Ловкости. evasion — тест Избегания (Уклонение или
   // Парирование), в т.ч. кнопкой защиты на карточке атаки (rules/defence-reroll.mjs).
-  if (["all", "attack", "initiative", "social", "instability", "shield", "opposed", "morale", "suppression", "climbing", "terrain", "vsExorcism", "noosphere", "coilCharge", "psychicPower", "psychicMind", "psychicDirect", "psychicDetect", "interrogation", "requisition", "evasion"].includes(scope)) return scope;
+  // ritual — тест ритуала (apps/ritual-cast.mjs, ctx.ritual): Раздирающий Комплект, Кастрианская Душеклеть (инструменты, core стр. 261).
+  if (["all", "attack", "initiative", "social", "instability", "shield", "opposed", "morale", "suppression", "climbing", "terrain", "vsExorcism", "noosphere", "coilCharge", "psychicPower", "psychicMind", "psychicDirect", "psychicDetect", "possession", "interrogation", "requisition", "evasion", "poison", "disease", "ritual"].includes(scope)) return scope;
+  // weapon:unarmed — атаки безоружные/естественным оружием (resolve-test.mjs::attackScopeApplies, ctx.unarmed).
+  if (scope === "weapon:unarmed") return scope;
   if (scope === "char") {
     const key = String(entry.rerollChar || "").trim();
     if (key) return `char:${key.toLowerCase()}`;
@@ -294,6 +306,9 @@ function ruleFromEntry(item, entry, groupId = null) {
         mode: entry.rerollMode === "keepWorst" ? "keepWorst"
             : entry.rerollMode === "reverse" ? "reverse" : "keepBest",
         rolls: entry.rerollMode === "reverse" ? 1 : 2,
+        // «Раз в Раунд/сцену/…» (поле rerollLimit, данные): счётчик на акторе
+        // (rules/roll-mods.mjs::onceLimit, тратит combat/angel-hunters.mjs::commitRerollUse).
+        ...(entry.rerollLimit ? { limit: onceLimitKey(entry.rerollLimit, `${item.id ?? item._id ?? item.name}-${entry.id ?? ""}`) } : {}),
         // who:"target" — переброс НАВЯЗАН цели: «заставить цель перебросить
         // Избегание» (Локус Кровопролития), «заставить цель соблазнения
         // перебросить встречный тест» (Локус Очарования). Без пометки демон
@@ -372,8 +387,11 @@ function ruleFromEntry(item, entry, groupId = null) {
       // «Рейтинг» Конструктора («ceil(cor/2)»), но testMod живой запрос — строка
       // едет как есть, effectValue() (resolve-test.mjs) считает от ctx.actor
       // заново на каждый бросок, не один раз при получении предмета.
+      // «x» у Техночуда — выбранный X его цены (пачка Ж): подставляется сразу, остальное — на броске.
       : entry.modValueMode === "formula"
-      ? { kind: "rollBonus", target, formula: String(entry.value ?? "0") }
+      ? { kind: "rollBonus", target, formula: item.type === "techPower"
+          ? String(entry.value ?? "0").replace(/(?<![a-z.])x(?![a-z])/gi, String(Math.max(0, Number(item.system?.xValue) || 0)))
+          : String(entry.value ?? "0") }
       : { kind: "rollBonus", target, value: Number(entry.value) || 0 };
     // modAuto — «сам, без галочки» (wdbc-6rjtc.8): навязанный штраф вроде
     // Poor.Q импланта игрок не выбирает, он едет в autoMods (блок «Состояние
@@ -388,7 +406,11 @@ function ruleFromEntry(item, entry, groupId = null) {
     // значит, тест «с этим снаряжением»; rollModsFromRules добавит строку качества
     // один раз на предмет (constants/quality.mjs::gearQualityRollMod).
     const qualityMod = effect.kind === "rollBonus" ? gearQualityRollMod(item) : null;
-    return { id, label: entry.label || item.name, when: {}, effects: [effect],
+    // «Только на слабовольных» (Величие: W.b цели не выше ½PR) — порог от эPR каста
+    // (sustainedEpr), иначе от текущего Пси-Рейтинга силы; сверяется на броске с целью.
+    const wbHalfPr = entry.when?.targetWbMaxHalfPr
+      ? Math.floor((Number(item.system?.sustainedEpr ?? item.system?.currentRating ?? item.parent?.system?.psyker?.rating) || 0) / 2) : null;
+    return { id, label: entry.label || item.name, when: wbHalfPr != null ? { targetWbMax: wbHalfPr } : {}, effects: [effect],
       ...(qualityMod ? { qualityMod: { ...qualityMod, itemId: item.id ?? item.name, itemName: item.name } } : {}) };
   }
 
@@ -505,7 +527,7 @@ function ruleFromEntry(item, entry, groupId = null) {
       : null;
     return { id, label: entry.label || item.name, when: {},
              effects: [{ kind: "grantFlag", target: key, ...(cost ? { cost } : {}) }],
-             ...(CAPABILITY_OVERRIDES[key] ? { overrides: CAPABILITY_OVERRIDES[key] } : {}) };
+             ...(capabilityOverrides()[key] ? { overrides: capabilityOverrides()[key] } : {}) };
   }
 
   if (entry?.kind === "script") {
@@ -572,8 +594,19 @@ export function rulesFromItemMechanics(items, isActive = () => true, actor = nul
     }
   };
   for (const item of items || []) {
-    if (!isActive(item)) continue;
+    if (isActive(item)) {
+      for (const group of mechanicsOf(item)) walk(item, group.entries, group.operator, group.id);
+      continue;
+    }
+    // Выключенное Техночудо (без Процесса и срока — isItemActive даёт false,
+    // возврат QA 01.12, Катафатический Гимн): его кнопка на панели и есть
+    // применение чуда, поэтому она видна, пока чудо известно. Прочие записи
+    // выключенного чуда (бонусы, возможности) по-прежнему не действуют.
+    if (item?.type !== "techPower") continue;
+    const before = out.length;
     for (const group of mechanicsOf(item)) walk(item, group.entries, group.operator, group.id);
+    const kept = out.splice(before).filter(r => r.effects?.every(e => e?.kind === "scriptAbility"));
+    out.push(...kept);
   }
   for (const [key, { mode, label, id }] of collectMitigations(items, isActive, actor)) {
     const rules = mitigationRules(key, mode === "half", label, id);

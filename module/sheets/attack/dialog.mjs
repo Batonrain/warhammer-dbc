@@ -15,6 +15,7 @@
 // ══════════════════════════════════════════════════════════════════════════
 
 import { NO_ENERGY_WEAPON_CAP, isEnergyWeapon } from "../../rules/mechanicus-monk-traits.mjs";
+import { swiftWeaponBlock, markSwiftWeapon } from "../../rules/swift-weapon.mjs";
 import { hasRuleFlag } from "../../rules/flags.mjs";
 import { planeAttackBlockReason } from "../../rules/incorporeal.mjs";
 import { veilPierceAllows, VEIL_PIERCE_FLAG } from "../../rules/spatial-instability.mjs";
@@ -26,7 +27,9 @@ import { spendActionPoints, apCostForActionType, spendReaction, canSpendReaction
 import { movementApCost } from "../../combat/psychic-sprint.mjs";
 import { fullFireOptionByValue, fullFireSecondThreshold, fullFireSecondBlockReason, secondRofBonus } from "../../rules/full-fire.mjs";
 import { weaponTrainingPenalty } from "../../rules/weapon-training.mjs";
+import { isVengeanceWeapon } from "../../rules/revenant.mjs";
 import { isMechadendriteWeapon, dendriteAttackBlock, DENDRITE_FOCUS_FLAG, DENDRITE_REACTION_FLAG } from "../../rules/mechadendrites.mjs";
+import { hasIronWhirlwind, ironWhirlwindCost, IRON_WHIRLWIND_HALVES_FLAG } from "../../rules/iron-whirlwind.mjs";
 import { attackedThisTurn } from "../../rules/turn-flags.mjs";
 import { isDendriteShield } from "../../rules/testudo.mjs";
 import { BATPACK_ROF } from "../../rules/batpack-dump.mjs";
@@ -46,6 +49,7 @@ import { canPayFuriousReaction, payFuriousReaction } from "../../combat/khorne-b
 import { AUTO_HIT_CAPABILITY, FULL_ATTACK_CAPABILITY, readAttackForm } from "./form.mjs";
 import { hateAttackApplies } from "../../rules/patron-abilities.mjs";
 import { hateAttackDegrees } from "../../rules/focused-wrath.mjs";
+import { logisLogarithmSpend } from "../../rules/logis-phase2.mjs";
 import { actorHasInfamyPoint, spendPatronAbility, INFAMY_ATTACK_TEST } from "../../apps/infamy-points.mjs";
 import { dualWieldMods, dualWieldActionType, missingSpecs, targetSpreadExceeded,
          SPEC_LABELS, TARGET_SPREAD_LIMIT_M } from "../../rules/dual-wield.mjs";
@@ -59,6 +63,8 @@ import { getModEffects } from "../../combat/weapon-mods.mjs";
 import { withEyeOfEnvy } from "../../rules/eye-of-envy.mjs";
 import { AIM_FOCUS_EXTENDED_FLAG } from "../../rules/aim-focus.mjs";
 import { commitRerollUse } from "../../combat/angel-hunters.mjs";
+import { CHAIN_SHOT_FLAG, chainShotCooldownReason } from "../../rules/moritat-talents.mjs";
+import { acidSpitBlockReason } from "../../rules/plague-marine.mjs";
 import { consumeFreeShot, freeShotBlockReason, runAndGunLockedNow, chargeAttackGate, chargeAttackStarted } from "../../combat/free-shot.mjs";
 import { freeShotLocksAim, freeShotCountsAsAttack } from "../../rules/run-and-gun.mjs";
 import { applyCoveringFireMarks } from "../../combat/covering-fire.mjs";
@@ -353,7 +359,24 @@ export function openAttackDialog(ctx) {
           if (dendriteBlock) { ui.notifications.warn(`⚠️ Мехадендриты: ${dendriteBlock}.`); return false; }
           if (isDendriteShield(item)) { ui.notifications.warn("⚠️ Тестудо: щитом на мехадендрите нельзя атаковать."); return false; }
           const dendriteReaction = dendriteMode === "reaction";
-          if (dendriteReaction && !canSpendReaction(actor, { physical: true })) {
+          // Псалом Железного Вихря (пачка Ж, rules/iron-whirlwind.mjs): ⚙ вместо Реакции —
+          // 1 ⚙, Дендрит-Лезвие/Мехатендрил ½ ⚙ (окр.▲ по всем атакам Хода). Спрашиваем.
+          let whirlwind = null;
+          if (dendriteReaction && hasIronWhirlwind(actor)) {
+            const plan = ironWhirlwindCost(item, Number(actor.getFlag?.("warhammer-dbc", IRON_WHIRLWIND_HALVES_FLAG)) || 0);
+            const cogNow = Number(actor.system?.cognition?.value) || 0;
+            if (cogNow >= plan.cost) {
+              const pay = await foundry.applications.api.DialogV2.confirm({
+                window: { title: "Псалом Железного Вихря" },
+                content: `<p>Атака мехадендритом: заплатить <b>${plan.cost} ⚙</b> (есть ${cogNow}) вместо Реакции?</p>`,
+                yes: { label: `${plan.cost} ⚙` }, no: { label: "Реакция" }, rejectClose: false
+              });
+              // Закрыл окно крестиком — отмена атаки, а не «за Реакцию» (ревью пачки Ж п.6).
+              if (pay === null) return false;
+              if (pay) whirlwind = plan;
+            }
+          }
+          if (dendriteReaction && !whirlwind && !canSpendReaction(actor, { physical: true })) {
             ui.notifications.warn("⚠️ Не хватает Реакций (атака мехадендритом).");
             return false;
           }
@@ -374,13 +397,20 @@ export function openAttackDialog(ctx) {
           // и лимит Атак не проверяет; Стрельба от Бедра — обычная Атака Хода, лимит действует.
           const freeShot = techniqueOpts?.freeShot ?? "";
           if (freeShot) {
-            const blocked = freeShotBlockReason(actor, freeShot);
+            const blocked = freeShotBlockReason(actor, freeShot, item);
             if (blocked) { ui.notifications.warn(`⚠️ ${blocked}.`); return false; }
           }
           // Стрельба на Бегу: оружие, которым стреляли на Натиске и не сложили, в рукопашной этот Ход молчит
           // (в т.ч. выстрел Штыковой Атаки) — combat/free-shot.mjs.
           const runAndGunLock = runAndGunLockedNow(actor, item, { isMelee });
           if (runAndGunLock) { ui.notifications.warn(`⚠️ ${runAndGunLock}.`); return false; }
+          // Кислотный Плевок через закрытый шлемом рот — нельзя (rules/plague-marine.mjs, 595-r6).
+          const acidBlock = acidSpitBlockReason(actor, item);
+          if (acidBlock) { ui.notifications.warn(`⚠️ ${acidBlock}.`); return false; }
+          // Цепной Выстрел: оружие цепочки остывает до конца следующего Раунда (rules/moritat-talents.mjs).
+          const chainCool = chainShotCooldownReason(actor.getFlag?.("warhammer-dbc", CHAIN_SHOT_FLAG), item.id,
+            { combatId: game.combat?.started ? game.combat.id : "", round: game.combat?.round ?? 0, chainShot: freeShot === "chainShot" });
+          if (chainCool) { ui.notifications.warn(`⚠️ ${chainCool}.`); return false; }
           if (!sabreSecond && !uncountedAttack && freeShotCountsAsAttack(freeShot) && !canTakeAttackAction(actor, { dendriteFocus: dendriteMode === "focus" })) {
             await ChatMessage.create({
               speaker: ChatMessage.getSpeaker({ actor: actor }),
@@ -485,6 +515,13 @@ export function openAttackDialog(ctx) {
             ui.notifications.warn(`⚠️ ${lockProblem}.`);
             return false;
           }
+          // Быстрая/Молниеносная — «только одним оружием в Ход» (core-12-m п.10).
+          const swiftTech = sel.maneuverKey === "swift" || sel.maneuverKey === "lightning";
+          const swiftBlock = swiftTech ? swiftWeaponBlock(actor, item.id) : "";
+          if (swiftBlock) {
+            ui.notifications.warn(`⚠️ ${swiftBlock}`);
+            return false;
+          }
           // Казнь: «еще одну атаку ПО НЕЙ» — цель та же, что у первой атаки серии.
           const execTarget = techniqueOpts?.payOnRoll?.execution?.targetUuid;
           if (isMelee && techniqueOpts?.executionFollow && execTarget && targetActor?.uuid !== execTarget) {
@@ -496,6 +533,14 @@ export function openAttackDialog(ctx) {
             ui.notifications.warn("⚠️ Казнь: цель уже убита — дополнительная атака не проводится.");
             return false;
           }
+          // Запреты модов — до списания ОД и лимита атак (возврат QA 01.12): Вторичные Триггеры (только одиночными),
+          // Ствол-рукоятка (только в Обратном Хвате), Откладывающий Банк (раскалено). Бросок (combat/attack.mjs)
+          // проверяет то же самое ещё раз — на случай вызова мимо окна.
+          if (!isMelee) {
+            const modGate = await import("../../combat/attack-mod-gates.mjs");
+            const gateMsg = modGate.rangedModGate(actor, item, { profile: sel.prof, rofMode: f.rofMode });
+            if (gateMsg) { ui.notifications.warn(`⚠️ ${gateMsg}`); return false; }
+          }
           // Свободная атака Таланта с кнопки карточки: всё ли ещё можно заплатить — до списания ОД.
           const payProblem = talentPayProblem(actor, techniqueOpts?.payOnRoll);
           if (payProblem) {
@@ -505,11 +550,18 @@ export function openAttackDialog(ctx) {
           if (isMelee && baseIsCharge(sel.baseKey) && !sabreSecond && !freeShot && !freeMelee.skipChargeGate) {
             chargeGate = await chargeAttackGate(actor);
             if (!chargeGate.ok) {
-              ui.notifications.warn(`⚠️ ${actor.name}: тест Подавления (Прикрывающий Огонь) провален — Натиск не удался.`);
+              ui.notifications.warn(chargeGate.reason ? `⚠️ ${actor.name}: ${chargeGate.reason}` : `⚠️ ${actor.name}: тест Подавления (Прикрывающий Огонь) провален — Натиск не удался.`);
               return false;
             }
           }
-          if (dendriteReaction) {
+          if (dendriteReaction && whirlwind) {
+            const cogNow = Number(actor.system?.cognition?.value) || 0;
+            if (cogNow < whirlwind.cost) { ui.notifications.warn("⚠️ Псалом Железного Вихря: не хватает ⚙."); return false; }
+            const usedDendrites = actor.getFlag?.("warhammer-dbc", DENDRITE_REACTION_FLAG) ?? [];
+            await actor.update({ "system.cognition.value": cogNow - whirlwind.cost,
+              [`flags.warhammer-dbc.${IRON_WHIRLWIND_HALVES_FLAG}`]: whirlwind.halves,
+              [`flags.warhammer-dbc.${DENDRITE_REACTION_FLAG}`]: [...usedDendrites, item.id] });
+          } else if (dendriteReaction) {
             if (!await spendReaction(actor, { physical: true })) {
               ui.notifications.warn("⚠️ Не хватает Реакций (атака мехадендритом).");
               return false;
@@ -559,6 +611,8 @@ export function openAttackDialog(ctx) {
           // Ресурс (ОД или Реакция Запрещённого Приёма) списан — атака состоялась,
           // засчитываем её в лимит Хода (стр. 12, wdbc-x1nz.2.30).
           if (!sabreSecond && !uncountedAttack && freeShotCountsAsAttack(freeShot)) await takeAttackAction(actor);
+          // Быстрая/Молниеносная этим оружием — метка ставится, только когда атака состоялась (ревью core-12).
+          if (swiftTech) await markSwiftWeapon(actor, item.id);
           if (dendriteFocusNew) await actor.setFlag("warhammer-dbc", DENDRITE_FOCUS_FLAG, true);
           if (veilPierceUsed) await actor.unsetFlag("warhammer-dbc", VEIL_PIERCE_FLAG);
           if (freeShot) await consumeFreeShot(actor, freeShot, item);
@@ -659,6 +713,15 @@ export function openAttackDialog(ctx) {
 
           // Атака Ненависти тратится реальным броском, как и Локус выше.
           if (hateUsed && !(await spendPatronAbility(actor, "khorneHatred", { test: INFAMY_ATTACK_TEST }))) return false;
+          // Усиление за Очки Бесчестия (core-10 п.3): списывается реальным броском; +10 каждое уже в Пороге.
+          if (f.infamyBoost) {
+            const { spendInfamyBoost } = await import("../../combat/infamy-boost.mjs");
+            const paid = await spendInfamyBoost(actor, f.infamyBoost, { test: INFAMY_ATTACK_TEST });
+            if (!paid) return false;
+            // Та же строка, что у теста Навыка (actor-sheet.mjs): за столом видно, чем усилен бросок (Sahara task-9e62).
+            await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
+              content: `<div class="wh-roll-result"><div class="roll-threshold">⚜ Усиление: ${f.infamyBoost} Очк. Бесчестия — +${paid.bonus} к атаке «${esc(item.name)}» (осталось ${paid.poolValue}).</div></div>` });
+          }
 
           // Bring It Down!/Валите Это! (rules/leadership-talents.mjs): Отряд
           // атакующего мог срезать бонус Общей Команды на бонусные кубы урона
@@ -696,6 +759,8 @@ export function openAttackDialog(ctx) {
           // перебросили после (Тирантикос, rules/dual-wield-talents.mjs::firstHandHitNow). Опции едут на
           // карточку-перебросок сами (hooks.mjs копирует atk.opts).
           const dualPairId = dualOff ? foundry.utils.randomID() : undefined;
+          // Логарифм Определённости (Логис): атака по цели с вложенными ЛД — автоуспех с 3 Успехами за ЛД.
+          const logisSpend = targetActor ? logisLogarithmSpend(actor, targetActor.uuid) : 0;
           const mainResult = await withEyeOfEnvy(actor, targetActor, f.char, () => _executeAttackRoll(
             actor, item, f.char, thresholdOf(f) - (f.aimHand === "off" ? aimAdjust : 0),
             batpackUsed ? "full" : (f.rofMode || rofModes[0]?.value),
@@ -705,13 +770,17 @@ export function openAttackDialog(ctx) {
               forceHit: helplessAutoHit, doubleDamage: helplessAutoHit,
               // Атака Ненависти — 1 Успех; с Сфокусированным Гневом по Ненавистной цели в рукопашной —
               // Inf.b Успехов (мин. 1, rules/focused-wrath.mjs).
-              fixedSuccessDeg: hateUsed ? hateAttackDegrees(actor, { isMelee, targetActor }) : ((autoHitUsed || techniqueOpts?.kneeStrike) ? 1 : undefined),
+              fixedSuccessDeg: logisSpend ? 3 * logisSpend
+                : hateUsed ? hateAttackDegrees(actor, { isMelee, targetActor }) : ((autoHitUsed || techniqueOpts?.kneeStrike) ? 1 : undefined),
+              ...(logisSpend ? { logisLogarithm: logisSpend } : {}),
               bringItDownDice,
               ...(dualPairId ? { dualPairId, dualHand: DUAL_HAND_MAIN } : {}),
               // Прицеливание (wdbc-1rno.5): actor.system.aiming уже сброшен в
               // "none" выше (actorUpdates), значение для Меткого/bonusDamageDice
               // нужно явным параметром, захваченным ДО сброса.
               aiming: currentAiming,
+              // Обход щита цели (стр. 240): "dome" | "penetrating" (Выпад) | "" — +20 к Избеганию и пропуск щита читает Код.
+              shieldBypass: (f.shieldBypass === "penetrating" && sel.maneuverKey !== "thrust") ? "" : (f.shieldBypass || ""),
               // Быстрая/Молниеносная — теперь Приём (стр. 14), а не отдельная
               // галочка: множитель попаданий включается выбором пилюли.
               isSwift: sel.maneuverKey === "swift", isLightning: sel.maneuverKey === "lightning",
@@ -743,7 +812,7 @@ export function openAttackDialog(ctx) {
               meleeShot: f.meleeShot,
               hiddenAttack: f.hiddenAttack,
               targetSurprised: f.targetSurprised,
-              shortRange: f.shortRange || f.pointBlank, pointBlank: f.pointBlank, maximal: f.maximal, twinVolley: f.twinVolley, plasmaBlast: f.plasmaBlast, bandIdx: f.bandIdx,
+              shortRange: f.shortRange || f.pointBlank, pointBlank: f.pointBlank, rangeBand: f.rangeBand, maximal: f.maximal, twinVolley: f.twinVolley, plasmaBlast: f.plasmaBlast, bandIdx: f.bandIdx,
               // forceMelee идёт в бросок вместе с профилем: окно считает вид
               // теста из ОБОИХ (attack-dialog.mjs: attackIsMelee(sys,
               // {forceMelee, profile})), и если сюда отдать только профиль,
@@ -854,7 +923,7 @@ export function openAttackDialog(ctx) {
                 aimTargets.find(t => t.value === f.aimVal),
                 {
                   ...mainRollOpts,
-                  fixedSuccessDeg: undefined,   // автопопадание (Локус/Ненависть) куплено за одну атаку, не за обе
+                  fixedSuccessDeg: undefined, logisLogarithm: undefined,   // автопопадание (Локус/Ненависть/Логарифм) куплено за одну атаку, не за обе
                   profile: staffIdx >= 0 ? atkProfilesOf(item)[staffIdx] : null, profileIdx: staffIdx,
                   reverseStrikeSecond: true,
                   dualPairId: undefined, dualHand: undefined,   // вторая атака посохом — не рука пары Тирантикоса
@@ -951,7 +1020,7 @@ export function openAttackDialog(ctx) {
             if (secondItem) {
               const trainOf = s => weaponTrainingPenalty({ actor, weaponType: s?.weaponType, weaponClass: s?.weaponClass,
                 isGrenade: s?.weaponType === "grenade", weaponName: item.name,
-                mechadendrite: isMechadendriteWeapon(item) }).total;
+                mechadendrite: isMechadendriteWeapon(item), pactWeapon: isVengeanceWeapon(item) }).total;
               // Тот же предмет, другой ствол: от оружия отличается только Тренировка по типу ствола.
               const weaponDelta = secondProfile
                 ? trainOf({ ...item.system, weaponType: secondProfile.weaponType || item.system.weaponType }) - trainOf(item.system)

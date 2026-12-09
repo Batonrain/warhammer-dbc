@@ -2,16 +2,27 @@ import { disabledActorTypes, featureForActorType, isFeatureEnabled,
          featureForRace, isRaceDisabled } from "../constants/features.mjs";
 import { prepareShipDerived } from "../rules/ship.mjs";
 import { prepareVehicleDerived } from "../rules/vehicle.mjs";
+import { gravStopped } from "../rules/grav-vehicle.mjs";
 import { pedalSpdBonus } from "../rules/pedal-to-metal.mjs";
 import { prepareHordeDerived } from "../rules/horde.mjs";
 import { prepareFormationDerived } from "../rules/formation.mjs";
 import { prepareSquadDerived } from "../rules/squad.mjs";
 import { prepareCharacterDerived } from "../rules/character.mjs";
 import { withRulesCache } from "../rules/collect.mjs";
+import { hasRuleFlag } from "../rules/flags.mjs";
+import { DARK_SOUL_FEAR_KEY, fearWithBonus, itemsCarryCapability } from "../rules/fear-bonus.mjs";
 import { lostSinceFirstAidAfter } from "../rules/wounds.mjs";
 
 export class WarhammerActor extends Actor {
-  prepareData() { super.prepareData(); }
+  prepareData() {
+    super.prepareData();
+    // Тёмная Душа (core-10 п.9): +1 к Страху до 4 — после ВСЕХ источников Страха,
+    // включая финальные эффекты upgrade (rules/fear-bonus.mjs).
+    // Сбор правил — только если Возможность вообще лежит на предметах: prepareData зовётся часто.
+    if (this.system?.fearRating !== undefined && itemsCarryCapability(this.items, DARK_SOUL_FEAR_KEY)
+        && hasRuleFlag(this, DARK_SOUL_FEAR_KEY))
+      this.system.fearRating = fearWithBonus(this.system.fearRating, 1);
+  }
 
   /**
    * Круглый токен из портрета. Foundry рисует токен кольцом: картинка
@@ -81,9 +92,17 @@ export class WarhammerActor extends Actor {
       return false;
     }
 
+    const { getProperty, setProperty } = foundry.utils;
+    // Превозмогание (combat/endurance.mjs): потеря Здравомыслия не проходит — писателей у поля несколько.
+    const nextSanity = getProperty(data, "system.sanity.value");
+    const curSanity = Number(this.system?.sanity?.value) || 0;
+    if (nextSanity !== undefined && Number(nextSanity) < curSanity && Number(this.getFlag?.("warhammer-dbc", "enduranceImmune")) > 0) {
+      setProperty(data, "system.sanity.value", curSanity);
+      ui.notifications?.info("Превозмогание: иммунитет к потере Здравомыслия.");
+    }
+
     // Потеряно после прошлой Первой Помощи (wdbc-x1nz.2.103): считается здесь,
     // а не в каждом писателе Ран — урон приходит десятком путей.
-    const { getProperty, setProperty } = foundry.utils;
     const wounds = this.system?.wounds;
     const nextValue = getProperty(data, "system.wounds.value");
     const nextCrit  = getProperty(data, "system.wounds.critical");
@@ -170,7 +189,8 @@ export class WarhammerActor extends Actor {
    * состояние (полуразрушена при Структуре ≤ 0). Чистая агрегация — rules/vehicle.mjs.
    */
   _prepareVehicleData(system) {
-    prepareVehicleDerived(this.items, system, { spdBonus: pedalSpdBonus(this) });
+    prepareVehicleDerived(this.items, system, { spdBonus: pedalSpdBonus(this),
+      gravStopped: gravStopped(this.flags, globalThis.game?.time?.worldTime ?? 0) });
   }
 
   prepareDerivedData() {

@@ -1,10 +1,10 @@
 // test/combat/dread-wail-fear.test.mjs
 //
-// Грозный Вопль (Dread Wail), ветка звуковой волны «рейтинг Страха 2 до конца
-// боя» (Sahara dread-wail-2): настоящий временный эффект на system.fearRating у
-// ЦЕЛИ (чужого актора — пишет ГМ-релей, combat/gm-relay.mjs), который снимается
-// вместе с боем (deleteCombat → clearDreadWailFear), а не метка вручную.
-// Образец — Боевой Клич (combat/timed-effects.mjs), но срок не «до Хода».
+// Грозный Вопль (Dread Wail), ветка «Страх 2» (core-13 п.1): «считать
+// персонажа имеющим рейтинг Страха 2 до конца боя» — страшный Шумовой, а не
+// жертва. Жертве — метка «Устрашён» {casterUuid, combatId} и кнопка «Тест
+// Страха (2)»; system.fearRating жертвы НЕ меняется (раньше менялся — баг).
+// Метка снимается вместе с боем (deleteCombat → clearDreadWailFear).
 
 import "../support/foundry-stub.mjs";
 import { describe, it, expect, afterEach } from "vitest";
@@ -12,7 +12,7 @@ import { captured, resetCaptured } from "../support/foundry-stub.mjs";
 import { applyDreadWailWave } from "../../module/combat/dread-wail.mjs";
 import { checkTargetWrite, performTargetWrite } from "../../module/combat/gm-relay.mjs";
 import {
-  dreadWailFearEffectData, grantDreadWailFear, clearDreadWailFear, DREAD_WAIL_FEAR_FLAG,
+  grantDreadWailFear, clearDreadWailFear, DREAD_WAIL_FEAR_FLAG,
   grantTimedEffect, sweepTimedEffects, timedEffectsOf, TIMED_EFFECT_FLAG, WAR_CRY_EFFECT_KEY, WAR_CRY_PRIORITY
 } from "../../module/combat/timed-effects.mjs";
 
@@ -57,14 +57,7 @@ afterEach(() => {
   globalThis.game.combats = undefined;
 });
 
-describe("данные эффекта", () => {
-  it("рейтинг Страха 2 как upgrade (не складывается с другими источниками Страха), фаза final, срок — флаг боя", () => {
-    const d = dreadWailFearEffectData({ id: "c7", round: 3 });
-    expect(d.system.changes).toEqual([{ key: "system.fearRating", type: "upgrade", value: 2, phase: "final", priority: 0 }]);
-    expect(d.flags[NS][DREAD_WAIL_FEAR_FLAG]).toEqual({ combatId: "c7" });
-    expect(dreadWailFearEffectData(null).flags[NS][DREAD_WAIL_FEAR_FLAG]).toEqual({ combatId: "" });
-  });
-});
+const mark = a => a.getFlag(NS, "dreadWailFeared");
 
 describe("ГМ-релей: белый список", () => {
   const caster = actorWithEffects({ traits: ["Dread Wail / Грозный Вопль"] });
@@ -73,34 +66,36 @@ describe("ГМ-релей: белый список", () => {
     expect(checkTargetWrite({ kind: "dreadWailFear" }, { initiatorOwned: true, initiator: actorWithEffects() }).ok).toBe(false);
     expect(checkTargetWrite({ kind: "dreadWailFear" }, { initiatorOwned: false, initiator: caster }).ok).toBe(false);
     expect(checkTargetWrite({ kind: "dreadWailFear", value: 20 }, { initiatorOwned: true, initiator: caster }).ok).toBe(false);
-    expect(checkTargetWrite({ kind: "dreadWailFear", changes: [{ key: "system.fearRating", value: 99 }] },
-      { initiatorOwned: true, initiator: caster }).ok).toBe(false);
   });
-  it("performTargetWrite создаёт эффект Страха 2 и метку на цели", async () => {
+  it("performTargetWrite: метка на жертве, кнопка Теста Страха (2), Страх жертвы не меняется", async () => {
+    resetCaptured();
     const victim = actorWithEffects({ uuid: "Actor.victim" });
     globalThis.game.combats = [startedCombat("c1", [victim])];
-    await performTargetWrite(victim, { kind: "dreadWailFear" }, caster);
-    expect(fearEffects(victim)).toHaveLength(1);
-    expect(fearEffects(victim)[0].system.changes[0]).toMatchObject({ key: "system.fearRating", type: "upgrade", value: 2 });
-    expect(victim.getFlag(NS, "dreadWailFeared")).toBe(true);
-    expect(fearCombatId(victim)).toBe("c1");
+    await performTargetWrite(victim, { kind: "dreadWailFear" }, { ...caster, uuid: "Actor.noise", name: "Шумовой" });
+    expect(fearEffects(victim)).toHaveLength(0);
+    expect(mark(victim)).toEqual({ casterUuid: "Actor.noise", combatId: "c1" });
+    const html = captured.chat.at(-1).content;
+    expect(html).toContain("wh-pm-fear-btn");
+    expect(html).toContain('data-fear-rating="2"');
+    expect(html).toContain('data-target-uuid="Actor.victim"');
   });
-  it("ГМ-релей передаёт заклинателя: цель вне боя привязывается к бою заклинателя", async () => {
+  it("цель вне боя привязывается к бою заклинателя", async () => {
     const wailer = actorWithEffects({ uuid: "Actor.wailer", traits: ["Dread Wail / Грозный Вопль"] });
     const bystander = actorWithEffects({ uuid: "Actor.bystander" });
     globalThis.game.combats = [startedCombat("c9", [wailer])];
     await performTargetWrite(bystander, { kind: "dreadWailFear" }, wailer);
-    expect(fearCombatId(bystander)).toBe("c9");
+    expect(mark(bystander).combatId).toBe("c9");
   });
 });
 
 describe("grantDreadWailFear / clearDreadWailFear", () => {
-  it("повторное попадание заменяет эффект, а не множит", async () => {
+  it("старый эффект «рейтинг Страха 2» при новом попадании удаляется", async () => {
     const victim = actorWithEffects();
-    globalThis.game.combats = [startedCombat("c1", [victim])];
+    await victim.createEmbeddedDocuments("ActiveEffect", [{ name: "Грозный Вопль — рейтинг Страха 2",
+      flags: { [NS]: { [DREAD_WAIL_FEAR_FLAG]: { combatId: "" } } } }]);
     await grantDreadWailFear(victim);
-    await grantDreadWailFear(victim);
-    expect(fearEffects(victim)).toHaveLength(1);
+    expect(fearEffects(victim)).toHaveLength(0);
+    expect(mark(victim)).toBeTruthy();
   });
 
   it("срок привязан к бою ЦЕЛИ, а не к бою, открытому в трекере у ГМа", async () => {
@@ -108,60 +103,39 @@ describe("grantDreadWailFear / clearDreadWailFear", () => {
     globalThis.game.combat = startedCombat("gm-view", [], 4);
     globalThis.game.combats = [globalThis.game.combat, startedCombat("real", [victim])];
     await grantDreadWailFear(victim);
-    expect(fearCombatId(victim)).toBe("real");
+    expect(mark(victim).combatId).toBe("real");
     await clearDreadWailFear({ id: "real", combatants: [{ actor: victim }], scene: { tokens: [] } });
-    expect(fearEffects(victim)).toHaveLength(0);
+    expect(mark(victim)).toBeUndefined();
   });
 
-  it("цель не в бою — берётся бой заклинателя; волна по прохожему снимается с концом этого боя", async () => {
-    const wailer = actorWithEffects({ uuid: "Actor.wailer" });
-    const bystander = actorWithEffects({ uuid: "Actor.bystander" });
-    globalThis.game.combat = startedCombat("gm-view", [], 4);
-    globalThis.game.combats = [globalThis.game.combat, startedCombat("c9", [wailer])];
-    await grantDreadWailFear(bystander, wailer);
-    expect(fearCombatId(bystander)).toBe("c9");
-    await clearDreadWailFear({ id: "c9", combatants: [{ actor: wailer }], scene: { tokens: [{ actor: bystander }] } });
-    expect(fearEffects(bystander)).toHaveLength(0);
-  });
-
-  it("ни цель, ни заклинатель не в бою — срок пустой (снимется с первым концом боя), не бой ГМа из трекера", async () => {
-    const victim = actorWithEffects({ uuid: "Actor.victim" });
-    globalThis.game.combat = startedCombat("gm-view", [], 4);
-    globalThis.game.combats = [globalThis.game.combat];
-    await grantDreadWailFear(victim, actorWithEffects({ uuid: "Actor.wailer" }));
-    expect(fearEffects(victim)).toHaveLength(1);
-    expect(fearCombatId(victim)).toBe("");
-  });
-
-  it("конец боя снимает эффект и метку у участников и у токенов сцены; чужие эффекты не трогаются", async () => {
+  it("конец боя снимает метку у участников и у токенов сцены; чужие эффекты не трогаются", async () => {
     const inCombat = actorWithEffects({ uuid: "Actor.a" });
     const onScene = actorWithEffects({ uuid: "Actor.b" });
     globalThis.game.combats = [startedCombat("c1", [inCombat, onScene], 2)];
     await grantDreadWailFear(inCombat);
     await grantDreadWailFear(onScene);
     await inCombat.createEmbeddedDocuments("ActiveEffect", [{ name: "Боевой клич", flags: { [NS]: { timedEffect: { key: "warCry" } } } }]);
-    const combat = { id: "c1", combatants: [{ actor: inCombat }], scene: { tokens: [{ actor: onScene }] } };
-    await clearDreadWailFear(combat);
-    expect(fearEffects(inCombat)).toHaveLength(0);
-    expect(fearEffects(onScene)).toHaveLength(0);
-    expect(inCombat.getFlag(NS, "dreadWailFeared")).toBeUndefined();
-    expect(onScene.getFlag(NS, "dreadWailFeared")).toBeUndefined();
+    await clearDreadWailFear({ id: "c1", combatants: [{ actor: inCombat }], scene: { tokens: [{ actor: onScene }] } });
+    expect(mark(inCombat)).toBeUndefined();
+    expect(mark(onScene)).toBeUndefined();
     expect(inCombat.effects).toHaveLength(1);   // Боевой клич остался
   });
 
-  it("старая метка «Устрашён» без эффекта (оставшаяся от прежней версии) уходит с концом боя", async () => {
+  it("старая метка true и старый эффект уходят с концом боя", async () => {
     const victim = actorWithEffects();
     await victim.setFlag(NS, "dreadWailFeared", true);
+    await victim.createEmbeddedDocuments("ActiveEffect", [{ name: "old", flags: { [NS]: { [DREAD_WAIL_FEAR_FLAG]: { combatId: "c1" } } } }]);
     await clearDreadWailFear({ id: "c1", combatants: [{ actor: victim }], scene: { tokens: [] } });
-    expect(victim.getFlag(NS, "dreadWailFeared")).toBeUndefined();
+    expect(mark(victim)).toBeUndefined();
+    expect(fearEffects(victim)).toHaveLength(0);
   });
 
-  it("эффект другого боя конец этого боя не снимает", async () => {
+  it("метка другого боя конец этого боя не снимает", async () => {
     const victim = actorWithEffects();
     globalThis.game.combats = [startedCombat("other", [victim])];
     await grantDreadWailFear(victim);
     await clearDreadWailFear({ id: "c1", combatants: [{ actor: victim }], scene: { tokens: [] } });
-    expect(fearEffects(victim)).toHaveLength(1);
+    expect(mark(victim).combatId).toBe("other");
   });
 });
 
@@ -209,7 +183,7 @@ describe("Боевой Клич: срок привязан к бою носит�
 });
 
 describe("звуковая волна: ветка «Страх 2»", () => {
-  it("провалившая тест цель получает настоящий эффект, а не только отметку вручную", async () => {
+  it("провалившая тест цель: метка «Устрашён», тест Страха (2) кнопкой, свой Страх не меняется", async () => {
     const caster = actorWithEffects({ name: "Шумовой", uuid: "Actor.caster", traits: ["Dread Wail / Грозный Вопль"] });
     const victim = actorWithEffects({ uuid: "Actor.victim", wp: 20 });
     globalThis.game.combats = [startedCombat("c1", [caster, victim])];
@@ -218,9 +192,11 @@ describe("звуковая волна: ветка «Страх 2»", () => {
     casterToken.parent = { grid: { size: 100, distance: 2 }, tokens: { contents: tokens } };
     captured.nextRoll = 99;
     await applyDreadWailWave(caster, casterToken, "fear");
-    expect(fearEffects(victim)).toHaveLength(1);
-    expect(captured.chat.at(-1).content).toContain("Рейтинг Страха 2");
-    expect(captured.chat.at(-1).content).not.toContain("отметьте вручную");
+    expect(fearEffects(victim)).toHaveLength(0);
+    expect(victim.getFlag(NS, "dreadWailFeared")).toMatchObject({ casterUuid: "Actor.caster" });
+    expect(captured.chat.some(m => m.content.includes("wh-pm-fear-btn"))).toBe(true);
+    expect(captured.chat.at(-1).content).toContain("Страхом 2");
+    expect(captured.chat.at(-1).content).not.toContain("записать некому");
   });
 });
 

@@ -272,6 +272,19 @@ describe("startDestabilize — Рыцарь Бога запускает срок
       .toEqual({ deadlineAt: 1000 + 11 * 6, combatId: null, deadlineRound: null });
   });
 
+  it("Вселение в труп (\"vessel\") — срок в Днях, не в Раундах (стр. 394, справка core-9)", async () => {
+    globalThis.game.packs.set("warhammer-dbc.bestiary", bestiaryPack([{
+      _id: "d1", name: "Джаггернаут",
+      system: { characteristics: { wp: { bonus: 4 }, inf: { bonus: 2 } } }
+    }]));
+    globalThis.canvas.scene = stubScene();
+    globalThis.game.time = { worldTime: 1000 };
+    captured.nextRoll = 3; // 1d5 = 3 → 3 + 2×4 − 2 = 9 Дней (Завеса 0 → ступень «Дни»)
+    await spawnDemonOnScene("Джаггернаут", "Actor.champion-1", { startDestabilize: "vessel" });
+    expect(createdActors[0]._flags["warhammer-dbc.destabilize"])
+      .toEqual({ deadlineAt: 1000 + 9 * 86400, combatId: null, deadlineRound: null });
+  });
+
   it("без startDestabilize (по умолчанию, Оруженосец) — флаг destabilize не ставится", async () => {
     globalThis.game.packs.set("warhammer-dbc.bestiary", bestiaryPack([{
       _id: "d1", name: "Кровопускатель",
@@ -441,7 +454,7 @@ describe("маршрутизация вызова (defaultSpawnDemonFn)", () => 
 
     expect(emitted).toEqual([{
       channel: "system.warhammer-dbc",
-      data: { action: "summonDemon", userId: "user-1", name: "Кровожад", ritualistUuid: "Actor.rit-1", asMinion: false, veilThinner: false, startDestabilize: false, budget: "", successes: 1 }
+      data: { action: "summonDemon", userId: "user-1", name: "Кровожад", ritualistUuid: "Actor.rit-1", asMinion: false, veilThinner: false, startDestabilize: false, budget: "", successes: 1, demonUuid: "", hostile: false, immuneSuccesses: 0 }
     }]);
   });
 

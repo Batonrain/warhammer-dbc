@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/gear.svg",
   "system": {
     "description": "Тяжёлый бронзовый ошейник с рунами ненависти.",
-    "notes": "Не смоделировано целиком: −30/+30 к психотестам — область «психотест» отсутствует в testMod (wdbc-jw81); прочее (Sanctified укус, потеря Psyker) — не тест.",
+    "notes": "Надет: психотесты всех псайкеров в 16 м от носителя −30 (строка в окне психотеста, Poor — нет), носителю +30 к сопротивлению психосилам. Force по носителю теряет свойство, Sanctified укусам, ошейник на псайкере (Беспомощен, смерть через 8 ч), AP 8 в шею, Good/Best (Феномен от −30, иммунитет к Феноменам) — за столом.",
     "quantity": 1,
     "weight": 1,
     "availability": 3,
@@ -38,7 +38,42 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "powerAura": {
+        "label": "Ошейник Кхорна",
+        "radius": 16,
+        "value": -30,
+        "byQuality": {
+          "poor": {
+            "value": 0
+          }
+        }
+      },
+      "mechanics": [
+        {
+          "id": "gCollarKhorne1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "eCollarKhorne1",
+              "kind": "testMod",
+              "group": null,
+              "modScope": "psychicPower",
+              "value": 30,
+              "modValueMode": "flat",
+              "modAuto": true,
+              "label": "Ошейник Кхорна: +30 на сопротивление психосилам",
+              "when": {
+                "negate": false,
+                "conditions": []
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

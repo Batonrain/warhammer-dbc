@@ -5,7 +5,7 @@
   "folder": "qyeMndFytvLJ1Fu8",
   "system": {
     "description": "Зеркало над рукояткой/креплением: при Таланте Blind Fighting — Избегать атак со спины без обычных штрафов. Также работает как обычное зеркало.",
-    "notes": "Не смоделировано: требует Таланта Blind Fighting — не числовой эффект атаки без предпосылки Таланта.",
+    "notes": "С Талантом Blind Fighting атаки со спины (Незримые только из-за позиции за спиной) можно Избегать без штрафа — в рукопашной и против стрельбы. Щит должен быть надет. Смотреть на себя — за столом.",
     "category": "shield",
     "modGroup": "shield",
     "requirement": "Любой щит. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -27,7 +27,8 @@
       "balanceMod": 0,
       "weightPct": 0,
       "addProps": [],
-      "removeProps": []
+      "removeProps": [],
+      "rearMirror": true
     },
     "drukhari": false,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Рукопашное оружие», стр. 226)"

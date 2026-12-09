@@ -22,13 +22,14 @@
 //      "bindDemonMount"): не-ГМ клиент просит, активный ГМ у себя исполняет
 //      (module/warhammer-dbc.mjs, action "grantActorControlOwnership"/
 //      "revokeActorControlOwnership"). Освобождение УДАЛЯЕТ персональный
-//      override (flags.-=/ownership.-=), а не восстанавливает «прежний
+//      override (helpers/ownership.mjs), а не восстанавливает «прежний
 //      уровень» — избегает проблемы «результат недоступен по сокету»
 //      (тот же компромисс, что уже принят у bindDemonMount).
 // ════════════════════════════════════════════════════════════════════════
 
 import { _showContestDialog } from "../combat/techniques.mjs";
 import { establishControl } from "../rules/actor-control.mjs";
+import { restoreOwnership } from "../helpers/ownership.mjs";
 
 /**
  * Открыть диалог встречного теста; при успехе устанавливает контроль над
@@ -105,6 +106,5 @@ export async function requestRevokeControlOwnership(targetActor, controllerActor
 
 /** Удаляет персональный override владения целиком (падает обратно на ownership.default). */
 export async function revokeControlOwnership(targetActor, controllerUserId) {
-  await targetActor.update({ [`ownership.-=${controllerUserId}`]: null });
-  return { ok: true };
+  return { ok: await restoreOwnership(targetActor, [{ id: controllerUserId, level: null }]) };
 }

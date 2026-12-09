@@ -97,3 +97,12 @@ describe("данные: схема и пак", () => {
     expect(sys.requiresWorn).toContain("Autosenses");
   });
 });
+
+import { modToggleApCost } from "../../module/rules/autosense-jacks.mjs";
+describe("подключение портов — полное действие (595-r0)", () => {
+  it("включить порты стоит 2 ОД, выключить — 0; прочие моды бесплатно", () => {
+    expect(modToggleApCost(jacks(false), true)).toBe(2);
+    expect(modToggleApCost(jacks(true), false)).toBe(0);
+    expect(modToggleApCost(mod("Silencer / Глушитель", { activatable: true }), true)).toBe(0);
+  });
+});

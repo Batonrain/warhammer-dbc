@@ -14,7 +14,7 @@ import { resolveWeaponPropsList, aggregateAuto, applyDamageDiceMods,
 import { getModEffects, mergeWeaponPropEntries } from "../combat/weapon-mods.mjs";
 import { meleeStrengthBonus } from "../combat/attack-outcome.mjs";
 import { rollExtremeDamage } from "../combat/attack.mjs";
-import { rollHordePsychTest, psychHealLocked, PSYCH_TESTS, lockIfCrossedHalf } from "../combat/horde-psych.mjs";
+import { rollHordePsychTest, psychHealLocked, PSYCH_TESTS, lockIfCrossedHalf, massesAttackBoost } from "../combat/horde-psych.mjs";
 import { addRoundDamage } from "../combat/horde-damage.mjs";
 import { hordeContacts, hordeMeleeTargets } from "../combat/horde-tokens.mjs";
 import { attachItemPicker } from "./item-picker.mjs";
@@ -548,14 +548,16 @@ export class WarhammerHordeSheet extends WarhammerStructuralSheet {
   }
 
   // ── Диалог атаки Орды (по образцу атаки персонажа, с поправкой на правила Орд) ──
-  _hordeAttackDialog(id) {
+  async _hordeAttackDialog(id) {
     const w = this.actor.items.get(id); if (!w) return;
+    // Владыка Масс (Иерофант): прибавка к Магнитуде в счёте атак и урона (combat/horde-psych.mjs).
+    const masses = await massesAttackBoost(this.actor);
     const sys = w.system || {};
     const isMelee = ["melee", "unarmed", "thrown"].includes(sys.weaponClass);
     const key = isMelee ? "ws" : "bs";
     const meta = CHARACTERISTICS[key];
     const charVal = this.actor.system.characteristics?.[key]?.total ?? 0;
-    const d = this.actor.system.derived || {};
+    const d = { ...(this.actor.system.derived || {}), ...(masses ? { meleeTargets: masses.meleeTargets, rangedShots: masses.rangedShots } : {}) };
     // В рукопашной с другой Ордой целей столько, сколько клеток базового
     // контакта чужой строй выставил, — но не больше, чем позволяет Магнитуда.
     const melee = isMelee ? this._meleeTargets(d.meleeTargets) : null;
@@ -614,7 +616,7 @@ export class WarhammerHordeSheet extends WarhammerStructuralSheet {
     // ломала бы button.form, через который читаются поля.
     const content = `<div class="wh-attack-form wh-horde-attack">
       <div class="atk-dlg-header"><span class="atk-weapon-name">${esc(w.name)}</span><span class="atk-weapon-class">${WEAPON_CLASSES[sys.weaponClass] || ""}</span></div>
-      <div class="atk-horde-info">Орда · целей: <b>${targets}</b> · Магнитуда даёт <b>${d.magDamageStr}</b> к урону при попадании. Прицеливания и Избирательных атак у Орд нет.</div>
+      <div class="atk-horde-info">Орда · целей: <b>${targets}</b> · Магнитуда даёт <b>${masses ? (masses.magDamageDice ? `+${masses.magDamageDice}d10` : "—") : d.magDamageStr}</b> к урону при попадании${masses ? ` (Владыка Масс: Магнитуда +${masses.boost})` : ""}. Прицеливания и Избирательных атак у Орд нет.</div>
       ${hordeVsNote}
       ${wpBadges ? `<div class="atk-dlg-modifiers"><div class="atk-mods-title">Свойства оружия</div><div class="atk-wprops-list">${wpBadges}</div></div>` : ""}
       ${rangeInfo}
@@ -739,7 +741,8 @@ async function rollHordeAttackOn(actor, w, key, threshold, isMelee, targets, { a
   const baseDmg = rawDmg || (isMelee ? "0" : "1d10");
   let formula = flat !== 0 ? `${baseDmg} + ${flat}` : baseDmg;
   formula = applyDamageDiceMods(resolveCharFormula(formula, chars, actor.system.corruptionBonus ?? 0), wp);
-  const magDice = hit ? (d.magDamageDice || 0) : 0;
+  const masses = hit ? await massesAttackBoost(actor) : null;
+  const magDice = hit ? (masses?.magDamageDice ?? d.magDamageDice ?? 0) : 0;
   // Отдельный бросок для кубов Магнитуды — не общей формулой: цель ещё не
   // выбрана (карточка применяется позже кнопкой), а «Серый Человек избегает
   // атак Орды как одиночная цель» (wdbc-gzuf) должен вычесть РОВНО эту

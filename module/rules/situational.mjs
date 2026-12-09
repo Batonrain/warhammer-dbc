@@ -57,6 +57,9 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { shockPenalty, shockFleeing } from "./shock.mjs";
+import { cellularControlRules } from "./cellular-control.mjs";
+import { strainIgnoresFatigue } from "./blossom-strains.mjs";
+import { critPenaltyTotal } from "./crit-penalties.mjs";
 import { HOMEWORLD_BY_KEY } from "../constants/homeworlds.mjs";
 import { HELMETLESS_FEL_BONUS } from "../constants/power-armour-lore.mjs";
 import { fatigueGraceForActor } from "./fatigue-grace.mjs";
@@ -69,8 +72,9 @@ import { itemHasName } from "./predicates.mjs";
 import { isInRage } from "./rage.mjs";
 import { dragonKnightRules } from "./dragon-knight.mjs";
 import { passengerTestMod } from "./mount.mjs";
-import { placeboActive } from "./medic-chemistry.mjs";
+import { placeboNow } from "./medic-chemistry.mjs";
 import { armorQualityAgilityPenalty } from "../constants/quality.mjs";
+import { fatigueLockTotal } from "./fatigue-locks.mjs";
 
 /**
  * Тесты, которых Усталость не касается. Книга («Раны и Урон» → «Статусы»,
@@ -98,8 +102,15 @@ const FATIGUE_EXEMPT = ["t", "inf", "cor", "pf"];
 export function gangreneFatigueExtra(actor) {
   return actor?.system?.conditions?.gangrene ? 1 : 0;
 }
+/**
+ * Вся неснимаемая надбавка — замки Усталости (core-11, rules/fatigue-locks.mjs):
+ * Гангрена, жажда, голод, сон, жара, холод, болезни.
+ */
+export function lockedFatigueExtra(actor) {
+  return fatigueLockTotal(actor);
+}
 export function effectiveFatigue(actor) {
-  return Math.max(0, Number(actor?.system?.fatigue?.value) || 0) + gangreneFatigueExtra(actor);
+  return Math.max(0, Number(actor?.system?.fatigue?.value) || 0) + lockedFatigueExtra(actor);
 }
 
 // Гололит (стр. 256, wdbc-x1nz.2): «час подготовки → +10 Command» — бонус
@@ -125,6 +136,14 @@ export const FORESIGHT_READY_FLAG = "foresightReady";
 function foresightBonus(actor, charKey) {
   if (String(charKey ?? "").toLowerCase() !== "int") return 0;
   return actor?.getFlag?.("warhammer-dbc", FORESIGHT_READY_FLAG) ? 10 : 0;
+}
+
+// Предатель (Талант Миньонов, core стр. 62): +20 (+10, если Миньон легко заменим) на СЛЕДУЮЩИЙ тест Inf
+// после убийства своего Миньона. Флаг ставит кнопка Таланта, гасит _runTest после теста Inf.
+export const BETRAYER_FLAG = "betrayerInf";
+function betrayerBonus(actor, charKey) {
+  if (String(charKey ?? "").toLowerCase() !== "inf") return 0;
+  return Number(actor?.getFlag?.("warhammer-dbc", BETRAYER_FLAG)) || 0;
 }
 
 // Закалённый Кокон (Талант Геносемени, geneseed.core.temperedCocoon; 3-b530):
@@ -175,6 +194,11 @@ function actorHasCapability(actor, key, talentName = "") {
  * Функция зовётся на каждый сбор правил, то есть на каждый тест, а у
  * отдохнувшего персонажа (обычный случай) всё решает первое же сравнение.
  */
+/** Возможность «не получает Усталость и игнорирует её» (Экстатическое Забвение). */
+export const FATIGUE_IMMUNE_CAPABILITY = "fatigue.immune";
+/** «Уменьшает штраф от Усталости вдвое (обычно до –5)» — Санктус Рвение (core стр. 367). */
+export const FATIGUE_HALVED_CAPABILITY = "fatigue.halved";
+
 export function fatiguePenalty(actor, charKey) {
   // Ярость (Frenzy, стр. 62): «игнорирует штраф −10 от Усталости» — целиком,
   // и −20 Иссушенного тоже: это штраф Усталости, не её порог. Первой строкой —
@@ -198,11 +222,21 @@ export function fatiguePenalty(actor, charKey) {
   // Усталости» — полный иммунитет, а не отсрочка порога (в отличие от grace
   // выше, которая лишь отодвигает начало штрафа).
   if (actorHasCapability(actor, "mutation.feelsNoPain")) return 0;
+  // Кошмарный Хор (core стр. 243): «игнорирует штраф –10 от Усталости» — только штраф, без иммунитета к пыткам.
+  if (actorHasCapability(actor, "fatigue.ignorePenalty")) return 0;
+  // Экстатическое Забвение и подобное: «игнорирует Усталость» (fatigue.immune).
+  if (actorHasCapability(actor, FATIGUE_IMMUNE_CAPABILITY)) return 0;
+  // Клеточный Контроль с выбором «Усталость» — источник правил, но здесь нельзя
+  // hasRuleFlag (круг импортов), поэтому читаем выбор силы напрямую (чистый модуль).
+  if (cellularControlRules(actor).some(r => r.effects.some(e => e.target === FATIGUE_IMMUNE_CAPABILITY))) return 0;
+  // Мортус (Цветение), покровитель Нургла: «игнорирование эффектов от Усталости».
+  if (strainIgnoresFatigue(actor)) return 0;
   // Плацебо (Талант Медика, rules/medic-chemistry.mjs): Успехи Раундов «иммунитет к эффектам Усталости».
-  if (placeboActive(actor, { now: globalThis.game?.time?.worldTime ?? 0, combat: globalThis.game?.combat ?? null })) return 0;
+  if (placeboNow(actor)) return 0;
   // Desiccated / Иссушенный (wdbc-1rno): «Усталость накладывает на персонажа
   // штраф −20 вместо обычного −10».
-  return actorHasCapability(actor, "mutation.desiccated") ? -20 : -10;
+  const full = actorHasCapability(actor, "mutation.desiccated") ? -20 : -10;
+  return actorHasCapability(actor, FATIGUE_HALVED_CAPABILITY) ? full / 2 : full;
 }
 
 /**
@@ -339,6 +373,12 @@ export function situationalRules(actor, ctx = {}) {
   };
 
   add("situational.fatigue",    "😓 Усталость",   fatiguePenalty(actor, charKey));
+  // Временные штрафы Критических Эффектов (core-14 п.1–2, rules/crit-penalties.mjs).
+  {
+    const w = ctx.weapon;
+    const hand = w?.getFlag?.("warhammer-dbc", "heldHand") ?? w?.getFlag?.("warhammer-dbc", "weaponHand") ?? null;
+    add("situational.crit", "🩸 Крит", critPenaltyTotal(actor, ctx, hand));
+  }
   add("situational.march",      "🏃 Марш",        marchPenalty(actor, charKey));
   add("situational.helmetless", "🪖 Шлем снят",   helmetlessBonus(actor, charKey));
   add("situational.armourDisabled", "🔌 Броня выключена",
@@ -353,6 +393,8 @@ export function situationalRules(actor, ctx = {}) {
       tasteTheSoulBonus(actor, ctx));
   add("situational.foresight", "🔮 Предусмотрительность: обдуманный курс действий",
       foresightBonus(actor, charKey));
+  add("situational.betrayer", "🗡 Предатель: слуга принесён в жертву",
+      betrayerBonus(actor, charKey));
   add("situational.marchTrackBonus", "🏃 Цель марширует/бежит — легче засечь",
       marchTrackBonus(ctx));
   // Драконий Рыцарь: метка на скакуне, поставленная тестом всадника (rules/dragon-knight.mjs).

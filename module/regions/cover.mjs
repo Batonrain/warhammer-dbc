@@ -36,6 +36,20 @@ export class CoverBehaviorType extends foundry.data.regionBehaviors.RegionBehavi
         required: true, integer: true, initial: 0, min: 0, nullable: false,
         label: "AP укрытия",
         hint: "Доп. AP поглощения цели в этом Укрытии против стрельбы через него (и при Отскоке в него, стр. 12) — книжная цифра по типу Укрытия, стр. 30-31. Попадание, пробившее укрытие, снимает 1 AP (Тирантикос — 1d10)."
+      }),
+      // Износ укрытий (справка Аудита, макет UI п.4): исходный AP — для вида
+      // «повреждено/разрушено» и сброса (rules/cover-wear.mjs::coverZoneState);
+      // 0 — ещё не записан, берётся текущий AP (записывается при первом износе).
+      coverApMax: new fields.NumberField({
+        required: true, integer: true, initial: 0, min: 0, nullable: false,
+        label: "Исходный AP укрытия",
+        hint: "Каким укрытие было целым. 0 — записать текущий AP при первом износе."
+      }),
+      // Павеза (стр. 226): «не деградирующее от урона укрытие».
+      noWear: new fields.BooleanField({
+        required: true, initial: false,
+        label: "Не изнашивается",
+        hint: "Пробивающие попадания AP не снимают (установленная Павеза, стр. 226)."
       })
     };
   }

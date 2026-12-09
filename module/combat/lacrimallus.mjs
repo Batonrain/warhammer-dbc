@@ -49,6 +49,18 @@ export async function useToilseerCrew(actor) {
   const rows = workers.map(w => isHorde(w)
     ? `${esc(w.name)}: Орда, Магнитуда ${magnitudeOf(w)} → ${Math.floor(magnitudeOf(w) / 5)}`
     : `${esc(w.name)}: 1`);
+  // Открытая Мастерская: ассистентов можно сразу вписать в проект Крафта.
+  const shop = [...(foundry.applications?.instances?.values?.() ?? [])].find(a => a?.id === "wh-craft-workshop");
+  const projects = (shop?.projects ?? []).filter(p => p.mode === "craft");
+  if (projects.length && crew.assistants > 0) {
+    const i = await foundry.applications.api.DialogV2.prompt({
+      window: { title: `Трудовидец — ${actor.name}` }, classes: ["warhammer-dbc", "wh-holo"],
+      content: `<div class="form-group"><label>Вписать ${crew.assistants} ассистентов в проект</label>
+        <select name="p"><option value="-1">— нет, только показать —</option>${projects.map((p, n) => `<option value="${n}">${esc(p.title || "Без названия")}</option>`).join("")}</select></div>`,
+      ok: { label: "Готово", callback: (_ev, b) => num(b.form.querySelector("[name=p]")?.value) }
+    }).catch(() => -1);
+    if (projects[i]) { projects[i].assistants = crew.assistants; shop.render(false); }
+  }
   await mech1Card(actor, {
     icon: "🛠️", title: "Трудовидец: бригады",
     lines: [
@@ -77,6 +89,40 @@ export async function useAssemblyLine(actor) {
     ].filter(Boolean)
   });
   return undefined; // пусто — использовано (runMechScriptEntry тратит «сутки»); отказ выше — truthy
+}
+
+/**
+ * Вложить Успехи пула в проект открытой Мастерской: «можно потратить на Крафт
+ * предметов с Банком Успехов 60 и ниже».
+ */
+export async function investAssemblyLine(actor) {
+  const have = num(actor?.system?.resourcePools?.[ASSEMBLY_LINE_POOL]?.value ?? actor?.system?.resourcePools?.[ASSEMBLY_LINE_POOL]);
+  if (have < 1) return ui.notifications?.warn("⚠️ Пул Сборочной Линии пуст.");
+  const shop = [...(foundry.applications.instances?.values?.() ?? [])].find(a => a?.id === "wh-craft-workshop");
+  if (!shop) return ui.notifications?.warn("⚠️ Откройте Мастерскую с проектом Крафта.");
+  const rows = shop.projects.filter(p => p.mode === "craft").map(p => ({ p, bank: shop._resolve(p).bank }))
+    .filter(r => r.bank != null && r.bank <= ASSEMBLY_LINE_BANK_CAP && r.p.project.accumulated < r.bank);
+  if (!rows.length) return ui.notifications?.warn(`⚠️ В Мастерской нет незаконченного Крафта с Банком не больше ${ASSEMBLY_LINE_BANK_CAP}.`);
+  const picked = await foundry.applications.api.DialogV2.prompt({
+    window: { title: `Сборочная Линия — ${actor.name}` }, classes: ["warhammer-dbc", "wh-holo"],
+    content: `<p style="margin:4px 6px;">В пуле: <b>${have}</b>.</p>
+      <div class="form-group"><label>Проект</label><select name="p">${rows.map((r, i) => `<option value="${i}">${esc(r.p.title || "Без названия")} (${r.p.project.accumulated}/${r.bank})</option>`).join("")}</select></div>
+      <div class="form-group"><label>Успехов</label><input type="number" name="n" min="1" max="${have}" value="${have}"/></div>`,
+    ok: { label: "Вложить", callback: (_ev, b) => ({ i: num(b.form.querySelector("[name=p]")?.value), n: num(b.form.querySelector("[name=n]")?.value) }) }
+  }).catch(() => null);
+  const row = rows[picked?.i];
+  if (!row) return "отмена";
+  const n = Math.max(0, Math.min(have, Math.trunc(picked.n), row.bank - row.p.project.accumulated));
+  if (!n) return "отмена";
+  const { spendResource } = await import("../apps/resource-pools.mjs");
+  if (!(await spendResource(actor, ASSEMBLY_LINE_POOL, n, { silent: true, ignoreRoundCap: true }))) return "отмена";
+  row.p.project.accumulated += n;
+  shop.render(false);
+  await mech1Card(actor, {
+    icon: "🏭", title: "Сборочная Линия: Крафт",
+    lines: [`«${esc(row.p.title || "Без названия")}»: +<b>${n}</b> Успехов от Орд траллов (${row.p.project.accumulated}/${row.bank}).`]
+  });
+  return undefined;
 }
 
 // ── Цепи Производства ───────────────────────────────────────────────────────

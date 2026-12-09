@@ -151,11 +151,7 @@ const PART = "заметка называет немоделированную �
  * заметки роняет тест (аудит тестов, фаза B, 29.10.2026).
  */
 const NOT_MODELED_KNOWN = {
-  gMwXqMxrGdNxPZek: `Animus Speculum — ${PART}`,
-  PYS8JH2TKgmGAvqq: `Photo-Visor — ${PART}`,
   fecdf8u22rkLuGCW: `Spy Mask — ${PART}`,
-  Fs55j6DOpRRGuR8J: `Choir of Poxes — ${TEMPLATE}`,
-  GeTunm1THYfmJL1b: `Umbral Form — ${TEMPLATE}`,
   OMrgsJjGCUF6OEVk: `Dancing Among The Fire — ${TEMPLATE}`,
   "25aXMVI2JipSNQLC": `Fast And Swift — ${TEMPLATE}`,
   EuAJLSf02w7IqXT3: `Bow to the Audience — ${TEMPLATE}`,
@@ -166,7 +162,6 @@ const NOT_MODELED_KNOWN = {
   czktMMUEO2fstALH: `Spirit Talk — ${TEMPLATE}`,
   efMh8mo7eR9FWBnl: `Volunteer Actor — ${TEMPLATE}`,
   RGF7Tt4NtAAoHHNF: `Deadly Effectiveness — ${TEMPLATE}`,
-  WmyB1UycelmxWLia: `Gun Arm — ${TEMPLATE}`,
 };
 
 describe("механизированный предмет не называет себя «Не смоделировано»", () => {

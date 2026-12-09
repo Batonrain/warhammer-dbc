@@ -6,9 +6,11 @@
 //
 // В этой системе у Орды (module/data/actor/horde.mjs) НЕТ поля Wounds вообще
 // — вместо Ран у неё Магнитуда (system.magnitude.value, «сколько существ
-// осталось»). Домашний Талант (bookSource: не из официальной книги) читаем
-// как «Магнитуда поглощённого Роя» — ближайший аналог «его Ран» в этой
-// модели данных. Складывается с прошлыми поглощениями (в тексте нет ни слова
+// осталось»). «Ран поглощённого Роя» читаем как его Магнитуду — ближайший
+// аналог в этой модели данных. Талант — из Основной книги, глава III
+// (core-13 п.7; прежняя пометка «домашний» была неверной): «…персонаж
+// получает Трейт Natural Armour (Cor.b), +10 к S и T… Он может развеять
+// латы за свободное действие» — Черта Лат на акторе (kingsPlateTraitData). Складывается с прошлыми поглощениями (в тексте нет ни слова
 // про потолок/замену, в отличие от Blood Shield) — используется тот же
 // replaceAblativeContribution, что и везде, просто со ЗНАЧЕНИЕМ
 // prev+добавка, не пересчитанным с нуля.
@@ -42,6 +44,25 @@ export function kingsPlateGrant(system, prevContribution, swarmMagnitude) {
   const { ablative, ablativeMax, contribution } =
     replaceAblativeContribution(system, prev, prev + add);
   return { ablative, ablativeMax, contribution, granted: add };
+}
+
+/** Метка Черты «Латы Короля» (Natural Armour с +10 S/T), выданной поглощением. */
+export const KINGS_PLATE_TRAIT_FLAG = "kingsPlateTrait";
+
+/**
+ * Данные Черты Лат из шаблона Natural Armour (X): рейтинг Cor.b и эффект
+ * +10 S и T (к значению). Шаблон уже перешкалирован под рейтинг вызывающим.
+ */
+export function kingsPlateTraitData(template, corB, plusChanges) {
+  const data = structuredClone(template);
+  delete data._id;
+  data.name = `Natural Armour (${corB}) / Естественная Броня — Латы Короля`;
+  data.flags = { ...(data.flags ?? {}), "warhammer-dbc": { ...(data.flags?.["warhammer-dbc"] ?? {}), [KINGS_PLATE_TRAIT_FLAG]: true } };
+  data.effects = [...(data.effects ?? []), {
+    name: "Латы Короля: +10 S и T", img: "icons/svg/shield.svg",
+    system: { changes: plusChanges }
+  }];
+  return data;
 }
 
 /**

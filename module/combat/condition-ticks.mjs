@@ -22,6 +22,7 @@ import { fireDancePanicMod, FIRE_DANCE_PANIC_FLAG } from "../rules/fire-dance.mj
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { hasWarpforgedPlate } from "../rules/warpsmith.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { BURNING_WEAKENED_FLAG, formulaMinusOneDie } from "../rules/extinguisher.mjs";
 import { applyWoundLoss, woundDeathThreshold } from "../rules/wounds.mjs";
 import { addFatigue, conditionAdjustFields, conditionApplyFields, conditionRemoveFields, ROUND_OWN_TURN_FLAG } from "../sheets/tabs/conditions.mjs";
 import { rollMoraleTest } from "../rules/morale-test.mjs";
@@ -69,6 +70,7 @@ import { applyCharDamage } from "./char-damage.mjs";
 // доезжали.
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
+import { otherFate } from "../rules/psy-arms.mjs";
 import { isAstartes } from "../rules/legacy-weapon.mjs";
 import { uselessRoundTick, SIDE_LABELS } from "../rules/useless-limbs.mjs";
 import { secondaryCritHtml } from "./secondary-crit.mjs";
@@ -78,6 +80,8 @@ import { bleedingDieFormula, canSelfStaunch } from "../rules/new-men.mjs";
 import { bleedingRollCount, bestBleedingRoll } from "../rules/resilience-talents.mjs";
 import { bloodReplacementItem } from "../rules/blood-replacement.mjs";
 import { inVoidMark } from "../rules/void-split.mjs";
+import { hasItemNamed } from "../rules/req-atom.mjs";
+import { alcoholSoaked, alcoholBurningFormula, acidPurgeFields } from "../rules/blood-replacement.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -86,14 +90,26 @@ const NS = "warhammer-dbc";
  * правил берутся все (collectTestMods — «для мест БЕЗ диалога»).
  * @returns {Promise<{base:number, eff:number, parts:string[], roll:Roll, rv:number, success:boolean}>}
  */
-export async function rollConditionCharTest(actor, char, mod = 0) {
+export async function rollConditionCharTest(actor, char, mod = 0, extraCtx = {}) {
   const base = Number(actor?.system?.characteristics?.[char]?.total) || 0;
-  const rm = collectTestMods(actor, { kind: "skill", char });
+  const ctx = { kind: "skill", char, ...extraCtx };
+  const rm = collectTestMods(actor, ctx);
   const eff = base + (Number(mod) || 0) + rm.total;
-  const roll = await new Roll("1d100").evaluate();
-  const rv = roll.total;
-  const { success } = testOutcome(rv, eff);
-  return { base, eff, parts: rm.parts, roll, rv, success };
+  let roll = await new Roll("1d100").evaluate();
+  let rv = roll.total;
+  let { success, label } = otherFate(actor, testOutcome(rv, eff));
+  // Тест против опасности среды (radiationTest и т.п.) — свой переброс на Провале
+  // (Культура Немезиса, combat/fail-reroll.mjs). Обычные тесты Состояний — как были.
+  let rerollNote = "";
+  if (!success && Object.keys(extraCtx).length) {
+    const { rerollOnFail } = await import("./fail-reroll.mjs");
+    const rr = await rerollOnFail(actor, ctx, { threshold: eff, rv });
+    if (rr) {
+      roll = rr.roll; rv = rr.rv; rerollNote = rr.note;
+      ({ success, label } = otherFate(actor, testOutcome(rv, eff)));
+    }
+  }
+  return { base, eff, parts: label ? [...rm.parts, label] : rm.parts, roll, rv, success, rerollNote };
 }
 
 /** «тест T+0 (<b>Порог</b>): <b>бросок</b>» — подпись модификаторов во всплывающей подсказке Порога. */
@@ -281,6 +297,10 @@ const SUFF_ICON = () => rollIcon("run", "#8fb0c4");
  */
 async function stepSuffocationHold(actor, { rest = false, faintAt = null } = {}) {
   const lines = [];
+  // Клеточный Контроль (стр. 332): «возможность обходиться без кислорода» — запас не тратится.
+  if (hasRuleFlag(actor, "env.noBreath")) {
+    return [`<div class="roll-threshold">${SUFF_ICON()}Удушье: обходится без кислорода (Клеточный Контроль) — запас не тратится, тестов нет.</div>`];
+  }
   const tb = Number(actor.system?.characteristics?.t?.bonus) || 0;
   const unit = rest ? "мин." : "Раундов";
   let cur = Number(actor.system?.conditions?.suffocatingRounds) || 0;
@@ -289,7 +309,7 @@ async function stepSuffocationHold(actor, { rest = false, faintAt = null } = {})
     lines.push(`<div class="roll-threshold">${SUFF_ICON()}Удушье: задерживает дыхание — запас <b>${cur}</b> ${unit} (${rest ? "T.b в покое" : "T.b×2 в активности"})</div>`);
   }
   const t = await rollConditionCharTest(actor, "t");
-  if (!t.success) await addFatigue(actor, 1);
+  if (!t.success) await addFatigue(actor, 1, { external: true });
   const testText = `${charTestText("T+0", t)} ${t.success ? `<span class="roll-success">успех</span>` : `<span class="roll-failure">провал → 😓 Усталость +1</span>`}`;
   const next = cur - 1;
   if (next > 0) {
@@ -463,7 +483,8 @@ function fireproofBurningApBonus(actor) {
 }
 
 export function warpforgedBurningAp(actor) {
-  if (!hasWarpforgedPlate(actor)) return 0;
+  // Закалённые Варпом Латы (Варп-Кузнец) и Доспех Когтя Варпа: AP брони — против Горения.
+  if (!hasWarpforgedPlate(actor) && !hasItemNamed(actor, "Warp Talon Suit", ["trait"])) return 0;
   const abs = actor.system?.absorption;
   return Math.max(0, (Number(abs?.body) || 0) - (Number(abs?.toughnessBonus) || 0));
 }
@@ -772,6 +793,14 @@ export async function processConditionTurnEnd(actor) {
   if (!conds) return;
   const lines = [];
 
+  // Замена Крови «Кислота» (597-r6): кислотная кровь растворяет инородное —
+  // Crippling и Piercing снимаются в конце Хода носителя.
+  const acid = acidPurgeFields(actor);
+  if (acid) {
+    await actor.update(acid);
+    lines.push(`<div class="roll-threshold">${rollIcon("blood", "#9cff6b")}Кислотная кровь растворила шипы и застрявшие снаряды (Crippling, Piercing сняты)</div>`);
+  }
+
   // Саркофаг Дредноута (стр. 57): иммунитет к Кровотечению — тело пилота
   // физически неспособно истечь кровью, поэтому сама проверка (и риск
   // случайной смерти на плохом броске) не имеет смысла, а не просто смягчена.
@@ -888,7 +917,15 @@ export async function processConditionTurnEnd(actor) {
     // формула источника, если поджигание её запомнило. Окно Cooler этим не
     // задето: оно сравнивает с порогом burningSourceDamage (урон поджигания),
     // а не формулу тика.
-    const formula = burningTickFormula(actor);
+    // Облит спиртом (Замена Крови «Алкоголь», 597-r6): +1 кубик Горения.
+    // Огнетушитель (rules/extinguisher.mjs): не погашенное струёй пламя теряет кубик на этот тик.
+    const weakened = !!actor.getFlag?.(NS, BURNING_WEAKENED_FLAG);
+    const baseFormula = weakened ? formulaMinusOneDie(burningTickFormula(actor)) : burningTickFormula(actor);
+    if (weakened) {
+      await actor.update({ [`flags.${NS}.-=${BURNING_WEAKENED_FLAG}`]: null });
+      lines.push(`<div class="roll-threshold">${rollIcon("fire", "#8fd0ff")}Огнетушитель: пламя ослаблено — на кубик меньше в этот Раунд</div>`);
+    }
+    const formula = alcoholBurningFormula(baseFormula, alcoholSoaked(actor, game.time?.worldTime ?? 0));
     const roll = await new Roll(formula).evaluate();
     const tb = Number(actor.system?.characteristics?.t?.bonus) || 0;
     const fireproofAp = fireproofBurningApBonus(actor);
@@ -899,7 +936,7 @@ export async function processConditionTurnEnd(actor) {
     if (net > 0) {
       const loss = await applyWoundLoss(actor, net);
       const { currentWounds, newWounds, newCritical, maxWounds, gotCritical } = loss;
-      await addFatigue(actor, 1);
+      await addFatigue(actor, 1, { external: true });
       const destroyed = gotCritical && newCritical >= woundDeathThreshold(maxWounds);
       lines.push(`<div class="roll-threshold">${rollIcon("fire", "#ff8a3a")}Горение: ${esc(formula)} <b>${roll.total}</b> − T.b ${tb}${fireAp ? ` − ${apTag} ${fireAp}` : ""} = <b>${net}</b> урона E(Fl)${fireAp ? "" : ", игнор брони"}. Раны: ${currentWounds} → ${newWounds}${gotCritical ? ` (крит. <b>${newCritical}</b>)` : ""} · 😓 Усталость +1${destroyed ? ` — <b>уничтожен</b>` : ""}</div>`);
       // Горение в минус — Крит. Эффект по таблице Энергии (E(Fl)), место не
@@ -912,13 +949,16 @@ export async function processConditionTurnEnd(actor) {
       }
     } else {
       const t = await rollConditionCharTest(actor, "t");
-      if (!t.success) await addFatigue(actor, 1);
+      if (!t.success) await addFatigue(actor, 1, { external: true });
       lines.push(`<div class="roll-threshold">${rollIcon("fire", "#ff8a3a")}Горение: ${esc(formula)} <b>${roll.total}</b> целиком в T.b${fireAp ? ` + ${apTag} ${fireAp}` : ""} — ${charTestText("T+0", t)} ${t.success ? `<span class="roll-success">успех</span>` : `<span class="roll-failure">провал → 😓 Усталость +1</span>`}</div>`);
     }
   }
   // Погасшее Горение не должно отдать свою формулу следующему пожару.
   if (!conds.burning && actor.getFlag?.(NS, BURNING_FORMULA_FLAG)) {
     await actor.update({ [`flags.${NS}.-=${BURNING_FORMULA_FLAG}`]: null });
+  }
+  if (!conds.burning && actor.getFlag?.(NS, BURNING_WEAKENED_FLAG)) {
+    await actor.update({ [`flags.${NS}.-=${BURNING_WEAKENED_FLAG}`]: null });
   }
 
   // Радиация (стр. 30-31, wdbc-r5o7.6): «периодический 1 урон в T» — фикс,
@@ -939,7 +979,7 @@ export async function processConditionTurnEnd(actor) {
     let sicknessNote = "";
     if (newLevel % 10 === 0) {
       // Тот же тест T+0 с модификаторами персонажа, что у Горения/Удушья выше.
-      const t = await rollConditionCharTest(actor, "t");
+      const t = await rollConditionCharTest(actor, "t", 0, { radiationTest: true });
       const failed = !t.success;
       if (failed) await actor.setFlag("warhammer-dbc", "radiationSickness", true);
       sicknessNote = ` · Доза ${newLevel} — ${charTestText("T+0", t)} ${failed

@@ -12,9 +12,16 @@ import { FIRE_DANCE_PANIC_FLAG } from "../rules/fire-dance.mjs";
 import { SECUTOR_PIN_FLAG } from "../rules/gladiator-arena.mjs";
 import { DEVOURER_RAM_FLAG } from "../rules/terminator-talents.mjs";
 import { UNTIL_TURN_END_FLAG } from "../rules/until-turn-end.mjs";
+import { BELL_RANG_FLAG } from "../rules/lost-hope-bell.mjs";
+import { SIGNUM_TARGET_FLAG } from "../rules/signum.mjs";
+import { NIGHTMARESCOPE_FLAG } from "../rules/psychic-gear.mjs";
 
 const NS = "warhammer-dbc";
-export const COMBAT_END_FLAGS = Object.freeze([FIRE_DANCE_PANIC_FLAG, SECUTOR_PIN_FLAG, DEVOURER_RAM_FLAG, UNTIL_TURN_END_FLAG]);
+export const COMBAT_END_FLAGS = Object.freeze([FIRE_DANCE_PANIC_FLAG, SECUTOR_PIN_FLAG, DEVOURER_RAM_FLAG, UNTIL_TURN_END_FLAG,
+  // Колокол Утраченной Надежды: звон живёт до Хода носителя — после боя этого Хода не будет (ревью 01.12).
+  BELL_RANG_FLAG,
+  // Сигнум: подсветка живёт до Хода носителя; Кошмароскоп: книга срока не даёт — разгаданный страх держится бой.
+  SIGNUM_TARGET_FLAG, NIGHTMARESCOPE_FLAG]);
 
 /** Заплатка снятия меток боя актора (чистая функция); removeFields(key) — поля снятия Состояния. */
 export function combatEndMarksPatch(actor, removeFields = () => ({})) {

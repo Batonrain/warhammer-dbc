@@ -55,6 +55,6 @@ export function warpGiftedPowers(actor) {
 
 /** Опции психотеста для Черты: PR X, Обычный режим, без Феноменов; Характеристика теста — W, если ГМ не выбрал другую. */
 export function warpGiftedCastOpts(x, castChar = "wp") {
-  const key = WARP_GIFTED_CAST_CHARS.includes(castChar) ? castChar : "wp";
+  const key = WARP_GIFTED_CAST_CHARS.includes(castChar) || /^skill:\w+$/.test(String(castChar)) ? castChar : "wp";
   return { mPR: x, prMod: 0, mode: "normal", path: "", warpGifted: true, castChar: key };
 }

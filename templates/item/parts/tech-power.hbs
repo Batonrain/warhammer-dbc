@@ -155,6 +155,18 @@
       <option value="half"     {{#if (eq system.sustainAction "half")}}selected{{/if}}>Полудействие</option>
       <option value="full"     {{#if (eq system.sustainAction "full")}}selected{{/if}}>Полное</option>
     </select>
+    {{else}}
+    {{!-- Срок без Процесса (пачка Ж): успешная активация включает чудо на этот срок --}}
+    <label class="wr-label" title="Сколько действует чудо после успешной активации без Процесса">Действует</label>
+    <input type="text" name="system.activeDuration" value="{{system.activeDuration}}" class="wr-input-xs" placeholder="1"/>
+    <select name="system.activeUnit" class="wr-select-sm">
+      <option value="turnEnd" {{#if (eq system.activeUnit "turnEnd")}}selected{{/if}}>До конца Хода</option>
+      <option value="round" {{#if (eq system.activeUnit "round")}}selected{{/if}}>Раунд</option>
+      <option value="minute" {{#if (eq system.activeUnit "minute")}}selected{{/if}}>Минута</option>
+      <option value="hour"   {{#if (eq system.activeUnit "hour")}}selected{{/if}}>Час</option>
+      <option value="day"    {{#if (eq system.activeUnit "day")}}selected{{/if}}>Сутки</option>
+    </select>
+    <span class="wprop-hint">пусто — без срока; число, кубик или I.b</span>
     {{/if}}
   </div>
 </div>

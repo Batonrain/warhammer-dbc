@@ -30,7 +30,7 @@ import {
   bloodOfferingActive, bloodOfferingDamage, bloodOfferingMark, bloodOfferingTurnEnd, extraFuriousReactionReady,
   hasBloodOffering, hasButchersNails, hasRedStreak, hasRendingMeleeWeapon, hasSkullOffering,
   hasTemperedInBlood, isRendingMelee, nailsTestNeeded, nailsThreshold, paintItRedApplies, skullOfferingMark,
-  temperedAdd
+  temperedAdd, stripTemperedDestroy
 } from "../rules/khorne-berserker.mjs";
 import { LEADER_OR_CHAMPION_FLAG, LORD_MIGHT_FLAG } from "../rules/berserker-talents.mjs";
 
@@ -174,7 +174,20 @@ export async function paintItRedBleeds(attackerUuid, weaponUuid) {
 
 // ── Закалённое в Крови ──────────────────────────────────────────────────────
 
-/** Рукопашное R-оружие нанесло ≥1 урона — до конца боя его не выбить (damage.mjs). */
+/**
+ * preUpdateItem: правка ставит Закалённому оружию «Уничтожено» — метка снимается, в чат строка.
+ * Синхронно (хук pre*), карточка уходит без ожидания.
+ */
+export function temperedGuardDestroy(item, changes) {
+  const actor = item?.parent;
+  if (!actor || !stripTemperedDestroy(actor, item, changes, combatIdOf(actor))) return false;
+  postTestCard(actor, { title: `${esc(item.name)} — ${esc(actor.name)}`,
+    lines: [`<div class="roll-threshold" style="font-size:0.88em;">Закалено в Крови: оружие не уничтожено (до конца боя, стр. 117).</div>`] },
+  { sound: false }).catch(err => console.warn("warhammer-dbc | Закалённое в Крови: карточка", err));
+  return true;
+}
+
+/** Рукопашное R-оружие нанесло ≥1 урона — до конца боя его не выбить и не уничтожить (damage.mjs). */
 export async function temperedOnDamage(attackerUuid, weaponUuid, netDamage) {
   if (!(Number(netDamage) >= 1) || !attackerUuid || !weaponUuid) return;
   const attacker = await fromUuid(attackerUuid).catch(() => null);

@@ -1,4 +1,4 @@
-import { itemHasName } from "./predicates.mjs";
+import { itemHasName, helmetWorn } from "./predicates.mjs";
 import { itemHasKey } from "./item-marker.mjs";
 
 export const ABOMINABLE_FLAG = "abominableGuard";
@@ -62,6 +62,17 @@ export function isNurgleDevoted(actor) {
 export function isBileSpitWeapon(itemOrName) {
   const name = typeof itemOrName === "string" ? itemOrName : (itemOrName?.name ?? "");
   return /кислотн[а-яё]*\s+плев|acid\s+spit|betcher/i.test(String(name));
+}
+
+/**
+ * Кислотный Плевок Железы Бетчера (595-r6): «Работает, только если рот
+ * десантника не закрыт шлемом, респиратором…»; Жёлчный Плевок — «может
+ * плеваться кислотой, не снимая шлема». Шлем — броня с AP головы, не снятая
+ * (predicates.mjs::helmetWorn); респиратор/ребризер — за столом.
+ */
+export function acidSpitBlockReason(actor, item) {
+  if (!isBileSpitWeapon(item) || !helmetWorn(actor) || hasBileSpit(actor)) return "";
+  return "Кислотный Плевок: рот закрыт шлемом — снимите шлем (или нужен Талант Жёлчный Плевок)";
 }
 
 export function abominableReduce(rawDamage, reduction) {

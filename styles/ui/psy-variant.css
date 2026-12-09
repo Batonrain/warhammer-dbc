@@ -1,0 +1,53 @@
+/* ═══════════════════════════════════════════════════════
+   ВЫБОР ВАРИАНТА ПСИХОСИЛЫ (apps/psy-variant-choice.mjs) и строка на листе
+═══════════════════════════════════════════════════════ */
+.psy-variant-dialog { display: flex; flex-direction: column; gap: 6px; min-width: 380px; }
+.psy-variant-plate {
+  padding: 5px 8px; border: 1px solid var(--wh-border, #7a5c2e); border-radius: 3px;
+  background: rgba(122, 92, 46, 0.14); font-weight: bold;
+}
+.psy-variant-counter { font-size: 0.85em; opacity: 0.85; text-align: right; }
+.psy-variant-list { display: flex; flex-direction: column; gap: 4px; }
+.psy-variant-opt { display: flex; gap: 8px; align-items: flex-start; padding: 3px 4px; border-radius: 3px; cursor: pointer; }
+.psy-variant-opt:hover { background: rgba(122, 92, 46, 0.10); }
+.psy-variant-opt input { margin-top: 3px; flex: 0 0 auto; }
+.psy-variant-text { display: flex; flex-direction: column; }
+.psy-variant-label { font-weight: 600; }
+.psy-variant-hint { font-size: 0.8em; opacity: 0.75; }
+.psy-variant-opt.is-off { opacity: 0.38; cursor: default; }
+
+/* Окна с разделами (Био-Пушка, Лепка Плоти, Живой Панцирь, Мантия, Веретено — макет UI 04.12) */
+.pv-spec { min-width: 420px; max-width: 520px; }
+.pv-section-h { font-weight: bold; margin-top: 3px; border-bottom: 1px solid rgba(122, 92, 46, 0.45); }
+.pv-section[hidden] { display: none; }
+.pv-spec .psy-variant-list.pv-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 10px; }
+.pv-spec select { width: auto; min-width: 12em; }
+.pv-points-row { display: flex; align-items: center; gap: 6px; padding: 1px 2px; }
+.pv-points-label { flex: 0 0 13em; }
+.pv-step { flex: 0 0 auto; width: 1.8em; height: 1.6em; line-height: 1; padding: 0; }
+.pv-points-val { width: 1.6em; text-align: center; }
+.pv-preview:not(:empty) { font-size: 0.85em; padding: 3px 6px; border-radius: 3px; background: rgba(122, 92, 46, 0.14); }
+.pv-why:not(:empty) { font-size: 0.82em; color: #a8442e; }
+
+.psy-variant-line { font-size: 0.8em; margin-top: 2px; }
+.psy-variant-pick { font-size: 0.85em; padding: 0 6px; line-height: 1.4; width: auto; }
+
+/* Карточка «🎶 Зов в Психический Хор» (apps/choir-consent-card.mjs) */
+.choir-consent-card .choir-consent-note { font-size: 0.82em; opacity: 0.85; margin: 3px 0; }
+.choir-consent-card .choir-consent-timer { font-size: 0.85em; margin: 3px 0; }
+.choir-consent-card .choir-consent-buttons { display: flex; gap: 6px; margin-top: 4px; }
+.choir-consent-card .choir-consent-buttons button { flex: 1 1 0; }
+.choir-consent-card .choir-consent-yes { border-color: #3c8a4f; }
+.choir-consent-card .choir-consent-no { border-color: #9a3b3b; }
+.choir-consent-card .choir-consent-result { font-weight: bold; margin-top: 3px; }
+.choir-consent-card.is-closed { opacity: 0.75; }
+
+/* Окно «🎶 Хор: ждём согласия» (apps/choir-wait-window.mjs) */
+.choir-wait { display: flex; flex-direction: column; gap: 6px; min-width: 340px; }
+.choir-wait-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.choir-wait-row { padding: 2px 4px; border-radius: 3px; }
+.choir-wait-icon { display: inline-block; width: 1.3em; text-align: center; }
+.choir-wait-row.is-accepted { background: rgba(60, 138, 79, 0.16); }
+.choir-wait-row.is-refused, .choir-wait-row.is-timeout, .choir-wait-row.is-absent { background: rgba(154, 59, 59, 0.12); opacity: 0.85; }
+.choir-wait-row.is-skipped { opacity: 0.6; }
+.choir-wait-owner { font-size: 0.85em; opacity: 0.85; }

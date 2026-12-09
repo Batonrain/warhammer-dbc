@@ -123,7 +123,53 @@ export async function rollInfectionTest(actor, item, { vector = null } = {}) {
       await applyCharDamageButton(actor, { keys: [e.char], formula: e.formula, source: `${item.name}: заражение` });
     }
   }
+  // XIV «Отмеченный» (Гвардия Смерти без Покровительства Нургла): провал — 1d100 на Чуму Разрушения.
+  if (!success) await markedPlagueRoll(actor, item);
+  // Ходячая Оспа: «Сразу после заражения больной делает бросок W+0…»
+  if (!success && item.system?.onInfect?.char) {
+    const { onInfectStep } = await import("./disease-course.mjs");
+    await onInfectStep(actor, item);
+  }
   return success ? "resisted" : "infected";
+}
+
+/**
+ * «Отмеченный» XIV (rules/legion-geneseed.mjs): после проваленного заражения 1d100 —
+ * ровно 7 у обычной болезни, 1–7 у сверхъестественной: заражение Чумой Разрушения
+ * (пак diseases). Уже болен ею — только строка.
+ */
+export async function markedPlagueRoll(actor, item, { plagueSource = null } = {}) {
+  const { markedByNurgle, destructionPlagueHit, DESTRUCTION_PLAGUE_ID } = await import("../rules/legion-geneseed.mjs");
+  const fromPack = String(item?.flags?.core?.sourceId ?? item?._stats?.compendiumSource ?? "");
+  if (!markedByNurgle(actor) || item?.id === DESTRUCTION_PLAGUE_ID || fromPack.endsWith(DESTRUCTION_PLAGUE_ID)) return null;
+  const supernatural = String(item?.system?.diseaseType ?? "") !== "common";
+  const roll = await new Roll("1d100").evaluate();
+  const hit = destructionPlagueHit(roll.total, { supernatural });
+  let line = `«Отмеченный» (Гвардия Смерти): 1d100 = <b>${roll.total}</b> — ${hit ? "Чума Разрушения!" : "Чума Разрушения миновала"} (${supernatural ? "1–7" : "ровно 7"})`;
+  if (hit) {
+    const already = [...(actor.items ?? [])].find(i => i?.type === "disease" && (i.flags?.core?.sourceId ?? i._stats?.compendiumSource ?? "").endsWith(DESTRUCTION_PLAGUE_ID));
+    if (already?.system?.active) line += " — уже болен ею";
+    else if (already) {
+      await already.update({ "system.active": true });
+      await syncItemEffectsDisabled(already);
+    } else {
+      const src = plagueSource ?? await globalThis.game?.packs?.get("warhammer-dbc.diseases")?.getDocument?.(DESTRUCTION_PLAGUE_ID);
+      if (src) {
+        const data = typeof src.toObject === "function" ? src.toObject() : { ...src };
+        delete data._id;
+        data.system = { ...(data.system ?? {}), active: true };
+        data._stats = { ...(data._stats ?? {}), compendiumSource: `Compendium.warhammer-dbc.diseases.Item.${DESTRUCTION_PLAGUE_ID}` };
+        const [created] = await actor.createEmbeddedDocuments("Item", [data]);
+        if (created) await syncItemEffectsDisabled(created);
+      } else line += " — предмета нет в паке «Болезни», выдайте вручную";
+    }
+  }
+  await postTestCard(actor, {
+    icon: ICON(), title: `Отмеченный Нурглом — ${esc(actor.name)}`,
+    lines: [`<div class="roll-threshold">${line}</div>`],
+    outcome: outcomeHtml(!hit, hit ? "🦠 Заражён Чумой Разрушения" : "Обошлось")
+  }, { rolls: [roll] });
+  return hit;
 }
 
 /**

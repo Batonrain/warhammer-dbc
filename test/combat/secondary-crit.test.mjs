@@ -27,3 +27,15 @@ describe("secondaryCritHtml", () => {
     expect(await secondaryCritHtml(actor, { gotCritical: false, newCritical: 0 }, { damageType: "energy" })).toBe("");
   });
 });
+
+// Существо из Кошмаров (core-12-m п.9): вторичный крит тоже игнорируется, кроме смерти.
+describe("secondaryCritHtml у Существа из Кошмаров", () => {
+  it("пилюль и кнопок штрафов нет, строка «игнорируется»", async () => {
+    const son = { ...actor, items: [{ type: "trait", name: "Stuff of Nightmares / Существо из Кошмаров", system: {}, flags: {} }] };
+    const plain = await secondaryCritHtml(actor, { gotCritical: true, newCritical: 2 }, { damageType: "energy", hitLocation: "Торс" });
+    const html = await secondaryCritHtml(son, { gotCritical: true, newCritical: 2 }, { damageType: "energy", hitLocation: "Торс" });
+    expect(html).toContain("Существо из Кошмаров");
+    expect(html).not.toMatch(/wh-crit-(pill|penalty|extra)-btn|wh-crit-pill/);
+    expect(plain).toMatch(/wh-crit-/);
+  });
+});

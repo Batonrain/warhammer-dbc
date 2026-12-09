@@ -18,7 +18,8 @@
 //     sheets/tabs/drugs.mjs::applyDrug. Калечение — свой тест Medicae+0 ниже.
 //  «Забросить на плечо» — только карточка: переноски тел в системе нет
 //  (бонусы на атаки по цели и Избегание за неё — на столе).
-//  «Piercing» как Состояния в системе нет — снимается одно Калечение.
+//  Piercing — застрявшие снаряды system.piercingWounds (combat/damage.mjs, свойство
+//  Проникающее): тот же тест Medicae+0 снимает их все без урона выдёргивания (596-r14).
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { esc } from "../helpers/utils.mjs";
@@ -66,7 +67,9 @@ export function frontlineMedicOptions(medic, patient) {
     const auto = frontlineBleedAuto(medic);
     out.push({ value: "bleeding", label: `Остановить Кровотечение (${auto ? `без теста — ${auto}` : "Medicae−10"})` });
   }
-  if (c.crippling && narthecium) out.push({ value: "crippling", label: "Снять Калечение (Medicae+0, Нартеций)" });
+  const pierced = piercedKeys(patient).length > 0;
+  if ((c.crippling || pierced) && narthecium) out.push({ value: "crippling",
+    label: `Снять ${[c.crippling ? "Калечение" : "", pierced ? "Проникающее (снаряд в ране)" : ""].filter(Boolean).join(" и ")} (Medicae+0, Нартеций)` });
   if (c.burning) out.push({ value: "burning", label: "Потушить (A+20)" });
   if (frontlineDrugs(medic).length) out.push({ value: "chem", label: "Применить Химию (препарат с листа)" });
   // Первая Помощь после этого урона уже была — Стежки только как Перешивание
@@ -90,6 +93,9 @@ async function chargeMove(actor) {
   return meters;
 }
 
+/** Места с застрявшим снарядом Проникающего (system.piercingWounds). */
+export const piercedKeys = patient => Object.entries(patient?.system?.piercingWounds ?? {}).filter(([, v]) => Number(v) > 0).map(([k]) => k);
+
 async function removeCrippling(medic, patient) {
   const { medicaeEff } = await import("../sheets/tabs/healing.mjs");
   const { conditionRemoveFields } = await import("../sheets/tabs/conditions.mjs");
@@ -98,8 +104,14 @@ async function removeCrippling(medic, patient) {
   const success = roll.total <= eff;
   const lines = [];
   if (success) {
-    try { await patient.update(conditionRemoveFields("crippling")); lines.push(line("Калечение снято.")); }
-    catch { lines.push(line(`Нет прав на лист ${esc(patient.name)} — снимите Калечение вручную.`)); }
+    const crip = !!patient.system?.conditions?.crippling, keys = piercedKeys(patient);
+    const upd = { ...(crip ? conditionRemoveFields("crippling") : {}), ...Object.fromEntries(keys.map(k => [`system.piercingWounds.${k}`, 0])) };
+    try {
+      await patient.update(upd);
+      if (crip) lines.push(line("Калечение снято."));
+      if (keys.length) lines.push(line("Снаряды Проникающего извлечены — без урона выдёргивания."));
+    }
+    catch { lines.push(line(`Нет прав на лист ${esc(patient.name)} — снимите Калечение/снаряды вручную.`)); }
   }
   await postTestCard(medic, {
     icon: rollIcon("heart", "#ff8a8a"), title: `Фронтовой Медик: Калечение — ${esc(patient.name)}`,
@@ -154,7 +166,7 @@ export async function useFrontlineMedic(actor) {
   }
   if (mode === "stitches") {
     const { applyHealing } = await import("../sheets/tabs/healing.mjs");
-    return applyHealing(actor, patient, { mode: "firstAid", mod: 0, assistants: 0, fastStitches: true });
+    return applyHealing(actor, patient, { mode: "firstAid", mod: 0, assistants: 0, fastStitches: true, apCost: 0 });
   }
   if (mode === "chem") {
     const { applyDrug } = await import("../sheets/tabs/drugs.mjs");

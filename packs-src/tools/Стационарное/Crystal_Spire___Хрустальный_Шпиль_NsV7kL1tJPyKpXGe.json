@@ -4,7 +4,7 @@
   "img": "systems/warhammer-dbc/assets/item-icons/tool.svg",
   "system": {
     "description": "Кристалл ~1м на рунной подставке — мощный фокус ритуалов и психосил.",
-    "notes": "Не смоделировано целиком: аура +20 в радиусе на ГРУППУ (не владельца), плюс каскадный взрыв при разрушении — area-эффект, не testMod.",
+    "notes": "Кнопка «установить и активировать»: шпиль стоит у носителя (его токен — центр ауры). В 20 м все психотесты и тесты ритуалов +20, броски Феноменов (и у ритуалов) +20; каждый следующий шпиль +10. Прорыв от усиленной силы или Отвращение Варпа от ритуала вместо своих эффектов взрывают шпиль: карточка 1d10+5 E, Pen 5, Concussive (2), Blast (10), +1d10 и +5 м за каждый другой шпиль в усилении; шпиль разбит.",
     "quantity": 1,
     "weight": 0,
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Инструменты», стр. 259)",
@@ -29,7 +29,28 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "crystalSpire": true,
+      "mechanics": [
+        {
+          "id": "crystalSpireGrp1",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "crystalSpireTgl1",
+              "kind": "script",
+              "label": "Хрустальный Шпиль: установить и активировать / убрать",
+              "code": "if (item.flags[\"warhammer-dbc\"]?.crystalSpireBroken) return ui.notifications.warn(\"Хрустальный Шпиль разбит — восстановить его может только Мастер (снять флаг crystalSpireBroken).\");\nconst on = !item.flags[\"warhammer-dbc\"]?.crystalSpireOn;\nawait item.setFlag(\"warhammer-dbc\", \"crystalSpireOn\", on);\nui.notifications.info(\"Хрустальный Шпиль: \" + (on ? \"установлен и активирован (аура 20 м от носителя)\" : \"убран\"));",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 0,
+              "scriptThrottleUnit": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

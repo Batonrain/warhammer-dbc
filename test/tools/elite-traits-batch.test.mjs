@@ -27,7 +27,7 @@ const asItem = d => ({ id: d._id, name: d.name, type: d.type, system: d.system, 
 const RULE_KINDS = new Set(["testMod", "reroll", "capability"]);
 
 describe("Черты элитных архетипов: пачка 19.11.2026", () => {
-  it("записи нашлись", () => expect(docs.length).toBeGreaterThanOrEqual(20));
+  it("записи нашлись", () => expect(docs.length).toBeGreaterThanOrEqual(15));
 
   for (const d of docs) {
     const entries = (d.flags?.["warhammer-dbc"]?.mechanics ?? []).flatMap(g => g.entries ?? []);

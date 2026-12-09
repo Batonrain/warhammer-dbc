@@ -22,7 +22,7 @@
 
 import { MINION_GROUPS, MINION_TIERS, MINION_TIER_ORDER,
          MINION_TALENT_FLAG } from "../constants/minions.mjs";
-import { talentRequirements, isMinionTalent, minionSlotOf, waivesMinionInfamy } from "../rules/minion-build.mjs";
+import { talentRequirements, isMinionTalent, minionSlotOf, waivesMinionInfamy, uniqueTierTaken } from "../rules/minion-build.mjs";
 import { esc } from "../helpers/utils.mjs";
 
 /** Подпись пары для списка Талантов: «Демон, Высший». */
@@ -71,6 +71,11 @@ export function promptMinionSlot(actor, doc) {
             const group = String(html.find("#minion-group").val() || "");
             const tier  = String(html.find("#minion-tier").val()  || "");
             if (!MINION_GROUPS[group] || !MINION_TIERS[tier]) return resolve(null);
+            // Превосходящий Миньон — только один (core-12-m п.7).
+            if (uniqueTierTaken(actor, tier)) {
+              ui.notifications?.warn(`${MINION_TIERS[tier].label}: у Хозяина такой уже есть — может быть только один.`);
+              return resolve(null);
+            }
             resolve({
               group, tier,
               talentTier: MINION_TIERS[tier].talentTier,
@@ -89,6 +94,7 @@ export function promptMinionSlot(actor, doc) {
           const def   = MINION_TIERS[tier];
           const ignoreInfamy = waivesMinionInfamy(actor, group);
           const req   = talentRequirements(actor, group, tier, { ignoreInfamy });
+          if (uniqueTierTaken(actor, tier)) req.missing = [...(req.missing ?? []), "Превосходящий Миньон уже есть — может быть только один"];
           const miss  = req.missing?.length
             ? `<div class="minion-slot-miss">Не хватает: ${esc(req.missing.join("; "))}</div>`
             : `<div class="minion-slot-ok">Требования выполнены</div>`;

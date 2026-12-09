@@ -1,0 +1,60 @@
+/* ═══════════════════════════════════════════════════════
+   МАСКИ «ИНФОЗРЕНИЕ» / «ВАРП-ЗРЕНИЕ» (module/apps/sight-overlay.mjs)
+   Слой поверх доски только у самого игрока; клики проходят сквозь,
+   кроме плашки с ✕. Ореолы фишек рисуются на канвасе (PIXI).
+═══════════════════════════════════════════════════════ */
+.wh-sight-fx {
+  position: fixed; inset: 0; pointer-events: none; z-index: 49; overflow: hidden;
+  contain: layout paint style;
+}
+.wh-sight-tint, .wh-sight-lines { position: absolute; inset: 0; pointer-events: none; }
+
+/* Инфозрение: зелёный когитаторный тон + полосы развёртки */
+.wh-sight-fx.mode-info .wh-sight-tint {
+  background: radial-gradient(130% 100% at 50% 50%, rgba(10,28,18,0.10) 40%, rgba(10,28,18,0.45) 100%), rgba(20,90,55,0.16);
+  mix-blend-mode: multiply;
+}
+.wh-sight-fx.mode-info .wh-sight-lines {
+  background: repeating-linear-gradient(0deg, rgba(120,255,190,0.06) 0 1px, transparent 1px 4px);
+  animation: whSightScan 6s linear infinite;
+}
+@keyframes whSightScan { from { background-position: 0 0; } to { background-position: 0 40px; } }
+
+/* Варп-зрение: тёмно-фиолетовая виньетка + медленные течения */
+.wh-sight-fx.mode-warp .wh-sight-tint {
+  background: radial-gradient(120% 95% at 50% 50%, transparent 35%, rgba(40,0,60,0.38) 78%, rgba(18,0,30,0.62) 100%);
+}
+.wh-sight-fx.mode-warp .wh-sight-lines {
+  inset: -20%;
+  background:
+    radial-gradient(40% 25% at 30% 40%, rgba(197,140,255,0.12), transparent 60%),
+    radial-gradient(35% 30% at 70% 65%, rgba(150,60,220,0.12), transparent 60%);
+  mix-blend-mode: screen;
+  animation: whSightCurrents 18s ease-in-out infinite alternate;
+}
+@keyframes whSightCurrents { from { transform: translate(-3%, -2%) rotate(0deg); } to { transform: translate(3%, 2%) rotate(6deg); } }
+
+/* Рунический Скан — та же маска, размытая */
+.wh-sight-fx.is-blurred .wh-sight-lines { filter: blur(6px); }
+
+/* Плашка сверху по центру */
+.wh-sight-plate {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px;
+  padding: 4px 8px 4px 12px; border-radius: 4px; pointer-events: auto;
+  font-family: "Consolas", "Lucida Console", "Courier New", monospace; font-size: 13px;
+  letter-spacing: 0.06em; white-space: nowrap;
+}
+.wh-sight-fx.mode-info .wh-sight-plate { background: rgba(10,28,18,0.88); border: 1px solid #78ffbe; color: #d6ffe9; box-shadow: 0 0 10px rgba(120,255,190,0.35); }
+.wh-sight-fx.mode-warp .wh-sight-plate { background: rgba(26,10,40,0.88); border: 1px solid #c58cff; color: #f0e0ff; box-shadow: 0 0 10px rgba(197,140,255,0.35); }
+.wh-sight-close {
+  flex: 0 0 auto; width: 22px; height: 22px; line-height: 18px; padding: 0;
+  background: transparent; border: 1px solid currentColor; border-radius: 3px;
+  color: inherit; cursor: pointer; font-size: 12px;
+}
+.wh-sight-close:hover { background: rgba(255,255,255,0.12); }
+
+/* Кнопки-переключатели на листе (ТЕХ, ПСИ): горят, пока маска включена */
+.sight-toggle-btn.active { box-shadow: 0 0 6px 1px currentColor inset; font-weight: bold; }
+.tech-panel .sight-toggle-btn.active { color: #0a1c12; background: #78ffbe; }
+.psy-other-actions .sight-toggle-btn.active { color: #1a0a28; background: #c58cff; }

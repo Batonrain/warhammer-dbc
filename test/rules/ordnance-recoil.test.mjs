@@ -43,9 +43,9 @@ describe("Артиллерия: штраф доходит до окна атак
     const r = resolveTest({ actor: shooter(true), kind: "attack", char: "bs" });
     expect(r.autoMods.find(m => m.ruleId === "weapon.ordnanceRecoil")?.value).toBe(-30);
   });
-  it("белый список окна атаки содержит weapon.ordnanceRecoil", () => {
-    const src = readFileSync(new URL("../../module/sheets/attack-dialog.mjs", import.meta.url), "utf8");
-    expect(src).toMatch(/m.ruleId === "weapon.ordnanceRecoil"/);
+  it("окно атаки пропускает weapon.ordnanceRecoil (общий отбор rules/attack-auto-mods.mjs)", async () => {
+    const { attackDialogAutoMods } = await import("../../module/rules/attack-auto-mods.mjs");
+    expect(attackDialogAutoMods([{ ruleId: "weapon.ordnanceRecoil", value: -30 }])).toHaveLength(1);
   });
 });
 
@@ -53,8 +53,8 @@ describe("Артиллерия: штраф доходит до окна атак
 // (rules/imperative-effects.mjs, id «imperative.<char>») тоже не доезжали
 // до Порога в окне атаки — их не было в белом списке.
 describe("Императивы: бонус доходит до окна атаки", () => {
-  it("белый список окна атаки пропускает imperative.*", () => {
-    const src = readFileSync(new URL("../../module/sheets/attack-dialog.mjs", import.meta.url), "utf8");
-    expect(src).toMatch(/startsWith\("imperative\."\)/);
+  it("окно атаки пропускает imperative.* (общий отбор)", async () => {
+    const { attackDialogAutoMods } = await import("../../module/rules/attack-auto-mods.mjs");
+    expect(attackDialogAutoMods([{ ruleId: "imperative.ws", value: 30 }])).toHaveLength(1);
   });
 });

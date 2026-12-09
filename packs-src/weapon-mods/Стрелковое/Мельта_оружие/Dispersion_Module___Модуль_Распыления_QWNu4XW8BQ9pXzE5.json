@@ -5,7 +5,7 @@
   "folder": "0CNvFjVKT5pJqmot",
   "system": {
     "description": "Режим: Rng 10 м, −1 кубик урона, ½ Pen, свойство Spray.",
-    "notes": "Не смоделировано целиком: переключаемый режим (иная дальность/урон/Pen/Spray) — не постоянная дельта.",
+    "notes": "Режим — кнопка ВКЛ/выкл на вкладке Бой. Включён: Rng 10 м, −1 кубик урона, ½Pen (окр.▼), Spray.",
     "category": "ranged",
     "modGroup": "melta",
     "requirement": "Melta оружие, не тяжёлое. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",
@@ -26,11 +26,22 @@
       "reliabilityMod": 0,
       "balanceMod": 0,
       "weightPct": 0,
-      "addProps": [],
-      "removeProps": []
+      "addProps": [
+        {
+          "key": "spray",
+          "rating": 0,
+          "rating2": 0
+        }
+      ],
+      "removeProps": [],
+      "rangeSet": 10,
+      "damageDiceMod": -1,
+      "penMult": 0.5
     },
     "drukhari": false,
-    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 202)"
+    "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 202)",
+    "activatable": true,
+    "active": false
   },
   "_id": "QWNu4XW8BQ9pXzE5",
   "effects": [],

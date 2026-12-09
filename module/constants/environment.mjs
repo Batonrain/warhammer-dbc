@@ -156,8 +156,15 @@ export function vacuumEffect(on) {
 }
 
 // ── Состояние сцены: чтение/запись ────────────────────────────────────────
+// coldMod/coldFreq — тест на Холод «с модификаторами по усмотрению ГМа»
+// «через определенные периоды… по решению ГМа» (стр. 483, core-11 п.1.2):
+// своей таблицы холода нет, оба числа вводит ГМ. coldFreq — строка частоты
+// из rules/temperature-hazard.mjs (пусто — без ожидания между тестами).
+// lowOxygen/oxygenMod/oxygenFreq — то же для удушья в разреженной атмосфере
+// (стр. 484, core-11 п.1.3).
 export function defaultEnv() {
-  return { weather: "clear", weatherText: "", temp: 20, gravity: 1, rad: 0, vacuum: false, note: "" };
+  return { weather: "clear", weatherText: "", temp: 20, gravity: 1, rad: 0, vacuum: false, note: "",
+    coldMod: 0, coldFreq: "", lowOxygen: false, oxygenMod: 0, oxygenFreq: "" };
 }
 export function normalizeEnv(raw) {
   const d = defaultEnv();
@@ -170,7 +177,12 @@ export function normalizeEnv(raw) {
     rad:         Math.max(0, Math.min(10, Math.round(Number(raw.rad) || 0))),
     // Старые сцены поля не знают — undefined → «воздух есть».
     vacuum:      raw.vacuum === true,
-    note:        raw.note || ""
+    note:        raw.note || "",
+    coldMod:     Math.round(Number(raw.coldMod) || 0),
+    coldFreq:    typeof raw.coldFreq === "string" ? raw.coldFreq : "",
+    lowOxygen:   raw.lowOxygen === true,
+    oxygenMod:   Math.round(Number(raw.oxygenMod) || 0),
+    oxygenFreq:  typeof raw.oxygenFreq === "string" ? raw.oxygenFreq : ""
   };
 }
 // Полный «вид» окружения — единый источник для окна и виджета. Принимает уже
@@ -184,7 +196,9 @@ export function envView(e) {
   return {
     raw: e,
     weather: { key: e.weather, label: e.weatherText || w.label, icon: w.icon, tone: w.tone, custom: !!e.weatherText, grp: w.grp, rowLabel: weatherRowLabel(e.weather) },
-    temp: { value: e.temp, tone: tempTone(e.temp), testSigned, ...temp },
+    temp: { value: e.temp, tone: tempTone(e.temp), testSigned, ...temp,
+      coldMod: Number(e.coldMod) || 0, coldFreq: e.coldFreq || "" },
+    oxygen: { active: e.lowOxygen === true, mod: Number(e.oxygenMod) || 0, freq: e.oxygenFreq || "" },
     gravity: { value: e.gravity, ...grav },
     rad: { value: e.rad, ...rad },
     vacuum: vacuumEffect(e.vacuum === true),

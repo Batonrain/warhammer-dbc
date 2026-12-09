@@ -17,11 +17,14 @@ const moritat = () => import("../moritat-talents.mjs");
 const terminator = () => import("../terminator-talents.mjs");
 const obliterator = () => import("../obliterator-talents.mjs");
 const bloodSmith = () => import("../blood-smith-talents.mjs");
+const extinguisher = () => import("../extinguisher.mjs");
 const valour = () => import("../valourous-accord.mjs");
 
 const group = (load, names) => Object.fromEntries(names.map(n => [n, lazy(load, n)]));
 
 export const API = {
+  // Облитератор: Огнеупорный
+  ...group(extinguisher, ["useFireproof"]),
   // Броненосец
   ...group(bronenosets, ["useChaosGreatbow", "useDivineShield", "dedicateChaosSteed", "useSinEater"]),
   // Герольд
@@ -29,7 +32,7 @@ export const API = {
   // Коготь Варпа
   ...group(warpTalon, ["useVeilRender", "useRift", "useSpeedOfThought", "useWarpTrail"]),
   // Моритат
-  ...group(moritat, ["useBeltFeed", "useFlyBy"]),
+  ...group(moritat, ["useBeltFeed", "useFlyBy", "useChainShot"]),
   // Чемпион Терминатор
   ...group(terminator, ["useAnointed", "useAtramentar", "useDeathShroud"]),
   // Облитератор

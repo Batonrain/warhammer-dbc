@@ -5,7 +5,7 @@
   "folder": "Puh1trK0GC8FNKqr",
   "system": {
     "description": "",
-    "notes": "Частично (pugilist.core.rollingWithPunches): +½A.b (вверх) к Поглощению против безоружной рукопашной, пока носитель не Оглушён/Беспомощен. Не сделано: условие «атака не Незрима», двойной тест Concussive. Код: rules/pugilist-talents.mjs, combat/damage.mjs.",
+    "notes": "Сделано (pugilist.core.rollingWithPunches): +½A.b (вверх) к Поглощению против безоружной рукопашной, пока носитель не Оглушён/Беспомощен и атака не Незримая; безоружная атака в голову с Concussive — второй тест через A, Успех по любому. Код: rules/pugilist-talents.mjs, combat/damage.mjs, hooks.mjs.",
     "benefit": "Персонаж увеличивает поглощение против безоружных атак на +½A.b, если не Оглушён, Беспомощен и атака не Незримая. Если при этом безоружная атака в голову имеет Concussive, он делает тест против неё 2 раза — через Т и через А, считая Успех по любому.",
     "tier": 1,
     "requirement": "A 40, Unarmed Warrior",
