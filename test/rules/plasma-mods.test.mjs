@@ -3,6 +3,7 @@
 import "../support/foundry-stub.mjs";
 import { describe, it, expect } from "vitest";
 import { getModEffects, mergeWeaponPropEntries } from "../../module/combat/weapon-mods.mjs";
+import { sysWithModRof } from "../../module/rules/weapon-mod-mode.mjs";
 import { heatsinkMods, weaponHot, capacitorExpired, CAPACITOR_ROUNDS } from "../../module/combat/plasma-heatsink.mjs";
 import { allPackDocuments } from "../support/pack-docs.mjs";
 
@@ -30,6 +31,24 @@ describe("Настройка Мощности и Паттерн Риза", () =>
   });
   it("режим обычный — ничего", () => {
     expect(getModEffects(actorWith(TUNING), lasgun("")).damageMod).toBe(0);
+  });
+  // core стр. 171, Лонглаз: «Lucius – RoF уменьшается до S/–/–, Настройка мощности перманентно в режиме
+  // Перегрузки (Dmg +2, Pen +2, Surge (4)), но без обычного штрафа –2 к Надежности».
+  it("Паттерн Люций: всегда Перегрузка без −2 Надёжности, переключатель режима не добавляет вторую", () => {
+    const lucius = mod({ luciusTuning: true }, { name: "Люций" });
+    for (const mode of ["", "boost", "overload"]) {
+      const fx = getModEffects(actorWith(TUNING, lucius), lasgun(mode));
+      expect(fx).toMatchObject({ damageMod: 2, penMod: 2, reliabilityMod: 0, rofSingleOnly: true });
+      expect(fx.addProps.filter(p => p.key === "surge")).toEqual([{ key: "surge", rating: 4, rating2: 0 }]);
+    }
+    // Лонглаз без мода Настройки Мощности (пометка в «Особенностях») — то же.
+    expect(getModEffects(actorWith(lucius), lasgun("")).damageMod).toBe(2);
+    expect(sysWithModRof({ rof_single: 1, rof_semi: 3, rof_full: 0 }, { rofSingleOnly: true })).toMatchObject({ rof_semi: 0, rof_full: 0 });
+  });
+  it("пак: Паттерн Люций несёт luciusTuning и не дублирует числа своими эффектами", () => {
+    const e = allPackDocuments("weapon-mods").find(d => d.doc.name?.startsWith("Pattern: Lucius")).doc.system.effects;
+    expect(e.luciusTuning).toBe(true);
+    expect([e.damageMod, e.penMod, (e.addProps ?? []).length]).toEqual([0, 0, 0]);
   });
 });
 

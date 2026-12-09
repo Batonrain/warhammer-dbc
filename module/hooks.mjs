@@ -6741,6 +6741,20 @@ function _attachFateContextMenu(message, html) {
     const { extractIntegratedGun } = await import("./combat/integrated-gun.mjs");
     await extractIntegratedGun(item.parent, item, { silent: true });
   });
+  // Удалили, отдали или продали само оружие — встроенные штык, подствольник, ствол остаются на листе
+  // (П25.3 вариант А Сергея 08.12); копия у нового владельца без мода встроенное теряет.
+  // Его моды остаются на листе свободными (QA R4 08.12) — после возврата встроенного: у вернувшегося ствола свои моды.
+  Hooks.on("deleteItem", async (item, options, userId) => {
+    if (userId !== game.user?.id || item?.type !== "weapon" || !item.parent) return;
+    const { returnIntegratedGuests, freeDanglingMods, KEEP_INTEGRATED } = await import("./combat/integrated-gun.mjs");
+    if (item.system?.profiles?.some?.(p => p?.integratedModId || p?.tandemSource)) await returnIntegratedGuests(item, options);
+    if (!options?.[KEEP_INTEGRATED]) await freeDanglingMods(item.parent);
+  });
+  Hooks.on("createItem", async (item, options, userId) => {
+    if (userId !== game.user?.id || item?.type !== "weapon" || !item.system?.profiles?.some?.(p => p?.integratedModId)) return;
+    const { stripOrphanIntegrated } = await import("./combat/integrated-gun.mjs");
+    await stripOrphanIntegrated(item, { returnGuests: !!options?.keepId });
+  });
   // Поле Дискорданта, хвосты (combat/discordant-field.mjs, task-be12): вход —
   // бросок до заклинивания механики и отключение силовой брони, выход — сброс
   // счётчика и броня обратно. Тот же клиент, что выдал/снял Черту-метку.

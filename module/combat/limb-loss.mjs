@@ -13,7 +13,7 @@ import { dueLimbLossGangreneSides, BODY_SIDE_SHORT, lostSideKey,
          lossOfLimbTarget, lossOfLimbSideKey, mutationLossFields } from "../rules/limb-loss.mjs";
 import { itemHasName } from "../rules/predicates.mjs";
 import { conditionApplyFields } from "../sheets/tabs/conditions.mjs";
-import { getHeldHand, handsOccupied, isWristMounted, weaponHandsRequired } from "../rules/hands.mjs";
+import { getHeldHand, handsOccupied, isWristMounted, weaponHandsRequired, ignoresHands, maxHands } from "../rules/hands.mjs";
 import { isHandShield } from "./hand-shield.mjs";
 import { CONDITIONS_DEF } from "../constants/conditions.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
@@ -67,6 +67,8 @@ export function itemsToDrop(actor, side, { wrist = true } = {}) {
   const drop = equipped.filter(i => getHeldHand(i) === side
     && (wrist || (!isWristMounted(i, actor) && !isHandShield(i))));
   const dropIds = new Set(drop.map(i => i.id));
+  // «Не считать руки»: лишнего сверх рук нет — падает только оружие этой руки; рук не осталось — всё (ревью 08.12).
+  if (ignoresHands(actor) && maxHands(actor) > 0) return drop;
   const rest = equipped.filter(i => !dropIds.has(i.id) && weaponHandsRequired(i, actor) > 0)
     .sort((a, b) => weaponHandsRequired(b, actor) - weaponHandsRequired(a, actor));
   for (const item of rest) {

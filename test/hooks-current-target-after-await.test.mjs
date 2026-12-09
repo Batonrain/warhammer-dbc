@@ -28,9 +28,13 @@ import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const FILES = ["module/hooks.mjs"];
+// QA 08.12: кнопка «Встроить ствол» на вкладке Снаряжение молчала по той же причине — сторож смотрит
+// весь module/, и делегированные обработчики листов «on(root, селектор, "click", async ev => …)» тоже.
+const walk = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(e =>
+  e.isDirectory() ? walk(`${dir}/${e.name}`) : e.name.endsWith(".mjs") ? [`${dir}/${e.name}`] : []);
+const FILES = ["module/hooks.mjs", ...walk("module").filter(f => f !== "module/hooks.mjs")];
 
-const HANDLER_RE = /addEventListener\(\s*["'`]\w+["'`]\s*,\s*async/;
+const HANDLER_RE = /addEventListener\(\s*["'`]\w+["'`]\s*,\s*async|\bon\([^,]+,\s*["'`][^"'`]+["'`]\s*,\s*["'`]\w+["'`]\s*,\s*async/;
 
 /** Строки, читающие ev.currentTarget ПОСЛЕ завершившегося await. */
 function offendersIn(source) {
@@ -49,7 +53,7 @@ function offendersIn(source) {
       // Конец обработчика: «});» на той же глубине — либо начало следующего,
       // если закрывающая скобка написана иначе, чем ждёт шаблон выше.
       if (end.test(line) || HANDLER_RE.test(line)) break;
-      if (awaited && line.includes("ev.currentTarget")) {
+      if (awaited && /\b(ev|event|e)\.currentTarget\b/.test(line)) {
         out.push({ line: j + 1, text: raw[j].trim() });
       }
       // await на ЭТОЙ же строке ход ещё не отдал — аргументы уже вычислены

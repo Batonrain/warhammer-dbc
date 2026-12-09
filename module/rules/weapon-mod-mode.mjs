@@ -68,6 +68,8 @@ export function modRange(range, fx) {
  * окно атаки и бросок (длинная очередь не ниже заданной). Без мода — тот же объект.
  */
 export function sysWithModRof(sys, fx) {
+  // Паттерн Люций: «RoF уменьшается до S/–/–».
+  if (fx?.rofSingleOnly) return { ...sys, rof_semi: 0, rof_full: 0 };
   const set = Number(fx?.rofFullSet) || 0;
   return set > (Number(sys?.rof_full) || 0) ? { ...sys, rof_full: set } : sys;
 }

@@ -252,6 +252,10 @@ export class WeaponModData extends foundry.abstract.TypeDataModel {
         maximalNoRecharge: new BooleanField({ initial: false, label: "Maximal без Recharge" }),
         // Паттерн Риза: смягчает режимы Настройки Мощности на этом оружии (rules/power-setting.mjs::RIZA_POWER_MODES).
         rizaTuning:    new BooleanField({ initial: false, label: "Паттерн Риза: мягче Настройка Мощности" }),
+        // Паттерн Люций: всегда Перегрузка без −2 Надёжности, RoF S/–/– (rules/power-setting.mjs, core стр. 171).
+        // Спиральный Магазин: подствольник ставится на магазин (rules/integrated-gun.mjs, core стр. 200).
+        helicalMount:  new BooleanField({ initial: false, label: "Подствольник на магазине (Спиральный Магазин)" }),
+        luciusTuning:  new BooleanField({ initial: false, label: "Паттерн Люций: всегда Перегрузка, RoF S/–/–" }),
         // ── Ракеты, гранаты, Лафет (справка «Моды оружия» И-12, core стр. 171) — rules/launcher-mods.mjs ──
         // Рикошетный Модуль: Таланты Grenade Cooking и Grenadier — как при метании гранаты.
         ricochetGrenade: new BooleanField({ initial: false, label: "Таланты гранат для выстрелов (Рикошетный Модуль)" }),

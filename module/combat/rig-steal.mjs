@@ -84,6 +84,12 @@ async function transferItem(thief, victim, itemId) {
   const data = item.toObject();
   delete data._id;
   if (data.system && "equipped" in data.system) data.system.equipped = false;
+  // Встроенное Тандемом остаётся у жертвы (хук удаления возвращает его ей) — у вора его нет (П25.3, вариант А).
+  if (Array.isArray(data.system?.profiles) && data.system.profiles.some(p => p?.tandemSource)) {
+    const off = data.system.profiles.filter(p => p?.tandemSource).reduce((w, p) => w + (Number(p.tandemWeight) || 0), 0);
+    data.system.profiles = data.system.profiles.filter(p => !p?.tandemSource);
+    data.system.weight = Math.max(0, (Number(data.system.weight) || 0) - off);
+  }
   const [created] = await thief.createEmbeddedDocuments("Item", [data]);
   await item.delete();
   return created;

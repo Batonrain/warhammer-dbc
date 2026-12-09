@@ -99,6 +99,14 @@ export function buildTandemProfile(guestSys, name, source = null, guestId = "") 
  * Поправка Надёжности выстрела из профиля: −2, если это тандем в руках персонажа без Таланта.
  * @returns {number} 0 или TANDEM_RELIABILITY_PENALTY
  */
+/** Данные оружия из Тандема для возврата на лист (тот же _id, свой магазин из профиля, снято с рук) или null. */
+export function tandemGuestData(profile) {
+  if (!profile?.tandemSource) return null;
+  const data = structuredClone(profile.tandemSource);
+  data.system = { ...(data.system ?? {}), magazineCur: Number(profile.magazineCur) || 0, loadedAmmoId: profile.loadedAmmoId || "", equipped: false };
+  return data;
+}
+
 export function tandemReliabilityPenalty(actor, profile) {
   return profile?.tandem && !hasTandem(actor) ? TANDEM_RELIABILITY_PENALTY : 0;
 }
