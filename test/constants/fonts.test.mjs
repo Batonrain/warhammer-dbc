@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import {
   FONT_FAMILIES, FONT_CHOICES, resolveFontFamily, effectiveFontFamily,
@@ -29,6 +29,12 @@ describe("FONT_FAMILIES / FONT_CHOICES — 7 шрифтов", () => {
     const fontsDir = path.resolve(import.meta.dirname, "../../fonts");
     const missing = FONT_FAMILIES.filter(f => !existsSync(path.join(fontsDir, f.file))).map(f => f.file);
     expect(missing).toEqual([]);
+  });
+  // Без fonts/ в system.zip установленная по манифесту система ловит 404 на каждый шрифт.
+  it("fonts/ попадает в архив релиза", () => {
+    const wf = readFileSync(path.resolve(import.meta.dirname, "../../.github/workflows/release.yml"), "utf8");
+    const zipStep = wf.slice(wf.indexOf("zip -r system.zip"), wf.indexOf("-x \"packs/"));
+    expect(zipStep).toMatch(/^\s+fonts \\$/m);
   });
   it("FONT_CHOICES начинается с пустого пункта «дефолт Foundry»", () => {
     expect(FONT_CHOICES[""]).toBeTruthy();

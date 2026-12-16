@@ -112,6 +112,7 @@ jobs:
             templates \
             lang \
             assets \
+            fonts \
             packs \
             LICENSE \
             README.md \
