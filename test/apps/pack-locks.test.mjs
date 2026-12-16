@@ -13,7 +13,7 @@
 import "../support/foundry-stub.mjs";
 
 import { describe, it, expect } from "vitest";
-import { setSystemPackLocks, emptySystemPacks, warnEmptySystemPacks } from "../../module/apps/pack-locks.mjs";
+import { setSystemPackLocks, withUnlockedPack, emptySystemPacks, warnEmptySystemPacks } from "../../module/apps/pack-locks.mjs";
 import { captured, resetCaptured } from "../support/foundry-stub.mjs";
 
 /** Пак-заглушка: помнит состояние замка и все его смены. */
@@ -123,5 +123,42 @@ describe("пустые компендиумы системы", () => {
     resetCaptured();
     expect(warnEmptySystemPacks([indexed("warhammer-dbc.gear", 112)])).toEqual([]);
     expect(captured.errors).toEqual([]);
+  });
+});
+
+// Foundry не ждёт соседние ready-хуки: приведение замков к настройке шло
+// параллельно с миграцией хватов, видело снятый ею замок и закрывало пак
+// посреди записи — «You may not update documents in the locked compendium
+// "warhammer-dbc.weapons"» в новом мире.
+describe("правка пака под снятым замком и приведение замков не пересекаются", () => {
+  it("setSystemPackLocks ждёт, пока правка не вернёт замок", async () => {
+    const weapons = packStub("warhammer-dbc.weapons", true);
+    withPacks(weapons);
+    const seen = [];
+
+    const edit = withUnlockedPack(weapons, async () => {
+      seen.push(weapons.locked);
+      await new Promise(r => setTimeout(r, 0));
+      seen.push(weapons.locked);
+    });
+    const locks = setSystemPackLocks(true);
+    await Promise.all([edit, locks]);
+
+    expect(seen).toEqual([false, false]);
+    expect(weapons.locked).toBe(true);
+  });
+
+  it("открытый ГМом пак правка оставляет открытым", async () => {
+    const weapons = packStub("warhammer-dbc.weapons", false);
+    await withUnlockedPack(weapons, async () => {});
+    expect(weapons.calls).toEqual([]);
+  });
+
+  it("упавшая правка возвращает замок и не держит очередь", async () => {
+    const weapons = packStub("warhammer-dbc.weapons", true);
+    withPacks(weapons);
+    await expect(withUnlockedPack(weapons, async () => { throw new Error("сбой"); })).rejects.toThrow("сбой");
+    expect(weapons.locked).toBe(true);
+    expect(await setSystemPackLocks(true)).toBe(0);
   });
 });

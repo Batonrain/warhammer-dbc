@@ -13,12 +13,39 @@
 
 const SYSTEM = "warhammer-dbc";
 
+// Смены замков идут по очереди. Foundry не ждёт соседние ready-хуки, и без
+// очереди приведение замков к настройке закрывало пак посреди миграции,
+// которая его открыла, — запись падала на «locked compendium».
+let _queue = Promise.resolve();
+function queued(fn) {
+  const run = _queue.then(fn);
+  _queue = run.catch(() => {});
+  return run;
+}
+
+/**
+ * Выполняет fn над паком со снятым замком и возвращает замок, каким взяла:
+ * пак, открытый ГМом, так и остаётся открытым.
+ */
+export function withUnlockedPack(pack, fn) {
+  return queued(async () => {
+    const wasLocked = pack.locked;
+    if (wasLocked) await pack.configure({ locked: false });
+    try { return await fn(); }
+    finally { if (wasLocked) await pack.configure({ locked: true }); }
+  });
+}
+
 /**
  * Ставит библиотекам системы замок `locked`. Возвращает число паков, которым
  * замок реально сменили: уже стоящие как надо не трогаются — иначе каждый
  * запуск мира писал бы в настройки впустую и сообщал ГМу о смене, которой нет.
  */
-export async function setSystemPackLocks(locked) {
+export function setSystemPackLocks(locked) {
+  return queued(() => _setSystemPackLocks(locked));
+}
+
+async function _setSystemPackLocks(locked) {
   let n = 0;
   for (const pack of game.packs) {
     if (pack.metadata.packageName !== SYSTEM) continue;

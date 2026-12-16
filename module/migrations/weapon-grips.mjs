@@ -16,6 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { WEAPON_PROPERTIES } from "../constants/weapon-properties.mjs";
+import { withUnlockedPack }  from "../apps/pack-locks.mjs";
 
 const SYSTEM = "warhammer-dbc";
 
@@ -159,18 +160,16 @@ export async function migrateWeaponGrips({ force = false } = {}) {
   // 1) Компендиум warhammer-dbc.weapons
   const pack = game.packs.get(`${SYSTEM}.weapons`);
   if (pack) {
-    const wasLocked = pack.locked;
     try {
-      if (wasLocked) await pack.configure({ locked: false });
-      const docs    = await pack.getDocuments();
-      const updates = docs.map(d => weaponPatch(d, force)).filter(Boolean);
-      if (updates.length) await Item.updateDocuments(updates, { pack: pack.collection });
-      packCount = updates.length;
+      await withUnlockedPack(pack, async () => {
+        const docs    = await pack.getDocuments();
+        const updates = docs.map(d => weaponPatch(d, force)).filter(Boolean);
+        if (updates.length) await Item.updateDocuments(updates, { pack: pack.collection });
+        packCount = updates.length;
+      });
     } catch (e) {
       failed++;
       console.error("Warhammer DBC | Миграция оружия (компендиум):", e);
-    } finally {
-      if (wasLocked) await pack.configure({ locked: true });
     }
   }
 

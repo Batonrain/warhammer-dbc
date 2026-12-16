@@ -30,6 +30,7 @@
 import { hasLegacyEffects, legacyEffectsToChanges, expectedPhase } from "../constants/effect-keys.mjs";
 import { implantTableEffects }                      from "../constants/implant-mechanics.mjs";
 import { isItemActive }                             from "../apps/effects.mjs";
+import { withUnlockedPack }                         from "../apps/pack-locks.mjs";
 import { characteristicEffectKey, describeMechEntry, allMechEntryIds,
          DURABLE_MECH_KINDS }                       from "../apps/mechanics.mjs";
 
@@ -513,24 +514,22 @@ export async function migrateAllItemEffects() {
   // возвращается в finally: configure пишет в game.settings, то есть снятый
   // замок переживает перезапуск и открывает пак на правку мимо настройки
   // protectCompendiumEdits навсегда. Пак, открытый ГМом до миграции, таким и
-  // остаётся — отсюда wasLocked с обеих сторон.
+  // остаётся (см. withUnlockedPack).
   for (const packId of MIGRATE_COMPENDIA) {
     const pack = game.packs.get(packId);
     if (!pack) continue;
-    const wasLocked = pack.locked;
     try {
-      if (wasLocked) await pack.configure({ locked: false });
-      for (const doc of await pack.getDocuments()) {
-        try { await pass(doc); }
-        catch (e) {
-          failed++;
-          console.error(`Warhammer DBC | Миграция эффектов: сбой на предмете «${doc?.name}» (${doc?.id}) пака '${packId}', пропущен:`, e);
+      await withUnlockedPack(pack, async () => {
+        for (const doc of await pack.getDocuments()) {
+          try { await pass(doc); }
+          catch (e) {
+            failed++;
+            console.error(`Warhammer DBC | Миграция эффектов: сбой на предмете «${doc?.name}» (${doc?.id}) пака '${packId}', пропущен:`, e);
+          }
         }
-      }
+      });
     } catch (e) {
       console.error(`Warhammer DBC | Миграция эффектов '${packId}':`, e);
-    } finally {
-      if (wasLocked) await pack.configure({ locked: true });
     }
   }
 
