@@ -97,7 +97,7 @@ export class WarhammerDemonPrinceSheet extends WarhammerCharacterSheet {
     body: {
       template: "systems/warhammer-dbc/templates/actor/demon-prince-sheet.hbs",
       root: true,
-      scrollable: [".sheet-body", ".skills-advance-scroll"]
+      scrollable: [".sheet-body", ".skills-advance-scroll", ".advance-aptitudes .panel-scroll", ".advance-talents .panel-scroll"]
     }
   };
 

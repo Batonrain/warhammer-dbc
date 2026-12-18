@@ -966,14 +966,22 @@ export class WarhammerCharacterSheet
 
   // Прокрутку вкладок и таблицы Развития между перерисовками держит сам
   // ApplicationV2 (scrollable) — этим и заменена ручная пара
-  // _saveScrollPositions/_restoreScrollPositions.
+  // _saveScrollPositions/_restoreScrollPositions. Селектор берёт ПЕРВОЕ
+  // совпадение, поэтому панели верхнего ряда Развития названы по одной.
   static PARTS = {
     body: {
       template: "systems/warhammer-dbc/templates/actor/character-sheet.hbs",
       root: true,
-      scrollable: [".sheet-body", ".skills-advance-scroll"]
+      scrollable: [".sheet-body", ".skills-advance-scroll", ".advance-aptitudes .panel-scroll", ".advance-talents .panel-scroll"]
     }
   };
+
+  // Высоту списка Навыков ставит JS; без неё на момент возврата прокрутки
+  // список во всю длину, и браузер срезает scrollTop в 0 — список прыгал наверх.
+  _syncPartState(partId, newElement, priorElement, state) {
+    syncAdvanceColumnHeight(newElement);
+    super._syncPartState(partId, newElement, priorElement, state);
+  }
 
   static TABS = {
     primary: {

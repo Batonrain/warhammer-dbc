@@ -13,4 +13,15 @@ describe("листы акторов держат прокрутку", () => {
     if (!parts || !/body:/.test(parts[0])) return;   // лист без своего тела-шаблона (наследует)
     expect(parts[0]).toMatch(/scrollable: \[/);
   });
+
+  // 17.12: на Развитии при прокачке навыка список Навыков прыгал наверх —
+  // высота списка ставилась уже после возврата прокрутки.
+  it("Развитие: высота Навыков до возврата прокрутки, панели верхнего ряда в списке", () => {
+    const text = fs.readFileSync("module/sheets/actor-sheet.mjs", "utf8");
+    expect(text).toMatch(/_syncPartState\([^)]*\) \{\s*syncAdvanceColumnHeight\(newElement\);\s*super\._syncPartState/);
+    for (const f of ["actor-sheet", "daemon-sheet", "minion-sheet", "demon-prince-sheet"]) {
+      const t = fs.readFileSync(`module/sheets/${f}.mjs`, "utf8");
+      expect(t).toContain('".advance-aptitudes .panel-scroll", ".advance-talents .panel-scroll"');
+    }
+  });
 });
