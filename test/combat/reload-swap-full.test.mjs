@@ -47,6 +47,22 @@ describe("_reloadWeapon: полный магазин", () => {
     expect(fluor.system.quantity).toBe(0);
   });
 
+  it("смена заряженного боеприпаса: вынутый полный магазин возвращается в запас", async () => {
+    const weapon = weaponFor({ weaponType: "plasma", magazineCur: 12, magazineMax: 12, reload: "–", loadedAmmoId: "std" }, { id: "w1" });
+    const std    = ammoFor({ quantity: 2 }, { id: "std", name: "Стандартный" });
+    const fluor  = ammoFor({ quantity: 1 }, { id: "fluor", name: "Fluorinated / Фторированное" });
+    const actor  = actorFor({ items: [weapon, std, fluor] });
+
+    const done = _reloadWeapon(actor, weapon);
+    await new Promise(r => setTimeout(r, 0));
+    captured.dialog.buttons.reload.callback(fakeHtml({ "#ammo-choice": "fluor" }));
+    await done;
+
+    expect(weapon.system.loadedAmmoId).toBe("fluor");
+    expect(fluor.system.quantity).toBe(0);
+    expect(std.system.quantity).toBe(3);
+  });
+
   it("без магазина (Обойма ∞, ёмкость 0) — смены нет, запас не тронут", async () => {
     const weapon = weaponFor({ weaponType: "plasma", magazineCur: 0, magazineMax: 0 }, { id: "w1" });
     const fluor  = ammoFor({ quantity: 2 }, { id: "fluor" });

@@ -170,7 +170,8 @@ export class StatblockConverterApp extends HandlebarsApplicationMixin(Applicatio
     super._onRender?.(context, options);
     const el = this.element;
     const area = el.querySelector("[name=text]");
-    area?.addEventListener("input", () => { this.text = area.value; });
+    // Текст правят после «Проверить» — «Создать» должен разобрать его заново, а не старую проверку.
+    area?.addEventListener("input", () => { this.text = area.value; this.checked = null; });
     el.querySelector("[name=type]")?.addEventListener("change", e => { this.type = e.target.value; if (this.checked) this.#check(); });
     el.querySelector("[name=folder]")?.addEventListener("change", e => { this.folder = e.target.value; });
     el.querySelector("[data-act=check]")?.addEventListener("click", () => this.#check());

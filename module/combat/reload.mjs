@@ -359,6 +359,9 @@ export async function _reloadWeapon(actor, weapon, { profileIdx = null } = {}) {
     : { "system.magazineCur": newMag, "system.loadedAmmoId": preferredAmmo.id,
         ...(rapid && modFx.rapidReloadOncePerRound && rKey ? { [`flags.warhammer-dbc.${RAPID_RELOAD_ROUND_FLAG}`]: rKey } : {}) });
   await preferredAmmo.update({ "system.quantity": newQty });
+  // Смена боеприпаса при полном магазине: вынутый полный магазин — снова 1 предмет запаса.
+  const swappedOut = swapAmmo.length && !modFx.reloadOneRound && loadedAmmoId ? actor.items.get(loadedAmmoId) : null;
+  if (swappedOut) await swappedOut.update({ "system.quantity": (Number(swappedOut.system?.quantity) || 0) + 1 });
   // Дуплюс: перевёрнута связка — следующая смена обычная; вставлена новая связка — снова можно перевернуть.
   if (duplusMod) await duplusMod.update({ "system.duplusFlipped": duplusFlip });
   // Фторированное топливо (core стр. 206): при Перезарядке — облако газа на операторе (новое или вынутое топливо).

@@ -364,9 +364,13 @@ export async function rollGorget(message) {
  */
 async function attackTargets(replayTargetUuid) {
   const now = [...(game.user?.targets ?? [])];
-  if (!replayTargetUuid || now.some(t => (t.actor ?? t.document?.actor)?.uuid === replayTargetUuid)) return now;
+  if (!replayTargetUuid) return now;
+  // Цель карточки — первой: защищается targets[0], остальное выделение остаётся.
+  const own = now.find(t => (t.actor ?? t.document?.actor)?.uuid === replayTargetUuid);
+  if (own) return [own, ...now.filter(t => t !== own)];
+  // resolveAttackerToken отдаёт TokenDocument, а дальше нужен токен сцены (t.document — Флак, Очередь).
   const token = await resolveAttackerToken(replayTargetUuid);
-  return token ? [token] : now;
+  return token ? [token.object ?? token] : now;
 }
 
 /**

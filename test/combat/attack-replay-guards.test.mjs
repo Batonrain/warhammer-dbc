@@ -223,6 +223,22 @@ describe("Правка готовой карточки (replayAttackCard)", () =
     expect(stored().opts.replayTargetUuid).toBeUndefined();
   });
 
+  it("выделено несколько, цель карточки не первая — защищается цель карточки", async () => {
+    const { message, target } = await shot(weaponFor({ damage: "1d10+5" }), [10, 4]);
+    setTargets([{ uuid: "Actor.other", system: {} }, target]);
+    await replayAttackCard(message);
+    expect(stored().targetUuid).toBe("Actor.target");
+  });
+
+  it("цель найдена не по выделению — берётся токен сцены: Флак видит прямое попадание", async () => {
+    const { message, target } = await shot(weaponFor({ damage: "1d10+5" }), [10, 4]);
+    const object = { actor: target, document: { uuid: "Scene.s.Token.t", actor: target } };
+    target.getActiveTokens = () => [{ uuid: "Scene.s.Token.t", actor: target, object }];
+    setTargets([]);
+    await replayAttackCard(message);
+    expect(card()).toContain('data-primary-tokens="Scene.s.Token.t"');
+  });
+
   it("метка Сокрытой Угрозы: правка карточки её помнит и не тратит появившуюся для следующей атаки", async () => {
     const { a, message } = await shot(weaponFor({ damage: "1d10+5" }), [10, 4]);
     expect(stored().opts.talentPaid.unseen).toEqual({ blindside: false, hiddenThreat: false, hairTrigger: false });
