@@ -86,7 +86,7 @@ describe("Техника: ходовая и Черты техники", () => {
       chassisType: "walker", effSpd: 11, spdDamaged: false,
       movement: { smallMove: 11, fullMove: 33, run: 44 },
       manoeuvreMod: 15, swerveMod: -20, swerveDisabled: true, walker: true,
-      strengthBonus: 7, liftKg: 14, halfWrecked: false, deflector: 3,
+      strengthBonus: 25, liftKg: 50, halfWrecked: false, deflector: 3,
       autonomous: true, autonomousOperate: 40, autonomousBS: 35, autonomousAwareness: 30
     });
     expect(s.derived.traitFlags).toMatchObject({ commandBonus: 10, repairBonus: 5, critHalved: true });
