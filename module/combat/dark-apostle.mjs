@@ -30,9 +30,8 @@ import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
-import { testOutcome } from "../rules/roll-outcome.mjs";
 import { resolveOpposed } from "../rules/test-kind.mjs";
-import { rollD100WithReroll } from "../rules/test-kind-widget.mjs";
+import { rollD100Test } from "../rules/test-kind-widget.mjs";
 import { isThrottleReady, markThrottleUsed } from "../rules/cooldown.mjs";
 import { itemHasName } from "../rules/predicates.mjs";
 import { mutationByRoll, mutationCatalog, mutationItemData } from "../constants/mutations.mjs";
@@ -78,11 +77,6 @@ const textPrompt = (title, label, placeholder = "") => foundry.applications.api.
   rejectClose: false
 }).then(v => v || "").catch(() => "");
 
-async function rollTest(threshold) {
-  const { rv, rolls, rerollNote } = await rollD100WithReroll(null);
-  return { rv, rolls, rerollNote, ...testOutcome(rv, threshold) };
-}
-
 // ── Истинная Молитва ──────────────────────────────────────────────────────
 
 /** Полудействие, For.Lore(Heresy)+0: при успехе восстанавливается одно потраченное Очко Бесчестия. Только в бою. */
@@ -103,7 +97,7 @@ export async function useTruePrayer(actor) {
   const mods = collectTestMods(actor, { kind: "skill", group: "forbiddenLore", specialty: "Heresy", char: "int" });
   const threshold = heresyThreshold(actor, TRUE_PRAYER_MOD, mods.total);
   if (!await spendActionPoints(actor, apCostForActionType("Полудействие"), { physical: false })) return false;
-  const { rv, rolls, rerollNote, success, deg } = await rollTest(threshold);
+  const { rv, rolls, rerollNote, success, deg } = await rollD100Test(threshold);
   let line = "";
   if (success) {
     const res = await changeActorInfamy(actor, 1);
@@ -179,8 +173,8 @@ export async function convertNpc(actor, target = targetedActor()) {
   const theirMods = collectTestMods(target, { kind: "skill", char: "wp", targetActor: actor });
   const mine = charmThreshold(actor, CONVERT_TEST_MOD, mods.total);
   const theirs = willTotal(target) + theirMods.total;
-  const a = await rollTest(mine);
-  const b = await rollTest(theirs);
+  const a = await rollD100Test(mine);
+  const b = await rollD100Test(theirs);
   const { winner } = resolveOpposed({ ...a, threshold: mine }, { ...b, threshold: theirs });
   const win = winner === "mine";
   let note = "";
@@ -221,7 +215,7 @@ export async function makeFaithful(actor, target = targetedActor()) {
   const mods = collectTestMods(actor, { kind: "skill", skill: "charm", char: "fel", targetActor: target });
   const threshold = charmThreshold(actor, FAITHFUL_TEST_MOD, mods.total);
   if (!await spendInfamyPoint(actor, "Правоверный")) return false;
-  const { rv, rolls, rerollNote, success, deg } = await rollTest(threshold);
+  const { rv, rolls, rerollNote, success, deg } = await rollD100Test(threshold);
   let note = "";
   if (success) {
     const ok = await writeToTarget(target, { kind: "harbingerMark", mark: "faithful" }, actor);
@@ -489,7 +483,7 @@ export async function useMartyr(actor) {
   const mods = collectTestMods(actor, { kind: "skill", group: "forbiddenLore", specialty: "Heresy", char: "int" });
   const threshold = heresyThreshold(actor, MARTYR_MOD, mods.total);
   if (!await spendActionPoints(actor, apCostForActionType("Полное действие"), { physical: false })) return false;
-  const { rv, rolls, rerollNote, success, deg } = await rollTest(threshold);
+  const { rv, rolls, rerollNote, success, deg } = await rollD100Test(threshold);
   const chooser = martyrChooser(deg);
   await postTestCard(actor, {
     icon: ICON(), title: `Мученик — ${esc(actor.name)}`,

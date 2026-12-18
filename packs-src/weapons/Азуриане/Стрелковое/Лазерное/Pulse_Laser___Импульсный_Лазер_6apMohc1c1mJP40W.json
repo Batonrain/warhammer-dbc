@@ -20,7 +20,7 @@
     "rof_full": 6,
     "damage": "3d10+8",
     "damageType": "energy",
-    "penetration": 8,
+    "penetration": 2,
     "quality": "common",
     "bookSource": "Книга Аэльдари, V. АРСЕНАЛ ЭЛЬДАР («Лазерное оружие», стр. 76)",
     "availability": 4,

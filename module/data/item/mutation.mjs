@@ -6,14 +6,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { migrateCharBonusPair } from "./_legacy-char-bonus.mjs";
-
-/** Умолчание `effects`: те же нули, что раздавал template.json. */
-function emptyEffects() {
-  return {
-    charBonuses: [], charValueBonuses: [], armourAll: 0,
-    fearRating: 0, sizeMod: 0, initMod: 0, speedMod: 0
-  };
-}
+import { emptyEffects } from "./trait.mjs";
 
 export class MutationData extends foundry.abstract.TypeDataModel {
 

@@ -24,6 +24,7 @@ import { minionSlots, slotUsage, minionCapacity, groupTally } from "../../rules/
 import { effectiveMinionGroup, hasBinaryDominion, hasBinaryFlock } from "../../rules/binary-dominion.mjs";
 import { hasRuleFlag } from "../../rules/flags.mjs";
 import { openLoyaltyTest } from "../../combat/minion-loyalty-test.mjs";
+import { minionsOf } from "../../apps/minions.mjs";
 
 /**
  * Возможности, которые дают слугу БЕЗ слота Таланта: четыре Инфернальных
@@ -99,12 +100,6 @@ export function activateMinionPanelListeners(html, actor, root = null) {
   });
 }
 
-/** Акторы, чей Хозяин — этот актор. Ссылку хранит слуга, а не Хозяин. */
-export function minionsOfActor(actor, actors = []) {
-  if (!actor?.uuid) return [];
-  return [...actors].filter(a => a?.system?.masterUuid === actor.uuid);
-}
-
 /** Строка слуги для панели: аватар, имя, группа, сила и Лояльность. */
 function minionRow(minion) {
   const s = minion.system ?? {};
@@ -133,7 +128,7 @@ function minionRow(minion) {
 export function minionsPanelContext(actor, actors = []) {
   const items = [...(actor?.items ?? [])];
   const slots = minionSlots(items);
-  const minions = minionsOfActor(actor, actors)
+  const minions = minionsOf(actor, actors)
     .sort((a, b) => String(a.name).localeCompare(String(b.name), "ru"));
   if (!slots.length && !minions.length && !canHoldSlotlessMinion(actor))
     return {

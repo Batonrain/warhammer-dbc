@@ -321,7 +321,7 @@ function fakeJq() {
 }
 
 describe("activateAdvanceListeners", () => {
-  function wire(a, { elements = {}, addGroupSkill = () => {}, jq } = {}) {
+  function wire(a, { elements = {}, addGroupSkill = () => {}, pickTalent = () => {}, jq } = {}) {
     const handlers = {};
     const html = {
       find: selector => ({
@@ -331,7 +331,7 @@ describe("activateAdvanceListeners", () => {
         each: fn => (elements[selector] || []).forEach((el, i) => fn(i, el))
       })
     };
-    activateAdvanceListeners(html, a, { addGroupSkill, jq });
+    activateAdvanceListeners(html, a, { addGroupSkill, pickTalent, jq });
     return handlers;
   }
 
@@ -351,6 +351,7 @@ describe("activateAdvanceListeners", () => {
     const picked = [];
     const handlers = wire(a, {
       addGroupSkill: group => picked.push(group),
+      pickTalent: () => picked.push("окно покупки"),
       elements: {
         ".apt-char-select": [{ value: "int" }, { value: "knowledge" }],
         ".advtal-input": [
@@ -368,9 +369,11 @@ describe("activateAdvanceListeners", () => {
     // Ручная цена ставится последней: смена склонностей переписала бы её сама.
     await handlers[".group-skill-cost-input:change"](ev({ group: "scholasticLore", index: "0" }, "42"));
     await handlers[".advtal-add-btn:click"](ev());
+    expect(a.system.advanceTalents).toHaveLength(1);   // ＋ не плодит пустых строк
+    await handlers[".advtal-add-btn:contextmenu"](ev());
     await handlers[".advtal-input:change"](ev());
 
-    expect(picked).toEqual(["scholasticLore"]);
+    expect(picked).toEqual(["scholasticLore", "окно покупки"]);
     expect(a.system.groupSkills.scholasticLore[0]).toMatchObject({ char: "wp", cost: 42 });
     expect(a.system.aptitudes).toEqual(["int", "knowledge"]);
     expect(a.system.advanceTalents).toEqual([{ name: "Пилот", cost: 300 }]);

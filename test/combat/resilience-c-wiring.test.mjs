@@ -25,8 +25,8 @@ describe("обработчики кнопок и хуки (module/hooks.mjs)", (
   });
 
   it("конец Хода носителя и конец боя выкладывают отложенное Последним Рывком", () => {
-    expect(hooks).toContain("await finalPushTurnEnd(prevActor);");
-    expect(hooks).toContain("await finalPushCombatEnd(combat);");
+    expect(hooks).toContain("() => finalPushTurnEnd(prevActor))");
+    expect(hooks).toContain("() => finalPushCombatEnd(combat))");
   });
 });
 

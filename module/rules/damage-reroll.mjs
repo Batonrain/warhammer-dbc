@@ -29,7 +29,7 @@ export function knifeDamageReroll(actor, item) {
  * @returns {{index:number,total:number,many:boolean}[]}
  */
 export function damageRerollHits(atk) {
-  const hits = Array.isArray(atk?.damageHits) ? atk.damageHits : [];
+  const hits = (atk?.damageReroll && Array.isArray(atk.damageHits)) ? atk.damageHits : [];
   const done = new Set(atk?.opts?.rerolledDamage ?? []);
   return hits.map((h, index) => ({ index, total: Number(h?.total) || 0, many: hits.length > 1 }))
     .filter(h => !done.has(h.index));

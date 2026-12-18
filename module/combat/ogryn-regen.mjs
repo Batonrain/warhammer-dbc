@@ -35,7 +35,6 @@ const NS = "warhammer-dbc";
  */
 export async function ogrynRegenAdvance(actor, seconds, { source = "time" } = {}) {
   if (!actor?.system?.wounds || !(Number(seconds) > 0)) return 0;
-  if (!hasRuleFlag(actor, OGRYN_REGEN_FLAG)) return 0;
   const bank = Number(actor.getFlag?.(NS, OGRYN_REGEN_BANK_FLAG)) || 0;
   const res = ogrynRegenStep(actor.system, bank, seconds);
   const patch = {};
@@ -44,7 +43,8 @@ export async function ogrynRegenAdvance(actor, seconds, { source = "time" } = {}
     patch["system.wounds.value"] = res.wounds.value;
     patch["system.wounds.critical"] = res.wounds.critical;
   }
-  if (!Object.keys(patch).length) return 0;
+  // Возможность — последней: сбор правил дорог, а такт времени идёт раз в пару секунд по всем акторам.
+  if (!Object.keys(patch).length || !hasRuleFlag(actor, OGRYN_REGEN_FLAG)) return 0;
   await actor.update(patch);
   if (res.healed > 0) {
     const when = source === "combat" ? "за Раунд боя" : "за прошедшее время";

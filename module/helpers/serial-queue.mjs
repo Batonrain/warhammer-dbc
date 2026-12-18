@@ -24,6 +24,24 @@ export function serialized(fn) {
 }
 
 /**
+ * Очереди по цели: задачи одного документа идут друг за другом, разных — независимо.
+ * Отказ одной задачи следующие не глушит. Каждый вызов keyedQueue() — свой набор очередей:
+ * задача не должна ждать задачу той же очереди и той же цели, иначе запрётся сама на себе.
+ * @returns {(target:object, task:() => any) => Promise<any>}
+ */
+export function keyedQueue() {
+  const chains = new Map();
+  return (target, task) => {
+    const key = target.uuid ?? target.id ?? target;
+    const run = (chains.get(key) ?? Promise.resolve()).then(task);
+    const tail = run.catch(() => {});
+    chains.set(key, tail);
+    tail.then(() => { if (chains.get(key) === tail) chains.delete(key); });
+    return run;
+  };
+}
+
+/**
  * «По одному, без хвоста» (возврат QA 03.12): пока идёт вызов, новые не копятся
  * в очередь, а сливаются в ОДИН следующий — с последними аргументами (merge
  * сводит прежние и новые, например суммирует dt). Вызовы одного синхронного

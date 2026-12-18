@@ -306,11 +306,11 @@ describe("hooks.mjs: сроки вне боя и конец боя", () => {
     expect(src).toMatch(/if \(ran === "busy"\) carriedDt\.set\(actor\.uuid, tickDt\);/);
   });
   it("конец боя снимает контроль сразу, до длинной цепочки", () => {
-    const at = src.indexOf("await resolveTrancesForCombat(combat);");
+    const at = src.indexOf("resolveTrancesForCombat(combat)");
     const handler = src.lastIndexOf(`Hooks.on("deleteCombat"`, at);
-    const rel = src.indexOf("await releaseControlOnCombatEnd(combat);", handler);
+    const rel = src.indexOf("releaseControlOnCombatEnd(combat)", handler);
     expect(rel).toBeGreaterThan(handler);
     expect(rel).toBeLessThan(at);
-    expect(src.indexOf("await releaseControlOnCombatEnd(combat);", rel + 1)).toBe(-1);
+    expect(src.indexOf("releaseControlOnCombatEnd(combat)", rel + 1)).toBe(-1);
   });
 });

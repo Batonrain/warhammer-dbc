@@ -21,6 +21,7 @@ import {
   START_AGE_MIN, REPLICANT_JUVENAT_NOTE, traitWithKey, serumTakenAt, serumOverdue, serumTicksBetween,
   serumStatusLabel, lifespanYears, replicantMaxAge, mutationCountNoGifts
 } from "../rules/replicant.mjs";
+import { postRollNote } from "./drug-withdrawal.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -29,18 +30,6 @@ export const SERUM_ITEM_FLAG = "replicantSerum";
 
 export function isReplicantSerum(item) {
   return item?.type === "drug" && !!(item.getFlag?.(NS, SERUM_ITEM_FLAG) ?? item.flags?.[NS]?.[SERUM_ITEM_FLAG]);
-}
-
-async function chat(actor, header, body, rolls = []) {
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="wh-roll-result">
-      <div class="roll-header">${header}</div>
-      ${body}
-    </div>`,
-    rolls,
-    sound: rolls.length ? CONFIG.sounds.dice : null
-  });
 }
 
 // ── Гипно-Шрамы ─────────────────────────────────────────────────────────────
@@ -73,7 +62,7 @@ export async function takeSerum(actor, { announce = true } = {}) {
   // может стоять позже now и заглушила бы тики этой дозы.
   await trait.setFlag(NS, SERUM_DONE_FLAG, now);
   if (announce) {
-    await chat(actor, `💉 ${esc(actor.name)} — сыворотка принята`,
+    await postRollNote(actor, `💉 ${esc(actor.name)} — сыворотка принята`,
       `<div class="roll-threshold">Крючок Сывороток: следующая доза — через 7 дней.${wasOverdue
         ? " Урон в S и T снова восстанавливается отдыхом." : ""}</div>`);
   }
@@ -114,7 +103,7 @@ export async function serumHookClock(actor, { from, to }) {
     }
     lines.push(parts.join(", "));
   }
-  await chat(actor, `${rollIcon("warn", "#d9a066")}${esc(actor.name)} — нет сыворотки`,
+  await postRollNote(actor, `${rollIcon("warn", "#d9a066")}${esc(actor.name)} — нет сыворотки`,
     `<div class="roll-threshold">Крючок Сывороток: неделя без сыворотки — урон каждые 8 часов:<br/>${lines.join("<br/>")}</div>
      <div class="roll-threshold">Урон в S и T не восстанавливается отдыхом и медитацией, пока не принята сыворотка (эликсиры и психосилы лечат).</div>`,
     rolls);
@@ -128,7 +117,7 @@ export async function rollLifespan(actor) {
   if (!trait || lifespanYears(trait) != null) return null;
   const roll = await new Roll(LIFESPAN_FORMULA).evaluate();
   await trait.setFlag(NS, LIFESPAN_FLAG, roll.total);
-  await chat(actor, `⏳ ${esc(actor.name)} — Срок Годности`,
+  await postRollNote(actor, `⏳ ${esc(actor.name)} — Срок Годности`,
     `<div class="roll-threshold">Срок жизни Репликанта: ${LIFESPAN_FORMULA} = <b>${roll.total}</b> лет. Стартовый персонаж, скорее всего, уже прожил не меньше ${START_AGE_MIN} лет.</div>`,
     [roll]);
   return roll.total;

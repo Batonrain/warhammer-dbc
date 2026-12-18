@@ -21,6 +21,8 @@
 //      Перчатка); рука — основная (system.mainHand).
 // ════════════════════════════════════════════════════════════════════════
 
+import { actorPatronKey } from "./talent-targets.mjs";
+
 const NS = "warhammer-dbc";
 
 export const SHIELD_PATRON_FLAG = "shieldPatron";
@@ -32,13 +34,6 @@ export const SHIELD_ONLY_VS_DAEMONS_FLAG = "shieldOnlyVsDaemons";
 
 function flagOf(item, key) {
   return item?.getFlag?.(NS, key) ?? item?.flags?.[NS]?.[key];
-}
-
-/** Ключ покровителя актора (как rules/talent-targets.mjs::actorPatronKey). */
-function patronKey(actor) {
-  const sys = actor?.system ?? {};
-  const raw = sys.allegiance ?? (sys.alignment === "heretic" ? sys.patronGod : "");
-  return String(raw ?? "").trim();
 }
 
 /** Базовый Пси-Рейтинг носителя. */
@@ -95,7 +90,7 @@ export function shieldGateOpen(shield, actor, { grappleAttack = false, warpWeapo
   if (grappleAttack && (type === "dome" || type === "penetrating")) return false;
   if (warpWeapon && nature === "technological" && (s.quality || "common") === "poor") return false;
   const patron = flagOf(shield, SHIELD_PATRON_FLAG);
-  if (patron && patronKey(actor) !== patron) return false;
+  if (patron && actorPatronKey(actor) !== patron) return false;
   if (flagOf(shield, SHIELD_ONLY_VS_WARP_FLAG) && !warpWeapon && !psychicPower) return false;
   if (flagOf(shield, SHIELD_ONLY_VS_DAEMONS_FLAG) && !daemonAttack) return false;
   const psy = psyShieldProfile(shield, actor);

@@ -7,7 +7,7 @@
           {{else}}
             <tr class="items-empty"><td colspan="2"><em>Добавь 8 склонностей кнопкой ＋</em></td></tr> {{/if}}
         </tbody> </table> </div> </div>{{/if}} <div class="stat-panel advance-talents" data-collapse-key="advance-talents"> <div class="panel-title" data-action="panelCollapse"> ТАЛАНТЫ
-        <button type="button" class="advtal-add-btn" title="Добавить талант">＋</button> </div> <div class="panel-scroll"> <table class="items-table"> <colgroup><col/><col style="width:56px;"/><col style="width:46px;"/></colgroup> <thead><tr><th>Название</th><th class="col-narrow">Цена</th><th></th></tr></thead> <tbody> {{#each purchasedTalents as |p|}}
+        <button type="button" class="advtal-add-btn" title="Купить талант из списка (по типам). ПКМ — вписать свой с ценой">＋</button> </div> <div class="panel-scroll"> <table class="items-table"> <colgroup><col/><col style="width:56px;"/><col style="width:46px;"/></colgroup> <thead><tr><th>Название</th><th class="col-narrow">Цена</th><th></th></tr></thead> <tbody> {{#each purchasedTalents as |p|}}
             <tr class="advtal-bought {{#if p.isGranted}}is-granted{{/if}} {{#if p.costManual}}is-cost-manual{{/if}}" title="Талант-предмет с листа">
               <td class="apt-char-name-cell"><span class="advtal-bought-name">{{p.name}}</span></td>
               <td class="advtal-cost-cell"><div class="advtal-cost-wrap">

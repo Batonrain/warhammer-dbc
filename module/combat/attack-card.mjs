@@ -1361,7 +1361,7 @@ export function attackCard({
       💥 Взрыв мимо цели — смещение ${notes.blastScatter.grenadier ? `<b class="wh-scatter-dist">${notes.blastScatter.distance}</b>м` : `<b>${notes.blastScatter.distance}м</b>`}
       <span class="wh-scatter-dir-icon">${notes.blastScatter.dir.icon}</span> <b class="wh-scatter-dir">${notes.blastScatter.dir.label}</b>
       (роза, направление ${notes.blastScatter.dir.n}/8) от точки прицела.
-      Радиус взрыва <b>${notes.blastScatter.radius}м</b> — разместите шаблон в точке смещения и примените урон всем в нём (прямого попадания нет).
+      Радиус взрыва <b>${notes.blastScatter.radius}м</b> — разместите шаблон в точке смещения${hits.length ? " и примените урон всем в нём" : ""} (прямого попадания нет).
       ${notes.blastScatter.grenadier ? `
       <div class="wh-grenadier-row">
         <button class="wh-grenadier-reduce-btn" type="button" data-reduce="${notes.blastScatter.grenadier.reduce}"
@@ -1409,8 +1409,9 @@ export function attackCard({
       // рисовались потому, что hit у Spray теперь всегда true, и цель видела
       // две кнопки сразу — легко сжечь Реакцию там, где платить не надо
       // (wdbc-09t). У рукопашной Spray не бывает, поэтому гейт по autoHit.
-      (hit && !isSprayAuto)
-        ? defenseSection(defense, { wp, attackerUuid, itemUuid, hitsCount: evasionHits ?? hitsCount, razorEdge: evasionHits != null,
+      // Сместившийся при промахе взрыв — одно попадание по каждому, кого накрыл.
+      ((hit || notes.blastScatter) && !isSprayAuto)
+        ? defenseSection(defense, { wp, attackerUuid, itemUuid, hitsCount: notes.blastScatter ? 1 : (evasionHits ?? hitsCount), razorEdge: evasionHits != null,
             pool, swarm, unseen, unseenDetected, unseenPenalty,
             sixthSenseBypassAvailable, musicOfBattleBypassAvailable, isMelee, burst, attackerIsHorde, hitLocLabel, attackId: cardAttackId }) : "",
       // Пожиратель Пламени (Странная Неуязвимость, 8): Реакция на стрельбу E Dmg — и на Спрей, где Избегания нет.
@@ -1420,8 +1421,8 @@ export function attackCard({
                                             attackerUuid, itemUuid, hordeHits, deadlyTrapLegacyDelta, fangVenomDose, butcherDice, pyromaniac, torrent,
                                             fanaticIntercepts, burstSecondary: burstSecondaryTargets.length > 0,
                                             unseenHit: !!unseen && !unseenDetected, attackId: cardAttackId, primaryTokens }),
-      (hit && !hits.length && wp.haywire) ? haywireOnlySection(wp, { weaponName, attackerUuid, itemUuid }) : "",
-      (hit && !hits.length) ? noDamageZoneSection(wp, { weaponName, attackerUuid, itemUuid, actorName }) : "",
+      ((hit || notes.blastScatter) && !hits.length && wp.haywire) ? haywireOnlySection(wp, { weaponName, attackerUuid, itemUuid }) : "",
+      ((hit || notes.blastScatter) && !hits.length) ? noDamageZoneSection(wp, { weaponName, attackerUuid, itemUuid, actorName }) : "",
       (hit && extinguisher) ? extinguisherSection({ weaponName, attackerUuid, meters: weaponRange }) : "",
       tempormortis ? tempormortisSection(tempormortis, { attackerUuid, actorName }) : "",
       misfireHitsSection(misfireHits, { wp, pen, damageType, damageSubtype, weaponName, actorUuid: attackerUuid, itemUuid }),

@@ -42,11 +42,6 @@ export const UNARMED_RIPOSTE_COST = 2;
 /** Флаг карточки Парирования: ответный удар по ней уже нанесён (wdbc-t3c3t.8). */
 export const UNARMED_RIPOSTE_USED_FLAG = "unarmedRiposteUsed";
 
-/** Безоружная ли это атака/защита: нет оружия вовсе или интегральная атака. */
-export function isUnarmedWeapon(weapon) {
-  return !weapon || isIntegralAttack(weapon);
-}
-
 /**
  * «Атакующая конечность / часть тела» — по Хвату безоружного удара: Пинок
  * (Ног) — Нога, Удар головой (Гол) и Укус (Зуб) — Голова, Хвост — Торс

@@ -166,7 +166,7 @@ export async function markBreakTested(actor, item, completed) {
   await actor.setFlag(NS, WITHDRAWAL_FLAG, { [drugKey(item)]: { ...e, tested: Number(completed) || 0 } });
 }
 
-async function chat(actor, header, body, rolls = []) {
+export async function postRollNote(actor, header, body, rolls = []) {
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="wh-roll-result">
@@ -232,7 +232,7 @@ async function withdrawalClockBody(actor, { from, to }) {
       }
     }
     if (!lines.length) continue;
-    await chat(actor, `${rollIcon("warn", "#d9a066")}${esc(actor.name)} — зависимость: ${esc(name)}`,
+    await postRollNote(actor, `${rollIcon("warn", "#d9a066")}${esc(actor.name)} — зависимость: ${esc(name)}`,
       lines.map(l => `<div class="roll-threshold">${l}</div>`).join(""), rolls);
   }
 }

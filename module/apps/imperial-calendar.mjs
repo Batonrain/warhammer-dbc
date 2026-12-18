@@ -31,6 +31,7 @@ import { filePicker } from "../sheets/v2-helpers.mjs";
 // продвижении — отдельного бродкаста не нужно.
 
 const TIME_FLOW_TICK_MS = 2000;
+let _timeFlowCarry = 0;       // доля секунды, не дошедшая до целой: worldTime в ядре целый, дробь он округлил бы
 let _timeFlowLastTs = null;   // Date.now() последнего тика — null, когда не бежит (сброс копит с нуля при следующем Старте)
 
 /** Текущее состояние авто-течения: {running, speed}. speed — множитель к реальному времени (1 = как в жизни). */
@@ -47,15 +48,17 @@ async function _setTimeFlowState(patch) {
   await game.settings.set("warhammer-dbc", "timeFlow", { ...timeFlowState(), ...patch });
 }
 
-async function _timeFlowTick() {
-  if (!game.user.isGM) return;
+export async function _timeFlowTick() {
   const state = timeFlowState();
-  if (!state.running) { _timeFlowLastTs = null; return; }
+  // Двигает время один главный ГМ: при двух ГМах оно шло бы вдвое быстрее.
+  if (!_isPrimaryGM() || !state.running) { _timeFlowLastTs = null; _timeFlowCarry = 0; return; }
   const now = Date.now();
   if (_timeFlowLastTs == null) { _timeFlowLastTs = now; return; }   // первый тик после Старта — не прыгаем, просто засекаем момент
   const realElapsedSec = (now - _timeFlowLastTs) / 1000;
   _timeFlowLastTs = now;
-  const gameSeconds = realElapsedSec * state.speed;
+  const due = realElapsedSec * state.speed + _timeFlowCarry;
+  const gameSeconds = Math.floor(due);
+  _timeFlowCarry = due - gameSeconds;
   if (gameSeconds > 0) await game.time.advance(gameSeconds);
 }
 

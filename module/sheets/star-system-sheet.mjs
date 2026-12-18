@@ -6,7 +6,7 @@ import { BODY_TYPES, ZONES, STAR_CLASSES, STAR_CONFIGS, SYSTEM_FEATURES, BODY_SI
          colonizeUpdate, ruinUpdate, genImprovements, IMP_CATEGORIES, improvementOutput, improvementFlow } from "../constants/star-system.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { openContextMenu } from "./context-menu.mjs";
-import { whenEditable, onTab, filePicker } from "./v2-helpers.mjs";
+import { whenEditable, onTab, onPortrait } from "./v2-helpers.mjs";
 import { WarhammerStructuralSheet } from "./structural-sheet.mjs";
 import { linkedWarpRoutes, attachRouteToSystem, detachRouteFromSystem, pickWarpRouteDialog }
   from "../apps/warp-route.mjs";
@@ -126,16 +126,6 @@ function worldNames() {
 // зовёт обработчик [data-action] с this = лист и элементом-источником вторым
 // аргументом. Обычные функции — чтобы карта действий сверялась с шаблоном тестом.
 // Общая обвязка (whenEditable, onTab, filePicker) — в v2-helpers.mjs.
-
-// Портрет: в V1 клик по data-edit="img" обрабатывал ActorSheet сам, у V2 такого
-// обработчика нет — нужен свой (wdbc-bg0).
-function onPortrait() {
-  const FP = filePicker();
-  return new FP({
-    type: "image", current: this.actor.img || "",
-    callback: path => this.actor.update({ img: path })
-  }).render(true);
-}
 
 // Свернуть/развернуть группу звезды и досье тела — чистая разметка, доступна
 // и наблюдателю: смотреть систему может тот, кто её не правит.

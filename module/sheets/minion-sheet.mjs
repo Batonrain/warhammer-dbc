@@ -16,7 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { WarhammerCharacterSheet } from "./actor-sheet.mjs";
-import { whenEditable, onTab, filePicker } from "./v2-helpers.mjs";
+import { whenEditable, onTab, onAvatar } from "./v2-helpers.mjs";
 import { MINION_GROUPS, MINION_TIERS, MINION_TIER_ORDER } from "../constants/minions.mjs";
 import { minionLoyalty, speechNote } from "../rules/minion-build.mjs";
 import { loyaltyGroupOf } from "../rules/binary-dominion.mjs";
@@ -48,11 +48,6 @@ async function onSyncLoyalty() {
 /** Кнопка «🎲» у Лояльности: тест Лояльности (стр. 113). */
 function onLoyaltyTest() {
   return openLoyaltyTest(this.actor);
-}
-
-function onAvatar() {
-  const FP = filePicker();
-  return new FP({ type: "image", current: this.actor.img, callback: p => this._setAvatar(p) }).render(true);
 }
 
 export class WarhammerMinionSheet extends WarhammerCharacterSheet {

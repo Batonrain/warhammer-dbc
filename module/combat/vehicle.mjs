@@ -320,7 +320,7 @@ async function _resolveTerrain(actor, operate, terrainMod, manMod, extraMod, amp
       <div class="roll-outcome"><span class="roll-failure">Провал — ${dop} ${_degWord(dop)}${critFail ? " (Крит.Провал!)" : ""}.</span></div>
       <div class="roll-damage-section">
         <div class="roll-damage-label">${rollIcon("blood","#ff6b6b")}Непоглощаемый урон в Ходовую: <b>${dop}</b></div>
-        <button class="wh-vehicle-track-dmg-btn" type="button" data-actor-id="${actor.id}" data-dmg="${dop}">
+        <button class="wh-vehicle-track-dmg-btn" type="button" data-actor-uuid="${actor.uuid}" data-dmg="${dop}">
           Применить ${dop} урона в Ходовую (Структура)
         </button>
       </div>

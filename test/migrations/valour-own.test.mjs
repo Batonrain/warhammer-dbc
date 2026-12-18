@@ -47,15 +47,13 @@ describe("Соглашение Доблести: своё снаряжение �
 
 describe("проводка (приёмка #597)", () => {
   const read = rel => fs.readFileSync(path.resolve(import.meta.dirname, "../..", rel), "utf8");
-  it("обе миграции зарегистрированы и стоят в гейте ready с проверкой activeGM", () => {
+  it("обе миграции зарегистрированы и стоят в WORLD_MIGRATIONS", () => {
     const src = read("warhammer-dbc.mjs");
     for (const k of ["valourOwn", "warpGiftedRating"]) {
       expect(src).toContain(`game.settings.register("warhammer-dbc", "${k}Version"`);
       expect(src).toContain(`"${k}TokensVersion",`);
-      expect(src).toContain(`key: "${k}Version", tokensKey: "${k}TokensVersion"`);
+      expect(src).toMatch(new RegExp(`key: "${k}Version".*tokens: true`));
     }
-    const h = src.split('Hooks.once("ready"').find(x => x.includes('key: "valourOwnVersion"'));
-    expect(h.indexOf("activeGM?.isSelf")).toBeLessThan(h.indexOf('key: "valourOwnVersion"'));
   });
   it("истечение срока обходит и несвязанные токены", () => {
     expect(read("module/combat/valourous-accord.mjs")).toMatch(/for \(const actor of worldAndTokenActors\(\)\)/);

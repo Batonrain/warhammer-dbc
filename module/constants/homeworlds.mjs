@@ -47,7 +47,7 @@ export const HOMEWORLDS = [
     chars: { int: 3, wp: 3, s: -3 },
     feature: {
       name: "Из пустоты",
-      desc: "Персонаж не считает невесомость трудным ландшафтом и получает умение Trade (Voidfarer) +0."
+      desc: "Персонаж в невесомости тратит на полудвижение полудействие вместо полного действия, получает +20 к тестам против вращения и умение Trade (Voidfarer) +0."
     },
     grants: { groupSkills: [{ group: "trade", specialty: "Voidfarer", rank: "knows" }] }
   },

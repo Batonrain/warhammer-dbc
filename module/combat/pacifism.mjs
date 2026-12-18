@@ -26,7 +26,7 @@ export async function postPacifismGateCard(actor) {
       <div class="wh-roll-result">
         <div class="roll-header">🕊️ Крайне миролюбив — ${esc(actor.name)}</div>
         <div class="roll-threshold">Не атакован в этом бою — войти в Ярость нельзя без теста Воли−20, или отказаться явно.</div>
-        <div class="roll-defense-section wh-owner-only" data-actor-id="${actor.id}">
+        <div class="roll-defense-section wh-owner-only" data-actor-uuid="${actor.uuid}">
           <div class="roll-defense-btns">
             <button type="button" class="wh-pacifism-test-btn">🎲 Тест Воли−20</button>
             <button type="button" class="wh-pacifism-refuse-btn">Отказаться от Ярости</button>
@@ -36,7 +36,7 @@ export async function postPacifismGateCard(actor) {
     sound: null
   }, game.settings.get("core", "rollMode"));
   messageData.flags = foundry.utils.mergeObject(messageData.flags || {}, {
-    "warhammer-dbc": { pacifismGate: { actorId: actor.id } }
+    "warhammer-dbc": { pacifismGate: { actorUuid: actor.uuid } }
   });
   await ChatMessage.create(messageData);
 }

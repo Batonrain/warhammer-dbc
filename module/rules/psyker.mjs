@@ -121,3 +121,12 @@ export function tzeentchMarkBindUpdate(actor, sourceItem) {
   if (actor.system.psyker.class === "bound") return null;
   return { "system.psyker.class": "bound" };
 }
+
+/** Числа вместо PR в строке урона психосилы: «½PR(окр.▲)» — половина вверх, «бPR» — базовый рейтинг. */
+export function psyDamagePR(damage, pr, basePR = 0) {
+  return String(damage ?? "")
+    .replace(/½PR(?:\(окр\.▲\))?/g, String(Math.ceil(pr / 2)))
+    .replace(/бPR/g, String(basePR))
+    .replace(/PR(?=d\d)/g, String(pr))
+    .replace(/\bPR\b/gi, String(pr));
+}

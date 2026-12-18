@@ -76,6 +76,8 @@ import { SKILLS_DEF }                                from "../constants/skills.m
 import { CHARACTERISTICS, APTITUDES }                from "../constants/characteristics.mjs";
 import { dynamicAptKind }                            from "../constants/advancement.mjs";
 import { masteryTargets }                            from "../rules/mastery-targets.mjs";
+import { isBeyondHuman, beyondHumanCharKey, BEYOND_HUMAN_CHARS } from "../rules/beyond-human.mjs";
+import { bindBeyondHuman }                           from "../apps/beyond-human-bind.mjs";
 import { activeRunicWeaveId, siblingRunicWeaves, OWL_FEATHER_KEY, RUNE_OWNER_FLAG } from "../rules/runic-weave.mjs";
 import { weaveNeedsVisibility } from "../rules/runic-weave-visibility.mjs";
 import { fetishData, FETISHES }                      from "../rules/fetish.mjs";
@@ -1496,6 +1498,11 @@ export class WarhammerItemSheet
       // «Мастерство» привязывается к конкретному Навыку (стр. 62) — подсказываем
       // весь список, включая специализации групп.
       if (dynamicAptKind(this.item.name) === "skill") context.masteryList = masteryTargets();
+      if (isBeyondHuman(this.item)) {
+        const bound = beyondHumanCharKey(this.item);
+        context.beyondHuman = { bound, options: BEYOND_HUMAN_CHARS.map(key => ({ key, selected: key === bound,
+          label: `${CHARACTERISTICS[key].label} (${CHARACTERISTICS[key].book})` })) };
+      }
       // Проверяемое требование — тот же движок, что у Ритуала (задуман под
       // ритуалиста, но нигде не привязан к типу предмета). До сих пор у
       // Таланта было только текстовое поле «Требование» — GM читал его
@@ -1987,6 +1994,12 @@ export class WarhammerItemSheet
 
     // Конструктор требований Элитного архетипа.
     if (this.item.type === "eliteArchetype") activateEliteReqListeners(el, this.item);
+
+    // За Гранью Человека: привязка меняет сразу подпись, Склонности и цену.
+    on(".beyond-human-char", "change", ev => {
+      ev.stopPropagation();
+      if (this.isEditable) return bindBeyondHuman(this.item, ev.currentTarget.value);
+    });
 
     // ── Цели Таланта (Hatred, Peer, Enemy, Good Reputation) ─────────────────
     // Цель добавляется тремя путями, потому что и природа у целей разная:

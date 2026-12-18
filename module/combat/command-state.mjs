@@ -22,7 +22,8 @@ import { commandRulesFor, braveryActive, moraleCommandActive, commandEffectNode,
          syncAssaultBonus, volleySuppressionMod } from "../rules/command-effects.mjs";
 import { commandReachFor } from "../rules/command.mjs";
 import { dominionLapsedFor } from "../rules/demonic-dominion.mjs";
-import { commandCapacity, followerCapacity, warChantSinging } from "../rules/leadership-talents.mjs";
+import { commandCapacity, followerCapacity, warChantSinging, actorIdentityUuids } from "../rules/leadership-talents.mjs";
+export { actorIdentityUuids };
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { doctrinaReaches, isMachineServant, DOCTRINA_TALENT_KEYS } from "../rules/archmagos-talents.mjs";
 import { doctrinaPresence } from "../rules/command-effects.mjs";
@@ -80,26 +81,6 @@ const resolve = uuid => {
   if (!uuid) return null;
   try { const d = fromUuidSync(uuid); return d?.actor ?? d ?? null; } catch { return null; }
 };
-
-/**
- * Все uuid, под которыми этот боец может встретиться в списках (Отряд, «Под
- * моим Присутствием», пост, отметка «кто отдал»). Токены персонажей по
- * умолчанию НЕсвязанные (actorLink:false): бросок идёт от актора токена
- * (Scene.x.Token.y.Actor.z), а в список могли положить мирового актора с
- * боковой панели — и наоборот. Без этого бонусы не доходили, а Команда не
- * гасла на Ходу командира (найдено живой проверкой).
- */
-export function actorIdentityUuids(actor) {
-  const ids = new Set();
-  if (!actor) return ids;
-  if (actor.uuid) ids.add(actor.uuid);
-  if (actor.isToken) {
-    const base = actor.token?.baseActor ?? game.actors?.get?.(actor.id);
-    if (base?.uuid) ids.add(base.uuid);
-  }
-  for (const t of actor.getActiveTokens?.() ?? []) if (t.actor?.uuid) ids.add(t.actor.uuid);
-  return ids;
-}
 
 const sameActor = (actor, uuid) => !!uuid && actorIdentityUuids(actor).has(uuid);
 

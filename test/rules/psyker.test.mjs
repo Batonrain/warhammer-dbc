@@ -103,3 +103,12 @@ describe("tzeentchMarkBindUpdate — Связанным становится т�
     expect(tzeentchMarkBindUpdate(actorOf({ psyker: false }), MARK)).toBeNull();
   });
 });
+
+describe("psyDamagePR: числа вместо PR в уроне психосилы", () => {
+  it("целый, половина вверх, базовый рейтинг", async () => {
+    const { psyDamagePR } = await import("../../module/rules/psyker.mjs");
+    expect(psyDamagePR("2*PRd10+PR", 4, 3)).toBe("2*4d10+4");
+    expect(psyDamagePR("½PR(окр.▲)d10+9", 5, 3)).toBe("3d10+9");
+    expect(psyDamagePR("1d5+бPR", 5, 3)).toBe("1d5+3");
+  });
+});

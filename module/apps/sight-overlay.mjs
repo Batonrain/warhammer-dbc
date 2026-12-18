@@ -24,7 +24,7 @@
 //
 //  Публичное API: toggleSightMask, setSightMask, isSightMaskOn,
 //  refreshSightMask, canInfosight, canWarpSight, playScanPulse,
-//  playCodeBolt, playWarpWave.
+//  playWarpWave.
 // ════════════════════════════════════════════════════════════════════════════
 
 import { infoTier, warpTier, haloSpec, ROMAN, warpBlurred } from "../rules/sight-tiers.mjs";
@@ -327,8 +327,7 @@ export function isSightMaskOn(mode) {
 
 const JB2A = "modules/JB2A_DnD5e/Library/";
 const FX = {
-  pulse: `${JB2A}Generic/Template/Circle/OutPulse/OutPulse_01_Regular_BlueWhite_Burst_600x600.webm`,
-  bolt: `${JB2A}Cantrip/Eldritch_Blast/EldritchBlast_01_Regular_Purple_30ft_1600x400.webm`
+  pulse: `${JB2A}Generic/Template/Circle/OutPulse/OutPulse_01_Regular_BlueWhite_Burst_600x600.webm`
 };
 
 function seqReady() {
@@ -346,12 +345,6 @@ async function playFx(build) {
 export function playScanPulse(actorOrToken) {
   const t = tokenOf(actorOrToken); if (!t) return;
   return playFx(s => { s.effect().file(FX.pulse).atLocation(t).scaleToObject(3).filter("ColorMatrix", { hue: -60 }).opacity(0.85); return s; });
-}
-
-/** «Молния кода» от сканирующего к засечённому (видят все). */
-export function playCodeBolt(from, to) {
-  const a = tokenOf(from), b = tokenOf(to); if (!a || !b) return;
-  return playFx(s => { s.effect().file(FX.bolt).atLocation(a).stretchTo(b).filter("ColorMatrix", { hue: -130 }); return s; });
 }
 
 /** Фиолетовая волна Варпа от манифестирующего; users — id засёкших (пусто — все). */

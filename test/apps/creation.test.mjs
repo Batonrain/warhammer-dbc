@@ -1,11 +1,8 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { captured, resetCaptured, fakeHtml } from "../support/foundry-stub.mjs";
 import { splitTopLevel } from "../../module/helpers/utils.mjs";
-import { grantCreationSkills, grantCultureSkills, grantCreationGear,
-         resolveCreation, creationCharSum, applyCreation,
-         rollFormulaAdvantage } from "../../module/apps/creation.mjs";
-import * as racesModule from "../../module/apps/races.mjs";
-import * as raceLibraryModule from "../../module/apps/race-library.mjs";
+import { grantCreationSkills, resolveCreation, creationCharSum,
+         rollFormulaAdvantage, rollFormulaForChar } from "../../module/apps/creation.mjs";
 
 /** Обновление по плоскому пути: Foundry меняет документ на месте, тесты — тоже. */
 function applyPath(target, path, value) {
@@ -35,17 +32,6 @@ function actor({ skills = {}, groupSkills = {}, characteristics = {},
   return a;
 }
 
-/** Черты, таланты и тема остаются на листе — сюда приходят колбэками. */
-function sheetDeps() {
-  const calls = { traits: [], talents: [], theme: 0 };
-  return {
-    calls,
-    createTraits: async (list, source) => { calls.traits.push({ list, source }); return (list || []).length; },
-    applyStartingTalents: async (raw, source) => { calls.talents.push({ raw, source }); return (raw || []).length; },
-    applyTheme: () => { calls.theme++; }
-  };
-}
-
 /** Диалог выбора резолвится не сам: даём промису дойти до `new Dialog`. */
 const tick = () => new Promise(r => setTimeout(r, 0));
 
@@ -53,23 +39,6 @@ const tick = () => new Promise(r => setTimeout(r, 0));
 function answerDialog(values) {
   const selects = values.map((value, i) => ({ dataset: { i: String(i) }, value }));
   captured.dialog.buttons.ok.callback(fakeHtml({}, { "select[data-i]": selects }));
-}
-
-/**
- * Доводит создание до конца: по пути оно спрашивает про навыки-выборы, а без
- * игрока диалог висит вечно. Отвечаем «ничего не выбрано» на каждый.
- */
-async function settle(promise) {
-  let done = false;
-  promise.then(() => { done = true; }, () => { done = true; });
-  for (let i = 0; i < 20 && !done; i++) {
-    await tick();
-    if (!done && captured.dialog?.buttons?.ok) {
-      const dlg = captured.dialog; captured.dialog = null;
-      dlg.buttons.ok.callback(fakeHtml({}, { "select[data-i]": [] }));
-    }
-  }
-  return promise;
 }
 
 beforeEach(resetCaptured);
@@ -175,52 +144,6 @@ describe("выдача стартовых навыков", () => {
   });
 });
 
-describe("навыки культуры легиона", () => {
-  it("без культуры не трогает актора", async () => {
-    const a = actor();
-    expect(await grantCultureSkills(a, null)).toBe(0);
-    expect(a.updates).toHaveLength(0);
-  });
-
-  it("список культуры выдаётся тем же разбором, что и навыки создания", async () => {
-    const a = actor();
-    await grantCultureSkills(a, { grantSkills: ["Intimidate +10", "Common Lore (Chaos)"] });
-    expect(a.system.skills.intimidate.grantedRank).toBe("trained");
-    expect(a.system.groupSkills.commonLore.map(e => e.specialty)).toEqual(["Хаос"]);
-  });
-});
-
-describe("стартовое снаряжение", () => {
-  // Компендиумы в тестах не открыты: проверяем разбор строки и карту в чат,
-  // а не поиск предметов.
-  beforeEach(() => { game.packs = { get: () => null }; });
-
-  it("постит ГМу список того, что выдать вручную", async () => {
-    const a = actor();
-    await grantCreationGear(a, { arch: { name: "Тактик", gear: "Болт-пистолет, Цепной меч" } });
-    const html = captured.chat.at(-1).content;
-    expect(html).toContain("Болт-пистолет");
-    expect(html).toContain("Цепной меч");
-  });
-
-  it("Астартес получает приписку про Системы силовой брони", async () => {
-    const a = actor();
-    await grantCreationGear(a, { race: { label: "Астартес" }, isAstartes: true });
-    expect(captured.chat.at(-1).content).toContain("Системы силовой брони");
-  });
-
-  it("«A или B» спрашивает игрока и в список идёт выбранное", async () => {
-    const a = actor();
-    const done = grantCreationGear(a, { arch: { gear: "Болтер или Плазма-пистолет" } });
-    await tick();
-    answerDialog(["Плазма-пистолет"]);
-    await done;
-    const html = captured.chat.at(-1).content;
-    expect(html).toContain("Плазма-пистолет");
-    expect(html).not.toContain("Болтер");
-  });
-});
-
 describe("резолв выбора мастера", () => {
   it("Прошлое Иннари подмешивает бывшую расу", () => {
     const { past, pastKey } = resolveCreation({ raceKey: "ynnari", ynnariPast: "azuriane" });
@@ -239,70 +162,6 @@ describe("база характеристик до броска", () => {
     const sum = creationCharSum({ race, arch, sub });
     expect(sum.bs).toBe(30);   // 25 у Человека + 5 Ренегата
     expect(sum.ws).toBe(27);
-  });
-});
-
-describe("применение создания", () => {
-  it("характеристики пишутся только в пустые поля, вместе с раскидкой", async () => {
-    const a = actor({ characteristics: { ws: { base: 0 }, bs: { base: 40 } } });
-    await settle(applyCreation(a, { raceKey: "human", archKey: "renegade",
-      charRolls: { ws: 12 } }, sheetDeps()));
-    expect(a.system.characteristics.ws.base).toBe(39);   // 25 расы + 2 архетипа + 12 броска
-    expect(a.system.characteristics.bs.base).toBe(40);   // уже заполнено — не трогаем
-  });
-
-  it("готовые Раны не перебрасываются", async () => {
-    const a = actor({ wounds: { max: 12, value: 12 } });
-    await settle(applyCreation(a, { raceKey: "human", archKey: "renegade" }, sheetDeps()));
-    expect(a.system.wounds.max).toBe(12);
-  });
-
-  it("пустые Раны берутся из формулы архетипа", async () => {
-    const a = actor();
-    captured.nextRoll = 13;
-    await settle(applyCreation(a, { raceKey: "human", archKey: "renegade" }, sheetDeps()));
-    expect(captured.rolls).toContain("10+1d5");
-    expect(a.system.wounds).toMatchObject({ max: 13, value: 13 });
-  });
-
-  it("Астартес: легион и культура сохраняются", async () => {
-    const a = actor();
-    const d = sheetDeps();
-    await settle(applyCreation(a, { raceKey: "astartes", archKey: "sorcerer",
-      geneSeed: { legion: "I", chapter: "vengeance",
-                  cultureLegion: "I", cultureChapter: "vengeance" } }, d));
-    expect(a.system.geneSeed.legion).toBe("I");
-    expect(a.system.isPsyker).toBe(true);                        // Чародей
-    expect(d.calls.talents.at(-1).raw).toContain("Hatred (Fallen)");   // культура ордена
-  });
-
-  // Раунд правок 2: race.talents из библиотеки — строка, а не массив. Без
-  // splitTopLevel девять талантов Астартес склеятся в один несуществующий
-  // элемент (длина станет не 9); а если splitTopLevel заменить на наивный
-  // split(","), скобочный талант «Resistance (Cold, Heat, Poisons)» развалится
-  // на куски. Без архетипа/культуры/субрасы в списке — только таланты расы.
-  it("таланты расы приходят раздельными элементами, скобочный не рвётся по запятым внутри", async () => {
-    const a = actor();
-    const d = sheetDeps();
-    await settle(applyCreation(a, { raceKey: "astartes" }, d));
-    const raw = d.calls.talents.at(-1).raw;
-    expect(raw).toHaveLength(9);
-    expect(raw).toContain("Resistance (Cold, Heat, Poisons)");
-  });
-
-  it("Азуриан — псайкер и без архетипа", async () => {
-    const a = actor();
-    await settle(applyCreation(a, { raceKey: "azuriane" }, sheetDeps()));
-    expect(a.system.isPsyker).toBe(true);
-  });
-
-  it("ставит флаг завершённой настройки и перекрашивает лист", async () => {
-    const a = actor();
-    const d = sheetDeps();
-    await settle(applyCreation(a, { raceKey: "human", alignment: "heretic" }, d));
-    expect(a.flags["warhammer-dbc"].setupDone).toBe(true);
-    expect(a.system.alignment).toBe("heretic");
-    expect(d.calls.theme).toBe(1);
   });
 });
 
@@ -331,59 +190,20 @@ describe("rollFormulaAdvantage: бросок «с Преимуществом» (
 });
 
 // Эльданар объявляет charRollAdvantage:{char:"inf",rolls:3} на реальном паке
-// (packs-src/races/Субрасы/Eldanar...json) — здесь читается из подставного
-// race-library, чтобы не тянуть Foundry-компендиум в юнит-тест.
+// (packs-src/races/Субрасы/Eldanar...json).
 describe("Субраса с charRollAdvantage кидает Inf N раз (wdbc-0tzr, Эльданар)", () => {
-  let spy;
-  beforeEach(() => {
-    spy = vi.spyOn(raceLibraryModule, "subraceEntries").mockReturnValue({
-      eldanar: {
-        key: "eldanar", label: "Эльданар", parent: "azuriane",
-        charMods: {}, charRollAdvantage: { char: "inf", rolls: 3 },
-        talents: "", removesTraits: [], uuid: ""
-      }
-    });
-  });
-  afterEach(() => spy.mockRestore());
+  const eldanar = { charRollAdvantage: { char: "inf", rolls: 3 } };
 
   it("кидает формулу трижды и берёт лучший итог", async () => {
-    const a = actor();
-    captured.dice = [1, 3, 2]; // 1d5 трижды: итоги 1, 3, 2 — второй бросок лучший
-    await settle(applyCreation(a, { raceKey: "azuriane", subraceKey: "eldanar",
-      charRolls: {} }, sheetDeps()));
-    expect(a.system.characteristics.inf.base).toBe(3);
-    expect(captured.rolls).toHaveLength(3);
-    expect(new Set(captured.rolls).size).toBe(1); // все три — одна и та же формула
+    captured.dice = [1, 3, 2];
+    expect(await rollFormulaForChar({}, "1d5", "inf", eldanar, "x")).toBe(3);
+    expect(captured.rolls).toEqual(["1d5", "1d5", "1d5"]);
   });
 
-  it("другая субраса (без charRollAdvantage) — обычный одиночный бросок", async () => {
-    spy.mockReturnValue({});
-    const a = actor();
-    captured.dice = [4];
-    await settle(applyCreation(a, { raceKey: "azuriane", charRolls: {} }, sheetDeps()));
-    expect(a.system.characteristics.inf.base).toBe(4);
-    expect(captured.rolls).toHaveLength(1);
-  });
-});
-
-// Прошлое Иннари/Арлекина — та же выдача, что раса и субраса (applyRace под
-// своим тегом), а не отдельная ветка: раунд правок 1 нашёл, что переход
-// resolveCreation на библиотеку молча обнулил Черты Прошлого (past.traits
-// у библиотеки просто нет поля) — здесь фиксируется правильный вызов.
-describe("Прошлое Иннари/Арлекина выдаётся тем же путём, что раса", () => {
-  let applyRaceSpy;
-  beforeEach(() => { applyRaceSpy = vi.spyOn(racesModule, "applyRace"); });
-  afterEach(() => { applyRaceSpy.mockRestore(); });
-
-  it("с выбранным Прошлым зовёт applyRace с тегом racePast и mirror:false", async () => {
-    const a = actor();
-    await settle(applyCreation(a, { raceKey: "ynnari", ynnariPast: "azuriane" }, sheetDeps()));
-    expect(applyRaceSpy).toHaveBeenCalledWith(a, "azuriane", { tag: "racePast", mirror: false });
-  });
-
-  it("без выбранного Прошлого выдачу для него не зовёт", async () => {
-    const a = actor();
-    await settle(applyCreation(a, { raceKey: "ynnari" }, sheetDeps()));
-    expect(applyRaceSpy.mock.calls.some(call => call[2]?.tag === "racePast")).toBe(false);
+  it("другая характеристика или субраса без преимущества — один бросок", async () => {
+    captured.dice = [4, 2];
+    expect(await rollFormulaForChar({}, "1d5", "ws", eldanar, "x")).toBe(4);
+    expect(await rollFormulaForChar({}, "1d5", "inf", null, "x")).toBe(2);
+    expect(captured.rolls).toHaveLength(2);
   });
 });

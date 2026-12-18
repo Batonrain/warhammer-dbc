@@ -60,7 +60,8 @@ export async function declareDelay(actor) {
   await postTestCard(actor, {
     icon: rollIcon("run", "#9fe8b0"), title: `${esc(actor.name)} — Задержка`,
     lines: [`<div class="roll-threshold">Полудействие. Ход закончен, сохранено 1 ОД — можно потратить в любой момент до начала следующего своего Хода на полудействие/свободное действие${
-      noAttack ? " (кроме Атаки — уже атаковал в этот Ход)" : ""}.</div>`]
+      noAttack ? " (кроме Атаки — уже атаковал в этот Ход)" : ""}.</div>`,
+      `<button class="wh-delay-interrupt-btn" type="button" data-actor-uuid="${actor.uuid}">Вмешаться: кто первый?</button>`]
   }, { sound: false });
   if (isActorsOwnTurn(actor) && game.combat) await game.combat.nextTurn();
 }
@@ -71,17 +72,36 @@ export function delayBlocksAttack(actor) {
 }
 
 /**
+ * Кнопка «Вмешаться: кто первый?» на карточке Задержки: сравнивает с тем, чей
+ * сейчас Ход. ОД не тратит — его спишет само действие. Срок Задержки — метка
+ * delayNoAttack (и false тоже): её снимает начало следующего своего Хода.
+ */
+export async function resolveDelayInterruptClick(actorUuid) {
+  const actor = actorUuid ? await fromUuid(actorUuid).catch(() => null) : null;
+  if (!actor) return ui.notifications.warn("Актор уже удалён или не найден.");
+  if (!actor.isOwner) return ui.notifications.warn("⚠️ Вмешаться может только владелец персонажа.");
+  const acting = game.combat?.combatant?.actor;
+  if (!isEncounterActive() || !acting) return ui.notifications.warn("⚠️ Вмешаться можно только в активном бою.");
+  if (isActorsOwnTurn(actor)) return ui.notifications.warn("⚠️ Сейчас ваш собственный Ход — вмешиваться не во что.");
+  if (actor.getFlag("warhammer-dbc", "delayNoAttack") == null) return ui.notifications.warn("⚠️ Эта Задержка уже закончилась.");
+  if ((Number(actor.system.actionPoints?.value) || 0) < 1) return ui.notifications.warn("⚠️ Сохранённое ОД уже потрачено.");
+  await postDelaySimultaneousCard(actor, acting);
+}
+
+/**
  * Очерёдность, когда Задержанное ОД тратится КАК РЕАКЦИЯ на чужое действие
  * (стр. 12, wdbc-x1nz.2.43) — та же карточка-стиль, что у Караула
  * (combat/overwatch.mjs::offerOverwatchShot), без розыгрыша самого
  * прерывания (решает стол).
  */
 export async function postDelaySimultaneousCard(delayingActor, actingActor) {
+  // По uuid: у копий одного моба на сцене общий actorId.
+  const initiativeOf = actor => [...(game.combat?.combatants ?? [])].find(c => c.actor?.uuid === actor?.uuid)?.initiative ?? 0;
   const winner = simultaneousActionWinner({
     actingCharTotal: Number(actingActor?.system?.characteristics?.ag?.total) || 0,
     reactingCharTotal: Number(delayingActor?.system?.characteristics?.ag?.total) || 0,
-    actingInitiative: game.combat?.combatants?.find(c => c.actorId === actingActor?.id)?.initiative ?? 0,
-    reactingInitiative: game.combat?.combatants?.find(c => c.actorId === delayingActor?.id)?.initiative ?? 0
+    actingInitiative: initiativeOf(actingActor),
+    reactingInitiative: initiativeOf(delayingActor)
   });
   await postTestCard(delayingActor, {
     icon: rollIcon("run", "#9fe8b0"), title: `Одновременные Действия — Задержка ${esc(delayingActor.name)}`,

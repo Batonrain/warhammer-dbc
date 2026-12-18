@@ -38,6 +38,7 @@
 
 import { itemHasName } from "./predicates.mjs";
 import { charBonus } from "./astartes-elite-common.mjs";
+import { holdsCap as holdsCapability } from "./incorporeal.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -67,21 +68,6 @@ export const RESILIENCE_TALENTS = {
   tireless:          { key: "resilience.core.tireless",          name: "Tireless" },
   trueGrit:          { key: "resilience.core.trueGrit",          name: "True Grit" }
 };
-
-/** Есть ли на акторе предмет с записью Конструктора kind:"capability" с этим ключом. */
-function holdsCapability(actor, key) {
-  if (!key) return false;
-  for (const item of actor?.items ?? []) {
-    const groups = item?.flags?.[NS]?.mechanics;
-    if (!Array.isArray(groups)) continue;
-    for (const g of groups) {
-      for (const e of g?.entries ?? []) {
-        if (e?.kind === "capability" && e.capabilityKey === key) return true;
-      }
-    }
-  }
-  return false;
-}
 
 /** Есть ли у актора этот Талант Стойкости (по имени предмета ИЛИ по ключу Возможности). */
 export function hasResilienceTalent(actor, id) {

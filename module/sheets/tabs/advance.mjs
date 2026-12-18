@@ -340,7 +340,7 @@ export function syncAdvanceColumnHeight(root) {
   if (h > 0) scroll.style.height = `${h}px`;
 }
 
-export function activateAdvanceListeners(html, actor, { addGroupSkill, jq = globalThis.$ } = {}) {
+export function activateAdvanceListeners(html, actor, { addGroupSkill, pickTalent, jq = globalThis.$ } = {}) {
   // ── Бесчестие за опыт (стр. 437, core-10 п.2; вёрстка строки — роль UI) ───
   // Контракт шаблона: [data-action="infamy-buy"] и [data-action="infamy-refund"].
   html.find('[data-action="infamy-buy"]').click(async ev => {
@@ -672,7 +672,12 @@ export function activateAdvanceListeners(html, actor, { addGroupSkill, jq = glob
     await setAptitudes(actor, arr);
   });
 
-  html.find(".advtal-add-btn").click(async ev => {
+  // ＋ — покупка из списка, как на «Способностях»; ПКМ — своя строка с ценой.
+  html.find(".advtal-add-btn").click(ev => {
+    ev.preventDefault();
+    return pickTalent();
+  });
+  html.find(".advtal-add-btn").on("contextmenu", async ev => {
     ev.preventDefault();
     await addAdvTalent(actor);
   });

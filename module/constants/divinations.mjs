@@ -213,19 +213,10 @@ export const DIVINATIONS = [
 
 export const DIVINATION_BY_KEY = Object.fromEntries(DIVINATIONS.map(d => [d.key, d]));
 
-const CHAR_ABBR = { ws: "WS", bs: "BS", s: "S", t: "T", ag: "A", int: "I", per: "P", wp: "W", fel: "F", inf: "Inf" };
-
 /** «01» или «02-05» — колонка к100. */
 export function rollLabel(d) {
   return d.min === d.max ? String(d.min).padStart(2, "0")
     : `${String(d.min).padStart(2, "0")}-${String(d.max).padStart(2, "0")}`;
-}
-
-/** «+5 P, −3 F» — подпись прямых модификаторов. */
-export function charModLabel(chars = {}) {
-  return Object.entries(chars)
-    .map(([k, v]) => `${v >= 0 ? "+" : "−"}${Math.abs(v)} ${CHAR_ABBR[k] || k.toUpperCase()}`)
-    .join(", ");
 }
 
 /** Предсказание по броску к100. */

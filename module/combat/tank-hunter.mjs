@@ -44,7 +44,7 @@ export function tankHunterForAttack(actor, { isMelee, targetActor }) {
 }
 
 /** Порог Common Lore (War): запись специализации, иначе Int−20 как нетренированный. */
-function loreThreshold(actor) {
+export function loreThreshold(actor) {
   const entry = findGroupEntry(actor, "commonLore", "War");
   const int = Number(actor?.system?.characteristics?.int?.total) || 20;
   return Number.isFinite(entry?.total) ? entry.total : int - 20;

@@ -29,6 +29,16 @@
     <input type="text" name="system.requirement" value="{{system.requirement}}" class="wr-input-special"
            placeholder="напр. T 40, Навык Awareness"/>
   </div>
+  {{#if beyondHuman}}
+  <div class="weapon-row">
+    <label class="wr-label" title="К какой Характеристике привязан Талант (стр. 62)">Характеристика</label>
+    <select class="wr-input-special beyond-human-char">
+      <option value="">— не выбрана —</option>
+      {{#each beyondHuman.options as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}
+    </select>
+  </div>
+  <p class="trait-fx-hint">{{#if beyondHuman.bound}}Бонус этой Характеристики +1.{{else}}Характеристика не выбрана, +1 не считается.{{/if}}</p>
+  {{else}}
   <div class="weapon-row">
     <label class="wr-label">Специализации</label>
     {{!-- «Мастерство» владеет конкретным Навыком (стр. 62), и от того, каким,
@@ -44,6 +54,7 @@
     </datalist>
     {{/if}}
   </div>
+  {{/if}}
 
   <div class="weapon-row">
     <label class="drug-fx-cb-label"

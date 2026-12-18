@@ -14,9 +14,8 @@ import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
-import { testOutcome } from "../rules/roll-outcome.mjs";
 import { resolveOpposed } from "../rules/test-kind.mjs";
-import { rollD100WithReroll } from "../rules/test-kind-widget.mjs";
+import { rollD100Test } from "../rules/test-kind-widget.mjs";
 import { isThrottleReady, markThrottleUsed } from "../rules/cooldown.mjs";
 import { grantTempInfamy, clearTempInfamy } from "../rules/temp-infamy.mjs";
 import { tokensWithinRadius } from "../rules/aoe-target.mjs";
@@ -74,11 +73,6 @@ const dialogSelect = (title, label, options, hint = "", okLabel = "Выбрат�
     ok: { label: okLabel, callback: (event, button) => button.form.elements.pick.value },
     rejectClose: false
   }).catch(() => null);
-
-async function rollTest(threshold) {
-  const { rv, rolls, rerollNote } = await rollD100WithReroll(null);
-  return { rv, rolls, rerollNote, ...testOutcome(rv, threshold) };
-}
 
 const roll = async formula => (await new Roll(formula).evaluate()).total;
 
@@ -154,8 +148,8 @@ export async function useIronCage(actor, target = targetedActor()) {
   const theirMods = collectTestMods(target, { kind: "skill", char: "wp", targetActor: actor });
   const mine = cageThreshold(actor, mods.total);
   const theirs = resistThreshold(target, theirMods.total);
-  const a = await rollTest(mine);
-  const b = await rollTest(theirs);
+  const a = await rollD100Test(mine);
+  const b = await rollD100Test(theirs);
   const { winner } = resolveOpposed({ ...a, threshold: mine }, { ...b, threshold: theirs });
   const win = winner === "mine";
   let note = "";
@@ -255,7 +249,7 @@ export async function useCellOfShame(actor, target = targetedActor()) {
 
   const mods = collectTestMods(actor, { kind: "skill", group: "forbiddenLore", specialty: "Daemons", char: "int" });
   const threshold = cellThreshold(actor, mods.total);
-  const { rv, rolls, rerollNote, success, deg } = await rollTest(threshold);
+  const { rv, rolls, rerollNote, success, deg } = await rollD100Test(threshold);
   let note = "";
   if (success) {
     const ok = await writeToTarget(target, { kind: "warpsmith", action: "cell", deviceName: device?.name ?? "" }, actor);
@@ -313,7 +307,7 @@ export async function useEmpyreanWhip(actor) {
     return false;
   }
   if (!await spendActionPoints(actor, apCostForActionType("Полное действие"), { physical: false })) return false;
-  const { rv, rolls, rerollNote, success, deg } = await rollTest(threshold);
+  const { rv, rolls, rerollNote, success, deg } = await rollD100Test(threshold);
   const names = machines.map(m => esc(m.name)).join(", ");
   let note = "";
   if (success) {

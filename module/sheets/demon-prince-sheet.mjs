@@ -7,7 +7,7 @@
 import { homeworldSheetContext } from "../apps/homeworlds.mjs";
 import { divinationSheetContext } from "../apps/divinations.mjs";
 import { WarhammerCharacterSheet, onSkillRoll, onPanelCollapse } from "./actor-sheet.mjs";
-import { whenEditable, onTab, filePicker } from "./v2-helpers.mjs";
+import { whenEditable, onTab, onAvatar } from "./v2-helpers.mjs";
 import { onConvertToHorde } from "../apps/horde-convert.mjs";
 import { onMinionCreate } from "../apps/minion-creator.mjs";
 import { DP_GODS, dpGodMeta, DP_ASCENSION, DP_IMMORTALITY, DP_RETINUE,
@@ -43,10 +43,6 @@ function dpVeilSteps(actor) {
 // склеивает DEFAULT_OPTIONS по цепочке классов).
 function onFavorPlus()   { return this._changeFavor(+1); }
 function onFavorMinus()  { return this._changeFavor(-1); }
-function onAvatar() {
-  const FP = filePicker();
-  return new FP({ type: "image", current: this.actor.img, callback: p => this._setAvatar(p) }).render(true);
-}
 function onInstability()  { return this._rollInstability(); }
 function onFavorInfamy()  { return this._favorToInfamy(); }
 function onFavorEscape()  { return this._favorEscape(); }

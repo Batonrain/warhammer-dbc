@@ -30,9 +30,8 @@ export function regenOnPreUpdate(actor, changes) {
 
 /** Обработчик часов Состояний: отросшие к концу отрезка части тела возвращаются. */
 export async function limbRegenClock(actor, { to }) {
-  if (!hasRuleFlag(actor, NEW_MEN.regeneration)) return;
   const due = dueLimbRegenSides(actor.system, to);
-  if (!due.length) return;
+  if (!due.length || !hasRuleFlag(actor, NEW_MEN.regeneration)) return;
   const patch = {};
   const lines = [];
   for (const { key, side } of due) {

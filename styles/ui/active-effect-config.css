@@ -3,11 +3,25 @@
    «Фаза» к штатной вкладке «Changes». Раскладка ядра (foundry2.css):
    .active-effect-config .tab.changes header/ol { grid-template-columns: 12rem 7rem 7rem 4rem 1rem; }
    Здесь — тот же грид + одна колонка под select фазы.
+   Столбцы «резиновые» (fr): окно растягивается (resizable в классе), и
+   столбцы растут/сжимаются вместе с ним. Раньше ширины были в rem, сумма
+   выходила шире окна — список полей уезжал вбок с прокруткой, а заголовки
+   оставались на месте и «наезжали» на чужие поля (Сергей 18.12).
    ═══════════════════════════════════════════════════════════════════════ */
 .wh-ae-config .tab.changes header,
 .wh-ae-config .tab.changes ol {
-  grid-template-columns: 10rem 6rem 6rem 9rem 4rem 1rem;
+  grid-template-columns:
+    minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr) 4rem 1.5rem;
 }
-.wh-ae-config .tab.changes .wh-phase select {
+.wh-ae-config .tab.changes ol {
+  overflow-x: hidden;
+}
+.wh-ae-config .tab.changes ol li > div,
+.wh-ae-config .tab.changes header > div {
+  min-width: 0;
+}
+.wh-ae-config .tab.changes ol li input,
+.wh-ae-config .tab.changes ol li select {
   width: 100%;
+  min-width: 0;
 }

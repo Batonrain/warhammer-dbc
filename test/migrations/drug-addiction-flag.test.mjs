@@ -161,17 +161,16 @@ describe("migrateDrugAddictionFlag: мировые акторы и несвяз�
 
 // Foundry не ждёт async-обработчики «ready»: на разных Hooks.once они идут
 // параллельно, и перенос снимал бы настройки с копии, которую drug-addiction-fields
-// ещё не долил (он сперва долго грузит паки). Поэтому оба гейта — в одном
-// обработчике, сначала поля, потом флаг.
+// ещё не долил (он сперва долго грузит паки). Поэтому обе строки — в таблице
+// WORLD_MIGRATIONS (идёт по очереди), сначала поля, потом флаг.
 describe("проводка в warhammer-dbc.mjs", () => {
-  it("гейт флага идёт после гейта полей в одном обработчике ready", () => {
+  it("строка флага идёт после строки полей в WORLD_MIGRATIONS", () => {
     const src = fs.readFileSync(path.resolve(import.meta.dirname, "../../warhammer-dbc.mjs"), "utf8");
-    const handlers = src.split('Hooks.once("ready"');
+    const handlers = src.split("const WORLD_MIGRATIONS = [").slice(1);
     const withFlag = handlers.filter(h => h.includes('key: "drugAddictionFlagVersion"'));
     expect(withFlag).toHaveLength(1);
     const h = withFlag[0];
     expect(h.indexOf('key: "drugAddictionFieldsVersion"')).toBeGreaterThan(-1);
     expect(h.indexOf('key: "drugAddictionFieldsVersion"')).toBeLessThan(h.indexOf('key: "drugAddictionFlagVersion"'));
-    expect(h.match(/await runMigrationGate\(/g)).toHaveLength(2);
   });
 });

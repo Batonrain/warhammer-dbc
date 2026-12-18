@@ -52,6 +52,7 @@
 //      союзника и что цель переноса не дальше предела (P.b или Полудвижение инициатора).
 //    • resonance / snareCut — Резонанс от Резонирующего оружия (только уровень, вверх, до Размер+2 цели) и
 //      «Перерезать путы» Связывающего (только снятие Беспомощности); поля Состояния собирает ГМ.
+//    • legacyMark — метки Отвлекающего, Защитника и Карателя на цели; Мутацию ГМ сверяет по оружию инициатора.
 //    • livingBannerBoon — Живой Стяг (Герольд): +1 Очко Бесчестия соратнику; нужна Черта Living Banner у инициатора.
 //    • soulBondLink / soulBondShare / soulBondDeathLoss — Связывание Души (combat/soul-binding.mjs): метка связи
 //      цели (инициатор уже записал её у себя), доля урона Выжигания/Варп-Оружия партнёру (1…200), потеря 2d10 W
@@ -77,6 +78,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { hasRuleFlag } from "../rules/flags.mjs";
+import { keyedQueue } from "../helpers/serial-queue.mjs";
 import { hasItemNamed } from "../rules/req-atom.mjs";
 import { coronaEntry, performCoronaSpent } from "./electro-corona.mjs";
 import { checkImperativeOp } from "./imperative-write.mjs";
@@ -99,6 +101,7 @@ import {
 } from "../rules/warpsmith.mjs";
 import { mutationCatalog } from "../constants/mutations.mjs";
 import { resonanceCap } from "../rules/resonance.mjs";
+import { takenMutationNames, DISTRACTING_LEGACY_FLAG, LEGACY_GUARDIAN_FLAG, incrementPunisherLegacyStack } from "../rules/legacy-weapon.mjs";
 import { sizeOf } from "../rules/predicates.mjs";
 import { isPariah, pariahTouchOutcome } from "../rules/null-zones.mjs";
 import { revenantStage, isSwornEnemy } from "../rules/revenant.mjs";
@@ -540,6 +543,18 @@ export function checkTargetWrite(op, ctx = {}) {
     return { ok: true };
   }
 
+  // Метки Оружия Наследия на цели (combat/attack.mjs): клиент называет мутацию и оружие, содержимое метки собирает ГМ.
+  if (op.kind === "legacyMark") {
+    if (Object.keys(op).some(k => !["kind", "mark", "weaponId"].includes(k))) return { ok: false, reason: "legacyMark: лишние поля" };
+    const weapon = ctx.initiator?.items?.get?.(op.weaponId);
+    const ranged = weapon?.system?.weaponClass !== "melee";
+    const name = { distracting: "Отвлекающее", guardian: "Защитник", punisher: "Каратель" }[op.mark];
+    if (!name || !takenMutationNames(weapon).has(name) || (op.mark !== "punisher" && !ranged)) {
+      return { ok: false, reason: "legacyMark: у оружия инициатора нет этой Мутации" };
+    }
+    return { ok: true };
+  }
+
   // Перерезать путы Связывающего (combat/snare.mjs): только СНЯТИЕ Беспомощности, полезной нагрузки нет.
   if (op.kind === "snareCut") {
     if (Object.keys(op).some(k => k !== "kind")) return { ok: false, reason: "snareCut: лишние поля" };
@@ -717,18 +732,8 @@ export async function hatredTemplate() {
  * поэтому очередь не может запереться сама на себе.
  */
 // Императив: «прочитал прежний → удалил → создал» — два наложения на одну цель вперемешку дали бы два носителя.
-const SERIAL_KINDS = new Set(["apDebt", "grantCognition", "grantEnergy", "imperativeApply", "imperativeExtend", "infoParryCancel", "flameEaterAbsorb"]);
-const WRITE_CHAINS = new Map();
-
-/** Записи по одной цели идут друг за другом; отказ одной не глушит следующие. */
-function serialWrite(target, task) {
-  const key = target.uuid ?? target.id;
-  const run = (WRITE_CHAINS.get(key) ?? Promise.resolve()).then(task);
-  const tail = run.catch(() => {});
-  WRITE_CHAINS.set(key, tail);
-  tail.then(() => { if (WRITE_CHAINS.get(key) === tail) WRITE_CHAINS.delete(key); });
-  return run;
-}
+const SERIAL_KINDS = new Set(["apDebt", "grantCognition", "grantEnergy", "imperativeApply", "imperativeExtend", "infoParryCancel", "flameEaterAbsorb", "legacyMark"]);
+const serialWrite = keyedQueue();
 
 /** Исполнить запись на клиенте, у которого есть право (ГМ или владелец цели). */
 export function performTargetWrite(target, op, initiator = null) {
@@ -769,6 +774,11 @@ async function _performTargetWrite(target, op, initiator) {
     // Путы психосилы перерезаны — запись пленника (combat/psy-tails.mjs) снимается вместе с ними.
     if (op.kind === "snareCut" && target.flags?.[NS]?.psyBound?.length) await (await import("./psy-tails.mjs")).forgetSnareBindings(target);
     return Object.keys(fields).length ? target.update(fields) : null;
+  }
+  if (op.kind === "legacyMark") {
+    if (op.mark === "distracting") return target.setFlag(NS, DISTRACTING_LEGACY_FLAG, true);
+    if (op.mark === "guardian") return target.setFlag(NS, LEGACY_GUARDIAN_FLAG, { shooterUuid: initiator?.uuid });
+    return incrementPunisherLegacyStack(target, { id: op.weaponId });
   }
   if (op.kind === "apDebt") {
     const debt = Number(target.getFlag?.(NS, DEVOURER_OF_TIME_AP_DEBT_FLAG)) || 0;

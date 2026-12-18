@@ -176,7 +176,7 @@ async function postMassDamageWarning(horde, roundDamage, threshold) {
       outcome: outcomeHtml(false, "Требуется тест W+Магнитуда — провал стоит Провалы×3 Магнитуды"),
       sections: [`<div class="roll-apply-dmg-section">
         <button class="wh-horde-psych-btn" type="button"
-          data-horde-id="${horde.id}" data-kind="massDamage">
+          data-horde-uuid="${horde.uuid}" data-kind="massDamage">
           Тест W+Магнитуда: <b>${wp} + ${mag}</b>
         </button>
       </div>`]

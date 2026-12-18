@@ -662,7 +662,7 @@ describe("Реестры: метки, карточки и Возможности
   it("начало Хода и конец боя исполняет один активный ГМ: при двух ГМах тест Ярости, вакуум и взрыв не дублируются", () => {
     const handlers = fs.readFileSync("module/hooks.mjs", "utf8").split("Hooks.on(");
     for (const call of ["processRageTurnStart(", "processVacuumTurnStart(", "processDelayedBlastsTurnStart(", "clearDragonKnight(", "stampRageCombatEnd("]) {
-      const h = handlers.filter(x => x.includes(`await ${call}`));
+      const h = handlers.filter(x => x.includes(`() => ${call}`) || x.includes(`await ${call}`));
       expect(h, call).toHaveLength(1);
       expect(h[0], call).toMatch(/^"(updateCombat|deleteCombat)", async [^\n]*\n(\s*\/\/[^\n]*\n)*\s*if \(!game\.users\.activeGM\?\.isSelf\) return;/);
     }

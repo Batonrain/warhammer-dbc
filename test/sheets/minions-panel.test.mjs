@@ -10,7 +10,8 @@
 import "../support/foundry-stub.mjs";
 
 import { describe, it, expect, afterEach } from "vitest";
-import { minionsPanelContext, minionsOfActor } from "../../module/sheets/tabs/minions-panel.mjs";
+import { minionsPanelContext } from "../../module/sheets/tabs/minions-panel.mjs";
+import { minionsOf } from "../../module/apps/minions.mjs";
 import { applyMinionSlot, minionSlotLabel } from "../../module/apps/minion-talent.mjs";
 import { minionSlotOf } from "../../module/rules/minion-build.mjs";
 import { clearRuleSources, registerRuleSource } from "../../module/rules/sources.mjs";
@@ -131,7 +132,7 @@ describe("блок «МИНЬОНЫ»", () => {
   it("слуги ищутся по ссылке у самого слуги, а не по списку у Хозяина", () => {
     const mine = minion("beast", "lesser", "Мой");
     const alien = { uuid: "Actor.x", name: "Чужой", system: { masterUuid: "Actor.other" } };
-    expect(minionsOfActor(master(), [mine, alien]).map(a => a.name)).toEqual(["Мой"]);
+    expect(minionsOf(master(), [mine, alien]).map(a => a.name)).toEqual(["Мой"]);
   });
 
   // wdbc-1rno: Инфернальный Оруженосец/Рыцарь Бога дают слугу БЕЗ Таланта на

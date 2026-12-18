@@ -1516,7 +1516,7 @@
         "corEffects": [],
         "weaponClass": "ranged",
         "weaponType": "Спрей",
-        "range": "20м",
+        "range": 20,
         "balance": 0,
         "grips": "",
         "profileLabel": "",

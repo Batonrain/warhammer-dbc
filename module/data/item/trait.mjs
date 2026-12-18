@@ -12,7 +12,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 /** Умолчание `effects`: те же нули, что раздавал template.json. */
-function emptyEffects() {
+export function emptyEffects() {
   return {
     charBonuses: [], charValueBonuses: [],
     armourAll: 0, fearRating: 0, sizeMod: 0, initMod: 0, speedMod: 0

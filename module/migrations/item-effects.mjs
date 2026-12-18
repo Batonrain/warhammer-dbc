@@ -87,7 +87,8 @@ export function legacyOnlyKeys(item) {
 }
 
 // Поля модификаций оружия (weaponMod: attackMod/damageMod/penMod/rangeMod/
-// clipMod/rofMod/addProps/removeProps/mechAddProps/mechRemoveProps) и весовых
+// rangeMult/clipMod/clipMult/rofSemiMod/rofFullMod/reliabilityMod/balanceMod/
+// weightPct/addProps/removeProps/mechAddProps/mechRemoveProps) и весовых
 // психосил (psychicPower: weaponBuff) — реестр НЕ выше, LEGACY_ONLY_KEYS/
 // MOD_LEGACY_ONLY_KEYS. Эти поля combat/weapon-mods.mjs (getModEffects) читает
 // из system.effects НАПРЯМУЮ, всегда, вне зависимости от migratedEffect — своя
@@ -107,13 +108,6 @@ export function legacyOnlyKeys(item) {
 // намеренное исключение, не случайный обход правила «эффекты только через
 // ActiveEffect»: changes не умеет выразить «добавить элемент в массив свойств
 // оружия».
-export const WEAPON_MOD_EFFECT_KEYS = [
-  "attackMod", "damageMod", "penMod", "rangeMod", "rangeMult",
-  "clipMod", "clipMult", "rofSemiMod", "rofFullMod",
-  "reliabilityMod", "balanceMod", "weightPct", "addProps", "removeProps",
-  "mechAddProps", "mechRemoveProps"
-];
-export const PSYCHIC_WEAPON_BUFF_KEY = "weaponBuff";
 
 // Суффикс имени перенесённого эффекта. Единственный признак, по которому дубль
 // отличим от эффекта Конструктора: ключ у них один и тот же, а имена своим

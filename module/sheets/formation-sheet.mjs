@@ -22,7 +22,7 @@ import { CHARACTERISTICS } from "../constants/characteristics.mjs";
 import { SKILLS_DEF, GROUP_SKILLS_DEF } from "../constants/skills.mjs";
 import { _degWord, esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
-import { whenEditable, onTab, filePicker } from "./v2-helpers.mjs";
+import { whenEditable, onTab, onPortrait, openByUuid } from "./v2-helpers.mjs";
 import { activateFactionFieldListeners } from "../apps/actor-factions.mjs";
 import { WarhammerStructuralSheet } from "./structural-sheet.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
@@ -39,13 +39,6 @@ const attachedIdOf = target => target.closest("[data-attached-id]")?.dataset.att
 // ── Доступно и тому, у кого нет прав на формирование ──
 // Придав формированию своего героя, игрок должен уметь открыть его лист и
 // отозвать обратно; права на конкретного актора проверяются внутри.
-
-async function onOpen(event, target) {
-  const uuid = target.closest("[data-uuid]")?.dataset.uuid;
-  if (!uuid) return;
-  const doc = await fromUuid(uuid);
-  (doc?.actor ?? doc)?.sheet?.render(true);
-}
 
 async function onCommanderClear() {
   const posts = foundry.utils.deepClone(this.actor.system.posts || {});
@@ -69,12 +62,6 @@ async function onAttachedRemove(event, target) {
 }
 
 // ── Правящие действия ──
-
-function onPortrait() {
-  const FP = filePicker();
-  return new FP({ type: "image", current: this.actor.img || "",
-    callback: path => this.actor.update({ img: path }) }).render(true);
-}
 
 function onCalcNumbers()   { return this._calcNumbers(); }
 function onRollMoraleMax() { return this._rollMoraleMax(); }
@@ -123,7 +110,7 @@ export class WarhammerFormationSheet extends WarhammerStructuralSheet {
       tab: onTab,
       // Без whenEditable: игрок, придавший формированию своего героя, должен
       // уметь открыть его лист и отозвать обратно.
-      open:            onOpen,
+      open:            openByUuid,
       commanderClear:  onCommanderClear,
       attachedRemove:  onAttachedRemove,
       portrait:        whenEditable(onPortrait),

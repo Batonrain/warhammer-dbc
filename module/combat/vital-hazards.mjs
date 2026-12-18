@@ -21,6 +21,7 @@ import { SECONDS_PER_DAY } from "../constants/imperial-calendar.mjs";
 import { VITAL_TIME_FIELD, VITALS_MAP, vitalsCalendarOn } from "../constants/vitals.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
+import { withRulesCache } from "../rules/collect.mjs";
 import { sleepGraceDays } from "../rules/squat-traits.mjs";
 import { rollConditionCharTest } from "./condition-ticks.mjs";
 import { applyCharDamage } from "./char-damage.mjs";
@@ -107,11 +108,12 @@ export function vitalHazardsEnabled() {
 export async function vitalHazardsClock(actor, { from, to }) {
   if (actor?.type !== "character" || !actor.system?.vitals) return;
   if (!vitalHazardsEnabled()) return;
-  const ctx = vitalHazardCtx(actor);
+  // Один сбор правил на оба вопроса: такт времени идёт по всем акторам раз в пару секунд.
+  const { ctx, keys } = withRulesCache(() => ({ ctx: vitalHazardCtx(actor), keys: activeVitalKeys(actor) }));
   const seen = actor.getFlag?.("warhammer-dbc", VITAL_EVENT_FLAG) ?? {};
   // Мёртвому потребности не нужны — ни карточек, ни отметок (QA прогон 27: пустая карточка «Сон»).
   if (actor.getFlag?.("warhammer-dbc", "deceased")) return;
-  for (const key of activeVitalKeys(actor)) {
+  for (const key of keys) {
     const field = VITAL_TIME_FIELD[key];
     let last = actor.system.vitals?.[field];
     if (staleVitalMark(key, last, from, ctx, seen[key])) {

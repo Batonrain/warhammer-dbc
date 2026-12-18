@@ -21,8 +21,8 @@ import { performPoolSpend, clearEvasionPools } from "./combat/evasion-pool.mjs";
 import { showRecoilDialog, performRecoil, performPoolRecoil } from "./combat/recoil.mjs";
 import { rollOverpenetration } from "./combat/overpenetration.mjs";
 import { resolveCardRadiantPresence } from "./combat/radiant-presence.mjs";
-import { _executeAttackRoll }           from "./combat/attack.mjs";
-import { attackWeapon }                from "./combat/attack-snapshot.mjs";
+import { _executeAttackRoll, replayAttackCard, rollGorget } from "./combat/attack.mjs";
+import { attackWeapon, attackCardActor } from "./combat/attack-snapshot.mjs";
 import { _executeFearRoll, FAITH_FLAG, rollShockRecovery, postShockRecoveryPrompt, revertFearFailure, fearCardActor, rollHeartAttack, revertCardFailure, failUndoLineHtml } from "./combat/fear.mjs";
 import { failUndoOf, rerollFailUndoPlan, FAIL_UNDO_SETTLED_FLAG, cardFailUndo } from "./rules/fail-undo.mjs";
 import { rerollFailConsequences } from "./rules/kind-outcome.mjs";
@@ -54,6 +54,7 @@ import { dimIgnoredEffects } from "./combat/sweet-suffering.mjs";
 import { spendInfamyForFailSuccess, spendResourceForFailSuccess } from "./apps/infamy-fail-success.mjs";
 import { knowledgeOfAgesButtonHtml, rollKnowledgeOfAges } from "./apps/knowledge-of-ages.mjs";
 import { onAdroitTraitCreated }          from "./apps/adroit.mjs";
+import { onBeyondHumanCreated }          from "./apps/beyond-human-bind.mjs";
 import { tempInfamyAmount }              from "./rules/temp-infamy.mjs";
 import { inspiringChampionsFor, spendInspiringInfamy } from "./combat/inspiring-presence.mjs";
 import { applyExplosiveActionTurnEnd } from "./combat/explosive-action.mjs";
@@ -93,6 +94,7 @@ import { rollSuppressionTest, rollSuppressionRecovery, postSuppressionRecoveryPr
 import { clearFeintAtTurnEnd } from "./combat/feint-press.mjs";
 import { resolveFreeAttackClick } from "./combat/free-attack.mjs";
 import { resolvePaybackClick } from "./combat/payback.mjs";
+import { resolveDelayInterruptClick } from "./combat/delay-action.mjs";
 import { clearOverwatch, resolveOverwatchFireClick, resolveOverwatchHairTriggerClick } from "./combat/overwatch.mjs";
 import { resolveAssassinStrikeClick } from "./combat/assassin-strike.mjs";
 import { resolveTankHunterClick, clearTankHunterMemory } from "./combat/tank-hunter.mjs";
@@ -199,12 +201,12 @@ import { beginParasiticContact, tearOffParasite } from "./apps/parasite-trait.mj
 import { useVeilOfLiesProxy } from "./combat/cognitae.mjs";
 import { processEyeOfChallengeDeadline } from "./combat/eye-of-challenge.mjs";
 import { processDestabilizeTick } from "./combat/demon-destabilize.mjs";
-import { processWarpEaterMonthCheck } from "./rules/warp-eater.mjs";
+import { processWarpEaterMonthCheck, WARP_EATER_FLAG } from "./rules/warp-eater.mjs";
 import { planCastOutOfDeathRegen, CAST_OUT_OF_DEATH_CAPABILITY, CAST_OUT_OF_DEATH_FLAG } from "./rules/cast-out-of-death.mjs";
 import { DEVOURER_OF_KNOWLEDGE_CAPABILITY, DEVOURER_THEFTS_FLAG, expiredTheftEntries } from "./rules/devourer-of-knowledge.mjs";
 import { planFleshmetalRegen, FLESHMETAL_CAPABILITY, FLESHMETAL_FLAG }
   from "./rules/fleshmetal-regen.mjs";
-import { hasRuleFlag as hasFleshmetalFlag } from "./rules/flags.mjs";
+import { hasRuleFlag as hasFleshmetalFlag, ruleFlags } from "./rules/flags.mjs";
 import { hasRuleFlag, ruleFlagLabels, ruleFlagSources }   from "./rules/flags.mjs";
 import { poisonImmunityOnlyDaemonic, isDaemonicTrait } from "./rules/daemonic-bypass.mjs";
 import { usesInfamyBoostField }          from "./rules/infamy-boost.mjs";
@@ -284,6 +286,7 @@ import { isCapabilityAvailable as isTurnCapAvailable, markCapabilityUsed as mark
 import { blademasterRerollOffered, BLADEMASTER_ROUND_FLAG, RIPOSTE_ROUND_FLAG, RIPOSTE_EVASION_PENALTY, HAMSTRING_ROUND_FLAG, tenacityAvailable, MELEE_DAMAGE_DEALT_FLAG, MELEE_DAMAGE_APPLIED_FLAG } from "./rules/melee-talents.mjs";
 import { activateFirePoint } from "./combat/fire-point.mjs";
 import { cardOnceUsed, markCardOnce, runCardOnce } from "./combat/card-once.mjs";
+import { sendToGM } from "./helpers/gm-socket.mjs";
 import { FIRE_DANCE_CARD_KEY, FIRE_DANCE_PANIC_FLAG, hasFireMaze } from "./rules/fire-dance.mjs";
 import { pickFireMazeRounds } from "./combat/fire-maze.mjs";
 import { offerAegisExclusion } from "./combat/aegis-of-will.mjs";
@@ -1830,7 +1833,6 @@ export function registerHooks() {
         if (!isRoundCapabilityAvailable(actor, COUNTER_ATTACK_CAPABILITY)) {
           return ui.notifications.warn("⚠️ Контратака уже потрачена в этом Раунде.");
         }
-        await markRoundCapabilityUsed(actor, COUNTER_ATTACK_CAPABILITY);
 
         // Целимся в того, кого парировали, если его токен ещё на сцене —
         // без этого диалог атаки просто откроется без автоматического
@@ -1855,7 +1857,9 @@ export function registerHooks() {
           ? weaponProfiles(weapon, { isIntegralAttack }).findIndex(p => p.generated && p.melee) : -1;
         await actor.sheet._showAttackDialog?.(weapon, {
           modifier: counterMod, forceBase: "standard",
-          ...(improvisedIdx >= 0 ? { profileIdx: improvisedIdx } : {})
+          ...(improvisedIdx >= 0 ? { profileIdx: improvisedIdx } : {}),
+          // Раунд занимает «Бросок!» окна, закрытое окно Контратаку не съедает.
+          payOnRoll: { label: "Контратака", roundFlag: COUNTER_ATTACK_CAPABILITY }
         });
       });
     });
@@ -2369,22 +2373,22 @@ export function registerHooks() {
 
     // Сдвиг места попадания (±A.b, Талант/Черта с flags.hitLocationShift) —
     // только владелец атакующего актора (или ГМ). Правит ЭТУ ЖЕ карточку
-    // (updateMessageId) — тот же rv через opts.forcedRoll, урон/крит
-    // пересчитываются заново под новое место. Можно жать разные кнопки друг
+    // (replayAttackCard) — тот же d100 и тот же урон, Критический Эффект
+    // берётся под новое место. Можно жать разные кнопки друг
     // за другом — не одноразово: кнопка текущего сдвига просто приходит уже
     // задизейбленной с сервера (см. locShiftHtml в attack.mjs).
     // У остальных игроков блок сразу прячем — не просто дизейблим по клику,
     // чтобы не выглядел кликабельным для чужой атаки.
     html.querySelectorAll(".roll-loc-shift").forEach(section => {
       const atkForVis = message.flags?.["warhammer-dbc"]?.attack;
-      const owner = atkForVis && game.actors?.get(atkForVis.actorId)?.isOwner;
+      const owner = atkForVis && attackCardActor(atkForVis)?.isOwner;
       if (!owner) section.remove();
     });
     // Скрытые Сочленения (wdbc-x1nz.4): кнопку жмёт АТАКУЮЩИЙ (не защищающийся,
     // как у Горжета ниже) — тот же приём видимости, что у сдвига места попадания.
     html.querySelectorAll(".roll-hidden-joints").forEach(section => {
       const atkForVis = message.flags?.["warhammer-dbc"]?.attack;
-      const owner = atkForVis && game.actors?.get(atkForVis.actorId)?.isOwner;
+      const owner = atkForVis && attackCardActor(atkForVis)?.isOwner;
       if (!owner) section.remove();
     });
     html.querySelectorAll(".wh-locshift-btn").forEach(btn => {
@@ -2392,25 +2396,21 @@ export function registerHooks() {
         ev.preventDefault();
         const atk = message.flags?.["warhammer-dbc"]?.attack;
         if (!atk) return;
-        const atkActor = game.actors?.get(atk.actorId);
+        const atkActor = attackCardActor(atk);
         if (!atkActor?.isOwner) {
           return ui.notifications.warn("Сдвинуть место попадания может только сам атакующий (или ГМ).");
         }
-        const atkItem = attackWeapon(atkActor, atk);
-        if (!atkItem) return;
-        const shift = parseInt(ev.currentTarget.dataset.shift) || 0;
-        await _executeAttackRoll(atkActor, atkItem, atk.charKey, atk.threshold, atk.rofMode, atk.aimTarget,
-          { ...(atk.opts || {}), forcedRoll: atk.rv, skipAmmo: true, locationShift: shift, updateMessageId: message.id });
+        await replayAttackCard(message, { locationShift: parseInt(ev.currentTarget.dataset.shift) || 0 });
       });
     });
 
     // Тирантикос (rules/dual-wield-talents.mjs): первую руку пары перебросили (Очко Судьбы, +10, Огневая Точка)
     // уже после броска второй — «Пересчитать» сверяет карточку второй руки с ПОСЛЕДНЕЙ карточкой первой и, если
-    // условие «попали обе» изменилось, переигрывает ЭТУ ЖЕ карточку (updateMessageId, тот же rv): +2d10 появляются
-    // или снимаются, урон этой карточки бросается заново — как у сдвига места попадания. Только владелец атакующего.
+    // условие «попали обе» изменилось, переигрывает ЭТУ ЖЕ карточку (тот же rv): +2d10 появляются
+    // или снимаются, урон первого попадания бросается заново, остальные — те же. Только владелец атакующего.
     html.querySelectorAll(".roll-tyranthikos").forEach(section => {
       const atkForVis = message.flags?.["warhammer-dbc"]?.attack;
-      const owner = atkForVis && game.actors?.get(atkForVis.actorId)?.isOwner;
+      const owner = atkForVis && attackCardActor(atkForVis)?.isOwner;
       if (!owner) section.remove();
     });
     html.querySelectorAll(".wh-tyranthikos-btn").forEach(btn => {
@@ -2418,12 +2418,10 @@ export function registerHooks() {
         ev.preventDefault();
         const atk = message.flags?.["warhammer-dbc"]?.attack;
         if (!atk) return;
-        const atkActor = game.actors?.get(atk.actorId);
+        const atkActor = attackCardActor(atk);
         if (!atkActor?.isOwner) {
           return ui.notifications.warn("Пересчитать Тирантикос может только сам атакующий (или ГМ).");
         }
-        const atkItem = attackWeapon(atkActor, atk);
-        if (!atkItem) return;
         const firstHit = firstHandHitNow(game.messages?.contents ?? game.messages, atk.opts?.dualPairId);
         if (firstHit == null) {
           return ui.notifications.warn("Карточка первой руки этой пары не найдена в чате — Тирантикос не пересчитать, решите вручную.");
@@ -2436,42 +2434,36 @@ export function registerHooks() {
             ? "Тирантикос: первая рука попала — +2d10 уже на этой карточке, пересчёт не нужен."
             : "Тирантикос: первая рука не попала — +2d10 не положены, пересчёт не нужен.");
         }
-        await _executeAttackRoll(atkActor, atkItem, atk.charKey, atk.threshold, atk.rofMode, atk.aimTarget,
-          { ...(atk.opts || {}), forcedRoll: atk.rv, skipAmmo: true, updateMessageId: message.id });
+        await replayAttackCard(message);
         ui.notifications.info(plan.dice
-          ? `Тирантикос: первая рука попала — вторая получила +${plan.dice}d10 (урон карточки брошен заново).`
-          : "Тирантикос: первая рука не попала — +2d10 сняты (урон карточки брошен заново).");
+          ? `Тирантикос: первая рука попала — вторая получила +${plan.dice}d10 (урон первого попадания брошен заново).`
+          : "Тирантикос: первая рука не попала — +2d10 сняты (урон первого попадания брошен заново).");
       });
     });
 
-    // Горжет (стр. 228, wdbc-8b5): защищающийся (владелец цели — выбранный
-    // токен, или ГМ) может попытаться перенести случайное попадание в голову
-    // в Торс броском 1d10. Правит ЭТУ ЖЕ карточку (updateMessageId), как и
-    // сдвиг места попадания выше — тем же rv через opts.forcedRoll, только
-    // добавляет opts.gorgetRoll (сам бросок 1d10 уже сделан здесь).
+    // Горжет (стр. 228, wdbc-8b5): защищающийся (владелец цели карточки или ГМ)
+    // может попытаться перенести случайное попадание в голову в Торс броском 1d10.
+    // Правит ЭТУ ЖЕ карточку (combat/attack.mjs::rollGorget); карточка обычно чужая —
+    // игрок просит ГМа (socket-handlers.mjs, действие «gorgetRoll»).
     html.querySelectorAll(".wh-gorget-btn").forEach(btn => {
       btn.addEventListener("click", async (ev) => {
         ev.preventDefault();
         const el = ev.currentTarget;
-        const defActor = requireControlledActor("⚠️ Выберите токен защищающегося персонажа (носителя Горжета) на сцене!");
-        if (!defActor) return;
-        const atk = message.flags?.["warhammer-dbc"]?.attack;
-        if (!atk) return;
-        const atkActor = game.actors?.get(atk.actorId);
-        const atkItem  = attackWeapon(atkActor, atk);
-        if (!atkActor || !atkItem) return;
+        const target = await fromUuid(message.flags?.["warhammer-dbc"]?.attack?.targetUuid || "").catch(() => null);
+        const defActor = target?.actor ?? target;
+        if (!defActor) return ui.notifications.warn("⚠️ Цель этой атаки не найдена.");
+        if (!defActor.isOwner) return ui.notifications.warn("Бросить может только защищающийся (или ГМ).");
+        if (message.isOwner) { el.disabled = true; return rollGorget(message); }
+        if (!game.users?.activeGM) return ui.notifications.warn("Карточка не ваша, а Мастера нет в игре — поправить её некому.");
         el.disabled = true;
-        const roll = await new Roll("1d10").evaluate();
-        await _executeAttackRoll(atkActor, atkItem, atk.charKey, atk.threshold, atk.rofMode, atk.aimTarget,
-          { ...(atk.opts || {}), forcedRoll: atk.rv, skipAmmo: true, gorgetRoll: roll.total, updateMessageId: message.id });
+        sendToGM("gorgetRoll", { messageId: message.id });
       });
     });
 
     // Скрытые Сочленения (core.json, «Броня», wdbc-x1nz.4): атакующий может
     // бросить Common Lore (War)+0, «определяя сочленения по памяти», чтобы
-    // снять штраф +10 постфактум. Правит эту же карточку (updateMessageId),
-    // тем же приёмом, что Горжет/сдвиг места попадания выше — тем же rv через
-    // opts.forcedRoll, только меняет сам ПОРОГ (+10 на успех теста), а не
+    // снять штраф +10 постфактум. Правит эту же карточку тем же приёмом, что
+    // Горжет/сдвиг места попадания выше, только меняет сам ПОРОГ (+10 на успех теста), а не
     // место/локацию попадания.
     html.querySelectorAll(".wh-hidden-joints-btn").forEach(btn => {
       btn.addEventListener("click", async (ev) => {
@@ -2479,17 +2471,14 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const atk = message.flags?.["warhammer-dbc"]?.attack;
         if (!atk) return;
-        const atkActor = game.actors?.get(atk.actorId);
-        const atkItem  = atkActor?.items?.get(atk.itemId);
-        if (!atkActor || !atkItem) return;
+        const atkActor = attackCardActor(atk);
+        if (!atkActor) return;
         if (!atkActor.isOwner) {
           return ui.notifications.warn("Определить сочленения по памяти может только сам атакующий (или ГМ).");
         }
         el.disabled = true;
         const outcome = await resolveHiddenJointsClick(atkActor);
-        await _executeAttackRoll(atkActor, atkItem, atk.charKey, atk.threshold + (outcome.success ? 10 : 0),
-          atk.rofMode, atk.aimTarget,
-          { ...(atk.opts || {}), forcedRoll: atk.rv, skipAmmo: true, hiddenJointsOutcome: outcome, updateMessageId: message.id });
+        await replayAttackCard(message, { hiddenJointsOutcome: outcome }, outcome.success ? 10 : 0);
       });
     });
 
@@ -2734,13 +2723,12 @@ export function registerHooks() {
         ev.preventDefault();
         const ctx = message.flags?.["warhammer-dbc"]?.pacifismGate;
         if (!ctx) return;
-        const actor = game.actors?.get(ctx.actorId);
+        const actor = ctx.actorUuid ? await fromUuid(ctx.actorUuid).catch(() => null) : game.actors?.get(ctx.actorId);
         if (!actor?.isOwner) {
           return ui.notifications.warn("Решить может только владелец персонажа (или ГМ).");
         }
-        const row = ev.currentTarget.closest(".roll-defense-btns");
-        row?.querySelectorAll("button").forEach(b => { b.disabled = true; });
-        if (ev.currentTarget.classList.contains("wh-pacifism-test-btn")) {
+        btn.closest(".roll-defense-btns")?.querySelectorAll("button").forEach(b => { b.disabled = true; });
+        if (btn.classList.contains("wh-pacifism-test-btn")) {
           await rollPacifismTest(actor);
         } else {
           ui.notifications.info(`${actor.name} отказывается входить в Ярость.`);
@@ -3549,7 +3537,7 @@ export function registerHooks() {
       btn.addEventListener("click", async (ev) => {
         ev.preventDefault();
         const ds = ev.currentTarget.dataset;
-        const horde = game.actors.get(ds.hordeId);
+        const horde = ds.hordeUuid ? await fromUuid(ds.hordeUuid).catch(() => null) : game.actors.get(ds.hordeId);
         if (!horde) return ui.notifications.warn("⚠️ Орда не найдена.");
         await rollHordePsychTest(horde, ds.kind || "massDamage",
           { mod: parseInt(ds.mod || "0") });
@@ -4299,14 +4287,18 @@ export function registerHooks() {
     // против значения Крит.Эффекта, что накормил носителя (кнопка появляется
     // в самой карточке крита, combat/damage.mjs). При успехе (бросок НИЖЕ
     // крит-значения) — та же карточка получает три кнопки выбора преимущества.
-    html.querySelectorAll(".wh-eater-of-pain-btn").forEach(btn => {
+    html.querySelectorAll(".wh-eater-of-pain-btn").forEach((btn, i) => {
+      // Раз на карточку у каждого носителя (combat/card-once.mjs).
+      const onceKey = `eaterOfPain${i}`;
+      if (cardOnceUsed(message, onceKey)) btn.disabled = true;
       btn.addEventListener("click", async (ev) => {
         ev.preventDefault();
         const el = ev.currentTarget;
         const eater = await fromUuid(el.dataset.eaterUuid).catch(() => null);
         if (!eater?.isOwner) return ui.notifications.warn("Бросок доступен владельцу Пожирателя Боли (или ГМу).");
-        el.disabled = true;
         const critValue = Number(el.dataset.critValue) || 0;
+        if (!await runCardOnce(message, onceKey, async () => true, "Пожиратель Боли с этой карточки уже бросал.")) return;
+        el.disabled = true;
         const roll = await new Roll("1d10+1").evaluate();
         const success = roll.total < critValue;
         await postTestCard(eater, {
@@ -4324,12 +4316,14 @@ export function registerHooks() {
     // несёт готовую формулу ("1d5"/"3d10" и т.п.) — считать множитель здесь
     // незачем, eaterOfPainChoiceButtonsHtml уже его подставила.
     html.querySelectorAll(".wh-eater-of-pain-choice-btn").forEach(btn => {
+      if (cardOnceUsed(message, "eaterOfPainChosen")) btn.disabled = true;
       btn.addEventListener("click", async (ev) => {
         ev.preventDefault();
         const el = ev.currentTarget;
         const eater = await fromUuid(el.dataset.eaterUuid).catch(() => null);
         if (!eater?.isOwner) return ui.notifications.warn("Выбрать преимущество может владелец Пожирателя Боли (или ГМ).");
-        el.disabled = true;
+        if (!await runCardOnce(message, "eaterOfPainChosen", async () => true, "Преимущество с этой карточки уже выбрано.")) return;
+        html.querySelectorAll(".wh-eater-of-pain-choice-btn").forEach(b => { b.disabled = true; });
         const choice = el.dataset.choice;
         const roll = await new Roll(el.dataset.dice || "1d5").evaluate();
         let shown = roll.total, note = "";
@@ -4469,6 +4463,7 @@ export function registerHooks() {
       });
     });
     html.querySelectorAll(".wh-shock-recovery-btn").forEach(btn => {
+      if (cardOnceUsed(message, "shockRecoveryRolled")) btn.disabled = true;
       btn.addEventListener("click", async (ev) => {
         ev.preventDefault();
         // Сама кнопка запоминается ДО await: ev.currentTarget после него null
@@ -4478,20 +4473,24 @@ export function registerHooks() {
         const ds = { ...el.dataset };
         const actor = ds.actorUuid ? (await fromUuid(ds.actorUuid).catch(() => null)) : null;
         if (!actor) return ui.notifications.warn("⚠️ Шокированный персонаж не найден.");
-        el.disabled = true;
-        await rollShockRecovery(actor);
+        if (!actor.isOwner) return ui.notifications.warn("Бросить может владелец персонажа (или ГМ).");
+        const done = await runCardOnce(message, "shockRecoveryRolled", async () => !(await rollShockRecovery(actor)).blocked,
+          "Тест выхода из Шока с этой карточки уже брошен.");
+        if (done) el.disabled = true;
       });
     });
     // Сердечный приступ (таблица Шока, 171+): тест T+0 или смерть.
     html.querySelectorAll(".wh-shock-heart-btn").forEach(btn => {
+      if (cardOnceUsed(message, "heartAttackRolled")) btn.disabled = true;
       btn.addEventListener("click", async (ev) => {
         ev.preventDefault();
         const el = ev.currentTarget;
         const actor = el.dataset.actorUuid ? (await fromUuid(el.dataset.actorUuid).catch(() => null)) : null;
         if (!actor) return ui.notifications.warn("⚠️ Персонаж не найден.");
         if (!actor.isOwner) return ui.notifications.warn("Бросить может владелец персонажа (или ГМ).");
-        el.disabled = true;
-        await rollHeartAttack(actor);
+        const done = await runCardOnce(message, "heartAttackRolled", async () => { await rollHeartAttack(actor); return true; },
+          "Тест сердечного приступа с этой карточки уже брошен.");
+        if (done) el.disabled = true;
       });
     });
     // «Командир дрогнул» (глава «Командование», wdbc-x1nz.2): Charm/Deceive(F)+0
@@ -4799,6 +4798,14 @@ export function registerHooks() {
       });
     });
 
+    // Задержка (стр. 12) — «Вмешаться: кто первый?» против того, чей сейчас Ход.
+    html.querySelectorAll(".wh-delay-interrupt-btn").forEach(btn => {
+      btn.addEventListener("click", async (ev) => {
+        ev.preventDefault();
+        await resolveDelayInterruptClick(ev.currentTarget.dataset.actorUuid);
+      });
+    });
+
     // Караул (wdbc-1rno.27) — выбор режима очереди списывает бюджет,
     // назначает цель и катает Подавление+20 у обстрелянного.
     html.querySelectorAll(".wh-overwatch-fire-btn").forEach(btn => {
@@ -4953,19 +4960,12 @@ export function registerHooks() {
       btn.addEventListener("click", async (ev) => {
         ev.preventDefault();
         const ds = ev.currentTarget.dataset;
-        const actor = game.actors.get(ds.actorId);
+        const actor = ds.actorUuid ? await fromUuid(ds.actorUuid).catch(() => null) : game.actors.get(ds.actorId);
         if (!actor) return ui.notifications.warn("⚠️ Машина не найдена.");
+        if (!actor.isOwner) return ui.notifications.warn("Урон машине применяет её владелец (или ГМ).");
         const dmg = parseInt(ds.dmg || "0") || 0;
-        const cur = Number(actor.system.structure?.value) || 0;
-        const curCrit = Number(actor.system.structure?.critical) || 0;
-        const next = Math.max(0, cur - dmg);
-        const overflow = Math.max(0, dmg - cur);
-        await actor.update({
-          "system.structure.value": next,
-          "system.structure.critical": curCrit + overflow,
-          "system.chassis.spdDamage": (Number(actor.system.chassis?.spdDamage) || 0)
-        });
-        ui.notifications.info(`${actor.name}: Ходовая повреждена — Структура ${cur} → ${next} (−${dmg}).`);
+        const { currentValue, newValue } = await applyStructureLoss(actor, dmg);
+        ui.notifications.info(`${actor.name}: Ходовая повреждена — Структура ${currentValue} → ${newValue} (−${dmg}).`);
       });
     });
 
@@ -5477,6 +5477,7 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
         : conditionApplyFields(cond, null, actor, { ignoreImmunityFrom });
       if (!Object.keys(fields).length) {
         immune.push(CONDITIONS_DEF[cond]?.label || label);
+        resistedConds.push(cond);
         continue;
       }
       // Стальная Челюсть / Стена (Таланты Стойкости): Оглушение и «сбит с ног» носитель
@@ -5524,7 +5525,7 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
     // Enjoyment/Наслаждение (wdbc-sk8s): Усталость/Отравление/Кровотечение/
     // Оглушение от противника — 1 Боли раз за бой, без траты Реакции.
     const ENJOYMENT_CONDITIONS = new Set(["fatigued", "poisoned", "bleeding", "stunned"]);
-    // Отбитое Стальной Челюстью/Стеной Оглушение не «получено» — Боль за него не начисляется.
+    // Отбитое Стальной Челюстью/Стеной или Иммунитетом не «получено» — Боль за него не начисляется.
     if (conditionsToApply.some(cond => ENJOYMENT_CONDITIONS.has(cond) && !resistedConds.includes(cond))) {
       await maybeGrantEnjoymentPain(actor);
     }
@@ -5532,7 +5533,7 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
     // отдельный бросок 1d10 «природа галлюцинации» — тот же клик, что
     // наложил Состояние выше, сразу решает, какая именно из десяти граней
     // выпала (module/combat/hallucinogenic.mjs).
-    if (conditionsToApply.includes("hallucinogenic")) {
+    if (conditionsToApply.includes("hallucinogenic") && !resistedConds.includes("hallucinogenic")) {
       const { roll: hRoll, entry: hEntry } = await rollHallucinogenicEffect(actor);
       allRolls.push(hRoll);
       appliedNote += `<div class="roll-threshold">${rollIcon("warp","#c06fff")}Природа галлюцинации (1d10 <b>${hRoll.total}</b>): <b>${hEntry.title}</b></div><div class="roll-wprop-note">${hEntry.text}</div>`;
@@ -5918,11 +5919,15 @@ function _attachFateContextMenu(message, html) {
     const rerollBan = patronBlocksInfamyAbility(actor, "reroll");
     const boostBan  = patronBlocksInfamyAbility(actor, "boost");
 
+    // Один переброс на тест (core стр. 26, 438): исходная карточка помечена attackRerolled, переброшенная несёт
+    // rerolled (атака — в opts, прочие тесты — во флаге). +10, Успех и сдвиг места переброс не тратят.
+    const rerolled = cardOnceUsed(message, "attackRerolled") || !!message.flags?.["warhammer-dbc"]?.rerolled
+      || !!message.flags?.["warhammer-dbc"]?.attack?.opts?.rerolled;
     // Кнопка: Потратить судьбу — переброс
     const btnReroll = _makeFateMenuItem(
       `Переброс (${ft.word}: ${fateVal})`,
-      canSpend && !rerollBan,
-      rerollBan || (!canSpend ? (actor ? `Нет ${ft.plural}` : "Актор не найден") : "")
+      canSpend && !rerollBan && !rerolled,
+      rerollBan || (rerolled && "Этот тест уже переброшен или переигран") || (!canSpend ? (actor ? `Нет ${ft.plural}` : "Актор не найден") : "")
     );
     menu.appendChild(btnReroll);
 
@@ -5980,34 +5985,30 @@ function _attachFateContextMenu(message, html) {
       return { b, bBonus, ch, rerollBanCh, boostBanCh };
     });
     // Атака этой карточки: стрелковая ли (Огневая Точка — только стрелковые)
-    // и не переброс ли уже (переброс переброса книга не даёт; повтор атаки
-    // из этого меню всегда идёт со skipAmmo — это и есть метка «та же атака»).
-    // Исходная карточка уже переброшенной атаки (за Очко или бесплатно)
-    // помечена флагом attackRerolled (combat/card-once.mjs, wdbc-6rjtc.2).
+    // и не переброс ли уже (rerolled выше: переброс переброса книга не даёт).
     const atkCtx = message.flags?.["warhammer-dbc"]?.attack ?? null;
-    const atkCtxActor = atkCtx ? (game.actors?.get(atkCtx.actorId) ?? actor) : null;
+    const atkCtxActor = atkCtx ? (attackCardActor(atkCtx) ?? actor) : null;
     const atkCtxItem = atkCtx ? attackWeapon(atkCtxActor, atkCtx) : null;
     const atkIsMelee = atkCtxItem
       ? attackIsMelee(atkCtxItem.system, { forceMelee: atkCtx.opts?.forceMelee, profile: atkCtx.opts?.profile })
       : true;
-    const atkRerolled = !!atkCtx?.opts?.skipAmmo || cardOnceUsed(message, "attackRerolled");
 
     // Огневая Точка (Хавок): пока точка занята — переброс стрелковой атаки без траты Очка.
-    const btnFirePoint = (atkCtxItem && firePointFreeReroll(atkCtxActor, { isMelee: atkIsMelee, rerolled: atkRerolled }))
+    const btnFirePoint = (atkCtxItem && firePointFreeReroll(atkCtxActor, { isMelee: atkIsMelee, rerolled }))
       ? _makeFateMenuItem("Переброс — Огневая Точка (без траты Очка)", true) : null;
     if (btnFirePoint) menu.appendChild(btnFirePoint);
 
     // Мастер Клинка (rules/melee-talents.mjs, Sahara 3-8dc5): раз в Раунд бесплатный
     // переброс проваленной рукопашной атаки клинком — тем же путём, что Огневая Точка.
     const btnBlademaster = (atkCtxItem && blademasterRerollOffered(atkCtxActor, {
-      item: atkCtxItem, isMelee: atkIsMelee, rv: atkCtx.rv, threshold: atkCtx.threshold, rerolled: atkRerolled,
+      item: atkCtxItem, isMelee: atkIsMelee, rv: atkCtx.rv, threshold: atkCtx.threshold, rerolled,
       roundAvailable: isRoundCapabilityAvailable(atkCtxActor, BLADEMASTER_ROUND_FLAG)
     })) ? _makeFateMenuItem("Переброс — Мастер Клинка (раз в Раунд, без траты Очка)", true) : null;
     if (btnBlademaster) menu.appendChild(btnBlademaster);
 
     // Дикарь (rules/dual-wield-talents.mjs): раз в Ход переброс неудачной атаки парными когтями.
     const btnSavage = (atkCtxItem && savageRerollOffered(atkCtxActor, {
-      item: atkCtxItem, isMelee: atkIsMelee, rv: atkCtx.rv, threshold: atkCtx.threshold, rerolled: atkRerolled,
+      item: atkCtxItem, isMelee: atkIsMelee, rv: atkCtx.rv, threshold: atkCtx.threshold, rerolled,
       turnAvailable: isTurnCapAvailable(atkCtxActor, SAVAGE_REROLL_TURN_FLAG, "turn")
     })) ? _makeFateMenuItem("Переброс — Дикарь (раз в Ход, без траты Очка)", true) : null;
     if (btnSavage) menu.appendChild(btnSavage);
@@ -6024,7 +6025,7 @@ function _attachFateContextMenu(message, html) {
     // перебрасывается без Очка, но по меньшему WS/BS из хоста и демона (лист демона).
     const slaughterDemon = atkCtxItem ? twinDemonOf(atkCtxActor) : null;
     const slaughter = (atkCtxItem && sharedSlaughterOffered(atkCtxActor, {
-      charKey: atkCtx.charKey, rv: atkCtx.rv, threshold: atkCtx.threshold, rerolled: atkRerolled,
+      charKey: atkCtx.charKey, rv: atkCtx.rv, threshold: atkCtx.threshold, rerolled,
       turnAvailable: isTurnCapAvailable(atkCtxActor, SHARED_SLAUGHTER_TURN_FLAG, "turn"), demon: slaughterDemon
     })) ? sharedSlaughterThreshold(atkCtx.threshold, atkCtx.charKey, atkCtxActor, slaughterDemon) : null;
     const btnSlaughter = slaughter
@@ -6063,7 +6064,7 @@ function _attachFateContextMenu(message, html) {
     });
 
     // Логис Ясность и Пророчество (combat/logis-phase2.mjs): перебросы за Техночудо, не за Очко.
-    const logisBtns = logisRerollOptions(message, actor, { rerolled: atkRerolled }).map(o => {
+    const logisBtns = logisRerollOptions(message, actor, { rerolled: rerolled || !!atkCtx?.opts?.skipAmmo }).map(o => {
       const b = _makeFateMenuItem(o.label, true);
       menu.appendChild(b);
       return { b, o };
@@ -6091,7 +6092,7 @@ function _attachFateContextMenu(message, html) {
       menu.remove();
       document.removeEventListener("click", closeMenu);
 
-      if (!champion && !free && (!canSpend || rerollBan)) return;
+      if (!champion && !free && (!canSpend || rerollBan || rerolled)) return;
 
       // Тратим очко судьбы — временный запас (wdbc-e728) уходит первым.
       const spend = async () => {
@@ -6124,7 +6125,7 @@ function _attachFateContextMenu(message, html) {
       // место попадания, урон, кнопки защиты), а не «голый» переброс.
       const atk = message.flags?.["warhammer-dbc"]?.attack;
       if (atk) {
-        const atkActor = game.actors?.get(atk.actorId) ?? actor;
+        const atkActor = attackCardActor(atk) ?? actor;
         const atkItem  = attackWeapon(atkActor, atk);
         if (atkItem) {
           // За Гранью Человека: данные о первом результате едут в опциях атаки
@@ -6142,7 +6143,7 @@ function _attachFateContextMenu(message, html) {
           const wrathReroll = wrathApplies && !atk.opts?.reroll;
           delete atkOpts[BEYOND_HUMAN_FLAG];
           await _executeAttackRoll(atkActor, atkItem, atk.charKey, atk.threshold,
-            atk.rofMode, atk.aimTarget, { ...atkOpts, skipAmmo: true, ...(bhAtk ? { [BEYOND_HUMAN_FLAG]: bhAtk } : {}),
+            atk.rofMode, atk.aimTarget, { ...atkOpts, skipAmmo: true, ...(free?.forced ? {} : { rerolled: true }), ...(bhAtk ? { [BEYOND_HUMAN_FLAG]: bhAtk } : {}),
               twinFate: (twinOk && !wrathReroll) ? { rv: atk.rv } : undefined });
           // Исходная карточка переброшена — бесплатный переброс Огневой Точки
           // с неё больше не предлагается (переброс переброса).
@@ -6171,7 +6172,7 @@ function _attachFateContextMenu(message, html) {
       const oldContent = html.querySelector(".wh-roll-result")?.innerHTML ?? "";
 
       // Извлекаем порог из старого сообщения
-      const thresholdMatch = message.content.match(/Порог.*?<b>(\d+)<\/b>/);
+      const thresholdMatch = message.content.match(/Порог.*?<b>(-?\d+)<\/b>/);
       // Предвестник Ереси (Тёмный Апостол): переброс социального теста за своё Очко Бесчестия — с +10.
       const harbinger = (thresholdMatch && !champion && !free)
         ? harbingerRerollBonus(actor, { social: isSocialSkill(skillTest?.skill) || (!skillTest?.skill && skillTest?.char === "fel") }) : 0;
@@ -6260,11 +6261,12 @@ function _attachFateContextMenu(message, html) {
         // (Знания Веков, wdbc-1rno.23). Исход — уже переброшенный.
       }, { rolls: [newRoll], speaker: message.speaker,
         flags: { "warhammer-dbc": {
-          [LOGIS_CARD_SKIP]: true,
+          [LOGIS_CARD_SKIP]: true, ...(free?.forced ? {} : { rerolled: true }),
           ...(skillTest ? { skillTest: { ...skillTest, success: hit ?? !!skillTest.success, deg: deg ?? skillTest.deg } } : {}),
           ...(bhTest ? { [BEYOND_HUMAN_FLAG]: bhTest } : {}),
           ...(carriedFailUndo ? { failUndo: carriedFailUndo } : {})
         } } });
+      await markCardOnce(message, "attackRerolled");
 
       ui.notifications.info(free ? `🧮 ${actor.name}: ${free.label}.`
         : `✨ ${actor.name} тратит ${ft.one} на переброс${payerNote}! Осталось: ${reroll1.poolValue}`
@@ -6285,7 +6287,7 @@ function _attachFateContextMenu(message, html) {
       document.removeEventListener("click", closeMenu);
       const done = await runCardOnce(message, "attackRerolled", async () => {
         await _executeAttackRoll(atkCtxActor, atkCtxItem, atkCtx.charKey, atkCtx.threshold,
-          atkCtx.rofMode, atkCtx.aimTarget, { ...(atkCtx.opts || {}), skipAmmo: true });
+          atkCtx.rofMode, atkCtx.aimTarget, { ...(atkCtx.opts || {}), skipAmmo: true, rerolled: true });
         return true;
       }, "Эта атака уже переброшена.");
       if (done) ui.notifications.info(`🎯 ${atkCtxActor.name}: Огневая Точка — переброс атаки без траты Очка.`);
@@ -6304,7 +6306,7 @@ function _attachFateContextMenu(message, html) {
       const done = await runCardOnce(message, "attackRerolled", async () => {
         await markRoundCapabilityUsed(atkCtxActor, BLADEMASTER_ROUND_FLAG);
         await _executeAttackRoll(atkCtxActor, atkCtxItem, atkCtx.charKey, atkCtx.threshold,
-          atkCtx.rofMode, atkCtx.aimTarget, { ...(atkCtx.opts || {}), skipAmmo: true });
+          atkCtx.rofMode, atkCtx.aimTarget, { ...(atkCtx.opts || {}), skipAmmo: true, rerolled: true });
         return true;
       }, "Эта атака уже переброшена.");
       if (done) ui.notifications.info(`🗡️ ${atkCtxActor.name}: Мастер Клинка — переброс проваленной атаки без траты Очка.`);
@@ -6322,7 +6324,7 @@ function _attachFateContextMenu(message, html) {
       const done = await runCardOnce(message, "attackRerolled", async () => {
         await markTurnCapUsed(atkCtxActor, SAVAGE_REROLL_TURN_FLAG, "turn");
         await _executeAttackRoll(atkCtxActor, atkCtxItem, atkCtx.charKey, atkCtx.threshold,
-          atkCtx.rofMode, atkCtx.aimTarget, { ...(atkCtx.opts || {}), skipAmmo: true });
+          atkCtx.rofMode, atkCtx.aimTarget, { ...(atkCtx.opts || {}), skipAmmo: true, rerolled: true });
         return true;
       }, "Эта атака уже переброшена.");
       if (done) ui.notifications.info(`🐾 ${atkCtxActor.name}: Дикарь — переброс неудачной атаки когтями.`);
@@ -6355,7 +6357,7 @@ function _attachFateContextMenu(message, html) {
       const done = await runCardOnce(message, "attackRerolled", async () => {
         await markTurnCapUsed(atkCtxActor, SHARED_SLAUGHTER_TURN_FLAG, "turn");
         await _executeAttackRoll(atkCtxActor, atkCtxItem, atkCtx.charKey, slaughter.threshold,
-          atkCtx.rofMode, atkCtx.aimTarget, { ...(atkCtx.opts || {}), skipAmmo: true });
+          atkCtx.rofMode, atkCtx.aimTarget, { ...(atkCtx.opts || {}), skipAmmo: true, rerolled: true });
         return true;
       }, "Эта атака уже переброшена.");
       if (done) ui.notifications.info(`⛧ ${atkCtxActor.name}: Общая Бойня — переброс промаха по меньшему ${atkCtx.charKey.toUpperCase()} (${slaughter.lower}).`);
@@ -6415,7 +6417,7 @@ function _attachFateContextMenu(message, html) {
       // поэтому куб не трогаем (см. rules/fate-bonus.mjs).
       const atkB = message.flags?.["warhammer-dbc"]?.attack;
       if (atkB) {
-        const atkActor = game.actors?.get(atkB.actorId) ?? actor;
+        const atkActor = attackCardActor(atkB) ?? actor;
         const atkItem  = attackWeapon(atkActor, atkB);
         if (atkItem) {
           const bonus1 = await spendBonusPoint();
@@ -6426,6 +6428,8 @@ function _attachFateContextMenu(message, html) {
             (Number(atkB.threshold) || 0) + boost,
             atkB.rofMode, atkB.aimTarget,
             { ...(atkB.opts || {}), forcedRoll: rv, skipAmmo: true });
+          // Атака живёт на новой карточке: иначе её перебросили бы и с этой, и с новой.
+          await markCardOnce(message, "attackRerolled");
           ui.notifications.info(
             `➕ ${actor.name} тратит ${ftb.one}${payerNote}: +${boost} к атаке${boost > FATE_BONUS ? " (Сфокусированный Гнев)" : ""}! Осталось: ${bonus1.poolValue}`);
           return;
@@ -6433,7 +6437,7 @@ function _attachFateContextMenu(message, html) {
       }
 
       // Извлекаем порог из сообщения
-      const thresholdMatch = message.content.match(/Порог.*?<b>(\d+)<\/b>/);
+      const thresholdMatch = message.content.match(/Порог.*?<b>(-?\d+)<\/b>/);
       const outcome = thresholdMatch
         ? fateBonusOutcome({ rv, threshold: parseInt(thresholdMatch[1]) })
         : null;
@@ -6478,7 +6482,8 @@ function _attachFateContextMenu(message, html) {
           koaBtn
         ],
         outcome: outcomeSpan
-      }, { rolls: [roll], sound: false, speaker: message.speaker });
+      }, { rolls: [roll], sound: false, speaker: message.speaker,
+        flags: rerolled ? { "warhammer-dbc": { rerolled: true } } : {} });
 
       ui.notifications.info(
         `✨ ${actor.name} тратит ${ftb.one}${payerNote} на +10! Осталось: ${bonus1.poolValue}`
@@ -6518,38 +6523,39 @@ function _attachFateContextMenu(message, html) {
   // владелец документа, и дублировать запись с каждого клиента незачем.
   Hooks.on("updateCombat", async (combat, changed) => {
     if (!game.users.activeGM?.isSelf || changed?.round === undefined) return;
+    const step = stepRunner({ tag: "новый Раунд: ", limitMs: 60_000 });
     for (const combatant of combat.combatants ?? []) {
       const actor = combatant.actor;
       if (actor?.type !== "horde") continue;
       if (actor.getFlag("warhammer-dbc", ROUND_DAMAGE_FLAG))
-        await actor.unsetFlag("warhammer-dbc", ROUND_DAMAGE_FLAG);
+        await step("unsetFlag", () => actor.unsetFlag("warhammer-dbc", ROUND_DAMAGE_FLAG));
     }
-    await resolvePendingSusAnHeals(combat);
+    await step("resolvePendingSusAnHeals", () => resolvePendingSusAnHeals(combat));
     // Пожиратель Времени (wdbc-xzfp): доп. Ход — только «первый Ход в бою»,
     // отыгранный снимается сменой Раунда.
-    await processDevourerOfTimeRoundChange(combat);
+    await step("processDevourerOfTimeRoundChange", () => processDevourerOfTimeRoundChange(combat));
     // Spirit Talk/Духовный Разговор (wdbc-q30d): захваченный конструкт
     // держит инициативу сразу за кастером каждый Раунд, пока не истекут
     // F.b — та же смена Раунда, ГМ пишет.
-    await processSpiritTalkRoundStart(combat);
+    await step("processSpiritTalkRoundStart", () => processSpiritTalkRoundStart(combat));
     // Императив (wdbc-yu32): снимает истёкшие носители у комбатантов этого
     // боя (module/rules/imperative.mjs) — тот же такт смены Раунда.
-    await resolveExpiredImperatives(combat);
+    await step("resolveExpiredImperatives", () => resolveExpiredImperatives(combat));
     // Аблативный AP-щит (wdbc-bxw6, Роба Чемпиона): угасает на 1d5+1 в
     // начале каждого нового Раунда — тот же триггер, что счётчики Орд выше.
-    await decayAblativeApShieldOnNewRound(combat);
+    await step("decayAblativeApShieldOnNewRound", () => decayAblativeApShieldOnNewRound(combat));
     // The Middle of the Hunt/Середина Охоты (wdbc-1rno): +10 Инициативы
     // владельцу Таланта на раундах 3-4 — та же смена Раунда, ГМ пишет.
-    await processMiddleOfTheHuntRoundStart(combat);
+    await step("processMiddleOfTheHuntRoundStart", () => processMiddleOfTheHuntRoundStart(combat));
     // Determination To Fight/Решительность Сражаться (wdbc-1rno): снимок
     // Стойки каждого комбатанта на смену Раунда — читает determination-to-
     // fight.mjs::determinationToFightWsReduction/ParryBonus до следующей
     // смены Раунда.
-    await snapshotStanceForRoundStart(combat);
+    await step("snapshotStanceForRoundStart", () => snapshotStanceForRoundStart(combat));
     // Перегруппировка, Оружие Наследия (wdbc-1rno.35, стр. 427): переброс
     // Инициативы, отложенный кнопкой карточки атаки до этой самой смены
     // Раунда (combat/legacy-weapon-regroup.mjs).
-    await processLegacyRegroupRoundStart(combat);
+    await step("processLegacyRegroupRoundStart", () => processLegacyRegroupRoundStart(combat));
   });
 
   // Бой кончился раньше, чем подошёл отложенный Раунд Сус-ан Мембраны —
@@ -6559,26 +6565,28 @@ function _attachFateContextMenu(message, html) {
   Hooks.on("updateActiveEffect", (effect, changes) => { onConditionEffectExpired(effect, changes); onTimedEffectExpired(effect, changes); });
 
   Hooks.on("deleteCombat", async combat => {
-    if (!game.user.isGM) return;
-    await resolvePendingSusAnHeals(combat, { force: true });
-    await clearBloodGodKills(combat);
-    await clearMomentum(combat);
-    await clearBloodOfHeroes(combat);
-    // Пачка «дуэлянты»: бонусные Очки боя, Провидец Войны (combat/duelists-hooks.mjs).
-    await duelistsCombatEnd(combat);
     _lastTurnCombatant.delete(combat.id);
+    // Один активный ГМ: при двух отложенное лечение и его карточка шли бы дважды.
+    if (!game.users.activeGM?.isSelf) return;
+    const step = stepRunner({ tag: "конец боя: ", limitMs: 60_000 });
+    await step("resolvePendingSusAnHeals", () => resolvePendingSusAnHeals(combat, { force: true }));
+    await step("clearBloodGodKills", () => clearBloodGodKills(combat));
+    await step("clearMomentum", () => clearMomentum(combat));
+    await step("clearBloodOfHeroes", () => clearBloodOfHeroes(combat));
+    // Пачка «дуэлянты»: бонусные Очки боя, Провидец Войны (combat/duelists-hooks.mjs).
+    await step("duelistsCombatEnd", () => duelistsCombatEnd(combat));
     // «На поле боя X ходов стрелка» вне боя не имеет смысла — считать больше не от чего.
-    await clearAllLingerZones();
-    await clearAllBurningCovers(combat);
-    await clearAllGravitonZones();
-    await clearAllHaywireZones();
-    await clearAllVortexZones();
+    await step("clearAllLingerZones", () => clearAllLingerZones());
+    await step("clearAllBurningCovers", () => clearAllBurningCovers(combat));
+    await step("clearAllGravitonZones", () => clearAllGravitonZones());
+    await step("clearAllHaywireZones", () => clearAllHaywireZones());
+    await step("clearAllVortexZones", () => clearAllVortexZones());
     // Миньоны, перехваченные ГМом при провале Лояльности, — права обратно.
     const { releaseSeizedMinions } = await import("./combat/minion-gm-control.mjs");
-    await releaseSeizedMinions(combat);
+    await step("releaseSeizedMinions", () => releaseSeizedMinions(combat));
     // Гниль Внутри: оружие, испорченное «до конца сцены», возвращается (combat/putrescence.mjs).
     const { restorePutrescentWeapons } = await import("./combat/putrescence.mjs");
-    await restorePutrescentWeapons([...(combat.combatants ?? [])].map(c => c.actor).filter(Boolean));
+    await step("restorePutrescentWeapons", () => restorePutrescentWeapons([...(combat.combatants ?? [])].map(c => c.actor).filter(Boolean)));
   });
 
   // Бой кончился — снять транс «Дух героя» у всех, кто в него впадал, и
@@ -6586,128 +6594,129 @@ function _attachFateContextMenu(message, html) {
   Hooks.on("deleteCombat", async combat => {
     // Один активный ГМ: при двух ГМах онлайн Порча и тесты конца боя шли бы дважды.
     if (!game.users.activeGM?.isSelf) return;
+    const step = stepRunner({ tag: "конец боя: ", limitMs: 60_000 });
     // Контроль чужого токена (wdbc-ux8a): unit "battle"/"round" этого боя снимается
     // ЦЕЛИКОМ и ПЕРВЫМ (возврат QA 03.12): в конце цепочки ниже он ждал ~40 с.
-    await releaseControlOnCombatEnd(combat);
-    await resolveTrancesForCombat(combat);
+    await step("releaseControlOnCombatEnd", () => releaseControlOnCombatEnd(combat));
+    await step("resolveTrancesForCombat", () => resolveTrancesForCombat(combat));
     // Ярость, пережившая бой: от этого момента считаются «Ходы после боя» (+10 на выход из Ярости за каждый).
-    await stampRageCombatEnd(combat);
+    await step("stampRageCombatEnd", () => stampRageCombatEnd(combat));
     // Rad (X) (wdbc-x1nz.10): «10+ урона в T от радиации за один бой — после
     // боя тест T+0 или лучевая болезнь» (combat/radiation.mjs).
-    await resolveCombatRadiation(combat);
+    await step("resolveCombatRadiation", () => resolveCombatRadiation(combat));
     // Командное Присутствие — «до конца боя»; Команды и метки Морали тоже.
-    await clearCommandsOnCombatEnd(combat);
+    await step("clearCommandsOnCombatEnd", () => clearCommandsOnCombatEnd(combat));
     // Боевое Построение, раздача соратникам (стр. 62) — отметка до конца боя.
-    await clearCombatFormationOnCombatEnd(combat);
+    await step("clearCombatFormationOnCombatEnd", () => clearCombatFormationOnCombatEnd(combat));
     // Спиной к Спине: розданный Fanatic — тоже до конца боя.
     const { clearFanaticGrants } = await import("./combat/fanatic-redirect.mjs");
-    await clearFanaticGrants();
+    await step("clearFanaticGrants", () => clearFanaticGrants());
     // Затрещина (Пугилист): память «кто видел приём» живёт до конца боя (combat/whack.mjs).
     const { clearWhackMemory } = await import("./combat/whack.mjs");
-    await clearWhackMemory(combat);
+    await step("clearWhackMemory", () => clearWhackMemory(combat));
     // Жокей: метка «взобрался» не переживает бой (combat/jockey.mjs).
     const { clearJockeyOnCombatEnd } = await import("./combat/jockey.mjs");
-    await clearJockeyOnCombatEnd(combat);
+    await step("clearJockeyOnCombatEnd", () => clearJockeyOnCombatEnd(combat));
     // Божественная Защита: без сознания «до конца сцены или боя».
-    await wakeDivineProtected(combat.combatants?.map?.(c => c.actor) ?? []);
+    await step("wakeDivineProtected", () => wakeDivineProtected(combat.combatants?.map?.(c => c.actor) ?? []));
     // Метка Аватара Резни живёт «до конца боя» — снять со всех комбатантов.
-    await clearAvatarOfSlaughterMarks(combat);
+    await step("clearAvatarOfSlaughterMarks", () => clearAvatarOfSlaughterMarks(combat));
     // Адская Живучесть (Талант Стойкости): бонус «до конца Хода» не переживает бой.
-    await clearHellishResilience(combat);
-    await (await import("./combat/endurance.mjs")).clearEndurance(combat);
-    await (await import("./combat/zealous-masses.mjs")).clearZealousMasses(combat);
+    await step("clearHellishResilience", () => clearHellishResilience(combat));
+    await step("clearEndurance", async () => (await import("./combat/endurance.mjs")).clearEndurance(combat));
+    await step("clearZealousMasses", async () => (await import("./combat/zealous-masses.mjs")).clearZealousMasses(combat));
     // Ревенант: временное Оружие Наследия — «до конца боя».
-    await (await import("./combat/revenant-pact.mjs")).clearRevenantOnCombatEnd(combat);
+    await step("clearRevenantOnCombatEnd", async () => (await import("./combat/revenant-pact.mjs")).clearRevenantOnCombatEnd(combat));
     // Темпормортис: замедление не переживает бой.
-    await (await import("./combat/tempormortis.mjs")).clearTempormortis(combat);
+    await step("clearTempormortis", async () => (await import("./combat/tempormortis.mjs")).clearTempormortis(combat));
     // Плацебо этого боя кончилось вместе с ним.
-    for (const c of combat?.combatants ?? []) if (c?.actor?.isOwner) await (await import("./combat/medic-chemistry.mjs")).placeboSweep(c.actor, { combat: null });
+    for (const c of combat?.combatants ?? []) if (c?.actor?.isOwner) await step("placeboSweep", async () => (await import("./combat/medic-chemistry.mjs")).placeboSweep(c.actor, { combat: null }));
     // Боль Это Наслаждение: бонус «до конца Хода» не переживает бой.
-    await clearPainIsPleasure(combat);
+    await step("clearPainIsPleasure", () => clearPainIsPleasure(combat));
     // Берсерк Кхорна: метки боя (Подношение Черепов, Кровавое Подношение, Закалённое в Крови).
-    await clearKhorneCombat(combat);
+    await step("clearKhorneCombat", () => clearKhorneCombat(combat));
     // Тёмный Апостол: Литания Хаоса действует «до конца боя» — снять метки и выданные подчинённым Таланты/Трейт.
-    await clearLitanyOnCombatEnd();
-    await clearWhipOnCombatEnd();
+    await step("clearLitanyOnCombatEnd", () => clearLitanyOnCombatEnd());
+    await step("clearWhipOnCombatEnd", () => clearWhipOnCombatEnd());
     // Чумной Десантник: отложенные заражения «в конце боя» (Жёлчный Плевок, Благословенный Гноем), снятие меток боя.
-    await resolvePlagueMarineCombatEnd(combat);
+    await step("resolvePlagueMarineCombatEnd", () => resolvePlagueMarineCombatEnd(combat));
     // Охотник на Танки: опознанные модели техники — «до конца боя».
-    await clearTankHunterMemory(combat);
+    await step("clearTankHunterMemory", () => clearTankHunterMemory(combat));
     // Последний Рывок: отложенное, не дожившее до конца Хода, не пропадает молча.
-    await finalPushCombatEnd(combat);
+    await step("finalPushCombatEnd", () => finalPushCombatEnd(combat));
     // Бонусы Песни Стремительности (wdbc-sk8s) — та же логика «до конца боя».
-    await clearSongOfSwiftnessBuffs(combat);
+    await step("clearSongOfSwiftnessBuffs", () => clearSongOfSwiftnessBuffs(combat));
     // Пул неизрасходованных Успехов Избегания (wdbc-8zi) — валиден только
     // «в течение Хода этого же боя», но флаг на защищающемся до этого не
     // чистился и рос вечно — та же логика «до конца боя».
-    await clearEvasionPools(combat);
+    await step("clearEvasionPools", () => clearEvasionPools(combat));
     // Reformation Song/Песня Изменений (wdbc-vwfk): моды AP брони, временный
     // Reinforced, временное качество Снаряжения — та же логика «до конца боя».
-    await clearReformationSongBuffs(combat);
+    await step("clearReformationSongBuffs", () => clearReformationSongBuffs(combat));
     // Благословение Стали (Sahara 3-cc96 п.3): +1 Качество «до конца следующего боя».
-    await clearBlessingOfSteel(combat);
+    await step("clearBlessingOfSteel", () => clearBlessingOfSteel(combat));
     // Грозный Вопль (Sahara dread-wail-2): эффект «рейтинг Страха 2 до конца боя» на целях.
-    await clearDreadWailFear(combat);
+    await step("clearDreadWailFear", () => clearDreadWailFear(combat));
     // Сроки Критических Эффектов в Раундах (core-14): с концом боя снимаются.
     {
       const { critPenaltyCombatEnd } = await import("./combat/crit-penalties.mjs");
-      for (const c of combat.combatants ?? []) if (c.actor) await critPenaltyCombatEnd(c.actor);
+      for (const c of combat.combatants ?? []) if (c.actor) await step("critPenaltyCombatEnd", () => critPenaltyCombatEnd(c.actor));
     }
     // Благородство Обязывает (core-13 п.4): Архетип Герольда возвращается с концом боя.
     {
       const { clearNoblesseOblige } = await import("./apps/mechanics.mjs");
-      for (const c of combat.combatants ?? []) if (c.actor) await clearNoblesseOblige(c.actor, combat.id);
+      for (const c of combat.combatants ?? []) if (c.actor) await step("clearNoblesseOblige", () => clearNoblesseOblige(c.actor, combat.id));
     }
     // Метки «до следующего Хода/броска» без привязки к бою: Танец Пламени, «до конца Хода», Секуторий, Таран.
-    await (await import("./combat/combat-end-marks.mjs")).clearCombatEndMarks(combat);
+    await step("clearCombatEndMarks", async () => (await import("./combat/combat-end-marks.mjs")).clearCombatEndMarks(combat));
     // Терновое Сердце: «+6 к А … теряется по завершении боя».
     await (await import("./combat/body-gear.mjs")).clearThornHeart(combat).catch(e => console.error("warhammer-dbc | Терновое Сердце:", e));
     // Таланты, включённые за Очко Бесчестия «до конца боя или сцены» (apps/item-activation.mjs).
     const { clearActivationsOnCombatEnd } = await import("./apps/item-activation.mjs");
-    await clearActivationsOnCombatEnd(combat);
+    await step("clearActivationsOnCombatEnd", () => clearActivationsOnCombatEnd(combat));
     // Кровавое Пламя (wdbc-1rno): в отличие от Reformation Song выше, книга
     // прямо ломает оружие по концу боя/сцены — clearBloodFlameBuffs это и
     // делает (не только снимает временные свойства).
-    await clearBloodFlameBuffs(combat);
+    await step("clearBloodFlameBuffs", () => clearBloodFlameBuffs(combat));
     // Осквернённый Клинок/Wrapped in Chaos (wdbc-1rno): Tainted снимается,
     // оружие не ломается (в отличие от Кровавого Пламени выше) — та же
     // логика «до конца боя», округление книжных 12 Раундов (нет счётчика).
-    await clearTaintedBladeBuffs(combat);
-    await (await import("./combat/psy-fields.mjs")).endTimedZones({ combat });
+    await step("clearTaintedBladeBuffs", () => clearTaintedBladeBuffs(combat));
+    await step("endTimedZones", async () => (await import("./combat/psy-fields.mjs")).endTimedZones({ combat }));
     // Метка Проклятой Метки (wdbc-xxb7) — та же логика «до конца боя».
-    await clearHexMarkedPreyMarks(combat);
+    await step("clearHexMarkedPreyMarks", () => clearHexMarkedPreyMarks(combat));
     // Боевые формы субрас Зверолюда (apps/battle-forms.mjs) — «до конца боя или сцены».
-    await endBattleFormsOnCombatEnd(combat);
+    await step("endBattleFormsOnCombatEnd", () => endBattleFormsOnCombatEnd(combat));
     // Аблативные Раны Саркофага Дредноута против варп-оружия — полностью
     // восполняются к концу боя (стр. 57, wdbc-drn).
-    await refillSarcophagusWarpWounds(combat);
+    await step("refillSarcophagusWarpWounds", () => refillSarcophagusWarpWounds(combat));
     // Взрыв Варпа Замены Крови (597-r6): −5 против психосил — «до конца боя».
-    await (await import("./combat/blood-replacement.mjs")).clearBloodWarpHex(combat);
+    await step("clearBloodWarpHex", async () => (await import("./combat/blood-replacement.mjs")).clearBloodWarpHex(combat));
     // Ртуть (wdbc-q0q8, Замена Крови) — метки «электропроводных» частей тела
     // живут строго «до конца боя», та же логика, что у остальных меток здесь.
-    await clearMercuryMarks(combat);
+    await step("clearMercuryMarks", () => clearMercuryMarks(combat));
     // Адаптация (wdbc-q0q8, Панцирь) — накопленные за бой бонусы AP по видам
     // урона живут строго «до конца боя», та же логика, что у Ртути выше.
-    await clearAdaptationBonuses(combat);
+    await step("clearAdaptationBonuses", () => clearAdaptationBonuses(combat));
     // Пожиратель Времени (wdbc-xzfp): жертвы, отметка Раунда и неиспользованный
     // долг ОД — строго «до конца боя».
-    await clearDevourerOfTimeAtCombatEnd(combat);
+    await step("clearDevourerOfTimeAtCombatEnd", () => clearDevourerOfTimeAtCombatEnd(combat));
     // Очко «Ока Зависти» — та же уборка по концу боя, что у меток Ртути и
     // бонусов Адаптации: временный запас не должен переживать бой.
-    await clearEyeOfEnvyOnCombatEnd(combat);
+    await step("clearEyeOfEnvyOnCombatEnd", () => clearEyeOfEnvyOnCombatEnd(combat));
     // Убийца, Оружие Наследия (wdbc-1rno.35, стр. 427): временный Felling
     // возвращается к исходному рейтингу по концу боя (combat/legacy-weapon-
     // killer.mjs — сканирует предметы всех комбатантов сама).
-    await clearLegacyKillerBuffs(combat);
+    await step("clearLegacyKillerBuffs", () => clearLegacyKillerBuffs(combat));
     // Щит по состоянию Хода — предмет, а не флаг: «забытый» после боя
     // щит-дефлектор видно в инвентаре и он выглядел бы настоящим.
     for (const combatant of combat.combatants ?? []) {
-      if (combatant.actor) await clearTurnStateShields(combatant.actor);
+      if (combatant.actor) await step("clearTurnStateShields", () => clearTurnStateShields(combatant.actor));
       // Вольтагейст Капелла (combat/voltagheist.mjs) — тоже до конца боя.
-      if (combatant.actor) await clearChapelShields(combatant.actor);
+      if (combatant.actor) await step("clearChapelShields", () => clearChapelShields(combatant.actor));
       // Каратель, Оружие Наследия (wdbc-1rno.35, стр. 428): накопленный
       // штраф на цели — та же логика «до конца боя», что у щита выше.
-      if (combatant.actor) await clearLegacyPunisherStacks(combatant.actor);
+      if (combatant.actor) await step("clearLegacyPunisherStacks", () => clearLegacyPunisherStacks(combatant.actor));
     }
   });
 
@@ -6982,7 +6991,7 @@ function _attachFateContextMenu(message, html) {
     // ещё до первого удара. Раунды снимаются только на смену Хода
     // (condition-ticks.mjs, конец Хода).
     await worldTimeStep("сроки Состояний", async () => {
-      for (const actor of game.actors ?? []) {
+      for (const actor of worldAndTokenActors()) {
         const swept = await sweepConditionDurations(actor, { timeOnly: true });
         // Молча исчезнувшее Состояние ГМ считает багом, а не сроком — говорим.
         if (swept.expired.length) await postConditionCard(actor, swept.expired.map(conditionExpiryLine));
@@ -6993,9 +7002,9 @@ function _attachFateContextMenu(message, html) {
     // Свой обход: несвязанные токены сцен тоже (worldAndTokenActors).
     await worldTimeStep("активации", async () => (await import("./apps/item-activation.mjs")).clearExpiredActivations(now));
     // Вирус Жизни Мейстера (595-r10): истёк или Культивация испортилась — обход пациентов сам.
-    await worldTimeStep("Вирус Жизни", async () => (await import("./combat/maester.mjs")).lifeVirusClock(game.actors ?? [], now));
+    await worldTimeStep("Вирус Жизни", async () => (await import("./combat/maester.mjs")).lifeVirusClock(worldAndTokenActors(), now));
     // Unnatural за Жажду Вампира (595-r7): срок вышел — рейтинг снят.
-    await worldTimeStep("Жажда Вампира", async () => (await import("./combat/vampire-thirst.mjs")).clearExpiredThirstUnnatural(game.actors ?? [], now));
+    await worldTimeStep("Жажда Вампира", async () => (await import("./combat/vampire-thirst.mjs")).clearExpiredThirstUnnatural(worldAndTokenActors(), now));
     await worldTimeStep("зоны психосил", async () => (await import("./combat/psy-fields.mjs")).endTimedZones({ worldTime: now }));
   }));
   // Длинный такт: обход каждого актора. dt тактов, которые шаг актора пропустил
@@ -7010,6 +7019,9 @@ function _attachFateContextMenu(message, html) {
     const tickDt = (Number(dt) || 0) + (carriedDt.get(actor.uuid) ?? 0);
     carriedDt.delete(actor.uuid);
     const ran = await actorTimeStep(`актор «${actor.name}» ${actor.uuid}`, async () => {
+      // Возможности — одним сбором на актора: каждый hasRuleFlag обходит все его
+      // предметы заново, и такт раз в пару секунд занимал весь клиент ГМа.
+      const flags = ruleFlags(actor);
       // Демонические Латы: сутки ношения — снова Владычество.
       await plateClock(actor, now);
       // Volunteer Actor/Доброволец Актёр (wdbc-ux8a): 16ч хирургического
@@ -7031,7 +7043,7 @@ function _attachFateContextMenu(message, html) {
       // Пожиратель Варпа/Общая Мутация (wdbc-1rno): раз в календарный месяц
       // тест Cor+10 или 1 Порчи, если насыщений было меньше 4 — та же
       // worldTime-плоскость, что и temp-grant выше, просто месячный масштаб.
-      await processWarpEaterMonthCheck(actor, now);
+      if (flags.has(WARP_EATER_FLAG)) await processWarpEaterMonthCheck(actor, now);
       // Дестабилизация формы демона (wdbc-1rno, Рыцарь Бога): нужен именно
       // dt хука (не пересчитанный самим worldTime) — пока Хозяин верхом,
       // срок сдвигается на РОВНО прошедшее время, а не сбрасывается заново.
@@ -7043,7 +7055,7 @@ function _attachFateContextMenu(message, html) {
       // Раунд, и вне боя Раундов не бывает вовсе. План считает чистый модуль,
       // здесь только запись; null оттуда значит «часа ещё не прошло», и
       // никакого update на этого актора не будет.
-      if (hasFleshmetalFlag(actor, FLESHMETAL_CAPABILITY)) {
+      if (flags.has(FLESHMETAL_CAPABILITY)) {
         const lastAt = actor.getFlag("warhammer-dbc", FLESHMETAL_FLAG) ?? null;
         const plan = planFleshmetalRegen(actor.system, lastAt, now);
         if (plan) {
@@ -7056,7 +7068,7 @@ function _attachFateContextMenu(message, html) {
       // ставится в момент Критического Эффекта (combat/damage.mjs), тикает
       // здесь — тот же такт, что у Укрепления Плотеметаллом выше, разница в
       // форме (одноразовый дедлайн, не трикл без потолка).
-      if (hasFleshmetalFlag(actor, CAST_OUT_OF_DEATH_CAPABILITY)) {
+      if (flags.has(CAST_OUT_OF_DEATH_CAPABILITY)) {
         const deadline = actor.getFlag("warhammer-dbc", CAST_OUT_OF_DEATH_FLAG) ?? null;
         const plan = planCastOutOfDeathRegen(actor.system, deadline, now);
         if (plan) {
@@ -7075,7 +7087,7 @@ function _attachFateContextMenu(message, html) {
       // чтобы откатить их ровно к тому, что было. Перманентные кражи (9 дней
       // подряд) сюда не попадают вовсе — та кнопка сама чистит список и
       // больше не ставит дедлайн, см. packs-src Devourer_of_Knowledge.
-      if (hasFleshmetalFlag(actor, DEVOURER_OF_KNOWLEDGE_CAPABILITY)) {
+      if (flags.has(DEVOURER_OF_KNOWLEDGE_CAPABILITY)) {
         const list = actor.getFlag("warhammer-dbc", DEVOURER_THEFTS_FLAG) ?? [];
         const expired = expiredTheftEntries(list, now);
         if (expired.length) {
@@ -7191,7 +7203,8 @@ function _attachFateContextMenu(message, html) {
     if (game.user.isGM) await processSigilliteRunesCombatStart(combat);
     // Пулы ресурсов архетипов (Очки Мести Ревенанта — «восстанавливаются в начале
     // каждого боя или сцены», rules/resource-pools.mjs): до максимума у бойцов.
-    if (game.users.activeGM?.isSelf) await refillResourcePoolsOnCombatStart(combat);
+    // isGM, а не activeGM: combatStart ядро зовёт только у того, кто нажал «Начать бой».
+    if (game.user.isGM) await refillResourcePoolsOnCombatStart(combat);
     // Заготовленная Руна (wdbc-p2it): «в начале боя персонаж может выбрать
     // одну руну» — диалог выбора, тем же тактом и тем же GM-гейтом, что и
     // соседи по этому хуку (Колдовское Лезвие/Руны Сигиллитов выше).
@@ -7218,101 +7231,105 @@ function _attachFateContextMenu(message, html) {
   Hooks.on("updateCombat", async (combat, changed) => {
     // Один активный ГМ: при двух ГМах онлайн начало Хода (вакуум, тест Ярости…) отрабатывало бы дважды.
     if (!game.users.activeGM?.isSelf) return;
+    const step = stepRunner({ tag: "смена Хода: ", limitMs: 60_000 });
     if (changed?.round === undefined && changed?.turn === undefined) return;
     // Замер (QA лист 7: карточка «Начало Хода» приходила через 1,5–3 мин): этапы
     // обработчика у ГМа в консоль, если весь путь до карточки дольше 3 с.
     const turnLap = makeTurnLap();
     const nextCombatant = combat.combatant;
     const prevId = _lastTurnCombatant.get(combat.id);
+    // Сразу, а не в конце: сбой или новый переход Хода посреди обработчика не должен отдать
+    // следующий «конец Хода» не тому бойцу.
+    if (nextCombatant) _lastTurnCombatant.set(combat.id, nextCombatant.id);
     // Горящие укрытия (Пироман, combat/burning-cover.mjs): закончивший Ход в горящей
     // зоне загорается, вышедшие по сроку зоны гаснут — в этой точке, где известен «кто ходил».
-    await processBurningCoverTurnChange(combat, changed,
-      (prevId && prevId !== nextCombatant?.id) ? (combat.combatants.get(prevId) ?? null) : null);
+    await step("processBurningCoverTurnChange", () => processBurningCoverTurnChange(combat, changed,
+      (prevId && prevId !== nextCombatant?.id) ? (combat.combatants.get(prevId) ?? null) : null));
     turnLap("горящие укрытия");
     if (prevId && prevId !== nextCombatant?.id) {
       const prevCombatant = combat.combatants.get(prevId);
       const prevActor = prevCombatant?.actor;
       if (prevActor) {
-        await applyTurnEndStanceEffects(prevActor);
+        await step("applyTurnEndStanceEffects", () => applyTurnEndStanceEffects(prevActor));
         // Aim Focus/Фокус на Прицеле (wdbc-1rno.5): «до конца его следующего
         // Хода» — тот же такт, что Стойка выше.
-        await applyAimFocusTurnEnd(prevActor);
+        await step("applyAimFocusTurnEnd", () => applyAimFocusTurnEnd(prevActor));
         // Взрывное Действие Сплайса (wdbc-tkeh1): расплата за бонусное полудействие.
-        await applyExplosiveActionTurnEnd(prevActor);
+        await step("applyExplosiveActionTurnEnd", () => applyExplosiveActionTurnEnd(prevActor));
         // Спринт (Талант Скорости): второй Ход подряд дальнего Бега — +1 Усталости.
-        await applySprintTurnEnd(prevActor);
+        await step("applySprintTurnEnd", () => applySprintTurnEnd(prevActor));
         // Конец Хода Подавленного (стр. 33) — предложить тест на преодоление.
-        if (prevActor.system.conditions?.pinned) await postSuppressionRecoveryPrompt(prevActor);
+        if (prevActor.system.conditions?.pinned) await step("postSuppressionRecoveryPrompt", () => postSuppressionRecoveryPrompt(prevActor));
         // «Укрепление Морали» (глава «Командование»): сбросить Шок можно и в
         // конце Хода, не только в начале.
         // Конец Хода ещё и закрывает «первый Ход Шока» (стр. 53) — поэтому
         // зовётся всегда, а кнопку даёт только при Укреплении Морали.
         if (prevActor.system.conditions?.shocked) {
-          await postShockRecoveryPrompt(prevActor, { at: "end", prompt: commandMoraleOn(prevActor) });
+          await step("postShockRecoveryPrompt", () => postShockRecoveryPrompt(prevActor, { at: "end", prompt: commandMoraleOn(prevActor) }));
         }
         // Финт (стр. 31, wdbc-x1nz.2.65): «до конца ЕГО Хода» — снимается
         // здесь, на конце Хода атаковавшего, не цели.
-        await clearFeintAtTurnEnd(prevActor);
+        await step("clearFeintAtTurnEnd", () => clearFeintAtTurnEnd(prevActor));
         // Сабля (wdbc-f6j9y): несовершённая вторая атака Верховой Атаки
         // сгорает с концом Хода всадника.
-        await clearSabreSecondAttackAtTurnEnd(prevActor);
+        await step("clearSabreSecondAttackAtTurnEnd", () => clearSabreSecondAttackAtTurnEnd(prevActor));
         // Кровотечение/Горение (wdbc-j3yf) — книга бьёт ими «в конце своего
         // Хода», не в начале следующего.
-        await processConditionTurnEnd(prevActor);
+        await step("processConditionTurnEnd", () => processConditionTurnEnd(prevActor));
         // Клеть бьёт связанных, пришпиленный Пронзанием пробует освободиться.
         await psyTailsTurnEnd(prevActor).catch(e => console.error("warhammer-dbc | психосилы, конец Хода:", e));
         // Варп-Нестабильность демона: тест W+0 в конце Хода, если получал урон и сам не наносил.
-        await warpInstabilityTurnEnd(prevActor);
+        await step("warpInstabilityTurnEnd", () => warpInstabilityTurnEnd(prevActor));
         // Сроки в Раундах, наложенные в ЭТОТ Ход, кончаются в его конце — у
         // кого бы они ни висели (книга, «Длительность Эффектов», wdbc-x1nz.2.84).
-        await sweepApplierTurnEnd(combat, prevId);
+        await step("sweepApplierTurnEnd", () => sweepApplierTurnEnd(combat, prevId));
         // Штрафы Критических Эффектов в Раундах — тот же отсчёт по Ходу наложившего (core-14).
-        await (await import("./combat/crit-penalties.mjs")).critPenaltyApplierSweep(combat, prevId);
+        await step("critPenaltyApplierSweep", async () => (await import("./combat/crit-penalties.mjs")).critPenaltyApplierSweep(combat, prevId));
         // Snapshot/Выстрел Навскидку (wdbc-1rno): +1 ОД в конце Хода, если
         // не подвигался больше Полудвижения — тот же такт, читает
         // movement-actions.mjs::moveDegreeThisTurn (сбрасывается позже, на
         // СЛЕДУЮЩЕМ Ходу этого же actor, resetActionEconomy).
         // Хворь Слабости (core-11) — ДО Выстрела навскидку: тот возвращает 1 ОД,
         // и потративший все ОД иначе ускользал бы от урона в Ловкость (ревью).
-        await (await import("./combat/disease-course.mjs")).diseaseTurnEnd(prevActor);
-        await processSnapshotTurnEnd(prevActor);
+        await step("diseaseTurnEnd", async () => (await import("./combat/disease-course.mjs")).diseaseTurnEnd(prevActor));
+        await step("processSnapshotTurnEnd", () => processSnapshotTurnEnd(prevActor));
         // Just the Light/Лишь Свет (wdbc-1rno): щит-дефлектор до начала
         // следующего Хода, если весь этот Ход ушёл на движение.
-        await processJustTheLightTurnEnd(prevActor);
+        await step("processJustTheLightTurnEnd", () => processJustTheLightTurnEnd(prevActor));
         // Щит Праздности/Дар Нургла и Кровопомазанник/Дар Кхорна (wdbc-1rno):
         // не перегружающийся щит-дефлектор до начала следующего своего Хода —
         // тот же такт, что и Лишь Свет выше. Кровопомазаннику нужен токен
         // (геометрия рукопашного контакта, combat/free-attack.mjs), Щиту
         // Праздности — нет, поэтому передаётся всегда, вторым необязательным.
-        await processTurnStateShieldsTurnEnd(prevActor, prevCombatant.token);
+        await step("processTurnStateShieldsTurnEnd", () => processTurnStateShieldsTurnEnd(prevActor, prevCombatant.token));
         // Адская Живучесть (Талант Стойкости): бонус «до конца своего следующего
         // Хода» — счётчик концов Хода носителя убывает, на нуле эффект снимается.
-        await hellishResilienceTurnEnd(prevActor);
+        await step("hellishResilienceTurnEnd", () => hellishResilienceTurnEnd(prevActor));
         // Превозмогание (Дредноут): счётчик ударов и Здравомыслие на конец Хода.
-        await (await import("./combat/endurance.mjs")).enduranceTurnEnd(prevActor);
+        await step("enduranceTurnEnd", async () => (await import("./combat/endurance.mjs")).enduranceTurnEnd(prevActor));
         // Когитор: неистраченное полудействие Ускорения мысли (Стадия 5).
-        if (prevActor.flags?.["warhammer-dbc"]?.cogitorAccel) await (await import("./combat/cogitor.mjs")).cogitorTurnEnd(prevActor, combat);
+        if (prevActor.flags?.["warhammer-dbc"]?.cogitorAccel) await step("cogitorTurnEnd", async () => (await import("./combat/cogitor.mjs")).cogitorTurnEnd(prevActor, combat));
         // Фанатичные Толпы (Иерофант): отложенный урон в Магнитуду — в конце Хода Орды.
-        await (await import("./combat/zealous-masses.mjs")).applyDeferredMagnitude(prevActor);
+        await step("applyDeferredMagnitude", async () => (await import("./combat/zealous-masses.mjs")).applyDeferredMagnitude(prevActor));
         // Темпормортис (core стр. 256): замедление атакующего — «до конца следующего Хода» держащего.
-        await (await import("./combat/tempormortis.mjs")).tempormortisTurnEnd(prevActor);
+        await step("tempormortisTurnEnd", async () => (await import("./combat/tempormortis.mjs")).tempormortisTurnEnd(prevActor));
         // Боль Это Наслаждение (Талант Шумового Десантника): бонус «до конца своего следующего Хода».
-        await painIsPleasureTurnEnd(prevActor);
+        await step("painIsPleasureTurnEnd", () => painIsPleasureTurnEnd(prevActor));
         // Критический Накопитель (мод И-11): отложенный Перегрев не разрядился за 2 Раунда — взрыв в конце Хода.
-        await (await import("./combat/plasma-heatsink.mjs")).heatsinkTurnEnd(prevActor, combat);
+        await step("heatsinkTurnEnd", async () => (await import("./combat/plasma-heatsink.mjs")).heatsinkTurnEnd(prevActor, combat));
         // Кровавое Подношение (Берсерк Кхорна): счётчик Ходов без попаданий убывает.
-        await khorneTurnEnd(prevActor);
+        await step("khorneTurnEnd", () => khorneTurnEnd(prevActor));
         // Неумирающий (core-12-m п.9): Раны подняты до −7 — приходит в себя, срок вышел — смерть.
-        await (await import("./combat/undying.mjs")).checkUndying(prevActor, { tick: true });
+        await step("checkUndying", async () => (await import("./combat/undying.mjs")).checkUndying(prevActor, { tick: true }));
         // Временные штрафы крита (core-14): счётчик Ходов −1.
-        await (await import("./combat/crit-penalties.mjs")).critPenaltyTurnEnd(prevActor);
+        await step("critPenaltyTurnEnd", async () => (await import("./combat/crit-penalties.mjs")).critPenaltyTurnEnd(prevActor));
         // Кровавый Щит (Кузнец Крови, core-13 п.5): Ход без убийства — тест W.
-        await (await import("./apps/blood-shield.mjs")).bloodShieldTurnEnd(prevActor, combat);
+        await step("bloodShieldTurnEnd", async () => (await import("./apps/blood-shield.mjs")).bloodShieldTurnEnd(prevActor, combat));
         // Последний Рывок (Талант Стойкости): отложенные Критические Эффекты — напоминанием
         // в конце Хода носителя.
-        await finalPushTurnEnd(prevActor);
+        await step("finalPushTurnEnd", () => finalPushTurnEnd(prevActor));
         // Пачка «дуэлянты»: Кровавое Представление (combat/duelists-hooks.mjs).
-        await duelistsTurnEnd(prevActor, combat);
+        await step("duelistsTurnEnd", () => duelistsTurnEnd(prevActor, combat));
       }
     }
     turnLap("конец Хода прежнего");
@@ -7321,152 +7338,151 @@ function _attachFateContextMenu(message, html) {
       // гасит conditions.surprised как часть своей работы, после вызова
       // проверять уже нечего (см. combat/rapid-reaction.mjs).
       const wasSurprised = !!nextCombatant.actor.system?.conditions?.surprised;
-      await resetActionEconomy(nextCombatant.actor);
+      await step("resetActionEconomy", () => resetActionEconomy(nextCombatant.actor));
       // Крит «только одно Полудействие» и запрет Бега/Натиска на этот Ход (core-14 п.4, п.6).
-      await (await import("./combat/crit-penalties.mjs")).critTurnStart(nextCombatant.actor);
+      await step("critTurnStart", async () => (await import("./combat/crit-penalties.mjs")).critTurnStart(nextCombatant.actor));
       // Болезни в начале Хода (Ходячая Оспа — урон; Вирус Облитератора — оружие прирастает).
-      await (await import("./combat/disease-course.mjs")).diseaseTurnStart(nextCombatant.actor);
+      await step("diseaseTurnStart", async () => (await import("./combat/disease-course.mjs")).diseaseTurnStart(nextCombatant.actor));
       // Взор Богов (Талант Стойкости): окно «от начала своего Хода до начала
       // следующего» начинается заново — счёт потерянных Ран обнуляется.
-      await resetEyeOfTheGodsWindow(nextCombatant.actor);
+      await step("resetEyeOfTheGodsWindow", () => resetEyeOfTheGodsWindow(nextCombatant.actor));
       // Короткая/Детальная Команда отдающего гаснут «до начала следующего
       // Хода Командира»; Брифинг — на новом Раунде (combat/command-state.mjs).
-      await expireCommandsAtTurnStart(combat);
+      await step("expireCommandsAtTurnStart", () => expireCommandsAtTurnStart(combat));
       // «Укрепление Морали»: Подавление сбрасывается и в начале Хода.
       if (nextCombatant.actor.system?.conditions?.pinned && commandMoraleOn(nextCombatant.actor))
-        await postSuppressionRecoveryPrompt(nextCombatant.actor);
+        await step("postSuppressionRecoveryPrompt", () => postSuppressionRecoveryPrompt(nextCombatant.actor));
       // Карточка «сколько у меня ОД/Реакций» (wdbc-qjnk) — сразу после сброса,
       // пока значения свежие; сама решает, нести ли этому типу актора экономику.
       turnLap("сброс ОД и начало Хода");
-      await postTurnStartCard(nextCombatant.actor);
+      await step("postTurnStartCard", () => postTurnStartCard(nextCombatant.actor));
       turnLap("карточка", { report: true, who: nextCombatant.actor.name });
       if (shouldOfferRapidReaction(nextCombatant.actor, wasSurprised))
-        await postRapidReactionPrompt(nextCombatant.actor);
-      await processPrismaTurnStart(nextCombatant.actor);
+        await step("postRapidReactionPrompt", () => postRapidReactionPrompt(nextCombatant.actor));
+      await step("processPrismaTurnStart", () => processPrismaTurnStart(nextCombatant.actor));
       // Перезарядка (wdbc-ai0o): «нельзя стрелять в следующий Ход» — тот же
       // такт начала Хода носителя, что и заряд Призмы выше.
-      await processRechargeTurnStart(nextCombatant.actor);
+      await step("processRechargeTurnStart", () => processRechargeTurnStart(nextCombatant.actor));
       // Пачка «дуэлянты»: Клинки Судьбы, срок Провидца Войны (combat/duelists-hooks.mjs).
-      await duelistsTurnStart(nextCombatant.actor);
+      await step("duelistsTurnStart", () => duelistsTurnStart(nextCombatant.actor));
       // Грозный Вопль (wdbc-sk8s): усилитель звукового оружия живёт «до
       // начала следующего Хода» — снимается тут же, тем же тактом, что и
       // сброс ОД/Реакций.
-      await clearDreadWailWeaponBuff(nextCombatant.actor);
+      await step("clearDreadWailWeaponBuff", () => clearDreadWailWeaponBuff(nextCombatant.actor));
       // Драконий Рыцарь (Талант Всадника): бонус скакуну живёт «до начала
       // следующего Хода» всадника — гаснет тем же тактом.
-      await clearDragonKnight(nextCombatant.actor);
+      await step("clearDragonKnight", () => clearDragonKnight(nextCombatant.actor));
       // Щит по состоянию Хода (combat/turn-state-shield.mjs) живёт ровно
       // «до начала своего следующего Хода» — снимается тем же тактом.
-      await clearTurnStateShields(nextCombatant.actor);
+      await step("clearTurnStateShields", () => clearTurnStateShields(nextCombatant.actor));
       // Вольтагейст Капелла: щиты союзников «до начала следующего Хода техножреца».
-      await clearChapelShields(nextCombatant.actor);
+      await step("clearChapelShields", () => clearChapelShields(nextCombatant.actor));
       // Незримое: засечение Ноосферным Сканированием (стр. 32, 367,
       // wdbc-1rno.2) «остаётся активным до начала следующего Хода» — тот
       // же такт, что и соседние по этому блоку временные состояния.
-      await clearUnseenDetection(nextCombatant.actor);
+      await step("clearUnseenDetection", () => clearUnseenDetection(nextCombatant.actor));
       // Логис-Данные (core стр. 386, решение Сергея 01.12): в начале Хода жреца +1 ЛД видимым врагам.
       await logisTurnStart(nextCombatant.actor, nextCombatant.token, combat).catch(e => console.error("warhammer-dbc | Логис-Данные:", e));
       // Blindside/Из Слепой Зоны (wdbc-1rno.2): «Раз в Ход» — тот же такт.
-      await clearBlindsideUse(nextCombatant.actor);
+      await step("clearBlindsideUse", () => clearBlindsideUse(nextCombatant.actor));
       // Жонглёр Клинком (Талант Разбойника, combat/blade-juggler.mjs): метка и «раз в Ход» — тот же такт.
-      await clearBladeJuggler(nextCombatant.actor);
+      await step("clearBladeJuggler", () => clearBladeJuggler(nextCombatant.actor));
       // Караул (wdbc-1rno.27): «до начала следующего Хода» — тот же такт.
-      await clearOverwatch(nextCombatant.actor);
+      await step("clearOverwatch", () => clearOverwatch(nextCombatant.actor));
       // Стервятник/Дар Нургла (wdbc-1rno): временное Очко Бесчестия за три
       // умирающих/трупа в 7 м — начисляется и сгорает тем же тактом, поэтому
       // нужен токен носителя, а не только актор.
-      await processVultureTurnStart(nextCombatant.actor, nextCombatant.token);
+      await step("processVultureTurnStart", () => processVultureTurnStart(nextCombatant.actor, nextCombatant.token));
       // Облучённый/Дар Нургла (wdbc-1rno): попадание Рад(1d10) от каждого
       // носителя Дара в 3 м — книга бьёт им «в начале своего Хода» жертвы,
       // тот же такт и та же геометрия, что у Стервятника выше.
-      await processIrradiatedTurnStart(nextCombatant.actor, nextCombatant.token);
+      await step("processIrradiatedTurnStart", () => processIrradiatedTurnStart(nextCombatant.actor, nextCombatant.token));
       // Заразные Миазмы Чумного Десантника: «в начале его Хода» — урон всем не посвящённым Нурглу в 7 м,
       // по окончании — заражение (combat/plague-marine.mjs).
-      await processMiasmaTurnStart(nextCombatant.actor, nextCombatant.token, combat);
+      await step("processMiasmaTurnStart", () => processMiasmaTurnStart(nextCombatant.actor, nextCombatant.token, combat));
       // Колдун Рубрики: Ступор поднятых Големов снимается в начале Хода колдуна; Регенерация (X) — тест T+0 / Эхо.
-      await clearRebornStupor(nextCombatant.actor);
-      await regenerationTurnStart(nextCombatant.actor);
+      await step("clearRebornStupor", () => clearRebornStupor(nextCombatant.actor));
+      await step("regenerationTurnStart", () => regenerationTurnStart(nextCombatant.actor));
       // «Хвосты» психосил: Мыслеплеть, Корона, Бездна, Глаз Шторма, Клеть.
-      await sweepVampireSustain(nextCombatant.actor, { turn: true });
+      await step("sweepVampireSustain", () => sweepVampireSustain(nextCombatant.actor, { turn: true }));
       await psyTailsTurnStart(nextCombatant, combat).catch(e => console.error("warhammer-dbc | психосилы, начало Хода:", e));
       // Пожиратель Пламени: после Раунда пожирания — «Выпущенное пламя»; выпущенное — убрать.
       await import("./combat/flame-eater.mjs").then(m => m.flameEaterTurnStart(nextCombatant.actor))
         .catch(e => console.error("warhammer-dbc | Пожиратель Пламени, начало Хода:", e));
       // Повелитель Червей: пока Рой под контролем — полудействие или 1d5 R за Ход (combat/worm-master.mjs).
-      await wormUpkeepTurnStart(nextCombatant.actor);
-      await runDownTurnStart(nextCombatant.actor);
+      await step("wormUpkeepTurnStart", () => wormUpkeepTurnStart(nextCombatant.actor));
+      await step("runDownTurnStart", () => runDownTurnStart(nextCombatant.actor));
       // Пожиратель Времени/Devourer of Time (Тзинч, wdbc-1rno): «застигнутые
       // Врасплох теряют полудействие в [обладателя дара] второй Ход» — такт
       // начала именно доп. Хода находки. Жертвы свой Ход к этому моменту
       // уже отыграли, поэтому это ДОЛГ на их следующий Ход, а не списание
       // сейчас (wdbc-xzfp, combat/devourer-of-time.mjs).
       if (isDevourerOfTimeExtraTurn(nextCombatant)) {
-        await processDevourerOfTimeExtraTurn(combat, nextCombatant);
+        await step("processDevourerOfTimeExtraTurn", () => processDevourerOfTimeExtraTurn(combat, nextCombatant));
       }
       // Временные эффекты Шамана Зверолюдей (wdbc-xxb7) — «до начала
       // следующего Хода ШАМАНА» (не получателя), тем же тактом.
-      await clearBeastmanShamanTempEffects(combat, nextCombatant.actor);
+      await step("clearBeastmanShamanTempEffects", () => clearBeastmanShamanTempEffects(combat, nextCombatant.actor));
       // Поклон Публике (wdbc-1rno): метка «до начала следующего Хода
       // атакующего» — тот же такт, что усилитель Грозного Вопля.
-      await clearBowToAudienceMark(nextCombatant.actor);
+      await step("clearBowToAudienceMark", () => clearBowToAudienceMark(nextCombatant.actor));
       // Боевой Клич (combat/timed-effects.mjs): рейтинг Страха +1 «до начала
       // следующего Хода» — страховка к отметке истечения ядра.
-      await sweepTimedEffects(nextCombatant.actor, combat);
+      await step("sweepTimedEffects", () => sweepTimedEffects(nextCombatant.actor, combat));
       // Декремент счётчиков длительности (Оглушение/Ослепление/Удушье,
       // wdbc-j3yf) — «в начале своего Хода», отдельно от Кровотечения/
       // Горения выше (у тех книга явно говорит «в конце»).
-      await processConditionTurnStart(nextCombatant.actor);
+      await step("processConditionTurnStart", () => processConditionTurnStart(nextCombatant.actor));
       // Пробуждение за Очко Бесчестия (core-10 п.4): в начале следующего своего Хода — в сознании.
       { const { processAwakenTurnStart } = await import("./combat/infamy-speed-awaken.mjs");
-        await processAwakenTurnStart(nextCombatant.actor, combat); }
+        await step("processAwakenTurnStart", () => processAwakenTurnStart(nextCombatant.actor, combat)); }
       // Ярость (Frenzy): тест W+0 на сохранение поддержания психосил и напоминание «двигаться к
       // ближайшему видимому противнику» (combat/rage-behavior.mjs); после resetActionEconomy —
       // метка «попытка выхода была» уже снята.
-      await processRageTurnStart(nextCombatant.actor, nextCombatant.token);
+      await step("processRageTurnStart", () => processRageTurnStart(nextCombatant.actor, nextCombatant.token));
       // Вакуум (стр. 483): начало Хода на сцене «без воздуха» без пустотной
       // брони — тест T+0 (Voidfarer T+10), провал — непоглощаемый урон; открытые
       // глаза — Blinding(0). Молча ничего не делает вне вакуумной сцены.
-      await processVacuumTurnStart(nextCombatant.actor, nextCombatant.token);
+      await step("processVacuumTurnStart", () => processVacuumTurnStart(nextCombatant.actor, nextCombatant.token));
       // Падший Штандарт (core стр. 243): под штандартом — тест Т в начале Хода (нурглит снимает Усталость, прочие её получают).
       { const { processFallenBannerTurnStart } = await import("./combat/fallen-banner.mjs");
         await processFallenBannerTurnStart(nextCombatant.actor).catch(e => console.error("warhammer-dbc | Падший Штандарт:", e)); }
       // Возвышенная Икона Нургла (core стр. 262): тест T+0 — +1 Рана до ½ максимума.
       await nurgleIconTurnStart(nextCombatant.actor).catch(e => console.error("warhammer-dbc | Возвышенная Икона:", e));
       // Регенерация Аблативных Ран (wdbc-smy7) — «1 за Ход», тем же тактом.
-      await processAblativeWoundsTurnStart(nextCombatant.actor);
+      await step("processAblativeWoundsTurnStart", () => processAblativeWoundsTurnStart(nextCombatant.actor));
       // Ревенант Стадии 3: «столкнувшись с Заклятым Врагом, автоматически входит в Грозную Форму».
       if (nextCombatant.actor?.flags?.["warhammer-dbc"]?.swornEnemies?.length) {
-        await (await import("./combat/revenant-pact.mjs")).autoDreadForm(nextCombatant.actor, combat);
+        await step("autoDreadForm", async () => (await import("./combat/revenant-pact.mjs")).autoDreadForm(nextCombatant.actor, combat));
       }
       // Когитор в Пустоте Парии — Оглушён (Haywire 6).
-      if (cogitorStunnedByVoid(nextCombatant.actor)) await (await import("./combat/cogitor.mjs")).cogitorTurnStart(nextCombatant.actor);
+      if (cogitorStunnedByVoid(nextCombatant.actor)) await step("cogitorTurnStart", async () => (await import("./combat/cogitor.mjs")).cogitorTurnStart(nextCombatant.actor));
       // Вирус Жизни (Мейстер): Сверхукрепление без Прожектора спадает на 3.
-      if (lifeVirusOf(nextCombatant.actor)) await (await import("./combat/maester.mjs")).lifeVirusTurnStart(nextCombatant.actor, combat);
+      if (lifeVirusOf(nextCombatant.actor)) await step("lifeVirusTurnStart", async () => (await import("./combat/maester.mjs")).lifeVirusTurnStart(nextCombatant.actor, combat));
       // Руны Сигиллитов (wdbc-fsl9) — «в начале своего хода псайкер получает
       // бPR рун» плюс разовый за бой бонус Таланта «Вычислитель Рун», тем же
       // тактом, что и регенерация Аблативных Ран выше.
-      await processSigilliteRunesTurnStart(nextCombatant.actor);
+      await step("processSigilliteRunesTurnStart", () => processSigilliteRunesTurnStart(nextCombatant.actor));
       // Техножрец (core-7 п.3, стр. 367–368): «в начале каждого своего Хода он
       // восстанавливает ½ I.b ⚙», затем платит Процессы (⚙; ⚡ — с Компенсатором
       // и Усталостью). То же, что кнопка «↻»; метка processCostPaidThisTurn уже
       // снята resetActionEconomy выше, а после списания не даст «↻» взять второй раз.
-      await (await import("./sheets/tabs/tech.mjs")).cognitionRest(nextCombatant.actor, { auto: true });
+      await step("cognitionRest", async () => (await import("./sheets/tabs/tech.mjs")).cognitionRest(nextCombatant.actor, { auto: true }));
       // Щит Цепей (Дикий Псайкер): регенерация тPR/бPR и метки Талантов «до следующего Хода».
-      await processWildPsykerTurnStart(nextCombatant.actor);
+      await step("processWildPsykerTurnStart", () => processWildPsykerTurnStart(nextCombatant.actor));
       // Тёмные Искусства (Чернокнижник): счётчик «как обычный псайкер» Мага-Каннибала / Последнего Эха.
-      await processWarlockTurnStart(nextCombatant.actor);
+      await step("processWarlockTurnStart", () => processWarlockTurnStart(nextCombatant.actor));
       // Инзорцист: ритуал Запечатывания и Мимолётная Одержимость — счёт Ходов.
-      await processInsorcistTurnStart(nextCombatant.actor);
+      await step("processInsorcistTurnStart", () => processInsorcistTurnStart(nextCombatant.actor));
       // Медуза: ОД от Эмоционального Взрыва и Экстремальных Ощущений.
-      await processMedusaTurnStart(nextCombatant.actor);
+      await step("processMedusaTurnStart", () => processMedusaTurnStart(nextCombatant.actor));
       // Reformation Song/Песня Изменений (wdbc-vwfk): Снаряжение, «не
       // работает на раунд» от Разрушения — снимается в начале следующего
       // Хода владельца, тем же тактом, что и Грозный Вопль выше.
-      await clearExpiredGearMalfunction(nextCombatant.actor);
+      await step("clearExpiredGearMalfunction", () => clearExpiredGearMalfunction(nextCombatant.actor));
       // Астральный Конвертер, Совершенная Катушка, Вэнефактор, вассалы Короны (combat/mech1-hooks.mjs).
-      await processMech1TurnStart(nextCombatant.actor);
+      await step("processMech1TurnStart", () => processMech1TurnStart(nextCombatant.actor));
     }
-    if (nextCombatant) _lastTurnCombatant.set(combat.id, nextCombatant.id);
   });
 
   // ── Таймер периодического теста перевеса выключенной силовой брони ──────
@@ -7540,6 +7556,8 @@ function _attachFateContextMenu(message, html) {
   // Искусный (Adroit, Ренегат): выбор Характеристики при получении Черты —
   // только у того, кто Черту положил (module/apps/adroit.mjs).
   Hooks.on("createItem", (item, options, userId) => onAdroitTraitCreated(item, userId));
+  // За Гранью Человека: перетащенный или выданный Талант спрашивает Характеристику.
+  Hooks.on("createItem", (item, options, userId) => onBeyondHumanCreated(item, userId));
   // Посвящение: божественный Трейт демонов ставит Миньону Покровителя, если тот
   // ещё не выбран (rules/minion-patron.mjs). Только у того, кто Трейт положил.
   Hooks.on("createItem", async (item, options, userId) => {

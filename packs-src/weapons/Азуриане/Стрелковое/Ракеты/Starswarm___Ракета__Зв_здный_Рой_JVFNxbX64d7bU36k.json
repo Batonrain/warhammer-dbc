@@ -20,7 +20,7 @@
     "rof_full": 0,
     "damage": "2d10+4",
     "damageType": "energy",
-    "penetration": 4,
+    "penetration": 2,
     "quality": "common",
     "bookSource": "Книга Аэльдари, V. АРСЕНАЛ ЭЛЬДАР («Ракетные установки», стр. 84)",
     "availability": 1,

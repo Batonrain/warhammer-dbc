@@ -38,6 +38,7 @@ import { supportsHistory } from "./armour-history.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { postTestCard, outcomeHtml } from "../helpers/test-card.mjs";
+import { actorCombatant } from "./sus-an-heal.mjs";
 
 const FLAG = "warhammer-dbc";
 const TALENTS_PACK = "warhammer-dbc.talents";
@@ -69,12 +70,6 @@ export function activeTrance(actor, armorItemId) {
     optionLabel: item.getFlag(FLAG, "tranceOptionLabel") || item.name,
     combatId: item.getFlag(FLAG, "tranceCombatId") || ""
   };
-}
-
-/** Комбатант этого актора в текущем бою, или null (нет боя / актор не в нём). */
-function actorCombatant(actor) {
-  if (!game.combat || !actor) return null;
-  return game.combat.combatants.find(c => c.actor?.id === actor.id) || null;
 }
 
 /** Кнопка на листе брони — пусто, если у истории брони нет транса. */

@@ -35,3 +35,9 @@ export function combatEntryOf(actor) {
 
 /** Начатый бой, где актор участвует, или null. */
 export const combatOfActor = actor => combatEntryOf(actor)?.combat ?? null;
+
+/** Первый (обычный) Combatant этого актора в бою — не доп.-Ходовой. */
+export function findCombatant(combat, actorId) {
+  for (const c of combat?.combatants ?? []) if (c?.actorId === actorId) return c;
+  return null;
+}

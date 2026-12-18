@@ -136,3 +136,11 @@ describe("предмет вне актора", () => {
     expect(actor.system.wounds.max).toBe(10);
   });
 });
+
+describe("откат Ран при нескольких записях на одном предмете", () => {
+  it("woundsApplied копит сумму, а не последнюю запись", async () => {
+    const item = itemOnActor({ mechanics: [andGroup(woundsEntry("a", "3"), woundsEntry("b", "2"))] });
+    await applyItemMechanics(item, item.parent);
+    expect(item.getFlag(FLAG, "woundsApplied")).toEqual({ amount: item.parent.system.wounds.max - 10 });
+  });
+});

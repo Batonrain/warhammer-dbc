@@ -148,6 +148,6 @@ describe("Жонглёр Клинком: стыковка", () => {
   });
   it("начало Хода снимает метку и «раз в Ход»", () => {
     const HOOKS = read("module/hooks.mjs");
-    expect(HOOKS).toMatch(/await clearBladeJuggler\(nextCombatant\.actor\)/);
+    expect(HOOKS).toMatch(/\(\) => clearBladeJuggler\(nextCombatant\.actor\)/);
   });
 });
