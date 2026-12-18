@@ -1232,7 +1232,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     // вместе с галочкой (attack/dialog.mjs::syncMaximalRange).
     const maximalRngHtml = wantMaximal ? `
         <div class="atk-range-maximal" hidden>
-          <div class="atk-range-title">⚡ Максимальный режим: Rng +${MAXIMAL_RNG_BONUS}м = ${effRng + MAXIMAL_RNG_BONUS}м</div>
+          <div class="atk-range-title">⚡ Максимальный режим: RNG +${MAXIMAL_RNG_BONUS}м = ${effRng + MAXIMAL_RNG_BONUS}м</div>
           <div class="atk-range-grid">
             ${zonesFor(effRng + MAXIMAL_RNG_BONUS)}
           </div>
@@ -1241,7 +1241,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
       <div class="atk-range-info">
         <div class="atk-range-normal">
           <div class="atk-range-title">
-            📏 Дистанции (Rng = ${rng}м${rngMult !== 1 ? ` ×${rngMult}` : ""}${rngAdd !== 0 ? ` ${rngAdd >= 0 ? "+" : ""}${rngAdd}м` : ""} = ${effRng}м)
+            📏 Дистанции (RNG = ${rng}м${rngMult !== 1 ? ` ×${rngMult}` : ""}${rngAdd !== 0 ? ` ${rngAdd >= 0 ? "+" : ""}${rngAdd}м` : ""} = ${effRng}м)
           </div>
           <div class="atk-range-grid">
             ${zonesHtml}
@@ -1437,7 +1437,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     </label>` : "";
   const distanceHintHtml = measured ? `
     <div class="atk-distance-hint">${rollIcon("target","#8fd0ff")}Измеренная дистанция: ${measured.edgeM} м${gripRange ? ` (Дальность оружия: ${gripRange} м${gripRangeMult !== 1 ? ` — ×${gripRangeMult} на этом Хвате, база ${sys.range} м` : ""})` : ""}</div>${bandKey === "out" ? `
-    <div class="atk-recharge-warn" id="atk-out-of-range">${rollIcon("warn","#ff6b6b")}Цель вне дальности: ${measured.edgeM} м при максимуме ${bandRng * 3} м (3×Rng)</div>` : ""}` : "";
+    <div class="atk-recharge-warn" id="atk-out-of-range">${rollIcon("warn","#ff6b6b")}Цель вне дальности: ${measured.edgeM} м при максимуме ${bandRng * 3} м (3×RNG)</div>` : ""}` : "";
   // Выключенное оружие (стр. 209-211): цепное/шоковое/силовое можно погасить
   // свободным действием, и полем Haywire — принудительно.
   const OFF_HINT = { chain: "−2 урона, −1 Проб., без Рвущего",
@@ -1455,7 +1455,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   const maximalHtml = wantMaximal ? `
     <label class="attack-mod-check">
       <input type="checkbox" id="atk-maximal"/>
-      <span>${rollIcon("bolt","#ffb84d")}Максимальный режим (+10 Rng, +1d10 урона, +2 Проб., +2 к радиусу Взрыва, если он есть, ×2 расход, Перезарядка)</span>
+      <span>${rollIcon("bolt","#ffb84d")}Максимальный режим (+10 RNG, +1d10 урона, +2 Проб., +2 к радиусу Взрыва, если он есть, ×2 расход, Перезарядка)</span>
     </label>${masteryBlastChoice ? `
     <label class="attack-mod-check" title="Мастерство Плазмы: в Максимальном режиме можно дать оружию ещё +2 к радиусу Взрыва; если Взрыва у оружия нет — оружие получает Взрыв (2), без надбавок Максимального режима и Таланта.">
       <input type="checkbox" id="atk-plasma-blast"/>
@@ -1544,8 +1544,8 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // оружием цели) этой галочкой не тронут — отдельный, более глубокий пробел.
   const rapierIgnoreRngAvailable = isMelee && sys.meleeCategory === "Меч" && sys.meleeSubtype === "Рапира";
   const rapierIgnoreRngHtml = rapierIgnoreRngAvailable ? `
-    <label class="attack-mod-check" title="Рапира, приём Выпад: игнорирует +1 к Rng этого приёма, вместо этого штраф Избирательной атаки этим Выпадом снижается на 10.">
-      <input type="checkbox" id="atk-rapier-ignore-rng"/> Рапира: игнорировать +1 Rng Выпада (−10 к штрафу Избирательной атаки)
+    <label class="attack-mod-check" title="Рапира, приём Выпад: игнорирует +1 к RNG этого приёма, вместо этого штраф Избирательной атаки этим Выпадом снижается на 10.">
+      <input type="checkbox" id="atk-rapier-ignore-rng"/> Рапира: игнорировать +1 RNG Выпада (−10 к штрафу Избирательной атаки)
     </label>` : "";
   // Обход щита цели (стр. 240, пачка Г п.13, макет одобрен Сергеем 30.11):
   // «изнутри купола» — рукопашная Rng 0 или выстрел в рукопашной; «Выпад сквозь
@@ -1554,7 +1554,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // Функция: дальность рукопашной (meleeAttackerRange) считается ниже по файлу.
   const shieldBypassHtml = () => { const bypassOpts = shieldBypassOptions({ targetActor: attackCtx.targetActor, isMelee, meleeRange: meleeAttackerRange });
   return (bypassOpts.dome ? `
-    <label class="attack-mod-check" title="Стр. 240: рукопашная атака с Rng 0 или выстрел в рукопашной. Атакующий знает о щите.">
+    <label class="attack-mod-check" title="Стр. 240: рукопашная атака с RNG 0 или выстрел в рукопашной. Атакующий знает о щите.">
       <input type="checkbox" id="atk-bypass-dome"/> 🛡 Изнутри купола: −20 к попаданию, цель +20 к Избеганию, щит не срабатывает
     </label>` : "") + (bypassOpts.penetrating ? `
     <label class="attack-mod-check" title="Стр. 240: только приём Выпад. Атакующий знает о щите.">
@@ -1621,7 +1621,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   const CONTACT_BADGE = {
     deep: `<span class="atk-training-warn" title="Базы налагаются — как при переносе раненого">🔶 Глубокий контакт</span>`,
     base: `<span class="atk-training-warn" title="Грани Баз соприкасаются">⚔ Базовый контакт</span>`,
-    reach: `<span class="atk-training-warn" title="Rng ${meleeAttackerRange}: Базовый контакт через ${reachCells === 2 ? "две клетки" : "клетку"} (Длина Оружия, стр. 39)">🗡 Контакт через оружие (${reachCells} кл.)</span>`,
+    reach: `<span class="atk-training-warn" title="RNG ${meleeAttackerRange}: Базовый контакт через ${reachCells === 2 ? "две клетки" : "клетку"} (Длина Оружия, стр. 39)">🗡 Контакт через оружие (${reachCells} кл.)</span>`,
     none: `<span class="atk-training-warn" title="Базы не касаются — рукопашная может быть недоступна">⚠ Нет контакта</span>`
   };
   const contactBadgeHtml = contactDisplay ? CONTACT_BADGE[contactDisplay] : "";
@@ -1658,7 +1658,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // (rangeMin=0 — большинство, пока не размечено content-проходом) пилюли
   // не показываются вовсе, effRange считается как раньше по range.
   const lengthBlockHtml = hasVariableLength ? `
-    <div class="av-section" title="Стр. 39: у оружия с диапазоном Rng длина атаки выбирается заново каждый раз">
+    <div class="av-section" title="Стр. 39: у оружия с диапазоном RNG длина атаки выбирается заново каждый раз">
       <div class="av-sec-lbl">Длина</div>
       <div class="av-pills" id="atk-length-pills">${pillsHtml("atk-length", computeLengthOptions(), String(dyn0.length))}</div>
     </div>` : "";
@@ -1898,7 +1898,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
       // отмечена галочка И есть сам штраф, который уменьшать (f.aimVal).
       // Обход щита цели (стр. 240): −20; Выпад — только пока выбран Выпад.
       { label: "Обход щита цели", value: shieldBypassMod(f.shieldBypass, f.maneuverKey) },
-      { label: "Рапира: игнорирует +1 Rng Выпада",
+      { label: "Рапира: игнорирует +1 RNG Выпада",
         value: (isMelee && sys.meleeCategory === "Меч" && sys.meleeSubtype === "Рапира"
           && f.maneuverKey === "thrust" && f.rapierIgnoreRng && f.aimVal) ? 10 : 0 },
       // Сабля (core.json, «Типы Рукопашного Оружия»): отменяет +20 Верховой

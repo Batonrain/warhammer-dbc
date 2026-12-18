@@ -571,10 +571,10 @@ export function situationalMods(v) {
       value: 0, autofail: true, autoCheck: targetAtLow || targetAtHigh,
       note: (targetAtLow || targetAtHigh) ? `цель на высоте «${targetAltitude}» (стр. 30)` : undefined },
     { label: "Более длинное оружие",   value:   5, autoCheck: longerWeaponAuto,
-      note: longerWeaponAuto ? `Rng ${meleeAttackerRange} длиннее макс. оружия цели (Длина Оружия, стр. 39)` : undefined },
+      note: longerWeaponAuto ? `RNG ${meleeAttackerRange} длиннее макс. оружия цели (Длина Оружия, стр. 39)` : undefined },
     ...(closeQuartersAuto < 0 ? [{
       label: "Слишком длинное оружие вблизи", value: closeQuartersAuto, autoCheck: true,
-      note: `Rng ${meleeAttackerRange} в Базовом контакте — −5 за каждый пункт выше 5 (Длина Оружия, стр. 39)`
+      note: `RNG ${meleeAttackerRange} в Базовом контакте — −5 за каждый пункт выше 5 (Длина Оружия, стр. 39)`
     }] : []),
     ...(wp.duelingParry ? [{
       label: "Дуэлянтское: бой 1-на-1 (никто не мешает)", value: 5,
@@ -738,7 +738,7 @@ export function situationalMods(v) {
     if (cq.value) {
       commonMods.push({
         label: "Бой Вплотную цели: я начал Ход в рукопашной с ней", value: cq.value, autoCheck: false,
-        note: `${attackCtx.targetActor.name}: ${cq.penalty ? "−10 (оружие с Rng больше 2)" : ""}${cq.penalty && cq.lengthCancel ? ", " : ""}${cq.lengthCancel ? "бонус +5 за более длинное оружие снимается" : ""}`
+        note: `${attackCtx.targetActor.name}: ${cq.penalty ? "−10 (оружие с RNG больше 2)" : ""}${cq.penalty && cq.lengthCancel ? ", " : ""}${cq.lengthCancel ? "бонус +5 за более длинное оружие снимается" : ""}`
       });
     }
   }

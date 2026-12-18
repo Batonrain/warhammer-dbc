@@ -110,6 +110,17 @@ export async function markCapabilityUsed(actor, flag, unit = "round", at = undef
 }
 
 /**
+ * То же, что markCapabilityUsed, но патчем для actor.update: метка пишется ОДНИМ
+ * обновлением вместе с остальными правками. Отдельный setFlag сразу после другой
+ * правки флагов в живом мире затирался (QA 12.12, «Подменить»). {} — вне боя.
+ */
+export function capabilityUsedPatch(actor, flag, unit = "round") {
+  const current = liveValue(unit, actor);
+  if (!actor || current === undefined) return {};
+  return { [`flags.warhammer-dbc.usageLimits.${usageKey(flag)}`]: { scope: unit, used: true, [unit]: current } };
+}
+
+/**
  * Вернуть Раз-в-<unit> возможность: отметка использования снимается (Штиль отменил
  * переброс, ради которого тратилось бесплатное Очко Ключевых Сил). Метку не удаляем, а
  * переписываем — dotted-ключ в unsetFlag Foundry разбирает не как вложенный путь. setFlag

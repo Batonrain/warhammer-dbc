@@ -1318,7 +1318,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     };
 
     return {
-      charSets: this.charSets.map((s, i) => ({ index: i, active: i === this.activeSetIdx, sum: s.sum, vals: s.vals })),
+      charSets: this.charSets.map((s, i) => ({ index: i, num: i + 1, active: i === this.activeSetIdx, sum: s.sum, vals: s.vals })),
       charChips: vals.map((v, vi) => ({ vi, val: v, armed: vi === this.armedVi }))
         .filter(c => !used.has(c.vi)),
       charSlots: CREATION_ROLL_CHARS.map(k => {

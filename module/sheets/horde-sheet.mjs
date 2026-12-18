@@ -601,7 +601,7 @@ export class WarhammerHordeSheet extends WarhammerStructuralSheet {
       : "";
     const hordeVsNote = melee?.note ? `<div class="atk-horde-info">${esc(melee.note)}</div>` : "";
     const rangeInfo = (!isMelee && sys.range > 0)
-      ? `<div class="atk-range-info"><div class="atk-range-title">Дистанции (Rng = ${sys.range}м)</div>
+      ? `<div class="atk-range-info"><div class="atk-range-title">Дистанции (RNG = ${sys.range}м)</div>
           <div class="atk-range-grid"><span class="atr-zone atr-pb">В упор →+30</span><span class="atr-zone atr-sh">Кор. →+10</span><span class="atr-zone atr-cb">Боевая →±0</span><span class="atr-zone atr-lg">Дальняя →−10</span><span class="atr-zone atr-ex">Экстр. →−30</span></div></div>` : "";
 
     // Совместная атака: «может одновременно стрелять и атаковать в рукопашной

@@ -1373,7 +1373,7 @@ export function attackCard({
       notes.mount ? `<div class="roll-aim-note">${notes.mount}</div>` : "",
       damageSection,
       notes.maximal
-        ? `<div class="roll-allout-note">Максимальный режим: +10 Rng, +1d10 урона, +2 Проб., ×2 расход, Перезарядка.${notes.maximalBlast ? ` ${notes.maximalBlast}` : ""}</div>` : "",
+        ? `<div class="roll-allout-note">Максимальный режим: +10 RNG, +1d10 урона, +2 Проб., ×2 расход, Перезарядка.${notes.maximalBlast ? ` ${notes.maximalBlast}` : ""}</div>` : "",
       notes.off ? `<div class="roll-wprop-note">${notes.off}</div>` : "",
       // Молотильщик (стр. 62, wdbc-pb60) — напоминание защищающемуся: успешное
       // Парирование этого удара сжигает его неиспользованные Успехи, а второе

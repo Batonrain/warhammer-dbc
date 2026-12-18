@@ -61,6 +61,18 @@ describe("radiantPresenceSeenBy — сцена", () => {
     expect(radiantPresenceSeenBy(me)).toEqual({ seen: true, holders: ["Лидер"] });
   });
 
+  it("носитель за стеной (глушит и взгляд, и звук) — не виден и не слышен (QA prov-0911-vidit)", () => {
+    const holder = actor("Лидер", [RADIANT]);
+    const me = actor("Боец");
+    scene([token(holder, 300), token(me, 0)]);
+    Object.assign(globalThis.canvas, { ready: true, lighting: { placeables: [] }, effects: {} });
+    const saved = CONFIG.Canvas;
+    const wall = { testCollision: () => true };
+    CONFIG.Canvas = { ...(saved || {}), polygonBackends: { sight: wall, sound: wall } };
+    try { expect(radiantPresenceSeenBy(me).seen).toBe(false); }
+    finally { CONFIG.Canvas = saved; }
+  });
+
   it("носитель за пределами видимости — не виден", () => {
     const holder = actor("Лидер", [RADIANT]);
     const me = actor("Боец");

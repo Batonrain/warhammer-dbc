@@ -1,6 +1,6 @@
 // module/sheets/sheet-helpers.mjs
 
-import { CHARACTERISTICS, APTITUDES }   from "../constants/characteristics.mjs";
+import { CHARACTERISTICS, APTITUDES, SKILL_RANKS } from "../constants/characteristics.mjs";
 import { isEnunciation, enunciationQualifies, enunciationRow, hasEnunciationTalent } from "../rules/enunciation.mjs";
 import { disorderTestMod } from "../constants/fear-tables.mjs";
 import { infamyBuyGate, infamyBought, INFAMY_XP_COST, INFAMY_BUY_LIMIT } from "../rules/infamy-purchase.mjs";
@@ -206,11 +206,21 @@ function magazineLabel(item, effectiveMax = null) {
   return tracked ? "" : "—";
 }
 
+// Уровень Навыка точками, как продвижения у Характеристик (макет «Б», 11.12):
+// четыре точки, по одной на ступень Знает → Тренированное → Опытный → Ветеран.
+const RANK_STEP = { knows: 1, trained: 2, veteran: 3, expert: 4 };
+export function skillRankView(rank) {
+  const r = rank || "untrained";
+  const step = RANK_STEP[r] || 0;
+  return { rank: r, untrained: step === 0, rankLabel: SKILL_RANKS[r]?.label ?? "",
+    rankPips: [1, 2, 3, 4].map(i => ({ on: i <= step })) };
+}
+
 export function buildSkillDisplay(key, system) {
   const def = SKILLS_DEF[key];
   const sk  = system.skills?.[key] || {};
   const mod = Number(sk.mod) || 0;
-  return { key, label: def.label, total: sk.total ?? -20, rank: sk.rank ?? "untrained",
+  return { key, label: def.label, total: sk.total ?? -20, ...skillRankView(sk.rank),
     mod, tip: skillTip(key, def, def.label, undefined, mod) };
 }
 
@@ -532,6 +542,7 @@ function buildGetDataUncached(actor) {
         entryIndex: idx,
         specialty:  entry.specialty,
         total:      entry.total ?? -20,
+        ...skillRankView(entry.rank),
         mod:        Number(entry.mod) || 0,
         tip:        skillTip(groupKey, def, `${def.label}: ${entry.specialty}`, entry.specialty, Number(entry.mod) || 0, entry.char || def.char)
       }))
@@ -702,7 +713,8 @@ function buildGetDataUncached(actor) {
       shieldCoverage:  s.shieldAP != null ? shieldCoverageLabel(i) : "",
       // Щит «Как у стандартного» (Рунический, Президиум): форму выбирает игрок, без неё зон нет.
       shieldFormAny:   s.shieldAP != null && /как у/i.test(s.shieldZones ?? ""),
-      shieldForm:      s.shieldForm ?? "",
+      // «Любой» из пака — не выбранная форма: подсказка видна, пока игрок не выберет настоящую.
+      shieldForm:      STANDARD_SHIELD_ZONES[s.shieldForm] ? s.shieldForm : "",
       shieldForms:     Object.keys(STANDARD_SHIELD_ZONES),
       // Каплевидный: поднятый щит закрывает голову (0) или обе ноги (1), флаг shieldVariant.
       shieldHasVariant: s.shieldAP != null && parseShieldZones(shieldZonesOf(i)).variants.length > 0,

@@ -215,7 +215,7 @@ describe("атака в Захвате по роли", () => {
     const { holder, held } = await grappled();
     expect(grappleAttackBlockReason(holder, knife, held, { isMelee: true, baseKey: "standard" })).toBe("");
     expect(grappleAttackBlockReason(holder, knife, held, { isMelee: true, baseKey: "charge" })).toMatch(/Стандартной/);
-    expect(grappleAttackBlockReason(holder, spear, held, { isMelee: true, baseKey: "standard" })).toMatch(/Rng 0–1/);
+    expect(grappleAttackBlockReason(holder, spear, held, { isMelee: true, baseKey: "standard" })).toMatch(/RNG 0–1/);
     expect(grappleAttackBlockReason(holder, pistol, held, { isMelee: false })).toBe("");
     expect(grappleAttackBlockReason(holder, rifle, held, { isMelee: false })).toMatch(/пистолета/);
   });

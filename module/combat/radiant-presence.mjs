@@ -18,8 +18,7 @@
 
 import { hasRadiantPresence } from "../rules/leadership-talents.mjs";
 import { radiantHoldersInSight } from "../rules/radiant-presence-sight.mjs";
-import { isTokenInSight } from "../rules/vision-target.mjs";
-import { hears } from "../rules/perception.mjs";
+import { perceives as perceivesScene, hears } from "../rules/perception.mjs";
 import { liveCtx } from "./perception-scene.mjs";
 
 const docOf = t => t?.document ?? t;
@@ -45,7 +44,8 @@ export function radiantPresenceSeenBy(actor, { sourceActor = null } = {}) {
     .filter(t => t.actor && hasRadiantPresence(t.actor))
     .map(t => ({ actorId: t.actor.id, hasTalent: true, token: docOf(t), name: t.actor.name ?? t.name }));
   const ctx = liveCtx();
-  const perceives = (o, tok, g) => isTokenInSight(o, tok, g) || hears(o, tok, g, ctx);
+  // Стены, свет и дым — живая сцена (как у Живого Стяга): за глухой стеной не видит.
+  const perceives = (o, tok, g) => perceivesScene(o, tok, g, ctx).seen || hears(o, tok, g, ctx);
   const found = radiantHoldersInSight({ ownTokens: ownTokensOf(actor, placeables), candidates, grid, sourceActorId: sourceActor?.id ?? null, perceives });
   return { seen: found.length > 0, holders: found.map(c => c.name).filter(Boolean) };
 }

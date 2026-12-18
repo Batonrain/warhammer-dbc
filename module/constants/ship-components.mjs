@@ -533,7 +533,7 @@ export const SHIP_COMPONENTS = [
   C(H_GRAND, "Несгибаемый", { kind:"hull", spd:3, mn:-20, dt:20, hi:130, arm:24, tr:4, spc:110, sp:85, wc:"1Н, 2К, 2НП", turn:"45°", props:"Нет" }),
 
   // ─────────────────────────── ЛИНКОРЫ ───────────────────────────
-  C(H_BSHIP, "Апокалипсис", { kind:"hull", spd:3, mn:10, dt:25, hi:120, arm:22, tr:4, spc:120, sp:90, wc:"Н1, ПБ3, ЛБ3, НП1", turn:"45°", props:"In-build (Бронированный нос, 1/0), In-build (Нова-орудие модели Марс (Н), 1/3), All Power On (лэнсы; Rng ×2; не двигаться в свой ход)" }),
+  C(H_BSHIP, "Апокалипсис", { kind:"hull", spd:3, mn:10, dt:25, hi:120, arm:22, tr:4, spc:120, sp:90, wc:"Н1, ПБ3, ЛБ3, НП1", turn:"45°", props:"In-build (Бронированный нос, 1/0), In-build (Нова-орудие модели Марс (Н), 1/3), All Power On (лэнсы; RNG ×2; не двигаться в свой ход)" }),
   C(H_BSHIP, "Император", { kind:"hull", spd:3, mn:10, dt:35, hi:120, arm:21, tr:5, spc:86, sp:90, wc:"Н1, ПБ3, ЛБ3, НП1", turn:"45°", props:"In-build (Ангарный отсек системы Юпитера (ПБ и ЛБ), 2/2), Limited (усиление брони носа)" }),
   C(H_BSHIP, "Возмездие", { kind:"hull", spd:5, mn:-5, dt:10, hi:110, arm:22, tr:4, spc:130, sp:85, wc:"Н1, ПБ3, ЛБ3, НП1", turn:"45°", props:"In-build (Бронированный нос, 1/0)" }),
   C(H_BSHIP, "Оберон", { kind:"hull", spd:3, mn:-10, dt:20, hi:120, arm:22, tr:4, spc:120, sp:90, wc:"Н1, ПБ3, ЛБ3", turn:"45°", props:"Travel Supplies (12)" }),

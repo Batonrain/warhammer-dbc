@@ -164,7 +164,9 @@ async function enthrallBreak(ds, how) {
     const { askSelect } = await import("./psyker-elite-common.mjs");
     const k = num(await askSelect("Порабощение", "Сжечь Очков Судьбы", Array.from({ length: have }, (_, i) => ({ value: String(i + 1), label: `${i + 1} (+${30 * (i + 1)})` }))));
     if (!k) return false;
-    await t.update({ "system.fate.value": have - k, "system.fate.max": Math.max(0, num(t.system?.fate?.max) - k) });
+    // База, а не итог: итог несёт прибавки эффектов (Эльданар +1), и запись
+    // итога в базу удвоила бы их (helpers/effect-overrides-submit.mjs).
+    await t.update({ "system.fate.value": have - k, "system.fate.max": Math.max(0, num(t._source?.system?.fate?.max ?? t.system?.fate?.max) - k) });
     mod = 30 * k;
     paid = `Сожжено Очков Судьбы: ${k}. `;
   }

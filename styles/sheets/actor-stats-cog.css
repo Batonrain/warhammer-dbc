@@ -194,3 +194,17 @@
 /* Модификатор проставлен — поле подсвечивается янтарём, тем же цветом, каким
    у Характеристики отмечается изменённый Итог (.char-cell-modded). */
 .warhammer-dbc .stats-cog .skill-mod:not([value="0"]) { color: var(--cg-fire); border-color: var(--cg-fire); }
+
+/* ── Уровень Навыка (макет «Б», 11.12) ──
+   Четыре точки по ступеням Знает/Тренированное/Опытный/Ветеран — тот же
+   значок, что у продвижений Характеристик (.char-imp-pip). Неизученный Навык
+   (−20) затемнён, его итог — тёмно-красный. */
+.warhammer-dbc .stats-cog .skill-rank-pips { display: inline-flex; gap: 2px; flex: 0 0 auto; margin: 0 5px; cursor: help; }
+.warhammer-dbc .stats-cog .skill-rank-pip {
+  width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.06);
+  border: 1px solid color-mix(in srgb, var(--cg) 40%, #2a3038);
+}
+.warhammer-dbc .stats-cog .skill-rank-pip.on { background: var(--cg); border-color: var(--cg); box-shadow: 0 0 6px -1px var(--cg); }
+.warhammer-dbc .stats-cog .skill-untrained .skill-roll { color: #5f7a6c; }
+.warhammer-dbc .stats-cog .skill-untrained .skill-mod { opacity: 0.5; }
+.warhammer-dbc .stats-cog .skill-untrained .skill-total { color: #8b2a2a; text-shadow: none; }

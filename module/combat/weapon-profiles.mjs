@@ -314,7 +314,7 @@ export function jarnthrumaThrowProfile(item) {
     rof_single: 1, rof_semi: 0, rof_full: 0, magazineMax: 0, magazineCur: 0, reload: "",
     range: sb * 2, damage: s.damage, damageType: s.damageType, damageSubtype: s.damageSubtype ?? "",
     penetration: s.penetration, weaponProps: Array.isArray(s.weaponProps) ? s.weaponProps : [],
-    note: `Модуль Ярнсрума: метнуть одной рукой — Rng ${sb * 2} м (S.b×2), тест по лучшей из WS и BS.`
+    note: `Модуль Ярнсрума: метнуть одной рукой — RNG ${sb * 2} м (S.b×2), тест по лучшей из WS и BS.`
   };
 }
 

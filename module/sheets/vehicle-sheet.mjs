@@ -354,7 +354,8 @@ export class WarhammerVehicleSheet extends WarhammerStructuralSheet {
         return {
           id: i.id, name: i.name, img: i.img,
           rating: parts.length ? `(${parts.join("/")})` : "",
-          benefit: s.benefit || "", description: s.description || ""
+          // Описание — HTML редактора, а идёт во всплывающую подсказку: только текст.
+          benefit: s.benefit || "", description: (s.description || "").replace(/<[^>]*>/g, "")
         };
       });
 
@@ -730,7 +731,7 @@ export class WarhammerVehicleSheet extends WarhammerStructuralSheet {
                        : vfBandKey === "long" || vfBandKey === "extreme" || vfBandKey === "out" ? "-10"
                        : "0";
     const vfRangeNote = vfMeasured ? `<div class="atk-range-info" style="font-size:0.82em;">Измеренная дистанция: ${vfMeasured.edgeM} м${shellHead.range ? ` (Дальность оружия: ${shellHead.range} м)` : ""}</div>${vfBandKey === "out" ? `
-      <div class="atk-recharge-warn">⚠ Цель вне дальности: ${vfMeasured.edgeM} м при максимуме ${shellHead.range * 3} м (3×Rng)</div>` : ""}` : "";
+      <div class="atk-recharge-warn">⚠ Цель вне дальности: ${vfMeasured.edgeM} м при максимуме ${shellHead.range * 3} м (3×RNG)</div>` : ""}` : "";
 
     // Без <form>: DialogV2 сам оборачивает содержимое в форму, и вложенная
     // ломала бы button.form, через который читаются поля.

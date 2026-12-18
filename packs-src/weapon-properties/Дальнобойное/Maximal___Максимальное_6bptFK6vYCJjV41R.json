@@ -4,8 +4,8 @@
   "img": "icons/svg/sword.svg",
   "folder": "xxMPmGqXM8wjzNqb",
   "system": {
-    "description": "Может быть активировано на максимальном режиме: +10 Rng, +1d10 урона, +2 Pen, +2 к радиусу свойства Blast (если оно у оружия есть) и свойство Recharge, удвоенный расход боеприпасов.",
-    "reminder": "⚡ Максимальное: усиленный режим (+урон/Pen/Rng, Recharge)",
+    "description": "Может быть активировано на максимальном режиме: +10 RNG, +1d10 урона, +2 Pen, +2 к радиусу свойства Blast (если оно у оружия есть) и свойство Recharge, удвоенный расход боеприпасов.",
+    "reminder": "⚡ Максимальное: усиленный режим (+урон/Pen/RNG, Recharge)",
     "category": "ranged",
     "hasRating": false,
     "hasRating2": false,

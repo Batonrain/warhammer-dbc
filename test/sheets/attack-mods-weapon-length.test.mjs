@@ -46,7 +46,7 @@ describe("situationalMods: «Более длинное оружие» — авт
     expect(mod).toBeTruthy();
     expect(mod.value).toBe(5);
     expect(mod.autoCheck).toBe(true);
-    expect(mod.note).toMatch(/Rng 4/);
+    expect(mod.note).toMatch(/RNG 4/);
   });
 
   it("оружие цели не короче — галочка есть, но не отмечена", () => {

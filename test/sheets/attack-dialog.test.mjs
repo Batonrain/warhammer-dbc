@@ -107,7 +107,7 @@ describe("разметка диалога: стрелковое оружие", (
     showAttackDialog(attacker({ items: [weapon, ammo] }), weapon);
 
     // 100 × 0,5 + 10 = 60м; половина боевой дистанции — 30м.
-    expect(captured.dialog.content).toContain("Rng = 100м ×0.5 +10м = 60м");
+    expect(captured.dialog.content).toContain("RNG = 100м ×0.5 +10м = 60м");
     expect(captured.dialog.content).toContain("Боевая: 30–60м");
   });
 
@@ -178,7 +178,7 @@ describe("разметка диалога: рукопашное оружие", (
 
     expect(html).toContain("Рукопашная атака");
     expect(html).not.toContain("Натиск (+20, движение ≥4м)");   // переехал в персистентную Базу
-    expect(html).not.toContain("Дистанции (Rng");
+    expect(html).not.toContain("Дистанции (RNG");
     expect(html).not.toContain("Магазин:");
   });
 
@@ -1377,14 +1377,14 @@ describe("Хват дальнобойного: 6 отложенных потре
       showAttackDialog(attacker({ items: [rifle, mod] }), rifle);
       // Хват "1р" — стартовый (первый в grips), значит уже применён (полосы
       // дальности "Дистанции" считаются от gripRange, не голого sys.range).
-      expect(captured.dialog.content).toContain("Rng = 50м");
+      expect(captured.dialog.content).toContain("RNG = 50м");
 
       resetCaptured();
       const rifle2р = weaponFor({ weaponClass: "basic", grips: "1р (2р)", range: 100 },
         { flags: { "warhammer-dbc.hudGrip": "2р" } });
       const mod2р = modOn(rifle2р.id, { grantsGrip: "1р", gripRangeMult: 0.5 });
       showAttackDialog(attacker({ items: [rifle2р, mod2р] }), rifle2р);
-      expect(captured.dialog.content).toContain("Rng = 100м");
+      expect(captured.dialog.content).toContain("RNG = 100м");
     });
   });
 

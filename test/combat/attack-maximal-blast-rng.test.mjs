@@ -168,7 +168,7 @@ describe("окно атаки: галочки и сетка дальности",
     showAttackDialog(attacker([w]), w);
     expect(captured.dialog.content).not.toContain("atk-plasma-blast");
     expect(captured.dialog.content).not.toContain("Взрыв(2)");
-    expect(captured.dialog.content).toContain("+10 Rng");
+    expect(captured.dialog.content).toContain("+10 RNG");
   });
 
   it("сетка дальности: второй вариант с Rng +10 лежит скрытым", () => {
@@ -177,7 +177,7 @@ describe("окно атаки: галочки и сетка дальности",
     const html = captured.dialog.content;
     expect(html).toContain("atk-range-normal");
     expect(html).toMatch(/atk-range-maximal" hidden/);
-    expect(html).toContain("Rng +10м = 40м");
+    expect(html).toContain("RNG +10м = 40м");
   });
 });
 

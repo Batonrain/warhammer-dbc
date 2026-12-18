@@ -77,7 +77,7 @@ export function applyAspect(data, key, aspect) {
       Object.assign(w.system, { rangeMin: num.claws[0], range: num.claws[1], meleeCategory: "Когти", meleeSubtype: "",
         weaponProps: [...(w.system.weaponProps ?? []).filter(p => p.key !== "crunch"), { key: "crippling", rating: num.crippling }, { key: "tearing" }] });
     }
-    data.items.push(trait("Birch Aspect / Аспект Берёзы", `Когти Rng ${num.claws.join("–")}, Crippling (${num.crippling}), Tearing; Lightning Attack.`));
+    data.items.push(trait("Birch Aspect / Аспект Берёзы", `Когти RNG ${num.claws.join("–")}, Crippling (${num.crippling}), Tearing; Lightning Attack.`));
     return ["Lightning Attack"];
   }
   if (aspect === "oak") {

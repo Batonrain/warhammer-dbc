@@ -224,6 +224,7 @@ import { importBooks }                from "./module/apps/books.mjs";
 import { registerHandlebarsHelpers }  from "./module/helpers/handlebars.mjs";
 import { registerHooks }              from "./module/hooks.mjs";
 import { registerCharacterStartButton } from "./module/apps/character-start.mjs";
+import { registerStatblockConverterButton } from "./module/apps/statblock/converter-app.mjs";
 import { showApplyDamageDialog }      from "./module/combat/damage.mjs";
 import { PACIFISM_CAPABILITY, PACIFISM_ATTACKED_FLAG, postPacifismGateCard } from "./module/combat/pacifism.mjs";
 import { blockRageReentry } from "./module/combat/frenzy.mjs";
@@ -1066,6 +1067,8 @@ registerHooks();
 // Кнопка «Начать создание персонажа» в панели «Актёры» (apps/character-start.mjs):
 // с неё начинается новый персонаж — с выбора Уровня стартовой игры.
 registerCharacterStartButton();
+// Кнопка «Конвертер профиля» (apps/statblock): текст профиля Книги Жертв → актёр.
+registerStatblockConverterButton();
 
 // ── Сокет: просьбы игрока к Мастеру и сообщения всем клиентам ─────────────────
 // Таблица действий и проверки прав — module/socket-handlers.mjs; отправка ГМу —

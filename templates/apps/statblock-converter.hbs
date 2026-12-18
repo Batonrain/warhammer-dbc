@@ -1,0 +1,68 @@
+<div class="wh-sbc">
+  <div class="wh-sbc-toolbar">
+    <label>Тип:
+      <select name="type">
+        {{#each types}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select>
+    </label>
+    <label>Папка:
+      <select name="folder">
+        <option value="">(без папки)</option>
+        {{#each folders}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select>
+    </label>
+    <span class="wh-sbc-spacer"></span>
+    <button type="button" data-act="check">Проверить</button>
+    <button type="button" class="wh-sbc-create" data-act="create" {{#if checked}}{{#unless canCreate}}disabled{{/unless}}{{/if}}>{{createLabel}}</button>
+    <button type="button" data-act="clear">Очистить</button>
+  </div>
+
+  <div class="wh-sbc-main">
+    <div class="wh-sbc-col">
+      <h3 class="wh-sbc-title">Текст профиля <span>(вставьте сюда, можно несколько через @)</span></h3>
+      <textarea name="text" class="wh-sbc-text" spellcheck="false"
+        placeholder="n Ноб-громила | 20&#10;grp Орки&#10;c 45 25 45 50 30 25 30 35 20 –&#10;ap Грубая броня: голова 2, руки 2, торс 4, ноги 2&#10;s Athletics +10; Intimidate +20&#10;t Crushing Blow; Iron Jaw&#10;r Brutal Charge (3), Unnatural T (2)&#10;m Choppa / Рубило | 1р | Топор | 0-1 | 1d10+6 R | 2 | Tearing | -1&#10;g $SLUGGA">{{text}}</textarea>
+    </div>
+
+    <div class="wh-sbc-col">
+      <h3 class="wh-sbc-title">Предпросмотр</h3>
+      <div class="wh-sbc-preview">
+        {{#unless checked}}<p class="wh-sbc-empty">Вставьте текст слева и нажмите «Проверить».</p>{{/unless}}
+        {{#each profiles as |p|}}
+        <section class="wh-sbc-profile{{#unless p.ok}} wh-sbc-bad{{/unless}}">
+          <h2>{{p.name}} <small>· Раны {{p.wounds}}{{#if p.group}} · {{p.group}}{{/if}}</small></h2>
+          <table class="wh-sbc-chars">
+            <tr>{{#each p.chars}}<th>{{label}}</th>{{/each}}</tr>
+            <tr>{{#each p.chars}}<td>{{value}}{{#if extra}}<small>{{extra}}</small>{{/if}}</td>{{/each}}</tr>
+          </table>
+          <p><b>Броня:</b> {{p.armour}}</p>
+          <p><b>Скорость, Инициатива:</b> считает лист</p>
+          <p><b>Навыки:</b> {{p.skills}}</p>
+          {{#if p.talents.length}}<p><b>Таланты:</b>
+            {{#each p.talents}}<span class="wh-sbc-chip wh-sbc-{{status}}">{{name}}{{#if (eq status "found")}} ✓{{else}} — новый, без автоматики{{/if}}</span>{{/each}}</p>{{/if}}
+          {{#if p.traits.length}}<p><b>Черты:</b>
+            {{#each p.traits}}<span class="wh-sbc-chip wh-sbc-{{status}}">{{name}}{{#if (eq status "found")}} ✓{{else}} — новая, только текст{{/if}}</span>{{/each}}</p>{{/if}}
+          {{#if p.weapons.length}}<p><b>Оружие:</b>
+            {{#each p.weapons}}<span class="wh-sbc-chip wh-sbc-{{#if (eq status "found")}}found{{else}}row{{/if}}">{{label}}{{#if (eq status "found")}} ✓ из компендиума{{else}} — создать по строке{{/if}}</span>{{/each}}</p>
+          <table class="wh-sbc-weapons">
+            <tr><th>Оружие</th><th>Дальн.</th><th>Урон</th><th>Проб.</th><th>Свойства</th><th>Bl</th></tr>
+            {{#each p.weapons}}<tr><td>{{label}}</td><td>{{range}}</td><td>{{damage}}</td><td>{{pen}}</td><td>{{props}}</td><td>{{balance}}</td></tr>{{/each}}
+          </table>{{/if}}
+          {{#if p.gear}}<p><b>Снаряжение:</b> {{p.gear}}</p>{{/if}}
+          <p><b>Описание и особые правила</b> → в «Заметки» листа</p>
+        </section>
+        {{/each}}
+      </div>
+    </div>
+  </div>
+
+  <div class="wh-sbc-check">
+    <b>Проверка:</b>
+    {{#if checked}}
+      <span class="wh-sbc-ok">✓ {{summary}}</span>
+      {{#each msgs}}<div class="wh-sbc-msg wh-sbc-{{level}}">{{#if (eq level "error")}}✖{{else if (eq level "warn")}}⚠{{else}}ℹ{{/if}} {{text}}</div>{{/each}}
+      {{#if errors}}<div class="wh-sbc-msg wh-sbc-error"><b>Ошибок: {{errors}}</b> — профили с ошибками не создаются.</div>
+      {{else}}<div class="wh-sbc-msg"><b class="wh-sbc-ok">Ошибок нет</b> — кнопка «Создать актёра» доступна.</div>{{/if}}
+    {{else}}<span class="wh-sbc-dim">ещё не проверялось</span>{{/if}}
+  </div>
+</div>

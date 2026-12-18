@@ -14,7 +14,8 @@ vi.mock("../../module/helpers/test-card.mjs", () => ({ postTestCard: vi.fn(async
 const used = new Set();
 vi.mock("../../module/rules/cooldown.mjs", () => ({
   isThrottleReady: vi.fn((doc, flag) => !used.has(flag)),
-  markThrottleUsed: vi.fn(async (doc, flag) => { used.add(flag); })
+  markThrottleUsed: vi.fn(async (doc, flag) => { used.add(flag); }),
+  capabilityUsedPatch: vi.fn((doc, flag) => { used.add(flag); return {}; })
 }));
 vi.mock("../../module/combat/action-economy.mjs", () => ({
   isEncounterActive: () => true, hasActionEconomy: () => true, canSpendReaction: () => true,
@@ -36,6 +37,12 @@ const host = (talents, control = null, demon = null) => {
   };
   a.setFlag = vi.fn(async (s, k, v) => { a.flags[s][k] = v; });
   a.unsetFlag = vi.fn(async (s, k) => { delete a.flags[s][k]; });
+  a.update = vi.fn(async upd => {
+    for (const [k, v] of Object.entries(upd)) {
+      const key = k.replace("flags.warhammer-dbc.", "");
+      if (key.startsWith("-=")) delete a.flags["warhammer-dbc"][key.slice(2)]; else a.flags["warhammer-dbc"][key] = v;
+    }
+  });
   return a;
 };
 

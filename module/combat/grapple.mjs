@@ -1453,7 +1453,7 @@ export function grappleAttackBlockReason(actor, weapon, targetActor, { isMelee =
     const partner = grapplePartner(actor);
     if (!partner || !targetActor || targetActor.uuid !== partner.uuid) return "";
     if (isMelee) {
-      if ((Number(weapon?.system?.range) || 0) > 1) return "по цели Захвата — только оружием с Rng 0–1";
+      if ((Number(weapon?.system?.range) || 0) > 1) return "по цели Захвата — только оружием с RNG 0–1";
       if (baseKey && baseKey !== "standard") return "по цели Захвата — только Стандартной Атакой";
       return "";
     }
@@ -1588,7 +1588,7 @@ export function showGrappleDialog(actor) {
         return remaining > 0 ? ` Новое щупальце отрастёт через ~${Math.ceil(remaining / 3600)}ч.` : "";
       })()}</div>`
     : role === "attacker"
-      ? `<div style="font-size:0.82em;margin-bottom:6px;">Вы держите${partner ? ` ${esc(partner.name)}` : ""}: Атакующий в Захвате. Атаки по другим — без ограничений; по цели — оружием Rng 0–1 Стандартной Атакой или из пистолета.</div>`
+      ? `<div style="font-size:0.82em;margin-bottom:6px;">Вы держите${partner ? ` ${esc(partner.name)}` : ""}: Атакующий в Захвате. Атаки по другим — без ограничений; по цели — оружием RNG 0–1 Стандартной Атакой или из пистолета.</div>`
       : role === "target"
         ? `<div style="font-size:0.82em;margin-bottom:6px;">Вас держат${partner ? ` (${esc(partner.name)})` : ""}: только действия Цели или не-Физические.${freeHands ? ` Свободных рук: ${freeHands} — ими можно действовать без ограничений Борьбы.` : ""}</div>`
         : `<div style="font-size:0.82em;margin-bottom:6px;">Захват заведён до разделения ролей — оба видят все действия, кто держит, решается за столом.</div>`;
