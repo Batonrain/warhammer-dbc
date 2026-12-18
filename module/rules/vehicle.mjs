@@ -145,7 +145,7 @@ export function prepareVehicleDerived(items, system, { spdBonus = 0, gravStopped
 
   const strMod  = Number(ch.strength) || 0;
   const unS     = Number(ch.unnaturalS) || 0;
-  const sBonus  = Math.floor((strMod + unS) / 10);   // S.b шагохода
+  const sBonus  = Math.floor(strMod / 10) + unS;   // S.b шагохода: «S+Un.S=S.b», S 85+6=14 (Книга Машин, стр. 3)
 
   const structVal = Number(system.structure?.value) || 0;
   const structMax = Number(system.structure?.max) || 0;
