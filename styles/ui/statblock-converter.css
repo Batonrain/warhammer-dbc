@@ -1,0 +1,77 @@
+/* ═══════════════════════════════════════════════════════
+   Конвертер профиля — текст → лист (module/apps/statblock)
+   Только токены --wh-*: обе темы берут цвета из variables.css.
+═══════════════════════════════════════════════════════ */
+
+.wh-sbc .window-content { background: var(--wh-parchment); color: var(--wh-text); padding: 0; }
+
+.wh-sbc { display: flex; flex-direction: column; height: 100%; gap: 8px; }
+
+.wh-sbc-toolbar {
+  display: flex; align-items: center; gap: 12px; padding: 8px 12px;
+  background: var(--wh-panel-bg); border-bottom: 1px solid var(--wh-border); flex: 0 0 auto;
+}
+.wh-sbc-toolbar label { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.wh-sbc-toolbar select { width: auto; min-width: 160px; background: var(--wh-input-bg); color: var(--wh-text); }
+.wh-sbc-spacer { flex: 1; }
+.wh-sbc-toolbar button {
+  width: auto; padding: 4px 16px; font-weight: bold; cursor: pointer;
+  background: var(--wh-panel-mid); color: var(--wh-text-light); border: 1px solid var(--wh-border);
+}
+.wh-sbc-toolbar button.wh-sbc-create { background: var(--wh-red-tab); }
+.wh-sbc-toolbar button:disabled { opacity: 0.45; cursor: default; }
+
+.wh-sbc-main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 12px; min-height: 0; }
+.wh-sbc-col { display: flex; flex-direction: column; min-height: 0; }
+.wh-sbc-title {
+  margin: 0 0 4px; border: none; color: var(--wh-red); font-size: 0.95em;
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.wh-sbc-title span { text-transform: none; letter-spacing: 0; font-weight: normal; }
+
+.wh-sbc-text {
+  flex: 1; resize: none; font-family: monospace; font-size: 0.95em; line-height: 1.45;
+  background: var(--wh-panel-dark); color: var(--wh-text-light); border: 1px solid var(--wh-border); padding: 8px;
+}
+
+.wh-sbc-preview {
+  flex: 1; overflow-y: auto; padding: 8px 10px;
+  background: var(--wh-input-bg); border: 1px solid var(--wh-border);
+}
+.wh-sbc-empty, .wh-sbc-dim { color: var(--wh-text-mid); font-style: italic; }
+.wh-sbc-profile + .wh-sbc-profile { margin-top: 14px; padding-top: 10px; border-top: 2px dashed var(--wh-border); }
+.wh-sbc-profile h2 { margin: 0 0 6px; border-bottom: 2px solid var(--wh-red); }
+.wh-sbc-profile h2 small { font-size: 0.6em; color: var(--wh-text-mid); }
+.wh-sbc-profile p { margin: 4px 0; }
+.wh-sbc-bad h2 { color: var(--wh-red); }
+
+.wh-sbc-chars, .wh-sbc-weapons { width: 100%; border-collapse: collapse; margin: 4px 0 6px; text-align: center; }
+.wh-sbc-chars th, .wh-sbc-weapons th { background: var(--wh-panel-mid); color: var(--wh-text-light); padding: 3px 4px; }
+.wh-sbc-chars td, .wh-sbc-weapons td { border: 1px solid var(--wh-border-light); padding: 3px 4px; }
+.wh-sbc-chars td small { display: block; font-size: 0.75em; color: var(--wh-text-mid); }
+
+.wh-sbc-chip {
+  display: inline-block; margin: 1px 2px; padding: 0 6px; border: 1px solid; border-radius: 4px; font-size: 0.92em;
+}
+.wh-sbc-chip.wh-sbc-found { border-color: var(--wh-xp-current); color: var(--wh-xp-current); }
+.wh-sbc-chip.wh-sbc-new   { border-color: #b8860b; color: #b8860b; }
+.wh-sbc-chip.wh-sbc-row   { border-color: var(--wh-link); color: var(--wh-link); }
+
+.wh-sbc-check {
+  flex: 0 0 auto; max-height: 30%; overflow-y: auto; margin: 0 12px 12px; padding: 8px 10px;
+  background: var(--wh-input-bg); border: 1px solid var(--wh-border);
+}
+.wh-sbc-msg { margin-top: 2px; }
+.wh-sbc-ok { color: var(--wh-xp-current); }
+.wh-sbc-msg.wh-sbc-warn { color: #b8860b; }
+.wh-sbc-msg.wh-sbc-error { color: var(--wh-xp-spent); }
+.wh-sbc-msg.wh-sbc-info { color: var(--wh-text-mid); }
+
+/* Кнопка в панели «Актёры» — как соседняя «Начать создание персонажа». */
+#sidebar .wh-sbc-open,
+.directory .wh-sbc-open {
+  display: block; width: 100%; margin: 4px 0 0; padding: 4px 6px; cursor: pointer; font-size: 0.86em;
+  color: #d8ffe8; background: #123a26; border: 1px solid #2f9e6a; border-radius: 4px;
+}
+#sidebar .wh-sbc-open:hover,
+.directory .wh-sbc-open:hover { background: #1b5c3b; }

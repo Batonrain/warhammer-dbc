@@ -238,7 +238,7 @@ export const VEHICLE_WEAPONS = [
 
   // ═══════════════ АРТИЛЛЕРИЯ ═══════════════
   VW(ARTY, "Medusa Siege Cannon / Осадная Пушка Медуза", { r:3, type:"solid", rng:3000, rof:"S/–/–", dmg:"5d10+12 X", pen:14, clip:"1/18", rld:"2", props:"Arcing, Blast (10), Concussive (3), Ordnance, Proven (3)" }),
-  VW(ARTY, "Earthshaker Cannon / Пушка Сотрясатель", { r:2, type:"solid", rng:7000, rof:"S/–/–", dmg:"4d10+10 X", pen:8, clip:"1/20", rld:"2", props:"Arcing, Blast (20), Concussive (3), Ordnance", note:"Тяжёлая артиллерия (не стреляет в Ход движения кроме Поворота на месте). Долет: снаряды летят Rng м/Ход." }),
+  VW(ARTY, "Earthshaker Cannon / Пушка Сотрясатель", { r:2, type:"solid", rng:7000, rof:"S/–/–", dmg:"4d10+10 X", pen:8, clip:"1/20", rld:"2", props:"Arcing, Blast (20), Concussive (3), Ordnance", note:"Тяжёлая артиллерия (не стреляет в Ход движения кроме Поворота на месте). Долет: снаряды летят RNG м/Ход." }),
   VW(ARTY, "Stormshard Mortar / Мортира Осколочный Шторм", { r:2, type:"solid", rng:3000, rof:"S/2/–", dmg:"2d10+4 X(Fr)", pen:2, clip:40, rld:"4", props:"Arcing, Blast (10), Quad" }),
   VW(ARTY, "Manticore Launcher / Пусковая Установка Мантикора", { r:3, type:"launcher", rng:8000, rof:"S/2/4", dmg:"", pen:0, clip:4, rld:"4×4", props:"", note:"Ракеты Мантикоры (5 т каждая), перезарядка только с машины снабжения. Профиль по типу ракеты." }),
 

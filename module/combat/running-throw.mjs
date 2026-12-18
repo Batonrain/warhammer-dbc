@@ -50,7 +50,7 @@ export async function offerRunningThrow(actor) {
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="wh-roll-result">
       <div class="roll-header">${rollIcon("run", "#b0a080")}${esc(actor.name)} — Бросок на Бегу</div>
-      <div class="roll-threshold">Раз в Ход, пока вы двигаетесь: Acrobatics−10 → дополнительный бросок метательным оружием или гранатой (не бомбой) свободным действием. Rng падает до S.b×2 м; Атакой Хода не считается. Тест тратит попытку, даже если провален.</div>
+      <div class="roll-threshold">Раз в Ход, пока вы двигаетесь: Acrobatics−10 → дополнительный бросок метательным оружием или гранатой (не бомбой) свободным действием. RNG падает до S.b×2 м; Атакой Хода не считается. Тест тратит попытку, даже если провален.</div>
       <button class="wh-running-throw-btn" type="button" data-actor-uuid="${esc(actor.uuid)}">🤸 Бросок на Бегу — Acrobatics−10</button>
     </div>`
   });
@@ -88,7 +88,7 @@ export async function resolveRunningThrowClick(actorUuid) {
     outcome: success
       ? `<span class="roll-success">Успех (${deg}) — дополнительный бросок свободным действием</span>`
       : `<span class="roll-failure">Провал — броска нет, попытка этого Хода потрачена</span>`,
-    sections: success ? [`<div class="roll-threshold">Rng — S.b×2 м; Атакой Хода бросок не считается.</div>${buttons}`] : []
+    sections: success ? [`<div class="roll-threshold">RNG — S.b×2 м; Атакой Хода бросок не считается.</div>${buttons}`] : []
   }, { rolls: [roll] });
   return true;
 }

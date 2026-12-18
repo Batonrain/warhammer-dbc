@@ -2693,7 +2693,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
     for (const pDoc of [targetTokenDoc, ...friendlyContactTokenDocs(targetTokenDoc)]) {
       if (pDoc?.actor === actor || !palisadeTriggers(pDoc?.actor, sys.range)) continue;
       offerFreeAttack(pDoc, attackerTokenDoc,
-        `Частокол: ${esc(actor.name)} бьёт ${esc(defenderActor?.name ?? "цель")} оружием короче (Rng ${Number(sys.range) || 0}) — удар ${esc(pDoc.name)} до его удара`);
+        `Частокол: ${esc(actor.name)} бьёт ${esc(defenderActor?.name ?? "цель")} оружием короче (RNG ${Number(sys.range) || 0}) — удар ${esc(pDoc.name)} до его удара`);
     }
   }
 

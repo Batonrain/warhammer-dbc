@@ -76,6 +76,11 @@ export function _getCompatibleAmmo(actor, weapon, sysOverride = null) {
   return actor.items.filter(i => ammoFitsWeapon(i, weapon, sysOverride));
 }
 
+/** Чем можно сменить боеприпас при полном магазине: подходящие, кроме заряженного, и с запасом. */
+export function swapAmmoCandidates(compatAmmo, loadedAmmoId) {
+  return (compatAmmo || []).filter(a => a.id !== loadedAmmoId && (Number(a.system?.quantity) || 0) > 0);
+}
+
 export async function _showAmmoSelectDialog(weapon, compatAmmo) {
   return new Promise(resolve => {
     let resolved = false;
@@ -217,18 +222,21 @@ export async function _reloadWeapon(actor, weapon, { profileIdx = null } = {}) {
   const curMag = sys.magazineCur || 0;
   const needed = maxMag - curMag;
 
-  if (needed <= 0) {
-    ui.notifications.info(`${barrel}: магазин уже полон (${curMag}/${maxMag}).`);
-    return;
-  }
-
   // Саботаж: лента/кабель отсоединены (combat/clear-jam.mjs) — перезарядка подсоединяет тот же запас, боеприпас не тратится.
   const reconnect = ownIdx < 0 ? weapon.getFlag?.("warhammer-dbc", FEED_DISCONNECTED_FLAG) : null;
   const reconnecting = reconnect != null;
 
+  // Полный магазин — перезарядка только сменой боеприпаса (новое оружие из пака всегда полное:
+  // без этого первое заряжание Фторированным/спецпатронами молча не происходило, QA L7 12.12).
+  const swapAmmo = needed <= 0 && maxMag > 0 && !reconnecting ? swapAmmoCandidates(_getCompatibleAmmo(actor, weapon, sys), sys.loadedAmmoId) : [];
+  if (needed <= 0 && !swapAmmo.length) {
+    ui.notifications.info(`${barrel}: магазин уже полон (${curMag}/${maxMag}).`);
+    return;
+  }
+
   // Досылание: у носителя Таланта и при выполненных условиях (руки, раз в Ход, тип оружия) —
   // сначала предлагаем дослать один патрон; отказ — обычная перезарядка.
-  if (!reconnecting && chamberInAvailable(actor, weapon) && !chamberInBlockReason(weapon, {
+  if (!swapAmmo.length && !reconnecting && chamberInAvailable(actor, weapon) && !chamberInBlockReason(weapon, {
         ...chamberInContext(actor, weapon),
         magazineCur: curMag, magazineMax: maxMag })) {
     const choice = await _askChamberIn(barrel, curMag, maxMag);
@@ -246,6 +254,12 @@ export async function _reloadWeapon(actor, weapon, { profileIdx = null } = {}) {
   let preferredAmmo  = loadedAmmoId
     ? compatAmmo.find(a => a.id === loadedAmmoId)
     : null;
+
+  // Смена боеприпаса при полном магазине — всегда через окно выбора: отмена ничего не стоит.
+  if (swapAmmo.length) {
+    preferredAmmo = await _showAmmoSelectDialog(weapon, swapAmmo);
+    if (!preferredAmmo) return;
+  }
 
   if (!reconnecting && !preferredAmmo && compatAmmo.length === 1) {
     preferredAmmo = compatAmmo[0];

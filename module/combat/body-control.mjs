@@ -13,7 +13,7 @@ import {
   hasSwitch, hasSharedDefense, bodyController, otherSoul, secondSoulDefence
 } from "../rules/body-control.mjs";
 import { twinDemonOf } from "../rules/twin-spirit.mjs";
-import { isThrottleReady, markThrottleUsed } from "../rules/cooldown.mjs";
+import { isThrottleReady, markThrottleUsed, capabilityUsedPatch } from "../rules/cooldown.mjs";
 import {
   isEncounterActive, hasActionEconomy, canSpendReaction, hasReactedToAttack, markReactedToAttack, actionBlockReason, _maybeClearAiming
 } from "./action-economy.mjs";
@@ -28,15 +28,20 @@ const line = html => `<div class="roll-threshold">${html}</div>`;
 export async function useSwitch(actor) {
   if (!actor) return;
   if (!hasSwitch(actor)) return ui.notifications?.warn("Подменить: нет Таланта Switch.");
-  const inCombat = isEncounterActive() && hasActionEconomy(actor);
-  if (inCombat && !isThrottleReady(actor, SWITCH_FLAG, "turn")) {
+  // Без условия «идёт бой»: вне боя отметка и проверка «раз в Ход» сами ничего
+  // не делают (rules/cooldown.mjs). В живом бою (QA 11.12) отметка с этим
+  // условием не ставилась, и «Подменить» срабатывало сколько угодно раз за Ход.
+  if (!isThrottleReady(actor, SWITCH_FLAG, "turn")) {
     return ui.notifications?.warn("Подменить: в этом Ходу контроль уже передавали (раз в Ход).");
   }
   const from = bodyController(actor);
   const to = otherSoul(from);
-  if (to === "demon") await actor.setFlag(NS, BODY_CONTROL_FLAG, "demon");
-  else await actor.unsetFlag(NS, BODY_CONTROL_FLAG);
-  if (inCombat) await markThrottleUsed(actor, SWITCH_FLAG, "turn");
+  // Смена души и метка «раз в Ход» — одним обновлением: отдельная метка после
+  // setFlag(bodyControl) в живом бою затиралась (QA 12.12), второй клик проходил.
+  await actor.update({
+    [to === "demon" ? `flags.${NS}.${BODY_CONTROL_FLAG}` : `flags.${NS}.-=${BODY_CONTROL_FLAG}`]: to === "demon" ? "demon" : null,
+    ...capabilityUsedPatch(actor, SWITCH_FLAG, "turn")
+  });
   const demon = twinDemonOf(actor);
   const toName = to === "demon" ? (demon?.name ? `демон «${esc(demon.name)}»` : "демон") : "хост";
   await postTestCard(actor, {

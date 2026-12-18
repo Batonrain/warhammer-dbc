@@ -288,7 +288,7 @@ export class WeaponModData extends foundry.abstract.TypeDataModel {
         overwatchArc:  new NumberField({ initial: 0, integer: true, nullable: false, label: "Сектор Караула до (°), 0 — нет" }),
         // Модуль Ярнсрума: «одной рукой — метнуть как метательное с Rng S.b×2, по WS или BS на выбор; раз в Ход
         // свободным действием вернуть в руку» (профиль combat/weapon-profiles.mjs::jarnthrumaThrowProfile).
-        jarnthruma:    new BooleanField({ initial: false, label: "Метнуть одной рукой, Rng S.b×2 (Модуль Ярнсрума)" }),
+        jarnthruma:    new BooleanField({ initial: false, label: "Метнуть одной рукой, RNG S.b×2 (Модуль Ярнсрума)" }),
         // Фантазм Поле: «люди (не Астартес и не Ксеносы) в поле зрения и в ½P м от включённого поля — +5 к Морали
         // и +1 Успех к эффектам Команд» (rules/phantasm-field.mjs).
         phantasmField: new BooleanField({ initial: false, label: "Аура: +5 Морали, +1 Успех Команд людям (Фантазм Поле)" })

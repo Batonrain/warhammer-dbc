@@ -41,7 +41,8 @@
         "key": "flame"
       },
       {
-        "key": "linger"
+        "key": "linger",
+        "rating": "2d10"
       },
       {
         "key": "spray"

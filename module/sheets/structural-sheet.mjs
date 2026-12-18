@@ -11,6 +11,7 @@
 
 import { actorFactionsContext } from "../apps/actor-factions.mjs";
 import { sendToGM } from "../helpers/gm-socket.mjs";
+import { stripEffectOverrides } from "../helpers/effect-overrides-submit.mjs";
 
 export class WarhammerStructuralSheet
   extends foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.sheets.ActorSheetV2) {
@@ -32,6 +33,16 @@ export class WarhammerStructuralSheet
     context.derived = sys.derived || {};
     context.isGM    = game.user.isGM;
     return context;
+  }
+
+  /**
+   * Прибавки ActiveEffect не уходят из формы в базу (иначе максимум Реакций
+   * Орды и т.п. рос бы на каждую правку листа) — helpers/effect-overrides-submit.mjs.
+   * @override
+   */
+  _processFormData(event, form, formData) {
+    stripEffectOverrides(formData.object, this.actor);
+    return super._processFormData(event, form, formData);
   }
 
   /** Обогащение текстового поля тем же рецептом, что у всех структурных

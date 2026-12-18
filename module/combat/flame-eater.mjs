@@ -61,7 +61,7 @@ export async function startFlameEating(actor, attackId = "") {
   await actor.setFlag(NS, FLAME_EATER_FLAG, flameEaterStart(ctx));
   return postTestCard(actor, { title, lines: [
     line(`До конца Раунда ${ctx.round} втягивает все стрелковые атаки с E Dmg по себе и по целям в ${FLAME_EATER_RADIUS} м от себя (кроме атак со спины).`),
-    line("Со следующего Хода — «Выпущенное пламя» (Полное действие, Rng 30 м, S, Spray).")
+    line("Со следующего Хода — «Выпущенное пламя» (Полное действие, RNG 30 м, S, Spray).")
   ] }, { sound: false });
 }
 
@@ -128,7 +128,7 @@ export async function flameEaterTurnStart(actor) {
   if (!source) return false;
   await actor.createEmbeddedDocuments("Item", [flameEaterWeapon(flag, source)]);
   await postTestCard(actor, { title: `Пожиратель Пламени — ${esc(actor.name)}`, lines: [
-    line(`Светится жаром изо рта и глаз: на листе «Выпущенное пламя» — Dmg <b>${esc(flag.dmg)}</b>, Pen <b>${Number(flag.pen) || 0}</b>, Rng 30 м, S, Spray.`),
+    line(`Светится жаром изо рта и глаз: на листе «Выпущенное пламя» — Dmg <b>${esc(flag.dmg)}</b>, Pen <b>${Number(flag.pen) || 0}</b>, RNG 30 м, S, Spray.`),
     line("Выстрел — Полное действие. Пока пламя не выпущено, пожирать снова нельзя.")
   ] }, { sound: false });
   return true;

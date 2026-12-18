@@ -688,7 +688,7 @@
           <tr class="shield-ctl-row" data-item-id="{{w.id}}"> <td colspan="8" class="shield-ctl-cell">
             <span class="shield-ap-badge" title="Броня щита на прикрываемых зонах">AP {{w.shieldAP}}</span>
             {{#if w.shieldFormAny}}<label class="shield-form" title="Подтип «Любой»: щит прикрывает как стандартный щит выбранной формы">Форма: <select class="shield-form-select {{#unless w.shieldForm}}is-empty{{/unless}}" data-item-id="{{w.id}}"><option value="">— выбрать —</option>{{#each w.shieldForms as |f|}}<option value="{{f}}" {{#if (eq f w.shieldForm)}}selected{{/if}}>{{f}}</option>{{/each}}</select></label>{{/if}}
-            {{#if (and w.shieldFormAny (not w.shieldForm))}}<span class="shield-form-warn">пока форма не выбрана, щит ничего не прикрывает</span>{{else}}<span class="shield-cover" title="Что прикрывает щит">{{w.shieldCoverage}}</span>{{/if}}
+            {{#if (and w.shieldFormAny (not w.shieldForm))}}<span class="shield-form-warn" title="Выберите форму в списке «Форма»: щит прикроет те же зоны, что стандартный щит этой формы">пока форма не выбрана, щит ничего не прикрывает</span>{{else}}<span class="shield-cover" title="Что прикрывает щит">{{w.shieldCoverage}}</span>{{/if}}
             <span class="shield-ctl-spacer"></span>
             <button type="button" class="shield-hand-btn {{#if (eq w.shieldHand 'left')}}is-on{{/if}}" data-item-id="{{w.id}}" data-hand="left" title="Щит в левой руке">Л</button>
             <button type="button" class="shield-hand-btn {{#if (eq w.shieldHand 'right')}}is-on{{/if}}" data-item-id="{{w.id}}" data-hand="right" title="Щит в правой руке">П</button>

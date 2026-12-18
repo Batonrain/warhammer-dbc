@@ -647,7 +647,7 @@
                   {{#if c.origin}}<span title="Откуда груз">из: {{c.origin}}</span>{{/if}}
                   {{#if c.consignee}}<span title="Кому предназначен">кому: {{c.consignee}}</span>{{/if}}
                 </div>
-                {{#if c.description}}<div class="cargo-row-desc">{{c.description}}</div>{{/if}}
+                {{#if c.description}}<div class="cargo-row-desc">{{{c.description}}}</div>{{/if}}
               </div>
               <div class="cargo-qty">
                 <button type="button" class="cargo-qty-step" data-action="cargoQtyStep" data-step="-1" title="Убавить">−</button>

@@ -65,7 +65,7 @@ export function hordeExtraHits({
   if (powerField) { hits += 1; notes.push("Силовое Поле: +1"); }
   if (spray) {
     const sprayHits = Math.floor(Math.max(0, Number(range) || 0) / 5);
-    if (sprayHits > 0) { hits += sprayHits; notes.push(`Распыление (Rng ${range}): +${sprayHits}`); }
+    if (sprayHits > 0) { hits += sprayHits; notes.push(`Распыление (RNG ${range}): +${sprayHits}`); }
   }
   // Размер атакующего важен только в рукопашной: «Персонажи Размером 1 и более,
   // сражающиеся против орд существ Размером 0 и менее, получают ещё +1

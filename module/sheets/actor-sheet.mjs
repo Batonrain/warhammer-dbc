@@ -1,4 +1,5 @@
 import { activateEliteListeners } from "./elite-picker.mjs";
+import { stripEffectOverrides } from "../helpers/effect-overrides-submit.mjs";
 import { buyEliteArchetype } from "../apps/elite-buy.mjs";
 import { activateHaemonculusListeners } from "./tabs/haemonculus.mjs";
 import { openItemPicker, talentCategory } from "./item-picker.mjs";
@@ -1067,6 +1068,9 @@ export class WarhammerCharacterSheet
       .map(el => el.name)
       .filter(Boolean);
     zeroBlankNumbers(formData.object, names);
+    // Прибавки эффектов не уходят в базу (Эльданар/Эльдарское Тело копили
+    // Судьбу и Реакции на каждую правку листа) — helpers/effect-overrides-submit.mjs.
+    stripEffectOverrides(formData.object, this.actor);
     return super._processFormData(event, form, formData);
   }
 

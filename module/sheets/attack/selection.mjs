@@ -462,7 +462,7 @@ export function buildSelection(v) {
       chargeLengthBonus ? `Длина Оружия: цель длиннее на 3+ — Натиск даёт ей +5 Избегание` : "",
       extraEvasionMod ? `Рипост: Избегания цели ${extraEvasionMod} против этой атаки` : "",
       (hasVariableLength && length !== sys.range) ? `Длина Оружия: выбрана ${length} вместо максимума ${sys.range} — влияет на правила 1/2/4 Длины Оружия (стр. 39)` : "",
-      (sizeBonus > 0 && isMelee && !LONG_ARMS_EXCLUDED_GRIPS.has(gKey)) ? `Длинные Руки: Размер +${sizeBonus} к досягаемости (эфф. Rng ${effRange})` : ""
+      (sizeBonus > 0 && isMelee && !LONG_ARMS_EXCLUDED_GRIPS.has(gKey)) ? `Длинные Руки: Размер +${sizeBonus} к досягаемости (эфф. RNG ${effRange})` : ""
     ].filter(Boolean).join("<br>");
 
     return {

@@ -331,7 +331,7 @@
           <img class="veh-gear-img veh-gear-open" data-action="itemOpen" src="{{g.img}}"/>
           <div class="veh-gear-main">
             <div class="veh-gear-title veh-gear-open" data-action="itemOpen">{{g.name}} <span class="veh-gear-rarity" title="{{g.rarityLabel}}">{{g.rarity}}</span></div>
-            <div class="veh-gear-desc">{{g.description}}</div>
+            <div class="veh-gear-desc">{{{g.description}}}</div>
           </div>
           <label class="veh-gear-active" title="Установлено / активно"><input class="veh-gear-toggle" type="checkbox" {{#if g.active}}checked{{/if}}/></label>
           <a class="veh-gear-del" data-action="itemDelete" title="Удалить"><i class="fas fa-times"></i></a>

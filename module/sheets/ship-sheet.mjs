@@ -934,9 +934,9 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
         <div class="atk-dlg-row"><label>Прицел / Aimer (+):</label><input id="sf-aim" type="number" value="${aimer}"/></div>
         <div class="atk-dlg-row"><label>Дальность:</label>
           <select id="sf-range">
-            <option value="10">Ближе Rng/2 (+10)</option>
-            <option value="0" selected>В пределах Rng (0)</option>
-            <option value="-10">Дальше Rng (−10)</option>
+            <option value="10">Ближе RNG/2 (+10)</option>
+            <option value="0" selected>В пределах RNG (0)</option>
+            <option value="-10">Дальше RNG (−10)</option>
           </select>
         </div>
         <div class="atk-dlg-row"><label>Доп. модификатор:</label><input id="sf-mod" type="number" value="0"/></div>
@@ -1405,7 +1405,7 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
       <div class="salvo-list">${list}</div>
       <div class="atk-dlg-row"><label>BS канонира${gunName ? ` (${gunName})` : ""}:</label><input id="sv-bs" type="number" value="${gunBS}"/></div>
       <div class="atk-dlg-row"><label>Прицел / Aimer (+):</label><input id="sv-aim" type="number" value="${aimer}"/></div>
-      <div class="atk-dlg-row"><label>Дальность:</label><select id="sv-range"><option value="10">Ближе Rng/2 (+10)</option><option value="0" selected>В пределах Rng (0)</option><option value="-10">Дальше Rng (−10)</option></select></div>
+      <div class="atk-dlg-row"><label>Дальность:</label><select id="sv-range"><option value="10">Ближе RNG/2 (+10)</option><option value="0" selected>В пределах RNG (0)</option><option value="-10">Дальше RNG (−10)</option></select></div>
       <div class="atk-dlg-row"><label>Доп. модификатор:</label><input id="sv-mod" type="number" value="0"/></div>
       <div class="atk-dlg-row"><label>Пустотные щиты цели:</label><input id="sv-vs" type="number" value="${tgtVS}" min="0"/></div>
       <div class="atk-dlg-row"><label>Броня цели:</label><input id="sv-arm" type="number" value="${tgtArm}" min="0"/></div>

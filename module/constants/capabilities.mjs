@@ -728,7 +728,7 @@ export const CAPABILITIES = {
     label: "Стрела Кхейна: стрельба одной рукой, дальность при этом не режется",
     source: "Книга Аэльдари, Арсенал/Сюрикен: «Персонаж, обладающий любым Путем Воина " +
             "на уровне Следующий, может стрелять из этого оружия держа его в одной руке " +
-            "без траты в Rng». Выдаётся источником правил «paths» (rules/library/paths.mjs), " +
+            "без траты в RNG». Выдаётся источником правил «paths» (rules/library/paths.mjs), " +
             "список подходящего оружия — там же (PATH_ONE_HANDED_WEAPONS).",
     reader: "module/sheets/attack-dialog.mjs — pathOneHandGrip; module/rules/hands.mjs — availableRangedGrips"
   },
@@ -1665,7 +1665,7 @@ export const CAPABILITIES = {
   "throwing.core.runningThrow": {
     label: "Раз в Ход, совершая любое Движение, персонаж может пройти Acrobatics−10, чтобы совершить дополнительную атаку метательным оружием или гранат…",
     source: "Running Throw / Бросок на Бегу",
-    reader: "module/combat/running-throw.mjs (offerRunningThrow ← combat/movement-actions.mjs::markMovedThisTurn на первом Движении Хода в бою; resolveRunningThrowClick: Acrobatics−10, «раз в Ход» тратится попыткой), module/rules/throwing-talents.mjs (runningThrowEligibleWeapon, флаги runningThrowUsed/Pending), module/combat/free-shot.mjs (kind runningThrow → окно атаки без ОД), module/sheets/attack-dialog.mjs (Rng S.b×2), module/rules/run-and-gun.mjs (не запирает прицел, не Атака Хода), module/hooks.mjs. Допущения: бомба = weaponType explosive; «любое Движение» = первое Движение Хода (действие Движения или перемещение токена)"
+    reader: "module/combat/running-throw.mjs (offerRunningThrow ← combat/movement-actions.mjs::markMovedThisTurn на первом Движении Хода в бою; resolveRunningThrowClick: Acrobatics−10, «раз в Ход» тратится попыткой), module/rules/throwing-talents.mjs (runningThrowEligibleWeapon, флаги runningThrowUsed/Pending), module/combat/free-shot.mjs (kind runningThrow → окно атаки без ОД), module/sheets/attack-dialog.mjs (RNG S.b×2), module/rules/run-and-gun.mjs (не запирает прицел, не Атака Хода), module/hooks.mjs. Допущения: бомба = weaponType explosive; «любое Движение» = первое Движение Хода (действие Движения или перемещение токена)"
   },
   "throwing.core.volleyThrow": {
     label: "Персонаж может использовать метательные ножи, флешеты и подобное метательное оружие в режиме длинной очереди с модификатором +0 вместо −10 и…",
@@ -1699,7 +1699,7 @@ export const CAPABILITIES = {
   "flamer.core.torrent": {
     label: "Стреляя из огнемёта, над которым работал хотя бы 1 смену, персонаж может удвоить расход боеприпасов,",
     source: "Torrent / Поток",
-    reader: "module/rules/flamer-talents.mjs (torrentActive, torrentBlastRadius, torrentMaxDistance, torrentPlacementProblem), module/combat/attack.mjs (расход ×2, torrent на карточку), module/combat/attack-card.mjs (круг Blast вместо конуса), module/hooks.mjs (.wh-place-template-btn: предел 2×Rng и прямая видимость), module/sheets/attack/talent-toggles.mjs (галочка), module/apps/craft-workshop.mjs::_markTorrentShift (смена Крафта с Tech-Use ставит флаг torrentWorkedShifts на огнемёт)"
+    reader: "module/rules/flamer-talents.mjs (torrentActive, torrentBlastRadius, torrentMaxDistance, torrentPlacementProblem), module/combat/attack.mjs (расход ×2, torrent на карточку), module/combat/attack-card.mjs (круг Blast вместо конуса), module/hooks.mjs (.wh-place-template-btn: предел 2×RNG и прямая видимость), module/sheets/attack/talent-toggles.mjs (галочка), module/apps/craft-workshop.mjs::_markTorrentShift (смена Крафта с Tech-Use ставит флаг torrentWorkedShifts на огнемёт)"
   },
   // ── Геносемя
   "geneseed.core.blackMantle": {
@@ -1836,7 +1836,7 @@ export const CAPABILITIES = {
   "rogue.core.closeQuarters": {
     label: "Если персонаж вооружён ножом, кулаками, когтями и/или пистолетом, противники, начавшие Ход в рукопашной с ним,",
     source: "Close Quarters / Бой Вплотную",
-    reader: "module/rules/rogue-talents.mjs::closeQuartersMod (цель вооружена ножом/кулаками/когтями/пистолетом) → module/sheets/attack/mods.mjs (строка-галочка окна атаки: −10 при Rng оружия нападающего больше 2 и снятие +5 «более длинное оружие»). Условие «начал Ход в рукопашной с носителем» — галочка (по умолчанию снята, решение владельца); читается по имени Таланта и по этому ключу"
+    reader: "module/rules/rogue-talents.mjs::closeQuartersMod (цель вооружена ножом/кулаками/когтями/пистолетом) → module/sheets/attack/mods.mjs (строка-галочка окна атаки: −10 при RNG оружия нападающего больше 2 и снятие +5 «более длинное оружие»). Условие «начал Ход в рукопашной с носителем» — галочка (по умолчанию снята, решение владельца); читается по имени Таланта и по этому ключу"
   },
   "rogue.core.coupDeGrace": {
     label: "Вооружённый ножом в любом хвате, или мечом/копьём в Ближнем Хвате, и попадая по сочленениям/глазам Оглушённой или Лежащей цели,",
@@ -4515,7 +4515,7 @@ export const CAPABILITIES = {
     source: "Retiarius / Ретиарий", reader: "module/sheets/attack-dialog.mjs (WS для метательного) + combat/gladiator.mjs::useRetiariusReturn"
   },
   "elite.elitnyeArhetipy.gladiator.secutorius": {
-    label: "Полагается на свой щит, чтобы сблизиться с противником. Вооружённый щитом и рукопашным оружием с Rng не более 3,",
+    label: "Полагается на свой щит, чтобы сблизиться с противником. Вооружённый щитом и рукопашным оружием с RNG не более 3,",
     source: "Secutorius / Секуторий", reader: "module/rules/gladiator-arena.mjs::secutoriusParryExtra/secutoriusPinOffered/secutorPinOf → rules/duelist-evasion.mjs → combat/defense.mjs; combat/gladiator.mjs::pinWithShield/secutorPinRefusal/useSecutorius"
   },
   // ── Элитные_архетипы\Дикий_Псайкер — Элитный Архетип/подсистема, книжно проверено в Фазе 1, ниже — Фаза 2 (все триггерные/активные, capability-документация) ──
@@ -6710,7 +6710,7 @@ export const CAPABILITIES = {
     source: "Veil Render / Разрыватель Завесы", reader: "module/combat/warp-talon-talents.mjs::useVeilRender (активация до конца боя/сцены = в Варпе; запись trait Unnatural Senses «Когда включено»)"
   },
   "trait.elitnyeArhetipy.kogotVarpa.vorpalClaws": {
-    label: "Руки и ноги искажаются в длинные когти, потрескивающие энергией Варпа. Считаются Когтями с профилем: Когти.P, Rng 1, Dmg 1d10+4 R, Pen 7,",
+    label: "Руки и ноги искажаются в длинные когти, потрескивающие энергией Варпа. Считаются Когтями с профилем: Когти.P, RNG 1, Dmg 1d10+4 R, Pen 7,",
     source: "Vorpal Claws / Стрижающие Когти", reader: "module/apps/mechanics.mjs (kind:\"integralAttack\" → buildIntegralAttackData, X из рейтинга — module/rules/integral-rating.mjs, wdbc-o368c)"
   },
   "trait.elitnyeArhetipy.kogotVarpa.warpTalonSuit": {
@@ -7792,7 +7792,7 @@ export const CAPABILITIES = {
     reader: "module/combat/mercury-reaction.mjs — вызывается из combat/damage.mjs applyDamageToActor при netDamage > 0"
   },
   "mutation.burningBody": {
-    label: "Иммунитет к экстремальным температурам/Горению (подавляемо тестом W+0 на 1 час); рукопашные атакующие в Rng 0-1/Захвате — A+0 или 1d10 E(Fl) Dmg; 10 субмутаций варьируют профиль пламени. Реализовано: иммунитеты к Горению (weaponPropertyImmunity.flame, wdbc-plsf) и к Жаре/Холоду; кнопка «Подавить пламя» (W+0 → флаг selfSuppressed на мутации, isItemActive гасит её вместе с иммунитетами на 1 час, «Вернуть пламя» — свободным действием, по истечении часа — ГМ-хук updateWorldTime); ответное пламя на карточке атаки (тест A+0 атакующего бросается сразу, провал — кнопка 1d10 E(Fl) Pen 0); автопопадание противнику в Борьбе в начале его Хода; субмутации «2-3» Tearing, «8» 2d10/3d10 vs псайкер, «9» подсказка +1 Порчи (wdbc-1rno.16). НЕ автоматизировано: Tainted (движок урона свойство не читает), «1» ½ бонуса Прицеливания, «4-5» Flame оружию, «7» облако Душащего Газа 1 м; «6»/«10» — описательные",
+    label: "Иммунитет к экстремальным температурам/Горению (подавляемо тестом W+0 на 1 час); рукопашные атакующие в RNG 0-1/Захвате — A+0 или 1d10 E(Fl) Dmg; 10 субмутаций варьируют профиль пламени. Реализовано: иммунитеты к Горению (weaponPropertyImmunity.flame, wdbc-plsf) и к Жаре/Холоду; кнопка «Подавить пламя» (W+0 → флаг selfSuppressed на мутации, isItemActive гасит её вместе с иммунитетами на 1 час, «Вернуть пламя» — свободным действием, по истечении часа — ГМ-хук updateWorldTime); ответное пламя на карточке атаки (тест A+0 атакующего бросается сразу, провал — кнопка 1d10 E(Fl) Pen 0); автопопадание противнику в Борьбе в начале его Хода; субмутации «2-3» Tearing, «8» 2d10/3d10 vs псайкер, «9» подсказка +1 Порчи (wdbc-1rno.16). НЕ автоматизировано: Tainted (движок урона свойство не читает), «1» ½ бонуса Прицеливания, «4-5» Flame оружию, «7» облако Душащего Газа 1 м; «6»/«10» — описательные",
     source: "Мутация: Burning Body (Общие мутации)",
     reader: "module/combat/burning-body.mjs (suppressBurningBody/restoreBurningBody/burningExpiryTick, burningRetaliationHtml — из combat/attack.mjs рядом со встречной атакой, burningGrappleTurnStart — hooks.mjs updateCombat), rules/burning-body.mjs (профиль пламени по субмутации), apps/effects.mjs::isItemActive (selfSuppressed), module/combat/temperature-hazard.mjs::rollTempHazardTest (иммунитет к Жаре/Холоду)"
   },
@@ -7887,7 +7887,7 @@ export const CAPABILITIES = {
     reader: "module/combat/strange-invulnerability.mjs::applyNakedShield (combat/damage.mjs::applyDamageToActor, после Предначертания) + module/rules/strange-invulnerability.mjs::nakedShieldStops"
   },
   "mutation.strangeInvulnerability.flameEater": {
-    label: "Пожиратель Пламени: кнопка «🔥 Пожрать пламя» на карточке стрелковой атаки с E Dmg (и Спрея) — Реакция выбранного токена; до конца Раунда стрелковые E-попадания по нему и по целям в 3 м, кроме атак со спины (вне передних 180°), втягиваются — урона нет, копятся самые мощные Dmg (по среднему формулы оружия) и Pen (отдельно). С начала его Хода после Раунда пожирания — оружие «Выпущенное пламя» (Rng 30, S, Spray, накопленные Dmg/Pen); выстрел снимает заряд, оружие убирается в начале следующего Хода. Пока заряд не выпущен, пожирать снова нельзя. Не моделируется: «Полное действие» выстрела — подсказкой в описании оружия",
+    label: "Пожиратель Пламени: кнопка «🔥 Пожрать пламя» на карточке стрелковой атаки с E Dmg (и Спрея) — Реакция выбранного токена; до конца Раунда стрелковые E-попадания по нему и по целям в 3 м, кроме атак со спины (вне передних 180°), втягиваются — урона нет, копятся самые мощные Dmg (по среднему формулы оружия) и Pen (отдельно). С начала его Хода после Раунда пожирания — оружие «Выпущенное пламя» (RNG 30, S, Spray, накопленные Dmg/Pen); выстрел снимает заряд, оружие убирается в начале следующего Хода. Пока заряд не выпущен, пожирать снова нельзя. Не моделируется: «Полное действие» выстрела — подсказкой в описании оружия",
     source: "Мутация: Strange Invulnerability, субмутация 8 (core стр. 448)",
     reader: "module/combat/flame-eater.mjs (startFlameEating ← hooks.mjs .wh-flame-eater-btn из attack-card.mjs::flameEaterSection; flameEaterIntercept ← combat/damage.mjs::applyDamageToActor; flameEaterTurnStart ← hooks.mjs начало Хода; flameEaterFired ← combat/attack.mjs) + module/rules/flame-eater.mjs"
   },
