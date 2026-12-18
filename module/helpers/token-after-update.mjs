@@ -46,3 +46,6 @@ export function tokenPositionNow(tokenDoc) {
     width: Number(src.width ?? shown.width) || 1, height: Number(src.height ?? shown.height) || 1 };
   return { ...real, pending: POSITION_KEYS.some(k => real[k] !== shown[k]) };
 }
+
+/** Меняет ли апдейт место токена на сцене. */
+export const movesPosition = changes => Object.hasOwn(changes, "x") || Object.hasOwn(changes, "y");

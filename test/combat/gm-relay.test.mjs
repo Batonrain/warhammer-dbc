@@ -122,6 +122,21 @@ describe("checkTargetWrite", () => {
     expect(checkTargetWrite({ kind: "resonance", level: 2, data: {} }, ctx).ok).toBe(false);
   });
 
+  it("Метка Оружия Наследия: только с Мутацией этого оружия инициатора", async () => {
+    const weapon = { id: "w1", system: { weaponClass: "basic", legacy: { active: true, mutations: [{ name: "Каратель" }, { name: "Защитник" }] } } };
+    const initiator = { ...ME, items: { get: id => (id === "w1" ? weapon : null) } };
+    const target = { flags: {}, setFlag: async (_s, k, v) => { target.flags[k] = v; }, getFlag: (_s, k) => target.flags[k], update: async () => {} };
+    const ctx = { ...own, initiator, target };
+    const ok = op => checkTargetWrite({ kind: "legacyMark", ...op }, ctx).ok;
+    expect(ok({ mark: "punisher", weaponId: "w1" })).toBe(true);
+    expect(ok({ mark: "guardian", weaponId: "w1" })).toBe(true);
+    expect(ok({ mark: "distracting", weaponId: "w1" })).toBe(false);
+    expect(ok({ mark: "punisher", weaponId: "нет" })).toBe(false);
+    expect(ok({ mark: "punisher", weaponId: "w1", data: {} })).toBe(false);
+    await performTargetWrite(target, { kind: "legacyMark", mark: "guardian", weaponId: "w1" }, initiator);
+    expect(target.flags.legacyGuardianMark).toEqual({ shooterUuid: "Actor.me" });
+  });
+
   it("Перерезать путы: только снятие Беспомощности у связанной цели", () => {
     expect(checkTargetWrite({ kind: "snareCut" }, { ...own, target: { system: { conditions: { helpless: true } } } }).ok).toBe(true);
     expect(checkTargetWrite({ kind: "snareCut" }, { ...own, target: { system: { conditions: {} } } }).ok).toBe(false);

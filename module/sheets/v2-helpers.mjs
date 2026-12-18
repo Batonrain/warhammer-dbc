@@ -50,3 +50,26 @@ export function rootEl(root) {
  */
 export const linesToArray = text =>
   String(text ?? "").split("\n").map(s => s.trim()).filter(Boolean);
+
+/** Портрет листа: в V1 клик по data-edit="img" обрабатывал ActorSheet сам, у V2 его нет (wdbc-bg0). */
+export function onPortrait() {
+  const FP = filePicker();
+  return new FP({
+    type: "image", current: this.actor.img || "",
+    callback: path => this.actor.update({ img: path })
+  }).render(true);
+}
+
+/** Аватар листа, у которого свой _setAvatar (портрет вместе с токеном). */
+export function onAvatar() {
+  const FP = filePicker();
+  return new FP({ type: "image", current: this.actor.img, callback: p => this._setAvatar(p) }).render(true);
+}
+
+/** Открыть лист актора, на чью карточку ([data-uuid]) нажали. */
+export async function openByUuid(event, target) {
+  const uuid = target.closest("[data-uuid]")?.dataset.uuid;
+  if (!uuid) return;
+  const doc = await fromUuid(uuid);
+  (doc?.actor ?? doc)?.sheet?.render(true);
+}

@@ -8,7 +8,7 @@
 //  очередь рвёт плоть.
 //
 //  Экспортирует: isSplinter(), splinterFullAutoTearing(),
-//  SPLINTER_RULES, splinterCascadeTest(), splinterReminders().
+//  SPLINTER_RULES, splinterReminders().
 // ════════════════════════════════════════════════════════════════════════
 
 /** Осколочное ли это оружие. */
@@ -22,16 +22,6 @@ export function isSplinter(system) {
  */
 export function splinterFullAutoTearing(system, rofMode) {
   return isSplinter(system) && rofMode === "full";
-}
-
-/**
- * Каскад яда: если цель УЖЕ страдает от отравления прошлым осколочным
- * попаданием, новое попадание требует теста против ПОЛОВИНЫ (окр. ▲) рейтинга
- * Toxic прошлой атаки. Провал — 2d10 урона от Toxic.
- */
-export function splinterCascadeTest(prevToxicRating) {
-  const r = Math.max(0, Number(prevToxicRating) || 0);
-  return { rating: Math.ceil(r / 2), damage: "2d10" };
 }
 
 // ─────────────────────── Текстовые правила категории ────────────────────────

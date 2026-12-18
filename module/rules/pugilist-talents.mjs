@@ -17,6 +17,8 @@
 
 import { itemHasName } from "./predicates.mjs";
 import { baseIsCharge } from "./melee-base.mjs";
+import { holdsCap as holdsCapability } from "./incorporeal.mjs";
+export { holdsCapability };
 
 const NS = "warhammer-dbc";
 
@@ -39,21 +41,6 @@ export const PUGILIST_TALENTS = {
   goadingStrike: { key: "pugilist.core.goadingStrike", name: "Goading Strike" },
   kneeStrike:    { key: "pugilist.core.kneeStrike",    name: "Knee Strike" }
 };
-
-/** Несёт ли актор запись Конструктора kind:"capability" с этим ключом (общий помощник Талантов по имени ИЛИ ключу). */
-export function holdsCapability(actor, key) {
-  if (!key) return false;
-  for (const item of actor?.items ?? []) {
-    const groups = item?.flags?.[NS]?.mechanics;
-    if (!Array.isArray(groups)) continue;
-    for (const g of groups) {
-      for (const e of g?.entries ?? []) {
-        if (e?.kind === "capability" && e.capabilityKey === key) return true;
-      }
-    }
-  }
-  return false;
-}
 
 /** Есть ли у актора этот Талант Пугилиста (по имени предмета ИЛИ по ключу Возможности). */
 export function hasPugilistTalent(actor, id) {
@@ -205,8 +192,8 @@ export function fistBalanceBonus(actor, weapon) {
 
 /**
  * «Безоружные атаки теряют свойство Primitive»: безоружная атака — интегральная
- * (Кулак, Пинок, Удар головой, естественное оружие; combat/unarmed-combat.mjs::
- * isUnarmedWeapon — тот же признак).
+ * (Кулак, Пинок, Удар головой, естественное оружие; combat/equipped-melee.mjs::
+ * isIntegralAttack — тот же признак).
  */
 export function unarmedLosesPrimitive(actor, weapon) {
   return !!weapon?.getFlag?.(NS, "integralAttack") && hasPugilistTalent(actor, "unarmedMaster");

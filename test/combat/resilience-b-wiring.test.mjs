@@ -62,9 +62,9 @@ describe("кнопки листа и хуки", () => {
 
   it("смена Хода: сброс окна Взора Богов и счётчик Адской Живучести; конец боя чистит эффект", () => {
     const hooks = read("module/hooks.mjs");
-    expect(hooks).toContain("await hellishResilienceTurnEnd(prevActor);");
-    expect(hooks).toContain("await resetEyeOfTheGodsWindow(nextCombatant.actor);");
-    expect(hooks).toContain("await clearHellishResilience(combat);");
+    expect(hooks).toContain("() => hellishResilienceTurnEnd(prevActor))");
+    expect(hooks).toContain("() => resetEyeOfTheGodsWindow(nextCombatant.actor))");
+    expect(hooks).toContain("() => clearHellishResilience(combat))");
   });
 
   it("метка Залегания гасится в начале следующего Хода", () => {

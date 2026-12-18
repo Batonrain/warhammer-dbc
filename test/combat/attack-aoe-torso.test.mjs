@@ -66,7 +66,7 @@ describe("Взрывное (Blast): место попадания всегда �
     // уже на 96+, а тест здесь проверяет карточку обычного промаха.
     const weapon = weaponFor({ weaponProps: [{ key: "blast", rating: 3 }, { key: "reliable" }] });
     const actor  = actorFor({ items: [weapon] });
-    captured.dice = [99, 6];
+    captured.dice = [99, 6, 3, 4];
 
     await _executeAttackRoll(actor, weapon, "bs", 45, "single", null, {});
 

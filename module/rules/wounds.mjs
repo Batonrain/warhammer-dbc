@@ -10,6 +10,10 @@
 // текст в чат и специфичные для источника эффекты (крит-таблица боя,
 // «душа разорвана» и т.п.).
 
+import { keyedQueue } from "../helpers/serial-queue.mjs";
+
+const woundQueue = keyedQueue();
+
 /**
  * Раны/Критические ПОСЛЕ потери amount Ран — чистый расчёт без записи в
  * документ. amount <= 0 не меняет ничего.
@@ -83,13 +87,20 @@ export function woundLossUpdates(system, amount) {
  * шлётся вовсе (нет смысла дёргать документ впустую). Аблативный пул
  * (wdbc-smy7), если он есть, поглощает урон ПЕРВЫМ, ДО обычных Ран.
  *
+ * Потери одной цели идут по очереди: два удара разом прочли бы одни и те же
+ * старые Раны, и второй затёр бы первый.
+ *
  * @param {Actor} actor
  * @param {number} amount  сколько Ран потеряно (уже посчитанный, непоглощённый урон)
  * @returns {Promise<{applied:boolean, currentWounds:number, currentCritical:number,
  *   newWounds:number, newCritical:number, maxWounds:number, overflow:boolean, gotCritical:boolean,
  *   ablativeAbsorbed:number}>}
  */
-export async function applyWoundLoss(actor, amount, { ablativeHeld = 0 } = {}) {
+export function applyWoundLoss(actor, amount, opts) {
+  return woundQueue(actor, () => writeWoundLoss(actor, amount, opts));
+}
+
+async function writeWoundLoss(actor, amount, { ablativeHeld = 0 } = {}) {
   const currentWounds   = Number(actor.system?.wounds?.value)    || 0;
   const currentCritical = Number(actor.system?.wounds?.critical) || 0;
   // effectiveMax (module/rules/character.mjs, wdbc-drn) — производный максимум

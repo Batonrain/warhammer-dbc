@@ -18,15 +18,15 @@
     "rof_single": 1,
     "rof_semi": 0,
     "rof_full": 0,
-    "damage": "1d10+11",
+    "damage": "1d10+5",
     "damageType": "impact",
-    "penetration": 0,
+    "penetration": 15,
     "quality": "common",
     "bookSource": "Книга Аэльдари: Ответвления, СЕРЫЕ ЛЮДИ («Стрелковое оружие», стр. 247)",
     "availability": 3,
     "weight": 0.3,
     "attackBonus": 0,
-    "special": "Моды: 4), Linger (3). Haywire (6, 1d10. Арлекины иммунны к её эффекту.",
+    "special": "Арлекины иммунны к её эффекту.",
     "equipped": false,
     "loadedAmmoId": "",
     "weaponProps": [
@@ -36,13 +36,21 @@
       },
       {
         "key": "concussive",
+        "rating": 1
+      },
+      {
+        "key": "grav"
+      },
+      {
+        "key": "graviton"
+      },
+      {
+        "key": "haywire",
         "rating": 3
       },
       {
-        "key": "grav"
-      },
-      {
-        "key": "grav"
+        "key": "linger",
+        "rating": 3
       }
     ],
     "needsRecharge": false,
@@ -72,7 +80,8 @@
       "standard": false,
       "reloads": 10
     },
-    "techClass": "none"
+    "techClass": "none",
+    "damageSubtype": "crushing"
   },
   "_id": "zB0UZ8reqfOCFYrF",
   "img": "systems/warhammer-dbc/assets/item-icons/weapon-thrown.svg",

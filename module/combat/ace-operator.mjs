@@ -9,20 +9,10 @@
 import { esc, _degWord } from "../helpers/utils.mjs";
 import { postTestCard, outcomeHtml } from "../helpers/test-card.mjs";
 import { runCardOnce } from "./card-once.mjs";
-import { actorHasInfamyPoint, actorInfamyPath, spendFromInfamyPool } from "../apps/infamy-points.mjs";
+import { spendInfamyPoint } from "../apps/infamy-points.mjs";
 import { hasItemNamed } from "../rules/req-atom.mjs";
 import { resolveOpposed } from "../rules/test-kind.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
-
-/** Одно Очко Бесчестия общей точкой пула (временный запас первым, Пустота Парии запрещает). */
-async function spendInfamyPoint(actor, what) {
-  if (!actorHasInfamyPoint(actor)) { ui.notifications?.warn(`Нет Очка Бесчестия — ${what} не активирован.`); return false; }
-  const path = actorInfamyPath(actor);
-  const spend = await spendFromInfamyPool(actor, 1, path);
-  if (!spend) return false;
-  if (spend.poolSpent) await actor.update({ [path]: spend.poolValue });
-  return true;
-}
 
 export const hasAceOperator = actor => hasItemNamed(actor, "Ace Operator", ["talent"]);
 
@@ -133,7 +123,7 @@ export async function useAceOperator(message, ds) {
         : outcomeHtml(false, `${head} — Провал, ${left} ${_degWord(left)}.`);
       if (left > 0 && !walker) {
         sections.push(`<div class="roll-damage-section"><div class="roll-damage-label">Непоглощаемый урон в Ходовую: <b>${left}</b> (вместо урона с прошлой карточки)</div>
-          <button class="wh-vehicle-track-dmg-btn" type="button" data-actor-id="${vehicle.id}" data-dmg="${left}">Применить ${left} урона в Ходовую (Структура)</button></div>`);
+          <button class="wh-vehicle-track-dmg-btn" type="button" data-actor-uuid="${vehicle.uuid}" data-dmg="${left}">Применить ${left} урона в Ходовую (Структура)</button></div>`);
       }
     }
     const speaker = vehicle ?? driver;

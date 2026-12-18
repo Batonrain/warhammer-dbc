@@ -27,6 +27,10 @@ export const CARD_ONCE_FLAGS = [
   "extinguisherSprayed",
   // Боец на Ножах (rules/damage-reroll.mjs): урон этой карточки уже переброшен (дальше — новая карточка).
   "damageRerolled",
+  // Горжет (combat/attack.mjs::rollGorget): 1d10 на эту карточку атаки уже брошен.
+  "gorgetRolled",
+  // Пожиратель Боли: бросок (по номеру кнопки носителя) и выбор преимущества; тест выхода из Шока и сердечный приступ.
+  ...Array.from({ length: 12 }, (_, i) => `eaterOfPain${i}`), "eaterOfPainChosen", "shockRecoveryRolled", "heartAttackRolled",
   // Темпормортис (combat/tempormortis.mjs): заряд на эту атаку уже потрачен.
   "tempormortisUsed",
   // Трон Хаоса (combat/chaos-throne.mjs): щит уже потрачен на игнорирование эффекта с этой карточки.

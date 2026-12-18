@@ -19,7 +19,7 @@ import { isCapabilityAvailable, markCapabilityUsed } from "../rules/cooldown.mjs
 import { esc } from "../helpers/utils.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
 import { openContextMenu, itemContextEntries } from "./context-menu.mjs";
-import { whenEditable, onTab, filePicker } from "./v2-helpers.mjs";
+import { whenEditable, onTab, onPortrait, openByUuid } from "./v2-helpers.mjs";
 import { activateFactionFieldListeners } from "../apps/actor-factions.mjs";
 import { WarhammerStructuralSheet } from "./structural-sheet.mjs";
 import { actorHullItem, clearHull } from "../apps/ship-hull.mjs";
@@ -75,26 +75,9 @@ function propLabel(p) {
 
 const itemIdOf = target => target.closest("[data-item-id]")?.dataset.itemId;
 
-// Портрет: в V1 клик по data-edit="img" обрабатывал ActorSheet сам, у V2 такого
-// обработчика нет — нужен свой (wdbc-bg0).
-function onPortrait() {
-  const FP = filePicker();
-  return new FP({
-    type: "image", current: this.actor.img || "",
-    callback: path => this.actor.update({ img: path })
-  }).render(true);
-}
 const officerIdOf = target => target.closest("[data-officer-id]")?.dataset.officerId;
 
 // ── Доступно и тому, кто кораблём не владеет ──
-
-/** Открыть лист офицера, сидящего на должности. */
-async function onOfficerOpen(event, target) {
-  const uuid = target.closest("[data-uuid]")?.dataset.uuid;
-  if (!uuid) return;
-  const doc = await fromUuid(uuid);
-  (doc?.actor ?? doc)?.sheet?.render(true);
-}
 
 /** Освободить должность: владелец корабля — любую, игрок — только свою. */
 async function onOfficerClear(event, target) {
@@ -375,7 +358,7 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
       // Открыть лист офицера и освободить своё место доступны и игроку-не-
       // владельцу: права проверяются внутри, иначе он не вышел бы с поста
       // на чужом корабле.
-      officerOpen:  onOfficerOpen,
+      officerOpen:  openByUuid,
       officerClear: onOfficerClear,
 
       officerAdd:      whenEditable(onOfficerAdd),

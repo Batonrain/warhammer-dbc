@@ -2213,7 +2213,10 @@ export async function applyMechEntry(actor, entry, sourceItem, fromChoice = fals
     // {pool, amount} — тот же формат, что раньше писали скрипт-шаблоны «± Очки
     // пула»: общий откат в Hooks.on("deleteItem", ...) читает его сам, без
     // отдельной логики для kind:"corruption".
-    await sourceItem.setFlag(FLAG, "poolApplied", { pool: "corruption", amount: signed });
+    // Несколько записей на одном предмете складываются: иначе откат снял бы только последнюю.
+    const prev = sourceItem.getFlag?.(FLAG, "poolApplied");
+    await sourceItem.setFlag(FLAG, "poolApplied", { pool: "corruption",
+      amount: signed + (prev?.pool === "corruption" ? Number(prev.amount) || 0 : 0) });
     // Бросок XdY — в чат, для прозрачности (флэт-число просто применяется тихо).
     if (roll && /d\s*\d/i.test(formula)) {
       const note = signed !== rolled ? ` (выпало ${rolled >= 0 ? "+" : ""}${rolled}, предел Cor ${Number(entry.corruptionCap)})` : "";
@@ -2234,7 +2237,8 @@ export async function applyMechEntry(actor, entry, sourceItem, fromChoice = fals
     await actor.update({ "system.wounds.max": Math.max(0, newMax),
       ...(curValue > Math.max(0, newMax) ? { "system.wounds.value": Math.max(0, newMax) } : {}) });
     // {amount} — как у poolApplied/charValueApplied, откат в Hooks.on("deleteItem",...).
-    await sourceItem.setFlag(FLAG, "woundsApplied", { amount: newMax - cur });
+    await sourceItem.setFlag(FLAG, "woundsApplied",
+      { amount: newMax - cur + (Number(sourceItem.getFlag?.(FLAG, "woundsApplied")?.amount) || 0) });
     if (roll && isDice) {
       await roll.toMessage({
         speaker: ChatMessage.getSpeaker({ actor }),
@@ -2782,7 +2786,7 @@ function showMechChoiceDialog(item, entries) {
  * источника при броске. Идемпотентно — пишет, только если результат отличается.
  *
  * Запись напрямую в system.effects, в обход ActiveEffect — намеренное,
- * задокументированное исключение (WEAPON_MOD_EFFECT_KEYS в
+ * задокументированное исключение (комментарий у LEGACY_ONLY_KEYS в
  * migrations/item-effects.mjs, wdbc-ng6c, B6): changes не умеет выразить
  * «добавить элемент в массив свойств оружия», а не случайный обход правила.
  */

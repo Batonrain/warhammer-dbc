@@ -13,14 +13,20 @@
 //  сама логика сохранения формы) — из штатного класса без изменений.
 // ════════════════════════════════════════════════════════════════════════
 
+// Подписи короткие, чтобы select не обрезался; полное пояснение — в подсказке
+// ячейки (title в active-effect-change.hbs) и заголовка столбца.
 const PHASE_CHOICES = {
-  initial: "Начальная (до расчёта листа)",
-  final:   "Финальная (обычный числовой бонус — после расчёта)"
+  initial: "Начальная",
+  final:   "Финальная"
 };
 
 export class WarhammerActiveEffectConfig extends foundry.applications.sheets.ActiveEffectConfig {
   static DEFAULT_OPTIONS = {
-    classes: ["warhammer-dbc", "wh-holo", "wh-ae-config"]
+    classes: ["warhammer-dbc", "wh-holo", "wh-ae-config"],
+    // У ядра окно 560 px и без уголка растягивания: шесть столбцов (с «Фазой»)
+    // не влезали, строка уезжала вбок с прокруткой (Сергей 18.12).
+    position: { width: 760 },
+    window: { resizable: true }
   };
 
   // ВАЖНО: в отличие от DEFAULT_OPTIONS, статическое поле PARTS в ApplicationV2

@@ -439,14 +439,36 @@ describe("Взрывное «под цель»", () => {
     expect(card()).toMatch(/<button class="wh-apply-dmg-btn[^>]*>/);
   });
 
-  it("обычный промах (без «под цель») розу не бросает", async () => {
+  it("обычный промах тоже смещает взрыв: роза, урон, шаблон и защита (стр. 166 и 36)", async () => {
     const weapon = weaponFor({ weaponProps: [{ key: "blast", rating: 3 }] });
     const actor  = actorFor({ items: [weapon] });
-    captured.dice = [77];
+    captured.dice = [77, 6, 3, 4];
 
     await _executeAttackRoll(actor, weapon, "bs", 45, "single", null, {});
 
-    expect(card()).not.toContain("Взрыв мимо цели");
+    expect(card()).toContain("Взрыв мимо цели");
+    expect(card()).toMatch(/wh-place-template-btn[^>]*data-meters="3"/);
+    expect(card()).toMatch(/<button class="wh-apply-dmg-btn[^>]*data-hit-location="Торс"/);
+    expect(card()).toContain("wh-dodge-btn");
+  });
+
+  it("граната без урона: промах тоже даёт шаблон", async () => {
+    const weapon = weaponFor({ damage: "", weaponProps: [{ key: "blast", rating: 3 }] });
+    captured.dice = [77, 6, 3];
+    await _executeAttackRoll(actorFor({ items: [weapon] }), weapon, "bs", 45, "single", null, {});
+    expect(card()).toContain("Взрыв мимо цели");
+    expect(card()).toContain("wh-place-template-btn");
+    expect(card()).not.toContain("wh-apply-dmg-btn");
+  });
+
+  it("без Взрывного, в рукопашной и на Подавлении промах ничего не смещает", async () => {
+    for (const [sys, char, mode] of [[{}, "bs", "single"], [{ weaponClass: "melee", weaponProps: [{ key: "blast", rating: 3 }] }, "ws", "melee"],
+      [{ rof_full: 4, weaponProps: [{ key: "blast", rating: 3 }] }, "bs", "suppression"]]) {
+      const weapon = weaponFor(sys);
+      captured.dice = [77];
+      await _executeAttackRoll(actorFor({ items: [weapon] }), weapon, char, 45, mode, null, {});
+      expect(card(), mode).not.toContain("Взрыв мимо цели");
+    }
   });
 
   it("попадание Взрывного не бросает розу", async () => {

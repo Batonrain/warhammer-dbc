@@ -100,7 +100,7 @@ export async function fieldTurnStart(actor) {
 export async function fieldBioTick(actor, now) {
   if (!actor) return;
   const state = flagOf(actor, FIELD_BIO_FLAG) ?? null;
-  const inField = inDiscordantField(actor) && hasFieldBioOrgans(actor);
+  const inField = hasFieldBioOrgans(actor) && inDiscordantField(actor);
   if (!inField && !state) return;
   const t = Number(actor.system?.characteristics?.t?.total) || 0;
   const tBonus = Number(actor.system?.characteristics?.t?.bonus) || Math.floor(t / 10);

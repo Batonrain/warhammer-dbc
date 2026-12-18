@@ -90,7 +90,7 @@ function isPersonalScale(tokenDoc) {
 // tokenDocAfterUpdate переехал в helpers/token-after-update.mjs (им пользуются
 // и другие хуки updateToken, Sahara 589-updatetoken); реэкспорт — для старых импортов.
 export { tokenDocAfterUpdate } from "../helpers/token-after-update.mjs";
-import { tokenDocAfterUpdate } from "../helpers/token-after-update.mjs";
+import { tokenDocAfterUpdate, movesPosition } from "../helpers/token-after-update.mjs";
 
 /**
  * Враждебные токены сцены личного масштаба в Базовом/Глубоком контакте с данным документом.
@@ -206,11 +206,6 @@ export function allContactTokenDocs(tokenDoc) {
     if (contactType(rect, rectB) !== "none") out.push(otherDoc);
   }
   return out;
-}
-
-function movesPosition(changes) {
-  return Object.prototype.hasOwnProperty.call(changes, "x")
-      || Object.prototype.hasOwnProperty.call(changes, "y");
 }
 
 // tokenId → { ids: Set(enemyTokenId), ts }, контакт ДО перемещения (между

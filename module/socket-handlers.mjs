@@ -132,6 +132,13 @@ export const GM_HANDLERS = {
   // combat/gm-relay.mjs сверяет список полей и владение инициатором.
   targetActorWrite: async (data, requester) =>
     (await import("./combat/gm-relay.mjs")).applyTargetWriteRelay(data, requester),
+  // Горжет: защищающийся просит бросить 1d10 и поправить чужую карточку атаки — только за свою цель.
+  gorgetRoll: async (data, requester) => {
+    const message = game.messages?.get(data.messageId);
+    const targetUuid = message?.flags?.["warhammer-dbc"]?.attack?.targetUuid;
+    if (!targetUuid || !ownsSync(targetUuid, requester)) return;
+    await (await import("./combat/attack.mjs")).rollGorget(message);
+  },
   // Засечение чужой психосилы и Ока Мщения: шёпоты пишет ГМ, сверяя владение.
   psyDetect: async (data, requester) =>
     (await import("./combat/psy-detect.mjs")).applyPsyDetectRelay(data, requester),

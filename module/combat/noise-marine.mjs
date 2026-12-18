@@ -34,7 +34,8 @@ import {
   hasPainIsPleasure, painIsPleasureBonus, painIsPleasureNext, painIsPleasureAtTurnEnd,
   wallOfDiscordGeometry, wallImmuneBySize, wallPushDestination, knockbackWithinLimit
 } from "../rules/noise-marine.mjs";
-import { actorHasInfamyPoint, actorInfamyPath, spendFromInfamyPool, changeActorInfamy } from "../apps/infamy-points.mjs";
+import { spendInfamyPoint, changeActorInfamy } from "../apps/infamy-points.mjs";
+export { spendInfamyPoint };
 import { fatigueChangeFields, conditionApplyFields } from "../sheets/tabs/conditions.mjs";
 import { applyWoundLoss } from "../rules/wounds.mjs";
 import { combatOfActor } from "./actor-combat.mjs";
@@ -49,19 +50,6 @@ const NS = "warhammer-dbc";
 export const DIRGE_FLAG = "dirgeOfDespair";
 export const DIRGE_CONCUSSIVE = 3;
 export const SING_FOR_ME_DAMAGE = "2d10";
-
-/** Платит одно Очко Бесчестия общей точкой пула (учитывает временные Очки и Пустоту Парии). */
-export async function spendInfamyPoint(actor, what) {
-  if (!actorHasInfamyPoint(actor)) {
-    ui.notifications?.warn(`Нет Очка Бесчестия — ${what} не активирован.`);
-    return false;
-  }
-  const path = actorInfamyPath(actor);
-  const spend = await spendFromInfamyPool(actor, 1, path);
-  if (!spend) return false;
-  if (spend.poolSpent) await actor.update({ [path]: spend.poolValue });
-  return true;
-}
 
 // ── Боль Это Наслаждение ────────────────────────────────────────────────
 
@@ -220,12 +208,13 @@ export function slaaneshOnlookers(torturer, victim) {
   return [...out.values()];
 }
 
-function sideMods(resolved) {
+export function sideMods(resolved) {
   const list = [...resolved.autoMods, ...resolved.mods.filter(m => !m.askOnly)];
   const total = list.reduce((sum, m) => sum + (Number(m.value) || 0), 0);
   const parts = list.map(m => `${m.label} ${Number(m.value) >= 0 ? "+" : ""}${m.value}`);
   const reroll = resolved.rerolls.find(r => r.who !== "target" && r.mode !== "reverse");
-  // Автоуспех сопротивления допросу (Вуаль Лжи) — как в apps/torture.mjs.
+  // Запись Конструктора «автоуспех» с областью «сопротивление допросу» (Вуаль
+  // Лжи): у жертвы нет своего окна с галочкой — условие и так выполнено.
   const auto = list.find(m => m.autoSuccess) ?? null;
   return { total, parts, auto, reroll: reroll ? { mode: reroll.mode, rolls: reroll.rolls, label: reroll.label } : null };
 }

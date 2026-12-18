@@ -62,7 +62,7 @@ import { autoModsTotal, autoTestMods } from "../../rules/roll-mods.mjs";
 import { nailsForcePeril } from "../../rules/khorne-berserker.mjs";
 import { resolveTest } from "../../rules/resolve-test.mjs";
 import { getPsychicVessel, familiarPathBlock } from "../../rules/psychic-vessel.mjs";
-import { manifestEprFlags, safeModeEpr, CHILD_OF_THE_WARP_PUSH_BONUS, disciplineEprBonus } from "../../rules/psyker.mjs";
+import { manifestEprFlags, safeModeEpr, CHILD_OF_THE_WARP_PUSH_BONUS, disciplineEprBonus, psyDamagePR } from "../../rules/psyker.mjs";
 import { techniqueFocusFor, TECHNIQUE_FOCUS_TEST_BONUS, TECHNIQUE_FOCUS_PHEN_MOD,
          psychicSpiteApplies, hasPsychicSpite, normalizeSpiteChoice, PSYCHIC_SPITE_BONUS,
          manifestPrCeiling, RESURGENCE_FLAG,
@@ -1735,7 +1735,7 @@ export async function executePsychotest(actor, item, opts) {
   // wdbc-ufns: «Х» подставляется той же текстовой заменой, что и «PR» —
   // damage остаётся дайс-капабельной строкой для Roll() ниже, через
   // resolvePropRating/mechFormulaTotalSafe (нет дайсов) её не провести.
-  let dmgRaw = String(atk.damage ?? "").replace(/PR(?=d\d)/g, String(damagePR)).replace(/\bPR\b/gi, damagePR);
+  let dmgRaw = psyDamagePR(atk.damage, damagePR, Number(actor.system.psyker?.rating) || 0);
   if (xValue != null) dmgRaw = dmgRaw.replace(/Х/gi, String(xValue));
   // Tainted: +Cor.b к урону, как у оружия (combat/attack.mjs).
   if (wp.taintedCorB && dmgRaw) dmgRaw += `+${Number(actor.system.corruptionBonus) || 0}`;

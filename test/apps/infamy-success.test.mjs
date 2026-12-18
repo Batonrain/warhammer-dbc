@@ -51,6 +51,7 @@ describe("какие карточки принимают Успех", () => {
     expect(successTarget(card({ flags: { attack: { rv: 80, threshold: 45 } } }))).toBeNull();
     expect(successTarget(card({ content: "Порог: <b>45</b>", rolls: [{ total: 20 }] }))).toMatchObject({ kind: "test", deg: 3 });
     expect(successTarget(card({ content: "Порог: <b>45</b>", rolls: [{ total: 90 }] }))).toBeNull();
+    expect(successTarget(card({ content: "Порог: <b>-5</b> → <b>5</b>", rolls: [{ total: 3 }] }))).toMatchObject({ threshold: 5 });
     expect(successTarget(card({ content: "без порога", rolls: [{ total: 20 }] }))).toBeNull();
     expect(successTarget(card({ flags: { attack: { rv: 30, threshold: 45 }, infamySuccessAdded: true } }))).toBeNull();
   });

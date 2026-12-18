@@ -20,7 +20,7 @@ import { unnaturalRating } from "./unnatural-characteristic.mjs";
 const FLAG_SCOPE = "warhammer-dbc";
 
 /** Механика предмета: и документ Foundry, и литерал теста. */
-function mechanicsOf(item) {
+export function mechanicsOf(item) {
   const viaFlag = item?.getFlag?.(FLAG_SCOPE, "mechanics");
   return viaFlag ?? item?.flags?.[FLAG_SCOPE]?.mechanics ?? [];
 }

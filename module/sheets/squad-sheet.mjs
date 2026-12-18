@@ -32,7 +32,7 @@ import { postTestCard, testCardHtml, rollStatLine, outcomeHtml } from "../helper
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { isFeatureEnabled } from "../constants/features.mjs";
 import { MINION_TIERS } from "../constants/minions.mjs";
-import { whenEditable, onTab, filePicker } from "./v2-helpers.mjs";
+import { whenEditable, onTab, onPortrait, openByUuid } from "./v2-helpers.mjs";
 import { activateFactionFieldListeners } from "../apps/actor-factions.mjs";
 import { WarhammerStructuralSheet } from "./structural-sheet.mjs";
 import { resolveKindOutcome } from "../rules/kind-outcome.mjs";
@@ -81,13 +81,6 @@ const memberIdOf = target => target.closest("[data-member-id]")?.dataset.memberI
 // Открыть лист своего товарища, сойти с поста и выйти из отряда должен уметь и
 // тот, кому сам отряд не принадлежит: права проверяются внутри обработчиков.
 
-async function onOpen(event, target) {
-  const uuid = target.closest("[data-uuid]")?.dataset.uuid;
-  if (!uuid) return;
-  const doc = await fromUuid(uuid);
-  (doc?.actor ?? doc)?.sheet?.render(true);
-}
-
 async function onPostClear(event, target) {
   const key = target.closest("[data-post-slot]")?.dataset.postSlot;
   if (!key) return;
@@ -122,14 +115,6 @@ function onCohEvent(event, target) {
   return this._changeCohesion(Number(target.dataset.delta) || 0, target.dataset.label);
 }
 function onCohMission() { return this._startMission(); }
-
-function onPortrait() {
-  const FP = filePicker();
-  return new FP({
-    type: "image", current: this.actor.img || "",
-    callback: path => this.actor.update({ img: path })
-  }).render(true);
-}
 
 // ── Команды ──
 function onPresenceRoll() { return this._commandRoll("presence"); }
@@ -195,7 +180,7 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
       tab: onTab,
       // Без whenEditable: игрок-не-владелец должен уметь открыть лист товарища,
       // снять с поста и вывести из отряда СВОЕГО персонажа.
-      open:         onOpen,
+      open:         openByUuid,
       postClear:    onPostClear,
       memberRemove: onMemberRemove,
       cohUp:        whenEditable(onCohUp),

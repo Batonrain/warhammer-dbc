@@ -14,7 +14,7 @@ https://github.com/Batonrain/warhammer-dbc/releases/latest/download/system.json
 
 ## Совместимость
 
-Foundry VTT версии 13. Более ранние версии не поддерживаются.
+Foundry VTT версии 14. Более ранние версии не поддерживаются.
 
 ## Состав
 

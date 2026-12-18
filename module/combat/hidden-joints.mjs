@@ -26,18 +26,11 @@
 //  знает об исходной атаке.
 // ════════════════════════════════════════════════════════════════════════════
 
-import { findGroupEntry } from "../constants/skill-specializations.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
 import { postTestCard, rollStatLine } from "../helpers/test-card.mjs";
 import { esc, _degWord } from "../helpers/utils.mjs";
-
-/** Порог Common Lore (War)+0: запись специализации, иначе Int−20 как нетренированный. */
-function loreThreshold(actor) {
-  const entry = findGroupEntry(actor, "commonLore", "War");
-  const int = Number(actor?.system?.characteristics?.int?.total) || 20;
-  return Number.isFinite(entry?.total) ? entry.total : int - 20;
-}
+import { loreThreshold } from "./tank-hunter.mjs";
 
 /**
  * Клик «Определить сочленения по памяти» на карточке атаки (атакующий, не

@@ -86,6 +86,7 @@ import { PATH_LIMIT_OFF_FLAG, PATH_LIMIT_ACTOR_TYPES, grantMoveAllowance, isForc
 import { isNextMoveForced, toggleNextMoveForced } from "./forced-next-move.mjs";
 import { talentMoveDefsFor } from "../rules/talent-moves.mjs";
 import { movementApCost, movementApNote } from "./psychic-sprint.mjs";
+import { movesPosition } from "../helpers/token-after-update.mjs";
 
 // Захват (стр. 12, wdbc-x1nz.2.31): «только действия Борьбы или не-Физические»
 // — Движение Физическое (см. тип действия «Физическое», стр. 12), поэтому
@@ -2329,18 +2330,13 @@ export function initMovementActionsHud() {
 // уже держит несколько независимых updateToken/updateCombat обработчиков
 // под разные задачи, не смешивая их в одну функцию (см. те же зоны Ord/
 // graviton, экономику действий в hooks.mjs).
-function _movesPosition(changes) {
-  return Object.prototype.hasOwnProperty.call(changes, "x")
-      || Object.prototype.hasOwnProperty.call(changes, "y");
-}
-
 export function initMovedFlagTracking() {
   Hooks.on("updateToken", async (tokenDoc, changes, options, userId) => {
     // Только клиент-инициатор перемещения — иначе флаг попытались бы
     // выставить с каждого подключённого клиента разом (тот же приём, что у
     // free-attack.mjs).
     if (userId !== game.user.id) return;
-    if (!_movesPosition(changes)) return;
+    if (!movesPosition(changes)) return;
     if (isForcedMove(options)) return; // толкнули/перевезли — сам токен не двигался (task-bbe1)
     const actor = tokenDoc.actor;
     if (!actor || MOVEMENT_MENU_EXCLUDED_TYPES.includes(actor.type)) return;

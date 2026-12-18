@@ -9,7 +9,7 @@ import { untilTurnEndHeld } from "./until-turn-end.mjs";
 import { handsOccupied, maxHands } from "./hands.mjs";
 import { momentumPoints } from "./momentum.mjs";
 import { cultureKeyOf } from "./legion-culture.mjs";
-import { isIncorporealNow } from "./incorporeal.mjs";
+import { isIncorporealNow, holdsCap } from "./incorporeal.mjs";
 import { actorFactionKeys, anySameOrDescendant, isSameOrDescendant, getFactionIndex }
   from "./factions.mjs";
 import { raceMatches } from "./race.mjs";
@@ -333,20 +333,6 @@ export function isMentalActionBlocked(actor) {
   return !!(rageBlocks || c?.hallucinogenic || c?.intoxicated || controlBlocksMental(actor));
 }
 
-/** Есть ли на акторе предмет с записью Конструктора kind:"capability" с этим ключом (прямой скан: hasRuleFlag тут замкнул бы круг импортов). */
-function holdsCapabilityKey(actor, key) {
-  for (const item of actor?.items ?? []) {
-    const groups = item?.flags?.["warhammer-dbc"]?.mechanics;
-    if (!Array.isArray(groups)) continue;
-    for (const g of groups) {
-      for (const e of g?.entries ?? []) {
-        if (e?.kind === "capability" && e.capabilityKey === key) return true;
-      }
-    }
-  }
-  return false;
-}
-
 /**
  * Талант «Cold Fury / Холодная Ярость» (Берсерк, ключ berserker.core.coldFury) —
  * по имени ИЛИ по записи Конструктора: персонаж, купивший Талант до того, как
@@ -354,7 +340,7 @@ function holdsCapabilityKey(actor, key) {
  * rules/rage.mjs и isMentalActionBlocked выше.
  */
 export function hasColdFury(actor) {
-  return hasNamed(actor, "Cold Fury") || holdsCapabilityKey(actor, "berserker.core.coldFury");
+  return hasNamed(actor, "Cold Fury") || holdsCap(actor, "berserker.core.coldFury");
 }
 
 /**
@@ -368,7 +354,7 @@ export function hasIronWrath(actor) {
 
 /** Талант «Wounded Beast / Раненный Зверь» (Берсерк, ключ berserker.core.woundedBeast) — как hasColdFury. */
 export function hasWoundedBeast(actor) {
-  return hasNamed(actor, "Wounded Beast") || holdsCapabilityKey(actor, "berserker.core.woundedBeast");
+  return hasNamed(actor, "Wounded Beast") || holdsCap(actor, "berserker.core.woundedBeast");
 }
 
 /**
@@ -488,7 +474,7 @@ export function hatredTargetsOf(actor) {
   }
   // Гвозди Мясника (Берсерк Кхорна, Sahara 1-54b9): «Находясь в Ярости, он получает Талант Hatred (Все!)».
   // Ярость — system.inRage (сам файл rules/rage.mjs отсюда не импортируется: он импортирует этот).
-  if (actor?.system?.inRage && (hasNamed(actor, "Butcher's Nails") || holdsCapabilityKey(actor, "ability.butchersNails"))) {
+  if (actor?.system?.inRage && (hasNamed(actor, "Butcher's Nails") || holdsCap(actor, "ability.butchersNails"))) {
     out.push({ kind: "all", ref: "", value: "", name: "Все!", img: "" });
   }
   // Метка Поработителя (Инзорцист): «Демоны … получают Талант Hatred против него» —

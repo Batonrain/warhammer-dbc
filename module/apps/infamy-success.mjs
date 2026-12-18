@@ -21,7 +21,7 @@ import { postTestCard, testCardHtml, outcomeHtml, rollStatLine } from "../helper
 import { _degWord } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { attackIsMelee } from "../combat/weapon-profiles.mjs";
-import { attackWeapon } from "../combat/attack-snapshot.mjs";
+import { attackWeapon, attackCardActor } from "../combat/attack-snapshot.mjs";
 
 const NS = "warhammer-dbc";
 export const INFAMY_SUCCESS_FLAG = "infamySuccessAdded";
@@ -31,7 +31,7 @@ export const INFAMY_SUCCESS_FLAG = "infamySuccessAdded";
  * берём поднятый (тот, по которому тест реально решён).
  */
 function thresholdFromContent(message) {
-  const m = String(message?.content ?? "").match(/Порог.*?<b>(\d+)<\/b>(?:\s*→\s*<b>(\d+)<\/b>)?/);
+  const m = String(message?.content ?? "").match(/Порог.*?<b>(-?\d+)<\/b>(?:\s*→\s*<b>(-?\d+)<\/b>)?/);
   return m ? parseInt(m[2] ?? m[1]) : null;
 }
 
@@ -80,7 +80,7 @@ export async function spendSuccessOnCard(actor, message) {
     let wrath = false;
     const atk = message.flags?.[NS]?.attack ?? null;
     if (atk) {
-      const atkActor = game.actors?.get(atk.actorId) ?? actor;
+      const atkActor = attackCardActor(atk) ?? actor;
       const item = attackWeapon(atkActor, atk);
       const melee = item ? attackIsMelee(item.system, { forceMelee: atk.opts?.forceMelee, profile: atk.opts?.profile }) : true;
       // Сфокусированный Гнев: «Успех: еще +1 Успех» — рукопашная атака по Ненавистной цели.

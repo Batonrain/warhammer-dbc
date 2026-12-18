@@ -106,7 +106,7 @@ const HOOKS = read("module/hooks.mjs");
 
 describe("стыковка: Огневая Точка (wdbc-6rjtc.2)", () => {
   it("пункт меню гаснет на уже переброшенной исходной карточке", () => {
-    const at = HOOKS.indexOf("const atkRerolled");
+    const at = HOOKS.indexOf("const rerolled = ");
     expect(at).toBeGreaterThan(0);
     expect(HOOKS.slice(at, at + 200)).toMatch(/cardOnceUsed\(message, "attackRerolled"\)/);
   });

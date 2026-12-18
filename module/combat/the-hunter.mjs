@@ -28,14 +28,9 @@ import { postTestCard } from "../helpers/test-card.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { sendToGM } from "../helpers/gm-socket.mjs";
+import { findCombatant } from "./actor-combat.mjs";
 
 const FLAG = "warhammer-dbc";
-
-/** Первый (обычный) Combatant этого актора в бою — тот же приём, что spirit-talk.mjs::findCombatant. */
-function findCombatant(combat, actorId) {
-  for (const c of combat?.combatants ?? []) if (c?.actorId === actorId) return c;
-  return null;
-}
 
 /** Инициатива Гончей чуть ниже чемпиона — «действует в его инициативу»/«сразу после». */
 async function syncHoundInitiative(houndCombatant, championCombatant) {

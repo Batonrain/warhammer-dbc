@@ -11,9 +11,9 @@ import { confirmXpSpend } from "../apps/xp-afford.mjs";
 import { talentCostXP, charAptitudeSet, ALIGN_LABEL,
          raceAllyTalent, dynamicAptKind, CHAR_APTITUDES,
          resolveTalentAptitudes, resolveCharCat, resolveSkillCat, resolveTalentCat } from "../constants/advancement.mjs";
-import { cultureCat, resolveCultureFx } from "../constants/legions.mjs";
+import { cultureCat } from "../constants/legions.mjs";
 import { resolveAptitudeOverride } from "../rules/aptitude-overrides.mjs";
-import { talentPriceReason } from "../rules/advance-category.mjs";
+import { talentPriceReason, cultFxOf } from "../rules/advance-category.mjs";
 import { checkRequirement, checkBeyondHumanChar, checkMasteryTarget } from "../constants/talent-requirements.mjs";
 import { isBeyondHuman, BEYOND_HUMAN_CHARS, BEYOND_HUMAN_MIN_CHAR } from "../rules/beyond-human.mjs";
 import { createOrRankTalent } from "../rules/duplicate-grants.mjs";
@@ -55,12 +55,6 @@ export function archetypeGateOk(actor, specialization) {
   if (!m) return null;
   if (!m[1].split("/").some(s => s.trim())) return null;
   return hasEliteArchetype(actor, m[1]);
-}
-
-function cultFxOf(actor) {
-  const gs = actor?.system?.geneSeed;
-  if (!gs) return null;
-  return resolveCultureFx(gs.cultureLegion || gs.legion, gs.cultureChapter || gs.chapter);
 }
 
 /**

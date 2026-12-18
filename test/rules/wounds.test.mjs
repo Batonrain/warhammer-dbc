@@ -278,3 +278,30 @@ describe("shrinkAblativeContributionToFit: доля не больше, чем р
     expect(shrinkAblativeContributionToFit({ wounds: { ablative: 0, ablativeMax: 0 } }, 0)).toBeNull();
   });
 });
+
+describe("applyWoundLoss: два удара по одной цели одновременно", () => {
+  const slow = (uuid) => {
+    const a = actor({ value: 20, max: 20 });
+    const write = a.update;
+    a.uuid = uuid;
+    a.update = async data => { await new Promise(r => setTimeout(r, 5)); return write.call(a, data); };
+    return a;
+  };
+
+  it("засчитываются оба", async () => {
+    const a = slow("Actor.demon");
+    const [first, second] = await Promise.all([applyWoundLoss(a, 5), applyWoundLoss(a, 7)]);
+    expect(a.system.wounds.value).toBe(8);
+    expect([first.newWounds, second.currentWounds, second.newWounds]).toEqual([15, 15, 8]);
+  });
+
+  it("сбой записи одного удара не теряет следующий", async () => {
+    const a = slow("Actor.demon2");
+    const write = a.update;
+    let failed = false;
+    a.update = async data => { if (!failed) { failed = true; throw new Error("сеть"); } return write(data); };
+    const res = await Promise.allSettled([applyWoundLoss(a, 5), applyWoundLoss(a, 7)]);
+    expect(res.map(r => r.status)).toEqual(["rejected", "fulfilled"]);
+    expect(a.system.wounds.value).toBe(13);
+  });
+});

@@ -30,7 +30,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { parsePenaltyMods } from "./drug-withdrawal.mjs";
-import { SECONDS_PER_ROUND } from "./condition-duration.mjs";
+import { SECONDS_PER_ROUND, plural } from "./condition-duration.mjs";
 
 export { SECONDS_PER_ROUND };
 
@@ -49,14 +49,6 @@ const UNIT_WORDS = {
   hours:   ["час", "часа", "часов"],
   days:    ["сутки", "суток", "суток"]
 };
-
-function plural(n, [one, few, many]) {
-  const a = Math.abs(n) % 100, b = a % 10;
-  if (a > 10 && a < 20) return many;
-  if (b === 1) return one;
-  if (b >= 2 && b <= 4) return few;
-  return many;
-}
 
 /** «12 минут», «1 час»; "" — единица не задана. */
 export function drugDurationLabel(amount, unit) {

@@ -29,7 +29,7 @@ import {
 } from "../rules/minion-build.mjs";
 import { hasBinaryFlock, buildCountGroup, FLOCK_MACHINE_FLAG } from "../rules/binary-dominion.mjs";
 import { openCompendiumBrowser } from "./compendium-browser.mjs";
-import { minionsOfActor } from "../sheets/tabs/minions-panel.mjs";
+import { minionsOf } from "./minions.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { mutationByRoll, mutationItemData } from "../constants/mutations.mjs";
 
@@ -762,7 +762,7 @@ export async function onMinionCreate(event) {
     return ui.notifications?.warn("Миньон даётся Талантом «Миньон Хаоса» — купите его на вкладке «Развитие».");
   }
 
-  const minions = minionsOfActor(actor, [...(game.actors ?? [])]);
+  const minions = minionsOf(actor, [...(game.actors ?? [])]);
   const { free } = slotUsage(items, minions, actor);
   if (!free.length) {
     return ui.notifications?.info("Все купленные Таланты уже отыграны — свободных Миньонов нет.");

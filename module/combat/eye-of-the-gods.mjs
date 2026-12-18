@@ -28,7 +28,7 @@ import { combatOfActor } from "./actor-combat.mjs";
 
 const NS = "warhammer-dbc";
 
-async function attackerActorOf(attackerUuid) {
+export async function attackerActorOf(attackerUuid) {
   if (!attackerUuid) return null;
   const doc = await fromUuid(attackerUuid).catch(() => null);
   return doc?.actor ?? doc ?? null;

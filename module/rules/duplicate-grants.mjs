@@ -135,7 +135,14 @@ export async function createOrRankTalent(actor, data) {
   const existing = repeatableTalentTarget(actor.items, data);
   if (existing) {
     const rating = (Number(existing.system?.rating) || 0) + 1;
-    await existing.update({ "system.rating": rating });
+    const upd = { "system.rating": rating };
+    // Повторная покупка стоит опыта, как и первая. Цена закрепляется (costManual):
+    // пересчёт по Склонностям знает цену только одного взятия.
+    if (data.system.purchased) Object.assign(upd, {
+      "system.cost": (Number(existing.system?.cost) || 0) + (Number(data.system.cost) || 0),
+      "system.purchased": true, "system.granted": false, "system.costManual": true
+    });
+    await existing.update(upd);
     return { item: existing, ranked: true, rating };
   }
   const [item] = await actor.createEmbeddedDocuments("Item", [data]);

@@ -56,23 +56,7 @@ import {
   interrogateIntTotal, interrogateWpTotal, extraTiers, drukhariNearby, grantTortureBenefit,
   tortureBenefitAvailable, markTortureBenefitUsed
 } from "./skillful-torture.mjs";
-
-/**
- * Модификаторы и переброс стороны — тем же приёмом, что combat/intimidate.mjs
- * ::_sideModsAndReroll: оба бросают здесь без промежуточного диалога-галочки,
- * так что переброс области "morale" (Unshakeable Will и подобные) применяется
- * автоматически, не чекбоксом (task-284f, живая проверка 22.10.2026).
- */
-function _sideModsAndReroll(resolved) {
-  const list = [...resolved.autoMods, ...resolved.mods.filter(m => !m.askOnly)];
-  const total = list.reduce((sum, m) => sum + (Number(m.value) || 0), 0);
-  const parts = list.map(m => `${m.label} ${Number(m.value) >= 0 ? "+" : ""}${m.value}`);
-  const reroll = resolved.rerolls.find(r => r.who !== "target" && r.mode !== "reverse");
-  // Запись Конструктора «автоуспех» с областью «сопротивление допросу» (Вуаль
-  // Лжи): у жертвы нет своего окна с галочкой — условие и так выполнено.
-  const auto = list.find(m => m.autoSuccess) ?? null;
-  return { total, parts, auto, reroll: reroll ? { mode: reroll.mode, rolls: reroll.rolls, label: reroll.label } : null };
-}
+import { sideMods } from "../combat/noise-marine.mjs";
 
 /**
  * Вуаль Лжи (Когнитэ, Sahara 581-7bb9): кнопка «подсунуть прокси-личность» —
@@ -133,8 +117,8 @@ export function indoctrinationBlock(target, now = Number(globalThis.game?.time?.
 export async function resolveIndoctrination(captor, target, { captorMod = 0, targetMod = 0 } = {}) {
   const block = indoctrinationBlock(target);
   if (block) { ui.notifications?.warn(`${target.name}: ${block}`); return null; }
-  const captorMods = _sideModsAndReroll(resolveTest({ actor: captor, kind: "skill", skill: "interrogate", char: "wp", morale: true, targetActor: target }));
-  const targetMods = _sideModsAndReroll(resolveTest({ actor: target, kind: "skill", char: "wp", morale: true, interrogation: true, targetActor: captor }));
+  const captorMods = sideMods(resolveTest({ actor: captor, kind: "skill", skill: "interrogate", char: "wp", morale: true, targetActor: target }));
+  const targetMods = sideMods(resolveTest({ actor: target, kind: "skill", char: "wp", morale: true, interrogation: true, targetActor: captor }));
   const mineThr = interrogateWpTotal(captor) + captorMods.total + (Number(captorMod) || 0);
   const theirThr = (target.system.characteristics?.wp?.total ?? 0) + targetMods.total + (Number(targetMod) || 0);
   const { rv: mRv } = await rollD100WithReroll(captorMods.reroll);
@@ -243,9 +227,9 @@ export function torturerHolders(torturer, target) {
 export async function resolveTorture(torturer, target, { skillful = false, torturerMod = 0, targetMod = 0, holder = null, chamber = false } = {}) {
   const title = skillful ? "Искусная Пытка" : "Пытка";
   const tChar = skillful ? "int" : "wp";
-  const torturerMods = _sideModsAndReroll(resolveTest({ actor: torturer, kind: "skill", skill: "interrogate", char: tChar, morale: true, targetActor: target }));
+  const torturerMods = sideMods(resolveTest({ actor: torturer, kind: "skill", skill: "interrogate", char: tChar, morale: true, targetActor: target }));
   // interrogation — тест СОПРОТИВЛЕНИЯ допросу жертвы (Ортопрокси, Sahara 3-defiance).
-  const targetMods   = _sideModsAndReroll(resolveTest({ actor: target, kind: "skill", char: "wp", morale: true, interrogation: true, targetActor: torturer }));
+  const targetMods   = sideMods(resolveTest({ actor: target, kind: "skill", char: "wp", morale: true, interrogation: true, targetActor: torturer }));
   const lines = [];
 
   // Мучитель: тест Medicae−10 владельца Таланта до встречного теста; Успехи

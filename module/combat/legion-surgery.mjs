@@ -32,7 +32,7 @@ function hasInfamy(actor) {
 }
 
 /** Списать 1 Очко Бесчестия (временный запас — первым, Пустота Парии — отказ). */
-async function spendOne(actor) {
+export async function spendOne(actor) {
   const path = actorInfamyPath(actor);
   const spend = await spendFromInfamyPool(actor, 1, path);
   if (!spend) return false;

@@ -271,53 +271,34 @@ export async function executeItemCode(item, code, event, extra = {}) {
   const actor = item.actor ?? null;
   const token = actor?.getActiveTokens?.(false)[0] ?? null;
   const speaker = ChatMessage.getSpeaker({ actor, token });
-  // Помощники элитных архетипов (combat/elite-api/*) идут тем же путём, что и
-  // extra: ключ объекта — имя переменной в коде скрипта. Явный extra сильнее.
-  const allExtra = { ...ELITE_SCRIPT_API, ...extra };
-  const extraNames = Object.keys(allExtra);
-  const fn = new AsyncFunction(
-    "item", "actor", "token", "speaker", "game", "ui", "ChatMessage", "event",
-    "woundLossUpdates", "isTokenInSight", "tokensThatCanSee",
-    "actorFactionKeys", "anySameOrDescendant", "getFactionIndex", "talentGroupOf",
-    "incrementThrottleCount", "tokensWithinRadius",
-    "changeActorInfamy", "actorInfamyValue", "actorInfamyMax",
-    "startEyeOfChallenge", "clearEyeOfChallenge", "eyeOfChallengeInfo",
-    "canSpendActionPoints", "spendActionPoints", "nearestVisiblePsyker", "defaultSpawnHunterHoundFn",
-    "nearestVisibleHatredTarget", "testOutcome", "resolveOpposed", "woundDeathThreshold", "computeWoundHealing", "healActor",
-    "grantExtraTurn", "hasExtraTurn", "endOfOrderInitiative", "mergedVictimUuids", "grantArmourOfTheGods",
-    "resolveBurnedSenses", "buildCountenanceFearFlag", "purityOfBattleWave", "devouredSkillRank",
-    "nextDevourerStreak", "pruneDevourerStreaks",
-    "activateFruitOfFlesh", "eatHealFruit", "useSoulSeer", "activateWrappedInChaos",
-    "attemptPossessionAttack", "leavePossessionHost", "useAdaptiveVenom", "useExplosiveAction",
-    "activateBattleForm", "endBattleForm",
-    "emergencyMaintenance", "scroungeSupplies", "grantCursedHeirloom",
-    "grantStartingDisorder", "shareCombatFormation", "tzeentchMarkBindUpdate", "useShapeshift", "linkPsyberToMaster", "psyberBearing", "toggleQuadrupedMode", "toggleDaemonicArmament", "shiftAmorphousSize", "togglePhase", "absorbPain", "spendMomentum", "useBloodOfHeroes", "usePerformance", "chooseReliableTypes",
-    "rollTraitTest", "chooseUnnaturalCharacteristic", "UNNATURAL_ANY", "UNNATURAL_PHYSICAL", "activateItemUntil", "deactivateItem", "useGyroAnchors", "restartEmbeddedRefractor", "useElderCage", "giveMonodevotantSubstance", "useLivingBanner", "useWormMaster", "fusePossessionWeapon", "usePedalToMetal", "usePutThatOut", "useFrontlineMedic", "studyPsychicLocus", "useMortido", "useAria", "useOverture", "useBalefulDirge", "useBoonOfOmnissiah", "useTankCommander", "useFanOut", "chooseDreamingPower", "cookMixes", "giveCookMix", "makeAntivenom", "giveAntivenom", "makeDeepDetox", "giveDeepDetox", "usePlacebo", "prepareScapegoat", "useDivineMask", "useBrainwashing", "useTzaangorDisc", "useWarpGifted", "useFetish", "linkScapegoatWeave", "springHazofetTrap", "speakEnunciation",
-    "inspiredRest", "gainResource", "spendResource", "resourcePoolDef",
-    ...extraNames,
-    code
-  );
-  return await fn(
-    item, actor, token, speaker, game, ui, ChatMessage, event ?? null,
-    woundLossUpdates, isTokenInSight, tokensThatCanSee,
-    actorFactionKeys, anySameOrDescendant, getFactionIndex, talentGroupOf,
-    incrementThrottleCount, tokensWithinRadius,
-    changeActorInfamy, actorInfamyValue, actorInfamyMax,
-    startEyeOfChallenge, clearEyeOfChallenge, eyeOfChallengeInfo,
-    canSpendActionPoints, spendActionPoints, nearestVisiblePsyker, defaultSpawnHunterHoundFn,
-    nearestVisibleHatredTarget, testOutcome, resolveOpposed, woundDeathThreshold, computeWoundHealing, healActor,
-    grantExtraTurn, hasExtraTurn, endOfOrderInitiative, mergedVictimUuids, grantArmourOfTheGods,
-    resolveBurnedSenses, buildCountenanceFearFlag, purityOfBattleWave, devouredSkillRank,
-    nextDevourerStreak, pruneDevourerStreaks,
-    activateFruitOfFlesh, eatHealFruit, useSoulSeer, activateWrappedInChaos,
-    attemptPossessionAttack, leavePossessionHost, useAdaptiveVenom, useExplosiveAction,
-    activateBattleForm, endBattleForm,
-    emergencyMaintenance, scroungeSupplies, grantCursedHeirloom,
-    grantStartingDisorder, shareCombatFormation, tzeentchMarkBindUpdate, useShapeshift, linkPsyberToMaster, psyberBearing, toggleQuadrupedMode, toggleDaemonicArmament, shiftAmorphousSize, togglePhase, absorbPain, spendMomentum, useBloodOfHeroes, usePerformance, chooseReliableTypes,
-    rollTraitTest, chooseUnnaturalCharacteristic, UNNATURAL_ANY, UNNATURAL_PHYSICAL, activateItemUntil, deactivateItem, useGyroAnchors, restartEmbeddedRefractor, useElderCage, giveMonodevotantSubstance, useLivingBanner, useWormMaster, fusePossessionWeapon, usePedalToMetal, usePutThatOut, useFrontlineMedic, studyPsychicLocus, useMortido, useAria, useOverture, useBalefulDirge, useBoonOfOmnissiah, useTankCommander, useFanOut, chooseDreamingPower, cookMixes, giveCookMix, makeAntivenom, giveAntivenom, makeDeepDetox, giveDeepDetox, usePlacebo, prepareScapegoat, useDivineMask, useBrainwashing, useTzaangorDisc, useWarpGifted, useFetish, linkScapegoatWeave, springHazofetTrap, speakEnunciation,
-    inspiredRest, gainResource, spendResource, resourcePoolDef,
-    ...extraNames.map(k => allExtra[k])
-  );
+  // Ключ объекта — имя переменной в коде скрипта. Помощники элитных архетипов
+  // (combat/elite-api/*) идут тем же путём; явный extra сильнее всего.
+  const scope = {
+    item, actor, token, speaker, game, ui, ChatMessage, event: event ?? null, woundLossUpdates, isTokenInSight,
+    tokensThatCanSee, actorFactionKeys, anySameOrDescendant, getFactionIndex, talentGroupOf,
+    incrementThrottleCount, tokensWithinRadius, changeActorInfamy, actorInfamyValue, actorInfamyMax,
+    startEyeOfChallenge, clearEyeOfChallenge, eyeOfChallengeInfo, canSpendActionPoints, spendActionPoints,
+    nearestVisiblePsyker, defaultSpawnHunterHoundFn, nearestVisibleHatredTarget, testOutcome, resolveOpposed,
+    woundDeathThreshold, computeWoundHealing, healActor, grantExtraTurn, hasExtraTurn, endOfOrderInitiative,
+    mergedVictimUuids, grantArmourOfTheGods, resolveBurnedSenses, buildCountenanceFearFlag, purityOfBattleWave,
+    devouredSkillRank, nextDevourerStreak, pruneDevourerStreaks, activateFruitOfFlesh, eatHealFruit,
+    useSoulSeer, activateWrappedInChaos, attemptPossessionAttack, leavePossessionHost, useAdaptiveVenom,
+    useExplosiveAction, activateBattleForm, endBattleForm, emergencyMaintenance, scroungeSupplies,
+    grantCursedHeirloom, grantStartingDisorder, shareCombatFormation, tzeentchMarkBindUpdate, useShapeshift,
+    linkPsyberToMaster, psyberBearing, toggleQuadrupedMode, toggleDaemonicArmament, shiftAmorphousSize,
+    togglePhase, absorbPain, spendMomentum, useBloodOfHeroes, usePerformance, chooseReliableTypes,
+    rollTraitTest, chooseUnnaturalCharacteristic, UNNATURAL_ANY, UNNATURAL_PHYSICAL, activateItemUntil,
+    deactivateItem, useGyroAnchors, restartEmbeddedRefractor, useElderCage, giveMonodevotantSubstance,
+    useLivingBanner, useWormMaster, fusePossessionWeapon, usePedalToMetal, usePutThatOut, useFrontlineMedic,
+    studyPsychicLocus, useMortido, useAria, useOverture, useBalefulDirge, useBoonOfOmnissiah, useTankCommander,
+    useFanOut, chooseDreamingPower, cookMixes, giveCookMix, makeAntivenom, giveAntivenom, makeDeepDetox,
+    giveDeepDetox, usePlacebo, prepareScapegoat, useDivineMask, useBrainwashing, useTzaangorDisc, useWarpGifted,
+    useFetish, linkScapegoatWeave, springHazofetTrap, speakEnunciation, inspiredRest, gainResource,
+    spendResource, resourcePoolDef,
+    ...ELITE_SCRIPT_API,
+    ...extra
+  };
+  return await new AsyncFunction(...Object.keys(scope), code)(...Object.values(scope));
 }
 
 /**

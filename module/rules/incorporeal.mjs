@@ -9,7 +9,7 @@
 //
 //  Модель: состояние «бестелесен» = (есть Черта Бестелесный) XOR (флаг переключения). Фаза
 //  переключает флаг. «Сквозь препятствия» — способ движения «Сквозь стены» (rules/wall-pass.mjs); Flyer (6) не смоделирован.
-//  Читает записи Конструктора напрямую (как predicates.mjs::holdsCapabilityKey): hasRuleFlag
+//  Читает записи Конструктора напрямую (holdsCap): hasRuleFlag
 //  здесь замкнул бы круг импортов — предикат правила зовёт этот модуль.
 // ════════════════════════════════════════════════════════════════════════════
 
@@ -19,6 +19,7 @@ export const PLANE_TOGGLE_FLAG = "planeToggled";
 
 /** Есть ли на акторе запись Конструктора kind:"capability" с этим ключом. */
 export function holdsCap(actor, key) {
+  if (!key) return false;
   for (const item of actor?.items ?? []) {
     const groups = item?.flags?.["warhammer-dbc"]?.mechanics;
     if (!Array.isArray(groups)) continue;

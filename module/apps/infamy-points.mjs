@@ -276,6 +276,19 @@ export function actorHasInfamyPoint(actor, { test = null } = {}) {
   return actorInfamyValue(actor) >= 1 || tempInfamyAmount(actor) >= 1 || infamyResourceAvailable(actor, { test });
 }
 
+/** Платит одно Очко Бесчестия общей точкой пула (учитывает временные Очки и Пустоту Парии). */
+export async function spendInfamyPoint(actor, what) {
+  if (!actorHasInfamyPoint(actor)) {
+    ui.notifications?.warn(`Нет Очка Бесчестия — ${what} не активирован.`);
+    return false;
+  }
+  const path = actorInfamyPath(actor);
+  const spend = await spendFromInfamyPool(actor, 1, path);
+  if (!spend) return false;
+  if (spend.poolSpent) await actor.update({ [path]: spend.poolValue });
+  return true;
+}
+
 /**
  * Потратить Очко на способность Покровительства из её момента (окно атаки,
  * карточка урона). Пул и потолок — те же, что у листа и полосы.

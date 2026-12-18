@@ -20,13 +20,13 @@
     "rof_full": 5,
     "damage": "1d10+4",
     "damageType": "rending",
-    "penetration": 6,
+    "penetration": 4,
     "quality": "common",
     "bookSource": "Книга Аэльдари: Ответвления, СЕРЫЕ ЛЮДИ («Стрелковое оружие», стр. 247)",
     "availability": 4,
     "weight": 0.9,
     "attackBonus": 0,
-    "special": "Toxic: 7, 2d10. Цель, погибшая от Toxic, оплавляется. Атака в сочленение: +1d10 и ещё +1d10 за каждые 3 успеха.",
+    "special": "Атака в сочленение: +1d10 и ещё +1d10 за каждые 3 успеха.",
     "equipped": false,
     "loadedAmmoId": "",
     "weaponProps": [
@@ -43,9 +43,6 @@
       {
         "key": "felling",
         "rating": 6
-      },
-      {
-        "key": "toxic"
       },
       {
         "key": "veryReliable"

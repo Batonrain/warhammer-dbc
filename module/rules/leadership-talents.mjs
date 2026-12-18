@@ -275,10 +275,9 @@ export function eloquenceRiskCapBonus(actor) {
  * (Scene.x.Token.y.Actor.z), а в списки Отряда обычно кладут мирового
  * актора — и наоборот. Без этого бонусы Команды молча не находили Отряд
  * (squadsof-commandersof-actorlink-false, живая проверка 21.10.2026).
- * Локальная копия combat/command-state.mjs::actorIdentityUuids — импортировать
- * оттуда нельзя, см. заголовок файла про замкнутый круг импортов.
+ * Бой берёт её через combat/command-state.mjs.
  */
-function identityUuids(actor) {
+export function actorIdentityUuids(actor) {
   const ids = new Set();
   if (!actor) return ids;
   if (actor.uuid) ids.add(actor.uuid);
@@ -303,7 +302,7 @@ function effectiveCommanderUuid(squad) {
 
 /** Отряды, где actor состоит — на посту (Лидер/Координатор/Командир) или в составе. */
 function squadsOf(actor, allActors) {
-  const ids = identityUuids(actor);
+  const ids = actorIdentityUuids(actor);
   if (!ids.size) return [];
   return (allActors ?? []).filter(a => {
     if (a?.type !== "squad") return false;
@@ -315,9 +314,9 @@ function squadsOf(actor, allActors) {
 
 /** Командующие над actor (эффективный командующий + Координатор каждого Отряда, где он состоит), кроме него самого. */
 export function commandersOf(actor, allActors) {
-  const myIds = identityUuids(actor);
+  const myIds = actorIdentityUuids(actor);
   const index = new Map();
-  for (const a of allActors ?? []) for (const u of identityUuids(a)) index.set(u, a);
+  for (const a of allActors ?? []) for (const u of actorIdentityUuids(a)) index.set(u, a);
   const out = [], seen = new Set();
   for (const squad of squadsOf(actor, allActors)) {
     const uuids = [effectiveCommanderUuid(squad), squad.system?.posts?.coordinator?.uuid].filter(Boolean);
@@ -449,17 +448,17 @@ function nearestEnemyDistance(token) {
 
 /** Отряды, где actor занимает пост Командира. */
 function squadsCommandedByLocal(commanderActor, allActors) {
-  const ids = identityUuids(commanderActor);
+  const ids = actorIdentityUuids(commanderActor);
   if (!ids.size) return [];
   return (allActors ?? []).filter(a => a?.type === "squad" && ids.has(a.system?.posts?.commander?.uuid));
 }
 
 /** Все подчинённые (любой пост/членство) во всех Отрядах, которыми командует actor, кроме него самого. */
 function subordinatesOfLocal(commanderActor, allActors) {
-  const myIds = identityUuids(commanderActor);
+  const myIds = actorIdentityUuids(commanderActor);
   const out = [], seen = new Set();
   const index = new Map();
-  for (const a of allActors ?? []) for (const u of identityUuids(a)) index.set(u, a);
+  for (const a of allActors ?? []) for (const u of actorIdentityUuids(a)) index.set(u, a);
   for (const squad of squadsCommandedByLocal(commanderActor, allActors)) {
     const uuids = [
       squad.system?.posts?.leader?.uuid, squad.system?.posts?.coordinator?.uuid,
@@ -739,7 +738,7 @@ export function warChantSingAlongActive(actor, allActors) {
 /** Подчинённые leaderActor, что сейчас подпевают именно ЕМУ (для +3 Intimidate). */
 function warChantSingersOf(leaderActor, allActors) {
   if (!warChantSinging(leaderActor)) return [];
-  const leaderIds = identityUuids(leaderActor);
+  const leaderIds = actorIdentityUuids(leaderActor);
   return (allActors ?? []).filter(a => a?.uuid && !leaderIds.has(a.uuid)
     && flagOn(a, WAR_CHANT_SING_ALONG_FLAG)
     && singingCommandersOf(a, allActors).some(c => leaderIds.has(c.uuid)));

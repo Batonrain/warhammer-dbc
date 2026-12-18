@@ -15,7 +15,7 @@ import { narrowestDoorCrossed, isSqueeze } from "../rules/squeeze.mjs";
 import { actorBaseSizeCells, isBaseTrackedActor } from "./tactical-map.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
-import { tokenDocAfterUpdate } from "../helpers/token-after-update.mjs";
+import { tokenDocAfterUpdate, movesPosition } from "../helpers/token-after-update.mjs";
 
 /** Стены-двери сцены (WALL_DOOR_TYPES: 0 none, 1 door, 2 secret — оба варианта считаются). */
 function doorWallsOnScene(scene) {
@@ -74,11 +74,6 @@ const PRE_MOVE_TTL_MS = 60000;
 
 function pruneStalePreMovePos(now = Date.now()) {
   for (const [id, entry] of _preMovePos) if (now - entry.ts > PRE_MOVE_TTL_MS) _preMovePos.delete(id);
-}
-
-function movesPosition(changes) {
-  return Object.prototype.hasOwnProperty.call(changes, "x")
-      || Object.prototype.hasOwnProperty.call(changes, "y");
 }
 
 export function initSqueezeHooks() {

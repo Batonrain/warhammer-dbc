@@ -16,6 +16,7 @@
 // разница только в адаптере на вызывающей стороне.
 
 import { diceModeFor } from "./test-kind.mjs";
+import { testOutcome } from "./roll-outcome.mjs";
 import { DIFFICULTY_STEPS, DEFAULT_DIFFICULTY } from "./difficulty.mjs";
 import { extendedTestKey } from "./extended-test.mjs";
 import { pickReroll, applyReverse } from "./reroll-pick.mjs";
@@ -443,4 +444,10 @@ export function wireTestKindLive(root, { actor = null, getBaseEff = null, label 
   updateAutoOutcomeNote();
 
   return { updateAutoOutcomeNote, updateKindVisibility };
+}
+
+/** Бросок D100 без переброса вместе с исходом против порога. */
+export async function rollD100Test(threshold) {
+  const { rv, rolls, rerollNote } = await rollD100WithReroll(null);
+  return { rv, rolls, rerollNote, ...testOutcome(rv, threshold) };
 }

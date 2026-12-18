@@ -31,6 +31,7 @@ import { itemsNamed } from "../rules/req-atom.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { BEYOND_HUMAN_CHARS } from "../rules/beyond-human.mjs";
 import { specOptions } from "./skill-specializations.mjs";
+import { splitTopLevel } from "../helpers/utils.mjs";
 
 /** Сокращения характеристик из требований → ключи системы. */
 const CHAR_ALIASES = {
@@ -78,19 +79,6 @@ const LOOKALIKE = { "А": "A", "В": "B", "Е": "E", "К": "K", "М": "M", "Н":
 
 const deLookalike = (s) => String(s).replace(/[АВЕКМНОРСТХ]/g, c => LOOKALIKE[c] || c);
 const norm = (s) => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
-
-/** Режет по запятым верхнего уровня — запятые внутри скобок не разделяют. */
-function splitTop(str) {
-  const out = []; let depth = 0, cur = "";
-  for (const ch of String(str)) {
-    if (ch === "(") depth++;
-    else if (ch === ")") depth = Math.max(0, depth - 1);
-    if (ch === "," && depth === 0) { out.push(cur); cur = ""; }
-    else cur += ch;
-  }
-  if (cur.trim()) out.push(cur);
-  return out.map(s => s.trim()).filter(Boolean);
-}
 
 /**
  * Разбивает «X или Y / Z» на варианты, не трогая содержимое скобок:
@@ -226,7 +214,7 @@ export function parseRequirement(str) {
   const s = String(str || "").trim();
   if (!s || /^нет$/i.test(s) || s === "—" || s === "-") return [];
   const parts = [];
-  for (const tok of splitTop(s)) {
+  for (const tok of splitTopLevel(s)) {
     if (/^нет$/i.test(tok)) continue;
     // «X и Y» — два независимых требования, каждое обязательно.
     for (const conj of splitConjunction(tok)) {

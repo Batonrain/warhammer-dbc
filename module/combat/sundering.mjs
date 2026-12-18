@@ -35,14 +35,9 @@ import { sunderingCloneSystem, sunderingCloneTraits, SUNDERING_COPY_FLAG, SUNDER
 import { currentScene } from "../constants/scene-nexus.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { sendToGM } from "../helpers/gm-socket.mjs";
+import { findCombatant } from "./actor-combat.mjs";
 
 const FLAG = "warhammer-dbc";
-
-/** Первый Combatant этого актора в бою — тот же приём, что the-hunter.mjs::findCombatant. */
-function findCombatant(combat, actorId) {
-  for (const c of combat?.combatants ?? []) if (c?.actorId === actorId) return c;
-  return null;
-}
 
 /** Инициатива копии чуть ниже чемпиона (offset разный у двух копий, чтобы не совпасть). */
 async function syncCopyInitiative(copyCombatant, championCombatant, offset) {

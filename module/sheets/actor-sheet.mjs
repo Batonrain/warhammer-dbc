@@ -135,7 +135,7 @@ import { raceDef } from "../apps/race-library.mjs";
 import { raceKeyOf, isAeldariRace } from "../apps/race-library.mjs";
 import { openRacePicker } from "./race-picker.mjs";
 import { isFeatureEnabled } from "../constants/features.mjs";
-import { whenEditable, onTab, filePicker } from "./v2-helpers.mjs";
+import { whenEditable, onTab, onPortrait } from "./v2-helpers.mjs";
 import { actorFactionsContext, activateFactionFieldListeners } from "../apps/actor-factions.mjs";
 import { toggleAbility } from "../apps/toggle-abilities.mjs";
 import { armorSkillModsFor } from "../combat/armor-properties.mjs";
@@ -186,14 +186,6 @@ export const TALENT_CHOICE_SEP = /\s+или\s+|\s*\/\s*/i;
 // источником вторым аргументом. Здесь только СВОИ кнопки листа: всё, что уже
 // вынесено во вкладки (module/sheets/tabs/), навешивают их модули, и в карту
 // действий оно не попадает. Общая обвязка — в v2-helpers.mjs.
-
-function onPortrait() {
-  const FP = filePicker();
-  return new FP({
-    type: "image", current: this.actor.img || "",
-    callback: path => this.actor.update({ img: path })
-  }).render(true);
-}
 
 // ── Очки Бесчестия (общая полоса infamy-strip) ──
 function onInfamyMinus()   { return this._ipChange(-1); }
@@ -2107,7 +2099,8 @@ export class WarhammerCharacterSheet
     // ── Вкладка РАЗВИТИЕ ──────────────────────────────────────────────────
     // Выбор специализации остаётся тут: пикер — часть листа, а не вкладки.
     activateAdvanceListeners(html, this.actor, {
-      addGroupSkill: groupKey => this._addGroupSkill(groupKey)
+      addGroupSkill: groupKey => this._addGroupSkill(groupKey),
+      pickTalent: () => this._openItemPicker("talent")
     });
 
     // ПКМ на «＋» Черты/Таланта — создать пустую (для своих/книжных).

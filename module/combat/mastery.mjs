@@ -19,24 +19,17 @@
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
-import { actorInfamyPath, actorInfamyValue, spendFromInfamyPool } from "../apps/infamy-points.mjs";
+import { actorInfamyValue } from "../apps/infamy-points.mjs";
 import { tempInfamyAmount } from "../rules/temp-infamy.mjs";
 import { masteryAutoSuccessOffer } from "../rules/mastery.mjs";
 import { runCardOnce } from "./card-once.mjs";
 import { revertCardFailure, failUndoLineHtml } from "./fear.mjs";
 import { _degWord } from "../helpers/utils.mjs";
+import { spendOne } from "./legion-surgery.mjs";
 
 /** Есть ли чем платить: обычный пул или временный запас. */
 export function masteryHasPoint(actor) {
   return actorInfamyValue(actor) + tempInfamyAmount(actor) >= 1;
-}
-
-async function spendOne(actor) {
-  const path = actorInfamyPath(actor);
-  const spend = await spendFromInfamyPool(actor, 1, path);
-  if (!spend) return false;
-  await actor.update({ [path]: spend.poolValue });
-  return true;
 }
 
 /**

@@ -38,6 +38,12 @@ export function virtualWeapon(actor, snapshot) {
   return plainWeapon(actor, snapshot);
 }
 
+/** Актор карточки атаки: по uuid — сама копия на сцене, а не её образец; у старых карточек uuid нет, берём id. */
+export function attackCardActor(atk) {
+  const doc = atk?.actorUuid ? globalThis.fromUuidSync?.(atk.actorUuid) : null;
+  return doc?.actor ?? doc ?? globalThis.game?.actors?.get(atk?.actorId) ?? null;
+}
+
 export function attackWeapon(actor, atk) {
   if (!actor || !atk) return null;
   const live = actor.items?.get(atk.itemId);

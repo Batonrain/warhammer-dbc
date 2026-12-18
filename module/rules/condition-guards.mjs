@@ -29,12 +29,10 @@
 
 import { entryWhenOk } from "./mech-when.mjs";
 import { hasStuffOfNightmares } from "./stuff-of-nightmares.mjs";
-import { flattenMechEntries } from "./fatigue-grace.mjs";
+import { flattenMechEntries, mechanicsOf } from "./fatigue-grace.mjs";
 import { isInRage } from "./rage.mjs";
 import { hasOrdinator } from "./secutor-talents.mjs";
 import { strainImmuneConditions } from "./blossom-strains.mjs";
-
-const FLAG_SCOPE = "warhammer-dbc";
 
 /**
  * Режимы записи «Состояние». apply/remove разовые, immunity/mitigate/
@@ -50,12 +48,6 @@ const FLAG_SCOPE = "warhammer-dbc";
  * без него Конструктор считал бы такую запись «незаполненной».
  */
 export const CONDITION_MODES = ["apply", "remove", "immunity", "mitigate", "onTargetFail"];
-
-/** Механика предмета: и документ Foundry, и литерал теста. */
-function mechanicsOf(item) {
-  const viaFlag = item?.getFlag?.(FLAG_SCOPE, "mechanics");
-  return viaFlag ?? item?.flags?.[FLAG_SCOPE]?.mechanics ?? [];
-}
 
 /** Заполнена ли запись «Состояние» настолько, чтобы что-то значить. */
 export function isConditionEntry(entry) {

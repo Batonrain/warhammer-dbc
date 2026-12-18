@@ -5,10 +5,10 @@
 // заново запускать разовые правила: Когнис, Квад, Момент Гладиатора, Кровавое Подношение, Резонанс
 // (приёмка PR #568). Образец — talentPaid у Тяжёлого Хука / Одного Из Нас Падёт.
 
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { captured, resetCaptured } from "../support/foundry-stub.mjs";
 import { actorFor, weaponFor, setTargets, char } from "../support/combat-fixtures.mjs";
-import { _executeAttackRoll } from "../../module/combat/attack.mjs";
+import { _executeAttackRoll, replayAttackCard } from "../../module/combat/attack.mjs";
 
 const NS = "warhammer-dbc";
 const card = () => captured.chat.at(-1)?.content ?? "";
@@ -181,5 +181,54 @@ describe("Резонанс: чужой NPC через ГМа, переигров
     expect(emitted).toHaveLength(1);
     // кубы урона переигровки множатся от уровня ДО атаки (0), а не от накрученного ею же
     expect(stored().opts.talentPaid.resonanceStart).toBe(0);
+  });
+});
+
+describe("Правка готовой карточки (replayAttackCard)", () => {
+  /** Выстрел по цели; карточка лежит в game.messages, actor и цель находятся по uuid. */
+  async function shot(weapon, dice, opts = {}) {
+    const a = liveActor([weapon]);
+    const target = { uuid: "Actor.target", system: {}, getActiveTokens: () => [] };
+    const docs = { "Actor.me": a, "Actor.target": target };
+    vi.stubGlobal("fromUuidSync", u => docs[u] ?? null);
+    vi.stubGlobal("fromUuid", async u => docs[u] ?? null);
+    setTargets([target]);
+    captured.dice = dice;
+    await _executeAttackRoll(a, weapon, "bs", 45, "single", null, opts);
+    const message = { id: "m1", flags: captured.chat.at(-1).flags, rolls: [{ render: async () => "прежние кубы" }],
+      update: vi.fn(async data => { captured.chat.push(data); }) };
+    globalThis.game.messages = { get: id => (id === "m1" ? message : null) };
+    return { a, target, message };
+  }
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("сдвиг места держит выпавший урон и берёт Критический Эффект нового места", async () => {
+    const { message } = await shot(weaponFor({ damage: "1d10+5", damageType: "impact" }), [10, 10, 3]);
+    const before = stored().damageHits[0];
+    expect(before).toMatchObject({ total: 15, hasExtreme: true });
+    captured.dice = [1, 1];
+    await replayAttackCard(message, { locationShift: 25 });
+    expect(message.update).toHaveBeenCalledOnce();
+    expect(damageOf()).toBe(15);
+    expect(stored().damageHits[0].extremeLevel).toBe(before.extremeLevel);
+    expect(stored().damageHits[0].critEffect).not.toBe(before.critEffect);
+  });
+
+  it("цель — та, что на карточке, хотя выделен уже другой", async () => {
+    const { message, target } = await shot(weaponFor({ damage: "1d10+5" }), [10, 4]);
+    target.getActiveTokens = () => [{ actor: target }];
+    setTargets([{ uuid: "Actor.other", system: {} }]);
+    await replayAttackCard(message);
+    expect(stored().targetUuid).toBe("Actor.target");
+    expect(stored().opts.replayTargetUuid).toBeUndefined();
+  });
+
+  it("метка Сокрытой Угрозы: правка карточки её помнит и не тратит появившуюся для следующей атаки", async () => {
+    const { a, message } = await shot(weaponFor({ damage: "1d10+5" }), [10, 4]);
+    expect(stored().opts.talentPaid.unseen).toEqual({ blindside: false, hiddenThreat: false, hairTrigger: false });
+    await a.setFlag(NS, "hiddenThreatPending", true);
+    await replayAttackCard(message);
+    expect(a.getFlag(NS, "hiddenThreatPending")).toBe(true);
+    expect(stored().opts.talentPaid.unseen.hiddenThreat).toBe(false);
   });
 });

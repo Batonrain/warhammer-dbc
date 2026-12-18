@@ -7,7 +7,7 @@
 import "../support/foundry-stub.mjs";
 import { captured, resetCaptured } from "../support/foundry-stub.mjs";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { declareDelay, delayBlocksAttack, isActorsOwnTurn, postDelaySimultaneousCard }
+import { declareDelay, delayBlocksAttack, isActorsOwnTurn, postDelaySimultaneousCard, resolveDelayInterruptClick }
   from "../../module/combat/delay-action.mjs";
 
 function actorFor({ actionPoints = { value: 2, max: 2 }, id = "actor-1", uuid = "Actor.actor-1", attackedThisTurn = [] } = {}) {
@@ -118,5 +118,56 @@ describe("postDelaySimultaneousCard", () => {
     await postDelaySimultaneousCard(delaying, acting);
     expect(captured.chat).toHaveLength(1);
     expect(captured.chat[0].content).toContain(delaying.name);
+  });
+});
+
+describe("кнопка «Вмешаться: кто первый?»", () => {
+  const prevFromUuid = globalThis.fromUuid;
+  afterEach(() => { globalThis.fromUuid = prevFromUuid; });
+
+  /** Объявить Задержку за мобом и передать Ход второй копии того же моба (общий id, разные uuid). */
+  async function delayed({ ag = 40 } = {}) {
+    const delaying = actorFor({ id: "mob", uuid: "Scene.s.Token.a.Actor.mob" });
+    const acting = actorFor({ id: "mob", uuid: "Scene.s.Token.b.Actor.mob" });
+    Object.assign(delaying, { name: "Задержавшийся", isOwner: true });
+    acting.name = "Ходящий";
+    acting.system.characteristics.ag.total = ag;
+    globalThis.game.combat = {
+      started: true, combatant: { actor: acting },
+      combatants: [{ actorId: "mob", actor: acting, initiative: 5 }, { actorId: "mob", actor: delaying, initiative: 12 }]
+    };
+    globalThis.fromUuid = async u => (u === delaying.uuid ? delaying : null);
+    await declareDelay(delaying);
+    const uuid = captured.chat[0].content.match(/<button class="wh-delay-interrupt-btn"[^>]*data-actor-uuid="([^"]*)"/)?.[1];
+    return { delaying, uuid };
+  }
+
+  it("при равной A первым идёт тот, у кого выше Инициатива, даже если это копии одного моба", async () => {
+    const { delaying, uuid } = await delayed();
+    await resolveDelayInterruptClick(uuid);
+    expect(captured.chat).toHaveLength(2);
+    expect(captured.chat[1].content).toContain("первым действует <b>Задержавшийся</b>");
+    expect(delaying.system.actionPoints.value).toBe(1);
+  });
+
+  it("у ходящего A выше — первым он", async () => {
+    const { uuid } = await delayed({ ag: 60 });
+    await resolveDelayInterruptClick(uuid);
+    expect(captured.chat[1].content).toContain("первым действует <b>Ходящий</b>");
+  });
+
+  it("ОД потрачено, срок вышел, свой Ход или чужой персонаж — карточки нет", async () => {
+    for (const spoil of [
+      a => { a.system.actionPoints.value = 0; },
+      a => { a.getFlag = () => undefined; },
+      a => { globalThis.game.combat.combatant = { actor: a }; },
+      a => { a.isOwner = false; }
+    ]) {
+      resetCaptured();
+      const { delaying, uuid } = await delayed();
+      spoil(delaying);
+      await resolveDelayInterruptClick(uuid);
+      expect(captured.chat).toHaveLength(1);
+    }
   });
 });

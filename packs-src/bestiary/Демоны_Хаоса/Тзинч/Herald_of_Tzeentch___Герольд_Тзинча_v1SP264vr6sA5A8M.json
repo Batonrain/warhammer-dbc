@@ -1948,7 +1948,7 @@
         "corEffects": [],
         "weaponClass": "ranged",
         "weaponType": "Пистолет",
-        "range": "80м",
+        "range": 80,
         "balance": 0,
         "grips": "",
         "profileLabel": "",

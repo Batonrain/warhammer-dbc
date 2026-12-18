@@ -134,7 +134,7 @@ describe("расходуемая граната и ракета: Количес�
   it("промах тоже тратит: граната брошена в любом случае", async () => {
     const weapon = fromPack(DOCS.frag, { quantity: 2 });
     const actor = actorFor({ items: [weapon] });
-    captured.dice = [95];
+    captured.dice = [95, 6, 3, 5, 5, 5, 5];
     await fire(actor, weapon);
     expect(weapon.system.quantity).toBe(1);
     expect(card()).toContain("Израсходовано");

@@ -21,7 +21,7 @@
     "rof_full": 0,
     "damage": "2d10+7",
     "damageType": "energy",
-    "penetration": 11,
+    "penetration": 9,
     "quality": "common",
     "bookSource": "Книга Аэльдари: Ответвления, АРСЕНАЛ ДРУКХАРИ («Силовое оружие», стр. 129)",
     "availability": 3,

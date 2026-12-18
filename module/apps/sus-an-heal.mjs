@@ -81,7 +81,7 @@ export function susAnHealButtonHtml(item, actor) {
 }
 
 /** Комбатант актора в текущем бою, или null (нет боя / актор не в нём). */
-function actorCombatant(actor) {
+export function actorCombatant(actor) {
   if (!game.combat || !actor) return null;
   return game.combat.combatants.find(c => c.actor?.id === actor.id) || null;
 }

@@ -146,6 +146,19 @@ describe("Талант с накоплением ранга (system.hasRating)",
     expect(actor.createEmbeddedDocuments).not.toHaveBeenCalled();
   });
 
+  it("повторная покупка за опыт прибавляет цену, а не проходит даром", async () => {
+    const existing = rateable("Enemy", 1);
+    existing.system.cost = 200;
+    existing.update = vi.fn();
+    const bought = rateable("Enemy");
+    Object.assign(bought.system, { purchased: true, cost: 300 });
+
+    await createOrRankTalent({ items: [existing] }, bought);
+
+    expect(existing.update).toHaveBeenCalledWith({ "system.rating": 2, "system.cost": 500,
+      "system.purchased": true, "system.granted": false, "system.costManual": true });
+  });
+
   it("первая покупка (или обычный Талант) создаёт предмет как раньше", async () => {
     const created = rateable("Enemy", 1);
     const actor = { items: [], createEmbeddedDocuments: vi.fn(async () => [created]) };

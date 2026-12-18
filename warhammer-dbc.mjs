@@ -498,6 +498,11 @@ Hooks.once("init", () => {
     { makeDefault: true, types: ["base"], label: "Эффект WH (с полем «Фаза»)" }
   );
 
+  // Все диалоги (DialogV2: броски, выбор цели, подтверждения) — с уголком
+  // растягивания: у ядра resizable выключен, длинный текст не помещался.
+  const dialogWindow = foundry.applications.api.DialogV2?.DEFAULT_OPTIONS?.window;
+  if (dialogWindow) dialogWindow.resizable = true;
+
   // Ручное редактирование библиотек: разблокировать все компендиумы системы.
   // Переписывать правки при запуске больше нечему — содержимое компендиумов
   // приезжает готовым из packs-src/ (этап 4 плана), а не заполняется кодом.
@@ -1090,129 +1095,234 @@ Hooks.once("ready", () => {
   game.warhammerDBC = foundry.utils.mergeObject(game.warhammerDBC || {}, { importBooks, openSystemsOverview, openCraftWorkshop, openCogitatorManager, openTarotReader, openRigManager, openSurgeon, openVeilMystic, veilShift, openSceneNexus, openSceneSettings, migrateWeaponGrips, migrateRemoveGeneSeed, migrateDuplicateOrigins, migrateShipHulls, migrateCharDamageSign, migrateTechPowerCosts, migrateGearEquipped, migrateGunArmSource, migrateLegionGeneSeedSize, migrateImplantAvailability, migrateBornForWarDivination, migrateWarpforgedPlate, migrateNimbleRating, migrateSightAngle, migrateStringListRestore, migrateLimbLossSides, migrateRadRating, migrateDaemonicRadiation, migrateMachineImmunities, migrateRetinalDisplayMark, migrateDrugAddictionFields, migrateDrugAddictionFlag, migrateDiseaseActive, migrateDiseaseActiveAll, migratePlagueMarineRot, migrateHominisFrame, migrateTraitShields, migratePactDisorderGrant, migrateValourOwn, migrateNoosphereConnect, migrateTechPackFlags, migrateGearPackFlags, migrateIntegralWeaponMods, migrateDanglingWeaponMods, migrateLegacyDynamicBonus, migrateRitualFailureKind, migrateVehicleWeaponRange, migrateDarkSoulFear, migrateWarpGiftedRating, migrateStrangeTechniqueEffect, migrateAdvancePricing, runActorSetup, backfillAspirationGrants, backfillMinionAptSource, stampContentSyncBaseline, openContentSync });
 });
 
-// ── Одноразовая миграция: хваты + профили ББ из канон-текста (стр. 39, 207-221) ─
-// Ручной перезапуск (в т.ч. с перезаписью): game.warhammerDBC.migrateWeaponGrips({force:true})
+// ── Одноразовые обновления мира ──────────────────────────────────────────────
+// По порядку строк, одно за другим, у одного активного ГМа: при двух ГМах
+// выданное задваивалось бы. Версия ставится только при полном успехе — сбой
+// повторится при следующей загрузке (module/migrations/unlinked-tokens.mjs).
+// tokens: true — отдельный проход по несвязанным токенам под ключом *TokensVersion.
+// Новая миграция — строка в конец плюс её ключи в settings.register.
+const WORLD_MIGRATIONS = [
+  // ── Одноразовая миграция: хваты + профили ББ из канон-текста (стр. 39, 207-221) ─
+  // Ручной перезапуск (в т.ч. с перезаписью): game.warhammerDBC.migrateWeaponGrips({force:true})
+  { key: "weaponGripsVersion", label: "Авто-миграция хватов", run: migrateWeaponGrips, version: 2 },
+  // ── Одноразовая чистка: остатки снятой системы Органов Геносемени ─────────────
+  // Ручной перезапуск: game.warhammerDBC.migrateRemoveGeneSeed()
+  { key: "geneSeedCleanupVersion", label: "Чистка Геносемени", run: migrateRemoveGeneSeed, tokens: true },
+  // ── Одноразовая чистка: задвоенные носители Родного мира/Предсказания (wdbc-gbpe) ──
+  // Ручной перезапуск: game.warhammerDBC.migrateDuplicateOrigins()
+  { key: "duplicateOriginCleanupVersion", label: "Чистка дублей Происхождения", run: migrateDuplicateOrigins },
+  // ── Одноразовый перевод: Корпуса кораблей со старых узлов на тип shipHull ─────
+  // Ручной перезапуск: game.warhammerDBC.migrateShipHulls()
+  { key: "shipHullsVersion", label: "Корпуса кораблей", run: migrateShipHulls, tokens: true },
+  // Черты техники: дополнить effects встроенных копий из компендиума (wdbc-y33b)
+  { key: "vehicleTraitEffectsVersion", label: "Черты техники", run: migrateVehicleTraitEffects, tokens: true },
+  // ── Одноразовая инверсия: знак Мод. характеристик (бывший «Урон в характеристику»)
+  // Ручной перезапуск: game.warhammerDBC.migrateCharDamageSign()
+  // Догоночный проход по токенам НЕ гоняем (приёмка #516): инверсия знака не
+  // переживает повтора, а в дельте старый знак от нового не отличить — у
+  // миров, где полный прогон уже шёл с токенами (с 11.09) или в дельту с тех
+  // пор писали по новой конвенции (тик Радиации, Гангрена), штраф стал бы
+  // бонусом. Токены инвертируются только в составе первого полного прогона.
+  { key: "charDamageSignVersion", label: "Знак Мод. характеристик", run: migrateCharDamageSign, tokens: async () => ({}) },
+  // ── Одноразовая довыдача: цены Техночудес вложенным копиям старых актёров ─────
+  // Ручной перезапуск: game.warhammerDBC.migrateTechPowerCosts()
+  { key: "techPowerCostsVersion", label: "Цены Техночудес", run: migrateTechPowerCosts, tokens: true },
+  // ── Одноразовая простановка: «надето» носимому снаряжению (wdbc-9h7g) ────────
+  // Ручной перезапуск («надеть всё носимое заново»): game.warhammerDBC.migrateGearEquipped()
+  // Догоночный проход по токенам НЕ гоняем (приёмка #516): в delta.items лежат
+  // и унаследованные предметы, правленные на токене — снятая на токене броня
+  // оказалась бы надетой заново. Токены — только в составе полного прогона.
+  { key: "gearEquippedVersion", label: "Надетое снаряжение", run: migrateGearEquipped, tokens: async () => ({}) },
+  // ── Одноразовая простановка: вросшее оружие Дара «Рука-Пушка» (wdbc-vkt) ─────
+  // Ручной перезапуск: game.warhammerDBC.migrateGunArmSource()
+  { key: "gunArmSourceVersion", label: "Рука-Пушка", run: migrateGunArmSource, tokens: true },
+  // ── Одноразовая правка: Размер Геносемени легиона у уже созданных Черт (wdbc-nesq) ──
+  // Ручной перезапуск: game.warhammerDBC.migrateLegionGeneSeedSize()
+  { key: "legionGeneSeedSizeVersion", label: "Размер Геносемени легиона", run: migrateLegionGeneSeedSize, tokens: true },
+  // ── Одноразовая правка: ActiveEffect Предсказания «Ты рождён для войны» у
+  // уже применённых копий — снятая альтернатива «Т» и знак Int/Fel (wdbc-7ba) ──
+  // Ручной перезапуск: game.warhammerDBC.migrateBornForWarDivination()
+  { key: "bornForWarFixVersion", label: "«Ты рождён для войны»", run: migrateBornForWarDivination },
+  // ── Одноразовая правка: снятие запечённого ActiveEffect у уже выданных копий
+  // Черты «Закалённые Варпом Латы» — иначе пол в коде складывается со старой
+  // надбавкой и даёт 24 AP вместо книжных 12 ──
+  // Ручной перезапуск: game.warhammerDBC.migrateWarpforgedPlate()
+  { key: "warpforgedPlateFixVersion", label: "«Закалённые Варпом Латы»", run: migrateWarpforgedPlate },
+  // ── Одноразовая правка: Рейтинг у уже выданных копий Черты «Проворный» —
+  // правило теперь берёт штраф из system.rating, а снимки на живых акторах
+  // пришли без него и давали молчаливый −0 (wdbc-b079) ──
+  // Ручной перезапуск: game.warhammerDBC.migrateNimbleRating()
+  { key: "nimbleRatingVersion", label: "«Проворный»", run: migrateNimbleRating },
+  // ── Одноразовая правка: угол обзора 210° у акторов и токенов, созданных до
+  // хука preCreateActor — иначе атака со слепой стороны по ним не срабатывает
+  // (wdbc-bjy1.6) ──
+  // Ручной перезапуск: game.warhammerDBC.migrateSightAngle()
+  { key: "sightAngleVersion", label: "Угол обзора", run: migrateSightAngle },
+  // ── Одноразовая правка: свойства брони, пути отравления и снимаемые
+  // модификацией свойства, потерянные схемой ArrayField(ObjectField) — ключи
+  // берутся из компендиума-источника (wdbc-x1nz.2.81) ──
+  // Ручной перезапуск: game.warhammerDBC.migrateStringListRestore()
+  { key: "stringListRestoreVersion", label: "Свойства брони", run: migrateStringListRestore },
+  // ── Одноразовая запись: потеря конечностей по сторонам у уже покалеченных
+  // (module/migrations/limb-loss-sides.mjs) ──
+  // Ручной перезапуск: game.warhammerDBC.migrateLimbLossSides()
+  { key: "limbLossSidesVersion", label: "Потеря конечностей", run: migrateLimbLossSides },
+  // ── Одноразовая простановка: рейтинг Рад (X) у радиевого оружия, выданного до
+  // правки пака — без него кнопка Рад не бьёт в T (rad-x-956a) ──
+  // Ручной перезапуск: game.warhammerDBC.migrateRadRating()
+  // Идемпотентна (проставляет только пустой рейтинг), так что и проход по
+  // несвязанным токенам повторять безопасно.
+  { key: "radRatingVersion", label: "Рейтинг Рад (X)", run: migrateRadRating, tokens: true },
+  // ── Одноразовое дописывание: иммунитеты к радиации, ядам и болезням у копий
+  // Черты Машина на акторах (снимки до правки пака, Бестиарий) — иммунитеты тела
+  // по книге (core стр. 108). Ручной перезапуск: game.warhammerDBC.migrateMachineImmunities()
+  { key: "machineImmunitiesVersion", label: "Иммунитеты тела Черты Машина", run: migrateMachineImmunities, tokens: true },
+  // Черты Daemonic на акторах (демоны Бестиария и снимки Черты до правки пака) —
+  // книга: «иммунен к ядам, болезням и радиации» (daemonic-46e0,
+  // daemonic-force-sanctified-warp-weapon) ──
+  // Ручной перезапуск: game.warhammerDBC.migrateDaemonicRadiation()
+  // Идемпотентна (дописывает группу только при отсутствии иммунитета), проход
+  // по несвязанным токенам повторять безопасно.
+  // Версия 2: к радиации (v1) добавлены яды и болезни (daemonic-force-sanctified-warp-weapon
+  // п.1–2) — миры, где v1 уже отработала, догоняют недостающие группы.
+  // Версия 3: копии «Daemonic (+N)» Элитных архетипов (QA 08.12).
+  { key: "daemonicRadiationVersion", label: "Иммунитеты Daemonic к радиации, ядам и болезням", run: migrateDaemonicRadiation, tokens: true, version: 3 },
+  // ── Одноразово: режим цен мира закрепляется на «Склонностях», если ГМ его ни
+  // разу не сохранял (умолчание сменили на Покровительство), и пересчитываются
+  // цены купленного — Таланты Элитных Архетипов стали Нейтральными, цена покупки
+  // считается по режиму персонажа. Идемпотентна. Версия — только при полном
+  // успехе, как у соседних миграций.
+  // Ручной перезапуск: game.warhammerDBC.migrateAdvancePricing()
+  { key: "advancePricingBaselineVersion", label: "Цены Продвижения", run: migrateAdvancePricing },
+  // ── Одноразовая простановка: метка встроенного ретинального дисплея у брони,
+  // масок и имплантов, выданных до правки пака — без неё Целеуказатель и
+  // Омни-Прицел «бесполезны» (task-9b5f) ──
+  // Ручной перезапуск: game.warhammerDBC.migrateRetinalDisplayMark()
+  // Идемпотентна (метку, которая уже есть, не дописывает), проход по
+  // несвязанным токенам повторять безопасно. Версия 2 (task-1a59): метку
+  // получила ещё силовая броня смертных (4 записи) — в мирах, где версия 1
+  // уже стоит, без подъёма их копии на акторах остались бы без метки.
+  { key: "retinalDisplayMarkVersion", label: "Встроенный ретинальный дисплей", run: migrateRetinalDisplayMark, tokens: true, version: 2 },
+  // ── Одноразовая доливка: поля Зависимости наркотиков (комбинированный тест,
+  // штраф без дозы, урон за период) и книжные числа у выданных до правки пака
+  // 25.10.2026 копий (wdbc-gyqf2) ──
+  // Ручной перезапуск: game.warhammerDBC.migrateDrugAddictionFields()
+  // ── затем одноразово: зависимость от наркотиков переносится из поля предмета
+  // (system.addiction.isAddicted) в флаг актора drugWithdrawal — иначе удалённый
+  // флакон снимает штраф, а доза от другого персонажа пишется не получателю
+  // (task-9717) ──
+  // Ручной перезапуск: game.warhammerDBC.migrateDrugAddictionFlag()
+  // Один обработчик, строго по очереди: Foundry не ждёт async-обработчики
+  // «ready», и перенос успевал снять снимок настроек во флаг актора со старой,
+  // ещё не долитой копии (доливка сперва долго грузит паки).
+  // Идемпотентна (заполняет только пустые поля и исправляет только прежние
+  // неверные числа), проход по несвязанным токенам повторять безопасно.
+  { key: "drugAddictionFieldsVersion", label: "Зависимость наркотиков", run: migrateDrugAddictionFields, tokens: true },
+  // Идемпотентна (копия со сброшенным isAddicted не трогается, метки дозы
+  // существующей записи сохраняются); отдельный ключ — миграция
+  // drug-addiction-fields уже выпущена (wdbc-gbd3).
+  { key: "drugAddictionFlagVersion", label: "Зависимость наркотиков (флаг актора)", run: migrateDrugAddictionFlag, tokens: true },
+  // ── Одноразово: выданные болезни с записями Конструктора включаются (active:true) —
+  // с 25.10.2026 болезнь действует только когда включена, а выдавались они
+  // выключенными; без прохода текущие больные потеряли бы эффект (wdbc-dbveg) ──
+  // Ручной перезапуск: game.warhammerDBC.migrateDiseaseActive()
+  // Повтор безопасен: включённая копия несёт метку diseaseActiveMigrated и больше
+  // не трогается, даже если ГМ её потом выключил (migrations/disease-active.mjs).
+  { key: "diseaseActiveVersion", label: "Болезни (действует)", run: migrateDiseaseActive, tokens: true },
+  // ── Одноразово: ВСЕ выданные болезни (и без механики) включаются — Чумной
+  // Пастырь считает заражёнными только действующие, а выдавались болезни
+  // выключенными; без прохода «свободная Короткая Команда» у отрядов Нурглитов
+  // пропала бы (task-3ab7) ──
+  // Ручной перезапуск: game.warhammerDBC.migrateDiseaseActiveAll()
+  // Отдельный ключ версии: проход disease-active уже выпущен, его VERSION не
+  // поднимается. Копия с меткой diseaseActiveMigrated не трогается — повтор
+  // безопасен (migrations/disease-active-all.mjs).
+  { key: "diseaseActiveAllVersion", label: "Болезни (все выданные)", run: migrateDiseaseActiveAll, tokens: true },
+  // ── Одноразово: Гниль Нургла — выдать уже созданным Чумным Десантникам (wdbc-jb0zt) ──
+  // Ручной перезапуск: game.warhammerDBC.migratePlagueMarineRot()
+  // ── затем: неизлечимые расстройства Пактов — выдать уже взявшим Черту Пакта
+  // (ревью #581: scriptOnGrant добавлен старой записи, её id уже применён) ──
+  // Ручной перезапуск: game.warhammerDBC.migratePactDisorderGrant()
+  // Один обработчик, строго по очереди (см. «Зависимость наркотиков» выше).
+  // Идемпотентна: болезнь уже на акторе — ничего не создаётся (migrations/plague-marine-rot.mjs).
+  { key: "plagueMarineRotVersion", label: "Гниль Нургла у Чумных Десантников", run: migratePlagueMarineRot, tokens: true },
+  // Идемпотентна: Черта уже на листе — ничего (migrations/hominis-frame.mjs, Sahara 588-551f).
+  // Ручной перезапуск: game.warhammerDBC.migrateHominisFrame()
+  { key: "hominisFrameVersion", label: "Фрейм Хоминис у Электрожрецов", run: migrateHominisFrame, tokens: true },
+  // Идемпотентна: щит уже на листе — ничего (migrations/trait-shields.mjs, Sahara 576-51a6).
+  // Ручной перезапуск: game.warhammerDBC.migrateTraitShields()
+  { key: "traitShieldsVersion", label: "Встроенные щиты Черт", run: migrateTraitShields, tokens: true },
+  // Идемпотентна: расстройство уже на листе — ничего (migrations/pact-disorder-grant.mjs).
+  { key: "pactDisorderGrantVersion", label: "Расстройства Пактов", run: migratePactDisorderGrant, tokens: true },
+  // Приёмка #597 (ровно один ГМ — проверка в начале обработчика).
+  // Идемпотентна: отмеченное своим не трогается (migrations/valour-own.mjs).
+  // Ручной перезапуск: game.warhammerDBC.migrateValourOwn()
+  { key: "valourOwnVersion", label: "Соглашение Доблести (своё снаряжение)", run: migrateValourOwn, tokens: true },
+  // core-7 п.4: техночудеса требуют Ноосферы — включить тумблер всем, у кого есть
+  // чем подключаться. Идемпотентна (migrations/noosphere-connect.mjs).
+  // Ручной перезапуск: game.warhammerDBC.migrateNoosphereConnect()
+  { key: "noosphereConnectVersion", label: "Подключение к Ноосфере", run: migrateNoosphereConnect, tokens: true },
+  // Пачка Ж: шаблон, штраф атакующему, очередь, «Тест: Автоматически» и срок — уже
+  // выданным копиям Техночудес из пака (migrations/tech-pack-flags.mjs). Идемпотентна;
+  // новая пачка автоматики — поднять version. Ручной перезапуск: game.warhammerDBC.migrateTechPackFlags()
+  // v2 (01.12): срок «до конца Хода» Псалма Открытых Врат. v3: флаг techAttack (Люминен). v4: techRequires.
+  { key: "techPackFlagsVersion", label: "Автоматика Техночудес (пачка Ж)", run: migrateTechPackFlags, tokens: true, version: 4 },
+  // Снаряжение С-3/С-3б, инструменты, боеприпасы: флаги автоматики уже выданным копиям
+  // (migrations/gear-pack-flags.mjs). Идемпотентна; новые флаги — дописать в GEAR_FLAG_KEYS и поднять version.
+  // Ручной перезапуск: game.warhammerDBC.migrateGearPackFlags()
+  { key: "gearPackFlagsVersion", label: "Автоматика снаряжения (С-3б)", run: migrateGearPackFlags, tokens: true, version: 4 },
+  // 595-r0: встроенные моды (Прицел Игловинтовки) у оружия, купленного не надетым, —
+  // вернуть потерянные (migrations/integral-weapon-mods.mjs). Идемпотентна.
+  // Ручной перезапуск: game.warhammerDBC.migrateIntegralWeaponMods()
+  { key: "integralWeaponModsVersion", label: "Встроенные моды оружия", run: migrateIntegralWeaponMods, tokens: true },
+  // QA R4 08.12: моды удалённого (отданного) оружия — освободить installedOn (migrations/dangling-weapon-mods.mjs).
+  // Идемпотентна. Ручной перезапуск: game.warhammerDBC.migrateDanglingWeaponMods()
+  { key: "danglingWeaponModsVersion", label: "Моды без оружия", run: migrateDanglingWeaponMods, tokens: true },
+  // core-8 п.2.1: бонус Оружия Наследия считает атака — снять записанный в профиль
+  // при Возвышении, иначе сложится дважды. Идемпотентна (migrations/legacy-dynamic-bonus.mjs).
+  // Ручной перезапуск: game.warhammerDBC.migrateLegacyDynamicBonus()
+  { key: "legacyDynamicBonusVersion", label: "Бонус Оружия Наследия", run: migrateLegacyDynamicBonus, tokens: true },
+  // core-8 п.1.1: вид Цены Ошибки по книге — копиям ритуалов на листах (из компендиума).
+  // Идемпотентна (migrations/ritual-failure-kind.mjs). Ручной перезапуск:
+  // game.warhammerDBC.migrateRitualFailureKind()
+  { key: "ritualFailureKindVersion", label: "Цена Ошибки ритуалов", run: migrateRitualFailureKind, tokens: true },
+  // Sahara «30»: дальность встроенных орудий техники была вдвое меньше книжной —
+  // машинам в мире по библиотеке vehicle-weapons. Идемпотентна
+  // (migrations/vehicle-weapon-range.mjs). Ручной перезапуск: game.warhammerDBC.migrateVehicleWeaponRange()
+  { key: "vehicleWeaponRangeVersion", label: "Дальность орудий техники", run: migrateVehicleWeaponRange, tokens: true },
+  // core-10 п.9: Тёмная Душа — +1 к Страху вместо выданной Черты «Страх (1)» у копий на листах.
+  // Идемпотентна (migrations/dark-soul-fear.mjs). Ручной перезапуск: game.warhammerDBC.migrateDarkSoulFear()
+  { key: "darkSoulFearVersion", label: "Тёмная Душа", run: migrateDarkSoulFear, tokens: true },
+  // Идемпотентна: копия с hasRating не трогается (migrations/warp-gifted-rating.mjs).
+  // Ручной перезапуск: game.warhammerDBC.migrateWarpGiftedRating()
+  { key: "warpGiftedRatingVersion", label: "Рейтинг «Одарённого Варпом»", run: migrateWarpGiftedRating, tokens: true },
+  // ── Одноразово: Странная Техника — снять общий ActiveEffect «+1 Реакция» у выданных копий;
+  // Реакция теперь отдельный пул «странных» атак (Sahara 3-8dc5) ──
+  // Ручной перезапуск: game.warhammerDBC.migrateStrangeTechniqueEffect()
+  // Идемпотентна: нечего снимать — нет записей (migrations/strange-technique-effect.mjs).
+  { key: "strangeTechniqueEffectVersion", label: "Странная Техника (общая Реакция)", run: migrateStrangeTechniqueEffect, tokens: true },
+  // ── Одноразовая доливка: биоимпланты, выданные до появления Доступности ──────
+  // Ручной перезапуск: game.warhammerDBC.migrateImplantAvailability()
+  { key: "implantAvailabilityVersion", label: "Доливка полей биоимплантов", run: migrateImplantAvailability, tokens: true },
+  // ── Одноразовая довыдача: Стремления, выбранные до автоматизации бонусов ──────
+  // Ручной перезапуск: game.warhammerDBC.backfillAspirationGrants()
+  { key: "aspirationGrantsVersion", label: "Довыдача Стремлений", run: backfillAspirationGrants },
+  // ── Одноразовый бутстрап: опора для «Обновить мир» у существующих предметов ───
+  // Ручной перезапуск: game.warhammerDBC.stampContentSyncBaseline()
+  { key: "contentSyncBaselineVersion", label: "Опора синхронизации контента", run: stampContentSyncBaseline, tokens: true },
+  // ── Одноразовая довыдача: aptSource Миньонам Хаоса, купленным до фикса цены ───
+  // Ручной перезапуск: game.warhammerDBC.backfillMinionAptSource()
+  { key: "minionAptSourceVersion", label: "Довыдача aptSource Миньонам", run: backfillMinionAptSource },
+];
 Hooks.once("ready", async () => {
   if (!game.users.activeGM?.isSelf) return;
-  await runMigrationGate({ key: "weaponGripsVersion", label: "Авто-миграция хватов", version: 2, full: () => migrateWeaponGrips() });
-});
-
-// ── Одноразовая чистка: остатки снятой системы Органов Геносемени ─────────────
-// Ручной перезапуск: game.warhammerDBC.migrateRemoveGeneSeed()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  // wdbc-059h + wdbc-gbd3: версии ставятся только при полном успехе; проход
-  // по несвязанным токенам — под своим ключом (module/migrations/unlinked-tokens.mjs).
-  await runMigrationGate({
-    key: "geneSeedCleanupVersion", tokensKey: "geneSeedCleanupTokensVersion", label: "Чистка Геносемени",
-    full: () => migrateRemoveGeneSeed(), tokensOnly: () => migrateRemoveGeneSeed({ tokensOnly: true })
-  });
-});
-
-// ── Одноразовая чистка: задвоенные носители Родного мира/Предсказания (wdbc-gbpe) ──
-// Ручной перезапуск: game.warhammerDBC.migrateDuplicateOrigins()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  await runMigrationGate({ key: "duplicateOriginCleanupVersion", label: "Чистка дублей Происхождения", full: () => migrateDuplicateOrigins() });
-});
-
-// ── Одноразовый перевод: Корпуса кораблей со старых узлов на тип shipHull ─────
-// Ручной перезапуск: game.warhammerDBC.migrateShipHulls()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  // wdbc-059h + wdbc-gbd3: версии ставятся только при полном успехе; проход
-  // по несвязанным токенам — под своим ключом (module/migrations/unlinked-tokens.mjs).
-  await runMigrationGate({
-    key: "shipHullsVersion", tokensKey: "shipHullsTokensVersion", label: "Корпуса кораблей",
-    full: () => migrateShipHulls(), tokensOnly: () => migrateShipHulls({ tokensOnly: true })
-  });
-});
-
-// Черты техники: дополнить effects встроенных копий из компендиума (wdbc-y33b)
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  // wdbc-059h + wdbc-gbd3: версии ставятся только при полном успехе; проход
-  // по несвязанным токенам — под своим ключом (module/migrations/unlinked-tokens.mjs).
-  await runMigrationGate({
-    key: "vehicleTraitEffectsVersion", tokensKey: "vehicleTraitEffectsTokensVersion", label: "Черты техники",
-    full: () => migrateVehicleTraitEffects(), tokensOnly: () => migrateVehicleTraitEffects({ tokensOnly: true })
-  });
-});
-
-// ── Одноразовая инверсия: знак Мод. характеристик (бывший «Урон в характеристику»)
-// Ручной перезапуск: game.warhammerDBC.migrateCharDamageSign()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  // wdbc-059h + wdbc-gbd3: версии ставятся только при полном успехе; проход
-  // по несвязанным токенам — под своим ключом (module/migrations/unlinked-tokens.mjs).
-  await runMigrationGate({
-    key: "charDamageSignVersion", tokensKey: "charDamageSignTokensVersion", label: "Знак Мод. характеристик",
-    // Догоночный проход по токенам НЕ гоняем (приёмка #516): инверсия знака не
-    // переживает повтора, а в дельте старый знак от нового не отличить — у
-    // миров, где полный прогон уже шёл с токенами (с 11.09) или в дельту с тех
-    // пор писали по новой конвенции (тик Радиации, Гангрена), штраф стал бы
-    // бонусом. Токены инвертируются только в составе первого полного прогона.
-    full: () => migrateCharDamageSign(), tokensOnly: async () => ({})
-  });
-});
-
-// ── Одноразовая довыдача: цены Техночудес вложенным копиям старых актёров ─────
-// Ручной перезапуск: game.warhammerDBC.migrateTechPowerCosts()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  // wdbc-059h + wdbc-gbd3: версии ставятся только при полном успехе; проход
-  // по несвязанным токенам — под своим ключом (module/migrations/unlinked-tokens.mjs).
-  await runMigrationGate({
-    key: "techPowerCostsVersion", tokensKey: "techPowerCostsTokensVersion", label: "Цены Техночудес",
-    full: () => migrateTechPowerCosts(), tokensOnly: () => migrateTechPowerCosts({ tokensOnly: true })
-  });
-});
-
-// ── Одноразовая простановка: «надето» носимому снаряжению (wdbc-9h7g) ────────
-// Ручной перезапуск («надеть всё носимое заново»): game.warhammerDBC.migrateGearEquipped()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  // wdbc-059h + wdbc-gbd3: версии ставятся только при полном успехе; проход
-  // по несвязанным токенам — под своим ключом (module/migrations/unlinked-tokens.mjs).
-  await runMigrationGate({
-    key: "gearEquippedVersion", tokensKey: "gearEquippedTokensVersion", label: "Надетое снаряжение",
-    // Догоночный проход по токенам НЕ гоняем (приёмка #516): в delta.items лежат
-    // и унаследованные предметы, правленные на токене — снятая на токене броня
-    // оказалась бы надетой заново. Токены — только в составе полного прогона.
-    full: () => migrateGearEquipped(), tokensOnly: async () => ({})
-  });
-});
-
-// ── Одноразовая простановка: вросшее оружие Дара «Рука-Пушка» (wdbc-vkt) ─────
-// Ручной перезапуск: game.warhammerDBC.migrateGunArmSource()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  // wdbc-059h + wdbc-gbd3: версии ставятся только при полном успехе; проход
-  // по несвязанным токенам — под своим ключом (module/migrations/unlinked-tokens.mjs).
-  await runMigrationGate({
-    key: "gunArmSourceVersion", tokensKey: "gunArmSourceTokensVersion", label: "Рука-Пушка",
-    full: () => migrateGunArmSource(), tokensOnly: () => migrateGunArmSource({ tokensOnly: true })
-  });
-});
-
-// ── Одноразовая правка: Размер Геносемени легиона у уже созданных Черт (wdbc-nesq) ──
-// Ручной перезапуск: game.warhammerDBC.migrateLegionGeneSeedSize()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  // wdbc-059h + wdbc-gbd3: версии ставятся только при полном успехе; проход
-  // по несвязанным токенам — под своим ключом (module/migrations/unlinked-tokens.mjs).
-  await runMigrationGate({
-    key: "legionGeneSeedSizeVersion", tokensKey: "legionGeneSeedSizeTokensVersion", label: "Размер Геносемени легиона",
-    full: () => migrateLegionGeneSeedSize(), tokensOnly: () => migrateLegionGeneSeedSize({ tokensOnly: true })
-  });
-});
-
-// ── Одноразовая правка: ActiveEffect Предсказания «Ты рождён для войны» у
-// уже применённых копий — снятая альтернатива «Т» и знак Int/Fel (wdbc-7ba) ──
-// Ручной перезапуск: game.warhammerDBC.migrateBornForWarDivination()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  await runMigrationGate({ key: "bornForWarFixVersion", label: "«Ты рождён для войны»", full: () => migrateBornForWarDivination() });
+  for (const { key, label, run, tokens, version = 1 } of WORLD_MIGRATIONS) {
+    await runMigrationGate({
+      key, label, version, tokensVersion: version, full: () => run(),
+      tokensKey: tokens && key.replace(/Version$/, "TokensVersion"),
+      tokensOnly: tokens === true ? () => run({ tokensOnly: true }) : tokens
+    });
+  }
 });
 
 // ── «Ты рождён для войны», второй проход (wdbc-o28t): кто выбирал снятую «Т» —
@@ -1223,338 +1333,6 @@ Hooks.once("ready", async () => {
   if (!game.users.activeGM?.isSelf) return;
   try { await announceBornForWarRepicks(); }
   catch (e) { console.error("Warhammer DBC | «Ты рождён для войны», переспрос:", e); }
-});
-
-// ── Одноразовая правка: снятие запечённого ActiveEffect у уже выданных копий
-// Черты «Закалённые Варпом Латы» — иначе пол в коде складывается со старой
-// надбавкой и даёт 24 AP вместо книжных 12 ──
-// Ручной перезапуск: game.warhammerDBC.migrateWarpforgedPlate()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  await runMigrationGate({ key: "warpforgedPlateFixVersion", label: "«Закалённые Варпом Латы»", full: () => migrateWarpforgedPlate() });
-});
-
-// ── Одноразовая правка: Рейтинг у уже выданных копий Черты «Проворный» —
-// правило теперь берёт штраф из system.rating, а снимки на живых акторах
-// пришли без него и давали молчаливый −0 (wdbc-b079) ──
-// Ручной перезапуск: game.warhammerDBC.migrateNimbleRating()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  await runMigrationGate({ key: "nimbleRatingVersion", label: "«Проворный»", full: () => migrateNimbleRating() });
-});
-
-// ── Одноразовая правка: угол обзора 210° у акторов и токенов, созданных до
-// хука preCreateActor — иначе атака со слепой стороны по ним не срабатывает
-// (wdbc-bjy1.6) ──
-// Ручной перезапуск: game.warhammerDBC.migrateSightAngle()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  await runMigrationGate({ key: "sightAngleVersion", label: "Угол обзора", full: () => migrateSightAngle() });
-});
-
-// ── Одноразовая правка: свойства брони, пути отравления и снимаемые
-// модификацией свойства, потерянные схемой ArrayField(ObjectField) — ключи
-// берутся из компендиума-источника (wdbc-x1nz.2.81) ──
-// Ручной перезапуск: game.warhammerDBC.migrateStringListRestore()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  await runMigrationGate({ key: "stringListRestoreVersion", label: "Свойства брони", full: () => migrateStringListRestore() });
-});
-
-// ── Одноразовая запись: потеря конечностей по сторонам у уже покалеченных
-// (module/migrations/limb-loss-sides.mjs) ──
-// Ручной перезапуск: game.warhammerDBC.migrateLimbLossSides()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  await runMigrationGate({ key: "limbLossSidesVersion", label: "Потеря конечностей", full: () => migrateLimbLossSides() });
-});
-
-// ── Одноразовая простановка: рейтинг Рад (X) у радиевого оружия, выданного до
-// правки пака — без него кнопка Рад не бьёт в T (rad-x-956a) ──
-// Ручной перезапуск: game.warhammerDBC.migrateRadRating()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  // Идемпотентна (проставляет только пустой рейтинг), так что и проход по
-  // несвязанным токенам повторять безопасно.
-  await runMigrationGate({
-    key: "radRatingVersion", tokensKey: "radRatingTokensVersion", label: "Рейтинг Рад (X)",
-    full: () => migrateRadRating(), tokensOnly: () => migrateRadRating({ tokensOnly: true })
-  });
-});
-
-// ── Одноразовое дописывание: иммунитеты к радиации, ядам и болезням у копий
-// Черты Машина на акторах (снимки до правки пака, Бестиарий) — иммунитеты тела
-// по книге (core стр. 108). Ручной перезапуск: game.warhammerDBC.migrateMachineImmunities()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  await runMigrationGate({
-    key: "machineImmunitiesVersion", tokensKey: "machineImmunitiesTokensVersion", version: 1, tokensVersion: 1,
-    label: "Иммунитеты тела Черты Машина",
-    full: () => migrateMachineImmunities(), tokensOnly: () => migrateMachineImmunities({ tokensOnly: true })
-  });
-});
-
-// Черты Daemonic на акторах (демоны Бестиария и снимки Черты до правки пака) —
-// книга: «иммунен к ядам, болезням и радиации» (daemonic-46e0,
-// daemonic-force-sanctified-warp-weapon) ──
-// Ручной перезапуск: game.warhammerDBC.migrateDaemonicRadiation()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  // Идемпотентна (дописывает группу только при отсутствии иммунитета), проход
-  // по несвязанным токенам повторять безопасно.
-  await runMigrationGate({
-    // Версия 2: к радиации (v1) добавлены яды и болезни (daemonic-force-sanctified-warp-weapon
-    // п.1–2) — миры, где v1 уже отработала, догоняют недостающие группы.
-    // Версия 3: копии «Daemonic (+N)» Элитных архетипов (QA 08.12).
-    key: "daemonicRadiationVersion", tokensKey: "daemonicRadiationTokensVersion", version: 3, tokensVersion: 3,
-    label: "Иммунитеты Daemonic к радиации, ядам и болезням",
-    full: () => migrateDaemonicRadiation(), tokensOnly: () => migrateDaemonicRadiation({ tokensOnly: true })
-  });
-});
-
-// ── Одноразово: режим цен мира закрепляется на «Склонностях», если ГМ его ни
-// разу не сохранял (умолчание сменили на Покровительство), и пересчитываются
-// цены купленного — Таланты Элитных Архетипов стали Нейтральными, цена покупки
-// считается по режиму персонажа. Идемпотентна. Версия — только при полном
-// успехе, как у соседних миграций.
-// Ручной перезапуск: game.warhammerDBC.migrateAdvancePricing()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  await runMigrationGate({ key: "advancePricingBaselineVersion", label: "Цены Продвижения", full: () => migrateAdvancePricing() });
-});
-
-// ── Одноразовая простановка: метка встроенного ретинального дисплея у брони,
-// масок и имплантов, выданных до правки пака — без неё Целеуказатель и
-// Омни-Прицел «бесполезны» (task-9b5f) ──
-// Ручной перезапуск: game.warhammerDBC.migrateRetinalDisplayMark()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  // Идемпотентна (метку, которая уже есть, не дописывает), проход по
-  // несвязанным токенам повторять безопасно. Версия 2 (task-1a59): метку
-  // получила ещё силовая броня смертных (4 записи) — в мирах, где версия 1
-  // уже стоит, без подъёма их копии на акторах остались бы без метки.
-  await runMigrationGate({
-    key: "retinalDisplayMarkVersion", tokensKey: "retinalDisplayMarkTokensVersion", label: "Встроенный ретинальный дисплей",
-    version: 2, tokensVersion: 2,
-    full: () => migrateRetinalDisplayMark(), tokensOnly: () => migrateRetinalDisplayMark({ tokensOnly: true })
-  });
-});
-
-// ── Одноразовая доливка: поля Зависимости наркотиков (комбинированный тест,
-// штраф без дозы, урон за период) и книжные числа у выданных до правки пака
-// 25.10.2026 копий (wdbc-gyqf2) ──
-// Ручной перезапуск: game.warhammerDBC.migrateDrugAddictionFields()
-// ── затем одноразово: зависимость от наркотиков переносится из поля предмета
-// (system.addiction.isAddicted) в флаг актора drugWithdrawal — иначе удалённый
-// флакон снимает штраф, а доза от другого персонажа пишется не получателю
-// (task-9717) ──
-// Ручной перезапуск: game.warhammerDBC.migrateDrugAddictionFlag()
-// Один обработчик, строго по очереди: Foundry не ждёт async-обработчики
-// «ready», и перенос успевал снять снимок настроек во флаг актора со старой,
-// ещё не долитой копии (доливка сперва долго грузит паки).
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  // Идемпотентна (заполняет только пустые поля и исправляет только прежние
-  // неверные числа), проход по несвязанным токенам повторять безопасно.
-  await runMigrationGate({
-    key: "drugAddictionFieldsVersion", tokensKey: "drugAddictionFieldsTokensVersion", label: "Зависимость наркотиков",
-    full: () => migrateDrugAddictionFields(), tokensOnly: () => migrateDrugAddictionFields({ tokensOnly: true })
-  });
-  // Идемпотентна (копия со сброшенным isAddicted не трогается, метки дозы
-  // существующей записи сохраняются); отдельный ключ — миграция
-  // drug-addiction-fields уже выпущена (wdbc-gbd3).
-  await runMigrationGate({
-    key: "drugAddictionFlagVersion", tokensKey: "drugAddictionFlagTokensVersion", label: "Зависимость наркотиков (флаг актора)",
-    full: () => migrateDrugAddictionFlag(), tokensOnly: () => migrateDrugAddictionFlag({ tokensOnly: true })
-  });
-});
-
-// ── Одноразово: выданные болезни с записями Конструктора включаются (active:true) —
-// с 25.10.2026 болезнь действует только когда включена, а выдавались они
-// выключенными; без прохода текущие больные потеряли бы эффект (wdbc-dbveg) ──
-// Ручной перезапуск: game.warhammerDBC.migrateDiseaseActive()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  // Повтор безопасен: включённая копия несёт метку diseaseActiveMigrated и больше
-  // не трогается, даже если ГМ её потом выключил (migrations/disease-active.mjs).
-  await runMigrationGate({
-    key: "diseaseActiveVersion", tokensKey: "diseaseActiveTokensVersion", label: "Болезни (действует)",
-    full: () => migrateDiseaseActive(), tokensOnly: () => migrateDiseaseActive({ tokensOnly: true })
-  });
-});
-
-// ── Одноразово: ВСЕ выданные болезни (и без механики) включаются — Чумной
-// Пастырь считает заражёнными только действующие, а выдавались болезни
-// выключенными; без прохода «свободная Короткая Команда» у отрядов Нурглитов
-// пропала бы (task-3ab7) ──
-// Ручной перезапуск: game.warhammerDBC.migrateDiseaseActiveAll()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  // Отдельный ключ версии: проход disease-active уже выпущен, его VERSION не
-  // поднимается. Копия с меткой diseaseActiveMigrated не трогается — повтор
-  // безопасен (migrations/disease-active-all.mjs).
-  await runMigrationGate({
-    key: "diseaseActiveAllVersion", tokensKey: "diseaseActiveAllTokensVersion", label: "Болезни (все выданные)",
-    full: () => migrateDiseaseActiveAll(), tokensOnly: () => migrateDiseaseActiveAll({ tokensOnly: true })
-  });
-});
-
-// ── Одноразово: Гниль Нургла — выдать уже созданным Чумным Десантникам (wdbc-jb0zt) ──
-// Ручной перезапуск: game.warhammerDBC.migratePlagueMarineRot()
-// ── затем: неизлечимые расстройства Пактов — выдать уже взявшим Черту Пакта
-// (ревью #581: scriptOnGrant добавлен старой записи, её id уже применён) ──
-// Ручной перезапуск: game.warhammerDBC.migratePactDisorderGrant()
-// Один обработчик, строго по очереди (см. «Зависимость наркотиков» выше).
-Hooks.once("ready", async () => {
-  // Один активный ГМ: два ГМа одновременно гоняли бы миграции и задваивали щиты/Черты.
-  if (!game.users.activeGM?.isSelf) return;
-  // Идемпотентна: болезнь уже на акторе — ничего не создаётся (migrations/plague-marine-rot.mjs).
-  await runMigrationGate({
-    key: "plagueMarineRotVersion", tokensKey: "plagueMarineRotTokensVersion", label: "Гниль Нургла у Чумных Десантников",
-    full: () => migratePlagueMarineRot(), tokensOnly: () => migratePlagueMarineRot({ tokensOnly: true })
-  });
-  // Идемпотентна: Черта уже на листе — ничего (migrations/hominis-frame.mjs, Sahara 588-551f).
-  // Ручной перезапуск: game.warhammerDBC.migrateHominisFrame()
-  await runMigrationGate({
-    key: "hominisFrameVersion", tokensKey: "hominisFrameTokensVersion", label: "Фрейм Хоминис у Электрожрецов",
-    full: () => migrateHominisFrame(), tokensOnly: () => migrateHominisFrame({ tokensOnly: true })
-  });
-  // Идемпотентна: щит уже на листе — ничего (migrations/trait-shields.mjs, Sahara 576-51a6).
-  // Ручной перезапуск: game.warhammerDBC.migrateTraitShields()
-  await runMigrationGate({
-    key: "traitShieldsVersion", tokensKey: "traitShieldsTokensVersion", label: "Встроенные щиты Черт",
-    full: () => migrateTraitShields(), tokensOnly: () => migrateTraitShields({ tokensOnly: true })
-  });
-  // Идемпотентна: расстройство уже на листе — ничего (migrations/pact-disorder-grant.mjs).
-  await runMigrationGate({
-    key: "pactDisorderGrantVersion", tokensKey: "pactDisorderGrantTokensVersion", label: "Расстройства Пактов",
-    full: () => migratePactDisorderGrant(), tokensOnly: () => migratePactDisorderGrant({ tokensOnly: true })
-  });
-  // Приёмка #597 (ровно один ГМ — проверка в начале обработчика).
-  // Идемпотентна: отмеченное своим не трогается (migrations/valour-own.mjs).
-  // Ручной перезапуск: game.warhammerDBC.migrateValourOwn()
-  await runMigrationGate({
-    key: "valourOwnVersion", tokensKey: "valourOwnTokensVersion", label: "Соглашение Доблести (своё снаряжение)",
-    full: () => migrateValourOwn(), tokensOnly: () => migrateValourOwn({ tokensOnly: true })
-  });
-  // core-7 п.4: техночудеса требуют Ноосферы — включить тумблер всем, у кого есть
-  // чем подключаться. Идемпотентна (migrations/noosphere-connect.mjs).
-  // Ручной перезапуск: game.warhammerDBC.migrateNoosphereConnect()
-  await runMigrationGate({
-    key: "noosphereConnectVersion", tokensKey: "noosphereConnectTokensVersion", label: "Подключение к Ноосфере",
-    full: () => migrateNoosphereConnect(), tokensOnly: () => migrateNoosphereConnect({ tokensOnly: true })
-  });
-  // Пачка Ж: шаблон, штраф атакующему, очередь, «Тест: Автоматически» и срок — уже
-  // выданным копиям Техночудес из пака (migrations/tech-pack-flags.mjs). Идемпотентна;
-  // новая пачка автоматики — поднять version. Ручной перезапуск: game.warhammerDBC.migrateTechPackFlags()
-  await runMigrationGate({
-    // v2 (01.12): срок «до конца Хода» Псалма Открытых Врат. v3: флаг techAttack (Люминен). v4: techRequires.
-    key: "techPackFlagsVersion", tokensKey: "techPackFlagsTokensVersion", label: "Автоматика Техночудес (пачка Ж)", version: 4, tokensVersion: 4,
-    full: () => migrateTechPackFlags(), tokensOnly: () => migrateTechPackFlags({ tokensOnly: true })
-  });
-  // Снаряжение С-3/С-3б, инструменты, боеприпасы: флаги автоматики уже выданным копиям
-  // (migrations/gear-pack-flags.mjs). Идемпотентна; новые флаги — дописать в GEAR_FLAG_KEYS и поднять version.
-  // Ручной перезапуск: game.warhammerDBC.migrateGearPackFlags()
-  await runMigrationGate({
-    key: "gearPackFlagsVersion", tokensKey: "gearPackFlagsTokensVersion", label: "Автоматика снаряжения (С-3б)", version: 4, tokensVersion: 4,
-    full: () => migrateGearPackFlags(), tokensOnly: () => migrateGearPackFlags({ tokensOnly: true })
-  });
-  // 595-r0: встроенные моды (Прицел Игловинтовки) у оружия, купленного не надетым, —
-  // вернуть потерянные (migrations/integral-weapon-mods.mjs). Идемпотентна.
-  // Ручной перезапуск: game.warhammerDBC.migrateIntegralWeaponMods()
-  await runMigrationGate({
-    key: "integralWeaponModsVersion", tokensKey: "integralWeaponModsTokensVersion", label: "Встроенные моды оружия",
-    full: () => migrateIntegralWeaponMods(), tokensOnly: () => migrateIntegralWeaponMods({ tokensOnly: true })
-  });
-  // QA R4 08.12: моды удалённого (отданного) оружия — освободить installedOn (migrations/dangling-weapon-mods.mjs).
-  // Идемпотентна. Ручной перезапуск: game.warhammerDBC.migrateDanglingWeaponMods()
-  await runMigrationGate({
-    key: "danglingWeaponModsVersion", tokensKey: "danglingWeaponModsTokensVersion", label: "Моды без оружия",
-    full: () => migrateDanglingWeaponMods(), tokensOnly: () => migrateDanglingWeaponMods({ tokensOnly: true })
-  });
-  // core-8 п.2.1: бонус Оружия Наследия считает атака — снять записанный в профиль
-  // при Возвышении, иначе сложится дважды. Идемпотентна (migrations/legacy-dynamic-bonus.mjs).
-  // Ручной перезапуск: game.warhammerDBC.migrateLegacyDynamicBonus()
-  await runMigrationGate({
-    key: "legacyDynamicBonusVersion", tokensKey: "legacyDynamicBonusTokensVersion", label: "Бонус Оружия Наследия",
-    full: () => migrateLegacyDynamicBonus(), tokensOnly: () => migrateLegacyDynamicBonus({ tokensOnly: true })
-  });
-  // core-8 п.1.1: вид Цены Ошибки по книге — копиям ритуалов на листах (из компендиума).
-  // Идемпотентна (migrations/ritual-failure-kind.mjs). Ручной перезапуск:
-  // game.warhammerDBC.migrateRitualFailureKind()
-  await runMigrationGate({
-    key: "ritualFailureKindVersion", tokensKey: "ritualFailureKindTokensVersion", label: "Цена Ошибки ритуалов",
-    full: () => migrateRitualFailureKind(), tokensOnly: () => migrateRitualFailureKind({ tokensOnly: true })
-  });
-  // Sahara «30»: дальность встроенных орудий техники была вдвое меньше книжной —
-  // машинам в мире по библиотеке vehicle-weapons. Идемпотентна
-  // (migrations/vehicle-weapon-range.mjs). Ручной перезапуск: game.warhammerDBC.migrateVehicleWeaponRange()
-  await runMigrationGate({
-    key: "vehicleWeaponRangeVersion", tokensKey: "vehicleWeaponRangeTokensVersion", label: "Дальность орудий техники",
-    full: () => migrateVehicleWeaponRange(), tokensOnly: () => migrateVehicleWeaponRange({ tokensOnly: true })
-  });
-  // core-10 п.9: Тёмная Душа — +1 к Страху вместо выданной Черты «Страх (1)» у копий на листах.
-  // Идемпотентна (migrations/dark-soul-fear.mjs). Ручной перезапуск: game.warhammerDBC.migrateDarkSoulFear()
-  await runMigrationGate({
-    key: "darkSoulFearVersion", tokensKey: "darkSoulFearTokensVersion", label: "Тёмная Душа",
-    full: () => migrateDarkSoulFear(), tokensOnly: () => migrateDarkSoulFear({ tokensOnly: true })
-  });
-  // Идемпотентна: копия с hasRating не трогается (migrations/warp-gifted-rating.mjs).
-  // Ручной перезапуск: game.warhammerDBC.migrateWarpGiftedRating()
-  await runMigrationGate({
-    key: "warpGiftedRatingVersion", tokensKey: "warpGiftedRatingTokensVersion", label: "Рейтинг «Одарённого Варпом»",
-    full: () => migrateWarpGiftedRating(), tokensOnly: () => migrateWarpGiftedRating({ tokensOnly: true })
-  });
-});
-
-// ── Одноразово: Странная Техника — снять общий ActiveEffect «+1 Реакция» у выданных копий;
-// Реакция теперь отдельный пул «странных» атак (Sahara 3-8dc5) ──
-// Ручной перезапуск: game.warhammerDBC.migrateStrangeTechniqueEffect()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  // Идемпотентна: нечего снимать — нет записей (migrations/strange-technique-effect.mjs).
-  await runMigrationGate({
-    key: "strangeTechniqueEffectVersion", tokensKey: "strangeTechniqueEffectTokensVersion", label: "Странная Техника (общая Реакция)",
-    full: () => migrateStrangeTechniqueEffect(), tokensOnly: () => migrateStrangeTechniqueEffect({ tokensOnly: true })
-  });
-});
-
-// ── Одноразовая доливка: биоимпланты, выданные до появления Доступности ──────
-// Ручной перезапуск: game.warhammerDBC.migrateImplantAvailability()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  // wdbc-059h + wdbc-gbd3: версии ставятся только при полном успехе; проход
-  // по несвязанным токенам — под своим ключом (module/migrations/unlinked-tokens.mjs).
-  await runMigrationGate({
-    key: "implantAvailabilityVersion", tokensKey: "implantAvailabilityTokensVersion", label: "Доливка полей биоимплантов",
-    full: () => migrateImplantAvailability(), tokensOnly: () => migrateImplantAvailability({ tokensOnly: true })
-  });
-});
-
-// ── Одноразовая довыдача: Стремления, выбранные до автоматизации бонусов ──────
-// Ручной перезапуск: game.warhammerDBC.backfillAspirationGrants()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  await runMigrationGate({ key: "aspirationGrantsVersion", label: "Довыдача Стремлений", full: () => backfillAspirationGrants() });
-});
-
-// ── Одноразовый бутстрап: опора для «Обновить мир» у существующих предметов ───
-// Ручной перезапуск: game.warhammerDBC.stampContentSyncBaseline()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  // wdbc-059h + wdbc-gbd3: версии ставятся только при полном успехе; проход
-  // по несвязанным токенам — под своим ключом (module/migrations/unlinked-tokens.mjs).
-  await runMigrationGate({
-    key: "contentSyncBaselineVersion", tokensKey: "contentSyncBaselineTokensVersion", label: "Опора синхронизации контента",
-    full: () => stampContentSyncBaseline(), tokensOnly: () => stampContentSyncBaseline({ tokensOnly: true })
-  });
-});
-
-// ── Одноразовая довыдача: aptSource Миньонам Хаоса, купленным до фикса цены ───
-// Ручной перезапуск: game.warhammerDBC.backfillMinionAptSource()
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  await runMigrationGate({ key: "minionAptSourceVersion", label: "Довыдача aptSource Миньонам", full: () => backfillMinionAptSource() });
 });
 
 // ── Шрифт интерфейса (мир + личный оверрайд, wdbc-9m83) ────────────────────
@@ -2752,7 +2530,7 @@ Hooks.on("deleteItem", async (item, options, userId) => {
   const poolApplied = item.getFlag("warhammer-dbc", "poolApplied");
   if (poolApplied?.pool && poolApplied.amount) {
     const cur = actor.system[poolApplied.pool]?.value || 0;
-    const upd = { [`system.${poolApplied.pool}.value`]: cur - poolApplied.amount };
+    const upd = { [`system.${poolApplied.pool}.value`]: Math.max(0, cur - poolApplied.amount) };
     // max:true — Черта подняла и максимум пула (Подхалим: Лояльность Миньона), откатываем и его.
     if (poolApplied.max) upd[`system.${poolApplied.pool}.max`] = (actor.system[poolApplied.pool]?.max || 0) - poolApplied.amount;
     await actor.update(upd);
@@ -2762,8 +2540,10 @@ Hooks.on("deleteItem", async (item, options, userId) => {
   // правка system.wounds.max, откат симметричен poolApplied выше.
   const woundsApplied = item.getFlag("warhammer-dbc", "woundsApplied");
   if (woundsApplied?.amount) {
-    const cur = Number(actor.system.wounds?.max) || 0;
-    await actor.update({ "system.wounds.max": Math.max(0, cur - woundsApplied.amount) });
+    const max = Math.max(0, (Number(actor.system.wounds?.max) || 0) - woundsApplied.amount);
+    // Текущие Раны — не выше нового максимума, как и при выдаче.
+    await actor.update({ "system.wounds.max": max,
+      ...((Number(actor.system.wounds?.value) || 0) > max ? { "system.wounds.value": max } : {}) });
   }
 
   // {squadUuid, amount} — kind:"cohesion" Конструктора: правка НЕ у этого
@@ -3074,8 +2854,8 @@ Hooks.on("updateActor", async (doc, changes, options, userId) => {
 // Новый бой сбрасывает «атакован в этом бою» — миролюбие возвращается на
 // старте каждого столкновения, не только один раз в жизни персонажа.
 Hooks.on("combatStart", async (combat) => {
-  // Хук стреляет у всех клиентов: пишет один ГМ, иначе игрок без прав на
-  // чужого актора ловит отказ Foundry, а владельцы дублируют запись.
+  // Хук стреляет только у того, кто начал бой: у игрока без прав на чужого
+  // актора запись упёрлась бы в отказ Foundry.
   if (!game.user.isGM) return;
   for (const combatant of combat.combatants ?? []) {
     const actor = combatant.actor;

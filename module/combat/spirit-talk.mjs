@@ -68,6 +68,7 @@ import { testOutcome } from "../rules/roll-outcome.mjs";
 import { setPsychicVessel, clearPsychicVessel } from "../rules/psychic-vessel.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
+import { findCombatant } from "./actor-combat.mjs";
 
 const COOLDOWN_FLAG = "spiritTalk";
 const MAX_USES = 3; // «До 3 раз за сессию» — фиксированное число, не F.b.
@@ -125,12 +126,6 @@ export function spiritTalkGate(actor) {
   if (!isThrottleCountAvailable(actor, COOLDOWN_FLAG, "session", MAX_USES))
     return { disabled: true, title: `Уже использовано ${MAX_USES} раз(а) за сессию` };
   return { disabled: false, title: `Захват контроля на F.b=${duration} раунд(а/ов), радиус WP=${radius} м, 2 ОД, до ${MAX_USES} раз за сессию` };
-}
-
-/** Первый (обычный) Combatant этого актора в бою — не доп.-Ходовой другой находки. */
-function findCombatant(combat, actorId) {
-  for (const c of combat?.combatants ?? []) if (c?.actorId === actorId) return c;
-  return null;
 }
 
 /** Инициатива цели чуть ниже кастера — «ходит сразу после». Кастер ещё не бросил инициативу (null) — синхронизация откладывается до следующего раунда. */

@@ -1954,7 +1954,7 @@
         "corEffects": [],
         "weaponClass": "ranged",
         "weaponType": "Метательное",
-        "range": "20м",
+        "range": 20,
         "balance": 0,
         "grips": "",
         "profileLabel": "",
