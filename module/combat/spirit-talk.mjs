@@ -60,7 +60,7 @@
 
 import { sizeOf } from "../rules/predicates.mjs";
 import { hasAbility } from "../rules/ability-by-key.mjs";
-import { hasActionEconomy, isEncounterActive, spendActionPoints, apCostForActionType } from "./action-economy.mjs";
+import { actionPointsOn, hasActionEconomy, isEncounterActive, spendActionPoints, apCostForActionType } from "./action-economy.mjs";
 import { isThrottleCountAvailable, incrementThrottleCount } from "../rules/cooldown.mjs";
 import { tokenRelationship } from "../regions/auras.mjs";
 import { measureTokens } from "./tactical-map.mjs";
@@ -122,7 +122,7 @@ export function spiritTalkGate(actor) {
   const distance = distanceToTarget(actor, targets[0]);
   if (distance !== null && distance > radius)
     return { disabled: true, title: `Вне радиуса: WP=${radius} м, до цели ${distance} м` };
-  if (ap < 2) return { disabled: true, title: `Не хватает ОД: нужно 2 (Полное действие), есть ${ap}` };
+  if (actionPointsOn() && ap < 2) return { disabled: true, title: `Не хватает ОД: нужно 2 (Полное действие), есть ${ap}` };
   if (!isThrottleCountAvailable(actor, COOLDOWN_FLAG, "session", MAX_USES))
     return { disabled: true, title: `Уже использовано ${MAX_USES} раз(а) за сессию` };
   return { disabled: false, title: `Захват контроля на F.b=${duration} раунд(а/ов), радиус WP=${radius} м, 2 ОД, до ${MAX_USES} раз за сессию` };

@@ -69,6 +69,15 @@ export function hasActionEconomy(actor) {
   return ACTION_ECONOMY_ACTOR_TYPES.includes(actor?.type);
 }
 
+/** Настройка мира «Очки Действия (ОД) в бою»: выключена — ОД не проверяются и не списываются, Реакции считаются как обычно. */
+export const ACTION_POINTS_SETTING = "actionPointsInCombat";
+
+/** Считаются ли ОД (сбой чтения настройки — умолчание, включено). */
+export function actionPointsOn() {
+  try { return globalThis.game.settings.get("warhammer-dbc", ACTION_POINTS_SETTING) !== false; }
+  catch { return true; }
+}
+
 /** Активен ли Encounter — вне него экономика действий не расходуется вовсе. */
 export function isEncounterActive() {
   return !!game.combat?.started;
@@ -229,7 +238,7 @@ export async function postTurnStartCard(actor) {
   const react = actor.system.reactions ?? {};
   await postTestCard(actor, {
     icon: rollIcon("run", "#4dffa6"), title: `${esc(actor.name)} — Начало Хода`,
-    lines: [`<div class="roll-threshold">ОД <b>${Number(ap.value) || 0}</b>/${Number(ap.max) || 0} · Реакции <b>${Number(react.value) || 0}</b>/${Number(react.max) || 0}</div>`]
+    lines: [`<div class="roll-threshold">${actionPointsOn() ? `ОД <b>${Number(ap.value) || 0}</b>/${Number(ap.max) || 0} · ` : ""}Реакции <b>${Number(react.value) || 0}</b>/${Number(react.max) || 0}</div>`]
   }, { sound: false });
 }
 
@@ -387,6 +396,8 @@ export function fullMoveHindranceActive(actor) {
 export function canSpendActionPoints(actor, cost, { physical, sustained = false, attack = false } = {}) {
   if (!cost || !isEncounterActive() || !hasActionEconomy(actor)) return true;
   if (actionBlockReason(actor, { physical }) || apDelayReason(actor)) return false;
+  // ОД выключены настройкой: запреты Состояний выше остаются, количество не считается.
+  if (!actionPointsOn()) return true;
   const paid = effectiveApCost(actor, cost, { physical, sustained });
   // Приготовленный Разум: ОД на Ментальные действия физическому и атаке не служит.
   return (Number(actor.system.actionPoints?.value) || 0) - apBarred(actor, { physical, attack }) >= paid || fullMoveHalfCovers(actor, paid, attack);
@@ -485,7 +496,9 @@ export async function spendActionPoints(actor, cost, { physical, sustained = fal
     if (paid !== cost) globalThis.ui?.notifications?.info?.(`${actor.name}: BONE-Head, имплант сбоит — ментальное действие вдвое дольше (${paid} ОД вместо ${cost}).`);
     cost = paid;
     const barred = apBarred(actor, { physical, attack });
-    if (value - barred < paid) {
+    if (!actionPointsOn()) {
+      // Настройка мира: ОД не списываются, остальное («совершил действие») ниже — как обычно.
+    } else if (value - barred < paid) {
       // Своих ОД нет — платит полудействие Полного Движения (проверено в canSpendActionPoints).
       await actor.unsetFlag("warhammer-dbc", FULL_MOVE_HALF_FLAG);
     } else {
