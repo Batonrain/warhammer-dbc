@@ -25,7 +25,7 @@ import {
 import { isCapabilityAvailable, markCapabilityUsed } from "../rules/cooldown.mjs";
 import { trophyValue, trophyUpdate } from "../rules/trophy-points.mjs";
 import {
-  isEncounterActive, hasActionEconomy, canSpendActionPoints, spendActionPoints, spendReaction, canSpendReaction
+  actionPointsOn, isEncounterActive, hasActionEconomy, canSpendActionPoints, spendActionPoints, spendReaction, canSpendReaction
 } from "./action-economy.mjs";
 import {
   markMovedThisTurn, markMoveDegreeThisTurn, blockedByGrapple, showReachRing, bothLegsLost
@@ -53,7 +53,7 @@ function contextOf(actor) {
     inCombat,
     round: Number(combat?.round) || 0,
     reactions: Number(actor.system?.reactions?.value) || 0,
-    ap: Number(actor.system?.actionPoints?.value) || 0,
+    ap: actionPointsOn() ? Number(actor.system?.actionPoints?.value) || 0 : Infinity,
     trophy: trophyValue(actor)
   };
 }

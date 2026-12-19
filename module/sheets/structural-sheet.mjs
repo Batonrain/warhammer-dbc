@@ -11,7 +11,7 @@
 
 import { actorFactionsContext } from "../apps/actor-factions.mjs";
 import { sendToGM } from "../helpers/gm-socket.mjs";
-import { stripEffectOverrides } from "../helpers/effect-overrides-submit.mjs";
+import { stripEffectOverrides, dropStaleCombatCounters } from "../helpers/effect-overrides-submit.mjs";
 
 export class WarhammerStructuralSheet
   extends foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.sheets.ActorSheetV2) {
@@ -42,6 +42,7 @@ export class WarhammerStructuralSheet
    */
   _processFormData(event, form, formData) {
     stripEffectOverrides(formData.object, this.actor);
+    dropStaleCombatCounters(formData.object, event?.target?.name);
     return super._processFormData(event, form, formData);
   }
 

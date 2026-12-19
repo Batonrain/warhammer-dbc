@@ -24,7 +24,7 @@
 
 import { itemHasName } from "../rules/predicates.mjs";
 import { hasAbility } from "../rules/ability-by-key.mjs";
-import { hasActionEconomy, spendActionPoints } from "./action-economy.mjs";
+import { actionPointsOn, hasActionEconomy, spendActionPoints } from "./action-economy.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
 import { SKILLS_DEF } from "../constants/skills.mjs";
 import { esc } from "../helpers/utils.mjs";
@@ -49,7 +49,7 @@ function awarenessTotal(actor) {
 export function bowToAudienceGate(actor) {
   const perBonus = Number(actor?.system?.characteristics?.per?.bonus) || 0;
   const targetsCount = game.user?.targets?.size || 0;
-  const apOk = (Number(actor?.system?.actionPoints?.value) || 0) >= 3;
+  const apOk = !actionPointsOn() || (Number(actor?.system?.actionPoints?.value) || 0) >= 3;
   if (perBonus <= 0) return { disabled: true, title: "P.b = 0 — нет доступных целей" };
   if (!targetsCount) return { disabled: true, title: "Выберите хотя бы одну цель (Target)" };
   if (!apOk) return { disabled: true, title: `Не хватает ОД: нужно 3, есть ${Number(actor?.system?.actionPoints?.value) || 0}` };
