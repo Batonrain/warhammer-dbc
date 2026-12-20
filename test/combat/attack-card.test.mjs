@@ -465,7 +465,7 @@ describe("карточка атаки", () => {
     expect(html).toContain("Взрыв мимо цели");
     expect(html).toContain("<b>6м</b>");
     expect(html).toContain("Вправо");
-    expect(html).toContain("направление 3/8");
+    expect(html).toContain('направление <span class="wh-scatter-dir-n">3</span>/8');
     expect(html).toContain("Радиус взрыва <b>3м</b>");
   });
 

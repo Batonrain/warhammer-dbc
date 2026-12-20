@@ -218,7 +218,7 @@ import { absorbPainDamage } from "./sheets/tabs/pain.mjs";
 import { liftDivineProtection, wakeDivineProtected } from "./sheets/tabs/death.mjs";
 import { processConditionTurnStart, processConditionTurnEnd, sweepApplierTurnEnd } from "./combat/condition-ticks.mjs";
 import { processVacuumTurnStart } from "./combat/vacuum.mjs";
-import { sweepConditionDurations, onConditionEffectExpired, applyConditionWithDuration } from "./combat/condition-effects.mjs";
+import { sweepConditionDurations, conditionDurationEffects, onConditionEffectExpired, applyConditionWithDuration } from "./combat/condition-effects.mjs";
 import { sweepTimedEffects, onTimedEffectExpired, clearDreadWailFear } from "./combat/timed-effects.mjs";
 import { conditionExpiryLine, postConditionCard, setBurningDamageFormula, rollConditionCharTest } from "./combat/condition-ticks.mjs";
 import { applyRadHit, resolveCombatRadiation } from "./combat/radiation.mjs";
@@ -314,6 +314,7 @@ import { expireCommandsAtTurnStart, clearCommandsOnCombatEnd, commandMoraleOn, a
 import { duelistsTurnStart, duelistsTurnEnd, duelistsCombatEnd } from "./combat/duelists-hooks.mjs";
 import { syncArmorFieldShields } from "./combat/armor-field-shield.mjs";
 import { sparksSwap, igniterFollowUp } from "./rules/gunsmith-talents.mjs";
+import { applyCardDamage } from "./combat/damage-relay.mjs";
 import { applyDamageOverrides, recordDamageOverride, DMG_OVERRIDES_FLAG } from "./combat/damage-override.mjs";
 import { applyScatterOverride, SCATTER_FLAG } from "./combat/grenadier.mjs";
 import { ogrynRegenCombatRound } from "./combat/ogryn-regen.mjs";
@@ -2965,6 +2966,8 @@ export function registerHooks() {
           // Карточка, с которой пришёл урон: к ней привязывается итог
           // пробития брони для кнопок Rad/Toxic той же карточки (wdbc-x1nz.2.79).
           sourceMessageId: message?.id ?? "",
+          // Номер кнопки на карточке — по нему ГМ применит урон за игрока (combat/damage-relay.mjs).
+          cardButton:      [...html.querySelectorAll(".wh-apply-dmg-btn")].indexOf(mainBtn ?? ev.currentTarget),
           // Флак (rules/flak.mjs): цели попавшего броска и id атаки — прямое ли попадание.
           primaryTokens:   String(ds.primaryTokens || "").split(",").filter(Boolean),
           // Могучий Выстрел: прибавка цели в центре шаблона Взрыва (прямое попадание).
@@ -2976,7 +2979,7 @@ export function registerHooks() {
           const horde = await fromUuid(ds.forceHorde);
           const actor = horde?.actor ?? horde ?? null;
           if (!actor) return ui.notifications.warn("⚠️ Орда, прикрывшая цель, не найдена.");
-          return applyDamageToActor(actor, damageData);
+          return applyCardDamage(actor, damageData);
         }
         // Встречная атака (wdbc-2wy7, Шипы/Цепные Бандольеры, module/combat/
         // counter-attack.mjs): атакующий уже известен на 100% — это тот, кто
@@ -3008,9 +3011,9 @@ export function registerHooks() {
               ? `Спиной к Спине: ${fanatic.name} перехватывает бесплатно (раз в Раунд).`
               : `${fanatic.name} тратит Реакцию на перехват.`);
           }
-          return applyDamageToActor(actor, damageData);
+          return applyCardDamage(actor, damageData);
         }
-        await showApplyDamageDialog(damageData);
+        await showApplyDamageDialog(damageData, ds.relayTarget);
       });
     });
 
@@ -4844,7 +4847,7 @@ export function registerHooks() {
     // Гренадер (Талант Метания, 3-8318): смещение промахнувшейся гранаты — уменьшить на BS.b / перебросить направление.
     const grenadierNote = el => {
       const root = el.closest(".roll-allout-note");
-      return { distEl: root?.querySelector(".wh-scatter-dist"), dirEl: root?.querySelector(".wh-scatter-dir"), iconEl: root?.querySelector(".wh-scatter-dir-icon") };
+      return { distEl: root?.querySelector(".wh-scatter-dist"), dirEl: root?.querySelector(".wh-scatter-dir"), iconEl: root?.querySelector(".wh-scatter-dir-icon"), dirNEl: root?.querySelector(".wh-scatter-dir-n") };
     };
     // «Раз на карточку» держит флаг сообщения (runCardOnce), а не только погашенная кнопка: после F5 и у другого клиента
     // она остаётся серой (Sahara pyromaniac-20 п.2).
@@ -4872,7 +4875,7 @@ export function registerHooks() {
           el.disabled = true;
           const { grenadierRerollDirection, persistScatter } = await import("./combat/grenadier.mjs");
           const { dir } = await grenadierRerollDirection(grenadierNote(el));
-          await persistScatter(message, { dirLabel: dir.label, dirIcon: dir.icon });
+          await persistScatter(message, { dirLabel: dir.label, dirIcon: dir.icon, dirN: dir.n });
           return true;
         }, "Направление смещения с этой карточки уже перебрасывали.");
         if (done) el.disabled = true;
@@ -7246,6 +7249,38 @@ function _attachFateContextMenu(message, html) {
     await step("processBurningCoverTurnChange", () => processBurningCoverTurnChange(combat, changed,
       (prevId && prevId !== nextCombatant?.id) ? (combat.combatants.get(prevId) ?? null) : null));
     turnLap("горящие укрытия");
+    const prevTurnActor = (prevId && prevId !== nextCombatant?.id) ? (combat.combatants.get(prevId)?.actor ?? null) : null;
+    // Быстрая Реакция (wdbc-1rno.3): снимок ДО сброса — resetActionEconomy
+    // гасит conditions.surprised как часть своей работы, после вызова
+    // проверять уже нечего (см. combat/rapid-reaction.mjs).
+    const wasSurprised = !!nextCombatant?.actor?.system?.conditions?.surprised;
+    // Свежий Ход: снять метки «до начала своего следующего Хода» и «раз в Ход», затем выдать ОД и Реакции.
+    // Метки — ДО ОД: сделанное на новые ОД (Караул, Грозный Вопль) запоздалая очистка стёрла бы.
+    const freshTurn = async actor => {
+      await step("clearOverwatch", () => clearOverwatch(actor));
+      await step("clearBlindsideUse", () => clearBlindsideUse(actor));
+      await step("clearBladeJuggler", () => clearBladeJuggler(actor));
+      await step("clearDreadWailWeaponBuff", () => clearDreadWailWeaponBuff(actor));
+      await step("clearDragonKnight", () => clearDragonKnight(actor));
+      await step("clearChapelShields", () => clearChapelShields(actor));
+      await step("clearUnseenDetection", () => clearUnseenDetection(actor));
+      await step("clearBeastmanShamanTempEffects", () => clearBeastmanShamanTempEffects(combat, actor));
+      await step("clearBowToAudienceMark", () => clearBowToAudienceMark(actor));
+      await step("resetActionEconomy", () => resetActionEconomy(actor));
+      // Пачка «дуэлянты»: Клинки Судьбы, срок Провидца Войны (combat/duelists-hooks.mjs) — после сброса:
+      // гасит вплетённые силы, а поддержание за этот Ход сброс уже посчитал.
+      await step("duelistsTurnStart", () => duelistsTurnStart(actor));
+    };
+    // ОД — сразу, а не после трёх десятков шагов «конец Хода прежнего»: те ждут базу и окна, и игрок секундами
+    // (замер QA 07.12: до 6 с) ходил со вчерашним нулём ОД. По-старому, после них, — когда это меняет итог:
+    // тот же актор (Последний Актёр: сперва конец его Хода) и Состояние со сроком: Оглушение «до конца Хода
+    // прежнего» снимается как раз этими шагами, ранний сброс дал бы 0 ОД на весь Ход.
+    const freshEarly = !!nextCombatant?.actor && nextCombatant.actor !== prevTurnActor
+      && !conditionDurationEffects(nextCombatant.actor).length;
+    if (freshEarly) {
+      await freshTurn(nextCombatant.actor);
+      turnLap("сброс ОД");
+    }
     if (prevId && prevId !== nextCombatant?.id) {
       const prevCombatant = combat.combatants.get(prevId);
       const prevActor = prevCombatant?.actor;
@@ -7334,11 +7369,7 @@ function _attachFateContextMenu(message, html) {
     }
     turnLap("конец Хода прежнего");
     if (nextCombatant?.actor) {
-      // Быстрая Реакция (wdbc-1rno.3): снимок ДО сброса — resetActionEconomy
-      // гасит conditions.surprised как часть своей работы, после вызова
-      // проверять уже нечего (см. combat/rapid-reaction.mjs).
-      const wasSurprised = !!nextCombatant.actor.system?.conditions?.surprised;
-      await step("resetActionEconomy", () => resetActionEconomy(nextCombatant.actor));
+      if (!freshEarly) await freshTurn(nextCombatant.actor);
       // Крит «только одно Полудействие» и запрет Бега/Натиска на этот Ход (core-14 п.4, п.6).
       await step("critTurnStart", async () => (await import("./combat/crit-penalties.mjs")).critTurnStart(nextCombatant.actor));
       // Болезни в начале Хода (Ходячая Оспа — урон; Вирус Облитератора — оружие прирастает).
@@ -7354,7 +7385,7 @@ function _attachFateContextMenu(message, html) {
         await step("postSuppressionRecoveryPrompt", () => postSuppressionRecoveryPrompt(nextCombatant.actor));
       // Карточка «сколько у меня ОД/Реакций» (wdbc-qjnk) — сразу после сброса,
       // пока значения свежие; сама решает, нести ли этому типу актора экономику.
-      turnLap("сброс ОД и начало Хода");
+      turnLap("начало Хода");
       await step("postTurnStartCard", () => postTurnStartCard(nextCombatant.actor));
       turnLap("карточка", { report: true, who: nextCombatant.actor.name });
       if (shouldOfferRapidReaction(nextCombatant.actor, wasSurprised))
@@ -7363,32 +7394,11 @@ function _attachFateContextMenu(message, html) {
       // Перезарядка (wdbc-ai0o): «нельзя стрелять в следующий Ход» — тот же
       // такт начала Хода носителя, что и заряд Призмы выше.
       await step("processRechargeTurnStart", () => processRechargeTurnStart(nextCombatant.actor));
-      // Пачка «дуэлянты»: Клинки Судьбы, срок Провидца Войны (combat/duelists-hooks.mjs).
-      await step("duelistsTurnStart", () => duelistsTurnStart(nextCombatant.actor));
-      // Грозный Вопль (wdbc-sk8s): усилитель звукового оружия живёт «до
-      // начала следующего Хода» — снимается тут же, тем же тактом, что и
-      // сброс ОД/Реакций.
-      await step("clearDreadWailWeaponBuff", () => clearDreadWailWeaponBuff(nextCombatant.actor));
-      // Драконий Рыцарь (Талант Всадника): бонус скакуну живёт «до начала
-      // следующего Хода» всадника — гаснет тем же тактом.
-      await step("clearDragonKnight", () => clearDragonKnight(nextCombatant.actor));
       // Щит по состоянию Хода (combat/turn-state-shield.mjs) живёт ровно
       // «до начала своего следующего Хода» — снимается тем же тактом.
       await step("clearTurnStateShields", () => clearTurnStateShields(nextCombatant.actor));
-      // Вольтагейст Капелла: щиты союзников «до начала следующего Хода техножреца».
-      await step("clearChapelShields", () => clearChapelShields(nextCombatant.actor));
-      // Незримое: засечение Ноосферным Сканированием (стр. 32, 367,
-      // wdbc-1rno.2) «остаётся активным до начала следующего Хода» — тот
-      // же такт, что и соседние по этому блоку временные состояния.
-      await step("clearUnseenDetection", () => clearUnseenDetection(nextCombatant.actor));
       // Логис-Данные (core стр. 386, решение Сергея 01.12): в начале Хода жреца +1 ЛД видимым врагам.
       await logisTurnStart(nextCombatant.actor, nextCombatant.token, combat).catch(e => console.error("warhammer-dbc | Логис-Данные:", e));
-      // Blindside/Из Слепой Зоны (wdbc-1rno.2): «Раз в Ход» — тот же такт.
-      await step("clearBlindsideUse", () => clearBlindsideUse(nextCombatant.actor));
-      // Жонглёр Клинком (Талант Разбойника, combat/blade-juggler.mjs): метка и «раз в Ход» — тот же такт.
-      await step("clearBladeJuggler", () => clearBladeJuggler(nextCombatant.actor));
-      // Караул (wdbc-1rno.27): «до начала следующего Хода» — тот же такт.
-      await step("clearOverwatch", () => clearOverwatch(nextCombatant.actor));
       // Стервятник/Дар Нургла (wdbc-1rno): временное Очко Бесчестия за три
       // умирающих/трупа в 7 м — начисляется и сгорает тем же тактом, поэтому
       // нужен токен носителя, а не только актор.
@@ -7420,12 +7430,6 @@ function _attachFateContextMenu(message, html) {
       if (isDevourerOfTimeExtraTurn(nextCombatant)) {
         await step("processDevourerOfTimeExtraTurn", () => processDevourerOfTimeExtraTurn(combat, nextCombatant));
       }
-      // Временные эффекты Шамана Зверолюдей (wdbc-xxb7) — «до начала
-      // следующего Хода ШАМАНА» (не получателя), тем же тактом.
-      await step("clearBeastmanShamanTempEffects", () => clearBeastmanShamanTempEffects(combat, nextCombatant.actor));
-      // Поклон Публике (wdbc-1rno): метка «до начала следующего Хода
-      // атакующего» — тот же такт, что усилитель Грозного Вопля.
-      await step("clearBowToAudienceMark", () => clearBowToAudienceMark(nextCombatant.actor));
       // Боевой Клич (combat/timed-effects.mjs): рейтинг Страха +1 «до начала
       // следующего Хода» — страховка к отметке истечения ядра.
       await step("sweepTimedEffects", () => sweepTimedEffects(nextCombatant.actor, combat));

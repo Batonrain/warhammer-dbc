@@ -170,11 +170,10 @@ export async function spendCapabilityCost(actor, cost, label) {
   if (isActionPool(cost)) {
     // Списывает сама экономика действий — она же ведёт учёт физических
     // действий и Калечащего, дублировать её вычитанием поля нельзя.
-    const before = Number(actor?.system?.actionPoints?.value) || 0;
     if (!(await spendActionPoints(actor, amount))) return false;
     await postTestCard(actor, {
       icon: rollIcon("bolt", "#c98bff"), title: `${esc(label || "Возможность")} — ${esc(actor.name)}`,
-      lines: [`<div class="roll-threshold">Потрачено: <b>${capabilityCostLabel(cost)}</b>. Осталось: <b>${Math.max(0, before - amount)}</b>.</div>`]
+      lines: [`<div class="roll-threshold">Потрачено: <b>${capabilityCostLabel(cost)}</b>. Осталось: <b>${Number(actor.system?.actionPoints?.value) || 0}</b>.</div>`]
     }, { sound: false });
     return true;
   }

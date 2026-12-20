@@ -87,11 +87,13 @@ function archetypesForRaceUnbanned(raceKey, opts = {}) {
   const { subrace = "", pastRace = "" } = opts;
   const all = Object.entries(archetypeEntries());
   const byRace = r => all.filter(([, a]) => a.race === r);
-  const human = () => all.filter(([, a]) => !["astartes", "azuriane", "drukhari", "harlequin"].includes(a.race));
+  const human = () => all.filter(([, a]) => !["astartes", "azuriane", "drukhari", "harlequin", "exodite"].includes(a.race));
 
   if (raceKey === "astartes")  return byRace("astartes");
   if (raceKey === "azuriane")  return byRace("azuriane");
   if (raceKey === "harlequin") return byRace("harlequin");
+  // «Экзодиты получает доступ ко всем Архетипам Экзодитов» (Книга Аэльдари: Ответвления).
+  if (raceKey === "exodite")   return byRace("exodite");
   if (raceKey === "drukhari") {
     const key = KNOWN_DRUKHARI_SUBRACES.includes(subrace) ? subrace : "";
     return byRace("drukhari").filter(([, a]) => (a.drukhariSubraces || []).includes(key));
@@ -102,9 +104,7 @@ function archetypesForRaceUnbanned(raceKey, opts = {}) {
   if (raceKey === "ynnari") return pastRace ? archetypesForRace(pastRace) : [];
   // Полуэльдар: любой архетип людей, Азуриани или Друкхари (на договоре с ГМ).
   if (raceKey === "halfEldar") return [...human(), ...byRace("azuriane"), ...byRace("drukhari")];
-  // Прочие Аэльдари (Экзодиты) используют Пути — архетипов в паке пока нет
-  // (см. [WIP]-заготовки); всё не-эльдарское прочее — человеческие архетипы,
-  // а если у расы в данных есть книжный список («Огрин получает доступ к
+  // Всё не-эльдарское прочее — человеческие архетипы, а если у расы в данных есть книжный список («Огрин получает доступ к
   // следующим Архетипам Людей: Ренегат, Пират, и Дикарь») — только они.
   if (!isAeldariRace(raceKey)) {
     const allow = new Set(raceDef(raceKey)?.archetypes || []);

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { stripEffectOverrides } from "../../module/helpers/effect-overrides-submit.mjs";
+import { stripEffectOverrides, dropStaleCombatCounters } from "../../module/helpers/effect-overrides-submit.mjs";
 
 // Актор-эльдар: база Реакций 1, Эльдарское Тело +1 → итог 2;
 // база Судьбы 2, Эльданар +1 → итог 3.
@@ -59,5 +59,14 @@ describe("stripEffectOverrides — прибавки эффектов не ухо
     const form = { "system.fate.max": 3 };
     stripEffectOverrides(form, { system: {}, _source: {} });
     expect(form["system.fate.max"]).toBe(3);
+  });
+});
+
+describe("dropStaleCombatCounters — старое число ОД из формы не возвращает потраченное", () => {
+  it("правили Стойку — ОД и Реакции в базу не уходят; правили ОД — уходят только они", () => {
+    const form = () => ({ "system.actionPoints.value": 2, "system.reactions.value": 1, "system.meleeStance": "defensive" });
+    expect(dropStaleCombatCounters(form(), "system.meleeStance")).toEqual({ "system.meleeStance": "defensive" });
+    expect(dropStaleCombatCounters(form(), "system.actionPoints.value"))
+      .toEqual({ "system.actionPoints.value": 2, "system.meleeStance": "defensive" });
   });
 });

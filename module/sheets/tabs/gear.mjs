@@ -18,7 +18,7 @@ import { showDelegateTestPicker as _showDelegateTestPicker } from "../../rules/d
 import { useDetonateGrenadeInRig } from "../../combat/draw-action.mjs";
 import { useHololithBriefing } from "../../combat/hololith-briefing.mjs";
 import { useSwingItem, useThrowItem } from "../../combat/improvised-item.mjs";
-import { spendActionPoints, isEncounterActive, effectiveActionPointsMax, hasActionEconomy } from "../../combat/action-economy.mjs";
+import { actionPointsOn, spendActionPoints, isEncounterActive, effectiveActionPointsMax, hasActionEconomy } from "../../combat/action-economy.mjs";
 import { modToggleApCost } from "../../rules/autosense-jacks.mjs";
 import { modToggleGate, affordableBalanceTiers, modReloadApCost } from "../../rules/weapon-mod-mode.mjs";
 import { aethericRechargeLeft } from "../../rules/daemon-bane-mods.mjs";
@@ -282,7 +282,7 @@ async function pickBalanceTier(mod) {
 async function payModAp(mod, cost, what) {
   const actor = mod.parent;
   const perTurn = effectiveActionPointsMax(actor);
-  if (!(isEncounterActive() && hasActionEconomy(actor) && perTurn > 0 && cost > perTurn))
+  if (!(actionPointsOn() && isEncounterActive() && hasActionEconomy(actor) && perTurn > 0 && cost > perTurn))
     return spendActionPoints(actor, cost, { physical: true });
   const { reloadStep } = await import("../../combat/reload.mjs");
   const prev = mod.getFlag?.("warhammer-dbc", "modApProgress");

@@ -132,6 +132,9 @@ export const GM_HANDLERS = {
   // combat/gm-relay.mjs сверяет список полей и владение инициатором.
   targetActorWrite: async (data, requester) =>
     (await import("./combat/gm-relay.mjs")).applyTargetWriteRelay(data, requester),
+  // «Применить урон» по чужому токену: ГМ нажимает ту же кнопку на своей копии карточки.
+  cardDamage: async (data, requester) =>
+    (await import("./combat/damage-relay.mjs")).applyCardDamageRelay(data, requester),
   // Горжет: защищающийся просит бросить 1d10 и поправить чужую карточку атаки — только за свою цель.
   gorgetRoll: async (data, requester) => {
     const message = game.messages?.get(data.messageId);

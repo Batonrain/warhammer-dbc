@@ -51,6 +51,8 @@ export const hasKlaivexTalent = actor => hasTalent(actor, "Klaivex");
 // достижимости (tools/capability-reachability.mjs) распознаёт только опознание
 // через hasTalent/itemHasName-с-литералом напрямую, не через hasItem(actor,"trait",…).
 export const hasClearMind = actor => hasItem(actor, "trait", "Clear Mind");
+// Одноимённая Черта Экзодита (Книга Ветвей Аэльдари, стр. 279): +60 без деления — Путей у них нет.
+const hasExoditeClearMind = actor => hasItem(actor, "trait", "Clear Mind (Exodite)");
 
 /** Делят ли учитель и ученик хотя бы один Путь (ключ в system.paths). */
 export function sharePath(a, b) {
@@ -63,7 +65,8 @@ export function sharePath(a, b) {
 
 /**
  * +60 от Чистого Разума при обучении ДРУГИХ (не Пути — обычный курс
- * Навыка/Таланта), ÷2 если ученик не делит с учителем ни одного Пути.
+ * Навыка/Таланта), ÷2 если ученик не делит с учителем ни одного Пути
+ * (у Экзодита — всегда полные +60).
  * Проверяется ОДИН раз на курс (по первому/любому ученику) — книга говорит
  * «ученик» в единственном числе, групповая механика курса не уточняет, как
  * считать при разных учениках на разных Путях; здесь — по тому ученику, чей
@@ -71,5 +74,5 @@ export function sharePath(a, b) {
  */
 export function clearMindTeachBonus(teacher, student) {
   if (!hasClearMind(teacher)) return 0;
-  return sharePath(teacher, student) ? 60 : 30;
+  return hasExoditeClearMind(teacher) || sharePath(teacher, student) ? 60 : 30;
 }

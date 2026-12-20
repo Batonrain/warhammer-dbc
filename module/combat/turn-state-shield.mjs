@@ -36,7 +36,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { hasRuleFlag } from "../rules/flags.mjs";
-import { hasActionEconomy, effectiveActionPointsMax } from "./action-economy.mjs";
+import { actionPointsOn, hasActionEconomy, effectiveActionPointsMax } from "./action-economy.mjs";
 import { attackedThisTurn } from "../rules/turn-flags.mjs";
 import { enemyContactTokenDocs } from "./free-attack.mjs";
 
@@ -148,7 +148,8 @@ export function bloodAnointedRating(actor, tokenDoc) {
 export async function processTurnStateShieldsTurnEnd(actor, tokenDoc = null) {
   if (!actor || !hasActionEconomy(actor)) return;
 
-  if (hasRuleFlag(actor, SHIELD_OF_SLOTH)) {
+  // ОД выключены настройкой — «непотраченное полудействие» не узнать, щит выдаёт ГМ.
+  if (actionPointsOn() && hasRuleFlag(actor, SHIELD_OF_SLOTH)) {
     const rating = shieldOfSlothRating(actor.system?.actionPoints?.value, effectiveActionPointsMax(actor));
     if (rating != null) {
       await clearTurnStateShields(actor);

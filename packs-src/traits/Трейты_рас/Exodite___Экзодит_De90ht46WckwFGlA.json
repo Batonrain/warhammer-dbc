@@ -1,0 +1,51 @@
+{
+  "name": "Exodite / Экзодит",
+  "type": "trait",
+  "img": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+  "folder": "NQHsbl75bk7fCc77",
+  "system": {
+    "description": "",
+    "notes": "Не автоматизировано: всё содержание Черты пока отыгрывается по тексту.",
+    "benefit": "Игнорирует требования по Inf для Миньонов-зверей, максимум Миньонов-зверей увеличен на P.b×2. Пока он на поле битвы, его звери теряют Bestial и Stampede. Одновременно обучает разным командам до P.b×3 зверей; может приказать зверям не добивать. Природные зоны и местность не считаются для него Трудной Местностью; туман как условие Трудной Местности игнорируется. Раз в сессию может преуспеть в проваленном тесте S, T, A или P с 1 Успехом. Порог Безумия — 120 (порог Порчи обычный).",
+    "source": "раса",
+    "hasRating": false,
+    "rating": 0,
+    "hasRating2": false,
+    "rating2": 0,
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "charBonuses": [],
+      "charValueBonuses": [],
+      "armourAll": 0,
+      "fearRating": 0,
+      "sizeMod": 0,
+      "initMod": 0,
+      "speedMod": 0
+    },
+    "bookSource": "Книга Аэльдари: Ответвления"
+  },
+  "_id": "De90ht46WckwFGlA",
+  "effects": [],
+  "sort": 0,
+  "flags": {
+    "warhammer-dbc": {
+      "migratedEffect": true
+    }
+  },
+  "_stats": {
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1786993503053,
+    "modifiedTime": 1786993503053,
+    "lastModifiedBy": "4Q6l1C4FQOMQVofr",
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null
+  },
+  "ownership": {
+    "default": 0
+  },
+  "_key": "!items!De90ht46WckwFGlA"
+}

@@ -7,7 +7,7 @@
 //  • cogitorTurnStart / cogitorTurnEnd — Пустота Парии, неистраченное ускорение.
 import { esc } from "../helpers/utils.mjs";
 import { gainResource, spendResource } from "../apps/resource-pools.mjs";
-import { canSpendReaction, spendReaction } from "./action-economy.mjs";
+import { actionPointsOn, canSpendReaction, spendReaction } from "./action-economy.mjs";
 import { isCapabilityAvailable, markCapabilityUsed } from "../rules/cooldown.mjs";
 import { tokensWithinRadius } from "../rules/aoe-target.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
@@ -95,7 +95,7 @@ export async function cogitorTurnStart(actor) {
 export async function cogitorTurnEnd(actor, combat) {
   const flag = actor.getFlag?.(NS, COGITOR_ACCEL_FLAG);
   if (!flag) return;
-  if (cogitorTurnsHalfIntoReaction(actor, flag, { combatId: combat?.id, round: combat?.round, ap: actor.system?.actionPoints?.value })) {
+  if (cogitorTurnsHalfIntoReaction(actor, flag, { combatId: combat?.id, round: combat?.round, ap: actionPointsOn() ? actor.system?.actionPoints?.value : 0 })) {
     await actor.update({ "system.reactions.value": (Number(actor.system?.reactions?.value) || 0) + 1 });
     await cultCard(actor, "Ускорение мысли", ["Полудействие ускорения не потрачено — +1 Реакция."], { icon: "🧠" });
   }

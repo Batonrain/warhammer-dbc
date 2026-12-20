@@ -10,7 +10,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it, expect } from "vitest";
-import { normTraitName, libraryTrait, missingRaceTraits, raceTraits, hasNumericTraitEffects } from "../../tools/race-traits.mjs";
+import { normTraitName, libraryTrait, missingRaceTraits, raceTraits, hasNumericTraitEffects, HOMONYM_EXCLUSIONS } from "../../tools/race-traits.mjs";
 
 /** Нечисловые уточнения в скобках: «(4)», «(X)», «(+2)» из сравнения выбрасываются. */
 function bracketQualifiers(name) {
@@ -71,6 +71,10 @@ describe("сверка расовых Черт с библиотекой", () =>
     expect(suspects).toEqual([]);
   });
 
+  it("Чистый Разум Азуриан не подменяется одноимённой Чертой Экзодита", () => {
+    expect(libraryTrait("Clear Mind / Чистый Разум").name).toBe("Clear Mind / Чистый Разум");
+  });
+
   // Черта без английской части («Дары Цегораха / Базовые Черты Арлекина») не
   // должна схлопывать ключ сверки в пустую строку — иначе любая вторая такая
   // Черта молча склеится с ней.
@@ -86,10 +90,13 @@ describe("сверка расовых Черт с библиотекой", () =>
   // «Unnatural Agility» встречается в константах с тремя разными рейтингами и
   // разным русским сокращением — три сырых имени, один ключ сверки. run()
   // обязан завести под этот ключ ОДИН документ, а не по документу на имя.
+  // Омонимы, разведённые списком HOMONYM_EXCLUSIONS, — осознанные вторые документы.
   it("созданные документы не повторяют друг друга по ключу сверки", () => {
     const dir   = "packs-src/traits/Трейты_рас";
     const files = readdirSync(dir).filter(f => f.endsWith(".json") && f !== "_Folder.json");
-    const keys  = files.map(f => normTraitName(JSON.parse(readFileSync(join(dir, f), "utf8")).name));
+    const names = files.map(f => JSON.parse(readFileSync(join(dir, f), "utf8")).name)
+      .filter(n => !HOMONYM_EXCLUSIONS.some(h => h.excludeDoc === n));
+    const keys  = names.map(normTraitName);
 
     expect(new Set(keys).size).toBe(keys.length);
   });

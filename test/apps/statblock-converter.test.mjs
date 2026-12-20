@@ -6,6 +6,7 @@ import { makeIndex, pickEntry, suggestEntry, subtractFlat, buildActorPlan } from
 import { actorToStatblock, noteParagraphs, EXPORT_TYPES } from "../../module/apps/statblock/export.mjs";
 import { allPackDocuments } from "../support/pack-docs.mjs";
 import { esc } from "../../module/helpers/utils.mjs";
+import { readToggleGroup, childrenOf, isToggleOn } from "../../module/rules/toggle-abilities.mjs";
 
 const BOSS = `@0
 n Босс-ноб | 27
@@ -210,19 +211,56 @@ describe("на настоящих компендиумах: лист → тек�
   const byName = name => structuredClone([...docs.values()].find(d => d.name === name));
   const make = (...items) => ({ name: "А", type: "character", system: { characteristics: { s: { base: 40 } }, wounds: { max: 30 }, notes: "" }, items });
 
-  it("бестиарий: ни одна Черта, Талант и оружие не теряются, тексты заметок на месте", async () => {
+  // Что Черты выдадут сами, когда предметы лягут на лист (mechanics.mjs: integralAttack и прямое снаряжение).
+  const given = items => items.flatMap(i => {
+    const f = i.flags?.["warhammer-dbc"] ?? {};
+    return (f.mechanics ?? []).filter(g => g.operator !== "OR").flatMap(g => g.entries ?? [])
+      .filter(e => e.kind === "integralAttack" ? !e.equipOptional || f.integralChosen?.includes(e.id)
+        : e.kind === "equipment" && e.equipMode !== "choice")
+      .filter(e => !f.equipWaived?.includes(e.id))
+      .map(e => ({ type: e.equipSourceUuid.split(".")[2] === "weapon-mods" ? "weaponMod" : e.equipSourceUuid.includes(".shields.") ? "forcefield" : "weapon", name: e.equipSourceName, system: {} }));
+  });
+
+  it("бестиарий: ни одна Черта, Талант, оружие и щит не теряются и не двоятся, тексты заметок на месте", async () => {
     expect(actors.length).toBeGreaterThan(50);
+    const RUBRIC = /^Shield of Rubric/;   // снаряжение, щиты в том числе, конвертер пишет строкой e, а не предметом
     const lost = [];
     for (const a of actors) {
       const { actor, items } = await trip(a);
-      for (const type of ["trait", "talent", "weapon"]) {
-        const n = list => list.filter(i => i.type === type && !i.system.destroyed).length;
-        if (n(a.items) !== n(items)) lost.push(`${a.name}: ${type} ${n(a.items)} → ${n(items)}`);
+      const copy = [...items, ...given(items)];
+      for (const type of ["trait", "talent", "weapon", "weaponMod", "forcefield"]) {
+        const n = list => list.filter(i => i.type === type && !i.system.destroyed && !RUBRIC.test(i.name)).length;
+        if (n(a.items) !== n(copy)) lost.push(`${a.name}: ${type} ${n(a.items)} → ${n(copy)}`);
       }
       const all = JSON.stringify([actor.system.notes, items.map(i => i.system.benefit)]);
       for (const p of noteParagraphs(a.system.notes)) if (!all.includes(esc(p.text).slice(0, 40)) && !all.includes(p.text.slice(0, 40))) lost.push(`${a.name}: «${p.title}» ${p.text.slice(0, 40)}`);
     }
     expect(lost).toEqual([]);
+  });
+
+  it("атака есть и Чертой, и строкой m — оружие одно, окно «какие атаки» не открывается", async () => {
+    const row = "m Bite / Укус | – | Укус | 0 | 1d5+5 R | 0 | – | 0\n";
+    const build = rows => buildActorPlan(parseStatblocks(`n А | 5\nc 30 30 40 30 30 30 30 30 30 –\nr Bite (2), Natural Weapons (1)\n${rows}`)[0], lookup);
+    const both = (await build(row)).items;
+    expect([...both, ...given(both)].filter(i => i.type === "weapon")).toHaveLength(1);
+    expect(both.find(i => /^Natural Weapons/.test(i.name)).flags["warhammer-dbc"].integralChosen).toEqual([]);
+    const only = (await build("")).items;
+    expect(given(only)).toHaveLength(1);
+    expect(only.find(i => /^Natural Weapons/.test(i.name)).flags["warhammer-dbc"].integralChosen).toBeUndefined();
+  });
+
+  it("Герольды: грани Локуса связаны с ним и выключены, как у оригинала", async () => {
+    const heralds = actors.filter(a => /^Herald of/.test(a.name));
+    expect(heralds).toHaveLength(5);
+    for (const a of heralds) {
+      const { items } = await trip(a);
+      const parent = items.find(i => readToggleGroup(i));
+      expect(readToggleGroup(parent)).toEqual({ label: "Локус", mode: "one" });
+      expect(parent._id).toMatch(/^[A-Za-z0-9]{16}$/);
+      const facets = childrenOf(items, parent._id);
+      expect(facets).toHaveLength(6);
+      expect(facets.some(isToggleOn)).toBe(false);
+    }
   });
 
   it("число в середине имени — рейтинг; урон рукопашного считает его в S.b", async () => {

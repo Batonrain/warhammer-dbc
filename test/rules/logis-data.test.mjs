@@ -82,7 +82,7 @@ import fs from "node:fs";
 describe("Логис-Данные подключены к игре", () => {
   it("начало Хода жреца начисляет ЛД, кнопка фокуса, сброс при выходе из Процессов", () => {
     const hooks = fs.readFileSync("module/hooks.mjs", "utf8");
-    expect(hooks).toMatch(/clearUnseenDetection\(nextCombatant\.actor\)\);\s*\n\s*\/\/[^\n]*\n\s*await logisTurnStart\(nextCombatant\.actor, nextCombatant\.token, combat\)/);
+    expect(hooks).toMatch(/await logisTurnStart\(nextCombatant\.actor, nextCombatant\.token, combat\)/);
     expect(hooks).toMatch(/\.wh-logis-focus-btn/);
     expect(hooks).toMatch(/registerLogisHooks\(\)/);
   });

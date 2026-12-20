@@ -62,6 +62,12 @@ export function actorRaceItem(actor) { return grantedItem(actor, "race", "race")
 export function actorRacePastItem(actor) { return grantedItem(actor, "race", "racePast"); }
 export function actorSubraceItem(actor) { return grantedItem(actor, "subrace", "subrace"); }
 
+/** На персонаже носитель именно выбранной расы (предмет без ключа — старые данные — считается совпавшим). */
+export function raceItemCurrent(actor) {
+  const item = actorRaceItem(actor);
+  return !!item && (!item.system?.key || item.system.key === actor.system?.race);
+}
+
 /**
  * На персонаже лежит ровно та субраса и тот её уровень, что выбраны в
  * system.subrace/subraceTier. Нет — Мастер переприменяет (applySubrace
@@ -114,16 +120,20 @@ export function raceCorruptionUpdate(actor, startCorruption) {
  * wdbc-n1k). Когда clearRace зовётся ПЕРЕД применением новой расы
  * (applyRace), ключ всё равно перезаписывается следом её собственным
  * update — двойная запись безвредна.
+ *
+ * sameRace/sameSubrace — переприменяется ТОТ ЖЕ ключ: его не обнуляем. Выдача
+ * ждёт ответов игрока (строки выбора Механики), и всё это время Мастер
+ * создания показывал пустую расу и прятал субрасу с легионом (19.12).
  */
-export async function clearRace(actor, { keepSubrace = false } = {}) {
-  if (!keepSubrace) await clearSubrace(actor);
+export async function clearRace(actor, { sameRace = false } = {}) {
+  if (!sameRace) await clearSubrace(actor);
   await clearRacePast(actor);
   await clearGrantedBy(actor, "race", actorRaceItem(actor));
-  await actor.update({ "system.race": "" });
+  if (!sameRace) await actor.update({ "system.race": "" });
 }
-export async function clearSubrace(actor) {
+export async function clearSubrace(actor, { sameSubrace = false } = {}) {
   await clearGrantedBy(actor, "subrace", actorSubraceItem(actor));
-  await actor.update({ "system.subrace": "" });
+  if (!sameSubrace) await actor.update({ "system.subrace": "" });
 }
 export async function clearRacePast(actor) {
   await clearGrantedBy(actor, "racePast", actorRacePastItem(actor));
@@ -157,7 +167,7 @@ export async function applyRace(actor, key, { tag = "race", mirror = true } = {}
   // при настоящей смене ключа (пикер расы — sheets/race-picker.mjs — либо
   // отличный ключ, либо явное снятие расы пустым key).
   const raceUnchanged = tag === "race" && !!key && key === (actor.system.race || "");
-  if (tag === "race") await clearRace(actor, { keepSubrace: raceUnchanged });
+  if (tag === "race") await clearRace(actor, { sameRace: raceUnchanged });
   else await clearRacePast(actor);
   if (!key) {
     if (mirror) await actor.update({ "system.race": "", "system.subrace": "" });
@@ -228,7 +238,7 @@ export async function applySubrace(actor, key) {
       `${def.label} — субраса расы «${parentLabel}», а у персонажа «${raceLabel}».`);
   }
 
-  await clearSubrace(actor);
+  await clearSubrace(actor, { sameSubrace: key === actor.system.subrace });
 
   // Субрасы отменяют часть расовых Черт (друкхари, Тзаангор) — ДО выдачи
   // своих: Слаангор заменяет Digitigrade (1) расы на свой Digitigrade (3), и

@@ -22,7 +22,9 @@ import { GROUP_SKILLS_DEF } from "../../constants/skills.mjs";
 import { WEAPON_PROPERTIES } from "../../constants/weapon-properties.mjs";
 import { meleeStrengthBonus } from "../../combat/attack-outcome.mjs";
 import { esc } from "../../helpers/utils.mjs";
+import { INTEGRAL_CHOSEN_FLAG } from "../../rules/integral-rating.mjs";
 
+const NS = "warhammer-dbc";
 const norm = s => String(s ?? "").toLowerCase().replace(/ё/g, "е").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
 // «Unnatural T (2)» в Книге Жертв ↔ «Unnatural Toughness» в компендиуме.
@@ -210,6 +212,40 @@ function notesHtml(p, extra) {
 export const isDaemonProfile = p => p.traits.some(t => searchKeys("trait", t.name)[0] === "daemonic");
 
 /**
+ * Атаки существа уже названы строками m/g: Черта («Укус (X)») не выдаёт то же оружие
+ * второй раз, а Черта с атаками «по выбору» не открывает окно с галочками.
+ */
+function waiveListedAttacks(items, weapons) {
+  if (!weapons.length) return;
+  const listed = new Set(weapons.flatMap(w => [...nameKeys(w.name), ...nameKeys(w.nameRu)]));
+  for (const item of items) {
+    const entries = (item.flags?.[NS]?.mechanics ?? []).flatMap(g => g.entries ?? []).filter(e => e.kind === "integralAttack");
+    if (!entries.length) continue;
+    const flags = { ...item.flags[NS] };
+    if (entries.some(e => e.equipOptional)) flags[INTEGRAL_CHOSEN_FLAG] = [];
+    const twice = entries.filter(e => nameKeys(e.equipSourceName).some(k => listed.has(k))).map(e => e.id);
+    if (twice.length) flags.equipWaived = twice;
+    item.flags = { ...item.flags, [NS]: flags };
+  }
+}
+
+/**
+ * «Локус Кхорна» и его грани («Локус Гнева»…): включается не больше одной за раз
+ * (rules/toggle-abilities.mjs). Без этой связки копия держала бы включёнными все шесть.
+ * Связь идёт по id предмета, поэтому окно создаёт предметы с keepId.
+ */
+const LOCUS_ID = "locusGroup000001";
+function linkLocus(items) {
+  const parent = items.find(i => i.type === "talent" && /^Локус /.test(i.name));
+  const facets = items.filter(i => i.type === "trait" && /(^|\/ )Локус /.test(i.name));
+  if (!parent || !facets.length) return;
+  const flag = (item, extra) => { item.flags = { ...item.flags, [NS]: { ...item.flags?.[NS], ...extra } }; };
+  parent._id = LOCUS_ID;
+  flag(parent, { toggleGroup: { label: "Локус", mode: "one" } });
+  for (const f of facets) flag(f, { toggleOf: LOCUS_ID, toggleOn: false });
+}
+
+/**
  * Профиль → { actor, items, report }.
  *   actor  — { name, type, system } для Actor.create (без предметов);
  *   items  — данные предметов для createEmbeddedDocuments;
@@ -313,6 +349,9 @@ export async function buildActorPlan(p, lookup, { type = "auto" } = {}) {
       report.info.push(`Урон рукопашного оружия в строке m указан с бонусом Силы (${sb}) — в оружие записан без него, лист прибавит S.b сам.`);
     }
   }
+
+  waiveListedAttacks(items, p.weapons);
+  linkLocus(items);
 
   // Броня
   if (p.armour?.zones) {

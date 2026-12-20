@@ -488,6 +488,7 @@ import { hasVoidGatedEntries } from "../rules/void-split.mjs";
 import { entryWhenOk, whenConditions, whenSubmutations, whenTalentSpec, whenWoundTier, whenPatronGod, whenCondition, whenQuality, whenChosenEffect } from "../rules/mech-when.mjs";
 import { TIER_LABELS as WOUND_TIER_LABELS } from "../rules/wound-tier.mjs";
 import { grantedTraitFlags } from "../rules/trait-grant.mjs";
+import { toggleParentId, isToggleOn } from "../rules/toggle-abilities.mjs";
 import { INTEGRAL_CHOSEN_FLAG, RATING_TEMPLATE_FLAG, sourceRating, ratingTemplateOf, applyRatingTemplate,
          optionalIntegralEntries, integralEntrySelected, presetIntegralChoice } from "../rules/integral-rating.mjs";
 import { parseSubmutations } from "../rules/submutations.mjs";
@@ -2456,6 +2457,8 @@ export async function applyMechEntry(actor, entry, sourceItem, fromChoice = fals
     // «По выбору» выдаёт не эта запись, а общее окно с галочками
     // (resolveOptionalIntegralChoice) и затем syncGrantedEquipment.
     if (entry.equipOptional) return;
+    // Это оружие у актора уже есть своё (конвертер профиля, statblock/build.mjs).
+    if (sourceItem.getFlag(FLAG, "equipWaived")?.includes(entry.id)) return;
     const data = await buildIntegralAttackData(entry, sourceItem);
     if (data) await actor.createEmbeddedDocuments("Item", [data]);
     return;
@@ -2493,6 +2496,8 @@ export async function applyMechEntry(actor, entry, sourceItem, fromChoice = fals
     // syncLiveGrants: разовая выдача здесь не знала ни «установлен ли», ни
     // Качества, ни возврата опыта за совпадающий Талант не должна печатать.
     if (hasLiveSyncedGrants(sourceItem)) return;
+    // Выключенная грань (Локус): выдаст syncGrantedAbilities, когда её включат.
+    if (toggleParentId(sourceItem) && !isToggleOn(sourceItem)) return;
     const src = await resolveMechSource(entry);
     const data = src ? src.toObject() : {
       name: entry.sourceName || "?", type: entry.kind,
