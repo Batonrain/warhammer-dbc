@@ -26,13 +26,6 @@ Thumbs.db
 system.zip
 node_modules/
 
-# Beads / Dolt files (added by bd init)
-.dolt/
-*.db
-.beads-credential-key
-.beads/proxieddb/
-*.gate.lock*
-
 # Побочный продукт запуска скриптов скилов
 __pycache__/
 
