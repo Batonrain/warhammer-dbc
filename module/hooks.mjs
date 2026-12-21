@@ -3033,8 +3033,8 @@ export function registerHooks() {
     });
 
     // Кхорнгор Мясник (wdbc-gao07): добавить кубики запаса к урону этого попадания —
-    // правится соседняя кнопка «Применить урон» прямо в DOM, тем же приёмом, что
-    // у «обменять урон» (.wh-dmg-swap-btn): сообщение не переписывается.
+    // правится соседняя кнопка «Применить урон» в DOM и прибавка сохраняется в
+    // сообщение (persistDamageBoost), как у Огня Души и Смертельной Ловушки.
     html.querySelectorAll(".wh-butcher-btn").forEach(btn => {
       btn.addEventListener("click", async (ev) => {
         ev.preventDefault();
@@ -3057,6 +3057,8 @@ export function registerHooks() {
           if (res.extreme) applyBtn.dataset.hasExtreme = "1";
           const label = applyBtn.querySelector("b");
           if (label) label.textContent = String(total);
+          // В сообщение: урон по чужому NPC применяет Мастер по своей копии карточки (combat/damage-relay.mjs).
+          await persistDamageBoost(applyBtn, { damage: total, ...(res.extreme ? { hasExtreme: true } : {}) });
         }
         el.disabled = true;
         await postTestCard(attacker, {

@@ -161,6 +161,27 @@ describe("Смертельная Ловушка: прибавка из ChatMessa
   });
 });
 
+// Мясник (hooks.mjs, .wh-butcher-btn): урон по чужому NPC применяет Мастер по своей копии карточки
+// (combat/damage-relay.mjs) — прибавка, оставшаяся только в DOM нажавшего, до него не доходит.
+describe("Мясник: прибавка из ChatMessage", () => {
+  it("applyDamageBoosts ставит число и Экстремальный урон", () => {
+    const { applyBtn } = buttons(10);
+    const html = { dataset: { messageId: "m1" }, querySelectorAll: () => [applyBtn] };
+    globalThis.game.messages = new Map([["m1", {
+      getFlag: (s, k) => (k === "damageBoosts" ? { 0: { damage: 19, hasExtreme: true } } : undefined)
+    }]]);
+    applyDamageBoosts(html);
+    expect(applyBtn.dataset.damage).toBe("19");
+    expect(applyBtn.dataset.hasExtreme).toBe("1");
+  });
+
+  it("hooks.mjs: клик Мясника сохраняет прибавку в сообщение", () => {
+    const src = readFileSync(new URL("../../module/hooks.mjs", import.meta.url), "utf8");
+    const block = src.slice(src.indexOf('".wh-butcher-btn"'));
+    expect(block.slice(0, 1800)).toMatch(/persistDamageBoost\(applyBtn, \{ damage: total, \.\.\.\(res\.extreme \? \{ hasExtreme: true \} : \{\}\) \}\)/);
+  });
+});
+
 describe("applyDamageToActor: ignoreSubtypeImmunity", () => {
   function immuneToFlame() {
     const items = [{

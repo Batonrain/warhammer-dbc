@@ -134,6 +134,7 @@ export function applyDamageBoosts(html) {
       showNewDamage(applyBtn, parseInt(applyBtn.dataset.damage) || 0, b.damage);
       applyBtn.dataset.damage = String(b.damage);
     }
+    if (b.hasExtreme) applyBtn.dataset.hasExtreme = "1";
     if (b.ignoreSubtypeImmunity) applyBtn.dataset.ignoreSubtypeImmunity = "1";
     if (b.deadlyTrap) {
       const trap = applyBtn.closest?.(".roll-dmg-hit-group")?.querySelector(".wh-legacy-deadly-trap-btn");
