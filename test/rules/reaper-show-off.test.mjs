@@ -10,7 +10,7 @@ import { describe, it, expect } from "vitest";
 import { actorFor } from "../support/combat-fixtures.mjs";
 import { packDocById } from "../support/pack-doc.mjs";
 import {
-  reaperTriggered, reaperBonusLeft, REAPER_BONUS_FLAG, reaperMeasure, freeMeleeFlags, freeAttackLockProblem, tenacityOffered, hasMeleeTalent, MELEE_TALENTS
+  reaperTriggered, reaperMeasure, freeMeleeFlags, freeAttackLockProblem, tenacityOffered, hasMeleeTalent, MELEE_TALENTS
 } from "../../module/rules/melee-talents.mjs";
 import {
   showOffMaxTargets, showOffPickTargets, showOffFreeAttackWon, SHOW_OFF_FREE_ATTACK_MARGIN

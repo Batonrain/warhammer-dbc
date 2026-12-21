@@ -1,3 +1,5 @@
+// @isolate — сверяет точный список источников, которые даёт сам sources.mjs; в
+// общем проекте реестр полный: setup-shared.mjs грузит все модули с источниками.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { matchRule, collectRules } from "../../module/rules/collect.mjs";
 import { registerRuleSource, clearRuleSources, getRuleSources } from "../../module/rules/sources.mjs";
