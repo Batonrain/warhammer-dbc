@@ -199,6 +199,35 @@ class TypeDataModelStub {
   }
 }
 
+/** Глобали, которые ставит installFoundryGlobals. */
+const FOUNDRY_GLOBALS = ["foundry", "CONST", "CONFIG", "Hooks", "game", "ui", "Dialog", "Roll", "ChatMessage",
+  "Actor", "Item", "ActiveEffect", "Folder", "JournalEntry", "FilePicker", "Combatant", "Combat", "Application",
+  "Handlebars", "canvas", "renderTemplate", "fromUuid", "fromUuidSync", "$"];
+
+/** Убрать глобали Foundry: файлу без заглушки они достаться не должны (см. setup-file.mjs). */
+export function removeFoundryGlobals() {
+  for (const key of FOUNDRY_GLOBALS) delete globalThis[key];
+}
+
+/** jQuery-обёртка над элементом: диалог атаки читает галочки через $(cb).data(). */
+const elementJq = el => ({
+  data:    key => el?.dataset?.[key],
+  closest: () => ({ text: () => "" })
+});
+
+/**
+ * Ставит глобали Foundry заново: свежие game, ui, CONFIG, foundry и классы Roll,
+ * ChatMessage, Actor и т. п. Тесты их правят и подменяют, поэтому каждый файл
+ * должен начинать с чистого набора. Файл зовёт её сам при импорте, а
+ * test/support/setup-file.mjs — перед каждым тестовым файлом: прогон идёт без
+ * изоляции (vitest.config.mjs), модули кэшируются, и одного импорта мало.
+ * Классы полей схемы и приложений общие: от них наследуются уже загруженные
+ * модули системы.
+ */
+export function installFoundryGlobals() {
+for (const key of ["socket", "settle", "mutationResult"]) delete captured[key];
+resetCaptured();
+
 globalThis.foundry = {
   appv1: {
     api: { Application: ApplicationStub, Dialog: class extends ApplicationStub {}, FormApplication: class extends ApplicationStub {} },
@@ -480,12 +509,9 @@ globalThis.canvas = {};
 globalThis.renderTemplate = async () => "";
 globalThis.fromUuid = async () => null;
 globalThis.fromUuidSync = () => null;
-/** jQuery-обёртка над элементом: диалог атаки читает галочки через $(cb).data(). */
-const elementJq = el => ({
-  data:    key => el?.dataset?.[key],
-  closest: () => ({ text: () => "" })
-});
 globalThis.$ = elementJq;
+}
+installFoundryGlobals();
 
 /**
  * Подставной документ: данные предмета плюс `update` с путями через точку —

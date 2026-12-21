@@ -1,4 +1,24 @@
+import fs from "node:fs";
 import { defineConfig, configDefaults } from "vitest/config";
+
+// Прогон без изоляции: модули системы грузятся в воркере один раз, а не в
+// каждом из ~2000 файлов (21.12.2026: 580 с → ~140 с локально). Чистое начало
+// каждому файлу даёт test/support/setup-file.mjs.
+//
+// С изоляцией идут файлы, которые меняют то, что в общем воркере не вернуть:
+// - vi.mock/vi.doMock: подмена не доходит до модулей, уже лежащих в кэше,
+//   и протекает в соседние файлы;
+// - vi.resetModules: следующие файлы воркера получили бы вторые копии модулей;
+// - подмена globalThis.Hooks целиком: файл ловит регистрации, а хуки, которые
+//   модуль вешает при загрузке, достались бы заглушке прежнего файла;
+// - clearRuleSources/registerRuleSource: модули регистрируют источники правил
+//   один раз при загрузке, и очищенный реестр в общем воркере не восстановить;
+// - пометка «@isolate» в комментарии — нужно чистое состояние модулей.
+// Список собирается по тексту файлов, править его руками не нужно.
+const ISOLATED = fs.readdirSync("test", { recursive: true })
+  .filter(f => f.endsWith(".test.mjs"))
+  .map(f => "test/" + f.replaceAll("\\", "/"))
+  .filter(f => /\bvi\.((do)?[mM]ock\(|resetModules)|globalThis\.Hooks\s*=[^=]|\b(clear|register)RuleSources?\b|@isolate\b/.test(fs.readFileSync(f, "utf8")));
 
 export default defineConfig({
   test: {
@@ -26,5 +46,13 @@ export default defineConfig({
     // helpers/esc (13–27 с), поодиночке все зелёные; QA и Код каждый раз
     // перепроверяли их вручную. Зависший тест ждёт минуту вместо 20 секунд.
     testTimeout: 60_000,
+    isolate: false,
+    setupFiles: ["test/support/setup-file.mjs"],
+    projects: [
+      { extends: true, test: { name: "shared",
+        exclude: [...configDefaults.exclude, "**/.claude/worktrees/**", ...ISOLATED] } },
+      { extends: true, test: { name: "isolated", isolate: true, poolOptions: { forks: { isolate: true } },
+        include: ISOLATED.length ? ISOLATED : ["__none__"] } }
+    ],
   },
 });

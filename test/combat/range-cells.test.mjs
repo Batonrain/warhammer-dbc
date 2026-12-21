@@ -9,7 +9,7 @@
 // grid.size=1 и grid.distance=1 — метры совпадают с числом клеток.
 
 import "../support/foundry-stub.mjs";
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import {
   computeRangeCells, showRangeCells, showWeaponRangeCells, showMeleeRangeCells, clearRangeCells
 } from "../../module/combat/range-cells.mjs";
@@ -34,6 +34,8 @@ beforeEach(() => {
   globalThis.canvas = { ready: true, grid: makeGrid(), scene: { grid: { distance: 1 } } };
   clearRangeCells();
 });
+// Подсветка держит таймер и хуки на уровне модуля: без уборки они достались бы следующему файлу воркера.
+afterEach(() => clearRangeCells());
 
 describe("computeRangeCells", () => {
   it("клетки в пределах радиуса по прямой (Евклидово), исток не входит", () => {
