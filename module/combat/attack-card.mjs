@@ -1360,7 +1360,7 @@ export function attackCard({
     <div class="roll-allout-note">
       💥 Взрыв мимо цели — смещение ${notes.blastScatter.grenadier ? `<b class="wh-scatter-dist">${notes.blastScatter.distance}</b>м` : `<b>${notes.blastScatter.distance}м</b>`}
       <span class="wh-scatter-dir-icon">${notes.blastScatter.dir.icon}</span> <b class="wh-scatter-dir">${notes.blastScatter.dir.label}</b>
-      (роза, направление ${notes.blastScatter.dir.n}/8) от точки прицела.
+      (роза, направление <span class="wh-scatter-dir-n">${notes.blastScatter.dir.n}</span>/8) от точки прицела.
       Радиус взрыва <b>${notes.blastScatter.radius}м</b> — разместите шаблон в точке смещения${hits.length ? " и примените урон всем в нём" : ""} (прямого попадания нет).
       ${notes.blastScatter.grenadier ? `
       <div class="wh-grenadier-row">

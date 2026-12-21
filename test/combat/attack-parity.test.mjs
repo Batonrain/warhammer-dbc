@@ -461,6 +461,25 @@ describe("Взрывное «под цель»", () => {
     expect(card()).not.toContain("wh-apply-dmg-btn");
   });
 
+  it("Дымовая и ЭМИ-граната: промах смещает облако, кнопка дыма или поля на месте (Гренадер, стр. 82)", async () => {
+    for (const [weaponType, key, btn] of [["grenade", "smoke", "wh-place-smoke-btn"], ["explosive", "smoke", "wh-place-smoke-btn"],
+      ["grenade", "haywire", "wh-apply-haywire-btn"]]) {
+      const weapon = weaponFor({ weaponType, damage: "", weaponProps: [{ key, rating: 7 }] });
+      captured.dice = [77, 6, 3, 5];
+      await _executeAttackRoll(actorFor({ items: [weapon] }), weapon, "bs", 45, "single", null, {});
+      expect(card(), key).toContain("Взрыв мимо цели");
+      expect(card(), key).toContain("<b>7м</b>");
+      expect(card(), key).toContain(btn);
+    }
+  });
+
+  it("ЭМИ-луч (не граната) при промахе не смещается", async () => {
+    const weapon = weaponFor({ weaponProps: [{ key: "haywire", rating: 4 }] });
+    captured.dice = [77];
+    await _executeAttackRoll(actorFor({ items: [weapon] }), weapon, "bs", 45, "single", null, {});
+    expect(card()).not.toContain("Взрыв мимо цели");
+  });
+
   it("без Взрывного, в рукопашной и на Подавлении промах ничего не смещает", async () => {
     for (const [sys, char, mode] of [[{}, "bs", "single"], [{ weaponClass: "melee", weaponProps: [{ key: "blast", rating: 3 }] }, "ws", "melee"],
       [{ rof_full: 4, weaponProps: [{ key: "blast", rating: 3 }] }, "bs", "suppression"]]) {

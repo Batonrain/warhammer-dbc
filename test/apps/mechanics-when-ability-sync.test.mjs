@@ -8,7 +8,7 @@
 import "../support/foundry-stub.mjs";
 
 import { describe, it, expect, beforeEach } from "vitest";
-import { syncGrantedAbilities, hasWhenGatedAbilityGrant } from "../../module/apps/mechanics.mjs";
+import { applyMechEntry, syncGrantedAbilities, hasWhenGatedAbilityGrant } from "../../module/apps/mechanics.mjs";
 
 const FLAG = "warhammer-dbc";
 
@@ -67,6 +67,15 @@ describe("выдача Черты «Когда Ярость» следует з�
 
   it("гейт Состояния (when.condition) опознаётся", () => {
     expect(hasWhenGatedAbilityGrant(itemWith({ condition: ["stunned"] }))).toBe(true);
+  });
+
+  it("выключенная грань (Локус) при появлении на листе ничего не выдаёт, включённая — выдаёт", async () => {
+    for (const [toggleOn, n] of [[false, 0], [true, 1]]) {
+      const { actor, source, granted } = setup({ inRage: true });
+      Object.assign(source.flags[FLAG], { toggleOf: "locus", toggleOn });
+      await applyMechEntry(actor, source.flags[FLAG].mechanics[0].entries[0], source);
+      expect(granted()).toHaveLength(n);
+    }
   });
 
   it("в Ярости — Черта выдаётся; вышел из Ярости — снимается; снова в Ярости — возвращается", async () => {

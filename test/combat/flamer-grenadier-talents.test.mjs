@@ -209,16 +209,17 @@ describe("Гренадер: смещение гранаты", () => {
   });
 
   it("кнопки: смещение уменьшается и пишется в чат; направление перебрасывается по розе", async () => {
-    const distEl = { textContent: "7" }, dirEl = { textContent: "Вперёд" }, iconEl = { textContent: "⬆️" };
+    const distEl = { textContent: "7" }, dirEl = { textContent: "Вперёд" }, iconEl = { textContent: "⬆️" }, dirNEl = { textContent: "1" };
     const r = await grenadierReduceScatter({ distEl }, 4);
     expect(r).toEqual({ from: 7, to: 3 });
     expect(distEl.textContent).toBe("3");
     expect(captured.chat.at(-1).content).toContain("7 м → <b>3 м</b>");
     captured.dice = [3];
-    const rr = await grenadierRerollDirection({ dirEl, iconEl });
+    const rr = await grenadierRerollDirection({ dirEl, iconEl, dirNEl });
     expect(rr.dir.n).toBe(3);
     expect(dirEl.textContent).toBe("Вправо");
     expect(iconEl.textContent).toBe("➡️");
+    expect(dirNEl.textContent).toBe("3");
     expect(captured.chat.at(-1).content).toContain("Вправо");
   });
 });

@@ -2798,9 +2798,12 @@ function directHitData(damageData, defenderToken, defenderActor) {
 }
 
 // ─── Диалог применения урона ──────────────────────────────────────────────────
-export async function showApplyDamageDialog(damageData) {
-  const targets  = [...(game.user.targets ?? [])];
-  const selected = canvas.tokens?.controlled ?? [];
+/** `targetUuid` — цель названа игроком через ГМа (combat/damage-relay.mjs): выделение самого ГМа не читается. */
+export async function showApplyDamageDialog(damageData, targetUuid = "") {
+  const { applyCardDamage } = await import("./damage-relay.mjs");
+  const named = targetUuid ? await fromUuid(targetUuid) : null;
+  const targets  = targetUuid ? [named?.object ?? named].filter(Boolean) : [...(game.user.targets ?? [])];
+  const selected = targetUuid ? [] : canvas.tokens?.controlled ?? [];
 
   // Собираем токены-кандидаты (сначала цели, потом выделенные)
   const candidates = targets.length > 0 ? targets : selected;
@@ -2814,20 +2817,21 @@ export async function showApplyDamageDialog(damageData) {
   // карточку, резолвится один раз; у каждого защищающегося своя дуга.
   const attackerToken = await resolveAttackerToken(damageData.attackerUuid);
   const withFacing = defenderToken => {
-    const defenderActor = defenderToken.actor ?? defenderToken.document?.actor;
+    const defenderActor = defenderToken.actor ?? defenderToken.document?.actor ?? defenderToken;
+    // ГМ на другой сцене: у токена цели нет фигурки на холсте, дугу считать не по чему.
+    const drawn = !targetUuid || !!named?.object;
     return {
       ...damageData,
-      frontArcHit: (attackerToken && !cloakKeepsProtecting(defenderActor))
+      frontArcHit: (drawn && attackerToken && !cloakKeepsProtecting(defenderActor))
         ? isFrontArcHit(defenderToken, attackerToken) : false,
       // Флак: цель попавшего броска, не уклонившаяся, — прямое попадание (rules/flak.mjs).
-      ...directHitData(damageData, defenderToken, defenderActor)
+      ...directHitData(damageData, defenderToken.document ? defenderToken : { document: defenderToken }, defenderActor)
     };
   };
 
   // Один токен — применяем без диалога
   if (candidates.length === 1) {
-    const actor = candidates[0].actor ?? candidates[0].document?.actor;
-    if (actor) await applyDamageToActor(actor, withFacing(candidates[0]));
+    await applyCardDamage(candidates[0], withFacing(candidates[0]));
     return;
   }
 
@@ -2857,18 +2861,14 @@ export async function showApplyDamageDialog(damageData) {
         callback: async html => {
           const idx   = parseInt(html.find("#dmg-target").val()) || 0;
           const token = candidates[idx];
-          const actor = token.actor ?? token.document?.actor;
-          if (actor) await applyDamageToActor(actor, withFacing(token));
+          await applyCardDamage(token, withFacing(token));
         }
       },
       all: {
         icon: '<i class="fas fa-users"></i>',
         label: "Всем",
         callback: async () => {
-          for (const token of candidates) {
-            const actor = token.actor ?? token.document?.actor;
-            if (actor) await applyDamageToActor(actor, withFacing(token));
-          }
+          for (const token of candidates) await applyCardDamage(token, withFacing(token));
         }
       },
       cancel: { label: "Отмена" }

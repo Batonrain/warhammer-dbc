@@ -314,6 +314,7 @@ import { expireCommandsAtTurnStart, clearCommandsOnCombatEnd, commandMoraleOn, a
 import { duelistsTurnStart, duelistsTurnEnd, duelistsCombatEnd } from "./combat/duelists-hooks.mjs";
 import { syncArmorFieldShields } from "./combat/armor-field-shield.mjs";
 import { sparksSwap, igniterFollowUp } from "./rules/gunsmith-talents.mjs";
+import { applyCardDamage } from "./combat/damage-relay.mjs";
 import { applyDamageOverrides, recordDamageOverride, DMG_OVERRIDES_FLAG } from "./combat/damage-override.mjs";
 import { applyScatterOverride, SCATTER_FLAG } from "./combat/grenadier.mjs";
 import { ogrynRegenCombatRound } from "./combat/ogryn-regen.mjs";
@@ -2965,6 +2966,8 @@ export function registerHooks() {
           // Карточка, с которой пришёл урон: к ней привязывается итог
           // пробития брони для кнопок Rad/Toxic той же карточки (wdbc-x1nz.2.79).
           sourceMessageId: message?.id ?? "",
+          // Номер кнопки на карточке — по нему ГМ применит урон за игрока (combat/damage-relay.mjs).
+          cardButton:      [...html.querySelectorAll(".wh-apply-dmg-btn")].indexOf(mainBtn ?? ev.currentTarget),
           // Флак (rules/flak.mjs): цели попавшего броска и id атаки — прямое ли попадание.
           primaryTokens:   String(ds.primaryTokens || "").split(",").filter(Boolean),
           // Могучий Выстрел: прибавка цели в центре шаблона Взрыва (прямое попадание).
@@ -2976,7 +2979,7 @@ export function registerHooks() {
           const horde = await fromUuid(ds.forceHorde);
           const actor = horde?.actor ?? horde ?? null;
           if (!actor) return ui.notifications.warn("⚠️ Орда, прикрывшая цель, не найдена.");
-          return applyDamageToActor(actor, damageData);
+          return applyCardDamage(actor, damageData);
         }
         // Встречная атака (wdbc-2wy7, Шипы/Цепные Бандольеры, module/combat/
         // counter-attack.mjs): атакующий уже известен на 100% — это тот, кто
@@ -3008,9 +3011,9 @@ export function registerHooks() {
               ? `Спиной к Спине: ${fanatic.name} перехватывает бесплатно (раз в Раунд).`
               : `${fanatic.name} тратит Реакцию на перехват.`);
           }
-          return applyDamageToActor(actor, damageData);
+          return applyCardDamage(actor, damageData);
         }
-        await showApplyDamageDialog(damageData);
+        await showApplyDamageDialog(damageData, ds.relayTarget);
       });
     });
 
@@ -4844,7 +4847,7 @@ export function registerHooks() {
     // Гренадер (Талант Метания, 3-8318): смещение промахнувшейся гранаты — уменьшить на BS.b / перебросить направление.
     const grenadierNote = el => {
       const root = el.closest(".roll-allout-note");
-      return { distEl: root?.querySelector(".wh-scatter-dist"), dirEl: root?.querySelector(".wh-scatter-dir"), iconEl: root?.querySelector(".wh-scatter-dir-icon") };
+      return { distEl: root?.querySelector(".wh-scatter-dist"), dirEl: root?.querySelector(".wh-scatter-dir"), iconEl: root?.querySelector(".wh-scatter-dir-icon"), dirNEl: root?.querySelector(".wh-scatter-dir-n") };
     };
     // «Раз на карточку» держит флаг сообщения (runCardOnce), а не только погашенная кнопка: после F5 и у другого клиента
     // она остаётся серой (Sahara pyromaniac-20 п.2).
@@ -4872,7 +4875,7 @@ export function registerHooks() {
           el.disabled = true;
           const { grenadierRerollDirection, persistScatter } = await import("./combat/grenadier.mjs");
           const { dir } = await grenadierRerollDirection(grenadierNote(el));
-          await persistScatter(message, { dirLabel: dir.label, dirIcon: dir.icon });
+          await persistScatter(message, { dirLabel: dir.label, dirIcon: dir.icon, dirN: dir.n });
           return true;
         }, "Направление смещения с этой карточки уже перебрасывали.");
         if (done) el.disabled = true;

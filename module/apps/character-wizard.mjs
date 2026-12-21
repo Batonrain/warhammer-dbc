@@ -33,7 +33,8 @@ import { disabledRaceKeys }      from "../constants/features.mjs";
 import { BODY_TYPES }            from "../constants/body-map.mjs";
 import { raceGroupList, subracesOf, subraceEntries, subraceCostAt, raceDef } from "./race-library.mjs";
 import { applyRace, applySubrace, applyLegion, applyYnnari, applyHarlequin,
-         actorRaceItem, subraceItemCurrent } from "./races.mjs";
+         actorSubraceItem, clearSubrace, raceItemCurrent, subraceItemCurrent } from "./races.mjs";
+import { stepChanges, undoStep } from "./wizard-undo.mjs";
 import { buildLegionOptions, buildChapterOptions,
          buildCultureLegionOptions }          from "../constants/legions.mjs";
 import { applyHomeworldPicks, homeworldSheetContext, needsIntBonusChoice, rollRandomHomeworldKey,
@@ -280,6 +281,11 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     this._infamyRolled = false;
     // То же для Стартовых Ран Архетипа (_finishArchetypeStep, wdbc-6rjtc.7).
     this._woundsRolled = false;
+    // Откат Этапов (wizard-undo.mjs): что каждый «Далее» изменил на листе и с
+    // каким выбором Происхождение/Архетип применены этой сессией Мастера.
+    this._stepChanges = [];
+    this._appliedOrigin = null;
+    this._appliedArchetype = null;
     // Состояние Этапа 2 (метод «Генерация») — переживает render() внутри
     // шага, но не должно переживать возврат на Этап 1 и повторный заход.
     this.charSets = null;
@@ -442,10 +448,8 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       // резолвятся предметы снаряжения.
       nextDisabled: (this.step.id === "characteristics" && !(this._aptReady() && this._charMethodReady()))
         // До старта применения — обычная проверка «раса выбрана». После
-        // старта system.race читать для этого нельзя (см. _advanceOriginStep):
-        // applyRace временно обнуляет его на всё время своей работы, включая
-        // паузу на строках выбора — блокировка держится тем же, чем и у
-        // Архетипа: строки без ответа/конфликт, либо тихое применение без вопросов.
+        // старта — тем же, чем и у Архетипа: строки без ответа/конфликт, либо
+        // тихое применение без вопросов.
         || (this.step.id === "origin" && (this._originApplyPromise
               ? (this.pendingMechChoices.length ? !this._allMechChoicesPicked() : this._confirmingOrigin)
               : !this.actor.system.race))
@@ -586,7 +590,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       archKey: sys.archetype || "",
       archDesc: arch?.desc || "",
       archNote: !entries.length
-        ? "Для этой расы архетип не выбирается (Экзодиты используют Пути; для Иннари без Прошлого список пуст)."
+        ? "Для этой расы Архетипов нет. Иннари: сперва выберите Прошлое на странице «Происхождение»."
         : "",
       // Раса/Культура/Субраса/Архетип нередко называют один и тот же Талант
       // (геносемя Астартес — характерный пример: race+cultFx оба перечисляют
@@ -720,7 +724,8 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     const result = [];
     choices.forEach((c, i) => {
       if (c.type === "or") {
-        const v = this.talentPicks[`${i}:0`];
+        // Список не тронут — на экране стоит первый вариант, он и выдаётся.
+        const v = this.talentPicks[`${i}:0`] || c.options[0];
         if (v) result.push(v);
       } else {
         for (let j = 0; j < c.count; j++) {
@@ -742,8 +747,8 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
    * не раньше. applyGroupEntries внутри applyArchetype/applyRace идёт строго
    * последовательно (for…of await), поэтому вложенный выбор (если ответ на
    * текущий его раскрывает) появится в форме только после пакетного резолва
-   * текущей партии — «Далее» в таком случае просто не переходит на
-   * следующий шаг, а показывает новую партию, и его нужно нажать ещё раз.
+   * текущей партии — «Далее» в таком случае показывает новую партию. Когда
+   * вопросов не осталось, на следующий шаг Мастер переходит сам (_autoNext).
    */
   _mechCollector() {
     // Окно могли закрыть, пока applyArchetype/applyRace ещё внутри цепочки
@@ -757,6 +762,8 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       : new Promise(resolve => {
           row.resolve = resolve;
           row.pending = undefined; // ничего не решено — блокирует пакетный резолв
+          // Две одинаковые записи (у Экзодита «Ремесло, любые 2» дважды) — разные строки.
+          row.key += `#${this._mechRowSeq = (this._mechRowSeq ?? 0) + 1}`;
           this.pendingMechChoices.push(row);
           this.render(false);
         });
@@ -893,14 +900,76 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
+   * Фоновое применение Этапа 1/3: строки выбора идут в форму шага, а когда
+   * всё выдано — Мастер сам переходит дальше, без пустого клика «Далее».
+   * Ошибка — шаг остаётся на месте, кнопка снова живая.
+   */
+  _runStepApply(stepId, flag, fn) {
+    this[flag] = true;
+    this.render(false); // сразу показать «Применяется…», не дожидаясь первой строки выбора
+    const run = withMechCollector(this._mechCollector(), fn).finally(() => { this[flag] = false; });
+    run.then(() => this._autoNext(stepId), e => {
+      if (!this._isClosing) this.render(false);
+      throw e;
+    });
+    return run;
+  }
+
+  /**
+   * Лист, на котором всё улеглось: вложенные выдачи (Черта даёт Черту) идут
+   * хуками createItem/deleteItem, которых никто не ждёт. Тишина в четверть
+   * секунды и ни одной строки выбора без ответа — считаем, что закончено.
+   */
+  async _settledSource() {
+    let prev, cur = this.actor.toObject();
+    do {
+      prev = cur;
+      await new Promise(r => setTimeout(r, 250));
+      cur = this.actor.toObject();
+    } while (!this._isClosing && (this.pendingMechChoices.length || JSON.stringify(cur) !== JSON.stringify(prev)));
+    return cur;
+  }
+
+  /** Выполнить часть Этапа и запомнить, что она изменила на листе, — для _undoFrom. */
+  async _tracked(stepId, fn) {
+    const before = this.actor.toObject();
+    try { return await fn(); }
+    finally { this._stepChanges.push({ stepId, ...stepChanges(before, await this._settledSource()) }); }
+  }
+
+  /** Снять с листа всё, что эта сессия Мастера выдала на этапе stepId и после него. */
+  async _undoFrom(stepId) {
+    const index = id => WIZARD_STEPS.findIndex(s => s.id === id);
+    const gone = this._stepChanges.filter(c => index(c.stepId) >= index(stepId));
+    this._stepChanges = this._stepChanges.filter(c => !gone.includes(c));
+    for (const change of gone.reverse()) await undoStep(this.actor, change, () => this._settledSource());
+    this._woundsRolled = false;
+    this._appliedArchetype = null;
+    if (stepId !== "origin") return;
+    this._infamyRolled = false;
+    this._appliedOrigin = null;
+  }
+
+  /** Выбор Этапа 3 одной строкой: сменился — Архетип применяется заново. */
+  _archetypeKey() { return JSON.stringify([this.actor.system.archetype, this._resolvedTalentChoices()]); }
+
+  /** «Далее» от имени Мастера. Пауза в кадр — дать закончиться _onNext самого клика (_advancingStep). */
+  async _autoNext(stepId) {
+    await new Promise(r => setTimeout(r, 0));
+    if (this._isClosing || this.step.id !== stepId) return;
+    try { await this._onNext(); }
+    finally { if (!this._isClosing && this.step.id === stepId) this.render(false); }
+  }
+
+  /**
    * «Далее» на Этапе 3 — конечный автомат вместо одного цельного await:
    * первый клик запускает applyArchetype В ФОНЕ (withMechCollector наполняет
    * pendingMechChoices вместо диалогов, «Далее» тут же снова доступен, если
-   * появились строки выбора — см. nextDisabled), каждый следующий клик либо
-   * применяет ПАКЕТОМ то, что сейчас стоит в строках (не переходя дальше —
-   * это может раскрыть ВЛОЖЕННЫЙ выбор следующим кликом), либо, когда
-   * applyArchetype реально завершился и строк больше нет, довершает шаг и
-   * возвращает true — сигнал _onNext перейти на следующий Этап.
+   * появились строки выбора — см. nextDisabled), каждый следующий клик
+   * применяет ПАКЕТОМ то, что сейчас стоит в строках (это может раскрыть
+   * ВЛОЖЕННЫЙ выбор — новую партию). Когда applyArchetype завершился,
+   * _autoNext зовёт этот метод ещё раз: он довершает шаг и возвращает true —
+   * сигнал _onNext перейти на следующий Этап.
    */
   async _advanceArchetypeStep() {
     const actor = this.actor;
@@ -910,7 +979,11 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       return false;
     }
 
-    if (!this._archetypeApplyPromise && actorArchetypeItem(actor)) {
+    if (!this._archetypeApplyPromise && this._appliedArchetype === this._archetypeKey()) return true; // вернулись и ничего не меняли
+
+    const archItem = actorArchetypeItem(actor);
+    if (!this._archetypeApplyPromise && !this._appliedArchetype && archItem
+        && (!archItem.system?.key || archItem.system.key === archKey)) {
       // Архетип уже применён в ПРОШЛЫЙ РАЗ (напр. другой экземпляр Мастера,
       // переоткрытый на уже готовом акторе) — новых строк выбора не будет.
       // Проверка _archetypeApplyPromise обязательна: applyArchetype создаёт
@@ -919,31 +992,32 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       // ЭТОЙ сессии — без этого условия второй клик проскакивал сюда мимо
       // pendingMechChoices и бросал 5 незакрытых строк / завершал шаг раньше
       // времени, оставляя applyArchetype висеть в фоне (найдено живой проверкой).
-      await this._finishArchetypeStep(archKey);
-      return true;
+      return this._completeArchetype(archKey);
     }
 
     if (this.pendingMechChoices.length) {
       if (!this._allMechChoicesPicked()) return false; // подстраховка — nextDisabled должен был отловить раньше
       this._resolveAllPendingMechChoices();
       this.render(false);
-      return false; // applyArchetype продолжает работу в фоне; следующий клик увидит новую партию либо конец
+      return false; // applyArchetype продолжает работу в фоне: новая партия строк либо _autoNext
     }
 
     if (!this._archetypeApplyPromise) {
-      this._confirmingArchetype = true;
-      this.render(false); // сразу показать «Применяется…», не дожидаясь первой строки выбора
-      this._archetypeApplyPromise = withMechCollector(this._mechCollector(), () => applyArchetype(actor, archKey))
-        .finally(() => {
-          this._confirmingArchetype = false;
-          if (!this._isClosing) this.render(false); // без этого кнопка не «оживёт» сама, когда фон молча закончил
-        });
+      this._archetypeApplyPromise = this._runStepApply("archetype", "_confirmingArchetype", async () => {
+        if (this._appliedArchetype) await this._undoFrom("archetype");
+        await this._tracked("archetype", () => applyArchetype(actor, archKey));
+      });
       return false; // дать коллектору шанс наполнить первую партию строк
     }
 
     if (this._confirmingArchetype) return false; // всё ещё идёт молча (напр. бюджетная покупка в Обозревателе)
 
-    await this._finishArchetypeStep(archKey);
+    return this._completeArchetype(archKey);
+  }
+
+  async _completeArchetype(archKey) {
+    await this._tracked("archetype", () => this._finishArchetypeStep(archKey));
+    this._appliedArchetype = this._archetypeKey();
     return true;
   }
 
@@ -2539,6 +2613,9 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _goStep(i) {
     this.stepIndex = Math.max(0, Math.min(WIZARD_STEPS.length - 1, i));
+    // Прокрутку PARTS.scrollable сохраняет между рендерами — новая страница открылась бы с середины.
+    const body = this.element?.querySelector?.(".wiz-step-body");
+    if (body) body.scrollTop = 0;
     this.render(false);
   }
 
@@ -2572,7 +2649,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
         if (!done) return;
       }
       if (this.step.id === "characteristics") {
-        const ok = await this._confirmCharacteristics();
+        const ok = await this._tracked("characteristics", () => this._confirmCharacteristics());
         if (!ok) { ui.notifications?.warn(this._charMethodReady() ? "Выберите Склонности — ровно 4 Характеристики и 4 прочих." : "Сборка: очки распределены с перерасходом или ниже +2."); return; }
         // Родной мир с Int-зависимым выбором специализаций (см. Этап 1) —
         // применяем именно сейчас, Интеллект уже посчитан; строки читаем из
@@ -2594,7 +2671,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
         const done = await this._advanceArchetypeStep();
         if (!done) return;
       }
-      if (this.step.id === "aspirations" && !(await this._confirmAspirations())) return;
+      if (this.step.id === "aspirations" && !(await this._tracked("aspirations", () => this._confirmAspirations()))) return;
       this._goStep(this.stepIndex + 1);
     } finally {
       this._advancingStep = false;
@@ -2605,21 +2682,13 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
    * «Далее» на Этапе 1 — тот же конечный автомат, что _advanceArchetypeStep:
    * первый клик запускает применение Расы/Субразы/Легиона/Прошлого В ФОНЕ
    * (withMechCollector наполняет pendingMechChoices вместо диалогов вместо
-   * прямых вопросов Механики), каждый следующий клик либо применяет ПАКЕТОМ
-   * то, что сейчас стоит в строках (не переходя дальше — вложенный выбор
-   * может раскрыться следующим кликом), либо, когда применение реально
-   * завершилось и строк больше нет, довершает шаг и возвращает true.
+   * прямых вопросов Механики), каждый следующий клик применяет ПАКЕТОМ то,
+   * что сейчас стоит в строках (может раскрыться вложенный выбор), а когда
+   * применение завершилось, _autoNext довершает шаг: возврат true.
    */
   async _advanceOriginStep() {
     const actor = this.actor;
     const sys = actor.system;
-    // Проверка «раса выбрана» — только ПЕРЕД стартом применения. После него
-    // sys.race читать для этого нельзя: applyRace (clearRace внутри) на всё
-    // время своей работы, включая паузу на строках выбора Конструктора,
-    // временно обнуляет system.race и восстанавливает его только в самом
-    // конце — то есть посреди каскада выбора это поле ЗАКОНОМЕРНО пустое
-    // (найдено живой проверкой: клик «Далее» на второй-третьей строке молча
-    // выходил отсюда, будто раса не выбрана, и каскад «зависал»).
     if (!this._originApplyPromise && !sys.race) return false; // подстраховка — nextDisabled должен был отловить раньше
 
     // Снимок ДО applyRace: та пишет расовую часть суммы в те же поля, и без
@@ -2651,17 +2720,14 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       if (!this._allMechChoicesPicked()) return false; // подстраховка — nextDisabled должен был отловить раньше
       this._resolveAllPendingMechChoices();
       this.render(false);
-      return false; // применение продолжает работу в фоне; следующий клик увидит новую партию либо конец
+      return false; // применение продолжает работу в фоне: новая партия строк либо _autoNext
     }
 
     if (!this._originApplyPromise) {
-      this._confirmingOrigin = true;
-      this.render(false); // сразу показать «Применяется…», не дожидаясь первой строки выбора
-      this._originApplyPromise = withMechCollector(this._mechCollector(), () => this._applyOriginItems())
-        .finally(() => {
-          this._confirmingOrigin = false;
-          if (!this._isClosing) this.render(false); // без этого кнопка не «оживёт» сама, когда фон молча закончил
-        });
+      this._originApplyPromise = this._runStepApply("origin", "_confirmingOrigin", async () => {
+        if (this._appliedOrigin) await this._undoOrigin();
+        await this._tracked("origin", () => this._applyOriginItems());
+      });
       return false; // дать коллектору шанс наполнить первую партию строк
     }
 
@@ -2671,13 +2737,36 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     return true;
   }
 
-  /** Раса и (если выбрана) Субраса уже стоят на акторе своими носителями. */
+  /** Выбор Этапа 1 одной строкой: сменился — Происхождение применяется заново. */
+  _originKey() {
+    const s = this.actor.system, g = s.geneSeed ?? {};
+    return JSON.stringify([s.race, s.subrace, s.subraceTier, g.legion, g.chapter, g.cultureLegion, g.cultureChapter,
+      s.ynnariPast, s.harlequinPast].map(v => v ?? ""));
+  }
+
+  /** Смена Происхождения после «Назад»: снять прежнее и всё, что выдали следующие Этапы. */
+  async _undoOrigin() {
+    const sys = this.actor.system;
+    const raceChanged = JSON.parse(this._appliedOrigin)[0] !== sys.race;
+    await this._undoFrom("origin");
+    if (raceChanged && this.charSets) {
+      // Число Бонусных Бросков и Смещений — от расы: комплекты пересчитываются из тех же кубиков.
+      this._syncCharSets({ reset: true });
+      this._resetShifts();
+    }
+    const open = archetypesForRace(sys.race, { subrace: sys.subrace || "", pastRace: sys.ynnariPast || "" });
+    if (sys.archetype && !open.some(([k]) => k === sys.archetype)) {
+      this.talentPicks = {};
+      await this.actor.update({ "system.archetype": "" });
+    }
+  }
+
+  /** Выбранное Происхождение уже стоит на акторе: применено этой сессией или лежит предметами-носителями. */
   _originAlreadyApplied() {
+    if (this._appliedOrigin) return this._appliedOrigin === this._originKey();
     const actor = this.actor;
-    const sys = actor.system;
-    if (sys.race && !actorRaceItem(actor)) return false;
-    if (sys.subrace && !subraceItemCurrent(actor)) return false;
-    return true;
+    if (actor.system.race && !raceItemCurrent(actor)) return false;
+    return actor.system.subrace || actorSubraceItem(actor) ? subraceItemCurrent(actor) : true;
   }
 
   /**
@@ -2692,7 +2781,9 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     const sys = actor.system;
     const createTraits = (list, source) => actor.sheet?._createTraitsFromList?.(list, source);
 
-    if (sys.race && !actorRaceItem(actor)) await applyRace(actor, sys.race);
+    // Носитель прежней субрасы: ключ уже новый (или пустой), его не трогаем.
+    if (actorSubraceItem(actor) && !subraceItemCurrent(actor)) await clearSubrace(actor, { sameSubrace: true });
+    if (sys.race && !raceItemCurrent(actor)) await applyRace(actor, sys.race);
     if (sys.subrace && !subraceItemCurrent(actor)) await applySubrace(actor, sys.subrace);
     if (sys.race === "astartes" && sys.geneSeed?.legion) await applyLegion(actor, { createTraits });
     if (sys.race === "ynnari" && sys.ynnariPast) await applyYnnari(actor, { createTraits });
@@ -2703,9 +2794,12 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   async _finishOriginStep() {
     const actor = this.actor;
     const sys = actor.system;
-    if (raceMatches(sys, "azuriane")) await actor.update({ "system.isPsyker": true });
+    if (raceMatches(sys, "azuriane") && !sys.isPsyker)
+      await this._tracked("origin", () => actor.update({ "system.isPsyker": true }));
     await this._applyPendingHomeworldChoice();
     await this._applyPendingDivinationChoice();
+    this._originApplyPromise = null;
+    this._appliedOrigin = this._originKey();
   }
 
   /**

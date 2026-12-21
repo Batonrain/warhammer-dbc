@@ -16,7 +16,7 @@ import { reducedScatterDistance } from "../rules/throwing-talents.mjs";
 import { esc } from "../helpers/utils.mjs";
 
 const NS = "warhammer-dbc";
-/** Флаг сообщения: исправленное смещение { dist, dirLabel, dirIcon } — переживает перерисовку карточки. */
+/** Флаг сообщения: исправленное смещение { dist, dirLabel, dirIcon, dirN } — переживает перерисовку карточки. */
 export const SCATTER_FLAG = "grenadierScatter";
 
 /**
@@ -29,6 +29,7 @@ export function applyScatterOverride(root, saved) {
   if (saved.dist != null) { const el = root.querySelector(".wh-scatter-dist"); if (el) el.textContent = String(saved.dist); }
   if (saved.dirLabel != null) { const el = root.querySelector(".wh-scatter-dir"); if (el) el.textContent = saved.dirLabel; }
   if (saved.dirIcon != null) { const el = root.querySelector(".wh-scatter-dir-icon"); if (el) el.textContent = saved.dirIcon; }
+  if (saved.dirN != null) { const el = root.querySelector(".wh-scatter-dir-n"); if (el) el.textContent = String(saved.dirN); }
 }
 
 /** Записать исправленное смещение в сообщение (автору/ГМу; чужому клиенту — только DOM, как раньше). */
@@ -68,6 +69,7 @@ export async function grenadierRerollDirection(note) {
   const dir = SCATTER_ROSE[roll.total - 1];
   if (note.dirEl) note.dirEl.textContent = dir.label;
   if (note.iconEl) note.iconEl.textContent = dir.icon;
+  if (note.dirNEl) note.dirNEl.textContent = String(dir.n);
   await say(`🎲 Гренадер: направление смещения перебросили (d8 = ${roll.total}) — ${dir.icon} <b>${esc(dir.label)}</b> (${dir.n}/8).`);
   return { dir, roll };
 }

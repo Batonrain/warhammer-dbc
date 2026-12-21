@@ -252,6 +252,16 @@ describe("applyRace не трогает субрасу, если раса не �
     expect(actor.updates.some(u => u["system.subrace"] === "")).toBe(false);
   });
 
+  // 19.12: пока игрок отвечал на строки выбора, раса в Мастере создания
+  // показывалась пустой, а субраса и легион пропадали.
+  it("та же раса — ключ не пустеет ни на одном шаге применения", async () => {
+    const actor = actorStub("aeldari", []);
+
+    await applyRace(actor, "aeldari");
+
+    expect(actor.updates.some(u => u["system.race"] === "")).toBe(false);
+  });
+
   it("другая раса — субраса снимается, как раньше", async () => {
     const actor = actorStub("aeldari", [subraceItem("sub-1")]);
 

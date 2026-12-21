@@ -2325,12 +2325,15 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // Сергея 18.12): d10 метров и d8 по розе (module/combat/scatter.mjs), смещённый взрыв может задеть цель или
   // тех, кто рядом. Очередь целиком мимо — одно смещение. Не смещается то, что ушло в участника рукопашной,
   // Подавление (нет точки прицела) и удар в рукопашной (стр. 36 — про стрелковое).
+  // Граната и бомба без Взрыва (Дымовая, ЭМИ, Завесная) смещаются так же: Гренадер (стр. 82) говорит о смещении
+  // любой промахнувшейся гранаты. ЭМИ-луч и дымовой снаряд — нет: их облако только «при попадании» (стр. 168, 170).
+  const scatterRadius = wp.blastRating || (["grenade", "explosive"].includes(sys.weaponType) ? wp.smokeRating || wp.haywireRating : 0);
   let blastScatter = null;
-  if (!hit && wp.blastRating > 0 && !singleMisfire
+  if (!hit && scatterRadius > 0 && !singleMisfire
       && (aimTarget?.value === "underfoot" || (!isMelee && rofMode !== "suppression"))) {
     const sc = await rollScatter();
     allRolls.push(sc.distRoll, sc.dirRoll);
-    blastScatter = { distance: sc.distance, dir: sc.dir, radius: wp.blastRating };
+    blastScatter = { distance: sc.distance, dir: sc.dir, radius: scatterRadius };
     // Гренадер (rules/throwing-talents.mjs): промах гранаты — уменьшить смещение на BS.b / перебросить направление.
     const grenadierReduce = grenadierScatterReduce(actor, { sys: ricochetTalentSys(sys, modFx), isMelee, bsBonus: chars.bs?.bonus });
     if (grenadierReduce) blastScatter.grenadier = { reduce: grenadierReduce };

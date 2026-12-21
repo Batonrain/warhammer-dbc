@@ -34,4 +34,9 @@ describe("clearMindTeachBonus", () => {
   it("разные Пути — +30 (÷2)", () => {
     expect(clearMindTeachBonus(teacher, withPaths("seer"))).toBe(30);
   });
+  it("Черта Экзодита — +60 без деления: Путей у него нет", () => {
+    const exodite = { items: [{ type: "trait", name: "Clear Mind (Exodite) / Чистый Разум (Экзодит)" }], system: {} };
+    expect(clearMindTeachBonus(exodite, withPaths("seer"))).toBe(60);
+    expect(clearMindTeachBonus(exodite, withPaths())).toBe(60);
+  });
 });

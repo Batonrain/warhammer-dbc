@@ -1666,7 +1666,37 @@
       "ownership": {
         "default": 0
       },
-      "flags": {},
+      "flags": {
+        "warhammer-dbc": {
+          "mechanics": [
+            {
+              "id": "rpy1koirA50wPMqG",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "FbHygM4tLdTedisW",
+                  "kind": "equipment",
+                  "equipMode": "direct",
+                  "equipQty": 1,
+                  "equipSourceUuid": "Compendium.warhammer-dbc.shields.Item.WnxFnXZ0poEzYYKR",
+                  "equipSourceName": "Sorcerous Barrier / Чародейский Барьер",
+                  "equipSourceImg": "systems/warhammer-dbc/assets/item-icons/forcefield.svg",
+                  "when": {
+                    "negate": false,
+                    "conditions": [],
+                    "submutations": [],
+                    "negateSub": false
+                  },
+                  "label": "Колдовской щит-купол 1-35 (не перегружается)"
+                }
+              ]
+            }
+          ],
+          "mechanicsApplied": [
+            "FbHygM4tLdTedisW"
+          ]
+        }
+      },
       "_stats": {
         "compendiumSource": null,
         "duplicateSource": null,
@@ -3684,6 +3714,53 @@
         "modifiedTime": null
       },
       "_key": "!actors.items!bd3z31GJEBmoCyqj.l0nv641cLW2Y1Zln"
+    },
+    {
+      "name": "Sorcerous Barrier / Чародейский Барьер",
+      "type": "forcefield",
+      "folder": null,
+      "system": {
+        "description": "Мерцающий барьер разноцветного колдовского пламени порой вспыхивает вокруг демона Тзинча, отражая атаки. Не перегружается; включается и выключается свободным действием.",
+        "notes": "Часть демона, не снаряжение: выдаётся Чертой «Чародейский Барьер» (dbc-114, 14.11.2026). Включение и выключение — переключатель статуса щита на листе. Книга: «не перегружающийся колдовской щит-купол 1-35».",
+        "shieldNature": "warp",
+        "shieldType": "dome",
+        "ratingMin": 1,
+        "ratingMax": 35,
+        "overloadThreshold": 0,
+        "currentRating": 35,
+        "isSpecialRating": false,
+        "equipped": true,
+        "status": "active",
+        "quality": "common",
+        "availability": 0,
+        "weight": 0,
+        "bookSource": "DoomBC — Книга Хаоса, Трейт «Чародейский Барьер» (Тзинч)"
+      },
+      "_id": "cm132yKess5RUU62",
+      "img": "systems/warhammer-dbc/assets/item-icons/forcefield.svg",
+      "effects": [],
+      "sort": 0,
+      "ownership": {
+        "default": 0
+      },
+      "flags": {
+        "warhammer-dbc": {
+          "grantedByItem": "vyGl8fN1pVg1baVr",
+          "equipEntryId": "FbHygM4tLdTedisW"
+        }
+      },
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "createdTime": null,
+        "modifiedTime": null,
+        "lastModifiedBy": null
+      },
+      "_key": "!actors.items!bd3z31GJEBmoCyqj.cm132yKess5RUU62"
     }
   ],
   "prototypeToken": {

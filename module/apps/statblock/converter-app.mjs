@@ -208,7 +208,7 @@ export class StatblockConverterApp extends HandlebarsApplicationMixin(Applicatio
           const folder = await groupFolder(this.folder || null, profile.group);
           actor = await Actor.create({ ...plan.actor, folder }, { wdbcNoSetup: true });
           if (!actor) { failed.push(profile.name); continue; }
-          if (plan.items.length) await actor.createEmbeddedDocuments("Item", plan.items);
+          if (plan.items.length) await actor.createEmbeddedDocuments("Item", plan.items, { keepId: true });
           made.push(actor);
         } catch (err) {
           console.error(`warhammer-dbc | конвертер профиля: ${profile.name}`, err);
