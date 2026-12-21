@@ -42,6 +42,19 @@ function toNumber(v) {
   return Number(v);
 }
 
+/** Счётчики боя, которые меняет не форма, а сам бой: списание ОД, Реакции, сброс в начале Хода. */
+const COMBAT_COUNTERS = ["system.actionPoints.value", "system.reactions.value"];
+
+/**
+ * Лист шлёт всю форму на правку любого поля и перерисовывается до секунды: в это окно в ней лежит старое
+ * число ОД, и правка, скажем, Стойки возвращала уже потраченные ОД (или стирала выданные в начале Хода).
+ * Счётчик уходит в базу, только если правили его самого.
+ */
+export function dropStaleCombatCounters(formObject, changedName) {
+  for (const path of COMBAT_COUNTERS) if (path !== changedName) delete formObject[path];
+  return formObject;
+}
+
 /**
  * Снимает прибавки ActiveEffect с полей плоского объекта отправки формы.
  * Мутирует formObject и возвращает его же.

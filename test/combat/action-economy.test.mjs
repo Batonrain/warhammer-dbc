@@ -8,14 +8,14 @@
 import "../support/foundry-stub.mjs";
 import { captured } from "../support/foundry-stub.mjs";
 
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, beforeEach } from "vitest";
 import {
   hasActionEconomy, isEncounterActive, resetActionEconomy,
   applyTurnEndStanceEffects, applyAimFocusTurnEnd, apCostForActionType,
   canSpendActionPoints, spendActionPoints,
   canSpendReaction, spendReaction, effectiveDefenseReactionMax,
   effectiveActionPointsMax,
-  postTurnStartCard, apSpendGate, reactionSpendGate
+  postTurnStartCard, apSpendGate, reactionSpendGate, ACTION_POINTS_SETTING
 } from "../../module/combat/action-economy.mjs";
 
 /** Актор-стрелок из module/data/actor/_creature.mjs — только нужные поля. */
@@ -375,6 +375,36 @@ describe("canSpendActionPoints / spendActionPoints", () => {
     expect(canSpendActionPoints(actor, 2)).toBe(false);
     expect(await spendActionPoints(actor, 2)).toBe(false);
     expect(actor.system.actionPoints.value).toBe(1);
+  });
+});
+
+describe("настройка «Очки Действия (ОД) в бою» выключена", () => {
+  const get = globalThis.game.settings.get;
+  beforeEach(() => {
+    globalThis.game.combat = { started: true };
+    globalThis.game.settings.get = (ns, key) => (key === ACTION_POINTS_SETTING ? false : get?.(ns, key));
+  });
+  afterEach(() => { globalThis.game.settings.get = get; });
+
+  it("действие дороже остатка проходит, ОД не списываются, кнопки не гаснут", async () => {
+    const actor = actorFor({ actionPoints: { value: 1, max: 2 } });
+    expect(await spendActionPoints(actor, 2)).toBe(true);
+    expect(actor.system.actionPoints.value).toBe(1);
+    expect(apSpendGate(actor, 2).disabled).toBe(false);
+  });
+
+  it("Оглушённый по-прежнему не действует, Реакции считаются", async () => {
+    expect(canSpendActionPoints(actorFor({ conditions: { stunned: true } }), 1)).toBe(false);
+    const actor = actorFor();
+    expect(await spendReaction(actor)).toBe(true);
+    expect(canSpendReaction(actor)).toBe(false);
+  });
+
+  it("карточка начала Хода про ОД молчит", async () => {
+    captured.chat = [];
+    await postTurnStartCard(Object.assign(actorFor(), { name: "Тестовый" }));
+    expect(captured.chat[0].content).not.toContain("ОД");
+    expect(captured.chat[0].content).toContain("Реакции");
   });
 });
 

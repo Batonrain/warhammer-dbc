@@ -2,6 +2,7 @@ console.log("Warhammer DBC | Загрузка системы...");
 
 import { getCriticalEffect }          from "./critical-tables.mjs";
 import { VITAL_HAZARDS_SETTING } from "./module/combat/vital-hazards.mjs";
+import { ACTION_POINTS_SETTING } from "./module/combat/action-economy.mjs";
 import { bluntedCorruption } from "./module/rules/blunted.mjs";
 import { releaseFatigueLockFields } from "./module/rules/fatigue-locks.mjs";
 // Источник правил «Адъютант» регистрирует себя сам при загрузке — он
@@ -620,6 +621,18 @@ Hooks.once("init", () => {
       + "Усталость, которую не снять, пока персонаж не поест, не попьёт или не выспится. "
       + "Выключите, если ведёте потребности сами.",
     scope: "world", config: true, type: Boolean, default: true
+  });
+
+  // Настройка: считать ли ОД в бою (просьба Сергея 19.12.2026). Умолчание — включено, как в книге (core, «Действия»).
+  game.settings.register("warhammer-dbc", ACTION_POINTS_SETTING, {
+    name: "Очки Действия (ОД) в бою",
+    hint: "Включено: в начале своего Хода боец получает 2 ОД, действия тратят их сами, без ОД действие не проходит. "
+      + "Выключено: ОД не проверяются и не списываются, за действиями следит стол — в том числе за пропуском Хода "
+      + "Врасплох, «только одним полудействием» и приёмами, которым важен остаток ОД (Щит Праздности, Лишь Свет). "
+      + "Оглушение, Реакции и лимит Атак за Ход работают в обоих случаях.",
+    scope: "world", config: true, type: Boolean, default: true,
+    // Кнопки «−1/−2» и Движения гаснут по ОД при отрисовке листа.
+    onChange: () => { for (const app of foundry.applications.instances.values()) if (app.document?.documentName === "Actor") app.render(false); }
   });
 
   // Настройка: убрать серую рамку у заметок-пинов на сцене.

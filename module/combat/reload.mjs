@@ -1,6 +1,6 @@
 import { _buildAmmoModString, _buildAmmoModDetails, _getAmmoSpent, esc } from "../helpers/utils.mjs";
 import { postTestCard, outcomeHtml } from "../helpers/test-card.mjs";
-import { spendActionPoints, effectiveActionPointsMax, isEncounterActive, hasActionEconomy } from "./action-economy.mjs";
+import { actionPointsOn, spendActionPoints, effectiveActionPointsMax, isEncounterActive, hasActionEconomy } from "./action-economy.mjs";
 import { hasSpeedTalent, rapidReloadApCost } from "../rules/speed-talents.mjs";
 import { fullyArmedReloadApCost } from "./fully-armed.mjs";
 import { profileHasOwnFire, sysWithProfileFire, profileFireUpdate } from "./weapon-profiles.mjs";
@@ -314,7 +314,7 @@ export async function _reloadWeapon(actor, weapon, { profileIdx = null } = {}) {
   const perTurn = effectiveActionPointsMax(actor);
   const progKey = `${RELOAD_PROGRESS_FLAG}${ownIdx >= 0 ? ownIdx : ""}`;
   const prev = weapon.getFlag?.("warhammer-dbc", progKey);
-  const multiTurn = apCost > 0 && isEncounterActive() && hasActionEconomy(actor) && perTurn > 0 && apCost > perTurn;
+  const multiTurn = apCost > 0 && actionPointsOn() && isEncounterActive() && hasActionEconomy(actor) && perTurn > 0 && apCost > perTurn;
   if (multiTurn) {
     const progress = (prev && prev.ammoId === ammoKey && Number(prev.need) === apCost) ? prev : { need: apCost, paid: 0, ammoId: ammoKey };
     // Вносится то, что есть в этом Ходу (не больше ОД за Ход): полудействие уже потрачено — шаг меньше.
