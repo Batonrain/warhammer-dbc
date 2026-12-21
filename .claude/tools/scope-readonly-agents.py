@@ -15,8 +15,9 @@ COMMON_ALLOW = [
     r"^git\s+log(\s|$)",
     r"^git\s+status(\s|$)",
     r"^git\s+show(\s|$)",
-    r"^bd\s+list(\s|$)",
-    r"^bd\s+show(\s|$)",
+    r"^t\s+ls(\s|$)",
+    r"^t\s+show(\s|$)",
+    r"^t\s+find(\s|$)",
 ]
 
 SCOPED_AGENTS = {
@@ -37,7 +38,8 @@ SCOPED_AGENTS = {
     # читают/собирают/тестируют либо только пишут в трекер по своей же
     # находке, ни одна не пишет в код мимо Edit/Write. pdf-text.py
     # вызывается как `python`, не `node` — старый паттерн никогда не
-    # совпадал, тоже исправлено.
+    # совпадал, тоже исправлено. 21.12.2026 bd снят, а book-proofreader.md
+    # в трекер больше не пишет — команды bd create/comment/close/update убраны.
     "book-proofreader": COMMON_ALLOW + [
         r"^python3?\s+(?!-)\S*pdfshot\.py(\s|$)",
         r"^python3?\s+(?!-)\S*pdf-text\.py(\s|$)",
@@ -47,10 +49,6 @@ SCOPED_AGENTS = {
         r"^npx\s+vitest\s+run(\s|$)",
         r"^npm\s+test(\s|$)",
         r"^npm\s+run\s+lint(\s|$)",
-        r"^bd\s+create\s+-t\s+bug(\s|$)",
-        r"^bd\s+comment(\s|$)",
-        r"^bd\s+close(\s|$)",
-        r"^bd\s+update(\s|$)",
     ],
 }
 
@@ -131,7 +129,7 @@ def main():
         if not any(re.match(p, segment, re.IGNORECASE) for p in patterns):
             deny(
                 f"read-only агент '{agent_type}': команда вне аллоулиста wdbc-bus — "
-                f"'{segment}'. Разрешены только git diff/log/status/show, bd list/show "
+                f"'{segment}'. Разрешены только git diff/log/status/show, t ls/show/find "
                 f"и специфичные для агента команды из его .md. Если это легитимный "
                 f"случай — расширить SCOPED_AGENTS в .claude/tools/scope-readonly-agents.py."
             )

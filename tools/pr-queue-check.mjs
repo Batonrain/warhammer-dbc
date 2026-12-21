@@ -2,13 +2,14 @@
 // ════════════════════════════════════════════════════════════════════════
 //  СТОРОЖ «ПРОВЕРКИ И РАЗБОР ИЗ ОПИСАНИЙ PR» (шаг «Конца сессии», 19.11.2026).
 //
-//  Облачные сессии не видят bd и Sahara, поэтому всё, что надо проверить
+//  Облачные сессии не видят t и Sahara, поэтому всё, что надо проверить
 //  живьём или разобрать позже, пишут блоками в описание PR:
 //    ## Проверить в Foundry (очередь testing)
 //    ## Разобрать (не автоматизировано…)
-//  Эти блоки должна перенести в bd (метки testing / razobrat,
-//  --external-ref gh-<N>) и в Sahara («[Проверить #N] …» / «[Разобрать #N] …»)
-//  первая же сессия на машине владельца. 19.11.2026 так остались висеть
+//  Эти блоки должна перенести в t (проверка — `t add -t check --due …`,
+//  разбор — `t add "Разобрать: …"`, в тексте — ссылка #N) и в Sahara
+//  («[Проверить #N] …» / «[Разобрать #N] …») первая же сессия на машине
+//  владельца. До 21.12.2026 вместо t был bd. 19.11.2026 так остались висеть
 //  блоки пяти PR (#571–575), пока владелец не заметил сам.
 //
 //  Скрипт только находит долг, сам ничего не заводит: Sahara пишется лишь
@@ -17,7 +18,7 @@
 //    node tools/pr-queue-check.mjs          # открытые PR + влитые за 14 дней
 //    node tools/pr-queue-check.mjs --json   # для скриптов
 //
-//  Код выхода 1 — есть PR, где пунктов в блоках больше, чем задач в bd.
+//  Код выхода 1 — есть PR, где пункты в блоках есть, а задач в t нет.
 // ════════════════════════════════════════════════════════════════════════
 
 import { execFileSync } from "node:child_process";
@@ -53,26 +54,25 @@ export function parseQueueBlocks(body = "") {
   return out;
 }
 
-/** Сравнение пунктов PR с задачами bd по gh-<N>. */
-export function queueDebt(prs, bdIssues) {
+/** Сравнение пунктов PR с задачами t, ссылающимися на PR. */
+export function queueDebt(prs, tasks) {
   const rows = [];
   for (const pr of prs) {
     const blocks = parseQueueBlocks(pr.body);
-    const ref = `gh-${pr.number}`;
-    // Своей задачей PR считается та, что помечена gh-<N> или ссылается на PR
-    // в тексте (#N, pull/N) — старые сессии заводили и так.
+    // Своей задачей PR считается та, что ссылается на него в заголовке или
+    // описании (#N, pull/N, gh-N).
     const mention = new RegExp(`(?:#|pull/|gh-)${pr.number}(?!\\d)`);
-    const mine = bdIssues.filter((i) => i.external_ref === ref || mention.test(`${i.title} ${i.description ?? ""}`));
-    // Пункт, где уже назван id bd (wdbc-xxxx), заведён раньше.
-    for (const k of ["testing", "razobrat"]) blocks[k] = blocks[k].filter((t) => !/\bwdbc-[a-z0-9]{3,}/.test(t));
+    const mine = tasks.filter((i) => mention.test(`${i.title ?? ""} ${i.description ?? ""}`));
+    // Пункт, где уже назван id задачи (t: warhammer-dbc-xxxx, старый bd: wdbc-xxxx), заведён раньше.
+    for (const k of ["testing", "razobrat"]) blocks[k] = blocks[k].filter((t) => !/\b(?:warhammer-dbc|wdbc)-[a-z0-9]{3,}/.test(t));
     const have = {
-      testing: mine.filter((i) => i.labels?.includes("testing")).length,
-      razobrat: mine.filter((i) => i.labels?.includes("razobrat")).length,
+      testing: mine.filter((i) => i.issue_type === "check").length,
+      razobrat: mine.filter((i) => /^Разобрать/i.test(i.title ?? "")).length,
     };
     const need = { testing: blocks.testing.length, razobrat: blocks.razobrat.length };
     if (!need.testing && !need.razobrat) continue;
     // Пункт можно законно склеить или разбить, поэтому долг — только когда
-    // по метке задач нет совсем, а в PR пункты есть.
+    // задач этого вида нет совсем, а в PR пункты есть.
     const missing = ["testing", "razobrat"].filter((k) => need[k] > 0 && have[k] === 0);
     rows.push({ number: pr.number, title: pr.title, state: pr.state, need, have, missing, items: blocks });
   }
@@ -80,7 +80,7 @@ export function queueDebt(prs, bdIssues) {
 }
 
 function sh(cmd, args) {
-  // На Windows bd и gh могут быть .cmd-обёртками npm — их находит только
+  // На Windows t и gh могут быть .cmd-обёртками — их находит только
   // оболочка. Аргументы здесь простые, без пробелов и кавычек.
   return execFileSync(cmd, args, {
     encoding: "utf8", maxBuffer: 64 << 20, shell: process.platform === "win32",
@@ -95,22 +95,23 @@ function main() {
   const since = Date.now() - 14 * 864e5;
   const merged = JSON.parse(sh("gh", ["pr", "list", "--state", "merged", "--limit", "60", "--json", fields]))
     .filter((p) => Date.parse(p.mergedAt) >= since);
-  const bd = JSON.parse(sh("bd", ["list", "--all", "--limit", "0", "--json"]));
-  const rows = queueDebt([...open, ...merged], bd);
+  // Проект — явно: в рабочей копии (worktree) t взял бы имя её папки.
+  const tasks = JSON.parse(sh("t", ["ls", "-P", "warhammer-dbc", "--closed-days", "60", "--json"]));
+  const rows = queueDebt([...open, ...merged], tasks);
   const debt = rows.filter((r) => r.missing.length);
   if (json) {
     console.log(JSON.stringify(rows, null, 1));
   } else if (!debt.length) {
-    console.log(`Долга нет: блоки «Проверить/Разобрать» в ${rows.length} PR уже в bd.`);
+    console.log(`Долга нет: блоки «Проверить/Разобрать» в ${rows.length} PR уже в t.`);
   } else {
     for (const r of debt) {
       console.log(`#${r.number} [${r.state}] ${r.title}`);
       for (const k of r.missing) {
-        console.log(`  нет в bd (${k}, gh-${r.number}): ${r.need[k]} пункт(ов)`);
+        console.log(`  нет в t (${k}, #${r.number}): ${r.need[k]} пункт(ов)`);
         for (const it of r.items[k]) console.log(`    • ${it.slice(0, 140)}`);
       }
     }
-    console.log("\nПеренести: bd create --type=task --label=<testing|razobrat> --external-ref=gh-<N>, плюс задача Sahara «[Проверить #N] …» / «[Разобрать #N] …».");
+    console.log("\nПеренести: t add -t check --due <дата> \"Проверить … (#N)\" / t add \"Разобрать: … (#N)\", плюс задача Sahara «[Проверить #N] …» / «[Разобрать #N] …».");
   }
   process.exitCode = debt.length ? 1 : 0;
 }
