@@ -12,18 +12,21 @@ import { withRulesCache } from "../rules/collect.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { DARK_SOUL_FEAR_KEY, fearWithBonus, itemsCarryCapability } from "../rules/fear-bonus.mjs";
 import { lostSinceFirstAidAfter } from "../rules/wounds.mjs";
+import { whilePreparingActor } from "./token.mjs";
 
 export class WarhammerActor extends Actor {
   prepareData() {
-    super.prepareData();
-    // Вопль демонического оружия в руке (стр. 429): Страх 1 или +1 к текущему, без предела (rules/character.mjs).
-    if (this.system?.heldFearBonus) this.system.fearRating = fearWithBonus(this.system.fearRating, this.system.heldFearBonus, Infinity);
-    // Тёмная Душа (core-10 п.9): +1 к Страху до 4 — после ВСЕХ источников Страха,
-    // включая финальные эффекты upgrade (rules/fear-bonus.mjs).
-    // Сбор правил — только если Возможность вообще лежит на предметах: prepareData зовётся часто.
-    if (this.system?.fearRating !== undefined && itemsCarryCapability(this.items, DARK_SOUL_FEAR_KEY)
-        && hasRuleFlag(this, DARK_SOUL_FEAR_KEY))
-      this.system.fearRating = fearWithBonus(this.system.fearRating, 1);
+    whilePreparingActor(() => {
+      super.prepareData();
+      // Вопль демонического оружия в руке (стр. 429): Страх 1 или +1 к текущему, без предела (rules/character.mjs).
+      if (this.system?.heldFearBonus) this.system.fearRating = fearWithBonus(this.system.fearRating, this.system.heldFearBonus, Infinity);
+      // Тёмная Душа (core-10 п.9): +1 к Страху до 4 — после ВСЕХ источников Страха,
+      // включая финальные эффекты upgrade (rules/fear-bonus.mjs).
+      // Сбор правил — только если Возможность вообще лежит на предметах: prepareData зовётся часто.
+      if (this.system?.fearRating !== undefined && itemsCarryCapability(this.items, DARK_SOUL_FEAR_KEY)
+          && hasRuleFlag(this, DARK_SOUL_FEAR_KEY))
+        this.system.fearRating = fearWithBonus(this.system.fearRating, 1);
+    });
   }
 
   /**

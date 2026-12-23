@@ -499,6 +499,7 @@ globalThis.JournalEntry = class {};
 globalThis.FilePicker = class {};
 globalThis.Combatant = class {};
 globalThis.Combat = class {};
+globalThis.TokenDocument = class {};
 // Combatant#getInitiativeRoll (client/documents/combatant.mjs) строит бросок
 // именно так — не new Roll(...) напрямую. Заглушка переиспользует globalThis.Roll
 // выше: rollData ей не нужен, formula разбирает parseRollFormula.
@@ -646,8 +647,13 @@ export function fakeForm(fields = {}, checks = {}) {
  * вела себя и jQuery-заглушка — find() всегда возвращала узел.
  */
 export function listenerRoot(nodes = {}, handlers = {}) {
+  // Оформление узел проглатывает так же, как корень: класс, атрибут, поиск соседей.
+  const bare = {
+    classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+    setAttribute() {}, matches: () => false, closest: () => null, querySelector: () => null
+  };
   const bind = (selector, el) => ({
-    ...el,
+    ...bare, ...el,
     addEventListener: (event, fn) => { handlers[`${selector}:${event}`] = fn; }
   });
   return {

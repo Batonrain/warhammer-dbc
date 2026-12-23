@@ -32,6 +32,7 @@ import { WarhammerActor }             from "./module/documents/actor.mjs";
 import { WarhammerItem }              from "./module/documents/item.mjs";
 import { WarhammerCombatant }         from "./module/documents/combatant.mjs";
 import { WarhammerCombat }            from "./module/documents/combat.mjs";
+import { WarhammerTokenDocument }     from "./module/documents/token.mjs";
 import { ITEM_DATA_MODELS,
          ACTOR_DATA_MODELS }          from "./module/data/index.mjs";
 
@@ -366,6 +367,8 @@ Hooks.once("init", () => {
   CONFIG.Combatant.documentClass = WarhammerCombatant;
   // Тай-брейк равной Инициативы по Ловкости (стр. 12, wdbc-x1nz.2).
   CONFIG.Combat.documentClass = WarhammerCombat;
+  // Подготовка актора не собирает акторов чужих несвязанных токенов — иначе бесконечная рекурсия.
+  CONFIG.Token.documentClass = WarhammerTokenDocument;
 
   CONFIG.WARHAMMER = {
     RACES, SUBRACES, CHARACTERISTICS, IMPROVEMENTS,
