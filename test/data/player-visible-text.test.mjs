@@ -57,6 +57,15 @@ describe("подписи возможностей (панель «Возможн
       .map(([key, cap]) => `${key}: «${devSpeak(cap.label)}» — ${cap.label.slice(0, 80)}`);
     expect(dirty).toEqual([]);
   });
+
+  // 530 подписей были нарезаны из benefit по длине и обрывались на полуслове (t yemw).
+  it("ни одна не обрывается: нет запятой, многоточия и незакрытой скобки на конце", () => {
+    const open = text => [...text].reduce((n, ch) => n + ("(«".includes(ch) ? 1 : ")»".includes(ch) ? -1 : 0), 0);
+    const cut = Object.entries(CAPABILITIES)
+      .filter(([, cap]) => /(?:[,;:(—–…]|\.\.\.)$/.test((cap.label ?? "").trim()) || open(cap.label ?? "") !== 0)
+      .map(([key, cap]) => `${key}: …${cap.label.slice(-60)}`);
+    expect(cut).toEqual([]);
+  });
 });
 
 describe("словари module/constants (подсказки Состояний, Стоек, свойств)", () => {
@@ -114,6 +123,16 @@ describe("тексты компендиумов", () => {
     }
     expect(dirty).toEqual([]);
   }, PACK_SCAN_TIMEOUT);
+
+  // Игрок читает только описание: 31 архетип держал текст в журнале (t pvvd).
+  it("у каждого элитного архетипа есть описание", () => {
+    const empty = allPacksFiles()
+      .filter(file => path.relative(PACKS_SRC, file).startsWith("elite-archetypes"))
+      .map(file => JSON.parse(packFileText(file)))
+      .filter(doc => doc.system && !doc.system.description?.trim())
+      .map(doc => doc.name);
+    expect(empty).toEqual([]);
+  }, PACK_SCAN_TIMEOUT);
 });
 
 describe("вкладка «Социум»", () => {
@@ -127,12 +146,20 @@ describe("вкладка «Социум»", () => {
     expect(shown).toBe("+10 на Очарование с группой.");
   });
 
-  // Половина социальных Талантов не называет Навык в самом правиле («ко всем
-  // социальным взаимодействиям»): по журналу строка находится, но не читается.
-  it("отбор по журналу остаётся: «Связи» не пропадают со вкладки", () => {
-    const found = row({ benefit: "+10 ко всем социальным взаимодействиям с группой.", notes: "+10 на Очарование, Торговлю." });
-    expect(found?.reasons).toContain("Очарование");
-    expect(found?.summary).toBe("+10 ко всем социальным взаимодействиям с группой.");
+  // Половина социальных Талантов не называет Навык в самом правиле: их находят
+  // слова «социальным взаимодействиям» и склонность Таланта, а не журнал.
+  it("«Связи» находятся по самому правилу", () => {
+    const found = row({ benefit: "+10 ко всем социальным взаимодействиям с группой." });
+    expect(found?.reasons).toBe("Социальные тесты");
+  });
+
+  it("Навык, упомянутый только в журнале, на вкладку не приводит", () => {
+    expect(row({ benefit: "Перезарядка становится полудействием.", notes: "Как у Командования: module/rules/x.mjs" })).toBeUndefined();
+  });
+
+  it("Талант со склонностью «Социальная» находится, даже если правило Навык не называет", () => {
+    const found = row({ benefit: "Подчинённые рядом проходят тесты Морали.", aptitudes: ["fel", "social"] });
+    expect(found?.reasons).toBe("Склонность «Социальная»");
   });
 });
 

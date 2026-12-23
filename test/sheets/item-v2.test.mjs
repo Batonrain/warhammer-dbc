@@ -73,6 +73,26 @@ describe("_prepareContext", () => {
     expect(ctx.system.balanceStr).toBe("-10");
   });
 
+  // Селект без хранимого значения отдаёт первый пункт, и сохранение листа молча
+  // меняло «Естественное» у атак бестиария на «Лазерное» (t 8e3d).
+  it("тип и класс оружия вне словаря остаются пунктом списка", async () => {
+    const beast = await ctxOf(item("weapon", { weaponType: "Естественное", weaponClass: "ranged" }));
+    expect(beast.weaponTypeOptions["Естественное"]).toBe("Естественное");
+    expect(beast.weaponTypeOptions.laser).toBe("Лазерное");
+    expect(beast.weaponClassOptions.ranged).toBe("Стрелковое");
+    expect(beast.weaponClassOptions.melee).toBe("Рукопашное");
+
+    const book = await ctxOf(item("weapon", { weaponType: "bolt", weaponClass: "basic" }));
+    expect(Object.keys(book.weaponClassOptions)).toEqual(["melee", "thrown", "pistol", "basic", "heavy", "launcher", "stationary"]);
+    expect(book.weaponTypeOptions).not.toHaveProperty("Естественное");
+
+    const hbs = fs.readFileSync(path.resolve(import.meta.dirname, "../../templates/item/parts/weapon.hbs"), "utf8");
+    for (const [field, options] of [["weaponClass", "weaponClassOptions"], ["weaponType", "weaponTypeOptions"]]) {
+      const select = hbs.slice(hbs.indexOf(`name="system.${field}"`)).split("</select>")[0];
+      expect(select, field).toContain(`{{#each ${options} as |label key|}}`);
+    }
+  });
+
   it("у оружия активные свойства отделены от доступных к добавлению", async () => {
     const ctx = await ctxOf(item("weapon", { weaponProps: [{ key: "tainted", rating: 2 }] }));
 

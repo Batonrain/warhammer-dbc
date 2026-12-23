@@ -287,23 +287,8 @@
     <div class="wiz-panel">
       <div class="wiz-panel-title">Склонности</div>
       <div class="wiz-gen wh-apts">
-        <div class="wiz-gen-lbl" title="По ним считается цена Характеристик, Навыков и Талантов, а значит и возврат опыта, когда один и тот же Навык или Талант приходит из двух источников.">Ровно <b>4</b> Характеристики и <b>4</b> прочих:</div>
-        <div class="apt-group">
-          <div class="apt-group-lbl">Характеристики <span class="apt-count{{#if aptChar.full}} apt-count-full{{/if}}">{{aptChar.on}} / {{aptChar.want}}</span></div>
-          <div class="apt-list">
-            {{#each aptChar.items as |i|}}
-            <label class="apt-chip"><input type="checkbox" class="wiz-apt" value="{{i.key}}" {{#if i.checked}}checked{{/if}} {{#if i.disabled}}disabled{{/if}}/> {{i.label}}</label>
-            {{/each}}
-          </div>
-        </div>
-        <div class="apt-group">
-          <div class="apt-group-lbl">Прочие <span class="apt-count{{#if aptOther.full}} apt-count-full{{/if}}">{{aptOther.on}} / {{aptOther.want}}</span></div>
-          <div class="apt-list">
-            {{#each aptOther.items as |i|}}
-            <label class="apt-chip"><input type="checkbox" class="wiz-apt" value="{{i.key}}" {{#if i.checked}}checked{{/if}} {{#if i.disabled}}disabled{{/if}}/> {{i.label}}</label>
-            {{/each}}
-          </div>
-        </div>
+        <div class="wiz-gen-lbl" title="По ним считается цена Характеристик, Навыков и Талантов, а значит и возврат опыта, когда один и тот же Навык или Талант приходит из двух источников.">Ровно <b>4</b> Характеристики и <b>4</b> специализации:</div>
+        <div class="apt-pick"><button type="button" class="wiz-mini-btn wiz-apt-open">Склонности {{aptLine.count}} из {{aptLine.total}}</button><span>{{aptLine.names}}</span></div>
         {{#unless aptReady}}<div class="apt-warn">Выберите Склонности — без них не посчитать ни цены, ни возвраты.</div>{{/unless}}
       </div>
     </div>
@@ -359,7 +344,7 @@
           {{/each}}
         </select>
       </div>
-      {{#if archDesc}}<div class="cstart-hint">{{archDesc}}</div>{{/if}}
+      {{#if archDesc}}<div class="cstart-hint">{{{archDesc}}}</div>{{/if}}
     </div>
 
     {{#if (or talentFixedNames.length talentChoiceRows.length)}}

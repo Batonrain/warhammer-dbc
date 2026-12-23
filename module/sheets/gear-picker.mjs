@@ -77,7 +77,7 @@ function rowHtml(doc) {
         <span class="pick-req">${esc(statLine(doc))}</span>
         <button type="button" class="pick-add" data-uuid="${doc.uuid}" title="Добавить на лист">＋</button>
       </div>
-      <div class="pick-desc" style="display:none;">${esc(doc.system?.special || doc.system?.description || "—")}</div>
+      <div class="pick-desc" style="display:none;">${doc.system?.special ? esc(doc.system.special) : doc.system?.description || "—"}</div>
     </div>`;
 }
 

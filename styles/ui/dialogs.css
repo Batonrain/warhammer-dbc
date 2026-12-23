@@ -1370,16 +1370,15 @@ body.wh-aiming #board, body.wh-aiming canvas {
   cursor: not-allowed; border-color: #ffc44d; color: #ffd98a; opacity: 1;
 }
 .wh-item-picker .pick-row.pick-row-locked .pick-add:hover { background: none; }
-/* Разрешить покупку при несоответствии — кнопка разблокирована, курсор/hover обычные. */
-.wh-item-picker .pick-row.pick-row-locked .pick-add:not(:disabled) { cursor: pointer; opacity: 1; }
-.wh-item-picker .pick-row.pick-row-locked .pick-add:not(:disabled):hover { background: rgba(255,196,77,.2); }
 
-/* Вторая строка шапки пикера Талантов: скрыть недоступное / разрешить вопреки условию. */
+/* Вторая строка шапки пикера Талантов: скрыть недоступное. */
 .wh-item-picker .pick-top-gate { position: sticky; top: 34px; z-index: 4; flex-wrap: wrap; row-gap: 6px; }
 .wh-item-picker:has(.pick-top-gate) .pick-group-head { top: 68px; }
 /* Строка фильтров Талантов (уровень, требования, по карману) — вторая липкая
    строка; гейт папок и заголовки групп встают под неё. */
 .wh-item-picker .pick-filters { top: 40px; z-index: 5; flex-wrap: wrap; gap: 4px 10px; padding: 5px 8px; font-size: .82em; }
+/* Уже этого фильтры встают в две строки и налезают на липкие заголовки групп. */
+.wh-item-picker-dialog:has(.pick-filters) { min-width: min(580px, calc(100vw - 40px)); }
 .wh-item-picker:has(.pick-filters) .pick-top-gate { top: 72px; }
 .wh-item-picker:has(.pick-filters) .pick-group-head { top: 112px; }
 .wh-item-picker .pick-seg { display: inline-flex; align-items: center; gap: 2px; color: #8fb8a2; }
@@ -1395,15 +1394,6 @@ body.wh-aiming #board, body.wh-aiming canvas {
   font-size: .82em; color: var(--wh-text-mid); white-space: nowrap;
 }
 .wh-item-picker .pick-hide-locked-label input { cursor: pointer; }
-.wh-item-picker .pick-force-unlock {
-  flex: 0 0 auto; width: auto; display: inline-flex; align-items: center; white-space: nowrap;
-  cursor: pointer; padding: 4px 10px; font-size: .8em; line-height: 1.3; border-radius: 4px;
-  border: 1px solid #ffc44d; background: rgba(255,196,77,.12); color: #ffd98a; margin-left: auto;
-}
-.wh-item-picker .pick-force-unlock:hover { border-color: #ffe0a0; color: #fff0cf; }
-.wh-item-picker .pick-force-unlock.on {
-  background: rgba(255,196,77,.4); border-color: #ffe0a0; color: #1a1204; font-weight: 600;
-}
 
 /* ═══════════ Выбор специализации Группы Навыков ═══════════ */
 .wh-spec-dialog .wh-spec-picker .spec-row {
@@ -1668,6 +1658,62 @@ body.wh-aiming #board, body.wh-aiming canvas {
 .wh-race-picker .pick-search:focus-visible,
 .wh-race-picker .pick-add:focus-visible,
 .wh-race-picker .pick-exp:focus-visible { outline: 2px solid #4dffa6; outline-offset: 1px; }
+
+/* ══ Окно «Склонности» ═══════════════════════════════════════════════════
+   Одно на лист и на Мастер создания (apps/aptitude-picker.mjs): два столбца
+   Склонностей и справа итог смены. */
+.wh-apt-picker .window-content { overflow: auto; padding: 0; scrollbar-width: thin; scrollbar-color: #2f9e6a #06120c; }
+.wh-apt-picker .dialog-form { gap: 0; }
+.wh-apt-picker .dialog-content { padding: 0; }
+.wh-apt-picker .form-footer { padding: 10px 14px; border-top: 1px solid var(--wh-border); }
+.wh-apt-picker .form-footer button[data-action="save"]:disabled { opacity: .45; cursor: not-allowed; }
+.apt-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 270px; }
+.apt-body .apt-col { padding: 12px 12px 14px; }
+.apt-body .apt-col h3 {
+  display: flex; justify-content: space-between; align-items: baseline; margin: 0; padding: 0 8px 5px;
+  font: inherit; font-size: .82em; letter-spacing: .06em; text-transform: uppercase; color: var(--wh-text-mid);
+  border: 0; border-bottom: 1px solid var(--wh-border);
+}
+.apt-body .apt-col h3 span { letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+.apt-body .apt-col h3 .full { color: #7fffba; }
+.apt-body .apt-col h3 .over { color: #ffb84d; }
+.apt-body .apt-row {
+  display: grid; grid-template-columns: 16px minmax(0, 1fr); align-content: center; gap: 0 10px;
+  width: 100%; height: auto; min-height: 42px; margin: 0; padding: 5px 8px; text-align: left; line-height: 1.3;
+  color: var(--wh-text); background: none; border: 0; border-bottom: 1px solid rgba(77,255,166,.1); border-radius: 0;
+  transition: background .12s ease-out;
+}
+.apt-body .apt-row:hover:not(:disabled) { background: rgba(77,255,166,.08); box-shadow: none; }
+.apt-body .apt-row:focus-visible { outline: 2px solid var(--wh-accent); outline-offset: -2px; }
+.apt-body .apt-row:disabled { opacity: .45; cursor: not-allowed; }
+.apt-body .apt-row strong { font-weight: 600; }
+.apt-body .apt-row small { font-size: .78em; color: var(--wh-text-mid); }
+.apt-body .apt-box {
+  position: relative; grid-row: span 2; align-self: center; width: 16px; height: 16px;
+  border: 1px solid var(--wh-border-light); border-radius: 3px;
+}
+.apt-body .apt-row[aria-pressed="true"] { background: rgba(77,255,166,.13); }
+.apt-body .apt-row[aria-pressed="true"] strong { color: var(--wh-accent); }
+.apt-body .apt-row[aria-pressed="true"] .apt-box { background: var(--wh-accent); border-color: var(--wh-accent); }
+.apt-body .apt-row[aria-pressed="true"] .apt-box::after {
+  content: ""; position: absolute; left: 4px; top: 0; width: 5px; height: 10px;
+  border: solid #04100a; border-width: 0 2.5px 2.5px 0; transform: rotate(42deg);
+}
+.apt-body .apt-sum { display: flex; flex-direction: column; gap: 12px; padding: 14px; background: var(--wh-parchment2); border-left: 1px solid var(--wh-border); }
+.apt-body .apt-money { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 10px; margin: 0; font-size: .9em; }
+.apt-body .apt-money dt { font-weight: 400; }
+.apt-body .apt-money dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.apt-body .apt-money .big { font-size: 1.35em; color: var(--wh-accent); }
+.apt-body .apt-money .up, .apt-body .apt-diff.up h4 { color: #7fffba; }
+.apt-body .apt-money .down, .apt-body .apt-diff.down h4 { color: #ff9a9a; }
+.apt-body .apt-diff h4 { margin: 0 0 3px; font: inherit; font-size: .84em; font-weight: 700; }
+.apt-body .apt-diff p { margin: 0; font-size: .82em; line-height: 1.45; color: var(--wh-text-mid); }
+.apt-body .apt-hint { margin: 0; font-size: .78em; color: var(--wh-text-mid); }
+.apt-body .apt-over { margin: 0; font-size: .82em; color: #ffb84d; }
+@media (max-width: 860px) {
+  .apt-body { grid-template-columns: minmax(0, 1fr); }
+  .apt-body .apt-sum { border-left: 0; border-top: 1px solid var(--wh-border); }
+}
 
 /* ── Пикер Элитных архетипов ──────────────────────────────────────────────────
    Устроен как пикер Талантов и берёт его классы; здесь только своё: счётчик

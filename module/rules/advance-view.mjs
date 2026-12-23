@@ -4,9 +4,9 @@
 
 /** Буква и название категории цены (стр. 23-24). book — цену называет сама книга. */
 export const PRICE_CATS = {
-  ally:    { letter: "Д", word: "дружественная" },
-  neutral: { letter: "Н", word: "нейтральная" },
-  enemy:   { letter: "В", word: "враждебная" },
+  ally:    { letter: "Д", word: "дружественная", many: "дружественные" },
+  neutral: { letter: "Н", word: "нейтральная",   many: "нейтральные" },
+  enemy:   { letter: "В", word: "враждебная",    many: "враждебные" },
   book:    { letter: "К", word: "из книги" }
 };
 

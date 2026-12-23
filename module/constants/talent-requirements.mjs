@@ -126,12 +126,16 @@ function splitConjunction(token) {
  * «Trade (Weaponsmith, Scrimshawer)» → по требованию на каждую специализацию:
  * запятая в скобке группового Навыка у книги значит «и» (варианты она пишет
  * словом «или»). Одной строкой список не проверить: лист хранит специализации
- * раздельно. Не список — требование как есть.
+ * раздельно. Так же с Талантом: «Two Weapon Wielder (Melee, Ranged)» берут двумя
+ * покупками. Скобка после прозы («1000 xp: … (в т.ч. …, …)») — пояснение, не
+ * список. Не список — требование как есть.
  */
 function splitSpecList(token) {
   const atom = parseAtom(token);
-  if (atom.kind !== "groupSkill" || !atom.specialty.includes(",") || /\s+(?:или|\/)\s+/i.test(token)) return [token];
-  return atom.specialty.split(",").map(x => x.trim()).filter(Boolean)
+  const list = atom.kind === "groupSkill" ? atom.specialty
+    : (atom.kind === "talent" && /^[A-Za-z' -]+$/.test(atom.base ?? "") ? atom.spec : "");
+  if (!list.includes(",") || /\s+(?:или|\/)\s+/i.test(token)) return [token];
+  return list.split(",").map(x => x.trim()).filter(Boolean)
     .map(one => token.replace(/\([^)]*\)/, `(${one})`));
 }
 

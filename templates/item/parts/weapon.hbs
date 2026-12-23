@@ -6,13 +6,8 @@
   <div class="weapon-row">
     <label class="wr-label">Класс</label>
     <select name="system.weaponClass" class="wr-select">
-      <option value="melee"      {{#if (eq system.weaponClass "melee")}}selected{{/if}}>Рукопашное</option>
-      <option value="thrown"     {{#if (eq system.weaponClass "thrown")}}selected{{/if}}>Метательное</option>
-      <option value="pistol"     {{#if (eq system.weaponClass "pistol")}}selected{{/if}}>Пистолет</option>
-      <option value="basic"      {{#if (eq system.weaponClass "basic")}}selected{{/if}}>Ручное</option>
-      <option value="heavy"      {{#if (eq system.weaponClass "heavy")}}selected{{/if}}>Тяжёлое</option>
-      <option value="launcher"   {{#if (eq system.weaponClass "launcher")}}selected{{/if}}>Пусковое</option>
-      <option value="stationary" {{#if (eq system.weaponClass "stationary")}}selected{{/if}}>Стационарное</option>
+      {{#each weaponClassOptions as |label key|}}<option value="{{key}}" {{#if (eq key @root.system.weaponClass)}}selected{{/if}}>{{label}}</option>
+      {{/each}}
     </select>
     <select name="system.weaponType" class="wr-select">
       {{#each weaponTypeOptions as |label key|}}<option value="{{key}}" {{#if (eq key @root.system.weaponType)}}selected{{/if}}>{{label}}</option>

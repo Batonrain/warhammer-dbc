@@ -51,6 +51,27 @@ describe("два Ремесла в одной скобке нужны оба", (
   });
 });
 
+describe("Талант со списком специализаций: Two Weapon Wielder (Melee, Ranged)", () => {
+  const TWO = "Two Weapon Wielder / Два Оружия";
+  const twoWeapon = (...specializations) => ({
+    ...actor({}, { chars: { ag: 40, ws: 40, bs: 40 } }),
+    items: specializations.map((specialization, i) => ({ id: `t${i}`, type: "talent", name: TWO, system: { specialization } }))
+  });
+
+  it.each(["Gun Guard", "Sidearm", "Justaerin"])("%s просит обе специализации", talent => {
+    const state = (...specs) => checkRequirement(twoWeapon(...specs), REQ[talent]).state;
+    expect(state()).toBe("fail");
+    expect(state("Melee")).toBe("fail");
+    expect(state("Ranged")).toBe("fail");
+    expect(state("Melee", "Ranged")).toBe("ok");
+    expect(state("Melee, Ranged")).toBe("ok");
+  });
+
+  it("в подсказке названа только недостающая специализация", () => {
+    expect(checkRequirement(twoWeapon("Melee"), REQ.Justaerin).unmet).toEqual(["Two Weapon Wielder (Ranged)"]);
+  });
+});
+
 describe("Призыв Духов Стада: Forbidden Lore (Daemons, Warp)+20", () => {
   const shaman = forbiddenLore => actor(
     { forbiddenLore, scholasticLore: [spec("occult", "Оккультизм", "veteran")] },

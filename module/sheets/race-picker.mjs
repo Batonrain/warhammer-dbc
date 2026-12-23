@@ -74,7 +74,7 @@ function raceRows(raceKey) {
   })).filter(g => g.races.length).map(g => section(g.label, g.races.map(r => {
     const def = all[r.key] || {};
     const subs = subracesOf(r.key).length;
-    const desc = def.desc ? `<p class="rp-desc-text">${esc(def.desc)}</p>` : "";
+    const desc = def.desc ? `<div class="rp-desc-text">${def.desc}</div>` : "";   // HTMLField
     const detail = charGrid(def.chars) + desc;
     return row({
       key: r.key, name: r.label, current: r.key === raceKey,

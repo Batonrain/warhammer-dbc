@@ -31,7 +31,7 @@ function flattenItem(item) {
     if (eff.disabled) continue;
     for (const ch of eff.changes ?? []) changes.push({ key: ch.key, value: ch.value });
   }
-  return { changes, charBonuses: item.system?.effects?.charBonuses ?? [] };
+  return { changes, charBonuses: item.system?.effects?.charBonuses ?? [], aptitudes: item.system?.aptitudes };
 }
 
 /** Предметы и эффекты актора, что правят социальное. */
@@ -82,9 +82,7 @@ function socialItems(actor, types) {
   for (const item of actor.items ?? []) {
     if (!types.includes(item.type)) continue;
     const summary = ruleText(item);
-    // Отбор смотрит и в заметки: часть социальных Талантов («Связи»,
-    // «Архи-Доминус») в самом правиле Навык не называет и иначе пропала бы.
-    const reasons = socialReasons(flattenItem(item), `${summary} ${item.system?.notes ?? ""}`);
+    const reasons = socialReasons(flattenItem(item), summary);
     if (!reasons.length) continue;
     out.push({
       id: item.id, name: item.name, img: item.img,

@@ -20,7 +20,7 @@ import { ARMOR_PROPERTIES,
          DRUG_CHAR_KEYS, WEAPON_MOD_GROUPS,
          ARMOR_MOD_GROUPS, GEAR_CATEGORIES,
          TOOL_CATEGORIES, RIG_COMFORT, RIG_SLOT_SIZES, ITEM_TYPES,
-         DAMAGE_SUBTYPES, WEAPON_TYPES } from "../constants/items.mjs";
+         DAMAGE_SUBTYPES, WEAPON_CLASSES, WEAPON_TYPES } from "../constants/items.mjs";
 import { qualityEffects, itemSpecificQuality }       from "../constants/quality.mjs";
 import { implantMech }                               from "../constants/implant-mechanics.mjs";
 import { susAnHealButtonHtml, useSusAnHeal }         from "../apps/sus-an-heal.mjs";
@@ -1213,7 +1213,14 @@ export class WarhammerItemSheet
 
     // ── Оружие: доп. профили ББ (Крюк/Посох и т.п.) — свои урон/тип/пробой/Rng/свойства ──
     if (this.item.type === "weapon") {
-      context.weaponTypeOptions = WEAPON_TYPES;
+      // Хранимое значение вне словаря (атаки бестиария: «Естественное», дальние
+      // без класса книги) — отдельным пунктом: без него селект отдал бы первый, и
+      // сохранение листа молча сменило бы тип.
+      const { weaponClass, weaponType } = context.system;
+      const bookClasses = Object.fromEntries(Object.entries(WEAPON_CLASSES).filter(([key]) => key !== "ranged"));
+      const withStored = (options, key, label) => !key || key in options ? options : { [key]: label, ...options };
+      context.weaponClassOptions = withStored(bookClasses, weaponClass, WEAPON_CLASSES[weaponClass] ?? weaponClass);
+      context.weaponTypeOptions  = withStored(WEAPON_TYPES, weaponType, weaponType);
       context.weaponProfiles = (context.system.profiles || []).map((prof, idx) => {
         const pActive     = Array.isArray(prof.weaponProps) ? prof.weaponProps : [];
         const pActiveKeys = new Set(pActive.map(p => p.key));

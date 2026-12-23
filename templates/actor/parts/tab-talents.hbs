@@ -15,46 +15,42 @@
         {{#each slateTalents.groups as |g|}}
         <div class="adv-group tal-sec">
           <div class="adv-group-head"><span>{{g.label}} <em>{{g.count}}</em></span>{{#if @root.devMode}}{{#if g.tier}}<span class="sec-sum">{{g.sum}}</span><button type="button" class="sec-add" data-action="talentAdd" data-tier="{{g.tier}}" title="Каталог: таланты {{g.tier}} уровня"><i class="fas fa-search"></i></button>{{/if}}{{/if}}</div>
-          <div class="tal-rows">
-            {{#each g.rows as |t|}}
-            <div class="adv-row adv-talent item-row {{#if @root.devMode}}owned{{else}}play{{/if}}" data-row="{{t.row}}" data-item-id="{{t.id}}" data-find-text="{{t.findText}}"{{#unless t.isGranted}} data-cat="{{t.cat}}"{{/unless}}>
-              <button type="button" class="tal-name" data-action="rowOpen" data-row="{{t.row}}"><b>{{t.main}}{{#if t.rating}} {{t.rating}}{{/if}}</b><small>{{t.sub}}</small></button>
-              {{#if t.manualToggle}}<button type="button" class="mutgift-active-toggle gear-modsub-power {{#unless t.manualOff}}is-on{{/unless}}" data-action="talentManualToggle" data-item-id="{{t.manualItemId}}" title="Ручной тумблер: «утрачен» — Талант сейчас не действует, «ВКЛ» — вернулся в силу">{{#if t.manualOff}}утрачен{{else}}ВКЛ{{/if}}</button>{{/if}}
-              {{#if t.activated}}<button type="button" class="mutgift-active-toggle gear-modsub-power is-on" data-action="talentDeactivate" data-item-id="{{t.id}}" title="Включено до конца боя или сцены. Нажмите, чтобы выключить раньше срока">ВКЛ до конца боя</button>{{/if}}
-              {{#if t.chip}}<span class="tal-src" title="{{t.chip.title}}">{{t.chip.text}}</span>{{else}}{{#if @root.devMode}}<span class="adv-catmark cat-{{t.cat}}" title="Цена {{t.catWord}}">{{t.letter}}</span>{{/if}}{{/if}}
-              {{#if @root.devMode}}<span class="adv-cost{{#if t.isGranted}} gift{{/if}}">{{#if t.isGranted}}выдан{{else}}{{t.cost}}{{/if}}</span>{{/if}}
-              {{#if t.gives.length}}<span class="tal-grant">даёт {{#if (gt t.gives.length 1)}}Черты{{else}}Черту{{/if}} {{#each t.gives as |x|}}<button type="button" class="tal-link" data-action="slateJump" data-to="traits" data-row="{{x.row}}" title="Открыть на вкладке «Черты»">{{x.label}}</button>{{#unless @last}}, {{/unless}}{{/each}}</span>{{/if}}
-              <div class="adv-extra tal-sum">
-                <p>{{#if t.benefit}}{{t.benefit}}{{else}}Описание не заполнено, см. книгу.{{/if}}</p>
-                <p class="tal-meta">Требования: <span class="cat-reqs">{{#each t.reqParts as |r|}}<i class="{{r.state}}" title="{{r.full}}">{{r.text}}</i>{{else}}<i class="none">нет</i>{{/each}}</span> · {{t.typeGroup}}, {{t.tier}} уровень{{#if t.aptitudes}} · Склонности: {{t.aptitudes}}{{/if}}{{#if t.god}} · Бог: {{t.god}}{{/if}}{{#if t.effectSummary}} · {{t.effectSummary}}{{/if}}</p>
-                <div class="tal-acts">
-                  {{#if @root.devMode}}
-                  <label>Цена<input type="number" class="advtal-cost-input" data-talent="{{t.id}}" value="{{t.cost}}" min="0" {{#if t.isGranted}}disabled title="Выдан бесплатно. Снимите ★, чтобы задать цену"{{else}}title="Своё число пересчёт больше не тронет"{{/if}}/></label>
-                  {{#if t.costManual}}<button type="button" class="advtal-cost-reset" data-talent="{{t.id}}" title="Вернуть авто-цену">↺</button>{{/if}}
-                  <button type="button" class="grant-toggle{{#if t.isGranted}} is-on{{/if}}" data-talent="{{t.id}}" title="Выдан архетипом или расой: опыт не списывается">★</button>
-                  {{/if}}
-                  <button type="button" class="adv-bind" data-action="itemSheetOpen" data-item-id="{{t.id}}">Открыть лист</button>
-                  <button type="button" class="adv-bind" data-action="itemToChat" data-item-id="{{t.id}}">Показать в чате</button>
-                  {{#if @root.devMode}}<button type="button" class="adv-bind advtal-item-remove" data-item-id="{{t.id}}">{{#if t.isGranted}}Убрать с листа{{else}}Убрать и вернуть {{t.cost}} опыта{{/if}}</button>{{/if}}
-                </div>
+          {{#each g.rows as |t|}}
+          <div class="adv-row adv-talent item-row {{#if @root.devMode}}owned{{else}}play{{/if}}" data-row="{{t.row}}" data-item-id="{{t.id}}" data-find-text="{{t.findText}}"{{#unless t.isGranted}} data-cat="{{t.cat}}"{{/unless}}>
+            <button type="button" class="tal-name" data-action="rowOpen" data-row="{{t.row}}"><b>{{t.main}}{{#if t.rating}} {{t.rating}}{{/if}}</b><small>{{t.sub}}</small></button>
+            {{#if t.manualToggle}}<button type="button" class="mutgift-active-toggle gear-modsub-power {{#unless t.manualOff}}is-on{{/unless}}" data-action="talentManualToggle" data-item-id="{{t.manualItemId}}" title="Ручной тумблер: «утрачен» — Талант сейчас не действует, «ВКЛ» — вернулся в силу">{{#if t.manualOff}}утрачен{{else}}ВКЛ{{/if}}</button>{{/if}}
+            {{#if t.activated}}<button type="button" class="mutgift-active-toggle gear-modsub-power is-on" data-action="talentDeactivate" data-item-id="{{t.id}}" title="Включено до конца боя или сцены. Нажмите, чтобы выключить раньше срока">ВКЛ до конца боя</button>{{/if}}
+            {{#if t.chip}}<span class="tal-src" title="{{t.chip.title}}">{{t.chip.text}}</span>{{else}}{{#if @root.devMode}}<span class="adv-catmark cat-{{t.cat}}" title="Цена {{t.catWord}}">{{t.letter}}</span>{{/if}}{{/if}}
+            {{#if @root.devMode}}<span class="adv-cost{{#if t.isGranted}} gift{{/if}}">{{#if t.isGranted}}выдан{{else}}{{t.cost}}{{/if}}</span>{{/if}}
+            {{#if t.gives.length}}<span class="tal-grant">даёт {{#if (gt t.gives.length 1)}}Черты{{else}}Черту{{/if}} {{#each t.gives as |x|}}<button type="button" class="tal-link" data-action="slateJump" data-to="traits" data-row="{{x.row}}" title="Открыть на вкладке «Черты»">{{x.label}}</button>{{#unless @last}}, {{/unless}}{{/each}}</span>{{/if}}
+            <div class="adv-extra tal-sum">
+              <p>{{#if t.benefit}}{{t.benefit}}{{else}}Описание не заполнено, см. книгу.{{/if}}</p>
+              <p class="tal-meta">Требования: <span class="cat-reqs">{{#each t.reqParts as |r|}}<i class="{{r.state}}" title="{{r.full}}">{{r.text}}</i>{{else}}<i class="none">нет</i>{{/each}}</span> · {{t.typeGroup}}, {{t.tier}} уровень{{#if t.aptitudes}} · Склонности: {{t.aptitudes}}{{/if}}{{#if t.god}} · Бог: {{t.god}}{{/if}}{{#if t.effectSummary}} · {{t.effectSummary}}{{/if}}</p>
+              <div class="tal-acts">
+                {{#if @root.devMode}}
+                <label>Цена<input type="number" class="advtal-cost-input" data-talent="{{t.id}}" value="{{t.cost}}" min="0" {{#if t.isGranted}}disabled title="Выдан бесплатно. Снимите ★, чтобы задать цену"{{else}}title="Своё число пересчёт больше не тронет"{{/if}}/></label>
+                {{#if t.costManual}}<button type="button" class="advtal-cost-reset" data-talent="{{t.id}}" title="Вернуть авто-цену">↺</button>{{/if}}
+                <button type="button" class="grant-toggle{{#if t.isGranted}} is-on{{/if}}" data-talent="{{t.id}}" title="Выдан архетипом или расой: опыт не списывается">★</button>
+                {{/if}}
+                <button type="button" class="adv-bind" data-action="itemSheetOpen" data-item-id="{{t.id}}">Открыть лист</button>
+                <button type="button" class="adv-bind" data-action="itemToChat" data-item-id="{{t.id}}">Показать в чате</button>
+                {{#if @root.devMode}}<button type="button" class="adv-bind advtal-item-remove" data-item-id="{{t.id}}">{{#if t.isGranted}}Убрать с листа{{else}}Убрать и вернуть {{t.cost}} опыта{{/if}}</button>{{/if}}
               </div>
-              {{#if t.toggles}}<table class="items-table tal-toggles"><tbody>{{> "systems/warhammer-dbc/templates/actor/parts/toggle-rows.hbs" toggles=t.toggles cols=2 namecols=1}}</tbody></table>{{/if}}
             </div>
-            {{else}}<p class="adv-none">Пока ни одного.</p>
-            {{/each}}
+            {{#if t.toggles}}<table class="items-table tal-toggles"><tbody>{{> "systems/warhammer-dbc/templates/actor/parts/toggle-rows.hbs" toggles=t.toggles cols=2 namecols=1}}</tbody></table>{{/if}}
           </div>
+          {{else}}<p class="adv-none">Пока ни одного.</p>
+          {{/each}}
         </div>
         {{/each}}
         {{#if slateTalents.manual.length}}
         <div class="adv-group tal-sec">
           <div class="adv-group-head"><span title="Строки без предмета: система хранит только название и цену">Вписаны вручную <em>{{slateTalents.manual.length}}</em></span></div>
-          <div class="tal-rows">
-            {{#each slateTalents.manual as |t|}}
-            <div class="adv-row adv-talent tal-manual">
-              {{#if @root.devMode}}<input type="text" class="advtal-input" data-index="{{@index}}" data-field="name" value="{{t.name}}" placeholder="Название таланта"/><input type="number" class="advtal-input" data-index="{{@index}}" data-field="cost" value="{{t.cost}}" min="0" title="Цена в опыте"/><button type="button" class="advtal-remove" data-index="{{@index}}" title="Удалить">✕</button>{{else}}<span class="adv-name">{{t.name}}</span>{{/if}}
-            </div>
-            {{/each}}
+          {{#each slateTalents.manual as |t|}}
+          <div class="adv-row adv-talent tal-manual">
+            {{#if @root.devMode}}<input type="text" class="advtal-input" data-index="{{@index}}" data-field="name" value="{{t.name}}" placeholder="Название таланта"/><input type="number" class="advtal-input" data-index="{{@index}}" data-field="cost" value="{{t.cost}}" min="0" title="Цена в опыте"/><button type="button" class="advtal-remove" data-index="{{@index}}" title="Удалить">✕</button>{{else}}<span class="adv-name">{{t.name}}</span>{{/if}}
           </div>
+          {{/each}}
         </div>
         {{/if}}
       </div>

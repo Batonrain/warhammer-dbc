@@ -89,23 +89,34 @@ const SOCIAL_TERMS = [
   { label: "Торговля",      re: term("Торговл\\p{L}*", "Коммерци\\p{L}*", "Commerce") },
   { label: "Общительность", re: term("Общительност\\p{L}*", "Fellowship", "Fel", "F\\.b") },
   { label: "Лояльность",    re: term("Лояльност\\p{L}*", "Loyalty") },
-  { label: "Сплочённость",  re: term("Сплочённост\\p{L}*", "Сплоченност\\p{L}*", "Слаженност\\p{L}*", "Cohesion") }
+  { label: "Сплочённость",  re: term("Сплочённост\\p{L}*", "Сплоченност\\p{L}*", "Слаженност\\p{L}*", "Cohesion") },
+  // «+10 ко всем социальным взаимодействиям», «−20 на общение» — Навыки не названы, но речь о них.
+  { label: "Социальные тесты", re: term("социальн\\p{L}*", "соц", "общени\\p{L}*") }
 ];
+
+/** Приказ «Команда» книга пишет с заглавной; строчная «команда» — экипаж. */
+const COMMAND_ORDER = /(^|[^\p{L}])Команд(а|ы|у|е|ой|ам|ами|ах)?([^\p{L}]|$)/u;
 
 /** Что из социального упоминает текст. Пустой список — не про социальное. */
 export function socialMentions(text = "") {
   const src = String(text ?? "");
   if (!src.trim()) return [];
-  return SOCIAL_TERMS.filter(t => t.re.test(src)).map(t => t.label);
+  const found = SOCIAL_TERMS.filter(t => t.re.test(src)).map(t => t.label);
+  if (COMMAND_ORDER.test(src) && !found.includes("Командование")) found.push("Командование");
+  return found;
 }
 
 /**
  * Социальность Таланта, Черты или Мутации: сперва машинный след (он точнее),
- * иначе — упоминания в тексте правила.
+ * иначе — упоминания в тексте правила, а у Талантов ещё и склонность:
+ * «Социальную» им ставит сама книга.
  *
  * @returns {string[]} чем зацепило; пусто — на вкладке СОЦИУМ ему не место
  */
 export function socialReasons(src = {}, text = "") {
   const byEffects = socialEffectsOf(src);
-  return byEffects.length ? byEffects : socialMentions(text);
+  if (byEffects.length) return byEffects;
+  const byText = socialMentions(text);
+  if (byText.length) return byText;
+  return src.aptitudes?.includes("social") ? ["Склонность «Социальная»"] : [];
 }

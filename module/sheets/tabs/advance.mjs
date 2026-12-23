@@ -14,6 +14,7 @@ import { charAptitudeSet, charCostXP, skillCostXP, talentCostXP, APTITUDES_TOTAL
          resolveTalentAptitudes } from "../../constants/advancement.mjs";
 import { SKILLS_DEF, GROUP_SKILLS_DEF } from "../../constants/skills.mjs";
 import { charAdvanceCat, skillAdvanceCat } from "../../rules/advance-category.mjs";
+import { withRulesCache } from "../../rules/collect.mjs";
 import { talentCategory } from "../item-picker.mjs";
 import { openContextMenu, closeContextMenus } from "../context-menu.mjs";
 import { esc } from "../../helpers/utils.mjs";
@@ -50,9 +51,11 @@ export const SKILL_RANK_STEPS = { untrained: 0, knows: 1, trained: 2, veteran: 3
  * выбранного уровня, категория — по совпадению склонностей.
  * grantedImp — бесплатный уровень от архетипа/расы (кнопка ★): опыт считается
  * только за ступени ВЫШЕ выданного. Не передан — берётся с листа.
+ * aptitudes — набор Склонностей, по которому считать: окно «Склонности»
+ * спрашивает цену ещё не сохранённого набора.
  */
-export function charImpCost(actor, charKey, improvement, grantedImp) {
-  const apts  = charAptitudeSet(actor.system.aptitudes);
+export function charImpCost(actor, charKey, improvement, grantedImp, aptitudes = actor.system.aptitudes) {
+  const apts  = charAptitudeSet(aptitudes);
   const steps = CHAR_IMP_STEPS[improvement] ?? 0;
   const floor = CHAR_IMP_STEPS[grantedImp ?? actor.system.characteristics?.[charKey]?.grantedImp] ?? 0;
   // Категория считается общей точкой (rules/advance-category.mjs) — той же,
@@ -69,8 +72,8 @@ export function charImpCost(actor, charKey, improvement, grantedImp) {
  * entryChar — своя Характеристика записи Группы Навыков (Operate (Voidship) —
  * Интеллект), она же меняет склонности, а значит и категорию цены.
  */
-export function skillCumCost(actor, def, rank, entryChar, grantedRank, group, specialty, skillKey, entryApts = null) {
-  const apts     = charAptitudeSet(actor.system.aptitudes);
+export function skillCumCost(actor, def, rank, entryChar, grantedRank, group, specialty, skillKey, entryApts = null, aptitudes = actor.system.aptitudes) {
+  const apts     = charAptitudeSet(aptitudes);
   const itemApts = [entryChar || def?.char, def?.apt2].filter(Boolean);
   const steps    = SKILL_RANK_STEPS[rank] ?? 0;
   const floor    = SKILL_RANK_STEPS[grantedRank] ?? 0;
@@ -131,7 +134,7 @@ export async function setSkillRank(actor, key, rank) {
 // ── Склонности персонажа ────────────────────────────────────────────────────
 
 /** Текущий список как массив (защита от случая, когда значение стало объектом). */
-function aptitudesOf(actor) {
+export function aptitudesOf(actor) {
   const v = actor.system.aptitudes;
   if (Array.isArray(v)) return [...v];
   if (v && typeof v === "object") return Object.values(v);
@@ -158,42 +161,36 @@ export async function removeAptitude(actor, index) {
 }
 
 /**
- * Полный пересчёт цен ВСЕХ уже купленных продвижений (Характеристики, Навыки,
- * Групповые Навыки, Таланты-предметы) при текущей категории — Склонности,
- * Покровительство или Смешанная (constants/patronage.mjs, effectivePricingMode).
- * Книга требует его при смене Склонности (стр. 24) И при смене Покровителя
- * (стр. 23) — «стоимость всех ранее купленных Продвижений пересчитывается» —
- * поэтому один общий проход, а не отдельная логика на каждый триггер. Может
- * увести «потрачено» выше «всего» — это штатно (книга блокирует НОВЫЕ покупки,
- * не откатывает старые), здесь ничего дополнительно не чинится.
+ * Цены ВСЕХ уже купленных продвижений (Характеристики, Навыки, Групповые
+ * Навыки, Таланты-предметы) при данном наборе Склонностей. Ничего не пишет:
+ * { system, items } — готовые правки актора и его предметов.
  * Стартовые/выданные продвижения с ценой 0 не трогаем — за них не платили.
  */
-export async function recalcAllAdvanceCosts(actor) {
-  const upd = {};
+function advanceCostUpdates(actor, aptitudes = actor.system.aptitudes) {
+  const system = {};
   // costManual — цена вписана ГМом руками (поле «Цена» на вкладке «Развитие»
   // прямо это предлагает). Пересчёт её не трогает, иначе правка терялась бы на
   // ближайшую смену Склонностей/Покровителя или щелчок по Д/Н/В (wdbc-rcr9).
   for (const [k, c] of Object.entries(actor.system.characteristics || {}))
     if (c?.improvement && c.improvement !== "none" && !c.costManual)
-      upd[`system.characteristics.${k}.cost`] = charImpCost(actor, k, c.improvement, c.grantedImp || "none");
+      system[`system.characteristics.${k}.cost`] = charImpCost(actor, k, c.improvement, c.grantedImp || "none", aptitudes);
   for (const [k, s] of Object.entries(actor.system.skills || {}))
     if (s?.rank && s.rank !== "untrained" && !s.costManual)
-      upd[`system.skills.${k}.cost`] = skillCumCost(actor, SKILLS_DEF[k], s.rank, null, s.grantedRank || "untrained", null, "", k);
+      system[`system.skills.${k}.cost`] = skillCumCost(actor, SKILLS_DEF[k], s.rank, null, s.grantedRank || "untrained", null, "", k, null, aptitudes);
   for (const [gk, entries] of Object.entries(actor.system.groupSkills || {})) {
     if (!Array.isArray(entries) || !entries.length) continue;
     const def = GROUP_SKILLS_DEF[gk];
-    upd[`system.groupSkills.${gk}`] = entries.map(e => ({
+    system[`system.groupSkills.${gk}`] = entries.map(e => ({
       ...e,
       cost: (e?.rank && e.rank !== "untrained" && !e.costManual)
-        ? skillCumCost(actor, def, e.rank, e.char, e.grantedRank || "untrained", gk, e.specialty, null, e.aptitudes)
+        ? skillCumCost(actor, def, e.rank, e.char, e.grantedRank || "untrained", gk, e.specialty, null, e.aptitudes, aptitudes)
         : (e.cost || 0)
     }));
   }
-  if (Object.keys(upd).length) await actor.update(upd);
 
-  const apts = charAptitudeSet(actor.system.aptitudes);
+  const apts = charAptitudeSet(aptitudes);
   const defs = { skills: SKILLS_DEF, groupSkills: GROUP_SKILLS_DEF };
-  const talUpd = actor.items
+  const items = actor.items
     // costManual — ГМ вписал цену руками (вкладка «Развитие»): пересчёт по
     // Склонностям/Покровительству её не трогает, иначе правка терялась бы на
     // следующую же смену (wdbc-cct).
@@ -208,7 +205,41 @@ export async function recalcAllAdvanceCosts(actor) {
         talentCategory(actor, it.name), { name: it.name, patron: actor.system.patronGod, actor,
           specialization: it.system.specialization }) };
     });
-  if (talUpd.length) await actor.updateEmbeddedDocuments("Item", talUpd);
+  return { system, items };
+}
+
+/**
+ * Полный пересчёт цен всех купленных продвижений при текущей категории — Склонности,
+ * Покровительство или Смешанная (constants/patronage.mjs, effectivePricingMode).
+ * Книга требует его при смене Склонности (стр. 24) И при смене Покровителя
+ * (стр. 23) — «стоимость всех ранее купленных Продвижений пересчитывается» —
+ * поэтому один общий проход, а не отдельная логика на каждый триггер. Может
+ * увести «потрачено» выше «всего» — это штатно (книга блокирует НОВЫЕ покупки,
+ * не откатывает старые), здесь ничего дополнительно не чинится.
+ */
+export async function recalcAllAdvanceCosts(actor) {
+  const { system, items } = advanceCostUpdates(actor);
+  if (Object.keys(system).length) await actor.update(system);
+  if (items.length) await actor.updateEmbeddedDocuments("Item", items);
+}
+
+/**
+ * Сколько опыта вернёт смена набора Склонностей (минус — сколько придётся
+ * доплатить). Считает тем же проходом, что и сам пересчёт, ничего не записывая.
+ */
+export function aptitudeRefund(actor, aptitudes) {
+  const { system, items } = withRulesCache(() => advanceCostUpdates(actor, aptitudes));
+  const num = v => Number(v) || 0;
+  let refund = 0;
+  for (const [path, next] of Object.entries(system)) {
+    const [, scope, key] = path.split(".");
+    const old = actor.system[scope][key];
+    refund += scope === "groupSkills"
+      ? old.reduce((sum, e, i) => sum + num(e.cost) - num(next[i].cost), 0)
+      : num(old.cost) - num(next);
+  }
+  for (const u of items) refund += num(actor.items.find(i => i.id === u._id).system.cost) - num(u["system.cost"]);
+  return refund;
 }
 
 /** Смена склонностей → полный пересчёт цен (recalcAllAdvanceCosts, стр. 24). */

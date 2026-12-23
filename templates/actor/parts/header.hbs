@@ -1,13 +1,11 @@
 {{!-- Стойка: левая колонка листа Персонажа. Портрет, имя, досье, ресурсы, счётчик опыта и
-      навигация. Поля расы и архетипов выбирают раз в кампанию, поэтому они ждут под
-      кнопкой «Изменить досье» (dossierToggle, module/sheets/tabs/slate.mjs). --}}
+      навигация. Поля расы и архетипов, бог и Склонности появляются в режиме развития
+      (кнопка «Редактировать»: devToggle, module/sheets/tabs/slate.mjs). --}}
 <aside class="b-rail">
   <div class="b-portrait-box"><img class="profile-img b-portrait" data-action="portrait" src="{{actor.img}}" data-edit="img" title="{{actor.name}}"/></div>
   <input class="actor-name b-name" style="--len:{{actor.name.length}}" name="name" type="text" value="{{actor.name}}" placeholder="Имя персонажа" aria-label="Имя"/>
   <div class="b-dossier">
-    <dl class="b-facts">{{#each dossier as |f|}}<div><dt>{{f.label}}</dt><dd>{{f.value}}</dd></div>{{/each}}</dl>
-    <button type="button" class="b-edit" data-action="dossierToggle"><i class="fas fa-pen"></i><span class="when-closed">Изменить досье</span><span class="when-open">Готово</span></button>
-    <div class="dossier-editor">
+    {{#if devMode}}<div class="dossier-editor">
       <div class="header-rows">
           <div class="header-row-fixed header-row-race"> <div class="header-cell header-cell-slot"> <label>Раса</label> <div class="wh-slot{{#unless raceSlot}} empty{{/unless}}" data-slot="race"> {{#if raceSlot}}
                   <img class="wh-slot-img" src="{{raceSlot.img}}" alt=""/> <span class="wh-slot-name{{#unless raceSlot.applied}} pending{{/unless}}">{{raceSlot.name}}</span> {{#if raceSlot.applied}}
@@ -46,8 +44,13 @@
               <div class="elite-pick-row elite-pick-extra"><input type="text" class="elite-extra-input" data-index="{{ea.idx}}" value="{{ea.value}}" placeholder="Ещё элитный архетип"/><button type="button" class="elite-extra-pick-btn" data-index="{{ea.idx}}" title="Выбрать из списка (по расе)"><i class="fas fa-list"></i></button><button type="button" class="elite-extra-remove" data-index="{{ea.idx}}" title="Удалить">✕</button></div> {{/each}}
             </div> </div> </div>
           </div>
-    </div>
+    </div>{{/if}}
+    <dl class="b-facts">{{#each dossier as |f|}}<div{{#if f.god}} class="b-god"{{/if}}><dt>{{f.label}}</dt><dd>{{f.value}}</dd></div>{{/each}}</dl>
   </div>
+  {{#if devMode}}
+  {{#if showPatronPicker}}<button type="button" class="b-set b-god" data-action="patronToggle" title="Сменить бога{{#if usesPatronStereotype}}, Стереотип{{/if}} и Благосклонность"><small>Бог</small><i class="fas fa-pen"></i><strong>{{#if patronLabel}}{{patronLabel}}{{else}}не выбран{{/if}}{{#if usesPatronStereotype}}<br/>{{#if stereotypeLabel}}{{stereotypeLabel}}{{else}}стереотип не выбран{{/if}}{{/if}}</strong></button>{{/if}}
+  {{#if usesAptitudes}}<button type="button" class="b-set" data-action="aptitudesOpen" title="Выбрать Склонности: видно, что подешевеет и сколько опыта вернётся"><small>Склонности {{aptLine.count}} из {{aptLine.total}}</small><i class="fas fa-pen"></i><strong>{{#if aptLine.names}}{{aptLine.names}}{{else}}не выбраны{{/if}}</strong></button>{{/if}}
+  {{/if}}
   {{#if infamy}}
   <button type="button" class="b-fate" data-action="infamyToggle" aria-expanded="false" title="Очки Бесчестия. Нажмите, чтобы открыть, на что их потратить">
     <span class="bar-fate-label">Бесчестие</span>
@@ -55,6 +58,7 @@
     <span class="bar-fate-val">{{infamy.ip}}<i>/{{infamy.ipMax}}</i></span>
   </button>
   {{/if}}
+  {{#if devMode}}{{#if infamyBuy}}<div class="b-infamy-buy"><button type="button" data-action="infamy-buy" {{#unless infamyBuy.can}}disabled title="{{infamyBuy.reason}}"{{else}}title="Купить 1 Бесчестие за {{infamyBuy.cost}} опыта (стр. 437), за опыт только до {{infamyBuy.limit}}"{{/unless}}>＋1 Бесчестие за {{infamyBuy.cost}}</button>{{#if infamyBuy.bought}}<button type="button" data-action="infamy-refund" title="Вернуть последнюю покупку: −1 Бесчестие, +{{infamyBuy.cost}} опыта">куплено {{infamyBuy.bought}}, вернуть</button>{{/if}}</div>{{/if}}{{/if}}
   <div class="header-resources">
   {{!-- Счётчик Очков Бесчестия теперь целиком в полосе infamy-strip.hbs
         (showCounter всегда true) — у Хаосита эта ячейка Судьбы больше не
@@ -91,7 +95,11 @@
   {{#if hasTrophyPoints}}
     <div class="header-cell fate-cell"> <label title="Максимум = P.b. +1 за убитого офицера/чемпиона/чудовище (ГМ решает); Трофеи Триумфа: Inf 30–59 — 2, 60–79 — 3, 80+ — 4; Трофеи Приговора возвращают очко (кнопка ⚖ — решает ГМ). После убийства ГМ засчитывает трофей кнопкой на карточке в чате; поле можно править вручную. Тратят Туманный Прыжок, Окончательная Казнь и Отмеченная Добыча (кнопка 🎯).">Трофеи</label> <div class="fate-values"> <input type="number" name="system.trophyPoints.value" value="{{system.trophyPoints.value}}" min="0" max="{{system.trophyPoints.max}}"/> <span>/</span> <input type="number" value="{{system.trophyPoints.max}}" readonly title="Авторасчёт: P.b"/> {{#if hasTrophiesOfJudgement}}<button type="button" class="wh-slot-btn" data-action="trophyJudgement" title="Трофеи Приговора: приговор члену банды (не рабу и не слуге) вынесен честно и исполнен — ГМ возвращает 1 Очко Трофеев (в том числе в перерыве между миссиями)">⚖</button>{{/if}}{{#if hasMarkedPrey}}<button type="button" class="wh-slot-btn" data-action="trophyMarkPrey" title="Отмеченная Добыча: выцельте достойную трофея цель и нажмите — за свободное действие и 1 Очко Трофеев она отмечена (Преимущество на атаки Казни), пока не умрёт или не отмечена другая{{#if markedPreyName}}. Сейчас отмечена: {{markedPreyName}}{{/if}}">🎯</button>{{/if}} </div> </div> {{/if}}
   </div>
-  <button type="button" class="xp-chip" data-action="devToggle" aria-pressed="{{#if devMode}}true{{else}}false{{/if}}" title="{{#if devMode}}Выйти из режима развития{{else}}Свободный опыт. Открыть режим развития: цены и покупка на «Показателях» и «Талантах»{{/if}}"><span class="bar-fate-label">Опыт</span><b>{{xpBar.free}}</b></button>
+  <button type="button" class="xp-chip" data-action="devToggle" aria-pressed="{{#if devMode}}true{{else}}false{{/if}}" title="{{#if devMode}}Выйти из режима развития{{else}}Режим развития: раса и архетипы, бог, Склонности, Характеристики, Навыки, Таланты и опыт{{/if}}">
+    <i class="fas {{#if devMode}}fa-check{{else}}fa-pen{{/if}}"></i>
+    <span class="xp-chip-what">{{#if devMode}}Готово{{else}}{{#if editable}}Редактировать{{else}}Опыт и цены{{/if}}{{/if}}<small>досье, навыки, таланты</small></span>
+    <b>{{xpBar.free}}<small>опыта</small></b>
+  </button>
 
   {{!-- Класс tabs обязателен: по нему ядро находит навигацию в changeTab. --}}
   <nav class="tabs b-nav" data-group="primary">

@@ -9,7 +9,8 @@
 //  состояние окна приходит вторым объектом (win).
 // ════════════════════════════════════════════════════════════════════════════
 
-import { CHAR_IMP_STEPS, SKILL_RANK_STEPS, charImpCost, skillCumCost } from "./tabs/advance.mjs";
+import { CHAR_IMP_STEPS, SKILL_RANK_STEPS, aptitudesOf, charImpCost, skillCumCost } from "./tabs/advance.mjs";
+import { aptitudeLine } from "../apps/aptitude-picker.mjs";
 import { talentCategory } from "./item-picker.mjs";
 import { talentRowView, traitRowView } from "./sheet-helpers.mjs";
 import { charAptitudeSet, fixedTalentCost, resolveTalentAptitudes, resolveTalentCat } from "../constants/advancement.mjs";
@@ -202,15 +203,17 @@ function talentsAndTraits(actor, { dev }) {
 
 // ── Досье ───────────────────────────────────────────────────────────────────
 
-function dossier(actor, ctx) {
+function dossier(actor, ctx, dev) {
   const race = [ctx.raceSlot?.name, ctx.subraceSlot?.name].filter(Boolean).map(mainName).join(", ");
   const arch = (ctx.archetype?.groups ?? []).flatMap(g => g.opts ?? []).find(o => o.selected && o.key)?.name;
   const elite = [actor.system.eliteArchetype, ...(ctx.eliteArchetypesExtra ?? []).map(e => e.value)].filter(Boolean).map(mainName).join(", ");
   const legion = [...new Set([ctx.headerGeneSeedName, ctx.headerCultureName].filter(Boolean))].join(" / ");
-  return [
-    ["Раса", race], ["Легион", legion], ["Архетип", mainName(arch ?? "")], ["Элитный", elite],
-    ["Бог", ctx.chaosPatrons?.find(p => p.selected)?.label ?? ""]
-  ].filter(([, value]) => value).map(([label, value]) => ({ label, value }));
+  const god = ctx.chaosPatrons?.find(p => p.selected)?.label ?? "";
+  // В режиме развития расу и архетипы показывают их поля, бога — кнопка под досье.
+  const rows = dev
+    ? [["Легион", legion], ["Бог", ctx.showPatronPicker ? "" : god, true]]
+    : [["Раса", race], ["Легион", legion], ["Архетип", mainName(arch ?? "")], ["Элитный", elite], ["Бог", god, true]];
+  return rows.filter(([, value]) => value).map(([label, value, isGod]) => ({ label, value, god: isGod }));
 }
 
 /**
@@ -227,11 +230,12 @@ function build(actor, ctx, dev) {
   const out = {
     devMode: dev,
     ...talentsAndTraits(actor, { dev }),
-    dossier: dossier(actor, ctx),
+    dossier: dossier(actor, ctx, dev),
     xpBar: xpBar(actor.system.experience)
   };
   if (!dev) return out;
 
+  out.aptLine   = aptitudeLine(aptitudesOf(actor));
   out.devChars  = ctx.chars.map(c => charRow(actor, c));
   out.devSkills = ctx.skillsAdvance.map(s => skillRow(actor, s));
   const groups  = ctx.groupSkillsAdvance.map(g => ({
@@ -241,7 +245,7 @@ function build(actor, ctx, dev) {
   out.devGroups      = groups.filter(g => g.count);
   out.devEmptyGroups = groups.filter(g => !g.count);
   out.priceChips = ["ally", "neutral", "enemy"].map(cat => ({
-    ...catView(cat), chars: out.devChars.filter(c => c.cat === cat).map(c => c.abbr).join(", ")
+    ...catView(cat), many: PRICE_CATS[cat].many, chars: out.devChars.filter(c => c.cat === cat).map(c => c.abbr).join(", ")
   }));
   out.patronLabel = ctx.chaosPatrons?.find(p => p.selected)?.label ?? "";
   out.stereotypeLabel = ctx.patronStereotypes?.find(s => s.selected)?.label ?? "";

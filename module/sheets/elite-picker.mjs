@@ -162,7 +162,8 @@ function eliteRow(doc, check, cost, note, taken, fated = {}) {
     : (fated.canChoose
       ? `<button type="button" class="pick-fated" data-name="${esc(doc.name)}" title="Предначертанный Путь: сделать этот Элитный архетип избранным (−1000 опыта, всегда базовая цена)">☆</button>`
       : "");
-  const desc = esc(doc.system?.description || doc.system?.charBonus || "—");
+  // description — HTMLField, ядро его чистит: экранирование показало бы теги текстом.
+  const desc = doc.system?.description || esc(doc.system?.charBonus || "—");
   return `<div class="pick-row${unmet.length ? " pick-unmet" : ""}" data-name="${esc(String(doc.name).toLowerCase())}" data-id="${doc.id}">
     <div class="pick-head elite-head">
       <button type="button" class="pick-exp" title="Показать описание">▸</button>

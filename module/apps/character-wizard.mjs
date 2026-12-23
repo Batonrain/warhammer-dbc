@@ -45,7 +45,8 @@ import { DIVINATION_BY_KEY, hasChoices as divinationHasChoices } from "../consta
 import { grantChoiceBlocksHtml, wireGrantChoiceBlocks, readGrantChoicePicks } from "./origin-shared.mjs";
 import { characterContext }      from "../sheets/character-context.mjs";
 import { generateName, cultureForRace } from "../rules/name-generator.mjs";
-import { CHARACTERISTICS, APTITUDES } from "../constants/characteristics.mjs";
+import { CHARACTERISTICS } from "../constants/characteristics.mjs";
+import { aptitudeLine, openAptitudePicker } from "./aptitude-picker.mjs";
 import { CREATION_ROLL_CHARS, creationBonusRolls, creationCharSum, rollCharDice, charSetFromDice,
          rollFormula, rollFormulaForChar, APT_CHAR_KEYS, APT_OTHER_KEYS, APT_PICK, resolveCreation,
          grantCreationSkills, grantMechanicusImplants, grantMechanicumImplantsTrait,
@@ -1379,18 +1380,6 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     const vals = this.charSets[this.activeSetIdx]?.vals || [];
     const used = new Set(Object.values(this.charAssign).filter(v => v != null));
 
-    const aptRow = (keys, want) => {
-      const on = keys.filter(k => this.pickedApts.has(k)).length;
-      return {
-        want, on,
-        full: on === want,
-        items: keys.map(k => ({
-          key: k, label: APTITUDES[k], checked: this.pickedApts.has(k),
-          disabled: !this.pickedApts.has(k) && on >= want
-        }))
-      };
-    };
-
     return {
       charSets: this.charSets.map((s, i) => ({ index: i, num: i + 1, active: i === this.activeSetIdx, sum: s.sum, vals: s.vals })),
       charChips: vals.map((v, vi) => ({ vi, val: v, armed: vi === this.armedVi }))
@@ -1403,8 +1392,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
         return { key: k, abbr: CHARACTERISTICS[k].abbr, label: CHARACTERISTICS[k].label, base, val, has, total: base + val, vi };
       }),
       ...this._charMethodContext(sum),
-      aptChar:  aptRow(APT_CHAR_KEYS, APT_PICK.char),
-      aptOther: aptRow(APT_OTHER_KEYS, APT_PICK.other),
+      aptLine: aptitudeLine(this.pickedApts),
       aptReady: this._aptReady(),
       // Режим цены Продвижения (constants/patronage.mjs) — какие блоки Этапа 2
       // показывать: Склонности, Покровитель+стереотип, или оба (Смешанная).
@@ -1476,12 +1464,12 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     this.armedVi = null;
   }
 
-  _toggleApt(key) {
-    const group = APT_CHAR_KEYS.includes(key) ? APT_CHAR_KEYS : APT_OTHER_KEYS;
-    const want  = group === APT_CHAR_KEYS ? APT_PICK.char : APT_PICK.other;
-    if (this.pickedApts.has(key)) { this.pickedApts.delete(key); return; }
-    const on = group.filter(k => this.pickedApts.has(k)).length;
-    if (on < want) this.pickedApts.add(key);
+  /** Окно «Склонности» — то же, что на листе, но ровно 4 + 4. */
+  async _pickAptitudes() {
+    const picked = await openAptitudePicker(this.actor, { picked: [...this.pickedApts], strict: true });
+    if (!picked) return;
+    this.pickedApts = new Set(picked);
+    this.render(false);
   }
 
   /**
@@ -2519,7 +2507,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       this.shifts[i][side] = ev.currentTarget.value;
       this.render(false);
     });
-    on(".wiz-apt", "change", ev => { this._toggleApt(ev.currentTarget.value); this.render(false); });
+    on(".wiz-apt-open", "click", ev => { ev.preventDefault(); return this._pickAptitudes(); });
     on(".wiz-patron-god", "change", ev => { this._setPatronGod(ev.currentTarget.value); this.render(false); });
     on(".wiz-patron-stereotype", "change", ev => { this._setPatronStereotype(ev.currentTarget.value); this.render(false); });
 

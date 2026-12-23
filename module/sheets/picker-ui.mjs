@@ -50,3 +50,28 @@ export function centerPicker(html) {
     if (ev.key === "Enter") { ev.preventDefault(); ev.stopPropagation(); }
   });
 }
+
+/**
+ * Длинные диалоги (атака, манифестация) открываются с начала. Ядро ставит фокус
+ * на кнопку по умолчанию внизу, браузер прокручивает окно к ней — и Порог с целью
+ * уезжали вверх. Фокус остаётся на кнопке: Enter сразу бросает.
+ */
+export function initDialogOpensAtTop() {
+  const toTop = el => {
+    const scroller = el.querySelector(".window-content");
+    if (scroller) scroller.scrollTop = 0;
+  };
+  // DialogV2: к хуку кнопку уже сфокусировал <dialog>.show(), а сразу после хука
+  // ядро сфокусирует [autofocus] ещё раз — без атрибута второй прокрутки нет.
+  Hooks.on("renderDialogV2", (_app, element, _context, options) => {
+    const button = element.querySelector("button[data-action][autofocus]");
+    if (!options.isFirstRender || !button) return;
+    button.removeAttribute("autofocus");
+    toTop(element);
+  });
+  // Старый Dialog к своему хуку фокус тоже уже поставил.
+  Hooks.on("renderDialog", app => {
+    const el = app.element?.[0];
+    if (el?.contains(document.activeElement) && document.activeElement.matches(".dialog-button")) toTop(el);
+  });
+}

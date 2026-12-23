@@ -12,17 +12,17 @@ import { CHAR_IMP_STEPS, SKILL_RANK_STEPS, addAdvTalent, setCharImprovement, set
 import { esc } from "../../helpers/utils.mjs";
 import { searchKey } from "../../rules/psy-schools.mjs";
 import { whenEditable } from "../v2-helpers.mjs";
+import { editAptitudes } from "../../apps/aptitude-picker.mjs";
 
 /** Новое состояние окна: по одному на открытый лист. */
 export const newSlateState = () => ({
-  dev: false, afford: false, capsAll: false, dossier: false, infamy: false, patron: false, focus: false,
+  dev: false, afford: false, capsAll: false, infamy: false, patron: false, focus: false, price: "",
   open: new Set(), closedSchools: new Set(), find: {}
 });
 
 /** Кнопка → что она открывает: поле состояния, где стоит класс, как он называется. */
 const TOGGLES = {
   affordToggle:  { key: "afford",  cls: "afford",       attr: "aria-pressed" },
-  dossierToggle: { key: "dossier", cls: "dossier-open", attr: "aria-expanded" },
   infamyToggle:  { key: "infamy",  cls: "infamy-open",  attr: "aria-expanded" },
   patronToggle:  { key: "patron",  cls: "patron-open",  attr: "aria-expanded" },
   focusEdit:     { key: "focus",   cls: "focus-open",   attr: "aria-expanded" },
@@ -45,9 +45,22 @@ const toggle = action => function () {
 
 function onDevToggle() {
   this._slate.dev = !this._slate.dev;
+  this._slate.price = "";
   // Строки ручной правки живут только в режиме, закрывать их вместе с ним.
   for (const row of [...this._slate.open]) if (!/^(talent|trait):/.test(row)) this._slate.open.delete(row);
   return this.render();
+}
+
+/** Подсветить строки с этой ценой, остальные погасить. Пустая категория снимает подсветку. */
+export function paintPrice(root, cat) {
+  root.classList.toggle("apt-dim", !!cat);
+  for (const row of root.querySelectorAll(".adv-cell[data-cat], .adv-row[data-cat]")) row.classList.toggle("apt-hit", !!cat && row.dataset.cat === cat);
+  for (const btn of root.querySelectorAll('[data-action="priceCat"]')) btn.setAttribute("aria-pressed", String(btn.dataset.price === cat));
+}
+
+function onPriceCat(event, target) {
+  this._slate.price = target.dataset.price;
+  paintPrice(this.element, this._slate.price);
 }
 
 /** Соседний шаг в списке ступеней; null — дальше некуда. */
@@ -181,7 +194,7 @@ export const SHARED_ACTIONS = { capsAll: toggle("capsAll"), focusEdit: toggle("f
 export const SLATE_ACTIONS = {
   devToggle: onDevToggle,
   affordToggle:  toggle("affordToggle"),
-  dossierToggle: toggle("dossierToggle"),
+  priceCat: onPriceCat,
   infamyToggle:  toggle("infamyToggle"),
   patronToggle:  toggle("patronToggle"),
   rowOpen: onRowOpen,
@@ -189,13 +202,14 @@ export const SLATE_ACTIONS = {
   itemSheetOpen: onItemSheetOpen,
   itemToChat: whenEditable(onItemToChat),
   advStep: whenEditable(onAdvStep),
+  aptitudesOpen: whenEditable(function () { return editAptitudes(this.actor); }),
   talentManualAdd: whenEditable(onTalentManualAdd)
 };
 
 // Ядро гасит у зрителя всё, что похоже на поле или кнопку (DocumentSheetV2,
 // _toggleDisabled). Раскрыть строку, найти силу и посмотреть цены он вправе.
 const VIEW_ONLY = [
-  "devToggle", "affordToggle", "dossierToggle", "infamyToggle", "rowOpen", "slateJump",
+  "devToggle", "affordToggle", "priceCat", "infamyToggle", "rowOpen", "slateJump",
   "itemSheetOpen", "xpLogOpen", "capsAll", "focusEdit", "schoolToggle", "abilityDetail", "gearModsToggle"
 ].map(a => `button[data-action="${a}"]`).concat(".pane-find", ".psy-find").join(", ");
 
@@ -204,12 +218,13 @@ export function enableViewControls(root) {
   for (const el of root.querySelectorAll(VIEW_ONLY)) el.disabled = false;
 }
 
-/** Вернуть состояние окна на свежую разметку и повесить поиск с подсветкой цен. */
+/** Вернуть состояние окна на свежую разметку и повесить поиск. */
 export function applySlateState(sheet) {
   const root = sheet.element, state = sheet._slate;
   root.classList.toggle("dev", state.dev);
   for (const [action, { key }] of Object.entries(TOGGLES)) applyToggle(root, action, state[key]);
   for (const row of state.open) applyRow(root, row, true);
+  paintPrice(root, state.price);
   for (const group of root.querySelectorAll(".psy-school"))
     if (state.closedSchools.has(group.dataset.school)) applySchool(group, true);
 
@@ -220,14 +235,5 @@ export function applySlateState(sheet) {
     input.addEventListener("input", () => { state.find[tab] = input.value; find(input); });
     // Строка поиска не поле актора: её change не должен отправлять форму листа.
     input.addEventListener("change", ev => ev.stopPropagation());
-  }
-
-  for (const chip of root.querySelectorAll("[data-cat-hover]")) {
-    const paint = on => {
-      root.classList.toggle("apt-dim", on);
-      for (const row of root.querySelectorAll("[data-cat]")) row.classList.toggle("apt-hit", on && row.dataset.cat === chip.dataset.catHover);
-    };
-    chip.addEventListener("mouseenter", () => paint(true));
-    chip.addEventListener("mouseleave", () => paint(false));
   }
 }

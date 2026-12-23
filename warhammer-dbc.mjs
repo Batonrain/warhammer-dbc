@@ -115,6 +115,7 @@ import { refreshVeilOverlay } from "./module/apps/veil-overlay.mjs";
 import { openSceneNexus, refreshSceneNexus, execSceneTeleport } from "./module/apps/scene-nexus.mjs";
 import { openSceneSettings, refreshSceneSettings } from "./module/apps/scene-settings.mjs";
 import { initSceneControlsGuard, registerHubOpener } from "./module/apps/scene-controls-guard.mjs";
+import { initDialogOpensAtTop } from "./module/sheets/picker-ui.mjs";
 import { syncRubricShield } from "./module/combat/rubric-sorcerer.mjs";
 import { hasShieldOfRubric } from "./module/rules/rubric-sorcerer.mjs";
 import { refreshEnvWidget } from "./module/apps/environment.mjs";
@@ -1412,6 +1413,7 @@ Hooks.once("init", () => initHeatsinkHooks());
 Hooks.once("init", () => initEquipmentIndex());
 Hooks.once("init", () => registerCalloutHooks());
 Hooks.once("init", () => initSceneControlsGuard());
+Hooks.once("init", () => initDialogOpensAtTop());
 
 // ── Виджет «Окружающая Среда» (левый-нижний угол, видят все) ──────────────────
 Hooks.once("ready",     () => refreshEnvWidget());

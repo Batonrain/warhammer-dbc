@@ -2,8 +2,9 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import {
   godRelationCat, skillGodOf, skillPatronCat, talentGodKeyOf, talentPatronCat,
   CHAR_STEREOTYPES, charStereotypesFor, charPatronCat, mixedCat, PRICING_MODES,
-  worldAdvancePricingMode, effectivePricingMode, DEFAULT_PRICING_MODE, registerAdvancePricingSettings
+  worldAdvancePricingMode, effectivePricingMode, DEFAULT_PRICING_MODE, registerAdvancePricingSettings, refreshTalentGodIndex
 } from "../../module/constants/patronage.mjs";
+import { packDocuments, PACK_SCAN_TIMEOUT } from "../support/pack-docs.mjs";
 
 describe("матрица отношений Богов", () => {
   it("Бог сам к себе — Союзный", () => {
@@ -57,6 +58,28 @@ describe("Бог Таланта (из TALENT_LIBRARY)", () => {
   it("незнакомое имя (Элитный Архетип, руками заведённый ГМом) — Неделимый/Нейтрально", () => {
     expect(talentGodKeyOf("Такого таланта нет")).toBe("undivided");
   });
+  // Цену считает подпись Бога из пака: английский ключ («khorne») словарь
+  // подписей не узнаёт, и Талант своего Бога стоил как нейтральный (t dfnf).
+  it("Бог каждого Таланта пака записан русской подписью", () => {
+    const allowed = new Set(["", "Неделимый", "Кхорн", "Тзинч", "Нургл", "Слаанеш"]);
+    const wrong = packDocuments("talents", "talent")
+      .filter(({ doc }) => !allowed.has(doc.system.god ?? "")).map(({ doc }) => `${doc.name}: ${doc.system.god}`);
+    expect(wrong).toEqual([]);
+  }, PACK_SCAN_TIMEOUT);
+  it("«Железный Гнев» последователю Кхорна — дружественный, Слаанеш — враждебный", async () => {
+    const saved = globalThis.game;
+    const index = packDocuments("talents", "talent").map(({ doc }) => ({ name: doc.name, system: doc.system }));
+    globalThis.game = { ...saved, packs: { get: () => ({ getIndex: async () => index }) } };
+    try {
+      await refreshTalentGodIndex();
+      expect(talentPatronCat("Iron Wrath / Железный Гнев", "khorne")).toBe("ally");
+      expect(talentPatronCat("Iron Wrath / Железный Гнев", "slaanesh")).toBe("enemy");
+    } finally {
+      globalThis.game = { ...saved, packs: { get: () => null } };
+      await refreshTalentGodIndex();
+      globalThis.game = saved;
+    }
+  }, PACK_SCAN_TIMEOUT);
   it("talentPatronCat", () => {
     expect(talentPatronCat("Lightning Reflexes / Молниеносные Рефлексы", "slaanesh")).toBe("ally");
     expect(talentPatronCat("Lightning Reflexes / Молниеносные Рефлексы", "khorne")).toBe("enemy");

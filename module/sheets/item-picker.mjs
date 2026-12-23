@@ -405,7 +405,7 @@ export async function openItemPicker(actor, kind, { tier: onlyTier = 0 } = {}) {
         const req  = d.system.requirement
           ? `<span class="pick-req pick-req-${chk.state}" title="${reqTitle}">${esc(d.system.requirement)}</span>`
           : "";
-        const ben  = esc(d.system.benefit || d.system.description || "—");
+        const ben  = d.system.benefit ? esc(d.system.benefit) : d.system.description || "—";   // description — HTMLField
         let cost = "", price = "";
         if (kind === "talent" && hasXP) {
           // Mastery / Beyond Human наследуют склонности выбранной Х-ки/Навыка
@@ -454,16 +454,12 @@ export async function openItemPicker(actor, kind, { tier: onlyTier = 0 } = {}) {
   }).join("");
 
   // Гейтинг папок действует только у Талантов — только там и показываем
-  // управление им (скрыть недоступное / разблокировать покупку).
+  // переключатель «скрыть недоступное».
   const gateControls = kind === "talent" ? `
     <div class="pick-top pick-top-gate">
       <label class="pick-hide-locked-label">
         <input type="checkbox" class="pick-hide-locked-cb"/> Скрывать недоступные
       </label>
-      <button type="button" class="pick-force-unlock"
-              title="Разблокирует покупку талантов из закрытых групп, даже если персонаж не подходит под условие">
-        🔒 Разрешить покупку при несоответствии
-      </button>
     </div>` : "";
 
   // Фильтры каталога Талантов: уровень, выполненные требования, цена.
@@ -493,10 +489,8 @@ export async function openItemPicker(actor, kind, { tier: onlyTier = 0 } = {}) {
     default: "close",
     render: html => {
       centerPicker(html);
-      // Скрыть недоступные группы / разблокировать покупку из них вопреки
-      // условию — только пока диалог открыт, ничего не сохраняется.
+      // Скрыть недоступные группы — только пока диалог открыт, ничего не сохраняется.
       let hideLocked = false;
-      let forceUnlock = false;
       // Своё с нуля — пустой предмет + открыть его лист.
       html.find(".pick-custom").on("click", async ev => {
         ev.preventDefault();
@@ -510,7 +504,7 @@ export async function openItemPicker(actor, kind, { tier: onlyTier = 0 } = {}) {
         const dFolder = d.folder;
         const lock = (dFolder ? talentGroupLock(actor, kind, dFolder.folder?.name || "", dFolder.name) : null)
           || talentRowLock(actor, kind, d.name);
-        if (lock && !forceUnlock) return ui.notifications.warn(`Недоступно: ${lock}`);
+        if (lock) return ui.notifications.warn(`Недоступно: ${lock}`);
         const obj = d.toObject();
         if (kind === "talent" && hasXP) {
           // Авто-цена по склонностям; помечаем как купленный (учитывается в Опыте).
@@ -677,24 +671,8 @@ export async function openItemPicker(actor, kind, { tier: onlyTier = 0 } = {}) {
         hideLocked = ev.currentTarget.checked;
         applyGroupVisibility();
       });
-
-      // Разрешить покупку из закрытых групп вопреки условию — снимает
-      // disabled и меняет 🔒 на ＋ у всех уже отрисованных «недоступных» кнопок.
-      html.find(".pick-force-unlock").on("click", ev => {
-        ev.preventDefault();
-        forceUnlock = !forceUnlock;
-        const btn = ev.currentTarget;
-        btn.classList.toggle("on", forceUnlock);
-        btn.textContent = forceUnlock ? "🔓 Покупка разрешена вопреки условию" : "🔒 Разрешить покупку при несоответствии";
-        html.find(".pick-row-locked .pick-add").each((_, b) => {
-          b.disabled = !forceUnlock;
-          b.textContent = forceUnlock ? "＋" : "🔒";
-          if (forceUnlock) b.title = `Доступно вопреки условию: ${b.title}`;
-          else b.title = b.title.replace(/^Доступно вопреки условию: /, "");
-        });
-      });
     }
-  }, { classes: ["dialog", "warhammer-dbc", "wh-holo", "wh-item-picker-dialog"], ...pickerPos(580, 660) }).render(true);
+  }, { classes: ["dialog", "warhammer-dbc", "wh-holo", "wh-item-picker-dialog"], resizable: true, ...pickerPos(580, 660) }).render(true);
 }
 
 /**

@@ -883,7 +883,7 @@ export class WarhammerCharacterSheet
 
   static DEFAULT_OPTIONS = {
     classes: ["warhammer-dbc", "sheet", "actor", "character", "character-sheet", "wh-holo"],
-    position: { width: 1000, height: 940 },
+    position: { width: 1100, height: 940 },
     window: {
       resizable: true
       // «Перезапустить мастера создания» и «В Орду» раньше жили здесь

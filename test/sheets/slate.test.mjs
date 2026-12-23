@@ -5,7 +5,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { resetCaptured } from "../support/foundry-stub.mjs";
-import { advStep, enableViewControls, itemCardHtml, shiftStep } from "../../module/sheets/tabs/slate.mjs";
+import { advStep, enableViewControls, itemCardHtml, paintPrice, shiftStep } from "../../module/sheets/tabs/slate.mjs";
 import { SKILL_RANK_STEPS } from "../../module/sheets/tabs/advance.mjs";
 import { slateContext } from "../../module/sheets/slate-context.mjs";
 import { pickRowMatches } from "../../module/sheets/item-picker.mjs";
@@ -93,6 +93,44 @@ describe("зритель", () => {
     let asked = "";
     enableViewControls({ querySelectorAll: sel => { asked = sel; return []; } });
     for (const action of ["advStep", "itemToChat", "talentManualAdd", "patronToggle"]) expect(asked).not.toContain(action);
+  });
+});
+
+describe("досье в стойке", () => {
+  const ctx = { chars: [], skillsAdvance: [], groupSkillsAdvance: [], raceSlot: { name: "Астартес" }, showPatronPicker: true,
+                chaosPatrons: [{ label: "Тзинч", selected: true }] };
+  const labels = (over, dev) => slateContext(actor(), { ...ctx, headerGeneSeedName: "Тысяча Сынов", ...over }, { dev }).dossier.map(f => f.label);
+
+  it("в режиме развития строками остаётся то, у чего в стойке нет своего поля", () => {
+    expect(labels({}, false)).toEqual(["Раса", "Легион", "Бог"]);
+    expect(labels({}, true)).toEqual(["Легион"]);
+    expect(labels({ showPatronPicker: false }, true)).toEqual(["Легион", "Бог"]);
+  });
+});
+
+describe("подсветка цен", () => {
+  const el = dataset => ({ dataset, attrs: {}, cls: new Set(),
+    classList: { toggle(c, on) { this.owner.cls[on ? "add" : "delete"](c); } }, setAttribute(k, v) { this.attrs[k] = v; } });
+  const own = e => { e.classList.owner = e; return e; };
+
+  it("гасит строки с другой ценой, «все» возвращает как было", () => {
+    const root = own(el({})), rows = [own(el({ cat: "ally" })), own(el({ cat: "enemy" }))], buttons = [own(el({ price: "" })), own(el({ price: "ally" }))];
+    root.querySelectorAll = sel => sel.includes("priceCat") ? buttons : rows;
+
+    paintPrice(root, "ally");
+    expect(root.cls.has("apt-dim")).toBe(true);
+    expect(rows.map(r => r.cls.has("apt-hit"))).toEqual([true, false]);
+    expect(buttons.map(b => b.attrs["aria-pressed"])).toEqual(["false", "true"]);
+
+    paintPrice(root, "");
+    expect(root.cls.has("apt-dim")).toBe(false);
+    expect(buttons.map(b => b.attrs["aria-pressed"])).toEqual(["true", "false"]);
+  });
+
+  it("зрителю подсветка доступна", () => {
+    let asked = "";
+    enableViewControls({ querySelectorAll: sel => { asked = sel; return []; } });
+    expect(asked).toContain('[data-action="priceCat"]');
   });
 });
 
