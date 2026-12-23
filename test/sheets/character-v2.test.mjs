@@ -34,7 +34,7 @@ describeV2Sheet(WarhammerCharacterSheet, {
     // живёт только там, и без этой строки договор «каждый обработчик кем-то
     // вызывается» считал бы её мёртвой. По той же причине названы части режима
     // развития: dev-strip, adv-*.
-    ...["header", "infamy-strip", "dev-strip", "tab-stats", "adv-chars", "adv-skills", "adv-skill-row", "adv-step",
+    ...["header", "infamy-strip", "dev-strip", "tab-dossier", "tab-stats", "adv-chars", "adv-skills", "adv-skill-row", "adv-step",
         "tab-talents", "tab-traits", "aeldari-panels", "toggle-rows", "tab-combat", "tab-active-effects",
         "tab-psy", "tab-tech", "tab-nav", "tab-gear", "tab-craft", "tab-notes", "tab-effects",
         "tab-possession", "tab-haemonculus", "tab-social"].map(PART)]
@@ -88,21 +88,20 @@ describe("слоты Расы и Субрасы", () => {
   // выбор идёт только через пикер и дроп — оба сверяют родительскую расу. Пока
   // ввод существовал, вписать в него можно было что угодно, минуя сверку.
   it("слот субрасы рисуется всегда, свободного ввода больше нет", () => {
-    const header = readTemplate("templates/actor/parts/header.hbs");
+    const dossier = readTemplate("templates/actor/parts/tab-dossier.hbs");
 
-    expect(header).toContain('data-slot="subrace"');
-    expect(header).not.toContain('name="system.subrace"');
-    expect(header.indexOf("{{#if hasSubraces}}")).toBe(-1);
+    expect(dossier).toContain('data-slot="subrace"');
+    expect(dossier).not.toContain('name="system.subrace"');
+    expect(dossier.indexOf("{{#if hasSubraces}}")).toBe(-1);
   });
 
   // Раса без субрас (Астартес) и раса, ещё не выбранная, — состояния, в которых
   // пикер откажет. Слот показывает причину заранее вместо кнопки-приглашения.
   it("пустой слот показывает причину, когда выбирать нечего", () => {
-    const header = readTemplate("templates/actor/parts/header.hbs");
-    const slot = header.slice(header.indexOf('data-slot="subrace"'));
+    const dossier = readTemplate("templates/actor/parts/tab-dossier.hbs");
+    const slot = dossier.slice(dossier.indexOf('data-slot="subrace"'));
 
-    expect(slot).toContain("{{#if subraceHint}}");
-    expect(slot.slice(0, slot.indexOf('data-action="subracePick"'))).toContain("wh-slot-none");
+    expect(slot).toMatch(/\{\{#if \.\.\/hint\}\}<p>\{\{\.\.\/hint\}\}<\/p>\{\{else\}\}.*data-action="subracePick"/);
   });
 
   // Ревью предыдущей задачи (wdbc-n1k): applySubrace отклоняет субрасу с чужим

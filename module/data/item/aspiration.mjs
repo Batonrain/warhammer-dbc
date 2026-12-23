@@ -1,7 +1,7 @@
 // module/data/item/aspiration.mjs
 // ════════════════════════════════════════════════════════════════════════════
 //  СТРЕМЛЕНИЕ (Black Crusade, стр. 22) — строка одной из трёх таблиц d10,
-//  из которых собирается дропдаун «Стремления» на вкладке ЗАПИСИ. Модификаторы
+//  из которых собирается дропдаун «Стремления» на вкладке ДОСЬЕ. Модификаторы
 //  (`mods`) — книжный текст для показа; сами бонусы применяет Механика
 //  Конструктора на этом предмете (apps/aspirations.mjs::grantAspiration).
 //
@@ -21,7 +21,7 @@ export class AspirationData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     const { HTMLField, StringField, NumberField } = foundry.data.fields;
     return {
-      // Ключ «таблица:номер» — по нему запись находит вкладка ЗАПИСИ.
+      // Ключ «таблица:номер» — по нему запись находит вкладка ДОСЬЕ.
       key:         new StringField({ initial: "", label: "Ключ" }),
       table:       new StringField({
         initial: "pride", choices: ASPIRATION_TABLES, label: "Таблица"

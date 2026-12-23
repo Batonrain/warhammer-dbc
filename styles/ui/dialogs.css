@@ -1262,57 +1262,6 @@ body.wh-aiming #board, body.wh-aiming canvas {
 }
 .wh-token-variants-mgr .tvm-acts button:hover { background: var(--wh-accent); color: #04100a; border-color: var(--wh-accent); }
 
-/* ═════════════ Выбор Элитного архетипа ═════════════ */
-.warhammer-dbc .elite-pick-row { display: flex; gap: 3px; align-items: center; }
-.warhammer-dbc .elite-pick-row input { flex: 1 1 auto; min-width: 0; }
-.warhammer-dbc .elite-pick-btn {
-  flex: 0 0 auto; width: 22px; height: 22px; padding: 0; line-height: 1; cursor: pointer;
-  background: var(--wh-input-dark); color: var(--wh-text-mid);
-  border: 1px solid var(--wh-border); border-radius: 3px; font-size: 0.8em;
-}
-.warhammer-dbc .elite-pick-btn:hover { background: var(--wh-accent); color: #04100a; border-color: var(--wh-accent); }
-
-.wh-elite-picker { padding: 8px; }
-.wh-elite-picker .ep-search { width: 100%; margin-bottom: 8px; }
-.wh-elite-picker .ep-sec {
-  font-size: .78em; letter-spacing: .07em; text-transform: uppercase;
-  color: var(--wh-panel-mid); margin-bottom: 3px;
-}
-.wh-elite-picker .ep-list { display: flex; flex-direction: column; }
-.wh-elite-picker .ep-item {
-  display: grid; grid-template-columns: 1fr auto; gap: 1px 8px;
-  width: 100%; height: auto; margin: 0; padding: 4px 8px; cursor: pointer; text-align: left;
-  background: transparent; border: none; border-radius: 0; color: var(--wh-text);
-  border-bottom: 1px solid rgba(47,158,106,.18);
-}
-.wh-elite-picker .ep-item:hover { background: rgba(77,255,166,.1); }
-/* Текущий выбор обведён, недоступные расе — приглушены. */
-.wh-elite-picker .ep-item.on { background: rgba(77,255,166,.14); border-left: 2px solid var(--wh-accent); }
-.wh-elite-picker .ep-item.dim { opacity: .5; }
-.wh-elite-picker .ep-item.ep-hidden { display: none; }
-.wh-elite-picker .ep-name { font-weight: bold; color: var(--wh-text-dark); font-size: .94em; }
-.wh-elite-picker .ep-meta { font-size: .76em; color: var(--wh-panel-mid); white-space: nowrap; }
-.wh-elite-picker .ep-req {
-  grid-column: 1 / -1; font-size: .76em; color: var(--wh-text-mid); line-height: 1.35;
-}
-.wh-elite-picker .ep-none {
-  padding: 10px; font-style: italic; color: var(--wh-panel-mid);
-  border: 1px dashed var(--wh-border); border-radius: 4px;
-}
-.wh-elite-picker .ep-rest { margin-top: 7px; }
-.wh-elite-picker .ep-rest > summary { cursor: pointer; font-size: .8em; color: var(--wh-panel-mid); }
-.wh-elite-picker .ep-custom {
-  display: flex; align-items: center; gap: 5px; margin-top: 9px; padding-top: 7px;
-  border-top: 1px solid var(--wh-border); font-size: .84em;
-}
-.wh-elite-picker .ep-own { flex: 1 1 auto; min-width: 0; }
-.wh-elite-picker .ep-own-set {
-  flex: 0 0 auto; width: auto; height: auto; padding: 2px 12px; line-height: 1.5; cursor: pointer;
-  background: var(--wh-input-dark); color: var(--wh-text-mid);
-  border: 1px solid var(--wh-border-light); border-radius: 3px;
-}
-.wh-elite-picker .ep-own-set:hover { background: var(--wh-accent); color: #04100a; border-color: var(--wh-accent); }
-
 /* ═══════════ Пикер: сворачиваемые категории и требования ═══════════ */
 
 /* Заголовок категории — кликабельный переключатель. */
@@ -1733,41 +1682,65 @@ body.wh-aiming #board, body.wh-aiming canvas {
   .apt-body .apt-sum { border-left: 0; border-top: 1px solid var(--wh-border); }
 }
 
-/* ── Пикер Элитных архетипов ──────────────────────────────────────────────────
-   Устроен как пикер Талантов и берёт его классы; здесь только своё: счётчик
-   уже взятых (от него удваивается цена) и предупреждение при несоответствии. */
-.wh-elite-picker .elite-taken {
-  flex: 0 0 auto; font-size: .78em; padding: 2px 9px; border-radius: 9px;
-  background: rgba(200, 200, 120, .14); color: #dcd88a; white-space: nowrap; cursor: help;
+/* ══ Окно «список и подробности» ═════════════════════════════════════════
+   Архетип, элитные архетипы (sheets/duo-picker.mjs), легион (sheets/legion-picker.mjs). */
+.wh-duo-picker .window-content { overflow: hidden; }
+.wh-duo-picker .dialog-form { height: 100%; min-height: 0; }
+.wh-duo-picker .dialog-content { flex: 1; min-height: 0; }
+.duo-body { display: grid; grid-template-columns: 300px minmax(0, 1fr); height: 100%; min-height: 0; }
+.duo-body .duo-side { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--wh-border); }
+.duo-body .duo-find { flex: none; width: auto; height: 32px; margin: 12px 12px 8px; padding: 0 10px; }
+.duo-body :is(.duo-list, .duo-info) { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #2f9e6a #06120c; }
+.duo-body .duo-list { flex: 1; }
+.duo-body .duo-list h3 { margin: 0; padding: 8px 12px 4px; font: inherit; font-size: .8em; letter-spacing: .06em; text-transform: uppercase; color: var(--wh-text-mid); border: 0; }
+.duo-body .duo-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 1px 10px; width: 100%; height: auto; min-height: 42px; margin: 0; padding: 6px 12px;
+  text-align: left; line-height: 1.3; white-space: normal; color: var(--wh-text); background: none; border: 0; border-bottom: 1px solid rgba(77,255,166,.1); border-radius: 0;
+  transition: background .12s ease-out;
 }
+.duo-body .duo-row[hidden] { display: none; }
+.duo-body .duo-row.thumb { grid-template-columns: 38px minmax(0, 1fr); }
+.duo-body .duo-row.thumb img { grid-row: 1 / 3; align-self: center; width: 38px; height: 38px; object-fit: cover; object-position: 50% 12%; border: 0; border-radius: 3px; }
+.duo-body .duo-row.thumb strong:last-child { grid-row: 1 / 3; }
+/* Архетип без арта стоит в том же столбце, что соседи с портретом. */
+.duo-body .duo-list:has(.thumb) .duo-row:not(.thumb) { padding-left: 60px; }
+.duo-body .duo-row:hover { background: rgba(77,255,166,.08); box-shadow: none; }
+.duo-body .duo-row:focus-visible { outline: 2px solid var(--wh-accent); outline-offset: -2px; }
+.duo-body .duo-row[aria-pressed="true"] { background: rgba(77,255,166,.16); box-shadow: inset 3px 0 0 var(--wh-accent); }
+.duo-body .duo-row strong { align-self: center; font-weight: 600; }
+.duo-body .duo-row b { font-weight: 400; font-variant-numeric: tabular-nums; }
+.duo-body .duo-row small { grid-column: 1 / -1; font-size: .8em; color: var(--wh-text-mid); }
+.duo-body .duo-row.thumb small { grid-column: 2; }
+.duo-body .duo-info { padding: 14px 18px 18px; }
+.duo-body .duo-info h2 { margin: 0; padding: 0; font: inherit; font-size: 1.25em; font-weight: 700; color: var(--wh-accent); border: 0; }
+.duo-body .duo-info > small { color: var(--wh-text-mid); }
+.duo-body .duo-info > div { margin-top: 8px; }
+.duo-body .duo-info p { margin: 8px 0; line-height: 1.5; }
+.duo-body .duo-info > label, .legion-body .legion-form label { display: grid; gap: 4px; margin: 10px 0; font-size: .86em; color: var(--wh-text-mid); }
+.duo-body .duo-info > label input, .legion-body .legion-form select { width: 100%; max-width: 360px; height: 30px; font-size: 1.1em; }
+.duo-body .duo-art { float: right; width: 150px; height: 190px; margin: 0 0 10px 16px; object-fit: cover; object-position: 50% 12%; border: 1px solid var(--wh-border); border-radius: 3px; }
+.duo-body dl { clear: both; margin: 12px 0 0; }
+.duo-body dl > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; padding: 6px 0; border-top: 1px solid rgba(77,255,166,.12); }
+.duo-body dt { font-size: .86em; font-weight: 400; color: var(--wh-text-mid); }
+.duo-body dd { margin: 0; line-height: 1.45; }
+.duo-body dd small { display: block; color: var(--wh-text-mid); }
+.duo-body .duo-req { display: inline-block; margin-right: 14px; }
+.duo-body .duo-req::before { content: "✓ "; }
+.duo-body .duo-req.no::before { content: "✗ "; }
+.duo-body .duo-req.ask::before { content: "? "; }
+.duo-body .duo-req.ask { color: #ffd97a; }
+.duo-body :is(.no, small.no) { color: #ff9a9a; }
+.duo-body small.ok, .duo-body .duo-req.ok::before { color: #7fffba; }
+.duo-body .duo-act { width: auto; height: 30px; margin: 12px 0 0; padding: 0 12px; }
+.legion-body .legion-form { padding: 6px 14px; overflow-y: auto; border-right: 1px solid var(--wh-border); }
+.legion-body .legion-form p { margin: 14px 0 0; font-size: .84em; line-height: 1.45; color: var(--wh-text-mid); }
+@media (max-width: 760px) { .duo-body { grid-template-columns: 220px minmax(0, 1fr); } .duo-body .duo-art { display: none; } }
+
+/* Предупреждение при покупке элитного архетипа с невыполненными требованиями. */
 .wh-elite-warn .elite-warn-list {
   margin: 6px 0; padding-left: 20px; color: #ff9a9a; font-size: .9em;
 }
 .wh-elite-warn .elite-warn-manual { font-size: .85em; opacity: .7; font-style: italic; }
-
-/* Строка архетипа в две линии: имя с ценой сверху, требования под именем.
-   Одной строкой они не живут — у иного архетипа требований с десяток, и имя
-   ужималось до «Берсерк К…», а сами требования обрывались на середине. */
-.wh-elite-picker .pick-head.elite-head { padding-bottom: 1px; }
-.wh-elite-picker .pick-head.elite-head .pick-name { white-space: normal; }
-.wh-elite-picker .elite-req-line {
-  display: flex; flex-wrap: wrap; gap: 4px;
-  /* Отступ слева равен ширине стрелки раскрытия — требования встают ровно под
-     именем, а не под ней. */
-  padding: 0 6px 5px 27px;
-}
-.wh-elite-picker .elite-req-line .pick-req {
-  flex: 0 0 auto; white-space: normal; overflow: visible; text-overflow: clip;
-  padding: 1px 6px; border-radius: 7px; background: rgba(120, 200, 160, .1);
-}
-.wh-elite-picker .elite-req-line .pick-req-fail {
-  background: rgba(255, 107, 107, .14);
-}
-/* Требования из книги, ещё не заведённые Конструктором: читать можно, сверить
-   с листом нельзя — поэтому без цвета выполнения, простым текстом. */
-.wh-elite-picker .elite-req-line .pick-req-book {
-  background: none; padding: 0; opacity: .65; font-style: italic; cursor: help;
-}
 
 /* ── Окно «Итоги Сессии» (wdbc-ce8e) ────────────────────────────────────────
    Раздача опыта по книжной таблице: партийные категории сверху, таблица по

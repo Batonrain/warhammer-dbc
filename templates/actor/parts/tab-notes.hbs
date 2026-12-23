@@ -3,58 +3,10 @@
   {{!-- Телосложение переехало в меню «Настройки листа» у шапки (actor-sheet.mjs,
         _changeBodyType) — блок радиокнопок здесь больше не нужен. --}}
 
-  {{!-- Родной мир, Предсказание и Стремления — переехали из шапки Персонажа
-        (Демон/Принц/Миньон их там никогда не показывали, поэтому и здесь
-        только для actor.type "character"). Классы .hw-select/.dv-select/
-        .aspir-* те же, что были в шапке — их слушают actor-sheet.mjs и
-        activateAspirationListeners (tabs/aspirations.mjs) независимо от
-        места в DOM. --}}
-  {{#if (eq actor.type "character")}}
-  {{#if (or homeworld divination)}}
-  <div class="notes-section-panel homeworld-panel" data-collapse-key="notes-homeworld">
-    <div class="panel-title" data-action="panelCollapse">РОДНОЙ МИР И ПРЕДСКАЗАНИЕ</div>
-    <div class="origin-grid">
-      {{#if homeworld}}
-      <div class="header-cell" title="Родной мир персонажа: три модификатора Характеристик и Особенность"> <label>Происхождение</label> <div class="hw-controls"> <select class="hw-select"> <option value="">— не выбрано —</option> <option value="random">🎲 Выбрать случайно</option> {{#each homeworld.options as |o|}}
-          <option value="{{o.key}}" {{#if o.selected}}selected{{/if}} title="{{o.chars}}">{{o.label}}</option> {{/each}}
-        </select> </div> </div>
-      {{/if}}
-      {{#if divination}}
-      <div class="header-cell" title="Предсказание судьбы: эффект по таблице к100"> <label>Предсказание</label> <div class="hw-controls"> <select class="dv-select"> <option value="">— не выбрано —</option> <option value="random">🎲 Бросить к100</option> {{#each divination.options as |o|}}
-          <option value="{{o.key}}" {{#if o.selected}}selected{{/if}} title="{{o.effect}}">{{o.name}}</option> {{/each}}
-        </select> </div> </div>
-      {{/if}}
-    </div>
-  </div>
-  {{/if}}
-
-  <div class="notes-section-panel" data-collapse-key="notes-aspirations">
-    <div class="panel-title" data-action="panelCollapse">СТРЕМЛЕНИЯ</div>
-    <div class="notes-aspir-row">
-      {{#each aspirationSlots as |a|}}
-      <div class="header-cell header-cell-aspir"> <label>{{a.label}}</label>
-        <div class="aspir-controls">
-          {{#if a.custom}}
-          <input type="text" class="aspir-custom-name" data-index="{{a.idx}}" value="{{a.name}}" placeholder="Своё стремление"/>
-          <input type="text" class="aspir-custom-mods" data-index="{{a.idx}}" value="{{a.mods}}" placeholder="Модификаторы"/>
-          {{else}}
-          <select class="aspir-select" data-index="{{a.idx}}" title="{{#if a.mods}}{{a.mods}}{{else}}Выберите Стремление{{/if}}"> <option value="">— выбрать —</option>
-            {{#each a.options as |e|}}<option value="{{e.id}}" {{#if (eq e.id a.id)}}selected{{/if}} title="{{e.mods}}">{{e.name}}</option>{{/each}}
-            <option value="__custom__">Своё…</option>
-          </select>
-          {{/if}}
-          <button type="button" class="aspir-roll" data-index="{{a.idx}}" title="Бросить d10 по таблице «{{a.label}}»">🎲</button>
-          <button type="button" class="aspir-remove" data-index="{{a.idx}}" title="Очистить">✕</button>
-        </div>
-        <div class="aspir-mods-line {{#if a.noMods}}aspir-mods-off{{/if}}" title="{{#if a.noMods}}Модификаторы не применяются: запись служит только скелетом характера{{else}}Модификаторы применяются к Характеристикам автоматически при выборе{{/if}}">{{#if a.mods}}{{a.mods}}{{else}}&nbsp;{{/if}}</div>
-        {{#if (eq a.pickState "needed")}}<button type="button" class="aspir-repick aspir-repick-needed" data-index="{{a.idx}}" title="Для этого Стремления ещё не выбраны Характеристики: бонус и штрафы пока не применены">⚠ Выбрать Характеристики</button>{{else if (eq a.pickState "chosen")}}<button type="button" class="aspir-repick" data-index="{{a.idx}}" title="Изменить выбор Характеристик">✎ Изменить выбор</button>{{/if}}
-        {{#if a.id}}<label class="aspir-nomods-lbl" title="Стремление остаётся скелетом характера, но бонусы и штрафы к Характеристикам не применяются (стр. 22)"><input type="checkbox" class="aspir-nomods" data-index="{{a.idx}}" {{#if a.noMods}}checked{{/if}}/> без модификаторов</label>{{/if}}
-      </div>
-      {{/each}}
-    </div>
-  </div>
-  {{/if}}
-
+  {{!-- Происхождение Персонажа (Родной мир, Предсказание, Стремления, Мир-Корабль, Маска,
+        Геносемя) стоит на вкладке «Досье» (tab-dossier.hbs). Панели ниже остались Демону,
+        Принцу и Миньону: у них этой вкладки нет. --}}
+  {{#unless (eq actor.type "character")}}
   {{!-- Блок «ПОКРОВИТЕЛЬ ХАОСА» переехал на вкладку РАЗВИТИЕ (tab-advance.hbs) —
         он определяет и Очки Бесчестия, и цену Продвижения по Покровительству,
         то есть логически принадлежит туда же, где считаются остальные цены. --}}
@@ -92,6 +44,7 @@
       {{#if cultureText}}<div class="origin-info"> <div class="origin-special">{{cultureText}}</div> </div>{{/if}}
     </div>
   </div> {{/if}}
+  {{/unless}}
 
   <div class="notes-section-panel" data-collapse-key="notes-biography"> <div class="panel-title" data-action="panelCollapse">БИОГРАФИЯ</div> <div class="bio-grid"> <label>Пол<input type="text" name="system.bio.gender" value="{{system.bio.gender}}"/></label> <label>Возраст<input type="number" name="system.bio.age" value="{{system.bio.age}}"/></label> <label>Вес (кг)<input type="number" name="system.bio.weight" value="{{system.bio.weight}}"/></label> <label>Рост<input type="text" name="system.bio.height" value="{{system.bio.height}}"/></label> <label>Сложение<input type="text" name="system.bio.build" value="{{system.bio.build}}"/></label> <label>Волосы<input type="text" name="system.bio.hair" value="{{system.bio.hair}}"/></label> </div> </div>
 

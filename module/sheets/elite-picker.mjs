@@ -1,50 +1,27 @@
 // module/sheets/elite-picker.mjs
 //
-// Элитные архетипы в шапке листа (корбук 91): выбор, покупка за опыт и
-// дополнительные поля (кнопка «+» рядом с основным архетипом).
+// Элитные архетипы (корбук 91): окно выбора и покупки за опыт, снятие с листа.
 //
-// Пикер устроен как пикер Талантов: строка на архетип, цена справа, требования
-// подсвечиваются красным, кнопка «＋» покупает. Разница одна и она из правила
-// (rules/elite-requirements.mjs): основные требования — «кто ты есть», и
-// архетип, которому персонаж по ним не подходит, в список не попадает вовсе.
-// Прочие требования и требуемые Таланты только красят строку: разрешить
-// исключение вправе ГМ, поэтому покупка спрашивает, а не запрещает.
+// Слева архетипы с ценой для этого персонажа, справа требования и то, что даёт
+// выбранный. Правило отбора (rules/elite-requirements.mjs): основные требования
+// — «кто ты есть», и архетип, которому персонаж по ним не подходит, в список не
+// попадает вовсе. Прочие требования и требуемые Таланты только помечены
+// красным: разрешить исключение вправе ГМ, поэтому покупка спрашивает
+// (apps/elite-buy.mjs), а не запрещает.
 //
-// Поле в шапке остаётся текстовым — свой архетип всегда можно вписать руками.
+// Своего архетипа в книге нет: последняя строка списка берёт имя и цену руками.
 
-import { ELITE_ARCHETYPES } from "../constants/elite-archetypes.mjs";
-import { checkEliteRequirements, describeEliteReq, eliteWho, eliteCostNote } from "../rules/elite-requirements.mjs";
+import { checkEliteRequirements, describeEliteReq, eliteWho } from "../rules/elite-requirements.mjs";
 import { buyEliteArchetype, eliteCostFor } from "../apps/elite-buy.mjs";
 import { cultureEliteDiscount } from "../rules/legion-culture.mjs";
-import { hasFatedPath, fatedEliteName, fatedEliteTaken, eliteTakenForPrice, FATED_FLAG }
-  from "../rules/fated-path.mjs";
-import { centerPicker, pickerPos } from "./picker-ui.mjs";
+import { hasFatedPath, fatedEliteName, fatedEliteTaken, FATED_FLAG } from "../rules/fated-path.mjs";
+import { mainName, splitBiName } from "../helpers/bi-name.mjs";
 import { esc } from "../helpers/utils.mjs";
-import { RACES, AELDARI_RACES } from "../constants/races.mjs";
+import { AELDARI_RACES, RACES } from "../constants/races.mjs";
+import { duoPicker, infoRows } from "./duo-picker.mjs";
 
 /** Пак элитных архетипов: библиотека, которую ГМ правит прямо в игре. */
 const ELITE_PACK = "warhammer-dbc.elite-archetypes";
-
-/**
- * Список для пикера. Источник истины — компендиум: архетип, заведённый или
- * поправленный ГМом, должен попадать в выбор наравне с книжным. Константы
- * остаются запасным путём — пак может быть ещё не собран.
- */
-export function eliteEntries() {
-  try {
-    const rows = [...(game.packs?.get(ELITE_PACK)?.index ?? [])]
-      .map(e => ({
-        name: e.name,
-        race: e.system?.race || "Любая",
-        god:  e.system?.god  || "",
-        req:  e.system?.req  || "",
-        uuid: e.uuid
-      }))
-      .filter(e => e.name);
-    if (rows.length) return rows.sort((a, b) => String(a.name).localeCompare(String(b.name), "ru"));
-  } catch { /* вне игры или пак не собран — идём в константы */ }
-  return ELITE_ARCHETYPES;
-}
 
 // Метки рас из книги → ключи рас и субрас листа.
 const RACE_LABELS = {
@@ -119,256 +96,108 @@ export function eliteAvailability(actor, doc) {
   return { check, available: raceOk && check.available };
 }
 
+// ── Окно ────────────────────────────────────────────────────────────────────
+
 /**
- * Строка архетипа в пикере — устройство то же, что у строки Таланта.
- *
- * Обязательные требования в строке не показываются вовсе: они решают, попадёт
- * ли архетип в список, и у всех, кто до списка дошёл, выполнены — писать их
- * значило бы забивать строку тем, что и так верно. Остаются вторичные: они и
- * есть то, чего может не хватать, поэтому их видно, а невыполненные — красным.
- *
- * Пока требования Конструктором не заведены, под именем идёт строка требований
- * из книги — как есть, без разбора и без цвета. Сверить её с листом нечем, но
- * читать её надо: без неё у такого архетипа под именем пусто.
- *
- * Шапка строки в две линии: имя с ценой сверху, требования под именем. В одну
- * они не влезают — у иного архетипа их с десяток, и имя ужималось до «Берсерк
- * К…», а сами требования обрывались многоточием на середине.
+ * Требования с отметками. Основные не показываются: у всех, кто попал в список,
+ * они выполнены. Пока требования не заведены Конструктором, идёт строка из
+ * книги: сверить её с листом нечем, но прочесть её надо.
  */
-function eliteRow(doc, check, cost, note, taken, fated = {}) {
-  const unmet = check.secondaryUnmet;
-  const bad   = new Set(unmet);
-  // Избранному Предначертанного Пути сюжетные условия выполняются сами.
-  const man   = new Set(fated.isFated ? [] : check.manual);
+function reqsHtml({ doc, check, fated }) {
   const entries = doc.system?.requirements?.secondary || [];
-  const reqTxt = entries.length
-    ? entries.map(e => describeEliteReq(e)).filter(Boolean).map(t => {
-        const state = bad.has(t) ? "fail" : (man.has(t) ? "unknown" : "ok");
-        const title = state === "fail" ? "Не выполнено"
-          : (state === "unknown" ? "Проверяет ГМ"
-            : (fated.isFated && check.manual.includes(t) ? "Предначертанный Путь: выполняется само" : "Выполнено"));
-        return `<span class="pick-req pick-req-${state}" title="${title}">${esc(t)}</span>`;
-      }).join("")
-    : (doc.system?.req
-      ? `<span class="pick-req pick-req-book" title="Требования из книги. Сверить их с листом нельзя, пока они не заведены Конструктором на вкладке МЕХАНИКА архетипа">${esc(doc.system.req)}</span>`
-      : "");
-  const costTxt = (cost || fated.isFated)
-    ? `<span class="pick-cost cost-${unmet.length ? "enemy" : "neutral"}" title="Базовая цена ${doc.system?.cost || 0}${note ? `, ${note}` : ""}">${cost} XP</span>`
-    : "";
-  // ★ — избранный Предначертанного Пути; ☆ — кнопка выбора, пока избранный
-  // не куплен (после покупки выбор не меняется).
-  const fatedTxt = fated.isFated
-    ? `<span class="pick-req pick-req-ok" title="Предначертанный Путь: −1000 опыта, всегда базовая цена, не удорожает прочие">★ Предначертанный</span>`
-    : (fated.canChoose
-      ? `<button type="button" class="pick-fated" data-name="${esc(doc.name)}" title="Предначертанный Путь: сделать этот Элитный архетип избранным (−1000 опыта, всегда базовая цена)">☆</button>`
-      : "");
-  // description — HTMLField, ядро его чистит: экранирование показало бы теги текстом.
-  const desc = doc.system?.description || esc(doc.system?.charBonus || "—");
-  return `<div class="pick-row${unmet.length ? " pick-unmet" : ""}" data-name="${esc(String(doc.name).toLowerCase())}" data-id="${doc.id}">
-    <div class="pick-head elite-head">
-      <button type="button" class="pick-exp" title="Показать описание">▸</button>
-      <span class="pick-name" title="Раскрыть">${esc(doc.name)}</span>
-      ${fatedTxt}
-      ${costTxt}
-      <button type="button" class="pick-add" data-id="${doc.id}" title="Купить и добавить на лист">＋</button>
-    </div>
-    ${reqTxt ? `<div class="elite-req-line">${reqTxt}</div>` : ""}
-    <div class="pick-desc" style="display:none;">
-      ${desc}
-      ${doc.system?.becoming ? `<p><b>Становление:</b> ${esc(doc.system.becoming)}</p>` : ""}
-      ${doc.system?.charBonus ? `<p><b>Бонусы:</b> ${esc(doc.system.charBonus)}</p>` : ""}
-      ${doc.system?.freeTalents ? `<p><b>Бесплатные Таланты:</b> ${esc(doc.system.freeTalents)}</p>` : ""}
-      ${doc.system?.gear ? `<p><b>Снаряжение:</b> ${esc(doc.system.gear)}</p>` : ""}
-    </div>
-  </div>`;
-}
-
-/**
- * Пикер элитных архетипов: только те, кем этот персонаж может стать. Не
- * прошедших по основным требованиям в окне нет вовсе — ни строкой, ни
- * спойлером: это и значит «не показывается в списке доступных».
- * extraIndex оставлен для кнопки «+» в шапке: там архетип вписывается строкой.
- */
-export async function openElitePicker(actor, extraIndex = null) {
-  const pack = game.packs?.get(ELITE_PACK);
-  if (!pack) {
-    ui.notifications.warn(`Компендиум не найден: ${ELITE_PACK}`);
-    return openEliteTextPicker(actor, extraIndex);
-  }
-  const docs = (await pack.getDocuments())
-    .sort((a, b) => String(a.name).localeCompare(String(b.name), "ru"));
-
-  // Избранный Предначертанного Пути в множитель не входит (rules/fated-path.mjs).
-  const taken = eliteTakenForPrice(actor);
-  const note  = eliteCostNote(taken);
-  const fatedName = fatedEliteName(actor);
-  const canChoose = hasFatedPath(actor) && !fatedEliteTaken(actor);
-
-  const fit = [];
-  for (const d of docs) {
-    const { check, available } = eliteAvailability(actor, d);
-    if (available) fit.push({ doc: d, check });
-  }
-
-  const rows = fit.map(({ doc, check }) => {
-    const c = eliteCostFor(actor, doc);
-    return eliteRow(doc, check, c.cost, c.note, taken,
-      { isFated: !!fatedName && doc.name === fatedName, canChoose: canChoose && doc.name !== fatedName });
+  if (!entries.length) return doc.system?.req ? `${esc(doc.system.req)}<small>по книге, с листом не сверено</small>` : "";
+  const bad = new Set(check.secondaryUnmet), manual = new Set(check.manual);
+  return entries.map(e => describeEliteReq(e)).filter(Boolean).map(text => {
+    const [tone, title] = bad.has(text) ? ["no", "Не выполнено"]
+      : manual.has(text) && !fated ? ["ask", "Проверяет ГМ"]
+      : ["ok", manual.has(text) ? "Предначертанный Путь: выполняется само" : "Выполнено"];
+    return `<span class="duo-req ${tone}" title="${title}">${esc(text)}</span>`;
   }).join("");
-
-  const content = `<div class="wh-item-picker wh-elite-picker">
-    <div class="pick-top">
-      <input type="text" class="pick-search" placeholder="Поиск по названию…"/>
-      <span class="elite-taken" title="Каждый следующий Элитный архетип вдвое дороже предыдущего">Уже взято: ${taken}${note ? ` · ${esc(note)}` : ""}</span>
-      ${hasFatedPath(actor) ? `<span class="elite-taken" title="Черта «Предначертанный Путь»: ☆ в строке — выбрать избранный Элитный архетип">★ ${fatedName ? esc(fatedName) : "избранный не выбран — ☆ в строке"}</span>` : ""}
-    </div>
-    <div class="pick-list">
-      ${rows || '<div class="ep-none">Подходящих записей нет — впишите свой архетип в поле шапки.</div>'}
-    </div>
-  </div>`;
-
-  const dlg = new Dialog({
-    title: "Элитный архетип",
-    content,
-    buttons: { close: { label: "Закрыть" } },
-    default: "close",
-    render: html => {
-      centerPicker(html);
-      html.find(".pick-add").on("click", async ev => {
-        ev.preventDefault(); ev.stopPropagation();
-        const btn = ev.currentTarget;
-        if (btn.disabled) return;
-        const doc = docs.find(d => d.id === btn.dataset.id);
-        if (!doc) return;
-        const item = await buyEliteArchetype(actor, doc);
-        if (!item) return;
-        ui.notifications.info(`Взят Элитный архетип: ${doc.name}`);
-        dlg.close();
-      });
-      // Предначертанный Путь: выбор избранного (до его покупки можно сменить).
-      html.find(".pick-fated").on("click", async ev => {
-        ev.preventDefault(); ev.stopPropagation();
-        const name = ev.currentTarget.dataset.name;
-        if (!name) return;
-        await actor.setFlag("warhammer-dbc", FATED_FLAG, name);
-        ui.notifications.info(`Предначертанный Путь: ${name}`);
-        dlg.close();
-        openElitePicker(actor, extraIndex);
-      });
-      const toggle = row => {
-        const desc = row.querySelector(".pick-desc");
-        if (!desc) return;
-        const exp  = row.querySelector(".pick-exp");
-        const open = desc.style.display !== "none";
-        desc.style.display = open ? "none" : "block";
-        if (exp) exp.textContent = open ? "▸" : "▾";
-      };
-      html.find(".pick-exp").on("click", ev => { ev.preventDefault(); toggle(ev.currentTarget.closest(".pick-row")); });
-      html.find(".pick-name").on("click", ev => toggle(ev.currentTarget.closest(".pick-row")));
-      html.find(".pick-group-head").on("click", ev => {
-        const grp = ev.currentTarget.closest(".pick-group");
-        const collapsed = grp.classList.toggle("pick-collapsed");
-        const caret = grp.querySelector(".pick-caret");
-        if (caret) caret.textContent = collapsed ? "▸" : "▾";
-      });
-      html.find(".pick-search").on("input", ev => {
-        const q = ev.currentTarget.value.toLowerCase().trim();
-        html.find(".pick-row").each((_, r) => {
-          r.classList.toggle("pick-hidden", !!q && !(r.dataset.name || "").includes(q));
-        });
-      });
-    }
-  }, { classes: ["dialog", "warhammer-dbc", "wh-holo", "wh-item-picker-dialog"], ...pickerPos(620, 680) });
-  dlg.render(true);
 }
 
-/**
- * Запасной выбор строкой — пока пак не собран. Ничего не покупает: пишет имя
- * в поле шапки, как было до перевода архетипов в предметы.
- */
-export function openEliteTextPicker(actor, extraIndex = null) {
-  const cur = extraIndex == null
-    ? (actor.system.eliteArchetype || "")
-    : (actor.system.eliteArchetypesExtra?.[extraIndex] || "");
-  const fit = [], rest = [];
-  for (const e of eliteEntries()) (eliteRaceMatch(actor, e) ? fit : rest).push(e);
-
-  const card = (e, dim) => `
-    <button type="button" class="ep-item ${dim ? "dim" : ""} ${e.name === cur ? "on" : ""}"
-            data-name="${esc(e.name)}">
-      <span class="ep-name">${esc(e.name)}</span>
-      <span class="ep-meta">${esc(e.race)}${e.god ? " · " + esc(e.god) : ""}</span>
-      <span class="ep-req">${esc(e.req || "")}</span>
-    </button>`;
-
-  const dlg = new Dialog({
-    title: "Элитный архетип",
-    content: `<form class="wh-elite-picker">
-      <input type="text" class="ep-search" placeholder="Поиск по названию или требованиям…"/>
-      <div class="ep-sec">Доступные расе (${fit.length})</div>
-      <div class="ep-list">${fit.map(e => card(e, false)).join("") || '<div class="ep-none">Для этой расы записей нет — впишите свой архетип вручную.</div>'}</div>
-      ${rest.length ? `<details class="ep-rest"><summary>Прочие архетипы (${rest.length}) — требования не выполнены</summary>
-        <div class="ep-list">${rest.map(e => card(e, true)).join("")}</div></details>` : ""}
-      <div class="ep-custom">
-        <label>Свой архетип</label>
-        <input type="text" class="ep-own" value="${esc(cur)}" placeholder="Название своего элитного архетипа"/>
-        <button type="button" class="ep-own-set">Записать</button>
-      </div>
-    </form>`,
-    buttons: { close: { label: "Закрыть" } },
-    default: "close",
-    render: html => {
-      const put = async (name) => {
-        if (extraIndex == null) {
-          await actor.update({ "system.eliteArchetype": name });
-        } else {
-          const arr = foundry.utils.deepClone(actor.system.eliteArchetypesExtra || []);
-          arr[extraIndex] = name;
-          await actor.update({ "system.eliteArchetypesExtra": arr });
-        }
-        dlg.close();
-      };
-      html.find(".ep-item").click(ev => put(ev.currentTarget.dataset.name));
-      html.find(".ep-own-set").click(() => put(html.find(".ep-own").val().trim()));
-      html.find(".ep-own").on("keydown", ev => {
-        if (ev.key === "Enter") { ev.preventDefault(); put(ev.currentTarget.value.trim()); }
-      });
-      html.find(".ep-search").on("input", ev => {
-        const q = ev.currentTarget.value.trim().toLowerCase();
-        html.find(".ep-item").each((_, el) => {
-          el.classList.toggle("ep-hidden", !!q && !el.textContent.toLowerCase().includes(q));
-        });
-      });
-    }
-  }, { classes: ["dialog", "warhammer-dbc", "wh-holo"], width: 560, height: 620 });
-  dlg.render(true);
+function noteOf({ doc, check, fated }) {
+  if (check.secondaryUnmet.length) return { note: `не хватает требований: ${check.secondaryUnmet.length}`, tone: "no" };
+  if (fated) return { note: "★ предначертанный", tone: "ok" };
+  if (check.manual.length || (doc.system?.req && !doc.system?.requirements?.secondary?.length)) return { note: "требования проверяет ГМ" };
+  return { note: "подходит", tone: "ok" };
 }
 
-/**
- * Шапка листа: основной архетип открывается пикером, доп. архетипы — простой
- * текстовый список поверх system.eliteArchetype (тот остаётся первым/главным).
- */
-export function activateEliteListeners(html, actor) {
-  html.find(".elite-pick-btn").click(() => openElitePicker(actor));
+function moneyText(actor, cost) {
+  const free = Number(actor.system.experience?.current) || 0;
+  return cost > free ? `<span class="no">свободно ${free}, не хватает ${cost - free}</span>` : `свободно ${free}, останется ${free - cost}`;
+}
 
-  const getExtra = () => foundry.utils.deepClone(actor.system.eliteArchetypesExtra || []);
-  html.find(".elite-add-btn").click(async ev => {
-    ev.preventDefault();
-    const arr = getExtra(); arr.push("");
-    await actor.update({ "system.eliteArchetypesExtra": arr });
+function infoHtml(actor, row) {
+  if (!row) return `<h2>Свой архетип</h2><p>Элитный архетип, которого нет в библиотеке: из другой книги или придуманный с Мастером. Он ляжет на лист предметом, Черты и бонусы заведёте на его листе.</p>
+    <label>Название<input type="text" name="name" autocomplete="off"></label>
+    <label>Цена по книге<input type="number" name="cost" min="0" step="50" value="0"></label>
+    <p>За каждый уже взятый архетип цена удваивается, как у книжных.</p>`;
+  const { doc, cost, note } = row, s = doc.system ?? {}, { main, alt } = splitBiName(doc.name);
+  // description — HTMLField, ядро его чистит: экранирование показало бы теги текстом.
+  return `<h2>${esc(main)}</h2><small>${esc(alt)}</small><div>${s.description || ""}</div>
+    ${infoRows([
+      ["Требования", reqsHtml(row)], ["Даёт", esc(s.charBonus)], ["Черты", esc([...(s.traits ?? [])].map(mainName).join(", "))],
+      ["Таланты сразу", esc(s.freeTalents)], ["Снаряжение", esc(s.gear)], ["Становление", esc(s.becoming)],
+      ["Цена", `<b>${cost}</b>${note ? ` (${esc(note)}, базовая ${s.cost || 0})` : ""}<small>${moneyText(actor, cost)}</small>`]
+    ])}
+    ${row.canChoose ? `<button type="button" class="duo-act" data-act="fated">☆ Сделать предначертанным</button><p>Черта «Предначертанный Путь»: избранный архетип на 1000 дешевле, цена не растёт от уже взятых.</p>` : ""}`;
+}
+
+/** Всё, что этому персонажу открыто и ещё не взято, с ценой на сейчас. */
+function eliteOptions(actor, docs) {
+  const have = new Set([...actor.items].filter(i => i.type === "eliteArchetype").map(i => i.name));
+  const chosen = fatedEliteName(actor), canChoose = hasFatedPath(actor) && !fatedEliteTaken(actor);
+  return docs.filter(d => !have.has(d.name)).map(doc => ({ doc, ...eliteAvailability(actor, doc) })).filter(r => r.available)
+    .map(r => ({ ...r, ...eliteCostFor(actor, r.doc), canChoose: canChoose && r.doc.name !== chosen }));
+}
+
+/** Свой архетип покупается тем же путём, что и книжный: предметом с именем и ценой. */
+const ownDoc = ({ name, cost }) => {
+  const data = { name, type: "eliteArchetype", system: { cost: Math.max(0, Number(cost) || 0) } };
+  return { ...data, toObject: () => foundry.utils.deepClone(data) };
+};
+
+/** Окно «Добавить элитный архетип». */
+export async function openElitePicker(actor) {
+  const pack = game.packs?.get(ELITE_PACK);
+  if (!pack) ui.notifications.warn(`Компендиум не найден: ${ELITE_PACK}`);
+  const docs = (pack ? await pack.getDocuments() : []).sort((a, b) => mainName(a.name).localeCompare(mainName(b.name), "ru"));
+  let options = eliteOptions(actor, docs);
+  const at = key => options.find(o => o.doc.id === key);
+
+  const answer = await duoPicker(`elite:${actor.id}`, {
+    title: `Элитный архетип: ${actor.name}`,
+    rows: () => [
+      ...options.map(o => ({ key: o.doc.id, name: mainName(o.doc.name), find: o.doc.name, side: String(o.cost), ...noteOf(o) })),
+      { key: "", name: "Свой, не из книги", note: "вписать название и цену" }
+    ],
+    picked: options[0]?.doc.id ?? "",
+    info: key => infoHtml(actor, at(key)),
+    save: key => ({ label: at(key) ? `Взять за ${at(key).cost}` : "Взять" }),
+    act: async (_action, key) => {
+      await actor.setFlag("warhammer-dbc", FATED_FLAG, at(key).doc.name);
+      options = eliteOptions(actor, docs);
+    }
   });
-  html.find(".elite-extra-input").on("change", async ev => {
-    const i = parseInt(ev.currentTarget.dataset.index);
-    const arr = getExtra(); if (arr[i] === undefined) return;
-    arr[i] = ev.currentTarget.value;
-    await actor.update({ "system.eliteArchetypesExtra": arr });
+  if (!answer) return null;
+  const doc = at(answer.key)?.doc ?? (answer.form.name ? ownDoc(answer.form) : null);
+  if (!doc) { ui.notifications.warn("Впишите название архетипа."); return null; }
+  return buyEliteArchetype(actor, doc);
+}
+
+/** Снять архетип с листа. Опыт возвращает лист сам: он складывает уплаченное по предметам. */
+export async function dropElite(actor, { itemId, name }) {
+  const item = actor.items.get(itemId), paid = Number(item?.system?.paidCost) || 0;
+  const ok = await foundry.applications.api.DialogV2.confirm({
+    window: { title: `Снять архетип: ${mainName(name)}` },
+    content: `<p>${item ? `Архетип уйдёт с листа вместе с тем, что выдал сам.${paid ? ` Вернётся опыта: <b>${paid}</b>.` : ""}` : "Имя вписано руками, предмета за ним нет. Убрать запись?"}</p>`,
+    yes: { label: "Снять" },
+    no: { label: "Отменить" },
+    rejectClose: false
   });
-  html.find(".elite-extra-remove").click(async ev => {
-    ev.preventDefault();
-    const i = parseInt(ev.currentTarget.dataset.index);
-    const arr = getExtra(); arr.splice(i, 1);
-    await actor.update({ "system.eliteArchetypesExtra": arr });
-  });
-  html.find(".elite-extra-pick-btn").click(ev =>
-    openEliteTextPicker(actor, parseInt(ev.currentTarget.dataset.index)));
+  if (!ok) return;
+  if (item) return item.delete();
+  const upd = { "system.eliteArchetypesExtra": (actor.system.eliteArchetypesExtra ?? []).filter(n => n !== name) };
+  if (actor.system.eliteArchetype === name) upd["system.eliteArchetype"] = "";
+  await actor.update(upd);
 }

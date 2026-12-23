@@ -14,6 +14,9 @@ import { searchKey } from "../../rules/psy-schools.mjs";
 import { whenEditable } from "../v2-helpers.mjs";
 import { editAptitudes } from "../../apps/aptitude-picker.mjs";
 import { editPatron } from "../../apps/patron-picker.mjs";
+import { openArchetypePicker } from "../archetype-picker.mjs";
+import { dropElite, openElitePicker } from "../elite-picker.mjs";
+import { openLegionPicker } from "../legion-picker.mjs";
 
 /** Новое состояние окна: по одному на открытый лист. */
 export const newSlateState = () => ({
@@ -203,6 +206,10 @@ export const SLATE_ACTIONS = {
   advStep: whenEditable(onAdvStep),
   patronOpen: whenEditable(function () { return editPatron(this.actor); }),
   aptitudesOpen: whenEditable(function () { return editAptitudes(this.actor); }),
+  archetypeOpen: whenEditable(function () { return openArchetypePicker(this.actor); }),
+  legionOpen: whenEditable(function () { return openLegionPicker(this.actor, (list, source) => this._createTraitsFromList(list, source)); }),
+  eliteAdd: whenEditable(function () { return openElitePicker(this.actor); }),
+  eliteDrop: whenEditable(function (event, target) { return dropElite(this.actor, target.dataset); }),
   talentManualAdd: whenEditable(onTalentManualAdd)
 };
 
@@ -210,7 +217,7 @@ export const SLATE_ACTIONS = {
 // _toggleDisabled). Раскрыть строку, найти силу и посмотреть цены он вправе.
 const VIEW_ONLY = [
   "devToggle", "affordToggle", "priceCat", "infamyToggle", "rowOpen", "slateJump",
-  "itemSheetOpen", "xpLogOpen", "capsAll", "focusEdit", "schoolToggle", "abilityDetail", "gearModsToggle"
+  "itemSheetOpen", "raceOpen", "subraceOpen", "xpLogOpen", "capsAll", "focusEdit", "schoolToggle", "abilityDetail", "gearModsToggle"
 ].map(a => `button[data-action="${a}"]`).concat(".pane-find", ".psy-find").join(", ");
 
 /** Включить зрителю то, что только показывает. Зовёт лист из _toggleDisabled: ядро гасит кнопки уже после _onRender. */

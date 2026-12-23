@@ -96,15 +96,29 @@ describe("зритель", () => {
   });
 });
 
-describe("досье в стойке", () => {
-  const ctx = { chars: [], skillsAdvance: [], groupSkillsAdvance: [], raceSlot: { name: "Астартес" }, showPatronPicker: true,
-                chaosPatrons: [{ label: "Тзинч", selected: true }] };
-  const labels = (over, dev) => slateContext(actor(), { ...ctx, headerGeneSeedName: "Тысяча Сынов", ...over }, { dev }).dossier.map(f => f.label);
+describe("стойка", () => {
+  it("не повторяет вкладку «Досье»: ни расы, ни архетипов, ни бога", () => {
+    const rail = readFileSync("templates/actor/parts/header.hbs", "utf8");
+    expect(rail).toContain('data-tab="dossier"');
+    for (const twin of ["raceSlot", "archetype", "patronOpen", "aptitudesOpen", "infamy-buy"]) expect(rail).not.toContain(twin);
+  });
+});
 
-  it("в режиме развития строками остаётся то, у чего в стойке нет своего поля", () => {
-    expect(labels({}, false)).toEqual(["Раса", "Легион", "Бог"]);
-    expect(labels({}, true)).toEqual(["Легион"]);
-    expect(labels({ showPatronPicker: false }, true)).toEqual(["Легион", "Бог"]);
+describe("Бесчестие среди Характеристик", () => {
+  const inf = (system = {}, buy = { can: true, bought: 1, cost: 100, limit: 45 }) => slateContext(actor(system), {
+    chars: [{ key: "inf", abbr: "Inf", improvement: system.improvement ?? "none", grantedImp: "none", cost: 0, aptCat: "enemy" }],
+    skillsAdvance: [], groupSkillsAdvance: [], infamyBuy: buy
+  }, { dev: true }).devChars[0];
+
+  it("покупается по единице: цена из книги, улучшений за 500 в ячейке нет", () => {
+    expect(inf()).toMatchObject({ cat: "book", cant: false, pips: [], infamy: { cost: 100, bought: 1 } });
+    expect(inf({}, { can: false, bought: 0, cost: 100, limit: 45 }).cant).toBe(true);
+  });
+
+  it("улучшение, взятое раньше, видно и возвращается", () => {
+    const { pips } = inf({ improvement: "simple" });
+    expect(pips.filter(p => p.on)).toHaveLength(1);
+    expect(pips.some(p => p.undo)).toBe(true);
   });
 });
 

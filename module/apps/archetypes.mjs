@@ -33,7 +33,7 @@ function docToDef(doc) {
   const s = doc.system || {};
   const hasTrait = !!(s.trait?.name || s.trait?.benefit);
   return {
-    name: doc.name, race: s.race || "", group: s.group || "",
+    name: doc.name, img: doc.img || "", race: s.race || "", group: s.group || "",
     charBonus: { ...(s.charBonus || {}) }, charChoice: s.charChoice || "",
     skills: s.skills || "", talents: s.talents || "", gear: s.gear || "",
     wounds: s.wounds || "", infRoll: s.infRoll || "", requiredPath: s.requiredPath || "",

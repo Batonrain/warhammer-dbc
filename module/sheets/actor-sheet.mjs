@@ -1,4 +1,3 @@
-import { activateEliteListeners } from "./elite-picker.mjs";
 import { stripEffectOverrides, dropStaleCombatCounters } from "../helpers/effect-overrides-submit.mjs";
 import { buyEliteArchetype } from "../apps/elite-buy.mjs";
 import { activateHaemonculusListeners } from "./tabs/haemonculus.mjs";
@@ -85,7 +84,6 @@ import { applyTouchedByFates } from "../rules/daemon-locus.mjs";
 import { promptStatAdd } from "../apps/stat-log.mjs";
 import { CHAOS_PATRONS, chaosPatronMeta, godAttentionTip } from "../constants/chaos-patron.mjs";
 import { charStereotypesFor, effectivePricingMode, worldAdvancePricingMode, PRICING_MODES } from "../constants/patronage.mjs";
-import { applyArchetype } from "../apps/archetypes.mjs";
 import { homeworldRollMods, matchesContext } from "../constants/homeworlds.mjs";
 import { gearQualityRollMod } from "../constants/quality.mjs";
 import { ruleRollModsHtml, ruleRerollsHtml, ruleAutoModsHtml, autoModsTotal, autoSuccessChecked, autoFailChecked, successMulChecked, successAddChecked } from "../rules/roll-mods.mjs";
@@ -987,6 +985,7 @@ export class WarhammerCharacterSheet
     primary: {
       initial: "stats",
       tabs: [
+        { id: "dossier",     label: "ДОСЬЕ" },
         { id: "stats",       label: "ПОКАЗАТЕЛИ" },
         { id: "combat",      label: "БОЙ" },
         { id: "activeEffects", label: "ЭФФЕКТЫ" },
@@ -2060,14 +2059,10 @@ export class WarhammerCharacterSheet
     // Поле «Фракция» в шапке — общее для всех листов.
     activateFactionFieldListeners(el, this.actor);
 
-    // ── Элитный архетип в шапке ───────────────────────────────────────────
-    activateEliteListeners(html, this.actor);
-
     // ── Происхождение (Родные миры) ───────────────────────────────────────
     // Смена мира снимает всё, что дал прежний, и выдаёт новое (с диалогом
     // выбора, если мир его требует). Сам <select> не привязан к system.*.
     on(".hw-select", "change", ev => applyHomeworld(this.actor, ev.currentTarget.value));
-    on(".arch-select", "change", ev => applyArchetype(this.actor, ev.currentTarget.value));
     on(".dv-select", "change", ev => applyDivination(this.actor, ev.currentTarget.value));
 
     // ── Вкладка ГЕМУНКУЛ ──────────────────────────────────────────────────

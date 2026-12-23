@@ -98,7 +98,6 @@ describe("лист навешивает слушатели вкладок", () =
       ".char-input:change", ".char-improvement-select:change",
       ".skill-rank-select:change", ".grant-toggle[data-talent]:click",  // РАЗВИТИЕ
       ".haem-advance-btn:click", ".haem-toggle-btn:click",              // ГЕМУНКУЛ
-      ".elite-pick-btn:click", ".elite-add-btn:click",                  // шапка
       ".technique-btn:click",                                           // БОЙ
       ".weapon-attack-roll:click", ".pain-absorb-btn:click",
       ".apt-char-add-btn:click", ".fatigue-add-btn:click"               // уже вынесенные
@@ -295,35 +294,7 @@ describe("вкладка ГЕМУНКУЛ", () => {
   });
 });
 
-describe("Элитный архетип в шапке", () => {
-
-  it("дополнительные архетипы добавляются, правятся и удаляются", async () => {
-    const sheet = sheetFor({ eliteArchetypesExtra: [] });
-    const handlers = wire(sheet);
-
-    await handlers[".elite-add-btn:click"](ev());
-    expect(sheet.actor.system.eliteArchetypesExtra).toEqual([""]);
-
-    await handlers[".elite-extra-input:change"](ev({ index: "0" }, "Инквизитор"));
-    expect(sheet.actor.system.eliteArchetypesExtra).toEqual(["Инквизитор"]);
-
-    await handlers[".elite-extra-remove:click"](ev({ index: "0" }));
-    expect(sheet.actor.system.eliteArchetypesExtra).toEqual([]);
-  });
-
-  it("пикер записывает выбранный архетип в основное поле", async () => {
-    const sheet = sheetFor({ race: "human", eliteArchetype: "" });
-    const handlers = wire(sheet);
-
-    handlers[".elite-pick-btn:click"](ev());
-    expect(captured.dialog.title).toBe("Элитный архетип");
-
-    const picker = listenerHtml();
-    captured.dialog.render(picker);
-    await picker.handlers[".ep-item:click"](ev({ name: "Инквизитор" }));
-
-    expect(sheet.actor.updates[0]).toEqual({ "system.eliteArchetype": "Инквизитор" });
-  });
+describe("Элитный архетип", () => {
 
   it("подбор по расе: метка книги покрывает субрасы Друкхари", () => {
     const match = (system, entry) => eliteRaceMatch(sheetFor(system).actor, entry);

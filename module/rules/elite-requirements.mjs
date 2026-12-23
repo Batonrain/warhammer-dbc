@@ -104,12 +104,14 @@ export function eliteCost(base, taken = 0) {
   return b * Math.pow(2, Math.max(0, num(taken)));
 }
 
+/** Который по счёту: 0 — «первый». */
+export const eliteOrdinal = n => ["первый", "второй", "третий", "четвёртый", "пятый", "шестой"][n] ?? `${n + 1}-й`;
+
 /** Подпись множителя для подсказки: «×4 — третий Элитный архетип». */
 export function eliteCostNote(taken = 0) {
   const n = Math.max(0, num(taken));
   if (!n) return "";
-  const words = ["первый", "второй", "третий", "четвёртый", "пятый", "шестой"];
-  return `×${Math.pow(2, n)} — ${words[n] || `${n + 1}-й`} Элитный архетип`;
+  return `×${Math.pow(2, n)} — ${eliteOrdinal(n)} Элитный архетип`;
 }
 
 // ── Проверка одной записи ───────────────────────────────────────────────────

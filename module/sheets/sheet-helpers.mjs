@@ -1612,7 +1612,7 @@ function buildGetDataUncached(actor) {
   } else {
     context.headerCultureName = context.headerGeneSeedName;
   }
-  // Текст «что даёт» — для read-only панели на Записях (мутации Геносемени,
+  // Текст «что даёт» — для вкладки «Досье» (мутации Геносемени,
   // склонности/бонусы Культуры). Своя культура берётся из того же
   // легиона/ордена, что и Геносемя, если перенятой культуры нет.
   context.geneSeedText = context.selectedChapter?.geneseed || context.selectedLegion?.geneseed || "";

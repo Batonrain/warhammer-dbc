@@ -785,6 +785,10 @@ export function getChapter(legionId, chapterId) {
   const lg = getLegion(legionId);
   return lg ? (lg.chapters.find(c => c.id === chapterId) || null) : null;
 }
+/** Из чего выбирают Проклятье. Орден несёт своё: легионный выбор к нему не относится. */
+export function curseChoicesOf(legionId, chapterId) {
+  return (getChapter(legionId, chapterId) ?? getLegion(legionId))?.curseChoices ?? [];
+}
 /**
  * Отличия Геносемени в радиационной защите: поле `rad` ордена поверх поля
  * легиона (ордены без своего `rad` наследуют строку легиона — книга пишет им

@@ -276,6 +276,7 @@ Hooks.once("init", () => {
     "systems/warhammer-dbc/templates/actor/parts/adv-chars.hbs",
     "systems/warhammer-dbc/templates/actor/parts/adv-skill-row.hbs",
     "systems/warhammer-dbc/templates/actor/parts/adv-skills.hbs",
+    "systems/warhammer-dbc/templates/actor/parts/tab-dossier.hbs",
     "systems/warhammer-dbc/templates/actor/parts/tab-stats.hbs",
     "systems/warhammer-dbc/templates/actor/parts/tab-combat.hbs",
     "systems/warhammer-dbc/templates/actor/parts/tab-active-effects.hbs", // ← НОВОЕ, wdbc-xrsh

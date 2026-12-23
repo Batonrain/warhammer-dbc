@@ -11,7 +11,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { RACES } from "../constants/races.mjs";
-import { getLegion, getChapter, resolveCulture } from "../constants/legions.mjs";
+import { curseChoicesOf, getLegion, getChapter, resolveCulture } from "../constants/legions.mjs";
 import { cultureFxOf } from "../rules/legion-culture.mjs";
 import { geneseedTraitGrants } from "../rules/legion-geneseed.mjs";
 import { cultureCharGrantPatch, CULTURE_CHAR_GRANT_FLAG } from "../rules/legion-culture-grants.mjs";
@@ -362,17 +362,18 @@ async function grantCultureTraits(actor, names = []) {
  * Применяет легион/орден: создаёт Черты «Геносемя/Культура/Проклятье» с текстом
  * (и авто-эффектами, где есть числовые бонусы — Unnatural и т.п.). Повторный
  * запуск обновляет: старые легион-Черты (source «Легион») удаляются.
+ * curse — имя уже выбранного Проклятья («» — без него); не передано — спросит сама.
  */
-export async function applyLegion(actor, { createTraits }) {
+export async function applyLegion(actor, { createTraits, curse: picked }) {
   const gs = actor.system.geneSeed || {};
   const legion  = getLegion(gs.legion || "");
-  if (!legion) return ui.notifications.warn("Сначала выберите Легион на вкладке «Записи».");
+  if (!legion) return ui.notifications.warn("Сначала выберите Легион на вкладке «Досье».");
   const chapter = getChapter(gs.legion || "", gs.chapter || "");
   const effName = chapter ? `${legion.num} ${chapter.name}` : `${legion.num} ${legion.name}`;
   const geneseed = chapter ? chapter.geneseed : legion.geneseed;
   const curse    = chapter ? chapter.curse    : legion.curse;
   const effects  = (chapter && chapter.effects) || legion.effects || null;
-  const choices  = (chapter && chapter.curseChoices) || legion.curseChoices || null;
+  const choices  = curseChoicesOf(gs.legion, gs.chapter);
   const noCurse  = !curse || /^(нет проклятья|—)/i.test(curse.trim());
 
   // Культура может быть перенята у другого легиона/банды (геносемя сохраняется).
@@ -424,7 +425,8 @@ export async function applyLegion(actor, { createTraits }) {
   });
 
   // Если у проклятья есть варианты — даём выбрать.
-  if (choices && choices.length) {
+  if (choices.length) {
+    if (picked !== undefined) return apply(choices.find(c => c.name === picked) ?? null);
     const buttons = {};
     choices.forEach((ch, i) => {
       buttons[`c${i}`] = { label: ch.name, callback: () => apply(ch) };

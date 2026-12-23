@@ -1,0 +1,130 @@
+{{!-- Вкладка ДОСЬЕ Персонажа: раса, архетип, элитные архетипы, бог, Склонности, происхождение
+      и Стремления. В просмотре текст, в режиме развития («Редактировать») у тех же строк кнопки
+      и списки. Контекст: dossier (module/sheets/dossier-context.mjs), нажатия: tabs/slate.mjs.
+      Поля Стремлений слушает tabs/aspirations.mjs, .hw-select и .dv-select слушает actor-sheet.mjs. --}}
+<div class="tab dossier-tab advui {{#if (eq tab "dossier")}}active{{/if}}" data-tab="dossier" data-group="primary">
+  <section class="dos-part">
+    <h3 class="dos-head">Кто это</h3>
+    <div class="dos-duo">
+      {{#with dossier.race}}
+      <div class="dos-who" data-slot="race">
+        <small>Раса</small><strong>{{main}}{{#if alt}} <em>{{alt}}</em>{{/if}}</strong>
+        {{#unless applied}}<p class="dos-warn">Раса выбрана, но её Черты и Характеристики ещё не выданы.</p>{{/unless}}
+        <p>{{desc}}</p>
+        <div class="dos-acts">
+          {{#if @root.devMode}}{{#unless applied}}<button type="button" class="dos-btn main-act" data-action="raceApply" title="Выдать всё, что даёт раса">Применить</button>{{/unless}}
+          <button type="button" class="dos-btn" data-action="racePick">Сменить</button>
+          <button type="button" class="dos-btn" data-action="raceClear" title="Снять расу вместе с тем, что она дала">Снять</button>{{/if}}
+          {{#if applied}}<button type="button" class="dos-btn" data-action="raceOpen">Лист расы</button>{{/if}}
+        </div>
+      </div>
+      {{else}}
+      <div class="dos-who" data-slot="race">
+        <small>Раса</small><strong class="dos-none">не выбрана</strong>
+        {{#if @root.devMode}}<p>Выберите из списка или перетащите расу на лист.</p>
+        <div class="dos-acts"><button type="button" class="dos-btn main-act" data-action="racePick">Выбрать расу</button></div>{{/if}}
+      </div>
+      {{/with}}
+      {{#with dossier.archetype}}
+      <div class="dos-who dos-arch{{#if img}} with-art{{/if}}">
+        {{#if img}}<img src="{{img}}" alt=""/>{{/if}}
+        <small>Архетип</small><strong>{{main}}{{#if alt}} <em>{{alt}}</em>{{/if}}</strong>
+        <p>{{desc}}</p>
+        {{#if @root.devMode}}<div class="dos-acts"><button type="button" class="dos-btn" data-action="archetypeOpen">Сменить</button></div>{{/if}}
+      </div>
+      {{else}}
+      <div class="dos-who dos-arch">
+        <small>Архетип</small><strong class="dos-none">не выбран</strong>
+        {{#if @root.devMode}}<div class="dos-acts"><button type="button" class="dos-btn main-act" data-action="archetypeOpen">Выбрать архетип</button></div>{{/if}}
+      </div>
+      {{/with}}
+      {{#with dossier.subrace}}
+      <div class="dos-who" data-slot="subrace">
+        <small>Субраса</small>
+        {{#with picked}}
+        <strong>{{main}}{{#if alt}} <em>{{alt}}</em>{{/if}}</strong>
+        {{#unless applied}}<p class="dos-warn">Субраса выбрана, но её Черты ещё не выданы.</p>{{/unless}}
+        <p>{{desc}}</p>
+        <div class="dos-acts">
+          {{#if @root.devMode}}{{#unless applied}}<button type="button" class="dos-btn main-act" data-action="subraceApply" title="Выдать всё, что даёт субраса">Применить</button>{{/unless}}
+          <button type="button" class="dos-btn" data-action="subracePick">Сменить</button>
+          <button type="button" class="dos-btn" data-action="subraceClear" title="Снять субрасу вместе с тем, что она дала">Снять</button>{{/if}}
+          {{#if applied}}<button type="button" class="dos-btn" data-action="subraceOpen">Лист субрасы</button>{{/if}}
+        </div>
+        {{else}}
+        <strong class="dos-none">не выбрана</strong>
+        {{#if ../hint}}<p>{{../hint}}</p>{{else}}{{#if @root.devMode}}<div class="dos-acts"><button type="button" class="dos-btn main-act" data-action="subracePick">Выбрать субрасу</button></div>{{/if}}{{/if}}
+        {{/with}}
+      </div>
+      {{/with}}
+    </div>
+  </section>
+
+  <section class="dos-part">
+    <h3 class="dos-head">Элитные архетипы{{#if dossier.elites.length}}<span>взято <b>{{dossier.elites.length}}</b>, потрачено <b>{{dossier.eliteSpent}}</b> опыта</span>{{/if}}</h3>
+    {{#each dossier.elites as |e|}}
+    <div class="dos-elite">
+      <div>{{#if e.id}}<button type="button" class="dos-name" data-action="itemSheetOpen" data-item-id="{{e.id}}" title="Открыть лист архетипа">{{e.main}}</button>{{else}}<strong>{{e.main}}</strong>{{/if}}<small>{{e.alt}}</small></div>
+      <p>{{#if e.id}}{{#if e.chars}}<b>{{e.chars}}</b>{{/if}}{{e.traits}}{{else}}Вписан вручную, предмета за ним нет{{/if}}</p>
+      <span class="dos-paid">{{#if e.id}}{{e.paid}}<small>{{e.nth}}</small>{{/if}}</span>
+      {{#if @root.devMode}}<button type="button" class="dos-x" data-action="eliteDrop" data-item-id="{{e.id}}" data-name="{{e.name}}" title="Снять архетип{{#if e.paid}} и вернуть {{e.paid}} опыта{{/if}}" aria-label="Снять архетип {{e.main}}">✕</button>{{/if}}
+    </div>
+    {{else}}<p class="dos-none">Пока ни одного.</p>{{/each}}
+    {{#if devMode}}<div class="dos-add"><button type="button" class="dos-btn main-act" data-action="eliteAdd">＋ Добавить элитный архетип</button><span>{{#if dossier.eliteNext}}{{dossier.eliteNext}}; {{/if}}свободно {{xpBar.free}} опыта</span></div>{{/if}}
+  </section>
+
+  {{#if (or showPatronPicker usesAptitudes dossier.god)}}
+  <section class="dos-part">
+    <h3 class="dos-head">{{#if (or showPatronPicker dossier.god)}}Бог{{#if usesAptitudes}} и Склонности{{/if}}{{else}}Склонности{{/if}}<span>от них зависят цены развития</span></h3>
+    {{#if (or showPatronPicker dossier.god)}}<div class="dos-row"><small>Бог</small><div class="dos-god">{{#if dossier.god}}{{dossier.god}}{{else}}<i class="dos-none">не выбран</i>{{/if}}</div>{{#if (and devMode showPatronPicker)}}<button type="button" class="dos-btn" data-action="patronOpen" title="Сменить бога: видно, что подешевеет и сколько опыта вернётся">{{#if dossier.god}}Сменить{{else}}Выбрать{{/if}}</button>{{/if}}</div>{{/if}}
+    {{#if usesAptitudes}}<div class="dos-row"><small>Склонности {{dossier.aptLine.count}} из {{dossier.aptLine.total}}</small><div>{{#if dossier.aptLine.names}}{{dossier.aptLine.names}}{{else}}<i class="dos-none">не выбраны</i>{{/if}}</div>{{#if devMode}}<button type="button" class="dos-btn" data-action="aptitudesOpen" title="Выбрать Склонности: видно, что подешевеет и сколько опыта вернётся">Выбрать</button>{{/if}}</div>{{/if}}
+  </section>
+  {{/if}}
+
+  {{#if dossier.origin.length}}
+  <section class="dos-part">
+    <h3 class="dos-head">Происхождение</h3>
+    {{#each dossier.origin as |o|}}
+    <div class="dos-row"><small>{{o.label}}</small>
+      <div>{{#if (and @root.devMode o.field.options)}}<select aria-label="{{o.label}}"{{#if o.field.cls}} class="{{o.field.cls}}"{{else}} name="{{o.field.name}}"{{/if}}>{{{o.field.options}}}</select>
+        {{else if (and @root.devMode o.field.input)}}<input type="text" name="{{o.field.name}}" value="{{o.value}}" aria-label="{{o.label}}"/>
+        {{else if o.value}}{{o.value}}{{else}}<i class="dos-none">не выбрано</i>{{/if}}
+        {{#if o.text}}<p>{{o.text}}</p>{{/if}}</div>
+      {{#if (and @root.devMode o.field.legion)}}<button type="button" class="dos-btn" data-action="legionOpen" title="Легион и орден: геносемя и культура">{{#if o.value}}Сменить{{else}}Выбрать{{/if}}</button>{{/if}}
+    </div>
+    {{/each}}
+  </section>
+  {{/if}}
+
+  <section class="dos-part">
+    <h3 class="dos-head">Стремления</h3>
+    {{#if devMode}}
+    <div class="notes-aspir-row">
+      {{#each aspirationSlots as |a|}}
+      <div class="header-cell header-cell-aspir"> <label>{{a.label}}</label>
+        <div class="aspir-controls">
+          {{#if a.custom}}
+          <input type="text" class="aspir-custom-name" data-index="{{a.idx}}" value="{{a.name}}" placeholder="Своё стремление"/>
+          <input type="text" class="aspir-custom-mods" data-index="{{a.idx}}" value="{{a.mods}}" placeholder="Модификаторы"/>
+          {{else}}
+          <select class="aspir-select" data-index="{{a.idx}}" title="{{#if a.mods}}{{a.mods}}{{else}}Выберите Стремление{{/if}}"> <option value="">— выбрать —</option>
+            {{#each a.options as |e|}}<option value="{{e.id}}" {{#if (eq e.id a.id)}}selected{{/if}} title="{{e.mods}}">{{e.name}}</option>{{/each}}
+            <option value="__custom__">Своё…</option>
+          </select>
+          {{/if}}
+          <button type="button" class="aspir-roll" data-index="{{a.idx}}" title="Бросить d10 по таблице «{{a.label}}»">🎲</button>
+          <button type="button" class="aspir-remove" data-index="{{a.idx}}" title="Очистить">✕</button>
+        </div>
+        <div class="aspir-mods-line {{#if a.noMods}}aspir-mods-off{{/if}}" title="{{#if a.noMods}}Модификаторы не применяются: запись служит только скелетом характера{{else}}Модификаторы применяются к Характеристикам автоматически при выборе{{/if}}">{{#if a.mods}}{{a.mods}}{{else}}&nbsp;{{/if}}</div>
+        {{#if (eq a.pickState "needed")}}<button type="button" class="aspir-repick aspir-repick-needed" data-index="{{a.idx}}" title="Для этого Стремления ещё не выбраны Характеристики: бонус и штрафы пока не применены">⚠ Выбрать Характеристики</button>{{else if (eq a.pickState "chosen")}}<button type="button" class="aspir-repick" data-index="{{a.idx}}" title="Изменить выбор Характеристик">✎ Изменить выбор</button>{{/if}}
+        {{#if a.id}}<label class="aspir-nomods-lbl" title="Стремление остаётся скелетом характера, но бонусы и штрафы к Характеристикам не применяются (стр. 22)"><input type="checkbox" class="aspir-nomods" data-index="{{a.idx}}" {{#if a.noMods}}checked{{/if}}/> без модификаторов</label>{{/if}}
+      </div>
+      {{/each}}
+    </div>
+    {{else}}
+    {{#each dossier.aspirations as |a|}}
+    <div class="dos-row"><small>{{a.label}}</small><div>{{#if a.name}}{{a.main}}{{#if a.alt}} <em>{{a.alt}}</em>{{/if}}{{#if a.mods}} <em class="mods{{#if a.noMods}} off{{/if}}"{{#if a.noMods}} title="Модификаторы не применяются"{{/if}}>{{a.mods}}</em>{{/if}}{{else}}<i class="dos-none">не выбрано</i>{{/if}}{{#if (eq a.pickState "needed")}}<p class="dos-warn">Не выбраны Характеристики: бонус и штрафы пока не применены.</p>{{/if}}{{#if a.desc}}<p>{{a.desc}}</p>{{/if}}</div></div>
+    {{/each}}
+    {{/if}}
+  </section>
+</div>{{!-- /tab dossier --}}
