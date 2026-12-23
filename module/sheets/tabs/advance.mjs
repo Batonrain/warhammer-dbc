@@ -227,8 +227,19 @@ export async function recalcAllAdvanceCosts(actor) {
  * Сколько опыта вернёт смена набора Склонностей (минус — сколько придётся
  * доплатить). Считает тем же проходом, что и сам пересчёт, ничего не записывая.
  */
-export function aptitudeRefund(actor, aptitudes) {
-  const { system, items } = withRulesCache(() => advanceCostUpdates(actor, aptitudes));
+export const aptitudeRefund = (actor, aptitudes) => refundOf(actor, withRulesCache(() => advanceCostUpdates(actor, aptitudes)));
+
+/** Тот же персонаж с другим богом и Стереотипом: только чтобы спросить цены, сам актор не меняется. */
+export function withPatron(actor, { god, stereotype }) {
+  const system = Object.create(actor.system, { patronGod: { value: god }, patronStereotype: { value: stereotype } });
+  return Object.create(actor, { system: { value: system } });
+}
+
+/** Сколько опыта вернёт смена бога и Стереотипа (стр. 23), минус — сколько придётся доплатить. */
+export const patronRefund = (actor, pick, as = withPatron(actor, pick)) => refundOf(actor, withRulesCache(() => advanceCostUpdates(as)));
+
+/** Разница между ценами на листе и пересчитанными. */
+function refundOf(actor, { system, items }) {
   const num = v => Number(v) || 0;
   let refund = 0;
   for (const [path, next] of Object.entries(system)) {

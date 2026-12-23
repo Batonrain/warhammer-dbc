@@ -92,7 +92,7 @@ describe("зритель", () => {
   it("кнопки, которые меняют персонажа, в список просмотра не входят", () => {
     let asked = "";
     enableViewControls({ querySelectorAll: sel => { asked = sel; return []; } });
-    for (const action of ["advStep", "itemToChat", "talentManualAdd", "patronToggle"]) expect(asked).not.toContain(action);
+    for (const action of ["advStep", "itemToChat", "talentManualAdd", "patronOpen"]) expect(asked).not.toContain(action);
   });
 });
 

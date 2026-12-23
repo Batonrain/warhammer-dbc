@@ -1710,8 +1710,26 @@ body.wh-aiming #board, body.wh-aiming canvas {
 .apt-body .apt-diff p { margin: 0; font-size: .82em; line-height: 1.45; color: var(--wh-text-mid); }
 .apt-body .apt-hint { margin: 0; font-size: .78em; color: var(--wh-text-mid); }
 .apt-body .apt-over { margin: 0; font-size: .82em; color: #ffb84d; }
+/* Окно «Покровитель» (apps/patron-picker.mjs) на той же сетке: боги, Стереотип, итог. */
+.apt-body.god-body { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) 270px; }
+.apt-body.god-body.no-stereotype { grid-template-columns: minmax(0, 1fr) 270px; }
+.god-body :is(.apt-row small, .apt-hint) { font-size: .84em; }
+.god-body .god-row { display: flex; align-items: stretch; border-bottom: 1px solid rgba(77,255,166,.1); }
+.god-body .god-row .apt-row { flex: 1; min-width: 0; grid-template-columns: 34px minmax(0, 1fr); padding: 9px 8px; border-bottom: 0; }
+.god-body .god-sigil {
+  grid-row: span 2; align-self: center; width: 34px; height: 34px; background: var(--pg);
+  -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat;
+}
+.god-body .god-row .apt-row strong, .god-body .god-row .apt-row[aria-pressed="true"] strong { color: var(--pg); }
+.god-body .god-row .apt-row[aria-pressed="true"] { background: color-mix(in srgb, var(--pg) 18%, transparent); box-shadow: inset 3px 0 0 var(--pg); }
+.god-body .god-favor {
+  flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; width: 58px; height: auto; min-height: 0; margin: 0; padding: 0;
+  color: var(--wh-text-mid); background: none; border: 0; border-left: 1px solid rgba(77,255,166,.1); border-radius: 0; font-variant-numeric: tabular-nums;
+}
+.god-body .god-favor:hover { color: var(--wh-text); background: rgba(77,255,166,.08); box-shadow: none; }
+.god-body .god-favor i { margin: 0; font-size: .7em; }
 @media (max-width: 860px) {
-  .apt-body { grid-template-columns: minmax(0, 1fr); }
+  .apt-body, .apt-body.god-body, .apt-body.god-body.no-stereotype { grid-template-columns: minmax(0, 1fr); }
   .apt-body .apt-sum { border-left: 0; border-top: 1px solid var(--wh-border); }
 }
 

@@ -47,6 +47,7 @@ import { characterContext }      from "../sheets/character-context.mjs";
 import { generateName, cultureForRace } from "../rules/name-generator.mjs";
 import { CHARACTERISTICS } from "../constants/characteristics.mjs";
 import { aptitudeLine, openAptitudePicker } from "./aptitude-picker.mjs";
+import { openPatronPicker, patronLine } from "./patron-picker.mjs";
 import { CREATION_ROLL_CHARS, creationBonusRolls, creationCharSum, rollCharDice, charSetFromDice,
          rollFormula, rollFormulaForChar, APT_CHAR_KEYS, APT_OTHER_KEYS, APT_PICK, resolveCreation,
          grantCreationSkills, grantMechanicusImplants, grantMechanicumImplantsTrait,
@@ -56,8 +57,7 @@ import { allowedMethods, effectiveBonusRolls, pointBuyPool, effectiveShifts, poi
          defaultPointBuy, checkPointBuy, canStepPointBuy, applyShifts, completeShifts,
          POINTBUY_MIN, POINTBUY_MAX, SHIFT_STEP } from "../rules/starting-characteristics.mjs";
 import { worldCreationMethod } from "../constants/creation-method.mjs";
-import { CHAOS_PATRONS, godAttentionTip } from "../constants/chaos-patron.mjs";
-import { effectivePricingMode, charStereotypesFor } from "../constants/patronage.mjs";
+import { effectivePricingMode } from "../constants/patronage.mjs";
 import { ASPIRATION_TABLES } from "../constants/aspirations.mjs";
 import { aspirationOptions, aspirationByKey, aspirationPickState } from "./aspirations.mjs";
 import { activateAspirationListeners } from "../sheets/tabs/aspirations.mjs";
@@ -1363,13 +1363,6 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this._pricingMode === "mixed") return this._aptitudesReady() && this._patronReady();
     return this._aptitudesReady();
   }
-  _setPatronGod(key) {
-    this.pickedPatronGod = key;
-    // Смена Бога сбрасывает стереотип — старый почти наверняка принадлежит
-    // другому Богу (CHAR_STEREOTYPES), оставлять его выбранным бессмысленно.
-    this.pickedPatronStereotype = "";
-  }
-  _setPatronStereotype(key) { this.pickedPatronStereotype = key; }
 
   _charStepContext() {
     this._ensureCharState();
@@ -1399,16 +1392,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       usesAptitudes: this._pricingMode !== "patronage",
       usesPatron: this._pricingMode === "patronage" || this._pricingMode === "mixed",
       patronReady: this._patronReady(),
-      patronGods: CHAOS_PATRONS.map(p => ({ key: p.key, label: p.label, selected: p.key === this.pickedPatronGod, tip: godAttentionTip(p.key) })),
-      patronGodTip: godAttentionTip(this.pickedPatronGod),
-      // "undivided" (Неделимый) не имеет записей в CHAR_STEREOTYPES — стереотип
-      // для него не существует, строка выбора должна скрываться целиком.
-      usesPatronStereotype: !!this.pickedPatronGod && this.pickedPatronGod !== "undivided",
-      patronStereotypes: (this.pickedPatronGod && this.pickedPatronGod !== "undivided")
-        ? charStereotypesFor(this.pickedPatronGod).map(s => ({
-            key: s.key, label: s.label, selected: s.key === this.pickedPatronStereotype
-          }))
-        : []
+      patronLine: patronLine({ god: this.pickedPatronGod, stereotype: this.pickedPatronStereotype })
     };
   }
 
@@ -1469,6 +1453,16 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     const picked = await openAptitudePicker(this.actor, { picked: [...this.pickedApts], strict: true });
     if (!picked) return;
     this.pickedApts = new Set(picked);
+    this.render(false);
+  }
+
+  /** Окно «Покровитель» — то же, что на листе. Склонности ещё не на акторе, а Смешанная цена их читает. */
+  async _pickPatron() {
+    const picked = await openPatronPicker(this.actor, { strict: true, aptitudes: [...this.pickedApts],
+      picked: { god: this.pickedPatronGod, stereotype: this.pickedPatronStereotype } });
+    if (!picked) return;
+    this.pickedPatronGod = picked.god;
+    this.pickedPatronStereotype = picked.stereotype;
     this.render(false);
   }
 
@@ -2508,8 +2502,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       this.render(false);
     });
     on(".wiz-apt-open", "click", ev => { ev.preventDefault(); return this._pickAptitudes(); });
-    on(".wiz-patron-god", "change", ev => { this._setPatronGod(ev.currentTarget.value); this.render(false); });
-    on(".wiz-patron-stereotype", "change", ev => { this._setPatronStereotype(ev.currentTarget.value); this.render(false); });
+    on(".wiz-patron-open", "click", ev => { ev.preventDefault(); return this._pickPatron(); });
 
     // ── Этап 3/1: ИЛИ/спец-выборы Конструктора, собранные в форму шага ──
     // Ни один из этих обработчиков больше НЕ применяет выбор сразу — только

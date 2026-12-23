@@ -13,10 +13,11 @@ import { esc } from "../../helpers/utils.mjs";
 import { searchKey } from "../../rules/psy-schools.mjs";
 import { whenEditable } from "../v2-helpers.mjs";
 import { editAptitudes } from "../../apps/aptitude-picker.mjs";
+import { editPatron } from "../../apps/patron-picker.mjs";
 
 /** Новое состояние окна: по одному на открытый лист. */
 export const newSlateState = () => ({
-  dev: false, afford: false, capsAll: false, infamy: false, patron: false, focus: false, price: "",
+  dev: false, afford: false, capsAll: false, infamy: false, focus: false, price: "",
   open: new Set(), closedSchools: new Set(), find: {}
 });
 
@@ -24,7 +25,6 @@ export const newSlateState = () => ({
 const TOGGLES = {
   affordToggle:  { key: "afford",  cls: "afford",       attr: "aria-pressed" },
   infamyToggle:  { key: "infamy",  cls: "infamy-open",  attr: "aria-expanded" },
-  patronToggle:  { key: "patron",  cls: "patron-open",  attr: "aria-expanded" },
   focusEdit:     { key: "focus",   cls: "focus-open",   attr: "aria-expanded" },
   capsAll:       { key: "capsAll", cls: "caps-all",     attr: "aria-expanded", host: ".caps-panel" }
 };
@@ -196,12 +196,12 @@ export const SLATE_ACTIONS = {
   affordToggle:  toggle("affordToggle"),
   priceCat: onPriceCat,
   infamyToggle:  toggle("infamyToggle"),
-  patronToggle:  toggle("patronToggle"),
   rowOpen: onRowOpen,
   slateJump: onSlateJump,
   itemSheetOpen: onItemSheetOpen,
   itemToChat: whenEditable(onItemToChat),
   advStep: whenEditable(onAdvStep),
+  patronOpen: whenEditable(function () { return editPatron(this.actor); }),
   aptitudesOpen: whenEditable(function () { return editAptitudes(this.actor); }),
   talentManualAdd: whenEditable(onTalentManualAdd)
 };

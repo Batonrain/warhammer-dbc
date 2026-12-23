@@ -77,12 +77,12 @@ export function pricedByAptitudes(actor, talents = []) {
   ].filter(o => catAt(o, GENERAL) !== o.cats[Math.min(2, o.apts.length)]));
 }
 
-const tally = list => ({ names: list.filter(o => !o.talent).map(o => o.name), talents: list.filter(o => o.talent).length });
+export const tally = list => ({ names: list.filter(o => !o.talent).map(o => o.name), talents: list.filter(o => o.talent).length });
 
 /** Что удешевляет Склонность: { names, talents }. Саму себя Характеристика не называет. */
 export const aptitudeCovers = (key, priced) => tally(priced.filter(o => o.self !== key && o.apts.includes(key)));
 
-const RANK = { enemy: 0, neutral: 1, ally: 2 };
+export const RANK = { enemy: 0, neutral: 1, ally: 2 };
 
 /** Что подешевеет (up) и подорожает (down) при смене набора. */
 export function aptitudeDiff(priced, from, to) {
@@ -117,19 +117,27 @@ function columnHtml({ label, keys, want }, draft, covers, strict) {
   return `<div class="apt-col"><h3>${label}<span class="${state}">${on} из ${want}</span></h3>${rows}</div>`;
 }
 
-/** Правая колонка: опыт (если за что-то уже платили), итог смены, подсказка. */
-function summaryHtml(actor, { picked, draft, priced, strict }) {
+/** Опыт после смены; пусто, если ещё ни за что не платили. */
+export function moneyHtml(actor, refund) {
   const xp = actor.system.experience ?? {}, spent = Number(xp.spent) || 0;
-  const same = draft.join() === picked.join();
-  const refund = strict || same ? 0 : aptitudeRefund(actor, draft);
-  const money = strict || !spent ? "" : `<dl class="apt-money">
+  return !spent ? "" : `<dl class="apt-money">
       <dt>Потрачено</dt><dd>${spent - refund}</dd>
       <dt>Свободно</dt><dd class="big">${(Number(xp.current) || 0) + refund}</dd>
       ${refund ? `<dt>${refund > 0 ? "Вернётся" : "Доплата"}</dt><dd class="${refund > 0 ? "up" : "down"}">${Math.abs(refund)}</dd>` : ""}
     </dl>`;
-  const diff = aptitudeDiff(priced, picked, draft);
+}
+
+/** «Подешевеет» и «Подорожает»; пусто, если цены те же. */
+export function changesHtml({ up, down }) {
   const part = (cls, head, d) => (d.names.length || d.talents) ? `<section class="apt-diff ${cls}"><h4>${head}</h4><p>${esc(diffText(d))}</p></section>` : "";
-  const changes = part("up", "Подешевеет", diff.up) + part("down", "Подорожает", diff.down);
+  return part("up", "Подешевеет", up) + part("down", "Подорожает", down);
+}
+
+/** Правая колонка: опыт (если за что-то уже платили), итог смены, подсказка. */
+function summaryHtml(actor, { picked, draft, priced, strict }) {
+  const same = draft.join() === picked.join();
+  const money = strict ? "" : moneyHtml(actor, same ? 0 : aptitudeRefund(actor, draft));
+  const changes = changesHtml(aptitudeDiff(priced, picked, draft));
   const extra = !strict && draft.length > APTITUDES_TOTAL
     ? `<p class="apt-over">Выбрано ${draft.length}. По книге Склонностей ${APTITUDES_TOTAL}, девятую даёт раса или Путь.</p>` : "";
   const hint = strict ? "Две совпавшие Склонности дают дружественную цену, одна нейтральную, ни одной враждебную."
@@ -138,7 +146,7 @@ function summaryHtml(actor, { picked, draft, priced, strict }) {
 }
 
 /** Таланты библиотек: только поля, от которых зависит цена. */
-async function libraryTalents() {
+export async function libraryTalents() {
   const packs = TALENT_LIB_PACKS.map(id => game.packs.get(id)).filter(Boolean);
   const lists = await Promise.all(packs.map(async pack => {
     const index = await pack.getIndex({ fields: ["system.aptitudes", "system.specialization"] });
@@ -147,21 +155,24 @@ async function libraryTalents() {
   return lists.flat();
 }
 
-/** Открытые окна по актору: второе нажатие поднимает уже открытое. */
+/** Открытые окна по ключу: второе нажатие поднимает уже открытое. */
 const opened = new Map();
+
+/** Показать окно, если такого ещё нет. show(shown) отдаёт окно в shown, когда оно нарисовано. */
+export async function singleWindow(key, show) {
+  if (opened.has(key)) { opened.get(key)?.bringToFront(); return null; }
+  opened.set(key, null);
+  try { return await show(dialog => opened.set(key, dialog)); }
+  finally { opened.delete(key); }
+}
 
 /**
  * Открыть окно. strict — Мастер создания: ровно 4 + 4 и без опыта (в Мастере его
  * ещё не тратили). Возвращает выбранный набор или null, если окно закрыли.
  */
-export async function openAptitudePicker(actor, options) {
-  if (opened.has(actor.id)) { opened.get(actor.id)?.bringToFront(); return null; }
-  opened.set(actor.id, null);
-  try { return await showAptitudePicker(actor, options); }
-  finally { opened.delete(actor.id); }
-}
+export const openAptitudePicker = (actor, options) => singleWindow(`apt:${actor.id}`, shown => showAptitudePicker(actor, options, shown));
 
-async function showAptitudePicker(actor, { picked: start, strict = false }) {
+async function showAptitudePicker(actor, { picked: start, strict = false }, shown) {
   const picked = orderAptitudes(start);
   let draft = picked;
   const priced = pricedByAptitudes(actor, await libraryTalents());
@@ -183,7 +194,7 @@ async function showAptitudePicker(actor, { picked: start, strict = false }) {
     ],
     rejectClose: false,
     render: (_event, dialog) => {
-      opened.set(actor.id, dialog);
+      shown(dialog);
       const root = dialog.element, box = root.querySelector(".apt-body");
       const sync = () => { root.querySelector('button[data-action="save"]').disabled = !canSave(); };
       box.addEventListener("click", ev => {

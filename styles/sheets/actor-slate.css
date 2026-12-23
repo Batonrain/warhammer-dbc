@@ -331,11 +331,6 @@ body.wh-classic-ui .wh-slate .window-title { display: block; }
 .wh-slate .afford-check:hover { color: var(--cg); background: none; box-shadow: none; }
 .wh-slate .afford-check::before { content: ""; width: 15px; height: 15px; border: 1px solid var(--cg-dim); border-radius: 3px; }
 .wh-slate .afford-check[aria-pressed="true"]::before { background: var(--cg); border-color: var(--cg); box-shadow: inset 0 0 0 3px #06120c; }
-.wh-slate .patron-editor { display: none; padding: 0 16px 12px; }
-.wh-slate.patron-open .patron-editor { display: block; }
-.wh-slate .patron-editor .chaos-patron-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.wh-slate .patron-editor .patron-stereotype-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 0.82em; color: var(--wh-text-mid); }
-.wh-slate .patron-editor .patron-stereotype-select { flex: 0 1 380px; }
 
 /* Вкладка занимает высоту окна и сама не прокручивается: прокрутка своя у каждой панели.
    Если окно сжали ниже минимума, прокручивается тело листа, как обычно. */

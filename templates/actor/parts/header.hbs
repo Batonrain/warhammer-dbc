@@ -48,7 +48,7 @@
     <dl class="b-facts">{{#each dossier as |f|}}<div{{#if f.god}} class="b-god"{{/if}}><dt>{{f.label}}</dt><dd>{{f.value}}</dd></div>{{/each}}</dl>
   </div>
   {{#if devMode}}
-  {{#if showPatronPicker}}<button type="button" class="b-set b-god" data-action="patronToggle" title="Сменить бога{{#if usesPatronStereotype}}, Стереотип{{/if}} и Благосклонность"><small>Бог</small><i class="fas fa-pen"></i><strong>{{#if patronLabel}}{{patronLabel}}{{else}}не выбран{{/if}}{{#if usesPatronStereotype}}<br/>{{#if stereotypeLabel}}{{stereotypeLabel}}{{else}}стереотип не выбран{{/if}}{{/if}}</strong></button>{{/if}}
+  {{#if showPatronPicker}}<button type="button" class="b-set b-god" data-action="patronOpen" title="Сменить бога: видно, что подешевеет и сколько опыта вернётся"><small>Бог</small><i class="fas fa-pen"></i><strong>{{#if patronLabel}}{{patronLabel}}{{else}}не выбран{{/if}}{{#if usesPatronStereotype}}<br/>{{#if stereotypeLabel}}{{stereotypeLabel}}{{else}}стереотип не выбран{{/if}}{{/if}}</strong></button>{{/if}}
   {{#if usesAptitudes}}<button type="button" class="b-set" data-action="aptitudesOpen" title="Выбрать Склонности: видно, что подешевеет и сколько опыта вернётся"><small>Склонности {{aptLine.count}} из {{aptLine.total}}</small><i class="fas fa-pen"></i><strong>{{#if aptLine.names}}{{aptLine.names}}{{else}}не выбраны{{/if}}</strong></button>{{/if}}
   {{/if}}
   {{#if infamy}}
