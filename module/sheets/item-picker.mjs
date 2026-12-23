@@ -339,11 +339,24 @@ export function promptSpecChoice(doc, opts) {
 }
 
 /**
+ * Проходит ли строка каталога фильтры (данные строки — её data-атрибуты).
+ * Цены нет у Талантов, чьи Склонности выбирают при покупке: «По карману» их
+ * оставляет, решать за игрока нечего.
+ */
+export function pickRowMatches({ name = "", tier, req, cost }, { q = "", tier: only = 0, req: metOnly = false, afford = false, xp = 0 } = {}) {
+  if (q && !name.includes(q)) return false;
+  if (only && Number(tier) !== only) return false;
+  if (metOnly && req === "fail") return false;
+  return !(afford && cost !== "" && Number(cost) > xp);
+}
+
+/**
  * Пикер добавления Талантов/Черт прямо с листа (без лазания в компендиум).
  * Группировка по типам корбука (папки компендиума, стр. 62-105) + Аэльдари.
  * Поиск, раскрытие описания стрелкой, добавление по «＋». kind: "talent"|"trait".
+ * tier — с каким фильтром уровня открыть список Талантов (0 — все уровни).
  */
-export async function openItemPicker(actor, kind) {
+export async function openItemPicker(actor, kind, { tier: onlyTier = 0 } = {}) {
   const PACKS = { trait: TRAIT_LIB_PACKS, mutation: ["warhammer-dbc.mutations"],
                   talent: TALENT_LIB_PACKS };
   const packNames = PACKS[kind] || PACKS.talent;
@@ -393,7 +406,7 @@ export async function openItemPicker(actor, kind) {
           ? `<span class="pick-req pick-req-${chk.state}" title="${reqTitle}">${esc(d.system.requirement)}</span>`
           : "";
         const ben  = esc(d.system.benefit || d.system.description || "—");
-        let cost = "";
+        let cost = "", price = "";
         if (kind === "talent" && hasXP) {
           // Mastery / Beyond Human наследуют склонности выбранной Х-ки/Навыка
           // (стр. 62) — цена станет известна только после выбора привязки.
@@ -410,6 +423,7 @@ export async function openItemPicker(actor, kind) {
             // Причина — по тому же режиму цены, что и категория выше (task-bd8d):
             // при Покровительстве цена считается по Покровителю, а не по Склонностям.
             const why = talentPriceReason(actor, d, charApts, { forced });
+            price = xp;
             cost = `<span class="pick-cost cost-${cat}" title="${ALIGN_LABEL[cat]} — ${why}">${xp} XP</span>`;
           }
         }
@@ -417,7 +431,7 @@ export async function openItemPicker(actor, kind) {
         const addBtn = lock
           ? `<button type="button" class="pick-add" data-id="${d.id}" disabled title="${esc(lock)}">🔒</button>`
           : `<button type="button" class="pick-add" data-id="${d.id}" title="Купить и добавить на лист">＋</button>`;
-        return `<div class="pick-row${chk.state === "fail" ? " pick-unmet" : ""}${lock ? " pick-row-locked" : ""}" data-name="${esc(String(d.name).toLowerCase())}" data-req="${chk.state}">
+        return `<div class="pick-row${chk.state === "fail" ? " pick-unmet" : ""}${lock ? " pick-row-locked" : ""}" data-name="${esc(String(d.name).toLowerCase())}" data-req="${chk.state}" data-tier="${d.system.tier || 0}" data-cost="${price}">
           <div class="pick-head">
             <button type="button" class="pick-exp" title="Показать описание">▸</button>
             <span class="pick-name" title="Раскрыть">${esc(d.name)}</span>${tier}${req}${cost}
@@ -452,11 +466,22 @@ export async function openItemPicker(actor, kind) {
       </button>
     </div>` : "";
 
+  // Фильтры каталога Талантов: уровень, выполненные требования, цена.
+  const filterControls = kind === "talent" ? `
+    <div class="pick-top pick-filters">
+      <span class="pick-seg" role="group" aria-label="Уровень таланта">${[0, 1, 2, 3].map(t =>
+        `<button type="button" class="pick-tier-btn" data-tier="${t}" aria-pressed="${t === onlyTier}">${t || "Все уровни"}</button>`).join("")}</span>
+      <button type="button" class="pick-tog" data-filter="req" aria-pressed="false">Требования выполнены</button>
+      ${hasXP ? `<button type="button" class="pick-tog" data-filter="afford" aria-pressed="false" title="Скрыть то, на что не хватает опыта">По карману</button>` : ""}
+      <span class="pick-found"></span>
+    </div>` : "";
+
   const content = `<div class="wh-item-picker">
     <div class="pick-top">
       <input type="text" class="pick-search" placeholder="Поиск ${kindLabel}…"/>
       <button type="button" class="pick-custom" title="Создать свой ${kindLabel} с нуля">＋ Своё</button>
     </div>
+    ${filterControls}
     ${gateControls}
     <div class="pick-list">${body || "<em>Пусто</em>"}</div>
   </div>`;
@@ -605,8 +630,10 @@ export async function openItemPicker(actor, kind) {
 
       // Видимость групп: скрытые по поиску (нет совпадений) ИЛИ, если включён
       // чекбокс «Скрывать недоступные», заблокированные по условию листа.
+      const filters = { tier: onlyTier, req: false, afford: false };
       const applyGroupVisibility = () => {
-        const q = html.find(".pick-search").val().toLowerCase().trim();
+        // Под фильтром список короткий: раскрываем его, как и при поиске.
+        const q = html.find(".pick-search").val().toLowerCase().trim() || filters.tier || filters.req || filters.afford;
         html.find(".pick-group").each((_, gr) => {
           if (hideLocked && gr.classList.contains("pick-group-locked")) { gr.style.display = "none"; return; }
           const hits = gr.querySelectorAll(".pick-row:not(.pick-hidden)").length;
@@ -618,11 +645,33 @@ export async function openItemPicker(actor, kind) {
         });
       };
 
-      html.find(".pick-search").on("input", ev => {
-        const q = ev.currentTarget.value.toLowerCase().trim();
-        html.find(".pick-row").each((_, r) => { r.classList.toggle("pick-hidden", !!q && !(r.dataset.name || "").includes(q)); });
+      const applyRowFilters = () => {
+        const q  = html.find(".pick-search").val().toLowerCase().trim();
+        const xp = Number(actor.system.experience?.current) || 0;
+        let found = 0, all = 0;
+        html.find(".pick-row").each((_, r) => {
+          const hide = !pickRowMatches(r.dataset, { ...filters, q, xp });
+          r.classList.toggle("pick-hidden", hide);
+          all += 1; if (!hide) found += 1;
+        });
+        html.find(".pick-found").text(found === all ? `всего ${all}` : `${found} из ${all}`);
         applyGroupVisibility();
+      };
+      html.find(".pick-search").on("input", applyRowFilters);
+      html.find(".pick-tier-btn").on("click", ev => {
+        ev.preventDefault();
+        filters.tier = Number(ev.currentTarget.dataset.tier);
+        html.find(".pick-tier-btn").each((_, b) => { b.setAttribute("aria-pressed", String(Number(b.dataset.tier) === filters.tier)); });
+        applyRowFilters();
       });
+      html.find(".pick-tog").on("click", ev => {
+        ev.preventDefault();
+        const btn = ev.currentTarget, key = btn.dataset.filter;
+        filters[key] = !filters[key];
+        btn.setAttribute("aria-pressed", String(filters[key]));
+        applyRowFilters();
+      });
+      if (kind === "talent") applyRowFilters();
 
       html.find(".pick-hide-locked-cb").on("change", ev => {
         hideLocked = ev.currentTarget.checked;
@@ -654,8 +703,8 @@ export async function openItemPicker(actor, kind) {
  */
 export function attachItemPicker(SheetClass) {
   if (!SheetClass.prototype._openItemPicker) {
-    SheetClass.prototype._openItemPicker = function(kind) {
-      return openItemPicker(this.actor, kind);
+    SheetClass.prototype._openItemPicker = function(kind, options) {
+      return openItemPicker(this.actor, kind, options);
     };
   }
 }

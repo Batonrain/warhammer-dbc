@@ -68,6 +68,8 @@ import { woundLossUpdates } from "../rules/wounds.mjs";
 import { activateBodyListeners } from "./tabs/body.mjs";
 import { activatePossessionListeners } from "./tabs/possession.mjs";
 import { activateAdvanceListeners, syncAdvanceColumnHeight } from "./tabs/advance.mjs";
+import { SHARED_ACTIONS, SLATE_ACTIONS, applySlateState, enableViewControls, newSlateState } from "./tabs/slate.mjs";
+import { slateContext } from "./slate-context.mjs";
 import { activateItemContextMenu, openContextMenu } from "./context-menu.mjs";
 import { _resolveSoulBurn }                 from "../hooks.mjs";
 import { openRigManager }                   from "../apps/rig-manager.mjs";
@@ -265,7 +267,7 @@ function onCombatCollapse(event, target) {
 // actor.update, восстанавливается после ре-рендера в _onRender (см. ниже),
 // тем же приёмом, что _gearHostCollapse.
 export function onPanelCollapse(event, target) {
-  if (event.target.closest("button, select, input, a")) return;   // не по контролам внутри заголовка
+  if (event.target.closest("button, select, input, a, label")) return;   // не по контролам внутри заголовка
   const panel = target.closest("[data-collapse-key]");
   const key = panel?.dataset.collapseKey;
   if (!key) return;
@@ -781,7 +783,10 @@ function onRequisition(event) { event.preventDefault(); return openRequisition(t
 // Добавление Черт/Талантов — через пикер с листа (группировка по типам, поиск,
 // описание по стрелке). ПКМ — создать пустую (для своих/книжных), см. _onRender.
 function onTraitAdd(event)  { event.preventDefault(); return this._openItemPicker("trait"); }
-function onTalentAdd(event) { event.preventDefault(); return this._openItemPicker("talent"); }
+function onTalentAdd(event, target) {
+  event.preventDefault();
+  return this._openItemPicker("talent", { tier: Number(target?.dataset?.tier) || 0 });   // лупа у раздела — каталог его уровня
+}
 
 // ＋ Мутация/Дар — общий пул (см. tabs/mutations.mjs): выбор ЛЮБОЙ записи из
 // Общих Мутаций ИЛИ Даров любого Бога, не только покровителя.
@@ -894,7 +899,10 @@ export class WarhammerCharacterSheet
       gearCat: onGearCat,
       panelCollapse: onPanelCollapse,
       bodySubtab: onBodySubtab,
+      ...SHARED_ACTIONS,
+      ...SLATE_ACTIONS,
       gearModsToggle: onGearModsToggle,
+      abilityDetail: onAbilityDetail,
       // Ниже — то, что в V1 стояло после общей проверки isEditable.
       portrait: whenEditable(onPortrait),
       trophyJudgement: whenEditable(onTrophyJudgement),
@@ -912,7 +920,6 @@ export class WarhammerCharacterSheet
       convertToHorde: whenEditable(onConvertToHorde),
       // «+» в блоке МИНЬОНЫ на вкладке СОЦИУМ — генератор слуги (стр. 111-113).
       minionCreate:   whenEditable(onMinionCreate),
-      abilityDetail: whenEditable(onAbilityDetail),
       toggleAbility: whenEditable(onToggleAbility),
       pathsToggle: whenEditable(onPathsToggle),
       statAdd: whenEditable(onStatAdd),
@@ -957,15 +964,15 @@ export class WarhammerCharacterSheet
     }
   };
 
-  // Прокрутку вкладок и таблицы Развития между перерисовками держит сам
+  // Прокрутку вкладок и панелей между перерисовками держит сам
   // ApplicationV2 (scrollable) — этим и заменена ручная пара
   // _saveScrollPositions/_restoreScrollPositions. Селектор берёт ПЕРВОЕ
-  // совпадение, поэтому панели верхнего ряда Развития названы по одной.
+  // совпадение, поэтому списки Талантов и Черт названы по одному.
   static PARTS = {
     body: {
       template: "systems/warhammer-dbc/templates/actor/character-sheet.hbs",
       root: true,
-      scrollable: [".sheet-body", ".skills-advance-scroll", ".advance-aptitudes .panel-scroll", ".advance-talents .panel-scroll"]
+      scrollable: [".sheet-body", ".b-rail", ".talents-scroll", ".traits-scroll"]
     }
   };
 
@@ -986,14 +993,14 @@ export class WarhammerCharacterSheet
         { id: "effects",     label: "ТЕЛО" },
         { id: "possession",  label: "ОДЕРЖИМОСТЬ" },
         { id: "haemonculus", label: "ГЕМУНКУЛ" },
-        { id: "abilities",   label: "СПОСОБНОСТИ" },
+        { id: "talents",     label: "ТАЛАНТЫ" },
+        { id: "traits",      label: "ЧЕРТЫ" },
         { id: "social",      label: "СОЦИУМ" },
         { id: "psy",         label: "МИСТИКА" },
         { id: "tech",        label: "ТЕХ" },
         { id: "nav",         label: "НАВ" },
         { id: "gear",        label: "СНАРЯЖЕНИЕ" },
         { id: "craft",       label: "КРАФТ" },
-        { id: "advance",     label: "РАЗВИТИЕ" },
         { id: "notes",       label: "ЗАПИСИ" }
       ]
     }
@@ -1010,6 +1017,8 @@ export class WarhammerCharacterSheet
   _panelCollapse = new Set();
   // Субвкладка ТЕЛА, открытая сейчас (wdbc-ycgk) — окно, не актор, см. onBodySubtab.
   _bodySubtab = "flesh";
+  // Режим развития, раскрытые строки, поиск, свёрнутые школы (tabs/slate.mjs).
+  _slate = newSlateState();
   _wizardPrompted = false;
   // Вкладка КРАФТ (wdbc-42a6) — модель проектов Крафта/Исследований живёт на
   // самом листе, не на акторе (см. заголовок module/sheets/tabs/craft.mjs).
@@ -1205,6 +1214,9 @@ export class WarhammerCharacterSheet
       if (temp) context.tempInfamy = temp;
     }
 
+    // Раскладка «Стойка» есть только у Персонажа и читает уже собранное, поэтому последней.
+    if (this.actor.type === "character") Object.assign(context, slateContext(this.actor, context, this._slate));
+
     return context;
   }
 
@@ -1288,6 +1300,9 @@ export class WarhammerCharacterSheet
     // demon-prince-sheet.hbs), поэтому cog-frame навешивается здесь же, где
     // и wh-align-*/wh-race-*.
     root.classList.toggle("cog-frame", ["character", "minion", "daemon", "demonPrince"].includes(this.actor.type));
+    // Раскладка «Стойка» (styles/sheets/actor-slate.css): только Персонаж, а
+    // класс character-sheet общий у всех четырёх.
+    root.classList.toggle("wh-slate", this.actor.type === "character");
     const sys = this.actor.system;
     const cls = sys.isTechpriest ? "techpriest" : (sys.isPsyker ? "psyker" : "adept");
     root.classList.remove(...[...root.classList].filter(c => /^wh-(align|race|class)-/.test(c)));
@@ -1672,8 +1687,8 @@ export class WarhammerCharacterSheet
     return await this._createTalentsFromList([...fixed, ...chosen], source);
   }
 
-  _openItemPicker(kind) {
-    return openItemPicker(this.actor, kind);
+  _openItemPicker(kind, options) {
+    return openItemPicker(this.actor, kind, options);
   }
 
   /** Диалог выбора для «или»/«любые N». Резолвится массивом строк-имён талантов. */
@@ -1914,7 +1929,9 @@ export class WarhammerCharacterSheet
    */
   _attachFrameListeners() {
     super._attachFrameListeners();
-    if (!this.hasFrame || !this._sheetSettingsEntries().length) return;
+    if (!this.hasFrame) return;
+    if (this.actor.type === "character") this._mountPlate();
+    if (!this._sheetSettingsEntries().length) return;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "header-control icon wh-mechanicus-control";
@@ -1929,6 +1946,25 @@ export class WarhammerCharacterSheet
       const entries = this._sheetSettingsEntries();
       if (entries.length) openContextMenu(event, entries);
     });
+  }
+
+  /**
+   * Шильдик и три светодиода корпуса стоят в заголовке окна: отдельная строка
+   * под ними съедала высоту листа. Имя персонажа читается в стойке, поэтому
+   * заголовок с ним виден только у свёрнутого окна (styles/sheets/actor-slate.css).
+   */
+  _mountPlate() {
+    const header = this.window?.header;
+    if (!header) return;
+    header.insertAdjacentHTML("afterbegin", `<span class="cog-plate">Инфопланшет модели XIL</span>
+      <span class="cog-leds"><i class="cog-led cog-led-green on"></i><i class="cog-led cog-led-amber"></i><i class="cog-led cog-led-red"></i></span>`);
+  }
+
+  /** Жёлтый — тяжёлые Раны, красный — при смерти. */
+  _syncLeds() {
+    const { tier } = this.actor.system.wounds ?? {}, header = this.window?.header;
+    header?.querySelector(".cog-led-amber")?.classList.toggle("on", tier === "heavy");
+    header?.querySelector(".cog-led-red")?.classList.toggle("on", tier === "dying");
   }
 
   /**
@@ -2004,6 +2040,11 @@ export class WarhammerCharacterSheet
     return [];
   }
 
+  _toggleDisabled(disabled) {
+    super._toggleDisabled?.(disabled);
+    enableViewControls(this.element);
+  }
+
   _onRender(context, options) {
     super._onRender?.(context, options);
     const el = this.element;
@@ -2066,6 +2107,10 @@ export class WarhammerCharacterSheet
       el.querySelectorAll(".paths-collapse").forEach(n => n.classList.add("collapsed"));
       el.querySelectorAll(".paths-toggle-btn").forEach(n => { n.textContent = "▸ Пути"; });
     }
+
+    // ── Режим развития, раскрытые строки, поиск, школы, светодиоды корпуса ──
+    applySlateState(this);
+    this._syncLeds();
 
     // ── Драг предметов из листа (напр. оружие → «Осквернение» в Завесе) ─────
     el.querySelectorAll(".item-row[data-item-id]").forEach(n => {

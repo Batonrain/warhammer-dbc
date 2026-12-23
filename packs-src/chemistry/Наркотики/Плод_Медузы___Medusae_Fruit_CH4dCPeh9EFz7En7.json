@@ -6,7 +6,7 @@
     "description": "R 3. Драгоценнейший наркотик Комморы: плод, выросший на щупальцах Медузы из эмоций её жертв. Для друкхари очищает разум и позволяет заново ощущать эмоции добычи.",
     "notes": "",
     "drugCategory": "narcotic",
-    "deliveryMethod": "oral",
+    "deliveryMethod": "pill",
     "quantity": 1,
     "weight": 0,
     "availability": 3,

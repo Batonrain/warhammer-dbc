@@ -80,8 +80,9 @@ export async function applyConjureWraith(actor, mode) {
   if (Array.isArray(data.system.weaponProps)) {
     data.system.weaponProps = data.system.weaponProps.filter(p => p?.key !== "reinforced");
   }
-  if ("notes" in data.system) {
-    data.system.notes = [data.system.notes, "Вызван Conjure Wraith: грубее по форме, без Reinforced (в обход правил)."]
+  // В «Описание», а не в «Заметки»: те на листе предмета видит только Мастер.
+  if ("description" in data.system) {
+    data.system.description = [data.system.description, "Вызван Conjure Wraith: грубее по форме, без Reinforced (в обход правил)."]
       .filter(Boolean).join(" ");
   }
 

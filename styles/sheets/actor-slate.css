@@ -1,0 +1,859 @@
+/* ═══════════════════════════════════════════════════════
+   Warhammer DBC — лист Персонажа, раскладка «Стойка».
+   Слева личность и навигация, справа вкладка. Класс wh-slate ставит на корень
+   окна actor-sheet.mjs (_applyThemeClasses), состояния окна (dossier-open, dev,
+   afford…) — module/sheets/tabs/slate.mjs.
+   Файл подключается последним: он снимает коробки, заданные стилями вкладок.
+   Правила под .warhammer-dbc (не .wh-slate) общие с Демоном, Принцем Демона и
+   Миньоном: вкладки «Бой» и «Мистика» у них из тех же шаблонов.
+═══════════════════════════════════════════════════════ */
+
+/* Закрытая кнопка должна читаться закрытой: у зрителя чужого листа ядро гасит их все.
+   Цены и метки категорий не бледнеют: в них смотрят, даже когда купить нельзя. */
+.wh-slate button:disabled:where(:not(.adv-buy, .adv-catmark)) { opacity: 0.45; cursor: default; }
+
+/* ── Корпус ────────────────────────────────────────────── */
+
+/* Корпус тоньше: шильдик и светодиоды живут в заголовке окна, решётки нет.
+   Экран сидит прямо в металле: тёмной подложки окна под ним нет. */
+.wh-slate.character-sheet.cog-frame { padding: 8px 12px 12px; }
+/* Уже этого таблицы оружия и сетка брони наезжают друг на друга: Foundry требует экран от 1024. */
+.wh-slate.character-sheet:not(.minimized) { min-width: 980px; min-height: 480px; }
+/* min-height: без него длинная вкладка растягивает содержимое за окно вместо прокрутки.
+   backdrop-filter ядра Foundry сделал бы содержимое точкой отсчёта для заклёпок, а их место — углы корпуса. */
+.wh-slate.character-sheet .window-content {
+  min-height: 0; padding: 0; background: none !important; box-shadow: none; overflow: visible; backdrop-filter: none;
+}
+
+/* Заголовок окна: шильдик и три светодиода. Имя персонажа стоит в стойке, в заголовке
+   оно нужно только свёрнутому окну. */
+.wh-slate .window-header {
+  flex: 0 0 30px; min-height: 0; height: 30px; padding: 0 22px 4px 26px; gap: 6px;
+  background: none !important; border-bottom: 0 !important; color: #e8dcc0 !important;
+}
+.wh-slate .window-header::before { display: none; }
+.wh-slate:not(.minimized) .window-title { display: none; }
+.wh-slate .window-header .cog-plate { font-size: 0.72em; white-space: nowrap; }
+.wh-slate .window-header .cog-leds { margin: 0 auto 0 4px; }
+.wh-slate .window-header .header-control { color: #e8dcc0; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.8)); }
+.wh-slate .window-header .header-control:hover { background: rgba(0,0,0,0.35); }
+/* Свёрнутому окну 200px: всё место имени. */
+.wh-slate.minimized :is(.cog-plate, .cog-leds, .wh-mechanicus-control, [data-action="copyUuid"]) { display: none; }
+.wh-slate.minimized .window-header { padding: 0 6px 4px 10px; }
+body.wh-classic-ui .wh-slate.character-sheet.cog-frame { padding: 0; }
+body.wh-classic-ui .wh-slate :is(.window-header .cog-plate, .window-header .cog-leds) { display: none; }
+body.wh-classic-ui .wh-slate .window-title { display: block; }
+
+/* Экран без внутренних полей: их добавляет .cog-screen из ui/cogitator.css (терминал),
+   его селектор не ограничен своим окном и достаёт до листа. */
+.wh-slate.character-sheet .cog-screen { padding: 0; }
+.wh-slate.character-sheet .sheet-body { border: 0; }
+.wh-slate.character-sheet .cog-rivet { width: 26px; height: 26px; background-size: 184px 260px; }
+.wh-slate.character-sheet .cog-rivet.tl { top: 4px; left: 4px; background-position: -4.6px -4.6px; }
+.wh-slate.character-sheet .cog-rivet.tr { top: 4px; right: 4px; background-position: -153px -4.6px; }
+.wh-slate.character-sheet .cog-rivet.bl { bottom: 4px; left: 4px; background-position: -4.6px -229px; }
+.wh-slate.character-sheet .cog-rivet.br { bottom: 4px; right: 4px; background-position: -153px -229px; }
+
+/* ── Ядро Foundry под стеклом планшета ─────────────────── */
+
+/* Ядро красит таблицы полосами и шапкой, раздувает поля до 32px и пишет кнопки своим шрифтом.
+   :where() держит вес нулевым: любое правило вкладки по-прежнему сильнее. */
+.wh-slate .cog-screen {
+  --input-height: 26px;
+  --table-background-color: transparent; --table-row-color-even: transparent; --table-row-color-odd: transparent;
+  --table-header-bg-color: transparent; --table-header-border-color: transparent;
+}
+:where(.wh-slate .cog-screen) :where(button) {
+  display: inline-flex; width: auto; height: auto; min-height: 28px; padding: 1px 6px; font-family: inherit; font-size: inherit; line-height: 1.25;
+}
+:where(.wh-slate .cog-screen) :where(input, select) { padding: 1px 5px; }
+:where(.wh-slate .cog-screen) :where(table) { margin: 0; overflow: visible; }
+:where(.wh-slate .cog-screen) :where(td, th) { padding: 4px 6px; }
+/* Галочку рисует шрифт иконок, вторая рамка вокруг неё от общего правила полей не нужна. */
+.wh-slate .cog-screen input:is([type="checkbox"], [type="radio"]) {
+  --checkbox-size: 16px; --checkbox-background-color: rgba(127,224,168,0.35); --checkbox-checked-color: var(--cg);
+  flex: 0 0 auto; padding: 0; border: 0; background: none;
+}
+.wh-slate .combat-weapons-table td:last-child { white-space: nowrap; }
+
+/* Бесчестие одной строкой. */
+.wh-slate .bar-fate-label {
+  font-size: 0.72em; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--wh-text-mid);
+}
+.wh-slate .bar-fate-val { font: 700 1.05em/1 Consolas, monospace; color: var(--cg-fire); font-variant-numeric: tabular-nums; }
+.wh-slate .bar-fate-val i { font-style: normal; font-weight: 400; color: #9c8455; }
+.wh-slate .b-fate .fate-pips { margin: 0; gap: 4px; }
+
+/* Тише: пустое поле «мод.» не видно. У Навыка оно встаёт поверх точек ранга, когда на строку навели:
+   имени остаётся вся ширина, соседние строки не сдвигаются. */
+.wh-slate.character-sheet .char-cell-mod { opacity: 0; transition: opacity 0.12s ease-out; }
+.wh-slate.character-sheet .char-cell:hover .char-cell-mod,
+.wh-slate.character-sheet .char-cell-mod:is(:focus, .set) { opacity: 1; }
+.wh-slate.character-sheet .skill-row { position: relative; }
+.wh-slate.character-sheet .stats-cog .skill-row .skill-mod {
+  position: absolute; right: 30px; top: 50%; translate: 0 -50%; margin: 0; opacity: 0; transition: opacity 0.12s ease-out;
+}
+.wh-slate.character-sheet .skill-row:hover .skill-mod,
+.wh-slate.character-sheet .skill-row .skill-mod:is(:focus, .set) { opacity: 1; }
+.wh-slate.character-sheet .skill-row:is(:hover, :focus-within) .skill-rank-pips { opacity: 0; }
+.wh-slate .stats-cog .skill-mod.set { color: var(--cg-fire); border-color: var(--cg-fire); }
+.wh-slate .stats-cog .skill-mod:not(.set) { color: #8fbf9c; border-color: var(--cg-line); }
+
+/* Плоские панели: разделы отделяет линия, коробок и свечения нет. */
+.wh-slate.character-sheet .stat-panel,
+.wh-slate.character-sheet .stats-cog .skills-panel,
+.wh-slate.character-sheet .extended-tests-panel {
+  border: 0; border-radius: 0; background: none; box-shadow: none; margin: 0 0 20px;
+}
+.wh-slate.character-sheet .stats-layout { margin-bottom: 0; }
+.wh-slate.character-sheet .panel-title {
+  justify-content: flex-start; text-align: left; padding: 0 0 6px; margin-bottom: 8px;
+  background: none; border-bottom: 1px solid var(--cg-line);
+  font-size: 0.74em; letter-spacing: 0.16em; color: var(--wh-text-mid); text-shadow: none;
+}
+.wh-slate.character-sheet [data-collapse-key] > .panel-title::after { right: 0; }
+.wh-slate.character-sheet .stats-cog .char-grid-body { padding: 0 !important; }
+.wh-slate.character-sheet .stats-cog .char-cell { border-color: transparent; background: rgba(77,255,166,0.045); padding: 6px 2px 6px; }
+.wh-slate.character-sheet .stats-cog .char-cell:hover { background: rgba(77,255,166,0.1); box-shadow: none; }
+.wh-slate.character-sheet .stats-cog .char-cell-val { font-size: 1.45em; }
+.wh-slate.character-sheet .stats-cog .char-grid { gap: 4px; }
+.wh-slate.character-sheet .stats-cog .skills-grid { padding: 0; gap: 0 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.wh-slate.character-sheet .skills-column { border-right: 0; padding: 0; }
+.wh-slate.character-sheet .skill-row:nth-child(even) { background: none; }
+.wh-slate.character-sheet .stats-cog .skill-row { padding: 3px 4px; border-bottom-color: rgba(127,224,168,0.09); }
+.wh-slate.character-sheet .stats-cog .skill-name { padding-right: 0; }
+.wh-slate.character-sheet .stats-cog .skill-total { min-width: 0; width: 24px; }
+.wh-slate.character-sheet .stats-cog .skill-untrained .skill-total { color: #8fa79b; }
+.wh-slate.character-sheet .stats-cog .skill-untrained .skill-roll { color: #7f9a8c; }
+.wh-slate.character-sheet .stats-cog .skill-row:hover { background: rgba(77,255,166,0.07); }
+.wh-slate.character-sheet .stats-cog .skill-groups-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  padding: 16px 0 0; border-top: 0; gap: 16px;
+}
+.wh-slate.character-sheet .stats-cog .skill-group-box { border: 0; background: none; }
+.wh-slate.character-sheet .stats-cog .skill-group-header {
+  padding: 0 4px 4px; background: none; border-bottom: 1px solid var(--cg-line);
+  color: var(--cg-fire); text-shadow: none; letter-spacing: 0.08em;
+}
+.wh-slate.character-sheet .extended-tests-body { padding: 0; }
+.wh-slate.character-sheet .extended-tests-empty { padding: 0 4px; }
+.wh-slate.character-sheet .sheet-body { padding: 16px 16px 8px; }
+
+/* Редактор досье: прежние поля расы и архетипов, открываются по запросу. */
+.wh-slate .dossier-editor { display: none; }
+.wh-slate.dossier-open .dossier-editor { display: block; }
+.wh-slate .dossier-editor .wh-slot-btn { min-height: 22px; }
+.wh-slate .elite-pick-btn,
+.wh-slate .elite-add-btn { min-height: 22px; }
+
+/* ── Стойка: левая колонка с личностью и навигацией ────── */
+.wh-slate .cog-screen.b-screen { flex-direction: row; }
+
+/* Стекло экрана красится отдельным слоем: фон самой вкладки остался бы зелёным под цветами бога. */
+.wh-slate .b-screen { isolation: isolate; }
+.wh-slate .b-glass { position: absolute; inset: 0; z-index: -1; background: #08160e; }
+.wh-slate .b-screen .sheet-body { background: none; scrollbar-width: thin; scrollbar-color: var(--cg-line) transparent; }
+.wh-slate.chaos-heretic .b-screen .sheet-body { scrollbar-color: rgba(170,205,220,0.35) transparent; }
+.wh-slate .b-rail {
+  flex: 0 0 200px; min-height: 0; display: flex; flex-direction: column; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: var(--cg-line) transparent;
+  background: linear-gradient(180deg, #0a1c12, #06120c 60%);
+  border-right: 1px solid var(--cg-line);
+}
+.wh-slate .b-portrait-box {
+  flex: 0 0 156px; overflow: hidden; cursor: pointer;
+  background: radial-gradient(circle at 50% 40%, #12382a, #04100a 75%);
+  border-bottom: 1px solid var(--cg-line);
+}
+
+/* Кадр по верхнюю часть фигуры: портреты в системе в полный рост. */
+.wh-slate .b-portrait { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; border: 0; background: none; }
+.wh-slate .b-rail button { font-family: inherit; }
+.wh-slate .actor-name.b-name {
+  flex: 0 0 auto; width: auto; height: 34px; margin: 10px 12px 0; padding: 0;
+  /* Длинное имя мельчает, пока влезает в колонку: шрифт моноширинный, --len ставит шаблон. */
+  font-size: min(1.3em, max(.85em, calc(280px / var(--len, 1)))); border-bottom-color: transparent; border-radius: 0;
+}
+.wh-slate .actor-name.b-name:hover,
+.wh-slate .actor-name.b-name:focus { border-bottom-color: var(--cg-line); outline: none; }
+.wh-slate .b-dossier { padding: 4px 12px 12px; }
+.wh-slate .b-facts { margin: 0; }
+.wh-slate .b-facts > div { display: grid; grid-template-columns: 66px 1fr; align-items: baseline; padding: 3px 0; }
+.wh-slate .b-facts dt { font-size: 0.7em; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wh-text-mid); }
+.wh-slate .b-facts dd { margin: 0; font-size: 0.92em; color: var(--wh-text-dark); }
+.wh-slate .b-facts dd small { display: block; font-size: 0.86em; color: var(--wh-text-mid); }
+.wh-slate .b-facts > div:last-child dd { color: var(--cg-fire); }
+.wh-slate .b-edit {
+  margin-top: 6px; min-height: 24px; gap: 6px; padding: 0 8px 0 6px;
+  font-size: 0.76em; color: var(--wh-text-mid); background: none; border: 1px solid var(--cg-line);
+}
+.wh-slate .b-edit i.fas { color: var(--cg-dim); }
+.wh-slate .b-edit .when-open,
+.wh-slate.dossier-open .b-edit .when-closed { display: none; }
+.wh-slate.dossier-open .b-edit .when-open { display: inline; }
+.wh-slate.dossier-open .b-facts { display: none; }
+.wh-slate.dossier-open .b-edit { margin: 0 0 8px; }
+.wh-slate .b-dossier { display: flex; flex-direction: column; align-items: flex-start; }
+.wh-slate .b-dossier .b-facts,
+.wh-slate .b-dossier .dossier-editor { align-self: stretch; }
+.wh-slate.dossier-open .b-dossier .dossier-editor { order: -1; margin-bottom: 8px; }
+.wh-slate .b-rail .header-rows { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.wh-slate .b-rail .header-cell > label { line-height: 1.2; margin-top: 6px; font-size: 0.7em; letter-spacing: 0.08em; text-transform: uppercase; }
+.wh-slate button.b-fate {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-height: 38px; padding: 0 12px;
+  border: solid var(--cg-line); border-width: 1px 0; border-radius: 0; background: none; box-shadow: none;
+  font-family: inherit; transition: background 0.12s ease-out;
+}
+.wh-slate button.b-fate:hover { background: rgba(77,255,166,0.07); }
+.wh-slate.infamy-open button.b-fate { background: rgba(77,255,166,0.13); }
+.wh-slate .b-fate .bar-fate-val { margin-left: auto; }
+.wh-slate .b-fate::after { content: "▸"; font-size: 0.8em; color: var(--cg-dim); transition: transform 0.12s ease-out; }
+.wh-slate.infamy-open .b-fate::after { transform: rotate(90deg); }
+
+/* Полоса Очков Бесчестия нужна в миг траты: она открывается из стойки, а не стоит над каждой вкладкой. */
+.wh-slate .b-infamy-panel { display: none; flex: none; margin-bottom: 14px; }
+.wh-slate.infamy-open .b-infamy-panel { display: block; }
+.wh-slate .b-infamy-panel .dp-ip-strip { margin: 0; }
+
+/* Цвет Покровителя: лист хаосита целиком сдвигает зелень к цвету бога (chaos-heretic.css).
+   Стойка и новые вкладки входят в тот же список, портрет развёрнут обратно. */
+.wh-slate.chaos-heretic :is(.b-glass, .b-rail, .dev-strip, .talents-tab, .traits-tab, .active-effects-tab) {
+  filter: hue-rotate(var(--dp-hue)) saturate(var(--dp-sat, 1)) brightness(var(--dp-bright, 1));
+}
+.wh-slate.chaos-heretic .b-portrait {
+  filter: brightness(calc(1 / var(--dp-bright, 1))) saturate(calc(1 / var(--dp-sat, 1))) hue-rotate(calc(-1 * var(--dp-hue, 0deg)));
+}
+
+/* Судьба, Руны, Жажда и прочие запасы: подпись слева, числа справа. */
+.wh-slate .b-rail .header-resources { display: block; padding: 0; margin: 0; }
+.wh-slate .b-rail .header-resources:not(:has(.header-cell)) { display: none; }
+.wh-slate .b-rail .header-resources .header-cell {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px;
+  min-height: 36px; margin: 0; padding: 4px 12px; border-top: 1px solid var(--cg-line);
+}
+.wh-slate .b-rail .header-resources .header-cell > label { flex: 1 1 60px; margin: 0; line-height: 1.25; text-align: left; }
+.wh-slate .b-rail .fate-values { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; }
+.wh-slate .b-rail .fate-values input { width: 34px; height: 22px; padding: 0 2px; text-align: center; }
+.wh-slate .b-rail .header-temp-infamy { flex: 1 1 100%; }
+.wh-slate nav.tabs.b-nav { flex: 0 0 auto; display: block; margin: 0; border: 0; background: none; text-align: left; }
+.wh-slate .b-nav { padding: 4px 0 12px; font-family: Consolas, "Lucida Console", "Courier New", monospace; }
+.wh-slate .b-group-title {
+  padding: 8px 12px 2px; font-size: 0.66em; line-height: 1.3; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cg-dim);
+}
+.wh-slate .b-item {
+  display: flex; align-items: center; height: 25px; padding: 0 12px 0 20px;
+  font-size: 0.86em; letter-spacing: 0.03em; color: #9fe0c0; text-decoration: none;
+  transition: background 0.12s ease-out, color 0.12s ease-out;
+}
+.wh-slate .b-item:hover { background: rgba(77,255,166,0.07); color: #eafff4; }
+.wh-slate .b-item.active {
+  background: rgba(77,255,166,0.13); color: #eafff4; font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--cg); text-shadow: 0 0 8px rgba(77,255,166,0.55);
+}
+.wh-slate .b-badge {
+  margin-left: auto; min-width: 17px; padding: 0 4px; border-radius: 9px; text-align: center; line-height: 17px;
+  font-size: 0.8em; font-weight: 700; background: #c0392b; color: #fff; text-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wh-slate * { transition: none !important; animation: none !important; }
+}
+
+/* ═══════════════════════════════════════════════════════
+   РЕЖИМ РАЗВИТИЯ, «ТАЛАНТЫ», «ЧЕРТЫ». Цвета те же, что на листе:
+   --cg зелёный, --cg-fire янтарь, #6fe6ff из --wh-link, кремовый шильдика.
+═══════════════════════════════════════════════════════ */
+.wh-slate .advui button { font-family: inherit; }
+.wh-slate .advui button i.fas { flex: 0 0 auto; margin: 0; font-size: 0.86em; }
+.wh-slate .xp-strip {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 24px;
+  padding: 12px 16px; background: #06120c; border-bottom: 1px solid var(--cg-line);
+}
+.wh-slate .xp-free { display: flex; align-items: center; gap: 10px; }
+.wh-slate .xp-free b {
+  font-size: 2.2em; font-weight: 800; line-height: 1; color: var(--cg);
+  text-shadow: 0 0 12px rgba(77,255,166,0.4); font-variant-numeric: tabular-nums;
+}
+.wh-slate .xp-free span { font-size: 0.72em; line-height: 1.35; letter-spacing: 0.04em; color: var(--wh-text-mid); }
+.wh-slate .xp-stack {
+  display: flex; gap: 2px; height: 12px; padding: 1px; border: 1px solid var(--cg-line); border-radius: 3px;
+  background: rgba(0,0,0,0.45);
+}
+.wh-slate .xp-stack i { min-width: 2px; border-radius: 1px; transition: flex-grow 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+.wh-slate .advui .seg-char > i, .wh-slate .advui i.seg-char { background: var(--cg); }
+.wh-slate .advui .seg-skill > i, .wh-slate .advui i.seg-skill { background: #6fe6ff; }
+.wh-slate .advui .seg-talent > i, .wh-slate .advui i.seg-talent { background: var(--cg-fire); }
+.wh-slate .advui .seg-elite > i, .wh-slate .advui i.seg-elite { background: #e8dcc0; }
+.wh-slate .advui .seg-psy > i, .wh-slate .advui i.seg-psy { background: #c39bff; }
+.wh-slate .advui .seg-other > i, .wh-slate .advui i.seg-other { background: #7fbf9c; }
+.wh-slate .xp-stack i.seg-free { background: repeating-linear-gradient(135deg, rgba(77,255,166,0.2) 0 2px, transparent 2px 5px); }
+
+/* Число, которое правят прямо в строке: поле видно под курсором. */
+.wh-slate .dev-strip :is(.xp-free, .xp-legend) input {
+  width: 52px; height: 18px; padding: 0 2px; font-size: 1em; text-align: left; font-variant-numeric: tabular-nums;
+  color: #e6ffee; background: none; border: 1px solid transparent; border-bottom-color: var(--cg-line); border-radius: 2px;
+}
+.wh-slate .dev-strip :is(.xp-free, .xp-legend) input:is(:hover, :focus) { border-color: var(--cg-line); background: rgba(0,0,0,0.4); }
+.wh-slate .dev-strip .xp-legend input { width: 40px; }
+.wh-slate .xp-legend {
+  display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 6px 0 0; padding: 0; list-style: none;
+  font-size: 0.74em; color: var(--wh-text-mid);
+}
+.wh-slate .xp-legend li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.wh-slate .xp-legend li > i { width: 8px; height: 8px; border-radius: 2px; }
+.wh-slate .xp-legend b { color: #e6ffee; font-variant-numeric: tabular-nums; }
+.wh-slate .xp-actions { display: flex; gap: 6px; }
+.wh-slate .xp-actions button,
+.wh-slate .sec-add {
+  min-height: 26px; gap: 6px; padding: 0 10px; font-size: 0.78em; color: #d8ffe8;
+  background: color-mix(in srgb, var(--cg) 14%, transparent); border: 1px solid var(--cg-line); border-radius: 3px;
+  transition: border-color 0.12s ease-out, box-shadow 0.12s ease-out;
+}
+.wh-slate .xp-actions button:hover,
+.wh-slate .sec-add:hover { border-color: var(--cg); box-shadow: 0 0 10px -3px var(--cg); }
+.wh-slate .xp-actions b { color: var(--cg-fire); }
+
+/* Склонности, Покровитель, подсветка цен. */
+.wh-slate .adv-apts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.wh-slate .adv-apts-k { margin-right: 5px; font-size: 0.72em; letter-spacing: 0.12em; text-transform: uppercase; color: var(--wh-text-mid); }
+.wh-slate .apt-chip {
+  display: inline-flex; align-items: center; min-height: 22px; padding: 0 7px; border-radius: 11px;
+  font-size: 0.72em; color: #d8ffe8; background: rgba(77,255,166,0.07); border: 1px solid var(--cg-line);
+  transition: background 0.12s ease-out, border-color 0.12s ease-out;
+}
+.wh-slate .apt-chip:hover { background: rgba(77,255,166,0.18); border-color: var(--cg); box-shadow: none; }
+.wh-slate .patron-dot { width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--cg); box-shadow: 0 0 6px var(--cg); }
+.wh-slate button.apt-chip:disabled { opacity: 0.55; cursor: not-allowed; }
+.wh-slate .apt-edit { padding: 0 2px 0 4px; }
+.wh-slate .apt-edit select {
+  width: auto; height: 20px; padding: 0 2px; font-size: 1em; color: inherit; background: none; border: 0;
+}
+.wh-slate .apt-edit .apt-char-remove { min-height: 18px; width: 18px; padding: 0; font-size: 1em; color: #ff9a9a; background: none; border: 0; }
+.wh-slate .patron-editor { display: none; padding: 0 16px 12px; }
+.wh-slate.patron-open .patron-editor { display: block; }
+.wh-slate .patron-editor .chaos-patron-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.wh-slate .patron-editor .patron-stereotype-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 0.82em; color: var(--wh-text-mid); }
+.wh-slate .patron-editor .patron-stereotype-select { flex: 0 1 380px; }
+.wh-slate .apt-chip.fixed { border-style: dashed; color: var(--wh-text-mid); cursor: default; }
+
+/* Вкладка занимает высоту окна и сама не прокручивается: прокрутка своя у каждой панели.
+   Если окно сжали ниже минимума, прокручивается тело листа, как обычно. */
+.wh-slate .sheet-body:has(> .tab-fill.active) { display: flex; flex-direction: column; }
+.wh-slate .tab-fill.active {
+  flex: 1 1 0; min-height: 440px;
+  display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr);
+}
+
+/* Характеристики: их всегда десять, поэтому это полоса постоянной высоты, а не список. */
+.wh-slate .adv-band { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+.wh-slate .adv-cell {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 5px 1px; padding: 5px 4px 4px; min-width: 0;
+  border: 1px solid rgba(127,224,168,0.14); border-radius: 3px; background: rgba(0,0,0,0.25);
+  transition: opacity 0.12s ease-out, border-color 0.12s ease-out;
+}
+.wh-slate .adv-cell.open { border-color: var(--cg-dim); }
+.wh-slate .cell-top { display: contents; }
+.wh-slate .cell-top .adv-abbr { grid-area: 1 / 1; padding-left: 2px; }
+.wh-slate .adv-cell .adv-catmark { grid-area: 1 / 2; justify-self: start; }
+.wh-slate .cell-top .adv-val { grid-area: 1 / 3; padding-right: 2px; font-size: 1.08em; }
+.wh-slate .adv-cell .adv-track { grid-area: 2 / 1 / auto / -1; justify-content: center; }
+.wh-slate .adv-cell :is(.adv-buy, .adv-max) { grid-area: 3 / 1 / auto / -1; }
+.wh-slate .adv-cell .adv-buy { width: 100%; padding: 0 3px; justify-content: center; gap: 2px; }
+.wh-slate .adv-cell .adv-buy i.fas { font-size: 0.72em; }
+.wh-slate .adv-cell .adv-max { height: 22px; line-height: 22px; text-align: center; }
+.wh-slate .adv-cell.cant .adv-buy,
+.wh-slate .adv-cell.cant .adv-buy:hover { color: #7fae95; background: none; border-color: rgba(127,224,168,0.2); box-shadow: none; cursor: not-allowed; }
+.wh-slate .adv-cell.cant .adv-buy i.fas { display: none; }
+.wh-slate .adv-extra.char-extra.open { display: flex; margin: 6px 0 0; }
+.wh-slate .adv-extra b { color: var(--cg-fire); font-weight: 700; }
+
+/* Панель со своей прокруткой: длинный список не уводит с экрана её заголовок. */
+.wh-slate .adv-panes { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.wh-slate .adv-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; container-type: inline-size; }
+.wh-slate .pane-head {
+  display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 2px 6px;
+  border-bottom: 1px solid var(--cg-line);
+}
+.wh-slate .pane-title { font-size: 0.8em; font-weight: 700; letter-spacing: 0.14em; color: var(--cg); white-space: nowrap; }
+.wh-slate .pane-count { font-size: 0.74em; color: var(--wh-text-mid); white-space: nowrap; }
+.wh-slate .pane-head .sec-sum { margin-left: auto; }
+.warhammer-dbc :is(.advui input[type="search"], .psy-find) {
+  height: 24px; min-width: 0; padding: 0 8px; border-radius: 12px; font-size: 0.78em;
+  color: #d8ffe8; background: rgba(0,0,0,0.4); border: 1px solid var(--cg-line);
+}
+.warhammer-dbc :is(.advui input[type="search"], .psy-find)::placeholder { color: #7fae95 !important; }
+.warhammer-dbc :is(.advui input[type="search"], .psy-find):focus { border-color: var(--cg); outline: none; }
+.wh-slate .pane-find { flex: 1 1 56px; width: 56px; max-width: 150px; margin-left: auto; }
+.wh-slate .pane-talents .pane-head .sec-sum { margin-left: 2px; }
+/* Прежние «+» разделов были квадратами 18×18, у новых кнопок есть подпись. */
+.wh-slate .pane-head .sec-add { width: auto; height: auto; min-height: 24px; margin-left: 0; padding: 0 10px; font-size: 0.78em; }
+.wh-slate .pane-body {
+  flex: 1; min-height: 0; overflow-y: auto; padding: 0 6px 10px 0;
+  scrollbar-width: thin; scrollbar-color: var(--cg-line) transparent;
+}
+.wh-slate .pane-body .adv-group { margin: 0 0 10px; }
+
+/* Заголовок раздела остаётся наверху панели, пока прокручиваются его строки. */
+.wh-slate .pane-body .adv-group-head {
+  position: sticky; top: 0; z-index: 1; gap: 8px; min-height: 24px; padding: 6px 4px 3px; background: #06120c;
+}
+.wh-slate .adv-group-head > span:first-child { margin-right: auto; }
+.wh-slate .adv-group-head em { margin-left: 4px; font-style: normal; color: var(--wh-text-mid); }
+.wh-slate .adv-group-head .sec-sum { margin: 0; font-size: 1.1em; letter-spacing: 0; }
+.wh-slate .adv-more { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 0; padding: 0 4px; font-size: 0.76em; color: var(--wh-text-mid); }
+.wh-slate .adv-more .adv-bind { gap: 4px; min-height: 22px; padding: 0 8px; font-size: 1em; }
+
+/* Широкая панель: группы Черт идут в две колонки целиком, у Талантов в две колонки идут
+   строки внутри раздела, а его заголовок остаётся на всю ширину. */
+@container (min-width: 620px) {
+  .wh-slate .pane-flow { columns: 2; column-gap: 24px; }
+  .wh-slate .pane-flow .adv-group-head { position: static; }
+  .wh-slate .tal-rows { columns: 2; column-gap: 24px; }
+}
+.wh-slate .adv-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 26px auto 14px 62px; align-items: center; column-gap: 6px;
+  min-height: 26px; padding: 0 4px; border-bottom: 1px solid rgba(127,224,168,0.08);
+  break-inside: avoid; transition: background 0.12s ease-out, opacity 0.12s ease-out;
+}
+.wh-slate .adv-row[hidden],
+.wh-slate .adv-group[hidden] { display: none; }
+.wh-slate .adv-row:hover { background: rgba(77,255,166,0.06); }
+.wh-slate .adv-abbr { font-size: 0.8em; font-weight: 700; color: var(--cg-fire); text-decoration: none; }
+.wh-slate .adv-abbr:hover { text-shadow: 0 0 8px var(--cg-fire); }
+.wh-slate .adv-name { font-size: 0.86em; color: #d8ffe8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wh-slate .adv-val { font-size: 0.92em; font-weight: 700; text-align: right; color: #e6ffee; font-variant-numeric: tabular-nums; }
+.wh-slate .adv-val.neg { color: #d98a8a; }
+.wh-slate .adv-track { display: flex; gap: 2px; }
+.wh-slate .adv-track i {
+  width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.05);
+  border: 1px solid color-mix(in srgb, var(--cg) 40%, #2a3038);
+}
+.wh-slate .adv-track i.on { background: var(--cg); border-color: var(--cg); }
+.wh-slate .adv-track i.gift { background: #ffd97a; border-color: #ffd97a; }
+.wh-slate .adv-track i.undo { cursor: pointer; }
+.wh-slate .adv-track i.undo:hover { background: #eafff4; border-color: #eafff4; }
+.wh-slate .adv-catmark { font-size: 0.68em; font-weight: 700; text-align: center; }
+.wh-slate button.adv-catmark {
+  width: 14px; height: 18px; min-height: 0; padding: 0; background: none; border: 0; border-radius: 2px;
+  transition: background 0.12s ease-out;
+}
+.wh-slate button.adv-catmark:hover,
+.wh-slate button.adv-catmark[aria-expanded="true"] { background: rgba(255,255,255,0.12); box-shadow: none; }
+.wh-slate .cat-ally { color: #7fffba; }
+.wh-slate .cat-neutral { color: #dcd88a; }
+.wh-slate .cat-enemy { color: #ff9a9a; }
+.wh-slate .adv-buy {
+  height: 22px; min-height: 22px; padding: 0 7px 0 5px; gap: 4px; justify-content: space-between;
+  font-size: 0.82em; font-weight: 700; color: #eafff4; font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--cg) 18%, transparent); border: 1px solid var(--cg-dim); border-radius: 3px;
+  transition: border-color 0.12s ease-out, box-shadow 0.12s ease-out, background 0.12s ease-out;
+}
+.wh-slate .adv-buy:hover { background: color-mix(in srgb, var(--cg) 30%, transparent); border-color: var(--cg); box-shadow: 0 0 10px -3px var(--cg); }
+.wh-slate .adv-row.cant .adv-buy,
+.wh-slate .adv-row.cant .adv-buy:hover {
+  color: #7fae95; background: none; border-color: rgba(127,224,168,0.2); box-shadow: none; cursor: not-allowed;
+}
+.wh-slate .adv-row.cant .adv-buy i.fas { visibility: hidden; }
+.wh-slate .adv-max,
+.wh-slate .adv-cost { font-size: 0.78em; text-align: right; color: #7fae95; font-variant-numeric: tabular-nums; }
+.wh-slate .adv-cost { font-size: 0.86em; font-weight: 700; color: #e6ffee; padding-right: 7px; }
+.wh-slate .adv-cost.gift { font-weight: 400; color: #ffd97a; }
+.wh-slate .adv-group-head {
+  display: flex; align-items: center; justify-content: space-between; padding: 0 4px 3px;
+  font-size: 0.72em; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cg-fire);
+  border-bottom: 1px solid var(--cg-line);
+}
+.wh-slate .adv-group-head .sec-add { min-height: 18px; width: 20px; padding: 0; }
+.wh-slate .adv-none { margin: 0; font-size: 0.78em; color: var(--wh-text-mid); }
+.wh-slate .adv-none { padding: 4px 4px 8px; }
+
+/* Строка таланта: название раскрывает описание (как сводка черты в PF2e). */
+.wh-slate .adv-talent { grid-template-columns: minmax(0, 1fr) auto 50px; }
+.wh-slate .adv-talent:has(> .mutgift-active-toggle) { grid-template-columns: minmax(0, 1fr) auto auto 50px; }
+.wh-slate .adv-talent .mutgift-active-toggle { min-height: 20px; }
+.wh-slate .adv-talent > .tal-toggles { grid-column: 1 / -1; margin: 0 0 6px; }
+
+/* Вписанный строкой талант: название и цена, предмета за ним нет. */
+.wh-slate .adv-talent.tal-manual { grid-template-columns: minmax(0, 1fr) 64px 24px; padding: 2px 4px; }
+.wh-slate .tal-manual input { width: 100%; height: 22px; font-size: 0.82em; }
+.wh-slate .tal-manual .advtal-remove { min-height: 20px; padding: 0; color: #ff9a9a; background: none; border: 0; }
+.wh-slate .tal-name {
+  display: block; min-height: 0; padding: 4px 0; text-align: left; line-height: 1.25;
+  background: none; border: 0; border-radius: 2px; color: #d8ffe8;
+}
+.wh-slate .tal-name:hover { box-shadow: none; }
+.wh-slate .tal-name:hover b,
+.wh-slate .tal-name[aria-expanded="true"] b { color: var(--cg); }
+.wh-slate .tal-name b { font-size: 0.86em; font-weight: 400; }
+.wh-slate .tal-name small { margin-left: 6px; font-size: 0.7em; color: #7fae95; }
+.wh-slate .tal-src {
+  padding: 0 5px; border-radius: 2px; font-size: 0.66em; letter-spacing: 0.04em; white-space: nowrap;
+  color: #ffd97a; border: 1px solid rgba(255,217,122,0.35);
+  max-width: 220px; overflow: hidden; text-overflow: ellipsis;
+}
+.wh-slate .adv-talent .adv-cost { padding-right: 2px; }
+.wh-slate .adv-row.open .adv-extra.tal-sum { display: block; }
+.wh-slate .tal-sum p { margin: 0 0 6px; font-size: 1.08em; line-height: 1.45; color: #cfeedd; }
+.wh-slate .tal-sum .tal-meta { color: var(--wh-text-mid); }
+.wh-slate .tal-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.wh-slate .cat-reqs { display: inline-flex; flex-wrap: wrap; gap: 3px 4px; }
+.wh-slate .cat-reqs i { padding: 0 4px; border-radius: 2px; font-style: normal; white-space: nowrap; }
+.wh-slate .cat-reqs .ok { color: #7fffba; background: rgba(77,255,166,0.1); }
+.wh-slate .cat-reqs .fail { color: #ff9a9a; background: rgba(255,107,107,0.12); }
+.wh-slate .cat-reqs .unknown { color: #dcd88a; background: rgba(220,216,138,0.1); }
+.wh-slate .cat-reqs .none { padding: 0; color: #7fae95; }
+.wh-slate .advui .tog {
+  min-height: 26px; padding: 0 10px 0 8px; gap: 6px; border-radius: 13px; font-size: 0.78em; color: #9fe0c0;
+  background: none; border: 1px solid var(--cg-line);
+}
+.wh-slate .advui .tog::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1px solid currentColor; }
+.wh-slate .advui .tog[aria-pressed="true"] { color: #eafff4; background: color-mix(in srgb, var(--cg) 20%, transparent); border-color: var(--cg-dim); }
+.wh-slate .advui .tog[aria-pressed="true"]::before { background: var(--cg); border-color: var(--cg); }
+
+/* Ручная правка одной строки: открывается по букве категории. */
+.wh-slate .adv-extra {
+  display: none; grid-column: 1 / -1; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+  margin: 2px 0 7px; padding: 7px 8px; border-radius: 3px; background: rgba(0,0,0,0.38);
+  font-size: 0.74em; color: var(--wh-text-mid);
+}
+.wh-slate .adv-row.open { background: rgba(77,255,166,0.06); }
+.wh-slate .adv-row.open .adv-extra { display: flex; }
+.wh-slate .adv-extra label { display: inline-flex; align-items: center; gap: 5px; }
+.wh-slate .adv-extra input { width: 50px; height: 20px; padding: 0 3px; text-align: center; font-size: 1em; }
+.wh-slate .adv-extra .grant-toggle { min-height: 0; margin-left: 0; }
+.wh-slate :is(.adv-bind, .adv-cost-reset, .advtal-cost-reset).own { color: #ffd97a; border-color: rgba(255,217,122,0.5); }
+.wh-slate .adv-extra :is(.adv-cost-reset, .advtal-cost-reset) { min-height: 20px; width: 22px; padding: 0; background: none; border: 1px solid var(--cg-line); }
+.wh-slate .adv-extra .is-cost-manual { color: #ffd97a; border-color: rgba(255,217,122,0.5); }
+
+/* Привязка Склонностей изменена руками: буква подчёркнута. */
+.wh-slate .adv-catmark.own { text-decoration: underline; text-underline-offset: 2px; }
+.wh-slate .adv-bind {
+  min-height: 20px; padding: 0 6px; font-size: 1em; color: #9fe0c0; background: none;
+  border: 1px dashed var(--cg-line); border-radius: 3px;
+}
+
+/* Наведение на категорию цены: остальные строки гаснут. */
+.wh-slate [data-cat] { transition: opacity 0.12s ease-out; }
+.wh-slate.apt-dim [data-cat]:not(.apt-hit) { opacity: 0.32; }
+.wh-slate.apt-dim [data-cat].apt-hit { background: rgba(77,255,166,0.1); }
+
+/* Счётчик опыта в стойке включает режим развития: сверху встаёт полоса опыта, у строк
+   «Показателей» и «Талантов» появляются цены. */
+.wh-slate .xp-chip {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; width: auto; margin: 8px 12px; gap: 9px; min-height: 28px; padding: 0 10px; border-radius: 3px;
+  font-family: Consolas, "Lucida Console", "Courier New", monospace; color: #e6ffee;
+  background: color-mix(in srgb, var(--cg) 10%, transparent); border: 1px solid var(--cg-line);
+  transition: border-color 0.12s ease-out, box-shadow 0.12s ease-out, background 0.12s ease-out;
+}
+.wh-slate .xp-chip b { font-size: 1.08em; font-weight: 800; color: var(--cg); font-variant-numeric: tabular-nums; }
+.wh-slate .xp-chip:hover { border-color: var(--cg); box-shadow: 0 0 10px -3px var(--cg); }
+.wh-slate .xp-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--cg) 26%, transparent); border-color: var(--cg); }
+
+/* Полоса режима: закреплена над содержимым любой вкладки. */
+.wh-slate .dev-strip {
+  position: sticky; top: -16px; z-index: 6; flex: none; margin: -16px -16px 14px;
+  background: #06120c; border-bottom: 1px solid var(--cg-dim); box-shadow: 0 10px 14px -12px #000;
+}
+.wh-slate .dev-strip .xp-strip { padding-bottom: 8px; border-bottom: 0; }
+.wh-slate .dev-strip .adv-tools { display: flex; align-items: center; gap: 12px; margin: 0; padding: 0 16px 10px; }
+.wh-slate .dev-strip .adv-tools .tog { flex: none; margin-left: auto; }
+.wh-slate .xp-actions .dev-done {
+  font-weight: 700; color: #eafff4; background: color-mix(in srgb, var(--cg) 30%, transparent); border-color: var(--cg);
+}
+
+/* В режиме вкладки с покупками помечены точкой. */
+.wh-slate.dev .b-item.has-price::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%;
+  background: var(--cg-fire); vertical-align: middle;
+}
+
+/* «Показатели» в режиме: те же Характеристики и Навыки, но с точками и ценой. */
+.wh-slate .dev-skills { columns: 290px; column-gap: 24px; margin-bottom: 14px; }
+.wh-slate .dev-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 6px 24px; align-items: start; }
+.wh-slate .dev-groups .adv-group { margin: 0; }
+.wh-slate .skills-panel .adv-more { margin-top: 10px; }
+.wh-slate.afford :is(.dev-skills, .dev-groups) .adv-row:is(.cant, .maxed),
+.wh-slate.afford .dev-groups .adv-group:not(:has(.adv-row:not(.cant, .maxed))) { display: none; }
+.wh-slate.afford .adv-cell:is(.cant, .maxed) { opacity: 0.3; }
+
+/* «Таланты» и «Черты». */
+.wh-slate .adv-talent.play { grid-template-columns: minmax(0, 1fr) auto; }
+.wh-slate .adv-talent.play:has(> .mutgift-active-toggle) { grid-template-columns: minmax(0, 1fr) auto auto; }
+.wh-slate .cat-book { color: #e8dcc0; }
+
+/* Что талант приносит с собой: строка под названием и пометка в каталоге. */
+.wh-slate .tal-grant { grid-column: 1 / -1; margin: -3px 0 4px; font-size: 0.72em; color: var(--wh-text-mid); }
+.wh-slate .tal-link {
+  display: inline; min-height: 0; padding: 0 1px; background: none; border: 0; border-radius: 2px;
+  font-size: 1em; color: #6fe6ff; text-decoration: underline dotted; text-underline-offset: 2px;
+}
+.wh-slate .tal-link:hover { color: #eafff4; box-shadow: none; }
+.wh-slate button.tal-src { min-height: 0; background: none; line-height: inherit; transition: background 0.12s ease-out, border-color 0.12s ease-out; }
+.wh-slate button.tal-src:hover { background: rgba(255,217,122,0.14); border-color: #ffd97a; box-shadow: none; }
+.wh-slate .tal-grant b { font-weight: 400; color: #6fe6ff; }
+
+/* «Черты»: одна панель, группы по источникам. В широком окне группы встают в две колонки целиком. */
+.wh-slate .pane-traits .pane-flow .adv-group { break-inside: avoid; }
+.wh-slate .trait-row .tal-name { min-width: 0; overflow: hidden; }
+.wh-slate .trait-row .tal-name small { display: block; margin-left: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wh-slate .trait-row.open .tal-name small { white-space: normal; }
+
+/* Выданное Меткой стоит под ней с отступом. */
+.wh-slate .trait-row.kid { position: relative; padding-left: 24px; }
+.wh-slate .trait-row.kid::before {
+  content: ""; position: absolute; left: 9px; top: 0; width: 9px; height: 15px;
+  border-left: 1px solid var(--cg-dim); border-bottom: 1px solid var(--cg-dim);
+}
+
+/* ═══════════════════════════════════════════════════════
+   ОСТАЛЬНЫЕ ВКЛАДКИ: разметка общая с другими листами, коробки сняты.
+   !important здесь только против !important в стилях вкладок.
+═══════════════════════════════════════════════════════ */
+.wh-slate.chaos-heretic .craft-tab,
+.wh-slate.chaos-heretic .psy-tab :is(.items-table, .ability-section-panel) {
+  filter: hue-rotate(var(--dp-hue)) saturate(var(--dp-sat, 1)) brightness(var(--dp-bright, 1));
+}
+.wh-slate.character-sheet .tab:not(.stats-cog, .tab-fill) { padding: 0; }
+.wh-slate.character-sheet .tab:not(.stats-cog, .tab-fill) :is(.stat-panel, .combat-section-panel, .ability-section-panel, .notes-section-panel,
+  .gear-section-panel, .effects-section-panel, .effects-subsection, .psy-panel, .wh-craft-panel) {
+  margin: 0 0 24px; padding: 0; border: 0 !important; border-radius: 0; background: none !important; box-shadow: none !important; overflow: visible;
+}
+.wh-slate.character-sheet .tab:not(.stats-cog, .tab-fill) :is(.stat-panel, .combat-section-panel, .ability-section-panel, .notes-section-panel,
+  .gear-section-panel, .effects-section-panel, .effects-subsection)::before,
+.wh-slate.character-sheet .tab:not(.stats-cog, .tab-fill) :is(.stat-panel, .combat-section-panel, .ability-section-panel, .notes-section-panel,
+  .gear-section-panel, .effects-section-panel, .effects-subsection)::after { display: none; }
+.wh-slate.character-sheet .tab:not(.stats-cog, .tab-fill) :is(.panel-title, .psy-panel-title, .gear-cat-head) {
+  display: flex; align-items: center; gap: 8px; justify-content: flex-start; min-height: 0;
+  margin: 0 0 8px; padding: 0 18px 6px 0; background: none; border: 0; border-bottom: 1px solid var(--cg-line); box-shadow: none;
+  font-family: Consolas, "Lucida Console", "Courier New", monospace;
+  font-size: 0.78em; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; text-align: left; color: #b6ffd8;
+}
+
+/* Мигающий огонёк стоит у всех разделов, а не только у части. */
+.wh-slate.character-sheet .tab:not(.stats-cog, .tab-fill) :is(.combat-section-panel:not(.combat-collapsible) > .panel-title, .psy-panel-title)::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; flex: none;
+  background: var(--cg); box-shadow: 0 0 7px var(--cg); animation: decorOnline 2.4s ease-in-out infinite;
+}
+.wh-slate.character-sheet .tab:not(.stats-cog, .tab-fill) .gear-cat { margin: 0 0 20px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.wh-slate.character-sheet .tab:not(.stats-cog, .tab-fill) .gear-cat-body { padding: 0; }
+.wh-slate.character-sheet .tab:not(.stats-cog, .tab-fill) .gear-cat-title { flex: none; color: inherit; font: inherit; letter-spacing: inherit; }
+.wh-slate.character-sheet .tab:not(.stats-cog, .tab-fill) .gear-cat-count { font-size: 1em; color: var(--wh-text-mid); background: none; border: 0; padding: 0; }
+.wh-slate.character-sheet .tab:not(.stats-cog, .tab-fill) .panel-body { padding: 0; }
+
+/* Таблицы: вертикальных линий нет, первая содержательная колонка по левому краю. */
+.wh-slate.character-sheet .tab:not(.stats-cog, .tab-fill) .items-table { font-size: 0.9em; }
+.wh-slate.character-sheet .tab:not(.stats-cog, .tab-fill) .items-table :is(th, td) { border: 0; border-bottom: 1px solid rgba(127,224,168,0.1); background: none; padding: 5px 6px; }
+.wh-slate.character-sheet .tab:not(.stats-cog, .tab-fill) .items-table thead th {
+  padding: 2px 6px 5px; font-size: 0.8em; font-weight: 400; letter-spacing: 0.04em; color: var(--wh-text-mid); text-shadow: none;
+  border-bottom: 1px solid var(--cg-line) !important; vertical-align: bottom;
+}
+.wh-slate.character-sheet .tab:not(.stats-cog, .tab-fill) .items-table tbody tr:hover > td { background: rgba(77,255,166,0.05); }
+.wh-slate.character-sheet .tab:not(.stats-cog, .tab-fill) .items-table :is(.col-wide, .item-name-cell) { text-align: left; }
+.warhammer-dbc .en { display: block; font-size: 0.8em; font-weight: 400; font-style: normal; letter-spacing: 0; color: #7fae95; text-shadow: none; }
+
+/* «Бой» */
+.wh-slate.character-sheet .combat-cog .combat-layout { grid-template-columns: 192px minmax(0, 1fr) 176px; gap: 0 24px; margin-bottom: 0; }
+.wh-slate.character-sheet .combat-cog .armor-figure { margin-bottom: 0; }
+.wh-slate.character-sheet .combat-cog .technique-grid { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); padding: 0; background: none; }
+.wh-slate.character-sheet .combat-cog .technique-btn { min-height: 34px; }
+
+/* Стойка: пять равных ячеек в ряд. Сверху что даёт, снизу чем платишь. */
+.warhammer-dbc .stance-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.warhammer-dbc.character-sheet .combat-cog .stance-row .technique-btn {
+  display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 3px;
+  min-height: 0; padding: 5px 7px 6px; text-align: left; transform: none;
+}
+.warhammer-dbc .stance-row .tech-name { font-size: 0.86em; font-weight: 700; }
+.warhammer-dbc .stance-row :is(.st-plus, .st-minus, .st-none) { font-size: 0.74em; line-height: 1.35; }
+.warhammer-dbc .stance-row :is(.st-plus, .st-minus) { display: flex; flex-wrap: wrap; column-gap: 12px; }
+.warhammer-dbc .stance-row i { flex: 1 0 auto; display: flex; justify-content: space-between; gap: 6px; font-style: normal; }
+.warhammer-dbc .stance-row b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.warhammer-dbc .st-plus { color: #7fffba; }
+.warhammer-dbc .st-minus { color: #ff9a86; }
+.warhammer-dbc .st-none { color: #7fae95; }
+.warhammer-dbc .stance-now { margin: 6px 0 0; font-size: 0.8em; line-height: 1.4; color: #cfeedd; }
+.warhammer-dbc .stance-now:empty { display: none; }
+.warhammer-dbc.character-sheet .combat-cog .combat-weapons-table b.up { color: var(--cg-fire); }
+.warhammer-dbc.character-sheet .combat-cog .panel-title :is(.roll-dlg-row, .rage-toggle) {
+  display: flex; align-items: center; gap: 6px; margin: 0 !important; padding: 0; border: 0; background: none;
+  font-size: 1em; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--wh-text-mid);
+}
+.warhammer-dbc.character-sheet .combat-cog .panel-title .roll-dlg-row { margin-left: auto !important; }
+.warhammer-dbc.character-sheet .combat-cog .panel-title .rage-toggle { margin-left: 12px !important; }
+.warhammer-dbc.character-sheet .combat-cog .panel-title .roll-dlg-row select { width: 84px; height: 20px; padding: 0 4px; font-size: 1em; }
+.warhammer-dbc .cap-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.warhammer-dbc .cap-acts .technique-btn { margin: 0 !important; }
+.wh-slate.character-sheet .combat-cog .movement-cols { margin-bottom: 16px; }
+.wh-slate.character-sheet .combat-cog .movement-other-row { gap: 8px 24px; align-items: center; }
+.wh-slate.character-sheet .combat-cog :is(.movement-other-col, .action-economy-compact) { flex: 0 1 auto; min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.wh-slate.character-sheet .combat-cog .movement-other-col .movement-row { gap: 6px; border: 0; }
+.wh-slate.character-sheet .combat-cog .sustained-actions-panel { flex: 1 1 100%; margin: 12px 0 0; }
+.warhammer-dbc.character-sheet .sustained-action-new { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 0.86em; }
+.warhammer-dbc.character-sheet .sustained-action-new > .sustained-new-label { flex: 1 1 200px; min-width: 0; }
+.warhammer-dbc.character-sheet .sustained-action-new > select { flex: 0 0 130px; }
+.warhammer-dbc.character-sheet .sustained-action-new > .sustained-new-threshold { flex: 0 0 52px; text-align: center; }
+.warhammer-dbc.character-sheet .sustained-action-new > button { flex: none; white-space: nowrap; }
+.wh-slate.character-sheet .combat-cog :is(.size-trait-badge, .size-total-value, .afl-tb) { color: #ffcf86; }
+.wh-slate.character-sheet .combat-cog .afl-ap { color: #9fe0c0; }
+.wh-slate.character-sheet .combat-cog .combat-weapons-table td:last-child { white-space: nowrap; }
+.wh-slate.character-sheet .combat-cog .combat-weapons-table td:last-child button { margin-left: 2px; }
+.wh-slate.character-sheet .combat-cog .ranged-weapon-card {
+  margin: 0; border: 0 !important; border-bottom: 1px solid rgba(127,224,168,0.1) !important; border-radius: 0; background: none !important;
+}
+.wh-slate.character-sheet .combat-cog .rwc-main-row { flex-wrap: wrap; padding: 6px 6px 2px; background: none; gap: 4px 6px; }
+.wh-slate.character-sheet .combat-cog .rwc-name { margin-right: 8px; }
+.wh-slate.character-sheet .combat-cog .rwc-ammo-row { padding: 2px 6px 8px; gap: 4px; background: none; border: 0; }
+.wh-slate.character-sheet .combat-cog .rwc-ammo-row > :is(select, .rwc-no-ammo) { flex: 1 1 0; min-width: 60px; }
+.wh-slate.character-sheet .combat-cog .rwc-ammo-row > .rwc-reload-btn + .weapon-hand-btn { margin-left: 12px; }
+.wh-slate.character-sheet .combat-cog .wounds-body > div { gap: 8px; }
+.wh-slate.character-sheet .combat-cog .wounds-body input[name="system.wounds.value"] { margin-left: auto; }
+.wh-slate.character-sheet .combat-cog .wounds-body input { flex: 0 0 44px; width: 44px; }
+.wh-slate.character-sheet .combat-cog .wounds-heal-row { display: flex; flex-flow: row wrap; gap: 6px; }
+.wh-slate.character-sheet .combat-cog .wounds-heal-row > button { flex: 1 1 auto; width: auto; min-height: 25px; white-space: nowrap; }
+.warhammer-dbc.character-sheet .combat-cog .cover-panel { margin-top: 16px; }
+.warhammer-dbc.character-sheet .combat-cog .cover-panel .panel-title label { margin-left: auto; font-weight: 400; }
+.warhammer-dbc.character-sheet .combat-cog .cover-panel .panel-title input { width: 40px; height: 20px; padding: 0 4px; text-align: center; }
+.warhammer-dbc.character-sheet .combat-cog .armor-cover-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.warhammer-dbc.character-sheet .combat-cog .armor-cover-chip { justify-content: center; text-align: center; white-space: nowrap; font-size: 0.76em; }
+.wh-slate.character-sheet .combat-cog .helmet-toggle { flex-wrap: wrap; }
+.wh-slate.character-sheet .combat-cog .helmet-toggle > span { white-space: nowrap; }
+.warhammer-dbc.character-sheet .combat-cog .unarmed .item-name-cell { white-space: nowrap; }
+.warhammer-dbc.character-sheet .combat-cog .unarmed .en { display: inline; margin-left: 6px; }
+.wh-slate.character-sheet .shield-combat-bar { margin: 0 0 24px; border-width: 0 0 0 2px; border-radius: 0; box-shadow: none; }
+
+/* «Тело»: био-скан закреплён слева, пока правая колонка прокручивается. */
+.wh-slate.character-sheet .body-tab .bc-hero { grid-template-columns: 320px minmax(0, 1fr); gap: 0 18px; align-items: start; }
+.wh-slate.character-sheet .body-tab .bc-figure-col { position: sticky; top: 0; }
+.wh-slate.character-sheet .body-tab .bc-side { gap: 10px; }
+.wh-slate.character-sheet .tab:not(.stats-cog, .tab-fill).body-tab .effects-section-panel { margin-bottom: 0; }
+.wh-slate.character-sheet .tab:not(.stats-cog, .tab-fill).body-tab :is(.effects-subsection, .gene-seed-panel, .gear-cat) { margin: 16px 0 0; }
+.wh-slate.character-sheet .body-tab .bc-subpanel { padding-top: 2px; }
+.wh-slate.character-sheet .body-tab .gene-seed-head { padding: 0 0 6px; background: none; }
+
+/* Орган: имя, под ним две строки эффекта. Остальное раскрывает стрелка. */
+.wh-slate.character-sheet .gene-seed-table,
+.wh-slate.character-sheet .gene-seed-table tbody { display: block; }
+.wh-slate.character-sheet .gene-seed-table thead { display: none; }
+.wh-slate.character-sheet .gene-seed-table .item-row { display: grid; grid-template-columns: 24px minmax(0, 1fr); padding: 6px 0; border-bottom: 1px solid rgba(127,224,168,0.1); }
+.wh-slate.character-sheet .tab:not(.stats-cog, .tab-fill) .gene-seed-table td { padding: 0; border: 0; text-align: left; }
+.wh-slate.character-sheet .gene-seed-table .ability-toggle-cell { grid-row: 1 / 3; }
+.wh-slate.character-sheet .gene-seed-table .item-name-cell { color: #d8ffe8; }
+.wh-slate.character-sheet .gene-seed-table .item-name-cell .en { display: inline; margin-left: 8px; }
+.wh-slate.character-sheet .gene-seed-table .trait-fx-cell {
+  grid-column: 2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  font-size: 0.92em; line-height: 1.4; color: #9fd0b8;
+}
+.wh-slate.character-sheet .gene-seed-table .item-row:has(+ .ability-detail-row:not([style*="none"])) .trait-fx-cell { -webkit-line-clamp: none; }
+.wh-slate.character-sheet .gene-seed-table .ability-detail-row td { display: block; padding: 6px 0 8px 24px !important; }
+
+/* «Социум»: длинное описание держит три строки, целиком оно открывается вместе с предметом. */
+.wh-slate.character-sheet .social-tab .items-table { table-layout: fixed; }
+.wh-slate.character-sheet .social-tab .items-table td { text-align: left; vertical-align: top; }
+.wh-slate.character-sheet .social-tab .items-table .item-name-cell { width: 26%; }
+.wh-slate.character-sheet .social-tab .items-table .godgift-god { width: 24%; white-space: normal; color: var(--wh-text-mid); }
+.wh-slate.character-sheet .social-tab .items-table .social-summary { line-height: 1.4; }
+.warhammer-dbc.character-sheet .social-tab .social-summary > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.wh-slate.character-sheet .social-tab :is(label, .gene-seed-hint) { font-size: 0.88em; }
+
+/* «Снаряжение» */
+.wh-slate.character-sheet .gear-add-row { flex-wrap: wrap; gap: 6px; padding: 0 0 12px; }
+.wh-slate.character-sheet .gear-table .gear-infoguard-cell button { margin-left: 3px; }
+.wh-slate.character-sheet .gear-table thead tr { background: none; }
+.wh-slate.character-sheet .gear-table td:is(.gear-infoguard-cell, .shield-action-cell) { display: table-cell; white-space: nowrap; }
+.wh-slate.character-sheet .gear-table .gear-modsub-name { text-align: left; }
+.wh-slate.character-sheet .gear-table .gear-modsub-name .en { display: inline; margin-left: 8px; }
+
+/* «Мистика» живёт в своей палитре Природы Дара: заголовки и поля берут её же, а не зелень листа. */
+.warhammer-dbc.character-sheet .psy-tab {
+  --cg: var(--pc); --cg-line: color-mix(in srgb, var(--pc) 40%, #0b1822); --wh-text-mid: color-mix(in srgb, var(--pc) 45%, #a9b8c8);
+}
+.wh-slate.character-sheet .tab:not(.stats-cog, .tab-fill).psy-tab .psy-panel-title { color: #dcecff; }
+.wh-slate.character-sheet .psy-tab .psy-hint { color: #a9c3d8 !important; font-style: normal; }
+.warhammer-dbc.character-sheet .psy-tab .psy-dmg-sub { display: block; }
+
+/* Фокус Дисциплины и Психофокус одной строкой, список Дисциплин открывает кнопка. */
+.warhammer-dbc .psy-focus-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
+.warhammer-dbc.character-sheet .psy-tab .psy-focus-line select { width: 190px; height: 24px; padding: 0 6px; font-size: 0.86em; }
+.warhammer-dbc .psy-focus-now { font-size: 0.86em; color: color-mix(in srgb, var(--pc) 45%, #fff); }
+.warhammer-dbc .psy-focus-row button.cap-more { margin: 0; color: var(--wh-text-mid); }
+.warhammer-dbc.character-sheet .psy-tab .psy-focus-chips { position: relative; z-index: 1; padding: 6px 12px 2px; }
+.warhammer-dbc:not(.focus-open) :is(.psy-focus-chips, .psy-focus-row .when-open),
+.warhammer-dbc.focus-open .psy-focus-row .when-closed { display: none !important; }
+
+/* Справка о рейтинге: обозначение, число персонажа, откуда оно взялось. */
+.warhammer-dbc .psy-rules { position: relative; z-index: 1; margin: 10px 12px 0; }
+.warhammer-dbc .psy-rules-head { display: flex; align-items: center; gap: 8px; min-height: 24px; font-size: 0.8em; color: var(--wh-text-mid); cursor: pointer; list-style: none; }
+.warhammer-dbc .psy-rules-head:hover { color: #dcecff; }
+.warhammer-dbc .psy-rules.collapsed > :not(.psy-rules-head) { display: none; }
+.warhammer-dbc .psy-rules table { width: 100%; margin: 0; border: 0; border-collapse: collapse; background: none; font-size: 0.82em; line-height: 1.35; }
+.warhammer-dbc .psy-rules tr { background: none; }
+.warhammer-dbc .psy-rules :is(th, td) { padding: 4px 0; border: 0; border-top: 1px solid color-mix(in srgb, var(--pc) 18%, transparent); background: none; text-align: left; vertical-align: baseline; color: #b9c9da; }
+.warhammer-dbc .psy-rules th { width: 136px; font-weight: 700; color: #dcecff; text-shadow: none; }
+.warhammer-dbc .psy-rules small { margin-left: 4px; font-size: 0.92em; font-weight: 400; color: var(--wh-text-mid); }
+.warhammer-dbc .psy-rules td:nth-child(2) { width: 44px; padding-right: 16px; text-align: right; font-size: 1.15em; font-weight: 700; color: color-mix(in srgb, var(--pc) 75%, #fff); font-variant-numeric: tabular-nums; }
+.warhammer-dbc .psy-rules p { margin: 4px 0 0; font-size: 0.78em; color: var(--wh-text-mid); }
+
+/* Силы по школам. Ширина колонок задана: таблица не прыгает, когда школу сворачивают или ищут. */
+.warhammer-dbc.character-sheet .psy-powers-table { table-layout: fixed; }
+.warhammer-dbc.character-sheet .psy-powers-table thead th:nth-child(1) { width: 20px; }
+.warhammer-dbc.character-sheet .psy-powers-table thead th:nth-child(3) { width: 97px; }
+.warhammer-dbc.character-sheet .psy-powers-table thead th:nth-child(4) { width: 24px; }
+.warhammer-dbc.character-sheet .psy-powers-table thead th:nth-child(5) { width: 55px; }
+.warhammer-dbc.character-sheet .psy-powers-table thead th:nth-child(6) { width: 98px; }
+.warhammer-dbc.character-sheet .psy-powers-table thead th:nth-child(7) { width: 67px; }
+.warhammer-dbc.character-sheet .psy-powers-table thead th:nth-child(8) { width: 42px; }
+.warhammer-dbc.character-sheet .psy-powers-table thead th:nth-child(9) { width: 57px; }
+.warhammer-dbc.character-sheet .psy-powers-table thead th:nth-child(10) { width: 84px; }
+.warhammer-dbc.character-sheet .tab:not(.stats-cog, .tab-fill) .psy-powers-table .psy-school-head > th { padding: 10px 0 0; border: 0; text-align: left; background: none; }
+.warhammer-dbc.character-sheet .psy-school-head button {
+  display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; min-height: 28px; padding: 0 8px 0 6px; text-transform: none; letter-spacing: 0;
+  font-size: 1em; font-weight: 700; color: #dcecff; border: 0; border-bottom: 1px solid var(--cg-line); border-radius: 0; box-shadow: none; text-shadow: none;
+  background: color-mix(in srgb, var(--pc) 12%, transparent);
+}
+.warhammer-dbc.character-sheet .psy-school-head button:not(:disabled):hover { background: color-mix(in srgb, var(--pc) 22%, transparent); }
+.warhammer-dbc.character-sheet .psy-school-head button:focus-visible { outline: 1px solid var(--pc); outline-offset: -1px; }
+.warhammer-dbc.character-sheet .psy-school-head button:disabled { opacity: 1; cursor: default; }
+.warhammer-dbc :is(.psy-school-head, .psy-rules) i { width: 7px; height: 7px; margin: 0 3px; flex: none; border: solid var(--pc); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform 0.14s ease-out; }
+.warhammer-dbc :is(.psy-school.closed .psy-school-head,
+.psy-rules.collapsed) i { transform: translateX(-2px) rotate(-45deg); }
+.warhammer-dbc .finding .psy-school-head i { visibility: hidden; }
+.warhammer-dbc .psy-school-head em { font-style: normal; font-weight: 400; color: var(--wh-text-mid); font-variant-numeric: tabular-nums; }
+.warhammer-dbc .psy-school-head small { margin-left: auto; font-size: 0.86em; font-weight: 400; color: #8dffc4; }
+.warhammer-dbc .psy-powers-panel:not(.finding) .psy-school.closed > tr:not(.psy-school-head),
+.warhammer-dbc .psy-school > .miss,
+.warhammer-dbc .psy-school > .miss + .ability-detail-row { display: none !important; }
+.warhammer-dbc .psy-powers-panel :is(table, tbody, p)[hidden] { display: none; }
+.warhammer-dbc .psy-panel-title input.psy-find { flex: 0 1 190px; font-size: 1em; margin: 0 8px 0 auto; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.warhammer-dbc .psy-none { margin: 0; padding: 14px 6px; font-size: 0.86em; color: var(--wh-text-mid); }
+@media (prefers-reduced-motion: reduce) { .warhammer-dbc :is(.psy-school-head, .psy-rules) i { transition: none; } }
+.wh-slate.character-sheet .psy-tab .psy-hero { grid-template-columns: 236px minmax(0, 1fr); }
+.wh-slate.character-sheet .psy-tab .psy-hero-fields { grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1.2fr); }
+.warhammer-dbc.character-sheet .psy-tab .psy-find::placeholder { color: var(--wh-text-mid) !important; }
+.wh-slate.character-sheet .psy-tab .psy-rune-field :is(select, input) { width: 100%; }
+.wh-slate.character-sheet .tab:not(.stats-cog, .tab-fill).psy-tab .psy-hero-panel :is(select, input) { background-color: #08121b !important; border-color: var(--cg-line) !important; color: #e6eefc; }
+
+/* «Записи» */
+.wh-slate.character-sheet .notes-cog .notes-textarea { padding: 0; border: 0; background: none; color: #cfeedd; font-size: 0.94em; }
+.wh-slate.character-sheet .notes-cog [data-collapse-key="notes-booksource"] .bio-grid { grid-template-columns: minmax(0, 360px); }
+.wh-slate.character-sheet .notes-cog :is(h1, h2, h3, h4) { font-family: inherit; font-weight: 700; color: #d8ffe8; }
+.wh-slate.character-sheet .notes-cog h1 { font-size: 1.25em; }
+.wh-slate.character-sheet .notes-cog h2 { font-size: 1.12em; }
+.wh-slate.character-sheet .notes-cog :is(h3, h4) { font-size: 1em; }
+
+/* «Эффекты»: четыре таблицы держат одну сетку колонок. */
+.wh-slate.character-sheet .fx-table { table-layout: fixed; }
+.wh-slate.character-sheet .fx-table .fx-target { width: 180px; text-align: left; border-left: 0; }
+.wh-slate.character-sheet .fx-table .fx-value { width: 46px; text-align: right; }
+.wh-slate.character-sheet .fx-table .fx-term { width: 90px; }
+.wh-slate.character-sheet .fx-table .fx-value-debuff { color: #ff9a86; }
+
+/* «Возможности сейчас»: что система считает сама, ждёт под одной кнопкой. */
+.warhammer-dbc .caps-panel:not(:has(.cap-acts button, table)) { display: none; }
+.warhammer-dbc .cap-quiet { display: none; }
+.warhammer-dbc .caps-all .cap-quiet { display: table-row; }
+.warhammer-dbc button.cap-more {
+  min-height: 24px; margin-top: 8px; padding: 0 10px; font-size: 0.78em; color: #9fe0c0;
+  background: none; border: 1px solid var(--cg-line); border-radius: 3px;
+}
+.warhammer-dbc button.cap-more:hover { color: #eafff4; border-color: var(--cg); box-shadow: none; }
+.wh-slate .panel-title .sec-sum { margin-left: auto; padding-right: 8px; font-weight: 700; letter-spacing: 0.02em; color: #e6ffee; font-variant-numeric: tabular-nums; }
+.warhammer-dbc .caps-none:not(.caps-all) table { display: none; }

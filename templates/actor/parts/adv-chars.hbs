@@ -1,0 +1,21 @@
+{{!-- Характеристики в режиме развития: десять ячеек в ряд, под ними ручная правка той,
+      чью букву нажали. Поля правки — прежние классы вкладки «Развитие» (tabs/advance.mjs). --}}
+<div class="adv-band">
+  {{#each devChars as |c|}}
+  <div class="adv-cell{{#if c.cant}} cant{{/if}}{{#if c.maxed}} maxed{{/if}}{{#if c.level}} owned{{/if}}" data-cat="{{c.cat}}" data-row="{{c.row}}">
+    <span class="cell-top"><a class="adv-abbr" data-action="charRoll" data-char="{{c.key}}" title="Проверка: {{c.label}}">{{c.abbr}}</a><span class="adv-val" title="{{c.totalTooltip}}">{{c.total}}</span></span>
+    {{> "systems/warhammer-dbc/templates/actor/parts/adv-step.hbs" c}}
+  </div>
+  {{/each}}
+</div>
+{{#each devChars as |c|}}
+<div class="adv-extra char-extra" data-row="{{c.row}}">
+  <b>{{c.abbr}} · {{c.label}}</b>
+  <label>База<input type="number" class="char-input" data-char="{{c.key}}" data-field="base" data-dtype="Number" value="{{c.base}}" min="0"/></label>
+  <label title="Сверхъестественная Характеристика: прибавка к бонусу">Сверхъест.<input type="number" class="char-input" data-char="{{c.key}}" data-field="supernatural" data-dtype="Number" value="{{c.supernatural}}" min="0"/></label>
+  <label title="Сколько опыта списано за взятые шаги. Своё число пересчёт больше не тронет">Списано<input type="number" class="char-cost-input{{#if c.costManual}} is-cost-manual{{/if}}" data-char="{{c.key}}" value="{{c.cost}}" min="0"/></label>
+  {{#if c.costManual}}<button type="button" class="adv-cost-reset" data-scope="char" data-key="{{c.key}}" title="Вернуть авто-цену">↺</button>{{/if}}
+  <button type="button" class="grant-toggle{{#if c.isGranted}} is-on{{/if}}" data-char="{{c.key}}" title="Взятые шаги выданы архетипом или расой: опыт списывается только выше них">★</button>
+  <button type="button" class="adv-bind{{#if c.aptOverridden}} own{{/if}}" data-apt-scope="char" data-apt-key="{{c.key}}" title="Поменять привязку Склонностей">Склонности: {{c.aptBoundLabel}}</button>
+</div>
+{{/each}}

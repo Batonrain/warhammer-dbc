@@ -17,7 +17,7 @@
     "availability": 0,
     "weight": 0,
     "attackBonus": 0,
-    "special": "Выстрел уничтожает визоры персонажа — попадание Blinding(0) по себе — не автоматизировано.",
+    "special": "Выстрел уничтожает визоры персонажа — попадание Blinding(0) по себе (вручную).",
     "equipped": true,
     "loadedAmmoId": "",
     "weaponProps": [

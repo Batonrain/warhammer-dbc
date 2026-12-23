@@ -1,6 +1,7 @@
 import { techIcon } from "../constants/tech-icons.mjs";
 import { veilIcon } from "../constants/veil-icons.mjs";
 import { blankZero } from "./blank-zero.mjs";
+import { splitBiName } from "./bi-name.mjs";
 
 export function registerHandlebarsHelpers() {
 
@@ -81,6 +82,13 @@ export function registerHandlebarsHelpers() {
   // прилипал к набранному числу (12 -> 120). Подробнее — blank-zero.mjs.
   Handlebars.registerHelper("blankZero", function(value) {
     return blankZero(value);
+  });
+
+  // Имя «English / Русское» в узкой ячейке: русское, под ним мелко английское.
+  Handlebars.registerHelper("biName", function(name) {
+    const { main, alt } = splitBiName(name);
+    const e = Handlebars.escapeExpression;
+    return new Handlebars.SafeString(alt ? `${e(main)}<small class="en">${e(alt)}</small>` : e(main));
   });
 
   // Знак числа для отображения модификаторов

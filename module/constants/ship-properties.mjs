@@ -69,7 +69,8 @@ export const SHIP_PROPERTIES = {
   deadlyRamming:   { key:"deadlyRamming", label:"Смертельный Таран", en:"Deadly Ramming (X)", rating:true, ratingDice:true, cat:"weapon",
                      desc:"Урон при таране +X (X — формула кубика, напр. 1d10).", auto:{ ramDicePer:true } },
   deathFromSky:    { key:"deathFromSky", label:"Смерть с небес", en:"Death From the Sky", cat:"weapon",
-                     desc:"Бомбардировочные орудия (макробатарея, только Н/НП/К слоты); орбитальная бомбардировка усилена. В системе нет резолва планетарной бомбардировки вообще — остаётся текстовым правилом, не автоматизировано (wdbc-qhwb)." },
+                     // В системе нет резолва планетарной бомбардировки вообще — остаётся текстовым правилом (wdbc-qhwb).
+                     desc:"Бомбардировочные орудия (макробатарея, только Н/НП/К слоты); орбитальная бомбардировка усилена (вручную)." },
   devastating:     { key:"devastating", label:"Разрушительное", en:"Devastating (X; Y)", rating:true, rating2:true, rating2Options:WTYPE_OPTIONS, cat:"weapon",
                      desc:"Все атаки узлов типа Y получают +X к урону.", auto:{ devastatingPer:true } },
   dreadnought:     { key:"dreadnought", label:"Дредноут", en:"Dreadnought", cat:"hull",
@@ -113,7 +114,8 @@ export const SHIP_PROPERTIES = {
   inertialess:     { key:"inertialess", label:"Безынерционный", en:"Inertialess", cat:"misc",
                      desc:"Не ограничен в направлении движения и числе поворотов, пока хватает SPD." },
   integral:        { key:"integral", label:"Встроенное", en:"Integral (X)", rating:true, cat:"misc",
-                     desc:"Нельзя стать целью критического попадания; уничтожение узла X отключает и это улучшение. X — ссылка на ДРУГОЙ узел; в системе нет поля-ссылки на предмет у рейтингов свойств — остаётся текстовым примечанием, не автоматизировано (wdbc-qhwb)." },
+                     // X — ссылка на ДРУГОЙ узел; поля-ссылки на предмет у рейтингов свойств нет — остаётся текстовым примечанием (wdbc-qhwb).
+                     desc:"Нельзя стать целью критического попадания; уничтожение узла X отключает и это улучшение (следите вручную)." },
   internalDefense: { key:"internalDefense", label:"Внутренняя Оборона", en:"Internal Defense (X)", rating:true, cat:"crew",
                      desc:"Защита от Абордажа и «Ударил-отступил» +X." , auto:{ boardingDefPer:1 } },
   lifetaker:       { key:"lifetaker", label:"Забирающее жизни", en:"Lifetaker (X)", rating:true, cat:"weapon",
@@ -143,9 +145,10 @@ export const SHIP_PROPERTIES = {
                      ratingOptions:[
                        { value:"armour",      label:"Броню" },
                        { value:"voidShields", label:"Пуст. щиты" },
-                       { value:"holofields",  label:"Голополя (не реализовано)" }
+                       // Голополей как защиты корабля в системе нет — остаётся текстовым примечанием.
+                       { value:"holofields",  label:"Голополя (вручную)" }
                      ], cat:"weapon",
-                     desc:"Игнорирует определённые защиты X (голополя, броню, щиты). Голополя — нет такой механики защиты корабля в системе, остаётся текстовым примечанием." },
+                     desc:"Игнорирует определённые защиты X (голополя, броню, щиты). Пробивание голополей учитывайте вручную." },
   repairDeck:      { key:"repairDeck", label:"Ремонтная палуба", en:"Repair Deck", cat:"misc",
                      desc:"После боя с потерями авиации: тест Tech-Use −10, за каждый успех восстановить 2 аппарата." },
   repulsionEffect: { key:"repulsionEffect", label:"Эффект Отталкивания", en:"Repulsion Effect", cat:"misc",

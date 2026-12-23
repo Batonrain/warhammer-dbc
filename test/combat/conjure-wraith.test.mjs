@@ -58,7 +58,7 @@ describe("applyConjureWraith", () => {
     globalThis.fromUuid = async () => ({
       toObject: () => ({
         _id: "abc", name: "Психокостяной Меч", type: "weapon",
-        system: { notes: "", weaponProps: [{ key: "reinforced" }, { key: "force" }] }
+        system: { description: "", weaponProps: [{ key: "reinforced" }, { key: "force" }] }
       })
     });
     const actor = bonesinger({ felBonus: 1 });
@@ -69,7 +69,7 @@ describe("applyConjureWraith", () => {
     const created = actor.created[0];
     expect(created._id).toBeUndefined();
     expect(created.system.weaponProps).toEqual([{ key: "force" }]);
-    expect(created.system.notes).toContain("грубее по форме");
+    expect(created.system.description).toContain("грубее по форме");
     expect(created.name).toContain("Психокостяной Меч");
     expect(conjureWraithAvailable(actor)).toBe(false); // felBonus 1 → максимум 1, потрачено
     expect(captured.chat.at(-1).content).toContain("Психокостяной Меч");

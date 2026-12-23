@@ -291,7 +291,7 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "Субмутация 7 (Слизняк): иммунитет к свойству оружия Corrosive (не носимой броне) (wdbc-plsf)",
+              "label": "Субмутация 7 (Слизняк): иммунитет к свойству оружия Corrosive (не носимой броне)",
               "code": "",
               "when": {
                 "negate": false,
@@ -379,7 +379,7 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "Субмутация 7 (Слизняк): иммунитет к свойству оружия Crippling (wdbc-plsf)",
+              "label": "Субмутация 7 (Слизняк): иммунитет к свойству оружия Crippling",
               "code": "",
               "when": {
                 "negate": false,

@@ -83,10 +83,8 @@
       {{/if}}
       </div>
 
-    </div>
-  </div>
-
-  {{!-- ══════════════ СУБВКЛАДКИ: Плоть / Разум / Скверна ══════════════ --}}
+  {{!-- ══════════════ СУБВКЛАДКИ: Плоть / Разум / Скверна ══════════════
+        Стоят в правой колонке: фигура остаётся на виду, пока их листают. --}}
   <div class="bc-subtabs">
     <a class="bc-subtab active" data-action="bodySubtab" data-subtab="flesh">Плоть</a>
     <a class="bc-subtab bc-subtab--mind" data-action="bodySubtab" data-subtab="mind">Разум</a>
@@ -177,7 +175,7 @@
   <div class="ability-section-panel gene-seed-panel" data-collapse-key="body-gene-seed"> <div class="panel-title" data-action="panelCollapse" title="Числовые бонусы (Unnatural S/T, Размер) применяются автоматически через Черты. Импланты Геносемени — гайд ниже."> ГЕНОСЕМЯ </div> <div class="gene-seed-head"> <span class="gene-origin-label" style="flex:1;align-self:center;">Происхождение и Легион — на вкладке «Записи».</span> </div>
     {{#if geneSeedOrgans.length}}
     <table class="items-table gene-seed-table"> <thead> <tr> <th class="ability-toggle-col"></th> <th class="col-wide">Орган</th> <th>Эффект</th> </tr> </thead> <tbody> {{#each geneSeedOrgans as |o|}}
-      <tr class="item-row" data-item-id="{{o.id}}"> <td class="ability-toggle-cell"><button type="button" class="ability-detail-toggle" data-action="abilityDetail" data-item-id="{{o.id}}" title="Показать/скрыть описание">▸</button></td> <td class="item-name-cell">{{o.name}}</td> <td class="trait-fx-cell">{{o.effect}}</td> </tr>
+      <tr class="item-row" data-item-id="{{o.id}}"> <td class="ability-toggle-cell"><button type="button" class="ability-detail-toggle" data-action="abilityDetail" data-item-id="{{o.id}}" title="Показать/скрыть описание">▸</button></td> <td class="item-name-cell">{{biName o.name}}</td> <td class="trait-fx-cell">{{o.effect}}</td> </tr>
       <tr class="ability-detail-row" data-item-id="{{o.id}}" style="display:none;"> <td colspan="3"><div class="ability-detail-text">{{#if o.installed}}<b>Расположение:</b> {{o.installed}}<br/>{{/if}}{{#if o.description}}{{{o.description}}}{{else}}—{{/if}}</div></td> </tr>
       {{/each}} </tbody> </table>
     {{else}}
@@ -199,7 +197,7 @@
         <tbody>
           {{#if gearImplants.length}}
             {{#each gearImplants as |im|}}
-            <tr class="item-row" data-item-id="{{im.id}}"><td class="item-name-cell">{{im.name}}{{#if im.notInstalled}} <span class="effect-state-badge implant-not-installed" title="Без операции Хирургеона имплант не действует, не виден на фигуре и не занимает порты">не установлен</span>{{#if @root.canMarkImplants}} <button type="button" class="implant-mark-installed" data-item-id="{{im.id}}" title="ГМ: считать установленным без операции (персонаж собран до Хирургеона)">✓ Установлен</button>{{/if}}{{/if}}{{#if im.moduleOff}} <span class="effect-state-badge implant-not-installed" title="Отключён Смещающейся Мантией: не даёт бонусов и штрафов">отключён</span>{{/if}}{{#if im.moduleToggle}} <button type="button" class="skitarii-module-toggle" data-item-id="{{im.id}}" title="Смещающаяся Мантия: раз в Ход отключить один Модуль и/или включить другой">{{#if im.moduleOff}}⚙ Включить{{else}}⚙ Отключить{{/if}}</button>{{/if}}</td><td>{{im.category}}</td><td>{{im.quality}}</td><td class="implant-effect-cell">{{im.effect}}</td></tr>
+            <tr class="item-row" data-item-id="{{im.id}}"><td class="item-name-cell">{{biName im.name}}{{#if im.notInstalled}} <span class="effect-state-badge implant-not-installed" title="Без операции Хирургеона имплант не действует, не виден на фигуре и не занимает порты">не установлен</span>{{#if @root.canMarkImplants}} <button type="button" class="implant-mark-installed" data-item-id="{{im.id}}" title="ГМ: считать установленным без операции (персонаж собран до Хирургеона)">✓ Установлен</button>{{/if}}{{/if}}{{#if im.moduleOff}} <span class="effect-state-badge implant-not-installed" title="Отключён Смещающейся Мантией: не даёт бонусов и штрафов">отключён</span>{{/if}}{{#if im.moduleToggle}} <button type="button" class="skitarii-module-toggle" data-item-id="{{im.id}}" title="Смещающаяся Мантия: раз в Ход отключить один Модуль и/или включить другой">{{#if im.moduleOff}}⚙ Включить{{else}}⚙ Отключить{{/if}}</button>{{/if}}</td><td>{{im.category}}</td><td>{{im.quality}}</td><td class="implant-effect-cell">{{im.effect}}</td></tr>
             {{/each}}
           {{else}}
             <tr class="items-empty"><td colspan="4"><em>Нет имплантов — перетащите из библиотеки</em></td></tr>
@@ -318,12 +316,15 @@
       <button type="button" class="mutgift-add-btn" data-action="mutgiftAdd" title="Выбрать мутацию или Дар из общего пула">＋</button> </div>
     <table class="items-table"> <thead> <tr> <th class="ability-toggle-col"></th> <th>Название</th> <th class="col-narrow">Тип</th> </tr> </thead> <tbody> {{#if mutationsAndGifts.length}}
         {{#each mutationsAndGifts as |m|}}
-        <tr class="item-row" data-item-id="{{m.id}}"> <td class="ability-toggle-cell"><button type="button" class="ability-detail-toggle" data-action="abilityDetail" data-item-id="{{m.id}}" title="Показать/скрыть описание">▸</button></td> <td class="item-name-cell">{{m.name}}{{#if m.subName}} <span class="godgift-sub">({{m.subName}})</span>{{/if}}{{#if m.activatable}} <button type="button" class="mutgift-active-toggle gear-modsub-power {{#if m.active}}is-on{{/if}}" data-action="mutgiftToggleActive" data-item-id="{{m.id}}" title="Включить/выключить способность (бонусы учитываются только во включённом состоянии)">{{#if m.active}}ВКЛ{{else}}выкл{{/if}}</button>{{/if}}</td> <td class="godgift-god">{{#if m.godLabel}}{{m.godLabel}}{{else}}Мутация{{/if}}</td> </tr>
+        <tr class="item-row" data-item-id="{{m.id}}"> <td class="ability-toggle-cell"><button type="button" class="ability-detail-toggle" data-action="abilityDetail" data-item-id="{{m.id}}" title="Показать/скрыть описание">▸</button></td> <td class="item-name-cell">{{biName m.name}}{{#if m.subName}} <span class="godgift-sub">({{m.subName}})</span>{{/if}}{{#if m.activatable}} <button type="button" class="mutgift-active-toggle gear-modsub-power {{#if m.active}}is-on{{/if}}" data-action="mutgiftToggleActive" data-item-id="{{m.id}}" title="Включить/выключить способность (бонусы учитываются только во включённом состоянии)">{{#if m.active}}ВКЛ{{else}}выкл{{/if}}</button>{{/if}}</td> <td class="godgift-god">{{#if m.godLabel}}{{m.godLabel}}{{else}}Мутация{{/if}}</td> </tr>
         <tr class="ability-detail-row" data-item-id="{{m.id}}" style="display:none;"> <td colspan="3">{{#if m.subText}}<div class="ability-detail-text godgift-subtext">{{m.subText}}</div>{{/if}}<div class="ability-detail-text">{{#if m.benefit}}{{m.benefit}}{{else}}—{{/if}}</div></td> </tr> {{/each}}
       {{else}}
         <tr class="items-empty"> <td colspan="3"><em>Нет мутаций и Даров</em></td> </tr> {{/if}}
       </tbody> </table> </div>
 
   </div> </div>{{!-- /субвкладка Скверна --}}
+
+    </div>{{!-- /bc-side --}}
+  </div>{{!-- /bc-hero --}}
 
 </div> </div>{{!-- /tab effects --}}

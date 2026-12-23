@@ -19,9 +19,14 @@ describe("листы акторов держат прокрутку", () => {
   it("Развитие: высота Навыков до возврата прокрутки, панели верхнего ряда в списке", () => {
     const text = fs.readFileSync("module/sheets/actor-sheet.mjs", "utf8");
     expect(text).toMatch(/_syncPartState\([^)]*\) \{\s*syncAdvanceColumnHeight\(newElement\);\s*super\._syncPartState/);
-    for (const f of ["actor-sheet", "daemon-sheet", "minion-sheet", "demon-prince-sheet"]) {
+    for (const f of ["daemon-sheet", "minion-sheet", "demon-prince-sheet"]) {
       const t = fs.readFileSync(`module/sheets/${f}.mjs`, "utf8");
       expect(t).toContain('".advance-aptitudes .panel-scroll", ".advance-talents .panel-scroll"');
     }
+  });
+
+  it("Персонаж: стойка, Таланты и Черты прокручиваются сами и держат место", () => {
+    const text = fs.readFileSync("module/sheets/actor-sheet.mjs", "utf8");
+    expect(text).toContain('scrollable: [".sheet-body", ".b-rail", ".talents-scroll", ".traits-scroll"]');
   });
 });

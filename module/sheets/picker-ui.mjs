@@ -29,6 +29,8 @@ export function pickerPos(width, height) {
  * поэтому меряем фактический размер элемента и центрируем сами.
  * Заодно гасим Enter в строке поиска: диалог принимал его за нажатие
  * кнопки по умолчанию и закрывался.
+ * Фокус переводим в поиск: ядро ставит его на «Закрыть» под списком, и длинный
+ * каталог открывался с конца.
  */
 export function centerPicker(html) {
   const el = html.closest?.(".app")?.[0] ?? html[0]?.closest?.(".app");
@@ -40,6 +42,9 @@ export function centerPicker(html) {
     el.style.height = `${h}px`;
     el.style.top    = `${Math.max(10, Math.round((window.innerHeight - h) / 2))}px`;
     el.style.left   = `${Math.max(10, Math.round((window.innerWidth  - w) / 2))}px`;
+    html.find(".pick-search")[0]?.focus({ preventScroll: true });
+    const scroller = el.querySelector(".window-content");
+    if (scroller) scroller.scrollTop = 0;
   });
   html.find(".pick-search").on("keydown", ev => {
     if (ev.key === "Enter") { ev.preventDefault(); ev.stopPropagation(); }

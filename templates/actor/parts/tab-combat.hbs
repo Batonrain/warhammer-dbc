@@ -1,7 +1,7 @@
 <div class="tab combat-cog {{#if (eq tab "combat")}}active{{/if}}" data-tab="combat" data-group="primary"> {{!-- Раны / Броня / Движение — три колонки --}}
   <div class="combat-layout"> {{!-- РАНЫ --}}
-    <div class="stat-panel" data-collapse-key="combat-wounds"> <div class="panel-title" data-action="panelCollapse">РАНЫ</div> <div class="panel-body wounds-body"> <div class="wounds-row wounds-tier-row"> <label>Состояние</label> <span class="wounds-tier-badge wt-{{system.wounds.tier}}" title="Уровни Ранения определяют скорость лечения (корбук): Легко ранен — потеряно до T.b×2 Ран включительно; Тяжело ранен — больше T.b×2; При смерти — Раны в минусе (Критический урон). Потеряно сейчас: {{system.wounds.tierLost}}, T.b×2 = {{system.absorption.toughnessBonus}}×2.">{{system.wounds.tierLabel}}</span> </div> {{#if system.healing}}<div class="wounds-row wounds-regimen-row" title="Естественное лечение по Календарю (книга, «Лечение»): раз в сутки, под успешным мед. уходом — раз в 8 ч. Активен — только Пассивное лечение; Отдых — без тяжёлой работы и боёв; Постельный режим — лёжа. В бою засчитывается как Пассивное. {{healingNextHint}}"> <label>Режим</label> <select name="system.healing.regimen">{{selectOptions healingRegimens selected=system.healing.regimen}}</select> </div>{{#if healingCaregiverName}} <div class="wounds-row wounds-care-row" title="Медик сам бросает Medicae в начале каждого периода лечения (+0; критическому −10): успех — лечение через 8 ч, критический лечится как тяжёлый. Назначить — диалог Лечения, режим «Взять на мед. уход»."> <label>Уход</label> <span class="wounds-care-name">{{healingCaregiverName}}</span> <a class="wounds-care-stop" title="Снять с ухода">✕</a> </div>{{/if}}{{/if}} <div class="wounds-row"> <label>Всего</label> <input type="number" name="system.wounds.max" value="{{system.wounds.max}}" min="0"/> </div> {{#if system.wounds.maxMods.length}}<div class="wounds-row wounds-effmax-row" title="Максимум Ран с учётом Черт (поле «Всего» выше — база без них): {{#each system.wounds.maxMods}}{{this.label}} {{this.value}}; {{/each}}"> <label>С учётом Черт</label> <b>{{system.wounds.effectiveMax}}</b> </div>{{/if}} <div class="wounds-row"> <label>Текущие</label> <input type="number" name="system.wounds.value" value="{{system.wounds.value}}" min="0"/> </div> <div class="wounds-row"> <label>Критический урон</label> <input type="number" name="system.wounds.critical" value="{{system.wounds.critical}}" min="0"/> </div> {{#if system.wounds.ablativeMax}} <div class="wounds-row wounds-ablative-row" title="Аблативные Раны (щит поверх обычных Ран — Кровь Демонов/Латы Короля/Кровавый Щит и подобное): поглощают урон первыми, не восстанавливаются лечением, только своим источником."> <label>Аблатив</label> <span class="wounds-ablative-vals"><input type="number" name="system.wounds.ablative" value="{{system.wounds.ablative}}" min="0" max="{{system.wounds.ablativeMax}}"/><span class="wounds-ablative-max">/ {{system.wounds.ablativeMax}}</span></span> </div> {{/if}} <div class="wounds-row wounds-heal-row"> <button type="button" class="wounds-heal-btn" title="Первая помощь / отдых / лечение — себя или выбранной цели (тест Медицины)"><span class="wh-cond-ico" style="color:#ff8a8a;width:14px;height:14px;"><svg viewBox="0 0 16 16" width="14" height="14" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M8 14.2S1.8 10 1.8 5.7A3.4 3.4 0 0 1 8 3.9 3.4 3.4 0 0 1 14.2 5.7C14.2 10 8 14.2 8 14.2Z"/></svg></span> Лечение</button> <button type="button" class="wounds-request-heal-btn" title="Попросить другого игрока выполнить тест Медицины за вас — Порог и лечение всё равно посчитаются по вам">📨 Попросить лечение</button> <button type="button" class="wounds-extinguish-btn" title="Потушить Горение (книга, «Огонь»): себя — полудействие, тест Ag−20, упав на землю (Повален); горящую цель в контакте — полудействие, Ag+0, при Критическом Провале загоритесь сами">🧯 Потушить</button> <button type="button" class="torture-btn" title="Пытка — наведите таргет (T) на жертву: встречный тест Interrogate(Int)−20 vs Воля, модификаторы сторон; Талант «Мучитель» (Медик) — Medicae−10, −3 жертве за каждый Успех">🗡️ Пытка</button> {{#if system.conditions.suffocating}}<button type="button" class="wounds-suffocation-mode-btn" title="Удушье: переключить режим — в покое (запас T.b минут, тест T+0 раз в минуту игрового времени) или активный (T.b×2 Раундов, тест каждый Ход)">🫁 Режим Удушья</button>{{/if}} </div> </div> </div> {{!-- БРОНЯ И ПОГЛОЩЕНИЕ --}}
-    <div class="stat-panel" data-collapse-key="combat-armour"> <div class="panel-title" data-action="panelCollapse" title="T.b (Бонус Стойкости) игнорируется бронепробитием — Pen уменьшает только AP брони">БРОНЯ И ПОГЛОЩЕНИЕ</div> <div class="panel-body armor-body"> <div class="armor-formula-legend"> <span class="afl-total">Поглощение</span> <span class="afl-op">=</span> <span class="afl-ap">броня</span> <span class="afl-op">−&nbsp;Пробитие</span> <span class="afl-op">+</span> <span class="afl-tb">T.b&nbsp;{{armorFigure.tb}}</span> </div> <div class="armor-figure"> {{#each armorFigure.rows as |row|}}<div class="armor-fig-row">{{#each row as |c|}}<div class="armor-fig-cell {{#if c.covered}}is-covered{{/if}}" data-loc="{{c.key}}" title="{{c.label}}: броня {{c.armor}} + T.b {{@root.armorFigure.tb}}{{#if c.covered}} + укрытие {{@root.armorFigure.coverAp}}{{/if}} = {{c.total}}. Пробитие оружия уменьшает только броню.">{{#if c.covered}}<span class="armor-fig-cover">🧱</span>{{/if}}<div class="armor-fig-name">{{c.label}}</div><div class="armor-fig-total">{{c.total}}</div><div class="armor-fig-sum"><span class="armor-ap-gear">броня {{c.armor}}</span> <span class="armor-fig-part">+ <span class="armor-tb-val">T.b {{@root.armorFigure.tb}}</span></span>{{#if c.covered}} <span class="armor-fig-cov">+ укр. {{@root.armorFigure.coverAp}}</span>{{/if}}</div></div>{{/each}}</div>{{/each}} </div> <div class="armor-cover-row" title="Укрытие (wdbc-qkua). Своё число AP — на случай, когда ГМ не размечает зоны Укрытия на сцене: иначе цифру взять неоткуда. Если зона всё-таки размечена, берётся БОЛЬШЕЕ из двух, а не сумма — это одна и та же стена. Кнопки частей тела говорят, какие конечности реально прикрыты; ни одна не горит — укрытие общее."> <label>🧱 Укрытие AP</label> <input type="number" class="armor-cover-ap" name="system.cover.ap" value="{{system.cover.ap}}" min="0"/> <span class="armor-cover-hint">прикрывает:</span> <div class="armor-cover-chips">{{#each armorFigure.chips as |ch|}}<label class="armor-cover-chip {{#if ch.on}}on{{/if}}"><input type="checkbox" class="armor-cover-cb" name="{{ch.name}}" {{checked ch.on}}/>{{ch.label}}</label>{{/each}}</div> {{#if armorFigure.coverAll}}<span class="armor-cover-hint">ни одна не горит — прикрыто всё тело</span>{{/if}} </div> {{#each wornArmorQuality as |q|}}<div class="armor-tb-note armor-quality-note" style="margin-top:4px;">Надето: {{q.name}} <span class="armor-quality-tag {{q.qualityClass}}">({{q.qualityLabel}})</span> — {{q.effectText}}</div>{{/each}} {{#if armorVsTypeStr}}
+    <div class="stat-panel" data-collapse-key="combat-wounds"> <div class="panel-title" data-action="panelCollapse">РАНЫ</div> <div class="panel-body wounds-body"> <div class="wounds-row wounds-tier-row"> <label>Состояние</label> <span class="wounds-tier-badge wt-{{system.wounds.tier}}" title="Уровни Ранения определяют скорость лечения (корбук): Легко ранен — потеряно до T.b×2 Ран включительно; Тяжело ранен — больше T.b×2; При смерти — Раны в минусе (Критический урон). Потеряно сейчас: {{system.wounds.tierLost}}, T.b×2 = {{system.absorption.toughnessBonus}}×2.">{{system.wounds.tierLabel}}</span> </div> {{#if system.healing}}<div class="wounds-row wounds-regimen-row" title="Естественное лечение по Календарю (книга, «Лечение»): раз в сутки, под успешным мед. уходом — раз в 8 ч. Активен — только Пассивное лечение; Отдых — без тяжёлой работы и боёв; Постельный режим — лёжа. В бою засчитывается как Пассивное. {{healingNextHint}}"> <label>Режим</label> <select name="system.healing.regimen">{{selectOptions healingRegimens selected=system.healing.regimen}}</select> </div>{{#if healingCaregiverName}} <div class="wounds-row wounds-care-row" title="Медик сам бросает Medicae в начале каждого периода лечения (+0; критическому −10): успех — лечение через 8 ч, критический лечится как тяжёлый. Назначить — диалог Лечения, режим «Взять на мед. уход»."> <label>Уход</label> <span class="wounds-care-name">{{healingCaregiverName}}</span> <a class="wounds-care-stop" title="Снять с ухода">✕</a> </div>{{/if}}{{/if}} {{#if system.wounds.maxMods.length}}<div class="wounds-row wounds-effmax-row" title="Максимум Ран с учётом Черт (второе число в строке «Раны» — база без них): {{#each system.wounds.maxMods}}{{this.label}} {{this.value}}; {{/each}}"> <label>С учётом Черт</label> <b>{{system.wounds.effectiveMax}}</b> </div>{{/if}} <div class="wounds-row wounds-now-row"> <label>Раны</label> <input type="number" name="system.wounds.value" value="{{system.wounds.value}}" min="0" title="Текущие Раны"/> <span class="wounds-sep">/</span> <input type="number" name="system.wounds.max" value="{{system.wounds.max}}" min="0" title="Всего Ран"/> </div> <div class="wounds-row"> <label>Критический урон</label> <input type="number" name="system.wounds.critical" value="{{system.wounds.critical}}" min="0"/> </div> {{#if system.wounds.ablativeMax}} <div class="wounds-row wounds-ablative-row" title="Аблативные Раны (щит поверх обычных Ран — Кровь Демонов/Латы Короля/Кровавый Щит и подобное): поглощают урон первыми, не восстанавливаются лечением, только своим источником."> <label>Аблатив</label> <span class="wounds-ablative-vals"><input type="number" name="system.wounds.ablative" value="{{system.wounds.ablative}}" min="0" max="{{system.wounds.ablativeMax}}"/><span class="wounds-ablative-max">/ {{system.wounds.ablativeMax}}</span></span> </div> {{/if}} <div class="wounds-row wounds-heal-row"> <button type="button" class="wounds-heal-btn" title="Первая помощь / отдых / лечение — себя или выбранной цели (тест Медицины)"><span class="wh-cond-ico" style="color:#ff8a8a;width:14px;height:14px;"><svg viewBox="0 0 16 16" width="14" height="14" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M8 14.2S1.8 10 1.8 5.7A3.4 3.4 0 0 1 8 3.9 3.4 3.4 0 0 1 14.2 5.7C14.2 10 8 14.2 8 14.2Z"/></svg></span> Лечение</button> <button type="button" class="wounds-request-heal-btn" title="Попросить другого игрока выполнить тест Медицины за вас — Порог и лечение всё равно посчитаются по вам">Попросить лечение</button> <button type="button" class="wounds-extinguish-btn" title="Потушить Горение (книга, «Огонь»): себя — полудействие, тест Ag−20, упав на землю (Повален); горящую цель в контакте — полудействие, Ag+0, при Критическом Провале загоритесь сами">🧯 Потушить</button> <button type="button" class="torture-btn" title="Пытка — наведите таргет (T) на жертву: встречный тест Interrogate(Int)−20 vs Воля, модификаторы сторон; Талант «Мучитель» (Медик) — Medicae−10, −3 жертве за каждый Успех">🗡️ Пытка</button> {{#if system.conditions.suffocating}}<button type="button" class="wounds-suffocation-mode-btn" title="Удушье: переключить режим — в покое (запас T.b минут, тест T+0 раз в минуту игрового времени) или активный (T.b×2 Раундов, тест каждый Ход)">🫁 Режим Удушья</button>{{/if}} </div> </div> </div> {{!-- БРОНЯ И ПОГЛОЩЕНИЕ --}}
+    <div class="stat-panel" data-collapse-key="combat-armour"> <div class="panel-title" data-action="panelCollapse" title="T.b (Бонус Стойкости) игнорируется бронепробитием — Pen уменьшает только AP брони">БРОНЯ И ПОГЛОЩЕНИЕ</div> <div class="panel-body armor-body"> <div class="armor-formula-legend"> <span class="afl-total">Поглощение</span> <span class="afl-op">=</span> <span class="afl-ap">броня</span> <span class="afl-op">−&nbsp;Пробитие</span> <span class="afl-op">+</span> <span class="afl-tb">T.b&nbsp;{{armorFigure.tb}}</span> </div> <div class="armor-figure"> {{#each armorFigure.rows as |row|}}<div class="armor-fig-row">{{#each row as |c|}}<div class="armor-fig-cell {{#if c.covered}}is-covered{{/if}}" data-loc="{{c.key}}" title="{{c.label}}: броня {{c.armor}} + T.b {{@root.armorFigure.tb}}{{#if c.covered}} + укрытие {{@root.armorFigure.coverAp}}{{/if}} = {{c.total}}. Пробитие оружия уменьшает только броню.">{{#if c.covered}}<span class="armor-fig-cover">🧱</span>{{/if}}<div class="armor-fig-name">{{c.label}}</div><div class="armor-fig-total">{{c.total}}</div><div class="armor-fig-sum"><span class="armor-ap-gear">броня {{c.armor}}</span> <span class="armor-fig-part">+ <span class="armor-tb-val">T.b {{@root.armorFigure.tb}}</span></span>{{#if c.covered}} <span class="armor-fig-cov">+ укр. {{@root.armorFigure.coverAp}}</span>{{/if}}</div></div>{{/each}}</div>{{/each}} </div> {{#each wornArmorQuality as |q|}}<div class="armor-tb-note armor-quality-note" style="margin-top:4px;">Надето: {{q.name}} <span class="armor-quality-tag {{q.qualityClass}}">({{q.qualityLabel}})</span> — {{q.effectText}}</div>{{/each}} {{#if armorVsTypeStr}}
         <div class="armor-tb-note" style="margin-top:4px;"> Доп. AP против типов: <b>{{armorVsTypeStr}}</b> (модификации брони)
         </div> {{/if}}
         {{#if system.maxAgilityCap}}
@@ -61,8 +61,10 @@
 
       </div> </div>{{!-- /броня --}}
 
+    {{!-- Правый столбец: Шлем и под ним Укрытие. --}}
+    <div class="state-side">
     {{#if helmetless}}
-    <div class="stat-panel helmet-panel{{#if helmetless.on}} helmet-off{{/if}}" data-collapse-key="combat-helmet"> <div class="panel-title" data-action="panelCollapse">ШЛЕМ СИЛОВОЙ БРОНИ</div> <div class="panel-body helmet-body"> <label class="helmet-toggle" title="{{helmetless.action}}"> <input type="checkbox" name="system.helmetOff" {{checked helmetless.on}}/> <span class="helmet-toggle-label">Шлем снят</span> <span class="helmet-ap" title="ОБ на голову от снаряжения">шлем даёт {{helmetless.headAP}} ОБ</span> </label> {{#if helmetless.on}}
+    <div class="stat-panel helmet-panel{{#if helmetless.on}} helmet-off{{/if}}" data-collapse-key="combat-helmet"> <div class="panel-title" data-action="panelCollapse" title="Многие боевые братья снимают шлем, когда нет прямой угрозы: это стоит защиты головы и авточувств, но подкупает врагов и соратников.">ШЛЕМ СИЛОВОЙ БРОНИ</div> <div class="panel-body helmet-body"> <label class="helmet-toggle" title="{{helmetless.action}}"> <input type="checkbox" name="system.helmetOff" {{checked helmetless.on}}/> <span class="helmet-toggle-label">Шлем снят</span> <span class="helmet-ap" title="ОБ на голову от снаряжения">шлем даёт {{helmetless.headAP}} ОБ</span> </label> {{#if helmetless.on}}
       <ul class="helmet-effects"> {{#each helmetless.effects as |e|}}<li>{{e.text}}</li>{{/each}}
       </ul> {{#if helmetless.disabled.length}}
       <div class="helmet-disabled"> <span class="helmet-disabled-head">Отключены системы шлема:</span> {{#each helmetless.disabled as |d|}}<span class="helmet-disabled-item">{{d}}</span>{{/each}}
@@ -70,11 +72,125 @@
       {{#if helmetless.kept.length}}
       <div class="helmet-kept"> <span class="helmet-kept-head">Продолжает работать:</span> {{#each helmetless.kept as |d|}}<span class="helmet-kept-item">{{d}}</span>{{/each}}
         <span class="helmet-kept-note">— только передача звука через горжет</span> </div> {{/if}} <div class="helmet-action">{{helmetless.action}}</div> {{else}}
-      <div class="helmet-hint">Многие боевые братья снимают шлем, когда нет прямой угрозы: это стоит защиты головы и авточувств, но подкупает врагов и соратников.</div> {{/if}}
+      {{/if}}
     </div> </div> {{/if}}
-    {{!-- ДВИЖЕНИЕ — растянута на всю ширину combat-layout (grid-column:
-          1/-1 в CSS), три узкие boковые колонки иначе не влезли бы в
-          прежний 155px-слот третьей колонки сетки. --}}
+    <div class="stat-panel cover-panel" data-collapse-key="combat-cover"> <div class="panel-title" data-action="panelCollapse" title="Укрытие (wdbc-qkua). Своё число AP — на случай, когда ГМ не размечает зоны Укрытия на сцене: иначе цифру взять неоткуда. Если зона всё-таки размечена, берётся БОЛЬШЕЕ из двух, а не сумма — это одна и та же стена. Кнопки частей тела говорят, какие конечности реально прикрыты; ни одна не горит — укрытие общее.">УКРЫТИЕ <label class="cover-ap-label">AP <input type="number" class="armor-cover-ap" name="system.cover.ap" value="{{system.cover.ap}}" min="0"/></label></div>
+      <div class="panel-body cover-body"><div class="armor-cover-chips">{{#each armorFigure.chips as |ch|}}<label class="armor-cover-chip {{#if ch.on}}on{{/if}}"><input type="checkbox" class="armor-cover-cb" name="{{ch.name}}" {{checked ch.on}}/>{{ch.label}}</label>{{/each}}</div>{{#if armorFigure.coverAll}}<span class="armor-cover-hint">ни одна не горит — прикрыто всё тело</span>{{/if}}</div> </div>
+    </div>{{!-- /правый столбец --}}
+  </div>{{!-- /combat-layout --}}
+
+  {{!-- БЛИЖНИЙ БОЙ --}}
+  <div class="combat-section-panel" data-collapse-key="combat-melee"> <div class="panel-title" data-action="panelCollapse">БЛИЖНИЙ БОЙ</div> <table class="items-table combat-weapons-table"> <thead> <tr> <th>Название</th><th>Класс</th><th>Урон</th><th>Тип</th> <th>Проб.</th><th>Особое</th><th>Порог</th><th></th> </tr> </thead> <tbody> {{#if combatMeleeWeapons.length}}
+          {{#each combatMeleeWeapons as |w|}}
+          <tr class="item-row combat-weapon-row{{#if w.isBody}} unarmed{{/if}}" data-item-id="{{w.id}}"> <td class="item-name-cell">{{biName w.name}}
+              {{#if w.hasMods}}<span class="weapon-mod-badge" title="Модификации: {{w.modNames}}">{{w.modNames}}</span>{{/if}}
+            </td> <td>{{w.weaponClass}}</td> <td>{{w.damage}}</td> <td>{{w.damageType}}</td> <td>{{w.penetration}}</td> <td class="combat-special-cell">{{w.special}}</td> <td><b>{{w.attackThreshold}}</b></td> <td> <button type="button" class="weapon-hand-btn {{#if (eq w.hand 'left')}}is-on{{/if}}" data-item-id="{{w.id}}" data-hand="left" title="Оружие в левой руке (для HUD)">Л</button> <button type="button" class="weapon-hand-btn {{#if (eq w.hand 'right')}}is-on{{/if}}" data-item-id="{{w.id}}" data-hand="right" title="Оружие в правой руке (для HUD)">П</button> <button type="button" class="weapon-attack-roll combat-atk-btn" data-item-id="{{w.id}}" title="Атака: {{w.name}}" {{#if (or w.destroyed w.jammed)}}disabled{{/if}}>Атака</button>{{#if w.integratedGun}} <span class="combat-integrated-gun" title="Встроенный ствол: свой магазин, режимы и боеприпас">🔫 {{w.integratedGun.name}} <b>{{w.integratedGun.magazineCur}}/{{w.integratedGun.magazineMax}}</b></span> <button type="button" class="weapon-integrated-attack" data-item-id="{{w.id}}" data-profile-idx="{{w.integratedGun.profileIdx}}" title="Выстрел из встроенного ствола" {{#unless w.integratedGun.magazineCur}}disabled{{/unless}}>Выстрел</button> <button type="button" class="weapon-integrated-reload" data-item-id="{{w.id}}" data-profile-idx="{{w.integratedGun.profileIdx}}" title="Перезарядить встроенный ствол">Перезар.</button>{{#if w.integratedGun.reverseGripOnly}} <span class="combat-integrated-note">только в Обратном Хвате</span>{{/if}}{{/if}}{{#each w.toggleMods as |m|}} <button type="button" class="armormod-active-toggle combat-mod-toggle {{#if m.active}}is-on{{/if}}" data-item-id="{{m.id}}" title="Включаемый мод «{{m.name}}»: переключить (бонусы — только во включённом состоянии)">{{m.icon}} {{m.name}}: {{#if m.active}}ВКЛ{{else}}выкл{{/if}}</button>{{#if (gt m.wear 0)}} <span class="combat-mod-wear" title="Износ мода: −{{m.wear}} к Надёжности до ремонта">⚠ износ {{m.wear}}</span> <button type="button" class="weapon-mod-wear-repair" data-item-id="{{m.id}}" title="Починить мод: снять износ">🔧 Починить</button>{{/if}}{{/each}}{{#each w.wornMods as |wm|}}{{#if (gt wm.wear 0)}} <span class="combat-mod-worn" title="Износ мода «{{wm.name}}»: −{{wm.wear}} до ремонта">🔧 {{wm.name}}: ⚠ износ {{wm.wear}} <button type="button" class="weapon-mod-wear-repair" data-item-id="{{wm.id}}" title="Починить мод: снять износ">🔧 Починить</button></span>{{/if}}{{/each}}{{#each w.chargeMods as |c|}} <span class="combat-mod-tank" title="Бак мода «{{c.name}}»: {{c.charges}} из {{c.chargesMax}}">бак <span class="cmt-cells" style="--cmt-max: {{c.chargesMax}}; --cmt-val: {{c.charges}};"></span> {{c.charges}} / {{c.chargesMax}}{{#unless c.charges}} <span class="cmt-empty">— пуст</span>{{/unless}}</span> <button type="button" class="weapon-mod-recharge" data-item-id="{{c.id}}" title="Перезарядить «{{c.name}}» до {{c.chargesMax}}: {{#if (eq c.reloadAp 1)}}полудействие (1 ОД){{else if (eq c.reloadAp 2)}}полное действие (2 ОД){{else if c.reloadAp}}{{c.reloadAp}} ОД{{else}}без затрат ОД{{/if}}" {{#if (gte c.charges c.chargesMax)}}disabled{{/if}}>🔄 Перезарядить</button>{{/each}} <button type="button" class="weapon-damage-roll weapon-reload-btn" data-item-id="{{w.id}}" title="Урон напрямую, мимо броска атаки — с целью или без, со своим модификатором и числом попаданий">Урон</button> {{#if w.destroyed}}<span class="rwc-recharge-badge" title="Уничтожено — бесполезно, пока не будет починено">💥 Уничтожено</span> <button type="button" class="wh-sheet-repair-destroyed-btn" data-item-id="{{w.id}}" title="Починить: снимает метку «Уничтожено» (владелец персонажа или ГМ)">🔧 Починить</button>{{/if}}{{#if w.canJuryRig}} <button type="button" class="wh-sheet-jury-rig-btn" data-item-id="{{w.id}}" title="На Честном Слове: починить за Полное действие, Качество −1 до полного ремонта; Критический Провал теста этим оружием снова его сломает">🔧 На честном слове</button>{{/if}}{{#if w.juryRigged}} <button type="button" class="wh-sheet-full-repair-btn" data-item-id="{{w.id}}" title="Починено на честном слове: полный ремонт вернёт прежнее Качество">🔧 Полный ремонт</button>{{/if}} {{#if w.jammed}}<button type="button" class="wh-sheet-clear-jam-btn" data-item-id="{{w.id}}" title="Отключено Саботажем — включить обратно Расклином: Полное действие, тест Tech-Use+0 или Trade(Weaponsmith)+0" {{#unless w.canClearJam}}disabled{{/unless}}>🔧 Отключено — Расклинить</button>{{/if}} </td> </tr>
+          {{#if w.isShield}}
+          <tr class="shield-ctl-row" data-item-id="{{w.id}}"> <td colspan="8" class="shield-ctl-cell">
+            <span class="shield-ap-badge" title="Броня щита на прикрываемых зонах">AP {{w.shieldAP}}</span>
+            {{#if w.shieldFormAny}}<label class="shield-form" title="Подтип «Любой»: щит прикрывает как стандартный щит выбранной формы">Форма: <select class="shield-form-select {{#unless w.shieldForm}}is-empty{{/unless}}" data-item-id="{{w.id}}"><option value="">— выбрать —</option>{{#each w.shieldForms as |f|}}<option value="{{f}}" {{#if (eq f w.shieldForm)}}selected{{/if}}>{{f}}</option>{{/each}}</select></label>{{/if}}
+            {{#if (and w.shieldFormAny (not w.shieldForm))}}<span class="shield-form-warn" title="Выберите форму в списке «Форма»: щит прикроет те же зоны, что стандартный щит этой формы">пока форма не выбрана, щит ничего не прикрывает</span>{{else}}<span class="shield-cover" title="Что прикрывает щит">{{w.shieldCoverage}}</span>{{/if}}
+            <span class="shield-ctl-spacer"></span>
+            <button type="button" class="shield-hand-btn {{#if (eq w.shieldHand 'left')}}is-on{{/if}}" data-item-id="{{w.id}}" data-hand="left" title="Щит в левой руке">Л</button>
+            <button type="button" class="shield-hand-btn {{#if (eq w.shieldHand 'right')}}is-on{{/if}}" data-item-id="{{w.id}}" data-hand="right" title="Щит в правой руке">П</button>
+            <button type="button" class="shield-raise-btn {{#if w.shieldRaised}}is-on{{/if}}" data-item-id="{{w.id}}" title="Поднять щит: прикрывает зоны «в скобках» (пригнуться/закрыться), но это осознанное действие">{{#if w.shieldRaised}}Щит поднят{{else}}Поднять щит{{/if}}</button>
+            {{#if w.shieldHasVariant}}<span class="shield-variant {{#unless w.shieldRaised}}is-dim{{/unless}}" title="Поднятый щит закрывает голову или обе ноги"><button type="button" class="shield-variant-btn {{#if (eq w.shieldVariant 0)}}is-on{{/if}}" data-item-id="{{w.id}}" data-variant="0">↑ голова</button><button type="button" class="shield-variant-btn {{#if (eq w.shieldVariant 1)}}is-on{{/if}}" data-item-id="{{w.id}}" data-variant="1">↓ обе ноги</button></span>{{/if}}
+            {{#if w.canDendriteShield}}<button type="button" class="shield-dendrite-btn {{#if w.shieldDendrite}}is-on{{/if}}" data-item-id="{{w.id}}" title="Тестудо: щит, переделанный за смену работы под мехадендрит, прикрывает как на руке и руку не занимает, но им нельзя атаковать и Парировать. Активных — не больше ½WS.b.">{{#if w.shieldDendrite}}На мехадендрите{{else}}На мехадендрит{{/if}}</button>{{/if}}
+          </td> </tr> {{/if}} {{/each}}
+        {{else}}
+          <tr class="items-empty"> <td colspan="8"><em>Нет рукопашного оружия (отметьте «Экипировано» в Снаряжении)</em></td> </tr> {{/if}}
+      </tbody> </table> </div>
+
+  {{!-- СТОЙКА — то же постоянное состояние (system.meleeStance), что читает
+        диалог атаки как стартовое значение и умеет сменить на разовый
+        бросок; здесь — посмотреть и сменить текущий выбор без начала атаки.
+        Клик пишет то же поле, что и диалог — расхождения не будет. База
+        сюда больше не входит — выбирается прямо в диалоге атаки (Натиск
+        дополнительно выставляет её кнопкой на панели ДВИЖЕНИЕ). --}}
+  <div class="combat-section-panel stance-panel" data-collapse-key="combat-stance"> <div class="panel-title" data-action="panelCollapse">СТОЙКА{{#if stanceLocked}} <span class="rwc-recharge-badge" title="Стр. 31: Смену Стойки нельзя проводить после рукопашной атаки — снимется на следующем Ходу">🔒 заблокировано</span>{{/if}}
+      <div class="roll-dlg-row" title="Оружие в другой руке парирует с −20 (снимают свойство Защитное и Талант Амбидекстр; двуручное и щиты не страдают). Рука оружия назначается на панели оружия.">
+          <label>Основная рука:</label>
+          <select name="system.mainHand"><option value="right" {{#if (eq system.mainHand "right")}}selected{{/if}}>Правая</option><option value="left" {{#if (eq system.mainHand "left")}}selected{{/if}}>Левая</option></select>
+        </div>
+      {{!-- Ярость (wdbc-plsf) — тумблер состояния боя. Числа Ярости (+10 WS/S/W,
+          −20 BS/I/F, стр. 15) считает rules/rage.mjs по этому полю, поведение
+          (запрет Избеганий/речи/психосил, напоминание в начале Хода, тест выхода) —
+          combat/rage-behavior.mjs. Кнопка «Выйти из Ярости» — тест W+0. --}}
+      <label class="simple-toggle rage-toggle" title="Состояние «В Ярости»: +10 WS/S/W, −20 на тесты BS/I/F, нет Усталости/Оглушения/Морали. Нельзя Избегать (Парирование — с Боевым Гневом), совершать Ментальные действия и говорить (социальные тесты, кроме Запугивания, проваливаются сами). Выйти — кнопкой справа (тест W+0).">
+      <input type="checkbox" name="system.inRage" {{checked system.inRage}}/>
+      <span class="simple-toggle-label">В Ярости</span>
+    </label>
+      {{#if hasIdolater}}
+    <label class="simple-toggle idol-nearby-toggle" title="Идолопоклонник: пока кумир рядом — тесты Морали проходятся автоматически, а на встречные против Команд и соц. взаимодействия кумира −30 (галочка в окне броска). Если вы видите, как кумир теряет Командование от проваленного теста Морали, — эффект теряется до конца сцены: снимите галочку вручную.">
+      <input type="checkbox" name="system.idolNearby" {{checked system.idolNearby}}/>
+      <span class="simple-toggle-label">Кумир рядом</span>
+    </label>
+    {{/if}}
+    </div> <div class="combat-collapse-body">
+    {{!-- В ячейке сразу видно, что Стойка даёт и чем за это платят
+          (module/rules/stance-summary.mjs), книжный текст — в подсказке. --}}
+    <div class="stance-row"> {{#each combatStanceOptions as |s|}}<button type="button" class="technique-btn technique-btn-stance {{#if s.active}}is-on{{/if}}" data-stance="{{s.key}}" title="{{#if ../stanceLocked}}Стр. 31: нельзя менять Стойку после рукопашной атаки в этом Ходу{{else}}{{s.desc}}{{/if}}" {{#if ../stanceLocked}}disabled{{/if}}> <span class="tech-name">{{s.label}}</span>
+        {{#if s.plus.length}}<span class="st-plus">{{#each s.plus as |x|}}<i>{{x.name}}{{#if x.num}} <b>{{x.num}}</b>{{/if}}</i>{{/each}}</span>{{/if}}
+        {{#if s.minus.length}}<span class="st-minus">{{#each s.minus as |x|}}<i>{{x.name}}{{#if x.num}} <b>{{x.num}}</b>{{/if}}</i>{{/each}}</span>{{/if}}
+        {{#unless (or s.plus.length s.minus.length)}}<span class="st-none">без эффектов</span>{{/unless}} </button> {{/each}}
+    </div>
+    {{#if stanceRule}}<p class="stance-now">{{stanceRule}}</p>{{/if}}
+    {{#if system.inRage}}
+    <button type="button" class="technique-btn rage-exit-btn" title="Выйти из Ярости: тест W+0 (одна попытка в Ход). +10 за каждый Ход после боя, +30 Боевого Гнева — с позволения ГМа (отмечается в окне). Холодная Ярость — переброс неудачи; Модуль Агрессии — автоуспех. Успех снимает Ярость и закрывает повторный вход до конца боя."><span class="tech-name">😤 Выйти из Ярости</span></button>
+    {{/if}}
+  </div></div>{{!-- /стойка --}}
+
+  {{!-- ДАЛЬНИЙ БОЙ --}}
+  <div class="combat-section-panel" data-collapse-key="combat-ranged"> <div class="panel-title" data-action="panelCollapse">ДАЛЬНИЙ БОЙ</div> {{#if combatRangedWeapons.length}}
+      {{#each combatRangedWeapons as |w|}}
+      <div class="ranged-weapon-card" data-item-id="{{w.id}}"> <div class="rwc-main-row"> <span class="rwc-name">{{biName w.name}}{{#if w.hasMods}} <span class="weapon-mod-badge" title="Модификации: {{w.modNames}}"></span>{{/if}}</span> <span class="rwc-stat-inline" title="Класс">{{w.weaponClass}}</span> <span class="rwc-divider">·</span> <span class="rwc-stat-inline" title="Дальность">{{w.range}}м</span> <span class="rwc-divider">·</span> <span class="rwc-stat-inline" title="СКС">{{w.rof}}</span> <span class="rwc-divider">·</span> <span class="rwc-stat-inline" title="Урон">{{w.damage}}</span> <span class="rwc-stat-inline rwc-dmgtype" title="Тип урона">{{w.damageType}}</span> {{#if w.penetration}}
+          <span class="rwc-divider">·</span> <span class="rwc-stat-label-inline">Проб.</span> <span class="rwc-stat-inline">{{w.penetration}}</span> {{/if}}
+          <span class="rwc-spacer"></span> {{#each w.toggleMods as |m|}} <button type="button" class="armormod-active-toggle combat-mod-toggle {{#if m.active}}is-on{{/if}}" data-item-id="{{m.id}}" title="Включаемый мод «{{m.name}}»: переключить (бонусы — только во включённом состоянии)">{{m.icon}} {{m.name}}: {{#if m.active}}ВКЛ{{else}}выкл{{/if}}</button>{{#if (gt m.wear 0)}} <span class="combat-mod-wear" title="Износ мода: −{{m.wear}} к Надёжности до ремонта">⚠ износ {{m.wear}}</span> <button type="button" class="weapon-mod-wear-repair" data-item-id="{{m.id}}" title="Починить мод: снять износ">🔧 Починить</button>{{/if}}{{/each}}{{#each w.wornMods as |wm|}}{{#if (gt wm.wear 0)}} <span class="combat-mod-worn" title="Износ мода «{{wm.name}}»: −{{wm.wear}} до ремонта">🔧 {{wm.name}}: ⚠ износ {{wm.wear}} <button type="button" class="weapon-mod-wear-repair" data-item-id="{{wm.id}}" title="Починить мод: снять износ">🔧 Починить</button></span>{{/if}}{{/each}}{{#each w.chargeMods as |c|}} <span class="combat-mod-tank" title="Бак мода «{{c.name}}»: {{c.charges}} из {{c.chargesMax}}">бак <span class="cmt-cells" style="--cmt-max: {{c.chargesMax}}; --cmt-val: {{c.charges}};"></span> {{c.charges}} / {{c.chargesMax}}{{#unless c.charges}} <span class="cmt-empty">— пуст</span>{{/unless}}</span> <button type="button" class="weapon-mod-recharge" data-item-id="{{c.id}}" title="Перезарядить «{{c.name}}» до {{c.chargesMax}}: {{#if (eq c.reloadAp 1)}}полудействие (1 ОД){{else if (eq c.reloadAp 2)}}полное действие (2 ОД){{else if c.reloadAp}}{{c.reloadAp}} ОД{{else}}без затрат ОД{{/if}}" {{#if (gte c.charges c.chargesMax)}}disabled{{/if}}>🔄 Перезарядить</button>{{/each}} {{#if w.jammed}}<button type="button" class="wh-sheet-clear-jam-btn" data-item-id="{{w.id}}" title="Расклинить: Полное действие, тест Tech-Use+0 или Trade(Weaponsmith)+0" {{#unless w.canClearJam}}disabled{{/unless}}>🔧 Заклинило — Расклинить</button>{{/if}} {{#if w.jammedAmmo}}<button type="button" class="wh-sheet-restore-ammo-btn" data-item-id="{{w.id}}" title="Испорчено Клином: {{w.jammedAmmo}} патр. Восстановить: тест Trade(Weaponsmith)+10, вне боя, без ОД">🛠️ Испорчено {{w.jammedAmmo}} — Восстановить</button>{{/if}} {{#if w.canBrace}}<button type="button" class="wh-sheet-brace-btn {{#if w.braced}}is-on{{/if}}" data-item-id="{{w.id}}" title="Закрепление: Полудействие, снимает штраф тяжёлого оружия, пока не сдвинетесь с места или не довернёте оружие вне сектора ±45° от текущего разворота (стр. 35)">{{#if w.braced}}🔒 Закреплено{{else}}🔓 Закрепить{{/if}}</button>{{/if}} {{#if w.needsRecharge}}<span class="rwc-recharge-badge" title="Перезарядка: нельзя стрелять в следующий Ход — снимется само на Ходе после этого">🔋 На подзарядке</span>{{/if}} {{#if w.destroyed}}<span class="rwc-recharge-badge" title="Уничтожено — бесполезно, пока не будет починено">💥 Уничтожено</span> <button type="button" class="wh-sheet-repair-destroyed-btn" data-item-id="{{w.id}}" title="Починить: снимает метку «Уничтожено» (владелец персонажа или ГМ)">🔧 Починить</button>{{/if}}{{#if w.canJuryRig}} <button type="button" class="wh-sheet-jury-rig-btn" data-item-id="{{w.id}}" title="На Честном Слове: починить за Полное действие, Качество −1 до полного ремонта; Критический Провал теста этим оружием снова его сломает">🔧 На честном слове</button>{{/if}}{{#if w.juryRigged}} <button type="button" class="wh-sheet-full-repair-btn" data-item-id="{{w.id}}" title="Починено на честном слове: полный ремонт вернёт прежнее Качество">🔧 Полный ремонт</button>{{/if}} </div> <div class="rwc-ammo-row"> {{#if w.compatAmmo.length}}
+            <select class="weapon-ammo-select rwc-ammo-select" data-item-id="{{w.id}}"> <option value="">— стандартные —</option> {{#each w.compatAmmo as |ammo|}}
+              <option value="{{ammo.id}}" {{#if ammo.loaded}}selected{{/if}}
+                      {{#if (eq ammo.quantity 0)}}disabled{{/if}}> {{ammo.name}}{{#if ammo.modStr}} [{{ammo.modStr}}]{{/if}}
+              </option> {{/each}}
+            </select> {{else}}
+            <span class="rwc-no-ammo">Нет боеприпасов</span> {{/if}}
+          <div class="rwc-mag-block
+            {{#if w.magLow}}rwc-mag-low{{/if}}
+            {{#if w.magEmpty}}rwc-mag-empty{{/if}}"> {{#if w.magLabel}}<span class="rwc-mag-cur">{{w.magLabel}}</span>{{else}}<span class="rwc-mag-cur">{{w.magazineCur}}</span> <span class="rwc-mag-sep">/</span> <span class="rwc-mag-max">{{w.magazineMax}}</span>{{/if}} </div> <button type="button" class="weapon-reload-btn rwc-reload-btn" data-item-id="{{w.id}}" title="Перезарядить: {{w.name}}">Перезар.</button> {{#each w.compatAmmo as |ammo|}}
+            {{#if ammo.loaded}}
+            <span class="rwc-ammo-stock" title="В запасе: {{ammo.name}}"> {{ammo.quantity}}
+            </span> {{/if}}
+          {{/each}}
+          <button type="button" class="weapon-hand-btn {{#if (eq w.hand 'left')}}is-on{{/if}}" data-item-id="{{w.id}}" data-hand="left" title="Оружие в левой руке (для HUD)">Л</button> <button type="button" class="weapon-hand-btn {{#if (eq w.hand 'right')}}is-on{{/if}}" data-item-id="{{w.id}}" data-hand="right" title="Оружие в правой руке (для HUD)">П</button> <span class="rwc-threshold-badge">{{w.attackThreshold}}</span> <button type="button" class="weapon-attack-notarget rwc-notarget-btn" data-item-id="{{w.id}}" title="Бросок без цели (тестовый — без авто-расчёта по защите цели)">Без цели</button> <button type="button" class="weapon-attack-roll rwc-atk-btn" data-item-id="{{w.id}}" title="Атака: {{w.name}}" {{#if (or w.magEmpty w.jammed w.needsRecharge w.destroyed)}}disabled{{/if}}>Атака</button> <button type="button" class="weapon-damage-roll rwc-reload-btn" data-item-id="{{w.id}}" title="Урон напрямую, мимо броска атаки — с целью или без, со своим модификатором и числом попаданий">Урон</button>
+        </div> </div> {{/each}}
+    {{else}}
+      <div class="rwc-empty"> <em>Нет дальнего оружия (отметьте «Экипировано» в Снаряжении)</em> </div> {{/if}}
+  </div>
+
+  {{!-- ═══ СИЛОВОЕ ПОЛЕ — строка сразу под Дальним боем ═══ --}}
+  {{#if activeShield}}
+  <div class="shield-combat-bar shield-bar-active"> <div class="shield-bar-left"> <span class="shield-bar-icon"> {{#if (eq activeShield.shieldNature "technological")}}{{else}}{{/if}}
+      </span> <span class="shield-bar-title">СИЛОВОЕ ПОЛЕ</span> <span class="shield-bar-name">{{biName activeShield.name}}</span> <span class="shield-bar-type shield-type-{{activeShield.shieldType}}"> {{#if (eq activeShield.shieldType "dome")}}Купол{{/if}}
+        {{#if (eq activeShield.shieldType "deflector")}}Дефлектор{{/if}}
+        {{#if (eq activeShield.shieldType "penetrating")}}Сквозной{{/if}}
+      </span> </div> <div class="shield-bar-stats"> <div class="shield-bar-stat"> <span class="shield-bar-stat-label">Рейтинг</span> <span class="shield-bar-stat-value shield-rating-glow">{{activeShield.currentRating}}</span> </div> <div class="shield-bar-stat"> <span class="shield-bar-stat-label">Перегрузка ≤</span> <span class="shield-bar-stat-value"> {{#if activeShield.overloadThreshold}}
+            {{activeShield.overloadMax}}
+          {{else}}—{{/if}}
+        </span> </div> <div class="shield-bar-stat"> <span class="shield-bar-stat-label">Статус</span> <span class="shield-bar-stat-value"> <span class="shield-status-badge shield-status-{{activeShield.statusKey}}"> {{activeShield.statusIcon}} {{activeShield.statusLabel}}
+          </span> </span> </div> </div> <div class="shield-bar-actions"> <button type="button" class="shield-roll-btn shield-bar-btn shield-bar-btn-roll" data-item-id="{{activeShield.id}}" title="Бросок d100 против рейтинга щита"> Бросок щита
+      </button> <button type="button" class="shield-toggle-btn shield-bar-btn shield-bar-btn-off" data-item-id="{{activeShield.id}}" title="Деактивировать щит"> Выключить
+      </button> </div> </div> {{else}}
+
+  {{!-- Нет активного щита --}}
+  <div class="shield-combat-bar shield-bar-inactive"> <div class="shield-bar-left"> <span class="shield-bar-icon shield-bar-icon-off"></span> <span class="shield-bar-title">СИЛОВОЕ ПОЛЕ</span> <span class="shield-bar-empty-text">Нет активного щита</span> </div> {{#if inactiveShields.length}}
+    <div class="shield-bar-inactive-list"> {{#each inactiveShields as |s|}}
+      <div class="shield-bar-inactive-item"> <span class="shield-bar-inactive-name"> {{#if (eq s.shieldNature "technological")}}{{else}}{{/if}}
+          {{biName s.name}}
+        </span> <button type="button" class="shield-toggle-btn shield-bar-btn shield-bar-btn-on" data-item-id="{{s.id}}" title="Активировать: {{s.name}}"> Активировать
+        </button> </div> {{/each}}
+    </div> {{/if}}
+  </div> {{/if}}
+  {{!-- /силовое поле --}}
+
+  {{!-- ДВИЖЕНИЕ --}}
     <div class="stat-panel movement-panel-full" data-collapse-key="combat-movement"> <div class="panel-title" data-action="panelCollapse">ДВИЖЕНИЕ</div>
       {{!-- Три колонки: боевые типы (стр. 32, кнопка = значение дистанции,
             заменяет прежнюю отдельную таблицу Полушаг/Шаг/Натиск/Бег) ·
@@ -234,8 +350,6 @@
       </div>
     </div>{{!-- /движение --}}
 
-  </div>{{!-- /combat-layout --}}
-
   {{!-- ═══ ОЧКИ БОЛИ (Друкхари, талант «Через Боль») ═══ --}}
   {{#if system.painActive}}
   <div class="pain-panel">
@@ -356,216 +470,197 @@
   </div>
   {{/if}}
 
-  {{!-- СТОЙКА — то же постоянное состояние (system.meleeStance), что читает
-        диалог атаки как стартовое значение и умеет сменить на разовый
-        бросок; здесь — посмотреть и сменить текущий выбор без начала атаки.
-        Клик пишет то же поле, что и диалог — расхождения не будет. База
-        сюда больше не входит — выбирается прямо в диалоге атаки (Натиск
-        дополнительно выставляет её кнопкой на панели ДВИЖЕНИЕ). --}}
-  <div class="combat-section-panel" data-collapse-key="combat-stance"> <div class="panel-title" data-action="panelCollapse">СТОЙКА{{#if stanceLocked}} <span class="rwc-recharge-badge" title="Стр. 31: Смену Стойки нельзя проводить после рукопашной атаки — снимется на следующем Ходу">🔒 заблокировано</span>{{/if}}</div> <div class="combat-collapse-body">
-    <div class="technique-grid"> {{#each combatStanceOptions as |s|}}<button type="button" class="technique-btn technique-btn-stance {{#if s.active}}is-on{{/if}}" data-stance="{{s.key}}" title="{{#if ../stanceLocked}}Стр. 31: нельзя менять Стойку после рукопашной атаки в этом Ходу{{else}}{{s.desc}}{{/if}}" {{#if ../stanceLocked}}disabled{{/if}}> <span class="tech-name">{{s.label}}</span> </button> {{/each}}
+  {{!-- ВОЗМОЖНОСТИ СЕЙЧАС — кнопки архетипов и Талантов и записи Конструктора
+        «Возможность»/«Код». То, что система считает сама (cap-quiet), ждёт под
+        кнопкой: на ходу нажимать там нечего. Пустую панель прячет стиль. --}}
+  <div class="combat-section-panel caps-panel{{#if capabilitiesAllQuiet}} caps-none{{/if}}{{#if capsAll}} caps-all{{/if}}" data-collapse-key="combat-capabilities"> <div class="panel-title" data-action="panelCollapse" title="Список собирается из записей Конструктора вида «Возможность» (кнопка списания у записей с ценой) и «Код» с ценой/частотой (кнопка «▶ Запустить»): включённые Локусы Герольда и всё прочее того же рода. «Вручную» значит, что расчёт эту возможность пока не читает.">ВОЗМОЖНОСТИ СЕЙЧАС</div> <div class="combat-collapse-body">
+    <div class="cap-acts">
+      {{#if hasAvatarOfSlaughter}}
+      <button type="button" class="technique-btn avatar-of-slaughter-btn" title="Аватар Резни — наведите таргет (T) на видимого противника; тратит 1 Очко Бесчестия, раз за бой"><span class="tech-name">🩸 Аватар Резни</span></button>
+      {{/if}}
+      {{#if hasButchersNails}}
+      <button type="button" class="technique-btn butchers-nails-btn" title="Гвозди Мясника — оскорбление или угроза: тест W+10, иначе Ярость (можно намеренно провалить). Непоглощённый урон запускает ту же карточку сам"><span class="tech-name">🔩 Оскорбили / пригрозили</span></button>
+      {{/if}}
+      {{#if hasRedStreak}}
+      <button type="button" class="technique-btn red-streak-btn" title="Красная Полоса — свободное действие: 1 непоглощаемый R урон себе, по желанию Кровотечение; нужно рукопашное оружие, наносящее R Dmg"><span class="tech-name">🩸 Красная Полоса</span></button>
+      {{/if}}
+      {{#if hasDreadWail}}
+      <button type="button" class="technique-btn dread-wail-btn" title="Грозный Вопль — усиление звукового оружия ИЛИ звуковая волна AoE"><span class="tech-name">📢 Грозный Вопль</span></button>
+      {{/if}}
+      {{#if hasDirgeOfDespair}}
+      <button type="button" class="technique-btn dirge-of-despair-btn{{#if dirgeActive}} active{{/if}}" title="Песнь Отчаянья — до начала следующего Хода звуковое оружие получает Оглушающее (3), но его урон падает до 0 (повторное нажатие выключает)"><span class="tech-name">🎼 Песнь Отчаянья{{#if dirgeActive}} ✓{{/if}}</span></button>
+      {{/if}}
+      {{#if hasWallOfDiscord}}
+      <button type="button" class="technique-btn wall-of-discord-btn" title="Стена Диссонанса — полудействие и Очко Бесчестия; враги в радиусе Cor.b×2 м проходят S−30, провал — Ничком и отброс на Cor.b×3 м"><span class="tech-name">🔊 Стена Диссонанса</span></button>
+      {{/if}}
+      {{#if hasSingForMe}}
+      <button type="button" class="technique-btn sing-for-me-btn" title="Спой Мне! — наведите таргет (T) на беспомощную или сдавшуюся жертву; 15 минут пытки, Interrogate+0 против W+0"><span class="tech-name">🎶 Спой Мне!</span></button>
+      {{/if}}
+      {{#if hasDistilledTorment}}
+      <button type="button" class="technique-btn distilled-torment-btn" title="Дистиллированная Мука — после убийства звуковым оружием за Реакцию обратить плоть в пыль и сделать из неё дозу наркотика"><span class="tech-name">✨ Дистиллированная Мука</span></button>
+      {{/if}}
+      {{#if hasInfectiousMiasma}}
+      <button type="button" class="technique-btn infectious-miasma-btn{{#if miasmaStatus.active}} active{{/if}}" {{#if miasmaStatus.used}}{{#unless miasmaStatus.active}}disabled{{/unless}}{{/if}} title="Заразные Миазмы — раз за бой, Очко Бесчестия: 1d5+1 Ходов в начале вашего Хода все, кто не посвящён Нурглу, в 7 м получают 1d10 C Toxic(0), игнорирующее негерметичную броню; по окончании выжившие враги — T+0 или заражение вашей болезнью"><span class="tech-name">☣ Заразные Миазмы{{#if miasmaStatus.active}} ({{miasmaStatus.left}}){{/if}}</span></button>
+      {{/if}}
+      {{#if hasRotsmith}}
+      <button type="button" class="technique-btn rotsmith-btn" title="Кузнец Гнили — 5 минут: заразить нож или отрубленную голову Гнилью Нургла; через 7 часов игрового времени нож станет чумным ножом, голова — Моровой гранатой"><span class="tech-name">🔪 Кузнец Гнили</span></button>
+      {{/if}}
+      {{#if hasBlessedWithPus}}
+      <button type="button" class="technique-btn blessed-touch-btn" title="Благословенный Гноем — наведите таргет (T) на того, кто коснулся вас голой кожей: 1d10 C Toxic(0); при непоглощённом уроне в конце боя — T+0 или заражение"><span class="tech-name">🦠 Коснулись кожи</span></button>
+      {{/if}}
+      {{#if hasGolemMaster}}
+      <button type="button" class="technique-btn golem-create-btn" {{#unless golemStatus.free}}disabled{{/unless}} title="Повелитель Големов — тратит душу, комплект силовой брони и слот Миньона: 9 часов вселения и тест For.Lore(Warp)−10; Голем — средний Миньон-демон с Лояльностью 30. Разбитых Големов: {{golemStatus.fallen}}"><span class="tech-name">🗿 Создать Голема ({{golemStatus.free}}/{{golemStatus.max}} душ)</span></button>
+      {{/if}}
+      {{#if hasNexusOfSouls}}
+      <button type="button" class="technique-btn nexus-bind-btn" {{#unless golemStatus.nexusLeft}}disabled{{/unless}} title="Узы Душ — привязать Голема к копии Таланта: он ходит в Инициативу колдуна и служит его Псайбером. Свободных связей: {{golemStatus.nexusLeft}}"><span class="tech-name">🔗 Узы Душ ({{golemStatus.nexusLeft}})</span></button>
+      {{/if}}
+      {{#if hasRebornInDust}}
+      <button type="button" class="technique-btn reborn-in-dust-btn" title="Возрождён во Прахе — полное действие, Очко Бесчестия и психотест W−20 в Усиленном режиме: разбитый Голем встаёт с Ранами, равными Успехам, и лежит в Ступоре до начала вашего следующего Хода"><span class="tech-name">♻ Возрождён во Прахе</span></button>
+      {{/if}}
+      {{#if hasInfernalShells}}
+      <button type="button" class="technique-btn infernal-shells-btn" title="Инфернальные Снаряды — час резьбы: 24 обычных болта (единица боеприпаса) становятся Инферно-болтами Тзинча"><span class="tech-name">🔩 Инфернальные Снаряды</span></button>
+      {{/if}}
+      {{#if hasHarbinger}}
+      <button type="button" class="technique-btn apostle-convert-btn" title="Предвестник Ереси — наведите таргет (T) на дружественного NPC: Charm+0 против W+0, при победе он разделяет вашу веру"><span class="tech-name">📿 Обратить в веру</span></button>
+      <button type="button" class="technique-btn apostle-faithful-btn" title="Предвестник Ереси — наведите таргет (T) на NPC, разделяющего вашу веру: Очко Бесчестия и Charm+10 делают его Правоверным (+30 на сопротивление убеждению). Правоверных на сцене: {{darkApostle.faithfulCount}}"><span class="tech-name">🕯 Правоверный ({{darkApostle.faithfulCount}})</span></button>
+      {{/if}}
+      {{#if hasDarkDevotion}}
+      <button type="button" class="technique-btn apostle-monument-btn" title="Тёмное Поклонение — Очко Бесчестия: соорудить монумент Разрушительным Силам; бонусы к ритуалам назначает ГМ. Воздвигнуто: {{darkApostle.monuments}}"><span class="tech-name">🗿 Монумент ({{darkApostle.monuments}})</span></button>
+      {{/if}}
+      {{#if hasTruePrayer}}
+      <button type="button" class="technique-btn apostle-true-prayer-btn" {{#unless darkApostle.inCombat}}disabled{{/unless}} title="Истинная Молитва — полудействие, For.Lore (Heresy)+0: успех возвращает одно потраченное Очко Бесчестия ({{darkApostle.infamy}}/{{darkApostle.infamyMax}}). Только в бою"><span class="tech-name">🙏 Истинная Молитва</span></button>
+      {{/if}}
+      {{#if hasLitanyOfChaos}}
+      <button type="button" class="technique-btn apostle-litany-btn" {{#unless darkApostle.inCombat}}disabled{{/unless}} title="Литания Хаоса — Очко Бесчестия: подчинённым под вашим Командным Присутствием до конца боя один из бонусов Бога (Extreme (9/−1), +30 на Командование, автопроход Трудного Ландшафта, Frenzy и Hatred (Все!), Fanatic).{{#if darkApostle.litanyLabel}} Сейчас: {{darkApostle.litanyLabel}}.{{/if}}"><span class="tech-name">📜 Литания Хаоса{{#if darkApostle.litanyLabel}}: {{darkApostle.litanyLabel}}{{/if}}</span></button>
+      {{/if}}
+      {{#if hasLayOnHands}}
+      <button type="button" class="technique-btn apostle-lay-on-hands-btn" title="Возложение Рук — наведите таргет (T) на добровольную цель: она получит Порчу до следующего Порога Мутации (не выше вашей Cor), а вы бросите мутацию три раза с вашим Inf и выберете. Раз в месяц на цель"><span class="tech-name">🖐 Возложение Рук</span></button>
+      {{/if}}
+      {{#if hasMartyr}}
+      <button type="button" class="technique-btn apostle-martyr-btn" title="Мученик — полное действие, For.Lore (Heresy)+0: Правоверный в поле зрения погибает и становится демоном (4+ Успеха — демона называете вы, иначе ГМ). Правоверных на сцене: {{darkApostle.faithfulCount}}"><span class="tech-name">☠ Мученик</span></button>
+      {{/if}}
+      {{#if hasMortalInstrument}}
+      <button type="button" class="technique-btn apostle-mortal-btn" {{#unless darkApostle.mortalReady}}disabled{{/unless}} title="Смертный Инструмент — раз в сессию, в смертельной опасности: Очко Бесчестия, Боги отвечают (щит от смертельного удара, мутация, демоны — выбирает ГМ).{{#if darkApostle.mortalShield}} Щит Богов поднят.{{/if}}"><span class="tech-name">⚡ Смертный Инструмент{{#if darkApostle.mortalShield}} (щит){{/if}}</span></button>
+      {{/if}}
+      {{#if hasHunterSight}}
+      <button type="button" class="technique-btn hunter-sight-btn" title="Взор Охотника — души в зоне Unnatural Senses и их грубая сила по Inf (шёпот вам и ГМу). Достойна ли душа трофея, решает ГМ"><span class="tech-name">👁 Взор Охотника</span></button>
+      {{/if}}
+      {{#if hasIronCage}}
+      <button type="button" class="technique-btn warpsmith-cage-btn" title="Железная Клеть — наведите таргет (T) на демона в Истинной Форме не дальше I.b м: полное действие, Tech-Use−10 против W+0. Заарканенный демон парализован, пока вы не сдвинетесь с места; через W.b часов (Календарь) он Сломлен и автоматически проваливает встречные тесты W против вас. Заарканено: {{warpsmith.caged}}, Сломлено: {{warpsmith.broken}}"><span class="tech-name">⛓ Железная Клеть ({{warpsmith.caged}}/{{warpsmith.broken}})</span></button>
+      {{/if}}
+      {{#if hasSigilOfDominion}}
+      <button type="button" class="technique-btn warpsmith-sigil-btn" title="Печать Владычества — наведите таргет (T) на Сломленного вами демона: Очко Бесчестия (без бросков) — железная печать, дающая её держателю те же преимущества против этого демона"><span class="tech-name">🔱 Печать Владычества</span></button>
+      {{/if}}
+      {{#if hasCellOfShame}}
+      <button type="button" class="technique-btn warpsmith-cell-btn" title="Ячейка Позора — наведите таргет (T) на Сломленного вами демона: 5 Ходов, For.Lore (Daemons)−20; демон навсегда теряет 10 W и 15 Inf, выбранное устройство не требует перезарядки"><span class="tech-name">🔋 Ячейка Позора</span></button>
+      {{/if}}
+      {{#if hasEmpyreanWhip}}
+      <button type="button" class="technique-btn warpsmith-whip-btn" {{#unless warpsmith.inCombat}}disabled{{/unless}} title="Эмпирейная Плеть — полное действие, комбинированный тест For.Lore (Daemons)−20 и Command(I)−10: до конца боя Сломленные вами демонические машины в радиусе I м управляются напрямую, как Миньоны"><span class="tech-name">🪢 Эмпирейная Плеть</span></button>
+      {{/if}}
+      {{#if hasForgeOfOne}}
+      <button type="button" class="technique-btn warpsmith-forge-btn" title="Кузница Одного — Очко Бесчестия: собрать известный паттерн техники или оболочку демонической машины (R3 и ниже) из обломков за сутки работы"><span class="tech-name">🔨 Кузница Одного</span></button>
+      {{/if}}
+      {{#if hasRunDown}}
+      <button type="button" class="technique-btn warpsmith-rundown-btn" {{#unless warpsmith.inCombat}}disabled{{/unless}} title="Загнать — свободное действие раз в Ход, Очко Бесчестия: наведите таргет (T) на Сломленную машину — +30 ко всем Характеристикам и 1 Очко Бесчестия до начала вашего следующего Хода; затем она теряет 3d10 Структуры, Беспомощна 1d5 Раундов, а демон навсегда теряет 1d5 W"><span class="tech-name">🏎 Загнать</span></button>
+      {{/if}}
+      {{#if hasWalkingWasteland}}
+      <button type="button" class="technique-btn walking-wasteland-btn" title="Ходячая Пустошь — 1 непоглощаемого R урона себе, чтобы намеренно заразить местность вокруг (квадрат 100×100 м, 7 дней). Сама зона появляется и без кнопки, когда вы получаете непоглощённый урон в бою"><span class="tech-name">🏜 Заразить местность</span></button>
+      {{/if}}
+      {{#if hasResplendentRaiment}}
+      <button type="button" class="technique-btn resplendent-raiment-btn" title="Блистательные Одеяния — раз за бой/сцену, тратит 1 Очко Бесчестия"><span class="tech-name">👑 Блистательные Одеяния</span></button>
+      {{/if}}
+      {{#if hasAdrenalineRush}}
+      <button type="button" class="technique-btn adrenaline-rush-btn" title="Прилив Адреналина — раз за бой/сцену, тратит 1 Очко Бесчестия, восстанавливает Реакции (дистанция отскока — вручную)"><span class="tech-name">⚡ Прилив Адреналина</span></button>
+      {{/if}}
+      {{#if hasFlourishDance}}
+      <button type="button" class="technique-btn flourish-dance-btn" title="Размашистый Танец — плащ в свободной руке, Dancer(A) vs Awareness(P) цели под прицелом: −5 на её атаки по вам за каждый Успех"><span class="tech-name">💃 Размашистый Танец</span></button>
+      {{/if}}
+      {{#if bladeBound}}
+      <button type="button" class="technique-btn blade-release-btn" title="Сцепление Клинков: оружия сцеплены — атаковать и парировать ими нельзя до начала Хода цепляющего. Разойтись из рукопашной — снять сцепление."><span class="tech-name">⛓ Разойтись (оружия сцеплены)</span></button>
+      {{/if}}
+      {{#if saviorGate}}
+      <button type="button" class="technique-btn savior-btn" {{#if saviorGate.disabled}}disabled{{/if}} title="{{saviorGate.title}}"><span class="tech-name">🛡 Спаситель (Реакция)</span></button>
+      {{/if}}
+      {{#if showOffGate}}
+      <button type="button" class="technique-btn show-off-btn" {{#if showOffGate.disabled}}disabled{{/if}} title="{{showOffGate.title}}"><span class="tech-name">💃 Рисовка (Полудействие)</span></button>
+      {{/if}}
+      {{#if hasCaution}}
+      <button type="button" class="technique-btn caution-btn" title="Осторожность — раз в Ход, ментальное полудействие (1 ОД, Концентрация): +1 Реакция"><span class="tech-name">🛡 Осторожность</span></button>
+      {{/if}}
+      {{#if hasArmourMonger}}
+      <button type="button" class="technique-btn armour-monger-btn{{#if armourMongerOn}} active{{/if}}" title="Бронник — час в сутки на чистку и ремонт брони: пока отмечено, +2 AP на всех участках. Метка гаснет в полночь по Календарю."><span class="tech-name">🔧 Броня обслужена сегодня: {{#if armourMongerOn}}да (+2 AP){{else}}нет{{/if}}</span></button>
+      {{/if}}
+      {{#if hasHunkerDown}}
+      <button type="button" class="technique-btn hunker-down-btn{{#if hunkerDownOn}} active{{/if}}" title="Залегание — полудействие (1 ОД), только в укрытии: AP укрытия ×2, выглядывающим частям тела (не отмеченным как прикрытые) — обычное AP укрытия; до начала следующего Хода."><span class="tech-name">⛰ Залегание{{#if hunkerDownOn}}: залёг{{/if}}</span></button>
+      {{/if}}
+      {{#if hasBoneSong}}
+      <button type="button" class="technique-btn bone-song-btn" title="Костяная Песня — одна техника или вся в радиусе 10 м, восстанавливает Структуру"><span class="tech-name">🦴 Костяная Песня</span></button>
+      {{/if}}
+      {{#if hasPreservation}}
+      <button type="button" class="technique-btn preservation-btn" title="Защита — одна техника или вся в радиусе 10 м, даёт щит"><span class="tech-name">🛡️ Защита</span></button>
+      {{/if}}
+      {{#if hasSongOfSwiftness}}
+      <button type="button" class="technique-btn song-of-swiftness-btn" title="Песня Стремительности — одна техника или вся в радиусе 10 м, +SPD/Манёвренность до конца боя"><span class="tech-name">🏃 Песня Стремительности</span></button>
+      {{/if}}
+      {{#if hasReformationSong}}
+      <button type="button" class="technique-btn reformation-song-btn" title="Reformation Song / Песня Изменений — до F.b психокостяных вещей в радиусе W.b м, Восстановление или Разрушение на каждую"><span class="tech-name">🎼 Песня Изменений</span></button>
+      {{/if}}
+      {{!-- Шаман Зверолюдей (wdbc-xxb7, module/combat/beastman-shaman.mjs) —
+            god-ответвление читается живьём по system.patronGod при клике. --}}
+      {{#if hasPrimalHowl}}
+      <button type="button" class="technique-btn primal-howl-btn" title="Первобытный Вой — раз за бой, союзники-зверолюди/враги в радиусе Cor.b×10 м"><span class="tech-name">🐺 Первобытный Вой</span></button>
+      {{/if}}
+      {{#if hasWarpTaintedAura}}
+      <button type="button" class="technique-btn warp-tainted-aura-btn" title="Аура Скверны — раз в час, радиус 20 м, тест W−10 врагам"><span class="tech-name">☠️ Аура Скверны</span></button>
+      {{/if}}
+      {{#if hasRiteOfSelfSacrifice}}
+      <button type="button" class="technique-btn rite-of-self-sacrifice-btn" title="Ритуал Самопожертвования — Полудействие, 1d5+1 непоглощаемого урона себе за +2 эPR"><span class="tech-name">🩸 Самопожертвование</span></button>
+      {{/if}}
+      {{#if hasHexMarkedPrey}}
+      <button type="button" class="technique-btn hex-marked-prey-btn" title="Проклятая Метка — наведите таргет (T), Соревновательный тест W+0 vs W+10"><span class="tech-name">🎯 Проклятая Метка</span></button>
+      {{/if}}
+      {{#if hasBoneRuneEtching}}
+      <button type="button" class="technique-btn bone-rune-etching-btn" title="Костяная Рунопись — полный текст (базовый эффект + активная god-ветка) в чат"><span class="tech-name">🦴 Костяная Рунопись</span></button>
+      {{/if}}
+      {{#if hasRitualBloodletting}}
+      <button type="button" class="technique-btn ritual-bloodletting-btn" title="Ритуал Кровопускания — Свободное Действие после убийства, +5 к тестам и иммунитет Страху/Подавлению союзникам-зверолюдям в радиусе F.b"><span class="tech-name">🗡️ Кровопускание</span></button>
+      {{/if}}
+      {{#if hasConjureWraith}}
+      <button type="button" class="technique-btn conjure-wraith-item-btn" title="Вызвать Психокость — простой предмет (Редкость −1 и ниже), без Reinforced"><span class="tech-name">✨ Вызвать Психокость (предмет)</span></button>
+      <button type="button" class="technique-btn conjure-wraith-weapon-btn" title="Вызвать Психокость — обычное психокостяное рукопашное оружие, без Reinforced"><span class="tech-name">✨ Вызвать Психокость (оружие)</span></button>
+      {{/if}}
     </div>
-    <div class="roll-dlg-row" style="margin-top:6px;" title="Оружие в другой руке парирует с −20 (снимают свойство Защитное и Талант Амбидекстр; двуручное и щиты не страдают). Рука оружия назначается на панели оружия.">
-      <label>Основная рука:</label>
-      <select name="system.mainHand"><option value="right" {{#if (eq system.mainHand "right")}}selected{{/if}}>Правая</option><option value="left" {{#if (eq system.mainHand "left")}}selected{{/if}}>Левая</option></select>
-    </div>
-    {{!-- Ярость (wdbc-plsf) — тумблер состояния боя. Числа Ярости (+10 WS/S/W,
-          −20 BS/I/F, стр. 15) считает rules/rage.mjs по этому полю, поведение
-          (запрет Избеганий/речи/психосил, напоминание в начале Хода, тест выхода) —
-          combat/rage-behavior.mjs. Кнопка «Выйти из Ярости» — тест W+0. --}}
-    <label class="simple-toggle rage-toggle" title="Состояние «В Ярости»: +10 WS/S/W, −20 на тесты BS/I/F, нет Усталости/Оглушения/Морали. Нельзя Избегать (Парирование — с Боевым Гневом), совершать Ментальные действия и говорить (социальные тесты, кроме Запугивания, проваливаются сами). Выйти — кнопкой справа (тест W+0).">
-      <input type="checkbox" name="system.inRage" {{checked system.inRage}}/>
-      <span class="simple-toggle-label">В Ярости</span>
-    </label>
-    {{#if system.inRage}}
-    <button type="button" class="technique-btn rage-exit-btn" style="margin-top:6px;" title="Выйти из Ярости: тест W+0 (одна попытка в Ход). +10 за каждый Ход после боя, +30 Боевого Гнева — с позволения ГМа (отмечается в окне). Холодная Ярость — переброс неудачи; Модуль Агрессии — автоуспех. Успех снимает Ярость и закрывает повторный вход до конца боя."><span class="tech-name">😤 Выйти из Ярости</span></button>
+    {{#if activeCapabilities.length}}
+    <table class="items-table caps-table"> <thead> <tr>
+      <th class="col-wide">Что даёт</th><th class="col-narrow">Считает</th><th>Источник</th><th class="col-narrow"></th>
+    </tr> </thead> <tbody>
+      {{#each activeCapabilities as |c|}}
+      <tr class="item-row{{#if c.quiet}} cap-quiet{{/if}}">
+        <td class="item-name-cell" title="{{c.labelFull}}">{{c.label}}</td>
+        <td class="cap-auto-cell"><span class="{{#unless c.auto}}cap-manual{{/unless}}" title="{{c.autoHint.hint}}">{{c.autoHint.text}}</span></td>
+        <td>{{c.sources}}</td>
+        <td class="cap-spend-cell">
+          {{#if c.isScript}}
+          <button type="button" class="cap-script-run-btn" data-action="capabilityScriptRun"
+                  data-item-id="{{c.itemId}}" data-group-id="{{c.groupId}}" data-entry-id="{{c.entryId}}"
+                  {{#unless c.scriptReady}}disabled{{/unless}}
+                  title="{{#if c.scriptStatus}}{{c.scriptStatus}}{{else}}Выполнить код записи{{/if}}">
+            ▶ Запустить{{#if c.costLabel}} (− {{c.costLabel}}){{/if}}
+          </button>
+          {{else if c.cost}}
+          <button type="button" class="cap-spend-btn" data-action="capabilitySpend" data-key="{{c.key}}" data-label="{{#if c.sources}}{{c.sources}}{{else}}{{c.label}}{{/if}}"
+                  {{#if c.spendGate.disabled}}disabled{{/if}}
+                  title="{{#if c.spendGate.title}}{{c.spendGate.title}}{{else}}Списать {{c.costLabel}}{{/if}}">
+            − {{c.costLabel}}
+          </button>
+          {{/if}}
+        </td>
+      </tr>
+      {{/each}}
+    </tbody> </table>
     {{/if}}
-    {{#if hasIdolater}}
-    <label class="simple-toggle idol-nearby-toggle" title="Идолопоклонник: пока кумир рядом — тесты Морали проходятся автоматически, а на встречные против Команд и соц. взаимодействия кумира −30 (галочка в окне броска). Если вы видите, как кумир теряет Командование от проваленного теста Морали, — эффект теряется до конца сцены: снимите галочку вручную.">
-      <input type="checkbox" name="system.idolNearby" {{checked system.idolNearby}}/>
-      <span class="simple-toggle-label">Кумир рядом</span>
-    </label>
-    {{/if}}
-    {{#if hasAvatarOfSlaughter}}
-    <button type="button" class="technique-btn avatar-of-slaughter-btn" style="margin-top:6px;" title="Аватар Резни — наведите таргет (T) на видимого противника; тратит 1 Очко Бесчестия, раз за бой"><span class="tech-name">🩸 Аватар Резни</span></button>
-    {{/if}}
-    {{#if hasButchersNails}}
-    <button type="button" class="technique-btn butchers-nails-btn" style="margin-top:6px;" title="Гвозди Мясника — оскорбление или угроза: тест W+10, иначе Ярость (можно намеренно провалить). Непоглощённый урон запускает ту же карточку сам"><span class="tech-name">🔩 Оскорбили / пригрозили</span></button>
-    {{/if}}
-    {{#if hasRedStreak}}
-    <button type="button" class="technique-btn red-streak-btn" style="margin-top:6px;" title="Красная Полоса — свободное действие: 1 непоглощаемый R урон себе, по желанию Кровотечение; нужно рукопашное оружие, наносящее R Dmg"><span class="tech-name">🩸 Красная Полоса</span></button>
-    {{/if}}
-    {{#if hasDreadWail}}
-    <button type="button" class="technique-btn dread-wail-btn" style="margin-top:6px;" title="Грозный Вопль — усиление звукового оружия ИЛИ звуковая волна AoE"><span class="tech-name">📢 Грозный Вопль</span></button>
-    {{/if}}
-    {{#if hasDirgeOfDespair}}
-    <button type="button" class="technique-btn dirge-of-despair-btn{{#if dirgeActive}} active{{/if}}" style="margin-top:6px;" title="Песнь Отчаянья — до начала следующего Хода звуковое оружие получает Оглушающее (3), но его урон падает до 0 (повторное нажатие выключает)"><span class="tech-name">🎼 Песнь Отчаянья{{#if dirgeActive}} ✓{{/if}}</span></button>
-    {{/if}}
-    {{#if hasWallOfDiscord}}
-    <button type="button" class="technique-btn wall-of-discord-btn" style="margin-top:6px;" title="Стена Диссонанса — полудействие и Очко Бесчестия; враги в радиусе Cor.b×2 м проходят S−30, провал — Ничком и отброс на Cor.b×3 м"><span class="tech-name">🔊 Стена Диссонанса</span></button>
-    {{/if}}
-    {{#if hasSingForMe}}
-    <button type="button" class="technique-btn sing-for-me-btn" style="margin-top:6px;" title="Спой Мне! — наведите таргет (T) на беспомощную или сдавшуюся жертву; 15 минут пытки, Interrogate+0 против W+0"><span class="tech-name">🎶 Спой Мне!</span></button>
-    {{/if}}
-    {{#if hasDistilledTorment}}
-    <button type="button" class="technique-btn distilled-torment-btn" style="margin-top:6px;" title="Дистиллированная Мука — после убийства звуковым оружием за Реакцию обратить плоть в пыль и сделать из неё дозу наркотика"><span class="tech-name">✨ Дистиллированная Мука</span></button>
-    {{/if}}
-    {{#if hasInfectiousMiasma}}
-    <button type="button" class="technique-btn infectious-miasma-btn{{#if miasmaStatus.active}} active{{/if}}" style="margin-top:6px;" {{#if miasmaStatus.used}}{{#unless miasmaStatus.active}}disabled{{/unless}}{{/if}} title="Заразные Миазмы — раз за бой, Очко Бесчестия: 1d5+1 Ходов в начале вашего Хода все, кто не посвящён Нурглу, в 7 м получают 1d10 C Toxic(0), игнорирующее негерметичную броню; по окончании выжившие враги — T+0 или заражение вашей болезнью"><span class="tech-name">☣ Заразные Миазмы{{#if miasmaStatus.active}} ({{miasmaStatus.left}}){{/if}}</span></button>
-    {{/if}}
-    {{#if hasRotsmith}}
-    <button type="button" class="technique-btn rotsmith-btn" style="margin-top:6px;" title="Кузнец Гнили — 5 минут: заразить нож или отрубленную голову Гнилью Нургла; через 7 часов игрового времени нож станет чумным ножом, голова — Моровой гранатой"><span class="tech-name">🔪 Кузнец Гнили</span></button>
-    {{/if}}
-    {{#if hasBlessedWithPus}}
-    <button type="button" class="technique-btn blessed-touch-btn" style="margin-top:6px;" title="Благословенный Гноем — наведите таргет (T) на того, кто коснулся вас голой кожей: 1d10 C Toxic(0); при непоглощённом уроне в конце боя — T+0 или заражение"><span class="tech-name">🦠 Коснулись кожи</span></button>
-    {{/if}}
-    {{#if hasGolemMaster}}
-    <button type="button" class="technique-btn golem-create-btn" style="margin-top:6px;" {{#unless golemStatus.free}}disabled{{/unless}} title="Повелитель Големов — тратит душу, комплект силовой брони и слот Миньона: 9 часов вселения и тест For.Lore(Warp)−10; Голем — средний Миньон-демон с Лояльностью 30. Разбитых Големов: {{golemStatus.fallen}}"><span class="tech-name">🗿 Создать Голема ({{golemStatus.free}}/{{golemStatus.max}} душ)</span></button>
-    {{/if}}
-    {{#if hasNexusOfSouls}}
-    <button type="button" class="technique-btn nexus-bind-btn" style="margin-top:6px;" {{#unless golemStatus.nexusLeft}}disabled{{/unless}} title="Узы Душ — привязать Голема к копии Таланта: он ходит в Инициативу колдуна и служит его Псайбером. Свободных связей: {{golemStatus.nexusLeft}}"><span class="tech-name">🔗 Узы Душ ({{golemStatus.nexusLeft}})</span></button>
-    {{/if}}
-    {{#if hasRebornInDust}}
-    <button type="button" class="technique-btn reborn-in-dust-btn" style="margin-top:6px;" title="Возрождён во Прахе — полное действие, Очко Бесчестия и психотест W−20 в Усиленном режиме: разбитый Голем встаёт с Ранами, равными Успехам, и лежит в Ступоре до начала вашего следующего Хода"><span class="tech-name">♻ Возрождён во Прахе</span></button>
-    {{/if}}
-    {{#if hasInfernalShells}}
-    <button type="button" class="technique-btn infernal-shells-btn" style="margin-top:6px;" title="Инфернальные Снаряды — час резьбы: 24 обычных болта (единица боеприпаса) становятся Инферно-болтами Тзинча"><span class="tech-name">🔩 Инфернальные Снаряды</span></button>
-    {{/if}}
-    {{#if hasHarbinger}}
-    <button type="button" class="technique-btn apostle-convert-btn" style="margin-top:6px;" title="Предвестник Ереси — наведите таргет (T) на дружественного NPC: Charm+0 против W+0, при победе он разделяет вашу веру"><span class="tech-name">📿 Обратить в веру</span></button>
-    <button type="button" class="technique-btn apostle-faithful-btn" style="margin-top:6px;" title="Предвестник Ереси — наведите таргет (T) на NPC, разделяющего вашу веру: Очко Бесчестия и Charm+10 делают его Правоверным (+30 на сопротивление убеждению). Правоверных на сцене: {{darkApostle.faithfulCount}}"><span class="tech-name">🕯 Правоверный ({{darkApostle.faithfulCount}})</span></button>
-    {{/if}}
-    {{#if hasDarkDevotion}}
-    <button type="button" class="technique-btn apostle-monument-btn" style="margin-top:6px;" title="Тёмное Поклонение — Очко Бесчестия: соорудить монумент Разрушительным Силам; бонусы к ритуалам назначает ГМ. Воздвигнуто: {{darkApostle.monuments}}"><span class="tech-name">🗿 Монумент ({{darkApostle.monuments}})</span></button>
-    {{/if}}
-    {{#if hasTruePrayer}}
-    <button type="button" class="technique-btn apostle-true-prayer-btn" style="margin-top:6px;" {{#unless darkApostle.inCombat}}disabled{{/unless}} title="Истинная Молитва — полудействие, For.Lore (Heresy)+0: успех возвращает одно потраченное Очко Бесчестия ({{darkApostle.infamy}}/{{darkApostle.infamyMax}}). Только в бою"><span class="tech-name">🙏 Истинная Молитва</span></button>
-    {{/if}}
-    {{#if hasLitanyOfChaos}}
-    <button type="button" class="technique-btn apostle-litany-btn" style="margin-top:6px;" {{#unless darkApostle.inCombat}}disabled{{/unless}} title="Литания Хаоса — Очко Бесчестия: подчинённым под вашим Командным Присутствием до конца боя один из бонусов Бога (Extreme (9/−1), +30 на Командование, автопроход Трудного Ландшафта, Frenzy и Hatred (Все!), Fanatic).{{#if darkApostle.litanyLabel}} Сейчас: {{darkApostle.litanyLabel}}.{{/if}}"><span class="tech-name">📜 Литания Хаоса{{#if darkApostle.litanyLabel}}: {{darkApostle.litanyLabel}}{{/if}}</span></button>
-    {{/if}}
-    {{#if hasLayOnHands}}
-    <button type="button" class="technique-btn apostle-lay-on-hands-btn" style="margin-top:6px;" title="Возложение Рук — наведите таргет (T) на добровольную цель: она получит Порчу до следующего Порога Мутации (не выше вашей Cor), а вы бросите мутацию три раза с вашим Inf и выберете. Раз в месяц на цель"><span class="tech-name">🖐 Возложение Рук</span></button>
-    {{/if}}
-    {{#if hasMartyr}}
-    <button type="button" class="technique-btn apostle-martyr-btn" style="margin-top:6px;" title="Мученик — полное действие, For.Lore (Heresy)+0: Правоверный в поле зрения погибает и становится демоном (4+ Успеха — демона называете вы, иначе ГМ). Правоверных на сцене: {{darkApostle.faithfulCount}}"><span class="tech-name">☠ Мученик</span></button>
-    {{/if}}
-    {{#if hasMortalInstrument}}
-    <button type="button" class="technique-btn apostle-mortal-btn" style="margin-top:6px;" {{#unless darkApostle.mortalReady}}disabled{{/unless}} title="Смертный Инструмент — раз в сессию, в смертельной опасности: Очко Бесчестия, Боги отвечают (щит от смертельного удара, мутация, демоны — выбирает ГМ).{{#if darkApostle.mortalShield}} Щит Богов поднят.{{/if}}"><span class="tech-name">⚡ Смертный Инструмент{{#if darkApostle.mortalShield}} (щит){{/if}}</span></button>
-    {{/if}}
-    {{#if hasHunterSight}}
-    <button type="button" class="technique-btn hunter-sight-btn" style="margin-top:6px;" title="Взор Охотника — души в зоне Unnatural Senses и их грубая сила по Inf (шёпот вам и ГМу). Достойна ли душа трофея, решает ГМ"><span class="tech-name">👁 Взор Охотника</span></button>
-    {{/if}}
-    {{#if hasIronCage}}
-    <button type="button" class="technique-btn warpsmith-cage-btn" style="margin-top:6px;" title="Железная Клеть — наведите таргет (T) на демона в Истинной Форме не дальше I.b м: полное действие, Tech-Use−10 против W+0. Заарканенный демон парализован, пока вы не сдвинетесь с места; через W.b часов (Календарь) он Сломлен и автоматически проваливает встречные тесты W против вас. Заарканено: {{warpsmith.caged}}, Сломлено: {{warpsmith.broken}}"><span class="tech-name">⛓ Железная Клеть ({{warpsmith.caged}}/{{warpsmith.broken}})</span></button>
-    {{/if}}
-    {{#if hasSigilOfDominion}}
-    <button type="button" class="technique-btn warpsmith-sigil-btn" style="margin-top:6px;" title="Печать Владычества — наведите таргет (T) на Сломленного вами демона: Очко Бесчестия (без бросков) — железная печать, дающая её держателю те же преимущества против этого демона"><span class="tech-name">🔱 Печать Владычества</span></button>
-    {{/if}}
-    {{#if hasCellOfShame}}
-    <button type="button" class="technique-btn warpsmith-cell-btn" style="margin-top:6px;" title="Ячейка Позора — наведите таргет (T) на Сломленного вами демона: 5 Ходов, For.Lore (Daemons)−20; демон навсегда теряет 10 W и 15 Inf, выбранное устройство не требует перезарядки"><span class="tech-name">🔋 Ячейка Позора</span></button>
-    {{/if}}
-    {{#if hasEmpyreanWhip}}
-    <button type="button" class="technique-btn warpsmith-whip-btn" style="margin-top:6px;" {{#unless warpsmith.inCombat}}disabled{{/unless}} title="Эмпирейная Плеть — полное действие, комбинированный тест For.Lore (Daemons)−20 и Command(I)−10: до конца боя Сломленные вами демонические машины в радиусе I м управляются напрямую, как Миньоны"><span class="tech-name">🪢 Эмпирейная Плеть</span></button>
-    {{/if}}
-    {{#if hasForgeOfOne}}
-    <button type="button" class="technique-btn warpsmith-forge-btn" style="margin-top:6px;" title="Кузница Одного — Очко Бесчестия: собрать известный паттерн техники или оболочку демонической машины (R3 и ниже) из обломков за сутки работы"><span class="tech-name">🔨 Кузница Одного</span></button>
-    {{/if}}
-    {{#if hasRunDown}}
-    <button type="button" class="technique-btn warpsmith-rundown-btn" style="margin-top:6px;" {{#unless warpsmith.inCombat}}disabled{{/unless}} title="Загнать — свободное действие раз в Ход, Очко Бесчестия: наведите таргет (T) на Сломленную машину — +30 ко всем Характеристикам и 1 Очко Бесчестия до начала вашего следующего Хода; затем она теряет 3d10 Структуры, Беспомощна 1d5 Раундов, а демон навсегда теряет 1d5 W"><span class="tech-name">🏎 Загнать</span></button>
-    {{/if}}
-    {{#if hasWalkingWasteland}}
-    <button type="button" class="technique-btn walking-wasteland-btn" style="margin-top:6px;" title="Ходячая Пустошь — 1 непоглощаемого R урона себе, чтобы намеренно заразить местность вокруг (квадрат 100×100 м, 7 дней). Сама зона появляется и без кнопки, когда вы получаете непоглощённый урон в бою"><span class="tech-name">🏜 Заразить местность</span></button>
-    {{/if}}
-    {{#if hasResplendentRaiment}}
-    <button type="button" class="technique-btn resplendent-raiment-btn" style="margin-top:6px;" title="Блистательные Одеяния — раз за бой/сцену, тратит 1 Очко Бесчестия"><span class="tech-name">👑 Блистательные Одеяния</span></button>
-    {{/if}}
-    {{#if hasAdrenalineRush}}
-    <button type="button" class="technique-btn adrenaline-rush-btn" style="margin-top:6px;" title="Прилив Адреналина — раз за бой/сцену, тратит 1 Очко Бесчестия, восстанавливает Реакции (дистанция отскока — вручную)"><span class="tech-name">⚡ Прилив Адреналина</span></button>
-    {{/if}}
-    {{#if hasFlourishDance}}
-    <button type="button" class="technique-btn flourish-dance-btn" style="margin-top:6px;" title="Размашистый Танец — плащ в свободной руке, Dancer(A) vs Awareness(P) цели под прицелом: −5 на её атаки по вам за каждый Успех"><span class="tech-name">💃 Размашистый Танец</span></button>
-    {{/if}}
-    {{#if bladeBound}}
-    <button type="button" class="technique-btn blade-release-btn" style="margin-top:6px;" title="Сцепление Клинков: оружия сцеплены — атаковать и парировать ими нельзя до начала Хода цепляющего. Разойтись из рукопашной — снять сцепление."><span class="tech-name">⛓ Разойтись (оружия сцеплены)</span></button>
-    {{/if}}
-    {{#if saviorGate}}
-    <button type="button" class="technique-btn savior-btn" style="margin-top:6px;" {{#if saviorGate.disabled}}disabled{{/if}} title="{{saviorGate.title}}"><span class="tech-name">🛡 Спаситель (Реакция)</span></button>
-    {{/if}}
-    {{#if showOffGate}}
-    <button type="button" class="technique-btn show-off-btn" style="margin-top:6px;" {{#if showOffGate.disabled}}disabled{{/if}} title="{{showOffGate.title}}"><span class="tech-name">💃 Рисовка (Полудействие)</span></button>
-    {{/if}}
-    {{#if hasCaution}}
-    <button type="button" class="technique-btn caution-btn" style="margin-top:6px;" title="Осторожность — раз в Ход, ментальное полудействие (1 ОД, Концентрация): +1 Реакция"><span class="tech-name">🛡 Осторожность</span></button>
-    {{/if}}
-    {{#if hasArmourMonger}}
-    <button type="button" class="technique-btn armour-monger-btn{{#if armourMongerOn}} active{{/if}}" style="margin-top:6px;" title="Бронник — час в сутки на чистку и ремонт брони: пока отмечено, +2 AP на всех участках. Метка гаснет в полночь по Календарю."><span class="tech-name">🔧 Броня обслужена сегодня: {{#if armourMongerOn}}да (+2 AP){{else}}нет{{/if}}</span></button>
-    {{/if}}
-    {{#if hasHunkerDown}}
-    <button type="button" class="technique-btn hunker-down-btn{{#if hunkerDownOn}} active{{/if}}" style="margin-top:6px;" title="Залегание — полудействие (1 ОД), только в укрытии: AP укрытия ×2, выглядывающим частям тела (не отмеченным как прикрытые) — обычное AP укрытия; до начала следующего Хода."><span class="tech-name">⛰ Залегание{{#if hunkerDownOn}}: залёг{{/if}}</span></button>
-    {{/if}}
-    {{#if hasBoneSong}}
-    <button type="button" class="technique-btn bone-song-btn" style="margin-top:6px;" title="Костяная Песня — одна техника или вся в радиусе 10 м, восстанавливает Структуру"><span class="tech-name">🦴 Костяная Песня</span></button>
-    {{/if}}
-    {{#if hasPreservation}}
-    <button type="button" class="technique-btn preservation-btn" style="margin-top:6px;" title="Защита — одна техника или вся в радиусе 10 м, даёт щит"><span class="tech-name">🛡️ Защита</span></button>
-    {{/if}}
-    {{#if hasSongOfSwiftness}}
-    <button type="button" class="technique-btn song-of-swiftness-btn" style="margin-top:6px;" title="Песня Стремительности — одна техника или вся в радиусе 10 м, +SPD/Манёвренность до конца боя"><span class="tech-name">🏃 Песня Стремительности</span></button>
-    {{/if}}
-    {{#if hasReformationSong}}
-    <button type="button" class="technique-btn reformation-song-btn" style="margin-top:6px;" title="Reformation Song / Песня Изменений — до F.b психокостяных вещей в радиусе W.b м, Восстановление или Разрушение на каждую"><span class="tech-name">🎼 Песня Изменений</span></button>
-    {{/if}}
-    {{!-- Шаман Зверолюдей (wdbc-xxb7, module/combat/beastman-shaman.mjs) —
-          god-ответвление читается живьём по system.patronGod при клике. --}}
-    {{#if hasPrimalHowl}}
-    <button type="button" class="technique-btn primal-howl-btn" style="margin-top:6px;" title="Первобытный Вой — раз за бой, союзники-зверолюди/враги в радиусе Cor.b×10 м"><span class="tech-name">🐺 Первобытный Вой</span></button>
-    {{/if}}
-    {{#if hasWarpTaintedAura}}
-    <button type="button" class="technique-btn warp-tainted-aura-btn" style="margin-top:6px;" title="Аура Скверны — раз в час, радиус 20 м, тест W−10 врагам"><span class="tech-name">☠️ Аура Скверны</span></button>
-    {{/if}}
-    {{#if hasRiteOfSelfSacrifice}}
-    <button type="button" class="technique-btn rite-of-self-sacrifice-btn" style="margin-top:6px;" title="Ритуал Самопожертвования — Полудействие, 1d5+1 непоглощаемого урона себе за +2 эPR"><span class="tech-name">🩸 Самопожертвование</span></button>
-    {{/if}}
-    {{#if hasHexMarkedPrey}}
-    <button type="button" class="technique-btn hex-marked-prey-btn" style="margin-top:6px;" title="Проклятая Метка — наведите таргет (T), Соревновательный тест W+0 vs W+10"><span class="tech-name">🎯 Проклятая Метка</span></button>
-    {{/if}}
-    {{#if hasBoneRuneEtching}}
-    <button type="button" class="technique-btn bone-rune-etching-btn" style="margin-top:6px;" title="Костяная Рунопись — полный текст (базовый эффект + активная god-ветка) в чат"><span class="tech-name">🦴 Костяная Рунопись</span></button>
-    {{/if}}
-    {{#if hasRitualBloodletting}}
-    <button type="button" class="technique-btn ritual-bloodletting-btn" style="margin-top:6px;" title="Ритуал Кровопускания — Свободное Действие после убийства, +5 к тестам и иммунитет Страху/Подавлению союзникам-зверолюдям в радиусе F.b"><span class="tech-name">🗡️ Кровопускание</span></button>
-    {{/if}}
-    {{#if hasConjureWraith}}
-    <button type="button" class="technique-btn conjure-wraith-item-btn" style="margin-top:6px;" title="Вызвать Психокость — простой предмет (Редкость −1 и ниже), без Reinforced"><span class="tech-name">✨ Вызвать Психокость (предмет)</span></button>
-    <button type="button" class="technique-btn conjure-wraith-weapon-btn" style="margin-top:2px;" title="Вызвать Психокость — обычное психокостяное рукопашное оружие, без Reinforced"><span class="tech-name">✨ Вызвать Психокость (оружие)</span></button>
-    {{/if}}
-  </div></div>{{!-- /стойка --}}
-
-  {{!-- ═══ СИЛОВОЕ ПОЛЕ — отдельная строка под основной сеткой ═══ --}}
-  {{#if activeShield}}
-  <div class="shield-combat-bar shield-bar-active"> <div class="shield-bar-left"> <span class="shield-bar-icon"> {{#if (eq activeShield.shieldNature "technological")}}{{else}}{{/if}}
-      </span> <span class="shield-bar-title">СИЛОВОЕ ПОЛЕ</span> <span class="shield-bar-name">{{activeShield.name}}</span> <span class="shield-bar-type shield-type-{{activeShield.shieldType}}"> {{#if (eq activeShield.shieldType "dome")}}Купол{{/if}}
-        {{#if (eq activeShield.shieldType "deflector")}}Дефлектор{{/if}}
-        {{#if (eq activeShield.shieldType "penetrating")}}Сквозной{{/if}}
-      </span> </div> <div class="shield-bar-stats"> <div class="shield-bar-stat"> <span class="shield-bar-stat-label">Рейтинг</span> <span class="shield-bar-stat-value shield-rating-glow">{{activeShield.currentRating}}</span> </div> <div class="shield-bar-stat"> <span class="shield-bar-stat-label">Перегрузка ≤</span> <span class="shield-bar-stat-value"> {{#if activeShield.overloadThreshold}}
-            {{activeShield.overloadMax}}
-          {{else}}—{{/if}}
-        </span> </div> <div class="shield-bar-stat"> <span class="shield-bar-stat-label">Статус</span> <span class="shield-bar-stat-value"> <span class="shield-status-badge shield-status-{{activeShield.statusKey}}"> {{activeShield.statusIcon}} {{activeShield.statusLabel}}
-          </span> </span> </div> </div> <div class="shield-bar-actions"> <button type="button" class="shield-roll-btn shield-bar-btn shield-bar-btn-roll" data-item-id="{{activeShield.id}}" title="Бросок d100 против рейтинга щита"> Бросок щита
-      </button> <button type="button" class="shield-toggle-btn shield-bar-btn shield-bar-btn-off" data-item-id="{{activeShield.id}}" title="Деактивировать щит"> Выключить
-      </button> </div> </div> {{else}}
-
-  {{!-- Нет активного щита --}}
-  <div class="shield-combat-bar shield-bar-inactive"> <div class="shield-bar-left"> <span class="shield-bar-icon shield-bar-icon-off"></span> <span class="shield-bar-title">СИЛОВОЕ ПОЛЕ</span> <span class="shield-bar-empty-text">Нет активного щита</span> </div> {{#if inactiveShields.length}}
-    <div class="shield-bar-inactive-list"> {{#each inactiveShields as |s|}}
-      <div class="shield-bar-inactive-item"> <span class="shield-bar-inactive-name"> {{#if (eq s.shieldNature "technological")}}{{else}}{{/if}}
-          {{s.name}}
-        </span> <button type="button" class="shield-toggle-btn shield-bar-btn shield-bar-btn-on" data-item-id="{{s.id}}" title="Активировать: {{s.name}}"> Активировать
-        </button> </div> {{/each}}
-    </div> {{/if}}
-  </div> {{/if}}
-  {{!-- /силовое поле --}}
+    {{#if capabilitiesQuiet}}<button type="button" class="cap-more" data-action="capsAll" aria-expanded="{{#if capsAll}}true{{else}}false{{/if}}">Система считает сама: {{capabilitiesQuiet}}</button>{{/if}}
+  </div></div>{{!-- /возможности сейчас --}}
 
   {{!-- СОСТЯЗАНИЯ — Стойка/База/обычные Приёмы теперь выбираются прямо в
         диалоге атаки; Состязания (Повалить/Финт/Давление/Напролом) в диалог
@@ -677,50 +772,7 @@
     {{/if}}
   </div>
   {{/if}}
-
-  {{!-- БЛИЖНИЙ БОЙ --}}
-  <div class="combat-section-panel" data-collapse-key="combat-melee"> <div class="panel-title" data-action="panelCollapse">БЛИЖНИЙ БОЙ</div> <table class="items-table combat-weapons-table"> <thead> <tr> <th>Название</th><th>Класс</th><th>Урон</th><th>Тип</th> <th>Проб.</th><th>Особое</th><th>Порог</th><th></th> </tr> </thead> <tbody> {{#if combatMeleeWeapons.length}}
-          {{#each combatMeleeWeapons as |w|}}
-          <tr class="item-row combat-weapon-row" data-item-id="{{w.id}}"> <td class="item-name-cell">{{w.name}}
-              {{#if w.hasMods}}<span class="weapon-mod-badge" title="Модификации: {{w.modNames}}">{{w.modNames}}</span>{{/if}}
-            </td> <td>{{w.weaponClass}}</td> <td>{{w.damage}}</td> <td>{{w.damageType}}</td> <td>{{w.penetration}}</td> <td class="combat-special-cell">{{w.special}}</td> <td><b>{{w.attackThreshold}}</b></td> <td> <button type="button" class="weapon-hand-btn {{#if (eq w.hand 'left')}}is-on{{/if}}" data-item-id="{{w.id}}" data-hand="left" title="Оружие в левой руке (для HUD)">Л</button> <button type="button" class="weapon-hand-btn {{#if (eq w.hand 'right')}}is-on{{/if}}" data-item-id="{{w.id}}" data-hand="right" title="Оружие в правой руке (для HUD)">П</button> <button type="button" class="weapon-attack-roll combat-atk-btn" data-item-id="{{w.id}}" title="Атака: {{w.name}}" {{#if (or w.destroyed w.jammed)}}disabled{{/if}}>Атака</button>{{#if w.integratedGun}} <span class="combat-integrated-gun" title="Встроенный ствол: свой магазин, режимы и боеприпас">🔫 {{w.integratedGun.name}} <b>{{w.integratedGun.magazineCur}}/{{w.integratedGun.magazineMax}}</b></span> <button type="button" class="weapon-integrated-attack" data-item-id="{{w.id}}" data-profile-idx="{{w.integratedGun.profileIdx}}" title="Выстрел из встроенного ствола" {{#unless w.integratedGun.magazineCur}}disabled{{/unless}}>Выстрел</button> <button type="button" class="weapon-integrated-reload" data-item-id="{{w.id}}" data-profile-idx="{{w.integratedGun.profileIdx}}" title="Перезарядить встроенный ствол">Перезар.</button>{{#if w.integratedGun.reverseGripOnly}} <span class="combat-integrated-note">только в Обратном Хвате</span>{{/if}}{{/if}}{{#each w.toggleMods as |m|}} <button type="button" class="armormod-active-toggle combat-mod-toggle {{#if m.active}}is-on{{/if}}" data-item-id="{{m.id}}" title="Включаемый мод «{{m.name}}»: переключить (бонусы — только во включённом состоянии)">{{m.icon}} {{m.name}}: {{#if m.active}}ВКЛ{{else}}выкл{{/if}}</button>{{#if (gt m.wear 0)}} <span class="combat-mod-wear" title="Износ мода: −{{m.wear}} к Надёжности до ремонта">⚠ износ {{m.wear}}</span> <button type="button" class="weapon-mod-wear-repair" data-item-id="{{m.id}}" title="Починить мод: снять износ">🔧 Починить</button>{{/if}}{{/each}}{{#each w.wornMods as |wm|}}{{#if (gt wm.wear 0)}} <span class="combat-mod-worn" title="Износ мода «{{wm.name}}»: −{{wm.wear}} до ремонта">🔧 {{wm.name}}: ⚠ износ {{wm.wear}} <button type="button" class="weapon-mod-wear-repair" data-item-id="{{wm.id}}" title="Починить мод: снять износ">🔧 Починить</button></span>{{/if}}{{/each}}{{#each w.chargeMods as |c|}} <span class="combat-mod-tank" title="Бак мода «{{c.name}}»: {{c.charges}} из {{c.chargesMax}}">бак <span class="cmt-cells" style="--cmt-max: {{c.chargesMax}}; --cmt-val: {{c.charges}};"></span> {{c.charges}} / {{c.chargesMax}}{{#unless c.charges}} <span class="cmt-empty">— пуст</span>{{/unless}}</span> <button type="button" class="weapon-mod-recharge" data-item-id="{{c.id}}" title="Перезарядить «{{c.name}}» до {{c.chargesMax}}: {{#if (eq c.reloadAp 1)}}полудействие (1 ОД){{else if (eq c.reloadAp 2)}}полное действие (2 ОД){{else if c.reloadAp}}{{c.reloadAp}} ОД{{else}}без затрат ОД{{/if}}" {{#if (gte c.charges c.chargesMax)}}disabled{{/if}}>🔄 Перезарядить</button>{{/each}} <button type="button" class="weapon-damage-roll weapon-reload-btn" data-item-id="{{w.id}}" title="Урон напрямую, мимо броска атаки — с целью или без, со своим модификатором и числом попаданий">Урон</button> {{#if w.destroyed}}<span class="rwc-recharge-badge" title="Уничтожено — бесполезно, пока не будет починено">💥 Уничтожено</span> <button type="button" class="wh-sheet-repair-destroyed-btn" data-item-id="{{w.id}}" title="Починить: снимает метку «Уничтожено» (владелец персонажа или ГМ)">🔧 Починить</button>{{/if}}{{#if w.canJuryRig}} <button type="button" class="wh-sheet-jury-rig-btn" data-item-id="{{w.id}}" title="На Честном Слове: починить за Полное действие, Качество −1 до полного ремонта; Критический Провал теста этим оружием снова его сломает">🔧 На честном слове</button>{{/if}}{{#if w.juryRigged}} <button type="button" class="wh-sheet-full-repair-btn" data-item-id="{{w.id}}" title="Починено на честном слове: полный ремонт вернёт прежнее Качество">🔧 Полный ремонт</button>{{/if}} {{#if w.jammed}}<button type="button" class="wh-sheet-clear-jam-btn" data-item-id="{{w.id}}" title="Отключено Саботажем — включить обратно Расклином: Полное действие, тест Tech-Use+0 или Trade(Weaponsmith)+0" {{#unless w.canClearJam}}disabled{{/unless}}>🔧 Отключено — Расклинить</button>{{/if}} </td> </tr>
-          {{#if w.isShield}}
-          <tr class="shield-ctl-row" data-item-id="{{w.id}}"> <td colspan="8" class="shield-ctl-cell">
-            <span class="shield-ap-badge" title="Броня щита на прикрываемых зонах">AP {{w.shieldAP}}</span>
-            {{#if w.shieldFormAny}}<label class="shield-form" title="Подтип «Любой»: щит прикрывает как стандартный щит выбранной формы">Форма: <select class="shield-form-select {{#unless w.shieldForm}}is-empty{{/unless}}" data-item-id="{{w.id}}"><option value="">— выбрать —</option>{{#each w.shieldForms as |f|}}<option value="{{f}}" {{#if (eq f w.shieldForm)}}selected{{/if}}>{{f}}</option>{{/each}}</select></label>{{/if}}
-            {{#if (and w.shieldFormAny (not w.shieldForm))}}<span class="shield-form-warn" title="Выберите форму в списке «Форма»: щит прикроет те же зоны, что стандартный щит этой формы">пока форма не выбрана, щит ничего не прикрывает</span>{{else}}<span class="shield-cover" title="Что прикрывает щит">{{w.shieldCoverage}}</span>{{/if}}
-            <span class="shield-ctl-spacer"></span>
-            <button type="button" class="shield-hand-btn {{#if (eq w.shieldHand 'left')}}is-on{{/if}}" data-item-id="{{w.id}}" data-hand="left" title="Щит в левой руке">Л</button>
-            <button type="button" class="shield-hand-btn {{#if (eq w.shieldHand 'right')}}is-on{{/if}}" data-item-id="{{w.id}}" data-hand="right" title="Щит в правой руке">П</button>
-            <button type="button" class="shield-raise-btn {{#if w.shieldRaised}}is-on{{/if}}" data-item-id="{{w.id}}" title="Поднять щит: прикрывает зоны «в скобках» (пригнуться/закрыться), но это осознанное действие">{{#if w.shieldRaised}}Щит поднят{{else}}Поднять щит{{/if}}</button>
-            {{#if w.shieldHasVariant}}<span class="shield-variant {{#unless w.shieldRaised}}is-dim{{/unless}}" title="Поднятый щит закрывает голову или обе ноги"><button type="button" class="shield-variant-btn {{#if (eq w.shieldVariant 0)}}is-on{{/if}}" data-item-id="{{w.id}}" data-variant="0">↑ голова</button><button type="button" class="shield-variant-btn {{#if (eq w.shieldVariant 1)}}is-on{{/if}}" data-item-id="{{w.id}}" data-variant="1">↓ обе ноги</button></span>{{/if}}
-            {{#if w.canDendriteShield}}<button type="button" class="shield-dendrite-btn {{#if w.shieldDendrite}}is-on{{/if}}" data-item-id="{{w.id}}" title="Тестудо: щит, переделанный за смену работы под мехадендрит, прикрывает как на руке и руку не занимает, но им нельзя атаковать и Парировать. Активных — не больше ½WS.b.">{{#if w.shieldDendrite}}На мехадендрите{{else}}На мехадендрит{{/if}}</button>{{/if}}
-          </td> </tr> {{/if}} {{/each}}
-        {{else}}
-          <tr class="items-empty"> <td colspan="8"><em>Нет рукопашного оружия (отметьте «Экипировано» в Снаряжении)</em></td> </tr> {{/if}}
-      </tbody> </table> </div> {{!-- ДАЛЬНИЙ БОЙ --}}
-  <div class="combat-section-panel" data-collapse-key="combat-ranged"> <div class="panel-title" data-action="panelCollapse">ДАЛЬНИЙ БОЙ</div> {{#if combatRangedWeapons.length}}
-      {{#each combatRangedWeapons as |w|}}
-      <div class="ranged-weapon-card" data-item-id="{{w.id}}"> <div class="rwc-main-row"> <span class="rwc-name">{{w.name}}{{#if w.hasMods}} <span class="weapon-mod-badge" title="Модификации: {{w.modNames}}"></span>{{/if}}</span> <span class="rwc-stat-inline" title="Класс">{{w.weaponClass}}</span> <span class="rwc-divider">·</span> <span class="rwc-stat-inline" title="Дальность">{{w.range}}м</span> <span class="rwc-divider">·</span> <span class="rwc-stat-inline" title="СКС">{{w.rof}}</span> <span class="rwc-divider">·</span> <span class="rwc-stat-inline" title="Урон">{{w.damage}}</span> <span class="rwc-stat-inline rwc-dmgtype" title="Тип урона">{{w.damageType}}</span> {{#if w.penetration}}
-          <span class="rwc-divider">·</span> <span class="rwc-stat-label-inline">Проб.</span> <span class="rwc-stat-inline">{{w.penetration}}</span> {{/if}}
-          <span class="rwc-spacer"></span> <button type="button" class="weapon-hand-btn {{#if (eq w.hand 'left')}}is-on{{/if}}" data-item-id="{{w.id}}" data-hand="left" title="Оружие в левой руке (для HUD)">Л</button> <button type="button" class="weapon-hand-btn {{#if (eq w.hand 'right')}}is-on{{/if}}" data-item-id="{{w.id}}" data-hand="right" title="Оружие в правой руке (для HUD)">П</button> <span class="rwc-threshold-badge">{{w.attackThreshold}}</span> <button type="button" class="weapon-attack-notarget rwc-notarget-btn" data-item-id="{{w.id}}" title="Бросок без цели (тестовый — без авто-расчёта по защите цели)">Без цели</button> <button type="button" class="weapon-attack-roll rwc-atk-btn" data-item-id="{{w.id}}" title="Атака: {{w.name}}" {{#if (or w.magEmpty w.jammed w.needsRecharge w.destroyed)}}disabled{{/if}}>Атака</button>{{#each w.toggleMods as |m|}} <button type="button" class="armormod-active-toggle combat-mod-toggle {{#if m.active}}is-on{{/if}}" data-item-id="{{m.id}}" title="Включаемый мод «{{m.name}}»: переключить (бонусы — только во включённом состоянии)">{{m.icon}} {{m.name}}: {{#if m.active}}ВКЛ{{else}}выкл{{/if}}</button>{{#if (gt m.wear 0)}} <span class="combat-mod-wear" title="Износ мода: −{{m.wear}} к Надёжности до ремонта">⚠ износ {{m.wear}}</span> <button type="button" class="weapon-mod-wear-repair" data-item-id="{{m.id}}" title="Починить мод: снять износ">🔧 Починить</button>{{/if}}{{/each}}{{#each w.wornMods as |wm|}}{{#if (gt wm.wear 0)}} <span class="combat-mod-worn" title="Износ мода «{{wm.name}}»: −{{wm.wear}} до ремонта">🔧 {{wm.name}}: ⚠ износ {{wm.wear}} <button type="button" class="weapon-mod-wear-repair" data-item-id="{{wm.id}}" title="Починить мод: снять износ">🔧 Починить</button></span>{{/if}}{{/each}}{{#each w.chargeMods as |c|}} <span class="combat-mod-tank" title="Бак мода «{{c.name}}»: {{c.charges}} из {{c.chargesMax}}">бак <span class="cmt-cells" style="--cmt-max: {{c.chargesMax}}; --cmt-val: {{c.charges}};"></span> {{c.charges}} / {{c.chargesMax}}{{#unless c.charges}} <span class="cmt-empty">— пуст</span>{{/unless}}</span> <button type="button" class="weapon-mod-recharge" data-item-id="{{c.id}}" title="Перезарядить «{{c.name}}» до {{c.chargesMax}}: {{#if (eq c.reloadAp 1)}}полудействие (1 ОД){{else if (eq c.reloadAp 2)}}полное действие (2 ОД){{else if c.reloadAp}}{{c.reloadAp}} ОД{{else}}без затрат ОД{{/if}}" {{#if (gte c.charges c.chargesMax)}}disabled{{/if}}>🔄 Перезарядить</button>{{/each}} <button type="button" class="weapon-damage-roll rwc-reload-btn" data-item-id="{{w.id}}" title="Урон напрямую, мимо броска атаки — с целью или без, со своим модификатором и числом попаданий">Урон</button> {{#if w.jammed}}<button type="button" class="wh-sheet-clear-jam-btn" data-item-id="{{w.id}}" title="Расклинить: Полное действие, тест Tech-Use+0 или Trade(Weaponsmith)+0" {{#unless w.canClearJam}}disabled{{/unless}}>🔧 Заклинило — Расклинить</button>{{/if}} {{#if w.jammedAmmo}}<button type="button" class="wh-sheet-restore-ammo-btn" data-item-id="{{w.id}}" title="Испорчено Клином: {{w.jammedAmmo}} патр. Восстановить: тест Trade(Weaponsmith)+10, вне боя, без ОД">🛠️ Испорчено {{w.jammedAmmo}} — Восстановить</button>{{/if}} {{#if w.canBrace}}<button type="button" class="wh-sheet-brace-btn {{#if w.braced}}is-on{{/if}}" data-item-id="{{w.id}}" title="Закрепление: Полудействие, снимает штраф тяжёлого оружия, пока не сдвинетесь с места или не довернёте оружие вне сектора ±45° от текущего разворота (стр. 35)">{{#if w.braced}}🔒 Закреплено{{else}}🔓 Закрепить{{/if}}</button>{{/if}} {{#if w.needsRecharge}}<span class="rwc-recharge-badge" title="Перезарядка: нельзя стрелять в следующий Ход — снимется само на Ходе после этого">🔋 На подзарядке</span>{{/if}} {{#if w.destroyed}}<span class="rwc-recharge-badge" title="Уничтожено — бесполезно, пока не будет починено">💥 Уничтожено</span> <button type="button" class="wh-sheet-repair-destroyed-btn" data-item-id="{{w.id}}" title="Починить: снимает метку «Уничтожено» (владелец персонажа или ГМ)">🔧 Починить</button>{{/if}}{{#if w.canJuryRig}} <button type="button" class="wh-sheet-jury-rig-btn" data-item-id="{{w.id}}" title="На Честном Слове: починить за Полное действие, Качество −1 до полного ремонта; Критический Провал теста этим оружием снова его сломает">🔧 На честном слове</button>{{/if}}{{#if w.juryRigged}} <button type="button" class="wh-sheet-full-repair-btn" data-item-id="{{w.id}}" title="Починено на честном слове: полный ремонт вернёт прежнее Качество">🔧 Полный ремонт</button>{{/if}} </div> <div class="rwc-ammo-row"> {{#if w.compatAmmo.length}}
-            <select class="weapon-ammo-select rwc-ammo-select" data-item-id="{{w.id}}"> <option value="">— стандартные —</option> {{#each w.compatAmmo as |ammo|}}
-              <option value="{{ammo.id}}" {{#if ammo.loaded}}selected{{/if}}
-                      {{#if (eq ammo.quantity 0)}}disabled{{/if}}> {{ammo.name}}{{#if ammo.modStr}} [{{ammo.modStr}}]{{/if}}
-              </option> {{/each}}
-            </select> {{else}}
-            <span class="rwc-no-ammo">Нет боеприпасов</span> {{/if}}
-          <div class="rwc-mag-block
-            {{#if w.magLow}}rwc-mag-low{{/if}}
-            {{#if w.magEmpty}}rwc-mag-empty{{/if}}"> {{#if w.magLabel}}<span class="rwc-mag-cur">{{w.magLabel}}</span>{{else}}<span class="rwc-mag-cur">{{w.magazineCur}}</span> <span class="rwc-mag-sep">/</span> <span class="rwc-mag-max">{{w.magazineMax}}</span>{{/if}} </div> <button type="button" class="weapon-reload-btn rwc-reload-btn" data-item-id="{{w.id}}" title="Перезарядить: {{w.name}}">Перезар.</button> {{#each w.compatAmmo as |ammo|}}
-            {{#if ammo.loaded}}
-            <span class="rwc-ammo-stock" title="В запасе: {{ammo.name}}"> {{ammo.quantity}}
-            </span> {{/if}}
-          {{/each}}
-        </div> </div> {{/each}}
-    {{else}}
-      <div class="rwc-empty"> <em>Нет дальнего оружия (отметьте «Экипировано» в Снаряжении)</em> </div> {{/if}}
-  </div> {{!-- ПРИМЕНИТЬ ПРЕПАРАТ — переехало со вкладки ТЕЛО (tab-effects.hbs)
+  {{!-- ПРИМЕНИТЬ ПРЕПАРАТ — переехало со вкладки ТЕЛО (tab-effects.hbs)
         по просьбе пользователя, контекст (gearDrugs) не менялся. АКТИВНЫЕ
         ПРЕПАРАТЫ остались на ТЕЛЕ. --}}
   <div class="combat-section-panel" data-collapse-key="combat-apply-drug"> <div class="panel-title" data-action="panelCollapse">ПРИМЕНИТЬ ПРЕПАРАТ</div> {{#if gearDrugs.length}}
@@ -738,28 +790,13 @@
               </button> </div> </td> </tr> {{/each}}
       </tbody> </table> {{else}}
     <div class="effects-empty">Нет препаратов в снаряжении</div> {{/if}}
-  </div> {{!-- ПСИХОСИЛЫ --}}
-  {{#if system.isPsyker}}
-  <div class="combat-section-panel" data-collapse-key="combat-psy"> <div class="panel-title" data-action="panelCollapse">ПСИХОСИЛЫ</div> <div class="psy-combat-header"> <label>Класс:
-        <select name="system.psyker.class"> <option value="bound" {{#if (eq system.psyker.class "bound")}}selected{{/if}}>Связанный</option> <option value="unbound" {{#if (eq system.psyker.class "unbound")}}selected{{/if}}>Несвязанный</option> <option value="daemonic" {{#if (eq system.psyker.class "daemonic")}}selected{{/if}}>Демонический</option> </select> </label> <label>Пси-рейтинг:
-        <input type="number" name="system.psyker.rating" value="{{system.psyker.rating}}" min="0" {{#if system.psyker.ratingFromTalent}}disabled title="Равен Рейтингу Таланта Psy Rating / Пси-Рейтинг"{{/if}}/> </label> <label>Поддержание:
-        <input type="number" name="system.psyker.sustain" value="{{system.psyker.sustain}}" min="0"/> </label> </div> <table class="items-table psy-powers-table"> <thead> <tr> <th class="col-wide">Название</th><th>Тип</th><th class="col-narrow">PR</th> <th>Действие</th><th>Дальность</th><th>Урон</th> <th class="col-narrow">Подд.</th><th></th> </tr> </thead> <tbody> {{#if psyPowers.length}}
-          {{#each psyPowers as |p|}}
-          <tr class="item-row {{#if p.isSustained}}psy-row-sustained{{/if}}" data-item-id="{{p.id}}"> <td class="item-name-cell">{{p.name}}
-              {{#if p.disciplineLabel}}<div class="psy-discipline-sub">{{p.disciplineLabel}}{{#if p.subtype}} · {{p.subtype}}{{/if}}</div>{{/if}}
-            </td> <td>{{p.typeLabel}}</td> <td class="psy-pr-cell">{{p.prRequired}}</td> <td>{{p.actionLabel}}</td> <td>{{p.range}}</td> <td>{{#if p.damage}}{{p.damage}} {{p.damageType}}{{#if p.penetration}} (Пб {{p.penetration}}){{/if}}{{else}}—{{/if}}</td> <td class="psy-sustain-cell"> {{#if p.sustainable}}
-              <input type="checkbox" class="psy-sustain-cb" data-item-id="{{p.id}}" {{#if p.isSustained}}checked{{/if}}
-                     title="Поддерживать (−{{p.sustainCost}} PR, действие: {{p.sustainActionLabel}})"/>{{#if p.isSustained}}{{#if p.sustainedDegree}}<span class="psy-sustain-degree" title="Степень успеха психотеста, с которой манифестирована поддерживаемая сила">СУ {{p.sustainedDegree}}</span>{{/if}}{{/if}} {{else}}—{{/if}}
-            </td> <td class="psy-actions-cell"> <button type="button" class="psy-manifest-btn" data-item-id="{{p.id}}" title="Манифестировать (психотест)">Манифест</button> </td> </tr> {{/each}}
-        {{else}}
-          <tr class="items-empty"><td colspan="8"><em>Нет психосил</em></td></tr> {{/if}}
-      </tbody> </table> </div> {{/if}}{{!-- /isPsyker --}}
+  </div>
 
-  {{!-- ТЕХНОЧУДЕСА --}}
+{{!-- ТЕХНОЧУДЕСА --}}
   {{#if system.isTechpriest}}
   <div class="combat-section-panel" data-collapse-key="combat-tech-miracles"> <div class="panel-title" data-action="panelCollapse">ТЕХНОЧУДЕСА</div> <table class="items-table psy-powers-table"> <thead> <tr> <th class="col-wide">Название</th><th>Тип</th> <th class="col-narrow">Ког.</th><th class="col-narrow">Эн.</th> <th>Действие</th><th>Урон</th><th class="col-narrow">Подд.</th><th></th> </tr> </thead> <tbody> {{#if techMiracles.length}}
           {{#each techMiracles as |t|}}
-          <tr class="item-row {{#if t.sustained}}psy-row-sustained{{/if}}" data-item-id="{{t.id}}"> <td class="item-name-cell">{{t.name}}
+          <tr class="item-row {{#if t.sustained}}psy-row-sustained{{/if}}" data-item-id="{{t.id}}"> <td class="item-name-cell">{{biName t.name}}
               {{#if t.disciplineLabel}}<div class="psy-discipline-sub">{{t.disciplineLabel}}{{#if t.subtype}} · {{t.subtype}}{{/if}}</div>{{/if}}
             </td> <td>{{t.typeLabel}}</td> <td class="psy-pr-cell">{{t.cognitionCost}}</td> <td class="psy-pr-cell">{{t.energyCost}}</td> <td>{{t.actionLabel}}</td> <td>{{#if t.damage}}{{t.damage}} {{t.damageType}}{{#if t.penetration}} (Пб {{t.penetration}}){{/if}}{{else}}—{{/if}}</td> <td class="psy-sustain-cell"> {{#if t.sustainCost}}
               <input type="checkbox" class="tech-sustain-cb" data-item-id="{{t.id}}" {{#if t.sustained}}checked{{/if}}

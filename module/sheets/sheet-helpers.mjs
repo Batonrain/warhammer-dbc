@@ -16,7 +16,7 @@ import { SKILL_DESCRIPTIONS }                        from "../constants/skill-de
 import { SKILL_SPECIALIZATIONS }                     from "../constants/skill-specializations.mjs";
 import { skillActionOf }                             from "../constants/skill-actions.mjs";
 import { SKILL_SPECIALTY_DESCRIPTIONS }               from "../constants/skill-specialty-descriptions.mjs";
-import { WEAPON_CLASSES, DAMAGE_TYPES,
+import { WEAPON_CLASSES, DAMAGE_TYPES, weaponTypeLabel,
          DRUG_CATEGORIES, DRUG_DELIVERY,
          DRUG_CHAR_KEYS, WEAPON_MOD_GROUPS,
          ARMOR_MOD_GROUPS }                          from "../constants/items.mjs";
@@ -72,7 +72,7 @@ import { armorFigureView } from "./armor-figure.mjs";
 import { ammoFitsWeapon }                           from "../rules/ammo-override.mjs";
 import { _buildAmmoModString, shortLabel }           from "../helpers/utils.mjs";
 import { SHIELD_STATUS }                             from "../constants/shields.mjs";
-import { CONDITIONS_DEF }                            from "../constants/conditions.mjs";
+import { CONDITIONS_DEF, conditionLabel }            from "../constants/conditions.mjs";
 import { isMirroredCondition, isMirrorClearable, mirrorHint } from "../rules/condition-mirrors.mjs";
 import { aptBindingContext, entryAptitudeOverride } from "../rules/aptitude-binding.mjs";
 import { skillAdvanceCat, advanceCatSource } from "../rules/advance-category.mjs";
@@ -101,6 +101,10 @@ import { capabilityCostLabel, capabilityCostGate }   from "../combat/capability-
 import { scriptAbilityRow }                          from "../apps/mechanics.mjs";
 import { parseRangeMeters, rangeVerdict }            from "../rules/psy-range.mjs";
 import { measureTokens }                             from "../combat/tactical-map.mjs";
+import { psyRatingFromTalents, psyRatingParts }      from "../rules/psyker.mjs";
+import { brokenChainsPrBonus }                       from "../rules/wild-psyker-talents.mjs";
+import { psySchools, searchKey }                     from "../rules/psy-schools.mjs";
+import { shortSpecialty } from "../helpers/bi-name.mjs";
 import { mechFormulaTotalSafe }                      from "../rules/mech-formula.mjs";
 import { grappleOnlyHidden, isBiteName } from "../rules/integral-rating.mjs";
 import { hasResilienceTalent } from "../rules/resilience-talents.mjs";
@@ -288,9 +292,9 @@ function _buildSpecialSummary(sys) {
   if (fx.healsWoundsPerRound)
     lines.push(`❤️ Лечит ${fx.healsWoundsPerRound} Ран/раунд`);
   if (fx.removesCondition)
-    lines.push(`Снимает: ${fx.removesCondition}`);
+    lines.push(`Снимает: ${conditionLabel(fx.removesCondition)}`);
   if (fx.grantsCondition)
-    lines.push(`🔴 Накладывает: ${fx.grantsCondition}`);
+    lines.push(`🔴 Накладывает: ${conditionLabel(fx.grantsCondition)}`);
   if (fx.immuneToPoisons)
     lines.push(`🛡️ Иммунитет к ядам`);
   if (fx.bonusVsPoisons && fx.bonusVsPoisons !== 0)
@@ -325,7 +329,7 @@ function _buildAfterSpecialSummary(sys) {
     lines.push(`❤️ Снимает ${fx.removesWounds} Ран`);
   if (fx.grantsCondition) {
     const lvl = fx.grantsConditionLevel ?? 1;
-    lines.push(`🔴 Накладывает${lvl > 1 ? ` ${lvl} ур.` : ""}: ${fx.grantsCondition}`);
+    lines.push(`🔴 Накладывает${lvl > 1 ? ` ${lvl} ур.` : ""}: ${conditionLabel(fx.grantsCondition)}`);
   }
   if (fx.customEffect)
     lines.push(`📌 ${fx.customEffect}`);
@@ -490,6 +494,69 @@ function _buildAddictions(allItems, alchem = false, actor = null) {
 
 // ── Основные данные листа персонажа ──────────────────────────────────────────
 
+// Бог у Мутации — ключ, у Таланта — подпись, но у части Талантов Дредноутов тоже ключ.
+const GOD_LABEL = { khorne: "Кхорн", slaanesh: "Слаанеш", nurgle: "Нургл", tzeentch: "Тзинч", undivided: "Неделимый" };
+
+/** Строка Таланта по склейке одноимённых предметов (rules/merge-abilities.mjs). */
+export function talentRowView(g, allItems) {
+  const i  = g.first;
+  const e  = mergeAbilityEffects(g.items);
+  const fx = [];
+  for (const [stat, value] of Object.entries(e.charBonus))
+    fx.push(`💪 ${value > 0 ? "+" : ""}${value} к ${(CHARACTERISTICS[stat]?.abbr ?? stat)}`);
+  if (e.initMod)    fx.push(`⚡ ${e.initMod > 0 ? "+" : ""}${e.initMod} Иниц.`);
+  if (e.fearRating) fx.push(`😱 Страх ${e.fearRating}`);
+  return {
+    id:             g.id,
+    // Рейтинг у Талантов своей колонки не имеет (в отличие от Черт), поэтому
+    // и он, и специализации живут в подписи.
+    name:           abilityLabel(g),
+    tier:           i.system.tier || 1,
+    god:            GOD_LABEL[i.system.god] || i.system.god || "",
+    specialization: g.specs.join(", "),
+    requirement:    i.system.requirement || "",
+    aptitudes:      (i.system.aptitudes || []).map(k => APTITUDES[k] ?? k).join(", "),
+    effectSummary:  fx.join(" · "),
+    benefit:        i.system.benefit || i.system.description || "",
+    // Тип (папка корбука) ищется по имени как его записал источник: в
+    // библиотеке имя лежит целиком, вместе с «(X)».
+    typeGroup:      TALENT_TYPE.byName.get(i.name) || "Прочие",
+    toggles:        toggleRows(allItems, i),
+    // Ручной тумблер Таланта (Солипсизм): флаг manualToggle в паке включает
+    // кнопку в строке, manualOff — «Талант сейчас не действует» (effects.mjs).
+    // Предмет у игрока — снимок: флаг из пака к нему мог не доехать («Обновить мир» флаги не
+    // переносит), поэтому Солипсизм узнаётся ещё и по имени.
+    manualToggle:   !!i.flags?.["warhammer-dbc"]?.manualToggle || /solipsism|солипсизм/i.test(String(i.name ?? "")),
+    manualOff:      !!i.flags?.["warhammer-dbc"]?.manualOff,
+    manualItemId:   i.id,
+    // Включён «до конца боя или сцены» (rules/item-activation.mjs) — метка в
+    // строке, нажатие выключает раньше срока.
+    activated:      isItemActivated(i)
+  };
+}
+
+/** Строка Черты, так же. */
+export function traitRowView(g, allItems) {
+  const e  = mergeAbilityEffects(g.items);
+  const fx = [];
+  for (const [stat, value] of Object.entries(e.charBonus))
+    fx.push(`💪 ${value > 0 ? "+" : ""}${value} к ${(CHARACTERISTICS[stat]?.abbr ?? stat)}`);
+  if (e.armourAll)  fx.push(`🛡️ +${e.armourAll} AP`);
+  if (e.fearRating) fx.push(`😱 Страх ${e.fearRating}`);
+  if (e.sizeMod)    fx.push(`📏 Размер ${e.sizeMod > 0 ? "+" : ""}${e.sizeMod}`);
+
+  return {
+    id:            g.id,
+    // У Черты рейтинг показывает своя колонка, поэтому в подписи остаются
+    // только имя и специализации (у Черт схемы их нет, но имя бывает общим).
+    name:          g.specs.length ? `${g.baseName} (${g.specs.join(", ")})` : g.baseName,
+    ratingDisplay: g.ratingText,
+    effectSummary: fx.join(" · "),
+    benefit:       g.first.system.benefit || "",
+    toggles:       toggleRows(allItems, g.first)
+  };
+}
+
 /**
  * Контекст листа. Одна сборка правил на весь рендер (wdbc-4a92): по ходу
  * сборки hasRuneMagic, Фокусы и прочие читатели спрашивают collectRules у
@@ -540,7 +607,7 @@ function buildGetDataUncached(actor) {
       tip:   groupTip(groupKey, def),
       entries: entries.map((entry, idx) => ({
         entryIndex: idx,
-        specialty:  entry.specialty,
+        specialty:  shortSpecialty(entry.specialty),   // полное имя — в подсказке строки
         total:      entry.total ?? -20,
         ...skillRankView(entry.rank),
         mod:        Number(entry.mod) || 0,
@@ -689,6 +756,8 @@ function buildGetDataUncached(actor) {
 
     return {
       id: i.id, name: i.name,
+      // Кулак, пинок, когти: стоят под взятым в руки оружием, одной строкой.
+      isBody:          !!i.getFlag?.("warhammer-dbc", "integralAttack"),
       weaponClass:     WEAPON_CLASSES[s.weaponClass] ?? s.weaponClass,
       weaponType:      s.weaponType,
       range:           effRange,
@@ -787,7 +856,8 @@ function buildGetDataUncached(actor) {
 
   context.combatMeleeWeapons  = equippedWeapons
     .filter(i => i.system.weaponClass === "melee" || i.system.weaponClass === "thrown")
-    .map(makeCombatWeapon);
+    .map(makeCombatWeapon)
+    .sort((a, b) => a.isBody - b.isBody);
   context.combatRangedWeapons = equippedWeapons
     .filter(i => i.system.weaponClass !== "melee" && i.system.weaponClass !== "thrown")
     .map(makeCombatWeapon);
@@ -862,6 +932,7 @@ function buildGetDataUncached(actor) {
     id: i.id, name: i.name, equipped: i.system.equipped ?? false, stored: !!i.system.stored,
     weaponClass: WEAPON_CLASSES[i.system.weaponClass] ?? i.system.weaponClass,
     weaponType:  i.system.weaponType,
+    weaponTypeLabel: weaponTypeLabel(i.system.weaponType),
     damage:      i.system.damage,
     damageType:  DAMAGE_TYPES[i.system.damageType] ?? i.system.damageType,
     magazineCur: i.system.magazineCur,
@@ -882,7 +953,7 @@ function buildGetDataUncached(actor) {
 
   context.gearAmmo = allItems.filter(i => i.type === "ammo").map(i => ({
     id: i.id, name: i.name,
-    weaponTypes: (i.system.weaponTypes || []).join(", "),
+    weaponTypes: (i.system.weaponTypes || []).map(weaponTypeLabel).join(", "),
     quantity:    i.system.quantity,
     weight:      i.system.weight,
     totalWeight: Math.round((i.system.weight || 0) * (i.system.quantity || 0) * 100) / 100,
@@ -1171,42 +1242,7 @@ function buildGetDataUncached(actor) {
   // своей кнопкой вкл./выкл. Иначе шесть эффектов Локуса засорили бы таблицу
   // Талантов шестью самостоятельными строками, а склейка одноимённых
   // (mergeAbilityItems) ещё и слепила бы одинаковые Локусы разных Герольдов.
-  context.abilityTalents = mergeAbilityItems(allItems.filter(i => i.type === "talent" && !toggleParentId(i))).map(g => {
-    const i  = g.first;
-    const e  = mergeAbilityEffects(g.items);
-    const fx = [];
-    for (const [stat, value] of Object.entries(e.charBonus))
-      fx.push(`💪 ${value > 0 ? "+" : ""}${value} к ${(CHARACTERISTICS[stat]?.abbr ?? stat)}`);
-    if (e.initMod)    fx.push(`⚡ ${e.initMod > 0 ? "+" : ""}${e.initMod} Иниц.`);
-    if (e.fearRating) fx.push(`😱 Страх ${e.fearRating}`);
-    return {
-      id:             g.id,
-      // Рейтинг у Талантов своей колонки не имеет (в отличие от Черт), поэтому
-      // и он, и специализации живут в подписи.
-      name:           abilityLabel(g),
-      tier:           i.system.tier || 1,
-      god:            i.system.god || "",
-      specialization: g.specs.join(", "),
-      requirement:    i.system.requirement || "",
-      aptitudes:      (i.system.aptitudes || []).map(k => APTITUDES[k] ?? k).join(", "),
-      effectSummary:  fx.join(" · "),
-      benefit:        i.system.benefit || i.system.description || "",
-      // Тип (папка корбука) ищется по имени как его записал источник: в
-      // библиотеке имя лежит целиком, вместе с «(X)».
-      typeGroup:      TALENT_TYPE.byName.get(i.name) || "Прочие",
-      toggles:        toggleRows(allItems, i),
-      // Ручной тумблер Таланта (Солипсизм): флаг manualToggle в паке включает
-      // кнопку в строке, manualOff — «Талант сейчас не действует» (effects.mjs).
-      // Предмет у игрока — снимок: флаг из пака к нему мог не доехать («Обновить мир» флаги не
-      // переносит), поэтому Солипсизм узнаётся ещё и по имени.
-      manualToggle:   !!i.flags?.["warhammer-dbc"]?.manualToggle || /solipsism|солипсизм/i.test(String(i.name ?? "")),
-      manualOff:      !!i.flags?.["warhammer-dbc"]?.manualOff,
-      manualItemId:   i.id,
-      // Включён «до конца боя или сцены» (rules/item-activation.mjs) — метка в
-      // строке, нажатие выключает раньше срока.
-      activated:      isItemActivated(i)
-    };
-  });
+  context.abilityTalents = mergeAbilityItems(allItems.filter(i => i.type === "talent" && !toggleParentId(i))).map(g => talentRowView(g, allItems));
   // Группировка талантов по типам корбука (стр. 62-105) для читаемого списка.
   {
     const gm = new Map();
@@ -1364,36 +1400,21 @@ function buildGetDataUncached(actor) {
         };
       })
       .filter(Boolean);
+    // Что система считает сама и нажимать там нечего, уходит в конец списка под
+    // одну кнопку: за столом нужны строки, где решает человек.
     context.activeCapabilities = [...capabilityRows, ...scriptRows]
-      .sort((a, b) => a.label.localeCompare(b.label, "ru"));
+      .map(c => ({ ...c, quiet: c.auto && !c.cost && !c.isScript }))
+      .sort((a, b) => (a.quiet - b.quiet) || a.label.localeCompare(b.label, "ru"));
+    context.capabilitiesQuiet    = context.activeCapabilities.filter(c => c.quiet).length;
+    context.capabilitiesAllQuiet = context.capabilitiesQuiet === context.activeCapabilities.length;
   }
 
   // Подспособности сюда тоже не идут — см. комментарий у Талантов выше.
-  context.traits = mergeAbilityItems(allItems.filter(i => i.type === "trait" && !toggleParentId(i))).map(g => {
-    const e  = mergeAbilityEffects(g.items);
-    const fx = [];
-    for (const [stat, value] of Object.entries(e.charBonus))
-      fx.push(`💪 ${value > 0 ? "+" : ""}${value} к ${(CHARACTERISTICS[stat]?.abbr ?? stat)}`);
-    if (e.armourAll)  fx.push(`🛡️ +${e.armourAll} AP`);
-    if (e.fearRating) fx.push(`😱 Страх ${e.fearRating}`);
-    if (e.sizeMod)    fx.push(`📏 Размер ${e.sizeMod > 0 ? "+" : ""}${e.sizeMod}`);
-
-    return {
-      id:            g.id,
-      // У Черты рейтинг показывает своя колонка, поэтому в подписи остаются
-      // только имя и специализации (у Черт схемы их нет, но имя бывает общим).
-      name:          g.specs.length ? `${g.baseName} (${g.specs.join(", ")})` : g.baseName,
-      ratingDisplay: g.ratingText,
-      effectSummary: fx.join(" · "),
-      benefit:       g.first.system.benefit || "",
-      toggles:       toggleRows(allItems, g.first)
-    };
-  });
+  context.traits = mergeAbilityItems(allItems.filter(i => i.type === "trait" && !toggleParentId(i))).map(g => traitRowView(g, allItems));
 
   // Мутации и Дары Богов — один тип предмета, разделяются по полю system.god
   // (стр. 440 — общая таблица; стр. 453-460 — таблицы Даров четырёх Богов).
   // Один общий пул на листе (не два раздельных подраздела) — см. mutgift-*.
-  const GOD_LABEL = { khorne: "Кхорн", slaanesh: "Слаанеш", nurgle: "Нургл", tzeentch: "Тзинч" };
   const allMut = allItems.filter(i => i.type === "mutation");
   context.mutationsAndGifts = allMut.map(i => {
     // Выпавшая субмутация (стр. 440) показывается прямо в строке: у мутации с
@@ -1504,6 +1525,7 @@ function buildGetDataUncached(actor) {
                          : `Рана в Реальности: помечена, но не действует — платного поддержания меньше 3 PR или сверх Cor.b (${woundFreeLimit(actor)}). Клик — снять пометку`)
             : (g.ok ? "Рана в Реальности: поддерживать эту силу бесплатно (до Cor.b сил, пока на платное уходит 3+ PR)" : g.reason) };
       })() : null,
+      findText:     searchKey(i.name),
       weave:        (_hasFluid && isFluidWeavePower(s))
         ? (() => { const g = fluidWeaveGate(actor, i, { inCombat: _inCombat });
             return { ok: g.ok, title: g.ok ? "Текучее Плетение: развеять и тут же наложить вновь с теми же эPR и Успехами, без психотеста — 1 очко Плетения, раз в Ход, свободное действие" : g.reason }; })()
@@ -1527,6 +1549,8 @@ function buildGetDataUncached(actor) {
       runeLearnCost:  (_sigilliteRunes && !s.runeLearned) ? runeLearnInfo(actor, i).cost : 0
     };
   });
+
+  context.psySchools = psySchools(context.psyPowers);
 
   // ── Силы навигатора (вкладка НАВ) ───────────────────────────────────────────
   context.navigatorPowers = allItems.filter(i => i.type === "navigatorPower").map(i => {
@@ -1607,6 +1631,11 @@ function buildGetDataUncached(actor) {
     natureLabel:   isEldarPsyker ? "Древнее Мастерство"
                                  : (PSY_NATURES[system.psyker?.class]?.label ?? "Связанный"),
     rating:        psyBPR,
+    ratingParts:   psyRatingParts({
+      talent: psyRatingFromTalents(actor.items), chains: brokenChainsPrBonus(actor), rating: psyBPR,
+      effects: [...(actor.appliedEffects ?? [])].filter(e => (e.changes ?? []).some(c => c.key === "system.psyker.rating")).map(e => e.name)
+    }),
+    testBonus:     5 * psyTPR,
     currentRating: psyTPR,
     sustain:       system.psyker?.sustain ?? 0,
     // Проводник Варпа: пипсы 1..бPR — заряжённые (доступны, ≤тPR) / истощённые (на поддержание).
@@ -1644,7 +1673,7 @@ function buildGetDataUncached(actor) {
         forced: granted.includes(key) && !own.includes(key)
       }))
       .sort((a, b) => a.label.localeCompare(b.label, "ru"));
-    context.psyFocus = { chips, hasAny: chips.some(c => c.active) };
+    context.psyFocus = { chips, hasAny: chips.some(c => c.active), taken: chips.filter(c => c.active).map(c => c.label).join(", ") };
   }
 
   // ── Предмет-Психофокус (Psy Focus / Психофокус, стр.243) ──────────────────

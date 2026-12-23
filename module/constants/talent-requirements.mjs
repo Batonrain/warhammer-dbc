@@ -11,6 +11,7 @@
 //    «Medicae+10»              — навык продвинут минимум на +10
 //    «Trade (Voidfarer)»       — специализация группового навыка изучена
 //    «Forbidden Lore (Warp) +20» — специализация продвинута
+//    «Trade (Cook, Chymist)»   — изучены ОБЕ специализации (запятая — «и»)
 //    «Frenzy», «Quick Draw»    — талант (или черта) уже есть
 //    «X или Y», «X / Y»        — достаточно любого из вариантов
 //    «Субраса Слаангор»        — у персонажа эта субраса (Таланты субрас Зверолюда)
@@ -121,6 +122,19 @@ function splitConjunction(token) {
   return out.map(x => x.trim()).filter(Boolean);
 }
 
+/**
+ * «Trade (Weaponsmith, Scrimshawer)» → по требованию на каждую специализацию:
+ * запятая в скобке группового Навыка у книги значит «и» (варианты она пишет
+ * словом «или»). Одной строкой список не проверить: лист хранит специализации
+ * раздельно. Не список — требование как есть.
+ */
+function splitSpecList(token) {
+  const atom = parseAtom(token);
+  if (atom.kind !== "groupSkill" || !atom.specialty.includes(",") || /\s+(?:или|\/)\s+/i.test(token)) return [token];
+  return atom.specialty.split(",").map(x => x.trim()).filter(Boolean)
+    .map(one => token.replace(/\([^)]*\)/, `(${one})`));
+}
+
 /** Разбирает один вариант требования в структуру. */
 function parseAtom(raw) {
   const text = raw.trim();
@@ -217,7 +231,7 @@ export function parseRequirement(str) {
   for (const tok of splitTopLevel(s)) {
     if (/^нет$/i.test(tok)) continue;
     // «X и Y» — два независимых требования, каждое обязательно.
-    for (const conj of splitConjunction(tok)) {
+    for (const conj of splitConjunction(tok).flatMap(splitSpecList)) {
       const alts = [];
       for (const alt of splitAlternatives(conj)) {
         const atom = parseAtom(alt);

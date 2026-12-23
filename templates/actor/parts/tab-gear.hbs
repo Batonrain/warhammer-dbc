@@ -55,8 +55,8 @@
             <tr class="item-row gear-host-row {{#if w.mods.length}}has-mods{{/if}}" data-item-id="{{w.id}}">
               <td class="gear-equip-cell"><input type="checkbox" class="weapon-equip-cb" data-item-id="{{w.id}}" {{#if w.equipped}}checked{{/if}}/></td>
               <td class="gear-stored-cell"><input type="checkbox" class="item-stored-cb" data-item-id="{{w.id}}" title="Хранится не при себе" {{#if w.stored}}checked{{/if}}/></td>
-              <td class="item-name-cell">{{w.name}}{{#if w.canReplaceBarrel}} <button type="button" class="weapon-replace-barrel" data-item-id="{{w.id}}" title="Заменить один ствол комби-подствольником, как если бы был мод Комби (core стр. 171): оружие теряет Twin-Linked и второй магазин">🔫 Заменить ствол</button>{{/if}}{{#if w.mods.length}} <button type="button" class="gear-mods-toggle" data-action="gearModsToggle" data-host-id="{{w.id}}" title="Свернуть/развернуть улучшения"><span class="gmt-chevron">▾</span>⚙{{w.mods.length}}</button>{{/if}}{{#if (eq w.weaponType "grenade")}} <button type="button" class="weapon-grenade-pin-btn" data-item-id="{{w.id}}" title="Сорвать чеку и детонировать на месте (стр. 27): Полудействие, не атака, Уклонения нет.">💣</button>{{/if}}</td>
-              <td>{{w.weaponClass}}</td><td>{{w.weaponType}}</td>
+              <td class="item-name-cell">{{biName w.name}}{{#if w.canReplaceBarrel}} <button type="button" class="weapon-replace-barrel" data-item-id="{{w.id}}" title="Заменить один ствол комби-подствольником, как если бы был мод Комби (core стр. 171): оружие теряет Twin-Linked и второй магазин">🔫 Заменить ствол</button>{{/if}}{{#if w.mods.length}} <button type="button" class="gear-mods-toggle" data-action="gearModsToggle" data-host-id="{{w.id}}" title="Свернуть/развернуть улучшения"><span class="gmt-chevron">▾</span>⚙{{w.mods.length}}</button>{{/if}}{{#if (eq w.weaponType "grenade")}} <button type="button" class="weapon-grenade-pin-btn" data-item-id="{{w.id}}" title="Сорвать чеку и детонировать на месте (стр. 27): Полудействие, не атака, Уклонения нет.">💣</button>{{/if}}</td>
+              <td>{{w.weaponClass}}</td><td>{{w.weaponTypeLabel}}</td>
               <td>{{w.damage}}</td><td>{{w.damageType}}</td>
               <td>{{#if w.magLabel}}{{w.magLabel}}{{else}}{{w.magazineCur}}/{{w.magazineMax}}{{/if}}</td><td>{{w.weight}}</td>
               <td class="gear-infoguard-cell" title="Успехи Инфограждения">
@@ -71,7 +71,7 @@
               <td class="gear-stored-cell"><input type="checkbox" class="item-stored-cb" data-item-id="{{m.id}}" title="Хранится не при себе" {{#if m.stored}}checked{{/if}}/></td>
               <td class="gear-modsub-main" colspan="6"><div class="gear-modsub-flex">
                 <button type="button" class="ability-detail-toggle gear-modsub-toggle" data-action="abilityDetail" data-item-id="{{m.id}}" title="Показать/скрыть описание">▸</button>
-                <span class="gear-modsub-name">{{m.name}}</span>
+                <span class="gear-modsub-name">{{biName m.name}}</span>
                 {{#if m.groupLabel}}<span class="gear-modsub-group">{{m.groupLabel}}</span>{{/if}}
                 {{#if m.activatable}}<button type="button" class="armormod-active-toggle gear-modsub-power {{#if m.active}}is-on{{/if}}" data-item-id="{{m.id}}" title="Подключить/отключить (Порты Авточувств: полное действие; при каждом взятии оружия в руки — заново)">{{#if m.active}}ВКЛ{{else}}выкл{{/if}}</button>{{/if}}
                 {{#if m.integrable}}{{#if m.integratedName}}<span class="gear-mod-integrated" title="Встроенное работает отдельным профилем оружия">{{m.integrateUi.what}}: {{m.integratedName}}</span> <button type="button" class="weapon-mod-integrate" data-item-id="{{m.id}}" title="Извлечь — вернётся отдельным оружием">⏏ Извлечь</button>{{else}}<button type="button" class="weapon-mod-integrate" data-item-id="{{m.id}}" title="{{m.integrateUi.title}}">{{m.integrateUi.btn}}</button>{{/if}}{{/if}}
@@ -99,7 +99,7 @@
             {{#each gearWeaponModsFree as |m|}}
             <tr class="item-row gear-free-row" data-item-id="{{m.id}}">
               <td class="ability-toggle-cell"><button type="button" class="ability-detail-toggle" data-action="abilityDetail" data-item-id="{{m.id}}" title="Показать/скрыть описание">▸</button></td>
-              <td class="item-name-cell">{{m.name}}</td>
+              <td class="item-name-cell">{{biName m.name}}</td>
               <td class="gear-free-group">{{m.groupLabel}}</td>
               <td class="gear-free-install">
                 <select class="gear-mod-install" data-item-id="{{m.id}}" title="Установить на оружие">
@@ -140,7 +140,7 @@
             <tr class="item-row gear-host-row {{#if a.equipped}}item-row-equipped{{/if}} {{#if a.mods.length}}has-mods{{/if}}" data-item-id="{{a.id}}">
               <td class="gear-equip-cell"><input type="checkbox" class="armor-equip-cb" data-item-id="{{a.id}}" {{#if a.equipped}}checked{{/if}}/></td>
               <td class="gear-stored-cell"><input type="checkbox" class="item-stored-cb" data-item-id="{{a.id}}" title="Хранится не при себе" {{#if a.stored}}checked{{/if}}/></td>
-              <td class="item-name-cell">{{a.name}}{{#if a.qualityLabel}} <span class="gear-quality-tag {{a.qualityClass}}" title="{{a.qualityHint}}">({{a.qualityLabel}})</span>{{/if}}{{#if a.canHarden}} <span class="gear-hardening-charges" title="Заряды прочности (Аблативное Укрепление): каждый гасит один эффект, снижающий AP брони">🛡 {{a.hardeningCharges}}</span> <button type="button" class="armor-hardening-btn" data-item-id="{{a.id}}" title="Час обслуживания брони: заряды прочности становятся равны I.b (Аблативное Укрепление). Час работы система не меряет.">Обслужить (1 ч)</button>{{/if}}{{#if a.mods.length}} <button type="button" class="gear-mods-toggle" data-action="gearModsToggle" data-host-id="{{a.id}}" title="Свернуть/развернуть модификации и системы"><span class="gmt-chevron">▾</span>⚙{{a.mods.length}}</button>{{/if}}</td>
+              <td class="item-name-cell">{{biName a.name}}{{#if a.qualityLabel}} <span class="gear-quality-tag {{a.qualityClass}}" title="{{a.qualityHint}}">({{a.qualityLabel}})</span>{{/if}}{{#if a.canHarden}} <span class="gear-hardening-charges" title="Заряды прочности (Аблативное Укрепление): каждый гасит один эффект, снижающий AP брони">🛡 {{a.hardeningCharges}}</span> <button type="button" class="armor-hardening-btn" data-item-id="{{a.id}}" title="Час обслуживания брони: заряды прочности становятся равны I.b (Аблативное Укрепление). Час работы система не меряет.">Обслужить (1 ч)</button>{{/if}}{{#if a.mods.length}} <button type="button" class="gear-mods-toggle" data-action="gearModsToggle" data-host-id="{{a.id}}" title="Свернуть/развернуть модификации и системы"><span class="gmt-chevron">▾</span>⚙{{a.mods.length}}</button>{{/if}}</td>
               <td class="gear-armor-type">
                 {{#if (eq a.armorType "simple")}}Простая{{/if}}
                 {{#if (eq a.armorType "flak")}}Флак{{/if}}
@@ -168,7 +168,7 @@
               <td class="gear-stored-cell"><input type="checkbox" class="item-stored-cb" data-item-id="{{m.id}}" title="Хранится не при себе" {{#if m.stored}}checked{{/if}}/></td>
               <td class="gear-modsub-main" colspan="8"><div class="gear-modsub-flex">
                 <button type="button" class="ability-detail-toggle gear-modsub-toggle" data-action="abilityDetail" data-item-id="{{m.id}}" title="Показать/скрыть описание">▸</button>
-                <span class="gear-modsub-name">{{m.name}}</span>
+                <span class="gear-modsub-name">{{biName m.name}}</span>
                 {{#if m.powerSystem}}<span class="gear-sys-badge" title="Система силовой брони">⚡</span>{{/if}}
                 {{#if m.groupLabel}}<span class="gear-modsub-group">{{m.groupLabel}}</span>{{/if}}
                 {{#if m.activatable}}
@@ -197,7 +197,7 @@
             {{#each gearArmorModsFree as |m|}}
             <tr class="item-row gear-free-row" data-item-id="{{m.id}}">
               <td class="ability-toggle-cell"><button type="button" class="ability-detail-toggle" data-action="abilityDetail" data-item-id="{{m.id}}" title="Показать/скрыть описание">▸</button></td>
-              <td class="item-name-cell">{{m.name}}{{#if m.powerSystem}} <span class="gear-sys-badge" title="Система силовой брони">⚡</span>{{/if}}</td>
+              <td class="item-name-cell">{{biName m.name}}{{#if m.powerSystem}} <span class="gear-sys-badge" title="Система силовой брони">⚡</span>{{/if}}</td>
               <td class="gear-free-group">{{m.groupLabel}}</td>
               <td class="gear-free-install">
                 {{#if m.noTargets}}
@@ -247,7 +247,7 @@
             <tr class="item-row shield-row shield-row-{{f.statusKey}}" data-item-id="{{f.id}}">
               <td class="shield-status-cell"><span class="shield-status-dot shield-dot-{{f.statusKey}}" title="{{f.statusLabel}}">{{f.statusIcon}}</span></td>
               <td class="gear-stored-cell"><input type="checkbox" class="item-stored-cb" data-item-id="{{f.id}}" title="Хранится не при себе" {{#if f.stored}}checked{{/if}}/></td>
-              <td class="item-name-cell">{{f.name}}</td>
+              <td class="item-name-cell">{{biName f.name}}</td>
               <td class="shield-nature-cell">
                 {{#if (eq f.shieldNature "technological")}}<span class="shield-nature-tech" title="Технологический"></span>{{else}}<span class="shield-nature-warp" title="Чародейский"></span>{{/if}}
               </td>
@@ -288,7 +288,7 @@
         <tbody>
           {{#if gearAmmo.length}}
             {{#each gearAmmo as |a|}}
-            <tr class="item-row" data-item-id="{{a.id}}"><td class="gear-stored-cell"><input type="checkbox" class="item-stored-cb" data-item-id="{{a.id}}" title="Хранится не при себе" {{#if a.stored}}checked{{/if}}/></td><td class="item-name-cell">{{a.name}}</td><td>{{a.weaponTypes}}</td><td>{{a.quantity}}</td><td>{{a.weight}}</td><td>{{a.totalWeight}}</td></tr>
+            <tr class="item-row" data-item-id="{{a.id}}"><td class="gear-stored-cell"><input type="checkbox" class="item-stored-cb" data-item-id="{{a.id}}" title="Хранится не при себе" {{#if a.stored}}checked{{/if}}/></td><td class="item-name-cell">{{biName a.name}}</td><td>{{a.weaponTypes}}</td><td>{{a.quantity}}</td><td>{{a.weight}}</td><td>{{a.totalWeight}}</td></tr>
             {{/each}}
           {{else}}
             <tr class="items-empty"><td colspan="6"><em>Нет боеприпасов</em></td></tr>
@@ -313,7 +313,7 @@
             {{#each gearGear as |g|}}
             {{!-- Носимое снаряжение (у предмета заполнено «Как носится») работает
                   только надетым — wdbc-9h7g. Прочему тумблер не рисуется вовсе. --}}
-            <tr class="item-row {{#if g.equipped}}item-row-equipped{{/if}}" data-item-id="{{g.id}}"><td class="gear-equip-cell">{{#if g.wearable}}<input type="checkbox" class="gear-equip-cb" data-item-id="{{g.id}}" title="Надето: {{g.worn}}" {{#if g.equipped}}checked{{/if}}/>{{else}}—{{/if}}</td><td class="gear-stored-cell"><input type="checkbox" class="item-stored-cb" data-item-id="{{g.id}}" title="Хранится не при себе" {{#if g.stored}}checked{{/if}}/></td><td class="item-name-cell">{{g.name}}{{#if g.activatable}} <button type="button" class="armormod-active-toggle gear-modsub-power {{#if g.active}}is-on{{/if}}" data-item-id="{{g.id}}" title="Включить/выключить (бонус требует активного применения, не просто владения)">{{#if g.active}}ВКЛ{{else}}выкл{{/if}}</button>{{/if}} <button type="button" class="improvised-swing-btn" data-item-id="{{g.id}}" title="Замахнуться как Дубиной — ≤¼ Веса Ношения (стр. 27). Нужна отмеченная цель.">🏏</button><button type="button" class="improvised-throw-btn" data-item-id="{{g.id}}" title="Метнуть — тир по весу, до полного Веса Ношения (стр. 28). Нужна отмеченная цель.">🎯</button></td><td></td><td>{{g.quantity}}</td><td>{{g.weight}}</td><td>{{g.totalWeight}}</td><td class="gear-infoguard-cell" title="Успехи Инфограждения">
+            <tr class="item-row {{#if g.equipped}}item-row-equipped{{/if}}" data-item-id="{{g.id}}"><td class="gear-equip-cell">{{#if g.wearable}}<input type="checkbox" class="gear-equip-cb" data-item-id="{{g.id}}" title="Надето: {{g.worn}}" {{#if g.equipped}}checked{{/if}}/>{{else}}—{{/if}}</td><td class="gear-stored-cell"><input type="checkbox" class="item-stored-cb" data-item-id="{{g.id}}" title="Хранится не при себе" {{#if g.stored}}checked{{/if}}/></td><td class="item-name-cell">{{biName g.name}}{{#if g.activatable}} <button type="button" class="armormod-active-toggle gear-modsub-power {{#if g.active}}is-on{{/if}}" data-item-id="{{g.id}}" title="Включить/выключить (бонус требует активного применения, не просто владения)">{{#if g.active}}ВКЛ{{else}}выкл{{/if}}</button>{{/if}} <button type="button" class="improvised-swing-btn" data-item-id="{{g.id}}" title="Замахнуться как Дубиной — ≤¼ Веса Ношения (стр. 27). Нужна отмеченная цель.">🏏</button><button type="button" class="improvised-throw-btn" data-item-id="{{g.id}}" title="Метнуть — тир по весу, до полного Веса Ношения (стр. 28). Нужна отмеченная цель.">🎯</button></td><td></td><td>{{g.quantity}}</td><td>{{g.weight}}</td><td>{{g.totalWeight}}</td><td class="gear-infoguard-cell" title="Успехи Инфограждения">
                 {{#if g.infoguard}}🛡 {{g.infoguard}} <button type="button" class="gear-infoguard-roll-btn" data-item-id="{{g.id}}" title="½ смены, тест Tech-Use+0. Успехи делятся пополам (окр.▲).">🎲</button><button type="button" class="gear-infoguard-delegate-btn" data-item-id="{{g.id}}" title="Попросить другого игрока наложить Инфограждение своим Tech-Use — Успехи лягут на этот предмет">📨</button>
                 {{else if (eq g.infoguard 0)}}0 <button type="button" class="gear-infoguard-roll-btn" data-item-id="{{g.id}}" title="½ смены, тест Tech-Use+0. Успехи делятся пополам (окр.▲).">🎲</button><button type="button" class="gear-infoguard-delegate-btn" data-item-id="{{g.id}}" title="Попросить другого игрока наложить Инфограждение своим Tech-Use — Успехи лягут на этот предмет">📨</button>
                 {{else}}—{{/if}}
@@ -340,7 +340,7 @@
         <tbody>
           {{#if gearDrugs.length}}
             {{#each gearDrugs as |d|}}
-            <tr class="item-row" data-item-id="{{d.id}}"><td class="gear-stored-cell"><input type="checkbox" class="item-stored-cb" data-item-id="{{d.id}}" title="Хранится не при себе" {{#if d.stored}}checked{{/if}}/></td><td class="item-name-cell">{{d.name}}</td><td></td><td>{{d.quantity}}</td><td>{{d.weight}}</td><td>{{d.totalWeight}}</td></tr>
+            <tr class="item-row" data-item-id="{{d.id}}"><td class="gear-stored-cell"><input type="checkbox" class="item-stored-cb" data-item-id="{{d.id}}" title="Хранится не при себе" {{#if d.stored}}checked{{/if}}/></td><td class="item-name-cell">{{biName d.name}}</td><td></td><td>{{d.quantity}}</td><td>{{d.weight}}</td><td>{{d.totalWeight}}</td></tr>
             {{/each}}
           {{else}}
             <tr class="items-empty"><td colspan="6"><em>Нет препаратов</em></td></tr>
@@ -363,7 +363,7 @@
         <tbody>
           {{#if gearTools.length}}
             {{#each gearTools as |t|}}
-            <tr class="item-row" data-item-id="{{t.id}}"><td class="gear-stored-cell"><input type="checkbox" class="item-stored-cb" data-item-id="{{t.id}}" title="Хранится не при себе" {{#if t.stored}}checked{{/if}}/></td><td class="item-name-cell">{{t.name}}{{#if t.activatable}} <button type="button" class="armormod-active-toggle gear-modsub-power {{#if t.active}}is-on{{/if}}" data-item-id="{{t.id}}" title="Включить/выключить (бонус требует активного применения, не просто владения)">{{#if t.active}}ВКЛ{{else}}выкл{{/if}}</button>{{/if}}{{#if t.isHololith}} <button type="button" class="hololith-briefing-btn" data-item-id="{{t.id}}" title="Час подготовки, тест Tech-Use+0 (стр. 256) — успех даёт +10 Command на следующий подходящий тест.">📽️ Брифинг</button>{{/if}}</td><td></td><td>{{t.quantity}}</td><td>{{t.weight}}</td><td class="gear-infoguard-cell" title="Успехи Инфограждения">
+            <tr class="item-row" data-item-id="{{t.id}}"><td class="gear-stored-cell"><input type="checkbox" class="item-stored-cb" data-item-id="{{t.id}}" title="Хранится не при себе" {{#if t.stored}}checked{{/if}}/></td><td class="item-name-cell">{{biName t.name}}{{#if t.activatable}} <button type="button" class="armormod-active-toggle gear-modsub-power {{#if t.active}}is-on{{/if}}" data-item-id="{{t.id}}" title="Включить/выключить (бонус требует активного применения, не просто владения)">{{#if t.active}}ВКЛ{{else}}выкл{{/if}}</button>{{/if}}{{#if t.isHololith}} <button type="button" class="hololith-briefing-btn" data-item-id="{{t.id}}" title="Час подготовки, тест Tech-Use+0 (стр. 256) — успех даёт +10 Command на следующий подходящий тест.">📽️ Брифинг</button>{{/if}}</td><td></td><td>{{t.quantity}}</td><td>{{t.weight}}</td><td class="gear-infoguard-cell" title="Успехи Инфограждения">
                 {{#if t.infoguard}}🛡 {{t.infoguard}} <button type="button" class="gear-infoguard-roll-btn" data-item-id="{{t.id}}" title="½ смены, тест Tech-Use+0. Успехи делятся пополам (окр.▲).">🎲</button><button type="button" class="gear-infoguard-delegate-btn" data-item-id="{{t.id}}" title="Попросить другого игрока наложить Инфограждение своим Tech-Use — Успехи лягут на этот предмет">📨</button>
                 {{else if (eq t.infoguard 0)}}0 <button type="button" class="gear-infoguard-roll-btn" data-item-id="{{t.id}}" title="½ смены, тест Tech-Use+0. Успехи делятся пополам (окр.▲).">🎲</button><button type="button" class="gear-infoguard-delegate-btn" data-item-id="{{t.id}}" title="Попросить другого игрока наложить Инфограждение своим Tech-Use — Успехи лягут на этот предмет">📨</button>
                 {{else}}—{{/if}}

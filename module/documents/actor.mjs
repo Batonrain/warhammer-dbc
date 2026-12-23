@@ -8,6 +8,7 @@ import { prepareHordeDerived } from "../rules/horde.mjs";
 import { prepareFormationDerived } from "../rules/formation.mjs";
 import { prepareSquadDerived } from "../rules/squad.mjs";
 import { prepareCharacterDerived } from "../rules/character.mjs";
+import { layTalentPsyRating } from "../rules/character/final-pools.mjs";
 import { withRulesCache } from "../rules/collect.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { DARK_SOUL_FEAR_KEY, fearWithBonus, itemsCarryCapability } from "../rules/fear-bonus.mjs";
@@ -45,6 +46,8 @@ export class WarhammerActor extends Actor {
   prepareBaseData() {
     super.prepareBaseData();
     if (this.prototypeToken?.ring) this.prototypeToken.ring.enabled = true;
+    // бPR от Таланта — до эффектов: иначе «+1 к Пси-Рейтингу» от Мастера затёрся бы суммой Таланта.
+    layTalentPsyRating(this);
   }
 
   /**

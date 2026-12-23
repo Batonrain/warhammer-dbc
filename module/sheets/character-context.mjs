@@ -17,6 +17,7 @@ import { CHAR_IMP_STEPS }                        from "./tabs/advance.mjs";
 import { equippedMeleeWeapon } from "../combat/equipped-melee.mjs";
 import { attackedThisTurn } from "../rules/turn-flags.mjs";
 import { meleeStanceAllowed } from "../rules/melee-stance-gate.mjs";
+import { stanceSummary } from "../rules/stance-summary.mjs";
 import { charAptitudeSet, CHAR_APTITUDES } from "../constants/advancement.mjs";
 import { aptBindingContext }                    from "../rules/aptitude-binding.mjs";
 import { charAdvanceCat, advanceCatSource }     from "../rules/advance-category.mjs";
@@ -177,7 +178,9 @@ export function characterContext(actor) {
   // оружие) — иначе игрок не увидит и не сможет вернуть Стандартную сам.
   context.combatStanceOptions = Object.entries(MELEE_STANCES)
     .filter(([key]) => key === meleeStanceKey || meleeStanceAllowed(actor, key))
-    .map(([key, s]) => ({ key, label: s.label, desc: s.shortDesc, active: key === meleeStanceKey }));
+    .map(([key, s]) => ({ key, label: s.label, desc: s.shortDesc, active: key === meleeStanceKey, ...stanceSummary(s) }));
+  // Условие текущей Стойки, которое в ячейку не помещается («если терять нечего…»).
+  context.stanceRule = context.combatStanceOptions.find(s => s.active)?.rule ?? "";
   // Тот же экипированный рукопашный/метательный предмет, что берёт клик по
   // кнопке Состязания (module/sheets/tabs/combat.mjs) — его категория решает,
   // какие кнопки показывать (Повалить книгой ограничен Оружием и Базой, стр.

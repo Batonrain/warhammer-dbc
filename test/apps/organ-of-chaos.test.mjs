@@ -4,7 +4,8 @@
 // (характеристику и малую способность решает ГМ на месте выдачи) — кнопка
 // на КОНКРЕТНОМ экземпляре предмета пишет выбор записью kind:"characteristic"
 // (Unnatural X +1, тот же приём, что apps/hand-of-khorne.mjs::setApEntry) +
-// свободный текст малой способности в system.notes.
+// свободный текст малой способности флагом organAbility: system.notes — журнал
+// проекта, игрок его не видит.
 
 import "../support/foundry-stub.mjs";
 import { captured, resetCaptured } from "../support/foundry-stub.mjs";
@@ -45,10 +46,12 @@ const mechEntries = item => (item.getFlag("warhammer-dbc", "mechanics") || []).f
 beforeEach(resetCaptured);
 
 describe("useOrganOfChaos", () => {
-  it("пишет Unnatural X (+1) записью kind:\"characteristic\" (field:bonus) + малую способность в notes", async () => {
+  it("пишет Unnatural X (+1) записью kind:\"characteristic\" (field:bonus) + малую способность флагом, журнал не трогает", async () => {
     const item = fakeItem();
+    item.system.notes = "Реализовано: apps/organ-of-chaos.mjs";
     const actor = { name: "Носитель" };
     const promise = useOrganOfChaos(actor, item);
+    expect(captured.dialog.content).not.toContain("Реализовано");
     await captured.press("ok", {
       querySelector: sel => {
         if (sel === "#ooc-char") return { value: "s" };
@@ -60,7 +63,8 @@ describe("useOrganOfChaos", () => {
 
     const entry = mechEntries(item).find(e => e.id === "organ-of-chaos-unnatural");
     expect(entry).toMatchObject({ kind: "characteristic", charKey: "s", field: "bonus", op: "add", value: 1 });
-    expect(item.system.notes).toBe("Рога — +1d5 урона рогами при Натиске");
+    expect(item.system.notes).toBe("Реализовано: apps/organ-of-chaos.mjs");
+    expect(organOfChaosButtonHtml(item, {})).toContain("Рога — +1d5 урона рогами при Натиске");
     expect(captured.chat.at(-1).content).toContain("Unnatural S");
   });
 

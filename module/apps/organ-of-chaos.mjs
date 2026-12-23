@@ -20,8 +20,10 @@
 //  Малая способность («поцелуй считается попаданием со свойством
 //  Hallucinogenic(0)» и т.п.) — свободный текст, не механизирована: она
 //  меняется от органа к органу настолько, что общего вида записи под неё
-//  нет и не должно быть — записывается в system.notes самого предмета,
-//  видна на листе как обычное текстовое поле Мутации.
+//  нет и не должно быть — записывается флагом organAbility самого предмета и
+//  показывается на его листе рядом с кнопкой. Не в system.notes: там рабочий
+//  журнал проекта — он попадал в диалог готовым «текстом способности», а
+//  игроку «Заметки» не видны.
 // ════════════════════════════════════════════════════════════════════════
 
 import { itemIs } from "../rules/item-marker.mjs";
@@ -75,8 +77,11 @@ async function setUnnaturalEntry(item, charKey) {
   await syncMechanicsEffects(item);
 }
 
+/** Текст малой способности, вписанный ГМом ("" — ещё не вписан). */
+const abilityText = item => String(item.getFlag?.("warhammer-dbc", "organAbility") ?? "");
+
 /** Диалог: какая Характеристика получает Unnatural (+1) + текст малой способности. */
-async function promptOrgan(current, currentNotes) {
+async function promptOrgan(current, currentAbility) {
   const opts = Object.entries(CHARACTERISTICS)
     .map(([key, def]) => `<option value="${key}" ${key === current ? "selected" : ""}>${esc(def.label)} (${def.abbr})</option>`)
     .join("");
@@ -84,7 +89,7 @@ async function promptOrgan(current, currentNotes) {
     <div class="atk-dlg-row"><label>Unnatural Characteristic (+1):</label>
       <select id="ooc-char" class="pm-input">${opts}</select></div>
     <div class="atk-dlg-row" style="align-items:flex-start;"><label>Малая способность (текст):</label>
-      <textarea id="ooc-ability" class="pm-input" rows="3" placeholder="напр. поцелуй считается попаданием со свойством Hallucinogenic (0)">${esc(currentNotes || "")}</textarea></div>
+      <textarea id="ooc-ability" class="pm-input" rows="3" placeholder="напр. поцелуй считается попаданием со свойством Hallucinogenic (0)">${esc(currentAbility || "")}</textarea></div>
     <div class="sq-hint">Книга не даёт формулы — ГМ выбирает орган/демона и решает оба поля на месте выдачи (стр. 440-452).</div>
   </form>`;
   return foundry.applications.api.DialogV2.wait({
@@ -108,11 +113,11 @@ async function promptOrgan(current, currentNotes) {
 /** Нажатие кнопки на листе Мутации. */
 export async function useOrganOfChaos(actor, item) {
   if (!isOrganOfChaosItem(item)) return;
-  const picked = await promptOrgan(chosenCharKey(item), item.system?.notes);
+  const picked = await promptOrgan(chosenCharKey(item), abilityText(item));
   if (!picked || !picked.charKey) return;
 
   await setUnnaturalEntry(item, picked.charKey);
-  await item.update({ "system.notes": picked.ability });
+  await item.setFlag("warhammer-dbc", "organAbility", picked.ability);
 
   const abbr = CHARACTERISTICS[picked.charKey]?.abbr || picked.charKey;
   await ChatMessage.create(ChatMessage.applyRollMode({
@@ -129,8 +134,9 @@ export async function useOrganOfChaos(actor, item) {
 export function organOfChaosButtonHtml(item, actor) {
   if (!isOrganOfChaosItem(item)) return "";
   const charKey = chosenCharKey(item);
+  const ability = abilityText(item);
   const status = charKey
-    ? `${rollIcon("bolt", "#8fd0ff")}Unnatural <b>${esc(CHARACTERISTICS[charKey]?.abbr || charKey)}</b> (+1)`
+    ? `${rollIcon("bolt", "#8fd0ff")}Unnatural <b>${esc(CHARACTERISTICS[charKey]?.abbr || charKey)}</b> (+1)${ability ? `<br>Малая способность: ${esc(ability)}` : ""}`
     : "Орган ещё не настроен ГМом.";
   return `<div class="hand-of-death-panel">
     <div class="hand-of-death-status">${status}</div>

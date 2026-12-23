@@ -15,32 +15,8 @@
       <option value="stationary" {{#if (eq system.weaponClass "stationary")}}selected{{/if}}>Стационарное</option>
     </select>
     <select name="system.weaponType" class="wr-select">
-      <option value="laser"    {{#if (eq system.weaponType "laser")}}selected{{/if}}>Лазерное</option>
-      <option value="solid"    {{#if (eq system.weaponType "solid")}}selected{{/if}}>Твердотельное</option>
-      <option value="bolt"     {{#if (eq system.weaponType "bolt")}}selected{{/if}}>Болтерное</option>
-      <option value="melta"    {{#if (eq system.weaponType "melta")}}selected{{/if}}>Мельта</option>
-      <option value="plasma"   {{#if (eq system.weaponType "plasma")}}selected{{/if}}>Плазма</option>
-      <option value="flame"    {{#if (eq system.weaponType "flame")}}selected{{/if}}>Зажигательное</option>
-      <option value="lowtech"  {{#if (eq system.weaponType "lowtech")}}selected{{/if}}>Низкотехнологичное</option>
-      <option value="launcher" {{#if (eq system.weaponType "launcher")}}selected{{/if}}>Пусковое</option>
-      <option value="explosive"{{#if (eq system.weaponType "explosive")}}selected{{/if}}>Взрывчатка</option>
-      <option value="exotic"   {{#if (eq system.weaponType "exotic")}}selected{{/if}}>Экзотическое</option>
-      <option value="chain"    {{#if (eq system.weaponType "chain")}}selected{{/if}}>Цепное</option>
-      <option value="power"    {{#if (eq system.weaponType "power")}}selected{{/if}}>Силовое</option>
-      <option value="shock"    {{#if (eq system.weaponType "shock")}}selected{{/if}}>Шоковое</option>
-      <option value="psychic"  {{#if (eq system.weaponType "psychic")}}selected{{/if}}>Психосиловое</option>
-      <option value="splinter"   {{#if (eq system.weaponType "splinter")}}selected{{/if}}>Осколочное</option>
-      <option value="darklight"  {{#if (eq system.weaponType "darklight")}}selected{{/if}}>Тёмносветовое</option>
-      <option value="shuriken"   {{#if (eq system.weaponType "shuriken")}}selected{{/if}}>Сюрикеновое</option>
-      <option value="wraithbone" {{#if (eq system.weaponType "wraithbone")}}selected{{/if}}>Психокостяное</option>
-      <option value="fusion"      {{#if (eq system.weaponType "fusion")}}selected{{/if}}>Фузионное</option>
-      <option value="prisma"      {{#if (eq system.weaponType "prisma")}}selected{{/if}}>Призменное</option>
-      <option value="rocket"      {{#if (eq system.weaponType "rocket")}}selected{{/if}}>Ракетное</option>
-      <option value="grenade"     {{#if (eq system.weaponType "grenade")}}selected{{/if}}>Гранатное</option>
-      <option value="primitive"   {{#if (eq system.weaponType "primitive")}}selected{{/if}}>Примитивное</option>
-      <option value="acid"        {{#if (eq system.weaponType "acid")}}selected{{/if}}>Кислотное</option>
-      <option value="monofilament"{{#if (eq system.weaponType "monofilament")}}selected{{/if}}>Мономолекулярное</option>
-      <option value="needler"     {{#if (eq system.weaponType "needler")}}selected{{/if}}>Игольное</option>
+      {{#each weaponTypeOptions as |label key|}}<option value="{{key}}" {{#if (eq key @root.system.weaponType)}}selected{{/if}}>{{label}}</option>
+      {{/each}}
     </select>
     <label class="wr-label">Прзр</label>
     <input type="text" name="system.reload" value="{{system.reload}}" class="wr-input-xs"/>

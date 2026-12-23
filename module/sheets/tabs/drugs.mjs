@@ -16,7 +16,7 @@ import { isTimedUnit, drugExpiryAt, roundsCounterFor, charDamageStats, drugDurat
 import { applyCharDamage } from "../../combat/char-damage.mjs";
 import { computeWoundHealing } from "./wounds.mjs";
 import { woundLossUpdates } from "../../rules/wounds.mjs";
-import { conditionLevelField, CONDITIONS } from "../../constants/conditions.mjs";
+import { conditionLevelField, conditionLabel, CONDITIONS } from "../../constants/conditions.mjs";
 import { maybeGrantEnjoymentPain } from "../../combat/enjoyment.mjs";
 import { isAlcoholItem, applyAlcoholDrink } from "../../combat/alcohol.mjs";
 import { noteWoundsRestored, woundsRestored } from "../../combat/heal-target.mjs";
@@ -542,13 +542,13 @@ export async function applyDrug(owner, item, recipient = null) {
     chatContent += `<div class="roll-threshold">${line}</div>`;
   if (fx.removesCondition) {
     const lvl = fx.removesConditionLevel || 0;
-    chatContent += `<div class="roll-threshold">Снято${lvl > 0 ? ` ${lvl} ур.` : ""}: <b>${fx.removesCondition}</b></div>`;
+    chatContent += `<div class="roll-threshold">Снято${lvl > 0 ? ` ${lvl} ур.` : ""}: <b>${conditionLabel(fx.removesCondition)}</b></div>`;
   }
   if (fx.removesRadiation)
     chatContent += `<div class="roll-threshold">${rollIcon("warn","#ffb84d")}Радиация снята</div>`;
   if (fx.grantsCondition) {
     const lvl = fx.grantsConditionLevel ?? 1;
-    chatContent += `<div class="roll-threshold">${rollIcon("warn","#ff6b6b")}Наложено${lvl > 1 ? ` ${lvl} ур.` : ""}: <b>${fx.grantsCondition}</b></div>`;
+    chatContent += `<div class="roll-threshold">${rollIcon("warn","#ff6b6b")}Наложено${lvl > 1 ? ` ${lvl} ур.` : ""}: <b>${conditionLabel(fx.grantsCondition)}</b></div>`;
   }
   if (fx.counteractsDrugs)
     chatContent += `<div class="roll-threshold">${rollIcon("spark","#6fe6ff")}Нейтрализует все активные препараты</div>`;
@@ -873,8 +873,8 @@ export async function triggerAfterEffect(actor, item) {
       if (fx.grantsCondition) {
         const lvl = fx.grantsConditionLevel ?? 1;
         chatContent += afterRoll
-          ? `<div class="roll-threshold">${rollIcon("warn","#ff6b6b")}Наложено на <b>${afterTotal}</b> Раунд.: <b>${fx.grantsCondition}</b></div>`
-          : `<div class="roll-threshold">${rollIcon("warn","#ff6b6b")}Наложено${lvl > 1 ? ` ${lvl} ур.` : ""}: <b>${fx.grantsCondition}</b></div>`;
+          ? `<div class="roll-threshold">${rollIcon("warn","#ff6b6b")}Наложено на <b>${afterTotal}</b> Раунд.: <b>${conditionLabel(fx.grantsCondition)}</b></div>`
+          : `<div class="roll-threshold">${rollIcon("warn","#ff6b6b")}Наложено${lvl > 1 ? ` ${lvl} ур.` : ""}: <b>${conditionLabel(fx.grantsCondition)}</b></div>`;
       }
       if (fx.customEffect)
         chatContent += `<div class="roll-threshold">${rollIcon("target","#8fd0ff")}${fx.customEffect}</div>`;

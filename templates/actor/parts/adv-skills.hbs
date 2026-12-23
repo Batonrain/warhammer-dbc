@@ -1,0 +1,12 @@
+{{!-- Навыки в режиме развития: основные колонками, групповые плитками, ниже — группы,
+      где специализаций ещё нет. --}}
+<div class="dev-skills">{{#each devSkills as |s|}}{{> "systems/warhammer-dbc/templates/actor/parts/adv-skill-row.hbs" s}}{{/each}}</div>
+<div class="dev-groups">
+  {{#each devGroups as |g|}}
+  <div class="adv-group">
+    <div class="adv-group-head"><span>{{g.label}} <em>{{g.count}}</em></span><button type="button" class="adv-catmark cat-{{g.cat}}{{#if g.aptOverridden}} own{{/if}}" data-apt-scope="skill" data-apt-key="{{g.groupKey}}" title="Склонности всей Группы: {{g.aptBoundLabel}}. Поменять привязку">{{g.letter}}</button><button type="button" class="sec-add add-group-skill" data-group="{{g.groupKey}}" title="Добавить специализацию"><i class="fas fa-plus"></i></button></div>
+    {{#each g.rows as |r|}}{{> "systems/warhammer-dbc/templates/actor/parts/adv-skill-row.hbs" r}}{{/each}}
+  </div>
+  {{/each}}
+</div>
+{{#if devEmptyGroups.length}}<p class="adv-more">Ещё группы: {{#each devEmptyGroups as |g|}}<button type="button" class="adv-bind add-group-skill" data-group="{{g.groupKey}}"><i class="fas fa-plus"></i>{{g.label}}</button>{{/each}}</p>{{/if}}

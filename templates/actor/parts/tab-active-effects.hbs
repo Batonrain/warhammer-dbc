@@ -25,7 +25,7 @@
     <table class="items-table fx-table"><tbody>
       {{#each activeEffectsGroups.buff.characteristic as |r|}}
       <tr class="item-row fx-row-buff">
-        <td class="item-name-cell" data-uuid="{{r.sourceUuid}}" title="{{r.effectName}}"><img class="fx-src-img" src="{{r.sourceImg}}" alt=""/>{{r.sourceName}}</td>
+        <td class="item-name-cell" data-uuid="{{r.sourceUuid}}" title="{{r.effectName}}"><img class="fx-src-img" src="{{r.sourceImg}}" alt=""/>{{biName r.sourceName}}</td>
         <td class="fx-target">{{r.targetLabel}}</td>
         <td class="fx-value fx-value-buff">{{r.valueLabel}}</td>
         <td class="fx-term">{{r.termLabel}}{{#if r.temp}} <button type="button" class="fx-temp-remove-btn" data-effect-id="{{r.effectId}}" title="Снять временный модификатор">✕</button>{{/if}}</td>
@@ -38,7 +38,7 @@
     <table class="items-table fx-table"><tbody>
       {{#each activeEffectsGroups.buff.other as |r|}}
       <tr class="item-row fx-row-buff">
-        <td class="item-name-cell" data-uuid="{{r.sourceUuid}}" title="{{r.effectName}}"><img class="fx-src-img" src="{{r.sourceImg}}" alt=""/>{{r.sourceName}}</td>
+        <td class="item-name-cell" data-uuid="{{r.sourceUuid}}" title="{{r.effectName}}"><img class="fx-src-img" src="{{r.sourceImg}}" alt=""/>{{biName r.sourceName}}</td>
         <td class="fx-target">{{r.targetLabel}}</td>
         <td class="fx-value fx-value-buff">{{r.valueLabel}}</td>
         <td class="fx-term">{{r.termLabel}}{{#if r.temp}} <button type="button" class="fx-temp-remove-btn" data-effect-id="{{r.effectId}}" title="Снять временный модификатор">✕</button>{{/if}}</td>
@@ -57,7 +57,7 @@
     <table class="items-table fx-table"><tbody>
       {{#each activeEffectsGroups.debuff.characteristic as |r|}}
       <tr class="item-row fx-row-debuff">
-        <td class="item-name-cell" data-uuid="{{r.sourceUuid}}" title="{{r.effectName}}"><img class="fx-src-img" src="{{r.sourceImg}}" alt=""/>{{r.sourceName}}</td>
+        <td class="item-name-cell" data-uuid="{{r.sourceUuid}}" title="{{r.effectName}}"><img class="fx-src-img" src="{{r.sourceImg}}" alt=""/>{{biName r.sourceName}}</td>
         <td class="fx-target">{{r.targetLabel}}</td>
         <td class="fx-value fx-value-debuff">{{r.valueLabel}}</td>
         <td class="fx-term">{{r.termLabel}}{{#if r.temp}} <button type="button" class="fx-temp-remove-btn" data-effect-id="{{r.effectId}}" title="Снять временный модификатор">✕</button>{{/if}}</td>
@@ -70,7 +70,7 @@
     <table class="items-table fx-table"><tbody>
       {{#each activeEffectsGroups.debuff.other as |r|}}
       <tr class="item-row fx-row-debuff">
-        <td class="item-name-cell" data-uuid="{{r.sourceUuid}}" title="{{r.effectName}}"><img class="fx-src-img" src="{{r.sourceImg}}" alt=""/>{{r.sourceName}}</td>
+        <td class="item-name-cell" data-uuid="{{r.sourceUuid}}" title="{{r.effectName}}"><img class="fx-src-img" src="{{r.sourceImg}}" alt=""/>{{biName r.sourceName}}</td>
         <td class="fx-target">{{r.targetLabel}}</td>
         <td class="fx-value fx-value-debuff">{{r.valueLabel}}</td>
         <td class="fx-term">{{r.termLabel}}{{#if r.temp}} <button type="button" class="fx-temp-remove-btn" data-effect-id="{{r.effectId}}" title="Снять временный модификатор">✕</button>{{/if}}</td>
@@ -88,7 +88,7 @@
     <table class="items-table fx-table"><tbody>
       {{#each activeEffectsGroups.neutral.characteristic as |r|}}
       <tr class="item-row">
-        <td class="item-name-cell" data-uuid="{{r.sourceUuid}}" title="{{r.effectName}}"><img class="fx-src-img" src="{{r.sourceImg}}" alt=""/>{{r.sourceName}}</td>
+        <td class="item-name-cell" data-uuid="{{r.sourceUuid}}" title="{{r.effectName}}"><img class="fx-src-img" src="{{r.sourceImg}}" alt=""/>{{biName r.sourceName}}</td>
         <td class="fx-target">{{r.targetLabel}}</td>
         <td class="fx-value">{{r.valueLabel}}</td>
         <td class="fx-term">{{r.termLabel}}{{#if r.temp}} <button type="button" class="fx-temp-remove-btn" data-effect-id="{{r.effectId}}" title="Снять временный модификатор">✕</button>{{/if}}</td>
@@ -96,7 +96,7 @@
       {{/each}}
       {{#each activeEffectsGroups.neutral.other as |r|}}
       <tr class="item-row">
-        <td class="item-name-cell" data-uuid="{{r.sourceUuid}}" title="{{r.effectName}}"><img class="fx-src-img" src="{{r.sourceImg}}" alt=""/>{{r.sourceName}}</td>
+        <td class="item-name-cell" data-uuid="{{r.sourceUuid}}" title="{{r.effectName}}"><img class="fx-src-img" src="{{r.sourceImg}}" alt=""/>{{biName r.sourceName}}</td>
         <td class="fx-target">{{r.targetLabel}}</td>
         <td class="fx-value">{{r.valueLabel}}</td>
         <td class="fx-term">{{r.termLabel}}{{#if r.temp}} <button type="button" class="fx-temp-remove-btn" data-effect-id="{{r.effectId}}" title="Снять временный модификатор">✕</button>{{/if}}</td>

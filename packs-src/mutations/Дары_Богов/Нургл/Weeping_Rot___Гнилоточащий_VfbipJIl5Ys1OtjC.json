@@ -205,7 +205,7 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "Иммунитет к свойству оружия Flame (wdbc-plsf)",
+              "label": "Иммунитет к свойству оружия Flame",
               "code": "",
               "when": {
                 "negate": false,
@@ -292,7 +292,7 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "Иммунитет к свойству оружия Crippling (wdbc-plsf)",
+              "label": "Иммунитет к свойству оружия Crippling",
               "code": "",
               "when": {
                 "negate": false,
@@ -379,7 +379,7 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "Иммунитет к свойству оружия Corrosive — только персонажу, снаряжение всё ещё разъедается (wdbc-plsf, нюанс не автоматизирован)",
+              "label": "Иммунитет к свойству оружия Corrosive — только персонажу, снаряжение всё ещё разъедается",
               "code": "",
               "when": {
                 "negate": false,
@@ -466,7 +466,7 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "Иммунитет к свойству оружия Toxic (wdbc-1rno, «яды, что попадают в него через раны»)",
+              "label": "Иммунитет к свойству оружия Toxic («яды, что попадают в него через раны»)",
               "code": "",
               "when": {
                 "negate": false,

@@ -25,6 +25,7 @@ import { matchesFilters, normalizePick, indexAvailability } from "./compendium-f
 import { budgetLabel, budgetReady, budgetFits, budgetState, BUDGET_XP, BUDGET_AVAILABILITY } from "../rules/pick-budget.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { disciplineDescByFolderName } from "../constants/disciplines.mjs";
+import { centerPicker } from "../sheets/picker-ui.mjs";
 
 const TAB_DEFS = [
   { key: "all",       label: "Все" },
@@ -732,6 +733,7 @@ export function openCompendiumBrowser(force = false, pickMode = null) {
         });
 
         applyVisibility();
+        centerPicker(html);
       }
     }, { classes: ["dialog", "warhammer-dbc", "wh-holo", "wh-item-picker-dialog", "cbrowse-dialog"],
          width: 640, height: 740, resizable: true });

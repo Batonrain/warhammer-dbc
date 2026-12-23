@@ -43,7 +43,7 @@ async function confirmXpSpendTrained(actor, targetKey, rawCost, priorCost, label
 // CHAR_IMP_STEPS экспортирован — им же на вкладке ПОКАЗАТЕЛИ считается ряд из
 // 5 меток «сколько раз куплено» под ячейкой Характеристики (character-context.mjs).
 export const CHAR_IMP_STEPS = { none: 0, simple: 1, average: 2, trained: 3, significant: 4, expert: 5 };
-const SKILL_RANK_STEPS = { untrained: 0, knows: 1, trained: 2, veteran: 3, expert: 4 };
+export const SKILL_RANK_STEPS = { untrained: 0, knows: 1, trained: 2, veteran: 3, expert: 4 };
 
 /**
  * Цена уровня улучшения характеристики (стр. 23-24): сумма шагов +5..+25 до
@@ -86,6 +86,46 @@ export function skillCumCost(actor, def, rank, entryChar, grantedRank, group, sp
   const opts = { actor, skillKey: group || skillKey, specialty, entryApts };
   for (let i = Math.max(floor, 0); i < steps; i++) sum += skillCostXP(i, itemApts, apts, cat, opts);
   return sum;
+}
+
+/**
+ * Поставить Характеристике уровень улучшения и его авто-цену (её можно потом
+ * поправить руками). Один вход для выпадающего списка и для кнопок шага на
+ * листе. false — опыта не хватило, и игрок отказался (стр. 23).
+ */
+export async function setCharImprovement(actor, charKey, improvement) {
+  const cur = actor.system.characteristics?.[charKey] || {};
+  // Нехватка опыта — вопрос, а не запрет (стр. 23, rules/xp-shortfall.mjs).
+  // Спрашиваем про ПРИРОСТ цены: на листе лежит накопленная сумма уровней.
+  const finalCost = await confirmXpSpendTrained(actor, trainingTargetKey({ kind: "char", key: charKey }),
+    charImpCost(actor, charKey, improvement), Number(cur.cost) || 0, CHARACTERISTICS[charKey]?.label || charKey);
+  if (finalCost === null) return false;
+  await actor.update({
+    [`system.characteristics.${charKey}.improvement`]: improvement,
+    [`system.characteristics.${charKey}.cost`]: finalCost,
+    // Цену ставит сама эта ветка — оставить пометку «вписано руками» значило
+    // бы навсегда исключить строку из пересчёта с чужим числом (wdbc-rcr9).
+    [`system.characteristics.${charKey}.costManual`]: false
+  });
+  return true;
+}
+
+/** То же для обычного Навыка. false — отказ: нет опыта или Навык только для псайкера. */
+export async function setSkillRank(actor, key, rank) {
+  const cur = actor.system.skills?.[key] || {};
+  // Психочутьё — только псайкеру (core-12-m п.4).
+  const psy = psykerOnlyBlock(actor, { skill: key, rank });
+  if (psy) { ui.notifications.warn(psy); return false; }
+  const newCost = skillCumCost(actor, SKILLS_DEF[key], rank, null, cur.grantedRank || "untrained", null, "", key);
+  const finalCost = await confirmXpSpendTrained(actor, trainingTargetKey({ kind: "skill", key }),
+    newCost, Number(cur.cost) || 0, SKILLS_DEF[key]?.label || key);
+  if (finalCost === null) return false;
+  await actor.update({
+    [`system.skills.${key}.rank`]: rank,
+    [`system.skills.${key}.cost`]: finalCost,
+    [`system.skills.${key}.costManual`]: false
+  });
+  return true;
 }
 
 // ── Склонности персонажа ────────────────────────────────────────────────────
@@ -362,25 +402,8 @@ export function activateAdvanceListeners(html, actor, { addGroupSkill, pickTalen
   html.find(".char-improvement-select").change(async ev => {
     const el = ev.currentTarget;
     const charKey = el.dataset.char;
-    const cur = actor.system.characteristics?.[charKey] || {};
-    const newCost = charImpCost(actor, charKey, el.value);
-    // Нехватка опыта — вопрос, а не запрет (стр. 23, rules/xp-shortfall.mjs).
-    // Спрашиваем про ПРИРОСТ цены: на листе лежит накопленная сумма уровней.
-    const targetKey = trainingTargetKey({ kind: "char", key: charKey });
-    const finalCost = await confirmXpSpendTrained(actor, targetKey, newCost, Number(cur.cost) || 0,
-      CHARACTERISTICS[charKey]?.label || charKey);
-    if (finalCost === null) {
-      el.value = cur.improvement || "none";
-      return;
-    }
-    // Ставим уровень И авто-цену (можно затем поправить вручную в поле «Цена»).
-    actor.update({
-      [`system.characteristics.${charKey}.improvement`]: el.value,
-      [`system.characteristics.${charKey}.cost`]: finalCost,
-      // Цену ставит сама эта ветка — оставить пометку «вписано руками» значило
-      // бы навсегда исключить строку из пересчёта с чужим числом (wdbc-rcr9).
-      [`system.characteristics.${charKey}.costManual`]: false
-    });
+    if (!(await setCharImprovement(actor, charKey, el.value)))
+      el.value = actor.system.characteristics?.[charKey]?.improvement || "none";
   });
   html.find(".char-cost-input").change(ev => {
     const el = ev.currentTarget;
@@ -424,23 +447,8 @@ export function activateAdvanceListeners(html, actor, { addGroupSkill, pickTalen
   html.find(".skill-rank-select").change(async ev => {
     const el = ev.currentTarget;
     const key = el.dataset.skill;
-    const cur = actor.system.skills?.[key] || {};
-    // Психочутьё — только псайкеру (core-12-m п.4).
-    const psy = psykerOnlyBlock(actor, { skill: key, rank: el.value });
-    if (psy) { ui.notifications.warn(psy); el.value = cur.rank || "untrained"; return; }
-    const granted = cur.grantedRank || "untrained";
-    const newCost = skillCumCost(actor, SKILLS_DEF[key], el.value, null, granted, null, "", key);
-    const finalCost = await confirmXpSpendTrained(actor, trainingTargetKey({ kind: "skill", key }),
-      newCost, Number(cur.cost) || 0, SKILLS_DEF[key]?.label || key);
-    if (finalCost === null) {
-      el.value = cur.rank || "untrained";
-      return;
-    }
-    actor.update({
-      [`system.skills.${key}.rank`]: el.value,
-      [`system.skills.${key}.cost`]: finalCost,
-      [`system.skills.${key}.costManual`]: false
-    });
+    if (!(await setSkillRank(actor, key, el.value)))
+      el.value = actor.system.skills?.[key]?.rank || "untrained";
   });
   html.find(".skill-cost-input").change(ev => {
     const el = ev.currentTarget;

@@ -119,7 +119,7 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "Иммунитет к свойству оружия Flame (wdbc-plsf)",
+              "label": "Иммунитет к свойству оружия Flame",
               "code": "",
               "when": {
                 "negate": false,
@@ -206,7 +206,7 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "Иммунитет к свойству оружия Corrosive (wdbc-plsf)",
+              "label": "Иммунитет к свойству оружия Corrosive",
               "code": "",
               "when": {
                 "negate": false,

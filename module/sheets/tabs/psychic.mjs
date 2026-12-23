@@ -62,7 +62,7 @@ import { autoModsTotal, autoTestMods } from "../../rules/roll-mods.mjs";
 import { nailsForcePeril } from "../../rules/khorne-berserker.mjs";
 import { resolveTest } from "../../rules/resolve-test.mjs";
 import { getPsychicVessel, familiarPathBlock } from "../../rules/psychic-vessel.mjs";
-import { manifestEprFlags, safeModeEpr, CHILD_OF_THE_WARP_PUSH_BONUS, disciplineEprBonus, psyDamagePR } from "../../rules/psyker.mjs";
+import { manifestEprFlags, safeModeEpr, CHILD_OF_THE_WARP_PUSH_BONUS, disciplineEprBonus, psiAmplifier, psyDamagePR } from "../../rules/psyker.mjs";
 import { techniqueFocusFor, TECHNIQUE_FOCUS_TEST_BONUS, TECHNIQUE_FOCUS_PHEN_MOD,
          psychicSpiteApplies, hasPsychicSpite, normalizeSpiteChoice, PSYCHIC_SPITE_BONUS,
          manifestPrCeiling, RESURGENCE_FLAG,
@@ -84,6 +84,7 @@ import { hasRuneMagic, runeMax, runeValue, runeCostForPower, runeCostTotal,
          runeLearnInfo, improvisedRuneCostUpdates,
          preparedRuneDiscount, markPreparedRuneUsed } from "../../rules/sigillite-runes.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../../helpers/test-card.mjs";
+import { stripEffectOverrides } from "../../helpers/effect-overrides-submit.mjs";
 import { bluntedCasterTest } from "../../rules/blunted.mjs";
 import { applyMentalRage } from "../../combat/mental-rage.mjs";
 import { arcExtraAttrs } from "../../rules/arc-extra.mjs";
@@ -486,12 +487,15 @@ export function showManifestDialog(actor, item, extraOpts = {}) {
     if (plan.kind === "reaction") return { text: `Действие силы — Реакция: в бою стоит 1 Реакцию (есть ${Number(actor.system.reactions?.value) || 0}).`, cover };
     return { text: `Действие силы (${PSY_ACTIONS[plan.action] ?? PSY_ACTIONS.half}) в бою стоит ${plan.cost} ОД (есть ${Number(actor.system.actionPoints?.value) || 0}).`, cover };
   };
+  const amp = psiAmplifier(actor);
   const psyMeta = { charVal, charAbbr, powerMod, natData, pathData, dynBonus, variantMods, isEldar, fatigue,
                     runeBase, techFocus, owlMod, apPreview, ...eprTalents,
                     // Паразитический Проводник и подобные: +эPR силам своей дисциплины.
-                    discEpr: disciplineEprBonus(actor, item).bonus };
+                    discEpr: disciplineEprBonus(actor, item).bonus, ampEpr: amp.epr };
   const talentRows = [
     psyMeta.discEpr ? `<div class="pm-note">${esc(disciplineEprBonus(actor, item).labels.join(", "))} к эPR этой силы (дисциплина) — учтено.</div>` : "",
+    amp.label ? `<div class="pm-note">${esc(amp.label)}: ${[amp.epr && `+${amp.epr} эPR`, amp.phen && `+${amp.phen} к броску Феномена`,
+      amp.peril && `+${amp.peril} к броску Прорыва`].filter(Boolean).join(", ")} — учтено.</div>` : "",
     owlMod ? `<div class="pm-note">Совиное Перо: цель несёт вашу личную руну — +${OWL_FEATHER_BONUS} к психотесту — учтено.</div>` : "",
     techFocus ? `<div class="pm-note">Фокус Техники: +${TECHNIQUE_FOCUS_TEST_BONUS} к психотесту этой силы, ${TECHNIQUE_FOCUS_PHEN_MOD} к её Феноменам — учтено.</div>`
       : (hasTechniqueFocus(actor) ? `<div class="pm-note" style="opacity:.75;">Фокус Техники: выбранная сила записана в поле «Специализация» Таланта; для «${esc(item.name)}» не выбрана.</div>` : ""),
@@ -809,7 +813,7 @@ export function wirePsyManifestPreview(html, m) {
     // исчезает вместе с ценой. Элементов нет ни у кого, кроме Сигиллита.
     const strike = parseInt($("#psy-rune-strike")?.value) || 0;
     if (pd.runeCost) ePR += strike;
-    ePR += m.discEpr || 0;
+    ePR += (m.discEpr || 0) + (m.ampEpr || 0);
     // Варповый Шёпот, Злоба, Проводник — тот же порядок и те же числа, что в
     // executePsychotest: Шёпот снимает эPR (не ниже 1), Злоба «в психотесте»
     // прибавляет только к эPR порога, Проводник — только к эPR эффектов.
@@ -1123,6 +1127,12 @@ export async function executePsychotest(actor, item, opts) {
   // Прибавка по дисциплине силы (Паразитический Проводник: Нургл и Биомантия +1).
   const discEpr = disciplineEprBonus(actor, item);
   ePR += discEpr.bonus;
+  // Пси-Усилитель (биоимплант Друкхари): +эPR и Феномены по Качеству; прибавка к Прорыву — в rollPeril.
+  // Клеть гасит его Феномены, как прочие посторонние бонусы.
+  const amp = psiAmplifier(actor);
+  const ampPhen = leadCagePhen(amp.phen, caged);
+  ePR     += amp.epr;
+  phenMod += ampPhen;
 
   // ── Таланты манифестации (rules/psyker-talents.mjs, Sahara 3-28) ───────────
   // Порядок тот же, что в wirePsyManifestPreview: Шёпот снимает эPR, Злоба
@@ -1130,6 +1140,7 @@ export async function executePsychotest(actor, item, opts) {
   // к порогу и к Феноменам.
   const talentLines = [];
   if (discEpr.bonus) talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;">эPR по дисциплине силы: ${esc(discEpr.labels.join(", "))}.</div>`);
+  if (amp.epr && !opts.enunciation) talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;">${esc(amp.label)}: +${amp.epr} эPR.</div>`);
   const whisperAsked = hasWarpWhisper(actor) ? Math.max(0, Math.trunc(Number(opts.whisper) || 0)) : 0;
   const whisperX = Math.min(whisperAsked, Math.max(0, ePR - 1));
   if (whisperX > 0) {
@@ -1484,6 +1495,7 @@ export async function executePsychotest(actor, item, opts) {
 
   if (phenomena && await vampirePhenomenon(actor, talentLines, allRolls)) phenomena = false;
   if (phenomena && sustainPhenLine) talentLines.push(sustainPhenLine);
+  if (phenomena && ampPhen) talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;color:#a33;">${esc(amp.label)}: +${ampPhen} к броску Феномена.</div>`);
 
   // Исчисления: снять 1 эPR ради −2×I.b к броску Феномена. Спрашиваем только
   // когда Феномен действительно выпал, есть что снимать (эPR ≥ 2) и мод не нулевой.
@@ -2424,7 +2436,8 @@ export function activatePsychicListeners(html, actor, { rollSkill, resolveSoulBu
   // Базовый PR и Природа Дара редактируются и в ПСИ, и в Развитии — через
   // class-обработчики (без name=), чтобы не было конфликта дублей в форме.
   html.find(".psy-rating-input").change(ev => {
-    actor.update({ "system.psyker.rating": parseInt(ev.currentTarget.value) || 0 });
+    // На листе — итог с эффектами; в базу уходит число без них, иначе прибавка копилась бы.
+    actor.update(stripEffectOverrides({ "system.psyker.rating": parseInt(ev.currentTarget.value) || 0 }, actor));
   });
   html.find(".psy-class-select").change(ev => {
     actor.update({ "system.psyker.class": ev.currentTarget.value });

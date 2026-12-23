@@ -73,3 +73,5 @@
 @import url("ui/cover-wear.css");
 @import url("ui/weapon-mod-status.css");
 @import url("ui/statblock-converter.css");
+/* Последним: раскладка «Стойка» снимает коробки, заданные стилями вкладок выше. */
+@import url("sheets/actor-slate.css");

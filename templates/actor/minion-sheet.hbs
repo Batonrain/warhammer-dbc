@@ -33,7 +33,7 @@
     <a class="item {{#if (eq tab "combat")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="combat">БОЙ</a>
     <a class="item {{#if (eq tab "effects")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="effects">ТЕЛО</a>
     <a class="item {{#if (eq tab "abilities")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="abilities">СПОСОБНОСТИ</a>
-    {{#if system.isPsyker}}
+    {{#if (or system.isPsyker psyPowers.length)}}
     <a class="item {{#if (eq tab "psy")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="psy">МИСТИКА</a>
     {{/if}}
     <a class="item {{#if (eq tab "gear")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="gear">СНАРЯЖЕНИЕ</a>
@@ -45,7 +45,7 @@
     {{> "systems/warhammer-dbc/templates/actor/parts/tab-stats.hbs"}}
     {{> "systems/warhammer-dbc/templates/actor/parts/tab-combat.hbs"}}
     {{> "systems/warhammer-dbc/templates/actor/parts/tab-abilities.hbs"}}
-    {{#if system.isPsyker}}
+    {{#if (or system.isPsyker psyPowers.length)}}
     {{> "systems/warhammer-dbc/templates/actor/parts/tab-psy.hbs"}}
     {{/if}}
     {{> "systems/warhammer-dbc/templates/actor/parts/tab-gear.hbs"}}

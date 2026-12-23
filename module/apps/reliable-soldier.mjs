@@ -3,6 +3,7 @@
 // тип стрелкового). Правило и бонус — rules/reliable-soldier.mjs, читает combat/attack.mjs.
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { RELIABLE_SOLDIER_CAP, RELIABLE_MELEE_FLAG, RELIABLE_RANGED_FLAG, reliableTypeOf } from "../rules/reliable-soldier.mjs";
+import { weaponTypeLabel } from "../constants/items.mjs";
 import { esc } from "../helpers/utils.mjs";
 
 const NS = "warhammer-dbc";
@@ -20,7 +21,7 @@ export async function chooseReliableTypes(actor) {
   const melee = [...new Set(weapons.filter(w => w.system?.weaponClass === "melee").map(w => reliableTypeOf(w, true)).filter(Boolean))];
   const ranged = [...new Set(weapons.filter(w => w.system?.weaponClass !== "melee").map(w => reliableTypeOf(w, false)).filter(Boolean))];
   const cur = reliableSoldierChoice(actor);
-  const opts = (list, selected) => ["", ...list].map(v => `<option value="${esc(v)}"${v === selected ? " selected" : ""}>${v ? esc(v) : "— не выбрано —"}</option>`).join("");
+  const opts = (list, selected) => ["", ...list].map(v => `<option value="${esc(v)}"${v === selected ? " selected" : ""}>${v ? esc(weaponTypeLabel(v)) : "— не выбрано —"}</option>`).join("");
   const result = await foundry.applications.api.DialogV2.prompt({
     window: { title: `Надёжный Вояка — ${actor.name}` },
     content: `<form>
@@ -33,5 +34,5 @@ export async function chooseReliableTypes(actor) {
   });
   if (!result) return;
   await actor.update({ [`flags.${NS}.${RELIABLE_MELEE_FLAG}`]: result.melee, [`flags.${NS}.${RELIABLE_RANGED_FLAG}`]: result.ranged });
-  ui.notifications.info(`${actor.name}: Надёжный Вояка — рукопашное «${result.melee || "—"}», стрелковое «${result.ranged || "—"}».`);
+  ui.notifications.info(`${actor.name}: Надёжный Вояка — рукопашное «${result.melee || "—"}», стрелковое «${weaponTypeLabel(result.ranged) || "—"}».`);
 }

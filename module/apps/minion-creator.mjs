@@ -759,7 +759,7 @@ export async function onMinionCreate(event) {
   const items = [...(actor.items ?? [])];
   const slots = minionSlots(items);
   if (!slots.length) {
-    return ui.notifications?.warn("Миньон даётся Талантом «Миньон Хаоса» — купите его на вкладке «Развитие».");
+    return ui.notifications?.warn("Миньон даётся Талантом «Миньон Хаоса» — купите его среди Талантов.");
   }
 
   const minions = minionsOf(actor, [...(game.actors ?? [])]);

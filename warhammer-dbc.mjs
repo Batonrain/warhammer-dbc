@@ -204,6 +204,7 @@ import { initTraitRatingRescale } from "./module/rules/trait-rating-rescale.mjs"
 import { isNoosphereConnector, hasNoosphereConnector } from "./module/rules/noosphere.mjs";
 import { migrateWarpGiftedRating } from "./module/migrations/warp-gifted-rating.mjs";
 import { migrateStrangeTechniqueEffect } from "./module/migrations/strange-technique-effect.mjs";
+import { migrateGrantedPowerCosts } from "./module/migrations/granted-power-costs.mjs";
 import { migrateDrugAddictionFlag } from "./module/migrations/drug-addiction-flag.mjs";
 import { stampContentSyncBaseline } from "./module/migrations/content-sync-baseline.mjs";
 import { runMigrationGate } from "./module/migrations/unlinked-tokens.mjs";
@@ -269,10 +270,18 @@ Hooks.once("init", () => {
     "systems/warhammer-dbc/templates/actor/parts/faction-field.hbs",
     "systems/warhammer-dbc/templates/apps/nexus-card.hbs",
     "systems/warhammer-dbc/templates/actor/parts/infamy-strip.hbs",
+    "systems/warhammer-dbc/templates/actor/parts/dev-strip.hbs",
+    "systems/warhammer-dbc/templates/actor/parts/adv-step.hbs",
+    "systems/warhammer-dbc/templates/actor/parts/adv-chars.hbs",
+    "systems/warhammer-dbc/templates/actor/parts/adv-skill-row.hbs",
+    "systems/warhammer-dbc/templates/actor/parts/adv-skills.hbs",
     "systems/warhammer-dbc/templates/actor/parts/tab-stats.hbs",
     "systems/warhammer-dbc/templates/actor/parts/tab-combat.hbs",
     "systems/warhammer-dbc/templates/actor/parts/tab-active-effects.hbs", // ← НОВОЕ, wdbc-xrsh
+    "systems/warhammer-dbc/templates/actor/parts/tab-talents.hbs",
+    "systems/warhammer-dbc/templates/actor/parts/tab-traits.hbs",
     "systems/warhammer-dbc/templates/actor/parts/tab-abilities.hbs",
+    "systems/warhammer-dbc/templates/actor/parts/aeldari-panels.hbs",
     "systems/warhammer-dbc/templates/actor/parts/toggle-rows.hbs",
     "systems/warhammer-dbc/templates/actor/parts/tab-social.hbs",
     "systems/warhammer-dbc/templates/actor/parts/tab-psy.hbs",
@@ -588,6 +597,7 @@ Hooks.once("init", () => {
     "darkSoulFearTokensVersion",
     "warpGiftedRatingTokensVersion",
     "strangeTechniqueEffectTokensVersion",
+    "grantedPowerCostsTokensVersion",
     "drugAddictionFlagTokensVersion"
   ]) {
     game.settings.register("warhammer-dbc", key, { scope: "world", config: false, type: Number, default: 0 });
@@ -892,6 +902,11 @@ Hooks.once("init", () => {
     scope: "world", config: false, type: Number, default: 0
   });
 
+  // Версия обнуления цены психосил и техночудес, выданных архетипом (одноразовая, t qcvh)
+  game.settings.register("warhammer-dbc", "grantedPowerCostsVersion", {
+    scope: "world", config: false, type: Number, default: 0
+  });
+
   // Версия переноса зависимости от наркотиков из поля предмета в флаг актора
   // (одноразовая, task-9717)
   game.settings.register("warhammer-dbc", "drugAddictionFlagVersion", {
@@ -1109,7 +1124,7 @@ Hooks.once("ready", async () => {
 // ── Кнопка «Обзор звёздных систем» в меню управления сценой ───────────────────
 // Доступ-фолбэк (на случай иной версии API контролов): game.warhammerDBC.openSystemsOverview()
 Hooks.once("ready", () => {
-  game.warhammerDBC = foundry.utils.mergeObject(game.warhammerDBC || {}, { importBooks, openSystemsOverview, openCraftWorkshop, openCogitatorManager, openTarotReader, openRigManager, openSurgeon, openVeilMystic, veilShift, openSceneNexus, openSceneSettings, migrateWeaponGrips, migrateRemoveGeneSeed, migrateDuplicateOrigins, migrateShipHulls, migrateCharDamageSign, migrateTechPowerCosts, migrateGearEquipped, migrateGunArmSource, migrateLegionGeneSeedSize, migrateImplantAvailability, migrateBornForWarDivination, migrateWarpforgedPlate, migrateNimbleRating, migrateSightAngle, migrateStringListRestore, migrateLimbLossSides, migrateRadRating, migrateDaemonicRadiation, migrateMachineImmunities, migrateRetinalDisplayMark, migrateDrugAddictionFields, migrateDrugAddictionFlag, migrateDiseaseActive, migrateDiseaseActiveAll, migratePlagueMarineRot, migrateHominisFrame, migrateTraitShields, migratePactDisorderGrant, migrateValourOwn, migrateNoosphereConnect, migrateTechPackFlags, migrateGearPackFlags, migrateIntegralWeaponMods, migrateDanglingWeaponMods, migrateLegacyDynamicBonus, migrateRitualFailureKind, migrateVehicleWeaponRange, migrateDarkSoulFear, migrateWarpGiftedRating, migrateStrangeTechniqueEffect, migrateAdvancePricing, runActorSetup, backfillAspirationGrants, backfillMinionAptSource, stampContentSyncBaseline, openContentSync });
+  game.warhammerDBC = foundry.utils.mergeObject(game.warhammerDBC || {}, { importBooks, openSystemsOverview, openCraftWorkshop, openCogitatorManager, openTarotReader, openRigManager, openSurgeon, openVeilMystic, veilShift, openSceneNexus, openSceneSettings, migrateWeaponGrips, migrateRemoveGeneSeed, migrateDuplicateOrigins, migrateShipHulls, migrateCharDamageSign, migrateTechPowerCosts, migrateGearEquipped, migrateGunArmSource, migrateLegionGeneSeedSize, migrateImplantAvailability, migrateBornForWarDivination, migrateWarpforgedPlate, migrateNimbleRating, migrateSightAngle, migrateStringListRestore, migrateLimbLossSides, migrateRadRating, migrateDaemonicRadiation, migrateMachineImmunities, migrateRetinalDisplayMark, migrateDrugAddictionFields, migrateDrugAddictionFlag, migrateDiseaseActive, migrateDiseaseActiveAll, migratePlagueMarineRot, migrateHominisFrame, migrateTraitShields, migratePactDisorderGrant, migrateValourOwn, migrateNoosphereConnect, migrateTechPackFlags, migrateGearPackFlags, migrateIntegralWeaponMods, migrateDanglingWeaponMods, migrateLegacyDynamicBonus, migrateRitualFailureKind, migrateVehicleWeaponRange, migrateDarkSoulFear, migrateWarpGiftedRating, migrateStrangeTechniqueEffect, migrateGrantedPowerCosts, migrateAdvancePricing, runActorSetup, backfillAspirationGrants, backfillMinionAptSource, stampContentSyncBaseline, openContentSync });
 });
 
 // ── Одноразовые обновления мира ──────────────────────────────────────────────
@@ -1318,6 +1333,9 @@ const WORLD_MIGRATIONS = [
   // Ручной перезапуск: game.warhammerDBC.migrateStrangeTechniqueEffect()
   // Идемпотентна: нечего снимать — нет записей (migrations/strange-technique-effect.mjs).
   { key: "strangeTechniqueEffectVersion", label: "Странная Техника (общая Реакция)", run: migrateStrangeTechniqueEffect, tokens: true },
+  // Силы, выданные архетипом «на N опыта», лежали на листах с книжной ценой и списывали опыт (t qcvh).
+  // Идемпотентна (migrations/granted-power-costs.mjs). Ручной перезапуск: game.warhammerDBC.migrateGrantedPowerCosts()
+  { key: "grantedPowerCostsVersion", label: "Цены выданных сил", run: migrateGrantedPowerCosts, tokens: true },
   // ── Одноразовая доливка: биоимпланты, выданные до появления Доступности ──────
   // Ручной перезапуск: game.warhammerDBC.migrateImplantAvailability()
   { key: "implantAvailabilityVersion", label: "Доливка полей биоимплантов", run: migrateImplantAvailability, tokens: true },

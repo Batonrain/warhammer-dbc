@@ -4,7 +4,7 @@
 // таблица d5 проклятий — чистая часть, Foundry-обвязка в apps/cursed-heirloom.mjs.
 
 import { describe, it, expect } from "vitest";
-import { CURSE_TABLE, curseForRoll, CURSED_HEIRLOOM_MAX_AVAILABILITY, notesWithCurse } from "../../module/rules/cursed-heirloom.mjs";
+import { CURSE_TABLE, curseForRoll, CURSED_HEIRLOOM_MAX_AVAILABILITY, descriptionWithCurse } from "../../module/rules/cursed-heirloom.mjs";
 
 describe("CURSE_TABLE", () => {
   it("ровно пять проклятий, по одному на каждую грань d5", () => {
@@ -43,17 +43,17 @@ describe("CURSED_HEIRLOOM_MAX_AVAILABILITY", () => {
   });
 });
 
-// Проклятье должно быть видно на листе предмета — флаг лист не показывает,
-// поэтому текст дописывается в «Заметки» оружия (HTMLField).
-describe("notesWithCurse", () => {
+// Проклятье должно быть видно на листе предмета — флаг лист не показывает, а
+// «Заметки» видит только Мастер, поэтому текст дописывается в «Описание».
+describe("descriptionWithCurse", () => {
   const curse = curseForRoll(2);
-  it("дописывает имя и текст проклятья к заметкам предмета", () => {
-    const html = notesWithCurse("<p>Старые заметки</p>", curse);
-    expect(html.startsWith("<p>Старые заметки</p>")).toBe(true);
+  it("дописывает имя и текст проклятья к описанию предмета", () => {
+    const html = descriptionWithCurse("<p>Старое описание</p>", curse);
+    expect(html.startsWith("<p>Старое описание</p>")).toBe(true);
     expect(html).toContain(curse.name);
     expect(html).toContain(curse.text);
   });
-  it("пустые заметки — только проклятье", () => {
-    expect(notesWithCurse("", curse)).toContain(curse.name);
+  it("пустое описание — только проклятье", () => {
+    expect(descriptionWithCurse("", curse)).toContain(curse.name);
   });
 });

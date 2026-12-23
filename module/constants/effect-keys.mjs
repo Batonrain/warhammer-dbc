@@ -93,7 +93,8 @@ Object.assign(EFFECT_KEY_LABELS, {
   // ADD на списанном предмете.
   "system.actionPoints.max":    "ОД (максимум)",
   "system.reactions.max":       "Реакции (максимум, универсальные)",
-  "system.reactions.defenseMax": "Реакции (максимум, только Избегание)"
+  "system.reactions.defenseMax": "Реакции (максимум, только Избегание)",
+  "system.psyker.rating":      "бPR (базовый Пси-Рейтинг)"
 });
 
 /** Все пути, куда разрешено целиться эффектам (используется тестами/миграцией). */
@@ -140,7 +141,9 @@ const INITIAL_PHASE_KEYS = [
                                       // 25.09.2026, wdbc-x1nz.2.86)
   "system.actionPoints.max",         // база экономики действий — ХРАНИМОЕ поле,
   "system.reactions.max",            // сбрасывается в .value каждый Ход
-  "system.reactions.defenseMax"      // (module/combat/action-economy.mjs)
+  "system.reactions.defenseMax",     // (module/combat/action-economy.mjs)
+  "system.psyker.rating"             // бPR — вход расчёта: из него считаются тPR и потолки
+                                      // (rules/character/final-pools.mjs)
 ];
 
 /** Фаза, в которой ключ обязан применяться. */

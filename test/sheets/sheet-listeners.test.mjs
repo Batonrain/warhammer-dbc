@@ -19,6 +19,7 @@ import { eliteRaceMatch } from "../../module/sheets/elite-picker.mjs";
 
 // Динамический импорт: глобали Foundry должны быть на месте раньше листа.
 const { WarhammerCharacterSheet, onBodySubtab } = await import("../../module/sheets/actor-sheet.mjs");
+const { newSlateState } = await import("../../module/sheets/tabs/slate.mjs");
 
 /** Обновление по плоскому пути: Foundry меняет документ на месте, тесты — тоже. */
 function applyPath(target, path, value) {
@@ -64,6 +65,7 @@ function wire(sheet, nodes) {
   Object.defineProperty(sheet, "element", { value: html[0], configurable: true });
   sheet._gearHostCollapse ??= new Set();
   sheet._panelCollapse ??= new Set();
+  sheet._slate ??= newSlateState();
   sheet._onRender({}, {});
   return html.handlers;
 }

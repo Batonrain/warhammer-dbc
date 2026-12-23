@@ -177,7 +177,7 @@ export const CONDITIONS = {
   // нить, а нить/Состояние может стоять и без активного управления.
   mimicWire: {
     label: "Мононить (Поцелуй Мимика)", icon: "🕸️", color: "#c9a0ff",
-    desc: "Обездвижен и лишён речи мононитью (в т.ч. механодендриты/импланты) — Физические действия по столу считаются недоступны. Может быть под контролем другого персонажа (module/rules/actor-control.mjs). Обрыв нити без хирургии — смерть; хирургическое извлечение — 16ч + тест Medicae(I)−40.",
+    desc: "Обездвижен и лишён речи мононитью (в т.ч. механодендриты/импланты) — Физические действия по столу считаются недоступны. Может быть под контролем другого персонажа. Обрыв нити без хирургии — смерть; хирургическое извлечение — 16ч + тест Medicae(I)−40.",
     body: `<g fill="none" stroke="currentColor" stroke-width="1.1">
      <path d="M2.5 4L13.5 12M13.5 4L2.5 12M8 1.5V14.5M2 8H14"/></g>`
   },
@@ -434,7 +434,9 @@ export const CONDITIONS = {
   },
   dreadWailFeared: {
     label: "Устрашён", icon: "😱", color: "#b48cff", mark: true,
-    desc: "Грозный Вопль: Рейтинг Страха 2 до конца боя. Сам рейтинг даёт временный эффект на листе (system.fearRating, снимается с концом боя); метка лишь показывает значок.",
+    // Сам рейтинг даёт временный эффект на листе (system.fearRating, снимается
+    // с концом боя); метка лишь показывает значок.
+    desc: "Грозный Вопль: Рейтинг Страха 2 до конца боя.",
     body: `<path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
            d="M8 2.2c-3 0-5.2 2.2-5.2 5 0 1.9 1 3.2 2.2 4v2.4h6V11.2c1.2-.8 2.2-2.1 2.2-4 0-2.8-2.2-5-5.2-5Z"/>
      <circle cx="6.1" cy="7" r="1" fill="currentColor"/><circle cx="9.9" cy="7" r="1" fill="currentColor"/>
@@ -540,6 +542,9 @@ export const CONDITION_MARK_KEYS = Object.entries(CONDITIONS)
  */
 export const CONDITION_STORED_KEYS = Object.entries(CONDITIONS)
   .filter(([, c]) => !c.mark && !c.sided).map(([key]) => key);
+
+/** Подпись Состояния для строки игроку: «Калечение», а не ключ crippling. */
+export const conditionLabel = (key) => CONDITIONS[key]?.label ?? String(key ?? "");
 
 /** Метка ли это (а не книжное Состояние). */
 export const isConditionMark = (key) => !!CONDITIONS[key]?.mark;

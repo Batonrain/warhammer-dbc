@@ -28,7 +28,7 @@
 //     точка входа, а минимум три (module/apps/infamy-points.mjs) плюс прямые
 //     правки system.fate.value в обход них в разных местах кода.
 //  Текст проклятья сохраняется на самом предмете (flags.warhammer-dbc.
-//  cursedHeirloom, и дописан в «Заметки» — notesWithCurse) и виден игроку/ГМу — отыгрывается столом вручную, как и
+//  cursedHeirloom, и дописан в «Описание» — descriptionWithCurse) и виден игроку/ГМу — отыгрывается столом вручную, как и
 //  было до этой правки, только теперь само проклятье не нужно помнить/искать.
 // ════════════════════════════════════════════════════════════════════════════
 
@@ -54,7 +54,7 @@ export function curseForRoll(roll) {
   return CURSE_TABLE.find(c => c.roll === Number(roll)) ?? null;
 }
 
-/** «Заметки» оружия (HTML) с дописанным проклятьем — флаг лист предмета не показывает. */
-export function notesWithCurse(notes, curse) {
-  return `${notes ?? ""}<p><b>Проклятое Наследство — ${esc(curse.name)}:</b> ${esc(curse.text)}</p>`;
+/** «Описание» оружия (HTML) с дописанным проклятьем: флаг лист не показывает, а «Заметки» видит только Мастер. */
+export function descriptionWithCurse(description, curse) {
+  return `${description ?? ""}<p><b>Проклятое Наследство — ${esc(curse.name)}:</b> ${esc(curse.text)}</p>`;
 }

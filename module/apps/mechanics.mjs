@@ -450,6 +450,7 @@ import { masteryTargets, masteryTarget, masteryAptitudes, masteryLabel } from ".
 import { statAtLeast, itemsNamed, rankAtLeast } from "../rules/req-atom.mjs";
 import { normalizeBudget, BUDGET_XP, BUDGET_MODES } from "../rules/pick-budget.mjs";
 import { pickXPCost }                          from "../rules/pick-xp-cost.mjs";
+import { freeGrantedPower }                    from "../rules/granted-powers.mjs";
 import { planCorruption, capCorruptionGain, corruptionLimitsSuffix } from "../rules/corruption-entry.mjs";
 import { ITEM_QUALITY, ITEM_QUALITY_LIST }     from "../constants/quality.mjs";
 import { hasSubmutations }                     from "../rules/submutations.mjs";
@@ -2438,6 +2439,7 @@ export async function applyMechEntry(actor, entry, sourceItem, fromChoice = fals
     data.flags = { ...(data.flags || {}), [FLAG]: { ...(data.flags?.[FLAG] || {}), grantedByItem: sourceItem.id, equipEntryId: entry.id,
       ...grantedInstallFlag(entry, data) } };
     mountGrantedWeaponMod(entry, data, sourceItem);
+    freeGrantedPower(data);
     // Многократный Талант (system.hasRating — Enemy и т.п.), уже взятый
     // раньше, не задваивается: createOrRankTalent поднимает ему ранг вместо
     // создания второго предмета. Для любых других выдач — обычное создание.
@@ -3067,6 +3069,7 @@ export async function syncGrantedEquipment(sourceItem) {
     data.flags = { ...(data.flags || {}), [FLAG]: { ...(data.flags?.[FLAG] || {}), grantedByItem: sourceItem.id, equipEntryId: e.id,
       ...grantedInstallFlag(e, data) } };
     mountGrantedWeaponMod(e, data, sourceItem);
+    freeGrantedPower(data);
     toCreate.push(data);
   }
   if (toCreate.length) await actor.createEmbeddedDocuments("Item", toCreate);

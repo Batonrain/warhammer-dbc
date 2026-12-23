@@ -29,12 +29,14 @@ const PART = n => `templates/actor/parts/${n}.hbs`;
 describeV2Sheet(WarhammerCharacterSheet, {
   sheet: "module/sheets/actor-sheet.mjs",
   template: ["templates/actor/character-sheet.hbs",
-    // toggle-rows — часть внутри части: вкладка Способностей подключает её под
+    // toggle-rows — часть внутри части: «Таланты» и «Черты» подключают её под
     // каждой способностью с подспособностями (Локус Герольда). Кнопка вкл./выкл.
     // живёт только там, и без этой строки договор «каждый обработчик кем-то
-    // вызывается» считал бы её мёртвой.
-    ...["header", "infamy-strip", "tab-stats", "tab-combat", "tab-abilities", "toggle-rows",
-        "tab-psy", "tab-tech", "tab-nav", "tab-gear", "tab-advance", "tab-notes", "tab-effects",
+    // вызывается» считал бы её мёртвой. По той же причине названы части режима
+    // развития: dev-strip, adv-*.
+    ...["header", "infamy-strip", "dev-strip", "tab-stats", "adv-chars", "adv-skills", "adv-skill-row", "adv-step",
+        "tab-talents", "tab-traits", "aeldari-panels", "toggle-rows", "tab-combat", "tab-active-effects",
+        "tab-psy", "tab-tech", "tab-nav", "tab-gear", "tab-craft", "tab-notes", "tab-effects",
         "tab-possession", "tab-haemonculus", "tab-social"].map(PART)]
 });
 

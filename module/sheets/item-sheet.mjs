@@ -20,7 +20,7 @@ import { ARMOR_PROPERTIES,
          DRUG_CHAR_KEYS, WEAPON_MOD_GROUPS,
          ARMOR_MOD_GROUPS, GEAR_CATEGORIES,
          TOOL_CATEGORIES, RIG_COMFORT, RIG_SLOT_SIZES, ITEM_TYPES,
-         DAMAGE_SUBTYPES } from "../constants/items.mjs";
+         DAMAGE_SUBTYPES, WEAPON_TYPES } from "../constants/items.mjs";
 import { qualityEffects, itemSpecificQuality }       from "../constants/quality.mjs";
 import { implantMech }                               from "../constants/implant-mechanics.mjs";
 import { susAnHealButtonHtml, useSusAnHeal }         from "../apps/sus-an-heal.mjs";
@@ -1213,6 +1213,7 @@ export class WarhammerItemSheet
 
     // ── Оружие: доп. профили ББ (Крюк/Посох и т.п.) — свои урон/тип/пробой/Rng/свойства ──
     if (this.item.type === "weapon") {
+      context.weaponTypeOptions = WEAPON_TYPES;
       context.weaponProfiles = (context.system.profiles || []).map((prof, idx) => {
         const pActive     = Array.isArray(prof.weaponProps) ? prof.weaponProps : [];
         const pActiveKeys = new Set(pActive.map(p => p.key));

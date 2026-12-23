@@ -32,6 +32,27 @@ import { darkArtsPrCap } from "../warlock-talents.mjs";
 import { frameCognitionMaxMod, frameCognitionRegenMod, frameEnergyMaxMod } from "../frames.mjs";
 
 /**
+ * бPR от Таланта «Psy Rating» — в подготовленные данные ДО эффектов (зовёт
+ * WarhammerActor#prepareBaseData). Раньше сумма Таланта ложилась здесь же, в
+ * хвосте пересчёта, поверх уже применённого эффекта на system.psyker.rating, и
+ * прибавка Мастера пропадала (jj2e). Разницу «после эффекта − хранимое» к сумме
+ * не прибавляем: «сделать равным 8» дало бы 5 + 8.
+ * talentRating — не в схеме (производное): отметка «сумма уже лежит в rating»,
+ * null — Таланта нет, бPR хранимый.
+ *
+ * Порванные Цепи (Дикий Псайкер): +3 бPR. Только поверх Таланта: хранимое поле (бестиарий/NPC без
+ * Таланта) задаётся статблоком целиком и уже включает прибавку — иначе каждая правка поля на листе
+ * записывала бы +3 сверху.
+ */
+export function layTalentPsyRating(actor, system = actor.system) {
+  const psyker = system?.psyker;
+  if (!psyker) return;
+  const derivedPR = psyRatingFromTalents(actor.items);
+  psyker.talentRating = derivedPR === null ? null : derivedPR + brokenChainsPrBonus(actor);
+  if (derivedPR !== null) psyker.rating = psyker.talentRating;
+}
+
+/**
  * @param {object} actor            актор — для возможностей (hasRuleFlag) и предметов
  * @param {object} system           system актора, правится на месте
  * @param {object} deps
@@ -153,12 +174,10 @@ export function prepareFinalPools(actor, system, { chars, agBonus, traitInitMod,
     system.psyker.rating = Math.max(Number(system.psyker.rating) || 0, vampPR);
   }
   if (system.psyker) {
-    const derivedPR = psyRatingFromTalents(actor.items);
-    system.psyker.ratingFromTalent = derivedPR !== null;
-    // Порванные Цепи (Дикий Псайкер): +3 бPR. Только поверх Таланта: хранимое поле (бестиарий/NPC без
-    // Таланта) задаётся статблоком целиком и уже включает прибавку — иначе каждая правка поля на листе
-    // записывала бы +3 сверху.
-    if (derivedPR !== null) system.psyker.rating = derivedPR + brokenChainsPrBonus(actor);
+    // Сумма Таланта уже лежит в rating с фазы базы, поверх неё — эффекты. Пересчёт без
+    // фазы базы (раздел позвали отдельно) кладёт её сам.
+    if (system.psyker.talentRating === undefined) layTalentPsyRating(actor, system);
+    system.psyker.ratingFromTalent = system.psyker.talentRating !== null;
 
     // sustainedCost уже посчитан выше, в общем проходе по actor.items
     // (вместе с autoPsyCost) — тот же item.type "psychicPower".

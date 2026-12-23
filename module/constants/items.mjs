@@ -1,5 +1,8 @@
 // module/constants/items.mjs
 
+// Подписи типов предмета — те же, что в lang/ru.json → TYPES.Item. Перечень
+// полный (system.json → documentTypes.Item): пропущенный тип выводится игроку
+// кодовым словом, как homeworld и eliteArchetype в «Социуме».
 export const ITEM_TYPES = {
   weapon:       "Оружие",
   weaponMod:    "Модификация оружия",
@@ -27,7 +30,22 @@ export const ITEM_TYPES = {
   smallCraft:     "Малое судно (МЛА)",
   race:           "Раса",
   subrace:        "Субраса",
-  runicWeave:     "Руническая Вязь"
+  runicWeave:     "Руническая Вязь",
+  homeworld:      "Происхождение",
+  divination:     "Предсказание",
+  aspiration:     "Стремление",
+  archetype:      "Архетип",
+  eliteArchetype: "Элитный архетип",
+  faction:        "Фракция",
+  disease:        "Болезнь",
+  weaponProperty: "Свойство оружия",
+  armourHistoryEntry: "Запись истории брони",
+  component:      "Узел корабля",
+  shipHull:       "Корпус корабля",
+  cargo:          "Груз",
+  torpedo:        "Торпеда",
+  celestialBody:  "Небесное тело",
+  warpRoute:      "Варп-маршрут"
 };
 
 // Типы снаряжения (вкладка «Снаряжение»). Кнопка «Добавить предмет» предлагает
@@ -44,8 +62,45 @@ export const WEAPON_CLASSES = {
   basic:      "Ручное",
   heavy:      "Тяжёлое",
   launcher:   "Пусковое",
-  stationary: "Стационарное"
+  stationary: "Стационарное",
+  // Дальние атаки демонов в компендиуме (Плевок, Дыхание) — без класса книги.
+  ranged:     "Стрелковое"
 };
+
+// Тип оружия (system.weaponType) — один словарь на лист оружия, «Снаряжение» и
+// боеприпасы. У естественных атак демонов в поле уже русское слово.
+export const WEAPON_TYPES = {
+  laser:        "Лазерное",
+  solid:        "Твердотельное",
+  bolt:         "Болтерное",
+  melta:        "Мельта",
+  plasma:       "Плазма",
+  flame:        "Зажигательное",
+  grav:         "Гравитонное",
+  lowtech:      "Низкотехнологичное",
+  launcher:     "Пусковое",
+  explosive:    "Взрывчатка",
+  exotic:       "Экзотическое",
+  chain:        "Цепное",
+  power:        "Силовое",
+  shock:        "Шоковое",
+  psychic:      "Психосиловое",
+  splinter:     "Осколочное",
+  darklight:    "Тёмносветовое",
+  shuriken:     "Сюрикеновое",
+  wraithbone:   "Психокостяное",
+  fusion:       "Фузионное",
+  prisma:       "Призменное",
+  rocket:       "Ракетное",
+  grenade:      "Гранатное",
+  primitive:    "Примитивное",
+  acid:         "Кислотное",
+  monofilament: "Моносетевое",
+  needler:      "Игольное"
+};
+
+/** Подпись типа оружия; «any» бывает только у боеприпаса — подходит к любому. */
+export const weaponTypeLabel = type => type === "any" ? "Любое" : WEAPON_TYPES[type] ?? String(type ?? "");
 
 export const DAMAGE_TYPES = {
   energy:   "Энергетический",

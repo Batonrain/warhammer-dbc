@@ -1377,6 +1377,19 @@ body.wh-aiming #board, body.wh-aiming canvas {
 /* Вторая строка шапки пикера Талантов: скрыть недоступное / разрешить вопреки условию. */
 .wh-item-picker .pick-top-gate { position: sticky; top: 34px; z-index: 4; flex-wrap: wrap; row-gap: 6px; }
 .wh-item-picker:has(.pick-top-gate) .pick-group-head { top: 68px; }
+/* Строка фильтров Талантов (уровень, требования, по карману) — вторая липкая
+   строка; гейт папок и заголовки групп встают под неё. */
+.wh-item-picker .pick-filters { top: 40px; z-index: 5; flex-wrap: wrap; gap: 4px 10px; padding: 5px 8px; font-size: .82em; }
+.wh-item-picker:has(.pick-filters) .pick-top-gate { top: 72px; }
+.wh-item-picker:has(.pick-filters) .pick-group-head { top: 112px; }
+.wh-item-picker .pick-seg { display: inline-flex; align-items: center; gap: 2px; color: #8fb8a2; }
+.wh-item-picker .pick-filters button {
+  width: auto; min-height: 22px; height: 22px; padding: 0 8px; font: inherit; line-height: 1; color: #9fe0c0;
+  background: none; border: 1px solid rgba(77,255,166,.25); border-radius: 3px; cursor: pointer;
+}
+.wh-item-picker .pick-filters button:hover { border-color: #4dffa6; color: #eafff4; }
+.wh-item-picker .pick-filters button:is(.on, [aria-pressed="true"]) { background: rgba(77,255,166,.18); border-color: #4dffa6; color: #eafff4; }
+.wh-item-picker .pick-found { margin-left: auto; color: #8fb8a2; font-variant-numeric: tabular-nums; }
 .wh-item-picker .pick-hide-locked-label {
   display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
   font-size: .82em; color: var(--wh-text-mid); white-space: nowrap;

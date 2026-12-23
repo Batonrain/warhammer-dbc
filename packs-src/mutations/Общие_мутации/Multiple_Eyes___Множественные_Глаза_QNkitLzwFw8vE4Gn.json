@@ -195,7 +195,7 @@
               "id": "multipleEyes-sub1-pseudonavigator",
               "kind": "capability",
               "capabilityKey": "mutation.multipleEyes.pseudoNavigator",
-              "label": "Псевдонавигатор (субмутация 1): пилотирование корабля через Варп при Navigate (Warp) — навигация Варпа не смоделирована в системе, играется мастером",
+              "label": "Псевдонавигатор (субмутация 1): пилотирование корабля через Варп при Navigate (Warp) — играется Мастером",
               "when": {
                 "negate": false,
                 "conditions": [],

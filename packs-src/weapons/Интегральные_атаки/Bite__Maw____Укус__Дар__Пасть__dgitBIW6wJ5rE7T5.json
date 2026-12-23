@@ -17,7 +17,7 @@
     "availability": 0,
     "weight": 0,
     "attackBonus": 0,
-    "special": "Черта Bite (X) (DoomBC — Основная книга): 1d5+X R, Pen 0, Reinforced, Tearing, только в Борьбе. X — рейтинг Трейта Deadly Natural Weapon от Проявления (таблица Cor 1-35/36-55/56-70/71-90/91-100 → 0/1/1/2/2); смоделирован свойством «Укус Проявления» (+рейтинг к урону).",
+    "special": "Черта Bite (X) (DoomBC — Основная книга): 1d5+X R, Pen 0, Reinforced, Tearing, только в Борьбе. X — рейтинг Трейта Deadly Natural Weapon от Проявления (таблица Cor 1-35/36-55/56-70/71-90/91-100 → 0/1/1/2/2); его прибавляет к урону свойство «Укус Проявления».",
     "equipped": false,
     "loadedAmmoId": "",
     "weaponProps": [

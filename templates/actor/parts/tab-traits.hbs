@@ -1,0 +1,39 @@
+{{!-- Вкладка ЧЕРТЫ Персонажа: группы по источнику, выданное Меткой или мутацией вложено под
+      неё. Контекст: slateTraits (module/sheets/slate-context.mjs). --}}
+<div class="tab traits-tab advui tab-fill {{#if (eq tab "traits")}}active{{/if}}" data-tab="traits" data-group="primary">
+  <div class="adv-panes tal-panes">
+    <section class="adv-pane pane-traits">
+      <header class="pane-head">
+        <span class="pane-title">ЧЕРТЫ</span><span class="pane-count">{{slateTraits.count}}</span>
+        <input type="search" class="pane-find" id="find-traits-{{actor.uuid}}" placeholder="Найти" aria-label="Найти среди своих черт"/>
+        <button type="button" class="sec-add trait-add-btn" data-action="traitAdd" title="Добавить Черту из библиотеки, опыта она не стоит. Правая кнопка мыши: создать пустую"><i class="fas fa-plus"></i>Черта</button>
+      </header>
+      <div class="pane-body traits-scroll">
+        {{> "systems/warhammer-dbc/templates/actor/parts/aeldari-panels.hbs"}}
+        {{#unless slateTraits.count}}<p class="adv-none">Черт пока нет. Их дают раса, архетип, импланты, мутации и таланты.</p>{{/unless}}
+        <div class="pane-flow">
+          {{#each slateTraits.groups as |g|}}
+          <div class="adv-group">
+            <div class="adv-group-head"><span>{{g.label}} <em>{{g.count}}</em></span></div>
+            {{#each g.rows as |t|}}
+            <div class="adv-row adv-talent play trait-row item-row{{#if t.kid}} kid{{/if}}" data-row="{{t.row}}" data-item-id="{{t.id}}" data-find-text="{{t.findText}}">
+              <button type="button" class="tal-name" data-action="rowOpen" data-row="{{t.row}}"><b>{{t.main}}{{#if t.rating}} {{t.rating}}{{/if}}</b><small>{{t.lead}}</small></button>
+              {{#if t.chip}}{{#if t.jump}}<button type="button" class="tal-src" data-action="slateJump" data-to="talents" data-row="{{t.jump}}" title="Открыть талант, который выдал Черту">{{t.chip.text}}</button>{{else}}<span class="tal-src" title="{{t.chip.title}}">{{t.chip.text}}</span>{{/if}}{{/if}}
+              <div class="adv-extra tal-sum">
+                <p>{{#if t.benefit}}{{t.benefit}}{{else}}Описание не заполнено, см. книгу.{{/if}}</p>
+                {{#if (or t.sub t.effectSummary)}}<p class="tal-meta">{{t.sub}}{{#if (and t.sub t.effectSummary)}} · {{/if}}{{t.effectSummary}}</p>{{/if}}
+                <div class="tal-acts">
+                  <button type="button" class="adv-bind" data-action="itemSheetOpen" data-item-id="{{t.id}}">Открыть лист</button>
+                  <button type="button" class="adv-bind" data-action="itemToChat" data-item-id="{{t.id}}">Показать в чате</button>
+                </div>
+              </div>
+              {{#if t.toggles}}<table class="items-table tal-toggles"><tbody>{{> "systems/warhammer-dbc/templates/actor/parts/toggle-rows.hbs" toggles=t.toggles cols=2 namecols=1}}</tbody></table>{{/if}}
+            </div>
+            {{/each}}
+          </div>
+          {{/each}}
+        </div>
+      </div>
+    </section>
+  </div>
+</div>{{!-- /tab traits --}}

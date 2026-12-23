@@ -17,7 +17,7 @@
     "availability": 0,
     "weight": 0,
     "attackBonus": 0,
-    "special": "Атака Паразитом (Трейт Parasite, wdbc-ux8a) — числа книгой не даны, выбраны аналогично другим природным атакам этой сессии (Devourer/Tail): WS-тест, Rending, вплотную. Смертоносное Природное (Cor.b) даёт живой +Cor.b к урону и Пробитию (module/constants/weapon-properties.mjs::deadlyNaturalCorB).",
+    "special": "Атака Паразитом (Трейт Parasite) — числа книгой не даны, выбраны по образцу других природных атак (Devourer, Tail): WS-тест, Rending, вплотную. Смертоносное Природное (Cor.b) даёт +Cor.b к урону и Пробитию.",
     "equipped": false,
     "loadedAmmoId": "",
     "weaponProps": [
@@ -55,7 +55,7 @@
       "standard": false,
       "reloads": 10
     },
-    "bookSource": "Домашнее (числа не даны книгой — Трейт Parasite, wdbc-ux8a)",
+    "bookSource": "Домашнее (числа не даны книгой — Трейт Parasite)",
     "weaponClass": "melee",
     "weaponType": "primitive",
     "range": 0,

@@ -62,10 +62,14 @@ function socialModifiers(actor) {
   return out;
 }
 
-/** Текст правила предмета: у разных типов оно лежит в разных полях. */
+/**
+ * Текст правила предмета: у разных типов оно лежит в разных полях. Заметок
+ * (system.notes) здесь нет: в компендиумах это рабочий журнал проекта — что
+ * автоматизировано и в каком файле, — а строку читает игрок.
+ */
 function ruleText(item) {
   const s = item.system ?? {};
-  return [s.benefit, s.effect, s.description, s.notes, s.summary].filter(Boolean).join(" ");
+  return [s.benefit, s.effect, s.description, s.summary].filter(Boolean).join(" ");
 }
 
 /**
@@ -77,13 +81,16 @@ function socialItems(actor, types) {
   const out = [];
   for (const item of actor.items ?? []) {
     if (!types.includes(item.type)) continue;
-    const reasons = socialReasons(flattenItem(item), ruleText(item));
+    const summary = ruleText(item);
+    // Отбор смотрит и в заметки: часть социальных Талантов («Связи»,
+    // «Архи-Доминус») в самом правиле Навык не называет и иначе пропала бы.
+    const reasons = socialReasons(flattenItem(item), `${summary} ${item.system?.notes ?? ""}`);
     if (!reasons.length) continue;
     out.push({
       id: item.id, name: item.name, img: item.img,
       kind: ITEM_TYPES[item.type] || item.type,
       reasons: reasons.join(" · "),
-      summary: ruleText(item)
+      summary
     });
   }
   return out;

@@ -206,7 +206,7 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "В Ярости: иммунитет к свойству оружия Crippling (wdbc-plsf)",
+              "label": "В Ярости: иммунитет к свойству оружия Crippling",
               "code": "",
               "when": {
                 "negate": false,
@@ -293,7 +293,7 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "В Ярости: иммунитет к свойству оружия Piercing (wdbc-plsf)",
+              "label": "В Ярости: иммунитет к свойству оружия Piercing",
               "code": "",
               "when": {
                 "negate": false,
@@ -380,7 +380,7 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "В Ярости: иммунитет к свойству оружия Haywire (wdbc-plsf)",
+              "label": "В Ярости: иммунитет к свойству оружия Haywire",
               "code": "",
               "when": {
                 "negate": false,
@@ -467,7 +467,7 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "В Ярости: иммунитет к свойству оружия Shocking (wdbc-plsf)",
+              "label": "В Ярости: иммунитет к свойству оружия Shocking",
               "code": "",
               "when": {
                 "negate": false,
@@ -554,7 +554,7 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "В Ярости: иммунитет к свойству оружия Snare (wdbc-plsf)",
+              "label": "В Ярости: иммунитет к свойству оружия Snare",
               "code": "",
               "when": {
                 "negate": false,

@@ -1,0 +1,21 @@
+{{!-- Строка Навыка или специализации в режиме развития. --}}
+<div class="adv-row{{#if cant}} cant{{/if}}{{#if maxed}} maxed{{/if}}{{#if level}} owned{{/if}}{{#if (eq scope "group")}} group-skill-entry-row{{/if}}" data-cat="{{cat}}" data-row="{{row}}"{{#if (eq scope "group")}} data-group="{{key}}" data-index="{{index}}"{{/if}}>
+  <span class="adv-name" title="{{#if fullLabel}}{{fullLabel}}{{else}}{{label}}{{/if}}">{{label}}</span>
+  <span class="adv-val{{#if (lt total 0)}} neg{{/if}}">{{total}}</span>
+  {{> "systems/warhammer-dbc/templates/actor/parts/adv-step.hbs" this}}
+  <div class="adv-extra">
+    {{#if (eq scope "group")}}
+    {{#if selectable}}<label>Характеристика<select class="group-skill-char-select" data-group="{{key}}" data-index="{{index}}">{{#each charOptions as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}}>{{o.abbr}}</option>{{/each}}</select></label>{{/if}}
+    <label title="Сколько опыта списано за взятые шаги. Своё число пересчёт больше не тронет">Списано<input type="number" class="group-skill-cost-input{{#if costManual}} is-cost-manual{{/if}}" data-group="{{key}}" data-index="{{index}}" value="{{cost}}" min="0"/></label>
+    {{#if costManual}}<button type="button" class="adv-cost-reset" data-scope="group" data-key="{{key}}" data-index="{{index}}" title="Вернуть авто-цену">↺</button>{{/if}}
+    <button type="button" class="grant-toggle{{#if isGranted}} is-on{{/if}}" data-group="{{key}}" data-index="{{index}}" title="Взятые шаги выданы архетипом или расой: опыт списывается только выше них">★</button>
+    <button type="button" class="adv-bind{{#if aptOverridden}} own{{/if}}" data-apt-scope="groupEntry" data-apt-key="{{key}}" data-apt-index="{{index}}" title="Поменять привязку Склонностей у этой специализации">Склонности: {{aptBoundLabel}}</button>
+    <span>Правая кнопка мыши по строке: переименовать или удалить</span>
+    {{else}}
+    <label title="Сколько опыта списано за взятые шаги. Своё число пересчёт больше не тронет">Списано<input type="number" class="skill-cost-input{{#if costManual}} is-cost-manual{{/if}}" data-skill="{{key}}" value="{{cost}}" min="0"/></label>
+    {{#if costManual}}<button type="button" class="adv-cost-reset" data-scope="skill" data-key="{{key}}" title="Вернуть авто-цену">↺</button>{{/if}}
+    <button type="button" class="grant-toggle{{#if isGranted}} is-on{{/if}}" data-skill="{{key}}" title="Взятые шаги выданы архетипом или расой: опыт списывается только выше них">★</button>
+    <button type="button" class="adv-bind{{#if aptOverridden}} own{{/if}}" data-apt-scope="skill" data-apt-key="{{key}}" title="Поменять привязку Склонностей">Склонности: {{aptBoundLabel}}</button>
+    {{/if}}
+  </div>
+</div>

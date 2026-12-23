@@ -21,6 +21,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { hasRuleFlag } from "../rules/flags.mjs";
+import { psiAmplifier } from "../rules/psyker.mjs";
 import { regenerableAmount } from "../rules/unregenerable.mjs";
 import {
   REBORN_TEST_MOD, GOLEM_FLAG, GOLEM_LOYALTY, GOLEM_PROFILE_NAME, GOLEM_POSSESSION_HOURS, GOLEM_SOULS,
@@ -80,22 +81,27 @@ const advanceRiteClock = hours => advanceWorldClock(hours * 3600);
 
 /**
  * Бросок на Варп-Прорыв. У Колдуна Рубрики — два кубика, берётся меньший
- * (таблица тяжелеет к концу); остальные бросают один.
+ * (таблица тяжелеет к концу); остальные бросают один. Пси-Усилитель прибавляет
+ * к каждому кубику — здесь, а не у вызывающих: Прорыв манифестации, Усмирение
+ * Варпа и «Мощь Переполняет» бросают его через эту функцию.
  * @param {object} actor
  * @param {Roll[]} [rolls] сюда дописываются кубики для карточки
  * @returns {Promise<{total:number, note:string}>}
  */
 export async function rollPeril(actor, rolls = []) {
-  const first = await new Roll("1d100").evaluate();
+  const amp = psiAmplifier(actor);
+  const formula = amp.peril ? `1d100 + ${amp.peril}` : "1d100";
+  const ampNote = amp.peril ? ` <i>(${esc(amp.label)}: +${amp.peril})</i>` : "";
+  const first = await new Roll(formula).evaluate();
   rolls.push(first);
   const soulBound = hasRuleFlag(actor, "psychic.perilTwoRolls");
-  if (!hasRubricOfAhriman(actor) && !soulBound) return { total: first.total, note: "" };
-  const second = await new Roll("1d100").evaluate();
+  if (!hasRubricOfAhriman(actor) && !soulBound) return { total: first.total, note: ampNote };
+  const second = await new Roll(formula).evaluate();
   rolls.push(second);
   const { keep, drop } = pickMilderPeril(first.total, second.total);
   return {
     total: keep,
-    note: ` <i>(${soulBound && !hasRubricOfAhriman(actor) ? "Душесвязанный" : "Рубрика Аримана"}: два броска ${first.total} и ${second.total} — взят меньший, отброшен ${drop}: ${esc(getPeril(drop).label)})</i>`
+    note: ` <i>(${soulBound && !hasRubricOfAhriman(actor) ? "Душесвязанный" : "Рубрика Аримана"}: два броска ${first.total} и ${second.total} — взят меньший, отброшен ${drop}: ${esc(getPeril(drop).label)})</i>${ampNote}`
   };
 }
 

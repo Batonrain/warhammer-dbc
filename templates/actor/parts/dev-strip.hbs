@@ -1,0 +1,57 @@
+{{!-- Полоса режима развития: опыт и цены. Стоит над любой вкладкой, пока режим включён.
+      Контекст — slate-context.mjs, поля и кнопки правки — прежние, вкладки «Развитие»
+      (tabs/advance.mjs). --}}
+<div class="dev-strip advui">
+  <section class="xp-strip">
+    <div class="xp-free"><b>{{xpBar.free}}</b><span>свободного опыта<br/>из <input type="number" name="system.experience.total" value="{{system.experience.total}}" min="0" title="Всего опыта у персонажа"/></span></div>
+    <div class="xp-meter">
+      <div class="xp-stack" role="img" aria-label="Потрачено {{system.experience.spent}} из {{xpBar.total}}">{{#each xpBar.segments as |s|}}<i class="seg-{{s.key}}" style="flex:{{s.value}}"></i>{{/each}}{{#if xpBar.other}}<i class="seg-other" style="flex:{{xpBar.other}}"></i>{{/if}}<i class="seg-free" style="flex:{{xpBar.freeShare}}"></i></div>
+      <ul class="xp-legend">{{#each xpBar.segments as |s|}}<li class="seg-{{s.key}}"><i></i>{{s.label}} <b>{{s.value}}</b></li>{{/each}}<li class="seg-other"><i></i>Другое <input type="number" name="system.experience.spentOther" value="{{system.experience.spentOther}}" min="0" title="Опыт, потраченный на то, чего нет в списке"/></li></ul>
+    </div>
+    <div class="xp-actions">
+      <button type="button" data-action="statAdd" data-stat="xpTotal" title="Добавить опыт"><i class="fas fa-plus"></i>Опыт</button>
+      <button type="button" data-action="xpLogOpen" title="Журнал опыта: откуда пришёл и куда ушёл">Журнал{{#if xpLog.length}} <b>{{xpLog.length}}</b>{{/if}}</button>
+      <button type="button" class="dev-done" data-action="devToggle" title="Выйти из режима развития">Готово</button>
+    </div>
+  </section>
+  <div class="adv-tools">
+    <div class="adv-apts">
+      <span class="adv-apts-k">Цены</span>
+      {{#if showPatronPicker}}<button type="button" class="apt-chip patron" data-action="patronToggle" title="Сменить Покровителя{{#if usesPatronStereotype}} и Стереотип{{/if}}, Благосклонность"><i class="patron-dot"></i>{{#if patronLabel}}{{patronLabel}}{{else}}Покровитель не выбран{{/if}}{{#if usesPatronStereotype}} · {{#if stereotypeLabel}}{{stereotypeLabel}}{{else}}стереотип не выбран{{/if}}{{/if}}</button>{{/if}}
+      {{#if usesAptitudes}}
+      <span class="apt-chip fixed" title="Склонность «Общая» есть у всех">Общая</span>
+      {{#each system.aptitudes as |apt idx|}}<span class="apt-chip apt-edit"><select class="apt-char-select" data-index="{{idx}}" title="Сменить Склонность: опыт пересчитается сам. По книге раз за историю (стр. 24)">{{#each ../aptitudeChoices as |c|}}<option value="{{c.key}}" {{#if (eq c.key apt)}}selected{{/if}}>{{c.label}}</option>{{/each}}</select>{{#if ../aptitudeCanRemove}}<button type="button" class="apt-char-remove" data-index="{{idx}}" title="Убрать лишнюю (нужно {{../aptitudeTotal}}, сейчас {{../aptitudeCount}})">✕</button>{{/if}}</span>{{/each}}
+      <button type="button" class="apt-chip apt-char-add-btn" title="Добавить Склонность (по книге {{aptitudeTotal}}, сейчас {{aptitudeCount}})">＋</button>
+      {{/if}}
+      {{#each priceChips as |p|}}<span class="apt-chip fixed" data-cat-hover="{{p.cat}}" title="Подсветить строки с этой ценой{{#if p.chars}}. Характеристики: {{p.chars}}{{/if}}"><b class="cat-{{p.cat}}">{{p.letter}}</b>&nbsp;{{p.catWord}}</span>{{/each}}
+      {{#if infamyBuy}}<button type="button" class="apt-chip" data-action="infamy-buy" {{#unless infamyBuy.can}}disabled title="{{infamyBuy.reason}}"{{else}}title="Купить 1 Бесчестие за {{infamyBuy.cost}} опыта (стр. 437), за опыт только до {{infamyBuy.limit}}"{{/unless}}>＋1 Бесчестие за {{infamyBuy.cost}}</button>{{#if infamyBuy.bought}}<button type="button" class="apt-chip" data-action="infamy-refund" title="Вернуть последнюю покупку: −1 Бесчестие, +{{infamyBuy.cost}} опыта">куплено {{infamyBuy.bought}}, вернуть</button>{{/if}}{{/if}}
+    </div>
+    <button type="button" class="tog" data-action="affordToggle" aria-pressed="false" title="Скрыть то, на что не хватает опыта">По карману</button>
+  </div>
+  {{#if showPatronPicker}}
+  <div class="patron-editor">
+    <div class="chaos-patron-grid">
+      {{#each chaosPatrons as |p|}}
+      <label class="chaos-patron-opt {{#if p.selected}}sel{{/if}}" title="{{p.tip}}" style="--pg:{{p.color}};--pgs:{{p.gc2}};--pgl:{{p.glow}}">
+        <input type="radio" name="system.patronGod" value="{{p.key}}" {{#if p.selected}}checked{{/if}}/>
+        <span class="chaos-patron-sigil" style="-webkit-mask:url('{{p.sigil}}') center/contain no-repeat;mask:url('{{p.sigil}}') center/contain no-repeat"></span>
+        <span class="chaos-patron-name">{{p.label}}</span>
+        <span class="chaos-patron-favor">
+          <span class="chaos-patron-favor-val" title="Благосклонность: {{p.label}}">{{p.favor}}</span>
+          <button type="button" class="stat-add-btn patron-favor-add" data-action="statAdd" data-stat="patronFavor" data-god="{{p.key}}" title="Добавить Благосклонность: {{p.label}}">＋</button>
+        </span>
+      </label>
+      {{/each}}
+    </div>
+    {{#if usesPatronStereotype}}
+    <div class="patron-stereotype-row" title="Стереотип определяет союзную и две враждебные Характеристики для цены их Продвижения (корбук 24)">
+      <label>Стереотип Покровительства</label>
+      <select name="system.patronStereotype" class="patron-stereotype-select">
+        <option value="">не выбран</option>
+        {{#each patronStereotypes as |s|}}<option value="{{s.key}}" {{#if s.selected}}selected{{/if}}>{{s.label}}</option>{{/each}}
+      </select>
+    </div>
+    {{/if}}
+  </div>
+  {{/if}}
+</div>

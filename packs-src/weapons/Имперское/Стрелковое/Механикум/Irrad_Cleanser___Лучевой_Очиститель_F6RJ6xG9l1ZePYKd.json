@@ -26,7 +26,7 @@
     "availability": 3,
     "weight": 20,
     "attackBonus": 0,
-    "special": "Rad: 1d10. Выстрел этого оружия считается Незримым, если его цель не может засекать радиацию (засекание радиации — Electroepithany/Электропрозрение, module/rules/unseen-attack.mjs::hasRadiationDetection).",
+    "special": "Rad: 1d10. Выстрел этого оружия считается Незримым, если его цель не может засекать радиацию (засекание радиации — Electroepithany/Электропрозрение).",
     "equipped": false,
     "loadedAmmoId": "",
     "weaponProps": [

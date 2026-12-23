@@ -49,7 +49,7 @@
               "kind": "capability",
               "capabilityKey": "psyResist.core.aetherCocoon",
               "capabilityMode": "flag",
-              "label": "Эфирный Кокон: +2 к W за каждую действующую психосилу (правило psyResist.aetherCocoon)",
+              "label": "Эфирный Кокон: +2 к W за каждую действующую психосилу",
               "when": {
                 "negate": false,
                 "conditions": []

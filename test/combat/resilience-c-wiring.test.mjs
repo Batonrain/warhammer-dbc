@@ -94,9 +94,10 @@ describe("данные паков и реестр Возможностей", () 
   };
 
   it("Стена честно названа частично реализованной: «насильно перемещают» не автоматизировано", () => {
-    const label = CAPABILITIES["resilience.core.stonewall"].label;
-    expect(label).toMatch(/^Реализовано частично/);
-    expect(label).toContain("НЕ автоматизировано: «насильно перемещают»");
+    // Честность — в reader (для разработчика); подпись читает игрок, в ней только правило.
+    const { label, reader } = CAPABILITIES["resilience.core.stonewall"];
+    expect(label).toContain("насильно перемещают");
+    expect(reader).toContain("НЕ автоматизировано: «насильно перемещают»");
     expect(docOf("stonewall").system.notes).toContain("НЕ АВТОМАТИЗИРОВАНО");
   });
 });

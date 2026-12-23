@@ -49,7 +49,7 @@
               "kind": "capability",
               "capabilityKey": "psyResist.core.forsaken",
               "capabilityMode": "flag",
-              "label": "Отверженный: −10 к Сопротивлению силам демонов и к силам на него (правила psyResist.forsaken.*)",
+              "label": "Отверженный: −10 к Сопротивлению силам демонов и к силам на него",
               "when": {
                 "negate": false,
                 "conditions": []

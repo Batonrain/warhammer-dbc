@@ -1,7 +1,25 @@
 import { describe, it, expect } from "vitest";
-import { psyRatingFromTalents, wasPsykerBefore, tzeentchMarkBindUpdate } from "../../module/rules/psyker.mjs";
+import { psyRatingFromTalents, psyRatingParts, wasPsykerBefore, tzeentchMarkBindUpdate } from "../../module/rules/psyker.mjs";
 
 const talent = (name, rating) => ({ type: "talent", name, system: { rating } });
+
+describe("psyRatingParts", () => {
+  const sum = parts => parts.reduce((a, p) => a + p.value, 0);
+
+  it("слагаемые всегда дают показанный бPR", () => {
+    for (const args of [{ talent: 5, rating: 5 }, { talent: 3, chains: 1, rating: 4 }, { talent: 5, chains: 1, rating: 8, effects: ["Поксус"] }, { talent: 5, rating: 3 }])
+      expect(sum(psyRatingParts(args))).toBe(args.rating);
+  });
+
+  it("прибавка эффекта названа по имени, безымянная разница — пределом или Чертой", () => {
+    expect(psyRatingParts({ talent: 5, rating: 6, effects: ["Тёмные Искусства"] }).at(-1)).toEqual({ label: "Тёмные Искусства", value: 1 });
+    expect(psyRatingParts({ talent: 5, rating: 4 }).at(-1)).toEqual({ label: "предел или Черта", value: -1 });
+  });
+
+  it("без Таланта рейтинг вписан вручную", () => {
+    expect(psyRatingParts({ talent: null, rating: 2 })).toEqual([{ label: "Вписан вручную", value: 2 }]);
+  });
+});
 
 describe("psyRatingFromTalents", () => {
   it("null без Таланта — NPC/бестиарий держат ручное значение", () => {

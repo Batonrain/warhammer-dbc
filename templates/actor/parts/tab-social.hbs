@@ -69,9 +69,9 @@
     <table class="items-table"><tbody>
       {{#each socialTalents as |t|}}
       <tr class="item-row" title="{{t.summary}}">
-        <td class="item-name-cell social-open-item" data-item-id="{{t.id}}" title="Открыть">{{t.name}}</td>
+        <td class="item-name-cell social-open-item" data-item-id="{{t.id}}" title="Открыть">{{biName t.name}}</td>
         <td class="godgift-god col-narrow">{{t.reasons}}</td>
-        <td class="social-summary">{{t.summary}}</td>
+        <td class="social-summary"><span>{{t.summary}}</span></td>
       </tr>
       {{/each}}
     </tbody></table>
@@ -85,9 +85,9 @@
     <table class="items-table"><tbody>
       {{#each socialFeatures as |f|}}
       <tr class="item-row" title="{{f.summary}}">
-        <td class="item-name-cell social-open-item" data-item-id="{{f.id}}" title="Открыть">{{f.name}}</td>
+        <td class="item-name-cell social-open-item" data-item-id="{{f.id}}" title="Открыть">{{biName f.name}}</td>
         <td class="godgift-god col-narrow">{{f.kind}} · {{f.reasons}}</td>
-        <td class="social-summary">{{f.summary}}</td>
+        <td class="social-summary"><span>{{f.summary}}</span></td>
       </tr>
       {{/each}}
     </tbody></table>
@@ -101,9 +101,9 @@
     <table class="items-table"><tbody>
       {{#each socialModifiers as |m|}}
       <tr class="item-row">
-        <td class="item-name-cell social-open-item" data-item-id="{{m.id}}" data-uuid="{{m.uuid}}" title="Открыть">{{m.name}}</td>
+        <td class="item-name-cell social-open-item" data-item-id="{{m.id}}" data-uuid="{{m.uuid}}" title="Открыть">{{biName m.name}}</td>
         <td class="godgift-god col-narrow">{{m.kind}}</td>
-        <td class="social-summary">{{m.effects}}</td>
+        <td class="social-summary"><span>{{m.effects}}</span></td>
       </tr>
       {{/each}}
     </tbody></table>
@@ -117,9 +117,9 @@
     <table class="items-table"><tbody>
       {{#each socialAssignments as |a|}}
       <tr class="item-row">
-        <td class="item-name-cell social-open-actor" data-uuid="{{a.uuid}}" title="Открыть лист">{{a.name}}</td>
+        <td class="item-name-cell social-open-actor" data-uuid="{{a.uuid}}" title="Открыть лист">{{biName a.name}}</td>
         <td class="godgift-god col-narrow">{{a.kind}}</td>
-        <td class="social-summary">{{a.role}}</td>
+        <td class="social-summary"><span>{{a.role}}</span></td>
       </tr>
       {{/each}}
     </tbody></table>

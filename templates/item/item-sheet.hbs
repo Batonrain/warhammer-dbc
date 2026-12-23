@@ -21,7 +21,8 @@
   <a class="item {{#if (eq tab "effects")}}active{{/if}}" data-action="tab" data-group="item-primary" data-tab="effects">ЭФФЕКТЫ{{#if itemEffects.length}} <span class="effects-tab-count">{{itemEffects.length}}</span>{{/if}}</a>
   <a class="item {{#if (eq tab "mechanics")}}active{{/if}}" data-action="tab" data-group="item-primary" data-tab="mechanics">МЕХАНИКА{{#if itemMechGroups.length}} <span class="effects-tab-count">{{itemMechGroups.length}}</span>{{/if}}</a>
   {{#if (eq item.type "faction")}}<a class="item {{#if (eq tab "roster")}}active{{/if}}" data-action="tab" data-group="item-primary" data-tab="roster">СОСТАВ</a>{{/if}}
-  <a class="item {{#if (eq tab "notes")}}active{{/if}}" data-action="tab" data-group="item-primary" data-tab="notes">ЗАПИСИ</a>
+  {{!-- Заметки — только Мастеру: в компендиумах там рабочий журнал проекта, а не правило. --}}
+  {{#if isGM}}<a class="item {{#if (eq tab "notes")}}active{{/if}}" data-action="tab" data-group="item-primary" data-tab="notes">ЗАПИСИ</a>{{/if}}
 </nav>
 
 <div class="sheet-body">
@@ -239,6 +240,7 @@
   </div>
   {{/if}}
 
+  {{#if isGM}}
   <div class="tab {{#if (eq tab "notes")}}active{{/if}}" data-tab="notes" data-group="item-primary">
     <div class="item-section">
       <div class="item-section-title">ЗАМЕТКИ</div>
@@ -246,5 +248,6 @@
                     value="{{system.notes}}">{{{notesEnriched}}}</prose-mirror>
     </div>
   </div>
+  {{/if}}
 
 </div>

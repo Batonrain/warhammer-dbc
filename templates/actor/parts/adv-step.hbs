@@ -1,0 +1,6 @@
+{{!-- Точки взятых шагов и кнопка цены следующего: общие для Характеристики, Навыка и
+      специализации (строка — из module/sheets/slate-context.mjs, нажатия — tabs/slate.mjs).
+      Жёлтая точка — шаг выдан архетипом или расой, последняя купленная возвращает шаг. --}}
+<span class="adv-track">{{#each pips}}<i class="{{#if on}}on{{/if}}{{#if gift}} gift{{/if}}{{#if undo}} undo{{/if}}"{{#if undo}} data-action="advStep" data-dir="-1" data-scope="{{../scope}}" data-key="{{../key}}" data-index="{{../index}}" title="Вернуть шаг{{#if ../refund}} и {{../refund}} опыта{{/if}}"{{/if}}></i>{{/each}}</span>
+<button type="button" class="adv-catmark cat-{{cat}}{{#if aptOverridden}} own{{/if}}" data-action="rowOpen" data-row="{{row}}" title="Цена {{catWord}}{{#if aptSourceText}}. {{aptSourceText}}{{/if}}. Открыть ручную правку">{{letter}}</button>
+{{#if maxed}}<span class="adv-max">макс.</span>{{else}}<button type="button" class="adv-buy" data-action="advStep" data-dir="1" data-scope="{{scope}}" data-key="{{key}}" data-index="{{index}}" title="{{buyTitle}}"{{#if cant}} aria-disabled="true"{{/if}}><i class="fas fa-plus"></i>{{price}}</button>{{/if}}

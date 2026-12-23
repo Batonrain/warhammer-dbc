@@ -4,6 +4,8 @@
 // принимает массив предметов актора (duck typing, как у armorAgilityCap).
 
 import { itemHasName } from "./predicates.mjs";
+import { isImplantActive } from "./item-gates.mjs";
+import { qualityInfo } from "../constants/quality.mjs";
 
 /**
  * Базовый PR по Таланту на акторе, либо null, если Таланта нет — тогда
@@ -56,6 +58,44 @@ export function disciplineEprBonus(actor, power) {
     if (has) { bonus += src.bonus; labels.push(`${src.label} +${src.bonus}`); }
   }
   return { bonus, labels };
+}
+
+/**
+ * Из чего сложился бPR — для справки на «Мистике». Остаток между суммой и итогом
+ * дали эффекты (их имена) либо пределы: Тёмные Искусства, Поксус, Стадия Вампира.
+ * @returns {Array<{label: string, value: number}>}
+ */
+export function psyRatingParts({ talent, chains = 0, rating = 0, effects = [] }) {
+  if (talent === null || talent === undefined) return [{ label: "Вписан вручную", value: rating }];
+  const parts = [{ label: "Талант Psy Rating", value: talent }];
+  if (chains) parts.push({ label: "Порванные Цепи", value: chains });
+  const rest = rating - talent - chains;
+  if (rest) parts.push({ label: effects.length ? effects.join(", ") : "предел или Черта", value: rest });
+  return parts;
+}
+
+/**
+ * Psi-Amplifier / Пси-Усилитель (биоимплант Друкхари, «Ответвления», pdf 189):
+ * «+1 эPR … +15 к варп-феноменам и +5 к варп-прорывам». Качество меняет все три
+ * числа: Poor.Q — без эPR, +20/+10; Good.Q — +10 и без Прорывов; Best.Q — без
+ * дефекта. Действует только установленный имплант.
+ */
+const PSI_AMPLIFIER = Object.freeze({
+  poor:   { epr: 0, phen: 20, peril: 10 },
+  common: { epr: 1, phen: 15, peril: 5 },
+  good:   { epr: 1, phen: 10, peril: 0 },
+  best:   { epr: 1, phen: 0,  peril: 0 }
+});
+
+/** Вклад Пси-Усилителя в манифестацию: { epr, phen, peril, label } (нет импланта — нули). */
+export function psiAmplifier(actor) {
+  const item = [...(actor?.items ?? [])].find(i => i?.type === "implant" && itemHasName(i, "Psi-Amplifier") && isImplantActive(i));
+  if (!item) return { epr: 0, phen: 0, peril: 0, label: "" };
+  const { key, abbr } = qualityInfo(item.system?.quality);
+  const nums = { ...(PSI_AMPLIFIER[key] ?? PSI_AMPLIFIER.best) };
+  // Выбор Best.Q «Чистый канал»: «бонус к эPR становится +2» (не складывается). Остальные три — за столом.
+  if (key === "best" && (item.system?.chosenEffects ?? []).some(e => e?.label === "Чистый канал")) nums.epr = 2;
+  return { ...nums, label: `Пси-Усилитель (${abbr})` };
 }
 
 /** Child of the Warp / Дитя Варпа: «+1 PR при Усиленной манифестации». */

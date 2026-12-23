@@ -112,7 +112,7 @@
     <a class="item {{#if (eq tab "combat")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="combat">БОЙ</a>
     <a class="item {{#if (eq tab "effects")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="effects">ТЕЛО</a>
     <a class="item {{#if (eq tab "abilities")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="abilities">СПОСОБНОСТИ</a> <a class="item {{#if (eq tab "social")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="social">СОЦИУМ</a>
-    {{#if dp.showPsy}}<a class="item {{#if (eq tab "psy")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="psy">МИСТИКА</a>{{/if}}
+    {{#if (or dp.showPsy psyPowers.length)}}<a class="item {{#if (eq tab "psy")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="psy">МИСТИКА</a>{{/if}}
     <a class="item {{#if (eq tab "gear")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="gear">СНАРЯЖЕНИЕ</a>
     <a class="item {{#if (eq tab "advance")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="advance">РАЗВИТИЕ</a>
     <a class="item dp-tab-apotheosis {{#if (eq tab "apotheosis")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="apotheosis">АПОФЕОЗ</a>
@@ -125,7 +125,7 @@
     {{> "systems/warhammer-dbc/templates/actor/parts/tab-effects.hbs"}}
     {{> "systems/warhammer-dbc/templates/actor/parts/tab-abilities.hbs"}}
     {{> "systems/warhammer-dbc/templates/actor/parts/tab-social.hbs"}}
-    {{#if dp.showPsy}}{{> "systems/warhammer-dbc/templates/actor/parts/tab-psy.hbs"}}{{/if}}
+    {{#if (or dp.showPsy psyPowers.length)}}{{> "systems/warhammer-dbc/templates/actor/parts/tab-psy.hbs"}}{{/if}}
     {{> "systems/warhammer-dbc/templates/actor/parts/tab-gear.hbs"}}
     {{> "systems/warhammer-dbc/templates/actor/parts/tab-advance.hbs"}}
 

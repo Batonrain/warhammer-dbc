@@ -13,10 +13,11 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { deltaOwnedItems, unlinkedTokens } from "./unlinked-tokens.mjs";
+import { isGrantedPower } from "../rules/granted-powers.mjs";
 
-/** Вложенные Техночудеса с непроставленной ценой. */
+/** Вложенные Техночудеса с непроставленной ценой. У выданных архетипом 0 — и есть цена (rules/granted-powers.mjs). */
 export function zeroCostTechPowers(items = []) {
-  return [...items].filter(i => i.type === "techPower" && !(Number(i.system?.cost) || 0));
+  return [...items].filter(i => i.type === "techPower" && !(Number(i.system?.cost) || 0) && !isGrantedPower(i));
 }
 
 /**

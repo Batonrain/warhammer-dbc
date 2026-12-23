@@ -33,6 +33,7 @@
 
 import { ITEM_TYPES } from "../constants/items.mjs";
 import { contribOf } from "../rules/flesh-is-weak.mjs";
+import { isGrantedPower } from "../rules/granted-powers.mjs";
 
 const FLAG = "warhammer-dbc";
 const BASELINE_PATH = "contentSync.baseline";
@@ -286,6 +287,9 @@ export function diffItemAgainstPack(item, packDoc) {
   // Механика и эффекты идут последними и на равных правах с полями system
   // (wdbc-lddr, wdbc-9aj9).
   for (const path of [...Object.keys(packDoc.system || {}), MECH_PATH, EFFECTS_PATH]) {
+    // Выданная сила бесплатна (cost 0): книжная цена пака ей не «обновление», иначе
+    // первый же прогон вернул бы списание опыта (rules/granted-powers.mjs).
+    if (path === "cost" && isGrantedPower(item)) continue;
     const packVal = valueAt(packDoc, path);
     const baseVal = baselineFor(item, path);
     // Рейтинг Machine несёт +N от Таланта «Плоть Слаба» (флаг вклада). Опора рейтинга
