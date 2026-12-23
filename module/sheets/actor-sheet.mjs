@@ -143,6 +143,7 @@ import { lerneanIgnoresArmourPenalty } from "../rules/lernean.mjs";
 import { socialDouble } from "../rules/veteran-doubles.mjs";
 import { actorHasAspectPath } from "../constants/aeldari-paths.mjs";
 import { zeroBlankNumbers } from "../helpers/blank-zero.mjs";
+import { activateOptionPopups } from "./option-popup.mjs";
 import { clearHololithBriefing } from "../combat/hololith-briefing.mjs";
 import { restoreJudgementTrophy } from "../combat/trophy-kill.mjs";
 import { markPreyFromTarget } from "../combat/marked-prey.mjs";
@@ -2064,6 +2065,7 @@ export class WarhammerCharacterSheet
     // выбора, если мир его требует). Сам <select> не привязан к system.*.
     on(".hw-select", "change", ev => applyHomeworld(this.actor, ev.currentTarget.value));
     on(".dv-select", "change", ev => applyDivination(this.actor, ev.currentTarget.value));
+    activateOptionPopups(el);
 
     // ── Вкладка ГЕМУНКУЛ ──────────────────────────────────────────────────
     activateHaemonculusListeners(html, this.actor);

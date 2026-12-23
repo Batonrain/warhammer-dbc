@@ -501,13 +501,13 @@ export function characterContext(actor) {
   context.ynnariPast      = system.ynnariPast || "";
   context.ynnariPastLabel = raceDef(system.ynnariPast)?.label || "";
   context.ynnariPastOptions = (raceDef("ynnari")?.pastRaces || [])
-    .map(k => ({ key: k, label: raceDef(k)?.label || k }));
+    .map(k => ({ key: k, label: raceDef(k)?.label || k, text: raceDef(k)?.desc }));
   // Арлекин: выбор «Прошлого» (изначальной расы) и её бонусы + Черты Арлекина.
   context.isHarlequin        = system.race === "harlequin";
   context.harlequinPast      = system.harlequinPast || "";
   context.harlequinPastLabel = raceDef(system.harlequinPast)?.label || "";
   context.harlequinPastOptions = (raceDef("harlequin")?.pastRaces || [])
-    .map(k => ({ key: k, label: raceDef(k)?.label || k }));
+    .map(k => ({ key: k, label: raceDef(k)?.label || k, text: raceDef(k)?.desc }));
   context.masqueOptions  = buildMasqueOptions(system.harlequinMasque || "");
   context.selectedMasque = getMasque(system.harlequinMasque || "");
 

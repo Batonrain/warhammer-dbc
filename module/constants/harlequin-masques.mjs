@@ -5,6 +5,8 @@
 //  Света/Сумерек/Ночи, который входит в Черту Myriad Masks).
 // ════════════════════════════════════════════════════════════════════════
 
+import { tipAttrs } from "../helpers/mod-text.mjs";
+
 export const HARLEQUIN_MASQUES = [
   { id: "endlessSong", label: "Маска Непрекращающейся Песни", chars: "+5 I, +3 W",
     special: "Peer (Мир-Корабль Ультве, Саламандры); Common Lore (Nocturne)+10, Linguistics (Nocturnal), Trade (Armourer, Weaponsmith)+10. Известна трагедия Двух Потерянных Примархов (а Великому Арлекину маски — судьба одного из них)." },
@@ -34,7 +36,7 @@ export function buildMasqueOptions(selectedId) {
   let html = `<option value="">— не выбрана —</option>`;
   for (const m of HARLEQUIN_MASQUES) {
     const sel = m.id === selectedId ? " selected" : "";
-    html += `<option value="${m.id}"${sel}>${m.label}</option>`;
+    html += `<option value="${m.id}"${sel}${tipAttrs({ mods: m.chars, text: m.special })}>${m.label}</option>`;
   }
   return html;
 }

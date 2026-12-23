@@ -1736,6 +1736,29 @@ body.wh-aiming #board, body.wh-aiming canvas {
 .legion-body .legion-form p { margin: 14px 0 0; font-size: .84em; line-height: 1.45; color: var(--wh-text-mid); }
 @media (max-width: 760px) { .duo-body { grid-template-columns: 220px minmax(0, 1fr); } .duo-body .duo-art { display: none; } }
 
+/* ══ Список вариантов с карточкой (sheets/option-popup.mjs) ═══════════════
+   Лежит в верхнем слое. Рамка в цвет Бога (--gc), бонус и штраф всегда зелёный
+   и красный. Остальные цвета свои: у листа Демон-Принца нет тёмных токенов. */
+.opt-pop {
+  position: fixed; inset: auto; margin: 0; padding: 0; overflow: visible; background: none; border: 0;
+  display: flex; align-items: flex-start; gap: 4px; font-size: 14px; color: #e4f5ec; --opt-c: var(--gc, #4dffa6);
+}
+.opt-pop.up { align-items: flex-end; }
+.opt-pop.flip { flex-direction: row-reverse; }
+.opt-pop > * { max-height: var(--opt-h); overflow-y: auto; background: color-mix(in srgb, var(--opt-c) 7%, #071210); border: 1px solid color-mix(in srgb, var(--opt-c) 55%, #071210); border-radius: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.6); scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--opt-c) 55%, #071210) transparent; }
+.opt-pop .opt-list { flex: none; box-sizing: border-box; padding: 4px 0; outline: 0; overscroll-behavior: contain; }
+.opt-pop h4 { margin: 0; padding: 8px 12px 3px; font: inherit; font-size: .8em; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--opt-c) 60%, #cfe0d8); border: 0; }
+.opt-pop [role="option"] { padding: 4px 12px; line-height: 1.35; cursor: pointer; }
+.opt-pop [role="option"][aria-selected="true"] { box-shadow: inset 3px 0 0 var(--opt-c); }
+.opt-pop [role="option"].active { color: #fff; background: color-mix(in srgb, var(--opt-c) 24%, transparent); }
+.opt-pop .opt-card { flex: none; box-sizing: border-box; width: 326px; padding: 10px 14px 12px; }
+.opt-pop .opt-card[hidden] { display: none; }
+.opt-pop .opt-card strong { display: block; font-size: 1.08em; line-height: 1.3; }
+.opt-pop .opt-card p { margin: 6px 0 0; font-size: .94em; line-height: 1.45; }
+.opt-pop .opt-card .opt-mods { font-size: 1.08em; }
+.opt-pop .st-plus { color: #7fffba; }
+.opt-pop .st-minus { color: #ff9a86; }
+
 /* Предупреждение при покупке элитного архетипа с невыполненными требованиями. */
 .wh-elite-warn .elite-warn-list {
   margin: 6px 0; padding-left: 20px; color: #ff9a9a; font-size: .9em;

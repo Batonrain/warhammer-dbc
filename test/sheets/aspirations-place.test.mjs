@@ -20,7 +20,7 @@ const DOSSIER = read("templates/actor/parts/tab-dossier.hbs");
 
 describe("место Стремлений на листе", () => {
   it("выбор, «Своё» и очистка живут на «Досье»", () => {
-    expect(DOSSIER).toContain("aspirationSlots");
+    expect(DOSSIER).toContain("dossier.aspirations");
     expect(DOSSIER).toContain("aspir-select");
     expect(DOSSIER).toContain("aspir-custom-name");
     expect(DOSSIER).toContain("aspir-custom-mods");

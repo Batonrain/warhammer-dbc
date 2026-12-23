@@ -6,6 +6,8 @@
 //  special — особенность (справка).
 // ════════════════════════════════════════════════════════════════════════
 
+import { tipAttrs } from "../helpers/mod-text.mjs";
+
 export const DRUKHARI_KABALS = [
   { id: "kab_bagrovoy_slezy", label: "Кабал Багровой Слезы", chars: "+5 W, –3 S",
     special: "Неприятный Опыт: Противники, верящие в Бога-Императора, получают −10 на сопротивление Запугиванию/Страху/Шоку/Панике/Подавлению и не могут применять против персонажа Чудеса Веры и светлую Демонологию." },
@@ -197,7 +199,7 @@ export function buildDrukhariFactionOptions(selectedId) {
     html += `<optgroup label="${g.label}">`;
     for (const f of g.list) {
       const sel = f.id === selectedId ? " selected" : "";
-      html += `<option value="${f.id}"${sel}>${f.label}</option>`;
+      html += `<option value="${f.id}"${sel}${tipAttrs({ mods: f.chars, text: f.special })}>${f.label}</option>`;
     }
     html += `</optgroup>`;
   }
@@ -250,7 +252,7 @@ export function buildDrukhariDistrictOptions(selectedId) {
   let html = `<option value="">— не выбран —</option>`;
   for (const d of DRUKHARI_DISTRICTS) {
     const sel = d.id === selectedId ? " selected" : "";
-    html += `<option value="${d.id}"${sel}>${d.label}</option>`;
+    html += `<option value="${d.id}"${sel}${tipAttrs({ mods: d.chars, text: d.special })}>${d.label}</option>`;
   }
   return html;
 }

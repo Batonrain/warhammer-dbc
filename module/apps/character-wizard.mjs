@@ -69,7 +69,9 @@ import { archetypeEntries, archetypesForRace, applyArchetype, actorArchetypeItem
 import { withMechCollector, describeMechEntry, syncRankAndFileGrants } from "./mechanics.mjs";
 import { TALENT_ALIAS, TALENT_CHOICE_SEP } from "../sheets/actor-sheet.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { tipAttrs } from "../helpers/mod-text.mjs";
 import { testCardHtml } from "../helpers/test-card.mjs";
+import { activateOptionPopups } from "../sheets/option-popup.mjs";
 import { openCompendiumBrowser, weaponTypeFolderIds } from "./compendium-browser.mjs";
 import { isUnrated } from "./compendium-filters.mjs";
 import {
@@ -1089,7 +1091,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     const aspirRaw = Array.isArray(sys.aspirations?.slots) ? sys.aspirations.slots : [];
     const aspirationSlots = ASPIRATION_TABLES.map((t, idx) => {
       const a = aspirRaw[idx];
-      const options = aspirationOptions(t.key).map(e => ({ id: e.key, name: e.name, mods: e.mods }));
+      const options = aspirationOptions(t.key).map(e => ({ id: e.key, name: e.name, tip: tipAttrs({ mods: e.mods, text: e.description }) }));
       if (a && a.custom) return { idx, label: t.label, options, custom: true, id: "", name: a.name || "", mods: a.mods || "" };
       const e = aspirationByKey(a?.id || a);
       return { idx, label: t.label, options, custom: false, id: a?.id || a || "", noMods: !!a?.noMods, pickState: a?.noMods ? "none" : aspirationPickState(actor, idx, e), name: e?.name || "", mods: e?.mods || "" };
@@ -2291,6 +2293,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     // DOM. Тот же приём, что в actor-sheet.mjs (_onRender).
     const html = globalThis.$(el);
     const on = (sel, ev, fn) => el.querySelectorAll(sel).forEach(n => n.addEventListener(ev, fn));
+    activateOptionPopups(el);
 
     on(".wiz-gear-sel", "change", ev => {
       this.gearPicks[Number(ev.currentTarget.dataset.ci)] = ev.currentTarget.value;

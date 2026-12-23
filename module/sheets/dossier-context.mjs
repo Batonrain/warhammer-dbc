@@ -8,11 +8,12 @@
 //  актора, сам ничего не пишет.
 // ════════════════════════════════════════════════════════════════════════════
 
-import { actorArchetypeItem, archetypeEntries } from "../apps/archetypes.mjs";
+import { archetypeEntries } from "../apps/archetypes.mjs";
 import { aptitudeLine } from "../apps/aptitude-picker.mjs";
 import { patronLine } from "../apps/patron-picker.mjs";
 import { raceDef, subraceEntries } from "../apps/race-library.mjs";
 import { splitBiName, mainName } from "../helpers/bi-name.mjs";
+import { modsHtml, tipAttrs } from "../helpers/mod-text.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { eliteOrdinal } from "../rules/elite-requirements.mjs";
 import { eliteTakenForPrice } from "../rules/fated-path.mjs";
@@ -37,11 +38,11 @@ function subraceCard({ subraceSlot: slot, showSubrace, subraceHint }) {
   return { hint: subraceHint, picked: slot && { ...splitBiName(slot.name), applied: slot.applied, desc: clipText(subraceEntries()[slot.key]?.effect) } };
 }
 
-function archetypeCard(actor, ctx) {
+function archetypeCard(ctx) {
   const opt = (ctx.archetype?.groups ?? []).flatMap(g => g.opts ?? []).find(o => o.selected && o.key);
   if (!opt) return null;
-  const def = archetypeEntries()[opt.key] ?? {}, img = actorArchetypeItem(actor)?.img || def.img || "";
-  return { ...splitBiName(opt.name), img: /\.svg$/i.test(img) ? "" : img, desc: clipText(def.trait?.benefit || def.desc, 340) };
+  const def = archetypeEntries()[opt.key] ?? {};
+  return { ...splitBiName(opt.name), desc: clipText(def.trait?.benefit || def.desc, 340) };
 }
 
 // ── Элитные архетипы ────────────────────────────────────────────────────────
@@ -57,7 +58,7 @@ export function eliteRows(actor) {
     const item = items.find(it => it.name === name), s = item?.system ?? {};
     return {
       ...splitBiName(name), name, id: item?.id ?? "", nth: eliteOrdinal(i), paid: Number(s.paidCost) || 0,
-      chars: s.charBonus || "", traits: [...(s.traits ?? [])].map(mainName).join(", ")
+      chars: modsHtml(s.charBonus), traits: [...(s.traits ?? [])].map(mainName).join(", ")
     };
   });
 }
@@ -72,17 +73,18 @@ export function nextEliteText(taken) {
 // ── Происхождение ───────────────────────────────────────────────────────────
 
 const optionsHtml = (list, selected, none) => `<option value="">${none}</option>`
-  + list.map(o => `<option value="${esc(o.key)}"${o.key === selected ? " selected" : ""}>${esc(o.label)}</option>`).join("");
+  + list.map(o => `<option value="${esc(o.key)}"${o.key === selected ? " selected" : ""}${tipAttrs(o)}>${esc(o.label)}</option>`).join("");
 
 /**
- * Строки происхождения: { label, value, text, field }. field говорит, чем строку
+ * Строки происхождения: { label, value, mods, text, field }. mods — раскрашенные
+ * модификаторы (HTML), text — обычный текст. field говорит, чем строку
  * правят: поле актора (name) списком или вводом, список со своим обработчиком
  * (cls) или окно легиона (legion).
  */
 function originRows(actor, ctx) {
   const s = actor.system, rows = [];
-  const add = (label, value, text, field) => rows.push({ label, value: value || "", text: text || "", field });
-  const book = (label, name, picked, options) => add(label, picked?.label ?? picked?.name, [picked?.chars, picked?.special].filter(Boolean).join(". "), { name, options });
+  const add = (label, value, text, field, mods = "") => rows.push({ label, value: value || "", mods: modsHtml(mods), text: text || "", field });
+  const book = (label, name, picked, options) => add(label, picked?.label ?? picked?.name, picked?.special, { name, options }, picked?.chars);
 
   if (s.subrace === "navigator") add("Дом Навигатора", s.navigatorHouse, "", { name: "system.navigatorHouse", input: true });
   if (ctx.isYnnari) add("Прошлое", mainName(ctx.ynnariPastLabel ?? ""), "Бывшая раса, её бонусы наследуются",
@@ -102,10 +104,10 @@ function originRows(actor, ctx) {
     add("Геносемя", ctx.headerGeneSeedName, ctx.geneSeedText, { legion: true });
     add("Культура", ctx.headerCultureName, ctx.cultureText, { legion: true });
   }
-  if (ctx.homeworld) add("Родной мир", ctx.homeworld.label, [ctx.homeworld.charLabel, ctx.homeworld.featureName].filter(Boolean).join(". "),
-    { cls: "hw-select", options: optionsHtml([{ key: "random", label: "🎲 Выбрать случайно" }, ...ctx.homeworld.options], ctx.homeworld.current, "— не выбран —") });
-  if (ctx.divination) add("Предсказание", ctx.divination.label, ctx.divination.effect,
-    { cls: "dv-select", options: optionsHtml([{ key: "random", label: "🎲 Бросить к100" }, ...ctx.divination.options.map(o => ({ key: o.key, label: o.name }))], ctx.divination.current, "— не выбрано —") });
+  if (ctx.homeworld) add("Родной мир", ctx.homeworld.label, ctx.homeworld.featureName,
+    { cls: "hw-select", options: optionsHtml([{ key: "random", label: "🎲 Выбрать случайно" }, ...ctx.homeworld.options.map(o => ({ ...o, mods: o.chars }))], ctx.homeworld.current, "— не выбран —") }, ctx.homeworld.charLabel);
+  if (ctx.divination) add("Предсказание", ctx.divination.label, "",
+    { cls: "dv-select", options: optionsHtml([{ key: "random", label: "🎲 Бросить к100" }, ...ctx.divination.options.map(o => ({ ...o, label: o.name }))], ctx.divination.current, "— не выбрано —") }, ctx.divination.effect);
   return rows;
 }
 
@@ -115,13 +117,13 @@ export function dossierContext(actor, ctx) {
   return {
     race: raceCard(ctx),
     subrace: subraceCard(ctx),
-    archetype: archetypeCard(actor, ctx),
+    archetype: archetypeCard(ctx),
     elites,
     eliteSpent: elites.reduce((sum, e) => sum + e.paid, 0),
     eliteNext: nextEliteText(eliteTakenForPrice(actor)),
     god: patronLine({ god: actor.system.patronGod, stereotype: actor.system.patronStereotype }),
     aptLine: aptitudeLine(aptitudesOf(actor)),
     origin: originRows(actor, ctx),
-    aspirations: (ctx.aspirationSlots ?? []).map(a => ({ ...a, ...splitBiName(a.name) }))
+    aspirations: (ctx.aspirationSlots ?? []).map(a => ({ ...a, ...splitBiName(a.name), modsHtml: modsHtml(a.mods) }))
   };
 }

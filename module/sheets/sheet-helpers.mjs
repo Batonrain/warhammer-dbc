@@ -104,6 +104,7 @@ import { psyRatingFromTalents, psyRatingParts }      from "../rules/psyker.mjs";
 import { brokenChainsPrBonus }                       from "../rules/wild-psyker-talents.mjs";
 import { psySchools, searchKey }                     from "../rules/psy-schools.mjs";
 import { shortSpecialty } from "../helpers/bi-name.mjs";
+import { tipAttrs } from "../helpers/mod-text.mjs";
 import { mechFormulaTotalSafe }                      from "../rules/mech-formula.mjs";
 import { grappleOnlyHidden, isBiteName } from "../rules/integral-rating.mjs";
 import { hasResilienceTalent } from "../rules/resilience-talents.mjs";
@@ -1300,7 +1301,7 @@ function buildGetDataUncached(actor) {
 
   context.aspirationSlots = ASPIRATION_TABLES.map((t, idx) => {
     const a = aspirRaw[idx];
-    const options = aspirationOptions(t.key).map(e => ({ id: e.key, name: e.name, mods: e.mods }));
+    const options = aspirationOptions(t.key).map(e => ({ id: e.key, name: e.name, tip: tipAttrs({ mods: e.mods, text: e.description }) }));
     if (a && a.custom) return { idx, table: t.key, label: t.label, options, custom: true, id: "", name: a.name || "", mods: a.mods || "", desc: a.desc || "" };
     const e = aspirationByKey(a?.id || a);
     return { idx, table: t.key, label: t.label, options, custom: false, id: a?.id || a || "", noMods: !!a?.noMods, pickState: a?.noMods ? "none" : aspirationPickState(actor, idx, e), name: e?.name || "", mods: e?.mods || "", desc: e?.desc || "" };

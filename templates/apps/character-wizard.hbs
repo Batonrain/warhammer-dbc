@@ -63,7 +63,7 @@
         <select class="wiz-ynnari-past-sel">
           <option value="">— Прошлое —</option>
           {{#each ynnariPastOptions as |p|}}
-          <option value="{{p.key}}" {{#if (eq p.key ../ynnariPast)}}selected{{/if}}>{{p.label}}</option>
+          <option value="{{p.key}}" {{#if (eq p.key ../ynnariPast)}}selected{{/if}} data-text="{{p.text}}">{{p.label}}</option>
           {{/each}}
         </select>
       </div>
@@ -73,7 +73,7 @@
         <select class="wiz-harlequin-past-sel">
           <option value="">— Прошлое —</option>
           {{#each harlequinPastOptions as |p|}}
-          <option value="{{p.key}}" {{#if (eq p.key ../harlequinPast)}}selected{{/if}}>{{p.label}}</option>
+          <option value="{{p.key}}" {{#if (eq p.key ../harlequinPast)}}selected{{/if}} data-text="{{p.text}}">{{p.label}}</option>
           {{/each}}
         </select>
       </div>
@@ -122,7 +122,7 @@
           <option value="">— не выбрано —</option>
           <option value="random">🎲 Выбрать случайно</option>
           {{#each homeworld.options as |o|}}
-          <option value="{{o.key}}" {{#if o.selected}}selected{{/if}} title="{{o.chars}}">{{o.label}}</option>
+          <option value="{{o.key}}" {{#if o.selected}}selected{{/if}} data-mods="{{o.chars}}" data-effect="{{o.effect}}">{{o.label}}</option>
           {{/each}}
         </select>
       </div>
@@ -141,7 +141,7 @@
           <option value="">— не выбрано —</option>
           <option value="random">🎲 Бросить к100</option>
           {{#each divination.options as |o|}}
-          <option value="{{o.key}}" {{#if o.selected}}selected{{/if}}>{{o.name}}</option>
+          <option value="{{o.key}}" {{#if o.selected}}selected{{/if}} data-effect="{{o.effect}}">{{o.name}}</option>
           {{/each}}
         </select>
       </div>
@@ -398,7 +398,7 @@
             {{else}}
             <select class="aspir-select" data-index="{{a.idx}}" title="{{#if a.mods}}{{a.mods}}{{else}}Выберите Стремление{{/if}}">
               <option value="">— выбрать —</option>
-              {{#each a.options as |e|}}<option value="{{e.id}}" {{#if (eq e.id a.id)}}selected{{/if}} title="{{e.mods}}">{{e.name}}</option>{{/each}}
+              {{#each a.options as |e|}}<option value="{{e.id}}" {{#if (eq e.id a.id)}}selected{{/if}}{{{e.tip}}}>{{e.name}}</option>{{/each}}
               <option value="__custom__">Своё…</option>
             </select>
             {{/if}}

@@ -4,6 +4,8 @@
 //  (применяются в Базу при создании персонажа вручную), special — особенность.
 // ════════════════════════════════════════════════════════════════════════
 
+import { tipAttrs } from "../helpers/mod-text.mjs";
+
 export const AELDARI_WORLDS = [
   { id: "pautina", label: "Паутина", chars: "+3 P, +5 T, –3 F",
     special: "Выживший Чудом: Эльдар родился и выжил в Паутине только настоящим чудом. Персонаж получает Enemy и Hatred (Хаос) и Peer (Арлекины). Он получает F.L (SercamBelach)+10. Он может спокойно перемещаться по Паутине." },
@@ -211,7 +213,7 @@ export function buildWorldSelectOptions(selectedId) {
   let html = `<option value="">— не выбран —</option>`;
   for (const w of AELDARI_WORLDS) {
     const sel = w.id === selectedId ? " selected" : "";
-    html += `<option value="${w.id}"${sel}>${w.label}</option>`;
+    html += `<option value="${w.id}"${sel}${tipAttrs({ mods: w.chars, text: w.special })}>${w.label}</option>`;
   }
   return html;
 }
@@ -221,7 +223,7 @@ export function buildBandSelectOptions(selectedId) {
   let html = `<option value="">— не выбрана —</option>`;
   for (const b of AELDARI_CORSAIR_BANDS) {
     const sel = b.id === selectedId ? " selected" : "";
-    html += `<option value="${b.id}"${sel}>${b.label}</option>`;
+    html += `<option value="${b.id}"${sel}${tipAttrs({ mods: b.chars, text: b.special })}>${b.label}</option>`;
   }
   return html;
 }

@@ -51,10 +51,10 @@
             <select name="system.allegiance">{{#each dp.godOptions as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select>
           </label>
           {{#if divination}}<label class="dp-homeworld" title="Предсказание судьбы">Предсказание
-            <select class="dv-select"><option value="">— не выбрано —</option><option value="random">🎲 Бросить к100</option>{{#each divination.options as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}}>{{o.name}}</option>{{/each}}</select>
+            <select class="dv-select"><option value="">— не выбрано —</option><option value="random">🎲 Бросить к100</option>{{#each divination.options as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}} data-effect="{{o.effect}}">{{o.name}}</option>{{/each}}</select>
           </label>{{/if}}
           {{#if homeworld}}<label class="dp-homeworld" title="Родной мир: три модификатора Характеристик и Особенность">Происхождение
-            <select class="hw-select"><option value="">— не выбрано —</option><option value="random">🎲 Выбрать случайно</option>{{#each homeworld.options as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}}>{{o.label}} ({{o.chars}})</option>{{/each}}</select>
+            <select class="hw-select"><option value="">— не выбрано —</option><option value="random">🎲 Выбрать случайно</option>{{#each homeworld.options as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}} data-mods="{{o.chars}}" data-effect="{{o.effect}}">{{o.label}} ({{o.chars}})</option>{{/each}}</select>
           </label>{{/if}}
           <label title="Имя в смертной жизни">Смертное имя
             <input type="text" name="system.dp.mortalName" value="{{dp.mortalName}}" placeholder="— забыто —"/>

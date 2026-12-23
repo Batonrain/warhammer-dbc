@@ -71,6 +71,7 @@ export function homeworldSheetContext(actor) {
         key: o.key,
         label: HOMEWORLD_BY_KEY[o.key]?.label || o.name,
         chars: HOMEWORLD_BY_KEY[o.key] ? charModLabel(HOMEWORLD_BY_KEY[o.key].chars) : "",
+        effect: HOMEWORLD_BY_KEY[o.key] ? `${HOMEWORLD_BY_KEY[o.key].feature.name}: ${HOMEWORLD_BY_KEY[o.key].feature.desc}` : "",
         selected: o.key === cur
       }))
   };

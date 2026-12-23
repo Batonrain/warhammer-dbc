@@ -72,6 +72,18 @@ describe("происхождение", () => {
     expect(row.field.options).toContain('<option value="w" selected>&lt;b&gt;Мир&lt;/b&gt;</option>');
   });
 
+  it("вариант списка несёт подсказку, модификаторы выбранного раскрашены", () => {
+    const [world, omen] = rows({
+      homeworld: { current: "p", label: "Мир удовольствий", charLabel: "+3 F, −3 W", featureName: "Нега разума",
+                   options: [{ key: "p", label: "Мир удовольствий", chars: "+3 F, −3 W", effect: "Нега разума: +10 на тесты Зависимости." }] },
+      divination: { current: "", label: "", effect: "", options: [{ key: "m", name: "Лишь безумные будут процветать", effect: "W +3 и +3 очка Порчи." }] }
+    });
+    expect(world.field.options).toContain('data-mods="+3 F, −3 W" data-effect="Нега разума: +10 на тесты Зависимости."');
+    expect(world.field.options).toMatch(/<option value="random">/);
+    expect(world.mods).toBe('<b class="st-plus">+3 F</b>, <b class="st-minus">−3 W</b>');
+    expect(omen.field.options).toContain('data-effect="W +3 и +3 очка Порчи."');
+  });
+
   it("длинный текст режется по концу фразы", () => {
     expect(clipText("<p>Первая фраза. Вторая фраза длиннее первой.</p>", 20)).toBe("Первая фраза.");
     expect(clipText("коротко", 20)).toBe("коротко");
