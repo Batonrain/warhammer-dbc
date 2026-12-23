@@ -229,7 +229,7 @@ describe("окно атаки и кнопка", () => {
       const p = showAttackDialog(a, w, opts);
       captured.dice = Array.from({ length: 20 }, () => 5);
       await captured.press("roll", fakeForm({ "#atk-char": "bs", "#atk-modifier": "0", "#atk-aim": "",
-        "input[name='atk-rof']:checked": { value: "semi", dataset: { bonus: "0" } } }));
+        "#atk-rof option:checked": { value: "semi", dataset: { bonus: "0" } } }));
       await p;
       return Number((captured.chat.find(m => m.content.includes("Порог"))?.content ?? "")
         .match(/<label>Порог<\/label><b>(-?\d+)<\/b>/)?.[1]);

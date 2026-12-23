@@ -201,7 +201,7 @@ describe("Драгун / Мастер-Драгун: штраф стрельбы 
 
   it("поле подписано: видно, что снял Талант", () => {
     field("full", { weaponClass: "basic" }, [talentByKey(K.dragoon.key)]);
-    expect(html()).toMatch(/id="atk-mount-ranged"[^>]*title="[^"]*Драгун/);
+    expect(html()).toMatch(/id="atk-mount-ranged-row" title="[^"]*Драгун/);
   });
 });
 

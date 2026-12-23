@@ -64,7 +64,8 @@ export const MELEE_STANCES = {
     attackerMod: 20,
     // summary — чего нет в полях выше, а в ячейке Стойки показать надо
     // (rules/stance-summary.mjs); с shortDesc его сверяет тест.
-    summary: { plus: [["Удары по союзнику", "−20"]] },
+    // full — строки говорят то же, что весь текст: карточка списка его не повторяет.
+    summary: { full: true, plus: [["Удары по союзнику", "−20"]] },
     shortDesc: "Все атаки по персонажу +20. Атаки по союзникам рядом −20.",
     // «−20 союзникам рядом» и триггер свободной атаки автоматизированы
     // через module/combat/free-attack.mjs::coveringDefendersOf (Базовый/
@@ -79,7 +80,7 @@ export const MELEE_STANCES = {
   springing: {
     label: "Пружинящая", wsBonus: 0, dodgeBonus: 10, parryBonus: -10,
     minBalance: 0,
-    summary: { plus: [["Отскок", "+2"]], minus: [["S", "−10"], ["SPD", "−2"]] },
+    summary: { full: true, plus: [["Отскок", "+2"]], minus: [["S", "−10"], ["SPD", "−2"]] },
     shortDesc: "Уклонение +10, Парирование −10. SPD −2 для движения, +2 для отскока, тесты S −10.",
     note: "Оружие: Баланс не ниже 0. Уклонение +10, Парирование −10 — уже в пороге. SPD −2 для движения (и Вольта) и +2 для Отскока считаются в дистанциях сами, −10 к тестам S — тоже."
   },
@@ -122,6 +123,7 @@ export const MELEE_BASES = {
   },
   fullatk: {
     label: "Полная Атака", actionType: "Полудействие", wsBonus: 30,
+    summary: { minus: [["Нет Физических Избеганий", ""]] },
     shortDesc: "Полудействие. Приём +30. До след. хода нет Физ.Избеганий.",
     note: "Рукопашный приём с бонусом +30. До начала следующего Хода нельзя совершать Физические Избегания."
   },
@@ -130,11 +132,13 @@ export const MELEE_BASES = {
   recklessCharge: {
     label: "Безрассудный Натиск", actionType: "Полное действие", wsBonus: 30,
     requiresCapability: "berserker.core.recklessCharge",
+    summary: { minus: [["Нет Физических Избеганий", ""]] },
     shortDesc: "Полное действие. Движение ≥4м, приём +30. До след. хода нет Физ.Избеганий.",
     note: "Талант Reckless Charge. Натиск, скомбинированный с Полной Атакой: движение ≥4м, затем рукопашный приём с бонусом +30 (бонус Полной Атаки вместо бонуса Натиска). Считается одновременно Натиском и Полной Атакой: до начала следующего Хода нельзя совершать Физические Избегания."
   },
   careful: {
     label: "Осторожная Атака", actionType: "Полудействие", wsBonus: -10,
+    summary: { plus: [["Физические Избегания", "+10"]] },
     shortDesc: "Полудействие. Приём −10. До след. хода Избегания +10.",
     note: "Рукопашный приём со штрафом −10. До начала следующего Хода все Физические Избегания +10."
   },
@@ -160,6 +164,7 @@ export const MELEE_MANEUVERS = {
   },
   sweep: {
     label: "Широкий Взмах", wsBonus: 0,
+    summary: { full: true, minus: [["Без Избирательной", ""]] },
     categories: ["Булава", "Глефа", "Кистень", "Кнут", "Когти", "Меч", "Молот", "Нож", "Посох", "Топор"],
     note: "Уклонение от этой атаки −10. Парирование этой атаки +10. Не может быть Избирательной атакой.",
     targetDodgeMod: -10, targetParryMod: 10,
@@ -167,6 +172,7 @@ export const MELEE_MANEUVERS = {
   },
   thrust: {
     label: "Выпад", wsBonus: 0,
+    summary: { full: true, plus: [["RNG", "+1"]] },
     categories: ["Глефа", "Когти", "Копьё", "Меч", "Нож", "Посох", "Штык"],
     note: "Парирование этой атаки −10. Уклонение от неё +10. Оружие +1 к RNG для этой атаки.",
     targetDodgeMod: 10, targetParryMod: -10,
@@ -174,6 +180,7 @@ export const MELEE_MANEUVERS = {
   },
   saw: {
     label: "Пила", wsBonus: -10, bases: ["standard", "charge"],
+    summary: { plus: [["Мимо силовых куполов", ""]], minus: [["S.b в уроне вдвое", ""], ["RNG падает до", "0"]] },
     categories: ["Глефа", "Когти", "Копьё", "Меч", "Нож", "Топор", "Штык"],
     // Требование к самому оружию (свойство, не категория) — тот же принцип
     // гейта, что categories/minBalance у других Приёмов/Стоек (wdbc-x1nz.2.66.2,
@@ -189,6 +196,7 @@ export const MELEE_MANEUVERS = {
     // форсирует (attack-dialog.mjs::forcedAimValue); свой −20 здесь давал −40
     // и отнимал у Приёма скидку Локуса на голову (приёмка #516).
     label: "Оглушить", wsBonus: 0, bases: ["standard", "charge", "fullatk"],
+    summary: { plus: [["Оглушение вместо урона", ""]] },
     categories: ["Булава", "Кистень", "Кулаки", "Молот", "Посох", "Щит"],
     note: "Избирательная атака в голову (−20 прицела). Успех → Оглушение вместо урона.",
     targetDodgeMod: 0, targetParryMod: 0,
@@ -211,6 +219,7 @@ export const MELEE_MANEUVERS = {
   // rules/swift-weapon.mjs (core-12-m п.10), проверка в окне атаки.
   swift: {
     label: "Быстрая Атака", wsBonus: -10, bases: ["standard", "careful"], minBalance: -1,
+    summary: { plus: [["Попадание за каждый нечётный Успех", ""]] },
     requiresCapability: "technique.swiftAttack",
     note: "Талант Swift Attack / Быстрая Атака. База: Стандартная/Осторожная Атака; Оружие: Баланс не ниже −1. Базовая атака со штрафом −10. При Успехе — одно попадание за каждый нечётный Успех (1, 3, 5…) до WS.b. Только одним оружием в Ход (эта атака или Молниеносная).",
     targetDodgeMod: 0, targetParryMod: 0,
@@ -218,6 +227,7 @@ export const MELEE_MANEUVERS = {
   },
   lightning: {
     label: "Молниеносная Атака", wsBonus: -20, bases: ["standard", "careful"], minBalance: 0,
+    summary: { plus: [["Попадание за каждый Успех", ""]] },
     requiresCapability: "technique.lightningAttack",
     note: "Талант Lightning Attack / Молниеносная Атака. База: Стандартная/Осторожная Атака; Оружие: Баланс не ниже 0. Базовая атака со штрафом −20. При Успехе — одно попадание за каждый Успех до WS.b. Только одним оружием в Ход (эта атака или Быстрая).",
     targetDodgeMod: 0, targetParryMod: 0,
@@ -229,6 +239,7 @@ export const MELEE_MANEUVERS = {
   // Стрельбы на Бегу — rules/run-and-gun.mjs).
   bayonetCharge: {
     label: "Штыковая Атака", wsBonus: -10, categories: ["Штык"],
+    summary: { plus: [["Свободный выстрел при попадании", ""]] },
     requiresCapability: "meleeCore.core.bayonetCharge",
     note: "Талант Bayonet Charge / Штыковая Атака. База: любая; Оружие: штык. Базовая рукопашная атака со штрафом −10. При попадании — свободное действие: выстрел из оружия по противнику как в упор (+30 за расстояние, несмотря на связанность).",
     targetDodgeMod: 0, targetParryMod: 0,
@@ -241,6 +252,7 @@ export const MELEE_MANEUVERS = {
   // Concussive(0). Вторую атаку проводит окно (sheets/attack/dialog.mjs), ключ Concussive — combat/attack.mjs.
   reverseStrike: {
     label: "Обратный Удар", wsBonus: 0, bases: ["standard", "charge", "careful"],
+    summary: { plus: [["Сразу вторая атака посохом", ""]] },
     requiresCapability: "meleeCore.core.reverseStrike",
     requiresProfileLabel: "Посох", requiresGrips: ["2р", "Мх"],
     note: "Талант Reverse Strike / Обратный Удар. База: Стандартная/Натиск/Осторожная; Оружие: с профилем посоха или оружие категории «Посох», только в Хвате на обе руки. Базовая атака +0 выбранным профилем, затем сразу вторая с теми же модификаторами профилем посоха (отдельный бросок: Избегание и Парирование на каждую). Вторая получает Concussive(0), если у оружия его нет выше.",
@@ -255,6 +267,7 @@ export const MELEE_MANEUVERS = {
   // диалог его не отслеживает.
   freeattack: {
     label: "Свободная Атака", wsBonus: 0,
+    summary: { minus: [["Тратит Реакцию", ""]] },
     note: "Действие: Особое (Реакция). Раз в Раунд, когда другой персонаж покидает рукопашную с этим или проходит мимо, формируя и разрывая базовый контакт, персонаж может совершить по нему рукопашный приём с бонусом +0. Момент триггера — на усмотрение игрока/ГМ.",
     targetDodgeMod: 0, targetParryMod: 0, chatNote: "⚡ Реакция: Свободная Атака"
   }

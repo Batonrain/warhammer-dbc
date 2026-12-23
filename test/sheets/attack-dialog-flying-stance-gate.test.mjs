@@ -5,7 +5,8 @@
 // low/high) не учитывался вовсе.
 
 import { describe, it, expect, beforeEach } from "vitest";
-import { captured, resetCaptured } from "../support/foundry-stub.mjs";
+import { resetCaptured } from "../support/foundry-stub.mjs";
+import { atkOption } from "../support/attack-window.mjs";
 import { actorFor, weaponFor } from "../support/combat-fixtures.mjs";
 import { showAttackDialog } from "../../module/sheets/attack-dialog.mjs";
 
@@ -21,27 +22,25 @@ describe("Стойка — только в пешем бою: полёт (Низ
   it("altitude:'low' — доступна только Стандартная Стойка", () => {
     const sword = weaponFor({ weaponClass: "melee" });
     showAttackDialog(attacker({ items: [sword], movement: { altitude: "low" } }), sword);
-    expect(captured.dialog.content).not.toMatch(/name="atk-stance" value="aggressive"/);
+    expect(atkOption("atk-stance", "aggressive")).toBe("");
   });
 
   it("altitude:'high' — тоже блокирует", () => {
     const sword = weaponFor({ weaponClass: "melee" });
     showAttackDialog(attacker({ items: [sword], movement: { altitude: "high" } }), sword);
-    expect(captured.dialog.content).not.toMatch(/name="atk-stance" value="aggressive"/);
+    expect(atkOption("atk-stance", "aggressive")).toBe("");
   });
 
   it("altitude:'ground' — Стойки доступны как обычно (регресс)", () => {
     const sword = weaponFor({ weaponClass: "melee" });
     showAttackDialog(attacker({ items: [sword], movement: { altitude: "ground" } }), sword);
-    const html = captured.dialog.content;
-    expect(html).toMatch(/name="atk-stance" value="aggressive"/);
-    expect(html).not.toMatch(/name="atk-stance" value="aggressive"[^>]*disabled/);
+    expect(atkOption("atk-stance", "aggressive")).not.toBe("");
+    expect(atkOption("atk-stance", "aggressive")).not.toContain(" disabled");
   });
 
   it("altitude:'landed' (по умолчанию) — Стойки доступны как обычно (регресс)", () => {
     const sword = weaponFor({ weaponClass: "melee" });
     showAttackDialog(attacker({ items: [sword] }), sword);
-    const html = captured.dialog.content;
-    expect(html).toMatch(/name="atk-stance" value="aggressive"/);
+    expect(atkOption("atk-stance", "aggressive")).not.toBe("");
   });
 });

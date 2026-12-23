@@ -14,6 +14,7 @@
 
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { captured, resetCaptured, fakeForm } from "../support/foundry-stub.mjs";
+import { atkReceipt } from "../support/attack-window.mjs";
 import { actorFor, weaponFor, setTargets } from "../support/combat-fixtures.mjs";
 // Регистрирует источник правил «command» — в игре это делает импорт из hooks.mjs.
 import "../../module/combat/command-state.mjs";
@@ -46,7 +47,7 @@ async function rolledThreshold(actor, weapon, { melee = false } = {}) {
   captured.dice = [50, 5, 5, 5];
   await captured.press("roll", fakeForm({
     "#atk-char": melee ? "ws" : "bs", "#atk-modifier": "0", "#atk-aim": "",
-    ...(melee ? {} : { "input[name='atk-rof']:checked": { value: "single", dataset: { bonus: "0" } } })
+    ...(melee ? {} : { "#atk-rof option:checked": { value: "single", dataset: { bonus: "0" } } })
   }));
   await p;
   return thresholdInCard();
@@ -95,8 +96,7 @@ describe("Общая Команда «Атаки» (+Успехи×3) — в П�
     squadWithGeneralAttack();
     const gun = weaponFor();
     showAttackDialog(soldier(gun), gun);
-    const html = captured.dialog.content;
-    expect(html).toMatch(/rule-auto-mod"><span>Общая Команда \(Отряд «Копьё»\)<\/span><b>\+9<\/b>/);
+    expect(atkReceipt().text).toContain("Общая Команда (Отряд «Копьё») +9");
   });
 });
 
@@ -118,7 +118,7 @@ describe("Шок (стр. 53) — штраф строки в Пороге ата
   it("строка Шока видна в окне атаки", () => {
     const gun = weaponFor();
     showAttackDialog(shocked(soldier(gun)), gun);
-    expect(captured.dialog.content).toMatch(/rule-auto-mod"><span>😨 Шок<\/span><b>-10<\/b>/);
+    expect(atkReceipt().text).toContain("Шок −10");
   });
 });
 

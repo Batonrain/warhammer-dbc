@@ -6,6 +6,7 @@
 
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { captured, resetCaptured, fakeForm } from "../support/foundry-stub.mjs";
+import { atkOption } from "../support/attack-window.mjs";
 import { actorFor, weaponFor, setTargets } from "../support/combat-fixtures.mjs";
 import { showAttackDialog } from "../../module/sheets/attack-dialog.mjs";
 
@@ -40,7 +41,7 @@ function shooter(items, { reactions = 1, ap = 4 } = {}) {
 
 const form = (extra = {}) => fakeForm({
   "#atk-char": "bs", "#atk-modifier": "0", "#atk-aim": "",
-  "input[name='atk-rof']:checked": { value: "single", dataset: { bonus: "10" } },
+  "#atk-rof option:checked": { value: "single", dataset: { bonus: "10" } },
   ...extra
 });
 
@@ -52,15 +53,14 @@ beforeEach(() => { resetCaptured(); setTargets([]); globalThis.game.combat = und
 afterEach(() => { globalThis.game.combat = undefined; });
 
 describe("Полный Огонь в окне атаки", () => {
-  it("без Таланта галочки нет; с Талантом — есть, со списком стволов", () => {
+  it("без Таланта списка нет; с Талантом — есть, со стволами", () => {
     const w1 = rifle();
     showAttackDialog(shooter([w1]), w1);
     expect(captured.dialog.content).not.toContain("atk-full-fire");
     resetCaptured();
     const w2 = rifle();
     showAttackDialog(shooter([w2, FULL]), w2);
-    expect(captured.dialog.content).toContain('id="atk-full-fire"');
-    expect(captured.dialog.content).toContain('value="p:0"');
+    expect(atkOption("atk-full-fire-with", "p:0")).not.toBe("");
   });
 
   it("галочка даёт −10 основному выстрелу и вторую карточку с профилем-подствольником", async () => {
@@ -68,7 +68,7 @@ describe("Полный Огонь в окне атаки", () => {
     const a = shooter([w, FULL]);
     const p = showAttackDialog(a, w);
     captured.dice = [10, 3, 4, 4, 10, 3, 4, 4, 4, 4, 4, 4];
-    await captured.press("roll", form({ "#atk-full-fire": true, "#atk-full-fire-with": "p:0", "#atk-full-fire-rof": "single" }));
+    await captured.press("roll", form({ "#atk-full-fire-with": "p:0", "#atk-full-fire-rof": "single" }));
     await p;
     const th = thresholds();
     expect(th).toHaveLength(2);
@@ -87,7 +87,7 @@ describe("Полный Огонь в окне атаки", () => {
     const a = shooter([w, FULL]);
     const p = showAttackDialog(a, w);
     captured.dice = [10, 3, 4, 4, 10, 3, 4, 4, 4, 4, 4, 4];
-    await captured.press("roll", form({ "#atk-full-fire": true, "#atk-full-fire-with": "p:0", "#atk-full-fire-rof": "single",
+    await captured.press("roll", form({ "#atk-full-fire-with": "p:0", "#atk-full-fire-rof": "single",
       "#atk-aim": "arm", "#atk-aim option:checked": { value: "arm", dataset: { penalty: "-20" } } }));
     await p;
     // основной: 45 + 10 − 10 − 20 = 25; второй — тот же, но без −20 Избирательной
@@ -111,7 +111,7 @@ describe("Полный Огонь в окне атаки", () => {
     const a = shooter([w, FULL], { reactions: 1, ap: 4 });
     const p = showAttackDialog(a, w);
     captured.dice = [10, 3, 4, 4, 10, 3, 4, 4, 4, 4, 4, 4];
-    await captured.press("roll", form({ "#atk-full-fire": true, "#atk-full-fire-with": "p:0" }));
+    await captured.press("roll", form({ "#atk-full-fire-with": "p:0" }));
     await p;
     expect(a.system.actionPoints.value).toBe(3);
     expect(a.system.reactions.value).toBe(0);
@@ -123,7 +123,7 @@ describe("Полный Огонь в окне атаки", () => {
     const w = rifle();
     const a = shooter([w, FULL], { reactions: 0, ap: 4 });
     const p = showAttackDialog(a, w);
-    await captured.press("roll", form({ "#atk-full-fire": true, "#atk-full-fire-with": "p:0" }));
+    await captured.press("roll", form({ "#atk-full-fire-with": "p:0" }));
     expect(a.system.actionPoints.value).toBe(4);
     expect(captured.warnings.some(m => m.includes("Реакц"))).toBe(true);
     expect(thresholds()).toHaveLength(0);
@@ -137,7 +137,7 @@ describe("Полный Огонь в окне атаки", () => {
     w.system.profiles[0].magazineCur = 0;
     const a = shooter([w, FULL], { reactions: 1, ap: 4 });
     const p = showAttackDialog(a, w);
-    await captured.press("roll", form({ "#atk-full-fire": true, "#atk-full-fire-with": "p:0" }));
+    await captured.press("roll", form({ "#atk-full-fire-with": "p:0" }));
     expect(captured.warnings.some(m => m.includes("пуст"))).toBe(true);
     expect(a.system.actionPoints.value).toBe(4);
     expect(a.system.reactions.value).toBe(1);
@@ -151,7 +151,7 @@ describe("Полный Огонь в окне атаки", () => {
     const pistol = weaponFor({ weaponClass: "pistol", equipped: true }, { id: "pi", name: "Пистолет" });
     const a = shooter([w, pistol, FULL]);
     const p = showAttackDialog(a, w);
-    await captured.press("roll", form({ "#atk-full-fire": true, "#atk-full-fire-with": "p:0", "#atk-dual-wield": true, "#atk-off-hand": "pi" }));
+    await captured.press("roll", form({ "#atk-full-fire-with": "p:0", "#atk-dual-wield": true, "#atk-off-hand": "pi" }));
     expect(captured.warnings.some(m => m.includes("Обе руки"))).toBe(true);
     expect(thresholds()).toHaveLength(0);
     captured.dismiss();

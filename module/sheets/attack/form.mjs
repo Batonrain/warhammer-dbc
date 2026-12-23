@@ -32,26 +32,25 @@ export const FULL_ATTACK_CAPABILITY = "technique.baseFullAttack";
 export function readAttackForm(form, ammoConds) {
   const el   = sel => form.querySelector(sel);
   const all  = sel => [...form.querySelectorAll(sel)];
-  const on   = sel => !!el(sel)?.checked;
+  // .selected — у варианта списка: «В упор» теперь строка списка «Дистанция».
+  const on   = sel => { const e = el(sel); return !!(e?.checked || e?.selected); };
   const attr = (sel, key) => parseInt(el(sel)?.dataset?.[key]) || 0;
 
-  const ROF = "input[name='atk-rof']:checked";
+  const ROF = "#atk-rof option:checked";
 
-  // Стойка/База/Приём/Хват/Профиль — undefined, если в форме нет такой
-  // группы (стрелковое: только Профиль) или ничего не выбрано (не должно
-  // случиться — по одному option всегда checked), resolveSelection тогда
-  // берёт стартовое значение диалога.
-  const stanceKey    = el("input[name='atk-stance']:checked")?.value;
-  const baseKey      = el("input[name='atk-base']:checked")?.value;
-  const maneuverKey  = el("input[name='atk-maneuver']:checked")?.value;
-  const gripKeySel   = el("input[name='atk-grip']:checked")?.value;
-  const profIdxRaw   = el("input[name='atk-profile']:checked")?.value;
+  // Стойка/База/Приём/Хват/Профиль — undefined, если в форме нет такого
+  // списка (стрелковое: только Хват и Профиль), resolveSelection тогда берёт
+  // стартовое значение диалога.
+  const stanceKey    = el("#atk-stance option:checked")?.value;
+  const baseKey      = el("#atk-base option:checked")?.value;
+  const maneuverKey  = el("#atk-maneuver option:checked")?.value;
+  const gripKeySel   = el("#atk-grip option:checked")?.value;
+  const profIdxRaw   = el("#atk-profile option:checked")?.value;
   const profIdxSel   = profIdxRaw === undefined ? undefined : Number(profIdxRaw);
-  // Длина Оружия, правило 5 (wdbc-x1nz.2.67.2) — пилюли «Длина» есть только у
-  // оружия с диапазоном Rng (attack-dialog.mjs::lengthBlockHtml); undefined,
-  // если группы в форме нет вовсе — resolveSelection тогда берёт верхнюю
+  // Длина Оружия, правило 5 (wdbc-x1nz.2.67.2) — список «Длина» есть только у
+  // оружия с диапазоном Rng; undefined, если его в форме нет вовсе — resolveSelection тогда берёт верхнюю
   // границу range, как раньше.
-  const lengthRaw    = el("input[name='atk-length']:checked")?.value;
+  const lengthRaw    = el("#atk-length option:checked")?.value;
   const lengthSel    = lengthRaw === undefined ? undefined : Number(lengthRaw);
 
   const ammoSel = all(".atk-ammo-cond:checked")
@@ -60,8 +59,11 @@ export function readAttackForm(form, ammoConds) {
   // Галочки от реестра правил — тот же формат, что у Особенностей Происхождения
   // и предметных rollMods в диалоге броска навыка.
   let ruleMods = 0, halvePenalty = false;
+  const ruleParts = [];
   for (const cb of all(".rule-mod:checked")) {
-    ruleMods += parseInt(cb.dataset.value) || 0;
+    const value = parseInt(cb.dataset.value) || 0;
+    ruleMods += value;
+    ruleParts.push({ label: cb.dataset.name, value });
     if (cb.dataset.halve === "1") halvePenalty = true;
   }
 
@@ -72,6 +74,9 @@ export function readAttackForm(form, ammoConds) {
     [e.dataset.key, e.type === "checkbox" ? !!e.checked : (e.value || "")]));
   // Рунная Артиллерия (Питати): одиночный выстрел рунной пулей — строки дальности не в Порог.
   const runicArtilleryWaived = !!talentToggles.runicShot && el(ROF)?.value === "single";
+  // Ситуативные в порог, поимённо: у автоуспеха data-value уже 0, автопровал решает бросок сам.
+  const sitCounted = all(".atk-mod-cb:not([data-autofail]):checked")
+    .filter(cb => !(runicArtilleryWaived && cb.dataset.runicArtillery === "1"));
   // Пуля Искатель (rules/runic-shot.mjs::seekerThresholdOffset): что из отмеченного она гасит.
   const sumChecked = sel => all(sel).reduce((n, cb) => n + (parseInt(cb.dataset.value) || 0), 0);
   const seekerMelee = sumChecked(".atk-mod-cb[data-seeker='melee']:checked");
@@ -89,7 +94,7 @@ export function readAttackForm(form, ammoConds) {
     // Подпись нужна дублям Ветерана (rules/veteran-doubles.mjs) — без неё
     // Лорд Жнец/Убийца Чемпионов не узнавали свой бросок (QA 04.12).
     ? { mode: rerollEl.dataset.mode, rolls: parseInt(rerollEl.dataset.rolls) || 2,
-        label: rerollEl.parentElement?.textContent?.trim() || "Переброс" }
+        label: (rerollEl.text ?? rerollEl.parentElement?.textContent)?.trim() || "Переброс" }
     : null;
   const diceChoice = el(".dice-mode-opt:checked")?.value ?? "normal";
 
@@ -98,7 +103,7 @@ export function readAttackForm(form, ammoConds) {
     autoFail:   all(".atk-mod-cb[data-autofail]:checked").length > 0,
     // Причина автопровала — подпись отмеченной галочки без «(провал)» и пометок.
     autoFailLabel: all(".atk-mod-cb[data-autofail]:checked")
-      .map(cb => (cb.parentElement?.querySelector("span")?.textContent ?? "").replace(/\s*\(провал\).*$/, "").replace(/^[^\p{L}\p{N}]+/u, "").trim())
+      .map(cb => (cb.dataset?.name ?? cb.parentElement?.querySelector("span")?.textContent ?? "").replace(/\s*\(провал\).*$/, "").replace(/^[^\p{L}\p{N}]+/u, "").trim())
       .filter(Boolean).join(", "),
     // Беспомощная цель в упор/в рукопашной (см. specificMods выше) — авто-
     // успех и удвоенный урон вместо обычного порога, отдельно от autoFail.
@@ -108,14 +113,14 @@ export function readAttackForm(form, ammoConds) {
     // Обе руки одним действием (wdbc-3jlm). Само число штрафа форма не
     // считает — она только сообщает выбор; штраф собирает rules/dual-wield.mjs
     // по Талантам и паре оружия, а вписывает его в порог attack-dialog.mjs.
-    dualWield:  on("#atk-dual-wield"),
+    dualWield:  !!el("#atk-off-hand")?.value,
     offHandId:  el("#atk-off-hand")?.value || "",
     // Режим огня второй руки (wdbc-pb60, «Огонь из Всех Орудий»): свой
     // независимый контрол, по умолчанию «Одиночный» — то же поведение, что
     // было жёстко зашито раньше, просто теперь явное и переключаемое.
     offRofMode: el("#atk-off-rof")?.value || "single",
-    // Полный Огонь (rules/full-fire.mjs): галочка, второй ствол пары и его режим огня.
-    fullFire:     on("#atk-full-fire"),
+    // Полный Огонь (rules/full-fire.mjs): второй ствол пары и его режим огня.
+    fullFire:     !!el("#atk-full-fire-with")?.value,
     fullFireWith: el("#atk-full-fire-with")?.value || "",
     fullFireRof:  el("#atk-full-fire-rof")?.value || "single",
     // Мехадендриты в бою (rules/mechadendrites.mjs): "" | "focus" | "reaction".
@@ -130,12 +135,13 @@ export function readAttackForm(form, ammoConds) {
     // Коляски (штраф ниже/отсутствует) поле правится руками.
     mountRangedMod: parseInt(el("#atk-mount-ranged")?.value) || 0,
     // Стрельба на Подавление (стр. 34): RoF выбирает стрелок — полуавтомат
-    // (цели Подавление −10) или автомат (−20). Пилюля полуавтомата —
+    // (цели Подавление −10) или автомат (−20). Вариант полуавтомата —
     // «suppressionSemi», дальше по конвейеру это обычный режим "suppression"
     // с suppressionRof: "semi".
     rofMode:    el(ROF)?.value === "suppressionSemi" ? "suppression" : el(ROF)?.value,
     suppressionRof: el(ROF)?.value === "suppressionSemi" ? "semi"
       : el(ROF)?.value === "suppression" ? "full" : "",
+    rofKey:     el(ROF)?.value,
     rofBonus:   attr(ROF, "bonus"),
     // Fanning / Быстрый Курок (wdbc-fy33): RoF Длинной очереди 2..BS.b по
     // выбору — 0 значит «поля в форме нет» (Талант неактивен для этого броска).
@@ -193,16 +199,12 @@ export function readAttackForm(form, ammoConds) {
     // Прицеливание (wdbc-1rno.5): больше не поле формы — HUD-действие
     // ДО открытия этого окна, читатели используют ctx.currentAiming/
     // ctx.aimingBonus (attack-dialog.mjs), не readAttackForm.
-    // Отмеченные ситуативные: сумма — в порог, список — в сводку заголовка.
-    sitPicked:  all(".atk-mod-cb:checked"),
-    // data-value уже 0 у автоуспеха (см. makeMods выше), поэтому отдельно
-    // исключать его из суммы не нужно — селектор тот же, что и раньше.
-    sitMods:    all(".atk-mod-cb:not([data-autofail]):checked")
-      .filter(cb => !(runicArtilleryWaived && cb.dataset.runicArtillery === "1"))
-      .reduce((n, cb) => n + (parseInt(cb.dataset.value) || 0), 0),
+    // off — ключ пункта меню: по нему чек снимает галочку крестиком.
+    sitParts:   sitCounted.map(cb => ({ label: cb.dataset.name, value: parseInt(cb.dataset.value) || 0, off: cb.disabled ? "" : cb.dataset.mod })),
+    sitMods:    sitCounted.reduce((n, cb) => n + (parseInt(cb.dataset.value) || 0), 0),
     ammoSel,
     ammoMods:   ammoSel.reduce((n, c) => n + (c.atk || 0), 0),
-    ruleMods, halvePenalty,
+    ruleMods, ruleParts, halvePenalty,
     allOut,
     extraBonus: allOut ? 20 : 0,
     autoHit: on("#atk-autohit"),
@@ -218,7 +220,7 @@ export function readAttackForm(form, ammoConds) {
     // Выстрел в упор (строка «Дистанция в упор») и Выпуск Батареи (rules/batpack-dump.mjs).
     pointBlank: on("#atk-point-blank"),
     // Отмеченная полоса дистанции (Короткая/Дальняя/…) — урон модов по дистанции (И-2).
-    rangeBand: form.querySelector?.("input.atk-mod-cb[data-band]:checked")?.dataset?.band ?? "",
+    rangeBand: form.querySelector?.(".atk-mod-cb[data-band]:checked")?.dataset?.band ?? "",
     batpackDump: on("#atk-batpack"),
     // Скрытая атака (стр. 12, wdbc-x1nz.2.29): «Избегание невозможно от
     // атаки, о которой цель не знает» — см. #atk-mod-hidden в commonMods выше.
@@ -228,9 +230,9 @@ export function readAttackForm(form, ammoConds) {
     // Elimination и подобным находкам, не только сумме в общий Порог.
     targetSurprised: on("#atk-mod-surprised"),
     // Прицеливание при «Обе руки» (стр. 12, wdbc-x1nz.2.41): «только ОДНА из
-    // атак получает бонус» — выбор руки, по умолчанию основная (радио может
+    // атак получает бонус» — выбор руки, по умолчанию основная (списка может
     // не быть в форме вовсе, если Прицеливание не активно — тогда "main").
-    aimHand: el("input[name='atk-aim-hand']:checked")?.value || "main",
+    aimHand: el("#atk-aim-hand")?.value || "main",
     // Перемены (Change, стр. 74 Книги Аэльдари): цель бездушна/техника → +X Pen.
     changeSoulless: on("#atk-change-soulless"),
     weaponOff:  on("#atk-weaponoff"),

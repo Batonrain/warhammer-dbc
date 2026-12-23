@@ -8,8 +8,8 @@
 //  та же измеренная дистанция может попасть в другую полосу. Здесь окно
 //  пересчитывает автоотметку и подсказку «Дистанции» вслед за галочкой.
 //
-//  Руками отмеченные полосы не трогаем: перестраиваем отметки, только пока
-//  они ровно такие, какими их поставил сам расчёт («нетронутые»).
+//  Выбранную руками полосу не трогаем: переставляем её, только пока стоит та,
+//  которую поставил сам расчёт.
 // ════════════════════════════════════════════════════════════════════════════
 
 import { rangeBandKey } from "../../rules/tactical-map.mjs";
@@ -48,13 +48,15 @@ export function createMaximalRangeSync(form, range) {
       if (short.checked === was) short.checked = range.edgeM <= (range.gripRange + bonus(maximal)) / 2;
     }
 
-    const bands = [...form.querySelectorAll("input.atk-mod-cb[data-band]")];
-    const untouched = bands.every(cb => cb.disabled || cb.checked === (cb.dataset.band === oldKey));
-    if (!untouched) return;
-    for (const cb of bands) {
-      if (cb.disabled) continue;
-      cb.checked = cb.dataset.band === newKey;
-      cb.closest?.("label")?.classList?.toggle("atk-mod-auto", cb.checked);
+    // Метры в названиях полос растут вместе с дальностью (data-far — название при +10 Rng).
+    const select = form.querySelector("#atk-distance");
+    if (!select?.options) return;
+    for (const option of select.options) {
+      if (!option.dataset.far) continue;
+      option.dataset.near ??= option.text;
+      option.text = maximal ? option.dataset.far : option.dataset.near;
     }
+    const bandOf = key => ([...select.options].some(o => o.value === key) ? key : "");
+    if (select.value === bandOf(oldKey)) select.value = bandOf(newKey);
   };
 }

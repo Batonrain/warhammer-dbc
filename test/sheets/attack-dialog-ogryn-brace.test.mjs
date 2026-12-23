@@ -8,21 +8,12 @@
 // здесь галочка ровно компенсирует уже посчитанный штраф.
 
 import { describe, it, expect, beforeEach } from "vitest";
-import { captured, resetCaptured } from "../support/foundry-stub.mjs";
+import { resetCaptured } from "../support/foundry-stub.mjs";
+import { atkMod } from "../support/attack-window.mjs";
 import { actorFor, weaponFor, setTargets } from "../support/combat-fixtures.mjs";
 import { showAttackDialog } from "../../module/sheets/attack-dialog.mjs";
 
-const html = () => captured.dialog?.content ?? "";
-
-/** Значение data-value у галочки с этой меткой (null — галочки нет вовсе). */
-function modValue(label) {
-  const idx = html().indexOf(`<span>${label} (`);
-  if (idx < 0) return null;
-  const before = html().slice(Math.max(0, idx - 400), idx);
-  const inputTag = before.slice(before.lastIndexOf("<input"));
-  const m = inputTag.match(/data-value="(-?\d+)"/);
-  return m ? Number(m[1]) : null;
-}
+const modValue = label => atkMod(label)?.value ?? null;
 
 const ogrynized = (extra = {}) =>
   weaponFor({ weaponClass: "melee", weaponProps: [{ key: "ogryned" }], ...extra },

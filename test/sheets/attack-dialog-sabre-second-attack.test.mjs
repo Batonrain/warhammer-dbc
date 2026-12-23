@@ -8,6 +8,7 @@
 
 import { describe, it, expect, beforeEach } from "vitest";
 import { captured, resetCaptured, fakeForm } from "../support/foundry-stub.mjs";
+import { atkBox } from "../support/attack-window.mjs";
 import { actorFor, weaponFor, setTargets } from "../support/combat-fixtures.mjs";
 import { showAttackDialog } from "../../module/sheets/attack-dialog.mjs";
 import { SABRE_PENDING_FLAG, sabreSecondAttackBlockReason } from "../../module/combat/sabre-second-attack.mjs";
@@ -71,7 +72,7 @@ describe("Сабля: эффект (отменяет +20 Верховой Ата
     captured.dice = [10, 3];
 
     await captured.press("roll", attackForm({
-      "input[name='atk-base']:checked": { value: "mounted" },
+      "#atk-base option:checked": { value: "mounted" },
       "#atk-sabre-second-attack": true
     }));
     await p;
@@ -90,7 +91,7 @@ describe("Сабля: эффект (отменяет +20 Верховой Ата
     captured.dice = [10, 3];
 
     await captured.press("roll", attackForm({
-      "input[name='atk-base']:checked": { value: "mounted" }
+      "#atk-base option:checked": { value: "mounted" }
     }));
     await p;
 
@@ -104,7 +105,7 @@ describe("Сабля: эффект (отменяет +20 Верховой Ата
     captured.dice = [10, 3];
 
     await captured.press("roll", attackForm({
-      "input[name='atk-base']:checked": { value: "standard" },
+      "#atk-base option:checked": { value: "standard" },
       "#atk-sabre-second-attack": true
     }));
     await p;
@@ -131,7 +132,7 @@ describe("Сабля: первая атака взводит вторую", () =
     const p = showAttackDialog(actor, weapon);
     captured.dice = [10, 3];
     await captured.press("roll", attackForm({
-      "input[name='atk-base']:checked": { value: "mounted" },
+      "#atk-base option:checked": { value: "mounted" },
       "#atk-sabre-second-attack": true
     }));
     await p;
@@ -144,7 +145,7 @@ describe("Сабля: первая атака взводит вторую", () =
     const actor = attacker({ items: [weapon], mount: { uuid: "Actor.mount-1" } });
     const p = showAttackDialog(actor, weapon);
     captured.dice = [10, 3];
-    await captured.press("roll", attackForm({ "input[name='atk-base']:checked": { value: "mounted" } }));
+    await captured.press("roll", attackForm({ "#atk-base option:checked": { value: "mounted" } }));
     await p;
     expect(actor.getFlag("warhammer-dbc", SABRE_PENDING_FLAG)).toBeUndefined();
     expect(captured.chat.at(-1).content).not.toContain("wh-sabre-second-attack-btn");
@@ -176,11 +177,11 @@ describe("Сабля: вторая атака", () => {
     await actor.setFlag("warhammer-dbc", SABRE_PENDING_FLAG, { itemId: "sabre-1", firstTargetUuid: "Scene.s.Token.A" });
     targetToken("Scene.s.Token.B");
     const p = showAttackDialog(actor, weapon, { sabreSecondAttack: true, forceBase: "mounted" });
-    expect(captured.dialog.content).toMatch(/id="atk-sabre-second-attack" checked disabled/);
+    expect(atkBox("Сабля: вторая атака")).toMatch(/id="atk-sabre-second-attack".* checked disabled/);
     captured.dice = [10, 3];
     // Игрок пытается подсунуть Полную Атаку — База всё равно Верховая.
     await captured.press("roll", attackForm({
-      "input[name='atk-base']:checked": { value: "fullatk" },
+      "#atk-base option:checked": { value: "fullatk" },
       "#atk-sabre-second-attack": true
     }));
     await p;

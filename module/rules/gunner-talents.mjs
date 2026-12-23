@@ -104,14 +104,18 @@ export function negativeWoundsBonus({ net, value, bonus }) {
  * В Яблочко (+10) и Меткий Стрелок (ещё +10) уменьшают штраф СТРЕЛКОВОЙ
  * Избирательной атаки (core.json, «Стрелок»). Половина про Размер цели —
  * правила core.deadeyeSize/core.sharpshooterSize (rules/library/core.mjs).
- * @returns {number} 0, 10 или 20
+ * @returns {{label:string, value:number}[]} скидка каждого Таланта, по 10
  */
-export function selectiveAimReduction(actor, { isMelee }) {
+export function selectiveAimCuts(actor, { isMelee }) {
   // Верный Удар / Выверенный Удар («Рукопашные», 3-8dc5): тот же шаг −10, но
   // для рукопашной атаки; Выверенный Удар требует Верного, поэтому вместе −20.
-  if (isMelee) return (hasDamageTalent(actor, "sureStrike") ? 10 : 0) + (hasDamageTalent(actor, "preciseBlow") ? 10 : 0);
-  return (hasGunnerTalent(actor, "deadeyeShot") ? 10 : 0) + (hasGunnerTalent(actor, "sharpshooter") ? 10 : 0);
+  const cuts = isMelee
+    ? [["Верный Удар", hasDamageTalent(actor, "sureStrike")], ["Выверенный Удар", hasDamageTalent(actor, "preciseBlow")]]
+    : [["В Яблочко", hasGunnerTalent(actor, "deadeyeShot")], ["Меткий Стрелок", hasGunnerTalent(actor, "sharpshooter")]];
+  return cuts.filter(([, has]) => has).map(([label]) => ({ label, value: 10 }));
 }
+/** @returns {number} 0, 10 или 20 */
+export const selectiveAimReduction = (actor, ctx) => selectiveAimCuts(actor, ctx).reduce((n, c) => n + c.value, 0);
 
 /** Штраф после скидки: штраф (≤ 0) уменьшается, но выше нуля не поднимается. */
 export function reducedAimPenalty(penalty, reduction) {

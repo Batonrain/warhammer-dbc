@@ -46,7 +46,7 @@ describe("Длина Оружия (стр. 39): бонус Избегания ц
     setTargets([target]);
     captured.dice = [10, 5];
     const p = showAttackDialog(attacker({ items: [weapon] }), weapon);
-    await pressRoll(p, { "input[name='atk-base']:checked": "charge" });
+    await pressRoll(p, { "#atk-base option:checked": "charge" });
     expect(dodgeExtraMod()).toBe(5);
   });
 
@@ -58,7 +58,7 @@ describe("Длина Оружия (стр. 39): бонус Избегания ц
     setTargets([target]);
     captured.dice = [10, 5];
     const p = showAttackDialog(attacker({ items: [weapon] }), weapon);
-    await pressRoll(p, { "input[name='atk-base']:checked": "charge" });
+    await pressRoll(p, { "#atk-base option:checked": "charge" });
     expect(dodgeExtraMod()).toBe(0);
   });
 
@@ -89,7 +89,7 @@ describe("Длина Оружия (стр. 39): бонус Избегания ц
 
     // Без Выпада: атакующий 0, цель 3, разница 3 — бонус есть.
     const p1 = showAttackDialog(attacker({ items: [weapon] }), weapon);
-    await pressRoll(p1, { "input[name='atk-base']:checked": "charge" });
+    await pressRoll(p1, { "#atk-base option:checked": "charge" });
     expect(dodgeExtraMod()).toBe(5);
 
     // С Выпадом: атакующий 0+1=1, цель 3, разница 2 — бонус правила 2 (+5)
@@ -104,8 +104,8 @@ describe("Длина Оружия (стр. 39): бонус Избегания ц
     captured.dice = [10, 5];
     const p2 = showAttackDialog(attacker({ items: [weapon] }), weapon);
     await pressRoll(p2, {
-      "input[name='atk-base']:checked": "charge",
-      "input[name='atk-maneuver']:checked": "thrust"
+      "#atk-base option:checked": "charge",
+      "#atk-maneuver option:checked": "thrust"
     });
     expect(dodgeExtraMod()).toBe(10);
   });
@@ -114,7 +114,7 @@ describe("Длина Оружия (стр. 39): бонус Избегания ц
     const weapon = weaponFor({ weaponClass: "melee", range: 0, grips: "Кл" }, { name: "Кастет" });
     captured.dice = [10, 5];
     const p = showAttackDialog(attacker({ items: [weapon] }), weapon);
-    await pressRoll(p, { "input[name='atk-base']:checked": "charge" });
+    await pressRoll(p, { "#atk-base option:checked": "charge" });
     expect(dodgeExtraMod()).toBe(0);
   });
 });

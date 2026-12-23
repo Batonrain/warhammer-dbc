@@ -54,7 +54,7 @@ function rerenderBreakdown(fields) {
   const breakdown = htmlNode();
   captured.rerender(fakeForm({
     ...fields,
-    "#atk-total-display": textNode(), "#atk-threshold-breakdown": breakdown, ".av-adv-hint": textNode()
+    "#atk-total-display": textNode(), "#atk-threshold-breakdown": breakdown
   }));
   return breakdown;
 }
@@ -71,8 +71,7 @@ describe("Скрытые Сочленения — штраф −10, только
     showAttackDialog(attacker({ items: [weapon] }), weapon);
 
     const breakdown = rerenderBreakdown(jointAimForm());
-    expect(breakdown.innerHTML).toContain("Скрытые Сочленения цели");
-    expect(breakdown.innerHTML).toContain("-10");
+    expect(breakdown.innerHTML).toContain("<span>Скрытые Сочленения цели</span> <b>−10</b>");
   });
 
   it("только Мягкая (без Жёсткой) — штрафа нет", () => {

@@ -12,6 +12,7 @@
 
 import { describe, it, expect, beforeEach } from "vitest";
 import { captured, resetCaptured } from "../support/foundry-stub.mjs";
+import { atkChoice } from "../support/attack-window.mjs";
 import { actorFor, weaponFor, char } from "../support/combat-fixtures.mjs";
 import { _executeAttackRoll } from "../../module/combat/attack.mjs";
 import { showAttackDialog } from "../../module/sheets/attack-dialog.mjs";
@@ -91,7 +92,7 @@ describe("Верный Удар / Выверенный Удар: скидка ш
     const w = sword();
     showAttackDialog(who([w, byName(SURE.name)]), w);
     const html = captured.dialog.content;
-    expect(html).toMatch(/value="torso" data-penalty="0"[^>]*>Торс \(0\)/);
+    expect(atkChoice("atk-aim", "torso")).toBe("Торс ±0 | Верный Удар +10 | Торс −10");
     expect(html).toMatch(/value="leg" data-penalty="-5"/);
     expect(html).toMatch(/value="arm" data-penalty="-10"/);
   });

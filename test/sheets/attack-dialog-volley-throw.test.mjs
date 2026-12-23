@@ -5,6 +5,7 @@
 
 import { describe, it, expect, beforeEach } from "vitest";
 import { captured, resetCaptured, fakeForm } from "../support/foundry-stub.mjs";
+import { atkChoice } from "../support/attack-window.mjs";
 import { actorFor, weaponFor, setTargets, char } from "../support/combat-fixtures.mjs";
 import { showAttackDialog } from "../../module/sheets/attack-dialog.mjs";
 
@@ -49,10 +50,10 @@ describe("разметка окна атаки метательным ножом
     expect(captured.dialog.content).not.toMatch(/id="atk-fanning-rof"/);
   });
 
-  it("с Талантом — режим «Залповый Бросок (±0 …)» и поле выбора 2..4", () => {
+  it("с Талантом — режим «Залповый Бросок ±0» и поле выбора 2..4", () => {
     const w = knife();
     showAttackDialog(attacker({ items: [w, TALENT()] }), w);
-    expect(captured.dialog.content).toContain("Залповый Бросок (±0");
+    expect(atkChoice("atk-rof", "full")).toMatch(/^Залповый Бросок, 2–4 ножа ±0/);
     expect(captured.dialog.content).toMatch(/id="atk-fanning-rof"[^>]*min="2"[^>]*max="4"/);
     expect(captured.dialog.content).toContain("Залповый Бросок: сколько метнуть");
   });
@@ -81,7 +82,7 @@ describe("бросок залпа", () => {
     const p = showAttackDialog(a, w);
     captured.dice = [1, 2, 2, 2, 2, 2, 2];                // deg велик; урон по 2
     await pressRoll(p, {
-      "input[name='atk-rof']:checked": { value: "full", dataset: { bonus: "0" } },
+      "#atk-rof option:checked": { value: "full", dataset: { bonus: "0" } },
       "#atk-fanning-rof": "3"
     });
     // BS 45 + 0 (залп) − 20 (нож — Примитивное оружие без Тренировки); с Прицеливанием «половинным» было бы +10.
@@ -98,7 +99,7 @@ describe("бросок залпа", () => {
     const p = showAttackDialog(a, w);
     captured.dice = [1, 2, 2, 2, 2, 2, 2, 2, 2, 2];
     await pressRoll(p, {
-      "input[name='atk-rof']:checked": { value: "full", dataset: { bonus: "0" } },
+      "#atk-rof option:checked": { value: "full", dataset: { bonus: "0" } },
       "#atk-fanning-rof": "9"
     });
     expect(w.system.magazineCur).toBe(6);                  // 10 − 4
@@ -109,7 +110,7 @@ describe("бросок залпа", () => {
     const a = attacker({ items: [w, TALENT()], characteristics: { bs: char(45), s: char(40), ag: char(35), ws: char(45), t: char(40) } });
     const p = showAttackDialog(a, w);
     captured.dice = [23, 2];
-    await pressRoll(p, { "input[name='atk-rof']:checked": { value: "single", dataset: { bonus: "10" } } });
+    await pressRoll(p, { "#atk-rof option:checked": { value: "single", dataset: { bonus: "10" } } });
     expect(thresholdInCard()).toBe(35);                    // 45 + 10 (одиночный) − 20 (без Тренировки)
     expect(w.system.magazineCur).toBe(5);
   });

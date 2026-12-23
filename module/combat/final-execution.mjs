@@ -117,11 +117,10 @@ export function finalExecutionAutoArm(actor, techniqueOpts) {
 /** Строка окна атаки: кнопка-«вооружение» и статус (наполняет dialog.mjs). Пусто — не носителю / не в ближнем бою. */
 export function finalExecutionRowHtml(actor, { isMelee = false } = {}) {
   if (!isMelee || !hasFinalExecution(actor)) return "";
-  return `<div class="av-row" id="atk-final-execution-row">
-      <label>Окончательная Казнь</label>
-      <button type="button" id="atk-final-execution-btn" class="av-pill av-pill-disabled" disabled
-        title="${FINAL_EXECUTION_TEXT} Очко Трофеев списывается при подтверждении атаки, один раз на серию (Раунд)."><span>Extreme + Proven</span></button>
-      <span class="av-opt-note" id="atk-final-execution-status"></span>
+  return `<div class="wa-arm" id="atk-final-execution-row">
+      <button type="button" id="atk-final-execution-btn" disabled
+        title="${FINAL_EXECUTION_TEXT} Очко Трофеев списывается при подтверждении атаки, один раз на серию (Раунд).">Окончательная Казнь</button>
+      <span id="atk-final-execution-status"></span>
     </div>`;
 }
 

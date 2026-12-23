@@ -92,7 +92,7 @@ function shooter(items) {
 }
 const form = (extra = {}) => fakeForm({
   "#atk-char": "bs", "#atk-modifier": "0", "#atk-aim": "",
-  "input[name='atk-rof']:checked": { value: "single", dataset: { bonus: "10" } },
+  "#atk-rof option:checked": { value: "single", dataset: { bonus: "10" } },
   ...extra
 });
 const lastThreshold = () => {

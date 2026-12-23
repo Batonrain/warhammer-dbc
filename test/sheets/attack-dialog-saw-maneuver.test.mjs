@@ -9,6 +9,7 @@
 
 import { describe, it, expect, beforeEach } from "vitest";
 import { captured, resetCaptured, fakeForm } from "../support/foundry-stub.mjs";
+import { atkOption } from "../support/attack-window.mjs";
 import { actorFor, weaponFor, setTargets } from "../support/combat-fixtures.mjs";
 import { showAttackDialog } from "../../module/sheets/attack-dialog.mjs";
 
@@ -43,21 +44,20 @@ describe("Приём Пила: доступность требует Tearing/Pow
   it("без Tearing/Power Field — пилюли Пилы нет в списке вовсе (недоступна и не текущий выбор)", () => {
     const sword = weaponFor({ weaponClass: "melee", weaponProps: [] }, { name: "Меч" });
     showAttackDialog(attacker({ items: [sword] }), sword);
-    expect(captured.dialog.content).not.toMatch(/name="atk-maneuver" value="saw"/);
+    expect(atkOption("atk-maneuver", "saw")).toBe("");
   });
 
   it("со свойством Tearing — пилюля Пилы доступна", () => {
     const sword = weaponFor({ weaponClass: "melee", weaponProps: [{ key: "tearing" }] }, { name: "Цепной меч" });
     showAttackDialog(attacker({ items: [sword] }), sword);
-    const html = captured.dialog.content;
-    expect(html).toMatch(/name="atk-maneuver" value="saw"/);
-    expect(html).not.toMatch(/name="atk-maneuver" value="saw"[^>]*disabled/);
+    expect(atkOption("atk-maneuver", "saw")).not.toBe("");
+    expect(atkOption("atk-maneuver", "saw")).not.toContain(" disabled");
   });
 
   it("со свойством Power Field — пилюля Пилы тоже доступна", () => {
     const sword = weaponFor({ weaponClass: "melee", weaponProps: [{ key: "powerField" }] }, { name: "Силовой меч" });
     showAttackDialog(attacker({ items: [sword] }), sword);
-    expect(captured.dialog.content).not.toMatch(/name="atk-maneuver" value="saw"[^>]*disabled/);
+    expect(atkOption("atk-maneuver", "saw")).not.toContain(" disabled");
   });
 });
 
@@ -72,7 +72,7 @@ describe("Приём Пила: эффекты в реальном броске",
     // именно флэт-бонус S.b на конце формулы.
     captured.dice = [1, 0, 6, 3];
     const p = showAttackDialog(actorAttacker, sword);
-    await pressRoll(p, { "input[name='atk-maneuver']:checked": "saw" });
+    await pressRoll(p, { "#atk-maneuver option:checked": "saw" });
 
     expect(damageFormula()).toBe("2d10kh1+2 + 2"); // ⌈4/2⌉ = 2
     expect((captured.chat.at(-1)?.content ?? "")).toContain("½ хват");
@@ -82,7 +82,7 @@ describe("Приём Пила: эффекты в реальном броске",
     const sword = weaponFor({ weaponClass: "melee", weaponProps: [{ key: "tearing" }] }, { name: "Цепной меч" });
     captured.dice = [1, 0, 6, 3];
     const p = showAttackDialog(attacker({ items: [sword] }), sword);
-    await pressRoll(p, { "input[name='atk-maneuver']:checked": "saw" });
+    await pressRoll(p, { "#atk-maneuver option:checked": "saw" });
 
     expect(ignoreDomeShieldAttr()).toBe("1");
   });

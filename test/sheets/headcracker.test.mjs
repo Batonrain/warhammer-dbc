@@ -6,7 +6,8 @@
 // (aimTargets), та же точка, что у Локуса Подношения.
 
 import { describe, it, expect, beforeEach } from "vitest";
-import { captured, resetCaptured } from "../support/foundry-stub.mjs";
+import { resetCaptured } from "../support/foundry-stub.mjs";
+import { atkChoice } from "../support/attack-window.mjs";
 import { actorFor, weaponFor } from "../support/combat-fixtures.mjs";
 import { showAttackDialog } from "../../module/sheets/attack-dialog.mjs";
 import { isHeadbutt, headcrackerHeadReduction, headCalledShotPenalty } from "../../module/rules/pugilist-talents.mjs";
@@ -50,24 +51,24 @@ describe("чистые функции", () => {
 });
 
 describe("окно атаки: опция «Голова»", () => {
-  it("удар головой с Головоломом: Голова (0)", () => {
+  it("удар головой с Головоломом: Голова ±0, Талант назван", () => {
     const w = headbutt();
     showAttackDialog(who([HEADCRACKER, w]), w);
-    expect(captured.dialog.content).toContain("Голова (0)");
+    expect(atkChoice("atk-aim", "head")).toBe("Голова ±0 | Головолом +20 | Голова −20");
   });
   it("без Таланта: Голова (−20) (регрессия)", () => {
     const w = headbutt();
     showAttackDialog(who([w]), w);
-    expect(captured.dialog.content).toContain("Голова (−20)");
+    expect(atkChoice("atk-aim", "head")).toBe("Голова −20");
   });
   it("кулак (не голова) с Головоломом: штраф прежний", () => {
     const f = headbutt("Кулак", "Кист");
     showAttackDialog(who([HEADCRACKER, f]), f);
-    expect(captured.dialog.content).toContain("Голова (−20)");
+    expect(atkChoice("atk-aim", "head")).toBe("Голова −20");
   });
   it("рога с Головоломом: штраф прежний", () => {
     const horns = headbutt("Horns (Natural Weapons) / Рога");
     showAttackDialog(who([HEADCRACKER, horns]), horns);
-    expect(captured.dialog.content).toContain("Голова (−20)");
+    expect(atkChoice("atk-aim", "head")).toBe("Голова −20");
   });
 });

@@ -34,12 +34,14 @@ export function modsHtml(text) {
 
 /**
  * Подсказка варианта <option> для карточки выбора (sheets/option-popup.mjs):
+ *   num    — число варианта, стоит справа в строке списка;
+ *   plus, minus — что вариант даёт и чем за это платят (sheets/attack: Приём, База, Стойка);
  *   mods   — строка характеристик, раскрашивается;
  *   effect — текст, где знаки относятся к персонажу, раскрашивается;
  *   text   — текст без раскраски.
  */
-export function tipAttrs({ mods, effect, text } = {}) {
-  return Object.entries({ mods, effect, text })
+export function tipAttrs({ num, plus, minus, mods, effect, text } = {}) {
+  return Object.entries({ num, plus, minus, mods, effect, text })
     .map(([key, value]) => [key, String(value ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()])
     .filter(([, value]) => value)
     .map(([key, value]) => ` data-${key}="${esc(value)}"`).join("");

@@ -16,7 +16,7 @@ beforeEach(() => {
 });
 
 describe("Метательное оружие: Rng = S.b×3м (wdbc-x1nz.2.58)", () => {
-  it("S.b 4 — Дальность оружия считается как 12м, не паковое system.range", () => {
+  it("S.b 4 — дальность оружия 12 м, а не паковое system.range", () => {
     const weapon = weaponFor({ weaponClass: "thrown", range: 999 }, { id: "w1" });
     const actor  = actorFor({ items: [weapon], aiming: "none", characteristics: { s: { total: 40, bonus: 4 } } });
     const shooterToken = { actor, document: { x: 0, y: 0, width: 1, height: 1 } };
@@ -26,7 +26,7 @@ describe("Метательное оружие: Rng = S.b×3м (wdbc-x1nz.2.58)",
 
     showAttackDialog(actor, weapon);
 
-    expect(html()).toContain("Дальность оружия: 12 м");
+    expect(html()).toContain("RNG 12 м<");
   });
 
   it("выше S.b — выше Rng (нет фиксированного значения из пака)", () => {
@@ -39,6 +39,6 @@ describe("Метательное оружие: Rng = S.b×3м (wdbc-x1nz.2.58)",
 
     showAttackDialog(actor, weapon);
 
-    expect(html()).toContain("Дальность оружия: 21 м");
+    expect(html()).toContain("RNG 21 м<");
   });
 });

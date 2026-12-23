@@ -207,13 +207,13 @@ describe("сам бросок: activateFreeShot → окно атаки", () => 
     a.store[`${NS}.${RUNNING_THROW_PENDING_FLAG}`] = true;
     const p = activateFreeShot(a.uuid, "runningThrow", "knife");
     await until(() => captured.dialog);
-    expect(dialog()).toContain("RNG = 8м");
+    expect(dialog()).toContain("RNG 8 м<");
     captured.dismiss();
     await p;
     resetCaptured();
     const { showAttackDialog } = await import("../../module/sheets/attack-dialog.mjs");
     const q = showAttackDialog(a, a.items.get("knife"));
-    expect(captured.dialog.content).toContain("RNG = 12м");
+    expect(captured.dialog.content).toContain("RNG 12 м<");
     captured.dismiss();
     await q;
   });

@@ -10,6 +10,7 @@
 
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { captured, resetCaptured, fakeForm, checkbox } from "../support/foundry-stub.mjs";
+import { atkField, atkOption, atkChoice, atkBox, atkReceipt } from "../support/attack-window.mjs";
 import { actorFor, weaponFor, ammoFor, setTargets, char, traitFor } from "../support/combat-fixtures.mjs";
 import { registerRuleSource, clearRuleSources, getRuleSources } from "../../module/rules/sources.mjs";
 import { showAttackDialog, showAttackDialogNoWeapon } from "../../module/sheets/attack-dialog.mjs";
@@ -72,7 +73,7 @@ function htmlNode() {
 
 /** Сумма всех <b>±N</b> в HTML построчной разбивки — должна равняться итогу. */
 function sumBreakdown(html) {
-  return [...html.matchAll(/<b>([+-]?\d+)<\/b>/g)].reduce((n, m) => n + Number(m[1]), 0);
+  return [...html.matchAll(/<b>([+−±]\d+)<\/b>/g)].reduce((n, m) => n + Number(m[1].replace("−", "-").replace("±", "")), 0);
 }
 
 beforeEach(() => {
@@ -92,13 +93,13 @@ describe("разметка диалога: стрелковое оружие", (
     showAttackDialog(attacker({ items: [weapon] }), weapon);
     const html = captured.dialog.content;
 
-    expect(html).toContain("Одиночный выстрел (+10)");
-    expect(html).toContain("Короткая очередь (±0, 2 выстр.)");
-    expect(html).not.toContain("Длинная очередь");           // rof_full = 0
-    expect(html).toContain("Подавление полуавтоматом (−20, цели −10, 2 выстр.)");
-    expect(html).not.toContain("Подавление автоматом");      // rof_full = 0
+    expect(atkChoice("atk-rof", "single")).toBe("Одиночный выстрел +10");
+    expect(atkChoice("atk-rof", "semi")).toBe("Короткая очередь, 2 выстр. ±0");
+    expect(atkOption("atk-rof", "full")).toBe("");            // rof_full = 0
+    expect(atkChoice("atk-rof", "suppressionSemi")).toBe("Подавление полуавтоматом, 2 выстр. −20 | Цели проходят тест на Подавление с −10");
+    expect(atkOption("atk-rof", "suppression")).toBe("");     // rof_full = 0
 
-    expect(html).not.toContain("Натиск");                     // это рукопашный режим
+    expect(html).not.toContain("Натиск");                     // это рукопашная База
   });
 
   it("блок дистанций считает дальность с учётом боеприпаса", () => {
@@ -107,8 +108,8 @@ describe("разметка диалога: стрелковое оружие", (
     showAttackDialog(attacker({ items: [weapon, ammo] }), weapon);
 
     // 100 × 0,5 + 10 = 60м; половина боевой дистанции — 30м.
-    expect(captured.dialog.content).toContain("RNG = 100м ×0.5 +10м = 60м");
-    expect(captured.dialog.content).toContain("Боевая: 30–60м");
+    expect(captured.dialog.content).toContain("RNG 100 м ×0.5 +10 м = 60 м");
+    expect(atkChoice("atk-distance", "combat")).toBe("Боевая, 30–60 м ±0");
   });
 
   it("показывает заряженный боеприпас и магазин", () => {
@@ -142,9 +143,8 @@ describe("Импульсное: удвоение бонуса очереди, е
 
   it("нет flags.warhammer-dbc.movedThisTurn (не двигался) — бонус удвоен: +20/+10", () => {
     showAttackDialog(attacker({ items: [impulseWeapon()] }), impulseWeapon());
-    const html = captured.dialog.content;
-    expect(html).toContain("Короткая очередь (+20, не двигался ×2, 2 выстр.)");
-    expect(html).toContain("Длинная очередь (+10, не двигался ×2, 4 выстр.)");
+    expect(atkChoice("atk-rof", "semi")).toBe("Короткая очередь, 2 выстр. +20 | Импульсное, не двигались +20");
+    expect(atkChoice("atk-rof", "full")).toBe("Длинная очередь, 4 выстр. +10 | Импульсное, не двигались +20 | Длинная очередь −10");
   });
 
   it("movedThisTurn стоит (двигался) — обычный бонус: +10/±0", () => {
@@ -152,17 +152,17 @@ describe("Импульсное: удвоение бонуса очереди, е
     actor.getFlag = (scope, key) => (key === "movedThisTurn" ? true : undefined);
     showAttackDialog(actor, impulseWeapon());
     const html = captured.dialog.content;
-    expect(html).toContain("Короткая очередь (+10, 2 выстр.)");
-    expect(html).toContain("Длинная очередь (±0, 4 выстр.)");
-    expect(html).not.toContain("не двигался");
+    expect(atkChoice("atk-rof", "semi")).toBe("Короткая очередь, 2 выстр. +10 | Импульсное +10");
+    expect(atkChoice("atk-rof", "full")).toBe("Длинная очередь, 4 выстр. ±0 | Импульсное +10 | Длинная очередь −10");
+    expect(html).not.toContain("не двигались");
   });
 
   it("без Импульсного — движение стрелка ни на что не влияет", () => {
     const weapon = weaponFor({ rof_semi: 2, rof_full: 4 });
     showAttackDialog(attacker({ items: [weapon] }), weapon);
     const html = captured.dialog.content;
-    expect(html).toContain("Короткая очередь (±0, 2 выстр.)");
-    expect(html).not.toContain("не двигался");
+    expect(atkChoice("atk-rof", "semi")).toBe("Короткая очередь, 2 выстр. ±0");
+    expect(html).not.toContain("не двигались");
   });
 });
 
@@ -177,17 +177,17 @@ describe("разметка диалога: рукопашное оружие", (
     const html = captured.dialog.content;
 
     expect(html).toContain("Рукопашная атака");
-    expect(html).not.toContain("Натиск (+20, движение ≥4м)");   // переехал в персистентную Базу
-    expect(html).not.toContain("Дистанции (RNG");
+    expect(atkField("atk-rof")).not.toContain("Натиск");      // это База, а не режим
+    expect(atkField("atk-distance")).toBe("");
     expect(html).not.toContain("Магазин:");
   });
 
-  it("стойка входит в порог и показывается бейджем", () => {
+  it("стойка входит в порог и стоит строкой чека", () => {
     const weapon = sword();
     showAttackDialog(attacker({ items: [weapon], meleeStance: "aggressive" }), weapon);
 
     expect(dialogThreshold()).toBe(65);        // WS 45 + База «Стандартная» 10 + Агрессивная 10
-    expect(captured.dialog.content).toContain("Стойка: +10");
+    expect(atkReceipt({ "#atk-char": "ws" }).text).toContain("Стойка +10");
   });
 
   it("качество рукопашного оружия меняет порог", () => {
@@ -197,13 +197,13 @@ describe("разметка диалога: рукопашное оружие", (
     expect(dialogThreshold()).toBe(65);        // WS 45 + База «Стандартная» 10 + Лучшее +10
   });
 
-  it("вторичный хват из HUD применяется молча и попадает в сводку", () => {
+  it("вторичный хват из HUD применяется молча и попадает в чек", () => {
     const weapon = sword({ grips: "1р (Об)" },
                          { flags: { "warhammer-dbc.hudGrip": "Об" } });
     showAttackDialog(attacker({ items: [weapon] }), weapon);
 
     expect(dialogThreshold()).toBe(45);        // WS 45 + База «Стандартная» 10 − 10 за Обратный хват
-    expect(captured.dialog.content).toContain("Хват: Обратный (Об) · WS -10");
+    expect(atkReceipt({ "#atk-char": "ws" }).text).toContain("Хват −10");
   });
 
   // Обратный Хват + Выпад (стр. 39): «атаки с приемом Выпад просто не
@@ -215,7 +215,7 @@ describe("разметка диалога: рукопашное оружие", (
     const html = captured.dialog.content;
 
     expect(dialogThreshold()).toBe(55);        // WS 45 + База «Стандартная» 10 + Выпад 0, хват 0
-    expect(html).not.toContain("Хват: Обратный (Об) · WS -10");
+    expect(atkReceipt({ "#atk-char": "ws" }).text).not.toContain("Хват");
     expect(html).toContain("Выпад в Обратном хвате: без штрафа WS");
   });
 
@@ -229,11 +229,11 @@ describe("разметка диалога: рукопашное оружие", (
     const html = captured.dialog.content;
 
     expect(dialogThreshold()).toBe(75);        // WS 45 + База «Полная Атака» 30 + Выпад 0, хват 0
-    expect(html).not.toContain("· ½S.b");
+    expect(html).not.toContain(", ½S.b");
     expect(html).toContain("Полная Атака — полный S.b + ещё ½S.b (окр.▲) урона сверху");
   });
 
-  it("Рука Смерти (wdbc-hftn): двуручное слитое оружие форсирует Стандартный Хват (1р), пилюли не рисуются", () => {
+  it("Рука Смерти (wdbc-hftn): двуручное слитое оружие форсирует Стандартный Хват (1р), выбирать не из чего", () => {
     // Профиль двуручный и hudGrip намеренно оставлен на «Об» с прошлого
     // выбора — слияние должно перекрыть ОБА источника, не только профиль.
     const weapon = sword({ grips: "2р (Об)" },
@@ -242,7 +242,7 @@ describe("разметка диалога: рукопашное оружие", (
     const html = captured.dialog.content;
 
     expect(dialogThreshold()).toBe(55);        // WS 45 + База «Стандартная» 10, «1р» без штрафа
-    expect(html).not.toContain('id="atk-grip-pills"');   // единственный вариант — пилюли не рисуются
+    expect(atkField("atk-grip")).toBe("");
     expect(html).not.toContain("Обратный (Об)");
   });
 
@@ -262,10 +262,10 @@ describe("избирательные попадания", () => {
     const weapon = weaponFor({ weaponProps: [{ key: "precise" }] });
     showAttackDialog(attacker({ items: [weapon] }), weapon);
 
-    expect(captured.dialog.content).toContain("Сочленение: шея (-20)");  // −40 + 20
-    expect(captured.dialog.content).toContain("Сочленение: левая нога (-20)");
-    expect(captured.dialog.content).toContain("Глаз (-30)");             // −50 + 20
-    expect(captured.dialog.content).toContain("Голова (−20)");           // не Точное — как в книге
+    expect(atkChoice("atk-aim", "joint")).toBe("Сочленение: шея −20 | Точное +20 | Сочленение: шея −40");
+    expect(atkChoice("atk-aim", "jointLegL")).toContain("Сочленение: левая нога −20");
+    expect(atkChoice("atk-aim", "eye")).toBe("Глаз −30 | Точное +20 | Глаз −50");
+    expect(atkChoice("atk-aim", "head")).toBe("Голова −20");           // не Точное — как в книге
   });
 
   // «Не для прицельных атак в сочленения и глаза» — закрыты ровно эти две цели.
@@ -276,12 +276,12 @@ describe("избирательные попадания", () => {
     showAttackDialog(attacker({ items: [weapon] }), weapon);
     const html = captured.dialog.content;
 
-    expect(html).toContain("— Без прицела —");
-    expect(html).toContain("Нога правая (−15)");
-    expect(html).toContain("Нога левая (−15)");
-    expect(html).toContain("Рука правая (−20)");
-    expect(html).toContain("Рука левая (−20)");
-    expect(html).toContain("Голова (−20)");
+    expect(atkChoice("atk-aim", "")).toBe("Без прицела");
+    expect(atkChoice("atk-aim", "leg")).toBe("Нога правая −15");
+    expect(atkChoice("atk-aim", "legL")).toBe("Нога левая −15");
+    expect(atkChoice("atk-aim", "arm")).toBe("Рука правая −20");
+    expect(atkChoice("atk-aim", "armL")).toBe("Рука левая −20");
+    expect(atkChoice("atk-aim", "head")).toBe("Голова −20");
     expect(html).not.toContain("Сочленение");
     expect(html).not.toContain("Глаз");
   });
@@ -292,8 +292,7 @@ describe("избирательные попадания", () => {
   it("Взрывное добавляет прицел «Под цель», обычное оружие — нет", () => {
     const blast = weaponFor({ weaponProps: [{ key: "blast", rating: 3 }] });
     showAttackDialog(attacker({ items: [blast] }), blast);
-    expect(captured.dialog.content).toContain('value="underfoot"');
-    expect(captured.dialog.content).toContain("Под цель (Взрывное, −20)");
+    expect(atkChoice("atk-aim", "underfoot")).toBe("Под цель (Взрывное) −20");
 
     const plain = weaponFor();
     showAttackDialog(attacker({ items: [plain] }), plain);
@@ -313,20 +312,16 @@ describe("избирательные попадания", () => {
     });
     setTargets([maggotHost]);
     showAttackDialog(attacker({ items: [weapon] }), weapon);
-    const html = captured.dialog.content;
 
-    expect(html).toContain("— Без прицела —");
-    expect(html).not.toContain("Торс (");
-    expect(html).not.toContain("Нога (");
-    expect(html).not.toContain("Рука (");
-    expect(html).not.toContain("Голова (");
+    expect(atkChoice("atk-aim", "")).toBe("Без прицела");
+    expect(atkField("atk-aim").match(/<option/g)).toHaveLength(1);
   });
 
   it("обычная цель — опции прицела на месте", () => {
     const weapon = weaponFor();
     setTargets([actorFor({})]);
     showAttackDialog(attacker({ items: [weapon] }), weapon);
-    expect(captured.dialog.content).toContain("Торс (−10)");
+    expect(atkChoice("atk-aim", "torso")).toBe("Торс −10");
   });
 });
 
@@ -343,8 +338,7 @@ describe("свойства оружия и полосы дальности", () 
     const weapon = weaponFor({ rangeBands: [{ label: "Ближе 10м", dice: 1, pen: 2 }] });
     showAttackDialog(attacker({ items: [weapon] }), weapon);
 
-    expect(captured.dialog.content).toContain('<select id="atk-band">');
-    expect(captured.dialog.content).toContain("Ближе 10м — +1d10 урона, +2 Проб.");
+    expect(atkChoice("atk-band", "0")).toBe("Ближе 10м | +1d10 урона; +2 Проб.");
   });
 
   it("без особых свойств лишних галочек нет", () => {
@@ -353,7 +347,7 @@ describe("свойства оружия и полосы дальности", () 
 
     expect(captured.dialog.content).not.toContain("atk-maximal");
     expect(captured.dialog.content).not.toContain("atk-shortrange");
-    expect(captured.dialog.content).not.toContain('<select id="atk-band">');
+    expect(atkField("atk-band")).toBe("");
   });
 });
 
@@ -362,8 +356,7 @@ describe("усталость и условные эффекты боеприпа
     const weapon = weaponFor();
     showAttackDialog(attacker({ items: [weapon], fatigue: { value: 2 } }), weapon);
 
-    expect(captured.dialog.content).toMatch(/atk-mod-auto[\s\S]*?Усталость/);
-    expect(captured.dialog.content).toContain("−10");
+    expect(atkBox("Усталость")).toMatch(/data-value="-10".* checked/);
   });
 
   // Ослеплён (стр. 30-31, wdbc-r5o7.4): та же схема, что Усталость выше —
@@ -373,13 +366,12 @@ describe("усталость и условные эффекты боеприпа
   it("Ослеплён отмечен заранее: рукопашная — штраф −30, стрелковая — автопровал", () => {
     const sword = weaponFor({ weaponClass: "melee" });
     showAttackDialog(attacker({ items: [sword], conditions: { blinded: true } }), sword);
-    expect(captured.dialog.content).toMatch(/atk-mod-auto[\s\S]*?Ослеплён \(-30\)/);
+    expect(atkBox("Ослеплён")).toMatch(/data-value="-30".* checked/);
 
     resetCaptured();
     const gun = weaponFor();
     showAttackDialog(attacker({ items: [gun], conditions: { blinded: true } }), gun);
-    expect(captured.dialog.content).toMatch(/atk-mod-auto[\s\S]*?Ослеплён \(провал\)/);
-    expect(captured.dialog.content).toMatch(/data-autofail="true"[^>]*checked/);
+    expect(atkBox("Ослеплён")).toMatch(/data-autofail="true".* checked/);
   });
 
   // wdbc-x1nz.2.89 (решение владельца 4): при реальном Ослеплении галочка
@@ -387,39 +379,39 @@ describe("усталость и условные эффекты боеприпа
   it("Ослеплён — автопровал заперт (disabled), снять нельзя", () => {
     const gun = weaponFor();
     showAttackDialog(attacker({ items: [gun], conditions: { blinded: true } }), gun);
-    expect(captured.dialog.content).toMatch(/data-autofail="true"[^>]*disabled[^>]*checked/);
+    expect(atkBox("Ослеплён")).toMatch(/data-autofail="true".* checked disabled/);
   });
 
   it("Ослеплён, но с Sonar Sense — строка не отмечена", () => {
     const gun = weaponFor();
     const sonar = traitFor("Sonar Sense / Сонарное Чувство");
     showAttackDialog(attacker({ items: [gun, sonar], conditions: { blinded: true } }), gun);
-    expect(captured.dialog.content).not.toMatch(/atk-mod-auto[\s\S]*?Ослеплён/);
+    expect(atkBox("Ослеплён")).not.toContain(" checked");
   });
 
   it("Потеря ОБОИХ глаз — то же самое, что Ослеплён (производное, wdbc-r5o7.4)", () => {
     const gun = weaponFor();
     showAttackDialog(attacker({ items: [gun], conditions: { lostEyesCount: 2 } }), gun);
-    expect(captured.dialog.content).toMatch(/atk-mod-auto[\s\S]*?Ослеплён \(провал\)/);
+    expect(atkBox("Ослеплён")).toMatch(/data-autofail="true".* checked/);
   });
 
   it("Потеря ОДНОГО глаза — не Ослеплён, галочка не отмечена", () => {
     const gun = weaponFor();
     showAttackDialog(attacker({ items: [gun], conditions: { lostEyesCount: 1 } }), gun);
-    expect(captured.dialog.content).not.toMatch(/atk-mod-auto[\s\S]*?Ослеплён/);
+    expect(atkBox("Ослеплён")).not.toContain(" checked");
   });
 
   it("не Ослеплён — галочка «Ослеплён» присутствует, но не отмечена", () => {
     const gun = weaponFor();
     showAttackDialog(attacker({ items: [gun] }), gun);
-    expect(captured.dialog.content).toContain("Ослеплён");
-    expect(captured.dialog.content).not.toMatch(/atk-mod-auto[\s\S]*?Ослеплён/);
+    expect(atkBox("Ослеплён")).not.toBe("");
+    expect(atkBox("Ослеплён")).not.toContain(" checked");
   });
 
   it("Потеря глаз (частичная) — −10 к стрельбе отмечено заранее, в рукопашной строки нет вовсе", () => {
     const gun = weaponFor();
     showAttackDialog(attacker({ items: [gun], conditions: { lostEyes: true, lostEyesCount: 1 } }), gun);
-    expect(captured.dialog.content).toMatch(/atk-mod-auto[\s\S]*?Потеря глаз \(-10\)/);
+    expect(atkBox("Потеря глаз")).toMatch(/data-value="-10".* checked/);
 
     resetCaptured();
     const sword = weaponFor({ weaponClass: "melee" });
@@ -440,7 +432,7 @@ describe("усталость и условные эффекты боеприпа
     expect(html).toContain('data-atk="30"');
     expect(html).toContain("+2 урона");
     // Пункт без чисел — памятка: галочке нечего прибавлять.
-    expect(html).toMatch(/avc-row-note[^]*только памятка/);
+    expect(html).toMatch(/<p class="wa-note">[^<]*только памятка/);
   });
 
   it("отмеченный условный эффект поднимает порог и попадает в карточку", async () => {
@@ -461,7 +453,7 @@ describe("бросок из диалога", () => {
     const actor  = attacker({ items: [weapon] });
     const p = showAttackDialog(actor, weapon);
     await pressRoll(p,
-      { "#atk-modifier": "-5", "input[name='atk-rof']:checked": { dataset: { bonus: "10" } } },
+      { "#atk-modifier": "-5", "#atk-rof option:checked": { dataset: { bonus: "10" } } },
       { ".atk-mod-cb:not([data-autofail]):checked": [checkbox(20), checkbox(-10)] });
 
     expect(thresholdInCard()).toBe(60);        // 45 − 5 + 10 + 20 − 10
@@ -483,13 +475,13 @@ describe("бросок из диалога", () => {
       effects: [{ kind: "grantFlag", target: "technique.swiftAttack" }] }]);
     const weapon = weaponFor({ weaponClass: "melee" });
     const p = showAttackDialog(attacker({ items: [weapon] }), weapon);
-    expect(captured.dialog.content).toMatch(/name="atk-maneuver" value="swift"/);
+    expect(atkOption("atk-maneuver", "swift")).not.toBe("");
 
     // Промах намеренно (96 > порога): множитель попаданий Быстрой Атаки
     // потребовал бы своей очереди кубов урона на каждое попадание — здесь
     // важен только порог в карточке, не сам исход.
     captured.dice = [96];
-    await pressRoll(p, { "input[name='atk-maneuver']:checked": "swift", "#atk-allout": true });
+    await pressRoll(p, { "#atk-maneuver option:checked": "swift", "#atk-allout": true });
 
     expect(thresholdInCard()).toBe(65);        // 45 WS + 10 База − 10 Быстрая Атака + 20 Атака всем телом
   });
@@ -503,26 +495,18 @@ describe("бросок из диалога", () => {
     expect(actor.updates).toContainEqual({ "system.aiming": "none" });
   });
 
-  it("отмена не бросает кубы и не пишет в чат", async () => {
-    const weapon = weaponFor();
-    const p = showAttackDialog(attacker({ items: [weapon] }), weapon);
-    await captured.press("cancel", attackForm());
-
-    await expect(p).resolves.toBeNull();
-    expect(captured.chat).toHaveLength(0);
-    expect(captured.rolls).toHaveLength(0);
-  });
-
   it("закрытие окна равнозначно отмене, а не ошибке", async () => {
     const weapon = weaponFor();
     const p = showAttackDialog(attacker({ items: [weapon] }), weapon);
     // rejectClose по умолчанию true: без этой строки закрытое окно роняло бы
     // необработанным отказом каждого, кто ждёт результата атаки.
     expect(captured.dialog.rejectClose).toBe(false);
+    expect(captured.dialog.buttons.map(b => b.action)).toEqual(["roll"]);   // «Отмены» нет: есть ✕ и Esc
     captured.dismiss();
 
     await expect(p).resolves.toBeNull();
     expect(captured.chat).toHaveLength(0);
+    expect(captured.rolls).toHaveLength(0);
   });
 });
 
@@ -536,8 +520,8 @@ describe("пересчёт порога в открытом окне", () => {
     const display = textNode();
     const form = attackForm(
       { "#atk-modifier": "-5",
-        "input[name='atk-rof']:checked": { dataset: { bonus: "10" } },
-        "#atk-total-display": display, ".av-adv-hint": textNode() },
+        "#atk-rof option:checked": { dataset: { bonus: "10" } },
+        "#atk-total-display": display },
       { ".atk-mod-cb:not([data-autofail]):checked": [checkbox(20)],
         ".atk-mod-cb:checked": [checkbox(20)] });
 
@@ -549,33 +533,18 @@ describe("пересчёт порога в открытом окне", () => {
     await p;
   });
 
-  it("сводка в заголовке считает отмеченные ситуативные", () => {
-    const weapon = weaponFor();
-    showAttackDialog(attacker({ items: [weapon] }), weapon);
-
-    const hint = textNode();
-    captured.rerender(attackForm(
-      { "#atk-total-display": textNode(), ".av-adv-hint": hint },
-      { ".atk-mod-cb:not([data-autofail]):checked": [checkbox(20)],
-        ".atk-mod-cb:checked": [checkbox(20)] }));
-
-    expect(hint.textContent).toContain("активно 1");
-  });
-
   it("Ослеплён у стрелкового — автоматический провал вместо броска", async () => {
     const weapon = weaponFor();
     const p = showAttackDialog(attacker({ items: [weapon] }), weapon);
     expect(captured.dialog.content).toContain('data-autofail="true"');
 
     const display = textNode();
-    const form = attackForm({ "#atk-total-display": display, ".av-adv-hint": textNode() },
+    const form = attackForm({ "#atk-total-display": display },
       { ".atk-mod-cb[data-autofail]:checked": [{
-        ...checkbox(0),
-        // подпись рядом с галочкой — как в разметке диалога
-        parentElement: { querySelector: () => ({ textContent: "🙈 Ослеплён — тест BS (провал)" }) }
+        ...checkbox(0), dataset: { value: "0", autofail: "true", name: "Ослеплён — тест BS" }
       }] });
     captured.rerender(form);
-    expect(display.textContent).toBe("ПРОВАЛ");
+    expect(display.textContent).toBe("Провал");
 
     await captured.press("roll", form);
     expect(captured.chat.at(-1).content).toContain("Автоматический провал (Ослеплён — тест BS)");
@@ -591,11 +560,8 @@ describe("пересчёт порога в открытом окне", () => {
     // СВОЙ, не связанный с Ослеплением autofail (цель на Низкой/Высокой
     // высоте полёта — «рукопашная недосягаема», wdbc-x1nz.2) — проверка на
     // весь диалог целиком больше не годится, узнаём именно строку Ослепления.
-    const oslLabel = captured.dialog.content
-      .match(/<label class="attack-mod-check[^>]*">[\s\S]*?Ослеплён \(-30\)[\s\S]*?<\/label>/);
-    expect(oslLabel).toBeTruthy();
-    expect(oslLabel[0]).not.toContain('data-autofail="true"');
-    expect(captured.dialog.content).toContain("Ослеплён (-30)");
+    expect(atkBox("Ослеплён")).not.toContain("data-autofail");
+    expect(atkBox("Ослеплён")).toContain('data-value="-30"');
   });
 });
 
@@ -611,9 +577,8 @@ describe("построчная разбивка порога (wdbc-53lh)", () =>
     const breakdown = htmlNode();
     const form = attackForm(
       { "#atk-modifier": "-5",
-        "input[name='atk-rof']:checked": { dataset: { bonus: "10" } },
-        "#atk-total-display": display, "#atk-threshold-breakdown": breakdown,
-        ".av-adv-hint": textNode() },
+        "#atk-rof option:checked": { dataset: { bonus: "10" } },
+        "#atk-total-display": display, "#atk-threshold-breakdown": breakdown },
       { ".atk-mod-cb:not([data-autofail]):checked": [checkbox(20)],
         ".atk-mod-cb:checked": [checkbox(20)] });
 
@@ -621,10 +586,10 @@ describe("построчная разбивка порога (wdbc-53lh)", () =>
     expect(display.textContent).toBe("70");                    // 45 − 5 + 10 + 20
     expect(sumBreakdown(breakdown.innerHTML)).toBe(70);
 
-    expect(breakdown.innerHTML).toContain("BS <b>+45</b>");
-    expect(breakdown.innerHTML).toContain("Режим огня <b>+10</b>");
-    expect(breakdown.innerHTML).toContain("Доп. модификатор <b>-5</b>");
-    expect(breakdown.innerHTML).toContain("Ситуативные <b>+20</b>");
+    expect(breakdown.innerHTML).toContain("<span>BS</span> <b>+45</b>");
+    expect(breakdown.innerHTML).toContain("<span>Режим огня</span> <b>+10</b>");
+    expect(breakdown.innerHTML).toContain("<span>Доп. модификатор</span> <b>−5</b>");
+    expect(breakdown.innerHTML).toContain("<span>Ситуативные</span> <b>+20</b>");
     // Легион/Тренировка/Боеприпас и т.п. у этой заготовки все нулевые — не в списке.
     expect(breakdown.innerHTML).not.toContain("Легион");
     expect(breakdown.innerHTML).not.toContain("Боеприпас");
@@ -637,18 +602,18 @@ describe("построчная разбивка порога (wdbc-53lh)", () =>
     const display   = textNode();
     const breakdown = htmlNode();
     const form = attackForm(
-      { "#atk-total-display": display, "#atk-threshold-breakdown": breakdown, ".av-adv-hint": textNode() },
+      { "#atk-total-display": display, "#atk-threshold-breakdown": breakdown },
       { ".rule-mod:checked": [{ dataset: { value: "-30", halve: "1" } }] });
 
     captured.rerender(form);
     // 45 база − 30 правило, ополовинено (округление в пользу игрока) → −15.
     expect(display.textContent).toBe("30");
     expect(sumBreakdown(breakdown.innerHTML)).toBe(30);
-    expect(breakdown.innerHTML).toContain("Спецправила <b>-30</b>");
+    expect(breakdown.innerHTML).toContain("<span>Спецправила</span> <b>−30</b>");
     expect(breakdown.innerHTML).toContain("Ополовинено");
   });
 
-  it("заблокировано/провал/авто-успех — список слагаемых очищается, а не показывает устаревшее", () => {
+  it("исход решён без броска — в чеке слово, а строки пересобраны и оставляют причину на виду", () => {
     const weapon = weaponFor();
     showAttackDialog(attacker({ items: [weapon] }), weapon);
 
@@ -656,12 +621,13 @@ describe("построчная разбивка порога (wdbc-53lh)", () =>
     const breakdown = htmlNode();
     breakdown.innerHTML = "стухший список";
     const form = attackForm(
-      { "#atk-total-display": display, "#atk-threshold-breakdown": breakdown, ".av-adv-hint": textNode() },
+      { "#atk-total-display": display, "#atk-threshold-breakdown": breakdown },
       { ".atk-mod-cb[data-autofail]:checked": [checkbox(0)] });
 
     captured.rerender(form);
-    expect(display.textContent).toBe("ПРОВАЛ");
-    expect(breakdown.innerHTML).toBe("");
+    expect(display.textContent).toBe("Провал");
+    expect(breakdown.innerHTML).not.toContain("стухший список");
+    expect(breakdown.innerHTML).toContain("<span>BS</span>");
   });
 });
 
@@ -918,10 +884,10 @@ describe("приём с оружием", () => {
     expect(dialogThreshold()).toBe(45);        // WS 45 + База «Стандартная» 10 − 10 Пила
     // Приём открыт с предустановленным ключом "saw" — пилюля отмечена, а не
     // застывшая надпись: игрок волен выбрать другой Приём прямо в этом окне.
-    expect(captured.dialog.content).toMatch(/name="atk-maneuver" value="saw" checked/);
+    expect(atkOption("atk-maneuver", "saw")).toContain(" selected");
     expect(captured.dialog.content).toContain("Пила");
     // Стойка читается из актора (по умолчанию Стандартная).
-    expect(captured.dialog.content).toMatch(/name="atk-stance" value="standard" checked/);
+    expect(atkOption("atk-stance", "standard")).toContain(" selected");
   });
 });
 
@@ -934,19 +900,19 @@ describe("Арсенал: доступность Стойки/Хвата/Баз�
     showAttackDialog(attacker({ items: [sword] }), sword);
     const html = captured.dialog.content;
 
-    expect(html).toMatch(/name="atk-maneuver" value="standard"[^>]*checked/);
+    expect(atkOption("atk-maneuver", "standard")).toContain(" selected");
     // Недоступные варианты не дизейблятся серым, а совсем убираются из
     // разметки — не текущий выбор, поэтому пилюли нет вовсе.
-    expect(html).not.toMatch(/name="atk-maneuver" value="sweep"/);
-    expect(html).not.toMatch(/name="atk-stance" value="aggressive"/);
-    expect(html).not.toMatch(/name="atk-grip" value="2р"/);
+    expect(atkOption("atk-maneuver", "sweep")).toBe("");
+    expect(atkOption("atk-stance", "aggressive")).toBe("");
+    expect(atkOption("atk-grip", "2р")).toBe("");
     // База книгой не ограничена Талантом — Стандартная/Натиск/Полная/Осторожная
     // доступны и без Тренировки; Верховая Атака недоступна отдельно (не верхом).
-    expect(html).toMatch(/name="atk-base" value="standard"/);
-    expect(html).toMatch(/name="atk-base" value="charge"/);
-    expect(html).toMatch(/name="atk-base" value="fullatk"/);
-    expect(html).toMatch(/name="atk-base" value="careful"/);
-    expect(html).not.toMatch(/name="atk-base" value="mounted"/);
+    expect(atkOption("atk-base", "standard")).not.toBe("");
+    expect(atkOption("atk-base", "charge")).not.toBe("");
+    expect(atkOption("atk-base", "fullatk")).not.toBe("");
+    expect(atkOption("atk-base", "careful")).not.toBe("");
+    expect(atkOption("atk-base", "mounted")).toBe("");
     expect(html).toContain("Без Тренировки (Меч)");
   });
 
@@ -957,14 +923,14 @@ describe("Арсенал: доступность Стойки/Хвата/Баз�
     const html = captured.dialog.content;
 
     expect(html).not.toContain("Без Тренировки");
-    expect(html).toMatch(/name="atk-stance" value="aggressive"/);
-    expect(html).not.toMatch(/name="atk-stance" value="aggressive"[^>]*disabled/);
-    expect(html).toMatch(/name="atk-grip" value="2р"/);
-    expect(html).not.toMatch(/name="atk-grip" value="2р"[^>]*disabled/);
+    expect(atkOption("atk-stance", "aggressive")).not.toBe("");
+    expect(atkOption("atk-stance", "aggressive")).not.toContain(" disabled");
+    expect(atkOption("atk-grip", "2р")).not.toBe("");
+    expect(atkOption("atk-grip", "2р")).not.toContain(" disabled");
     // «Захват» — категории Когти/Кулаки/Крюк/Укус, «Меч» туда не входит —
     // не текущий выбор, поэтому пилюля скрыта.
-    expect(html).not.toMatch(/name="atk-maneuver" value="grapple"/);
-    expect(html).not.toMatch(/name="atk-maneuver" value="sweep"[^>]*disabled/);
+    expect(atkOption("atk-maneuver", "grapple")).toBe("");
+    expect(atkOption("atk-maneuver", "sweep")).not.toContain(" disabled");
   });
 
   it("без meleeCategory на предмете — фильтр не применяется (данные ещё не пришли из пака)", () => {
@@ -979,48 +945,47 @@ describe("Арсенал: доступность Стойки/Хвата/Баз�
   it("Свободная Атака доступна без Тренировки, как Обычная Атака", () => {
     const sword = weaponFor({ weaponClass: "melee", meleeCategory: "Меч" });
     showAttackDialog(attacker({ items: [sword] }), sword);
-    expect(captured.dialog.content).not.toMatch(/name="atk-maneuver" value="freeattack"[^>]*disabled/);
+    expect(atkOption("atk-maneuver", "freeattack")).not.toContain(" disabled");
   });
 
   it("Верховая Атака доступна только персонажу верхом на байке/скакуне", () => {
     const sword = weaponFor({ weaponClass: "melee" });
     showAttackDialog(attacker({ items: [sword] }), sword);
     // Не верхом и не текущий выбор — пилюля Верховой Атаки скрыта совсем.
-    expect(captured.dialog.content).not.toMatch(/name="atk-base" value="mounted"/);
+    expect(atkOption("atk-base", "mounted")).toBe("");
 
     resetCaptured();
     showAttackDialog(attacker({ items: [sword], mount: { uuid: "Actor.mount-1" } }), sword);
-    expect(captured.dialog.content).toMatch(/name="atk-base" value="mounted"/);
-    expect(captured.dialog.content).not.toMatch(/name="atk-base" value="mounted"[^>]*disabled/);
+    expect(atkOption("atk-base", "mounted")).not.toBe("");
+    expect(atkOption("atk-base", "mounted")).not.toContain(" disabled");
   });
 
   it("Пружинящая Стойка требует Баланс не ниже 0", () => {
     const knife = weaponFor({ weaponClass: "melee", balance: -1 });
     showAttackDialog(attacker({ items: [knife] }), knife);
-    expect(captured.dialog.content).not.toMatch(/name="atk-stance" value="springing"/);
+    expect(atkOption("atk-stance", "springing")).toBe("");
 
     resetCaptured();
     const sword = weaponFor({ weaponClass: "melee", balance: 0 });
     showAttackDialog(attacker({ items: [sword] }), sword);
-    expect(captured.dialog.content).toMatch(/name="atk-stance" value="springing"/);
-    expect(captured.dialog.content).not.toMatch(/name="atk-stance" value="springing"[^>]*disabled/);
+    expect(atkOption("atk-stance", "springing")).not.toBe("");
+    expect(atkOption("atk-stance", "springing")).not.toContain(" disabled");
   });
 
   it("Частокол доступен только Глефе/Копью/Штыку и запрещает Натиск, пока выбран", () => {
     const mace = weaponFor({ weaponClass: "melee", meleeCategory: "Булава" });
     showAttackDialog(attacker({ items: [mace] }), mace);
-    expect(captured.dialog.content).not.toMatch(/name="atk-stance" value="rapidstrike"/);
+    expect(atkOption("atk-stance", "rapidstrike")).toBe("");
 
     resetCaptured();
     const spear = weaponFor({ weaponClass: "melee", meleeCategory: "Копьё" });
     const training = talentFor("Melee Training / Рукопашная Тренировка", "Копьё");
     showAttackDialog(attacker({ items: [spear, training], meleeStance: "rapidstrike" }), spear);
-    const html = captured.dialog.content;
-    expect(html).toMatch(/name="atk-stance" value="rapidstrike"/);
-    expect(html).not.toMatch(/name="atk-stance" value="rapidstrike"[^>]*disabled/);
+    expect(atkOption("atk-stance", "rapidstrike")).not.toBe("");
+    expect(atkOption("atk-stance", "rapidstrike")).not.toContain(" disabled");
     // Актор уже в Частоколе при открытии окна — Натиск недоступен и не текущий
     // выбор (текущая База — Стандартная), поэтому пилюля скрыта совсем.
-    expect(html).not.toMatch(/name="atk-base" value="charge"/);
+    expect(atkOption("atk-base", "charge")).toBe("");
   });
 
   it("Частокол — исключение из «мягкого» пропуска: без meleeCategory всё равно скрыт", () => {
@@ -1029,7 +994,7 @@ describe("Арсенал: доступность Стойки/Хвата/Баз�
     // (данные ещё не пришли из пака) не должна предлагать его как попало.
     const sword = weaponFor({ weaponClass: "melee" });   // meleeCategory не задан
     showAttackDialog(attacker({ items: [sword] }), sword);
-    expect(captured.dialog.content).not.toMatch(/name="atk-stance" value="rapidstrike"/);
+    expect(atkOption("atk-stance", "rapidstrike")).toBe("");
   });
 
   it("Профиль меняет категорию оружия (стр. 14) — Приём/Стойка пересчитываются под альт-профиль", () => {
@@ -1046,17 +1011,15 @@ describe("Арсенал: доступность Стойки/Хвата/Баз�
     // Основной профиль — категория «Глефа»: Оглушить (Булава/Кистень/Кулаки/
     // Молот/Посох/Щит) недоступен, Частокол (Глефа/Копьё/Штык) — доступен.
     showAttackDialog(actor, halberd);
-    let html = captured.dialog.content;
-    expect(html).not.toMatch(/name="atk-maneuver" value="stun"/);
-    expect(html).toMatch(/name="atk-stance" value="rapidstrike"/);
+    expect(atkOption("atk-maneuver", "stun")).toBe("");
+    expect(atkOption("atk-stance", "rapidstrike")).not.toBe("");
 
     // Профиль «Посох» (idx 0) — категория меняется на «Посох»: наоборот,
     // Оглушить доступен, а Частокол больше не подходит категории.
     resetCaptured();
     showAttackDialog(actor, halberd, { profileIdx: 0 });
-    html = captured.dialog.content;
-    expect(html).toMatch(/name="atk-maneuver" value="stun"/);
-    expect(html).not.toMatch(/name="atk-stance" value="rapidstrike"/);
+    expect(atkOption("atk-maneuver", "stun")).not.toBe("");
+    expect(atkOption("atk-stance", "rapidstrike")).toBe("");
   });
 
   it("Профиль с requiresCapability (Unarmed Warrior, стр. 40) скрыт без нужной способности", () => {
@@ -1065,15 +1028,14 @@ describe("Арсенал: доступность Стойки/Хвата/Баз�
       profiles: [{ label: "Unarmed Warrior", damage: "1d10", requiresCapability: "unarmed.warriorProfile" }]
     }, { name: "Fist / Удар кулаком" });
     showAttackDialog(attacker({ items: [fist] }), fist);
-    expect(captured.dialog.content).not.toMatch(/name="atk-profile" value="0"/);
+    expect(atkOption("atk-profile", "0")).toBe("");
 
     resetCaptured();
     registerRuleSource("test", () => [{ id: "a", label: "Тест",
       effects: [{ kind: "grantFlag", target: "unarmed.warriorProfile" }] }]);
     showAttackDialog(attacker({ items: [fist] }), fist);
-    const html = captured.dialog.content;
-    expect(html).toMatch(/name="atk-profile" value="0"/);
-    expect(html).not.toMatch(/name="atk-profile" value="0"[^>]*disabled/);
+    expect(atkOption("atk-profile", "0")).not.toBe("");
+    expect(atkOption("atk-profile", "0")).not.toContain(" disabled");
   });
 
   it("requiresCapability «a+b» — профиль виден только при ОБЕИХ способностях (Укреплённые Рога + Воин, wdbc-1rno.10)", () => {
@@ -1087,17 +1049,17 @@ describe("Арсенал: доступность Стойки/Хвата/Баз�
 
     flags(["unarmed.warriorProfile"]);
     showAttackDialog(attacker({ items: [head] }), head);
-    expect(captured.dialog.content).not.toMatch(/name="atk-profile" value="0"/);
+    expect(atkOption("atk-profile", "0")).toBe("");
 
     resetCaptured();
     flags(["mutation.majesticHorns.reinforced"]);
     showAttackDialog(attacker({ items: [head] }), head);
-    expect(captured.dialog.content).not.toMatch(/name="atk-profile" value="0"/);
+    expect(atkOption("atk-profile", "0")).toBe("");
 
     resetCaptured();
     flags(["unarmed.warriorProfile", "mutation.majesticHorns.reinforced"]);
     showAttackDialog(attacker({ items: [head] }), head);
-    expect(captured.dialog.content).toMatch(/name="atk-profile" value="0"/);
+    expect(atkOption("atk-profile", "0")).not.toBe("");
   });
 
   it("Приём завязан на текущую Базу (стр. 14) — Оглушить доступен только с совместимой Базой", () => {
@@ -1105,32 +1067,30 @@ describe("Арсенал: доступность Стойки/Хвата/Баз�
     const hammer = weaponFor({ weaponClass: "melee", meleeCategory: "Молот" });
     const training = talentFor("Melee Training / Рукопашная Тренировка", "Молот");
     showAttackDialog(attacker({ items: [hammer, training], meleeBase: "careful" }), hammer);
-    expect(captured.dialog.content).not.toMatch(/name="atk-maneuver" value="stun"/);
+    expect(atkOption("atk-maneuver", "stun")).toBe("");
 
     resetCaptured();
     showAttackDialog(attacker({ items: [hammer, training], meleeBase: "standard" }), hammer);
-    const html = captured.dialog.content;
-    expect(html).toMatch(/name="atk-maneuver" value="stun"/);
-    expect(html).not.toMatch(/name="atk-maneuver" value="stun"[^>]*disabled/);
+    expect(atkOption("atk-maneuver", "stun")).not.toBe("");
+    expect(atkOption("atk-maneuver", "stun")).not.toContain(" disabled");
   });
 
   it("Приём без bases (Захват) доступен при любой Базе", () => {
     const claws = weaponFor({ weaponClass: "melee", meleeCategory: "Когти" });
     const training = talentFor("Melee Training / Рукопашная Тренировка", "Когти");
     showAttackDialog(attacker({ items: [claws, training], meleeBase: "careful" }), claws);
-    expect(captured.dialog.content).toMatch(/name="atk-maneuver" value="grapple"/);
+    expect(atkOption("atk-maneuver", "grapple")).not.toBe("");
   });
 
   it("Стойка — только в пешем бою (стр. 15): верхом доступна только Стандартная", () => {
     const sword = weaponFor({ weaponClass: "melee" });
     showAttackDialog(attacker({ items: [sword], mount: { uuid: "Actor.mount-1" } }), sword);
-    expect(captured.dialog.content).not.toMatch(/name="atk-stance" value="aggressive"/);
+    expect(atkOption("atk-stance", "aggressive")).toBe("");
 
     resetCaptured();
     showAttackDialog(attacker({ items: [sword] }), sword);   // не верхом
-    const html = captured.dialog.content;
-    expect(html).toMatch(/name="atk-stance" value="aggressive"/);
-    expect(html).not.toMatch(/name="atk-stance" value="aggressive"[^>]*disabled/);
+    expect(atkOption("atk-stance", "aggressive")).not.toBe("");
+    expect(atkOption("atk-stance", "aggressive")).not.toContain(" disabled");
   });
 
   it("Защитная Стойка без щита блокирует бросок; со щитом — нет", async () => {
@@ -1138,8 +1098,8 @@ describe("Арсенал: доступность Стойки/Хвата/Баз�
     const p = showAttackDialog(attacker({ items: [sword], meleeStance: "defensive" }), sword);
 
     const display = textNode();
-    captured.rerender(attackForm({ "#atk-total-display": display, ".av-adv-hint": textNode() }));
-    expect(display.textContent).toBe("ЗАБЛОКИРОВАНО");
+    captured.rerender(attackForm({ "#atk-total-display": display }));
+    expect(display.textContent).toBe("Нельзя");
 
     await pressRoll(p, {});
     expect(captured.chat.at(-1).content).toContain("атака запрещена");
@@ -1152,8 +1112,8 @@ describe("Арсенал: доступность Стойки/Хвата/Баз�
     const sword2 = weaponFor({ weaponClass: "melee" });
     const p2 = showAttackDialog(attacker({ items: [sword2, shield], meleeStance: "defensive" }), sword2);
     const display2 = textNode();
-    captured.rerender(attackForm({ "#atk-total-display": display2, ".av-adv-hint": textNode() }));
-    expect(display2.textContent).not.toBe("ЗАБЛОКИРОВАНО");
+    captured.rerender(attackForm({ "#atk-total-display": display2 }));
+    expect(display2.textContent).not.toBe("Нельзя");
     captured.dismiss();
     await p2;
   });
@@ -1200,7 +1160,7 @@ describe("Арсенал: доступность Стойки/Хвата/Баз�
     const target = attacker({ meleeStance: "defensive" });
     setTargets([target]);
     showAttackDialog(attacker({ items: [sword] }), sword);
-    expect(captured.dialog.content).toContain("Цель: Защитная (-20)");
+    expect(atkReceipt().text).toContain("Стойка цели: Защитная −20");
     expect(dialogThreshold()).toBe(35);   // WS 45 + База «Стандартная» 10 − 20 (цель в Защитной Стойке)
   });
 });
@@ -1217,10 +1177,10 @@ describe("Хват дальнобойного оружия и Отдача (wdbc
     // S.b 4 < рейтинг 6 — primGrip "1р" остаётся стартовым выбором (тот же
     // приём, что у рукопашного: пилюля не пропадает, раз она текущая), но
     // помечена disabled и не уходит в бросок без явной смены (см. ниже).
-    expect(html).toMatch(/name="atk-grip" value="1р"[^>]*disabled/);
+    expect(atkOption("atk-grip", "1р")).toContain(" disabled");
     expect(html).toContain("Отдача: нужен S.b ≥ 6 для стрельбы одной рукой (сейчас 4)");
-    expect(html).toMatch(/name="atk-grip" value="2р"/);
-    expect(html).not.toMatch(/name="atk-grip" value="2р"[^>]*disabled/);
+    expect(atkOption("atk-grip", "2р")).not.toBe("");
+    expect(atkOption("atk-grip", "2р")).not.toContain(" disabled");
     // Хват — не WS/урон-модификатор у дальнобойного: в порог BS не подмешан.
     expect(dialogThreshold()).toBe(45);
   });
@@ -1233,8 +1193,8 @@ describe("Хват дальнобойного оружия и Отдача (wdbc
     showAttackDialog(attacker({ items: [gun], characteristics: { bs: char(45), s: char(60) } }), gun);
     const html = captured.dialog.content;
 
-    expect(html).toMatch(/name="atk-grip" value="1р"/);
-    expect(html).not.toMatch(/name="atk-grip" value="1р"[^>]*disabled/);
+    expect(atkOption("atk-grip", "1р")).not.toBe("");
+    expect(atkOption("atk-grip", "1р")).not.toContain(" disabled");
     expect(html).not.toContain("Отдача: нужен");
   });
 
@@ -1247,7 +1207,7 @@ describe("Хват дальнобойного оружия и Отдача (wdbc
     gun.setFlag = async (scope, key, value) => { savedGrips.push(value); };
     const p = showAttackDialog(attacker({ items: [gun], characteristics: { bs: char(45), s: char(40) } }), gun);
 
-    await pressRoll(p, { "input[name='atk-grip']:checked": "1р" });
+    await pressRoll(p, { "#atk-grip option:checked": "1р" });
     // Заблокированная пилюля "1р" всё равно приходит :checked (readAttackForm
     // читает форму независимо от disabled) — resolveSelectionSafe должен
     // подменить её на "2р" ДО броска, как и у рукопашного (стр. 847 выше).
@@ -1259,8 +1219,8 @@ describe("Хват дальнобойного оружия и Отдача (wdbc
     showAttackDialog(attacker({ items: [rifle] }), rifle);
     const html = captured.dialog.content;
 
-    expect(html).toMatch(/name="atk-grip" value="2р"/);
-    expect(html).toMatch(/name="atk-grip" value="1р"/);
+    expect(atkOption("atk-grip", "2р")).not.toBe("");
+    expect(atkOption("atk-grip", "1р")).not.toBe("");
     // Уточнено под wdbc-x1nz.2.57: «disabled» где-то в диалоге теперь законно
     // (галочка «Тяжёлое/Длинная Винтовка: нельзя стрелять в рукопашную»
     // иммунна для обычной Винтовки) — тест здесь именно про пилюли Хвата.
@@ -1270,11 +1230,11 @@ describe("Хват дальнобойного оружия и Отдача (wdbc
   it("оружие без второго Хвата (grips пуст) — пилюль Хвата нет вовсе", () => {
     const rifle = weaponFor({ weaponClass: "basic" });   // grips не задан
     showAttackDialog(attacker({ items: [rifle] }), rifle);
-    expect(captured.dialog.content).not.toMatch(/name="atk-grip"/);
+    expect(atkField("atk-grip")).toBe("");
   });
 });
 
-describe("Занятость рук (wdbc-3xqh) — бейдж в диалоге атаки", () => {
+describe("Занятость рук (wdbc-3xqh) — предупреждение в окне атаки", () => {
   // weaponFor() не проставляет .type (не нужен было до сих пор) —
   // module/rules/hands.mjs требует item.type==="weapon", как настоящий
   // документ Foundry; здесь задаём его явно, не трогая общую фикстуру.
@@ -1283,35 +1243,34 @@ describe("Занятость рук (wdbc-3xqh) — бейдж в диалоге
     return { ...w, type: "weapon", system: { equipped: true, ...w.system } };
   };
 
-  it("тяжёлое оружие в одиночку — рук хватает, бейдж не тревожный", () => {
+  it("тяжёлое оружие в одиночку — рук хватает, предупреждать не о чем", () => {
     const heavy = gunItem({ weaponClass: "heavy" });
     showAttackDialog(attacker({ items: [heavy] }), heavy);
     const html = captured.dialog.content;
 
-    expect(html).toContain("Руки: 2");
-    expect(html).not.toContain("не хватает");
+    expect(html).not.toContain("Не хватает рук");
   });
 
-  it("тяжёлое оружие + уже надетый щит — рук не хватает, бейдж тревожный", () => {
+  it("тяжёлое оружие + уже надетый щит — рук не хватает, предупреждение", () => {
     const heavy  = gunItem({ weaponClass: "heavy" });
     const shield = { id: "shield-1", type: "weapon",
       system: { weaponClass: "melee", equipped: true, shieldAP: 5 }, getFlag: () => undefined };
     showAttackDialog(attacker({ items: [heavy, shield] }), heavy);
     const html = captured.dialog.content;
 
-    expect(html).toContain("Руки: 2 (не хватает, свободно 1)");
+    expect(html).toContain("Не хватает рук: нужно 2, свободно 1");
   });
 
-  it("пистолет с Independent — бейдж рук не показывается (0 рук)", () => {
+  it("пистолет с Independent — предупреждения нет (0 рук)", () => {
     const gun = gunItem({ weaponClass: "pistol", weaponProps: [{ key: "independent" }] });
     showAttackDialog(attacker({ items: [gun] }), gun);
-    expect(captured.dialog.content).not.toMatch(/atk-hands-badge/);
+    expect(captured.dialog.content).not.toContain("Не хватает рук");
   });
 
-  it("рукопашное — бейдж рук не показывается вовсе (только дальнобойное)", () => {
+  it("рукопашное — предупреждения нет вовсе (только дальнобойное)", () => {
     const sword = weaponFor({ weaponClass: "melee" });
     showAttackDialog(attacker({ items: [sword] }), sword);
-    expect(captured.dialog.content).not.toMatch(/atk-hands-badge/);
+    expect(captured.dialog.content).not.toContain("Не хватает рук");
   });
 
   // Рука на поводьях/руле (стр. 477) — не входит в статичный бюджет
@@ -1325,23 +1284,21 @@ describe("Занятость рук (wdbc-3xqh) — бейдж в диалоге
       const gun = gunItem({ weaponClass: "pistol" });
       showAttackDialog(attacker({ items: [gun], mount: { uuid: "Actor.bike", speed: "still" } }), gun);
       const html = captured.dialog.content;
-      expect(html).toContain("Руки: 1");
-      expect(html).not.toContain("не хватает");
-      expect(html).toContain("из них на поводьях/руле: 1");
+      expect(html).not.toContain("Не хватает рук");
     });
 
     it("тяжёлое оружие (2 руки) верхом — рук не хватает: одна занята поводьями", () => {
       const heavy = gunItem({ weaponClass: "heavy" });
       showAttackDialog(attacker({ items: [heavy], mount: { uuid: "Actor.bike", speed: "still" } }), heavy);
-      expect(captured.dialog.content).toContain("Руки: 2 (не хватает, свободно 1)");
+      expect(captured.dialog.content).toContain("Не хватает рук: нужно 2, свободно 1");
+      expect(captured.dialog.content).toContain("из них на поводьях/руле: 1");
     });
 
     it("не верхом (mount.uuid не задан) — та же связка (пистолет) не тревожная", () => {
       const gun = gunItem({ weaponClass: "pistol" });
       showAttackDialog(attacker({ items: [gun] }), gun);
       const html = captured.dialog.content;
-      expect(html).toContain("Руки: 1");
-      expect(html).not.toContain("не хватает");
+      expect(html).not.toContain("Не хватает рук");
     });
   });
 });
@@ -1368,7 +1325,7 @@ describe("Хват дальнобойного: 6 отложенных потре
       const rifle = weaponFor({ weaponClass: "basic", grips: "2р", range: 100 });
       const mod = modOn(rifle.id, { grantsGrip: "1р", gripRangeMult: 0.5 });
       showAttackDialog(attacker({ items: [rifle, mod] }), rifle);
-      expect(captured.dialog.content).toMatch(/name="atk-grip" value="1р"/);
+      expect(atkOption("atk-grip", "1р")).not.toBe("");
     });
 
     it("Rng ×0.5 применяется только пока выбран именно этот Хват", () => {
@@ -1377,14 +1334,14 @@ describe("Хват дальнобойного: 6 отложенных потре
       showAttackDialog(attacker({ items: [rifle, mod] }), rifle);
       // Хват "1р" — стартовый (первый в grips), значит уже применён (полосы
       // дальности "Дистанции" считаются от gripRange, не голого sys.range).
-      expect(captured.dialog.content).toContain("RNG = 50м");
+      expect(captured.dialog.content).toContain("RNG 100 м ×0.5 на этом Хвате = 50 м");
 
       resetCaptured();
       const rifle2р = weaponFor({ weaponClass: "basic", grips: "1р (2р)", range: 100 },
         { flags: { "warhammer-dbc.hudGrip": "2р" } });
       const mod2р = modOn(rifle2р.id, { grantsGrip: "1р", gripRangeMult: 0.5 });
       showAttackDialog(attacker({ items: [rifle2р, mod2р] }), rifle2р);
-      expect(captured.dialog.content).toContain("RNG = 100м");
+      expect(captured.dialog.content).toContain("RNG 100 м<");
     });
   });
 
@@ -1393,11 +1350,10 @@ describe("Хват дальнобойного: 6 отложенных потре
       const rifle = weaponFor({ weaponClass: "basic", rof_semi: 2, rof_full: 4, grips: "2р" });
       const mod = modOn(rifle.id, { hipFireSemiMod: 5, hipFireFullMod: 10, hipFireSuppressionMod: 15 });
       showAttackDialog(attacker({ items: [rifle, mod], aiming: "none" }), rifle);
-      const html = captured.dialog.content;
-      expect(html).toContain("Короткая очередь (+5, от бедра +5, 2 выстр.)");
-      expect(html).toContain("Длинная очередь (±0");
-      expect(html).toContain("от бедра +10");
-      expect(html).toContain("Подавление автоматом (−5, от бедра +15");
+      expect(atkChoice("atk-rof", "semi")).toBe("Короткая очередь, 2 выстр. +5 | Мод, от бедра +5");
+      expect(atkChoice("atk-rof", "full")).toBe("Длинная очередь, 4 выстр. ±0 | Мод, от бедра +10 | Длинная очередь −10");
+      expect(atkChoice("atk-rof", "suppression"))
+        .toBe("Подавление автоматом, 4 выстр. −5 | Мод, от бедра +15 | Подавление автоматом −20 | Цели проходят тест на Подавление с −20");
     });
 
     it("не работает хватом «1р» (Pistol Grip на той же винтовке)", () => {
@@ -1405,38 +1361,36 @@ describe("Хват дальнобойного: 6 отложенных потре
       const secGrip = modOn(rifle.id, { hipFireSemiMod: 5 }, { id: "m1" });
       showAttackDialog(attacker({ items: [rifle, secGrip], aiming: "none" }), rifle);
       // gripKey стартует с "1р" (первый в grips) — бонус от бедра не должен примешаться.
-      expect(captured.dialog.content).toContain("Короткая очередь (±0, 2 выстр.)");
+      expect(atkChoice("atk-rof", "semi")).toBe("Короткая очередь, 2 выстр. ±0");
     });
 
     it("не работает во время Прицеливания", () => {
       const rifle = weaponFor({ weaponClass: "basic", rof_semi: 2, grips: "2р" });
       const mod = modOn(rifle.id, { hipFireSemiMod: 5 });
       showAttackDialog(attacker({ items: [rifle, mod], aiming: "half" }), rifle);
-      expect(captured.dialog.content).toContain("Короткая очередь (±0, 2 выстр.)");
+      expect(atkChoice("atk-rof", "semi")).toBe("Короткая очередь, 2 выстр. ±0");
     });
   });
 
   describe("Double Grip (wdbc-mu6v)", () => {
-    it("без Таланта — пистолет только «1р», нет пилюли «2р»", () => {
+    it("без Таланта — пистолет только «1р», выбирать не из чего", () => {
       const pistol = weaponFor({ weaponClass: "pistol" });
       showAttackDialog(attacker({ items: [pistol] }), pistol);
-      expect(captured.dialog.content).not.toMatch(/name="atk-grip"/);
+      expect(atkField("atk-grip")).toBe("");
     });
 
-    it("с Талантом — пистолет получает «2р», бейдж Прицеливания +15/+30, очереди +5/+10", () => {
+    it("с Талантом — пистолет получает «2р», Прицеливание +15/+30, очереди +5/+10", () => {
       const pistol = weaponFor({ weaponClass: "pistol", rof_semi: 2, rof_full: 4 });
       const talent = talentWithCapability("Double Grip / Двойной Хват", "weapon.doubleGripPistol");
       pistol.getFlag = (ns, key) => (key === "hudGrip" ? "2р" : undefined);
       showAttackDialog(attacker({ items: [pistol, talent], aiming: "half" }), pistol);
-      let html = captured.dialog.content;
-      expect(html).toMatch(/name="atk-grip" value="2р"/);
-      expect(html).toContain("Полу-прицеливание +15");
-      expect(html).toContain("Короткая очередь (+5, Double Grip +5, 2 выстр.)");
-      expect(html).toContain("Double Grip +10");
+      expect(atkOption("atk-grip", "2р")).not.toBe("");
+      expect(atkReceipt().text).toContain("Полу-прицеливание +10\nДвойной Хват +5");
+      expect(atkChoice("atk-rof", "semi")).toBe("Короткая очередь, 2 выстр. +5 | Двойной Хват +5");
+      expect(atkChoice("atk-rof", "full")).toContain("Двойной Хват +10");
 
       showAttackDialog(attacker({ items: [pistol, talent], aiming: "full" }), pistol);
-      html = captured.dialog.content;
-      expect(html).toContain("Полное Прицеливание +30");
+      expect(atkReceipt().text).toContain("Полное Прицеливание +20\nДвойной Хват +10");
     });
   });
 
@@ -1449,7 +1403,7 @@ describe("Хват дальнобойного: 6 отложенных потре
         characteristics: { bs: char(45) } }), rifle);
       captured.dice = [96];
       await pressRoll(p, {
-        "input[name='atk-rof']:checked": { value: "single", dataset: { bonus: "10" } }
+        "#atk-rof option:checked": { value: "single", dataset: { bonus: "10" } }
       });
       // 45 BS + 10 (Одиночный выстрел) + 20 (Прицеливание ×2, было бы 10) = 75.
       expect(thresholdInCard()).toBe(75);
@@ -1461,7 +1415,7 @@ describe("Хват дальнобойного: 6 отложенных потре
         characteristics: { bs: char(45) } }), rifle);
       captured.dice = [96];
       await pressRoll(p, {
-        "input[name='atk-rof']:checked": { value: "semi", dataset: { bonus: "0" } }
+        "#atk-rof option:checked": { value: "semi", dataset: { bonus: "0" } }
       });
       // 45 BS + 0 (Короткая очередь) + 10 (Прицеливание, без удвоения) = 55.
       expect(thresholdInCard()).toBe(55);
@@ -1473,7 +1427,7 @@ describe("Хват дальнобойного: 6 отложенных потре
         characteristics: { bs: char(45) } }), rifle);
       captured.dice = [96];
       await pressRoll(p, {
-        "input[name='atk-rof']:checked": { value: "single", dataset: { bonus: "10" } }
+        "#atk-rof option:checked": { value: "single", dataset: { bonus: "10" } }
       });
       // 45 BS + 10 (Одиночный выстрел) + 10 (Прицеливание, без Меткого) = 65.
       expect(thresholdInCard()).toBe(65);
@@ -1546,7 +1500,7 @@ describe("Хват дальнобойного: 6 отложенных потре
       const actor = sniper([rifle]);
       const p = showAttackDialog(actor, rifle);
       captured.dice = Array(32).fill(5);
-      await pressRoll(p, { "input[name='atk-rof']:checked": { value: "single", dataset: { bonus: "10" } } });
+      await pressRoll(p, { "#atk-rof option:checked": { value: "single", dataset: { bonus: "10" } } });
       expect(captured.chat.at(-1).content).toContain("wh-unseen-locked");
     });
 
@@ -1556,7 +1510,7 @@ describe("Хват дальнобойного: 6 отложенных потре
       const actor = attacker({ items: [rifle], aiming: "full" });
       const p = showAttackDialog(actor, rifle);
       captured.dice = Array(32).fill(5);
-      await pressRoll(p, { "input[name='atk-rof']:checked": { value: "single", dataset: { bonus: "10" } } });
+      await pressRoll(p, { "#atk-rof option:checked": { value: "single", dataset: { bonus: "10" } } });
       expect(captured.chat.at(-1).content).not.toContain("wh-unseen-locked");
     });
   });
@@ -1573,7 +1527,8 @@ describe("Хват дальнобойного: 6 отложенных потре
       setTargets([runningTarget()]);
       const actor = attacker({ items: [rifle], flags: { "warhammer-dbc.trackingAimActive": true } });
       showAttackDialog(actor, rifle);
-      expect(captured.dialog.content).toContain("Цель Бежит (−20, погашено)");
+      expect(captured.dialog.content).toContain("Цель Бежит: штраф −20 погашен");
+      expect(atkReceipt().text).not.toContain("Цель бежит");
     });
 
     it("без trackingAimActive — обычный штраф −20", () => {
@@ -1581,8 +1536,8 @@ describe("Хват дальнобойного: 6 отложенных потре
       setTargets([runningTarget()]);
       const actor = attacker({ items: [rifle] });
       showAttackDialog(actor, rifle);
-      expect(captured.dialog.content).toContain("Цель Бежит (−20)");
-      expect(captured.dialog.content).not.toContain("погашено");
+      expect(atkReceipt().text).toContain("Цель бежит −20");
+      expect(captured.dialog.content).not.toContain("штраф −20 погашен");
     });
 
     it("trackingAimActive активен, но рукопашная — бонус +20 не задет (Талант чисто стрелковый)", () => {
@@ -1590,7 +1545,7 @@ describe("Хват дальнобойного: 6 отложенных потре
       setTargets([runningTarget()]);
       const actor = attacker({ items: [sword], flags: { "warhammer-dbc.trackingAimActive": true } });
       showAttackDialog(actor, sword);
-      expect(captured.dialog.content).toContain("Цель Бежит (+20)");
+      expect(atkReceipt().text).toContain("Цель бежит +20");
     });
 
     it("дальнобойная атака по бегущей цели с активным trackingAimActive — снимает флаг после атаки", async () => {
@@ -1629,7 +1584,7 @@ describe("Хват дальнобойного: 6 отложенных потре
       const rifle = weaponFor();
       const mod = modOn(rifle.id, { aimAttackMod: 5 });
       showAttackDialog(attacker({ items: [rifle, mod], aiming: "none" }), rifle);
-      expect(captured.dialog.content).not.toContain("Прицел (пока Прицеливаюсь)");
+      expect(atkReceipt().text).not.toContain("при Прицеливании");
     });
 
     it("Предсказатель Движения: гасит −20 «Цель Бежит» на дальнобойной, пока Прицеливание взято", () => {
@@ -1639,7 +1594,8 @@ describe("Хват дальнобойного: 6 отложенных потре
       runner.getFlag = (ns, key) => (key === "running" ? true : undefined);
       setTargets([runner]);
       showAttackDialog(attacker({ items: [rifle, mod], aiming: "half" }), rifle);
-      expect(captured.dialog.content).toContain("Цель Бежит (−20, погашено)");
+      expect(captured.dialog.content).toContain("Цель Бежит: штраф −20 погашен");
+      expect(atkReceipt().text).not.toContain("Цель бежит");
     });
 
     it("Предсказатель Движения: без Прицеливания штраф остаётся", () => {
@@ -1650,8 +1606,8 @@ describe("Хват дальнобойного: 6 отложенных потре
       setTargets([runner]);
       showAttackDialog(attacker({ items: [rifle, mod], aiming: "none" }), rifle);
       const html = captured.dialog.content;
-      expect(html).toContain("Цель Бежит (−20)");
-      expect(html).not.toContain("погашено");
+      expect(atkReceipt().text).toContain("Цель бежит −20");
+      expect(html).not.toContain("штраф −20 погашен");
     });
 
     // Целеуказатель (wdbc-1rno.38): «+5 на короткие очереди и +10 на длинные» —
@@ -1662,8 +1618,8 @@ describe("Хват дальнобойного: 6 отложенных потре
       const mod = modOn(rifle.id, { rofSemiAttackMod: 5, rofFullAttackMod: 10 });
       showAttackDialog(attacker({ items: [rifle, mod] }), rifle);
       const html = captured.dialog.content;
-      expect(html).toMatch(/value="semi" data-bonus="5"/);
-      expect(html).toMatch(/value="full" data-bonus="0"/);
+      expect(atkOption("atk-rof", "semi")).toContain('data-bonus="5"');
+      expect(atkOption("atk-rof", "full")).toContain('data-bonus="0"');
       expect(html).toMatch(/value="single" data-bonus="10"/);
     });
 
@@ -1709,11 +1665,13 @@ describe("Хват дальнобойного: 6 отложенных потре
       const p = showAttackDialog(attacker({ items: [rifle, coll, mp], aiming: "half",
         characteristics: { bs: char(45) } }), rifle);
       const html = captured.dialog.content;
-      expect(html).toContain('id="atk-sight"');
-      expect(html).toMatch(/<option value="s1" selected>[^<]*Коллиматорный Прицел/);
-      expect(html).toMatch(/<option value="s2" >[^<]*Предсказатель Движения/);
+      expect(atkOption("atk-sight", "s1")).toContain(" selected>Коллиматорный Прицел");
+      expect(atkChoice("atk-sight", "s2")).toBe("Предсказатель Движения");
+      // Оба названы под оружием, у невыбранного сказано, почему он молчит.
+      expect(html).toContain("Предсказатель Движения (выбран другой прицел)");
+      expect(atkReceipt().text).toContain("Коллиматорный Прицел, при Прицеливании +5");
       // Предсказатель не выбран — бег цели не гасится.
-      expect(html).toContain("Цель Бежит (−20)");
+      expect(atkReceipt().text).toContain("Цель бежит −20");
       captured.dice = [96];
       await pressRoll(p);
       // 45 BS + 10 Прицеливание + 5 Коллиматорный − 20 Цель Бежит = 40.
@@ -1727,8 +1685,9 @@ describe("Хват дальнобойного: 6 отложенных потре
       setTargets([runnerTarget()]);
       const p = showAttackDialog(attacker({ items: [rifle, coll, mp], aiming: "half",
         characteristics: { bs: char(45) } }), rifle);
-      expect(captured.dialog.content).toContain("Цель Бежит (−20, погашено)");
-      expect(captured.dialog.content).toMatch(/<option value="s2" selected>/);
+      expect(captured.dialog.content).toContain("Цель Бежит: штраф −20 погашен");
+      expect(atkReceipt().text).not.toContain("Цель бежит");
+      expect(atkOption("atk-sight", "s2")).toContain(" selected");
       captured.dice = [96];
       await pressRoll(p);
       // 45 + 10, без +5 Коллиматорного и без −20 бега.
@@ -1739,7 +1698,7 @@ describe("Хват дальнобойного: 6 отложенных потре
       const rifle = weaponFor();
       const coll = sightOn(rifle.id, "s1", "Collimator Sight / Коллиматорный Прицел", { aimAttackMod: 5 });
       showAttackDialog(attacker({ items: [rifle, coll], aiming: "half" }), rifle);
-      expect(captured.dialog.content).not.toContain('id="atk-sight"');
+      expect(atkField("atk-sight")).toBe("");
     });
 
     // Лазерный Прицел (Sahara 10, п.1): «+10 на одиночные выстрелы» — к попаданию в пилюле режима.
@@ -1748,7 +1707,7 @@ describe("Хват дальнобойного: 6 отложенных потре
       const mod = sightOn(rifle.id, "s1", "Laser Sight / Лазерный Прицел", { rofSingleAttackMod: 10 });
       showAttackDialog(attacker({ items: [rifle, mod], aiming: "none" }), rifle);
       const html = captured.dialog.content;
-      expect(html).toMatch(/value="single" data-bonus="20"/);
+      expect(atkOption("atk-rof", "single")).toContain('data-bonus="20"');
       expect(html).toMatch(/value="semi" data-bonus="0"/);
     });
 
@@ -1765,7 +1724,7 @@ describe("Хват дальнобойного: 6 отложенных потре
       expect(thresholdInCard()).toBe(60);
       resetCaptured();
       showAttackDialog(attacker({ items: [rifle, omni], aiming: "none" }), rifle);
-      expect(captured.dialog.content).not.toContain("Прицел (пока Прицеливаюсь)");
+      expect(atkReceipt().text).not.toContain("при Прицеливании");
     });
 
     it("Омни-Прицел: гасит −20 «Цель Бежит» при Прицеливании (как Предсказатель Движения), без него — нет", () => {
@@ -1773,21 +1732,21 @@ describe("Хват дальнобойного: 6 отложенных потре
       const omni = sightOn(rifle.id, "s1", "Omni-Sight / Омни-Прицел", {});
       setTargets([runnerTarget()]);
       showAttackDialog(attacker({ items: [rifle, omni], aiming: "half" }), rifle);
-      expect(captured.dialog.content).toContain("Цель Бежит (−20, погашено)");
+      expect(captured.dialog.content).toContain("Цель Бежит: штраф −20 погашен");
+      expect(atkReceipt().text).not.toContain("Цель бежит");
       resetCaptured();
       setTargets([runnerTarget()]);
       showAttackDialog(attacker({ items: [rifle, omni], aiming: "none" }), rifle);
-      expect(captured.dialog.content).toContain("Цель Бежит (−20)");
+      expect(atkReceipt().text).toContain("Цель бежит −20");
     });
 
-    it("Омни-Прицел: пилюли режимов огня получают +10 одиночному, +5 короткой, +10 длинной", () => {
+    it("Омни-Прицел: режимы огня получают +10 одиночному, +5 короткой, +10 длинной и называют прицел", () => {
       const rifle = weaponFor({ rof_single: 1, rof_semi: 3, rof_full: 6 });
       const omni = sightOn(rifle.id, "s1", "Omni-Sight / Омни-Прицел", {});
       showAttackDialog(attacker({ items: [rifle, omni] }), rifle);
-      const html = captured.dialog.content;
-      expect(html).toMatch(/value="single" data-bonus="20"/);
-      expect(html).toMatch(/value="semi" data-bonus="5"/);
-      expect(html).toMatch(/value="full" data-bonus="0"/);
+      expect(atkOption("atk-rof", "single")).toContain('data-bonus="20"');
+      expect(atkOption("atk-rof", "semi")).toContain('data-bonus="5"');
+      expect(atkOption("atk-rof", "full")).toContain('data-bonus="0"');
     });
 
     it("Омни-Прицел вместе с Коллиматорным: бонусы не складываются (+5, а не +10)", async () => {
@@ -1808,7 +1767,7 @@ describe("Хват дальнобойного: 6 отложенных потре
       runner.getFlag = (ns, key) => (key === "running" ? true : undefined);
       setTargets([runner]);
       showAttackDialog(attacker({ items: [sword, mod], aiming: "half" }), sword);
-      expect(captured.dialog.content).toContain("Цель Бежит (+20)");
+      expect(atkReceipt().text).toContain("Цель бежит +20");
     });
   });
 
@@ -1816,16 +1775,15 @@ describe("Хват дальнобойного: 6 отложенных потре
     it("без Таланта — карабин (Carbine) не получает «1р» сверх своего grips", () => {
       const carbine = weaponFor({ weaponClass: "basic", grips: "2р", weaponProps: [{ key: "carbine" }] });
       showAttackDialog(attacker({ items: [carbine] }), carbine);
-      expect(captured.dialog.content).not.toMatch(/name="atk-grip" value="1р"/);
+      expect(atkOption("atk-grip", "1р")).toBe("");
     });
 
     it("с Талантом — карабин получает «1р» без гейта Отдачи", () => {
       const carbine = weaponFor({ weaponClass: "basic", grips: "2р", weaponProps: [{ key: "carbine" }] });
       const talent = talentWithCapability("Commando / Командо", "weapon.commandoCarbine");
       showAttackDialog(attacker({ items: [carbine, talent] }), carbine);
-      const html = captured.dialog.content;
-      expect(html).toMatch(/name="atk-grip" value="1р"/);
-      expect(html).not.toMatch(/name="atk-grip" value="1р"[^>]*disabled/);
+      expect(atkOption("atk-grip", "1р")).not.toBe("");
+      expect(atkOption("atk-grip", "1р")).not.toContain(" disabled");
     });
   });
 
@@ -1837,7 +1795,7 @@ describe("Хват дальнобойного: 6 отложенных потре
       const rifle = weaponFor({ weaponClass: "basic", grips: "1р (2р)",
         weaponProps: [{ key: "recoil", rating: 6 }] });
       showAttackDialog(attacker({ items: [rifle], characteristics: { bs: char(45), s: char(40) } }), rifle);
-      expect(captured.dialog.content).toMatch(/name="atk-grip" value="1р"[^>]*disabled/);
+      expect(atkOption("atk-grip", "1р")).toContain(" disabled");
     });
 
     it("с надетой бронёй + активным модом «Подавители Отдачи» — гейт снят целиком", () => {
@@ -1849,9 +1807,8 @@ describe("Хват дальнобойного: 6 отложенных потре
         system: { installedOn: "armor-1", category: "powerSystem", activatable: false, active: false } };
       showAttackDialog(attacker({ items: [rifle, armor, suppressor],
         characteristics: { bs: char(45), s: char(40) } }), rifle);
-      const html = captured.dialog.content;
-      expect(html).toMatch(/name="atk-grip" value="1р"/);
-      expect(html).not.toMatch(/name="atk-grip" value="1р"[^>]*disabled/);
+      expect(atkOption("atk-grip", "1р")).not.toBe("");
+      expect(atkOption("atk-grip", "1р")).not.toContain(" disabled");
     });
   });
 
@@ -1860,7 +1817,7 @@ describe("Хват дальнобойного: 6 отложенных потре
       const revolver = weaponFor({ weaponClass: "pistol", rof_full: 4, grips: "1р",
         weaponProps: [{ key: "revolver" }] });
       showAttackDialog(attacker({ items: [revolver] }), revolver);
-      expect(captured.dialog.content).toContain("Длинная очередь (−10");
+      expect(atkChoice("atk-rof", "full")).toBe("Длинная очередь, 4 выстр. −10");
     });
 
     it("с Талантом, револьвер «1р» и свободная вторая рука — Длинная очередь без штрафа", () => {
@@ -1868,7 +1825,7 @@ describe("Хват дальнобойного: 6 отложенных потре
         weaponProps: [{ key: "revolver" }] });
       const talent = talentWithCapability("Fanning / Быстрый Курок", "weapon.fanningRevolver");
       showAttackDialog(attacker({ items: [revolver, talent] }), revolver);
-      expect(captured.dialog.content).toContain("Быстрый Курок (±0");
+      expect(atkChoice("atk-rof", "full")).toBe("Быстрый Курок, 2–4 выстр. ±0 | RoF по выбору, без бонуса Прицеливания");
     });
 
     it("та же связка, но вторая рука занята вторым пистолетом — штраф остаётся обычным", () => {
@@ -1880,7 +1837,7 @@ describe("Хват дальнобойного: 6 отложенных потре
         system: { weaponClass: "pistol", equipped: true, grips: "" }, getFlag: () => undefined };
       const talent = talentWithCapability("Fanning / Быстрый Курок", "weapon.fanningRevolver");
       showAttackDialog(attacker({ items: [revolver, other, talent] }), revolver);
-      expect(captured.dialog.content).toContain("Длинная очередь (−10");
+      expect(atkChoice("atk-rof", "full")).toBe("Длинная очередь, 4 выстр. −10");
       expect(captured.dialog.content).not.toContain("Быстрый Курок");
     });
 
@@ -1910,7 +1867,7 @@ describe("Хват дальнобойного: 6 отложенных потре
 
       captured.dice = [23, 6, 6, 6];   // атака + до 3 попаданий (длинная очередь: 1 за Успех, deg 3)
       await pressRoll(p, {
-        "input[name='atk-rof']:checked": { value: "full", dataset: { bonus: "0" } },
+        "#atk-rof option:checked": { value: "full", dataset: { bonus: "0" } },
         "#atk-fanning-rof": "6"
       });
       // BS 45, без +10 Прицеливания (тот же rofCapOverride:6 уходит в бросок).
@@ -1926,7 +1883,7 @@ describe("Хват дальнобойного: 6 отложенных потре
 
       captured.dice = [23, 6, 6];
       await pressRoll(p, {
-        "input[name='atk-rof']:checked": { value: "semi", dataset: { bonus: "0" } }
+        "#atk-rof option:checked": { value: "semi", dataset: { bonus: "0" } }
       });
       expect(thresholdInCard()).toBe(55);
     });
@@ -1951,14 +1908,14 @@ describe("метка профиля — не категория (стр. 14)", (
     showAttackDialog(attacker({ items: [sword] }), sword, { profileIdx: 0 });
     const html = captured.dialog.content;
     expect(html).not.toContain("Без Тренировки");
-    expect(html).toMatch(/name="atk-stance" value="aggressive"/);
+    expect(atkOption("atk-stance", "aggressive")).not.toBe("");
   });
 });
 
 describe("недоступный, но отмеченный вариант не уходит в бросок", () => {
   // readAttackForm читает :checked независимо от disabled — если смена Базы
   // сделала выбранный Приём недоступным, он сбрасывается на standard и в
-  // перерисованных пилюлях, и в самом броске (resolveSelectionSafe).
+  // пересобранном списке, и в самом броске (resolveSelectionSafe).
   it("смена Базы делает выбранный Приём недоступным — в форме standard", async () => {
     // Оглушить: «База: Стандартная/Натиск/Полная» — с Осторожной несовместим.
     const hammer   = weaponFor({ weaponClass: "melee", meleeCategory: "Молот" });
@@ -1967,19 +1924,19 @@ describe("недоступный, но отмеченный вариант не 
       getFlag: () => undefined };
     const p = showAttackDialog(attacker({ items: [hammer, training], meleeBase: "standard" }), hammer);
 
-    const pillsEl = { innerHTML: "" };
+    const maneuverEl = { innerHTML: "" };
     const form = attackForm({
       "#atk-char": "ws",
-      "input[name='atk-base']:checked": "careful",
-      "input[name='atk-maneuver']:checked": "stun",
-      "#atk-maneuver-pills": pillsEl,
-      "#atk-total-display": textNode(), ".av-adv-hint": textNode()
+      "#atk-base option:checked": "careful",
+      "#atk-maneuver option:checked": "stun",
+      "#atk-maneuver": maneuverEl,
+      "#atk-total-display": textNode()
     });
     captured.rerender(form);
 
-    // Перерисованные пилюли Приёма: Оглушить исчез, отмечена Обычная Атака.
-    expect(pillsEl.innerHTML).toMatch(/value="standard" checked/);
-    expect(pillsEl.innerHTML).not.toContain('value="stun"');
+    // Пересобранный список Приёмов: Оглушить исчез, выбрана Обычная Атака.
+    expect(maneuverEl.innerHTML).toMatch(/value="standard"[^>]* selected/);
+    expect(maneuverEl.innerHTML).not.toContain('value="stun"');
 
     // И бросок с той же формой уходит с Приёмом «Обычная Атака», не «Оглушить».
     await captured.press("roll", form);
@@ -2124,18 +2081,18 @@ describe("Локус Сокрушения: раз в Раунд База «По�
 
       const p2 = showAttackDialog(actor, sword);
       expect(dialogThreshold()).toBe(55);        // способность уже потрачена
-      await captured.press("cancel", attackForm());
+      captured.dismiss();
       await p2;
     });
 
-    it("отменённое окно не тратит способность", async () => {
+    it("закрытое окно не тратит способность", async () => {
       globalThis.game.combat = { round: 1 };
       grantCapability();
       const sword = weaponFor({ weaponClass: "melee" });
       const actor = actorWithFlags({ items: [sword] });
 
       const p = showAttackDialog(actor, sword);
-      await captured.press("cancel", attackForm());
+      captured.dismiss();
       await p;
 
       expect(actor.getFlag("warhammer-dbc", "usageLimits.technique-baseFullAttack")).toBeUndefined();
@@ -2247,11 +2204,11 @@ describe("Запрещённый Приём (Cheap Shot): атака Реакц�
     const html = captured.dialog.content;
 
     expect(html).toContain("Запрещённый Приём: тратит Реакцию");
-    expect(html).toMatch(/name="atk-base" value="standard"[^>]*checked/);
+    expect(atkOption("atk-base", "standard")).toContain(" selected");
     // Charge/Полная Атака — не текущий выбор и не allowed, поэтому пилюли
     // совсем убраны из разметки (тот же приём, что у fullAttackForced/Тренировки).
-    expect(html).not.toMatch(/name="atk-base" value="charge"/);
-    expect(html).not.toMatch(/name="atk-base" value="fullatk"/);
+    expect(atkOption("atk-base", "charge")).toBe("");
+    expect(atkOption("atk-base", "fullatk")).toBe("");
     expect(dialogThreshold()).toBe(55);    // WS 45 + База «Стандартная» +10, не +20 Натиска
   });
 
@@ -2299,7 +2256,7 @@ describe("Запрещённый Приём (Cheap Shot): атака Реакц�
     // Хват по умолчанию — основной («1р»), Cheap Shot ещё не активен.
     expect(captured.dialog.content).not.toContain("Запрещённый Приём: тратит Реакцию");
 
-    await pressRoll(p, { "input[name='atk-grip']:checked": "Хв", "input[name='atk-base']:checked": "charge" });
+    await pressRoll(p, { "#atk-grip option:checked": "Хв", "#atk-base option:checked": "charge" });
 
     // База принудительно standard даже при попытке форсировать Натиск в форме.
     expect(actor.updates).toContainEqual({ "system.reactions.value": 0 });
@@ -2375,16 +2332,16 @@ describe("Числ. перевес: автоотметка 2к1/3к1 по кон
 // +20» — тем же приёмом, что уже есть у Беспомощной цели (badge, безусловно,
 // не через «Спецправила»).
 describe("Повален (цель): wdbc-r5o7.2", () => {
-  it("рукопашная атака по Поваленной цели получает +20 и бейдж (окно открытия)", () => {
+  it("рукопашная атака по Поваленной цели получает +20 строкой чека", () => {
     const sword = weaponFor({ weaponClass: "melee" });
     setTargets([actorFor({ conditions: { prone: true } })]);
     showAttackDialog(attacker({ items: [sword] }), sword);
 
     expect(dialogThreshold()).toBe(75); // WS 45 + База «Стандартная» 10 + Повален 20
-    expect(captured.dialog.content).toContain("Цель Повалена (+20)");
+    expect(atkReceipt().text).toContain("Цель Повалена +20");
   });
 
-  it("стрелковая атака по Поваленной цели получает −20 и бейдж (окно открытия)", () => {
+  it("стрелковая атака по Поваленной цели получает −20 строкой чека", () => {
     const weapon = weaponFor();
     setTargets([]);
     showAttackDialog(attacker({ items: [weapon] }), weapon);
@@ -2394,7 +2351,7 @@ describe("Повален (цель): wdbc-r5o7.2", () => {
     showAttackDialog(attacker({ items: [weapon] }), weapon);
 
     expect(dialogThreshold()).toBe(baseline - 20);
-    expect(captured.dialog.content).toContain("Цель Повалена (−20)");
+    expect(atkReceipt().text).toContain("Цель Повалена −20");
   });
 
   it("цель не Повалена — ни бейджа, ни модификатора", () => {
@@ -2403,7 +2360,7 @@ describe("Повален (цель): wdbc-r5o7.2", () => {
     showAttackDialog(attacker({ items: [sword] }), sword);
 
     expect(dialogThreshold()).toBe(55); // WS 45 + База «Стандартная» 10, Повален не сработал
-    expect(captured.dialog.content).not.toContain("Цель Повалена");
+    expect(atkReceipt().text).not.toContain("Цель Повалена");
   });
 
   it("без цели вовсе — правило не срабатывает, не падает", () => {
@@ -2412,7 +2369,7 @@ describe("Повален (цель): wdbc-r5o7.2", () => {
     showAttackDialog(attacker({ items: [sword] }), sword);
 
     expect(dialogThreshold()).toBe(55);
-    expect(captured.dialog.content).not.toContain("Цель Повалена");
+    expect(atkReceipt().text).not.toContain("Цель Повалена");
   });
 
   // wdbc-r5o7.2 живая проверка (live-tester) нашла реальный баг: бейдж и
@@ -2459,11 +2416,7 @@ describe("Оглушение/Ступор (цель): wdbc-r5o7.3", () => {
     const p = showAttackDialog(attacker({ items: [sword] }), sword);
 
     expect(dialogThreshold()).toBe(75); // WS 45 + База 10 + Оглушена 20
-    // Не "Цель Оглушена (+20)" буквально — эта фраза уже занята независимым
-    // ручным чекбоксом «Ситуативные» (всегда в разметке, не привязан к
-    // conditions.stunned) — берём заголовок бейджа, который есть только
-    // когда цель ДЕЙСТВИТЕЛЬНО Оглушена/в Ступоре.
-    expect(captured.dialog.content).toContain("💫 Цель Оглушена/в Ступоре (+20)");
+    expect(atkReceipt().text).toContain("Оглушение/Ступор цели +20");
 
     await pressRoll(p);
     expect(thresholdInCard()).toBe(75);
@@ -2501,7 +2454,7 @@ describe("Оглушение/Ступор (цель): wdbc-r5o7.3", () => {
     showAttackDialog(attacker({ items: [sword] }), sword);
 
     expect(dialogThreshold()).toBe(55);
-    expect(captured.dialog.content).not.toContain("💫 Цель Оглушена/в Ступоре");
+    expect(atkReceipt().text).not.toContain("Оглушение/Ступор цели");
   });
 });
 
@@ -2524,7 +2477,7 @@ describe("Мухи (цель): wdbc-1rno", () => {
     const p = showAttackDialog(attacker({ items: [weapon] }), weapon);
 
     const baseline = dialogThreshold();
-    expect(captured.dialog.content).toContain("🪰 Мухи цели (-5)");
+    expect(atkReceipt().text).toContain("Мухи цели −5");
 
     await pressRoll(p);
     expect(thresholdInCard()).toBe(baseline);
@@ -2540,7 +2493,7 @@ describe("Мухи (цель): wdbc-1rno", () => {
     showAttackDialog(attacker({ items: [weapon] }), weapon);
 
     expect(dialogThreshold()).toBe(baseline - 15);
-    expect(captured.dialog.content).toContain("🪰 Мухи цели (-15)");
+    expect(atkReceipt().text).toContain("Мухи цели −15");
   });
 
   it("критически ранена (displayKey \"dying\") — −20", () => {
@@ -2565,7 +2518,7 @@ describe("Мухи (цель): wdbc-1rno", () => {
     showAttackDialog(attacker({ items: [weapon] }), weapon);
 
     expect(dialogThreshold()).toBe(baseline);
-    expect(captured.dialog.content).not.toContain("Мухи цели");
+    expect(atkReceipt().text).not.toContain("Мухи цели");
   });
 
   it("реальный бросок с Избирательной атакой по здоровой цели с Мухами — эскалация −10 в карточке", async () => {
@@ -2603,7 +2556,7 @@ describe("Жар Гнева (цель): wdbc-1rno", () => {
     const p = showAttackDialog(attacker({ items: [sword] }), sword);
 
     const baseline = dialogThreshold();
-    expect(captured.dialog.content).toContain("🔥 Жар Гнева (-10)");
+    expect(atkReceipt().text).toContain("Жар Гнева −10");
 
     await pressRoll(p);
     expect(thresholdInCard()).toBe(baseline);
@@ -2619,7 +2572,7 @@ describe("Жар Гнева (цель): wdbc-1rno", () => {
     showAttackDialog(attacker({ items: [gun] }), gun);
 
     expect(dialogThreshold()).toBe(baseline);
-    expect(captured.dialog.content).not.toContain("Жар Гнева");
+    expect(atkReceipt().text).not.toContain("Жар Гнева");
   });
 
   it("другая субмутация той же Мутации (не «8») — не срабатывает", () => {
@@ -2632,7 +2585,7 @@ describe("Жар Гнева (цель): wdbc-1rno", () => {
     showAttackDialog(attacker({ items: [sword] }), sword);
 
     expect(dialogThreshold()).toBe(baseline);
-    expect(captured.dialog.content).not.toContain("Жар Гнева");
+    expect(atkReceipt().text).not.toContain("Жар Гнева");
   });
 });
 

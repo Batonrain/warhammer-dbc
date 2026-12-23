@@ -7,7 +7,8 @@
 
 import "../support/foundry-stub.mjs";
 import { describe, it, expect, beforeEach } from "vitest";
-import { captured, resetCaptured } from "../support/foundry-stub.mjs";
+import { resetCaptured } from "../support/foundry-stub.mjs";
+import { atkField, atkOption, atkChoice } from "../support/attack-window.mjs";
 import { actorFor, weaponFor, setTargets } from "../support/combat-fixtures.mjs";
 import { showAttackDialog } from "../../module/sheets/attack-dialog.mjs";
 
@@ -30,21 +31,20 @@ describe("Вырубание: пилюля приёма Оглушить у ор
   it("меч без Таланта — приёма Оглушить в окне нет (регрессия)", () => {
     const w = sword();
     showAttackDialog(attacker([w, TRAINING]), w);
-    expect(captured.dialog.content).not.toMatch(/name="atk-maneuver" value="stun"/);
+    expect(atkOption("atk-maneuver", "stun")).toBe("");
   });
 
   it("меч с Вырубанием — пилюля есть и доступна", () => {
     const w = sword();
     showAttackDialog(attacker([w, TRAINING, TAKEDOWN]), w);
-    const html = captured.dialog.content;
-    expect(html).toMatch(/name="atk-maneuver" value="stun"/);
-    expect(html).not.toMatch(/name="atk-maneuver" value="stun"[^>]*disabled/);
+    expect(atkOption("atk-maneuver", "stun")).not.toBe("");
+    expect(atkOption("atk-maneuver", "stun")).not.toContain(" disabled");
   });
 
   it("булава без Таланта — приём по-прежнему доступен (регрессия)", () => {
     const w = mace();
     showAttackDialog(attacker([w, talentFor("Melee Training / Рукопашная Тренировка", "Булава")]), w);
-    expect(captured.dialog.content).toMatch(/name="atk-maneuver" value="stun"/);
+    expect(atkOption("atk-maneuver", "stun")).not.toBe("");
   });
 });
 
@@ -52,16 +52,14 @@ describe("Вырубание: прицел при приёме Оглушить"
   it("с Талантом окно НЕ запирает прицел в Голову", () => {
     const w = sword();
     showAttackDialog(attacker([w, TRAINING, TAKEDOWN]), w, { technique: "stun" });
-    const html = captured.dialog.content;
-    expect(html).toMatch(/<select id="atk-aim" class="av-input av-wide">/);
-    expect(html).not.toMatch(/<select id="atk-aim"[^>]*disabled/);
-    expect(html).not.toMatch(/<option value="head"[^>]*selected>/);
+    expect(atkField("atk-aim")).toMatch(/^<select id="atk-aim">/);
+    expect(atkOption("atk-aim", "head")).not.toContain(" selected");
   });
 
   it("подпись приёма у носителя не говорит «Избирательная атака в голову» (её прицел не форсирован)", () => {
     const w = sword();
     showAttackDialog(attacker([w, TRAINING, TAKEDOWN]), w, { technique: "stun" });
-    const note = captured.dialog.content.match(/id="atk-maneuver-note">([^<]*)</)?.[1] ?? "";
+    const note = atkChoice("atk-maneuver", "stun");
     expect(note).toContain("Вырубание");
     expect(note).not.toContain("Избирательная атака в голову");
     expect(note).toContain("Оглушение");
@@ -70,15 +68,14 @@ describe("Вырубание: прицел при приёме Оглушить"
   it("без Таланта подпись приёма прежняя — Избирательная атака в голову (регрессия)", () => {
     const w = mace();
     showAttackDialog(attacker([w]), w, { technique: "stun" });
-    const note = captured.dialog.content.match(/id="atk-maneuver-note">([^<]*)</)?.[1] ?? "";
+    const note = atkChoice("atk-maneuver", "stun");
     expect(note).toContain("Избирательная атака в голову");
   });
 
   it("без Таланта — по-прежнему форсирована Голова (регрессия)", () => {
     const w = mace();
     showAttackDialog(attacker([w]), w, { technique: "stun" });
-    const html = captured.dialog.content;
-    expect(html).toMatch(/<select id="atk-aim" class="av-input av-wide" disabled>/);
-    expect(html).toMatch(/<option value="head"[^>]*selected>/);
+    expect(atkField("atk-aim")).toMatch(/^<select id="atk-aim" disabled>/);
+    expect(atkOption("atk-aim", "head")).toContain(" selected");
   });
 });

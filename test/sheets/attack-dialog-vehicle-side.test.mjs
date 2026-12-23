@@ -14,6 +14,7 @@
 
 import { describe, it, expect, beforeEach } from "vitest";
 import { captured, resetCaptured, fakeForm } from "../support/foundry-stub.mjs";
+import { atkBox } from "../support/attack-window.mjs";
 import { actorFor, weaponFor, setTargets } from "../support/combat-fixtures.mjs";
 import { showAttackDialog } from "../../module/sheets/attack-dialog.mjs";
 
@@ -88,33 +89,33 @@ describe("Сторона брони техники — разметка окна
     expect(html()).toContain('value="front"');
     expect(html()).toContain('value="rear"');
     expect(html()).toMatch(/value="side" selected/);
-    expect(html()).toContain("Избирательная атака в Корму (-20)");
+    expect(html()).toMatch(/<span>Избирательно в Корму<\/span><b class="st-minus">−20<\/b>/);
   });
 
   it("цель — техника (не Шагоход), дальнобойная — чекбокс Избирательной атаки не заблокирован", () => {
     setTargets([vehicleTarget()]);
     showAttackDialog(attacker(), weaponFor({ rof_single: 1 }));
-    expect(html()).not.toMatch(/id="atk-vehicle-rear-called"\s+disabled/);
+    expect(atkBox("Избирательно в Корму")).toMatch(/id="atk-vehicle-rear-called"(?!.* disabled)/);
   });
 
   it("цель — техника (не Шагоход), рукопашная — чекбокс тоже не заблокирован (запрет только для Шагохода)", () => {
     setTargets([vehicleTarget()]);
     const sword = weaponFor({ weaponClass: "melee" });
     showAttackDialog(attacker({ items: [sword] }), sword);
-    expect(html()).not.toMatch(/id="atk-vehicle-rear-called"\s+disabled/);
+    expect(atkBox("Избирательно в Корму")).toMatch(/id="atk-vehicle-rear-called"(?!.* disabled)/);
   });
 
   it("цель — Шагоход, дальнобойная — чекбокс не заблокирован (запрет только для рукопашной)", () => {
     setTargets([walkerTarget()]);
     showAttackDialog(attacker(), weaponFor({ rof_single: 1 }));
-    expect(html()).not.toMatch(/id="atk-vehicle-rear-called"\s+disabled/);
+    expect(atkBox("Избирательно в Корму")).toMatch(/id="atk-vehicle-rear-called"(?!.* disabled)/);
   });
 
   it("цель — Шагоход, рукопашная — чекбокс заблокирован с поясняющим title (стр. Ходовой п.9)", () => {
     setTargets([walkerTarget()]);
     const sword = weaponFor({ weaponClass: "melee" });
     showAttackDialog(attacker({ items: [sword] }), sword);
-    expect(html()).toMatch(/id="atk-vehicle-rear-called"\s+disabled/);
+    expect(atkBox("Избирательно в Корму")).toMatch(/id="atk-vehicle-rear-called".* disabled/);
     expect(html()).toContain("Шагоход");
     expect(html()).toContain("недоступно Шагоходу в рукопашной");
   });
@@ -129,8 +130,7 @@ describe("Избирательная атака в Корму — штраф −
     const breakdown = htmlNode();
     captured.rerender(attackForm({
       "#atk-vehicle-side": "side", "#atk-vehicle-rear-called": false,
-      "#atk-total-display": textNode(), "#atk-threshold-breakdown": breakdown,
-      ".av-adv-hint": textNode()
+      "#atk-total-display": textNode(), "#atk-threshold-breakdown": breakdown
     }));
 
     expect(breakdown.innerHTML).not.toContain("Избирательно в Корму");
@@ -144,11 +144,10 @@ describe("Избирательная атака в Корму — штраф −
     const breakdown = htmlNode();
     captured.rerender(attackForm({
       "#atk-vehicle-side": "front", "#atk-vehicle-rear-called": true,
-      "#atk-total-display": textNode(), "#atk-threshold-breakdown": breakdown,
-      ".av-adv-hint": textNode()
+      "#atk-total-display": textNode(), "#atk-threshold-breakdown": breakdown
     }));
 
-    expect(breakdown.innerHTML).toContain("Избирательно в Корму <b>-20</b>");
+    expect(breakdown.innerHTML).toContain("<span>Избирательно в Корму</span> <b>−20</b>");
   });
 
   it("Бортовая + Избирательная атака в Корму — тоже даёт −20 («с Лба/Борта»)", () => {
@@ -159,11 +158,10 @@ describe("Избирательная атака в Корму — штраф −
     const breakdown = htmlNode();
     captured.rerender(attackForm({
       "#atk-vehicle-side": "side", "#atk-vehicle-rear-called": true,
-      "#atk-total-display": textNode(), "#atk-threshold-breakdown": breakdown,
-      ".av-adv-hint": textNode()
+      "#atk-total-display": textNode(), "#atk-threshold-breakdown": breakdown
     }));
 
-    expect(breakdown.innerHTML).toContain("Избирательно в Корму <b>-20</b>");
+    expect(breakdown.innerHTML).toContain("<span>Избирательно в Корму</span> <b>−20</b>");
   });
 
   it("напрямую выбранная Кормовая — Избирательная атака бессмысленна, штрафа нет", () => {
@@ -176,8 +174,7 @@ describe("Избирательная атака в Корму — штраф −
     // «за смену стороны» некуда, resolveVehicleSide игнорирует calledRear.
     captured.rerender(attackForm({
       "#atk-vehicle-side": "rear", "#atk-vehicle-rear-called": true,
-      "#atk-total-display": textNode(), "#atk-threshold-breakdown": breakdown,
-      ".av-adv-hint": textNode()
+      "#atk-total-display": textNode(), "#atk-threshold-breakdown": breakdown
     }));
 
     expect(breakdown.innerHTML).not.toContain("Избирательно в Корму");
@@ -192,8 +189,7 @@ describe("Избирательная атака в Корму — штраф −
     captured.rerender(attackForm({
       "#atk-char": "ws",
       "#atk-vehicle-side": "front", "#atk-vehicle-rear-called": true,
-      "#atk-total-display": textNode(), "#atk-threshold-breakdown": breakdown,
-      ".av-adv-hint": textNode()
+      "#atk-total-display": textNode(), "#atk-threshold-breakdown": breakdown
     }));
 
     expect(breakdown.innerHTML).not.toContain("Избирательно в Корму");
@@ -207,11 +203,10 @@ describe("Избирательная атака в Корму — штраф −
     const breakdown = htmlNode();
     captured.rerender(attackForm({
       "#atk-vehicle-side": "front", "#atk-vehicle-rear-called": true,
-      "#atk-total-display": textNode(), "#atk-threshold-breakdown": breakdown,
-      ".av-adv-hint": textNode()
+      "#atk-total-display": textNode(), "#atk-threshold-breakdown": breakdown
     }));
 
-    expect(breakdown.innerHTML).toContain("Избирательно в Корму <b>-20</b>");
+    expect(breakdown.innerHTML).toContain("<span>Избирательно в Корму</span> <b>−20</b>");
   });
 });
 

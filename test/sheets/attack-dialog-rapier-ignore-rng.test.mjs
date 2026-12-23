@@ -61,7 +61,7 @@ describe("Рапира: эффект (−10 к штрафу Избиратель
     await captured.press("roll", attackForm({
       "#atk-aim": "leg",
       "#atk-aim option:checked": { dataset: { penalty: "-15" } },
-      "input[name='atk-maneuver']:checked": { value: "thrust" },
+      "#atk-maneuver option:checked": { value: "thrust" },
       "#atk-rapier-ignore-rng": true
     }));
     await p;
@@ -79,7 +79,7 @@ describe("Рапира: эффект (−10 к штрафу Избиратель
     await captured.press("roll", attackForm({
       "#atk-aim": "leg",
       "#atk-aim option:checked": { dataset: { penalty: "-15" } },
-      "input[name='atk-maneuver']:checked": { value: "thrust" }
+      "#atk-maneuver option:checked": { value: "thrust" }
     }));
     await p;
 
@@ -93,7 +93,7 @@ describe("Рапира: эффект (−10 к штрафу Избиратель
     captured.dice = [10, 3];
 
     await captured.press("roll", attackForm({
-      "input[name='atk-maneuver']:checked": { value: "thrust" },
+      "#atk-maneuver option:checked": { value: "thrust" },
       "#atk-rapier-ignore-rng": true
     }));
     await p;
@@ -110,7 +110,7 @@ describe("Рапира: эффект (−10 к штрафу Избиратель
     await captured.press("roll", attackForm({
       "#atk-aim": "leg",
       "#atk-aim option:checked": { dataset: { penalty: "-15" } },
-      "input[name='atk-maneuver']:checked": { value: "standard" },
+      "#atk-maneuver option:checked": { value: "standard" },
       "#atk-rapier-ignore-rng": true
     }));
     await p;

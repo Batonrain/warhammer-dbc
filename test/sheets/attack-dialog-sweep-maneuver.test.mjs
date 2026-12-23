@@ -7,7 +7,8 @@
 // «— Без прицела —» вместо «Голова».
 
 import { describe, it, expect } from "vitest";
-import { captured, resetCaptured } from "../support/foundry-stub.mjs";
+import { resetCaptured } from "../support/foundry-stub.mjs";
+import { atkField, atkOption } from "../support/attack-window.mjs";
 import { actorFor, weaponFor } from "../support/combat-fixtures.mjs";
 import { showAttackDialog } from "../../module/sheets/attack-dialog.mjs";
 
@@ -22,17 +23,14 @@ describe("Приём Широкий Взмах: окно форсирует «б
     const sword = weaponFor({ weaponClass: "melee" }, { name: "Меч" });
     resetCaptured();
     showAttackDialog(attacker({ items: [sword] }), sword, { technique: "sweep" });
-    const html = captured.dialog.content;
-    expect(html).toMatch(/<select id="atk-aim" class="av-input av-wide" disabled>/);
-    expect(html).toMatch(/<option value=""[^>]*selected>/);
+    expect(atkField("atk-aim")).toMatch(/^<select id="atk-aim" disabled>/);
+    expect(atkOption("atk-aim", "")).toContain(" selected");
   });
 
   it("Обычная Атака — select #atk-aim обычный, не задизейблен", () => {
     const sword = weaponFor({ weaponClass: "melee" }, { name: "Меч" });
     resetCaptured();
     showAttackDialog(attacker({ items: [sword] }), sword);
-    const html = captured.dialog.content;
-    expect(html).toMatch(/<select id="atk-aim" class="av-input av-wide">/);
-    expect(html).not.toMatch(/<select id="atk-aim"[^>]*disabled/);
+    expect(atkField("atk-aim")).toMatch(/^<select id="atk-aim">/);
   });
 });

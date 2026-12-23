@@ -320,11 +320,6 @@
   accent-color: var(--wh-red);
 }
 
-/* Модификатор, погашенный правилом ЦЕЛИ (напр. Паранойя Выжившего Мира смерти).
-   Виден и зачёркнут, а не убран: игрок должен понимать, почему бонуса нет. */
-.attack-mod-check.atk-mod-immune { opacity: .55; cursor: not-allowed; }
-.attack-mod-check.atk-mod-immune span { text-decoration: line-through; }
-
 /* ── Итоговый порог ── */
 .atk-total-row {
   border-top: 1px solid var(--wh-border);
@@ -333,13 +328,6 @@
 }
 
 .atk-total-row label { font-weight: bold; color: var(--wh-text) !important; }
-
-#atk-total-display {
-  font-size: 1.1em;
-  font-weight: bold;
-  color: var(--wh-red);
-  min-width: 40px;
-}
 
 /* ── Режим огня ── */
 .atk-rof-list {
@@ -396,20 +384,7 @@
   white-space: nowrap;
 }
 
-.atk-stance-badge { font-size: 0.82em; color: var(--wh-red); font-weight: bold; }
-.atk-ammo-badge   { font-size: 0.82em; color: #3a6a3a; font-weight: bold; }
-.atk-base-badge   { font-size: 0.82em; color: var(--wh-red); font-weight: bold; }
 .atk-training-warn { font-size: 0.82em; color: #b8860b; font-weight: bold; }
-
-/* ── Прицельная атака ── */
-#atk-aim {
-  flex: 1;
-  padding: 3px 5px;
-  background: var(--wh-input-bg);
-  border: 1px solid var(--wh-border);
-  font-family: inherit;
-  font-size: 0.85em;
-}
 
 /* ── Дистанции ── */
 .atk-range-info {
@@ -498,17 +473,6 @@
   color: #7a4a00;
   font-size: 0.82em;
 }
-/* Тактическая карта (wdbc-8k0i): измеренная дистанция — тот же баннер, что
-   у предупреждения про подзарядку выше, только нейтрального синего тона. */
-.wh-attack-dialog .atk-distance-hint {
-  margin: 4px 0;
-  padding: 3px 6px;
-  background: #d8ecf7;
-  border-left: 3px solid #4a90c0;
-  color: #1a4a66;
-  font-size: 0.82em;
-}
-
 /* ═══════════════ Когитатор-стиль диалогов (атака, навыки, мастер, боеприпасы) ═══════════════ */
 .wh-attack-dialog, .wh-roll-dialog-window, .wh-rename-dialog, .wh-ammo-dialog {
   --wh-bg: #06120c; --wh-parchment: #08160e; --wh-parchment2: #0c2016; --wh-parchment3: #103022;
@@ -525,9 +489,6 @@
 .wh-attack-dialog [style*="5a4a30"],
 .wh-attack-dialog .atk-weapon-class,
 .wh-attack-dialog .atk-dlg-row label { color: #8fe8b0 !important; }
-.wh-attack-dialog .atk-aiming-badge,
-.wh-attack-dialog .atk-ammo-badge { color: #4dffa6 !important; }
-.wh-attack-dialog .atk-stance-badge { color: #ff8a8a !important; }
 /* Зоны дистанций — тёмные варианты */
 .wh-attack-dialog .atr-pb { background: #0e3a1e; border-color: #3aa86a; color: #bff7cf; }
 .wh-attack-dialog .atr-sh { background: #1a3a14; border-color: #6aaa4a; color: #d8f7b8; }
@@ -535,7 +496,6 @@
 .wh-attack-dialog .atr-lg { background: #3a2410; border-color: #cc8844; color: #ffd9a8; }
 .wh-attack-dialog .atr-ex { background: #3a1414; border-color: #cc5a5a; color: #ffb8b8; }
 .wh-attack-dialog .atk-recharge-warn { background: #3a2a10; border-color: #cc8a00; color: #ffd98a; }
-.wh-attack-dialog .atk-distance-hint { background: #10303a; border-color: #4aa0cc; color: #a8dcff; }
 /* Чекбоксы/радио — зелёный акцент */
 .wh-attack-dialog input[type="checkbox"],
 .wh-attack-dialog input[type="radio"] { accent-color: #4dffa6 !important; }
@@ -790,7 +750,7 @@ body.wh-aiming #board, body.wh-aiming canvas {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   Переработанное окно атаки (wh-atk-dialog / wh-atk-v2) — зелёный когитатор
+   Окно атаки (wh-atk-dialog / wh-atk) — зелёный когитатор
    ═══════════════════════════════════════════════════════════════════════ */
 /* Без явного overflow-y+max-height DialogV2 не скроллит .window-content сам —
    окно просто растёт бесконечно вниз (кнопка «Бросок!» и развёрнутые
@@ -808,121 +768,157 @@ body.wh-aiming #board, body.wh-aiming canvas {
   background: #2f9e6a; border-radius: 5px; border: 2px solid #06120c;
 }
 .wh-atk-dialog .window-content::-webkit-scrollbar-thumb:hover { background: #4dffa6; }
-.wh-atk-v2 { display: flex; flex-direction: column; gap: 7px; padding: 10px 12px; }
+/* Слева выбор, справа чек: из чего сложился порог, сам порог и бросок. */
+.wh-atk {
+  --a-rise: #0a1d13; --a-field: #0c2418; --a-line: #1a5439; --a-edge: #2f9e6a; --a-accent: #4dffa6;
+  --a-text: #dcffeb; --a-mid: #86d3a8; --a-plus: #7fffba; --a-minus: #ff9a86; --a-warn: #ffb84d;
+  display: grid; grid-template-columns: minmax(0, 1fr) 272px;
+  font-size: 15px; line-height: 1.4; color: var(--a-text);
+}
+.wh-atk [hidden] { display: none !important; }
+.wh-atk p { margin: 0; }
+.wh-atk :focus-visible { outline: 2px solid var(--a-accent); outline-offset: 1px; box-shadow: none; }
+.wh-atk .st-plus { color: var(--a-plus); }
+.wh-atk .st-minus { color: var(--a-minus); }
+.wh-atk .wa-idle { opacity: .6; }
 
-.wh-atk-v2 .av-header { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.wh-atk-v2 .av-name { font-size: 1.05em; font-weight: 700; color: #d8ffe8; }
-.wh-atk-v2 .av-class { font-size: .78em; color: #5aa37e; }
-.wh-atk-v2 .av-badges { display: inline-flex; gap: 5px; margin-left: auto; }
+.wh-atk .wa-left { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px 16px 16px; }
+.wh-atk .wa-left > div:empty, .wh-atk .wa-left > ul:empty { display: none; }
+.wh-atk .wa-kit { font-size: .9em; color: var(--a-mid); }
+.wh-atk .wa-kit b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.wh-atk .wa-kit .ammo-low b { color: var(--a-warn); }
+.wh-atk .wa-kit .ammo-empty b { color: var(--a-minus); }
+.wh-atk .wa-kit abbr { text-decoration: none; }
+.wh-atk .wa-kit abbr[title]:not([title=""]) { cursor: help; }
+.wh-atk .wa-kit abbr[title]:not([title=""]):hover { color: var(--a-text); }
+.wh-atk .wa-warn { display: flex; gap: 6px; font-size: .92em; line-height: 1.35; color: var(--a-warn); }
+.wh-atk .wa-warn + .wa-warn { margin-top: 4px; }
+.wh-atk .wa-warn .wh-ri { flex: none; margin-top: 3px; }
+.wh-atk .wa-note, .wh-atk #atk-dual-note { font-size: .92em; line-height: 1.35; color: var(--a-mid); }
 
-/* Крупный предпросмотр итогового порога */
-.wh-atk-v2 .av-preview {
-  display: flex; flex-direction: column; align-items: center; gap: 1px;
-  padding: 6px 12px; border: 1px solid #1f6f4a; border-radius: 5px;
-  background: linear-gradient(180deg, rgba(31,111,74,.22), rgba(4,16,10,.5));
-  box-shadow: inset 0 0 14px rgba(77,255,166,.1);
+/* Поля-списки: число выбранного варианта стоит у стрелки. */
+.wh-atk .wa-fields { display: flex; flex-wrap: wrap; gap: 10px; }
+.wh-atk .wa-field { flex: 1 1 calc(50% - 5px); min-width: 0; margin: 0; font-weight: 400; color: inherit; }
+.wh-atk .wa-wide { flex-basis: 100%; }
+.wh-atk .wa-short { flex: 0 1 calc(33% - 7px); }
+.wh-atk .wa-cap { display: block; margin-bottom: 3px; font-size: .9em; line-height: 1.35; color: var(--a-mid); }
+.wh-atk .wa-cap i { font-style: normal; }
+.wh-atk .wa-cap i::before { content: "· "; }
+.wh-atk .wa-dd { position: relative; display: block; }
+.wh-atk select {
+  width: 100%; height: 32px; margin: 0; padding: 0 28px 0 10px; font: inherit; color: var(--a-text);
+  text-overflow: ellipsis; appearance: none; cursor: pointer;
+  border: 1px solid var(--a-line); border-radius: 4px; box-shadow: none; transition: border-color .15s ease-out, background-color .15s ease-out;
 }
-.wh-atk-v2 .av-prev-lbl { font-size: .72em; letter-spacing: .04em; color: #7fe0a8; text-transform: uppercase; }
-.wh-atk-v2 .av-prev-total {
-  font-size: 2.3em; font-weight: 700; line-height: 1; color: #4dffa6;
-  text-shadow: 0 0 12px rgba(77,255,166,.5);
+/* Стрелка и заливка: !important и лишний класс перебивают «.wh-holo select» из cogitator-global.css. */
+.wh-atk-dialog .window-content .wh-atk select { background: var(--a-field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%2386d3a8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") no-repeat right 9px center / 12px !important; }
+.wh-atk-dialog .window-content .wh-atk select:hover:not(:disabled) { background-color: #10301f !important; }
+.wh-atk select:hover:not(:disabled) { border-color: var(--a-accent); }
+.wh-atk-dialog .window-content .wh-atk select:disabled { background-image: none !important; }
+.wh-atk select:disabled { color: var(--a-text); border-style: dashed; opacity: .7; cursor: not-allowed; }
+.wh-atk .wa-num { position: absolute; top: 0; right: 28px; line-height: 32px; font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none; }
+.wh-atk .wa-dd:has(.wa-num:not(:empty)) select { padding-right: 64px; }
+.wh-atk .wa-val {
+  width: 66px; height: 26px; margin: 0; padding: 0 8px; text-align: right; font: inherit; font-variant-numeric: tabular-nums;
+  color: var(--a-text); background: var(--a-field); border: 1px solid var(--a-line); border-radius: 4px; box-shadow: none;
 }
-/* Построчная разбивка порога (wdbc-53lh) — каждое слагаемое отдельной
-   пилюлей под итогом, вместо непрозрачного одного числа. */
-.wh-atk-v2 .av-prev-breakdown {
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 6px;
-  margin-top: 3px; max-width: 100%;
-}
-.wh-atk-v2 .av-bd-item {
-  font-size: .74em; color: #9fe8c0; white-space: nowrap;
-}
-.wh-atk-v2 .av-bd-item b { color: #d8ffe8; font-weight: 700; }
+.wh-atk .wa-val:hover, .wh-atk .wa-val:focus { border-color: var(--a-accent); }
+.wh-atk .wa-field > .wa-val { width: 100%; height: 32px; }
 
-.wh-atk-v2 .av-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.wh-atk-v2 .av-row > label { font-size: .84em; color: #7fe0a8; min-width: 92px; flex: none; }
-.wh-atk-v2 .av-input {
-  background: #0c2418; border: 1px solid #1f6f4a; color: #d8ffe8;
-  border-radius: 3px; padding: 3px 6px; font-size: .88em;
+/* Галочки: правила и Таланты, которые включает игрок. Пояснение видно, пока галочка стоит. */
+.wh-atk input[type="checkbox"] {
+  --checkbox-size: 16px; --checkbox-background-color: rgba(127,224,168,.45); --checkbox-checked-color: var(--a-accent);
+  flex: none; width: 16px; height: 16px; margin: 0; background: none; border: 0;
 }
-.wh-atk-v2 .av-input:focus { border-color: #4dffa6; outline: none; box-shadow: 0 0 6px rgba(77,255,166,.4); }
-.wh-atk-v2 .av-input.av-wide { flex: 1; min-width: 0; }
-.wh-atk-v2 .av-input.av-num { width: 62px; flex: none; text-align: center; }
-.wh-atk-v2 select.av-input option { background: #0c2418; color: #d8ffe8; }
+.wh-atk .wa-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wh-atk .wa-chips > .wa-note, .wh-atk .wa-chips > .wa-field { flex: 1 1 100%; }
+.wh-atk .wa-chip {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 3px 10px 3px 8px; font-weight: 400; line-height: 1.25;
+  color: var(--a-text); border: 1px solid var(--a-line); border-radius: 4px; cursor: pointer; transition: border-color .15s ease-out;
+}
+.wh-atk .wa-chip:hover { border-color: var(--a-accent); }
+.wh-atk .wa-chip:has(:checked) { background: rgba(77,255,166,.1); border-color: var(--a-edge); }
+.wh-atk .wa-chip:has(:disabled) { cursor: not-allowed; border-style: dashed; }
+.wh-atk .wa-chip b { font-weight: 600; }
+.wh-atk .wa-chip small { font-size: .87em; color: var(--a-mid); }
+.wh-atk .wa-chip:not(:has(:checked)) small { display: none; }
+.wh-atk .wa-arm { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: .92em; color: var(--a-mid); }
+.wh-atk .wa-arm button {
+  width: auto; height: 28px; min-height: 0; padding: 0 10px; font: inherit; color: var(--a-text);
+  background: var(--a-field); border: 1px solid var(--a-edge); border-radius: 4px;
+}
+.wh-atk .wa-arm button:disabled { opacity: .55; border-style: dashed; }
 
-.wh-atk-v2 .av-section { display: flex; flex-direction: column; gap: 3px; }
-.wh-atk-v2 .av-sec-lbl { font-size: .72em; letter-spacing: .04em; color: #5aa37e; text-transform: uppercase; }
+/* Чего нет в пороге: штраф цели, запреты, урон Хвата. */
+.wh-atk .wa-after { margin: auto 0 0; padding: 0; list-style: none; font-size: .92em; line-height: 1.35; color: var(--a-mid); }
+.wh-atk .wa-after li { margin: 3px 0 0; }
 
-/* Сводка эффекта текущего выбора (Стойка/База/Приём/Хват+Профиль) —
-   обновляется вместе с выбором пилюль над ней */
-.wh-atk-v2 .av-opt-note {
-  font-size: .82em; line-height: 1.4; color: #b8ffd8;
-  padding: 5px 8px; border-radius: 4px;
-  border: 1px solid rgba(111,230,255,.25); background: rgba(111,230,255,.06);
+.wh-atk .wa-check { display: flex; flex-direction: column; min-width: 0; padding: 12px 14px 0; background: var(--a-rise); border-left: 1px solid var(--a-line); }
+.wh-atk .wa-line { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 3px 0; line-height: 1.25; }
+.wh-atk .wa-line > span, .wh-atk .wa-line > label { flex: 1; min-width: 0; font-weight: 400; color: var(--a-text); }
+.wh-atk .wa-line > b, .wh-atk #atk-total-display { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wh-atk .wa-char select { width: auto; height: 26px; margin-left: -7px; padding: 0 24px 0 6px; border-color: transparent; }
+.wh-atk-dialog .window-content .wh-atk .wa-char select { background-color: transparent !important; background-position-x: right 6px !important; }
+.wh-atk .wa-char b { margin-left: auto; }
+.wh-atk .wa-off {
+  display: grid; flex: none; place-items: center; width: 22px; height: 22px; min-height: 0; margin: 0 -5px 0 -2px; padding: 0;
+  font-size: .8em; line-height: 1; color: var(--a-mid); background: none; border: 0; border-radius: 3px; box-shadow: none;
 }
-.wh-atk-v2 .av-opt-note:empty { display: none; }
-.wh-atk-v2 .av-opt-note .wh-ri { margin-right: 5px; vertical-align: -1px; }
+.wh-atk .wa-off:hover { color: var(--a-minus); background: rgba(255,154,134,.12); box-shadow: none; }
+.wh-atk .wa-add {
+  display: inline-flex; align-items: center; align-self: flex-start; gap: 6px; width: auto; height: 30px; min-height: 0; margin: 6px 0 12px; padding: 0 10px 0 7px;
+  font: inherit; color: var(--a-accent); background: none; border: 1px dashed var(--a-line); border-radius: 4px; box-shadow: none;
+}
+.wh-atk .wa-add::before { content: "+"; font-size: 1.25em; line-height: 1; }
+.wh-atk .wa-add:hover, .wh-atk .wa-add[aria-expanded="true"] { background: rgba(77,255,166,.09); border-color: var(--a-accent); box-shadow: none; }
+/* Усиление Очками Бесчестия: подпись из окна теста длинная, список встаёт под ней. */
+.wh-atk #infamy-boost-row { flex-wrap: wrap; padding: 4px 0; }
+.wh-atk #infamy-boost-row > div { flex: 1 1 200px; min-width: 0; font-size: .92em; }
+.wh-atk .infamy-boost-row { display: grid; gap: 4px; margin: 0; }
+.wh-atk .infamy-boost-row label { font: inherit; font-weight: 400; white-space: normal; color: var(--a-text); }
+.wh-atk #infamy-boost-row .infamy-boost-notes { flex-basis: 100%; order: 1; color: var(--a-mid); }
 
-/* Пилюли режима/прицеливания/Стойки-Базы-Приёма-Хвата-Профиля (радио спрятан) */
-.wh-atk-v2 .av-pills { display: flex; flex-wrap: wrap; gap: 4px; }
-.wh-atk-v2 .av-pill { cursor: pointer; }
-.wh-atk-v2 .av-pill input { position: absolute; opacity: 0; width: 0; height: 0; }
-.wh-atk-v2 .av-pill span {
-  display: inline-block; font-size: .8em; font-weight: 600; padding: 3px 10px;
-  border: 1px solid #1f6f4a; border-radius: 12px; color: #b8ffd8;
-  background: rgba(31,111,74,.18); transition: all .12s;
+/* Длинный чек прокручивается под порогом и кнопкой броска. */
+.wh-atk .wa-foot { position: sticky; bottom: 0; margin: auto -14px 0; padding: 0 14px 14px; background: var(--a-rise); }
+.wh-atk .wa-sum { display: flex; align-items: baseline; justify-content: space-between; padding: 10px 0 12px; border-top: 1px solid var(--a-edge); }
+.wh-atk .wa-sum > span { color: var(--a-mid); }
+.wh-atk #atk-total-display { font-size: 2.7em; line-height: 1; }
+.wh-atk #atk-total-display.wa-verdict { font-size: 1.5em; line-height: 1.8; }
+.wh-atk .wa-act { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.wh-atk .wa-act .form-footer { margin: 0; padding: 0; background: none; border: 0; }
+.wh-atk .wa-act .form-footer button.roll, .wh-atk .wa-act .form-footer button {
+  width: 100%; height: 40px; margin: 0; font: inherit; font-size: 1.08em; font-weight: 600; text-shadow: none;
+  color: #04140c !important; background: var(--a-accent) !important; border: 0 !important; border-radius: 4px; box-shadow: none; transition: background .15s ease-out;
 }
-.wh-atk-v2 .av-pill:hover span { border-color: #4dffa6; color: #d8ffe8; }
-.wh-atk-v2 .av-pill:has(input:checked) span {
-  background: linear-gradient(180deg, #4dffa6, #2f9e6a); color: #04100a;
-  border-color: #4dffa6; box-shadow: 0 0 8px rgba(77,255,166,.4);
-}
-/* Недоступно без Рукопашной Тренировки/не подходит категории оружия (стр. 62) */
-.wh-atk-v2 .av-pill.av-pill-disabled { cursor: not-allowed; }
-.wh-atk-v2 .av-pill.av-pill-disabled span {
-  border-color: #3a3a3a; color: #7a7a7a; background: rgba(60,60,60,.15);
-}
-.wh-atk-v2 .av-pill.av-pill-disabled:hover span { border-color: #3a3a3a; color: #7a7a7a; }
-/* Статичная плашка-состояние (attack-dialog.mjs, «Полное Прицеливание +20»):
-   текст прямо в span, без вложенного — рисуется пунктирной рамкой и без
-   курсора-руки, чтобы не выглядеть кнопкой (wdbc-bjy1.12). */
-.wh-atk-v2 .av-pill.av-pill-static {
-  cursor: default; display: inline-block; font-size: .8em; font-weight: 600;
-  padding: 3px 10px; border: 1px dashed #1f6f4a; border-radius: 12px; color: #8fcfae;
-}
+.wh-atk .wa-act .form-footer button:hover { background: #8dffc6 !important; box-shadow: none; }
+.wh-atk .wa-act .form-footer button:active { background: #35d98a !important; }
 
-/* Ситуативные модификаторы — сворачиваемо */
-.wh-atk-v2 .av-adv { border-top: 1px dashed #1f6f4a; padding-top: 4px; }
-.wh-atk-v2 .av-adv > summary {
-  cursor: pointer; font-size: .82em; font-weight: 700; color: #7fe0a8;
-  letter-spacing: .03em; list-style: none; user-select: none; padding: 2px 0;
+/* Меню «Условие или поправка» в верхнем слое, слева от чека. */
+.wh-atk .wa-menu {
+  position: fixed; inset: auto; margin: 0; padding: 0 0 6px; overflow-y: auto; overscroll-behavior: contain;
+  color: var(--a-text); background: #0a1c12; border: 1px solid var(--a-edge); border-radius: 4px; box-shadow: 0 12px 30px -4px #000;
+  scrollbar-width: thin; scrollbar-color: var(--a-edge) transparent;
 }
-.wh-atk-v2 .av-adv > summary::before { content: "▾ "; }
-.wh-atk-v2 .av-adv:not([open]) > summary::before { content: "▸ "; }
-/* Сводка активных модификаторов в заголовке (блок свёрнут по умолчанию). */
-.wh-atk-v2 .av-adv-hint {
-  margin-left: 6px; font-weight: 400; font-size: .92em;
-  color: #5aa37e; opacity: .85;
+.wh-atk .wa-find {
+  position: sticky; top: 0; z-index: 1; display: block; width: 100%; height: 36px; margin: 0; padding: 0 12px; font: inherit;
+  color: var(--a-text); background: var(--a-field); border: 0; border-bottom: 1px solid var(--a-line); border-radius: 0; box-shadow: none;
 }
-.wh-atk-v2 .av-adv-hint.is-active { color: #ffd97a; opacity: 1; }
-.wh-atk-v2 .av-mod-block { margin-top: 5px; }
-.wh-atk-v2 .av-mod-head {
-  font-size: .72em; letter-spacing: .04em; color: #5aa37e; text-transform: uppercase; margin-bottom: 2px;
-}
-.wh-atk-v2 .av-mod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 10px; }
-.wh-atk-v2 .av-mod-col { display: flex; flex-direction: column; gap: 1px; }
-.wh-atk-v2 .attack-mod-check { display: flex; align-items: flex-start; gap: 5px; font-size: .82em; color: #b8ffd8; cursor: pointer; padding: 1px 0; line-height: 1.3; }
-.wh-atk-v2 .attack-mod-check input { accent-color: #4dffa6; margin-top: 2px; }
-.wh-atk-v2 .attack-mod-check.atk-wide-burst-on { color: #ffb84d; font-weight: 600; }
-.wh-atk-v2 .atk-wide-burst-text { font-size: .78em; line-height: 1.3; color: #ffb84d; padding: 1px 0 3px 20px; }
-.wh-atk-v2 .atk-wide-burst-text[hidden] { display: none; }
-.wh-atk-v2 .atk-wide-burst-text.atk-wide-burst-idle { color: #ff8a8a; }
-.wh-atk-v2 .atk-mod-auto span { color: #ffb84d; }
+.wh-atk .wa-find:focus-visible { outline-offset: -2px; }
+.wh-atk .wa-find::placeholder { color: var(--a-mid); }
+.wh-atk .wa-menu h4 { margin: 0; padding: 10px 12px 3px; font: inherit; font-size: .9em; color: var(--a-mid); border: 0; }
+.wh-atk .wa-item { display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 3px 12px; font-weight: 400; line-height: 1.25; color: inherit; cursor: pointer; }
+.wh-atk .wa-item > span { flex: 1; min-width: 0; }
+.wh-atk .wa-item small { display: block; font-size: .87em; color: var(--a-mid); }
+.wh-atk .wa-item b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wh-atk .wa-item:hover, .wh-atk .wa-item:focus-within { background: rgba(77,255,166,.16); }
+.wh-atk .wa-item:has(:disabled) { cursor: not-allowed; }
+.wh-atk .wa-item:has(:disabled:not(:checked)) { opacity: .6; }
 
-/* Кнопка «Бросок!» — зелёный акцент */
-.wh-atk-dialog .form-footer .roll,
-.wh-atk-dialog .dialog-buttons .roll, .wh-atk-dialog .dialog-button.roll {
-  background: linear-gradient(180deg, #4dffa6, #2f9e6a); color: #04100a; border: 1px solid #1f6f4a; font-weight: 700;
+@media (max-width: 720px) {
+  .wh-atk { grid-template-columns: minmax(0, 1fr); }
+  .wh-atk .wa-check { border-left: 0; border-top: 1px solid var(--a-line); }
 }
+@media (prefers-reduced-motion: reduce) { .wh-atk * { transition: none; } }
 
 /* ══ Диалог выбора стартовых талантов ════════════════════════════════════ */
 .wh-talent-choices { padding: 6px 8px; display: flex; flex-direction: column; gap: 5px; }
@@ -1099,25 +1095,6 @@ body.wh-aiming #board, body.wh-aiming canvas {
   border-color: rgba(111, 230, 255, .45);
 }
 
-/* Условные модификаторы боеприпаса в окне атаки (стр. 203) — на видном месте,
-   не прячем в свёрнутый блок «Ситуативные». */
-.wh-atk-v2 .av-ammo-cond {
-  margin: 6px 0 2px; padding: 5px 8px;
-  background: rgba(143, 208, 255, .08);
-  border: 1px solid rgba(143, 208, 255, .35);
-  border-left-width: 3px; border-radius: 3px;
-}
-.wh-atk-v2 .av-ammo-cond .av-sec-lbl { color: #8fd0ff; margin-bottom: 3px; }
-.wh-atk-v2 .avc-row {
-  display: flex; align-items: baseline; gap: 6px;
-  padding: 2px 0; font-size: .82em; cursor: pointer;
-}
-.wh-atk-v2 .avc-row input { margin: 0; flex: 0 0 auto; }
-.wh-atk-v2 .avc-lbl { color: #cfe9d8; }
-.wh-atk-v2 .avc-val { color: #8fd0ff; font-weight: 700; white-space: nowrap; }
-.wh-atk-v2 .avc-note { color: #5aa37e; font-size: .92em; }
-.wh-atk-v2 .avc-row-note { cursor: default; color: #7fa8bd; font-style: italic; }
-
 /* Пикер расстройств: пометка уже имеющихся на листе. */
 .wh-item-picker .pick-owned {
   flex: 0 0 auto;
@@ -1151,22 +1128,6 @@ body.wh-aiming #board, body.wh-aiming canvas {
   border-color: var(--wh-accent, #4dffa6); font-weight: 700;
 }
 
-/* Полосы дальности в окне атаки: выпадашка вместо галочки — у оружия свои
-   бонусы урона/пробития по дистанции (Излучатели, импульсное Тау и т.п.). */
-.attack-mod-check.attack-mod-select {
-  align-items: center;
-  gap: 6px;
-}
-.attack-mod-check.attack-mod-select select {
-  flex: 1 1 auto;
-  min-width: 0;
-  background: rgba(10, 30, 22, .75);
-  border: 1px solid rgba(77, 255, 166, .35);
-  border-radius: 3px;
-  color: #b8ffd8;
-  font-size: .95em;
-  padding: 1px 4px;
-}
 
 /* ═════════════ Варианты облика токена ═════════════ */
 
@@ -1749,6 +1710,9 @@ body.wh-aiming #board, body.wh-aiming canvas {
 .opt-pop .opt-list { flex: none; box-sizing: border-box; padding: 4px 0; outline: 0; overscroll-behavior: contain; }
 .opt-pop h4 { margin: 0; padding: 8px 12px 3px; font: inherit; font-size: .8em; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--opt-c) 60%, #cfe0d8); border: 0; }
 .opt-pop [role="option"] { padding: 4px 12px; line-height: 1.35; cursor: pointer; }
+.opt-pop [role="option"]:has(> b) { display: flex; justify-content: space-between; gap: 14px; }
+.opt-pop [role="option"] > b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.opt-pop [role="option"][aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
 .opt-pop [role="option"][aria-selected="true"] { box-shadow: inset 3px 0 0 var(--opt-c); }
 .opt-pop [role="option"].active { color: #fff; background: color-mix(in srgb, var(--opt-c) 24%, transparent); }
 .opt-pop .opt-card { flex: none; box-sizing: border-box; width: 326px; padding: 10px 14px 12px; }

@@ -24,6 +24,7 @@ import { tentacleBonusSuppressed } from "../../rules/tentacle-hand-form.mjs";
 import { legacySlaughterThresholdDelta } from "../../rules/legacy-weapon.mjs";
 import { divineProtectionActive } from "../../rules/death-save.mjs";
 import { berserkChargeBonus, hasBerserkerTalent } from "../../rules/berserker-talents.mjs";
+import { forHeCaresNotBonus } from "../../rules/khorne-berserker.mjs";
 import { baseIsCharge, baseIsFullAttack, baseFitsList } from "../../rules/melee-base.mjs";
 import { stunUnrestricted } from "../../rules/takedown.mjs";
 import { getModEffects } from "../../combat/weapon-mods.mjs";
@@ -224,14 +225,14 @@ export function buildSelection(v) {
     });
   }
   /**
-   * Пилюли Базы зависят от ТЕКУЩЕЙ Стойки (Частокол запрещает Натиск, стр. 15),
+   * Варианты Базы зависят от ТЕКУЩЕЙ Стойки (Частокол запрещает Натиск, стр. 15),
    * от Верховой Атаки (только верхом) и от Запрещённого Приёма (Cheap Shot,
    * стр. 166: «считается Стандартной Атакой» — свойство либо у самого оружия
    * (wp.cheapShot), либо временно даёт текущий Хват, см. GRIPS.Хв.addProp) —
-   * пересчитываются заново на каждое изменение формы (см. #atk-base-pills в
+   * пересчитываются заново на каждое изменение формы (см. refreshSelection в
    * updateTotal), а не один раз.
    */
-  // Составная База видна только носителю Таланта: остальным пилюля с вечным «Нужен Талант» — шум.
+  // Составная База видна только носителю Таланта: остальным пункт с вечным «Нужен Талант» — шум.
   const hasRecklessCharge = hasRuleFlag(actor, MELEE_BASES.recklessCharge.requiresCapability) || hasBerserkerTalent(actor, "recklessCharge");
   function computeBaseOptions(stanceKeyNow, gKeyNow) {
     const noCharge = MELEE_STANCES[stanceKeyNow]?.noCharge === true;
@@ -286,7 +287,7 @@ export function buildSelection(v) {
   // forceMelee:true вместе со СТРЕЛКОВЫМ profileIdx. Сегодня такого
   // вызывающего нет (кнопка «в упор» в HUD всегда шлёт индекс выводимого
   // рукопашного профиля), но появись он — фильтр по виду выкинул бы из списка
-  // именно отмеченную пилюлю: игрок видел бы набор без выбранного, а profIdx
+  // именно отмеченный пункт: игрок видел бы набор без выбранного, а profIdx
   // указывал бы на профиль вне списка. Считать вид вместе с forceMelee вместо
   // этого нельзя — тогда в окно «в упор» вернулись бы стрелковые профили, а
   // это и есть та дыра, которую закрывает wdbc-bs0q.
@@ -342,7 +343,8 @@ export function buildSelection(v) {
     // считается здесь, по Базе, выбранной в ЭТОМ окне, а не по system.meleeBase:
     // правила собираются один раз при открытии окна (rules/berserker-talents.mjs).
     const berserkBon = isMelee ? berserkChargeBonus(actor, baseKey) : 0;
-    const baseBon = isMelee ? (bDef.wsBonus ?? 0) + berserkBon : 0;
+    const caresNotBon = isMelee ? forHeCaresNotBonus(actor, baseKey) : 0;   // Ему Не Важно: +20 к Полной Атаке при Кровотечении
+    const baseBon = isMelee ? (bDef.wsBonus ?? 0) + berserkBon + caresNotBon : 0;
 
     const maneuverKey = isMelee ? (sel.maneuverKey ?? maneuverKeyDefault) : "standard";
     const mDefRaw     = MELEE_MANEUVERS[maneuverKey] || MELEE_MANEUVERS.standard;
@@ -368,9 +370,9 @@ export function buildSelection(v) {
     // длина + Хват + Приём (Выпад +1, Пила → 0). Читается диалогом
     // (Приём Выпад) и ниже, для бонуса Избегания цели при Натиске (правило 2).
     // Правило 5 (wdbc-x1nz.2.67.2): у оружия с диапазоном длины (rangeMin>0)
-    // персонаж выбирает длину этой атаки пилюлями «Длина» в окне — sel.length
-    // приходит строкой из формы, по умолчанию (пилюли не показаны либо ещё
-    // не тронуты) — верхняя граница range, как и раньше.
+    // персонаж выбирает длину этой атаки списком «Длина» в окне — sel.length
+    // приходит строкой из формы, по умолчанию (список не показан либо ещё
+    // не тронут) — верхняя граница range, как и раньше.
     const length = hasVariableLength
       ? Math.min(sys.range, Math.max(sys.rangeMin, Number(sel.length ?? sys.range) || sys.range))
       : sys.range;
@@ -429,7 +431,21 @@ export function buildSelection(v) {
             : 0)
       : 0;
     const corvusBon = isMelee ? corvusThrustMod(corvusFx, item, profileAt(sel.profIdx ?? profIdx), maneuverKey) : 0;
-    const maneuverBon = isMelee ? (mDef.wsBonus ?? 0) + maneuverCapBonus + slaughterBon + gripManeuverBon + swordSubtypeBon + corvusBon : 0;
+    // Из чего сложились Приём и База: чек окна называет каждую надбавку отдельной строкой.
+    const maneuverParts = isMelee ? [
+      { label: "Приём", value: mDef.wsBonus ?? 0 },
+      { label: "Щупальце", value: maneuverCapBonus },
+      { label: "Наследие Бойни", value: slaughterBon },
+      { label: `Хват для «${mDef.label}»`, value: gripManeuverBon },
+      { label: sys.meleeSubtype ?? "", value: swordSubtypeBon },
+      { label: "Коготь Корвус", value: corvusBon }
+    ].filter((p, i) => !i || p.value) : [];
+    const baseParts = isMelee ? [
+      { label: "База", value: bDef.wsBonus ?? 0 },
+      { label: "Натиск Берсерка", value: berserkBon },
+      { label: "Ему Не Важно", value: caresNotBon }
+    ].filter((p, i) => !i || p.value) : [];
+    const maneuverBon = maneuverParts.reduce((n, p) => n + p.value, 0);
 
     const pIdx = sel.profIdx ?? profIdx;
     const prof = (pIdx >= 0) ? (atkProfiles[pIdx] || null) : null;
@@ -450,32 +466,38 @@ export function buildSelection(v) {
     // Защитная Стойка без щита (стр. 15) — персонаж не может атаковать вовсе.
     const blocked = isMelee && stanceKey === "defensive" && stDef.noAttackWithoutShield && !hasShieldEquipped;
 
-    const note = [
-      prof ? `Профиль: ${prof.label || "доп."}${prof.damage ? ` (${prof.damage})` : ""}` : "",
-      gDef ? `Хват: ${gDef.label}${gDef.ws ? ` · WS ${gDef.ws >= 0 ? "+" : ""}${gDef.ws}` : ""}${gDef.diceDrop ? (gDef.diceDropLone === 1 ? " · −1 кубик урона (Копьё: −1 Dmg за единственный)" : " · −1 кубик урона") : ""}${gDef.dmgFlat ? ` · урон ${gDef.dmgFlat >= 0 ? "+" : ""}${gDef.dmgFlat}` : ""}${gDef.sbHalf ? " · ½S.b" : ""} — ${gDef.note}` : "",
+    // extras — только то, чего нет в списках окна; полная note уходит на карточку атаки.
+    const extras = [
       reverseGripThrust ? `Выпад в Обратном хвате: без штрафа WS${reverseThrustFullAtk ? ", Полная Атака — полный S.b + ещё ½S.b (окр.▲) урона сверху" : ""}` : "",
-      berserkBon ? `Натиск Берсерка: +${berserkBon} к приёму при Натиске (уже в Базе)` : "",
-      maneuverCapBonus ? `Щупальце: +${maneuverCapBonus} на приём Захват` : "",
-      corvusBon ? `Коготь Корвус: Выпад ${corvusBon}, без Tearing` : "",
-      gripManeuverBon ? `Хват: +${gripManeuverBon} на приём «${mDef.label}»` : "",
-      slaughterBon ? `Наследие Бойни: ${slaughterBon > 0 ? "+" : ""}${slaughterBon} — заряжено убийством этим оружием` : "",
       chargeLengthBonus ? `Длина Оружия: цель длиннее на 3+ — Натиск даёт ей +5 Избегание` : "",
       extraEvasionMod ? `Рипост: Избегания цели ${extraEvasionMod} против этой атаки` : "",
       (hasVariableLength && length !== sys.range) ? `Длина Оружия: выбрана ${length} вместо максимума ${sys.range} — влияет на правила 1/2/4 Длины Оружия (стр. 39)` : "",
       (sizeBonus > 0 && isMelee && !LONG_ARMS_EXCLUDED_GRIPS.has(gKey)) ? `Длинные Руки: Размер +${sizeBonus} к досягаемости (эфф. RNG ${effRange})` : ""
+    ].filter(Boolean);
+    const note = [
+      prof ? `Профиль: ${prof.label || "доп."}${prof.damage ? ` (${prof.damage})` : ""}` : "",
+      gDef ? `Хват: ${gDef.label}${gDef.ws ? ` · WS ${gDef.ws >= 0 ? "+" : ""}${gDef.ws}` : ""}${gDef.diceDrop ? (gDef.diceDropLone === 1 ? " · −1 кубик урона (Копьё: −1 Dmg за единственный)" : " · −1 кубик урона") : ""}${gDef.dmgFlat ? ` · урон ${gDef.dmgFlat >= 0 ? "+" : ""}${gDef.dmgFlat}` : ""}${gDef.sbHalf ? " · ½S.b" : ""} — ${gDef.note}` : "",
+      berserkBon ? `Натиск Берсерка: +${berserkBon} к приёму при Натиске (уже в Базе)` : "",
+      caresNotBon ? `Ему Не Важно: +${caresNotBon} к Полной Атаке при Кровотечении (уже в Базе)` : "",
+      maneuverCapBonus ? `Щупальце: +${maneuverCapBonus} на приём Захват` : "",
+      corvusBon ? `Коготь Корвус: Выпад ${corvusBon}, без Tearing` : "",
+      gripManeuverBon ? `Хват: +${gripManeuverBon} на приём «${mDef.label}»` : "",
+      slaughterBon ? `Наследие Бойни: ${slaughterBon > 0 ? "+" : ""}${slaughterBon} — заряжено убийством этим оружием` : "",
+      ...extras
     ].filter(Boolean).join("<br>");
 
     return {
       stanceKey, stDef, stanceBon, baseKey, bDef, baseBon,
       maneuverKey, mDef, maneuverBon, gKey, gDef, gWs, pIdx, prof,
       cheapShotActive, effRange, length, hasVariableLength,
-      techBon: baseBon + maneuverBon, targetDodgeMod, targetParryMod, blocked, note
+      techBon: baseBon + maneuverBon, targetDodgeMod, targetParryMod, blocked, note,
+      maneuverParts, baseParts, extras
     };
   }
 
   /**
    * То же, что resolveSelection, но недоступный, а всё ещё отмеченный вариант
-   * (disabled+checked пилюля: readAttackForm читает :checked независимо от
+   * (disabled+selected пункт: readAttackForm читает его независимо от
    * disabled) сбрасывается на standard/базовый Хват. Одно место и для живого
    * пересчёта (updateTotal), и для самого броска — иначе смена Базы, делающая
    * выбранный Приём недоступным, всё равно уносила бы его в бросок.
@@ -487,7 +509,7 @@ export function buildSelection(v) {
     if (!isMelee) {
       // Только Хват может стать недоступным у дальнобойного (Отдача) — тот же
       // приём сброса на безопасное значение, что у рукопашного ниже, просто
-      // без Стойки/Базы/Приёма (у них тут нет пилюль вовсе).
+      // без Стойки/Базы/Приёма (у них тут нет таких списков вовсе).
       if (gripList.length && !ok(computeRangedGripOptions(), sel.gKey)) {
         const fallback = computeRangedGripOptions().find(o => o.allowed)?.key ?? "2р";
         return resolveSelection({ ...f, gripKey: fallback });

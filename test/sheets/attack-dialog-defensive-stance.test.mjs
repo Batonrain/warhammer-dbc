@@ -8,6 +8,7 @@
 
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { captured, resetCaptured, fakeForm } from "../support/foundry-stub.mjs";
+import { atkOption } from "../support/attack-window.mjs";
 import { actorFor, weaponFor } from "../support/combat-fixtures.mjs";
 import { showAttackDialog } from "../../module/sheets/attack-dialog.mjs";
 
@@ -67,14 +68,13 @@ describe("Защитная Стойка: Натиск недоступен", () 
   it("пилюли Базы не предлагают «Натиск» в Защитной Стойке", () => {
     const { actor, sword } = shieldedAttacker();
     showAttackDialog(actor, sword);
-    expect(captured.dialog.content).not.toMatch(/name="atk-base" value="charge"/);
+    expect(atkOption("atk-base", "charge")).toBe("");
   });
 
   it("в Стандартной Стойке Натиск по-прежнему доступен (регресс)", () => {
     const { actor, sword } = shieldedAttacker({ meleeStance: "standard" });
     showAttackDialog(actor, sword);
-    const html = captured.dialog.content;
-    expect(html).toMatch(/name="atk-base" value="charge"/);
-    expect(html).not.toMatch(/name="atk-base" value="charge"[^>]*disabled/);
+    expect(atkOption("atk-base", "charge")).not.toBe("");
+    expect(atkOption("atk-base", "charge")).not.toContain(" disabled");
   });
 });

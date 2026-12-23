@@ -12,10 +12,10 @@
 
 import { describe, it, expect, beforeEach } from "vitest";
 import { captured, resetCaptured, fakeForm } from "../support/foundry-stub.mjs";
+import { atkField, atkOption } from "../support/attack-window.mjs";
 import { actorFor, weaponFor, setTargets } from "../support/combat-fixtures.mjs";
 import { showAttackDialog } from "../../module/sheets/attack-dialog.mjs";
 
-function html() { return captured.dialog?.content ?? ""; }
 
 function attacker({ items = [], ...system } = {}) {
   const a = actorFor({ items, fatigue: { value: 0 }, aiming: "none", ...system });
@@ -42,26 +42,25 @@ beforeEach(() => {
   setTargets([]);
 });
 
-describe("Пилюли «Длина»: видимость", () => {
+describe("Список «Длина»: видимость", () => {
   it("rangeMin>0 и < range — пилюли показаны, по умолчанию отмечена верхняя граница", () => {
     const weapon = weaponFor({ weaponClass: "melee", range: 3, rangeMin: 1, grips: "" }, { name: "Гладий" });
     showAttackDialog(attacker({ items: [weapon] }), weapon);
-    expect(html()).toContain('id="atk-length-pills"');
-    expect(html()).toMatch(/name="atk-length" value="3" checked/);
-    expect(html()).toContain('value="1"');
-    expect(html()).toContain('value="2"');
+    expect(atkOption("atk-length", "3")).toContain(" selected");
+    expect(atkOption("atk-length", "1")).not.toBe("");
+    expect(atkOption("atk-length", "2")).not.toBe("");
   });
 
   it("rangeMin 0 (обычное оружие) — пилюль нет вовсе", () => {
     const weapon = weaponFor({ weaponClass: "melee", range: 4, grips: "" }, { name: "Меч" });
     showAttackDialog(attacker({ items: [weapon] }), weapon);
-    expect(html()).not.toContain("atk-length-pills");
+    expect(atkField("atk-length")).toBe("");
   });
 
   it("rangeMin === range — вырожденный диапазон, пилюль нет", () => {
     const weapon = weaponFor({ weaponClass: "melee", range: 4, rangeMin: 4, grips: "" }, { name: "Странный" });
     showAttackDialog(attacker({ items: [weapon] }), weapon);
-    expect(html()).not.toContain("atk-length-pills");
+    expect(atkField("atk-length")).toBe("");
   });
 });
 
@@ -76,7 +75,7 @@ describe("Выбранная длина доезжает до реального
     const p = showAttackDialog(attacker({ items: [weapon] }), weapon);
     // Атакующий эфф.3 (умолчание — верхняя граница), цель эфф.0: атакующий
     // длиннее — правило 2 (бонус ЦЕЛИ) не срабатывает.
-    await pressRoll(p, { "input[name='atk-base']:checked": "charge" });
+    await pressRoll(p, { "#atk-base option:checked": "charge" });
     expect(dodgeExtraMod()).toBe(0);
   });
 
@@ -90,7 +89,7 @@ describe("Выбранная длина доезжает до реального
 
     // Длина 3 (умолчание): разница 5−3=2 — бонуса нет.
     const p1 = showAttackDialog(attacker({ items: [weapon] }), weapon);
-    await pressRoll(p1, { "input[name='atk-base']:checked": "charge" });
+    await pressRoll(p1, { "#atk-base option:checked": "charge" });
     expect(dodgeExtraMod()).toBe(0);
 
     // Длина 1: разница 5−1=4 ≥ 3 — цель получает +5 Избегание.
@@ -99,8 +98,8 @@ describe("Выбранная длина доезжает до реального
     captured.dice = [10, 5];
     const p2 = showAttackDialog(attacker({ items: [weapon] }), weapon);
     await pressRoll(p2, {
-      "input[name='atk-base']:checked": "charge",
-      "input[name='atk-length']:checked": "1"
+      "#atk-base option:checked": "charge",
+      "#atk-length option:checked": "1"
     });
     expect(dodgeExtraMod()).toBe(5);
   });

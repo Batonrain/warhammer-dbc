@@ -43,8 +43,8 @@ async function rolled(actor, item) {
   captured.dice = [90, 5];   // промах без Клина; 5 — слом оружия у Огрина
   await captured.press("roll", fakeForm({
     "#atk-char": melee ? "ws" : "bs", "#atk-modifier": "0", "#atk-aim": "",
-    "input[name='atk-stance']:checked": { value: actor.system.meleeStance ?? "standard" },
-    "input[name='atk-rof']:checked": melee ? { value: "melee", dataset: { bonus: "0" } } : { value, dataset: { bonus } }
+    "#atk-stance option:checked": { value: actor.system.meleeStance ?? "standard" },
+    "#atk-rof option:checked": melee ? { value: "melee", dataset: { bonus: "0" } } : { value, dataset: { bonus } }
   }));
   await p;
   return Number(captured.chat.at(-1).content.match(/<label>Порог<\/label><b>(-?\d+)<\/b>/)[1]);

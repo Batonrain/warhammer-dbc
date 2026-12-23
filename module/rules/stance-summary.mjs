@@ -1,9 +1,10 @@
 // module/rules/stance-summary.mjs
-// Стойка в двух строках: что она даёт и чем за это платят. Числа берутся из тех
-// же полей MELEE_STANCES, которыми пользуется расчёт атаки и защиты, поэтому
-// подпись в ячейке не может разойтись с тем, что посчитает бросок.
-// Чего в полях нет (дистанция Отскока, тесты S — их держит код движения и
-// бросков), лежит рядом со Стойкой в `summary` и сверяется тестом с её текстом.
+// Стойка, База или Приём в двух строках: что даёт и чем за это платят. Числа
+// берутся из тех же полей MELEE_STANCES / MELEE_BASES / MELEE_MANEUVERS, которыми
+// пользуется расчёт атаки и защиты, поэтому подпись в ячейке или в списке окна
+// атаки не может разойтись с тем, что посчитает бросок.
+// Чего в полях нет (дистанция Отскока, «попадание за каждый Успех» — их держит
+// код движения и бросков), лежит рядом в `summary` и сверяется тестом с текстом.
 
 const num = n => `${n > 0 ? "+" : "−"}${Math.abs(n)}`;
 
@@ -15,7 +16,12 @@ export function stanceSummary(stance = {}) {
   put("WS", stance.wsBonus);
   put("Уклонение", stance.dodgeBonus);
   put("Парирование", stance.parryBonus);
-  put("Избегание цели", stance.targetDodgeMod, stance.targetDodgeMod < 0);
+  const dodge = stance.targetDodgeMod ?? 0, parry = stance.targetParryMod ?? 0;
+  if (dodge === parry) put("Избегание цели", dodge, dodge < 0);
+  else {
+    put("Уклонение цели", dodge, dodge < 0);
+    put("Парирование цели", parry, parry < 0);
+  }
   put("Удары по вам", stance.attackerMod, stance.attackerMod < 0);
   if (stance.reactionRule?.grantDefenseReaction)  put("Реакция", 1);
   if (stance.reactionRule?.loseReactionAtTurnEnd) put("Реакция", -1);
@@ -26,6 +32,7 @@ export function stanceSummary(stance = {}) {
     if (stance.noCharge) minus.push({ name: "Без Натиска", num: "" });
     if (stance.noRun)    minus.push({ name: "Без Бега", num: "" });
   }
+  if (stance.actionType === "Полное действие") minus.push({ name: stance.actionType, num: "" });
   for (const [name, n] of stance.summary?.plus  ?? []) plus.push({ name, num: n });
   for (const [name, n] of stance.summary?.minus ?? []) minus.push({ name, num: n });
 

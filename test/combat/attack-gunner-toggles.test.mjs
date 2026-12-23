@@ -392,6 +392,6 @@ describe("блок «Таланты» окна атаки", () => {
     const a = who([byName(EYE.name)]);
     a.setFlag("warhammer-dbc", "eyeOfVengeanceWeapon", "w");
     const html = talentTogglesHtml(a, { id: "w" }, { isMelee: false, wProps: [], sys });
-    expect(html).toMatch(/data-key="eyeOfVengeance" checked disabled/);
+    expect(html).toMatch(/data-key="eyeOfVengeance"[^>]* checked disabled/);
   });
 });

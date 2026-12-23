@@ -1,15 +1,17 @@
 // module/sheets/option-popup.mjs
 // Свой список вместо системного у <select>, чьи варианты несут подсказку
-// (data-mods, data-effect, data-text, см. helpers/mod-text.mjs::tipAttrs).
-// Рядом со списком карточка варианта под курсором: бонусы зелёным, штрафы
-// красным. Сам <select> остаётся на месте, выбор приходит ему обычным change.
+// (data-num, data-plus, data-mods и другие, см. helpers/mod-text.mjs::tipAttrs).
+// Число варианта стоит справа в строке, рядом со списком карточка варианта под
+// курсором: бонусы зелёным, штрафы красным. Сам <select> остаётся на месте, выбор приходит ему обычным change.
 //
 // Список лежит в верхнем слое (popover), поэтому окно листа его не обрезает.
 
 import { modsHtml } from "../helpers/mod-text.mjs";
 import { esc } from "../helpers/utils.mjs";
 
-const TIPPED = "option[data-mods], option[data-effect], option[data-text]";
+const TIPPED = ["num", "plus", "minus", "mods", "effect", "text"].map(key => `option[data-${key}]`).join(", ");
+const tone = num => (num.startsWith("+") ? ' class="st-plus"' : num.startsWith("−") ? ' class="st-minus"' : "");
+const side = (text, cls) => (text ? `<p>${text.split("; ").map(x => `<b class="${cls}">${esc(x)}</b>`).join("<br>")}</p>` : "");
 const CARD_WIDTH = 330, LIST_HEIGHT = 440;
 const wired = new WeakSet();
 let current = null;   // { select, close }
@@ -39,9 +41,9 @@ export function activateOptionPopups(root) {
 }
 
 function cardHtml(option) {
-  const { mods, effect, text } = option.dataset;
-  if (!mods && !effect && !text) return "";
-  return `<strong>${esc(option.text)}</strong>`
+  const { plus, minus, mods, effect, text } = option.dataset;
+  if (!plus && !minus && !mods && !effect && !text) return "";
+  return `<strong>${esc(option.text)}</strong>` + side(plus, "st-plus") + side(minus, "st-minus")
     + (mods ? `<p class="opt-mods">${modsHtml(mods)}</p>` : "")
     + (effect ? `<p>${modsHtml(effect)}</p>` : "")
     + (text ? `<p>${esc(text)}</p>` : "");
@@ -53,7 +55,8 @@ function listHtml(options) {
     const head = o.parentElement.label ?? "";
     const title = head && head !== group ? `<h4>${esc(head)}</h4>` : "";
     group = head;
-    return `${title}<div role="option" id="opt-pop-${i}" data-i="${i}" aria-selected="${o.selected}">${esc(o.text)}</div>`;
+    return `${title}<div role="option" id="opt-pop-${i}" data-i="${i}" aria-selected="${o.selected}"${o.disabled ? ' aria-disabled="true"' : ""}>${esc(o.text)}${
+      o.dataset.num ? `<b${tone(o.dataset.num)}>${esc(o.dataset.num)}</b>` : ""}</div>`;
   }).join("");
 }
 
@@ -94,7 +97,7 @@ function openPopup(select, root) {
   };
   const choose = i => {
     close();
-    if (!select.isConnected || select.selectedIndex === i) return;
+    if (!select.isConnected || select.selectedIndex === i || options[i].disabled) return;
     select.selectedIndex = i;
     select.dispatchEvent(new Event("change", { bubbles: true }));
   };

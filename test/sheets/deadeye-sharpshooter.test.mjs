@@ -8,6 +8,7 @@
 
 import { describe, it, expect, beforeEach } from "vitest";
 import { captured, resetCaptured } from "../support/foundry-stub.mjs";
+import { atkChoice } from "../support/attack-window.mjs";
 import { actorFor, weaponFor } from "../support/combat-fixtures.mjs";
 import { showAttackDialog } from "../../module/sheets/attack-dialog.mjs";
 import { selectiveAimReduction, reducedAimPenalty } from "../../module/rules/gunner-talents.mjs";
@@ -57,16 +58,15 @@ describe("окно атаки: пункты прицела", () => {
   it("без Талантов: прежние штрафы", () => {
     const w = rifle();
     showAttackDialog(who([w]), w);
-    expect(captured.dialog.content).toContain('data-penalty="-10"');
-    expect(captured.dialog.content).toContain('data-penalty="-20"');
-    expect(captured.dialog.content).toContain("Торс (−10)");
+    expect(atkChoice("atk-aim", "arm")).toBe("Рука правая −20");
+    expect(atkChoice("atk-aim", "torso")).toBe("Торс −10");
   });
   it("В Яблочко: Торс 0, Нога −5, Рука −10, Голова −10, Глаз −40", () => {
     const w = rifle();
     showAttackDialog(who([DEADEYE, w]), w);
     const html = captured.dialog.content;
-    expect(html).toMatch(/value="torso" data-penalty="0"[^>]*>Торс \(0\)/);
-    expect(html).toMatch(/value="leg" data-penalty="-5"[^>]*>Нога правая \(-5\)/);
+    expect(atkChoice("atk-aim", "torso")).toBe("Торс ±0 | В Яблочко +10 | Торс −10");
+    expect(html).toMatch(/value="leg" data-penalty="-5"/);
     expect(html).toMatch(/value="arm" data-penalty="-10"/);
     expect(html).toMatch(/value="head" data-penalty="-10"/);
     expect(html).toMatch(/value="eye" data-penalty="-40"/);
@@ -78,7 +78,7 @@ describe("окно атаки: пункты прицела", () => {
     expect(html).toMatch(/value="arm" data-penalty="0"/);
     expect(html).toMatch(/value="joint" data-penalty="-20"/);
   });
-  it("«— Без прицела —» остаётся 0", () => {
+  it("«Без прицела» остаётся 0", () => {
     const w = rifle();
     showAttackDialog(who([DEADEYE, w]), w);
     expect(captured.dialog.content).toMatch(/value="" data-penalty="0"/);

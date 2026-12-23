@@ -195,6 +195,9 @@ export function getModEffects(actor, weapon, { profile = null, weaponOff = false
     rofSingleAttackMod: 0, rofSemiAttackMod: 0, rofFullAttackMod: 0,
     reliabilityMod: 0, balanceMod: 0, weightPct: 0, reloadMod: 0, bonusDice: 0,
     addProps: [], removeProps: [], names: [],
+    // Кто сколько внёс в попадание: any — всегда (сумма = attackMod), остальные — по режиму огня
+    // (сумма = rof*AttackMod). По ним окно атаки называет каждую модификацию отдельной строкой чека.
+    hitParts: { any: [], single: [], semi: [], full: [] },
     // Телдритовый Сердечник: «+1 к рейтингу Concussive, если оно у атаки есть» (mergeWeaponPropEntries).
     concussiveBonus: 0,
     // Парирование этим оружием (Дуэльная Рукоятка) — combat/defense.mjs.
@@ -232,6 +235,9 @@ export function getModEffects(actor, weapon, { profile = null, weaponOff = false
     ricochetGrenade: false, safetyFuse: false, fuseInertDamage: "",
     // Лаз-Трекер (И-8), Прицел Окулюс (одиночный): навязанный переброс Избеганий, скидка штрафа Избирательной.
     lasTracker: false, calledShotReduce: 0, calledShotReduceCover: 0
+  };
+  const hit = (mode, item, value) => {
+    if (Number(value)) fx.hitParts[mode].push({ name: String(item?.name ?? item).split("/").pop().trim(), value: Number(value) });
   };
   // Накопленный износ режима (Бласт Модуль) — Надёжность оружия, даже когда режим выключен, до ремонта.
   for (const m of getInstalledMods(actor, weapon)) fx.reliabilityMod -= Math.max(0, Number(m.system?.wear) || 0);
@@ -325,11 +331,14 @@ export function getModEffects(actor, weapon, { profile = null, weaponOff = false
     const sd = shotDamageEntry(e);
     if (sd) fx.shotDamage.push(sd);
     fx.attackMod      += e.attackMod      || 0;
+    hit("any", mod, e.attackMod);
     // Подстройка под конкретного персонажа (Custom Grip и т.п.): бонус только
     // для актора, под которого модификация подстроена, зеркальный штраф всем
     // прочим. Пустой fittedToId — ещё не подстроена, бонус не действует.
     if (e.fittedToId) {
-      fx.attackMod += (e.fittedToId === actor.id ? 1 : -1) * (Number(e.fittedBonus) || 0);
+      const fitted = (e.fittedToId === actor.id ? 1 : -1) * (Number(e.fittedBonus) || 0);
+      fx.attackMod += fitted;
+      hit("any", mod, fitted);
       // Дуэльная Рукоятка (И-9): +N к Парированию — только подстроенному, прочим ничего.
       if (e.fittedToId === actor.id) fx.parryMod += Number(e.parryFittedMod) || 0;
     }
@@ -344,6 +353,9 @@ export function getModEffects(actor, weapon, { profile = null, weaponOff = false
     fx.rofSingleAttackMod += e.rofSingleAttackMod || 0;
     fx.rofSemiAttackMod   += e.rofSemiAttackMod   || 0;
     fx.rofFullAttackMod   += e.rofFullAttackMod   || 0;
+    hit("single", mod, e.rofSingleAttackMod);
+    hit("semi",   mod, e.rofSemiAttackMod);
+    hit("full",   mod, e.rofFullAttackMod);
     fx.reliabilityMod += e.reliabilityMod || 0;
     fx.reloadMod      += Number(e.reloadMod) || 0;
     fx.balanceMod     += e.balanceMod     || 0;
@@ -441,7 +453,7 @@ export function getModEffects(actor, weapon, { profile = null, weaponOff = false
   if (falcon) {
     const q = falcon.system?.quality;
     fx.addProps.push({ key: "reinforced", rating: 0, rating2: 0 });
-    if (q === "poor") fx.attackMod -= 10;
+    if (q === "poor") { fx.attackMod -= 10; hit("any", falcon, -10); }
     if ((q === "good" || q === "best") && weapon?.system?.weaponClass === "melee") {
       fx.addProps.push({ key: "powerField", rating: 0, rating2: 0 });
       fx.falconField = true;
@@ -458,12 +470,17 @@ export function getModEffects(actor, weapon, { profile = null, weaponOff = false
     fx.rofSingleAttackMod += laser;
     fx.rofSemiAttackMod += 2 * laser;
     fx.rofFullAttackMod += 2 * laser;
+    hit("single", loaded, laser);
+    hit("semi",   loaded, 2 * laser);
+    hit("full",   loaded, 2 * laser);
     if (laser) fx.names.push(loaded.name);
   }
   // Вихрь Клинков: очереди +5/+0 вместо +0/−10.
   const armRof = armRofMods(weapon);
   fx.rofSemiAttackMod += armRof.semi;
   fx.rofFullAttackMod += armRof.full;
+  hit("semi", "Вихрь Клинков", armRof.semi);
+  hit("full", "Вихрь Клинков", armRof.full);
 
   return fx;
 }

@@ -8,7 +8,7 @@
 // сложился порог, и следит, чтобы показанное число совпадало с брошенным.
 // Функции принимают актора, а не лист, поэтому проверяются без Foundry.
 //
-// Стойка/База/Приём/Хват/Профиль выбираются прямо в этом окне пилюлями (HUD
+// Стойка/База/Приём/Хват/Профиль выбираются прямо в этом окне списками (HUD
 // хранит лишь стартовые значения, стр. 14-15, 39, 207-221) — Хват и Профиль
 // пишутся во флаги предмета, Стойка/База персистентны на акторе, Приём живёт
 // один бросок. Доступность каждой группы пересчитывается заново при смене
@@ -22,7 +22,7 @@ import { infamyBoostBonus } from "../rules/infamy-boost.mjs";
 import { isPlagueHorn, hornRegrowLeft, regrowLabel } from "../rules/lodged-horn.mjs";
 import { hardTargetPenalty } from "../rules/hard-target.mjs";
 import { CHARACTERISTICS }                    from "../constants/characteristics.mjs";
-import { DAMAGE_TYPES }                       from "../constants/items.mjs";
+import { DAMAGE_TYPES, WEAPON_CLASSES }       from "../constants/items.mjs";
 import { MELEE_STANCES, parseGrips, meleeEffectiveRange } from "../constants/combat.mjs";
 import { meleeBaseBonus } from "../rules/berserker-talents.mjs";
 import { WEAPON_PROPERTIES }                  from "../constants/weapon-properties.mjs";
@@ -30,6 +30,8 @@ import { rollIcon }                           from "../constants/roll-icons.mjs"
 import { openAttackDialog } from "./attack/dialog.mjs";
 import { buildAttackContent } from "./attack/markup.mjs";
 import { situationalMods } from "./attack/mods.mjs";
+import { signed, plain, ruName, field, option, optionsHtml, effectTip, effectLine, partMarks, whyParts, chip } from "./attack/fields.mjs";
+import { named, withCuts, menuItem } from "./attack/receipt.mjs";
 import { attackFatigueApplies } from "../rules/situational.mjs";
 import { buildSelection } from "./attack/selection.mjs";
 import { AUTO_HIT_CAPABILITY, FULL_ATTACK_CAPABILITY } from "./attack/form.mjs";
@@ -96,7 +98,7 @@ import { weaponProfiles, attackIsMelee, sysWithProfileFire, sysWithMeleeProfileR
 import { conductiveMeleeOf } from "../rules/conductive.mjs";
 import { isIntegralAttack }                    from "../combat/equipped-melee.mjs";
 import { isPathOneHandedWeapon }               from "../rules/library/paths.mjs";
-import { canDualWield, offHandCandidates, dualWieldMods }
+import { canDualWield, offHandCandidates, dualWieldMods, PAIR_PENALTY }
   from "../rules/dual-wield.mjs";
 import { targetHasActiveFlies, fliesAttackPenalty, wrathHeatAttackPenalty } from "../rules/wrapped-in-chaos.mjs";
 import { MAGGOT_PARASITE_CAPABILITY } from "../rules/maggot-parasite.mjs";
@@ -111,7 +113,7 @@ import { fistBalanceBonus, headcrackerHeadReduction, headCalledShotPenalty, goad
 import { talentTogglesHtml } from "./attack/talent-toggles.mjs";
 import { lensTuningAvailable, LENS_CHARGES_FLAG } from "../rules/gunsmith-talents.mjs";
 import { COVERING_FIRE_PENALTY } from "../rules/gunner-talents.mjs";
-import { selectiveAimReduction, reducedAimPenalty, doubleTapAvailable, onThisMarkAvailable } from "../rules/gunner-talents.mjs";
+import { selectiveAimCuts, reducedAimPenalty, doubleTapAvailable, onThisMarkAvailable } from "../rules/gunner-talents.mjs";
 import { freeShotLocksAim, freeShotRofModes } from "../rules/run-and-gun.mjs";
 import { fullFireOptions, FULL_FIRE_PENALTY } from "../rules/full-fire.mjs";
 import { hasPowerSetting, powerModeOf, POWER_MODES } from "../rules/power-setting.mjs";
@@ -317,16 +319,11 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // при открытии (Коллиматорный +5, гасители бега/дистанции/света).
   const sightMods = isMelee ? [] : getInstalledMods(actor, item).filter(isSightMod);
   const sightIdNow = sightMods.length ? activeSightId(actor, item) : null;
-  const sightHtml = sightMods.length > 1 ? `
-    <div class="av-row" title="На оружии может стоять несколько прицелов, но для каждой атаки можно пользоваться только одним">
-      <label>Прицел</label>
-      <select id="atk-sight" class="av-input av-wide">${sightMods.map(m => {
-        const need = m.system?.requiresWorn ?? [];
-        const dead = modWornRequirementMet(actor, m) ? "" : ` — бесполезен без: ${need.join(" / ")}`;
-        const name = String(m.name ?? "").split("/").pop().trim();
-        return `<option value="${esc(m.id)}" ${m.id === sightIdNow ? "selected" : ""}>${esc(name + dead)}</option>`;
-      }).join("")}</select>
-    </div>` : "";
+  const sightHtml = sightMods.length > 1 ? field("atk-sight", "Прицел", sightMods.map(m => {
+    const need = m.system?.requiresWorn ?? [];
+    const dead = modWornRequirementMet(actor, m) ? "" : ` — бесполезен без: ${need.join(" / ")}`;
+    return option({ value: m.id, label: ruName(m) + dead, selected: m.id === sightIdNow, tip: { text: m.system?.description } });
+  }).join(""), { size: "wide", title: "На оружии может стоять несколько прицелов, но для каждой атаки можно пользоваться только одним" }) : "";
   // Эффекты модификации лежат во ВЛОЖЕННОМ system.effects (схема
   // module/data/item/weapon-mod.mjs), как их и читает getModEffects
   // (combat/weapon-mods.mjs:38). Здесь они раньше читались плоско из
@@ -370,12 +367,12 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   const ownGrips = parseGrips(sys.grips);
   // Предмет без собственного sys.grips (пак ещё не заполнен, стр. 171) —
   // добавляем природный Хват по классу, иначе доп. Хват окажется в списке
-  // ОДИН, а пилюли Хвата рисуются только при >1 варианте (gripBlockHtml ниже).
+  // ОДИН, а поле Хвата рисуется только при >1 варианте (gripBlockHtml ниже).
   const classDefaultGrip = ["pistol", "thrown"].includes(sys.weaponClass) ? "1р" : "2р";
   const baseGrips = (ownGrips.length || !extraGrips.length) ? ownGrips : [classDefaultGrip];
   // Рука Смерти (wdbc-hftn, стр. 46): сросшееся оружие — всегда «1р», никаких
   // альтернативных хватов (Об/Бл/Кл/Мх/Хв) и никакого «2р» даже у профильно
-  // двуручного/тяжёлого — единственный пункт списка, пилюли Хвата не рисуются.
+  // двуручного/тяжёлого — единственный пункт списка, поле Хвата не рисуется.
   // Runt / Коротышка (Ратлинг): двуручное стрелковое без Compact — «1р» нет
   // ни собственного, ни выданного модификацией/Талантом (module/rules/runt.mjs);
   // тот же фильтр стоит в rules/hands.mjs::availableRangedGrips.
@@ -392,7 +389,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // ровно так же, как это делает бюджет рук (rules/hands.mjs::
   // effectiveRangedGripHands). Без сверки окно атаки показывало «Руки: 1» по
   // хвату, которого больше нет: игрок выбрал «одной рукой» от Пути Воина или
-  // от Откатной Перчатки, источник возможности пропал — пилюль выбора уже нет,
+  // от Откатной Перчатки, источник возможности пропал — выбора в окне уже нет,
   // а старое значение всё ещё читалось (найдено живой проверкой wdbc-4e60).
   const savedGrip = item.getFlag?.("warhammer-dbc", "hudGrip");
   const gripKey   = isFusedToHand(item) ? primGrip
@@ -521,12 +518,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   const oneVsHundred = oneAgainstAHundredAdvantage(actor, attackCtx.targetActor?.type === "horde");
   // Та же строка-заметка служит и Отмеченной Добыче (combat/marked-prey.mjs): Преимущество на атаки Казни по
   // отмеченной цели; применимость к хвату/оружию проверяет бросок (sheets/attack/dialog.mjs), строка — только памятка.
-  const markedPreyNote = (isMelee && markedPreyActive(actor, attackCtx.targetActor))
-    ? `<div class="roll-defense-note">🎯 Отмеченная Добыча: Преимущество на атаки Казни по этой цели (двуручное оружие, двуручный хват)</div>`
-    : "";
-  const oneVsHundredHtml = (oneVsHundred
-    ? `<div class="roll-defense-note">⚔️ Один Против Сотни: Преимущество на атаку (цель — Орда)</div>`
-    : "") + markedPreyNote;
+  const markedPrey = isMelee && markedPreyActive(actor, attackCtx.targetActor);
 
   // Стойка цели (стр. 15, Защитная/Прикрывающая) меняет ЧУЖИЕ атаки против
   // неё — читается с targetActor, а не с атакующего, и складывается прямо в
@@ -534,9 +526,6 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   const targetStance    = (isMelee && attackCtx.targetActor) ? (attackCtx.targetActor.system?.meleeStance || "standard") : "";
   const targetStanceDef = targetStance ? MELEE_STANCES[targetStance] : null;
   const targetStanceMod = targetStanceDef?.attackerMod ?? 0;
-  const targetStanceBadge = targetStanceMod
-    ? `<span class="atk-training-warn" title="Стойка цели меняет порог атаки по ней">🎯 Цель: ${esc(targetStanceDef.label)} (${targetStanceMod >= 0 ? "+" : ""}${targetStanceMod})</span>`
-    : "";
 
   // Агрессивная Стойка (стр. 15): теряет 1 Реакцию в конце Хода, а если
   // терять было нечего — до начала следующего Хода все рукопашные атаки по
@@ -545,9 +534,6 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // resetActionEconomy в начале следующего Хода цели.
   const targetExposed = isMelee && !!attackCtx.targetActor?.getFlag?.("warhammer-dbc", "exposedAggressive");
   const exposedMod = targetExposed ? 20 : 0;
-  const exposedBadge = targetExposed
-    ? `<span class="atk-training-warn" title="Агрессивная Стойка: цель уже потеряла все Реакции в конце своего Хода">⚔️ Цель раскрыта (+20)</span>`
-    : "";
 
   // Бег (стр. 32): до начала следующего Хода бегущего вся Стрельба по нему
   // −20, вся Рукопашная +20 (module/combat/movement-actions.mjs, declareRun
@@ -568,11 +554,6 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   const runningMod = targetRunning
     ? (isMelee ? 20 : ((trackingAimIgnoresRunning || motionPredictorIgnoresRunning) ? 0 : -20))
     : 0;
-  const runningBadge = targetRunning
-    ? ((trackingAimIgnoresRunning || motionPredictorIgnoresRunning)
-        ? `<span class="atk-training-warn" title="Цель Бежит (стр. 32) — погашено">🏃 Цель Бежит (−20, погашено)</span>`
-        : `<span class="atk-training-warn" title="Цель Бежит (стр. 32)">🏃 Цель Бежит (${isMelee ? "+20" : "−20"})</span>`)
-    : "";
 
   // Трудная Цель (стр. 62, wdbc-1rno.30): Бег/Натиск/Верховая Атака цели с
   // этим Талантом — −10 стрельбе по ней; гасят те же «штрафы за скорость
@@ -582,9 +563,6 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     isMelee,
     speedPenaltyIgnored: !!wp.antiAir || trackingAimIgnoresRunning || motionPredictorIgnoresRunning
   });
-  const hardTargetBadge = hardTargetMod
-    ? `<span class="atk-training-warn" title="Трудная Цель (стр. 62): цель бежала или шла в Натиск в свой Ход">🎯 Трудная Цель (−10)</span>`
-    : "";
 
   // Bow to the Audience/Поклон Публике (wdbc-1rno): метка живёт на
   // АТАКУЮЩЕМ (module/combat/bow-to-audience.mjs), не на цели — бонус/штраф
@@ -593,9 +571,6 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   const bowMark = actor.getFlag?.("warhammer-dbc", "bowToAudienceMark");
   const bowMarked = !!(bowMark?.targetIds?.includes(attackCtx.targetActor?.id));
   const bowMarkedMod = bowMarked ? (Number(bowMark.bonus) || 0) : 0;
-  const bowMarkedBadge = bowMarkedMod
-    ? `<span class="atk-training-warn" title="Поклон Публике: цель отмечена, действует до конца этого эффекта">🎭 Поклон Публике (+${bowMarkedMod})</span>`
-    : "";
 
   // Беспомощная цель: рукопашная (и выстрел в упор/в рукопашной, стр. ...) бьёт
   // автоматически и удваивает урон до Поглощения; прочая стрельба — только
@@ -606,21 +581,13 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   const targetHelpless      = !!attackCtx.targetActor?.system?.conditions?.helpless;
   const helplessAutoMelee   = targetHelpless && isMelee;
   const helplessRangedMod   = (targetHelpless && !isMelee) ? 30 : 0;
-  const targetHelplessBadge = helplessAutoMelee
-    ? `<span class="atk-training-warn" title="Беспомощная цель: рукопашная бьёт автоматически">🪢 Цель Беспомощна: авто-успех, урон ×2</span>`
-    : helplessRangedMod
-      ? `<span class="atk-training-warn" title="Беспомощная цель: бонус к стрельбе">🪢 Цель Беспомощна (+${helplessRangedMod})</span>`
-      : "";
 
   // Повален (стр. 30-31, wdbc-r5o7.2): «Стрельба по нему −20, рукопашная —
   // +20» — та же форма, что у Бега (runningMod) чуть выше, тем же приёмом,
   // что уже сделан для Беспомощной цели (badge, не «Спецправила»/rollBonus:
   // безусловное книжное правило, не галочка на усмотрение игрока).
-  const { targetProne, proneMod, targetStunned, stunnedMod } =
+  const { proneMod, stunnedMod } =
     targetConditionAttackMods(attackCtx.targetActor, isMelee);
-  const proneBadge     = targetProne
-    ? `<span class="atk-training-warn" title="Цель Повалена (стр. 30-31)">🧎 Цель Повалена (${isMelee ? "+20" : "−20"})</span>`
-    : "";
 
   // Оглушение/Ступор цели (стр. 30-31, wdbc-r5o7.3): «все атаки по нему
   // получают +20» — безусловно, тем же приёмом, что Повален/Беспомощна
@@ -632,9 +599,6 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // (ручной)/«Цель Повалена» (авто) и «Цель бежит» (тот и другой). Когда
   // Состояние распознано, ручная галочка отмечена, заперта и стоит 0
   // (sheets/attack/mods.mjs, wdbc-x1nz.2.97 п.6) — бонус только отсюда.
-  const stunnedBadge   = targetStunned
-    ? `<span class="atk-training-warn" title="Цель Оглушена/в Ступоре (стр. 30-31)">💫 Цель Оглушена/в Ступоре (+20)</span>`
-    : "";
 
   // Мухи, субмутация "7" Wrapped in Chaos/Укутанный в Хаос (wdbc-1rno, книга
   // стр. 440-452): «Все атаки по нему, полагающиеся на зрение, получают
@@ -649,9 +613,6 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   const fliesTier      = attackCtx.targetActor?.system?.wounds?.tier;
   const fliesMod       = targetFlies ? fliesAttackPenalty(fliesTier, false) : 0;
   const fliesAimedMod  = targetFlies ? fliesAttackPenalty(fliesTier, true) : 0;
-  const fliesBadge     = targetFlies
-    ? `<span class="atk-training-warn" title="Мухи (Укутанный в Хаос, стр. 440-452): штраф атакам по зрению, растёт по тиру Ран цели">🪰 Мухи цели (${fliesMod})</span>`
-    : "";
 
   // Жар Гнева (Укутанный в Хаос "8", wdbc-1rno): штраф рукопашной атаке,
   // если цель сама держит "8" либо в 3м от держателя-союзника цели — тем
@@ -660,9 +621,6 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // самой рукопашной атаке» (решение пользователя) — см. rules/wrapped-
   // in-chaos.mjs::wrathHeatAttackPenalty.
   const wrathHeatMod   = isMelee ? wrathHeatAttackPenalty(attackCtx.targetActor, true) : 0;
-  const wrathHeatBadge = wrathHeatMod
-    ? `<span class="atk-training-warn" title="Жар Гнева (Укутанный в Хаос, стр. 440-452): штраф рукопашным атакам против держателя/союзников в 3м">🔥 Жар Гнева (${wrathHeatMod})</span>`
-    : "";
 
   // Шаг За Шагом (стр. 73 Книги Аэльдари): +10, пока персонаж инициировал
   // рукопашный бой или продолжает в нём находиться — то есть практически
@@ -760,16 +718,8 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   const fullAimBonus  = doubleGripActive ? 30 : 20;
   const aimingBonus   = currentAiming === "half" ? halfAimBonus : currentAiming === "full" ? fullAimBonus : 0;
 
-  // Прицеливание (wdbc-1rno.5): раньше выбиралось радиокнопкой прямо тут
-  // (без расхода ОД); теперь это HUD-действие (combat/aiming-action.mjs),
-  // объявленное ДО открытия этого окна — здесь только читаем актора и
-  // показываем итог, без возможности сменить выбор в этом окне.
-  const aimingBadgeHtml = currentAiming === "none" ? "" : `
-    <div class="av-section">
-      <div class="av-sec-lbl">Прицеливание</div>
-      <div class="av-pills"><span class="av-pill av-pill-static">${currentAiming === "half" ? "Полу-прицеливание" : "Полное Прицеливание"} +${aimingBonus}</span></div>
-    </div>`;
-
+  // Прицеливание (wdbc-1rno.5) объявляется HUD-действием ДО открытия окна
+  // (combat/aiming-action.mjs): здесь оно только строка чека, без выбора.
   const loadedAmmo = sys.loadedAmmoId ? actor.items.get(sys.loadedAmmoId) : null;
   const ammoSys    = loadedAmmo?.system;
   const ammoAtkMod = ammoSys?.attackMod ?? 0;
@@ -819,47 +769,84 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
    * блокирует бросок — легальность самой связки снаряжения уже проверяет
    * экипировка (sheets/tabs/gear.mjs).
    */
-  function handsBadge(sel) {
+  function handsWarn(sel) {
     if (isMelee) return "";
     const need = gripList.length && (sel.gKey === "1р" || sel.gKey === "2р")
       ? (sel.gKey === "1р" ? 1 : 2)
       : weaponHandsRequired(item, actor);
     if (need <= 0) return "";
     const { free: freeBase, max } = handsOccupied(actor, { exclude: item.id });
-    const free  = Math.max(0, freeBase - mountHands);
-    const short = need > free;
+    const free = Math.max(0, freeBase - mountHands);
+    if (need <= free) return "";
     const mountNote = mountHands ? `, из них на поводьях/руле: ${mountHands}` : "";
-    return `<span class="atk-hands-badge${short ? " atk-training-warn" : ""}" title="Свободно рук помимо этого оружия: ${free} из ${max}${mountNote}">🖐️ Руки: ${need}${short ? ` (не хватает, свободно ${free})` : ""}</span>`;
+    return warnHtml(`Не хватает рук: нужно ${need}, свободно ${free}`, `Свободно рук помимо этого оружия: ${free} из ${max}${mountNote}`);
+  }
+  const warnHtml = (text, title = "") =>
+    `<p class="wa-warn"${title ? ` title="${esc(title)}"` : ""}>${rollIcon("warn", "#ffb84d")}<span>${text}</span></p>`;
+
+  /** Строки под оружием: только то, чего не видно ни в чеке, ни в списках. */
+  function warnsHtml(sel) {
+    return [
+      sel.blocked ? warnHtml("Защитная Стойка без щита: атака запрещена", "Защитная Стойка без щита запрещает атаки (стр. 15)") : "",
+      computeLockNoteHtml(sel.pIdx),
+      handsWarn(sel),
+      helplessAutoMelee ? warnHtml("Цель Беспомощна: авто-успех, урон ×2", "Беспомощная цель: рукопашная бьёт автоматически") : "",
+      (!isMelee && targetRunning && !runningMod) ? warnHtml("Цель Бежит: штраф −20 погашен", "Цель Бежит (стр. 32)") : "",
+      oneVsHundred ? warnHtml("Один Против Сотни: Преимущество на атаку, цель — Орда") : "",
+      markedPrey ? warnHtml("Отмеченная Добыча: Преимущество на атаки Казни по этой цели", "Двуручное оружие, двуручный хват") : "",
+      drugCharMod ? warnHtml(`Препараты: ${signed(drugCharMod)}, уже в характеристике`) : ""
+    ].join("");
   }
 
-  function badgesHtml(sel) {
-    const stanceBadge = (isMelee && sel.stanceBon !== 0)
-      ? `<span class="atk-stance-badge">${rollIcon("sword")}Стойка: ${sel.stanceBon >= 0 ? "+" : ""}${sel.stanceBon}</span>`
-      : "";
-    const baseBadge = isMelee
-      ? `<span class="atk-base-badge">${rollIcon("sword")}База: ${sel.bDef?.label ?? "Стандартная Атака"} (${sel.baseBon >= 0 ? "+" : ""}${sel.baseBon})${fullAttackForced ? " — Локус Сокрушения" : (sel.cheapShotActive ? " — Запрещённый Приём: тратит Реакцию" : "")}</span>`
-      : "";
-    const blockedBadge = sel.blocked
-      ? `<span class="atk-training-warn" title="Защитная Стойка без щита запрещает атаки (стр. 15)">🚫 Защитная Стойка — атака запрещена</span>`
-      : "";
-    return `${baseBadge}${stanceBadge}${blockedBadge}${computeLockNoteHtml(sel.pIdx)}${targetStanceBadge}${exposedBadge}${runningBadge}${hardTargetBadge}${bowMarkedBadge}${targetHelplessBadge}${proneBadge}${stunnedBadge}${fliesBadge}${wrathHeatBadge}${ammoBadge}${fatigueBadge}${drugAtkBadge}${handsBadge(sel)}`;
+  // Списки Приёма, Базы, Стойки, Хвата, Длины и Профиля: у каждого варианта его
+  // число и плюсы с минусами. Зависят друг от друга, поэтому окно
+  // пересобирает их при каждой смене выбора (sheets/attack/dialog.mjs).
+  const gripTip = def => ({
+    plus:  def?.dmgFlat > 0 ? `Урон ${signed(def.dmgFlat)}` : "",
+    minus: [def?.dmgFlat < 0 ? `Урон ${signed(def.dmgFlat)}` : "", def?.diceDrop ? "Кубик урона −1" : "", def?.sbHalf ? "½S.b в уроне" : ""].filter(Boolean).join("; "),
+    text:  def?.note
+  });
+  function selectionOptions(sel) {
+    const now = { stanceKey: sel.stanceKey, baseKey: sel.baseKey, maneuverKey: sel.maneuverKey,
+                  gripKey: sel.gKey, profIdx: sel.pIdx, length: sel.length };
+    const at = (key, value) => resolveSelectionSafe({ ...now, [key]: value });
+    return {
+      ...(isMelee ? {
+        maneuver: optionsHtml(computeManeuverOptions(sel.baseKey, sel.pIdx, sel.gKey), sel.maneuverKey, key => {
+          const s = at("maneuverKey", key);
+          return { num: s.maneuverBon, ...effectTip(s.mDef, s.mDef.note, s.maneuverParts.slice(1)) };
+        }),
+        base: optionsHtml(computeBaseOptions(sel.stanceKey, sel.gKey), sel.baseKey, key => {
+          const s = at("baseKey", key);
+          return { num: s.baseBon, ...effectTip(s.bDef, s.bDef.note, s.baseParts.slice(1)) };
+        }),
+        stance: optionsHtml(computeStanceOptions(sel.pIdx), sel.stanceKey, key => {
+          const s = at("stanceKey", key);
+          return { num: s.stanceBon, ...effectTip(s.stDef, s.stDef.shortDesc) };
+        })
+      } : {}),
+      ...(gripList.length > 1 ? { grip: optionsHtml(computeGripOptions(sel.pIdx), sel.gKey, key => {
+        const s = at("gripKey", key);
+        return { num: s.gWs || null, ...gripTip(s.gDef) };
+      }) } : {}),
+      ...(hasVariableLength ? { length: optionsHtml(computeLengthOptions(), String(sel.length)) } : {}),
+      ...(profileOptions.length > 1 ? { profile: optionsHtml(profileOptions, sel.pIdx,
+        idx => ({ text: profileOptions.find(o => o.idx === idx)?.dmg ? `Урон ${profileOptions.find(o => o.idx === idx).dmg}` : "" }), "idx") } : {})
+    };
   }
 
-  // Недоступные варианты (без Рукопашной Тренировки/не подходит категории) не
-  // дизейблятся серым — совсем убираются из списка, чтобы не создавать шум
-  // в диалоге. Исключение — уже выбранный ключ: если текущее (стартовое)
-  // значение вдруг оказалось недоступным, пилюля остаётся видна (заблокирована),
-  // иначе в группе не окажется ни одной отмеченной радиокнопки.
-  function pillsHtml(name, options, currentKey, keyField = "key") {
-    return options.filter(o => o.allowed || o[keyField] === currentKey).map(o => {
-      const key      = o[keyField];
-      const checked  = key === currentKey ? "checked" : "";
-      const disabled = o.allowed ? "" : "disabled";
-      const cls      = o.allowed ? "av-pill" : "av-pill av-pill-disabled";
-      const title    = o.reason ? ` title="${esc(o.reason)}"` : "";
-      return `<label class="${cls}"${title}><input type="radio" name="${name}" value="${key}" ${checked} ${disabled}/><span>${esc(o.label)}</span></label>`;
-    }).join("");
-  }
+  /** Что меняют выбранные Приём, База и Стойка помимо порога, и поправки связки. */
+  const effectsHtml = (sel, f = {}) => [
+    ...(isMelee ? [effectLine(sel.mDef), effectLine(sel.bDef), effectLine(sel.stDef)] : []),
+    fullAttackForced ? "<li>Локус Сокрушения: База «Полная Атака»</li>" : "",
+    sel.cheapShotActive ? "<li>Запрещённый Приём: тратит Реакцию</li>" : "",
+    ...sel.extras.map(text => `<li>${text}</li>`),
+    suppressionLine(f)
+  ].join("");
+  const suppressionLine = f => {
+    const mode = rofModes.find(m => m.value === f.rofKey && m.plus);
+    return mode ? `<li>${esc(mode.name)}: <span class="st-plus">${esc(mode.plus)}</span></li>` : "";
+  };
 
   const charVal = (actor.system.characteristics[charKey]?.total ?? 0) + (sys.attackBonus || 0)
     + wpAttackMod + dyn0.techBon + dyn0.stanceBon + dyn0.gWs + (wp.noAim ? 0 : aimingBonus) + ammoAtkMod
@@ -893,22 +880,22 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // «хоть один глаз потерян», а не производное «оба потеряны = Ослеплён».
   const hasLostEyes = !!actor.system.conditions?.lostEyes;
 
+  // parts — слагаемые режима для чека, их сумма равна bonus.
   const rofModes = [];
+  const pushRof = (value, name, shots, parts, extra = {}) => rofModes.push({ value, name, shots, ...extra,
+    parts: parts.filter(p => p.value), bonus: parts.reduce((n, p) => n + p.value, 0) });
   if (isMelee) {
     // Бонус Базы (Стандартная/Натиск/Полная/Осторожная) теперь персистентен
     // на акторе (system.meleeBase, панель «БАЗА») и уже вошёл в techBonus —
     // здесь только один вариант без своего бонуса, чтобы не задваивать.
-    rofModes.push({ value: "melee",  label: "Рукопашная атака",      bonus: 0  });
+    pushRof("melee", "Рукопашная атака", "", []);
   } else {
     // Модификации с бонусом к попаданию в своём режиме огня (wdbc-1rno.38,
     // Целеуказатель: +5 короткой / +10 длинной) — modFx уже отфильтрован по
     // действующим модам (требование «носит RD/глаз/MIU», combat/weapon-mods.mjs).
-    const modSingle = Number(modFx.rofSingleAttackMod) || 0;
-    const modSemi   = Number(modFx.rofSemiAttackMod)   || 0;
-    const modFull   = Number(modFx.rofFullAttackMod)   || 0;
-    const modHint   = n => n ? `, модиф. ${n > 0 ? "+" : "−"}${Math.abs(n)}` : "";
+    const modParts = mode => modFx.hitParts[mode].map(p => ({ label: p.name, value: p.value }));
     if (sys.rof_single > 0 || grenadeSingleFallback(sys))
-      rofModes.push({ value: "single", label: `Одиночный выстрел (+${10 + modSingle}${modHint(modSingle)})`, bonus: 10 + modSingle });
+      pushRof("single", "Одиночный выстрел", "", [{ label: "Одиночный выстрел", value: 10 }, ...modParts("single")]);
     // Импульсное (стр. 73 Книги Аэльдари): +10 к очередям, вдвое (+20/+10),
     // если сам стрелок не двигался в этом Ходу — flags.warhammer-dbc.
     // movedThisTurn ставят Действия Движения и реальное перемещение токена
@@ -916,48 +903,36 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     // начале следующего Хода (action-economy.mjs).
     const impulseStationary = !!wp.impulse && !actor.getFlag?.("warhammer-dbc", "movedThisTurn");
     const impulseBonus = wp.impulse ? (impulseStationary ? 20 : 10) : 0;
-    const fmtMod = n => n === 0 ? "±0" : (n > 0 ? `+${n}` : `−${-n}`);
-    const impulseHint = impulseStationary ? ", не двигался ×2" : "";
+    const impulse = { label: impulseStationary ? "Импульсное, не двигались" : "Импульсное", value: impulseBonus };
     // Secondary Grip (wdbc-aj6t, стр. 166): стрельба от бедра без Прицеливания
     // — бонус только пока не Прицелились И не держат "1р" (мод сам этого не
     // даёт, стр. 166: «не работает при стрельбе одной рукой»).
     const hipFireOk   = !isMelee && currentAiming === "none" && gripKey !== "1р";
-    const hipFireSemi = hipFireOk ? installedMods.reduce((n, m) => n + (Number(modFxOf(m).hipFireSemiMod) || 0), 0) : 0;
-    const hipFireFull = hipFireOk ? installedMods.reduce((n, m) => n + (Number(modFxOf(m).hipFireFullMod) || 0), 0) : 0;
-    const hipFireSupp = hipFireOk ? installedMods.reduce((n, m) => n + (Number(modFxOf(m).hipFireSuppressionMod) || 0), 0) : 0;
+    const hipFire = key => hipFireOk
+      ? installedMods.map(m => ({ label: `${ruName(m)}, от бедра`, value: Number(modFxOf(m)[key]) || 0 })) : [];
     // Double Grip (wdbc-mu6v): пистолет "2р" — те же +5/+10 короткой/длинной.
-    const dgSemi = doubleGripActive ? 5 : 0;
-    const dgFull = doubleGripActive ? 10 : 0;
-    const extraHint = (hip, dg) => [hip ? `от бедра ${fmtMod(hip)}` : "", dg ? `Double Grip ${fmtMod(dg)}` : ""]
-      .filter(Boolean).map(s => `, ${s}`).join("");
-    if (sys.rof_semi > 0) {
-      const semiBonus = impulseBonus + hipFireSemi + dgSemi + modSemi;
-      rofModes.push({ value: "semi", label: `Короткая очередь (${fmtMod(semiBonus)}${impulseHint}${extraHint(hipFireSemi, dgSemi)}${modHint(modSemi)}, ${sys.rof_semi} выстр.)`, bonus: semiBonus });
-    }
+    const doubleGrip = value => ({ label: "Двойной Хват", value: doubleGripActive ? value : 0 });
+    const shotsOf = n => `${n} выстр.`;
+    if (sys.rof_semi > 0)
+      pushRof("semi", "Короткая очередь", shotsOf(sys.rof_semi), [impulse, ...hipFire("hipFireSemiMod"), doubleGrip(5), ...modParts("semi")]);
     if (sys.rof_full > 0 || volleyActive) {
       // Fanning / Быстрый Курок (wdbc-fy33, стр. 39): револьвер "1р" со
       // свободной второй рукой — Длинная очередь БЕЗ обычного штрафа −10,
       // вместо обычного расчёта (RoF 2..BS.b по выбору не смоделирован).
       // Бонус модификации (Целеуказатель) — свойство самого оружия, а не
       // обычного расчёта очереди, поэтому остаётся и при Быстром Курке.
-      const fullBonus = (fanningActive ? 0 : (impulseBonus - 10 + hipFireFull + dgFull)) + modFull;
-      const label = volleyActive
-        ? `Залповый Бросок (${fmtMod(fullBonus)}${modHint(modFull)}, ${VOLLEY_ROF_MIN}..${VOLLEY_ROF_MAX} ножей по выбору, без бонуса Прицеливания)`
-        : fanningActive
-        ? `Длинная очередь — Быстрый Курок (${fmtMod(fullBonus)}${modHint(modFull)}, RoF 2..BS.b по выбору, без бонуса Прицеливания)`
-        : `Длинная очередь (${fmtMod(fullBonus)}${impulseHint}${extraHint(hipFireFull, dgFull)}${modHint(modFull)}, ${sys.rof_full} выстр.)`;
-      rofModes.push({ value: "full", label, bonus: fullBonus });
+      const text = fanningActive ? "RoF по выбору, без бонуса Прицеливания" : "";
+      if (volleyActive) pushRof("full", "Залповый Бросок", `${VOLLEY_ROF_MIN}–${VOLLEY_ROF_MAX} ножа`, modParts("full"), { text });
+      else if (fanningActive) pushRof("full", "Быстрый Курок", `2–${fanningRofMax} выстр.`, modParts("full"), { text });
+      else pushRof("full", "Длинная очередь", shotsOf(sys.rof_full), [{ label: "Длинная очередь", value: -10 }, impulse, ...hipFire("hipFireFullMod"), doubleGrip(10), ...modParts("full")]);
     }
     // Стрельба на Подавление (стр. 34): атака BS−20; RoF выбирает стрелок —
     // полуавтоматом (цели Подавление −10, до RoF полуавтомата попаданий) или
     // автоматом (Подавление −20, до RoF автомата).
-    const suppBonus = -20 + hipFireSupp;
-    if (sys.rof_full > 0) {
-      rofModes.push({ value: "suppression", label: `Подавление автоматом (${fmtMod(suppBonus)}${extraHint(hipFireSupp, 0)}, цели −20, ${sys.rof_full} выстр.)`, bonus: suppBonus });
-    }
-    if (sys.rof_semi > 0) {
-      rofModes.push({ value: "suppressionSemi", label: `Подавление полуавтоматом (${fmtMod(suppBonus)}${extraHint(hipFireSupp, 0)}, цели −10, ${sys.rof_semi} выстр.)`, bonus: suppBonus });
-    }
+    const suppression = (value, name, shots, targets) => pushRof(value, name, shotsOf(shots),
+      [{ label: name, value: -20 }, ...hipFire("hipFireSuppressionMod")], { text: `Цели проходят тест на Подавление с ${signed(targets)}` });
+    if (sys.rof_full > 0) suppression("suppression", "Подавление автоматом", sys.rof_full, -20);
+    if (sys.rof_semi > 0) suppression("suppressionSemi", "Подавление полуавтоматом", sys.rof_semi, -10);
     // Книга: для режима огня нужен боезапас под его Скорострельность. Режим,
     // на который в магазине не хватает патронов, не предлагается (с одним
     // патроном Длинную очередь на 10 выстрелов не дать).
@@ -989,8 +964,10 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   const csMod = wp.calledShotMod || 0;
   // Локус Подношения (стр. 31, wdbc-smc): штраф Избирательной в голову меньше на 20.
   // Головолом (Талант Пугилиста, стр. 62): удар головой (не рогами) — штраф на 20 меньше; скидки складываются, но выше 0 не поднимают.
-  const headPenalty = headCalledShotPenalty(
-    (hasRuleFlag(actor, "penalty.calledShot.head.reduce20") ? 20 : 0) + headcrackerHeadReduction(actor, item)) + daemonHeadCalledShotBonus(item);
+  const headCuts = [
+    { label: "Локус Подношения", value: hasRuleFlag(actor, "penalty.calledShot.head.reduce20") ? 20 : 0 },
+    { label: "Головолом", value: headcrackerHeadReduction(actor, item) }];
+  const headPenalty = headCalledShotPenalty(headCuts[0].value + headCuts[1].value) + daemonHeadCalledShotBonus(item);
   // Жатва Черепов (демоническое оружие Кхорна, стр. 431): +40 — штраф может стать бонусом.
   const headPenaltyLabel = headPenalty === 0 ? "0" : headPenalty > 0 ? `+${headPenalty}` : `−${-headPenalty}`;
   // Цель — техника: прицел идёт по ЧАСТЯМ МАШИНЫ (перечень VEHICLE_AIM_TARGETS, тот же, что в
@@ -1047,10 +1024,10 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // Избирательная атака в голову» — не подсказка, форсированный выбор.
   // Широкий Взмах (стр. 14, wdbc-x1nz.2.66.1): «не может быть Избирательной
   // атакой» — форсирован на «— Без прицела —». Список целей не режем (та же
-  // геометрия disabled+checked, что у пилюль Приёма/Стойки/Базы) — нужное
+  // геометрия disabled+selected, что у списков Приёма/Стойки/Базы) — нужное
   // значение отмечается selected и весь select дисейблится, чтобы игрок не
   // мог выбрать другую часть тела; readAttackForm по-прежнему читает :value
-  // независимо от disabled (тот же приём, что у пилюль). Live-переключение
+  // независимо от disabled (тот же приём, что у списков). Live-переключение
   // Приёма ПОСЛЕ открытия окна — то же самое делает dialog.mjs::updateTotal
   // (aimEl.value/.disabled), этот select строится только при первом рендере.
   const forcedAimValue = dyn0.maneuverKey === "stun" ? stunForcedAim(actor)   // Вырубание снимает форс (rules/takedown.mjs)
@@ -1061,20 +1038,23 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // В Яблочко / Меткий Стрелок (rules/gunner-talents.mjs): штраф стрелковой
   // Избирательной атаки меньше на 10 / 20 (до нуля). Подпись в скобках у таких
   // пунктов пересчитывается: статичная «Торс (−10)» после скидки врала бы.
-  const aimTalentCut = selectiveAimReduction(actor, { isMelee });
-  const aimHtml = aimTargets.map(t => {
-    let pen = (t.precise && csMod) ? Math.min(0, t.penalty + csMod) : t.penalty;
-    const cutPen = (t.value && aimTalentCut) ? reducedAimPenalty(pen, aimTalentCut) : pen;
-    const talentCut = cutPen !== pen;
-    pen = cutPen;
-    const lbl = talentCut
-      ? `${t.label.replace(/\s*\([^)]*\)\s*$/, "")} (${pen === 0 ? "0" : pen})`
-      : t.value && !t.label.includes("(")
-        ? `${t.label} (${pen})`
-        : t.label;
-    const selected = (aimLocked && t.value === forcedAimValue) ? " selected" : "";
-    return `<option value="${t.value}" data-penalty="${pen}"${selected}>${lbl}</option>`;
-  }).join("");
+  const aimCuts = selectiveAimCuts(actor, { isMelee });
+  const aimTalentCut = aimCuts.reduce((n, c) => n + c.value, 0);
+  // aimPens — число каждой цели и из чего оно сложилось (строки чека).
+  const aimPens = aimTargets.map(t => {
+    const pen = (t.precise && csMod) ? Math.min(0, t.penalty + csMod) : t.penalty;
+    const name = t.label.replace(/,?\s*[−+-]?\d+\)$/, ")").replace(/\s*\(\)$/, "");
+    const cuts = [...(t.value === "head" ? headCuts : []), ...(t.precise ? [{ label: "Точное", value: csMod }] : [])];
+    const parts = withCuts([{ label: name, value: t.value === "head" ? -20 : t.penalty }], cuts);
+    const skulls = t.value === "head" ? daemonHeadCalledShotBonus(item) : 0;
+    if (skulls) parts.push({ label: "Жатва Черепов", value: skulls });
+    return { value: t.value, name: t.value ? name : "Без прицела", parts: withCuts(parts, aimCuts),
+             pen: (t.value && aimTalentCut) ? reducedAimPenalty(pen, aimTalentCut) : pen };
+  });
+  const aimHtml = aimPens.map(t => option({
+    value: t.value, label: t.name, num: t.value ? t.pen : null, attrs: `data-penalty="${t.pen}"`,
+    selected: aimLocked && t.value === forcedAimValue, tip: whyParts(t.name, t.parts)
+  })).join("");
 
   // ── Цель верхом (стр. 478) ──────────────────────────────────────────────
   //  Книга делит попадания между двумя телами: не-Избирательная атака бьёт
@@ -1084,20 +1064,12 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   //  всё равно, кого он выбрал, всадника или скакуна.
   const mountPair = mountPairFor(attackCtx.targetActor, [...(game.actors ?? [])]);
   const mountRiderPen = mountPair ? mountSelectiveMod("rider", mountPair.mount) : 0;
-  const mountHtml = mountPair ? `
-      <div class="av-row">
-        <label>Цель верхом</label>
-        <select id="atk-mount" class="av-input av-wide">
-          <option value="" data-penalty="0">— не выцеливать: попадание делится —</option>
-          <option value="mount" data-penalty="0">В скакуна: ${esc(mountPair.mount.name)} (±0)</option>
-          <option value="rider" data-penalty="${mountRiderPen}">Во всадника: ${esc(mountPair.rider.name)} (${mountRiderPen})</option>
-        </select>
-      </div>
-      <div class="atk-range-info av-mount-note" style="font-size:0.82em;">
-        Не-Избирательная атака бьёт скакуна; попаданием по всаднику считается дубль на броске.
-        Выцеливание всадника — только Избирательной атакой («Прицельно в…»), штраф
-        <b>${mountRiderPen}</b>${mountRiderPen === SELECTIVE_MODS.riderCovered ? " (Укрытие)" : ""} сверх штрафа зоны.
-      </div>` : "";
+  const mountHtml = mountPair ? field("atk-mount", "Цель верхом", [
+    option({ value: "", label: "Не выцеливать, попадание делится", attrs: 'data-penalty="0"', tip: { text: "Не-Избирательная атака бьёт скакуна; попаданием по всаднику считается дубль на броске." } }),
+    option({ value: "mount", label: `В скакуна: ${mountPair.mount.name}`, attrs: 'data-penalty="0"' }),
+    option({ value: "rider", label: `Во всадника: ${mountPair.rider.name}`, attrs: `data-penalty="${mountRiderPen}"`, num: mountRiderPen,
+      tip: { text: `Только Избирательной атакой, сверх штрафа зоны${mountRiderPen === SELECTIVE_MODS.riderCovered ? " (Укрытие)" : ""}.` } })
+  ].join(""), { size: "wide" }) : "";
 
   // ── Сторона брони техники (wdbc-kp1o) ────────────────────────────────────
   //  До этой правки диалог атаки ПЕРСОНАЖА вообще не спрашивал сторону —
@@ -1127,20 +1099,14 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
       calledRear
     };
   }
-  const vehicleSideHtml = targetIsVehicle ? `
-      <div class="av-row">
-        <label>Сторона брони цели</label>
-        <select id="atk-vehicle-side" class="av-input av-wide">
-          ${Object.entries(ARMOUR_SIDES).map(([key, label]) =>
-            `<option value="${key}" ${key === "side" ? "selected" : ""}>${label}</option>`).join("")}
-        </select>
-      </div>
-      <div class="av-row" id="atk-vehicle-rear-row">
-        <label class="attack-mod-check" ${rearCalledShotBlockedByWalker ? `title="Шагоход, п.9 Ходовой (стр. Книга Машин): рукопашная не может Избирательной атакой заходить в Корму с Лба/Борта"` : ""}>
-          <input type="checkbox" id="atk-vehicle-rear-called" ${rearCalledShotBlockedByWalker ? "disabled" : ""}/>
-          <span>Избирательная атака в Корму (${VEHICLE_REAR_CALLED_PENALTY}) — с Лба/Борта${rearCalledShotBlockedByWalker ? " — недоступно Шагоходу в рукопашной" : ""}</span>
-        </label>
-      </div>` : "";
+  const vehicleSideHtml = targetIsVehicle ? field("atk-vehicle-side", "Сторона брони цели",
+    Object.entries(ARMOUR_SIDES).map(([value, label]) => option({ value, label, selected: value === "side" })).join("")) : "";
+  const vehicleRearChip = targetIsVehicle ? chip({
+    attrs: 'id="atk-vehicle-rear-called"', name: "Избирательно в Корму", num: signed(VEHICLE_REAR_CALLED_PENALTY),
+    note: rearCalledShotBlockedByWalker ? "недоступно Шагоходу в рукопашной" : "с Лба или Борта",
+    title: rearCalledShotBlockedByWalker ? "Шагоход, п.9 Ходовой (стр. Книга Машин): рукопашная не может Избирательной атакой заходить в Корму с Лба/Борта" : "",
+    disabled: rearCalledShotBlockedByWalker
+  }) : "";
 
   // Pistol Grip (wdbc-8vp1, стр. 166): Дальность ×0.5 действует ТОЛЬКО пока
   // выбран Хват, который дал сам мод (в отличие от безусловного modFx.rangeMult
@@ -1166,73 +1132,51 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // а галочка — без него (аудит 29).
   const bandRng = isMelee ? gripRange : effectiveAmmoRange(gripRange, ammoSys);
 
-  let rangeInfoHtml = "";
-  // У метательного в паке range: 0 — сетка дистанций всё равно нужна: Rng живой, S.b×3 (dbc-162).
-  if (!isMelee && gripRange > 0) {
-    const rng     = gripRange;
+  // Подпись списка «Дистанция»: RNG со всеми поправками и метры каждой полосы.
+  // У метательного в паке range: 0 — дистанции всё равно нужны: Rng живой, S.b×3 (dbc-162).
+  const hasRange = !isMelee && gripRange > 0;
+  // У короткоствольного оружия (Rng ≤ 6) «короткая»/«боевая» вырождены упором
+  // (см. rangeBandBoundaries) — их границы совпадают, такая полоса в список не идёт.
+  const bandZones = rng => {
+    const b = rangeBandBoundaries(rng);
+    return { pointBlank: [0.5, b.pointBlank], short: [b.pointBlank, b.short], combat: [b.short, b.combat],
+             long: [b.combat, b.long], extreme: [b.long, b.extreme] };
+  };
+  const rangeCaption = () => {
     // Снаряд техники с rangeOverride заменяет дальность орудия (rules/ammo-override.mjs).
-    const rngOver = ammoOverrides(ammoSys).range;
-    const rngMult = rngOver !== null ? 1 : (ammoSys?.rangeMultiplier ?? 1);
-    const rngAdd  = rngOver !== null ? 0 : (ammoSys?.rangeMod ?? 0);
-    const effRng  = bandRng;
-    // У короткоствольного оружия (Rng ≤ 6) «короткая»/«боевая» вырождены упором
-    // (см. rangeBandBoundaries) — их границы совпадают, строку не показываем,
-    // иначе игрок увидит бессмысленное "Короткая: 3–3м".
-    const zonesFor = eff => {
-      const bounds = rangeBandBoundaries(eff);
-      return [
-        { cls: "atr-pb", label: "В упор",   mod: "+30", lo: 0.5,            hi: bounds.pointBlank },
-        { cls: "atr-sh", label: "Короткая", mod: "+10", lo: bounds.pointBlank, hi: bounds.short },
-        { cls: "atr-cb", label: "Боевая",   mod: "±0",  lo: bounds.short,      hi: bounds.combat },
-        { cls: "atr-lg", label: "Дальняя",  mod: "−10", lo: bounds.combat,     hi: bounds.long },
-        { cls: "atr-ex", label: "Экстрем.", mod: "−30", lo: bounds.long,       hi: bounds.extreme }
-      ].filter(z => z.hi > z.lo)
-        .map(z => `<span class="atr-zone ${z.cls}">${z.label}: ${z.lo}–${z.hi}м → <b>${z.mod}</b></span>`)
-        .join("\n          ");
-    };
-    const zonesHtml = zonesFor(effRng);
-    // Максимальный режим: +10 Rng (rules/maximal-mode.mjs) — второй вариант сетки, окно переключает видимость
-    // вместе с галочкой (attack/dialog.mjs::syncMaximalRange).
-    const maximalRngHtml = wantMaximal ? `
-        <div class="atk-range-maximal" hidden>
-          <div class="atk-range-title">⚡ Максимальный режим: RNG +${MAXIMAL_RNG_BONUS}м = ${effRng + MAXIMAL_RNG_BONUS}м</div>
-          <div class="atk-range-grid">
-            ${zonesFor(effRng + MAXIMAL_RNG_BONUS)}
-          </div>
-        </div>` : "";
-    rangeInfoHtml = `
-      <div class="atk-range-info">
-        <div class="atk-range-normal">
-          <div class="atk-range-title">
-            📏 Дистанции (RNG = ${rng}м${rngMult !== 1 ? ` ×${rngMult}` : ""}${rngAdd !== 0 ? ` ${rngAdd >= 0 ? "+" : ""}${rngAdd}м` : ""} = ${effRng}м)
-          </div>
-          <div class="atk-range-grid">
-            ${zonesHtml}
-          </div>
-        </div>${maximalRngHtml}
-        <div class="atk-range-note" style="font-size:0.82em;opacity:0.8;">В ближнем бою — дистанция в упор, но модификатор ±0.</div>
-      </div>`;
-  }
+    const over = ammoOverrides(ammoSys).range !== null;
+    const mult = over ? 1 : (ammoSys?.rangeMultiplier ?? 1), plus = over ? 0 : (ammoSys?.rangeMod ?? 0);
+    const steps = [gripRangeMult !== 1 ? `×${gripRangeMult} на этом Хвате` : "", mult !== 1 ? `×${mult}` : "", plus ? `${signed(plus)} м` : ""].filter(Boolean);
+    const start = gripRangeMult !== 1 ? sys.range : gripRange;
+    const rng = steps.length ? `RNG ${start} м ${steps.join(" ")} = ${bandRng} м` : `RNG ${bandRng} м`;
+    // Максимальный режим: +10 Rng (rules/maximal-mode.mjs) — окно меняет подпись вместе с галочкой (attack/maximal-range.mjs).
+    return `<span class="atk-range-normal">${rng}</span>${wantMaximal
+      ? `<span class="atk-range-maximal" hidden>Максимальный режим: RNG ${signed(MAXIMAL_RNG_BONUS)} м = ${bandRng + MAXIMAL_RNG_BONUS} м</span>` : ""}${measured ? `, до цели ${measured.edgeM} м` : ""}`;
+  };
 
-  let ammoDialogHtml = "";
+  // Оружие под заголовком окна: вид, боеприпас, магазин, свойства, обвес.
+  const kitParts = [];
+  if (forceMelee) kitParts.push("в упор / приклад");
+  else kitParts.push(esc((isMelee && sys.meleeCategory) || WEAPON_CLASSES[sys.weaponClass] || ""));
   if (!isMelee) {
-    const magCur   = sys.magazineCur || 0;
-    const magMax   = sys.magazineMax || 0;
-    const magInf   = hasInfiniteMagazine(item);
-    const magNone  = !magInf && !tracksMagazine({ system: sys });
-    const magCls   = magInf || magNone ? ""
-      : magCur === 0 ? "ammo-empty"
-      : magCur <= Math.ceil(magMax * 0.25) ? "ammo-low" : "";
+    const magCur  = sys.magazineCur || 0, magMax = sys.magazineMax || 0;
+    const magInf  = hasInfiniteMagazine(item);
+    const magNone = !magInf && !tracksMagazine({ system: sys });
+    const magCls  = magInf || magNone ? "" : magCur === 0 ? "ammo-empty" : magCur <= Math.ceil(magMax * 0.25) ? "ammo-low" : "";
     const ammoMods = loadedAmmo ? _buildAmmoModString(ammoSys) : "";
-    ammoDialogHtml = `
-      <div class="atk-ammo-block">
-        <span class="atk-ammo-label">${rollIcon("spark","#8fd0ff")}Боеприпасы:</span>
-        <span class="atk-ammo-name">${loadedAmmo ? esc(loadedAmmo.name) : "стандартные"}</span>
-        ${ammoMods ? `<span class="atk-ammo-mods">(${ammoMods})</span>` : ""}
-        <span class="atk-ammo-mag ${magCls}">Магазин: <b>${magInf ? "∞" : magNone ? "—" : `${magCur}/${magMax}`}</b></span>
-      </div>`;
+    if (loadedAmmo) kitParts.push(`${esc(loadedAmmo.name)}${ammoMods ? ` (${ammoMods})` : ""}`);
+    if (!magNone) kitParts.push(`<span class="${magCls}">Магазин: <b>${magInf ? "∞" : `${magCur}/${magMax}`}</b></span>`);
   }
-
+  // Обвес: действующие модификации, за ними установленные, но бесполезные сейчас, с причиной.
+  const activeModIds = new Set(getActiveMods(actor, item, { profile: startProfile }).map(m => m.id));
+  const gearHtml = getInstalledMods(actor, item).map(m => {
+    const idle = activeModIds.has(m.id) ? ""
+      : !modWornRequirementMet(actor, m) ? `не действует: нужен ${(m.system?.requiresWorn ?? []).join(" / ")}`
+      : (m.system?.activatable && !m.system?.active) ? "выключен"
+      : isSightMod(m) ? "выбран другой прицел" : "не для этого профиля";
+    const text = plain(m.system?.description);
+    return `<abbr class="${idle ? "wa-idle" : ""}" title="${esc([idle, text].filter(Boolean).join(". "))}">${esc(ruName(m))}${idle ? ` (${esc(idle)})` : ""}</abbr>`;
+  }).join(", ");
 
   // Ситуативные модификаторы вынесены в sheets/attack/mods.mjs (wdbc-uh56):
   // данные без вёрстки, шов замерен (12 внутрь, 4 наружу).
@@ -1260,147 +1204,98 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     ogrynBracePenalty: ogrynFit.parts.some(p => p.label.startsWith("Огрины:")) ? ogrynFit.total : 0,
   });
 
-  const makeMods = arr => arr.map(m => {
-    const isAF      = m.autofail === true;
-    const isAS      = m.autosuccess === true;
+  // Галочка меню и строка списка «Дистанция» несут одни и те же данные: форма
+  // читает обе одним селектором .atk-mod-cb:checked (sheets/attack/form.mjs).
+  const modAttrs = m => [
+    'class="atk-mod-cb"', m.id ? `id="${m.id}"` : "", m.band ? `data-band="${m.band}"` : "",
+    m.runicArtillery ? 'data-runic-artillery="1"' : "",
+    (m.seeker || m.visionPenalty) ? `data-seeker="${m.seeker || "los"}"` : "",
+    `data-value="${(m.autofail === true || m.autosuccess === true) ? 0 : m.value}"`,
+    m.autofail === true ? 'data-autofail="true"' : "", m.autosuccess === true ? 'data-autosuccess="true"' : ""
+  ].filter(Boolean).join(" ");
+  const modItems = (arr, group) => arr.filter(m => !m.band).map((m, i) => menuItem({
+    key: `${group}${i}`, attrs: modAttrs(m), name: plain(m.label), note: m.note,
+    // Погашенный правилом цели модификатор не прячем: игрок должен видеть,
+    // ПОЧЕМУ бонуса нет, а не гадать, куда делся пункт списка.
+    num: m.immune ? "погашено" : m.autofail === true ? "провал" : m.autosuccess === true ? "успех ×2" : signed(m.value),
     // locked (wdbc-x1nz.2.89/.97): отмечено и не снимается — состояние
     // распознано системой (Ослеплён; «Цель лежит»/«Цель Оглушена» при
     // авто-бонусе). disabled-галочка всё равно видна селектору :checked
     // (sheets/attack/form.mjs), поэтому в сумму и автопровал она идёт.
-    const isLocked  = m.locked === true;
-    const isChecked = m.autoCheck === true || isLocked;
-    // Погашенный правилом цели модификатор не прячем: игрок должен видеть,
-    // ПОЧЕМУ бонуса нет, а не гадать, куда делся пункт списка.
-    const dispVal   = m.immune ? "иммунитет"
-                    : (isAF ? "провал" : (isAS ? "авто-успех, ×2" : (m.value >= 0 ? `+${m.value}` : `${m.value}`)));
-    const note      = m.note ? ` [${m.note}]` : "";
-    return `<label class="attack-mod-check${isChecked ? " atk-mod-auto" : ""}${m.immune ? " atk-mod-immune" : ""}"${isLocked ? ' title="Распознано автоматически — снять нельзя"' : ""}>
-      <input type="checkbox" class="atk-mod-cb"
-             ${m.id ? `id="${m.id}"` : ""}
-             ${m.band ? `data-band="${m.band}"` : ""}
-             ${m.runicArtillery ? 'data-runic-artillery="1"' : ""}
-             ${(m.seeker || m.visionPenalty) ? `data-seeker="${m.seeker || "los"}"` : ""}
-             data-value="${(isAF || isAS) ? 0 : m.value}"
-             ${isAF    ? 'data-autofail="true"' : ""}
-             ${isAS    ? 'data-autosuccess="true"' : ""}
-             ${(m.immune || isLocked) ? "disabled" : ""}
-             ${isChecked ? "checked" : ""}/>
-      <span>${m.label} (${dispVal})${note}${isChecked ? " 😓" : ""}</span>
-    </label>`;
-  }).join("");
+    title: m.locked === true ? "Распознано автоматически — снять нельзя" : "",
+    checked: m.autoCheck === true || m.locked === true, disabled: !!m.immune || m.locked === true
+  }));
 
-  const ammoBadge = (!isMelee && ammoAtkMod !== 0)
-    ? `<span class="atk-ammo-badge">${rollIcon("spark","#8fd0ff")}Боеприпасы: ${ammoAtkMod >= 0 ? "+" : ""}${ammoAtkMod}</span>`
-    : "";
+  const bands = specificMods.filter(m => m.band);
+  const bandNow = bands.find(m => m.autoCheck);
+  const BAND_NAMES = { pointBlank: "В упор", short: "Короткая", combat: "Боевая", long: "Дальняя", extreme: "Экстремальная" };
+  const distanceHtml = bands.length ? (() => {
+    const zones = hasRange ? bandZones(bandRng) : {}, far = wantMaximal && hasRange ? bandZones(bandRng + MAXIMAL_RNG_BONUS) : {};
+    const text = (m, z) => BAND_NAMES[m.band] + (z?.[m.band] ? `, ${z[m.band][0]}–${z[m.band][1]} м` : "");
+    const empty = ([lo, hi] = [0, 1]) => hi <= lo;
+    return field("atk-distance", `Дистанция${hasRange ? ` <i>${rangeCaption()}</i>` : ""}`, [
+      option({ value: "", label: "Не указана", selected: !bandNow, tip: measured ? {} : { text: "Отметьте цель на сцене: окно само измерит дистанцию." } }),
+      ...bands.filter(m => m === bandNow || !empty(zones[m.band])).map(m => option({
+        value: m.band, label: text(m, zones), selected: m === bandNow, num: m.value, tip: { text: m.note },
+        attrs: `${modAttrs(m)} data-name="${esc(m.label)}"${far.short ? ` data-far="${esc(text(m, far))}"` : ""}`
+      }))
+    ].join(""), { size: "wide", title: "В ближнем бою — дистанция в упор, но модификатор ±0" })
+    + (bandKey === "out" ? `<p class="wa-warn" id="atk-out-of-range">${rollIcon("warn", "#ff6b6b")}<span>Цель вне дальности: ${measured.edgeM} м при максимуме ${bandRng * 3} м (3×RNG)</span></p>` : "");
+  })() : "";
 
   // ── Условные модификаторы боеприпаса (стр. 203) ──────────────────────────
   // «+10 против целей с душами», «+30 против псайкеров и демонов» и т.п.
   // Безусловно применять нельзя (зависит от цели), поэтому даём галочки —
   // и НЕ прячем в свёрнутый блок: их легко упустить, а они крупные.
   const ammoConds = (!isMelee && Array.isArray(ammoSys?.condMods)) ? ammoSys.condMods : [];
-  const ammoCondHtml = ammoConds.length ? `
-      <div class="av-ammo-cond">
-        <div class="av-sec-lbl">${rollIcon("spark","#8fd0ff")}Боеприпас: ${esc(loadedAmmo?.name || "")}</div>
-        ${ammoConds.map((c, i) => {
-          const parts = [];
-          if (c.atk) parts.push(`${c.atk > 0 ? "+" : ""}${c.atk}`);
-          if (c.dmg) parts.push(`${c.dmg > 0 ? "+" : ""}${c.dmg} урона`);
-          for (const k of (c.wp || [])) parts.push(WEAPON_PROPERTIES[k]?.label || k);
-          const val = parts.length ? `<span class="avc-val">${parts.join(", ")}</span>` : "";
-          const note = c.note ? `<span class="avc-note">${esc(c.note)}</span>` : "";
-          // Пункты без числовых эффектов — просто памятка, без галочки.
-          const isNote = !c.atk && !c.dmg && !(c.wp || []).length;
-          return isNote
-            ? `<div class="avc-row avc-row-note">${esc(c.label)} ${note}</div>`
-            : `<label class="avc-row"><input type="checkbox" class="atk-ammo-cond"
-                 data-idx="${i}" data-atk="${c.atk || 0}"/>
-                 <span class="avc-lbl">${esc(c.label)}</span> ${val} ${note}</label>`;
-        }).join("")}
-      </div>` : "";
-  const fatigueBadge = hasFatigue
-    ? `<span class="atk-fatigue-badge">${rollIcon("warn","#ffb84d")}−10</span>`
-    : "";
+  const ammoCondHtml = ammoConds.map((c, i) => {
+    const bits = [c.dmg ? `${signed(c.dmg)} урона` : "", ...(c.wp || []).map(k => WEAPON_PROPERTIES[k]?.label || k), c.note].filter(Boolean).join(", ");
+    // Пункты без числовых эффектов — просто памятка, без галочки.
+    return (!c.atk && !c.dmg && !(c.wp || []).length)
+      ? `<p class="wa-note">${esc([c.label, c.note].filter(Boolean).join(": "))}</p>`
+      : chip({ attrs: `class="atk-ammo-cond" data-idx="${i}" data-atk="${c.atk || 0}"`, name: c.label, num: c.atk ? signed(c.atk) : "", note: bits,
+               title: `${loadedAmmo?.name ?? "Боеприпас"}${bits ? `: ${bits}` : ""}` });
+  }).join("");
   // Бейдж препарата: показываем, если активные препараты меняют выбранную характеристику
   const drugCharMod  = actor.system.drugCharMods?.[charKey] ?? 0;
-  const drugAtkBadge = drugCharMod !== 0
-    ? `<span class="atk-drug-badge" title="Уже учтено в пороге">💊 ${drugCharMod > 0 ? "+" : ""}${drugCharMod}</span>`
-    : "";
 
   // Свойства оружия — напоминание + чекбокс короткой дистанции + перезарядка
   const primitiveLost = unarmedLosesPrimitive(actor, item)
     || !!qualityEffects(item, ironGardenQuality(actor, item)).auto.losesPrimitive;
   const wpShown = visibleWeaponProps(wProps, { primitive: wp.primitive && !primitiveLost });
-  const wpDialogList = wpShown.map(p => {
+  const propsHtml = wpShown.map(p => {
     // wdbc-cy4z: показываем «/Y» только когда у ЭТОГО предмета реально задан
     // rating2 (p.rating2), а не когда свойство лишь СПОСОБНО его нести
     // (p.def.rating2) — Toxic/Haywire теперь тоже умеют rating2 (нестандартный
     // книжный урон), но у подавляющего большинства предметов он не задан, и
     // «Токсичное (1/0)» вместо «Токсичное (1)» было бы шумом для каждого из них.
     const r = p.def.rating ? ` (${p.rating ?? 0}${p.rating2 ? "/" + p.rating2 : ""})` : "";
-    const tip = esc(p.def.desc);
-    return `<span class="atk-wprop-badge" title="${tip}">${p.def.label}${r}</span>`;
-  }).join("");
-  // Штраф Легиона уже сидит в пороге — здесь показываем, из чего он сложился.
-  const legionHtml = legionFit.parts.length ? `
-    <div class="atk-dlg-modifiers atk-legion-note">
-      <div class="atk-mods-title">${rollIcon("gear","#ffb84d")}Легион: ${legionFit.total} к тесту</div>
-      <div class="atk-wprops-list">${legionFit.parts
-        .map(p => `<span class="atk-wprop-badge">${esc(p.label)} (${p.value})</span>`).join("")}</div>
-    </div>` : "";
-  // Штраф Огринов — тот же приём и та же вёрстка, что у Легиона выше.
-  const ogrynHtml = ogrynFit.parts.length ? `
-    <div class="atk-dlg-modifiers atk-legion-note">
-      <div class="atk-mods-title">${rollIcon("gear","#ffb84d")}Огрины: ${ogrynFit.total} к тесту</div>
-      <div class="atk-wprops-list">${ogrynFit.parts
-        .map(p => `<span class="atk-wprop-badge">${esc(p.label)} (${p.value})</span>`).join("")}</div>
-    </div>` : "";
-  // Штраф Арсенала (Weapon Training) — тот же приём, что у Легиона выше.
-  const weaponTrainingHtml = weaponTraining.parts.length ? `
-    <div class="atk-dlg-modifiers atk-legion-note">
-      <div class="atk-mods-title">${rollIcon("gear","#ffb84d")}Арсенал: ${weaponTraining.total} к тесту</div>
-      <div class="atk-wprops-list">${weaponTraining.parts
-        .map(p => `<span class="atk-wprop-badge">${esc(p.label)} (${p.value})</span>`).join("")}</div>
-    </div>` : "";
-  const wpDialogHtml = (wpShown.length ? `
-    <div class="atk-dlg-modifiers">
-      <div class="atk-mods-title">${rollIcon("gear","#8fd0ff")}Свойства оружия</div>
-      <div class="atk-wprops-list">${wpDialogList}</div>
-    </div>` : "") + legionHtml + ogrynHtml + weaponTrainingHtml;
+    return `<abbr title="${esc(p.def.desc)}">${p.def.label}${r}</abbr>`;
+  }).join(", ");
   // Тактическая карта (wdbc-8k0i): «Короткая дистанция» по половине Дальности
   // (устоявшееся правило Мельты/Рассеивания в WH40k-семействе систем) — авто-
   // галочка, но её всё ещё можно снять руками, если ситуация особая.
   const autoShortRange = !!(measured && !isMelee && gripRange > 0
     && measured.edgeM <= bandRng / 2);
-  const shortRangeHtml = wantShortBox ? `
-    <label class="attack-mod-check">
-      <input type="checkbox" id="atk-shortrange" class="atk-mod-cb" data-value="${wp.scatter ? 10 : 0}" ${autoShortRange ? "checked" : ""}/>
-      <span>${rollIcon("target","#4dffa6")}Короткая дистанция / в упор${wp.meltaShort ? " — Мельта ×2 Проб." : ""}${wp.scatter ? " — Разброс +10; в упор +1d10, Избегание −20" : ""}</span>
-    </label>` : "";
+  const shortRangeHtml = wantShortBox ? chip({
+    attrs: `id="atk-shortrange" class="atk-mod-cb" data-value="${wp.scatter ? 10 : 0}"`, name: wp.scatter ? "Рассеивание вблизи" : "Мельта вблизи",
+    num: wp.scatter ? "+10" : "", checked: autoShortRange,
+    note: [wp.meltaShort ? "Мельта ×2 Проб." : "", wp.scatter ? "в упор +1d10, Избегание −20" : ""].filter(Boolean).join("; "),
+    title: "Короткая дистанция / в упор: цель не дальше половины Дальности"
+  }) : "";
   // Полосы дальности: у оружия свой список бонусов по дистанции (стр. 193-197).
   // Числовых порогов (min/max, м) у контента пока почти нигде нет — где их
   // авторы проставят, выбор подставится сам; иначе остаётся текстовая подсказка
   // с измеренной дистанцией ниже, а полосу игрок выбирает по описанию сам.
-  const bands = Array.isArray(sys.rangeBands) ? sys.rangeBands : [];
+  const ownBands = Array.isArray(sys.rangeBands) ? sys.rangeBands : [];
   const autoBandIdx = measured
-    ? bands.findIndex(b => b.min != null && b.max != null && measured.edgeM >= b.min && measured.edgeM <= b.max)
+    ? ownBands.findIndex(b => b.min != null && b.max != null && measured.edgeM >= b.min && measured.edgeM <= b.max)
     : -1;
-  const bandHtml = bands.length ? `
-    <label class="attack-mod-check attack-mod-select">
-      <span>${rollIcon("target", "#8fd0ff")}Дистанция</span>
-      <select id="atk-band">
-        <option value="-1" ${autoBandIdx < 0 ? "selected" : ""}>Обычная — без бонусов</option>
-        ${bands.map((b, i) => {
-          const bits = [];
-          if (b.dice) bits.push(`+${b.dice}d10 урона`);
-          if (b.dmg)  bits.push(`+${b.dmg} урона`);
-          if (b.pen)  bits.push(`+${b.pen} Проб.`);
-          return `<option value="${i}" ${autoBandIdx === i ? "selected" : ""}>${b.label}${bits.length ? " — " + bits.join(", ") : ""}</option>`;
-        }).join("")}
-      </select>
-    </label>` : "";
-  const distanceHintHtml = measured ? `
-    <div class="atk-distance-hint">${rollIcon("target","#8fd0ff")}Измеренная дистанция: ${measured.edgeM} м${gripRange ? ` (Дальность оружия: ${gripRange} м${gripRangeMult !== 1 ? ` — ×${gripRangeMult} на этом Хвате, база ${sys.range} м` : ""})` : ""}</div>${bandKey === "out" ? `
-    <div class="atk-recharge-warn" id="atk-out-of-range">${rollIcon("warn","#ff6b6b")}Цель вне дальности: ${measured.edgeM} м при максимуме ${bandRng * 3} м (3×RNG)</div>` : ""}` : "";
+  const bandHtml = ownBands.length ? field("atk-band", "Бонус по дистанции", [
+    option({ value: "-1", label: "Обычная — без бонусов", selected: autoBandIdx < 0 }),
+    ...ownBands.map((b, i) => option({ value: String(i), label: b.label, selected: autoBandIdx === i, tip: { plus: [
+      b.dice ? `+${b.dice}d10 урона` : "", b.dmg ? `+${b.dmg} урона` : "", b.pen ? `+${b.pen} Проб.` : ""].filter(Boolean).join("; ") } }))
+  ].join(""), { size: "wide" }) : "";
   // Выключенное оружие (стр. 209-211): цепное/шоковое/силовое можно погасить
   // свободным действием, и полем Haywire — принудительно.
   const OFF_HINT = { chain: "−2 урона, −1 Проб., без Рвущего",
@@ -1410,70 +1305,67 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // В поле Дискорданта электрическое рукопашное выключено принудительно —
   // галочка стоит и не снимается (combat/attack.mjs держит то же самое).
   const fieldOff = fieldDisablesWeapon(actor, item);
-  const offHtml = (isMelee && (canOff || fieldOff)) ? `
-    <label class="attack-mod-check">
-      <input type="checkbox" id="atk-weaponoff" ${fieldOff ? "checked disabled title=\"Поле Дискорданта\"" : ""}/>
-      <span>${rollIcon("bolt", "#ff9d4d")}Оружие выключено / подавлено ЭМИ — ${OFF_HINT[sys.weaponType] || "как примитивное"}${fieldOff ? " (поле Дискорданта)" : ""}</span>
-    </label>` : "";
-  const maximalHtml = wantMaximal ? `
-    <label class="attack-mod-check">
-      <input type="checkbox" id="atk-maximal"/>
-      <span>${rollIcon("bolt","#ffb84d")}Максимальный режим (+10 RNG, +1d10 урона, +2 Проб., +2 к радиусу Взрыва, если он есть, ×2 расход, Перезарядка)</span>
-    </label>${masteryBlastChoice ? `
-    <label class="attack-mod-check" title="Мастерство Плазмы: в Максимальном режиме можно дать оружию ещё +2 к радиусу Взрыва; если Взрыва у оружия нет — оружие получает Взрыв (2), без надбавок Максимального режима и Таланта.">
-      <input type="checkbox" id="atk-plasma-blast"/>
-      <span>${rollIcon("bolt","#ffb84d")}Мастерство Плазмы: ${(Number(wp.blastRating) || 0) > 0 ? "+2 к радиусу Взрыва" : "Взрыв (2)"} (только в Максимальном режиме)</span>
-    </label>` : ""}` : "";
+  const offHtml = (isMelee && (canOff || fieldOff)) ? chip({
+    attrs: 'id="atk-weaponoff"', name: "Оружие выключено", note: OFF_HINT[sys.weaponType] || "как примитивное",
+    title: fieldOff ? "Поле Дискорданта" : "Погашено свободным действием или подавлено ЭМИ", checked: fieldOff, disabled: fieldOff
+  }) : "";
+  const maximalHtml = wantMaximal ? chip({
+    attrs: 'id="atk-maximal"', name: "Максимальный режим", note: "RNG +10 м, +1d10 урона, +2 Проб., расход ×2, Перезарядка",
+    title: "Максимальный режим: +10 RNG, +1d10 урона, +2 Проб., +2 к радиусу Взрыва, если он есть, ×2 расход, Перезарядка"
+  }) + (masteryBlastChoice ? chip({
+    attrs: 'id="atk-plasma-blast"', name: "Мастерство Плазмы", note: (Number(wp.blastRating) || 0) > 0 ? "+2 к радиусу Взрыва" : "Взрыв (2)",
+    title: "Мастерство Плазмы: только в Максимальном режиме можно дать оружию ещё +2 к радиусу Взрыва; если Взрыва у оружия нет — оружие получает Взрыв (2), без надбавок Максимального режима и Таланта."
+  }) : "") : "";
   // Спаренное (05-01): удвоить расход ради двух бросков — выбор стрелка, по умолчанию да.
-  const twinVolleyHtml = (!isMelee && wp.extraHits === "twinLinked") ? `
-    <label class="attack-mod-check" title="Книга: Спаренное может удвоить расход боеприпасов, чтобы сделать 2 броска атаки и выбрать один; если обе успешны — +1 попадание.">
-      <input type="checkbox" id="atk-twin-volley" checked/>
-      <span>${rollIcon("bolt","#ffb84d")}Спаренный залп (×2 расход, 2 броска, лучший; +1 попадание, если оба успешны)</span>
-    </label>` : "";
+  const twinVolleyHtml = (!isMelee && wp.extraHits === "twinLinked") ? chip({
+    attrs: 'id="atk-twin-volley"', name: "Спаренный залп", note: "расход ×2, 2 броска, лучший", checked: true,
+    title: "Книга: Спаренное может удвоить расход боеприпасов, чтобы сделать 2 броска атаки и выбрать один; если обе успешны — +1 попадание."
+  }) : "";
   const rechargeWarnHtml = (!isMelee && sys.needsRecharge)
-    ? `<div class="atk-recharge-warn">${rollIcon("bolt","#6fe6ff")}Оружие на подзарядке — стрельба раз в 2 хода.</div>`
-    : "";
+    ? warnHtml("Оружие на подзарядке — стрельба раз в 2 хода") : "";
 
-  // Режим атаки и прицеливание — компактными пилюлями (радио под ними).
   // Бесплатный выстрел Таланта (combat/free-shot.mjs): только Одиночный выстрел.
   // Прикрывающий Огонь — наоборот, только Короткая/Длинная очередь (combat/covering-fire.mjs).
   if (techniqueOpts.freeShot) {
     const keep = freeShotRofModes(techniqueOpts.freeShot);
     for (let i = rofModes.length - 1; i >= 0; i--) if (!keep.includes(rofModes[i].value)) rofModes.splice(i, 1);
   }
-  const rofPills = rofModes.map((mm, i) =>
-    `<label class="av-pill"><input type="radio" name="atk-rof" value="${mm.value}" data-bonus="${mm.bonus}" ${i === 0 ? "checked" : ""}/><span>${mm.label}</span></label>`
-  ).join("");
+  const rofField = field("atk-rof", "Режим огня", rofModes.map((m, i) => option({
+    value: m.value, label: [m.name, m.shots].filter(Boolean).join(", "), selected: !i, attrs: `data-bonus="${m.bonus}"`, num: isMelee ? null : m.bonus,
+    tip: { ...whyParts(m.name, m.parts), text: m.text }
+  })).join(""), { size: "wide", hidden: isMelee, attrs: rofModes.length > 1 ? "" : "disabled" });
+  const fanningHtml = fanningActive ? `
+    <label class="wa-field" title="${esc(fanningRofHint)}"><span class="wa-cap">${esc(fanningRofLabel)}</span>
+      <input id="atk-fanning-rof" class="wa-val" type="number" min="2" max="${fanningRofMax}" value="${fanningRofMax}"/></label>` : "";
   // Широкая Очередь (стр. 35, wdbc-x1nz.2.53): «Короткой или Длинной Очередью
   // ...уменьшая RoF на 2 и накладывая −20 на Уклонение» — гейт мягкий (по
-  // наличию ХОТЯ БЫ ОДНОЙ Очереди с базовым RoF ≥3, а не по текущей пилюле):
+  // наличию ХОТЯ БЫ ОДНОЙ Очереди с базовым RoF ≥3, а не по выбранному режиму):
   // настоящая проверка «а её ли выбрали и хватает ли ей 3 RoF» — в
   // attack.mjs::_executeAttackRoll, там же, где читается rofMode.
   const wideBurstAvailable = !isMelee && ((sys.rof_semi || 0) >= 3 || (sys.rof_full || 0) >= 3);
-  const wideBurstHtml = wideBurstAvailable ? `
-    <label class="attack-mod-check" title="Стр. 35: у выбранной Очереди (Короткой/Длинной, базовый RoF ≥3) RoF −2, расход патронов — по полному RoF, Уклонению цели от этой атаки −20.">
-      <input type="checkbox" id="atk-wide-burst" data-rof-semi="${Number(sys.rof_semi) || 0}" data-rof-full="${Number(sys.rof_full) || 0}"/> Широкая Очередь (RoF−2, Уклонение цели −20)
-    </label>
-    <div class="atk-wide-burst-text" id="atk-wide-burst-note" hidden></div>` : "";
+  const wideBurstHtml = wideBurstAvailable ? chip({
+    attrs: `id="atk-wide-burst" data-rof-semi="${Number(sys.rof_semi) || 0}" data-rof-full="${Number(sys.rof_full) || 0}"`, name: "Широкая Очередь",
+    title: "Стр. 35: у выбранной Очереди (Короткой/Длинной, базовый RoF ≥3) RoF −2, расход патронов — по полному RoF, Уклонению цели от этой атаки −20."
+  }) : "";
   // Двойной Выстрел (Талант Стрелка, rules/gunner-talents.mjs): галочка рядом с
   // Широкой Очередью — тот же блок «Режим атаки», отдельной проводки в разметку нет.
   // По Этим Координатам (Талант Стрелка): галочка запирает Избирательную атаку и обнуляет Прицеливание.
-  const onThisMarkHtml = onThisMarkAvailable(actor, { isMelee }) ? `
-    <label class="attack-mod-check" title="По Этим Координатам: цель засечена только координатами (ауспекс, Mind Radiance) или по изображению союзника — стреляете без штрафов за невидимость, но выстрел не Избирательный и без бонуса Прицеливания.">
-      <input type="checkbox" id="atk-on-this-mark"/> По Этим Координатам (цель не видна; без прицела и Прицеливания)
-    </label>` : "";
-  const doubleTapHtml = doubleTapAvailable(actor, { isMelee, sys }) ? `
-    <label class="attack-mod-check" title="Двойной Выстрел: у не-Избирательной Короткой/Длинной очереди 1-е попадание идёт в торс, 2-е — в голову, остальные — промахи. Порядок задан до Избеганий.">
-      <input type="checkbox" id="atk-double-tap"/> Двойной Выстрел (торс, потом голова; остальные — промахи; без прицела)
-    </label>` : "";
+  const onThisMarkHtml = onThisMarkAvailable(actor, { isMelee }) ? chip({
+    attrs: 'id="atk-on-this-mark"', name: "По Этим Координатам", note: "цель не видна: без прицела и Прицеливания",
+    title: "По Этим Координатам: цель засечена только координатами (ауспекс, Mind Radiance) или по изображению союзника — стреляете без штрафов за невидимость, но выстрел не Избирательный и без бонуса Прицеливания."
+  }) : "";
+  const doubleTapHtml = doubleTapAvailable(actor, { isMelee, sys }) ? chip({
+    attrs: 'id="atk-double-tap"', name: "Двойной Выстрел", note: "торс, потом голова; остальные — промахи",
+    title: "Двойной Выстрел: у не-Избирательной Короткой/Длинной очереди 1-е попадание идёт в торс, 2-е — в голову, остальные — промахи. Порядок задан до Избеганий."
+  }) : "";
   // Тесное помещение (стр. 36, wdbc-x1nz.2.63): комната ≤4×радиус взрыва —
   // решает ГМ на глаз (система не знает геометрии стен), тем же приёмом, что
   // «Заведомо безопасно» у Подавления. Показывается только Взрывному —
   // остальным оружиям книжный бонус не полагается.
-  const confinedSpaceHtml = wp.blastRating > 0 ? `
-    <label class="attack-mod-check" title="Стр. 36: комната не больше 4×радиус взрыва. X Dmg — +1d10 урона и радиус ×1.5 (окр. вверх); E Dmg — Рвущее; Оглушающее — рейтинг +1. Решает ГМ на глаз, геометрия стен системой не считается.">
-      <input type="checkbox" id="atk-confined-space"/> Тесное помещение (≤4×радиус взрыва)
-    </label>` : "";
+  const confinedSpaceItem = wp.blastRating > 0 ? menuItem({
+    key: "confined", attrs: 'id="atk-confined-space"', name: "Тесное помещение", note: "≤4×радиус взрыва",
+    title: "Стр. 36: комната не больше 4×радиус взрыва. X Dmg — +1d10 урона и радиус ×1.5 (окр. вверх); E Dmg — Рвущее; Оглушающее — рейтинг +1. Решает ГМ на глаз, геометрия стен системой не считается."
+  }) : "";
   // Молот/Топор по лежащей или прижатой к стене цели (core.json, «Типы
   // Рукопашного Оружия»): «+1d10 Dmg и получает свойство Concussive(–1)/
   // Felling(2), или +1 к рейтингу, если оно уже имело это свойство».
@@ -1481,10 +1373,10 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // выше); «прижата к стене» система не отслеживает (нет геометрии стен, тот
   // же принцип, что у Тесного помещения выше) — решает ГМ галочкой.
   const meleeTypeBonusWeapon = isMelee && (sys.meleeCategory === "Молот" || sys.meleeCategory === "Топор");
-  const targetAgainstWallHtml = meleeTypeBonusWeapon ? `
-    <label class="attack-mod-check" title="Типы Рукопашного Оружия: по лежащей или прижатой к стене цели Молот/Топор наносят +1d10 Dmg и получают Concussive/Felling (или +1 к рейтингу, если уже было). «Лежащая» цель определяется автоматически (Повержен); эта галочка — только для «прижата к стене», решает ГМ на глаз.">
-      <input type="checkbox" id="atk-target-against-wall"/> Цель прижата к стене (+1d10, ${sys.meleeCategory === "Молот" ? "Concussive" : "Felling"} +1)
-    </label>` : "";
+  const targetAgainstWallItem = meleeTypeBonusWeapon ? menuItem({
+    key: "wall", attrs: 'id="atk-target-against-wall"', name: "Цель прижата к стене", note: `+1d10 урона, ${sys.meleeCategory === "Молот" ? "Concussive" : "Felling"} +1`,
+    title: "Типы Рукопашного Оружия: по лежащей или прижатой к стене цели Молот/Топор наносят +1d10 Dmg и получают Concussive/Felling (или +1 к рейтингу, если уже было). «Лежащая» цель определяется автоматически (Повержен); эта галочка — только для «прижата к стене», решает ГМ на глаз."
+  }) : "";
   // Упор Копья/Глефы (core.json, «Типы Рукопашного Оружия»): пеший персонаж
   // в стойке Частокол бьёт Свободной Атакой того, кто совершает по нему
   // Натиск, до его удара: +1d10 Dmg и T.b цели вместо своего S.b, если выше.
@@ -1492,10 +1384,10 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // а галочка считает урон.
   const braceAvailable = isMelee && (sys.meleeCategory === "Копьё" || sys.meleeCategory === "Глефа")
     && (actor.system.meleeStance === "rapidstrike") && !actor.system?.mount?.uuid;
-  const braceHtml = braceAvailable ? `
-    <label class="attack-mod-check" title="Стойка Частокол: Свободная Атака по цели, которая совершает Натиск на персонажа, до её удара. +1d10 Dmg, урон от T.b цели вместо своего S.b, если он выше.">
-      <input type="checkbox" id="atk-brace-charge"/> Упор против Натиска (+1d10, T.b цели)
-    </label>` : "";
+  const braceItem = braceAvailable ? menuItem({
+    key: "brace", attrs: 'id="atk-brace-charge"', name: "Упор против Натиска", note: "+1d10 урона, T.b цели вместо своего S.b",
+    title: "Стойка Частокол: Свободная Атака по цели, которая совершает Натиск на персонажа, до её удара. +1d10 Dmg, урон от T.b цели вместо своего S.b, если он выше."
+  }) : "";
   // Рапира (core.json, «Типы Рукопашного Оружия»): «при проведении Выпада
   // может проигнорировать +1 к Rng, чтобы уменьшить штраф на Избирательные
   // атаки на 10» — категория-гейт (не по текущему выбранному Приёму: тот
@@ -1506,23 +1398,25 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // Побочный эффект на саму Длину (+1 Rng Выпада, весовое сравнение с
   // оружием цели) этой галочкой не тронут — отдельный, более глубокий пробел.
   const rapierIgnoreRngAvailable = isMelee && sys.meleeCategory === "Меч" && sys.meleeSubtype === "Рапира";
-  const rapierIgnoreRngHtml = rapierIgnoreRngAvailable ? `
-    <label class="attack-mod-check" title="Рапира, приём Выпад: игнорирует +1 к RNG этого приёма, вместо этого штраф Избирательной атаки этим Выпадом снижается на 10.">
-      <input type="checkbox" id="atk-rapier-ignore-rng"/> Рапира: игнорировать +1 RNG Выпада (−10 к штрафу Избирательной атаки)
-    </label>` : "";
+  const rapierIgnoreRngHtml = rapierIgnoreRngAvailable ? chip({
+    attrs: 'id="atk-rapier-ignore-rng"', name: "Рапира: без +1 RNG", note: "Избирательный Выпад +10",
+    title: "Рапира, приём Выпад: игнорирует +1 к RNG этого приёма, вместо этого штраф Избирательной атаки этим Выпадом снижается на 10."
+  }) : "";
   // Обход щита цели (стр. 240, пачка Г п.13, макет одобрен Сергеем 30.11):
   // «изнутри купола» — рукопашная Rng 0 или выстрел в рукопашной; «Выпад сквозь
   // Сквозной щит» — приём Выпад. −20 к попаданию считается ниже в thresholdParts,
   // +20 к Избеганию и пропуск щита — Код по ключу shieldBypass (rules/attack-shield-ui.mjs).
   // Функция: дальность рукопашной (meleeAttackerRange) считается ниже по файлу.
-  const shieldBypassHtml = () => { const bypassOpts = shieldBypassOptions({ targetActor: attackCtx.targetActor, isMelee, meleeRange: meleeAttackerRange });
-  return (bypassOpts.dome ? `
-    <label class="attack-mod-check" title="Стр. 240: рукопашная атака с RNG 0 или выстрел в рукопашной. Атакующий знает о щите.">
-      <input type="checkbox" id="atk-bypass-dome"/> 🛡 Изнутри купола: −20 к попаданию, цель +20 к Избеганию, щит не срабатывает
-    </label>` : "") + (bypassOpts.penetrating ? `
-    <label class="attack-mod-check" title="Стр. 240: только приём Выпад. Атакующий знает о щите.">
-      <input type="checkbox" id="atk-bypass-pen"/> 🛡 Выпад сквозь Сквозной щит: −20, цель +20 к Избеганию, щит не срабатывает
-    </label>` : ""); };
+  const shieldBypassItems = () => {
+    const bypass = shieldBypassOptions({ targetActor: attackCtx.targetActor, isMelee, meleeRange: meleeAttackerRange });
+    const note = "цель +20 к Избеганию, щит не срабатывает";
+    return [
+      bypass.dome ? menuItem({ key: "bypass-dome", attrs: 'id="atk-bypass-dome"', name: "Изнутри купола", num: "−20", note,
+        title: "Стр. 240: рукопашная атака с RNG 0 или выстрел в рукопашной. Атакующий знает о щите." }) : "",
+      bypass.penetrating ? menuItem({ key: "bypass-pen", attrs: 'id="atk-bypass-pen"', name: "Выпад сквозь Сквозной щит", num: "−20", note,
+        title: "Стр. 240: только приём Выпад. Атакующий знает о щите." }) : ""
+    ];
+  };
   // Сабля (core.json, «Типы Рукопашного Оружия»): «при совершении Верховой
   // Атаки может проигнорировать бонус +20, чтобы совершить две атаки вместо
   // одной, но по разным целям на пути». Геометрии «пути Натиска» и второго
@@ -1543,34 +1437,28 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   const hussarPending = !!actor.getFlag?.(SABRE_NS, SABRE_PENDING_FLAG)?.hussar;
   const sabreSecondAttackAvailable = isMounted && isSabre(sys) && !(sabreSecondMode && hussarPending)
     && (sabreSecondMode || !actor.getFlag?.(SABRE_NS, SABRE_PENDING_FLAG));
-  const sabreSecondAttackHtml = !sabreSecondAttackAvailable ? ""
-    : sabreSecondMode ? `
-    <label class="attack-mod-check" title="Вторая атака Сабли после Верховой Атаки: без ОД и вне Лимита Атак, бонус +20 не действует, цель — другая.">
-      <input type="checkbox" id="atk-sabre-second-attack" checked disabled/> Сабля: вторая атака (без ОД, без +20)
-    </label>`
-    : `
-    <label class="attack-mod-check" title="Сабля, Верховая Атака: отказаться от +20 этой Базы — взамен до конца Хода доступна вторая атака этой Саблей по другой цели, без ОД (кнопка на карточке атаки).">
-      <input type="checkbox" id="atk-sabre-second-attack"/> Сабля: вторая атака вместо +20 Верховой Атаки
-    </label>`;
+  const sabreSecondAttackHtml = sabreSecondAttackAvailable ? chip({
+    attrs: 'id="atk-sabre-second-attack"', name: "Сабля: вторая атака", note: sabreSecondMode ? "без ОД, без +20" : "вместо +20 Верховой Атаки",
+    checked: sabreSecondMode, disabled: sabreSecondMode,
+    title: sabreSecondMode ? "Вторая атака Сабли после Верховой Атаки: без ОД и вне Лимита Атак, бонус +20 не действует, цель — другая."
+      : "Сабля, Верховая Атака: отказаться от +20 этой Базы — взамен до конца Хода доступна вторая атака этой Саблей по другой цели, без ОД (кнопка на карточке атаки)."
+  }) : "";
   // Кромсающее/fearsome 10-10, Оружие Наследия (wdbc-1rno.35, стр. 427),
   // второе предложение: «...может потратить Очко Бесчестия, чтобы бросить
   // ВМЕСТО ЭТОГО 1d10−2(мин.1)» вместо обычного 1d5+1 на Экстремальном Уроне.
   // Видна только при наличии Мутации и ≥1 Очка Бесчестия — трата случается
   // в attack.mjs, ОДНА на всю атаку, не за каждое попадание Очереди.
-  const legacyCleavingHtml = (takenMutationNames(item).has("Кромсающее") && actorInfamyValue(actor) >= 1) ? `
-    <label class="attack-mod-check" title="Кромсающее: при Экстремальном Уроне бросить 1d10−2(мин.1) вместо обычного 1d5+1, потратив 1 Очко Бесчестия.">
-      <input type="checkbox" id="atk-legacy-cleaving"/> Кромсающее: 1d10−2(мин.1) вместо 1d5+1 (−1 Очко Бесчестия)
-    </label>` : "";
+  const legacyCleavingHtml = (takenMutationNames(item).has("Кромсающее") && actorInfamyValue(actor) >= 1) ? chip({
+    attrs: 'id="atk-legacy-cleaving"', name: "Кромсающее", note: "1d10−2 (мин.1) вместо 1d5+1, −1 Очко Бесчестия",
+    title: "Кромсающее: при Экстремальном Уроне бросить 1d10−2(мин.1) вместо обычного 1d5+1, потратив 1 Очко Бесчестия."
+  }) : "";
   // ── Стойка/База/Приём/Хват/Профиль — теперь выбираются прямо в диалоге ───
-  // Под пилюлями каждой группы — своя заметка с полным текстом эффекта
-  // текущего выбора (id для updateTotal ниже), тем же приёмом, что раньше
-  // был только у Хвата/Профиля (общий atk-gripnote).
   // Тактическая карта (wdbc-8k0i): вид контакта — чисто информационно (нет
   // автоматических триггеров «Свободной Атаки», это ручная Реакция, стр. 12),
   // подсказывает игроку/ГМ, легален ли рукопашный Приём вообще.
   // Длина Оружия, правило 3 (wdbc-x1nz.2.67.1, стр. 39): Rng 8/9 создаёт
   // Базовый контакт «через клетку» — meleeAttackerRange здесь на основной
-  // Хват + Приём «Стандартная» (не пересчитывается живьём при смене пилюль
+  // Хват + Приём «Стандартная» (не пересчитывается живьём при смене выбора
   // в этом же окне), та же оговорка неточности, что у автогалочек правил 1/4
   // (sheets/attack/mods.mjs) — подсказка, не гарантированное число после
   // смены Приёма/Хвата.
@@ -1581,58 +1469,18 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   const reachCells = isMelee ? extendedReachCells(meleeAttackerRange) : 0;
   const contactDisplay = (isMelee && measured)
     ? meleeContactDisplay(measured.contact, measured.edgeM, meleeAttackerRange) : null;
-  const CONTACT_BADGE = {
-    deep: `<span class="atk-training-warn" title="Базы налагаются — как при переносе раненого">🔶 Глубокий контакт</span>`,
-    base: `<span class="atk-training-warn" title="Грани Баз соприкасаются">⚔ Базовый контакт</span>`,
-    reach: `<span class="atk-training-warn" title="RNG ${meleeAttackerRange}: Базовый контакт через ${reachCells === 2 ? "две клетки" : "клетку"} (Длина Оружия, стр. 39)">🗡 Контакт через оружие (${reachCells} кл.)</span>`,
-    none: `<span class="atk-training-warn" title="Базы не касаются — рукопашная может быть недоступна">⚠ Нет контакта</span>`
+  const CONTACT = {
+    deep:  ["Глубокий контакт", "Базы налагаются — как при переносе раненого"],
+    reach: [`Контакт через оружие (${reachCells} кл.)`, `RNG ${meleeAttackerRange}: Базовый контакт через ${reachCells === 2 ? "две клетки" : "клетку"} (Длина Оружия, стр. 39)`],
+    none:  ["Нет контакта с целью", "Базы не касаются — рукопашная может быть недоступна"]
   };
-  const contactBadgeHtml = contactDisplay ? CONTACT_BADGE[contactDisplay] : "";
-  const maneuverBlockHtml = isMelee ? `
-    <div class="av-section">
-      ${contactBadgeHtml}
-      <div class="av-sec-lbl">Приём</div>
-      <div class="av-pills" id="atk-maneuver-pills">${pillsHtml("atk-maneuver", computeManeuverOptions(dyn0.baseKey, dyn0.pIdx, dyn0.gKey), dyn0.maneuverKey)}</div>
-      <div class="av-opt-note" id="atk-maneuver-note">${dyn0.mDef.note}</div>
-    </div>` : "";
-  const stanceBlockHtml = isMelee ? `
-    <div class="av-section">
-      <div class="av-sec-lbl">Стойка</div>
-      <div class="av-pills" id="atk-stance-pills">${pillsHtml("atk-stance", computeStanceOptions(dyn0.pIdx), dyn0.stanceKey)}</div>
-      <div class="av-opt-note" id="atk-stance-note">${dyn0.stDef.note}</div>
-    </div>` : "";
-  // Пилюли Базы зависят от Стойки (Частокол запрещает Натиск) — контейнер с
-  // id, чтобы updateTotal мог перерисовать их при смене Стойки, не открывая
-  // окно заново (см. render ниже).
-  const baseBlockHtml = isMelee ? `
-    <div class="av-section">
-      <div class="av-sec-lbl">База</div>
-      <div class="av-pills" id="atk-base-pills">${pillsHtml("atk-base", computeBaseOptions(dyn0.stanceKey, dyn0.gKey), dyn0.baseKey)}</div>
-      <div class="av-opt-note" id="atk-base-note">${dyn0.bDef.note}</div>
-    </div>` : "";
-  const gripBlockHtml = (gripList.length > 1) ? `
-    <div class="av-section">
-      <div class="av-sec-lbl">Хват</div>
-      <div class="av-pills" id="atk-grip-pills">${pillsHtml("atk-grip", computeGripOptions(dyn0.pIdx), dyn0.gKey)}</div>
-    </div>` : "";
-  // Длина Оружия, правило 5 (стр. 39, wdbc-x1nz.2.67.2): у оружия с
-  // диапазоном Rng (rangeMin>0, из книги — Гладий 1-3, Меч 2-4 и т.п.)
-  // персонаж выбирает длину атаки на каждую атаку; у обычного оружия
-  // (rangeMin=0 — большинство, пока не размечено content-проходом) пилюли
-  // не показываются вовсе, effRange считается как раньше по range.
-  const lengthBlockHtml = hasVariableLength ? `
-    <div class="av-section" title="Стр. 39: у оружия с диапазоном RNG длина атаки выбирается заново каждый раз">
-      <div class="av-sec-lbl">Длина</div>
-      <div class="av-pills" id="atk-length-pills">${pillsHtml("atk-length", computeLengthOptions(), String(dyn0.length))}</div>
-    </div>` : "";
-  // "Основной" тоже вариант выбора — поэтому порог "больше одного" по общему
-  // числу опций (главный + доп. профили), а не только по числу доп. профилей.
-  const profileBlockHtml = profileOptions.length > 1 ? `
-    <div class="av-section">
-      <div class="av-sec-lbl">Профиль</div>
-      <div class="av-pills">${pillsHtml("atk-profile", profileOptions, dyn0.pIdx, "idx")}</div>
-    </div>` : "";
-  const techSectionsHtml = `${maneuverBlockHtml}${stanceBlockHtml}${baseBlockHtml}${gripBlockHtml}${lengthBlockHtml}${profileBlockHtml}`;
+  const contactWarnHtml = CONTACT[contactDisplay] ? warnHtml(...CONTACT[contactDisplay]) : "";
+  // Список из одного варианта выбирать не из чего: поле остаётся подписью.
+  const CAPTIONS = { maneuver: "Приём", base: "База", stance: "Стойка", grip: "Хват", length: "Длина, RNG", profile: "Профиль" };
+  const selectionHtml = Object.entries(selectionOptions(dyn0)).map(([key, options]) => field(`atk-${key}`, CAPTIONS[key], options, {
+    size: key === "length" ? "short" : key === "profile" ? "wide" : "",
+    title: key === "length" ? "Стр. 39: у оружия с диапазоном RNG длина атаки выбирается заново каждый раз" : ""
+  })).join("");
 
   // ── Обе руки одним действием (wdbc-3jlm, Талант «Два Оружия») ───────────
   // Строка появляется только у того, кто это умеет И у кого есть что взять во
@@ -1665,144 +1513,98 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     if ((Number(s.rof_full) || 0) > 0) opts.push({ value: "full", label: `Длинная очередь (${s.rof_full})` });
     return opts.length ? opts : [{ value: "single", label: "Одиночный" }];
   };
-  const dualWieldHtml = dualCandidates.length ? `
-    <div class="av-row" title="Атаки с обеих рук — ОДНА атака, занимающая наибольшее действие из двух (стр. 62). Обе получают −20; Таланты ветки «Два оружия» этот штраф уменьшают.">
-      <label class="attack-mod-check">
-        <input type="checkbox" id="atk-dual-wield"/> Обе руки
-      </label>
-      <select id="atk-off-hand" class="av-input">
-        ${dualCandidates.map(it => `<option value="${esc(it.id)}" data-rof='${esc(JSON.stringify(offRofOptionsFor(it)))}'>${esc(it.name)}</option>`).join("")}
-      </select>
-    </div>
-    <div class="av-row" id="atk-off-rof-row" title="Режим огня второй руки — по умолчанию Одиночный, первую руку не копирует (Огонь из Всех Орудий, стр. 62, wdbc-pb60).">
-      <span class="av-sec-lbl">Режим огня (2-я рука)</span>
-      <select id="atk-off-rof" class="av-input">
-        ${offRofOptionsFor(dualCandidates[0]).map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("")}
-      </select>
-    </div>
-    ${currentAiming !== "none" ? `
-    <div class="av-row" id="atk-aim-hand-row" title="Стр. 12, wdbc-x1nz.2.41: несколько атак одним действием — бонус Прицеливания получает только ОДНА из них, по выбору игрока.">
-      <span class="av-sec-lbl">Прицеливание — какой руке</span>
-      <label class="attack-mod-check"><input type="radio" name="atk-aim-hand" value="main" checked/> Основной</label>
-      <label class="attack-mod-check"><input type="radio" name="atk-aim-hand" value="off"/> Второй</label>
-      ${hasPsalmOfGuidance(actor) && isCognisWeapon(item) ? `<label class="attack-mod-check" title="Псалом Наставления: прицеливания можно совершать посреди атаки с нескольких рук — вторая рука (тоже Cognis) получает то же Прицеливание за ${currentAiming === "full" ? 2 : 1} Когниц. при броске."><input type="radio" name="atk-aim-hand" value="both"/> Обеим (Псалом, ${currentAiming === "full" ? 2 : 1} Когн.)</label>` : ""}
-    </div>` : ""}
-    <div class="av-opt-note" id="atk-dual-note"></div>` : "";
+  const rofOptions = list => list.map(o => option({ value: o.value, label: o.label })).join("");
+  const rofData = list => `data-rof='${esc(JSON.stringify(list))}'`;
+  const dualWieldHtml = dualCandidates.length ? field("atk-off-hand", "Вторая рука", [
+      option({ value: "", label: "Не атакует" }),
+      ...dualCandidates.map(it => {
+        const { pair, reductions } = dualWieldMods(actor, item, it);
+        return option({ value: it.id, label: it.name, attrs: rofData(offRofOptionsFor(it)), num: pair, tip: partMarks(reductions) });
+      })
+    ].join(""), { size: "wide", title: "Атаки с обеих рук — ОДНА атака, занимающая наибольшее действие из двух (стр. 62). Обе получают −20; Таланты ветки «Два оружия» этот штраф уменьшают." })
+    + field("atk-off-rof", "Режим огня второй руки", rofOptions(offRofOptionsFor(dualCandidates[0])),
+      { title: "Режим огня второй руки — по умолчанию Одиночный, первую руку не копирует (Огонь из Всех Орудий, стр. 62, wdbc-pb60)." })
+    + (currentAiming !== "none" ? field("atk-aim-hand", "Прицеливание получает", [
+      option({ value: "main", label: "Основная рука" }), option({ value: "off", label: "Вторая рука" }),
+      hasPsalmOfGuidance(actor) && isCognisWeapon(item) ? option({ value: "both", label: `Обе, ${currentAiming === "full" ? 2 : 1} Когн.`,
+        tip: { text: `Псалом Наставления: прицеливания можно совершать посреди атаки с нескольких рук — вторая рука (тоже Cognis) получает то же Прицеливание за ${currentAiming === "full" ? 2 : 1} Когниц. при броске.` } }) : ""
+    ].join(""), { title: "Стр. 12, wdbc-x1nz.2.41: несколько атак одним действием — бонус Прицеливания получает только ОДНА из них, по выбору игрока." }) : "") : "";
 
   // Настройка Мощности (rules/power-setting.mjs): переключатель режима Усиление/Перегрузка. Режим лежит флагом
   // оружия, числа читает getModEffects при открытии окна — поэтому смена режима переоткрывает окно (как выбор прицела).
   // Паттерн Люций держит Перегрузку постоянно — переключателя нет (rules/power-setting.mjs).
   const hasPowerSettingNow = !isMelee && hasPowerSetting(item, installedMods) && !installedMods.some(m => m.system?.effects?.luciusTuning);
   const powerModeNow = powerModeOf(item);
-  const powerModeHtml = hasPowerSettingNow ? `
-    <div class="av-row" title="Настройка Мощности: режим переключается свободным действием. Усиление — Dmg+1, Pen+1, Надёжность−1, Surge (2); Перегрузка — Dmg+2, Pen+2, Надёжность−2, Surge (4).">
-      <label>Настройка Мощности</label>
-      <select id="atk-power-mode" class="av-input av-wide">${Object.values(POWER_MODES).map(m =>
-        `<option value="${m.key}" ${m.key === powerModeNow ? "selected" : ""}>${esc(m.label)}</option>`).join("")}</select>
-    </div>` : "";
+  const powerModeHtml = hasPowerSettingNow ? field("atk-power-mode", "Настройка Мощности",
+    Object.values(POWER_MODES).map(m => option({ value: m.key, label: m.label, selected: m.key === powerModeNow })).join(""),
+    { size: "wide", title: "Настройка Мощности: режим переключается свободным действием. Усиление — Dmg+1, Pen+1, Надёжность−1, Surge (2); Перегрузка — Dmg+2, Pen+2, Надёжность−2, Surge (4)." }) : "";
   // Выпуск Батареи (Талант Оружейника, rules/batpack-dump.mjs): длинная очередь RoF 10, +1d10 Dmg, Storm(2),
   // −30 вне упора и рукопашной, после атаки оружие сломано.
   const batpackOn = batpackAvailable(actor, { item, isMelee, activeMods: installedMods });
-  const batpackHtml = batpackOn ? `
-    <label class="attack-mod-check" title="Выпуск Батареи: длинная очередь RoF 10, +1d10 Dmg, Storm (2); −30 на всех дистанциях, кроме в упор и в рукопашной; расход зарядов не меньше 20 (умножается Surge, Twin-Linked, Maximal); после атаки оружие ломается — починка занимает смену работы.">
-      <input type="checkbox" id="atk-batpack"/> Выпуск Батареи (RoF 10, +1d10, Storm 2, −30 вне упора; оружие сломается)
-    </label>` : "";
+  const batpackHtml = batpackOn ? chip({
+    attrs: 'id="atk-batpack"', name: "Выпуск Батареи", note: "RoF 10, +1d10, Storm 2, −30 вне упора; оружие сломается",
+    title: "Выпуск Батареи: длинная очередь RoF 10, +1d10 Dmg, Storm (2); −30 на всех дистанциях, кроме в упор и в рукопашной; расход зарядов не меньше 20 (умножается Surge, Twin-Linked, Maximal); после атаки оружие ломается — починка занимает смену работы."
+  }) : "";
   // Полный Огонь (Талант Стрелка, rules/full-fire.mjs): два ствола одним нажатием. ОД платит основной выстрел,
   // Реакция — второй; оба −10. Не сочетается с «Обе руки» и с бесплатными выстрелами Талантов.
   const fullFireOpts = (techniqueOpts.freeShot || techniqueOpts.sabreSecondAttack)
     ? [] : fullFireOptions(actor, item, { startProfile, isMelee });
-  const fullFireHtml = fullFireOpts.length ? `
-    <div class="av-row" title="Полный Огонь: потратив Реакцию, стреляете сразу из двух стволов (винтовка и комби-подствольник; ладонь и запястье; тяжёлое и встроенное Тандемом). ОД идёт за основной выстрел, Реакция — за второй, оба выстрела −10.">
-      <label class="attack-mod-check">
-        <input type="checkbox" id="atk-full-fire"/> Полный Огонь (Реакция, оба −10)
-      </label>
-      <select id="atk-full-fire-with" class="av-input">
-        ${fullFireOpts.map(o => `<option value="${esc(o.value)}" data-rof='${esc(JSON.stringify(o.rof))}'>${esc(o.label)}</option>`).join("")}
-      </select>
-    </div>
-    <div class="av-row" id="atk-full-fire-rof-row" title="Режим огня второго ствола — по его собственной скорострельности.">
-      <span class="av-sec-lbl">Режим огня (2-й ствол)</span>
-      <select id="atk-full-fire-rof" class="av-input">
-        ${fullFireOpts[0].rof.map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("")}
-      </select>
-    </div>` : "";
+  const fullFireHtml = fullFireOpts.length ? field("atk-full-fire-with", "Полный Огонь", [
+      option({ value: "", label: "Только этот ствол" }),
+      ...fullFireOpts.map(o => option({ value: o.value, label: o.label, attrs: rofData(o.rof), num: FULL_FIRE_PENALTY, tip: { minus: "Тратит Реакцию; оба выстрела −10" } }))
+    ].join(""), { size: "wide", title: "Полный Огонь: потратив Реакцию, стреляете сразу из двух стволов (винтовка и комби-подствольник; ладонь и запястье; тяжёлое и встроенное Тандемом). ОД идёт за основной выстрел, Реакция — за второй, оба выстрела −10." })
+    + field("atk-full-fire-rof", "Режим огня второго ствола", rofOptions(fullFireOpts[0].rof),
+      { title: "Режим огня второго ствола — по его собственной скорострельности." }) : "";
 
   // Мехадендриты в бою (rules/mechadendrites.mjs, Разобрать 2qtgp): сосредоточиться на дендритах
   // (Multiple Arms по их числу, весь Ход только они) или ударить одним за Реакцию сверх обычных атак.
   const dendriteModes = (techniqueOpts.freeShot || techniqueOpts.sabreSecondAttack) ? [] : dendriteAttackModes(actor, item);
   const focusOn = dendriteFocusActive(actor);
-  const dendriteHtml = dendriteModes.length ? `
-    <div class="av-row" title="Мехадендриты в бою: 1) сосредоточение — персонаж считается имеющим Multiple Arms (X), X = число мехадендритов (${mechadendriteCount(actor)}), и в этот Ход атакует только ими; 2) атака одним мехадендритом за Реакцию сверх обычных атак — не тратит ОД и Лимит Атак, одним дендритом не чаще раза в Ход.">
-      <label>Мехадендрит</label>
-      <select id="atk-dendrite-mode" class="av-input av-wide">
-        <option value="" ${focusOn ? "" : "selected"}>обычная атака</option>
-        <option value="focus" ${focusOn ? "selected" : ""}>сосредоточение (Multiple Arms ${mechadendriteCount(actor)})${focusOn ? " — уже в этот Ход" : ""}</option>
-        <option value="reaction">за Реакцию, сверх обычных атак</option>
-      </select>
-    </div>` : "";
+  const dendriteHtml = dendriteModes.length ? field("atk-dendrite-mode", "Мехадендрит", [
+    option({ value: "", label: "Обычная атака", selected: !focusOn }),
+    option({ value: "focus", label: `Сосредоточение (Multiple Arms ${mechadendriteCount(actor)})${focusOn ? " — уже в этот Ход" : ""}`, selected: focusOn,
+      tip: { text: `Персонаж считается имеющим Multiple Arms (X), X = число мехадендритов (${mechadendriteCount(actor)}), и в этот Ход атакует только ими.` } }),
+    option({ value: "reaction", label: "За Реакцию, сверх обычных атак", tip: { text: "Не тратит ОД и Лимит Атак, одним дендритом не чаще раза в Ход." } })
+  ].join(""), { size: "wide" }) : "";
 
   // Не <form>: содержимое DialogV2 уже лежит внутри его собственной формы, а
   // вложенная форма недопустима — браузер её выбросит вместе с оформлением.
   // Сборка разметки вынесена в sheets/attack/markup.mjs (wdbc-uh56): второй
   // односторонний шов — значения только входят, наружу идёт одна строка.
+  // Эмпат (Медуза): атаки медузы — тестом W, урон +бPR (rules/medusa-talents.mjs).
+  const { presetChar, presetDmgBonus = 0 } = empathAttackPreset(actor, item);
   const content = buildAttackContent({
     actor,
-    dualWieldHtml: dualWieldHtml + fullFireHtml + dendriteHtml,
-    aimHtml,
-    aimLocked,
-    aimingBadgeHtml,
-    sightHtml: sightHtml + powerModeHtml,
-    ammoCondHtml,
-    ammoDialogHtml,
-    attackerMount,
-    autoCoverMod,
+    kit: { parts: kitParts.filter(Boolean), propsHtml, gearHtml },
+    warnsHtml: warnsHtml(dyn0),
+    staticWarnsHtml: rechargeWarnHtml + contactWarnHtml,
+    fieldsHtml: selectionHtml + rofField + fanningHtml
+      + field("atk-aim", "Избирательная атака", aimHtml, { size: isMelee ? "" : "wide", attrs: aimLocked ? "disabled" : "" })
+      + mountHtml + vehicleSideHtml + distanceHtml + bandHtml + dualWieldHtml + fullFireHtml + dendriteHtml + sightHtml + powerModeHtml,
+    wideBurst: wideBurstAvailable,
+    chipsHtml: [offHtml, maximalHtml, twinVolleyHtml, shortRangeHtml, wideBurstHtml, doubleTapHtml, onThisMarkHtml, batpackHtml,
+      rapierIgnoreRngHtml, sabreSecondAttackHtml, legacyCleavingHtml, vehicleRearChip, ammoCondHtml].join(""),
+    talentsHtml: talentTogglesHtml(actor, item, { isMelee, wProps, sys }),
+    effectsHtml: effectsHtml(dyn0),
+    ruleMods: ruleMods.mods,
+    rerolls: ruleRerolls.rerolls,
+    charKey: presetChar || charKey,
+    charSwapWhy,
+    charVal,
+    isMelee,
+    menu: {
+      common: modItems(commonMods, "common"),
+      specific: modItems(specificMods, "specific"),
+      special: [confinedSpaceItem, targetAgainstWallItem, braceItem, ...shieldBypassItems()].filter(Boolean)
+    },
     autoHitAvailable,
     hateAttackAvailable,
     hateAttackSuccesses,
-    autoMountRangedMod,
-    mountRangedNote,
-    badgesHtml,
-    bandHtml,
-    charKey,
-    // Эмпат (Медуза): атаки медузы — тестом W, урон +бPR (rules/medusa-talents.mjs).
-    ...empathAttackPreset(actor, item),
-    charSwapWhy,
-    charVal,
-    commonMods,
-    distanceHintHtml,
-    dyn0,
-    fanningActive,
-    fanningRofMax,
-    fanningRofLabel,
-    fanningRofHint,
-    forceMelee,
-    isMelee,
-    item,
-    makeMods,
-    maximalHtml: maximalHtml + twinVolleyHtml,
-    mountHtml,
-    offHtml,
-    oneVsHundredHtml,
+    changeRating: wp.changeRating,
     presetModifier,
-    rangeInfoHtml,
-    rechargeWarnHtml,
-    rofPills,
-    ruleAutoMods,
-    ruleMods,
-    ruleRerolls,
-    shortRangeHtml,
-    specificMods,
-    sys,
-    techSectionsHtml,
-    wideBurstHtml: wideBurstHtml + doubleTapHtml + onThisMarkHtml + batpackHtml + talentTogglesHtml(actor, item, { isMelee, wProps, sys }),
-    confinedSpaceHtml,
-    targetAgainstWallHtml: targetAgainstWallHtml + braceHtml,
-    rapierIgnoreRngHtml: rapierIgnoreRngHtml + shieldBypassHtml(),
-    sabreSecondAttackHtml,
-    legacyCleavingHtml,
-    vehicleSideHtml,
-    wp,
-    wpDialogHtml,
+    presetDmgBonus,
+    autoCoverMod,
+    saddle: attackerMount ? { value: autoMountRangedMod, note: mountRangedNote } : null
   });
 
   /**
@@ -1820,6 +1622,36 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
    * @returns {{parts: {label:string, value:number}[], total: number}}
    */
   const seekerIdx = isMelee ? null : seekerReady(actor);
+  // Fanning: «без бонусов от Прицеливания» — только в режиме Длинной
+  // очереди, которую этот Талант и меняет (stanceKey/база и т.п. живут своей
+  // жизнью, тут проверяется именно выбранный rofMode этого броска).
+  // Меткое (Accurate, стр. 166): «Одиночные выстрелы этим оружием получают
+  // удвоенный бонус от Прицеливания» — только rofMode==='single', не
+  // задевает Длинную/Короткую очередь.
+  // aiming — метка для Полного Огня: второй ствол Прицеливания не получает (attack/dialog.mjs).
+  const aimingParts = f => {
+    if (!aimingBonus || wp.noAim || (fanningActive && f.rofMode === "full")
+      || techniqueOpts.freeShot === "hipShooting"   // Стрельба от Бедра: «не пользуясь прицелом»
+      || f.onThisMark) return [];                   // По Этим Координатам: «не получают преимуществ Прицеливания»
+    const plain = currentAiming === "half" ? 10 : 20;
+    return [
+      { label: currentAiming === "half" ? "Полу-прицеливание" : "Полное Прицеливание", value: plain },
+      { label: "Двойной Хват", value: aimingBonus - plain },
+      { label: "Меткое", value: (wp.accurate && f.rofMode === "single") ? aimingBonus : 0 }
+    ].map(p => ({ ...p, aiming: true }));
+  };
+  // Выпуск Батареи всегда Длинная очередь: бонус режима — Длинной, даже если её варианта у оружия нет.
+  const rofParts = f => {
+    const dump = batpackOn && f.batpackDump;
+    const mode = rofModes.find(m => m.value === (dump ? "full" : f.rofKey));
+    return named("Режим огня", dump ? (mode?.bonus ?? -10) : f.rofBonus, mode?.parts);
+  };
+  // Парное оружие (wdbc-3jlm): −20 книги и скидки Талантов ветки по именам —
+  // игрок видит, что это посчитала система и на сколько штраф убавили Таланты.
+  const pairParts = off => {
+    const { pair, reductions } = dualWieldMods(actor, item, off);
+    return named("Парное оружие", pair, withCuts([{ label: "Обе руки", value: PAIR_PENALTY }], reductions));
+  };
   const thresholdParts = f => {
     const sel = resolveSelectionSafe(f);
     // Настройка Линз (rules/gunsmith-talents.mjs): «потратить заряд» даёт Precise — скидка +20 к штрафу
@@ -1832,19 +1664,19 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     const oculusRelief = calledShotRelief({ reduce: modFx.calledShotReduce, reduceCover: modFx.calledShotReduceCover,
       aimPenalty: Math.min(0, (Number(f.aimPenalty) || 0) + lensRelief), inCover: (Number(f.coverMod) || 0) !== 0 });
     const baseParts = [
-      { label: CHARACTERISTICS[f.char]?.abbr || f.char, value: actor.system.characteristics[f.char]?.total ?? 0 },
+      { label: CHARACTERISTICS[f.char]?.abbr || f.char, row: "#atk-char-num", value: actor.system.characteristics[f.char]?.total ?? 0 },
       { label: "Бонус оружия",       value: sys.attackBonus || 0 },
       // «Все атаки стрелковым оружием, использующим эти профили, получают
       // штраф –10, который увеличивается до –20 для тяжелого оружия»
       // (core.json, «Безоружный Бой») — поле attackMod профиля «Ударить оружием».
       { label: "Стрелковое в рукопашной", value: Number(sel.prof?.attackMod) || 0 },
       { label: "Свойства оружия",    value: wp.attackMod || 0 },
-      { label: "Модификации",        value: modFx.attackMod || 0 },
+      ...named("Модификации", modFx.attackMod, modFx.hitParts.any.map(p => ({ label: p.name, value: p.value }))),
       { label: "Качество",           value: qTestMod },
-      { label: "Легион",             value: legionFit.total },
+      ...named("Легион", legionFit.total, legionFit.parts),
       { label: "Неосновная рука",   value: offHandFit.value },
-      { label: "Огрины",             value: ogrynFit.total },
-      { label: "Тренировка",         value: weaponTraining.total },
+      ...named("Огрины", ogrynFit.total, ogrynFit.parts),
+      ...named("Тренировка", weaponTraining.total, weaponTraining.parts),
       // Булава (core.json, «Типы Рукопашного Оружия»): «Дает бонус +10 на
       // любые не-Избирательные атаки» — живой чекбокс f.aimVal (та же
       // «Избирательность», что ниже строкой modParts) определяет и это.
@@ -1860,7 +1692,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
       // Избирательные атаки на 10» — только пока реально выбран Выпад И
       // отмечена галочка И есть сам штраф, который уменьшать (f.aimVal).
       // Обход щита цели (стр. 240): −20; Выпад — только пока выбран Выпад.
-      { label: "Обход щита цели", value: shieldBypassMod(f.shieldBypass, f.maneuverKey) },
+      { label: "Обход щита цели", value: shieldBypassMod(f.shieldBypass, f.maneuverKey), off: f.shieldBypass === "dome" ? "bypass-dome" : "bypass-pen" },
       { label: "Рапира: игнорирует +1 RNG Выпада",
         value: (isMelee && sys.meleeCategory === "Меч" && sys.meleeSubtype === "Рапира"
           && f.maneuverKey === "thrust" && f.rapierIgnoreRng && f.aimVal) ? 10 : 0 },
@@ -1880,7 +1712,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
       // Направляющий Удар (Пугилист, rules/pugilist-talents.mjs): атака кулаком со штрафом −20 ради свободного Давления по Успеху.
       { label: "Направляющий Удар",  value: goadingStrikePenalty(actor, { weapon: item, isMelee, toggles: f.talentToggles }) },
       { label: "Прикрывающий Огонь",  value: techniqueOpts.freeShot === "coveringFire" ? COVERING_FIRE_PENALTY : 0 },
-      { label: "Стойка цели",        value: targetStanceMod },
+      { label: `Стойка цели: ${targetStanceDef?.label ?? ""}`, value: targetStanceMod },
       { label: "Цель раскрыта",      value: exposedMod },
       { label: "Беспомощная цель",   value: helplessRangedMod },
       { label: "Цель бежит",         value: runningMod },
@@ -1908,53 +1740,41 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
       { label: "Поклон Публике",     value: bowMarkedMod },
       { label: "Шаг за шагом",       value: stepByStepMod },
       // Усиление за Очки Бесчестия — до броска, не ополовинивается (core-10 п.3).
-      { label: "Усиление (Очки Бесчестия)", value: infamyBoostBonus(f.infamyBoost) },
-      { label: "База",               value: sel.baseBon },
-      { label: "Приём",              value: sel.maneuverBon },
+      { label: "Усиление (Очки Бесчестия)", value: infamyBoostBonus(f.infamyBoost), row: "#infamy-boost-row" },
+      ...sel.maneuverParts,
+      ...sel.baseParts,
       { label: "Стойка",             value: sel.stanceBon },
       { label: "Боеприпас",          value: ammoAtkMod },
       { label: "Хват",               value: sel.gWs },
-      // Fanning: «без бонусов от Прицеливания» — только в режиме Длинной
-      // очереди, которую этот Талант и меняет (stanceKey/база и т.п. живут своей
-      // жизнью, тут проверяется именно выбранный rofMode этого броска).
-      // Меткое (Accurate, стр. 166): «Одиночные выстрелы этим оружием получают
-      // удвоенный бонус от Прицеливания» — только rofMode==='single', не
-      // задевает Длинную/Короткую очередь.
-      { label: "Прицеливание",       value: (fanningActive && f.rofMode === "full") ? 0
-        : techniqueOpts.freeShot === "hipShooting" ? 0   // Стрельба от Бедра: «не пользуясь прицелом»
-        : f.onThisMark ? 0   // По Этим Координатам: «не получают преимуществ Прицеливания»
-        : wp.noAim ? 0
-        : (wp.accurate && f.rofMode === "single") ? aimingBonus * 2
-        : aimingBonus },
+      ...aimingParts(f),
       // Прицелы с меткой «прицеливание» (weapon-mods, wdbc-1rno.5, находка
       // 12/12, стр. 198): «дают эффект только для атаки с использованием
       // Полу-/Полного Прицеливания» — только Коллиматорный Прицел реально
       // подключён (aimAttackMod), остальные упираются в отдельные пробелы
       // (wdbc-1rno.29/.31/.36/.37/.38).
       // Порты Авточувств (rules/autosense-jacks.mjs): прицел работает и без Прицеливания.
-      { label: "Прицел (пока Прицеливаюсь)", value: (sightAiming(installedMods, currentAiming) === "none" || f.onThisMark) ? 0
-        : installedMods.reduce((n, m) => n + (Number(modFxOf(m).aimAttackMod) || 0), 0) },
+      ...((sightAiming(installedMods, currentAiming) === "none" || f.onThisMark) ? []
+        : installedMods.map(m => ({ label: `${ruName(m)}, при Прицеливании`, value: Number(modFxOf(m).aimAttackMod) || 0 }))),
       // Команды и Шок (ruleAutoMods выше) — в базе, а не в modParts: как и в
       // диалоге броска навыка (actor-sheet.mjs), автоматические модификаторы
       // идут мимо ополовинивания штрафа галочек (halvePenalty).
       ...ruleAutoMods.autoMods.map(m => ({ label: m.label, value: m.value }))
     ];
     const modParts = [
-      { label: "Доп. модификатор",     value: f.modifier },
-      { label: "Укрытие",              value: f.coverMod },
-      { label: "Ситуативные",          value: f.sitMods },
-      { label: "Боеприпас: условия",   value: f.ammoMods },
-      { label: "Спецправила",          value: f.ruleMods },
-      // Выпуск Батареи всегда Длинная очередь: бонус режима — Длинной, даже если её пилюли у оружия нет.
-      { label: "Режим огня",           value: (batpackOn && f.batpackDump) ? (rofModes.find(m => m.value === "full")?.bonus ?? -10) : f.rofBonus },
+      { label: "Доп. модификатор",     value: f.modifier, row: "#atk-modifier-row" },
+      { label: "Укрытие",              value: f.coverMod, row: "#atk-cover-row" },
+      ...named("Ситуативные", f.sitMods, f.sitParts),
+      ...named("Боеприпас: условия", f.ammoMods, f.ammoSel.map(c => ({ label: c.label, value: Number(c.atk) || 0 }))),
+      ...named("Спецправила", f.ruleMods, f.ruleParts),
+      ...rofParts(f),
       { label: "Выпуск Батареи",       value: batpackOn
         ? batpackRangePenalty({ batpackOn: f.batpackDump, pointBlank: f.pointBlank, meleeShot: f.meleeShot }) : 0 },
-      { label: "Избирательная атака",  value: f.aimPenalty },
+      ...named("Избирательная атака", f.aimPenalty, aimPens.find(t => t.value === f.aimVal)?.parts),
       { label: "Верхом",               value: f.mountPenalty },
       // Штраф стрельбы с седла (wdbc-8nz6) — отдельная строка от "Верхом"
       // (f.mountPenalty — штраф Избирательной атаки по зоне пары): это два
       // разных мода одной верховой атаки, см. комментарий у readAttackForm.
-      { label: "Штраф стрельбы с седла", value: f.mountRangedMod },
+      { label: "Штраф стрельбы с седла", value: f.mountRangedMod, row: "#atk-mount-ranged-row" },
       // Избирательная атака в Корму техники (wdbc-kp1o, стр. Ходовой п.9) —
       // отдельная строка от "Избирательная атака" выше (та зона тела/машины
       // тут не выбирается вовсе, это отдельный штраф за смену стороны брони).
@@ -1963,12 +1783,8 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
       // Можно снять постфактум кнопкой на карточке атаки (Common Lore(War)+0,
       // combat/hidden-joints.mjs) — тот же приём, что Горжет.
       { label: "Скрытые Сочленения цели", value: (isJointAim(f.aimVal) && targetHiddenJointsAt(JOINT_AIM_ARMOR_KEY[f.aimVal])) ? -10 : 0 },
-      { label: "Атака всем телом",     value: f.extraBonus },
-      // Парное оружие (wdbc-3jlm): −20 книги минус скидки Талантов ветки.
-      // Отдельной строкой, а не в «Доп. мод»: игрок должен видеть, что это
-      // посчитала система, и на сколько её убавили его Таланты.
-      { label: "Парное оружие",        value: f.dualWield
-        ? dualWieldMods(actor, item, actor.items.get(f.offHandId)).pair : 0 },
+      { label: "Атака всем телом",     value: f.extraBonus, off: "allout" },
+      ...(f.dualWield ? pairParts(actor.items.get(f.offHandId)) : []),
       // Полный Огонь (rules/full-fire.mjs): −10 каждому из двух выстрелов.
       { label: "Полный Огонь",         value: (f.fullFire && fullFireOpts.length) ? FULL_FIRE_PENALTY : 0 },
       // Пуля Искатель (Питати, rules/runic-shot.mjs): вплетённый Mind Over Matter гасит выбранные штрафы
@@ -1989,14 +1805,6 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   };
   const thresholdOf = f => thresholdParts(f).total;
 
-  /** Построчный список слагаемых порога под итогом — обновляется вместе с ним (updateTotal). */
-  function breakdownHtml(parts) {
-    return parts.map(p => {
-      const v = Number(p.value) || 0;
-      return `<span class="av-bd-item">${esc(p.label)} <b>${v >= 0 ? "+" : ""}${v}</b></span>`;
-    }).join("");
-  }
-
   // .then ниже: DialogV2 резолвит результат как `(await callback(...)) ?? action`
   // (scripts/foundry.mjs, #_onSubmit) — вернуть отсюда null нельзя, он подменится
   // на строку «roll»/«cancel». Кнопки возвращают false, а «отменой» его делает
@@ -2016,8 +1824,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     // наружу шва). rules/eye-of-envy.mjs оборачивает вызов _executeAttackRoll
     // в attack/dialog.mjs этим полем.
     targetActor: attackCtx.targetActor,
-    // wdbc-1rno.5: аттак-диалог больше не выбирает Прицеливание сам (см.
-    // aimingBadgeHtml выше) — attack/dialog.mjs использует их напрямую вместо
+    // wdbc-1rno.5: аттак-диалог больше не выбирает Прицеливание сам — attack/dialog.mjs использует их напрямую вместо
     // f.aiming/f.aimBonus (той радиокнопки в форме больше нет).
     currentAiming,
     aimingBonus,
@@ -2043,17 +1850,13 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
     fullAttackForced,
     forcedDefenceReroll,
     helplessAutoMelee,
-    badgesHtml,
-    breakdownHtml,
-    pillsHtml,
+    warnsHtml,
+    effectsHtml,
+    selectionOptions,
     thresholdOf,
     thresholdParts,
     resolveSelectionSafe,
     resolveVehicleSide,
-    computeBaseOptions,
-    computeGripOptions,
-    computeManeuverOptions,
-    computeStanceOptions,
     fullFireOpts,
     batpackOn,
     // Максимальный режим сдвигает полосы дальности на +10 м (attack/dialog.mjs::syncMaximalRange): окну нужны

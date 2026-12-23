@@ -14,7 +14,7 @@
 
 import { ricochetTalentSys } from "../../rules/launcher-mods.mjs";
 import { getModEffects } from "../../combat/weapon-mods.mjs";
-import { esc } from "../../helpers/utils.mjs";
+import { chip, field, option, splitNote } from "./fields.mjs";
 import { hasGunnerTalent, eyeOfVengeanceAvailable, EYE_OF_VENGEANCE_FLAG } from "../../rules/gunner-talents.mjs";
 import { killingStrikeOffered, oneWillGoDownOffered } from "../../rules/berserker-talents.mjs";
 import { haymakerOffered, goadingStrikeOffered } from "../../rules/pugilist-talents.mjs";
@@ -28,10 +28,10 @@ import { hasRunicShot, runicBulletsLeft } from "../../rules/runic-shot.mjs";
 
 const NS = "warhammer-dbc";
 
-const check = (key, text, title, { checked = false, disabled = false } = {}) => `
-    <label class="attack-mod-check" title="${esc(title)}">
-      <input type="checkbox" class="atk-talent-toggle" data-key="${key}"${checked ? " checked" : ""}${disabled ? " disabled" : ""}/> ${text}
-    </label>`;
+const check = (key, text, title, { checked = false, disabled = false } = {}) => {
+  const [name, note] = splitNote(text);
+  return chip({ attrs: `class="atk-talent-toggle" data-key="${key}"`, name, note, title, checked, disabled });
+};
 
 /**
  * @param {Actor}  actor
@@ -64,11 +64,7 @@ export function talentTogglesHtml(actor, item, { isMelee, wProps = [], sys = {} 
         "Направляющий Удар (−20 к атаке кулаком; при Успехе — свободное Давление, даже если цель Избежит)",
         "Направляющий Удар: атака кулаком получает штраф −20 (он сразу в пороге ниже); при Успехе на карточке атаки появится кнопка Давления против цели за свободное действие — даже если цель потом Избежит самого удара."));
     }
-    if (!meleeOut.length) return "";
-    return `
-    <div class="av-section atk-talent-toggles">
-      <div class="av-sec-lbl">Таланты</div>${meleeOut.join("")}
-    </div>`;
+    return meleeOut.join("");
   }
   const has = key => wProps.some(p => (p?.key ?? p) === key);
   const out = [];
@@ -119,15 +115,12 @@ export function talentTogglesHtml(actor, item, { isMelee, wProps = [], sys = {} 
 
   // Облучить: только у оружия со свойством Rad.
   if (has("rad") && hasGunsmithTalent(actor, "irradiate")) {
-    out.push(`
-    <label class="attack-mod-check" title="Облучить: до броска выбрать — удвоить рейтинг Felling или считать пробитие брони для свойства Rad без удвоения AP цели.">
-      Облучить:
-      <select class="atk-talent-toggle" data-key="irradiate">
-        <option value="">— без выбора —</option>
-        ${has("felling") ? `<option value="felling">удвоить рейтинг Felling</option>` : ""}
-        <option value="noDouble">пробитие Rad без удвоения AP цели</option>
-      </select>
-    </label>`);
+    out.push(field("atk-irradiate", "Облучить", [
+      option({ value: "", label: "Без выбора" }),
+      has("felling") ? option({ value: "felling", label: "Удвоить рейтинг Felling" }) : "",
+      option({ value: "noDouble", label: "Пробитие Rad без удвоения AP цели" })
+    ].join(""), { size: "wide", attrs: 'class="atk-talent-toggle" data-key="irradiate"',
+      title: "Облучить: до броска выбрать — удвоить рейтинг Felling или считать пробитие брони для свойства Rad без удвоения AP цели." }));
   }
 
   // Тех-Оружейник: усиленный выстрел плазмой/мельтой/экзотикой раз на оружие до новой настройки.
@@ -164,7 +157,7 @@ export function talentTogglesHtml(actor, item, { isMelee, wProps = [], sys = {} 
   // Литания, купленная без выбора типа оружия, молчит — подсказать, как её оживить (иначе игрок не поймёт,
   // почему галочки нет).
   if (item?.system?.weaponType && !litanyCoversWeapon(actor, item) && litanyUnresolved(actor).length) {
-    out.push(`<div class="roll-threshold" title="Литания Чистки куплена без выбора типа оружия — механика молчит, пока тип не вписан.">Литания Чистки: тип оружия не выбран — впишите его в специализацию Таланта на листе (Bolt, Las, Melta…), и галочка появится у этого оружия.</div>`);
+    out.push(`<p class="wa-note" title="Литания Чистки куплена без выбора типа оружия — механика молчит, пока тип не вписан.">Литания Чистки: тип оружия не выбран — впишите его в специализацию Таланта на листе (Bolt, Las, Melta…), и галочка появится у этого оружия.</p>`);
   }
 
   // Поток: огнемёт, над которым работали смену в Мастерской Крафта (rules/flamer-talents.mjs).
@@ -179,8 +172,5 @@ export function talentTogglesHtml(actor, item, { isMelee, wProps = [], sys = {} 
       { disabled: !worked }));
   }
 
-  return out.length ? `
-    <div class="av-section atk-talent-toggles">
-      <div class="av-sec-lbl">Таланты</div>${out.join("")}
-    </div>` : "";
+  return out.join("");
 }

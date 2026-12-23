@@ -10,6 +10,7 @@
 
 import { describe, it, expect, beforeEach } from "vitest";
 import { captured, resetCaptured, fakeForm } from "../support/foundry-stub.mjs";
+import { atkField, atkOption } from "../support/attack-window.mjs";
 import { actorFor, weaponFor, setTargets } from "../support/combat-fixtures.mjs";
 import { showAttackDialog } from "../../module/sheets/attack-dialog.mjs";
 
@@ -47,17 +48,14 @@ describe("Приём Оглушить: окно форсирует Избира�
   it("окно открыто сразу с предустановленным Приёмом «Оглушить» — select #atk-aim задизейблен, «Голова» выбрана", () => {
     const mace = weaponFor({ weaponClass: "melee" }, { name: "Булава" });
     showAttackDialog(attacker({ items: [mace] }), mace, { technique: "stun" });
-    const html = captured.dialog.content;
-    expect(html).toMatch(/<select id="atk-aim" class="av-input av-wide" disabled>/);
-    expect(html).toMatch(/<option value="head"[^>]*selected>/);
+    expect(atkField("atk-aim")).toMatch(/^<select id="atk-aim" disabled>/);
+    expect(atkOption("atk-aim", "head")).toContain(" selected");
   });
 
   it("Обычный Приём (без Оглушить) — select #atk-aim обычный, не задизейблен", () => {
     const mace = weaponFor({ weaponClass: "melee" }, { name: "Булава" });
     showAttackDialog(attacker({ items: [mace] }), mace);
-    const html = captured.dialog.content;
-    expect(html).toMatch(/<select id="atk-aim" class="av-input av-wide">/);
-    expect(html).not.toMatch(/<select id="atk-aim"[^>]*disabled/);
+    expect(atkField("atk-aim")).toMatch(/^<select id="atk-aim">/);
   });
 });
 
@@ -68,7 +66,7 @@ describe("Приём Оглушить: свойства в реальном бр
     }, { name: "Дубина" });
     captured.dice = [1, 0];
     const p = showAttackDialog(attacker({ items: [mace] }), mace);
-    await pressRoll(p, { "input[name='atk-maneuver']:checked": "stun", "#atk-aim": "head" });
+    await pressRoll(p, { "#atk-maneuver option:checked": "stun", "#atk-aim": "head" });
 
     expect(stunManeuverAttr()).toBe("1");
     expect(primitiveAttr()).toBe("0");
@@ -104,7 +102,7 @@ describe("Приём Оглушить: штраф −20 один раз (при�
   it("Оглушить (прицел в голову форсирован) = обычная атака −20, а не −40", async () => {
     const plain = await thresholdFor({});
     // В живом окне выбрана «Голова» с её data-penalty −20 — как её отдал бы select.
-    const stun = await thresholdFor({ "input[name='atk-maneuver']:checked": "stun", "#atk-aim": "head",
+    const stun = await thresholdFor({ "#atk-maneuver option:checked": "stun", "#atk-aim": "head",
       "#atk-aim option:checked": { dataset: { penalty: "-20" } } });
     expect(plain).not.toBeNull();
     expect(stun).toBe(plain - 20);

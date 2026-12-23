@@ -8,22 +8,10 @@
 // геометрия для этого различия уже была под рукой (measured.contact).
 
 import { describe, it, expect, beforeEach } from "vitest";
-import { captured, resetCaptured } from "../support/foundry-stub.mjs";
+import { resetCaptured } from "../support/foundry-stub.mjs";
+import { atkMod } from "../support/attack-window.mjs";
 import { actorFor, weaponFor } from "../support/combat-fixtures.mjs";
 import { showAttackDialog } from "../../module/sheets/attack-dialog.mjs";
-
-function html() { return captured.dialog?.content ?? ""; }
-
-function modLine(label) {
-  const idx = html().indexOf(`<span>${label} (`);
-  if (idx < 0) return null;
-  const before = html().slice(Math.max(0, idx - 400), idx);
-  const inputStart = before.lastIndexOf("<input");
-  const inputTag = before.slice(inputStart);
-  const valueMatch = inputTag.match(/data-value="(-?\d+)"/);
-  return { value: valueMatch ? Number(valueMatch[1]) : null,
-           checked: /\schecked(\s|\/|>)/.test(inputTag) };
-}
 
 beforeEach(() => {
   resetCaptured();
@@ -41,7 +29,7 @@ describe("Дистанция в упор при стрельбе в рукопа
 
     showAttackDialog(actor, weapon);
 
-    expect(modLine("Дистанция в упор")).toMatchObject({ value: 0, checked: true });
+    expect(atkMod("Дистанция в упор")).toMatchObject({ value: 0, checked: true });
   });
 
   it("тот же выстрел в упор, но НЕ в рукопашную (цель в 2м, вне контакта) — честные +30", () => {
@@ -54,6 +42,6 @@ describe("Дистанция в упор при стрельбе в рукопа
 
     showAttackDialog(actor, weapon);
 
-    expect(modLine("Дистанция в упор")).toMatchObject({ value: 30, checked: true });
+    expect(atkMod("Дистанция в упор")).toMatchObject({ value: 30, checked: true });
   });
 });

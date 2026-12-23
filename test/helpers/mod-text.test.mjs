@@ -52,4 +52,9 @@ describe("tipAttrs", () => {
     expect(tipAttrs({ mods: "+3 F", text: '<p>«Нега» "разума"</p>' })).toBe(' data-mods="+3 F" data-text="«Нега» &quot;разума&quot;"');
     expect(tipAttrs({})).toBe("");
   });
+
+  it("число, плюсы и минусы варианта — отдельными полями", () => {
+    expect(tipAttrs({ num: "−20", plus: "Точное +20", minus: "Глаз −50" }))
+      .toBe(' data-num="−20" data-plus="Точное +20" data-minus="Глаз −50"');
+  });
 });

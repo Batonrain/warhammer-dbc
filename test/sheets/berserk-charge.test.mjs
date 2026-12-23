@@ -7,6 +7,7 @@
 
 import "../support/foundry-stub.mjs";
 import { captured, resetCaptured } from "../support/foundry-stub.mjs";
+import { atkChoice, atkReceipt } from "../support/attack-window.mjs";
 
 import { describe, it, expect, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -47,14 +48,14 @@ describe("окно атаки оружием", () => {
   it("Натиск без Таланта: WS 45 + 20 = 65 (контроль)", () => {
     open("charge", false);
     expect(dialogThreshold()).toBe(65);
-    expect(captured.dialog.content).toContain("Натиск (+20)");
+    expect(atkChoice("atk-base", "charge")).toMatch(/^Натиск \+20/);
   });
 
-  it("Натиск с Талантом: 75, бейдж называет и Базу, и Талант", () => {
+  it("Натиск с Талантом: 75, Талант назван и в списке Баз, и в чеке", () => {
     open("charge", true);
     expect(dialogThreshold()).toBe(75);
-    expect(captured.dialog.content).toContain("Натиск Берсерка");
-    expect(captured.dialog.content).toContain("(+30)");
+    expect(atkChoice("atk-base", "charge")).toMatch(/^Натиск \+30 \| Натиск Берсерка \+10/);
+    expect(atkReceipt().text).toContain("Натиск Берсерка +10");
   });
 
   it("Стандартная и Полная Атака Талант не усиливает", () => {
@@ -63,6 +64,15 @@ describe("окно атаки оружием", () => {
     resetCaptured();
     open("fullatk", true);
     expect(dialogThreshold()).toBe(75);          // WS 45 + 30 Полной Атаки, без добавки Талантом
+  });
+
+  it.each([[true, 95], [false, 75]])("Ему Не Важно: +20 к Полной Атаке при Кровотечении (%s → %i), как в списке «Бой»", (bleeding, expected) => {
+    const sword = weaponFor({ weaponClass: "melee" });
+    const a = fighter({ items: [sword, talent("For He Cares Not / Ему Не Важно")], meleeBase: "fullatk" });
+    a.system.conditions = { ...a.system.conditions, bleeding };
+    showAttackDialog(a, sword);
+    expect(dialogThreshold()).toBe(expected);
+    expect(atkReceipt().text.includes("Ему Не Важно +20")).toBe(bleeding);
   });
 });
 

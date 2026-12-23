@@ -49,7 +49,7 @@ async function pair(main, off, items, { mainRof, mainBonus, offRof }) {
   captured.dice = [10, 3, 4, 4, 10, 3, 4, 4, 4, 4, 4, 4];
   await captured.press("roll", fakeForm({
     "#atk-char": "bs", "#atk-modifier": "0", "#atk-aim": "",
-    "input[name='atk-rof']:checked": { value: mainRof, dataset: { bonus: String(mainBonus) } },
+    "#atk-rof option:checked": { value: mainRof, dataset: { bonus: String(mainBonus) } },
     "#atk-dual-wield": true, "#atk-off-hand": off.id, "#atk-off-rof": offRof
   }));
   await p;
@@ -116,7 +116,7 @@ describe("«Обе руки»: бонус режима огня второй р�
     captured.dice = [10, 3, 4, 4, 10, 3, 4, 4, 4, 4, 4, 4];
     await captured.press("roll", fakeForm({
       "#atk-char": "bs", "#atk-modifier": "0", "#atk-aim": "",
-      "input[name='atk-rof']:checked": { value: "single", dataset: { bonus: "10" } },
+      "#atk-rof option:checked": { value: "single", dataset: { bonus: "10" } },
       "#atk-dual-wield": true, "#atk-off-hand": "sword", "#atk-off-rof": ""
     }));
     await p;

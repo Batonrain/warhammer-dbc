@@ -33,8 +33,8 @@ describe("CONTACT_BADGE: расширенный Базовый контакт д
 
     showAttackDialog(actor, weapon);
 
-    expect(html()).toContain("🗡 Контакт через оружие (1 кл.)");
-    expect(html()).not.toContain("⚠ Нет контакта");
+    expect(html()).toContain("Контакт через оружие (1 кл.)");
+    expect(html()).not.toContain("Нет контакта с целью");
   });
 
   it("Rng 8, зазор 2 клетки — вне досягаемости, обычное «Нет контакта»", () => {
@@ -47,7 +47,7 @@ describe("CONTACT_BADGE: расширенный Базовый контакт д
 
     showAttackDialog(actor, weapon);
 
-    expect(html()).toContain("⚠ Нет контакта");
+    expect(html()).toContain("Нет контакта с целью");
     expect(html()).not.toContain("Контакт через оружие");
   });
 
@@ -61,10 +61,10 @@ describe("CONTACT_BADGE: расширенный Базовый контакт д
 
     showAttackDialog(actor, weapon);
 
-    expect(html()).toContain("🗡 Контакт через оружие (2 кл.)");
+    expect(html()).toContain("Контакт через оружие (2 кл.)");
   });
 
-  it("обычное оружие (Rng 5), зазор 1 клетка — «Нет контакта», без нового бейджа", () => {
+  it("обычное оружие (Rng 5), зазор 1 клетка — «Нет контакта»", () => {
     const weapon = weaponFor({ weaponClass: "melee", range: 5 }, { name: "Меч" });
     const actor  = actorFor({ items: [weapon], aiming: "none" });
     const attackerToken = place(actor, 0);
@@ -74,11 +74,11 @@ describe("CONTACT_BADGE: расширенный Базовый контакт д
 
     showAttackDialog(actor, weapon);
 
-    expect(html()).toContain("⚠ Нет контакта");
+    expect(html()).toContain("Нет контакта с целью");
     expect(html()).not.toContain("Контакт через оружие");
   });
 
-  it("Rng 8, реальный Базовый контакт (вплотную) — обычный бейдж, без упоминания клетки", () => {
+  it("Rng 8, реальный Базовый контакт (вплотную) — предупреждать не о чем", () => {
     const weapon = weaponFor({ weaponClass: "melee", range: 8 }, { name: "Глефа" });
     const actor  = actorFor({ items: [weapon], aiming: "none" });
     const attackerToken = place(actor, 0);
@@ -88,7 +88,7 @@ describe("CONTACT_BADGE: расширенный Базовый контакт д
 
     showAttackDialog(actor, weapon);
 
-    expect(html()).toContain("⚔ Базовый контакт");
+    expect(html()).not.toContain("Нет контакта с целью");
     expect(html()).not.toContain("Контакт через оружие");
   });
 });

@@ -6,23 +6,11 @@
 // текстовым допущением без всякого состояния).
 
 import { describe, it, expect, beforeEach } from "vitest";
-import { captured, resetCaptured } from "../support/foundry-stub.mjs";
+import { resetCaptured } from "../support/foundry-stub.mjs";
+import { atkMod } from "../support/attack-window.mjs";
 import { actorFor, weaponFor, setTargets } from "../support/combat-fixtures.mjs";
 import { showAttackDialog } from "../../module/sheets/attack-dialog.mjs";
 import { declareBrace } from "../../module/combat/brace-weapon.mjs";
-
-function html() { return captured.dialog?.content ?? ""; }
-
-function modLine(label) {
-  const idx = html().indexOf(`<span>${label} (`);
-  if (idx < 0) return null;
-  const before = html().slice(Math.max(0, idx - 400), idx);
-  const inputStart = before.lastIndexOf("<input");
-  const inputTag = before.slice(inputStart);
-  const valueMatch = inputTag.match(/data-value="(-?\d+)"/);
-  const checked = /\schecked(\s|\/|>)/.test(inputTag);
-  return { value: valueMatch ? Number(valueMatch[1]) : null, checked };
-}
 
 /** Актор с флагами и токеном на сцене — Закрепление нужно и то, и другое. */
 function braceActor(overrides = {}) {
@@ -58,7 +46,7 @@ describe("Тяжёлое оружие: галочка «без Закрепле�
     const actor  = braceActor({ items: [weapon], fatigue: { value: 0 }, aiming: "none" });
     showAttackDialog(actor, weapon);
 
-    expect(modLine("Тяжёлое оружие: без Закрепления")).toMatchObject({ value: -30, checked: true });
+    expect(atkMod("Тяжёлое оружие: без Закрепления")).toMatchObject({ value: -30, checked: true });
   });
 
   it("тяжёлое оружие, реально Закреплено — галочка снята", async () => {
@@ -69,7 +57,7 @@ describe("Тяжёлое оружие: галочка «без Закрепле�
 
     showAttackDialog(actor, weapon);
 
-    expect(modLine("Тяжёлое оружие: без Закрепления")).toMatchObject({ value: -30, checked: false });
+    expect(atkMod("Тяжёлое оружие: без Закрепления")).toMatchObject({ value: -30, checked: false });
   });
 
   it("не тяжёлое оружие — галочка снята по умолчанию, как раньше", () => {
@@ -77,7 +65,7 @@ describe("Тяжёлое оружие: галочка «без Закрепле�
     const actor  = braceActor({ items: [weapon], fatigue: { value: 0 }, aiming: "none" });
     showAttackDialog(actor, weapon);
 
-    expect(modLine("Тяжёлое оружие: без Закрепления")).toMatchObject({ checked: false });
+    expect(atkMod("Тяжёлое оружие: без Закрепления")).toMatchObject({ checked: false });
   });
 
   // Bulging Biceps/Бугрящиеся Мышцы (стр. 12, capabilities.mjs::
@@ -94,6 +82,6 @@ describe("Тяжёлое оружие: галочка «без Закрепле�
     const actor = braceActor({ items: [weapon, talent], fatigue: { value: 0 }, aiming: "none" });
     showAttackDialog(actor, weapon);
 
-    expect(modLine("Тяжёлое оружие: без Закрепления")).toMatchObject({ value: 0, checked: false });
+    expect(atkMod("Тяжёлое оружие: без Закрепления")).toMatchObject({ value: 0, checked: false });
   });
 });

@@ -156,11 +156,11 @@ describe("окно атаки: галочки и сетка дальности",
     const w = gun([MAXIMAL, BLAST(3)]);
     showAttackDialog(attacker([w, talent(MASTERY)]), w);
     expect(captured.dialog.content).toContain("atk-plasma-blast");
-    expect(captured.dialog.content).toContain("+2 к радиусу Взрыва (только в Максимальном режиме)");
+    expect(captured.dialog.content).toContain("<small>+2 к радиусу Взрыва</small>");
     resetCaptured();
     const w2 = gun([MAXIMAL]);
     showAttackDialog(attacker([w2, talent(MASTERY)]), w2);
-    expect(captured.dialog.content).toContain("Взрыв (2) (только в Максимальном режиме)");
+    expect(captured.dialog.content).toContain("<small>Взрыв (2)</small>");
   });
 
   it("без Таланта галочки радиуса нет, у Maximal в тексте нет «Взрыв(2)»", () => {
@@ -177,17 +177,15 @@ describe("окно атаки: галочки и сетка дальности",
     const html = captured.dialog.content;
     expect(html).toContain("atk-range-normal");
     expect(html).toMatch(/atk-range-maximal" hidden/);
-    expect(html).toContain("RNG +10м = 40м");
+    expect(html).toContain("Максимальный режим: RNG +10 м = 40 м");
   });
 });
 
 describe("createMaximalRangeSync: +10 Rng сдвигает автоотметку полосы", () => {
-  /** Галочки полос, как их рисует окно: отмечена та, что выбрал расчёт при открытии. */
-  const bands = checkedKey => ["pointBlank", "short", "combat", "long", "extreme"].map(band => ({
-    checked: band === checkedKey, disabled: false, dataset: { band }, closest: () => null
-  }));
-  const formWith = (cbs, extra = {}) => fakeForm({ ...extra }, { "input.atk-mod-cb[data-band]": cbs });
-  const checked = cbs => cbs.find(c => c.checked)?.dataset.band;
+  /** Список «Дистанция», как его рисует окно: выбрана полоса, которую дал расчёт при открытии. */
+  const bands = key => ({ value: key ?? "", options: ["", "pointBlank", "short", "combat", "long", "extreme"].map(value => ({ value, text: "", dataset: {} })) });
+  const formWith = (list, extra = {}) => fakeForm({ ...extra, "#atk-distance": list });
+  const checked = list => list.value;
 
   it("Rng 30, цель в 40 м: без режима Дальняя (до 60), с режимом (Rng 40) — Боевая", () => {
     const cbs = bands("long");
@@ -206,8 +204,7 @@ describe("createMaximalRangeSync: +10 Rng сдвигает автоотметк�
 
   it("полосу, тронутую руками, окно не перебивает", () => {
     const cbs = bands("long");
-    cbs.find(c => c.dataset.band === "long").checked = false;
-    cbs.find(c => c.dataset.band === "short").checked = true;      // игрок выбрал сам
+    cbs.value = "short";                           // игрок выбрал сам
     createMaximalRangeSync(formWith(cbs), { edgeM: 40, gripRange: 30 })(true);
     expect(checked(cbs)).toBe("short");
   });
@@ -252,7 +249,7 @@ describe("проводка окна атаки", () => {
     const fs = await import("node:fs");
     const src = fs.readFileSync(new URL("../../module/sheets/attack/dialog.mjs", import.meta.url), "utf8");
     expect(src).toMatch(/createMaximalRangeSync\(form, maximalRange\)/);
-    expect(src).toMatch(/syncMaximalRange\(form\.querySelector\("#atk-maximal"\)\?\.checked\);\s*const f = readAttackForm/);
+    expect(src).toMatch(/syncMaximalRange\(form\.querySelector\("#atk-maximal"\)\?\.checked\);\s*let f = readAttackForm/);
     expect(src).toMatch(/plasmaBlast: f\.plasmaBlast/);
   });
 });

@@ -289,6 +289,6 @@ describe("блок «Таланты»: ресурсы", () => {
     a.store["warhammer-dbc.litanyCleaned"] = { laser: 500 };
     globalThis.game.time = { worldTime: 600 };
     const html = talentTogglesHtml(a, gun({ weaponType: "laser" }), { isMelee: false, wProps: [], sys: {} });
-    expect(html).toMatch(/data-key="litanyCleaned" checked disabled/);
+    expect(html).toMatch(/data-key="litanyCleaned"[^>]* checked disabled/);
   });
 });

@@ -13,200 +13,117 @@
 
 import { CHARACTERISTICS } from "../../constants/characteristics.mjs";
 import { infamyBoostRowHtml } from "../../combat/infamy-boost.mjs";
-import { WEAPON_CLASSES } from "../../constants/items.mjs";
-import { esc } from "../../helpers/utils.mjs";
-import { diceModeHtml } from "../../rules/test-kind-widget.mjs";
 import { hasDeathDance } from "../../combat/death-dance.mjs";
 import { finalExecutionRowHtml } from "../../combat/final-execution.mjs";
+import { esc } from "../../helpers/utils.mjs";
+import { signed, plain, field, chip } from "./fields.mjs";
+import { extraRow, numberInput, menuItem, menuGroup } from "./receipt.mjs";
+
+const successes = n => `${n} ${n === 1 ? "Успех" : n < 5 ? "Успеха" : "Успехов"}`;
+
+/** Характеристика теста: первая строка чека. */
+function charOptions({ actor, charKey, charSwapWhy, isMelee }) {
+  return Object.entries(CHARACTERISTICS).map(([k, m]) => {
+    // Список характеристик и так полный — ГМ волен бросить чем угодно.
+    // Локус Мутации (стр. 28, 32) делает бросок по Воле вместо WS/S
+    // законным, и это подписывается прямо в пункте: иначе игрок не
+    // отличит разрешённую книгой подмену от самоуправства.
+    const swap = (k === "wp" && charSwapWhy.length) ? `Вместо ${isMelee ? "WS" : "BS"}: ${charSwapWhy.join(", ")}` : "";
+    return `<option value="${k}"${k === charKey ? " selected" : ""} data-num="${actor.system.characteristics[k]?.total ?? 0}" data-text="${esc(swap || m.label || "")}">${m.abbr}</option>`;
+  }).join("");
+}
+
+/** Галочки от реестра правил: те же данные, что у rules/roll-mods.mjs::ruleRollModsHtml. */
+const ruleChip = (m, i) => chip({
+  attrs: `class="rule-mod" data-idx="${i}" data-value="${m.value || 0}" data-rule-id="${esc(m.ruleId || "")}"${
+    m.setChar ? ` data-set-char="${esc(m.setChar)}"` : ""}${m.halvePenalty ? ' data-halve="1"' : ""}`,
+  name: plain(m.label), num: m.value ? signed(m.value) : "", checked: !!m.preChecked,
+  note: [m.autoSuccess ? "автоуспех" : "", m.autoFail ? "автопровал" : "", m.successMul ? `Успехи ×${m.successMul}` : "",
+    m.successAdd ? `+${m.successAdd} Успеха при Успехе` : ""].filter(Boolean).join(", ")
+});
+
+/** Перебросы от правил: выбирается один, поэтому список, а не галочки. */
+const rerollField = rerolls => (rerolls.length ? field("atk-reroll", "Переброс", [
+  '<option value="" class="rule-reroll-opt" data-idx="-1" selected>Без переброса</option>',
+  ...rerolls.map((r, i) => `<option value="${i}" class="rule-reroll-opt" data-idx="${i}" data-mode="${r.mode}" data-rolls="${r.rolls}"${
+    r.limit ? ` data-limit="${esc(r.limit)}" data-source-uuid="${esc(r.source?.uuid || "")}"` : ""}>${esc(plain(r.label))} (${
+    r.mode === "reverse" ? "обратить цифры" : `${r.mode === "keepWorst" ? "худший" : "лучший"} из ${r.rolls}`})</option>`)
+].join(""), { size: "wide" }) : "");
+
+const diceSelect = `<select id="atk-dice" aria-label="Кубик">${[["normal", "Обычный бросок"], ["advantage", "Преимущество"], ["disadvantage", "Помеха"]]
+  .map(([value, label]) => `<option class="dice-mode-opt" value="${value}"${value === "normal" ? " selected" : ""}>${label}</option>`).join("")}</select>`;
 
 /** @param {object} v готовые куски разметки и значения для подстановки */
 export function buildAttackContent(v) {
-  const {
-    actor,
-    aimHtml,
-    aimLocked,
-    aimingBadgeHtml,
-    ammoCondHtml,
-    ammoDialogHtml,
-    attackerMount,
-    autoCoverMod,
-    autoHitAvailable,
-    hateAttackAvailable,
-    hateAttackSuccesses = 1,
-    autoMountRangedMod,
-    mountRangedNote = "",
-    dualWieldHtml,
-    badgesHtml,
-    bandHtml,
-    charKey,
-    presetChar = "",
-    presetDmgBonus = 0,
-    charSwapWhy,
-    charVal,
-    commonMods,
-    distanceHintHtml,
-    dyn0,
-    fanningActive,
-    fanningRofMax,
-    fanningRofLabel = "Быстрый Курок: RoF Длинной очереди",
-    fanningRofHint = "",
-    forceMelee,
-    isMelee,
-    item,
-    makeMods,
-    maximalHtml,
-    mountHtml,
-    offHtml,
-    oneVsHundredHtml,
-    presetModifier,
-    rangeInfoHtml,
-    rechargeWarnHtml,
-    rofPills,
-    ruleAutoMods,
-    ruleMods,
-    ruleRerolls,
-    shortRangeHtml,
-    sightHtml,
-    specificMods,
-    sys,
-    techSectionsHtml,
-    vehicleSideHtml,
-    wideBurstHtml,
-    confinedSpaceHtml,
-    targetAgainstWallHtml,
-    rapierIgnoreRngHtml,
-    sabreSecondAttackHtml,
-    legacyCleavingHtml,
-    wp,
-    wpDialogHtml,
-  } = v;
+  const { actor, kit, menu, isMelee, saddle } = v;
+  const infamy = infamyBoostRowHtml(actor);
 
-return `
-  <div class="wh-attack-form wh-atk-v2">
-    <div class="av-header">
-      <span class="av-name">${esc(item.name)}</span>
-      <span class="av-class">${forceMelee ? "в упор / приклад" : (WEAPON_CLASSES[sys.weaponClass] || "")}</span>
-      <span class="av-badges" id="atk-badges">${badgesHtml(dyn0)}</span>
-    </div>
+  const chips = [
+    v.chipsHtml, v.talentsHtml, v.ruleMods.map(ruleChip).join(""),
+    v.autoHitAvailable ? chip({ attrs: 'id="atk-autohit"', name: "Локус Неизбежности", note: "авто-попадание, 1 Успех, −10 до след. Хода" }) : "",
+    v.hateAttackAvailable ? chip({ attrs: 'id="atk-hate"', name: "Атака Ненависти", note: `−1 Очко Бесчестия, авто-попадание (${successes(v.hateAttackSuccesses)})`,
+      title: `Покровительство Кхорна: за Очко Бесчестия тест WS/BS засчитывается успешным с 1 Успехом${v.hateAttackSuccesses > 1 ? ` (Сфокусированный Гнев: по Ненавистной цели в рукопашной — Inf.b = ${v.hateAttackSuccesses})` : ""}. Только до броска.` }) : "",
+    (isMelee && hasDeathDance(actor)) ? `
+    <div class="wa-arm" id="atk-death-dance-row">
+      <button type="button" id="atk-death-dance-btn" disabled>Смертельный Танец</button>
+      <span id="atk-death-dance-status"></span>
+    </div>` : "",
+    finalExecutionRowHtml(actor, { isMelee })
+  ].join("");
 
-    <div class="av-preview">
-      <div class="av-prev-lbl">Итоговый порог теста</div>
-      <div class="av-prev-total" id="atk-total-display">${charVal}</div>
-      <div class="av-prev-breakdown" id="atk-threshold-breakdown"></div>
-    </div>
+  const extras = [
+    { id: "atk-modifier", name: "Доп. модификатор", on: v.presetModifier,
+      row: extraRow("atk-modifier", "Доп. модификатор", numberInput("atk-modifier", v.presetModifier)) },
+    { id: "atk-dmg-bonus", name: "Бонус урона", on: v.presetDmgBonus, note: "не к порогу",
+      row: extraRow("atk-dmg-bonus", "Бонус урона", numberInput("atk-dmg-bonus", v.presetDmgBonus),
+        "Ручной бонус к урону этой атаки — прибавляется к итоговому урону после броска, отдельно от порога теста") },
+    { id: "atk-cover", name: "Укрытие", on: v.autoCoverMod,
+      row: extraRow("atk-cover", "Укрытие", numberInput("atk-cover", v.autoCoverMod),
+        "Авто по зоне Укрытия на линии огня (regions/cover.mjs) — всегда можно поправить руками") },
+    saddle && { id: "atk-mount-ranged", name: "Штраф стрельбы с седла", on: saddle.value,
+      row: extraRow("atk-mount-ranged", "Штраф стрельбы с седла", numberInput("atk-mount-ranged", saddle.value),
+        `Авто по скорости скакуна/байка на панели «ВЕРХОМ» (0 при Гиро-Стабилизированном) — для Интегрированного Оружия (0) или турели Коляски (сниженный штраф) поправьте вручную${saddle.note ? ` · ${saddle.note}` : ""}`) },
+    infamy && { id: "infamy-boost", name: "Очки Бесчестия", note: "+10 за каждое, до броска",
+      row: `<div class="wa-line wa-extra" id="infamy-boost-row">${infamy}<button type="button" class="wa-off" data-off="x:infamy-boost" aria-label="Убрать: Очки Бесчестия" title="Убрать">✕</button></div>` }
+  ].filter(Boolean);
 
-    ${ammoDialogHtml}${rechargeWarnHtml}${wpDialogHtml}
+  const special = [
+    menuItem({ key: "allout", attrs: 'id="atk-allout"', name: "Атака всем телом", num: "+20", note: "теряет Уклонение" }),
+    ...menu.special,
+    // Перемены (Change, стр. 74 Книги Аэльдари)
+    ...(v.changeRating ? [menuItem({ key: "soulless", attrs: 'id="atk-change-soulless"', name: "Цель бездушна/техника", note: `Перемены: +${v.changeRating} Pen, не к попаданию` })] : [])
+  ];
 
-    <div class="av-row">
-      <label>Характеристика</label>
-      <select id="atk-char" class="av-input">
-        ${Object.entries(CHARACTERISTICS).map(([k, m]) => {
-          const v = actor.system.characteristics[k]?.total ?? 0;
-          // Список характеристик и так полный — ГМ волен бросить чем угодно.
-          // Локус Мутации (стр. 28, 32) делает бросок по Воле вместо WS/S
-          // законным, и это подписывается прямо в пункте: иначе игрок не
-          // отличит разрешённую книгой подмену от самоуправства.
-          const swap = (k === "wp" && charSwapWhy.length)
-            ? ` — вместо ${isMelee ? "WS" : "BS"}: ${charSwapWhy.join(", ")}` : "";
-          return `<option value="${k}" ${k === (presetChar || charKey) ? "selected" : ""}>${m.abbr} (${v})${swap}</option>`;
-        }).join("")}
-      </select>
-      <label>Доп. мод</label>
-      <input id="atk-modifier" class="av-input av-num" type="number" value="${presetModifier}"/>
-    </div>
-    ${infamyBoostRowHtml(actor)}
-    ${dualWieldHtml}
-    <div class="av-row">
-      <label>Бонус урона</label>
-      <input id="atk-dmg-bonus" class="av-input av-num" type="number" value="${Number(presetDmgBonus) || 0}"
-             title="Ручной бонус к урону этой атаки — прибавляется к итоговому урону после броска, отдельно от порога теста"/>
-    </div>
-    ${(isMelee && hasDeathDance(actor)) ? `
-    <div class="av-row" id="atk-death-dance-row">
-      <label>Смертельный Танец</label>
-      <button type="button" id="atk-death-dance-btn" class="av-pill av-pill-disabled" disabled><span>+ Brutal Charge</span></button>
-      <span class="av-opt-note" id="atk-death-dance-status"></span>
-    </div>` : ""}
-    ${finalExecutionRowHtml(actor, { isMelee })}
-    ${wp.changeRating ? `
-    <div class="av-row">
-      <label class="attack-mod-check">
-        <input type="checkbox" id="atk-change-soulless"/>
-        Цель бездушна/техника (Перемены: +${wp.changeRating} Pen, не к попаданию)
-      </label>
-    </div>` : ""}
-    <div class="av-row">
-      <label>Укрытие</label>
-      <input id="atk-cover" class="av-input av-num" type="number" value="${autoCoverMod}"
-             title="Авто по зоне Укрытия на линии огня (regions/cover.mjs) — всегда можно поправить руками"/>
-    </div>
-    ${attackerMount ? `
-    <div class="av-row">
-      <label>Штраф стрельбы с седла</label>
-      <input id="atk-mount-ranged" class="av-input av-num" type="number" value="${autoMountRangedMod}"
-             title="Авто по скорости скакуна/байка на панели «ВЕРХОМ» (0 при Гиро-Стабилизированном) — для Интегрированного Оружия (0) или турели Коляски (сниженный штраф) поправьте вручную${mountRangedNote ? ` · ${mountRangedNote}` : ""}"/>
-    </div>` : ""}
-
-    ${techSectionsHtml}
-    <div class="av-opt-note" id="atk-gripnote">${dyn0.note}</div>
-
-    <div class="av-section">
-      <div class="av-sec-lbl">Режим атаки</div>
-      <div class="av-pills">${rofPills}</div>
-      ${wideBurstHtml}
-      ${confinedSpaceHtml}
-      ${targetAgainstWallHtml}
-      ${rapierIgnoreRngHtml}
-      ${sabreSecondAttackHtml}
-      ${legacyCleavingHtml}
-    </div>
-    ${fanningActive ? `
-    <div class="av-row">
-      <label>${esc(fanningRofLabel)}</label>
-      <input id="atk-fanning-rof" class="av-input av-num" type="number"
-             min="2" max="${fanningRofMax}" value="${fanningRofMax}"
-             title="${esc(fanningRofHint || `2..BS.b (${fanningRofMax}) по выбору — заменяет фиксированный RoF револьвера в режиме Длинной очереди. Без бонуса Прицеливания.`)}"/>
-    </div>` : ""}
-    ${aimingBadgeHtml}
-    ${sightHtml ?? ""}
-
-    <div class="av-row">
-      <label>Избирательная атака</label>
-      <select id="atk-aim" class="av-input av-wide"${aimLocked ? " disabled" : ""}>${aimHtml}</select>
-    </div>
-    ${mountHtml}
-    ${vehicleSideHtml}
-
-    ${rangeInfoHtml}
-    ${distanceHintHtml}
-    ${shortRangeHtml}${bandHtml}${offHtml}${maximalHtml}
-    ${ammoCondHtml}
-    ${ruleAutoMods.html}
-    ${ruleMods.html}
-    ${ruleRerolls.html}
-    ${oneVsHundredHtml}
-    ${diceModeHtml()}
-
-    <details class="av-adv">
-      <summary>Ситуативные модификаторы<span class="av-adv-hint">— разверни, если нужны</span></summary>
-      <div class="av-mod-block">
-        <div class="av-mod-head">Общие</div>
-        <div class="av-mod-grid">${makeMods(commonMods)}</div>
+  return `
+  <div class="wh-atk">
+    <div class="wa-left">
+      <div class="wa-kit">
+        <p>${kit.parts.join(" · ")}${kit.parts.length && kit.propsHtml ? " · " : ""}${kit.propsHtml}</p>
+        ${kit.gearHtml ? `<p>Обвес: ${kit.gearHtml}</p>` : ""}
       </div>
-      <div class="av-mod-block">
-        <div class="av-mod-head">${isMelee ? "Рукопашные" : "Стрелковые"}</div>
-        <div class="av-mod-grid">${makeMods(specificMods)}</div>
+      <div id="atk-badges">${v.warnsHtml}</div>${v.staticWarnsHtml}
+      <div class="wa-fields">${v.fieldsHtml}${rerollField(v.rerolls)}</div>
+      ${chips.trim() ? `<div class="wa-chips">${chips}</div>` : ""}
+      ${v.wideBurst ? '<p class="wa-note" id="atk-wide-burst-note" hidden></p>' : ""}
+      <div id="atk-dual-note"></div>
+      <ul class="wa-after" id="atk-gripnote">${v.effectsHtml}</ul>
+    </div>
+    <div class="wa-check">
+      <div class="wa-line wa-char"><select id="atk-char" aria-label="Характеристика теста">${charOptions(v)}</select><b id="atk-char-num"></b></div>
+      <div id="atk-threshold-breakdown"></div>
+      ${extras.map(x => x.row).join("")}
+      <button type="button" class="wa-add" id="atk-add" aria-expanded="false" aria-controls="atk-menu">Условие или поправка</button>
+      <div class="wa-foot">
+        <div class="wa-sum"><span>Порог</span><b id="atk-total-display">${v.charVal}</b></div>
+        <div class="wa-act">${diceSelect}</div>
       </div>
-      <div class="av-mod-block">
-        <div class="av-mod-head">Особые атаки</div>
-        <div class="av-mod-col">
-          <!-- Быстрая/Молниеносная Атака переехали в Приём (стр. 14, требуют
-               соответствующий Талант) — см. MELEE_MANEUVERS.swift/lightning. -->
-          <label class="attack-mod-check"><input type="checkbox" id="atk-allout"/><span>Атака всем телом (+20, теряет Уклонение)</span></label>
-          ${autoHitAvailable ? `<label class="attack-mod-check"><input type="checkbox" id="atk-autohit"/><span>Локус Неизбежности: авто-попадание (1 Успех, −10 до след. Хода)</span></label>` : ""}
-          ${hateAttackAvailable ? `<label class="attack-mod-check" title="Покровительство Кхорна: за Очко Бесчестия тест WS/BS засчитывается успешным с 1 Успехом${hateAttackSuccesses > 1 ? ` (Сфокусированный Гнев: по Ненавистной цели в рукопашной — Inf.b = ${hateAttackSuccesses})` : ""}. Только до броска."><input type="checkbox" id="atk-hate"/><span>Атака Ненависти: −1 Очко Бесчестия, авто-попадание (${hateAttackSuccesses} ${hateAttackSuccesses === 1 ? "Успех" : hateAttackSuccesses < 5 ? "Успеха" : "Успехов"})</span></label>` : ""}
-        </div>
-      </div>
-    </details>
+    </div>
+    <div class="wa-menu" id="atk-menu" hidden>
+      <input class="wa-find" type="search" placeholder="Найти" aria-label="Найти условие" autocomplete="off"/>
+      ${menuGroup("Поправки", extras.map(x => menuItem({ key: `x:${x.id}`, name: x.name, note: x.note, checked: !!x.on })))}
+      ${menuGroup("Общие", menu.common)}
+      ${menuGroup(isMelee ? "Рукопашные" : "Стрелковые", menu.specific)}
+      ${menuGroup("Особые атаки", special)}
+    </div>
   </div>`;
 }

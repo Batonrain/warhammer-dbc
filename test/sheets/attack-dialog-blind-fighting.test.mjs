@@ -6,20 +6,12 @@
 // Стрелковая атака Таланта не замечает.
 
 import { describe, it, expect, beforeEach } from "vitest";
-import { captured, resetCaptured } from "../support/foundry-stub.mjs";
+import { resetCaptured } from "../support/foundry-stub.mjs";
+import { atkMod } from "../support/attack-window.mjs";
 import { actorFor, weaponFor, setTargets } from "../support/combat-fixtures.mjs";
 import { showAttackDialog } from "../../module/sheets/attack-dialog.mjs";
 
-const html = () => captured.dialog?.content ?? "";
-
-function modValue(label) {
-  const idx = html().indexOf(`<span>${label} (`);
-  if (idx < 0) return null;
-  const before = html().slice(Math.max(0, idx - 400), idx);
-  const tag = before.slice(before.lastIndexOf("<input"));
-  const m = tag.match(/data-value="(-?\d+)"/);
-  return m ? Number(m[1]) : null;
-}
+const modValue = label => atkMod(label)?.value ?? null;
 
 const blindFighting = () => ({ id: "bf", type: "talent", name: "Blind Fighting / Бой Вслепую", system: {}, getFlag: () => undefined });
 

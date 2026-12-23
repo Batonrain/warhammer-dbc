@@ -73,7 +73,7 @@ describe("правила в диалоге атаки", () => {
     const sheet  = sheetWith(weapon);
     const promise = sheet._showAttackDialog(weapon);
     expect(captured.dialog.content).toContain("Проверочное правило");
-    await captured.press("cancel", fakeForm());
+    captured.dismiss();
     await promise;
   });
 
@@ -83,7 +83,7 @@ describe("правила в диалоге атаки", () => {
     const sheet  = sheetWith(weapon);
     const promise = sheet._showAttackDialog(weapon);
     expect(captured.dialog.content).not.toContain("Проверочное правило");
-    await captured.press("cancel", fakeForm());
+    captured.dismiss();
     await promise;
   });
 

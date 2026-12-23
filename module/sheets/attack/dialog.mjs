@@ -58,6 +58,8 @@ import { dualWieldMods, dualWieldActionType, missingSpecs, targetSpreadExceeded,
 import { allGunsBlazingMod, tyranthikosSecondAttackDice, DUAL_HAND_MAIN, DUAL_HAND_OFF } from "../../rules/dual-wield-talents.mjs";
 import { measureTokens } from "../../combat/tactical-map.mjs";
 import { createMaximalRangeSync } from "./maximal-range.mjs";
+import { activateReceipt, linesHtml, menuNotes } from "./receipt.mjs";
+import { activateOptionPopups } from "../option-popup.mjs";
 import { wideBurstSummary } from "../../rules/wide-burst.mjs";
 import { attackIsMelee, profileHasOwnFire, weaponProfiles as atkProfilesOf } from "../../combat/weapon-profiles.mjs";
 import { weaponThresholdPart } from "../../combat/attack-threshold.mjs";
@@ -189,17 +191,13 @@ export function openAttackDialog(ctx) {
     fullAttackForced,
     forcedDefenceReroll,
     helplessAutoMelee,
-    badgesHtml,
-    breakdownHtml,
-    pillsHtml,
+    warnsHtml,
+    effectsHtml,
+    selectionOptions,
     thresholdOf,
     thresholdParts,
     resolveSelectionSafe,
     resolveVehicleSide,
-    computeBaseOptions,
-    computeGripOptions,
-    computeManeuverOptions,
-    computeStanceOptions,
     fullFireOpts = [],
     batpackOn = false,
     maximalRange = null,
@@ -211,7 +209,7 @@ export function openAttackDialog(ctx) {
   // тем же приёмом, что и остальные ресурсы диалога (ОД, Реакция — см. их
   // spendActionPoints/spendReaction прямо в колбэке "roll"). Раньше и
   // actor.update, и markDeathDanceUsed срабатывали ПРЯМО ПО КЛИКУ на кнопку
-  // Танца — закрыть диалог кнопкой "Отмена" (или Esc) после этого клика
+  // Танца — закрыть диалог крестиком (или Esc) после этого клика
   // означало реально потратить Очко Судьбы и сжечь использование впустую,
   // не бросив ни одной атаки.
   let deathDancePending = null; // { cost, agBonus } — выставлено кликом, читается в колбэке "roll"
@@ -222,7 +220,7 @@ export function openAttackDialog(ctx) {
   return foundry.applications.api.DialogV2.wait({
     window: { title: `Атака: ${item.name}` },
     classes: ["warhammer-dbc", "wh-holo", "wh-attack-dialog", "wh-atk-dialog"],
-    position: { width: 420 },
+    position: { width: 740 },
     content,
     // Закрыть окно — это отмена, а не ошибка: вызывающий ждёт null, а не бросок.
     rejectClose: false,
@@ -796,7 +794,7 @@ export function openAttackDialog(ctx) {
               // Обход щита цели (стр. 240): "dome" | "penetrating" (Выпад) | "" — +20 к Избеганию и пропуск щита читает Код.
               shieldBypass: (f.shieldBypass === "penetrating" && sel.maneuverKey !== "thrust") ? "" : (f.shieldBypass || ""),
               // Быстрая/Молниеносная — теперь Приём (стр. 14), а не отдельная
-              // галочка: множитель попаданий включается выбором пилюли.
+              // галочка: множитель попаданий включается выбором Приёма.
               isSwift: sel.maneuverKey === "swift", isLightning: sel.maneuverKey === "lightning",
               isDual: !!dualOff || sel.maneuverKey === "reverseStrike",
               isAllOut: f.allOut,
@@ -1042,7 +1040,7 @@ export function openAttackDialog(ctx) {
               // Избирательная атака (с ней штраф Верхом, Precise Настройки Линз, «Избирательно в Корму») и Выпуск
               // Батареи — только основного ствола: второй стреляет без места попадания, его порог — по форме без них.
               const secondForm = { ...f, aimVal: "", aimPenalty: 0, mountPenalty: 0, vehicleRearCalled: false, batpackDump: false };
-              const aimPart = Number(thresholdParts(secondForm).parts.find(p => p.label === "Прицеливание")?.value) || 0;
+              const aimPart = thresholdParts(secondForm).parts.filter(p => p.aiming).reduce((n, p) => n + p.value, 0);
               const secondRof = f.fullFireRof || "single";
               const secondThreshold = fullFireSecondThreshold({
                 mainThreshold: thresholdOf(secondForm), mainRofBonus: f.rofBonus, secondRof, weaponDelta, aimAdjust: aimPart
@@ -1060,16 +1058,18 @@ export function openAttackDialog(ctx) {
           }
           return true;
         }
-      },
-      // `false`, а не `null`: `null` DialogV2 подменяет на сам action («cancel»)
-      // — см. комментарий у pickFromList (sheets/item-sheet.mjs).
-      { action: "cancel", label: "Отмена", callback: () => false }
+      }
     ],
     render: (event, dialog) => {
       const form      = dialog.element.querySelector("form");
       const display   = form.querySelector("#atk-total-display");
       const breakdown = form.querySelector("#atk-threshold-breakdown");
-      const hint      = form.querySelector(".av-adv-hint");
+
+      // Кнопка броска стоит под итогом чека, а не отдельной полосой внизу окна.
+      const footer = form.querySelector("footer.form-footer");
+      if (footer) form.querySelector(".wa-act")?.append(footer);
+      const showExtras = activateReceipt(form);
+      if (dialog.element.addEventListener) activateOptionPopups(dialog.element);
 
       // DialogV2 закрывает окно после любого колбэка, даже вернувшего false, — отказ свободной атаки
       // (закреплённая База/Приём) ловим на клике, до отправки формы: окно остаётся открытым.
@@ -1088,20 +1088,36 @@ export function openAttackDialog(ctx) {
       const dualNoteEl      = form.querySelector("#atk-dual-note");
       const offHandEl       = form.querySelector("#atk-off-hand");
       const offRofEl        = form.querySelector("#atk-off-rof");
-      const offRofRowEl     = form.querySelector("#atk-off-rof-row");
-      const stanceNoteEl    = form.querySelector("#atk-stance-note");
-      const baseNoteEl      = form.querySelector("#atk-base-note");
-      const maneuverNoteEl  = form.querySelector("#atk-maneuver-note");
-      const basePillsEl     = form.querySelector("#atk-base-pills");
-      const stancePillsEl   = form.querySelector("#atk-stance-pills");
-      const gripPillsEl     = form.querySelector("#atk-grip-pills");
-      const maneuverPillsEl = form.querySelector("#atk-maneuver-pills");
+      const ffWithEl        = form.querySelector("#atk-full-fire-with");
+      const ffRofEl         = form.querySelector("#atk-full-fire-rof");
+      const charNumEl       = form.querySelector("#atk-char-num");
+      // Списки Приёма, Базы, Стойки, Хвата, Длины, Профиля зависят друг от друга:
+      // смена любого пересобирает остальные вместе с числами вариантов.
+      const selectionEls = ["maneuver", "base", "stance", "grip", "length", "profile"]
+        .map(key => [key, form.querySelector(`#atk-${key}`)]).filter(([, el]) => el);
+      let lastSelection = "";
+      const refreshSelection = sel => {
+        const now = [sel.stanceKey, sel.baseKey, sel.maneuverKey, sel.gKey, sel.pIdx, sel.length].join("|");
+        if (now === lastSelection) return;
+        lastSelection = now;
+        const options = selectionOptions(sel);
+        for (const [key, el] of selectionEls) {
+          el.innerHTML = options[key] ?? "";
+          el.disabled = (el.options?.length ?? 2) < 2;
+        }
+      };
+      // Число выбранного варианта справа в поле.
+      const refreshNumbers = () => {
+        for (const select of form.querySelectorAll(".wa-dd select")) {
+          const num = select.selectedOptions?.[0]?.dataset.num ?? "", el = select.nextElementSibling;
+          el.textContent = num;
+          el.className = `wa-num${/^\+/.test(num) ? " st-plus" : /^−/.test(num) ? " st-minus" : ""}`;
+        }
+      };
       const aimEl            = form.querySelector("#atk-aim");
-      let lastStanceKey = dyn0.stanceKey;
-      let lastBaseKey   = dyn0.baseKey;
-      let lastProfIdx   = dyn0.pIdx;
-      let lastGKey      = dyn0.gKey;
-      let lastManeuverGKey = dyn0.gKey;   // Хват, от которого посчитаны пилюли Приёма (Обратный Удар требует Хват на обе руки)
+      // Поле, которое нужно только при другом выборе (вторая рука, второй ствол).
+      const showField = (el, shown) => { const box = el?.closest?.(".wa-field"); if (box) box.hidden = !shown; };
+      let lastProfIdx = dyn0.pIdx;
 
       // Максимальный режим: +10 Rng сдвигает полосы дальности (maximal-range.mjs) — до чтения формы,
       // чтобы порог сразу считался по новой автоотметке.
@@ -1112,36 +1128,32 @@ export function openAttackDialog(ctx) {
       const refreshWideBurst = () => {
         if (!wideBurstEl || !wideBurstNote) return;
         const on = wideBurstEl.checked;
-        wideBurstEl.closest("label")?.classList.toggle("atk-wide-burst-on", on);
         wideBurstNote.hidden = !on;
         if (!on) return;
         const s = wideBurstSummary({
-          mode: form.querySelector('input[name="atk-rof"]:checked')?.value,
+          mode: form.querySelector("#atk-rof")?.value,
           rofSemi: wideBurstEl.dataset.rofSemi,
           rofFull: wideBurstEl.dataset.rofFull,
           cageFiring: !!form.querySelector('.atk-talent-toggle[data-key="cageFiring"]')?.checked,
         });
-        wideBurstNote.textContent = s.text;
-        wideBurstNote.classList.toggle("atk-wide-burst-idle", !s.applies);
+        wideBurstNote.textContent = `Широкая Очередь: ${s.text}`;
+        wideBurstNote.classList.toggle("wa-idle", !s.applies);
       };
 
       const updateTotal = () => {
         refreshWideBurst();
         syncMaximalRange(form.querySelector("#atk-maximal")?.checked);
-        const f = readAttackForm(form, ammoConds);
-        // Стойка/База/Приём/Хват/Профиль меняются прямо в форме — заголовок и
-        // сводки эффектов должны обновляться вместе с порогом, иначе бейджи и
-        // заметки показывают устаревший выбор до следующего открытия окна.
+        let f = readAttackForm(form, ammoConds);
+        // Стойка/База/Приём/Хват/Профиль меняются прямо в форме — предупреждения
+        // и сводки эффектов должны обновляться вместе с порогом, иначе они
+        // показывают устаревший выбор до следующего открытия окна.
         const sel = resolveSelectionSafe(f);
-        if (badgesEl)       badgesEl.innerHTML       = badgesHtml(sel);
-        if (noteEl)         noteEl.innerHTML         = sel.note;
-        // Условия парной атаки — только когда галочка «Обе руки» реально
-        // стоит: без неё второго оружия нет и предупреждать не о чем.
+        if (badgesEl) badgesEl.innerHTML = warnsHtml(sel);
+        if (noteEl)   noteEl.innerHTML   = effectsHtml(sel, f);
+        // Условия парной атаки — только когда вторая рука бьёт: без неё
+        // второго оружия нет и предупреждать не о чем.
         if (dualNoteEl) dualNoteEl.innerHTML = f.dualWield
           ? dualWieldNoteHtml(actor, item, actor.items.get(f.offHandId)) : "";
-        if (stanceNoteEl)   stanceNoteEl.innerHTML   = sel.stDef.note;
-        if (baseNoteEl)     baseNoteEl.innerHTML     = sel.bDef.note;
-        if (maneuverNoteEl) maneuverNoteEl.innerHTML = sel.mDef.note;
         // Приём Оглушить (стр. 14, wdbc-x1nz.2.66.3) форсирует «Голову»,
         // Широкий Взмах (стр. 14, wdbc-x1nz.2.66.1) — «— Без прицела —»; тут
         // же, если игрок переключил Приём ПОСЛЕ открытия окна — тот же select,
@@ -1153,20 +1165,12 @@ export function openAttackDialog(ctx) {
           : null;
         if (aimEl) {
           aimEl.disabled = forcedAim !== null;
-          if (forcedAim !== null) aimEl.value = forcedAim;
+          // Порог ниже считается уже по форсированной зоне, а не по прежней.
+          if (forcedAim !== null && aimEl.value !== forcedAim) {
+            aimEl.value = forcedAim;
+            f = readAttackForm(form, ammoConds);
+          }
         }
-        // База зависит от выбранной Стойки (Частокол запрещает Натиск, стр. 15)
-        // И от Хвата (Хвост временно даёт Cheap Shot, см. computeBaseOptions) —
-        // перерисовываем пилюли только когда что-то из этого реально
-        // поменялось, чтобы не сбрасывать фокус на каждый несвязанный ввод.
-        if (basePillsEl && (sel.stanceKey !== lastStanceKey || sel.gKey !== lastGKey)) {
-          lastStanceKey = sel.stanceKey;
-          lastGKey      = sel.gKey;
-          basePillsEl.innerHTML = pillsHtml("atk-base", computeBaseOptions(sel.stanceKey, sel.gKey), sel.baseKey);
-        }
-        // Смена Профиля меняет категорию оружия (у альт-профиля своя «голова»,
-        // см. categoryFor выше) — вместе с ней и доступность Стойки/Хвата, а
-        // через Тренировку — и Приёма. Приём вдобавок зависит от Базы (см. ниже).
         const profChanged = sel.pIdx !== lastProfIdx;
         // Другой ствол комби-оружия (wdbc-jho9): режимы огня и магазин окна
         // посчитаны от ствола, с которым окно открыто, — переоткрываем окно
@@ -1180,59 +1184,24 @@ export function openAttackDialog(ctx) {
             return;
           }
         }
-        if (stancePillsEl && profChanged) {
-          stancePillsEl.innerHTML = pillsHtml("atk-stance", computeStanceOptions(sel.pIdx), sel.stanceKey);
-        }
-        if (gripPillsEl && profChanged) {
-          gripPillsEl.innerHTML = pillsHtml("atk-grip", computeGripOptions(sel.pIdx), sel.gKey);
-        }
-        // Приём зависит от выбранной Базы (стр. 14, MELEE_MANEUVERS[*].bases) И
-        // от категории по Профилю — перерисовываем при смене любого из них.
-        if (maneuverPillsEl && (sel.baseKey !== lastBaseKey || profChanged || sel.gKey !== lastManeuverGKey)) {
-          lastManeuverGKey = sel.gKey;
-          maneuverPillsEl.innerHTML = pillsHtml("atk-maneuver", computeManeuverOptions(sel.baseKey, sel.pIdx, sel.gKey), sel.maneuverKey);
-        }
-        lastBaseKey = sel.baseKey;
         lastProfIdx = sel.pIdx;
-        if (sel.blocked) {
-          display.textContent = "ЗАБЛОКИРОВАНО";
-          display.style.color = "#8b0000";
-          if (breakdown) breakdown.innerHTML = "";
-          return;
-        }
-        if (f.autoFail) {
-          display.textContent = "ПРОВАЛ";
-          display.style.color = "#8b0000";
-          if (breakdown) breakdown.innerHTML = "";
-          return;
-        }
-        if (helplessAutoMelee || f.autoSuccess) {
-          display.textContent = "АВТО-УСПЕХ ×2";
-          display.style.color = "#ff6b6b";
-          if (breakdown) breakdown.innerHTML = "";
-          return;
-        }
-        // wdbc-53lh: один вызов thresholdParts даёт и итог, и построчную
-        // разбивку под ним — сумма списка равна показанному итогу по построению
-        // (thresholdOf выше — тот же total, просто без списка).
-        const { parts: bdParts, total } = thresholdParts(f);
-        display.textContent = total;
-        display.style.color = "";
-        if (breakdown) breakdown.innerHTML = breakdownHtml(bdParts);
-        // Блок ситуативных свёрнут по умолчанию, поэтому его сводка должна быть
-        // видна в заголовке — иначе авто-отметки (Усталость, Ослеплён) молча
-        // уходят в порог, и непонятно, откуда взялся модификатор.
-        if (f.sitPicked.length) {
-          const names = f.sitPicked.map(cb =>
-            (cb.closest?.("label")?.textContent ?? "").trim().replace(/\s+/g, " "));
-          const sign  = f.sitMods > 0 ? "+" : "";
-          hint.classList.add("is-active");
-          hint.textContent =
-            `— активно ${f.sitPicked.length}${f.sitMods ? ` (${sign}${f.sitMods})` : ""}: ${names.join(", ")}`;
-        } else {
-          hint.classList.remove("is-active");
-          hint.textContent = "— разверни, если нужны";
-        }
+        refreshSelection(sel);
+        refreshNumbers();
+        showExtras();
+        showField(offRofEl, f.dualWield && offRofEl?.options?.length);
+        showField(form.querySelector("#atk-aim-hand"), f.dualWield);
+        showField(ffRofEl, f.fullFire);
+        showField(form.querySelector("#atk-fanning-rof"), f.rofMode === "full");
+        const { parts, total } = thresholdParts(f);
+        // Слагаемые со своей строкой в чеке (Характеристика, поправки) второй раз не пишутся.
+        const own = parts.filter(p => !(p.row && form.querySelector(p.row)));
+        if (charNumEl) charNumEl.textContent = parts.find(p => p.row === "#atk-char-num")?.value ?? 0;
+        // Исход решён без броска: вместо числа — слово, а строки оставляют причину на виду.
+        const verdict = sel.blocked ? "Нельзя" : f.autoFail ? "Провал"
+          : (helplessAutoMelee || f.autoSuccess) ? "Успех ×2" : "";
+        display.textContent = verdict || total;
+        display.className = !verdict ? "" : verdict === "Успех ×2" ? "wa-verdict st-plus" : "wa-verdict st-minus";
+        if (breakdown) breakdown.innerHTML = linesHtml([...own, ...menuNotes(form, parts)]);
       };
 
       // Death Dance / Смертельный Танец (wdbc-sk8s) — кнопка живёт своим
@@ -1250,7 +1219,6 @@ export function openAttackDialog(ctx) {
           // только не даём вооружить бонус второй раз до подтверждения.
           if (deathDancePending) {
             ddBtn.disabled = true;
-            ddBtn.classList.add("av-pill-disabled");
             ddStatus.textContent = deathDancePending.cost > 0
               ? `— готово: спишет ${deathDancePending.cost} Очков Судьбы при подтверждении атаки`
               : "— готово (бесплатно): применится при подтверждении атаки";
@@ -1262,7 +1230,6 @@ export function openAttackDialog(ctx) {
           const fate       = actor.system.fate?.value ?? 0;
           const affordable = cost === 0 || fate >= cost;
           ddBtn.disabled   = !isCharge || !affordable;
-          ddBtn.classList.toggle("av-pill-disabled", !isCharge || !affordable);
           ddStatus.textContent = !isCharge
             ? "— доступно только при Базе «Натиск»"
             : cost === 0
@@ -1280,7 +1247,7 @@ export function openAttackDialog(ctx) {
           // Вооружаем намерение — actor.update/markDeathDanceUsed переехали
           // в колбэк "roll" (deathDancePending выше, wdbc-shr находка 2):
           // раньше оба списывались ПРЯМО ПО ЭТОМУ клику, и закрытие диалога
-          // кнопкой «Отмена» после клика сжигало ОС и использование вхолостую,
+          // крестиком после клика сжигало ОС и использование вхолостую,
           // не бросив атаки. Реальный расход — только если атака дойдёт до
           // подтверждения.
           const agBonus = Number(actor.system.characteristics?.ag?.bonus) || 0;
@@ -1306,7 +1273,6 @@ export function openAttackDialog(ctx) {
         const refreshFinalExecution = () => {
           if (finalExecutionPending) {
             feBtn.disabled = true;
-            feBtn.classList.add("av-pill-disabled");
             const [ex, pr] = finalExecutionProps(finalExecutionPending.n);
             feStatus.textContent = `— готово: Extreme(${ex.rating}) и Proven(${pr.rating})${finalExecutionPending.cost > 0 ? ", спишет Очко Трофеев при подтверждении" : " (продолжение серии, бесплатно)"}`;
             return;
@@ -1314,7 +1280,6 @@ export function openAttackDialog(ctx) {
           const gate = finalExecutionGate(actor);
           const usable = gate.ok && twoHanded();
           feBtn.disabled = !usable;
-          feBtn.classList.toggle("av-pill-disabled", !usable);
           if (!gate.ok) feStatus.textContent = `— ${gate.reason}`;
           else if (!usable) feStatus.textContent = "— Казнь: только двуручным оружием в двуручном хвате";
           else {
@@ -1349,7 +1314,6 @@ export function openAttackDialog(ctx) {
         let choices = [];
         try { choices = JSON.parse(offHandEl.selectedOptions[0]?.dataset?.rof || "[]"); }
         catch { choices = []; }
-        if (offRofRowEl) offRofRowEl.style.display = choices.length ? "" : "none";
         const prevValue = offRofEl.value;
         offRofEl.innerHTML = choices.map(o => `<option value="${o.value}">${o.label}</option>`).join("");
         if (choices.some(o => o.value === prevValue)) offRofEl.value = prevValue;
@@ -1359,8 +1323,6 @@ export function openAttackDialog(ctx) {
         refreshOffRof();
       }
       // Полный Огонь: режимы огня второго ствола зависят от выбранного ствола (data-rof у <option>).
-      const ffWithEl = form.querySelector("#atk-full-fire-with");
-      const ffRofEl  = form.querySelector("#atk-full-fire-rof");
       const refreshFullFireRof = () => {
         if (!ffWithEl || !ffRofEl) return;
         let choices = [];
@@ -1422,9 +1384,6 @@ export function openAttackDialog(ctx) {
       // и новая галочка в разметке не требует правки этого места.
       form.addEventListener("change", updateTotal);
       form.addEventListener("input",  updateTotal);
-      // Сворачивание «Ситуативные модификаторы» — подгоняем высоту окна.
-      form.querySelector(".av-adv")
-          ?.addEventListener("toggle", () => dialog.setPosition({ height: "auto" }));
       updateTotal();
     }
   }).then(res => res === false ? null : res);

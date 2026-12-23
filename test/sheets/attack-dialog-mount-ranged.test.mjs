@@ -101,7 +101,7 @@ describe("Штраф стрельбы с седла — реально доез�
     const p = showAttackDialog(actor, weapon);
     await captured.press("roll", fakeForm({
       "#atk-char": "bs", "#atk-modifier": "0", "#atk-mount-ranged": "-20",
-      "input[name='atk-rof']:checked": { value: "single", dataset: { bonus: "0" } }
+      "#atk-rof option:checked": { value: "single", dataset: { bonus: "0" } }
     }));
     await p;
 

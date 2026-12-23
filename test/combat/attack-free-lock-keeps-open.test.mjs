@@ -43,8 +43,8 @@ function formWithRollButton(baseKey) {
   const rollBtn = { addEventListener: (type, fn, capture) => handlers.push({ type, fn, capture }), dataset: {} };
   const form = fakeForm({
     "#atk-char": "ws", "#atk-modifier": "0", "#atk-aim": "",
-    "#atk-total-display": textNode(), "#atk-threshold-breakdown": htmlNode(), ".av-adv-hint": textNode(),
-    "input[name='atk-base']:checked": { value: baseKey, dataset: {} },
+    "#atk-total-display": textNode(), "#atk-threshold-breakdown": htmlNode(),
+    "#atk-base option:checked": { value: baseKey, dataset: {} },
     "button[data-action='roll']": rollBtn
   });
   return { form, handlers };

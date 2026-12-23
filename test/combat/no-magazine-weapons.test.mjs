@@ -94,13 +94,13 @@ describe("оружие без магазина: Doomfire (интегральна
     expect(weapon.deleted).toBe(false);
   });
 
-  it("окно атаки: «—» и без красной метки пустого", () => {
+  it("окно атаки: магазина в строке оружия нет вовсе", () => {
     const weapon = fromPack(DOCS.doomfire);
     const actor = actorFor({ items: [weapon] });
     actor.getFlag = () => undefined;
     showAttackDialog(actor, weapon);
     const html = captured.dialog.content;
-    expect(html).toContain("Магазин: <b>—</b>");
+    expect(html).not.toContain("Магазин:");
     expect(html).not.toContain("ammo-empty");
   });
 });
