@@ -12,6 +12,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { actorFor, weaponFor } from "../support/combat-fixtures.mjs";
 import { showAttackDialog, showAttackDialogNoWeapon } from "../../module/sheets/attack-dialog.mjs";
+import { openingThreshold } from "../../module/combat/attack-threshold.mjs";
 import { useSwingItem } from "../../module/combat/improvised-item.mjs";
 
 const talent = name => ({ id: "t1", type: "talent", name, system: {}, flags: {}, getFlag: () => undefined });
@@ -96,11 +97,16 @@ describe("«Замахнуться» предметом", () => {
 });
 
 describe("остальные места, где считается бонус Базы", () => {
-  it("колонка «Порог» на листе и «Замахнуться» партнёром берут число из общей функции", () => {
-    for (const file of ["module/sheets/sheet-helpers.mjs", "module/combat/grapple.mjs"]) {
-      const src = readFileSync(file, "utf8");
-      expect(src, file).toContain("meleeBaseBonus(");
-      expect(src, file).not.toMatch(/MELEE_BASES\[[^\]]*\]\?\.wsBonus/);
-    }
+  it("колонка «Порог» на листе: с Талантом Натиск даёт на 10 больше", () => {
+    const sword = weaponFor({ weaponClass: "melee", meleeCategory: "Меч" });
+    const plain = fighter({ items: [sword], meleeBase: "charge" });
+    const berserk = fighter({ items: [sword, talent(BERSERK)], meleeBase: "charge" });
+    expect(openingThreshold(berserk, sword) - openingThreshold(plain, sword)).toBe(10);
+  });
+
+  it("«Замахнуться» партнёром берёт число из общей функции", () => {
+    const src = readFileSync("module/combat/grapple.mjs", "utf8");
+    expect(src).toContain("meleeBaseBonus(");
+    expect(src).not.toMatch(/MELEE_BASES\[[^\]]*\]\?\.wsBonus/);
   });
 });

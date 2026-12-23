@@ -1231,8 +1231,8 @@ export class WarhammerCharacterSheet
    * Категория таланта для расчёта цены: раса может делать талант всегда
    * Дружественным (Total Recall у Астартес), иначе решает культура легиона.
    */
-  _talentCat(name, folder = "") {
-    return talentCategory(this.actor, name, folder);
+  _talentCat(name) {
+    return talentCategory(this.actor, name);
   }
 
   /**

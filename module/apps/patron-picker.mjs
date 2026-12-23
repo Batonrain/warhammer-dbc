@@ -109,7 +109,7 @@ async function showPatronPicker(actor, { picked: start, strict = false, aptitude
   const lockText = locked ? `Покровительство закреплено: ${ruleFlagSources(actor, PATRON_LOCK_PREFIX + locked).map(mainName).join(", ")}` : "";
   // Таланты с ценой из книги, от расы или легиона бог не двигает.
   const library = mode === "aptitude" ? [] : await libraryTalents();
-  const talents = withRulesCache(() => library.filter(t => fixedTalentCost(t.name) === null && !talentCategory(actor, t.name, t.folder)));
+  const talents = withRulesCache(() => library.filter(t => fixedTalentCost(t.name) === null && !talentCategory(actor, t.name)));
   // Сбор правил дорогой (около 100 мс), поэтому цены и возврат считаются вместе и один раз на выбор.
   const known = new Map();
   const at = pick => {

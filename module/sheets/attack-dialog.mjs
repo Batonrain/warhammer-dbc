@@ -38,13 +38,13 @@ import { ironGardenQuality }                  from "../rules/iron-garden.mjs";
 import { hasInfiniteMagazine }               from "../rules/ammo-free.mjs";
 import { tracksMagazine }                    from "../rules/no-magazine.mjs";
 import { _degWord, _buildAmmoModString, resolveCharFormula, esc } from "../helpers/utils.mjs";
-import { attackThreshold }                    from "../combat/attack-threshold.mjs";
+import { attackThreshold, attackCharKey, bodyFitPenalties } from "../combat/attack-threshold.mjs";
 import { resolveWeaponPropsList, aggregateAuto, visibleWeaponProps } from "../combat/weapon-properties.mjs";
 import { mergeExtraProps } from "../combat/attack-weapon.mjs";
 import { getModEffects, mergeWeaponPropEntries, getActiveMods, getInstalledMods, isSightMod,
          activeSightId, modWornRequirementMet } from "../combat/weapon-mods.mjs";
 import { modRange, sysWithModRof, calledShotRelief } from "../rules/weapon-mod-mode.mjs";
-import { attackCharOf, attackCharBest, precisionRelief } from "../rules/psy-arms.mjs";
+import { precisionRelief } from "../rules/psy-arms.mjs";
 import { armAttackBlocked } from "../combat/psy-arms.mjs";
 import { isBraced } from "../combat/brace-weapon.mjs";
 import { hasRuleFlag }                        from "../rules/flags.mjs";
@@ -73,8 +73,6 @@ import { vehicleCoverMod } from "../rules/vehicle.mjs";
 import { ARMOUR_SIDES, VEHICLE_AIM_TARGETS } from "../constants/vehicle.mjs";
 import { isWalkerVehicle } from "../rules/walker.mjs";
 import { hasHiddenJoints } from "../combat/armor-properties.mjs";
-import { legionAttackPenalty, LEGION_FIT_FLAG, OVERSIZED_FIT_FLAG, GIANTS_ARMS_FLAG, wearsPowerArmour } from "../rules/legion-fit.mjs";
-import { ogrynAttackPenalty, OGRYN_FIT_FLAG } from "../rules/ogryn-fit.mjs";
 import { meleeTrainingStatus, weaponTrainingPenalty } from "../rules/weapon-training.mjs";
 import { isVengeanceWeapon } from "../rules/revenant.mjs";
 import { isMechadendriteWeapon, dendriteAttackModes, dendriteFocusActive, mechadendriteCount } from "../rules/mechadendrites.mjs";
@@ -120,7 +118,6 @@ import { hasPowerSetting, powerModeOf, POWER_MODES } from "../rules/power-settin
 import { batpackAvailable, batpackRangePenalty } from "../rules/batpack-dump.mjs";
 import { sabotageAimEntries } from "../rules/rogue-talents.mjs";
 import { empathAttackPreset } from "../rules/medusa-talents.mjs";
-import { hasRetiarius } from "../rules/gladiator-arena.mjs";
 import { livingArsenalOneHand } from "../rules/obliterator-talents.mjs";
 import { seekerReady, seekerThresholdOffset, SEEKER_EFFECTS } from "../rules/runic-shot.mjs";
 import { secutorPinRefusal } from "../combat/gladiator.mjs";
@@ -226,12 +223,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // теста уже после того, как окно посчитало порог, и бросок расходился бы с
   // окном — там же разобрано, чем именно.
   const isMelee = attackIsMelee(sys, { forceMelee, profile: startProfile });
-  // Ретиарий (Гладиатор): метательное на цепи — WS вместо BS (rules/gladiator-arena.mjs).
-  // Модуль Ярнсрума (профиль combat/weapon-profiles.mjs::jarnthrumaThrowProfile): «как WS, так и BS по выбору» — лучшая.
-  const chT = k => Number(actor.system?.characteristics?.[k]?.total) || 0;
-  // Оружие психосил (Вихрь Клинков, джеты Верхом на Пламени, телекинетические руки): W вместо WS/BS.
-  const charKey = attackCharOf(item) ? attackCharOf(item) : (isMelee || (sys.weaponClass === "thrown" && hasRetiarius(actor))) ? "ws"
-    : ((startProfile?.anyChar || attackCharBest(item)) && chT("ws") > chT("bs")) ? "ws" : "bs";
+  const charKey = attackCharKey(actor, item, { isMelee, weaponClass: sys.weaponClass, anyChar: !!startProfile?.anyChar });
   const armBlock = armAttackBlocked(actor, item);
   if (armBlock) return ui.notifications.warn(`⚠️ «${item.name}»: ${armBlock}.`);
   // Сцепление Клинков (Талант «Рукопашных»): сцепленным оружием атаковать нельзя (combat/blade-binding.mjs).
@@ -437,40 +429,11 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // Качество: рукопашное даёт мод на тесты с оружием (Poor −10 / Good +5 / Best +10)
   // Железный Сад: группа одноимённых дендритов бьёт по наименьшему Качеству.
   const qTestMod     = isMelee ? (qualityEffects(item, ironGardenQuality(actor, item)).auto.testMod || 0) : 0;
-  // Легион (стр. 179): своё оружие Астартес берут без штрафа, чужое — со
-  // штрафом, и наоборот — не-Астартес не сладит с легионным хватом.
   // Неосновная рука (rules/off-hand.mjs): оружие не в основной руке — −20 на тест атаки,
   // если нет Амбидекстра и оружие не двуручное.
   const offHandFit = offHandAttackPenalty(actor, item);
-  const legionFit = legionAttackPenalty({
-    hasLegion:  _entries.some(e => e.key === "legion"),
-    fitsLegion: hasRuleFlag(actor, LEGION_FIT_FLAG),
-    size:       actor.system.size ?? 0,
-    sBonus:     actor.system.characteristics?.s?.bonus ?? 0,
-    isGrenade:  sys.weaponType === "grenade",
-    // Best.Q Откатная Перчатка (wdbc-vsma): человек берёт легионное оружие без
-    // штрафов за Размер и Силу, «неудобная форма» −10 остаётся.
-    ignoresSizeStrength: hasRuleFlag(actor, OVERSIZED_FIT_FLAG),
-    // Giant's Arms / Оружие Гигантов (wdbc-3-65ff): в НАДЕТОЙ силовой броне
-    // снимает все три слагаемых разом, не только Размер/Силу — «неудобная
-    // форма» тоже уходит.
-    ignoresHandFit: hasRuleFlag(actor, GIANTS_ARMS_FLAG) && wearsPowerArmour(actor)
-  });
-  // Огрины (wdbc-flai): свойство Ogrynized устроено как Legion выше — чужак не
-  // сладит с огринским хватом, а Огрин не пролезет пальцем в человеческую
-  // скобу (−10, для стрелкового −20). Best.Q Откатная Перчатка снимает те же
-  // два слагаемых, что и у Легиона: книга даёт её сразу для обоих.
-  const ogrynFit = ogrynAttackPenalty({
-    hasOgrynized: _entries.some(e => e.key === "ogryned"),
-    fitsOgryn:    hasRuleFlag(actor, OGRYN_FIT_FLAG),
-    size:         actor.system.size ?? 0,
-    sBonus:       actor.system.characteristics?.s?.bonus ?? 0,
-    isRanged:     !isMelee,
-    // «кроме гранат» (Физиология Громилы); свой кулак — часть тела, не оружие.
-    isGrenade:    sys.weaponType === "grenade",
-    isNatural:    isIntegralAttack(item),
-    ignoresSizeStrength: hasRuleFlag(actor, OVERSIZED_FIT_FLAG)
-  });
+  // Легион (стр. 179) и Огрины (wdbc-flai): оружие не по сложению, штрафы в обе стороны.
+  const { legion: legionFit, ogryn: ogrynFit } = bodyFitPenalties(actor, item, { entries: _entries, isMelee, weaponType: sys.weaponType });
   // Арсенал (стр. 62): без Weapon Training на класс оружия — штраф −20.
   const weaponTraining = weaponTrainingPenalty({
     actor, weaponType: sys.weaponType, weaponClass: sys.weaponClass,

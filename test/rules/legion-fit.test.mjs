@@ -35,6 +35,10 @@ describe("legionAttackPenalty", () => {
     expect(legionAttackPenalty({ hasLegion: false, isGrenade: true, ...astartes }).total).toBe(0);
   });
 
+  it("Астартес бьёт своим телом: кулак не «оружие без Легиона»", () => {
+    expect(legionAttackPenalty({ hasLegion: false, isNatural: true, ...astartes })).toEqual({ total: 0, parts: [] });
+  });
+
   it("обычное оружие у обычного персонажа штрафа не даёт", () => {
     expect(legionAttackPenalty({ hasLegion: false, ...human })).toEqual({ total: 0, parts: [] });
     expect(legionAttackPenalty()).toEqual({ total: 0, parts: [] });

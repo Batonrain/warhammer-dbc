@@ -71,7 +71,7 @@ export function pricedByAptitudes(actor, talents = []) {
     ...Object.entries(SKILLS_DEF).map(([key, def]) => skill(key, def, { skillKey: key })),
     ...Object.entries(GROUP_SKILLS_DEF).map(([key, def]) => skill(key, def, { group: key })),
     ...talents
-      .filter(t => fixedTalentCost(t.name) === null && !talentCategory(actor, t.name, t.folder))
+      .filter(t => fixedTalentCost(t.name) === null && !talentCategory(actor, t.name))
       .map(t => entry({ talent: true }, t.system.aptitudes || [],
         set => resolveTalentCat(t.name, t.system.aptitudes || [], set, actor, { specialization: t.system.specialization })))
   ].filter(o => catAt(o, GENERAL) !== o.cats[Math.min(2, o.apts.length)]));
@@ -150,7 +150,7 @@ export async function libraryTalents() {
   const packs = TALENT_LIB_PACKS.map(id => game.packs.get(id)).filter(Boolean);
   const lists = await Promise.all(packs.map(async pack => {
     const index = await pack.getIndex({ fields: ["system.aptitudes", "system.specialization"] });
-    return index.map(e => ({ name: e.name, system: e.system ?? {}, folder: pack.folders.get(e.folder) }));
+    return index.map(e => ({ name: e.name, system: e.system ?? {} }));
   }));
   return lists.flat();
 }

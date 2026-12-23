@@ -21,6 +21,7 @@ import { cultureCat, resolveCultureFx } from "../constants/legions.mjs";
 import { isFriendlySpecialty } from "../rules/friendly-specialties.mjs";
 import { resolveAptitudeOverride } from "../rules/aptitude-overrides.mjs";
 import { rankLabel } from "../rules/duplicate-grants.mjs";
+import { talentCategory } from "../sheets/item-picker.mjs";
 
 /** Культура легиона персонажа — она двигает категорию цены (стр. 58, 61). */
 function cultFxOf(actor) {
@@ -66,9 +67,7 @@ export function skillStepsCost(actor, skillKey, steps = [], { group = false, ent
 export function talentCost(actor, talent) {
   const apts = charAptitudeSet(actor.system?.aptitudes);
   const sys = talent?.system ?? {};
-  const cat = resolveAptitudeOverride(actor, "talent", talent?.name || "", sys.specialization || "")
-    ?? cultureCat("talent", talent?.name || "", sys.specialization || "", cultFxOf(actor));
-  return talentCostXP(sys.tier, sys.aptitudes || [], apts, cat,
+  return talentCostXP(sys.tier, sys.aptitudes || [], apts, talentCategory(actor, talent?.name),
     { name: talent?.name, patron: actor.system?.patronGod, actor, specialization: sys.specialization });
 }
 

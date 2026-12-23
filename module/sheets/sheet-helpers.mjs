@@ -20,8 +20,6 @@ import { WEAPON_CLASSES, DAMAGE_TYPES, weaponTypeLabel,
          DRUG_CATEGORIES, DRUG_DELIVERY,
          DRUG_CHAR_KEYS, WEAPON_MOD_GROUPS,
          ARMOR_MOD_GROUPS }                          from "../constants/items.mjs";
-import { MELEE_STANCES }                             from "../constants/combat.mjs";
-import { meleeBaseBonus }                            from "../rules/berserker-talents.mjs";
 import { PSY_POWER_TYPES, PSY_ACTIONS, PSY_NATURES } from "../constants/psyker.mjs";
 import { isAeldariRace }                             from "../apps/race-library.mjs";
 import { shieldCoverageLabel, STANDARD_SHIELD_ZONES, shieldZonesOf, parseShieldZones } from "../combat/hand-shield.mjs";
@@ -42,6 +40,7 @@ import { implantMech }                               from "../constants/implant-
 import { TALENT_LIBRARY }                            from "../constants/talents-library.mjs";
 import { charAptitudeSet, APTITUDES_TOTAL } from "../constants/advancement.mjs";
 import { canClearJam }                                from "../combat/weapon-properties.mjs";
+import { openingThreshold }                           from "../combat/attack-threshold.mjs";
 import { isBraced }                                   from "../combat/brace-weapon.mjs";
 import { ASPIRATION_TABLES } from "../constants/aspirations.mjs";
 import { aspirationOptions, aspirationByKey, aspirationPickState } from "../apps/aspirations.mjs";
@@ -715,14 +714,6 @@ function buildGetDataUncached(actor) {
   const makeCombatWeapon = (i) => {
     const s     = i.system;
     const melee = s.weaponClass === "melee" || s.weaponClass === "thrown";
-    const ck    = melee ? "ws" : "bs";
-    const stance = system.meleeStance || "standard";
-    const stBon  = melee ? (MELEE_STANCES[stance]?.wsBonus ?? 0) : 0;
-    // База (стр. 13) — так же, как Стойка, читается напрямую с актора и
-    // складывается в общий порог: без неё колонка «Порог» врала бы на −10
-    // против того, что реально покажет диалог атаки (Стандартная Атака +10).
-    const meleeBaseKey = system.meleeBase || "standard";
-    const baseBon = melee ? meleeBaseBonus(actor, meleeBaseKey) : 0;   // + Натиск Берсерка (rules/berserker-talents.mjs)
 
     const compatAmmo = melee ? [] : allItems
       .filter(item => ammoFitsWeapon(item, i))
@@ -746,7 +737,6 @@ function buildGetDataUncached(actor) {
     // Железный Сад: группа одноимённых дендритов бьёт по наименьшему Качеству — лист показывает те же числа.
     const qAuto     = qualityEffects(i, melee ? ironGardenQuality(actor, i) : null).auto;
     const qDmgMod   = melee ? (qAuto.damageMod || 0) : 0;
-    const qTestMod  = melee ? (qAuto.testMod   || 0) : 0;
     const totalDmgMod = (modFx.damageMod || 0) + qDmgMod;
     const dmgSuffix = totalDmgMod ? ` ${totalDmgMod > 0 ? "+" : ""}${totalDmgMod}` : "";
 
@@ -821,7 +811,7 @@ function buildGetDataUncached(actor) {
       chargeMods:      getInstalledMods(actor, i).filter(m => (Number(m.system.charges?.max) || 0) > 0)
         .map(m => ({ id: m.id, name: m.name, charges: Number(m.system.charges?.value) || 0,
           chargesMax: Number(m.system.charges?.max) || 0, reloadAp: modReloadApCost(m) })),
-      attackThreshold: (system.characteristics[ck]?.total ?? 0) + (s.attackBonus || 0) + baseBon + stBon + (modFx.attackMod || 0) + qTestMod,
+      attackThreshold: openingThreshold(actor, i),
       compatAmmo, magLow, magEmpty,
       magLabel:     magazineLabel(i, effClipMax || 0),
       // Заклинило (wdbc-vwfk) — блокирует «Атака» тем же приёмом, что magEmpty;

@@ -16,7 +16,7 @@ import { resolveAptitudeOverride } from "../rules/aptitude-overrides.mjs";
 import { talentPriceReason, cultFxOf } from "../rules/advance-category.mjs";
 import { checkRequirement, checkBeyondHumanChar, checkMasteryTarget } from "../constants/talent-requirements.mjs";
 import { isBeyondHuman, BEYOND_HUMAN_CHARS, BEYOND_HUMAN_MIN_CHAR } from "../rules/beyond-human.mjs";
-import { createOrRankTalent } from "../rules/duplicate-grants.mjs";
+import { createOrRankTalent, talentGroupOf } from "../rules/duplicate-grants.mjs";
 import { DREADNOUGHT_PILOT_FLAG } from "../rules/dreadnought.mjs";
 import { masteryTargets, masteryTarget, masteryAptitudes } from "../rules/mastery-targets.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
@@ -63,11 +63,16 @@ export function archetypeGateOk(actor, specialization) {
  * или субраса — Дружественным/Враждебным через Конструктор Механики
  * (Африэль/Эльданар/Серый Человек, wdbc-zk69, resolveAptitudeOverride), иначе
  * решает культура легиона.
+ *
+ * Группа Таланта («группа:Смелость» у Повелителей Ночи) берётся из библиотеки
+ * по имени, а не от вызывающего: у Таланта на листе папки нет, и каталог с
+ * пересчётом цен расходились.
  */
-export function talentCategory(actor, name, folder = "") {
+export function talentCategory(actor, name) {
   if (raceAllyTalent(actor?.system?.race, name)) return "ally";
-  return resolveAptitudeOverride(actor, "talent", name, folder)
-    ?? cultureCat("talent", name, folder, cultFxOf(actor));
+  const group = talentGroupOf(name)?.folder ?? "";
+  return resolveAptitudeOverride(actor, "talent", name, group)
+    ?? cultureCat("talent", name, group, cultFxOf(actor));
 }
 
 /**
@@ -415,7 +420,7 @@ export async function openItemPicker(actor, kind, { tier: onlyTier = 0 } = {}) {
             const range = dynamicTalentCostRange(actor, d, charApts, dyn);
             cost = `<span class="pick-cost cost-dyn" title="Склонности «как у ${dyn === "char" ? "Характеристики" : "Навыка"}» — цена зависит от выбора при покупке (стр. 62)">${range} XP</span>`;
           } else {
-            const forced = talentCategory(actor, d.name, d.folder);
+            const forced = talentCategory(actor, d.name);
             const cat = forced || resolveTalentCat(d.name, d.system.aptitudes || [], charApts, actor,
               { specialization: d.system.specialization });
             const xp  = talentCostXP(d.system.tier, d.system.aptitudes || [], charApts, forced,
@@ -522,7 +527,7 @@ export async function openItemPicker(actor, kind, { tier: onlyTier = 0 } = {}) {
             // тот же resolveTalentAptitudes, что у Mastery/Beyond Human.
             const minionApts = resolveTalentAptitudes(d.name, d.system.aptitudes || [], obj.system.aptSource);
             obj.system.cost = talentCostXP(pick.talentTier, minionApts, charApts,
-              talentCategory(actor, d.name, d.folder),
+              talentCategory(actor, d.name),
               { name: d.name, patron: actor.system.patronGod, actor, specialization: d.system.specialization });
           } else if (dyn) {
             // Mastery / Beyond Human: сначала выбор привязки (стр. 62), затем
@@ -554,7 +559,7 @@ export async function openItemPicker(actor, kind, { tier: onlyTier = 0 } = {}) {
             if (!category) return;                   // отмена — ничего не покупаем
             obj.system.specialization = category;
             obj.system.cost = talentCostXP(d.system.tier, d.system.aptitudes || [], charApts,
-              talentCategory(actor, d.name, d.folder),
+              talentCategory(actor, d.name),
               { name: d.name, patron: actor.system.patronGod, actor, specialization: d.system.specialization });
           } else if (itemIs(d, "talent", CAP_TWO_WEAPON, "Two Weapon Wielder")) {
             // «Два Оружия» (стр. 62, wdbc-3jlm): Талант берётся отдельно на
@@ -566,7 +571,7 @@ export async function openItemPicker(actor, kind, { tier: onlyTier = 0 } = {}) {
             if (!side) return;                       // отмена — ничего не покупаем
             obj.system.specialization = side;
             obj.system.cost = talentCostXP(d.system.tier, d.system.aptitudes || [], charApts,
-              talentCategory(actor, d.name, d.folder),
+              talentCategory(actor, d.name),
               { name: d.name, patron: actor.system.patronGod, actor, specialization: d.system.specialization });
           } else if (itemIs(d, "talent", "weaponsmith.core.litanyOfCleaning", "Litany of Cleaning")) {
             // Литания Чистки (стр. 62, Sahara 3-9d40): тип оружия выбирается при покупке — без выбора на лист
@@ -575,7 +580,7 @@ export async function openItemPicker(actor, kind, { tier: onlyTier = 0 } = {}) {
             if (!type) return;                       // отмена — ничего не покупаем
             obj.system.specialization = type;
             obj.system.cost = talentCostXP(d.system.tier, d.system.aptitudes || [], charApts,
-              talentCategory(actor, d.name, d.folder),
+              talentCategory(actor, d.name),
               { name: d.name, patron: actor.system.patronGod, actor, specialization: d.system.specialization });
           } else if (isCannonFodder(d)) {
             // «Пушечное Мясо» (стр. 113, Sahara 3-cross-actor): Талант на
@@ -584,11 +589,11 @@ export async function openItemPicker(actor, kind, { tier: onlyTier = 0 } = {}) {
             if (!pick) return;                       // отмена — ничего не покупаем
             applyCannonFodderPick(obj, pick);
             obj.system.cost = talentCostXP(d.system.tier, d.system.aptitudes || [], charApts,
-              talentCategory(actor, d.name, d.folder),
+              talentCategory(actor, d.name),
               { name: d.name, patron: actor.system.patronGod, actor, specialization: d.system.specialization });
           } else {
             obj.system.cost = talentCostXP(d.system.tier, d.system.aptitudes || [], charApts,
-              talentCategory(actor, d.name, d.folder),
+              talentCategory(actor, d.name),
               { name: d.name, patron: actor.system.patronGod, actor, specialization: d.system.specialization });
           }
           obj.system.purchased = true;

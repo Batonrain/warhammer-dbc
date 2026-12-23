@@ -792,7 +792,7 @@ export const CAPABILITIES = {
   "weapon.oversizedIgnoreSizeStrength": {
     label: "Оружие не по размеру (Легион/Огрины): нет штрафов −10 за Размер и −10 за Бонус Силы; −10 за неудобную форму остаётся",
     source: "Recoil Glove / Откатная Перчатка, Best.Q («люди оперируют оружием Легиона и Огринов без штрафов за размер и S.b, но всё ещё с −10 за неудобную форму»)",
-    reader: "module/rules/legion-fit.mjs — legionAttackPenalty(ignoresSizeStrength), подключено в module/sheets/attack-dialog.mjs. Огринизированное оружие (свойство ogryned) свои штрафы пока не считает вовсе — когда посчитает, обязано спрашивать этот же ключ"
+    reader: "module/rules/legion-fit.mjs — legionAttackPenalty(ignoresSizeStrength), подключено в module/combat/attack-threshold.mjs::bodyFitPenalties. Огринизированное оружие (свойство ogryned) свои штрафы пока не считает вовсе — когда посчитает, обязано спрашивать этот же ключ"
   },
   "weapon.fanningRevolver": {
     label: "Револьвер в одной руке со свободной второй: Длинная очередь без штрафа −10",
@@ -2300,7 +2300,7 @@ export const CAPABILITIES = {
   "arsenal.core.giantSArms": {
     label: "Нося силовую броню, персонаж может использовать оружие и снаряжение Легиона без обычных штрафов.",
     source: "Giant's Arms / Оружие Гигантов",
-    reader: "module/rules/legion-fit.mjs — legionAttackPenalty(ignoresHandFit), GIANTS_ARMS_FLAG, wearsPowerArmour(actor); подключено в module/sheets/attack-dialog.mjs. В отличие от weapon.oversizedIgnoreSizeStrength снимает все три слагаемых штрафа разом, только пока броня НАДЕТА (equipped, включённость armorType:\"power\" роли не играет — книга говорит «нося»). Снаряжение Легиона (не только оружие) система свойством Legion не считает вовсе — только атаки, это честный дополнительный пробел книжного текста."
+    reader: "module/rules/legion-fit.mjs — legionAttackPenalty(ignoresHandFit), GIANTS_ARMS_FLAG, wearsPowerArmour(actor); подключено в module/combat/attack-threshold.mjs::bodyFitPenalties. В отличие от weapon.oversizedIgnoreSizeStrength снимает все три слагаемых штрафа разом, только пока броня НАДЕТА (equipped, включённость armorType:\"power\" роли не играет — книга говорит «нося»). Снаряжение Легиона (не только оружие) система свойством Legion не считает вовсе — только атаки, это честный дополнительный пробел книжного текста."
   },
   "arsenal.core.lordOfWar": {
     label: "Персонаж уменьшает Редкость всего Экзотического снаряжения и Кибернетики на 1 и получает +20 на тесты Inf для получения снаряжения и тесты Commerce для добычи снаряжения с Редкостью 0 и ниже в оптовых объёмах (1001+ штук).",
@@ -10127,7 +10127,7 @@ export const CAPABILITIES = {
   "weapons.ogryn": {
     label: "Сложение под огринское оружие: своё берёт без штрафа, чужое — со штрафом (−10, стрелковое −20; кроме гранат и своих кулаков); рукопашное чужое ломается на 1-3 на 1d10",
     source: "Раса Огрин (module/rules/library/ogryn.mjs) и запись Конструктора на Черте «Brute Physiology / Физиология Громилы» (Миньон с Чертой «Огрин»)",
-    reader: "module/rules/ogryn-fit.mjs::ogrynAttackPenalty (OGRYN_FIT_FLAG), подключено в module/sheets/attack-dialog.mjs; поломка — module/combat/ogryn-weapon-break.mjs::ogrynBreakApplies"
+    reader: "module/rules/ogryn-fit.mjs::ogrynAttackPenalty (OGRYN_FIT_FLAG), подключено в module/combat/attack-threshold.mjs::bodyFitPenalties; поломка — module/combat/ogryn-weapon-break.mjs::ogrynBreakApplies"
   },
   // ── Физиология Громилы (Огрин, корбук, глава I) ─────────────────────────
   "brutePhysiology.passiveRegen": {

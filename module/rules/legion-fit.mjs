@@ -6,7 +6,9 @@
 //   • оружие с Legion в чужих руках: −10 за Размер меньше 1, −10 за Бонус Силы
 //     меньше 7 и −10 за то, что руки (или перчатки) не сделаны под Астартес;
 //   • Астартес с оружием БЕЗ Legion: −10 (гранаты не в счёт) — спусковая скоба
-//     мала для его пальца.
+//     мала для его пальца. Кулак, пинок, укус и другие интегральные атаки —
+//     часть его тела, а не «оружие не по руке»: без штрафа, как у Огрина
+//     (rules/ogryn-fit.mjs).
 //
 // Считается по возможности `weapons.legion` (rules/flags.mjs), а не по расе:
 // приспособленность к легионному оружию — это про сложение носителя, и её
@@ -51,6 +53,7 @@ export const GIANTS_ARMS_FLAG = "arsenal.core.giantSArms";
  * @param {number}  o.size       Размер носителя
  * @param {number}  o.sBonus     Бонус Силы носителя
  * @param {boolean} o.isGrenade  граната — исключение из штрафа Астартес
+ * @param {boolean} o.isNatural  интегральная атака (кулак, пинок, укус) — тоже
  * @param {boolean} o.ignoresSizeStrength  носитель снимает штрафы за Размер и
  *        Бонус Силы (Best.Q Откатная Перчатка, OVERSIZED_FIT_FLAG) — «неудобная
  *        форма» при этом остаётся.
@@ -60,6 +63,7 @@ export const GIANTS_ARMS_FLAG = "arsenal.core.giantSArms";
  */
 export function legionAttackPenalty({ hasLegion = false, fitsLegion = false,
                                       size = 0, sBonus = 0, isGrenade = false,
+                                      isNatural = false,
                                       ignoresSizeStrength = false,
                                       ignoresHandFit = false } = {}) {
   const parts = [];
@@ -71,7 +75,7 @@ export function legionAttackPenalty({ hasLegion = false, fitsLegion = false,
     // хват не подогнан. Оружие можно доработать (R 0), и тогда предмет просто
     // теряет свойство Legion — отдельного признака для этого не нужно.
     if (!ignoresHandFit) parts.push({ label: "Легион: руки не под Астартес", value: LEGION_STEP });
-  } else if (!hasLegion && fitsLegion && !isGrenade) {
+  } else if (!hasLegion && fitsLegion && !isGrenade && !isNatural) {
     parts.push({ label: "Оружие не легионное (мала скоба)", value: LEGION_STEP });
   }
 
