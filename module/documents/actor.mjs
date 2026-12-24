@@ -14,6 +14,7 @@ import { hasRuleFlag } from "../rules/flags.mjs";
 import { DARK_SOUL_FEAR_KEY, fearWithBonus, itemsCarryCapability } from "../rules/fear-bonus.mjs";
 import { lostSinceFirstAidAfter } from "../rules/wounds.mjs";
 import { whilePreparingActor } from "./token.mjs";
+import { wantsTokenRing } from "./token-art.mjs";
 
 export class WarhammerActor extends Actor {
   prepareData() {
@@ -31,8 +32,8 @@ export class WarhammerActor extends Actor {
   }
 
   /**
-   * Круглый токен из портрета. Foundry рисует токен кольцом: картинка
-   * обрезается по кругу и вписывается в клетку, а не ложится на сцену
+   * Круглый токен из портрета. Foundry рисует токен кольцом, картинку по кругу
+   * обрезает token-round-portrait.mjs: она вписывается в клетку, а не ложится на сцену
    * портретом во весь рост — именно это и видно, когда актора выставляют
    * на сцену, ведь картинка токена у нас равна портрету.
    *
@@ -42,12 +43,28 @@ export class WarhammerActor extends Actor {
    *
    * Своей текстуры кольцу не задаём: без неё Foundry берёт картинку самого
    * токена, и выбор ГМа в «Прототипе токена» продолжает работать.
+   *
+   * Токену со своей картинкой (рамка из Tokenizer) кольцо не включаем: token-art.mjs.
    */
   prepareBaseData() {
     super.prepareBaseData();
-    if (this.prototypeToken?.ring) this.prototypeToken.ring.enabled = true;
+    if (this.prototypeToken?.ring && this._wantsTokenRing()) this.prototypeToken.ring.enabled = true;
     // бPR от Таланта — до эффектов: иначе «+1 к Пси-Рейтингу» от Мастера затёрся бы суммой Таланта.
     layTalentPsyRating(this);
+  }
+
+  _wantsTokenRing() {
+    return wantsTokenRing({ type: this.type, img: this.img, tokenSrc: this.prototypeToken?.texture?.src });
+  }
+
+  /**
+   * Токен для сцены. Ядро собирает его из ИСХОДНЫХ данных прототипа, где кольца
+   * из prepareBaseData нет, поэтому кольцо передаём сюда явно.
+   */
+  async getTokenDocument(data = {}, options = {}) {
+    if (this._wantsTokenRing() && data.ring?.enabled === undefined && data["ring.enabled"] === undefined)
+      data = { ...data, ring: { ...data.ring, enabled: true } };
+    return super.getTokenDocument(data, options);
   }
 
   /**

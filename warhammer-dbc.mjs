@@ -33,6 +33,8 @@ import { WarhammerItem }              from "./module/documents/item.mjs";
 import { WarhammerCombatant }         from "./module/documents/combatant.mjs";
 import { WarhammerCombat }            from "./module/documents/combat.mjs";
 import { WarhammerTokenDocument }     from "./module/documents/token.mjs";
+import { tokenSrcForPortrait }        from "./module/documents/token-art.mjs";
+import { withRoundPortrait }          from "./module/documents/token-round-portrait.mjs";
 import { ITEM_DATA_MODELS,
          ACTOR_DATA_MODELS }          from "./module/data/index.mjs";
 
@@ -382,6 +384,8 @@ Hooks.once("init", () => {
   CONFIG.Combat.documentClass = WarhammerCombat;
   // Подготовка актора не собирает акторов чужих несвязанных токенов — иначе бесконечная рекурсия.
   CONFIG.Token.documentClass = WarhammerTokenDocument;
+  // Портрет в кольце — круглый: само ядро картинку не обрезает.
+  if (CONFIG.Token.objectClass) CONFIG.Token.objectClass = withRoundPortrait(CONFIG.Token.objectClass);
 
   CONFIG.WARHAMMER = {
     RACES, SUBRACES, CHARACTERISTICS, IMPROVEMENTS,
@@ -1947,8 +1951,13 @@ Hooks.on("preUpdateActor", (doc, changes) => {
     foundry.utils.setProperty(changes, "prototypeToken.name", changes.name);
   }
   // Арт → токен для всех, кроме кораблей (у кораблей токен-иконка управляется классом корпуса).
+  // Свою картинку токена (рамка из Tokenizer) портрет не затирает: documents/token-art.mjs.
   if (typeof changes.img === "string" && doc.type !== "ship") {
-    foundry.utils.setProperty(changes, "prototypeToken.texture.src", changes.img);
+    const src = tokenSrcForPortrait({
+      oldImg: doc.img, newImg: changes.img, tokenSrc: doc.prototypeToken?.texture?.src,
+      explicit: changes.prototypeToken?.texture?.src ?? changes["prototypeToken.texture.src"]
+    });
+    if (src) foundry.utils.setProperty(changes, "prototypeToken.texture.src", src);
   }
 });
 
@@ -1956,7 +1965,8 @@ Hooks.on("preUpdateActor", (doc, changes) => {
 Hooks.on("updateActor", async (doc, changes) => {
   if (!game.user.isGM) return;
   const nameChanged = typeof changes.name === "string";
-  const imgChanged  = typeof changes.img === "string" && doc.type !== "ship";
+  const tokenSrc    = changes.prototypeToken?.texture?.src;
+  const imgChanged  = typeof changes.img === "string" && !!tokenSrc && doc.type !== "ship";
   if (!nameChanged && !imgChanged) return;
   for (const scene of game.scenes) {
     const toks = scene.tokens.filter(t => t.actorId === doc.id && t.actorLink);
@@ -1964,7 +1974,7 @@ Hooks.on("updateActor", async (doc, changes) => {
     const upd = toks.map(t => {
       const u = { _id: t.id };
       if (nameChanged) u.name = changes.name;
-      if (imgChanged)  u["texture.src"] = changes.img;
+      if (imgChanged)  u["texture.src"] = tokenSrc;
       return u;
     });
     try { await scene.updateEmbeddedDocuments("Token", upd); }
