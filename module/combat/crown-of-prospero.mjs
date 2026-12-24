@@ -8,13 +8,16 @@
 //
 //  Бросок идёт сам — книга даёт его без цены, и игроку он всегда выгоден, кроме
 //  99 (книга так и задумала риск). Строка — на карточке манифестации
-//  (sheets/tabs/psychic.mjs), сразу под Феноменом/Прорывом. Корона — надетый
+//  (sheets/tabs/psychic.mjs) и провала ритуала (apps/ritual-cast.mjs), сразу
+//  под Феноменом/Прорывом. Корона — надетый
 //  предмет с flags.warhammer-dbc.crownOfProspero.
 // ════════════════════════════════════════════════════════════════════════════
 
 import { esc } from "../helpers/utils.mjs";
 import { actorPatronKey } from "../rules/talent-targets.mjs";
-import { getPhenomenon } from "../constants/psyker-tables.mjs";
+import { getPhenomenon, getPeril } from "../constants/psyker-tables.mjs";
+import { phenCardFx } from "./psy-phen-fx.mjs";
+import { rollPeril } from "./rubric-sorcerer.mjs";
 
 export const CROWN_IGNORE_MAX = 81;
 export const CROWN_EXTRA_ON = 99;
@@ -33,10 +36,11 @@ export function crownApplies(actor, isActive = () => true) {
 }
 
 /**
- * Строка Короны для карточки манифестации (пусто — Короны нет).
+ * Строка Короны для карточки манифестации или ритуала (пусто — Короны нет).
  * @param {object[]} allRolls  броски карточки (сюда же кладутся броски Короны)
+ * @param {number} [options.phenMod]  модификатор ещё одного Феномена — тот же, что у первого
  */
-export async function crownOfProsperoHtml(actor, allRolls = [], { isActive = () => true } = {}) {
+export async function crownOfProsperoHtml(actor, allRolls = [], { isActive = () => true, phenMod = 0, daemonicNature = false } = {}) {
   const crown = crownApplies(actor, isActive);
   if (!crown) return "";
   const roll = await new Roll("1d100").evaluate();
@@ -46,10 +50,15 @@ export async function crownOfProsperoHtml(actor, allRolls = [], { isActive = () 
   if (out === "ignore") text += `${esc(actor.name)} игнорирует эффекты Феномена/Прорыва; все остальные получают их сполна.`;
   else if (out === "none") text += "эффекты действуют и на носителя.";
   else {
-    const extra = await new Roll("1d100").evaluate();
+    const extra = await new Roll(phenMod ? `1d100 + ${phenMod}` : "1d100").evaluate();
     allRolls.push(extra);
     const phen = getPhenomenon(extra.total);
-    text += `ещё один Феномен (бросок ${extra.total}): <b>${esc(phen.label)}</b> — ${phen.text}`;
+    text += `ещё один Феномен (бросок ${extra.total}): <b>${esc(phen.label)}</b> — ${phen.text}${phenCardFx(actor, phen, { daemonicNature })}`;
+    if (phen.peril) {
+      const { total, note } = await rollPeril(actor, allRolls);
+      const peril = getPeril(total);
+      text += ` Прорыв (бросок ${total})${note}: <b>${esc(peril.label)}</b> — ${peril.text}${phenCardFx(actor, peril, { peril: true })}`;
+    }
   }
   return `<div class="roll-threshold" style="font-size:0.9em;">${text}</div>`;
 }

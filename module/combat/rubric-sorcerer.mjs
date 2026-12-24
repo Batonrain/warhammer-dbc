@@ -21,7 +21,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { hasRuleFlag } from "../rules/flags.mjs";
-import { psiAmplifier } from "../rules/psyker.mjs";
+import { psiAmplifier, signedMod } from "../rules/psyker.mjs";
 import { regenerableAmount } from "../rules/unregenerable.mjs";
 import {
   REBORN_TEST_MOD, GOLEM_FLAG, GOLEM_LOYALTY, GOLEM_PROFILE_NAME, GOLEM_POSSESSION_HOURS, GOLEM_SOULS,
@@ -91,7 +91,7 @@ const advanceRiteClock = hours => advanceWorldClock(hours * 3600);
 export async function rollPeril(actor, rolls = []) {
   const amp = psiAmplifier(actor);
   const formula = amp.peril ? `1d100 + ${amp.peril}` : "1d100";
-  const ampNote = amp.peril ? ` <i>(${esc(amp.label)}: +${amp.peril})</i>` : "";
+  const ampNote = amp.peril ? ` <i>(${esc(amp.label)}: ${signedMod(amp.peril)})</i>` : "";
   const first = await new Roll(formula).evaluate();
   rolls.push(first);
   const soulBound = hasRuleFlag(actor, "psychic.perilTwoRolls");

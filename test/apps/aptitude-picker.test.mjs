@@ -6,7 +6,7 @@
 import { describe, it, expect } from "vitest";
 import "../support/foundry-stub.mjs";
 import { aptitudeRefund, charImpCost, setAptitudes } from "../../module/sheets/tabs/advance.mjs";
-import { aptitudeCovers, aptitudeDiff, pricedByAptitudes, toggleAptitude } from "../../module/apps/aptitude-picker.mjs";
+import { aptitudeCovers, aptitudeDiff, outcastPick, pricedByAptitudes, toggleAptitude } from "../../module/apps/aptitude-picker.mjs";
 
 const talent = (name, aptitudes, extra = {}) =>
   ({ id: name, name, type: "talent", system: { tier: 1, aptitudes, purchased: true, cost: 0, specialization: "", ...extra } });
@@ -128,5 +128,20 @@ describe("сколько можно отметить", () => {
   it("на листе лишнюю можно: её дают раса и Путь Изгоя; порядок всегда книжный", () => {
     expect(toggleAptitude(four, "ag")).toEqual([...four, "ag"]);
     expect(toggleAptitude(["psyker", "wp"], "ws")).toEqual(["ws", "wp", "psyker"]);
+  });
+});
+
+describe("какую Склонность дал Путь Изгоя", () => {
+  const eight = ["ws", "bs", "s", "t", "offence", "defence", "general", "finesse"];
+  const outcast = { system: { paths: [{ key: "outcast" }] } };
+
+  it.each([
+    ["девятая на Пути",                 outcast,                   [...eight, "wp"], "wp", "",   "wp"],
+    ["девятая без Пути",                { system: { paths: [] } }, [...eight, "wp"], "wp", "",   ""],
+    ["восьмая на Пути — ещё своя",      outcast,                   eight,            "ws", "",   ""],
+    ["отмеченная осталась в наборе",    outcast,                   [...eight, "wp"], "ws", "wp", "wp"],
+    ["отмеченную сняли",                outcast,                   eight,            "wp", "wp", ""]
+  ])("%s", (_name, a, draft, key, current, expected) => {
+    expect(outcastPick(a, draft, key, current)).toBe(expected);
   });
 });

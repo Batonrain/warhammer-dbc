@@ -107,11 +107,11 @@ async function postAbominableFear(actor, attackerUuid, attackerName) {
   }, { sound: false });
 }
 
-/** Тест Страха цели с кнопки карточки. rating — рейтинг источника (по умолчанию Отвратной Физиологии; Атраментар даёт 3). */
-export async function rollAbominableFear(target, rating = ABOMINABLE_FEAR_RATING) {
+/** Тест Страха цели с кнопки карточки. rating — рейтинг источника (по умолчанию Отвратной Физиологии; Атраментар даёт 3), mod — прибавка к порогу. */
+export async function rollAbominableFear(target, rating = ABOMINABLE_FEAR_RATING, mod = 0) {
   const infamy = Math.max(0, Number(target?.system?.characteristics?.inf?.total) || 0);
   const type = target?.hasPlayerOwner ? "important" : "normal";
-  return _executeFearRoll(target, Number(rating) || ABOMINABLE_FEAR_RATING, type, infamy, 0, {});
+  return _executeFearRoll(target, Number(rating) || ABOMINABLE_FEAR_RATING, type, infamy, mod, {});
 }
 
 async function chooseDisease(carrier, diseases) {

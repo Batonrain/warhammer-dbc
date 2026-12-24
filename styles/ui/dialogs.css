@@ -1620,6 +1620,7 @@ body.wh-aiming #board, body.wh-aiming canvas {
 .apt-body .apt-diff p { margin: 0; font-size: .82em; line-height: 1.45; color: var(--wh-text-mid); }
 .apt-body .apt-hint { margin: 0; font-size: .78em; color: var(--wh-text-mid); }
 .apt-body .apt-over { margin: 0; font-size: .82em; color: #ffb84d; }
+.apt-body .apt-outcast { display: flex; flex-direction: column; gap: 4px; font-size: .84em; }
 /* Окно «Покровитель» (apps/patron-picker.mjs) на той же сетке: боги, Стереотип, итог. */
 .apt-body.god-body { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) 270px; }
 .apt-body.god-body.no-stereotype { grid-template-columns: minmax(0, 1fr) 270px; }

@@ -17,6 +17,7 @@ import { GROUP_SKILLS_DEF, SKILLS_DEF } from "../constants/skills.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { charAdvanceCat, skillAdvanceCat } from "../rules/advance-category.mjs";
 import { objectAptitudes } from "../rules/aptitude-binding.mjs";
+import { followsOutcast, outcastAptitude } from "../rules/outcast-aptitude.mjs";
 import { withRulesCache } from "../rules/collect.mjs";
 import { talentCategory } from "../sheets/item-picker.mjs";
 import { aptitudeRefund, aptitudesOf, setAptitudes } from "../sheets/tabs/advance.mjs";
@@ -44,6 +45,15 @@ export function toggleAptitude(list, key, { strict = false } = {}) {
   const { keys, want } = groups().find(g => g.keys.includes(key));
   const full = keys.filter(k => list.includes(k)).length >= want;
   return strict && full ? [...list] : orderAptitudes([...list, key]);
+}
+
+/**
+ * Какую Склонность дал Путь Изгоя после нажатия на key: сняли её — никакую,
+ * добавили на Пути лишнюю сверх восьми — эту.
+ */
+export function outcastPick(actor, draft, key, current) {
+  if (draft.includes(current)) return current;
+  return followsOutcast(actor.system.paths) && draft.length > APTITUDES_TOTAL && draft.includes(key) ? key : "";
 }
 
 // ── Что меняет цену ─────────────────────────────────────────────────────────
@@ -133,16 +143,27 @@ export function changesHtml({ up, down }) {
   return part("up", "Подешевеет", up) + part("down", "Подорожает", down);
 }
 
+/** Какую из отмеченных Склонностей дал Путь Изгоя; пусто, если персонаж на нём не был. */
+function outcastHtml(actor, { draft, outcastKey }) {
+  const had = outcastAptitude(actor);
+  if (!had && !followsOutcast(actor.system.paths)) return "";
+  const options = ["", ...draft].map(k =>
+    `<option value="${k}" ${k === outcastKey ? "selected" : ""}>${k ? esc(aptitudeName(k)) : "не отмечена"}</option>`).join("");
+  const left = had && !outcastKey && !draft.includes(had)
+    ? `<p class="apt-hint">Склонность Пути Изгоя уходит. Купленное останется по старой цене, дороже станет только новое.</p>` : "";
+  return `<label class="apt-outcast"><span>Дал Путь Изгоя</span><select name="outcast">${options}</select></label>${left}`;
+}
+
 /** Правая колонка: опыт (если за что-то уже платили), итог смены, подсказка. */
-function summaryHtml(actor, { picked, draft, priced, strict }) {
+function summaryHtml(actor, { picked, draft, priced, strict, outcastKey }) {
   const same = draft.join() === picked.join();
-  const money = strict ? "" : moneyHtml(actor, same ? 0 : aptitudeRefund(actor, draft));
+  const money = strict ? "" : moneyHtml(actor, same ? 0 : aptitudeRefund(actor, draft, outcastKey));
   const changes = changesHtml(aptitudeDiff(priced, picked, draft));
-  const extra = !strict && draft.length > APTITUDES_TOTAL
+  const extra = !strict && draft.length - (outcastKey ? 1 : 0) > APTITUDES_TOTAL
     ? `<p class="apt-over">Выбрано ${draft.length}. По книге Склонностей ${APTITUDES_TOTAL}, девятую даёт раса или Путь.</p>` : "";
   const hint = strict ? "Две совпавшие Склонности дают дружественную цену, одна нейтральную, ни одной враждебную."
     : "По книге после создания персонажа меняют одну Склонность за историю.";
-  return `${money}${changes || `<p class="apt-hint">Отметьте Склонность слева, и здесь появится, что подешевеет.</p>`}${extra}<p class="apt-hint">${hint}</p>`;
+  return `${money}${changes || `<p class="apt-hint">Отметьте Склонность слева, и здесь появится, что подешевеет.</p>`}${strict ? "" : outcastHtml(actor, { draft, outcastKey })}${extra}<p class="apt-hint">${hint}</p>`;
 }
 
 /** Таланты библиотек: только поля, от которых зависит цена. */
@@ -168,20 +189,21 @@ export async function singleWindow(key, show) {
 
 /**
  * Открыть окно. strict — Мастер создания: ровно 4 + 4 и без опыта (в Мастере его
- * ещё не тратили). Возвращает выбранный набор или null, если окно закрыли.
+ * ещё не тратили). Возвращает { list, outcastKey } — набор и какую Склонность дал
+ * Путь Изгоя — или null, если окно закрыли.
  */
 export const openAptitudePicker = (actor, options) => singleWindow(`apt:${actor.id}`, shown => showAptitudePicker(actor, options, shown));
 
 async function showAptitudePicker(actor, { picked: start, strict = false }, shown) {
   const picked = orderAptitudes(start);
-  let draft = picked;
+  let draft = picked, outcastKey = outcastAptitude(actor);
   const priced = pricedByAptitudes(actor, await libraryTalents());
   const covers = Object.fromEntries(allKeys().map(k => [k, aptitudeCovers(k, priced)]));
   const body = () => `${groups().map(g => columnHtml(g, draft, covers, strict)).join("")}
-    <div class="apt-sum" aria-live="polite">${summaryHtml(actor, { picked, draft, priced, strict })}</div>`;
+    <div class="apt-sum" aria-live="polite">${summaryHtml(actor, { picked, draft, priced, strict, outcastKey })}</div>`;
   const canSave = () => strict
     ? groups().every(g => g.keys.filter(k => draft.includes(k)).length === g.want)
-    : draft.join() !== picked.join();
+    : draft.join() !== picked.join() || outcastKey !== outcastAptitude(actor);
 
   const result = await foundry.applications.api.DialogV2.wait({
     window: { title: `Склонности: ${actor.name}`, resizable: true },
@@ -189,7 +211,7 @@ async function showAptitudePicker(actor, { picked: start, strict = false }, show
     position: { width: Math.min(940, window.innerWidth - 40) },
     content: `<div class="apt-body">${body()}</div>`,
     buttons: [
-      { action: "save", label: strict ? "Выбрать" : "Сохранить", default: true, callback: () => draft },
+      { action: "save", label: strict ? "Выбрать" : "Сохранить", default: true, callback: () => ({ list: draft, outcastKey }) },
       { action: "cancel", label: "Отменить" }
     ],
     rejectClose: false,
@@ -201,19 +223,27 @@ async function showAptitudePicker(actor, { picked: start, strict = false }, show
         const key = ev.target.closest(".apt-row")?.dataset.key;
         if (!key) return;
         draft = toggleAptitude(draft, key, { strict });
+        outcastKey = outcastPick(actor, draft, key, outcastKey);
         box.innerHTML = body();
         box.querySelector(`[data-key="${key}"]`).focus({ preventScroll: true });
+        sync();
+      });
+      box.addEventListener("change", ev => {
+        if (ev.target.name !== "outcast") return;
+        outcastKey = ev.target.value;
+        box.innerHTML = body();
+        box.querySelector('[name="outcast"]').focus({ preventScroll: true });
         sync();
       });
       sync();
     }
   });
   // «Отменить» возвращает имя кнопки, крестик null.
-  return Array.isArray(result) ? result : null;
+  return result?.list ? result : null;
 }
 
 /** Лист: выбрать набор и сразу пересчитать цены купленного (стр. 24). */
 export async function editAptitudes(actor) {
   const next = await openAptitudePicker(actor, { picked: aptitudesOf(actor) });
-  if (next) await setAptitudes(actor, next);
+  if (next) await setAptitudes(actor, next.list, next.outcastKey);
 }

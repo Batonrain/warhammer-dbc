@@ -11,7 +11,13 @@
 //  с добавленным видимым select для "Фаза", и переопределённый _renderChange,
 //  указывающий на них вместо шаблонов ядра. Всё остальное (Details, Duration,
 //  сама логика сохранения формы) — из штатного класса без изменений.
+//
+//  Поле, которое само входит в расчёт (бPR, Размер, максимум ОД), с «Финальной»
+//  ложится поверх готовых чисел: бPR на листе растёт, а тPR нет. Таким ключам
+//  окно ставит «Начальную» при сохранении и говорит об этом.
 // ════════════════════════════════════════════════════════════════════════
+
+import { effectKeyLabel, expectedPhase } from "../constants/effect-keys.mjs";
 
 // Подписи короткие, чтобы select не обрезался; полное пояснение — в подсказке
 // ячейки (title в active-effect-change.hbs) и заголовка столбца.
@@ -45,6 +51,14 @@ export class WarhammerActiveEffectConfig extends foundry.applications.sheets.Act
     },
     { inplace: false }
   );
+
+  /** @override — фаза, при которой ключ не сработал бы, исправляется сразу. */
+  _processChangeSubmission(change, index) {
+    super._processChangeSubmission(change, index);
+    if (change.phase !== "final" || expectedPhase(change.key) !== "initial") return;
+    change.phase = "initial";
+    ui.notifications?.info(`«${effectKeyLabel(change.key)}» входит в расчёт листа: фаза исправлена на «${PHASE_CHOICES.initial}».`);
+  }
 
   /** @override — та же логика ядра, только рендерит нашу копию change.hbs с видимой «Фазой». */
   async _renderChange(context) {

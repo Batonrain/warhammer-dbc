@@ -4,15 +4,22 @@
 // Книга Аэльдари: Ответвления, pdf 189: «+1 эPR … +15 к варп–феноменам и +5 к
 // варп–прорывам. Poor.Q: бонус к эPR отсутствует, бонусы до +20 и +10. Good.Q:
 // к феноменам +10, к прорывам +5 нивелирует. Best.Q: дефект устранён»; выбор
-// «Чистый канал»: бонус к эPR становится +2.
+// «Чистый канал»: бонус к эPR становится +2. «Успокаивающий резонанс: –10 к
+// варп–феноменам и прорывам»; «Пси–фильтр: +20 ко всем тестам варп–феноменов и
+// прорывов, если персонаж является их источником»; «Скрытый резонанс: Перед
+// манифестацией психосилы персонаж может пройти тест W–30 и при успехе сокрыть
+// все следы манифестации».
 // Имплант — настоящий документ packs-src, числа окна сверены с карточкой.
 
 import { describe, it, expect, beforeEach } from "vitest";
 import { captured, resetCaptured } from "../support/foundry-stub.mjs";
 import { packDocById } from "../support/pack-doc.mjs";
 import { executePsychotest, showManifestDialog } from "../../module/sheets/tabs/psychic.mjs";
+import { castRitual } from "../../module/apps/ritual-cast.mjs";
 import { psiAmplifier } from "../../module/rules/psyker.mjs";
 import { rollPeril } from "../../module/combat/rubric-sorcerer.mjs";
+import { phenCardFx, runPhenFx } from "../../module/combat/psy-phen-fx.mjs";
+import { getPeril, getPhenomenon } from "../../module/constants/psyker-tables.mjs";
 
 const NS = "warhammer-dbc";
 const DOC = packDocById("packs-src/implants/Биоимпланты__Друкхари_/Необычные___Сенсорные", "ByFcDeXX3nt9FzEZ");
@@ -89,7 +96,8 @@ describe("Пси-Усилитель: числа по Качеству", () => {
     ["good", [], 1, 10, 0],
     ["best", [], 1, 0, 0],
     ["best", ["Чистый канал"], 2, 0, 0],
-    ["best", ["Пси-фильтр", "Успокаивающий резонанс"], 1, 0, 0]
+    ["best", ["Пси-фильтр", "Скрытый резонанс"], 1, 0, 0],
+    ["best", ["Успокаивающий резонанс"], 1, -10, -10]
   ])("%s %j → эPR +%i, Феномены +%i, Прорывы +%i", (quality, chosen, epr, phen, peril) => {
     expect(psiAmplifier({ items: [amp(quality, { chosen })] })).toMatchObject({ epr, phen, peril });
   });
@@ -102,8 +110,11 @@ describe("Пси-Усилитель: числа по Качеству", () => {
     expect(psiAmplifier({ items: [] })).toMatchObject(none);
   });
 
-  it("«Чистый канал», выбранный раньше, на пониженном Качестве не действует", () => {
-    expect(psiAmplifier({ items: [amp("good", { chosen: ["Чистый канал"] })] }).epr).toBe(1);
+  it("выбор Best.Q, сделанный раньше, на пониженном Качестве не действует", () => {
+    const chosen = DOC.system.bestQualityEffects.map(e => e.label);
+    expect(chosen).toEqual(["Чистый канал", "Пси-фильтр", "Успокаивающий резонанс", "Скрытый резонанс"]);
+    expect(psiAmplifier({ items: [amp("good", { chosen })] })).toMatchObject({ epr: 1, phen: 10, peril: 0, filter: 0, hidden: false });
+    expect(psiAmplifier({ items: [amp("best", { chosen })] })).toMatchObject({ epr: 2, phen: -10, peril: -10, filter: 20, hidden: true });
   });
 });
 
@@ -177,5 +188,71 @@ describe("общий бросок Прорыва (rollPeril: манифеста�
     const res = await rollPeril(actor());
     expect(res).toEqual({ total: 70, note: "" });
     expect(captured.rolls).toEqual(["1d100"]);
+  });
+});
+
+describe("Best.Q: выборы, кроме «Чистого канала»", () => {
+  const best = (...chosen) => amp("best", { chosen });
+
+  it("«Успокаивающий резонанс»: −10 к Феномену и Прорыву, на карточке и в окне", async () => {
+    const dice = () => [1, 99, 50, 3];   // психотест, Феномен (уходит в Прорыв), Прорыв, Варп-Шок
+    const base = await cast([amp("best")], { mode: "push", dice: dice() });
+    const res = await cast([best("Успокаивающий резонанс")], { mode: "push", dice: dice() });
+    expect(res.phen).toBe(base.phen - 10);
+    expect(res.text).toContain("Пси-Усилитель (Best.Q): −10 к броску Феномена");
+    expect(res.text).toContain("ВАРП-ПРОРЫВ! (бросок 40)");
+    expect(dialog([best("Успокаивающий резонанс")]).text).toContain("−10 к броску Феномена, −10 к броску Прорыва");
+  });
+
+  it("«Скрытый резонанс»: тест W−30 до психотеста, исход на карточке", async () => {
+    // W 40 → порог 10. Первый кубик — следы, второй — психотест.
+    const ok = await cast([best("Скрытый резонанс")], { dice: [10, 30] });
+    expect(ok.text).toContain("Скрытый резонанс (W−30): порог 10, бросок 10 — Успех, следов манифестации не осталось");
+    const fail = await cast([best("Скрытый резонанс")], { dice: [11, 30] });
+    expect(fail.text).toContain("бросок 11 — Провал, следы манифестации остались");
+    expect((await cast([amp("best")])).text).not.toContain("Скрытый резонанс");
+  });
+
+  it("«Пси-фильтр»: +20 к тесту Аннигиляции и к своему тесту Страха, чужим — нет", async () => {
+    const fx = { kind: "test", char: "wp", mod: -30, perBpr: 5, label: "Аннигиляция", who: "self" };
+    const threshold = async items => { resetCaptured(); captured.nextRoll = 50; await runPhenFx(fx, actor(items)); return Number(/порог (\d+)/.exec(card())[1]); };
+    expect(await threshold([best("Пси-фильтр")])).toBe(await threshold([]) + 20);
+
+    const fear = async (who, selected = []) => { resetCaptured(); captured.nextRoll = 50; await runPhenFx({ kind: "fear", rating: 2, ...who }, actor([best("Пси-фильтр")]), selected); return card(); };
+    const plain = { ...actor([]), uuid: "Actor.other", id: "other" };
+    const num = text => Number(/(?:порог|Порог|Цель)[^0-9]*(\d+)/.exec(text)?.[1]);
+    expect(num(await fear({ self: true }))).toBe(num(await fear({}, [plain])) + 20);
+  });
+
+  it("«Пси-фильтр» подписан под строкой, где псайкер проходит тест, и только под ней", () => {
+    const a = actor([best("Пси-фильтр")]);
+    expect(phenCardFx(a, getPhenomenon(55))).toContain("Пси-фильтр");                    // Призраки Варпа: тест Страха
+    expect(phenCardFx(a, getPeril(1), { peril: true })).toContain("Пси-фильтр");         // Бормотание: W+0
+    expect(phenCardFx(a, getPhenomenon(73))).not.toContain("Пси-фильтр");                // Варп-Безумие: кроме псайкера
+    expect(phenCardFx(a, getPhenomenon(10))).not.toContain("Пси-фильтр");                // «−5 на все тесты W» — это штраф
+    expect(phenCardFx(actor([]), getPhenomenon(55))).not.toContain("Пси-фильтр");
+  });
+});
+
+describe("Феномен и Прорыв при провале ритуала", () => {
+  const R = failureKind => ({ name: "Тест", type: "summon", skillValue: "", testChar: "int", gmMod: 40, failureKind,
+    assistants: 0, assistBonus: 10, summon: {}, curseFam: "close", curseSymp: {}, numerology: {}, numMod: 0, psyker: false, psykerBonus: 0, aversionPerFail: 5 });
+  const ritual = async (kind, items, d100 = 40) => {
+    resetCaptured();
+    captured.dice = [21, d100, 100];
+    await castRitual(R(kind), actor(items));
+    return card();
+  };
+
+  it("прибавка импланта ложится на бросок и подписана", async () => {
+    expect(await ritual("phenomenon", [])).toContain("Психический Феномен: 40 = 40");
+    expect(await ritual("phenomenon", [amp()])).toContain("Психический Феномен: 40 +15 (Пси-Усилитель (Comm.Q)) = 55");
+    expect(await ritual("peril", [amp()])).toContain("Варп-Прорыв: 40 +5 (Пси-Усилитель (Comm.Q)) = 45");
+  });
+
+  it("«Пси-фильтр» подписан под строкой с тестом", async () => {
+    const filter = [amp("best", { chosen: ["Пси-фильтр"] })];
+    expect(await ritual("phenomenon", filter, 55)).toContain("Пси-фильтр");        // Призраки Варпа: тест Страха
+    expect(await ritual("phenomenon", filter, 40)).not.toContain("Пси-фильтр");    // Увядание: теста нет
   });
 });

@@ -28,6 +28,7 @@ import { charDamageButtonHtml } from "./char-damage-button.mjs";
 import { cappedCorruptionGain } from "../rules/ritual-consequences.mjs";
 import { corruptionSaturated } from "../rules/corruption-thresholds.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
+import { psiAmplifier } from "../rules/psyker.mjs";
 
 const NS = "warhammer-dbc";
 export const NO_MANIFEST_FLAG = "noManifestUntil";
@@ -86,6 +87,20 @@ export function phenFxHtml(fxList, actorUuid, { selfWord = "псайкеру" } 
   return html ? `<div class="wh-crit-pills wh-psyfx">${html}</div>` : "";
 }
 
+/**
+ * Пси-фильтр (Best.Q Пси-Усилителя, «+20 ко всем тестам варп-феноменов и прорывов, если
+ * персонаж является их источником»): напоминание под строкой таблицы, где он проходит тест.
+ * В кнопки его тестов (runPhenFx) +20 входит само, тесты с листа игрок бросает с прибавкой.
+ */
+export function psiFilterNote(psyker, entry) {
+  const { filter, label } = psiAmplifier(psyker);
+  const tested = /тест /i.test(entry.text) && !entry.text.includes("кроме псайкера");
+  return filter && tested ? `<div class="roll-threshold" style="font-size:0.85em;">Пси-фильтр, ${esc(label)}: ${esc(psyker.name)} проходит этот тест с +${filter}.</div>` : "";
+}
+
+/** Под выпавшей строкой таблицы: кнопки эффектов и Пси-фильтр. */
+export const phenCardFx = (psyker, entry, options) => phenFxHtml(phenFxFor(entry.label, options), psyker.uuid) + psiFilterNote(psyker, entry);
+
 /** Запрет манифестации (Духовное Иссушение) ещё действует. */
 export function noManifestBlocks(actor, worldTime = globalThis.game?.time?.worldTime ?? 0) {
   const until = Number(actor?.getFlag?.(NS, NO_MANIFEST_FLAG)) || 0;
@@ -139,7 +154,7 @@ export async function runPhenFx(fx, psyker, selected = []) {
     case "cond": for (const a of targets) await applyCritEffectPill(a, { key: fx.key, formula: fx.formula }); break;
     case "fear": {
       const { rollAbominableFear } = await import("./plague-marine.mjs");
-      for (const a of targets) await rollAbominableFear(a, fx.rating);
+      for (const a of targets) await rollAbominableFear(a, fx.rating, a.uuid === psyker.uuid ? psiAmplifier(psyker).filter : 0);
       break;
     }
     case "rage":
@@ -172,10 +187,11 @@ export async function runPhenFx(fx, psyker, selected = []) {
     case "test": {
       const wTotal = Number(psyker.system?.characteristics?.[fx.char]?.total) || 0;
       const bpr = Number(psyker.system?.psyker?.rating) || 0;
-      const threshold = wTotal + (Number(fx.mod) || 0) + (Number(fx.perBpr) || 0) * bpr;
+      const { filter } = psiAmplifier(psyker);
+      const threshold = wTotal + (Number(fx.mod) || 0) + (Number(fx.perBpr) || 0) * bpr + filter;
       const r = await new Roll("1d100").evaluate();
       const ok = testOutcome(r.total, threshold).success;
-      await card(psyker, fx.label, `W${fx.mod}+${fx.perBpr}×бPR: порог <b>${threshold}</b>, бросок <b>${r.total}</b> — ${ok
+      await card(psyker, fx.label, `W${fx.mod}+${fx.perBpr}×бPR${filter ? `+${filter} (Пси-фильтр)` : ""}: порог <b>${threshold}</b>, бросок <b>${r.total}</b> — ${ok
         ? `<span class="roll-success">Успех</span>: агония разрывает Вуаль — Прорыв «Великое Пришествие».`
         : `<span class="roll-failure">Провал</span>: псайкер обращается в прах.`}`);
       break;

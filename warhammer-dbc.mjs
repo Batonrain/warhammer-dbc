@@ -202,6 +202,7 @@ import { migrateRitualFailureKind } from "./module/migrations/ritual-failure-kin
 import { migrateVehicleWeaponRange } from "./module/migrations/vehicle-weapon-range.mjs";
 import { migrateDarkSoulFear } from "./module/migrations/dark-soul-fear.mjs";
 import { initTraitRatingRescale } from "./module/rules/trait-rating-rescale.mjs";
+import { initCarapaceRollback } from "./module/rules/carapace-rollback.mjs";
 import { isNoosphereConnector, hasNoosphereConnector } from "./module/rules/noosphere.mjs";
 import { migrateWarpGiftedRating } from "./module/migrations/warp-gifted-rating.mjs";
 import { migrateStrangeTechniqueEffect } from "./module/migrations/strange-technique-effect.mjs";
@@ -1404,6 +1405,8 @@ Hooks.once("init", () => initBoneHeadHooks());
 Hooks.once("init", () => initWarpsmithHooks());
 // core-12 п.3: смена рейтинга выданной Черты «(X)» двигает её эффекты (rules/trait-rating-rescale.mjs).
 Hooks.once("init", () => initTraitRatingRescale());
+// Чёрный Панцирь запоминает уровни Характеристик на момент имплантации: от них откат цены.
+Hooks.once("init", () => initCarapaceRollback());
 Hooks.once("init", () => initOverwatchHooks());
 // Огневая Точка (Хавок): сдвиг токена / Повален гасят точку (combat/fire-point.mjs).
 Hooks.once("init", () => initFirePointHooks());

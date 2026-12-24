@@ -1454,7 +1454,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   async _pickAptitudes() {
     const picked = await openAptitudePicker(this.actor, { picked: [...this.pickedApts], strict: true });
     if (!picked) return;
-    this.pickedApts = new Set(picked);
+    this.pickedApts = new Set(picked.list);
     this.render(false);
   }
 

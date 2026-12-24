@@ -18,6 +18,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { normQuality } from "../constants/quality.mjs";
+import { itemHasName } from "./predicates.mjs";
 
 /** Qty.Q → модификатор ТЕСТА ЦЕЛИ против яда (книга «Яды», своя таблица). */
 const POISON_QUALITY_TEST_MOD = { poor: 10, common: 0, good: -10, best: -20 };
@@ -37,4 +38,13 @@ export function poisonResistPart(sys) {
   const charKey = String(sys?.poisonTestChar || "t").toLowerCase();
   const mod = (Number(sys?.poisonTestMod) || 0) + poisonQualityTestMod(sys?.quality);
   return { charKey, mod };
+}
+
+/**
+ * Яд съеден или выпит (способ приёма «Еда») — против него помогает Преомнор.
+ * Мьёд — исключение: выпив его, космодесантник «теряет … эффекты имплантов
+ * Преомнор и Оолитическая Почка» (корбук, ХИМИЯ, pdf 279).
+ */
+export function isIngestedPoison(item) {
+  return item?.system?.deliveryMethod === "food" && !itemHasName(item, "Mjod");
 }

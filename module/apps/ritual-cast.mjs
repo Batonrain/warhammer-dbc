@@ -45,7 +45,8 @@ import { defaultBindArmigerWeaponFn } from "./armiger-weapon.mjs";
 import { defaultBindDemonMountFn } from "./demon-mount.mjs";
 import { isHerdSpiritsRitual } from "./herd-spirits-summon.mjs";
 import { esc } from "../helpers/utils.mjs";
-import { phenFxFor, phenFxHtml } from "../combat/psy-phen-fx.mjs";
+import { phenFxFor, phenFxHtml, psiFilterNote } from "../combat/psy-phen-fx.mjs";
+import { psiAmplifier, signedMod } from "../rules/psyker.mjs";
 import { summonBudgetKind } from "../rules/demonic-dominion.mjs";
 import { ritualParticipants, failureCentersOnAssistant, failureEachPhenomenon, parseCostCorruption, aversionFx }
   from "../rules/ritual-consequences.mjs";
@@ -545,7 +546,12 @@ async function ritualFailure(R, failures, prMax, allRolls, actor = null, item = 
 }
 
 /** Один бросок Феномена/Прорыва провала с кнопками последствий. */
-async function phenomenonBlock(R, kind, extra, extraTxt, allRolls, actor, targets) {
+async function phenomenonBlock(R, kind, baseExtra, baseTxt, allRolls, actor, targets) {
+  // Пси-Усилитель (биоимплант Друкхари): «к варп-феноменам и варп-прорывам» — и к тем, что вызвал ритуал.
+  const amp = psiAmplifier(actor);
+  const ampMod = kind === "peril" || kind === "breach" ? amp.peril : amp.phen;
+  const extra = baseExtra + ampMod;
+  const extraTxt = baseTxt + (ampMod ? ` ${signedMod(ampMod)} (${esc(amp.label)})` : "");
   const { roll: fRoll, note: wpNote } = await warprodD100(R, allRolls);
   let total = fRoll.total + extra;
   const asBreach = kind === "peril" || kind === "breach" || total >= 75;
@@ -562,10 +568,12 @@ async function phenomenonBlock(R, kind, extra, extraTxt, allRolls, actor, target
   const nm = obj.label || obj.name || (asBreach ? "Варп-Прорыв" : "Феномен");
   const tx = obj.text || obj.effect || obj.desc || "";
   const failLabel = asBreach ? `${veilIcon("storm")} Варп-Прорыв` : `${veilIcon("star")} Психический Феномен`;
+  // Корона Просперо (core стр. 251): «при вызове Феномена или Прорыва» — ритуалом тоже.
+  const crown = actor ? await (await import("../combat/crown-of-prospero.mjs")).crownOfProsperoHtml(actor, allRolls, { isActive: isItemActive, phenMod: amp.phen }) : "";
   return `<div class="wh-ritual-fail wv-tier-thin">
     <div class="rf-title">${failLabel}: ${fRoll.total}${extraTxt} = <b>${total}</b> → ${esc(nm)}</div>${wpNote}${twoRollNote}
     ${tx ? `<div class="rf-text">${esc(tx)}</div>` : ""}
-    ${consequenceButtons(phenFxFor(nm, { peril: asBreach }), targets)}</div>`;
+    ${consequenceButtons(phenFxFor(nm, { peril: asBreach }), targets)}${psiFilterNote(actor, obj)}${crown}</div>`;
 }
 
 /**

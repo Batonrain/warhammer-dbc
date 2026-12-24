@@ -23,6 +23,7 @@ import { itemSpecs, mergeAbilityItems } from "../rules/merge-abilities.mjs";
 import { withRulesCache } from "../rules/collect.mjs";
 import { psykerOnlyBlock } from "../rules/psyker-only.mjs";
 import { searchKey } from "../rules/psy-schools.mjs";
+import { carapacePriceStep } from "../rules/carapace-rollback.mjs";
 import { toggleParentId } from "../rules/toggle-abilities.mjs";
 import { consumeTrainingEarmark, trainingTargetKey, TRAINING_EARMARK_FLAG } from "../rules/training.mjs";
 
@@ -61,6 +62,7 @@ function charRow(actor, c) {
       paid: Number(c.cost) || 0, costOf: n => charImpCost(actor, c.key, IMP_KEYS[n]),
       target: trainingTargetKey({ kind: "char", key: c.key }),
       stepName: n => `+5 к ${c.abbr}, улучшение «${IMP_LABELS[n]}»`
+        + (carapacePriceStep(actor, c.key, n - 1) < n - 1 ? " по цене прошлого шага (Чёрный Панцирь)" : "")
     })
   };
 }

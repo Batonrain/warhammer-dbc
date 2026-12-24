@@ -74,6 +74,7 @@ import { prepareArmourDerived } from "./character/armour.mjs";
 import { armourTrainingPenaltyReduction } from "./armour-training.mjs";
 import { sharedFormationInitBonus } from "./combat-formation.mjs";
 import { isBeyondHuman, beyondHumanCharKey, BEYOND_HUMAN_UNNATURAL } from "./beyond-human.mjs";
+import { eliteTalentUnnatural } from "./elite-talent-rewards.mjs";
 import { LIMITED_LIFT_CAPABILITY, flightStrengthBonus, limitedLiftStatus } from "./limited-lift.mjs";
 import { woundSustainSplit } from "./wound-in-reality.mjs";
 import { applyAlacritySkills } from "./wild-psyker-talents.mjs";
@@ -420,6 +421,8 @@ export function prepareCharacterDerived(actor, system) {
         collectHalved(g.entries);
       }
     }
+    // Награда за набор Талантов Элитного Архетипа (Присягнувшие Клинки, Иерарх): Unnatural с плюсом.
+    for (const [k, v] of Object.entries(eliteTalentUnnatural(actor.items))) traitCharBonus[k] = (traitCharBonus[k] || 0) + v;
     // ── Одержимый: авто-эффекты Проявления (DoomBC 129-132) ─────────────────
     // Пока демон проявлен, профиль (по Cor) даёт Unnatural S, Daemonic (→T.b),
     // Fear; активные Дары-предметы («Дар: …») добавляют свои числовые эффекты.

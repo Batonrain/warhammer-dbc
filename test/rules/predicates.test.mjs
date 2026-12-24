@@ -491,6 +491,7 @@ describe("общее требование к предикатам", () => {
     // случай, что wearsSealedArmour — читает actor.items, значение из `when`
     // не участвует.
     wearsPowerArmourWithoutBlackCarapace: undefined,
+    hasInstalledImplant: "Preomnor",
     // Градация Пути Азуриан (wdbc-4e60): значение — объект-отбор.
     pathGradeMin: { group: "Путь Воина", grade: "next" },
     hasTalent: "Frenzy", hasTrait: "Gene-Seed", weaponClass: ["melee"],

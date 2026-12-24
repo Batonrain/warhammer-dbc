@@ -15,6 +15,8 @@ import { charAptitudeSet, charCostXP, skillCostXP, talentCostXP, APTITUDES_TOTAL
 import { SKILLS_DEF, GROUP_SKILLS_DEF } from "../../constants/skills.mjs";
 import { charAdvanceCat, skillAdvanceCat } from "../../rules/advance-category.mjs";
 import { withRulesCache } from "../../rules/collect.mjs";
+import { carapacePriceStep } from "../../rules/carapace-rollback.mjs";
+import { OUTCAST_FLAG, aptitudesForStep, outcastAfter, stepId, withOutcast } from "../../rules/outcast-aptitude.mjs";
 import { talentCategory } from "../item-picker.mjs";
 import { openContextMenu, closeContextMenus } from "../context-menu.mjs";
 import { esc } from "../../helpers/utils.mjs";
@@ -61,9 +63,22 @@ export function charImpCost(actor, charKey, improvement, grantedImp, aptitudes =
   // Категория считается общей точкой (rules/advance-category.mjs) — той же,
   // которой лист рисует значок Д/Н/В. Раньше значок считал по-своему, без
   // расового override, и противоречил цене в соседней ячейке (wdbc-gafj).
-  const cultCat = charAdvanceCat(actor, charKey, apts);
+  const catOf = set => charAdvanceCat(actor, charKey, set);
+  return sumSteps(actor, stepId("char", charKey), { floor, steps, apts, catOf },
+    (i, set, cat) => charCostXP(carapacePriceStep(actor, charKey, i), charKey, set, cat, { actor }));
+}
+
+/**
+ * Сумма ступеней floor…steps. Ступени, купленные на Пути Изгоя, считаются с его
+ * Склонностью и после ухода с Пути (rules/outcast-aptitude.mjs), остальные — по apts.
+ */
+function sumSteps(actor, id, { floor, steps, apts, catOf }, price) {
+  const cat = catOf(apts);
   let sum = 0;
-  for (let i = Math.max(floor, 0); i < steps; i++) sum += charCostXP(i, charKey, apts, cultCat, { actor });
+  for (let i = Math.max(floor, 0); i < steps; i++) {
+    const own = aptitudesForStep(actor, apts, id, i);
+    sum += price(i, own, own === apts ? cat : catOf(own));
+  }
   return sum;
 }
 
@@ -77,18 +92,17 @@ export function skillCumCost(actor, def, rank, entryChar, grantedRank, group, sp
   const itemApts = [entryChar || def?.char, def?.apt2].filter(Boolean);
   const steps    = SKILL_RANK_STEPS[rank] ?? 0;
   const floor    = SKILL_RANK_STEPS[grantedRank] ?? 0;
-  let sum = 0;
   // Общие знания и Ремесло всегда Дружественные — это перебивает и Склонности,
   // и культуру легиона (стр. 58, 61). То же самое — специализация, отмеченная
   // как Дружественная на Родном мире (Исследовательская станция), и расовый/
   // субрасовый override (Африэль/Эльданар/Серый Человек, wdbc-zk69) — тот
   // встаёт ПЕРЕД культурой легиона, см. resolveAptitudeOverride.
-  const cat = skillAdvanceCat(actor, def, { group, specialty, skillKey, entryChar, entryApts }, apts);
+  const catOf = set => skillAdvanceCat(actor, def, { group, specialty, skillKey, entryChar, entryApts }, set);
   // Ключ для Бога Навыка (patronage.mjs, skillGodOf) — у группового ключ группы
   // (forbiddenLore и т.п.), у обычного — его собственный (dodge и т.п.).
   const opts = { actor, skillKey: group || skillKey, specialty, entryApts };
-  for (let i = Math.max(floor, 0); i < steps; i++) sum += skillCostXP(i, itemApts, apts, cat, opts);
-  return sum;
+  return sumSteps(actor, group ? stepId("group", group, specialty) : stepId("skill", skillKey), { floor, steps, apts, catOf },
+    (i, set, cat) => skillCostXP(i, itemApts, set, cat, opts));
 }
 
 /**
@@ -201,7 +215,7 @@ function advanceCostUpdates(actor, aptitudes = actor.system.aptitudes) {
       const a = it.system.aptSource
         ? resolveTalentAptitudes(it.name, it.system.aptitudes || [], it.system.aptSource, defs)
         : (it.system.aptitudes || []);
-      return { _id: it.id, "system.cost": talentCostXP(it.system.tier, a, apts,
+      return { _id: it.id, "system.cost": talentCostXP(it.system.tier, a, aptitudesForStep(actor, apts, stepId("talent", it.id)),
         talentCategory(actor, it.name), { name: it.name, patron: actor.system.patronGod, actor,
           specialization: it.system.specialization }) };
     });
@@ -226,8 +240,12 @@ export async function recalcAllAdvanceCosts(actor) {
 /**
  * Сколько опыта вернёт смена набора Склонностей (минус — сколько придётся
  * доплатить). Считает тем же проходом, что и сам пересчёт, ничего не записывая.
+ * outcastKey — какую Склонность даёт Путь Изгоя (не передан — прежняя).
  */
-export const aptitudeRefund = (actor, aptitudes) => refundOf(actor, withRulesCache(() => advanceCostUpdates(actor, aptitudes)));
+export function aptitudeRefund(actor, aptitudes, outcastKey) {
+  const { flag, keepsPrices } = outcastAfter(actor, aptitudes, outcastKey);
+  return keepsPrices ? 0 : refundOf(actor, withRulesCache(() => advanceCostUpdates(withOutcast(actor, flag), aptitudes)));
+}
 
 /** Тот же персонаж с другим богом и Стереотипом: только чтобы спросить цены, сам актор не меняется. */
 export function withPatron(actor, { god, stereotype }) {
@@ -253,10 +271,14 @@ function refundOf(actor, { system, items }) {
   return refund;
 }
 
-/** Смена склонностей → полный пересчёт цен (recalcAllAdvanceCosts, стр. 24). */
-export async function setAptitudes(actor, list) {
-  await actor.update({ "system.aptitudes": list });
-  await recalcAllAdvanceCosts(actor);
+/**
+ * Смена склонностей → полный пересчёт цен (recalcAllAdvanceCosts, стр. 24). Ушла
+ * только Склонность Пути Изгоя — цены остаются: книга пересчёт отменяет.
+ */
+export async function setAptitudes(actor, list, outcastKey) {
+  const { flag, keepsPrices } = outcastAfter(actor, list, outcastKey);
+  await actor.update({ "system.aptitudes": list, ...(flag && { [`flags.warhammer-dbc.${OUTCAST_FLAG}`]: flag }) });
+  if (!keepsPrices) await recalcAllAdvanceCosts(actor);
 }
 
 // ── Записи Групп Навыков ────────────────────────────────────────────────────
@@ -624,7 +646,7 @@ export function activateAdvanceListeners(html, actor, { addGroupSkill, pickTalen
     ev.preventDefault();
     const item = actor.items.get(ev.currentTarget.dataset.talent);
     if (!item) return;
-    const apts = charAptitudeSet(actor.system.aptitudes);
+    const apts = aptitudesForStep(actor, charAptitudeSet(actor.system.aptitudes), stepId("talent", item.id));
     const a = item.system.aptSource
       ? resolveTalentAptitudes(item.name, item.system.aptitudes || [], item.system.aptSource,
           { skills: SKILLS_DEF, groupSkills: GROUP_SKILLS_DEF })

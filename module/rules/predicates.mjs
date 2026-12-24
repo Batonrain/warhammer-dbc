@@ -902,6 +902,9 @@ export const PREDICATES = {
     return hasBlackCarapace(t);
   },
 
+  // Хирургически установленный и исправный имплант с этим именем: { hasInstalledImplant: "Preomnor" }.
+  hasInstalledImplant: (actor, ctx, value) => list(value).every(name => hasInstalledImplant(actor, name)),
+
   // «Накладывает штраф –10 на все тонкие манипуляции пальцами. Черный
   // Панцирь Космодесантников убирает этот штраф» (стр. 233, та же глава, что
   // targetKeepsNimbleInArmour выше) — здесь про самого АКТОРА (тест Навыка он

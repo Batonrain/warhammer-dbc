@@ -239,6 +239,8 @@ export function effectAppliesTo(target, ctx) {
   // Toxic (module/hooks.mjs::_applyWeaponPropEffect, condition==="poisoned").
   // Болезнь — отдельный scope "disease" ниже, не этот.
   if (scope === "poison") return ctx.poisonTest === true;
+  // Яд съеден или выпит, а не попал в рану: препарат «в еде» (sheets/tabs/drugs.mjs) и алкоголь (combat/alcohol.mjs) — Преомнор.
+  if (scope === "poisoningested") return ctx.poisonIngested === true;
   // Тест заражения болезнью (combat/disease-infection.mjs, wdbc-dbveg):
   // T±N из векторов болезни. Свой флаг, а не «char:t»: тот ловил бы любой тест
   // Стойкости (жару, радиацию, яд). Преимущество Крепкого как Камень и

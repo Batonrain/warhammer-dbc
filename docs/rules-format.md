@@ -97,6 +97,7 @@ when: {
 | `targetHasFaction` | строка или массив | то же про цель броска | да |
 | `charNotIn` | массив ключей характеристик | характеристика ТЕКУЩЕГО теста (`ctx.char`) не входит в список | да |
 | `charIn` | массив ключей характеристик | характеристика ТЕКУЩЕГО теста (`ctx.char`) входит в список (обратное `charNotIn`) | да |
+| `hasInstalledImplant` | строка или массив | имплант с таким именем хирургически установлен и исправен (Преомнор) | нет |
 | `testSense` | строка или массив (`sight`, `hearing`, `touch`, `smell`, `taste`) | игрок выбрал в окне теста Внимательности/Восприятия это чувство (`ctx.sense`); без выбора не срабатывает | да |
 | `mechadendriteTraining` | строка или массив (`utility`, `weapon`) | у актора есть Mechadendrite Use этого типа (специализация или скобки в имени Таланта); бонусы утилитарных мехадендритов | нет |
 | `hasCondition` | массив ключей `CONDITIONS_DEF` | у актора есть хотя бы одно из перечисленных Состояний | да |
@@ -257,6 +258,7 @@ export const PREDICATES = {
 | `mentalTrauma` | тест Ментальной Травмы (`ctx.mentalTrauma`): после Страха (`combat/fear.mjs`) и окно вкладки Расстройств (`sheets/tabs/disorders.mjs`) — Каталептический Узел Уничтожителей |
 | `ritual` | тест ритуала (`ctx.ritual`, `apps/ritual-cast.mjs`): «Храм Ужаса» Братства Ночи, +3 за Успех создания ужасающей местности (`rules/terror-ground.mjs`) |
 | `heat` / `cold` | тест против Жары / Холода окружения по отдельности (`ctx.heatTest` / `ctx.coldTest`, `combat/temperature-hazard.mjs`): Внутренняя Батарея — +10 против жары, −10 против холода (оба сразу ловит `hazard`) |
+| `poisonIngested` | тест против съеденного или выпитого яда (`ctx.poisonIngested`): препарат со способом приёма «Еда» и алкоголь — Преомнор |
 | `regeneration` | тест T Регенерации (`ctx.regeneration`, `combat/rubric-sorcerer.mjs::rollRegeneration`): Благословенная Автосимулякра Good/Best.Q +20 |
 | `disarmResist` | встречный тест «удержать оружие» против Обезоруживания (`ctx.disarmResist`, `combat/opposed-contest.mjs`): Оружейные Зажимы (+20 — «выбить оружие −20»), Вирус Облитератора |
 | `interrogation` | сопротивление допросу (`ctx.interrogation`): встречный тест Воли жертвы в диалоге пытки (`apps/torture.mjs`), Ортопрокси |

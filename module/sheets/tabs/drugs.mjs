@@ -29,7 +29,7 @@ import { isReplicantSerum, takeSerum } from "../../combat/replicant.mjs";
 // Спасбросок цели против яда (книга «Яды», wdbc-x1nz.4): характеристика +
 // модификатор яда с предмета + модификатор его Качества — своя таблица,
 // отдельная от общей module/constants/quality.mjs (та — для владельца).
-import { poisonResistPart } from "../../rules/poison-resist.mjs";
+import { poisonResistPart, isIngestedPoison } from "../../rules/poison-resist.mjs";
 import { poisonResistReroll } from "../../rules/squat-traits.mjs";
 import { rollD100WithReroll } from "../../rules/test-kind-widget.mjs";
 // «Иммунных к психосилам (вроде Парий)» (книга «Эликсиры») — книжный пример
@@ -604,7 +604,7 @@ export async function rollPoisonResistTest(actor, item) {
   // реально кидающего тест против яда (свойство оружия Toxic, hooks.mjs) —
   // Преимущество Крепкого как Камень/Живучести Сплайса (squat-traits.mjs)
   // подключается ниже этим же тегом, а не второй отдельной проверкой.
-  const ruleMods = collectTestMods(actor, { kind: "skill", char: charKey, poisonTest: true });
+  const ruleMods = collectTestMods(actor, { kind: "skill", char: charKey, poisonTest: true, poisonIngested: isIngestedPoison(item) });
   const eff = charTotal + mod + ruleMods.total;
   const abbr = charBookAbbr(charKey);
 

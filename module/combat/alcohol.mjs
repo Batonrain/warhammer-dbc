@@ -46,7 +46,7 @@ export async function applyAlcoholDrink(actor, item) {
   const decadence = hasResilienceTalent(actor, "decadence");
 
   const t = Number(actor.system?.characteristics?.t?.total) || 0;
-  const ruleMods = collectTestMods(actor, { kind: "skill", char: "t", poisonTest: true });
+  const ruleMods = collectTestMods(actor, { kind: "skill", char: "t", poisonTest: true, poisonIngested: true });
   const stack = alcoholDrinkPenalty(before.drinks);
   const threshold = t + stack + ruleMods.total;
   const roll = await new Roll("1d100").evaluate();

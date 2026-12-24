@@ -6,7 +6,7 @@
 import { psyDurationFor, psyTimedState, psyTimedActive, PSY_TIMED_FLAG, combatOfCaster } from "../../rules/psy-duration.mjs";
 import { psyVariantKind } from "../../rules/psy-variant-specs.mjs";
 import { isTouchPower, touchUsedThisRound, PSY_TOUCH_FLAG } from "../../rules/psy-touch.mjs";
-import { phenFxFor, phenFxHtml, noManifestBlocks } from "../../combat/psy-phen-fx.mjs";
+import { phenCardFx, noManifestBlocks } from "../../combat/psy-phen-fx.mjs";
 import { CHOIR_FLAG, choirBonus, choirBlocksManifest } from "../../rules/psychic-choir.mjs";
 import { SACRIFICE_FLAG, sacrificeEprBonus, sacrificeIgnoresPhenomena } from "../../rules/sacrifice.mjs";
 import { hitLocation as rollHitLocation, locationForHit } from "../../combat/attack-outcome.mjs";
@@ -62,7 +62,7 @@ import { autoModsTotal, autoTestMods } from "../../rules/roll-mods.mjs";
 import { nailsForcePeril } from "../../rules/khorne-berserker.mjs";
 import { resolveTest } from "../../rules/resolve-test.mjs";
 import { getPsychicVessel, familiarPathBlock } from "../../rules/psychic-vessel.mjs";
-import { manifestEprFlags, safeModeEpr, CHILD_OF_THE_WARP_PUSH_BONUS, disciplineEprBonus, psiAmplifier, psyDamagePR } from "../../rules/psyker.mjs";
+import { manifestEprFlags, safeModeEpr, CHILD_OF_THE_WARP_PUSH_BONUS, disciplineEprBonus, psiAmplifier, psyDamagePR, signedMod } from "../../rules/psyker.mjs";
 import { techniqueFocusFor, TECHNIQUE_FOCUS_TEST_BONUS, TECHNIQUE_FOCUS_PHEN_MOD,
          psychicSpiteApplies, hasPsychicSpite, normalizeSpiteChoice, PSYCHIC_SPITE_BONUS,
          manifestPrCeiling, RESURGENCE_FLAG,
@@ -494,8 +494,9 @@ export function showManifestDialog(actor, item, extraOpts = {}) {
                     discEpr: disciplineEprBonus(actor, item).bonus, ampEpr: amp.epr };
   const talentRows = [
     psyMeta.discEpr ? `<div class="pm-note">${esc(disciplineEprBonus(actor, item).labels.join(", "))} к эPR этой силы (дисциплина) — учтено.</div>` : "",
-    amp.label ? `<div class="pm-note">${esc(amp.label)}: ${[amp.epr && `+${amp.epr} эPR`, amp.phen && `+${amp.phen} к броску Феномена`,
-      amp.peril && `+${amp.peril} к броску Прорыва`].filter(Boolean).join(", ")} — учтено.</div>` : "",
+    amp.label ? `<div class="pm-note">${esc(amp.label)}: ${[amp.epr && `+${amp.epr} эPR`, amp.phen && `${signedMod(amp.phen)} к броску Феномена`,
+      amp.peril && `${signedMod(amp.peril)} к броску Прорыва`, amp.filter && `+${amp.filter} к вашим тестам против своих Феноменов и Прорывов`,
+      amp.hidden && "перед психотестом бросок W−30 на скрытие следов"].filter(Boolean).join(", ")} — учтено.</div>` : "",
     owlMod ? `<div class="pm-note">Совиное Перо: цель несёт вашу личную руну — +${OWL_FEATHER_BONUS} к психотесту — учтено.</div>` : "",
     techFocus ? `<div class="pm-note">Фокус Техники: +${TECHNIQUE_FOCUS_TEST_BONUS} к психотесту этой силы, ${TECHNIQUE_FOCUS_PHEN_MOD} к её Феноменам — учтено.</div>`
       : (hasTechniqueFocus(actor) ? `<div class="pm-note" style="opacity:.75;">Фокус Техники: выбранная сила записана в поле «Специализация» Таланта; для «${esc(item.name)}» не выбрана.</div>` : ""),
@@ -1141,6 +1142,16 @@ export async function executePsychotest(actor, item, opts) {
   const talentLines = [];
   if (discEpr.bonus) talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;">эPR по дисциплине силы: ${esc(discEpr.labels.join(", "))}.</div>`);
   if (amp.epr && !opts.enunciation) talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;">${esc(amp.label)}: +${amp.epr} эPR.</div>`);
+  // Скрытый резонанс (Best.Q Пси-Усилителя): «Перед манифестацией психосилы персонаж может пройти тест W–30 и при
+  // успехе сокрыть все следы манифестации». Тест бесплатный, бросается сам; переброс психотеста его не повторяет.
+  const traceRolls = [];
+  if (amp.hidden && !opts.enunciation && !opts.reroll) {
+    const tr = await new Roll("1d100").evaluate();
+    traceRolls.push(tr);
+    const traceAt = (actor.system.characteristics?.wp?.total ?? 0) - 30;
+    talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;">Скрытый резонанс (W−30): порог ${traceAt}, бросок <b>${tr.total}</b> — ${testOutcome(tr.total, traceAt).success
+      ? "Успех, следов манифестации не осталось: силу по следу не изучить" : "Провал, следы манифестации остались"}.</div>`);
+  }
   const whisperAsked = hasWarpWhisper(actor) ? Math.max(0, Math.trunc(Number(opts.whisper) || 0)) : 0;
   const whisperX = Math.min(whisperAsked, Math.max(0, ePR - 1));
   if (whisperX > 0) {
@@ -1385,7 +1396,7 @@ export async function executePsychotest(actor, item, opts) {
   if (ruleRerollNote) talentLines.push(ruleRerollNote);
   let { success, deg } = testOutcome(rv, threshold);
   const allRolls = focusRoll ? [roll, focusRoll] : [roll];
-  allRolls.push(...conduitRolls);
+  allRolls.push(...traceRolls, ...conduitRolls);
 
   // Аэльдари, Безопасный режим: авто-успех, число успехов = тPR (mPR)
   if (opts.eldar && opts.mode === "safe") {
@@ -1495,7 +1506,7 @@ export async function executePsychotest(actor, item, opts) {
 
   if (phenomena && await vampirePhenomenon(actor, talentLines, allRolls)) phenomena = false;
   if (phenomena && sustainPhenLine) talentLines.push(sustainPhenLine);
-  if (phenomena && ampPhen) talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;color:#a33;">${esc(amp.label)}: +${ampPhen} к броску Феномена.</div>`);
+  if (phenomena && ampPhen) talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;${ampPhen > 0 ? "color:#a33;" : ""}">${esc(amp.label)}: ${signedMod(ampPhen)} к броску Феномена.</div>`);
 
   // Исчисления: снять 1 эPR ради −2×I.b к броску Феномена. Спрашиваем только
   // когда Феномен действительно выпал, есть что снимать (эPR ≥ 2) и мод не нулевой.
@@ -1949,7 +1960,7 @@ export async function executePsychotest(actor, item, opts) {
           <div class="psy-phen-header">⚠️ Психический Феномен (бросок ${phenVal}${phenMod !== 0 ? `, мод ${phenMod >= 0 ? "+" : ""}${phenMod}` : ""})${favouredNote}</div>
           <div class="psy-phen-name">${phen.label}</div>
           <div class="psy-phen-text">${phen.text}</div>
-          ${phen.overflow ? "" : phenFxHtml(phenFxFor(phen.label, { daemonicNature: !!NAT.ignoresOwnPhenomena }), actor.uuid)}
+          ${phen.overflow ? "" : phenCardFx(actor, phen, { daemonicNature: !!NAT.ignoresOwnPhenomena })}
         </div>`;
 
     // Прорыв (если Феномен переходит в Прорыв); усиленная Шпилем сила — шпиль взрывается вместо Прорыва.
@@ -1964,7 +1975,7 @@ export async function executePsychotest(actor, item, opts) {
             <div class="psy-peril-header">💀 ВАРП-ПРОРЫВ! (бросок ${perilRoll.total})${perilRoll.note}</div>
             <div class="psy-peril-name">${peril.label}</div>
             <div class="psy-peril-text">${peril.text}</div>
-            ${phenFxHtml(phenFxFor(peril.label, { peril: true }), actor.uuid)}
+            ${phenCardFx(actor, peril, { peril: true })}
           </div>`;
     }
     // «Усмирение Варпа» (Очко Бесчестия, Cor 20+) — переброс Феномена/Прорыва
@@ -1995,7 +2006,7 @@ export async function executePsychotest(actor, item, opts) {
             <div class="psy-peril-header">💀 ВАРП-ПРОРЫВ ${i + 1} из 2: ${esc(item.name)} (бросок ${perilRoll.total})${perilRoll.note}</div>
             <div class="psy-peril-name">${peril.label}</div>
             <div class="psy-peril-text">${peril.text}</div>
-            ${phenFxHtml(phenFxFor(peril.label, { peril: true }), actor.uuid)}
+            ${phenCardFx(actor, peril, { peril: true })}
           </div>`;
     }
     phenSection += warpLockButtonsHtml(actor);
@@ -2018,7 +2029,7 @@ export async function executePsychotest(actor, item, opts) {
           <div class="psy-peril-header">💀 ВАРП-ПРОРЫВ! Гвозди Мясника (бросок ${perilRoll.total})${perilRoll.note}</div>
           <div class="psy-peril-name">${peril.label}</div>
           <div class="psy-peril-text">${peril.text}</div>
-          ${phenFxHtml(phenFxFor(peril.label, { peril: true }), actor.uuid)}
+          ${phenCardFx(actor, peril, { peril: true })}
         </div>`;
     phenSection += warpLockButtonsHtml(actor);
   }
@@ -2028,7 +2039,7 @@ export async function executePsychotest(actor, item, opts) {
   // Корона Просперо (снаряжение, core стр. 251): Тзинчит при Феномене/Прорыве бросает 1d100 — 1–81 игнорирует сам, 99 — ещё Феномен.
   if (phenomena || perilTriggered) {
     const [{ crownOfProsperoHtml }, { isItemActive }] = await Promise.all([import("../../combat/crown-of-prospero.mjs"), import("../../apps/effects.mjs")]);
-    phenSection += await crownOfProsperoHtml(actor, allRolls, { isActive: isItemActive });
+    phenSection += await crownOfProsperoHtml(actor, allRolls, { isActive: isItemActive, phenMod, daemonicNature: !!NAT.ignoresOwnPhenomena });
   }
   talentLines.push(...await eliteManifestAfter(actor, item, opts, { success, deg, ePR, phenomena, perilTriggered }));
   // Искра Ненависти: 1 непоглощаемый E в голову за применение (Good — Cor+10, Best — без урона).

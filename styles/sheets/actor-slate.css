@@ -198,8 +198,9 @@ body.wh-classic-ui .wh-slate .window-title { display: block; }
   filter: brightness(calc(1 / var(--dp-bright, 1))) saturate(calc(1 / var(--dp-sat, 1))) hue-rotate(calc(-1 * var(--dp-hue, 0deg)));
 }
 
-/* Бонус и штраф разворачиваются обратно: у Кхорна сдвиг тона меняет зелёный с красным местами. */
-.wh-slate.chaos-heretic :is(.dossier-tab, .combat-cog) :is(.st-plus, .st-minus) {
+/* Бонус, штраф и буквы цен разворачиваются обратно: у Кхорна сдвиг тона меняет зелёный с красным местами. */
+.wh-slate.chaos-heretic :is(.dossier-tab, .combat-cog) :is(.st-plus, .st-minus),
+.wh-slate.chaos-heretic :is(.dev-strip, .stats-cog, .talents-tab) :is(.cat-ally, .cat-neutral, .cat-enemy) {
   filter: brightness(calc(1 / var(--dp-bright, 1))) saturate(calc(1 / var(--dp-sat, 1))) hue-rotate(calc(-1 * var(--dp-hue, 0deg)));
 }
 

@@ -79,6 +79,11 @@ export function psyRatingParts({ talent, chains = 0, rating = 0, effects = [] })
  * «+1 эPR … +15 к варп-феноменам и +5 к варп-прорывам». Качество меняет все три
  * числа: Poor.Q — без эPR, +20/+10; Good.Q — +10 и без Прорывов; Best.Q — без
  * дефекта. Действует только установленный имплант.
+ *
+ * Выборы Best.Q: «Чистый канал» — +2 эPR вместо +1; «Успокаивающий резонанс» —
+ * −10 к Феноменам и Прорывам; «Пси-фильтр» — +20 к своим тестам против Феноменов
+ * и Прорывов, которые вызвал сам (combat/psy-phen-fx.mjs); «Скрытый резонанс» —
+ * тест W−30 перед манифестацией скрывает её следы (sheets/tabs/psychic.mjs).
  */
 const PSI_AMPLIFIER = Object.freeze({
   poor:   { epr: 0, phen: 20, peril: 10 },
@@ -87,16 +92,20 @@ const PSI_AMPLIFIER = Object.freeze({
   best:   { epr: 1, phen: 0,  peril: 0 }
 });
 
-/** Вклад Пси-Усилителя в манифестацию: { epr, phen, peril, label } (нет импланта — нули). */
+/** Вклад Пси-Усилителя: { epr, phen, peril, filter, hidden, label } (нет импланта — нули). */
 export function psiAmplifier(actor) {
   const item = [...(actor?.items ?? [])].find(i => i?.type === "implant" && itemHasName(i, "Psi-Amplifier") && isImplantActive(i));
-  if (!item) return { epr: 0, phen: 0, peril: 0, label: "" };
+  if (!item) return { epr: 0, phen: 0, peril: 0, filter: 0, hidden: false, label: "" };
   const { key, abbr } = qualityInfo(item.system?.quality);
   const nums = { ...(PSI_AMPLIFIER[key] ?? PSI_AMPLIFIER.best) };
-  // Выбор Best.Q «Чистый канал»: «бонус к эPR становится +2» (не складывается). Остальные три — за столом.
-  if (key === "best" && (item.system?.chosenEffects ?? []).some(e => e?.label === "Чистый канал")) nums.epr = 2;
-  return { ...nums, label: `Пси-Усилитель (${abbr})` };
+  const chosen = label => key === "best" && (item.system?.chosenEffects ?? []).some(e => e?.label === label);
+  if (chosen("Чистый канал")) nums.epr = 2;   // «бонус к эPR становится +2» — не складывается
+  if (chosen("Успокаивающий резонанс")) Object.assign(nums, { phen: -10, peril: -10 });
+  return { ...nums, filter: chosen("Пси-фильтр") ? 20 : 0, hidden: chosen("Скрытый резонанс"), label: `Пси-Усилитель (${abbr})` };
 }
+
+/** Число со знаком: прибавка импланта бывает и отрицательной. */
+export const signedMod = n => n < 0 ? `−${-n}` : `+${n}`;
 
 /** Child of the Warp / Дитя Варпа: «+1 PR при Усиленной манифестации». */
 export const CHILD_OF_THE_WARP_PUSH_BONUS = 1;
