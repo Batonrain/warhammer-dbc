@@ -222,5 +222,5 @@ async function postHordeDamageCard(horde, d) {
         <div class="roll-damage-meta">Магнитуда: <b>${d.before}</b> → <b>${d.after}</b></div>
       </div>`
     ]
-  }, { speaker: { alias: "Система" }, sound: false });
+  }, { speaker: { alias: "Система" }, sound: false, flags: { "warhammer-dbc": { damageTo: horde.uuid } } });
 }

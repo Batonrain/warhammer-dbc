@@ -680,7 +680,7 @@ export async function applyDamageToVehicle(actor, damageData) {
       pilotLine,
       paybackHtml
     ]
-  }, { speaker: { alias: "Система" }, sound: false });
+  }, { speaker: { alias: "Система" }, sound: false, flags: { "warhammer-dbc": { damageTo: actor.uuid } } });
 }
 
 /**

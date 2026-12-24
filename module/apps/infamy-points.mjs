@@ -222,11 +222,12 @@ export async function spendFromInfamyPool(actor, amount, poolFullPath, { forced 
     tempSource: tempInfo?.source ?? "", tempRestriction: tempInfo?.restriction ?? "" };
 }
 
-function ipCard(meta, title, lines) {
+/** num — итог траты («+4»): в чате он стоит крупно в шапке карточки (helpers/chat-receipt.mjs). */
+function ipCard(meta, title, lines, num = "") {
   const sig = meta.sigil
     ? `<span class="wh-dp-card-sigil" style="-webkit-mask:url('${meta.sigil}') center/contain no-repeat;mask:url('${meta.sigil}') center/contain no-repeat"></span>`
     : "";
-  return `<div class="wh-dp-card" style="--gc:${meta.gc};--gc2:${meta.gc2};">
+  return `<div class="wh-dp-card" style="--gc:${meta.gc};--gc2:${meta.gc2};"${num ? ` data-num="${num}"` : ""}>
       <div class="wh-dp-card-h">${sig}${title}</div>
       ${lines.map(l => `<div class="wh-dp-card-r">${l}</div>`).join("")}
     </div>`;
@@ -392,6 +393,7 @@ export async function spendInfamy(actor, key, { godKey, ipFullPath, ipMax, meta,
     }
   }
   const rolls = [];
+  let num = "";
 
   let fatRes = null;
   if (key === "surge") {
@@ -427,6 +429,7 @@ export async function spendInfamy(actor, key, { godKey, ipFullPath, ipMax, meta,
       healed = Math.min(healed, cap.allowed);
       upd["system.wounds.value"] = Math.min(wmax, val + healed);
     }
+    num = `+${healed}`;
     lines.push(`Исцеление: восстановлено <b>${healed}</b> Ран${clearNeg && cap.allowed >= crit ? ", сняты Отрицательные Раны" : ""}.`);
     if (cap.blocked > 0) lines.push(`${cap.blocked} Ран от касания Парии не лечатся сверхъестественным — только обычным лечением.`);
   } else if (key === "speed") {
@@ -442,6 +445,7 @@ export async function spendInfamy(actor, key, { godKey, ipFullPath, ipMax, meta,
     lines.push("Приход в себя: снято Оглушение / Ступор / Шок.");
   } else if (key === "success" && patron.successBonusDice && cor >= (patron.successBonusDiceCor ?? Infinity)) {
     const r = await new Roll(patron.successBonusDice).evaluate(); rolls.push(r);
+    num = `+${r.total}`;
     lines.push(`Вспышка Гения: +<b>${r.total}</b> Успехов к успешному тесту.`);
     if (out) out.successBonus = r.total;
   } else {
@@ -473,7 +477,7 @@ export async function spendInfamy(actor, key, { godKey, ipFullPath, ipMax, meta,
         ? `<span style="font-size:0.82em;opacity:0.8;">Бесплатно (Ключевые Силы, раз в Раунд): Очко Бесчестия не потрачено. Осталось: <b>${ip}</b> / ${ipMax}.</span>`
         : spend.tempSpent
         ? `<span style="font-size:0.82em;opacity:0.8;">Из временного запаса: <b>${spend.tempSpent}</b>. Осталось Очков Бесчестия: <b>${spend.poolValue}</b> / ${ipMax}.</span>`
-        : `<span style="font-size:0.82em;opacity:0.8;">Осталось Очков Бесчестия: <b>${spend.poolValue}</b> / ${ipMax}.</span>`]),
+        : `<span style="font-size:0.82em;opacity:0.8;">Осталось Очков Бесчестия: <b>${spend.poolValue}</b> / ${ipMax}.</span>`], num),
     rolls, sound: rolls.length ? CONFIG.sounds.dice : undefined
   }, rollMode));
   return true;

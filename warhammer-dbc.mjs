@@ -230,6 +230,7 @@ import { setSystemPackLocks,
 import { importBooks }                from "./module/apps/books.mjs";
 import { registerHandlebarsHelpers }  from "./module/helpers/handlebars.mjs";
 import { registerHooks }              from "./module/hooks.mjs";
+import { registerChatReceipt }        from "./module/helpers/chat-receipt.mjs";
 import { registerCharacterStartButton } from "./module/apps/character-start.mjs";
 import { registerStatblockConverterButton } from "./module/apps/statblock/converter-app.mjs";
 import { showApplyDamageDialog }      from "./module/combat/damage.mjs";
@@ -1108,6 +1109,8 @@ Hooks.on("renderNoteConfig", (app, html) => {
 
 // Регистрируем hooks
 registerHooks();
+// После registerHooks: раскладка переставляет узлы карточки, а обработчики и свои кнопки к ним уже добавлены.
+registerChatReceipt();
 
 // Кнопка «Начать создание персонажа» в панели «Актёры» (apps/character-start.mjs):
 // с неё начинается новый персонаж — с выбора Уровня стартовой игры.

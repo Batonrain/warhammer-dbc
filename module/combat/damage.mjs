@@ -2719,7 +2719,8 @@ export async function applyDamageToActor(actor, damageData) {
       braveHeartSection,
       unrulySection
     ]
-  }, { speaker: { alias: "Система" }, sound: false });
+    // damageTo — чей портрет ставить в шапку: говорит карточку «Система» (helpers/chat-receipt.mjs).
+  }, { speaker: { alias: "Система" }, sound: false, flags: { "warhammer-dbc": { damageTo: actor.uuid } } });
 
   // Ходячая Оспа (стр. 471): «получении раны от любой рукопашной атаки Оспоходца,
   // что нанесла непоглощённый урон… бросок Т+0 или заразиться» — кнопка теста.

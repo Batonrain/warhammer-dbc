@@ -53,11 +53,12 @@
   background: #0e2a1c !important; color: var(--wh-cg-text) !important; border: 1px solid var(--wh-cg-border2) !important;
 }
 
-/* ── Кнопки в правой панели (Создать актёра / папку, Ресурсы группы) ── */
-#ui-right button, .sidebar-tab button, .directory .header-actions a {
+/* ── Кнопки в правой панели (Создать актёра / папку, Ресурсы группы) ──
+   Кнопки внутри сообщений красит ui/chat.css: там у главной свой цвет. */
+#ui-right button:not(:where(.message-content button)), .sidebar-tab button, .directory .header-actions a {
   background: #0e2a1c; color: var(--wh-cg-text); border: 1px solid var(--wh-cg-border2);
 }
-#ui-right button:hover { background: #15492f; box-shadow: 0 0 7px rgba(77,255,166,0.4); }
+#ui-right button:not(:where(.message-content button)):hover { background: #15492f; box-shadow: 0 0 7px rgba(77,255,166,0.4); }
 
 /* ── Левая панель управления сценой ── */
 #controls .control-tool, #scene-controls .control,
@@ -146,32 +147,10 @@ section.settings button, .settings-sidebar button, #game-settings button,
 #settings button i, section.settings button i { color: var(--wh-cg-accent) !important; }
 #settings h2, #settings h3, #settings .divider { color: var(--wh-cg-accent) !important; }
 
-/* ── Всплывающие сообщения чата (когда чат свёрнут) ── */
-/* Стилизуем ТОЛЬКО карточки сообщений; контейнер/список — прозрачные (без гигантского поля). */
-#chat-notifications .chat-message, #chat-notifications .message, #chat-notifications li.chat-message {
-  background: #08160e !important;
-  border: 1px solid var(--wh-cg-border) !important;
-  box-shadow: 0 0 8px rgba(0,0,0,0.55) !important;
-  color: var(--wh-cg-text) !important;
-}
+/* ── Всплывающие сообщения чата (когда чат свёрнут) ──
+   Сами карточки оформляет ui/chat.css, здесь только прозрачный список. */
 #chat-notifications, #chat-notifications ol, #chat-notifications > ol, #chat-notifications .chat-scroll {
   background: transparent !important; border: none !important; box-shadow: none !important;
-}
-
-/* ── Контраст текста чата (перебиваем дефолтный #444444 Foundry v13) ──
-   Якорь — подтверждённый инспектором класс <li.chat-message>, БЕЗ .message
-   и БЕЗ #chat-log (в этой сборке они ненадёжны). */
-.chat-message .message-sender, .chat-message h4.message-sender { color: #cfffe6 !important; }
-.chat-message .flavor-text { color: #9fe8c0 !important; }
-.chat-message .message-timestamp,
-.chat-message .message-metadata,
-.chat-message .whisper-to { color: #7fcfa4 !important; }
-.chat-message .message-content, .chat-message .message-content * { color: #e0ffee !important; }
-.chat-message .dice-formula, .chat-message .dice-total, .chat-message .dice-result,
-.chat-message .dice-tooltip, .chat-message .dice-tooltip *,
-.chat-message .dice-roll, .chat-message .dice-roll * { color: #eafff4 !important; }
-.chat-message .dice-formula, .chat-message .dice-total {
-  background: #0e2a1c !important; border: 1px solid var(--wh-cg-border2) !important;
 }
 
 /* ── Выпадающие списки <select>/<option> — тёмный фон, светлый текст ──
@@ -207,8 +186,10 @@ section.settings button, .settings-sidebar button, #game-settings button,
   border-radius: 4px !important; box-shadow: 0 0 7px rgba(77,255,166,0.6) !important;
 }
 
-/* Иконки сайдбара справа — небольшой отступ от края окна (не впритык). */
+/* Иконки сайдбара справа — небольшой отступ от края окна (не впритык). У открытой
+   панели отступ остаётся как у Foundry: панель заходит на него на 12px. */
 #sidebar-tabs { padding-right: 3px; }
+#sidebar:has(#sidebar-content.expanded) #sidebar-tabs { padding-right: 16px; }
 #ui-right { padding-right: 2px; }
 
 /* ── Встроенный трей костей ── */
@@ -223,14 +204,12 @@ section.settings button, .settings-sidebar button, #game-settings button,
 .wh-dt-head {
   display: flex; align-items: center; gap: 6px;
   cursor: pointer; user-select: none;
-  font-size: 0.76em; font-weight: bold; letter-spacing: 0.04em;
-  color: #7fe0a8; text-transform: uppercase;
+  font-size: 14px; color: #86d3a8;
 }
 .wh-dt-head:hover { color: #d8ffe8; }
 .wh-dt-caret { font-size: 0.9em; opacity: .8; }
 .wh-dt-head-formula {
-  margin-left: auto; text-transform: none; letter-spacing: 0;
-  font-size: 1.05em; color: #9af2c4;
+  margin-left: auto; color: #9af2c4;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%;
 }
 .wh-dt-body { display: flex; flex-direction: column; gap: 4px; }
@@ -258,7 +237,9 @@ section.settings button, .settings-sidebar button, #game-settings button,
 .wh-dt-roll { background: #15492f !important; color: #eafff4 !important; }
 .wh-dt-roll:hover { box-shadow: 0 0 8px rgba(77,255,166,0.6) !important; }
 
-/* ── Прокрутка ── */
-::-webkit-scrollbar-thumb { background: var(--wh-cg-border) !important; }
-::-webkit-scrollbar-thumb:hover { background: var(--wh-cg-border2) !important; }
-::-webkit-scrollbar-track { background: rgba(6,18,12,0.6) !important; }
+/* ── Прокрутка ──
+   Цвет берётся из переменной: пока Foundry задаёт scrollbar-color, правила
+   ::-webkit-scrollbar не действуют. Лента чата крутится справа, внутри панели;
+   Foundry ставит её полосу слева, у самых иконок. */
+body { --color-scrollbar: var(--wh-cg-border2); }
+#sidebar-content #chat .chat-scroll { direction: ltr; scrollbar-gutter: stable; }
