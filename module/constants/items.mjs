@@ -293,7 +293,7 @@ export const ARMOR_PROPERTIES = {
   // rating: текст Пути/группы (напр. «Варп-Пауки»), как у оружейного aspect —
   // хранится в system.propRatings.aspect (та же строка, что и у Gorget/
   // Protective, но текстом, не числом). Штраф −20 на ВСЕ тесты, пока не
-  // соответствует Пути — sheets/actor-sheet.mjs::_armorAspectModHtml
+  // соответствует Пути — sheets/roll-window/sources.mjs::armorAspectMods
   // (wdbc-8b5/wdbc-28ld), тот же общий диалог Навыка/Характеристики
   // (_showSkillRollDialog), что уже даёт Heavy/Stealthed. Матчинг текста
   // рейтинга с AZURIANE_PATHS — constants/aeldari-paths.mjs::findAspectPathKey.

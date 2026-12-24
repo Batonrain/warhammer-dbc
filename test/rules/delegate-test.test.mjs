@@ -124,7 +124,8 @@ describe("requestDelegatedTest — три роли не путаются мес�
     expect(msg.flags["warhammer-dbc"].delegatedTest).toEqual({
       kind: "healing",
       targetActorUuid: patient.uuid,   // ← пациент (effectTarget), НЕ Actor.Доктор
-      requesterActorUuid: patient.uuid
+      requesterActorUuid: patient.uuid,
+      executorActorUuid: doctor.uuid
     });
     expect(msg.content).toContain("Пациент"); // карточка называет ЦЕЛЬ эффекта — за кого просят сделать тест
   });
@@ -144,8 +145,20 @@ describe("requestDelegatedTest — три роли не путаются мес�
       kind: "genericTest",
       targetActorUuid: patient.uuid,
       requesterActorUuid: patient.uuid,
+      executorActorUuid: doctor.uuid,
       testKind: "skill", skillKey: "stealth", label: "Скрытность"
     });
+  });
+
+  it("свой тест (ответ на встречный): карточка зовёт бросить этим листом, а не «за другого»", async () => {
+    const owner = user("foe-user");
+    game.users = { players: [owner], filter: () => [] };
+    const mage = actor("Колдун"), foe = actor("Культист", { owners: ["foe-user"] });
+
+    await requestDelegatedTest({ requesterActor: mage, executorActor: foe, effectTargetActor: foe, kind: "opposedResponse" });
+
+    expect(captured.chat[0].content).toContain("листом <b>Культист</b>");
+    expect(captured.chat[0].content).not.toContain("тест за");
   });
 
   it("ГМ-пользователи тоже получают шёпот (видимость запроса за столом)", async () => {
@@ -202,6 +215,18 @@ describe("openDelegatedTest — диспетчеризация по kind", () =>
 
     expect(seen.executorActor).toBe(doctor);
     expect(seen.effectTargetActor).toBe(patient);
+  });
+
+  it("бросает тот, кого просили, а не назначенный персонаж игрока", async () => {
+    const main = actor("Главный"), foe = actor("Культист");
+    globalThis.fromUuid = async uuid => (uuid === foe.uuid ? foe : null);
+    game.user = { character: main };
+
+    let seen = null;
+    registerDelegatedTestOpener("test-kind-5", executorActor => { seen = executorActor; });
+    await openDelegatedTest({ kind: "test-kind-5", targetActorUuid: foe.uuid, executorActorUuid: foe.uuid });
+
+    expect(seen).toBe(foe);
   });
 
   it("opener получает третьим параметром весь payload — включая extra-поля (skillKey и т.п.)", async () => {

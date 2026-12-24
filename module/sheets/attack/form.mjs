@@ -10,7 +10,7 @@
 //  Здесь файл-лист: он не импортирует ни один из этих двух.
 // ══════════════════════════════════════════════════════════════════════════
 
-import { mergeReroll } from "../../rules/test-kind-widget.mjs";
+import { mergeReroll, readNamedReroll } from "../../rules/test-kind-widget.mjs";
 import { SEEKER_SIZE_RULES } from "../../rules/runic-shot.mjs";
 import { BROTHERHOOD_ARM_RULE } from "../../rules/brotherhood-arms.mjs";
 
@@ -88,14 +88,7 @@ export function readAttackForm(form, ammoConds) {
   // Выбранный переброс: −1 значит «без переброса». Именной (от правила)
   // важнее общего Кубика (Преимущество/Помеха) — тот же приём, что у диалога
   // Навыка/Характеристики (rules/test-kind-widget.mjs).
-  const rerollEl = el(".rule-reroll-opt:checked");
-  const rerollIdx = parseInt(rerollEl?.dataset?.idx ?? "-1");
-  const namedReroll = rerollIdx >= 0
-    // Подпись нужна дублям Ветерана (rules/veteran-doubles.mjs) — без неё
-    // Лорд Жнец/Убийца Чемпионов не узнавали свой бросок (QA 04.12).
-    ? { mode: rerollEl.dataset.mode, rolls: parseInt(rerollEl.dataset.rolls) || 2,
-        label: (rerollEl.text ?? rerollEl.parentElement?.textContent)?.trim() || "Переброс" }
-    : null;
+  const namedReroll = readNamedReroll(el(".rule-reroll-opt:checked"));
   const diceChoice = el(".dice-mode-opt:checked")?.value ?? "normal";
 
   return {

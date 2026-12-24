@@ -39,7 +39,7 @@ describe("onExtendedTestReroll", () => {
     expect(captured.dialog.window.title).toBe("Проверка: Медицина");
     expect(captured.dialog.content).toContain('id="extended-label" type="text" value="Вязь Зарока"');
     expect(captured.dialog.content).toContain('id="extended-goal" type="number" value="30"');
-    expect(captured.dialog.content).toContain('id="kind-extended" checked');
+    expect(captured.dialog.content).toMatch(/id="kind-extended"[^>]* checked/);
   });
 
   it("Навык можно сменить в селекте строки перед «Переоткрыть»", async () => {

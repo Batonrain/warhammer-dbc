@@ -98,8 +98,8 @@
 //    rollmod: skillScope/skillKey/specKey/specialty (как у skill, без
 //      rank) + value (число) + label (имя модификатора) → не создаёт
 //      ничего сам по себе, а ДОПИСЫВАЕТ запись в flags.warhammer-dbc.
-//      rollMods предмета (тот же массив, что читает _itemRollModsHtml() в
-//      actor-sheet.mjs) — галочка в диалоге броска нужного навыка.
+//      rollMods предмета (тот же массив, что читает ownMods() в
+//      sheets/roll-window/sources.mjs) — галочка в диалоге броска нужного навыка.
 //    poolMax: { value } → ActiveEffect на system.fate.max (final-фаза,
 //      тоже полностью пересчитывается каждый цикл — безопасно). Это одно и
 //      то же поле для «Очков Судьбы» (Империум) и «Очков Бесчестья»/Infamy

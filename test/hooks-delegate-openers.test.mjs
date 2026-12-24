@@ -163,18 +163,31 @@ describe("registerHooks() реально подключает делегиров
     const executor = actorWithSheet({ characteristics: { t: { total: 30 } } });
 
     await openDelegatedTestDirect("opposedResponse", executor, executor, {
-      testKind: "characteristic", charKey: "t", initiatorLabel: "Стойкость",
+      testKind: "characteristic", charKey: "t", initiatorLabel: "Запугивание",
       initiatorName: "Инициатор", initiatorSide: { threshold: 40, roll: 22, success: true, deg: 2 },
       safe: false
     });
 
     expect(executor.sheet._rollCharacteristic).toHaveBeenCalledTimes(1);
-    const [, , , , , opts] = executor.sheet._rollCharacteristic.mock.calls[0];
+    const [label, , , , , opts] = executor.sheet._rollCharacteristic.mock.calls[0];
+    // Бросок ответчика назван его Характеристикой, тест инициатора остаётся в самом запросе.
+    expect(label).toBe("Стойкость");
     expect(opts.effectTargetActor).toBeUndefined();
     expect(opts.opposedRequest).toEqual({
-      initiatorName: "Инициатор", initiatorUuid: null,
+      initiatorName: "Инициатор", initiatorUuid: null, initiatorLabel: "Запугивание",
       initiatorSide: { threshold: 40, roll: 22, success: true, deg: 2 }, safe: false
     });
+  });
+
+  it("opposedResponse на Навык — бросок назван Навыком ответчика", async () => {
+    const executor = actorWithSheet({ skills: { stealth: { total: 14 } } });
+
+    await openDelegatedTestDirect("opposedResponse", executor, executor, {
+      testKind: "skill", skillKey: "stealth", initiatorLabel: "Внимательность", initiatorName: "Инициатор", initiatorSide: {}
+    });
+
+    const [label, total, , , opts] = executor.sheet._rollSkill.mock.calls[0];
+    expect([label, total, opts.opposedRequest.initiatorLabel]).toEqual(["Скрытность", 14, "Внимательность"]);
   });
 
   // Мутационная проверка: если бы hooks.mjs забыл зарегистрировать kind (ровно

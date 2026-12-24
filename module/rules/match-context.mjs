@@ -8,7 +8,7 @@
  * Подходит ли модификатор к контексту броска. Тем же матчером пользуются
  * Особенности Происхождения (constants/homeworlds.mjs, homeworldRollMods) и
  * предметные ситуативные модификаторы Черт, Талантов и Снаряжения — см.
- * WarhammerCharacterSheet#_itemRollModsHtml в sheets/actor-sheet.mjs.
+ * ownMods в sheets/roll-window/sources.mjs.
  */
 export function matchesContext(when = {}, ctx = {}) {
   if (when.kind !== ctx.kind) return false;

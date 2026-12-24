@@ -105,56 +105,6 @@
   opacity: 0.75;
 }
 
-/* ── Комбинированный: два столбца (стр. 25, wdbc-y9i8) ──
-   Столбец А — перенесённые сюда JS-ом обычные #normal-test-block/Сложность
-   (те же узлы, не копия), столбец Б — независимая разметка. flex-wrap даёт
-   узкому окну сложить их вертикально вместо сжатия в нечитаемые полоски. */
-.cmb-columns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
-.cmb-col {
-  flex: 1 1 260px;
-  min-width: 220px;
-  border: 1px solid var(--wh-border);
-  border-radius: 3px;
-  padding: 8px;
-  background: var(--wh-parchment2);
-}
-
-.cmb-col-title {
-  font-weight: bold;
-  text-align: center;
-  margin-bottom: 6px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid var(--wh-border-light);
-}
-
-/* Внутри перенесённого #normal-test-block отступы дублировались бы с .cmb-col —
-   тут он уже не отдельная форма, а содержимое одного столбца. */
-.cmb-col-a #normal-test-block .roll-dlg-row,
-.cmb-col-a #normal-test-block .roll-dlg-row:last-child { margin-bottom: 6px; }
-
-.cmb-col-threshold {
-  margin-top: 6px;
-  padding: 4px 6px;
-  text-align: center;
-  font-weight: bold;
-  border-radius: 3px;
-  background: var(--wh-panel-mid);
-  color: var(--wh-text);
-}
-
-/* Тот столбец, чей Предел реально используется (min из двух) — «Тут: итоговый
-   Порог» из макета пользователя. */
-.cmb-col-threshold.cmb-threshold-used {
-  background: var(--wh-xp-current);
-  color: var(--wh-parchment);
-}
-
 #auto-outcome-note:not(:empty) {
   margin-bottom: 8px;
   padding: 3px 6px;
@@ -920,6 +870,61 @@ body.wh-aiming #board, body.wh-aiming canvas {
 }
 @media (prefers-reduced-motion: reduce) { .wh-atk * { transition: none; } }
 
+/* ═══════════════════════════════════════════════════════════════════════
+   Окно «Проверка» (wh-test): тот же чек, слева особые тесты
+   ═══════════════════════════════════════════════════════════════════════ */
+.wh-atk.wh-test { grid-template-columns: minmax(0, 1fr); }
+.wh-atk.wh-test.is-wide { grid-template-columns: minmax(0, 1fr) 339px; }
+.wh-test:not(.is-wide) .wa-check { border-left: 0; }
+.wh-test .is-over { outline: 2px dashed var(--a-accent); outline-offset: -6px; }
+
+/* Строка со списком: подпись слева, значение у правого края, стрелка перед ним. */
+.wh-test .wa-pick > label { flex: none; }
+.wh-test .wa-pick select { flex: 0 1 auto; width: auto; min-width: 0; margin-left: auto; field-sizing: content; height: 26px; margin-right: -4px; padding: 0 4px 0 22px; text-align: right; text-align-last: right; border-color: transparent; }
+.wh-test .wa-step select { font-weight: 600; font-variant-numeric: tabular-nums; }
+.wh-test .wa-step select.st-plus { color: var(--a-plus) !important; }
+.wh-test .wa-step select.st-minus { color: var(--a-minus) !important; }
+.wh-atk-dialog .window-content .wh-test .wa-pick select { background-color: transparent !important; background-position-x: 5px !important; }
+.wh-atk-dialog .window-content .wh-test .wa-pick select:hover:not(:disabled) { background-color: #10301f !important; }
+.wh-test .wa-extra select { width: 62px; height: 26px; }
+.wh-test .wa-extra > b { min-width: 28px; text-align: right; }
+.wh-test .wa-add small { font-size: .87em; color: var(--a-mid); }
+.wh-test .wa-add small:empty { display: none; }
+.wh-test .wa-none { padding: 2px 12px 6px; font-size: .92em; line-height: 1.35; color: var(--a-mid); }
+
+.wh-test .wa-sum > b { font-size: 1.5em; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.wh-test #test-total { font-size: 2.7em; }
+.wh-test .wa-sum small { display: block; font-size: .92em; }
+.wh-test #test-reroll { height: 34px; margin-bottom: 8px; }
+.wh-test .wa-act { grid-template-columns: minmax(0, 1fr) auto; }
+.wh-test .wa-act select { height: 40px; }
+.wh-test .wa-act .form-footer { display: contents; }
+.wh-test .wa-act .form-footer button.roll { padding: 0 18px; }
+.wh-test .wa-tip { margin-top: 10px; font-size: .92em; line-height: 1.35; color: var(--a-warn); }
+.wh-test .wa-act .form-footer button.delegate, .wh-test .wa-quiet {
+  justify-self: start; width: auto; height: 28px; min-height: 0; margin: 0 0 0 -8px; padding: 0 8px; font: inherit;
+  color: var(--a-mid) !important; background: none !important; border: 0 !important; border-radius: 4px; box-shadow: none;
+}
+.wh-test .wa-act .form-footer button.delegate { grid-column: 1 / -1; }
+.wh-test .wa-act .form-footer button.delegate:hover, .wh-test .wa-quiet:hover { color: var(--a-text) !important; background: rgba(77,255,166,.1) !important; box-shadow: none; }
+
+/* Особый тест: его вопросы и ✕, который снимает галочку в меню. */
+.wh-test .wa-kind { display: grid; gap: 10px; min-width: 0; }
+.wh-test .wa-kind:not([hidden]) ~ .wa-kind { padding-top: 12px; border-top: 1px solid var(--a-line); }
+.wh-test .wa-kind > header { display: flex; align-items: center; justify-content: space-between; min-height: 24px; font-weight: 600; }
+.wh-test .wa-kind .wa-off { margin-right: 0; font-weight: 400; }
+.wh-test .wa-long { flex: 2 1 58%; }
+.wh-test .wa-brief { flex: 1 1 30%; }
+.wh-test .wa-field > .wa-val { padding: 0 10px; text-align: left; }
+.wh-test .wa-tick { display: flex; flex: 1 1 100%; align-items: center; gap: 9px; min-height: 26px; font-weight: 400; line-height: 1.25; color: inherit; cursor: pointer; }
+.wh-test #cmb-b-check .wa-add { margin-bottom: 10px; }
+.wh-test #cmb-b-check .wa-sum { padding-bottom: 0; }
+.wh-test .wa-got { display: flex; align-items: center; gap: 12px; min-height: 28px; font-size: .92em; }
+.wh-test .wa-got i { flex: 1; height: 8px; overflow: hidden; background: var(--a-field); border-radius: 4px; }
+.wh-test .wa-got i::before { content: ""; display: block; width: calc(var(--k, 0) * 100%); height: 100%; background: var(--a-accent); transition: width .2s ease-out; }
+.wh-test .wa-got .wa-quiet { margin: 0; }
+@media (max-width: 720px) { .wh-atk.wh-test.is-wide { grid-template-columns: minmax(0, 1fr); } }
+
 /* ══ Диалог выбора стартовых талантов ════════════════════════════════════ */
 .wh-talent-choices { padding: 6px 8px; display: flex; flex-direction: column; gap: 5px; }
 .wh-talent-choices .wtc-hint { margin: 0 0 4px; font-size: .84em; opacity: .8; }
@@ -1436,53 +1441,6 @@ body.wh-aiming #board, body.wh-aiming canvas {
 .wh-compendium-browser-btn {
   display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
 }
-/* ── Ассистенты (стр. 25) — блок в диалоге броска ── */
-.wh-skill-roll-form .assist-row { margin-bottom: 4px; }
-.wh-skill-roll-form .assist-row #assist-count { font-weight: bold; color: var(--wh-text); }
-.wh-skill-roll-form .assist-dropzone {
-  border: 1px dashed var(--wh-border);
-  border-radius: 3px;
-  padding: 5px 8px;
-  margin-bottom: 6px;
-  font-size: 0.82em;
-  color: #5a4a30;
-  text-align: center;
-  background: rgba(0,0,0,.03);
-  transition: background .1s, border-color .1s;
-}
-.wh-skill-roll-form .assist-dropzone.assist-dropzone-over {
-  border-color: var(--wh-red);
-  background: rgba(139,0,0,.08);
-}
-.wh-skill-roll-form .assist-dropzone.assist-dropzone-full {
-  opacity: .55;
-}
-.wh-skill-roll-form .assist-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-bottom: 8px;
-}
-.wh-skill-roll-form .assist-chip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  font-size: 0.85em;
-  padding: 2px 6px;
-  background: var(--wh-bg);
-  border: 1px solid var(--wh-border);
-  border-radius: 3px;
-}
-/* Помощник сверх лимита (Промышленный мир) — пометка у самой фишки. */
-.wh-skill-roll-form .assist-chip-beyond {
-  font-size: .82em; opacity: .75; font-style: italic; color: #2f6b3f;
-}
-.wh-skill-roll-form .assist-chip-remove {
-  width: auto; padding: 0 5px; background: none; border: none;
-  color: var(--wh-red); cursor: pointer; font-size: 1em;
-}
-
 
 /* ══ Диалог Вариаций бестиария (версия существа из книги) ════════════════ */
 .wh-actor-setup { padding: 6px 8px; display: flex; flex-direction: column; gap: 8px; }

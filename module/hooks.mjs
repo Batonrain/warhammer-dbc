@@ -484,20 +484,20 @@ export function registerHooks() {
     // ответчику нужен uuid ИНИЦИАТОРА (кто именно её встречный оппонент),
     // а не только имя/сторону — requesterActorUuid уже несёт общий конверт
     // rules/delegate-test.mjs, здесь только прокинут дальше в opposedRequest.
-    const opts = { opposedRequest: { initiatorName, initiatorUuid: requesterActorUuid, initiatorSide, safe } };
+    const opts = { opposedRequest: { initiatorName, initiatorUuid: requesterActorUuid, initiatorLabel, initiatorSide, safe } };
     if (testKind === "characteristic") {
       if (typeof sheet?._rollCharacteristic !== "function") {
         return ui.notifications?.warn(`У актора «${executorActor.name}» нет обычного листа персонажа — встречный тест так не открыть.`);
       }
       const total = executorActor.system.characteristics?.[charKey]?.total ?? 0;
-      return sheet._rollCharacteristic(initiatorLabel, CHARACTERISTICS[charKey]?.abbr ?? charKey, total, charKey, !!hideCharSelect, opts);
+      return sheet._rollCharacteristic(CHARACTERISTICS[charKey]?.label ?? charKey, CHARACTERISTICS[charKey]?.abbr ?? charKey, total, charKey, !!hideCharSelect, opts);
     }
     if (typeof sheet?._rollSkill !== "function") {
       return ui.notifications?.warn(`У актора «${executorActor.name}» нет обычного листа персонажа — встречный тест так не открыть.`);
     }
     if (warnSkillBlockedUntrained(executorActor, skillKey)) return;
     const def = SKILLS_DEF[skillKey];
-    return sheet._rollSkill(initiatorLabel, skillTotal(executorActor, skillKey), def?.char ?? charKey ?? "ag", { skill: skillKey }, opts);
+    return sheet._rollSkill(def?.label ?? skillKey, skillTotal(executorActor, skillKey), def?.char ?? charKey ?? "ag", { skill: skillKey }, opts);
   });
 
   // ── Обработчики кнопок в чате ────────────────────────────────────────────

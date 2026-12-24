@@ -33,7 +33,7 @@ export function linesHtml(parts) {
     return `<div class="wa-line${tone}"><span>${esc(label)}</span>${num}${off ? offButton(off, label) : ""}</div>`;
   }).join("");
 }
-const offButton = (key, label) =>
+export const offButton = (key, label) =>
   `<button type="button" class="wa-off" data-off="${esc(key)}" aria-label="Убрать: ${esc(label)}" title="Убрать">✕</button>`;
 
 /** Строка поправки со своим полем: видна, пока в ней не ноль или её добавили из меню. */
@@ -72,11 +72,12 @@ export function menuNotes(form, parts) {
 }
 
 /**
- * Меню и крестики чека. update пересчитывает окно.
+ * Меню и крестики чека. Галочка с data-first ставит в поле поправки это число,
+ * с data-close закрывает меню: дальше отвечать не в нём. tall — наибольшая высота меню.
  * @returns {() => void} показать строки поправок, в которых не ноль или которые добавили из меню
  */
-export function activateReceipt(form) {
-  const menu = form.querySelector("#atk-menu"), add = form.querySelector("#atk-add");
+export function activateReceipt(form, { menuId = "atk-menu", addId = "atk-add", tall = 460 } = {}) {
+  const menu = form.querySelector(`#${menuId}`), add = form.querySelector(`#${addId}`);
   if (!menu?.showPopover || !add) return () => {};
   const doc = form.ownerDocument, find = menu.querySelector(".wa-find");
   const extras = [...menu.querySelectorAll(`input[data-mod^="${EXTRA}"]`)]
@@ -100,29 +101,31 @@ export function activateReceipt(form) {
     if (focus) add.focus({ preventScroll: true });
   };
   const filter = () => {
+    if (!find) return;
     const words = find.value.trim().toLowerCase();
     for (const item of menu.querySelectorAll(".wa-item")) item.hidden = !item.textContent.toLowerCase().includes(words);
-    for (const group of menu.querySelectorAll("section")) group.hidden = !group.querySelector(".wa-item:not([hidden])");
+    for (const group of menu.querySelectorAll("section")) group.hidden = !!words && !group.querySelector(".wa-item:not([hidden])");
   };
   const open = () => {
     const button = add.getBoundingClientRect(), win = form.getBoundingClientRect();
     const vw = doc.documentElement.clientWidth, vh = doc.documentElement.clientHeight;
     // Слева от чека: порог виден, пока отмечаются условия. Не влезло — над кнопкой у края экрана.
     const width = 330, left = button.left - width - 18;
-    const top = Math.max(8, Math.min(win.top + 6, vh - 320));
     Object.assign(menu.style, {
       width: `${width}px`, left: `${left > 8 ? left : Math.max(8, Math.min(button.left, vw - width - 8))}px`,
-      top: `${top}px`, maxHeight: `${Math.min(460, vh - top - 12)}px`
+      maxHeight: `${Math.min(tall, vh - 20)}px`
     });
-    find.value = "";
+    if (find) find.value = "";
     filter();
     menu.showPopover();
+    menu.style.top = `${Math.max(8, Math.min(win.top + 6, vh - menu.offsetHeight - 12))}px`;
     add.setAttribute("aria-expanded", "true");
     doc.addEventListener("pointerdown", outside, true);
-    find.focus({ preventScroll: true });
+    (find ?? menu.querySelector("input:enabled"))?.focus({ preventScroll: true });
   };
   add.addEventListener("click", () => (menu.matches(":popover-open") ? close(true) : open()));
-  find.addEventListener("input", ev => { ev.stopPropagation(); filter(); });
+  find?.addEventListener("input", ev => { ev.stopPropagation(); filter(); });
+  menu.addEventListener("change", ev => { if (ev.target.checked && "close" in ev.target.dataset) close(true); });
   // Enter в меню иначе отправил бы форму, то есть бросил атаку; Esc закрыл бы окно.
   menu.addEventListener("keydown", ev => {
     if (ev.key === "Escape") close(true);
@@ -137,7 +140,7 @@ export function activateReceipt(form) {
   });
   // Поправка: галочка меню открывает строку с её исходным числом, снятая обнуляет.
   for (const { box, field, row } of extras) box.addEventListener("change", () => {
-    field.value = box.checked ? (field.defaultValue ?? "0") : "0";
+    field.value = box.checked ? (box.dataset.first ?? field.defaultValue ?? "0") : "0";
     row.hidden = !box.checked;
     if (!box.checked) return;
     close();

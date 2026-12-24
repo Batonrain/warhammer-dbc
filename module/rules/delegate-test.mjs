@@ -65,11 +65,15 @@ export async function requestDelegatedTest({ requesterActor, executorActor, effe
     ui.notifications?.warn(`У «${executorActor?.name ?? "исполнителя"}» нет активного игрока-владельца — попросите ГМа выполнить тест вручную.`);
     return false;
   }
-  const payload = { kind, targetActorUuid: effectTargetActor.uuid, requesterActorUuid: requesterActor?.uuid ?? null, ...extra };
+  const payload = { kind, targetActorUuid: effectTargetActor.uuid, requesterActorUuid: requesterActor?.uuid ?? null, executorActorUuid: executorActor.uuid, ...extra };
+  const asker = esc(requesterActor?.name ?? "Кто-то"), sheet = `листом <b>${esc(executorActor.name)}</b>`;
+  // Свой тест (ответ соперника) не «за другого»: исполнитель и цель эффекта один и тот же актор.
+  const ask = executorActor.uuid === effectTargetActor.uuid ? `${asker} ждёт ваш бросок ${sheet}.`
+    : `${asker} просит вас выполнить тест за <b>${esc(effectTargetActor.name)}</b> — Порог и последствия останутся привязаны к ней/нему, бросаете ${sheet}.`;
   const content = `
     <div class="wh-roll-result delegated-test-card">
       <div class="roll-header">📨 Запрос теста${label ? `: ${esc(label)}` : ""}</div>
-      <div class="roll-threshold">${esc(requesterActor?.name ?? "Кто-то")} просит вас выполнить тест за <b>${esc(effectTargetActor.name)}</b> — Порог и последствия останутся привязаны к ней/нему, бросаете своим листом.</div>
+      <div class="roll-threshold">${ask}</div>
       <button type="button" class="delegated-test-open" data-payload="${esc(JSON.stringify(payload))}">${esc(buttonLabel ?? "Открыть тест")}</button>
     </div>`;
   await ChatMessage.create({
@@ -97,7 +101,8 @@ export async function openDelegatedTest(payload) {
   if (!opener) return console.warn(`Warhammer DBC | Делегированный тест: неизвестный kind «${payload?.kind}».`);
   const effectTargetActor = payload.targetActorUuid ? await fromUuid(payload.targetActorUuid).catch(() => null) : null;
   if (!effectTargetActor) return ui.notifications?.warn("Цель запрошенного теста не найдена (удалена?).");
-  const executorActor = myLikelyActor();
+  // Бросает тот, кого просили; в карточках до 24.12.2026 его имени нет, там назначенный персонаж игрока.
+  const executorActor = (payload.executorActorUuid && await fromUuid(payload.executorActorUuid).catch(() => null)) || myLikelyActor();
   if (!executorActor) return ui.notifications?.warn("Нет назначенного персонажа/выбранного токена — откройте диалог вручную со своего листа и укажите цель сами.");
   await opener(executorActor, effectTargetActor, payload);
 }

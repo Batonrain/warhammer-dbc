@@ -19,6 +19,9 @@ const sheet = system => sheetOf(WarhammerCharacterSheet, {
   ...system
 });
 
+/** Отмеченное в меню «Условие или поправка». */
+const TICKED = "#test-menu [data-value]:checked";
+
 /** Открыть диалог броска и нажать «Бросок» с заданными полями и галочками. */
 async function pressRoll(system, fields = {}, checks = {}) {
   const promise = sheet(system)._showSkillRollDialog("Медицина", 45, "int", false, { skill: "medicae" });
@@ -37,28 +40,26 @@ describe("сложение галочек в диалоге броска", () =>
 
   it("три источника складываются: Происхождение, предмет, правило", async () => {
     const { modifier } = await pressRoll({}, {}, {
-      ".hw-mod:checked":   [checkbox(20)],
-      ".item-mod:checked": [checkbox(5)],
-      ".rule-mod:checked": [checkbox(10)]
+      [TICKED]: [checkbox(20), checkbox(5), checkbox(10)]
     });
     expect(modifier).toBe(35);
   });
 
   it("«ополовинить штраф» ополовинивает отрицательный итог", async () => {
     const { modifier } = await pressRoll({}, { "#skill-modifier": "-20" },
-      { ".hw-mod:checked": [checkbox(0, true)] });
+      { [TICKED]: [checkbox(0, true)] });
     expect(modifier).toBe(-10);
   });
 
   it("«ополовинить штраф» не трогает плюс", async () => {
     const { modifier } = await pressRoll({}, { "#skill-modifier": "20" },
-      { ".rule-mod:checked": [checkbox(0, true)] });
+      { [TICKED]: [checkbox(0, true)] });
     expect(modifier).toBe(20);
   });
 
   it("ополовинивание округляется в пользу персонажа: −25 даёт −12", async () => {
     const { modifier } = await pressRoll({}, { "#skill-modifier": "-25" },
-      { ".item-mod:checked": [checkbox(0, true)] });
+      { [TICKED]: [checkbox(0, true)] });
     expect(modifier).toBe(-12);
   });
 
@@ -71,11 +72,8 @@ describe("сложение галочек в диалоге броска", () =>
       { id: "x", label: "Проверочное правило", effects: [{ kind: "rollBonus", target: "skill:medicae", value: 10 }] }
     ]);
     try {
-      const { html, mods } = sheet({})._ruleRollModsHtml({ kind: "skill", skill: "medicae", char: "int" });
-      expect(mods).toHaveLength(1);
-      expect(html).toContain("rule-mod");
-      expect(html).toContain("Проверочное правило");
-      expect(html).toContain('data-value="10"');
+      sheet({})._showSkillRollDialog("Медицина", 45, "int", false, { skill: "medicae" });
+      expect(captured.dialog.content).toMatch(/class="own-mod" data-value="10" data-rule-id="x"[^>]*data-name="Проверочное правило"/);
     } finally {
       clearRuleSources();
       for (const [key, fn] of saved) registerRuleSource(key, fn);
@@ -222,12 +220,11 @@ describe("Вид теста: любой тест можно переключит
   // полноценного столбца Б (свой Навык/Характеристика, своя Сложность, свой
   // Модификатор), а не из одной строки «Второй тест» с ручным Пределом.
   it("Комбинированный: Порог — наименьший из двух (второй столбец — своя Характеристика)", async () => {
-    const { content } = await rollSkillWith({}, {
+    const { content } = await rollSkillWith({ characteristics: { int: { total: 40 }, ag: { total: 20 } } }, {
       roll: 25,
       fields: {
         "#kind-combined": true,
-        "#cmb-b-target-select": "char:ag", "#cmb-b-char-select": "ag",
-        "#cmb-b-target": "20", "#cmb-b-modifier": "0"
+        "#cmb-b-target-select": "char:ag", "#cmb-b-char-select": "ag", "#cmb-b-modifier": "0"
       }
     });
     // 25 меньше исходного Предела 45 (был бы Успех), но больше второго Предела
@@ -240,12 +237,11 @@ describe("Вид теста: любой тест можно переключит
   });
 
   it("Комбинированный: второй столбец — Навык (не голая Характеристика), с собственным Модификатором", async () => {
-    const { content } = await rollSkillWith({}, {
+    const { content } = await rollSkillWith({ skills: { medicae: { total: 50 } } }, {
       roll: 60,
       fields: {
         "#kind-combined": true,
-        "#cmb-b-target-select": "skill:medicae", "#cmb-b-char-select": "int",
-        "#cmb-b-target": "50", "#cmb-b-modifier": "10"
+        "#cmb-b-target-select": "skill:medicae", "#cmb-b-char-select": "int", "#cmb-b-modifier": "10"
       }
     });
     // Столбец А: 45. Столбец Б: 50+10=60 → min(45,60)=45, тест успешен на 60.
@@ -373,6 +369,20 @@ describe("Кубик: Преимущество/Помеха доступны н�
   });
 });
 
+describe("Кубик «Выбрать самому» (стр. 26)", () => {
+  const pick = (fields = {}, checks = {}) => pressRoll({}, fields, { ".dice-mode-opt:checked": [{ value: "ask" }], ...checks });
+
+  it("два броска, а какой оставить, спрашивает окно выбора", async () => {
+    expect(await pick()).toMatchObject({ confirmPick: true, reroll: { rolls: 2, mode: "keepBest" } });
+  });
+
+  it("именной переброс уже даёт второй бросок, третьего нет", async () => {
+    const named = { dataset: { idx: "0", mode: "keepBest", rolls: "2" }, text: "Локус (лучший из 2)" };
+    const result = await pick({}, { ".rule-reroll-opt:checked": [named] });
+    expect(result).toMatchObject({ confirmPick: true, reroll: { rolls: 2, label: "Локус (лучший из 2)" } });
+  });
+});
+
 // presetModifier (wdbc-5vf4, тест Сопротивления психосилы) — genericTest
 // (hooks.mjs) прокидывает число из payload делегирования в готовое поле
 // «Модификатор», чтобы цели не приходилось держать его в уме и вписывать
@@ -381,13 +391,13 @@ describe("presetModifier: готовый модификатор предзапо
   it("_rollCharacteristic передаёт presetModifier как начальное значение #skill-modifier", () => {
     const s = sheet({});
     s._rollCharacteristic("Стойкость", "T", 45, "t", true, { presetModifier: -5 });
-    expect(captured.dialog.content).toContain('id="skill-modifier" type="number" value="-5"');
+    expect(captured.dialog.content).toMatch(/id="skill-modifier"[^>]* value="-5"/);
   });
 
   it("без presetModifier поле остаётся 0, как раньше", () => {
     const s = sheet({});
     s._rollCharacteristic("Стойкость", "T", 45, "t", true);
-    expect(captured.dialog.content).toContain('id="skill-modifier" type="number" value="0"');
+    expect(captured.dialog.content).toMatch(/id="skill-modifier"[^>]* value="0"/);
   });
 });
 
@@ -436,10 +446,11 @@ function effectTarget(name, { items = [] } = {}) {
 }
 
 describe("делегированный тест (wdbc-uez7): _showSkillRollDialog с effectTargetActor", () => {
-  it("без effectTargetActor — поведение не меняется: нет заметки, «Цель» — как раньше", () => {
-    sheet({})._showSkillRollDialog("Медицина", 45, "int", false, { skill: "medicae" });
-    expect(captured.dialog.content).not.toContain("📨 За");
-    expect(captured.dialog.content).toContain('value="45"');
+  it("без effectTargetActor — поведение не меняется: нет заметки, «Цель» — как раньше", async () => {
+    const promise = sheet({})._showSkillRollDialog("Медицина", 45, "int", false, { skill: "medicae" });
+    expect(captured.dialog.content).not.toContain("бросаете листом");
+    await captured.press("roll", fakeForm());
+    expect(await promise).toMatchObject({ target: 45 });
   });
 
   it("с effectTargetActor — заметка «За …», Порог поднимается модификатором цели (:recipient)", async () => {
@@ -452,10 +463,10 @@ describe("делегированный тест (wdbc-uez7): _showSkillRollDialo
     ]);
     try {
       const patient = effectTarget("Пациент");
-      sheet({})._showSkillRollDialog("Медицина", 45, "int", false, { skill: "medicae" }, "base", { effectTargetActor: patient });
-      expect(captured.dialog.content).toContain("📨 За <b>Пациент</b>");
-      expect(captured.dialog.content).toContain("Высокий болевой порог");
-      expect(captured.dialog.content).toContain('value="55"'); // 45 + 10
+      const promise = sheet({})._showSkillRollDialog("Медицина", 45, "int", false, { skill: "medicae" }, "base", { effectTargetActor: patient });
+      expect(captured.dialog.content).toContain("За <b>Пациент</b>, бросаете листом");
+      await captured.press("roll", fakeForm());
+      expect(await promise).toMatchObject({ target: 55 }); // 45 + 10
     } finally {
       clearRuleSources();
       for (const [key, fn] of saved) registerRuleSource(key, fn);
@@ -465,7 +476,7 @@ describe("делегированный тест (wdbc-uez7): _showSkillRollDialo
   it("effectTargetActor === this.actor (та же цель) не считается делегированием — заметки нет", () => {
     const s = sheet({});
     s._showSkillRollDialog("Медицина", 45, "int", false, { skill: "medicae" }, "base", { effectTargetActor: s.actor });
-    expect(captured.dialog.content).not.toContain("📨 За");
+    expect(captured.dialog.content).not.toContain("бросаете листом");
   });
 
   it("кнопка «Делегировать» есть, когда effectTargetActor не задан; исчезает, когда это УЖЕ делегированный вызов", () => {
@@ -570,7 +581,7 @@ describe("onFailItemUuid (wdbc-tqfj): _rollCharacteristic доводит до ap
 });
 
 // wdbc-j814: авто-встречный тест — соперник берётся из game.user.targets,
-// галочка #opposed-auto заменяет ручной ввод Порога/Броска соперника.
+// выбор «ваша цель на сцене» заменяет ручной ввод Порога/Броска соперника.
 describe("авто-встречный тест (wdbc-j814)", () => {
   const realFromUuid = globalThis.fromUuid;
   const realUsers = globalThis.game.users;
@@ -611,8 +622,8 @@ describe("авто-встречный тест (wdbc-j814)", () => {
     // соперника (_resolveOpposedAuto), в этом порядке их и зовёт _rollSkill.
     captured.dice = [20, 60]; // мой 20<=45 успех, его 60>40 провал
     await captured.press("roll", fakeForm({
-      "#skill-target": "45", "#skill-modifier": "0", "#kind-opposed": true
-    }, { "#opposed-auto": [{ dataset: {}, checked: true }] }));
+      "#skill-target": "45", "#skill-modifier": "0", "#kind-opposed": true, "#opposed-foe": "target"
+    }));
     await promise;
 
     expect(captured.chat).toHaveLength(1);
@@ -627,8 +638,8 @@ describe("авто-встречный тест (wdbc-j814)", () => {
     const promise = s._rollSkill("Запугивание", 45, "wp", { skill: "intimidate" });
     captured.dice = [20, 21]; // мой 20<=45 успех, но соперник при пороге 999 громит степенью
     await captured.press("roll", fakeForm({
-      "#skill-target": "45", "#skill-modifier": "0", "#kind-opposed": true
-    }, { "#opposed-auto": [{ dataset: {}, checked: true }] }));
+      "#skill-target": "45", "#skill-modifier": "0", "#kind-opposed": true, "#opposed-foe": "target"
+    }));
     await promise;
     // Соперник (Порог 999, почти гарантированный высокий Успех) должен
     // побеждать — если резолвер сломан (например, всегда "mine"), тест падает.
@@ -641,8 +652,8 @@ describe("авто-встречный тест (wdbc-j814)", () => {
     const promise = s._rollSkill("Запугивание", 45, "wp", { skill: "intimidate" });
     captured.nextRoll = 20;
     await captured.press("roll", fakeForm({
-      "#skill-target": "45", "#skill-modifier": "0", "#kind-opposed": true
-    }, { "#opposed-auto": [{ dataset: {}, checked: true }] }));
+      "#skill-target": "45", "#skill-modifier": "0", "#kind-opposed": true, "#opposed-foe": "target"
+    }));
     await promise;
 
     expect(captured.chat).toHaveLength(2);
@@ -655,14 +666,48 @@ describe("авто-встречный тест (wdbc-j814)", () => {
     expect(payload.initiatorSide).toMatchObject({ threshold: 45, roll: 20 });
   });
 
+  it("«Система, сразу»: за соперника с активным владельцем бросает система, запрос ему не уходит", async () => {
+    const { opp } = playerOpponent("Ксерксот");
+    opp.system.characteristics.wp = { total: 40 };
+    const s = sheet({});
+    const promise = s._rollSkill("Запугивание", 45, "wp", { skill: "intimidate" });
+    captured.dice = [20, 60];
+    await captured.press("roll", fakeForm({ "#kind-opposed": true, "#opposed-foe": "target", "#opposed-who": "system" }));
+    await promise;
+    expect(captured.chat).toHaveLength(1);
+    expect(captured.chat[0].content).toContain("Вы побеждаете");
+  });
+
+  it("«Чем отвечает»: выбранная Характеристика заменяет книжную", async () => {
+    npcOpponent("Драго", { characteristics: { wp: { total: 999 }, s: { total: 10 } } });
+    const s = sheet({});
+    const promise = s._rollSkill("Запугивание", 45, "wp", { skill: "intimidate" });
+    captured.dice = [20, 60]; // 60 против Силы 10 провал, против Воли 999 был бы успех
+    await captured.press("roll", fakeForm({ "#kind-opposed": true, "#opposed-foe": "target", "#opposed-counter-char": "s" }));
+    await promise;
+    expect(captured.chat[0].content).toContain("Вы побеждаете");
+    expect(captured.chat[0].content).toContain("Соперник отвечает: Сила");
+  });
+
+  it("«Сравнить самим»: вписанные раньше числа соперника в бросок не идут", async () => {
+    npcOpponent("Драго");
+    const s = sheet({});
+    const promise = s._rollSkill("Запугивание", 45, "wp", { skill: "intimidate" });
+    captured.nextRoll = 20;
+    await captured.press("roll", fakeForm({ "#kind-opposed": true, "#opposed-foe": "none", "#opposed-threshold": "50", "#opposed-roll": "60" }));
+    await promise;
+    expect(captured.chat).toHaveLength(1);
+    expect(captured.chat[0].content).not.toContain("побеждает");
+  });
+
   it("Скрытность: соперник-NPC отвечает Внимательностью, а не Скрытностью (книга, стр. 61)", async () => {
     npcOpponent("Часовой", { skills: { stealth: { total: 999 }, awareness: { total: 10 } } });
     const s = sheet({});
     const promise = s._rollSkill("Скрытность", 45, "ag", { skill: "stealth" });
     captured.dice = [20, 60]; // мой 20<=45 успех; его 60 против Внимательности 10 — провал
     await captured.press("roll", fakeForm({
-      "#skill-target": "45", "#skill-modifier": "0", "#kind-opposed": true
-    }, { "#opposed-auto": [{ dataset: {}, checked: true }] }));
+      "#skill-target": "45", "#skill-modifier": "0", "#kind-opposed": true, "#opposed-foe": "target"
+    }));
     await promise;
     const content = captured.chat[0].content;
     expect(content).toContain("Вы побеждаете");
@@ -675,8 +720,8 @@ describe("авто-встречный тест (wdbc-j814)", () => {
     const promise = s._rollSkill("Очарование", 45, "fel", { skill: "charm" });
     captured.nextRoll = 20;
     await captured.press("roll", fakeForm({
-      "#skill-target": "45", "#skill-modifier": "0", "#kind-opposed": true
-    }, { "#opposed-auto": [{ dataset: {}, checked: true }] }));
+      "#skill-target": "45", "#skill-modifier": "0", "#kind-opposed": true, "#opposed-foe": "target"
+    }));
     await promise;
     const payload = captured.chat[1].flags["warhammer-dbc"].delegatedTest;
     expect(payload).toMatchObject({ testKind: "characteristic", skillKey: null, charKey: "wp", hideCharSelect: true });
@@ -955,8 +1000,8 @@ describe("Целеустремлённый Охотник (Мастер Казн
     for (const skill of ["command", "charm", "deceive", "inquiry"]) {
       resetCaptured();
       const { content, result } = await roll(hunterSheet(), skill, "disadvantage");
-      expect(content, skill).toMatch(/value="disadvantage" checked/);
-      expect(content, skill).not.toMatch(/value="normal" checked/);
+      expect(content, skill).toMatch(/value="disadvantage" selected/);
+      expect(content, skill).not.toMatch(/value="normal" selected/);
       expect(content, skill).toContain("Целеустремлённый Охотник");
       expect(result.reroll, skill).toMatchObject({ mode: "keepWorst" });
     }
@@ -965,11 +1010,11 @@ describe("Целеустремлённый Охотник (Мастер Казн
   it("другие Навыки и актор без Черты — Обычный кубик", async () => {
     resetCaptured();
     const { content } = await roll(hunterSheet(), "awareness", "normal");
-    expect(content).toMatch(/value="normal" checked/);
+    expect(content).toMatch(/value="normal" selected/);
     expect(content).not.toContain("Целеустремлённый Охотник");
     resetCaptured();
     const plain = await roll(sheet({}), "command", "normal");
-    expect(plain.content).toMatch(/value="normal" checked/);
+    expect(plain.content).toMatch(/value="normal" selected/);
     expect(plain.result.reroll ?? null).toBeNull();
   });
 });

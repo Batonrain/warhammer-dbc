@@ -98,11 +98,6 @@ export function sensePickerShown(ctx) {
   return skill === "awareness" || skill === "scrutiny" || String(ctx?.char ?? "").toLowerCase() === "per";
 }
 
-/** Разметка выпадающего списка чувств (первый пункт — «без уточнения»). */
-export function senseSelectHtml() {
-  return `<select id="sense-select"><option value="">— любое / не уточнять —</option>${SENSES.map(s => `<option value="${s.key}">${s.label}</option>`).join("")}</select>`;
-}
-
 /** Копия контекста с выбранным чувством (пусто — без поля). */
 export function withSense(ctx, key) {
   const next = { ...ctx };

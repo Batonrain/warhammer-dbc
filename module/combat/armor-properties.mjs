@@ -97,7 +97,7 @@ export function aggregateArmorAuto(props, ratings = {}) {
  * подобные) — плоская карта {skillKey: дельта}, суммируется по всем auto.
  * skillMod свойствам предмета. Отдельно от aggregateArmorAuto: тот считает
  * флаги для поглощения урона (damage.mjs), это — для диалога броска Навыка
- * (module/sheets/actor-sheet.mjs::_armorSkillModsHtml, wdbc-vzyi).
+ * (module/sheets/roll-window/sources.mjs::ownMods, wdbc-vzyi).
  */
 export function aggregateArmorSkillMods(props) {
   const out = {};

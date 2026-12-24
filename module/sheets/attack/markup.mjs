@@ -33,22 +33,25 @@ function charOptions({ actor, charKey, charSwapWhy, isMelee }) {
   }).join("");
 }
 
+/** Что даёт галочка правила, у которой нет числа. */
+export const ruleNote = m => [m.autoSuccess ? "автоуспех" : "", m.autoFail ? "автопровал" : "", m.successMul ? `Успехи ×${m.successMul}` : "",
+  m.successAdd ? `+${m.successAdd} Успеха при Успехе` : ""].filter(Boolean).join(", ");
+
 /** Галочки от реестра правил: те же данные, что у rules/roll-mods.mjs::ruleRollModsHtml. */
 const ruleChip = (m, i) => chip({
   attrs: `class="rule-mod" data-idx="${i}" data-value="${m.value || 0}" data-rule-id="${esc(m.ruleId || "")}"${
     m.setChar ? ` data-set-char="${esc(m.setChar)}"` : ""}${m.halvePenalty ? ' data-halve="1"' : ""}`,
-  name: plain(m.label), num: m.value ? signed(m.value) : "", checked: !!m.preChecked,
-  note: [m.autoSuccess ? "автоуспех" : "", m.autoFail ? "автопровал" : "", m.successMul ? `Успехи ×${m.successMul}` : "",
-    m.successAdd ? `+${m.successAdd} Успеха при Успехе` : ""].filter(Boolean).join(", ")
+  name: plain(m.label), num: m.value ? signed(m.value) : "", checked: !!m.preChecked, note: ruleNote(m)
 });
 
 /** Перебросы от правил: выбирается один, поэтому список, а не галочки. */
-const rerollField = rerolls => (rerolls.length ? field("atk-reroll", "Переброс", [
+export const rerollOptions = rerolls => [
   '<option value="" class="rule-reroll-opt" data-idx="-1" selected>Без переброса</option>',
   ...rerolls.map((r, i) => `<option value="${i}" class="rule-reroll-opt" data-idx="${i}" data-mode="${r.mode}" data-rolls="${r.rolls}"${
     r.limit ? ` data-limit="${esc(r.limit)}" data-source-uuid="${esc(r.source?.uuid || "")}"` : ""}>${esc(plain(r.label))} (${
     r.mode === "reverse" ? "обратить цифры" : `${r.mode === "keepWorst" ? "худший" : "лучший"} из ${r.rolls}`})</option>`)
-].join(""), { size: "wide" }) : "");
+].join("");
+const rerollField = rerolls => (rerolls.length ? field("atk-reroll", "Переброс", rerollOptions(rerolls), { size: "wide" }) : "");
 
 const diceSelect = `<select id="atk-dice" aria-label="Кубик">${[["normal", "Обычный бросок"], ["advantage", "Преимущество"], ["disadvantage", "Помеха"]]
   .map(([value, label]) => `<option class="dice-mode-opt" value="${value}"${value === "normal" ? " selected" : ""}>${label}</option>`).join("")}</select>`;

@@ -11,6 +11,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { captured, resetCaptured, sheetOf, fakeForm, checkbox } from "../support/foundry-stub.mjs";
 import { weaponFor, setTargets } from "../support/combat-fixtures.mjs";
 import { registerRuleSource, clearRuleSources, getRuleSources } from "../../module/rules/sources.mjs";
+import { ruleRollModsHtml } from "../../module/rules/roll-mods.mjs";
 
 // Динамический импорт: глобали Foundry должны быть на месте раньше листа.
 const { WarhammerCharacterSheet } = await import("../../module/sheets/actor-sheet.mjs");
@@ -59,7 +60,7 @@ describe("правила в диалоге атаки", () => {
   it("правило области «attack» даёт галочку", () => {
     onlyRule([{ kind: "rollBonus", target: "attack", value: 10 }]);
     const weapon = weaponFor();
-    const { html, mods } = sheetWith(weapon)._ruleRollModsHtml({
+    const { html, mods } = ruleRollModsHtml(sheetWith(weapon).actor, {
       kind: "attack", weaponClass: "basic", isMelee: false, char: "bs"
     });
     expect(mods).toEqual([{ ruleId: "r", label: "Проверочное правило", value: 10, halvePenalty: false }]);

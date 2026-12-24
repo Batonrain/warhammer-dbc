@@ -18,13 +18,20 @@ export function infamyBoostPool(actor) {
   return Math.max(0, Number(actor?.system?.fate?.value) || 0) + tempInfamyAmount(actor);
 }
 
+/** Что окно предлагает: запрет покровителя, варианты числа Очков, пояснения. null — персонаж платит не Бесчестием. */
+export function infamyBoostOffer(actor) {
+  if (!usesInfamyBoostField(actor)) return null;
+  const ban = patronBlocksInfamyAbility(actor, "boost");
+  return { ban, counts: infamyBoostOptions(ban ? 0 : infamyBoostPool(actor)),
+    notes: ban ? [] : infamyBoostNotes(flag => hasRuleFlag(actor, flag)) };
+}
+
 /** Строка окна. "" — персонаж платит не Бесчестием. */
 export function infamyBoostRowHtml(actor) {
-  if (!usesInfamyBoostField(actor)) return "";
-  const ban = patronBlocksInfamyAbility(actor, "boost");
-  const opts = infamyBoostOptions(ban ? 0 : infamyBoostPool(actor))
-    .map(n => `<option value="${n}">${n ? `${n} (+${n * INFAMY_BOOST_STEP})` : "—"}</option>`).join("");
-  const notes = ban ? [] : infamyBoostNotes(flag => hasRuleFlag(actor, flag));
+  const offer = infamyBoostOffer(actor);
+  if (!offer) return "";
+  const { ban, counts, notes } = offer;
+  const opts = counts.map(n => `<option value="${n}">${n ? `${n} (+${n * INFAMY_BOOST_STEP})` : "—"}</option>`).join("");
   return `<div class="roll-dlg-row infamy-boost-row">
       <label>Усиление: Очки Бесчестия (+${INFAMY_BOOST_STEP} за каждое)</label>
       <select id="infamy-boost" name="infamyBoost" ${ban ? `disabled title="${esc(ban)}"` : ""}>${opts}</select>

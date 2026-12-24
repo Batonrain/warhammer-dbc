@@ -25,6 +25,7 @@
 //  связывает, и для них соперник по-прежнему бросает тот же Навык.
 // ════════════════════════════════════════════════════════════════════════
 
+import { CHARACTERISTICS } from "../constants/characteristics.mjs";
 import { SKILLS_DEF } from "../constants/skills.mjs";
 
 /** Навык инициатора → чем отвечает соперник: другим Навыком или Характеристикой. */
@@ -47,13 +48,16 @@ const CHAR_LABELS = { int: "Интеллект", per: "Восприятие", wp
  *
  * @param {string|null} skillKey Навык инициатора (null — тест Характеристики)
  * @param {string} charKey       Характеристика, с которой бросал инициатор
- * @param {{counterChar?:string|null}} [opts] Торговля: Характеристика ответа, выбранная ГМом
+ * @param {{counterChar?:string|null}} [opts] Характеристика ответа, выбранная ГМом вместо книжной
  * @returns {{testKind:"skill"|"characteristic", skillKey:string|null, charKey:string, label:string, paired:boolean}}
  */
 export function opposedSide(skillKey, charKey, { counterChar = null } = {}) {
   if (skillKey === "commerce") {
     const c = COMMERCE_COUNTER_CHARS.includes(counterChar) ? counterChar : "int";
     return { testKind: "characteristic", skillKey: null, charKey: c, label: CHAR_LABELS[c], paired: true };
+  }
+  if (CHARACTERISTICS[counterChar]) {
+    return { testKind: "characteristic", skillKey: null, charKey: counterChar, label: CHARACTERISTICS[counterChar].label, paired: true };
   }
   const pair = skillKey ? OPPOSED_PAIRS[skillKey] : null;
   if (!pair) {

@@ -28,5 +28,8 @@ describe("opposedSide", () => {
       expect(opposedSide("commerce", "int", { counterChar: c })).toMatchObject({ testKind: "characteristic", charKey: c, paired: true });
     }
     expect(opposedSide("commerce", "int", { counterChar: "s" }).charKey).toBe("int");
+    // У остальных Навыков ГМ волен выбрать любую Характеристику вместо книжной.
+    expect(opposedSide("intimidate", "wp", { counterChar: "s" })).toMatchObject({ testKind: "characteristic", skillKey: null, charKey: "s", paired: true });
+    expect(opposedSide("intimidate", "wp", { counterChar: "нет такой" }).charKey).toBe("wp");
   });
 });

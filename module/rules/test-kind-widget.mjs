@@ -133,16 +133,10 @@ export async function confirmRollPick(values, auto) {
  *   Характеристики). Панель «Расширенные тесты» (wdbc-nysl) подставляет сюда
  *   сохранённое название банка при «Переоткрыть», а не имя Навыка.
  * @param {number}  [opts.extendedDefaultGoal] предзаполненная «Нужно Успехов»
- * @param {?string} [opts.combinedBlockHtml] своя ПОЛНАЯ разметка `#combined-
- *   block` целиком, вместо `combinedSecondHtml`+«Предел второго» — диалог
- *   Навыка/Характеристики (wdbc-y9i8) подставляет сюда два полноценных
- *   столбца теста вместо одной строки выбора Характеристики. Другие диалоги
- *   (mount.mjs и т.п.) этот параметр не передают — для них ничего не
- *   меняется.
  */
 export function testKindHtml({
   defaultKinds = [], label = "", combinedSecondHtml = null, defaultCombinedTarget = 0,
-  extendedDefaultLabel = null, extendedDefaultGoal = 0, combinedBlockHtml = null
+  extendedDefaultLabel = null, extendedDefaultGoal = 0
 } = {}) {
   const has = k => defaultKinds.includes(k);
   const difficultyOptions = DIFFICULTY_STEPS.map(s =>
@@ -152,7 +146,7 @@ export function testKindHtml({
       <label>Второй тест:</label>
       <input id="combined-char-select" type="text" placeholder="например, Logic"/>
     </div>`;
-  const combinedInner = combinedBlockHtml ?? `
+  const combinedInner = `
       ${combinedSecond}
       <div class="roll-dlg-row roll-dlg-subrow">
         <label>Предел второго:</label>
@@ -201,9 +195,6 @@ export function testKindHtml({
         <label>Бросок соперника:</label>
         <input id="opposed-roll" type="number"/>
       </div>
-      <div class="roll-dlg-row roll-dlg-subrow" id="opposed-auto-row" hidden>
-        <label><input type="checkbox" id="opposed-auto"/> <span id="opposed-auto-label"></span></label>
-      </div>
       <div class="roll-dlg-row roll-dlg-subrow">
         <label><input type="checkbox" id="opposed-their-unnatural"/> Соперник владеет Сверхъестественной Характеристикой по этому тесту</label>
       </div>
@@ -211,18 +202,13 @@ export function testKindHtml({
     </div>`;
 }
 
-/**
- * Разметка одной Сложности — для диалогов, которым не нужен Вид теста целиком.
- * @param {{id?:string}} [opts] свой id селекта (по умолчанию `#test-difficulty`)
- *   — второй столбец Комбинированного (wdbc-y9i8) заводит свою независимую
- *   Сложность рядом с общей, id должен не совпадать.
- */
-export function difficultyHtml({ id = "test-difficulty" } = {}) {
+/** Разметка одной Сложности — для диалогов, которым не нужен Вид теста целиком. */
+export function difficultyHtml() {
   const difficultyOptions = DIFFICULTY_STEPS.map(s =>
     `<option value="${s.value}" ${s.value === DEFAULT_DIFFICULTY ? "selected" : ""}>${s.label}</option>`).join("");
   return `<div class="roll-dlg-row">
     <label>Сложность:</label>
-    <select id="${id}">${difficultyOptions}</select>
+    <select id="test-difficulty">${difficultyOptions}</select>
   </div>`;
 }
 
@@ -332,6 +318,15 @@ export function readDiceChoice(val) {
   return val(".dice-mode-opt:checked") || "normal";
 }
 
+/** Выбранный именной переброс: строка списка или радиокнопка. null — без переброса. */
+export function readNamedReroll(el) {
+  if (!(parseInt(el?.dataset?.idx ?? "-1") >= 0)) return null;
+  // Подпись нужна дублям Ветерана (rules/veteran-doubles.mjs) — без неё
+  // Лорд Жнец/Убийца Чемпионов не узнавали свой бросок (QA 04.12).
+  return { mode: el.dataset.mode, rolls: parseInt(el.dataset.rolls) || 2,
+    label: (el.text ?? el.parentElement?.textContent)?.trim() || "Переброс" };
+}
+
 /**
  * Именной переброс (от правила) и выбор Кубика игрока — независимые галочки
  * одного диалога, оба МОГУТ стоять одновременно. Раньше именной безусловно
@@ -391,13 +386,6 @@ export function wireTestKindLive(root, { actor = null, getBaseEff = null, label 
   const combinedBlock = root.querySelector("#combined-block");
   const extendedBlock = root.querySelector("#extended-block");
   const opposedBlock  = root.querySelector("#opposed-block");
-  // normalBlock (wdbc-y9i8) — есть только у диалога Навыка/Характеристики:
-  // тот единственный, у кого Комбинированный теперь занимает ВЕСЬ блок теста
-  // двумя столбцами вместо одной строки «Второй тест», поэтому обычные
-  // Цель/Модификатор/Ассистенты/модификаторы прячутся на время Комбинированного
-  // (actor-sheet.mjs сам переносит их в столбец А). У остальных диалогов
-  // такого id нет — querySelector тут же вернёт null, .hidden не тронется.
-  const normalBlock = root.querySelector("#normal-test-block");
   const updateKindVisibility = () => {
     const isCombined = !!combinedCheck?.checked;
     const isOpposed  = !!opposedCheck?.checked;
@@ -405,7 +393,6 @@ export function wireTestKindLive(root, { actor = null, getBaseEff = null, label 
     if (extendedBlock) extendedBlock.hidden = !extendedCheck?.checked;
     if (opposedBlock)  opposedBlock.hidden  = !isOpposed;
     if (safeRow)        safeRow.hidden       = !isOpposed;
-    if (normalBlock)   normalBlock.hidden   = isCombined;
   };
   extendedCheck?.addEventListener("change", updateKindVisibility);
   combinedCheck?.addEventListener("change", updateKindVisibility);

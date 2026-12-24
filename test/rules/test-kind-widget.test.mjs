@@ -7,7 +7,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { captured, resetCaptured } from "../support/foundry-stub.mjs"; // esc()/DialogV2 зовут заглушку
 import {
-  readTestKind, readDiceChoice, mergeReroll, critLineHtml, testKindHtml, opposedComparisonHtml,
+  readTestKind, readDiceChoice, mergeReroll, critLineHtml, opposedComparisonHtml,
   rollD100WithReroll, confirmRollPick
 } from "../../module/rules/test-kind-widget.mjs";
 
@@ -188,15 +188,6 @@ describe("rollD100WithReroll: confirmPick (стр. 26, wdbc-y9i8)", () => {
     const { rv } = await rollD100WithReroll(null, { confirmPick: true });
     expect(captured.dialog).toBeNull();
     expect(rv).toBe(45);
-  });
-});
-
-describe("testKindHtml: ряд авто-соперника (wdbc-j814)", () => {
-  it("скрыт по умолчанию — остальные диалоги (Расстройства/Отряд/Демон/Верховая езда) его не видят", () => {
-    const html = testKindHtml();
-    expect(html).toContain('id="opposed-auto-row"');
-    expect(html).toContain('id="opposed-auto"');
-    expect(html).toMatch(/id="opposed-auto-row"[^>]*hidden/);
   });
 });
 

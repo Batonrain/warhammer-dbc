@@ -1,8 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { captured, resetCaptured, sheetOf } from "../support/foundry-stub.mjs";
+import { sheetOf, fakeForm } from "../support/foundry-stub.mjs";
 import { setFactionIndex, clearFactionIndex } from "../../module/rules/factions.mjs";
+import { registerRuleSource, clearRuleSources, getRuleSources } from "../../module/rules/sources.mjs";
+import { LOGIS_ROUTINE_RULE } from "../../module/rules/logis-phase2.mjs";
 
 const { WarhammerCharacterSheet } = await import("../../module/sheets/actor-sheet.mjs");
+const { testCalc } = await import("../../module/sheets/roll-window/calc.mjs");
 
 const TREE = [
   { key: "imperium", name: "Империум" },
@@ -10,74 +13,101 @@ const TREE = [
   { key: "chaos", name: "Хаос" }
 ];
 
-beforeEach(() => { resetCaptured(); setFactionIndex(TREE); });
+beforeEach(() => setFactionIndex(TREE));
 afterEach(() => clearFactionIndex());
 
 const AW = { id: "aw", type: "talent", name: "Ancient Warrior / Древний Воин", system: {}, getFlag: () => undefined };
 
-function node(initial = {}) {
-  const handlers = {};
-  const n = {
-    dataset: {}, style: {}, value: "", checked: false, hidden: false, textContent: "", innerHTML: "",
-    classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
-    handlers,
-    addEventListener(type, fn) { (handlers[type] ??= []).push(fn); },
-    querySelector: () => null,
-    querySelectorAll: () => [],
-    closest: () => null,
-    appendChild() {}, insertBefore() {}, setAttribute() {}, dispatchEvent() {},
-    ...initial
-  };
-  n.currentTarget = n;
-  return n;
-}
+const actorOf = (system, items = []) => sheetOf(WarhammerCharacterSheet, {
+  items, characteristics: { fel: { total: 40 }, int: { total: 40 }, ag: { total: 35 } }, skills: {}, fatigue: { value: 0 }, ...system
+}).actor;
+const calcOf = (actor, over = {}) => testCalc(actor, {
+  ctx: { kind: "skill", char: "fel", skill: "charm" }, autoTarget: null, charKey: "fel", fixedChar: false, entry: null, baseTotal: 40, helpers: { a: [], b: [] }, ...over
+});
+const sum = side => side.base + side.difficulty + side.lines.reduce((n, l) => n + (typeof l.value === "number" ? l.value : 0), 0);
 
-function fakeRoot() {
-  const nodes = {
-    "#skill-char-select": node({ value: "fel" }),
-    "#skill-target": node({ value: "40" }),
-    "#skill-modifier": node({ value: "0" }),
-    "#test-difficulty": node({ value: "0" }),
-    "#social-faction-select": node({ value: "" }),
-    "#kind-combined": node({ checked: true }),
-    ".cmb-col-a": node({ querySelector: sel => (sel === ".cmb-col-a-slot" ? node() : null) }),
-    ".cmb-col-b": node(),
-    "#cmb-a-threshold": node({ textContent: "Порог: —" }),
-    "#cmb-b-threshold": node({ textContent: "Порог: —" }),
-    "#cmb-b-target-select": node({ value: "skill:charm" }),
-    "#cmb-b-char-select": node({ value: "fel" }),
-    "#cmb-b-target": node({ value: "50" }),
-    "#cmb-b-difficulty": node({ value: "0" }),
-    "#cmb-b-modifier": node({ value: "0" }),
-    "#cmb-b-mods-slot": node(),
-    "#rule-auto-mods-slot": node()
-  };
-  const root = {
-    nodes,
-    querySelector: sel => nodes[sel] ?? null,
-    querySelectorAll: () => []
-  };
-  return root;
-}
+describe("Комбинированный тест: «Собеседник» меняет Порог обеих сторон", () => {
+  it("Древний Воин: выбранная группа прибавляет +10 и первому, и второму тесту", () => {
+    const calc = calcOf(actorOf({ skills: { charm: { total: 50, rank: "trained" } } }, [AW]));
+    const form = faction => fakeForm({ "#kind-combined": true, "#cmb-b-target-select": "skill:charm", "#cmb-b-char-select": "fel", "#social-faction-select": faction });
+    expect([calc.a(form("")).total, calc.b(form("")).total]).toEqual([40, 50]);
+    expect([calc.a(form("talent:ancient-warrior")).total, calc.b(form("talent:ancient-warrior")).total]).toEqual([50, 60]);
+  });
+});
 
-describe("Комбинированный тест: смена «Собеседник» пересчитывает подписи Порога", () => {
-  it("обе подписи обновляются и учитывают выбранную фракцию", async () => {
-    const sheet = sheetOf(WarhammerCharacterSheet, {
-      items: [AW],
-      characteristics: { fel: { total: 40 }, int: { total: 40 }, ag: { total: 35 } },
-      skills: { charm: { total: 40 } },
-      fatigue: { value: 0 }
-    });
-    const root = fakeRoot();
-    sheet._showSkillRollDialog("Очарование", 40, "fel", false, { skill: "charm" });
-    captured.dialog.render(null, { element: root, setPosition() {} });
+describe("Чек сходится: Характеристика, Сложность и строки дают показанный Порог", () => {
+  it("необученный Навык, Усталость и Ассистент; Сложность своей строкой", () => {
+    const actor = actorOf({ skills: { charm: { total: 20, rank: "untrained" } }, fatigue: { value: 1 } });
+    const calc = calcOf(actor, { entry: actor.system.skills.charm, baseTotal: 20, helpers: { a: [{ uuid: "Actor.x", name: "Азуран" }], b: [] } });
+    const a = calc.a(fakeForm({ "#test-difficulty": "-10" }));
+    expect(a.lines.map(l => [l.label, l.value])).toEqual([["Навык не обучен", -20], ["😓 Усталость", -10], ["Помогает Азуран", 10]]);
+    expect(a.total).toBe(10);
+    expect(sum(a)).toBe(a.total);
+  });
 
-    const select = root.nodes["#social-faction-select"];
+  it("смена Характеристики пересчитывает обе стороны, Ранг остаётся", () => {
+    const actor = actorOf({ skills: { charm: { total: 50, rank: "trained" } } });
+    const calc = calcOf(actor, { entry: actor.system.skills.charm, baseTotal: 50 });
+    const form = fakeForm({ "#skill-char-select": "ag", "#cmb-b-target-select": "skill:charm", "#cmb-b-char-select": "int" });
+    expect(calc.a(form)).toMatchObject({ char: "ag", target: 45 });
+    expect(calc.b(form)).toMatchObject({ char: "int", bookChar: "fel", target: 50 });
+  });
 
-    select.value = "talent:ancient-warrior";
-    for (const fn of select.handlers.change) fn({ currentTarget: select });
+  it("второй тест не выбран — второй стороны нет", () => {
+    expect(calcOf(actorOf({})).b(fakeForm({ "#cmb-b-target-select": "" }))).toBeNull();
+  });
 
-    expect(root.nodes["#cmb-a-threshold"].textContent).toBe("Порог: 50");
-    expect(root.nodes["#cmb-b-threshold"].textContent).toBe("Порог: 60");
+  it("показатель без Характеристики (Порча): его значение и есть основа, строк нет", () => {
+    const a = calcOf(actorOf({}), { ctx: { kind: "skill", char: "cor" }, charKey: "cor", fixedChar: true, baseTotal: 25 }).a(fakeForm());
+    expect(a).toMatchObject({ base: 25, total: 25, lines: [] });
+  });
+
+  it("цель сцены, которую бросок Характеристики не видит, в Порог не попадает", () => {
+    const saved = getRuleSources();
+    clearRuleSources();
+    registerRuleSource("test", () => [{ id: "x", label: "Против цели", when: { targetHasTrait: "Synesthesia" }, effects: [{ kind: "rollBonus", target: "skill:charm", value: -20, auto: true }] }]);
+    try {
+      const foe = { items: [{ type: "mutation", name: "Synesthesia" }] };
+      const ctx = { kind: "skill", char: "fel", skill: "charm", targetActor: foe };
+      expect(calcOf(actorOf({}), { ctx, autoTarget: foe }).a(fakeForm()).total).toBe(20);
+      expect(calcOf(actorOf({}), { ctx, autoTarget: null }).a(fakeForm()).total).toBe(40);
+    } finally {
+      clearRuleSources();
+      for (const [key, fn] of saved) registerRuleSource(key, fn);
+    }
+  });
+});
+
+describe("Что ещё меняет Порог в окне", () => {
+  const saved = getRuleSources();
+  const rules = list => { clearRuleSources(); registerRuleSource("test", () => list); };
+  const auto = (id, value, when) => ({ id, label: id, when, effects: [{ kind: "rollBonus", target: "all", value, auto: true }] });
+  afterEach(() => {
+    clearRuleSources();
+    for (const [key, fn] of saved) registerRuleSource(key, fn);
+  });
+
+  it("Очки Бесчестия: +10 за каждое только этому тесту", () => {
+    const calc = calcOf(actorOf({ skills: { charm: { total: 50, rank: "trained" } } }));
+    const form = fakeForm({ "#infamy-boost": "2", "#kind-combined": true, "#cmb-b-target-select": "skill:charm", "#cmb-b-char-select": "fel" });
+    expect([calc.a(form).total, calc.b(form).total]).toEqual([60, 50]);
+  });
+
+  it("Чувство: правило про слух молчит, пока слух не выбран", () => {
+    rules([auto("Оглох", -30, { testSense: ["hearing"] })]);
+    const calc = calcOf(actorOf({}));
+    expect(["", "sight", "hearing"].map(sense => calc.a(fakeForm({ "#sense-select": sense })).total)).toEqual([40, 40, 10]);
+  });
+
+  it("Логис Рутина не помогает Расширенному тесту", () => {
+    rules([auto(LOGIS_ROUTINE_RULE, 10)]);
+    const calc = calcOf(actorOf({}));
+    expect([calc.a(fakeForm()).total, calc.a(fakeForm({ "#kind-extended": true })).total]).toEqual([50, 40]);
+  });
+
+  it("Ассистенты у каждого из двух тестов свои", () => {
+    const calc = calcOf(actorOf({ skills: { charm: { total: 50, rank: "trained" } } }), { helpers: { a: [], b: [{ uuid: "Actor.x", name: "Азуран" }] } });
+    const form = fakeForm({ "#kind-combined": true, "#cmb-b-target-select": "skill:charm", "#cmb-b-char-select": "fel" });
+    expect([calc.a(form).total, calc.b(form).total]).toEqual([40, 60]);
   });
 });

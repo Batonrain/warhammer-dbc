@@ -385,7 +385,7 @@ function fullMoveHalfCovers(actor, paid, attack) {
  * Помеха тестам полудействия после Полного Движения (та же книга): метка
  * fullMoveDisadvantage стоит, и идёт СВОЙ Ход — тест в чужой Ход (Избегание,
  * встречный тест) к этому полудействию не относится. Окно теста Навыка/
- * Характеристики (sheets/actor-sheet.mjs::_showSkillRollDialog) ставит по ней
+ * Характеристики (sheets/roll-window/test-window.mjs) ставит по ней
  * Помеху заранее; Карабканье/Прыжок/Плавание берут её сами (movement-actions.mjs::_d100).
  */
 export function fullMoveHindranceActive(actor) {
