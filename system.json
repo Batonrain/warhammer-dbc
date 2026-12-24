@@ -725,6 +725,7 @@
               "name": "Архетипы",
               "sorting": "m",
               "packs": [
+                "races",
                 "archetypes",
                 "elite-archetypes"
               ]

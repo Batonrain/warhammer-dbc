@@ -243,6 +243,7 @@ import { diseaseCreateBlocked } from "./module/rules/new-men.mjs";
 import { syncVoltagheistShield, syncAllVoltagheistShields } from "./module/combat/voltagheist.mjs";
 import { isVoltagheistShieldMiracle } from "./module/rules/voltagheist.mjs";
 import { ammoScarPatch } from "./module/rules/ammo-scar.mjs";
+import { tidyLegacyPackFolders } from "./module/apps/pack-folders.mjs";
 
 // ─── Инициализация ────────────────────────────────────────────────────────────
 
@@ -1492,39 +1493,9 @@ Hooks.on("updateUser", async (user, changes) => {
   } catch (e) { console.error("Warhammer DBC | Нексус updateUser:", e); }
 });
 
-// ── Одноразовая раскладка компендиумов по папкам ─────────────────────────────
-// packFolders из манифеста не переприменяется к уже созданному миру, поэтому
-// раскладываем программно один раз (по версии-флагу; ручную перестановку не трогаем).
-Hooks.once("ready", async () => {
-  if (!game.users.activeGM?.isSelf) return;
-  const VERSION = 6;
-  if ((game.settings.get("warhammer-dbc", "packFoldersVersion") || 0) >= VERSION) return;
-  const STRUCT = [
-    ["Арсенал", ["weapons", "ammunition", "armor", "shields", "armour-systems", "armor-mods", "weapon-mods", "gear", "tools", "chemistry", "implants"]],
-    ["Продвижение", ["traits", "talents"]],
-    ["Псайкана и Мистика", ["psychic-powers", "tech-powers"]],
-    ["Порча и Хаос", ["diseases"]],
-    ["Корабли и техника", ["ship-components", "vehicle-equipment", "vehicle-traits", "vehicle-weapons", "vehicles"]],
-    ["Другое", ["bestiary"]]
-  ];
-  try {
-    let parent = game.folders.find(f => f.type === "Compendium" && f.name === "Warhammer DBC");
-    if (!parent) parent = await Folder.create({ name: "Warhammer DBC", type: "Compendium" });
-    for (const [name, packs] of STRUCT) {
-      let folder = game.folders.find(f => f.type === "Compendium" && f.name === name && ((f.folder?.id ?? null) === parent.id));
-      if (!folder) folder = await Folder.create({ name, type: "Compendium", folder: parent.id });
-      for (const p of packs) {
-        const pack = game.packs.get(`warhammer-dbc.${p}`);
-        if (pack && (pack.folder?.id ?? null) !== folder.id) {
-          try { await pack.setFolder(folder); } catch (e) { console.warn("Warhammer DBC | setFolder", p, e); }
-        }
-      }
-    }
-    await game.settings.set("warhammer-dbc", "packFoldersVersion", VERSION);
-    console.log("Warhammer DBC | Компендиумы разложены по папкам.");
-    ui.notifications?.info("Warhammer DBC: компендиумы разложены по папкам.");
-  } catch (e) { console.error("Warhammer DBC | Раскладка компендиумов:", e); }
-});
+// ── Старая папка компендиумов «Warhammer DBC» → дерево манифеста, один раз на мир ──
+Hooks.once("ready", () => tidyLegacyPackFolders()
+  .catch(e => console.error("Warhammer DBC | Раскладка компендиумов:", e)));
 // Авто-обновление окна обзора при изменении систем/планет (экстракциумы, улучшения и т.п.)
 Hooks.on("updateItem", (item) => { if (item?.type === "celestialBody") refreshSystemsOverview(); });
 // Снаряжение С-2: надели/сняли, включили/выключили — Черты предмета следуют живьём (apps/mechanics.mjs::syncLiveGrants).
