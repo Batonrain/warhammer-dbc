@@ -5012,14 +5012,19 @@ export function registerHooks() {
 
     // Отметить пустотные щиты корабля-цели схлопнутыми (VS = 0)
     html.querySelectorAll(".wh-ship-vs-btn").forEach(btn => {
+      if (cardOnceUsed(message, "shipShieldsSpent")) btn.disabled = true;
       btn.addEventListener("click", async (ev) => {
         ev.preventDefault();
         const targeted = [...(game.user?.targets ?? [])].map(t => t.actor ?? t.document?.actor).find(a => a?.type === "ship");
         const selected = (canvas.tokens?.controlled ?? []).map(t => t.actor).find(a => a?.type === "ship");
         const actor = targeted || selected;
         if (!actor) return ui.notifications.warn("⚠️ Отметьте или выберите токен корабля-цели!");
+        // Кнопка вычитает щиты, а не ставит галочку: второе нажатие сняло бы их ещё раз.
+        if (cardOnceUsed(message, "shipShieldsSpent")) return ui.notifications.warn("Щиты по этой карточке уже сняты.");
+        btn.disabled = true;
+        await markCardOnce(message, "shipShieldsSpent");
         // Прочность щитов (rules/ship-power.mjs): погашенные попадания снимают щиты, на нуле — схлопнулись.
-        const absorbed = Number(ev.currentTarget.dataset.absorbed);
+        const absorbed = Number(btn.dataset.absorbed);
         const { shieldsAfterAbsorb } = await import("./rules/ship-power.mjs");
         const upd = absorbed > 0 ? shieldsAfterAbsorb(actor.system, actor.system.derived?.voidShieldsBase, absorbed)
           : { "system.voidShieldsDown": true };

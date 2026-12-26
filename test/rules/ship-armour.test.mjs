@@ -20,6 +20,15 @@ describe("таблица Брони по сторонам", () => {
   });
 });
 
+describe("плашка «Фракция» листа", () => {
+  it("без «Происхождения» имперский крейсер получает +2 Носа по фракции", () => {
+    const hull = { type: "shipHull", system: { sp: 0, shipProps: [], hull: { spaceMax: 40, powerGen: 40 }, chars: { armour: 20 } } };
+    const system = { origin: "", shipType: "cruiser" };
+    prepareShipDerived([hull, { type: "faction", name: "Имперский Флот" }], system);
+    expect(system.derived.armourSides.prow).toBe(22);
+  });
+});
+
 describe("Armored (±X; сторона) — только своей стороне", () => {
   it("парсер узла помнит сторону и не пишет памятку", () => {
     expect(parseShipProps("Armored (+2; нос)")).toEqual({ shipProps: [{ key: "armored", rating: 2, side: "prow" }], notes: [] });

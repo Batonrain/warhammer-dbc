@@ -137,7 +137,7 @@ export function prepareShipDerived(items, system, { powerReserve = false, enviro
   // Распределение энергии (гл. V): режим действует как Свойства корабля.
   const slowRotting = hasSlowRotting(system);
   const hasShields = (Number(hullItem?.system.chars?.voidShields) || 0) + mods.voidShields > 0;
-  const power = powerModeProps(system.powerMode, { hasShields, slowRotting });
+  const power = powerModeProps(system.powerMode, { hasShields, slowRotting, fumes });
   applyAuto(power.props, false);
   const powerGun = power.mode === "guns" ? comps.find(c => c.id === system.powerGun && c.system.kind === "weapon") : null;
 
@@ -236,7 +236,7 @@ export function prepareShipDerived(items, system, { powerReserve = false, enviro
       hdw: fumes ? 1 : hullItem && cv("speed") > 0 ? Math.ceil(cv("speed") / 2) + 3 + mods.hdw : 0
     },
     plasma: { value: plasmaNow, max: plasmaMax, fumes, pct: Math.round((plasmaNow / plasmaMax) * 100) },
-    armourSides: armourBySide(cv("armour"), { faction: shipFaction(system.origin), shipType: system.shipType, mods: sideMods }),
+    armourSides: armourBySide(cv("armour"), { faction: shipFaction([system.origin, ...items.filter(i => i.type === "faction").map(i => i.name)]), shipType: system.shipType, mods: sideMods }),
     voidShieldsBase: cv("voidShields"),
     voidShieldsDown: !!system.voidShieldsDown,
     powerMode: power.mode, powerBlocked: power.blocked,

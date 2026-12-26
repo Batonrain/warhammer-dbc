@@ -291,6 +291,7 @@
         <div class="ship-char"><div class="ship-char-abbr">TR</div><div class="ship-char-val">{{derived.chars.turretRating}}</div><div class="ship-char-label">Турели</div></div>
         <div class="ship-char"><div class="ship-char-abbr">HI</div><div class="ship-char-val">{{system.hullIntegrity.value}}/{{derived.hullIntegrityMax}}</div><div class="ship-char-label">Прочность</div></div>
       </div>
+      <div class="ship-armour-sides" title="Броня по сторонам: ARM Бортов, остальное считается от неё и узлов. Нос +2 у имперских лёгких крейсеров и крупнее, +3 у орков (по «Происхождению» или «Фракции»)">Броня: Нос <b>{{derived.armourSides.prow}}</b> · Борта <b>{{derived.armourSides.sides}}</b> · Корма <b>{{derived.armourSides.stern}}</b> · Хребет <b>{{derived.armourSides.dorsal}}</b> · Киль <b>{{derived.armourSides.keel}}</b></div>
       {{!-- Распределение энергии (Книга Пустоты v4, гл. V): режим до начала следующего СХ. --}}
       <div class="ship-power">
         <span class="ship-power-label">Энергия</span>

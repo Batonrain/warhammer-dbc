@@ -36,8 +36,23 @@ function shieldSpendButton(absorbed, collapsed = false) {
   return `<div class="roll-threshold" style="font-size:0.82em;${collapsed ? "color:#c07000;" : ""}">${collapsed ? "Щиты цели схлопнулись. " : ""}Щиты погасили ${absorbed} поп.
     <button class="wh-ship-vs-btn" type="button" data-absorbed="${absorbed}">Снять щиты у цели (−${absorbed})</button></div>`;
 }
+
+/** Строка диалога Стрельбы и Залпа: чем экипаж и полуразрушенность уже поправили выстрел. */
+function crewFireNote(der) {
+  const parts = [der?.crew?.bs ? `экипаж ${der.crew.bs} к BS` : "", der?.crippled ? "корабль полуразрушен, S орудий вдвое меньше" : ""].filter(Boolean);
+  return parts.length ? `<div class="atk-range-info" style="font-size:0.84em;">Учтено: ${parts.join("; ")}.</div>` : "";
+}
+
+/** Подсказка к тестам Command, где число вписывают руками: штраф экипажа корабля. */
+function crewCommandNote(ship, { tasks = false } = {}) {
+  const c = ship?.system?.derived?.crew;
+  const mod = (c?.command || 0) + (tasks ? c?.crewTasks || 0 : c?.commandF || 0);
+  const ban = tasks && c?.noBoarding ? " Экипаж не может идти на абордаж." : "";
+  return mod || ban ? ` <b>${esc(ship.name)}:</b>${mod ? ` штраф экипажа ${mod}, впишите в Command.` : ""}${ban}` : "";
+}
 import { ARMOUR_SIDES } from "../constants/ship.mjs";
 import { gunRoomState, salvoCost, deepGunRoomOf } from "../rules/ship-ammo.mjs";
+import { crippledStrength } from "../rules/ship-crew.mjs";
 import { maneuverTest, maneuverThreshold, helmOfficerRank } from "../rules/ship-maneuver-roll.mjs";
 import { skillTestValue } from "../rules/astartes-elite-common.mjs";
 import { POWER_MODES } from "../rules/ship-power.mjs";
@@ -1006,7 +1021,10 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
       if (!it) return;
       // Разгерметизация горящего узла — «выстудить отсек»: огонь гаснет тем же обновлением.
       const vent = t.dataset.flag === "depressurized" && t.checked && it.system.onFire;
-      it.update(vent ? ventNodeUpdate() : { [`system.${t.dataset.flag}`]: t.checked });
+      const upd = vent ? ventNodeUpdate() : { [`system.${t.dataset.flag}`]: t.checked };
+      // Сгоревший узел помечен ещё и статусом — снятая галочка «Повр» чинит его целиком.
+      if (t.dataset.flag === "damaged" && !t.checked && it.system.status === "damaged") upd["system.status"] = "intact";
+      it.update(upd);
     });
 
     on(".ship-craft-qty-inp", "change", ev => {
@@ -1031,7 +1049,7 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
       window: { title: "Тест бунта (Command)" },
       classes: ["warhammer-dbc", "wh-holo", "wh-attack-dialog"],
       content: `<div style="padding:6px;"><div class="atk-dlg-row"><label>Command капитана:</label><input id="mut-cmd" type="number" value="40"/></div>
-        <div class="atk-range-info" style="font-size:0.84em;">Тест Command +0 при падении CM до 70/40/10. Провал → часть экипажа бунтует.</div></div>`,
+        <div class="atk-range-info" style="font-size:0.84em;">Тест Command +0 при падении CM до 70/40/10. Провал → часть экипажа бунтует.${crewCommandNote(this.actor)}</div></div>`,
       buttons: [
         {
           action: "roll", label: "Бросок!", default: true,
@@ -1057,8 +1075,11 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
   // Диалог стрельбы (в стиле атаки персонажа).
   _showFireDialog(item) {
     // Профиль с учётом качества узла: Good/Best.Q правят Урон, Силу, Крит и Дальность.
-    const w   = effectiveWeapon(item.system);
     const der = this.actor.system.derived || {};
+    if (der.plasma?.fumes) return ui.notifications.warn("Корабль на плазменных парах: узлы обесточены, орудия не стреляют.");
+    const own = effectiveWeapon(item.system);
+    // Полуразрушенный корабль: S орудий вдвое (гл. V).
+    const w   = { ...own, strength: crippledStrength(own.strength, der.crippled) };
     // Распределение энергии «Орудия»: выбранное орудие Aimer (+5).
     const aimer = (der.aimer || 0) + (der.powerGun === item.id ? der.powerGunAimer : 0);
     const wtKey = w.wType || "macrobattery";
@@ -1133,6 +1154,7 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
           </select>
         </div>
         <div class="atk-dlg-row"><label>Доп. модификатор:</label><input id="sf-mod" type="number" value="0"/></div>
+        ${crewFireNote(der)}
         ${der.orbitalStrike > 0 ? `<div class="atk-dlg-row"><label><input id="sf-orbital" type="checkbox"/> Цель на поверхности планеты (Orbital Strike +${der.orbitalStrike})</label></div>` : ""}
         <div class="atk-dlg-row"><label>Пустотные щиты цели:</label><input id="sf-vs" type="number" value="${tgtVS}" min="0"/></div>
         <div class="atk-dlg-row"><label>Броня цели:</label><input id="sf-arm" type="number" value="${tgtArm}" min="0"/></div>
@@ -1181,8 +1203,9 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
     const wt    = w.wType || "macrobattery";
     // Сокращённый залп (или остаток крюйт-камеры) уменьшает число стволов.
     const ammo  = gunRoomState(w, shipDeepGunRoom(this.actor));
-    const shots = ammo.tracked ? salvoCost(w, ammo.left, o.salvo) : 0;
-    const S     = Math.min(Number(w.strength) || 1, ammo.tracked && wt !== "nova" ? Math.max(1, shots) : Infinity);
+    const der   = this.actor.system.derived || {};
+    const shots = ammo.tracked ? salvoCost({ ...w, strength: crippledStrength(w.strength, der.crippled) }, ammo.left, o.salvo) : 0;
+    const S     = Math.min(crippledStrength(w.strength, der.crippled) || 1, ammo.tracked && wt !== "nova" ? Math.max(1, shots) : Infinity);
     // Торпеда (боеголовка + наведение) — переопределяет урон/крит/TP/рейтинг наведения.
     const torpItem = (wt === "torpedo" && o.torpedoItemId) ? this.actor.items.get(o.torpedoItemId) : null;
     const torp = torpItem ? torpedoProfile(torpItem.system.warhead, torpItem.system.navSystem) : null;
@@ -1200,7 +1223,9 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
     const novaPenalty = wt === "nova" ? -20 : 0;
     // Орбитальный Удар (wdbc-qhwb): бонус к BS по планетарным целям, выбирается
     // чекбоксом в диалоге стрельбы, уже посчитан в o.orbital.
-    const threshold = o.bs + o.aim + o.range + o.mod + (o.orbital || 0) + novaPenalty + navTR;
+    // Мораль экипажа (гл. VI): −5 к Стрельбе на CM 60, −10 на CM 40.
+    const crewBs = der.crew?.bs || 0;
+    const threshold = o.bs + o.aim + o.range + o.mod + (o.orbital || 0) + novaPenalty + navTR + crewBs;
     const roll = await (new Roll("1d100")).evaluate();
     const rv   = roll.total;
     const { success: hit, deg } = testOutcome(rv, threshold);
@@ -1209,7 +1234,7 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
     let hitsRaw = 0, ignoreArmour = false, shieldsApply = true, sumDamage = true;
     if (wt === "lance")        { hitsRaw = 1 + Math.floor(deg / 3); ignoreArmour = true;  sumDamage = false; }
     else if (wt === "torpedo") { hitsRaw = Math.min(deg, launched); ignoreArmour = warheadIgnoreArmour; shieldsApply = false; sumDamage = false; }
-    else if (wt === "nova")    { hitsRaw = (await (new Roll("1d5")).evaluate().then(r => { allRolls.push(r); return r.total; })); ignoreArmour = true; sumDamage = false; }
+    else if (wt === "nova")    { hitsRaw = (await (new Roll("1d5 + 2")).evaluate().then(r => { allRolls.push(r); return r.total; })); ignoreArmour = true; sumDamage = false; }
     else                       { hitsRaw = deg; }                 // макробатарея и пр.
     hitsRaw = Math.min(hitsRaw, wt === "nova" ? hitsRaw : S);
     // Пробивное (Penetrating, wdbc-qhwb): X = набор защит узла, которые узел
@@ -1224,7 +1249,7 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
     if (!hit) {
       body = `<div class="roll-outcome"><span class="roll-failure">Промах</span></div>`;
       // Нова даже при промахе может задеть — памятка
-      if (wt === "nova") body += `<div class="roll-threshold" style="font-size:0.82em;">Нова: точка смещается на 1 ПЕ (чёт — от стрелка, нечёт — к стрелку); суда в 1 ПЕ от точки получают 1d5 попаданий.</div>`;
+      if (wt === "nova") body += `<div class="roll-threshold" style="font-size:0.82em;">Нова: точка смещается на 1 ПЕ (чёт — от стрелка, нечёт — к стрелку); суда в 1 ПЕ от точки получают 1d5 + 2 попаданий.</div>`;
     } else {
       // Попадания сквозь щиты + удвоение Волкитным (module/combat/ship-attack.mjs).
       const { shieldsUsed, hitsAfter } = hitsAfterShields({
@@ -1349,7 +1374,8 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
           o.aim ? `+${o.aim} приц.` : "",
           o.range ? `${o.range > 0 ? "+" : ""}${o.range} дальн.` : "",
           o.mod ? `${o.mod > 0 ? "+" : ""}${o.mod}` : "",
-          novaPenalty ? `${novaPenalty} нова` : ""
+          novaPenalty ? `${novaPenalty} нова` : "",
+          crewBs ? `${crewBs} экипаж` : ""
         ],
         threshold, rv
       }),
@@ -1582,8 +1608,10 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
   // ── Залп макробатарей (объединённый огонь) ──────────────────────────────────
   _showSalvoDialog() {
     const macros = this.actor.items.filter(i => i.type === "component" && i.system.kind === "weapon"
-      && i.system.weapon?.wType === "macrobattery" && !i.system.damaged);
-    if (macros.length < 2) return ui.notifications.info("Для залпа нужно ≥ 2 неповреждённых макробатарей.");
+      && i.system.weapon?.wType === "macrobattery" && !i.system.damaged && (i.system.status || "intact") === "intact"
+      && !gunRoomState(i.system.weapon, shipDeepGunRoom(this.actor)).empty);
+    if (this.actor.system.derived?.plasma?.fumes) return ui.notifications.warn("Корабль на плазменных парах: узлы обесточены, орудия не стреляют.");
+    if (macros.length < 2) return ui.notifications.info("Для залпа нужно ≥ 2 исправных макробатарей с зарядами в крюйт-камере.");
 
     let gunBS = 35, gunName = "";
     for (const o of (this.actor.system.officers || [])) {
@@ -1599,7 +1627,8 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
     const list = macros.map(m => {
       const w = m.system.weapon || {};
       const own = (m.system.shipProps || []).filter(p => p.key === "aimer").reduce((a, p) => a + (Number(p.rating) || 0), 0);
-      return `<label class="salvo-row"><input type="checkbox" class="salvo-w" value="${m.id}" checked/> <b>${esc(m.name)}</b> — S ${w.strength || 0}, ${w.damage || "—"}, крит ${w.crit || 0}${own ? `, приц +${own}` : ""}</label>`;
+      const ammo = gunRoomState(w, shipDeepGunRoom(this.actor));
+      return `<label class="salvo-row"><input type="checkbox" class="salvo-w" value="${m.id}" checked/> <b>${esc(m.name)}</b> — S ${crippledStrength(w.strength, this.actor.system.derived?.crippled)}${ammo.tracked ? `, зарядов ${ammo.left}` : ""}, ${w.damage || "—"}, крит ${w.crit || 0}${own ? `, приц +${own}` : ""}</label>`;
     }).join("");
 
     const content = `<div class="wh-ship-fire" style="padding:6px;">
@@ -1609,6 +1638,7 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
       <div class="atk-dlg-row"><label>Прицел / Aimer (+):</label><input id="sv-aim" type="number" value="${aimer}"/></div>
       <div class="atk-dlg-row"><label>Дальность:</label><select id="sv-range"><option value="10">Ближе RNG/2 (+10)</option><option value="0" selected>В пределах RNG (0)</option><option value="-10">Дальше RNG (−10)</option></select></div>
       <div class="atk-dlg-row"><label>Доп. модификатор:</label><input id="sv-mod" type="number" value="0"/></div>
+      ${crewFireNote(this.actor.system.derived)}
       <div class="atk-dlg-row"><label>Пустотные щиты цели:</label><input id="sv-vs" type="number" value="${tgtVS}" min="0"/></div>
       <div class="atk-dlg-row"><label>Броня цели:</label><input id="sv-arm" type="number" value="${tgtArm}" min="0"/></div>
     </div>`;
@@ -1638,13 +1668,22 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
     const allRolls = [];
     const cleanDmg = (raw) => { const m = String(raw || "").match(/\(?\d*\s*d\s*\d+\s*(?:[+\-]\s*\d+)?\)?\s*(?:[*x×]\s*\d+)?/i); return (m ? m[0] : raw || "1d10").replace(/\s+/g, "").replace(/[x×]/i, "*") || "1d10"; };
     const hits = []; let critEligible = false; const lines = [];
+    const der = this.actor.system.derived || {}, crewBs = der.crew?.bs || 0;
+    const spending = [];
     for (const id of ids) {
       const it = this.actor.items.get(id); if (!it) continue;
-      const w = it.system.weapon || {}; const S = Number(w.strength) || 1; const critN = Number(w.crit) || 0;
-      const der = this.actor.system.derived || {};
+      const w = it.system.weapon || {}; const critN = Number(w.crit) || 0;
+      // Крюйт-камера: залп узла — S зарядов, но не больше остатка (как одиночный выстрел).
+      let S = crippledStrength(w.strength, der.crippled) || 1;
+      const ammo = gunRoomState(w, shipDeepGunRoom(this.actor));
+      if (ammo.tracked) {
+        if (ammo.empty) continue;
+        S = salvoCost({ ...w, strength: S }, ammo.left);
+        spending.push({ _id: it.id, "system.weapon.spent": ammo.spent + S });
+      }
       const own = (it.system.shipProps || []).filter(p => p.key === "aimer").reduce((a, p) => a + (Number(p.rating) || 0), 0)
         + (der.powerGun === it.id ? der.powerGunAimer : 0);
-      const thr = o.bs + o.aim + o.range + o.mod + own;
+      const thr = o.bs + o.aim + o.range + o.mod + own + crewBs;
       const roll = await new Roll("1d100").evaluate(); allRolls.push(roll);
       const out = testOutcome(roll.total, thr);
       if (!out.success) { lines.push(`<div class="roll-threshold" style="font-size:0.82em;opacity:.8;">${esc(it.name)}: ${roll.total} при Пороге ${thr} — промах</div>`); continue; }
@@ -1655,6 +1694,7 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
       for (let i = 0; i < wHits; i++) { let dr; try { dr = await new Roll(dmgF).evaluate(); } catch (e) { dr = await new Roll("1d10").evaluate(); } allRolls.push(dr); wDmgs.push(dr.total); hits.push(dr.total); }
       lines.push(`<div class="roll-threshold" style="font-size:0.82em;">${esc(it.name)}: ${deg} ст. → ${wHits} поп. [${wDmgs.join("+")}]${(critN && deg >= critN) ? ` <b>крит!</b>` : ""}</div>`);
     }
+    if (spending.length) await this.actor.updateEmbeddedDocuments("Item", spending);
     hits.sort((a, b) => a - b);
     const shieldsUsed = Math.min(o.shields, hits.length);
     const passed = hits.slice(shieldsUsed);
@@ -1671,7 +1711,7 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
     await postTestCard(this.actor, {
       icon: ICO.crit,
       title: `Залп макробатарей — ${esc(this.actor.name)}${o.tgt ? ` → ${esc(o.tgt.name)}` : ""}`,
-      threshold: `<div class="roll-threshold">BS ${o.bs}${o.aim ? ` +${o.aim} приц.` : ""}${o.range ? ` ${o.range > 0 ? "+" : ""}${o.range} дальн.` : ""}${o.mod ? ` ${o.mod > 0 ? "+" : ""}${o.mod}` : ""}</div>`,
+      threshold: `<div class="roll-threshold">BS ${o.bs}${o.aim ? ` +${o.aim} приц.` : ""}${o.range ? ` ${o.range > 0 ? "+" : ""}${o.range} дальн.` : ""}${o.mod ? ` ${o.mod > 0 ? "+" : ""}${o.mod}` : ""}${crewBs ? ` ${crewBs} экипаж` : ""}</div>`,
       lines: [
         ...lines,
         `<div class="roll-threshold">Всего попаданий: <b>${hits.length}</b>${shieldsUsed ? ` ${ICO.shield} −щиты ${shieldsUsed} = <b>${passed.length}</b>` : ""} · броня −${o.armour}</div>`
@@ -1793,6 +1833,7 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
       position: { width: 420 },
       content: `<div class="wh-ship-fire" style="padding:6px;">
         <div class="atk-range-info" style="font-size:0.82em;">Сначала сцепка: Operate(Voidship)+MN−20. Затем встречный Command. Модификаторы: каждой стороне +10×TR; +10 за каждые 10 разницы CP — у кого CP больше. За каждый чистый успех: −1d5 CP и −1d5 CM ИЛИ −1 Прочности проигравшему.</div>
+        <div class="atk-range-info" style="font-size:0.82em;">${crewCommandNote(this.actor, { tasks: true })}${tgt ? crewCommandNote(tgt, { tasks: true }) : ""}</div>
         <div class="atk-dlg-row"><label>Мой Command:</label><input id="bd-mc" type="number" value="40"/></div>
         <div class="atk-dlg-row"><label>Command цели:</label><input id="bd-tc" type="number" value="40"/></div>
         <div class="atk-dlg-row"><label>Мой CP / TR:</label><input id="bd-mcp" type="number" value="${g(my,'crew.population')}" style="width:60px"/> <input id="bd-mtr" type="number" value="${g(myDer,'chars.turretRating')}" style="width:50px"/></div>
@@ -2125,7 +2166,7 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
         await this._adjustCrew({ cp: caps.cpMax - cur });
       }
       await say("Вербовка экипажа",
-        `<div class="roll-threshold">${opt.text()} · Inf ${inf} → порог <b>${tv}</b></div>
+        `<div class="roll-threshold">${esc(opt.text)} · Inf ${inf} → порог <b>${tv}</b></div>
          <div class="roll-dice">Бросок: <b>${r.total}</b></div>
          <div class="roll-outcome">${ok
             ? `<span class="roll-success">Экипаж набран полностью — CP ${caps.cpMax}.</span>`

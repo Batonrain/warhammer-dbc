@@ -44,6 +44,8 @@ export const CARD_ONCE_FLAGS = [
   "controlCardUsed",
   // Отложенный призыв (apps/delayed-summon.mjs): демон с этой карточки уже выпущен.
   "delayedSummonReleased",
+  // Залп корабля: погашенные попадания уже сняты со щитов цели (hooks.mjs, .wh-ship-vs-btn).
+  "shipShieldsSpent",
   // Моды оружия И-9 (combat/weapon-mod-guard.mjs): Клинколомы и Фонарь с этой карточки Парирования уже потрачены.
   "bladebreakersUsed", "lanternUsed",
   // Моды плазмы И-11 (combat/plasma-heatsink.mjs): Реакция на карточке Перегрева потрачена.

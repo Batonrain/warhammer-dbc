@@ -12,17 +12,19 @@ export const POWER_GUN_AIMER = 5;
 
 /** Мутация Осквернения «Медленный и гниющий» в журнале искажений корабля. */
 export function hasSlowRotting(system) {
-  return (system?.distortions || []).some(d => String(d?.name || "").startsWith("Медленный и гниющий"));
+  // Лист пишет её субмутацией: name «Касание богов», submut «Медленный и гниющий» (sheets/ship-sheet.mjs).
+  return (system?.distortions || []).some(d => [d?.name, d?.submut].some(n => String(n || "").startsWith("Медленный и гниющий")));
 }
 
 /**
  * Свойства корабля от выбранного режима. Двигатели нельзя при «Медленном и
  * гниющем» — тогда режим считается «Ровно» (blocked — причина для подсказки).
- * shortcut: состояния «На плазменных парах» в системе нет — запрет Двигателей/Орудий
- * на парах не проверяется; ввести, когда появится учёт плазмы (V5-15).
+ * На плазменных парах (бак пуст) Двигатели и Орудия выбрать тоже нельзя.
  * @returns {{mode:string, props:object[], blocked:string}}
  */
-export function powerModeProps(mode, { hasShields = true, slowRotting = false } = {}) {
+export function powerModeProps(mode, { hasShields = true, slowRotting = false, fumes = false } = {}) {
+  if (fumes && (mode === "engines" || mode === "guns"))
+    return { mode: "even", props: [], blocked: `На плазменных парах ${POWER_MODES[mode]} выбрать нельзя` };
   if (mode === "engines" && slowRotting) return { mode: "even", props: [], blocked: "Медленный и гниющий: Двигатели выбрать нельзя" };
   if (mode === "engines") return { mode, blocked: "", props: [{ key: "fast", rating: 1 },
     hasShields ? { key: "advancedShields", rating: -1 } : { key: "maneuverable", rating: -5 }] };
@@ -63,6 +65,15 @@ export function shieldsAfterAbsorb(system, base, absorbed) {
  */
 export function shieldsTurnStart(system) {
   return { "system.shieldsSpent": 0, "system.shieldsHalf": !!system?.voidShieldsDown, "system.voidShieldsDown": false };
+}
+
+/**
+ * Щиты подняли вручную (галочка листа, кнопка HUD) или бой кончился — полный VS:
+ * погашенные попадания и «поднята половина» не переходят дальше. null — сбрасывать нечего.
+ */
+export function shieldsReset(system) {
+  return system?.voidShieldsDown || system?.shieldsHalf || Number(system?.shieldsSpent) > 0
+    ? { "system.shieldsSpent": 0, "system.shieldsHalf": false, "system.voidShieldsDown": false } : null;
 }
 
 // ── Настройка мира: вариант правила «Запас мощности двигателя» ──────────────

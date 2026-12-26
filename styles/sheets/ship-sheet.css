@@ -992,6 +992,7 @@
 .wh-slate.ship-sheet .ship-stat.pwr { color: var(--cg-fire); border-color: color-mix(in srgb, var(--cg-fire) 55%, transparent); }
 .wh-slate.ship-sheet .ship-stat.vent { color: #8fd3ff; border-color: #3f7a9e; }
 .wh-slate.ship-sheet .ship-power { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 4px; }
+.wh-slate.ship-sheet .ship-armour-sides { margin: 6px 0; font-size: 0.9em; color: var(--wh-text-mid); }
 .wh-slate.ship-sheet .ship-power-label { font-size: 0.8em; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wh-text-mid); }
 .wh-slate.ship-sheet .ship-power-seg { display: inline-flex; border: 1px solid var(--cg-line); border-radius: 4px; overflow: hidden; }
 .wh-slate.ship-sheet .ship-power-opt { position: relative; padding: 4px 12px; font-size: 0.86em; cursor: pointer; color: var(--wh-text); border-left: 1px solid var(--cg-line); }

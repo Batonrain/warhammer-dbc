@@ -3,7 +3,8 @@
 // или 10 — капитан проходит Command(F) +0. В бою тест откладывается до конца боя,
 // и за один бой бросается только один. Пишет только активный ГМ.
 
-import { mutinyThresholdsCrossed } from "../rules/ship-crew.mjs";
+import { mutinyThresholdsCrossed, crewPenalties } from "../rules/ship-crew.mjs";
+import { shieldsReset } from "../rules/ship-power.mjs";
 import { cargoLostOnHullHit, passengersLostOnCrewLoss } from "../rules/ship-supplies.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 
@@ -11,9 +12,11 @@ const NS = "warhammer-dbc";
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 
 function mutinyCard(ship, thresholds) {
+  const crew = crewPenalties(ship.system.crew?.population, ship.system.crew?.morale);
+  const mod = crew.command + crew.commandF;
   return postTestCard(ship, {
     icon: "⚠️", title: `${esc(ship.name)}: попытка бунта`,
-    lines: [`<div class="roll-threshold">Мораль экипажа опустилась до порога ${thresholds.join(", ")}. Капитан проходит <b>Command(F) +0</b>; Провал — часть экипажа поднимает бунт.</div>`,
+    lines: [`<div class="roll-threshold">Мораль экипажа опустилась до порога ${thresholds.join(", ")}. Капитан проходит <b>Command(F) +0</b>${mod ? `, со штрафом экипажа <b>${mod}</b>` : ""}; Провал — часть экипажа поднимает бунт.</div>`,
       `<div class="roll-threshold" style="font-size:0.82em;">Подавить: встречный Command(F) (CP и CM −1d5), Charm(F) (CM −1d10) или Intimidate(W) (CM −1d10). Бунтовщики выиграли на 4+ Успеха — корабль потерян.</div>`]
   });
 }
@@ -33,7 +36,17 @@ export function registerShipCrewHooks() {
     if (actor.type !== "ship") return;
     if (changes.system?.crew && "morale" in changes.system.crew) options.whPrevMorale = Number(actor.system.crew?.morale);
     if (changes.system?.crew && "population" in changes.system.crew) options.whPrevPop = Number(actor.system.crew?.population);
-    if (changes.system?.hullIntegrity && "value" in changes.system.hullIntegrity) options.whPrevHi = Number(actor.system.hullIntegrity?.value);
+    if (changes.system?.hullIntegrity && "value" in changes.system.hullIntegrity) {
+      options.whPrevHi = Number(actor.system.hullIntegrity?.value);
+      // Корабль, собранный до учёта Прочности (максимум не записан): с первой правки его
+      // Прочность ведётся, иначе на нуле он не становился полуразрушенным (rules/ship.mjs, hiTracked).
+      const max = Number(actor.system.derived?.hullIntegrityMax) || 0;
+      if (max > 0 && !(Number(actor.system.hullIntegrity?.max) > 0) && Number(changes.system.hullIntegrity.value) !== options.whPrevHi)
+        changes.system.hullIntegrity.max = max;
+    }
+    // Щиты подняли вручную — полностью: лист шлёт форму целиком, поэтому сверяется прежнее значение.
+    if (changes.system?.voidShieldsDown === false && actor.system.voidShieldsDown && !("shieldsHalf" in changes.system))
+      Object.assign(changes.system, { shieldsHalf: false, shieldsSpent: 0 });
   });
   // Перевозки (гл. VIII): потеря HI грозит грузу, падение CP — пассажирам.
   Hooks.on("updateActor", async (actor, _changes, options) => {
@@ -70,7 +83,10 @@ export function registerShipCrewHooks() {
     if (!game.users.activeGM?.isSelf) return;
     for (const cb of combat.combatants) {
       const ship = cb.actor;
-      const pending = ship?.type === "ship" ? ship.getFlag(NS, "mutinyPending") : null;
+      if (ship?.type !== "ship") continue;
+      const shields = shieldsReset(ship.system);
+      if (shields) await ship.update(shields);
+      const pending = ship.getFlag(NS, "mutinyPending");
       if (!pending?.length) continue;
       await ship.unsetFlag(NS, "mutinyPending");
       await mutinyCard(ship, pending);

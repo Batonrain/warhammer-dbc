@@ -13,11 +13,11 @@ import { facingBearing, bearingDegrees, relativeBearing } from "./facing.mjs";
 const IMPERIAL_PROW_TYPES = ["lightCruiser", "cruiser", "grandCruiser", "battleship"];
 
 /**
- * Фракция для таблицы брони — по полю «Происхождение» листа (свободный текст).
+ * Фракция для таблицы брони — по «Происхождению» (свободный текст) и плашкам «Фракция» листа.
  * shortcut: угадываем по слову; нужно точнее (Адептус Механикус и т.п.) — заводить поле выбора.
  */
-export function shipFaction(origin) {
-  const o = String(origin ?? "").toLowerCase();
+export function shipFaction(names) {
+  const o = [names].flat().map(n => String(n ?? "")).join(" ").toLowerCase();
   if (o.includes("импер")) return "imperial";
   if (o.includes("орк")) return "ork";
   if (o.includes("некрон")) return "necron";
