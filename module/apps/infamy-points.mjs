@@ -129,10 +129,13 @@ export function actorInfamyPath(actor) {
  *
  * @returns {Promise<{before:number, after:number, max:number, changed:boolean}>}
  */
-export async function changeActorInfamy(actor, delta) {
+export async function changeActorInfamy(actor, delta, { refund = false } = {}) {
   const max    = actorInfamyMax(actor);
   const before = actorInfamyValue(actor);
-  const after  = Math.max(0, Math.min(max, before + (Number(delta) || 0)));
+  // Потолок не срезает накопленное сверх максимума (QA 26.12); возврат потраченного Очка
+  // (refund: отмена траты, Двойная Судьба, Штиль…) потолком не ограничен вовсе.
+  const cap    = refund ? Infinity : Math.max(max, before);
+  const after  = Math.max(0, Math.min(cap, before + (Number(delta) || 0)));
   if (after !== before) await actor.update({ [actorInfamyPath(actor)]: after });
   return { before, after, max, changed: after !== before };
 }

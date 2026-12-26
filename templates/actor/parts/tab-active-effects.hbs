@@ -1,5 +1,5 @@
 {{!-- ══════════════════════════════════════════════════════════════════════ --}}
-{{!--  ЭФФЕКТЫ (wdbc-xrsh) — сводка активных Foundry ActiveEffect: баф/дебаф  --}}
+{{!--  ЭФФЕКТЫ (wdbc-xrsh) — сводка активных Foundry ActiveEffect: позитивные/негативные  --}}
 {{!--  × характеристика/иной показатель. Только чтение уже применённых       --}}
 {{!--  change (предметы + сам актор) — не пересчёт итоговых характеристик.   --}}
 {{!--  «Урон характеристикам» (system.charDamage.*, ручное поле «Мод.» на    --}}
@@ -17,9 +17,9 @@
   <div class="gene-seed-hint">Сейчас на персонажа не действует ни один эффект предмета/состояния — лист собирает только Foundry ActiveEffect (Талант/Черта/Мутация/Состояние с механикой), Модификатор теста и Переброс в эту сводку не входят, они применяются на самом броске.</div>
   {{else}}
 
-  {{!-- ── БАФЫ ── --}}
+  {{!-- ── ПОЗИТИВНЫЕ ЭФФЕКТЫ ── --}}
   <div class="notes-section-panel" data-collapse-key="fx-buffs">
-    <div class="panel-title" data-action="panelCollapse" title="активные эффекты, что усиливают показатель">БАФЫ ({{activeEffectsCounts.buff}})</div>
+    <div class="panel-title" data-action="panelCollapse" title="активные эффекты, что усиливают показатель">ПОЗИТИВНЫЕ ЭФФЕКТЫ ({{activeEffectsCounts.buff}})</div>
     {{#if activeEffectsGroups.buff.characteristic.length}}
     <div class="fx-group-label">Характеристики</div>
     <table class="items-table fx-table"><tbody>
@@ -46,12 +46,12 @@
       {{/each}}
     </tbody></table>
     {{/if}}
-    {{#unless activeEffectsCounts.buff}}<div class="gene-seed-hint">Бафов нет.</div>{{/unless}}
+    {{#unless activeEffectsCounts.buff}}<div class="gene-seed-hint">Позитивных эффектов нет.</div>{{/unless}}
   </div>
 
-  {{!-- ── ДЕБАФЫ ── --}}
+  {{!-- ── НЕГАТИВНЫЕ ЭФФЕКТЫ ── --}}
   <div class="notes-section-panel" data-collapse-key="fx-debuffs">
-    <div class="panel-title" data-action="panelCollapse" title="активные эффекты, что ослабляют показатель — включая урон характеристике от Мутации/Порчи">ДЕБАФЫ ({{activeEffectsCounts.debuff}})</div>
+    <div class="panel-title" data-action="panelCollapse" title="активные эффекты, что ослабляют показатель — включая урон характеристике от Мутации/Порчи">НЕГАТИВНЫЕ ЭФФЕКТЫ ({{activeEffectsCounts.debuff}})</div>
     {{#if activeEffectsGroups.debuff.characteristic.length}}
     <div class="fx-group-label">Характеристики</div>
     <table class="items-table fx-table"><tbody>
@@ -78,13 +78,13 @@
       {{/each}}
     </tbody></table>
     {{/if}}
-    {{#unless activeEffectsCounts.debuff}}<div class="gene-seed-hint">Дебафов нет.</div>{{/unless}}
+    {{#unless activeEffectsCounts.debuff}}<div class="gene-seed-hint">Негативных эффектов нет.</div>{{/unless}}
   </div>
 
   {{!-- ── БЕЗ ЯВНОГО ЗНАКА ── (override и т.п. — знак зависит от базового значения, автоматически не определяется) --}}
   {{#if activeEffectsCounts.neutral}}
   <div class="notes-section-panel" data-collapse-key="fx-neutral">
-    <div class="panel-title" data-action="panelCollapse" title="эффект типа «=» (override) заменяет значение целиком — баф это или дебаф, зависит от того, что было раньше, сводка это не считает">БЕЗ ЯВНОГО ЗНАКА ({{activeEffectsCounts.neutral}})</div>
+    <div class="panel-title" data-action="panelCollapse" title="эффект типа «=» (override) заменяет значение целиком — позитивный это эффект или негативный, зависит от того, что было раньше, сводка это не считает">БЕЗ ЯВНОГО ЗНАКА ({{activeEffectsCounts.neutral}})</div>
     <table class="items-table fx-table"><tbody>
       {{#each activeEffectsGroups.neutral.characteristic as |r|}}
       <tr class="item-row">

@@ -336,9 +336,12 @@ export async function buildActorPlan(p, lookup, { type = "auto" } = {}) {
       const own = { damage: String(data.system.damage ?? "").replace(/\s/g, ""), pen: Number(data.system.penetration) || 0 };
       // «Когти 1d10+X» — заготовка без числа (атака считает её как 1d10): число есть только в строке.
       if (/\+X$/i.test(own.damage)) Object.assign(data.system, { damage: row.damage, penetration: row.pen, damageType: w.damageType });
-      else if (own.damage && (own.damage !== row.damage || own.pen !== row.pen))
-        report.info.push(`«${w.name}»: взято из компендиума с уроном ${own.damage} и пробитием ${own.pen}, а в тексте ${row.damage} и ${row.pen}` +
+      // Ответ Сергея 26.12 (1А): урон и пробитие — из текста врага, свойства и описание — из компендиума.
+      else if (own.damage && (own.damage !== row.damage || own.pen !== row.pen)) {
+        Object.assign(data.system, { damage: row.damage, penetration: row.pen });
+        report.info.push(`«${w.name}»: урон ${row.damage} и пробитие ${row.pen} взяты из текста врага, в компендиуме ${own.damage} и ${own.pen}` +
           (w.kind === "melee" ? " (без бонуса Силы)." : "."));
+      }
       continue;
     }
     items.push(weaponFromRow(w, { sb }));

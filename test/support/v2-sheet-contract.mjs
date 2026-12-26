@@ -18,6 +18,8 @@ const read = p => fs.readFileSync(path.join(root, p), "utf8");
  * @param {object}   files       { sheet: "module/...mjs", template: "templates/...hbs" }
  *   template — один файл или список: у листа предмета разметка разложена по
  *   частям на тип предмета, а вкладку Механики собирает строками mechanics.mjs.
+ *   dataActions — действия, чьи кнопки приходят данными в контексте листа, а не
+ *   строкой в шаблоне (кнопки пула Трофеев — rules/resource-pools.mjs::BUILTIN_RESOURCE_POOLS).
  */
 export function describeV2Sheet(SheetClass, files) {
   const SOURCE = read(files.sheet);
@@ -45,7 +47,7 @@ export function describeV2Sheet(SheetClass, files) {
     // рендерит сам — в собственном hbs листа у них нет data-action, поэтому их
     // тоже считаем «вызванными», иначе такой обработчик ложно выглядит мёртвым.
     const inControls = (SheetClass.DEFAULT_OPTIONS.window?.controls ?? []).map(c => c.action).filter(Boolean);
-    const inTemplate = [...new Set([...TEMPLATE.matchAll(/data-action="(\w+)"/g)].map(m => m[1]).concat(inControls))];
+    const inTemplate = [...new Set([...TEMPLATE.matchAll(/data-action="(\w+)"/g)].map(m => m[1]).concat(inControls, files.dataActions ?? []))];
     const declared = Object.keys(SheetClass.DEFAULT_OPTIONS.actions ?? {});
 
     // Действия самого Foundry: объявлять их у себя незачем — ядро уже умеет, а

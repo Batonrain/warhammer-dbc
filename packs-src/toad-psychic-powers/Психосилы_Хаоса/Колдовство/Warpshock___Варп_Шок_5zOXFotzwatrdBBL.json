@@ -1,0 +1,47 @@
+{
+  "name": "Warpshock / Варп–Шок",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "PkSjayA3suRSJ7ya",
+  "system": {
+    "description": "<p>Псайкер высвобождает энергию хаоса и варпа в форме ужасающей силы вспышки молнии, которая поражает огромную область и вырезает отряды врага за считанные мгновения.</p><p>Arc гарантированно создает новые молнии, но только от тех, кто попал под шаблон Blast. Дуги от свойства Arc этого оружия имеют Pen 5 и свойство Arc (8/1d10), но вторичные дуги не могут поражать цели, получившие попадание первичной дугой.</p>",
+    "notes": "Урон — из карточки; прочие эффекты по тексту применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "sorcery",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "blast",
+    "extraTypes": [],
+    "requirement": "Doombolt",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "full",
+    "range": "PR×20м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "1d10+6+PR",
+    "damageType": "energy",
+    "penetration": "7",
+    "effect": "Атака, Психический Взрыв (PR), Стрельба. Психотест: W–20. Треб.: PR 4+, Doombolt. Псайкер высвобождает энергию хаоса и варпа в форме ужасающей силы вспышки молнии, которая поражает огромную область и вырезает отряды врага за считанные мгновения. Arc гарантированно создает новые молнии, но только от тех, кто попал под шаблон Blast. Дуги от свойства Arc этого оружия имеют Pen 5 и свойство Arc (8/1d10), но вторичные дуги не могут поражать цели, получившие попадание первичной дугой.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Колдовство», стр. 88"
+  },
+  "_id": "5zOXFotzwatrdBBL",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!5zOXFotzwatrdBBL"
+}

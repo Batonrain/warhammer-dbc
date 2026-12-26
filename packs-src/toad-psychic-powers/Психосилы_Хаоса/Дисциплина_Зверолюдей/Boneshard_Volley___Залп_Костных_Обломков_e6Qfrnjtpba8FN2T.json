@@ -1,0 +1,47 @@
+{
+  "name": "Boneshard Volley / Залп Костных Обломков",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "oW4fVgm0C4VJHzHO",
+  "system": {
+    "description": "<p>Выхватив горсть раскрошенных костей, зубов или даже осколков собственных рогов, шаман швыряет их во врага, и варп придает им смертоносную остроту и скорость. Это грубая, но эффективная атака, излюбленная шаманами, у которых мало боеприпасов, но всегда есть останки павших.</p>",
+    "notes": "Урон — из карточки; прочие эффекты по тексту применяет МИ/игрок.",
+    "cost": 200,
+    "discipline": "Дисциплина Зверолюдей",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 3,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": 0,
+    "action": "half",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "1d10+4+PR",
+    "damageType": "rending",
+    "penetration": "4",
+    "effect": "Атака, Психический Выстрел, Стрельба. Психотест: W+0. Треб.: PR 3+. Выхватив горсть раскрошенных костей, зубов или даже осколков собственных рогов, шаман швыряет их во врага, и варп придает им смертоносную остроту и скорость. Это грубая, но эффективная атака, излюбленная шаманами, у которых мало боеприпасов, но всегда есть останки павших.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Зверолюдей», стр. 91"
+  },
+  "_id": "e6Qfrnjtpba8FN2T",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!e6Qfrnjtpba8FN2T"
+}

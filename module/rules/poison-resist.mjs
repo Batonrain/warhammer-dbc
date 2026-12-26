@@ -27,6 +27,12 @@ export function poisonQualityTestMod(quality) {
   return POISON_QUALITY_TEST_MOD[normQuality(quality)] ?? 0;
 }
 
+// М4А (Сергей 26.12): у этих ядов книга (стр. 285) пишет Качество как силу яда —
+// «Poor.Q: Toxic (0), Comm.Q: Toxic (1), Good.Q: Toxic (2), Best.Q: Toxic (3)», −10 за единицу.
+// Это и есть «сказано иначе»: общая таблица Качества сверху не добавляется.
+const QUALITY_AS_TOXIC = ["Choking Gas", "Deadly Venom"];
+const TOXIC_LEVEL = { poor: 0, common: 1, good: 2, best: 3 };
+
 /**
  * Слагаемое спасброска цели против яда: характеристика предмета (по
  * умолчанию T — так же, как у общего Сопротивления ядам/болезням в системе)
@@ -34,9 +40,11 @@ export function poisonQualityTestMod(quality) {
  * @param {object} sys system предмета-яда (DrugData)
  * @returns {{charKey:string, mod:number}}
  */
-export function poisonResistPart(sys) {
+export function poisonResistPart(sys, item = null) {
   const charKey = String(sys?.poisonTestChar || "t").toLowerCase();
-  const mod = (Number(sys?.poisonTestMod) || 0) + poisonQualityTestMod(sys?.quality);
+  const byToxic = item && QUALITY_AS_TOXIC.some(n => itemHasName(item, n));
+  const mod = (Number(sys?.poisonTestMod) || 0)
+    + (byToxic ? -10 * (TOXIC_LEVEL[normQuality(sys?.quality)] ?? 1) : poisonQualityTestMod(sys?.quality));
   return { charKey, mod };
 }
 

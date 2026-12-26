@@ -208,3 +208,24 @@ describe("Слепое Зрение: Unnatural Senses без шлема", () => 
     expect(penalty).toBe(-30);
   });
 });
+
+// Ответ Сергея 26.12 (10А): плохой свет в тесте Awareness — как у стрельбы, −10/−30;
+// Ночное Зрение, визоры и Чёрные Глаза штраф гасят.
+describe("Awareness: Слабый свет и Тьма", () => {
+  const trait = (name) => ({ id: `tr-${name}`, type: "trait", name, system: {}, getFlag: () => undefined });
+  it("галочки −10 и −30 только в тесте Awareness", () => {
+    const aw = resolveTest({ actor: actorWith(), ...awarenessCtx });
+    expect(aw.mods.find(m => m.label === "Слабый свет")).toMatchObject({ value: -10, askOnly: true });
+    expect(aw.mods.find(m => m.label === "Тьма")).toMatchObject({ value: -30, askOnly: true });
+    const sc = resolveTest({ actor: actorWith(), kind: "skill", skill: "scrutiny", char: "per" });
+    expect(labelsOf(sc)).not.toContain("Тьма");
+  });
+  it("тест на слух — без штрафа за свет", () => {
+    const aw = resolveTest({ actor: actorWith(), ...awarenessCtx, sense: "hearing" });
+    expect(labelsOf(aw)).not.toContain("Тьма");
+  });
+  it("Ночное Зрение гасит штраф", () => {
+    const aw = resolveTest({ actor: actorWith([trait("Dark Sight / Ночное Зрение")]), ...awarenessCtx });
+    expect(aw.mods.find(m => m.label.startsWith("Тьма"))).toMatchObject({ value: 0, label: "Тьма (Ночное Зрение: штрафа нет)" });
+  });
+});

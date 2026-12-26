@@ -58,10 +58,21 @@ function ownersOf(actor) {
   return (globalThis.game?.users ?? []).filter(u => u.isGM || actor?.testUserPermission?.(u, "OWNER")).map(u => u.id);
 }
 
-function sceneActors(exclude, scene = globalThis.canvas?.scene) {
-  const out = new Set();
-  for (const t of scene?.tokens ?? []) if (t.actor && t.actor !== exclude && !t.hidden) out.add(t.actor);
-  return [...out];
+/**
+ * Кто на сцене может засечь. Сам кастующий — никогда (отчёт игроков 25.12: тест Психонауки
+ * предлагался ему же). Сверка по uuid и по связанному актору, а не по объекту: у ГМа кастующий
+ * приходит из fromUuid, а токен на сцене — копия или второй токен, то есть другой объект.
+ */
+export function sceneActors(exclude, scene = globalThis.canvas?.scene) {
+  // Кастующий с несвязанным токеном, открытый из бокового списка: копии этого же актора на сцене — он сам.
+  const out = new Map();
+  const ex = exclude?.uuid, exId = exclude?.isToken ? null : exclude?.id;
+  for (const t of scene?.tokens ?? []) {
+    const a = t.actor;
+    if (!a || t.hidden || a === exclude || (ex && a.uuid === ex) || (exId && t.actorId === exId)) continue;
+    out.set(a.uuid ?? a, a);
+  }
+  return [...out.values()];
 }
 
 /** Рассылку засечения делает ГМ: у игрока — запрос по сокету. @returns {boolean} ушло ГМу (самому не делать) */

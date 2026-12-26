@@ -182,3 +182,18 @@ describe("метки в единой точке наложения/снятия"
     expect(captured.dialog.content).toContain('data-condition="stunned"');
   });
 });
+
+// Ответ Сергея 26.12 (13Б): Врасплох связанной душе ставится, но с предупреждением.
+describe("conditionApplyFields: Врасплох и Связывание Души", () => {
+  it("ставит Состояние и предупреждает, что партнёр не Врасплох", () => {
+    const warn = [];
+    const prevUi = globalThis.ui, prevResolve = globalThis.fromUuidSync;
+    globalThis.ui = { notifications: { warn: m => warn.push(m) } };
+    globalThis.fromUuidSync = () => ({ name: "Миньон", system: { conditions: {} } });
+    try {
+      const actor = { name: "Колдун", items: [], system: { conditions: {} }, flags: { [FLAG]: { soulBondPartners: ["A.m"] } } };
+      expect(conditionApplyFields("surprised", null, actor)["system.conditions.surprised"]).toBe(true);
+      expect(warn).toEqual(["Колдун связан душой с Миньон — Врасплох лишь обоих сразу."]);
+    } finally { globalThis.ui = prevUi; globalThis.fromUuidSync = prevResolve; }
+  });
+});

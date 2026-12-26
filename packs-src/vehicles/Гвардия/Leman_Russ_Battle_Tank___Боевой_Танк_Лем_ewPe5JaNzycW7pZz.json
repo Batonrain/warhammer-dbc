@@ -542,7 +542,6 @@
           "vArc": "−8°..+22°",
           "standard": true,
           "reloads": 10,
-          "slotId": "gT75vKg5hvAnB2FU",
           "options": [
             "Battle Cannon / Боевая Пушка",
             "Eradicator Nova Cannon / Нова-Пушка Искоренитель",
@@ -638,7 +637,6 @@
           "vArc": "−10°..+25°",
           "standard": true,
           "reloads": 10,
-          "slotId": "sUd1T7SyUupurOuf",
           "options": [
             "Heavy Bolter / Тяжёлый Болтер",
             "Lascannon / Лазпушка"
@@ -733,7 +731,6 @@
           "vArc": "—",
           "standard": false,
           "reloads": 10,
-          "slotId": "sRWGnUE3emrcc5Tj",
           "options": [
             "Heavy Bolter / Тяжёлый Болтер",
             "Multimelta / Мультимельта",
@@ -829,7 +826,6 @@
           "vArc": "—",
           "standard": false,
           "reloads": 10,
-          "slotId": "2bKwjKG9qZz7yUP5",
           "options": [
             "Heavy Bolter / Тяжёлый Болтер",
             "Multimelta / Мультимельта",

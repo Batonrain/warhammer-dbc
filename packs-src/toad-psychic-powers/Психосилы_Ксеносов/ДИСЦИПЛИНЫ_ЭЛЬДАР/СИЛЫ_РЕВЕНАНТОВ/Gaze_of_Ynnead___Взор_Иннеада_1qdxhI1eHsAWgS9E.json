@@ -1,0 +1,47 @@
+{
+  "name": "Gaze of Ynnead / Взор Иннеада",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "QCgFvSmQodVxDeBv",
+  "system": {
+    "description": "<p>Псайкер становится проводником воли самого Иннеада, пропуская его силу через себя и обрушая ее на врагов в форме ужасающей синей вспышки.</p><p>Неважные персонажи от попадания этой атаки моментально гибнут и рассыпаются в прах, стареют на глазах или без ранений падают наземь и больше не встают.</p>",
+    "notes": "Урон — из карточки; прочие эффекты по тексту применяет МИ/игрок.",
+    "cost": 800,
+    "discipline": "revenant",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "breath",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 8,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -40,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "3d10+2*PR",
+    "damageType": "energy",
+    "penetration": "PR",
+    "effect": "Атака, Психическое Дыхание, Стрельба, Концентрация. Психотест: W–40. Треб.: PR 8+. Псайкер становится проводником воли самого Иннеада, пропуская его силу через себя и обрушая ее на врагов в форме ужасающей синей вспышки. Неважные персонажи от попадания этой атаки моментально гибнут и рассыпаются в прах, стареют на глазах или без ранений падают наземь и больше не встают.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «СИЛЫ РЕВЕНАНТОВ», стр. 46"
+  },
+  "_id": "1qdxhI1eHsAWgS9E",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!1qdxhI1eHsAWgS9E"
+}

@@ -233,3 +233,18 @@ describe("openVeilMystic / openTarotReader", () => {
     expect(app.uiState.tab).toBe("tarot");
   });
 });
+
+// Ревью 26.12 (5Б): варп-путешествие само берёт Навигацию (Варп), даже если первой в листе стоит другая.
+describe("Путешествие: навык навигации", () => {
+  it("выбирается Навигация (Варп), а не первая Навигация листа", () => {
+    const app = appLike({ tab: "journey", isGM: true });
+    const nav = { id: "n1", name: "Навигатор", type: "character", items: [], system: { characteristics: {}, skills: {},
+      groupSkills: { navigation: [{ specialty: "Межпланетная", rank: "trained" }, { specialty: "Варп", specKey: "warp", rank: "trained" }] } } };
+    app._journeyNav = () => nav;
+    const prevActors = globalThis.game.actors;
+    globalThis.game.actors = Object.assign([nav], { get: () => null });
+    try { app._journeyData(); } catch { /* остальное окно в этом тесте не собрано — нужен только выбор навыка */ }
+    globalThis.game.actors = prevActors;
+    expect(app.journey.navSkill).toBe("group:navigation:1");
+  });
+});

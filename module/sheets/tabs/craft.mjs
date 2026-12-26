@@ -26,7 +26,7 @@
 //  дефолт — первый по алфавиту.
 // ════════════════════════════════════════════════════════════════════════════
 
-import { CraftWorkshop, newCraftProject } from "../../apps/craft-workshop.mjs";
+import { CraftWorkshop, newCraftProject, loadCraftProjects } from "../../apps/craft-workshop.mjs";
 import { RESEARCH_JOURNAL_FLAG } from "../../rules/research-findings.mjs";
 import { on } from "../../helpers/utils.mjs";
 import { craftCritLossBase } from "../../rules/craft-advantage.mjs";
@@ -39,7 +39,9 @@ import { craftCritLossBase } from "../../rules/craft-advantage.mjs";
 function craftModel(sheet) {
   if (!sheet._craftModel) {
     const model = Object.create(CraftWorkshop.prototype);
-    model.projects = [newCraftProject(sheet.actor?.id)];
+    model._craftStore = sheet.actor;
+    model.projects = loadCraftProjects(sheet.actor) ?? [newCraftProject(sheet.actor?.id)];
+    model._craftSavedJson = JSON.stringify(model.projects);
     model.render = (force) => sheet.render(force);
     sheet._craftModel = model;
   }

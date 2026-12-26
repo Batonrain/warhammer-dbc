@@ -6,10 +6,11 @@
 //  атакующий персонаж получают попадание газом или дымом, которым кадило
 //  заправлено (имеет бак на 20 зарядов)».
 //
-//  Заправка — граната с газом или дымом (Дымовая, Галлюциногенная, Моровая…):
-//  выбирается кнопкой «Перезарядить» бака (sheets/tabs/gear.mjs::rechargeWeaponMod),
-//  список — газовые гранаты персонажа, а если их нет — из компендиума оружия.
-//  Сама граната при этом не тратится: книга говорит только о баке.
+//  Заправка (ответ Сергея 26.12, М6А; книга стр. 285): газ — порциями яда из Химии,
+//  порция даёт столько зарядов, сколько «Эффект» газа («количество использований одной
+//  порции… зарядов газа для газовой бомбы или кадила»); дым — Дымовой Гранатой на полный
+//  бак. Порции и граната тратятся; заправки «из компендиума» нет. Кнопка «Перезарядить»
+//  бака — sheets/tabs/gear.mjs::rechargeWeaponMod.
 //
 //  После каждой рукопашной атаки этим оружием (combat/attack.mjs) — минус
 //  заряд и карточка: дым — облако на атакующем (его радиус — Smoke (X)
@@ -22,6 +23,7 @@ import { resolveWeaponPropsList, buildTargetEffectButtons } from "./weapon-prope
 import { bloodHitLocation } from "../rules/blood-replacement.mjs";
 import { HIT_LOCATIONS } from "../constants/combat.mjs";
 import { rollModeData } from "../helpers/test-card.mjs";
+import { itemHasName } from "../rules/predicates.mjs";
 
 const propKeys = sys => (Array.isArray(sys?.weaponProps) ? sys.weaponProps : []).map(p => typeof p === "string" ? p : p?.key);
 
@@ -34,6 +36,45 @@ export function isGasGrenade(sys) {
   const keys = propKeys(sys);
   if (keys.includes("smoke") || keys.includes("hallucinogenic")) return true;
   return keys.includes("toxic") && (!String(sys.damage ?? "").trim() || sys.damageType === "chemical");
+}
+
+/** Зарядов кадила в одной порции газа — «Эффект : N» книги; 0 — в кадило нельзя (ТП-III — «только в газовую бомбу»). */
+export const CENSER_GAS_CHARGES = { "Choking Gas": 5, "Tear Gas": 5, "Hallucinogen": 10, "Thorn": 10, "Midnighter": 10 };
+export function censerGasCharges(item) {
+  if (item?.system?.drugCategory !== "poison" || !/^gas/.test(String(item.system?.deliveryMethod ?? ""))) return 0;
+  return Object.entries(CENSER_GAS_CHARGES).find(([n]) => itemHasName(item, n))?.[1] ?? 0;
+}
+const isSmokeGrenade = sys => sys?.weaponType === "grenade" && propKeys(sys).includes("smoke");
+
+/** Чем можно заправить: свои порции газа из Химии и свои Дымовые гранаты (пустые — нет). */
+export function censerFillOptions(owner) {
+  const out = [];
+  for (const i of owner?.items ?? []) {
+    const qty = Number(i.system?.quantity ?? 1) || 0;
+    if (qty <= 0) continue;
+    const per = i.type === "weapon" ? 0 : censerGasCharges(i);
+    if (per > 0) out.push({ kind: "gas", name: i.name, uuid: i.uuid, perPortion: per, qty });
+    else if (i.type === "weapon" && isSmokeGrenade(i.system)) out.push({ kind: "smoke", name: i.name, uuid: i.uuid, perPortion: 0, qty });
+  }
+  return out;
+}
+
+/** Сколько потратить и сколько станет зарядов. Другой газ в баке сливается — бак с нуля. */
+export function censerRefillPlan({ kind, have, max, sameFill, perPortion, qty }) {
+  if (kind === "smoke") return { portions: 1, charges: max };
+  const start = sameFill ? Math.min(have, max) : 0;
+  const portions = Math.min(Math.ceil((max - start) / perPortion), qty);
+  return { portions, charges: Math.min(max, start + portions * perPortion) };
+}
+
+/** Списать заправку: порции газа (предмет остаётся и с нулём — по нему кадило знает свой газ), граната — как брошенная. */
+export async function consumeCenserFill(fill, portions) {
+  const item = await fromUuid(fill.uuid).catch(() => null);
+  if (!item) return;
+  const qty = Number(item.system?.quantity) || 0;
+  if (fill.kind === "gas") await item.update({ "system.quantity": Math.max(0, qty - portions) });
+  else if (qty > 1) await item.update({ "system.quantity": qty - 1 });
+  else await item.delete();
 }
 
 /** Мод Кадила на этом оружии (null — нет). */
@@ -54,27 +95,54 @@ export function censerHitParts(sys) {
   };
 }
 
-/** Выбор заправки: газовые гранаты персонажа, иначе — из компендиума оружия. null — отмена. */
+/** Выбор заправки из своих порций газа и Дымовых гранат. null — отмена или выбирать не из чего. */
 export async function pickCenserFill(mod) {
-  const owner = mod?.parent;
-  let options = [...(owner?.items ?? [])].filter(i => i.type === "weapon" && isGasGrenade(i.system))
-    .map(i => ({ name: i.name, uuid: i.uuid }));
-  if (!options.length) {
-    const pack = game.packs?.get("warhammer-dbc.weapons");
-    const index = pack ? await pack.getIndex({ fields: ["system.weaponType", "system.weaponProps", "system.damage", "system.damageType"] }) : [];
-    options = [...index].filter(e => isGasGrenade(e.system)).map(e => ({ name: e.name, uuid: e.uuid }))
-      .sort((a, b) => a.name.localeCompare(b.name, "ru"));
-  }
-  if (!options.length) { ui.notifications?.warn("Нет гранат с газом или дымом для заправки Кадила."); return null; }
+  const options = censerFillOptions(mod?.parent);
+  if (!options.length) { ui.notifications?.warn("Нечем заправить Кадило: нужна порция газа из Химии (Душащий Газ, Слезоточивый Газ…) или Дымовая Граната."); return null; }
   const cur = mod.system?.censerFill?.uuid ?? "";
+  const label = o => o.kind === "gas" ? `${o.name} — порция ${o.perPortion} зарядов, есть ${o.qty}` : `${o.name} — полный бак дыма, есть ${o.qty}`;
   const pick = await foundry.applications.api.DialogV2.prompt({
     window: { title: `${mod.name}: заправка` },
     content: `<div class="form-group"><label>Газ или дым</label><select name="fill">${options.map(o =>
-      `<option value="${esc(o.uuid)}"${o.uuid === cur ? " selected" : ""}>${esc(o.name)}</option>`).join("")}</select></div>`,
+      `<option value="${esc(o.uuid)}"${o.uuid === cur ? " selected" : ""}>${esc(label(o))}</option>`).join("")}</select></div>`,
     ok: { label: "Заправить", callback: (_ev, button) => button.form.elements.fill.value },
     rejectClose: false
   }).catch(() => null);
   return options.find(o => o.uuid === pick) ?? null;
+}
+
+/** Предмет заправки для описания попадания: свой (по uuid), иначе тот же по имени из компендиума (бак уже оплачен). */
+async function censerFillDoc(fillName, uuid) {
+  const own = uuid ? await fromUuid(uuid).catch(() => null) : null;
+  if (own) return own;
+  for (const key of ["warhammer-dbc.chemistry", "warhammer-dbc.weapons"]) {
+    const pack = game.packs?.get(key);
+    const hit = pack ? [...await pack.getIndex()].find(e => e.name === fillName) : null;
+    if (hit) return pack.getDocument(hit._id);
+  }
+  return null;
+}
+
+/** Кнопка «газ из Химии → получатель»: яд применяется обычным applyDrug разовой дозой (порция уже в баке). */
+function gasButton(mod, fill, recipient) {
+  return `<button class="wh-censer-gas-btn" type="button" data-mod-uuid="${esc(mod.uuid)}" data-recipient-uuid="${esc(recipient.uuid)}"
+    >Газ «${esc(fill.name)}» → ${esc(recipient.name)}</button>`;
+}
+
+/** Нажатие кнопки газа: разовая доза на листе владельца Кадила → applyDrug на получателя → доза убирается (как яд клыков Наги). */
+export async function applyCenserGas(modUuid, recipientUuid) {
+  const mod = await fromUuid(modUuid).catch(() => null);
+  const rdoc = await fromUuid(recipientUuid).catch(() => null);
+  const owner = mod?.parent, recipient = rdoc?.actor ?? rdoc;
+  const fill = mod ? await censerFillDoc(mod.system?.censerFill?.name, mod.system?.censerFill?.uuid) : null;
+  if (!owner || !recipient || !fill) return ui.notifications?.warn("Кадило: газ или получатель не найдены.");
+  const data = fill.toObject();
+  delete data._id;
+  data.system.quantity = 1;
+  const [dose] = await owner.createEmbeddedDocuments("Item", [data]);
+  const { applyDrug } = await import("../sheets/tabs/drugs.mjs");
+  try { await applyDrug(owner, dose, recipient); }
+  finally { if (owner.items.get(dose.id)) await owner.deleteEmbeddedDocuments("Item", [dose.id]).catch(() => {}); }
 }
 
 /** Кнопка урона заправки по одному из двоих (цель или сам атакующий). */
@@ -102,15 +170,9 @@ export async function censerAfterAttack(actor, weapon, target = null) {
   if (have <= 0 || !fillName) {
     return ChatMessage.create({ speaker, content: `<div class="roll-allout-note">🏺 «${esc(mod.name)}»: ${have <= 0 ? "бак пуст" : "не заправлено"} — газа нет. Заправьте бак кнопкой «Перезарядить» на вкладке Бой.</div>` });
   }
-  let fill = mod.system?.censerFill?.uuid ? await fromUuid(mod.system.censerFill.uuid).catch(() => null) : null;
-  // Граната заправки исчезла (её бросили/удалили) — газ в баке тот же, но описание взять неоткуда: выбрать заново
-  // (без ОД — бак не меняется); отказ — заряд не тратится.
-  if (!fill) {
-    const again = await pickCenserFill(mod);
-    fill = again ? await fromUuid(again.uuid).catch(() => null) : null;
-    if (!fill) return ChatMessage.create({ speaker, content: `<div class="roll-allout-note">🏺 «${esc(mod.name)}»: заправка «${esc(fillName)}» не найдена — газа нет.</div>` });
-    await mod.update({ "system.censerFill.name": again.name, "system.censerFill.uuid": again.uuid });
-  }
+  // Граната дыма после заправки уже потрачена — описание берётся из компендиума по имени, бак тот же.
+  const fill = await censerFillDoc(fillName, mod.system?.censerFill?.uuid);
+  if (!fill) return ChatMessage.create({ speaker, content: `<div class="roll-allout-note">🏺 «${esc(mod.name)}»: заправка «${esc(fillName)}» не найдена — газа нет.</div>` });
   await mod.update({ "system.charges.value": have - 1 });
   const sys = fill?.system ?? {};
   const parts = censerHitParts(sys);
@@ -130,7 +192,9 @@ export async function censerAfterAttack(actor, weapon, target = null) {
   }
   const recipients = [target, actor].filter(Boolean);
   const blocks = [];
+  const isChem = fill.type === "drug";
   for (const r of recipients) {
+    if (isChem) { blocks.push(`<div class="roll-threshold">${esc(r.name)}:</div>${gasButton(mod, fill, r)}`); continue; }
     const btns = [];
     if (parts.damage) btns.push(await damageButton(sys, r, actor, rolls));
     const fx = parts.effectProps.length

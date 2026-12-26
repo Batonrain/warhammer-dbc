@@ -262,7 +262,6 @@
           "vArc": "0°..+59°",
           "standard": true,
           "reloads": 10,
-          "slotId": "sxy8Tp3Sq7NRbR6A",
           "options": [
             "Earthshaker Cannon / Пушка Сотрясатель"
           ]
@@ -356,7 +355,6 @@
           "vArc": "−10°..+25°",
           "standard": false,
           "reloads": 10,
-          "slotId": "kk9geJ1NLNTZN4Ov",
           "options": [
             "Heavy Bolter / Тяжёлый Болтер",
             "Heavy Flamer / Тяжёлый Огнемёт"
@@ -447,7 +445,6 @@
           "vArc": "−35°..+90°",
           "standard": false,
           "reloads": 10,
-          "slotId": "hUPvMWgueQvn0sCh",
           "options": [
             "Heavy Stubber / Тяжёлый Стаббер",
             "Combi-Bolter / Комби-Болтер",

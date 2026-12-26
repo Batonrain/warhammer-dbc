@@ -59,6 +59,7 @@ export const CARD_ONCE_FLAGS = [
   "phenReplaced",
   // Карточки порогов Порчи и Cor 100 (core-10, combat/corruption-thresholds.mjs): одно решение на карточку.
   "corCardUsed",
+  "curseTestUsed",       // тест проклятья перед расстройством (М3В)
   // Танец Пламени: цель с этой карточки уже выбрана (rules/fire-dance.mjs).
   "fireDanceUsed",
   // Ритуал Связывания Души: встречный тест с карточки ритуала брошен (combat/soul-binding.mjs).

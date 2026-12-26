@@ -1,0 +1,47 @@
+{
+  "name": "Null Zone / Нуль Зона",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "M0p4J2TMBPHQcZaz",
+  "system": {
+    "description": "<p>Тиранид создает вокруг себя усиленную версию тени–в–варпе, поражая псайкеров и защищая тиранид от воздействия варпа. Все не–тиранидские псайкеры в ауре психосилы получают штраф –25–PR–W.b на манифестацию всех психосил.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 0,
+    "discipline": "Воля коллективного разума",
+    "subtype": "",
+    "powerType": "aura",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Тиран Улья, Карнифекс, Ликтор, Тиранид Воин",
+    "prRequired": 1,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×15м",
+    "sustainable": true,
+    "sustainAction": "half",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Аура. Психотест: W–30. Треб.: PR 1+, Тиран Улья, Карнифекс, Ликтор, Тиранид Воин. Тиранид создает вокруг себя усиленную версию тени–в–варпе, поражая псайкеров и защищая тиранид от воздействия варпа. Все не–тиранидские псайкеры в ауре психосилы получают штраф –25–PR–W.b на манифестацию всех психосил.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ВОЛЯ КОЛЛЕКТИВНОГО РАЗУМА», стр. 48"
+  },
+  "_id": "7qWi8YlJSSHqRqYF",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!7qWi8YlJSSHqRqYF"
+}

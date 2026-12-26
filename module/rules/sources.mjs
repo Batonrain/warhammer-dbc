@@ -58,7 +58,7 @@ import { cogitorAccelRules, cogitorPactRules } from "./cogitor-accel.mjs";
 import { possessionSwapRules } from "./twin-spirit.mjs";
 import { brotherhoodArmRules } from "./brotherhood-arms.mjs";
 import { socialTalentRules } from "./social-talents.mjs";
-import { awarenessTalentRules } from "./awareness-talents.mjs";
+import { awarenessTalentRules, awarenessLightRules } from "./awareness-talents.mjs";
 import { situationalSocialRules } from "./situational-social-talents.mjs";
 import { resilienceTalentRules } from "./resilience-talents.mjs";
 import { leadershipTalentRules } from "./leadership-talents.mjs";
@@ -325,6 +325,7 @@ registerRuleSource("socialTalents", (a, ctx) => socialTalentRules(a, ctx));
 // Чувств, Дегустатора, Воролова, Службы Безопасности и Аналитического Взгляда,
 // штраф Ослепления вдвое у Боя Вслепую. См. заголовок rules/awareness-talents.mjs.
 registerRuleSource("awarenessTalents", (a, ctx) => awarenessTalentRules(a, ctx));
+registerRuleSource("awarenessLight", (a, ctx) => awarenessLightRules(a, ctx));
 
 // Лицо в Толпе (F вместо A в толпе), Жалкие Слабаки (±10 против слабых) и
 // −30 Идолопоклонника — галочки в окне теста, условие решает стол

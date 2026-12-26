@@ -14,6 +14,7 @@ import { ACTOR_DATA_MODELS } from "../../module/data/index.mjs";
 import {
   hasTrophyPoints, trophyMax, trophyValue, trophyUpdate
 } from "../../module/rules/trophy-points.mjs";
+import { resourcePoolDef, resourcePoolsView, resourceSpendUpdates } from "../../module/rules/resource-pools.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 function packDoc(dir, idTail) {
@@ -76,17 +77,37 @@ describe("кому положены Очки Трофеев (по настоящ
   });
 });
 
-describe("максимум и зажим (rules/character.mjs, как у Рун Сигиллитов)", () => {
+describe("максимум и зажим", () => {
   it("максимум = P.b у носителя, 0 у остальных", () => {
-    expect(characterWith([TROPHY_TAKER()], { perBonus: 5 }).system.trophyPoints.max).toBe(5);
-    expect(characterWith([CLERK()], { perBonus: 5 }).system.trophyPoints.max).toBe(0);
-    expect(trophyMax(characterWith([TROPHY_TAKER()], { perBonus: 3 }))).toBe(3);
+    expect(trophyMax(characterWith([TROPHY_TAKER()], { perBonus: 5 }))).toBe(5);
+    expect(trophyMax(characterWith([CLERK()], { perBonus: 5 }))).toBe(0);
   });
 
-  it("накопленное выше максимума срезается производными; без источника — обнуляется", () => {
-    expect(characterWith([TROPHY_TAKER()], { perBonus: 4, value: 9 }).system.trophyPoints.value).toBe(4);
-    expect(characterWith([TROPHY_TAKER()], { perBonus: 4, value: 2 }).system.trophyPoints.value).toBe(2);
-    expect(characterWith([CLERK()], { perBonus: 4, value: 3 }).system.trophyPoints.value).toBe(0);
+  it("накопленное выше максимума срезается при чтении; без источника — 0", () => {
+    expect(trophyValue(characterWith([TROPHY_TAKER()], { perBonus: 4, value: 9 }))).toBe(4);
+    expect(trophyValue(characterWith([TROPHY_TAKER()], { perBonus: 4, value: 2 }))).toBe(2);
+    expect(trophyValue(characterWith([CLERK()], { perBonus: 4, value: 3 }))).toBe(0);
+  });
+});
+
+// М1Б (Сергей 26.12): Трофеи — общий пул ресурсов (system.resourcePools.trophy), как Жажда и Месть.
+// Старое поле system.trophyPoints.value читается, пока пул ни разу не записан, — накопленное не теряется.
+describe("Трофеи на общем механизме пулов", () => {
+  it("пул «trophy» виден общим механизмом: максимум P.b, подпись, на листе — с кнопками Трофеев", () => {
+    const a = characterWith([TROPHY_TAKER(), { name: "Marked Prey / Отмеченная Добыча", type: "talent", system: {} }], { perBonus: 5, value: 3 });
+    const d = resourcePoolDef(a, "trophy");
+    expect(d).toMatchObject({ key: "trophy", max: 5, label: "Трофеи" });
+    const v = resourcePoolsView(a).find(p => p.key === "trophy");
+    expect(v).toMatchObject({ value: 3, max: 5 });
+    expect(v.actions.map(x => x.action)).toEqual(["trophyMarkPrey"]);
+    expect(resourcePoolDef(characterWith([CLERK()]), "trophy")).toBeNull();
+  });
+  it("старое поле читается до первой записи; запись идёт в пул, и пул главнее", () => {
+    const a = characterWith([TROPHY_TAKER()], { perBonus: 4, value: 2 });
+    expect(trophyUpdate(a, +1)).toEqual({ "system.resourcePools.trophy": 3 });
+    a.system.resourcePools.trophy = 1;
+    expect(trophyValue(a)).toBe(1);
+    expect(resourceSpendUpdates(a, "trophy", 1).update).toMatchObject({ "system.resourcePools.trophy": 0 });
   });
 });
 
@@ -94,11 +115,11 @@ describe("trophyUpdate: начисление/трата с зажимом в 0�
   const holder = (value, perBonus = 4) => characterWith([TROPHY_TAKER()], { perBonus, value });
 
   it("+1, −1, зажим сверху и снизу; ничего менять не надо — null", () => {
-    expect(trophyUpdate(holder(2), +1)).toEqual({ "system.trophyPoints.value": 3 });
-    expect(trophyUpdate(holder(2), -1)).toEqual({ "system.trophyPoints.value": 1 });
+    expect(trophyUpdate(holder(2), +1)).toEqual({ "system.resourcePools.trophy": 3 });
+    expect(trophyUpdate(holder(2), -1)).toEqual({ "system.resourcePools.trophy": 1 });
     expect(trophyUpdate(holder(4), +1)).toBeNull();
     expect(trophyUpdate(holder(0), -1)).toBeNull();
-    expect(trophyUpdate(holder(3), +9)).toEqual({ "system.trophyPoints.value": 4 });
+    expect(trophyUpdate(holder(3), +9)).toEqual({ "system.resourcePools.trophy": 4 });
     expect(trophyValue(holder(3))).toBe(3);
   });
 

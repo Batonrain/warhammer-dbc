@@ -1,0 +1,47 @@
+{
+  "name": "Sacrifice / Жертва",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "PkSjayA3suRSJ7ya",
+  "system": {
+    "description": "<p>Излюбленная психосила Варп–Кузнецов, позволяющая им за считанные мгновения исцелять демонические оболочки за счет душ. Если у персонажа есть чья–то душа в душеловке (но не в камнях душ эльдар, душеловках друкхари или душеловках некронов) или он убил кого–либо без уничтожения души, он может немедленно направить душу в любую демоническую союзную оболочку в дальности действия психосилы, исцелив ей W.b жертвы AP во всех частях и W.b (жертвы)×Cor.b (псайкера) структуры.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "sorcery",
+    "subtype": "",
+    "powerType": "concentration",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "For. Lore (Daemons)+10, Schol. Lore (Occult)+10",
+    "prRequired": 3,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": 0,
+    "action": "free",
+    "range": "PR×20м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение, Концентрация. Психотест: W+0. Треб.: PR 3+, For. Lore (Daemons)+10, Schol. Lore (Occult)+10. Излюбленная психосила Варп–Кузнецов, позволяющая им за считанные мгновения исцелять демонические оболочки за счет душ. Если у персонажа есть чья–то душа в душеловке (но не в камнях душ эльдар, душеловках друкхари или душеловках некронов) или он убил кого–либо без уничтожения души, он может немедленно направить душу в любую демоническую союзную оболочку в дальности действия психосилы, исцелив ей W.b жертвы AP во всех частях и W.b (жертвы)×Cor.b (псайкера) структуры.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Колдовство», стр. 86"
+  },
+  "_id": "zcnEIXwIcaaKZzMG",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!zcnEIXwIcaaKZzMG"
+}

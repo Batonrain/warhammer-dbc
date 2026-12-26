@@ -1,0 +1,47 @@
+{
+  "name": "Projection Of Purity / Проекция Чистоты",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "JsRAhcVWBFWdO93Q",
+  "system": {
+    "description": "<p>Псайкер обрушает свой взгляд, наполненный душевный чистотой, отрезая демонов от их темных сил и раскрывая их слабые места своим союзникам. Эта психосила сопровождается яркой вспышкой священного света Императора из глаз персонажа, благодаря чему все могут узреть это. Конус Spray этой психосилы равняется 60°. Все демоны, получившие попадание от этой психосилы, лишаются всех <strong>божественных трейтов</strong> (вроде Alluring Presence, Mockery of Life и т.д), а их оружие лишается их особых свойств (Dreaming и т.д) на Успехи раундов. Все союзники персонажа из Серых Рыцарей получают бонус +PR×3 на атаки по демонам, и зная их слабые места – получают +Успехи к Dmg.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Доминус и санктик",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "breath",
+    "extraTypes": [],
+    "requirement": "Black Palm, Banshee Howl",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "Pм",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Атака, Психическое Дыхание, Стрельба, Секреты Братства (3–ое). Психотест: W–30. Треб.: PR 6+, Black Palm, Banshee Howl. Псайкер обрушает свой взгляд, наполненный душевный чистотой, отрезая демонов от их темных сил и раскрывая их слабые места своим союзникам. Эта психосила сопровождается яркой вспышкой священного света Императора из глаз персонажа, благодаря чему все могут узреть это. Конус Spray этой психосилы равняется 60°. Все демоны, получившие попадание от этой психосилы, лишаются всех божественных трейтов (вроде Alluring Presence, Mockery of Life и т.д), а их оружие лишается их особых свойств (Dreaming и т.д) на Успехи раундов. Все союзники персонажа из Серых Рыцарей получают бонус +PR×3 на атаки по демонам, и зная их слабые места – получают +Успехи к Dmg.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ДОМИНУС И САНКТИК», стр. 68"
+  },
+  "_id": "ld0u7z4YKi3vdJym",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!ld0u7z4YKi3vdJym"
+}

@@ -1,0 +1,47 @@
+{
+  "name": "Cleansing Flame / Очищающее Пламя",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "JsRAhcVWBFWdO93Q",
+  "system": {
+    "description": "<p>Псайкер формирует свою ненависть и ненависть своих собратьев по делу, сжигая врагов в праведном пламени.</p><p>В раунд только один Очиститель в отряде может манифестировать эту психосилу.</p>",
+    "notes": "Урон — из карточки; прочие эффекты по тексту применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Доминус и санктик",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "breath",
+    "extraTypes": [],
+    "requirement": "Flame Breath",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×3м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "1d10+PR",
+    "damageType": "energy",
+    "penetration": "PR",
+    "effect": "Атака, Психическое Дыхание, Стрельба, Секреты Отряда (Очистители). Психотест: W–30. Треб.: PR 6+, Flame Breath. Псайкер формирует свою ненависть и ненависть своих собратьев по делу, сжигая врагов в праведном пламени. В раунд только один Очиститель в отряде может манифестировать эту психосилу.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ДОМИНУС И САНКТИК», стр. 70"
+  },
+  "_id": "u02Nnk3qxWLwlQY9",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!u02Nnk3qxWLwlQY9"
+}

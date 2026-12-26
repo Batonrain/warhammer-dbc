@@ -273,7 +273,7 @@ export const CONDITIONS = {
     body: `<path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M8 2V9.5M5 6.8L8 9.8L11 6.8M4 13.2H12"/>`
   },
   crippling: {
-    label: "Калечение", icon: "🦯", color: "#d8b89a",
+    label: "Калечение", icon: "🦯", color: "#d8b89a", mark: true,
     desc: "Оставленные в ране осколки/шипы (свойство оружия Crippling): X непоглощаемого урона того же типа в ту же часть тела каждый раз, когда цель тратит оба ОД на физические действия в Ход. Снимается медицинской помощью или полным исцелением.",
     body: `<g stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M4 5.5L11.5 13"/></g>
      <circle cx="3.8" cy="4.8" r="1.7" fill="currentColor"/><circle cx="12" cy="13.5" r="1.7" fill="currentColor"/>

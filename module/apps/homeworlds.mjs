@@ -61,7 +61,7 @@ export function homeworldSheetContext(actor) {
     enabled: true,
     current: cur,
     itemId: item?.id || "",
-    label: hw?.label || "",
+    label: hw?.label || item?.name || "",
     featureName: hw?.feature?.name || "",
     charLabel: item?.system?.charModLabel || (hw ? charModLabel(hw.chars) : ""),
     options: packEntries(TAG, () => HOMEWORLDS.map(h => ({ key: h.key, name: h.label })))
@@ -119,6 +119,7 @@ export async function applyHomeworld(actor, key) {
   if (key === "random") key = await rollRandomHomeworldKey();
 
   const hw = HOMEWORLD_BY_KEY[key];
+  if (key && !hw) return applyCustomHomeworld(actor, key);
   if (!key || !hw) { await clearHomeworld(actor); return; }
 
   // Сначала спрашиваем — чтобы отмена не оставила персонажа без прежнего мира.
@@ -158,10 +159,28 @@ export async function rollRandomHomeworldKey() {
 export async function applyHomeworldPicks(actor, key, picks) {
   if (!isFeatureEnabled("homeworlds")) return;
   const hw = HOMEWORLD_BY_KEY[key];
+  if (key && !hw) return applyCustomHomeworld(actor, key);
   if (!key || !hw) { await clearHomeworld(actor); return; }
   await withOriginLock(actor, TAG, async () => {
     await _clearHomeworldUnlocked(actor);
     await grantHomeworld(actor, hw, picks || {});
+  });
+}
+
+/**
+ * Свой мир, который МИ добавил в компендиум (находка Аудита 25.12): описания в коде
+ * нет — кладём запись компендиума как есть, с её Механикой (как своё Предсказание).
+ * Записи не нашлось — прежний мир не трогаем.
+ */
+async function applyCustomHomeworld(actor, key) {
+  const entry = packEntries(TAG, () => []).find(e => e.key === key);
+  const doc = entry?.uuid ? await fromUuid(entry.uuid) : null;
+  if (!doc) return;
+  const data = doc.toObject(); delete data._id;
+  await withOriginLock(actor, TAG, async () => {
+    await _clearHomeworldUnlocked(actor);
+    const [created] = await actor.createEmbeddedDocuments("Item", [data], { [SKIP_MECHANICS_HOOK]: true });
+    if (created) await applyItemMechanics(created);
   });
 }
 

@@ -176,6 +176,15 @@ export const CONDITION_MIRRORS = {
       // Звуковой Крикун: 3 Хода после выстрела (combat/sonic-shrieker.mjs).
       { kind: "fn", read: actor => shriekerMuted(actor), hint: () => "Звуковой Крикун", clear: () => ({}) }]
   },
+  // Калечащее (core стр. 167): раны с шипами — system.crippledWounds (combat/damage.mjs::
+  // _applyCrippling). Раньше Состояние «Калечение» жило отдельно: урон писал раны, а лечение
+  // и снятие вручную гасили только Состояние — рана не уходила никак (Сергей 25.12).
+  crippling: {
+    label: "Калечение",
+    sources: [{ kind: "fn", read: actor => (actor?.system?.crippledWounds ?? []).length,
+      hint: (_v, actor) => (actor?.system?.crippledWounds ?? []).map(w => `${w.locationLabel || w.location} (${w.rating})`).join(", "),
+      clear: () => ({ "system.crippledWounds": [] }) }]
+  },
   uselessArm: {
     label: "Бесполезная рука",
     sources: [uselessSource("arm")]

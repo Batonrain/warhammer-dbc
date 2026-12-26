@@ -1,0 +1,47 @@
+{
+  "name": "Mutated Invocation / Мутированное Обращение",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "iKWEsddmvnKZH3tt",
+  "system": {
+    "description": "<p>Направляя Дары Тзинча на своих союзников, псайкер усиляет их мутации до невероятного уровня. Эта психосила может быть манифестирована только при поддержании Mutated Invigoration или Mass Mutation. Бонусы от мутаций удваиваются, Dmg атак мутаций увеличивается на +1d10 и получает свойство Tainted. Однако, все субмутации этих мутаций гарантированно становятся 9, посвященные Тзинчу.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "tzeentch",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Mutated Invigoration, Метка Тзинча",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение (PR). Психотест: W–30. Треб.: PR 5+, Mutated Invigoration, Метка Тзинча. Направляя Дары Тзинча на своих союзников, псайкер усиляет их мутации до невероятного уровня. Эта психосила может быть манифестирована только при поддержании Mutated Invigoration или Mass Mutation. Бонусы от мутаций удваиваются, Dmg атак мутаций увеличивается на +1d10 и получает свойство Tainted. Однако, все субмутации этих мутаций гарантированно становятся 9, посвященные Тзинчу.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Тзинча», стр. 97"
+  },
+  "_id": "RJCzkcCcUgYBfCqJ",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!RJCzkcCcUgYBfCqJ"
+}

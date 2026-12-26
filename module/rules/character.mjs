@@ -14,6 +14,7 @@
 
 import { carriageItemIds } from "./launcher-mods.mjs";
 import { cycleFreeCost } from "./psy-cycle.mjs";
+import { aetherVeinsSustainRelief } from "./psyker.mjs";
 import { geneseedWoundsMods } from "./legion-geneseed.mjs";
 import { infamyXpSpent } from "./infamy-purchase.mjs";
 import { IMPROVEMENT_BONUS, IMPROVEMENTS, SKILL_RANKS } from "../constants/characteristics.mjs";
@@ -92,6 +93,7 @@ import { THIRST_UNNATURAL_FLAG, THIRST_CHARS, thirstUnnaturalBonus, battleFormCh
 import { symbiosisXpSpent } from "./twin-spirit.mjs";
 import { hypnoXpSpent } from "./cognitae-talents.mjs";
 import { isCagedDaemon } from "./warpsmith.mjs";
+import { pincerArmourByArm } from "./possession-weapon-gifts.mjs";
 
 /**
  * Именованный вклад предметов-носителей Механики (Архетип/Раса/Субраса/
@@ -1061,9 +1063,10 @@ export function prepareCharacterDerived(actor, system) {
     // участках — тем же складываемым каналом, что надбавка эффектов, без
     // отдельного читателя в расчёте поглощения.
     const mongerAP = armourMongerBonus(actor, globalThis.game?.time?.worldTime ?? null);
-    const fxArmor = mongerAP
-      ? Object.fromEntries(Object.keys(AP_LOCATIONS).map(k => [k, (Number(baseFxArmor[k]) || 0) + mongerAP]))
-      : baseFxArmor;
+    // Дар «Клешня» (core стр. 131, ответ Сергея 26.12): +4 AP на руке-клешне в Проявлении — тем же каналом.
+    const clawAP = pincerArmourByArm(actor);
+    const fxArmor = Object.fromEntries(Object.keys(AP_LOCATIONS).map(k =>
+      [k, (Number(baseFxArmor[k]) || 0) + mongerAP + (clawAP[k] || 0)]));
     // Свойство оружия Corrosive (wdbc-plsf): стойкая потеря AP в месте
     // попадания, пока броню не починят (combat/damage.mjs пишет сюда).
     const corrosion = system.armorCorrosion || {};
@@ -1360,6 +1363,8 @@ export function prepareCharacterDerived(actor, system) {
     if (sustainedCost > 0) sustainedCost = Math.max(0, sustainedCost - mirrorSoulCost(actor));
     // Цикл (X) (книга стр. 289, rules/psy-cycle.mjs): силы, поддержанные при эPR ≥ X, тPR не стоят.
     if (sustainedCost > 0) sustainedCost = Math.max(0, sustainedCost - cycleFreeCost(actor));
+    // Эфирные Жилы (core стр. 268): одна поддерживаемая сила тPR не стоит.
+    if (sustainedCost > 0) sustainedCost = Math.max(0, sustainedCost - aetherVeinsSustainRelief(actor));
     // Клинки Братства (Кенетаи): сила, разделённая с клинками союзников, держится как ещё одна сила.
     sustainedCost += brotherhoodSustainCost(actor);
     // Лесные Духи: поддержание каждого сверх первого — отдельно (rules/psy-creatures.mjs).

@@ -598,7 +598,7 @@ export async function applyDrug(owner, item, recipient = null) {
  */
 export async function rollPoisonResistTest(actor, item) {
   const sys = item?.system ?? {};
-  const { charKey, mod } = poisonResistPart(sys);
+  const { charKey, mod } = poisonResistPart(sys, item);
   const charTotal = actor.system.characteristics?.[charKey]?.total ?? 0;
   // Тот же тег "poisonTest", что у единственного другого места в системе,
   // реально кидающего тест против яда (свойство оружия Toxic, hooks.mjs) —

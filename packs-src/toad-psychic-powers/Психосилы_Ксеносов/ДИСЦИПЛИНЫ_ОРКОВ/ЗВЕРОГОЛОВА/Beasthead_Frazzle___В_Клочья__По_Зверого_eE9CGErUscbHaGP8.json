@@ -1,0 +1,47 @@
+{
+  "name": "Beasthead Frazzle / В Клочья! По–Звероголовски",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "UnAPnzlqlosCXQHu",
+  "system": {
+    "description": "<p>Псайкер собирает внутри себя энергию ВААГХ!, прежде чем выпустить ее форме ужасающей силы взрыва, иссушающего тела противников и оставляющего лишь оболочки мертвецов. Шаблон взрыва центрируется на псайкере и не наносит ему урон.</p><p>Существа, погибшие от этой психосилы, оставляют от себя сгоревший, иссохший полый труп.</p>",
+    "notes": "Урон — из карточки; прочие эффекты по тексту применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "Звероголова",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "blast",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "Сам",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "2d10+PR*2",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Атака, Психический Взрыв (PR×3), Стрельба. Психотест: W–30 vss T–20. Треб.: PR 5+. Псайкер собирает внутри себя энергию ВААГХ!, прежде чем выпустить ее форме ужасающей силы взрыва, иссушающего тела противников и оставляющего лишь оболочки мертвецов. Шаблон взрыва центрируется на псайкере и не наносит ему урон. Существа, погибшие от этой психосилы, оставляют от себя сгоревший, иссохший полый труп.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ЗВЕРОГОЛОВА», стр. 52"
+  },
+  "_id": "eE9CGErUscbHaGP8",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!eE9CGErUscbHaGP8"
+}

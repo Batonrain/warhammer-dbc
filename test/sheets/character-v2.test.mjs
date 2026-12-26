@@ -37,7 +37,9 @@ describeV2Sheet(WarhammerCharacterSheet, {
     ...["header", "infamy-strip", "dev-strip", "tab-dossier", "tab-stats", "adv-chars", "adv-skills", "adv-skill-row", "adv-step",
         "tab-talents", "tab-traits", "aeldari-panels", "toggle-rows", "tab-combat", "tab-active-effects",
         "tab-psy", "tab-tech", "tab-nav", "tab-gear", "tab-craft", "tab-notes", "tab-effects",
-        "tab-possession", "tab-haemonculus", "tab-social"].map(PART)]
+        "tab-possession", "tab-haemonculus", "tab-social"].map(PART)],
+  // ⚖ и 🎯 ячейки Трофеев рисует цикл пулов по view.actions (М1Б).
+  dataActions: ["trophyJudgement", "trophyMarkPrey"]
 });
 
 describeV2Sheet(WarhammerDaemonSheet, {

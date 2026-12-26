@@ -95,8 +95,9 @@ describe("приём: onSocketMessage", () => {
 
   it("messageUsedFlag: флаг только из белого списка", async () => {
     const setFlag = vi.fn();
-    const prev = game.messages;
+    const prev = { messages: game.messages, actors: game.actors };
     game.messages = { get: () => ({ setFlag }) };
+    game.actors = [{ testUserPermission: u => u === player }];
     game.user = gm;
     try {
       await onSocketMessage({ action: "messageUsedFlag", messageId: "m", key: "любой-ключ" }, "p1");
@@ -104,6 +105,34 @@ describe("приём: onSocketMessage", () => {
       const { CARD_ONCE_FLAGS } = await import("../module/combat/card-once.mjs");
       await onSocketMessage({ action: "messageUsedFlag", messageId: "m", key: CARD_ONCE_FLAGS[0] }, "p1");
       expect(setFlag).toHaveBeenCalledWith("warhammer-dbc", CARD_ONCE_FLAGS[0], true);
-    } finally { game.messages = prev; }
+      // Шёпот не ему — не трогает.
+      setFlag.mockClear();
+      game.messages = { get: () => ({ setFlag, whisper: ["gm"], author: { id: "gm" } }) };
+      await onSocketMessage({ action: "messageUsedFlag", messageId: "m", key: CARD_ONCE_FLAGS[0] }, "p1");
+      expect(setFlag).not.toHaveBeenCalled();
+    } finally { Object.assign(game, prev); }
+  });
+
+  // Риск 3 аудита 25.12: просьбы без актора в данных — только от играющего.
+  it("зона на карте: просящий без своего токена на сцене — ничего", async () => {
+    const { playsOnScene, hasOwnActor, seesMessage } = await import("../module/socket-handlers.mjs");
+    const prev = { scenes: game.scenes, actors: game.actors };
+    const tok = { actor: { testUserPermission: u => u === player } };
+    game.scenes = { get: id => (id === "s1" ? { tokens: [tok] } : id === "s2" ? { tokens: [{ actor: { testUserPermission: () => false } }] } : null) };
+    try {
+      expect(playsOnScene("s1", player)).toBe(true);
+      expect(playsOnScene("s2", player)).toBe(false);
+      expect(playsOnScene("нет", player)).toBe(false);
+      expect(playsOnScene("нет", gm)).toBe(true);
+      game.actors = [];
+      expect(hasOwnActor(player)).toBe(false);
+      expect(hasOwnActor(gm)).toBe(true);
+      expect(seesMessage({ whisper: [] }, player)).toBe(true);
+      expect(seesMessage({ whisper: ["p1"] }, player)).toBe(true);
+      expect(seesMessage({ whisper: ["gm"], author: { id: "gm" } }, player)).toBe(false);
+      game.user = gm;
+      // Через таблицу: чужая сцена — burnCovers не доходит до модуля (иначе упал бы на импорте canvas).
+      await expect(onSocketMessage({ action: "burnCovers", sceneId: "s2", regionIds: ["r"] }, "p1")).resolves.toBeUndefined();
+    } finally { Object.assign(game, prev); }
   });
 });

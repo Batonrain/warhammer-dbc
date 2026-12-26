@@ -140,7 +140,7 @@ describe("стыковка: Хирургия Легиона и «провал �
 describe("стыковка: ретрансляция отметки МИ", () => {
   it("МИ (module/socket-handlers.mjs) принимает messageUsedFlag только из белого списка", () => {
     const main = read("module/socket-handlers.mjs");
-    const at = main.indexOf("messageUsedFlag: async data");
+    const at = main.indexOf("messageUsedFlag: async (data, requester)");
     expect(at).toBeGreaterThan(0);
     expect(main.slice(at, at + 600)).toMatch(/CARD_ONCE_FLAGS\.includes\(data\.key\)/);
   });

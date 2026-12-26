@@ -51,7 +51,8 @@
     "damageStates": [],
     "notes": "<p><b>Адептус Механикус.</b> Двуногий шагоход-разведчик. Дракон (Sydonian Dragoon) — с Тазерной Пикой; Баллистарий — со спаренным орудием (сменить в дропдауне). Устойчив на длинных ногах, игнорирует Трудный Ландшафт. Пилот-скитарий + сервитор.</p>",
     "gmNotes": "",
-    "availability": 2
+    "availability": 2,
+    "bookSource": "DoomBC — Машины, стр. 75"
   },
   "items": [
     {
@@ -127,7 +128,6 @@
           "vArc": "−65°..+90°",
           "standard": true,
           "reloads": 10,
-          "slotId": "bOHRV25tGqa6CVyc",
           "options": [
             "Taser Lance / Тазерная Пика",
             "Twin Multilaser / Спаренный Мультилазер",

@@ -1,0 +1,47 @@
+{
+  "name": "Pyric Flux / Огненный Поток",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "iKWEsddmvnKZH3tt",
+  "system": {
+    "description": "<p>Вместо обычного пламени псайкер способен открыть пламя из царства Тзинча, наделив себя еще большим могуществом. Эта психосила может манифестироваться только если психосила Fiery Form поддерживается и она развеивается вместе с Fiery Form. Пока псайкер поддерживает эту психосилу, все его атаки психосилами пиромантии получают свойство Tainted, а его огненная форма в рукопашном бою получает свойство Warp Weapon, а в начале каждого хода псайкера на нем центрируется шаблон 1d10+PR×2 E(Fl), Pen 4, Blast (Cor.b), Flame (1d10+Cor.b+PR), Warp Weapon.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "tzeentch",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Fiery Form, Метка Тзинча",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "Сам",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание, Цикл (9). Психотест: W–30. Треб.: PR 5+, Fiery Form, Метка Тзинча. Вместо обычного пламени псайкер способен открыть пламя из царства Тзинча, наделив себя еще большим могуществом. Эта психосила может манифестироваться только если психосила Fiery Form поддерживается и она развеивается вместе с Fiery Form. Пока псайкер поддерживает эту психосилу, все его атаки психосилами пиромантии получают свойство Tainted, а его огненная форма в рукопашном бою получает свойство Warp Weapon, а в начале каждого хода псайкера на нем центрируется шаблон 1d10+PR×2 E(Fl), Pen 4, Blast (Cor.b), Flame (1d10+Cor.b+PR), Warp Weapon.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Тзинча», стр. 97"
+  },
+  "_id": "gLesfeBdKOlV4JHc",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!gLesfeBdKOlV4JHc"
+}

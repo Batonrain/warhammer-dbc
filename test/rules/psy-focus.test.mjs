@@ -79,3 +79,11 @@ describe("Огонь Власти (руническая вязь, core-9): ор�
     expect(isPsyFocusItem(staff)).toBe(false);
   });
 });
+
+describe("Психосиловой посох — кандидат в Психофокус (отчёт игроков 25.12)", () => {
+  it("«может служить Психофокусом» в special оружия опознаётся", async () => {
+    const { isPsyFocusItem } = await import("../../module/rules/psy-focus.mjs");
+    expect(isPsyFocusItem({ type: "weapon", name: "Force Staff / Психосиловой Посох", system: { special: "Может служить Психофокусом." } })).toBe(true);
+    expect(isPsyFocusItem({ type: "weapon", name: "Sword / Меч", system: { special: "Ничего." } })).toBe(false);
+  });
+});

@@ -790,7 +790,7 @@ export function registerHooks() {
           const handled = await showMountedDodgeDialog(actor, extraMod, hitsCount, attackerUuid, attackId, parseInt(ds.evadeCost || "1"));
           if (handled !== null) return;
         }
-        await _performDodge(actor, { extraMod, forcedReroll: ds.forceReroll || "", hitsCount, attackerUuid, isMelee: ds.melee === "1", burst, attackerIsHorde, attackId, itemUuid, grappleAttack: ds.grapple === "1", evadeCost: parseInt(ds.evadeCost || "1") });
+        await _performDodge(actor, { extraMod, forcedReroll: ds.forceReroll || "", hitsCount, attackerUuid, isMelee: ds.melee === "1", burst, attackerIsHorde, attackId, itemUuid, grappleAttack: ds.grapple === "1", evadeCost: parseInt(ds.evadeCost || "1"), attackMessageId: message.id });
       });
     });
 
@@ -948,6 +948,55 @@ export function registerHooks() {
       });
     }
 
+    // Возвышенная Икона Тзинча (М2А): кнопка карточки начала боя — окно выбора носителя пламени.
+    html.querySelectorAll(".wh-flame-pick-btn").forEach(btn => btn.addEventListener("click", async ev => {
+      ev.preventDefault();
+      const doc = await fromUuid(ev.currentTarget.dataset.actorUuid).catch(() => null);
+      const { pickTzeentchFlameBearer } = await import("./combat/exalted-icon.mjs");
+      const err = await pickTzeentchFlameBearer(doc?.actor ?? doc);
+      if (typeof err === "string") ui.notifications.warn(err);
+    }));
+
+    // Тест проклятья перед расстройством (М3В): одна попытка с карточки.
+    html.querySelectorAll(".wh-curse-test-btn").forEach(b => {
+      if (cardOnceUsed(message, "curseTestUsed")) b.disabled = true;
+      b.addEventListener("click", async ev => {
+        ev.preventDefault();
+        const el = ev.currentTarget;
+        const actor = await fromUuid(el.dataset.actorUuid).catch(() => null);
+        if (!actor?.isOwner) return;
+        const { rollCurseTest } = await import("./combat/curse-test.mjs");
+        if (await runCardOnce(message, "curseTestUsed", () => rollCurseTest(actor), "Тест проклятья с этой карточки уже брошен.")) el.disabled = true;
+      });
+    });
+
+    // Заразное проклятье Вульфена (М3В): ГМ отмечает Волков, +1 Порчи.
+    html.querySelectorAll(".wh-wulfen-infect-btn").forEach(btn => btn.addEventListener("click", async ev => {
+      ev.preventDefault();
+      const el = ev.currentTarget;
+      el.disabled = true;
+      const { applyWulfenContagion } = await import("./combat/wulfen.mjs");
+      await applyWulfenContagion(message, html);
+    }));
+
+    // Проклятье Земли (М3В): ГМ применяет Порчу или снимает месяцы («был дома / в Стазисе»).
+    html.querySelectorAll(".wh-earth-apply, .wh-earth-skip").forEach(btn => btn.addEventListener("click", async ev => {
+      ev.preventDefault();
+      const el = ev.currentTarget;
+      el.disabled = true;
+      const { resolveEarthCurseCard } = await import("./combat/earth-curse.mjs");
+      await resolveEarthCurseCard(message, el);
+    }));
+
+    // Кадило (М6А): попадание газом из Химии — кнопка применяет яд к цели или к самому атакующему.
+    html.querySelectorAll(".wh-censer-gas-btn").forEach(btn => btn.addEventListener("click", async ev => {
+      ev.preventDefault();
+      const el = ev.currentTarget;
+      const { applyCenserGas } = await import("./combat/censer.mjs");
+      el.disabled = true;
+      await applyCenserGas(el.dataset.modUuid, el.dataset.recipientUuid);
+    }));
+
     // «Откатить урон (ГМ)» (combat/damage-undo.mjs, Sahara 596-r13): закрытая
     // карточка ГМу после аннулированной За Гранью Человека атаки.
     html.querySelectorAll(".wh-damage-undo-btn").forEach(btn => {
@@ -1102,7 +1151,7 @@ export function registerHooks() {
           await postTestCard(killer, {
             icon: rollIcon("skull", "#c9a24a"),
             title: `Трофей засчитан — ${esc(killer.name)}`,
-            lines: [`<div class="roll-threshold">+${outcome.added} Очков Трофеев (${killer.system?.trophyPoints?.value}/${killer.system?.trophyPoints?.max}).</div>`]
+            lines: [`<div class="roll-threshold">+${outcome.added} Очков Трофеев (${outcome.after}/${outcome.max}).</div>`]
           }, { sound: false });
         } else if (outcome?.reason === "full") ui.notifications.warn("⚠️ Пул Очков Трофеев уже полон (максимум P.b).");
         else if (outcome?.reason === "noPool") ui.notifications.warn("⚠️ У убийцы нет Очков Трофеев.");
@@ -1770,7 +1819,7 @@ export function registerHooks() {
             return ui.notifications.warn(`⚠️ ${actor.name}: Помазанник — раз в Раунд, уже было.`);
           await markRoundCapabilityUsed(actor, ANOINTED_PARRY_CAPABILITY);
         }
-        await _performParry(actor, { freeReaction: anointed ? "Помазанник" : "", extraMod, attackerUuid: ds.attackerUuid || "", hitsCount, burst, attackerIsHorde, isMelee, attackerWeaponUuid: ds.attackerWeaponUuid || "", attackId: ds.attackId || "", evadeCost: parseInt(ds.evadeCost || "1"),
+        await _performParry(actor, { freeReaction: anointed ? "Помазанник" : "", extraMod, attackerUuid: ds.attackerUuid || "", hitsCount, burst, attackerIsHorde, isMelee, attackerWeaponUuid: ds.attackerWeaponUuid || "", attackId: ds.attackId || "", attackMessageId: message.id, evadeCost: parseInt(ds.evadeCost || "1"),
           chomper: ds.chomper === "1", forAlly: ds.bodyguardUuid ? (ds.forAlly || "") : "",
           // База атаки с этой карточки — для Пересилить (Берсерк): действует только против Полной Атаки.
           attackBaseKey: message.flags?.["warhammer-dbc"]?.attack?.opts?.baseKey || "" });
@@ -2548,7 +2597,8 @@ export function registerHooks() {
     }
     // Пороги Порчи и Cor 100 (core-10 п.5–7): кнопки карточек.
     for (const [sel, kind] of [[".wh-cor-mutation-btn", "mutation"], [".wh-pure-test-btn", "pure"], [".wh-cor-brink-btn", "brink"],
-                               [".wh-cor-ascend-btn", "ascend"], [".wh-cor-turn-btn", "turn"], [".wh-cor-faith-btn", "faith"]]) {
+                               [".wh-cor-ascend-btn", "ascend"], [".wh-cor-turn-btn", "turn"], [".wh-cor-faith-btn", "faith"],
+                               [".wh-cor-wulfen-btn", "wulfen"], [".wh-wulfen-undo-btn", "wulfenUndo"]]) {
       html.querySelectorAll(sel).forEach(b => {
         // Одно решение на карточку (ревью core-10): старая кнопка после F5 не срабатывает второй раз.
         if (cardOnceUsed(message, "corCardUsed")) b.disabled = true;
@@ -4705,7 +4755,9 @@ export function registerHooks() {
         ev.preventDefault();
         const el = ev.currentTarget;
         el.disabled = true;
-        await resolveResistClick({ ...el.dataset });
+        // Окно закрыто, участник не найден или сбой — кнопка возвращается (аудит 25.12).
+        const res = await resolveResistClick({ ...el.dataset }).catch(e => { console.error(e); return null; });
+        if (!res) el.disabled = false;
       });
     });
 
@@ -6776,6 +6828,11 @@ function _attachFateContextMenu(message, html) {
   Hooks.on("updateCombat", (combat, changed) => {
     if (changed?.round !== undefined || changed?.turn !== undefined) refreshRunDownHelpless(combat);
   });
+  // Дар «Клешня» получен — окно выбора руки (ответ Сергея 26.12, 11А). Тот же клиент, что выдал Дар.
+  Hooks.on("createItem", async (item, options, userId) => {
+    if (userId !== game.user?.id || item?.type !== "talent" || !item.parent || !/Дар: Клешня/.test(item.name ?? "")) return;
+    await (await import("./sheets/tabs/possession.mjs")).chooseClawSide(item.parent);
+  });
   // BONE-Head: вошёл в ауру Дискорданта (Haywire 7) — Ступор на 1 Раунд.
   // Только у клиента, выдавшего Черту-метку, — иначе Ступор наложил бы каждый.
   Hooks.on("createItem", async (item, options, userId) => {
@@ -7117,6 +7174,10 @@ function _attachFateContextMenu(message, html) {
       // тест Cor+10 или 1 Порчи, если насыщений было меньше 4 — та же
       // worldTime-плоскость, что и temp-grant выше, просто месячный масштаб.
       if (flags.has(WARP_EATER_FLAG)) await processWarpEaterMonthCheck(actor, now);
+      // Проклятье Земли (VI, М3В): месяцы вдали от Фенриса сверх 20 лет — карточка ГМу.
+      await (await import("./combat/earth-curse.mjs")).processEarthCurse(actor, now, tickDt);
+      // Вульфен (VI, М3В): раз в сутки — карточка ГМу, кого из Волков рядом заразить.
+      await (await import("./combat/wulfen.mjs")).processWulfenContagion(actor, now);
       // Дестабилизация формы демона (wdbc-1rno, Рыцарь Бога): нужен именно
       // dt хука (не пересчитанный самим worldTime) — пока Хозяин верхом,
       // срок сдвигается на РОВНО прошедшее время, а не сбрасывается заново.
@@ -7310,6 +7371,8 @@ function _attachFateContextMenu(message, html) {
     // Смена Позиции (Талант Скорости): карточка «кто может подвигаться на
     // Полудвижение сразу после Инициативы» — тем же GM-гейтом, что соседи.
     if (game.user.isGM) await postRepositionCard(combat);
+    // Возвышенная Икона Тзинча (М2А): командир выбирает носителя варп-пламени — карточка с кнопкой.
+    if (game.user.isGM) await (await import("./combat/exalted-icon.mjs")).offerTzeentchFlamePick(combat);
   });
 
   // Психический Рывок, брошенный вне боя, ждёт на акторе: хук combatStart звучит до обновления боя
@@ -8190,6 +8253,11 @@ function _degWord(n) {
 }
 
 // ── Красивое сообщение инициативы ────────────────────────────────────────
+  // 12А: смена Мастерской → окно МИ «Сдвинуть Календарь?» (apps/craft-workshop.mjs).
+  Hooks.on("createChatMessage", (message) => {
+    const shift = message.flags?.["warhammer-dbc"]?.workshopShift;
+    if (shift && game.user?.isGM) import("./apps/craft-workshop.mjs").then(m => m.offerWorkshopTime(shift));
+  });
   Hooks.on("createChatMessage", (message) => {
     // Foundry сам создаёт сообщение при броске инициативы
     // Нам не нужно дублировать — стандартное сообщение достаточно

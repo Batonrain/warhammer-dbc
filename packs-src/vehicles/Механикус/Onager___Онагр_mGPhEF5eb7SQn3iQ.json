@@ -51,7 +51,8 @@
     "damageStates": [],
     "notes": "<p><b>Адептус Механикус.</b> Онагр Дюнокрав — тяжёлый четырёхногий шагоход-платформа. Главное орудие в корпусе (Излучатель/Фосфорный Бластер/Нейтронный Лазер). <b>Многоногая (4)</b>, <b>Мультиприцел</b>.</p>",
     "gmNotes": "",
-    "availability": 3
+    "availability": 3,
+    "bookSource": "DoomBC — Машины, стр. 75"
   },
   "items": [
     {
@@ -122,7 +123,6 @@
           "vArc": "−32°..+90°",
           "standard": true,
           "reloads": 10,
-          "slotId": "rAAvSPox9UV90tPQ",
           "options": [
             "Eradication Ray / Искореняющий Излучатель",
             "Twin Heavy Phosphor Blaster / Спаренный Тяжёлый Фосфорный Бластер",
@@ -213,7 +213,6 @@
           "vArc": "−35°..+90°",
           "standard": false,
           "reloads": 10,
-          "slotId": "uRoxIYvHpiHteftE",
           "options": [
             "Heavy Stubber / Тяжёлый Стаббер",
             "Icarus Stormcannon / Штормпушка Икар"

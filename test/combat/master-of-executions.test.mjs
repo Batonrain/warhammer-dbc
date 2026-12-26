@@ -16,6 +16,7 @@ import {
 import { checkTargetWrite, performTargetWrite } from "../../module/combat/gm-relay.mjs";
 import { grantStartingDisorder } from "../../module/sheets/tabs/disorders.mjs";
 import { ACTOR_DATA_MODELS } from "../../module/data/index.mjs";
+import { trophyValue } from "../../module/rules/trophy-points.mjs";
 
 const NS = "warhammer-dbc";
 const TRAITS = "packs-src/traits/Элитные_архетипы/Мастер_Казней";
@@ -151,7 +152,7 @@ describe("Туманный Прыжок: в базовый контакт с д�
     expect(hTok.moves[0].action).toBe("blink");
     expect(hTok.x).toBeCloseTo(900);
     expect(hTok.y).toBeCloseTo(0);
-    expect(hunter.system.trophyPoints.value).toBe(1);
+    expect(trophyValue(hunter)).toBe(1);
     expect(hunter.system.actionPoints.value).toBe(2);
     expect(hunter.system.meleeBase).toBe("charge");
     expect(hunter.flags[NS].fastMoveThisTurn).toBe(true);
@@ -169,7 +170,7 @@ describe("Туманный Прыжок: в базовый контакт с д�
     expect(await declareTalentMove(hunter, "mistLeap", "leap")).toBe(false);
     expect(captured.warnings.at(-1)).toContain("выцельте");
     expect(hTok.moves).toHaveLength(0);
-    expect(hunter.system.trophyPoints.value).toBe(2);
+    expect(trophyValue(hunter)).toBe(2);
   });
 
   it("без Трейта Mistwalker — отказ: книга телепортирует им", async () => {
@@ -203,7 +204,7 @@ describe("Туманный Прыжок: в базовый контакт с д�
     await pressWhenOpen("no");
     expect(await p).toBe(false);
     expect(hTok.moves).toHaveLength(0);
-    expect(hunter.system.trophyPoints.value).toBe(2);
+    expect(trophyValue(hunter)).toBe(2);
     expect(hunter.system.meleeBase).not.toBe("charge");
   });
 
@@ -233,7 +234,7 @@ describe("Туманный Прыжок: в базовый контакт с д�
     expect(await p).toBe(true);
     expect(hTok.moves).toHaveLength(0);
     expect(hunter.system.meleeBase).toBe("charge");
-    expect(hunter.system.trophyPoints.value).toBe(1);
+    expect(trophyValue(hunter)).toBe(1);
     expect(captured.chat.at(-1).content).toContain("не понадобился");
   });
 
@@ -287,7 +288,7 @@ describe("Туманный Прыжок: в базовый контакт с д�
     await hunter.setFlag(NS, "markedPrey", { targetUuid: prey.uuid, tokenUuid: pTok.uuid });
     expect(await declareTalentMove(hunter, "mistLeap", "leap")).toBe(false);
     expect(hTok.moves).toHaveLength(1);
-    expect(hunter.system.trophyPoints.value).toBe(2);
+    expect(trophyValue(hunter)).toBe(2);
     expect(hunter.system.meleeBase).not.toBe("charge");
   });
 });

@@ -1,0 +1,47 @@
+{
+  "name": "Fortify / Укрепление",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "DG6CPCM0N1T4xFSe",
+  "system": {
+    "description": "<p>Псайкер взывает к силе прошлого и к силе своих предков и предков своих союзников, дабы укрепить их тела от вражеского оружия и атак. Цели психосилы получают бонус к T.b в расчете Поглощения в размере +½ (окр.▲) PR, а также бонус +3×PR на все тесты сопротивления Холоду, Ослеплению, Глухоте, Болезням, Жаре, Отравлению и Оглушению. Этот бонус на сопротивления вырастает до +5 против эффектов, источником которых является противник с Hatred.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 400,
+    "discipline": "Дисциплина Плетения",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": 20,
+    "action": "half",
+    "range": "PR×20м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение (PR), Кин. Психотест: W+20. Треб.: PR 4+. Псайкер взывает к силе прошлого и к силе своих предков и предков своих союзников, дабы укрепить их тела от вражеского оружия и атак. Цели психосилы получают бонус к T.b в расчете Поглощения в размере +½ (окр.▲) PR, а также бонус +3×PR на все тесты сопротивления Холоду, Ослеплению, Глухоте, Болезням, Жаре, Отравлению и Оглушению. Этот бонус на сопротивления вырастает до +5 против эффектов, источником которых является противник с Hatred.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Плетения», стр. 53"
+  },
+  "_id": "0cDQE8gEVDuMad56",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!0cDQE8gEVDuMad56"
+}

@@ -1,0 +1,47 @@
+{
+  "name": "Binding Flames / Связующее Пламя",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "iKWEsddmvnKZH3tt",
+  "system": {
+    "description": "<p>Псайкер создает холодное синее пламя, что усиляет и удерживает рубрикантов от развала и гибели, давая тем больше шансов победить в сражениях. Целями этой психосилы могут быть только Големы Рубрики. Цели психосилы получают Regeneration (+PR) и +PR к Поглощению всех видов урона. Рукопашные атаки целей психосилы получают +PR Dmg и Flame (1d10+PR) со свойством Warp Weapon.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "tzeentch",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Метка Тзинча, Колдун Рубрики",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×20м",
+    "sustainable": true,
+    "sustainAction": "half",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение (9), Цикл (9). Психотест: W–30. Треб.: PR 6+, Метка Тзинча, Колдун Рубрики. Псайкер создает холодное синее пламя, что усиляет и удерживает рубрикантов от развала и гибели, давая тем больше шансов победить в сражениях. Целями этой психосилы могут быть только Големы Рубрики. Цели психосилы получают Regeneration (+PR) и +PR к Поглощению всех видов урона. Рукопашные атаки целей психосилы получают +PR Dmg и Flame (1d10+PR) со свойством Warp Weapon.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Тзинча», стр. 98"
+  },
+  "_id": "XhAhIDHisuMNwped",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!XhAhIDHisuMNwped"
+}

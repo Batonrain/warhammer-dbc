@@ -38,7 +38,8 @@
       "key": "",
       "shipProps": []
     },
-    "notes": "<p><strong>Твердыня корсаров HI: 120</strong></p><p><strong>Свойства:</strong> Aimer (+10), Control Features (+5/Operate и Navigation на мостике; +5/Intimidate в Длительных Действиях; +10/Inf и Commerce при торговле рабами, если клети не пусты; +5/Commerce с габаритными грузами и Deceive при сокрытии контрабанды)</p><p>Рынок рабов: персонаж тратит неделю и проходит тест Command(F) +0 или Intimidate(W) +0. Успех даёт 1d10 Crew Population.</p><p>Источник: DoomBC — Книга Пустоты, Глава XVI: Противник, «Твердыня корсаров».</p>"
+    "notes": "<p><strong>Твердыня корсаров HI: 120</strong></p><p><strong>Свойства:</strong> Aimer (+10), Control Features (+5/Operate и Navigation на мостике; +5/Intimidate в Длительных Действиях; +10/Inf и Commerce при торговле рабами, если клети не пусты; +5/Commerce с габаритными грузами и Deceive при сокрытии контрабанды)</p><p>Рынок рабов: персонаж тратит неделю и проходит тест Command(F) +0 или Intimidate(W) +0. Успех даёт 1d10 Crew Population.</p><p>Источник: DoomBC — Книга Пустоты, Глава XVI: Противник, «Твердыня корсаров».</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
   },
   "items": [
     {

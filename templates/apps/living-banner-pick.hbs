@@ -1,0 +1,16 @@
+{{!-- Живой Стяг: кому вернуть Очко Бесчестия (Сергей 26.12, 9А). Логика — combat/living-banner.mjs.
+      Контекст: allies [{uuid, name, img, checked, reason, heard}] — heard: видит/слышит по расчёту системы
+      Ответ: отмеченные input[name=ally]. --}}
+<div class="wh-banner-pick">
+  {{#each allies as |a|}}
+  <label class="wh-banner-row">
+    <input type="checkbox" name="ally" value="{{a.uuid}}" {{#if a.checked}}checked{{/if}}/>
+    {{#if a.img}}<img class="wh-banner-img" src="{{a.img}}" alt=""/>{{/if}}
+    <span class="wh-banner-name">{{a.name}}</span>
+    <span class="wh-banner-tag {{#unless a.heard}}is-no{{/unless}}">{{a.reason}}</span>
+  </label>
+  {{else}}
+  <div class="wh-banner-empty">Соратников на сцене нет.</div>
+  {{/each}}
+  <p class="wh-banner-hint">Отметки система ставит сама. Снимите или добавьте, если стол решил иначе. Очко вернётся только тем, кто потратил его раньше.</p>
+</div>

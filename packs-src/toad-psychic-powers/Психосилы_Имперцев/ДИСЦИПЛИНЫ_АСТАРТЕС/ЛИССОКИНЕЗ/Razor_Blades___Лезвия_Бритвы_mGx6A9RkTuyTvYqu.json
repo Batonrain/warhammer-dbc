@@ -1,0 +1,47 @@
+{
+  "name": "Razor Blades / Лезвия Бритвы",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "NTj1xeSs5wMCBj9q",
+  "system": {
+    "description": "<p>Библиарии Расчленителей, как и остальные боевые братья его ордена, понимает и ценит достоинства на славу заточенного клинка. Сконцентрировав свои психические силы,</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Лиссокинез",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -10,
+    "action": "half",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Генное Наследие, Изменение (PR). Психотест: W–10. Треб.: PR 4+. Библиарии Расчленителей, как и остальные боевые братья его ордена, понимает и ценит достоинства на славу заточенного клинка. Сконцентрировав свои психические силы,",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ЛИССОКИНЕЗ», стр. 75"
+  },
+  "_id": "mGx6A9RkTuyTvYqu",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!mGx6A9RkTuyTvYqu"
+}

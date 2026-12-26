@@ -1,0 +1,47 @@
+{
+  "name": "Pack Of Wolves / Стая Волков",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "sCIhzfZksKoeFLzZ",
+  "system": {
+    "description": "<p>Псайкер вызывает перед собой психическую стаю волков, издающих вой и проходящих вперед, атакуя врагов перед собой, создавая рядом с собой все больше и больше других волков.</p><p>Цели, получившие непоглощенный урон от этой психосилы, также страдают от Гипотермии в течении ½ PR (окр.▲) Раундов.</p>",
+    "notes": "Урон — из карточки; прочие эффекты по тексту применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Темпестас",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "breath",
+    "extraTypes": [],
+    "requirement": "Bone Talisman",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "half",
+    "range": "PR×5м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "1d10+3*PR",
+    "damageType": "rending",
+    "penetration": "PR",
+    "effect": "Атака, Психическое Дыхание, Стрельба, Сила Фенриса (5). Психотест: W–20. Треб.: PR 5+, Bone Talisman. Псайкер вызывает перед собой психическую стаю волков, издающих вой и проходящих вперед, атакуя врагов перед собой, создавая рядом с собой все больше и больше других волков. Цели, получившие непоглощенный урон от этой психосилы, также страдают от Гипотермии в течении ½ PR (окр.▲) Раундов.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ТЕМПЕСТАС», стр. 65"
+  },
+  "_id": "BSlg9bTIzkuCu1BS",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!BSlg9bTIzkuCu1BS"
+}

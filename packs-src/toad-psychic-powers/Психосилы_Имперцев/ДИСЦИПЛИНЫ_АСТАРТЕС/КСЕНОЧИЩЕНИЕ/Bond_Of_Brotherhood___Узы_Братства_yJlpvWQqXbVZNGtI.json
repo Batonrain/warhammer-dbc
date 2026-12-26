@@ -1,0 +1,47 @@
+{
+  "name": "Bond Of Brotherhood / Узы Братства",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "a5E7D9H1JfIjm8vx",
+  "system": {
+    "description": "<p>Псайкер взывает к братским узам, ненависти и сотрудничеству, что усиливает его голос. Такой психосилой иногда пользуются библиарии Караула Смерти во время советов и совещаний, придавая своему голосу уверенности. Псайкер получает +PR×2 к F и Unnatural F (PR). Он удваивает бонусы от Peer и Good Reputation во время социального общения с Астартес.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "Ксеночищение",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Peer (Караул Смерти/Орден Астартес/Варбанда Астартес)",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "half",
+    "range": "Сам",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание. Психотест: W–20. Треб.: PR 5+, Peer (Караул Смерти/Орден Астартес/Варбанда Астартес). Псайкер взывает к братским узам, ненависти и сотрудничеству, что усиливает его голос. Такой психосилой иногда пользуются библиарии Караула Смерти во время советов и совещаний, придавая своему голосу уверенности. Псайкер получает +PR×2 к F и Unnatural F (PR). Он удваивает бонусы от Peer и Good Reputation во время социального общения с Астартес.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «КСЕНОЧИЩЕНИЕ», стр. 71"
+  },
+  "_id": "yJlpvWQqXbVZNGtI",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!yJlpvWQqXbVZNGtI"
+}

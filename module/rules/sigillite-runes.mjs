@@ -297,7 +297,9 @@ export function runeStrikeRefund(actor) {
 
 /** Текущее число Рун на акторе. */
 export function runeValue(actor) {
-  return num(actor?.system?.sigilliteRunes?.value);
+  // Общий пул (М1Б); старое поле — пока пул ни разу не записан (rules/resource-pools.mjs::BUILTIN_RESOURCE_POOLS).
+  const sys = actor?.system ?? {};
+  return Math.max(0, Math.min(runeMax(actor), num(sys.resourcePools?.runes ?? sys.sigilliteRunes?.value)));
 }
 
 /**
@@ -312,7 +314,7 @@ export function runeUpdate(actor, delta, { set = null } = {}) {
   const raw = set === null ? cur + num(delta) : num(set);
   const next = Math.max(0, Math.min(max, raw));
   if (next === cur) return null;
-  return { "system.sigilliteRunes.value": next };
+  return { "system.resourcePools.runes": next };
 }
 
 // ════════════════════════════════════════════════════════════════════════════

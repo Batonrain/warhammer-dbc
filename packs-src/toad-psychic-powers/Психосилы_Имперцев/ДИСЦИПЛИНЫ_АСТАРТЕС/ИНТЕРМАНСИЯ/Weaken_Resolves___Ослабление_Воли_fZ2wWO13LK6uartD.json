@@ -1,0 +1,47 @@
+{
+  "name": "Weaken Resolves / Ослабление Воли",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "BcnavCer8UDfAlno",
+  "system": {
+    "description": "<p><strong>Б и Д:</strong> Псайкер проникает в сознание врагов силой и рушит все их устои и желание сопротивляться хоть чему–либо. Цель психосилы получает штраф к W в размере –PR×5, до минимума в 10. Это также пересчитывает ее W.b. Цель психосилы в бою может пытаться избавиться от психосилы в конце своего хода, используя <strong>уменьшенную</strong> волю, но во время пыток у цели нету таковой возможности. Это позволяет очень сильно ускорить процесс пыток или индоктринации.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Интермансия",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Aversion",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение (PR). Психотест: W–30 vs W+20. Треб.: PR 6+, Aversion. Б и Д: Псайкер проникает в сознание врагов силой и рушит все их устои и желание сопротивляться хоть чему–либо. Цель психосилы получает штраф к W в размере –PR×5, до минимума в 10. Это также пересчитывает ее W.b. Цель психосилы в бою может пытаться избавиться от психосилы в конце своего хода, используя уменьшенную волю, но во время пыток у цели нету таковой возможности. Это позволяет очень сильно ускорить процесс пыток или индоктринации.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ИНТЕРМАНСИЯ», стр. 59"
+  },
+  "_id": "fZ2wWO13LK6uartD",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!fZ2wWO13LK6uartD"
+}

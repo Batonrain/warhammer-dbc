@@ -1,0 +1,47 @@
+{
+  "name": "Ancestral Gaze / Взор Предков",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "DG6CPCM0N1T4xFSe",
+  "system": {
+    "description": "<p>Псайкер обрушивает на свою цель гнев своих предков в подобии энергии, вырывающейся из кончиков пальцев.</p><p>Если против цели психосилы персонаж имеет талант Hatred, он получает +10 на тесты попадания и увеличивает наносимый урон до 2d10+PR×2.</p>",
+    "notes": "Урон — из карточки; прочие эффекты по тексту применяет МИ/игрок.",
+    "cost": 400,
+    "discipline": "Дисциплина Плетения",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "barrage",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": 10,
+    "action": "half",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "2d10+PR",
+    "damageType": "energy",
+    "penetration": "PR",
+    "effect": "Атака, Психический Обстрел, Стрельба. Психотест: W+10. Треб.: PR 4+. Псайкер обрушивает на свою цель гнев своих предков в подобии энергии, вырывающейся из кончиков пальцев. Если против цели психосилы персонаж имеет талант Hatred, он получает +10 на тесты попадания и увеличивает наносимый урон до 2d10+PR×2.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Плетения», стр. 53"
+  },
+  "_id": "5zscURoNVFL4s3hp",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!5zscURoNVFL4s3hp"
+}

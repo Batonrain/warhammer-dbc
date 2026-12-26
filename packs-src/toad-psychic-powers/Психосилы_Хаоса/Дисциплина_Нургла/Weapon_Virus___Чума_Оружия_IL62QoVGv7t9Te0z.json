@@ -1,0 +1,47 @@
+{
+  "name": "Weapon Virus / Чума Оружия",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "1DjShxZ1TiOUysoT",
+  "system": {
+    "description": "<p><strong>500 xp | Требования: PR 4</strong></p><p><strong>Действие:</strong> Полное действие <strong>Поддержание:</strong> Полудействие</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 0,
+    "discipline": "nurgle",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 1,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": 0,
+    "action": "full",
+    "range": "",
+    "sustainable": true,
+    "sustainAction": "half",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": ". Психотест: . Треб.: PR 1+. 500 xp | Требования: PR 4 Действие: Полное действие Поддержание: Полудействие",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Нургла», стр. 94"
+  },
+  "_id": "IL62QoVGv7t9Te0z",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!IL62QoVGv7t9Te0z"
+}

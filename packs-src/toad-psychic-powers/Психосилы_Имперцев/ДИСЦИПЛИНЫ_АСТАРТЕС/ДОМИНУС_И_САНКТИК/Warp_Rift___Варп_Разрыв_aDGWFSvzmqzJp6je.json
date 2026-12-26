@@ -1,0 +1,47 @@
+{
+  "name": "Warp Rift / Варп–Разрыв",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "JsRAhcVWBFWdO93Q",
+  "system": {
+    "description": "<p>Псайкер сжимает самую реальность, прежде чем взмахом разорвать ее, выпустив всю энергию варпа, что затем вернется обратно, забрав всех кто оказался рядом. Все, что попало в радиус шаблона, уничтожается и выбрасывается в Варп. Особо крупные существа, машины, или здания, способные пережить потерю куска своей структуры, уничтоженного порталом, получают урон по усмотрению МИ.</p><p>Эта психосила может быть манифестирована только в <strong>Усиленном режиме</strong>.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Доминус и санктик",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "blast",
+    "extraTypes": [],
+    "requirement": "Gate of Infinity, Press",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -50,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Атака, Психический Взрыв (PR), Стрельба. Психотест: W–50. Треб.: PR 6+, Gate of Infinity, Press. Псайкер сжимает самую реальность, прежде чем взмахом разорвать ее, выпустив всю энергию варпа, что затем вернется обратно, забрав всех кто оказался рядом. Все, что попало в радиус шаблона, уничтожается и выбрасывается в Варп. Особо крупные существа, машины, или здания, способные пережить потерю куска своей структуры, уничтоженного порталом, получают урон по усмотрению МИ. Эта психосила может быть манифестирована только в Усиленном режиме.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ДОМИНУС И САНКТИК», стр. 70"
+  },
+  "_id": "aDGWFSvzmqzJp6je",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!aDGWFSvzmqzJp6je"
+}

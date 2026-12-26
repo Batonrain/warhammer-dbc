@@ -22,6 +22,7 @@ import { fatigueFaintThreshold } from "../../rules/resilience-talents.mjs";
 import { raceMatches } from "../../rules/race.mjs";
 import { LIMB_LOSS_KEYS, BODY_SIDES, lostCount, lostCountFields, lostSideFields } from "../../rules/limb-loss.mjs";
 import { esc, on } from "../../helpers/utils.mjs";
+import { soulBondSurpriseWarning } from "../../rules/soul-binding.mjs";
 
 const NS = "warhammer-dbc";
 const SECONDS_PER_HOUR = 3600;
@@ -595,6 +596,8 @@ export function conditionApplyFields(key, level = null, actor = null, { ignoreIm
     fields["system.reactions.value"] = 0;
     fields["system.reactions.defenseValue"] = 0;
     fields["system.reactions.strangeValue"] = 0;
+    const bond = soulBondSurpriseWarning(actor, globalThis.fromUuidSync);
+    if (bond) globalThis.ui?.notifications?.warn(bond);
   }
   // Гангрена (wdbc-x1nz.2.96): «каждые T.b×2 часов 1d10 урона в T» — отсчёт
   // идёт от начала болезни. Метка времени — тот же флаг, что у кнопки

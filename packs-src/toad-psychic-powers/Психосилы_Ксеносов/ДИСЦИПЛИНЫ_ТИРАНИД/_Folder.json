@@ -1,0 +1,21 @@
+{
+  "name": "ДИСЦИПЛИНЫ ТИРАНИД",
+  "type": "Item",
+  "folder": "I8rbb4nUMO9OnLo0",
+  "sorting": "a",
+  "_id": "PQLsLCkm18upThns",
+  "description": "",
+  "sort": 0,
+  "color": null,
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!folders!PQLsLCkm18upThns"
+}

@@ -13,7 +13,7 @@ import { woundLossUpdates as computeWoundDamage } from "../../rules/wounds.mjs";
 import { woundLevel } from "../../rules/wound-tier.mjs";
 import { esc } from "../../helpers/utils.mjs";
 import { postTestCard } from "../../helpers/test-card.mjs";
-import { medicWrite } from "../../combat/gm-relay.mjs";
+import { medicWrite, writeToTarget, MEDIC_SURGERY_MODES } from "../../combat/gm-relay.mjs";
 import { SECONDS_PER_DAY } from "../../constants/imperial-calendar.mjs";
 import { openSurgeon } from "../../apps/surgeon.mjs";
 import { addFatigue, conditionApplyFields, conditionRemoveFields } from "./conditions.mjs";
@@ -1155,6 +1155,13 @@ export async function applyHealing(medic, patient, rawOpts) {
   // Пациент не свой и я не ГМ — записи в него идут через ГМа (QA прогон 32).
   const remotePatient = patient.isOwner === false && !game.user?.isGM;
   let firstAidRelay = null;
+  // Пациент чужой: хирургию и уход целиком выполняет МИ (находка Аудита 25.12).
+  if (remotePatient && MEDIC_SURGERY_MODES.has(mode)) {
+    const { mode: _m, ...rest } = rawOpts;
+    if (await writeToTarget(patient, { kind: "medicSurgery", mode, opts: rest }, medic))
+      ui.notifications?.info(`${patient.name}: запрос отправлен МИ, итог появится в чате.`);
+    return;
+  }
   if (mode === "careAssign") return assignCare(medic, patient);
   if (mode === "cauterize") return applyCauterize(medic, patient, opts);
   if (mode === "setLimb")   return applySetLimb(medic, patient, opts);
@@ -1368,7 +1375,8 @@ export function healingHealer(mode, { care = false, byPower = false } = {}, medi
 export function firstAidMarksPatch(success, at) {
   return {
     "system.wounds.firstAidUsed": true,
-    ...(success ? { "system.wounds.lostSinceFirstAid": 0 } : {}),
+    // Калечащее (core стр. 167): «снимается любой медицинской помощью» — успешной Первой Помощью.
+    ...(success ? { "system.wounds.lostSinceFirstAid": 0, "system.crippledWounds": [] } : {}),
     "system.wounds.firstAidAt": Number(at) || 0, "system.wounds.firstAidFailed": !success
   };
 }

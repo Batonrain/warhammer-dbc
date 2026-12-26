@@ -36,6 +36,27 @@ async function requesterOwns(uuid, requester) {
   return ownedBy(await fromUuidSafe(uuid), requester);
 }
 
+/**
+ * Риск 3 аудита 25.12: просьбы без актора в данных (зоны карты, чужие карточки, Команды) раньше
+ * исполнялись от любого клиента. Минимум — просящий играет: владеет токеном на этой сцене…
+ */
+export function playsOnScene(sceneId, requester) {
+  if (requester?.isGM) return true;
+  const scene = game.scenes?.get(String(sceneId ?? ""));
+  return !!scene && [...(scene.tokens ?? [])].some(t => !!t.actor?.testUserPermission?.(requester, "OWNER"));
+}
+/** …или хотя бы одним актором (Команды отряда, чужое оружие, чужая карточка). */
+export function hasOwnActor(requester) {
+  return !!requester?.isGM || [...(game.actors ?? [])].some(a => a.testUserPermission?.(requester, "OWNER"));
+}
+/** Карточка, которую просящий видит: открытая, шёпот ему или его собственная. */
+export function seesMessage(message, requester) {
+  if (!message || !requester) return false;
+  if (requester.isGM) return true;
+  const w = message.whisper ?? [];
+  return !w.length || w.includes(requester.id) || (message.author?.id ?? message.author) === requester.id;
+}
+
 function ownsSync(uuid, requester) {
   try { const d = fromUuidSync(uuid); const a = d?.actor ?? d; return !!a?.testUserPermission(requester, "OWNER"); }
   catch { return false; }
@@ -124,7 +145,7 @@ export const ALL_CLIENTS = {
 export const GM_HANDLERS = {
   // Правка командования чужого документа (Отряд, подчинённый) — с клиента
   // без прав; combat/command-state.mjs::updateOrRelay.
-  commandUpdate: data => applyRelayedCommandUpdate(data),
+  commandUpdate: (data, requester) => hasOwnActor(requester) ? applyRelayedCommandUpdate(data) : undefined,
   // Вырубание (Takedown): игрок сбивает с ног чужую цель — писать в неё может только ГМ.
   takedownKnockdown: async (data, requester) =>
     (await import("./combat/takedown.mjs")).applyTakedownRelay(data, requester),
@@ -152,26 +173,26 @@ export const GM_HANDLERS = {
   wallCut: async (data, requester) =>
     (await import("./combat/wall-pass.mjs")).applyWallCut(data, requester),
   // Дым на стрелке/носителе (Выхлопной Тормоз, Выгорающий Банк, Кадило) — Region с поведением ставит ГМ.
-  smokeZonePlace: async data =>
+  smokeZonePlace: async (data, requester) => !playsOnScene(data.sceneId, requester) ? undefined :
     (await import("./regions/difficult-terrain.mjs")).createSmokeZone(data.shape, String(data.name || "Дым").slice(0, 80), { sceneId: data.sceneId }),
   // Увядание: снять «Густой подлесок» у зон в ауре — правит ГМ.
-  witherThicket: async data => (await import("./combat/wither.mjs")).clearWitherThicket(data),
-  glimmerCloudClear: async data => (await import("./combat/glimmerstone.mjs")).clearGlimmerZone(data),
+  witherThicket: async (data, requester) => !playsOnScene(data.sceneId, requester) ? undefined : (await import("./combat/wither.mjs")).clearWitherThicket(data),
+  glimmerCloudClear: async (data, requester) => !playsOnScene(data.sceneId, requester) ? undefined : (await import("./combat/glimmerstone.mjs")).clearGlimmerZone(data),
   // Стоящие зоны психосил.
   psyZone: async (data, requester) => (await import("./combat/psy-fields.mjs")).applyPsyZone(data, requester),
-  terrainZonePlace: async data =>
+  terrainZonePlace: async (data, requester) => !playsOnScene(data.sceneId, requester) ? undefined :
     (await import("./regions/difficult-terrain.mjs")).createTerrainZone(data.shape, data.extraMod, data.name, { sceneId: data.sceneId }),
-  caltropsZonePlace: async data =>
+  caltropsZonePlace: async (data, requester) => !playsOnScene(data.sceneId, requester) ? undefined :
     (await import("./regions/difficult-terrain.mjs")).createCaltropsZone(data.shape, data.name, { sceneId: data.sceneId }),
   // Шаблон Техночуда: Region с поведением создаёт только ГМ — regions/tech-zone.mjs сверяет владение и I.b.
   // Стоячая зона (Остаётся, дым, Гравитонное, Вихрь, Клеть) — Region с поведением ставит ГМ.
   zoneRegionPlace: async (data, requester) => (await import("./regions/zone-place.mjs")).createZoneRegion(data, requester),
   techZonePlace: async (data, requester) => (await import("./regions/tech-zone.mjs")).createTechZone(data, requester),
-  extinguishCovers: async data => (await import("./combat/extinguisher.mjs")).extinguishCoversRelay(data),
+  extinguishCovers: async (data, requester) => !playsOnScene(data.sceneId, requester) ? undefined : (await import("./combat/extinguisher.mjs")).extinguishCoversRelay(data),
   // Наниты отключены оператором-игроком: зоны удаляет активный ГМ.
-  removeLingerZones: async data => (await import("./regions/linger-zone.mjs")).removeLingerRegionsRelay(data),
+  removeLingerZones: async (data, requester) => !playsOnScene(data.sceneId, requester) ? undefined : (await import("./regions/linger-zone.mjs")).removeLingerRegionsRelay(data),
   // Пироман: зоны сцены правит только ГМ; burning-cover.mjs сама проверяет, что это Укрытия.
-  burnCovers: async data => (await import("./combat/burning-cover.mjs")).applyBurningCovers(data),
+  burnCovers: async (data, requester) => !playsOnScene(data.sceneId, requester) ? undefined : (await import("./combat/burning-cover.mjs")).applyBurningCovers(data),
   // Вдохновляющее Присутствие (Чемпион): союзник тратит Очко чужого Чемпиона —
   // combat/inspiring-presence.mjs сверяет Черту, Очко и владение перебрасывающим.
   inspiringPresenceSpend: async (data, requester) =>
@@ -179,6 +200,9 @@ export const GM_HANDLERS = {
   // За Гранью Человека оставил первый результат переброса за Очко Чемпиона — Очко возвращается (Sahara 596-r13).
   inspiringPresenceRefund: async (data, requester) =>
     (await import("./combat/inspiring-presence.mjs")).applyInspiringRefundRelay(data, requester),
+  // Возвышенная Икона Тзинча (М2А): чемпион-носитель израсходовал пламя — метка на командире.
+  tzeentchFlameSpend: async (data, requester) =>
+    (await import("./combat/exalted-icon.mjs")).applyTzeentchFlameSpendRelay(data, requester),
   // Охотники на Ангелов (Йигори): переброс стаи — сосед тратит чужой переброс; сверяет Черту и владение.
   angelHuntersSpend: async (data, requester) =>
     (await import("./combat/angel-hunters.mjs")).applyAngelHuntersSpendRelay(data, requester),
@@ -191,7 +215,7 @@ export const GM_HANDLERS = {
       demonUuid: String(data.demonUuid ?? ""), hostile: !!data.hostile,
       immuneSuccesses: Math.max(0, Math.min(30, Number(data.immuneSuccesses) || 0)) })),
   // Разделение Ужасов: Бестиарий скрыт от игрока — меньших Ужасов создаёт ГМ.
-  horrorSplit: async data => warnIfFailed("Разделение Ужасов", await (await import("./combat/horror-split.mjs"))
+  horrorSplit: async (data, requester) => !await requesterOwns(data.actorUuid, requester) ? undefined : warnIfFailed("Разделение Ужасов", await (await import("./combat/horror-split.mjs"))
     .spawnHorrorSplit(String(data.actorUuid ?? ""), Math.min(3, Math.max(1, Number(data.count) || 2)), String(data.into ?? "").slice(0, 100))),
   // Существо психосилы: просящий обязан владеть псайкером.
   psyCreature: async (data, requester) => {
@@ -306,7 +330,8 @@ export const GM_HANDLERS = {
   // Общий релей (helpers/utils.mjs::relayItemUpdate) для блоков листа предмета, которые обязаны работать
   // не только у владельца. Клиент присылает произвольный object для item.update() — без сужения путей
   // любой клиент мог бы переписать ЛЮБОЕ поле ЛЮБОГО предмета; разрешены ровно пути ниже.
-  itemUpdate: async data => {
+  itemUpdate: async (data, requester) => {
+    if (!hasOwnActor(requester)) return;
     const item = await fromUuidSafe(data.uuid);
     if (!(item instanceof Item) || !data.data || typeof data.data !== "object") return;
     const allowed = Object.keys(data.data).every(k => k === "system.history"
@@ -328,17 +353,17 @@ export const GM_HANDLERS = {
     await item.update(data.data);
   },
   // Прибавка к попаданию на чужой карточке чата (Огонь Души, Смертельная Ловушка — combat/soulfire.mjs).
-  messageDamageBoost: async data => {
+  messageDamageBoost: async (data, requester) => {
     const message = game.messages.get(data.messageId);
-    if (!message || !data.data || typeof data.data !== "object") return;
+    if (!seesMessage(message, requester) || !hasOwnActor(requester) || !data.data || typeof data.data !== "object") return;
     const allowed = Object.keys(data.data).every(k => k.startsWith("flags.warhammer-dbc.damageBoosts."));
     if (!allowed) return console.warn("Warhammer DBC | messageDamageBoost отклонён: путь вне damageBoosts", data.data);
     await message.update(data.data);
   },
   // Одноразовое действие с чужой карточки (combat/card-once.mjs): только флаг «использовано» из белого списка.
-  messageUsedFlag: async data => {
+  messageUsedFlag: async (data, requester) => {
     const message = game.messages.get(data.messageId);
-    if (!message || !CARD_ONCE_FLAGS.includes(data.key)) return;
+    if (!seesMessage(message, requester) || !hasOwnActor(requester) || !CARD_ONCE_FLAGS.includes(data.key)) return;
     await message.setFlag("warhammer-dbc", data.key, true);
   },
   // Игрок нажал «Начать создание персонажа», а права заводить Актёров у его роли нет.

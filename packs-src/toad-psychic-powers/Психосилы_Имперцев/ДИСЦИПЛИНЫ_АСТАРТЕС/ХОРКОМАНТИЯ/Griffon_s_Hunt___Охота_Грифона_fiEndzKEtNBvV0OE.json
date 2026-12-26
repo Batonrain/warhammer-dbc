@@ -1,0 +1,47 @@
+{
+  "name": "Griffon's Hunt / Охота Грифона",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "rX0MVpAUnnyWtGwN",
+  "system": {
+    "description": "<p>Псайкер наделяет себя скоростью и грацией хищной птицы, прежде чем напасть на противника с воздуха и подарить тому ужасающую смерть. После успешной манифестации психосилы, за спиной у псайкера появляются крылья, дающие ему трейт Flyer (PR×2). Он совершает Натиск на Низкой Высоте против любой видимой ему цели. Этот натиск наносит +1d10+PR к урону, а если цель выжила – псайкер немедленно начать Захват против цели с бонусом +PR×5 против Несущих Слово.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "Хоркомантия",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Blood Oath",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Атака, Рукопашное. Психотест: W–30. Треб.: PR 5+, Blood Oath. Псайкер наделяет себя скоростью и грацией хищной птицы, прежде чем напасть на противника с воздуха и подарить тому ужасающую смерть. После успешной манифестации психосилы, за спиной у псайкера появляются крылья, дающие ему трейт Flyer (PR×2). Он совершает Натиск на Низкой Высоте против любой видимой ему цели. Этот натиск наносит +1d10+PR к урону, а если цель выжила – псайкер немедленно начать Захват против цели с бонусом +PR×5 против Несущих Слово.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ХОРКОМАНТИЯ», стр. 76"
+  },
+  "_id": "fiEndzKEtNBvV0OE",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!fiEndzKEtNBvV0OE"
+}

@@ -1,0 +1,47 @@
+{
+  "name": "Periclitor's Bane / Погибель Периклитора",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "rX0MVpAUnnyWtGwN",
+  "system": {
+    "description": "<p>Сильная ненависть Воющих Грифонов к Несущим Слово и лорду Периклитору была воплощена библиариями ордена в ряд способностей, направленных на противников–астартес. Когда псайкер призывает эту силу, он создает мучительный резонанс, направленный на других астартес. За каждый провал цель получает –5 на все тесты в течении следующего раунда из–за ужасающего психического резонанса, теряет 1 реакцию на 2 провалах и 1 полудействие на 4. Если псайкер набрал 5 или более успехов, цель также получает попадание с PR×2 E Dmg, 4 Pen, Warp–Weapon.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "Хоркомантия",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "projectile",
+    "extraTypes": [],
+    "requirement": "Griffon's Contest",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Атака, Незримое, Психический Снаряд, Стрельба. Психотест: W–30. Треб.: PR 6+, Griffon's Contest. Сильная ненависть Воющих Грифонов к Несущим Слово и лорду Периклитору была воплощена библиариями ордена в ряд способностей, направленных на противников–астартес. Когда псайкер призывает эту силу, он создает мучительный резонанс, направленный на других астартес. За каждый провал цель получает –5 на все тесты в течении следующего раунда из–за ужасающего психического резонанса, теряет 1 реакцию на 2 провалах и 1 полудействие на 4. Если псайкер набрал 5 или более успехов, цель также получает попадание с PR×2 E Dmg, 4 Pen, Warp–Weapon.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ХОРКОМАНТИЯ», стр. 76"
+  },
+  "_id": "SZMrmpTzklrieQuk",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!SZMrmpTzklrieQuk"
+}

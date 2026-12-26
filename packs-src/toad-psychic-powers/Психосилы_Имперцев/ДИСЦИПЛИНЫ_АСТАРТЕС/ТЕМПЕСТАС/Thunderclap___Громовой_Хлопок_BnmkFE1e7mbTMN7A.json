@@ -1,0 +1,47 @@
+{
+  "name": "Thunderclap / Громовой Хлопок",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "sCIhzfZksKoeFLzZ",
+  "system": {
+    "description": "<p>Псайкер призывает в свои руки силу грома и туч самого Фенриса, а также дух Лемана Русса, прежде чем ударить кулак о кулак, создав громовую волну, которая уничтожает камни и уничтожает легкую пехоту. Взрыв центрируется на псайкере, не нанося ему попадание.</p><p>Цели, получившие попадание от этой психосилы, должны пройти тест S–20 против сбивания с ног или быть сбитой и отброшенной на Успехи×0.5 метров. Эта психосила получает бонус к урону от A Smack On The Back.</p>",
+    "notes": "Урон — из карточки; прочие эффекты по тексту применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Темпестас",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "blast",
+    "extraTypes": [],
+    "requirement": "A Smack On The Back",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "Сам",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "2d10+3*PR",
+    "damageType": "explosive",
+    "penetration": "PR*2",
+    "effect": "Атака, Психический Взрыв (PR), Стрельба, Сила Фенриса (5). Психотест: W–30. Треб.: PR 6+, A Smack On The Back. Псайкер призывает в свои руки силу грома и туч самого Фенриса, а также дух Лемана Русса, прежде чем ударить кулак о кулак, создав громовую волну, которая уничтожает камни и уничтожает легкую пехоту. Взрыв центрируется на псайкере, не нанося ему попадание. Цели, получившие попадание от этой психосилы, должны пройти тест S–20 против сбивания с ног или быть сбитой и отброшенной на Успехи×0.5 метров. Эта психосила получает бонус к урону от A Smack On The Back.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ТЕМПЕСТАС», стр. 65"
+  },
+  "_id": "BnmkFE1e7mbTMN7A",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!BnmkFE1e7mbTMN7A"
+}

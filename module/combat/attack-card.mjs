@@ -535,7 +535,7 @@ function tzeentchFlameSection(list, { actorUuid = "" }) {
     </button>`).join("");
   return `
   <div class="roll-apply-dmg-section">
-    <div class="roll-wprop-note">🔥 Возвышенная Икона (Тзинч): первая попавшая атака — добавочное попадание варп-пламенем ${esc(list[0].formula)} (подчинённых: ${list[0].subordinates}), E, Pen 0, Warp Weapon; Избегать нельзя.</div>
+    <div class="roll-wprop-note">🔥 Варп-пламя Тзинча (раз за бой на группу, израсходовано): добавочное попадание варп-пламенем ${esc(list[0].formula)} (подчинённых: ${list[0].subordinates}), E, Pen 0, Warp Weapon; Избегать нельзя.</div>
     ${buttons}
   </div>`;
 }

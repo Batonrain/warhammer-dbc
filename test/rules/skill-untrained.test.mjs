@@ -1,6 +1,6 @@
 // test/rules/skill-untrained.test.mjs — Sahara task-8f82: гейт «нельзя неизученным» вне листа.
 import { describe, it, expect, vi } from "vitest";
-import { skillBlockedUntrained, warnSkillBlockedUntrained, untrainedSpecChoices } from "../../module/rules/skill-untrained.mjs";
+import { skillBlockedUntrained, warnSkillBlockedUntrained, untrainedSpecChoices, warpNavigationBlocked } from "../../module/rules/skill-untrained.mjs";
 
 const actor = (skills) => ({ name: "Орда", system: { skills } });
 
@@ -40,9 +40,12 @@ describe("untrainedSpecChoices — что можно бросить неизуч
     expect(untrainedSpecChoices(actor(), "forbiddenLore")).toEqual([]);
   });
   it("Навигация: изученная специализация из списка уходит, остальные — на I −20", () => {
-    const c = untrainedSpecChoices(actor({ navigation: [{ specKey: "warp", specialty: "Warp", rank: "trained" }] }), "navigation");
-    expect(c.map(x => x.specKey)).toEqual(["surface", "stellar"]);
+    const c = untrainedSpecChoices(actor({ navigation: [{ specKey: "surface", specialty: "Surface", rank: "trained" }] }), "navigation");
+    expect(c.map(x => x.specKey)).toEqual(["stellar"]);
     expect(c.every(x => x.total === 20)).toBe(true);
+  });
+  it("Навигация (Варп) неизученной нельзя — домашнее правило Сергея 26.12 (5Б)", () => {
+    expect(untrainedSpecChoices(actor(), "navigation").map(x => x.specKey)).toEqual(["surface", "stellar"]);
   });
   it("своя Характеристика специализации и смягчённый штраф группы (−10)", () => {
     const c = untrainedSpecChoices(actor({}, { trade: -10 }), "trade");
@@ -51,5 +54,19 @@ describe("untrainedSpecChoices — что можно бросить неизуч
   });
   it("специализации с подстановкой (<Регион>) в список не идут", () => {
     expect(untrainedSpecChoices(actor(), "commonLore").some(x => x.specKey === "region")).toBe(false);
+  });
+});
+
+describe("warpNavigationBlocked — Путешествие по Варпу без Навигации (Варп)", () => {
+  const nav = (...entries) => ({ system: { groupSkills: { navigation: entries } } });
+  it("навык не выбран или не Навигация — нельзя", () => {
+    expect(warpNavigationBlocked(nav(), "")).toBe(true);
+    expect(warpNavigationBlocked(nav(), "skill:psyniscience")).toBe(true);
+  });
+  it("Варп изучен — можно; неизучен или другая специализация — нельзя", () => {
+    expect(warpNavigationBlocked(nav({ specKey: "warp", specialty: "Warp", rank: "trained" }), "group:navigation:0")).toBe(false);
+    expect(warpNavigationBlocked(nav({ specialty: "Варп", rank: "known" }), "group:navigation:0")).toBe(false);
+    expect(warpNavigationBlocked(nav({ specKey: "warp", specialty: "Warp", rank: "untrained" }), "group:navigation:0")).toBe(true);
+    expect(warpNavigationBlocked(nav({ specKey: "surface", specialty: "Surface", rank: "trained" }), "group:navigation:0")).toBe(true);
   });
 });

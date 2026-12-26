@@ -137,7 +137,6 @@
           "vArc": "−8°..+25°",
           "standard": true,
           "reloads": 10,
-          "slotId": "AE2pMX66RCklpoBG",
           "options": [
             "Urdesh Cannon / Пушка Урдеш"
           ]
@@ -230,7 +229,6 @@
           "vArc": "−10°..+25°",
           "standard": true,
           "reloads": 10,
-          "slotId": "NOnGukPOAWMb0eoK",
           "options": [
             "Multilaser / Мультилазер",
             "Heavy Bolter / Тяжёлый Болтер",
@@ -321,7 +319,6 @@
           "vArc": "−35°..+90°",
           "standard": false,
           "reloads": 10,
-          "slotId": "Z0ftSKsfun3bW1fb",
           "options": [
             "Heavy Stubber / Тяжёлый Стаббер",
             "Combi-Bolter / Комби-Болтер",

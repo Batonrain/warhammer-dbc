@@ -1,0 +1,47 @@
+{
+  "name": "Heat Of Furnace / Жар Печи",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "iTsXhwtPoCtRK0AO",
+  "system": {
+    "description": "<p>Жар печей и кузниц течет через кровь Саламандр и псайкер способен пробудить эту силу в себе, покрывая себя ужасающим пламенем. Эта психосила может быть манифестирована лишь при поддержании Burning Hands. Если она будет развеяна – Heat Of Furnace тоже будет развеяна. Псайкер получает полный иммунитет к E(Fl) урону и эффектам Горения. Вместо свойства Burning Hands, он получает Deadly Natural Weapons (PR, Кулаки) и увеличивает рейтинги свойства до Blinding (3) и Flame (2d10+PR×2). Когда любое существо начинает свой ход в радиусе PR метров от псайкера, оно должно пройти тест A–20 как от Spray (с возможностью избежать попадания через обычный уворот в случае провала) или получить попадание 1d10+PR×2 E(Fl), Pen 4, Flame (1d10+PR). Существа в захвате автоматически получают попадание от рук псайкера.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Прометей",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Burning Hands",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "Сам",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание. Психотест: W–30. Треб.: PR 6+, Burning Hands. Жар печей и кузниц течет через кровь Саламандр и псайкер способен пробудить эту силу в себе, покрывая себя ужасающим пламенем. Эта психосила может быть манифестирована лишь при поддержании Burning Hands. Если она будет развеяна – Heat Of Furnace тоже будет развеяна. Псайкер получает полный иммунитет к E(Fl) урону и эффектам Горения. Вместо свойства Burning Hands, он получает Deadly Natural Weapons (PR, Кулаки) и увеличивает рейтинги свойства до Blinding (3) и Flame (2d10+PR×2). Когда любое существо начинает свой ход в радиусе PR метров от псайкера, оно должно пройти тест A–20 как от Spray (с возможностью избежать попадания через обычный уворот в случае провала) или получить попадание 1d10+PR×2 E(Fl), Pen 4, Flame (1d10+PR). Существа в захвате автоматически получают попадание от рук псайкера.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ПРОМЕТЕЙ», стр. 63"
+  },
+  "_id": "51lX52lBU3fyN1Ui",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!51lX52lBU3fyN1Ui"
+}

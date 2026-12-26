@@ -1,0 +1,47 @@
+{
+  "name": "Power Through Knowledge / Сила Через Знание",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "33i7llghDuYWx5cS",
+  "system": {
+    "description": "<p>Псайкер наделяет своих союзников и себя глубокими познаниями природы врага, дабы противостоять ему. Псайкер выбирает до PR навыков и до PR целей. Пока цели психосилы находятся в общей ауре, они могут пользоваться наивысшим уровнем навыка другого персонажа в ауре, что был выбран во время манифестации психосилы, включая бонусы от Mastery и особые, уникальные знания.</p><p>Эта психосила работает по правилам Чистой Демонологии.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 400,
+    "discipline": "Дисциплины Инквизиции",
+    "subtype": "",
+    "powerType": "aura",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "For. Lore (Psykers)+20, For. Lore (Daemons)+20",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "half",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Аура, Изменение (PR). Психотест: W–30. Треб.: PR 4+, For. Lore (Psykers)+20, For. Lore (Daemons)+20. Псайкер наделяет своих союзников и себя глубокими познаниями природы врага, дабы противостоять ему. Псайкер выбирает до PR навыков и до PR целей. Пока цели психосилы находятся в общей ауре, они могут пользоваться наивысшим уровнем навыка другого персонажа в ауре, что был выбран во время манифестации психосилы, включая бонусы от Mastery и особые, уникальные знания. Эта психосила работает по правилам Чистой Демонологии.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплины Инквизиции», стр. 83"
+  },
+  "_id": "jeHz8irYyVrCHgKJ",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!jeHz8irYyVrCHgKJ"
+}

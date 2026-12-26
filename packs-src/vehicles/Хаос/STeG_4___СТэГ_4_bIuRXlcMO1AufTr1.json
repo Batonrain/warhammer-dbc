@@ -128,7 +128,8 @@
     "damageStates": [],
     "notes": "<p><b>Хаос.</b> Колёсный БТР Кровавого Договора и Сынов Сэка (Саббатские войны). Опция: Командная Машина (Command & Control, пасс. до 4).</p>",
     "gmNotes": "",
-    "availability": 1
+    "availability": 1,
+    "bookSource": "DoomBC — Машины, стр. 12"
   },
   "items": [
     {
@@ -462,7 +463,6 @@
           "vArc": "−8°..+25°",
           "standard": true,
           "reloads": 10,
-          "slotId": "3u24cgYwAdQdR0Bt",
           "options": [
             "Autocannon / Автопушка"
           ]
@@ -552,7 +552,6 @@
           "vArc": "−35°..+90°",
           "standard": false,
           "reloads": 10,
-          "slotId": "HwcQY0wcaAFlMHTA",
           "options": [
             "Heavy Stubber / Тяжёлый Стаббер",
             "Combi-Bolter / Комби-Болтер",

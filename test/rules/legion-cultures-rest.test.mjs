@@ -280,3 +280,18 @@ describe("Бранители: урон по Врасплох", () => {
     expect(hasRuleFlag(marine({ legion: "XIX" }), "damage.bestOfTwoVsSurprised")).toBe(false);
   });
 });
+
+describe("Консорциум: Преимущество на работу с геносеменем (М3В, Сергей 26.12)", () => {
+  const id = "legion.culture.consortium.geneseed";
+  const a = () => marine({ legion: "III", chapter: "consortium" });
+  it("Medicae и Forbidden Lore — переброс «лучший из двух» без лимита", () => {
+    expect(rerollIds(a(), { kind: "skill", skill: "medicae", char: "int" })).toContain(id);
+    expect(rerollIds(a(), { kind: "skill", skill: "forbiddenlore", char: "int" })).toContain(id);
+    const r = res(a(), { kind: "skill", skill: "medicae", char: "int" }).rerolls.find(x => x.ruleId === id);
+    expect(r.limit ?? null).toBe(null);
+  });
+  it("другие Навыки и другие Культуры — нет", () => {
+    expect(rerollIds(a(), { kind: "skill", skill: "charm", char: "fel" })).not.toContain(id);
+    expect(rerollIds(marine({ legion: "III" }), { kind: "skill", skill: "medicae", char: "int" })).not.toContain(id);
+  });
+});

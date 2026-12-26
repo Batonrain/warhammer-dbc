@@ -1,0 +1,47 @@
+{
+  "name": "Blessing Of The Machine God / Благословление Бога Машины",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "I4FPxGgSvpSggbh3",
+  "system": {
+    "description": "<p><strong>600 xp | Требования: PR 5, Psysteel Armour</strong></p><p><strong>Действие:</strong> Полудействие <strong>Поддержание:</strong> Свободное действие</p><p><strong>Психотест:</strong> Logic–30 <strong>Дальность:</strong> Касание / PR×15м (П)</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 0,
+    "discipline": "Техномантия X–го",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 1,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": 0,
+    "action": "half",
+    "range": "Касание / PR×15м (П)",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": ". Психотест: Logic–30. Треб.: PR 1+. 600 xp | Требования: PR 5, Psysteel Armour Действие: Полудействие Поддержание: Свободное действие Психотест: Logic–30 Дальность: Касание / PR×15м (П)",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ТЕХНОМАНТИЯ X–ГО», стр. 61"
+  },
+  "_id": "zgSDsAxckP86YshN",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!zgSDsAxckP86YshN"
+}

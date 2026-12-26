@@ -1,0 +1,47 @@
+{
+  "name": "'Ere We Go! / А Вот И Мы!",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "9kuKUPgJ5I9pbUeY",
+  "system": {
+    "description": "<p>Псайкер пробуждает первородную силу своих собратьев орков и направляет их вперед, в опасный, суицидальный, но такой любимый штурм. Цели психосилы и псайкер, даже если он сам себя не выбирал, начинают действие Напролом (даже если у них не осталось ОД или движения) и получают бонус на этот Напролом +5×PR. Размер псайкера, при этом, в расчете этого Напролом увеличивается на +1 за каждые 5 эPR что у него были при манифестации.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 450,
+    "discipline": "Вааагх!",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение (PR×3). Психотест: W–30. Треб.: PR 4+. Псайкер пробуждает первородную силу своих собратьев орков и направляет их вперед, в опасный, суицидальный, но такой любимый штурм. Цели психосилы и псайкер, даже если он сам себя не выбирал, начинают действие Напролом (даже если у них не осталось ОД или движения) и получают бонус на этот Напролом +5×PR. Размер псайкера, при этом, в расчете этого Напролом увеличивается на +1 за каждые 5 эPR что у него были при манифестации.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ВАААГХ!», стр. 50"
+  },
+  "_id": "i5l4grIgbEdLOr5G",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!i5l4grIgbEdLOr5G"
+}

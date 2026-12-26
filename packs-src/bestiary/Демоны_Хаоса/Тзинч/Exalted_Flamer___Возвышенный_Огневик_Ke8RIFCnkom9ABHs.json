@@ -427,7 +427,6 @@
       "radiationLevel": 0,
       "hallucinogenic": false,
       "pinned": false,
-      "crippling": false,
       "addicted": false
     },
     "allegiance": "tzeentch",
@@ -437,7 +436,8 @@
     "trueName": "",
     "trueNameKnown": false,
     "portfolio": "возвышенное пламя",
-    "isDaemon": true
+    "isDaemon": true,
+    "bookSource": "DoomBC — Хаос, стр. 26"
   },
   "items": [
     {

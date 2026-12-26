@@ -1,0 +1,47 @@
+{
+  "name": "Possession / Вселение",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "PkSjayA3suRSJ7ya",
+  "system": {
+    "description": "<p>Псайкер читает специальные инкантации, чтобы изгнать душу недруга и моментально вселить в его тело демона с освобожденной силой. Пока псайкер поддерживает эту психосилу и убивает кого–либо с душой и в дальности действия психосилы есть любой союзный к персонажу демон без хоста, он может моментально вселить демона в труп в форме Вселения.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 300,
+    "discipline": "sorcery",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "For. Lore (Daemons)+10, Schol. Lore (Occult)+10",
+    "prRequired": 3,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": 0,
+    "action": "free",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание, Концентрация. Психотест: W+0. Треб.: PR 3+, For. Lore (Daemons)+10, Schol. Lore (Occult)+10. Псайкер читает специальные инкантации, чтобы изгнать душу недруга и моментально вселить в его тело демона с освобожденной силой. Пока псайкер поддерживает эту психосилу и убивает кого–либо с душой и в дальности действия психосилы есть любой союзный к персонажу демон без хоста, он может моментально вселить демона в труп в форме Вселения.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Колдовство», стр. 86"
+  },
+  "_id": "gu3QG5oE03SEfCG3",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!gu3QG5oE03SEfCG3"
+}

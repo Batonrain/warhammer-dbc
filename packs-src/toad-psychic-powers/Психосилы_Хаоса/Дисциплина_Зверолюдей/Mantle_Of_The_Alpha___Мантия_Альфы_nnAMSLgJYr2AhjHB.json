@@ -1,0 +1,47 @@
+{
+  "name": "Mantle Of The Alpha / Мантия Альфы",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "oW4fVgm0C4VJHzHO",
+  "system": {
+    "description": "<p>Шаман проецирует свой дух как абсолютного вожака стада, что воодушевляет его союзников бросаться в бой с еще большим фанатизмом и жестокостью. Пока псайкер является главным командиром, все его подчиненные получают +PR к максимальному количеству ран, +PR ко всем тестам и иммунитет к страху и подавлению. Сам же псайкер получает +PR×2 ко всем характеристикам, +1 ОД и +1 Реакцию и может раз в раунд перебросить любой тест. Он получает +PR успехов на тесты командования зверолюдьми.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Дисциплина Зверолюдей",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Command+20, Inf 45",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -40,
+    "action": "full",
+    "range": "Сам",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание. Психотест: W–40. Треб.: PR 6+, Command+20, Inf 45. Шаман проецирует свой дух как абсолютного вожака стада, что воодушевляет его союзников бросаться в бой с еще большим фанатизмом и жестокостью. Пока псайкер является главным командиром, все его подчиненные получают +PR к максимальному количеству ран, +PR ко всем тестам и иммунитет к страху и подавлению. Сам же псайкер получает +PR×2 ко всем характеристикам, +1 ОД и +1 Реакцию и может раз в раунд перебросить любой тест. Он получает +PR успехов на тесты командования зверолюдьми.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Зверолюдей», стр. 92"
+  },
+  "_id": "nnAMSLgJYr2AhjHB",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!nnAMSLgJYr2AhjHB"
+}

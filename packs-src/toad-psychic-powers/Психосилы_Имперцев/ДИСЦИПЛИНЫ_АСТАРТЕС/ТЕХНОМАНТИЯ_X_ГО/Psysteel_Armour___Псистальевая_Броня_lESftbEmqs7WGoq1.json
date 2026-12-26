@@ -1,0 +1,47 @@
+{
+  "name": "Psysteel Armour / Псистальевая Броня",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "I4FPxGgSvpSggbh3",
+  "system": {
+    "description": "<p>Псайкер проводит через себя энергию варпа прежде чем укрепить ею своих союзников. Цели этой психосилы получают +PR <strong>Аблативных</strong> AP, работающие как модификация Аблативная. Эти Аблативные AP складываются от модификации Аблативная.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Техномантия X–го",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": 0,
+    "action": "half",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Генное Наследие, Изменение (PR). Психотест: Logic–20. Треб.: PR 4+. Псайкер проводит через себя энергию варпа прежде чем укрепить ею своих союзников. Цели этой психосилы получают +PR Аблативных AP, работающие как модификация Аблативная. Эти Аблативные AP складываются от модификации Аблативная.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ТЕХНОМАНТИЯ X–ГО», стр. 61"
+  },
+  "_id": "lESftbEmqs7WGoq1",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!lESftbEmqs7WGoq1"
+}

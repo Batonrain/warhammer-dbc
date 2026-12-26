@@ -271,7 +271,8 @@ export function buildShieldData(actor) {
 
   const activeRaw    = allShields.find(s => s.equipped && s.status === "active");
   const activeShield = activeRaw
-    ? { ...activeRaw, overloadMax: activeRaw.currentRating + activeRaw.overloadThreshold }
+    // Перегрузка — бросок ≤ порога (damage.mjs), не Рейтинг+порог: «Бой» показывал 60 у поля 50/10 (отчёт игроков 25.12).
+    ? { ...activeRaw, overloadMax: activeRaw.overloadThreshold }
     : null;
 
   const inactiveShields = allShields.filter(s => s.status === "inactive");
@@ -601,10 +602,12 @@ function buildGetDataUncached(actor) {
   // от того, в каком порядке специализации заводились на листе).
   context.skillGroupBoxes = [];
   for (const [groupKey, def] of Object.entries(GROUP_SKILLS_DEF)) {
-    const entries = system.groupSkills?.[groupKey];
-    if (!Array.isArray(entries) || entries.length === 0) continue;
+    const entries = Array.isArray(system.groupSkills?.[groupKey]) ? system.groupSkills[groupKey] : [];
+    // Пустая группа — плитка «Бросить неизученным…», если есть что бросить (Сергей 26.12, 6А).
+    if (!entries.length && (def.cannotUntrained || !untrainedSpecChoices(actor, groupKey).length)) continue;
     context.skillGroupBoxes.push({
       groupKey,
+      empty: !entries.length,
       label: def.label,
       tip:   groupTip(groupKey, def),
       // Список «бросить неизученным» под заголовком плитки (просьба Сергея 25.12).
@@ -1160,7 +1163,7 @@ function buildGetDataUncached(actor) {
     const bodyState = buildBodyState(rawImplants);
     const legend = bodyState.cats.map(c => ({ label: IMPL_CAT[c] ?? c, color: implantCatColor(c) }));
     const deceased = !!actor.getFlag?.("warhammer-dbc", "deceased");
-    const impl = buildImplantsSvg(bodyState, system.bodyType || "male");
+    const impl = buildImplantsSvg(bodyState, system.bodyType || "male", system.race);
 
     context.body = {
       layers:        buildBodyLayers(bodyState, system.bodyType || "male", system.race),

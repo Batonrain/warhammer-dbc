@@ -1,0 +1,47 @@
+{
+  "name": "The Blood Lance / Кровавое Копье",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "bCEyPOWd6vHfDlfi",
+  "system": {
+    "description": "<p>Псайкер формирует из крови ужасающей силы копье, которое он затем метает в сторону врага, пробивая насквозь укрытия и технику, а также не оставляя шансу обычному врагу на выживание.</p><p>Эта психосила игнорирует T.b своей цели. Если цель погибает от этой психосилы, копье продолжает лететь, перенося оставшийся урон дальше, пока урон копья не будет полностью использован или если копье не вылетит за радиус психосилы.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Сангвинария",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "projectile",
+    "extraTypes": [],
+    "requirement": "Blood Boil",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Атака, Кровавая Жертва (30), Психический Снаряд, Стрельба. Психотест: W–30. Треб.: PR 5+, Blood Boil. Псайкер формирует из крови ужасающей силы копье, которое он затем метает в сторону врага, пробивая насквозь укрытия и технику, а также не оставляя шансу обычному врагу на выживание. Эта психосила игнорирует T.b своей цели. Если цель погибает от этой психосилы, копье продолжает лететь, перенося оставшийся урон дальше, пока урон копья не будет полностью использован или если копье не вылетит за радиус психосилы.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «САНГВИНАРИЯ», стр. 58"
+  },
+  "_id": "b5y4yx8c0GnqHci1",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!b5y4yx8c0GnqHci1"
+}

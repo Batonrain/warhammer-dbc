@@ -1,0 +1,47 @@
+{
+  "name": "Mind Raid / Набег На Разум",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "6ffrdrBo49F7ZHlF",
+  "system": {
+    "description": "<p>Псайкер начинает мыслительный штурм разума противника, анализируя его воспоминания и нанося ему ужасающий интеллектуальный урон. Псайкер считает, что он читал мысли цели 4 хода подряд, особенно четко обнаруживая и вычитывая знания о боевых планах, действиях, идеях, тактике и стратегии противника (если цель обо всем этом знает) и наносит цели за каждый успех по 1d3 урона в I.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "Затмение",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Hallucination, Mind Probe",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -10,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение. Психотест: W–10 vs W+10. Треб.: PR 5+, Hallucination, Mind Probe. Псайкер начинает мыслительный штурм разума противника, анализируя его воспоминания и нанося ему ужасающий интеллектуальный урон. Псайкер считает, что он читал мысли цели 4 хода подряд, особенно четко обнаруживая и вычитывая знания о боевых планах, действиях, идеях, тактике и стратегии противника (если цель обо всем этом знает) и наносит цели за каждый успех по 1d3 урона в I.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ЗАТМЕНИЕ», стр. 56"
+  },
+  "_id": "fcJ5RbvphdqPvRht",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!fcJ5RbvphdqPvRht"
+}

@@ -1,0 +1,47 @@
+{
+  "name": "Touch Of Slaanesh / Прикосновение Слаанеш",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "HZMzXHPH5p2i50Al",
+  "system": {
+    "description": "<p>Прикосновения псайкера вводят цели в страстный ступор, наполненный сладкими видениями и экстазом. Безоружные атаки псайкера получают свойство Dreaming (PR), а он сам получает бонус +PR×5 к Charm или Commerce если он касается голой рукой своей жертвы во время переговоров.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 400,
+    "discipline": "slaanesh",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "full",
+    "range": "PR×20м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание, Цикл (6). Психотест: W–20. Треб.: PR 4+. Прикосновения псайкера вводят цели в страстный ступор, наполненный сладкими видениями и экстазом. Безоружные атаки псайкера получают свойство Dreaming (PR), а он сам получает бонус +PR×5 к Charm или Commerce если он касается голой рукой своей жертвы во время переговоров.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Слаанеш», стр. 93"
+  },
+  "_id": "y6CzyR8mpAHRLrFh",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!y6CzyR8mpAHRLrFh"
+}

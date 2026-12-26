@@ -89,7 +89,9 @@ export function trophyMax(actor) {
 
 /** Текущее число Очков Трофеев. */
 export function trophyValue(actor) {
-  return Math.max(0, num(actor?.system?.trophyPoints?.value));
+  // Общий пул (М1Б); старое поле — пока пул ни разу не записан (rules/resource-pools.mjs::BUILTIN_RESOURCE_POOLS).
+  const sys = actor?.system ?? {};
+  return Math.max(0, Math.min(trophyMax(actor), num(sys.resourcePools?.trophy ?? sys.trophyPoints?.value)));
 }
 
 /**
@@ -100,7 +102,7 @@ export function trophyUpdate(actor, delta) {
   if (!hasTrophyPoints(actor)) return null;
   const cur = trophyValue(actor);
   const next = Math.max(0, Math.min(trophyMax(actor), cur + num(delta)));
-  return next === cur ? null : { "system.trophyPoints.value": next };
+  return next === cur ? null : { "system.resourcePools.trophy": next };
 }
 
 // ── Очки Трофеев как Очки Бесчестия (Собиратель Трофеев, Sahara task-0b3a) ──

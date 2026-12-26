@@ -27,7 +27,7 @@
 
       {{!-- Кардиограмма + Усталость рядом. --}}
       <div class="bc-ecg-row">
-      <div class="bc-ecg ecg--{{body.ecg.key}}"> <div class="bc-ecg-head"> <span class="bc-ecg-title">КАРДИО-МОНИТОР</span> <label class="bc-ecg-death" title="Констатация смерти — остановить кардиомонитор"><input type="checkbox" class="bc-death-toggle" {{#if body.ecg.dead}}checked{{/if}}/> смерть</label> <span class="bc-ecg-status">{{body.ecg.label}}</span> </div>
+      <div class="bc-ecg ecg--{{body.ecg.key}}"> <div class="bc-ecg-head"> <span class="bc-ecg-title">КАРДИО-МОНИТОР</span> <label class="bc-ecg-death" title="Констатация смерти — остановить кардиомонитор"><input type="checkbox" class="bc-death-toggle" {{#if body.deceased}}checked{{/if}}/> смерть</label> <span class="bc-ecg-status">{{body.ecg.label}}</span> </div>
         {{!-- Стр. 232-233 («Смерть») — только пока констатирована смерть: Спасение
               (Чудесное/Божественная Защита/Замедленная Анимация) и Воскресить
               (без формулы — последствия на ГМа и игроков). --}}
@@ -103,7 +103,7 @@
     <div class="bc-life-row {{#if v.alert}}is-alert{{/if}} {{#if v.crit}}is-crit{{/if}}" style="--vc:{{v.tone}}" data-tooltip="{{v.fx}}">
       <span class="bc-life-ic">{{v.icon}}</span>
       <div class="bc-life-mid">
-        <div class="bc-life-top"> <span class="bc-life-lbl">{{v.label}}</span> <span class="bc-life-stage">{{v.stageLabel}}</span> {{#if v.pen}}<span class="bc-life-pen" title="Авто-дебафф к характеристикам">−{{v.pen}}</span>{{/if}} </div>
+        <div class="bc-life-top"> <span class="bc-life-lbl">{{v.label}}</span> <span class="bc-life-stage">{{v.stageLabel}}</span> {{#if v.pen}}<span class="bc-life-pen" title="Негативный эффект: штраф к характеристикам">−{{v.pen}}</span>{{/if}} </div>
         <div class="bc-life-pips">{{#each v.pips as |p|}}<i class="bc-life-pip {{#if p.on}}on{{/if}}"></i>{{/each}}</div>
       </div>
       <div class="bc-life-ctl">

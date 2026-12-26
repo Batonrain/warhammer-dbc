@@ -195,7 +195,7 @@ describe("Навигация: ступени Завесы персонажа (с
     const actor = ritualistIn("U1");
     const self = {
       _navigators: () => [actor], uiState: { navId: actor.id }, journey: { navSkill: "x" },
-      _jSkillTotal: () => 50
+      _warpNavBase: () => 50
     };
     captured.dice = [5];
     await VeilMystic.prototype._rollNavigation.call(self);

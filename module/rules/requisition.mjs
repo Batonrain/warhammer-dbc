@@ -44,7 +44,7 @@ import { placeEffect } from "./requisition-places.mjs";
  * снаряжение» — core.json, «Анатомия ритуала»).
  */
 export const REQUISITION_PACKS = Object.freeze([
-  ...EQUIP_SHOP_PACKS, "chemistry", "weapon-mods", "armor-mods", "armour-systems", "rituals"
+  ...EQUIP_SHOP_PACKS, "weapon-mods", "armor-mods", "armour-systems", "rituals"
 ]);
 
 /** Редкость (знаковый модификатор system.availability) → модификатор Порога. */

@@ -342,6 +342,8 @@ export async function repairEffectPhases(item) {
     if (!changes.length) continue;
     let touched = false;
     const fixedChanges = changes.map(c => {
+      // Мёртвый ключ скорости (его никто не читал) — на рабочий вход SPD.
+      if (c.key === "system.speed") { touched = true; c = { ...c, key: "system.movement.spdBonus" }; }
       const want = expectedPhase(c.key);
       if (c.phase === want) return c;
       touched = true;

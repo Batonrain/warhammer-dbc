@@ -1,0 +1,47 @@
+{
+  "name": "Benediction Of Darkness / Благословение Тьмы",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "PkSjayA3suRSJ7ya",
+  "system": {
+    "description": "<p>Псайкер зачитывает вслух молитвы Хаосу и порча из его души вырывается наружу в форме клубящейся тьмы, что защищает его и его союзников от вражеских атак. Цели этой психосилы получают +Cor.b псайкера×2 к AP. Это AP работает по правилам Daemonic. Вокруг самого псайкера в радиусе PR метров появляется черный, непроглядный туман, через который может видеть лишь сам псайкер.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "sorcery",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Umbral Halo",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -10,
+    "action": "half",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "half",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение (PR). Психотест: W–10. Треб.: PR 5+, Umbral Halo. Псайкер зачитывает вслух молитвы Хаосу и порча из его души вырывается наружу в форме клубящейся тьмы, что защищает его и его союзников от вражеских атак. Цели этой психосилы получают +Cor.b псайкера×2 к AP. Это AP работает по правилам Daemonic. Вокруг самого псайкера в радиусе PR метров появляется черный, непроглядный туман, через который может видеть лишь сам псайкер.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Колдовство», стр. 88"
+  },
+  "_id": "7k7okCOLYqHJKTEE",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!7k7okCOLYqHJKTEE"
+}
