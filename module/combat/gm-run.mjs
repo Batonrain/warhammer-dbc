@@ -9,7 +9,9 @@
 //  (combat/gm-relay.mjs) на каждый такой приём раздули бы список; вместо этого
 //  ГМ исполняет ТУ ЖЕ функцию приёма у себя, а клиент присылает только uuid и
 //  простые параметры. Функция приёма сама проверяет предмет/Талант и готовность —
-//  у ГМа эти проверки идут по живым документам. Просящий обязан владеть инициатором.
+//  у ГМа эти проверки идут по живым документам. Где функция их не делает (кнопка есть
+//  только у носителя), сверка стоит здесь: сообщение сокета шлётся и мимо кнопки.
+//  Просящий обязан владеть инициатором.
 //
 //  Порядок у вызывающего: в начале приёма, до любой своей цены —
 //    if (handOffToGM(actor, "имя", { …uuid… }, целиАкторы)) return;
@@ -17,6 +19,11 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { sendToGM } from "../helpers/gm-socket.mjs";
+import { hasAbility } from "../rules/ability-by-key.mjs";
+import { hasRuleFlag } from "../rules/flags.mjs";
+import { isCancerousHealingItem } from "../rules/cancerous-healing.mjs";
+import { PARASITE_TRAIT_CAPABILITY } from "../rules/parasite-trait.mjs";
+import { MAGGOT_PARASITE_CAPABILITY } from "../rules/maggot-parasite.mjs";
 
 export const GM_RUN_ACTION = "abilityRun";
 
@@ -35,14 +42,18 @@ export function sceneActors(tokenDoc) {
 const RUNS = {
   iconOfBlasphemy: async (a, p) => (await import("../apps/icon-of-blasphemy.mjs"))
     .activateIconOfBlasphemy(itemOf(a, p.itemId), a, { targets: await actorsOf(p.targetUuids) }),
-  parasiticContact: async (a, p) => (await import("../apps/parasite-trait.mjs"))
-    .beginParasiticContact(a, { armorRounds: num(p.armorRounds, 0, 20), target: actorOf(await load(p.targetUuid)) }),
+  parasiticContact: async (a, p) => {
+    if (!hasAbility(a, PARASITE_TRAIT_CAPABILITY, "Parasite", "trait") && !hasRuleFlag(a, MAGGOT_PARASITE_CAPABILITY)) return null;
+    return (await import("../apps/parasite-trait.mjs"))
+      .beginParasiticContact(a, { armorRounds: num(p.armorRounds, 0, 20), target: actorOf(await load(p.targetUuid)) });
+  },
   breathOfLife: async (a, p) => (await import("../apps/breath-of-life.mjs"))
     .useBreathOfLife(a, itemOf(a, p.itemId), { target: actorOf(await load(p.targetUuid)) }),
   kingsPlate: async (a, p) => (await import("../apps/kings-plate.mjs"))
     .useKingsPlate(a, itemOf(a, p.itemId), { target: actorOf(await load(p.targetUuid)) }),
-  cancerousHealing: async (a, p) => (await import("../apps/cancerous-healing.mjs"))
-    .applyCancerousHealingEffect(a, actorOf(await load(p.targetUuid)), { forced: p.forced === true }),
+  cancerousHealing: async (a, p) => ([...(a.items ?? [])].some(isCancerousHealingItem)
+    ? (await import("../apps/cancerous-healing.mjs"))
+      .applyCancerousHealingEffect(a, actorOf(await load(p.targetUuid)), { forced: p.forced === true }) : null),
   primalHowl: async (a, p) => {
     const m = await import("./beastman-shaman.mjs");
     return m.primalHowlAvailable(a) ? m.applyPrimalHowl(a, await load(p.tokenUuid)) : null;
@@ -58,8 +69,9 @@ const RUNS = {
   purityOfBattle: async (a, p) => {
     const tokenDoc = await load(p.tokenUuid);
     if (actorOf(tokenDoc) !== a) return null;   // волна только от своего токена
+    if (!hasAbility(a, "gift.khorne.purityOfBattle", "Purity of Battle", "mutation")) return null;
     const m = await import("./purity-of-battle.mjs");
-    const radius = num(p.radius, 0, 100);
+    const radius = num(p.radius, 0, Number(a.system?.corruptionBonus) || 0);   // Cor.b м — не больше, что бы ни прислали
     return m.purityOfBattleCard(a, radius, await m.purityOfBattleWave(tokenDoc, radius));
   },
   // Вихрь Рока: перехват контроля и трата Успехов правят поведение зоны (regions/vortex-zone.mjs).

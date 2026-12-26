@@ -195,7 +195,7 @@ describe("_naniteGrow: деление на 5 м", () => {
     Object.assign(sys, { radiusMeters: 4, damageData: {} });
     await sys._naniteGrow();
     expect(created).toHaveLength(1);
-    expect(created[0].behaviors[0].system.hitLog).toEqual({ tokA: "3-1" });
+    expect(created[0].behaviors[0].system.hitLog).toEqual({ tokA: "3" });
     expect(created[0].behaviors[0].system.radiusMeters).toBe(2);
   });
 });

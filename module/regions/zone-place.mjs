@@ -65,6 +65,10 @@ function waitForZone(sceneId, requestId) {
   });
 }
 
+/** Поведения, что бьют или тянут: без стрелка/хозяина их не просит ни одно оружие и ни одна сила. */
+const OWNED_TYPES = new Set(["lingerZone", "gravitonZone", "vortexZone"]);
+const ownerOf = b => b?.system?.damageData?.attackerUuid || b?.system?.attackerUuid || b?.system?.ownerUuid || "";
+
 /** uuid акторов, от чьего имени зона (стрелок, хозяин Вихря): просящий обязан ими владеть. */
 export function zoneOwnerUuids(behaviors) {
   const out = new Set();
@@ -84,6 +88,7 @@ export function checkZoneRequest(data, { pxPerMeter }) {
   const shapes = Array.isArray(data?.shapes) ? data.shapes : [];
   if (!behaviors.length || behaviors.length > 4) return { ok: false, reason: "поведений нет или слишком много" };
   if (!behaviors.every(b => ALLOWED_TYPES.has(b?.type))) return { ok: false, reason: "чужой вид поведения" };
+  if (behaviors.some(b => OWNED_TYPES.has(b.type) && !ownerOf(b))) return { ok: false, reason: "у зоны нет стрелка" };
   if (!shapes.length || shapes.length > 2) return { ok: false, reason: "фигура" };
   const maxR = MAX_RADIUS_M * (Number(pxPerMeter) || 1);
   const safe = shapes.map(s => {

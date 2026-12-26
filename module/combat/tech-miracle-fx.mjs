@@ -23,6 +23,7 @@ import { itemHasName } from "../rules/predicates.mjs";
 import { unjamPatch } from "../rules/rogue-talents.mjs";
 import { healActor } from "./heal-target.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { isEncounterActive } from "./action-economy.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -135,8 +136,18 @@ async function grantAlbusElixir(actor) {
   if (old) await actor.deleteEmbeddedDocuments("ActiveEffect", [old.id]);
   await actor.createEmbeddedDocuments("ActiveEffect", [{
     name: "Эликсир Старца Альбуса: +30 I, Unnatural I (6)", img: "icons/svg/pill.svg",
-    system: { changes: albusChanges(0) }, flags: { [NS]: { [ALBUS_KEY]: 0 } }
+    system: { changes: albusChanges(0) }, flags: { [NS]: { [ALBUS_KEY]: 0 } },
+    // Вне боя Ходов нет, и слабеть Эликсиру не от чего: шесть Ходов — 30 секунд по Календарю.
+    ...(isEncounterActive() ? {} : { duration: { value: 30, units: "seconds" } })
   }]);
+}
+
+/** Бой кончился: Ходов больше не будет — Эликсир спадает у всех участников. */
+export async function clearAlbusElixirOnCombatEnd(combat) {
+  for (const actor of new Set([...(combat?.combatants ?? [])].map(c => c.actor).filter(Boolean))) {
+    const effect = albusEffect(actor);
+    if (effect) await actor.deleteEmbeddedDocuments("ActiveEffect", [effect.id]);
+  }
 }
 
 /** Начало Хода носителя: Эликсир слабеет на шаг (I −5, Unnatural I −1), на шестом — снят. */

@@ -277,6 +277,18 @@ function biteAsBalanceZero(bite) {
 // порядком одних и тех же позиционных hitsCount/attackerUuid — перестановка
 // двух вызовов молча меняла смысл (не давая ошибки типов), что уже путало
 // правку одного места без остальных. Объект опций делает порядок неважным.
+/** Почему Уклониться нельзя вовсе (те же запреты, что в _performDodge); "" — можно. */
+export function dodgeRefusal(actor) {
+  if ((Number(actor.system.conditions?.lostLegsCount) || 0) > 0) return "нет ног";
+  if (uselessCount(actor.system, "leg") > 0) return "нога бесполезна";
+  const grapple = grappleDodgeBlockReason(actor);
+  if (grapple) return grapple;
+  const lock = avoidanceVerdict(actor, "dodge");
+  if (lock.blocked) return lock.reason;
+  const term = terminatorDodgeVerdict(actor);
+  return term.blocked ? term.reason : "";
+}
+
 export async function _performDodge(actor, {
   extraMod = 0, forcedReroll = "", hitsCount = 1, attackerUuid = "",
   isMelee = false, burst = false, attackerIsHorde = false, attackId = "", itemUuid = "", grappleAttack = false,

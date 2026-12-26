@@ -269,7 +269,7 @@ export class LingerZoneBehaviorType extends foundry.data.regionBehaviors.RegionB
     }
     const data = region.toObject();
     delete data._id;
-    const turnKey = game.combat ? `${game.combat.round}-${game.combat.turn}` : "";
+    const turnKey = game.combat ? `${game.combat.round}` : "";   // тот же ключ, что в #onTrigger: раз в Раунд
     const inside = Object.fromEntries(tokensInRegion(region).map(t => [t.id, turnKey]));
     data.behaviors = data.behaviors.map(b => {
       const copy = { ...b };
@@ -461,6 +461,9 @@ export async function stepOutOfZone(actor, damageData, zoneName, turnKey) {
     title: `Выход из «${esc(zoneName)}» (Acrobatics A+0)` });
   if (cancelled) return true;
   if (await saltoEvades(actor, zoneName, turnKey)) return true;
+  // Нет ног, Борьба, Полная Атака, Ярость, терминаторская броня — Уклонения нет, и Реакция цела.
+  const { dodgeRefusal } = await import("../combat/defense.mjs");
+  if (dodgeRefusal(actor)) return false;
   if (!canSpendReaction(actor, { forDefense: true }) || !(await spendReaction(actor, { forDefense: true }))) return false;
   const base = Number(actor.system?.skills?.dodge?.total) || 0;
   const mods = collectTestMods(actor, { kind: "skill", key: "dodge", char: "ag" });

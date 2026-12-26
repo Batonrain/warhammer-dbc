@@ -6649,6 +6649,7 @@ function _attachFateContextMenu(message, html) {
     // Спиной к Спине: розданный Fanatic — тоже до конца боя.
     const { clearFanaticGrants } = await import("./combat/fanatic-redirect.mjs");
     await step("clearFanaticGrants", () => clearFanaticGrants());
+    await step("clearAlbusElixir", async () => (await import("./combat/tech-miracle-fx.mjs")).clearAlbusElixirOnCombatEnd(combat));
     // Затрещина (Пугилист): память «кто видел приём» живёт до конца боя (combat/whack.mjs).
     const { clearWhackMemory } = await import("./combat/whack.mjs");
     await step("clearWhackMemory", () => clearWhackMemory(combat));

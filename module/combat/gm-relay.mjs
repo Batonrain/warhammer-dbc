@@ -92,7 +92,8 @@ import { coronaEntry, performCoronaSpent } from "./electro-corona.mjs";
 import { checkImperativeOp } from "./imperative-write.mjs";
 import { isVoltagheistChapel, voltagheistShieldSustained } from "../rules/voltagheist.mjs";
 import { hasInspireWrath, inspiredHatredData, HATRED_PACK_ID } from "../rules/inspire-wrath.mjs";
-import { hasAbility } from "../rules/ability-by-key.mjs";
+import { hasAbility, hasTalentCapability } from "../rules/ability-by-key.mjs";
+import { REANIMATE_CAP } from "../rules/medic-talents.mjs";
 import { hasPugilistTalent } from "../rules/pugilist-talents.mjs";
 import { hasPassBy } from "../rules/raven-talents.mjs";
 import {
@@ -253,6 +254,29 @@ export function medicDataError(data) {
   return "";
 }
 
+/** Правка, которой поднимают мертвеца (Реанимировать): Раны 0, Оглушение на Раунд, снятая смерть. */
+const REVIVE_KEY = /^(system\.wounds\.(value|critical)|system\.conditions\.(stunned|stunnedRounds)|flags\.warhammer-dbc\.(deceased|roundCondOwnTurn\.stunned))$/;
+
+/**
+ * Лечебные поля годны не всякому: «Раны 0» здоровому — удар, а не лечение, и адаптация
+ * бионики на целой руке делает её бесполезной. Поэтому МИ сверяет и состояние пациента.
+ * @returns {string} "" — годится, иначе причина отказа
+ */
+export function medicTargetError(data, { initiator, target } = {}) {
+  const keys = Object.keys(data ?? {});
+  if (keys.some(k => REVIVE_KEY.test(k))) {
+    if (!target?.flags?.[NS]?.deceased) return "цель жива — поднимать некого";
+    if (!hasTalentCapability(initiator, REANIMATE_CAP)) return "у медика нет Таланта «Реанимировать»";
+  }
+  const sys = target?.system ?? {};
+  const anyLost = Object.values(sys.lostLimbs ?? {}).some(side => side?.lost || Object.values(side ?? {}).some(v => v?.lost));
+  for (const [k, v] of Object.entries(data ?? {})) {
+    const limb = /^system\.uselessLimbs\.(\w+)\./.exec(k)?.[1];
+    if (limb && !isOff(v) && !anyLost && !sys.uselessLimbs?.[limb]?.state) return `конечность цела: ${k}`;
+  }
+  return "";
+}
+
 /** Лечебная запись в пациента: свой/МИ — сразу, чужой — через МИ. false — МИ нет в игре. */
 export function medicWrite(patient, data, medic) {
   return writeToTarget(patient, { kind: "medic", data }, medic);
@@ -262,7 +286,7 @@ export function checkTargetWrite(op, ctx = {}) {
   if (!op || typeof op !== "object") return { ok: false, reason: "нет операции" };
   if (!ctx.initiatorOwned) return { ok: false, reason: "просящий не владеет инициатором" };
   if (op.kind === "medic") {
-    const err = medicDataError(op.data);
+    const err = medicDataError(op.data) || medicTargetError(op.data, ctx);
     return err ? { ok: false, reason: err } : { ok: true };
   }
 
@@ -820,8 +844,9 @@ export async function hatredTemplate() {
  * затрёт первую (wdbc-ekrk2). Листовых вызовов вглубь (writeToTarget) у этих видов нет,
  * поэтому очередь не может запереться сама на себе.
  */
+// «Забрать с разгрузки»: две просьбы вперемешку прошли бы проверку до удаления — предмет задвоился бы.
 // Императив: «прочитал прежний → удалил → создал» — два наложения на одну цель вперемешку дали бы два носителя.
-const SERIAL_KINDS = new Set(["apDebt", "grantCognition", "grantEnergy", "imperativeApply", "imperativeExtend", "infoParryCancel", "flameEaterAbsorb", "legacyMark"]);
+const SERIAL_KINDS = new Set(["apDebt", "grantCognition", "grantEnergy", "imperativeApply", "imperativeExtend", "infoParryCancel", "flameEaterAbsorb", "legacyMark", "rigSteal"]);
 const serialWrite = keyedQueue();
 
 /** Исполнить запись на клиенте, у которого есть право (ГМ или владелец цели). */

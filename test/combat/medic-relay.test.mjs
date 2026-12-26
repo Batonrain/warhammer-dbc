@@ -29,6 +29,23 @@ describe("Запись медика через МИ", () => {
     expect(medicDataError({})).not.toBe("");
   });
 
+  it("«Раны 0» и Оглушение здоровому — отказ; мертвецу от носителя «Реанимировать» — можно", () => {
+    const op = { kind: "medic", data: { "system.wounds.value": 0, "system.conditions.stunned": true, "flags.warhammer-dbc.deceased": false } };
+    const talent = { type: "talent", name: "Reanimate / Реанимировать", system: {}, flags: {} };
+    const medic = { items: [talent] }, dead = { system: {}, flags: { "warhammer-dbc": { deceased: true } } };
+    const check = (initiator, target) => checkTargetWrite(op, { initiatorOwned: true, initiator, target }).ok;
+    expect(check(medic, { system: { wounds: { value: 30 } }, flags: {} })).toBe(false);
+    expect(check({ items: [] }, dead)).toBe(false);
+    expect(check(medic, dead)).toBe(true);
+  });
+
+  it("адаптация бионики на целой конечности — отказ, на потерянной — можно", () => {
+    const op = { kind: "medic", data: recoveryFields("leftArm", { days: 3, worldTime: 10 }) };
+    const check = system => checkTargetWrite(op, { initiatorOwned: true, initiator: { items: [] }, target: { system, flags: {} } }).ok;
+    expect(check({})).toBe(false);
+    expect(check({ lostLimbs: { leftArm: { lost: true } } })).toBe(true);
+  });
+
   it("МИ сверяет и владельца медика", () => {
     const op = { kind: "medic", data: conditionRemoveFields("bleeding") };
     expect(checkTargetWrite(op, { initiatorOwned: true }).ok).toBe(true);

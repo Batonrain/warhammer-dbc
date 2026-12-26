@@ -32,6 +32,19 @@ describe("приём целиком у МИ", () => {
   });
   afterEach(() => { Object.assign(globalThis.game, { socket: prev.socket, users: prev.users, user: prev.user }); globalThis.fromUuid = prev.fromUuid; });
 
+  it("приём, которого у инициатора нет, МИ не исполняет: паразит, Раковое Исцеление, Чистота Битвы", async () => {
+    const me = actor("Actor.me", { testUserPermission: () => true });
+    const boss = actor("Actor.boss", { isOwner: false });
+    const token = { uuid: "Scene.s.Token.t", actor: me };
+    globalThis.game.user = { id: "gm", isGM: true };
+    globalThis.fromUuid = async u => ({ "Actor.me": me, "Actor.boss": boss, "Scene.s.Token.t": token }[u] ?? null);
+    for (const [name, params] of [["parasiticContact", { targetUuid: boss.uuid }], ["cancerousHealing", { targetUuid: boss.uuid }],
+      ["purityOfBattle", { tokenUuid: token.uuid, radius: 100 }]])
+      await applyGMRun({ name, initiatorUuid: me.uuid, params }, { id: "u1", isGM: false });
+    expect(boss.updates).toEqual([]);
+    expect(captured.chat).toHaveLength(0);
+  });
+
   it("свои цели и МИ — приём идёт здесь; чужая цель — уходит МИ; МИ нет — предупреждение", () => {
     const me = actor("Actor.me"), foe = actor("Actor.foe", { isOwner: false });
     expect(handOffToGM(me, "breathOfLife", {}, [me])).toBe(false);
