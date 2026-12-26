@@ -1,0 +1,47 @@
+{
+  "name": "Neural Disruption / Нейральное Нарушение",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "M0p4J2TMBPHQcZaz",
+  "system": {
+    "description": "<p>Нейроликтор укрывает себя от ощущений врага, мешая ему узреть себя. Пока нейроликтор поддерживает эту психосилу может проводить Stealth за Свободное действие и выбирает один из бонусов на время поддержания психосилы: либо он получает бонус +3×PR на тесты Stealth, либо накладывает на противников штраф –3×PR на тесты обнаружения нейроликтора.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 0,
+    "discipline": "Воля коллективного разума",
+    "subtype": "",
+    "powerType": "aura",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Нейроликтор",
+    "prRequired": 1,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "full",
+    "range": "Сам",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Аура. Психотест: W–20. Треб.: PR 1+, Нейроликтор. Нейроликтор укрывает себя от ощущений врага, мешая ему узреть себя. Пока нейроликтор поддерживает эту психосилу может проводить Stealth за Свободное действие и выбирает один из бонусов на время поддержания психосилы: либо он получает бонус +3×PR на тесты Stealth, либо накладывает на противников штраф –3×PR на тесты обнаружения нейроликтора.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ВОЛЯ КОЛЛЕКТИВНОГО РАЗУМА», стр. 48"
+  },
+  "_id": "wkf2WysxA8jtfDyf",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!wkf2WysxA8jtfDyf"
+}

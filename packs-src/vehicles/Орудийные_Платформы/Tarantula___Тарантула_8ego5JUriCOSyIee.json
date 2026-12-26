@@ -36,7 +36,8 @@
     "damageStates": [],
     "notes": "<p><b>Орудийная платформа.</b> Автоматическая турель (Дух Машины). <b>Экипаж не нужен</b> — <b>Автономная</b> (0/35/45): стреляет своим BS 35, замечает цели (Awareness 45). <b>Неподвижная</b>. Опция: Дистанционное Управление (пульт оператора).</p>",
     "gmNotes": "",
-    "availability": 0
+    "availability": 0,
+    "bookSource": "DoomBC — Машины, стр. 39"
   },
   "items": [
     {
@@ -114,7 +115,6 @@
           "vArc": "−15°..+70°",
           "standard": true,
           "reloads": 10,
-          "slotId": "DqmSymAxXyVmRRmv",
           "options": [
             "Twin Heavy Flamer / Спаренный Тяжёлый Огнемёт",
             "Twin Multilaser / Спаренный Мультилазер",

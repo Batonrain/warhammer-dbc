@@ -1,0 +1,47 @@
+{
+  "name": "Divine Pronouncement / Божественное Изречение",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "33i7llghDuYWx5cS",
+  "system": {
+    "description": "<p>Псайкер во всеуслышание произносит священную инкантацию Богу–Императору Человечества и наделяет свой голос ужасающей силой, заставляющей врагов бежать в ужасе. Все цели, чей Cor 20 или выше в радиусе действия психосилы, должны пройти тест против Fear (3), чьим источником является псайкер. Еретики и демоны, что обычно имунны к страху, все равно бросают на страх. Демоны, провалившие тест против страха, также получают 2d10 непоглощаемого E урона от священной силы, изгоняющей их в варп.</p><p>Эта психосила работает по правилам Чистой Демонологии.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 400,
+    "discipline": "Дисциплины Инквизиции",
+    "subtype": "",
+    "powerType": "aura",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "For. Lore (Psykers)+20, Schol. Lore (Imperial Creed)+20",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -10,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Аура, Вливание. Психотест: W–10. Треб.: PR 4+, For. Lore (Psykers)+20, Schol. Lore (Imperial Creed)+20. Псайкер во всеуслышание произносит священную инкантацию Богу–Императору Человечества и наделяет свой голос ужасающей силой, заставляющей врагов бежать в ужасе. Все цели, чей Cor 20 или выше в радиусе действия психосилы, должны пройти тест против Fear (3), чьим источником является псайкер. Еретики и демоны, что обычно имунны к страху, все равно бросают на страх. Демоны, провалившие тест против страха, также получают 2d10 непоглощаемого E урона от священной силы, изгоняющей их в варп. Эта психосила работает по правилам Чистой Демонологии.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплины Инквизиции», стр. 82"
+  },
+  "_id": "U1jRMJvfokdgpof9",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!U1jRMJvfokdgpof9"
+}

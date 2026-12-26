@@ -423,7 +423,6 @@
       "radiationLevel": 0,
       "hallucinogenic": false,
       "pinned": false,
-      "crippling": false,
       "addicted": false
     },
     "vitals": {
@@ -446,7 +445,8 @@
       "sync": false,
       "linked": false,
       "skidUsed": false
-    }
+    },
+    "bookSource": "DoomBC — Основная книга, стр. 479"
   },
   "items": [
     {

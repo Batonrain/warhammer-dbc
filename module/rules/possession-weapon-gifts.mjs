@@ -47,6 +47,20 @@ export function mantisScytheGrappleBonus(actor) {
     && !i.flags?.[NS]?.giftOff).length;
 }
 
+/** Рука Клешни — флаг предмета-Дара ("left"/"right"); ответ Сергея 26.12 (11А): выбор в окне, по умолчанию правая. */
+export const CLAW_SIDE_FLAG = "clawSide";
+const clawGiftItem = actor => [...(actor?.items ?? [])].find(i => i?.type === "talent" && itemHasName(i, "Pincer"));
+export function clawSideOf(actor) {
+  return clawGiftItem(actor)?.flags?.[NS]?.[CLAW_SIDE_FLAG] === "left" ? "left" : "right";
+}
+
+/** Дар «Клешня» (core стр. 131): «+4 AP на руке» — только рука-клешня и только в Проявлении. */
+export function pincerArmourByArm(actor) {
+  const on = manifestedGift(actor, "Клешня") ? 4 : 0;
+  const left = clawSideOf(actor) === "left";
+  return { leftArm: left ? on : 0, rightArm: left ? 0 : on };
+}
+
 /** Дар «Клешня» (core стр. 131): +30 к S в тестах и атаках сжатием клешни — 0, если оружие не Клешня. */
 export function pincerSqueezeBonus(actor, weapon) {
   return weapon && itemHasName(weapon, "Pincer") && manifestedGift(actor, "Клешня") ? 30 : 0;

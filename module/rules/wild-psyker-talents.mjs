@@ -137,9 +137,10 @@ export const alacrityActive = actor => (Number(flagOf(actor, ALACRITY_FLAG)) || 
  * @returns {{ap:number, effAp:number, wb:number, soak:number, net:number,
  *            before:number, after:number, broke:boolean, wasted:number}}
  */
-export function chainShieldHit({ damage = 0, penetration = 0, pr = 0, wb = 0, pool = 0, boosted = false } = {}) {
+export function chainShieldHit({ damage = 0, penetration = 0, pr = 0, wb = 0, pool = 0, boosted = false, extraAp = 0 } = {}) {
   const mult = boosted ? 2 : 1;
-  const ap = Math.max(0, Math.trunc(Number(pr) || 0)) * mult;
+  // extraAp — Телекинетический Щит складывается с AP Щита Цепей (ответ Сергея; Иссушающий Заряд его не удваивает).
+  const ap = Math.max(0, Math.trunc(Number(pr) || 0)) * mult + Math.max(0, Math.trunc(Number(extraAp) || 0));
   const effAp = Math.max(0, ap - Math.max(0, Math.trunc(Number(penetration) || 0)));
   const wbEff = Math.max(0, Math.trunc(Number(wb) || 0)) * mult;
   const soak = effAp + wbEff;
@@ -147,7 +148,17 @@ export function chainShieldHit({ damage = 0, penetration = 0, pr = 0, wb = 0, po
   const before = Math.max(0, Math.trunc(Number(pool) || 0));
   const after = Math.max(0, before - net);
   const broke = before > 0 && net >= before;
-  return { ap, effAp, wb: wbEff, soak, net, before, after, broke, wasted: Math.max(0, net - before) };
+  return { ap, effAp, extraAp: Math.max(0, Math.trunc(Number(extraAp) || 0)), wb: wbEff, soak, net, before, after, broke, wasted: Math.max(0, net - before) };
+}
+
+/** AP поддерживаемого Телекинетического Щита: эPR каста (как «pr» в его Механике), иначе PR. */
+export function telekineticShieldAp(actor) {
+  let ap = 0;
+  for (const p of actor?.items ?? []) {
+    if (p?.type !== "psychicPower" || !p.system?.isSustained || !itemHasName(p, "Telekinetic Shield")) continue;
+    ap = Math.max(ap, Number(p.system?.sustainedEpr ?? actor.system?.psyker?.rating) || 0);
+  }
+  return ap;
 }
 
 /** Шрамы Цепей: урон в Характеристику минус Успехи теста (не ниже 0). */

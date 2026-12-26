@@ -38,6 +38,8 @@ export const ICON_GOD_LABELS = { khorne: "Кхорн", nurgle: "Нургл", sla
 /** Тзинч: варп-пламя — 1d5 + подчинённые, E, Pen 0, Warp Weapon. */
 export const TZEENTCH_FLAME_DIE = "1d5";
 export const TZEENTCH_USED_FLAG = "exaltedIconTzeentch";
+/** Тзинч (М2А): кого командир выбрал носителем пламени — флаг командира { uuid }. */
+export const TZEENTCH_BEARER_FLAG = "tzeentchFlameBearer";
 
 /**
  * Дар Бога у актора для потребителей, которым геометрия не по карману (Ярость, урон, атака):
@@ -119,10 +121,18 @@ export function khorneIconMeleeBonus(god, actor, isMelee) {
 }
 
 /**
- * Тзинч: доступно ли варп-пламя этой атаке. Командир (есть подчинённые) или чемпион
- * (не Рядовой) [допущение: «выбранного им» не отслеживается — любой чемпион-единоверец].
+ * Тзинч: доступно ли варп-пламя этой атаке (М2А, Сергей 26.12): одно пламя за бой на группу
+ * командира; несёт выбранный им (bearerUuid), по умолчанию сам командир.
  */
-export function tzeentchFlameEligible(god, actor, { subordinates = 0, firstAvailable = true } = {}) {
-  if (god !== "tzeentch" || !firstAvailable || !actor) return false;
-  return subordinates > 0 || !actor.system?.rankAndFile;
+export function tzeentchFlameEligible(god, actor, { commanderUuid = "", bearerUuid = "", firstAvailable = true } = {}) {
+  if (god !== "tzeentch" || !firstAvailable || !actor?.uuid || !commanderUuid) return false;
+  return actor.uuid === (bearerUuid || commanderUuid);
+}
+
+/** Строки окна выбора носителя (templates/apps/icon-flame-pick.hbs): командир и его чемпионы, отмечен выбранный. */
+export function tzeentchFlameBearers(commander, subordinates = [], bearerUuid = "") {
+  const list = [{ actor: commander, role: "командир" },
+    ...subordinates.filter(a => a && !a.system?.rankAndFile).map(a => ({ actor: a, role: "чемпион" }))];
+  const chosen = list.some(x => x.actor.uuid === bearerUuid) ? bearerUuid : commander.uuid;
+  return list.map(({ actor, role }) => ({ uuid: actor.uuid, name: actor.name, img: actor.img ?? "", role, checked: actor.uuid === chosen }));
 }

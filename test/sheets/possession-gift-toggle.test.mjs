@@ -82,3 +82,14 @@ describe("Дары Одержимого: вкл/выкл", () => {
     expect(captured.chat.length).toBe(1);
   });
 });
+
+// Ответ Сергея 26.12 (11А): у Клешни на листе — какая рука, кнопка смены.
+describe("Клешня: подпись руки у Дара", () => {
+  it("только у полученной Клешни; левая/правая по выбору", () => {
+    const claw = (side, owned = true) => _groupGifts(new Set(), new Set(owned ? ["Клешня"] : []), 3, side)
+      .flatMap(g => g.gifts).find(g => g.name === "Клешня").sideLabel;
+    expect(claw("right")).toBe("правая рука");
+    expect(claw("left")).toBe("левая рука");
+    expect(claw("left", false)).toBe("");
+  });
+});

@@ -1,0 +1,47 @@
+{
+  "name": "Thief Of Fate / Похититель Судьбы",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "iKWEsddmvnKZH3tt",
+  "system": {
+    "description": "<p>Вплетаясь в нити судьбы и величия своего врага, псайкер ворует весь потенциал недруга и обращает его на свою пользу. За каждый успех на этой психосиле псайкер ворует одно очко</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 650,
+    "discipline": "tzeentch",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Favour, Perfect Timing, Метка Тзинча",
+    "prRequired": 7,
+    "veilMin": null,
+    "testChar": "per",
+    "testMod": -40,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Атака, Изменение. Психотест: Psyniscience(P)–40 vs Inf+0. Треб.: PR 7+, Favour, Perfect Timing, Метка Тзинча. Вплетаясь в нити судьбы и величия своего врага, псайкер ворует весь потенциал недруга и обращает его на свою пользу. За каждый успех на этой психосиле псайкер ворует одно очко",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Тзинча», стр. 98"
+  },
+  "_id": "Oo51VZc1ZCjT6lSw",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!Oo51VZc1ZCjT6lSw"
+}

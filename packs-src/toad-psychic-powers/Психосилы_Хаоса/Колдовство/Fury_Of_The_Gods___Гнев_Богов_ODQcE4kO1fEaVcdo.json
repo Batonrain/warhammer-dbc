@@ -1,0 +1,47 @@
+{
+  "name": "Fury Of The Gods / Гнев Богов",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "PkSjayA3suRSJ7ya",
+  "system": {
+    "description": "<p>Псайкер высвобождает гнев и ненависть в форме огромного, ужасающе черного шара, что дарит врагу быструю, но болезненную погибель.</p><p>Эта психосила принимает уникальный эффект в зависимости от покровительства псайкера:</p>",
+    "notes": "Урон — из карточки; прочие эффекты по тексту применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "sorcery",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "blast",
+    "extraTypes": [],
+    "requirement": "Doombolt",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×20м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "2d10+PR",
+    "damageType": "energy",
+    "penetration": "8",
+    "effect": "Атака, Психический Взрыв (Cor.b), Стрельба. Психотест: W–30. Треб.: PR 5+, Doombolt. Псайкер высвобождает гнев и ненависть в форме огромного, ужасающе черного шара, что дарит врагу быструю, но болезненную погибель. Эта психосила принимает уникальный эффект в зависимости от покровительства псайкера:",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Колдовство», стр. 89"
+  },
+  "_id": "ODQcE4kO1fEaVcdo",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!ODQcE4kO1fEaVcdo"
+}

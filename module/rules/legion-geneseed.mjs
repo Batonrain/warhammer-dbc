@@ -68,3 +68,18 @@ export function geneseedBionicSurgery(patient) {
   return legionOf(patient) === "IV" || silver
     ? { mod: 20, recoveryDiv: 4, label: silver ? "Химерическое геносемя (Серебряные Черепа)" : "Оолитическая Почка (Железные Воины)" } : null;
 }
+
+/**
+ * Строки бонусов ордена в окне Хирургеона (М3В, контракт UI 26.12): пациент с
+ * Оолитической Почкой / химерическим геносеменем — +20 и восстановление ×4;
+ * Культура Консорциума — Преимущество на работу с геносеменем.
+ * @param {string} cultureKey — rules/legion-culture.mjs::cultureKeyOf(actor)
+ */
+export function surgeonOrderPerks(actor, cultureKey = "") {
+  const out = [];
+  const b = geneseedBionicSurgery(actor);
+  if (b) out.push({ label: `${b.label}: установка бионики`, value: `+${b.mod}` },
+                  { label: "Восстановление", value: `×${b.recoveryDiv} быстрее` });
+  if (cultureKey === "III/consortium") out.push({ label: "Консорциум: работа с Геносеменем", value: "Преимущество" });
+  return out;
+}

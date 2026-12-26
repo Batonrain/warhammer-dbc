@@ -1,0 +1,47 @@
+{
+  "name": "Mental Onslaught / Ментальный Натиск",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "DsmEz4RzAWneA8O6",
+  "system": {
+    "description": "<p>Член генокульта направляет все коллективное сознание культа в одну точку, нанося ужасающий урон в разум своего противника и раздувая мозг врага. Цель этой психосилы получает 3d10+PR урона в I и W, и если одна из этих характеристик падает до нуля – 2d10 непоглощаемого X урона в голову.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 0,
+    "discipline": "Разум выводка",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "projectile",
+    "extraTypes": [],
+    "requirement": "Патриарх, Маги, Бенефикти",
+    "prRequired": 1,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Атака, Незримое, Психический Снаряд, Стрельба. Психотест: W–30. Треб.: PR 1+, Патриарх, Маги, Бенефикти. Член генокульта направляет все коллективное сознание культа в одну точку, нанося ужасающий урон в разум своего противника и раздувая мозг врага. Цель этой психосилы получает 3d10+PR урона в I и W, и если одна из этих характеристик падает до нуля – 2d10 непоглощаемого X урона в голову.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «РАЗУМ ВЫВОДКА», стр. 49"
+  },
+  "_id": "gJRvgYb8RCyUqFJR",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!gJRvgYb8RCyUqFJR"
+}

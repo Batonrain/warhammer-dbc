@@ -9730,7 +9730,7 @@ export const CAPABILITIES = {
   "mutation.strangeTongue": {
     label: "Язык персонажа трансформируется во что-то противоестественное: что он даёт, сказано в субмутации",
     source: "Мутация: Strange Tongue (Общие мутации)",
-    reader: "packs-src/mutations/Общие_мутации/Strange_Tongue___Странный_Язык_7cchLXBNvN31QfzY.json (entries strangeTongue-sub6-arm/strangeTongue-sub6-grapple/strangeTongue-sub8-bite) + packs-src/weapons/Интегральные_атаки/Toothy_Tongue___Зубастый_Язык_sTn9BiteFangXq2K.json"
+    reader: "packs-src/mutations/Общие_мутации/Strange_Tongue___Странный_Язык_7cchLXBNvN31QfzY.json (entries strangeTongue-sub6-arm/strangeTongue-sub6-grapple/strangeTongue-sub8-bite/strangeTongue-sub9-flamer) + packs-src/weapons/Интегральные_атаки/Toothy_Tongue___Зубастый_Язык_sTn9BiteFangXq2K.json, Flamer_Tongue___Язык_Огневик_sTn9FlamerMawQx7.json"
   },
   // −20 его соц. взаимодействия/Командование — kind:"testMod", modScope:"social". −20 Scrutiny ПРОТИВ
   // персонажа — теперь тоже смоделировано (wdbc-1rno, module/rules/library/synesthesia.mjs, источник

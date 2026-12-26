@@ -1,0 +1,47 @@
+{
+  "name": "Synaptic Pulse / Синаптический Импульс",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "M0p4J2TMBPHQcZaz",
+  "system": {
+    "description": "<p>Повелитель Роя направляет в флот–улей и тиранидам сообщения и информацию у противнике, позволяя тем организоваться. Повелитель Роя делится со всеми своими мыслями, которыми он хочет поделиться, с тиранидами и флотом–ульем. А также получает бонус на тесты Командования PR×3 и не позволяет тиранидам выходить из синаптической связи.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 0,
+    "discipline": "Воля коллективного разума",
+    "subtype": "",
+    "powerType": "aura",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Повелитель Роя",
+    "prRequired": 1,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×15м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Аура. Психотест: W–30. Треб.: PR 1+, Повелитель Роя. Повелитель Роя направляет в флот–улей и тиранидам сообщения и информацию у противнике, позволяя тем организоваться. Повелитель Роя делится со всеми своими мыслями, которыми он хочет поделиться, с тиранидами и флотом–ульем. А также получает бонус на тесты Командования PR×3 и не позволяет тиранидам выходить из синаптической связи.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ВОЛЯ КОЛЛЕКТИВНОГО РАЗУМА», стр. 49"
+  },
+  "_id": "kzsjchagduuGjKcz",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!kzsjchagduuGjKcz"
+}

@@ -126,8 +126,8 @@ export async function awardTrophy(killer, { inf = 0, victimName = "", decide = t
   const ok = await decide({ amount, inf: Number(inf) || 0, victimName, killerName: killer.name, triumph });
   if (!ok) return { awarded: false, reason: "declined" };
   const next = Math.min(max, cur + amount);
-  await killer.update({ "system.trophyPoints.value": next });
-  return { awarded: true, amount, added: next - cur };
+  await killer.update({ "system.resourcePools.trophy": next });
+  return { awarded: true, amount, added: next - cur, after: next, max };
 }
 
 // ── Трофеи Приговора (Талант): возврат Очка за исполненный приговор ─────────────
@@ -179,7 +179,7 @@ export async function restoreJudgementTrophy(actor, { decide = judgementDecision
   if (cur >= max) return { restored: false, reason: "full" };
   if (!(await decide({ killerName: actor.name }))) return { restored: false, reason: "declined" };
   const next = cur + 1;
-  await actor.update({ "system.trophyPoints.value": next });
+  await actor.update({ "system.resourcePools.trophy": next });
   await postTestCard(actor, {
     icon: rollIcon("skull", "#c9a24a"),
     title: `Трофеи Приговора — ${esc(actor.name)}`,

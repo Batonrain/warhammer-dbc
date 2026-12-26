@@ -61,6 +61,7 @@ import { hookUpAvailable, hookUpCraftMod } from "../rules/drug-doses.mjs";
 // Поток (Талант Огнемётчика): смена с Tech-Use над выбранным огнемётом отмечается флагом на самом оружии.
 import { isFlamerWeapon, shiftCountsForTorrent, torrentWorkedShifts, TORRENT_WORKED_FLAG } from "../rules/flamer-talents.mjs";
 import { rollModeData } from "../helpers/test-card.mjs";
+import { advanceWorldClock, clockLabel } from "../helpers/world-clock.mjs";
 
 /**
  * Огнемёты, над которыми можно «работать смену» (Поток): оружие тех персонажей,
@@ -176,6 +177,77 @@ export function newCraftProject(preferredCrafterId) {
   };
 }
 
+// Проекты переживают перезагрузку страницы (находка Аудита 25.12: набранные Успехи пропадали).
+// Окно — флаг пользователя, вкладка листа — флаг актора. Пишется только изменение.
+export const CRAFT_PROJECTS_FLAG = "craftProjects";
+
+// ── 12А (Сергей 26.12): после смены у МИ окно «Сдвинуть на N ч?» ─────────
+// Карточка смены несёт флаг; хук createChatMessage (hooks.mjs) у активного ГМа
+// копит смены в одно окно, Календарь сдвигается один раз на всех.
+export const WORKSHOP_SHIFT_FLAG = "workshopShift";
+const WORKSHOP_TIME_TPL = "systems/warhammer-dbc/templates/apps/workshop-time.hbs";
+
+/** Смены одного мастера идут подряд (часы складываются), разные мастера — параллельно (берём самого занятого). */
+export function workshopTimePlan(shifts) {
+  const per = new Map();
+  for (const s of shifts) per.set(s.actorId ?? s.name, (per.get(s.actorId ?? s.name) ?? 0) + (Number(s.hours) || 0));
+  return { shifts, hours: Math.max(0, ...per.values()) };
+}
+
+let shiftQueue = [];
+let shiftDialog = null;
+let shiftDialogOpen = false;
+
+async function refreshShiftDialog() {
+  const el = shiftDialog?.element;
+  if (!el) return;
+  const plan = workshopTimePlan(shiftQueue);
+  const box = el.querySelector(".wh-shift-time");
+  if (box) box.outerHTML = await foundry.applications.handlebars.renderTemplate(WORKSHOP_TIME_TPL, plan);
+  const btn = el.querySelector('button[data-action="advance"]');
+  const label = btn?.querySelector("span") ?? btn;
+  if (label) label.textContent = `Сдвинуть на ${clockLabel(plan.hours * 3600)}`;
+}
+
+/** Смена из чата → окно МИ. Только у активного ГМа, чтобы два ГМа не сдвинули время дважды. */
+export async function offerWorkshopTime(shift) {
+  if (!game.user?.isGM || (game.users?.activeGM && !game.users.activeGM.isSelf)) return;
+  shiftQueue.push(shift);
+  if (shiftDialogOpen) return refreshShiftDialog();
+  shiftDialogOpen = true;
+  const plan = workshopTimePlan(shiftQueue);
+  const choice = await foundry.applications.api.DialogV2.wait({
+    window: { title: "Мастерская — сдвинуть Календарь?" },
+    content: await foundry.applications.handlebars.renderTemplate(WORKSHOP_TIME_TPL, plan),
+    buttons: [
+      { action: "advance", label: `Сдвинуть на ${clockLabel(plan.hours * 3600)}`, default: true },
+      { action: "skip", label: "Не сдвигать" }
+    ],
+    rejectClose: false,
+    // Смены, пришедшие пока окно строилось, дорисовываются при первом показе.
+    render: (_e, dialog) => { shiftDialog = dialog; refreshShiftDialog(); }
+  }).catch(() => null);
+  const hours = workshopTimePlan(shiftQueue).hours;
+  shiftQueue = []; shiftDialog = null; shiftDialogOpen = false;
+  if (choice === "advance" && hours > 0) ui.notifications?.info(await advanceWorldClock(hours * 3600));
+}
+
+/** Сохранённые проекты из документа-хранилища или null. */
+export function loadCraftProjects(store) {
+  const saved = store?.getFlag?.("warhammer-dbc", CRAFT_PROJECTS_FLAG);
+  return Array.isArray(saved) && saved.length ? foundry.utils.deepClone(saved) : null;
+}
+
+/** Записать проекты, если они поменялись с прошлой записи (без прав на документ — молча ничего). */
+export function saveCraftProjects(model) {
+  const store = model?._craftStore;
+  if (!store?.setFlag || store.isOwner === false) return;
+  const json = JSON.stringify(model.projects ?? []);
+  if (json === model._craftSavedJson) return;
+  model._craftSavedJson = json;
+  store.setFlag("warhammer-dbc", CRAFT_PROJECTS_FLAG, JSON.parse(json)).catch(() => { model._craftSavedJson = null; });
+}
+
 export class CraftWorkshop extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "wh-craft-workshop",
@@ -193,10 +265,28 @@ export class CraftWorkshop extends HandlebarsApplicationMixin(ApplicationV2) {
 
   constructor(...args) {
     super(...args);
-    this.projects = [newCraftProject()];
+    this._craftStore = game.user;
+    this.projects = loadCraftProjects(this._craftStore) ?? [newCraftProject()];
+    this._craftSavedJson = JSON.stringify(this.projects);
   }
 
   _proj(pid) { return this.projects.find(p => p.id === pid) || null; }
+
+  /** Готовый предмет проекта — на лист крафтера. @returns {Promise<string>} строка карточки */
+  async _grantCraftedItem(proj, crafter) {
+    const title = String(proj.title).trim();
+    const { buildGearIndex, findGearNamed, gearObjects } = await import("./gear-grant.mjs");
+    const { index } = await buildGearIndex();
+    // Полное «En / Ru» имя (каталог биоимплантов) — по половинам, как ключи индекса.
+    const ref = [title, ...title.split("/")].map(s => s.trim()).filter(Boolean)
+      .reduce((hit, name) => hit ?? findGearNamed({ name }, index), null);
+    const doc = ref && !ref.actor && ref.packId !== "traits" ? await ref.pack.getDocument(ref.id) : null;
+    if (!doc) return `«${esc(title)}» не найден в компендиумах — положите готовый предмет на лист вручную.`;
+    if (!crafter.isOwner) return `«${esc(doc.name)}» готов — положить на лист ${esc(crafter.name)} может его владелец или МИ.`;
+    await crafter.createEmbeddedDocuments("Item", gearObjects(doc, { quality: proj.quality }));
+    proj.project.itemCreated = true;
+    return `«${esc(doc.name)}» положен на лист ${esc(crafter.name)}.`;
+  }
   _crafter(proj) { return game.actors?.get(proj.crafterId) || null; }
   _reqs(proj, category) {
     if (proj.mode === "research") {
@@ -478,6 +568,7 @@ export class CraftWorkshop extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   async _prepareContext(options) {
+    saveCraftProjects(this);
     return {
       isGM: game.user.isGM,
       projects: this.projects.map(p => this._projectVM(p)),
@@ -602,6 +693,14 @@ export class CraftWorkshop extends HandlebarsApplicationMixin(ApplicationV2) {
       outcome: outcome.label, quality: resultQuality
     }]);
 
+    // Сбор урожая: выращенный имплант ложится на лист крафтера (находка Аудита 25.12).
+    let harvestNote = "";
+    if (proj.bioCycle < vm.cycles) proj.bioHarvested = false;
+    else if (!proj.bioHarvested && resultQuality !== "—") {
+      const holder = { title: proj.bioImplant, quality: resultQuality, project: {} };
+      harvestNote = await this._grantCraftedItem(holder, crafter);
+      proj.bioHarvested = !!holder.project.itemCreated;
+    }
     const qLbl = { poor: "Poor.Q", common: "Comm.Q", good: "Good.Q", best: "Best.Q" }[resultQuality] || resultQuality;
     const cls = outcome.key.startsWith("crit") ? (dos >= 5 ? "good" : "bad") : (dos >= 1 ? "good" : "mid");
     await ChatMessage.create({
@@ -614,6 +713,7 @@ export class CraftWorkshop extends HandlebarsApplicationMixin(ApplicationV2) {
         <div class="wh-bio-msg-out ${cls}"><b>${outcome.label}</b> · ${Math.abs(dos)} ст. — итог: <b>${qLbl}</b></div>
         <div class="wh-bio-msg-text">${outcome.text}</div>
         <div class="wh-bio-msg-cycle">Цикл ${proj.bioCycle} из ${vm.cycles}${proj.bioCycle >= vm.cycles ? " — СБОР УРОЖАЯ" : ""}</div>
+        ${harvestNote ? `<div class="wh-bio-msg-text">${harvestNote}</div>` : ""}
       </div>`
     });
     this.render(false);
@@ -813,6 +913,13 @@ export class CraftWorkshop extends HandlebarsApplicationMixin(ApplicationV2) {
       if (normalizeItemName(proj.title)) proj.project.memoryRecorded = `${normalizeItemName(proj.title)}|${proj.quality}`;
     }
 
+    // Готовый предмет ложится на лист крафтера (находка Аудита 25.12): ищется по названию проекта
+    // в компендиумах снаряжения, с Качеством проекта. Не нашёлся — строка в карточке, кладут руками.
+    let itemNote = "";
+    if (proj.mode === "craft" && !proj.repair && !proj.improve && done && !proj.project.itemCreated && normalizeItemName(proj.title)) {
+      itemNote = await this._grantCraftedItem(proj, crafter);
+    }
+
     // Ремонт (Мастер-Технопровидец): готовый проект снимает «Уничтожено» с выбранного оружия.
     let repairNote = "";
     if (proj.mode === "craft" && proj.repair && proj.repairWeaponId && done && !wasDone) {
@@ -860,6 +967,7 @@ export class CraftWorkshop extends HandlebarsApplicationMixin(ApplicationV2) {
           ${R.proto.reroll ? `<div class="wh-craft-roll-line ok">Прототипирование: предмет уже создавался в этом Качестве — переброс (лучший из двух кубиков).</div>` : ""}
           ${R.proto.halveBank ? `<div class="wh-craft-roll-line ok">Прототипирование: раньше создавался в Качестве ниже — множитель Банка от Качества вдвое.</div>` : ""}
           ${memoryNote ? `<div class="wh-craft-roll-line ok">${memoryNote}</div>` : ""}
+          ${itemNote ? `<div class="wh-craft-roll-line ok">${itemNote}</div>` : ""}
           ${mech.lines.map(l => `<div class="wh-craft-roll-line ok">${l}</div>`).join("")}
           ${repairNote ? `<div class="wh-craft-roll-line ok">${repairNote}</div>` : ""}
           ${findingNote ? `<div class="wh-craft-roll-line ok">${findingNote}</div>` : ""}
@@ -867,7 +975,9 @@ export class CraftWorkshop extends HandlebarsApplicationMixin(ApplicationV2) {
           <div class="wh-craft-msg-sum ${net > 0 ? "ok" : "fail"}">Итог смены: <b>${net < 0 ? `−${-net}` : `+${net}`}</b> · Прогресс: <b>${proj.project.accumulated}</b>/${R.bank ?? "?"}${R.repairNeedsBank ? " · <b style='color:#f0c88a'>Впишите Базовый Банк ремонта (в книге формулы нет)</b>" : ""}${done ? " · <b style='color:#8cf0a0'>ГОТОВО!</b>" : ""}</div>
           <div class="wh-craft-msg-foot">Смена №${proj.project.shifts} · Усталость +1 (крафтеру)${mono ? " · монотонность −30" : ""}</div>
         </div>`,
-      rolls: [roll, polyFatigueRoll].filter(Boolean), sound: CONFIG.sounds.dice
+      rolls: [roll, polyFatigueRoll].filter(Boolean), sound: CONFIG.sounds.dice,
+      flags: { "warhammer-dbc": { [WORKSHOP_SHIFT_FLAG]: {
+        actorId: crafter.id, name: crafter.name, mode: proj.mode === "research" ? "Исследование" : "Крафт", hours: shiftHours } } }
     }, rollMode);
     await ChatMessage.create(msg);
     this.render(false);

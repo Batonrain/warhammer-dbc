@@ -1,0 +1,21 @@
+{
+  "name": "УМБРАМАНТИЯ XIX–ГО",
+  "type": "Item",
+  "folder": "u8X4qPyi9sPZAty7",
+  "sorting": "a",
+  "_id": "Xc25XE6QIpwxbOeI",
+  "description": "",
+  "sort": 0,
+  "color": null,
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!folders!Xc25XE6QIpwxbOeI"
+}

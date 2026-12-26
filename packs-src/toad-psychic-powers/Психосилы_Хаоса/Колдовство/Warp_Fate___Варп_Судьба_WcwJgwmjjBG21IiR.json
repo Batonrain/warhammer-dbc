@@ -1,0 +1,47 @@
+{
+  "name": "Warp Fate / Варп Судьба",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "PkSjayA3suRSJ7ya",
+  "system": {
+    "description": "<p>Псайкер хватает нити судьбы в свои руки и изменяет их по своей прихоти и желанию, изменяя судьбу в свою пользу. В течении следующего раунда у персонажа появляется +бPR очков бесчестия, но по наступлению второго раунда после манифестации психосилы псайкер получает бPR провалов дополнительно на все свои тесты в течении раунда из–за изменчивости и жестокости судьбы.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "sorcery",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Guardian of Fate",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "free",
+    "range": "Сам",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание, Концентрация. Психотест: W–20. Треб.: PR 4+, Guardian of Fate. Псайкер хватает нити судьбы в свои руки и изменяет их по своей прихоти и желанию, изменяя судьбу в свою пользу. В течении следующего раунда у персонажа появляется +бPR очков бесчестия, но по наступлению второго раунда после манифестации психосилы псайкер получает бPR провалов дополнительно на все свои тесты в течении раунда из–за изменчивости и жестокости судьбы.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Колдовство», стр. 86"
+  },
+  "_id": "WcwJgwmjjBG21IiR",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!WcwJgwmjjBG21IiR"
+}

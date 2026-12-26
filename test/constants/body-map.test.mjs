@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildBodyState, classifyImplant } from "../../module/constants/body-map.mjs";
+import { buildBodyState, classifyImplant, buildImplantsSvg, bodyGeomKey, bodyPoint } from "../../module/constants/body-map.mjs";
 
 // Фигура на вкладке ТЕЛО нарисована анфас (лицом к зрителю) — анатомическая
 // сторона персонажа зеркальна экранной. Имплант с bodySide:"right" (правая
@@ -57,5 +57,28 @@ describe("classifyImplant — кириллический суффикс посл
     expect(re.test("Скрытый клинок")).toBe(true);
     // Контрольный пример: со старым `\w*` строка не матчилась вовсе.
     expect(/скрыт\w* клинок/i.test("Скрытый клинок")).toBe(false);
+  });
+});
+
+// Значки имплантов на фигурах видов (Сергей 26.12, 7А): точки переносятся той же
+// деформацией, что генератор масок видов; у человека ничего не меняется.
+describe("buildImplantsSvg — точки значков у видов со своей маской", () => {
+  const state = buildBodyState([
+    { name: "Bionic Eye", installed: "eye", category: "bionic", side: "left" },
+    { name: "Bionic Arm", installed: "arm", category: "bionic", side: "right" }
+  ]);
+  it("у человека и у расы без своей маски — прежняя картинка", () => {
+    const norm = s => s.replace(/whLimb\d+/g, "clip");
+    const base = norm(buildImplantsSvg(state, "male").front);
+    expect(norm(buildImplantsSvg(state, "male", "human").front)).toBe(base);
+    expect(bodyGeomKey("male", "")).toBe("male");
+  });
+  it("у астартес глаз и рука уезжают на широкую фигуру", () => {
+    expect(bodyGeomKey("male", "astartes")).toBe("race:astartes");
+    const [ex, ey] = bodyPoint("race:astartes", 260, 98);
+    expect(ex).toBeGreaterThan(260); expect(ey).not.toBe(98);
+    const svg = buildImplantsSvg(state, "male", "astartes").front;
+    expect(svg).not.toBe(buildImplantsSvg(state, "male").front);
+    expect(svg).toContain(`cx="${ex}" cy="${ey}"`);
   });
 });

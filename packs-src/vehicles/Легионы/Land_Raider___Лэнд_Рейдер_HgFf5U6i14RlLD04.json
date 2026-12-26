@@ -1066,7 +1066,6 @@
           "vArc": "−10°..+21°",
           "standard": true,
           "reloads": 10,
-          "slotId": "VSDjk1TdKVPjXOm0",
           "options": [
             "Twin Heavy Bolter / Спаренный Тяжёлый Болтер",
             "Twin Assault Cannon / Спаренная Штурмовая Пушка"
@@ -1165,7 +1164,6 @@
           "vArc": "—",
           "standard": true,
           "reloads": 10,
-          "slotId": "H9goPdNdjAQJWRsm",
           "options": [
             "Twin Lascannon / Спаренная Лазпушка"
           ]
@@ -1263,7 +1261,6 @@
           "vArc": "—",
           "standard": true,
           "reloads": 10,
-          "slotId": "ISNI7eqvFeFdZytJ",
           "options": [
             "Twin Lascannon / Спаренная Лазпушка"
           ]

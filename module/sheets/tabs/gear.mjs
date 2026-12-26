@@ -312,19 +312,25 @@ export async function rechargeWeaponMod(mod) {
   // Трещотка: «Замена зарядов требует 5 минут работы» — не в бою (ревью 01.12).
   if (mod.system?.effects?.rattle && isEncounterActive())
     return ui.notifications?.warn(`«${mod.name}»: замена зубьев — 5 минут работы, только вне боя.`);
-  // Кадило: бак заправляется газом или дымом — какой гранатой (combat/censer.mjs). Выбор пишется вместе с зарядами,
-  // после оплаты.
-  let fillUpd = {};
+  // Кадило (М6А): газ порциями из Химии, дым Дымовой Гранатой (combat/censer.mjs). Заправка
+  // пишется и списывается после оплаты ОД.
+  let fillUpd = {}, charges = max, consume = null, spentNote = "";
   if (mod.system?.effects?.censer) {
-    const { pickCenserFill } = await import("../../combat/censer.mjs");
+    const { pickCenserFill, censerRefillPlan, consumeCenserFill } = await import("../../combat/censer.mjs");
     const fill = await pickCenserFill(mod);
     if (!fill) return;
+    const plan = censerRefillPlan({ ...fill, max, have: Number(mod.system.charges?.value) || 0,
+      sameFill: mod.system?.censerFill?.uuid === fill.uuid });
+    charges = plan.charges;
     fillUpd = { "system.censerFill.name": fill.name, "system.censerFill.uuid": fill.uuid };
+    consume = () => consumeCenserFill(fill, plan.portions);
+    spentNote = fill.kind === "gas" ? `, потрачено порций: ${plan.portions}` : ", граната потрачена";
   }
   const cost = modReloadApCost(mod);
   if (cost && mod.parent && !await payModAp(mod, cost, "перезарядка")) return;
-  await mod.update({ "system.charges.value": max, ...fillUpd });
-  ui.notifications?.info(`«${mod.name}»: перезаряжено (${max}/${max}${cost ? `, ${cost} ОД` : ""}).`);
+  await mod.update({ "system.charges.value": charges, ...fillUpd });
+  if (consume) await consume();
+  ui.notifications?.info(`«${mod.name}»: перезаряжено (${charges}/${max}${cost ? `, ${cost} ОД` : ""}${spentNote}).`);
 }
 
 /** Починка износа режима мода (Бласт Модуль): смена работы, без теста — Надёжность оружия возвращается. */

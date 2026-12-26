@@ -1,0 +1,47 @@
+{
+  "name": "Paragon / Эталон",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "3qiph7YIGEVTryEb",
+  "system": {
+    "description": "<p>Псайкер позволяет своему могуществу раскрыться в ярком сиянии психической энергии, наполняя ближайших союзников силой и решимостью подражать его величию. Псайкер может выбрать одну любую свою характеристику и до PR целей – пока они находятся в ауре психосилы и психосила поддерживаются, они считают свою характеристику за выбранную характеристику (если их характеристика уже не выше), включая Unnatural Characteristics. При манифестации с 6 бPR и 8 бPR псайкер может выбрать еще по одной характеристике, в общей сумме передавая союзникам 3 характеристики.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Индомитус",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Forbidden Lore (Codex Astartes)+10",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -10,
+    "action": "half",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Генное Наследие, Изменение (PR). Психотест: W–10. Треб.: PR 4+, Forbidden Lore (Codex Astartes)+10. Псайкер позволяет своему могуществу раскрыться в ярком сиянии психической энергии, наполняя ближайших союзников силой и решимостью подражать его величию. Псайкер может выбрать одну любую свою характеристику и до PR целей – пока они находятся в ауре психосилы и психосила поддерживаются, они считают свою характеристику за выбранную характеристику (если их характеристика уже не выше), включая Unnatural Characteristics. При манифестации с 6 бPR и 8 бPR псайкер может выбрать еще по одной характеристике, в общей сумме передавая союзникам 3 характеристики.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ИНДОМИТУС», стр. 66"
+  },
+  "_id": "1lG8u76LErfYYgrh",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!1lG8u76LErfYYgrh"
+}

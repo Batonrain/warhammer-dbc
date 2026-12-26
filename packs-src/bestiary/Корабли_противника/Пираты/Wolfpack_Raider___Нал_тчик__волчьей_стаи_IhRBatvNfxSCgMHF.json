@@ -38,7 +38,8 @@
       "key": "",
       "shipProps": []
     },
-    "notes": "<p><strong>Рейдер | неизвестен | T 90° | HI: 30</strong></p><p><strong>Свойства:</strong> Aimer (+5), Control Features (+5/Command)</p><p>Источник: DoomBC — Книга Пустоты, Глава XVI: Противник, «Налётчик «волчьей стаи»».</p>"
+    "notes": "<p><strong>Рейдер | неизвестен | T 90° | HI: 30</strong></p><p><strong>Свойства:</strong> Aimer (+5), Control Features (+5/Command)</p><p>Источник: DoomBC — Книга Пустоты, Глава XVI: Противник, «Налётчик «волчьей стаи»».</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
   },
   "items": [
     {

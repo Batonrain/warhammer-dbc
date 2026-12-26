@@ -236,6 +236,8 @@ export function medicDataError(data) {
       else if (c === "stunnedRounds" && (value === 0 || value === 1)) continue;
       return `Состояние вне лечения: ${key}`;
     }
+    // Калечение — зеркало ран с шипами: снятие = пустой список (rules/condition-mirrors.mjs).
+    if (key === "system.crippledWounds") { if (Array.isArray(value) && !value.length) continue; return `недопустимое значение: ${key}`; }
     if (/^system\.piercingWounds\.\w+$/.test(key) || /^system\.lostLimbs\.\w+\.\w+$/.test(key)
         || key === "system.wounds.value" || key === "system.wounds.critical") {
       if (isOff(value)) continue;
@@ -365,6 +367,14 @@ export function checkTargetWrite(op, ctx = {}) {
     if (typeof op.permanent !== "boolean" || typeof op.source !== "string" || op.source.length > 80) return { ok: false, reason: "charDamage: поля" };
     if (!(Number(op.untilHours) >= 0 && Number(op.untilHours) <= 720)) return { ok: false, reason: "charDamage: срок" };
     if (!["", "indoctrination"].includes(op.lock)) return { ok: false, reason: "charDamage: замок" };
+    return { ok: true };
+  }
+  // Хирургия чужого пациента (находка Аудита 25.12): правила целиком выполняет МИ —
+  // игрок присылает только режим и выбор диалога, записи считает код МИ.
+  if (op.kind === "medicSurgery") {
+    if (!MEDIC_SURGERY_MODES.has(op.mode)) return { ok: false, reason: "medicSurgery: режим" };
+    if (!op.opts || typeof op.opts !== "object" || Array.isArray(op.opts)) return { ok: false, reason: "medicSurgery: выбор" };
+    if (ctx.initiator && ctx.target && ctx.initiator.uuid === ctx.target.uuid) return { ok: false, reason: "medicSurgery: сам себе" };
     return { ok: true };
   }
   // Лечение медиком-игроком чужого бойца (QA прогон 32): Раны 0…30 (Первая Помощь,
@@ -846,6 +856,8 @@ export async function hatredTemplate() {
  */
 // «Забрать с разгрузки»: две просьбы вперемешку прошли бы проверку до удаления — предмет задвоился бы.
 // Императив: «прочитал прежний → удалил → создал» — два наложения на одну цель вперемешку дали бы два носителя.
+/** Хирургия и уход, которые МИ выполняет за медика целиком (op «medicSurgery»). */
+export const MEDIC_SURGERY_MODES = new Set(["careAssign", "cauterize", "setLimb", "amputate", "reattach", "gangreneSurgery"]);
 const SERIAL_KINDS = new Set(["apDebt", "grantCognition", "grantEnergy", "imperativeApply", "imperativeExtend", "infoParryCancel", "flameEaterAbsorb", "legacyMark", "rigSteal"]);
 const serialWrite = keyedQueue();
 
@@ -1014,6 +1026,10 @@ async function _performTargetWrite(target, op, initiator) {
   if (op.kind === "imperativeApply" || op.kind === "imperativeExtend") {
     const { performImperativeWrite } = await import("./imperative-write.mjs");
     return performImperativeWrite(target, op, initiator);
+  }
+  if (op.kind === "medicSurgery") {
+    const { applyHealing } = await import("../sheets/tabs/healing.mjs");
+    return applyHealing(initiator, target, { ...op.opts, mode: op.mode });
   }
   if (op.kind === "medicHeal") {
     const { performMedicHeal } = await import("../sheets/tabs/healing.mjs");

@@ -179,15 +179,42 @@ export function groupActiveEffectRows(rows) {
   return groups;
 }
 
+/**
+ * Временный эффект: со сроком (value — конечное число; null у Foundry — бессрочно) или
+ * Временный модификатор с листа (снимается сам игроком).
+ */
+function isTemporaryEffect(effect) {
+  const v = effect?.duration?.value;
+  return isTempModifier(effect) || (typeof v === "number" && Number.isFinite(v) && v > 0);
+}
+
+/**
+ * Значок «Эффекты» в шапке (Сергей 25.12, вариант А): только ВРЕМЕННЫЕ негативные
+ * эффекты — по эффекту, не по строке change; постоянный минус Черты значок не зажигает.
+ * @returns {{name: string, duration: string}[]}
+ */
+export function tempDebuffList(actor) {
+  const out = [];
+  for (const { effect } of applicableActorEffects(actor)) {
+    if (!isEffectActive(effect) || !isTemporaryEffect(effect)) continue;
+    const changes = effect?.system?.changes ?? effect?.changes ?? [];
+    if (!changes.some(c => c?.key && effectChangeSign(c) < 0)) continue;
+    out.push({ name: effect.name || "Эффект", duration: remainingLabel(effect.duration) });
+  }
+  return out;
+}
+
 /** Контекст вкладки «Эффекты» листа персонажа. */
 export function activeEffectsTabContext(actor) {
   const rows = buildActiveEffectRows(actor);
   const groups = groupActiveEffectRows(rows);
   const count = g => g.characteristic.length + g.other.length;
+  const tempList = tempDebuffList(actor);
   return {
     activeEffectsRows: rows,
     activeEffectsGroups: groups,
-    activeEffectsCounts: { buff: count(groups.buff), debuff: count(groups.debuff), neutral: count(groups.neutral) },
+    activeEffectsCounts: { buff: count(groups.buff), debuff: count(groups.debuff), neutral: count(groups.neutral),
+      tempDebuff: tempList.length, tempDebuffList: tempList },
     activeEffectsEmpty: rows.length === 0
   };
 }

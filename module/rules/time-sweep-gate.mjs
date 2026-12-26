@@ -20,7 +20,8 @@ export const TIME_SWEEP_ACTOR_FLAGS = Object.freeze([
   "cogitorKnowledge",                // Знание Когитора на 9 часов
   "devourerOfKnowledgeThefts",       // Пожиратель Знаний
   "fleshmetalRegenAt",               // Укрепление Плотеметаллом
-  "insorcistSeals"                   // Инзорцизм: призванный до summonedUntil
+  "insorcistSeals",                  // Инзорцизм: призванный до summonedUntil
+  "earthCurse"                       // Проклятье Земли (VI): месяцы вдали от Фенриса
 ]);
 
 /** Флаги предмета со сроком: временная выдача, психосила со сроком, сутки Демонических Лат. */
@@ -35,6 +36,8 @@ const MONODEVOTANT_RE = /Monodevotant|Монозависим/i;
 export function needsTimeSweep(actor) {
   const af = actor?.flags?.[NS] ?? {};
   if (TIME_SWEEP_ACTOR_FLAGS.some(k => af[k] != null)) return true;
+  // Проклятье Земли: первый такт сам ставит метку, поэтому Волк нужен и без неё (rules/earth-curse.mjs).
+  if (actor?.system?.race === "astartes" && actor?.system?.geneSeed?.legion === "VI") return true;
   for (const i of actor?.items ?? []) {
     const f = i?.flags?.[NS];
     if (f && TIME_SWEEP_ITEM_FLAGS.some(k => f[k] != null && f[k] !== false)) return true;

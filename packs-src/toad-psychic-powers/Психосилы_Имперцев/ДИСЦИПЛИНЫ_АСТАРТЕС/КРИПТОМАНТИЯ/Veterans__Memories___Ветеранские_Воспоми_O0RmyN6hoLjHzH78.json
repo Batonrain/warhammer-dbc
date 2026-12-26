@@ -1,0 +1,47 @@
+{
+  "name": "Veterans' Memories / Ветеранские Воспоминания",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "6Ncxf14Yn0XDaif7",
+  "system": {
+    "description": "<p>Псайкер взирает в прошлое и собирает психические отголоски каждого кровавого ворона и особенно библиариев, получая секреты военного дела. Псайкер получает продвижение</p><p>поддерживается, псайкер может накладывать психосилы с типом Вливание даже на союзников, пока те в радиусе PR×5м от него. Поддержание первой психосилы, наложенной на каждого союзника, возлагается на сознание этого союзника.</p><p>Эту психосилу нельзя накладывать на других.</p><p>следующих навыков на +½ (окр.▲) PR, вплоть до +30: Command, Common Lore (Archenemy, Imperial Guard, Imperial Fleet, War, &lt;Регион на усмотрение псайкера&gt;), Forbidden Lore (Astartes, Codex Astartes, Daemons, Horus Heresy and Long War), Pirates, Xenobiology, Xenos (PR рас), Scholastic Lore (Tactica Imperialis). Это не дает возможности им обучиться на постоянной полноценной основе.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Криптомантия",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Psychic Conclave",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "Сам",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание. Психотест: W–30. Треб.: PR 5+, Psychic Conclave. Псайкер взирает в прошлое и собирает психические отголоски каждого кровавого ворона и особенно библиариев, получая секреты военного дела. Псайкер получает продвижение поддерживается, псайкер может накладывать психосилы с типом Вливание даже на союзников, пока те в радиусе PR×5м от него. Поддержание первой психосилы, наложенной на каждого союзника, возлагается на сознание этого союзника. Эту психосилу нельзя накладывать на других. следующих навыков на +½ (окр.▲) PR, вплоть до +30: Command, Common Lore (Archenemy, Imperial Guard, Imperial Fleet, War, &lt;Регион на усмотрение псайкера&gt;), Forbidden Lore (Astartes, Codex Astartes, Daemons, Horus Heresy and Long War), Pirates, Xenobiology, Xenos (PR рас), Scholastic Lore (Tactica Imperialis). Это не дает возможности им обучиться на постоянной полноценной основе.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «КРИПТОМАНТИЯ», стр. 72"
+  },
+  "_id": "O0RmyN6hoLjHzH78",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!O0RmyN6hoLjHzH78"
+}

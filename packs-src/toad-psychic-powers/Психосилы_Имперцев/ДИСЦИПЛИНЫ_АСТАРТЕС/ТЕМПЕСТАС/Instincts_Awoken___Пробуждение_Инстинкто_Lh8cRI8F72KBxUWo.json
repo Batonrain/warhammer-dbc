@@ -1,0 +1,47 @@
+{
+  "name": "Instincts Awoken / Пробуждение Инстинктов",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "sCIhzfZksKoeFLzZ",
+  "system": {
+    "description": "<p>Псайкер пробуждает в своих союзниках звериные инстинкты, но тонко контролирует процесс, дабы они не обратились в вульфенов. Цели психосилы получают Трейты Digitigrade (2), Unnatural S (+2), Unnatural T (+2), Unnatural A (+2), Deadly Natural Weapons (3, Когти, Укус). Если у целей не было модификации Second Skin на броне, псайкер может добавить Сила Фенриса (+5) за каждого союзника, дав им эту модификацию на время психосилы.</p><p>Псайкер способен направлять своих союзников в этом состоянии полу–вульфена, получая бонус +3×PR на тесты командования ими и возможность командовать ими через W вместо F. Эта психосила не работает на вульфенов, поскольку инстинкты уже взяли над ними верх.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Темпестас",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Fenris's Frosts",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Генное Наследие, Изменение (PR), Сила Фенриса (15). Психотест: W–30. Треб.: PR 6+, Fenris's Frosts. Псайкер пробуждает в своих союзниках звериные инстинкты, но тонко контролирует процесс, дабы они не обратились в вульфенов. Цели психосилы получают Трейты Digitigrade (2), Unnatural S (+2), Unnatural T (+2), Unnatural A (+2), Deadly Natural Weapons (3, Когти, Укус). Если у целей не было модификации Second Skin на броне, псайкер может добавить Сила Фенриса (+5) за каждого союзника, дав им эту модификацию на время психосилы. Псайкер способен направлять своих союзников в этом состоянии полу–вульфена, получая бонус +3×PR на тесты командования ими и возможность командовать ими через W вместо F. Эта психосила не работает на вульфенов, поскольку инстинкты уже взяли над ними верх.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ТЕМПЕСТАС», стр. 65"
+  },
+  "_id": "Lh8cRI8F72KBxUWo",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!Lh8cRI8F72KBxUWo"
+}

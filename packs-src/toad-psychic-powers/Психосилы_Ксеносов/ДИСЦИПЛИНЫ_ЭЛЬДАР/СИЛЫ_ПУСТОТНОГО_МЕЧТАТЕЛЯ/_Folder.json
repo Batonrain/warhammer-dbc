@@ -1,0 +1,21 @@
+{
+  "name": "СИЛЫ ПУСТОТНОГО МЕЧТАТЕЛЯ",
+  "type": "Item",
+  "folder": "l1vTMeVL37VdqiaG",
+  "sorting": "a",
+  "_id": "kh4TnN9nMXC2OZBX",
+  "description": "",
+  "sort": 0,
+  "color": null,
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!folders!kh4TnN9nMXC2OZBX"
+}

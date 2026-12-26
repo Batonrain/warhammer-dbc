@@ -43,7 +43,7 @@ export const TEMP_OTHER_TARGETS = {
   "system.reactions.max":         "Реакции макс.",
   "system.reactions.defenseMax":  "Реакции Избегания макс.",
   "system.initiative":            "Инициатива",
-  "system.speed":                 "Скорость",
+  "system.movement.spdBonus":     "Скорость (SPD)",
   "system.incomingDamageReduction": "Снижение урона",
   "system.corruptionBonus":       "Cor.b"
 };

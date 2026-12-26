@@ -15,6 +15,7 @@ import { COGITOR_KNOWLEDGE_FLAG } from "../../module/apps/omophagea.mjs";
 import { SEALS_FLAG } from "../../module/rules/insorcist-talents.mjs";
 import { PSY_TIMED_FLAG } from "../../module/rules/psy-duration.mjs";
 import { WARP_EATER_FLAG } from "../../module/rules/warp-eater.mjs";
+import { EARTH_CURSE_FLAG } from "../../module/rules/earth-curse.mjs";
 
 const NS = "warhammer-dbc";
 const bare = (flags = {}, items = []) => ({ flags: { [NS]: flags }, items });
@@ -23,7 +24,7 @@ const src = p => readFileSync(new URL(`../../module/${p}`, import.meta.url), "ut
 describe("сторож: ключи совпадают с настоящими константами шагов", () => {
   it("флаги актора", () => {
     expect([...TIME_SWEEP_ACTOR_FLAGS].sort()).toEqual([MIMIC_WIRE_SURGERY_FLAG, ABANDONED_HOST_DEATH_FLAG, EYE_OF_CHALLENGE_FLAG,
-      DESTABILIZE_FLAG, CAST_OUT_OF_DEATH_FLAG, MEMORY_THIEF_FLAG, COGITOR_KNOWLEDGE_FLAG, DEVOURER_THEFTS_FLAG, FLESHMETAL_FLAG, SEALS_FLAG].sort());
+      DESTABILIZE_FLAG, CAST_OUT_OF_DEATH_FLAG, MEMORY_THIEF_FLAG, COGITOR_KNOWLEDGE_FLAG, DEVOURER_THEFTS_FLAG, FLESHMETAL_FLAG, SEALS_FLAG, EARTH_CURSE_FLAG].sort());
   });
   it("флаги и возможности предметов", () => {
     expect(TIME_SWEEP_ITEM_FLAGS).toContain(PSY_TIMED_FLAG);

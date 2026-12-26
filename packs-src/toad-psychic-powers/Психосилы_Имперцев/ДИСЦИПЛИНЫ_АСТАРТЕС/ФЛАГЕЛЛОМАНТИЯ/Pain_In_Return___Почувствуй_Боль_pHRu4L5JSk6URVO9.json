@@ -1,0 +1,47 @@
+{
+  "name": "Pain In Return / Почувствуй Боль",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "zeNxCT3WBNkCLsgW",
+  "system": {
+    "description": "<p>Псайкер позволяет своему противнику ощутить те же страдания, что им он, зачастую убивая противника от боли раньше, чем псайкер – из–за своей природы астартес. Если цель провалила соревновательный тест, то до конца ее следующего хода она получает столько же непоглощенного урона и такие же критические эффекты, что и псайкер. Псайкер не передает критические эффекты Смерти. Если цель преуспела в тесте, она избавляется от эффекта, но не от полученного урона.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Флагелломантия",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Feel Pain, Hammer Of Man",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "half",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание, Изменение. Психотест: W–30 vs W+10. Треб.: PR 6+, Feel Pain, Hammer Of Man. Псайкер позволяет своему противнику ощутить те же страдания, что им он, зачастую убивая противника от боли раньше, чем псайкер – из–за своей природы астартес. Если цель провалила соревновательный тест, то до конца ее следующего хода она получает столько же непоглощенного урона и такие же критические эффекты, что и псайкер. Псайкер не передает критические эффекты Смерти. Если цель преуспела в тесте, она избавляется от эффекта, но не от полученного урона.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ФЛАГЕЛЛОМАНТИЯ», стр. 75"
+  },
+  "_id": "pHRu4L5JSk6URVO9",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!pHRu4L5JSk6URVO9"
+}

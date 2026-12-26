@@ -62,7 +62,8 @@ describe("core.powerArmourFineManipulation — штраф −10 на тонки�
 
   it("навык, не относящийся к тонкой манипуляции (напр. Awareness) — штрафа нет", () => {
     const { mods } = skillTest(actor({ items: [powerArmour()] }), "awareness");
-    expect(mods).toEqual([]);
+    // Галочки света у Awareness (10А, 26.12) — не про броню.
+    expect(mods.filter(m => !String(m.ruleId).startsWith("awareness.light."))).toEqual([]);
   });
 
   it("Чёрный Панцирь снимает штраф", () => {

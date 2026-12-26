@@ -1,0 +1,21 @@
+{
+  "name": "Дисциплина Нургла",
+  "type": "Item",
+  "folder": "15cZ7U3VaLyEKsfJ",
+  "sorting": "a",
+  "_id": "1DjShxZ1TiOUysoT",
+  "description": "",
+  "sort": 0,
+  "color": null,
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!folders!1DjShxZ1TiOUysoT"
+}

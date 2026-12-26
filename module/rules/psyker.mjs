@@ -92,6 +92,24 @@ const PSI_AMPLIFIER = Object.freeze({
   best:   { epr: 1, phen: 0,  peril: 0 }
 });
 
+/** Эфирные Жилы (core стр. 268): установленный имплант. */
+export function aetherVeinsActive(actor) {
+  return [...(actor?.items ?? [])].some(i => i?.type === "implant" && itemHasName(i, "Aether Veins") && isImplantActive(i));
+}
+
+/**
+ * Эфирные Жилы: «может поддерживать одну психосилу без штрафа к тPR». Игрок выбрал бы самую дорогую —
+ * прощается наибольшая стоимость поддержания среди поддерживаемых сил (0 — нет импланта или поддержания).
+ */
+export function aetherVeinsSustainRelief(actor) {
+  if (!aetherVeinsActive(actor)) return 0;
+  let best = 0;
+  for (const p of actor?.items ?? []) {
+    if (p?.type === "psychicPower" && p.system?.isSustained) best = Math.max(best, Number(p.system?.sustainCost ?? 1) || 0);
+  }
+  return best;
+}
+
 /** Вклад Пси-Усилителя: { epr, phen, peril, filter, hidden, label } (нет импланта — нули). */
 export function psiAmplifier(actor) {
   const item = [...(actor?.items ?? [])].find(i => i?.type === "implant" && itemHasName(i, "Psi-Amplifier") && isImplantActive(i));

@@ -62,7 +62,7 @@ import { autoModsTotal, autoTestMods } from "../../rules/roll-mods.mjs";
 import { nailsForcePeril } from "../../rules/khorne-berserker.mjs";
 import { resolveTest } from "../../rules/resolve-test.mjs";
 import { getPsychicVessel, familiarPathBlock } from "../../rules/psychic-vessel.mjs";
-import { manifestEprFlags, safeModeEpr, CHILD_OF_THE_WARP_PUSH_BONUS, disciplineEprBonus, psiAmplifier, psyDamagePR, signedMod } from "../../rules/psyker.mjs";
+import { manifestEprFlags, safeModeEpr, CHILD_OF_THE_WARP_PUSH_BONUS, disciplineEprBonus, psiAmplifier, aetherVeinsActive, psyDamagePR, signedMod } from "../../rules/psyker.mjs";
 import { techniqueFocusFor, TECHNIQUE_FOCUS_TEST_BONUS, TECHNIQUE_FOCUS_PHEN_MOD,
          psychicSpiteApplies, hasPsychicSpite, normalizeSpiteChoice, PSYCHIC_SPITE_BONUS,
          manifestPrCeiling, RESURGENCE_FLAG,
@@ -1136,6 +1136,9 @@ export async function executePsychotest(actor, item, opts) {
   const ampPhen = leadCagePhen(amp.phen, caged);
   ePR     += amp.epr;
   phenMod += ampPhen;
+  // Эфирные Жилы (core стр. 268): −10 к броску Феномена в усиленном режиме.
+  const veinsPhen = opts.mode === "push" && aetherVeinsActive(actor) ? -10 : 0;
+  phenMod += veinsPhen;
 
   // ── Таланты манифестации (rules/psyker-talents.mjs, Sahara 3-28) ───────────
   // Порядок тот же, что в wirePsyManifestPreview: Шёпот снимает эPR, Злоба
@@ -1676,7 +1679,7 @@ export async function executePsychotest(actor, item, opts) {
     const before = runeValue(actor);
     const patch  = runeUpdate(actor, refund - cost);
     if (patch) Object.assign(actorUpdates, patch);
-    const after = patch ? patch["system.sigilliteRunes.value"] : before;
+    const after = patch ? patch["system.resourcePools.runes"] : before;
     runeLine = `<div class="roll-threshold">Руны: −<b>${cost}</b> (бPR психосилы × 2`
       + (runeStrike ? `, из них ${runeStrike * RUNE_STRIKE_COST} на Рунный Удар +${runeStrike} эPR` : "")
       + (discount ? `, Заготовленная Руна: −${discount} (первая манифестация в этом бою)` : "")

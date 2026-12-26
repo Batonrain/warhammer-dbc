@@ -1,0 +1,47 @@
+{
+  "name": "Might Of Titan / Могущество Титана",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "JsRAhcVWBFWdO93Q",
+  "system": {
+    "description": "<p>Псайкер наделяет себя и своих союзников силой планеты Титан и самих великих Титанов Адептус Механикус, воплощенной силы Омниссии, что связан с силой Бога–Императора Человечества. Цели этой психосилы считаются на размеров +½ (окр.▲) PR больше в расчете всех рукопашных тестов, кроме штрафов для цели и бонусов для противников от размера цели. Цель получает Unnatural S (PR×2+4). Если цель психосилы проваливает тест S, она может его перебросить, но получить 1 усталость за это.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Доминус и санктик",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Muscle Mass",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -40,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Генное Наследие, Изменение. Психотест: W–40. Треб.: PR 6+, Muscle Mass. Псайкер наделяет себя и своих союзников силой планеты Титан и самих великих Титанов Адептус Механикус, воплощенной силы Омниссии, что связан с силой Бога–Императора Человечества. Цели этой психосилы считаются на размеров +½ (окр.▲) PR больше в расчете всех рукопашных тестов, кроме штрафов для цели и бонусов для противников от размера цели. Цель получает Unnatural S (PR×2+4). Если цель психосилы проваливает тест S, она может его перебросить, но получить 1 усталость за это.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ДОМИНУС И САНКТИК», стр. 68"
+  },
+  "_id": "B4g5Cqxc8nhAd6Cs",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!B4g5Cqxc8nhAd6Cs"
+}

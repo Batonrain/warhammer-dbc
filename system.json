@@ -627,6 +627,18 @@
       }
     },
     {
+      "name": "toad-psychic-powers",
+      "label": "Псайкана — Жабья Книга Псайкеров",
+      "path": "packs/toad-psychic-powers",
+      "type": "Item",
+      "system": "warhammer-dbc",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER",
+        "GAMEMASTER": "OWNER"
+      }
+    },
+    {
       "name": "book-toad-psykers",
       "label": "Жабья Книга Псайкеров",
       "path": "packs/book-toad-psykers",
@@ -826,7 +838,8 @@
           "name": "Жабья Книга Псайкеров",
           "sorting": "m",
           "packs": [
-            "book-toad-psykers"
+            "book-toad-psykers",
+            "toad-psychic-powers"
           ]
         },
         {

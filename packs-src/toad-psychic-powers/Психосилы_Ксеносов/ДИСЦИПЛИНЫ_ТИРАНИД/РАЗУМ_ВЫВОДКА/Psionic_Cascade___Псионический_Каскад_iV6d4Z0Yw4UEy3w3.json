@@ -1,0 +1,47 @@
+{
+  "name": "Psionic Cascade / Псионический Каскад",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "DsmEz4RzAWneA8O6",
+  "system": {
+    "description": "<p>Бенефикти создает ужасающий каскад взрывов из своей псионической энергии, достаточный для того, чтобы стереть небольшую армию с лица земли. Бенефикти создает по одному взрыву за каждый нечетный успех.</p>",
+    "notes": "Урон — из карточки; прочие эффекты по тексту применяет МИ/игрок.",
+    "cost": 0,
+    "discipline": "Разум выводка",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "blast",
+    "extraTypes": [],
+    "requirement": "Бенефикти",
+    "prRequired": 1,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×20м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "2d10+PR*2",
+    "damageType": "energy",
+    "penetration": "PR*3",
+    "effect": "Атака, Психический Взрыв (PR), Стрельба. Психотест: W–30. Треб.: PR 1+, Бенефикти. Бенефикти создает ужасающий каскад взрывов из своей псионической энергии, достаточный для того, чтобы стереть небольшую армию с лица земли. Бенефикти создает по одному взрыву за каждый нечетный успех.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «РАЗУМ ВЫВОДКА», стр. 50"
+  },
+  "_id": "iV6d4Z0Yw4UEy3w3",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!iV6d4Z0Yw4UEy3w3"
+}

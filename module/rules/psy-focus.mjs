@@ -79,7 +79,8 @@ export function isPsyFocusItem(item) {
   if (!item || !FOCUS_ITEM_TYPES.includes(item.type)) return false;
   if (hasFireOfPowerWeave(item)) return true;
   const s = item.system ?? {};
-  return FOCUS_ITEM_RE.test(`${item.name ?? ""} ${stripTags(s.description)} ${stripTags(s.effect)}`);
+  // У оружия «может служить Психофокусом» пишется в special (посохи; отчёт игроков 25.12).
+  return FOCUS_ITEM_RE.test(`${item.name ?? ""} ${stripTags(s.description)} ${stripTags(s.effect)} ${stripTags(s.special)}`);
 }
 
 /** Привязанный игроком предмет-Психофокус или null (в т.ч. если предмет удалён). */

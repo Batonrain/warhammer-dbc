@@ -333,6 +333,8 @@ export async function rollDisorder(actor, opts = {}) {
     outcome: `<span class="roll-failure">${rollIcon("warn","#ffb84d")}${esc(row?.name) ?? "—"}</span>`,
     sections: [
       opts.note ? `<div class="roll-threshold"><b>${esc(opts.note)}</b></div>` : "",
+      // Тест проклятья перед расстройством (М3В): Изменение Плоти, Боевая Дымка. Стартовая выдача — не травма.
+      opts.noCurse ? "" : (await import("../../combat/curse-test.mjs")).curseTestSection(actor),
       row?.desc ? `<div class="roll-threshold">${row.desc}</div>` : "",
       `<details class="roll-dice-details"><summary>${rollIcon("chart","#8fd0ff")}Показать кубы</summary>${dice}</details>`
     ]
@@ -412,7 +414,7 @@ export async function grantStartingDisorder(actor, sourceItem, { severityMin = n
   const note = `${who ? `${who}: ` : ""}стартовое расстройство${incurable ? ", неизлечимо" : ""}` +
     `${floor !== null ? `, Тяжесть не ниже ${floor < 0 ? "−" : ""}${Math.abs(floor)}` : ""}.`;
   const item = await rollDisorder(actor, {
-    system: { severity: 0, severityMin: floor, incurable: !!incurable }, flags, note
+    system: { severity: 0, severityMin: floor, incurable: !!incurable }, flags, note, noCurse: true
   });
   if (!item) return { ok: false, reason: "Выпавшее расстройство уже есть на листе — МИ выбирает другое." };
   if (sourceItem?.setFlag) await sourceItem.setFlag("warhammer-dbc", "startingDisorderId", item.id);

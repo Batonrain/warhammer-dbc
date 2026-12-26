@@ -83,7 +83,8 @@ Object.assign(EFFECT_KEY_LABELS, {
   "system.sizeMod":     "Размер (модификатор)",
   "system.sizeModNoSpd": "Размер (модификатор, без влияния на SPD)",
   "system.initiative":  "Инициатива",
-  "system.speed":       "Скорость",
+  // «system.speed» никто не читал (находка Аудита 25.12): скорость — вход SPD.
+  "system.movement.spdBonus": "Скорость (SPD)",
   "system.incomingDamageReduction": "Снижение входящего урона",
   "system.extraHands":  "Руки (прибавка к числу)",
   // Экономика действий (стр. 12, module/combat/action-economy.mjs) — надбавка
@@ -248,7 +249,7 @@ export function legacyEffectsToChanges(effects = {}) {
   if (effects.fearRating) out.push(change("system.fearRating", "upgrade", effects.fearRating));
   if (effects.sizeMod)    out.push(change("system.sizeMod", "add", effects.sizeMod));
   if (effects.initMod)    out.push(change("system.initiative", "add", effects.initMod));
-  if (effects.speedMod)   out.push(change("system.speed", "add", effects.speedMod));
+  if (effects.speedMod)   out.push(change("system.movement.spdBonus", "add", effects.speedMod, "initial"));
 
   return out;
 }

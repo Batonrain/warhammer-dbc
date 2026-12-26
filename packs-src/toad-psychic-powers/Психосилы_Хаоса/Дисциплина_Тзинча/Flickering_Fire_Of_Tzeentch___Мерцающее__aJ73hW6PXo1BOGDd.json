@@ -1,0 +1,47 @@
+{
+  "name": "Flickering Fire Of Tzeentch / Мерцающее Пламя Тзинча",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "iKWEsddmvnKZH3tt",
+  "system": {
+    "description": "<p>Псайкер взмахивает рукой, щелкает пальцами или делает иное действие на его усмотрение и варп–материя вокруг врага становится реальным пламенем, что обжигает его, несмотря на защиту.</p><p>Это пламя игнорирует модификации брони, что защищают от Flame. <strong>Игнорирует силовые щиты–купола.</strong></p>",
+    "notes": "Урон — из карточки; прочие эффекты по тексту применяет МИ/игрок.",
+    "cost": 300,
+    "discipline": "tzeentch",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "projectile",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "half",
+    "range": "PR×15м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "1d10+PR",
+    "damageType": "energy",
+    "penetration": "6",
+    "effect": "Атака, Незримое, Психический Снаряд, Стрельба. Психотест: W–20. Треб.: PR 4+. Псайкер взмахивает рукой, щелкает пальцами или делает иное действие на его усмотрение и варп–материя вокруг врага становится реальным пламенем, что обжигает его, несмотря на защиту. Это пламя игнорирует модификации брони, что защищают от Flame. Игнорирует силовые щиты–купола.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Тзинча», стр. 96"
+  },
+  "_id": "aJ73hW6PXo1BOGDd",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!aJ73hW6PXo1BOGDd"
+}

@@ -124,6 +124,7 @@ import { hasShieldOfRubric } from "./module/rules/rubric-sorcerer.mjs";
 import { refreshEnvWidget } from "./module/apps/environment.mjs";
 import { initHUD, refreshHUD } from "./module/apps/hud.mjs";
 import { initConditionStatusEffects } from "./module/apps/token-conditions.mjs";
+import { registerApTokenBadge } from "./module/apps/ap-token-badge.mjs";
 import { addCallout, clearAllCallouts, registerCalloutHooks } from "./module/apps/callouts.mjs";
 import { initTokenVariants } from "./module/apps/token-variants.mjs";
 import { DifficultTerrainBehaviorType, DIFFICULT_TERRAIN_TYPE } from "./module/regions/difficult-terrain.mjs";
@@ -393,6 +394,8 @@ Hooks.once("init", () => {
   // СОСТОЯНИЯ листа ↔ статус-иконки токена (module/apps/token-conditions.mjs):
   // общий набор CONFIG.statusEffects + хуки двусторонней синхронизации.
   initConditionStatusEffects();
+  // Метка «0 ОД» на фишке участника боя (module/apps/ap-token-badge.mjs, М8А).
+  registerApTokenBadge();
 
   CONFIG.Combat.initiative = {
     formula: "1d10 + @initiative + @initiativeMod",

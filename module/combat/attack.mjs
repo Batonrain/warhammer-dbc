@@ -1169,7 +1169,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
       const worse = roll.total;
       roll = await new Roll(String(twinRv)).evaluate();
       const { changeActorInfamy } = await import("../apps/infamy-points.mjs");
-      const back = await changeActorInfamy(actor, 1);
+      const back = await changeActorInfamy(actor, 1, { refund: true });
       twinFateNote = `🎲 Двойная Судьба: переброс (${worse}) хуже исходного — остаётся ${twinRv}${back.changed ? ", Очко Бесчестия возвращено" : ""}.`;
     } else twinFateNote = `🎲 Двойная Судьба: переброс не хуже исходного (${twinRv}) — Очко потрачено.`;
   }
@@ -1900,7 +1900,9 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   const harnessSb = armStrengthBonusFor(actor, item, { isMelee, thrown: sys.weaponClass === "thrown" });
   // Дар «Братство» (rules/brotherhood-arms.mjs): удар рукой демона — S.b демона, Сбруя хоста не в счёт.
   const demonArmSb = (isMelee && opts.brotherhoodArm) ? brotherhoodArmSb(actor) : null;
-  const sb      = Math.max(demonArmSb ?? ((chars.s?.bonus ?? 0) + harnessSb), braceTb);
+  // «W вместо WS и S» (Точный Телекинез, Локус Мутации): удар с выбранной W — урон от W.b, без силы рук (отчёт игроков 25.12).
+  const wpForS  = isMelee && charKey === "wp" && hasRuleFlag(actor, "charSwap.wp.forWsS");
+  const sb      = Math.max(demonArmSb ?? (wpForS ? (chars.wp?.bonus ?? 0) : (chars.s?.bonus ?? 0) + harnessSb), braceTb);
 
   // Бонус Силы в рукопашной: Могучее ×2, Сдержанное = 0, Обратный хват ½
   const sbHalf = !!opts.gripSbHalf;

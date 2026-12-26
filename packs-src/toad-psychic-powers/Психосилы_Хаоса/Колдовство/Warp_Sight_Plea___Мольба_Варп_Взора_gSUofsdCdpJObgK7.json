@@ -1,0 +1,47 @@
+{
+  "name": "Warp–Sight Plea / Мольба Варп–Взора",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "PkSjayA3suRSJ7ya",
+  "system": {
+    "description": "<p>Псайкер просит варп направить стрельбу его союзников, чтобы ни одно из укрытий не спасло его недругов. Цели этой психосилы игнорируют <strong>укрытия</strong> в рамках своей стрельбы – их снаряды и потоки пламени облетают и изгибаются, всегда находя свою цель.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 400,
+    "discipline": "sorcery",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -10,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "half",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение (PR). Психотест: W–10. Треб.: PR 4+. Псайкер просит варп направить стрельбу его союзников, чтобы ни одно из укрытий не спасло его недругов. Цели этой психосилы игнорируют укрытия в рамках своей стрельбы – их снаряды и потоки пламени облетают и изгибаются, всегда находя свою цель.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Колдовство», стр. 86"
+  },
+  "_id": "gSUofsdCdpJObgK7",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!gSUofsdCdpJObgK7"
+}

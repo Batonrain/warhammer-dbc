@@ -183,6 +183,19 @@ export function lostSinceFirstAidAfter(prev, before, after) {
   return grow > 0 ? prev + grow : undefined;
 }
 
+/**
+ * Калечащее (core стр. 167): раны с шипами снимаются «полным исцелением» — запись
+ * вернула Раны до максимума (effectiveMax — Саркофаг Дредноута) без Критических,
+ * а до неё персонаж был ранен. crippledCount — сколько ран с шипами на акторе.
+ */
+export function fullHealClearsCrippling(before, next, crippledCount) {
+  if (!(crippledCount > 0) || !before) return false;
+  const max = Number(before.effectiveMax ?? before.max) || 0;
+  const full = w => (Number(w.value) || 0) >= max && !(Number(w.critical) > 0);
+  const after = { value: next.value ?? before.value, critical: next.critical ?? before.critical };
+  return !full(before) && full(after);
+}
+
 /** Порог гибели по отрицательным (Критическим) Ранам — Макс Ран + 7. */
 export function woundDeathThreshold(maxWounds) {
   return (Number(maxWounds) || 0) + 7;

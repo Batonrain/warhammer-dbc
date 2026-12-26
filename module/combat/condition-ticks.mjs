@@ -750,7 +750,7 @@ async function tickRoundConditions(actor, updates, lines) {
     // вовсе (условие этого декремента не наступает раньше срока) — метка
     // просто останется висеть без последствий, что и есть книжное «если».
     if (key === "stunned" && blessedFitsRefundDue(actor.getFlag("warhammer-dbc", BLESSED_FITS_PENDING_FLAG), next)) {
-      await changeActorInfamy(actor, 1);
+      await changeActorInfamy(actor, 1, { refund: true });
       updates[`flags.warhammer-dbc.-=${BLESSED_FITS_PENDING_FLAG}`] = null;
       lines.push(`<div class="roll-threshold">🥴 Благословенные Припадки: полный Раунд в Оглушении — Очко Бесчестия вернулось.</div>`);
     }

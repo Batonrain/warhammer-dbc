@@ -1,0 +1,47 @@
+{
+  "name": "Noble Praetorian / Благородный Преторианец",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "QyAVi87S4HG8zHzW",
+  "system": {
+    "description": "<p>Псайкер пробуждает в себе частички своего примарха, Рогала Дорна, становясь защитником слабых и справедливых. Псайкер получает PR реакций на <strong>парирование</strong> атак по союзникам, а также получает бонус +PR×3 на все тесты <strong>парирования</strong>.</p><p>Псайкер, по своему желанию, может также получить трейт Fanatic, работающий на его союзников и на более слабых существ не–врагов. Он может тратить реакции на парирование на активацию трейта Fanatic и не просто принять в себя спарировать, а за всю ту же реакцию попытаться ее спарировать.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Геокинезис",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Bodyguard",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": 0,
+    "action": "half",
+    "range": "Сам",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание. Психотест: W+0. Треб.: PR 4+, Bodyguard. Псайкер пробуждает в себе частички своего примарха, Рогала Дорна, становясь защитником слабых и справедливых. Псайкер получает PR реакций на парирование атак по союзникам, а также получает бонус +PR×3 на все тесты парирования. Псайкер, по своему желанию, может также получить трейт Fanatic, работающий на его союзников и на более слабых существ не–врагов. Он может тратить реакции на парирование на активацию трейта Fanatic и не просто принять в себя спарировать, а за всю ту же реакцию попытаться ее спарировать.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ГЕОКИНЕЗИС», стр. 60"
+  },
+  "_id": "BjbtfDhGkvj3kC9m",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!BjbtfDhGkvj3kC9m"
+}

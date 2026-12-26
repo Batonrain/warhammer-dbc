@@ -1,0 +1,47 @@
+{
+  "name": "Capering Imps / Резвые Черти",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "iKWEsddmvnKZH3tt",
+  "system": {
+    "description": "<p>Псайкер, используя свитки и древние тома, высвобождает из имматериума сотни малых демонов, что проносятся по линиям врагов и заставляют их покинуть укрепления или встретить погибель. Эта психосила может быть манифестирован только если у псайкера есть Нечестивые Тома (Daemons).</p><p>Урон от этой психосилы удваивается до Поглощения если цель находится за Укрытием. Цель может потратить реакцию и добровольно выпрыгнуть из укрытия.</p>",
+    "notes": "Урон — из карточки; прочие эффекты по тексту применяет МИ/игрок.",
+    "cost": 300,
+    "discipline": "tzeentch",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "breath",
+    "extraTypes": [],
+    "requirement": "Empyragheist",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×5м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "1d10+PR",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Атака, Психическое Дыхание, Стрельба. Психотест: W–30 vs W–10. Треб.: PR 5+, Empyragheist. Псайкер, используя свитки и древние тома, высвобождает из имматериума сотни малых демонов, что проносятся по линиям врагов и заставляют их покинуть укрепления или встретить погибель. Эта психосила может быть манифестирован только если у псайкера есть Нечестивые Тома (Daemons). Урон от этой психосилы удваивается до Поглощения если цель находится за Укрытием. Цель может потратить реакцию и добровольно выпрыгнуть из укрытия.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Тзинча», стр. 96"
+  },
+  "_id": "BKqs1pZ03cLX6bQO",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!BKqs1pZ03cLX6bQO"
+}

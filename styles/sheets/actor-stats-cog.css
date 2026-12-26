@@ -229,3 +229,7 @@
 .warhammer-dbc .stats-cog .skill-untrained-pop .sup-row b.skill-neg { color: #ff7a7a; }
 .warhammer-dbc .stats-cog .skill-untrained-pop .sup-note { padding: 5px 10px; color: var(--cg-dim, #7fe0a8); font-size: 0.82em; border-top: 1px solid var(--cg-line, #1f6f4a); }
 .warhammer-dbc .stats-cog .skill-untrained-warn { padding: 7px 10px; background: #1a0a0a; border-color: #a33; color: #ffb0b0; }
+
+/* Пустая группа: ничего не изучено, бросок только из списка у названия (Сергей 26.12, 6А). */
+.warhammer-dbc .stats-cog .skill-group-unlearned { border-style: dashed; opacity: 0.85; }
+.warhammer-dbc .stats-cog .skill-unlearned-hint { padding: 3px 8px; color: var(--cg-dim, #7fe0a8); font-style: italic; font-size: 0.9em; }

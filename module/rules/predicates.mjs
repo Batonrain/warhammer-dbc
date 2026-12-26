@@ -446,7 +446,8 @@ export function hasBionicLimbOrMetalArmour(actor) {
  * общий читатель для обоих, вместо двух копий одной проверки.
  */
 export function hasBlackCarapace(actor) {
-  return hasInstalledImplant(actor, "Black Carapace");
+  // Вульфен (Проклятье VI, rules/wulfen.mjs): «Чёрный Панцирь перестаёт давать связь с бронёй».
+  return hasInstalledImplant(actor, "Black Carapace") && !hasNamed(actor, "Wulfen");
 }
 
 /**

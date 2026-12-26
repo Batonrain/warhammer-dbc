@@ -51,7 +51,8 @@
     "damageStates": [],
     "notes": "<p><b>Гвардия.</b> Утяжелённый Таурос с собственным реактором и башенным орудием. <b>Стабилизированная Подвеска</b>, <b>Гальванические Двигатели</b> (реактор питает мультилазер).</p>",
     "gmNotes": "",
-    "availability": 1
+    "availability": 1,
+    "bookSource": "DoomBC — Машины, стр. 17"
   },
   "items": [
     {
@@ -299,7 +300,6 @@
           "vArc": "−8°..+30°",
           "standard": true,
           "reloads": 10,
-          "slotId": "cMsd5O9Yk3M5CPCn",
           "options": [
             "Twin Multilaser / Спаренный Мультилазер",
             "Twin Lascannon / Спаренная Лазпушка"

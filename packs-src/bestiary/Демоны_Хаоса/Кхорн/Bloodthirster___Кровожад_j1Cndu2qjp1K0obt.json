@@ -478,7 +478,6 @@
       "radiationLevel": 0,
       "hallucinogenic": false,
       "pinned": false,
-      "crippling": false,
       "addicted": false
     },
     "allegiance": "khorne",
@@ -488,7 +487,8 @@
     "trueName": "",
     "trueNameKnown": false,
     "portfolio": "неостановимая ярость",
-    "isDaemon": true
+    "isDaemon": true,
+    "bookSource": "DoomBC — Хаос, стр. 37"
   },
   "items": [
     {

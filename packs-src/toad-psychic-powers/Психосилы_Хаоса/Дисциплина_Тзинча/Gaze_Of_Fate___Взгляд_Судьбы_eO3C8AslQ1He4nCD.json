@@ -1,0 +1,47 @@
+{
+  "name": "Gaze Of Fate / Взгляд Судьбы",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "iKWEsddmvnKZH3tt",
+  "system": {
+    "description": "<p>Используя свою способность лицезреть судьбу, псайкер ищет секреты среди нитей судьбы и реализует их в себе, что дарует ему невероятное тактическое превосходство. Псайкер получает PR перебросов любых тестов на его усмотрение. Он может использовать перебросы из этой психосилы на одном и том же тесте до трех раз и выбирать среди них наилучший вариант. Однако, каждое применение данных перебросов вызывает варп–феномен со штрафом –10.</p><p>Эту психосилу можно манифестировать лишь раз в битву или сцену.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "tzeentch",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Favour, Perfect Timing",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "per",
+    "testMod": -40,
+    "action": "half",
+    "range": "PR×15м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание. Психотест: Psyniscience(P)–40. Треб.: PR 6+, Favour, Perfect Timing. Используя свою способность лицезреть судьбу, псайкер ищет секреты среди нитей судьбы и реализует их в себе, что дарует ему невероятное тактическое превосходство. Псайкер получает PR перебросов любых тестов на его усмотрение. Он может использовать перебросы из этой психосилы на одном и том же тесте до трех раз и выбирать среди них наилучший вариант. Однако, каждое применение данных перебросов вызывает варп–феномен со штрафом –10. Эту психосилу можно манифестировать лишь раз в битву или сцену.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Тзинча», стр. 98"
+  },
+  "_id": "eO3C8AslQ1He4nCD",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!eO3C8AslQ1He4nCD"
+}

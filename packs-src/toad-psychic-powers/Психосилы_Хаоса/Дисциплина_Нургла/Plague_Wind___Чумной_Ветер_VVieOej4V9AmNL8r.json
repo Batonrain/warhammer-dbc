@@ -1,0 +1,47 @@
+{
+  "name": "Plague Wind / Чумной Ветер",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "1DjShxZ1TiOUysoT",
+  "system": {
+    "description": "<p>Псайкер создает ужасающей силы чумной ветер, что сбивает с ног неосторожных и заражает незащищенных.</p><p>Цели, получившие попадание этой психосилы, должны пройти тест S+10 или быть сбитыми с ног. Поднятие на ноги после падения от этой психосилы требует на +1 ОД больше.</p><p>Персонажи с Покровительством Нургла иммунны к этой психосиле.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "nurgle",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "breath",
+    "extraTypes": [],
+    "requirement": "Nurgle's Rot",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "half",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Атака, Психическое Дыхание, Стрельба. Психотест: W–20. Треб.: PR 4+, Nurgle's Rot. Псайкер создает ужасающей силы чумной ветер, что сбивает с ног неосторожных и заражает незащищенных. Цели, получившие попадание этой психосилы, должны пройти тест S+10 или быть сбитыми с ног. Поднятие на ноги после падения от этой психосилы требует на +1 ОД больше. Персонажи с Покровительством Нургла иммунны к этой психосиле.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Нургла», стр. 94"
+  },
+  "_id": "VVieOej4V9AmNL8r",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!VVieOej4V9AmNL8r"
+}

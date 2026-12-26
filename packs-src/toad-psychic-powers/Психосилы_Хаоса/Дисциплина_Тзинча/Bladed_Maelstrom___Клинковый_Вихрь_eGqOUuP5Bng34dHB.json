@@ -1,0 +1,47 @@
+{
+  "name": "Bladed Maelstrom / Клинковый Вихрь",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "iKWEsddmvnKZH3tt",
+  "system": {
+    "description": "<p>Псайкер выпускает из своего рта сырую материю варпа, которая открывает утонченный разлом между мирами и выпустит демонов на врага, чьи руки заменены на клинки. За каждый успех все существа в шаблоне взрыва получают следующее попадание:</p><p>За каждое истончение завесы в регионе манифестации психосилы эта психосила получает +1 дополнительный успех, потенциально превращая провал манифестации в успех. За каждые +2 завесы эта атака получает +1d10 к Dmg.</p>",
+    "notes": "Урон — из карточки; прочие эффекты по тексту применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "tzeentch",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "blast",
+    "extraTypes": [],
+    "requirement": "Empyragheist",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "full",
+    "range": "PR×20м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "2d10+PR",
+    "damageType": "rending",
+    "penetration": "PR",
+    "effect": "Атака, Психический Взрыв (PR), Стрельба. Психотест: W–20. Треб.: PR 5+, Empyragheist. Псайкер выпускает из своего рта сырую материю варпа, которая открывает утонченный разлом между мирами и выпустит демонов на врага, чьи руки заменены на клинки. За каждый успех все существа в шаблоне взрыва получают следующее попадание: За каждое истончение завесы в регионе манифестации психосилы эта психосила получает +1 дополнительный успех, потенциально превращая провал манифестации в успех. За каждые +2 завесы эта атака получает +1d10 к Dmg.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Тзинча», стр. 97"
+  },
+  "_id": "eGqOUuP5Bng34dHB",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!eGqOUuP5Bng34dHB"
+}

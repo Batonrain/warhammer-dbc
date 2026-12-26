@@ -87,3 +87,20 @@ describe("Богомолья Коса и Клешня", () => {
     expect(pincerSqueezeBonus(actor(false, "", ["Pincer / Дар: Клешня"]), { type: "weapon", name: "Pincer / Клешня" })).toBe(0);
   });
 });
+
+// Ответ Сергея 26.12 (11А): +4 брони Клешни — на выбранную руку (флаг Дара clawSide, по умолчанию правая).
+import { clawSideOf, pincerArmourByArm, CLAW_SIDE_FLAG } from "../../module/rules/possession-weapon-gifts.mjs";
+describe("Клешня: какая рука получает +4 брони", () => {
+  const claw = "Pincer / Дар: Клешня";
+  it("по умолчанию правая, в Проявлении +4", () => {
+    const a = actor(true, "", [claw]);
+    expect(clawSideOf(a)).toBe("right");
+    expect(pincerArmourByArm(a)).toEqual({ leftArm: 0, rightArm: 4 });
+  });
+  it("выбрана левая — +4 на левую; без Проявления — ничего", () => {
+    const a = actor(true, "", [claw]);
+    a.items[0].flags = { "warhammer-dbc": { [CLAW_SIDE_FLAG]: "left" } };
+    expect(pincerArmourByArm(a)).toEqual({ leftArm: 4, rightArm: 0 });
+    expect(pincerArmourByArm(actor(false, "", [claw]))).toEqual({ leftArm: 0, rightArm: 0 });
+  });
+});

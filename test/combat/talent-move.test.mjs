@@ -13,6 +13,7 @@ import { declareTalentMove, talentMoveRows, showTalentMoveDialog } from "../../m
 import { movementMenuItems } from "../../module/combat/movement-actions.mjs";
 import { MOVE_ALLOWANCE_FLAG, readAllowance } from "../../module/rules/movement-path.mjs";
 import { ACTOR_DATA_MODELS } from "../../module/data/index.mjs";
+import { trophyValue } from "../../module/rules/trophy-points.mjs";
 
 const NS = "warhammer-dbc";
 const ROOT = path.resolve(import.meta.dirname, "../..");
@@ -260,7 +261,7 @@ describe("teleport: Туманоходец и Туманный Прыжок — 
     await captured.press("ok", {});
     expect(await p).toBe(true);
     expect(a.system.actionPoints.value).toBe(2);
-    expect(a.system.trophyPoints.value).toBe(1); // Очко Трофеев списано (было 2)
+    expect(trophyValue(a)).toBe(1); // Очко Трофеев списано (было 2)
     expect(tok.moves[0].destination.action).toBe("blink");
     expect(captured.chat.at(-1).content).toContain("Трофеев");
     globalThis.game.user.targets = new Set();
@@ -284,7 +285,7 @@ describe("teleport: Туманоходец и Туманный Прыжок — 
     await aimAtPrey(tok);
     expect(await decideWorthy(declareTalentMove(a, "mistLeap", "leap"))).toBe(false);
     expect(tok.moves).toHaveLength(1); // ядро спросили — и оно отказало
-    expect(a.system.trophyPoints.value).toBe(1);
+    expect(trophyValue(a)).toBe(1);
     expect(captured.warnings.at(-1)).toContain("стена");
   });
 

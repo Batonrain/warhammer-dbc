@@ -19,6 +19,7 @@ import {
   finalExecutionRowHtml, FINAL_EXECUTION_TEXT, finalExecutionAutoArm
 } from "../../module/combat/final-execution.mjs";
 import { mergeExtraProps } from "../../module/combat/attack-weapon.mjs";
+import { trophyValue } from "../../module/rules/trophy-points.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 function packDoc(dir, idTail) {
@@ -119,12 +120,12 @@ describe("серия Окончательной Казни: цена и номе
   it("commit: первая атака списывает Очко и ведёт серию; вторая того же Раунда бесплатна, свойства сильнее", async () => {
     const a = actorWith([FINAL()], { value: 1 });
     expect(await commitFinalExecution(a)).toBe(true);
-    expect(a.system.trophyPoints.value).toBe(0);
+    expect(trophyValue(a)).toBe(0);
     expect(finalExecutionStep(a)).toEqual({ n: 1, cost: 0 });
     // без Очков продолжить серию можно — она оплачена
     expect(finalExecutionGate(a)).toMatchObject({ ok: true, cost: 0, n: 1 });
     expect(await commitFinalExecution(a)).toBe(true);
-    expect(a.system.trophyPoints.value).toBe(0);
+    expect(trophyValue(a)).toBe(0);
     expect(finalExecutionStep(a)).toEqual({ n: 2, cost: 0 });
   });
 

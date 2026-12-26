@@ -1,0 +1,47 @@
+{
+  "name": "Psychic Barrage / Психический Обстрел",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "33i7llghDuYWx5cS",
+  "system": {
+    "description": "<p>Псайкер объединяет свою мощь и мощь своих союзников в единую, ужасающую атаку. Перед манифестацией психосилы псайкер может выбрать согласных псайкеров и добавить их в манифестацию. X в расчете эффектов манифестации равняется кол–ву присоединившихся псайкеров. Присоединившиеся псайкеры лишаются возможности манифестировать психосилы в раунде когда они присоединились и до конца следующего раунда, кроме псайкера–инициатора. PR в расчете эффектов психосилы берутся у псайкера инициатора.</p>",
+    "notes": "Урон — из карточки; прочие эффекты по тексту применяет МИ/игрок.",
+    "cost": 400,
+    "discipline": "Дисциплины Инквизиции",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "blast",
+    "extraTypes": [],
+    "requirement": "For. Lore (Psykers)+20, For. Lore (Daemons)+20",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×5м",
+    "sustainable": true,
+    "sustainAction": "half",
+    "damage": "2d10+PR+X*3",
+    "damageType": "energy",
+    "penetration": "PR+X*2",
+    "effect": "Атака, Психический Взрыв (PR+X×3), Стрельба. Психотест: W–30. Треб.: PR 4+, For. Lore (Psykers)+20, For. Lore (Daemons)+20. Псайкер объединяет свою мощь и мощь своих союзников в единую, ужасающую атаку. Перед манифестацией психосилы псайкер может выбрать согласных псайкеров и добавить их в манифестацию. X в расчете эффектов манифестации равняется кол–ву присоединившихся псайкеров. Присоединившиеся псайкеры лишаются возможности манифестировать психосилы в раунде когда они присоединились и до конца следующего раунда, кроме псайкера–инициатора. PR в расчете эффектов психосилы берутся у псайкера инициатора.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплины Инквизиции», стр. 83"
+  },
+  "_id": "BQBtjs2bURGLdKfs",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!BQBtjs2bURGLdKfs"
+}

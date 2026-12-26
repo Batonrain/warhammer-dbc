@@ -22,7 +22,7 @@ import {
   hasShieldOfChains, hasChainRejection, hasChainScars, hasChainsOfAlacrity, hasDeathEater, hasHeartFire,
   hasPowerOverwhelming, hasResidualAbsorption, hasWitheringCharge,
   chainShieldMax, chainShieldValue, chainShieldDown, chainShieldTurnStart, chainShieldHit, chainScarsReduce,
-  deathEaterMod, witheringActive, currentPr, rejectionWeeks
+  deathEaterMod, witheringActive, currentPr, rejectionWeeks, telekineticShieldAp
 } from "../rules/wild-psyker-talents.mjs";
 import { charBonus } from "../rules/astartes-elite-common.mjs";
 import { veilStepsFor } from "../rules/veil-steps.mjs";
@@ -94,11 +94,11 @@ export async function chainShieldIntercept(actor, { rawDamage = 0, penetration =
   const boosted = witheringActive(actor);
   const hit = chainShieldHit({
     damage: rawDamage, penetration, pr: Number(actor.system?.psyker?.rating) || 0,
-    wb: charBonus(actor, "wp"), pool, boosted
+    wb: charBonus(actor, "wp"), pool, boosted, extraAp: telekineticShieldAp(actor)
   });
   await actor.update(shieldPatch(actor, hit.after, hit.broke));
   await infoCard(actor, `Щит Цепей${weaponName ? `: ${weaponName}` : ""}`, [
-    line(`Урон <b>${Number(rawDamage) || 0}</b> − AP Щита ${hit.effAp}${hit.ap !== hit.effAp ? ` (бPR ${hit.ap}, Pen ${penetration})` : ""} − W.b ${hit.wb}${boosted ? " (Иссушающий Заряд: ×2)" : ""} = <b>${hit.net}</b> по Щиту.`),
+    line(`Урон <b>${Number(rawDamage) || 0}</b> − AP Щита ${hit.effAp}${hit.ap !== hit.effAp ? ` (AP ${hit.ap}, Pen ${penetration})` : ""}${hit.extraAp ? ` (с Телекинетическим Щитом +${hit.extraAp})` : ""} − W.b ${hit.wb}${boosted ? " (Иссушающий Заряд: ×2)" : ""} = <b>${hit.net}</b> по Щиту.`),
     line(`Раны Щита: ${hit.before} → <b>${hit.after}</b> / ${max}.`),
     hit.broke ? line(`<b>Щит отключён</b>${hit.wasted ? `: лишний урон ${hit.wasted} проигнорирован` : ""}. Пока он не восстановит все Раны, урон идёт по псайкеру как обычно.`) : ""
   ], { icon: SHIELD });

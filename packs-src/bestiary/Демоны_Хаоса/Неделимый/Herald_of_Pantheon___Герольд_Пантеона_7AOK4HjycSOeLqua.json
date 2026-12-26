@@ -442,7 +442,6 @@
       "radiationLevel": 0,
       "hallucinogenic": false,
       "pinned": false,
-      "crippling": false,
       "addicted": false
     },
     "allegiance": "undivided",
@@ -452,7 +451,8 @@
     "trueName": "",
     "trueNameKnown": false,
     "portfolio": "дипломат легионов",
-    "isDaemon": true
+    "isDaemon": true,
+    "bookSource": "DoomBC — Хаос, стр. 28"
   },
   "items": [
     {

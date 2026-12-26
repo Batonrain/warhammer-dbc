@@ -36,6 +36,12 @@
 //                        тест "regeneration" — тест T Трейта Regeneration
 //                        (Культивация Мейстера, Sahara 586-fe9d)
 //
+//  Встроенные пулы (М1Б, Сергей 26.12): Очки Трофеев и Руны Сигиллитов дают не
+//  записи Конструктора, а сам код (rules/trophy-points.mjs, rules/sigillite-runes.mjs:
+//  кому положен и какой максимум) — BUILTIN_RESOURCE_POOLS. Хранятся там же, где все,
+//  а старое поле (system.trophyPoints / system.sigilliteRunes) читается, пока пул ни
+//  разу не записан: накопленное у играющих не теряется, миграция не нужна.
+//
 //  Хранение: текущее значение — system.resourcePools.<ключ> (число), счётчик
 //  траты в этом Раунде — flags.warhammer-dbc.resourcePoolRound.<ключ> =
 //  { combat:"<id боя>:<Раунд>", spent, asInfamy }. Вне боя Раундов нет — и
@@ -43,6 +49,8 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { mechFormulaTotalSafe, mechRollData } from "./mech-formula.mjs";
+import { hasTrophyPoints, trophyMax, hasTrophiesOfJudgement, hasMarkedPrey } from "./trophy-points.mjs";
+import { hasRuneMagic, runeMax } from "./sigillite-runes.mjs";
 
 export const RESOURCE_POOL_KIND = "resourcePool";
 /** Префикс цены в пуле ресурса у capabilityCostPool: "res:thirst". */
@@ -65,7 +73,32 @@ export const KNOWN_RESOURCE_POOLS = {
   inspiration: { label: "Очки Вдохновения", genitive: "Вдохновения" },
   // asInfamyAttackOnly — «как трата Очка Бесчестия на атаку» (Мстительный Дух,
   // Sahara 583-d28a): из карточки не-атакующего теста пул не предлагается.
-  vengeance:   { label: "Очки Мести",       genitive: "Мести", asInfamyAttackOnly: true }
+  vengeance:   { label: "Очки Мести",       genitive: "Мести", asInfamyAttackOnly: true },
+  trophy:      { label: "Трофеи",           genitive: "Трофеев" },
+  runes:       { label: "Руны",             unit: "Рун" }
+};
+
+/** Пулы, которые даёт код (М1Б): has/max — кому положен и сколько; legacy — старое поле {value}. */
+export const BUILTIN_RESOURCE_POOLS = {
+  trophy: {
+    has: hasTrophyPoints, max: trophyMax, legacy: "trophyPoints", maxTitle: "Авторасчёт: P.b",
+    note: "Максимум = P.b. +1 за убитого офицера/чемпиона/чудовище (МИ решает); Трофеи Триумфа: Inf 30–59 — 2, 60–79 — 3, 80+ — 4; Трофеи Приговора возвращают очко (кнопка ⚖ — решает МИ). После убийства МИ засчитывает трофей кнопкой на карточке в чате; поле можно править вручную. Тратят Туманный Прыжок, Окончательная Казнь и Отмеченная Добыча (кнопка 🎯).",
+    actions: actor => {
+      const out = [];
+      if (hasTrophiesOfJudgement(actor)) out.push({ action: "trophyJudgement", icon: "⚖",
+        title: "Трофеи Приговора: приговор члену банды (не рабу и не слуге) вынесен честно и исполнен — МИ возвращает 1 Очко Трофеев (в том числе в перерыве между миссиями)" });
+      if (hasMarkedPrey(actor)) {
+        const prey = actor.getFlag?.(NS, "markedPrey")?.name ?? "";
+        out.push({ action: "trophyMarkPrey", icon: "🎯",
+          title: `Отмеченная Добыча: выцельте достойную трофея цель и нажмите — за свободное действие и 1 Очко Трофеев она отмечена (Преимущество на атаки Казни), пока не умрёт или не отмечена другая${prey ? `. Сейчас отмечена: ${prey}` : ""}` });
+      }
+      return out;
+    }
+  },
+  runes: {
+    has: hasRuneMagic, max: runeMax, legacy: "sigilliteRunes", maxTitle: "Авторасчёт: 20 + Библиотека Рун",
+    note: "Максимум = 20 + «Библиотека Рун» (I.b + ступени Forbidden Lore (Archeotech)), до 3 взятий."
+  }
 };
 
 export const RESOURCE_REFILL_UNITS = {
@@ -153,15 +186,7 @@ export function resourcePoolDefs(actor, { rollData = null } = {}) {
       if (e.kind !== RESOURCE_POOL_KIND) continue;
       const key = String(e.resPoolKey ?? "").trim();
       if (!key) continue;
-      const known = KNOWN_RESOURCE_POOLS[key] ?? {};
-      const d = defs.get(key) ?? {
-        key, label: "", genitive: known.genitive ?? "", unit: known.unit ?? "",
-        max: 0, unbounded: false, refill: "", roundCap: 0, gainLabel: "", gainAmount: 0,
-        asInfamy: false, asInfamyCap: 0, asInfamyCor: null, asInfamyNote: "",
-        boostChars: new Set(), failChars: new Set(), failSkills: new Set(), sources: [],
-        warpWoundsPerPoint: Number(known.warpWoundsPerPoint) || 0,
-        asInfamyAttackOnly: !!known.asInfamyAttackOnly
-      };
+      const d = defs.get(key) ?? newPoolDef(key);
       if (!d.label && e.resPoolLabel) d.label = String(e.resPoolLabel);
       if (isUnboundedPoolMax(e.resPoolMax)) d.unbounded = true;
       else d.max += num(e.resPoolMax);
@@ -181,6 +206,13 @@ export function resourcePoolDefs(actor, { rollData = null } = {}) {
       defs.set(key, d);
     }
   }
+  for (const [key, b] of Object.entries(BUILTIN_RESOURCE_POOLS)) {
+    if (!b.has(actor)) continue;
+    const d = defs.get(key) ?? newPoolDef(key);
+    d.max += Number(b.max(actor)) || 0;
+    Object.assign(d, { note: b.note, maxTitle: b.maxTitle, actions: b.actions?.(actor) ?? [] });
+    defs.set(key, d);
+  }
   for (const [key, d] of defs) {
     d.max = d.unbounded ? Infinity : Math.max(0, d.max);
     if (!d.label) d.label = KNOWN_RESOURCE_POOLS[key]?.label ?? key;
@@ -193,6 +225,18 @@ export function resourcePoolDefs(actor, { rollData = null } = {}) {
   return defs;
 }
 
+function newPoolDef(key) {
+  const known = KNOWN_RESOURCE_POOLS[key] ?? {};
+  return {
+    key, label: "", genitive: known.genitive ?? "", unit: known.unit ?? "",
+    max: 0, unbounded: false, refill: "", roundCap: 0, gainLabel: "", gainAmount: 0,
+    asInfamy: false, asInfamyCap: 0, asInfamyCor: null, asInfamyNote: "",
+    boostChars: new Set(), failChars: new Set(), failSkills: new Set(), sources: [],
+    warpWoundsPerPoint: Number(known.warpWoundsPerPoint) || 0,
+    asInfamyAttackOnly: !!known.asInfamyAttackOnly
+  };
+}
+
 /** Определение одного пула или null. */
 export function resourcePoolDef(actor, key, opts) {
   return resourcePoolDefs(actor, opts).get(key) ?? null;
@@ -200,7 +244,9 @@ export function resourcePoolDef(actor, key, opts) {
 
 /** Хранимое значение, без учёта максимума. */
 function storedValue(actor, key) {
-  return Math.max(0, Number(actor?.system?.resourcePools?.[key]) || 0);
+  const legacy = BUILTIN_RESOURCE_POOLS[key]?.legacy;
+  const raw = actor?.system?.resourcePools?.[key] ?? (legacy ? actor?.system?.[legacy]?.value : 0);
+  return Math.max(0, Number(raw) || 0);
 }
 
 /** Текущее значение пула, прижатое к максимуму. */
@@ -376,11 +422,13 @@ export function resourcePoolsView(actor) {
     if (d.boostChars.length) notes.push(`+10 к тесту (${d.boostChars.join(", ")}) за очко — меню карточки теста.`);
     if (d.failChars.length) notes.push(`Провал теста (${d.failChars.join(", ")}) → Успех за очко — кнопка в карточке.`);
     if (d.failSkills.length) notes.push(`Провал теста (${d.failSkills.map(k => k === "regeneration" ? "T Регенерации" : k).join(", ")}) → Успех за очко — кнопка в карточке.`);
-    notes.push(`Источник: ${d.sources.join(", ")}.`);
+    if (d.note) notes.unshift(d.note);
+    if (d.sources.length) notes.push(`Источник: ${d.sources.join(", ")}.`);
     return {
       key: d.key, label: d.label, value: resourcePoolValue(actor, d.key, d),
       max: d.unbounded ? "" : d.max, maxLabel: resourcePoolMaxLabel(d), unbounded: d.unbounded,
-      gainLabel: d.gainLabel, gainAmount: d.gainAmount, note: notes.join(" ")
+      gainLabel: d.gainLabel, gainAmount: d.gainAmount, note: notes.join(" "),
+      maxTitle: d.maxTitle || "Авторасчёт: Черта архетипа и Стадии Пакта", actions: d.actions ?? []
     };
   });
 }

@@ -18,13 +18,14 @@ import { twinDemonOf, twinDemonStats, controlTime, introspectionBonus, introspec
 import { requestTwinDemonSheet, openTwinDemonSheet, rollIntrospection, chooseMentor, castSharedSorcery, ascendTwinDemon } from "../../apps/twin-spirit.mjs";
 import { hasActionEconomy, isEncounterActive, canSpendActionPoints, spendActionPoints } from "../../combat/action-economy.mjs";
 import { testOutcome } from "../../rules/roll-outcome.mjs";
+import { clawSideOf, CLAW_SIDE_FLAG } from "../../rules/possession-weapon-gifts.mjs";
 
 /** Талант «Reality Ripple / Рябь Реальности» (корбук стр. 114). */
 const hasRealityRipple = actor => [...(actor?.items ?? [])].some(i => i?.type === "talent" && itemHasName(i, "Reality Ripple"));
 
 // Группировка каталога Даров Одержимого по группам (для вкладки «Одержимость»).
 // activeSet — включённые Дары, ownedSet — все Дары на листе (кнопка вкл/выкл), limit — предел активных.
-export function _groupGifts(activeSet = new Set(), ownedSet = activeSet, limit = Infinity) {
+export function _groupGifts(activeSet = new Set(), ownedSet = activeSet, limit = Infinity, clawSide = "right") {
   const full = activeSet.size >= limit;
   const order = ["Защита","Движение","Трансформация","Оружие","Усилители","Стрельба","Единение"];
   const map = new Map(order.map(g => [g, []]));
@@ -32,7 +33,9 @@ export function _groupGifts(activeSet = new Set(), ownedSet = activeSet, limit =
     (map.get(g.group) || map.set(g.group, []).get(g.group)).push({
       name: g.name, cost: g.cost ? `${g.cost} xp` : "Базовый", sym: g.sym, text: g.text,
       active: activeSet.has(g.name), owned: ownedSet.has(g.name),
-      locked: ownedSet.has(g.name) && !activeSet.has(g.name) && full
+      locked: ownedSet.has(g.name) && !activeSet.has(g.name) && full,
+      // Клешня: на какой руке +4 брони (ответ Сергея 26.12, 11А; кнопка .poss-gift-side-btn).
+      sideLabel: g.name === "Клешня" && ownedSet.has(g.name) ? (clawSide === "left" ? "левая рука" : "правая рука") : ""
     });
   }
   return order.map(g => ({ group: g, gifts: map.get(g) || [] }));
@@ -86,7 +89,7 @@ export function possessionContext(actor) {
     naturalArmour: corB,
     regen: Math.ceil(corB / 2),
     demonWShield: demon ? `1-${demon.wp}` : "",
-    giftGroups: _groupGifts(activeGiftSet, ownedGiftNamesOf(actor), prof.gifts + introspectionExtraGift(actor)),
+    giftGroups: _groupGifts(activeGiftSet, ownedGiftNamesOf(actor), prof.gifts + introspectionExtraGift(actor), clawSideOf(actor)),
     // Таланты архетипа: только Неделимого + бога вселённого демона.
     talents: POSSESSION_TALENTS.filter(t => t.god === "Неделимый" || t.god === meta.godLabel),
     greaterPossessed: !!p.greaterPossessed,
@@ -272,4 +275,19 @@ export function activatePossessionListeners(html, actor) {
   on(".poss-rising", () => ascendTwinDemon(actor, "rising"));
   on(".poss-greater", () => ascendTwinDemon(actor, "greater"));
   on(".poss-reality-ripple-btn", () => realityRippleSwapGifts(actor));
+  on(".poss-gift-side-btn", () => chooseClawSide(actor));
+}
+
+/** Окно «Какая рука — Клешня» (шаблон UI claw-hand.hbs); пишет флаг на предмет-Дар. Закрыли — без изменений. */
+export async function chooseClawSide(actor) {
+  const gift = [...(actor?.items ?? [])].find(i => i?.type === "talent" && itemHasName(i, "Pincer"));
+  if (!gift) return null;
+  const content = await foundry.applications.handlebars.renderTemplate("systems/warhammer-dbc/templates/apps/claw-hand.hbs", { side: clawSideOf(actor) });
+  const side = await foundry.applications.api.DialogV2.wait({
+    window: { title: `Клешня — ${actor.name}` }, classes: ["warhammer-dbc", "wh-holo"], content, rejectClose: false,
+    buttons: [{ action: "ok", label: "Принять", default: true, callback: (_e, btn) => btn.form.elements.side.value }]
+  }).catch(() => null);
+  if (side !== "left" && side !== "right") return null;
+  await gift.setFlag("warhammer-dbc", CLAW_SIDE_FLAG, side);
+  return side;
 }

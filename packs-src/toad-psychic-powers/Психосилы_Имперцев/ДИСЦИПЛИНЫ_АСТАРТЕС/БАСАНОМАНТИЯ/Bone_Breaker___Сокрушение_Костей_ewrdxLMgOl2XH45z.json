@@ -1,0 +1,47 @@
+{
+  "name": "Bone Breaker / Сокрушение Костей",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "gJGwfASZAIpqxbnf",
+  "system": {
+    "description": "<p>Псайкер сосредотачивает свою мощь и волю на ударах, которые он обрушивает на врагов, наполняя руку праведной энергией. Даже удары, которые в противном случае не причинили бы никакого вреда, посылают волны по телу врага, раздирая плоть и ломая кости. Все рукопашные атаки псайкера с I(Cr) уроном получают свойство Extreme (13–PR, мин. 1, макс. 10).</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Басаномантия",
+    "subtype": "",
+    "powerType": "infusion",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -10,
+    "action": "half",
+    "range": "Сам",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Вливание. Психотест: W–10. Треб.: PR 4+. Псайкер сосредотачивает свою мощь и волю на ударах, которые он обрушивает на врагов, наполняя руку праведной энергией. Даже удары, которые в противном случае не причинили бы никакого вреда, посылают волны по телу врага, раздирая плоть и ломая кости. Все рукопашные атаки псайкера с I(Cr) уроном получают свойство Extreme (13–PR, мин. 1, макс. 10).",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «БАСАНОМАНТИЯ», стр. 81"
+  },
+  "_id": "ewrdxLMgOl2XH45z",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!ewrdxLMgOl2XH45z"
+}

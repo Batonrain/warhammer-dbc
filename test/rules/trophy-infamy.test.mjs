@@ -10,6 +10,7 @@
 import "../support/foundry-stub.mjs";
 import { describe, it, expect } from "vitest";
 import { trophyInfamyTestEligible, trophyInfamyOption, infamyTestContext } from "../../module/rules/trophy-points.mjs";
+import { trophyValue } from "../../module/rules/trophy-points.mjs";
 
 const hunter = (value = 2, per = 4) => {
   const doc = {
@@ -76,14 +77,14 @@ describe("spendFromInfamyPool: Очко Трофеев вместо Очка Б�
     const a = hunter(2);
     const r = await spendFromInfamyPool(a, 1, "system.fate.value", { test: { skill: "survival" } });
     expect(r.resourceSpent).toMatchObject({ key: "trophy", amount: 1, after: 1 });
-    expect(a.system.trophyPoints.value).toBe(1);
+    expect(trophyValue(a)).toBe(1);
   });
   it("социальный тест или трата без теста — Трофеи не предлагаются", async () => {
     const { spendFromInfamyPool, infamyResourceAvailable } = await import("../../module/apps/infamy-points.mjs");
     const a = hunter(2);
     const r = await spendFromInfamyPool(a, 1, "system.fate.value", { test: { skill: "charm" } });
     expect(r).toBeNull();
-    expect(a.system.trophyPoints.value).toBe(2);
+    expect(trophyValue(a)).toBe(2);
     expect(infamyResourceAvailable(a)).toBe(false);
     expect(infamyResourceAvailable(a, { test: { attack: true } })).toBe(true);
   });

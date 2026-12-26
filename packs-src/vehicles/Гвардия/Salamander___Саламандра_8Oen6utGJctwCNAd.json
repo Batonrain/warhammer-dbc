@@ -65,7 +65,8 @@
     "damageStates": [],
     "notes": "<p><b>Гвардия.</b> Лёгкая открытая разведмашина и командно-штабная (наводка артиллерии). Связист занимает пассажирское место. Быстрая, манёвренная.</p>",
     "gmNotes": "",
-    "availability": 1
+    "availability": 1,
+    "bookSource": "DoomBC — Машины, стр. 19"
   },
   "items": [
     {
@@ -489,7 +490,6 @@
           "vArc": "−3°..+24°",
           "standard": true,
           "reloads": 10,
-          "slotId": "fxrM9PxKZpEjyw3o",
           "options": [
             "Autocannon / Автопушка",
             "Heavy Bolter / Тяжёлый Болтер",

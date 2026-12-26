@@ -72,7 +72,8 @@
     "damageStates": [],
     "notes": "<p><b>Орудийная платформа.</b> Неподвижная тяжёлая артиллерийская платформа (Сотрясатель/Медуза). Связист — пассажирское место.</p>",
     "gmNotes": "",
-    "availability": 2
+    "availability": 2,
+    "bookSource": "DoomBC — Машины, стр. 39"
   },
   "items": [
     {
@@ -151,7 +152,6 @@
           "vArc": "0°..+70°",
           "standard": true,
           "reloads": 10,
-          "slotId": "sJw6fHNBplJ8Qbdw",
           "options": [
             "Earthshaker Cannon / Пушка Сотрясатель",
             "Medusa Siege Cannon / Осадная Пушка Медуза"

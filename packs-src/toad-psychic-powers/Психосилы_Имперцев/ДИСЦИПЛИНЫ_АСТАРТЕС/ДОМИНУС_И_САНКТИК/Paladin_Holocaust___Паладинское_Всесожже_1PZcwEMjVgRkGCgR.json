@@ -1,0 +1,47 @@
+{
+  "name": "Paladin Holocaust / Паладинское Всесожжение",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "JsRAhcVWBFWdO93Q",
+  "system": {
+    "description": "<p>Псайкер формирует огненный шар из гнева своих собратьев, поражая врагов ослепляющим ярким белым шаром пламени.</p><p>В раунд только один Паладин в отряде может манифестировать эту психосилу.</p>",
+    "notes": "Урон — из карточки; прочие эффекты по тексту применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Доминус и санктик",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "blast",
+    "extraTypes": [],
+    "requirement": "Sunburst",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "2d10+PR*3",
+    "damageType": "rending",
+    "penetration": "PR",
+    "effect": "Атака, Психический Взрыв (PR×2), Стрельба, Секреты Отряда (Паладины). Психотест: W–30. Треб.: PR 6+, Sunburst. Псайкер формирует огненный шар из гнева своих собратьев, поражая врагов ослепляющим ярким белым шаром пламени. В раунд только один Паладин в отряде может манифестировать эту психосилу.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ДОМИНУС И САНКТИК», стр. 70"
+  },
+  "_id": "1PZcwEMjVgRkGCgR",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!1PZcwEMjVgRkGCgR"
+}

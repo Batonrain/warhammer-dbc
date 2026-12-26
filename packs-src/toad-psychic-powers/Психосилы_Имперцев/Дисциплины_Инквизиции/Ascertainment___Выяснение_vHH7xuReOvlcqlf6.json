@@ -1,0 +1,47 @@
+{
+  "name": "Ascertainment / Выяснение",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "33i7llghDuYWx5cS",
+  "system": {
+    "description": "<p>Псайкер силой проникает в сознание цели и вырывает из нее нужные фрагменты. В отличии от утонченной телепатии, эта психосила зачастую нужна в пылу боя, чтобы добыть информацию и отступить. Псайкер получает воспоминания, словно бы читал ее мысли 4 хода подряд, взамен нанося 1d10 урона в I и W себе и жертве.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 400,
+    "discipline": "Дисциплины Инквизиции",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "For. Lore (Psykers)+20, Mind Probe",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×1м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Атака, Изменение. Психотест: W–30 vs W+0. Треб.: PR 4+, For. Lore (Psykers)+20, Mind Probe. Псайкер силой проникает в сознание цели и вырывает из нее нужные фрагменты. В отличии от утонченной телепатии, эта психосила зачастую нужна в пылу боя, чтобы добыть информацию и отступить. Псайкер получает воспоминания, словно бы читал ее мысли 4 хода подряд, взамен нанося 1d10 урона в I и W себе и жертве.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплины Инквизиции», стр. 82"
+  },
+  "_id": "vHH7xuReOvlcqlf6",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!vHH7xuReOvlcqlf6"
+}

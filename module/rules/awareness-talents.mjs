@@ -29,6 +29,8 @@
 
 import { itemHasName, helmetWorn } from "./predicates.mjs";
 import { unnaturalRating, unnaturalDegreeBonus } from "./unnatural-characteristic.mjs";
+import { lightPenaltyImmunityReason } from "./vision-penalty-immunity.mjs";
+import { hasBlackEyesDarknessImmunity } from "./black-eyes.mjs";
 
 /** Короткий ключ → { ключ Возможности, имя Таланта }. */
 export const AWARENESS_TALENTS = {
@@ -164,6 +166,21 @@ export function awarenessTalentRules(actor, ctx = {}) {
   }
 
   return rules;
+}
+
+/**
+ * Плохой свет в тесте Awareness (ответ Сергея 26.12, 10А: книга числа не даёт, берём
+ * стрелковые −10/−30). Ночное Зрение, визоры, Второе Зрение и Чёрные Глаза гасят;
+ * тест на другое чувство (слух, нюх) — без штрафа. Источник «awarenessLight» (rules/sources.mjs).
+ */
+export function awarenessLightRules(actor, ctx = {}) {
+  if (!isAwarenessCtx(ctx) || (ctx.sense && ctx.sense !== "sight")) return [];
+  const immune = lightPenaltyImmunityReason(actor) ?? (hasBlackEyesDarknessImmunity(actor) ? "Чёрные Глаза" : null);
+  return [["dim", "Слабый свет", -10], ["dark", "Тьма", -30]].map(([key, label, value]) => ({
+    id: `awareness.light.${key}`, when: {},
+    label: immune ? `${label} (${immune}: штрафа нет)` : label,
+    effects: [{ kind: "rollBonus", target: "skill:awareness", value: immune ? 0 : value, askOnly: true }]
+  }));
 }
 
 /**

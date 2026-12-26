@@ -1,0 +1,47 @@
+{
+  "name": "Gut–Rot / Гнилые Кишки",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "UnAPnzlqlosCXQHu",
+  "system": {
+    "description": "<p>Псайкер сосредотачивает варп–энергию в одном из видимых им сквигов, прежде чем ради потехи подорвать его с яркой вспышкой зеленой энергии. Подобный взрыв сносит ряды вражеской пехоты – и иногда не только вражеской. Целями этой психосилы могут быть Сквиги и все их вариации, кроме Сквигготов и им подобных. Цель психосилы погибает, раздуваясь и взрываясь в ярком, зеленом взрыве со следующим шаблоном, где X – размер сквига+1.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 550,
+    "discipline": "Звероголова",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 4,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение. Психотест: W–30. Треб.: PR 4+. Псайкер сосредотачивает варп–энергию в одном из видимых им сквигов, прежде чем ради потехи подорвать его с яркой вспышкой зеленой энергии. Подобный взрыв сносит ряды вражеской пехоты – и иногда не только вражеской. Целями этой психосилы могут быть Сквиги и все их вариации, кроме Сквигготов и им подобных. Цель психосилы погибает, раздуваясь и взрываясь в ярком, зеленом взрыве со следующим шаблоном, где X – размер сквига+1.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «ЗВЕРОГОЛОВА», стр. 52"
+  },
+  "_id": "9BPEq89RsuqA9d7g",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!9BPEq89RsuqA9d7g"
+}

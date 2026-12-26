@@ -44,7 +44,8 @@
     "damageStates": [],
     "notes": "<p><b>Адептус Механикус (Тагмата).</b> Древний быстрый танк-эскадрон. <b>Тяжёлый Вспышковый Щит</b> 1–45/10. <b>Ноосферное Управление</b> (Импланты Механикум → I вместо A/BS), Гальванические Двигатели (переброс Ландшафта). Опция: Анбарический Коготь (разряд 3 м).</p>",
     "gmNotes": "",
-    "availability": 3
+    "availability": 3,
+    "bookSource": "DoomBC — Машины, стр. 78"
   },
   "items": [
     {
@@ -119,7 +120,6 @@
           "vArc": "−35°..+70°",
           "standard": true,
           "reloads": 10,
-          "slotId": "1qOs3qQ1InGgsWad",
           "options": [
             "Lightning Cannon / Молниевая Пушка",
             "Pulsar Fusil / Пульсарная Фузея"
@@ -217,7 +217,6 @@
           "vArc": "−32°..+42°",
           "standard": false,
           "reloads": 10,
-          "slotId": "L73AJ15ynGVs02c1",
           "options": [
             "Volkite Charger / Волькитовый Разрядник"
           ]
@@ -314,7 +313,6 @@
           "vArc": "−32°..+42°",
           "standard": false,
           "reloads": 10,
-          "slotId": "IVoGnGOdIa3o7aCF",
           "options": [
             "Volkite Charger / Волькитовый Разрядник"
           ]

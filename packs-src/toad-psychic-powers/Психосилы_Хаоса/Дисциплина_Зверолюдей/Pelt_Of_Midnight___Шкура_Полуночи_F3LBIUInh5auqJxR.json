@@ -1,0 +1,47 @@
+{
+  "name": "Pelt Of Midnight / Шкура Полуночи",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "oW4fVgm0C4VJHzHO",
+  "system": {
+    "description": "<p>Шаман окутывает себя и до PR союзников в тени, которые материализуются из варпа. Эти тени пожирают сам свет и адаптируются к окружающей реальности. Цели получают +PR×5 к тестам Stealth в тусклом свете, темноте и в любой природной зоне, кроме полей и могут перебрасывать неудачные тесты Dodge один раз за раунд если они находятся в Тусклом Свете или Темноте. Кроме того, любые стрелковые атаки по ним получают штраф –20, если атакующий не видит в темноте или не имеет психического чутья.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 450,
+    "discipline": "Дисциплина Зверолюдей",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 5,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": true,
+    "sustainAction": "half",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение (PR). Психотест: W–20. Треб.: PR 5+. Шаман окутывает себя и до PR союзников в тени, которые материализуются из варпа. Эти тени пожирают сам свет и адаптируются к окружающей реальности. Цели получают +PR×5 к тестам Stealth в тусклом свете, темноте и в любой природной зоне, кроме полей и могут перебрасывать неудачные тесты Dodge один раз за раунд если они находятся в Тусклом Свете или Темноте. Кроме того, любые стрелковые атаки по ним получают штраф –20, если атакующий не видит в темноте или не имеет психического чутья.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Зверолюдей», стр. 91"
+  },
+  "_id": "F3LBIUInh5auqJxR",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!F3LBIUInh5auqJxR"
+}

@@ -1,0 +1,47 @@
+{
+  "name": "Premorphic Resonance / Преморфный Резонанс",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "a5E7D9H1JfIjm8vx",
+  "system": {
+    "description": "<p>Псайкер взирает в нити будущего и зрит его, прежде чем поведать своим союзникам о нем, даровав им успехи в их начинаниях. Следующий не–атакующий тест на Характеристику или Навык, кроме Знаний, Избеганий и психотестов, что совершит цель до начала своего следующего Хода, получит бонус +5×PR. Этот бонус можно применять для атакующих тестов против ксеносов, против которых у цели есть талант Hatred. На каждую расу Hatred нужно покупать отдельно.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 500,
+    "discipline": "Ксеночищение",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Изменение (PR). Психотест: W–30. Треб.: PR 6+. Псайкер взирает в нити будущего и зрит его, прежде чем поведать своим союзникам о нем, даровав им успехи в их начинаниях. Следующий не–атакующий тест на Характеристику или Навык, кроме Знаний, Избеганий и психотестов, что совершит цель до начала своего следующего Хода, получит бонус +5×PR. Этот бонус можно применять для атакующих тестов против ксеносов, против которых у цели есть талант Hatred. На каждую расу Hatred нужно покупать отдельно.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «КСЕНОЧИЩЕНИЕ», стр. 71"
+  },
+  "_id": "CTPOvq2v9SPxk3Ea",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!CTPOvq2v9SPxk3Ea"
+}

@@ -79,7 +79,8 @@ export const SKILL_SPECIALIZATIONS = {
   navigation: [
     S("surface", "Surface", "Поверхность"),
     S("stellar", "Stellar", "Межпланетная"),
-    S("warp",    "Warp",    "Варп")
+    // Варп неизученной нельзя — домашнее правило Сергея 26.12 (книга, стр. 57, позволяет −20).
+    S("warp",    "Warp",    "Варп", { cannotUntrained: true })
   ],
 
   // ── Вождение — три отдельных навыка со своими Характеристиками ────────

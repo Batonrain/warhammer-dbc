@@ -51,7 +51,8 @@
     "damageStates": [],
     "notes": "<p><b>Легионы / Хаос.</b> Осадный танк (Vindicator): корпусная Пушка Разрушитель. <b>Осадная</b> (Siege).</p>",
     "gmNotes": "",
-    "availability": 3
+    "availability": 3,
+    "bookSource": "DoomBC — Машины, стр. 45"
   },
   "items": [
     {
@@ -832,7 +833,6 @@
           "vArc": "0°..+45°",
           "standard": true,
           "reloads": 10,
-          "slotId": "lTgIM504Hty5xstx",
           "options": [
             "Demolisher Cannon / Пушка Разрушитель",
             "Vanquisher Battle Cannon / Боевая Пушка Покоритель"

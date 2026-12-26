@@ -76,8 +76,8 @@ export function psyArmItems(key, power, { pr = 0, tb = 0, wb = 0 } = {}) {
     case "electricArc": return [weapon(power, key, "Электродуга", melee("2р", 0, { damageType: "energy", damageSubtype: "electrical", damage: `2d10+${2 * tb}`, penetration: pr,
       weaponProps: [{ key: "contained" }, { key: "haywire", rating: 0 }, { key: "powerField" }, { key: "shocking", rating: 0 }],
       special: `T против Shocking −${2 * pr}; Haywire +${Math.floor(pr / 3)}.` }), { psyArmPr: pr })];
-    case "tkHands": return [weapon(power, key, "Телекинетические руки", melee("1р", 5 * pr, { damageType: "impact", damageSubtype: "crushing", damage: `1d5-3+${wb}`, penetration: 0,
-      weaponProps: [{ key: "contained" }, { key: "unseen" }], special: "Безоружная атака телекинетической рукой: W вместо WS, W.b вместо S.b." }), { [ATTACK_CHAR_FLAG]: "wp" })];
+    case "tkHands": return [weapon(power, key, "Телекинетические руки", melee("1р", 5 * pr, { damageType: "impact", damageSubtype: "crushing", damage: "1d5-3", penetration: 0,
+      weaponProps: [{ key: "contained" }, { key: "unseen" }], special: "Безоружная атака телекинетической рукой: W вместо WS, W.b вместо S.b (прибавляется при ударе, как S.b)." }), { [ATTACK_CHAR_FLAG]: "wp" })];
     case "ridingFlame": return [
       { name: "Flyer / Летун (X)", type: "trait", img: "icons/svg/wing.svg", effects: [],
         system: { benefit: "Верхом на Пламени: летает на огненной тяге.", hasRating: true, rating: pr },

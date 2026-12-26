@@ -93,7 +93,7 @@ describe("«Растраты»: −1 Inf.b в расчёте стартовог�
 describe("«Любой предмет снаряжения» (Богатство)", () => {
   it("совпадает по категориям с магазином Очков Снаряжения", () => {
     expect(EQUIP_ANY_PACK).toBe("physical");
-    expect(EQUIP_SHOP_PACKS).toEqual(["weapons", "armor", "gear", "ammunition", "implants", "tools", "shields"]);
+    expect(EQUIP_SHOP_PACKS).toEqual(["weapons", "armor", "gear", "ammunition", "implants", "tools", "shields", "chemistry"]);
   });
 });
 

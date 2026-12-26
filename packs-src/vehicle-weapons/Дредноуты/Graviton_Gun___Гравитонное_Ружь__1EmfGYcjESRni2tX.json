@@ -75,7 +75,8 @@
       "reloads": 10,
       "sourceSize": 2
     },
-    "damageSubtype": "crushing"
+    "damageSubtype": "crushing",
+    "bookSource": "DoomBC — Основная книга, стр. 171"
   },
   "_id": "1EmfGYcjESRni2tX",
   "effects": [],

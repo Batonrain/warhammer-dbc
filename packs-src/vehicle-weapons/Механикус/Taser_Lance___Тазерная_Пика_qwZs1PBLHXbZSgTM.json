@@ -68,7 +68,8 @@
       "reloads": 10,
       "sourceSize": 1
     },
-    "damageSubtype": "electrical"
+    "damageSubtype": "electrical",
+    "bookSource": "DoomBC — Основная книга, стр. 210"
   },
   "_id": "qwZs1PBLHXbZSgTM",
   "effects": [],

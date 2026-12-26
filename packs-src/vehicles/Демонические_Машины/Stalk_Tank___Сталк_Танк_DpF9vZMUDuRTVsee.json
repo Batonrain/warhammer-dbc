@@ -46,7 +46,8 @@
     "damageStates": [],
     "notes": "<p><b>Хаос — демон-движок разведки.</b> Stalk-Tank: шестиногий шагоход-разведчик и засадный охотник, Scythe-Leg на ногах + Mantis Claws на руках (может проводить Захват против целей Размером ≤1), Тяжёлый Огнемёт в пасти (можно как укус, если из него не стреляли в этот Ход), орудие в башне на выбор. Пилот — заточённый демон (<b>+5 A</b>, Athletics+10, Stealth+10; WS/BS/A задаются ритуалом вселения). <b>Вездеходный</b>, <b>Длинные Ноги</b>, <b>Тихий Ход</b>, <b>Многоногая (4)</b>, <b>Саркофаг</b>.</p>",
     "gmNotes": "",
-    "availability": 1
+    "availability": 1,
+    "bookSource": "DoomBC — Машины, стр. 83"
   },
   "items": [
     {
@@ -538,7 +539,6 @@
           "vArc": "—",
           "standard": true,
           "reloads": 10,
-          "slotId": "ArDkO1geQdIZbHR2",
           "options": [
             "Scythe-Leg / Нога-Коса (Сталк-Танк)"
           ]
@@ -636,7 +636,6 @@
           "vArc": "—",
           "standard": true,
           "reloads": 10,
-          "slotId": "YmhdzqPH1He7mFxC",
           "options": [
             "Scythe-Leg / Нога-Коса (Сталк-Танк)"
           ]
@@ -737,7 +736,6 @@
           "vArc": "—",
           "standard": true,
           "reloads": 10,
-          "slotId": "lTTGnvDq4mEYGnda",
           "options": [
             "Mantis Claws / Клешни Богомола (Сталк-Танк)"
           ]
@@ -834,7 +832,6 @@
           "vArc": "—",
           "standard": true,
           "reloads": 10,
-          "slotId": "zwBFC1MpXNGqlC45",
           "options": [
             "Mantis Claws / Клешни Богомола (Сталк-Танк)"
           ]
@@ -935,7 +932,6 @@
           "vArc": "—",
           "standard": true,
           "reloads": 10,
-          "slotId": "xratj2fjPUUr0ScP",
           "options": [
             "Heavy Flamer / Тяжёлый Огнемёт"
           ]
@@ -1036,7 +1032,6 @@
           "vArc": "−5°..+90°",
           "standard": true,
           "reloads": 10,
-          "slotId": "qRj6x9E3jQIUwuhh",
           "options": [
             "Reaper Autocannon / Автопушка Жнец",
             "Twin Heavy Flamer / Спаренный Тяжёлый Огнемёт",

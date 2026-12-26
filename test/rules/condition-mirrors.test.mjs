@@ -270,3 +270,21 @@ describe("mirrorHint: чем поднята метка прямо сейчас",
     expect(mirrorHint(a, "marked")).toBe("Аватар Резни");
   });
 });
+
+// Калечащее (Crippling, core стр. 167): раны с шипами живут в system.crippledWounds,
+// Состояние «Калечение» — их зеркало. Раньше это были два несвязанных места: урон
+// писал раны, лечение и снятие вручную гасили только Состояние — рана не уходила
+// никак (жалоба Сергея 25.12).
+describe("Калечение — зеркало system.crippledWounds", () => {
+  const wound = { location: "body", locationLabel: "Торс", rating: 3, damageType: "rending" };
+  it("есть рана — Состояние стоит, подсказка называет место и рейтинг", () => {
+    const a = actor({ system: { crippledWounds: [wound] } });
+    expect(readMirror(a, "crippling")).toBe(true);
+    expect(mirrorHint(a, "crippling")).toContain("Торс (3)");
+    expect(readMirror(actor({ system: { crippledWounds: [] } }), "crippling")).toBe(false);
+  });
+  it("снятие гасит сами раны, а не отражение", () => {
+    expect(mirrorClearPatch("crippling")).toEqual({ "system.crippledWounds": [] });
+    expect(isMirrorClearable("crippling")).toBe(true);
+  });
+});

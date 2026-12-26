@@ -1,0 +1,47 @@
+{
+  "name": "Malodorous Pall / Зловонная Пелена",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "1DjShxZ1TiOUysoT",
+  "system": {
+    "description": "<p>Псайкер напевает хриплым голосом и призывает облако спор, болезни, чумы и мух, которые накрывают врага.</p><p>Конус этой атаки имеет 60°. Цели, что получили попадание от этой атаки, должны пройти тест S+10 или A+10 чтобы отогнать от себя мух, что налипли на них, или получить штраф –20 к тестам BS до конца следующего раунда.</p><p>Персонажи с Покровительством Нургла иммунны к этой психосиле.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 250,
+    "discipline": "nurgle",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "breath",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 2,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": 10,
+    "action": "half",
+    "range": "PR×7м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Атака, Психическое Дыхание, Стрельба. Психотест: W+10. Треб.: PR 2+. Псайкер напевает хриплым голосом и призывает облако спор, болезни, чумы и мух, которые накрывают врага. Конус этой атаки имеет 60°. Цели, что получили попадание от этой атаки, должны пройти тест S+10 или A+10 чтобы отогнать от себя мух, что налипли на них, или получить штраф –20 к тестам BS до конца следующего раунда. Персонажи с Покровительством Нургла иммунны к этой психосиле.",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «Дисциплина Нургла», стр. 94"
+  },
+  "_id": "h62FtJbO8HgXqwzk",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!h62FtJbO8HgXqwzk"
+}

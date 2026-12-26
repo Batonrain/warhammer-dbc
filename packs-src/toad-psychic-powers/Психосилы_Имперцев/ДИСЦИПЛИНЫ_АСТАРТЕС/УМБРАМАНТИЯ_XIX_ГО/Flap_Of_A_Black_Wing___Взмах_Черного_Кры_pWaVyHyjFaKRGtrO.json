@@ -1,0 +1,47 @@
+{
+  "name": "Flap Of A Black Wing / Взмах Черного Крыла",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "Xc25XE6QIpwxbOeI",
+  "system": {
+    "description": "",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
+    "cost": 600,
+    "discipline": "Умбрамантия XIX–го",
+    "subtype": "",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Unkindness Of Deliverance",
+    "prRequired": 6,
+    "veilMin": null,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "full",
+    "range": "PR×10м",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Генное Наследие, Изменение (PR). Психотест: W–30. Треб.: PR 6+, Unkindness Of Deliverance. ",
+    "bookSource": "DoomBC — Жабья Книга Псайкеров, «УМБРАМАНТИЯ XIX–ГО», стр. 62"
+  },
+  "_id": "pWaVyHyjFaKRGtrO",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!pWaVyHyjFaKRGtrO"
+}
