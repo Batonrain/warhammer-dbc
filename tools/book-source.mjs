@@ -14,10 +14,16 @@
 
 const NS = "warhammer-dbc";
 
-/** Текст страницы без ссылок: @UUID[...]{Подпись} -> Подпись. */
-// Ссылка с подписью целиком в «ёлочках» поставлена в исходнике руками (таблица эскадр
-// Книги Пустоты): сборка таких не делает — подпись у неё имя документа, — поэтому она остаётся.
-export const unlink = (html) => String(html ?? "").replace(/@UUID\[[^\]]+\]\{([^}]*)\}/g, (m, label) => /^«[^«»]*»$/.test(label) ? m : label);
+/**
+ * Текст страницы без ссылок: @UUID[...]{Подпись} -> Подпись.
+ * Ссылка с подписью целиком в «ёлочках» бывает ручной (таблица эскадр Книги Пустоты,
+ * врезки «Логис-кельи») и тогда остаётся. Но и сборка ставит такие: корабли зовутся
+ * «Мясник» вместе с кавычками. Своя — та, чью подпись индекс сборки ведёт на тот же uuid.
+ * @param {string} html
+ * @param {Map<string,string>} [index]  индекс ссылок сборки (linkIndexFrom)
+ */
+export const unlink = (html, index = new Map()) => String(html ?? "").replace(/@UUID\[([^\]]+)\]\{([^}]*)\}/g,
+  (m, uuid, label) => /^«[^«»]*»$/.test(label) && index.get(label) !== uuid ? m : label);
 
 const bySort = (a, b) => (a.sort ?? 0) - (b.sort ?? 0);
 
@@ -35,8 +41,9 @@ function outline(page) {
  * Исходник книги по документам её компендиума.
  * @param {object} existing  прежний исходник — из него берётся описание книги
  * @param {object[]} docs    документы компендиума (JournalEntry со страницами)
+ * @param {Map<string,string>} [index]  индекс ссылок сборки — см. unlink
  */
-export function bookSource(existing, docs) {
+export function bookSource(existing, docs, index) {
   return {
     slug: existing.slug,
     title: existing.title,
@@ -58,7 +65,7 @@ export function bookSource(existing, docs) {
         // JSON.stringify выбросит — но у книг без разметки не должно появиться
         // и его, иначе круговорот покажет правку на ровном месте.
         ...outline(page),
-        html: unlink(page.text?.content)
+        html: unlink(page.text?.content, index)
       }))
     }))
   };

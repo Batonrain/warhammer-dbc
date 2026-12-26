@@ -11,9 +11,9 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { bookDocuments } from "../../tools/book-docs.mjs";
+import { bookDocuments, linkIndexFrom } from "../../tools/book-docs.mjs";
 import { bookSource } from "../../tools/book-source.mjs";
-import { abs, SRC_ROOT } from "../../tools/packs.mjs";
+import { abs, LIBRARY_PACKS, SRC_ROOT } from "../../tools/packs.mjs";
 
 const BOOKS_DIR = abs(`${SRC_ROOT}/books`);
 const slugs = readdirSync(BOOKS_DIR).filter(f => f.endsWith(".json")).map(f => f.replace(/\.json$/, ""));
@@ -31,6 +31,18 @@ describe("круговорот книг: исходник не меняется"
     const data = read(slug);
     expect(roundTrip(data, slug)).toEqual(data);
   });
+});
+
+// Со ссылками, как в CI: пустой индекс выше не видел, что сборка сама ссылается на
+// корабли с именем в «ёлочках» («Мясник»), а извлечение принимало такую ссылку за
+// ручную и оставляло — с каждым круговоротом их становилось больше (PR #611).
+describe("круговорот со ссылками сборки", () => {
+  const index = linkIndexFrom(LIBRARY_PACKS.map(p => ({ ...p, dir: abs(p.src) })));
+
+  it("Книга Пустоты: ссылки сборки снимаются, ручные остаются", () => {
+    const data = read("void");
+    expect(bookSource(data, bookDocuments({ slug: "void" }, data, index), index)).toEqual(data);
+  }, 60000);
 });
 
 describe("разметка разбора закладок", () => {

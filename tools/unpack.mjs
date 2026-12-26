@@ -40,7 +40,7 @@ import { join } from "node:path";
 import { NAME_LIMIT, safe } from "./pack-file-name.mjs";
 import { JOURNAL_PACKS, LIBRARY_PACKS, ROOT, SRC_ROOT, abs, isPacksBusy, reportBusy } from "./packs.mjs";
 import { bookSource } from "./book-source.mjs";
-import { bookDocIds } from "./book-docs.mjs";
+import { bookDocIds, linkIndexFrom } from "./book-docs.mjs";
 import { currentSourceFingerprints, readStamp, recordSources, sourcesChangedSince, writeStamp } from "./pack-stamp.mjs";
 import { allFingerprints } from "./pack-fingerprint.mjs";
 import { uncommittedPacksSrc } from "./git-status.mjs";
@@ -215,6 +215,8 @@ if (behind.length) {
 // Книги извлекаются во временную папку по документу на файл, а в исходник
 // пишутся одним файлом на книгу: так их читает импорт в мире.
 const tmp = mkdtempSync(join(tmpdir(), "dbc-unpack-"));
+// Тот же индекс, что у сборки: по нему извлечение узнаёт её ссылки (book-source.mjs, unlink).
+const linkIndex = linkIndexFrom(LIBRARY_PACKS.map(p => ({ ...p, dir: abs(p.src) })));
 const bookBehind = [];
 const stagedBooks = [];   // {slug, file, source} — записываются только без отказа
 try {
@@ -244,7 +246,7 @@ try {
       continue;
     }
 
-    stagedBooks.push({ slug: b.slug, file, source: bookSource(existing, docs) });
+    stagedBooks.push({ slug: b.slug, file, source: bookSource(existing, docs, linkIndex) });
   }
 
   // Та же отсрочка записи, что и у библиотек выше: ни одна книга не
