@@ -55,8 +55,8 @@ describe("Связывающее: кнопки освобождения", () => 
   });
 });
 
-describe("Связывающее: «перерезать путы» у чужого актора — через ГМа", () => {
-  it("игрок режет путы NPC-союзнику ГМа: запрос уходит ГМу, локальной записи нет, карточка есть", async () => {
+describe("Связывающее: «перерезать путы» у чужого актора — через МИ", () => {
+  it("игрок режет путы NPC-союзнику МИ: запрос уходит МИ, локальной записи нет, карточка есть", async () => {
     const prev = { socket: globalThis.game.socket, users: globalThis.game.users, user: globalThis.game.user };
     const emitted = [];
     globalThis.game.socket = { emit: (_c, p) => emitted.push(p) };

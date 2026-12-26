@@ -34,16 +34,17 @@ describe("таблица Реквизиции узлов совпадает с �
   const html = (() => {
     const text = fs.readFileSync(path.join(PACKS_SRC, "books", "void.json"), "utf8");
     // Тело страницы — одна JSON-строка; ищем таблицу по её заголовку.
-    const m = text.match(/Таблица Реквизиции узлов<\/strong>[\s\S]*?<\/tbody><\/table>/);
+    // v4 (24.12.2026): таблицы Реквизиции и Качества узлов идут одной таблицей
+    const m = text.match(/Таблица Реквизиции узлов<\/th>[\s\S]*?(?=Таблица Качества узлов)/);
     expect(m, "таблица «Реквизиция узлов» в Книге Пустоты").toBeTruthy();
     return m[0];
   })();
-  const rows = [...html.matchAll(/<tr><td>([^<]+)<\/td><td>([-+−–]?\d+)<\/td><\/tr>/g)]
+  const rows = [...html.matchAll(/<tr><td[^>]*>([^<]+)<\/td><td>([-+−–]?\d+)<\/td><\/tr>/g)]
     .map(m => [m[1], Number(m[2].replace(/[−–]/, "-"))]);
 
-  it("четыре строки: оружейные −30, эфирные −20, энергетические −10, структурные 0", () => {
+  it("четыре строки: орудийные −30, эфирные −20, энергетические −10, структурные 0", () => {
     expect(rows.map(r => r[1])).toEqual([-30, -20, -10, 0]);
-    expect(rows[0][0]).toMatch(/^Оружейные/);
+    expect(rows[0][0]).toMatch(/^Орудийные/);
     expect(rows[1][0]).toMatch(/^Эфирные/);
     expect(rows[2][0]).toMatch(/^Энергетические/);
     expect(rows[3][0]).toMatch(/^Структурные/);
@@ -60,9 +61,10 @@ describe("таблица Реквизиции узлов совпадает с �
   });
   it("таблица Качества узлов — те же числа, что у обычного Качества", () => {
     const m = html.length && fs.readFileSync(path.join(PACKS_SRC, "books", "void.json"), "utf8")
-      .match(/Таблица Качества узлов<\/strong>[\s\S]*?<\/tbody><\/table>/);
-    const q = Object.fromEntries([...m[0].matchAll(/<td>(\w+)\.Q<\/td><td>([-+−–]?\d+)<\/td>/g)]
-      .map(r => [r[1].toLowerCase(), Number(r[2].replace(/[−–]/, "-"))]));
+      .match(/Таблица Качества узлов<\/th>[\s\S]*?(?=Таблица Модификаторов реквизиции)/);
+    const full = { comm: "common" };   // v4 пишет «Comm.Q»
+    const q = Object.fromEntries([...m[0].matchAll(/<td[^>]*>(\w+)\.Q<\/td><td>([-+−–]?\d+)<\/td>/g)]
+      .map(r => [full[r[1].toLowerCase()] ?? r[1].toLowerCase(), Number(r[2].replace(/[−–]/, "-"))]));
     expect(q).toEqual({ poor: qualityMod("poor"), common: qualityMod("common"),
       good: qualityMod("good"), best: qualityMod("best") });
   });
@@ -150,13 +152,13 @@ describe("requisitionPlan для узла: Редкость + Качество +
     expect(requisitionPlan(a, { item: comp({ rarity: -1, kind: "bridge" }), node: true }).total).toBe(10);
     expect(requisitionPlan(a, { item: comp({ rarity: 4, kind: "bridge" }), node: true, rarity: 0 }).total).toBe(0);
   });
-  it("тип узла можно задать вручную (ГМ решил по-своему)", () => {
+  it("тип узла можно задать вручную (МИ решил по-своему)", () => {
     const p = requisitionPlan(a, { item: comp({ kind: "bridge", rarity: 0 }), node: true, nodeType: "weapon" });
     expect(p.node).toBe("weapon");
     expect(p.total).toBe(-30);
     expect(requisitionPlan(a, { item: comp({ kind: "bridge", rarity: 0 }), node: true, nodeType: "мусор" }).node).toBe("structural");
   });
-  it("поправка ГМа и Качество — обычные: местная распространённость прибавляется", () => {
+  it("поправка МИ и Качество — обычные: местная распространённость прибавляется", () => {
     expect(requisitionPlan(a, { item: comp({ kind: "bridge", rarity: 0 }), node: true, local: -10 }).total).toBe(-10);
   });
   it("без node — обычная реквизиция предмета, ничего не меняется", () => {

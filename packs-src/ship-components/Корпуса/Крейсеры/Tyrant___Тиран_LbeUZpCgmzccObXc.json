@@ -6,30 +6,42 @@
   "system": {
     "hullClass": "Крейсеры",
     "sp": 61,
-    "rarity": 0,
+    "rarity": 1,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "",
+    "aspects": "In-build (Торпедный аппарат образца «Марс» (Н), 1/2), Long Range (+2; макробатареи)",
     "description": "",
     "notes": "",
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "inbuild",
+        "rating": "Торпедный аппарат образца «Марс» (Н), 1/2"
+      },
+      {
+        "key": "longRange",
+        "rating": 2,
+        "rating2": "макробатареи"
+      }
+    ],
     "hull": {
-      "spaceMax": 77,
+      "spaceMax": 81,
       "powerGen": 0,
       "turnArc": "45°",
       "weaponCapacity": "Н1, ПБ2, ЛБ2",
-      "hullIntegrity": 70
+      "hullIntegrity": 70,
+      "crew": 90000
     },
     "chars": {
       "speed": 5,
       "manoeuvrability": 10,
-      "detection": 10,
+      "detection": 0,
       "voidShields": 0,
       "armour": 20,
-      "turretRating": 2
+      "turretRating": 2,
+      "hdw": 6
     },
-    "bookSource": "DoomBC — Книга Пустоты, Крейсеры, стр. 142-159"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Крейсеры», стр. 30"
   },
   "_id": "LbeUZpCgmzccObXc",
   "effects": [],

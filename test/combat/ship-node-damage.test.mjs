@@ -18,10 +18,21 @@ describe("resolveNodeDamage", () => {
     expect(await resolveNodeDamage([], "weapon", "intact", "damaged", fixedRoll(1))).toEqual({});
   });
 
+  it("unpowered (Автономное питание): обесточивание отменяется, повреждение — нет", async () => {
+    const props = [{ key: "unpowered" }];
+    expect((await resolveNodeDamage(props, "weapon", "intact", "unpowered", fixedRoll(1))).revertStatus).toBe("intact");
+    expect(await resolveNodeDamage(props, "weapon", "intact", "damaged", fixedRoll(1))).toEqual({});
+    expect(await resolveNodeDamage([], "weapon", "intact", "unpowered", fixedRoll(1))).toEqual({});
+  });
+
   it("fragileEngine: повреждение двигателя сразу считается разрушением", async () => {
     const props = [{ key: "fragileEngine" }];
     const r = await resolveNodeDamage(props, "drive", "intact", "damaged", fixedRoll(1));
     expect(r.forceStatus).toBe("destroyed");
+  });
+
+  it("fragileEngine на варп-двигателе не срабатывает (Книга Пустоты v4: только плазменный)", async () => {
+    expect(await resolveNodeDamage([{ key: "fragileEngine" }], "warp", "intact", "damaged", fixedRoll(1))).toEqual({});
   });
 
   it("fragileEngine на НЕ-двигателе (kind≠drive/warp) не срабатывает", async () => {

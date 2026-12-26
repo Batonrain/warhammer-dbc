@@ -78,7 +78,7 @@
           <input type="text" data-linkcmd="{{lk.idx}}" value="{{lk.command}}" placeholder="авто" class="cog-b-cmd"/>
           <span class="cog-b-arrow">→</span>
           <select data-linktarget="{{lk.idx}}">{{#each ../page.pageOptions as |o|}}<option value="{{o.id}}" {{#if (eq o.id lk.target)}}selected{{/if}}>{{o.name}}</option>{{/each}}</select>
-          <button type="button" data-linkdel="{{lk.idx}}" class="cog-b-small del">✕</button>
+          <button type="button" data-linkdel="{{lk.idx}}" class="cog-b-small del" title="Удалить ссылку">✕</button>
         </div>
         {{/each}}
       </div>

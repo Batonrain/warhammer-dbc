@@ -22,7 +22,7 @@ import { spendActionPoints, isEncounterActive } from "./action-economy.mjs";
 export async function repairDestroyedWeapon(actor, item) {
   if (!item?.system?.destroyed) return false;
   if (!game.user?.isGM && actor?.isOwner === false) {
-    ui.notifications?.warn(`⚠️ Чинить оружие «${item.name}» может только владелец персонажа или ГМ.`);
+    ui.notifications?.warn(`⚠️ Чинить оружие «${item.name}» может только владелец персонажа или МИ.`);
     return false;
   }
   await item.update({ "system.destroyed": false });
@@ -45,7 +45,7 @@ export async function juryRigWeapon(actor, item) {
   if (!item?.system?.destroyed) return false;
   if (!hasJuryRigging(actor)) { ui.notifications?.warn("⚠️ Нужен Талант Jury Rigging."); return false; }
   if (!game.user?.isGM && actor?.isOwner === false) {
-    ui.notifications?.warn(`⚠️ Чинить «${item.name}» может только владелец персонажа или ГМ.`);
+    ui.notifications?.warn(`⚠️ Чинить «${item.name}» может только владелец персонажа или МИ.`);
     return false;
   }
   if (isEncounterActive() && !(await spendActionPoints(actor, 2, { physical: true }))) {
@@ -70,7 +70,7 @@ export async function fullRepairJuryRigged(actor, item) {
   const orig = juryRiggedOriginal(item);
   if (orig == null) return false;
   if (!game.user?.isGM && actor?.isOwner === false) {
-    ui.notifications?.warn(`⚠️ Чинить «${item.name}» может только владелец персонажа или ГМ.`);
+    ui.notifications?.warn(`⚠️ Чинить «${item.name}» может только владелец персонажа или МИ.`);
     return false;
   }
   await item.update({ "system.quality": orig, "system.destroyed": false, [`flags.warhammer-dbc.-=${JURY_RIGGED_FLAG}`]: null });

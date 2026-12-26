@@ -34,6 +34,8 @@ import { grindFullSb, holdsInGrapple, hasMeleeTalent, reverseStrikeSecondProfile
 import { potenceGripActive } from "../../rules/bronenosets-talents.mjs";
 import { actorIdentityUuids } from "../../combat/command-state.mjs";
 import { sizeOf } from "../../rules/predicates.mjs";
+import { dupletRecoil, dupletActive } from "../../rules/duplet.mjs";
+import { mantisScytheGrappleBonus } from "../../rules/possession-weapon-gifts.mjs";
 
 /**
  * @param {object} v оружие, профиль, состояние актора и уже посчитанные бонусы
@@ -139,14 +141,21 @@ export function buildSelection(v) {
   // Рука Смерти форсирует "1р" безусловно (стр. 46) — Отдача её не блокирует,
   // тот же принцип, что и подавители Отдачи, гейт снят наравне с ними.
   const handOfDeathFused = isFusedToHand(item);
+  // Дуплет (core стр. 171): при Максимальном режиме или Спаренном залпе Отдача (6) вместо (4).
+  // Спаренный залп по умолчанию отмечен — окно открывается с дуплетом; дальше состояние
+  // обновляет resolveSelectionSafe по форме.
+  const dupletR = isMelee ? 0 : dupletRecoil(sys);
+  let dupletOn = dupletR > 0 && wp.extraHits === "twinLinked";
+  const recoilNow = () => Math.max(Number(wp.recoilRating) || 0, dupletOn ? dupletR : 0);
   function computeRangedGripOptions() {
+    const recoil = recoilNow();
     return gripList.map(key => {
       const recoilBlocked = key === "1р" && !recoilSuppressed && !handOfDeathFused
-        && wp.recoilRating > 0 && sBonus < wp.recoilRating;
+        && recoil > 0 && sBonus < recoil;
       return {
         key, label: RANGED_GRIPS[key]?.label || key,
         allowed: !recoilBlocked,
-        reason: recoilBlocked ? `Отдача: нужен S.b ≥ ${wp.recoilRating} для стрельбы одной рукой (сейчас ${sBonus})` : ""
+        reason: recoilBlocked ? `Отдача${dupletOn ? " дуплета" : ""}: нужен S.b ≥ ${recoil} для стрельбы одной рукой (сейчас ${sBonus})` : ""
       };
     });
   }
@@ -406,6 +415,8 @@ export function buildSelection(v) {
     // руки — бонусу нечем помогать приёму Захват.
     const maneuverCapBonus = (isMelee && maneuverKey === "grapple"
       && hasRuleFlag(actor, "mutation.tentacle") && !tentacleBonusSuppressed(actor)) ? 20 : 0;
+    // Дар «Богомолья Коса» (core стр. 131): +10 на Захват за каждую руку-косу.
+    const mantisBon = isMelee && maneuverKey === "grapple" ? mantisScytheGrappleBonus(actor) : 0;
     // Наследие Бойни (H1, стр. 426): +20 к следующей атаке этим оружием после
     // убийства им, −30 вместо того же +20, если следующая атака — Оглушить
     // (нелетальный Приём). Чистое чтение — сам флаг гасится в attack.mjs
@@ -435,6 +446,7 @@ export function buildSelection(v) {
     const maneuverParts = isMelee ? [
       { label: "Приём", value: mDef.wsBonus ?? 0 },
       { label: "Щупальце", value: maneuverCapBonus },
+      { label: "Богомолья Коса", value: mantisBon },
       { label: "Наследие Бойни", value: slaughterBon },
       { label: `Хват для «${mDef.label}»`, value: gripManeuverBon },
       { label: sys.meleeSubtype ?? "", value: swordSubtypeBon },
@@ -503,6 +515,7 @@ export function buildSelection(v) {
    * выбранный Приём недоступным, всё равно уносила бы его в бросок.
    */
   function resolveSelectionSafe(f = {}) {
+    if ("maximal" in f || "twinVolley" in f) dupletOn = dupletActive(sys, f);
     const sel = resolveSelection(f);
     const ok = (opts, key, field = "key") =>
       opts.find(o => o[field] === key)?.allowed ?? true;

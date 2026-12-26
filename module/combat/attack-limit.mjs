@@ -60,6 +60,34 @@ export function canTakeAttackAction(actor, { dendriteFocus = false } = {}) {
   return used < attackActionLimit(actor, { dendriteFocus });
 }
 
+// ── Многорукий (стр. 108): «дополнительную атаку как часть одного действия за каждую пару
+// рук» (отчёт игрока 25.12). Платная атака открывает «действие» на {left: пар сверх первой,
+// ap: его цена, weapons: чем уже били}; атака другим оружием, не дороже открытого действия,
+// идёт в него без ОД. Срок — до начала следующего своего Хода (rules/turn-flags.mjs).
+const ARMS_PAIR_FLAG = "armsPairAction";
+
+/** Войдёт ли эта атака в уже оплаченное действие другой парой рук (apCost — её собственная цена). */
+export function armsPairFreeAttack(actor, item, apCost) {
+  if (!isEncounterActive() || !hasActionEconomy(actor)) return false;
+  const st = actor.getFlag?.(FLAG_SCOPE, ARMS_PAIR_FLAG);
+  return !!st && (Number(st.left) || 0) > 0 && !(st.weapons ?? []).includes(item?.id)
+    && (Number(apCost) || 0) <= (Number(st.ap) || 0);
+}
+
+/** Запомнить атаку для Многорукого: free — вошла в открытое действие, иначе открывает новое. */
+export async function recordArmsPairAttack(actor, item, { free = false, ap = 0, offItem = null } = {}) {
+  if (!isEncounterActive() || !hasActionEconomy(actor)) return;
+  const ids = [item?.id, offItem?.id].filter(Boolean);
+  const st = actor.getFlag?.(FLAG_SCOPE, ARMS_PAIR_FLAG);
+  if (free && st) {
+    await actor.setFlag(FLAG_SCOPE, ARMS_PAIR_FLAG, { ...st, left: (Number(st.left) || 0) - 1, weapons: [...(st.weapons ?? []), ...ids] });
+    return;
+  }
+  const left = multipleArmsAttackBonus(actor);
+  if (left > 0) await actor.setFlag(FLAG_SCOPE, ARMS_PAIR_FLAG, { left, ap: Number(ap) || 0, weapons: ids });
+  else if (st) await actor.unsetFlag(FLAG_SCOPE, ARMS_PAIR_FLAG);
+}
+
 /** Засчитать Атаку в счётчик Хода — вызывать РОВНО ОДИН раз на подтверждённый клик «Бросок!». */
 export async function takeAttackAction(actor) {
   if (!isEncounterActive() || !hasActionEconomy(actor)) return;

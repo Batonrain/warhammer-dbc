@@ -37,6 +37,7 @@ import { conditionRemoveFields } from "../sheets/tabs/conditions.mjs";
 import { expectedPhase } from "../constants/effect-keys.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 import { noteWoundsRestored } from "../combat/heal-target.mjs";
+import { handOffToGM } from "../combat/gm-run.mjs";
 
 export { isCancerousHealingItem };
 
@@ -160,6 +161,7 @@ async function promptConsent(targetName) {
  */
 export async function applyCancerousHealingEffect(casterActor, target, { forced = false } = {}) {
   if (!target) return;
+  if (handOffToGM(casterActor, "cancerousHealing", { targetUuid: target.uuid, forced }, [target])) return;
   const prevContribution = Number(target.getFlag(FLAG, CANCEROUS_HEALING_FLAG)) || 0;
   const { newAblative, newAblativeMax, contribution, missing } = cancerousHealingGrant(target.system, prevContribution);
   const granted = contribution - prevContribution;
@@ -189,7 +191,7 @@ export async function applyCancerousHealingEffect(casterActor, target, { forced 
   try {
     mistrust = await noteWoundsRestored(target, casterActor, granted);
   } catch {
-    mistrust = "Недоверие к Лечению: нет прав на лист цели — штраф −10 (кроме T) на 1 час отметить вручную (нужен ГМ).";
+    mistrust = "Недоверие к Лечению: нет прав на лист цели — штраф −10 (кроме T) на 1 час отметить вручную (нужен МИ).";
   }
 
   const penalty = cancerousHealingPenaltyValue(contribution);

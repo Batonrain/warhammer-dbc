@@ -10,27 +10,23 @@
     "sp": 2,
     "rarity": 5,
     "quality": "common",
-    "hulls": "Все",
-    "aspects": "",
-    "description": "",
+    "hulls": "Рейдеры, Фрегаты, Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+    "aspects": "Archeotech, External, Aimer (+5)",
+    "description": "<p>Больше чем просто блок авгуров, логис-целеуказатель использует почти еретическую цепь когитаторов Тёмной эры технологий, тем самым обеспечивая чрезвычайно точное прицеливание.</p>",
     "notes": "",
     "essential": true,
-    "external": false,
+    "external": true,
     "damaged": false,
     "lcBonus": 0,
     "pcBonus": 0,
-    "modChar": "",
-    "modValue": 0,
+    "modChar": "detection",
+    "modValue": 15,
     "shipProps": [
       {
         "key": "archeotech"
       },
       {
         "key": "external"
-      },
-      {
-        "key": "sensitive",
-        "rating": 5
       },
       {
         "key": "aimer",
@@ -60,7 +56,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Комплекс авгуров», стр. 65"
   },
   "_id": "7tdey8d1JodSKdxZ",
   "effects": [],

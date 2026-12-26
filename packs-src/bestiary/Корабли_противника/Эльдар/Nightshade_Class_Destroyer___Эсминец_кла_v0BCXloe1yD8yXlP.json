@@ -1,0 +1,733 @@
+{
+  "name": "Nightshade Class Destroyer / Эсминец класса «Белладонна»",
+  "type": "ship",
+  "img": "systems/warhammer-dbc/assets/actor-icons/ship.svg",
+  "folder": "qJpNZZ3N6ywWzJjy",
+  "system": {
+    "shipType": "frigate",
+    "shipRelation": "enemy",
+    "voidShieldsDown": false,
+    "origin": "Эльдар",
+    "captain": "",
+    "influence": 0,
+    "spMax": 5,
+    "passengersAboard": 0,
+    "supplies": {
+      "value": 6
+    },
+    "defilement": 0,
+    "crewIsChaos": false,
+    "gallerpoxInfected": false,
+    "distortions": [],
+    "hullIntegrity": {
+      "value": 20,
+      "max": 20
+    },
+    "crew": {
+      "population": 100,
+      "morale": 101,
+      "moraleMax": 101,
+      "rating": "Искусный"
+    },
+    "officers": [],
+    "history": {
+      "key": "",
+      "shipProps": []
+    },
+    "spirit": {
+      "key": "",
+      "shipProps": []
+    },
+    "notes": "<p><strong>Фрегат | «Белладонна» | T 90° | HI: 20</strong></p><p><strong>Свойства:</strong> Shooting On The Move, Control Features (+10/Tech-Use при ремонте, пока мостик цел), Aimer (+5)</p><p><em>Узлы без записи в компендиуме (только название, без бонусов; числа профиля уже итоговые):</em> Пустотные щиты: Голополе (Xenotech (Eldar/D), Голографическое скрытие, Энергетическое вмешательство, Replacer (Пустотные щиты)); Мостик: Мостик провидцев (Control Features (+10/Tech-Use)†); Система жизнеобеспечения: Психокостяные контуры; Жилые отсеки: Покои экипажа; Комплекс авгуров: Рунные авгуры (External, RNG 20); Рунный когитатор наведения (Aimer (+5)†, Xenotech (Eldar/D)); Звёздный купол (High Spirit (+1)†, Xenotech (Eldar/D)).</p><p>Источник: DoomBC — Книга Пустоты, Глава XVI: Противник, «Эсминец класса «Белладонна»».</p>"
+  },
+  "items": [
+    {
+      "name": "Корпус: Эсминец класса «Белладонна»",
+      "type": "shipHull",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "hullClass": "Фрегаты",
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник",
+        "qualityCustom": false,
+        "hull": {
+          "spaceMax": 17,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "Н2",
+          "hullIntegrity": 20
+        },
+        "chars": {
+          "speed": 12,
+          "manoeuvrability": 40,
+          "detection": 24,
+          "voidShields": 0,
+          "armour": 14,
+          "turretRating": 1,
+          "hdw": 0
+        }
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "DFlhAwmfIBpyXWvt",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!v0BCXloe1yD8yXlP.DFlhAwmfIBpyXWvt"
+    },
+    {
+      "name": "Eldar Solar Sails «Aconite» (Raiders/Frigates) / Солнечные паруса эльдар «Аконит» (Рейдеры/Фрегаты)",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "drive",
+        "power": -54,
+        "space": 0,
+        "sp": 5,
+        "rarity": 5,
+        "quality": "common",
+        "hulls": "Рейдеры, Фрегаты",
+        "aspects": "Xenotech (Eldar/D), External, Self-Sustaining, Shooting On The Move, Fast (+2), Maneuverable (+5)",
+        "description": "<p>Аэльдари презирают использование грубых плазменных двигателей. Вместо этого, их суда скользят через пустоту, пользуясь энергией света звёзд, пойманной большими солнечными парусами, похожими на крылья. Солнечные паруса приводят судно в движение и обеспечивают его энергией. Опытный экипаж успевает спрятать их, резко замедляясь для удара по врагу, и вновь поднять для мгновенного продолжения маневрирования.</p>",
+        "notes": "",
+        "essential": true,
+        "external": true,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "xenotech",
+            "rating": "Eldar",
+            "rating2": "D"
+          },
+          {
+            "key": "external"
+          },
+          {
+            "key": "selfSustaining"
+          },
+          {
+            "key": "shootingOnMove"
+          },
+          {
+            "key": "fast",
+            "rating": 2
+          },
+          {
+            "key": "maneuverable",
+            "rating": 5
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Плазменные двигатели», стр. 53"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "zrfdbc6dOnHE19Bv",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!v0BCXloe1yD8yXlP.zrfdbc6dOnHE19Bv"
+    },
+    {
+      "name": "Пустотные щиты: Голополе (Xenotech (Eldar/D), Голографическое скрытие, Энергетическое вмешательство, Replacer (Пустотные щиты))",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "voidShield",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "XTCwaIG6MKGphuWm",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!v0BCXloe1yD8yXlP.XTCwaIG6MKGphuWm"
+    },
+    {
+      "name": "Мостик: Мостик провидцев (Control Features (+10/Tech-Use)†)",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "bridge",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "OFzO9XLzTGPE0FId",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!v0BCXloe1yD8yXlP.OFzO9XLzTGPE0FId"
+    },
+    {
+      "name": "Система жизнеобеспечения: Психокостяные контуры",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "lifeSustainer",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "LWu7T32Ew1NJbFQE",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!v0BCXloe1yD8yXlP.LWu7T32Ew1NJbFQE"
+    },
+    {
+      "name": "Жилые отсеки: Покои экипажа",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "quarters",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "EJORMjsvbDDORVjy",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!v0BCXloe1yD8yXlP.EJORMjsvbDDORVjy"
+    },
+    {
+      "name": "Комплекс авгуров: Рунные авгуры (External, RNG 20)",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "augur",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": true,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "ibCjyW8cmmAXj0j4",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!v0BCXloe1yD8yXlP.ibCjyW8cmmAXj0j4"
+    },
+    {
+      "name": "Рунный когитатор наведения",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "supplemental",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "Рунный когитатор наведения (Aimer (+5)†, Xenotech (Eldar/D))",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "lEEAhgIiIKfl3uDs",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!v0BCXloe1yD8yXlP.lEEAhgIiIKfl3uDs"
+    },
+    {
+      "name": "Звёздный купол",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "supplemental",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "Звёздный купол (High Spirit (+1)†, Xenotech (Eldar/D))",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "xUQRuM5HyFFpaAMw",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!v0BCXloe1yD8yXlP.xUQRuM5HyFFpaAMw"
+    },
+    {
+      "name": "Eldar Starcannon Cluster Battery / Батарея звездных пушек эльдар",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 13,
+        "space": 9,
+        "sp": 0,
+        "rarity": 4,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Xenotech (Eldar/D), Aimer (+10)",
+        "description": "<p>Эльдар долгое время совершенствовали плазменные технологии и не оснащают свои суда грубыми орудиями, использующими снаряды. Их «макробатареи» состоят из множества турелей, оснащённых большими группами звёздных пушек, и пробивают броню с помощью множества плазменных лучей.</p>",
+        "notes": "Свойства текстом: Xenotech: Eldar/D. GR: 60/60.",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "xenotech"
+          },
+          {
+            "key": "aimer",
+            "rating": 10
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 4,
+          "damage": "1d10+2",
+          "crit": 4,
+          "range": 6,
+          "arc": "prow",
+          "rangeMin": 0,
+          "noAmmo": false,
+          "gr": 60,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "0C75Wi6vgQCBTJCR",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!v0BCXloe1yD8yXlP.0C75Wi6vgQCBTJCR"
+    },
+    {
+      "name": "Aeldari Torpedo Tubes / Торпедные аппараты эльдар",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 13,
+        "space": 8,
+        "sp": 0,
+        "rarity": 4,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Xenotech (Eldar/D), Holo-Shrouded, Special Ammunition (нейтронные торпеды эльдар), Terminal Penetration (4)",
+        "description": "<p>Изящные аппараты эльдар выпускают нейтронные торпеды.</p><p><strong>Нейтронные торпеды:</strong> их данные приведены в строке «Нейтронная эльдар» <strong>Таблицы Боеголовок</strong>, а правила боеголовки описаны в <strong>Главе XIII</strong>, раздел Нейтронная боеголовка эльдар.</p>",
+        "notes": "Свойства текстом: Xenotech: Eldar/D; Special Ammunition: нейтронные торпеды эльдар. GR: 15/15 (нейтронные торпеды; SPD 12, стандартная система наведения).",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "xenotech"
+          },
+          {
+            "key": "holoShrouded"
+          },
+          {
+            "key": "specialAmmo"
+          },
+          {
+            "key": "terminalPenetration",
+            "rating": 4
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "torpedo",
+          "strength": 5,
+          "damage": "2d10+10",
+          "crit": 8,
+          "range": 60,
+          "arc": "prow",
+          "gr": 15,
+          "noAmmo": false,
+          "rangeMin": 0,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "FIQhoyMiVBiyaoKX",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!v0BCXloe1yD8yXlP.FIQhoyMiVBiyaoKX"
+    },
+    {
+      "name": "Плазменная торпеда",
+      "type": "torpedo",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "warhead": "plasma",
+        "navSystem": "standard",
+        "quantity": 15,
+        "description": "",
+        "notes": ""
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "q1GLEqVav1TT3iZp",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!v0BCXloe1yD8yXlP.q1GLEqVav1TT3iZp"
+    }
+  ],
+  "prototypeToken": {
+    "name": "Nightshade Class Destroyer / Эсминец класса «Белладонна»",
+    "displayName": 30,
+    "actorLink": false,
+    "width": 1,
+    "height": 1,
+    "texture": {
+      "src": "systems/warhammer-dbc/assets/actor-icons/ship.svg",
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "fit": "contain",
+      "scaleX": 1,
+      "scaleY": 1,
+      "tint": "#ffffff",
+      "alphaThreshold": 0.75
+    },
+    "lockRotation": false,
+    "rotation": 0,
+    "alpha": 1,
+    "disposition": -1,
+    "displayBars": 0,
+    "bar1": {
+      "attribute": null
+    },
+    "bar2": {
+      "attribute": null
+    }
+  },
+  "_id": "v0BCXloe1yD8yXlP",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!actors!v0BCXloe1yD8yXlP"
+}

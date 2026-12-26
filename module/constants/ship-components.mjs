@@ -7,6 +7,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { SHIP_PROPERTIES } from "./ship-properties.mjs";
+import { armourSideKey } from "./ship.mjs";
 
 const IMG = "icons/svg/item-bag.svg";
 
@@ -18,7 +19,7 @@ for (const def of Object.values(SHIP_PROPERTIES)) {
 }
 
 // Строка свойств → { shipProps:[{key,rating,rating2}], notes:[...] }
-function parseShipProps(str) {
+export function parseShipProps(str) {
   if (!str || /^нет$/i.test(str.trim())) return { shipProps: [], notes: [] };
   const tokens = []; let depth = 0, cur = "";
   for (const ch of str) {
@@ -50,7 +51,9 @@ function parseShipProps(str) {
       const r1 = num(slash[0]);
       if (Number.isInteger(r1)) {
         entry.rating = r1;
-        if (slash[1] != null) {
+        const side = key === "armored" && rating.includes(";") ? armourSideKey(slash[1]) : "";
+        if (side) entry.side = side;                 // Armored (+2; нос) — одна сторона брони
+        else if (slash[1] != null) {
           const r2 = num(slash[1]);
           if (Number.isInteger(r2)) entry.rating2 = r2;
           else notes.push(`${name} (2): ${slash[1].trim()}`);

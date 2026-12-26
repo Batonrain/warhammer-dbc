@@ -11,8 +11,8 @@
     "rarity": 4,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Особое",
-    "description": "",
+    "aspects": "Xenotech (Rak’gol/D), Barrage (2)",
+    "description": "<p>Так эти орудия окрестили пережившие нападение рак’гол свидетели — они описывали звук, с которым снаряды били в корпус, как «непрекращающийся вой». Такие батареи выпускают шквал крупных снарядов, подавляющий цель огневой мощью.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -23,7 +23,13 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "xenotech"
+        "key": "xenotech",
+        "rating": "Rak’gol",
+        "rating2": "D"
+      },
+      {
+        "key": "barrage",
+        "rating": 2
       }
     ],
     "hull": {
@@ -47,9 +53,11 @@
       "damage": "1d5+3",
       "crit": 5,
       "range": 4,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 66"
   },
   "_id": "70IsEMBiZXPPn3Cz",
   "effects": [],

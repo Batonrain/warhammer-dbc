@@ -81,7 +81,7 @@ export async function injectLifeVirus(actor) {
   if (!hasLifeVirus(actor)) return ui.notifications.warn("⚠️ Нет Черты Вирус Жизни.");
   const patient = firstTarget();
   if (!patient) return ui.notifications.warn("⚠️ Вирус Жизни: выберите пациента (T на токене).");
-  if (!canWrite(patient)) return ui.notifications.warn(`⚠️ «${patient.name}» не ваш — инъекцию внесёт ГМ.`);
+  if (!canWrite(patient)) return ui.notifications.warn(`⚠️ «${patient.name}» не ваш — инъекцию внесёт МИ.`);
   const stage = maesterStage(actor);
   const row = lifeVirusRow(stage);
   const doses = resourcePoolValue(actor, DOSES_POOL);
@@ -112,7 +112,7 @@ export async function injectLifeVirus(actor) {
     const p = await fromUuid(u).catch(() => null);
     const a = p?.actor ?? p;
     if (a && await clearVirus(a)) lines.push(`«${esc(a.name)}» — самый давний пациент — теряет вирус.`);
-    else if (a) lines.push(`«${esc(a.name)}» — самый давний пациент — теряет вирус (снимет ГМ).`);
+    else if (a) lines.push(`«${esc(a.name)}» — самый давний пациент — теряет вирус (снимет МИ).`);
   }
   await cultCard(actor, "Вирус Жизни", lines, { icon: ICON });
   return false;
@@ -133,7 +133,7 @@ export async function lifeVirusRounds(actor) {
     if (cultivationSpoiled(f, now())) {
       await writeOrWarn(p, { [`flags.${NS}.${LIFE_VIRUS_FLAG}.cultivation`]: 0, [`flags.${NS}.${LIFE_VIRUS_FLAG}.cultivationSince`]: 0 }, "порчу Культивации");
       const t = await rollCultTest(p, { title: "Несобранная Культивация", icon: "🦠", tests: [{ char: "t", mod: 0 }],
-        failure: "заражение случайной болезнью по выбору ГМа" });
+        failure: "заражение случайной болезнью по выбору МИ" });
       lines.push(`«${esc(p.name)}»: Культивация испортилась — тест T+0 ${t.success ? "пройден" : "<b>провален</b>: болезнь"}.`);
     }
     if (!lifeVirusActive(p, now())) {
@@ -180,7 +180,7 @@ export async function harvestFrom(actor) {
   const have = Number(f.cultivation) || 0;
   if (!have) return ui.notifications.warn(`⚠️ У «${p.name}» Культивации нет.`);
   // Обнулить Культивацию пациента должен тот, кто вправе в него писать, — иначе действие/Реакция ушли бы впустую.
-  if (!canWrite(p)) return ui.notifications.warn(`⚠️ «${p.name}» не ваш — Культивацию соберёт ГМ.`);
+  if (!canWrite(p)) return ui.notifications.warn(`⚠️ «${p.name}» не ваш — Культивацию соберёт МИ.`);
   const stage = maesterStage(actor);
   const opts = [{ value: "full", label: "Полное действие — всю" }];
   if (stage >= 2) opts.push({ value: "reaction", label: "Реакция (цель Прожектора) — всю" });
@@ -208,7 +208,7 @@ export async function useProjector(actor) {
   const p = firstTarget();
   const f = lifeVirusOf(p);
   if (!f || !lifeVirusActive(p, now())) return ui.notifications.warn("⚠️ Прожектор: выберите пациента под Вирусом Жизни (T на токене).");
-  if (!canWrite(p)) return ui.notifications.warn(`⚠️ «${p.name}» не ваш — Прожектор применит ГМ.`);
+  if (!canWrite(p)) return ui.notifications.warn(`⚠️ «${p.name}» не ваш — Прожектор применит МИ.`);
   const freeOk = isCapabilityAvailable(actor, "maesterProjector");
   const modes = [];
   if (freeOk) modes.push({ value: "free", label: "Свободное действие (раз в Ход)" });
@@ -394,7 +394,7 @@ export async function maesterRevive(actor) {
   const cost = reviveCost(stage, { selectiveKill });
   if (resourcePoolValue(actor, CULTIVATION_POOL) < cost.cultivation) return ui.notifications.warn(`⚠️ Нужно ${cost.cultivation} Культивации.`);
   if (resourcePoolValue(actor, DOSES_POOL) < cost.doses) return ui.notifications.warn("⚠️ Нужна Инъекция Вируса Жизни.");
-  if (!canWrite(p)) return ui.notifications.warn(`⚠️ «${p.name}» не ваш — оживит ГМ.`);
+  if (!canWrite(p)) return ui.notifications.warn(`⚠️ «${p.name}» не ваш — оживит МИ.`);
   if (cost.ap && !await payActions(actor, cost.ap, { what: "Оживление" })) return CANCEL;
   await spendResource(actor, CULTIVATION_POOL, cost.cultivation, { silent: true });
   await spendResource(actor, DOSES_POOL, cost.doses, { silent: true });
@@ -424,7 +424,7 @@ export async function maesterAura(actor) {
   await markCapabilityUsed(actor, "maesterAura", "round");
   const lines = [];
   for (const a of inAura) {
-    if (!canWrite(a)) { lines.push(`«${esc(a.name)}» — внесёт ГМ.`); continue; }
+    if (!canWrite(a)) { lines.push(`«${esc(a.name)}» — внесёт МИ.`); continue; }
     if (mode === "heal") {
       if (a.type === "horde") continue;
       const res = await healActor(a, 1, { healer: actor, supernatural: true });

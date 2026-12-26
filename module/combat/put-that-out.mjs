@@ -7,6 +7,7 @@
 import { esc } from "../helpers/utils.mjs";
 import { itemHasName } from "../rules/predicates.mjs";
 import { hasActionEconomy, canSpendActionPoints, spendActionPoints } from "./action-economy.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 export function hasPutThatOut(actor) {
   return [...(actor?.items ?? [])].some(i => i?.type === "talent" && itemHasName(i, "Put That Out!"));
@@ -19,9 +20,9 @@ export async function usePutThatOut(actor) {
     if (!await spendActionPoints(actor, 2, { physical: true })) return;
   }
   const roll = await new Roll("1d10").evaluate();
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [roll],
+  await ChatMessage.create(rollModeData({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [roll],
     content: `<div class="wh-roll-result"><div class="roll-header">Гаси Это! — ${esc(actor.name)}</div>
-      <div class="roll-threshold">Пожар в машине потушен. Цена: 1 Усталость и ${roll.total} E(Fl) урона без брони.</div></div>` });
+      <div class="roll-threshold">Пожар в машине потушен. Цена: 1 Усталость и ${roll.total} E(Fl) урона без брони.</div></div>` }));
   // Динамически: damage.mjs и лист тянут половину системы, кнопке они нужны только в момент клика.
   const { addFatigue } = await import("../sheets/tabs/conditions.mjs");
   const { applyDamageToActor } = await import("./damage.mjs");

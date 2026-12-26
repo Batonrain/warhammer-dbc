@@ -11,8 +11,8 @@
     "rarity": 4,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Penetrating: Armour",
-    "description": "",
+    "aspects": "Xenotech (Tau/D), Penetrating (Armour), Chain Reaction (2)",
+    "description": "<p>Ионные орудия тау используют особый сплав, быстро распадающийся на воздухе и высвобождающий потоки ионов. Это приводит к дополнительным повреждениям при попадании, когда контакт с атмосферой внутри корабля выпускает весь разрушительный потенциал этой технологии.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -23,7 +23,9 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "xenotech"
+        "key": "xenotech",
+        "rating": "Tau",
+        "rating2": "D"
       },
       {
         "key": "penetrating",
@@ -31,7 +33,7 @@
       },
       {
         "key": "chainReaction",
-        "rating": 1
+        "rating": 2
       }
     ],
     "hull": {
@@ -55,9 +57,11 @@
       "damage": "1d10+3",
       "crit": 3,
       "range": 14,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Лэнсы», стр. 75"
   },
   "_id": "gxzfbb9r2N6PHOIG",
   "effects": [],

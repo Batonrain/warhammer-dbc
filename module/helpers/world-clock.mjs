@@ -26,5 +26,5 @@ export async function advanceWorldClock(seconds) {
     await time.advance(Math.round(Number(seconds) || 0));
     return `Календарь сдвинут на ${label}.`;
   }
-  return `Время двигает ГМ — сдвиньте Календарь на ${label}.`;
+  return `Время двигает МИ — сдвиньте Календарь на ${label}.`;
 }

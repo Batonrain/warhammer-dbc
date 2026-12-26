@@ -278,7 +278,7 @@ async function residualAbsorption(caster, epr, powerName) {
     if (after === before) continue;
     const down = chainShieldDown(a) && after < max;
     if (!a.isOwner) {
-      await infoCard(a, "Остаточное Поглощение", [line(`Развеялась «${esc(powerName)}» (эPR ${epr}) в ${Math.round(dist)} м — ГМу: Щит Цепей ${before} → ${after}.`)], { icon: SHIELD });
+      await infoCard(a, "Остаточное Поглощение", [line(`Развеялась «${esc(powerName)}» (эPR ${epr}) в ${Math.round(dist)} м — МИ: Щит Цепей ${before} → ${after}.`)], { icon: SHIELD });
       continue;
     }
     await a.update(shieldPatch(a, after, down));

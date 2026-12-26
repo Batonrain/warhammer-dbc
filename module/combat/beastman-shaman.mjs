@@ -195,6 +195,8 @@ export function primalHowlAvailable(actor) {
 }
 
 export async function applyPrimalHowl(actor, casterToken) {
+  const howlDoc = casterToken?.document ?? casterToken;
+  if ((await import("./gm-run.mjs")).handOffToGM(actor, "primalHowl", { tokenUuid: howlDoc?.uuid }, (await import("./gm-run.mjs")).sceneActors(howlDoc))) return;
   await markThrottleUsed(actor, PRIMAL_HOWL_FLAG, "battle");
   const corBonus = Number(actor.system?.corruptionBonus) || 0;
   const radius = corBonus * 10;
@@ -272,6 +274,8 @@ export function warpTaintedAuraAvailable(actor) {
 }
 
 export async function applyWarpTaintedAura(actor, casterToken) {
+  const auraDoc = casterToken?.document ?? casterToken;
+  if ((await import("./gm-run.mjs")).handOffToGM(actor, "warpTaintedAura", { tokenUuid: auraDoc?.uuid }, (await import("./gm-run.mjs")).sceneActors(auraDoc))) return;
   await markWorldTimeCooldownUsed(actor, WARP_AURA_FLAG);
   const god = activeGodBranch(actor);
   const radius = 20;
@@ -398,7 +402,8 @@ export async function applyHexMarkedPrey(actor, targetActor) {
     success ? `<b>Успех</b> — «${esc(targetActor.name)}» получает Метку Проклятого до конца боя.` : `<b>Провал</b> — метка не наложена.`
   ];
   if (success) {
-    await targetActor.setFlag("warhammer-dbc", HEX_MARK_FLAG, { shamanUuid: actor.uuid, god });
+    // Цель — враг, не игрока: метку ставит ГМ (аудит 25.12).
+    if (!(await (await import("./gm-relay.mjs")).writeToTarget(targetActor, { kind: "abilityMark", mark: "hexMark" }, actor))) return;
     lines.push(`Реальное правило (rules/library/beastman-shaman.mjs): союзники-зверолюди получают +15 на атаки против «${esc(targetActor.name)}» — само сработает в тесте Атаки.`);
     // Proven(3)/Toxic(1) — тоже реальные правила (wdbc-w8z4, grantWeaponProp),
     // сами доливаются в Особые Свойства Оружия атак союзников-зверолюдей по
@@ -434,7 +439,7 @@ const BONE_RUNE_TEXT = {
   khorne: "Кхорн: вместо вложения психосилы руна вкладывает ненависть колдуна к нечестным методам, что есть у Кхорна. При активации персонаж создаёт на Cor.b раундов вокруг себя ауру радиусом Cor.b×3 метров, которая работает как нуль-поле божественного происхождения, не вредящее самому персонажу.",
   nurgle: "Нургл: в руну проникают силы из Сада Дедушки Нургла. Независимо от типа урона, психосила получает Toxic (2). Если психосила создаёт ауру или шаблон, все существа в нём получают одно попадание Toxic (1), если не покинули шаблон. Если руна воздействует на союзника, он получает +PR аблативных ран и столько же восстанавливает. Персонаж и его союзники иммунны к Toxic этой ауры.",
   slaanesh: "Слаанеш: руна обладает утончённой структурой, что позволяет восстановить её прямо во время боя. После использования руны персонаж может немедленно потратить Очко Бесчестия и восстановить руну.",
-  tzeentch: "Тзинч: создавая руну, шаман может вписать в неё не свои познания, а случайные течения варпа. При успешном завершении работы над руной персонаж может бросить на феномен с бонусом PR×3, а если феномен становится прорывом — с бонусом PR×2. Выпавший феномен или прорыв запираются в руне, и персонаж может высвободить его на дистанции PR+W.b+Cor.b метров от себя. Бросок на феномен и/или прорыв ГМ делает скрытно от игрока."
+  tzeentch: "Тзинч: создавая руну, шаман может вписать в неё не свои познания, а случайные течения варпа. При успешном завершении работы над руной персонаж может бросить на феномен с бонусом PR×3, а если феномен становится прорывом — с бонусом PR×2. Выпавший феномен или прорыв запираются в руне, и персонаж может высвободить его на дистанции PR+W.b+Cor.b метров от себя. Бросок на феномен и/или прорыв МИ делает скрытно от игрока."
 };
 
 export function boneRuneEtchingAvailable(actor) {

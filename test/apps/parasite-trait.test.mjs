@@ -193,7 +193,7 @@ describe("Паразит покидает хоста", () => {
     await leaveParasiticHost(parasite);
     expect(host.getFlag("warhammer-dbc", POSSESSED_BY_PARASITE_FLAG)).toBeUndefined();
   });
-  it("ГМ принимает просьбу только от паразита этого хоста", () => {
+  it("МИ принимает просьбу только от паразита этого хоста", () => {
     const { parasite, host } = fused();
     const ctx = { initiatorOwned: true, initiator: parasite, target: host };
     expect(checkTargetWrite({ kind: "parasiteLeave" }, ctx).ok).toBe(true);

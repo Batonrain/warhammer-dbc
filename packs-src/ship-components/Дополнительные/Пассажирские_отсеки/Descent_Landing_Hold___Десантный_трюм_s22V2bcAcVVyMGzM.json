@@ -11,17 +11,23 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Транспорты, Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "Особое. LC (20; техника)",
+    "aspects": "Особое, LC (20; техника)",
     "description": "<p>Транспорты, Легкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры</p>",
     "notes": "",
     "essential": false,
     "external": false,
     "damaged": false,
-    "lcBonus": 20,
+    "lcBonus": 0,
     "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "lc",
+        "rating": 20,
+        "rating2": "техника"
+      }
+    ],
     "hull": {
       "spaceMax": 0,
       "powerGen": 0,
@@ -45,7 +51,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пассажирские отсеки», стр. 83"
   },
   "_id": "s22V2bcAcVVyMGzM",
   "effects": [],

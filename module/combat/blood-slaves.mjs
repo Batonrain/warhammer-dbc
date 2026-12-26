@@ -50,7 +50,7 @@ export async function enslaveBloodSlave(actor) {
   if (won) {
     const upd = { [`flags.${NS}.${BLOOD_SLAVE_FLAG}`]: actor.uuid, "system.masterUuid": actor.uuid };
     if (target.isOwner) await target.update(upd);
-    else ui.notifications.warn(`«${target.name}» не ваш — ГМ, отметьте его Хозяина (${actor.name}) на листе.`);
+    else ui.notifications.warn(`«${target.name}» не ваш — МИ, отметьте его Хозяина (${actor.name}) на листе.`);
   }
   await postTestCard(actor, {
     title: `Раб Крови — ${esc(actor.name)} → ${esc(target.name)}`,
@@ -80,7 +80,7 @@ export async function makeNightFiend(actor) {
   const fiend = await game.actors.importFromCompendium(pack, entry._id,
     { name: `${actors(slave.id)?.name ?? slave.label} — Тварь Ночи`, ownership: src,
       ...(asMinion.id === "yes" ? { system: { masterUuid: actor.uuid } } : {}) }, { clearOwnership: false }).catch(() => null);
-  if (!fiend) return ui.notifications.warn("⚠️ Не удалось создать Тварь Ночи (нужен ГМ или право создавать Акторов).") && "нет прав";
+  if (!fiend) return ui.notifications.warn("⚠️ Не удалось создать Тварь Ночи (нужен МИ или право создавать Акторов).") && "нет прав";
   const inf = Number(actor.system?.characteristics?.inf?.bonus) || 0;
   await postTestCard(actor, {
     title: `Тварь Ночи — ${esc(actor.name)}`,

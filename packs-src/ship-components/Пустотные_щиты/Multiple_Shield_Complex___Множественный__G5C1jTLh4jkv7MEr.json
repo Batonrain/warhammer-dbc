@@ -12,7 +12,7 @@
     "quality": "common",
     "hulls": "Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
     "aspects": "",
-    "description": "",
+    "description": "<p>Двойные, многослойные пустотные щиты.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -45,7 +45,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пустотные щиты», стр. 57"
   },
   "_id": "G5C1jTLh4jkv7MEr",
   "effects": [],

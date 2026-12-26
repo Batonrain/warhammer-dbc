@@ -1,0 +1,21 @@
+{
+  "name": "Духовная опека",
+  "type": "Item",
+  "folder": "PrzEJLFDNO21hlCT",
+  "sorting": "m",
+  "_id": "9kIVM1shSIxahc5n",
+  "description": "",
+  "sort": 0,
+  "color": null,
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!folders!9kIVM1shSIxahc5n"
+}

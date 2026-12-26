@@ -27,6 +27,23 @@ describe("rollWeaponDamageOnly", () => {
     expect(captured.chat[0].content).toContain("Болтер");
   });
 
+  it("рукопашное: S.b прибавляется к урону, как в Атаке (QA 25.12, нож 1d5 без S.b)", async () => {
+    const knife = weaponFor({ weaponClass: "melee", damage: "1d5" }, { id: "w1", name: "Нож" });
+    captured.nextRoll = 3;
+    await rollWeaponDamageOnly(actorFor({ items: [knife] }), knife);
+    expect(captured.rolls).toEqual(["1d5 + 4"]);
+  });
+
+  it("Могучее удваивает S.b, стрелковое S.b не получает", async () => {
+    const hammer = weaponFor({ weaponClass: "melee", damage: "1d10", weaponProps: [{ key: "mighty" }] }, { id: "w1" });
+    const gun = weaponFor({ damage: "1d10+3" }, { id: "w2" });
+    const actor = actorFor({ items: [hammer, gun] });
+    captured.nextRoll = 5;
+    await rollWeaponDamageOnly(actor, hammer, { modifier: 2 });
+    await rollWeaponDamageOnly(actor, gun);
+    expect(captured.rolls).toEqual(["1d10 + 8 + 2", "1d10+3"]);
+  });
+
   it("модификатор дописывается в формулу", async () => {
     const weapon = weaponFor({ damage: "1d10+3" }, { id: "w1", name: "Болтер" });
     const actor = actorFor({ items: [weapon] });

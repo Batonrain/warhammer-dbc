@@ -61,7 +61,7 @@ export async function emergencyMaintenance(actor) {
   }
   const doc = patch.target === "actor" ? owner : owner.items.get(patch.itemId);
   try { await doc.update(patch.update); } catch {
-    throw new Error(`Нет прав на лист «${owner.name}» — попросите ГМа (Очко не потрачено).`);
+    throw new Error(`Нет прав на лист «${owner.name}» — попросите МИ (Очко не потрачено).`);
   }
   await postTestCard(actor, {
     icon: rollIcon("wrench", "#6fe6ff"),

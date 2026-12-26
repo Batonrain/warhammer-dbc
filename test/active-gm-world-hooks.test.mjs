@@ -17,15 +17,15 @@ describe("activeGM вместо isGM", () => {
   });
   // combatStart ядро зовёт только на клиенте, начавшем бой (Combat#startCombat → Hooks.callAll):
   // с activeGM пулы не восполнялись вовсе, если бой начал второй ГМ.
-  it("восполнение пулов в начале боя — у того ГМа, кто его начал", () => {
+  it("восполнение пулов в начале боя — у того МИ, кто его начал", () => {
     expect(read("module/hooks.mjs")).toContain("if (game.user.isGM) await refillResourcePoolsOnCombatStart(combat);");
   });
-  it("конец боя: оба обработчика deleteCombat — один активный ГМ", () => {
+  it("конец боя: оба обработчика deleteCombat — один активный МИ", () => {
     const parts = read("module/hooks.mjs").split('Hooks.on("deleteCombat", async combat => {').slice(1);
     expect(parts.length).toBeGreaterThan(1);
     for (const p of parts) expect(p.slice(0, 400)).toContain("if (!game.users.activeGM?.isSelf) return;");
   });
-  it("одноразовые обновления мира: один активный ГМ, по очереди, ключи версий объявлены", () => {
+  it("одноразовые обновления мира: один активный МИ, по очереди, ключи версий объявлены", () => {
     const src = read("warhammer-dbc.mjs");
     const table = src.slice(src.indexOf("const WORLD_MIGRATIONS = ["), src.indexOf("await runMigrationGate("));
     expect(table).toContain("if (!game.users.activeGM?.isSelf) return;");

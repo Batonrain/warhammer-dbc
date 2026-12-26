@@ -10,26 +10,33 @@
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "",
+    "aspects": "Thrust (+1)",
     "description": "",
     "notes": "",
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "thrust",
+        "rating": 1
+      }
+    ],
     "hull": {
-      "spaceMax": 40,
+      "spaceMax": 44,
       "powerGen": 0,
       "turnArc": "90°",
       "weaponCapacity": "Н1, НП1",
-      "hullIntegrity": 38
+      "hullIntegrity": 38,
+      "crew": 25000
     },
     "chars": {
       "speed": 7,
       "manoeuvrability": 20,
-      "detection": 15,
+      "detection": 5,
       "voidShields": 0,
       "armour": 18,
-      "turretRating": 1
+      "turretRating": 1,
+      "hdw": 8
     },
-    "bookSource": "DoomBC — Книга Пустоты, Фрегаты, стр. 118-128"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Фрегаты», стр. 22"
   },
   "_id": "W6wNP2dbBoNpdofU",
   "effects": [],

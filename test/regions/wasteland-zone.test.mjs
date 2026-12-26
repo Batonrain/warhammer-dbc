@@ -31,6 +31,7 @@ beforeEach(() => {
   resetCaptured();
   infection.calls = [];
   globalThis.game.user = { isGM: true };
+  globalThis.game.users = { activeGM: { get isSelf() { return !!globalThis.game.user.isGM; } } };
   globalThis.game.time = { worldTime: 100 };
   const disease = { id: "d1", name: "Гниль", type: "disease", system: { active: true }, toObject: () => ({ name: "Гниль", type: "disease", system: { active: true } }) };
   const pm = { uuid: "Actor.pm", name: "Чумной", items: [disease], getFlag: () => undefined, system: {} };
@@ -43,7 +44,7 @@ describe("Область «Заражённая местность»", () => {
     expect(typeof enter).toBe("function");
   });
 
-  it("не-ГМ ничего не пишет", async () => {
+  it("не-МИ ничего не пишет", async () => {
     globalThis.game.user.isGM = false;
     const z = zone();
     await enter.call(z, { data: { token: walker("t1") } });

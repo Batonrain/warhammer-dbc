@@ -64,7 +64,7 @@ describe("StarSystemsOverview._prepareContext", () => {
 });
 
 describe("StarSystemsOverview._onRender: разводка кнопок", () => {
-  it("[data-open-system] открывает лист системы независимо от прав (не только у ГМа)", () => {
+  it("[data-open-system] открывает лист системы независимо от прав (не только у МИ)", () => {
     const savedUser = game.user, savedActors = game.actors;
     try {
       game.user = { isGM: false };
@@ -83,7 +83,7 @@ describe("StarSystemsOverview._onRender: разводка кнопок", () => {
     }
   });
 
-  it("ПКМ по планете доступно ГМу, а игроку без Вольного Торговца — нет", () => {
+  it("ПКМ по планете доступно МИ, а игроку без Вольного Торговца — нет", () => {
     const savedUser = game.user, savedActors = game.actors;
     try {
       game.actors = [];
@@ -105,7 +105,7 @@ describe("StarSystemsOverview._onRender: разводка кнопок", () => {
     }
   });
 
-  it("[data-toggle-disc] (ГМ) открывает систему игрокам и обновляет ownership/discovered", async () => {
+  it("[data-toggle-disc] (МИ) открывает систему игрокам и обновляет ownership/discovered", async () => {
     const savedUser = game.user, savedActors = game.actors, savedCONST = globalThis.CONST;
     try {
       globalThis.CONST = { ...globalThis.CONST, DOCUMENT_OWNERSHIP_LEVELS: { NONE: 0, LIMITED: 1, OBSERVER: 2, OWNER: 3 } };
@@ -125,7 +125,7 @@ describe("StarSystemsOverview._onRender: разводка кнопок", () => {
     }
   });
 
-  it("игроку (не ГМ) недоступно управление ГМа — [data-toggle-disc] не получает обработчик", () => {
+  it("игроку (не МИ) недоступно управление МИ — [data-toggle-disc] не получает обработчик", () => {
     const savedUser = game.user, savedActors = game.actors;
     try {
       game.user = { isGM: false };

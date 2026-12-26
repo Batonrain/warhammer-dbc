@@ -1,0 +1,75 @@
+{
+  "name": "Superior Damage Control / Превосходная система борьбы за живучесть",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "JhwIwSPENJsCqF80",
+  "system": {
+    "kind": "supplemental",
+    "power": 2,
+    "space": 0,
+    "sp": 3,
+    "rarity": 2,
+    "quality": "common",
+    "hulls": "Все",
+    "aspects": "Control Features (+10/Tech-Use при Длительном ремонте силами экипажа), Особое",
+    "description": "<p>Это судно было перестроено для того, чтобы выживать среди опасностей пустотного сражения. Его корпус покрыт священными маслами, что герметизируют пробоины, все внутренние помещения выстроены из огнеупорных материалов, где это возможно, а экипаж располагает куда более обширными запасами запчастей и инструментов, чем обычно бывает на имперских судах.</p><p><strong>Ваши жизни в ваших руках</strong>: если любой Узел корабля будет разгерметизирован, <strong>CP</strong> упадёт всего на 1d5. Все попытки тушить пожары на корабле проводятся тестами Command(F) +0.</p><p><em><strong>Good</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: при разгерметизации </em><em><strong>CP</strong></em><em> падает на 1d5 −1.</em></p><p><em><strong>Best</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em><strong>: системы автоматически герметизируют</strong></em><em> и вентилируют загоревшийся узел, и пожар не распространяется на другие узлы.</em></p>",
+    "notes": "",
+    "essential": false,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "",
+    "modValue": 0,
+    "shipProps": [
+      {
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Tech-Use при Длительном ремонте силами экипажа"
+      }
+    ],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 0,
+      "damage": "",
+      "crit": 0,
+      "range": 0,
+      "arc": ""
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Ликвидация повреждений», стр. 90"
+  },
+  "_id": "Wlwph6NEAspUUdHC",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!Wlwph6NEAspUUdHC"
+}

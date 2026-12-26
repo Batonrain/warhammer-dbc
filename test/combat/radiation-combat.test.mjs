@@ -152,7 +152,7 @@ describe("resolveCombatRadiation: конец боя", () => {
     expect(actor.getFlag("warhammer-dbc", COMBAT_RAD_FLAG)).toEqual({ combatId: "other", amount: 15 });
   });
 
-  it("второй ГМ в сети — бросает только активный ГМ, без двойного теста", async () => {
+  it("второй МИ в сети — бросает только активный МИ, без двойного теста", async () => {
     const actor = makeActor({ t: 30, flags: { [COMBAT_RAD_FLAG]: { combatId: "c1", amount: 12 } } });
     globalThis.game.users = { activeGM: { isSelf: false } };
     await resolveCombatRadiation(combatOf(actor));

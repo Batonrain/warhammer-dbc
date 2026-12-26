@@ -54,7 +54,7 @@ describe("закрепление режима цен мира", () => {
     expect(r.pinned).toBe(false);
   });
 
-  it("сохранённый выбор ГМа не трогается", async () => {
+  it("сохранённый выбор МИ не трогается", async () => {
     const set = stubGame({ saved: true, actors: chars(1) });
     await migrateAdvancePricing();
     expect(set).not.toHaveBeenCalled();
@@ -81,7 +81,7 @@ describe("пересчёт цен", () => {
     expect(r).toMatchObject({ fixed: 2, failed: 1 });
   });
 
-  it("не ГМ — ничего не делает", async () => {
+  it("не МИ — ничего не делает", async () => {
     stubGame({ saved: false, actors: chars(1), isGM: false });
     const r = await migrateAdvancePricing();
     expect(r).toBeUndefined();

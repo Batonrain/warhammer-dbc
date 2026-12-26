@@ -81,7 +81,8 @@ describe("контекст СНАРЯЖЕНИЯ: подпись магазина
 describe("шаблоны читают подпись", () => {
   it("вкладка БОЙ: подпись вместо «текущий / максимум»", () => {
     const src = SRC("tab-combat.hbs");
-    const block = src.slice(src.indexOf('<div class="rwc-mag-block'));
+    // Обычный блок магазина, не «Л/П» двух магазинов болтера (bf2845a78).
+    const block = src.slice(src.search(/<div class="rwc-mag-block(?! rwc-mag-twin)/));
     const head = block.slice(0, block.indexOf("</div>"));
     expect(head).toContain("{{w.magLabel}}");
     expect(head).toContain("{{w.magazineCur}}");

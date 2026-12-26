@@ -36,6 +36,11 @@
       },
       {
         "key": "revolver"
+      },
+      {
+        "key": "reliable",
+        "rating": 0,
+        "rating2": 0
       }
     ],
     "needsRecharge": false,

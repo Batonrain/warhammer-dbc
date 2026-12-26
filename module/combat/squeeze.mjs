@@ -53,7 +53,7 @@ export async function postSqueezeReminder(actor, tokenName) {
     content: `
       <div class="wh-roll-result">
         <div class="roll-header">${rollIcon("run", "#ffcf4d")}${esc(tokenName)} — протискивается в проём</div>
-        <div class="roll-threshold">Проём уже половины Базы (стр. 31). ГМ <b>может</b> дать штраф на тесты движения/уклонения от атак и штраф от длинного рукопашного оружия на атаку — необязательно, решает ГМ.</div>
+        <div class="roll-threshold">Проём уже половины Базы (стр. 31). МИ <b>может</b> дать штраф на тесты движения/уклонения от атак и штраф от длинного рукопашного оружия на атаку — необязательно, решает МИ.</div>
       </div>`,
     sound: null
   }, rollMode);

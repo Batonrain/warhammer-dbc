@@ -1,0 +1,63 @@
+{
+  "name": "Incarnate Class Battleship / Линкор класса «Воплощение»",
+  "type": "shipHull",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "7XIWvIQncI4e71zW",
+  "system": {
+    "hullClass": "Линкоры",
+    "sp": 92,
+    "rarity": 4,
+    "quality": "common",
+    "qualityPicks": [],
+    "qualityCustom": false,
+    "aspects": "In-build (Ангарный отсек образца «Юпитер» (ПБ и ЛБ), 4/4), Repair Deck",
+    "description": "",
+    "notes": "",
+    "shipProps": [
+      {
+        "key": "inbuild",
+        "rating": "Ангарный отсек образца «Юпитер» (ПБ и ЛБ), 4/4"
+      },
+      {
+        "key": "repairDeck"
+      }
+    ],
+    "hull": {
+      "spaceMax": 99,
+      "powerGen": 0,
+      "turnArc": "45°",
+      "weaponCapacity": "Н1, НП1, ПБ3, ЛБ3",
+      "hullIntegrity": 115,
+      "crew": 170000
+    },
+    "chars": {
+      "speed": 3,
+      "manoeuvrability": -5,
+      "detection": 5,
+      "voidShields": 0,
+      "armour": 22,
+      "turretRating": 5,
+      "hdw": 5
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линкоры», стр. 49"
+  },
+  "_id": "r7w3LBAWQmfR9Jcw",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782051270642,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!r7w3LBAWQmfR9Jcw"
+}

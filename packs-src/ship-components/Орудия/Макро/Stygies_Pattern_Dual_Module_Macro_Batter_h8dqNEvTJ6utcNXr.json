@@ -1,0 +1,71 @@
+{
+  "name": "Stygies-Pattern Dual Module Macro-Battery / Двухмодульная батарея образца «Стигия»",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "tHLKwp83X1oMGA6D",
+  "system": {
+    "kind": "weapon",
+    "power": 6,
+    "space": 4,
+    "sp": 3,
+    "rarity": 3,
+    "quality": "common",
+    "hulls": "Все",
+    "aspects": "Особое",
+    "description": "<p>Два независимых орудийных модуля в одной башне. Пока один стреляет, второй уже заряжен.</p><p><strong>Два модуля:</strong> узел стреляет дважды за СХ, по одной цели или по разным, и для каждого залпа проходят свой тест <strong>BS</strong>. Щиты гасят каждый залп отдельно. Однако в следующий СХ узел уже не стреляет, а Ускоренная перезарядка на него не действует.</p>",
+    "notes": "",
+    "essential": false,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "",
+    "modValue": 0,
+    "shipProps": [],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 3,
+      "damage": "1d10+2",
+      "crit": 5,
+      "range": 4,
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 68"
+  },
+  "_id": "h8dqNEvTJ6utcNXr",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!h8dqNEvTJ6utcNXr"
+}

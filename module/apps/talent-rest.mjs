@@ -64,7 +64,7 @@ export async function betrayMinion(actor, ask = askBetrayal) {
   const pick = await ask(list);
   const minion = list.find(a => a.id === pick?.id);
   if (!minion) return false;
-  if (!minion.isOwner) { ui.notifications?.warn("Предатель: на листе этого Миньона нет прав — попросите ГМа."); return false; }
+  if (!minion.isOwner) { ui.notifications?.warn("Предатель: на листе этого Миньона нет прав — попросите МИ."); return false; }
   const { setDeceased } = await import("../sheets/tabs/body.mjs");
   await setDeceased(minion, true);
   let got;

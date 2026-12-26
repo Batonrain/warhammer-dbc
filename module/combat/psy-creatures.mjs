@@ -60,7 +60,7 @@ async function requestCreature(power, spec) {
   if (game.user?.isGM) {
     const res = await spawnPsyCreature(power.uuid, spec);
     if (!res.ok) ui.notifications?.warn(res.reason);
-  } else if (!game.users?.activeGM) ui.notifications?.warn("Нет активного Мастера — существо не размещено.");
+  } else if (!game.users?.activeGM) ui.notifications?.warn("Нет активного МИ — существо не размещено.");
   else sendToGM("psyCreature", { itemUuid: power.uuid, spec });
 }
 
@@ -179,7 +179,7 @@ export async function creatureGone(actor) {
   await postTestCard(caster, { title: `Великий Дух ушёл (T${mod < 0 ? `−${-mod}` : "+0"}) — ${esc(caster.name)}`,
     threshold: `порог <b>${t.eff}</b>, бросок <b>${t.rv}</b>`,
     outcome: t.success ? `<span class="roll-success">Псайкер выдержал.</span>` : `<span class="roll-failure">Провал.</span>`,
-    lines: t.success ? [] : [line("Последствие провала книга не называет — решает Мастер.")] }, { rolls: [t.roll] });
+    lines: t.success ? [] : [line("Последствие провала книга не называет — решает МИ.")] }, { rolls: [t.roll] });
 }
 
 /** Сила развеяна или удалена: её существа исчезают (активный ГМ). */
@@ -246,7 +246,7 @@ export async function resolveCreatureButton(ds) {
     await grapple.startWrench(actor);
     return true;
   }
-  if (!game.user?.isGM) { ui.notifications?.warn("Под землю утаскивает Мастер."); return true; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Под землю утаскивает МИ."); return true; }
   for (const a of [actor, partner]) await tokenDocOf(a)?.update({ elevation: -5 });
   await card(actor, "Живущие Внизу", [`<b>${esc(partner.name)}</b> утащен на 5 м под землю; щупальце держит и бьёт дальше.`]);
   return true;

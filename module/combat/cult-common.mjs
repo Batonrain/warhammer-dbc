@@ -61,7 +61,7 @@ export async function writeOrWarn(target, update, what = "") {
     await target.update(update);
     return true;
   }
-  ui.notifications?.warn(`${esc(target.name)}: ${what || "правку"} внесёт ГМ — числа в карточке.`);
+  ui.notifications?.warn(`${esc(target.name)}: ${what || "правку"} внесёт МИ — числа в карточке.`);
   return false;
 }
 

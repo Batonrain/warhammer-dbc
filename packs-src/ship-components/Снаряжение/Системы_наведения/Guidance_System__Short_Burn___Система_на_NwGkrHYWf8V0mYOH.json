@@ -1,0 +1,36 @@
+{
+  "name": "Guidance System: Short-Burn / Система наведения: Быстрогорящая",
+  "type": "cargo",
+  "img": "systems/warhammer-dbc/assets/item-icons/cargo.svg",
+  "folder": "yvp5jTBwwTZHoBBk",
+  "system": {
+    "cargoType": "equipment",
+    "lc": 0,
+    "quantity": 1,
+    "quality": "common",
+    "baseRarity": "",
+    "rarity": 1,
+    "description": "<p><strong>Рейтинг торпеды +15</strong></p><p>Эти торпеды оснащены двигателями, которые горят существенно ярче, но значительно быстрее расходуют свой ресурс. Такие изменения в динамике двигателя приводят к увеличению ускорения, что даёт торпедам более высокую скорость за счёт меньшего времени полёта. Это, однако, вызывает перенапряжение авгуров машинной души стандартной системы наведения, поэтому требуется использование более быстрого и агрессивного духа машины.</p><p>Двигатель горит ярче, но топливо кончается быстрее. Поэтому SPD торпеды получает +5, а RNG становится вдвое меньше (окр. ▲).</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIII: Снаряжение, «Торпеды», стр. 174"
+  },
+  "_id": "NwGkrHYWf8V0mYOH",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0,
+    "ezwAfZRyYM6SLFHL": 3
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782082311827,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!NwGkrHYWf8V0mYOH"
+}

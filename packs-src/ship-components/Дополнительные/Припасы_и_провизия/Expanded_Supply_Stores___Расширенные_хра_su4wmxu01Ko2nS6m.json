@@ -11,13 +11,13 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Travel Supplies: x2. LC (20)",
-    "description": "",
+    "aspects": "High Spirit (+1), Travel Supplies (+6), Easy to Repair (1), LC (20)",
+    "description": "<p>Расширенные хранилища позволяют кораблю дольше идти без захода в порт и легче чинить повреждения.</p><p><strong>Припасы:</strong> хранилища вдвое увеличивают запас еды на борту. Это и есть действие Travel Supplies (+6), а не отдельный бонус: пищевые склады вмещают провиант на 12 месяцев вместо 6. Кроме того, <strong>LC</strong> (20) узла работают как обычный трюм.</p>",
     "notes": "",
     "essential": false,
     "external": false,
     "damaged": false,
-    "lcBonus": 20,
+    "lcBonus": 0,
     "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
@@ -27,11 +27,16 @@
         "rating": 1
       },
       {
-        "key": "travelSupplies"
+        "key": "travelSupplies",
+        "rating": 6
       },
       {
         "key": "easyToRepair",
         "rating": 1
+      },
+      {
+        "key": "lc",
+        "rating": 20
       }
     ],
     "hull": {
@@ -57,7 +62,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Припасы и провизия», стр. 84"
   },
   "_id": "su4wmxu01Ko2nS6m",
   "effects": [],

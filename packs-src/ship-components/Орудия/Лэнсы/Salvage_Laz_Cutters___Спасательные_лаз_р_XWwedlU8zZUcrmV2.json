@@ -11,8 +11,8 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Location Requirements: К, НП. Особое. Penetrating: Armour",
-    "description": "",
+    "aspects": "Location Requirements (НП, К), Penetrating (Armour), Control Features (+5/вскрытие остовов и вырезание Узлов)",
+    "description": "<p>Изначально разработанные для спасения экипажа с остовов судов, эти лаз-резаки иногда становятся последним ответом слабо вооружённого судна пиратам и налётчикам. А более предприимчивые капитаны вскоре осознали, что лаз-резаки прекрасно подходят не только для спасения несчастных, но и для аккуратного вырезания ещё пригодных узлов из остовов.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -24,11 +24,16 @@
     "shipProps": [
       {
         "key": "locationReq",
-        "rating": "keel,dorsal"
+        "rating": "dorsal,keel"
       },
       {
         "key": "penetrating",
         "rating": "armour"
+      },
+      {
+        "key": "controlFeatures",
+        "rating": 5,
+        "rating2": "вскрытие остовов и вырезание Узлов"
       }
     ],
     "hull": {
@@ -52,9 +57,11 @@
       "damage": "1d5+1",
       "crit": 3,
       "range": 3,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Лэнсы», стр. 75"
   },
   "_id": "XWwedlU8zZUcrmV2",
   "effects": [],

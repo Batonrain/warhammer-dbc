@@ -34,6 +34,8 @@ const PACKS = {
   formation:   null,
   ship:        null,
   starSystem:  null,
+  // Планета (Книга Пустоты v4) — поля тела celestialBody, своя проверка в test/data/planet-actor.test.mjs.
+  planet:      null,
   character:   "bestiary",
   // Миньон (стр. 111-113) заведён уже после отказа от template.json: снимка
   // прежних умолчаний у него нет и быть не может. Вместо сверки со снимком у
@@ -145,7 +147,16 @@ const DEVIATIONS = {
     // полям.
     shipClass: undefined,
     // Пророк Гэллерпокса (wdbc-1rno.1) — заведено гораздо позже template.json.
-    "gallerpoxInfected": false
+    "gallerpoxInfected": false,
+    // Крейсерский ход (HDW) — столбец Книги Пустоты v4 (24.12.2026).
+    "chars.hdw": 0,
+    // Предыстория и машинный дух — Книга Пустоты v4 (24.12.2026).
+    "history": { key: "", shipProps: [] },
+    "spirit": { key: "", shipProps: [] },
+    // Прочность щитов и Распределение энергии — Книга Пустоты v4, гл. V (24.12.2026).
+    "shieldsSpent": 0, "shieldsHalf": false, "powerMode": "even", "powerGun": "",
+    // Плазменный бак — Книга Пустоты v4, гл. VIII (24.12.2026).
+    "plasma": { value: null }
   },
   starSystem: {
     // Свободный HTML-текст ГМа заменён структурными предметами «Маршрут»

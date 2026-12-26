@@ -27,6 +27,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { tokenPositionNow } from "../helpers/token-after-update.mjs";
+import { baseAreaPoints, coveredShare } from "../rules/linger-escape.mjs";
 
 /**
  * Пикселей на 1 метр текущей сцены — тот же приём у Шаблонов/Остаётся/
@@ -123,6 +124,21 @@ function pendingCenter(doc, pos, size) {
  * @param {Token} token
  * @param {number} [samples]  точек по окружности, не считая центра
  */
+/** Доля круглой базы токена под регионом (0…1) — для выхода из зоны «Остаётся» (rules/linger-escape.mjs). */
+export function tokenBaseShare(token, region, destination = null) {
+  // Событие региона даёт документ токена (event.data.token), не объект на канвасе — принимаем оба (QA 19:50).
+  const doc = token.document ?? token;
+  const size = canvas?.grid?.size || 100;
+  const now = tokenPositionNow(doc);
+  // Ядро режет движение у границы зоны: TOKEN_ENTER приходит на промежуточной точке — считаем по концу пути (QA 20:35).
+  const pos = destination ? { x: Number(destination.x ?? now.x), y: Number(destination.y ?? now.y),
+    width: Number(destination.width ?? now.width) || 1, height: Number(destination.height ?? now.height) || 1 } : now;
+  const c = pendingCenter(doc, pos, size);
+  const radiusPx = (Math.min(pos.width, pos.height) / 2) * size;
+  const elevation = destination?.elevation ?? doc.elevation ?? 0;
+  return coveredShare(baseAreaPoints(c, radiusPx), p => region.testPoint({ x: p.x, y: p.y, elevation }));
+}
+
 function baseSamplePoints(token, samples = 12) {
   const size = canvas?.grid?.size || 100;
   // Позиция после апдейта, а не документ посреди анимации (helpers/token-after-update.mjs).

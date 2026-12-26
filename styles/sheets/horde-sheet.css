@@ -236,3 +236,33 @@ prose-mirror.horde-textarea button.toggle:enabled { display: block; }
 .wh-horde-attack .atk-horde-info { font-size: 0.85em; color: #9fe8c4; background: rgba(47,158,106,0.12);
   border: 1px solid #2f9e6a; border-radius: 4px; padding: 5px 8px; margin: 6px 0; line-height: 1.45; }
 .wh-horde-attack .atk-horde-char { font-weight: bold; color: #4dffa6; }
+
+/* ── Раскладка «Стойка» (гайдлайн session-state/ui-gajdlajn-listov.md) ───────────
+   Корпус, стойку и меню даёт actor-slate.css + actor-slate-shell.css; здесь — то, что
+   своё у Орды: ячейка Магнитуды с кнопками, плоские панели страниц. */
+.wh-slate.wh-horde { font-size: 16px; }
+.wh-slate.wh-horde:not(.minimized) { min-width: 900px; min-height: 480px; }
+.warhammer-dbc.wh-slate.wh-horde .cog-screen { padding: 0; gap: 0; }
+.wh-slate.wh-horde .horde-body { padding: 16px 16px 8px; }
+.wh-slate.wh-horde .horde-portrait { width: 100%; height: 100%; border: 0; border-radius: 0; background: none; }
+.wh-slate.wh-horde .horde-portrait-wrap { display: block; }
+.wh-slate.wh-horde .horde-state-label { font-size: 0.95em; }
+.wh-slate.wh-horde .horde-state-weakened .horde-state-label { color: var(--cg-fire); }
+.wh-slate.wh-horde .horde-state-broken .horde-state-label { color: var(--cg-red); }
+.wh-slate.wh-horde .horde-mag-cell { flex-wrap: wrap; }
+.wh-slate.wh-horde .horde-mag-val { width: 54px; font-size: 1.15em; padding: 0; }
+.wh-slate.wh-horde .horde-mag-start { width: 46px; text-align: center; }
+.wh-slate.wh-horde .b-rail .hbtn { flex: 1 1 0; width: auto; height: 24px; }
+/* Страницы: плоские разделы с подчёркнутым заголовком, как «Досье» Персонажа. */
+.wh-slate.wh-horde .horde-panel { border: 0; border-radius: 0; padding: 0; margin: 0 0 18px; background: none; }
+.wh-slate.wh-horde .horde-panel-title {
+  margin: 0 0 8px; padding: 0 0 5px; font-size: 0.86em; letter-spacing: 0.1em; color: var(--cg);
+  border-bottom: 1px solid var(--cg-line);
+}
+.wh-slate.wh-horde .horde-panel-title .dim { color: var(--wh-text-mid); }
+.wh-slate.wh-horde .horde-stat { border-color: transparent; background: rgba(77,255,166,0.045); }
+.wh-slate.wh-horde .horde-who { margin-bottom: 18px; }
+.wh-slate.wh-horde .dos-row > small { font-size: 0.8em; color: var(--wh-text-mid); }
+.wh-slate.wh-horde .b-rail .header-cell.horde-state { width: auto; border: 0; border-top: 1px solid var(--cg-line); padding: 4px 12px; margin: 0; border-radius: 0; background: none; text-align: left; animation: none; }
+.wh-slate.wh-horde .horde-add { width: auto; min-width: 24px; padding: 0 6px; }
+.wh-slate.wh-horde .horde-panel-title .horde-add + .horde-add { margin-left: 0; }

@@ -1,0 +1,73 @@
+{
+  "name": "X-470 Ultimo Array / Массив X-470 ультимо (Транспорты)",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "rrs1U8Sym42mKQg9",
+  "system": {
+    "kind": "augur",
+    "power": 6,
+    "space": 0,
+    "sp": 0,
+    "rarity": 0,
+    "quality": "common",
+    "hulls": "Транспорты",
+    "aspects": "External, Особое",
+    "description": "<p>Эта система сенсоров обеспечивает судно широким спектром постоянных данных обо всех событиях за пределами его корпуса. Это достигается с помощью набора высокочастотных излучателей, отправляющих огромный массив электромагнитных волн и субатомных частиц.</p><p><strong>Активное сканирование</strong>: широкий спектр систем даёт судну +15 к обнаружению судов, идущих Тихим ходом при Активной авгурии.</p><p><strong>Сигнальный знак</strong>: корабль горит на чужих авгурах, как маяк. Поэтому суда, которые нацелились на корабль с этим Узлом Длительным Действием Захват цели, получают +5 к тестам <strong>BS</strong> при стрельбе из своих орудий.</p>",
+    "notes": "",
+    "essential": true,
+    "external": true,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "detection",
+    "modValue": 10,
+    "shipProps": [
+      {
+        "key": "external"
+      }
+    ],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 0,
+      "damage": "",
+      "crit": 0,
+      "range": 0,
+      "arc": ""
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Комплекс авгуров», стр. 65"
+  },
+  "_id": "C3YSt8RYkmGsrZfR",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!C3YSt8RYkmGsrZfR"
+}

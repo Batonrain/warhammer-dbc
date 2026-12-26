@@ -74,8 +74,8 @@ export async function psyWitherOnSuccess(actor, power, { epr = 0 } = {}) {
     text = n ? `Заросли в ${radiusM} м гибнут: у ${n} ${n === 1 ? "зоны" : "зон"} снят «Густой подлесок».` : `Зарослей Трудного Ландшафта в ${radiusM} м нет.`;
   } else if (game.users?.activeGM) {
     sendToGM("witherThicket", payload);
-    text = `Заросли в ${radiusM} м гибнут: «Густой подлесок» у зон снимается (через ГМа).`;
-  } else text = `Заросли в ${radiusM} м гибнут — ГМа в игре нет, зоны поправьте вручную.`;
+    text = `Заросли в ${radiusM} м гибнут: «Густой подлесок» у зон снимается (через МИ).`;
+  } else text = `Заросли в ${radiusM} м гибнут — МИ в игре нет, зоны поправьте вручную.`;
   await postTestCard(actor, { title: `${esc(power.name)} — ${esc(actor.name)}`,
     lines: [`<div class="roll-threshold" style="font-size:0.88em;">${text}</div>`] }, { sound: false });
   return true;

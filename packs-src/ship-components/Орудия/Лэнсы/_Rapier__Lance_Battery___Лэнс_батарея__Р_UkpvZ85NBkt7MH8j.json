@@ -11,8 +11,8 @@
     "rarity": 3,
     "quality": "common",
     "hulls": "Гранд-крейсеры, Линкоры",
-    "aspects": "Penetrating: Armour",
-    "description": "",
+    "aspects": "Penetrating (Armour)",
+    "description": "<p>В этой батарее два излучателя «Рапира» стоят в одной орудийной башне. Длинные фокусирующие стволы такой установки помещаются только в корпуса гранд-крейсеров и линкоров. Батарея бьёт так же далеко, как одиночная «Рапира», но двумя лучами вместо одного.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -48,9 +48,11 @@
       "damage": "1d10+4",
       "crit": 3,
       "range": 10,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Лэнсы», стр. 75"
   },
   "_id": "UkpvZ85NBkt7MH8j",
   "effects": [],

@@ -10,24 +10,25 @@
     "sp": 0,
     "rarity": 0,
     "quality": "common",
-    "hulls": "Все",
-    "aspects": "Особое",
-    "description": "",
+    "hulls": "Рейдеры, Фрегаты, Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+    "aspects": "External, Control Features (+5/Манёвр для избегания звёздных феноменов)",
+    "description": "<p>Сенсоры этого корабля были оптимизированы для навигации, но ценой других вариантов применения.</p>",
     "notes": "",
     "essential": true,
-    "external": false,
+    "external": true,
     "damaged": false,
     "lcBonus": 0,
     "pcBonus": 0,
-    "modChar": "",
-    "modValue": 0,
+    "modChar": "detection",
+    "modValue": 8,
     "shipProps": [
       {
         "key": "external"
       },
       {
-        "key": "unseeing",
-        "rating": 2
+        "key": "controlFeatures",
+        "rating": 5,
+        "rating2": "Манёвр для избегания звёздных феноменов"
       }
     ],
     "hull": {
@@ -53,7 +54,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Комплекс авгуров», стр. 65"
   },
   "_id": "iIfgHaDGjkyZaNkG",
   "effects": [],

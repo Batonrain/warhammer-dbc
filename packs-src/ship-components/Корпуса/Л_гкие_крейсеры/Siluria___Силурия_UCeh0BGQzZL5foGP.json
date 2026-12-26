@@ -6,34 +6,46 @@
   "system": {
     "hullClass": "Лёгкие крейсеры",
     "sp": 45,
-    "rarity": 0,
+    "rarity": 2,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Ангарный отсек системы Юпитера (ПБ и ЛБ), 2/2",
+    "aspects": "In-build (Ангарный отсек образца «Юпитер» (ПБ и ЛБ), 2/2), Thrust (+1), Control Features (−10/ремонт вне верфей Имперского Флота), Особое",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Ангарный отсек образца «Юпитер» (ПБ и ЛБ), 2/2"
+      },
+      {
+        "key": "thrust",
+        "rating": 1
+      },
+      {
+        "key": "controlFeatures",
+        "rating": -10,
+        "rating2": "ремонт вне верфей Имперского Флота"
       }
     ],
     "hull": {
-      "spaceMax": 58,
+      "spaceMax": 62,
       "powerGen": 0,
       "turnArc": "45°",
       "weaponCapacity": "Н1, ПБ1, ЛБ1",
-      "hullIntegrity": 56
+      "hullIntegrity": 56,
+      "crew": 58200
     },
     "chars": {
       "speed": 6,
       "manoeuvrability": 13,
-      "detection": 24,
+      "detection": 14,
       "voidShields": 0,
       "armour": 17,
-      "turretRating": 1
+      "turretRating": 1,
+      "hdw": 7
     },
-    "bookSource": "DoomBC — Книга Пустоты, Лёгкие крейсеры, стр. 129-141"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Лёгкие крейсеры», стр. 26"
   },
   "_id": "UCeh0BGQzZL5foGP",
   "effects": [],

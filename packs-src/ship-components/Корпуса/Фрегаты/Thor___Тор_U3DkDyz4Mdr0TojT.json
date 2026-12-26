@@ -6,38 +6,49 @@
   "system": {
     "hullClass": "Фрегаты",
     "sp": 44,
-    "rarity": 0,
+    "rarity": 1,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Торпедный аппарат Грифон (Н), 2/4",
+    "aspects": "In-build (Торпедный аппарат образца «Грифон» (Н), 2/4), Aimer (+20; только торпеды), Thrust (−1), Deep Gun Room (10)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Торпедный аппарат образца «Грифон» (Н), 2/4"
       },
       {
         "key": "aimer",
         "rating": 20
+      },
+      {
+        "key": "thrust",
+        "rating": -1
+      },
+      {
+        "key": "deepGunRoom",
+        "rating": 10
       }
     ],
     "hull": {
-      "spaceMax": 39,
+      "spaceMax": 43,
       "powerGen": 0,
       "turnArc": "90°",
-      "weaponCapacity": "2Н, 1НП",
-      "hullIntegrity": 45
+      "weaponCapacity": "Н2, НП1",
+      "hullIntegrity": 45,
+      "crew": 30000
     },
     "chars": {
       "speed": 6,
-      "manoeuvrability": 20,
-      "detection": 10,
+      "manoeuvrability": 10,
+      "detection": 0,
       "voidShields": 0,
-      "armour": 16,
-      "turretRating": 2
+      "armour": 20,
+      "turretRating": 2,
+      "hdw": 5
     },
-    "bookSource": "DoomBC — Книга Пустоты, Фрегаты, стр. 118-128"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Фрегаты», стр. 22"
   },
   "_id": "U3DkDyz4Mdr0TojT",
   "effects": [],

@@ -44,6 +44,8 @@ export const CARD_ONCE_FLAGS = [
   "controlCardUsed",
   // Отложенный призыв (apps/delayed-summon.mjs): демон с этой карточки уже выпущен.
   "delayedSummonReleased",
+  // Залп корабля: погашенные попадания уже сняты со щитов цели (hooks.mjs, .wh-ship-vs-btn).
+  "shipShieldsSpent",
   // Моды оружия И-9 (combat/weapon-mod-guard.mjs): Клинколомы и Фонарь с этой карточки Парирования уже потрачены.
   "bladebreakersUsed", "lanternUsed",
   // Моды плазмы И-11 (combat/plasma-heatsink.mjs): Реакция на карточке Перегрева потрачена.
@@ -226,7 +228,7 @@ export async function markCardOnce(message, key) {
 export async function runCardOnce(message, key, run, usedWarning = "С этой карточки это уже сделано.", { persist = true } = {}) {
   if (cardOnceUsed(message, key)) { ui.notifications?.warn(usedWarning); return false; }
   if (!message.isOwner && !game.users?.activeGM) {
-    ui.notifications?.warn("Карточка не ваша, а Мастера нет в игре — отметить её некому, действие не выполнено.");
+    ui.notifications?.warn("Карточка не ваша, а МИ нет в игре — отметить её некому, действие не выполнено.");
     return false;
   }
   const k = localKey(message, key);

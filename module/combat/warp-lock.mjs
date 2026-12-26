@@ -82,7 +82,7 @@ export async function applyWarpLock(actor, kind) {
   if (talent) await talent.setFlag(NS, WARP_LOCK_USES_FLAG, warpLockRecord(warpLockUses(actor), kind, now()));
 
   lines.push(`<div class="roll-threshold" style="font-size:0.85em;">До начала своего следующего Хода ${esc(actor.name)} теряет Трейт Psyker и <b>не может манифестировать психосилы</b>.${isEncounterActive() ? "" : " Вне боя Хода нет — снимите метку кнопкой на вкладке МИСТИКА, когда пора."}</div>`);
-  if (emergency) lines.push(`<div class="roll-threshold" style="font-size:0.85em;">Выпавший Феномен/Прорыв игнорируется. Порча Варп-Шока, уже начисленная карточкой манифестации, остаётся — откатить её, если ГМ решит иначе, нужно вручную.</div>`);
+  if (emergency) lines.push(`<div class="roll-threshold" style="font-size:0.85em;">Выпавший Феномен/Прорыв игнорируется. Порча Варп-Шока, уже начисленная карточкой манифестации, остаётся — откатить её, если МИ решит иначе, нужно вручную.</div>`);
 
   await postTestCard(actor, {
     icon: rollIcon("shield", "#9d7cd8"),
@@ -97,7 +97,7 @@ export async function handleWarpLockClick(message, btn) {
   let actor = null;
   try { actor = await fromUuid(btn.dataset.actorUuid); } catch { actor = null; }
   if (actor && !(actor instanceof Actor)) actor = actor.actor ?? null;
-  if (!actor?.isOwner) { ui.notifications?.warn("Варп-Замок применяет владелец псайкера (или ГМ)."); return false; }
+  if (!actor?.isOwner) { ui.notifications?.warn("Варп-Замок применяет владелец псайкера (или МИ)."); return false; }
   const gate = warpLockGate(actor, "emergency", now());
   if (!gate.ok) { ui.notifications?.warn(gate.reason); return false; }
   const ok = await foundry.applications.api.DialogV2.confirm({

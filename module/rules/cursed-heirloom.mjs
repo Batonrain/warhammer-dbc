@@ -23,10 +23,9 @@
 //     переброса результата, который уже устроил игрока, не существует вовсе;
 //   3 Заразная Неудача — реакция по радиусу на ЧУЖОЙ Критический Промах,
 //     которой нет ни у одного свойства/Дара в системе;
-//   4 Злой Рок — «при КАЖДОЙ трате Очков Бесчестия» требует перехватить
-//     List spendInfamy/spendFromInfamyPool/changeActorInfamy разом — не одна
-//     точка входа, а минимум три (module/apps/infamy-points.mjs) плюс прямые
-//     правки system.fate.value в обход них в разных местах кода.
+//   4 Злой Рок — СДЕЛАНО (аудит 25.12): d10 в общей точке траты spendFromInfamyPool
+//     (apps/infamy-points.mjs), на 1 Очко списано без эффекта. shortcut: прямые
+//     правки system.fate.value в обход этой точки бросок не делают.
 //  Текст проклятья сохраняется на самом предмете (flags.warhammer-dbc.
 //  cursedHeirloom, и дописан в «Описание» — descriptionWithCurse) и виден игроку/ГМу — отыгрывается столом вручную, как и
 //  было до этой правки, только теперь само проклятье не нужно помнить/искать.
@@ -48,6 +47,11 @@ export const CURSE_TABLE = [
   { roll: 5, key: "toxic", name: "Токсичное",
     text: "Персонаж должен перебрасывать первый успешный тест на T в сессию." }
 ];
+
+/** Несёт ли актор Проклятое Наследство с этим проклятьем (ключ из CURSE_TABLE). */
+export function hasHeirloomCurse(actor, key) {
+  return [...(actor?.items ?? [])].some(i => (i.flags?.["warhammer-dbc"]?.cursedHeirloom?.key ?? null) === key);
+}
 
 /** Проклятье по результату d5 (1-5) — null вне диапазона. */
 export function curseForRoll(roll) {

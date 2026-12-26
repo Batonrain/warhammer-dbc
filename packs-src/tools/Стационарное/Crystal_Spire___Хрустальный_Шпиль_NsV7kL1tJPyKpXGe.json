@@ -41,7 +41,7 @@
               "id": "crystalSpireTgl1",
               "kind": "script",
               "label": "Хрустальный Шпиль: установить и активировать / убрать",
-              "code": "if (item.flags[\"warhammer-dbc\"]?.crystalSpireBroken) return ui.notifications.warn(\"Хрустальный Шпиль разбит — восстановить его может только Мастер (снять флаг crystalSpireBroken).\");\nconst on = !item.flags[\"warhammer-dbc\"]?.crystalSpireOn;\nawait item.setFlag(\"warhammer-dbc\", \"crystalSpireOn\", on);\nui.notifications.info(\"Хрустальный Шпиль: \" + (on ? \"установлен и активирован (аура 20 м от носителя)\" : \"убран\"));",
+              "code": "if (item.flags[\"warhammer-dbc\"]?.crystalSpireBroken) return ui.notifications.warn(\"Хрустальный Шпиль разбит — восстановить его может только МИ (снять флаг crystalSpireBroken).\");\nconst on = !item.flags[\"warhammer-dbc\"]?.crystalSpireOn;\nawait item.setFlag(\"warhammer-dbc\", \"crystalSpireOn\", on);\nui.notifications.info(\"Хрустальный Шпиль: \" + (on ? \"установлен и активирован (аура 20 м от носителя)\" : \"убран\"));",
               "capabilityCostPool": "",
               "capabilityCostAmount": 0,
               "scriptThrottleUnit": ""

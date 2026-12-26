@@ -11,8 +11,8 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Транспорты",
-    "aspects": "Особое",
-    "description": "",
+    "aspects": "Control Features (+10/Commerce, Charm и Deceive при контрабанде)",
+    "description": "<p>Этот мостик спроектирован так, чтобы выглядеть так же, как у любого обычного торгового судна, и в то же время он содержит усовершенствованные датчики, скрытые отсеки и сложные криптографические вокс-когитаторы для связи в реальном пространстве, предназначенные для общения со множеством сомнительных преступных синдикатов и других гнусных организаций.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -21,7 +21,13 @@
     "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Commerce, Charm и Deceive при контрабанде"
+      }
+    ],
     "hull": {
       "spaceMax": 0,
       "powerGen": 0,
@@ -45,7 +51,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Мостик», стр. 62"
   },
   "_id": "WK8c4ggukL1GUEU9",
   "effects": [],

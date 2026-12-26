@@ -1,0 +1,46 @@
+{
+  "name": "Void Substantiation / Поддержка пустоты",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "mZfzV6evlOhMNfxp",
+  "system": {
+    "description": "<p>Псайкер входит в короткий транс и становится частью холода пустоты.</p><p>Пока сила поддерживается, псайкеру не нужны ни тепло, ни воздух, вакуум и удушье ему не вредят, и он получает Таланты Resistance (Cold) и Resistance (Poisons). Каждый, кто атакует его в ближнем бою, проходит тест <strong>T</strong><strong> +0</strong> с −5 за каждый Успех псайкера. При Провале атака получает −10, а атакующий — 1 уровень Усталости.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок; в списке «Разобрать».",
+    "cost": 400,
+    "discipline": "void",
+    "subtype": "",
+    "powerType": "concentration",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Black Sleep",
+    "prRequired": 5,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "half",
+    "range": "Сам",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Концентрация. Психотест: W −20. Треб.: PR 5+, Black Sleep. Псайкер входит в короткий транс и становится частью холода пустоты. Пока сила поддерживается, псайкеру не нужны ни тепло, ни воздух, вакуум и удушье ему не вредят, и он получает Таланты Resistance (Cold) и Resistance (Poisons). Каждый, кто атакует его в ближнем бою, проходит тест T +0 с −5 за каждый Успех псайкера. При Провале атака получает −10, а атакующий — 1 уровень Усталости.",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Новые дисциплины», стр. 183"
+  },
+  "_id": "jIZG72TSvLPIxcvM",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!jIZG72TSvLPIxcvM"
+}

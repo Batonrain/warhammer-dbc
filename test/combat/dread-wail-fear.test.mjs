@@ -59,7 +59,7 @@ afterEach(() => {
 
 const mark = a => a.getFlag(NS, "dreadWailFeared");
 
-describe("ГМ-релей: белый список", () => {
+describe("МИ-релей: белый список", () => {
   const caster = actorWithEffects({ traits: ["Dread Wail / Грозный Вопль"] });
   it("op dreadWailFear принимается только от носителя Грозного Вопля, без лишних полей", () => {
     expect(checkTargetWrite({ kind: "dreadWailFear" }, { initiatorOwned: true, initiator: caster }).ok).toBe(true);
@@ -98,7 +98,7 @@ describe("grantDreadWailFear / clearDreadWailFear", () => {
     expect(mark(victim)).toBeTruthy();
   });
 
-  it("срок привязан к бою ЦЕЛИ, а не к бою, открытому в трекере у ГМа", async () => {
+  it("срок привязан к бою ЦЕЛИ, а не к бою, открытому в трекере у МИ", async () => {
     const victim = actorWithEffects({ uuid: "Actor.victim" });
     globalThis.game.combat = startedCombat("gm-view", [], 4);
     globalThis.game.combats = [globalThis.game.combat, startedCombat("real", [victim])];
@@ -139,11 +139,11 @@ describe("grantDreadWailFear / clearDreadWailFear", () => {
   });
 });
 
-describe("Боевой Клич: срок привязан к бою носителя, а не к бою из трекера ГМа", () => {
+describe("Боевой Клич: срок привязан к бою носителя, а не к бою из трекера МИ", () => {
   const warCry = { key: WAR_CRY_EFFECT_KEY, name: "Боевой клич", changes: [{ key: "system.fearRating", type: "add", value: 1, priority: WAR_CRY_PRIORITY }] };
   const cryFlag = a => timedEffectsOf(a, WAR_CRY_EFFECT_KEY)[0]?.flags?.[NS]?.[TIMED_EFFECT_FLAG];
 
-  it("в трекере у ГМа открыт чужой бой, носитель в другом — эффект несёт id и Раунд боя носителя", async () => {
+  it("в трекере у МИ открыт чужой бой, носитель в другом — эффект несёт id и Раунд боя носителя", async () => {
     const shouter = actorWithEffects({ uuid: "Actor.shouter" });
     globalThis.game.combat = startedCombat("gm-view", [], 4);
     globalThis.game.combats = [globalThis.game.combat, startedCombat("real", [shouter], 2)];
@@ -162,7 +162,7 @@ describe("Боевой Клич: срок привязан к бою носит�
     expect(await sweepTimedEffects(shouter, { ...real, round: 3 })).toBe(1);
   });
 
-  it("носитель не в бою, а в трекере ГМа бой идёт — к чужому бою эффект не привязывается", async () => {
+  it("носитель не в бою, а в трекере МИ бой идёт — к чужому бою эффект не привязывается", async () => {
     const shouter = actorWithEffects({ uuid: "Actor.shouter" });
     globalThis.game.combat = startedCombat("gm-view", [], 4);
     globalThis.game.combats = [globalThis.game.combat];

@@ -55,7 +55,7 @@ describe("Roadkill в Напролом (resolveBulldozeSuccess)", () => {
     expect(html).not.toContain("Пинком");
   });
 
-  it("чужая цель (NPC игроку не принадлежит): «Ничком» уходит ГМу, кнопка урона Переехать на месте", async () => {
+  it("чужая цель (NPC игроку не принадлежит): «Ничком» уходит МИ, кнопка урона Переехать на месте", async () => {
     const prev = { socket: game.socket, users: game.users, user: game.user };
     const emitted = [];
     Object.assign(game, { socket: { emit: (_c, p) => emitted.push(p) }, users: { activeGM: { id: "gm" } }, user: { id: "u1", isGM: false } });

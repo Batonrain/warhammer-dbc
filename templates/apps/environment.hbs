@@ -61,9 +61,9 @@
       <h3 class="wh-env-h">🌡 Температура <span class="wh-env-h-val" style="color:{{env.temp.tone}}">{{env.temp.value}}°C</span></h3>
       {{#if isGM}}
       <div class="wh-env-temp-ctl">
-        <button type="button" data-tempstep="-5">−5</button>
+        <button type="button" data-tempstep="-5" title="Холоднее на 5°C">−5</button>
         <input type="number" name="temp" value="{{env.temp.value}}" step="1"/>
-        <button type="button" data-tempstep="5">+5</button>
+        <button type="button" data-tempstep="5" title="Теплее на 5°C">+5</button>
         <input type="range" name="tempRange" min="-50" max="70" step="1" value="{{env.temp.value}}"/>
       </div>
       {{/if}}
@@ -76,7 +76,7 @@
           <div class="wh-env-fx-zone">Холод</div>
           {{#if isGM}}
           <div class="wh-env-fx-mech wh-env-gm-row">Тест <b>Стойкости</b>
-            <input type="number" name="coldMod" value="{{env.temp.coldMod}}" step="5" title="Модификатор ГМа к тесту на Холод"/>
+            <input type="number" name="coldMod" value="{{env.temp.coldMod}}" step="5" title="Модификатор МИ к тесту на Холод"/>
             · частота <select name="coldFreq">{{#each coldFreqOptions as |o|}}<option value="{{o.v}}" {{#if o.selected}}selected{{/if}}>{{o.l}}</option>{{/each}}</select>
             <button type="button" class="wh-env-roll-btn" data-act="coldRoll" title="Бросить тест на Холод — за выделенные токены, а если их нет, за всех персонажей игроков на сцене">🎲 Бросить</button>
           </div>
@@ -94,7 +94,7 @@
         <div class="wh-env-fx-mech wh-env-gm-row">
           <label><input type="checkbox" name="lowOxygen" {{#if env.oxygen.active}}checked{{/if}}/> <b>Мало кислорода</b></label>
           {{#if env.oxygen.active}}
-          Тест <b>Стойкости</b> <input type="number" name="oxygenMod" value="{{env.oxygen.mod}}" step="5" title="Модификатор ГМа к тесту на удушье"/>
+          Тест <b>Стойкости</b> <input type="number" name="oxygenMod" value="{{env.oxygen.mod}}" step="5" title="Модификатор МИ к тесту на удушье"/>
           · частота <select name="oxygenFreq">{{#each oxygenFreqOptions as |o|}}<option value="{{o.v}}" {{#if o.selected}}selected{{/if}}>{{o.l}}</option>{{/each}}</select>
           <button type="button" class="wh-env-roll-btn" data-act="oxygenRoll" title="Бросить тест на удушье — за выделенные токены, а если их нет, за всех персонажей игроков на сцене">🎲 Бросить</button>
           {{/if}}

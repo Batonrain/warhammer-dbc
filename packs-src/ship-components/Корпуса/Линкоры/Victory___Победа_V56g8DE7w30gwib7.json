@@ -6,34 +6,41 @@
   "system": {
     "hullClass": "Линкоры",
     "sp": 98,
-    "rarity": 0,
+    "rarity": 4,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "Limited: усиление брони носа; НП только лэнсы; бортовое — 1 лэнс и 2 не ангары на борт; Н — торпеды или нова-пушка",
+    "aspects": "Limited (усиление брони носа; НП только лэнсы; на каждом борту 1 лэнс и 2 любых узла, кроме ангаров; Н — торпедный аппарат или нова-орудие), Thrust (+1)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "limited"
+        "key": "limited",
+        "rating": "усиление брони носа; НП только лэнсы; на каждом борту 1 лэнс и 2 любых узла, кроме ангаров; Н — торпедный аппарат или нова-орудие"
+      },
+      {
+        "key": "thrust",
+        "rating": 1
       }
     ],
     "hull": {
-      "spaceMax": 100,
+      "spaceMax": 104,
       "powerGen": 0,
       "turnArc": "45°",
-      "weaponCapacity": "Н1, ПБ3, ЛБ3, НП1",
-      "hullIntegrity": 110
+      "weaponCapacity": "Н1, НП1, ПБ3, ЛБ3",
+      "hullIntegrity": 110,
+      "crew": 230000
     },
     "chars": {
       "speed": 3,
       "manoeuvrability": 0,
-      "detection": 25,
+      "detection": 0,
       "voidShields": 0,
       "armour": 22,
-      "turretRating": 4
+      "turretRating": 4,
+      "hdw": 6
     },
-    "bookSource": "DoomBC — Книга Пустоты, Линкоры, стр. 182-198"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линкоры», стр. 44"
   },
   "_id": "V56g8DE7w30gwib7",
   "effects": [],

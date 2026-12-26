@@ -212,4 +212,21 @@ export async function postTestCard(actor, card, {
   return ChatMessage.create(ChatMessage.applyRollMode(data, game.settings.get("core", "rollMode")));
 }
 
+/**
+ * Данные сообщения с бросками под текущий режим броска (`core.rollMode`) — для
+ * карточек, собранных не через postTestCard (решение Сергея 25.12: тайный режим
+ * обязан скрывать и их). Адресные (whisper) сюда не передавать — см. postTestCard.
+ * Без настроек (лёгкие заглушки тестов) данные возвращаются как есть.
+ */
+export function rollModeData(data) {
+  // v14: режим в core.messageMode; core.rollMode без сохранённого значения — null
+  // (QA 25.12: «слепой бросок» игрока уходил всем). До v14 — прежний rollMode.
+  const get = key => { try { return globalThis.game?.settings?.get?.("core", key); } catch { return null; } };
+  const CM = globalThis.ChatMessage;
+  const messageMode = typeof CM?.applyMode === "function" ? get("messageMode") : null;
+  if (messageMode) return CM.applyMode(data, messageMode);
+  const mode = get("rollMode");
+  return mode && typeof CM?.applyRollMode === "function" ? CM.applyRollMode(data, mode) : data;
+}
+
 export { sgn as modSign };

@@ -102,12 +102,12 @@ describe("seenBy: словами, кто видит сообщение", () => {
   const users = { gm: { name: "Gamemaster", isGM: true }, a: { name: "Аня" }, b: { name: "Боря" } };
   const get = id => users[id];
   it("открытое сообщение без подписи", () => expect(seenBy({ whisper: [], blind: false }, get)).toBe(""));
-  it("только Мастерам", () => expect(seenBy({ whisper: ["gm"], blind: false }, get)).toBe("Видит только Мастер"));
+  it("только Мастерам", () => expect(seenBy({ whisper: ["gm"], blind: false }, get)).toBe("Видит только МИ"));
   it("игрокам поимённо", () =>
     expect(seenBy({ whisper: ["a", "b"], blind: false }, get)).toBe("Видят только Аня, Боря"));
-  it("игроку и Мастеру", () => expect(seenBy({ whisper: ["a", "gm"], blind: false }, get)).toBe("Видят только Аня и Мастер"));
+  it("игроку и МИ", () => expect(seenBy({ whisper: ["a", "gm"], blind: false }, get)).toBe("Видят только Аня и МИ"));
   it("одному игроку", () => expect(seenBy({ whisper: ["a"], blind: false }, get)).toBe("Видит только Аня"));
-  it("слепой", () => expect(seenBy({ whisper: ["gm"], blind: true }, get)).toBe("Слепой бросок, результат у Мастера"));
+  it("слепой", () => expect(seenBy({ whisper: ["gm"], blind: true }, get)).toBe("Слепой бросок, результат у МИ"));
 });
 
 describe("firstSentence: заголовок свёрнутого текста", () => {

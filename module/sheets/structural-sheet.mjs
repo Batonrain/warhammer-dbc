@@ -35,6 +35,30 @@ export class WarhammerStructuralSheet
     return context;
   }
 
+  // ── Раскладка «Стойка» (styles/sheets/actor-slate-shell.css) ─────────────
+  // Лист включает её классами "wh-slate", "cog-frame" в DEFAULT_OPTIONS.classes.
+  // Шильдик и светодиоды стоят в заголовке окна, как у Персонажа
+  // (actor-sheet.mjs → _mountPlate/_syncLeds); состояние ламп даёт _slateLeds().
+
+  /** Жёлтая и красная лампа корпуса: два худших состояния актора. */
+  _slateLeds() { return { amber: false, red: false }; }
+
+  _onFirstRender(context, options) {
+    super._onFirstRender?.(context, options);
+    if (!this.element?.classList.contains("wh-slate")) return;
+    this.window?.header?.insertAdjacentHTML("afterbegin", `<span class="cog-plate">Инфопланшет модели XIL</span>
+      <span class="cog-leds"><i class="cog-led cog-led-green on"></i><i class="cog-led cog-led-amber"></i><i class="cog-led cog-led-red"></i></span>`);
+  }
+
+  _onRender(context, options) {
+    super._onRender?.(context, options);
+    const header = this.window?.header;
+    if (!header || !this.element?.classList.contains("wh-slate")) return;
+    const { amber, red } = this._slateLeds();
+    header.querySelector(".cog-led-amber")?.classList.toggle("on", !!amber);
+    header.querySelector(".cog-led-red")?.classList.toggle("on", !!red);
+  }
+
   /**
    * Прибавки ActiveEffect не уходят из формы в базу (иначе максимум Реакций
    * Орды и т.п. рос бы на каждую правку листа) — helpers/effect-overrides-submit.mjs.

@@ -1,0 +1,61 @@
+{
+  "name": "Daring Class Grand Cruiser / Гранд-крейсер класса «Дерзкий»",
+  "type": "shipHull",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "IHC1qrw10vbxBx6h",
+  "system": {
+    "hullClass": "Гранд-крейсеры",
+    "sp": 70,
+    "rarity": 4,
+    "quality": "common",
+    "qualityPicks": [],
+    "qualityCustom": false,
+    "aspects": "Control Features (+10/Tech-Use при ремонте)",
+    "description": "",
+    "notes": "",
+    "shipProps": [
+      {
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Tech-Use при ремонте"
+      }
+    ],
+    "hull": {
+      "spaceMax": 92,
+      "powerGen": 0,
+      "turnArc": "45°",
+      "weaponCapacity": "ПБ3, ЛБ3",
+      "hullIntegrity": 93,
+      "crew": 140000
+    },
+    "chars": {
+      "speed": 5,
+      "manoeuvrability": 5,
+      "detection": 5,
+      "voidShields": 0,
+      "armour": 20,
+      "turretRating": 3,
+      "hdw": 6
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Гранд-крейсеры», стр. 42"
+  },
+  "_id": "KBu7d1VEv1iMdonL",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782051270642,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!KBu7d1VEv1iMdonL"
+}

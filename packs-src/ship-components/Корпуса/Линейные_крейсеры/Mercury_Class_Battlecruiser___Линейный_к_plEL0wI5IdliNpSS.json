@@ -1,0 +1,64 @@
+{
+  "name": "Mercury Class Battlecruiser / Линейный крейсер класса «Меркурий»",
+  "type": "shipHull",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "iXOvwOEpK2IF4XXq",
+  "system": {
+    "hullClass": "Линейные крейсеры",
+    "sp": 72,
+    "rarity": 3,
+    "quality": "common",
+    "qualityPicks": [],
+    "qualityCustom": false,
+    "aspects": "Limited (НП только лэнсы), Thrust (+2)",
+    "description": "",
+    "notes": "",
+    "shipProps": [
+      {
+        "key": "limited",
+        "rating": "НП только лэнсы"
+      },
+      {
+        "key": "thrust",
+        "rating": 2
+      }
+    ],
+    "hull": {
+      "spaceMax": 74,
+      "powerGen": 0,
+      "turnArc": "45°",
+      "weaponCapacity": "Н1, НП1, ПБ2, ЛБ2",
+      "hullIntegrity": 72,
+      "crew": 120000
+    },
+    "chars": {
+      "speed": 7,
+      "manoeuvrability": 10,
+      "detection": 5,
+      "voidShields": 0,
+      "armour": 20,
+      "turretRating": 2,
+      "hdw": 9
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линейные крейсеры», стр. 38"
+  },
+  "_id": "plEL0wI5IdliNpSS",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782051270642,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!plEL0wI5IdliNpSS"
+}

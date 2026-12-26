@@ -395,7 +395,7 @@ describe("Литания Хаоса", () => {
     expect(s1.items).toHaveLength(0);
   });
 
-  it("запись litanyBlessing по ГМ-релею допустима только Апостолу с Талантом, своей литании и своему подчинённому", () => {
+  it("запись litanyBlessing по МИ-релею допустима только Апостолу с Талантом, своей литании и своему подчинённому", () => {
     const a = hero({ items: [itemOf(LITANY)], patron: "khorne" });
     const s1 = sub(1);
     const stranger = sub(9);
@@ -409,7 +409,7 @@ describe("Литания Хаоса", () => {
     expect(checkTargetWrite({ kind: "litanyBlessing", god: "khorne" }, { ...ctx, initiatorOwned: false }).ok).toBe(false);
   });
 
-  it("не-ГМ без владения подчинённым отправляет запись активному ГМу сокетом", async () => {
+  it("не-МИ без владения подчинённым отправляет запись активному МИ сокетом", async () => {
     inCombat();
     const a = hero({ items: [itemOf(LITANY)], patron: "khorne", infamy: 2 });
     const s1 = sub(1, { owner: false });
@@ -494,7 +494,7 @@ describe("Возложение Рук", () => {
     expect(t.created).toHaveLength(0);
   });
 
-  it("ГМ-релей: проверка записи layOnHands", () => {
+  it("МИ-релей: проверка записи layOnHands", () => {
     const a = hero({ items: [itemOf(HANDS)], cor: 60 });
     const t = targetOf(12);
     const ctx = { initiatorOwned: true, initiator: a, target: t };
@@ -526,7 +526,7 @@ describe("Мученик", () => {
     expect(faithfulInSight(a).map(x => x.name)).toEqual(["Правоверный 1"]);
   });
 
-  it("4+ Успеха: Апостол называет демона, ГМ-исполнитель ставит токен и убивает Правоверного", async () => {
+  it("4+ Успеха: Апостол называет демона, МИ-исполнитель ставит токен и убивает Правоверного", async () => {
     const a = hero({ items: [itemOf(MARTYR)] });
     const f = faithfulNpc(1);
     scene(f);
@@ -544,10 +544,10 @@ describe("Мученик", () => {
     expect(f.getFlag(NS, "deceased")).toBe(true);
     expect(f.getFlag(NS, "faithful")).toBeUndefined();
     expect(cards().join("\n")).toContain("Нурглинг");
-    expect(cards().join("\n")).toContain("подчиняется ГМу");
+    expect(cards().join("\n")).toContain("подчиняется МИ");
   });
 
-  it("1–3 Успеха: карточка с кнопкой для ГМа, демон не назначается, жертва жива", async () => {
+  it("1–3 Успеха: карточка с кнопкой для МИ, демон не назначается, жертва жива", async () => {
     const a = hero({ items: [itemOf(MARTYR)], lore: 20 });
     inCombat(a);
     const f = faithfulNpc(1);
@@ -588,7 +588,7 @@ describe("Мученик", () => {
     expect(lastCard()).not.toContain("мучительно умирает");
   });
 
-  it("ГМ выбирает демона по карточке (gmPickMartyrDemon) тем же путём", async () => {
+  it("МИ выбирает демона по карточке (gmPickMartyrDemon) тем же путём", async () => {
     const a = hero({ items: [itemOf(MARTYR)] });
     const f = faithfulNpc(1);
     scene(f);
@@ -602,7 +602,7 @@ describe("Мученик", () => {
     expect(f.getFlag(NS, "deceased")).toBe(true);
   });
 
-  it("ГМ-релей: запись martyrSummon допустима только Апостолу с Талантом и только на его Правоверного", () => {
+  it("МИ-релей: запись martyrSummon допустима только Апостолу с Талантом и только на его Правоверного", () => {
     const a = hero({ items: [itemOf(MARTYR)] });
     const f = faithfulNpc(1);
     const ctx = { initiatorOwned: true, initiator: a, target: f };
@@ -613,7 +613,7 @@ describe("Мученик", () => {
   });
 });
 
-describe("Предвестник Ереси: запись метки по ГМ-релею", () => {
+describe("Предвестник Ереси: запись метки по МИ-релею", () => {
   it("harbingerMark допустим только владельцу Черты и только двум меткам", () => {
     const a = hero({ items: [itemOf(HARBINGER)] });
     const ctx = { initiatorOwned: true, initiator: a, target: hero({ uuid: "Actor.npc" }) };

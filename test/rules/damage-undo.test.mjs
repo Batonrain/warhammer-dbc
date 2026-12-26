@@ -100,7 +100,7 @@ beforeEach(() => {
 });
 afterEach(() => { const { fromUuid, ...g } = prev; Object.assign(game, g); globalThis.fromUuid = fromUuid; });
 
-describe("обвязка: снимок → карточка ГМу → откат", () => {
+describe("обвязка: снимок → карточка МИ → откат", () => {
   it("снимок пишется один раз на карточку, урон откатывается и эффекты снимаются", async () => {
     const t = fakeActor("t", sys(12, 0, 0), [{ id: "e0", name: "Старое" }]);
     game.actors = [t];
@@ -133,12 +133,12 @@ describe("обвязка: снимок → карточка ГМу → отка�
     expect(await rollbackDamageFrom("atk1", msg)).toBe(false);
   });
 
-  it("откатывать может только Мастер", async () => {
+  it("откатывать может только МИ", async () => {
     game.user = { id: "u1", isGM: false };
     expect(await rollbackDamageFrom("atk1", { id: "c2", flags: {}, getFlag: () => undefined })).toBe(false);
   });
 
-  it("урона по карточке не было — карточки ГМу нет", async () => {
+  it("урона по карточке не было — карточки МИ нет", async () => {
     game.actors = [fakeActor("x", sys(5))];
     game.scenes = [];
     expect(await postDamageUndoOffer({ id: "nope" })).toBeNull();

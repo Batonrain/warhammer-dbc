@@ -11,7 +11,8 @@
 import { esc } from "../../helpers/utils.mjs";
 import { TWIN_SPIRIT_DEMONS, twinSpiritMeta, manifestProfile,
          POSSESSION_GIFTS, POSSESSION_TALENTS } from "../../constants/possession.mjs";
-import { giftNamesOf, itemHasName } from "../../rules/predicates.mjs";
+import { giftNamesOf, ownedGiftNamesOf, giftNameOfItem, GIFT_OFF_FLAG, itemHasName } from "../../rules/predicates.mjs";
+import { syncItemEffectsDisabledNow } from "../../apps/effects.mjs";
 import { collectTestMods } from "../../rules/roll-mods.mjs";
 import { twinDemonOf, twinDemonStats, controlTime, introspectionBonus, introspectionExtraGift } from "../../rules/twin-spirit.mjs";
 import { requestTwinDemonSheet, openTwinDemonSheet, rollIntrospection, chooseMentor, castSharedSorcery, ascendTwinDemon } from "../../apps/twin-spirit.mjs";
@@ -22,14 +23,16 @@ import { testOutcome } from "../../rules/roll-outcome.mjs";
 const hasRealityRipple = actor => [...(actor?.items ?? [])].some(i => i?.type === "talent" && itemHasName(i, "Reality Ripple"));
 
 // Группировка каталога Даров Одержимого по группам (для вкладки «Одержимость»).
-// activeSet — имена Даров, реально надетых на актора (подсветка «активен»).
-function _groupGifts(activeSet = new Set()) {
+// activeSet — включённые Дары, ownedSet — все Дары на листе (кнопка вкл/выкл), limit — предел активных.
+export function _groupGifts(activeSet = new Set(), ownedSet = activeSet, limit = Infinity) {
+  const full = activeSet.size >= limit;
   const order = ["Защита","Движение","Трансформация","Оружие","Усилители","Стрельба","Единение"];
   const map = new Map(order.map(g => [g, []]));
   for (const g of POSSESSION_GIFTS) {
     (map.get(g.group) || map.set(g.group, []).get(g.group)).push({
       name: g.name, cost: g.cost ? `${g.cost} xp` : "Базовый", sym: g.sym, text: g.text,
-      active: activeSet.has(g.name)
+      active: activeSet.has(g.name), owned: ownedSet.has(g.name),
+      locked: ownedSet.has(g.name) && !activeSet.has(g.name) && full
     });
   }
   return order.map(g => ({ group: g, gifts: map.get(g) || [] }));
@@ -83,7 +86,7 @@ export function possessionContext(actor) {
     naturalArmour: corB,
     regen: Math.ceil(corB / 2),
     demonWShield: demon ? `1-${demon.wp}` : "",
-    giftGroups: _groupGifts(activeGiftSet),
+    giftGroups: _groupGifts(activeGiftSet, ownedGiftNamesOf(actor), prof.gifts + introspectionExtraGift(actor)),
     // Таланты архетипа: только Неделимого + бога вселённого демона.
     talents: POSSESSION_TALENTS.filter(t => t.god === "Неделимый" || t.god === meta.godLabel),
     greaterPossessed: !!p.greaterPossessed,
@@ -205,7 +208,57 @@ export async function realityRippleSwapGifts(actor) {
   return true;
 }
 
+/**
+ * Включить/выключить Дар без удаления (макет одобрен Сергеем 25.12). Выключенный Дар
+ * остаётся на листе, бонусов не даёт и в предел активных не входит. В Проявлении —
+ * полудействие в бою и карточка в чат; вне Проявления — бесплатно.
+ * @returns {Promise<boolean>} true — переключено
+ */
+export async function toggleGift(actor, giftName) {
+  const item = [...(actor?.items ?? [])].find(i => giftNameOfItem(i) === giftName);
+  if (!item) return false;
+  const turnOn = !!item.flags?.["warhammer-dbc"]?.[GIFT_OFF_FLAG];
+  const p = actor.system?.possession ?? {};
+  const limit = manifestProfile(actor.system?.corruption?.value ?? 0).gifts + introspectionExtraGift(actor);
+  if (turnOn && giftNamesOf(actor).size >= limit) {
+    ui.notifications?.warn(`⚠️ ${actor.name}: активных Даров уже ${limit} — сначала выключите другой.`);
+    return false;
+  }
+  const manifested = !!p.manifested;
+  if (manifested && isEncounterActive() && hasActionEconomy(actor)) {
+    if (!canSpendActionPoints(actor, 1, { physical: false })) {
+      ui.notifications?.warn(`⚠️ ${actor.name}: сменить Дар в Проявлении — нужно полудействие (1 ОД).`);
+      return false;
+    }
+    if (!await spendActionPoints(actor, 1, { physical: false })) return false;
+  }
+  // «Гигант» в Проявлении: ±10 к текущим Ранам вместе с максимумом — как при входе и выходе (toggleManifest).
+  const w = actor.system?.wounds ?? {}, cur = Number(w.value) || 0, max = Number(w.effectiveMax ?? w.max) || 0;
+  const giant = manifested && giftName === "Гигант"
+    ? { "system.wounds.value": turnOn ? Math.min(max + 10, cur + 10) : Math.min(cur, Math.max(0, max - 10)) } : null;
+  await item.update({ [`flags.warhammer-dbc.${turnOn ? "-=" : ""}${GIFT_OFF_FLAG}`]: turnOn ? null : true });
+  await syncItemEffectsDisabledNow(item);
+  if (giant) await actor.update(giant);
+  // Выданное Даром (Когти, Рога, Черты) приходит и уходит вместе с ним: хук updateItem смену флага не видит.
+  const { syncGrantedAbilities, syncGrantedEquipment } = await import("../../apps/mechanics.mjs");
+  await syncGrantedAbilities(item);
+  await syncGrantedEquipment(item);
+  if (manifested) {
+    const meta = twinSpiritMeta(p.demon || "katart");
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="wh-poss-card" style="--gc:${meta.color}"><div class="wh-poss-card-h">⛧ ${turnOn ? "Дар пробуждён" : "Дар погашен"}: ${esc(giftName)}</div>`
+        + `<div class="wh-poss-card-r">${esc(actor.name)} в Проявлении — полудействие.</div></div>`
+    });
+  }
+  return true;
+}
+
 export function activatePossessionListeners(html, actor) {
+  html.find(".poss-gift-toggle").on("click", async ev => {
+    ev.preventDefault();
+    await toggleGift(actor, ev.currentTarget.dataset.gift);
+  });
   html.find(".poss-manifest-btn").on("click", async ev => {
     ev.preventDefault();
     await toggleManifest(actor);

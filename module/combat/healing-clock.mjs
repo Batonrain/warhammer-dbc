@@ -22,6 +22,7 @@
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { computeWoundHealing } from "../sheets/tabs/wounds.mjs";
+import { withWoundLock } from "../rules/wounds.mjs";
 import { medicaeEff } from "../sheets/tabs/healing.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
@@ -82,7 +83,12 @@ async function rollToughness(actor) {
  * Часы естественного лечения одного актора за отрезок (from, to].
  * Экспорт — для CONDITION_CLOCK_HANDLERS и тестов.
  */
-export async function healingClock(actor, { from, to }) {
+export function healingClock(actor, range) {
+  // В очереди Ран актора: урон посреди хода лечения не затирается его записью.
+  return withWoundLock(actor, () => runHealingClock(actor, range));
+}
+
+async function runHealingClock(actor, { from, to }) {
   const sys = actor?.system;
   if (!sys?.wounds || !sys.healing) return;
   let nextAt = Number(sys.healing.nextAt) || 0;

@@ -99,7 +99,7 @@ async function migrateOneActorImplantAvailability(actor, pack, byName, items = a
  * обработку следующих: импланты разных персонажей друг от друга не зависят.
  */
 export async function migrateImplantAvailability({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Доливка полей биоимплантов: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Доливка полей биоимплантов: только для МИ."); return; }
   const pack = game.packs?.get(FLAG_PACK);
   if (!pack) return { fixed: 0, failed: 0 };
 

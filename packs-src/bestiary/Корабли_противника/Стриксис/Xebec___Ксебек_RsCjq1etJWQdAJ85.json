@@ -1,0 +1,1043 @@
+{
+  "name": "Xebec / Ксебек",
+  "type": "ship",
+  "img": "systems/warhammer-dbc/assets/actor-icons/ship.svg",
+  "folder": "Cch0UKBBQWFx3pA8",
+  "system": {
+    "shipType": "lightCruiser",
+    "shipRelation": "enemy",
+    "voidShieldsDown": false,
+    "origin": "Стриксис",
+    "captain": "",
+    "influence": 0,
+    "spMax": 12,
+    "passengersAboard": 0,
+    "supplies": {
+      "value": 6
+    },
+    "defilement": 0,
+    "crewIsChaos": false,
+    "gallerpoxInfected": false,
+    "distortions": [],
+    "hullIntegrity": {
+      "value": 55,
+      "max": 55
+    },
+    "crew": {
+      "population": 100,
+      "morale": 96,
+      "moraleMax": 96,
+      "rating": "Искусный"
+    },
+    "officers": [],
+    "history": {
+      "key": "",
+      "shipProps": []
+    },
+    "spirit": {
+      "key": "",
+      "shipProps": []
+    },
+    "notes": "<p><strong>Лёгкий крейсер | «Ксебек» | T 45° | HI: 55</strong></p><p><strong>Свойства:</strong> Scent in Warp (+1), Control Features (+10/Command, Charm, Intimidate, Deceive), Enduring Spirit (−3)</p><p>Многочисленные трюмы: ксебек, захваченный неповреждённым, даёт 1d5 Грузов.</p><p><em>Узлы без записи в компендиуме (только название, без бонусов; числа профиля уже итоговые):</em> Плазменный двигатель: Трофейный «Станки» класса 3f; Поле Геллера: Фазовое поле; Мостик: Трофейный торговый мостик (Archeotech, Maneuverable (+5)†, Control Features (+10/Command, Charm, Intimidate, Deceive)†); Система жизнеобеспечения: Трофейный «M-1.r» (Enduring Spirit (−1)†); Жилые отсеки: Отсеки кабальных рабочих (High Spirit (−5)†); Среда обитания стриксис (Enduring Spirit (−2)†, PC (2; ксеносы)†, Control Features (+10/Charm с ксеносами на борту)); Меновые трюмы (LC (5)†); Обзорный купол (High Spirit (+1)†).</p><p>Источник: DoomBC — Книга Пустоты, Глава XVI: Противник, «Ксебек».</p>"
+  },
+  "items": [
+    {
+      "name": "Корпус: Ксебек",
+      "type": "shipHull",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "hullClass": "Лёгкие крейсеры",
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник",
+        "qualityCustom": false,
+        "hull": {
+          "spaceMax": 37,
+          "powerGen": 66,
+          "turnArc": "45°",
+          "weaponCapacity": "НП1, К1, ПБ1, ЛБ1",
+          "hullIntegrity": 55
+        },
+        "chars": {
+          "speed": 3,
+          "manoeuvrability": -10,
+          "detection": 20,
+          "voidShields": 0,
+          "armour": 15,
+          "turretRating": 2,
+          "hdw": 0
+        }
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "IDB09UKWaGF31rBO",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!RsCjq1etJWQdAJ85.IDB09UKWaGF31rBO"
+    },
+    {
+      "name": "Плазменный двигатель: Трофейный «Станки» класса 3f",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "drive",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "q9n5Aq7dMlfThVat",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!RsCjq1etJWQdAJ85.q9n5Aq7dMlfThVat"
+    },
+    {
+      "name": "Поле Геллера: Фазовое поле",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "gellar",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "37Qz4nHTIF33JnHH",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!RsCjq1etJWQdAJ85.37Qz4nHTIF33JnHH"
+    },
+    {
+      "name": "Strixis Farseer's Eye Currents / Потоки Впередсмотрящего Глаза стриксис",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "warp",
+        "power": 12,
+        "space": 7,
+        "sp": 4,
+        "rarity": 4,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Xenotech (Stryxis/D), Scent in Warp (+1), Особое",
+        "description": "<p>Этот ксенотех, используемый расой стриксис, может быть встроен в оккулум навигатора и дать Проводнику в варпе особое мировосприятие. Вместо того, чтобы рвать завесу между Океаном Душ и материумом, этот ксенотех позволяет найти существующее истончение и провести судно через него.</p><p><strong>Взгляд вдаль</strong>: потоки дают навигатору шанс заглядывать куда дальше в имматериум, что позволяет сокращать варп-плавание. Раз за путешествие, после Шага 4, бросьте 1d10. При 1–4 Длительность варп-прыжка сокращается на 1d10 дней, но не меньше чем до 1 дня. Оценка Проводника при этом не меняется.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "xenotech",
+            "rating": "Stryxis",
+            "rating2": "D"
+          },
+          {
+            "key": "scentInWarp",
+            "rating": 1
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Варп-двигатели», стр. 56"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "6AGz9ROqc0Zzsl8w",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!RsCjq1etJWQdAJ85.6AGz9ROqc0Zzsl8w"
+    },
+    {
+      "name": "Strixis Ghost-Field Array / Массив призрачного поля стриксис",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "voidShield",
+        "power": 7,
+        "space": 2,
+        "sp": 4,
+        "rarity": 4,
+        "quality": "common",
+        "hulls": "Лёгкие крейсеры, Крейсеры",
+        "aspects": "Xenotech (Stryxis/D)",
+        "description": "<p>Некоторые посланцы Механикус очень бы хотели получить образец этой технологии, что защищает лучше имперских щитов, потребляя столько же энергии.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "voidShields",
+        "modValue": 3,
+        "shipProps": [
+          {
+            "key": "xenotech",
+            "rating": "Stryxis",
+            "rating2": "D"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пустотные щиты», стр. 58"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "MrXvTBiue3hiUDzC",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!RsCjq1etJWQdAJ85.MrXvTBiue3hiUDzC"
+    },
+    {
+      "name": "Мостик: Трофейный торговый мостик (Archeotech, Maneuverable (+5)†, Control Features (+10/Command, Charm, Intimidate, Deceive)†)",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "bridge",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "7h9AsZoPzpjuoaz9",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!RsCjq1etJWQdAJ85.7h9AsZoPzpjuoaz9"
+    },
+    {
+      "name": "Система жизнеобеспечения: Трофейный «M-1.r» (Enduring Spirit (−1)†)",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "lifeSustainer",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "3ZHU9HvGBwVSaxWd",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!RsCjq1etJWQdAJ85.3ZHU9HvGBwVSaxWd"
+    },
+    {
+      "name": "Жилые отсеки: Отсеки кабальных рабочих (High Spirit (−5)†)",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "quarters",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "9s9hfYZZwanb9WVr",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!RsCjq1etJWQdAJ85.9s9hfYZZwanb9WVr"
+    },
+    {
+      "name": "Stryxis Ghost Eye Deep Void Scanner / Сканер дальней пустоты «Призрачный глаз» стриксис",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "augur",
+        "power": 6,
+        "space": 0,
+        "sp": 4,
+        "rarity": 4,
+        "quality": "common",
+        "hulls": "Рейдеры, Фрегаты, Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+        "aspects": "External, Xenotech (Stryxis/D), Особое",
+        "description": "<p>Этот загадочный ксенотех стриксис  действует дальше подавляющего большинства имперских авгуров и использует непостижимый способ сканирования, не засекаемый технологиями Марса.</p><p><strong>Призрачный глаз</strong>: судно выполняет любые действия авгурии без риска выдать себя.</p>",
+        "notes": "",
+        "essential": true,
+        "external": true,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "detection",
+        "modValue": 15,
+        "shipProps": [
+          {
+            "key": "external"
+          },
+          {
+            "key": "xenotech",
+            "rating": "Stryxis",
+            "rating2": "D"
+          },
+          {
+            "key": "sensitive",
+            "rating": 5
+          },
+          {
+            "key": "longRange",
+            "rating": 5
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Комплекс авгуров», стр. 65"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "UiXg1tcevvCTeVyc",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!RsCjq1etJWQdAJ85.UiXg1tcevvCTeVyc"
+    },
+    {
+      "name": "Среда обитания стриксис",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "supplemental",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "Среда обитания стриксис (Enduring Spirit (−2)†, PC (2; ксеносы)†, Control Features (+10/Charm с ксеносами на борту))",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "FhAE4UA2vWkzK8UB",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!RsCjq1etJWQdAJ85.FhAE4UA2vWkzK8UB"
+    },
+    {
+      "name": "Меновые трюмы",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "supplemental",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "Меновые трюмы (LC (5)†)",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "rKaVgzLXGFaKpN79",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!RsCjq1etJWQdAJ85.rKaVgzLXGFaKpN79"
+    },
+    {
+      "name": "Обзорный купол",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "supplemental",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "Обзорный купол (High Spirit (+1)†)",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "YCgk4UIthLK5xME3",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!RsCjq1etJWQdAJ85.YCgk4UIthLK5xME3"
+    },
+    {
+      "name": "Strixis Ghostlight Broadside Macrocannons / Бортовые макроорудия Призрачного Света стриксис",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 10,
+        "space": 7,
+        "sp": 0,
+        "rarity": 4,
+        "quality": "common",
+        "hulls": "Лёгкие крейсеры, Крейсеры",
+        "aspects": "Xenotech (Stryxis/D), Lifetaker (1)",
+        "description": "<p>Стриксис редко ставят оружие на свои корабли-свалки рядами, но крупные караваны иногда несут целый борт орудий Призрачного Света. После такого залпа на вражеском корабле гаснут вокс-каналы: команда целых палуб падает замертво. Корпус при этом почти не повреждён, и стриксис забирают его как трофей.</p>",
+        "notes": "Свойства текстом: Xenotech: Stryxis/D. GR: 90/90.",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "xenotech"
+          },
+          {
+            "key": "lifetaker",
+            "rating": 1
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 6,
+          "damage": "1d10+2",
+          "crit": 6,
+          "range": 5,
+          "arc": "star",
+          "rangeMin": 0,
+          "noAmmo": false,
+          "gr": 90,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "fskatWqNV9rYlFwN",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!RsCjq1etJWQdAJ85.fskatWqNV9rYlFwN"
+    },
+    {
+      "name": "Strixis Ghostlight Broadside Macrocannons / Бортовые макроорудия Призрачного Света стриксис",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 10,
+        "space": 7,
+        "sp": 0,
+        "rarity": 4,
+        "quality": "common",
+        "hulls": "Лёгкие крейсеры, Крейсеры",
+        "aspects": "Xenotech (Stryxis/D), Lifetaker (1)",
+        "description": "<p>Стриксис редко ставят оружие на свои корабли-свалки рядами, но крупные караваны иногда несут целый борт орудий Призрачного Света. После такого залпа на вражеском корабле гаснут вокс-каналы: команда целых палуб падает замертво. Корпус при этом почти не повреждён, и стриксис забирают его как трофей.</p>",
+        "notes": "Свойства текстом: Xenotech: Stryxis/D. GR: 90/90.",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "xenotech"
+          },
+          {
+            "key": "lifetaker",
+            "rating": 1
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 6,
+          "damage": "1d10+2",
+          "crit": 6,
+          "range": 5,
+          "arc": "port",
+          "rangeMin": 0,
+          "noAmmo": false,
+          "gr": 90,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "yPFBAjERFJFITjVw",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!RsCjq1etJWQdAJ85.yPFBAjERFJFITjVw"
+    },
+    {
+      "name": "Strixis Ghostlight Macrocannons / Макроорудия Призрачного Света стриксис",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 10,
+        "space": 7,
+        "sp": 0,
+        "rarity": 4,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Xenotech (Stryxis/D), Lifetaker (1)",
+        "description": "<p>У стриксис нет своего аналога лэнс-излучателей — они верят в диковинное энергетическое оружие, способное убивать пустоходов прямо внутри корабля. Те, кто видели эти макроорудия в действии, говорили о «призрачном свете», и большинство проклинает такое оружие. Рассказывают о коридорах, наполненных бледно-серым светом, подобным предрассветному туману, и пустоходах, лежащих мёртвыми без единой отметины на телах.</p>",
+        "notes": "Свойства текстом: Xenotech: Stryxis/D. GR: 60/60.",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "xenotech"
+          },
+          {
+            "key": "lifetaker",
+            "rating": 1
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 4,
+          "damage": "1d10+2",
+          "crit": 6,
+          "range": 5,
+          "arc": "dorsal",
+          "rangeMin": 0,
+          "noAmmo": false,
+          "gr": 60,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "5qZb9H6dkP9MlkM9",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!RsCjq1etJWQdAJ85.5qZb9H6dkP9MlkM9"
+    },
+    {
+      "name": "Strixis Ghostlight Macrocannons / Макроорудия Призрачного Света стриксис",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 9,
+        "space": 7,
+        "sp": 0,
+        "rarity": 4,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Xenotech (Stryxis/D), Lifetaker (1)",
+        "description": "<p>У стриксис нет своего аналога лэнс-излучателей — они верят в диковинное энергетическое оружие, способное убивать пустоходов прямо внутри корабля. Те, кто видели эти макроорудия в действии, говорили о «призрачном свете», и большинство проклинает такое оружие. Рассказывают о коридорах, наполненных бледно-серым светом, подобным предрассветному туману, и пустоходах, лежащих мёртвыми без единой отметины на телах.</p>",
+        "notes": "Свойства текстом: Xenotech: Stryxis/D. GR: 60/60.",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "xenotech"
+          },
+          {
+            "key": "lifetaker",
+            "rating": 1
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 4,
+          "damage": "1d10+2",
+          "crit": 6,
+          "range": 5,
+          "arc": "keel",
+          "rangeMin": 0,
+          "noAmmo": false,
+          "gr": 60,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "s1vO2FuZ39RFCVX3",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!RsCjq1etJWQdAJ85.s1vO2FuZ39RFCVX3"
+    }
+  ],
+  "prototypeToken": {
+    "name": "Xebec / Ксебек",
+    "displayName": 30,
+    "actorLink": false,
+    "width": 1,
+    "height": 1,
+    "texture": {
+      "src": "systems/warhammer-dbc/assets/actor-icons/ship.svg",
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "fit": "contain",
+      "scaleX": 1,
+      "scaleY": 1,
+      "tint": "#ffffff",
+      "alphaThreshold": 0.75
+    },
+    "lockRotation": false,
+    "rotation": 0,
+    "alpha": 1,
+    "disposition": -1,
+    "displayBars": 0,
+    "bar1": {
+      "attribute": null
+    },
+    "bar2": {
+      "attribute": null
+    }
+  },
+  "_id": "RsCjq1etJWQdAJ85",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!actors!RsCjq1etJWQdAJ85"
+}

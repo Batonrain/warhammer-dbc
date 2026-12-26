@@ -505,6 +505,7 @@ describe("общее требование к предикатам", () => {
     // актора, значение из `when` только включает/выключает.
     blindsightActive: true,
     rankAndFile: false,
+    bionicOrMetalArmour: true,
     // Пустота Парии / демон / цель-псайкер или демон (rules/null-zones.mjs,
     // сверка главы I, 26.09.2026).
     inPariahVoid: true, isDaemon: true, targetPsykerOrDaemon: true, targetSoulless: false, inDiscordantField: true,

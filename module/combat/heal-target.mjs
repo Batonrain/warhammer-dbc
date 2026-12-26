@@ -35,6 +35,7 @@
 
 import { noteHealingFromOther } from "./warp-touched.mjs";
 import { computeWoundHealing } from "../sheets/tabs/wounds.mjs";
+import { withWoundLock } from "../rules/wounds.mjs";
 import { PARIAH_SCAR_FLAG, supernaturalHealAllowed } from "../rules/null-zones.mjs";
 
 /** Запас здоровья: Критические — Раны в минусе. */
@@ -82,6 +83,8 @@ export async function noteWoundsRestored(patient, healer, restored, { at = null 
  * @returns {Promise<{applied:number, mistrust:string, mistrustFailed:boolean, pariahBlocked:number, pariahNote:string}>}
  */
 export async function healActor(patient, amount, { healer = null, at = null, extra = {}, supernatural = false } = {}) {
+  // Чтение Ран и запись — в очереди Ран цели: урон в тот же миг не затрёт лечение (аудит 25.12, п.7).
+  const { applied, pariahBlocked, pariahNote } = await withWoundLock(patient, async () => {
   const w = patient.system?.wounds ?? {};
   const woundMax = Number(w.effectiveMax ?? w.max) || 0;
   const missing = Math.max(0, woundMax - (Number(w.value) || 0)) + (Number(w.critical) || 0);
@@ -99,6 +102,8 @@ export async function healActor(patient, amount, { healer = null, at = null, ext
   // Чеснок (rules/caltrops.mjs): хромает «пока не вылечится» — любое лечение Ран снимает.
   if (applied > 0 && patient.getFlag?.("warhammer-dbc", "caltropsHobbled")) updates["flags.warhammer-dbc.-=caltropsHobbled"] = null;
   if (Object.keys(updates).length) await patient.update(updates);
+  return { applied, pariahBlocked, pariahNote };
+  });
 
   let mistrust = "";
   let mistrustFailed = false;

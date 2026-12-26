@@ -1,0 +1,79 @@
+{
+  "name": "Necron Quantum Shield Projectors / Проекторы квантового щита некронов (Лёгкие крейсеры, Крейсеры, Линейные крейсеры)",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "5PUNOmt8UmcR1Vsy",
+  "system": {
+    "kind": "voidShield",
+    "power": 8,
+    "space": 2,
+    "sp": 3,
+    "rarity": 5,
+    "quality": "common",
+    "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры",
+    "aspects": "Xenotech (Necrons/D), Robust Design (6; весь урон), Особое",
+    "description": "<p>Квантовое экранирование — это таинственная защитная технология некронов, которая не поддаётся изучению. Квантовые щиты состоят из слоёв дополнительного защитного энергетического экрана, который существует вне фазы остальной части корабля до момента, когда вражеские снаряды ударяются о корпус. Таким образом, квантовое экранирование по-настоящему существует только в нормальном пространственно-временном континууме в момент отклонения — во все остальные моменты нет никаких признаков его присутствия.</p><p><strong>Квантовое экранирование:</strong> щит возникает там, куда приходится удар, и прикрывает корабль целиком. Поэтому Robust Design (6; весь урон) этого узла распространяется на весь корабль и все его узлы.</p>",
+    "notes": "",
+    "essential": true,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "voidShields",
+    "modValue": 0,
+    "shipProps": [
+      {
+        "key": "xenotech",
+        "rating": "Necrons",
+        "rating2": "D"
+      },
+      {
+        "key": "robustDesign",
+        "rating": 6
+      }
+    ],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 0,
+      "damage": "",
+      "crit": 0,
+      "range": 0,
+      "arc": ""
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пустотные щиты», стр. 57"
+  },
+  "_id": "LSJmEO4nmJNvC0K8",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!LSJmEO4nmJNvC0K8"
+}

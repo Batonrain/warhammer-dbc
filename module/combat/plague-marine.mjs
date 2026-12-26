@@ -23,6 +23,7 @@ import { rollInfectionTest } from "./disease-infection.mjs";
 import { dealDamageToTarget } from "./gm-relay.mjs";
 import { spendInfamyPoint } from "./noise-marine.mjs";
 import { _executeFearRoll } from "./fear.mjs";
+import { activeOwnerOf } from "../rules/delegate-test.mjs";
 
 const NS = "warhammer-dbc";
 const ICON = () => rollIcon("warp", "#9fd13f");
@@ -114,8 +115,35 @@ export async function rollAbominableFear(target, rating = ABOMINABLE_FEAR_RATING
   return _executeFearRoll(target, Number(rating) || ABOMINABLE_FEAR_RATING, type, infamy, mod, {});
 }
 
+/** Запрос владельцу носителя (CONFIG.queries): какую болезнь выбрать Чумным Садовником. */
+export const PLAGUE_GARDENER_QUERY = "warhammer-dbc.plagueGardener";
+const GARDENER_TIMEOUT_MS = 90_000;
+
+/**
+ * Чумной Садовник: болезнь выбирает игрок-носитель (аудит 25.12, удобство п.1). Заражение
+ * считает клиент МИ (конец боя, Миазмы) — окно уходит владельцу носителя через запрос
+ * Foundry; владельца нет в игре или он молчит — выбирает тот, кто считает (МИ), как раньше.
+ */
 async function chooseDisease(carrier, diseases) {
   if (diseases.length < 2 || !hasPlagueGardener(carrier)) return null;
+  const owner = activeOwnerOf(carrier);
+  if (owner && !owner.isSelf && typeof owner.query === "function") {
+    const id = await owner.query(PLAGUE_GARDENER_QUERY, { carrierUuid: carrier.uuid, ids: diseases.map(d => d.id) },
+      { timeout: GARDENER_TIMEOUT_MS }).catch(() => undefined);
+    if (id !== undefined) return diseases.find(d => d.id === id) ?? null;
+  }
+  return askDisease(carrier, diseases);
+}
+
+/** Обработчик запроса на клиенте владельца: окно выбора, ответ — id болезни или null («Случайно»). */
+export async function plagueGardenerQuery({ carrierUuid, ids } = {}) {
+  const carrier = carrierUuid ? await fromUuid(carrierUuid).catch(() => null) : null;
+  const diseases = carrier ? carrierDiseases(carrier).filter(d => (ids ?? []).includes(d.id)) : [];
+  if (diseases.length < 2) return null;
+  return (await askDisease(carrier, diseases))?.id ?? null;
+}
+
+async function askDisease(carrier, diseases) {
   const picked = await foundry.applications.api.DialogV2.wait({
     window: { title: `Чумной Садовник — ${carrier.name}` },
     classes: ["wh-roll-dialog-window"],
@@ -360,8 +388,8 @@ export async function blessedTouch(actor) {
   }
   await postTestCard(actor, {
     icon: ICON(), title: `Благословенный Гноем — ${esc(actor.name)}`,
-    lines: [`<div class="roll-threshold">${esc(victim.name)} коснулся(ась) голой кожи: <b>${dmg.total}</b> (${BLESSED_TOUCH_DAMAGE}) C Toxic(0)${dealt ? "" : " — применить некому (нет ГМа)"}.</div>`,
-      dealt && !local ? `<div class="roll-wprop-effects"><div class="roll-section-head">Урон применяет Мастер — если он прошёл в Раны:</div>${toxicButton(victim, label)}</div>` : ""]
+    lines: [`<div class="roll-threshold">${esc(victim.name)} коснулся(ась) голой кожи: <b>${dmg.total}</b> (${BLESSED_TOUCH_DAMAGE}) C Toxic(0)${dealt ? "" : " — применить некому (нет МИ)"}.</div>`,
+      dealt && !local ? `<div class="roll-wprop-effects"><div class="roll-section-head">Урон применяет МИ — если он прошёл в Раны:</div>${toxicButton(victim, label)}</div>` : ""]
   }, { sound: false, rolls: [dmg] });
   return dealt;
 }
@@ -418,7 +446,7 @@ export async function processWastelandRequest(actor) {
   const chosen = diseases.length > 1 ? await chooseDisease(actor, diseases) : null;
   await scene.createEmbeddedDocuments("Region", [{
     name: `Заражённая местность — ${actor.name}`,
-    color: "#7a9a2a",
+    color: "#7a9a2a", visibility: CONST.REGION_VISIBILITY.ALWAYS,
     shapes: [{ type: "rectangle", ...rect, rotation: 0, hole: false }],
     behaviors: [{
       name: "Ходячая Пустошь", type: "wastelandZone",

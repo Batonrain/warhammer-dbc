@@ -44,14 +44,14 @@ export class HaywireZoneBehaviorType extends foundry.data.regionBehaviors.Region
  * @returns {Promise<RegionDocument|null>}
  */
 export async function placeHaywireZone({ power, radius, damage2 = "", weaponName = "", affected = [] }) {
-  if (!game.user.isGM) { ui.notifications?.warn("Поле ЭМИ на карте ставит Мастер."); return null; }
+  if (!game.user.isGM) { ui.notifications?.warn("Поле ЭМИ на карте ставит МИ."); return null; }
   if (!canvas?.ready) return null;
   if (!haywireFieldAlive(power)) { ui.notifications?.info("Мощность поля 0 — оставлять нечего."); return null; }
   const meters = Math.max(1, Number(radius) || 0);
   const region = await canvas.regions.placeRegion({
     name: `Поле ЭМИ: ${weaponName || "Haywire"}`,
     shapes: [blastCircleShape(meters, pxPerMeter())],
-    color: "#4fa8ff", highlightMode: "coverage", displayMeasurements: true,
+    color: "#4fa8ff", highlightMode: "coverage", displayMeasurements: true, visibility: CONST.REGION_VISIBILITY.ALWAYS,
     elevation: { bottom: 0, top: meters },
     behaviors: [{ name: "Поле ЭМИ", type: HAYWIRE_ZONE_TYPE,
       system: { power: Number(power) || 0, radiusMeters: meters, damage2, weaponName, affected } }]
@@ -136,5 +136,5 @@ export function haywireFieldButtonHtml({ power, radius, damage2 = "", weaponName
   if (!(Number(radius) > 0) || !haywireFieldAlive(power)) return "";
   return `<button class="wh-haywire-field-btn" type="button" data-power="${Number(power) || 0}" data-radius="${Number(radius) || 0}"
     data-dmg2="${esc(damage2)}" data-weapon-name="${esc(weaponName)}" data-affected="${esc(affected.join(","))}"
-    title="Поле остаётся на карте и затухает на 2 за Раунд; вошедшие позже получают его текущую мощность (ставит Мастер)">📡 Оставить поле ЭМИ на карте (${Number(radius)} м)</button>`;
+    title="Поле остаётся на карте и затухает на 2 за Раунд; вошедшие позже получают его текущую мощность (ставит МИ)">📡 Оставить поле ЭМИ на карте (${Number(radius)} м)</button>`;
 }

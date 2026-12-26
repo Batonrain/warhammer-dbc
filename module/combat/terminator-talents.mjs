@@ -82,8 +82,8 @@ export async function useAtramentar(actor, item) {
   const witnesses = enemiesInSight(actor);
   await infoCard(actor, "💀", "Атраментар: свидетели убийства", [
     witnesses.length
-      ? `Тест Страха (${ATRAMENTAR_FEAR}) проходят только враги, видевшие убийство (${witnesses.length}). Его бросает владелец свидетеля или ГМ.`
-      : "Терминатора не видит ни один враг (стены, тьма, дым, сектор обзора) — Страх некому проходить. Если кто-то всё же видел убийство, ГМ даёт ему тест Страха (3) из листа (в следующий раз такого свидетеля можно выцелить (T) до нажатия кнопки — он попадёт в список сам)."
+      ? `Тест Страха (${ATRAMENTAR_FEAR}) проходят только враги, видевшие убийство (${witnesses.length}). Его бросает владелец свидетеля или МИ.`
+      : "Терминатора не видит ни один враг (стены, тьма, дым, сектор обзора) — Страх некому проходить. Если кто-то всё же видел убийство, МИ даёт ему тест Страха (3) из листа (в следующий раз такого свидетеля можно выцелить (T) до нажатия кнопки — он попадёт в список сам)."
   ], { sections: witnesses.map(w =>
     `<button class="wh-pm-fear-btn" type="button" data-target-uuid="${esc(w.uuid)}" data-fear-rating="${ATRAMENTAR_FEAR}" data-source-name="${esc(actor.name)}">Тест Страха (${ATRAMENTAR_FEAR}): ${esc(w.name)}</button>`) });
   return undefined;

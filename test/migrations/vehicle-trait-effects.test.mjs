@@ -52,7 +52,7 @@ describe("matchTraitDoc", () => {
 });
 
 describe("смена семантики spdDamageReduce (число → флаг)", () => {
-  it("falsy 0 на копии перезаписывается каноном, truthy правка ГМа — нет", () => {
+  it("falsy 0 на копии перезаписывается каноном, truthy правка МИ — нет", () => {
     expect(missingEffectKeys({ spdDamageReduce: true }, { spdDamageReduce: 0 })).toEqual({ spdDamageReduce: true });
     expect(missingEffectKeys({ spdDamageReduce: true }, { spdDamageReduce: true })).toEqual({});
   });

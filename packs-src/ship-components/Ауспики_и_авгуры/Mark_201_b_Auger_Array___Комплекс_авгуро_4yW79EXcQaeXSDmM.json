@@ -10,24 +10,20 @@
     "sp": 0,
     "rarity": 0,
     "quality": "common",
-    "hulls": "Все",
-    "aspects": "",
-    "description": "",
+    "hulls": "Рейдеры, Фрегаты, Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+    "aspects": "External",
+    "description": "<p>Модифицированная версия стандартного комплекса сенсоров Имперского Флота с улучшенным широкополосным усилителем.</p>",
     "notes": "",
     "essential": true,
-    "external": false,
+    "external": true,
     "damaged": false,
     "lcBonus": 0,
     "pcBonus": 0,
-    "modChar": "",
-    "modValue": 0,
+    "modChar": "detection",
+    "modValue": 15,
     "shipProps": [
       {
         "key": "external"
-      },
-      {
-        "key": "sensitive",
-        "rating": 5
       }
     ],
     "hull": {
@@ -53,7 +49,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Комплекс авгуров», стр. 65"
   },
   "_id": "4yW79EXcQaeXSDmM",
   "effects": [],

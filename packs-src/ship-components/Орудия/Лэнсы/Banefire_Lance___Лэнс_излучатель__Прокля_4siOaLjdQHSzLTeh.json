@@ -11,8 +11,8 @@
     "rarity": 4,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Penetrating: Armour",
-    "description": "",
+    "aspects": "Penetrating (Armour)",
+    "description": "<p>Эти лэнсы — плод труда еретехов, отступивших в Око Ужаса и утративших доступ к СШК и схемам других излучателей, более привычных для Империума.</p><p>Говорят, что каждый новый лэнс-луч окрашивается новым цветом варпа, а некоторые утверждают, что выпущенный луч меняет цвет со временем.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -48,9 +48,11 @@
       "damage": "1d10+2",
       "crit": 3,
       "range": 12,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Лэнсы», стр. 76"
   },
   "_id": "4siOaLjdQHSzLTeh",
   "effects": [],

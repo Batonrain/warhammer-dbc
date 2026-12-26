@@ -38,7 +38,7 @@ describe("Одарённый Варпом: Daemonic и Характеристи�
     expect(warpGiftedCastOpts(3).castChar).toBe("wp");
   });
 
-  it("окно: выбранная ГМом Характеристика уходит в психотест", async () => {
+  it("окно: выбранная МИ Характеристика уходит в психотест", async () => {
     const run = useWarpGifted(actor());
     await Promise.resolve();
     await captured.press("ok", fakeForm({ "[name=power]": "p1", "[name=castChar]": "per" }));

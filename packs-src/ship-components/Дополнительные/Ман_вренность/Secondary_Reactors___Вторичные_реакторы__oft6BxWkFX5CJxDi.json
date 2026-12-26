@@ -1,0 +1,69 @@
+{
+  "name": "Secondary Reactors / Вторичные реакторы (Линейные крейсеры, Гранд-крейсеры, Линкоры)",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "IVKXcmObWAIHiGgB",
+  "system": {
+    "kind": "supplemental",
+    "power": 0,
+    "space": 4,
+    "sp": 5,
+    "rarity": 1,
+    "quality": "common",
+    "hulls": "Линейные крейсеры, Гранд-крейсеры, Линкоры",
+    "aspects": "Особое",
+    "description": "<p>Корабль, оснащённый вторичными реакторами, использует вырабатываемую ими энергию, чтобы ненадолго, но значительно увеличивать скорость. Такие устройства очень популярны тем, кому часто приходится удирать от врага. Агенты Механикус неохотно устанавливают такие реакторы, ведь обитающие внутри машинные духи испытывают боль. Кроме того, оснащённое вторичными реакторами судно чаще оказывается в ремонтных доках.</p><p><strong>Энергия на движки!</strong> Судно со вторичными реакторами может задействовать их, чтобы получить +2 к <strong>SPD</strong> на один СХ. Это Длительное Действие с тестом Tech-Use(I) −10. Даже если тест будет пройден, <strong>SPD</strong> упадёт на 1 на следующий после увеличения СХ. Если тест был провален, корабль не получит +2 к <strong>SPD</strong>, но в этот СХ получит −1 к SPD. Если тест дал 3+ Провала, <strong>SPD</strong> упадёт вдвое до тех пор, пока на судне не применят Длительное Действие Срочный ремонт. Пока на борту не проведут этот ремонт, задействовать вторичные реакторы снова нельзя. Энергия на движки! складывается с вариантом Двигатели раздела Распределение энергии (Глава V).</p><p><em><strong>Poor</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: штраф на тест</em> <strong>Tech</strong><strong>-</strong><strong>Use</strong><strong>(</strong><strong>I</strong><strong>)</strong> становится −20<em>.</em></p><p><em><strong>Good.Q</strong></em><em><strong>:</strong></em><em> корабль получает +2 к SPD на 2 СХ, а затем SPD падает на 1 на следующий СХ.</em></p><p><em><strong>Best.Q</strong></em><em><strong>:</strong></em><em> корабль получает +3 к SPD на 2 СХ, а затем SPD падает на 1 на следующий СХ.</em></p><p><strong>Припасы</strong>: каждое использование «Энергия на движки!» стоит 2 туна плазмы.</p>",
+    "notes": "",
+    "essential": false,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "",
+    "modValue": 0,
+    "shipProps": [],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 0,
+      "damage": "",
+      "crit": 0,
+      "range": 0,
+      "arc": ""
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Манёвренность», стр. 85"
+  },
+  "_id": "oft6BxWkFX5CJxDi",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!oft6BxWkFX5CJxDi"
+}

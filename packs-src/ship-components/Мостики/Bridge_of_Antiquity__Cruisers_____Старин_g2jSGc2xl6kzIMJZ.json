@@ -11,8 +11,8 @@
     "rarity": 5,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "Control Features: Command, Charm, Intimidation, Deceive/+10",
-    "description": "",
+    "aspects": "Archeotech, Maneuverable (+5), Control Features (+10/Command, Charm, Intimidate, Deceive)",
+    "description": "<p>Этот мостик сплетён с древней сетью когитаторов и гололитическими технологиями, что даёт капитану и экипажу мостика необычайный контроль над их судном.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -30,7 +30,9 @@
         "rating": 5
       },
       {
-        "key": "controlFeatures"
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Command, Charm, Intimidate, Deceive"
       }
     ],
     "hull": {
@@ -56,7 +58,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Мостик», стр. 62"
   },
   "_id": "g2jSGc2xl6kzIMJZ",
   "effects": [],

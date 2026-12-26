@@ -154,7 +154,7 @@ describe("normalizePick", () => {
   });
 });
 
-describe("Отбор для стартового снаряжения Мастера (rules/creation-gear.mjs)", () => {
+describe("Отбор для стартового снаряжения МИ (rules/creation-gear.mjs)", () => {
   it("implantCategory принимает список: «Бионики или Кибернетики»", () => {
     const want = { implantCategory: ["bionic", "cybernetic"] };
     expect(matchesFilters(item({ category: "cybernetic" }), want)).toBe(true);

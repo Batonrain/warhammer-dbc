@@ -16,6 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { hasItemNamed } from "./req-atom.mjs";
+import { SKILL_COST } from "../constants/advancement.mjs";
 
 export const DAY = 86400;
 export const WEEK = 7 * DAY;
@@ -53,6 +54,16 @@ export function hypnoAdvance(actor) {
   const trait = [...(actor?.items ?? [])].find(i => i.type === "trait" && hasItemNamed({ items: [i] }, "Hypno-Programming", ["trait"]));
   const v = Number(trait?.flags?.["warhammer-dbc"]?.[HYPNO_ADVANCE_FLAG] ?? trait?.getFlag?.("warhammer-dbc", HYPNO_ADVANCE_FLAG)) || 0;
   return Math.max(0, Math.min(30, Math.round(v / 10) * 10));
+}
+
+/**
+ * Опыт, потраченный на ступени Гипно-Программирования (core стр. 149: «подвигать как обычный Навык
+ * Неделимого»). +0 Черта даёт даром; ступени — по Нейтральной цене (Неделимый нейтрален всем, SKILL_COST).
+ * shortcut: в системе Склонностей у Навыка своих Склонностей нет — цена всегда Нейтральная.
+ */
+export function hypnoXpSpent(actor) {
+  const steps = hypnoAdvance(actor) / 10;
+  return SKILL_COST.neutral.slice(1, 1 + steps).reduce((s, n) => s + n, 0);
 }
 
 /** Штраф Ритуала Восьми Спиц: −10 за каждую начатую неделю после срока. */

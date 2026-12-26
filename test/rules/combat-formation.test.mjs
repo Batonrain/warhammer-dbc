@@ -90,7 +90,7 @@ describe("кнопка Таланта", () => {
     expect(b.updates).toHaveLength(1);
   });
 
-  it("чужой лист без прав: правку просит у ГМа сокетом, а не пишет сам", async () => {
+  it("чужой лист без прав: правку просит у МИ сокетом, а не пишет сам", async () => {
     const emitted = [];
     game.socket = { emit: (ch, d) => emitted.push(d) };
     game.user = { id: "u1", targets: new Set([{ actor: ally("Чужой", false) }]) };

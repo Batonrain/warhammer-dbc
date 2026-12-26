@@ -78,7 +78,7 @@ async function migrateOneShipHulls(actor, docs, items = actor.items) {
  * обработку следующих: Корпуса разных кораблей друг от друга не зависят.
  */
 export async function migrateShipHulls({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Корпуса кораблей: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Корпуса кораблей: только для МИ."); return; }
 
   const pack = game.packs?.get(PACK);
   const docs = pack ? (await pack.getDocuments()).filter(d => d.type === "shipHull") : [];

@@ -184,7 +184,7 @@ describe("resolvePendingSusAnHeals", () => {
     expect(susAnHealPending(item)).toBeFalsy();
   });
 
-  it("не-ГМ ничего не трогает — правки идут от ГМа, как сброс счётчика Орды", async () => {
+  it("не-МИ ничего не трогает — правки идут от МИ, как сброс счётчика Орды", async () => {
     globalThis.game.user = { isGM: false };
     const { actor, combat } = pendingSetup({ round: 5, dueRound: 4 });
     await resolvePendingSusAnHeals(combat);

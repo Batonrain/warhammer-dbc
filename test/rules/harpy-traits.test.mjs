@@ -106,6 +106,16 @@ describe("Гарпия: Flyer (A.b×2)", () => {
   });
 });
 
+describe("Wings of Glory: Flyer (2×PR) — от эPR каста, не от базового PR", () => {
+  it("эPR 13 при PR 10 → полёт 26", () => {
+    const power = { id: "pow", type: "psychicPower", system: { sustainedEpr: 13, sustainedDegree: 0 } };
+    const flyer = { type: "trait", name: "Flyer / Летун (X)", system: { rating: 26 },
+      flags: { "warhammer-dbc": { [RATING_FORMULA_FLAG]: "2*pr", grantedByItem: "pow" } },
+      parent: { items: new Map([["pow", power]]) } };
+    expect(flightSpeedOf([flyer], { pr: 10 })).toBe(26);
+  });
+});
+
 describe("Гарпия: Hollow Bones — T.b вдвое (окр.▲) против I(Cr)", () => {
   const harpy = actorWith([itemOf(HOLLOW)]);
   const human = actorWith([]);

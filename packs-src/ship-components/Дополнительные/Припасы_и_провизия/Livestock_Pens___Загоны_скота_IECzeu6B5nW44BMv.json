@@ -11,8 +11,8 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Travel Supplies: +2",
-    "description": "",
+    "aspects": "High Spirit (+1), Travel Supplies (+2), Harvest (2)",
+    "description": "<p>Корабль оборудован секциями для содержания, перевозки и разведения различного скота, чаще всего — гроксов. Несмотря на вонь и гам, загоны поставляют экипажу на стол свежее мясо и прочие продукты. А возможность питаться лучше, чем жители иных секций улья, дорогого стоит. В особенности в пустоте.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -27,7 +27,12 @@
         "rating": 1
       },
       {
-        "key": "travelSupplies"
+        "key": "travelSupplies",
+        "rating": 2
+      },
+      {
+        "key": "harvest",
+        "rating": 2
       }
     ],
     "hull": {
@@ -53,7 +58,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Припасы и провизия», стр. 84"
   },
   "_id": "IECzeu6B5nW44BMv",
   "effects": [],

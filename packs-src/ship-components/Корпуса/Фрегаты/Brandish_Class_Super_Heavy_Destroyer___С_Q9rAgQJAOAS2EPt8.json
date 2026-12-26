@@ -1,0 +1,60 @@
+{
+  "name": "Brandish Class Super Heavy Destroyer / Сверхтяжёлый эсминец класса «Клинок»",
+  "type": "shipHull",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "VOyInFpl9FIDrRXg",
+  "system": {
+    "hullClass": "Фрегаты",
+    "sp": 44,
+    "rarity": 0,
+    "quality": "common",
+    "qualityPicks": [],
+    "qualityCustom": false,
+    "aspects": "Crowded (+2)",
+    "description": "",
+    "notes": "",
+    "shipProps": [
+      {
+        "key": "crowded",
+        "rating": 2
+      }
+    ],
+    "hull": {
+      "spaceMax": 40,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "Н1, НП2",
+      "hullIntegrity": 38,
+      "crew": 28000
+    },
+    "chars": {
+      "speed": 9,
+      "manoeuvrability": 22,
+      "detection": 2,
+      "voidShields": 0,
+      "armour": 18,
+      "turretRating": 2,
+      "hdw": 8
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Фрегаты», стр. 24"
+  },
+  "_id": "Q9rAgQJAOAS2EPt8",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782051270642,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!Q9rAgQJAOAS2EPt8"
+}

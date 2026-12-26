@@ -63,7 +63,7 @@ describe("runCardOnce — раз на карточку", () => {
     expect(runs).toBe(1);
   });
 
-  it("чужая карточка при ГМе в игре: отметку ставит ГМ сокетом, setFlag не зовётся", async () => {
+  it("чужая карточка при МИ в игре: отметку ставит МИ сокетом, setFlag не зовётся", async () => {
     const message = fakeMessage({ isOwner: false });
     let runs = 0;
     expect(await runCardOnce(message, "legionSurgeryUsed", async () => { runs++; return true; })).toBe(true);
@@ -75,13 +75,13 @@ describe("runCardOnce — раз на карточку", () => {
     expect(runs).toBe(1);
   });
 
-  it("чужая карточка без ГМа: действие не выполняется (отметить некому)", async () => {
+  it("чужая карточка без МИ: действие не выполняется (отметить некому)", async () => {
     game.users = Object.assign([], { activeGM: null });
     const message = fakeMessage({ isOwner: false });
     let runs = 0;
     expect(await runCardOnce(message, "infamyFailSuccessUsed", async () => { runs++; return true; })).toBe(false);
     expect(runs).toBe(0);
-    expect(captured.warnings.at(-1)).toMatch(/Мастера нет/);
+    expect(captured.warnings.at(-1)).toMatch(/МИ нет/);
   });
 
   it("действие не состоялось (нет Очка) — карточка не помечена, можно снова", async () => {
@@ -137,8 +137,8 @@ describe("стыковка: Хирургия Легиона и «провал �
   });
 });
 
-describe("стыковка: ретрансляция отметки ГМу", () => {
-  it("ГМ (module/socket-handlers.mjs) принимает messageUsedFlag только из белого списка", () => {
+describe("стыковка: ретрансляция отметки МИ", () => {
+  it("МИ (module/socket-handlers.mjs) принимает messageUsedFlag только из белого списка", () => {
     const main = read("module/socket-handlers.mjs");
     const at = main.indexOf("messageUsedFlag: async data");
     expect(at).toBeGreaterThan(0);
@@ -184,7 +184,7 @@ describe("стыковка: ретрансляция отметки ГМу", () 
     expect(keys.size).toBeGreaterThanOrEqual(40);
     expect([...keys.values()]).toEqual(expect.arrayContaining(["HAMSTRING_CARD_FLAG", "F.neverDieUsed", "\"grenadierReduceUsed\""]));
     const missing = [...keys].filter(([k]) => !CARD_ONCE_FLAGS.includes(k)).map(([k, arg]) => `${k} (${arg})`);
-    expect(missing, "ключ отметки карточки не в белом списке — ГМ не сможет пометить чужую карточку").toEqual([]);
+    expect(missing, "ключ отметки карточки не в белом списке — МИ не сможет пометить чужую карточку").toEqual([]);
   });
 });
 
@@ -227,7 +227,7 @@ describe("стыковка: Вуаль Лжи и Танец Боли — раз 
     expect(HOOKS).toMatch(/cardOnceUsed\(message, "danceOfPainUsed"\)\) btn\.disabled = true/);
   });
 
-  it("метка «раз в Ход» Танца Боли пишется атакующему через ГМа, не только своему", () => {
+  it("метка «раз в Ход» Танца Боли пишется атакующему через МИ, не только своему", () => {
     const at = HOOKS.indexOf('runCardOnce(message, "danceOfPainUsed"');
     const block = HOOKS.slice(at, at + 600);
     expect(block).toMatch(/updateOrRelay\(atkActor, \{ "flags\.warhammer-dbc\.danceOfPainThisTurn": true \}\)/);

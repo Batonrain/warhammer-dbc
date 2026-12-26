@@ -21,8 +21,10 @@ import { openCharacterWizard, CharacterWizard } from "../../module/apps/characte
 import { openRigManager, RigManager } from "../../module/apps/rig-manager.mjs";
 import { openSurgeon, SurgeonWindow } from "../../module/apps/surgeon.mjs";
 
-const actorA = { id: "actorA", name: "Алиса", system: {} };
-const actorB = { id: "actorB", name: "Борис", system: {} };
+const actorA = { id: "actorA", uuid: "Actor.actorA", name: "Алиса", system: {} };
+const actorB = { id: "actorB", uuid: "Actor.actorB", name: "Борис", system: {} };
+// Несвязанный токен: тот же id, что у заготовки мира, но свой актор (аудит 25.12, порция 3, п.4).
+const tokenA = { id: "actorA", uuid: "Scene.s.Token.t.Actor.actorA", name: "Алиса (токен)", system: {} };
 
 describe.each([
   ["openCharacterWizard", openCharacterWizard, CharacterWizard],
@@ -40,6 +42,13 @@ describe.each([
     const forA = openFn(actorA);
     const forB = openFn(actorB);
     expect(forB).not.toBe(forA);
-    expect(forB.actorId).toBe("actorB");
+    expect(forB.actorId).toBe("Actor.actorB");
+  });
+
+  it("несвязанный токен с тем же id — своё окно, не заготовки мира", () => {
+    const forBase = openFn(actorA);
+    const forToken = openFn(tokenA);
+    expect(forToken).not.toBe(forBase);
+    expect(forToken.actorId).toBe("Scene.s.Token.t.Actor.actorA");
   });
 });

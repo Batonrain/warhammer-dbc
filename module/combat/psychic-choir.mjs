@@ -13,6 +13,7 @@ import { sustainOffPatch } from "./psychic-sustain.mjs";
 import { syncItemEffectsDisabled } from "../apps/effects.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { actorsInPlay } from "../rules/psy-casters.mjs";
 
 const NS = "warhammer-dbc";
 const down = a => !!(a?.system?.conditions?.unconscious || a?.system?.conditions?.coma || a?.system?.conditions?.dead);
@@ -56,7 +57,7 @@ export async function checkChoir(master) {
 /** Все Хоры, где участвует актор (как Хормейстер или Хорист). */
 export async function checkChoirsOf(actor) {
   if (!globalThis.game?.users?.activeGM?.isSelf) return;
-  for (const m of globalThis.game?.actors ?? []) {
+  for (const m of actorsInPlay()) {
     const members = m.getFlag?.(NS, CHOIR_FLAG)?.members ?? [];
     if (!members.length) continue;
     if (m === actor || members.includes(actor?.uuid)) await checkChoir(m);

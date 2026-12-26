@@ -1,0 +1,51 @@
+{
+  "name": "Зубы, острые как иглы",
+  "type": "mutation",
+  "img": "systems/warhammer-dbc/assets/item-icons/mutation.svg",
+  "folder": "crvl68G5Aviuzksx",
+  "system": {
+    "benefit": "Ваш рот полон острых как бритва зубов. Вы получаете черту Natural Weapons (1, Укус) и теряете 1d5 очков F.",
+    "roll": "81–85",
+    "source": "Таблица Мутаций навигаторов",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Мутации навигаторов», стр. 151",
+    "notes": "Механика — по книге; руками: −1d5 F навсегда — бросает и вписывает МИ."
+  },
+  "_id": "8nqSEfw6JXioojUD",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "navMut81",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "navMut81-0",
+              "kind": "trait",
+              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.SvLCLe1hbxSaWy3s",
+              "sourceName": "Natural Weapons / Естественное Оружие",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+              "sourceHasRating": true,
+              "rating": 1,
+              "specialization": "Укус"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!8nqSEfw6JXioojUD"
+}

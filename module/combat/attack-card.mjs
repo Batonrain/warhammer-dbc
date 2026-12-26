@@ -1229,18 +1229,18 @@ export function attackCard({
       <label class="wh-suppression-safe-label" title="Блистательное Присутствие: цель видит или слышит союзника или нейтрального, обладающего этим Талантом — +10 на этот тест Морали. Пока галочка в прочерке, при броске +10 ставится само, если токен цели видит союзного или нейтрального носителя; отметьте галочку, если цель его слышит, или снимите, чтобы отключить.">
         <input type="checkbox" class="wh-radiant-presence-cb"/> Блистательное Присутствие (+10)
       </label>
-      <label class="wh-suppression-safe-label" title="В Самое Пекло: рядом с целью сражается её командующий, обладающий этим Талантом — тест Морали проходит автоматически. Решает ГМ.">
+      <label class="wh-suppression-safe-label" title="В Самое Пекло: рядом с целью сражается её командующий, обладающий этим Талантом — тест Морали проходит автоматически. Решает МИ.">
         <input type="checkbox" class="wh-jaws-of-hell-cb"/> В Самое Пекло (авто-успех)
       </label>`;
   const suppressionHtml = suppression ? `<div class="roll-suppression">
       Подавление: все в секторе 45°, прямой видимости, Короткой/Боевой дистанции —
       тест Подавление (${suppression.testMod >= 0 ? "+" : ""}${suppression.testMod})<br>
-      ГМ распределяет <b>${suppression.hits}</b> попадан${suppression.hits === 1 ? "ие" : suppression.hits < 5 ? "ия" : "ий"} в торс
+      МИ распределяет <b>${suppression.hits}</b> попадан${suppression.hits === 1 ? "ие" : suppression.hits < 5 ? "ия" : "ий"} в торс
       по случайным целям в секторе (нечётные Успехи, максимум RoF ${suppression.cap})
       <button class="wh-suppression-test-btn" type="button" data-test-mod="${suppression.testMod}" data-attacker-uuid="${attackerUuid}">
         ${rollIcon("target","#ff9a4d")}Тест Подавления — выбранный токен цели
       </button>
-      <label class="wh-suppression-safe-label" title="Стр. 33: если персонаж уверен, что обстрел не может нанести ему больше 3 урона после Поглощения — тест проходит автоматически. Точный расчёт требует брони цели по локации и урона конкретного выстрела — решает ГМ.">
+      <label class="wh-suppression-safe-label" title="Стр. 33: если персонаж уверен, что обстрел не может нанести ему больше 3 урона после Поглощения — тест проходит автоматически. Точный расчёт требует брони цели по локации и урона конкретного выстрела — решает МИ.">
         <input type="checkbox" class="wh-suppression-safe-cb"/> Заведомо безопасно (≤3 урона)
       </label>${leadershipCheckboxesHtml}
     </div>` : "";
@@ -1252,7 +1252,7 @@ export function attackCard({
   // Один attackId на карточку: кнопки Избегания и «Применить урон» (Флак — уклонился ли от этой атаки).
   const cardAttackId = _newAttackId();
   const burstSecondaryHtml = burstSecondaryTargets.length ? `<div class="roll-suppression">
-      Вторичные цели Очереди (≤2м от основной, с разрешения ГМа — и дальше при небольшом угловом расстоянии):
+      Вторичные цели Очереди (≤2м от основной, с разрешения МИ — и дальше при небольшом угловом расстоянии):
       <b>${burstSecondaryTargets.map(t => `${esc(t.name)} (${t.distanceM.toFixed(1)}м)`).join(", ")}</b><br>
       Можно распределить часть из ${hitsCount} попаданий по ним — не больше, чем достаётся основной цели, и всегда в Торс (стр. 35).
     </div>` : "";
@@ -1267,7 +1267,7 @@ export function attackCard({
       <button class="wh-all-guns-blazing-btn" type="button" data-test-mod="${allGunsBlazing.testMod}" data-attacker-uuid="${attackerUuid}">
         ${rollIcon("target","#ff9a4d")}Тест Подавления — выбранный токен цели
       </button>
-      <label class="wh-suppression-safe-label" title="Стр. 33: если персонаж уверен, что обстрел не может нанести ему больше 3 урона после Поглощения — тест проходит автоматически. Точный расчёт требует брони цели по локации и урона конкретного выстрела — решает ГМ.">
+      <label class="wh-suppression-safe-label" title="Стр. 33: если персонаж уверен, что обстрел не может нанести ему больше 3 урона после Поглощения — тест проходит автоматически. Точный расчёт требует брони цели по локации и урона конкретного выстрела — решает МИ.">
         <input type="checkbox" class="wh-suppression-safe-cb"/> Заведомо безопасно (≤3 урона)
       </label>${leadershipCheckboxesHtml}
     </div>` : "";

@@ -39,14 +39,20 @@ export const MAGGOT_PARASITE_CAPABILITY = "gift.nurgle.maggotParasite";
 export const HOST_CHAR_VALUE = 10;
 export const HOST_WOUNDS_MAX = 7;
 
-/** Патч actor.update() — превращает ЛЮБОЕ тело (исходное или захваченное) в носителя Опарыша. */
+/**
+ * Патч actor.update() — превращает ЛЮБОЕ тело (исходное или захваченное) в носителя Опарыша.
+ * Значение характеристики собирается из base + advance + Улучшение (rules/character.mjs),
+ * поля «value» в схеме нет: прежний патч в него писал и не менял ничего, кроме Ран.
+ * Эффекты, броня и наркотики остаются поверх — это уже не «тело», а то, что на нём.
+ */
 export function parasiteHostUpdate() {
-  return {
-    "system.characteristics.s.value": HOST_CHAR_VALUE,
-    "system.characteristics.t.value": HOST_CHAR_VALUE,
-    "system.characteristics.ag.value": HOST_CHAR_VALUE,
-    "system.wounds.max": HOST_WOUNDS_MAX
-  };
+  const patch = { "system.wounds.max": HOST_WOUNDS_MAX };
+  for (const key of ["s", "t", "ag"]) {
+    patch[`system.characteristics.${key}.base`] = HOST_CHAR_VALUE;
+    patch[`system.characteristics.${key}.advance`] = 0;
+    patch[`system.characteristics.${key}.improvement`] = "none";
+  }
+  return patch;
 }
 
 const HOUR = 3600;

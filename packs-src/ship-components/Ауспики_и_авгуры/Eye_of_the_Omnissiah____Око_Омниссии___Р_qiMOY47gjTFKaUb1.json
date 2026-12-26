@@ -1,0 +1,78 @@
+{
+  "name": "Eye of the Omnissiah / «Око Омниссии» (Рейдеры, Фрегаты, Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры)",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "rrs1U8Sym42mKQg9",
+  "system": {
+    "kind": "augur",
+    "power": 6,
+    "space": 0,
+    "sp": 2,
+    "rarity": 4,
+    "quality": "common",
+    "hulls": "Рейдеры, Фрегаты, Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+    "aspects": "External, Control Features (+10/Направленная авгурия)",
+    "description": "<p>Освящённый комплекс авгуров Механикус. Его когитаторы ищут у цели слабые места.</p>",
+    "notes": "",
+    "essential": true,
+    "external": true,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "detection",
+    "modValue": 15,
+    "shipProps": [
+      {
+        "key": "external"
+      },
+      {
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Направленная авгурия"
+      }
+    ],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 0,
+      "damage": "",
+      "crit": 0,
+      "range": 0,
+      "arc": ""
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Комплекс авгуров», стр. 65"
+  },
+  "_id": "qiMOY47gjTFKaUb1",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!qiMOY47gjTFKaUb1"
+}

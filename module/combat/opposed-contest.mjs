@@ -187,7 +187,7 @@ export async function resolveResistClick(ds) {
   const opponent = ds.opponentUuid ? await fromUuid(ds.opponentUuid).catch(() => null) : null;
   const actor = ds.actorUuid ? await fromUuid(ds.actorUuid).catch(() => null) : null;
   if (!opponent || !actor) return ui.notifications.warn("⚠️ Участник встречного теста не найден.");
-  if (!game.user.isGM && !opponent.isOwner) return ui.notifications.warn(`⚠️ Сопротивляться за ${opponent.name} может только его владелец или ГМ.`);
+  if (!game.user.isGM && !opponent.isOwner) return ui.notifications.warn(`⚠️ Сопротивляться за ${opponent.name} может только его владелец или МИ.`);
 
   // Провидец Войны «Не обмануть» (Виткис, rules/vitkis-talents.mjs): Финт против него проигран без броска.
   if (ds.label === "Финт" && warSeerUndeceivable(opponent, actor, game.combat?.started ? game.combat.id : "")) {
@@ -288,7 +288,7 @@ export async function resolvePirouetteClick(ds) {
   const opponent = ds.opponentUuid ? await fromUuid(ds.opponentUuid).catch(() => null) : null;
   const actor = ds.actorUuid ? await fromUuid(ds.actorUuid).catch(() => null) : null;
   if (!opponent || !actor) return ui.notifications.warn("⚠️ Участник встречного теста не найден.");
-  if (!game.user.isGM && !opponent.isOwner) return ui.notifications.warn(`⚠️ Пируэт за ${opponent.name} может только его владелец или ГМ.`);
+  if (!game.user.isGM && !opponent.isOwner) return ui.notifications.warn(`⚠️ Пируэт за ${opponent.name} может только его владелец или МИ.`);
   const { success } = await _rollPirouette(opponent, actor, ds.label, "остаётся обычное сопротивление");
   if (success) await _deliver(ds, { initiatorWins: false, margin: 0 });
   return { success };

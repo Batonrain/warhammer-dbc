@@ -8,6 +8,7 @@
 import { esc } from "../helpers/utils.mjs";
 import { CANCEL, askChoice, rollCultTest, writeOrWarn } from "./cult-common.mjs";
 import { applyDamageButton } from "./astartes-elite-ui.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 export const COLLAR_QUALITY_MOD = { poor: 10, common: 0, good: -10, best: -20 };
 export const COLLAR_METHODS = {
@@ -50,16 +51,16 @@ export async function hackSlaveCollar(item) {
   if (globalThis.game?.user?.isGM || wearer.isOwner) {
     const { setDeceased } = await import("../sheets/tabs/body.mjs");
     await setDeceased(wearer, true);
-  } else ui.notifications.warn(`${esc(wearer.name)}: отметку «погиб» поставит ГМ.`);
+  } else ui.notifications.warn(`${esc(wearer.name)}: отметку «погиб» поставит МИ.`);
   if (hacker !== wearer) {
     const roll = await new Roll(COLLAR_BLAST).evaluate();
-    await ChatMessage.create({
+    await ChatMessage.create(rollModeData({
       speaker: ChatMessage.getSpeaker({ actor: hacker }),
       content: `<div class="wh-roll-result"><div class="roll-header">💥 Взрыв ошейника — ${esc(hacker.name)}</div>
         <div class="roll-threshold">2d10 X: <b>${roll.total}</b></div>
         ${collarBlastButton(roll.total, item, hacker)}</div>`,
       rolls: [roll], sound: CONFIG.sounds?.dice
-    });
+    }));
   }
   return undefined;
 }

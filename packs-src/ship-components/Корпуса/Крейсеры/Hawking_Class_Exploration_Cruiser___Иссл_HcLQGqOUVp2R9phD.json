@@ -1,0 +1,64 @@
+{
+  "name": "Hawking Class Exploration Cruiser / Исследовательский крейсер класса «Соколиная охота»",
+  "type": "shipHull",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "KhRTQU1eH580NrdK",
+  "system": {
+    "hullClass": "Крейсеры",
+    "sp": 60,
+    "rarity": 3,
+    "quality": "common",
+    "qualityPicks": [],
+    "qualityCustom": false,
+    "aspects": "Surveyor (10), Rad-Shielded",
+    "description": "",
+    "notes": "",
+    "shipProps": [
+      {
+        "key": "surveyor",
+        "rating": 10
+      },
+      {
+        "key": "radShielded"
+      }
+    ],
+    "hull": {
+      "spaceMax": 62,
+      "powerGen": 0,
+      "turnArc": "45°",
+      "weaponCapacity": "Н1, НП1, ПБ1, ЛБ1",
+      "hullIntegrity": 57,
+      "crew": 80000
+    },
+    "chars": {
+      "speed": 7,
+      "manoeuvrability": 15,
+      "detection": 15,
+      "voidShields": 0,
+      "armour": 16,
+      "turretRating": 3,
+      "hdw": 7
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Крейсеры», стр. 32"
+  },
+  "_id": "HcLQGqOUVp2R9phD",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0,
+    "TcTwVVgsrGiUR4X7": 3
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782051270642,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!HcLQGqOUVp2R9phD"
+}

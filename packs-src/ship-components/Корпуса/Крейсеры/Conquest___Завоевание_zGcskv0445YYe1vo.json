@@ -6,37 +6,42 @@
   "system": {
     "hullClass": "Крейсеры",
     "sp": 52,
-    "rarity": 0,
+    "rarity": 2,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Главный грузовой трюм, 2/4. Hybrid Ship: все/транспорты",
+    "aspects": "In-build (Главный грузовой трюм, 2/4), Hybrid Ship (все/транспорты)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Главный грузовой трюм, 2/4"
       },
       {
-        "key": "hybridShip"
+        "key": "hybridShip",
+        "rating": "все",
+        "rating2": "транспорты"
       }
     ],
     "hull": {
-      "spaceMax": 67,
+      "spaceMax": 71,
       "powerGen": 0,
       "turnArc": "45°",
       "weaponCapacity": "НП1, ПБ2, ЛБ2",
-      "hullIntegrity": 65
+      "hullIntegrity": 65,
+      "crew": 65000
     },
     "chars": {
       "speed": 4,
       "manoeuvrability": 5,
-      "detection": 10,
+      "detection": 0,
       "voidShields": 0,
       "armour": 16,
-      "turretRating": 1
+      "turretRating": 1,
+      "hdw": 5
     },
-    "bookSource": "DoomBC — Книга Пустоты, Крейсеры, стр. 142-159"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Крейсеры», стр. 30"
   },
   "_id": "zGcskv0445YYe1vo",
   "effects": [],

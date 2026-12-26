@@ -1,0 +1,46 @@
+{
+  "name": "Bastion of the Imperium / Оплот Империума",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "9kIVM1shSIxahc5n",
+  "system": {
+    "description": "<p>Псайкер молится и окутывает союзника мягким светом защиты Императора. Свет гаснет, принимая на себя удары. Псайкер касается союзника (не себя). Пока сила поддерживается и щит не иссяк, урон каждой попавшей в цель атаки уменьшается на <strong>PR</strong>. Щит принимает 1 атаку и ещё 1 за каждый Успех.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок; в списке «Разобрать».",
+    "cost": 200,
+    "discipline": "soulWard",
+    "subtype": "",
+    "powerType": "concentration",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Heresy's Price",
+    "prRequired": 3,
+    "testChar": "wp",
+    "testMod": 0,
+    "action": "half",
+    "range": "касание",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Концентрация. Психотест: W +0. Треб.: PR 3+, Heresy's Price. Псайкер молится и окутывает союзника мягким светом защиты Императора. Свет гаснет, принимая на себя удары. Псайкер касается союзника (не себя). Пока сила поддерживается и щит не иссяк, урон каждой попавшей в цель атаки уменьшается на PR. Щит принимает 1 атаку и ещё 1 за каждый Успех.",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Новые дисциплины», стр. 184"
+  },
+  "_id": "Os7wmFqCRCDt5txE",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!Os7wmFqCRCDt5txE"
+}

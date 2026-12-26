@@ -6,41 +6,49 @@
   "system": {
     "hullClass": "Фрегаты",
     "sp": 44,
-    "rarity": 0,
+    "rarity": 1,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Кельи Астартес, 1/2. In-build: Пусковые установки десантных капсул «Шторм», 1/1",
+    "aspects": "In-build (Кельи Астартес, 1/2), In-build (Пусковые установки десантных капсул «Шторм», 1/1), Internal Defense (+15), Thrust (+2)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Кельи Астартес, 1/2"
       },
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Пусковые установки десантных капсул «Шторм», 1/1"
       },
       {
         "key": "internalDefense",
         "rating": 15
+      },
+      {
+        "key": "thrust",
+        "rating": 2
       }
     ],
     "hull": {
       "spaceMax": 43,
       "powerGen": 0,
       "turnArc": "90°",
-      "weaponCapacity": "2НП",
-      "hullIntegrity": 34
+      "weaponCapacity": "НП2",
+      "hullIntegrity": 34,
+      "crew": 26000
     },
     "chars": {
       "speed": 9,
       "manoeuvrability": 25,
-      "detection": 10,
+      "detection": 0,
       "voidShields": 0,
       "armour": 19,
-      "turretRating": 2
+      "turretRating": 3,
+      "hdw": 10
     },
-    "bookSource": "DoomBC — Книга Пустоты, Фрегаты, стр. 118-128"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Фрегаты», стр. 24"
   },
   "_id": "zuvmJkLI3KjMcefz",
   "effects": [],

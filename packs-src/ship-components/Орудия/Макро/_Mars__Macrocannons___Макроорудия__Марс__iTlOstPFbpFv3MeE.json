@@ -12,7 +12,7 @@
     "quality": "common",
     "hulls": "Все",
     "aspects": "",
-    "description": "",
+    "description": "<p>Эти макробатареи, будучи самыми распространёнными, являются надёжными, мощными орудиями, которые запускают килотонные снаряды и размещаются вдоль спинного хребта или борта судна.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -43,9 +43,11 @@
       "damage": "1d10+2",
       "crit": 5,
       "range": 6,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 66"
   },
   "_id": "iTlOstPFbpFv3MeE",
   "effects": [],

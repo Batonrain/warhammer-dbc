@@ -11,8 +11,8 @@
     "rarity": 4,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры",
-    "aspects": "",
-    "description": "",
+    "aspects": "Xenotech (Stryxis/D)",
+    "description": "<p>Некоторые посланцы Механикус очень бы хотели получить образец этой технологии, что защищает лучше имперских щитов, потребляя столько же энергии.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -23,7 +23,9 @@
     "modValue": 3,
     "shipProps": [
       {
-        "key": "xenotech"
+        "key": "xenotech",
+        "rating": "Stryxis",
+        "rating2": "D"
       }
     ],
     "hull": {
@@ -49,7 +51,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пустотные щиты», стр. 58"
   },
   "_id": "Yusg3DY1eu1bH3TT",
   "effects": [],

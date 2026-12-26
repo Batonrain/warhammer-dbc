@@ -98,7 +98,7 @@ async function askDetails(actor, item, { node = false } = {}) {
   const rarity = itemRarity(item);
   const manual = !item;
   const hint = item && rarity == null
-    ? `<p class="hint" style="margin:2px 0 6px;">⚠ У предмета нет Редкости (импланты без книжной Редкости, Ритуалы без Записи не продаются). Укажите её вручную, если ГМ разрешает.</p>`
+    ? `<p class="hint" style="margin:2px 0 6px;">⚠ У предмета нет Редкости (импланты без книжной Редкости, Ритуалы без Записи не продаются). Укажите её вручную, если МИ разрешает.</p>`
     : "";
   // Место (Книга Пустоты, «Таблица Модификаторов реквизиции») — только у узла корабля.
   const placeBlock = node ? `
@@ -118,7 +118,7 @@ async function askDetails(actor, item, { node = false } = {}) {
       <label>Качество
         <select name="quality">${optionsHtml(ITEM_QUALITY_LIST.map(k => [k, `${ITEM_QUALITY[k].abbr} · ${ITEM_QUALITY[k].label}`]), node ? (item?.system?.quality ?? "common") : "common")}</select></label>
       ${node ? `
-      <label title="Книга Пустоты, таблица Реквизиции узлов (вместо Количества). Спорные узлы — двигатели, Поля Геллера, астропатические, окулумы, мостики — считаются структурными; ГМ может выбрать иначе.">
+      <label title="Книга Пустоты, таблица Реквизиции узлов (вместо Количества). Спорные узлы — двигатели, Поля Геллера, астропатические, окулумы, мостики — считаются структурными; МИ может выбрать иначе.">
         Тип узла <select name="nodeType">${optionsHtml(Object.entries(NODE_TYPES).map(([k, t]) => [k, `${t.label} (${t.mod > 0 ? "+" : (t.mod < 0 ? "−" : "")}${Math.abs(t.mod)})`]), nodeTypeOf(item))}</select></label>
       ${placeBlock}` : `
       <label title="${esc(quantityUnitNote(item))}">Количество${item?.type === "ammo" ? " (магазинов)" : ""} <input type="number" name="quantity" value="1" min="1" step="1"/></label>
@@ -134,8 +134,8 @@ async function askDetails(actor, item, { node = false } = {}) {
       </fieldset>` : ""}
       ${!node && (manual || item?.type === "armor") ? `<label title="Книга, «Броня и Мутации»: броня под мутанта, чьё тело сильно отличается от человеческого, делается на заказ — Редкость +1. Подогнать уже имеющуюся броню — проект «Доводка под мутанта» в Мастерской.">
         <input type="checkbox" name="mutantFit"/> Броня на заказ под мутанта (Редкость +1)</label>` : ""}
-      <label title="Книга: предмета может не быть в пределах досягаемости контактов, или его мало. Поправка ГМа — число, оно просто прибавится.">
-        Поправка ГМа (местная распространённость) <input type="number" name="local" value="0" step="5"/></label>
+      <label title="Книга: предмета может не быть в пределах досягаемости контактов, или его мало. Поправка МИ — число, оно просто прибавится.">
+        Поправка МИ (местная распространённость) <input type="number" name="local" value="0" step="5"/></label>
       ${hasRequisitionTalent(actor, "whateverYouWant") ? `
       <label title="Талант «Что Захотите»: когда Архонт требует реквизицию для своих нужд, бонус F.b×2 (с вашего листа) + Inf.b Архонта. Впишите Бонус Влияния Архонта числом; оставьте пустым, если реквизиция не по его требованию.">
         Inf.b Архонта (реквизиция по требованию Архонта) <input type="number" name="archonInf" value="" min="0" step="1" placeholder="пусто — нет"/></label>` : ""}

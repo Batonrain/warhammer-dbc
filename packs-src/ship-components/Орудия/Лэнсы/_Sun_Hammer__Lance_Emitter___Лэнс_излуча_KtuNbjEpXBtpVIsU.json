@@ -11,8 +11,8 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Penetrating: Armour",
-    "description": "",
+    "aspects": "Penetrating (Armour)",
+    "description": "<p>Сужение апертуры фокусировки на основе СШК «Кузница Титана» позволило фабрикам Станков увеличить дальность без чрезмерного уменьшения мощности.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -48,9 +48,11 @@
       "damage": "1d10+3",
       "crit": 3,
       "range": 9,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Лэнсы», стр. 76"
   },
   "_id": "KtuNbjEpXBtpVIsU",
   "effects": [],

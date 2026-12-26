@@ -218,7 +218,7 @@ describe("вселение помечает скакуна одержимым т
 });
 
 describe("маршрутизация вызова (defaultBindDemonMountFn)", () => {
-  it("ГМ — вызывает напрямую", async () => {
+  it("МИ — вызывает напрямую", async () => {
     globalThis.game.user = { isGM: true };
     const mount = fakeMount();
     globalThis.fromUuid = async () => mount;
@@ -227,7 +227,7 @@ describe("маршрутизация вызова (defaultBindDemonMountFn)", ()
     expect(captured.warnings).toEqual([]);
   });
 
-  it("не ГМ, есть активный ГМ — шлёт сокет-релей", async () => {
+  it("не МИ, есть активный МИ — шлёт сокет-релей", async () => {
     globalThis.game.user = { isGM: false, id: "user-1" };
     globalThis.game.users.activeGM = { id: "gm-1" };
     const emitted = [];
@@ -241,7 +241,7 @@ describe("маршрутизация вызова (defaultBindDemonMountFn)", ()
     }]);
   });
 
-  it("не ГМ, нет активного ГМа — предупреждает, не бросает и не шлёт сокет", async () => {
+  it("не МИ, нет активного МИ — предупреждает, не бросает и не шлёт сокет", async () => {
     globalThis.game.user = { isGM: false, id: "user-1" };
     globalThis.game.users.activeGM = null;
     const emitted = [];
@@ -250,7 +250,7 @@ describe("маршрутизация вызова (defaultBindDemonMountFn)", ()
     await defaultBindDemonMountFn("Actor.mount", fakeRider(), "Джаггернаут", "khorne");
 
     expect(emitted).toEqual([]);
-    expect(captured.warnings.some(w => /активного Мастера/.test(w))).toBe(true);
+    expect(captured.warnings.some(w => /активного МИ/.test(w))).toBe(true);
   });
 
   it("пустые mountUuid/demonName — ничего не делает", async () => {
@@ -304,7 +304,7 @@ describe("снимок «как было» и правильная база Ст
 });
 
 describe("маршрутизация возвращает результат вызывающему", () => {
-  it("ГМ: результат bindDemonMount доходит до карточки ритуала", async () => {
+  it("МИ: результат bindDemonMount доходит до карточки ритуала", async () => {
     globalThis.game.user = { isGM: true };
     const mount = fakeMount();
     globalThis.fromUuid = async () => mount;
@@ -312,7 +312,7 @@ describe("маршрутизация возвращает результат в�
     expect(res).toMatchObject({ ok: true, mountName: "Джаггернаут" });
   });
 
-  it("ГМ, скакун уже одержим: карточка узнаёт про отказ, а не печатает успех", async () => {
+  it("МИ, скакун уже одержим: карточка узнаёт про отказ, а не печатает успех", async () => {
     globalThis.game.user = { isGM: true };
     const mount = fakeMount();
     mount.flags["warhammer-dbc"] = { mountPossession: { god: "khorne" } };
@@ -322,7 +322,7 @@ describe("маршрутизация возвращает результат в�
     expect(res.reason).toContain("уже одержим");
   });
 
-  it("нет активного Мастера — тоже отказ, а не молчаливое undefined", async () => {
+  it("нет активного МИ — тоже отказ, а не молчаливое undefined", async () => {
     globalThis.game.user = { isGM: false };
     globalThis.game.users = { activeGM: null };
     const res = await defaultBindDemonMountFn("Actor.mount", fakeRider(), "Джаггернаут", "khorne");

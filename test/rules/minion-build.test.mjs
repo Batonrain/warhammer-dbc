@@ -284,7 +284,7 @@ describe("готовый Миньон", () => {
     expect(minionInfamy(master({ infamy: 90 }), "superior")).toBe(60);
   });
 
-  it("у демона Порча сотня, у прочих её ставит ГМ", () => {
+  it("у демона Порча сотня, у прочих её ставит МИ", () => {
     expect(minionCorruption("daemon")).toBe(100);
     expect(minionCorruption("machine")).toBe(0);
   });

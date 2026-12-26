@@ -1,77 +1,85 @@
-{{!-- Обшивка «инфопланшет» (wdbc-84ja, skill dbc-housing). Существующая
-     когитаторная тема листа (styles/sheets/vehicle-sheet.css, «КОГИТАТОРНЫЙ
-     ЛОСК») не трогается — обшивка просто оборачивает готовые .veh-tabs/
-     .sheet-body, без редизайна под стиль Проводника (по ТЗ тикета: только
-     housing-слой, никаких UX-переработок). .vehicle-sheet — свой класс без
-     подклассов, безопасен как CSS-скоуп без доп. JS-маркера. --}}
+{{!-- Лист Техники: раскладка «Стойка», как у Персонажа (гайдлайн session-state/ui-gajdlajn-listov.md,
+     styles/sheets/actor-slate.css + actor-slate-shell.css). Слева стойка: портрет, название, шасси,
+     Структура с полосой и защитами машины, меню разделов; справа страница. Тип, командир и
+     происхождение — разделом «Досье» на «Обзоре».
+     Лист без единого корневого div: root=true переносит все top-level теги детьми this.element,
+     который несёт .vehicle-sheet.wh-slate.cog-frame (DEFAULT_OPTIONS.classes). Шильдик и лампы —
+     в заголовке окна (structural-sheet.mjs → _onFirstRender/_slateLeds). --}}
 <div class="cog-rivet tl"></div>
 <div class="cog-rivet tr"></div>
 <div class="cog-rivet bl"></div>
 <div class="cog-rivet br"></div>
 
-<div class="cog-plate-row">
-  <span class="cog-plate">Инфопланшет модели XIL</span>
-  <div class="cog-leds">
-    <i class="cog-led cog-led-green on"></i>
-    <i class="cog-led cog-led-amber {{#if (eq structLevel "warn")}}on{{/if}}"></i>
-    <i class="cog-led cog-led-red {{#if (or (eq structLevel "crit") (eq structLevel "dead"))}}on{{/if}}"></i>
+<div class="cog-screen b-screen">
+<i class="b-glass"></i>
+<aside class="b-rail veh-rail">
+  <div class="b-portrait-box">
+    <img class="b-portrait veh-portrait" src="{{actor.img}}" data-action="portrait" data-edit="img" title="Изображение техники"/>
   </div>
-</div>
+  <input class="actor-name b-name veh-name" style="--len:{{actor.name.length}}" type="text" name="name" value="{{actor.name}}" placeholder="Название машины" aria-label="Название"/>
+  <input class="b-sub" type="text" name="system.vehicleClass" value="{{system.vehicleClass}}" placeholder="Шасси, напр. Химера" aria-label="Шасси"/>
 
-<div class="cog-screen">
-<header class="veh-header">
-  <div class="veh-portrait-frame">
-    <img class="veh-portrait" src="{{actor.img}}" data-action="portrait" data-edit="img" title="Изображение техники"/>
-  </div>
-  <div class="veh-head-fields">
-    <input class="veh-name" type="text" name="name" value="{{actor.name}}" placeholder="Название машины"/>
-    <div class="veh-head-row">
-      <label>Шасси <input type="text" name="system.vehicleClass" value="{{system.vehicleClass}}" placeholder="напр. Химера"/></label>
-      <label>Тип
-        <select name="system.vehicleType">
-          {{#each vehicleTypes as |l k|}}<option value="{{k}}" {{#if (eq @root.system.vehicleType k)}}selected{{/if}}>{{l}}</option>{{/each}}
-        </select>
-      </label>
+  <div class="header-resources">
+    <div class="header-cell veh-gauge veh-struct-cell sl-{{structLevel}}{{#if derived.halfWrecked}} veh-wrecked{{/if}}">
+      <label>Структура</label>
+      <div class="fate-values veh-struct-vals">
+        <input type="number" name="system.structure.value" value="{{system.structure.value}}"/>
+        <span class="fate-sep">/</span>
+        <input type="number" name="system.structure.max" value="{{structureMaxBase}}" title="Авторский максимум; Коляска (X) прибавляется поверх автоматически"/>
+      </div>
+      <div class="veh-struct-bar"><div class="veh-struct-fill" style="width:{{structPct}}%"></div></div>
+      <div class="b-note veh-struct-foot">
+        <span class="veh-struct-status">{{structStatus}}{{#if derived.halfWrecked}} · ПОЛУРАЗРУШЕНА{{/if}}</span>
+        <span class="veh-struct-crit">крит. <input type="number" name="system.structure.critical" value="{{system.structure.critical}}"/></span>
+      </div>
     </div>
-    <div class="veh-head-row">
-      <label>Командир <input type="text" name="system.commander" value="{{system.commander}}"/></label>
-      <label>Происхождение <input type="text" name="system.origin" value="{{system.origin}}"/></label>
-    </div>
-  </div>
-  <div class="veh-structure-box veh-gauge sl-{{structLevel}}{{#if derived.halfWrecked}} veh-wrecked{{/if}}">
-    <div class="veh-struct-label">СТРУКТУРА</div>
-    <div class="veh-struct-vals">
-      <input type="number" name="system.structure.value" value="{{system.structure.value}}"/>
-      <span>/</span>
-      <input type="number" name="system.structure.max" value="{{structureMaxBase}}" title="Авторский максимум; Коляска (X) прибавляется поверх автоматически"/>
-    </div>
-    <div class="veh-struct-bar"><div class="veh-struct-fill" style="width:{{structPct}}%"></div></div>
-    <div class="veh-struct-foot">
-      <span class="veh-struct-status">{{structStatus}}</span>
-      <span class="veh-struct-crit">крит. <input type="number" name="system.structure.critical" value="{{system.structure.critical}}"/></span>
-    </div>
-    {{#if deflector}}<div class="veh-deflector{{#if deflectorDaemonic}} veh-deflector-daemon{{/if}}" title="{{#if deflectorDaemonic}}Колдовской{{else}}Технологический{{/if}} щит-дефлектор — попадание отражается на броске 1d100 ≤ {{deflector}}">🛡 Дефлектор 1–{{deflector}}</div>{{/if}}
-    {{#if flickerfield}}<div class="veh-flicker" title="Мерцающие Поля: стрелковые атаки по машине дальше «в упор» получают −20; Size машины для попаданий по ней −2">✦ Мерцающие Поля −20</div>{{/if}}
-    {{#if voidShields.length}}
-    <div class="veh-void-shields" title="Пустотные Щиты: останавливают всю стрельбу с расстояния более 5 м. АР 30 + 20 Структуры на щит.">
-      {{#each voidShields as |s|}}<span class="veh-void-shield-pip{{#if s.collapsed}} veh-void-shield-down{{/if}}">🛡{{s.hp}}</span>{{/each}}
-      <button type="button" class="veh-void-shield-repair" data-action="voidShieldRepair" title="Ремонт Пустотного Щита (Tech-Use)"><i class="fas fa-wrench"></i></button>
+    {{#if (or deflector flickerfield voidShields.length)}}
+    <div class="header-cell veh-defence-cell">
+      <label>Защита</label>
+      {{#if deflector}}<div class="b-note veh-deflector{{#if deflectorDaemonic}} veh-deflector-daemon{{/if}}" title="{{#if deflectorDaemonic}}Колдовской{{else}}Технологический{{/if}} щит-дефлектор — попадание отражается на броске 1d100 ≤ {{deflector}}">🛡 Дефлектор 1–{{deflector}}</div>{{/if}}
+      {{#if flickerfield}}<div class="b-note veh-flicker" title="Мерцающие Поля: стрелковые атаки по машине дальше «в упор» получают −20; Size машины для попаданий по ней −2">✦ Мерцающие Поля −20</div>{{/if}}
+      {{#if voidShields.length}}
+      <div class="veh-void-shields" title="Пустотные Щиты: останавливают всю стрельбу с расстояния более 5 м. АР 30 + 20 Структуры на щит.">
+        {{#each voidShields as |s|}}<span class="veh-void-shield-pip{{#if s.collapsed}} veh-void-shield-down{{/if}}">🛡{{s.hp}}</span>{{/each}}
+        <button type="button" class="veh-void-shield-repair" data-action="voidShieldRepair" title="Ремонт Пустотного Щита (Tech-Use)"><i class="fas fa-wrench"></i></button>
+      </div>
+      {{/if}}
     </div>
     {{/if}}
-    {{#if derived.halfWrecked}}<div class="veh-wrecked-tag">ПОЛУРАЗРУШЕНА</div>{{/if}}
   </div>
-</header>
 
-<nav class="sheet-tabs veh-tabs tabs" data-group="primary">
-  {{#each tabs as |t|}}
-  <a class="item {{#if (eq ../tab t.id)}}active{{/if}}" data-action="tab" data-group="primary" data-tab="{{t.id}}"><i class="{{t.icon}}"></i> {{t.label}}</a>
-  {{/each}}
-</nav>
+  {{!-- Класс tabs обязателен: по нему ядро находит навигацию в changeTab. --}}
+  <nav class="tabs b-nav" data-group="primary">
+    <div class="b-group"><div class="b-group-title">Машина</div>
+      <a class="b-item {{#if (eq tab "overview")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="overview">Обзор</a>
+      <a class="b-item {{#if (eq tab "crew")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="crew">Экипаж</a>
+    </div>
+    <div class="b-group"><div class="b-group-title">Бой</div>
+      <a class="b-item {{#if (eq tab "combat")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="combat">Бой</a>
+      <a class="b-item {{#if (eq tab "damage")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="damage">Повреждения</a>
+    </div>
+    <div class="b-group"><div class="b-group-title">Справка</div>
+      <a class="b-item {{#if (eq tab "notes")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="notes">Записи</a>
+    </div>
+  </nav>
+</aside>
 
 <section class="sheet-body">
 
   {{!-- ───────────── ОБЗОР ───────────── --}}
   <div class="tab veh-tab {{#if (eq tab "overview")}}active{{/if}}" data-tab="overview" data-group="primary">
+
+    {{!-- Досье: по гайдлайну живёт не в шапке, а на первой странице. --}}
+    <section class="dos-part veh-who">
+      <h3 class="dos-head">Досье</h3>
+      <div class="dos-row"><small>Тип</small>
+        <select name="system.vehicleType">
+          {{#each vehicleTypes as |l k|}}<option value="{{k}}" {{#if (eq @root.system.vehicleType k)}}selected{{/if}}>{{l}}</option>{{/each}}
+        </select>
+      </div>
+      <div class="dos-row"><small>Командир</small><input type="text" name="system.commander" value="{{system.commander}}"/></div>
+      <div class="dos-row"><small>Происхождение</small><input type="text" name="system.origin" value="{{system.origin}}"/></div>
+    </section>
     <div class="veh-overview-grid">
 
       <div class="veh-panel veh-col-full veh-states-panel">
@@ -439,14 +447,11 @@
       <prose-mirror name="system.notes" class="veh-notes-pm" toggled
                     value="{{system.notes}}">{{{notesEnriched}}}</prose-mirror>
     </label>
-    <label class="veh-full-label">Заметки ГМа
+    <label class="veh-full-label">Заметки МИ
       <prose-mirror name="system.gmNotes" class="veh-notes-pm veh-notes-pm-short" toggled
                     value="{{system.gmNotes}}">{{{gmNotesEnriched}}}</prose-mirror>
     </label>
   </div>
 
-  <div class="screen-status-line"><i class="cog-status-dot"></i><span>Двигатель в норме — экипаж на местах</span></div>
 </section>
 </div>
-
-<div class="cog-status-row"></div>

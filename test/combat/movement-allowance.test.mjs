@@ -264,14 +264,14 @@ describe("Движения не из меню Движения тоже пишу
   });
 });
 
-describe("пункт меню Движения «Лимит пути» — только ГМу", () => {
+describe("пункт меню Движения «Лимит пути» — только МИ", () => {
   it("игрок его не видит", () => {
     globalThis.game.user = { isGM: false };
     const keys = movementMenuItems(fighter()).map(i => i.key);
     expect(keys).not.toContain("pathLimitToggle");
   });
 
-  it("ГМ видит и переключает флаг «без лимита» на акторе", async () => {
+  it("МИ видит и переключает флаг «без лимита» на акторе", async () => {
     globalThis.game.user = { isGM: true };
     const a = fighter();
     const item = movementMenuItems(a).find(i => i.key === "pathLimitToggle");

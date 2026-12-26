@@ -1,0 +1,57 @@
+{
+  "name": "На Волнах Шторма",
+  "type": "ritual",
+  "img": "icons/svg/book.svg",
+  "folder": "T6Kdq3KLL9MkY0xo",
+  "system": {
+    "notes": "",
+    "extraMods": [],
+    "conditionsGranted": [],
+    "description": "<p>Варп-шторма для слуг Губительных Сил — стихия, которую они могут использовать для неожиданных и дерзких налётов на слуг Трупа-на-троне. Этот ритуал позволяет оседлать волны варп-шторма, чтобы терзать врагов в Долгой Войне.</p><p><strong>Требования:</strong> Запись (0), Forbidden Lore (Warp) +10 или Forbidden Lore (Heresy) +10</p><p><strong>Ассистенты:</strong> 0–8, Forbidden Lore (Warp) +0 или Forbidden Lore (Heresy) +0</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Ритуалы», стр. 177",
+    "source": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Ритуалы»",
+    "ritualType": "void",
+    "record": 0,
+    "assistMin": 0,
+    "assistMax": 8,
+    "procedure": "украшая оккулум навигатора и мостик ритуальными дарами и подношениями, проводя освящение палуб и выкрикивая молитвы в варп, ритуалист пытается смирить волны, слиться с ними. После восьми часов подготовки ритуалист завершает таинство, совершая тест Forbidden Lore (Warp)(I) −20 или Forbidden Lore (Heresy)(W) −30. Если у него есть черта Navigator’s Gene, он получает +20 к итоговому тесту ритуала. Каждый уровень Psyniscience также даёт +5 к тесту.",
+    "result": "ритуал действует столько месяцев, сколько DP.b. у корабля (минимум 1). Всё это время корабль, идя через варп-шторм, снижает его Силу в расчёте штрафов для варп-путешествия на число Успехов ритуала.",
+    "cost": "незамедлительно сделайте бросок на Феномен. На время действия ритуала корабль получает Warp Luring (−1). Также корабль получает 1d5 DP.",
+    "failureCost": "все участники ритуала получают 1d5 очков Порчи, а корабль — 1d10 DP и свойство Warp Luring (2) на 1d5 дней.",
+    "failureKind": "custom",
+    "noTest": false,
+    "testSkillScope": "group",
+    "testSkillKey": "forbiddenLore",
+    "testSpecialty": "Warp",
+    "testChar": "int",
+    "testMod": -20,
+    "rollPaths": [
+      {
+        "scope": "group",
+        "key": "forbiddenLore",
+        "specialty": "Heresy",
+        "char": "wp",
+        "mod": -30,
+        "label": ""
+      }
+    ],
+    "failureType": "other"
+  },
+  "_id": "WqQvjh7pbp1WbgPa",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!WqQvjh7pbp1WbgPa"
+}

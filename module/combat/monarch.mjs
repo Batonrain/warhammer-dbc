@@ -121,7 +121,7 @@ export async function useAwakening(actor) {
   }
   const verdict = res.winner === "mine" ? "<span class=\"roll-success\">Монарх удержал контроль.</span>"
     : res.winner === "theirs" ? "<span class=\"roll-failure\">Псайкер контролирует действия Монарха до начала его следующего Хода включительно.</span>"
-    : "Полная ничья — решает Мастер.";
+    : "Полная ничья — решает МИ.";
   const { postTestCard } = await import("../helpers/test-card.mjs");
   await postTestCard(actor, {
     icon: "⚡", title: `Пробуждение — ${esc(actor.name)}`,

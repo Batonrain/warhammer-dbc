@@ -1,0 +1,79 @@
+{
+  "name": "Cherubim Aerie / Гнезда херувимов",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "bwpdMAMjkhFRxcw8",
+  "system": {
+    "kind": "supplemental",
+    "power": 0,
+    "space": 0,
+    "sp": 2,
+    "rarity": 1,
+    "quality": "common",
+    "hulls": "Все",
+    "aspects": "High Spirit (−1), Control Features (+5/CR при простом ручном труде)",
+    "description": "<p>На многих имперских кораблях обитают стайки сервиторов-херувимов. Хотя они могут быть полезны в ручной работе, низкорождённые пустоходы побаиваются их, считая, что «ангелочки» приносят вред и несчастье. Многие капитаны создают на своих кораблях специальные гнёзда для херувимов под сводами грузовых трюмов и больших коридоров, в которых херувимы могут обитать отдельно от пустоходов.</p><p><em><strong>Poor</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em><strong>: </strong></em><em><strong>High</strong></em><em><strong> </strong></em><em><strong>Spirit</strong></em><em><strong> (−2).</strong></em></p><p><em><strong>Good</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: Control </em><em>Features</em><em> становится +10/CR при простом ручном труде.</em></p><p><em><strong>Best</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: Control </em><em>Features</em><em> становится +15/CR при простом ручном труде.</em></p>",
+    "notes": "",
+    "essential": false,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "",
+    "modValue": 0,
+    "shipProps": [
+      {
+        "key": "highSpirit",
+        "rating": -1
+      },
+      {
+        "key": "controlFeatures",
+        "rating": 5,
+        "rating2": "CR при простом ручном труде"
+      }
+    ],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 0,
+      "damage": "",
+      "crit": 0,
+      "range": 0,
+      "arc": ""
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Экипаж и украшения», стр. 94"
+  },
+  "_id": "rGWAIoI6iCa5lDhB",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!rGWAIoI6iCa5lDhB"
+}

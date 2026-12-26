@@ -195,7 +195,7 @@ describe("_naniteGrow: деление на 5 м", () => {
     Object.assign(sys, { radiusMeters: 4, damageData: {} });
     await sys._naniteGrow();
     expect(created).toHaveLength(1);
-    expect(created[0].behaviors[0].system.hitLog).toEqual({ tokA: "3-1" });
+    expect(created[0].behaviors[0].system.hitLog).toEqual({ tokA: "3" });
     expect(created[0].behaviors[0].system.radiusMeters).toBe(2);
   });
 });
@@ -248,7 +248,7 @@ describe("Вихревая: смещение и «вошёл в регион» �
     await sys._drift(2, 0, "");
     await enter.call(sys, { name: CONST.REGION_EVENTS.TOKEN_ENTER, data: { token } });
     expect(doom()).toBe(1);
-    expect(written.tokA).toBe("2-0");
+    expect(written.tokA).toBe("2"); // метка — Раунд: не чаще раза в Раунд (стр. 169)
 
     globalThis.game.combat = { round: 3, turn: 0 };
     await enter.call(sys, { name: CONST.REGION_EVENTS.TOKEN_ENTER, data: { token } });

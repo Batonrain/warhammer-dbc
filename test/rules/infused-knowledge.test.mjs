@@ -74,6 +74,19 @@ describe("Вложенные Знания: Common/Scholastic Lore не ниже 
   });
 });
 
+// Список «бросить неизученным» (просьба Сергея 25.12) берёт штраф группы из того же расчёта.
+describe("штраф неизученной специализации по группе (groupSkillUntrainedBonus)", () => {
+  it("без Таланта −20 у всех групп; с Вложенными Знаниями у Common/Scholastic Lore 0", () => {
+    const plain = characterWith({}, []);
+    expect(plain.groupSkillUntrainedBonus.navigation).toBe(-20);
+    expect(plain.groupSkillUntrainedBonus.commonLore).toBe(-20);
+    const sage = characterWith({}, [infused()]);
+    expect(sage.groupSkillUntrainedBonus.commonLore).toBe(0);
+    expect(sage.groupSkillUntrainedBonus.scholasticLore).toBe(0);
+    expect(sage.groupSkillUntrainedBonus.trade).toBe(-20);
+  });
+});
+
 describe("Вложенные Знания: данные пака", () => {
   it("запись Конструктора есть, возможность названа читателем, заметка без «не реализовано»", () => {
     const doc = packDocById("packs-src/talents/Мудрец", "6XAfVIPWuy6LP3ST");

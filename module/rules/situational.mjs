@@ -75,6 +75,7 @@ import { passengerTestMod } from "./mount.mjs";
 import { placeboNow } from "./medic-chemistry.mjs";
 import { armorQualityAgilityPenalty } from "../constants/quality.mjs";
 import { fatigueLockTotal } from "./fatigue-locks.mjs";
+import { actorsInPlay } from "./psy-casters.mjs";
 
 /**
  * Тесты, которых Усталость не касается. Книга («Раны и Урон» → «Статусы»,
@@ -391,7 +392,7 @@ export function situationalRules(actor, ctx = {}) {
   // физические действия, −20 на Натиске и Беге; Рысь у него или у ведущего
   // всадника штраф снимает. Скакуна и ведущего ищем среди акторов мира.
   if (actor?.system?.mount?.role === "passenger") {
-    const world = typeof game !== "undefined" ? [...(game.actors ?? [])] : [];
+    const world = actorsInPlay();
     add("situational.passenger", "🐎 Пассажир верхом", passengerTestMod(actor, ctx, { actors: world }));
   }
   add("situational.springingStance", "🐸 Пружинящая Стойка",

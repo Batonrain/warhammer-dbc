@@ -196,13 +196,13 @@ describe("evaluatePath: пускать или нет", () => {
     expect(v).toMatchObject({ allowed: false, limit: 9, capped: true });
   });
 
-  it("ГМ не блокируется, но перебор помечен (для сообщения «ГМ — пропущено»)", () => {
+  it("МИ не блокируется, но перебор помечен (для сообщения «МИ — пропущено»)", () => {
     const v = evaluatePath(base({ gm: true, used: 2, step: 5 }));
     expect(v).toMatchObject({ applies: true, allowed: true, gmBypass: true, reason: "over" });
     expect(v.over).toBeCloseTo(4);
   });
 
-  it("ГМ в пределах лимита — просто пускает, без пометки", () => {
+  it("МИ в пределах лимита — просто пускает, без пометки", () => {
     expect(evaluatePath(base({ gm: true, step: 1 }))).toMatchObject({ allowed: true, gmBypass: false });
   });
 
@@ -236,7 +236,7 @@ describe("walkedMeters: путь по отрезкам ядра", () => {
     expect(walkedMeters([w(0, 0, 0), w(1, 0, NaN), w(2, 0, null)])).toBe(0);
   });
 
-  it("без isGMUser ГМ-овские отрезки считаются, с ним — нет", () => {
+  it("без isGMUser МИ-овские отрезки считаются, с ним — нет", () => {
     const list = [w(0, 0, 0), w(100, 0, 2, { userId: "gm" })];
     expect(walkedMeters(list)).toBe(2);
     expect(walkedMeters(list, { isGMUser: id => id === "gm" })).toBe(0);
@@ -280,7 +280,7 @@ describe("принудительный сдвиг: флаг в опциях ап
     expect(evaluatePath({ ...over, forced: true })).toMatchObject({ applies: false, allowed: true, reason: "forced" });
   });
 
-  it("отрезок displace от игрока (не ГМ) бюджет не ест, а ходьба рядом — ест", () => {
+  it("отрезок displace от игрока (не МИ) бюджет не ест, а ходьба рядом — ест", () => {
     // Ядро пишет displace со стоимостью 0, но защищаемся и от ненулевой: действие — телепорт.
     const forced = [w(0, 0, 0), w(500, 0, 5, { action: "displace" })];
     expect(walkedMeters(forced, { actions: ACTIONS_CORE })).toBe(0);
@@ -391,7 +391,7 @@ describe("тексты", () => {
     expect(msg).toContain("8 м из 9 м");
     expect(msg).toContain("Полудвижение 3 м");
     expect(msg).toContain("Полное Движение 6 м");
-    expect(msg).toContain("ГМ");
+    expect(msg).toContain("МИ");
   });
 
   it("сообщение без объявления: soft говорит про Полудвижение, strict — что ходить нечем", () => {

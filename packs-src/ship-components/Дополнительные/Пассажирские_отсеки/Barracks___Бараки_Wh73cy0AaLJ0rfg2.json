@@ -11,17 +11,28 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Особое. PC (10; солдаты)",
-    "description": "",
+    "aspects": "PC (10; солдаты), Control Features (+20/Command при перевозке войск, включая абордаж и Ударил-отступил)",
+    "description": "<p>Для поистине предприимчивого вольного торговца война — это просто очередное деловое предприятие. Бараки позволяют ему попробовать себя в этом деле — наполнив корабль тысячами солдат.</p>",
     "notes": "",
     "essential": false,
     "external": false,
     "damaged": false,
     "lcBonus": 0,
-    "pcBonus": 10,
+    "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "pc",
+        "rating": 10,
+        "rating2": "солдаты"
+      },
+      {
+        "key": "controlFeatures",
+        "rating": 20,
+        "rating2": "Command при перевозке войск, включая абордаж и Ударил-отступил"
+      }
+    ],
     "hull": {
       "spaceMax": 0,
       "powerGen": 0,
@@ -45,7 +56,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пассажирские отсеки», стр. 83"
   },
   "_id": "Wh73cy0AaLJ0rfg2",
   "effects": [],

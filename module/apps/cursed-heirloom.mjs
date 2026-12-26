@@ -56,7 +56,9 @@ export async function grantCursedHeirloom(actor) {
     lines: [
       `<div class="roll-threshold">Получено: <b>${esc(created.name)}</b> (R${CURSED_HEIRLOOM_MAX_AVAILABILITY} и ниже) — не может быть уничтожено, всегда возвращается к персонажу.</div>`,
       `<div><b>Проклятье (d5=${roll.total}): ${esc(curse.name)}</b> — ${esc(curse.text)}</div>`,
-      `<div style="opacity:.75">Триггер проклятья система не отслеживает — отыгрывается столом вручную (текст сохранён на предмете).</div>`
+      curse.key === "illFate"
+        ? `<div style="opacity:.75">Бросок d10 при каждой трате Очков Бесчестия делается сам.</div>`
+        : `<div style="opacity:.75">Триггер этого проклятья система не отслеживает — отыгрывается столом (текст сохранён на предмете).</div>`
     ]
   }, { rolls: [roll] });
 

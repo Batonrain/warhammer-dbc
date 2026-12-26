@@ -74,7 +74,7 @@ const kindBlock = (kind, title, on, body) => `
 function opposedBody({ foe, owner }) {
   const foes = [
     foe ? `<option value="target" selected data-text="Система бросит за него сама или спросит его игрока.">${esc(foe.name)}, ваша цель на сцене</option>` : "",
-    `<option value="hand"${foe ? "" : " selected"} data-text="Порог и бросок соперника назовёт ГМ.">Вписать числа</option>`,
+    `<option value="hand"${foe ? "" : " selected"} data-text="Порог и бросок соперника назовёт МИ.">Вписать числа</option>`,
     '<option value="none" data-text="В чат уйдёт только ваш бросок.">Сравнить самим</option>'
   ].join("");
   const who = owner ? field("opposed-who", "Кто бросает за него",

@@ -18,6 +18,13 @@ import fs from "node:fs";
 import path from "node:path";
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name))
   : e.name.endsWith(".json") && e.name !== "_Folder.json" ? [path.join(d, e.name)] : []);
+// Встроенные орудия Дредноутов со своей книжной строкой, вдвое короче библиотечной (аудит 25.12, порция 4):
+// Шторм-Болтер 80 м (Книга Машин стр. 59, 61), Мультимельта и Тяжёлый Огнемёт руки Кастраферума (стр. 59).
+const OWN_BOOK_ROW = new Set(["Castraferum / Кастраферум: Storm Bolter / Шторм-Болтер", "Castraferum / Кастраферум: Multimelta / Мультимельта",
+  "Castraferum / Кастраферум: Heavy Flamer / Тяжёлый Огнемёт", "Contemptor / Контемптор: Storm Bolter / Шторм-Болтер",
+  // Добавка Аудита по Книге Машин: дредноутные орудия Хельбрута (стр. 59) и Хавок Контемптора (стр. 61).
+  "Helbrute / Хельбрут: Combi-Bolter / Комби-Болтер", "Helbrute / Хельбрут: Multimelta / Мультимельта",
+  "Helbrute / Хельбрут: Heavy Flamer / Тяжёлый Огнемёт", "Contemptor / Контемптор: Havoc Launcher / Гранатомёт Хавок"]);
 describe("Пак техники сходится с библиотекой орудий", () => {
   it("нет орудий с половинной дальностью", () => {
     const libMap = new Map();
@@ -28,7 +35,7 @@ describe("Пак техники сходится с библиотекой ор�
     const bad = [];
     for (const f of walk("packs-src/vehicles")) {
       const j = JSON.parse(fs.readFileSync(f, "utf8"));
-      for (const it of j.items ?? []) if (vehicleWeaponRangeUpdate({ ...it, id: it._id }, libMap)) bad.push(`${j.name}: ${it.name}`);
+      for (const it of j.items ?? []) if (vehicleWeaponRangeUpdate({ ...it, id: it._id }, libMap) && !OWN_BOOK_ROW.has(`${j.name}: ${it.name}`)) bad.push(`${j.name}: ${it.name}`);
     }
     expect(bad).toEqual([]);
   });

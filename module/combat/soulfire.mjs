@@ -116,7 +116,7 @@ export async function persistDamageBoost(applyBtn, patch) {
   for (const [k, v] of Object.entries(patch)) data[`flags.warhammer-dbc.damageBoosts.${index}.${k}`] = v;
   if (message.isOwner) return message.update(data);
   if (!game.users?.activeGM) {
-    return ui.notifications?.warn("Прибавка к урону видна только вам: карточка не ваша, а Мастера нет в игре.");
+    return ui.notifications?.warn("Прибавка к урону видна только вам: карточка не ваша, а МИ нет в игре.");
   }
   sendToGM("messageDamageBoost", { messageId: message.id ?? msgEl.dataset.messageId, data });
 }

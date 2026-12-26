@@ -36,7 +36,7 @@ export async function useWarpGifted(actor) {
     window: { title: "Одарённый Варпом" },
     content: `<p>Психотест: Характеристика + ${5 * x}, PR ${x}, без Феноменов.</p>
       <div class="form-group"><label>Психосила</label><select name="power">${powerOpts}</select></div>
-      <div class="form-group"><label title="По книге — W; другую Характеристику или Навык, если лучше подходит, назначает ГМ">Чем тест</label><select name="castChar">${charOpts}</select></div>`,
+      <div class="form-group"><label title="По книге — W; другую Характеристику или Навык, если лучше подходит, назначает МИ">Чем тест</label><select name="castChar">${charOpts}</select></div>`,
     buttons: [
       { action: "ok", label: "Манифестировать", default: true,
         callback: (event, button) => {

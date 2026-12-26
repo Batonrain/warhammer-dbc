@@ -6,40 +6,49 @@
   "system": {
     "hullClass": "Транспорты",
     "sp": 45,
-    "rarity": 0,
+    "rarity": 2,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Fast. In-build: Главный грузовой трюм, 4/8. Limited: Энергогенераторум, 1/0",
+    "aspects": "In-build (Главный грузовой трюм, 4/8), Limited (Fast), In-build (Энергогенеториум, 1/0), Thrust (−1)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Главный грузовой трюм, 4/8"
       },
       {
-        "key": "inbuild"
+        "key": "limited",
+        "rating": "Fast"
       },
       {
-        "key": "limited"
+        "key": "inbuild",
+        "rating": "Энергогенеториум, 1/0"
+      },
+      {
+        "key": "thrust",
+        "rating": -1
       }
     ],
     "hull": {
-      "spaceMax": 94,
+      "spaceMax": 98,
       "powerGen": 0,
       "turnArc": "45°",
-      "weaponCapacity": "ПБ1, ЛБ1, НП1",
-      "hullIntegrity": 65
+      "weaponCapacity": "НП1, ПБ1, ЛБ1",
+      "hullIntegrity": 130,
+      "crew": 60000
     },
     "chars": {
       "speed": 2,
       "manoeuvrability": -20,
       "detection": 5,
       "voidShields": 0,
-      "armour": 12,
-      "turretRating": 1
+      "armour": 14,
+      "turretRating": 1,
+      "hdw": 3
     },
-    "bookSource": "DoomBC — Книга Пустоты, Транспорты, стр. 80-104"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Транспорты», стр. 12"
   },
   "_id": "xDbz5g58VeZm7pIl",
   "effects": [],

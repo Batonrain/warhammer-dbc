@@ -60,7 +60,7 @@ describe("_prepareContext: что видит игрок", () => {
     const [row] = rowsOf(ctx);
 
     expect(row.name).toBe("Джокарис II");
-    expect(row.summary).toContain("Большое");
+    expect(row.summary).toContain("Большой");
     expect(row.resChips.map(c => c.value)).toEqual([3]);
   });
 
@@ -74,7 +74,7 @@ describe("_prepareContext: что видит игрок", () => {
   });
 });
 
-describe("_prepareContext: что видит ГМ", () => {
+describe("_prepareContext: что видит МИ", () => {
   beforeEach(() => { globalThis.game.user.isGM = true; });
 
   it("имя неразведанного тела не маскируется, но помечено скрытым", async () => {

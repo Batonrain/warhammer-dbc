@@ -11,8 +11,8 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Гранд-крейсеры, Линкоры",
-    "aspects": "",
-    "description": "",
+    "aspects": "Armored (+3), Maneuverable (−3), Fast (−2)",
+    "description": "<p><img src=\"systems/warhammer-dbc/assets/art/void/excess-void-armour-dopolnitelnaya-pustotnaya-bronya.webp\" alt=\"Excess Void Armour/Дополнительная пустотная броня\" width=\"461\" height=\"830\">Для некоторых капитанов не существует понятия «слишком много брони». Дополнительная пустотная броня представляет собой слой тяжёлых бронеплит, уложенных поверх основной брони, предоставляющих мощную защиту в ущерб скорости и надёжности.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -27,12 +27,12 @@
         "rating": 3
       },
       {
-        "key": "clumsy",
-        "rating": 3
+        "key": "maneuverable",
+        "rating": -3
       },
       {
-        "key": "slowed",
-        "rating": 2
+        "key": "fast",
+        "rating": -2
       }
     ],
     "hull": {
@@ -58,7 +58,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Прочность», стр. 87"
   },
   "_id": "UlLtaZGIBp5aLU12",
   "effects": [],

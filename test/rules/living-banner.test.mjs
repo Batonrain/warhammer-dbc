@@ -17,7 +17,7 @@ describe("Живой Стяг", () => {
     const a = { v: 1, m: 3 }, b = { v: 3, m: 3 };
     expect(livingBannerRecipients([a, b], { value: x => x.v, max: x => x.m })).toEqual([a]);
   });
-  it("ГМ-реле: только с Чертой у инициатора и без лишних полей", () => {
+  it("МИ-реле: только с Чертой у инициатора и без лишних полей", () => {
     expect(checkTargetWrite({ kind: "livingBannerBoon" }, { initiatorOwned: true, initiator: herald }).ok).toBe(true);
     expect(checkTargetWrite({ kind: "livingBannerBoon", amount: 5 }, { initiatorOwned: true, initiator: herald }).ok).toBe(false);
     expect(checkTargetWrite({ kind: "livingBannerBoon" }, { initiatorOwned: true, initiator: { items: [] } }).ok).toBe(false);

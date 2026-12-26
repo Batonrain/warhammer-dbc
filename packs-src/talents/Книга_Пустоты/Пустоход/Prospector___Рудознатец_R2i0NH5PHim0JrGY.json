@@ -1,0 +1,82 @@
+{
+  "name": "Prospector / Рудознатец",
+  "type": "talent",
+  "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+  "folder": "MYOD0OOi7KxbCTzK",
+  "system": {
+    "description": "<p>Персонаж с одного взгляда на спектрограмму отличает пустую породу от жилы. Он получает +10 к тесту Разведки недр и к тестам <strong>Trade</strong><strong> (</strong><strong>Earthworks</strong><strong>)</strong> при Добыче.</p>",
+    "notes": "Реализовано (24.12.2026): галочка в окне броска — ставит игрок, когда условие выполнено (само условие система не видит): +10 к тесту Пристальность / Ремесло — Разведка недр (Scrutiny + DT) или тест Добычи.",
+    "benefit": "+10 к Разведке недр и тестам Добычи.",
+    "tier": 1,
+    "requirement": "Scrutiny, Trade (Earthworks)",
+    "aptitudes": [
+      "per",
+      "knowledge"
+    ],
+    "aptSource": "",
+    "aspirations": [],
+    "god": "Неделимый",
+    "specialization": "",
+    "cost": 0,
+    "purchased": false,
+    "granted": false,
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "initMod": 0,
+      "fearRating": 0,
+      "speedMod": 0
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава XII: Таланты, «Пустоход», стр. 164"
+  },
+  "_id": "R2i0NH5PHim0JrGY",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "83HA2TORF4c9UkIS",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "qaJ4D0fC1DPs2Z0a",
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 10,
+              "label": "Рудознатец: Пристальность — Разведка недр (Scrutiny + DT) или тест Добычи",
+              "skillKey": "scrutiny",
+              "askOnly": true
+            },
+            {
+              "id": "CMwuK4RUWEczHmQB",
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 10,
+              "label": "Рудознатец: Ремесло — Разведка недр (Scrutiny + DT) или тест Добычи",
+              "skillKey": "trade",
+              "askOnly": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782160740113,
+    "modifiedTime": 1786121976926,
+    "lastModifiedBy": "4Q6l1C4FQOMQVofr"
+  },
+  "_key": "!items!R2i0NH5PHim0JrGY"
+}

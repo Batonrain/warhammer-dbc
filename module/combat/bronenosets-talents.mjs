@@ -98,7 +98,7 @@ export async function dedicateChaosSteed(actor) {
   if (!hasItemNamed(actor, "Rider of Chaos", ["talent"])) return ui.notifications.warn("⚠️ У актора нет Таланта Всадник Хаоса.");
   const steed = (await mountOf(actor)) ?? targetedActors()[0] ?? null;
   if (!steed || steed === actor) return ui.notifications.warn("⚠️ Сядьте на скакуна или выделите его целью.");
-  if (!steed.isOwner) return ui.notifications.warn(`⚠️ Нет прав на «${steed.name}» — посвящение проводит ГМ или владелец скакуна.`);
+  if (!steed.isOwner) return ui.notifications.warn(`⚠️ Нет прав на «${steed.name}» — посвящение проводит МИ или владелец скакуна.`);
   if (!(await confirmBox("Всадник Хаоса", `Восемь часов ритуала: посвятить <b>${esc(steed.name)}</b> себе на службу?`))) return "отмена";
   const docs = [];
   const got = [];
@@ -145,7 +145,7 @@ export async function useSinEater(actor) {
   if (!hasItemNamed(actor, "Sin Eater", ["talent"])) return ui.notifications.warn("⚠️ У актора нет Таланта Пожиратель Греха.");
   const victim = targetedActors()[0];
   if (!victim || victim === actor) return ui.notifications.warn("⚠️ Выделите целью сражённого чемпиона Хаоса.");
-  if (!victim.getFlag?.(NS, "deceased")) return ui.notifications.warn(`⚠️ ${victim.name} не отмечен убитым — Пожиратель Греха забирает душу только убитого (ГМ: «Констатировать смерть»).`);
+  if (!victim.getFlag?.(NS, "deceased")) return ui.notifications.warn(`⚠️ ${victim.name} не отмечен убитым — Пожиратель Греха забирает душу только убитого (МИ: «Констатировать смерть»).`);
   const eff = sinEaterEffect(actor);
   const eaten = eff?.getFlag(NS, SIN_EATER_EATEN) ?? [];
   if (eaten.includes(victim.uuid)) return ui.notifications.warn(`⚠️ Душа ${victim.name} уже поглощена.`);

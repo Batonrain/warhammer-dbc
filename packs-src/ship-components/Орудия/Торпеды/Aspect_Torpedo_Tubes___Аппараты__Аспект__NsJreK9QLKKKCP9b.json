@@ -1,0 +1,88 @@
+{
+  "name": "Aspect Torpedo Tubes / Аппараты «Аспект»",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "ACarBlkEaTdWVIfj",
+  "system": {
+    "kind": "weapon",
+    "power": 1,
+    "space": 3,
+    "sp": 4,
+    "rarity": 5,
+    "quality": "common",
+    "hulls": "Все",
+    "aspects": "Location Requirements (Н), Xenotech (Eldar/D), Holo-Shrouded, Special Ammunition (нейтронные торпеды эльдар), Особое",
+    "description": "<p>Эти аппараты стоят на боевых кораблях эльдар.</p><p><strong>Автоподача:</strong> механизм подачи заряжает новую торпеду сразу после пуска. Поэтому перезарядка труб не занимает ход, и аппараты стреляют каждый СХ (как с Автоматом заряжания).</p>",
+    "notes": "",
+    "essential": false,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "",
+    "modValue": 0,
+    "shipProps": [
+      {
+        "key": "locationReq",
+        "rating": "prow"
+      },
+      {
+        "key": "xenotech",
+        "rating": "Eldar",
+        "rating2": "D"
+      },
+      {
+        "key": "holoShrouded"
+      },
+      {
+        "key": "specialAmmo",
+        "rating": "нейтронные торпеды эльдар"
+      }
+    ],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "torpedo",
+      "strength": 5,
+      "damage": "",
+      "crit": 0,
+      "range": 0,
+      "arc": "",
+      "gr": 15,
+      "noAmmo": false
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Торпедные аппараты», стр. 78"
+  },
+  "_id": "NsJreK9QLKKKCP9b",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!NsJreK9QLKKKCP9b"
+}

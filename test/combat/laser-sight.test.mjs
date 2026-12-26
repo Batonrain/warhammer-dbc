@@ -68,7 +68,7 @@ describe("правила", () => {
   });
 });
 
-describe("авто-шёпот ГМу после атаки", () => {
+describe("авто-шёпот МИ после атаки", () => {
   const rifle = () => weaponFor({ damage: "1d10", penetration: 4 }, { name: "Винтовка" });
   const GM_IDS = ["gm1", "gm2"];
   const whispers = () => captured.chat.filter(m => String(m.content ?? "").includes("Лазерная точка"));
@@ -99,7 +99,7 @@ describe("авто-шёпот ГМу после атаки", () => {
   });
   afterEach(() => { globalThis.ChatMessage.getWhisperRecipients = prevWhisper; });
 
-  it("с Лазерным Прицелом ГМу уходит шёпот (скрытый от стрелка) со строкой на врага; на публичной карточке кнопки нет", async () => {
+  it("с Лазерным Прицелом МИ уходит шёпот (скрытый от стрелка) со строкой на врага; на публичной карточке кнопки нет", async () => {
     withToken();
     await shoot([LASER()]);
     const [w, ...rest] = whispers();
@@ -175,7 +175,7 @@ describe("авто-шёпот ГМу после атаки", () => {
     expect(whispers()).toHaveLength(1);
   });
 
-  it("стреляет игрок (не ГМ): шёпот всё равно создаётся от его клиента и адресован только ГМам", async () => {
+  it("стреляет игрок (не МИ): шёпот всё равно создаётся от его клиента и адресован только МИ", async () => {
     withToken();
     globalThis.game.user = { ...globalThis.game.user, isGM: false, id: "player1" };
     await shoot([LASER()]);
@@ -184,7 +184,7 @@ describe("авто-шёпот ГМу после атаки", () => {
     expect(w.whisper).not.toContain("player1");
   });
 
-  it("ГМов в игре нет — шёпот не создаётся (пустой список адресатов сделал бы карточку публичной)", async () => {
+  it("МИ в игре нет — шёпот не создаётся (пустой список адресатов сделал бы карточку публичной)", async () => {
     withToken();
     globalThis.ChatMessage.getWhisperRecipients = () => [];
     await shoot([LASER()]);
@@ -206,7 +206,7 @@ describe("авто-шёпот ГМу после атаки", () => {
     expect(whispers()).toHaveLength(0);
   });
 
-  it("токен цели не найден — ГМу уходит шёпот с просьбой определить наблюдателей вручную", async () => {
+  it("токен цели не найден — МИ уходит шёпот с просьбой определить наблюдателей вручную", async () => {
     withToken();
     const a = actorFor({ items: [LASER()], characteristics: { ws: char(45), bs: char(60), s: char(40), t: char(40), ag: char(35) } });
     a.uuid = "Actor.shooter";
@@ -249,7 +249,7 @@ describe("кому видна точка", () => {
   });
 });
 
-describe("шёпот ГМу: карточка врагов", () => {
+describe("шёпот МИ: карточка врагов", () => {
   let prevWhisper;
   beforeEach(() => {
     resetCaptured();
@@ -282,7 +282,7 @@ describe("шёпот ГМу: карточка врагов", () => {
     expect(rowT).not.toContain("checked");
   });
 
-  it("сообщение адресовано только ГМам и скрыто от автора-игрока", async () => {
+  it("сообщение адресовано только МИ и скрыто от автора-игрока", async () => {
     const a = setup();
     await whisperLaserDotToGM(a, "Scene.s.Token.target");
     expect(captured.chat.at(-1).whisper).toEqual(["gm1"]);
@@ -296,7 +296,7 @@ describe("шёпот ГМу: карточка врагов", () => {
     expect(card()).toContain("определите наблюдателей вручную");
   });
 
-  it("нет ГМа — false и ничего не создано", async () => {
+  it("нет МИ — false и ничего не создано", async () => {
     const a = setup();
     globalThis.ChatMessage.getWhisperRecipients = () => [];
     expect(await whisperLaserDotToGM(a, "Scene.s.Token.target")).toBe(false);
@@ -339,12 +339,12 @@ describe("тест Awareness−10 врага", () => {
     expect(await rollLaserDotNotice("Actor.nobody", "", false)).toBe(false);
   });
 
-  describe("права: кнопку на шёпот-карточке нажимает ГМ, актор врага ему не «свой»", () => {
+  describe("права: кнопку на шёпот-карточке нажимает МИ, актор врага ему не «свой»", () => {
     let prevUser;
     beforeEach(() => { prevUser = globalThis.game.user; });
     afterEach(() => { globalThis.game.user = prevUser; });
 
-    it("ГМ бросает за чужого NPC", async () => {
+    it("МИ бросает за чужого NPC", async () => {
       const e = enemy(); e.isOwner = false;
       globalThis.game.user = { ...prevUser, isGM: true };
       captured.dice = [30];
@@ -352,7 +352,7 @@ describe("тест Awareness−10 врага", () => {
       expect(card()).toContain("Заметил");
     });
 
-    it("не ГМ и не владелец врага — отказ, броска нет", async () => {
+    it("не МИ и не владелец врага — отказ, броска нет", async () => {
       const e = enemy(); e.isOwner = false;
       globalThis.game.user = { ...prevUser, isGM: false };
       expect(await rollLaserDotNotice("Actor.e", "", false)).toBe(false);
@@ -386,7 +386,7 @@ describe("раз на врага и на карточку", () => {
     expect(await laserDotNoticeOnCard(m, 1, "Actor.e", "", false)).toBe(true);
   });
 
-  it("клик ГМа по строке шёпота, написанного клиентом игрока (сообщение ГМу «не своё»): тест бросается, отметка уходит сокетом", async () => {
+  it("клик МИ по строке шёпота, написанного клиентом игрока (сообщение МИ «не своё»): тест бросается, отметка уходит сокетом", async () => {
     const e = actorFor({ characteristics: { per: char(40) }, skills: { awareness: { total: 45 } } });
     e.uuid = "Actor.e"; e.isOwner = false;
     globalThis.fromUuid = async uuid => (uuid === "Actor.e" ? e : null);

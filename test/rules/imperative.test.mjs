@@ -101,7 +101,7 @@ describe("resolveExpiredImperatives", () => {
     expect(target.items).toHaveLength(1);
   });
 
-  it("не ГМ — ничего не делает", async () => {
+  it("не МИ — ничего не делает", async () => {
     globalThis.game.user = { isGM: false };
     const target = actorWith();
     globalThis.game.combat = { round: 1 };

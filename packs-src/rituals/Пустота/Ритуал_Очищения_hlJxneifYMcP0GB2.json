@@ -1,0 +1,81 @@
+{
+  "name": "Ритуал Очищения",
+  "type": "ritual",
+  "img": "icons/svg/book.svg",
+  "folder": "T6Kdq3KLL9MkY0xo",
+  "system": {
+    "notes": "",
+    "extraMods": [],
+    "conditionsGranted": [],
+    "description": "<p>Этот ритуал, имеющий множество форм у различных групп, призван очищать корабли от искажающего касания варпа. Проводить его можно не чаще раза в 1 стандартный терранский месяц.</p><p><strong>Требования:</strong> Запись (1), Scholastic Lore (Occult) +20 или Forbidden Lore (Warp) +10 или Scholastic Lore (Imperial Creed) +10 или Forbidden Lore (Heresy) +20 или Forbidden Lore (Mechanicum) +10.</p><p><strong>Ассистенты:</strong> 0–4, используемый ритуалистом навык на +10</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Ритуалы», стр. 177",
+    "source": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Ритуалы»",
+    "ritualType": "void",
+    "record": 1,
+    "assistMin": 0,
+    "assistMax": 4,
+    "procedure": "главный ритуалист в течение двух смен работы бродит по кораблю, выискивая следы порчи и стремясь изгнать касание варпа из переборок и узлов космического корабля. Торжественность и форма зависят от избранного подхода.\n\nСлава Бога-Машины: этот метод полагается на благословение духов машины, и к нему прибегают на кораблях имперцев или отступников, не почитающих богов. Техножрецы окуривают поражённые части благовониями и меняют священное машинное масло в сопровождении распевающих херувимов и множества сервочерепов. Ритуалист проходит тест Forbidden Lore (Mechanicum)(W) −30.\n\nСвет Бога-императора: сановник Экклезиархии устраивает по кораблю священный ход с молитвами и гимнами и изгоняет верой порчу из инструмента Его. Для этого он проходит тест Scholastic Lore (Imperial Creed)(W) −40.\n\nВарп-сигилы: ритуалист выжигает из корабля варп при помощи самого варпа и проходит тест Forbidden Lore (Warp)(I) −30. Если же он опирается на колдовские техники, используя руны как своеобразные варпоотводы, то проходит тест Scholastic Lore (Occult)(I) −40.\n\nМолитва рабов: персонаж-хаосит использует тёмное отражение крестного хода Экклезиархии, моля богов отвернуть свой взор тестом Forbidden Lore (Heresy)(W) −40.\n\nПринесение жертвы: при методах «Варп-сигилы» и «Молитва рабов» за каждые 1d5 урона CP персонаж может добавить +10 к тесту ритуала. При других методах жертва бонуса не даёт.",
+    "result": "каждый Успех в тесте снижает DP корабля на 1, до минимума в уже преодолённый Порог искажения.",
+    "cost": "нет, если персонаж не хаосит, не предатель с Порчей 20+ и не служит ни одному из богов. Иначе ритуалист и его ассистенты проходят тест Inf +0, и каждый Провал приносит им по 1 Порчи от Провала. Если же такие персонажи использовали метод Свет Бога-императора или Слава Бога-Машины, полученная ими Порча удваивается.",
+    "failureCost": "нет, если использовались Forbidden Lore (Mechanicum) или Scholastic Lore (Imperial Creed). Иначе ритуалист и ассистенты, в том числе не хаоситы, проходят тест Inf. После Forbidden Lore (Heresy) этот тест получает −20, а после Scholastic Lore (Occult) или Forbidden Lore (Warp) — −30. Каждый Провал приносит им по 1 Порчи от Провала. Кроме того, при Scholastic Lore (Occult) или Forbidden Lore (Warp) корабль получает 1 DP за каждый Провал.",
+    "failureKind": "custom",
+    "noTest": false,
+    "testSkillScope": "group",
+    "testSkillKey": "forbiddenLore",
+    "testSpecialty": "Mechanicum",
+    "testChar": "wp",
+    "testMod": -30,
+    "rollPaths": [
+      {
+        "scope": "group",
+        "key": "scholasticLore",
+        "specialty": "Imperial Creed",
+        "char": "wp",
+        "mod": -40,
+        "label": ""
+      },
+      {
+        "scope": "group",
+        "key": "forbiddenLore",
+        "specialty": "Warp",
+        "char": "int",
+        "mod": -30,
+        "label": ""
+      },
+      {
+        "scope": "group",
+        "key": "scholasticLore",
+        "specialty": "Occult",
+        "char": "int",
+        "mod": -40,
+        "label": ""
+      },
+      {
+        "scope": "group",
+        "key": "forbiddenLore",
+        "specialty": "Heresy",
+        "char": "wp",
+        "mod": -40,
+        "label": ""
+      }
+    ],
+    "failureType": "other"
+  },
+  "_id": "hlJxneifYMcP0GB2",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!hlJxneifYMcP0GB2"
+}

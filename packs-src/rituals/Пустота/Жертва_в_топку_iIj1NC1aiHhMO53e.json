@@ -1,0 +1,57 @@
+{
+  "name": "Жертва в топку",
+  "type": "ritual",
+  "img": "icons/svg/book.svg",
+  "folder": "T6Kdq3KLL9MkY0xo",
+  "system": {
+    "notes": "",
+    "extraMods": [],
+    "conditionsGranted": [],
+    "description": "<p>Когда плазменный бак пуст, а до ближайшей звезды недели пути, отчаявшийся экипаж может накормить двигатель душами. Ритуалист вскрывает систему подачи плазмы, и живых — рабов, пленных, провинившихся матросов — одного за другим бросают в неё. Варп принимает их муку как плату и питает ею двигатель. Такую плазму не спутать с обычной: она горит неестественно ярко, по отсекам у двигателя тянет горелой плотью, а в пламени дюз мелькают лица.</p><p><strong>Требования:</strong> Запись (0), Forbidden Lore (Warp) +10 или Forbidden Lore (Heresy) +10, Trade (Voidfarer) +10 или Trade (Shipwright) +0 или Tech-Use +20.</p><p><strong>Ассистенты:</strong> 0–4, Forbidden Lore (Warp) +0 или Forbidden Lore (Heresy) +0</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Ритуалы», стр. 179",
+    "source": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Ритуалы»",
+    "ritualType": "void",
+    "record": 0,
+    "assistMin": 0,
+    "assistMax": 4,
+    "procedure": "ритуалист в течение смены работы бросает живых в систему подачи плазмы в двигатель. В конце ритуалист проходит тест Forbidden Lore (Warp)(I) −20 или Forbidden Lore (Heresy)(W) −20.",
+    "result": "каждый Успех превращает 1 CP в 100 тунов плазмы.",
+    "cost": "корабль получает 1 DP за каждый принесённый в жертву CP.",
+    "failureCost": "жертва напрасна, корабль теряет 1 CP за каждый Провал и получает 1d5 DP.",
+    "failureKind": "custom",
+    "noTest": false,
+    "testSkillScope": "group",
+    "testSkillKey": "forbiddenLore",
+    "testSpecialty": "Warp",
+    "testChar": "int",
+    "testMod": -20,
+    "rollPaths": [
+      {
+        "scope": "group",
+        "key": "forbiddenLore",
+        "specialty": "Heresy",
+        "char": "wp",
+        "mod": -20,
+        "label": ""
+      }
+    ],
+    "failureType": "other"
+  },
+  "_id": "iIj1NC1aiHhMO53e",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!iIj1NC1aiHhMO53e"
+}

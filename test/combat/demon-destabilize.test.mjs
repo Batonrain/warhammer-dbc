@@ -94,7 +94,7 @@ describe("processDestabilizeTick", () => {
     expect(captured.chat).toEqual([]);
   });
 
-  it("срок вышел, не верхом — карточка ГМу с кнопкой удаления, флаг снят", async () => {
+  it("срок вышел, не верхом — карточка МИ с кнопкой удаления, флаг снят", async () => {
     const actor = fakeActor();
     await startDestabilizeCountdown(actor, 1000, 60);
     await processDestabilizeTick(actor, 1060, 5);
@@ -140,7 +140,7 @@ describe("срок в Раундах (Завеса < 1) — истекает п�
       .toEqual({ deadlineAt: 1060, combatId: null, deadlineRound: null });
   });
 
-  it("настал Раунд срока — карточка ГМу, хотя игровое время не сдвинулось ни на секунду", async () => {
+  it("настал Раунд срока — карточка МИ, хотя игровое время не сдвинулось ни на секунду", async () => {
     const actor = fakeActor();
     await startDestabilizeCountdown(actor, 1000, 60, { veilTotal: 0, combat: combat("c1", 3) });
     await processDestabilizeTick(actor, 1000, 0, combat("c1", 15));

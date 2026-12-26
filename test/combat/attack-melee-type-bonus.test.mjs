@@ -50,7 +50,7 @@ describe("Молот по лежащей/у стены цели: +1d10 Dmg и Co
     expect(card()).not.toContain("Оглушающее");
   });
 
-  it("галочка «цель у стены» (ГМ) заменяет автостатус Повержен — тот же бонус", async () => {
+  it("галочка «цель у стены» (МИ) заменяет автостатус Повержен — тот же бонус", async () => {
     const weapon = weaponFor({ weaponClass: "melee", meleeCategory: "Молот", damage: "1d10" });
     const actor  = meleeActor([weapon]);
     setTargets([actorFor()]);

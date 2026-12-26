@@ -39,7 +39,7 @@ export function advancePricingSaved() {
 }
 
 export async function migrateAdvancePricing() {
-  if (!game.user?.isGM) { ui.notifications?.warn("Цены Продвижения: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Цены Продвижения: только для МИ."); return; }
   const characters = [...(game.actors ?? [])].filter(a => a.type === "character");
 
   let pinned = false;

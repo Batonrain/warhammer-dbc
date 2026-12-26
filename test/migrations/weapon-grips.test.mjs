@@ -35,7 +35,7 @@ describe("weaponPatch: неразрушающе", () => {
     expect(p["system.profileLabel"]).toBe("Топор");
   });
 
-  it("ручные хват и профили ГМа не трогаются", () => {
+  it("ручные хват и профили МИ не трогаются", () => {
     const manual = [{ label: "Свой", damage: "1d10" }];
     expect(weaponPatch(weapon({ grips: "1р", profiles: manual, profileLabel: "Мой" }), false)).toBeNull();
   });

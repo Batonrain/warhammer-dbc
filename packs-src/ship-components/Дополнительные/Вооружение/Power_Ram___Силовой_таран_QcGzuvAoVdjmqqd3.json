@@ -11,11 +11,11 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "Deadly Ramming: 1d10",
+    "aspects": "External, Deadly Ramming (1d10)",
     "description": "<p>Легкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры</p>",
     "notes": "",
     "essential": false,
-    "external": false,
+    "external": true,
     "damaged": false,
     "lcBonus": 0,
     "pcBonus": 0,
@@ -53,7 +53,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Вооружение», стр. 92"
   },
   "_id": "QcGzuvAoVdjmqqd3",
   "effects": [],

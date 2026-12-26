@@ -161,7 +161,7 @@ describe("requestDelegatedTest — три роли не путаются мес�
     expect(captured.chat[0].content).not.toContain("тест за");
   });
 
-  it("ГМ-пользователи тоже получают шёпот (видимость запроса за столом)", async () => {
+  it("МИ-пользователи тоже получают шёпот (видимость запроса за столом)", async () => {
     const doc = user("doc-user");
     const gm = user("gm-user", { isGM: true });
     game.users = { players: [doc], filter: fn => [doc, gm].filter(fn) };

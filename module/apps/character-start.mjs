@@ -46,12 +46,12 @@ export async function startCharacterCreation() {
 function requestCharacterFromGM() {
   if (!game.users?.activeGM) {
     ui.notifications?.warn(
-      "Создать персонажа некому: Мастера нет в игре. Начните, когда он подключится, "
+      "Создать персонажа некому: МИ нет в игре. Начните, когда он подключится, "
       + "или попросите выдать вашей роли право «Create New Actors».");
     return null;
   }
   sendToGM("startCharacter");
-  ui.notifications?.info("Мастер заводит лист — он откроется сам через мгновение.");
+  ui.notifications?.info("МИ заводит лист — он откроется сам через мгновение.");
   return null;
 }
 

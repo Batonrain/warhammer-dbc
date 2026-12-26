@@ -1,0 +1,74 @@
+{
+  "name": "Crew Improvements / Забота о команде",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "bwpdMAMjkhFRxcw8",
+  "system": {
+    "kind": "supplemental",
+    "power": 0,
+    "space": 0,
+    "sp": 2,
+    "rarity": 1,
+    "quality": "common",
+    "hulls": "Все",
+    "aspects": "High Spirit (+2)",
+    "description": "<p>Хотя для большинства капитанов экипаж корабля — это расходный и легко заменимый материал, некоторые предпочитают заботиться о подчинённых. Причины тому могут разниться от сентиментальных — когда вольный торговец искренне печётся о своих вассалах — до прагматичных — ведь бодрая и хорошо обученная команда будет исполнять свой долг куда лучше озлобленной и недовольной. Вне зависимости от причин, «забота» может проявляться по-разному — от хорошей еды и подчёркивающей единство формы до расширенных тренировок.</p><p><em><strong>Poor.Q</strong></em><em><strong>: High Spirit (+1).</strong></em></p><p><em><strong>Good.Q</strong></em><em><strong>: High Spirit (+3).</strong></em></p><p><em><strong>Best.Q</strong></em><em><strong>: High Spirit (+5).</strong></em></p>",
+    "notes": "",
+    "essential": false,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "",
+    "modValue": 0,
+    "shipProps": [
+      {
+        "key": "highSpirit",
+        "rating": 2
+      }
+    ],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 0,
+      "damage": "",
+      "crit": 0,
+      "range": 0,
+      "arc": ""
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Экипаж и украшения», стр. 94"
+  },
+  "_id": "hHPH527ypZUj5tT5",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!hHPH527ypZUj5tT5"
+}

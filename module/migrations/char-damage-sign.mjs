@@ -56,7 +56,7 @@ async function migrateOneActorCharDamageSign(actor, system = actor.system) {
  * миграции, без прохода по токенам (см. runMigrationGate).
  */
 export async function migrateCharDamageSign({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Знак Мод. характеристик: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Знак Мод. характеристик: только для МИ."); return; }
   let actorCount = 0;
   let failed = 0;
 

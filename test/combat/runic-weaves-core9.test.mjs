@@ -91,7 +91,7 @@ describe("Корона Шипов: псайкер проиграл встреч�
       expect(c.system.wounds.value).toBe(12);
     }
   });
-  it("ГМ пропускает запись только от носителя вязи и в пределах 1…10", () => {
+  it("МИ пропускает запись только от носителя вязи и в пределах 1…10", () => {
     const ok = { initiatorOwned: true, initiator: wearer([crown]) };
     expect(checkTargetWrite({ kind: "crownOfThorns", amount: 7 }, ok).ok).toBe(true);
     expect(checkTargetWrite({ kind: "crownOfThorns", amount: 11 }, ok).ok).toBe(false);

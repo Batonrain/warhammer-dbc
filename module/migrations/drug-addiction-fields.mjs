@@ -138,7 +138,7 @@ async function migrateOneActor(actor, index, items = actor.items) {
  * кодом только при полном успехе.
  */
 export async function migrateDrugAddictionFields({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Зависимость наркотиков: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Зависимость наркотиков: только для МИ."); return; }
   const index = buildDrugAddictionIndex(await allItemPackDocs());
   let fixed = 0;
   let failed = 0;

@@ -11,17 +11,33 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Особое. LC (6; открытый). LC (4; тайный)",
-    "description": "",
+    "aspects": "LC (6; открытый), LC (4; тайный), Control Features (+5/Commerce с грузами), Особое",
+    "description": "<p>Позади и под каждым стандартным грузовым отсеком спрятан второй «зеркальный отсек», экранированный от посторонних ауспексов: чужие сканеры видят на его месте только пустоту и статические помехи.</p><p><strong>Зеркальные отсеки</strong>: действия, направленные на выяснение расположения этих отсеков и попытки найти тайные грузы, когда их системы задействованы, получают штраф −40.</p>",
     "notes": "",
     "essential": false,
     "external": false,
     "damaged": false,
-    "lcBonus": 6,
+    "lcBonus": 0,
     "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "lc",
+        "rating": 6,
+        "rating2": "открытый"
+      },
+      {
+        "key": "lc",
+        "rating": 4,
+        "rating2": "тайный"
+      },
+      {
+        "key": "controlFeatures",
+        "rating": 5,
+        "rating2": "Commerce с грузами"
+      }
+    ],
     "hull": {
       "spaceMax": 0,
       "powerGen": 0,
@@ -45,7 +61,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Грузовые отсеки», стр. 82"
   },
   "_id": "Ch4abuhBQjQtYoDE",
   "effects": [],

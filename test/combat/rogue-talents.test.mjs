@@ -163,7 +163,7 @@ describe("applySabotage", () => {
     await applySabotage(body(), combo, { ask: async (_w, choices) => choices.find(c => c.key === "base") });
     expect(combo.system.jammed).toBe(true);
   });
-  it("чужое оружие без Мастера в игре — Клин не записан, карточку не гасим (ревью)", async () => {
+  it("чужое оружие без МИ в игре — Клин не записан, карточку не гасим (ревью)", async () => {
     const gun = weaponFor({ weaponClass: "basic", equipped: true }, { id: "g2", name: "Лазган" });
     gun.isOwner = false;
     const prev = globalThis.game.users;

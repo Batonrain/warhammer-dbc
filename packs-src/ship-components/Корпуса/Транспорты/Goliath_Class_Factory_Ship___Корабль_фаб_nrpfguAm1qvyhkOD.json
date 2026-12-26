@@ -10,27 +10,36 @@
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Главный грузовой трюм, 2/4. In-build: Переработчик плазмы, 1/3",
+    "aspects": "In-build (Главный грузовой трюм, 2/4), In-build (Плазмозаборник, 1/3), Breathing Heat (+10), Rad-Shielded, Tanker",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Главный грузовой трюм, 2/4"
       },
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Плазмозаборник, 1/3"
       },
       {
         "key": "breathingHeat",
         "rating": 10
+      },
+      {
+        "key": "radShielded"
+      },
+      {
+        "key": "tanker"
       }
     ],
     "hull": {
-      "spaceMax": 40,
+      "spaceMax": 44,
       "powerGen": 0,
       "turnArc": "90°",
-      "weaponCapacity": "ПБ1, ЛБ1, НП1",
-      "hullIntegrity": 50
+      "weaponCapacity": "НП1, ПБ1, ЛБ1",
+      "hullIntegrity": 50,
+      "crew": 41500
     },
     "chars": {
       "speed": 3,
@@ -38,9 +47,10 @@
       "detection": 4,
       "voidShields": 0,
       "armour": 14,
-      "turretRating": 1
+      "turretRating": 1,
+      "hdw": 5
     },
-    "bookSource": "DoomBC — Книга Пустоты, Транспорты, стр. 80-104"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Транспорты», стр. 16"
   },
   "_id": "nrpfguAm1qvyhkOD",
   "effects": [],

@@ -1,0 +1,1609 @@
+{
+  "name": "Orbital Fortress-Monastery / Орбитальная крепость-монастырь",
+  "type": "ship",
+  "img": "systems/warhammer-dbc/assets/actor-icons/ship.svg",
+  "folder": "Q4CBHpwzf58v7OyI",
+  "system": {
+    "shipType": "other",
+    "shipRelation": "enemy",
+    "voidShieldsDown": false,
+    "origin": "Станции",
+    "captain": "",
+    "influence": 0,
+    "spMax": 9,
+    "passengersAboard": 0,
+    "supplies": {
+      "value": 6
+    },
+    "defilement": 0,
+    "crewIsChaos": false,
+    "gallerpoxInfected": false,
+    "distortions": [],
+    "hullIntegrity": {
+      "value": 300,
+      "max": 300
+    },
+    "crew": {
+      "population": 100,
+      "morale": 100,
+      "moraleMax": 100,
+      "rating": "Ветераны"
+    },
+    "officers": [],
+    "history": {
+      "key": "",
+      "shipProps": []
+    },
+    "spirit": {
+      "key": "",
+      "shipProps": []
+    },
+    "notes": "<p><strong>Орбитальная крепость-монастырь HI: 300</strong></p><p><strong>Свойства:</strong> Internal Defense (+30), Aimer (+5), Control Features (+5/Command; +20/переговоры о перевозке, службе и размещении астартес; +30/Command при абордаже, его отражении, Ударил-отступил и подавлении бунта, если на борту астартес)</p><p>Internal Defense (+30): абордажники, ворвавшиеся в крепость, сражаются с отделениями Космодесанта (Книга Жертв, Глава VII: Империум).</p><p>Абордажные торпеды: если абордажная торпеда крепости попала и её урон выше брони цели, урона HI она не наносит. Вместо этого на борт высаживается отделение Космодесанта, и крепость проводит действие Ударил-отступил (Глава XIII: Снаряжение, раздел Боеголовки).</p><p><em>Узлы без записи в компендиуме (только название, без бонусов; числа профиля уже итоговые):</em> Пустотные щиты: Массив осциллирующих пустотных щитов (Archeotech).</p><p>Источник: DoomBC — Книга Пустоты, Глава XVI: Противник, «Орбитальная крепость-монастырь».</p>"
+  },
+  "items": [
+    {
+      "name": "Корпус: Орбитальная крепость-монастырь",
+      "type": "shipHull",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "hullClass": "Орбитальная крепость-монастырь",
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник",
+        "qualityCustom": false,
+        "hull": {
+          "spaceMax": 109,
+          "powerGen": 0,
+          "turnArc": "—",
+          "weaponCapacity": "К10, ПБ1, ЛБ1",
+          "hullIntegrity": 300
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 10,
+          "voidShields": 5,
+          "armour": 28,
+          "turretRating": 10,
+          "hdw": 0
+        }
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "HX2dxDtNxaD5shUz",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.HX2dxDtNxaD5shUz"
+    },
+    {
+      "name": "Jupiter Pattern Class 8.5 / Модель Юпитер класса 8.5",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "drive",
+        "power": -139,
+        "space": 16,
+        "sp": 3,
+        "rarity": 3,
+        "quality": "common",
+        "hulls": "Линкоры",
+        "aspects": "Robust Design (4)",
+        "description": "<p>Пятый в серии двигателей «класса 8», производимых на юпитерианских верфях, предназначен для линкоров.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "robustDesign",
+            "rating": 4
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Плазменные двигатели», стр. 53"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "aJS2Xs1BRki5ekgI",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.aJS2Xs1BRki5ekgI"
+    },
+    {
+      "name": "Пустотные щиты: Массив осциллирующих пустотных щитов (Archeotech)",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "voidShield",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "Q01NdZHrLHNrhO8r",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.Q01NdZHrLHNrhO8r"
+    },
+    {
+      "name": "Command Bridge (Рейдеры/Фрегаты) / Командный мостик",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "bridge",
+        "power": 2,
+        "space": 1,
+        "sp": 1,
+        "rarity": 2,
+        "quality": "common",
+        "hulls": "Рейдеры, Фрегаты",
+        "aspects": "Aimer (+5), Control Features (+5/Command), Robust Design (3)",
+        "description": "<p>Мостик был модифицирован для того, чтобы предоставить хозяину корабля полный контроль над его судном.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "aimer",
+            "rating": 5
+          },
+          {
+            "key": "controlFeatures",
+            "rating": 5,
+            "rating2": "Command"
+          },
+          {
+            "key": "robustDesign",
+            "rating": 3
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Мостик», стр. 62"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "gO20WthfKFMPxyBb",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.gO20WthfKFMPxyBb"
+    },
+    {
+      "name": "Life Sustainer Vitae Pattern (Транспорты/Рейдеры/Фрегаты) / СЖО Схема Витэ (Транспорты/Рейдеры/Фрегаты)",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "lifeSustainer",
+        "power": 4,
+        "space": 2,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Транспорты, Рейдеры, Фрегаты",
+        "aspects": "",
+        "description": "<p>Система жизнеобеспечения основана на СШК и повсеместно используется во Флоте.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Система жизнеобеспечения», стр. 60"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "cY0E8Hk8TRiI1LNM",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.cY0E8Hk8TRiI1LNM"
+    },
+    {
+      "name": "Voidsman Quarters / Каюты пустоходов (Транспорты/Рейдеры/Фрегаты)",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "quarters",
+        "power": 1,
+        "space": 3,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Транспорты, Рейдеры, Фрегаты",
+        "aspects": "",
+        "description": "<p>Стандартные жилые помещения для пустоходов, находящихся в подчинении торговца, путешествующего на дальние дистанции.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Жилые отсеки», стр. 61"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "JekHXiK09Z7fdi1V",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.JekHXiK09Z7fdi1V"
+    },
+    {
+      "name": "Mark-201.b Auger Array / Комплекс авгуров «Марк-201.b»",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "augur",
+        "power": 5,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Рейдеры, Фрегаты, Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+        "aspects": "External",
+        "description": "<p>Модифицированная версия стандартного комплекса сенсоров Имперского Флота с улучшенным широкополосным усилителем.</p>",
+        "notes": "",
+        "essential": true,
+        "external": true,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "detection",
+        "modValue": 15,
+        "shipProps": [
+          {
+            "key": "external"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Комплекс авгуров», стр. 65"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "PhcvxMjbu6j0exOc",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.PhcvxMjbu6j0exOc"
+    },
+    {
+      "name": "Astartes Cells / Кельи Астартес",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "hold",
+        "power": 2,
+        "space": 5,
+        "sp": 3,
+        "rarity": 2,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "PC (1; астартес), Control Features (+20/переговоры о перевозке, службе и размещении астартес), Control Features (+30/Command при абордаже, его отражении, Ударил-отступил и подавлении бунта, если на борту астартес)",
+        "description": "<p>Целые секции корабля отведены под проживание и ежедневные процедуры Астартес. Одна такая секция может комфортно разместить на корабле около роты космодесантников.</p><p><em><strong>Poor</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em><strong>: </strong></em><em>кельи теряют Control </em><em>Features</em><em> (+20/переговоры о перевозке, службе и размещении </em><em>астартес</em><em>).</em></p><p><em><strong>Good</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em><strong>:</strong></em><em> одно из: </em><em>P</em><em> −1, </em><em><strong>SPC</strong></em><em> −1, Control </em><em>Features</em><em> переговоров становится +30.</em></p><p><em><strong>Best</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em><strong>:</strong></em><em> два из: </em><em>P</em><em> −2, </em><em><strong>SPC</strong></em><em> −2, Control </em><em>Features</em><em> переговоров становится +30, Control </em><em>Features</em><em> абордажа становится +40.</em></p>",
+        "notes": "",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "pc",
+            "rating": 1,
+            "rating2": "астартес"
+          },
+          {
+            "key": "controlFeatures",
+            "rating": 20,
+            "rating2": "переговоры о перевозке, службе и размещении астартес"
+          },
+          {
+            "key": "controlFeatures",
+            "rating": 30,
+            "rating2": "Command при абордаже, его отражении, Ударил-отступил и подавлении бунта, если на борту астартес"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пассажирские отсеки», стр. 83"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "QSFH0TAiAMJ3HAq4",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.QSFH0TAiAMJ3HAq4"
+    },
+    {
+      "name": "Strategium / Стратегиум",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "supplemental",
+        "power": 2,
+        "space": 2,
+        "sp": 2,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Особое",
+        "description": "<p>Этот узел — огромное помещение, способное вместить множество офицеров и предназначенное для планирования и ведения военных операций. Кроме того, этот комплекс также позволяет поддерживать постоянный контакт с войсками и союзниками, что заметно повышает эффективность командира… если, конечно, войска будут его слушать.</p><p><strong>Чёткий план</strong>: действие <strong>Брифинг</strong> (<strong>Основная книга</strong>, раздел <strong>Командование</strong>) получает бонус +10, и командир может перебросить его, если захочет.</p>",
+        "notes": "",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Вооружение», стр. 91"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "vXUo9X2ZbUKhoArw",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.vXUo9X2ZbUKhoArw"
+    },
+    {
+      "name": "«Sun Hammer» Lance Battery / Лэнс-батарея «Молот Солнца»",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 7,
+        "space": 5,
+        "sp": 0,
+        "rarity": 1,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Penetrating (Armour)",
+        "description": "<p>Одно лэнс-орудие «Молот Солнца» оказалось достаточно успешным, чтобы были также созданы лэнс-батареи.</p>",
+        "notes": "Свойства текстом: Penetrating: Armour.",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "penetrating"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "lance",
+          "strength": 2,
+          "damage": "1d10+3",
+          "crit": 3,
+          "range": 9,
+          "arc": "keel",
+          "rangeMin": 0,
+          "noAmmo": true,
+          "gr": 0,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "aWGAIvAt5oror2lP",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.aWGAIvAt5oror2lP"
+    },
+    {
+      "name": "«Sun Hammer» Lance Battery / Лэнс-батарея «Молот Солнца»",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 7,
+        "space": 5,
+        "sp": 0,
+        "rarity": 1,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Penetrating (Armour)",
+        "description": "<p>Одно лэнс-орудие «Молот Солнца» оказалось достаточно успешным, чтобы были также созданы лэнс-батареи.</p>",
+        "notes": "Свойства текстом: Penetrating: Armour.",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "penetrating"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "lance",
+          "strength": 2,
+          "damage": "1d10+3",
+          "crit": 3,
+          "range": 9,
+          "arc": "keel",
+          "rangeMin": 0,
+          "noAmmo": true,
+          "gr": 0,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "3L9chIRZP3dXCnzW",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.3L9chIRZP3dXCnzW"
+    },
+    {
+      "name": "«Sun Hammer» Lance Battery / Лэнс-батарея «Молот Солнца»",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 7,
+        "space": 5,
+        "sp": 0,
+        "rarity": 1,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Penetrating (Armour)",
+        "description": "<p>Одно лэнс-орудие «Молот Солнца» оказалось достаточно успешным, чтобы были также созданы лэнс-батареи.</p>",
+        "notes": "Свойства текстом: Penetrating: Armour.",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "penetrating"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "lance",
+          "strength": 2,
+          "damage": "1d10+3",
+          "crit": 3,
+          "range": 9,
+          "arc": "keel",
+          "rangeMin": 0,
+          "noAmmo": true,
+          "gr": 0,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "Bw1GTr8qcAP1AYYB",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.Bw1GTr8qcAP1AYYB"
+    },
+    {
+      "name": "Mars-Pattern Prow Battery / Носовая батарея образца «Марс»",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 7,
+        "space": 5,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "",
+        "description": "<p>Марсианские макроорудия, собранные в носовую батарею. Простое и надёжное оружие эсминцев и фрегатов, которые идут на цель носом.</p>",
+        "notes": "GR: 45/45.",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 3,
+          "damage": "1d10+2",
+          "crit": 5,
+          "range": 6,
+          "arc": "keel",
+          "rangeMin": 0,
+          "noAmmo": false,
+          "gr": 45,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "iB9H7Kzf3egQtxGt",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.iB9H7Kzf3egQtxGt"
+    },
+    {
+      "name": "Mars-Pattern Prow Battery / Носовая батарея образца «Марс»",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 7,
+        "space": 5,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "",
+        "description": "<p>Марсианские макроорудия, собранные в носовую батарею. Простое и надёжное оружие эсминцев и фрегатов, которые идут на цель носом.</p>",
+        "notes": "GR: 45/45.",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 3,
+          "damage": "1d10+2",
+          "crit": 5,
+          "range": 6,
+          "arc": "keel",
+          "rangeMin": 0,
+          "noAmmo": false,
+          "gr": 45,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "XYECApAeBKEhyrpD",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.XYECApAeBKEhyrpD"
+    },
+    {
+      "name": "Mars-Pattern Prow Battery / Носовая батарея образца «Марс»",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 7,
+        "space": 5,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "",
+        "description": "<p>Марсианские макроорудия, собранные в носовую батарею. Простое и надёжное оружие эсминцев и фрегатов, которые идут на цель носом.</p>",
+        "notes": "GR: 45/45.",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 3,
+          "damage": "1d10+2",
+          "crit": 5,
+          "range": 6,
+          "arc": "keel",
+          "rangeMin": 0,
+          "noAmmo": false,
+          "gr": 45,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "P4BPi1CknEt1Dl8K",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.P4BPi1CknEt1Dl8K"
+    },
+    {
+      "name": "Mars-Pattern Prow Battery / Носовая батарея образца «Марс»",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 7,
+        "space": 5,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "",
+        "description": "<p>Марсианские макроорудия, собранные в носовую батарею. Простое и надёжное оружие эсминцев и фрегатов, которые идут на цель носом.</p>",
+        "notes": "GR: 45/45.",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 3,
+          "damage": "1d10+2",
+          "crit": 5,
+          "range": 6,
+          "arc": "keel",
+          "rangeMin": 0,
+          "noAmmo": false,
+          "gr": 45,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "8YriPLnKWwrhiazD",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.8YriPLnKWwrhiazD"
+    },
+    {
+      "name": "Mars-Pattern Prow Battery / Носовая батарея образца «Марс»",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 7,
+        "space": 5,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "",
+        "description": "<p>Марсианские макроорудия, собранные в носовую батарею. Простое и надёжное оружие эсминцев и фрегатов, которые идут на цель носом.</p>",
+        "notes": "GR: 45/45.",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 3,
+          "damage": "1d10+2",
+          "crit": 5,
+          "range": 6,
+          "arc": "keel",
+          "rangeMin": 0,
+          "noAmmo": false,
+          "gr": 45,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "EoopudYE32cKbDD2",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.EoopudYE32cKbDD2"
+    },
+    {
+      "name": "Mars-Pattern Torpedo Tubes / Торпедный аппарат системы Марс",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 7,
+        "space": 5,
+        "sp": 0,
+        "rarity": 1,
+        "quality": "common",
+        "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+        "aspects": "Explosive, Penetrating (Void Shields), Terminal Penetration (3)",
+        "description": "<p>Большие суда могут оснащаться куда более массивными торпедными аппаратами. В дополнение к большей мощности боеприпасов, эти Узлы способны выполнить залп из шести торпед.</p>",
+        "notes": "Свойства текстом: Penetrating: Void Shields. GR: 42/42 (плазменные торпеды; SPD 10, стандартная система наведения).",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "explosive"
+          },
+          {
+            "key": "penetrating"
+          },
+          {
+            "key": "terminalPenetration",
+            "rating": 3
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "torpedo",
+          "strength": 6,
+          "damage": "2d10+14",
+          "crit": 10,
+          "range": 60,
+          "arc": "keel",
+          "gr": 42,
+          "noAmmo": false,
+          "rangeMin": 0,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "5VStf1D4Tu15BhrC",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.5VStf1D4Tu15BhrC"
+    },
+    {
+      "name": "Mars-Pattern Torpedo Tubes / Торпедный аппарат системы Марс",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 7,
+        "space": 5,
+        "sp": 0,
+        "rarity": 1,
+        "quality": "common",
+        "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+        "aspects": "Explosive, Penetrating (Void Shields), Terminal Penetration (2)",
+        "description": "<p>Большие суда могут оснащаться куда более массивными торпедными аппаратами. В дополнение к большей мощности боеприпасов, эти Узлы способны выполнить залп из шести торпед.</p>",
+        "notes": "Свойства текстом: Penetrating: Void Shields. GR: 42/42 (абордажные торпеды; SPD 10, рейтинг торпеды +20).",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "explosive"
+          },
+          {
+            "key": "penetrating"
+          },
+          {
+            "key": "terminalPenetration",
+            "rating": 2
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "torpedo",
+          "strength": 6,
+          "damage": "2d10+11",
+          "crit": 0,
+          "range": 60,
+          "arc": "keel",
+          "gr": 42,
+          "noAmmo": false,
+          "rangeMin": 0,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "znlhYmbMAY1lZsgB",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.znlhYmbMAY1lZsgB"
+    },
+    {
+      "name": "Jupiter Hangar Bay / Ангарный отсек Юпитер",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 7,
+        "space": 5,
+        "sp": 0,
+        "rarity": 1,
+        "quality": "common",
+        "hulls": "Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+        "aspects": "",
+        "description": "<p>Подобные отсеки оснащены специальными пусковыми портами для запуска малых судов и катушками магнитного наведения для безопасного возвращения после миссии. Предположительно, отсутствие открытого с внешней стороны посадочного отсека делает юпитерианскую модель менее склонной к повреждениям или катастрофической разгерметизации, чем другие модели, например предпочитаемая модель «Станки».</p>",
+        "notes": "Эскадрильи: Перехватчики «Фурия» (SR 10, SPD 10, Размер 20, Robust Craft), бомбардировщики «Звёздный Ястреб» (SR 0, SPD 6, Размер 10, Robust Craft), штурмовые лодки «Акула» (SR 5, SPD 10, Размер 8).",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "bay",
+          "strength": 2,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": "star",
+          "noAmmo": true,
+          "rangeMin": 0,
+          "gr": 0,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "DwR16CFrSOUkPHEv",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.DwR16CFrSOUkPHEv"
+    },
+    {
+      "name": "Jupiter Hangar Bay / Ангарный отсек Юпитер",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 6,
+        "space": 5,
+        "sp": 0,
+        "rarity": 1,
+        "quality": "common",
+        "hulls": "Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+        "aspects": "",
+        "description": "<p>Подобные отсеки оснащены специальными пусковыми портами для запуска малых судов и катушками магнитного наведения для безопасного возвращения после миссии. Предположительно, отсутствие открытого с внешней стороны посадочного отсека делает юпитерианскую модель менее склонной к повреждениям или катастрофической разгерметизации, чем другие модели, например предпочитаемая модель «Станки».</p>",
+        "notes": "Эскадрильи: Перехватчики «Фурия» (SR 10, SPD 10, Размер 20, Robust Craft), бомбардировщики «Звёздный Ястреб» (SR 0, SPD 6, Размер 10, Robust Craft), штурмовые лодки «Акула» (SR 5, SPD 10, Размер 8).",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "bay",
+          "strength": 2,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": "port",
+          "noAmmo": true,
+          "rangeMin": 0,
+          "gr": 0,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "BBgbhCSAVBFhFgBg",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.BBgbhCSAVBFhFgBg"
+    },
+    {
+      "name": "Плазменная торпеда",
+      "type": "torpedo",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "warhead": "plasma",
+        "navSystem": "standard",
+        "quantity": 84,
+        "description": "",
+        "notes": ""
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "gAEv0nEG7MLmUquV",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.gAEv0nEG7MLmUquV"
+    }
+  ],
+  "prototypeToken": {
+    "name": "Orbital Fortress-Monastery / Орбитальная крепость-монастырь",
+    "displayName": 30,
+    "actorLink": false,
+    "width": 1,
+    "height": 1,
+    "texture": {
+      "src": "systems/warhammer-dbc/assets/actor-icons/ship.svg",
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "fit": "contain",
+      "scaleX": 1,
+      "scaleY": 1,
+      "tint": "#ffffff",
+      "alphaThreshold": 0.75
+    },
+    "lockRotation": false,
+    "rotation": 0,
+    "alpha": 1,
+    "disposition": -1,
+    "displayBars": 0,
+    "bar1": {
+      "attribute": null
+    },
+    "bar2": {
+      "attribute": null
+    }
+  },
+  "_id": "tEM7WSJgTot6h51V",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!actors!tEM7WSJgTot6h51V"
+}

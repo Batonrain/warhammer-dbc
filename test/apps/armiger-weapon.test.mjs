@@ -106,7 +106,7 @@ describe("привязка демона-Оруженосца к оружию (bi
 });
 
 describe("маршрутизация вызова (defaultBindArmigerWeaponFn)", () => {
-  it("ГМ — вызывает напрямую", async () => {
+  it("МИ — вызывает напрямую", async () => {
     globalThis.game.user = { isGM: true };
     const weapon = fakeWeapon();
     globalThis.fromUuid = async () => weapon;
@@ -117,7 +117,7 @@ describe("маршрутизация вызова (defaultBindArmigerWeaponFn)",
     expect(captured.warnings).toEqual([]);
   });
 
-  it("не ГМ, есть активный ГМ — шлёт сокет-релей, ничего не пишет сам", async () => {
+  it("не МИ, есть активный МИ — шлёт сокет-релей, ничего не пишет сам", async () => {
     globalThis.game.user = { isGM: false, id: "user-1" };
     globalThis.game.users.activeGM = { id: "gm-1" };
     const emitted = [];
@@ -131,7 +131,7 @@ describe("маршрутизация вызова (defaultBindArmigerWeaponFn)",
     }]);
   });
 
-  it("не ГМ, нет активного ГМа — предупреждает, не шлёт сокет", async () => {
+  it("не МИ, нет активного МИ — предупреждает, не шлёт сокет", async () => {
     globalThis.game.user = { isGM: false, id: "user-1" };
     globalThis.game.users.activeGM = null;
     const emitted = [];
@@ -140,7 +140,7 @@ describe("маршрутизация вызова (defaultBindArmigerWeaponFn)",
     await defaultBindArmigerWeaponFn("Item.w1", "Кровопускатель", "khorne");
 
     expect(emitted).toEqual([]);
-    expect(captured.warnings.some(w => /активного Мастера/.test(w))).toBe(true);
+    expect(captured.warnings.some(w => /активного МИ/.test(w))).toBe(true);
   });
 
   it("нет oружия/демона — ничего не делает", async () => {

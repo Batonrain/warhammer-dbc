@@ -365,7 +365,7 @@ export async function useBlackHand(actor) {
       lines.push(line(`<span class="roll-success">${esc(seal.name)} вселяется в ${esc(target.name)}!</span> Демонхост подчиняется Инзорцисту как подчинённый демон: +10 S, +10 T, +${bonus} Ран.`));
     } catch (e) {
       console.warn("warhammer-dbc | Чёрная Рука: вселение", e);
-      lines.push(line(`<span class="roll-success">${esc(seal.name)} вселяется в ${esc(target.name)}!</span> Применить вселение не удалось (нет прав на цель) — ГМ: контроль Инзорцисту, +10 S/T, +1d10+3 Ран.`));
+      lines.push(line(`<span class="roll-success">${esc(seal.name)} вселяется в ${esc(target.name)}!</span> Применить вселение не удалось (нет прав на цель) — МИ: контроль Инзорцисту, +10 S/T, +1d10+3 Ран.`));
     }
   } else if (step.outcome === "repelled") {
     await actor.unsetFlag(NS, BLACK_HAND_FLAG);

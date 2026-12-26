@@ -1,0 +1,68 @@
+{
+  "name": "Dominion Class Battlecruiser / Линейный крейсер класса «Доминион»",
+  "type": "shipHull",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "iXOvwOEpK2IF4XXq",
+  "system": {
+    "hullClass": "Линейные крейсеры",
+    "sp": 76,
+    "rarity": 4,
+    "quality": "common",
+    "qualityPicks": [],
+    "qualityCustom": false,
+    "aspects": "In-build (Ангарный отсек образца «Юпитер» (ПБ и ЛБ), 2/2), In-build (Бронированный нос, 1/0), Limited (НП только лэнсы)",
+    "description": "",
+    "notes": "",
+    "shipProps": [
+      {
+        "key": "inbuild",
+        "rating": "Ангарный отсек образца «Юпитер» (ПБ и ЛБ), 2/2"
+      },
+      {
+        "key": "inbuild",
+        "rating": "Бронированный нос, 1/0"
+      },
+      {
+        "key": "limited",
+        "rating": "НП только лэнсы"
+      }
+    ],
+    "hull": {
+      "spaceMax": 60,
+      "powerGen": 0,
+      "turnArc": "45°",
+      "weaponCapacity": "Н1, НП1, ПБ2, ЛБ2",
+      "hullIntegrity": 70,
+      "crew": 125000
+    },
+    "chars": {
+      "speed": 5,
+      "manoeuvrability": 5,
+      "detection": 5,
+      "voidShields": 0,
+      "armour": 20,
+      "turretRating": 3,
+      "hdw": 6
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линейные крейсеры», стр. 38"
+  },
+  "_id": "tgZnUS1lIa3Lcju2",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782051270642,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!tgZnUS1lIa3Lcju2"
+}

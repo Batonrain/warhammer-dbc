@@ -164,7 +164,7 @@ async function renderBody(page, opts = {}) {
       else { const L = Math.min(Math.max(inner.length, 24), 300); out += `<span class="cog-scrapcode" data-len="${L}">${esc(scrapText(L))}</span>`; }
     } else {                                         // заблокировано (редакция)
       const inner = m[6];
-      out += gmView ? `<span class="cog-locked cog-locked-real" title="Виден только ГМ">${esc(inner)}</span>`
+      out += gmView ? `<span class="cog-locked cog-locked-real" title="Виден только МИ">${esc(inner)}</span>`
                     : `<span class="cog-locked" title="Доступ закрыт">[ЗАБЛОКИРОВАНО]</span>`;
     }
     last = re.lastIndex;
@@ -289,7 +289,7 @@ export class CogitatorManager extends HandlebarsApplicationMixin(ApplicationV2) 
       new Dialog({
         title: "Автооткрытие на сцене",
         content: `<div class="cog-dlg"><label>Сцена<select name="scene">${opts}</select></label>`
-          + `<label class="cog-b-crt"><input type="checkbox" name="includegm" ${cur?.includeGm ? "checked" : ""}/> Открывать и ГМу (по умолчанию — только игрокам)</label>`
+          + `<label class="cog-b-crt"><input type="checkbox" name="includegm" ${cur?.includeGm ? "checked" : ""}/> Открывать и МИ (по умолчанию — только игрокам)</label>`
           + `<div class="cog-dlg-hint">Когитатор откроется сам у клиента, когда указанная сцена станет для него текущей.</div></div>`,
         buttons: {
           ok: { label: "Сохранить", callback: async h => {
@@ -360,7 +360,7 @@ export class CogitatorConsole extends HandlebarsApplicationMixin(ApplicationV2) 
     window: {
       resizable: true,
       controls: [
-        { action: "togglePlayerView", icon: "fas fa-eye", label: "Глазами игрока ⇄ ГМ", visible: () => game.user.isGM },
+        { action: "togglePlayerView", icon: "fas fa-eye", label: "Глазами игрока ⇄ МИ", visible: () => game.user.isGM },
         { action: "toggleEdit", icon: "fas fa-pen", label: "Правка ⇄ Консоль", visible: () => game.user.isGM }
       ]
     },
@@ -507,7 +507,15 @@ export class CogitatorConsole extends HandlebarsApplicationMixin(ApplicationV2) 
       else { (pg.entries ||= {})[game.user.id] = val; }
       j.update({ [`flags.${NS}.${FLAG}.pages`]: pages });   // хук updateJournalEntry перерисует консоли
     } else {
+      // Без ГМа в сети сокет никто не примет — не врать «отправлено» (аудит 25.12, порция 3, п.10).
+      if (!game.users?.activeGM) {
+        this.cmdMsg = "> ОШИБКА: НЕТ МАСТЕРА В СЕТИ — ЗАПИСЬ НЕ СОХРАНЕНА";
+        this._unsaved = { pageId: page.id, val };   // перерисовка не сотрёт набранное
+        this.render(false);
+        return;
+      }
       sendToGM("cogitatorDiary", { journalId: this.journalId, pageId: page.id, text: val, shared });
+      this._unsaved = null;
       this.cmdMsg = "> ЗАПИСЬ ОТПРАВЛЕНА";
       this.render(false);
     }
@@ -555,9 +563,9 @@ export class CogitatorConsole extends HandlebarsApplicationMixin(ApplicationV2) 
     // Страница-дневник: значение текущего пользователя (или общий текст) + сводка для ГМ.
     const inputPage   = !!page?.input;
     const inputShared = !!page?.inputShared;
-    const inputValue  = inputPage
-      ? (inputShared ? (page.inputText || "") : ((page.entries || {})[game.user.id] || ""))
-      : "";
+    const unsaved = this._unsaved?.pageId === page?.id ? this._unsaved.val : null;
+    const inputValue  = !inputPage ? "" : unsaved != null ? unsaved
+      : (inputShared ? (page.inputText || "") : ((page.entries || {})[game.user.id] || ""));
     const diaryEntries = (isGM && inputPage && !inputShared)
       ? Object.entries(page.entries || {})
           .map(([uid, txt]) => ({ name: game.users.get(uid)?.name || uid, text: txt }))

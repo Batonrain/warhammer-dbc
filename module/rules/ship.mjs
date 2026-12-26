@@ -12,6 +12,12 @@
 import { shipQualityMods, clampQuality } from "../constants/ship-quality.mjs";
 import { parseWeaponCapacity, SHIP_WEAPON_ARCS, WC_ORDER } from "../constants/ship.mjs";
 import { SHIP_PROPERTIES } from "../constants/ship-properties.mjs";
+import { armourBySide, shipFaction } from "./ship-armour.mjs";
+import { crewPenalties } from "./ship-crew.mjs";
+import { environmentMods } from "./ship-phenomena.mjs";
+import { hdwLoadMod } from "./ship-travel.mjs";
+import { plasmaTankMax, plasmaFumes, unpoweredByFumes, crewEaters, monthlyConsumption } from "./ship-supplies.mjs";
+import { powerModeProps, hasSlowRotting, powerReserveSpeed, shieldsAvailable, POWER_GUN_AIMER } from "./ship-power.mjs";
 import { crossedThresholds, DAEMON_SHIP_DP, SHIP_DEFILEMENT_THRESHOLDS } from "../constants/ship-corruption.mjs";
 
 /**
@@ -21,7 +27,7 @@ import { crossedThresholds, DAEMON_SHIP_DP, SHIP_DEFILEMENT_THRESHOLDS } from ".
  * @param {object[]} items  предметы актора (this.items)
  * @param {object}   system system актора (мутируется)
  */
-export function prepareShipDerived(items, system) {
+export function prepareShipDerived(items, system, { powerReserve = false, environment = null } = {}) {
   const comps = items.filter(i => i.type === "component");
   const hullItem = items.find(i => i.type === "shipHull") || null;
   let powerUsed = 0, powerExtra = 0, spaceUsed = 0, spSpent = 0;
@@ -30,13 +36,15 @@ export function prepareShipDerived(items, system) {
   // Агрегаты свойств: модификаторы потерь экипажа, обороны, ремонта, DP, скрытности.
   let cmLossMod = 0, cpLossMod = 0, boardingDef = 0, repairHiBonus = 0;
   let dpReduce = 0, dpFloor = 0, dpExtra = 0, silentRun = 0, augurVs = 0;
-  let suppliesMax = 0;
+  let suppliesBonus = 0, harvest = 0;
   // Ship-wide боевые директивы (wdbc-qhwb): не про один выстрел, а про весь
   // корабль целиком — таран, урон определённых типов узлов, орбитальный удар.
   const ramDice = [];
   const devastatingByType = {};
-  let orbitalStrike = 0;
-  const mods = { speed: 0, manoeuvrability: 0, detection: 0, voidShields: 0, armour: 0, turretRating: 0, hullIntegrity: 0 };
+  let orbitalStrike = 0, advShields = 0;
+  const mods = { speed: 0, manoeuvrability: 0, detection: 0, voidShields: 0, armour: 0, turretRating: 0, hdw: 0, hullIntegrity: 0 };
+  // Armored (±X; сторона) — только своей стороне брони, не общему ARM.
+  const sideMods = { prow: 0, sides: 0, stern: 0, dorsal: 0, keel: 0 };
 
   // Применение авто-свойств узла (Aspects) к производным значениям корабля.
   const applyAuto = (props, isWeapon) => {
@@ -44,6 +52,7 @@ export function prepareShipDerived(items, system) {
       const a = SHIP_PROPERTIES[p.key]?.auto;
       if (!a) continue;
       const r = Number(p.rating) || 0;
+      if (a.charKey === "armour" && sideMods[p.side] !== undefined) { sideMods[p.side] += (a.per || 0) * r; continue; }
       if (a.charKey && mods[a.charKey] !== undefined) mods[a.charKey] += (a.per || 0) * r;
       if (a.powerGenPer) powerExtra      += a.powerGenPer * r;
       if (a.hiPer)       mods.hullIntegrity += a.hiPer * r;
@@ -59,8 +68,10 @@ export function prepareShipDerived(items, system) {
       if (a.dpExtraPer)     dpExtra       += a.dpExtraPer * r;
       if (a.silentRunPer)   silentRun     += a.silentRunPer * r;
       if (a.augurVsPer)     augurVs       += a.augurVsPer * (Number(p.rating2) || 0);
-      // Запасы путешествия задают максимум месяцев (берём наибольший узел).
-      if (a.suppliesMonths) suppliesMax    = Math.max(suppliesMax, r);
+      // Запас провианта (Книга Пустоты v4): склады на 6 ± X месяцев, Свойства складываются.
+      if (a.suppliesPer)    suppliesBonus += a.suppliesPer * r;
+      // Урожай (Harvest X): Грузов провизии в месяц; применяется только у рабочих узлов.
+      if (a.harvestPer)     harvest       += a.harvestPer * r;
       // Смертельный Таран: X — формула кубика (rating), не число; копим строки,
       // катаются отдельно при резолве тарана (_resolveRam).
       if (a.ramDicePer && p.rating) ramDice.push(String(p.rating));
@@ -69,6 +80,13 @@ export function prepareShipDerived(items, system) {
       // Орбитальный Удар: бонус BS по планетарным целям, источник — любой узел
       // (сканер/мостик), не обязательно оружие.
       if (a.orbitalStrikePer) orbitalStrike += r;
+      // Книга Пустоты v4 (V2-2): Грузоподъёмность/Пассажировместимость узла,
+      // Продвинутые щиты (только при работающих щитах — см. ниже), составные
+      // Свойства (Loadz uv Boyz даёт Tempered Flesh (+1)).
+      if (a.lcPer)        lcBonus   += a.lcPer * r;
+      if (a.pcPer)        pcBonus   += a.pcPer * r;
+      if (a.advShieldsPer) advShields += a.advShieldsPer * r;
+      if (a.grants)       applyAuto(a.grants, isWeapon);
     }
   };
 
@@ -81,8 +99,20 @@ export function prepareShipDerived(items, system) {
     applyAuto(hs.shipProps, false);
   }
 
+  // Предыстория и машинный дух (Книга Пустоты v4) действуют как Свойства Корпуса.
+  applyAuto(system.history?.shipProps, false);
+  applyAuto(system.spirit?.shipProps, false);
+
+  // Плазменный бак (гл. VIII «Плазма»): пустой — «на плазменных парах»: SPD и HDW 1, MN −10,
+  // энергия не вырабатывается, узлы-потребители Обесточены, бонусы узлов отключены (минусы остаются).
+  const plasmaMax = plasmaTankMax(system.shipType, hullItem?.system.hullClass);
+  const plasmaNow = system.plasma?.value == null ? plasmaMax : Math.min(Number(system.plasma.value) || 0, plasmaMax);
+  const fumes = !!hullItem && (Number(hullItem.system.chars?.speed) || 0) > 0 && plasmaFumes(plasmaNow);
+
   for (const it of comps) {
     const s = it.system;
+    // Признак для листа: узел обесточен пустым баком (не хранится, считается заново).
+    s.unpowered = unpoweredByFumes(fumes, s.kind, s.power);
     // Качество узла меняет энергию, пространство, цену и профиль орудия.
     const qm = shipQualityMods(s);
     s.qualityMods = qm;                                   // для листа узла
@@ -93,22 +123,51 @@ export function prepareShipDerived(items, system) {
     // (обесточен/повреждён/уничтожен — таблица повреждений).
     const dmg = !!s.damaged || (s.status && s.status !== "intact");
     const p   = clampQuality(s.power, qm.power);  // >0 потребляет, <0 вырабатывает
-    if (!dmg) { if (p > 0) powerUsed += p; else powerExtra += -p; }
+    if (!dmg && !fumes) { if (p > 0) powerUsed += p; else powerExtra += -p; }
     // Внешние узлы — снаружи корпуса, пространства не занимают.
     if (!s.external) spaceUsed += clampQuality(s.space, qm.space);
-    if (!dmg) {
+    if (!dmg && fumes) {
+      if (s.modChar && mods[s.modChar] !== undefined && Number(s.modValue) < 0) mods[s.modChar] += Number(s.modValue);
+    } else if (!dmg) {
       if (s.modChar && mods[s.modChar] !== undefined) mods[s.modChar] += Number(s.modValue) || 0;
       applyAuto(s.shipProps, s.kind === "weapon");
     }
   }
 
+  // Распределение энергии (гл. V): режим действует как Свойства корабля.
+  const slowRotting = hasSlowRotting(system);
+  const hasShields = (Number(hullItem?.system.chars?.voidShields) || 0) + mods.voidShields > 0;
+  const power = powerModeProps(system.powerMode, { hasShields, slowRotting, fumes });
+  applyAuto(power.props, false);
+  const powerGun = power.mode === "guns" ? comps.find(c => c.id === system.powerGun && c.system.kind === "weapon") : null;
+
   const hb = hullItem?.system.hull  || {};
   const hc = hullItem?.system.chars || {};
-  const powerGen = (Number(hb.powerGen) || 0) + powerExtra;
+  const powerGen = fumes ? 0 : (Number(hb.powerGen) || 0) + powerExtra;
   const spaceMax = Number(hb.spaceMax) || 0;
   // Бюджет Очков Корабля задаётся вручную (поле «Очки Корабля (макс.)» в Записях).
   const spBudget = Number(system.spMax) || 0;
+  // Запас мощности (вариант правила, настройка мира); «Медленный и гниющий» SPD не поднимает.
+  if (powerReserve && !slowRotting) mods.speed += powerReserveSpeed(powerGen - powerUsed, powerGen);
+  // Экипаж (гл. VI) и полуразрушенность (гл. V): HI 0 или CP ≤ 20 — MN −10, DT −10, SPD вдвое.
+  const crew = crewPenalties(system.crew?.population, system.crew?.morale);
+  // Полуразрушен по Прочности, только если её ведут (записан максимум): у корабля,
+  // собранного до V5-11, текущая Прочность могла остаться 0 по умолчанию.
+  const hiMax = (Number(hb.hullIntegrity) || 0) + mods.hullIntegrity;
+  const hiTracked = hiMax > 0 && (Number(system.hullIntegrity?.max) || 0) > 0;
+  const crippled = (hiTracked && (Number(system.hullIntegrity?.value) || 0) <= 0) || crew.crippled;
+  mods.manoeuvrability += crew.mn + (crippled ? -10 : 0);
+  mods.detection       += crew.dt + (crippled ? -10 : 0);
+  // Феномены и буксировка (гл. VIII): штраф авгурам, Maneuverable (−30) с целью на буксире.
+  const env = environmentMods(environment);
+  mods.detection += env.dt;
+  mods.manoeuvrability += env.mn;
+  silentRun += env.silentRun;
+  if (fumes) mods.manoeuvrability -= 10;
+  const halveSpd = v => [crippled, crew.spdHalf].reduce((s, on) => (on ? Math.ceil(s / 2) : s), v);
   const cv = (k) => (Number(hc[k]) || 0) + mods[k];
+  // Продвинутые щиты без работающего узла щитов не действуют.
+  if (advShields && cv("voidShields") > 0) mods.voidShields += Math.max(advShields, -cv("voidShields"));
 
   // ── Грузы и пассажиры ──
   // Базовая LC = полный SPC корабля; узлы добавляют LC. Базовая PC = 1 за каждую
@@ -133,8 +192,8 @@ export function prepareShipDerived(items, system) {
   const pcWeakSpirit = Math.min(pcAboard, pcBase);
 
   // ── Запасы путешествия ──
-  // Базово хватает на полгода; свойство Travel Supplies (X) задаёт свой максимум.
-  const supMax  = suppliesMax || 6;
+  // Базово хватает на полгода; Travel Supplies (±X) меняет срок на X месяцев.
+  const supMax  = Math.max(0, 6 + suppliesBonus);
   const supNow  = Math.min(Number(system.supplies?.value ?? supMax) || 0, supMax);
 
   // ── Осквернение (DP) ──
@@ -163,19 +222,30 @@ export function prepareShipDerived(items, system) {
   system.derived = {
     hasHull:  !!hullItem,
     hullName: hullItem?.name || "",
-    power: { generated: powerGen, used: powerUsed, free: powerGen - powerUsed },
+    power: { generated: powerGen, used: powerUsed, free: powerGen - powerUsed, fumes },
     space: { max: spaceMax, used: spaceUsed, free: spaceMax - spaceUsed },
     sp:    { budget: spBudget, spent: spSpent, free: spBudget - spSpent },
     chars: {
-      speed: cv("speed"), manoeuvrability: cv("manoeuvrability"), detection: cv("detection"),
-      voidShields: system.voidShieldsDown ? 0 : cv("voidShields"),  // эфф. (0 при схлопнутых)
-      armour: cv("armour"), turretRating: cv("turretRating")
+      speed: fumes ? 1 : halveSpd(cv("speed")), manoeuvrability: cv("manoeuvrability"), detection: cv("detection"),
+      // Поднятые сейчас щиты: половина после схлопывания, минус погашенные попадания.
+      voidShields: shieldsAvailable(cv("voidShields"), { down: !!system.voidShieldsDown, half: !!system.shieldsHalf, spent: system.shieldsSpent }),
+      armour: cv("armour"), turretRating: cv("turretRating"),
+      // Крейсерский ход (Книга Пустоты v4, гл. VIII): ⌈SPD/2⌉ + 3 + Thrust. Число из
+      // таблицы Корпуса уже включает его Thrust, поэтому само в расчёт не идёт.
+      // Станция (SPD 0, Книга Пустоты v4, гл. XVI) не ходит — HDW у неё нет.
+      hdw: fumes ? 1 : hullItem && cv("speed") > 0 ? Math.ceil(cv("speed") / 2) + 3 + mods.hdw : 0
     },
+    plasma: { value: plasmaNow, max: plasmaMax, fumes, pct: Math.round((plasmaNow / plasmaMax) * 100) },
+    armourSides: armourBySide(cv("armour"), { faction: shipFaction([system.origin, ...items.filter(i => i.type === "faction").map(i => i.name)]), shipType: system.shipType, mods: sideMods }),
     voidShieldsBase: cv("voidShields"),
     voidShieldsDown: !!system.voidShieldsDown,
+    powerMode: power.mode, powerBlocked: power.blocked,
+    powerGun: powerGun?.id || "", powerGunAimer: powerGun ? POWER_GUN_AIMER : 0,
     hullIntegrityMax: (Number(hb.hullIntegrity) || 0) + mods.hullIntegrity,
     // Полуразрушен: Прочность на нуле. Перегруз: не сходится любой из бюджетов.
-    crippled:   (Number(system.hullIntegrity?.value) || 0) <= 0,
+    crippled, environment: env,
+    // Штрафы экипажа к тестам (BS Стрельбы, Command, задачи команды) — подставляются в диалоги.
+    crew,
     overBudget: (powerGen - powerUsed < 0) || (spaceMax - spaceUsed < 0) || (spBudget - spSpent < 0),
     turnArc:        hb.turnArc || "—",
     weaponCapacity: hb.weaponCapacity || "—",
@@ -185,6 +255,7 @@ export function prepareShipDerived(items, system) {
     lc: {
       base: lcBase, bonus: lcBonus, max: lcMax, used: lcUsed, free: lcMax - lcUsed,
       supply: lcSupply, over: lcUsed > lcMax,
+      hdwMod: hdwLoadMod(lcUsed, lcMax),   // Таблица Загрузки (гл. VIII): к HDW в перелёте
       pct: lcMax > 0 ? Math.min(100, Math.round((lcUsed / lcMax) * 100)) : 0,
       value: cargoValue, units: cargoUnits, entries: cargoItems.length
     },
@@ -194,9 +265,13 @@ export function prepareShipDerived(items, system) {
       pct: pcMax > 0 ? Math.min(100, Math.round((pcAboard / pcMax) * 100)) : 0
     },
     supplies: {
-      value: supNow, max: supMax, custom: !!suppliesMax,
+      value: supNow, max: supMax, custom: suppliesBonus !== 0,
       pct: supMax > 0 ? Math.min(100, Math.round((supNow / supMax) * 100)) : 0,
-      low: supNow <= 1, empty: supNow <= 0
+      low: supNow <= 1, empty: supNow <= 0,
+      // Провиант (гл. VIII): Расход — Грузов в месяц на 5 000 едоков; склады меряются месяцами Расхода полного экипажа.
+      fullConsumption: monthlyConsumption(crewEaters(hb.crew, 100, pcAboard)),
+      consumption: monthlyConsumption(crewEaters(hb.crew, system.crew?.population, pcAboard)),
+      harvest
     },
     // Итоговые модификаторы потерь экипажа: DP и пассажиры добавляют Weak Spirit.
     crewMods: {

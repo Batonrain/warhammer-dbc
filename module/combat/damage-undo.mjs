@@ -75,9 +75,9 @@ export async function postDamageUndoOffer(message) {
   }
   if (!plans.length) return null;
   const lines = plans.map(p => `<div class="roll-threshold"><b>${esc(p.name)}</b>: ${esc(damageUndoSummary(p))}</div>`);
-  lines.push(`<div class="roll-threshold">Повреждения брони, уровень уже висевших Состояний и Критические Эффекты из таблицы ГМ откатывает сам.</div>`);
+  lines.push(`<div class="roll-threshold">Повреждения брони, уровень уже висевших Состояний и Критические Эффекты из таблицы МИ откатывает сам.</div>`);
   lines.push(`<div class="roll-threshold"><button type="button" class="wh-damage-undo-btn" data-source-id="${esc(message.id)}"
-    >↩ Откатить урон (ГМ)</button></div>`);
+    >↩ Откатить урон (МИ)</button></div>`);
   const gms = globalThis.game?.users?.filter?.(u => u.isGM).map(u => u.id) ?? [];
   return postTestCard(null, {
     title: "Аннулированная атака уже нанесла урон",
@@ -91,7 +91,7 @@ export async function postDamageUndoOffer(message) {
  * @param {ChatMessage} card карточка с кнопкой (раз на карточку)
  */
 export async function rollbackDamageFrom(sourceId, card) {
-  if (!globalThis.game?.user?.isGM) { ui.notifications?.warn("Откатить урон может только Мастер."); return false; }
+  if (!globalThis.game?.user?.isGM) { ui.notifications?.warn("Откатить урон может только МИ."); return false; }
   const plans = card?.flags?.[NS]?.damageUndoPlans ?? [];
   return runCardOnce(card, "damageUndone", async () => {
     const done = [];

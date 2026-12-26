@@ -1,0 +1,89 @@
+/* ═══════════════════════════════════════════════════════
+   Warhammer DBC — раскладка «Стойка» за пределами листа Персонажа.
+   Образец — actor-slate.css (Персонаж); гайдлайн — session-state/ui-gajdlajn-listov.md.
+   Здесь то, чего у Персонажа не было: строки кнопок в ячейке стойки, подпись под
+   именем, блок действий, строка Фракции на «Досье» и общий каркас для листов, не
+   унаследованных от Персонажа (Орда, Отряд, Формирование, Техника): у них нет класса
+   character-sheet, поэтому палитру и корпус им задаёт этот файл.
+   Подключается сразу после actor-slate.css.
+═══════════════════════════════════════════════════════ */
+
+/* ── Палитра и корпус для листов без character-sheet ─────────── */
+.warhammer-dbc.wh-slate {
+  --cg: #4dffa6; --cg-dim: #2f9e6a; --cg-line: #1f6f4a; --cg-fire: #ffb84d; --cg-red: #ff6b6b;
+}
+.wh-slate.cog-frame:not(.character-sheet) { padding: 8px 12px 12px; font-size: 16px; }
+@media (max-width: 1199px) { .wh-slate.cog-frame:not(.character-sheet) { font-size: 14.5px; } }
+.wh-slate.cog-frame:not(.character-sheet) .window-content {
+  min-height: 0; padding: 0; background: none !important; box-shadow: none; overflow: visible; backdrop-filter: none;
+}
+.wh-slate.cog-frame:not(.character-sheet) .cog-screen { padding: 0; gap: 0; }
+.wh-slate.cog-frame:not(.character-sheet) .sheet-body { border: 0; padding: 16px 16px 8px; overflow-y: auto; min-height: 0; flex: 1 1 0; }
+.wh-slate.cog-frame:not(.character-sheet) .cog-rivet { width: 26px; height: 26px; background-size: 184px 260px; }
+.wh-slate.cog-frame:not(.character-sheet) .cog-rivet.tl { top: 4px; left: 4px; background-position: -4.6px -4.6px; }
+.wh-slate.cog-frame:not(.character-sheet) .cog-rivet.tr { top: 4px; right: 4px; background-position: -153px -4.6px; }
+.wh-slate.cog-frame:not(.character-sheet) .cog-rivet.bl { bottom: 4px; left: 4px; background-position: -4.6px -229px; }
+.wh-slate.cog-frame:not(.character-sheet) .cog-rivet.br { bottom: 4px; right: 4px; background-position: -153px -229px; }
+.wh-slate .b-screen > .sheet-body { flex: 1 1 0; min-width: 0; }
+
+/* Портрет — точка отсчёта для значков в его углу (Хозяин Миньона, сигил Демона). */
+.wh-slate .b-portrait-box { position: relative; }
+
+/* Подпись под именем: эпитет, портфолио, вид существ. */
+.wh-slate .b-sub {
+  flex: 0 0 auto; margin: 0 12px 8px; font-size: 0.8em; line-height: 1.3; color: var(--wh-text-mid);
+}
+.wh-slate input.b-sub {
+  width: auto; height: 22px; padding: 0; background: none; border: 0; border-bottom: 1px solid transparent; border-radius: 0;
+  font-style: italic;
+}
+.wh-slate input.b-sub:is(:hover, :focus) { border-bottom-color: var(--cg-line); outline: none; }
+
+/* Кнопки внутри строки запаса: под числами, во всю ширину строки. */
+.wh-slate .b-rail .b-cell-acts { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0; }
+.wh-slate .b-rail .b-cell-acts button,
+.wh-slate .b-acts button {
+  flex: 1 1 auto; width: auto; min-height: 24px; height: auto; margin: 0; padding: 2px 8px;
+  justify-content: center; align-items: center; gap: 4px;
+  font-family: inherit; font-size: 0.78em; line-height: 1.25; color: #d8ffe8;
+  background: color-mix(in srgb, var(--cg) 9%, transparent); border: 1px solid var(--cg-line); border-radius: 3px; box-shadow: none;
+  transition: background 0.12s ease-out, border-color 0.12s ease-out;
+}
+.wh-slate .b-rail .b-cell-acts button:hover,
+.wh-slate .b-acts button:hover { background: color-mix(in srgb, var(--cg) 20%, transparent); border-color: var(--cg); box-shadow: none; }
+/* Значение строки без поля: число справа. */
+.wh-slate .b-rail .header-cell > b,
+.wh-slate .b-rail .header-cell > .b-val { font: 700 1.05em/1 Consolas, monospace; color: var(--wh-text-dark); font-variant-numeric: tabular-nums; }
+.wh-slate .b-rail .header-cell > .b-note { flex: 1 1 100%; font-size: 0.74em; color: var(--wh-text-mid); }
+
+/* Блок действий стойки: главное действие во всю ширину, остальные по два в ряд. */
+.wh-slate .b-acts {
+  flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 10px 12px;
+  border-top: 1px solid var(--cg-line);
+}
+.wh-slate .b-acts .b-main { grid-column: 1 / -1; min-height: 32px; font-size: 0.86em; font-weight: 700; background: color-mix(in srgb, var(--cg) 22%, transparent); border-color: var(--cg-dim); }
+
+/* Строки «Досье» у листов, где поле правится прямо в строке. */
+.wh-slate .dossier-tab .dos-row > small { font-size: 0.86em; }
+.wh-slate .dossier-tab .dos-row .wh-slot { max-width: 420px; }
+.wh-slate .dossier-tab .dos-row input[type="number"] { width: 64px; height: 28px; }
+.wh-slate .dossier-tab .dos-check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.88em; color: var(--wh-text); }
+/* Фракция: подпись партиала встаёт в колонку подписей. */
+.wh-slate .b-faction-row .wh-faction-field { display: contents; }
+.wh-slate .b-faction-row .wh-faction-label { margin: 0; font-size: 0.86em; color: var(--wh-text-mid); opacity: 1; }
+.wh-slate .b-faction-row .wh-faction-list { grid-column: 2 / -1; justify-self: start; min-width: 240px; max-width: 420px; }
+
+/* ── Страницы листов без character-sheet (Отряд, Формирование, Техника) ──────
+   Плоские разделы с подчёркнутым заголовком, как «Досье» Персонажа. */
+.wh-slate.cog-frame:not(.character-sheet) .sheet-body .stat-panel { border: 0; border-radius: 0; margin: 0 0 18px; background: none; box-shadow: none; }
+.wh-slate.cog-frame:not(.character-sheet) .sheet-body .panel-title {
+  margin: 0 0 8px; padding: 0 0 5px; background: none; text-align: left; font-size: 0.86em;
+  letter-spacing: 0.1em; color: var(--cg); border: 0; border-bottom: 1px solid var(--cg-line);
+}
+.wh-slate.cog-frame:not(.character-sheet) .sheet-body :is(.sq-panel-gm, .fm-panel-gm) .panel-title { color: var(--cg-red); border-bottom-color: var(--cg-red); }
+.wh-slate.cog-frame:not(.character-sheet) .sheet-body .panel-body { padding: 0; background: none; border: 0; }
+.wh-slate.cog-frame:not(.character-sheet) .dos-part { margin-bottom: 18px; }
+.wh-slate.cog-frame:not(.character-sheet) .dos-row > small { font-size: 0.8em; color: var(--wh-text-mid); }
+/* Полоса запаса под числами в ячейке стойки (Численность, Боевой дух, Слаженность). */
+.wh-slate .b-rail .header-cell:has(> .fm-bar, > .sq-coh-bar) { flex-wrap: wrap; }
+.wh-slate .b-rail :is(.fm-bar, .sq-coh-bar) { flex: 1 1 100%; width: auto; height: 4px; margin: 2px 0 0; }

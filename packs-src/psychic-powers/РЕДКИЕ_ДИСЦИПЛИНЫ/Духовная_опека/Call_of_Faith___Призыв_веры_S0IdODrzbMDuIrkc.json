@@ -1,0 +1,46 @@
+{
+  "name": "Call of Faith / Призыв веры",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "9kIVM1shSIxahc5n",
+  "system": {
+    "description": "<p>Под этой силой верные слуги Императора сражаются дальше, хотя их раны должны были их свалить. Псайкер выбирает одного союзника под своей поддерживаемой психосилой и ещё одного за каждые 3 Успеха. До начала следующего хода псайкера они не получают Критических эффектов, кроме потери конечности или глаза.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок; в списке «Разобрать».",
+    "cost": 400,
+    "discipline": "soulWard",
+    "subtype": "",
+    "powerType": "concentration",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Enduring Faith",
+    "prRequired": 5,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "half",
+    "range": "2 м × PR",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Концентрация. Психотест: W −20. Треб.: PR 5+, Enduring Faith. Под этой силой верные слуги Императора сражаются дальше, хотя их раны должны были их свалить. Псайкер выбирает одного союзника под своей поддерживаемой психосилой и ещё одного за каждые 3 Успеха. До начала следующего хода псайкера они не получают Критических эффектов, кроме потери конечности или глаза.",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Новые дисциплины», стр. 184"
+  },
+  "_id": "S0IdODrzbMDuIrkc",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!S0IdODrzbMDuIrkc"
+}

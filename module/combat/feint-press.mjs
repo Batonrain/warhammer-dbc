@@ -36,6 +36,7 @@ import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard, outcomeHtml } from "../helpers/test-card.mjs";
 import { spdMeters } from "./recoil-pool.mjs";
 import { grantMoveAllowance } from "../rules/movement-path.mjs";
+import { writeToTarget } from "./gm-relay.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -43,7 +44,8 @@ export async function resolveFeintSuccess(actor, { target } = {}) {
   if (!target) {
     return ui.notifications?.warn(`${actor.name}: цель Финта не выцелена на сцене — эффект не наложен.`);
   }
-  await target.setFlag(NS, "feintNoEvade", { byUuid: actor.uuid, byName: actor.name });
+  // Цель игроку обычно не принадлежит: метку ставит ГМ (аудит 25.12 — раньше запись падала, запрет не вставал).
+  if (!(await writeToTarget(target, { kind: "abilityMark", mark: "feint" }, actor))) return;
   await actor.setFlag(NS, "feintTargetUuid", target.uuid);
   await postTestCard(actor, {
     icon: rollIcon("sword", "#e08a3a"),

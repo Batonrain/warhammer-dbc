@@ -124,7 +124,7 @@ export async function fieldBioTick(actor, now) {
   }
   if (!step.tests) return;
   const lines = [`<div class="roll-threshold">Тестов T+0 (каждые 10 мин в поле): <b>${step.tests}</b> — броски ${rolled.join(", ")} против ${t}; Провалов <b>${step.newFails}</b>, накоплено <b>${step.state?.fails ?? 0}</b> из ${Math.max(1, tBonus * 2)}.</div>`];
-  if (step.rejected) lines.push(`<div class="roll-threshold" style="color:#9a0000;font-weight:bold;">Отторгается органов: ${step.rejected} (орган Астартес / Геносемя). Эффект решает ГМ — от Усталости и потери способности до мгновенной смерти.</div>`);
+  if (step.rejected) lines.push(`<div class="roll-threshold" style="color:#9a0000;font-weight:bold;">Отторгается органов: ${step.rejected} (орган Астартес / Геносемя). Эффект решает МИ — от Усталости и потери способности до мгновенной смерти.</div>`);
   await postTestCard(actor, {
     icon: ICON(), title: `${esc(actor.name)} — биоорганы в поле Дискорданта`, lines
   }, { sound: false, whisper: game.users?.filter?.(u => u.isGM).map(u => u.id) });

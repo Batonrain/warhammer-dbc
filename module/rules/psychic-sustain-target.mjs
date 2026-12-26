@@ -30,6 +30,7 @@
 import { entryWhenOk } from "./mech-when.mjs";
 import { rulesFromTargetEntries } from "./item-rules.mjs";
 import { psyTimedActive } from "./psy-duration.mjs";
+import { castersInPlay } from "./psy-casters.mjs";
 import { tokenRelationship, tokenDocEdgeDistance } from "./token-distance.mjs";
 
 const tokenDocOf = a => a?.token ?? a?.getActiveTokens?.(false, true)?.[0] ?? null;
@@ -77,7 +78,7 @@ function targetCapabilityEntries(item) {
 export function psychicSustainTargetRules(actor) {
   if (typeof game === "undefined" || !actor?.uuid) return [];
   const rules = [];
-  for (const caster of game.actors ?? []) {
+  for (const caster of castersInPlay()) {
     for (const item of caster?.items ?? []) {
       if (item.type !== "psychicPower") continue;
       // Поддерживается — или действует срок (core-6 6c, rules/psy-duration.mjs).

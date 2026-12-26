@@ -25,6 +25,7 @@ import { itemHasName } from "../rules/predicates.mjs";
 import { bonusHalfAction } from "../rules/mount.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { rectNearPath } from "../rules/base-passage.mjs";
+import { actorsInPlay } from "../rules/psy-casters.mjs";
 
 export const NS = "warhammer-dbc";
 export const SABRE_PENDING_FLAG = "sabreSecondAttackPending";
@@ -118,7 +119,7 @@ export function sabreSecondAttackBlockFor(actor, item) {
   const targetToken = [...(game.user?.targets ?? [])][0] ?? null;
   const target = targetToken?.actor ?? null;
   const mountUuid = actor?.system?.mount?.uuid;
-  const mount = mountUuid ? [...(game.actors ?? [])].find(a => a?.uuid === mountUuid) : null;
+  const mount = mountUuid ? actorsInPlay().find(a => a?.uuid === mountUuid) : null;
   return sabreSecondAttackBlockReason({
     pending: actor?.getFlag?.(NS, SABRE_PENDING_FLAG) ?? null,
     itemId: item?.id,

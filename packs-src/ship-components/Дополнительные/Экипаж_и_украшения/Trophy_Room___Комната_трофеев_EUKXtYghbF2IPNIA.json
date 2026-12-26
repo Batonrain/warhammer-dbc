@@ -11,8 +11,8 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Особое",
-    "description": "",
+    "aspects": "Control Features (+10/Inf, Command, Intimidate и Charm в этой комнате), Особое",
+    "description": "<p>Немногие вольные торговцы могут устоять перед составлением списка своих свершений. Это больше, чем спесь — такие трофеи могут внушить трепет конкурентам или хранить давно утерянные секреты.</p><p><strong>Минувшие события: </strong>персонаж, принёсший в этот зал значимый трофей, получает +1 Inf (за каждый трофей, по решению МИ).</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -21,7 +21,13 @@
     "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Inf, Command, Intimidate и Charm в этой комнате"
+      }
+    ],
     "hull": {
       "spaceMax": 0,
       "powerGen": 0,
@@ -45,7 +51,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Экипаж и украшения», стр. 93"
   },
   "_id": "EUKXtYghbF2IPNIA",
   "effects": [],

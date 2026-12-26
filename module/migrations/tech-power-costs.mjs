@@ -60,7 +60,7 @@ async function migrateOneActorTechPowerCosts(actor, byUuid, byName, items = acto
  * зависят.
  */
 export async function migrateTechPowerCosts({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Цены Техночудес: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Цены Техночудес: только для МИ."); return; }
 
   const pack = game.packs?.get("warhammer-dbc.tech-powers");
   const docs = pack ? await pack.getDocuments() : [];

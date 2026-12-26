@@ -1,0 +1,60 @@
+{
+  "name": "Adjudicator Class Battleship / Линкор класса «Судья»",
+  "type": "shipHull",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "7XIWvIQncI4e71zW",
+  "system": {
+    "hullClass": "Линкоры",
+    "sp": 90,
+    "rarity": 4,
+    "quality": "common",
+    "qualityPicks": [],
+    "qualityCustom": false,
+    "aspects": "In-build (Бронированный нос, 1/0)",
+    "description": "",
+    "notes": "",
+    "shipProps": [
+      {
+        "key": "inbuild",
+        "rating": "Бронированный нос, 1/0"
+      }
+    ],
+    "hull": {
+      "spaceMax": 114,
+      "powerGen": 0,
+      "turnArc": "45°",
+      "weaponCapacity": "Н1, НП1, ПБ3, ЛБ3",
+      "hullIntegrity": 115,
+      "crew": 160000
+    },
+    "chars": {
+      "speed": 4,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 22,
+      "turretRating": 4,
+      "hdw": 5
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линкоры», стр. 49"
+  },
+  "_id": "sBkaRCkH4dTuHUJ2",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782051270642,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!sBkaRCkH4dTuHUJ2"
+}

@@ -135,7 +135,7 @@ describe("Взаимоисключающие архетипы Механикус
   });
 });
 
-describe("Отрицание, психосилы и Раны — структурно, а не текстом ГМу", () => {
+describe("Отрицание, психосилы и Раны — структурно, а не текстом МИ", () => {
   const unmetOf = (en, w) => checkEliteRequirements(byName(en).system.requirements, who(w)).unmet.join("|");
   const manualOf = (en) => checkEliteRequirements(byName(en).system.requirements, who()).manual.join("|");
 
@@ -160,7 +160,7 @@ describe("Отрицание, психосилы и Раны — структу�
     expect(unmetOf("Plague Marine", { maxWounds: 20 })).toMatch(/Ран \(максимум\) 21/);
     expect(unmetOf("Plague Marine", { maxWounds: 21 })).not.toMatch(/Ран \(максимум\)/);
   });
-  it("эти четыре больше не ждут руки ГМа по своим пунктам", () => {
+  it("эти четыре больше не ждут руки МИ по своим пунктам", () => {
     expect(manualOf("Medusae")).toBe("");
     expect(manualOf("Kenetai")).not.toMatch(/Психосилы/);
     expect(manualOf("Plague Marine")).not.toMatch(/Ран:/);

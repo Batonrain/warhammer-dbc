@@ -6,33 +6,44 @@
   "system": {
     "hullClass": "Транспорты",
     "sp": 45,
-    "rarity": 0,
+    "rarity": 1,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Главный грузовой трюм, 1/2. Hybrid Ship: плазменные двигатели, варп-двигатели, системы жизнеобеспечения, жилые отсеки/лёгкие крейсера. Hybrid Ship: пустотные щиты/крейсера. In-build: Мануфакторум, 1/2",
+    "aspects": "In-build (Главный грузовой трюм, 1/2), Hybrid Ship (плазменные двигатели, варп-двигатели, системы жизнеобеспечения, жилые отсеки/лёгкие крейсеры), Hybrid Ship (пустотные щиты/крейсеры), In-build (Мануфакторум, 1/2), Thrust (−1)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Главный грузовой трюм, 1/2"
       },
       {
-        "key": "hybridShip"
+        "key": "hybridShip",
+        "rating": "плазменные двигатели, варп-двигатели, системы жизнеобеспечения, жилые отсеки",
+        "rating2": "лёгкие крейсеры"
       },
       {
-        "key": "hybridShip"
+        "key": "hybridShip",
+        "rating": "пустотные щиты",
+        "rating2": "крейсеры"
       },
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Мануфакторум, 1/2"
+      },
+      {
+        "key": "thrust",
+        "rating": -1
       }
     ],
     "hull": {
-      "spaceMax": 35,
+      "spaceMax": 39,
       "powerGen": 0,
       "turnArc": "90°",
       "weaponCapacity": "Н1, ПБ1, ЛБ1",
-      "hullIntegrity": 55
+      "hullIntegrity": 55,
+      "crew": 83000
     },
     "chars": {
       "speed": 3,
@@ -40,9 +51,10 @@
       "detection": 8,
       "voidShields": 0,
       "armour": 17,
-      "turretRating": 2
+      "turretRating": 2,
+      "hdw": 4
     },
-    "bookSource": "DoomBC — Книга Пустоты, Транспорты, стр. 80-104"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Транспорты», стр. 12"
   },
   "_id": "w5Oie0had5C6s0A6",
   "effects": [],

@@ -141,7 +141,7 @@ export async function rollDemonicDominion(ritualist, demons, {
       case "blocked": return `${name}: недавно победил вас во Владычестве — не поддаётся ещё ${days(r.until, now)} дн.`;
       case "win": return `${name} (W ${r.threshold}${r.foreign ? `, чужое Владычество ${esc(r.foreign.masterName)}: Преимущество +${r.foreign.bonus}` : ""}, бросок ${r.rv}): <span class="roll-success">подчинён</span> на ${days(r.until, now)} дн. (W.b Ритуалиста), разница ${r.margin}${r.enlisted ? "; внесён в ваше Командование" : ""}.`;
       case "loss": return `${name} (W ${r.threshold}${r.foreign ? `, чужое Владычество ${esc(r.foreign.masterName)}: Преимущество +${r.foreign.bonus}` : ""}, бросок ${r.rv}): <span class="roll-failure">не подчинился</span> — не поддастся вам ${days(r.until, now)} дн. (W.b+Inf.b демона).`;
-      default: return `${name} (W ${r.threshold}, бросок ${r.rv}): полная ничья — решает Мастер.`;
+      default: return `${name} (W ${r.threshold}, бросок ${r.rv}): полная ничья — решает МИ.`;
     }
   });
   const anyWin = results.some(r => ["win", "own", "enslaved"].includes(r.outcome));
@@ -207,7 +207,7 @@ export async function rollWeaponDominion(owner, weapon, { now = globalThis.game?
       icon: `${veilIcon("ritual")} `, title: `Владычество над демоном оружия — ${esc(weapon.name)}`,
       threshold: rollStatLine({ label: "Сила Воли (W)", base: wp, parts: ruleMods.parts, threshold, rv: r.roll.total }),
       lines: [`<div class="roll-threshold">Демон: порог ${dThreshold}, бросок ${d.roll.total}.</div>`],
-      outcome: outcomeHtml(false, "Полная ничья — решает Мастер")
+      outcome: outcomeHtml(false, "Полная ничья — решает МИ")
     }, { rolls: [...r.all, ...d.all] });
     return { tie: true };
   }

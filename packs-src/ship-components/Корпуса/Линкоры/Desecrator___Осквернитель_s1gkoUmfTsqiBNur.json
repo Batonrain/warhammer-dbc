@@ -6,37 +6,41 @@
   "system": {
     "hullClass": "Линкоры",
     "sp": 95,
-    "rarity": 0,
+    "rarity": 4,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Торпедный аппарат Марс (Н), 1/2. In-build: Ангарный отсек системы Юпитера (ПБ и ЛБ), 2/2",
+    "aspects": "In-build (Торпедный аппарат образца «Марс» (Н), 1/2), In-build (Ангарный отсек образца «Юпитер» (ПБ и ЛБ), 2/2)",
     "description": "",
     "notes": "wdbc-kf5k: русское название «Осквернитель» подтверждено дословно таблицей хуллов DoomBC (Книга Пустоты, Линкоры, стр. 182-198). Английское «Desecrator» в тексте DoomBC не встречается (проверено полнотекстовым поиском по всей книге) — оно взято по внешнему канону GW (Desecrator-class Battleship, Battlefleet Gothic). Не считать обе половины названия книжными в равной мере.",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Торпедный аппарат образца «Марс» (Н), 1/2"
       },
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Ангарный отсек образца «Юпитер» (ПБ и ЛБ), 2/2"
       }
     ],
     "hull": {
-      "spaceMax": 88,
+      "spaceMax": 92,
       "powerGen": 0,
       "turnArc": "45°",
-      "weaponCapacity": "2НП, 1Н, 2ПБ, 2 ЛБ",
-      "hullIntegrity": 100
+      "weaponCapacity": "Н1, НП2, ПБ2, ЛБ2",
+      "hullIntegrity": 100,
+      "crew": 215000
     },
     "chars": {
       "speed": 5,
       "manoeuvrability": 0,
-      "detection": 14,
+      "detection": 4,
       "voidShields": 0,
       "armour": 22,
-      "turretRating": 4
+      "turretRating": 4,
+      "hdw": 6
     },
-    "bookSource": "DoomBC — Книга Пустоты, Линкоры, стр. 182-198 (частично: русское название по таблице, английское — не из DoomBC)"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линкоры», стр. 44 (частично: русское название по таблице, английское — не из DoomBC)"
   },
   "_id": "s1gkoUmfTsqiBNur",
   "effects": [],

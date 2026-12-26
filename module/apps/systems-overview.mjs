@@ -9,6 +9,7 @@
 import { RESOURCE_TYPES, RESOURCE_ICONS, improvementPool, makeImprovement, improvementUpkeep,
   improvementOutput, improvementFlow, IMP_CATEGORIES, TITHE_GRADES, TITHE_RATES, titheRate, PRODUCTION_INPUTS } from "../constants/star-system.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { isSystemBackup } from "../migrations/star-systems-v4.mjs";
 import { onTab, rootEl } from "../sheets/v2-helpers.mjs";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
@@ -96,7 +97,7 @@ export class StarSystemsOverview extends HandlebarsApplicationMixin(ApplicationV
   async _prepareContext(options) {
     const isGM      = game.user.isGM;
     const canManage = isGM || _userIsRT();
-    const all       = game.actors.filter(a => a.type === "starSystem");
+    const all       = game.actors.filter(a => a.type === "starSystem" && !isSystemBackup(a));
 
     // ── Системы ──
     // «Открыта игрокам» = у актёра права по умолчанию ≥ Наблюдатель (OBSERVER).

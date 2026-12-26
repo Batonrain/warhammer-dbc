@@ -6,38 +6,40 @@
   "system": {
     "hullClass": "Линкоры",
     "sp": 130,
-    "rarity": 0,
+    "rarity": 5,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "Deadly Ramming: 1d10. Особое",
+    "aspects": "Dreadnought, Easy to Repair (5)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "deadlyRamming",
-        "rating": "1d10"
+        "key": "dreadnought"
       },
       {
-        "key": "dreadnought"
+        "key": "easyToRepair",
+        "rating": 5
       }
     ],
     "hull": {
-      "spaceMax": 175,
+      "spaceMax": 150,
       "powerGen": 0,
       "turnArc": "45°",
-      "weaponCapacity": "2Н, 2К, 2НП, 3ПБ, 3ЛБ",
-      "hullIntegrity": 200
+      "weaponCapacity": "Н1, НП2, ПБ3, ЛБ3",
+      "hullIntegrity": 150,
+      "crew": 95000
     },
     "chars": {
       "speed": 5,
       "manoeuvrability": 10,
-      "detection": 0,
+      "detection": -10,
       "voidShields": 0,
-      "armour": 25,
-      "turretRating": 4
+      "armour": 23,
+      "turretRating": 4,
+      "hdw": 6
     },
-    "bookSource": "DoomBC — Книга Пустоты, Линкоры, стр. 182-198"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линкоры», стр. 44"
   },
   "_id": "wvjFP4rVU3MWsGRH",
   "effects": [],

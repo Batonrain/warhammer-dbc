@@ -636,6 +636,38 @@ describe("Загнать", () => {
     expect(vehicle.effects.filter(e => e.getFlag(NS, RUN_DOWN_FLAG))).toHaveLength(0);
     expect(lastCard()).toContain("Беспомощна <b>3</b>");
     expect(lastCard()).toContain("вручную");
+    // Аудит 25.12, «досчитать руками»: Беспомощность Техники пишется меткой боя и Раунда.
+    const mark = vehicle.getFlag(NS, "runDownHelpless");
+    expect(mark).toMatchObject({ combatId: game.combat.id, untilRound: (Number(game.combat.round) || 0) + 3 });
+    const { runDownVehicleHelpless } = await import("../../module/rules/warpsmith.mjs");
+    const fl = { "warhammer-dbc": { runDownHelpless: mark } };
+    expect(runDownVehicleHelpless(fl, game.combat)).toBe(true);
+    expect(runDownVehicleHelpless(fl, { ...game.combat, id: game.combat.id, started: true, round: mark.untilRound + 1 })).toBe(false);
+    expect(runDownVehicleHelpless(fl, null)).toBe(false);
+  });
+
+  // Возврат QA 25.12 (пачка Д, 2): «Беспомощна 1 Раунд» отнимала у машины два Хода (до конца
+  // Раунда round+1). Срок — до того же места в порядке Ходов: ровно N Ходов машины.
+  it("Беспомощность «Загнать» 1 Раунд — ровно один Ход машины", async () => {
+    const { runDownVehicleHelpless, runDownHelplessMark } = await import("../../module/rules/warpsmith.mjs");
+    const at = (round, turn) => ({ id: "c1", started: true, round, turn });
+    const fl = { "warhammer-dbc": { runDownHelpless: runDownHelplessMark(at(2, 1), 1) } };
+    // Машина ходит после Варпкузнеца (место 3): Ход в Раунде 2 потерян, в Раунде 3 — свой.
+    expect(runDownVehicleHelpless(fl, at(2, 3))).toBe(true);
+    expect(runDownVehicleHelpless(fl, at(3, 3))).toBe(false);
+    // Машина ходит раньше (место 0): в Раунде 2 уже сходила, теряет Ход Раунда 3.
+    expect(runDownVehicleHelpless(fl, at(3, 0))).toBe(true);
+    expect(runDownVehicleHelpless(fl, at(3, 1))).toBe(false);
+    expect(runDownVehicleHelpless(fl, at(4, 0))).toBe(false);
+  });
+
+  it("смена Хода пересчитывает только помеченные машины", async () => {
+    const { refreshRunDownHelpless } = await import("../../module/combat/warpsmith.mjs");
+    const mk = flag => { const a = { resets: 0, reset() { this.resets++; }, getFlag: (_s, k) => (k === "runDownHelpless" ? flag : undefined),
+      sheet: { rendered: true, renders: 0, render() { this.renders++; } } }; return a; };
+    const marked = mk({ combatId: "c1", untilRound: 3, untilTurn: 1 }), plain = mk(undefined);
+    refreshRunDownHelpless({ combatants: [{ actor: marked }, { actor: plain }, { actor: null }] });
+    expect([marked.resets, marked.sheet.renders, plain.resets]).toEqual([1, 1, 0]);
   });
 
   it("конец боя снимает метку, +30 и временное Очко; расплата не бросается", async () => {
@@ -673,7 +705,7 @@ describe("Загнать", () => {
   });
 });
 
-describe("ГМ-релей: запись warpsmith", () => {
+describe("МИ-релей: запись warpsmith", () => {
   const ctx = (initiator, target) => ({ initiatorOwned: true, initiator, target });
   const smith = () => hero({ items: [itemOf(CAGE), itemOf(CELL), itemOf(WHIP), itemOf(RUN)] });
 

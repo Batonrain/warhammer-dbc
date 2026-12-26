@@ -61,7 +61,7 @@ describe("shouldApplyTokenAutoRotateDefault — разовый системны�
     expect(shouldApplyTokenAutoRotateDefault({ alreadyApplied: true, currentAutoRotate: true })).toBe(false);
   });
 
-  it("ГМ уже выключил сам (false) — не наше дело, уже так, как надо", () => {
+  it("МИ уже выключил сам (false) — не наше дело, уже так, как надо", () => {
     expect(shouldApplyTokenAutoRotateDefault({ alreadyApplied: false, currentAutoRotate: false })).toBe(false);
   });
 });
@@ -79,8 +79,8 @@ function settingsStub(initial) {
   };
 }
 
-describe("applyTokenAutoRotateDefaultOnce — Foundry-обвязка (только ГМ, только once)", () => {
-  it("не ГМ — ничего не трогает", async () => {
+describe("applyTokenAutoRotateDefaultOnce — Foundry-обвязка (только МИ, только once)", () => {
+  it("не МИ — ничего не трогает", async () => {
     const { sets, api } = settingsStub({
       "warhammer-dbc.tokenAutoRotateDefaultApplied": false, "core.tokenAutoRotate": true
     });
@@ -92,7 +92,7 @@ describe("applyTokenAutoRotateDefaultOnce — Foundry-обвязка (тольк
     expect(sets).toEqual([]);
   });
 
-  it("ГМ, дефолт ядра ещё не тронут — выключает core.tokenAutoRotate и помечает применённым", async () => {
+  it("МИ, дефолт ядра ещё не тронут — выключает core.tokenAutoRotate и помечает применённым", async () => {
     const { sets, api } = settingsStub({
       "warhammer-dbc.tokenAutoRotateDefaultApplied": false, "core.tokenAutoRotate": true
     });
@@ -105,7 +105,7 @@ describe("applyTokenAutoRotateDefaultOnce — Foundry-обвязка (тольк
     expect(sets).toContainEqual(["warhammer-dbc", "tokenAutoRotateDefaultApplied", true]);
   });
 
-  it("ГМ, уже применялось раньше — core.tokenAutoRotate не трогает", async () => {
+  it("МИ, уже применялось раньше — core.tokenAutoRotate не трогает", async () => {
     const { sets, api } = settingsStub({
       "warhammer-dbc.tokenAutoRotateDefaultApplied": true, "core.tokenAutoRotate": true
     });
@@ -117,7 +117,7 @@ describe("applyTokenAutoRotateDefaultOnce — Foundry-обвязка (тольк
     expect(sets.some(([scope, key]) => scope === "core" && key === "tokenAutoRotate")).toBe(false);
   });
 
-  it("ГМ, настройка мира уже false (ГМ сам выключил) — не трогает, но метку once всё равно ставит", async () => {
+  it("МИ, настройка мира уже false (МИ сам выключил) — не трогает, но метку once всё равно ставит", async () => {
     const { sets, api } = settingsStub({
       "warhammer-dbc.tokenAutoRotateDefaultApplied": false, "core.tokenAutoRotate": false
     });

@@ -11,20 +11,29 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "LC (10)",
-    "description": "",
+    "aspects": "Maneuverable (−3), LC (10), Control Features (+5/Commerce с габаритными грузами и Deceive при сокрытии контрабанды)",
+    "description": "<p>Боевые корабли могут быть переоборудованы для доставки грузов, но это зачастую плохо сказывается на их боевых качествах.</p>",
     "notes": "",
     "essential": false,
     "external": false,
     "damaged": false,
-    "lcBonus": 10,
+    "lcBonus": 0,
     "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
     "shipProps": [
       {
-        "key": "clumsy",
-        "rating": 3
+        "key": "maneuverable",
+        "rating": -3
+      },
+      {
+        "key": "lc",
+        "rating": 10
+      },
+      {
+        "key": "controlFeatures",
+        "rating": 5,
+        "rating2": "Commerce с габаритными грузами и Deceive при сокрытии контрабанды"
       }
     ],
     "hull": {
@@ -50,7 +59,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Грузовые отсеки», стр. 81"
   },
   "_id": "UMPolKGS28gxpJNw",
   "effects": [],

@@ -6,37 +6,41 @@
   "system": {
     "hullClass": "Линкоры",
     "sp": 90,
-    "rarity": 0,
+    "rarity": 3,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Ангарный отсек системы Юпитера (ПБ и ЛБ), 2/2. Limited: усиление брони носа",
+    "aspects": "In-build (Ангарный отсек образца «Юпитер» (ПБ и ЛБ), 2/2), Limited (усиление брони носа), Особое",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Ангарный отсек образца «Юпитер» (ПБ и ЛБ), 2/2"
       },
       {
-        "key": "limited"
+        "key": "limited",
+        "rating": "усиление брони носа"
       }
     ],
     "hull": {
-      "spaceMax": 86,
+      "spaceMax": 90,
       "powerGen": 0,
       "turnArc": "45°",
-      "weaponCapacity": "Н1, ПБ3, ЛБ3, НП1",
-      "hullIntegrity": 120
+      "weaponCapacity": "Н1, НП1, ПБ3, ЛБ3",
+      "hullIntegrity": 120,
+      "crew": 250000
     },
     "chars": {
       "speed": 3,
       "manoeuvrability": 10,
-      "detection": 35,
+      "detection": 10,
       "voidShields": 0,
       "armour": 22,
-      "turretRating": 5
+      "turretRating": 5,
+      "hdw": 5
     },
-    "bookSource": "DoomBC — Книга Пустоты, Линкоры, стр. 182-198"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линкоры», стр. 44"
   },
   "_id": "QTt3ZlQ8q6fiF32H",
   "effects": [],

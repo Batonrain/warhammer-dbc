@@ -28,6 +28,8 @@ import { drawFireOfferHtml } from "../../combat/free-shot.mjs";
 import { maintainArmorForHardening } from "../../combat/ablative-hardening.mjs";
 import { rollIcon } from "../../constants/roll-icons.mjs";
 import { postTestCard } from "../../helpers/test-card.mjs";
+import { hasTwinMagazines, switchMagazinePatch } from "../../rules/twin-magazine.mjs";
+import { effectiveClipMax, getModEffects } from "../../combat/weapon-mods.mjs";
 
 const ARMOR_LOCS = ["head", "body", "leftArm", "rightArm", "leftLeg", "rightLeg"];
 
@@ -441,6 +443,14 @@ export function activateGearListeners(root, actor, {
   on(root, ".weapon-reload-btn", "click", async ev => {
     const item = actor.items.get(ev.currentTarget.dataset.itemId);
     if (item) await reloadWeapon(actor, item);
+  });
+
+  // Смена магазина Комби-/Шторм-Болтера — свободное действие, ОД не тратит (core стр. 171).
+  on(root, ".weapon-mag-switch", "click", async ev => {
+    ev.preventDefault();
+    const item = actor.items.get(ev.currentTarget.dataset.itemId);
+    if (!hasTwinMagazines(item)) return;
+    await item.update(switchMagazinePatch(item, effectiveClipMax(item.system.magazineMax, getModEffects(actor, item)) || 0));
   });
 
   on(root, ".weapon-ammo-select", "change", async ev => {

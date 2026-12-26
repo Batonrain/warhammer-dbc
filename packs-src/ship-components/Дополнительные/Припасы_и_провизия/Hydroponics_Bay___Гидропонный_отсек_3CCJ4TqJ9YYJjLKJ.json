@@ -11,8 +11,8 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Travel Supplies: +3. Особое",
-    "description": "",
+    "aspects": "High Spirit (+1), Travel Supplies (+3), Harvest (4), Особое",
+    "description": "<p>Целый отсек корабля отведён под гидропонику, где выращивают свежие овощи и фрукты. У экипажа с рабочим гидропонным отсеком на столе всегда есть свежие овощи и фрукты, что не только поддерживает дух, но и полезно для здоровья.</p><p><strong>Капризная система</strong>: при критическом попадании по другому Узлу бросьте 1d10. На 1–5 критический эффект действует и на гидропонный отсек. При Уничтожении отсека корабль получает <strong>High</strong><strong> </strong><strong>Spirit</strong><strong> (−5)</strong>, пока не будет восстановлен гидропонный отсек.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -27,7 +27,12 @@
         "rating": 1
       },
       {
-        "key": "travelSupplies"
+        "key": "travelSupplies",
+        "rating": 3
+      },
+      {
+        "key": "harvest",
+        "rating": 4
       }
     ],
     "hull": {
@@ -53,7 +58,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Припасы и провизия», стр. 84"
   },
   "_id": "3CCJ4TqJ9YYJjLKJ",
   "effects": [],

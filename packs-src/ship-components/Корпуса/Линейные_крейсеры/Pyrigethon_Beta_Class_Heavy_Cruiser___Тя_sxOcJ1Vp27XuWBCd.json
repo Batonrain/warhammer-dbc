@@ -1,0 +1,64 @@
+{
+  "name": "Pyrigethon-Beta Class Heavy Cruiser / Тяжёлый крейсер класса «Пиригетон-Бета»",
+  "type": "shipHull",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "iXOvwOEpK2IF4XXq",
+  "system": {
+    "hullClass": "Линейные крейсеры",
+    "sp": 74,
+    "rarity": 4,
+    "quality": "common",
+    "qualityPicks": [],
+    "qualityCustom": false,
+    "aspects": "Vicious Design (1), Thrust (−1)",
+    "description": "",
+    "notes": "",
+    "shipProps": [
+      {
+        "key": "viciousDesign",
+        "rating": 1
+      },
+      {
+        "key": "thrust",
+        "rating": -1
+      }
+    ],
+    "hull": {
+      "spaceMax": 86,
+      "powerGen": 0,
+      "turnArc": "45°",
+      "weaponCapacity": "Н1, НП1, ПБ2, ЛБ2",
+      "hullIntegrity": 80,
+      "crew": 125000
+    },
+    "chars": {
+      "speed": 6,
+      "manoeuvrability": 5,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 21,
+      "turretRating": 3,
+      "hdw": 5
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линейные крейсеры», стр. 38"
+  },
+  "_id": "sxOcJ1Vp27XuWBCd",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782051270642,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!sxOcJ1Vp27XuWBCd"
+}

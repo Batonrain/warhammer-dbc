@@ -68,3 +68,22 @@ describe("Слияние: хват", () => {
     expect(currentMeleeGrip(w)).toBe("Об");
   });
 });
+
+// Аудит 25.12, BUG 4 (core стр. 131): Богомолья Коса и Клешня.
+import { mantisScytheGrappleBonus, pincerSqueezeBonus } from "../../module/rules/possession-weapon-gifts.mjs";
+describe("Богомолья Коса и Клешня", () => {
+  const scythe = "Mantis Scythe / Дар: Богомолья Коса";
+  it("+10 на Захват за каждую косу, только в Проявлении, выключенная не в счёт", () => {
+    expect(mantisScytheGrappleBonus(actor(true, "", [scythe, scythe]))).toBe(20);
+    expect(mantisScytheGrappleBonus(actor(false, "", [scythe]))).toBe(0);
+    const a = actor(true, "", [scythe, scythe]);
+    a.items[1].flags = { "warhammer-dbc": { giftOff: true } };
+    expect(mantisScytheGrappleBonus(a)).toBe(10);
+  });
+  it("Клешня: +30 S при сжатии только клешнёй", () => {
+    const a = actor(true, "", ["Pincer / Дар: Клешня"]);
+    expect(pincerSqueezeBonus(a, { type: "weapon", name: "Pincer / Клешня" })).toBe(30);
+    expect(pincerSqueezeBonus(a, { type: "weapon", name: "Power Fist / Силовой Кулак" })).toBe(0);
+    expect(pincerSqueezeBonus(actor(false, "", ["Pincer / Дар: Клешня"]), { type: "weapon", name: "Pincer / Клешня" })).toBe(0);
+  });
+});

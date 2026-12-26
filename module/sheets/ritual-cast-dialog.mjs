@@ -198,13 +198,13 @@ export async function showRitualCastDialog(actor, item) {
     <div class="wv-block">
       <div class="wv-block-title">Демон</div>
       <div class="wv-rit-row">
-        <label class="wv-rit-lbl" title="ГМ называет демона за столом — Бестиарий игроку не виден">Имя</label>
+        <label class="wv-rit-lbl" title="МИ называет демона за столом — Бестиарий игроку не виден">Имя</label>
         <input type="text" id="rit-demon-name" class="wv-rit-wide" placeholder="напр. Кровожад"/>
       </div>
       <div class="wv-rit-row">
         <label class="wv-rit-lbl" title="−Inf демона идёт штрафом на тест (напр. Призыв Демонического Владыки)">Inf</label>
         <input type="number" id="rit-demon-inf" class="wv-rit-xs" value="0" min="0"/>
-        ${base.type === "summon" ? `<span class="wv-hint">При успехе ГМ разместит токен на сцене.</span>` : ""}
+        ${base.type === "summon" ? `<span class="wv-hint">При успехе МИ разместит токен на сцене.</span>` : ""}
       </div>
       <div class="wv-rit-row">
         <label class="wv-rit-lbl" title="Назовите Бога демона — Метку и Покровительство система посчитает по листу сама (+30 / +20)">Бог</label>
@@ -216,7 +216,7 @@ export async function showRitualCastDialog(actor, item) {
     </div>`) : (isHerdSpirits ? `
     <div class="wv-block">
       <div class="wv-block-title">Духи Стада</div>
-      <span class="wv-hint">При успехе число духов определят успехи броска — распределение (Минотавр/Тролль/Великан) ГМ проведёт отдельным диалогом из карточки в чате.</span>
+      <span class="wv-hint">При успехе число духов определят успехи броска — распределение (Минотавр/Тролль/Великан) МИ проведёт отдельным диалогом из карточки в чате.</span>
     </div>` : "");
 
   // wdbc-1rno, шаг D: «...может тем же ритуалом призвать его в своё оружие»
@@ -308,7 +308,7 @@ export async function showRitualCastDialog(actor, item) {
   const veilGate = ritualVeilGate(item, actor);
   const veilWarnHtml = veilGate.ok ? "" : `<div class="wv-rit-unmet">
     <b>${esc(ritualVeilMessage(veilGate))}</b>
-    <div>${game.user?.isGM ? "Мастер может продолжить вопреки." : "Пока Завеса не истончится, провести ритуал может только Мастер."}</div></div>`;
+    <div>${game.user?.isGM ? "МИ может продолжить вопреки." : "Пока Завеса не истончится, провести ритуал может только МИ."}</div></div>`;
 
   const content = `
     <div class="wh-veil-app wv-ritual-tab">

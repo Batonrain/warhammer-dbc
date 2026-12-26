@@ -175,7 +175,7 @@ export async function useTankCommander(actor) {
   const crewUuids = (vehicle.system?.stations ?? []).map(s => s?.uuid).filter(u => u && u !== actor.uuid);
   const crew = combat.combatants.filter(c => c.id !== me.id && crewUuids.includes(c.actor?.uuid));
   if (!crew.length) return ui.notifications.warn("⚠️ Никого из экипажа нет в бою.");
-  if (!game.user.isGM && crew.some(c => !c.isOwner)) return ui.notifications.warn("⚠️ Менять Инициативу чужого экипажа может ГМ.");
+  if (!game.user.isGM && crew.some(c => !c.isOwner)) return ui.notifications.warn("⚠️ Менять Инициативу чужого экипажа может МИ.");
   for (const { id, value } of crewInitiatives(me.initiative, crew.map(c => c.id))) await combat.setInitiative(id, value);
   await postTestCard(actor, {
     icon: "🛡", title: `Танковый Командир — ${esc(vehicle.name)}`,

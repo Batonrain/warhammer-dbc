@@ -11,8 +11,8 @@
     "rarity": 3,
     "quality": "common",
     "hulls": "Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "Location Requirements: ПБ, ЛБ. Control Features: +10; Command миссии эскадрилий",
-    "description": "",
+    "aspects": "Location Requirements (ПБ, ЛБ), Control Features (+10/Подготовить эскадрилью)",
+    "description": "<p>Эти ангарные отсеки, используемые лишь пиратами и хаоситами, отличаются продвинутыми системами координации эскадрилий, когитаторами, просчитывающими оптимальное время и порядок вылета и захода на посадку, а также системой вокс-координации между мостиком, ангаром и эскадрильями.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -27,7 +27,9 @@
         "rating": "star,port"
       },
       {
-        "key": "controlFeatures"
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Подготовить эскадрилью"
       }
     ],
     "hull": {
@@ -51,9 +53,10 @@
       "damage": "",
       "crit": 0,
       "range": 0,
-      "arc": ""
+      "arc": "",
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Ангарные отсеки», стр. 66"
   },
   "_id": "oAH3LXMut7T6B99G",
   "effects": [],

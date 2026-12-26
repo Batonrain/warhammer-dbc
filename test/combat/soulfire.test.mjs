@@ -99,7 +99,7 @@ describe("Огонь Души: прибавка живёт в ChatMessage (wdbc-
     });
   });
 
-  it("чужое сообщение — правка уходит ГМу сокетом", async () => {
+  it("чужое сообщение — правка уходит МИ сокетом", async () => {
     const { applyBtn, btn } = buttons(12);
     const emitted = [];
     const prev = { socket: game.socket, users: game.users, user: game.user };

@@ -343,7 +343,7 @@ export async function showTipOverDialog(vehicle) {
         <div class="atk-dlg-row"><label>Высота уступа, м:</label><input id="tp-ledge" type="number" value="0" min="0" step="0.5"/></div>
         <div class="atk-range-info" style="font-size:0.82em;">
           Урон ${tipOverDamageFormula(size)} (по Размеру ${size}) в приземлившуюся сторону, её АР считается вдвое ниже (окр.▲).
-          С уступа +1 урон за каждые ½ м. Направление, если толчок не был направленным, выбирает ГМ.
+          С уступа +1 урон за каждые ½ м. Направление, если толчок не был направленным, выбирает МИ.
         </div>
       </form>`,
     buttons: {

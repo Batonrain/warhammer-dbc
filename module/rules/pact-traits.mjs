@@ -30,7 +30,7 @@ export const heartOfStoneGuards = (target, { heart = false } = {}) => !heart && 
 /** Строка Защиты Пакта для силы Телепатии по цели или "". */
 export function pactProtectionNote(target, discipline) {
   if (String(discipline || "").trim().toLowerCase() !== "telepathy" || !hasPactProtection(target)) return "";
-  return "Защита Пакта: разум цели прикрыт демоном-покровителем — телепатия «читает» мысли и эмоции, но получает ложь, которую создаёт демон (ГМ отвечает за него).";
+  return "Защита Пакта: разум цели прикрыт демоном-покровителем — телепатия «читает» мысли и эмоции, но получает ложь, которую создаёт демон (МИ отвечает за него).";
 }
 
 /** Испивающий Души: числа по W.b жертвы. */

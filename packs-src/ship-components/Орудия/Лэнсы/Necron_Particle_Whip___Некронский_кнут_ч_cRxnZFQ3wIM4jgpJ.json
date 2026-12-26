@@ -11,8 +11,8 @@
     "rarity": 5,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Penetrating: Armour, Holofields. Особое",
-    "description": "",
+    "aspects": "Xenotech (Necrons/D), Penetrating (Armour, Holofields), Особое",
+    "description": "<p>Корпускулярный кнут — грозное оружие, используемое некронами. Кнут использует плотно сфокусированный луч частиц, направляющий чрезвычайно мощный заряд энергии к цели. Этот разряд наносит колоссальный урон всем целям в радиусе взрыва.</p><p><strong>Корпускулярный заряд</strong>: если стрельба даёт 3+ Успехов, разряд игнорирует пустотные щиты.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -23,7 +23,9 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "xenotech"
+        "key": "xenotech",
+        "rating": "Necrons",
+        "rating2": "D"
       },
       {
         "key": "penetrating",
@@ -51,9 +53,11 @@
       "damage": "1d10+4",
       "crit": 2,
       "range": 9,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Лэнсы», стр. 66"
   },
   "_id": "cRxnZFQ3wIM4jgpJ",
   "effects": [],

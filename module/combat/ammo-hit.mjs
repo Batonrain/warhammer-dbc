@@ -30,7 +30,7 @@ async function knockTest(actor, char, mod, label) {
     if (Object.keys(f).length && !game.user?.isGM && actor.isOwner === false) foreign = true;
     else if (Object.keys(f).length) { await actor.update(f); fell = true; }
   }
-  return { t, line: `${esc(actor.name)}: ${label} (${t.eff}) — ${t.rv}, ${t.success ? "устоял" : fell ? "<b>сбит с ног</b>" : foreign ? "<b>сбит с ног</b> (Повален отметит Мастер)" : "провал (уже лежит или иммунен)"}` };
+  return { t, line: `${esc(actor.name)}: ${label} (${t.eff}) — ${t.rv}, ${t.success ? "устоял" : fell ? "<b>сбит с ног</b>" : foreign ? "<b>сбит с ног</b> (Повален отметит МИ)" : "провал (уже лежит или иммунен)"}` };
 }
 
 /** Гроза Ведьм: развеять одну поддерживаемую силу (выбор — окно, одна — сама). */

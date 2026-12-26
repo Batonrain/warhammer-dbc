@@ -8,11 +8,11 @@
     "power": 16,
     "space": 6,
     "sp": 3,
-    "rarity": 5,
+    "rarity": 2,
     "quality": "common",
     "hulls": "Линкоры",
     "aspects": "",
-    "description": "",
+    "description": "<p>Древний, но стандартный набор пустотных щитов для могучих линкоров флота.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -20,7 +20,7 @@
     "lcBonus": 0,
     "pcBonus": 0,
     "modChar": "voidShields",
-    "modValue": 4,
+    "modValue": 5,
     "shipProps": [],
     "hull": {
       "spaceMax": 0,
@@ -45,7 +45,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пустотные щиты», стр. 57"
   },
   "_id": "KXT8liUDX5288QWf",
   "effects": [],

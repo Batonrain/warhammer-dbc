@@ -11,8 +11,8 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Особое",
-    "description": "",
+    "aspects": "Overreach",
+    "description": "<p>Макробатареи оснащаются специальными механизмами, увеличивающими скорость снаряда и снижающими его отклонение. Эффект турбобатареи распространяется лишь на одну макробатарею. Это улучшение можно устанавливать несколько раз, всякий раз на новое орудие.</p><p><em><strong>Poor</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: </em><em><strong>RNG</strong></em><em> </em><em>макробатареи</em><em> падает на 1.</em></p><p><em><strong>Good</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: </em><em><strong>RNG</strong></em><em> </em><em>макробатареи</em><em> вырастает на 1.</em></p><p><em><strong>Best</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: </em><em>макробатарея</em><em> получает </em><em><strong>Aimer</strong></em><em><strong> (+5</strong></em><em><strong>)</strong></em><em>.</em></p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -21,7 +21,11 @@
     "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "overreach"
+      }
+    ],
     "hull": {
       "spaceMax": 0,
       "powerGen": 0,
@@ -45,7 +49,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Вооружение», стр. 91"
   },
   "_id": "SdnooWrgerkY1u6O",
   "effects": [],

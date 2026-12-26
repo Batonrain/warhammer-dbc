@@ -12,13 +12,13 @@ const viewer = (owners, flags = {}) => ({ uuid: "Actor.V", flags: { [NS]: flags 
   getFlag(ns, k) { return this.flags[ns]?.[k]; } });
 
 describe("observerOwnershipPatch", () => {
-  it("игроки-владельцы смотрящего получают Наблюдателя; ГМ и уже владеющие — нет", () => {
+  it("игроки-владельцы смотрящего получают Наблюдателя; МИ и уже владеющие — нет", () => {
     expect(observerOwnershipPatch({ ownership: { p2: 3 } }, viewer(["gm", "p1", "p2"]), users)).toEqual({ "ownership.p1": 2 });
     expect(observerOwnershipPatch({ ownership: {} }, viewer([]), users)).toEqual({});
   });
 });
 
-describe("observerGrant через ГМа", () => {
+describe("observerGrant через МИ", () => {
   const target = { uuid: "Actor.F" };
   const ctx = initiator => ({ initiatorOwned: true, initiator, target });
   it("только на связанного душой или на своего псайбера", () => {
@@ -37,7 +37,7 @@ describe("observerGrant через ГМа", () => {
     globalThis.game.user = { id: "p1", isGM: false };
   });
   afterEach(() => { Object.assign(globalThis.game, prev); });
-  it("игрок-владелец цели всё равно шлёт ГМу: права пишет только ГМ", async () => {
+  it("игрок-владелец цели всё равно шлёт МИ: права пишет только МИ", async () => {
     await writeViaGM({ uuid: "Actor.F", isOwner: true, update: async () => { throw new Error("не должен писать сам"); } },
       { kind: "observerGrant" }, viewer(["p1"]));
     expect(emitted).toHaveLength(1);

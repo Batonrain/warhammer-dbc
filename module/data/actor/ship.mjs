@@ -19,6 +19,13 @@ export class ShipData extends foundry.abstract.TypeDataModel {
       shipType:         str("transport", "Тип"),
       shipRelation:     str("neutral", "Отношение"),
       voidShieldsDown:  new BooleanField({ initial: false, label: "Пустотные щиты сбиты" }),
+      // Прочность щитов (Книга Пустоты v4, гл. V, rules/ship-power.mjs): погашено попаданий
+      // с начала своего СХ и «поднята только половина VS» после схлопывания/опускания.
+      shieldsSpent:     num(0, "Погашено щитами"),
+      shieldsHalf:      new BooleanField({ initial: false, label: "Щиты подняты наполовину" }),
+      // Распределение энергии (гл. V): режим до начала следующего СХ и орудие режима «Орудия».
+      powerMode:        str("even", "Распределение энергии"),
+      powerGun:         str("", "Орудие под усиленной энергией"),
       origin:           str("", "Происхождение"),
       captain:          str("", "Капитан"),
       influence:        num(0, "Влияние"),
@@ -26,6 +33,8 @@ export class ShipData extends foundry.abstract.TypeDataModel {
       passengersAboard: num(0, "Пассажиров на борту"),
       // Припасы: 6 — полный запас, дальше убывает по одному за переход.
       supplies:         new SchemaField({ value: num(6, "Запас") }, { label: "Припасы" }),
+      // Плазменный бак, туны (Книга Пустоты v4, гл. VIII). Пусто (null) — бак полон.
+      plasma:           new SchemaField({ value: new NumberField({ required: false, nullable: true, initial: null, min: 0, label: "Плазма" }) }, { label: "Плазма" }),
       defilement:       num(0, "Осквернение"),
       crewIsChaos:      new BooleanField({ initial: false, label: "Экипаж служит Хаосу" }),
       // Пророк Гэллерпокса (wdbc-1rno.1): заражена ли одна из жизнеобеспечивающих
@@ -47,7 +56,8 @@ export class ShipData extends foundry.abstract.TypeDataModel {
         detection:       num(0, "Обнаружение"),
         voidShields:     num(0, "Пустотные щиты"),
         armour:          num(0, "Броня"),
-        turretRating:    num(0, "Рейтинг турелей")
+        turretRating:    num(0, "Рейтинг турелей"),
+        hdw:             num(0, "Крейсерский ход (HDW)")
       }, { label: "Характеристики" }),
       hullIntegrity: new SchemaField({
         value: num(0, "Текущая"), max: num(0, "Максимум")
@@ -59,6 +69,16 @@ export class ShipData extends foundry.abstract.TypeDataModel {
         rating:     str("", "Выучка")
       }, { label: "Экипаж" }),
       officers: new ArrayField(new ObjectField(), { label: "Должности" }),
+      // Странности (Книга Пустоты v4, rules/ship-quirks.mjs): ключ строки таблицы
+      // и её постоянные Свойства с уже брошенными кубиками.
+      history: new SchemaField({
+        key:       str("", "Предыстория"),
+        shipProps: new ArrayField(new ObjectField(), { label: "Свойства Предыстории" })
+      }, { label: "Предыстория" }),
+      spirit: new SchemaField({
+        key:       str("", "Характер машинного духа"),
+        shipProps: new ArrayField(new ObjectField(), { label: "Свойства машинного духа" })
+      }, { label: "Характер машинного духа" }),
       notes:    new HTMLField({ initial: "", label: "Заметки" })
     };
   }

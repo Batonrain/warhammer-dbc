@@ -26,13 +26,13 @@ describe("Ожидание согласия Хориста", () => {
     await expect(w.promise).resolves.toBe(false);
     vi.useRealTimers();
   });
-  it("спрашивают активного игрока-владельца, не ГМа; нет такого — null", () => {
+  it("спрашивают активного игрока-владельца, не МИ; нет такого — null", () => {
     const ch = { uuid: "Actor.c" };
     const users = [{ id: "gm", active: true, isGM: true, character: ch }, { id: "p", active: true, isGM: false, character: ch }];
     expect(consentUserFor(ch, users).id).toBe("p");
     expect(consentUserFor(ch, [{ id: "p", active: false, isGM: false, character: ch }])).toBeNull();
   });
-  it("NPC без игрока-владельца — спрашивают активного ГМа (QA лист 7, fl-0)", () => {
+  it("NPC без игрока-владельца — спрашивают активного МИ (QA лист 7, fl-0)", () => {
     const npc = { uuid: "Actor.npc", testUserPermission: () => false };
     const users = [{ id: "p", active: true, isGM: false, character: { uuid: "Actor.pc" } }, { id: "gm", active: true, isGM: true }];
     expect(consentUserFor(npc, users).id).toBe("gm");
@@ -61,15 +61,15 @@ describe("Окно Хормейстера: статусы и «Не ждать»
 
 // Зеркало окна у ГМа/владельца Хормейстера (30.11, Сергей): события по сокету, «Не ждать» — хосту.
 import { onChoirConsentSkip, shouldMirrorTo } from "../../module/combat/choir-consent.mjs";
-describe("Окно ожидания Хора у ГМа", () => {
+describe("Окно ожидания Хора у МИ", () => {
   const master = { uuid: "Actor.m", testUserPermission: (u) => u.id === "own" };
-  it("зеркало видят ГМ и владелец Хормейстера, не хост и не посторонний", () => {
+  it("зеркало видят МИ и владелец Хормейстера, не хост и не посторонний", () => {
     expect(shouldMirrorTo({ id: "gm", isGM: true }, "host", master)).toBe(true);
     expect(shouldMirrorTo({ id: "own", isGM: false }, "host", master)).toBe(true);
     expect(shouldMirrorTo({ id: "x", isGM: false }, "host", master)).toBe(false);
     expect(shouldMirrorTo({ id: "host", isGM: true }, "host", master)).toBe(false);
   });
-  it("хост рассылает старт и статусы; «Не ждать» у ГМа уходит хосту и завершает ожидание", async () => {
+  it("хост рассылает старт и статусы; «Не ждать» у МИ уходит хосту и завершает ожидание", async () => {
     const sent = [], gmEvents = [];
     let groupId = "";
     globalThis.Hooks = { callAll: (name, d) => { if (name === "wdbcChoirConsentStart") groupId = d.groupId; } };

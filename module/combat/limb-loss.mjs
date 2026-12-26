@@ -18,6 +18,7 @@ import { isHandShield } from "./hand-shield.mjs";
 import { CONDITIONS_DEF } from "../constants/conditions.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { worldAndTokenActors } from "../migrations/unlinked-tokens.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -28,7 +29,7 @@ const NS = "warhammer-dbc";
  */
 export async function sweepLimbLossGangrene(worldTime) {
   if (!game.users?.activeGM || game.user?.id !== game.users.activeGM.id) return;
-  for (const actor of game.actors ?? []) {
+  for (const actor of worldAndTokenActors()) {
     for (const { key, side } of dueLimbLossGangreneSides(actor.system, worldTime)) {
       const roll = await new Roll("1d10").evaluate();
       const gangrene = roll.total <= 8;

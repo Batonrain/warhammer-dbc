@@ -145,7 +145,7 @@ describe("rollSuppressionTest: рукопашный контакт — имму�
 
 // «Заведомо безопасно» (стр. 33, wdbc-x1nz.2.62) — галочка ГМа на карточке
 // атаки (attack-card.mjs), передаётся сюда уже прочитанным булевым флагом.
-describe("rollSuppressionTest: safeOverride — ГМ отметил «заведомо безопасно»", () => {
+describe("rollSuppressionTest: safeOverride — МИ отметил «заведомо безопасно»", () => {
   it("safeOverride: true — авто-успех, тест не катается", async () => {
     captured.dice = [];
     const a = actor({ wp: 40 });

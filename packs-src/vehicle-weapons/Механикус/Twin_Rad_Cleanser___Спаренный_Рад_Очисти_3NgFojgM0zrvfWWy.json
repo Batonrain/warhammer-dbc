@@ -46,6 +46,9 @@
       },
       {
         "key": "radiationSourced"
+      },
+      {
+        "key": "cognis"
       }
     ],
     "needsRecharge": false,

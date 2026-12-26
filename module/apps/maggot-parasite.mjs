@@ -69,7 +69,7 @@ async function _reassignActiveCharacter(oldHostActor, newHostActor) {
     await game.users.get(userId).update({ character: newHostActor.id });
     return { ok: true };
   }
-  ui.notifications?.warn("Сменить активный лист может ГМ или сам игрок-носитель — сделайте это вручную (Настройки пользователя).");
+  ui.notifications?.warn("Сменить активный лист может МИ или сам игрок-носитель — сделайте это вручную (Настройки пользователя).");
   return { ok: false };
 }
 

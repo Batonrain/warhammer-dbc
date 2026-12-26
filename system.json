@@ -459,6 +459,18 @@
       }
     },
     {
+      "name": "book-logis",
+      "label": "Логис-келья",
+      "path": "packs/book-logis",
+      "type": "JournalEntry",
+      "system": "warhammer-dbc",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER",
+        "GAMEMASTER": "OWNER"
+      }
+    },
+    {
       "name": "book-core",
       "label": "DoomBC — Основная книга",
       "path": "packs/book-core",
@@ -670,6 +682,11 @@
       "packs": [],
       "folders": [
         {
+          "name": "Логис-келья",
+          "sorting": "m",
+          "packs": ["book-logis"]
+        },
+        {
           "name": "Основная книга",
           "sorting": "m",
           "packs": [
@@ -833,6 +850,7 @@
       "character": { "htmlFields": ["notes", "limitedVisionData"] },
       "ship": { "htmlFields": ["notes"] },
       "starSystem": { "htmlFields": ["description", "gmNotes"] },
+      "planet": { "htmlFields": ["description", "notes", "gmNotes"] },
       "horde": { "htmlFields": ["notes", "gmNotes"] },
       "vehicle": { "htmlFields": ["notes", "gmNotes"] },
       "daemon": { "htmlFields": ["notes", "limitedVisionData"] },

@@ -35,6 +35,9 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { tokensWithinRadius } from "../rules/aoe-target.mjs";
+import { handOffToGM, sceneActors } from "./gm-run.mjs";
+import { esc } from "../helpers/utils.mjs";
+import { actorsInPlay } from "../rules/psy-casters.mjs";
 
 /** Актор снимает СВОИ активные боевые наркотики — {names, updates}. */
 function clearOwnDrugs(actor) {
@@ -76,7 +79,7 @@ function clearOwnSustainedPowers(actor) {
 function foreignSustainedPowersTargeting(targetActor) {
   if (typeof game === "undefined" || !targetActor?.uuid) return [];
   const out = [];
-  for (const caster of game.actors ?? []) {
+  for (const caster of actorsInPlay()) {
     if (caster === targetActor) continue;
     for (const item of caster?.items ?? []) {
       if (item.type !== "psychicPower" || !item.system?.isSustained) continue;
@@ -118,6 +121,25 @@ export async function purgeBattleBuffsFrom(targetActor) {
   };
 }
 
+/** Карточка итога волны — общая для скрипта Мутации и для ГМа, исполняющего волну за игрока. */
+export async function purityOfBattleCard(actor, radius, summaries) {
+  const lines = (summaries ?? []).map(s => {
+    const parts = [];
+    if (s.drugs.length) parts.push("наркотики: " + s.drugs.map(esc).join(", "));
+    if (s.powers.length) parts.push("психосилы: " + s.powers.map(esc).join(", "));
+    return esc(s.name) + " — " + parts.join("; ");
+  });
+  await ChatMessage.create(ChatMessage.applyRollMode({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="wh-roll-result">
+      <div class="roll-header">Чистота Битвы — ${esc(actor?.name ?? "")}</div>
+      <div class="roll-threshold">Полное действие: сферическая волна радиусом ${radius}м.</div>
+      <div class="roll-threshold">${lines.length ? lines.join("<br>") : "Ни у кого в радиусе не было активных наркотиков/психосил, снимать нечего."}</div>
+      <div class="roll-threshold">Техночудеса эта волна не снимает — в системе у них нет отслеживаемого состояния «поддерживается». Затронутые не могут подвергаться снятым эффектам ПОВТОРНО до конца боя/сцены — отметьте это условие вручную.</div>
+    </div>`
+  }, game.settings.get("core", "rollMode")));
+}
+
 /**
  * Вся сферическая волна разом — все токены в радиусе Cor.b м от кастера,
  * ВКЛЮЧАЯ его самого (книга не оговаривает исключение — "со всех
@@ -125,6 +147,8 @@ export async function purgeBattleBuffsFrom(targetActor) {
  * по каждому затронутому актору (только те, у кого реально что-то снято).
  */
 export async function purityOfBattleWave(casterTokenDoc, radiusMeters) {
+  // Чужие на сцене — волну целиком гонит ГМ, итог шлёт своей карточкой (null — карточку здесь не печатать).
+  if (handOffToGM(casterTokenDoc?.actor, "purityOfBattle", { tokenUuid: casterTokenDoc?.uuid, radius: radiusMeters }, sceneActors(casterTokenDoc))) return null;
   const targets = tokensWithinRadius(casterTokenDoc, radiusMeters, { includeSelf: true });
   const summaries = [];
   for (const tokenDoc of targets) {

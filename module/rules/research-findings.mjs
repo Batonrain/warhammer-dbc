@@ -42,7 +42,7 @@ const KIND_LABELS = {
 };
 export function researchKindLabel(kind) { return KIND_LABELS[kind] || kind || ""; }
 
-const PSYCHIC_REMINDER = "Открыто Исследованием — ГМ назначает механику силы/ритуала/вязи; псайкер всё равно должен потратить Опыт, чтобы изучить и использовать результат (книга, «Психические Исследования»).";
+const PSYCHIC_REMINDER = "Открыто Исследованием — МИ назначает механику силы/ритуала/вязи; псайкер всё равно должен потратить Опыт, чтобы изучить и использовать результат (книга, «Психические Исследования»).";
 
 function psychicItemData(title, resultTypeKey) {
   const def = PSYCHIC_RESULT_TYPES.find(t => t.key === resultTypeKey) || PSYCHIC_RESULT_TYPES[0];

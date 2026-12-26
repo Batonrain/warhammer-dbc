@@ -40,7 +40,7 @@ SOURCES = {
     "power-armour":     (SRC, "Силовая броня_ без шлема и особенности.md"),
     "toad-psykers":     (SRC, "Книга Псайкеров.md"),
     "tyranids":         (SRC, "Книга Тиранидов.md"),
-    "void":             (SRC, "Книга Пустоты.md"),
+    "void":             (SRC, "DoomBC_Void.docx"),   # v4 от 23.12.2026
 }
 
 CORPUS = []

@@ -8,11 +8,11 @@
     "power": 6,
     "space": 3,
     "sp": 4,
-    "rarity": 3,
+    "rarity": 2,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "",
-    "description": "",
+    "aspects": "Archeotech, Volkite",
+    "description": "<p>Древние технологии волкитного оружия нашли своё применение и в судостроении. И хотя в М41 эта технология почти утрачена, многие корабли, заставшие времена Великого крестового похода, всё ещё несут на себе это грозное термическое оружие.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -50,9 +50,11 @@
       "damage": "1d10+2",
       "crit": 5,
       "range": 4,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 70"
   },
   "_id": "RPvZWASnJYZwLUHv",
   "effects": [],

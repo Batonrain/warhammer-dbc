@@ -21,7 +21,7 @@ const master = (items = []) => ({
 });
 
 describe("Порог теста Лояльности", () => {
-  it("равен текущей Лояльности, а не максимуму, плюс модификатор ГМа", () => {
+  it("равен текущей Лояльности, а не максимуму, плюс модификатор МИ", () => {
     const m = minion({ loyalty: 40 });
     m.system.loyalty.value = 25;
     expect(loyaltyThreshold(m)).toBe(25);
@@ -54,7 +54,7 @@ describe("Монозависимый перебрасывает неудачны
 });
 
 describe("Последствия", () => {
-  it("провал приказа в бою — ГМ берёт Миньона на себя; вне боя — нет", () => {
+  it("провал приказа в бою — МИ берёт Миньона на себя; вне боя — нет", () => {
     expect(loyaltyConsequence("risk", false, { inCombat: true }).gmControl).toBe(true);
     expect(loyaltyConsequence("risk", false, { inCombat: false }).gmControl).toBe(false);
     expect(loyaltyConsequence("risk", true, { inCombat: true }).gmControl).toBe(false);

@@ -104,7 +104,7 @@ export async function nurgleIconTurnStart(actor) {
 
 /** Кнопка предмета: посвятить икону Богу. */
 export async function dedicateExaltedIcon(item) {
-  if (!item?.isOwner) return "Посвятить икону может её владелец или Мастер.";
+  if (!item?.isOwner) return "Посвятить икону может её владелец или МИ.";
   const cur = item.flags?.[NS]?.[EXALTED_ICON_GOD_FLAG] ?? "";
   const options = [`<option value="">— Бог Покровительства несущего —</option>`,
     ...ICON_GODS.map(g => `<option value="${g}" ${g === cur ? "selected" : ""}>${ICON_GOD_LABELS[g]}</option>`)].join("");

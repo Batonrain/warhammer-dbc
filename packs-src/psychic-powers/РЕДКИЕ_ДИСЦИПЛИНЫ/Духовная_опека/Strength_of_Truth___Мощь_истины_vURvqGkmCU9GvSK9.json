@@ -1,0 +1,46 @@
+{
+  "name": "Strength of Truth / Мощь истины",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "9kIVM1shSIxahc5n",
+  "system": {
+    "description": "<p>Вера псайкера через варп укрепляет умы союзников. Псайкер выбирает в пределах дальности одного союзника или до ½PR союзников (окр. ▲), себя выбрать нельзя. Пока сила поддерживается, они получают +5 к <strong>P</strong> и <strong>I</strong> и ещё +5 за каждый Успех псайкера (не больше +5×<strong>PR</strong>). Кроме того, псайкер может потратить своё Очко Бесчестия, чтобы вернуть потраченное Очко Бесчестия союзнику под этой силой.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок; в списке «Разобрать».",
+    "cost": 300,
+    "discipline": "soulWard",
+    "subtype": "",
+    "powerType": "concentration",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Chorus of the Righteous",
+    "prRequired": 4,
+    "testChar": "wp",
+    "testMod": -10,
+    "action": "half",
+    "range": "2 м × PR",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Концентрация. Психотест: W −10. Треб.: PR 4+, Chorus of the Righteous. Вера псайкера через варп укрепляет умы союзников. Псайкер выбирает в пределах дальности одного союзника или до ½PR союзников (окр. ▲), себя выбрать нельзя. Пока сила поддерживается, они получают +5 к P и I и ещё +5 за каждый Успех псайкера (не больше +5×PR). Кроме того, псайкер может потратить своё Очко Бесчестия, чтобы вернуть потраченное Очко Бесчестия союзнику под этой силой.",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Новые дисциплины», стр. 184"
+  },
+  "_id": "vURvqGkmCU9GvSK9",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!vURvqGkmCU9GvSK9"
+}

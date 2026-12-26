@@ -94,7 +94,7 @@ describe("Пропустить: куда встаёт атакующий", () =>
     expect(passByDestination({ x: 500, y: 500 }, { x: 500, y: 400 }, grid)).toEqual({ x: 500, y: 600, rotation: 0 });
   });
 
-  it("ГМ ставит токен сам по токенам сцены; клиентская точка не принимается", async () => {
+  it("МИ ставит токен сам по токенам сцены; клиентская точка не принимается", async () => {
     const { performPassByMove } = await import("../../module/combat/raven.mjs");
     const { checkTargetWrite } = await import("../../module/combat/gm-relay.mjs");
     const ravenActor = { uuid: "Actor.raven", id: "raven", items: [it_("talent", "Pass By / Пропустить")] };

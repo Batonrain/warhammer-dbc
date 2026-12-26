@@ -146,7 +146,7 @@ async function migrateOneActorBornForWar(actor) {
  */
 export async function migrateBornForWarDivination() {
   if (!game.user?.isGM) {
-    ui.notifications?.warn("Правка Предсказания «Ты рождён для войны»: только для ГМа.");
+    ui.notifications?.warn("Правка Предсказания «Ты рождён для войны»: только для МИ.");
     return;
   }
   let fixed = 0;

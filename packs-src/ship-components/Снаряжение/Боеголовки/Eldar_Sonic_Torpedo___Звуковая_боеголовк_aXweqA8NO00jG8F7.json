@@ -1,0 +1,36 @@
+{
+  "name": "Eldar Sonic Torpedo / Звуковая боеголовка эльдар",
+  "type": "cargo",
+  "img": "systems/warhammer-dbc/assets/item-icons/cargo.svg",
+  "folder": "9IUXJFJLiOCRnPuh",
+  "system": {
+    "cargoType": "ammo",
+    "lc": 1,
+    "quantity": 1,
+    "quality": "common",
+    "baseRarity": "",
+    "rarity": 5,
+    "description": "<p><strong>SPD 10 · Урон 2d10+5 · Крит 10 · RNG 20 ПЕ · Penetrating (Armour), Особое</strong></p><p>Изящная торпеда эльдар, что взрывается не огнём, а резонансом. Звуковой удар проходит сквозь броню, как сквозь воздух, и раскалывает переборки изнутри. Двигатель у неё слабый, и далеко она не летит.</p><p><strong>Резонанс:</strong> урон звуковой боеголовки игнорирует броню цели.</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIII: Снаряжение, «Торпеды», стр. 175"
+  },
+  "_id": "aXweqA8NO00jG8F7",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0,
+    "ezwAfZRyYM6SLFHL": 3
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782082311827,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!aXweqA8NO00jG8F7"
+}

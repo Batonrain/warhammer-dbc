@@ -42,7 +42,7 @@ describe("блок «Засечь» в карточке активации", () 
   });
 });
 
-describe("Инфо Парирование через ГМа (infoParryCancel)", () => {
+describe("Инфо Парирование через МИ (infoParryCancel)", () => {
   const parrier = (...names) => ({ uuid: "Actor.p", items: names.map(n => ({ type: "techPower", name: n, system: {} })) });
   const ctx = initiator => ({ initiatorOwned: true, initiator });
   const op = (o = {}) => ({ kind: "infoParryCancel", refundEnergy: 2, leech: 0, itemId: "", ...o });
@@ -101,7 +101,7 @@ describe("Инфо Парирование: запись на активатор�
     await performTargetWrite(activator({ item: it }), op({ itemId: it.id }));
     expect(it.unset).toContain("psyTimed");
   });
-  it("одна активация — одна отмена: вторая запись ничего не делает, ГМ-проверка отказывает", async () => {
+  it("одна активация — одна отмена: вторая запись ничего не делает, МИ-проверка отказывает", async () => {
     const a = activator({ energy: 0, max: 10 });
     await performTargetWrite(a, op());
     expect(a.system.energy.value).toBe(3);

@@ -273,9 +273,9 @@ export async function performInfoParry(actor, d = {}) {
       const now = num(actor.system?.cognition?.value);
       if (got) await actor.update({ "system.cognition.value": max > 0 ? Math.min(max, now + got) : now + got });
       lines.push(`🩸 Инфо Пиявка: ${esc(activator.name)} −${got} ⚙, ${esc(actor.name)} +${got} ⚙.`);
-      if (before < leech) lines.push(`Не хватило ${leech - before} ⚙ — ${esc(activator.name)} тратит недостающее Процессом в начале своего Хода, и тогда ${esc(actor.name)} получает их (Мастеру).`);
+      if (before < leech) lines.push(`Не хватило ${leech - before} ⚙ — ${esc(activator.name)} тратит недостающее Процессом в начале своего Хода, и тогда ${esc(actor.name)} получает их (МИ).`);
     }
-    if (!ok) lines.push("Мастера нет в игре — вернуть ⚡ и снять Процесс у активатора некому, сделайте вручную.");
+    if (!ok) lines.push("МИ нет в игре — вернуть ⚡ и снять Процесс у активатора некому, сделайте вручную.");
   }
 
   await postTestCard(actor, {
@@ -283,7 +283,7 @@ export async function performInfoParry(actor, d = {}) {
     threshold: rollStatLine({ label: "Tech-Use(I) vss", base: mine.base, parts: mine.parts, threshold: mine.threshold, rv: myRv }),
     lines: lines.map(small),
     outcome: outcomeHtml(won, won ? `Чудо отменено — разница ${result.margin} ${_degWord(result.margin)}`
-      : result.winner === null ? "Ничья — решает Мастер" : "Чудо прорвалось — код не остановлен")
+      : result.winner === null ? "Ничья — решает МИ" : "Чудо прорвалось — код не остановлен")
   }, { rolls });
   return { won, margin: result.margin };
 }

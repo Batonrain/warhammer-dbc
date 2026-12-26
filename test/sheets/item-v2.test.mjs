@@ -20,6 +20,7 @@ describeV2Sheet(WarhammerItemSheet, {
   template: [
     "templates/item/item-sheet.hbs",
     "templates/item/parts/armor.hbs",
+    "templates/item/parts/celestial-body.hbs",
     "templates/item/parts/component.hbs",
     "templates/item/parts/disease.hbs",
     "templates/item/parts/gear.hbs",

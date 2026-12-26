@@ -11,8 +11,8 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Рейдеры, Фрегаты",
-    "aspects": "Control Features: Command/+5",
-    "description": "",
+    "aspects": "Aimer (+5), Control Features (+5/Command), Robust Design (3)",
+    "description": "<p>Мостик был модифицирован для того, чтобы предоставить хозяину корабля полный контроль над его судном.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -27,7 +27,9 @@
         "rating": 5
       },
       {
-        "key": "controlFeatures"
+        "key": "controlFeatures",
+        "rating": 5,
+        "rating2": "Command"
       },
       {
         "key": "robustDesign",
@@ -57,7 +59,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Мостик», стр. 62"
   },
   "_id": "EnN9QUdPeiCPjBDa",
   "effects": [],

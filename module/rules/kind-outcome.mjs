@@ -406,7 +406,7 @@ export async function resolveKindOutcome(actor, { baseEff, rv, ctx, combined, ex
     const testKey = ctx?.skill ? `skill:${ctx.skill}` : (ctx?.char ? `char:${ctx.char}` : prev.testKey ?? null);
     await actor.setFlag("warhammer-dbc", flagPath, { accumulated, target: extended.goal, label: extended.label, testKey });
     extendedLine = `<div class="roll-threshold">📈 Расширенный «${esc(extended.label)}»: ${gain >= 0 ? "+" : "−"}${Math.abs(gain)} → Банк <b>${accumulated}</b>/${extended.goal}${done ? " — <b>ГОТОВО</b>" : ""}${
-      critLoss ? ` · Критический Провал: −${critLoss} из Банка (ГМ может поправить до 5–15 полем «±» на панели)` : ""}</div>`;
+      critLoss ? ` · Критический Провал: −${critLoss} из Банка (МИ может поправить до 5–15 полем «±» на панели)` : ""}</div>`;
   }
 
   let opposedLine = "";
@@ -431,7 +431,7 @@ export async function resolveKindOutcome(actor, { baseEff, rv, ctx, combined, ex
     const result = egomaniaOverrideResult(actor, ctx?.skill,
       "mine", resolveOpposed(mine, theirs, { safe: !!opposed.safe }));
     const winnerLabel = result.winner === "mine" ? "Вы побеждаете"
-      : result.winner === "theirs" ? "Соперник побеждает" : "Ничья — решает ГМ";
+      : result.winner === "theirs" ? "Соперник побеждает" : "Ничья — решает МИ";
     const unnaturalNote = result.unnaturalTieBreak
       ? ` <span class="roll-dlg-note">(🧬 Сверхъестественная Характеристика уравняла исход)</span>` : "";
     opposedLine = `<div class="roll-threshold">⚔ ${winnerLabel}${result.winner ? `, margin <b>${result.margin}</b>` : ""}${unnaturalNote}</div>`;

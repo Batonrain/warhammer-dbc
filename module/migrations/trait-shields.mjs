@@ -23,7 +23,7 @@ async function migrateOneActor(actor) {
 }
 
 export async function migrateTraitShields({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Встроенные щиты Черт: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Встроенные щиты Черт: только для МИ."); return; }
   let fixed = 0, failed = 0;
   const guarded = async (what, fn) => {
     try { fixed += await fn(); }

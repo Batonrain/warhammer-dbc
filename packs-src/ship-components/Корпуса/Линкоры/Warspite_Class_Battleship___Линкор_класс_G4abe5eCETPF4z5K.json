@@ -1,0 +1,55 @@
+{
+  "name": "Warspite Class Battleship / Линкор класса «Озлобленный»",
+  "type": "shipHull",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "7XIWvIQncI4e71zW",
+  "system": {
+    "hullClass": "Линкоры",
+    "sp": 100,
+    "rarity": 4,
+    "quality": "common",
+    "qualityPicks": [],
+    "qualityCustom": false,
+    "aspects": "",
+    "description": "",
+    "notes": "",
+    "shipProps": [],
+    "hull": {
+      "spaceMax": 119,
+      "powerGen": 0,
+      "turnArc": "45°",
+      "weaponCapacity": "Н1, НП1, ПБ3, ЛБ3",
+      "hullIntegrity": 125,
+      "crew": 160000
+    },
+    "chars": {
+      "speed": 4,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 23,
+      "turretRating": 4,
+      "hdw": 5
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линкоры», стр. 50"
+  },
+  "_id": "G4abe5eCETPF4z5K",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782051270642,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!G4abe5eCETPF4z5K"
+}

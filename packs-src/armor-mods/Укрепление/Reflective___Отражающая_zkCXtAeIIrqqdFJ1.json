@@ -5,7 +5,7 @@
   "folder": "3S2DLJENpK7spDrg",
   "system": {
     "description": "Зеркальная поверхность: +3 AP против E(Ls) и −15 на Stealth. Не работает, если броня в грязи/крови.",
-    "notes": "Механизировано (wdbc-q0q8): +3 AP против E(Ls) — эффект system.absorption.vsSubtype.laser. −15 на Stealth — запись Конструктора (сверка core, пачка 4). Условие «не работает в грязи/крови» решает ГМ.",
+    "notes": "Механизировано (wdbc-q0q8): +3 AP против E(Ls) — эффект system.absorption.vsSubtype.laser. −15 на Stealth — запись Конструктора (сверка core, пачка 4). Условие «не работает в грязи/крови» решает МИ.",
     "category": "armor",
     "modGroup": "reinforcement",
     "requirement": "Любая. Установка: Tech-Use+0 или Trade (Armourer)+20 (если не с бронёй).",

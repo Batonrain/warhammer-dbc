@@ -38,7 +38,7 @@
             {{#if (or energy.canRelieveFatigue energy.canCharge energy.canMotive)}}
             <div class="tg-coil-actions">
               {{#if energy.canRelieveFatigue}}<button type="button" class="coil-fatigue-btn" title="Катушка Потенции: снять 1 Усталость за {{energy.fatigueCost}} заряда (потребность во сне остаётся)">−1 Усталость ({{energy.fatigueCost}}⚡)</button>{{/if}}
-              {{#if energy.canCharge}}<button type="button" class="coil-charge-btn" title="Электу-Индукторы: полное действие, Tech-Use+0 — 1 заряд за каждый Успех до максимума (мощность сети/батареи — решение ГМа)">⚡ Зарядка (Tech-Use)</button>{{/if}}
+              {{#if energy.canCharge}}<button type="button" class="coil-charge-btn" title="Электу-Индукторы: полное действие, Tech-Use+0 — 1 заряд за каждый Успех до максимума (мощность сети/батареи — решение МИ)">⚡ Зарядка (Tech-Use)</button>{{/if}}
               {{#if energy.canMotive}}<button type="button" class="coil-motive-btn" title="Мотивное Причастие: отметьте цель в базовом контакте; раз в Ход, свободное действие — до 3 своих ⚡ в её Катушки Потенции">Причастие ⚡</button>{{/if}}
             </div>
             {{/if}}

@@ -11,7 +11,7 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "Особое",
+    "aspects": "Control Features (+10/Tech-Use при Длительном ремонте и реквизиция на ремонт HI), Особое",
     "description": "<p>Легкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры</p>",
     "notes": "",
     "essential": false,
@@ -21,7 +21,13 @@
     "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Tech-Use при Длительном ремонте и реквизиция на ремонт HI"
+      }
+    ],
     "hull": {
       "spaceMax": 0,
       "powerGen": 0,
@@ -45,7 +51,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Ресурсы и промышленность», стр. 104"
   },
   "_id": "ZbR6GMihREXk2y1R",
   "effects": [],

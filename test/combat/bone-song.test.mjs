@@ -50,7 +50,7 @@ function scene(tokens) { return { grid, tokens: { contents: tokens } }; }
 afterEach(() => { resetCaptured(); globalThis.game.combat = undefined; });
 
 describe("isBonesingerMaster / boneSongMax", () => {
-  it("Мастер — только grade:master на пути bonesinger", () => {
+  it("МИ — только grade:master на пути bonesinger", () => {
     expect(isBonesingerMaster(bonesinger({ paths: [{ key: "bonesinger", grade: "master" }] }))).toBe(true);
     expect(isBonesingerMaster(bonesinger({ paths: [{ key: "bonesinger", grade: "next" }] }))).toBe(false);
     expect(isBonesingerMaster(bonesinger({ paths: [{ key: "warlock", grade: "master" }] }))).toBe(false);
@@ -67,11 +67,11 @@ describe("boneSongSizeReduction", () => {
   it("Размер < 4 — без снижения", () => {
     expect(boneSongSizeReduction(bonesinger(), 3)).toBe(0);
   });
-  it("Размер 4+ без Мастера — Размер+1", () => {
+  it("Размер 4+ без МИ — Размер+1", () => {
     expect(boneSongSizeReduction(bonesinger(), 4)).toBe(5);
     expect(boneSongSizeReduction(bonesinger(), 6)).toBe(7);
   });
-  it("Размер 4+ с Мастером — без снижения", () => {
+  it("Размер 4+ с МИ — без снижения", () => {
     const master = bonesinger({ paths: [{ key: "bonesinger", grade: "master" }] });
     expect(boneSongSizeReduction(master, 6)).toBe(0);
   });
@@ -98,7 +98,7 @@ describe("applyBoneSongSingle", () => {
     expect(target.system.damageStates).toEqual([]);
   });
 
-  it("снижает восстановление у Размера 4+ без Мастера", async () => {
+  it("снижает восстановление у Размера 4+ без МИ", async () => {
     const caster = bonesinger({ felBonus: 3 });
     const target = vehicle({ size: 6, structValue: 0, structMax: 100 });
     captured.dice = [1]; // 1d10=1, +3 = 4, −(6+1)=7 → floor 0

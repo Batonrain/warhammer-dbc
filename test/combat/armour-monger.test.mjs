@@ -76,7 +76,7 @@ describe("Бронник: сброс в полночь по Календарю",
     expect(a.getFlag("warhammer-dbc", "armourMonger")).toBeUndefined();
   });
 
-  it("загрузка мира (ГМ): метка прошлых суток снимается, сегодняшняя остаётся", async () => {
+  it("загрузка мира (МИ): метка прошлых суток снимается, сегодняшняя остаётся", async () => {
     const stale = makeActor(); await stale.setFlag("warhammer-dbc", "armourMonger", { day: 9 });
     const fresh = makeActor(); await fresh.setFlag("warhammer-dbc", "armourMonger", { day: 10 });
     const savedActors = globalThis.game.actors, savedUser = globalThis.game.user;
@@ -91,7 +91,7 @@ describe("Бронник: сброс в полночь по Календарю",
     expect(fresh.getFlag("warhammer-dbc", "armourMonger")).toEqual({ day: 10 });
   });
 
-  it("загрузка мира у не-ГМа ничего не трогает", async () => {
+  it("загрузка мира у не-МИ ничего не трогает", async () => {
     const stale = makeActor(); await stale.setFlag("warhammer-dbc", "armourMonger", { day: 9 });
     const savedActors = globalThis.game.actors;
     globalThis.game.actors = [stale];

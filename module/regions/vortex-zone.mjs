@@ -45,8 +45,10 @@ import { SCATTER_ROSE } from "../combat/scatter.mjs";
 import { itemHasName } from "../rules/predicates.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { spendReaction, canSpendReaction } from "../combat/action-economy.mjs";
-import { rollStatLine } from "../helpers/test-card.mjs";
+import { rollStatLine, rollModeData } from "../helpers/test-card.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
+import { placeZoneRegion } from "./zone-place.mjs";
+import { runOnGM } from "../combat/gm-run.mjs";
 
 // Foundry v14: системный тип, без префикса пакета — см. остальные *_ZONE_TYPE.
 export const VORTEX_ZONE_TYPE = "vortexZone";
@@ -175,12 +177,13 @@ export async function placeVortexZone(shape, xValue, ownerUuid, itemUuid, name =
   // elevation:{bottom:0, top:xValue} — та же сфера-приближение, что у
   // placeAttackTemplate/placeLingerZone/placeGravitonZone (wdbc-x1nz.2):
   // «Blast (X)» книги — тот же X, что и радиус зоны в метрах.
-  const region = await canvas.regions.placeRegion({
+  const region = await placeZoneRegion({
     name,
     shapes: [shape],
     color: game.user.color.toString(),
     highlightMode: "coverage",
     displayMeasurements: true,
+    visibility: CONST.REGION_VISIBILITY.ALWAYS,
     elevation: { bottom: 0, top: Math.max(1, Number(xValue) || 0) },
     behaviors: [{
       name: "Вихрь Рока",
@@ -227,7 +230,7 @@ async function _resolveTurnStart(region, behavior) {
   if (!controllerActor) return;
 
   const outcome = await rollSustainTest(controllerActor, sys.xValue);
-  await ChatMessage.create({ speaker: { alias: "Система" }, content: sustainCardHtml(controllerActor.name, outcome, { isController: true }), rolls: [outcome.roll] });
+  await ChatMessage.create(rollModeData({ speaker: { alias: "Система" }, content: sustainCardHtml(controllerActor.name, outcome, { isController: true }), rolls: [outcome.roll] }));
 
   if (outcome.success) {
     await behavior.update({
@@ -332,6 +335,8 @@ async function _inviteReactors(region, behavior, controllerActor) {
  * новым контролёром и получает кнопки траты Успехов.
  */
 export async function reactToVortex(reactingActor, { regionId, sceneId, behaviorId }) {
+  // Поведение зоны правит только ГМ — игрок отдаёт весь перехват ему (аудит 25.12, порция 3).
+  if (runOnGM(reactingActor, "vortexReact", { regionId, sceneId, behaviorId })) return;
   const scene = game.scenes?.get(sceneId) ?? canvas?.scene;
   const region = scene?.regions?.get(regionId);
   const behavior = region?.behaviors?.get(behaviorId);
@@ -350,7 +355,7 @@ export async function reactToVortex(reactingActor, { regionId, sceneId, behavior
   };
 
   const won = beatsChampion(outcome, champion);
-  await ChatMessage.create({ speaker: { alias: "Система" }, content: sustainCardHtml(reactingActor.name, outcome), rolls: [outcome.roll] });
+  await ChatMessage.create(rollModeData({ speaker: { alias: "Система" }, content: sustainCardHtml(reactingActor.name, outcome), rolls: [outcome.roll] }));
 
   if (!won) {
     return ChatMessage.create({
@@ -403,6 +408,13 @@ export async function spendVortexSuccess({ regionId, sceneId, behaviorId }, acti
   const behavior = region?.behaviors?.get(behaviorId);
   if (!region || !behavior || behavior.type !== VORTEX_ZONE_TYPE) {
     return ui.notifications?.warn("Вихрь уже не существует (развеялся/удалён).");
+  }
+  // Тратит контролёр; у игрока — через ГМа (правка поведения ему запрещена).
+  if (!game.user.isGM) {
+    const controller = await fromUuid(behavior.system.controllerUuid).catch(() => null);
+    if (!controller?.isOwner) return ui.notifications?.warn("Успехи Вихря тратит его контролёр.");
+    runOnGM(controller, "vortexSpend", { regionId, sceneId: scene.id, behaviorId, action: String(action) });
+    return;
   }
   const left = behavior.system.spendLeft ?? 0;
   if (left <= 0) return ui.notifications?.warn("Успехи уже потрачены.");

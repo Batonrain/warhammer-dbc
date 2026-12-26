@@ -37,7 +37,7 @@ async function migrateOne(actor, items = actor.items) {
 }
 
 export async function migrateGrantedPowerCosts({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Цены выданных сил: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Цены выданных сил: только для МИ."); return; }
   let updated = 0, failed = 0;
   const guarded = async (what, fn) => {
     try { updated += await fn(); }

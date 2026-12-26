@@ -186,3 +186,33 @@ describe("Переброс на Трудном Ландшафте — тольк
     expect(captured.chat.at(-1).content).toContain("Босоногий (Трудный Ландшафт): отброшено");
   });
 });
+
+// Аудит 25.12, «досчитать руками»: Гравитонное (core стр. 168) — провал на 5+ в аномалии подбрасывает на 1d10м.
+describe("Гравитонная аномалия — подброс на 1d10м", () => {
+  const gravTokenDoc = () => ({
+    regions: new Set([{
+      behaviors: [
+        { type: "gravitonZone", disabled: false, system: { attackerUuid: "Actor.s", radiusMeters: 3 } },
+        { type: DIFFICULT_TERRAIN_TYPE, disabled: false, system: { extraMod: -30, activeProps: [] } }
+      ]
+    }])
+  });
+  it("провал на 5+ — карточка падения с высоты 1d10", async () => {
+    const actor = actorFor();
+    await showDifficultTerrainDialog(actor, gravTokenDoc());
+    captured.dice = [96, 4, 6];
+    await rollTerrain(35, "0");
+    const all = captured.chat.map(m => m.content).join("\n");
+    expect(all).toContain("подбрасывает его вверх");
+    expect(all).toContain("Высота <b>4</b>м");
+  });
+  it("провал меньше 5 — обычное падение, без подброса", async () => {
+    const actor = actorFor();
+    await showDifficultTerrainDialog(actor, gravTokenDoc());
+    captured.dice = [30];
+    await rollTerrain(35, "0");
+    const all = captured.chat.map(m => m.content).join("\n");
+    expect(all).toContain("Персонаж падает!");
+    expect(all).not.toContain("Высота");
+  });
+});

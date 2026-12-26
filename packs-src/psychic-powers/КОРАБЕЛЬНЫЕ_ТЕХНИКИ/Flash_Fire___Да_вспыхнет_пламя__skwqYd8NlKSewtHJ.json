@@ -1,0 +1,46 @@
+{
+  "name": "Flash Fire / Да вспыхнет пламя!",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psy-pyromancy.svg",
+  "folder": "dbTDhBc03Nrs3Kds",
+  "system": {
+    "description": "<p>Псайкер поджигает психическим пламенем вражеский корабль в пределах 6 ПЕ. За каждый Успех манифестации на выбранном корабле загорается по 1 узлу. Технику можно применить раз за бой.</p>",
+    "notes": "Корабельная техника: изучать не нужно — доступна, когда выполнены требования (в хоре — у хормейстера). После манифестации псайкер получает 1d5−1 уровней Усталости. Эффект на корабли — МИ по тексту; в списке «Разобрать».",
+    "cost": 0,
+    "discipline": "pyromancy",
+    "subtype": "Корабельная техника",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Fire Storm",
+    "prRequired": 1,
+    "testChar": "wp",
+    "testMod": -60,
+    "action": "extended",
+    "range": "Корабль",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Корабельная техника · Психотест: Психотест: W −60 · Треб.: Fire Storm. Псайкер поджигает психическим пламенем вражеский корабль в пределах 6 ПЕ. За каждый Успех манифестации на выбранном корабле загорается по 1 узлу. Технику можно применить раз за бой.",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Корабельные психотехники», стр. 182"
+  },
+  "_id": "skwqYd8NlKSewtHJ",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!skwqYd8NlKSewtHJ"
+}

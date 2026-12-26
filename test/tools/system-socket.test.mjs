@@ -7,7 +7,7 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 
 describe("манифест системы", () => {
-  it("socket: true — иначе игрок не может попросить ГМа записать в чужого актора", () => {
+  it("socket: true — иначе игрок не может попросить МИ записать в чужого актора", () => {
     const manifest = JSON.parse(fs.readFileSync(new URL("../../system.json", import.meta.url), "utf8"));
     expect(manifest.socket).toBe(true);
   });

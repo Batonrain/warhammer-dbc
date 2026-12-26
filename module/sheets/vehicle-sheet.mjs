@@ -160,8 +160,8 @@ export class WarhammerVehicleSheet extends WarhammerStructuralSheet {
   static DEFAULT_OPTIONS = {
     // vehicle-sheet — на самой форме листа: CSS цепляется за
     // «.warhammer-dbc.vehicle-sheet», а у V1 этот класс нёс <form> в шаблоне.
-    classes: ["warhammer-dbc", "sheet", "actor", "vehicle", "wh-holo", "vehicle-sheet"],
-    position: { width: 800, height: 780 },
+    classes: ["warhammer-dbc", "sheet", "actor", "vehicle", "wh-holo", "vehicle-sheet", "wh-slate", "cog-frame"],
+    position: { width: 1000, height: 800 },
     window: { resizable: true },
     form: { submitOnChange: true, closeOnSubmit: false },
     actions: {
@@ -204,7 +204,7 @@ export class WarhammerVehicleSheet extends WarhammerStructuralSheet {
   };
 
   static PARTS = {
-    body: { template: "systems/warhammer-dbc/templates/actor/vehicle-sheet.hbs", root: true, scrollable: [".sheet-body"] }
+    body: { template: "systems/warhammer-dbc/templates/actor/vehicle-sheet.hbs", root: true, scrollable: [".sheet-body", ".b-rail"] }
   };
 
   static TABS = {
@@ -416,7 +416,7 @@ export class WarhammerVehicleSheet extends WarhammerStructuralSheet {
   /** Предметы на технику может класть только владелец техники. */
   async _onDropItem(event, data) {
     if (!this.actor.isOwner) {
-      ui.notifications.warn("Добавлять снаряжение/орудия на технику может только её владелец или ГМ.");
+      ui.notifications.warn("Добавлять снаряжение/орудия на технику может только её владелец или МИ.");
       return false;
     }
     return super._onDropItem(event, data);
@@ -429,7 +429,7 @@ export class WarhammerVehicleSheet extends WarhammerStructuralSheet {
   async _persistStations(stations) {
     return this._persistOrRelay({ "system.stations": stations },
       { action: "vehicleStations", vehicleUuid: this.actor.uuid, stations },
-      "Нужен активный ГМ на сессии, чтобы занять место в чужой технике.");
+      "Нужен активный МИ на сессии, чтобы занять место в чужой технике.");
   }
 
   /** Перетаскивание актора на лист → посадить его в конкретное (или первое свободное) место. */
@@ -446,7 +446,7 @@ export class WarhammerVehicleSheet extends WarhammerStructuralSheet {
 
     const stations = foundry.utils.deepClone(this.actor.system.stations || []);
     if (!stations.length) {
-      ui.notifications.warn("В машине ещё нет мест — их создаёт владелец техники/ГМ (вкладка «Экипаж»).");
+      ui.notifications.warn("В машине ещё нет мест — их создаёт владелец техники/МИ (вкладка «Экипаж»).");
       return false;
     }
 
@@ -472,6 +472,13 @@ export class WarhammerVehicleSheet extends WarhammerStructuralSheet {
    * Здесь остаётся только то, что действиями [data-action] не выражается:
    * события change, ПКМ по строке орудия и Drag&Drop. Клики живут в actions.
    */
+  /** Лампы корпуса — по шкале Структуры: жёлтая ≤ 66 %, красная ≤ 33 % и уничтожена. */
+  _slateLeds() {
+    const st = this.actor.system.structure ?? {};
+    const max = Number(st.max) || 0, pct = max > 0 ? (Number(st.value) || 0) / max * 100 : 100;
+    return { amber: max > 0 && pct > 33 && pct <= 66, red: max > 0 && pct <= 33 };
+  }
+
   _onRender(context, options) {
     super._onRender?.(context, options);
     const el = this.element;

@@ -1,19 +1,10 @@
 // module/apps/actor-control.mjs
 // ════════════════════════════════════════════════════════════════════════
 //  Контроль чужого токена (wdbc-ux8a) — слой Foundry-действий над чистым
-//  module/rules/actor-control.mjs. Два независимых куска:
+//  module/rules/actor-control.mjs. Общий «Захват контроля встречным WS» удалён
+//  (аудит 25.12): ни одно умение его не звало, у каждого источника контроля свой путь.
 //
-//   1. Гейт «встречный тест» — переиспользует module/combat/techniques.mjs::
-//      _showContestDialog С СИНТЕТИЧЕСКИМ techDef (не из статичного
-//      MELEE_CONTESTS: техника принимает ЛЮБОЙ совместимый объект, лишний
-//      импорт/правка constants/combat.mjs не нужна). Как и у всех «встречных»
-//      техник этого файла (Финт/Давление/Повалить/Напролом), код проверяет
-//      ТОЛЬКО бросок ИНИЦИАТОРА против его же порога — «vs» защита цели
-//      сравнивается столом вручную (тот же честный уровень автоматизации,
-//      что у остальных Состязаний; здесь нет второго, более сильного
-//      прецедента «resolve A vs B одним вызовом» — не изобретаю его).
-//
-//   2. Реальная передача Foundry-владения токеном — НЕОБЯЗАТЕЛЬНЫЙ довесок
+//   Реальная передача Foundry-владения токеном — НЕОБЯЗАТЕЛЬНЫЙ довесок
 //      сверх правило-флага (rules/actor-control.mjs::establishControl —
 //      тот источник истины, эта передача может молча не сработать без
 //      последствий для правил). Actor.ownership правит только GM (Foundry
@@ -27,42 +18,8 @@
 //      (тот же компромисс, что уже принят у bindDemonMount).
 // ════════════════════════════════════════════════════════════════════════
 
-import { _showContestDialog } from "../combat/techniques.mjs";
-import { establishControl } from "../rules/actor-control.mjs";
 import { restoreOwnership } from "../helpers/ownership.mjs";
 import { sendToGM } from "../helpers/gm-socket.mjs";
-
-/**
- * Открыть диалог встречного теста; при успехе устанавливает контроль над
- * ТЕКУЩЕЙ целью (game.user.targets, как и сам _showContestDialog).
- *
- * @param {object} actor         инициатор захвата
- * @param {object} opts
- * @param {string} [opts.label]        подпись техники в диалоге
- * @param {string} [opts.note]         книжный текст-условие
- * @param {string} [opts.defaultChar]  характеристика по умолчанию (ws/wp/...)
- * @param {number} [opts.extraBonus]
- * @param {object} [opts.controlOpts]  прокидывается в establishControl (permanent/unit/durationValue/sourceItemUuid)
- */
-export async function attemptSeizeControl(actor, {
-  label = "Захват контроля", note = "", defaultChar = "ws", extraBonus = 0, controlOpts = {}
-} = {}) {
-  const target = [...(game.user?.targets ?? [])][0]?.actor ?? null;
-  if (!target) {
-    ui.notifications?.warn("Нет выбранной цели — захват контроля отменён.");
-    return;
-  }
-  const techDef = {
-    label, note, defaultChar, extraBonus,
-    modLabel: `${defaultChar.toUpperCase()} vs защита цели`,
-    // Встречный тест (wdbc-x1nz.2.73): цель сопротивляется той же
-    // Характеристикой по кнопке в карточке — сравнивать вручную больше не надо.
-    chatNote: "⚡ Встречный тест — цель сопротивляется по кнопке в карточке",
-    onSuccess: async () => { await establishControl(target, actor.uuid, controlOpts); }
-  };
-  await _showContestDialog(actor, techDef);
-}
-
 
 /** ГМ — напрямую; иначе просьба ГМу (helpers/gm-socket.mjs, обработчик — module/socket-handlers.mjs). */
 export async function requestControlOwnership(targetActor, controllerActor) {
@@ -73,8 +30,8 @@ export async function requestControlOwnership(targetActor, controllerActor) {
   }
   if (game.user?.isGM) return grantControlOwnership(targetActor, userId);
   if (!game.users?.activeGM) {
-    ui.notifications?.warn("Нет активного Мастера — реальное владение токеном не передано, флаг контроля всё равно установлен.");
-    return { ok: false, reason: "Нет активного Мастера." };
+    ui.notifications?.warn("Нет активного МИ — реальное владение токеном не передано, флаг контроля всё равно установлен.");
+    return { ok: false, reason: "Нет активного МИ." };
   }
   sendToGM("grantActorControlOwnership", { targetUuid: targetActor.uuid, controllerUserId: userId });
   return { ok: true, relayed: true };
@@ -97,8 +54,8 @@ export async function requestRevokeControlOwnership(targetActor, controllerActor
   if (!userId) return { ok: false };
   if (game.user?.isGM) return revokeControlOwnership(targetActor, userId);
   if (!game.users?.activeGM) {
-    ui.notifications?.warn("Нет активного Мастера — реальное владение токеном осталось у контролирующего игрока, снимите вручную.");
-    return { ok: false, reason: "Нет активного Мастера." };
+    ui.notifications?.warn("Нет активного МИ — реальное владение токеном осталось у контролирующего игрока, снимите вручную.");
+    return { ok: false, reason: "Нет активного МИ." };
   }
   sendToGM("revokeActorControlOwnership", { targetUuid: targetActor.uuid, controllerUserId: userId });
   return { ok: true, relayed: true };

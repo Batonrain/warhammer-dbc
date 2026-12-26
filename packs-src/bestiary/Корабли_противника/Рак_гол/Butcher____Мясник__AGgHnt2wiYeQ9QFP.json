@@ -1,0 +1,932 @@
+{
+  "name": "Butcher / «Мясник»",
+  "type": "ship",
+  "img": "systems/warhammer-dbc/assets/actor-icons/ship.svg",
+  "folder": "r6zaBhwOq2DICnCo",
+  "system": {
+    "shipType": "transport",
+    "shipRelation": "enemy",
+    "voidShieldsDown": false,
+    "origin": "Рак’гол",
+    "captain": "",
+    "influence": 0,
+    "spMax": 0,
+    "passengersAboard": 0,
+    "supplies": {
+      "value": 6
+    },
+    "defilement": 0,
+    "crewIsChaos": false,
+    "gallerpoxInfected": false,
+    "distortions": [],
+    "hullIntegrity": {
+      "value": 35,
+      "max": 35
+    },
+    "crew": {
+      "population": 100,
+      "morale": 100,
+      "moraleMax": 100,
+      "rating": "Умелый"
+    },
+    "officers": [],
+    "history": {
+      "key": "",
+      "shipProps": []
+    },
+    "spirit": {
+      "key": "",
+      "shipProps": []
+    },
+    "notes": "<p><strong>Транспорт | «Мясник» | T 90° | HI: 35</strong></p><p><strong>Свойства:</strong> Control Features (+10/Tech-Use при ремонте, пока мостик цел), Internal Defense (+15), Aimer (+5), Tempered Flesh (+1)</p><p><em>Узлы без записи в компендиуме (только название, без бонусов; числа профиля уже итоговые):</em> Плазменный двигатель: Прерывистый ядерный двигатель; Поле Геллера: Талисманы от варпа; Варп-двигатель: Варп-двигатель чужих; Мостик: Мостик главы выводка (Control Features (+10/Tech-Use)†); Система жизнеобеспечения: Радиационно-паровая система жизнеобеспечения (Enduring Spirit (−1)†); Жилые отсеки: Норы выводка (Enduring Spirit (+1)†, Internal Defense (+5)†); Комплекс авгуров: Авгур «Зрящий в пустоту» (External, RNG 20); Боевой когитатор выводка (Aimer (+5)†, Xenotech (Rak’gol/D)); Ловчие системы выводка (Internal Defense (+10)†, Tempered Flesh (+1)†, Xenotech (Rak’gol/D)).</p><p>Источник: DoomBC — Книга Пустоты, Глава XVI: Противник, ««Мясник»».</p>"
+  },
+  "items": [
+    {
+      "name": "Корпус: «Мясник»",
+      "type": "shipHull",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "hullClass": "Транспорты",
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник",
+        "qualityCustom": false,
+        "hull": {
+          "spaceMax": 37,
+          "powerGen": 39,
+          "turnArc": "90°",
+          "weaponCapacity": "Н2, К2",
+          "hullIntegrity": 35
+        },
+        "chars": {
+          "speed": 5,
+          "manoeuvrability": 5,
+          "detection": 8,
+          "voidShields": 0,
+          "armour": 16,
+          "turretRating": 2,
+          "hdw": 0
+        }
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "HznbpxCnSpepJBxL",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!AGgHnt2wiYeQ9QFP.HznbpxCnSpepJBxL"
+    },
+    {
+      "name": "Плазменный двигатель: Прерывистый ядерный двигатель",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "drive",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "XoED95VpbSVcoVcr",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!AGgHnt2wiYeQ9QFP.XoED95VpbSVcoVcr"
+    },
+    {
+      "name": "Поле Геллера: Талисманы от варпа",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "gellar",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "TBHwgwAHVy7MQPrh",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!AGgHnt2wiYeQ9QFP.TBHwgwAHVy7MQPrh"
+    },
+    {
+      "name": "Варп-двигатель: Варп-двигатель чужих",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "warp",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "twlsR8G7nUXv6jdr",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!AGgHnt2wiYeQ9QFP.twlsR8G7nUXv6jdr"
+    },
+    {
+      "name": "Single Shield Complex / Одиночный комплекс щитов",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "voidShield",
+        "power": 5,
+        "space": 1,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "",
+        "description": "<p>Один пустотный щит.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "voidShields",
+        "modValue": 1,
+        "shipProps": [],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пустотные щиты», стр. 57"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "XeWzXlGqOsMxtmJ9",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!AGgHnt2wiYeQ9QFP.XeWzXlGqOsMxtmJ9"
+    },
+    {
+      "name": "Мостик: Мостик главы выводка (Control Features (+10/Tech-Use)†)",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "bridge",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "TBdKJQnrswKp9cNk",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!AGgHnt2wiYeQ9QFP.TBdKJQnrswKp9cNk"
+    },
+    {
+      "name": "Система жизнеобеспечения: Радиационно-паровая система жизнеобеспечения (Enduring Spirit (−1)†)",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "lifeSustainer",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "6mz3AqyvX1S37JtE",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!AGgHnt2wiYeQ9QFP.6mz3AqyvX1S37JtE"
+    },
+    {
+      "name": "Жилые отсеки: Норы выводка (Enduring Spirit (+1)†, Internal Defense (+5)†)",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "quarters",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "t5Kc70J9lCSg4Fdm",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!AGgHnt2wiYeQ9QFP.t5Kc70J9lCSg4Fdm"
+    },
+    {
+      "name": "Комплекс авгуров: Авгур «Зрящий в пустоту» (External, RNG 20)",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "augur",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": true,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "HfLzGdFheG64dnoz",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!AGgHnt2wiYeQ9QFP.HfLzGdFheG64dnoz"
+    },
+    {
+      "name": "Боевой когитатор выводка",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "supplemental",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "Боевой когитатор выводка (Aimer (+5)†, Xenotech (Rak’gol/D))",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "dZJe3m14UDg5zCbW",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!AGgHnt2wiYeQ9QFP.dZJe3m14UDg5zCbW"
+    },
+    {
+      "name": "Ловчие системы выводка",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "supplemental",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "Ловчие системы выводка (Internal Defense (+10)†, Tempered Flesh (+1)†, Xenotech (Rak’gol/D))",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "JF2D3nubTfnXZyrD",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!AGgHnt2wiYeQ9QFP.JF2D3nubTfnXZyrD"
+    },
+    {
+      "name": "Rak'Gol Howler Cannons / Воющие пушки рак'гол",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 8,
+        "space": 9,
+        "sp": 0,
+        "rarity": 4,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Xenotech (Rak’gol/D), Barrage (2)",
+        "description": "<p>Так эти орудия окрестили пережившие нападение рак’гол свидетели — они описывали звук, с которым снаряды били в корпус, как «непрекращающийся вой». Такие батареи выпускают шквал крупных снарядов, подавляющий цель огневой мощью.</p>",
+        "notes": "Свойства текстом: Xenotech: Rak’gol/D. GR: 105/105.",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "xenotech"
+          },
+          {
+            "key": "barrage",
+            "rating": 2
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 7,
+          "damage": "1d5+3",
+          "crit": 5,
+          "range": 4,
+          "arc": "prow",
+          "rangeMin": 0,
+          "noAmmo": false,
+          "gr": 105,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "GwbbFfBTFhXXjrrH",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!AGgHnt2wiYeQ9QFP.GwbbFfBTFhXXjrrH"
+    },
+    {
+      "name": "Трубящий (Торпедный аппарат)",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 8,
+        "space": 9,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "Explosive, Penetrating (Void Shields), Terminal Penetration (2)",
+        "description": "",
+        "notes": "Свойства текстом: Penetrating: Void Shields. GR: 12/12 (абордажные торпеды; SPD 10, стандартная система наведения).",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "explosive"
+          },
+          {
+            "key": "penetrating"
+          },
+          {
+            "key": "terminalPenetration",
+            "rating": 2
+          }
+        ],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник",
+        "weapon": {
+          "wType": "torpedo",
+          "strength": 2,
+          "damage": "2d10+11",
+          "crit": 0,
+          "range": 60,
+          "arc": "prow",
+          "rangeMin": 0,
+          "noAmmo": false,
+          "gr": 12,
+          "spent": 0
+        }
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "9TNpCx9KdTWsL5NQ",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!AGgHnt2wiYeQ9QFP.9TNpCx9KdTWsL5NQ"
+    },
+    {
+      "name": "Hold Landing Bay / Трюмный Ангарный Отсек",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 7,
+        "space": 9,
+        "sp": 0,
+        "rarity": 1,
+        "quality": "common",
+        "hulls": "Транспорты",
+        "aspects": "Maneuverable (−5)†",
+        "description": "<p>Если корпус транспорта перестроен для разведки или нуждается в дополнительной охране, его капитан может пойти на крайние меры и адаптировать Главный грузовой трюм для хранения малых судов. Хотя перевозочная возможность не исчезает полностью, она существенно снижается.</p><p><strong>Импровизированный</strong>: условия для взлёта и посадки в импровизированном ангаре весьма далеки от идеала. Малое судно, стартовавшее из Трюмного ангарного отсека, в первый СХ после вылета получает −2 к SPD. При попытке приземлиться в таком отсеке судно должно пройти тест <strong>Operate</strong><strong> (</strong><strong>Voidship</strong><strong>)(</strong><strong>I</strong><strong>) + </strong><strong>MN</strong><strong> +10</strong>. Если тест успешно пройден — посадка произведена благополучно. Провал означает, что пилот отклонился от курса и требуется ещё один тест. 5+ Провалов означают крушение в ангаре: одиночный аппарат разбивается, эскадрилья теряет по одному аппарату за каждый такой Провал. В таком случае Узел сразу считается Повреждённым.</p><p>Вне боя судно может затратить больше времени на посадку, в этом случае тест не требуется, но это занимает полчаса на эскадрилью.</p><p><strong>Модернизация</strong>: этот Узел может быть установлен только вместо интегрированного в транспорты Главного грузового трюма (это объясняет, почему Узел не требует Пространства — он занимает место, обычно отведённое для Главного грузового трюма). На звездолёте может быть оборудован только один Трюмный ангарный отсек. Он не занимает слот Орудийной оснащённости.</p><p><strong>Структурное воздействие</strong>: для установки Трюмного ангарного отсека необходимо прорезать огромные проёмы во внешнем корпусе транспорта. При добавлении этого Узла <strong>HI</strong><strong> навсегда уменьшается на 5</strong>.</p>",
+        "notes": "Эскадрильи: Штурмовые лодки «Кровавый свежеватель» (SR 8, SPD 9, Размер 15, Multipurpose Craft (штурмовая лодка; истребитель, 4)).",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "maneuverable",
+            "rating": -5
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "bay",
+          "strength": 2,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": "keel",
+          "noAmmo": true,
+          "rangeMin": 0,
+          "gr": 0,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "VPsZ3r1Wx6CIQFFU",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!AGgHnt2wiYeQ9QFP.VPsZ3r1Wx6CIQFFU"
+    },
+    {
+      "name": "Hold Landing Bay / Трюмный Ангарный Отсек",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 7,
+        "space": 9,
+        "sp": 0,
+        "rarity": 1,
+        "quality": "common",
+        "hulls": "Транспорты",
+        "aspects": "Maneuverable (−5)†",
+        "description": "<p>Если корпус транспорта перестроен для разведки или нуждается в дополнительной охране, его капитан может пойти на крайние меры и адаптировать Главный грузовой трюм для хранения малых судов. Хотя перевозочная возможность не исчезает полностью, она существенно снижается.</p><p><strong>Импровизированный</strong>: условия для взлёта и посадки в импровизированном ангаре весьма далеки от идеала. Малое судно, стартовавшее из Трюмного ангарного отсека, в первый СХ после вылета получает −2 к SPD. При попытке приземлиться в таком отсеке судно должно пройти тест <strong>Operate</strong><strong> (</strong><strong>Voidship</strong><strong>)(</strong><strong>I</strong><strong>) + </strong><strong>MN</strong><strong> +10</strong>. Если тест успешно пройден — посадка произведена благополучно. Провал означает, что пилот отклонился от курса и требуется ещё один тест. 5+ Провалов означают крушение в ангаре: одиночный аппарат разбивается, эскадрилья теряет по одному аппарату за каждый такой Провал. В таком случае Узел сразу считается Повреждённым.</p><p>Вне боя судно может затратить больше времени на посадку, в этом случае тест не требуется, но это занимает полчаса на эскадрилью.</p><p><strong>Модернизация</strong>: этот Узел может быть установлен только вместо интегрированного в транспорты Главного грузового трюма (это объясняет, почему Узел не требует Пространства — он занимает место, обычно отведённое для Главного грузового трюма). На звездолёте может быть оборудован только один Трюмный ангарный отсек. Он не занимает слот Орудийной оснащённости.</p><p><strong>Структурное воздействие</strong>: для установки Трюмного ангарного отсека необходимо прорезать огромные проёмы во внешнем корпусе транспорта. При добавлении этого Узла <strong>HI</strong><strong> навсегда уменьшается на 5</strong>.</p>",
+        "notes": "Эскадрильи: Штурмовые лодки «Кровавый свежеватель» (SR 8, SPD 9, Размер 15, Multipurpose Craft (штурмовая лодка; истребитель, 4)).",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "maneuverable",
+            "rating": -5
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "bay",
+          "strength": 2,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": "keel",
+          "noAmmo": true,
+          "rangeMin": 0,
+          "gr": 0,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "cRqwmPueXH59QutH",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!AGgHnt2wiYeQ9QFP.cRqwmPueXH59QutH"
+    },
+    {
+      "name": "Абордажная торпеда",
+      "type": "torpedo",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "warhead": "boarding",
+        "navSystem": "guided",
+        "quantity": 12,
+        "description": "",
+        "notes": ""
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "CMeV817fGrQHClAA",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!AGgHnt2wiYeQ9QFP.CMeV817fGrQHClAA"
+    }
+  ],
+  "prototypeToken": {
+    "name": "Butcher / «Мясник»",
+    "displayName": 30,
+    "actorLink": false,
+    "width": 1,
+    "height": 1,
+    "texture": {
+      "src": "systems/warhammer-dbc/assets/actor-icons/ship.svg",
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "fit": "contain",
+      "scaleX": 1,
+      "scaleY": 1,
+      "tint": "#ffffff",
+      "alphaThreshold": 0.75
+    },
+    "lockRotation": false,
+    "rotation": 0,
+    "alpha": 1,
+    "disposition": -1,
+    "displayBars": 0,
+    "bar1": {
+      "attribute": null
+    },
+    "bar2": {
+      "attribute": null
+    }
+  },
+  "_id": "AGgHnt2wiYeQ9QFP",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!actors!AGgHnt2wiYeQ9QFP"
+}

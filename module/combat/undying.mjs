@@ -22,6 +22,7 @@
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { hasAbility } from "../rules/ability-by-key.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 const NS = "warhammer-dbc";
 export const UNDYING_FLAG = "undyingDying";
@@ -49,10 +50,10 @@ export async function startUndyingDeath(actor) {
   const turns = Math.max(1, roll.total);
   const { conditionApplyFields } = await import("../sheets/tabs/conditions.mjs");
   await actor.update({ ...conditionApplyFields("unconscious", null, actor), [`flags.${NS}.${UNDYING_FLAG}`]: { turns } });
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [roll],
+  await ChatMessage.create(rollModeData({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [roll],
     content: `<div class="wh-roll-result"><div class="roll-header">${rollIcon("skull", "#9b59b6")}Неумирающий — ${esc(actor.name)}</div>
       <div class="roll-threshold">Не умирает сразу: без сознания <b>${turns}</b> Раунд(ов). Вылечите отрицательные Раны до −${UNDYING_RECOVER_AT} и выше — придёт в себя; иначе смерть.</div>
-      <button type="button" class="wh-undying-check-btn" data-actor-uuid="${esc(actor.uuid)}" title="Вне боя Раунды не идут: когда срок вышел, решить вручную (ГМ или владелец)">Срок вышел: решить</button></div>` });
+      <button type="button" class="wh-undying-check-btn" data-actor-uuid="${esc(actor.uuid)}" title="Вне боя Раунды не идут: когда срок вышел, решить вручную (МИ или владелец)">Срок вышел: решить</button></div>` }));
 }
 
 /** Проверка умирания: конец своего Хода (tick) или кнопка (force — срок считается истёкшим). */

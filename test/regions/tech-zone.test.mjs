@@ -50,11 +50,11 @@ describe("шаблон Техночуда: копии чужой сцены не
   });
 });
 
-describe("шаблон Техночуда: игрок ставит через ГМа", () => {
-  it("placeTechZone отдаёт \"relayed\", лист пишет «передан Мастеру», а не «размещён»", async () => {
+describe("шаблон Техночуда: игрок ставит через МИ", () => {
+  it("placeTechZone отдаёт \"relayed\", лист пишет «передан МИ», а не «размещён»", async () => {
     const fs = await import("node:fs");
     expect(fs.readFileSync("module/regions/tech-zone.mjs", "utf8")).toMatch(/return "relayed";/);
-    expect(fs.readFileSync("module/sheets/tabs/tech.mjs", "utf8")).toMatch(/region === "relayed" \?[^\n]*передан Мастеру/);
+    expect(fs.readFileSync("module/sheets/tabs/tech.mjs", "utf8")).toMatch(/region === "relayed" \?[^\n]*передан МИ/);
   });
 });
 

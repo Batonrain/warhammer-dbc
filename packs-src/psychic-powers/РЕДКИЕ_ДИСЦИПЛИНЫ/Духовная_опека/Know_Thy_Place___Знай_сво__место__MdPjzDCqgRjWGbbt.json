@@ -1,0 +1,46 @@
+{
+  "name": "Know Thy Place / Знай своё место!",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "9kIVM1shSIxahc5n",
+  "system": {
+    "description": "<p>Псайкер знает своё место перед Императором и ужасами варпа. Ему это знание даёт уверенность, непосвящённому — страх. Псайкер проходит встречный тест <strong>W</strong> с живой целью, у которой I не меньше 15. При победе цель Оглушена на 1 Раунд и ещё на 1 Раунд за каждые 3 Успеха, а до конца сцены относится к псайкеру так, будто у него черта <strong>Fear (2)</strong>. Против одной цели силу можно применить один раз за сцену.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок; в списке «Разобрать».",
+    "cost": 100,
+    "discipline": "soulWard",
+    "subtype": "",
+    "powerType": "concentration",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 1,
+    "testChar": "wp",
+    "testMod": 0,
+    "action": "full",
+    "range": "10 м × PR",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Ментальное, Концентрация. Психотест: W +0 vs W +0. Треб.: PR 1+. Псайкер знает своё место перед Императором и ужасами варпа. Ему это знание даёт уверенность, непосвящённому — страх. Псайкер проходит встречный тест W с живой целью, у которой I не меньше 15. При победе цель Оглушена на 1 Раунд и ещё на 1 Раунд за каждые 3 Успеха, а до конца сцены относится к псайкеру так, будто у него черта Fear (2). Против одной цели силу можно применить один раз за сцену.",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Новые дисциплины», стр. 184"
+  },
+  "_id": "MdPjzDCqgRjWGbbt",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!MdPjzDCqgRjWGbbt"
+}

@@ -147,3 +147,26 @@
 
 /* Чат-карточка демона */
 .wh-daemon-card { border-left: 3px solid #b477ff; }
+
+/* ── Раскладка «Стойка» (actor-slate.css, гайдлайн session-state/ui-gajdlajn-listov.md) ──
+   Цвет Патрона — одним сдвигом тона стекла, стойки и страниц, как у еретика-Персонажа
+   (chaos-heretic в actor-slate.css). Сигил уже залит --gc: его разворачиваем обратно. */
+.wh-slate.daemon-sheet :is(.b-glass, .b-rail, .dossier-tab, .daemon-lore-tab) {
+  filter: hue-rotate(var(--dp-hue)) saturate(1.05);
+}
+.wh-slate.daemon-sheet .daemon-portrait {
+  display: flex; align-items: center; justify-content: center; cursor: default;
+  filter: hue-rotate(calc(-1 * var(--dp-hue)));
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--gc) 22%, transparent), #07030d 75%);
+}
+.wh-slate.daemon-sheet .daemon-sigil { width: 112px; height: 112px; }
+.wh-slate.daemon-sheet .daemon-rail .header-cell > b small { font-weight: 400; color: var(--wh-text-mid); }
+.wh-slate.daemon-sheet .daemon-divine { font-size: 1em; min-width: 0; }
+.wh-slate.daemon-sheet .daemon-divine p { margin: 2px 0 0; }
+.wh-slate.daemon-sheet .daemon-truename-input { width: 100%; max-width: 420px; height: 28px; color: #ffd9a0; }
+.wh-slate.daemon-sheet .daemon-lore-tab .stat-panel + .stat-panel { margin-top: 0 !important; }
+/* Страницы под сдвигом тона пишутся зелёными переменными: сдвиг сам переводит их в цвет Патрона. */
+.wh-slate.daemon-sheet :is(.daemon-divine b, .daemon-ref b) { color: var(--wh-text-dark); }
+.wh-slate.daemon-sheet :is(.daemon-note, .daemon-ref) { color: var(--wh-text); }
+.wh-slate.daemon-sheet .daemon-lore-tab .daemon-ref { background: rgba(77,255,166,0.05); border-left-color: var(--cg-line); }
+.wh-slate.daemon-sheet .daemon-inf-range { color: var(--wh-text-mid); }

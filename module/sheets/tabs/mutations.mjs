@@ -153,7 +153,7 @@ export async function rollMutationOrGift(actor, { failed: failedPreset = false, 
         await actor.deleteEmbeddedDocuments("Item", [replace.id]);
         replaceLines.push(`<div class="roll-threshold">Мутация у Чистого одна: заменила «${esc(replace.name)}».</div>`);
       } else if (ambiguous) {
-        replaceLines.push(`<div class="roll-threshold"><span class="roll-warning">У персонажа несколько мутаций — какую убрать, решает Мастер.</span></div>`);
+        replaceLines.push(`<div class="roll-threshold"><span class="roll-warning">У персонажа несколько мутаций — какую убрать, решает МИ.</span></div>`);
       }
     }
     const oldOne = item && replaceId ? actor.items.get(replaceId) : null;

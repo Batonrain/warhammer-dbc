@@ -153,7 +153,7 @@ describe("Песнь Отчаянья", () => {
   });
 });
 
-describe("ГМ-релей: Спой Мне! и Стена Диссонанса", () => {
+describe("МИ-релей: Спой Мне! и Стена Диссонанса", () => {
   const singer = hero({ items: [talent("Sing For Me! / Спой Мне!")], uuid: "Actor.singer" });
   const wall = hero({ items: [talent("Wall of Discord / Стена Диссонанса")], uuid: "Actor.wall" });
   const plain = hero({ uuid: "Actor.plain" });

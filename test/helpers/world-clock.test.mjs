@@ -6,16 +6,16 @@ const saved = globalThis.game;
 afterEach(() => { globalThis.game = saved; });
 
 describe("advanceWorldClock", () => {
-  it("ГМ двигает Календарь сам", async () => {
+  it("МИ двигает Календарь сам", async () => {
     let moved = 0;
     globalThis.game = { user: { isGM: true }, time: { advance: async s => { moved += s; } } };
     expect(await advanceWorldClock(SHIFT_SECONDS)).toBe("Календарь сдвинут на 8 ч.");
     expect(moved).toBe(8 * 3600);
   });
-  it("игрок времени не двигает — просит ГМа", async () => {
+  it("игрок времени не двигает — просит МИ", async () => {
     let moved = 0;
     globalThis.game = { user: { isGM: false }, time: { advance: async s => { moved += s; } } };
-    expect(await advanceWorldClock(300)).toBe("Время двигает ГМ — сдвиньте Календарь на 5 мин.");
+    expect(await advanceWorldClock(300)).toBe("Время двигает МИ — сдвиньте Календарь на 5 мин.");
     expect(moved).toBe(0);
   });
   it("подпись: часы, минуты, вместе", () => {

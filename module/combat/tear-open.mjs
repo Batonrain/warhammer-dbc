@@ -116,7 +116,7 @@ function showTearOpenMenu(actor) {
   }, { classes: ["dialog", "wh-attack-dialog"], width: 340 }).render(true);
 }
 
-const TEAR_OPEN_EXCLUDED_TYPES = ["vehicle", "ship", "horde", "squad", "formation", "starSystem"];
+const TEAR_OPEN_EXCLUDED_TYPES = ["vehicle", "ship", "horde", "squad", "formation", "starSystem", "planet"];
 
 /** Кнопка Token HUD — «Разорвать» на СВОЁМ токене (по образцу initMovementActionsHud). */
 export function initTearOpenHud() {

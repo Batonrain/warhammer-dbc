@@ -217,7 +217,7 @@ async function applyRadHitToVehicle(vehicle, { formula, label }) {
     // Кнопку жмёт владелец машины, а экипаж может быть чужим персонажем:
     // правка чужого актора падает с ошибкой прав. ГМ — владелец всех.
     const skip = who.isOwner === false
-      ? "нет прав на этого персонажа — урон ему применяет ГМ (кнопка от его лица)"
+      ? "нет прав на этого персонажа — урон ему применяет МИ (кнопка от его лица)"
       : radSkipReason(who);
     if (skip) { lines.push(`<div class="roll-threshold" style="opacity:.8;">${esc(who.name)}: ${esc(skip)}</div>`); continue; }
     const { applied, before, after, died, counter, mantle } = await radDamageToCreature(who, amount);

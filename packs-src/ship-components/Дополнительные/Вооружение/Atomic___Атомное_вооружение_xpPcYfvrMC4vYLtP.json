@@ -1,0 +1,69 @@
+{
+  "name": "Atomic / Атомное вооружение",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "47P9lqMIxGXAXuD9",
+  "system": {
+    "kind": "supplemental",
+    "power": 0,
+    "space": 1,
+    "sp": 2,
+    "rarity": 4,
+    "quality": "common",
+    "hulls": "Все",
+    "aspects": "Особое",
+    "description": "<p>Так называется древнее оружие всеобщего разрушения, чудовищные ракеты и бомбы, ставшие проклятием человечества ещё до того, как оно вышло к звёздам. Одна единица атомного оружия способна разрушить шпиль улья 5–10 километров в охвате. Такое оружие также можно установить на торпеде или выстрелить им из макроорудия.</p><p><strong>Атомный заряд:</strong> любой орудийный узел, использующий атомный боеприпас, делает один выстрел. Если он поражает цель, то наносит 1d5 +4 попаданий, каждое из которых наносит 1d10 +6 урона. Пустотные щиты и броня спасают от атомного оружия по общим правилам, но весь урон от всех попаданий складывается, как если бы это был один залп. Если атомная бомба взорвётся на борту корабля или пустотной станции, его или её разрушение будет неотвратимо.</p><p>Атомное оружие можно приобретать несколько раз, но каждое приобретение подразумевает одну единицу оружия. Атомным оружием можно стрелять из корабельных макробатарей типа Макроорудия или Ракетные батареи, а также торпедой (Атомная боеголовка, Глава XIII). Выстрелы атомными боеприпасами считаются отдельным Длительным Действием, подчиняющимся правилам Стрельбы в <strong>RNG</strong> выбранного макроорудия.</p><p>Конечно, игроки могут найти иные способы применить атомное оружие — например, в ходе атаки Ударил-отступил. МИ стоит позволять любые разумные идеи, хотя лишь он решает, какое применение допустимо.</p><p><em><strong>Poor</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: наносит 1d5 +2 попаданий.</em></p><p><em><strong>Good</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: наносит 1d5 +5 попаданий.</em></p><p><em><strong>Best</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: наносит фиксированные 10 попаданий.</em></p><p><strong>Припасы</strong>: каждый атомный заряд хранится в крюйт-камере того орудийного узла, который им стреляет (макробатареи или торпедного аппарата), и Груза не занимает.</p>",
+    "notes": "",
+    "essential": false,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "",
+    "modValue": 0,
+    "shipProps": [],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 0,
+      "damage": "",
+      "crit": 0,
+      "range": 0,
+      "arc": ""
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Вооружение», стр. 92"
+  },
+  "_id": "xpPcYfvrMC4vYLtP",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!xpPcYfvrMC4vYLtP"
+}

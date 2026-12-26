@@ -1,0 +1,75 @@
+{
+  "name": "Ostentatious Displays of Wealth / Показная роскошь",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "bwpdMAMjkhFRxcw8",
+  "system": {
+    "kind": "supplemental",
+    "power": 0,
+    "space": 0,
+    "sp": 3,
+    "rarity": 2,
+    "quality": "common",
+    "hulls": "Все",
+    "aspects": "Control Features (+10/Inf, Command, Intimidate и Charm с гостями судна)",
+    "description": "<p>Даже те капитаны, что любят жить просто и непритязательно, понимают силу правильного впечатления. Чтобы внушать должную смесь почтения, страха и благоговения, многие из них тратят немало средств на то, чтобы украсить свои корабли снаружи и изнутри. Украшениями могут послужить частицы археотеха, галереи, отделанные драгоценными металлами и камнями или даже удивительные образчики ксеноискусства — всё это служит гостям постоянным напоминанием о том, что если богатство даёт власть, то их хозяин — это не тот, кому они бы хотели перейти дорогу.</p><p><em><strong>Poor</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em><strong>:</strong></em><em> модификатор снижается до +5.</em></p><p><em><strong>Good</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: модификатор вырастает до +15.</em></p><p><em><strong>Best</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: модификатор вырастает до +20.</em></p>",
+    "notes": "",
+    "essential": false,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "",
+    "modValue": 0,
+    "shipProps": [
+      {
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Inf, Command, Intimidate и Charm с гостями судна"
+      }
+    ],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 0,
+      "damage": "",
+      "crit": 0,
+      "range": 0,
+      "arc": ""
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Экипаж и украшения», стр. 94"
+  },
+  "_id": "vSCcNbdeP6TuHRwH",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!vSCcNbdeP6TuHRwH"
+}

@@ -85,7 +85,7 @@ async function applyPlan(subject, plan, flag) {
 
 /** Раскладка Успехов по Трейтам (окно + выдача). */
 async function distribute(subject, budget, flag, title) {
-  if (!canWrite(subject)) { ui.notifications.warn(`⚠️ «${subject.name}» не ваш — Трейты выдаст ГМ (Успехов: ${budget}).`); return null; }
+  if (!canWrite(subject)) { ui.notifications.warn(`⚠️ «${subject.name}» не ваш — Трейты выдаст МИ (Успехов: ${budget}).`); return null; }
   const current = Object.fromEntries(grantsOn(subject, flag).map(g => [g.key, g.rating]));
   const plan = await askPlan(title, budget, current);
   if (!plan) return null;
@@ -155,7 +155,7 @@ export async function useFleshmolding(actor) {
     if (old.length) { await subject.deleteEmbeddedDocuments("Item", old); lines.push(`Прежние Трейты ритуала пропали: ${old.length}.`); }
     if (prev) await subject.update({ [`flags.${NS}.${FLESHMOLD_FLAG}`]: { successes: 0, sculptor: actor.uuid } });
     if (res.appolyon) { await setDeceased(subject, true); lines.push("Аполион: подопытный умирает."); }
-  } else lines.push("Подопытный не ваш — снять Трейты ритуала и последствия внесёт ГМ.");
+  } else lines.push("Подопытный не ваш — снять Трейты ритуала и последствия внесёт МИ.");
   lines.push(await secondaryCritHtml(subject, { gotCritical: true, newCritical: level }, { damageType: "rending", hitLocation: "Торс" }));
   await cultCard(actor, `Ритуал Лепки Плоти — ${subject.name}`, lines, { icon: ICON });
   return false;
@@ -237,7 +237,7 @@ export async function eidolonAbsorb(actor) {
   const res = await gainResource(actor, FLESH_POOL, tb, { silent: true });
   if (canWrite(victim)) await setDeceased(victim, true);
   await cultCard(actor, "Эйдолон", [
-    `«${esc(victim.name)}» мёртв${canWrite(victim) ? "" : " (отметит ГМ)"}. Плоть +${tb} (T.b жертвы): <b>${res?.after ?? "?"}</b> / ${res?.max ?? "Cor.b×2"}.`,
+    `«${esc(victim.name)}» мёртв${canWrite(victim) ? "" : " (отметит МИ)"}. Плоть +${tb} (T.b жертвы): <b>${res?.after ?? "?"}</b> / ${res?.max ?? "Cor.b×2"}.`,
     "В бою — ещё два полных действия (отметьте Ходы)."
   ], { icon: "🐍" });
   return false;
@@ -265,7 +265,7 @@ export async function makeSculpturite(actor) {
   if (!hasSculpturite(actor)) return ui.notifications.warn("⚠️ Нет Таланта Скульптурит.");
   const m = firstTarget();
   if (!m || m === actor) return ui.notifications.warn("⚠️ Скульптурит: выберите Миньона-человека (T на токене).");
-  if (!canWrite(m)) return ui.notifications.warn(`⚠️ «${m.name}» не ваш — Трейты выдаст ГМ.`);
+  if (!canWrite(m)) return ui.notifications.warn(`⚠️ «${m.name}» не ваш — Трейты выдаст МИ.`);
   const create = [];
   for (const [id, name] of [["z0ktCYeNDSOBiyeL", "Sycophant"], ["bT9oct32j6wei1RX", "Monodevotant"]]) {
     if (m.items?.some(i => i.type === "trait" && String(i.name).startsWith(name))) continue;

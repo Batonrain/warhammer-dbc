@@ -102,7 +102,7 @@ export function psyVariantSpec(kind, { pr = 0, deg = 1 } = {}) {
         { id: "sample", label: "Внешность", kind: "check", limit: 1, optional: true, showIf: p => sel(p, "mode") === "guise",
           options: [{ key: "sample", label: "Держу образец плоти/крови цели", hint: `иначе тест Deceive +${5 * d}` }] }
       ],
-      note: "Броня без «Второй Кожи» может мешать — решает ГМ. Ещё одна копия силы — ещё один Трейт."
+      note: "Броня без «Второй Кожи» может мешать — решает МИ. Ещё одна копия силы — ещё один Трейт."
     };
     case "livingCarapace": return {
       title: "Живой Панцирь — куда нарастить",

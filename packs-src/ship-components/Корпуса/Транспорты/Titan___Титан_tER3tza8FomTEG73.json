@@ -6,30 +6,40 @@
   "system": {
     "hullClass": "Транспорты",
     "sp": 55,
-    "rarity": 0,
+    "rarity": 1,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Главный грузовой трюм, 1/2. Hybrid Ship: плазменные двигатели/гранд-крейсера. Hybrid Ship: пустотные щиты, варп-двигатели, системы жизнеобеспечения, жилые отсеки/крейсера",
+    "aspects": "In-build (Главный грузовой трюм, 1/2), Hybrid Ship (плазменные двигатели/гранд-крейсеры), Hybrid Ship (пустотные щиты, варп-двигатели, системы жизнеобеспечения, жилые отсеки/крейсеры), Thrust (+6)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Главный грузовой трюм, 1/2"
       },
       {
-        "key": "hybridShip"
+        "key": "hybridShip",
+        "rating": "плазменные двигатели",
+        "rating2": "гранд-крейсеры"
       },
       {
-        "key": "hybridShip"
+        "key": "hybridShip",
+        "rating": "пустотные щиты, варп-двигатели, системы жизнеобеспечения, жилые отсеки",
+        "rating2": "крейсеры"
+      },
+      {
+        "key": "thrust",
+        "rating": 6
       }
     ],
     "hull": {
-      "spaceMax": 100,
+      "spaceMax": 104,
       "powerGen": 0,
       "turnArc": "45°",
       "weaponCapacity": "НП1, ПБ1, ЛБ1",
-      "hullIntegrity": 90
+      "hullIntegrity": 90,
+      "crew": 150000
     },
     "chars": {
       "speed": 2,
@@ -37,9 +47,10 @@
       "detection": 10,
       "voidShields": 0,
       "armour": 16,
-      "turretRating": 2
+      "turretRating": 2,
+      "hdw": 10
     },
-    "bookSource": "DoomBC — Книга Пустоты, Транспорты, стр. 80-104"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Транспорты», стр. 12"
   },
   "_id": "tER3tza8FomTEG73",
   "effects": [],

@@ -8,6 +8,7 @@ import { openGearPicker } from "./gear-picker.mjs";
 import { CHARACTERISTICS } from "../constants/characteristics.mjs";
 import { BODY_TYPES } from "../constants/body-map.mjs";
 import { SKILLS_DEF, GROUP_SKILLS_DEF }    from "../constants/skills.mjs";
+import { untrainedSpecChoices } from "../rules/skill-untrained.mjs";
 import { ITEM_TYPES, GEAR_ITEM_TYPES } from "../constants/items.mjs";
 import { _degWord, splitTopLevel, esc } from "../helpers/utils.mjs";
 import { ruSpec } from "../apps/creation.mjs";
@@ -142,6 +143,7 @@ import { hasWarChant, warChantSinging, WAR_CHANT_FLAG,
 import { convertActorToMinion } from "../apps/minion-convert.mjs";
 import { spendInfamyBoost } from "../combat/infamy-boost.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
+import { actorsInPlay } from "../rules/psy-casters.mjs";
 
 /** Книжная пара Склонностей Навыка — [char, apt2] его определения. */
 const bookSkillPair = (key) => {
@@ -185,7 +187,7 @@ function onInfamySpend(event, target) { return this._ipSpend(target.dataset.abil
 // 🎯 Отмеченная Добыча — отметить выцеленную цель за Очко (combat/marked-prey.mjs).
 async function onTrophyJudgement() {
   const res = await restoreJudgementTrophy(this.actor);
-  if (res.reason === "notGM") ui.notifications.warn("⚠️ Трофеи Приговора возвращает ГМ — приговор оценивает он.");
+  if (res.reason === "notGM") ui.notifications.warn("⚠️ Трофеи Приговора возвращает МИ — приговор оценивает он.");
   else if (res.reason === "full") ui.notifications.warn("⚠️ Пул Очков Трофеев уже полон (максимум P.b).");
 }
 function onTrophyMarkPrey() { return markPreyFromTarget(this.actor); }
@@ -693,6 +695,19 @@ export function onSkillRoll(event, target) {
   return this._rollSkill(def?.label ?? key, sk?.total ?? -20, def?.char ?? "ag", { skill: key });
 }
 
+// Бросок неизученной специализации группы из списка (просьба Сергея 25.12; список и
+// доступность — rules/skill-untrained.mjs::untrainedSpecChoices). Разметка кнопки:
+// data-action="untrainedSpecRoll" data-groupkey="<группа>" data-spec="<ключ специализации>".
+export function onUntrainedSpecRoll(event, target) {
+  const groupKey = target.dataset.groupkey;
+  const choice = untrainedSpecChoices(this.actor, groupKey).find(c => c.specKey === target.dataset.spec);
+  if (!choice) {
+    ui.notifications.warn(`${GROUP_SKILLS_DEF[groupKey]?.label ?? groupKey}: эту специализацию нельзя использовать неизученной.`);
+    return;
+  }
+  return this._rollSkill(choice.label, choice.total, choice.char, { group: groupKey, specialty: choice.specialty });
+}
+
 // Сноска ² (книга, стр. 57): у некоторых Навыков/специализаций (Forbidden
 // Lore, Psyniscience, Operate — Aeronautica/Voidship) тест вообще
 // недоступен без изучения — не просто −20, как у обычного неизученного
@@ -921,6 +936,7 @@ export class WarhammerCharacterSheet
       charRoll: whenEditable(onCharRoll),
       insanityMenu: whenEditable(onInsanityMenu),
       skillRoll: whenEditable(onSkillRoll),
+      untrainedSpecRoll: whenEditable(onUntrainedSpecRoll),
       extendedTestReroll: whenEditable(onExtendedTestReroll),
       extendedTestAdjust: whenEditable(onExtendedTestAdjust),
       extendedTestDelete: whenEditable(onExtendedTestDelete),
@@ -967,6 +983,9 @@ export class WarhammerCharacterSheet
     syncAdvanceColumnHeight(newElement);
     super._syncPartState(partId, newElement, priorElement, state);
   }
+
+  /** Типы акторов, чей лист этого класса собран раскладкой «Стойка» (стойка + страница). */
+  static SLATE_TYPES = ["character", "minion", "daemon", "demonPrince"];
 
   static TABS = {
     primary: {
@@ -1098,7 +1117,7 @@ export class WarhammerCharacterSheet
 
     // Блок «ВЕРХОМ» на вкладке БОЙ: скакун ищется по списку акторов мира —
     // ссылку на него хранит сам всадник (rules/mount.mjs).
-    Object.assign(context, mountPanelContext(this.actor, [...(game.actors ?? [])]));
+    Object.assign(context, mountPanelContext(this.actor, actorsInPlay()));
 
     // Блок «ПАТРОН» / «ПРОТЕЖЕ» на СОЦИУМ (субраса «Наследник», Трейт
     // Помазанник(X)): смертный хранит ссылку на Демона-Принца, сам Принц
@@ -1286,9 +1305,9 @@ export class WarhammerCharacterSheet
     // demon-prince-sheet.hbs), поэтому cog-frame навешивается здесь же, где
     // и wh-align-*/wh-race-*.
     root.classList.toggle("cog-frame", ["character", "minion", "daemon", "demonPrince"].includes(this.actor.type));
-    // Раскладка «Стойка» (styles/sheets/actor-slate.css): только Персонаж, а
-    // класс character-sheet общий у всех четырёх.
-    root.classList.toggle("wh-slate", this.actor.type === "character");
+    // Раскладка «Стойка» (styles/sheets/actor-slate.css): у всех четырёх листов
+    // этого класса — слева стойка с портретом и навигацией, справа страница.
+    root.classList.toggle("wh-slate", WarhammerCharacterSheet.SLATE_TYPES.includes(this.actor.type));
     const sys = this.actor.system;
     const cls = sys.isTechpriest ? "techpriest" : (sys.isPsyker ? "psyker" : "adept");
     root.classList.remove(...[...root.classList].filter(c => /^wh-(align|race|class)-/.test(c)));
@@ -1825,7 +1844,7 @@ export class WarhammerCharacterSheet
     if (src?.parent !== this.actor && !(game.user?.isGM && event?.shiftKey)) {
       const { duplicatePactStage } = await import("../rules/pact-stage-unique.mjs");
       if (duplicatePactStage(this.actor, src)) {
-        ui.notifications?.warn(`«${src.name}» уже есть — Стадия Пакта берётся один раз. (ГМ: Shift при переносе — без проверки.)`);
+        ui.notifications?.warn(`«${src.name}» уже есть — Стадия Пакта берётся один раз. (МИ: Shift при переносе — без проверки.)`);
         return;
       }
     }
@@ -1859,13 +1878,13 @@ export class WarhammerCharacterSheet
       const discLabel = PSY_DISCIPLINES[src.system?.discipline]?.label || src.system?.discipline || "";
       const v = psyLearnVerdict(this.actor, src);
       if (v.block) {
-        ui.notifications?.warn(`«${src.name}»: нельзя изучить — ${v.block}. (ГМ: Shift при переносе — без проверок.)`);
+        ui.notifications?.warn(`«${src.name}»: нельзя изучить — ${v.block}. (МИ: Shift при переносе — без проверок.)`);
         return;
       }
       if (v.needMentor) {
         const ok = await foundry.applications.api.DialogV2.confirm({
           window: { title: `Изучение: ${src.name}` },
-          content: `<p>Дисциплина «${esc(discLabel)}» не изучается Фокусом персонажа. По книге нужен наставник, владеющий этой силой, или литература.</p><p>Есть наставник или литература? (решает ГМ)</p>`,
+          content: `<p>Дисциплина «${esc(discLabel)}» не изучается Фокусом персонажа. По книге нужен наставник, владеющий этой силой, или литература.</p><p>Есть наставник или литература? (решает МИ)</p>`,
           rejectClose: false
         });
         if (!ok) return;
@@ -1889,7 +1908,7 @@ export class WarhammerCharacterSheet
       if (!v.ok) {
         const ok = await foundry.applications.api.DialogV2.confirm({
           window: { title: `Изучение: ${src.name}` },
-          content: `<p>Требования Техночуда не выполнены:</p><ul>${v.failed.map(f => `<li>${esc(f)}</li>`).join("")}</ul><p>Изучить всё равно? (решает ГМ)</p>`,
+          content: `<p>Требования Техночуда не выполнены:</p><ul>${v.failed.map(f => `<li>${esc(f)}</li>`).join("")}</ul><p>Изучить всё равно? (решает МИ)</p>`,
           rejectClose: false
         });
         if (!ok) return;
@@ -1916,7 +1935,7 @@ export class WarhammerCharacterSheet
   _attachFrameListeners() {
     super._attachFrameListeners();
     if (!this.hasFrame) return;
-    if (this.actor.type === "character") this._mountPlate();
+    if (WarhammerCharacterSheet.SLATE_TYPES.includes(this.actor.type)) this._mountPlate();
     if (!this._sheetSettingsEntries().length) return;
     const btn = document.createElement("button");
     btn.type = "button";
@@ -2886,9 +2905,9 @@ export class WarhammerCharacterSheet
   // -- Бросок навыка ---------------------------------------------------------
 
   async _rollSkill(label, baseTotal, defaultChar, rollContext = null, {
-    effectTargetActor = null, opposedRequest = null, defaultKind = "base", extendedPreset = null
+    effectTargetActor = null, opposedRequest = null, defaultKind = "base", extendedPreset = null, presetModifier = 0
   } = {}) {
-    return this._runTest(label, baseTotal, defaultChar, { rollContext, effectTargetActor, opposedRequest, defaultKind, extendedPreset });
+    return this._runTest(label, baseTotal, defaultChar, { rollContext, effectTargetActor, opposedRequest, defaultKind, extendedPreset, presetModifier });
   }
 
   /** Расчёт и применение лечения к пациенту + сообщение в чат. */

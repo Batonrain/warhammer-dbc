@@ -6,11 +6,11 @@
   "system": {
     "hullClass": "Лёгкие крейсеры",
     "sp": 56,
-    "rarity": 0,
+    "rarity": 3,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Гнездо демонов (Чумоносцы). Особое",
+    "aspects": "Vicious Design (2), Искажения (Глава XI): Гнездо демонов (Чумоносцы), Касание богов (Медленный и гниющий), Thrust (−1)",
     "description": "",
     "notes": "",
     "shipProps": [
@@ -19,29 +19,28 @@
         "rating": 2
       },
       {
-        "key": "inbuild"
-      },
-      {
-        "key": "easyToRepair",
-        "rating": 3
+        "key": "thrust",
+        "rating": -1
       }
     ],
     "hull": {
-      "spaceMax": 60,
+      "spaceMax": 64,
       "powerGen": 0,
       "turnArc": "45°",
-      "weaponCapacity": "Н1, ПБ1, ЛБ1, НП1",
-      "hullIntegrity": 65
+      "weaponCapacity": "Н1, НП1, ПБ1, ЛБ1",
+      "hullIntegrity": 62,
+      "crew": 50000
     },
     "chars": {
       "speed": 5,
       "manoeuvrability": 5,
-      "detection": 10,
+      "detection": 0,
       "voidShields": 0,
-      "armour": 22,
-      "turretRating": 1
+      "armour": 20,
+      "turretRating": 1,
+      "hdw": 5
     },
-    "bookSource": "DoomBC — Книга Пустоты, Лёгкие крейсеры, стр. 129-141"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Лёгкие крейсеры», стр. 26"
   },
   "_id": "IsheTUgUDF1gDc7K",
   "effects": [],

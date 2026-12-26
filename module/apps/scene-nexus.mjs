@@ -230,7 +230,7 @@ export class SceneNexus extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!to || !from) return;
     if (to.id === from.id) { ui.notifications?.info("Токен уже на этой сцене."); return; }
     if (!controlled.length) { ui.notifications?.warn("Сначала выберите токен на текущей сцене."); return; }
-    if (!game.user.isGM && !sceneNexus(to).open) { ui.notifications?.warn("Этот переход закрыт Мастером."); return; }
+    if (!game.user.isGM && !sceneNexus(to).open) { ui.notifications?.warn("Этот переход закрыт МИ."); return; }
 
     const payload = {
       action: "sceneTeleport", userId: game.user.id,
@@ -244,7 +244,7 @@ export class SceneNexus extends HandlebarsApplicationMixin(ApplicationV2) {
       await execSceneTeleport(payload, game.user);
       return;
     }
-    if (!game.users.activeGM) { ui.notifications?.error("Нет активного Мастера — перемещение невозможно."); return; }
+    if (!game.users.activeGM) { ui.notifications?.error("Нет активного МИ — перемещение невозможно."); return; }
     // Надёжный канал: пишем запрос во флаг СВОЕГО User-документа. Активный ГМ
     // выполнит перенос по хуку updateUser (сырой сокет в этом мире не доходил).
     await game.user.setFlag(NEXUS_SCOPE, "nexusReq", {
@@ -276,7 +276,7 @@ export class SceneNexus extends HandlebarsApplicationMixin(ApplicationV2) {
     const sc = game.scenes.get(sceneId); if (!sc) return;
     if (canvas?.scene?.id === sc.id) { ui.notifications?.info("Вы уже смотрите эту сцену."); return; }
     if (!game.user.isGM && !sc.testUserPermission(game.user, "OBSERVER")) {
-      ui.notifications?.warn("Эту сцену смотреть нельзя — Мастер не открыл к ней доступ.");
+      ui.notifications?.warn("Эту сцену смотреть нельзя — МИ не открыл к ней доступ.");
       return;
     }
     try { sc.view(); } catch (e) { ui.notifications?.error("Не удалось открыть сцену для просмотра."); }

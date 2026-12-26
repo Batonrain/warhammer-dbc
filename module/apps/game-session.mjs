@@ -138,7 +138,7 @@ function usageLimitsResetPatch(limits, scope, prefix) {
  */
 export async function resetUsageLimit(scope) {
   let n = 0;
-  for (const actor of game.actors) {
+  for (const actor of worldAndTokenActors()) {
     const updates = [];
     for (const it of actor.items) {
       const patch = {};
@@ -176,7 +176,7 @@ export async function resetUsageLimit(scope) {
  * максимум по типу/alignment сама.
  */
 export async function refillFatePools() {
-  for (const actor of game.actors) {
+  for (const actor of worldAndTokenActors()) {
     const upd = {};
     if (actor.type === "demonPrince") {
       upd["system.dp.ip"] = actorInfamyMax(actor);
@@ -227,10 +227,11 @@ export async function triggerNewScene() {
   await wakeDivineProtected(worldAndTokenActors());
   // Таланты, включённые «до конца боя или сцены» (apps/item-activation.mjs).
   await (await import("./item-activation.mjs")).clearActivationsOnSceneEnd();
+  await (await import("../combat/resplendent-raiment.mjs")).clearRaimentMarks();
   // Пулы ресурсов архетипов, что восполняются «с новой сценой» (Очки Мести).
   await refillResourcePools("scene");
   await ChatMessage.create({
-    speaker: { alias: "Мастер Игры" },
+    speaker: { alias: "МИ" },
     content: bannerCard("🎬 Новая сцена", BANNER_TEXT.scene)
   });
   broadcastBanner(BANNER_TEXT.scene);
@@ -253,6 +254,7 @@ export async function triggerSessionEnd() {
   await revertLegacyKillerOnSceneEnd();
   await endBattleFormsOnSceneEnd();
   await (await import("./item-activation.mjs")).clearActivationsOnSceneEnd();
+  await (await import("../combat/resplendent-raiment.mjs")).clearRaimentMarks();
   await endInspiredWrathOnSceneEnd();
   // Страх (стр. 53): пройденные рейтинги и штраф Шока «до конца сцены».
   await (await import("../combat/fear.mjs")).clearFearSceneState();
@@ -261,7 +263,7 @@ export async function triggerSessionEnd() {
   // Конец сессии — и конец сцены: пулы «с новой сценой» и «в конце сессии».
   await refillResourcePools("session");
   await ChatMessage.create({
-    speaker: { alias: "Мастер Игры" },
+    speaker: { alias: "МИ" },
     content: bannerCard("⏻ Конец сессии", BANNER_TEXT.session)
   });
   broadcastBanner(BANNER_TEXT.session);

@@ -126,6 +126,17 @@ export function terminalPenetrationAdjustment(dieResults, targets, rerolled) {
 }
 
 /**
+ * Разрушительное (Devastating X; Y) для выстрела узла: по типу орудия, «плазменное» — орудиям с
+ * плазмой в названии (своего типа у них нет), «это орудие» — только самому узлу.
+ */
+export function devastatingFor(item, wt, byType = {}) {
+  const own = (item?.system?.shipProps ?? []).filter(p => p?.key === "devastating" && p.rating2 === "это орудие");
+  return (Number(byType?.[wt]) || 0)
+    + (/плазм|plasma/i.test(String(item?.name ?? "")) ? Number(byType?.["плазменное"]) || 0 : 0)
+    + own.reduce((n, p) => n + (Number(p.rating) || 0), 0);
+}
+
+/**
  * Итог урона Прочности одного залпа: броня (если не игнорируется), плюс
  * Разрушительное (Devastating, стр. 19) — «Все атаки из узлов типа Y получают
  * +X к урону». В книге не сказано «за попадание» — бонус прибавляется ОДИН

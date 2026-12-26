@@ -1,81 +1,38 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   Лист МИНЬОНА (корбук стр. 111-113): своя шапка, всё остальное — от листа
-   персонажа. Компактная шапка (вариант «В», 11.12): две строки полей под
-   именем, галочки — значками у имени, Хозяин — кружок на портрете. Раньше
-   справа стояла колонка Судьба/Усталость/Хозяин, и поля слева выстраивались
-   по одному в столбик — шапка съедала пол-окна.
+   Лист МИНЬОНА (корбук стр. 111-113) в раскладке «Стойка»: стойка —
+   parts/minion-header.hbs, всё остальное от листа персонажа. Общие правила
+   стойки и страницы — actor-slate.css и actor-slate-shell.css; здесь только
+   своё: кружок Хозяина на портрете, галочки, Усталость в стойке.
    ══════════════════════════════════════════════════════════════════════════ */
 
-.warhammer-dbc .minion-header .header-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-
 /* ── Портрет и кружок Хозяина ── */
-.warhammer-dbc .minion-portrait { position: relative; align-self: flex-start; }
+.warhammer-dbc .minion-portrait { position: relative; }
 .warhammer-dbc .minion-master-badge {
-  position: absolute; right: -7px; bottom: -7px;
-  width: 28px; height: 28px; border-radius: 50%; object-fit: cover;
+  position: absolute; right: 8px; bottom: 8px;
+  width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
   border: 2px solid var(--wh-accent); background: var(--wh-input-dark);
-  cursor: pointer; box-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+  cursor: pointer; box-shadow: 0 0 6px rgba(0, 0, 0, 0.7);
 }
 .warhammer-dbc .minion-master-badge:hover { box-shadow: 0 0 8px var(--wh-accent); }
 .warhammer-dbc .minion-master-badge.empty { cursor: help; border-style: dashed; border-color: var(--wh-border); opacity: 0.8; }
 .warhammer-dbc .minion-master-badge.empty:hover { box-shadow: none; }
 
-/* ── Галочки Астартес / Связан душой — значки-переключатели у имени ── */
-.warhammer-dbc .minion-flags { display: flex; gap: 5px; flex: 0 0 auto; }
+/* ── Галочки Астартес / Связан душой — значки-переключатели ── */
+.warhammer-dbc .minion-flags { display: flex; flex-wrap: wrap; gap: 6px; }
 .warhammer-dbc .minion-flag {
-  display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap;
-  padding: 1px 9px; border-radius: 10px; font-size: 0.75em;
-  border: 1px solid var(--wh-border-light); color: var(--wh-text-mid);
+  position: relative; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap;
+  height: 26px; padding: 0 12px; border-radius: 13px; font-size: 0.84em;
+  border: 1px solid var(--cg-line, var(--wh-border-light)); color: var(--wh-text-mid);
 }
 .warhammer-dbc .minion-flag input { position: absolute; opacity: 0; width: 0; height: 0; margin: 0; }
 .warhammer-dbc .minion-flag:hover { border-color: var(--wh-accent); }
 .warhammer-dbc .minion-flag:has(input:checked) {
-  background: var(--wh-border); color: var(--wh-text-dark); border-color: var(--wh-accent);
+  background: color-mix(in srgb, var(--wh-accent) 22%, transparent); color: var(--wh-text-dark); border-color: var(--wh-accent);
 }
 .warhammer-dbc .minion-flag:has(input:focus-visible) { outline: 2px solid var(--wh-accent); outline-offset: 1px; }
-
-/* ── Строки полей: подпись над полем, перенос целыми ячейками ── */
-.warhammer-dbc .minion-grid { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: flex-end; }
-/* Первая строка (Раса, Субраса, Тип, Сила, Фракция) должна уместиться целиком:
-   узкая основа ячеек, длинный текст обрезается многоточием (полный — во
-   всплывашке). С основой 110–150 px Фракция уезжала в отдельный ряд (QA 12.12). */
-.warhammer-dbc .mh-cell { display: flex; flex-direction: column; gap: 2px; flex: 1 1 80px; min-width: 0; }
-.warhammer-dbc .minion-grid-res .mh-cell { flex: 0 0 auto; }
-.warhammer-dbc .mh-cell > label {
-  font-size: 0.78em; font-weight: bold; color: var(--wh-text-mid); white-space: nowrap;
-}
-.warhammer-dbc .mh-cell > label.mh-red { color: var(--wh-red); }
-.warhammer-dbc .mh-cell select {
-  width: 100%; background: var(--wh-input-bg); border: 1px solid var(--wh-border-light);
-  padding: 2px 5px; font-family: inherit; font-size: 0.85em; color: var(--wh-text);
-}
-.warhammer-dbc .mh-cell .header-readonly-val { font-size: 0.85em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .warhammer-dbc .minion-speech-icon { font-size: 0.9em; opacity: 0.8; cursor: help; }
 
-.warhammer-dbc .minion-header .wh-slot { min-width: 0; }
-.warhammer-dbc .minion-header .wh-slot-add,
-.warhammer-dbc .minion-header .wh-slot-none { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-
-/* Фракция: общий партиал, тут подпись — над зоной, как у соседних полей. */
-.warhammer-dbc .minion-header .wh-faction-field { flex-direction: column; align-items: stretch; gap: 2px; margin: 0; font-size: 1em; }
-.warhammer-dbc .minion-header .wh-faction-label { font-size: 0.78em; font-weight: bold; color: var(--wh-text-mid); opacity: 1; }
-.warhammer-dbc .minion-header .wh-faction-list { font-size: 0.82em; min-width: 0; }
-/* Подсказка пустой Фракции не обрезается многоточием (QA 12.12): ячейка шире
-   соседних, а текст при нехватке места переносится на вторую строку. */
-.warhammer-dbc .minion-grid .mh-cell-faction { flex: 2 1 110px; }
-.warhammer-dbc .minion-header .wh-faction-label { overflow: visible; }
-.warhammer-dbc .minion-header .wh-faction-empty { flex: 1 1 0; min-width: 0; white-space: normal; line-height: 1.15; }
-
-/* ── Лояльность ── */
-.warhammer-dbc .minion-header .minion-loyalty-cell .fate-values { align-items: center; }
-.warhammer-dbc .minion-header .minion-loyalty-sync,
-.warhammer-dbc .minion-header .minion-loyalty-test {
-  margin-left: 4px;
-  padding: 0 5px;
-  cursor: pointer;
-}
-
-/* ── Усталость: значения и четыре кнопки одной строкой ── */
-.warhammer-dbc .minion-fatigue-row { display: flex; align-items: center; gap: 3px; }
-.warhammer-dbc .minion-fatigue-row .fatigue-values { margin-right: 3px; }
-.warhammer-dbc .minion-fatigue .fatigue-bar { margin-top: 2px; }
+/* ── Усталость в стойке: число, полоса и четыре кнопки ── */
+.wh-slate .minion-fatigue .fatigue-bar { flex: 1 1 100%; height: 4px; margin: 2px 0 0; }
+.wh-slate .minion-fatigue .fatigue-label { display: flex; align-items: center; gap: 4px; }
+.wh-slate .minion-fatigue .fatigue-btn { flex: 1 1 0; }

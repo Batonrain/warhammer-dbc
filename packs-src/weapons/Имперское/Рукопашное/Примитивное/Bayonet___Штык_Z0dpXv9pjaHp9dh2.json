@@ -42,7 +42,7 @@
     "penetration": 0,
     "quality": "common",
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 199)",
-    "availability": 0,
+    "availability": -3,
     "weight": 0.4,
     "attackBonus": 0,
     "special": "Штык; Хват 2р [Бл]; Досягаемость 3-4. Посох (2-3): 1d10-2 I(Cr), Imprecise, Primitive.",

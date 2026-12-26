@@ -577,7 +577,30 @@
       "ownership": {
         "default": 0
       },
-      "flags": {},
+      "flags": {
+        "warhammer-dbc": {
+          "mechanics": [
+            {
+              "id": "7h3kUxNTdfNgLywM",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "ngdT5TMdUVyns0ai",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "resist.sturdy",
+                  "label": "+20 к сопротивлению Борьбе/Оглушению, +30 к сопротивлению сбиванию/отбрасыванию",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
       "_stats": {
         "compendiumSource": null,
         "duplicateSource": null,

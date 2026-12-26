@@ -84,7 +84,7 @@ describe("syncInventoryOverloadTimer", () => {
     expect(captured.updates.length).toBe(0);
   });
 
-  it("не ГМ — не пишет флаг, даже если перевес появился", async () => {
+  it("не МИ — не пишет флаг, даже если перевес появился", async () => {
     globalThis.game.user = { isGM: false };
     const actor = actorWith({ carry: 20, current: 25 });
     await syncInventoryOverloadTimer(actor);

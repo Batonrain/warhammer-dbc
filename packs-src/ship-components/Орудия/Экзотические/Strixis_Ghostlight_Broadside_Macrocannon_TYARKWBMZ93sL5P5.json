@@ -11,8 +11,8 @@
     "rarity": 4,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры",
-    "aspects": "Location Requirements: ПБ, ЛБ",
-    "description": "",
+    "aspects": "Xenotech (Stryxis/D), Lifetaker (1), Location Requirements (ПБ, ЛБ)",
+    "description": "<p>Стриксис редко ставят оружие на свои корабли-свалки рядами, но крупные караваны иногда несут целый борт орудий Призрачного Света. После такого залпа на вражеском корабле гаснут вокс-каналы: команда целых палуб падает замертво. Корпус при этом почти не повреждён, и стриксис забирают его как трофей.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -23,7 +23,9 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "xenotech"
+        "key": "xenotech",
+        "rating": "Stryxis",
+        "rating2": "D"
       },
       {
         "key": "lifetaker",
@@ -55,9 +57,11 @@
       "damage": "1d10+2",
       "crit": 6,
       "range": 5,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 66"
   },
   "_id": "TYARKWBMZ93sL5P5",
   "effects": [],

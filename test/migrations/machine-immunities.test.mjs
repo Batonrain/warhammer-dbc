@@ -21,7 +21,7 @@ describe("Иммунитеты Машины у старых копий", () => {
     const again = { ...old, flags: { "warhammer-dbc": { mechanics: flagMech(patch) } } };
     expect(machineImmunitiesPatch(again, ctx)).toBeNull();
   });
-  it("Бестиарий «Machine (4)» без ссылки — тоже; снятое ГМом через опору — не возвращается", () => {
+  it("Бестиарий «Machine (4)» без ссылки — тоже; снятое МИ через опору — не возвращается", () => {
     const b = { type: "trait", name: "Machine (4)", flags: { "warhammer-dbc": { mechanics: [],
       contentSync: { mechanicsBaseline: [{ id: "mchGrpBody5Kx8Wq" }] } } } };
     expect(flagMech(machineImmunitiesPatch(b, ctx)).map(g => g.id)).toEqual(["mchGrpPoison7Lq2"]);

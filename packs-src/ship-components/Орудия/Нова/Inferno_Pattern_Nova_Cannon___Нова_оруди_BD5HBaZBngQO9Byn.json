@@ -8,11 +8,11 @@
     "power": 5,
     "space": 8,
     "sp": 6,
-    "rarity": 5,
+    "rarity": 4,
     "quality": "common",
     "hulls": "Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "Location Requirements: Н. Особое",
-    "description": "",
+    "aspects": "Archeotech, Core Architecture, Location Requirements (Н), Особое",
+    "description": "<p>Нова-орудие «Инферно» — древняя модель, помнящая дни Великого крестового похода. Она использует ныне утраченные системы переоснащения, которые избавляют её от долгой перезарядки других нова-орудий: в отличие от них, у «Инферно» нет свойства <strong>Slow</strong><strong> </strong><strong>Reload</strong>.</p><p><strong>Опасный боезапас</strong>: если узел с «Инферно» повреждён, корабль испытывает на себе взрыв заряженной в орудие боеголовки со всеми её эффектами, как от попадания. Если орудие не заряжено, взрыва нет.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -22,6 +22,9 @@
     "modChar": "",
     "modValue": 0,
     "shipProps": [
+      {
+        "key": "archeotech"
+      },
       {
         "key": "coreArchitecture"
       },
@@ -51,9 +54,12 @@
       "damage": "2d5+3",
       "crit": 0,
       "range": 36,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 6,
+      "gr": 20,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Нова-орудия», стр. 66"
   },
   "_id": "BD5HBaZBngQO9Byn",
   "effects": [],

@@ -6,34 +6,41 @@
   "system": {
     "hullClass": "Линкоры",
     "sp": 85,
-    "rarity": 0,
+    "rarity": 3,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Бронированный нос, 1/0",
+    "aspects": "In-build (Бронированный нос, 1/0), In-build (Торпедный аппарат образца «Марс» (Н), 1/2)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Бронированный нос, 1/0"
+      },
+      {
+        "key": "inbuild",
+        "rating": "Торпедный аппарат образца «Марс» (Н), 1/2"
       }
     ],
     "hull": {
-      "spaceMax": 130,
+      "spaceMax": 134,
       "powerGen": 0,
       "turnArc": "45°",
-      "weaponCapacity": "Н1, ПБ3, ЛБ3, НП1",
-      "hullIntegrity": 110
+      "weaponCapacity": "Н1, НП1, ПБ3, ЛБ3",
+      "hullIntegrity": 110,
+      "crew": 210000
     },
     "chars": {
       "speed": 5,
       "manoeuvrability": -5,
-      "detection": 25,
+      "detection": 0,
       "voidShields": 0,
       "armour": 22,
-      "turretRating": 4
+      "turretRating": 4,
+      "hdw": 6
     },
-    "bookSource": "DoomBC — Книга Пустоты, Линкоры, стр. 182-198"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линкоры», стр. 44"
   },
   "_id": "JFrcW6peM9yWblH7",
   "effects": [],

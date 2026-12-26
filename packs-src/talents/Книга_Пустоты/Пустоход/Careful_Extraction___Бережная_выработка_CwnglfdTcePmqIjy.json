@@ -1,0 +1,51 @@
+{
+  "name": "Careful Extraction / Бережная выработка",
+  "type": "talent",
+  "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+  "folder": "MYOD0OOi7KxbCTzK",
+  "system": {
+    "description": "<p>Персонаж ведёт выработку терпеливо и не рвёт пласт ради быстрой добычи. Пока он руководит Добычей, каждый бросок 1d5 на уменьшение Изобилия получает −1 (но не меньше 1).</p>",
+    "notes": "Не смоделировано: эффект срабатывает по условию/триггеру корабельного действия (Книга Пустоты v4) — безусловный testMod исказил бы механику, применяясь всегда.",
+    "benefit": "−1 к броскам Изобилия при Добыче.",
+    "tier": 2,
+    "requirement": "Prospector, Trade (Earthworks) +10",
+    "aptitudes": [
+      "int",
+      "fieldcraft"
+    ],
+    "aptSource": "",
+    "aspirations": [],
+    "god": "Нургл",
+    "specialization": "",
+    "cost": 0,
+    "purchased": false,
+    "granted": false,
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "initMod": 0,
+      "fearRating": 0,
+      "speedMod": 0
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава XII: Таланты, «Пустоход», стр. 165"
+  },
+  "_id": "CwnglfdTcePmqIjy",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782160740113,
+    "modifiedTime": 1786121976926,
+    "lastModifiedBy": "4Q6l1C4FQOMQVofr"
+  },
+  "_key": "!items!CwnglfdTcePmqIjy"
+}

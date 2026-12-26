@@ -18,6 +18,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import { esc } from "../helpers/utils.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 const NS = "warhammer-dbc";
 export const BURNOUT_SMOKE = 4;
@@ -88,7 +89,7 @@ async function placeShooterSmoke(actor, weapon) {
 
 /** Клик Реакции на карточке Перегрева: раз на карточку, урон по стрелку с карточки гаснет. */
 export async function performHeatsinkReaction(actor, weapon, kind, message) {
-  if (!actor?.isOwner) return ui.notifications.warn("⚠️ Реакцию тратит владелец стрелка (или ГМ).");
+  if (!actor?.isOwner) return ui.notifications.warn("⚠️ Реакцию тратит владелец стрелка (или МИ).");
   if (!weapon) return ui.notifications.warn("⚠️ Оружие не найдено.");
   const { runCardOnce } = await import("./card-once.mjs");
   return runCardOnce(message, "heatsinkUsed", async () => {
@@ -104,8 +105,8 @@ export async function performHeatsinkReaction(actor, weapon, kind, message) {
     const r = await new Roll(HOT_ROUNDS_FORMULA).evaluate();
     await weapon.update({ "system.equipped": false });
     await weapon.setFlag(NS, HOT_FLAG, { combatId: combat?.id ?? "", untilRound: (Number(combat?.round) || 0) + r.total });
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [r], content:
-      `<div class="roll-allout-note">♨️ «${esc(weapon.name)}» брошено — урона нет. Раскалено: не стреляет ${r.total} Раунд(ов); взявший в руки получит ${HOT_TOUCH_FORMULA} E(Fl) Dmg.</div>` });
+    await ChatMessage.create(rollModeData({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [r], content:
+      `<div class="roll-allout-note">♨️ «${esc(weapon.name)}» брошено — урона нет. Раскалено: не стреляет ${r.total} Раунд(ов); взявший в руки получит ${HOT_TOUCH_FORMULA} E(Fl) Dmg.</div>` }));
     return true;
   }, "Реакция на этот Перегрев уже потрачена.");
 }
@@ -115,11 +116,11 @@ export async function postHotTouch(actor, weapon) {
   const { getHeldHand } = await import("../rules/hands.mjs");
   const loc = getHeldHand(weapon) === "left" ? "Л. Рука" : "П. Рука";
   const r = await new Roll(HOT_TOUCH_FORMULA).evaluate();
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [r], content:
+  await ChatMessage.create(rollModeData({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [r], content:
     `<div class="roll-allout-note">♨️ «${esc(weapon.name)}» ещё раскалено (Откладывающий Тепловой Банк): ${HOT_TOUCH_FORMULA} E(Fl) = <b>${r.total}</b> в ${loc}.</div>
      <button class="wh-apply-dmg-btn" type="button" data-force-target="${esc(actor.uuid)}" data-damage="${r.total}" data-penetration="0"
        data-damage-type="energy" data-damage-subtype="flame" data-hit-location="${loc}" data-weapon-name="${esc(weapon.name)}"
-       data-attacker="${esc(actor.name)}" data-attacker-uuid="${esc(actor.uuid)}">Применить урон: ${r.total} → ${esc(actor.name)}, ${loc}</button>` });
+       data-attacker="${esc(actor.name)}" data-attacker-uuid="${esc(actor.uuid)}">Применить урон: ${r.total} → ${esc(actor.name)}, ${loc}</button>` }));
 }
 
 /**
@@ -152,11 +153,11 @@ export async function heatsinkTurnEnd(actor, combat) {
     await w.update({ "system.destroyed": true });
     let r = null;
     try { r = await new Roll(`${w.system?.damage || "1d10"}+1d10`).evaluate(); } catch { r = null; }
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: r ? [r] : [], content:
+    await ChatMessage.create(rollModeData({ speaker: ChatMessage.getSpeaker({ actor }), rolls: r ? [r] : [], content:
       `<div class="roll-allout-note">💥 «${esc(w.name)}»: отложенный Перегрев не разрядился за ${CAPACITOR_ROUNDS} Раунда — оружие взрывается шаблоном Blast (3/+2) на стрелке, урон оружия +1d10 = <b>${r?.total ?? "?"}</b>. Оружие уничтожено.</div>
        ${r ? `<button class="wh-apply-dmg-btn" type="button" data-damage="${r.total}" data-penetration="${Number(w.system?.penetration) || 0}"
          data-damage-type="${w.system?.damageType || "energy"}" data-damage-subtype="${w.system?.damageSubtype || ""}" data-blast="3"
-         data-weapon-name="${esc(w.name)}" data-attacker="${esc(actor.name)}" data-attacker-uuid="${esc(actor.uuid)}">Урон ${r.total} по выделенным в шаблоне</button>` : ""}` });
+         data-weapon-name="${esc(w.name)}" data-attacker="${esc(actor.name)}" data-attacker-uuid="${esc(actor.uuid)}">Урон ${r.total} по выделенным в шаблоне</button>` : ""}` }));
   }
 }
 

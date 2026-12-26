@@ -82,7 +82,7 @@ async function migrateOneActor(actor, items = actor.items) {
  * кодом только при полном успехе.
  */
 export async function migrateDiseaseActiveAll({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Болезни (все выданные): только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Болезни (все выданные): только для МИ."); return; }
   let fixed = 0;
   let failed = 0;
   const guarded = async (what, fn) => {

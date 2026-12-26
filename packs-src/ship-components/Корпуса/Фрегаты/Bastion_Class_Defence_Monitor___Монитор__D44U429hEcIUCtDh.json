@@ -1,0 +1,65 @@
+{
+  "name": "Bastion Class Defence Monitor / Монитор обороны класса «Бастион»",
+  "type": "shipHull",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "VOyInFpl9FIDrRXg",
+  "system": {
+    "hullClass": "Фрегаты",
+    "sp": 40,
+    "rarity": 0,
+    "quality": "common",
+    "qualityPicks": [],
+    "qualityCustom": false,
+    "aspects": "Limited (варп-двигатели, поле Геллера, оккулум навигатора), Control Features (+10/Tech-Use при ремонте)",
+    "description": "",
+    "notes": "",
+    "shipProps": [
+      {
+        "key": "limited",
+        "rating": "варп-двигатели, поле Геллера, оккулум навигатора"
+      },
+      {
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Tech-Use при ремонте"
+      }
+    ],
+    "hull": {
+      "spaceMax": 40,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "Н1, НП2",
+      "hullIntegrity": 45,
+      "crew": 30000
+    },
+    "chars": {
+      "speed": 2,
+      "manoeuvrability": -10,
+      "detection": 20,
+      "voidShields": 0,
+      "armour": 20,
+      "turretRating": 2,
+      "hdw": 4
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Фрегаты», стр. 25"
+  },
+  "_id": "D44U429hEcIUCtDh",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782051270642,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!D44U429hEcIUCtDh"
+}

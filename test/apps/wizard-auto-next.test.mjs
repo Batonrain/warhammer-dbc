@@ -74,7 +74,7 @@ describe("Мастер создания: переход на следующую 
     expect(app.step.id).toBe("characteristics");
   });
 
-  it("окно закрыли посреди применения — Мастер никуда не переходит", async () => {
+  it("окно закрыли посреди применения — МИ никуда не переходит", async () => {
     let done;
     const app = wizard(() => new Promise(r => { done = r; }));
     await app._onNext();

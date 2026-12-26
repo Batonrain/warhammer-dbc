@@ -73,7 +73,7 @@ export async function speakEnunciation(item, { named = null, manifest = null } =
   if (named == null) {
     named = await foundry.applications.api.DialogV2.confirm({
       window: { title: `Энунциация — ${actor.name}` },
-      content: `<p>Дополнить фразу именем цели («Сила Имён»)? Верное имя отменяет урон произносящему; неверное — фраза не срабатывает, но урон наносится (решает Мастер).</p>`,
+      content: `<p>Дополнить фразу именем цели («Сила Имён»)? Верное имя отменяет урон произносящему; неверное — фраза не срабатывает, но урон наносится (решает МИ).</p>`,
       yes: { label: "Назвать имя цели" }, no: { label: "Без имени" }, rejectClose: false
     });
     // Окно закрыто крестиком — отказ произносить, а не «без имени».

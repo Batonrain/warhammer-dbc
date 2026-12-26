@@ -330,7 +330,7 @@ export const pickTarget = async ds => {
 };
 export const canWrite = a => {
   if (a?.isOwner !== false) return true;
-  ui.notifications?.warn(`⚠️ Нет прав менять ${a.name} — нажмёт владелец или ГМ.`);
+  ui.notifications?.warn(`⚠️ Нет прав менять ${a.name} — нажмёт владелец или МИ.`);
   return false;
 };
 const parseHit = s => { try { return JSON.parse(s || "{}"); } catch { return {}; } };
@@ -461,9 +461,8 @@ async function placeFoulCage(ds, caster, item, pr) {
   const region = await placeLingerZone(blastCircleShape(pr, pxPerMeter()), {
     rawDamage: 0, weaponName: item.name, attackerName: caster.name, attackerUuid: caster.uuid, itemUuid: item.uuid,
     psyZone: "foulCage", psyPr: pr
-  }, 9999, 0, item.name, pr);
+  }, 9999, 0, item.name, pr, [], { flags: { psyZone: item.uuid } });
   if (!region) return;
-  await region.update({ [`flags.${NS}.psyZone`]: item.uuid });
   await item.update({ "system.isSustained": true, [`flags.${NS}.psyAura`]: { hit: parseHit(ds.hit), cage: true } });
   ui.notifications.info("Проклятая Клеть стоит. Кто входит в неё или заканчивает Ход внутри — карточка попадания.");
 }

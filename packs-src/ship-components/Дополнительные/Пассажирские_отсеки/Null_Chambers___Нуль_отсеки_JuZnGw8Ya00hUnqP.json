@@ -11,19 +11,24 @@
     "rarity": 5,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Особое. PC (1; псайкеры)",
-    "description": "",
+    "aspects": "Archeotech, Особое, PC (1; псайкеры)",
+    "description": "<p>Эти устрашающие каюты облицованы редкими и экзотическими психически нейтральными материалами. Блестящие чёрные стены ячеек в этих трюмах способны вместить всех, кроме самых могущественных псайкеров, в относительной безопасности, хотя вольные торговцы должны спросить себя, зачем им вообще понадобились пленные псайкеры. Некоторые организации используют несанкционированных псайкеров, но Ордо Еретикус проявляет агрессивный интерес к тем, кто балуется такой деятельностью.</p><p><strong>Удержание ведьмы</strong>: узел позволяет перевозить до 100 псайкеров в одиночных камерах. Пока псайкер заперт в камере, все его тесты манифестации психосил (и любые другие тесты варп-способностей, например тест варп-глаза навигатора) получают −60.</p><p><strong>Эхо страданий</strong>: пока в нуль-отсеке содержится хотя бы один псайкер, корабль получает свойство High Spirit (−3) в результате психического остатка страданий от заключённых.</p><p><em><strong>Poor</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em><strong>: </strong></em><em>каждую неделю перевозки 1</em><em>d</em><em>5 заключённых с чертой </em><em><strong>Psyker</strong></em><em><strong> </strong></em><em>умирают от страданий.</em></p><p><em><strong>Good</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em><strong>:</strong></em><em> одно из: </em><em>P</em><em> −1, </em><em><strong>SPC</strong></em><em> −1, Удержание ведьмы вмещает 150 </em><em>псайкеров</em><em>, Эхо страданий даёт</em><em><strong> </strong></em><em><strong>High</strong></em><em><strong> </strong></em><em><strong>Spirit</strong></em><em><strong> (−2)</strong></em><em>.</em></p><p><em><strong>Best</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em><strong>: </strong></em><em>два из: </em><em>P</em><em> −2, </em><em><strong>SPC</strong></em><em> −2, Удержание ведьмы вмещает 200 </em><em>псайкеров</em><em>, Эхо страданий даёт</em><em><strong> </strong></em><em><strong>High</strong></em><em><strong> </strong></em><em><strong>Spirit</strong></em><em><strong> (−1)</strong></em><em>.</em></p>",
     "notes": "",
     "essential": false,
     "external": false,
     "damaged": false,
     "lcBonus": 0,
-    "pcBonus": 1,
+    "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
     "shipProps": [
       {
         "key": "archeotech"
+      },
+      {
+        "key": "pc",
+        "rating": 1,
+        "rating2": "псайкеры"
       }
     ],
     "hull": {
@@ -49,7 +54,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пассажирские отсеки», стр. 83"
   },
   "_id": "JuZnGw8Ya00hUnqP",
   "effects": [],

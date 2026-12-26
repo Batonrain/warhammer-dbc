@@ -6,25 +6,37 @@
   "system": {
     "hullClass": "Линкоры",
     "sp": 115,
-    "rarity": 0,
+    "rarity": 4,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Кельи Астартес, 2/4. In-build: Апотекарион астартес, 1/2. In-build: Пусковые установки десантных капсул «Шторм», 1/1. In-build: Ангарный отсек системы Юпитера (ПБ и ЛБ), 2/2",
+    "aspects": "In-build (Бомбардировочное орудие образца «Люций» (НП), 2/16), In-build (Кельи Астартес, 3/6), In-build (Апотекарион, 1/2), In-build (Пусковые установки десантных капсул «Шторм», 1/1), In-build (Ангарный отсек образца «Доминация» (ПБ и ЛБ), 2/4), In-build (Десантный трюм, 1/3), Rugged Hull (+10), Internal Defense (+5), Dreadnought, Thrust (−1)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Бомбардировочное орудие образца «Люций» (НП), 2/16"
       },
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Кельи Астартес, 3/6"
       },
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Апотекарион, 1/2"
       },
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Пусковые установки десантных капсул «Шторм», 1/1"
+      },
+      {
+        "key": "inbuild",
+        "rating": "Ангарный отсек образца «Доминация» (ПБ и ЛБ), 2/4"
+      },
+      {
+        "key": "inbuild",
+        "rating": "Десантный трюм, 1/3"
       },
       {
         "key": "ruggedHull",
@@ -33,24 +45,33 @@
       {
         "key": "internalDefense",
         "rating": 5
+      },
+      {
+        "key": "dreadnought"
+      },
+      {
+        "key": "thrust",
+        "rating": -1
       }
     ],
     "hull": {
-      "spaceMax": 135,
+      "spaceMax": 139,
       "powerGen": 0,
       "turnArc": "45°",
-      "weaponCapacity": "Н1, ПБ3, ЛБ3, НП1",
-      "hullIntegrity": 135
+      "weaponCapacity": "Н1, НП2, К1, ПБ3, ЛБ3",
+      "hullIntegrity": 135,
+      "crew": 255000
     },
     "chars": {
       "speed": 5,
       "manoeuvrability": -5,
-      "detection": 10,
+      "detection": 0,
       "voidShields": 0,
       "armour": 25,
-      "turretRating": 5
+      "turretRating": 5,
+      "hdw": 5
     },
-    "bookSource": "DoomBC — Книга Пустоты, Линкоры, стр. 182-198"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линкоры», стр. 47"
   },
   "_id": "x5HjmGY2CNnd1iP4",
   "effects": [],

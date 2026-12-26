@@ -1,0 +1,46 @@
+{
+  "name": "Astropathic Jamming / Астропатическое подавление",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psy-thaumaturgy.svg",
+  "folder": "dbTDhBc03Nrs3Kds",
+  "system": {
+    "description": "<p>Эта техника вызывает возмущения в варпе, нарушающие астропатическую связь. Успешная манифестация создаёт вокруг корабля псайкера область радиусом (в ПЕ), равным числу Успехов на психотесте. Любая отправка астропатического сообщения в пределах этой области требует Успеха во встречном тесте W +0 против осуществляющего подавление псайкера. Талант <strong>Aegis</strong><strong> </strong><strong>of</strong><strong> </strong><strong>Will</strong> позволяет выводить отдельные корабли из-под действия этой техники ценой 1 Успеха в манифестации психотехники за каждый.</p>",
+    "notes": "Корабельная техника: изучать не нужно — доступна, когда выполнены требования (в хоре — у хормейстера). После манифестации псайкер получает 1d5−1 уровней Усталости. Эффект на корабли — МИ по тексту; в списке «Разобрать».",
+    "cost": 0,
+    "discipline": "thaumaturgy",
+    "subtype": "Корабельная техника",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Psyker, Forbidden Lore (Psykers) +10",
+    "prRequired": 1,
+    "testChar": "psyniscience",
+    "testMod": 0,
+    "action": "extended",
+    "range": "Корабль",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Корабельная техника · Психотест: Психотест: Psyniscience(P) +0 · Треб.: Psyker, Forbidden Lore (Psykers) +10. Эта техника вызывает возмущения в варпе, нарушающие астропатическую связь. Успешная манифестация создаёт вокруг корабля псайкера область радиусом (в ПЕ), равным числу Успехов на психотесте. Любая отправка астропатического сообщения в пределах этой области требует Успеха во встречном тесте W +0 против осуществляющего подавление псайкера. Талант Aegis of Will позволяет выводить отдельные корабли из-под действия этой техники ценой 1 Успеха в манифестации психотехники за каждый.",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Корабельные психотехники», стр. 181"
+  },
+  "_id": "Vh3VfUDm7zFGESiz",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!Vh3VfUDm7zFGESiz"
+}

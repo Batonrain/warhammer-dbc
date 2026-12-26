@@ -80,7 +80,7 @@ async function migrateCollection(items, tally, owner = "") {
  */
 export async function migrateStringListRestore() {
   if (!game.user?.isGM) {
-    ui.notifications?.warn("Восстановление свойств брони: только для ГМа.");
+    ui.notifications?.warn("Восстановление свойств брони: только для МИ.");
     return;
   }
   const tally = { restored: 0, stripped: [] };

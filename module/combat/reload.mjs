@@ -3,7 +3,7 @@ import { postTestCard, outcomeHtml } from "../helpers/test-card.mjs";
 import { actionPointsOn, spendActionPoints, effectiveActionPointsMax, isEncounterActive, hasActionEconomy } from "./action-economy.mjs";
 import { hasSpeedTalent, rapidReloadApCost } from "../rules/speed-talents.mjs";
 import { fullyArmedReloadApCost } from "./fully-armed.mjs";
-import { profileHasOwnFire, sysWithProfileFire, profileFireUpdate } from "./weapon-profiles.mjs";
+import { profileHasOwnMagazine, sysWithProfileFire, profileFireUpdate } from "./weapon-profiles.mjs";
 import { chamberInAvailable, chamberInBlockReason, CHAMBER_IN_FLAG } from "../rules/gunner-talents.mjs";
 import { ammoFitsWeapon } from "../rules/ammo-override.mjs";
 import { weaponHandsRequired, handsOccupied } from "../rules/hands.mjs";
@@ -160,7 +160,7 @@ function chamberInContext(actor, weapon) {
 export async function chamberInRound(actor, weapon, { profileIdx = null } = {}) {
   const pIdx   = Number(profileIdx ?? weapon.getFlag?.("warhammer-dbc", "hudProfile") ?? -1);
   const prof   = pIdx >= 0 ? weapon.system.profiles?.[pIdx] : null;
-  const ownIdx = profileHasOwnFire(prof) ? pIdx : -1;
+  const ownIdx = profileHasOwnMagazine(prof) ? pIdx : -1;
   const sys    = ownIdx >= 0 ? sysWithProfileFire(weapon.system, prof) : weapon.system;
   const barrel = ownIdx >= 0 ? `${weapon.name} (${prof.label || "второй ствол"})` : weapon.name;
   if (!chamberInAvailable(actor, weapon)) {
@@ -207,6 +207,28 @@ function _askChamberIn(barrel, cur, max) {
   });
 }
 
+/** Пальцевое оружие (core): «Перезарядка: тест Tech-Use−10 и ½ смены работы» — текстом в «Особом». */
+export const isDigitalRecharge = sys => /Перезарядка:\s*тест Tech-Use\s*[−-]\s*10 и ½ смены работы/i.test(String(sys?.special ?? ""));
+export const DIGITAL_RECHARGE_SECONDS = 4 * 3600;
+
+/** Перезарядка пальцевого оружия: вне боя, Tech-Use−10; успех — полный заряд; ½ смены (4 ч) в любом случае. */
+async function rechargeDigital(actor, weapon, barrel, curMag, maxMag) {
+  if (curMag >= maxMag) return ui.notifications.info(`${barrel}: заряд уже полон (${curMag}/${maxMag}).`);
+  if (isEncounterActive()) return ui.notifications.warn(`${barrel}: перезарядка занимает ½ смены работы (4 ч) — только вне боя.`);
+  const { rollTestCard } = await import("./duelist-tests.mjs");
+  const { skillTotalWith } = await import("./mech1-rolls.mjs");
+  const { advanceWorldClock } = await import("../helpers/world-clock.mjs");
+  const clock = await advanceWorldClock(DIGITAL_RECHARGE_SECONDS);
+  const res = await rollTestCard(actor, {
+    icon: "🔧", title: `Перезарядка «${esc(weapon.name)}»`, label: "Tech-Use",
+    base: skillTotalWith(actor, { skill: "techUse" }) ?? 0, mod: -10, modLabel: "пальцевое оружие",
+    ctx: { kind: "skill", char: "int", skill: "techUse" },
+    lines: r => [r.success ? `Заряжено: ${maxMag}/${maxMag}.` : "Не вышло — заряд прежний.", clock]
+  });
+  if (res?.success) await weapon.update({ "system.magazineCur": maxMag });
+  return res;
+}
+
 /**
  * Перезарядка. У комби-оружия (wdbc-jho9) заряжается ствол, выбранный сейчас
  * профилем в HUD (флаг hudProfile), если у этого профиля свой ствол: свой
@@ -215,7 +237,7 @@ function _askChamberIn(barrel, cur, max) {
 export async function _reloadWeapon(actor, weapon, { profileIdx = null } = {}) {
   const pIdx   = Number(profileIdx ?? weapon.getFlag?.("warhammer-dbc", "hudProfile") ?? -1);
   const prof   = pIdx >= 0 ? weapon.system.profiles?.[pIdx] : null;
-  const ownIdx = profileHasOwnFire(prof) ? pIdx : -1;
+  const ownIdx = profileHasOwnMagazine(prof) ? pIdx : -1;
   const sys    = ownIdx >= 0 ? sysWithProfileFire(weapon.system, prof) : weapon.system;
   const barrel = ownIdx >= 0 ? `${weapon.name} (${prof.label || "второй ствол"})` : weapon.name;
   const maxMag = clipMaxOf(actor, weapon, sys, ownIdx);
@@ -225,6 +247,8 @@ export async function _reloadWeapon(actor, weapon, { profileIdx = null } = {}) {
   // Саботаж: лента/кабель отсоединены (combat/clear-jam.mjs) — перезарядка подсоединяет тот же запас, боеприпас не тратится.
   const reconnect = ownIdx < 0 ? weapon.getFlag?.("warhammer-dbc", FEED_DISCONNECTED_FLAG) : null;
   const reconnecting = reconnect != null;
+
+  if (ownIdx < 0 && !reconnecting && isDigitalRecharge(sys)) return rechargeDigital(actor, weapon, barrel, curMag, maxMag);
 
   // Полный магазин — перезарядка только сменой боеприпаса (новое оружие из пака всегда полное:
   // без этого первое заряжание Фторированным/спецпатронами молча не происходило, QA L7 12.12).

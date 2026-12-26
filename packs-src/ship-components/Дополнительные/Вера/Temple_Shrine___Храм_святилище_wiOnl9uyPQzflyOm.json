@@ -11,8 +11,8 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Особое",
-    "description": "",
+    "aspects": "High Spirit (+3), Warp Reflection (10)",
+    "description": "<p>Отсек корабля был выделен для совершения молитв и восхвалений Богу-императору, одной или нескольким Губительным Силам или иной ереси.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -25,6 +25,10 @@
       {
         "key": "highSpirit",
         "rating": 3
+      },
+      {
+        "key": "warpReflection",
+        "rating": 10
       }
     ],
     "hull": {
@@ -50,7 +54,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Вера», стр. 96"
   },
   "_id": "wiOnl9uyPQzflyOm",
   "effects": [],

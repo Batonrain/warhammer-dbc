@@ -28,7 +28,7 @@ describe("planEliteGear", () => {
     expect(plan.manual[0]).toContain("Splinter Cannon");
   });
 
-  it("категория «до R3» — тоже ГМу: выдать само нельзя", () => {
+  it("категория «до R3» — тоже МИ: выдать само нельзя", () => {
     const plan = planEliteGear("Power Weapon (Good.Q, до R3)", { find });
     expect(plan.grant).toEqual([]);
     expect(plan.manual).toHaveLength(1);
@@ -40,7 +40,7 @@ describe("planEliteGear", () => {
     expect(plan.grant.map(g => g.spec.name)).toEqual(["Ghostplate Armor"]);
   });
 
-  it("имя не найдено — строка для ГМа, а не молчаливая потеря", () => {
+  it("имя не найдено — строка для МИ, а не молчаливая потеря", () => {
     const plan = planEliteGear("Unknown Blaster Of Doom", { find });
     expect(plan.grant).toEqual([]);
     expect(plan.manual[0]).toContain("не найдено в компендиумах");
@@ -92,7 +92,7 @@ describe("planEliteGear + покрытие записями Конструкто
     expect(plan.grant.map(g => g.spec.name)).toEqual(["Incubus Warsuit"]);
   });
 
-  it("категория и выбор «или» молчат, если их покрывает запись-выбор; без неё — ГМу, как раньше", () => {
+  it("категория и выбор «или» молчат, если их покрывает запись-выбор; без неё — МИ, как раньше", () => {
     const text = "Omnissiah Axe, 4 Мехадендрита (до R2)";
     const covered = new Set(["omnissiah axe"]);
     const withChoice = planEliteGear(text, { find: findAny, covered, coverNonNamed: true });

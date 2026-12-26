@@ -67,6 +67,7 @@
 @import url("ui/minion-creator.css");
 @import url("ui/character-wizard.css");
 @import url("ui/callouts.css");
+@import url("ui/book-note.css");
 @import url("ui/content-sync.css");
 @import url("ui/xp-log.css");
 @import url("ui/tech-process-card.css");
@@ -75,3 +76,4 @@
 @import url("ui/statblock-converter.css");
 /* Последним: раскладка «Стойка» снимает коробки, заданные стилями вкладок выше. */
 @import url("sheets/actor-slate.css");
+@import url("sheets/actor-slate-shell.css");

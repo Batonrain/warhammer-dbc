@@ -1,0 +1,51 @@
+{
+  "name": "Ненормальная грация",
+  "type": "mutation",
+  "img": "systems/warhammer-dbc/assets/item-icons/mutation.svg",
+  "folder": "crvl68G5Aviuzksx",
+  "system": {
+    "benefit": "Вы движетесь с невероятной, неприятной и неестественной плавностью. Вы получаете черту Unnatural A (+2).",
+    "roll": "86–90",
+    "source": "Таблица Мутаций навигаторов",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Мутации навигаторов», стр. 151",
+    "notes": ""
+  },
+  "_id": "8X0RUo5dZJcctXre",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "navMut86",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "navMut86-0",
+              "kind": "trait",
+              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.0zmGhvlJeH3sYKEY",
+              "sourceName": "Unnatural A (+2) / Сверхъест. Ловкость",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "specialization": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!8X0RUo5dZJcctXre"
+}

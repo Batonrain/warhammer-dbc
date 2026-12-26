@@ -38,6 +38,21 @@ const hasGift = (actor, ru) => [...(actor?.items ?? [])].some(i => i?.type === "
   && manifestedGift(actor, ru);
 
 /**
+ * Дар «Богомолья Коса» (core стр. 131): +10 на Захват и атакующие действия Борьбы за каждую руку-косу.
+ * shortcut: считаются все косы, а не только те, что держат цель; «удар косой на действие Борьбы цели» — текстом.
+ */
+export function mantisScytheGrappleBonus(actor) {
+  if (!manifestedGift(actor, "Богомолья Коса")) return 0;
+  return 10 * [...(actor?.items ?? [])].filter(i => i?.type === "talent" && itemHasName(i, "Mantis Scythe")
+    && !i.flags?.[NS]?.giftOff).length;
+}
+
+/** Дар «Клешня» (core стр. 131): +30 к S в тестах и атаках сжатием клешни — 0, если оружие не Клешня. */
+export function pincerSqueezeBonus(actor, weapon) {
+  return weapon && itemHasName(weapon, "Pincer") && manifestedGift(actor, "Клешня") ? 30 : 0;
+}
+
+/**
  * Дар «Слияние» держит это оружие прямо сейчас: «нельзя менять хват,
  * двуручное — одной рукой» (595-r13) — тот же «1р», что у Руки Смерти.
  */

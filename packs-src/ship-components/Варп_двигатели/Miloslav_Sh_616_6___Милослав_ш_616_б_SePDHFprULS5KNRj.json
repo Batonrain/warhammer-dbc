@@ -11,7 +11,7 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "Warp Speed: /2",
+    "aspects": "Warp Luring (3), Warp Speed (/2), Vicious Design (1)",
     "description": "<p>Легкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры</p>",
     "notes": "",
     "essential": true,
@@ -27,7 +27,8 @@
         "rating": 3
       },
       {
-        "key": "warpSpeed"
+        "key": "warpSpeed",
+        "rating": "/2"
       },
       {
         "key": "viciousDesign",
@@ -57,7 +58,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Варп-двигатели», стр. 56"
   },
   "_id": "SePDHFprULS5KNRj",
   "effects": [],

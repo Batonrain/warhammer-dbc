@@ -28,7 +28,8 @@
 //  создаётся программно в момент атаки (та же геометрия из templates.mjs).
 // ═══════════════════════════════════════════════════════════════════════════
 
-import { tokensInRegion, pxPerMeter } from "../combat/templates.mjs";
+import { tokensInRegion, pxPerMeter, tokenBaseShare } from "../combat/templates.mjs";
+import { lingerEscapeAllowed, canStepOut, LINGER_ESCAPE_BONUS } from "../rules/linger-escape.mjs";
 import { applyDamageToActor } from "../combat/damage.mjs";
 import { SCATTER_ROSE } from "../combat/scatter.mjs";
 import { esc } from "../helpers/utils.mjs";
@@ -40,9 +41,10 @@ import { testOutcome } from "../rules/roll-outcome.mjs";
 import { postTestCard, rollStatLine } from "../helpers/test-card.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { killByCondition } from "../combat/condition-death.mjs";
-import { spendActionPoints, hasActionEconomy, isEncounterActive } from "../combat/action-economy.mjs";
+import { spendActionPoints, hasActionEconomy, isEncounterActive, canSpendReaction, spendReaction } from "../combat/action-economy.mjs";
 import { LINGER_MODES, vortexStep, naniteGrowth, NANITE_DEACTIVATE_MOD } from "./linger-special.mjs";
 import { sendToGM } from "../helpers/gm-socket.mjs";
+import { placeZoneRegion } from "./zone-place.mjs";
 
 // Локус Упорства (стр. 30, wdbc-smc): актор с этой Возможностью полностью
 // игнорирует шаблоны со свойством Linger — не задевается ни немедленным
@@ -109,7 +111,7 @@ export class LingerZoneBehaviorType extends foundry.data.regionBehaviors.RegionB
   //  Кто физически в зоне прямо сейчас — независимо от того, чей это ход.
 
   static async #onTrigger(event) {
-    if (!game.user.isGM) return; // одна запись в БД на всех клиентов, не N
+    if (!game.users.activeGM?.isSelf) return; // один активный ГМ: два ГМа в сети дали бы две записи (аудит 25.12, п.15)
     const combat = game.combat;
     if (!combat) return; // «на поле боя» — вне боя зона не действует
 
@@ -118,25 +120,29 @@ export class LingerZoneBehaviorType extends foundry.data.regionBehaviors.RegionB
     if (!actor) return;
     if (hasRuleFlag(actor, IGNORE_LINGER_CAPABILITY)) return;
 
-    const round = event.data.round ?? combat.round;
-    const turn  = event.data.turn  ?? combat.turn;
-    const key = `${round}-${turn}`;
-    if (this.hitLog[token.id] === key) return; // уже задело в этот ход
-    // Проклятая Клеть (combat/psy-tails.mjs): бьёт входящих и заканчивающих Ход внутри — карточкой Snare (2), без урона.
-    // Обычная зона «Остаётся» конца Хода не слушает.
+    // Стр. 169: бьёт впервые за Ход вошедшего и закончившего в зоне свой Ход, но не чаще раза в Раунд.
+    if (event.name === CONST.REGION_EVENTS.TOKEN_TURN_START) return;
+    const key = `${event.data.round ?? combat.round}`;
+    if (this.hitLog[token.id] === key) return; // уже задело в этот Раунд
+    // Проклятая Клеть (combat/psy-tails.mjs): те же события — карточкой Snare (2), без урона.
     const cage = this.damageData.psyZone === "foulCage";
-    if (cage ? event.name === CONST.REGION_EVENTS.TOKEN_TURN_START : event.name === CONST.REGION_EVENTS.TOKEN_TURN_END) return;
     if (!claimHit(this, token.id, key)) return; // уже задело смещением зоны
     if (cage) {
-      await this.behavior.update({ [`system.hitLog.${token.id}`]: key });
+      await logHit(this, token.id, key);
       const { foulCageHit } = await import("../combat/psy-tails.mjs");
       await foulCageHit(actor, this.damageData);
       return;
     }
 
-    await this.behavior.update({ [`system.hitLog.${token.id}`]: key });
-    if (await saltoEvades(actor, this.region?.name ?? "", `${combat.id}:${key}`)) return;
+    await logHit(this, token.id, key);
+    const zoneName = this.region?.name ?? "";
+    const turnKey = `${combat.id}:${key}-${combat.turn}`;
+    // Огонь и химия: вышел из зоны больше чем наполовину — тест отмены (+20), при Провале — Уклонение.
+    if (lingerEscapeAllowed(this.damageData) && this.region && canStepOut(tokenBaseShare(token, this.region, movementEnd(event.data.movement)))) {
+      if (await stepOutOfZone(actor, this.damageData, zoneName, turnKey)) return;
+    } else if (await saltoEvades(actor, zoneName, turnKey)) return;
     await this._hitActor(actor);
+    if (!this.behavior?.parent?.parent?.regions?.has?.(this.region?.id)) return; // зона уже снята — без анимации
     triggerBlastAnimation({
       attackerUuid: this.damageData.attackerUuid, itemUuid: this.damageData.itemUuid,
       tokens: [token], region: this.region
@@ -197,7 +203,7 @@ export class LingerZoneBehaviorType extends foundry.data.regionBehaviors.RegionB
     for (const t of tokensInRegion(region)) before.set(t.id, t); // объединение «было ∪ стало» — путь дрейфа
     const driftedHits = [];
     const combat = game.combat;
-    const key = combat ? `${combat.round}-${combat.turn}` : null;
+    const key = combat ? `${combat.round}` : null;
     for (const token of before.values()) {
       if (!token.actor || hasRuleFlag(token.actor, IGNORE_LINGER_CAPABILITY)) continue;
       if (key && !claimHit(this, token.id, key)) continue; // «вошёл в регион» успел раньше
@@ -263,7 +269,7 @@ export class LingerZoneBehaviorType extends foundry.data.regionBehaviors.RegionB
     }
     const data = region.toObject();
     delete data._id;
-    const turnKey = game.combat ? `${game.combat.round}-${game.combat.turn}` : "";
+    const turnKey = game.combat ? `${game.combat.round}` : "";   // тот же ключ, что в #onTrigger: раз в Раунд
     const inside = Object.fromEntries(tokensInRegion(region).map(t => [t.id, turnKey]));
     data.behaviors = data.behaviors.map(b => {
       const copy = { ...b };
@@ -309,15 +315,15 @@ export async function postVortexDoomCard(actor, zoneName) {
     speaker: { alias: "Система" },
     content: `<div class="wh-roll-result">
       <div class="roll-outcome">🌀 <b>${esc(actor.name)}</b> под порталом «${esc(zoneName)}»: уничтожен и выброшен в Варп.
-      Особо крупные существа, машины и здания получают урон по решению ГМа (стр. 187).</div>
-      <div class="roll-apply-dmg-section"><button class="wh-vortex-doom-btn" type="button" data-actor-uuid="${actor.uuid}">💀 Уничтожить (ГМ)</button></div>
+      Особо крупные существа, машины и здания получают урон по решению МИ (стр. 187).</div>
+      <div class="roll-apply-dmg-section"><button class="wh-vortex-doom-btn" type="button" data-actor-uuid="${actor.uuid}">💀 Уничтожить (МИ)</button></div>
     </div>`
   });
 }
 
 /** Кнопка ГМа «Уничтожить» под карточкой Вихревой. */
 export async function applyVortexDoom(actorUuid) {
-  if (!game.user.isGM) return ui.notifications?.warn("⚠️ Уничтожение Вихрем подтверждает ГМ.");
+  if (!game.user.isGM) return ui.notifications?.warn("⚠️ Уничтожение Вихрем подтверждает МИ.");
   const actor = await fromUuid(actorUuid).catch(() => null);
   if (!actor) return ui.notifications?.warn("Актор не найден (удалён?).");
   const died = await killByCondition(actor, "vortex");
@@ -335,7 +341,7 @@ export function naniteButtonsHtml(damageData, regionUuid) {
     <button class="wh-nanite-btn" type="button" data-action="deactivate" data-attacker-uuid="${a}" data-item-uuid="${i}"
       title="Полное действие: тест Технологии −30. Успех убирает все шаблоны этого оружия.">🔧 Отключить наниты (Технология −30, полное действие)</button>
     ${regionUuid ? `<button class="wh-nanite-btn" type="button" data-action="burn" data-region-uuid="${esc(regionUuid)}"
-      title="Шаблон получил урон E(Fl) — выгорает и убирается (ГМ).">🔥 Выжечь этот шаблон (ГМ)</button>` : ""}
+      title="Шаблон получил урон E(Fl) — выгорает и убирается (МИ).">🔥 Выжечь этот шаблон (МИ)</button>` : ""}
   </div>`;
 }
 
@@ -377,7 +383,7 @@ export async function removeLingerRegionsRelay({ sceneId, regionIds }) {
 /** Обработчик кнопок нанитов. */
 export async function naniteButton(ds) {
   if (ds.action === "burn") {
-    if (!game.user.isGM) return ui.notifications?.warn("⚠️ Выжигание шаблона подтверждает ГМ.");
+    if (!game.user.isGM) return ui.notifications?.warn("⚠️ Выжигание шаблона подтверждает МИ.");
     const region = await fromUuid(ds.regionUuid).catch(() => null);
     if (!region) return ui.notifications?.info("Этого шаблона уже нет.");
     const name = region.name;
@@ -431,6 +437,47 @@ export async function saltoEvades(actor, zoneName, turnKey) {
   return ok;
 }
 
+/** Где закончится всё движение: последняя точка оставшегося пути, иначе конец текущего отрезка. */
+export const movementEnd = movement => movement?.pending?.waypoints?.at?.(-1) ?? movement?.destination ?? null;
+
+/** Зоны, которые снимаются на начале Хода стрелка: писать в них уже нельзя (ядро само кричит ошибкой). */
+const expiring = new Set();
+
+/** Запомнить попадание в Раунде; зону как раз снимают (последний Раунд) — помнить нечего. */
+async function logHit(sys, tokenId, key) {
+  const id = sys.region?.id;
+  if (id && (expiring.has(id) || sys.region?.parent?.regions?.has?.(id) === false)) return;
+  await sys.behavior.update({ [`system.hitLog.${tokenId}`]: key });
+}
+
+/**
+ * Выход из огня или химии (стр. 169): тест отмены как от Спрея с +20 (бросается сам);
+ * Провал — Сальто (без Реакции) или Уклонение за Реакцию, если она есть. true — попадания нет.
+ */
+export async function stepOutOfZone(actor, damageData, zoneName, turnKey) {
+  const { _performSprayCancel } = await import("../combat/defense.mjs");
+  const attacker = damageData.attackerUuid ? await fromUuid(damageData.attackerUuid).catch(() => null) : null;
+  const cancelled = await _performSprayCancel(actor, { attacker, bonus: LINGER_ESCAPE_BONUS, bonusLabel: "выход из зоны",
+    title: `Выход из «${esc(zoneName)}» (Acrobatics A+0)` });
+  if (cancelled) return true;
+  if (await saltoEvades(actor, zoneName, turnKey)) return true;
+  // Нет ног, Борьба, Полная Атака, Ярость, терминаторская броня — Уклонения нет, и Реакция цела.
+  const { dodgeRefusal } = await import("../combat/defense.mjs");
+  if (dodgeRefusal(actor)) return false;
+  if (!canSpendReaction(actor, { forDefense: true }) || !(await spendReaction(actor, { forDefense: true }))) return false;
+  const base = Number(actor.system?.skills?.dodge?.total) || 0;
+  const mods = collectTestMods(actor, { kind: "skill", key: "dodge", char: "ag" });
+  const threshold = base + mods.total;
+  const roll = await new Roll("1d100").evaluate();
+  const ok = testOutcome(roll.total, threshold).success;
+  await postTestCard(actor, {
+    icon: rollIcon("run"), title: `Уклонение от «${esc(zoneName)}» — ${esc(actor.name)}`,
+    threshold: rollStatLine({ label: "Уклонение", base, parts: mods.parts ?? [], threshold, rv: roll.total }),
+    lines: [`<div class="roll-threshold">${ok ? "Перепрыгивает огонь — попадания нет" : "Не успевает — попадание проходит"} (потрачена Реакция).</div>`]
+  }, { rolls: [roll] });
+  return ok;
+}
+
 /**
  * Создать персистентный Region с зоной «Остаётся» на текущей сцене — та же
  * фигура (круг/конус из templates.mjs), что и у разового Шаблона, только
@@ -451,44 +498,38 @@ export async function saltoEvades(actor, zoneName, turnKey) {
  * @returns {Promise<RegionDocument|null>}  null — размещение отменено (ПКМ).
  */
 export async function placeLingerZone(shape, damageData, rounds, driftMeters = 0, name = "Остаётся", elevationTop = null, extraBehaviors = [],
-  { endless = false, driftFormula = "", mode = "", radiusMeters = 0 } = {}) {
+  { endless = false, driftFormula = "", mode = "", radiusMeters = 0, flags = null, prepare = null } = {}) {
   if (!canvas.ready) throw new Error("Нет активной сцены");
-  // create:true (по умолчанию) — в отличие от разового Шаблона, зона должна
-  // пережить момент размещения и реагировать на события следующих ходов.
-  const region = await canvas.regions.placeRegion({
+  // Персистентный Region ставит ГМ (zone-place.mjs) — игрок получает его документ так же.
+  const attackerToken = (driftMeters > 0 || driftFormula) && damageData.attackerUuid
+    ? (await fromUuid(damageData.attackerUuid).catch(() => null))?.getActiveTokens?.(false)?.[0] : null;
+  return placeZoneRegion({
     name,
     shapes: [shape],
     color: game.user.color.toString(),
     highlightMode: "coverage",
     displayMeasurements: true,
+    visibility: CONST.REGION_VISIBILITY.ALWAYS,
     ...(Number(elevationTop) > 0 ? { elevation: { bottom: 0, top: Number(elevationTop) } } : {}),
     behaviors: [{
       name: "Остаётся",
       type: LINGER_ZONE_TYPE,
       system: { roundsTotal: Math.max(1, rounds || 1), turnsPassed: 0, driftMeters, facingDeg: 0, damageData, hitLog: {},
         endless: !!endless, driftFormula: driftFormula || "", mode: mode || "", radiusMeters: Number(radiusMeters) || 0 }
-    }, ...(extraBehaviors || [])]
-  });
-  if (!region) return null;
-
-  // «Вперёд» для будущего дрейфа = направление стрелок → место первого
-  // размещения, зафиксированное один раз (позиция региона уже известна,
-  // в отличие от момента создания behaviors выше).
-  if ((driftMeters > 0 || driftFormula) && damageData.attackerUuid) {
-    const attackerActor = await fromUuid(damageData.attackerUuid);
-    // Именно placeable (второй аргумент false): у TokenDocument нет .center.
-    const attackerToken = attackerActor?.getActiveTokens?.(false)?.[0];
+    }, ...(extraBehaviors || [])],
+    ...(flags ? { flags: { "warhammer-dbc": flags } } : {})
+  }, { prepare: async full => {
+    if (prepare && (await prepare(full)) === false) return false;
+    // «Вперёд» для будущего дрейфа = направление стрелок → место размещения, один раз,
+    // до создания (игроку правка поведения после создания запрещена).
     if (attackerToken) {
-      const shapeData = region.toObject().shapes[0];
+      const shapeData = full.shapes[0];
       const ac = attackerToken.center;
       let facingDeg = Math.toDegrees(Math.atan2(shapeData.y - ac.y, shapeData.x - ac.x));
       if (facingDeg < 0) facingDeg += 360;
-      const behavior = region.behaviors.find(b => b.type === LINGER_ZONE_TYPE);
-      await behavior?.update({ "system.facingDeg": facingDeg });
+      full.behaviors[0].system.facingDeg = facingDeg;
     }
-  }
-
-  return region;
+  } });
 }
 
 /**
@@ -515,7 +556,7 @@ export async function processShooterTurnStart(combatant) {
       const sys = behavior.system;
       const turnsPassed = (sys.turnsPassed ?? 0) + 1;
       if (!sys.endless && turnsPassed >= (sys.roundsTotal ?? 1)) {
-        toDelete.push(region.id);
+        toDelete.push(region.id); expiring.add(region.id); // сразу: «конец Хода» цели может прийти посреди обхода
         continue;
       }
       await behavior.update({ "system.turnsPassed": turnsPassed });
@@ -528,7 +569,11 @@ export async function processShooterTurnStart(combatant) {
       // Наниты растут после смещения.
       if (sys.mode === LINGER_MODES.nanite) await sys._naniteGrow();
     }
-    if (toDelete.length) await scene.deleteEmbeddedDocuments("Region", toDelete);
+    if (toDelete.length) {
+      for (const id of toDelete) expiring.add(id);
+      try { await scene.deleteEmbeddedDocuments("Region", toDelete); }
+      finally { for (const id of toDelete) expiring.delete(id); }
+    }
   }
 }
 

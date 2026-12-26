@@ -130,7 +130,7 @@ describe("диалог броска: радио и трата", () => {
     expect(b.setFlag).toHaveBeenCalledOnce();
   });
 
-  it("чужой переброс, лендером владеет не клиент — уходит ГМу по сокету", async () => {
+  it("чужой переброс, лендером владеет не клиент — уходит МИ по сокету", async () => {
     const a = yigori("A");
     const b = yigori("B");
     b.isOwner = false;

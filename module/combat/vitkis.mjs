@@ -9,12 +9,14 @@ import { isThrottleReady, markThrottleUsed } from "../rules/cooldown.mjs";
 import { gainResource } from "../apps/resource-pools.mjs";
 import { actorHasInfamyPoint, actorInfamyPath, spendFromInfamyPool } from "../apps/infamy-points.mjs";
 import {
-  WAR_SEER_FLAG, WITCHSLAYER_FLAG, WAR_SEER_BONUS, WAR_SEER_EFFECTS,
+  WAR_SEER_FLAG, WITCHSLAYER_FLAG, WITCHSLAYER_ANY, WAR_SEER_BONUS, WAR_SEER_EFFECTS,
   hasWarSeer, hasAllKnowing, bookParryReactionFlag, hasBloodFather, hasBookOfBattle, hasBrothersAtArms, hasWitchslayer,
   warSeerMaxSplits, harderTheyFallDeg, bloodFeudPersistent, mergeWarSeer, warSeerEntries, warSeerAtTurnStart
 } from "../rules/vitkis-talents.mjs";
 import { targetActors, firstTargetActor, groupSpecValue, rollTestCard } from "./duelist-tests.mjs";
 import { PARRY_ONLY_REACTION_FLAG } from "./action-economy.mjs";
+import { writeToTarget } from "./gm-relay.mjs";
+import { squadGiver } from "./command-state.mjs";
 
 const NS = "warhammer-dbc";
 const combatIdNow = () => (game.combat?.started ? game.combat.id : "");
@@ -141,20 +143,53 @@ export async function clearWarSeer(combat) {
   }
 }
 
-/** Убийца Ведьм: Очко Бесчестия — следующая рукопашная атака под Провидцем (урон/попадание) получает Sanctified. */
+/** Получатель действующей Личной Команды, отданной актором (как командиром сброда или Отряда), или null. */
+export function personalCommandRecipient(actor) {
+  const personal = s => s?.active && s.key === "personal" && s.recipientUuid ? s.recipientUuid : null;
+  const own = personal(actor?.system?.command?.shortCommand);
+  if (own) return own;
+  for (const squad of game.actors ?? []) {
+    if (squad.type !== "squad") continue;
+    const r = personal(squad.system?.shortCommand);
+    if (r && squadGiver(squad).active?.uuid === actor?.uuid) return r;
+  }
+  return null;
+}
+
+/**
+ * Убийца Ведьм (core стр. 153): Очко Бесчестия — Sanctified следующей рукопашной атаке под Провидцем
+ * (урон/попадание) или атаке получателя его Личной Команды.
+ */
 export async function useWitchslayer(actor) {
   if (!actor || !hasWitchslayer(actor)) return ui.notifications.warn("⚠️ У актора нет Таланта Убийца Ведьм.");
   const active = warSeerEntries(actor, combatIdNow()).some(e => e.effect === "dmg" || e.effect === "hit");
-  if (!active) return ui.notifications.warn("⚠️ Нужен действующий Провидец Войны на урон или попадание рукопашных атак.");
+  const recipientUuid = personalCommandRecipient(actor);
+  const recipient = recipientUuid ? await fromUuid(recipientUuid).catch(() => null) : null;
+  if (!active && !recipient) return ui.notifications.warn("⚠️ Нужен действующий Провидец Войны на урон или попадание рукопашных атак либо отданная Личная Команда.");
+  let forRecipient = !active;
+  if (active && recipient) {
+    const pick = await foundry.applications.api.DialogV2.wait({
+      window: { title: "Убийца Ведьм" }, rejectClose: false,
+      content: "<p>Какой атаке дать Sanctified?</p>",
+      buttons: [{ action: "own", label: "Своей рукопашной", default: true },
+        { action: "cmd", label: `Атаке «${esc(recipient.name)}» (Личная Команда)` }]
+    });
+    if (!pick) return;
+    forRecipient = pick === "cmd";
+  }
   if (!actorHasInfamyPoint(actor)) return ui.notifications.warn("⚠️ Нет Очка Бесчестия.");
   const path = actorInfamyPath(actor);
   const spend = await spendFromInfamyPool(actor, 1, path);
   if (!spend) return;
   if (spend.poolSpent) await actor.update({ [path]: spend.poolValue });
+  if (forRecipient) {
+    const wrote = await writeToTarget(recipient, { kind: "update", data: { [`flags.${NS}.${WITCHSLAYER_FLAG}`]: WITCHSLAYER_ANY } }, actor);
+    await line(actor, "🗡️", "Убийца Ведьм", [`Потрачено 1 Очко Бесчестия: следующая атака «${esc(recipient.name)}» по Личной Команде получает Sanctified${wrote ? " — ставится само" : " (МИ нет в игре — отметьте вручную)"}.`]);
+    return;
+  }
   await actor.setFlag(NS, WITCHSLAYER_FLAG, true);
   await line(actor, "🗡️", "Убийца Ведьм", [
-    "Потрачено 1 Очко Бесчестия: следующая рукопашная атака получает свойство Sanctified — ставится само.",
-    "Для личной Команды атаковать — Sanctified получает атака подчинённого (ГМ отмечает вручную)."
+    "Потрачено 1 Очко Бесчестия: следующая рукопашная атака получает свойство Sanctified — ставится само."
   ]);
 }
 
@@ -167,7 +202,7 @@ export async function useAllKnowing(actor) {
   if (!t) return ui.notifications.warn("⚠️ Наведите цель — персонажа, о котором вопрос.");
   const question = await foundry.applications.api.DialogV2.wait({
     window: { title: `Всеведающий: ${t.name}` }, classes: ["warhammer-dbc", "wh-holo"],
-    content: `<p style="margin:4px 6px;">Вопрос ГМу о боевых способностях ${esc(t.name)}:</p><input type="text" name="q" style="width:100%"/>`,
+    content: `<p style="margin:4px 6px;">Вопрос МИ о боевых способностях ${esc(t.name)}:</p><input type="text" name="q" style="width:100%"/>`,
     rejectClose: false,
     buttons: [{ action: "ok", label: "Спросить", default: true, callback: (ev, b) => String(b.form.elements.q.value ?? "").trim() }]
   });
@@ -181,9 +216,9 @@ export async function useAllKnowing(actor) {
     `<b>Оружие в руках:</b> ${weapons.join(", ") || "—"}`,
     `<b>Таланты:</b> ${names("talent").join(", ") || "—"}`,
     `<b>Черты:</b> ${names("trait").join(", ") || "—"}`,
-    "ГМ: ответить честно, но только о боевых способностях и без объяснения, как они работают. Дары другого чемпиона не раскрываются, кроме Даров Кхорна."
+    "МИ: ответить честно, но только о боевых способностях и без объяснения, как они работают. Дары другого чемпиона не раскрываются, кроме Даров Кхорна."
   ], { whisper: gms });
-  await line(actor, "👁️", "Всеведающий", [`Вопрос о ${esc(t.name)} задан ГМу.`]);
+  await line(actor, "👁️", "Всеведающий", [`Вопрос о ${esc(t.name)} задан МИ.`]);
 }
 
 /** Отец Крови: особо внушительный подвиг — ГМ даёт +1d5 бонусных Очков (только на Командование). */

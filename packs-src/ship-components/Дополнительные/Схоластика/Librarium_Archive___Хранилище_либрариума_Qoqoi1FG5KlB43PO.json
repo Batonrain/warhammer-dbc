@@ -11,8 +11,8 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Особое",
-    "description": "",
+    "aspects": "Control Features (+10/навыки Расследования)",
+    "description": "<p>На борту корабля хранится древнее собрание документов и манускриптов.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -21,7 +21,13 @@
     "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "навыки Расследования"
+      }
+    ],
     "hull": {
       "spaceMax": 0,
       "powerGen": 0,
@@ -45,7 +51,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Схоластика», стр. 97"
   },
   "_id": "Qoqoi1FG5KlB43PO",
   "effects": [],

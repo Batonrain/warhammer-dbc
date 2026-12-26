@@ -176,30 +176,30 @@ describe("writeToTarget", () => {
     expect(emitted).toEqual([]);
   });
 
-  it("ГМ пишет сам, даже если не владелец", async () => {
+  it("МИ пишет сам, даже если не владелец", async () => {
     globalThis.game.user = { id: "gm", isGM: true };
     const t = target(false);
     await writeToTarget(t, op, ME);
     expect(t.updates).toEqual([op.data]);
   });
 
-  it("чужая цель — запрос уходит активному ГМу, локально ничего не пишется", async () => {
+  it("чужая цель — запрос уходит активному МИ, локально ничего не пишется", async () => {
     const t = target(false);
     expect(await writeToTarget(t, op, ME)).toBe(true);
     expect(t.updates).toEqual([]);
     expect(emitted).toEqual([{ action: TARGET_WRITE_ACTION, initiatorUuid: "Actor.me", targetUuid: "Actor.t", op }]);
   });
 
-  it("чужая цель и ГМа нет в игре — false и предупреждение, запрос не отправляется", async () => {
+  it("чужая цель и МИ нет в игре — false и предупреждение, запрос не отправляется", async () => {
     globalThis.game.users = { activeGM: null };
     const t = target(false);
     expect(await writeToTarget(t, op, ME)).toBe(false);
     expect(emitted).toEqual([]);
-    expect(captured.warnings.at(-1)).toContain("Мастера нет");
+    expect(captured.warnings.at(-1)).toContain("МИ нет");
   });
 });
 
-describe("applyTargetWriteRelay (ГМ)", () => {
+describe("applyTargetWriteRelay (МИ)", () => {
   const prevFrom = globalThis.fromUuid;
   afterEach(() => { globalThis.fromUuid = prevFrom; });
 
@@ -237,7 +237,7 @@ describe("applyTargetWriteRelay (ГМ)", () => {
     expect(t.updates).toEqual([]);
   });
 
-  it("inspireHatred: ГМ сам собирает предмет — клиентских эффектов и Механики в нём нет", async () => {
+  it("inspireHatred: МИ сам собирает предмет — клиентских эффектов и Механики в нём нет", async () => {
     const created = [];
     const t = { uuid: "Actor.t", name: "Цель", update: async () => {}, createEmbeddedDocuments: async (type, docs) => { created.push([type, docs]); } };
     const initiator = { ...ME, items: [INSPIRE] };
@@ -285,7 +285,7 @@ describe("приёмы действительно ходят через реле
     };
   }
 
-  it("Захват чужого NPC: игрок пишет себя, цель получает запрос ГМу", async () => {
+  it("Захват чужого NPC: игрок пишет себя, цель получает запрос МИ", async () => {
     const me = fighter("Игрок", "Actor.me", true), foe = fighter("NPC", "Actor.foe", false);
     await resolveGrappleSuccess(me, { target: foe, margin: 1, deg: 1 });
     expect(foe.updates).toEqual([]);
@@ -297,7 +297,7 @@ describe("приёмы действительно ходят через реле
     expect(checkTargetWrite(emitted[0].op, { initiatorOwned: true }).ok).toBe(true);
   });
 
-  it("Захват чужого NPC без ГМа в игре: игрок в Захват в одиночку НЕ попадает", async () => {
+  it("Захват чужого NPC без МИ в игре: игрок в Захват в одиночку НЕ попадает", async () => {
     globalThis.game.users = { activeGM: null };
     const me = fighter("Игрок", "Actor.me", true), foe = fighter("NPC", "Actor.foe", false);
     await resolveGrappleSuccess(me, { target: foe, margin: 1, deg: 1 });
@@ -305,7 +305,7 @@ describe("приёмы действительно ходят через реле
     expect(emitted).toEqual([]);
   });
 
-  it("Повалить чужого NPC уходит ГМу как Состояние «Ничком»", async () => {
+  it("Повалить чужого NPC уходит МИ как Состояние «Ничком»", async () => {
     const me = fighter("Игрок", "Actor.me", true), foe = fighter("NPC", "Actor.foe", false);
     await resolveKnockdownSuccess(me, { deg: 1, target: foe });
     expect(emitted).toHaveLength(1);
@@ -314,7 +314,7 @@ describe("приёмы действительно ходят через реле
   });
 
   // Пинок с Разворота и Напролом писали «Ничком» прямо в цель: у игрока — «lacks permission», и карточки не было.
-  it("Пинок с Разворота по чужому NPC: «Ничком» уходит ГМу, карточка с дальностью есть", async () => {
+  it("Пинок с Разворота по чужому NPC: «Ничком» уходит МИ, карточка с дальностью есть", async () => {
     const me = fighter("Игрок", "Actor.me", true), foe = fighter("NPC", "Actor.foe", false);
     me.system.characteristics = { s: { bonus: 4 } };
     foe.update = async () => { throw new Error("lacks permission"); };
@@ -325,7 +325,7 @@ describe("приёмы действительно ходят через реле
     expect(captured.chat.at(-1).content).toContain("Пинок с Разворота");
   });
 
-  it("Напролом на 5+ по чужому NPC: «Ничком» уходит ГМу, карточка есть", async () => {
+  it("Напролом на 5+ по чужому NPC: «Ничком» уходит МИ, карточка есть", async () => {
     const me = fighter("Игрок", "Actor.me", true), foe = fighter("NPC", "Actor.foe", false);
     foe.update = async () => { throw new Error("lacks permission"); };
     await resolveBulldozeSuccess(me, { deg: 5, target: foe });
@@ -334,28 +334,28 @@ describe("приёмы действительно ходят через реле
     expect(captured.chat.at(-1).content).toContain("Напролом");
   });
 
-  it("Жокей: метка на чужой цели — запрос ГМу, на себя — сразу", async () => {
+  it("Жокей: метка на чужой цели — запрос МИ, на себя — сразу", async () => {
     const me = fighter("Жокей", "Actor.me", true), foe = fighter("Великан", "Actor.foe", false);
     await resolveJockeySuccess(me, { target: foe });
     expect(me._flags[JOCKEY_RIDING_FLAG]).toBe("Actor.foe");
     expect(emitted[0].op.data[`flags.${NS}.${JOCKEY_MOUNTED_FLAG}`]).toBe("Actor.me");
   });
 
-  it("Жокей без ГМа: наездник не повисает на цели, которой метку не поставить", async () => {
+  it("Жокей без МИ: наездник не повисает на цели, которой метку не поставить", async () => {
     globalThis.game.users = { activeGM: null };
     const me = fighter("Жокей", "Actor.me", true), foe = fighter("Великан", "Actor.foe", false);
     await resolveJockeySuccess(me, { target: foe });
     expect(me._flags[JOCKEY_RIDING_FLAG]).toBeUndefined();
   });
 
-  it("Удушение чужого NPC: Усталость уходит ГМу", async () => {
+  it("Удушение чужого NPC: Усталость уходит МИ", async () => {
     const me = fighter("Игрок", "Actor.me", true), foe = fighter("NPC", "Actor.foe", false);
     await applyChokehold(me, foe, 2, "Сжать");
     expect(emitted).toHaveLength(1);
     expect(emitted[0].op).toEqual({ kind: "addFatigue", amount: 2 });
   });
 
-  it("конец Захвата снимает метки с чужого партнёра через ГМа", async () => {
+  it("конец Захвата снимает метки с чужого партнёра через МИ", async () => {
     const me = fighter("Игрок", "Actor.me", true), foe = fighter("NPC", "Actor.foe", false);
     me._flags[PARTNER_FLAG] = "Actor.foe";
     globalThis.fromUuidSync = uuid => (uuid === "Actor.foe" ? foe : null);
@@ -374,7 +374,7 @@ describe("performTargetWrite", () => {
 
 // Урон приёмов по чужому NPC (Sahara npc-applydamagetoactor): Заломить, Укус, Хруст, Повалить на 5+ раньше писали урон
 // в цель прямо с клиента игрока и падали на правах Foundry. Теперь урон считает и применяет ГМ — kind "applyDamage".
-describe("applyDamage: урон приёма через ГМа", () => {
+describe("applyDamage: урон приёма через МИ", () => {
   const dmg = (over = {}) => ({
     rawDamage: 9, penetration: 0, damageType: "impact", damageSubtype: "crushing", ignoreArmour: true,
     hitLocation: "Торс", melee: true, attackerName: "Игрок", attackerUuid: "Actor.me", weaponName: "Заломить", ...over
@@ -423,7 +423,7 @@ describe("applyDamage: урон приёма через ГМа", () => {
     expect(k).toMatch(/dealDamageToTarget\(target/);
   });
 
-  it("чужая цель: игрок отправляет запрос ГМу, локально урон не считается", async () => {
+  it("чужая цель: игрок отправляет запрос МИ, локально урон не считается", async () => {
     const emitted = [];
     const prev = { socket: globalThis.game.socket, users: globalThis.game.users, user: globalThis.game.user };
     globalThis.game.socket = { emit: (_c, payload) => emitted.push(payload) };

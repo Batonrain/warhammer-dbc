@@ -108,7 +108,7 @@ export async function useFellDischarge(actor) {
       const loss = await applyWoundLoss(target, fx.damage);
       lines.push(`Раны ${loss?.currentWounds ?? "?"} → ${loss?.newWounds ?? "?"}.`);
     }
-  } else lines.push(`Цель не ваша: Мастеру — обнулить Катушку, снять ${fx.damage} Ран мимо брони и Стойкости, наложить Оглушение на 1 Раунд.`);
+  } else lines.push(`Цель не ваша: МИ — обнулить Катушку, снять ${fx.damage} Ран мимо брони и Стойкости, наложить Оглушение на 1 Раунд.`);
   if (fx.fatigue) await writeToTarget(target, { kind: "addFatigue", amount: Math.min(20, fx.fatigue) }, actor);
   return mech1Card(actor, { icon: "⚡", title: "Жестокая Разрядка", lines });
 }

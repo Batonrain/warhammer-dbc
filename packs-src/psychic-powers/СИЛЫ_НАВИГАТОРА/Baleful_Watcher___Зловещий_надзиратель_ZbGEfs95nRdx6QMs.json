@@ -1,0 +1,43 @@
+{
+  "name": "Baleful Watcher / Зловещий надзиратель",
+  "type": "navigatorPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/navigatorpower.svg",
+  "folder": "44Ml1MZpocd19DOu",
+  "system": {
+    "notes": "",
+    "isSustained": false,
+    "sustainedDegree": null,
+    "damage": "",
+    "damageType": "energy",
+    "penetration": 0,
+    "xpCost": 100,
+    "requirement": "P 35",
+    "action": "half",
+    "sustainable": false,
+    "testChar": "per",
+    "testMod": 0,
+    "opposed": false,
+    "range": "в поле зрения",
+    "powerKind": "Ментальное, Концентрация",
+    "effect": "Броня, T.b. и пси-рейтинг одного врага",
+    "description": "<p>Эту силу называют ещё Пронзающим взглядом. С её помощью навигатор находит безопасный путь сквозь самые плотные скопления энергий варпа, а обратив её на человека, видит то, что скрыто за тонкой плёнкой реальности.</p><p>Пройдя тест <strong>P</strong><strong> +0</strong>, навигатор узнаёт истинную природу одного противника в поле зрения: броню на каждой зоне, <strong>T</strong><strong>.</strong><strong>b</strong><strong>.</strong> и пси-рейтинг, если он есть.</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Силы навигаторов», стр. 154"
+  },
+  "_id": "ZbGEfs95nRdx6QMs",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!ZbGEfs95nRdx6QMs"
+}

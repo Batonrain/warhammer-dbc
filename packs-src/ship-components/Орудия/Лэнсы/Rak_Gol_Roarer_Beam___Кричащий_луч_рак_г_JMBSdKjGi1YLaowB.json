@@ -11,8 +11,8 @@
     "rarity": 3,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Penetrating: Armour. Особое. Location Requirements: Н",
-    "description": "",
+    "aspects": "Xenotech (Rak’gol/D), Penetrating (Armour), Location Requirements (Н), Barrage (2)",
+    "description": "<p>Исполинские лучемёты, испускающие «мерзейший рёв нечестивых ксеносов», видимо, проходят через весь корпус корабля. Они бьют радиационными лучами, что жадно прожигают даже самую толстую броню.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -23,7 +23,9 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "xenotech"
+        "key": "xenotech",
+        "rating": "Rak’gol",
+        "rating2": "D"
       },
       {
         "key": "penetrating",
@@ -32,6 +34,10 @@
       {
         "key": "locationReq",
         "rating": "prow"
+      },
+      {
+        "key": "barrage",
+        "rating": 2
       }
     ],
     "hull": {
@@ -55,9 +61,11 @@
       "damage": "1d10+1",
       "crit": 3,
       "range": 5,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Лэнсы», стр. 66"
   },
   "_id": "JMBSdKjGi1YLaowB",
   "effects": [],

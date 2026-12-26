@@ -6,30 +6,37 @@
   "system": {
     "hullClass": "Крейсеры",
     "sp": 57,
-    "rarity": 0,
+    "rarity": 2,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "",
+    "aspects": "Thrust (+1)",
     "description": "",
     "notes": "",
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "thrust",
+        "rating": 1
+      }
+    ],
     "hull": {
-      "spaceMax": 75,
+      "spaceMax": 79,
       "powerGen": 0,
       "turnArc": "45°",
       "weaponCapacity": "Н1, ПБ2, ЛБ2",
-      "hullIntegrity": 66
+      "hullIntegrity": 66,
+      "crew": 89000
     },
     "chars": {
       "speed": 5,
       "manoeuvrability": 12,
-      "detection": 15,
+      "detection": 5,
       "voidShields": 0,
       "armour": 17,
-      "turretRating": 2
+      "turretRating": 2,
+      "hdw": 7
     },
-    "bookSource": "DoomBC — Книга Пустоты, Крейсеры, стр. 142-159"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Крейсеры», стр. 30"
   },
   "_id": "dARzayIqIpG9wISD",
   "effects": [],

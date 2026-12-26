@@ -63,7 +63,7 @@ async function migrateItems(items) {
  * при полном успехе.
  */
 export async function migrateStrangeTechniqueEffect({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Странная Техника (снять общую Реакцию): только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Странная Техника (снять общую Реакцию): только для МИ."); return; }
   let fixed = 0;
   let failed = 0;
   const guarded = async (what, fn) => {

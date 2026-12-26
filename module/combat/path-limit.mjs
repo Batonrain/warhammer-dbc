@@ -249,7 +249,7 @@ export function onPreMoveToken(tokenDoc, movement, options) {
       && PATH_LIMITED_METHODS.includes(movement?.method)) {
     const through = enemyBaseOnPath(tokenDoc, movement);
     if (through) {
-      ui.notifications.warn(`⚠️ Путь проходит через Базу врага (${through}) — так нельзя (стр. 30). Обойдите или попросите ГМа.`);
+      ui.notifications.warn(`⚠️ Путь проходит через Базу врага (${through}) — так нельзя (стр. 30). Обойдите или попросите МИ.`);
       return false;
     }
   }
@@ -259,7 +259,7 @@ export function onPreMoveToken(tokenDoc, movement, options) {
     // ГМ не блокируется (двигает за игрока, обходит правило намеренно), но
     // перебор не должен проходить молча — иначе ГМ не узнает о нём вовсе.
     if (gmNoticeDue(tokenDoc)) {
-      ui.notifications.info(`Лимит пути превышен на ${fmtMeters(verdict.over)} м (${verdict.actorName}) — ГМ, пропущено. Дальше на этом Ходу не напоминаю.`);
+      ui.notifications.info(`Лимит пути превышен на ${fmtMeters(verdict.over)} м (${verdict.actorName}) — МИ, пропущено. Дальше на этом Ходу не напоминаю.`);
     }
     return;
   }

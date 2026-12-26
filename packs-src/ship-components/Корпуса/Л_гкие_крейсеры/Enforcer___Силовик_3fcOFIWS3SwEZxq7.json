@@ -6,34 +6,41 @@
   "system": {
     "hullClass": "Лёгкие крейсеры",
     "sp": 50,
-    "rarity": 0,
+    "rarity": 1,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Ангарный отсек системы Юпитера (ПБ и ЛБ), 2/2",
+    "aspects": "In-build (Ангарный отсек образца «Юпитер» (ПБ и ЛБ), 2/2), Thrust (+1)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Ангарный отсек образца «Юпитер» (ПБ и ЛБ), 2/2"
+      },
+      {
+        "key": "thrust",
+        "rating": 1
       }
     ],
     "hull": {
-      "spaceMax": 50,
+      "spaceMax": 54,
       "powerGen": 0,
       "turnArc": "45°",
       "weaponCapacity": "Н1, ПБ1, ЛБ1",
-      "hullIntegrity": 58
+      "hullIntegrity": 58,
+      "crew": 63400
     },
     "chars": {
       "speed": 7,
       "manoeuvrability": 15,
-      "detection": 18,
+      "detection": 8,
       "voidShields": 0,
       "armour": 17,
-      "turretRating": 1
+      "turretRating": 1,
+      "hdw": 8
     },
-    "bookSource": "DoomBC — Книга Пустоты, Лёгкие крейсеры, стр. 129-141"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Лёгкие крейсеры», стр. 26"
   },
   "_id": "3fcOFIWS3SwEZxq7",
   "effects": [],

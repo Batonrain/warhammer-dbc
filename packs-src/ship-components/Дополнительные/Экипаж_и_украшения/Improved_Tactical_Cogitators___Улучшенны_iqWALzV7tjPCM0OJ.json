@@ -11,8 +11,8 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Рейдеры, Фрегаты, Лёгкие крейсеры, Крейсеры",
-    "aspects": "Control Features: +5/Command",
-    "description": "",
+    "aspects": "Control Features (+5/Command)",
+    "description": "<p>Мостик оборудован продвинутыми тактическими когитаторами, предназначенными для отражения тактической ситуации и управления наземным боем или абордажем.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -23,7 +23,9 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "controlFeatures"
+        "key": "controlFeatures",
+        "rating": 5,
+        "rating2": "Command"
       }
     ],
     "hull": {
@@ -49,7 +51,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Экипаж и украшения», стр. 95"
   },
   "_id": "iqWALzV7tjPCM0OJ",
   "effects": [],

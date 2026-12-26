@@ -157,6 +157,7 @@ export function aetherCocoonWarpAp(actor) {
 }
 import { exaltedIconGiftOf, slaaneshIconSoak } from "../rules/exalted-icon.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
+import { actorsInPlay } from "../rules/psy-casters.mjs";
 
 /** Электродуга Best.Q «Электрическая регенерация» (wdbc-3hgd0). */
 /** Отметка «этот всадник уже проходил тест удержания с этой карточки урона» (строка = номер всадника; дальше — без отметки). */
@@ -351,7 +352,7 @@ const HAYWIRE_TABLE = [
   { max: 2,  label: "Незначительно",         text: "Никакого эффекта." },
   { max: 4,  label: "Слабое Нарушение",       text: "Действия с хай-тек снаряжением −10. SPD силовой брони/Машин −1. Машины — 1 полудействие в Ход." },
   { max: 6,  label: "Сильное Нарушение",      text: "Действия с хай-тек снаряжением −20. Рукопашное оружие — как примитивное. SPD силовой брони −3. Машины Оглушены, пока не покинут поле." },
-  { max: 8,  label: "Мёртвая Зона",           text: "Хай-тек снаряжение отключено: стрелковое не работает, рукопашное — как примитивное, силовая броня отключена, бионика отключена (штрафы по ГМу). Машины Беспомощны." },
+  { max: 8,  label: "Мёртвая Зона",           text: "Хай-тек снаряжение отключено: стрелковое не работает, рукопашное — как примитивное, силовая броня отключена, бионика отключена (штрафы по МИ). Машины Беспомощны." },
   { max: 10, label: "Длительная Мёртвая Зона", text: "Как Мёртвая Зона, но на два Хода." },
   // Машины 1d5+1 E Dmg — дефолт (стр. 168); rating2 предмета (wdbc-cy4z:
   // Death of Machines «2d10+5») подставляется в текст вместо него ниже.
@@ -1792,7 +1793,7 @@ export async function applyDamageToActor(actor, damageData) {
             await regionCover.behavior.update({ "system.coverAp": left, "system.coverApMax": coverApMaxOf(regionCover.behavior.system) });
             coverWearNote = `Зона Укрытия пробита: −${coverLoss} AP (${regionAp} → ${left})`;
           } else {
-            coverWearNote = `Зона Укрытия пробита: ГМ — снимите ${coverLoss} AP (${regionAp} → ${left})`;
+            coverWearNote = `Зона Укрытия пробита: МИ — снимите ${coverLoss} AP (${regionAp} → ${left})`;
           }
         }
       }
@@ -2370,7 +2371,7 @@ export async function applyDamageToActor(actor, damageData) {
   // −20 Бег) или выпадает из седла». Раньше всадник жал кнопку на своей
   // панели сам и мог забыть — теперь кнопка теста приходит в карточку урона.
   const unrulySection = netDamage > 0
-    ? unrulyRiders(actor, game.actors?.contents ?? []).map((r, i) =>
+    ? unrulyRiders(actor, actorsInPlay()).map((r, i) =>
         `<button type="button" class="wh-unruly-saddle-btn" data-rider-uuid="${esc(r.uuid)}" data-row="${i}">🐎 ${esc(r.name)}: удержаться в седле (Непослушный скакун)</button>`).join("")
     : "";
 

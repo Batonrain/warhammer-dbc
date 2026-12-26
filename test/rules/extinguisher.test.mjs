@@ -40,7 +40,7 @@ describe("Огнетушитель: данные пака и релей", () => 
     const codes = charge.flags["warhammer-dbc"].mechanics.flatMap(g => g.entries).map(e => e.code);
     expect(codes).toContain("return await useExtinguisherCharge(item);");
   });
-  it("ГМ пишет тушение только от носителя огнетушителя", () => {
+  it("МИ пишет тушение только от носителя огнетушителя", () => {
     const withExt = { items: [{ flags: { "warhammer-dbc": { extinguisher: true } } }] };
     const ctx = initiator => ({ initiatorOwned: true, initiator });
     expect(checkTargetWrite({ kind: "extinguish", mode: "out" }, ctx(withExt)).ok).toBe(true);

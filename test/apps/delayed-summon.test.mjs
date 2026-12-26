@@ -84,7 +84,7 @@ describe("Отложенный призыв: выпуск и срыв", () => {
       expect(delayedSummonsOf(a)).toHaveLength(0);
     } finally { globalThis.fromUuid = before; }
   });
-  it("срыв пишет только активный ГМ", async () => {
+  it("срыв пишет только активный МИ", async () => {
     const { sweepDelayedSummons } = await import("../../module/apps/delayed-summon.mjs");
     const gm = { isGM: true };
     const prev = { users: game.users, user: game.user, actors: game.actors, scenes: game.scenes, time: game.time };

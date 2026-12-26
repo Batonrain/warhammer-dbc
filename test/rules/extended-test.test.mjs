@@ -39,7 +39,7 @@ describe("applyGain", () => {
     expect(applyGain(12, 0, 30)).toEqual({ accumulated: 12, done: false });
   });
 
-  it("отрицательный gain (Критический Провал по решению ГМа) не уводит банк ниже нуля", () => {
+  it("отрицательный gain (Критический Провал по решению МИ) не уводит банк ниже нуля", () => {
     expect(applyGain(5, -15, 30)).toEqual({ accumulated: 0, done: false });
   });
 });

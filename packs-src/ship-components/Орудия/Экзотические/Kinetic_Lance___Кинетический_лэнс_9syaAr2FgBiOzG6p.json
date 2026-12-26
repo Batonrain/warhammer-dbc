@@ -11,8 +11,8 @@
     "rarity": 3,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Penetrating: Armour",
-    "description": "",
+    "aspects": "Archeotech, Penetrating (Armour)",
+    "description": "<p>Артефакт Тёмной эры технологий, эта батарея энергетического оружия совмещает способность обычных лэнсов прожигать броню с кинетической силой попадания для создания сокрушительных батарейных залпов.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -46,14 +46,16 @@
       "turretRating": 0
     },
     "weapon": {
-      "wType": "lance",
+      "wType": "macrobattery",
       "strength": 3,
       "damage": "1d5+1",
       "crit": 4,
       "range": 6,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 72"
   },
   "_id": "9syaAr2FgBiOzG6p",
   "effects": [],

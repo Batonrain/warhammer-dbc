@@ -1,0 +1,214 @@
+{{!-- Лист Планеты (отдельный актор, Книга Пустоты v4): раскладка «Стойка», как у Звёздной
+     системы. Слева стойка: снимок, название, тип и зона, сводка мира, ссылка на систему, меню;
+     справа страница. Поля — те же, что у тела celestialBody (celestial-body-context.mjs).
+     Корня-div нет: root=true переносит top-level теги детьми this.element. --}}
+<div class="cog-rivet tl"></div>
+<div class="cog-rivet tr"></div>
+<div class="cog-rivet bl"></div>
+<div class="cog-rivet br"></div>
+
+<div class="cog-screen b-screen">
+<i class="b-glass"></i>
+<aside class="b-rail pl-rail">
+  <div class="b-portrait-box">
+    <img class="b-portrait" src="{{actor.img}}" data-action="portrait" data-edit="img" title="Снимок планеты"/>
+  </div>
+  <input class="actor-name b-name" style="--len:{{actor.name.length}}" type="text" name="name" value="{{actor.name}}" placeholder="Название планеты" aria-label="Название"/>
+  <div class="b-sub">{{#if planetSub}}{{planetSub}}{{else}}тип не указан{{/if}}</div>
+
+  <div class="header-resources">
+    {{#if cbScouted}}{{#if worldChips.length}}
+    <div class="header-cell">
+      <label>Мир</label>
+      <div class="ss-rail-stats">{{#each worldChips}}<span class="ship-stat" title="{{title}}">{{label}}</span>{{/each}}</div>
+    </div>
+    {{/if}}{{/if}}
+    <div class="header-cell">
+      <label>Система</label>
+      {{#if hostSystem}}
+      <button type="button" class="pl-system-link" data-action="systemOpen" title="Открыть лист системы"><img src="{{hostSystem.img}}" alt=""/>{{hostSystem.name}}</button>
+      {{else}}<div class="b-note">не привязана</div>{{/if}}
+    </div>
+    {{#if cbScouted}}
+    <div class="header-cell">
+      <label>Недра</label>
+      <div class="b-note">{{#if richResources}}{{richResources}} ресурс(ов){{else}}не найдено{{/if}}{{#if system.population.size}} · колония: {{system.population.size}}{{/if}}</div>
+    </div>
+    {{/if}}
+    {{#if isGM}}
+    <div class="header-cell pl-gm-flags">
+      <label>Игрокам видно</label>
+      <label class="pl-flag"><input type="checkbox" name="system.scouted" {{#if system.scouted}}checked{{/if}}/> Разведано</label>
+      <label class="pl-flag"><input type="checkbox" name="system.revealed" {{#if system.revealed}}checked{{/if}}/> Тайны раскрыты</label>
+    </div>
+    {{/if}}
+  </div>
+
+  {{!-- Класс tabs обязателен: по нему ядро находит навигацию в changeTab. --}}
+  <nav class="tabs b-nav" data-group="primary">
+    <div class="b-group"><div class="b-group-title">Мир</div>
+      <a class="b-item {{#if (eq tab "overview")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="overview">Обзор</a>
+      <a class="b-item {{#if (eq tab "population")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="population">Население</a>
+      <a class="b-item {{#if (eq tab "resources")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="resources">Ресурсы</a>
+    </div>
+    <div class="b-group"><div class="b-group-title">Пустота</div>
+      <a class="b-item {{#if (eq tab "void")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="void">Система и маршруты</a>
+    </div>
+    <div class="b-group"><div class="b-group-title">Справка</div>
+      <a class="b-item {{#if (eq tab "notes")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="notes">Записи</a>
+    </div>
+  </nav>
+</aside>
+
+<section class="sheet-body">
+
+  {{!-- ───────────── ОБЗОР ───────────── --}}
+  <div class="tab ship-tab {{#if (eq tab "overview")}}active{{/if}}" data-tab="overview" data-group="primary">
+    {{#if cbScouted}}
+    <section class="dos-part">
+      <h3 class="dos-head">Досье</h3>
+      <div class="dos-row"><small>Тип</small>
+        <select name="system.bodyType">{{#each cbBodyTypes as |o|}}<option value="{{o.key}}" {{#if (eq @root.system.bodyType o.key)}}selected{{/if}}>{{o.icon}} {{o.label}}</option>{{/each}}</select></div>
+      <div class="dos-row"><small>Зона системы</small>
+        <select name="system.zone"><option value="">—</option>{{#each cbZones as |o|}}<option value="{{o.key}}" {{#if (eq @root.system.zone o.key)}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></div>
+      <div class="dos-row"><small>Принадлежность</small>
+        <select name="system.allegiance"><option value="">—</option>{{#each cbAllegiance as |o|}}<option value="{{o.key}}" {{#if (eq @root.system.allegiance o.key)}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></div>
+      {{#if cbHasXenos}}
+      <div class="dos-row"><small>Ксеносы</small>
+        <select name="system.xenosSpecies"><option value="">—</option>{{#each cbXenos as |o|}}<option value="{{o.key}}" {{#if (eq @root.system.xenosSpecies o.key)}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></div>
+      {{#if (eq system.xenosSpecies "other")}}<div class="dos-row"><small>Свой вид</small><input type="text" name="system.xenosCustom" value="{{system.xenosCustom}}"/></div>{{/if}}
+      {{/if}}
+      <div class="dos-row"><small>Присутствие</small><input type="text" name="system.presence" value="{{system.presence}}" placeholder="колония, верфь, руины…"/></div>
+      <div class="dos-row"><small>Класс мира</small>
+        <select name="system.worldClass"><option value="">—</option>{{#each cbWorldClasses as |o|}}<option value="{{o.key}}" {{#if (eq @root.system.worldClass o.key)}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></div>
+      <div class="dos-row"><small>Среда</small>
+        <select name="system.worldEnv"><option value="">—</option>{{#each cbWorldEnv as |o|}}<option value="{{o.key}}" {{#if (eq @root.system.worldEnv o.key)}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></div>
+      <div class="dos-row"><small>Десятина</small>
+        <select name="system.tithe"><option value="">— (Aptus Non)</option>{{#each cbTithe as |o|}}<option value="{{o.key}}" {{#if (eq @root.system.tithe o.key)}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></div>
+    </section>
+
+    <section class="dos-part">
+      <h3 class="dos-head">Природа</h3>
+      <div class="pl-nature">
+        <label><small>Размер</small><select name="system.bodySize"><option value="">—</option>{{#each cbBodySizes as |o|}}<option value="{{o.key}}" {{#if (eq @root.system.bodySize o.key)}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></label>
+        <label><small>Гравитация</small><select name="system.gravity"><option value="">—</option>{{#each cbGravity as |o|}}<option value="{{o.key}}" {{#if (eq @root.system.gravity o.key)}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></label>
+        <label><small>Атмосфера</small><select name="system.atmospherePresence"><option value="">—</option>{{#each cbAtmPres as |o|}}<option value="{{o.key}}" {{#if (eq @root.system.atmospherePresence o.key)}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></label>
+        <label><small>Состав</small><select name="system.atmosphereType"><option value="">—</option>{{#each cbAtmType as |o|}}<option value="{{o.key}}" {{#if (eq @root.system.atmosphereType o.key)}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></label>
+        <label><small>Климат</small><select name="system.climate"><option value="">—</option>{{#each cbClimate as |o|}}<option value="{{o.key}}" {{#if (eq @root.system.climate o.key)}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></label>
+        <label><small>Пригодность</small><select name="system.habitability"><option value="">—</option>{{#each cbHabit as |o|}}<option value="{{o.key}}" {{#if (eq @root.system.habitability o.key)}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></label>
+      </div>
+      <div class="dos-row"><small>Орбита</small><input type="text" name="system.orbitalFeatures" value="{{system.orbitalFeatures}}" placeholder="луны, кольца, станции…"/></div>
+      <div class="dos-row"><small>Территории</small><input type="text" name="system.territories" value="{{system.territories}}" placeholder="леса, океаны, ульи…"/></div>
+      <div class="dos-row pl-threat"><small>Угроза</small><input type="text" name="system.threat" value="{{system.threat}}" placeholder="радиация, ксенофлора, пираты…"/></div>
+    </section>
+    {{else}}
+    <div class="item-section ss-unscouted-card">
+      <div class="item-section-title">❔ ОБЪЕКТ НЕ РАЗВЕДАН</div>
+      <p>Этот объект ещё не разведан. Данные о нём недоступны.</p>
+    </div>
+    {{/if}}
+  </div>
+
+  {{!-- ───────────── НАСЕЛЕНИЕ ───────────── --}}
+  <div class="tab ship-tab {{#if (eq tab "population")}}active{{/if}}" data-tab="population" data-group="primary">
+    {{#if cbScouted}}
+    <section class="dos-part">
+      <h3 class="dos-head">Население</h3>
+      <div class="dos-row"><small>Разумные</small><input type="text" name="system.population.species" value="{{system.population.species}}" placeholder="люди / ксеносы / нет"/></div>
+      <div class="dos-row"><small>Численность</small><input type="text" name="system.population.size" value="{{system.population.size}}" placeholder="по Таблице Дохода колонии, напр. Миллионы"/></div>
+      <div class="dos-row"><small>Власть</small><input type="text" name="system.government" value="{{system.government}}" placeholder="напр. Имперский протекторат"/></div>
+      <div class="dos-row"><small>Заметки</small><input type="text" name="system.population.notes" value="{{system.population.notes}}"/></div>
+    </section>
+
+    {{#if cbImprovements.length}}
+    <section class="dos-part">
+      <h3 class="dos-head">Развитие колонии</h3>
+      <div class="ss-imp-readlist">
+        {{#each cbImprovements as |im|}}
+        <div class="ss-imp-read{{#if im.dim}} ss-pl-dim{{/if}}">
+          <div class="ss-imp-read-name">{{im.name}}{{#if im.flag}} <span class="ss-imp-flag-tag">🔒 {{im.flag}}</span>{{/if}}{{#if im.bonus}} <span class="ss-imp-read-bonus">{{im.bonus}}</span>{{/if}}</div>
+          {{#if im.desc}}<div class="ss-imp-read-desc">{{im.desc}}</div>{{/if}}
+        </div>
+        {{/each}}
+      </div>
+    </section>
+    {{/if}}
+
+    {{#if cbShowSecret}}
+    <section class="dos-part ss-secret">
+      <h3 class="dos-head">{{#if cbIsGM}}🔒 {{/if}}Оборона</h3>
+      <div class="dos-row"><small>Сила обороны</small><input type="text" name="system.defense.strength" value="{{system.defense.strength}}" placeholder="напр. Умеренная"/></div>
+      <div class="dos-row"><small>Патрули</small><input type="text" name="system.defense.patrols" value="{{system.defense.patrols}}" placeholder="напр. 2 эскортника"/></div>
+      <div class="dos-row"><small>Вооружение</small><input type="text" name="system.defense.weapons" value="{{system.defense.weapons}}" placeholder="орудия, турели, щиты, мины…"/></div>
+      <div class="dos-row"><small>Гарнизон</small><input type="text" name="system.defense.garrison" value="{{system.defense.garrison}}"/></div>
+      <div class="dos-row"><small>Прочее</small><input type="text" name="system.defense.notes" value="{{system.defense.notes}}"/></div>
+    </section>
+    {{/if}}
+    {{/if}}
+  </div>
+
+  {{!-- ───────────── РЕСУРСЫ ───────────── --}}
+  <div class="tab ship-tab {{#if (eq tab "resources")}}active{{/if}}" data-tab="resources" data-group="primary">
+    {{#if cbScouted}}
+    <section class="dos-part">
+      <h3 class="dos-head">Ресурсы · Изобилие</h3>
+      <div class="ss-res-grid">
+        {{#each cbResources as |o|}}
+        <label class="ss-res{{#if o.value}} pl-res-on{{/if}}" title="{{o.cat}} · база + бонус улучшений"><span>{{#if o.icon}}<img class="ss-res-ico" src="{{o.icon}}"/>{{/if}}{{o.label}}{{#if o.bonus}} <em class="ss-res-bonus">+{{o.bonus}}</em>{{/if}}{{#if o.level}} <em class="pl-res-level">{{o.level}}</em>{{/if}}</span>
+          <input type="number" name="system.resources.{{o.key}}" value="{{o.value}}" min="0" class="wr-input-xs"/>
+          {{#if (and @root.cbHasColony o.value)}}<button type="button" class="cb-income" data-action="cbColonyIncome" data-res="{{o.key}}" title="Доход колонии за месяц: Грузы по численности, Изобилие падает по Таблице Истощения">⛏</button>{{/if}}</label>
+        {{/each}}
+      </div>
+      <div class="ss-res-legend">Изобилие по Книге Пустоты: до 15 Минимальное · до 40 Ограниченное · до 65 Обширное · до 85 Значительное · до 98 Крупное · выше Изобильное. ⛏ — доход колонии за месяц (появляется, когда указана численность населения).</div>
+      <div class="dos-row"><small>Залежи</small><input type="text" name="system.resources.notes" value="{{system.resources.notes}}" placeholder="драгоценности, радиоактивные вещества, Скрытые залежи…"/></div>
+    </section>
+    {{/if}}
+  </div>
+
+  {{!-- ───────────── ПУСТОТА: СИСТЕМА И МАРШРУТЫ ───────────── --}}
+  <div class="tab ship-tab {{#if (eq tab "void")}}active{{/if}}" data-tab="void" data-group="primary">
+    <section class="dos-part">
+      <h3 class="dos-head">Звёздная система</h3>
+      {{#if hostSystem}}
+      <button type="button" class="pl-system-card" data-action="systemOpen"><img src="{{hostSystem.img}}" alt=""/><span>{{hostSystem.name}}</span><i class="fas fa-up-right-from-square"></i></button>
+      {{else}}<p class="ss-warproute-empty">Планета не привязана к системе.</p>{{/if}}
+    </section>
+    <section class="dos-part">
+      <h3 class="dos-head">Варп-маршруты системы</h3>
+      {{#if systemRoutes.length}}
+      {{#each systemRoutes as |r|}}
+      <div class="ss-warproute-row" data-route-uuid="{{r.uuid}}">
+        <img class="ss-warproute-img" src="{{r.img}}"/>
+        <span class="ss-warproute-name social-open-item" data-action="routeOpen">{{r.name}}</span>
+        <span class="ss-warproute-arrow">→</span>
+        <span class="ss-warproute-other">{{r.otherName}}</span>
+        {{#if r.category}}<span class="ship-stat" title="Категория">{{r.category}}</span>{{/if}}
+        {{#if r.stability}}<span class="ship-stat" title="Стабильность">{{r.stability}}</span>{{/if}}
+      </div>
+      {{/each}}
+      {{else}}<p class="ss-warproute-empty">У системы нет варп-маршрутов. Привязываются они на листе системы.</p>{{/if}}
+    </section>
+  </div>
+
+  {{!-- ───────────── ЗАПИСИ ───────────── --}}
+  <div class="tab ship-tab {{#if (eq tab "notes")}}active{{/if}}" data-tab="notes" data-group="primary">
+    {{#if cbScouted}}
+    <div class="item-section">
+      <div class="item-section-title">ОПИСАНИЕ</div>
+      <prose-mirror name="system.description" class="item-textarea" toggled value="{{system.description}}">{{{descriptionEnriched}}}</prose-mirror>
+    </div>
+    <div class="item-section">
+      <div class="item-section-title">ЗАМЕТКИ</div>
+      <prose-mirror name="system.notes" class="item-textarea" toggled value="{{system.notes}}">{{{notesEnriched}}}</prose-mirror>
+    </div>
+    {{/if}}
+    {{#if cbShowSecret}}
+    <div class="item-section ss-secret">
+      <div class="item-section-title">{{#if cbIsGM}}🔒 ТОЛЬКО МИ · {{/if}}ИСТИННАЯ ПРИРОДА</div>
+      <prose-mirror name="system.gmNotes" class="item-textarea item-textarea-tall" toggled value="{{system.gmNotes}}">{{{gmNotesEnriched}}}</prose-mirror>
+    </div>
+    {{/if}}
+  </div>
+
+</section>
+</div>

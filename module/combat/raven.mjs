@@ -55,7 +55,7 @@ export async function forceEnemyMeleeReroll(actor) {
   if (spend.poolSpent) await actor.update({ [path]: spend.poolValue });
   const paid = spend.resourceSpent ? `${spend.resourceSpent.label} (осталось ${spend.resourceSpent.after})` : "Очко Бесчестия";
   await card(actor, "🪶", "Клинки Судьбы: переброс врагу", [
-    `Потрачено: ${esc(paid)}. Атакующий перебрасывает успешную рукопашную атаку по ${esc(actor.name)} — ГМ: «Переброс» в меню карточки атаки, второе Очко не нужно, остаётся новый результат.`
+    `Потрачено: ${esc(paid)}. Атакующий перебрасывает успешную рукопашную атаку по ${esc(actor.name)} — МИ: «Переброс» в меню карточки атаки, второе Очко не нужно, остаётся новый результат.`
   ]);
 }
 
@@ -138,7 +138,7 @@ export async function useRedirectBlow(actor) {
     icon: "🪶", title: "Перенаправить Удар",
     mine: { label: me.label, base: me.value, ctx: me.ctx }, theirs: { label: them.label, base: them.value, ctx: them.ctx },
     lines: r => ["Условие: у врагов нет численного превосходства в этой схватке.", r.winner === "mine"
-      ? `Промах считается попаданием по ${esc(target.name)} с 1 Успехом — ГМ бросает урон оружием атакующего по нему.`
+      ? `Промах считается попаданием по ${esc(target.name)} с 1 Успехом — МИ бросает урон оружием атакующего по нему.`
       : "Промах остаётся промахом."]
   });
 }

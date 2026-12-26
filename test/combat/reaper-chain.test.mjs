@@ -185,7 +185,7 @@ describe("замер Жнеца по токенам", () => {
     expect(r.verdict.ok).toBe(false);                    // 8 + 2 > 9
     expect(r.verdict.problems.join(" ")).toContain("Натиска");
   });
-  it("отрезки, пройденные под управлением ГМа (NPC), тоже считаются в Натиск", () => {
+  it("отрезки, пройденные под управлением МИ (NPC), тоже считаются в Натиск", () => {
     const realUsers = game.users; game.users = { get: id => ({ isGM: id === "gm1" }) };
     try {
       const hist = [{ x: 0, y: 0, cost: 0, action: "walk", userId: "gm1" }, { x: 100, y: 0, cost: 8, action: "walk", userId: "gm1" }];

@@ -123,6 +123,8 @@ import { actorPatronKey } from "../../rules/talent-targets.mjs";
 import { hasLinger } from "../../combat/weapon-properties.mjs";
 import { parseRangeMeters } from "../../rules/psy-range.mjs";
 import { testOutcome } from "../../rules/roll-outcome.mjs";
+import { isAstralTelepathy, warpEffectByRoll } from "../../rules/astropathy.mjs";
+import { actorsInPlay } from "../../rules/psy-casters.mjs";
 
 /**
  * Через что кастуется психосила. Прорицание (divination) — через навык
@@ -276,7 +278,7 @@ export function showManifestDialog(actor, item, extraOpts = {}) {
     return;
   }
   // Психический Хор (книга стр. 291): Хорист, связанный с Хормейстером, не манифестирует.
-  const choirMaster = choirBlocksManifest(actor, [...(game.actors ?? [])]);
+  const choirMaster = choirBlocksManifest(actor, actorsInPlay());
   if (choirMaster) {
     ui.notifications.warn(`«${item.name}»: ${actor.name} — Хорист в Хоре «${choirMaster.name}», манифестировать нельзя, пока связь не разорвана.`);
     return;
@@ -1237,6 +1239,12 @@ export async function executePsychotest(actor, item, opts) {
   if (resurgenceLine) talentLines.push(resurgenceLine);
   if (sacrificeLine) talentLines.push(sacrificeLine);
   if (choirLine) talentLines.push(choirLine);
+  // Воздействие варпа (Книга Пустоты v4, «Астропатия»): каждая передача — 1d100
+  // по таблице; переброс того же психотеста — та же передача, второй раз не бросается.
+  if (isAstralTelepathy(item) && !opts.reroll) {
+    const wr = await new Roll("1d100").evaluate();
+    talentLines.push(`<div class="roll-threshold" style="font-size:0.85em;">Воздействие варпа (1d100 = ${wr.total}; после Сосредоточения −20): ${esc(warpEffectByRoll(wr.total).text)}</div>`);
+  }
   const pathLabel = PATH.label || "";
   // Динамический бонус Пути от характеристики (Телесная Конверсия: +T.b)
   const pathDynMod = PATH.dynamicTestMod

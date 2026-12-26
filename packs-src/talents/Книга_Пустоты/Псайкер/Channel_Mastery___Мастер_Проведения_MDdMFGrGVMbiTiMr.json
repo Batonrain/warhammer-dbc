@@ -1,0 +1,51 @@
+{
+  "name": "Channel Mastery / Мастер Проведения",
+  "type": "talent",
+  "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+  "folder": "ZT23bn9yxCFMrJBE",
+  "system": {
+    "description": "<p>Психическая мощь персонажа позволяет ему в одиночку осуществлять то, на что обычно способны целые хоры (<strong>Глава XIV: Мистика</strong>, раздел Псайкана). Если используются базовые правила хоров, он может использовать любой Путь Силы для манифестации корабельных техник, но его итоговый эPR уменьшается вдвое (окр. ▲). Если же используются правила раздела Психические хоры (Глава XIV), персонаж сам считается хором из ½ бPR хористов (окр. ▲), даже если не является хормейстером. В обоих случаях действует предел Основной книги для Психического Хора: бPR не может быть больше P.b. + уровень Forbidden Lore (Warp).</p>",
+    "notes": "Не смоделировано: эффект срабатывает по условию/триггеру корабельного действия (Книга Пустоты v4) — безусловный testMod исказил бы механику, применяясь всегда.",
+    "benefit": "Корабельные техники Псайканы в одиночку, эPR вдвое меньше; сам считается хором из ½ бPR хористов.",
+    "tier": 3,
+    "requirement": "PR 8 или Forbidden Lore (Warp) +30",
+    "aptitudes": [
+      "wp",
+      "psyker"
+    ],
+    "aptSource": "",
+    "aspirations": [],
+    "god": "Тзинч",
+    "specialization": "",
+    "cost": 0,
+    "purchased": false,
+    "granted": false,
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "initMod": 0,
+      "fearRating": 0,
+      "speedMod": 0
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава XII: Таланты, «Псайкер», стр. 169"
+  },
+  "_id": "MDdMFGrGVMbiTiMr",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782160740113,
+    "modifiedTime": 1786121976926,
+    "lastModifiedBy": "4Q6l1C4FQOMQVofr"
+  },
+  "_key": "!items!MDdMFGrGVMbiTiMr"
+}

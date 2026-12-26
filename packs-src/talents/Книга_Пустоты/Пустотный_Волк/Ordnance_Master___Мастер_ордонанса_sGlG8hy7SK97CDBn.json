@@ -1,0 +1,82 @@
+{
+  "name": "Ordnance Master / Мастер ордонанса",
+  "type": "talent",
+  "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+  "folder": "HaggfreEznYtJu21",
+  "system": {
+    "description": "<p>Элеваторы подачи боекомплекта под началом персонажа не простаивают ни минуты. Он получает +10 к тестам <em>Переоснастить ордонанс</em>, а при переносе из трюма в бою каждый Успех этого теста переносит 2 Груза, а не 1.</p>",
+    "notes": "Реализовано (24.12.2026): галочка в окне броска — ставит игрок, когда условие выполнено (само условие система не видит): +10 к тесту Командование / Технология — Длительное Действие «Переоснастить ордонанс». Не смоделировано: каждый Успех переносит 2 Груза — считает МИ.",
+    "benefit": "+10 к Переоснастить ордонанс, каждый Успех переносит 2 Груза.",
+    "tier": 2,
+    "requirement": "Command +10, Trade (Voidfarer)",
+    "aptitudes": [
+      "int",
+      "fieldcraft"
+    ],
+    "aptSource": "",
+    "aspirations": [],
+    "god": "Неделимый",
+    "specialization": "",
+    "cost": 0,
+    "purchased": false,
+    "granted": false,
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "initMod": 0,
+      "fearRating": 0,
+      "speedMod": 0
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава XII: Таланты, «Пустотный волк», стр. 167"
+  },
+  "_id": "sGlG8hy7SK97CDBn",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "VbkrUEOQlPR37mGv",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "wI144egrAiS7YUAB",
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 10,
+              "label": "Мастер ордонанса: Командование — Длительное Действие «Переоснастить ордонанс»",
+              "skillKey": "command",
+              "askOnly": true
+            },
+            {
+              "id": "cQ3zfENg7RczZ05e",
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 10,
+              "label": "Мастер ордонанса: Технология — Длительное Действие «Переоснастить ордонанс»",
+              "skillKey": "techUse",
+              "askOnly": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782160740113,
+    "modifiedTime": 1786121976926,
+    "lastModifiedBy": "4Q6l1C4FQOMQVofr"
+  },
+  "_key": "!items!sGlG8hy7SK97CDBn"
+}

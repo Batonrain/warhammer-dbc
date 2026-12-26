@@ -6,11 +6,11 @@
   "system": {
     "hullClass": "Линкоры",
     "sp": 110,
-    "rarity": 0,
+    "rarity": 5,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "",
+    "aspects": "Dreadnought",
     "description": "",
     "notes": "",
     "shipProps": [
@@ -19,21 +19,23 @@
       }
     ],
     "hull": {
-      "spaceMax": 165,
+      "spaceMax": 169,
       "powerGen": 0,
       "turnArc": "45°",
-      "weaponCapacity": "3Н, 6НП, 6К",
-      "hullIntegrity": 225
+      "weaponCapacity": "Н3, НП6, К6",
+      "hullIntegrity": 225,
+      "crew": 150000
     },
     "chars": {
       "speed": 6,
       "manoeuvrability": -10,
-      "detection": 10,
+      "detection": 0,
       "voidShields": 0,
       "armour": 30,
-      "turretRating": 4
+      "turretRating": 4,
+      "hdw": 6
     },
-    "bookSource": "DoomBC — Книга Пустоты, Линкоры, стр. 182-198"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линкоры», стр. 44"
   },
   "_id": "Spts9TcINESgjzO5",
   "effects": [],

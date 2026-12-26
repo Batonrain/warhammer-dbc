@@ -29,6 +29,7 @@ import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
+import { handOffToGM } from "../combat/gm-run.mjs";
 
 export { isIconOfBlasphemyItem };
 
@@ -81,14 +82,15 @@ export async function resolveIconOfBlasphemy(actor, targets) {
 }
 
 /** Кнопка на листе предмета: гейт кулдауна/целей, авто-классификация, делегирует resolveIconOfBlasphemy. */
-export async function activateIconOfBlasphemy(item, actor) {
+export async function activateIconOfBlasphemy(item, actor, opts = {}) {
   if (!isIconOfBlasphemyItem(item) || !actor) return;
   if (isRuleUsageUsed(actor, FLAG))
     return ui.notifications?.warn("Икона Богохульства уже проявлялась в этом бою/сцене.");
 
-  const targets = currentTargetActors();
+  const targets = opts.targets ?? currentTargetActors();
   if (!targets.length)
     return ui.notifications?.warn("Выберите Foundry-целями токены, что увидели проявление.");
+  if (handOffToGM(actor, "iconOfBlasphemy", { itemId: item.id, targetUuids: targets.map(t => t.uuid) }, targets)) return;
 
   // Сама активация расходуется в любом случае, как только иллюзия
   // проявлена — исходы тестов целей на это не влияют.

@@ -13,6 +13,7 @@
 
 import { RACES, SUBRACES, SUBRACE_DATA, RACE_GROUPS } from "../constants/races.mjs";
 import { loadPackDocuments, registerPackCacheRefresh } from "./pack-doc-cache.mjs";
+import { isSubraceDisabled } from "../constants/features.mjs";
 
 const PACK = "warhammer-dbc.races";
 const AELDARI_GROUP = "Аэльдари";
@@ -134,7 +135,7 @@ export function raceDef(key) { return raceEntries()[key] || null; }
 export function subracesOf(raceKey) {
   if (!raceKey) return [];
   return Object.values(subraceEntries())
-    .filter(s => s.parent === raceKey)
+    .filter(s => s.parent === raceKey && !isSubraceDisabled(s.key))
     .map(s => ({ key: s.key, label: s.label }));
 }
 

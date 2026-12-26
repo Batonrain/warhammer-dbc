@@ -73,6 +73,7 @@ import {
   constrictorTailSb, VENOM_BITE_CAPABILITY, venomBiteDamage
 } from "../rules/naga-traits.mjs";
 import { willowBonus, heldRounds, holdDamage } from "../rules/psy-creatures.mjs";
+import { mantisScytheGrappleBonus, pincerSqueezeBonus } from "../rules/possession-weapon-gifts.mjs";
 import { VAST_CAPABILITY, VAST_SIZE_FLAG, vastGrappleSize, vastCanEnvelop } from "../rules/strange-invulnerability.mjs";
 
 const NS = "warhammer-dbc";
@@ -176,10 +177,12 @@ export function grappleSizePenalty(actor, partner) {
  * athletics — тест идёт Athletics (а не Acrobatics «Выкрутиться»): только
  * тогда действует +20 Удава.
  */
-export function grappleTestMods(actor, partner, { athletics = true, ignoreSize = false } = {}) {
+export function grappleTestMods(actor, partner, { athletics = true, ignoreSize = false, attack = false } = {}) {
   const out = [];
   const t = tentacleBonus(actor);
   if (t) out.push({ label: "Щупальце", value: t });
+  const mantis = attack ? mantisScytheGrappleBonus(actor) : 0;
+  if (mantis) out.push({ label: "Богомолья Коса", value: mantis });
   const c = athletics ? constrictorAthleticsBonus(actor) : 0;
   if (c) out.push({ label: "Хвост Удава", value: c });
   const willow = willowBonus(actor);
@@ -689,7 +692,7 @@ export function blessedWithPusDefenceReroll(defender, attacker, { isMelee = fals
 export function grappleTechDef(actor, def) {
   const partner = def.opponent ?? grapplePartner(actor);
   const char = def.defaultChar || "s";
-  const mods = grappleTestMods(actor, partner, { athletics: char === "s", ignoreSize: !!def.jockey });
+  const mods = grappleTestMods(actor, partner, { athletics: char === "s", ignoreSize: !!def.jockey, attack: !!def.isAttack });
   // Аспект Ивы: «может применять A в тестах Захвата вместо S» — и когда держат его.
   const willowA = char === "s" && willowBonus(actor) > 0;
   return {
@@ -990,7 +993,9 @@ async function _doCrunch(actor) {
     ui.notifications.warn(`${actor.name}: партнёр по Борьбе не найден (Захват уже разорван?).`);
     return;
   }
-  const sb  = Number(actor.system?.characteristics?.s?.bonus) || 0;
+  // Клешня (Дар): +30 к S при сжатии — S.b на +3.
+  const pincer = pincerSqueezeBonus(actor, weapon);
+  const sb  = (Number(actor.system?.characteristics?.s?.bonus) || 0) + pincer / 10;
   const dmg = Math.ceil(sb / 2);
   const crunchDealt = await dealDamageToTarget(partner, {
     rawDamage: dmg, penetration: 0, damageType: weapon.system?.damageType || "impact",
@@ -999,7 +1004,7 @@ async function _doCrunch(actor) {
   }, actor, "grapple");
   if (crunchDealt) await postTestCard(actor, {
     icon: rollIcon("sword","#e08a3a"), title: `Борьба: Хруст (${esc(weapon.name)})`,
-    outcome: `${esc(actor.name)} автоматически наносит ${esc(partner.name)}: <b>${dmg}</b> Dmg (S.b÷2, окр. вверх).`,
+    outcome: `${esc(actor.name)} автоматически наносит ${esc(partner.name)}: <b>${dmg}</b> Dmg (S.b÷2, окр. вверх${pincer ? ", Клешня +30 S" : ""}).`,
     sections: [`<div class="roll-threshold" style="font-size:0.85em;">Свободное действие. Доступно только пока цель удержана Захватом.</div>`]
   }, { sound: false });
 }

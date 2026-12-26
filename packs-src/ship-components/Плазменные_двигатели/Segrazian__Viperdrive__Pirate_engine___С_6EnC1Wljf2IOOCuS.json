@@ -5,14 +5,14 @@
   "folder": "XQTwqV10jlH7dy8I",
   "system": {
     "kind": "drive",
-    "power": -45,
+    "power": -49,
     "space": 16,
     "sp": 3,
     "rarity": 4,
     "quality": "common",
     "hulls": "Рейдеры, Фрегаты",
-    "aspects": "",
-    "description": "",
+    "aspects": "Fast (+2), Maneuverable (+5), Fragile Engine, Fuel Hungry, Особое",
+    "description": "<p>Этот двигатель — явная копия «Мезоа» Тета-7, созданная беззаконными техническими гильдиями Сегразии в Скардианских Пределах. Он прославился на быстрых разведывательных шлюпах класса «Гадюка». Этот двигатель популярен среди пиратов, которые ценят чистую скорость в долгих погонях и уклонение от имперских патрулей.</p><p>«Гадюка» обеспечивает кораблю большую скорость и манёвренность, но за это приходится платить риском полного разрушения корабля при любом повреждении двигателя.</p><p><img src=\"systems/warhammer-dbc/assets/art/void/segrazian-viperdrive-pirate-engine-segrazianskiy-piratskiy-d.webp\" alt=\"Segrazian «Viperdrive» Pirate Engine/Сегразианский пиратский двигатель «Гадюка»\" width=\"176\" height=\"503\"><strong>Капризный реактор:</strong> после того как корабль получил Критическое попадание «Поломка маневровых двигателей» или «Отказ двигателей», следующее полученное им Критическое попадание всегда даёт результат 10 <strong>Таблицы Критических попаданий</strong> («Пролом в корпусе»). Это свойство действует вместе с <strong>Fragile</strong><strong> Engine</strong>.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -32,6 +32,9 @@
       },
       {
         "key": "fragileEngine"
+      },
+      {
+        "key": "fuelHungry"
       }
     ],
     "hull": {
@@ -57,7 +60,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Плазменные двигатели», стр. 55"
   },
   "_id": "6EnC1Wljf2IOOCuS",
   "effects": [],

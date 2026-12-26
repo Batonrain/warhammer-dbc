@@ -43,7 +43,7 @@ export class WarpRouteData extends foundry.abstract.TypeDataModel {
 
     return {
       description: html("Описание"),
-      gmNotes:     html("Заметки ГМ"),
+      gmNotes:     html("Заметки МИ"),
 
       // Две связанные Звёздные системы (мировые акторы starSystem). Слот
       // может быть пуст (маршрут проложен, но второй конец пока не известен).

@@ -172,7 +172,7 @@
               "weightMode": "kg",
               "weightValue": 1,
               "label": "Переброс страха от демонов",
-              "code": "html.querySelectorAll(\".wh-fear-reroll-btn\").forEach(btn => {\n  btn.addEventListener(\"click\", async (ev) => {\n    ev.preventDefault();\n    const ctx = message.flags?.[\"warhammer-dbc\"]?.fearTest;\n    if (!ctx) return;\n    const actor = game.actors?.get(ctx.actorId);\n    if (!actor?.isOwner) {\n      return ui.notifications.warn(\"Перебросить может только владелец персонажа (или ГМ).\");\n    }\n    ev.currentTarget.disabled = true;\n    await _executeFearRoll(actor, ctx.ratingKey, ctx.type, ctx.infamy, ctx.mod, ctx.properties, { free: true });\n  });\n});"
+              "code": "html.querySelectorAll(\".wh-fear-reroll-btn\").forEach(btn => {\n  btn.addEventListener(\"click\", async (ev) => {\n    ev.preventDefault();\n    const ctx = message.flags?.[\"warhammer-dbc\"]?.fearTest;\n    if (!ctx) return;\n    const actor = game.actors?.get(ctx.actorId);\n    if (!actor?.isOwner) {\n      return ui.notifications.warn(\"Перебросить может только владелец персонажа (или МИ).\");\n    }\n    ev.currentTarget.disabled = true;\n    await _executeFearRoll(actor, ctx.ratingKey, ctx.type, ctx.infamy, ctx.mod, ctx.properties, { free: true });\n  });\n});"
             }
           ]
         }

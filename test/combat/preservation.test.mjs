@@ -62,7 +62,7 @@ describe("preservationSizeReduction", () => {
     expect(preservationSizeReduction(bonesinger(), 4)).toBe(10);
     expect(preservationSizeReduction(bonesinger(), 6)).toBe(30);
   });
-  it("Мастер на Пути Певца Кости — без снижения", () => {
+  it("МИ на Пути Певца Кости — без снижения", () => {
     const master = bonesinger({ paths: [{ key: "bonesinger", grade: "master" }] });
     expect(preservationSizeReduction(master, 6)).toBe(0);
   });
@@ -95,7 +95,7 @@ describe("applyPreservationSingle", () => {
     expect(shield.system.status).toBe("active");
   });
 
-  it("снижает рейтинг у Размера 4+ без Мастера", async () => {
+  it("снижает рейтинг у Размера 4+ без МИ", async () => {
     const caster = bonesinger();
     const target = vehicle({ size: 5 });
     await applyPreservationSingle(caster, target);

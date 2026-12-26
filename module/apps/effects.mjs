@@ -16,6 +16,7 @@ import { activeRunicWeaveId, siblingRunicWeaves, isOuterWeaveDamaged } from "../
 import { isImplantActive } from "../rules/item-gates.mjs";
 import { entryWhenOk } from "../rules/mech-when.mjs";
 import { psyTimedActive } from "../rules/psy-duration.mjs";
+import { queueByItem } from "../helpers/item-queue.mjs";
 
 /**
  * Активен ли предмет прямо сейчас (по его собственным полям состояния) —
@@ -75,6 +76,8 @@ function isItemActiveBase(item) {
   // Талант/Черта погашенного Архетипа (Сила Из Плоти, Соглашение Доблести —
   // rules/archetype-suppression.mjs, флаг ставит apps/mechanics.mjs::syncArchetypeSuppression).
   if ((item.type === "talent" || item.type === "trait") && item.flags?.["warhammer-dbc"]?.archetypeSuppressed) return false;
+  // Выключенный Дар Одержимого (флаг giftOff, sheets/tabs/possession.mjs) — Механика и эффекты гаснут.
+  if (item.type === "talent" && item.flags?.["warhammer-dbc"]?.giftOff) return false;
   switch (item.type) {
     case "weapon": case "armor": return !!sys.equipped;
     // Снаряжение (wdbc-9h7g): носимое — по своему тумблеру «надето», прочее —
@@ -296,7 +299,13 @@ export async function syncWhenGatedEffects(actor) {
   }
 }
 
-export async function syncItemEffectsDisabled(item, activeOverride) {
+/** Включить/выключить эффекты предмета — в общей очереди предмета (helpers/item-queue.mjs). */
+export function syncItemEffectsDisabled(item, activeOverride) {
+  return queueByItem(item, () => syncItemEffectsDisabledNow(item, activeOverride));
+}
+
+/** То же без очереди — только изнутри уже стоящей в очереди работы (сверка Механики). */
+export async function syncItemEffectsDisabledNow(item, activeOverride) {
   // Бонусы к Характеристикам предмета Архетипа гаснут отдельно от выданных им
   // Черт (иначе syncGrantedAbilities удалил бы сами Черты): флаг archetypeCharsOff.
   const active = activeOverride !== undefined ? activeOverride

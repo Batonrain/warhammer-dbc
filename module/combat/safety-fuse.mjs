@@ -7,6 +7,7 @@
 
 import { esc } from "../helpers/utils.mjs";
 import { FUSE_INERT, FUSE_OVERRUN_FORMULA } from "../rules/launcher-mods.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 /**
  * Спросить мин./макс. дальность подрыва (м). Пусто/0 — без ограничения. Отмена — без настройки (null).
@@ -38,7 +39,7 @@ export async function postFuseOutcome(actor, item, result, { fuse, distance }) {
   } else {
     const r = await new Roll(FUSE_OVERRUN_FORMULA).evaluate();
     content = `🧨 «${esc(item.name)}»: цель в ${d} м — дальше максимума ${fuse.max} м. Ракета детонирует сама в ${fuse.max + r.total} м от стрелка (через ${r.total} м за отметкой), по цели не попадает — шаблон Взрыва ставится в этой точке.`;
-    return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [r], content: `<div class="roll-allout-note">${content}</div>` });
+    return ChatMessage.create(rollModeData({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [r], content: `<div class="roll-allout-note">${content}</div>` }));
   }
   return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="roll-allout-note">${content}</div>` });
 }

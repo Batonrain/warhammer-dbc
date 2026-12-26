@@ -89,7 +89,7 @@ describe("прочие исходы крита по всей таблице", ()
     expect(hitsOf(parseCritBlindTest).map(x => x[0])).toEqual(["/chemical/head/1"]);
     expect(hitsOf(parseCritSenseLoss)).toEqual([["/blast/head/1", 1]]);
   });
-  it("брызги A+0: три строки, у «поблизости» радиус по решению ГМа", () => {
+  it("брызги A+0: три строки, у «поблизости» радиус по решению МИ", () => {
     const h = Object.fromEntries(hitsOf(parseCritSplash));
     expect(h["/impact/head/8"]).toEqual({ radius: "4", gmRadius: false });
     expect(h["/rending/head/9"]).toEqual({ radius: "4", gmRadius: true });

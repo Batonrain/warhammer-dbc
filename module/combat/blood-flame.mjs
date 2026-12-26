@@ -5,6 +5,7 @@
 // (растёт бонус урона) и «бой/сцена кончились» (оружие ломается).
 
 import { isBloodFlameActive, ACTIVE_FLAG, KILLS_FLAG, ADDED_PROPS_FLAG, SOURCE_FLAG } from "../rules/blood-flame.mjs";
+import { worldAndTokenActors } from "../migrations/unlinked-tokens.mjs";
 
 const FLAG = "warhammer-dbc";
 
@@ -54,7 +55,7 @@ export async function clearBloodFlameBuffs(combat) {
  * общим механизмом конца сцены, что откатывает метки usageLimit.
  */
 export async function breakBloodFlameOnSceneEnd() {
-  for (const actor of game.actors ?? []) await breakBloodFlameWeapons(actor);
+  for (const actor of worldAndTokenActors()) await breakBloodFlameWeapons(actor);
 }
 
 /**

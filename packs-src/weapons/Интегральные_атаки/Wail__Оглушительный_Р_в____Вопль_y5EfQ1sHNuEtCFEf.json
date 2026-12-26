@@ -72,7 +72,7 @@
     "meleeCategory": "",
     "techClass": "none"
   },
-  "img": "systems/warhammer-dbc/assets/item-icons/weapon-ranged.svg",
+  "img": "systems/warhammer-dbc/assets/item-icons/weapon-basic.svg",
   "effects": [],
   "sort": 0,
   "ownership": {

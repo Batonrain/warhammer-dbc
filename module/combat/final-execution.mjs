@@ -217,7 +217,7 @@ export async function offerFinalExecutionFearAfterKill(victim, { loadTrait } = {
     icon: rollIcon("skull", "#c9a24a"),
     title: `Окончательная Казнь — ${esc(victim.name ?? "добыча")} убит(а)`,
     lines: [
-      `<div class="roll-threshold">${esc(killer.name)}: Страх (2) на 1 Раунд — кнопку жмёт ГМ или владелец.</div>`,
+      `<div class="roll-threshold">${esc(killer.name)}: Страх (2) на 1 Раунд — кнопку жмёт МИ или владелец.</div>`,
       finalExecutionFearButtonHtml({ killerUuid: killer.uuid })
     ]
   }, { sound: false });

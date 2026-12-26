@@ -1,0 +1,43 @@
+{
+  "name": "Warp Wave / Варп-волна",
+  "type": "navigatorPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/navigatorpower.svg",
+  "folder": "44Ml1MZpocd19DOu",
+  "system": {
+    "notes": "",
+    "isSustained": false,
+    "sustainedDegree": null,
+    "damage": "",
+    "damageType": "energy",
+    "penetration": 0,
+    "xpCost": 250,
+    "requirement": "W 40",
+    "action": "extended",
+    "sustainable": false,
+    "testChar": "wp",
+    "testMod": -20,
+    "opposed": false,
+    "range": "3× P.b. ПЕ",
+    "powerKind": "Концентрация",
+    "effect": "Корабль до гранд-крейсера поворачивает на 45°",
+    "description": "<p>Навигатор приоткрывает варп рядом с врагом, и волна имматериума сбивает его с курса.</p><p>Навигатор применяет эту силу в космическом бою. Пройдя тест <strong>W −20</strong>, он выбирает в пределах дальности любой корабль до гранд-крейсера включительно, и цель поворачивает на 45°. Однако линкор волна не разворачивает. Если же цель Полуразрушена, она получает ещё 1d10 урона <strong>HI</strong> без учёта брони и щитов.</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Силы навигаторов», стр. 155"
+  },
+  "_id": "mAYMnPVcpXMfAPw7",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!mAYMnPVcpXMfAPw7"
+}

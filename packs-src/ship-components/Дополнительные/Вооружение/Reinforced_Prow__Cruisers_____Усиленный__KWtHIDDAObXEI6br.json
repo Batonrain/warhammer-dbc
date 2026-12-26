@@ -11,8 +11,8 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "Deadly Ramming: 1d5. Armored: 2; нос",
-    "description": "",
+    "aspects": "Deadly Ramming (1d5), Armored (+2; нос)",
+    "description": "<p>Хотя и не такой внушительный, как титановые клювы адамантиевых крейсеров, усиленный нос может предложить критически важную защиту для небольших судов или любого корабля, который хочет установить передовое вооружение.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -27,7 +27,9 @@
         "rating": "1d5"
       },
       {
-        "key": "armored"
+        "key": "armored",
+        "rating": 2,
+        "side": "prow"
       }
     ],
     "hull": {
@@ -53,7 +55,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Вооружение», стр. 91"
   },
   "_id": "KWtHIDDAObXEI6br",
   "effects": [],

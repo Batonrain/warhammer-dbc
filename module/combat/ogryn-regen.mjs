@@ -24,6 +24,7 @@ import {
 } from "../rules/ogryn-regen.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { withWoundLock } from "../rules/wounds.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -33,7 +34,12 @@ const NS = "warhammer-dbc";
  * вылечилось: минутный тик без результата в чат не пишется.
  * @returns {Promise<number>} сколько Ран восстановлено
  */
-export async function ogrynRegenAdvance(actor, seconds, { source = "time" } = {}) {
+export function ogrynRegenAdvance(...args) {
+  // Чтение Ран и запись — в очереди Ран (аудит 25.12, порция 3, п.7).
+  return withWoundLock(args[0], () => ogrynRegenAdvanceNow(...args));
+}
+
+async function ogrynRegenAdvanceNow(actor, seconds, { source = "time" } = {}) {
   if (!actor?.system?.wounds || !(Number(seconds) > 0)) return 0;
   const bank = Number(actor.getFlag?.(NS, OGRYN_REGEN_BANK_FLAG)) || 0;
   const res = ogrynRegenStep(actor.system, bank, seconds);

@@ -81,7 +81,7 @@ async function migrateOneActor(actor) {
  */
 export async function migrateNimbleRating() {
   if (!game.user?.isGM) {
-    ui.notifications?.warn("Правка Черты «Проворный»: только для ГМа.");
+    ui.notifications?.warn("Правка Черты «Проворный»: только для МИ.");
     return;
   }
   let fixed = 0;

@@ -52,7 +52,7 @@ async function takeSnapshot(item, actor) {
   // Труп обычно NPC Мастера — метка через ГМа (combat/command-state.mjs, белый список).
   const { updateOrRelay } = await import("./command-state.mjs");
   await updateOrRelay(corpse, { [`flags.${NS}.${FETISH_HARVESTED_FLAG}`]: item.uuid });
-  const infNote = (source.chars.inf || 0) < 30 ? " Inf умершего ниже 30 — годится ли он в чемпиона, решает Мастер." : "";
+  const infNote = (source.chars.inf || 0) < 30 ? " Inf умершего ниже 30 — годится ли он в чемпиона, решает МИ." : "";
   await card(actor, `${FETISHES[d.key].label}: Фетиш создан`, [
     `Сила взята у <b>${esc(source.name)}</b>. Зарядов: <b>${FETISHES[d.key].charges}</b>.${infNote}`,
   ]);
@@ -130,7 +130,7 @@ export async function useFetish(item) {
       lines.push(`Ремонт: как полная смена работы с <b>${src.intBonus}</b> Успехами (I.b ${esc(src.name)}).`);
       break;
     case "signposts":
-      lines.push(`Фетиш указывает направление к цели, которую назвал владелец (решает Мастер).`);
+      lines.push(`Фетиш указывает направление к цели, которую назвал владелец (решает МИ).`);
       break;
     case "eyeOfGods": {
       // Книга: теряются только Очки «поверх максимума от предыдущей активации».
@@ -163,7 +163,7 @@ export async function useFetish(item) {
         const heal = tallowHeal(out.deg);
         const { healActor } = await import("./heal-target.mjs");
         const res = patient.isOwner ? await healActor(patient, heal.wounds, { healer: actor, supernatural: true }) : null;
-        lines.push(res ? `Вылечено Ран: <b>${res.applied}</b>.${res.pariahNote ? ` ${res.pariahNote}` : ""}` : `Вылечите <b>${heal.wounds}</b> Ран (цель не ваша — запишет Мастер).`);
+        lines.push(res ? `Вылечено Ран: <b>${res.applied}</b>.${res.pariahNote ? ` ${res.pariahNote}` : ""}` : `Вылечите <b>${heal.wounds}</b> Ран (цель не ваша — запишет МИ).`);
         if (heal.crits) lines.push(`Снимается Критических Эффектов: <b>${heal.crits}</b> (по 1 за 5 Успехов) — выберите какие.`);
       }
       { const { updateOrRelay } = await import("./command-state.mjs");
@@ -173,7 +173,7 @@ export async function useFetish(item) {
       return undefined;
     }
     case "anathemasBane":
-      lines.push(`До конца сцены атаки получают Felling (4) против Космодесантников и игнорируют органы Геносемени, кроме Сус-ан (органы — решает Мастер).`);
+      lines.push(`До конца сцены атаки получают Felling (4) против Космодесантников и игнорируют органы Геносемени, кроме Сус-ан (органы — решает МИ).`);
       break;
     case "heartOfPower": {
       const top = topChars(src);

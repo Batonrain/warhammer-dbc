@@ -107,7 +107,7 @@ describe("rollInfectionTest — ActiveEffect болезни включается
 });
 
 describe("rollInfectionTest — болезни без Порога книги", () => {
-  it("«Лёгкая болезнь» — на усмотрение МИ: ничего не катается, ГМ включает вручную", async () => {
+  it("«Лёгкая болезнь» — на усмотрение МИ: ничего не катается, МИ включает вручную", async () => {
     const a = makeActor([LIGHT]);
     expect(await rollInfectionTest(a, a.items[0])).toBeNull();
     expect(captured.chat).toHaveLength(0);

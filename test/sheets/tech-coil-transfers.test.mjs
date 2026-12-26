@@ -244,7 +244,7 @@ describe("Облачная Когниция: до 2 ⚙ подключённом
     expect(captured.dialog).toBeNull();
   });
 
-  it("чужая цель (не владелец): запись уходит ГМу сокетом, передающий платит", async () => {
+  it("чужая цель (не владелец): запись уходит МИ сокетом, передающий платит", async () => {
     const { giver, target } = setup();
     target.isOwner = false;
     await run(giver);
@@ -255,7 +255,7 @@ describe("Облачная Когниция: до 2 ⚙ подключённом
     expect(giver.system.cognition.value).toBe(4);
   });
 
-  it("чужая цель, а ГМа в игре нет — запись невозможна: передающий не платит", async () => {
+  it("чужая цель, а МИ в игре нет — запись невозможна: передающий не платит", async () => {
     const { giver, target } = setup();
     target.isOwner = false;
     globalThis.game.users = { activeGM: null };
@@ -325,7 +325,7 @@ describe("Мотивное Причастие: до 3 ⚡ в Катушки це
     expect(captured.warnings.join()).toContain("⚡");
   });
 
-  it("чужая цель: запись уходит ГМу сокетом, свои ⚡ списаны", async () => {
+  it("чужая цель: запись уходит МИ сокетом, свои ⚡ списаны", async () => {
     const { giver, target } = setup();
     target.isOwner = false;
     await run(giver, 2);
@@ -336,7 +336,7 @@ describe("Мотивное Причастие: до 3 ⚡ в Катушки це
 });
 
 // ── ГМ-релей ─────────────────────────────────────────────────────────────────
-describe("ГМ-релей: grantCognition / grantEnergy", () => {
+describe("МИ-релей: grantCognition / grantEnergy", () => {
   const ini = (...names) => ({ items: names.map(talent), system: { noosphereConnected: true, characteristics: { int: { bonus: 4 } } } });
   const tgt = (over = {}) => actor({ uuid: "Actor.t", name: "Цель", ...over });
 
@@ -362,7 +362,7 @@ describe("ГМ-релей: grantCognition / grantEnergy", () => {
     expect(checkTargetWrite({ kind: "grantCognition", amount: 1 }, { initiatorOwned: true, initiator: bad, target: tgt() }).ok).toBe(false);
   });
 
-  it("ГМ сам пересчитывает по данным цели: потолок Раунда и свободное место", async () => {
+  it("МИ сам пересчитывает по данным цели: потолок Раунда и свободное место", async () => {
     globalThis.game.combat = { started: true };
     const t = tgt({ system: { cognition: { value: 8, max: 9, regen: 1 } } });
     await performTargetWrite(t, { kind: "grantCognition", amount: 2 }, ini(CLOUD));
@@ -375,7 +375,7 @@ describe("ГМ-релей: grantCognition / grantEnergy", () => {
     expect(e.system.energy.value).toBe(4);
   });
 
-  it("ГМ: цель уже набрала потолок Раунда — ⚙ не добавляются, хоть место есть", async () => {
+  it("МИ: цель уже набрала потолок Раунда — ⚙ не добавляются, хоть место есть", async () => {
     globalThis.game.combat = { started: true };
     const t = tgt({ system: { cognition: { value: 1, max: 9, regen: 1 } } });
     await t.setFlag("warhammer-dbc", "cloudCognitionReceived", { combat: "", n: 2 });
@@ -383,7 +383,7 @@ describe("ГМ-релей: grantCognition / grantEnergy", () => {
     expect(t.system.cognition.value).toBe(1);
   });
 
-  it("ГМ: потолок считается от I.b цели, а не передающего", async () => {
+  it("МИ: потолок считается от I.b цели, а не передающего", async () => {
     globalThis.game.combat = { started: true };
     const t = tgt({ system: { cognition: { value: 1, max: 9, regen: 1 }, characteristics: { int: { bonus: 2 } } } });
     await performTargetWrite(t, { kind: "grantCognition", amount: 2 }, ini(CLOUD));
@@ -444,7 +444,7 @@ describe("ГМ-релей: grantCognition / grantEnergy", () => {
     expect(t.system.cognition.value).toBe(3);
   });
 
-  it("свой/ГМ пишет сам, без сокета", async () => {
+  it("свой/МИ пишет сам, без сокета", async () => {
     const t = tgt({ system: { cognition: { value: 1, max: 9, regen: 1 } } });
     expect(await writeToTarget(t, { kind: "grantCognition", amount: 2 }, ini(CLOUD))).toBe(true);
     expect(t.system.cognition.value).toBe(3);

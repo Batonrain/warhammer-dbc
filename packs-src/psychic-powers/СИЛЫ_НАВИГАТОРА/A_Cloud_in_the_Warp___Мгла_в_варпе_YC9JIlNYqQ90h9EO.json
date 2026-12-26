@@ -1,0 +1,43 @@
+{
+  "name": "A Cloud in the Warp / Мгла в варпе",
+  "type": "navigatorPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/navigatorpower.svg",
+  "folder": "44Ml1MZpocd19DOu",
+  "system": {
+    "notes": "",
+    "isSustained": false,
+    "sustainedDegree": null,
+    "damage": "",
+    "damageType": "energy",
+    "penetration": 0,
+    "xpCost": 150,
+    "requirement": "W 30",
+    "action": "half",
+    "sustainable": true,
+    "testChar": "wp",
+    "testMod": 0,
+    "opposed": false,
+    "range": "Сам или радиус W.b. метров",
+    "powerKind": "Ментальное, Концентрация",
+    "effect": "Заметить навигатора пси-зрением — тест P −10",
+    "description": "<p>Навигатор может видеть и понимать течения варпа, а потому способен скрывать своё присутствие от всех, кто может заметить его через имматериум. Это не делает навигатора невидимым в обычном мире, но способно укрыть от псайкеров и сбить с толку существ, что накрепко связаны с Эмпиреями — например, демонов и других сущностей варпа.</p><p>Пройдя тест W, навигатор окутывается незримым покровом, что вынуждает всех, пользующихся пси-зрением, способностью обнаруживать скрытое или прорицаниями, предпринимать тест P −10, чтобы заметить навигатора. Также это работает на демонов и сущности варпа.</p><p>Также навигатор может спрятать всех, находящихся от него в радиусе W.b. метров, но покров слабеет: тест P тех, кто пытается их заметить, получает +10 вместо −10.</p><p><em>Поддержание «Свободное»: можно поддерживать, применяя другие Силы навигатора.</em></p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Силы навигаторов», стр. 153"
+  },
+  "_id": "YC9JIlNYqQ90h9EO",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!YC9JIlNYqQ90h9EO"
+}

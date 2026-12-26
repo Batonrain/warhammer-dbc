@@ -103,7 +103,7 @@ async function migrateOneActor(actor, ctx) {
 }
 
 export async function migratePlagueMarineRot({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Гниль Нургла у Чумных Десантников: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Гниль Нургла у Чумных Десантников: только для МИ."); return; }
   const ctx = buildRotContext(await allItemPackDocs());
   if (!ctx) {
     console.warn("Warhammer DBC | Гниль Нургла у Чумных Десантников: в компендиумах нет болезни или архетипа (пересоберите паки) — прогон повторится при следующей загрузке.");

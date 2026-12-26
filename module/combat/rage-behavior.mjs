@@ -180,7 +180,7 @@ export async function processRageTurnStart(actor, tokenDoc = null) {
 export async function rideTheBeast(actorUuid) {
   const actor = actorUuid ? await fromUuid(actorUuid).catch(() => null) : null;
   if (!actor) { ui.notifications?.warn?.("Персонаж карточки не найден."); return false; }
-  if (!actor.isOwner) { ui.notifications?.warn?.("Тест может провести владелец персонажа (или ГМ)."); return false; }
+  if (!actor.isOwner) { ui.notifications?.warn?.("Тест может провести владелец персонажа (или МИ)."); return false; }
   if (!hasRidingTheBeast(actor)) { ui.notifications?.warn?.("Выбрать цель в Ярости — Талант Верхом на Звере (Riding the Beast)."); return false; }
   if (!isInRage(actor)) { ui.notifications?.info?.(`${actor.name}: не в Ярости.`); return false; }
   const wp = Number(actor.system?.characteristics?.wp?.total) || 0;
@@ -208,8 +208,8 @@ export function askRageExit(actor, { turns = 0, lost = false } = {}) {
       Ходов после боя: <input type="number" name="turns" min="0" step="1" value="${Number(turns) || 0}" style="width:60px;"/></label>
     <label title="Союзники или пленники пытались напасть на персонажа — бонус за конец боя потерян (их Избегания его не снимают).">
       <input type="checkbox" name="lost" ${lost ? "checked" : ""}/> Бонус за конец боя потерян</label>
-    ${battleRage ? `<label title="Боевой Гнев: с позволения ГМа +30, когда Ярость ведёт в почти верную гибель.">
-      <input type="checkbox" name="battleRage"/> Боевой Гнев: +30 (с позволения ГМа)</label>` : ""}
+    ${battleRage ? `<label title="Боевой Гнев: с позволения МИ +30, когда Ярость ведёт в почти верную гибель.">
+      <input type="checkbox" name="battleRage"/> Боевой Гнев: +30 (с позволения МИ)</label>` : ""}
   </form>`;
   return foundry.applications.api.DialogV2.wait({
     window: { title: `Выход из Ярости — ${actor.name}` },
@@ -330,7 +330,7 @@ export async function rerollRageExit(message) {
   if (!ctx) return false;
   const actor = await fromUuid(ctx.actorUuid).catch(() => null);
   if (!actor) { ui.notifications?.warn?.("Персонаж карточки не найден."); return false; }
-  if (!actor.isOwner) { ui.notifications?.warn?.("Перебросить может владелец персонажа (или ГМ)."); return false; }
+  if (!actor.isOwner) { ui.notifications?.warn?.("Перебросить может владелец персонажа (или МИ)."); return false; }
   if (!hasColdFury(actor)) { ui.notifications?.warn?.("Переброс попытки выйти — Талант Холодная Ярость (Cold Fury)."); return false; }
   if (!isInRage(actor)) { ui.notifications?.info?.(`${actor.name}: уже не в Ярости.`); return false; }
   await rollExit(actor, { base: ctx.base, parts: ctx.parts ?? [], threshold: ctx.threshold, rerollOf: true });

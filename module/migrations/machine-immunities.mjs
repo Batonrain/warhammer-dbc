@@ -73,7 +73,7 @@ async function migrateOneActor(actor, ctx, items = actor.items) {
 }
 
 export async function migrateMachineImmunities({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Иммунитеты Машины: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Иммунитеты Машины: только для МИ."); return; }
   const ctx = buildMachineContext(await allItemPackDocs());
   if (!ctx.groups) {
     console.warn("Warhammer DBC | Иммунитеты Машины: в компендиуме traits у «Machine / Машина (X)» нет групп иммунитетов (пересоберите паки) — прогон повторится при следующей загрузке.");

@@ -63,7 +63,7 @@ export async function offerRunningThrow(actor) {
 export async function resolveRunningThrowClick(actorUuid) {
   const actor = await fromUuid(actorUuid).catch(() => null);
   if (!actor) { ui.notifications.warn("⚠️ Бросок на Бегу: персонаж не найден."); return false; }
-  if (actor.isOwner === false) { ui.notifications.warn("⚠️ Бросок на Бегу: решать может владелец персонажа (или ГМ)."); return false; }
+  if (actor.isOwner === false) { ui.notifications.warn("⚠️ Бросок на Бегу: решать может владелец персонажа (или МИ)."); return false; }
   if (!hasRunningThrow(actor)) { ui.notifications.warn(`⚠️ ${actor.name}: нет Таланта «Бросок на Бегу».`); return false; }
   if (!game.combat?.started || !actor.getFlag?.(NS, "movedThisTurn")) {
     ui.notifications.warn("⚠️ Бросок на Бегу: нужен бой и Движение в этом Ходу (карточка могла остаться с прошлого Хода).");

@@ -309,3 +309,24 @@ describe("Модуль Ярнсрума (мод, core стр. 225): профил
     expect(jarnthrumaThrowProfile(make({}))).toBe(null);
   });
 });
+
+// Решение Сергея 25.12 (аудит, вопрос 6А): второй режим Сейсмической Пушки стреляет из общего
+// магазина на 60 (core стр. 171) — профиль с sharedMagazine берёт свои дальность и очередь, а патроны оружия.
+import { profileHasOwnMagazine as ownMag, sysWithProfileFire as withFire } from "../../module/combat/weapon-profiles.mjs";
+import { packDocById as pdoc } from "../support/pack-doc.mjs";
+describe("общий магазин профиля (sharedMagazine)", () => {
+  const sys = { range: 40, rof_single: 1, rof_semi: 0, rof_full: 0, magazineMax: 60, magazineCur: 33, reload: "5", loadedAmmoId: "a1" };
+  const prof = { ownFire: true, sharedMagazine: true, range: 80, rof_single: 1, rof_semi: 2, rof_full: 0 };
+  it("свой ствол, но магазин, перезарядка и боеприпас — оружия", () => {
+    expect(ownMag(prof)).toBe(false);
+    expect(withFire(sys, prof)).toMatchObject({ range: 80, rof_semi: 2, magazineMax: 60, magazineCur: 33, reload: "5", loadedAmmoId: "a1" });
+  });
+  it("без флага — свой магазин, как раньше", () => {
+    expect(ownMag({ ownFire: true })).toBe(true);
+    expect(withFire(sys, { ownFire: true, magazineMax: 6, magazineCur: 2 })).toMatchObject({ magazineMax: 6, magazineCur: 2 });
+  });
+  it("Сейсмическая Пушка: «Режим 2» на общем магазине", () => {
+    const doc = pdoc("packs-src/weapons/Имперское/Стрелковое/Импровизированное", "fDAVmJIgSjDG5IZX");
+    expect((doc?.system?.profiles ?? []).find(p => p.ownFire)?.sharedMagazine).toBe(true);
+  });
+});

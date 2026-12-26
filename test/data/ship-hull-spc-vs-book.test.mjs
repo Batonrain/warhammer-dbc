@@ -30,10 +30,11 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
+import { readNodes, readPack, matchRows } from "../../tools/void-nodes-from-book.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
-const HULL_HEAD = ["Класс", "SPD", "MN", "DT", "HI", "ARM", "TR", "SPC", "SP", "WC", "T", "Свойства"];
-const DRIVE_HEAD = ["Двигатель", "Корпуса", "Свойства", "P. Gen", "SPC", "SP", "R"];
+// Книга v4 (24.12.2026): у корпусов добавились HDW и R, двигатели названы по-английски
+const HULL_HEAD = ["Класс", "SPD", "HDW", "MN", "DT", "HI", "ARM", "TR", "SPC", "SP", "WC", "T", "Свойства", "R"];
 
 /** Страница книги → каталог пака. Обе стороны перечислены поимённо нарочно:
  *  новый класс кораблей должен попасть сюда руками, иначе он тихо окажется
@@ -42,7 +43,7 @@ const PAGE_TO_DIR = {
   "Транспорты": "Транспорты",
   "Рейдеры": "Рейдеры",
   "Фрегаты": "Фрегаты",
-  "Легкие крейсеры": "Л_гкие_крейсеры",
+  "Лёгкие крейсеры": "Л_гкие_крейсеры",
   "Крейсеры": "Крейсеры",
   "Линейные крейсеры": "Линейные_крейсеры",
   "Гранд-крейсеры": "Гранд_крейсеры",
@@ -54,9 +55,9 @@ const PAGE_TO_DIR = {
  *  которая в книге встречается чаще и верна по-русски (wdbc-teyu, 12.09.2026).
  *  Список закрытый: новое расхождение тест обязан уронить, а не замолчать. */
 const PACK_SPELLING = {
-  "Каррака": "Каракка",       // книга пишет и так, и так
-  "Экцельсиор": "Эксельсиор", // Excelsior
-  "Одиссея": "Одиссей"        // Odysseus — человек, не поэма
+  // v4: таблица называет корпуса астартес коротко, раздел книги и пак — полностью
+  "Ударный крейсер": "Ударный крейсер астартес",
+  "Боевая баржа": "Боевая баржа астартес"
 };
 
 /** Все узлы книги с полем html, на любой глубине вложенности. */
@@ -147,32 +148,27 @@ describe("Корпуса: SPC и SP совпадают с классовыми �
 describe("Плазменные двигатели: выработка совпадает с книгой", () => {
   // В паке выработка хранится ОТРИЦАТЕЛЬНОЙ (`power: -35` — двигатель даёт
   // мощность, узлы её тратят), в книге тот же показатель записан
-  // положительным числом в колонке «P. Gen».
+  // положительным числом в колонке «P.Gen».
   //
-  // Сверяются только двигатели с уникальным именем в книжной таблице: один
-  // «Мимикрирующий двигатель» стоит в ней тремя строками под разные классы
-  // корпусов, и различать их пришлось бы сверкой написания классов — лишняя
-  // хрупкость ради трёх записей. Массовый сдвиг задевает не их одних.
-  const cells = bookPages.find(p => p.name === "Плазменные двигатели")?.cells ?? [];
-  const rows = tableRows(cells, DRIVE_HEAD);
-  const seen = new Map();
-  for (const row of rows) seen.set(row[0], (seen.get(row[0]) ?? 0) + 1);
-  const unique = new Map(rows.filter(r => seen.get(r[0]) === 1)
-    .map(r => [r[0], Number(r[DRIVE_HEAD.indexOf("P. Gen")])]));
-
-  const pack = new Map(packDocs("Плазменные_двигатели").map(d => [ruName(d.name), d]));
+  // v4 (24.12.2026): двигатели в книге названы иначе, чем в паке (Jovian —
+  // Jupiter, Cypra — Kypra), у вариантов под разные корпуса общая ячейка имени
+  // (rowspan). Поэтому строки и их узлы берутся у генератора узлов
+  // (tools/void-nodes-from-book.mjs), а число сверяется здесь напрямую с
+  // ячейкой таблицы — арифметика по маске всё равно уронит тест.
+  const book = JSON.parse(fs.readFileSync(path.join(ROOT, "packs-src/books/void.json"), "utf8"));
+  const { rows: all, descs } = readNodes(book);
+  const rows = all.filter(r => r.kind === "drive");
+  const match = matchRows(rows, readPack(), descs);
   const wrong = [];
-  let compared = 0;
-  for (const [engine, pgen] of unique) {
-    const doc = pack.get(engine);
-    if (!doc) continue;
-    compared++;
-    if (doc.system?.power !== -pgen)
-      wrong.push(`${engine}: книга ${pgen}, пак ${-doc.system?.power}`);
-  }
+  rows.forEach((row, i) => {
+    const doc = match.get(i)?.doc;
+    if (doc && doc.system?.power !== -Number(row["P.Gen"]))
+      wrong.push(`${row.name} [${row["Корпуса"]}]: книга ${row["P.Gen"]}, пак ${-doc.system?.power}`);
+  });
 
   it("книжная таблица двигателей разобралась и сопоставилась", () => {
-    expect(compared).toBeGreaterThanOrEqual(20);
+    expect(rows.length).toBeGreaterThanOrEqual(50);
+    expect(match.size).toBe(rows.length);
   });
 
   it("у каждого сопоставленного двигателя выработка равна книжной", () => {

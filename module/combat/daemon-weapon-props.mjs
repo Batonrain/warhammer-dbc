@@ -4,6 +4,7 @@
 // карточка), Жажда — +1 Усталость. Правила — rules/daemon-weapon-props.mjs.
 
 import { daemonOnDamageEffects } from "../rules/daemon-weapon-props.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 /**
  * @param {string} weaponUuid  оружие, нанёсшее урон
@@ -67,9 +68,9 @@ export async function registerSlaughterFedKill(victim, weapon) {
     await announceFatigueChange(owner, res);
     line = `снято Усталости: <b>${roll.total}</b>`;
   }
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: owner }), rolls: [roll],
+  await ChatMessage.create(rollModeData({ speaker: ChatMessage.getSpeaker({ actor: owner }), rolls: [roll],
     content: `<div class="wh-roll-result"><div class="roll-header">🩸 Питаемый Бойней — ${esc(owner.name)}</div>
-      <div class="roll-threshold">«${esc(weapon.name)}» убило «${esc(victim.name)}»: ${line}.</div></div>` });
+      <div class="roll-threshold">«${esc(weapon.name)}» убило «${esc(victim.name)}»: ${line}.</div></div>` }));
 }
 
 /** Мутаген: тест T−10, провал — карточка с кнопкой «Бросить мутацию» (окно мутаций порогов Порчи). */
@@ -79,7 +80,7 @@ async function mutagenTest(actor, weapon) {
   const { esc } = await import("../helpers/utils.mjs");
   const t = await rollConditionCharTest(actor, "t", -10);
   const lines = [`<div class="roll-threshold">Мутаген («${esc(weapon.name)}»): тест T−10 (<b>${t.eff}</b>): <b>${t.rv}</b> — ${t.success ? "устоял" : "<b>мутация</b>"}.</div>`];
-  if (!t.success) lines.push(`<div class="roll-threshold">Мелкие существа (Миньоны, Орды) от мутации сразу умирают — решает ГМ.</div>`,
+  if (!t.success) lines.push(`<div class="roll-threshold">Мелкие существа (Миньоны, Орды) от мутации сразу умирают — решает МИ.</div>`,
     `<button type="button" class="wh-cor-mutation-btn" data-actor-uuid="${esc(actor.uuid)}" data-failed="0">Бросить мутацию</button>`);
   await postTestCard(actor, { title: `Мутаген — ${esc(actor.name)}`, lines }, { rolls: [t.roll] });
 }
@@ -103,7 +104,7 @@ async function bileTempering(actor, weapon) {
     const ap = Number(actor.system?.actionPoints?.value) || 0;
     if (isOverwatchActive(actor)) { await clearOverwatch(actor); line = "<b>выходит из Караула</b>"; }
     else if (isEncounterActive() && ap > 0) { await actor.update({ "system.actionPoints.value": ap - 1 }); line = `<b>теряет полудействие</b> (ОД ${ap} → ${ap - 1})`; }
-    else line = "полудействий нет — ГМ: Задержанное действие, если есть, теряется";
+    else line = "полудействий нет — МИ: Задержанное действие, если есть, теряется";
   }
   await postTestCard(actor, { title: `Желчная Закалка — ${esc(actor.name)}`,
     lines: [`<div class="roll-threshold">«${esc(weapon.name)}»: ${line}.</div>`] }, { sound: false });

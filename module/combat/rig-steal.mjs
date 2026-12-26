@@ -77,6 +77,27 @@ export function stealableItems(victim) {
   });
 }
 
+/**
+ * Перенос с клиента вора: своя жертва/ГМ — сразу, чужая — ГМ (аудит 25.12). Сам игрок удалить предмет
+ * у чужой жертвы не может: создание у вора прошло бы, удаление упало — предмет задваивался.
+ */
+async function moveItem(thief, victim, itemId) {
+  if (game.user?.isGM || victim.isOwner !== false) return transferItem(thief, victim, itemId);
+  return (await import("./gm-relay.mjs")).writeToTarget(victim, { kind: "rigSteal", itemId }, thief);
+}
+
+/** ГМа нет, а жертва чужая — забрать некому записать; проверить ДО траты ОД. */
+function noWriter(victim) {
+  if (game.user?.isGM || victim.isOwner !== false || game.users?.activeGM) return false;
+  ui.notifications.warn(`⚠️ ${victim.name} не ваш, а МИ нет в игре — забрать предмет некому записать.`);
+  return true;
+}
+
+/** ГМ (combat/gm-relay.mjs, вид rigSteal): тот же перенос за игрока. */
+export function performRigSteal(victim, op, thief) {
+  return thief && stealableItems(victim).some(i => i.id === op.itemId) ? transferItem(thief, victim, op.itemId) : null;
+}
+
 /** Перенос предмета victim → thief: новый embedded-документ, снят (equipped:false), старый удалён. */
 async function transferItem(thief, victim, itemId) {
   const item = victim.items.get(itemId);
@@ -104,6 +125,7 @@ export async function useStealFromRig(thief, victim, itemId, { melee = false } =
   if (!thief || !victim || !itemId) return;
   const target = stealableItems(victim).find(i => i.id === itemId);
   if (!target) return ui.notifications.warn("⚠️ Предмет не найден на разгрузке цели (возможно, уже забран).");
+  if (noWriter(victim)) return;
 
   if (target.magLocked) {
     // Магнитный замок сопротивляется телекинезу и магнитному притяжению
@@ -122,7 +144,7 @@ export async function useStealFromRig(thief, victim, itemId, { melee = false } =
     const rv = roll.total;
     const success = testOutcome(rv, threshold).success;
     const dice = await roll.render();
-    if (success) await transferItem(thief, victim, itemId);
+    if (success) await moveItem(thief, victim, itemId);
     await postTestCard(thief, {
       icon: rollIcon("wrench", "#c0a0ff"),
       title: `${esc(thief.name)} — Сорвать с замка: ${esc(target.name)} (${esc(victim.name)})`,
@@ -141,7 +163,7 @@ export async function useStealFromRig(thief, victim, itemId, { melee = false } =
   if (!await spendActionPoints(thief, 1, { physical: true })) {
     return ui.notifications.warn("⚠️ Не хватает ОД, чтобы забрать предмет.");
   }
-  await transferItem(thief, victim, itemId);
+  await moveItem(thief, victim, itemId);
   await postTestCard(thief, {
     icon: rollIcon("run", "#b0a080"),
     title: `${esc(thief.name)} — Забрать`,
@@ -177,7 +199,18 @@ function showStealMenu(thief, thiefToken, victim, victimToken) {
   }, { classes: ["dialog", "wh-attack-dialog"], width: 340 }).render(true);
 }
 
-const STEAL_MENU_EXCLUDED_TYPES = ["vehicle", "ship", "horde", "squad", "formation", "starSystem"];
+/** Кнопка «Забрать с разгрузки» на вкладке «Бой» своего листа: жертва — выделенная цель (T). Меню вражеского токена игроку Foundry не открывает. */
+export function stealFromTarget(thief) {
+  if (!thief) return;
+  const victimToken = [...(game.user?.targets ?? [])][0] ?? null;
+  const victim = victimToken?.actor ?? null;
+  if (!victim) return ui.notifications.warn("⚠️ Выделите врага на сцене клавишей T.");
+  if (victim.id === thief.id || STEAL_MENU_EXCLUDED_TYPES.includes(victim.type)) return ui.notifications.warn("⚠️ У этой цели забрать нечего.");
+  const thiefToken = thief.getActiveTokens?.()[0] ?? null;
+  showStealMenu(thief, thiefToken, victim, victimToken);
+}
+
+const STEAL_MENU_EXCLUDED_TYPES = ["vehicle", "ship", "horde", "squad", "formation", "starSystem", "planet"];
 
 /** Кнопка Token HUD — «Забрать» на ЧУЖОМ токене (по образцу initMovementActionsHud). */
 export function initRigStealHud() {

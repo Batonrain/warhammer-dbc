@@ -26,6 +26,7 @@ import { budgetLabel, budgetReady, budgetFits, budgetState, BUDGET_XP, BUDGET_AV
 import { esc } from "../helpers/utils.mjs";
 import { disciplineDescByFolderName } from "../constants/disciplines.mjs";
 import { centerPicker } from "../sheets/picker-ui.mjs";
+import { isContentDisabled, featureSignature } from "../constants/features.mjs";
 
 const TAB_DEFS = [
   { key: "all",       label: "Все" },
@@ -102,7 +103,7 @@ async function buildPackTree(pack) {
     // system.record — Редкость Записи Ритуала (indexAvailability, wdbc-zaesd).
     fields: ["system.armorType", "system.availability", "system.record", "system.properties",
              "system.tier", "system.cost", "system.aptitudes", "system.category",
-             "system.benefit", "system.description", "system.weaponTypes"]
+             "system.benefit", "system.description", "system.weaponTypes", "system.bookSource"]
   });
   const folders = pack.folders?.contents ?? [];
   const byParent = new Map();
@@ -113,6 +114,7 @@ async function buildPackTree(pack) {
   }
   const itemsByFolder = new Map();
   for (const it of index) {
+    if (isContentDisabled(it)) continue;   // подсистема выключена в настройках (Книга Пустоты)
     const fid = (typeof it.folder === "string" ? it.folder : it.folder?.id) ?? null;
     if (!itemsByFolder.has(fid)) itemsByFolder.set(fid, []);
     itemsByFolder.get(fid).push(it);
@@ -239,6 +241,7 @@ function findFolderByName(node, name) {
 }
 
 let _treeCache = null;
+let _treeKey = "";
 
 /**
  * Паки, объявленные в system.json, но не упомянутые ни в одной категории.
@@ -261,7 +264,9 @@ function orphanCategories() {
 }
 
 async function buildAllTrees(force = false) {
-  if (_treeCache && !force) return _treeCache;
+  // Выключатель подсистемы меняет состав дерева — кэш собран под прежний.
+  if (_treeCache && !force && _treeKey === featureSignature()) return _treeCache;
+  _treeKey = featureSignature();
   const categories = [...CATEGORIES, ...orphanCategories()];
   // Полное дерево каждого упомянутого пака строится один раз и переиспользуется
   // всеми категориями/вырезками, которые на него ссылаются.

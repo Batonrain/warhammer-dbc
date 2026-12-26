@@ -11,8 +11,8 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Devastating: 1; лэнсы",
-    "description": "",
+    "aspects": "Devastating (1; лэнсы)",
+    "description": "<p>Дополнительное охлаждение лэнсов может принимать множество различных форм. Но результат един — все лэнс-орудия на корабле могут выдавать большую мощность выстрела без угрозы расплавления самого орудия.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -51,7 +51,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Вооружение», стр. 92"
   },
   "_id": "5rlBNoGKuseBmmio",
   "effects": [],

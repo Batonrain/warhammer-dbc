@@ -8,11 +8,11 @@
     "power": 2,
     "space": 10,
     "sp": 2,
-    "rarity": 2,
+    "rarity": 4,
     "quality": "common",
     "hulls": "Линкоры",
-    "aspects": "Location Requirements: ПБ, ЛБ. Limited: усиление брони носа. Особое",
-    "description": "",
+    "aspects": "Archeotech, Location Requirements (ПБ, ЛБ), Limited (Бронированный нос, Усиленный нос), Особое",
+    "description": "<p>Вершина древних технологий строения и размещения ангаров, «Доминация» несёт невероятное по меркам других кораблей число эскадрилий, благодаря чему и получила своё имя.</p><p><img src=\"systems/warhammer-dbc/assets/art/void/domination-pattern-launch-bay-angarnyy-otsek-obrazca-dominac.webp\" alt=\"Domination Pattern Launch Bay/Ангарный отсек образца «Доминация»\" width=\"561\" height=\"1012\"><strong>Только при постройке:</strong> эти отсеки сильно влияют на конструкцию пустолёта и могут быть установлены в него лишь во время строительства — позднее их просто невозможно разместить на корабле, уже сошедшем со стапелей.</p><p><strong>Огромный</strong>: на корабле не может быть больше 2 ангарных отсеков образца «Доминация».</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -23,11 +23,15 @@
     "modValue": 0,
     "shipProps": [
       {
+        "key": "archeotech"
+      },
+      {
         "key": "locationReq",
         "rating": "star,port"
       },
       {
-        "key": "limited"
+        "key": "limited",
+        "rating": "Бронированный нос, Усиленный нос"
       }
     ],
     "hull": {
@@ -51,9 +55,10 @@
       "damage": "",
       "crit": 0,
       "range": 0,
-      "arc": ""
+      "arc": "",
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Ангарные отсеки», стр. 66"
   },
   "_id": "uLwqxLChgFtmdzwr",
   "effects": [],

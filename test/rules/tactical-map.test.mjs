@@ -29,7 +29,7 @@ describe("размер Базы", () => {
 
   // wdbc-x1nz.2.20 (стр. 31): «с существами Размером 2 и больше размер их
   // Баз остаётся на откуп ГМу» — null сигналит автосинку токена «не трогай».
-  it("Размер (sizeStat) 2+ — на откуп ГМу, null независимо от расы/брони", () => {
+  it("Размер (sizeStat) 2+ — на откуп МИ, null независимо от расы/брони", () => {
     expect(baseSizeCells({ sizeStat: 2 })).toBeNull();
     expect(baseSizeCells({ sizeStat: 3, raceLarge: true, armorLarge: true })).toBeNull();
   });
@@ -118,7 +118,7 @@ describe("shouldApplyBookDiagonalDefault: разовый дефолт диаго
     })).toBe(false);
   });
 
-  it("ГМ уже выбрал что-то своё (не EQUIDISTANT) — не трогать", () => {
+  it("МИ уже выбрал что-то своё (не EQUIDISTANT) — не трогать", () => {
     expect(shouldApplyBookDiagonalDefault({
       alreadyApplied: false, currentDiagonals: GRID_DIAGONALS_APPROXIMATE
     })).toBe(false);

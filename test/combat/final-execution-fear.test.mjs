@@ -191,7 +191,7 @@ describe("констатация смерти (setDeceased) → Страх (2) �
     expect(killer.created).toHaveLength(0);
   });
 
-  it("убийца не принадлежит нажавшему и тот не ГМ — Трейт не создаётся, в чат уходит карточка с кнопкой для владельца/ГМа", async () => {
+  it("убийца не принадлежит нажавшему и тот не МИ — Трейт не создаётся, в чат уходит карточка с кнопкой для владельца/МИ", async () => {
     globalThis.game.user = { id: "p", isGM: false };
     const { killer, victim } = scene({ owner: false });
     await setDeceased(victim, true);

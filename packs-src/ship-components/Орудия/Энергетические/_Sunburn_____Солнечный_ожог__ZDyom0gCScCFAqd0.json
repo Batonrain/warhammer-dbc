@@ -12,7 +12,7 @@
     "quality": "common",
     "hulls": "Все",
     "aspects": "",
-    "description": "",
+    "description": "<p>Эти лазерные батареи часто используются на фрегатах Флота и предоставляют баланс между используемой энергией и наносимым уроном.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -43,9 +43,11 @@
       "damage": "1d10+2",
       "crit": 4,
       "range": 9,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 66"
   },
   "_id": "ZDyom0gCScCFAqd0",
   "effects": [],

@@ -126,10 +126,16 @@ export function showTestWindow(actor, {
       // false, а не null, иначе DialogV2 вернёт имя кнопки.
       ...(patient || opposedRequest ? [] : [{
         action: "delegate", label: "Делегировать", class: "delegate",
-        callback: async () => {
+        callback: async (event, button) => {
+          // Введённый модификатор и групповой навык («Запретные знания: Демоны») едут к исполнителю.
+          const mod = Number(button?.form?.querySelector?.("#skill-modifier")?.value) || 0;
+          const group = rollContext?.group ?? null;
           await showDelegateTestPicker(actor, {
             title: `Делегировать: ${label}`, kind: "genericTest", label, buttonLabel: "Открыть тест",
-            extra: { testKind: rollContext?.skill ? "skill" : "characteristic", skillKey: rollContext?.skill ?? null, charKey, label, hideCharSelect }
+            extra: {
+              testKind: group ? "groupSkill" : rollContext?.skill ? "skill" : "characteristic", skillKey: rollContext?.skill ?? null, charKey,
+              group, specialty: rollContext?.specialty ?? null, label, hideCharSelect, presetModifier: mod
+            }
           });
           return false;
         }

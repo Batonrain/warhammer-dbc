@@ -1,0 +1,83 @@
+{
+  "name": "Assault Voidship Plating (Adamantium) / Штурмовая обшивка (Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры)",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "jLcHdh9jQMma4SY5",
+  "system": {
+    "kind": "supplemental",
+    "power": 0,
+    "space": 3,
+    "sp": 2,
+    "rarity": 2,
+    "quality": "common",
+    "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+    "aspects": "Armored (+3; нос), Maneuverable (−2), Limited (другие обшивки)",
+    "description": "<p>Штурмовая обшивка собрана на носу. Корабль с ней идёт на врага в лоб и принимает залпы на форштевень. Адамантиевая версия тяжелее и прочнее, а керамитовая легче. Броня на носу и бортах действует по правилам раздела <strong>Броня по сторонам</strong> (<strong>Глава V: Корабельные бои</strong>).</p>",
+    "notes": "",
+    "essential": false,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "",
+    "modValue": 0,
+    "shipProps": [
+      {
+        "key": "armored",
+        "rating": 3,
+        "side": "prow"
+      },
+      {
+        "key": "maneuverable",
+        "rating": -2
+      },
+      {
+        "key": "limited",
+        "rating": "другие обшивки"
+      }
+    ],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 0,
+      "damage": "",
+      "crit": 0,
+      "range": 0,
+      "arc": ""
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Прочность», стр. 87"
+  },
+  "_id": "if5LGEctEXOYMbq5",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!if5LGEctEXOYMbq5"
+}

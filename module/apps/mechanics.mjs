@@ -468,7 +468,8 @@ import { EQUIP_ANY_PACK, EQUIP_ANY_LABEL, EQUIP_SHOP_PACKS } from "../rules/equi
 import { openCompendiumBrowser, GRANTABLE_CATEGORIES, coreWeaponTypeFolders, weaponTypeFolderIds } from "./compendium-browser.mjs";
 import { AVAILABILITY, DAMAGE_TYPES, DAMAGE_SUBTYPES } from "../constants/items.mjs";
 import { WEAPON_PROPERTIES }                  from "../constants/weapon-properties.mjs";
-import { isItemActive, syncItemEffectsDisabled, gearRequiresWearing } from "./effects.mjs";
+import { isItemActive, syncItemEffectsDisabled, syncItemEffectsDisabledNow, gearRequiresWearing } from "./effects.mjs";
+import { queueByItem } from "../helpers/item-queue.mjs";
 import { setMutationsSuppressed as _setMutationsSuppressed } from "../rules/mutation-suppression.mjs";
 import { suppressedArchetypes, suppressibleArchetypeOf, itemShouldBeSuppressed, ITEM_FLAG as ARCH_ITEM_FLAG, CHARS_FLAG as ARCH_CHARS_FLAG, TIMED_FLAG as ARCH_TIMED_FLAG, HERALD, hasNoblesseOblige } from "../rules/archetype-suppression.mjs";
 import { expectedPhase, AP_LOCATIONS, EYE_ARMOUR_KEY } from "../constants/effect-keys.mjs";
@@ -488,19 +489,22 @@ import { buildLegionOptions, buildChapterOptions, getLegion, getChapter } from "
 import { hasVoidGatedEntries } from "../rules/void-split.mjs";
 import { entryWhenOk, whenConditions, whenSubmutations, whenTalentSpec, whenWoundTier, whenPatronGod, whenCondition, whenQuality, whenChosenEffect } from "../rules/mech-when.mjs";
 import { TIER_LABELS as WOUND_TIER_LABELS } from "../rules/wound-tier.mjs";
-import { grantedTraitFlags } from "../rules/trait-grant.mjs";
+import { grantedTraitFlags, DICE_RATING } from "../rules/trait-grant.mjs";
+import { flattenMechEntries } from "../rules/fatigue-grace.mjs";
 import { toggleParentId, isToggleOn } from "../rules/toggle-abilities.mjs";
 import { INTEGRAL_CHOSEN_FLAG, RATING_TEMPLATE_FLAG, sourceRating, ratingTemplateOf, applyRatingTemplate,
          optionalIntegralEntries, integralEntrySelected, presetIntegralChoice } from "../rules/integral-rating.mjs";
 import { parseSubmutations } from "../rules/submutations.mjs";
 import { mechFormulaTotal, mechFormulaTotalSafe, mechRollData, mechItemRollData } from "../rules/mech-formula.mjs";
 import { psyGrantsToRegrant }                from "../rules/psy-grants.mjs";
+import { contribOf }                         from "../rules/flesh-is-weak.mjs";
 import { hasEliteArchetype }                  from "../rules/predicates.mjs";
 import { dreadUuidForRating, isDreadUuid }    from "../rules/daemonic-dread.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { TRAIT_LIB_PACKS, TALENT_LIB_PACKS } from "../constants/library-packs.mjs";
 import { anySpecCount, talentSpecOptions, withPickedSpecs } from "../rules/talent-spec-choice.mjs";
 import { sendToGM } from "../helpers/gm-socket.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 const FLAG = "warhammer-dbc";
 // Подсказка полям «Значение»/«Рейтинг», принимающим формулу mech-formula.mjs
@@ -2554,8 +2558,8 @@ export async function applyMechEntry(actor, entry, sourceItem, fromChoice = fals
     if (isDiceRating(entry.rating)) {
       const roll = await new Roll(String(entry.rating)).evaluate();
       ratingTotal = roll.total;
-      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [roll],
-        content: `<div class="wh-roll-result"><div class="roll-header">${esc(data.name)} — рейтинг</div><div class="roll-threshold">${esc(String(entry.rating))} = <b>${roll.total}</b></div></div>` });
+      await ChatMessage.create(rollModeData({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [roll],
+        content: `<div class="wh-roll-result"><div class="roll-header">${esc(data.name)} — рейтинг</div><div class="roll-threshold">${esc(String(entry.rating))} = <b>${roll.total}</b></div></div>` }));
     }
     if (entry.kind === "trait") {
       if (ratingTotal !== null && data.system) {
@@ -3166,9 +3170,11 @@ function collectDirectAbilityEntries(groups, actor = null, item = null, { ignore
 export function hasWhenGatedAbilityGrant(item) {
   // Гейт Состояния — when.condition; when.conditions — Геносемя (легион), от
   // состояния актора не зависит; anyOf — способ сложения гейтов, не гейт.
+  // Дар Одержимого (manifestedGift) — выдача только в Проявлении (книга стр. 129).
   const when = e => e?.when && (e.when.requireRage || whenWoundTier(e.when).length
-    || whenCondition(e.when).length || whenPatronGod(e.when).length);
-  return collectDirectAbilityEntries(getItemMechanics(item), null, item, { ignoreWhen: true }).some(when);
+    || whenCondition(e.when).length || whenPatronGod(e.when).length || e.when.predicates?.manifestedGift);
+  return [...collectDirectAbilityEntries(getItemMechanics(item), null, item, { ignoreWhen: true }),
+    ...collectDirectEquipmentEntries(getItemMechanics(item), null, item, { ignoreWhen: true })].some(when);
 }
 
 /**
@@ -3343,6 +3349,105 @@ export async function syncGrantedAbilities(sourceItem) {
   if (toCreate.length) await actor.createEmbeddedDocuments("Item", toCreate);
 }
 
+// Поля записи, где Конструктор принимает формулу (rules/mech-formula.mjs).
+const FORMULA_FIELDS = ["value", "rating", "rating2", "integralRating", "auraRadius", "armourValue", "movementValue", "weightValue", "absorptionValue"];
+const PLAIN_NUMBER = /^\s*[+-]?\d+(\.\d+)?\s*$/;
+/** Формула, а не число и не кубы (кубы бросаются один раз при выдаче — так задумано). */
+export const isLiveFormula = v => typeof v === "string" && v.trim() !== "" && !PLAIN_NUMBER.test(v) && !DICE_RATING.test(v);
+
+/** Изменения актора, от которых зависят формулы Механики (mechRollData: Cor.b, характеристики, PR). */
+export function formulaInputsChanged(changed) {
+  const sys = changed?.system;
+  return !!sys && (sys.corruption !== undefined || sys.characteristics !== undefined || sys.psyker !== undefined
+    || sys.subraceTier !== undefined);
+}
+
+/**
+ * Аудит 25.12, баг 1: бонусы «½Cor.b», «A.b×2», «+PR» считались один раз — при выдаче.
+ * Набрал Порчу или вкачал характеристику — эффект и рейтинг выданной Черты оставались
+ * прежними. Пересверяет предметы актора с формулами: эффекты (syncMechanicsEffects сам
+ * ничего не пишет, если число то же), выданные Черты с изменившимся рейтингом (снять и
+ * выдать заново, тем же путём, что у психосил по эPR) и радиус управляемой ауры.
+ */
+export function refreshActorFormulaMechanics(actor) {
+  if (!(actor instanceof Actor)) return;
+  // Две быстрые смены Порчи — два прохода; очередь по актору не даёт им перекрыться.
+  return queueByItem(actor, () => _refreshActorFormulaMechanics(actor));
+}
+
+/** Отпечаток входов формул Механики (Cor.b, Порча, PR, Подраса, характеристики) — для сверки «изменилось ли». */
+export function formulaInputSignature(actor) {
+  const s = actor?.system ?? {};
+  const chars = Object.entries(s.characteristics ?? {}).map(([k, c]) => `${k}:${c?.total ?? ""}/${c?.bonus ?? ""}`).join(",");
+  return [s.corruptionBonus, s.corruption?.value, s.psyker?.rating, s.subraceTier, chars].join("|");
+}
+const lastFormulaSig = new WeakMap();
+
+/**
+ * Риск 2 аудита 25.12: Cor.b, характеристики и PR меняют не только правки актора, но и эффекты и
+ * предметы (снял пояс +10 S, выключил эффект). Пересчёт — только если отпечаток входов сменился.
+ * Записи самого пересчёта входы обычно не меняют; формула от собственного результата («Бонус S» =
+ * S.b) меняет их каждый раз и крутилась бы вечно — после FORMULA_CHAIN_LIMIT проходов подряд стоп
+ * с предупреждением. Очередь — та же, по актору.
+ */
+const FORMULA_CHAIN_LIMIT = 10, FORMULA_CHAIN_GAP_MS = 1000;
+const formulaChain = new WeakMap();   // актор → { n, at }: проходы, идущие один за другим
+export function refreshFormulasOnInputChange(actor) {
+  if (!(actor instanceof Actor)) return;
+  return queueByItem(actor, async () => {
+    const sig = formulaInputSignature(actor);
+    if (lastFormulaSig.get(actor) === sig) return;
+    const prev = formulaChain.get(actor);
+    const n = prev && Date.now() - prev.at < FORMULA_CHAIN_GAP_MS ? prev.n + 1 : 1;
+    formulaChain.set(actor, { n, at: Date.now() });
+    if (n > FORMULA_CHAIN_LIMIT) {
+      if (n === FORMULA_CHAIN_LIMIT + 1) ui.notifications?.warn(`⚠️ ${actor.name}: формула Механики зависит от собственного результата — пересчёт остановлен. Проверьте записи Конструктора на его предметах.`);
+      return;
+    }
+    lastFormulaSig.set(actor, sig);
+    await _refreshActorFormulaMechanics(actor);
+    formulaChain.set(actor, { n, at: Date.now() });
+  });
+}
+
+/**
+ * Новый рейтинг выданной Черты — тем же документом: выбор игрока (integralChosen —
+ * «какие атаки есть у существа»), правки и id сохраняются. Эффекты шаблона «(X)»
+ * следуют за числом, как при выдаче (rescaleTraitByRating); урон выданных атак и ауру
+ * пересчитывает хук updateItem по system.rating (warhammer-dbc.mjs).
+ */
+async function rerateGrantedTrait(trait, rating) {
+  const data = trait.toObject();
+  rescaleTraitByRating(data, rating);
+  await trait.update({ system: { ...data.system, rating } });
+  const fx = (data.effects ?? []).map(e => (e.system?.changes
+    ? { _id: e._id, "system.changes": e.system.changes } : { _id: e._id, changes: e.changes ?? [] }));
+  if (fx.length && typeof trait.updateEmbeddedDocuments === "function") await trait.updateEmbeddedDocuments("ActiveEffect", fx);
+}
+
+async function _refreshActorFormulaMechanics(actor) {
+  for (const item of [...(actor.items ?? [])]) {
+    const entries = flattenMechEntries(getItemMechanics(item));
+    const formulas = entries.filter(e => FORMULA_FIELDS.some(f => isLiveFormula(e?.[f])));
+    if (!formulas.length) continue;
+    if (formulas.some(e => e.kind !== "trait" && e.kind !== "talent" && e.kind !== "aura")) await syncMechanicsEffects(item);
+    if (formulas.some(e => e.kind === "aura") || item.getFlag?.(FLAG, "aura")?.managed) await syncAuraFlag(item);
+    if (!formulas.some(e => e.kind === "trait" && isLiveFormula(e.rating)) || !isItemActive(item)) continue;
+    const direct = collectDirectAbilityEntries(getItemMechanics(item), actor, item, { ignoreWhen: true })
+      .filter(e => isLiveFormula(e.rating));
+    const granted = actor.items.filter(i => i.getFlag(FLAG, "grantedByItem") === item.id);
+    const rd = mechItemRollData(actor, item);
+    const byId = new Map(direct.map(e => [e.id, e]));
+    for (const trait of granted) {
+      const e = byId.get(trait.getFlag(FLAG, "abilityEntryId"));
+      if (e?.kind !== "trait" || !("rating" in (trait.system ?? {}))) continue;
+      // Рейтинг Machine несёт и вклад «Плоти Слабой» (флаг на Черте) — пересчёт формулы его не стирает.
+      const rating = mechFormulaTotalSafe(e.rating, rd) + contribOf(trait);
+      if (Number(trait.system.rating) !== rating) await rerateGrantedTrait(trait, rating);
+    }
+  }
+}
+
 /**
  * Снимает Черты/Таланты, выданные И-цепочками sourceItem, чей гейт «Когда»
  * больше не проходит (смена субмутации/Геносемени/Мастерства и т.п.) —
@@ -3405,6 +3510,28 @@ export async function syncRankAndFileGrants(actor) {
       if (!ok && granted.length) await actor.deleteEmbeddedDocuments("Item", granted.map(i => i.id));
       if (ok && !granted.length) await applyMechEntry(actor, e, item);
     }
+  }
+}
+
+/** Условия «Когда», которые зависят от надетой брони и установленных имплантов. */
+const GEAR_GATED_PREDICATES = ["bionicOrMetalArmour"];
+
+/** Есть ли у предмета долговечная запись с условием по снаряжению (чистая функция). */
+export function hasGearGatedDurable(item) {
+  return collectMechEntries(getItemMechanics(item)).durable
+    .some(e => GEAR_GATED_PREDICATES.some(k => e.when?.predicates && Object.hasOwn(e.when.predicates, k)));
+}
+
+/**
+ * Броню надели или сняли, бионику поставили или извлекли: эффекты долговечных
+ * записей с условием по снаряжению (Доктрина Лорентика: +I.b×2 к WS/BS/S/A
+ * при бионике или металлической броне) пересобираются у всех предметов актора.
+ * Сама сборка эффектов смотрит «Когда» только при правке своего предмета.
+ */
+export async function syncGearGatedEffects(actor) {
+  if (!(actor instanceof Actor)) return;
+  for (const item of [...actor.items]) {
+    if (hasGearGatedDurable(item)) await syncMechanicsEffects(item);
   }
 }
 
@@ -3713,17 +3840,9 @@ function collectMechEntries(groups) {
 // снимок item.effects и обе удаляют эффект сменившей вид записи — вторая
 // падает «ActiveEffect … does not exist!» (разовая красная плашка при смене
 // вида записи Конструктора). По очереди вторая видит уже итог первой.
-const _syncRuns = new Map();
-
+// Очередь общая с включением эффектов (syncItemEffectsDisabled, аудит 25.12 — гонка при снятии поддержания).
 export function syncMechanicsEffects(item) {
-  const key = item?.uuid || item?.id;
-  if (!key) return _syncMechanicsEffects(item);
-  const run = (_syncRuns.get(key) ?? Promise.resolve())
-    .catch(() => {})
-    .then(() => _syncMechanicsEffects(item));
-  _syncRuns.set(key, run);
-  run.catch(() => {}).finally(() => { if (_syncRuns.get(key) === run) _syncRuns.delete(key); });
-  return run;
+  return queueByItem(item, () => _syncMechanicsEffects(item));
 }
 
 async function _syncMechanicsEffects(item) {
@@ -3784,8 +3903,8 @@ async function _syncMechanicsEffects(item) {
   // пула) висел включённым до первого клика игрока. Безусловно (не только
   // когда toDelete/toCreate непусты) — идемпотентна и дёшева, а без этого
   // осталась бы дыра «Механика не поменялась, но isItemActive успел
-  // измениться где-то ещё до этого вызова».
-  await syncItemEffectsDisabled(item);
+  // измениться где-то ещё до этого вызова». Без очереди: мы уже в ней.
+  await syncItemEffectsDisabledNow(item);
 }
 
 /**
@@ -3810,7 +3929,13 @@ export function orChoiceEntries(actor, entries, sourceItem) {
  * Дар или молча единственную оставшуюся ветку «мутация».
  */
 function orChoiceMade(group, applied) {
-  return (group?.entries || []).filter(isEntryComplete).some(e => applied.has(e.id));
+  return (group?.entries || []).filter(isEntryComplete).some(e => branchTaken(e, applied));
+}
+
+/** Ветка отыграна: сама запись, а у ветки-подгруппы (Дом навигатора) — любой её лист; отметку получают только листья. */
+function branchTaken(entry, applied) {
+  if (entry?.kind === "group") return (entry.group?.entries || []).some(e => branchTaken(e, applied));
+  return applied.has(entry?.id);
 }
 
 async function applyGroupEntries(actor, group, sourceItem, applied) {
@@ -5322,10 +5447,10 @@ export async function saveItemMechanics(item, groups) {
     }
     if (!game.users?.activeGM) {
       return ui.notifications?.warn(
-        "Правка не сохранена: предмет не ваш, а Мастера нет в игре — записать её некому.");
+        "Правка не сохранена: предмет не ваш, а МИ нет в игре — записать её некому.");
     }
     if (scriptEntriesChanged(getItemMechanics(item), groups)) {
-      return ui.notifications?.warn("Правка не сохранена: код записей «Код» на чужом предмете меняет только Мастер или владелец.");
+      return ui.notifications?.warn("Правка не сохранена: код записей «Код» на чужом предмете меняет только МИ или владелец.");
     }
     // Не свой предмет: правку исполнит ГМ по сокету. Подтверждения отсюда не
     // видно, документ обновится приходом его правки — как и раньше; очередь

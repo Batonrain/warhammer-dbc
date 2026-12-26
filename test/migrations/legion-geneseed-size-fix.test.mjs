@@ -129,7 +129,7 @@ describe("migrateLegionGeneSeedSize", () => {
     expect(other.system.effects.sizeMod).toBe(5); // не тронут
   });
 
-  it("не ГМ — предупреждает, ничего не трогает", async () => {
+  it("не МИ — предупреждает, ничего не трогает", async () => {
     const bad = trait({ name: "Геносемя: XX Альфа Легион", sizeMod: 1 });
     globalThis.game = { user: { isGM: false }, actors: [actorWith([bad])] };
     let warned = false;

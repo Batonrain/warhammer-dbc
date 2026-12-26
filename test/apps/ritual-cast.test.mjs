@@ -61,12 +61,14 @@ describe("подстановка ритуала-предмета (applyRitualIte
     expect(chosen.label).toContain("Варп");
   });
 
-  it("нужной специализации у актора нет — берётся любая из той же группы", () => {
+  it("нужной специализации у актора нет — тест нетренированным, чужая специализация не берётся", () => {
     const applied = applyRitualItem(scholar, ritual({
-      testSkillScope: "group", testSkillKey: "forbiddenLore", testSpecialty: "Ересь"
+      testSkillScope: "group", testSkillKey: "forbiddenLore", testSpecialty: "Ересь", testChar: "wp", testMod: -30
     }), skillsOf);
 
-    expect(applied.skillValue).toMatch(/^group:forbiddenLore:/);
+    expect(applied.skillValue).toBe("");
+    // W 35 − 20 (не изучен) − 30 (Сложность)
+    expect(ritualThreshold({ ...applied, type: "other" }, scholar, null).threshold).toBe(35 - 20 - 30);
   });
 
   it("группы у актора нет вовсе — навык не подставляется молча", () => {
@@ -212,7 +214,8 @@ describe("порог и гейт требований (ritualThreshold)", () => 
   });
   const actor = (race = "human") => ({
     id: "act-1", name: "Каэль Ворн", type: "character",
-    system: { race, characteristics: { int: { total: 40 } }, skills: {}, groupSkills: {} }
+    // I 0: без Навыка база — I −20 = −20, числа строк ниже считаются от неё.
+    system: { race, characteristics: { int: { total: 0 } }, skills: {}, groupSkills: {} }
   });
   const baseR = over => ({
     name: "", type: "summon", skillValue: "", testChar: "int", gmMod: -20,
@@ -949,7 +952,7 @@ describe("проведение ритуала (castRitual)", () => {
         expect(captured.chat.at(-1).content).toContain("уже одержим");
       });
 
-      it("передано Мастеру сокетом — карточка не утверждает успех", async () => {
+      it("передано МИ сокетом — карточка не утверждает успех", async () => {
         const item = { id: "r1", system: { noTest: true }, getFlag: () => undefined };
         const bindMountFn = async () => ({ ok: true, relayed: true });
         const a = actor(); a.uuid = "Actor.act-1";
@@ -959,7 +962,7 @@ describe("проведение ритуала (castRitual)", () => {
           a, { item, bindMountFn });
 
         const card = captured.chat.at(-1).content;
-        expect(card).toContain("передан Мастеру");
+        expect(card).toContain("передан МИ");
         expect(card).not.toContain("вселён в скакуна");
       });
 

@@ -200,7 +200,7 @@ export function rageExitParts({ turns = 0, bonusLost = false, battleRage = false
   const parts = [];
   const t = Math.max(0, Math.floor(Number(turns) || 0));
   if (t > 0 && !bonusLost) parts.push({ label: `${t} ${turnWord(t)} после боя`, value: RAGE_EXIT_TURN_BONUS * t });
-  if (battleRage && hasBattleRage(actor)) parts.push({ label: "Боевой Гнев (с позволения ГМа)", value: RAGE_EXIT_BATTLE_RAGE_BONUS });
+  if (battleRage && hasBattleRage(actor)) parts.push({ label: "Боевой Гнев (с позволения МИ)", value: RAGE_EXIT_BATTLE_RAGE_BONUS });
   return parts;
 }
 

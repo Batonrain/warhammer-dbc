@@ -15,6 +15,7 @@ import { pickAttachSlot, slotOf } from "../rules/warp-route.mjs";
 import { generateRouteTraits, routeCategoryFor, routeTypeFor, routeLoreFor,
          routeIlluminationFor, routeStabilityFor, effectiveIllumination } from "../rules/warp-route-traits.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { isSystemBackup } from "../migrations/star-systems-v4.mjs";
 
 /** Все мировые предметы-маршруты, привязанные к этой Звёздной системе (любой конец). */
 export function linkedWarpRoutes(systemActor) {
@@ -142,7 +143,7 @@ export function pickWarpRouteDialog({ exclude = [] } = {}) {
 
 /** Диалог выбора существующей Звёздной системы (лист самого Маршрута). */
 export function pickStarSystemDialog({ exclude = [] } = {}) {
-  const candidates = game.actors.filter(a => a.type === "starSystem" && !exclude.includes(a.uuid));
+  const candidates = game.actors.filter(a => a.type === "starSystem" && !isSystemBackup(a) && !exclude.includes(a.uuid));
   return pickFromList("Привязать Звёздную систему", candidates,
     "В мире нет ни одной Звёздной системы — создайте её сначала.");
 }

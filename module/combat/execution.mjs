@@ -60,7 +60,7 @@ export function executionOfferHtml(actor, { isMelee, weapon, gripKey, defender, 
   return `<button class="wh-execution-btn" type="button"
       data-attacker-uuid="${esc(actor.uuid)}" data-weapon-uuid="${esc(weapon.uuid ?? "")}"
       data-target-uuid="${esc(defender.uuid)}" data-target-token-uuid="${esc(defenderTokenUuid)}" data-base="${esc(baseKey)}"
-      title="Казнь (Мастер Казней): если цель не убита этой атакой — ещё одна атака тем же оружием, с той же Базой и Обычной Атакой, свободным действием. Достойна ли цель трофея, решает ГМ; по Inf цели положено до 2 (30–59), 3 (60–79) или 4 (80+) таких атак. Раз в Раунд.">
+      title="Казнь (Мастер Казней): если цель не убита этой атакой — ещё одна атака тем же оружием, с той же Базой и Обычной Атакой, свободным действием. Достойна ли цель трофея, решает МИ; по Inf цели положено до 2 (30–59), 3 (60–79) или 4 (80+) таких атак. Раз в Раунд.">
       ${rollIcon("sword")}Казнь: ещё атака${left != null ? ` (осталось ${left})` : ""}, если цель жива
     </button>`;
 }

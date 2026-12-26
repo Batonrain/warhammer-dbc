@@ -72,7 +72,7 @@ describe("кнопка Гимна", () => {
 
 // Возврат QA (01.12): у игрока Гимн списывал ⚙, а Императив на чужом союзнике не продлевал —
 // нет прав на лист. Продление чужому идёт ГМу сокетом (combat/imperative-write.mjs).
-describe("Гимн у игрока: чужой союзник продлевается через ГМа", () => {
+describe("Гимн у игрока: чужой союзник продлевается через МИ", () => {
   let realUser, realUsers, realSocket, emitted;
   beforeEach(() => {
     realUser = game.user; realUsers = game.users; realSocket = game.socket; emitted = [];
@@ -91,7 +91,7 @@ describe("Гимн у игрока: чужой союзник продлевае
     return { ally, priest };
   }
 
-  it("Мастер в игре: ⚙ списана, ГМу ушла узкая операция продления", async () => {
+  it("МИ в игре: ⚙ списана, МИ ушла узкая операция продления", async () => {
     game.users = { activeGM: { id: "gm" } };
     const { ally, priest } = setup();
     await kataphaticHymn(priest);
@@ -102,7 +102,7 @@ describe("Гимн у игрока: чужой союзник продлевае
     expect(ally.items[0].flags[NS].imperativeExpireRound).toBe(3);
   });
 
-  it("Мастера нет: ⚙ не списывается, Ход Гимна не тратится", async () => {
+  it("МИ нет: ⚙ не списывается, Ход Гимна не тратится", async () => {
     game.users = { activeGM: null };
     const { priest } = setup();
     await kataphaticHymn(priest);
@@ -111,7 +111,7 @@ describe("Гимн у игрока: чужой союзник продлевае
   });
 });
 
-describe("сторона ГМа: imperativeExtend / imperativeApply", () => {
+describe("сторона МИ: imperativeExtend / imperativeApply", () => {
   it("форма операции: только uuid чуда и число продлений", async () => {
     const { checkTargetWrite } = await import("../../module/combat/gm-relay.mjs");
     const own = { initiatorOwned: true };
@@ -148,7 +148,7 @@ describe("сторона ГМа: imperativeExtend / imperativeApply", () => {
     expect(await performImperativeWrite(noHymn, op, { id: "tp", uuid: "Actor.tp", items: [] })).toBe(false);
   });
 
-  it("раунд берётся из боя цели, а не из боя, открытого у ГМа в трекере", async () => {
+  it("раунд берётся из боя цели, а не из боя, открытого у МИ в трекере", async () => {
     const { performImperativeWrite, combatOf } = await import("../../module/combat/imperative-write.mjs");
     const ally = { ...unit("A", [carrier("tp", 3)]), uuid: "Actor.A" };
     const ours = { started: true, round: 3, combatants: [{ actor: ally }] };
@@ -163,7 +163,7 @@ describe("сторона ГМа: imperativeExtend / imperativeApply", () => {
     } finally { game.combats = realCombats; }
   });
 
-  it("наложение: чудо обязано лежать у инициатора, бонусы собирает ГМ", async () => {
+  it("наложение: чудо обязано лежать у инициатора, бонусы собирает МИ", async () => {
     const { performImperativeWrite } = await import("../../module/combat/imperative-write.mjs");
     const created = [];
     const target = { name: "Союзник", items: [], createEmbeddedDocuments: async (_t, docs) => { created.push(...docs); return docs; },
@@ -183,7 +183,7 @@ describe("сторона ГМа: imperativeExtend / imperativeApply", () => {
 });
 
 describe("наложение Императива игроком на чужого союзника", () => {
-  it("уходит ГМу ссылкой на чудо и выбранным бонусом; в чужой лист игрок не пишет", async () => {
+  it("уходит МИ ссылкой на чудо и выбранным бонусом; в чужой лист игрок не пишет", async () => {
     const { imposeImperative } = await import("../../module/combat/imperative-write.mjs");
     const realUser = game.user, realUsers = game.users, realSocket = game.socket;
     const emitted = [];

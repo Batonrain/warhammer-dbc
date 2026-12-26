@@ -364,7 +364,7 @@ export async function advanceRestClock(hours, actor) {
     restWindow = { hours, end: worldNow(), actors: new Set([key]) };
     return `Календарь сдвинут на ${hours} ч.`;
   }
-  return `Время двигает ГМ — сдвиньте Календарь на ${hours} ч.`;
+  return `Время двигает МИ — сдвиньте Календарь на ${hours} ч.`;
 }
 
 /**

@@ -73,12 +73,12 @@ describe("rollTempHazardTest", () => {
   // усмотрению ГМа… или получить 1 Усталости и Провалы урона в Т». Своей
   // таблицы холода нет (решение Сергея 27.11.2026): модификатор и частоту ГМ
   // вводит в окне Окружения (coldMod/coldFreq).
-  it("холод: модификатор ГМа в Пороге, провал — Усталость и Провалы урона в T под замком", async () => {
+  it("холод: модификатор МИ в Пороге, провал — Усталость и Провалы урона в T под замком", async () => {
     globalThis.game.scenes.current = { getFlag: () => ({ temp: -30, coldMod: -10 }) };
     const actor = makeActor({ t: 40, fatigue: 0 });
     captured.nextRoll = 55; // Порог 30, провал на 3 степени
     await rollTempHazardTest(actor);
-    expect(captured.chat[0].content).toContain("модификатор ГМа");
+    expect(captured.chat[0].content).toContain("модификатор МИ");
     expect(actor.getFlag("warhammer-dbc", "fatigueLocks")).toEqual({ cold: 1 });
     expect(actor.system.fatigue.value).toBe(0);
     expect(actor.system.charLossPortions).toEqual([expect.objectContaining({ key: "t", amount: 3, lock: "cold" })]);

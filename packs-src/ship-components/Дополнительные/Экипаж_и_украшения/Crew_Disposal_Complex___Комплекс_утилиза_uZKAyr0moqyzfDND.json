@@ -11,8 +11,8 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "",
-    "description": "",
+    "aspects": "Tempered Flesh (+3), Enduring Spirit (−1)",
+    "description": "<p>Механикус не испытывают особых сомнений относительно превращения тяжело раненных в сервиторов… но мнение остальной команды может отличаться.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -27,8 +27,8 @@
         "rating": 3
       },
       {
-        "key": "weakSpirit",
-        "rating": 1
+        "key": "enduringSpirit",
+        "rating": -1
       }
     ],
     "hull": {
@@ -54,7 +54,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Экипаж и украшения», стр. 93"
   },
   "_id": "uZKAyr0moqyzfDND",
   "effects": [],

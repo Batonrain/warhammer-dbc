@@ -42,7 +42,7 @@ describe("shareSoulBondDamage: чужой партнёр", () => {
     globalThis.game.user = { id: "u1", isGM: false };
   });
   afterEach(() => { Object.assign(globalThis.game, prev); });
-  it("доля уходит ГМу по сокету, а не теряется", async () => {
+  it("доля уходит МИ по сокету, а не теряется", async () => {
     const partner = { ...actorOf("Actor.M", ["Actor.R"]), isOwner: false, system: { wounds: { value: 10, max: 10 } } };
     const self = actorOf("Actor.R", ["Actor.M"]);
     const saved = globalThis.fromUuid;
@@ -52,7 +52,7 @@ describe("shareSoulBondDamage: чужой партнёр", () => {
       expect(r.net).toBe(5);
       expect(emitted).toHaveLength(1);
       expect(emitted[0]).toMatchObject({ targetUuid: "Actor.M", initiatorUuid: "Actor.R", op: { kind: "soulBondShare", amount: 5 } });
-      expect(r.note).not.toContain("впишет ГМ");
+      expect(r.note).not.toContain("впишет МИ");
     } finally { globalThis.fromUuid = saved; }
   });
 });

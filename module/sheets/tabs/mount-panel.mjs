@@ -190,7 +190,16 @@ export async function setMount(actor, target) {
     ui.notifications?.warn(
       `«${target.name}» не крупнее седока на Размер — по книге он такого не понесёт (стр. 477). Связь всё равно заведена.`);
   }
+  if (unlinkedSceneTwin(target)) {
+    ui.notifications?.warn(`На сцене у «${target.name}» несвязанный токен — посажен актор из списка мира, ранения и ход скакуна на сцене с ним не совпадут. Перетащите на панель сам токен со сцены или свяжите токен с актором.`, { permanent: true });
+  }
   await actor.update({ "system.mount.uuid": target.uuid, "system.mount.skidUsed": false, "system.mount.bladesUsed": 0 });
+}
+
+/** Скакун взят из списка мира, а на текущей сцене стоит его несвязанный токен (аудит 25.12, порция 3, п.5). */
+export function unlinkedSceneTwin(target, tokens = globalThis.canvas?.scene?.tokens ?? []) {
+  if (!target || target.isToken) return false;
+  return [...tokens].some(t => !t.actorLink && t.actorId === target.id);
 }
 
 /**

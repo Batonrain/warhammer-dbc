@@ -52,7 +52,7 @@ async function stampOneActorContentSyncBaseline(actor, index, items = actor.item
  * обработку следующих: опоры разных персонажей друг от друга не зависят.
  */
 export async function stampContentSyncBaseline({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Опора синхронизации контента: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Опора синхронизации контента: только для МИ."); return; }
 
   const index = buildPackIndex(await allItemPackDocs());
   let stamped = 0;

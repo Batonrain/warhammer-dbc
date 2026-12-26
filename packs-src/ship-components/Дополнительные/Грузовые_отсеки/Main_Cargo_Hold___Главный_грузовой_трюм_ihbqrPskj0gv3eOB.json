@@ -11,17 +11,27 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Транспорты",
-    "aspects": "LC (20). Особое",
-    "description": "",
+    "aspects": "LC (20), Control Features (+5/Commerce с габаритными грузами), Особое",
+    "description": "<p>Этот трюм был предназначен для транспортировки массивных грузов.</p><p><strong>Уложено и закреплено</strong>: если по какой-либо причине груз должен был повредиться, бросьте 1d100. При 50 и меньше груз остаётся цел (хотя, возможно, частично повреждён). И при разгерметизации отсека груз не вытянет в пустоту.</p><p><strong>Припасы</strong>: «Уложено и закреплено» действует и на Грузы припасов.</p>",
     "notes": "",
     "essential": false,
     "external": false,
     "damaged": false,
-    "lcBonus": 20,
+    "lcBonus": 0,
     "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "lc",
+        "rating": 20
+      },
+      {
+        "key": "controlFeatures",
+        "rating": 5,
+        "rating2": "Commerce с габаритными грузами"
+      }
+    ],
     "hull": {
       "spaceMax": 0,
       "powerGen": 0,
@@ -45,7 +55,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Грузовые отсеки», стр. 82"
   },
   "_id": "ihbqrPskj0gv3eOB",
   "effects": [],

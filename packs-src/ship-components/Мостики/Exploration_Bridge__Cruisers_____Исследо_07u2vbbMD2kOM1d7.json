@@ -8,11 +8,11 @@
     "power": 4,
     "space": 2,
     "sp": 1,
-    "rarity": 0,
+    "rarity": 1,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "Особое",
-    "description": "",
+    "aspects": "Control Features (+10/Trade (Astrographer), Navigation (Stellar) и анализ звёздных феноменов), Особое",
+    "description": "<p>Этот мостик одобрен эксплораторами Механикус: его логическая схема обеспечивает оптимальный интерфейс с гололитическими диаграммами и массивами авгуров.</p><p><strong>Сканирование на большие расстояния</strong>: схемы мостика сводят данные всех авгуров в одну картину. Поэтому корабль получает +5 к <strong>DT</strong> при Активной авгурии.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -21,7 +21,13 @@
     "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Trade (Astrographer), Navigation (Stellar) и анализ звёздных феноменов"
+      }
+    ],
     "hull": {
       "spaceMax": 0,
       "powerGen": 0,
@@ -45,7 +51,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Мостик», стр. 62"
   },
   "_id": "07u2vbbMD2kOM1d7",
   "effects": [],

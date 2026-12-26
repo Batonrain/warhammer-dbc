@@ -5,17 +5,18 @@
   "folder": "iXOvwOEpK2IF4XXq",
   "system": {
     "hullClass": "Линейные крейсеры",
-    "sp": 70,
-    "rarity": 0,
+    "sp": 74,
+    "rarity": 3,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Флагманский мостик, 1/4",
+    "aspects": "In-build (Флагманский мостик, 1/4), Vicious Design (2), Enduring Spirit (+1), Thrust (−1)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Флагманский мостик, 1/4"
       },
       {
         "key": "viciousDesign",
@@ -24,6 +25,10 @@
       {
         "key": "enduringSpirit",
         "rating": 1
+      },
+      {
+        "key": "thrust",
+        "rating": -1
       }
     ],
     "hull": {
@@ -31,17 +36,19 @@
       "powerGen": 0,
       "turnArc": "45°",
       "weaponCapacity": "Н1, НП1, ПБ2, ЛБ2",
-      "hullIntegrity": 75
+      "hullIntegrity": 75,
+      "crew": 130000
     },
     "chars": {
       "speed": 7,
       "manoeuvrability": 5,
-      "detection": 10,
+      "detection": 0,
       "voidShields": 0,
       "armour": 20,
-      "turretRating": 2
+      "turretRating": 2,
+      "hdw": 6
     },
-    "bookSource": "DoomBC — Книга Пустоты, Линейные крейсеры, стр. 160-172"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линейные крейсеры», стр. 35"
   },
   "_id": "SOQ9gsJSqAfCX2cY",
   "effects": [],

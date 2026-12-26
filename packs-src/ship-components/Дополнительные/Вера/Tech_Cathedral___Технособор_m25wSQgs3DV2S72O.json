@@ -11,8 +11,8 @@
     "rarity": 3,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Control Features: +10/Tech-Use, FL(Mechanicus, Archeotech). Особое",
-    "description": "",
+    "aspects": "Control Features (+10/Tech-Use, Forbidden Lore (Mechanicum), Forbidden Lore (Archeotech)), Control Features (+20/Ритуал Очищения своей идеологии), Особое",
+    "description": "<p>На корабле выстроен настоящий собор Машины во всём его марсианском или техноеретичном величии.</p><p><img src=\"systems/warhammer-dbc/assets/art/void/tech-cathedral-tehnosobor.webp\" alt=\"Tech-Cathedral/Технособор\" width=\"710\" height=\"447\"><strong>Величие Машины</strong>: персонажи с этого корабля, если об этом известно, получают Peer (Adeptus Mechanicus) и Enemy (Dark Mechanicum) или Peer (Dark Mechanicum) и Enemy (Adeptus Mechanicus).</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -23,7 +23,14 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "controlFeatures"
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Tech-Use, Forbidden Lore (Mechanicum), Forbidden Lore (Archeotech)"
+      },
+      {
+        "key": "controlFeatures",
+        "rating": 20,
+        "rating2": "Ритуал Очищения своей идеологии"
       }
     ],
     "hull": {
@@ -49,7 +56,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Вера», стр. 96"
   },
   "_id": "m25wSQgs3DV2S72O",
   "effects": [],

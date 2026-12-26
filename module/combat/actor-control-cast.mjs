@@ -46,11 +46,11 @@ export async function controlResistLost(target, item, initiator) {
 export async function controlOnSuccess(actor, item, { pr = 0, deg = 1 } = {}) {
   const kind = controlPowerOf(item);
   if (kind === "harbinger") {
-    await establishControl(actor, "", { sourceItemUuid: item.uuid, extra: { kind, pr, controllerName: "ГМ", ...await roundGrant(2 * pr, item.name, actor) } });
-    return line(`Предвестник: до ${2 * pr} Ходов персонажем управляет ГМ; все броски — Успех (${pr}), +${Math.ceil(pr / 2)} Реакций на Избегание. Потом 1d5 Усталости.`);
+    await establishControl(actor, "", { sourceItemUuid: item.uuid, extra: { kind, pr, controllerName: "МИ", ...await roundGrant(2 * pr, item.name, actor) } });
+    return line(`Предвестник: до ${2 * pr} Ходов персонажем управляет МИ; все броски — Успех (${pr}), +${Math.ceil(pr / 2)} Реакций на Избегание. Потом 1d5 Усталости.`);
   }
   if (kind === "uprising") return psyTailButton("ctrlUprising", `Машина восстаёт на ${2 * pr} Раунд(ов)`, { "caster-uuid": actor.uuid, "item-uuid": item.uuid, pr, deg },
-    "Выберите токен машины. Нажимает её владелец или ГМ.");
+    "Выберите токен машины. Нажимает её владелец или МИ.");
   return "";
 }
 

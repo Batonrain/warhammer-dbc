@@ -49,7 +49,7 @@ describe("проход «все выданные болезни»", () => {
     }
   }, PACK_SCAN_TIMEOUT);
 
-  it("копия, уже прошедшая первый проход (метка), и выключенная ГМом после — не включается", () => {
+  it("копия, уже прошедшая первый проход (метка), и выключенная МИ после — не включается", () => {
     const item = copy(DISEASES[0]);
     item.flags[SYS] = { ...(item.flags[SYS] ?? {}), diseaseActiveMigrated: true };
     expect(diseaseActiveAllPatch(item)).toBeNull();

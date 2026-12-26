@@ -6,34 +6,41 @@
   "system": {
     "hullClass": "Лёгкие крейсеры",
     "sp": 57,
-    "rarity": 0,
+    "rarity": 1,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Торпедный аппарат системы Восс (нос), 1/1",
+    "aspects": "In-build (Торпедный аппарат образца «Восс» (Н), 1/1), Thrust (+1)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Торпедный аппарат образца «Восс» (Н), 1/1"
+      },
+      {
+        "key": "thrust",
+        "rating": 1
       }
     ],
     "hull": {
-      "spaceMax": 58,
+      "spaceMax": 62,
       "powerGen": 0,
       "turnArc": "45°",
       "weaponCapacity": "Н2, ПБ1, ЛБ1",
-      "hullIntegrity": 60
+      "hullIntegrity": 60,
+      "crew": 67500
     },
     "chars": {
       "speed": 6,
       "manoeuvrability": 12,
-      "detection": 15,
+      "detection": 5,
       "voidShields": 0,
-      "armour": 20,
-      "turretRating": 2
+      "armour": 18,
+      "turretRating": 2,
+      "hdw": 7
     },
-    "bookSource": "DoomBC — Книга Пустоты, Лёгкие крейсеры, стр. 129-141"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Лёгкие крейсеры», стр. 26"
   },
   "_id": "n8ygtYsR5rGb7C4k",
   "effects": [],

@@ -87,6 +87,19 @@ const MECH_BASELINE_PATH = "contentSync.mechanicsBaseline";
 export const EFFECTS_PATH = "@effects";
 const EFFECTS_BASELINE_PATH = "contentSync.effectsBaseline";
 
+// ────────────────────────────────────────────────────────────────────────────
+//  Название — четвёртое виртуальное «поле», только у корабельных предметов
+//  (Книга Пустоты v4, ответ Сергея 3А: корабли мира получают «новые числа и
+//  имена»). v4 переименовала корпуса и узлы, а предмет на корабле хранит имя
+//  копией. Без своей опоры строка всегда «решает ГМ»: имя на корабле могли
+//  поменять руками, а сравнивать не с чем.
+// ────────────────────────────────────────────────────────────────────────────
+
+/** Виртуальный путь названия предмета. */
+export const NAME_PATH = "@name";
+const NAME_BASELINE_PATH = "contentSync.nameBaseline";
+const NAME_SYNC_TYPES = new Set(["component", "smallCraft", "shipHull", "cargo"]);
+
 /** Список эффектов документа: настоящая коллекция Foundry или простой массив. */
 function effectDocs(doc) {
   const raw = doc?.effects;
@@ -136,6 +149,7 @@ function mechanicsOf(doc) {
 export function fieldLabel(path) {
   if (path === MECH_PATH)    return "МЕХАНИКА (Конструктор)";
   if (path === EFFECTS_PATH) return "Эффекты предмета (ActiveEffect)";
+  if (path === NAME_PATH)    return "Название";
   return path;
 }
 
@@ -222,8 +236,11 @@ const packAnswer = doc => ({ system: doc?.system ?? {}, mech: mechanicsOf(doc), 
  * Ключ имени, под которым лежат документы с РАЗНЫМ содержимым, помечается
  * неоднозначным; одинаковое содержимое (одна запись в двух паках) не мешает.
  */
-export function buildPackIndex(docs) {
+export function buildPackIndex(docs, actorDocs = []) {
   const byUuid = new Map();
+  // Акторы паков (существа, машины): предмет копии сверяется с тем же предметом своего актора
+  // компендиума, а не с одноимённой вещью библиотеки (аудит 25.12, порция 5, п.1в).
+  const actorsByUuid = new Map(actorDocs.filter(a => a?.uuid).map(a => [a.uuid, a]));
   const byTypeName = new Map();
   for (const doc of docs) {
     if (!doc?.uuid) continue;
@@ -235,7 +252,7 @@ export function buildPackIndex(docs) {
       else if (prev !== AMBIGUOUS && !sameValue(packAnswer(prev), packAnswer(doc))) byTypeName.set(key, AMBIGUOUS);
     }
   }
-  return { byUuid, byTypeName };
+  return { byUuid, byTypeName, actorsByUuid };
 }
 
 /**
@@ -253,6 +270,52 @@ export function matchPackSource(item, index) {
   return null;
 }
 
+/**
+ * Источник предмета с тем, КАК он найден (аудит 25.12, порция 5, п.1в). Актёр из компендиума —
+ * тот же предмет (по _id) его актора в паке; иначе compendiumSource; иначе имя (byName: true —
+ * галочка по умолчанию не ставится, совпадение по имени не доказывает, что это та же вещь).
+ */
+export function matchPackSourceFor(item, index, actor = null) {
+  const aSrc = actor?._stats?.compendiumSource;
+  const packActor = aSrc ? index.actorsByUuid?.get(aSrc) : null;
+  if (packActor) {
+    // Тот же id — ещё не та же вещь: «Вариант орудия» машины меняет предмет, сохраняя id
+    // (аудит 25.12, порция 6, п.1). Свой — только при том же типе и общей половине имени.
+    const emb = [...(packActor.items ?? [])].find(i => (i.id ?? i._id) === item.id);
+    const own = nameKeys(item.name);
+    if (emb && emb.type === item.type && nameKeys(emb.name).some(k => own.includes(k))) return { doc: emb, byName: false };
+  }
+  const src = item._stats?.compendiumSource;
+  if (src && index.byUuid.has(src)) return { doc: index.byUuid.get(src), byName: false };
+  const doc = matchPackSource(item, index);
+  return { doc, byName: !!doc };
+}
+
+/**
+ * Поля СОСТОЯНИЯ копии — их меняет игра или ГМ (надето, мод на стволе, патроны в магазине,
+ * степень болезни, место стрелка на машине). Пак им не источник: «Обновить мир» их не
+ * предлагает никогда (аудит 25.12, порция 5, п.1а — одно «Применить» снимало оружие и броню).
+ */
+export const STATE_FIELDS = new Set(["equipped", "installedOn", "specialization", "purchased", "granted", "quality",
+  "magazineCur", "quantity", "loadedAmmoId", "currentRating", "status", "active", "severity", "isSustained", "charges",
+  "legacyWeapon", "daemonWeapon", "vehicleMount",
+  // порция 6, п.4: тоже меняет игра
+  "jammed", "destroyed", "stored", "needsRecharge", "rechargeTurnsRemaining", "sustained", "compiled", "sustainedDegree",
+  "activeEffect", "spent", "wear", "breached", "submutation", "infectedAt", "comaAt", "damaged", "onFire", "depressurized", "state", "qty"]);
+const RATING_FIELDS = new Set(["rating", "rating2", "rating3"]);
+
+/** Своя опора поля — та, что записала сама сверка при применении (не снимок миграции с предмета). */
+export function hasOwnBaseline(item, path) {
+  const cs = item.flags?.[FLAG]?.contentSync ?? {};
+  // Опору «МЕХАНИКИ» пишут и миграции (daemonic-radiation, machine-immunities…) — сама по себе она
+  // не доказывает «принято сверкой». Своя — только с отметкой accepted (возврат QA 25.12:
+  // первое открытие отмечало поля МЕХАНИКА у настоящих персонажей).
+  if (path === MECH_PATH) return Array.isArray(cs.mechanicsBaseline) && cs.accepted?.[MECH_PATH] === true;
+  if (path === EFFECTS_PATH) return Array.isArray(cs.effectsBaseline);
+  if (path === NAME_PATH) return cs.nameBaseline !== undefined;
+  return cs.accepted?.[path] === true;
+}
+
 /** Снимок-опора для конкретного поля: сохранённый флаг либо (если его ещё нет) текущее значение на предмете. */
 function baselineFor(item, path) {
   if (path === MECH_PATH) {
@@ -263,6 +326,7 @@ function baselineFor(item, path) {
     const stored = item.flags?.[FLAG]?.contentSync?.effectsBaseline;
     return Array.isArray(stored) ? stored : effectsOf(item);
   }
+  if (path === NAME_PATH) return item.flags?.[FLAG]?.contentSync?.nameBaseline ?? item.name;
 
   const stored = item.flags?.[FLAG]?.contentSync?.baseline;
   if (stored && Object.prototype.hasOwnProperty.call(stored, path)) return stored[path];
@@ -273,6 +337,7 @@ function baselineFor(item, path) {
 function valueAt(doc, path) {
   if (path === MECH_PATH)    return mechanicsOf(doc);
   if (path === EFFECTS_PATH) return effectsOf(doc);
+  if (path === NAME_PATH)    return doc?.name;
   return doc?.system?.[path];
 }
 
@@ -286,10 +351,15 @@ export function diffItemAgainstPack(item, packDoc) {
   const out = [];
   // Механика и эффекты идут последними и на равных правах с полями system
   // (wdbc-lddr, wdbc-9aj9).
-  for (const path of [...Object.keys(packDoc.system || {}), MECH_PATH, EFFECTS_PATH]) {
+  const virtual = NAME_SYNC_TYPES.has(packDoc.type) ? [MECH_PATH, EFFECTS_PATH, NAME_PATH] : [MECH_PATH, EFFECTS_PATH];
+  for (const path of [...Object.keys(packDoc.system || {}), ...virtual]) {
     // Выданная сила бесплатна (cost 0): книжная цена пака ей не «обновление», иначе
     // первый же прогон вернул бы списание опыта (rules/granted-powers.mjs).
     if (path === "cost" && isGrantedPower(item)) continue;
+    if (STATE_FIELDS.has(path)) continue;
+    // Степень Черты (и любого шаблона «(X)») вписана в копию под конкретное существо/персонажа:
+    // Страх, Демоническое Присутствие (X/Y), Многоногая (порция 6, п.4).
+    if (RATING_FIELDS.has(path) && (packDoc.type === "trait" || /\(X\)/.test(String(packDoc.name ?? "")))) continue;
     const packVal = valueAt(packDoc, path);
     const baseVal = baselineFor(item, path);
     // Рейтинг Machine несёт +N от Таланта «Плоть Слаба» (флаг вклада). Опора рейтинга
@@ -326,6 +396,8 @@ export function diffItemAgainstPack(item, packDoc) {
     // все остальные.
     if (path === EFFECTS_PATH && !Array.isArray(item.flags?.[FLAG]?.contentSync?.effectsBaseline))
       status = "conflict";
+    if (path === NAME_PATH && item.flags?.[FLAG]?.contentSync?.nameBaseline === undefined)
+      status = "conflict";
 
     out.push({ path, baseVal, actorVal, packVal, status });
   }
@@ -343,7 +415,7 @@ export function buildSyncReport(actors, index) {
   const unmatched = [];
   for (const actor of actors) {
     for (const item of actor.items || []) {
-      const packDoc = matchPackSource(item, index);
+      const { doc: packDoc, byName } = matchPackSourceFor(item, index, actor);
       if (!packDoc) {
         unmatched.push({
           actorId: actor.id, actorName: actor.name,
@@ -362,14 +434,38 @@ export function buildSyncReport(actors, index) {
           });
         }
         rows.get(key).entries.push({
-          entryKey: `${item.id}::${d.path}`,
-          actorId: actor.id, actorName: actor.name, itemId: item.id,
-          actorVal: d.actorVal, baseVal: d.baseVal, status: d.status
+          // С id актора: копии из компендиума несут одинаковые id предметов (порция 6, п.2).
+          entryKey: `${actor.id}::${item.id}::${d.path}`,
+          actorId: actor.id, actorName: actor.name, actorType: actor.type, itemId: item.id,
+          actorVal: d.actorVal, baseVal: d.baseVal, status: d.status,
+          // Без своей опоры или найдено только по имени — сверке нечем доказать «актёр не правил»:
+          // строку видно, галочка не ставится (аудит 25.12, порция 5, п.1б).
+          soft: byName || !hasOwnBaseline(item, d.path), byName
         });
       }
     }
   }
   return { rows: [...rows.values()], unmatched };
+}
+
+/**
+ * Что отмечено в окне сразу: чистые записи, кроме кораблей. Узлы игрового
+ * корабля ГМ подбирает под кампанию, одно «Применить» переписало бы их (QA 24.12).
+ */
+export function defaultSyncSelection(rows) {
+  const out = new Set();
+  for (const row of rows) for (const e of row.entries)
+    if (e.status === "clean" && !e.soft && e.actorType !== "ship") out.add(e.entryKey);
+  return out;
+}
+
+/**
+ * Кнопка «Отметить без правок»: поле на персонаже не меняли, источник найден точно, не корабль.
+ * Сама сверка их не отмечает (опора не своя, см. soft) — решает МИ одним нажатием, а не построчно.
+ */
+export function cleanSyncSelection(rows) {
+  return new Set(rows.flatMap(r => r.entries)
+    .filter(e => e.status === "clean" && !e.byName && e.actorType !== "ship").map(e => e.entryKey));
 }
 
 /** Полные документы всех паков-библиотек предметов системы (Document Item). */
@@ -379,9 +475,16 @@ export async function allItemPackDocs() {
   return lists.flat();
 }
 
+/** Полные документы паков-акторов системы (существа, машины) — источник предметов их копий. */
+export async function allActorPackDocs() {
+  const packs = game.packs.filter(p => p.documentName === "Actor" && p.metadata.packageName === "warhammer-dbc");
+  const lists = await Promise.all(packs.map(p => p.getDocuments()));
+  return lists.flat();
+}
+
 /** Живой отчёт по всем актёрам мира. */
 export async function buildLiveSyncReport() {
-  const index = buildPackIndex(await allItemPackDocs());
+  const index = buildPackIndex(await allItemPackDocs(), await allActorPackDocs());
   return buildSyncReport(game.actors.contents, index);
 }
 
@@ -544,13 +647,20 @@ export async function applySyncReport(report, selectedKeys) {
       // почищено, помечалась «конфликт» — то есть врала, будто её правили
       // руками. Сравнивать надо с ПРЕЖНЕЙ опорой (entry.baseVal), а не со
       // значением на предмете: чистим именно то, что лежит в опоре.
-      if (row.path === MECH_PATH) {
+      if (row.path === NAME_PATH) {
+        upd.name = row.packVal;
+        upd[`flags.${FLAG}.${NAME_BASELINE_PATH}`] = row.packVal;
+      } else if (row.path === MECH_PATH) {
         upd[`flags.${FLAG}.mechanics`] = withDeletedStaleKeys(entry.actorVal, row.packVal);
         upd[`flags.${FLAG}.${MECH_BASELINE_PATH}`] = withDeletedStaleKeys(entry.baseVal, row.packVal);
+        upd[`flags.${FLAG}.contentSync.accepted.${MECH_PATH}`] = true;
         waiveNewOneShots(upd, game.actors.get(entry.actorId)?.items?.get?.(entry.itemId), entry, row.packVal);
       } else {
         upd[`system.${row.path}`] = withDeletedStaleKeys(entry.actorVal, row.packVal);
+        // Израсходованный боезапас орудия корабля — состояние внутри поля weapon: паком не обнуляется.
+        if (row.path === "weapon" && entry.actorVal?.spent !== undefined) upd["system.weapon"] = { ...upd["system.weapon"], spent: entry.actorVal.spent };
         upd[`flags.${FLAG}.${BASELINE_PATH}.${row.path}`] = withDeletedStaleKeys(entry.baseVal, row.packVal);
+        upd[`flags.${FLAG}.contentSync.accepted.${row.path}`] = true;   // своя опора: принято из пака сверкой
       }
       actorUpdates.set(entry.itemId, upd);
     }

@@ -6,30 +6,37 @@
   "system": {
     "hullClass": "Гранд-крейсеры",
     "sp": 75,
-    "rarity": 0,
+    "rarity": 4,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "",
+    "aspects": "Limited (Н только лэнсы)",
     "description": "",
     "notes": "",
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "limited",
+        "rating": "Н только лэнсы"
+      }
+    ],
     "hull": {
-      "spaceMax": 110,
+      "spaceMax": 114,
       "powerGen": 0,
       "turnArc": "45°",
-      "weaponCapacity": "ПБ3, ЛБ3",
-      "hullIntegrity": 100
+      "weaponCapacity": "Н1, ПБ3, ЛБ3",
+      "hullIntegrity": 100,
+      "crew": 165000
     },
     "chars": {
       "speed": 5,
       "manoeuvrability": 0,
-      "detection": 15,
+      "detection": 5,
       "voidShields": 0,
       "armour": 19,
-      "turretRating": 3
+      "turretRating": 3,
+      "hdw": 6
     },
-    "bookSource": "DoomBC — Книга Пустоты, Гранд-крейсеры, стр. 173-181"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Гранд-крейсеры», стр. 40"
   },
   "_id": "64jfbdB2XgsCCxgP",
   "effects": [],

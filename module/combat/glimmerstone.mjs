@@ -13,6 +13,7 @@ import { rollIcon } from "../constants/roll-icons.mjs";
 import { spendActionPoints, isEncounterActive } from "./action-economy.mjs";
 import { glimmerMark, glimmerActive, GLIMMER_FLAG, GLIMMER_RADIUS, GLIMMER_DURATION } from "../rules/glimmerstone.mjs";
 import { sendToGM } from "../helpers/gm-socket.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 const NS = "warhammer-dbc";
 const zoneName = actor => `Проблескамень — ${actor.name}`.slice(0, 80);
@@ -76,12 +77,12 @@ export async function useGlimmerstone(item) {
   const qty = Number(item.system?.quantity) || 1;
   if (qty > 1) await item.update({ "system.quantity": qty - 1 });
   else await item.delete();
-  await ChatMessage.create({
+  await ChatMessage.create(rollModeData({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="wh-roll-result"><div class="roll-header">${rollIcon("warp", "#c0c0c0")} Проблескамень</div>
-      <div class="roll-threshold">${esc(actor.name)} пропускает разряд через камень (полудействие): облако серой пыли 3 м, блокирует обзор, оседает через <b>${roll.total}</b> Ход(ов) (зону с карты убирает Мастер, или она уйдёт сама при следующей манифестации после срока).
+      <div class="roll-threshold">${esc(actor.name)} пропускает разряд через камень (полудействие): облако серой пыли 3 м, блокирует обзор, оседает через <b>${roll.total}</b> Ход(ов) (зону с карты убирает МИ, или она уйдёт сама при следующей манифестации после срока).
       В облаке манифестации идут без штрафов поддержания к PR и Феноменам, но перед каждой — тест W+0, провал рассеивает облако.</div></div>`,
     rolls: [roll], sound: CONFIG.sounds.dice
-  });
+  }));
   return true;
 }

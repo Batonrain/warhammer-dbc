@@ -6,38 +6,45 @@
   "system": {
     "hullClass": "Крейсеры",
     "sp": 65,
-    "rarity": 0,
+    "rarity": 2,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "Особое. In-build: Продвинутые плазменные батареи ×4",
+    "aspects": "In-build (Продвинутые плазменные батареи, 1/4), Vicious Design (1), Thrust (−1)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Продвинутые плазменные батареи, 1/4"
       },
       {
         "key": "viciousDesign",
         "rating": 1
+      },
+      {
+        "key": "thrust",
+        "rating": -1
       }
     ],
     "hull": {
-      "spaceMax": 75,
+      "spaceMax": 79,
       "powerGen": 0,
       "turnArc": "45°",
-      "weaponCapacity": "НП1, ЛБ2, ПБ2",
-      "hullIntegrity": 70
+      "weaponCapacity": "НП1, ПБ2, ЛБ2",
+      "hullIntegrity": 70,
+      "crew": 100000
     },
     "chars": {
       "speed": 7,
       "manoeuvrability": 10,
-      "detection": 10,
+      "detection": 0,
       "voidShields": 0,
       "armour": 20,
-      "turretRating": 2
+      "turretRating": 2,
+      "hdw": 6
     },
-    "bookSource": "DoomBC — Книга Пустоты, Крейсеры, стр. 142-159"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Крейсеры», стр. 30"
   },
   "_id": "q6GGxA6QQ4Q8ktve",
   "effects": [],

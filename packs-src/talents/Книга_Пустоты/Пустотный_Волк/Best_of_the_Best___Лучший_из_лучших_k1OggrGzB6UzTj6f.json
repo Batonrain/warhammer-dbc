@@ -1,0 +1,51 @@
+{
+  "name": "Best of the Best / Лучший из лучших",
+  "type": "talent",
+  "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+  "folder": "HaggfreEznYtJu21",
+  "system": {
+    "description": "<p><strong>Специализации:</strong> Аэронавтика, Пустолёты. Талант берётся на каждую группу отдельно и действует только для её Operate.</p><p>Персонаж — пилот, которому нет равных, и знает это. Если во встречном тесте <strong>Operate</strong><strong> (</strong><strong>Aeronautica</strong><strong>)</strong> или <strong>Operate</strong><strong> (</strong><strong>Voidship</strong><strong>)</strong> у него столько же Успехов, сколько у противника, побеждает он. Другие асы-пилоты или штурманы кораблей признают его мастерство: во встречных социальных тестах с ними ничья тоже засчитывается персонажу. Кроме того, раз в СХ персонаж может перебросить проваленный тест Operate (Voidship) или Operate (Aeronautica).</p>",
+    "notes": "Не смоделировано: эффект срабатывает по условию/триггеру корабельного действия (Книга Пустоты v4) — безусловный testMod исказил бы механику, применяясь всегда.",
+    "benefit": "Ничья во встречном тесте пилотирования — победа персонажа; во встречных социальных тестах с асами-пилотами и штурманами — тоже; раз в СХ — переброс проваленного теста Operate (Voidship) или Operate (Aeronautica); берётся отдельно на группы Аэронавтика и Пустолёты.",
+    "tier": 3,
+    "requirement": "Operate (Aeronautica) +20 или Operate (Voidship) +20",
+    "aptitudes": [
+      "ag",
+      "finesse"
+    ],
+    "aptSource": "",
+    "aspirations": [],
+    "god": "Слаанеш",
+    "specialization": "",
+    "cost": 0,
+    "purchased": false,
+    "granted": false,
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "initMod": 0,
+      "fearRating": 0,
+      "speedMod": 0
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава XII: Таланты, «Пустотный волк», стр. 167"
+  },
+  "_id": "k1OggrGzB6UzTj6f",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782160740113,
+    "modifiedTime": 1786121976926,
+    "lastModifiedBy": "4Q6l1C4FQOMQVofr"
+  },
+  "_key": "!items!k1OggrGzB6UzTj6f"
+}

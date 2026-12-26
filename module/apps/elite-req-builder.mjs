@@ -144,7 +144,7 @@ function fieldsHtml(e, dis) {
 
     case "other":
       return `<input type="text" class="elite-req-field elite-req-text" data-field="text"
-        value="${esc(e.text || "")}" placeholder="Своё требование — читает ГМ" ${dis}/>`;
+        value="${esc(e.text || "")}" placeholder="Своё требование — читает МИ" ${dis}/>`;
 
     case "notElite":
       return `<input type="text" class="elite-req-field elite-req-text" data-field="text"
@@ -231,7 +231,7 @@ export function buildEliteReqHtml(item, canEdit = true) {
       "Не выполнено — архетипа нет в выборе вовсе. Сюда идёт то, кем персонаж должен быть: раса, субраса, Черта, Покровительство.",
       req.primary, canEdit),
     blockHtml("secondary", "ТРЕБОВАНИЯ: ВТОРИЧНЫЕ",
-      "Не выполнено — требование красится красным во второй строке пикера, но взять архетип можно: разрешить исключение вправе ГМ.",
+      "Не выполнено — требование красится красным во второй строке пикера, но взять архетип можно: разрешить исключение вправе МИ.",
       req.secondary, canEdit)
   ].join("");
 }

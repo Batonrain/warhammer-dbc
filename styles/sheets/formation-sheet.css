@@ -366,3 +366,12 @@
 .wh-roll-result.fm-chat .fm-chat-note {
   margin-top: 5px; font-size: 0.84em; font-style: italic; color: #ffc878;
 }
+
+/* ── Раскладка «Стойка» (гайдлайн session-state/ui-gajdlajn-listov.md) ──────────── */
+.wh-slate.formation-sheet:not(.minimized) { min-width: 900px; min-height: 480px; }
+.wh-slate.formation-sheet .b-rail .fm-res-cell { grid-column: auto; }
+.wh-slate.formation-sheet .b-rail .fm-res-cell .fate-values input { width: 40px; }
+.wh-slate.formation-sheet .b-rail .fm-dmg-display { padding: 0; background: none; border: 0; }
+.wh-slate.formation-sheet .b-rail .header-cell.fm-stat-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding-block: 8px; }
+.wh-slate.formation-sheet .b-rail .fm-stat-strip .fm-stat { display: flex; justify-content: space-between; font-size: 0.78em; background: rgba(77,255,166,0.045); border-color: transparent; }
+.wh-slate.formation-sheet .b-rail .fm-header-chips { justify-content: flex-start; padding-block: 6px; }

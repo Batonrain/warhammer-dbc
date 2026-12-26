@@ -32,6 +32,7 @@ import { openCompendiumBrowser } from "./compendium-browser.mjs";
 import { minionsOf } from "./minions.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { mutationByRoll, mutationItemData } from "../constants/mutations.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 /** Порядок Характеристик как на листе; Бесчестие и Порча раскидке не подлежат. */
 const CHAR_KEYS = Object.keys(CHARACTERISTICS).filter(k => !["inf", "cor"].includes(k));
@@ -525,12 +526,12 @@ async function createMinionActor(master, state) {
     for (const item of mutations) await chooseSubmutation(item, { actor });
   }
   if (mutationRolls.length) {
-    await ChatMessage.create({
+    await ChatMessage.create(rollModeData({
       speaker: ChatMessage.getSpeaker({ actor }),
       content: `<div class="wh-roll-result"><div class="roll-header">${esc(actor.name)} — Мутант (${mutationCount})</div>${
         mutationRolls.map(m => `<div class="roll-threshold">d100 = ${m.roll.total}: <b>${esc(m.name)}</b>${m.ok ? "" : " (предмет не найден — выдайте вручную)"}</div>`).join("")}</div>`,
       rolls: mutationRolls.map(m => m.roll), sound: CONFIG.sounds?.dice
-    });
+    }));
   }
 
   await actor.sheet?.render(true);
@@ -760,6 +761,11 @@ export async function onMinionCreate(event) {
   const slots = minionSlots(items);
   if (!slots.length) {
     return ui.notifications?.warn("Миньон даётся Талантом «Миньон Хаоса» — купите его среди Талантов.");
+  }
+
+  // Без права создавать акторов Actor.create молча отказал бы уже после всего окна (аудит 25.12, порция 3, п.11).
+  if (!game.user?.can?.("ACTOR_CREATE")) {
+    return ui.notifications?.warn("Создавать акторов вам не разрешено — попросите МИ создать Миньона или выдать право «Создавать акторов» в настройках прав.");
   }
 
   const minions = minionsOf(actor, [...(game.actors ?? [])]);

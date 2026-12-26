@@ -984,7 +984,28 @@
       "ownership": {
         "default": 0
       },
-      "flags": {},
+      "flags": {
+        "warhammer-dbc": {
+          "mechanics": [
+            {
+              "id": "hhc15psb9WUWK7QD",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "YEfCh6DO8NDkddhw",
+                  "kind": "testMod",
+                  "modScope": "skill",
+                  "skillKey": "psyniscience",
+                  "modValueMode": "flat",
+                  "value": 30,
+                  "label": "Медитация: 5 минут перед тестом",
+                  "askOnly": true
+                }
+              ]
+            }
+          ]
+        }
+      },
       "_stats": {
         "compendiumSource": null,
         "duplicateSource": null,

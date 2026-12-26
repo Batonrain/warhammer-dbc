@@ -11,8 +11,8 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "",
-    "description": "",
+    "aspects": "Repulsion Effect",
+    "description": "<p>Эти стандартные пустотные щиты были скорректированы по частоте для лучшего сопротивления звёздному мусору и обломкам.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -49,7 +49,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пустотные щиты», стр. 57"
   },
   "_id": "ZVpEcxpw6YTmDF3M",
   "effects": [],

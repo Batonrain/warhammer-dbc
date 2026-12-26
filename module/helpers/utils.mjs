@@ -52,7 +52,7 @@ export async function relayItemUpdate(item, data) {
   if (item.isOwner) return item.update(data);
   if (!game.users?.activeGM) {
     return ui.notifications?.warn(
-      "Правка не сохранена: предмет не ваш, а Мастера нет в игре — записать её некому.");
+      "Правка не сохранена: предмет не ваш, а МИ нет в игре — записать её некому.");
   }
   sendToGM("itemUpdate", { uuid: item.uuid, data });
 }

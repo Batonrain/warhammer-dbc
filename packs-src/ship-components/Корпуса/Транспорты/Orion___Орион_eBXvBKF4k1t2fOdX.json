@@ -6,27 +6,30 @@
   "system": {
     "hullClass": "Транспорты",
     "sp": 25,
-    "rarity": 0,
+    "rarity": 1,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Главный грузовой трюм, 1/2. Limited: Armored",
+    "aspects": "In-build (Главный грузовой трюм, 1/2), Limited (Armored)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Главный грузовой трюм, 1/2"
       },
       {
-        "key": "limited"
+        "key": "limited",
+        "rating": "Armored"
       }
     ],
     "hull": {
-      "spaceMax": 40,
+      "spaceMax": 44,
       "powerGen": 0,
       "turnArc": "90°",
       "weaponCapacity": "НП1, К1",
-      "hullIntegrity": 35
+      "hullIntegrity": 35,
+      "crew": 14000
     },
     "chars": {
       "speed": 10,
@@ -34,9 +37,10 @@
       "detection": 10,
       "voidShields": 0,
       "armour": 12,
-      "turretRating": 1
+      "turretRating": 1,
+      "hdw": 8
     },
-    "bookSource": "DoomBC — Книга Пустоты, Транспорты, стр. 80-104"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Транспорты», стр. 12"
   },
   "_id": "eBXvBKF4k1t2fOdX",
   "effects": [],

@@ -70,7 +70,7 @@ async function migrateOneActorDuplicateOrigins(actor) {
  * на одном акторе/токене логируется и пропускается, не прерывая остальных.
  */
 export async function migrateDuplicateOrigins() {
-  if (!game.user?.isGM) { ui.notifications?.warn("Чистка дублей Происхождения: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Чистка дублей Происхождения: только для МИ."); return; }
   let actorCount = 0, failed = 0;
 
   for (const actor of game.actors) {

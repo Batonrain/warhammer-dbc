@@ -1,0 +1,60 @@
+{
+  "name": "Eclipse Class Battlecruiser / Линейный крейсер класса «Сумрак»",
+  "type": "shipHull",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "iXOvwOEpK2IF4XXq",
+  "system": {
+    "hullClass": "Линейные крейсеры",
+    "sp": 72,
+    "rarity": 4,
+    "quality": "common",
+    "qualityPicks": [],
+    "qualityCustom": false,
+    "aspects": "Thrust (+1)",
+    "description": "",
+    "notes": "",
+    "shipProps": [
+      {
+        "key": "thrust",
+        "rating": 1
+      }
+    ],
+    "hull": {
+      "spaceMax": 78,
+      "powerGen": 0,
+      "turnArc": "45°",
+      "weaponCapacity": "Н1, НП1, ПБ2, ЛБ2",
+      "hullIntegrity": 72,
+      "crew": 120000
+    },
+    "chars": {
+      "speed": 6,
+      "manoeuvrability": 10,
+      "detection": 5,
+      "voidShields": 0,
+      "armour": 20,
+      "turretRating": 2,
+      "hdw": 7
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линейные крейсеры», стр. 39"
+  },
+  "_id": "4RocyY4RzDNcZ4yc",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782051270642,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!4RocyY4RzDNcZ4yc"
+}

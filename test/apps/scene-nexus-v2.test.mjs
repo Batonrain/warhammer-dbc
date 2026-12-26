@@ -71,7 +71,7 @@ describe("_onRender: разводка кнопок (игрок)", () => {
     expect(app._collapsed.g1).toBe(true);
   });
 
-  it("игроку (не ГМ) не вешает управление ГМа — data-toggleopen ничего не даёт", () => {
+  it("игроку (не МИ) не вешает управление МИ — data-toggleopen ничего не даёт", () => {
     game.user = { isGM: false };
     const app = appLike({ "[data-toggleopen]": [{ dataset: { toggleopen: "sc3" } }] });
     app._toggleOpen = () => { throw new Error("не должно вызываться у игрока"); };
@@ -81,7 +81,7 @@ describe("_onRender: разводка кнопок (игрок)", () => {
   });
 });
 
-describe("_onRender: разводка кнопок (ГМ)", () => {
+describe("_onRender: разводка кнопок (МИ)", () => {
   it("data-toggleopen зовёт _toggleOpen с id сцены", () => {
     game.user = { isGM: true };
     // GM-ветка _onRender синхронно разводит подсказки карточек через

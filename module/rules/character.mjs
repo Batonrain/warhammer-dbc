@@ -90,6 +90,7 @@ import { bonelessUnnaturalSCut } from "./boneless.mjs";
 import { cogitorCarryMultiplier } from "./cogitor-accel.mjs";
 import { THIRST_UNNATURAL_FLAG, THIRST_CHARS, thirstUnnaturalBonus, battleFormCharBonus } from "./vampire-thirst.mjs";
 import { symbiosisXpSpent } from "./twin-spirit.mjs";
+import { hypnoXpSpent } from "./cognitae-talents.mjs";
 import { isCagedDaemon } from "./warpsmith.mjs";
 
 /**
@@ -997,13 +998,12 @@ export function prepareCharacterDerived(actor, system) {
     }
 
     // Саркофаг Дредноута: «Беспомощен, когда не подключён к машине» (wdbc-drn).
-    // Не форсируем system.conditions.helpless сами — ни одно состояние в этой
-    // системе не переключается кодом автоматически (ГМ решает вручную, см.
-    // [[doombc-helpless-condition]]), а насильно СНИМАТЬ его при подключении
-    // было бы неверно: беспомощность могла быть наложена по другой причине.
-    // Вместо этого — честный флаг для панели листа, чтобы ГМ не забыл.
+    // Производное «ИЛИ», как Без сознания и Железная Клеть выше (аудит 25.12, удобство п.2):
+    // отключили — Беспомощен сам; подключили — производная метка уходит, а наложенная МИ
+    // по другой причине (хранимое значение) остаётся.
     system.sarcophagusHelplessNow = sarcophagusHelplessNow(
       system.sarcophagusInterred, hasRuleFlag(actor, DREADNOUGHT_PILOT_FLAG));
+    if (system.sarcophagusHelplessNow && system.conditions) system.conditions.helpless = true;
 
     // Броня вынесена в rules/character/armour.mjs (wdbc-neez). Накопителей
     // сверху ей не нужно — считает по надетым предметам сама, — но четыре
@@ -1169,6 +1169,15 @@ export function prepareCharacterDerived(actor, system) {
         entry.total = charVal + gRankBonus + (Number(entry.mod) || 0);
       }
     }
+    // Штраф неизученной специализации по группе — тот же расчёт, что у записи с rank
+    // «untrained»: список «бросить неизученным» (rules/skill-untrained.mjs::untrainedSpecChoices).
+    system.groupSkillUntrainedBonus = {};
+    for (const groupKey of Object.keys(GROUP_SKILLS_DEF)) {
+      let b = zombieSkillsLost ? -20 : (SKILL_RANKS.untrained?.bonus ?? -20);
+      if (b < 0 && skillPenaltyHalved.has(groupKey)) b = Math.ceil(b / 2);
+      if (infusedKnowledge && (groupKey === "commonLore" || groupKey === "scholasticLore") && b < 0) b = 0;
+      system.groupSkillUntrainedBonus[groupKey] = b;
+    }
 
     // ── Вес ───────────────────────────────────────────────────────────────
     // «Нейтрализует собственный вес в расчёте переносимого веса» (стр. 233,
@@ -1311,7 +1320,8 @@ export function prepareCharacterDerived(actor, system) {
         for (const entry of group) autoSkillCost += (entry.cost || 0);
       }
     }
-    system.experience.spentSkills = autoSkillCost;
+    // Гипно-Программирование (Когнитэ): ступени уникального Навыка лежат флагом на Черте.
+    system.experience.spentSkills = autoSkillCost + hypnoXpSpent(actor);
 
     // Автосумма цен талантов: ручной список «Развития» + купленные таланты-предметы
     // (через пикер; стартовые с генерации имеют cost 0 и не учитываются, стр. 23-24).

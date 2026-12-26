@@ -10,26 +10,37 @@
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "",
+    "aspects": "Thrust (+3), Deep Gun Room (10)",
     "description": "",
     "notes": "",
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "thrust",
+        "rating": 3
+      },
+      {
+        "key": "deepGunRoom",
+        "rating": 10
+      }
+    ],
     "hull": {
-      "spaceMax": 35,
+      "spaceMax": 39,
       "powerGen": 0,
       "turnArc": "90°",
       "weaponCapacity": "Н1, НП1",
-      "hullIntegrity": 30
+      "hullIntegrity": 30,
+      "crew": 15000
     },
     "chars": {
       "speed": 10,
       "manoeuvrability": 30,
-      "detection": 10,
+      "detection": 0,
       "voidShields": 0,
       "armour": 15,
-      "turretRating": 1
+      "turretRating": 1,
+      "hdw": 11
     },
-    "bookSource": "DoomBC — Книга Пустоты, Рейдеры, стр. 105-117"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Рейдеры», стр. 17"
   },
   "_id": "nFdBYeQFV4lRkUmI",
   "effects": [],

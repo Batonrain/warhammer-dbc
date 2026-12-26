@@ -88,7 +88,7 @@ describe("Архетипы Космодесанта — как в книге", (
       expect(book.benefit.length).toBeGreaterThan(40);
     });
 
-    it(`${ruName}: строка снаряжения — дословно книжная (Этап 5 Мастера её разбирает)`, () => {
+    it(`${ruName}: строка снаряжения — дословно книжная (Этап 5 МИ её разбирает)`, () => {
       const doc = byKey(key);
       expect(doc, `нет Архетипа ${key}`).toBeTruthy();
       expect(doc.system.gear).toBe(book.gear.join(", "));

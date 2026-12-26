@@ -67,7 +67,7 @@ export class WarhammerMinionSheet extends WarhammerCharacterSheet {
     body: {
       template: "systems/warhammer-dbc/templates/actor/minion-sheet.hbs",
       root: true,
-      scrollable: [".sheet-body", ".skills-advance-scroll", ".advance-aptitudes .panel-scroll", ".advance-talents .panel-scroll"]
+      scrollable: [".sheet-body", ".b-rail", ".skills-advance-scroll", ".advance-aptitudes .panel-scroll", ".advance-talents .panel-scroll"]
     }
   };
 
@@ -79,6 +79,7 @@ export class WarhammerMinionSheet extends WarhammerCharacterSheet {
     primary: {
       initial: "stats",
       tabs: [
+        { id: "dossier",   label: "ДОСЬЕ" },
         { id: "stats",     label: "ПОКАЗАТЕЛИ" },
         { id: "combat",    label: "БОЙ" },
         { id: "effects",   label: "ТЕЛО" },

@@ -27,7 +27,8 @@ const EXPECT = {
   "Psalm of the Singing Blades": [["attackProp", e => e.apKey === "resonant" && e.apScope === "unarmed"]],
   "Runic Redoubt": [["aura", e => e.sourceUuid.endsWith("RunicRedoubtWard") && e.auraRadius === "ceil(int/2)"]],
   "Sanctus Purge": [["testMod", e => e.modScope === "poison" && e.value === "int*3"], ["testMod", e => e.modScope === "disease"]],
-  "Doctrina Lorentica": [["testMod", e => e.modScope === "char" && e.rerollChar === "bs" && !e.modAuto]],
+  // Решение Сергея 25.12 (А): бонус к Характеристике при бионике или металлической броне (test/rules/lorentic-doctrine.test.mjs).
+  "Doctrina Lorentica": [["characteristic", e => e.charKey === "bs" && e.value === "int*2" && e.when?.predicates?.bionicOrMetalArmour === true]],
   "Doctrina Praxis": [["reroll", e => e.rerollScope === "evasion"]],
   "Doctrina Cestica": [["reroll", e => e.rerollScope === "char" && e.rerollChar === "s"]],
   "EFM Potence": [["characteristic", e => e.charKey === "s" && e.value === "int*3"], ["trait", e => /Unnatural Strength/.test(e.sourceName)]]

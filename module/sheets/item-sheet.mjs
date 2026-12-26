@@ -62,14 +62,12 @@ import { WEAPON_PROPERTIES,
 import { SHIP_PROPERTIES,
          SHIP_PROPERTIES_LIST }                      from "../constants/ship-properties.mjs";
 import { buildCargoTypeOptions, getCargoType }       from "../constants/ship.mjs";
-import { TORPEDO_WARHEADS, TORPEDO_NAV_SYSTEMS, torpedoProfile } from "../constants/ship-combat.mjs";
+import { TORPEDO_WARHEADS, TORPEDO_NAV_SYSTEMS, getTorpedoWarhead, getTorpedoNav, torpedoPartCargo, torpedoProfile } from "../constants/ship-combat.mjs";
 import { DISEASE_GODS } from "../constants/diseases.mjs";
-import { BODY_TYPES, ZONES, STAR_CLASSES, BODY_SIZES, GRAVITY,
-         ATMOSPHERE_PRESENCE, ATMOSPHERE_TYPE, CLIMATE, HABITABILITY, ALLEGIANCE,
-         XENOS_SPECIES, RESOURCE_TYPES, RESOURCE_ICONS,
-         WORLD_CLASSES, WORLD_ENVIRONMENTS, TITHE_GRADES } from "../constants/star-system.mjs";
-import { setRouteSlot, resolveLinkedSystem, pickStarSystemDialog, generateRouteTraitsDialog }
+import { celestialBodyContext }                from "./celestial-body-context.mjs";
+import { setRouteSlot, resolveLinkedSystem, pickStarSystemDialog, generateRouteTraitsDialog, resolveRouteRows }
   from "../apps/warp-route.mjs";
+import { ROUTE_KNOWLEDGE_LEVELS }                    from "../rules/warp-route.mjs";
 import { PSY_POWER_TYPES }                           from "../constants/psyker.mjs";
 import { TECH_MIRACLE_TYPES }                        from "../constants/tech.mjs";
 import { SKILLS_DEF }                                from "../constants/skills.mjs";
@@ -115,6 +113,7 @@ import { relayItemUpdate, esc }                       from "../helpers/utils.mjs
 import { advanceWorldClock }                          from "../helpers/world-clock.mjs";
 import { rowsAdd, rowsRemove, rowsPatch, BLANK_VECTOR, BLANK_EFFECT, EFFECT_KINDS } from "../rules/disease-infection.mjs";
 import { TECH_AUTO_TEST }                            from "../rules/tech-miracle-data.mjs";
+import { colonyIncome }                              from "../combat/colony-income.mjs";
 
 // Метка типа (в PSY это строки, в TECH — объекты {label})
 function _typeLabel(map, key) {
@@ -502,6 +501,11 @@ async function onWrpSlotPick(event, target) {
   if (picked && await this._confirmWrpSlotOverwrite(slot, picked)) await setRouteSlot(this.item, slot, picked);
 }
 
+// «Доход колонии» за месяц по ресурсу тела (гл. XV) — combat/colony-income.mjs.
+function onCbColonyIncome(event, target) {
+  return colonyIncome(this.item, target.dataset.res);
+}
+
 function onWrpGenerateTraits() {
   return generateRouteTraitsDialog(this.item);
 }
@@ -732,7 +736,8 @@ export class WarhammerItemSheet
       wrpSlotPick: whenEditable(onWrpSlotPick),
       wrpGenerateTraits: whenEditable(onWrpGenerateTraits),
       wrpFeatureAdd: whenEditable(onWrpFeatureAdd),
-      wrpFeatureRemove: whenEditable(onWrpFeatureRemove)
+      wrpFeatureRemove: whenEditable(onWrpFeatureRemove),
+      cbColonyIncome: whenEditable(onCbColonyIncome)
     }
   };
 
@@ -916,7 +921,7 @@ export class WarhammerItemSheet
       return ui.notifications.warn(
         "Компендиум закрыт для правки — включите «Разрешить правку компендиумов» в настройках системы.");
     }
-    if (!game.user.isGM) return ui.notifications.warn("Править фракции может только Мастер.");
+    if (!game.user.isGM) return ui.notifications.warn("Править фракции может только МИ.");
     await this.item.update(changes);
   }
 
@@ -1414,8 +1419,8 @@ export class WarhammerItemSheet
       const navLabel = (TORPEDO_NAV_SYSTEMS.find(n => n.id === sysT.navSystem) || {}).label || "";
       const navNeeded = sysT.navSystem !== "standard";   // Стандартная — в комплекте с боеголовкой
       if (parent && parent.type === "ship") {
-        const whCargo  = parent.items.find(i => i.type === "cargo" && i.name === `Боеголовка: ${whLabel}`);
-        const navCargo = parent.items.find(i => i.type === "cargo" && i.name === `Система наведения: ${navLabel}`);
+        const whCargo  = torpedoPartCargo(parent.items, getTorpedoWarhead(sysT.warhead), "Боеголовка");
+        const navCargo = torpedoPartCargo(parent.items, getTorpedoNav(sysT.navSystem), "Система наведения");
         context.torpedoStock = {
           onShip: true, navNeeded,
           whName: `Боеголовка: ${whLabel}`, navName: `Система наведения: ${navLabel}`,
@@ -1689,44 +1694,11 @@ export class WarhammerItemSheet
       const sys = context.system;
       context.cbGmNotesEnriched = await foundry.applications.ux.TextEditor.implementation.enrichHTML(
         sys.gmNotes || "", { relativeTo: this.item, secrets: this.item.isOwner });
-      const opts = (obj) => Object.entries(obj).map(([key, v]) => ({ key, label: v.label ?? v }));
-      context.cbBodyTypes  = Object.entries(BODY_TYPES).map(([key, v]) => ({ key, label: v.label, icon: v.icon }));
-      context.cbZones      = opts(ZONES);
-      context.cbStarClasses= opts(STAR_CLASSES);
-      context.cbBodySizes  = opts(BODY_SIZES);
-      context.cbGravity    = opts(GRAVITY);
-      context.cbAtmPres    = opts(ATMOSPHERE_PRESENCE);
-      context.cbAtmType    = opts(ATMOSPHERE_TYPE);
-      context.cbClimate    = opts(CLIMATE);
-      context.cbHabit      = opts(HABITABILITY);
-      context.cbAllegiance = opts(ALLEGIANCE);
-      context.cbXenos      = opts(XENOS_SPECIES);
-      context.cbWorldClasses = opts(WORLD_CLASSES);
-      context.cbWorldEnv   = opts(WORLD_ENVIRONMENTS);
-      context.cbTithe      = opts(TITHE_GRADES);
-      // Улучшения, видимые зрителю (открытые — всегда; скрытые — после разведки; тайные — после раскрытия).
-      const gm = game.user.isGM;
-      const visImps = (sys.improvements || []).filter(im => gm || (im.secret ? sys.revealed : (im.hidden ? sys.scouted : true)));
-      const impBonus = {};
-      for (const im of visImps) for (const k in (im.res || {})) impBonus[k] = (impBonus[k] || 0) + Number(im.res[k] || 0);
-      context.cbResources  = Object.entries(RESOURCE_TYPES).map(([key, v]) => ({ key, label: v.label, cat: v.cat, icon: RESOURCE_ICONS[key] || "", bonus: impBonus[key] || 0 }));
-      context.cbImprovements = visImps.map(im => ({
-        name: im.name, desc: im.desc,
-        flag: gm ? (im.secret ? "Тайное" : im.hidden ? "скрыто до разведки" : "") : "",
-        dim: gm && (im.secret ? !sys.revealed : (im.hidden ? !sys.scouted : false)),
-        bonus: Object.entries(RESOURCE_TYPES).filter(([k]) => Number(im.res?.[k])).map(([k, v]) => `${v.label} +${im.res[k]}`).join(", ")
-      }));
       // Родитель (орбита): другие небесные тела этой же системы.
-      const host = this.item.parent;
-      context.cbParents = (host?.items ?? [])
+      const siblings = (this.item.parent?.items ?? [])
         .filter(i => i.type === "celestialBody" && i.id !== this.item.id)
         .map(i => ({ id: i.id, name: i.name }));
-      context.cbHasXenos = sys.allegiance === "xenos" || sys.xenosSpecies;
-      // Разведка: ГМ видит всё; игрок — только после разведки тела.
-      context.cbIsGM = game.user.isGM;
-      context.cbScouted = game.user.isGM || sys.scouted;
-      // Секретные данные (оборона / истинная природа) — видит ГМ всегда, игрок — после раскрытия.
-      context.cbShowSecret = game.user.isGM || sys.revealed;
+      Object.assign(context, celestialBodyContext(sys, siblings, game.user.isGM));
     }
 
     // ── Варп-маршрут (wdbc-r0w9) ─────────────────────────────────────────────
@@ -1737,6 +1709,30 @@ export class WarhammerItemSheet
       context.wrpSystemA = await resolveLinkedSystem(sys.systemAUuid);
       context.wrpSystemB = await resolveLinkedSystem(sys.systemBUuid);
       context.wrpFeatures = (sys.features || []).map((f, idx) => ({ idx, ...f }));
+      // Плитки признаков: число броска, подпись и что признак даёт по таблице книги.
+      const rows = resolveRouteRows(this.item);
+      const sign = n => (n > 0 ? `+${n}` : `${n}`);
+      const modOf = {
+        category:     r => r.durMult > 1 ? `Длительность ×${r.durMult}` : "Длительность ×1",
+        routeType:    r => `Navigation ${sign(r.mod)}`,
+        lore:         r => `Navigation ${sign(r.mod)}`,
+        illumination: r => `Поиск маяка ${sign(r.first)}${r.repeat === null ? ", повтор невозможен" : ` / повтор ${sign(r.repeat)}`}`,
+        stability:    r => `Столкновения ${sign(r.encounterMod)}`
+      };
+      context.wrpTraits = [["category", "Категория"], ["routeType", "Тип"], ["lore", "Изученность"],
+        ["illumination", "Освещённость"], ["stability", "Стабильность"]].map(([key, title]) => {
+        const r = rows[key];
+        return { key, title, rating: sys[key]?.rating ?? 0, label: sys[key]?.label || "", tableLabel: r?.label || "подпись по таблице",
+          mod: r ? modOf[key](r) : "", effect: r?.effect || "" };
+      });
+      context.wrpLength = sys.category?.label || rows.category?.label || "";
+      context.wrpPlotPct = sys.plotting?.threshold > 0
+        ? Math.min(100, Math.round(100 * (sys.plotting.points || 0) / sys.plotting.threshold)) : 0;
+      // Кто из Проводников знает маршрут (Знание — на акторе, system.knownRoutes).
+      context.wrpNavigators = (game.actors ?? [])
+        .map(a => ({ a, k: (a.system?.knownRoutes || []).find(k => k.routeUuid === this.item.uuid) }))
+        .filter(x => x.k)
+        .map(({ a, k }) => ({ name: a.name, img: a.img, level: ROUTE_KNOWLEDGE_LEVELS[k.level]?.label || k.level }));
     }
 
     // ── Броня ─────────────────────────────────────────────────────────────────
@@ -1928,8 +1924,8 @@ export class WarhammerItemSheet
     const whLabel  = (TORPEDO_WARHEADS.find(t => t.id === sysT.warhead) || {}).label || "";
     const navLabel = (TORPEDO_NAV_SYSTEMS.find(nv => nv.id === sysT.navSystem) || {}).label || "";
     const navNeeded = sysT.navSystem !== "standard";
-    const whCargo  = parent.items.find(i => i.type === "cargo" && i.name === `Боеголовка: ${whLabel}`);
-    const navCargo = navNeeded ? parent.items.find(i => i.type === "cargo" && i.name === `Система наведения: ${navLabel}`) : null;
+    const whCargo  = torpedoPartCargo(parent.items, getTorpedoWarhead(sysT.warhead), "Боеголовка");
+    const navCargo = navNeeded ? torpedoPartCargo(parent.items, getTorpedoNav(sysT.navSystem), "Система наведения") : null;
     const whQty  = whCargo  ? (Number(whCargo.system.quantity)  || 0) : 0;
     const navQty = navCargo ? (Number(navCargo.system.quantity) || 0) : 0;
     if (!whCargo || whQty < n)

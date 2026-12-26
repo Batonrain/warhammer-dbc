@@ -11,11 +11,11 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Особое",
-    "description": "",
+    "aspects": "External, Control Features (+10/Intimidate против кораблей в 30 ПЕ при включённой системе), Особое",
+    "description": "<p>Вокс-башни наводняют все частоты оглушительными гимнами во славу Бога-императора, блокируя коммуникации и ужасая врагов. Известно, что языческие или изменнические корабли используют подобные системы, хотя природа их «гимнов» сильно отличается.</p><p><strong>Оглушение</strong>: если эта система активирована, все другие корабли должны пройти тест <strong>Tech</strong><strong>-</strong><strong>Use</strong><strong>(</strong><strong>I</strong><strong>)</strong><strong> −10</strong>, чтобы использовать воксы или другие широковещательные сообщения, находясь в пределах 30 ПЕ от этого судна.</p>",
     "notes": "",
     "essential": false,
-    "external": false,
+    "external": true,
     "damaged": false,
     "lcBonus": 0,
     "pcBonus": 0,
@@ -24,6 +24,11 @@
     "shipProps": [
       {
         "key": "external"
+      },
+      {
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Intimidate против кораблей в 30 ПЕ при включённой системе"
       }
     ],
     "hull": {
@@ -49,7 +54,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Другое», стр. 105"
   },
   "_id": "NWiGCkqKAitq2u4u",
   "effects": [],

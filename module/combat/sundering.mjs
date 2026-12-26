@@ -36,6 +36,7 @@ import { currentScene } from "../constants/scene-nexus.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { sendToGM } from "../helpers/gm-socket.mjs";
 import { findCombatant } from "./actor-combat.mjs";
+import { worldAndTokenActors } from "../migrations/unlinked-tokens.mjs";
 
 const FLAG = "warhammer-dbc";
 
@@ -115,7 +116,9 @@ export async function spawnSunderingCopies(championUuid) {
   if (championToken) await championToken.update({ hidden: true });
   await champion.setFlag(FLAG, SUNDERING_ACTIVE_FLAG, {
     copyUuids: [first.actor.uuid, second.actor.uuid],
-    tokenHidden: !!championToken
+    tokenHidden: !!championToken,
+    // Конец сцены часто жмут, когда открыта уже другая сцена: токен ищется по адресу, а не на холсте.
+    championTokenUuid: championToken?.uuid ?? null
   });
 
   return { ok: true, copyUuids: [first.actor.uuid, second.actor.uuid] };
@@ -130,19 +133,30 @@ export async function defaultSpawnSunderingFn(championUuid) {
     return;
   }
   if (!game.users?.activeGM) {
-    ui.notifications?.warn("Нет активного Мастера — копии Разделения нужно создать вручную.");
+    ui.notifications?.warn("Нет активного МИ — копии Разделения нужно создать вручную.");
     return;
   }
   sendToGM("spawnSundering", { championUuid });
 }
 
-/** Удаляет Актора-копию (если ещё существует) и, вместе с ним, её токен на текущей сцене. */
+/**
+ * Токены актора на ВСЕХ сценах, не только на открытой (возврат QA 25.12: «Новую сцену»
+ * жмут, когда открыта уже следующая, и копии оставались на прежней). Нет сцен в мире
+ * (заглушки) — токены холста.
+ */
+function tokensOnAllScenes(actor) {
+  if (!actor) return [];
+  const out = [];
+  for (const scene of globalThis.game?.scenes ?? []) for (const t of scene.tokens ?? []) if (t.actorId === actor.id) out.push(t);
+  return out.length ? out : (actor.getActiveTokens?.(false, true) ?? []);
+}
+
+/** Удаляет Актора-копию (если ещё существует) и её токены на всех сценах: удаление актора их не уносит. */
 async function deleteSunderingCopy(uuid) {
   const copy = await fromUuid(uuid).catch(() => null);
-  if (!copy) return null;
-  const token = copy.getActiveTokens?.(false, true)?.[0] ?? null;
+  if (!copy) return;
+  for (const t of tokensOnAllScenes(copy)) await t.delete?.();
   await copy.delete();
-  return token;
 }
 
 /**
@@ -153,19 +167,22 @@ async function deleteSunderingCopy(uuid) {
  * первая позиция без диалога), снимает флаг.
  */
 export async function revertSunderingOnSceneEnd() {
-  for (const champion of game.actors ?? []) {
+  for (const champion of worldAndTokenActors()) {
     const active = champion.getFlag?.(FLAG, SUNDERING_ACTIVE_FLAG);
     if (!active?.copyUuids?.length) continue;
 
+    const championToken = (active.championTokenUuid ? await fromUuid(active.championTokenUuid).catch(() => null) : null)
+      ?? champion.getActiveTokens?.(false, true)?.[0] ?? null;
+    // Место возникновения — только токены копий на сцене чемпиона.
+    const sceneOf = t => t?.parent?.id ?? null;
     const positions = [];
     for (const uuid of active.copyUuids) {
       const copy = await fromUuid(uuid).catch(() => null);
-      const token = copy?.getActiveTokens?.(false, true)?.[0] ?? null;
+      const token = tokensOnAllScenes(copy).find(t => !sceneOf(championToken) || sceneOf(t) === sceneOf(championToken)) ?? null;
       if (token) positions.push({ x: token.x, y: token.y });
     }
     for (const uuid of active.copyUuids) await deleteSunderingCopy(uuid);
 
-    const championToken = champion.getActiveTokens?.(false, true)?.[0] ?? null;
     let chosen = positions[0] ?? null;
     if (positions.length > 1 && championToken) {
       chosen = await new Promise(resolve => new Dialog({

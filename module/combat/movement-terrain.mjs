@@ -19,7 +19,8 @@ import { suffersBlindness } from "../rules/blindness.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { resolveTest } from "../rules/resolve-test.mjs";
 import { rollD100WithReroll } from "../rules/test-kind-widget.mjs";
-import { IN_FLIGHT_ALTITUDES } from "./movement-actions.mjs";
+import { IN_FLIGHT_ALTITUDES, _resolveFallDamage } from "./movement-actions.mjs";
+import { GRAVITON_ZONE_TYPE } from "../regions/graviton-zone.mjs";
 import { SURE_TREAD, sureTreadTerrainBase, sureTreadIgnoresTerrain,
          SURE_TREAD_UNSLOWED_FLAG, sureTreadTurnStamp } from "../rules/squat-traits.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
@@ -90,6 +91,8 @@ function effectiveTerrainInfo(tokenDoc, actor) {
     inTerrain: realTerrain || blinded || hobbled,
     hobbled,
     caltrops: !flying && !ramming && active.some(p => p.key === CALTROPS_TERRAIN_KEY),
+    // Гравитонная аномалия (core стр. 168): провал на 5+ — подброс на 1d10м.
+    graviton: realTerrain && inGravitonZone(tokenDoc),
     // Настоящая зона под токеном (Region), в отличие от Ослепления, которое
     // лишь ОБЯЗЫВАЕТ тестировать — сама по себе SPD не режет (та половина
     // уже посчитана отдельно, rules/character.mjs, для Поваленного; у
@@ -174,7 +177,7 @@ export async function showDifficultTerrainDialog(actor, tokenDoc = null) {
         callback: async html => {
           const agVal = parseInt(html.find("#tr-ag").val()) || 0;
           const md    = parseInt(html.find("#tr-mod").val()) || 0;
-          await _resolveDifficultTerrain(actor, agVal, info.mod, md, info.labels, base, { caltrops: info.caltrops });
+          await _resolveDifficultTerrain(actor, agVal, info.mod, md, info.labels, base, { caltrops: info.caltrops, graviton: info.graviton });
         } },
       cancel: { label: "Отмена" }
     },
@@ -183,7 +186,7 @@ export async function showDifficultTerrainDialog(actor, tokenDoc = null) {
 }
 
 async function _resolveDifficultTerrain(actor, ag, terrainMod, extraMod, labels,
-                                       base = { char: "ag", skill: null, label: "Ag" }, { caltrops = false } = {}) {
+                                       base = { char: "ag", skill: null, label: "Ag" }, { caltrops = false, graviton = false } = {}) {
   if (litanyAutoPassesTerrain(actor)) {
     await postTestCard(actor, {
       icon: rollIcon("burst","#8fbf3a"), title: `Трудный Ландшафт — ${esc(actor.name)}`,
@@ -215,7 +218,7 @@ async function _resolveDifficultTerrain(actor, ag, terrainMod, extraMod, labels,
   const outcome = passed
     ? outcomeHtml(true,  `Успех — ${deg} ${_degWord(deg)}. Устоял на ногах.${unslowed
         ? " Надёжная Поступь: Трудный Ландшафт в этот Ход не замедляет (SPD не делится вдвое)." : ""}`)
-    : outcomeHtml(false, `Провал — ${deg} ${_degWord(deg)}. Персонаж падает!`);
+    : outcomeHtml(false, `Провал — ${deg} ${_degWord(deg)}. ${gravitonThrow(graviton, passed, deg) ? "Гравитонная аномалия подбрасывает его вверх!" : "Персонаж падает!"}`);
 
   // Слагаемые Порога — во всплывающую подсказку ячейки Порога (rollStatLine):
   // разбор базы и модификаторов, сама плашка несёт только итоговое число.
@@ -233,6 +236,20 @@ async function _resolveDifficultTerrain(actor, ag, terrainMod, extraMod, labels,
     threshold: rollStatLine({ label: base.skill ? "Awareness (P)" : "Ag", base: ag, parts, threshold, rv }),
     lines, rerollNote, outcome
   }, { rolls: rolls?.length ? rolls : [roll] });
+  if (gravitonThrow(graviton, passed, deg)) {
+    const h = (await new Roll("1d10").evaluate()).total;
+    await _resolveFallDamage(actor, h);
+  }
+}
+
+/** Гравитонное (core стр. 168): провал на 5+ Провалов в аномалии — подброс на 1d10м вместо сбивания с ног. */
+export const gravitonThrow = (graviton, passed, deg) => !!graviton && !passed && deg >= 5;
+
+/** Стоит ли токен в зоне Гравитонного (поведение усыхания на его Region). */
+function inGravitonZone(tokenDoc) {
+  for (const region of tokenDoc?.regions ?? [])
+    if (region.behaviors?.some?.(b => b.type === GRAVITON_ZONE_TYPE && !b.disabled)) return true;
+  return false;
 }
 
 /**

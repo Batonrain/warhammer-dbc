@@ -26,7 +26,7 @@ describe("опознание старого эффекта", () => {
   it("общий +1 к reactions.max с именем Таланта — старый", () => {
     expect(isLegacyStrangeEffect(legacyEffect())).toBe(true);
   });
-  it("эффект ГМа с другим именем не трогается", () => {
+  it("эффект МИ с другим именем не трогается", () => {
     expect(isLegacyStrangeEffect({ ...legacyEffect(), name: "Мой бонус" })).toBe(false);
   });
   it("эффект с именем Таланта, но другим ключом — не старый", () => {
@@ -80,7 +80,7 @@ describe("проход по миру", () => {
     expect(inheritedItem.deleted).toEqual([]);
   });
 
-  it("не-ГМ ничего не трогает", async () => {
+  it("не-МИ ничего не трогает", async () => {
     const onActor = copy([legacyEffect("a1")]);
     globalThis.ui = { notifications: { warn() {}, info() {} } };
     globalThis.game = { user: { isGM: false }, actors: [{ name: "А", items: [onActor] }], items: [], scenes: [] };

@@ -4,9 +4,9 @@
   "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
   "folder": "LjsqJMH26Qgo0CQE",
   "system": {
-    "description": "",
-    "notes": "Не смоделировано: эффект срабатывает по условию/триггеру или сочетает несколько эффектов сразу (конкретная ситуация, ограниченная частота, конкретное оружие/стойка/статус) — безусловный testMod исказил бы механику, применяясь всегда.",
-    "benefit": "При проведении через варп флотилий персонаж получает +10 ко всем тестам Navigation (Warp).",
+    "description": "<p>Персонаж привык нести высокую честь Проводника Прим, руководя варп-переходами целых флотилий. Он знает, насколько это сложно, но его богатый опыт позволяет облегчить эту ношу. При проведении через варп флотилий персонаж получает +10 ко всем тестам <strong>Navigation</strong><strong> (</strong><strong>Warp</strong><strong>)</strong>.</p>",
+    "notes": "Реализовано (24.12.2026): галочка в окне броска — ставит игрок, когда условие выполнено (само условие система не видит): +10 к тесту Навигация — проведение флотилии через варп.",
+    "benefit": "Проведение флотилии через варп получает +10.",
     "tier": 1,
     "requirement": "Navigation (Warp) +10",
     "aptitudes": [
@@ -27,7 +27,7 @@
       "fearRating": 0,
       "speedMod": 0
     },
-    "bookSource": "DoomBC — Книга Пустоты, Таланты Навигаторов (Варп навигация), стр. 364"
+    "bookSource": "DoomBC — Книга Пустоты, Глава XII: Таланты, «Варп-навигация», стр. 170"
   },
   "_id": "T7PDJSrjFYRw1nRY",
   "effects": [],
@@ -38,7 +38,25 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "mechanics": [
+        {
+          "id": "8c9jyQn8OHmB2P1t",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "OC4UXlYCcpaik8Bh",
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 10,
+              "label": "Навигатор Примарис: Навигация — проведение флотилии через варп",
+              "skillKey": "navigation",
+              "askOnly": true
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

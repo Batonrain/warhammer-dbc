@@ -5,7 +5,7 @@
   "folder": "BCNO9ZWfZHazXEdf",
   "system": {
     "description": "+5 на BS/WS с этим оружием для владельца (под кого подстроено), −5 для других.",
-    "notes": "Смоделировано (wdbc-1rno): +5/−5 через system.effects.fittedToId/fittedBonus (module/combat/weapon-mods.mjs::getModEffects), та же механика, что у рукопашного варианта. ГМ/игрок указывает владельца на листе предмета после установки.",
+    "notes": "Смоделировано (wdbc-1rno): +5/−5 через system.effects.fittedToId/fittedBonus (module/combat/weapon-mods.mjs::getModEffects), та же механика, что у рукопашного варианта. МИ/игрок указывает владельца на листе предмета после установки.",
     "category": "ranged",
     "modGroup": "other",
     "requirement": "Любое, не наручное/наплечное. Установка: Tech-Use+0 или Trade (Weaponsmith)+20 (если не с оружием).",

@@ -208,3 +208,24 @@
 .warhammer-dbc .stats-cog .skill-untrained .skill-roll { color: #5f7a6c; }
 .warhammer-dbc .stats-cog .skill-untrained .skill-mod { opacity: 0.5; }
 .warhammer-dbc .stats-cog .skill-untrained .skill-total { color: #8b2a2a; text-shadow: none; }
+
+/* Неизученные специализации группы: заголовок плитки раскрывает список (25.12). */
+/* Список выходит за плитку: обрезка у плитки и панели навыков снята. */
+.warhammer-dbc .stats-cog .skill-group-box { position: relative; overflow: visible; }
+.warhammer-dbc .stats-cog .skills-panel { overflow: visible; }
+.warhammer-dbc .stats-cog .skill-untrained-menu > summary { list-style: none; cursor: pointer; }
+.warhammer-dbc .stats-cog .skill-untrained-menu > summary::-webkit-details-marker { display: none; }
+.warhammer-dbc .stats-cog .skill-untrained-menu > summary::after { content: " ▾"; color: var(--cg-dim, #7fe0a8); font-size: 0.85em; }
+.warhammer-dbc .stats-cog .skill-untrained-menu[open] > summary::after { content: " ▴"; }
+.warhammer-dbc .stats-cog .skill-untrained-pop {
+  position: absolute; z-index: 20; left: 0; top: 1.7em; width: max(100%, 260px); max-height: 280px; overflow-y: auto;
+  background: #06120c; border: 1px solid var(--cg-line, #2f9e6a);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.6), 0 0 8px rgba(77,255,166,0.25); font-size: 0.86em;
+}
+.warhammer-dbc .stats-cog .skill-untrained-pop .sup-head { padding: 5px 10px; color: var(--cg-fire, #ffb347); font-size: 0.82em; letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 1px solid var(--cg-line, #1f6f4a); }
+.warhammer-dbc .stats-cog .skill-untrained-pop .sup-row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 10px; font-style: italic; color: var(--wh-text, #c6ffe0); cursor: pointer; }
+.warhammer-dbc .stats-cog .skill-untrained-pop .sup-row:hover { background: rgba(77,255,166,0.12); }
+.warhammer-dbc .stats-cog .skill-untrained-pop .sup-row b { font-style: normal; color: #4dffa6; }
+.warhammer-dbc .stats-cog .skill-untrained-pop .sup-row b.skill-neg { color: #ff7a7a; }
+.warhammer-dbc .stats-cog .skill-untrained-pop .sup-note { padding: 5px 10px; color: var(--cg-dim, #7fe0a8); font-size: 0.82em; border-top: 1px solid var(--cg-line, #1f6f4a); }
+.warhammer-dbc .stats-cog .skill-untrained-warn { padding: 7px 10px; background: #1a0a0a; border-color: #a33; color: #ffb0b0; }

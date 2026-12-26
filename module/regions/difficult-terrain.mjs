@@ -17,6 +17,7 @@ import { SURE_TREAD_UNSLOWED_FLAG, sureTreadUnslowedActive } from "../rules/squa
 // Без префикса пакета — см. комментарий у LINGER_ZONE_TYPE (module/regions/linger-zone.mjs).
 import { psyQuakeTerrain } from "../rules/psy-fields.mjs";
 import { sendToGM } from "../helpers/gm-socket.mjs";
+import { placeZoneRegion } from "./zone-place.mjs";
 
 export const DIFFICULT_TERRAIN_TYPE = "difficultTerrain";
 
@@ -52,7 +53,7 @@ export class DifficultTerrainBehaviorType extends foundry.data.regionBehaviors.R
     }
     schema.extraMod = new fields.NumberField({
       required: true, integer: true, initial: 0, nullable: false,
-      label: "Доп. модификатор", hint: "Ручная поправка ГМа сверх таблицы (если ландшафт особый)."
+      label: "Доп. модификатор", hint: "Ручная поправка МИ сверх таблицы (если ландшафт особый)."
     });
     return schema;
   }
@@ -137,12 +138,13 @@ export class DifficultTerrainBehaviorType extends foundry.data.regionBehaviors.R
  */
 export async function placeSmokeZone(shape, name = "Дым") {
   if (!canvas.ready) throw new Error("Нет активной сцены");
-  const region = await canvas.regions.placeRegion({
+  const region = await placeZoneRegion({
     name,
     shapes: [shape],
     color: game.user.color.toString(),
     highlightMode: "coverage",
     displayMeasurements: true,
+    visibility: CONST.REGION_VISIBILITY.ALWAYS,
     behaviors: [{
       name: "Трудный ландшафт (Дым)",
       type: DIFFICULT_TERRAIN_TYPE,
@@ -175,7 +177,7 @@ export async function createSmokeZone(shape, name = "Дым", { sceneId = null }
   // Region с поведением создаёт только ГМ (ядро Foundry) — игрок просит активного ГМа сокетом
   // (warhammer-dbc.mjs, action "smokeZonePlace"; тот же приём, что regions/tech-zone.mjs).
   if (!game.user.isGM) {
-    if (!game.users?.activeGM) { ui.notifications?.warn("Дым ставит Мастер — его нет в игре."); return null; }
+    if (!game.users?.activeGM) { ui.notifications?.warn("Дым ставит МИ — его нет в игре."); return null; }
     sendToGM("smokeZonePlace", { sceneId: scene.id, shape, name });
     return null;
   }
@@ -189,6 +191,7 @@ export async function createSmokeZone(shape, name = "Дым", { sceneId = null }
     color: game.user.color.toString(),
     highlightMode: "coverage",
     displayMeasurements: true,
+    visibility: CONST.REGION_VISIBILITY.ALWAYS,
     behaviors: [{ name: "Трудный ландшафт (Дым)", type: DIFFICULT_TERRAIN_TYPE, system: { smoke: true } }]
   }]);
   return region ?? null;
@@ -204,7 +207,7 @@ export async function createTerrainZone(shape, extraMod, name = "Трудный 
   const mod = Math.max(-30, Math.min(0, Number(extraMod) || 0));
   if (!mod) return null;
   if (!game.user.isGM) {
-    if (!game.users?.activeGM) { ui.notifications?.warn("Зону ставит Мастер — его нет в игре."); return null; }
+    if (!game.users?.activeGM) { ui.notifications?.warn("Зону ставит МИ — его нет в игре."); return null; }
     sendToGM("terrainZonePlace", { sceneId: scene.id, shape, extraMod: mod, name });
     return null;
   }
@@ -214,7 +217,7 @@ export async function createTerrainZone(shape, extraMod, name = "Трудный 
   for (const k of ["radius", "radiusX", "radiusY"]) if (Number(safe[k]) > maxR) safe[k] = maxR;
   const [region] = await scene.createEmbeddedDocuments("Region", [{
     name: String(name || "Трудный ландшафт").slice(0, 80), shapes: [safe], color: "#8a6a4a",
-    highlightMode: "coverage", displayMeasurements: true,
+    highlightMode: "coverage", displayMeasurements: true, visibility: CONST.REGION_VISIBILITY.ALWAYS,
     behaviors: [{ name: `Трудный ландшафт (${mod})`, type: DIFFICULT_TERRAIN_TYPE, system: { extraMod: mod } }]
   }]);
   return region ?? null;
@@ -229,7 +232,7 @@ export async function createCaltropsZone(shape, name = "Чеснок", { sceneId
   const scene = sceneId ? game.scenes?.get(sceneId) : canvas?.scene;
   if (!scene) return null;
   if (!game.user.isGM) {
-    if (!game.users?.activeGM) { ui.notifications?.warn("Зону ставит Мастер — его нет в игре."); return null; }
+    if (!game.users?.activeGM) { ui.notifications?.warn("Зону ставит МИ — его нет в игре."); return null; }
     sendToGM("caltropsZonePlace", { sceneId: scene.id, shape, name });
     return null;
   }
@@ -244,6 +247,7 @@ export async function createCaltropsZone(shape, name = "Чеснок", { sceneId
     color: "#8a8a8a",
     highlightMode: "coverage",
     displayMeasurements: true,
+    visibility: CONST.REGION_VISIBILITY.ALWAYS,
     behaviors: [{ name: "Трудный ландшафт (Чеснок)", type: DIFFICULT_TERRAIN_TYPE, system: { caltrops: true } }]
   }]);
   return region ?? null;

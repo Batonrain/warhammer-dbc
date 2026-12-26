@@ -134,7 +134,7 @@ export async function buildMonument(actor) {
       <div class="atk-dlg-row"><label>Посвящён:</label><select name="god" class="pm-input">${godOptions}</select></div>
       <div class="atk-dlg-row"><label>Размах:</label><select name="size" class="pm-input">${sizeOptions}</select></div>
       <div class="atk-dlg-row"><label>Материалы:</label><input type="text" name="materials" class="pm-input"/></div>
-      <p class="dyn-hint">Тратится 1 Очко Бесчестия. Время и ресурсы определяет размах; бонус (или штраф при несовместимом Боге) к ритуалам в нём и возле него назначает ГМ.</p>`,
+      <p class="dyn-hint">Тратится 1 Очко Бесчестия. Время и ресурсы определяет размах; бонус (или штраф при несовместимом Боге) к ритуалам в нём и возле него назначает МИ.</p>`,
     ok: { label: "Соорудить", callback: (event, button) => Object.fromEntries(new FormData(button.form)) },
     rejectClose: false
   }).catch(() => null);
@@ -153,7 +153,7 @@ export async function buildMonument(actor) {
     icon: ICON(), title: `Тёмное Поклонение — ${esc(actor.name)}`,
     lines: [
       `<div class="roll-threshold"><b>${esc(entry.name)}</b> — посвящён: ${esc(god)}; ${esc(size)}${entry.materials ? `; ${esc(entry.materials)}` : ""}.</div>`,
-      `<div class="roll-threshold">Потрачено: Очко Бесчестия. Бонусы к ритуалам в монументе и возле него определяет ГМ (размер, качество, материалы, совместимость Богов).</div>`
+      `<div class="roll-threshold">Потрачено: Очко Бесчестия. Бонусы к ритуалам в монументе и возле него определяет МИ (размер, качество, материалы, совместимость Богов).</div>`
     ],
     outcome: outcomeHtml(true, "Монумент воздвигнут")
   }, { sound: false });
@@ -180,7 +180,7 @@ export async function convertNpc(actor, target = targetedActor()) {
   let note = "";
   if (win) {
     const ok = await writeToTarget(target, { kind: "harbingerMark", mark: "convert" }, actor);
-    note = ok ? "" : " Метку записать некому (нет ГМа) — отметьте обращение вручную.";
+    note = ok ? "" : " Метку записать некому (нет МИ) — отметьте обращение вручную.";
   }
   await postTestCard(actor, {
     icon: ICON(), title: `Обращение в веру — ${esc(actor.name)} → ${esc(target.name)}`,
@@ -219,7 +219,7 @@ export async function makeFaithful(actor, target = targetedActor()) {
   let note = "";
   if (success) {
     const ok = await writeToTarget(target, { kind: "harbingerMark", mark: "faithful" }, actor);
-    note = ok ? "" : " Метку записать некому (нет ГМа) — отметьте Правоверного вручную.";
+    note = ok ? "" : " Метку записать некому (нет МИ) — отметьте Правоверного вручную.";
   }
   await postTestCard(actor, {
     icon: ICON(), title: `Правоверный — ${esc(actor.name)} → ${esc(target.name)}`,
@@ -310,7 +310,7 @@ export async function useLitanyOfChaos(actor) {
     lines: [
       `<div class="roll-threshold">${esc(def.effect)} — до конца боя.</div>`,
       `<div class="roll-threshold">Благословлены (${recipients.length - failed.length}): ${esc(recipients.filter(r => !failed.includes(r.name)).map(r => r.name).join(", ") || "—")}.</div>`,
-      failed.length ? `<div class="roll-threshold">Не записано (нет ГМа): ${esc(failed.join(", "))}.</div>` : "",
+      failed.length ? `<div class="roll-threshold">Не записано (нет МИ): ${esc(failed.join(", "))}.</div>` : "",
       before ? `<div class="roll-threshold">Прежняя литания (${esc(litanyGodDef(before.god)?.label ?? before.god)}) заменена.</div>` : ""
     ],
     outcome: outcomeHtml(true, "Литания произнесена")
@@ -375,7 +375,7 @@ export async function useLayOnHands(actor, target = targetedActor()) {
       `<div class="roll-statline"><span class="roll-stat"><label>Броски</label><b>${rolls.map(r => r.total).join(", ")}</b></span></div>`,
       `<div class="roll-threshold">Inf.b Апостола: ${infB}. Порча цели +${plan.needed}. Ритуал: ${LAY_ON_HANDS_RITUAL_MINUTES} минут; от Апостола эта цель получит Мутацию снова не раньше чем через месяц.</div>`
     ],
-    outcome: ok ? outcomeHtml(true, `<b>${esc(mutation)}</b>`) : outcomeHtml(false, "Записать некому (нет ГМа) — выдайте Порчу и Мутацию вручную")
+    outcome: ok ? outcomeHtml(true, `<b>${esc(mutation)}</b>`) : outcomeHtml(false, "Записать некому (нет МИ) — выдайте Порчу и Мутацию вручную")
   }, { rolls, sound: false });
   return ok;
 }
@@ -447,8 +447,8 @@ export async function finishMartyr(apostle, faithful, name) {
   }
   await postTestCard(apostle, {
     icon: ICON(), title: `Мученик — ${esc(apostle.name)}`,
-    lines: [`<div class="roll-threshold">${esc(faithful.name)} мучительно умирает, плоть искажается: <b>${esc(name)}</b>. Демон сражается на стороне Апостола, но подчиняется ГМу.</div>`],
-    outcome: ok ? outcomeHtml(true, "Демон явился в мир") : outcomeHtml(false, "Записать некому (нет ГМа)")
+    lines: [`<div class="roll-threshold">${esc(faithful.name)} мучительно умирает, плоть искажается: <b>${esc(name)}</b>. Демон сражается на стороне Апостола, но подчиняется МИ.</div>`],
+    outcome: ok ? outcomeHtml(true, "Демон явился в мир") : outcomeHtml(false, "Записать некому (нет МИ)")
   }, { sound: false });
   return ok;
 }
@@ -489,15 +489,15 @@ export async function useMartyr(actor) {
     icon: ICON(), title: `Мученик — ${esc(actor.name)}`,
     threshold: rollStatLine({ label: "For.Lore (Heresy)+0", base: heresyLoreTotal(actor), parts: mods.parts.map(esc), threshold, rv }),
     rerollNote,
-    lines: success ? [`<div class="roll-threshold">${deg} Успех(а): демона выбирает ${chooser === "apostle" ? "Апостол" : "ГМ"}.</div>`,
-      chooser === "gm" ? `<div class="roll-defense-btns"><button type="button" class="wh-martyr-gm-btn" data-apostle-uuid="${apostleAttr(actor)}" data-faithful-uuid="${apostleAttr(faithful)}">ГМ: выбрать демона</button></div>` : ""] : [],
+    lines: success ? [`<div class="roll-threshold">${deg} Успех(а): демона выбирает ${chooser === "apostle" ? "Апостол" : "МИ"}.</div>`,
+      chooser === "gm" ? `<div class="roll-defense-btns"><button type="button" class="wh-martyr-gm-btn" data-apostle-uuid="${apostleAttr(actor)}" data-faithful-uuid="${apostleAttr(faithful)}">МИ: выбрать демона</button></div>` : ""] : [],
     outcome: outcomeHtml(success, success ? `Успех (${deg}) — ритуал удался` : "Провал — Правоверный остаётся жив")
   }, { rolls });
   if (!success) return false;
   if (chooser === "apostle") {
-    const name = await textPrompt(`Мученик — демон для ${faithful.name}`, "Демон (назовите ГМу)", "Низший демон или демонический зверь");
+    const name = await textPrompt(`Мученик — демон для ${faithful.name}`, "Демон (назовите МИ)", "Низший демон или демонический зверь");
     if (!name) {
-      ui.notifications?.warn("Демон не назван — ГМ может выбрать по карточке.");
+      ui.notifications?.warn("Демон не назван — МИ может выбрать по карточке.");
       return false;
     }
     return finishMartyr(actor, faithful, name);
@@ -528,11 +528,11 @@ export async function useMortalInstrument(actor) {
   await postTestCard(actor, {
     icon: ICON(), title: `Смертный Инструмент — ${esc(actor.name)}`,
     lines: [
-      `<div class="roll-threshold">${esc(who)} отвечает в меру своего интереса. Ответ выбирает ГМ:</div>`,
+      `<div class="roll-threshold">${esc(who)} отвечает в меру своего интереса. Ответ выбирает МИ:</div>`,
       `<div class="roll-defense-btns">
         ${btn("shield", "Мистический щит", "Отражает один смертельный удар по Апостолу (до конца сессии)")}
         ${btn("mutation", "Внезапная мутация", "Апостол бросает мутацию или Дар Бога")}
-        ${btn("daemons", "Демоны", "Вторжение демонической армии или высшего демона — на усмотрение ГМа")}
+        ${btn("daemons", "Демоны", "Вторжение демонической армии или высшего демона — на усмотрение МИ")}
       </div>`
     ],
     outcome: outcomeHtml(true, "Воля Богов услышана")

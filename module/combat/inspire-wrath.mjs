@@ -159,7 +159,7 @@ export async function startInspireWrath(actor, inject = {}) {
   const lines = [];
   if (res.granted.length) lines.push(`<div class="roll-threshold">Hatred против «${group}» до конца сцены: <b>${res.granted.map(esc).join(", ")}</b>.</div>`);
   if (res.already.length) lines.push(`<div class="roll-threshold">Уже вдохновлены этой речью: ${res.already.map(esc).join(", ")}.</div>`);
-  if (res.failed.length) lines.push(`<div class="roll-threshold">⚠ Не удалось выдать (Мастера нет в игре): ${res.failed.map(esc).join(", ")}.</div>`);
+  if (res.failed.length) lines.push(`<div class="roll-threshold">⚠ Не удалось выдать (МИ нет в игре): ${res.failed.map(esc).join(", ")}.</div>`);
   if (res.over) lines.push(`<div class="roll-threshold">Сверх лимита аудитории (${limit}${hasDemagogue(actor) ? ", Demagogue" : ""}) — ${res.over} цел. без Ненависти.</div>`);
   lines.push(`<div class="roll-threshold" style="font-size:0.85em;">Книга: наполненная ненавистью толпа не всегда поддаётся контролю — её поведение ведёт стол. Срок «до конца сцены» — решение стола при обрыве книжного текста.</div>`);
   await postTestCard(actor, { icon, title, threshold: statLine,

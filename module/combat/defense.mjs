@@ -277,6 +277,18 @@ function biteAsBalanceZero(bite) {
 // порядком одних и тех же позиционных hitsCount/attackerUuid — перестановка
 // двух вызовов молча меняла смысл (не давая ошибки типов), что уже путало
 // правку одного места без остальных. Объект опций делает порядок неважным.
+/** Почему Уклониться нельзя вовсе (те же запреты, что в _performDodge); "" — можно. */
+export function dodgeRefusal(actor) {
+  if ((Number(actor.system.conditions?.lostLegsCount) || 0) > 0) return "нет ног";
+  if (uselessCount(actor.system, "leg") > 0) return "нога бесполезна";
+  const grapple = grappleDodgeBlockReason(actor);
+  if (grapple) return grapple;
+  const lock = avoidanceVerdict(actor, "dodge");
+  if (lock.blocked) return lock.reason;
+  const term = terminatorDodgeVerdict(actor);
+  return term.blocked ? term.reason : "";
+}
+
 export async function _performDodge(actor, {
   extraMod = 0, forcedReroll = "", hitsCount = 1, attackerUuid = "",
   isMelee = false, burst = false, attackerIsHorde = false, attackId = "", itemUuid = "", grappleAttack = false,
@@ -573,9 +585,9 @@ export function _tokenRelationshipOf(attacker, defender) {
 export const TWIN_SPRAY_CANCEL_PENALTY = -20;
 export const TWIN_SPRAY_DOUBLE_HIT_FAILS = 3;
 
-export async function _performSprayCancel(actor, { attacker = null, doubled = false } = {}) {
+export async function _performSprayCancel(actor, { attacker = null, doubled = false, bonus = 0, bonusLabel = "", title = "" } = {}) {
   // Ярость: «не может совершать Избегания» — отмена попадания Акробатикой тоже Избегание.
-  if (await rageAvoidanceRefusal(actor, "evade", "Отмена попадания (Spray)")) return;
+  if (await rageAvoidanceRefusal(actor, "evade", "Отмена попадания (Spray)")) return false;
   const agTotal  = actor.system.characteristics.ag?.total ?? 0;
   const acroSkill = actor.system.skills?.acrobatics;
   const rankBonus = SKILL_RANKS[acroSkill?.rank ?? "untrained"]?.bonus ?? -20;
@@ -589,7 +601,7 @@ export async function _performSprayCancel(actor, { attacker = null, doubled = fa
   // Дружественный Огонь (rules/flamer-talents.mjs): +30 всем, кто не враг стрелка по расположению токенов.
   const friendlyMod = attacker ? friendlyFireBonus(attacker, { relationship: _tokenRelationshipOf(attacker, actor) }) : 0;
   const doubledMod = doubled ? TWIN_SPRAY_CANCEL_PENALTY : 0;
-  const threshold = agTotal + rankBonus + cloneBonus + ruleMods.total + sprayerMod + friendlyMod + doubledMod;
+  const threshold = agTotal + rankBonus + cloneBonus + ruleMods.total + sprayerMod + friendlyMod + doubledMod + bonus;
 
   const roll = await new Roll("1d100").evaluate();
   const rv     = roll.total;
@@ -602,6 +614,7 @@ export async function _performSprayCancel(actor, { attacker = null, doubled = fa
   if (sprayerMod) modParts.push(`Sprayer / Распылитель ${SPRAYER_CANCEL_PENALTY}`);
   if (friendlyMod) modParts.push(`Friendly Fire / Дружественный Огонь +${friendlyMod}`);
   if (doubledMod) modParts.push(`Спаренное: удвоенный расход ${TWIN_SPRAY_CANCEL_PENALTY}`);
+  if (bonus) modParts.push(`${bonusLabel || "ситуация"} ${bonus > 0 ? "+" : ""}${bonus}`);
   const doubleHitNote = (doubled && !passed && deg >= TWIN_SPRAY_DOUBLE_HIT_FAILS)
     ? ` <b>Спаренное: ${TWIN_SPRAY_DOUBLE_HIT_FAILS}+ Провала — цель получает 2 попадания</b> (от них можно Уклоняться как обычно).` : "";
 
@@ -613,10 +626,11 @@ export async function _performSprayCancel(actor, { attacker = null, doubled = fa
 
   await postTestCard(actor, {
     icon: rollIcon("run"),
-    title: `Тест на отмену (Распыление, Acrobatics A+0) — ${esc(actor.name)}`, actorUuid: actor.uuid,
+    title: `${title || "Тест на отмену (Распыление, Acrobatics A+0)"} — ${esc(actor.name)}`, actorUuid: actor.uuid,
     threshold: rollStatLine({ label: "Ag", base: agTotal, parts: modParts, threshold, rv }),
     outcome: outcomeHtml, sections: [recoilSection]
   }, { rolls: [roll] });
+  return passed;
 }
 
 /**
@@ -1579,7 +1593,7 @@ export async function _performCompression(actor, location, attackerUuid = "", at
   const notes = [];
   if (location === "Голова") notes.push("лишается зрения (но не слуха), пока голова не разложена обратно");
   if (location === "П. Нога" || location === "Л. Нога")
-    notes.push("мобильность снижена, пока нога не разложена обратно (величина — на усмотрение ГМа)");
+    notes.push("мобильность снижена, пока нога не разложена обратно (величина — на усмотрение МИ)");
   if (location === "П. Рука" || location === "Л. Рука")
     notes.push("оружие/инструмент в этой руке пришлось выпустить (снимите/переместите вручную)");
   if (allLimbsCompressed(updated))

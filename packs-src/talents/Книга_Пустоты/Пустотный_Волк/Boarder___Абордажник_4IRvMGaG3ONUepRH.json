@@ -4,11 +4,11 @@
   "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
   "folder": "HaggfreEznYtJu21",
   "system": {
-    "description": "",
-    "notes": "Не смоделировано: эффект срабатывает по условию/триггеру или сочетает несколько эффектов сразу (конкретная ситуация, ограниченная частота, конкретное оружие/стойка/статус) — безусловный testMod исказил бы механику, применяясь всегда.",
-    "benefit": "Руководя или отражая Действия Абордаж и Ударил-отступил, персонаж получает +10 ко всем своим тестам.",
+    "description": "<p>Персонаж обладает огромным опытом абордажей, а знание устройства кораблей и жизни на них позволяет быстро определять уязвимые точки и тактику противника. Когда персонаж руководит Действиями Абордаж и Ударил-отступил или отражает их, он получает бонус +10 ко всем своим тестам.</p>",
+    "notes": "Реализовано (24.12.2026): галочка в окне броска — ставит игрок, когда условие выполнено (само условие система не видит): +10 к тесту Командование — руководство Абордажем, Ударил-отступил или их отражением.",
+    "benefit": "+10 к руководству Абордажем, Ударил-отступил или их отражению.",
     "tier": 2,
-    "requirement": "Command, Trade (Voidfarer) или Trade (Shipwright), Common Lore (War) +10 или Scholastic Lore (Tactica Imperialis) или Forbidden Lore (Codex Astartes)",
+    "requirement": "Command, Trade (Voidfarer) или Trade (Shipwright), Com.Lore (War) +10 или Sch.Lore (Tactica Imperialis) или For.Lore (Codex Astartes)",
     "aptitudes": [
       "fel",
       "offence"
@@ -27,7 +27,7 @@
       "fearRating": 0,
       "speedMod": 0
     },
-    "bookSource": "DoomBC — Книга Пустоты, Таланты Навигаторов (Пустотный Волк), стр. 361"
+    "bookSource": "DoomBC — Книга Пустоты, Глава XII: Таланты, «Пустотный волк», стр. 166"
   },
   "_id": "4IRvMGaG3ONUepRH",
   "effects": [],
@@ -38,7 +38,25 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "mechanics": [
+        {
+          "id": "EH72kQSk9rippAkf",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "u9pQTGPbVSZ4e7NX",
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 10,
+              "label": "Абордажник: Командование — руководство Абордажем, Ударил-отступил или их отражением",
+              "skillKey": "command",
+              "askOnly": true
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

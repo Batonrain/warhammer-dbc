@@ -42,11 +42,11 @@ describe("attackActionLimit", () => {
     expect(attackActionLimit(actorFor({ wounds: { tier: "dying" } }))).toBe(1);
   });
 
-  it("ГМ-надбавка system.attackLimitBonus складывается с книжным лимитом (wdbc-6rj)", () => {
+  it("МИ-надбавка system.attackLimitBonus складывается с книжным лимитом (wdbc-6rj)", () => {
     expect(attackActionLimit(actorFor({ attackLimitBonus: 2 }))).toBe(3);
   });
 
-  it("ГМ-надбавка складывается и с Решительностью Сражаться", () => {
+  it("МИ-надбавка складывается и с Решительностью Сражаться", () => {
     const actor = actorFor({
       wounds: { tier: "dying" }, attackLimitBonus: 1,
       items: [{ type: "talent", name: "Determination To Fight / Решительность Сражаться" }]
@@ -141,5 +141,43 @@ describe("сосредоточение на мехадендритах до ме
       expect(at - take, needle).toBeLessThan(450);   // рядом с takeAttackAction; запас на комментарии соседних строк (ревью core-12)
     }
     expect(src).toMatch(/canTakeAttackAction\(actor, \{ dendriteFocus: dendriteMode === "focus" \}\)/);
+  });
+});
+
+// Отчёт игрока 25.12: книга (Multiple Arms, стр. 108) — «дополнительную атаку как часть ОДНОГО
+// действия за каждую пару рук»; раньше каждая пара тратила своё полудействие.
+// Точный Телекинез (стр. 316) — «и, соответственно, Трейт Multiple Arms (+2)».
+describe("Многорукий: атаки других пар — в том же действии, без ОД", () => {
+  const arms = rating => ({ type: "trait", name: "Multiple Arms / Многорукий (X)", system: { rating } });
+  const glaive = id => ({ id, type: "weapon", name: `Глефа ${id}` });
+  const precisionTk = { type: "psychicPower", name: "Precision Telekinesis / Точный Телекинез", system: { isSustained: true } };
+
+  it("Точный Телекинез сам даёт пару рук для Атаки (без Черты): 2 Атаки", () => {
+    expect(attackActionLimit(actorFor({ items: [precisionTk] }))).toBe(2);
+  });
+
+  it("4 руки: первая атака платная, вторая другим оружием — бесплатно; третья — снова платная", async () => {
+    const { armsPairFreeAttack, recordArmsPairAttack } = await import("../../module/combat/attack-limit.mjs");
+    globalThis.game.combat = { started: true };
+    const a = actorFor({ items: [arms(4)] });
+    expect(armsPairFreeAttack(a, glaive("g1"), 1)).toBe(false);
+    await recordArmsPairAttack(a, glaive("g1"), { free: false, ap: 1 });
+    expect(armsPairFreeAttack(a, glaive("g1"), 1)).toBe(false);     // та же Глефа — та же пара рук
+    expect(armsPairFreeAttack(a, glaive("g2"), 2)).toBe(false);     // Полное действие в Полудействие не влезает
+    expect(armsPairFreeAttack(a, glaive("g2"), 1)).toBe(true);
+    await recordArmsPairAttack(a, glaive("g2"), { free: true, ap: 1 });
+    expect(armsPairFreeAttack(a, glaive("g3"), 1)).toBe(false);     // пар больше нет
+  });
+
+  it("без лишних пар рук бесплатной атаки нет; вне боя — тоже", async () => {
+    const { armsPairFreeAttack, recordArmsPairAttack } = await import("../../module/combat/attack-limit.mjs");
+    globalThis.game.combat = { started: true };
+    const a = actorFor();
+    await recordArmsPairAttack(a, glaive("g1"), { free: false, ap: 1 });
+    expect(armsPairFreeAttack(a, glaive("g2"), 1)).toBe(false);
+    globalThis.game.combat = undefined;
+    const b = actorFor({ items: [arms(4)] });
+    await recordArmsPairAttack(b, glaive("g1"), { free: false, ap: 1 });
+    expect(armsPairFreeAttack(b, glaive("g2"), 1)).toBe(false);
   });
 });

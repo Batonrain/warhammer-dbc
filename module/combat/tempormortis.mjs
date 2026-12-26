@@ -68,7 +68,7 @@ export async function useTempormortis({ holderUuid = "", attackerUuid = "" } = {
   const holder = actorOf(holderUuid ? await fromUuid(holderUuid).catch(() => null) : null);
   const attacker = actorOf(attackerUuid ? await fromUuid(attackerUuid).catch(() => null) : null);
   if (!holder || !attacker) { ui.notifications?.warn("Темпормортис: не найден держащий или атакующий."); return false; }
-  if (!holder.isOwner) { ui.notifications?.warn(`Темпормортис ${holder.name} включает его владелец или Мастер.`); return false; }
+  if (!holder.isOwner) { ui.notifications?.warn(`Темпормортис ${holder.name} включает его владелец или МИ.`); return false; }
   const item = heldTempormortis(holder);
   if (!item) { ui.notifications?.warn(`${holder.name}: Темпормортиса в руке нет.`); return false; }
   const flag = tempormortisSpendFlag(item, now());
@@ -89,7 +89,7 @@ export async function useTempormortis({ holderUuid = "", attackerUuid = "" } = {
       `<div class="roll-threshold">Время вокруг <b>${esc(attacker.name)}</b> замедлено (заряд ${flag.value}/${tempormortisMax(item)}, +1 в час).</div>`,
       `<div class="roll-threshold">Атака и все остальные действия ${esc(attacker.name)} отложены до конца следующего Хода ${esc(holder.name)} — эту атаку разрешите тогда же (Избегание и урон — кнопками её карточки). Потом ${esc(attacker.name)} доигрывает остаток своего Хода.</div>`,
       `<div class="roll-threshold" style="font-size:0.85em;">До тех пор: ОД не тратятся, Свободных Атак нет, Избегания −10; считается с Инициативой 1 и действует последним среди одновременных действий (за столом). Обрывается, если разорван базовый контакт (атака завершается до перемещения), Темпормортис выпущен из руки или держащий попал в поле Haywire.</div>`,
-      inCombat ? "" : `<div class="roll-threshold" style="font-size:0.85em;">Вне боя (или держащего нет в трекере) Ходов нет — срок отслеживает Мастер.</div>`
+      inCombat ? "" : `<div class="roll-threshold" style="font-size:0.85em;">Вне боя (или держащего нет в трекере) Ходов нет — срок отслеживает МИ.</div>`
     ]
   }, { sound: false });
   return true;

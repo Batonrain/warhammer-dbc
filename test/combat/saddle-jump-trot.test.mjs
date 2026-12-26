@@ -76,7 +76,7 @@ describe("Прыжок в Седло: Оседлать/Спешиться за �
     expect(captured.warnings.some(w => /Не хватает ОД/.test(w))).toBe(true);
   });
 
-  it("с Талантом: Спешиться не тратит ОД и не просит подтверждения ГМа", async () => {
+  it("с Талантом: Спешиться не тратит ОД и не просит подтверждения МИ", async () => {
     const r = makeRider({ ap: 0, items: [talent("Saddle Jump")], mountUuid: "Actor.beast" });
     inCombat(r);
     await clearMount(r);

@@ -5,14 +5,14 @@
   "folder": "XQTwqV10jlH7dy8I",
   "system": {
     "kind": "drive",
-    "power": -74,
+    "power": -78,
     "space": 15,
     "sp": 1,
     "rarity": 1,
     "quality": "common",
     "hulls": "Крейсеры, Линейные крейсеры",
-    "aspects": "",
-    "description": "",
+    "aspects": "Robust Design (4)",
+    "description": "<p>Третий в серии двигателей «класса 8», производимых на юпитерианских верфях, предназначен для крейсеров.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -50,7 +50,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Плазменные двигатели», стр. 53"
   },
   "_id": "ubqEgoz0punVc7f9",
   "effects": [],

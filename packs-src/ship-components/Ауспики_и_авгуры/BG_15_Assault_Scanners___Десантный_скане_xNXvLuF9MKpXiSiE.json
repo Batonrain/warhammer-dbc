@@ -10,17 +10,17 @@
     "sp": 0,
     "rarity": 0,
     "quality": "common",
-    "hulls": "Все",
-    "aspects": "",
-    "description": "",
+    "hulls": "Рейдеры, Фрегаты, Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+    "aspects": "External, Orbital Strike (5), Control Features (+10/сканирование поверхности планеты)",
+    "description": "<p>Оптимизированные для поддержки планетарных вторжений, эти сканеры предназначены для точного определения источников питания планетарных и орбитальных объектов, а также лучшей стрельбы по ним.</p>",
     "notes": "",
     "essential": true,
-    "external": false,
+    "external": true,
     "damaged": false,
     "lcBonus": 0,
     "pcBonus": 0,
-    "modChar": "",
-    "modValue": 0,
+    "modChar": "detection",
+    "modValue": 10,
     "shipProps": [
       {
         "key": "external"
@@ -28,6 +28,11 @@
       {
         "key": "orbitalStrike",
         "rating": 5
+      },
+      {
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "сканирование поверхности планеты"
       }
     ],
     "hull": {
@@ -53,7 +58,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Комплекс авгуров», стр. 65"
   },
   "_id": "xNXvLuF9MKpXiSiE",
   "effects": [],

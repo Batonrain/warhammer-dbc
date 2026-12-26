@@ -128,6 +128,8 @@ import { runicGauntletGrips } from "../rules/shield-gates.mjs";
 import { heartOfStoneKnown, HEART_SHOT_PENALTY } from "../rules/pact-traits.mjs";
 import { shieldBypassOptions, shieldBypassMod, targetOpenHelmet, FACE_AIM } from "../rules/attack-shield-ui.mjs";
 import { hasPsalmOfGuidance, isCognisWeapon } from "../rules/psalm-of-guidance.mjs";
+import { actorsInPlay } from "../rules/psy-casters.mjs";
+import { dupletRecoil } from "../rules/duplet.mjs";
 
 
 // Локус Сокрушения (стр. 31): раз в Раунд любая рукопашная атака (с оружием
@@ -455,7 +457,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // Укрытия местности выше (можно быть и в машине, и в её укрытии сразу),
   // поэтому складываются, а не выбирается большее.
   const vehicleCover    = attackCtx.targetActor
-    ? vehicleCoverMod(attackCtx.targetActor, [...(game.actors ?? [])]) : 0;
+    ? vehicleCoverMod(attackCtx.targetActor, actorsInPlay()) : 0;
   const autoCoverMod    = ((attackerToken && targetToken) ? coverBonusForShot(attackerToken, targetToken) : 0)
     + vehicleCover;
 
@@ -468,7 +470,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // штраф ниже или отсутствует — поле правится руками, как #atk-cover.
   const mountUuid       = actor.system?.mount?.uuid || "";
   const attackerMount   = (!isMelee && mountUuid)
-    ? [...(game.actors ?? [])].find(a => a?.uuid === mountUuid) : null;
+    ? actorsInPlay().find(a => a?.uuid === mountUuid) : null;
   const mountSpeedKey   = actor.system.mount?.speed in MOUNT_SPEEDS ? actor.system.mount.speed : "still";
   // Гиро-Стабилизированное (wdbc-z56a, стр. 168): «игнорирует штрафы... за
   // нестабильную платформу (в т.ч. верхом)» — тот же штраф, что и «стрельба с
@@ -476,7 +478,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // обнуляет — для пистолетов, винтовок и длинных винтовок (rules/damage-talents.mjs,
   // Sahara 3-5fbf); Гиро-Стабилизированное идёт первым и не зависит от Таланта.
   const baseMountRangedMod = attackerMount
-    ? (wp.gyroStabilized ? 0 : mountRangedPenalty(mountSpeedKey, attackerMount, { rider: actor, actors: [...(game.actors ?? [])] }))
+    ? (wp.gyroStabilized ? 0 : mountRangedPenalty(mountSpeedKey, attackerMount, { rider: actor, actors: actorsInPlay() }))
     : 0;
   const mountPlatform = (attackerMount && !wp.gyroStabilized)
     ? unstablePlatformPenalty(actor, { weaponClass: sys.weaponClass, base: baseMountRangedMod })
@@ -1062,7 +1064,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   //  Избирательной атакой с дополнительным штрафом (−10, а под «Укрытием»
   //  демона −30). Стрелок целится в один токен, поэтому пара ищется по нему —
   //  всё равно, кого он выбрал, всадника или скакуна.
-  const mountPair = mountPairFor(attackCtx.targetActor, [...(game.actors ?? [])]);
+  const mountPair = mountPairFor(attackCtx.targetActor, actorsInPlay());
   const mountRiderPen = mountPair ? mountSelectiveMod("rider", mountPair.mount) : 0;
   const mountHtml = mountPair ? field("atk-mount", "Цель верхом", [
     option({ value: "", label: "Не выцеливать, попадание делится", attrs: 'data-penalty="0"', tip: { text: "Не-Избирательная атака бьёт скакуна; попаданием по всаднику считается дубль на броске." } }),
@@ -1364,7 +1366,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   // остальным оружиям книжный бонус не полагается.
   const confinedSpaceItem = wp.blastRating > 0 ? menuItem({
     key: "confined", attrs: 'id="atk-confined-space"', name: "Тесное помещение", note: "≤4×радиус взрыва",
-    title: "Стр. 36: комната не больше 4×радиус взрыва. X Dmg — +1d10 урона и радиус ×1.5 (окр. вверх); E Dmg — Рвущее; Оглушающее — рейтинг +1. Решает ГМ на глаз, геометрия стен системой не считается."
+    title: "Стр. 36: комната не больше 4×радиус взрыва. X Dmg — +1d10 урона и радиус ×1.5 (окр. вверх); E Dmg — Рвущее; Оглушающее — рейтинг +1. Решает МИ на глаз, геометрия стен системой не считается."
   }) : "";
   // Молот/Топор по лежащей или прижатой к стене цели (core.json, «Типы
   // Рукопашного Оружия»): «+1d10 Dmg и получает свойство Concussive(–1)/
@@ -1375,7 +1377,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
   const meleeTypeBonusWeapon = isMelee && (sys.meleeCategory === "Молот" || sys.meleeCategory === "Топор");
   const targetAgainstWallItem = meleeTypeBonusWeapon ? menuItem({
     key: "wall", attrs: 'id="atk-target-against-wall"', name: "Цель прижата к стене", note: `+1d10 урона, ${sys.meleeCategory === "Молот" ? "Concussive" : "Felling"} +1`,
-    title: "Типы Рукопашного Оружия: по лежащей или прижатой к стене цели Молот/Топор наносят +1d10 Dmg и получают Concussive/Felling (или +1 к рейтингу, если уже было). «Лежащая» цель определяется автоматически (Повержен); эта галочка — только для «прижата к стене», решает ГМ на глаз."
+    title: "Типы Рукопашного Оружия: по лежащей или прижатой к стене цели Молот/Топор наносят +1d10 Dmg и получают Concussive/Felling (или +1 к рейтингу, если уже было). «Лежащая» цель определяется автоматически (Повержен); эта галочка — только для «прижата к стене», решает МИ на глаз."
   }) : "";
   // Упор Копья/Глефы (core.json, «Типы Рукопашного Оружия»): пеший персонаж
   // в стойке Частокол бьёт Свободной Атакой того, кто совершает по нему
@@ -1582,6 +1584,7 @@ export async function showAttackDialog(actor, item, techniqueOpts = {}) {
       + field("atk-aim", "Избирательная атака", aimHtml, { size: isMelee ? "" : "wide", attrs: aimLocked ? "disabled" : "" })
       + mountHtml + vehicleSideHtml + distanceHtml + bandHtml + dualWieldHtml + fullFireHtml + dendriteHtml + sightHtml + powerModeHtml,
     wideBurst: wideBurstAvailable,
+    duplet: !isMelee && dupletRecoil(sys) > 0 ? `Дуплет, оба ствола: Отдача (${dupletRecoil(sys)}) вместо (${Number(wp.recoilRating) || 0})` : "",
     chipsHtml: [offHtml, maximalHtml, twinVolleyHtml, shortRangeHtml, wideBurstHtml, doubleTapHtml, onThisMarkHtml, batpackHtml,
       rapierIgnoreRngHtml, sabreSecondAttackHtml, legacyCleavingHtml, vehicleRearChip, ammoCondHtml].join(""),
     talentsHtml: talentTogglesHtml(actor, item, { isMelee, wProps, sys }),

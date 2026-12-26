@@ -10,20 +10,26 @@
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Трюмный ангарный отсек, 1/1",
+    "aspects": "In-build (Трюмный ангарный отсек, 1/1), Thrust (+6)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Трюмный ангарный отсек, 1/1"
+      },
+      {
+        "key": "thrust",
+        "rating": 6
       }
     ],
     "hull": {
-      "spaceMax": 33,
+      "spaceMax": 37,
       "powerGen": 0,
       "turnArc": "90°",
       "weaponCapacity": "НП1",
-      "hullIntegrity": 30
+      "hullIntegrity": 30,
+      "crew": 10000
     },
     "chars": {
       "speed": 2,
@@ -31,9 +37,10 @@
       "detection": 10,
       "voidShields": 0,
       "armour": 15,
-      "turretRating": 2
+      "turretRating": 2,
+      "hdw": 10
     },
-    "bookSource": "DoomBC — Книга Пустоты, Транспорты, стр. 80-104"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Транспорты», стр. 12"
   },
   "_id": "L6mZLKOFnl95le6j",
   "effects": [],

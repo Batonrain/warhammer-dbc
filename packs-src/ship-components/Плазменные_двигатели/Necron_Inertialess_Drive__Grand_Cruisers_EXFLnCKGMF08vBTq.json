@@ -11,8 +11,8 @@
     "rarity": 5,
     "quality": "common",
     "hulls": "Гранд-крейсеры, Линкоры",
-    "aspects": "",
-    "description": "",
+    "aspects": "Xenotech (Necrons/D), Inertialess, Self-Sustaining, Faster Than Light (1.5), Replacer (Варп-двигатель, Поле Геллера, Оккулум навигатора)",
+    "description": "<p>Загадочная раса некронов обладает уникальными технологиями двигателей, позволяющими им игнорировать инерцию судна. Однако заполучить и установить такой двигатель на корабли имперского дизайна редко кому удаётся. Но оно того стоит — если удастся избежать возмездия ксеносов и внимания Адептус Терра.</p><p><em><strong>Poor.Q</strong></em><em>: Faster Than Light (2). </em><em><strong>Good.Q</strong></em><em>: Faster Than Light (1.25). </em><em><strong>Best.Q</strong></em><em>: Faster Than Light (0.75).</em></p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -23,14 +23,23 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "xenotech"
+        "key": "xenotech",
+        "rating": "Necrons",
+        "rating2": "D"
       },
       {
         "key": "inertialess"
       },
       {
+        "key": "selfSustaining"
+      },
+      {
         "key": "fasterThanLight",
-        "rating": 1.5
+        "rating": "1.5"
+      },
+      {
+        "key": "replacer",
+        "rating": "Варп-двигатель, Поле Геллера, Оккулум навигатора"
       }
     ],
     "hull": {
@@ -56,7 +65,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Плазменные двигатели», стр. 53"
   },
   "_id": "EXFLnCKGMF08vBTq",
   "effects": [],

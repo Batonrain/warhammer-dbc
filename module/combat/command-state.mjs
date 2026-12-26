@@ -38,6 +38,7 @@ import { phantasmCoversNow, PHANTASM_COMMAND_SUCCESSES } from "../rules/phantasm
 import { tokenDocDistance } from "../rules/token-distance.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
 import { sendToGM } from "../helpers/gm-socket.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 /**
  * Не принимает Командования (Безграничное Тщеславие, rules/naga-traits.mjs).
@@ -624,7 +625,7 @@ export async function handleMoraleFailure(actor) {
     content: `<div class="wh-roll-result sq-chat">
       <div class="roll-header">Командир дрогнул — ${esc(actor.name)}</div>
       <div class="roll-threshold">Провален тест Морали: подчинённые, заметившие это, теряют Присутствие и отданные Команды.</div>
-      <div class="sq-chat-note">Скрыть трусость, выдав её за тактический манёвр (ГМ может запретить или дать штраф, если трусость слишком явная):</div>
+      <div class="sq-chat-note">Скрыть трусость, выдав её за тактический манёвр (МИ может запретить или дать штраф, если трусость слишком явная):</div>
       <div class="roll-defense-btns">
         <button type="button" class="wh-cmd-conceal" data-skill="charm">Charm(F)+0</button>
         <button type="button" class="wh-cmd-conceal" data-skill="deceive">Deceive(F)+0</button>
@@ -683,7 +684,7 @@ export async function concealCowardice(message, skill) {
   if (ok) await restoreCommandSnapshot(snap.entries);
   if (message.isOwner) await message.setFlag(NS, "commandSnapshot", { ...snap, used: true });
   const label = skill === "charm" ? "Charm" : "Deceive";
-  await ChatMessage.create({
+  await ChatMessage.create(rollModeData({
     speaker: ChatMessage.getSpeaker({ actor }), rolls: [roll],
     content: `<div class="wh-roll-result sq-chat">
       <div class="roll-header">Скрыть трусость — ${esc(actor.name)}</div>
@@ -691,7 +692,7 @@ export async function concealCowardice(message, skill) {
       <div class="roll-outcome"><span class="${ok ? "roll-success" : "roll-failure"}">${ok
         ? "Успех — подчинённые приняли это за манёвр, Команды сохранены"
         : "Провал — трусость замечена, Командование потеряно"}</span></div></div>`
-  });
+  }));
 }
 
 // ── Эффекты, которые нужно «пощупать» в бою ────────────────────────────────
@@ -893,12 +894,12 @@ export async function rollMindControlTest(actor, squad) {
     const combat = game.combat;
     await updateOrRelay(actor, { [`flags.${NS}.${COMMAND_LOST_FLAG}`]: { combatId: combat?.id ?? "", round: Number(combat?.round) || 0 } });
   }
-  await ChatMessage.create({
+  await ChatMessage.create(rollModeData({
     speaker: ChatMessage.getSpeaker({ actor }), rolls: [roll],
     content: `<div class="wh-roll-result sq-chat"><div class="roll-header">Контроль разума — ${esc(actor.name)}</div>
       <div class="roll-threshold">W ${wp} ${coh >= 0 ? "+" : ""}${coh} (Слаженность)${mods.parts.length ? `, ${esc(mods.parts.join(", "))}` : ""} → Порог <b>${threshold}</b>, бросок <b>${roll.total}</b></div>
       <div class="roll-outcome"><span class="${ok ? "roll-success" : "roll-failure"}">${ok
         ? "Успех — доверие к отряду выдержало" : "Провал — преимущества Командования потеряны (этот и следующий Раунд)"}</span></div></div>`
-  });
+  }));
   return ok;
 }

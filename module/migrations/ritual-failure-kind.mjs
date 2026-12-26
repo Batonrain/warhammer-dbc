@@ -42,7 +42,7 @@ async function migrateOne(owner, items, byUuid, byName) {
 }
 
 export async function migrateRitualFailureKind({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Цена Ошибки ритуалов: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Цена Ошибки ритуалов: только для МИ."); return; }
   const pack = game.packs?.get("warhammer-dbc.rituals");
   const docs = pack ? await pack.getDocuments() : [];
   const byUuid = new Map(docs.map(d => [d.uuid, d]));

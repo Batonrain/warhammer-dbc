@@ -135,7 +135,7 @@ describe("За Гранью Человека: оставить первый ре
     expect(captured.chat.at(-1)?.content ?? "").toContain("Очко возвращено Чемпиону");
   });
 
-  it("Очко Чемпиона чужим клиентом — просьба ГМу по сокету, с id карточки", async () => {
+  it("Очко Чемпиона чужим клиентом — просьба МИ по сокету, с id карточки", async () => {
     const actor = fakeActor({ fate: 1 });
     const champ = fakeActor({ fate: 0 });
     champ.uuid = "Actor.champ"; champ.isOwner = false;
@@ -199,7 +199,7 @@ describe("стыковка: меню Очков и карточки (hooks.mjs)"
     expect(HOOKS.match(/champion, championSpend: champion \? reroll1 : null/g)).toHaveLength(2);
   });
 
-  it("сокет возврата Очка Чемпиона подключён у ГМа (module/socket-handlers.mjs)", () => {
+  it("сокет возврата Очка Чемпиона подключён у МИ (module/socket-handlers.mjs)", () => {
     const MAIN = fs.readFileSync(path.join(ROOT, "module/socket-handlers.mjs"), "utf8");
     const at = MAIN.indexOf(`inspiringPresenceRefund: async (data, requester)`);
     expect(at).toBeGreaterThan(0);

@@ -11,8 +11,8 @@
     "rarity": 4,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Особое",
-    "description": "",
+    "aspects": "Xenotech (любое/D), Control Features (+10/Forbidden Lore на борту)",
+    "description": "<p>На судне была собрана коллекция писаний и прочих артефактов ксеносов. Само присутствие этих предметов представляет собой еретическое оскорбление для всех, кроме самых любопытных и радикальных инквизиторов.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -23,7 +23,14 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "xenotech"
+        "key": "xenotech",
+        "rating": "любое",
+        "rating2": "D"
+      },
+      {
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Forbidden Lore на борту"
       }
     ],
     "hull": {
@@ -49,7 +56,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Схоластика», стр. 97"
   },
   "_id": "0fqu6i4knXKoePXv",
   "effects": [],

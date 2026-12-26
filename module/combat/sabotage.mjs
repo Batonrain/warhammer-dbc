@@ -114,7 +114,7 @@ export async function applySabotage(attacker, weapon, { ask = askProfile, knife 
   }
   // Чужое оружие пишет ГМ через сокет; Мастера нет — relayItemUpdate предупредит, а карточку не гасим.
   if (!weapon.isOwner && !game.users?.activeGM) {
-    ui.notifications?.warn("Саботаж не применён: оружие не ваше, а Мастера нет в игре — записать Клин некому.");
+    ui.notifications?.warn("Саботаж не применён: оружие не ваше, а МИ нет в игре — записать Клин некому.");
     return false;
   }
   const left = !!knife && await askKnife(knife, weapon);

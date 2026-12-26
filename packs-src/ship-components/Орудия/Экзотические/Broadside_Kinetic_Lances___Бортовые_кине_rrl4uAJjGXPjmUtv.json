@@ -11,8 +11,8 @@
     "rarity": 4,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры",
-    "aspects": "Penetrating: Armour. Location Requirements: ПБ, ЛБ",
-    "description": "",
+    "aspects": "Archeotech, Penetrating (Armour), Location Requirements (ПБ, ЛБ)",
+    "description": "<p>Та же система, развёрнутая вдоль увеличенного борта крейсера. В залпе больше излучателей, но за это корабль платит местом и энергией.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -50,14 +50,16 @@
       "turretRating": 0
     },
     "weapon": {
-      "wType": "lance",
+      "wType": "macrobattery",
       "strength": 5,
       "damage": "1d5+1",
       "crit": 4,
       "range": 6,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 72"
   },
   "_id": "rrl4uAJjGXPjmUtv",
   "effects": [],

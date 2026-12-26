@@ -118,8 +118,8 @@ export async function useValourousAccord(actor) {
   const content = `<p>${cur ? `<b>Обет нарушен</b> (${esc(cur.reason || "")}): Архетип погашен ещё ~${days} дн.` : "Обет соблюдён."}</p>
     <p>Отметьте снаряжение, созданное лично или взятое с побеждённого в честном бою:</p>
     <div style="max-height:300px;overflow:auto">${rows || "<i>Оружия и брони нет.</i>"}</div>
-    ${cur && game.user?.isGM ? `<label style="display:block;margin-top:6px"><input type="checkbox" name="lift"> Снять срок досрочно (решение ГМа)</label>
-    <label style="display:block;margin-top:4px">Продлить на <input type="number" name="extend" min="0" step="0.5" value="0" style="width:4em"> дн. («или дольше по решению ГМа»)</label>` : ""}`;
+    ${cur && game.user?.isGM ? `<label style="display:block;margin-top:6px"><input type="checkbox" name="lift"> Снять срок досрочно (решение МИ)</label>
+    <label style="display:block;margin-top:4px">Продлить на <input type="number" name="extend" min="0" step="0.5" value="0" style="width:4em"> дн. («или дольше по решению МИ»)</label>` : ""}`;
   const res = await foundry.applications.api.DialogV2.prompt({
     window: { title: "Соглашение Доблести" }, content,
     ok: { label: "Сохранить", callback: (_e, btn) => {
@@ -145,7 +145,7 @@ export async function useValourousAccord(actor) {
     if (next) {
       await actor.setFlag(NS, TIMED_FLAG, { ...(actor.getFlag(NS, TIMED_FLAG) ?? {}), [BLOOD_SMITH]: next });
       await postTestCard(actor, { icon: "⚖", title: `Соглашение Доблести: ${esc(actor.name)}`,
-        lines: [`<div class="roll-threshold">ГМ продлил срок покаяния на ${res.extend} дн.: Архетип погашен ещё ~${Math.ceil((next.until - worldNow()) / 86400)} дн.</div>`] }, { sound: false });
+        lines: [`<div class="roll-threshold">МИ продлил срок покаяния на ${res.extend} дн.: Архетип погашен ещё ~${Math.ceil((next.until - worldNow()) / 86400)} дн.</div>`] }, { sound: false });
     }
   }
   ui.notifications.info(`Соглашение Доблести: своё снаряжение — ${own.size} шт.`);

@@ -116,7 +116,7 @@ describe("кнопка «Казнь» на карточке рукопашной
   });
 });
 
-describe("диалог ГМа «достойна ли цель»", () => {
+describe("диалог МИ «достойна ли цель»", () => {
   it("«Достойна» отдаёт Inf из поля; «Не достойна» — null", async () => {
     const p = trophyWorthyDecision({ victimName: "Чемпион", inf: 55, askInf: true });
     await new Promise(r => setTimeout(r, 0));
@@ -136,7 +136,7 @@ describe("startExecutionFollow: клик по кнопке", () => {
     decide: async () => ({ inf: 55 }), ...over
   });
 
-  it("ГМ признал цель достойной (Inf 55): окно атаки — та же База, Обычная Атака, свободная; серия не записана до «Бросок!»", async () => {
+  it("МИ признал цель достойной (Inf 55): окно атаки — та же База, Обычная Атака, свободная; серия не записана до «Бросок!»", async () => {
     const attacker = makeActor({ docs: [EXECUTION()] });
     registry["Actor.v"] = target();
     expect(await click(attacker)).toBe(true);
@@ -156,7 +156,7 @@ describe("startExecutionFollow: клик по кнопке", () => {
     }
   });
 
-  it("ГМ: «не достойна» — окна нет", async () => {
+  it("МИ: «не достойна» — окна нет", async () => {
     const attacker = makeActor({ docs: [EXECUTION()] });
     registry["Actor.v"] = target();
     expect(await click(attacker, { decide: async () => null })).toBe(false);
@@ -170,7 +170,7 @@ describe("startExecutionFollow: клик по кнопке", () => {
     expect(attacker.dialogs[0].opts.payOnRoll.execution.total).toBe(1);
   });
 
-  it("цель мертва — окна нет; диалог ГМа даже не открывается", async () => {
+  it("цель мертва — окна нет; диалог МИ даже не открывается", async () => {
     const attacker = makeActor({ docs: [EXECUTION()] });
     registry["Actor.v"] = target({ deceased: true });
     let asked = false;
@@ -179,7 +179,7 @@ describe("startExecutionFollow: клик по кнопке", () => {
     expect(attacker.dialogs).toHaveLength(0);
   });
 
-  it("серия жива: диалог ГМа не повторяется, число берётся из записи", async () => {
+  it("серия жива: диалог МИ не повторяется, число берётся из записи", async () => {
     const attacker = makeActor({ docs: [EXECUTION()] });
     registry["Actor.v"] = target();
     await attacker.setFlag("warhammer-dbc", EXECUTION_SERIES_FLAG, { combatId: "cb", round: 2, targetUuid: "Actor.v", total: 3, used: 1 });

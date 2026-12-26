@@ -6,39 +6,46 @@
   "system": {
     "hullClass": "Рейдеры",
     "sp": 33,
-    "rarity": 0,
+    "rarity": 1,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Пусковые установки десантных капсул «Шторм», 1/1",
+    "aspects": "In-build (Пусковые установки десантных капсул «Шторм», 1/1), Void Shadow (+0/+20), Thrust (+4)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Пусковые установки десантных капсул «Шторм», 1/1"
       },
       {
         "key": "voidShadow",
         "rating": 0,
         "rating2": 20
+      },
+      {
+        "key": "thrust",
+        "rating": 4
       }
     ],
     "hull": {
       "spaceMax": 36,
       "powerGen": 0,
       "turnArc": "90°",
-      "weaponCapacity": "1Н, 1НП",
-      "hullIntegrity": 29
+      "weaponCapacity": "Н1, НП1",
+      "hullIntegrity": 29,
+      "crew": 10000
     },
     "chars": {
       "speed": 11,
       "manoeuvrability": 31,
-      "detection": 10,
+      "detection": 0,
       "voidShields": 0,
       "armour": 17,
-      "turretRating": 2
+      "turretRating": 2,
+      "hdw": 13
     },
-    "bookSource": "DoomBC — Книга Пустоты, Рейдеры, стр. 105-117"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Рейдеры», стр. 17"
   },
   "_id": "DIiPfJ2YR3LmV0tT",
   "effects": [],

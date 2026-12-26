@@ -90,7 +90,7 @@ async function promptOrgan(current, currentAbility) {
       <select id="ooc-char" class="pm-input">${opts}</select></div>
     <div class="atk-dlg-row" style="align-items:flex-start;"><label>Малая способность (текст):</label>
       <textarea id="ooc-ability" class="pm-input" rows="3" placeholder="напр. поцелуй считается попаданием со свойством Hallucinogenic (0)">${esc(currentAbility || "")}</textarea></div>
-    <div class="sq-hint">Книга не даёт формулы — ГМ выбирает орган/демона и решает оба поля на месте выдачи (стр. 440-452).</div>
+    <div class="sq-hint">Книга не даёт формулы — МИ выбирает орган/демона и решает оба поля на месте выдачи (стр. 440-452).</div>
   </form>`;
   return foundry.applications.api.DialogV2.wait({
     window: { title: "Орган Хаоса" },
@@ -137,7 +137,7 @@ export function organOfChaosButtonHtml(item, actor) {
   const ability = abilityText(item);
   const status = charKey
     ? `${rollIcon("bolt", "#8fd0ff")}Unnatural <b>${esc(CHARACTERISTICS[charKey]?.abbr || charKey)}</b> (+1)${ability ? `<br>Малая способность: ${esc(ability)}` : ""}`
-    : "Орган ещё не настроен ГМом.";
+    : "Орган ещё не настроен МИ.";
   return `<div class="hand-of-death-panel">
     <div class="hand-of-death-status">${status}</div>
     <button type="button" class="organ-of-chaos-btn" data-item-id="${item.id}">

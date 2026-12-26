@@ -175,7 +175,7 @@ export async function prepareMistwalker(actor, tokenDoc, { meters } = {}) {
           const sent = await sendAllyToSpot(actor, swapAlly, fromCenter);
           lines.push(sent
             ? `Поменялся местами с ${swapAlly.name ?? swapAlly.actor?.name} (Спаситель Туманов).`
-            : `Союзника переставить некому (нет ГМа) — поставьте ${swapAlly.name ?? swapAlly.actor?.name} на прежнее место вручную.`);
+            : `Союзника переставить некому (нет МИ) — поставьте ${swapAlly.name ?? swapAlly.actor?.name} на прежнее место вручную.`);
         }
       }
       return lines;
@@ -307,7 +307,7 @@ export async function useHuntersSight(actor) {
       ...(rows.length
         ? rows.map(r => `<div class="roll-threshold">${esc(r.name)} — ${esc(r.tier.label)} (Inf ${r.tier.inf}), ${Math.round(r.distance)} м${r.marked ? ", отмеченная добыча" : ""}</div>`)
         : ["<div class=\"roll-threshold\"><i>Душ в зоне нет.</i></div>"]),
-      `<div class="roll-threshold" style="font-size:.85em;opacity:.8;">Сила: слабая — Inf ниже 30, заметная — 30–59, могучая — 60–79, великая — 80+. Достойна ли душа трофея, решает ГМ.</div>`
+      `<div class="roll-threshold" style="font-size:.85em;opacity:.8;">Сила: слабая — Inf ниже 30, заметная — 30–59, могучая — 60–79, великая — 80+. Достойна ли душа трофея, решает МИ.</div>`
     ]
   }, { whisper: users, sound: false });
 }

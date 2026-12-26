@@ -24,7 +24,9 @@ import { describeV2Sheet } from "../support/v2-sheet-contract.mjs";
 // заменяет — мок должен стоять ДО импорта content-sync-app.mjs (тот импортирует
 // buildLiveSyncReport на верхнем уровне).
 const buildLiveSyncReport = vi.fn();
-vi.mock("../../module/apps/content-sync.mjs", () => ({
+vi.mock("../../module/apps/content-sync.mjs", async importOriginal => ({
+  defaultSyncSelection: (await importOriginal()).defaultSyncSelection,
+  cleanSyncSelection: (await importOriginal()).cleanSyncSelection,
   buildLiveSyncReport: (...args) => buildLiveSyncReport(...args),
   applySyncReport: vi.fn(),
   fieldLabel: p => p,
@@ -192,7 +194,7 @@ describe("_ensureReport: повторный прогон объединяет ex
     expect(app.expanded.has("mixed")).toBe(true);
   });
 
-  it("группа, раскрытая ГМом вручную (не по авто-правилу), переживает «Обновить список»", async () => {
+  it("группа, раскрытая МИ вручную (не по авто-правилу), переживает «Обновить список»", async () => {
     buildLiveSyncReport.mockResolvedValueOnce({
       rows: [{ key: "homogeneous", entries: [{ entryKey: "a::x", status: "clean" }, { entryKey: "b::x", status: "clean" }] }],
       unmatched: []

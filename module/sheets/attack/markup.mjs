@@ -108,6 +108,7 @@ export function buildAttackContent(v) {
       <div class="wa-fields">${v.fieldsHtml}${rerollField(v.rerolls)}</div>
       ${chips.trim() ? `<div class="wa-chips">${chips}</div>` : ""}
       ${v.wideBurst ? '<p class="wa-note" id="atk-wide-burst-note" hidden></p>' : ""}
+      ${v.duplet ? `<p class="wa-note" id="atk-duplet-note">${v.duplet}</p>` : ""}
       <div id="atk-dual-note"></div>
       <ul class="wa-after" id="atk-gripnote">${v.effectsHtml}</ul>
     </div>

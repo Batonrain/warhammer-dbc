@@ -194,7 +194,7 @@ async function explodeCorpse(ds, caster, item, pr) {
   if (!caster || !canWrite(caster)) return false;
   if (!tok?.actor) return no("⚠️ Выберите токен трупа!");
   if (!tok.actor.getFlag?.(NS, "deceased")) return no(`⚠️ ${tok.name}: не труп.`);
-  if (!tok.isOwner) return no("⚠️ Нет прав на токен трупа — нажмёт владелец или ГМ.");
+  if (!tok.isOwner) return no("⚠️ Нет прав на токен трупа — нажмёт владелец или МИ.");
   const disposition = num(tok.disposition);
   await tok.update({ hidden: true });
   await postTestCard(caster, {
@@ -261,7 +261,7 @@ async function eatFlame(caster, pr) {
   const { healActor } = await import("./heal-target.mjs");
   const res = await healActor(caster, r.total, { supernatural: true });
   await postTestCard(caster, { title: `Пожиратель Пламени — ${esc(caster.name)}`,
-    lines: left.length ? [line(`Снять Горение (владелец или ГМ): ${left.map(esc).join(", ")}.`)] : [],
+    lines: left.length ? [line(`Снять Горение (владелец или МИ): ${left.map(esc).join(", ")}.`)] : [],
     outcome: `<span class="roll-success">Потушено ${count}: вылечено ${res.applied} Ран.</span>` }, { rolls: [r] });
   return true;
 }
@@ -278,7 +278,7 @@ async function electrodrain(caster, pr) {
     const bio = [...a.items].filter(i => isBioelectric(i) && i.system?.isSustained);
     if (!las.length && !bio.length) continue;
     done = true;
-    if (!a.isOwner) { lines.push(line(`${esc(t.name)}: владелец или ГМ — разрядить ${[...las, ...bio].map(i => esc(i.name)).join(", ")}.`)); continue; }
+    if (!a.isOwner) { lines.push(line(`${esc(t.name)}: владелец или МИ — разрядить ${[...las, ...bio].map(i => esc(i.name)).join(", ")}.`)); continue; }
     const { sustainOffPatch } = await import("./psychic-sustain.mjs");
     for (const w of las) await w.update({ "system.magazineCur": 0 });
     for (const p of bio) await p.update(sustainOffPatch(p));
@@ -292,7 +292,7 @@ async function electrodrain(caster, pr) {
   if (fields.length) {
     done = true;
     if (game.user?.isGM) await tok.parent.deleteEmbeddedDocuments("Region", fields.map(r => r.id));
-    lines.push(line(`Поля Haywire под взрывом: ${fields.length} — ${game.user?.isGM ? "прекращены" : "снимает ГМ"}.`));
+    lines.push(line(`Поля Haywire под взрывом: ${fields.length} — ${game.user?.isGM ? "прекращены" : "снимает МИ"}.`));
   }
   const { askConfirm } = await import("./psyker-elite-common.mjs");
   if (!done) done = !!(await askConfirm("Электропоглощение", "Автоматически разряжать нечего. Попали ли под взрыв другие батареи или генераторы?"));

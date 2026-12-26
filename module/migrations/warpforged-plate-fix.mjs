@@ -92,7 +92,7 @@ async function migrateOneActor(actor) {
  */
 export async function migrateWarpforgedPlate() {
   if (!game.user?.isGM) {
-    ui.notifications?.warn("Правка Черты «Закалённые Варпом Латы»: только для ГМа.");
+    ui.notifications?.warn("Правка Черты «Закалённые Варпом Латы»: только для МИ.");
     return;
   }
   let fixed = 0;

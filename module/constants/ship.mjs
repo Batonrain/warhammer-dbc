@@ -58,6 +58,20 @@ export function parseWeaponCapacity(str) {
 
 
 // Класс судна (категория корпуса) — для группировки/отыгрыша.
+// ── Броня по сторонам (Книга Пустоты v4, гл. V «Броня по сторонам») ─────────
+export const ARMOUR_SIDES = { prow: "Нос", sides: "Борта", stern: "Корма", dorsal: "Хребет", keel: "Киль" };
+
+/** «нос», «борта», «корма», «хребет», «киль» из Armored (±X; сторона) → ключ стороны или "". */
+export function armourSideKey(word) {
+  const w = String(word ?? "").trim().toLowerCase();
+  if (w.startsWith("нос")) return "prow";
+  if (w.startsWith("борт")) return "sides";
+  if (w.startsWith("корм")) return "stern";
+  if (w.startsWith("хребет") || w.startsWith("хребт")) return "dorsal";
+  if (w.startsWith("кил")) return "keel";
+  return "";
+}
+
 export const SHIP_TYPES = {
   transport:  "Транспорт",
   raider:     "Рейдер",
@@ -139,7 +153,7 @@ export const CREW_MORALE_TABLE = [
   { t: 50, mutiny: false, fx: "Все тесты Command (корабль/экипаж) становятся −15." },
   { t: 40, mutiny: true,  fx: "−10 к MN; BS при Стрельбе −10; попытка бунта." },
   { t: 20, mutiny: false, fx: "Нельзя Абордаж/Ударил-отступил; в порту CP −1d5 (дезертирство)." },
-  { t: 10, mutiny: true,  fx: "Command −30; −10 к MN/SPD/DT; попытка бунта." },
+  { t: 10, mutiny: true,  fx: "Command −30; −10 к MN и DT, SPD вдвое; попытка бунта." },
   { t: 0,  mutiny: false, fx: "Восстание: экипаж убивает облечённых властью и захватывает корабль." }
 ];
 export const CREW_RATING_TABLE = [

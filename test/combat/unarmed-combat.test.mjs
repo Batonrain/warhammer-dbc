@@ -321,7 +321,7 @@ describe("performUnarmedRiposte: только владелец, один уда�
     expect(strikes()).toBe(1);
   });
 
-  it("карточку бросал ГМ, игрок не может её отметить — удара нет (иначе ГМ ударит второй раз)", async () => {
+  it("карточку бросал МИ, игрок не может её отметить — удара нет (иначе МИ ударит второй раз)", async () => {
     const { def, opts, strikes } = setup();
     opts.message.canUserModify = () => false;
     await performUnarmedRiposte(def, opts);

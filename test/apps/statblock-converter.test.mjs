@@ -305,7 +305,7 @@ describe("на настоящих компендиумах: лист → тек�
 });
 
 describe("пункт «Скопировать профиль текстом» в меню актёра", () => {
-  it("только ГМу и только существам; кладёт текст в буфер", async () => {
+  it("только МИ и только существам; кладёт текст в буфер", async () => {
     const hooks = {}, copied = [];
     await import("../support/foundry-stub.mjs");
     vi.stubGlobal("Hooks", { on: (name, fn) => { hooks[name] = fn; }, once: () => {} });

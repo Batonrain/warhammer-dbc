@@ -11,8 +11,8 @@
     "rarity": 3,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Control Features: +20/Выход из варпа. Control Features: +10/Поиск маяка",
-    "description": "",
+    "aspects": "Archeotech, Control Features (+20/Выход из варпа), Control Features (+10/Поиск Маяка)",
+    "description": "<p>Комплекс устройств и особых варп-авгуров, эта система позволяет преодолеть завесу между Океаном Душ и материумом. Компас регистрирует гравитационные колебания реального мира, облегчая навигатору выход из варпа подальше от крупных объектов, а также хоть и с отклонениями, способен указывать на относительное положение выбранного навигатором Маяка в реальном мире и варпе, что помогает его найти уже в имматериуме.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -26,10 +26,14 @@
         "key": "archeotech"
       },
       {
-        "key": "controlFeatures"
+        "key": "controlFeatures",
+        "rating": 20,
+        "rating2": "Выход из варпа"
       },
       {
-        "key": "controlFeatures"
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Поиск Маяка"
       }
     ],
     "hull": {
@@ -55,7 +59,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Варп», стр. 101"
   },
   "_id": "28uPJCWp9j2pV4Yw",
   "effects": [],

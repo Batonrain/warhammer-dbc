@@ -11,8 +11,8 @@
     "rarity": 4,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры",
-    "aspects": "Location Requirements: ПБ, ЛБ",
-    "description": "",
+    "aspects": "Heretech (Warp), Vicious Design (1), Location Requirements (ПБ, ЛБ)",
+    "description": "<p>Бортовая версия макроорудий «Хеллус»: два ряда древних стволов, которые кузни-предатели собрали по чертежам Великого крестового похода и исказили на свой лад. Залп такого борта бьёт так же далеко, как марсианский, но тяжелее, а каждое орудие в нём капризно, как и его создатели.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -22,6 +22,14 @@
     "modChar": "",
     "modValue": 0,
     "shipProps": [
+      {
+        "key": "heretech",
+        "rating": "Warp"
+      },
+      {
+        "key": "viciousDesign",
+        "rating": 1
+      },
       {
         "key": "locationReq",
         "rating": "star,port"
@@ -48,9 +56,11 @@
       "damage": "1d10+3",
       "crit": 4,
       "range": 6,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 66"
   },
   "_id": "7JcXbuFdqpZvXx3b",
   "effects": [],

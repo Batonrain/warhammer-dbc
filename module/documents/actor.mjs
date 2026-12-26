@@ -1,8 +1,10 @@
 import { disabledActorTypes, featureForActorType, isFeatureEnabled,
          featureForRace, isRaceDisabled } from "../constants/features.mjs";
 import { prepareShipDerived } from "../rules/ship.mjs";
+import { shipPowerReserveOn } from "../rules/ship-power.mjs";
 import { prepareVehicleDerived } from "../rules/vehicle.mjs";
 import { gravStopped } from "../rules/grav-vehicle.mjs";
+import { runDownVehicleHelpless } from "../rules/warpsmith.mjs";
 import { pedalSpdBonus } from "../rules/pedal-to-metal.mjs";
 import { prepareHordeDerived } from "../rules/horde.mjs";
 import { prepareFormationDerived } from "../rules/formation.mjs";
@@ -148,7 +150,7 @@ export class WarhammerActor extends Actor {
    * Чистая агрегация — rules/ship.mjs.
    */
   _prepareShipData(system) {
-    prepareShipDerived(this.items, system);
+    prepareShipDerived(this.items, system, { powerReserve: shipPowerReserveOn(), environment: this.flags?.["warhammer-dbc"]?.shipEnvironment });
   }
 
   /** Сводка звёздной системы: подсчёт тел по типам и ресурсам. */
@@ -216,6 +218,8 @@ export class WarhammerActor extends Actor {
   _prepareVehicleData(system) {
     prepareVehicleDerived(this.items, system, { spdBonus: pedalSpdBonus(this),
       gravStopped: gravStopped(this.flags, globalThis.game?.time?.worldTime ?? 0) });
+    // «Загнать» Кузнеца Варпа: машина Беспомощна 1d5 Раундов — производное Состояние для окна атаки.
+    if (runDownVehicleHelpless(this.flags)) system.conditions = { ...(system.conditions ?? {}), helpless: true };
   }
 
   prepareDerivedData() {
@@ -229,6 +233,9 @@ export class WarhammerActor extends Actor {
 
     // ── Звёздная система: сводка по небесным телам ───────────────────────────
     if (this.type === "starSystem") { this._prepareStarSystemData(system); return; }
+
+    // ── Планета (Книга Пустоты v4): одни данные, производных нет ─────────────
+    if (this.type === "planet") return;
 
     // ── Орда: Магнитуда вместо Ран, Размер по Магнитуде ──────────────────────
     if (this.type === "horde") { this._prepareHordeData(system); return; }

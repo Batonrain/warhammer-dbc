@@ -6,7 +6,8 @@
 //
 //  Сознательно упрощённый путь, НЕ замена sheets/attack-dialog.mjs: берёт
 //  только формулу урона самого оружия (с подстановкой бонусов характеристик,
-//  resolveCharFormula) и ручной модификатор игрока — ни Пробитие от
+//  resolveCharFormula), S.b рукопашного оружия (Могучее ×2, Сдержанное 0 —
+//  как в Атаке) и ручной модификатор игрока — ни Пробитие от
 //  Избирательной атаки, ни автоматические кубы Свойств Оружия (Меткое/
 //  Рассеивание/Максимальный режим), ни бонусы Талантов/Эффектов здесь не
 //  считаются. Цель — только подпись карточки (из выбранных токенов или
@@ -17,6 +18,9 @@
 import { resolveCharFormula, esc } from "../helpers/utils.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
+import { resolveWeaponProps, aggregateAuto } from "./weapon-properties.mjs";
+import { meleeStrengthBonus } from "./attack-outcome.mjs";
+import { attackIsMelee } from "./weapon-profiles.mjs";
 
 /** Имена сейчас выбранных токенов пользователя — только для подписи карточки. */
 export function currentTargetNames() {
@@ -37,7 +41,11 @@ export async function rollWeaponDamageOnly(actor, weapon, { modifier = 0, hits =
   const sys = weapon?.system ?? {};
   const baseFormula = resolveCharFormula(sys.damage || "0", actor.system?.characteristics, actor.system?.corruptionBonus ?? 0);
   const mod = Number(modifier) || 0;
-  const formula = mod !== 0 ? `${baseFormula} + ${mod}` : baseFormula;
+  // Рукопашное: S.b прибавляется к урону (стр. 168) — Атака считает его отдельно от формулы оружия.
+  const sb = attackIsMelee(sys)
+    ? meleeStrengthBonus({ sb: Number(actor.system?.characteristics?.s?.bonus) || 0, wp: aggregateAuto(resolveWeaponProps(weapon)) })
+    : 0;
+  const formula = [baseFormula, sb ? String(sb) : "", mod ? String(mod) : ""].filter(Boolean).join(" + ");
   const n = Math.max(1, Math.min(20, Number(hits) || 1));
 
   const rolls = [];

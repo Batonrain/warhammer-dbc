@@ -102,8 +102,8 @@ export class WarhammerFormationSheet extends WarhammerStructuralSheet {
   static DEFAULT_OPTIONS = {
     // formation-sheet-form — на самой форме листа: CSS цепляется за
     // «.warhammer-dbc.formation-sheet-form», а у V1 этот класс нёс <form>.
-    classes: ["warhammer-dbc", "sheet", "actor", "formation-sheet", "wh-holo", "formation-sheet-form"],
-    position: { width: 860, height: 920 },
+    classes: ["warhammer-dbc", "sheet", "actor", "formation-sheet", "wh-holo", "formation-sheet-form", "wh-slate", "cog-frame"],
+    position: { width: 1000, height: 840 },
     window: { resizable: true },
     form: { submitOnChange: true, closeOnSubmit: false },
     actions: {
@@ -131,7 +131,7 @@ export class WarhammerFormationSheet extends WarhammerStructuralSheet {
   };
 
   static PARTS = {
-    body: { template: "systems/warhammer-dbc/templates/actor/formation-sheet.hbs", root: true, scrollable: [".sheet-body"] }
+    body: { template: "systems/warhammer-dbc/templates/actor/formation-sheet.hbs", root: true, scrollable: [".sheet-body", ".b-rail"] }
   };
 
   static TABS = {
@@ -396,7 +396,7 @@ export class WarhammerFormationSheet extends WarhammerStructuralSheet {
       formationUuid: this.actor.uuid,
       posts:    update["system.posts"]    ?? foundry.utils.deepClone(this.actor.system.posts    || {}),
       attached: update["system.attached"] ?? foundry.utils.deepClone(this.actor.system.attached || [])
-    }, "Нужен активный ГМ на сессии, чтобы придать себя чужому формированию.");
+    }, "Нужен активный МИ на сессии, чтобы придать себя чужому формированию.");
   }
 
   async _onDropActor(event, data) {
@@ -436,6 +436,12 @@ export class WarhammerFormationSheet extends WarhammerStructuralSheet {
   }
 
   // ── Обработчики ───────────────────────────────────────────────────────────
+
+  /** Лампы корпуса: жёлтая — часть бежит, красная — разбита. */
+  _slateLeds() {
+    const d = this.actor.system.derived ?? {};
+    return { amber: !!d.routed, red: !!d.broken };
+  }
 
   _onRender(context, options) {
     super._onRender?.(context, options);
@@ -1124,11 +1130,11 @@ export class WarhammerFormationSheet extends WarhammerStructuralSheet {
     else if (key === "barrage") {
       extra.push(ok
         ? "Артиллеристы атакуют с уроном на 3 меньше обычного и либо лишают врага 1к10 очков укрытия, либо наносят 3к10 урона боевому духу — по выбору."
-        : "Обстрел лёг не там, где нужно — ГМ определяет смещение по схеме направлений.");
+        : "Обстрел лёг не там, где нужно — МИ определяет смещение по схеме направлений.");
     }
     else if (key === "airStrike") {
       extra.push(ok
-        ? "Цель уничтожена: в следующем стратегическом раунде вражеское формирование наносит на 2 очка меньше урона, а по решению ГМа может потерять в численности."
+        ? "Цель уничтожена: в следующем стратегическом раунде вражеское формирование наносит на 2 очка меньше урона, а по решению МИ может потерять в численности."
         : "Удар не достиг цели.");
     }
     else if (key === "bombardment") {

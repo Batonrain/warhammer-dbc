@@ -5,7 +5,7 @@
   "folder": "UgkBDS5lckPm4iaG",
   "system": {
     "description": "",
-    "notes": "Автоматизировано: цена ⚙/⚡, Процесс, Железо, тест активации (core-7 п.1–5). Эффект (пачка Ж): пока Доктрина в Процессах — в тестах WS, BS, S и A галочка +I.b×2 «действие бионической конечностью или конечностью в металлической броне» (условие отмечает стол). Не сделано: до 3 ⚡ за Unnatural S/A (+2) до следующего Хода.",
+    "notes": "Автоматизировано: цена ⚙/⚡, Процесс, Железо, тест активации (core-7 п.1–5). Эффект (решение Сергея 25.12, вариант А): пока Доктрина в Процессах и у персонажа установлена бионическая конечность или надета Панцирная/Силовая броня — +I.b×2 к WS, BS, S и A как бонус к Характеристикам (растут S.b и урон). Кнопка «▶ Запустить» во вкладке «Бой»: раз в Ход до 3 Энергии, Unnatural S (+2) или Unnatural A (+2) за каждую до начала следующего Хода.",
     "discipline": "motivotheurgy",
     "subtype": "Феррик",
     "miracleType": "doctrine",
@@ -111,7 +111,7 @@
           "entries": [
             {
               "id": "UcIiv1oN1DcLGCqx",
-              "kind": "testMod",
+              "kind": "characteristic",
               "group": null,
               "corruptionValue": "1",
               "woundsValue": "1",
@@ -197,18 +197,21 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "Доктрина Лорентика: действие бионикой / конечностью в металлической броне (+I.b×2)",
+              "label": "",
               "code": "",
               "scriptThrottleUnit": "",
               "scriptThrottleMax": 1,
               "when": {
                 "negate": false,
-                "conditions": []
+                "conditions": [],
+                "predicates": {
+                  "bionicOrMetalArmour": true
+                }
               }
             },
             {
               "id": "SsBGvYDLEO9Qhuhj",
-              "kind": "testMod",
+              "kind": "characteristic",
               "group": null,
               "corruptionValue": "1",
               "woundsValue": "1",
@@ -294,18 +297,21 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "Доктрина Лорентика: действие бионикой / конечностью в металлической броне (+I.b×2)",
+              "label": "",
               "code": "",
               "scriptThrottleUnit": "",
               "scriptThrottleMax": 1,
               "when": {
                 "negate": false,
-                "conditions": []
+                "conditions": [],
+                "predicates": {
+                  "bionicOrMetalArmour": true
+                }
               }
             },
             {
               "id": "PnQhZ5mCCS3Nr3KP",
-              "kind": "testMod",
+              "kind": "characteristic",
               "group": null,
               "corruptionValue": "1",
               "woundsValue": "1",
@@ -391,18 +397,21 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "Доктрина Лорентика: действие бионикой / конечностью в металлической броне (+I.b×2)",
+              "label": "",
               "code": "",
               "scriptThrottleUnit": "",
               "scriptThrottleMax": 1,
               "when": {
                 "negate": false,
-                "conditions": []
+                "conditions": [],
+                "predicates": {
+                  "bionicOrMetalArmour": true
+                }
               }
             },
             {
               "id": "8Kg0ji4Yua5dAIFD",
-              "kind": "testMod",
+              "kind": "characteristic",
               "group": null,
               "corruptionValue": "1",
               "woundsValue": "1",
@@ -488,14 +497,112 @@
               "weaponPropNewHasRating2": false,
               "weaponPropNewValue": "1",
               "weaponPropNewValue2": "0",
-              "label": "Доктрина Лорентика: действие бионикой / конечностью в металлической броне (+I.b×2)",
+              "label": "",
               "code": "",
               "scriptThrottleUnit": "",
               "scriptThrottleMax": 1,
               "when": {
                 "negate": false,
-                "conditions": []
+                "conditions": [],
+                "predicates": {
+                  "bionicOrMetalArmour": true
+                }
               }
+            },
+            {
+              "id": "lorenticBoostScr1",
+              "kind": "script",
+              "group": null,
+              "corruptionValue": "1",
+              "woundsValue": "1",
+              "cohesionRole": "any",
+              "cohesionValue": "1",
+              "charKey": "ws",
+              "field": "total",
+              "op": "add",
+              "value": "int*2",
+              "sourceUuid": "",
+              "sourceName": "",
+              "sourceImg": "",
+              "sourceHasRating": false,
+              "rating": "",
+              "specialization": "",
+              "minionGroup": "",
+              "minionTier": "",
+              "skillScope": "plain",
+              "skillKey": "",
+              "specKey": "",
+              "specialty": "",
+              "specChoiceKeys": [],
+              "specChoiceCount": 1,
+              "rank": "untrained",
+              "weightScope": "all",
+              "weightMode": "kg",
+              "weightValue": 1,
+              "movementTarget": "spd",
+              "movementValue": 1,
+              "armourLocation": "body",
+              "armourValue": 1,
+              "ignoreTerrainProps": [],
+              "rerollScope": "all",
+              "rerollChar": "ws",
+              "rerollMode": "keepBest",
+              "modScope": "char",
+              "modValueMode": "formula",
+              "modCharBonus": "inf",
+              "rerollWho": "self",
+              "capabilityKey": "",
+              "capabilityCostPool": "",
+              "capabilityCostAmount": 1,
+              "capabilityMode": "flag",
+              "capabilityAptScope": "skill",
+              "capabilityAptMatch": "",
+              "capabilityAptAlign": "ally",
+              "fatigueAction": "threshold",
+              "fatigueThresholdChar": "t",
+              "equipMode": "direct",
+              "equipQty": 1,
+              "equipSourceUuid": "",
+              "equipSourceName": "",
+              "equipSourceImg": "",
+              "equipCategoryPack": "weapons",
+              "equipWeaponType": "",
+              "equipWeaponProp": "",
+              "equipArmorType": "",
+              "equipMaxAvailability": 5,
+              "equipQuality": "common",
+              "equipTalentTier": "",
+              "equipMaxPsyRating": "",
+              "equipImplantCategory": "",
+              "equipPrRequiredDelta": 0,
+              "equipBudgetMode": "count",
+              "equipBudgetValue": 1,
+              "loyaltyMinionType": "",
+              "loyaltyOp": "add",
+              "loyaltyValue": 1,
+              "auraRadius": "1",
+              "auraAffects": "allies",
+              "auraIncludesSelf": false,
+              "auraImmuneTraits": "",
+              "weaponPropAction": "add",
+              "weaponPropKey": "",
+              "weaponPropLabel": "",
+              "weaponPropHasRating": false,
+              "weaponPropHasRating2": false,
+              "weaponPropValue": "1",
+              "weaponPropValue2": "0",
+              "weaponPropNewKey": "",
+              "weaponPropNewLabel": "",
+              "weaponPropNewHasRating": false,
+              "weaponPropNewHasRating2": false,
+              "weaponPropNewValue": "1",
+              "weaponPropNewValue2": "0",
+              "label": "Доктрина Лорентика: до 3 Энергии в Unnatural S/A",
+              "code": "// Доктрина Лорентика (combat/lorentic-doctrine.mjs): раз в Ход до 3 Энергии, Unnatural S/A (+2) за каждую до следующего Хода.\nawait useLorenticBoost(item);",
+              "scriptThrottleUnit": "",
+              "scriptThrottleMax": 1,
+              "when": {},
+              "scriptOnPanel": true
             }
           ]
         }

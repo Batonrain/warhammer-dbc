@@ -35,6 +35,10 @@ export class ComponentData extends foundry.abstract.TypeDataModel {
       external:      new BooleanField({ initial: false, label: "Внешний" }),
       damaged:       new BooleanField({ initial: false, label: "Повреждён" }),
       status:        str("intact", "Состояние"),
+      // Книга Пустоты v4, гл. V (rules/ship-node-states.mjs): горит / разгерметизирован —
+      // не «Состояние» узла: разгерметизированный работает (в пустотных костюмах).
+      onFire:        new BooleanField({ initial: false, label: "Пожар" }),
+      depressurized: new BooleanField({ initial: false, label: "Разгерметизирован" }),
       lcBonus:       num(0, "Бонус Вместимости"),
       pcBonus:       num(0, "Бонус Мощности"),
       modChar:       str("", "Изменяемая характеристика"),
@@ -53,7 +57,8 @@ export class ComponentData extends foundry.abstract.TypeDataModel {
         detection:       num(0, "Обнаружение"),
         voidShields:     num(0, "Пустотные щиты"),
         armour:          num(0, "Броня"),
-        turretRating:    num(0, "Рейтинг турелей")
+        turretRating:    num(0, "Рейтинг турелей"),
+        hdw:             num(0, "Крейсерский ход (HDW)")
       }, { label: "Характеристики корабля" }),
       weapon: new SchemaField({
         wType:    str("macrobattery", "Тип орудия"),
@@ -61,7 +66,17 @@ export class ComponentData extends foundry.abstract.TypeDataModel {
         damage:   str("", "Урон"),
         crit:     num(0, "Крит"),
         range:    num(0, "Дальность"),
-        arc:      str("", "Сектор обстрела")
+        // Нова-орудие бьёт не ближе rangeMin ПЕ («6–40» в книге v4)
+        rangeMin: num(0, "Дальность от"),
+        arc:      str("", "Сектор обстрела"),
+        // Крюйт-камера (Книга Пустоты v4, гл. I/VIII): у торпедных аппаратов и
+        // нова-орудий ёмкость задана узлом; макробатарея вмещает S × 15 и
+        // считается в rules/ship-ammo.mjs; noAmmo — орудие от двигателя
+        // (Тёмная пушка, Молниевая дуга и т. п.), боезапаса не тратит.
+        gr:       num(0, "Крюйт-камера (вмещает)"),
+        noAmmo:   new BooleanField({ initial: false, label: "Не тратит боезапас" }),
+        // Израсходовано с последнего пополнения (лист корабля, rules/ship-ammo.mjs gunRoomState).
+        spent:    num(0, "Израсходовано зарядов")
       }, { label: "Орудие" })
     };
   }

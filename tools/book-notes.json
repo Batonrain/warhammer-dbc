@@ -1,0 +1,1195 @@
+{
+  "chapters": {
+    "intro": {
+      "id": "Gyy56xZMlugGEn7X",
+      "name": "01. Введение",
+      "books": [],
+      "features": []
+    },
+    "core": {
+      "id": "YhhskqEvm6XudOmB",
+      "name": "02. Основная книга",
+      "books": [
+        "core"
+      ],
+      "features": []
+    },
+    "machines": {
+      "id": "nJ3j5dCln2T7ZlQ6",
+      "name": "03. Книга Машин",
+      "books": [
+        "machines"
+      ],
+      "features": []
+    },
+    "chaos": {
+      "id": "fkLNmcxW91iKCR2r",
+      "name": "04. Книга Хаоса",
+      "books": [
+        "chaos"
+      ],
+      "features": []
+    },
+    "void": {
+      "id": "xRPUuyHyYo8vnRv3",
+      "name": "05. Книга Пустоты",
+      "books": [
+        "void"
+      ],
+      "features": [
+        "voidBook"
+      ]
+    },
+    "battles": {
+      "id": "suNV2IbjMRgtJHmB",
+      "name": "06. Книга Битв",
+      "books": [
+        "battles"
+      ],
+      "features": [
+        "battleBook"
+      ]
+    },
+    "aeldari": {
+      "id": "xFxG5QM8dxmHCcT5",
+      "name": "07. Книга Эльдар",
+      "books": [
+        "aeldari",
+        "aeldari-branches",
+        "eldar-vehicles"
+      ],
+      "features": [
+        "aeldariBook"
+      ]
+    },
+    "diseases": {
+      "id": "ktq82Zk339nemuTI",
+      "name": "08. Книга Болезней",
+      "books": [
+        "diseases"
+      ],
+      "features": []
+    },
+    "shells": {
+      "id": "66emkXh5tyMunDVK",
+      "name": "09. Книга Демонических Оболочек",
+      "books": [
+        "daemonic-shells"
+      ],
+      "features": []
+    },
+    "toad": {
+      "id": "un1V3YMS7gUdQinN",
+      "name": "10. Жабья Книга Псайкеров",
+      "books": [
+        "toad-psykers"
+      ],
+      "features": []
+    },
+    "necrons": {
+      "id": "zr8QgQnHvncnT8eD",
+      "name": "11. Книга Некрон",
+      "books": [
+        "necrons"
+      ],
+      "features": []
+    },
+    "tyranids": {
+      "id": "TgaNd62cyZf1CsSG",
+      "name": "12. Тираниды DBC",
+      "books": [
+        "tyranids"
+      ],
+      "features": []
+    },
+    "origins": {
+      "id": "MWC9AXNu2cyMK8Lj",
+      "name": "13. Допправило: Происхождения (Родные миры)",
+      "books": [
+        "origins-book"
+      ],
+      "features": [
+        "homeworlds"
+      ]
+    },
+    "divinations": {
+      "id": "5Xq9QR8E4CPSXOFS",
+      "name": "14. Допправило: Предсказания",
+      "books": [
+        "divinations-book"
+      ],
+      "features": [
+        "divinations"
+      ]
+    },
+    "histories": {
+      "id": "6i3b0kHsSHCMjB0i",
+      "name": "15. Допправило: Истории силовой брони",
+      "books": [
+        "power-armour"
+      ],
+      "features": [
+        "armourHistories"
+      ]
+    },
+    "helmet": {
+      "id": "dFJeebuPUcTgcSai",
+      "name": "16. Допправило: Силовая броня без шлема",
+      "books": [
+        "power-armour"
+      ],
+      "features": [
+        "helmetless"
+      ]
+    }
+  },
+  "guides": {
+    "about": {
+      "chapter": "intro",
+      "page": "UGY8H5JGDFC8FSB5",
+      "name": "Как устроен модуль"
+    },
+    "start": {
+      "chapter": "intro",
+      "page": "AuIjmdK6VcNbO7RO",
+      "name": "Первый вечер: где что лежит"
+    },
+    "gm-settings": {
+      "chapter": "intro",
+      "page": "zMmjnv5PFWJ6BCz6",
+      "name": "Настройки системы"
+    },
+    "gm-calendar": {
+      "chapter": "intro",
+      "page": "YWHfXcXYsYmcFc0S",
+      "name": "МИ: Календарь и конец сессии"
+    },
+    "gm-scene": {
+      "chapter": "intro",
+      "page": "bCEIEj8mUDDXT0nR",
+      "name": "МИ: сцена, Завеса и зоны"
+    },
+    "gm-tools": {
+      "chapter": "intro",
+      "page": "biAZc460YNx9VE1N",
+      "name": "МИ: прочие инструменты"
+    },
+    "effects": {
+      "chapter": "intro",
+      "page": "5MuZs4zSes0WwnX3",
+      "name": "Эффекты и Механика предмета"
+    },
+    "trouble": {
+      "chapter": "intro",
+      "page": "LCgTgSdHbNOrgiNc",
+      "name": "Если что-то не работает"
+    },
+    "wizard": {
+      "chapter": "core",
+      "page": "V4c6hjsS8cgCh4DK",
+      "name": "Мастер создания персонажа"
+    },
+    "sheet": {
+      "chapter": "core",
+      "page": "cNPVjd6u7FOoxOzz",
+      "name": "Лист персонажа"
+    },
+    "xp": {
+      "chapter": "core",
+      "page": "B7StR8NyNOv4WEZY",
+      "name": "Опыт и продвижение"
+    },
+    "tests": {
+      "chapter": "core",
+      "page": "f2i2ekZ4zxxjxd8i",
+      "name": "Тесты и окно броска"
+    },
+    "infamy": {
+      "chapter": "core",
+      "page": "L2PgxFMD2JOKfXES",
+      "name": "Бесчестие, Порча и Безумие"
+    },
+    "turn": {
+      "chapter": "core",
+      "page": "sdGOM81UB9rt2DKl",
+      "name": "Бой: Ход и Очки Действия"
+    },
+    "attack": {
+      "chapter": "core",
+      "page": "p0XPE5bxV2aDED44",
+      "name": "Атака, защита и урон"
+    },
+    "move": {
+      "chapter": "core",
+      "page": "GBIKzPRKBoMXi9BL",
+      "name": "Движение и токен"
+    },
+    "mount": {
+      "chapter": "core",
+      "page": "sCmqrn9GebI6hrn4",
+      "name": "Верховая езда"
+    },
+    "wounds": {
+      "chapter": "core",
+      "page": "xmDBVFsdGrc1gs7P",
+      "name": "Раны, лечение и Состояния"
+    },
+    "gear": {
+      "chapter": "core",
+      "page": "Owp2Gvr3m2nASyg7",
+      "name": "Снаряжение и разгрузка"
+    },
+    "psy": {
+      "chapter": "core",
+      "page": "frXZIyVO0BKQKc8C",
+      "name": "Психосилы, ритуалы и Энунция"
+    },
+    "tech": {
+      "chapter": "core",
+      "page": "u2BP52By2BxgLYFj",
+      "name": "Техночудеса и Ноосфера"
+    },
+    "craft": {
+      "chapter": "core",
+      "page": "AtqZr9x2DmYveBaK",
+      "name": "Ремесло и Мастерская"
+    },
+    "squad": {
+      "chapter": "core",
+      "page": "SLVuzGEuubIUB9km",
+      "name": "Миньоны, Отряд и Орда"
+    },
+    "vehicle": {
+      "chapter": "machines",
+      "page": "iNE6zKoInWC5n0n1",
+      "name": "Техника"
+    },
+    "chaos": {
+      "chapter": "chaos",
+      "page": "7siq2gH7yETGFOB5",
+      "name": "Демоны, призыв и одержимость"
+    },
+    "ship": {
+      "chapter": "void",
+      "page": "Fd6YVi1Q3x8gwZY6",
+      "name": "Корабль"
+    },
+    "stars": {
+      "chapter": "void",
+      "page": "1Ay5VpeTSPkEPIHe",
+      "name": "Звёздные системы и варп-путь"
+    },
+    "formation": {
+      "chapter": "battles",
+      "page": "G83Nn32Tkf6xunaS",
+      "name": "Формирования"
+    },
+    "aeldari": {
+      "chapter": "aeldari",
+      "page": "Jlp3M2REXCmsJYiQ",
+      "name": "Персонаж-эльдар"
+    },
+    "diseases": {
+      "chapter": "diseases",
+      "page": "UhOzBbl1dVMcHtdH",
+      "name": "Болезни за столом"
+    },
+    "shells": {
+      "chapter": "shells",
+      "page": "1WDntWRzqll79TcZ",
+      "name": "Демонические Оболочки за столом"
+    },
+    "toad": {
+      "chapter": "toad",
+      "page": "3FyTKANJEbjKnceK",
+      "name": "Психосилы Жабьей Книги за столом"
+    },
+    "necrons": {
+      "chapter": "necrons",
+      "page": "z3RBMs10KF0iyPXB",
+      "name": "Некроны за столом"
+    },
+    "tyranids": {
+      "chapter": "tyranids",
+      "page": "3LqLEuAvsFdrX10C",
+      "name": "Тираниды за столом"
+    },
+    "origins": {
+      "chapter": "origins",
+      "page": "nL5MPbepZiGmiZ2s",
+      "name": "Происхождение персонажа"
+    },
+    "divinations": {
+      "chapter": "divinations",
+      "page": "KksezzvSuujkuDlH",
+      "name": "Предсказание персонажа"
+    },
+    "histories": {
+      "chapter": "histories",
+      "page": "ziYSaayG5AdmNlQ0",
+      "name": "История и особенность комплекта"
+    },
+    "helmet": {
+      "chapter": "helmet",
+      "page": "B4zYaF3iilwdoKd8",
+      "name": "Снятый шлем"
+    }
+  },
+  "notes": [
+    {
+      "id": "core-vstuplenie",
+      "book": "core",
+      "page": "is5fDtAag9HdS81P",
+      "after": "Книга Правил, Книга Машин, Книга Хаоса —",
+      "tag": "p",
+      "guide": "about",
+      "text": "Где в Foundry нажать, подсказывают врезки вроде этой. Они стоят рядом с правилом. Полные руководства собраны в отдельном компендиуме «Логис-келья»."
+    },
+    {
+      "id": "core-harakteristiki",
+      "book": "core",
+      "page": "nvmekAEatGcakDw9",
+      "after": "При создании персонажа, его стартовые Ха",
+      "tag": "p",
+      "guide": "wizard",
+      "text": "Персонажа собирает мастер создания: откройте вкладку «Актёры» и нажмите <strong>Начать создание персонажа</strong>. Генерацию или Сборку разрешает МИ настройкой мира <strong>Метод стартовых Характеристик</strong>."
+    },
+    {
+      "id": "core-ryadovye",
+      "book": "core",
+      "page": "nvmekAEatGcakDw9",
+      "after": "Смещение Характеристик: Игнорируется.",
+      "tag": "p",
+      "guide": "wizard",
+      "text": "В мастере создания рядового отмечает галочка <strong>Рядовой</strong> на этапе <strong>Характеристики</strong>."
+    },
+    {
+      "id": "core-rasy",
+      "book": "core",
+      "page": "mFq5sWfFDYlMlZby",
+      "after": "",
+      "tag": "",
+      "guide": "wizard",
+      "text": "Расу и субрасу выбирают в мастере создания на этапе <strong>Происхождение</strong>. Характеристики, Навыки, Черты и снаряжение расы он сам переносит на лист."
+    },
+    {
+      "id": "core-arhetipy-astartes",
+      "book": "core",
+      "page": "lFPtG4uDvOlOgiYf",
+      "after": "",
+      "tag": "",
+      "guide": "wizard",
+      "text": "В мастере создания архетип берут на этапе <strong>Архетип</strong>. Там, где книга предлагает выбор («или», «любой 1»), мастер сам спросит, что взять."
+    },
+    {
+      "id": "core-arhetipy-lyudi",
+      "book": "core",
+      "page": "LOYeOVp5kOAGgJi1",
+      "after": "",
+      "tag": "",
+      "guide": "wizard",
+      "text": "В мастере создания архетип берут на этапе <strong>Архетип</strong>. Там, где книга предлагает выбор («или», «любой 1»), мастер сам спросит, что взять."
+    },
+    {
+      "id": "core-stremleniya",
+      "book": "core",
+      "page": "gZRD3SAv6qFuEuME",
+      "after": "Еретик может выбрать (или сгенерировать",
+      "tag": "p",
+      "guide": "wizard",
+      "text": "В мастере создания Стремления выбирают из списка или бросают кнопкой 🎲. Позже их меняют на листе: <strong>Персонаж</strong> → <strong>Досье</strong>."
+    },
+    {
+      "id": "core-opyt-tsena",
+      "book": "core",
+      "page": "zohUFfGDi45QHbsR",
+      "after": "Опыт можно тратить на покупку продвижени",
+      "tag": "p",
+      "guide": "xp",
+      "text": "Опыт тратят прямо на листе: нажмите <strong>Редактировать</strong> в его шапке, и у каждой Характеристики, Навыка и Таланта появится цена для вашего персонажа. Закончив, нажмите <strong>Готово</strong>."
+    },
+    {
+      "id": "core-start-snaryazhenie",
+      "book": "core",
+      "page": "zohUFfGDi45QHbsR",
+      "after": "Помимо стартового снаряжения от Расы, Ар",
+      "tag": "p",
+      "guide": "wizard",
+      "text": "Очки Снаряжения считает мастер создания на этапе <strong>Снаряжение</strong>: он показывает остаток и не даст взять лишнее."
+    },
+    {
+      "id": "core-sklonnosti",
+      "book": "core",
+      "page": "GoqSbGZP3wqNILcO",
+      "after": "Склонности – это",
+      "tag": "p",
+      "guide": "xp",
+      "text": "По какой системе считать цены, решает МИ настройкой мира <strong>Система цен Продвижения</strong>: Покровительство, Склонности или Смешанная. Свои Склонности игрок отмечает на листе: <strong>Персонаж</strong> → <strong>Досье</strong>."
+    },
+    {
+      "id": "core-test-bazovyj",
+      "book": "core",
+      "page": "0fH3lwOKfFqaMt5W",
+      "after": "Результаты натуральных 1-5 и 96-100 явля",
+      "tag": "ol",
+      "guide": "tests",
+      "text": "Тест бросают с листа: откройте <strong>Персонаж</strong> → <strong>Показатели</strong> и нажмите сокращение Характеристики или название Навыка. Предел, модификаторы и Успехи посчитает карточка в чате."
+    },
+    {
+      "id": "core-test-vidy",
+      "book": "core",
+      "page": "0fH3lwOKfFqaMt5W",
+      "after": "Безопасные встречные тесты",
+      "tag": "p",
+      "guide": "tests",
+      "text": "Вид теста отмечают в окне броска: <strong>Расширенный</strong>, <strong>Комбинированный</strong>, <strong>Встречный</strong>, <strong>vss</strong>. Для встречного теста отметьте цель (наведите курсор на её токен и нажмите T) до открытия окна: она встанет в поле <strong>Соперник</strong>, а в поле <strong>Кто бросает за него</strong> выберите её игрока, и ему придёт окно ответного броска."
+    },
+    {
+      "id": "core-test-pomoshch",
+      "book": "core",
+      "page": "0fH3lwOKfFqaMt5W",
+      "after": "Множественные Преимущества и Помехи не с",
+      "tag": "p",
+      "guide": "tests",
+      "text": "Преимущество и Помеху выбирают в окне броска в поле <strong>Кубик</strong>, помощников отмечают в поле <strong>Ассистенты</strong>. Бонусы от Талантов и Черт окно подставляет само."
+    },
+    {
+      "id": "core-ves",
+      "book": "core",
+      "page": "5vzUHFHbXYWHikGv",
+      "after": "определяет какой максимальный вес персонаж может комфортабельно сдвин",
+      "tag": "p",
+      "guide": "gear",
+      "text": "Нагрузку лист считает сам: <strong>Мир</strong> → <strong>Снаряжение</strong>. Если вес за вашим столом не важен, откройте <strong>Настройки листа</strong> и отметьте <strong>Не считать вес снаряжения</strong>."
+    },
+    {
+      "id": "core-razgruzka",
+      "book": "core",
+      "page": "5vzUHFHbXYWHikGv",
+      "after": "1×1 – граната, 2 магазина, 1 увеличенный",
+      "tag": "p",
+      "guide": "gear",
+      "text": "Слоты брони и поясов открывает кнопка <strong>Разгрузка</strong> на вкладке <strong>Снаряжение</strong>: перетащите предмет в свободный слот. Предмет больше слота туда не ляжет."
+    },
+    {
+      "id": "core-cherez-silu",
+      "book": "core",
+      "page": "5vzUHFHbXYWHikGv",
+      "after": "Если S.b+T.b персонажа больше АР укрытия",
+      "tag": "p",
+      "guide": "move",
+      "text": "Поднять, толкнуть или разорвать преграду можно с токена: нажмите на него правой кнопкой и выберите <strong>Через Силу / Против Техники / Совместное Перемещение</strong> или <strong>Разорвать</strong>."
+    },
+    {
+      "id": "core-metanie",
+      "book": "core",
+      "page": "5vzUHFHbXYWHikGv",
+      "after": "Если персонаж метает предметы и персонаж",
+      "tag": "p",
+      "guide": "gear",
+      "text": "Замахнуться предметом или метнуть его можно из списка снаряжения: кнопки 🏏 и 🎯 стоят в его строке. Сначала отметьте цель."
+    },
+    {
+      "id": "core-dvizhenie",
+      "book": "core",
+      "page": "HAD5BDS9lyaEPDn4",
+      "after": "<h3>Движение в бою</h3>",
+      "tag": "table",
+      "guide": "move",
+      "text": "Движение объявляют с токена: нажмите на него правой кнопкой и выберите <strong>Движение</strong>. Система спишет ОД и отмерит путь. Насколько строго его держать, решает МИ настройкой <strong>Лимит пути за Ход в бою</strong>."
+    },
+    {
+      "id": "core-landshaft",
+      "book": "core",
+      "page": "HAD5BDS9lyaEPDn4",
+      "after": "Дым или туман",
+      "tag": "table",
+      "guide": "gm-scene",
+      "text": "МИ рисует на сцене Регион с поведением <strong>Трудный ландшафт</strong>. У токена внутри него появляется кнопка теста, и модификатор в неё уже подставлен."
+    },
+    {
+      "id": "core-pryzhki",
+      "book": "core",
+      "page": "HAD5BDS9lyaEPDn4",
+      "after": "Минимальная дистанция разбега 4 м. За ра",
+      "tag": "p",
+      "guide": "move",
+      "text": "Карабканье, прыжок, плавание, полёт и падение тоже лежат в меню <strong>Движение</strong> на токене. Окно само бросит нужный тест и посчитает метры или урон."
+    },
+    {
+      "id": "core-distantsii",
+      "book": "core",
+      "page": "krVxBiaEw2GVlqhy",
+      "after": "Большинство дистанций, вроде дальности с",
+      "tag": "p",
+      "guide": "attack",
+      "text": "Дистанцию до отмеченной цели система меряет сама и подставляет в окно атаки. Отметить цель: наведите курсор на её токен и нажмите T."
+    },
+    {
+      "id": "core-ukrytie-karta",
+      "book": "core",
+      "page": "krVxBiaEw2GVlqhy",
+      "after": "Персонаж получает преимущества укрытий,",
+      "tag": "p",
+      "guide": "gm-scene",
+      "text": "МИ рисует укрытие Регионом с поведением <strong>Укрытие</strong>, и броня преграды считается сама. Без карты укрытие отмечают на листе: <strong>Бой</strong>, раздел <strong>Укрытие</strong>."
+    },
+    {
+      "id": "core-initsiativa",
+      "book": "core",
+      "page": "KHYkIbMXsqh6e173",
+      "after": "В начале боя все участвующие персонажи б",
+      "tag": "p",
+      "guide": "turn",
+      "text": "Инициативу бросает кнопка 🎲 у строки <strong>Инициатива</strong> на вкладке <strong>Бой</strong>, и результат сразу встаёт в трекер боя. Начинает бой МИ."
+    },
+    {
+      "id": "core-od",
+      "book": "core",
+      "page": "KHYkIbMXsqh6e173",
+      "after": "В начале своего Хода персонаж получает 2",
+      "tag": "p",
+      "guide": "turn",
+      "text": "ОД и Реакции видны на панели боя внизу экрана и на вкладке <strong>Бой</strong>. Кнопки тратят их сами, а за действие без кнопки спишите ОД вручную. МИ может отключить счёт настройкой <strong>Очки Действия (ОД) в бою</strong>."
+    },
+    {
+      "id": "core-rasshirennoe",
+      "book": "core",
+      "page": "KHYkIbMXsqh6e173",
+      "after": "тратит 2 ОД в течение нескольких Ходов, и требует тестов через опреде",
+      "tag": "p",
+      "guide": "turn",
+      "text": "Такие действия ведёт раздел <strong>Длительные / расширенные действия</strong> на вкладке <strong>Бой</strong>: впишите название и число Ходов и нажмите <strong>Начать (2 ОД)</strong>."
+    },
+    {
+      "id": "core-uklonenie",
+      "book": "core",
+      "page": "KHYkIbMXsqh6e173",
+      "after": "Парирование атаки персонажа, который на",
+      "tag": "p",
+      "guide": "attack",
+      "text": "Когда по вам попали, под карточкой атаки в чате есть кнопки <strong>Уклонение</strong> и <strong>Парирование</strong>. Нажмите одну из них до того, как урон применён. Реакция спишется сама."
+    },
+    {
+      "id": "core-ataka",
+      "book": "core",
+      "page": "KHYkIbMXsqh6e173",
+      "after": "Персонаж делает рукопашную атаку тестом",
+      "tag": "p",
+      "guide": "attack",
+      "text": "Отметьте цель (наведите курсор на её токен и нажмите T) и нажмите <strong>Атака</strong> в строке оружия. В окне атаки дистанция и бонусы уже подставлены, остальное добавляет кнопка <strong>Условие или поправка</strong>."
+    },
+    {
+      "id": "core-uron",
+      "book": "core",
+      "page": "KHYkIbMXsqh6e173",
+      "after": "После попадания оружие наносит урон брос",
+      "tag": "p",
+      "guide": "attack",
+      "text": "Кнопка <strong>Применить урон</strong> в карточке атаки сама вычтет броню, Поглощение и силовой щит цели."
+    },
+    {
+      "id": "core-karaul",
+      "book": "core",
+      "page": "KHYkIbMXsqh6e173",
+      "after": "Цели Караула должны сразу после выстрела",
+      "tag": "p",
+      "guide": "turn",
+      "text": "<strong>Караул</strong> ставят с панели боя внизу экрана, в меню прицеливания. Когда враг войдёт в сектор, в чате появится карточка с кнопками режимов огня. Кнопка сама не стреляет: она отмечает цель и списывает расход Караула, а выстрел делается обычной атакой."
+    },
+    {
+      "id": "core-rasklin",
+      "book": "core",
+      "page": "KHYkIbMXsqh6e173",
+      "after": "Персонаж делает тест на Tech-Use+0 или T",
+      "tag": "p",
+      "guide": "attack",
+      "text": "У заклинившего оружия на вкладке <strong>Бой</strong> появляется кнопка <strong>🔧 Заклинило — Расклинить</strong>. Она бросит тест и вернёт оружие в строй."
+    },
+    {
+      "id": "core-vzryv",
+      "book": "core",
+      "page": "KHYkIbMXsqh6e173",
+      "after": "Стрелковое оружие со свойством Blast нан",
+      "tag": "p",
+      "guide": "attack",
+      "text": "Круг взрыва ставит кнопка <strong>🎯 Разместить шаблон и отметить цели</strong> в карточке атаки. Она же отмечает целями всех, кого он накрыл."
+    },
+    {
+      "id": "core-stojki",
+      "book": "core",
+      "page": "KHYkIbMXsqh6e173",
+      "after": "Заметьте, что это ограничение позволяет",
+      "tag": "p",
+      "guide": "attack",
+      "text": "Стойку выбирают на вкладке <strong>Бой</strong> или в окне атаки. Базу, Приём и Хват выбирают в окне атаки."
+    },
+    {
+      "id": "core-borba",
+      "book": "core",
+      "page": "KHYkIbMXsqh6e173",
+      "after": "Если один из участников Захвата меньше д",
+      "tag": "p",
+      "guide": "attack",
+      "text": "Все действия Борьбы открывает кнопка <strong>🤼 Борьба</strong> на вкладке <strong>Бой</strong>."
+    },
+    {
+      "id": "core-statusy",
+      "book": "core",
+      "page": "tFjB4kmOASxzlQ4l",
+      "after": "<h2>Статусы</h2>",
+      "tag": "h2",
+      "guide": "wounds",
+      "text": "Состояния висят на листе: <strong>Бой</strong> → <strong>Тело</strong> → <strong>Состояния</strong>. Плашку состояния из карточки чата можно перетащить на открытый лист персонажа. Огонь, Кровотечение и яды в бою срабатывают сами."
+    },
+    {
+      "id": "core-pervaya-pomoshch",
+      "book": "core",
+      "page": "mBjETbenbuTsBega",
+      "after": "Medicae–10, восстанавливает 1 Рану",
+      "tag": "p",
+      "guide": "wounds",
+      "text": "Лечат с вкладки <strong>Бой</strong>, из раздела <strong>Раны</strong>: <strong>Лечение</strong>, если врач вы, и <strong>Попросить лечение</strong>, если врач ваш товарищ."
+    },
+    {
+      "id": "core-otdyh",
+      "book": "core",
+      "page": "mBjETbenbuTsBega",
+      "after": "Даже при активном действии естественная",
+      "tag": "p",
+      "guide": "wounds",
+      "text": "Раны затягиваются сами, когда МИ двигает Календарь. Чтобы лечиться быстрее, выберите в разделе <strong>Раны</strong> строку <strong>Режим</strong>, а для ухода нажмите <strong>Лечение</strong> → <strong>Взять на мед. уход (по Календарю)</strong>."
+    },
+    {
+      "id": "core-spasenie",
+      "book": "core",
+      "page": "bPbTtYOqMdElnMFP",
+      "after": "Если Чудесное Спасение опускает",
+      "tag": "p",
+      "guide": "wounds",
+      "text": "Когда лист отметил гибель персонажа, на вкладке <strong>Тело</strong> появляются кнопки <strong>⚡ Спасение</strong> и <strong>✚ Воскресить</strong>."
+    },
+    {
+      "id": "core-komandovanie",
+      "book": "core",
+      "page": "AszLR9uv5HuFYOuy",
+      "after": "Персонажи, имеющие подчиненных, могут пр",
+      "tag": "p",
+      "guide": "squad",
+      "text": "Бойцов и командира собирает отдельный лист «Отряд»: перетащите командира на пост, а бойцов в состав. Команды отдают на его вкладке <strong>Команды</strong> или на своём листе: <strong>Мир</strong> → <strong>Социум</strong>."
+    },
+    {
+      "id": "core-strah",
+      "book": "core",
+      "page": "0FeaD4SOsxCL4A36",
+      "after": "Важные персонажи, включая персонажей игр",
+      "tag": "p",
+      "guide": "infamy",
+      "text": "Тест Страха бросают на вкладке <strong>Показатели</strong>: нажмите INS и выберите <strong>😱 Страх</strong>. Таблицу Шока окно посмотрит само."
+    },
+    {
+      "id": "core-ordy",
+      "book": "core",
+      "page": "tVYSaarWYXNLN8s9",
+      "after": "Орда действует как один персонаж, имеющи",
+      "tag": "p",
+      "guide": "squad",
+      "text": "Орда живёт на своём листе. Готового противника превращает в неё пункт <strong>☠ Превратить в Орду</strong> в окне <strong>Настройки листа</strong>."
+    },
+    {
+      "id": "core-opyt-sessiya",
+      "book": "core",
+      "page": "ob4rccaRsskhZlrd",
+      "after": "В конце сессии игроки получают опыт (xp)",
+      "tag": "p",
+      "guide": "gm-calendar",
+      "text": "МИ раздаёт опыт окном <strong>Итоги Сессии</strong>: оно открывается из настроек системы и кнопкой <strong>⏻ Сессия</strong> на Календаре."
+    },
+    {
+      "id": "core-navyki",
+      "book": "core",
+      "page": "pA8H2GQ5Bybn7K5w",
+      "after": "1 – группа Навыков",
+      "tag": "p",
+      "guide": "xp",
+      "text": "Чтобы поднять Навык, нажмите <strong>Редактировать</strong> в шапке листа и купите ступень кнопкой с ценой в опыте у этого Навыка на вкладке <strong>Показатели</strong>. Щелчок по последней купленной ступени только вернёт опыт."
+    },
+    {
+      "id": "core-talanty",
+      "book": "core",
+      "page": "VRCh92GBAcuCG4yR",
+      "after": "Специализированные",
+      "tag": "p",
+      "guide": "xp",
+      "text": "Талант берут кнопкой <strong>Каталог</strong> на вкладке <strong>Таланты</strong>: рядом с каждым видны цена и выполнены ли Требования. Таланты с действием появляются кнопками на вкладке <strong>Бой</strong>, в разделе <strong>Возможности сейчас</strong>."
+    },
+    {
+      "id": "core-trejty",
+      "book": "core",
+      "page": "0Td7X9IUYpJbnz6P",
+      "after": "Трейты отображают неизменные особенности",
+      "tag": "p",
+      "guide": "sheet",
+      "text": "Черты приходят на лист сами от расы, архетипа, имплантов и мутаций. Их список лежит на вкладке <strong>Персонаж</strong> → <strong>Черты</strong>."
+    },
+    {
+      "id": "core-minony",
+      "book": "core",
+      "page": "6ZVxjwNiQrI3fqMO",
+      "after": "Миньон не возникает из воздуха в момент",
+      "tag": "p",
+      "guide": "squad",
+      "text": "Когда Талант «Миньон Хаоса» куплен, МИ открывает <strong>Мир</strong> → <strong>Социум</strong> и нажимает «+» в разделе <strong>Миньоны</strong> (игроку без права создавать персонажей это делает МИ). Генератор проведёт по шагам и посчитает остаток очков."
+    },
+    {
+      "id": "core-elitnye",
+      "book": "core",
+      "page": "lKbR9wSkXcLwgjqX",
+      "after": "Изучение одного из Элитных Архетипов, ка",
+      "tag": "p",
+      "guide": "xp",
+      "text": "На листе Элитный архетип берут так: <strong>Редактировать</strong> в шапке, затем вкладка <strong>Досье</strong> и кнопка <strong>＋ Добавить элитный архетип</strong>."
+    },
+    {
+      "id": "core-rekvizitsiya",
+      "book": "core",
+      "page": "oJyxIKyhTWqUx9FF",
+      "after": "При покупке или реквизиции расходного сн",
+      "tag": "p",
+      "guide": "gear",
+      "text": "Реквизицию бросает кнопка <strong>🛒 Достать снаряжение</strong> на вкладке <strong>Снаряжение</strong>. Редкость, Качество и Количество попадают в тест сами, а при Успехе предмет ложится на лист."
+    },
+    {
+      "id": "core-svojstva",
+      "book": "core",
+      "page": "xO6Saf5BNUPrSdrz",
+      "after": "×2 бонус прицеливания и доп. урон на 3/5",
+      "tag": "table",
+      "guide": "attack",
+      "text": "Помнить свойства наизусть не нужно: окно атаки и карточка в чате учитывают их сами, а учтённое видно построчно рядом с Порогом."
+    },
+    {
+      "id": "core-strelkovoe",
+      "book": "core",
+      "page": "8HQNrz2MWEFVnBXQ",
+      "after": "особые свойства оружия <br><strong>Wt</strong>",
+      "tag": "p",
+      "guide": "gear",
+      "text": "Предмет можно перетащить на лист прямо из книги, за ссылку с его названием, или найти в окне <strong>Обозреватель компендиумов</strong>. Чтобы пользоваться им в бою, отметьте <strong>Экип.</strong> на вкладке <strong>Снаряжение</strong>."
+    },
+    {
+      "id": "core-bronya",
+      "book": "core",
+      "page": "hFKG49RCQihSS7lE",
+      "after": "Персонаж может носить несколько комплектов брони одновременно, но их A",
+      "tag": "p",
+      "guide": "gear",
+      "text": "Лист считает только броню с отметкой <strong>Экип.</strong> Модификацию ставят в той же вкладке <strong>Снаряжение</strong> списком <strong>Установить на…</strong>."
+    },
+    {
+      "id": "core-shchity",
+      "book": "core",
+      "page": "qUucspz2vy8WPIol",
+      "after": "Щит, полученный от снаряжения, можно вкл",
+      "tag": "p",
+      "guide": "gear",
+      "text": "Включённый щит бросается сам, когда по персонажу применяют урон. Включают его в разделе <strong>Силовые поля</strong> на вкладке <strong>Снаряжение</strong> или на панели боя."
+    },
+    {
+      "id": "core-bionika",
+      "book": "core",
+      "page": "2oLl1gZGhNtYLBYY",
+      "after": "Интегрированное оружие",
+      "tag": "p",
+      "guide": "wounds",
+      "text": "Имплант с листа не работает, пока его не вживили. Операцию проводит <strong>Хирургеон</strong>: <strong>Бой</strong> → <strong>Тело</strong>, раздел <strong>Импланты</strong>."
+    },
+    {
+      "id": "core-himiya",
+      "book": "core",
+      "page": "vWep8ZbkYxw8FDsr",
+      "after": ": описывает побочный эффект, который нач",
+      "tag": "p",
+      "guide": "wounds",
+      "text": "Химикат принимает раздел <strong>Применить препарат</strong> на вкладке <strong>Бой</strong>. Вколоть его союзнику можно кнопкой <strong>На другом</strong>. Что действует сейчас, видно на вкладке <strong>Тело</strong>."
+    },
+    {
+      "id": "core-psihotest",
+      "book": "core",
+      "page": "42BxtMFZzaIK5vxD",
+      "after": "При манифестации психосилы псайкер выбир",
+      "tag": "p",
+      "guide": "psy",
+      "text": "Психосилу применяет кнопка <strong>Манифест</strong>: <strong>Силы</strong> → <strong>Мистика</strong>. Режим и эPR выбирают в окне, а Порог и риск Феномена видны до броска."
+    },
+    {
+      "id": "core-fenomeny",
+      "book": "core",
+      "page": "FybOkH85tpmx0dNM",
+      "after": "",
+      "tag": "",
+      "guide": "psy",
+      "text": "Если манифестация вызвала Феномен или Прорыв, система сама бросит по таблице и покажет строку в карточке."
+    },
+    {
+      "id": "core-izuchenie-psihosil",
+      "book": "core",
+      "page": "id0qJ0DbrinqHzkw",
+      "after": "Псайкер может изучать новые психосилы, т",
+      "tag": "p",
+      "guide": "psy",
+      "text": "Психосилу находят в окне <strong>Обозреватель компендиумов</strong> и перетаскивают на вкладку <strong>Мистика</strong>. Её цена сразу попадёт в потраченный опыт."
+    },
+    {
+      "id": "core-kognitsiya",
+      "book": "core",
+      "page": "PlN9nfixsNsHzMIu",
+      "after": "По умолчанию персонаж может накапливать",
+      "tag": "p",
+      "guide": "tech",
+      "text": "Запас ⚙ и 🗲 показывает вкладка <strong>Силы</strong> → <strong>Тех</strong>. Кнопка <strong>Активировать</strong> в строке Техночуда бросит тест и спишет цену сама."
+    },
+    {
+      "id": "core-ritualy",
+      "book": "core",
+      "page": "M6bpxyBJAnhwgMLl",
+      "after": "Описывает возможные последствия провала",
+      "tag": "p",
+      "guide": "psy",
+      "text": "Ритуал с листа начинает кнопка 🕯 на вкладке <strong>Мистика</strong>. Общий ритуал с ассистентами и жертвами собирают в окне <strong>Завеса и Мистика</strong>: оно открывается значком «Doom BC» слева от карты."
+    },
+    {
+      "id": "core-nasledie",
+      "book": "core",
+      "page": "tYDG1hmxJecxENZ4",
+      "after": "Если персонаж не имеет Оружия Наследия,",
+      "tag": "p",
+      "guide": "psy",
+      "text": "Откройте лист любимого оружия и нажмите <strong>⚜ Возвысить (тест Inf)</strong>."
+    },
+    {
+      "id": "core-demonicheskoe",
+      "book": "core",
+      "page": "vCzC3UKTM3JSJizG",
+      "after": "При создании Демонического оружия, оно п",
+      "tag": "p",
+      "guide": "psy",
+      "text": "Демона в оружие заключают в окне <strong>Завеса и Мистика</strong>, на вкладке <strong>Осквернение</strong>: перетащите туда оружие и демона."
+    },
+    {
+      "id": "core-vyazi",
+      "book": "core",
+      "page": "F0oVsVnEo6VHtfia",
+      "after": "Редкость, указанная для вязи, отображает",
+      "tag": "p",
+      "guide": "psy",
+      "text": "Перетащите вязь на лист персонажа, откройте её и в разделе <strong>Установка</strong> выберите броню, на которую она нанесена."
+    },
+    {
+      "id": "core-enuntsiya",
+      "book": "core",
+      "page": "grSqH8owOo9jfja0",
+      "after": "Произнесение Энунциации дает такой же эф",
+      "tag": "p",
+      "guide": "psy",
+      "text": "Свои фразы заводят на вкладке <strong>Мистика</strong> кнопкой <strong>＋ Создать</strong>, а в игре нажимают <strong>Произнести</strong>."
+    },
+    {
+      "id": "core-ochki-beschestiya",
+      "book": "core",
+      "page": "XlKtIoCGEmmm2Xd8",
+      "after": "Персонаж может использовать несколько эт",
+      "tag": "p",
+      "guide": "infamy",
+      "text": "Нажмите счётчик <strong>Бесчестие</strong> в шапке листа, и откроется список трат, доступных при вашей Порче. Бонус до броска добавляют прямо в окне теста или атаки."
+    },
+    {
+      "id": "core-porcha",
+      "book": "core",
+      "page": "ac5mnTfP6WIC8zCg",
+      "after": "Персонажи получают Порчу в основном вмес",
+      "tag": "p",
+      "guide": "infamy",
+      "text": "Мутации и Дары лежат на листе: <strong>Бой</strong> → <strong>Тело</strong> → <strong>Скверна</strong>. Кнопка 🎲 бросает по таблице, «＋» открывает список."
+    },
+    {
+      "id": "core-vozvyshenie",
+      "book": "core",
+      "page": "W9OccEHQj8rxgFCF",
+      "after": "Персонаж, достигший Cor 100, и Inf 100,",
+      "tag": "p",
+      "guide": "infamy",
+      "text": "У Демон-Принца свой лист. Возвышение на нём проводит вкладка <strong>Апофеоз</strong>."
+    },
+    {
+      "id": "core-kraft",
+      "book": "core",
+      "page": "c9OjamowobbjXXiC",
+      "after": "В конечном счете решение о сложности и Б",
+      "tag": "p",
+      "guide": "craft",
+      "text": "Крафт ведут на вкладке <strong>Мир</strong> → <strong>Крафт</strong> или в общем окне <strong>Мастерская</strong>: оно открывается значком «Doom BC» слева от карты. Чтобы персонаж попал в список, отметьте в окне <strong>Настройки листа</strong> пункт <strong>Доступен для ремёсел</strong>."
+    },
+    {
+      "id": "core-bolezni",
+      "book": "core",
+      "page": "yktl5FNXkvbEO4N9",
+      "after": "Большинство болезней заразно и передаетс",
+      "tag": "p",
+      "guide": "wounds",
+      "text": "Болезнь перетаскивают на вкладку <strong>Тело</strong>. Кнопка 🎲 в её строке бросает тест заражения."
+    },
+    {
+      "id": "core-bezumie",
+      "book": "core",
+      "page": "SfCQeRGH3ys0DTGx",
+      "after": "Когда персонаж проваливает тест против С",
+      "tag": "p",
+      "guide": "infamy",
+      "text": "На вкладке <strong>Показатели</strong> нажмите INS и выберите <strong>💥 Травма</strong> или <strong>🎲 Расстройство (d100)</strong>. Полученное хранится на листе: <strong>Бой</strong> → <strong>Тело</strong> → <strong>Разум</strong>."
+    },
+    {
+      "id": "core-verhom",
+      "book": "core",
+      "page": "P1x2FVQhNq8IrZD3",
+      "after": "том с этим Навыком +0 (с обычным штрафом –20 за неизученный Навык). Su",
+      "tag": "p",
+      "guide": "mount",
+      "text": "Перетащите лист скакуна или байка в раздел <strong>Верхом</strong> на вкладке <strong>Бой</strong>. После этого его скорость, поворот и занос появятся рядом с вашими действиями."
+    },
+    {
+      "id": "core-golod",
+      "book": "core",
+      "page": "0pZAPAIOAuL93eYJ",
+      "after": "Недоедание и голод гораздо труднее оцени",
+      "tag": "p",
+      "guide": "wounds",
+      "text": "Жажду, голод и сон считает Календарь. Поесть, попить и поспать можно на листе: <strong>Бой</strong> → <strong>Тело</strong> → <strong>Жизнеобеспечение</strong>. МИ отключает счёт настройкой <strong>Голод, жажда и сон по Календарю</strong>."
+    },
+    {
+      "id": "core-zhara",
+      "book": "core",
+      "page": "0pZAPAIOAuL93eYJ",
+      "after": "Далее приведены примеры возможных зон жа",
+      "tag": "p",
+      "guide": "gm-scene",
+      "text": "МИ задаёт жару, холод, радиацию и нехватку воздуха в окне <strong>Окружающая Среда</strong>: оно открывается значком «Doom BC» слева от карты."
+    },
+    {
+      "id": "core-genosemya",
+      "book": "core",
+      "page": "0UF2GERCprTGnqXk",
+      "after": "Органы Геносемени, их природа и эффекты,",
+      "tag": "p",
+      "guide": "wounds",
+      "text": "Органы, уже вживлённые вашему космодесантнику, лист показывает на вкладке <strong>Тело</strong>, в разделе <strong>Геносемя</strong>: <strong>Бой</strong> → <strong>Тело</strong>."
+    },
+    {
+      "id": "machines-ekipazh",
+      "book": "machines",
+      "page": "nCkN4iDdukzAqO5I",
+      "after": "Не участвует в работе машины.",
+      "tag": "ul",
+      "guide": "vehicle",
+      "text": "На листе Техники откройте вкладку <strong>Экипаж</strong>, создайте места кнопкой <strong>Добавить места</strong> и перетащите на них персонажей."
+    },
+    {
+      "id": "machines-landshaft",
+      "book": "machines",
+      "page": "YvVDI6RTlsnY8zfr",
+      "after": "Тесты Трудного Ландшафта получают бонус",
+      "tag": "p",
+      "guide": "vehicle",
+      "text": "Этот тест бросает кнопка <strong>Трудный Ландшафт</strong> на вкладке <strong>Бой</strong> листа Техники."
+    },
+    {
+      "id": "machines-orudiya",
+      "book": "machines",
+      "page": "PUIfukKnLcYwjyAn",
+      "after": "– диапазон углов вертикальной наводки,",
+      "tag": "ul",
+      "guide": "vehicle",
+      "text": "Оператора, установку и углы наводки задают у каждого орудия на вкладке <strong>Бой</strong> листа Техники: <strong>Место (оператор)</strong>, <strong>Установка</strong>, <strong>ГН</strong>, <strong>ВН</strong>."
+    },
+    {
+      "id": "machines-povrezhdeniya",
+      "book": "machines",
+      "page": "mBnwFSXzjWgx0OHh",
+      "after": "Как машины получают и переносят урон:",
+      "tag": "p",
+      "guide": "vehicle",
+      "text": "Сторону брони и часть машины система определяет сама. Поломки и эффекты видны на вкладке <strong>Обзор</strong> листа Техники, в разделе <strong>Состояние машины</strong>."
+    },
+    {
+      "id": "machines-remont",
+      "book": "machines",
+      "page": "36CD4mLE5YujWVv0",
+      "after": "Машины Ксеносов:",
+      "tag": "ul",
+      "guide": "vehicle",
+      "text": "Чинит машину кнопка <strong>Ремонт</strong> на вкладке <strong>Бой</strong> листа Техники."
+    },
+    {
+      "id": "battles-sbor",
+      "book": "battles",
+      "page": "nQtq49Qz8d0bA2X5",
+      "after": "",
+      "tag": "",
+      "guide": "formation",
+      "text": "Войско живёт на листе «Формирование». МИ открывает этот вид актёров настройкой мира <strong>«Книга Битв»</strong>. Род войск, размер и подготовку выбирают на вкладке <strong>Часть</strong>."
+    },
+    {
+      "id": "battles-prikazy",
+      "book": "battles",
+      "page": "qgEGD9ND3p9AMlt8",
+      "after": "Приказами называются распоряжения, отдан",
+      "tag": "p",
+      "guide": "formation",
+      "text": "Приказ отдают на вкладке <strong>Приказы</strong> листа Формирования кнопкой <strong>Отдать</strong>."
+    },
+    {
+      "id": "battles-ataki",
+      "book": "battles",
+      "page": "640yUhwGOikNRuXu",
+      "after": "Каждое формирование определяет урон, зат",
+      "tag": "p",
+      "guide": "formation",
+      "text": "На вкладке <strong>Бой</strong> листа Формирования бьёт кнопка <strong>Атаковать формирование</strong>, а потери записывает <strong>Получить урон</strong>."
+    },
+    {
+      "id": "battles-sobytiya",
+      "book": "battles",
+      "page": "rFOTRTgT2Jwz5uuy",
+      "after": "Ключевыми событиями называют мгновения м",
+      "tag": "p",
+      "guide": "formation",
+      "text": "События бросают на вкладке <strong>События</strong> листа Формирования. Кто из персонажей придан части, отмечают на вкладке <strong>Часть</strong>."
+    },
+    {
+      "id": "chaos-zavesa",
+      "book": "chaos",
+      "page": "2Nv5gDOoo5UIpXNL",
+      "after": "Многие ритуалы и некоторые психосилы так",
+      "tag": "p",
+      "guide": "chaos",
+      "text": "Истончение Завесы на сцене хранит окно <strong>Завеса и Мистика</strong>: оно открывается значком «Doom BC» слева от карты."
+    },
+    {
+      "id": "chaos-minony",
+      "book": "chaos",
+      "page": "26gcx0JfLY1bVESD",
+      "after": "Низшие Демоны и Низшие Демонические Звер",
+      "tag": "p",
+      "guide": "chaos",
+      "text": "Демона-миньона собирает тот же генератор: <strong>Мир</strong> → <strong>Социум</strong>, «+» в разделе <strong>Миньоны</strong> (у игрока без права создавать персонажей — через МИ)."
+    },
+    {
+      "id": "power-shlem",
+      "book": "power-armour",
+      "page": "G0h3SkAXWSH5AEXe",
+      "after": "Находясь в бою, персонаж может надеть шл",
+      "tag": "p",
+      "guide": "helmet",
+      "text": "Снять шлем можно на вкладке <strong>Бой</strong>: отметьте <strong>Шлем снят</strong>, и лист сам пересчитает броню и отключит системы шлема. Правило включает МИ настройкой мира <strong>Броня без шлема</strong>."
+    },
+    {
+      "id": "power-istorii",
+      "book": "power-armour",
+      "page": "N1pnM5rCuTpmf5lw",
+      "after": "Сначала требуется определить, какая имен",
+      "tag": "p",
+      "guide": "histories",
+      "text": "Историю брони бросают на листе самой брони. Правило включает МИ настройкой мира <strong>Истории силовой брони</strong>."
+    },
+    {
+      "id": "origins-miry",
+      "book": "origins-book",
+      "page": "qW3fIRJTZ8JAoWCd",
+      "after": "Это — опциональный этап создания персона",
+      "tag": "p",
+      "guide": "origins",
+      "text": "В мастере создания Родной мир выбирают на этапе <strong>Происхождение</strong>. Выбор появляется, если МИ включил настройку мира <strong>Происхождения</strong>."
+    },
+    {
+      "id": "divinations",
+      "book": "divinations-book",
+      "page": "TnAWKkdYT3mxMuIE",
+      "after": "",
+      "tag": "",
+      "guide": "divinations",
+      "text": "Предсказание бросают в мастере создания на этапе <strong>Происхождение</strong>. Оно доступно, если МИ включил настройку мира <strong>Предсказания</strong>."
+    },
+    {
+      "id": "aeldari-vhod",
+      "book": "aeldari",
+      "page": "kuV9oFX6xViZawpT",
+      "after": "",
+      "tag": "",
+      "guide": "aeldari",
+      "text": "Расы аэльдари выбирают в мастере создания на этапе <strong>Происхождение</strong>. В списке они есть, пока у МИ включена настройка мира <strong>«Книга Эльдар»</strong>."
+    },
+    {
+      "id": "vetvi-vhod",
+      "book": "aeldari-branches",
+      "page": "0asqUaDJ5E8lIEgr",
+      "after": "",
+      "tag": "",
+      "guide": "aeldari",
+      "text": "Расы этой книги тоже выбирают в мастере создания на этапе <strong>Происхождение</strong>. Прошлое и Пути ведёт лист персонажа, а у гемункула на нём есть своя вкладка <strong>Гемункул</strong>."
+    },
+    {
+      "id": "eldar-tekhnika-vhod",
+      "book": "eldar-vehicles",
+      "page": "r56IBiR0ktiiVJTC",
+      "after": "",
+      "tag": "",
+      "guide": "aeldari",
+      "text": "Машины друкхари МИ берёт готовыми из компендиума техники. Машины азуриан, арлекинов и экзодитов пока есть только в тексте книги, их листы МИ заводит сам."
+    },
+    {
+      "id": "bolezni-vhod",
+      "book": "diseases",
+      "page": "a1wmAdJPxBuy7b8f",
+      "after": "",
+      "tag": "",
+      "guide": "diseases",
+      "text": "Болезнь перетаскивают из компендиума болезней на лист: <strong>Бой</strong> → <strong>Тело</strong>. Готовы пока не все болезни этой книги: недостающую заводят там же кнопкой «＋»."
+    },
+    {
+      "id": "obolochki-vhod",
+      "book": "daemonic-shells",
+      "page": "aeHsJbzC9FjQ0c9L",
+      "after": "",
+      "tag": "",
+      "guide": "shells",
+      "text": "Готовых листов этих оболочек в компендиуме пока нет. МИ берёт похожую демоническую машину из компендиума техники и вписывает числа из книги."
+    },
+    {
+      "id": "zhaba-vhod",
+      "book": "toad-psykers",
+      "page": "SN4eys409kC5OFW8",
+      "after": "",
+      "tag": "",
+      "guide": "toad",
+      "text": "Большая часть психосил этой книги пока есть только в тексте. Такую силу заводят на листе кнопкой «＋»: <strong>Силы</strong> → <strong>Мистика</strong>. Таро Императора раскладывает окно <strong>Завеса и Мистика</strong>."
+    },
+    {
+      "id": "nekrony-vhod",
+      "book": "necrons",
+      "page": "jjEUgg6P20fXuc3D",
+      "after": "",
+      "tag": "",
+      "guide": "necrons",
+      "text": "Готовых листов некронов в компендиуме пока нет. Врага по тексту книги МИ собирает окном <strong>Конвертер профиля</strong> на вкладке «Актёры»."
+    },
+    {
+      "id": "tiranidy-vhod",
+      "book": "tyranids",
+      "page": "koZyswXtYxET0jXf",
+      "after": "",
+      "tag": "",
+      "guide": "tyranids",
+      "text": "Готовых листов тиранидов в компендиуме пока нет. Врага по тексту книги МИ собирает окном <strong>Конвертер профиля</strong> на вкладке «Актёры»."
+    }
+  ]
+}

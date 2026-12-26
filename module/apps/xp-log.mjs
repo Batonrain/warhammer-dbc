@@ -37,11 +37,11 @@ export class XpLogApp extends HandlebarsApplicationMixin(ApplicationV2) {
   };
 
   constructor(actor, options = {}) {
-    super({ id: `wh-xplog-${actor.id}`, ...options });
-    this.actorId = actor.id;
+    super({ id: `wh-xplog-${actor.uuid.replaceAll(".", "-")}`, ...options });
+    this.actorId = actor.uuid;   // uuid: у несвязанного токена свой актор, не заготовка мира
   }
 
-  get actor() { return game.actors.get(this.actorId); }
+  get actor() { return fromUuidSync(this.actorId); }
   get title() { return `Журнал опыта — ${this.actor?.name || ""}`; }
 
   async _prepareContext() {
@@ -62,13 +62,13 @@ const _instances = new Map();
 
 export function openXpLog(actor) {
   if (!actor) return null;
-  let app = _instances.get(actor.id);
-  if (!app) { app = new XpLogApp(actor); _instances.set(actor.id, app); }
+  let app = _instances.get(actor.uuid);
+  if (!app) { app = new XpLogApp(actor); _instances.set(actor.uuid, app); }
   app.render(true);
   return app;
 }
 
 Hooks.on("updateActor", (actor, changes) => {
-  const app = _instances.get(actor.id);
+  const app = _instances.get(actor.uuid);
   if (app?.rendered && changes.system?.experience) app.render(false);
 });

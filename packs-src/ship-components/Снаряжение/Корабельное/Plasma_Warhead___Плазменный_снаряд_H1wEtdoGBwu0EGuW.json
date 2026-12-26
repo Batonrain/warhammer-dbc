@@ -1,0 +1,33 @@
+{
+  "name": "Plasma Warhead / Плазменный снаряд",
+  "type": "cargo",
+  "img": "systems/warhammer-dbc/assets/item-icons/cargo.svg",
+  "folder": "A5wlQLwdGs16QtMC",
+  "system": {
+    "cargoType": "ammo",
+    "lc": 1,
+    "quantity": 1,
+    "quality": "common",
+    "baseRarity": "",
+    "rarity": 3,
+    "description": "<p><strong>Урон 2d5+5 · Explosive, Penetrating (Armour) · Штук за Успех: 3</strong></p><p>Вместо массивного разрывного снаряда — крайне нестабильная плазменная макро-бомба. Заключить такое количество плазмы в единый заряд — задача, сопряжённая с немалой опасностью: даже находясь в стволе, боеголовка балансирует на грани детонации.</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIII: Снаряжение, «Снаряды нова-орудия», стр. 173"
+  },
+  "_id": "H1wEtdoGBwu0EGuW",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!H1wEtdoGBwu0EGuW"
+}

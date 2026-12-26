@@ -243,3 +243,10 @@ section.settings button, .settings-sidebar button, #game-settings button,
    Foundry ставит её полосу слева, у самых иконок. */
 body { --color-scrollbar: var(--wh-cg-border2); }
 #sidebar-content #chat .chat-scroll { direction: ltr; scrollbar-gutter: stable; }
+
+/* Книги в светлой теме: окно красит текст в светло-зелёный (.window-content выше), а страница журнала
+   в светлой теме — пергамент. Возвращаем тёмный текст ядра; врезки (.wh-logis-note) держат свои цвета. */
+body.theme-light .sheet.journal-entry:not(.theme-dark) .journal-entry-content,
+.sheet.journal-entry.theme-light .journal-entry-content {
+  color: var(--color-text-primary, #1b1610);
+}

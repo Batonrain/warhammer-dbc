@@ -77,7 +77,7 @@ export class SquadData extends foundry.abstract.TypeDataModel {
       }, { label: "Подробный приказ" }),
       briefing: new SchemaField({ successes: num(0, "Успехи") }, { label: "Инструктаж" }),
       notes:   new HTMLField({ initial: "", label: "Заметки" }),
-      gmNotes: new HTMLField({ initial: "", label: "Заметки ГМ" })
+      gmNotes: new HTMLField({ initial: "", label: "Заметки МИ" })
     };
   }
 }

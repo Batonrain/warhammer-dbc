@@ -100,7 +100,7 @@ export async function rollLaserDotNotice(actorUuid, attackerUuid, knows) {
   const actor = await fromUuid(actorUuid).catch(() => null);
   if (!actor) { ui.notifications.warn("⚠️ Цель не найдена."); return false; }
   if (knows) { ui.notifications.info(`${actor.name} уже знает, где стрелок — замечать нечего.`); return false; }
-  if (!actor.isOwner && !game.user?.isGM) { ui.notifications.warn(`⚠️ Нет прав бросать за ${actor.name} — тест проведёт его владелец или ГМ.`); return false; }
+  if (!actor.isOwner && !game.user?.isGM) { ui.notifications.warn(`⚠️ Нет прав бросать за ${actor.name} — тест проведёт его владелец или МИ.`); return false; }
   const shooter = await fromUuid(attackerUuid || "").catch(() => null);
   const base = awarenessBase(actor) + LASER_DOT_TEST_MOD;
   const ruleMods = collectTestMods(actor, { kind: "skill", skill: "awareness", char: "per" });

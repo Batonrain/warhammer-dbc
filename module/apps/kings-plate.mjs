@@ -16,6 +16,7 @@ import { esc } from "../helpers/utils.mjs";
 import { corBonusOf } from "../rules/astartes-elite-common.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
+import { handOffToGM } from "../combat/gm-run.mjs";
 
 export { isKingsPlateItem };
 
@@ -37,9 +38,9 @@ export async function reconcileKingsPlateToFit(actor) {
 }
 
 /** Нажатие кнопки на листе Таланта: поглотить текущую цель-Рой. */
-export async function useKingsPlate(actor, item) {
+export async function useKingsPlate(actor, item, { target: given = null } = {}) {
   if (!isKingsPlateItem(item) || !actor) return;
-  const target = [...(game.user.targets ?? [])][0]?.actor || null;
+  const target = given ?? [...(game.user.targets ?? [])][0]?.actor ?? null;
   if (!target) {
     ui.notifications?.warn("Нет цели — наведите инструмент «Target» на Рой в базовом контакте.");
     return;
@@ -48,6 +49,7 @@ export async function useKingsPlate(actor, item) {
     ui.notifications?.warn(`«${target.name}» не Орда/Рой — поглощать можно только Орду.`);
     return;
   }
+  if (handOffToGM(actor, "kingsPlate", { itemId: item.id, targetUuid: target.uuid }, [target])) return;
   const magnitude = Number(target.system?.magnitude?.value) || 0;
   const prevContribution = Number(actor.getFlag(FLAG, KINGS_PLATE_FLAG)) || 0;
   const result = kingsPlateGrant(actor.system, prevContribution, magnitude);

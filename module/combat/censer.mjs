@@ -21,6 +21,7 @@ import { esc } from "../helpers/utils.mjs";
 import { resolveWeaponPropsList, buildTargetEffectButtons } from "./weapon-properties.mjs";
 import { bloodHitLocation } from "../rules/blood-replacement.mjs";
 import { HIT_LOCATIONS } from "../constants/combat.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 const propKeys = sys => (Array.isArray(sys?.weaponProps) ? sys.weaponProps : []).map(p => typeof p === "string" ? p : p?.key);
 
@@ -138,5 +139,5 @@ export async function censerAfterAttack(actor, weapon, target = null) {
   }
   const content = `<div class="wh-roll-result"><div class="roll-header">${lines.join("<br>")}</div>${
     blocks.length ? `<div class="roll-apply-dmg-section">${blocks.join("")}</div>` : ""}</div>`;
-  await ChatMessage.create({ speaker, content, rolls });
+  await ChatMessage.create(rollModeData({ speaker, content, rolls }));
 }

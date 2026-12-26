@@ -238,7 +238,7 @@ export async function grantEliteGear(actor, doc, opts = {}) {
       const made = await game.actors.importFromCompendium(ref.pack, ref.id, { ownership: actor.ownership ?? undefined }, { clearOwnership: false })
         .catch(() => null);
       if (made) granted.push(`${made.name} — машина в мире (папка Акторов)`);
-      else plan.manual.push(`машина ${spec.raw || spec.name}: не удалось создать в мире (нужен ГМ или право создавать Акторов)`);
+      else plan.manual.push(`машина ${spec.raw || spec.name}: не удалось создать в мире (нужен МИ или право создавать Акторов)`);
       continue;
     }
     const gdoc = await ref.pack.getDocument(ref.id);

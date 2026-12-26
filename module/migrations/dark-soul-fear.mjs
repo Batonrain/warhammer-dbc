@@ -54,7 +54,7 @@ async function migrateOne(owner, items, mechanics) {
 }
 
 export async function migrateDarkSoulFear({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Тёмная Душа: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Тёмная Душа: только для МИ."); return; }
   const pack = game.packs?.get("warhammer-dbc.mutations");
   const docs = pack ? await pack.getDocuments() : [];
   const src = docs.find(d => isDarkSoul(d) && hasNewEntry(d));

@@ -34,6 +34,8 @@ import { postTestCard } from "../helpers/test-card.mjs";
 import { applyCharDamage } from "../combat/char-damage.mjs";
 import { DEFAULT_RECOVERY_HOURS } from "../rules/char-loss.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { handOffToGM } from "../combat/gm-run.mjs";
+import { itemHasName } from "../rules/predicates.mjs";
 
 const NS = "warhammer-dbc";
 const ICON = rollIcon("skull", "#c86bff");
@@ -110,10 +112,16 @@ export async function attemptPossessionAttack(actor) {
     `Счёт: ${tally} ${step.delta >= 0 ? "+" : "−"} ${Math.abs(step.delta)} = <b>${step.tally}</b> (нужно ±${POSSESSION_GOAL})`];
 
   if (step.outcome === "possessed") {
+    // Хост почти всегда чужой: вселение исполняет ГМ; ГМа нет — счёт борьбы не стирается (аудит 25.12).
+    const relayed = !game.user?.isGM && target.isOwner === false;
+    if (relayed && !game.users?.activeGM) {
+      ui.notifications?.warn(`${target.name} не ваш, а МИ нет в игре — вселение записать некому, счёт борьбы сохранён.`);
+      return step;
+    }
+    const bonus = relayed ? (handOffToGM(actor, "possessHost", { targetUuid: target.uuid }, [target]), null) : await possessHost(target, actor);
     await actor.unsetFlag(NS, POSSESSION_ATTACK_FLAG);
-    const bonus = await possessHost(target, actor);
     lines.push(`<span class="roll-success">${esc(actor.name)} вселяется в ${esc(target.name)}!</span>`
-      + ` Хост получает +10 S, +10 T и +${bonus} Ран (1d10+3); действует на Инициативе демона.`);
+      + ` Хост получает +10 S, +10 T и +${bonus ?? "1d10+3 (бросает МИ)"} Ран${bonus == null ? "" : " (1d10+3)"}; действует на Инициативе демона.`);
   } else if (step.outcome === "repelled") {
     await actor.unsetFlag(NS, POSSESSION_ATTACK_FLAG);
     const barredMap = { ...(actor.getFlag(NS, POSSESSION_BARRED_FLAG) ?? {}), [possessionBarKey(target.uuid)]: worldTime };
@@ -135,6 +143,9 @@ export async function attemptPossessionAttack(actor) {
   }, { rolls: [mine.roll, ...(theirs.rolls ?? [theirs.roll]), ...(mine.extraRolls ?? [])] });
   return step;
 }
+
+/** Черта Possession у демона — ГМ сверяет её, вселяя за игрока (combat/gm-run.mjs). */
+export const hasPossession = actor => [...(actor?.items ?? [])].some(i => i?.type === "trait" && itemHasName(i, "Possession"));
 
 /** Вселение: контроль над телом, +10 S/T эффектом, +1d10+3 Ран. */
 export async function possessHost(host, possessor) {

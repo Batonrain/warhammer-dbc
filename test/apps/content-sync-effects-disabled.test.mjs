@@ -43,7 +43,7 @@ describe("сверка эффектов уважает выключенное в
     const pack = { effects: { contents: [fx("Бонус Силы")] }, system: {} };
     await replaceItemEffects(item, pack);
     expect(item.created).toHaveLength(1);
-    expect(item.created[0].disabled, "ГМ выключил правило — сверка включила обратно").toBe(true);
+    expect(item.created[0].disabled, "МИ выключил правило — сверка включила обратно").toBe(true);
   });
 
   it("включённый эффект остаётся включённым", async () => {

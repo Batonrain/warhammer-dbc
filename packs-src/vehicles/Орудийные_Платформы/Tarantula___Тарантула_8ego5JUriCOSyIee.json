@@ -58,8 +58,8 @@
         "profileLabel": "",
         "profiles": [],
         "reload": "2",
-        "magazineCur": 15,
-        "magazineMax": 15,
+        "magazineCur": 60,
+        "magazineMax": 60,
         "rof_single": 1,
         "rof_semi": 0,
         "rof_full": 0,
@@ -81,7 +81,8 @@
             "key": "spray"
           },
           {
-            "key": "linger"
+            "key": "linger",
+            "rating": "1d5"
           },
           {
             "key": "twinLinked"

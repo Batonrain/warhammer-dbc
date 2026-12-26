@@ -114,8 +114,8 @@ beforeEach(() => {
   globalThis.game = { ...globalThis.game, user: { isGM: true }, scenes: [] };
 });
 
-describe("processVortexTurnStart: гейты (не-ГМ/нет актора/чужой контролёр/отключено)", () => {
-  it("не-ГМ — ничего не делает", async () => {
+describe("processVortexTurnStart: гейты (не-МИ/нет актора/чужой контролёр/отключено)", () => {
+  it("не-МИ — ничего не делает", async () => {
     globalThis.game.user.isGM = false;
     const behavior = fakeBehavior();
     const { scene } = fakeRegion(behavior);

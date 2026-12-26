@@ -145,8 +145,11 @@ export function warSeerEvasionMod(defender, attacker, combatId = "") {
 
 /** Убийца Ведьм: эта рукопашная атака получает Sanctified (метка ставится кнопкой за Очко). */
 export function witchslayerArmed(actor, { isMelee = false } = {}) {
-  return isMelee && !!(actor?.flags?.[NS]?.[WITCHSLAYER_FLAG] ?? actor?.getFlag?.(NS, WITCHSLAYER_FLAG));
+  const v = actor?.flags?.[NS]?.[WITCHSLAYER_FLAG] ?? actor?.getFlag?.(NS, WITCHSLAYER_FLAG);
+  // «any» — атака получателя Личной Команды: книга не ограничивает её рукопашной.
+  return v === WITCHSLAYER_ANY || (isMelee && !!v);
 }
+export const WITCHSLAYER_ANY = "any";
 
 /**
  * Источник правил «vitkis»: бонусы Провидца Войны к броскам самого Виткиса и

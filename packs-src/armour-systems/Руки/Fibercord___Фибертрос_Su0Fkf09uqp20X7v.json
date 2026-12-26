@@ -94,7 +94,7 @@
               "equipQty": 1,
               "equipSourceUuid": "Compendium.warhammer-dbc.weapons.Item.PJ80PHM3R7ME8dIl",
               "equipSourceName": "Fibercord / Трос-Опутыватель (Фибертрос)",
-              "equipSourceImg": "systems/warhammer-dbc/assets/item-icons/weapon-ranged.svg",
+              "equipSourceImg": "systems/warhammer-dbc/assets/item-icons/weapon-basic.svg",
               "equipCategoryPack": "weapons",
               "equipWeaponType": "",
               "equipWeaponProp": "",

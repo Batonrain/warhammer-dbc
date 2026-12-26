@@ -48,7 +48,7 @@ async function migrateOneActor(actor) {
 }
 
 export async function migratePactDisorderGrant({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Расстройства Пактов: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Расстройства Пактов: только для МИ."); return; }
   let fixed = 0, failed = 0;
   const guarded = async (what, fn) => {
     try { fixed += await fn(); }

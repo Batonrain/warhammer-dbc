@@ -50,7 +50,7 @@ export function initShieldAnchorHooks() {
  *   lantern       — включить фонарь и выдать атакующему попадание Blinding (X) (кнопка эффекта).
  */
 export async function performGuardSpend(defender, { kind, weaponId = "", attackerUuid = "", banked = false, message = null } = {}) {
-  if (!defender?.isOwner) return ui.notifications.warn("⚠️ Это тратит владелец парировавшего (или ГМ).");
+  if (!defender?.isOwner) return ui.notifications.warn("⚠️ Это тратит владелец парировавшего (или МИ).");
   const attacker = attackerUuid ? await fromUuid(attackerUuid).catch(() => null) : null;
   if (!attacker) return ui.notifications.warn("⚠️ Атаковавший не найден.");
   const { runCardOnce } = await import("./card-once.mjs");

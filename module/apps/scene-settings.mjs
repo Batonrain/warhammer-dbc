@@ -126,7 +126,7 @@ export class SceneSettingsApp extends HandlebarsApplicationMixin(ApplicationV2) 
 
 let _instance = null;
 export function openSceneSettings(tab = null) {
-  if (!game.user.isGM) { ui.notifications?.info("Настройки сцены доступны только Мастеру."); return null; }
+  if (!game.user.isGM) { ui.notifications?.info("Настройки сцены доступны только МИ."); return null; }
   if (!_instance) _instance = new SceneSettingsApp();
   if (tab === "env" || tab === "veil") _instance.ssTab = tab;
   _instance.render(true);

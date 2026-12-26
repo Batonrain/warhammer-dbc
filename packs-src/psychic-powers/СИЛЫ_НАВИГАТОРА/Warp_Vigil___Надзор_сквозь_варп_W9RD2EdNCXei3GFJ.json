@@ -1,0 +1,43 @@
+{
+  "name": "Warp Vigil / Надзор сквозь варп",
+  "type": "navigatorPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/navigatorpower.svg",
+  "folder": "44Ml1MZpocd19DOu",
+  "system": {
+    "notes": "",
+    "isSustained": false,
+    "sustainedDegree": null,
+    "damage": "",
+    "damageType": "energy",
+    "penetration": 0,
+    "xpCost": 150,
+    "requirement": "P 35, Dodge +0",
+    "action": "full",
+    "sustainable": false,
+    "testChar": "per",
+    "testMod": 0,
+    "opposed": false,
+    "range": "Сам",
+    "powerKind": "Концентрация",
+    "effect": "Лишнее Избегание в раунд до конца сцены",
+    "description": "<p>Навигатор, ведущий корабль сквозь варп, привык мгновенно отвечать на капризы имматериума. В схватке это чутьё позволяет ему уйти от удара за миг до того, как удар нанесён.</p><p>Пройдя тест <strong>P</strong><strong> +0</strong>, навигатор до конца сцены может совершать ещё одно Избегание в раунд. Дополнительное Избегание тратит Полудействие его следующего хода.</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Силы навигаторов», стр. 154"
+  },
+  "_id": "W9RD2EdNCXei3GFJ",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!W9RD2EdNCXei3GFJ"
+}

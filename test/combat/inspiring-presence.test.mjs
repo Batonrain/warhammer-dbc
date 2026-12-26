@@ -60,7 +60,7 @@ describe("canInspire / inspireBlockReason", () => {
   });
   it("причина недоступности: нет Очков / некому списать", () => {
     expect(inspireBlockReason({ pool: 0, canSpend: true })).toMatch(/нет Очков/);
-    expect(inspireBlockReason({ pool: 2, canSpend: false })).toMatch(/нет ГМа/);
+    expect(inspireBlockReason({ pool: 2, canSpend: false })).toMatch(/нет МИ/);
     expect(inspireBlockReason({ pool: 2, canSpend: true })).toBe("");
   });
 });
@@ -112,7 +112,7 @@ describe("spendInspiringInfamy", () => {
     expect(champ.system.fate.value).toBe(1);
   });
 
-  it("чужой Чемпион — просьба к ГМу по сокету", async () => {
+  it("чужой Чемпион — просьба к МИ по сокету", async () => {
     const sent = [];
     globalThis.game = { ...savedGame, users: { activeGM: { id: "gm" } }, user: { id: "u1" },
       socket: { emit: (_ch, data) => sent.push(data) } };
@@ -122,7 +122,7 @@ describe("spendInspiringInfamy", () => {
     expect(sent[0]).toMatchObject({ action: "inspiringPresenceSpend", championUuid: "Actor.champ", borrowerUuid: "Actor.ally" });
   });
 
-  it("чужой Чемпион и нет ГМа — не списать", async () => {
+  it("чужой Чемпион и нет МИ — не списать", async () => {
     globalThis.game = { ...savedGame, users: { activeGM: null } };
     const champ = actor("champ", { champion: true, fate: 2, owner: false });
     expect(await spendInspiringInfamy(champ, actor("ally"))).toBeNull();
@@ -181,7 +181,7 @@ describe("applyInspiringRefundRelay", () => {
 // откуда списал (по spendId запроса), и возврат идёт туда же.
 import { applyInspiringSpendRelay, relayedSpendOf } from "../../module/combat/inspiring-presence.mjs";
 
-describe("временное Очко Чемпиона через ГМа", () => {
+describe("временное Очко Чемпиона через МИ", () => {
   let savedFromUuid;
   beforeEach(() => { savedFromUuid = globalThis.fromUuid; });
   afterEach(() => { globalThis.fromUuid = savedFromUuid; });
@@ -196,7 +196,7 @@ describe("временное Очко Чемпиона через ГМа", () =>
     return champ;
   }
 
-  it("игрок шлёт spendId; ГМ списал временное — запись запомнена", async () => {
+  it("игрок шлёт spendId; МИ списал временное — запись запомнена", async () => {
     const champ = champWithTemp();
     const ally = actor("ally");
     ally.testUserPermission = () => true;
@@ -214,7 +214,7 @@ describe("временное Очко Чемпиона через ГМа", () =>
     expect(relayedSpendOf(champ, r.spendId)).toMatchObject({ temp: true, source: "Глас Божий" });
   });
 
-  it("возврат через ГМа по spendId — во временный запас, не в постоянный", async () => {
+  it("возврат через МИ по spendId — во временный запас, не в постоянный", async () => {
     const champ = champWithTemp();
     champ.flags["warhammer-dbc"] = { inspireRelaySpends: { s1: { temp: true, source: "Глас Божий", restriction: "" } } };
     const ally = actor("ally");

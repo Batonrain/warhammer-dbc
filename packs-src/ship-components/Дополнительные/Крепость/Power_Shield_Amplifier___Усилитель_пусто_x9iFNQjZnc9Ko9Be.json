@@ -1,0 +1,74 @@
+{
+  "name": "Power Shield Amplifier / Усилитель пустотных щитов",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "jLcHdh9jQMma4SY5",
+  "system": {
+    "kind": "supplemental",
+    "power": 3,
+    "space": 1,
+    "sp": 2,
+    "rarity": 3,
+    "quality": "common",
+    "hulls": "Все",
+    "aspects": "Advanced Shields (+1), Особое",
+    "description": "<p>На генераторы щитов ставят дополнительные катушки. Они берут энергию с плазмопроводов и усиливают поле.</p><p><strong>Усиление:</strong> если на корабле стоит ещё и узел Улучшенные накопители щита, капитан получает только один из двух бонусов. Advanced Shields (+1) этого узла не складывается с +1 VS от Сброса накопителя.</p>",
+    "notes": "",
+    "essential": false,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "",
+    "modValue": 0,
+    "shipProps": [
+      {
+        "key": "advancedShields",
+        "rating": 1
+      }
+    ],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 0,
+      "damage": "",
+      "crit": 0,
+      "range": 0,
+      "arc": ""
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Прочность», стр. 88"
+  },
+  "_id": "x9iFNQjZnc9Ko9Be",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!x9iFNQjZnc9Ko9Be"
+}

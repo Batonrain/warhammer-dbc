@@ -8,11 +8,11 @@
     "power": 12,
     "space": 5,
     "sp": 2,
-    "rarity": 1,
+    "rarity": 3,
     "quality": "common",
     "hulls": "Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "Location Requirements: ПБ, ЛБ",
-    "description": "",
+    "aspects": "Vapourisation, Location Requirements (ПБ, ЛБ)",
+    "description": "<p>Немногие корабли могут соответствовать требованиям по электропитанию, предъявляемым целой бортовой батареей, поэтому такое оружие встречается почти исключительно на линейных крейсерах и ещё больших боевых кораблях.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -51,9 +51,11 @@
       "damage": "1d10+2",
       "crit": 4,
       "range": 11,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 66"
   },
   "_id": "lcF7FPuE3gQuCzGW",
   "effects": [],

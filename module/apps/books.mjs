@@ -14,6 +14,7 @@ const SRC = "systems/warhammer-dbc/packs-src/books";
 
 /** Книга -> компендиум. slug совпадает с именем JSON и хвостом id пака. */
 export const BOOK_PACKS = [
+  { slug: "logis",            pack: "book-logis",            label: "Логис-келья" },
   { slug: "core",             pack: "book-core",             label: "DoomBC — Основная книга" },
   { slug: "machines",         pack: "book-machines",         label: "DoomBC — Машины" },
   { slug: "chaos",            pack: "book-chaos",            label: "DoomBC — Хаос" },
@@ -45,7 +46,8 @@ const STOP_NAMES = new Set([
   "Кровь", "Шок", "Металл", "Зверь", "Демон", "Псайкер", "Человек", "Мутация",
   "Knife", "Sword", "Shield", "Armour", "Armor", "Weapon", "Axe", "Spear", "Bow",
   "Net", "Whip", "Poison", "Fire", "Fear", "Force", "Will", "Blood", "Shock",
-  "Beast", "Daemon", "Psyker", "Human", "Mutation", "Common", "Basic", "Melee"
+  "Beast", "Daemon", "Psyker", "Human", "Mutation", "Common", "Basic", "Melee",
+  "Дракон", "Сосредоточение"   // корабль эльдар и ритуал Пустоты: в книгах это почти всегда другое
 ]);
 
 // ── Индекс ссылок ────────────────────────────────────────────────────────
@@ -119,6 +121,28 @@ function patternsFor(index) {
 }
 
 /**
+ * Совпадение — лишь первое слово более длинного термина, а не сам термин:
+ * «Rugged Hull» (свойство корабля) ≠ Черта «Rugged», «Enduring Spirit» ≠
+ * «Enduring», жирное «Древний и мудрый» ≠ Талант «Древний», «Кузница Титана»
+ * в кавычках ≠ инструмент «Кузница» (QA Книги Пустоты, 25.12).
+ * @param {string} text   текстовый кусок между тегами
+ * @param {number} at     где в нём начинается совпадение
+ * @param {string} hit    само совпадение
+ * @param {boolean} bold  кусок — весь текст жирного тега
+ */
+export function partOfLongerTerm(text, at, hit, bold) {
+  const after = text.slice(at + hit.length);
+  // Английский термин с заглавными словами: «Rugged Hull», «Void Shadow».
+  if (/^[A-Za-z][A-Za-z'-]*$/.test(hit) && /^ [A-Z][a-z]/.test(after)) return true;
+  // Название в «…» длиннее совпадения.
+  const before = text.slice(0, at);   // само имя может начинаться с «: «Мучитель»
+  if (before.lastIndexOf("«") > before.lastIndexOf("»") && !/^»/.test(after)) return true;
+  // Жирный термин продолжается дальше совпадения словом (рейтинг «(5)», двоеточие, запятая —
+  // не в счёт; перечень «Орки или Космодесант» — тоже: после «и/или» идёт новое имя с заглавной).
+  return bold && /^ \p{L}/u.test(after) && !/^ (?:и|или) (?:\p{Lu}|т\.)/u.test(after);
+}
+
+/**
  * Расставляет ссылки @UUID в HTML страницы.
  * Каждое название линкуется один раз на страницу и только в тексте —
  * содержимое тегов и уже существующие ссылки не трогаются.
@@ -133,8 +157,10 @@ export function linkify(html, index, { perPageLimit = 60 } = {}) {
   // Вставленные ссылки прячем под сентинел \0N\0: следующий шаблон
   // не должен найти совпадение внутри уже готового @UUID[...]{...}.
   const slots = [];
-  const link = (hit) => {
+  let chunk = "", tail = "", bold = false;
+  const link = (hit, _g, at) => {
     if (used.has(hit) || linked >= perPageLimit) return hit;
+    if (partOfLongerTerm(chunk + tail, at, hit, bold)) return hit;
     const uuid = index.get(hit);
     if (!uuid) return hit;
     used.add(hit); linked++;
@@ -142,11 +168,25 @@ export function linkify(html, index, { perPageLimit = 60 } = {}) {
     return `\0${slots.length - 1}\0`;
   };
 
+  // Ссылки, уже стоящие в тексте (таблица эскадр Книги Пустоты), — тоже под
+  // сентинел: имя внутри {…} не должно получить вторую ссылку.
+  // Врезки и гайды «Логис-кельи» — целиком: подпись вкладки «Тело» не должна стать ссылкой на предмет.
+  const pre = html.replace(/<(blockquote|section) class="wh-logis-(?:note|guide)">[\s\S]*?<\/\1>|@UUID\[[^\]]*\]\{[^}]*\}/g,
+    m => { slots.push(m); return `\0${slots.length - 1}\0`; });
+
   // Режем на теги и текст: заменяем только в текстовых кусках.
-  const out = html.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, text) => {
-    if (tag || !text) return m;
+  let prevTag = "";
+  const out = pre.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, text, off, all) => {
+    if (tag) { prevTag = tag; return m; }
+    if (!text) return m;
+    // Импорт из docx режет жирное на куски: <strong>Rugged</strong><strong> </strong><strong>Hull</strong> —
+    // термин читается по всем соседним кускам сразу.
+    const rest = all.slice(off + text.length);
+    const run = rest.match(/^(?:<\/(?:strong|b)>\s*<(?:strong|b)>[^<]*)*/i)[0];
+    tail = run.replace(/<[^>]+>/g, "");
+    bold = /^<(strong|b|h[1-6])\b/i.test(prevTag) && /^<\/(strong|b|h[1-6])>/i.test(rest.slice(run.length));
     let s = text;
-    for (const p of patterns) s = s.replace(p, link);
+    for (const p of patterns) { chunk = s; s = s.replace(p, link); }
     return s;
   });
   return out.replace(/\0(\d+)\0/g, (_, i) => slots[Number(i)]);

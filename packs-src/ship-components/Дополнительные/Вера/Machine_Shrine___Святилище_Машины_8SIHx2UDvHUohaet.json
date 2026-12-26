@@ -11,8 +11,8 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Control Features: +10/Срочный ремонт",
-    "description": "",
+    "aspects": "Control Features (+10/Срочный ремонт), Control Features (+10/Ритуал Очищения своей идеологии)",
+    "description": "<p>Культ Машины или его техноеретичная секта получила в своё распоряжение часть корабля, где возносит молитвы, отправляет ритуалы и постигает таинства технологий.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -23,7 +23,14 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "controlFeatures"
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Срочный ремонт"
+      },
+      {
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Ритуал Очищения своей идеологии"
       }
     ],
     "hull": {
@@ -49,7 +56,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Вера», стр. 96"
   },
   "_id": "8SIHx2UDvHUohaet",
   "effects": [],

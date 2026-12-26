@@ -49,6 +49,7 @@ import { rollConditionCharTest, BURNING_FORMULA_FLAG } from "./condition-ticks.m
 import { hasResilienceTalent, dropAndRollProneTarget } from "../rules/resilience-talents.mjs";
 import { hasTalentCapability } from "../rules/ability-by-key.mjs";
 import { FIREMAN_CAP, FIREMAN_EXTINGUISH_BONUS } from "../rules/courage-talents.mjs";
+import { writeToTarget } from "./gm-relay.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -95,6 +96,12 @@ export async function extinguishBurning(actor, patient = actor, { mod = 0, dropA
     ui.notifications.warn(`${actor.name} не в контакте с ${patient.name} — дотянуться нечем.`);
     return null;
   }
+  // Чужого горящего пишет ГМ (аудит 25.12); ГМа нет — не тратить ОД впустую.
+  const relayed = !self && !game.user?.isGM && patient.isOwner === false;
+  if (relayed && !game.users?.activeGM) {
+    ui.notifications.warn(`${patient.name} не ваш, а МИ нет в игре — потушить некому записать.`);
+    return null;
+  }
   // apCost: 0 — ОД уже оплачены составным действием (Фронтовой Медик, combat/frontline-medic.mjs).
   if (apCost > 0 && !await spendActionPoints(actor, apCost, { physical: true })) {
     ui.notifications.warn("⚠️ Не хватает ОД (полудействие).");
@@ -121,7 +128,10 @@ export async function extinguishBurning(actor, patient = actor, { mod = 0, dropA
   const success = t.success && !critFail;
 
   const lines = loom ? [`<div class="roll-threshold">Веретено в Огне: успех (${loom.first}) переброшен → <b>${t.rv}</b></div>`] : [];
-  if (success) {
+  const knockPatient = !self && auto && dropAndRollProneTarget(false) === "patient" && !patient.system?.conditions?.prone;
+  if (success && relayed) {
+    await writeToTarget(patient, { kind: "putOut", prone: knockPatient }, actor);
+  } else if (success) {
     await patient.update({
       ...conditionRemoveFields("burning"),
       ...(patient.getFlag?.(NS, BURNING_FORMULA_FLAG) ? { [`flags.${NS}.-=${BURNING_FORMULA_FLAG}`]: null } : {})
@@ -134,10 +144,10 @@ export async function extinguishBurning(actor, patient = actor, { mod = 0, dropA
       lines.push(`<div class="roll-threshold">Упал на землю и катался — Повален (встать — действие «Встать»).</div>`);
     }
   } else if (auto && dropAndRollProneTarget(false) === "patient") {
-    // Падай и Перекатывайся: потушенного сбивают с ног.
-    const prone = patient.system?.conditions?.prone ? {} : conditionApplyFields("prone", null, patient);
+    // Падай и Перекатывайся: потушенного сбивают с ног (чужого — ГМ, вместе с тушением выше).
+    const prone = knockPatient ? conditionApplyFields("prone", null, patient) : {};
     if (Object.keys(prone).length) {
-      await patient.update(prone);
+      if (!relayed) await patient.update(prone);
       lines.push(`<div class="roll-threshold">Потушенного сбили с ног — ${esc(patient.name)} Повален (встать — действие «Встать»).</div>`);
     }
   } else if (critFail) {
@@ -149,7 +159,7 @@ export async function extinguishBurning(actor, patient = actor, { mod = 0, dropA
   }
 
   const parts = [`${self ? "себя" : "другого"} ${bookMod >= 0 ? "+" : ""}${bookMod}`,
-    mod ? `ГМ ${mod >= 0 ? "+" : ""}${mod}` : null,
+    mod ? `МИ ${mod >= 0 ? "+" : ""}${mod}` : null,
     fireman ? `Пожарный +${fireman}` : null, ...t.parts].filter(Boolean);
   await postTestCard(actor, {
     icon: rollIcon("fire", "#ff8a3a"),
@@ -190,7 +200,7 @@ export async function showExtinguishDialog(actor) {
           ${tgtBurning ? `<option value="target" selected>${esc(tgt.name)} (в контакте, Ag+0)</option>` : ""}
         </select>
       </div>
-      <div class="atk-dlg-row"><label title="Природа пламени и горючесть одежды — по решению ГМа">Мод. ГМа:</label><input type="number" id="ext-mod" value="0" style="width:60px;"/></div>
+      <div class="atk-dlg-row"><label title="Природа пламени и горючесть одежды — по решению МИ">Мод. МИ:</label><input type="number" id="ext-mod" value="0" style="width:60px;"/></div>
     </div>`;
   return foundry.applications.api.DialogV2.wait({
     window: { title: "Потушить Горение" },

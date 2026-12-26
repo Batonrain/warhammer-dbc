@@ -74,4 +74,22 @@ describe("Таланты Виткиса", () => {
     expect(witchslayerArmed(v, { isMelee: true })).toBe(true);
     expect(witchslayerArmed(v, { isMelee: false })).toBe(false);
   });
+  // Аудит 25.12, «досчитать руками»: атака получателя Личной Команды — любая, не только рукопашная.
+  it("Убийца Ведьм: метка «any» получателя Личной Команды — и для стрельбы", () => {
+    const r = vitkis([], [], { witchslayerNext: "any" });
+    expect(witchslayerArmed(r, { isMelee: false })).toBe(true);
+  });
+  it("Убийца Ведьм: получатель Личной Команды — у командира сброда и у командующего Отрядом", async () => {
+    const { personalCommandRecipient } = await import("../../module/combat/vitkis.mjs");
+    const boss = { uuid: "Actor.v", system: { command: { shortCommand: { active: true, key: "personal", recipientUuid: "Actor.r" } } } };
+    expect(personalCommandRecipient(boss)).toBe("Actor.r");
+    const squad = { type: "squad", system: { posts: { commander: { uuid: "Actor.v2" } }, shortCommand: { active: true, key: "personal", recipientUuid: "Actor.r2" } } };
+    const saved = game.actors, savedFrom = globalThis.fromUuidSync;
+    game.actors = [squad];
+    globalThis.fromUuidSync = u => (u === "Actor.v2" ? { uuid: "Actor.v2" } : null);
+    try {
+      expect(personalCommandRecipient({ uuid: "Actor.v2", system: {} })).toBe("Actor.r2");
+      expect(personalCommandRecipient({ uuid: "Actor.x", system: {} })).toBe(null);
+    } finally { game.actors = saved; globalThis.fromUuidSync = savedFrom; }
+  });
 });

@@ -1,37 +1,94 @@
-{{!-- Обшивка «инфопланшет» (wdbc-8rsk) — formation-sheet.hbs без единого
-     корневого <div> (top-level siblings), как и Отряд/Орда: root:true всё
-     равно распаковывает верхний уровень в this.element, обёртка снаружи не
-     нужна — см. skill dbc-housing. .warhammer-dbc.formation-sheet уже
-     присутствует статикой в DEFAULT_OPTIONS.classes (самостоятельный лист,
-     без подклассов) — доп. JS-маркер вроде .cog-frame не требуется. --}}
+{{!-- Лист Формирования: раскладка «Стойка», как у Персонажа (гайдлайн session-state/ui-gajdlajn-listov.md,
+     styles/sheets/actor-slate.css + actor-slate-shell.css). Слева стойка: портрет, название,
+     Численность и Боевой дух с полосами, Урон, сводка Силы и прочего, меню разделов; справа страница.
+     Род войск, размер, мир, подготовка, снаряжение, ландшафт и Фракция — первым разделом «Части».
+     Лист без единого корневого div: root=true переносит все top-level теги детьми this.element,
+     который несёт .formation-sheet.wh-slate.cog-frame (DEFAULT_OPTIONS.classes). Шильдик и лампы —
+     в заголовке окна (structural-sheet.mjs → _onFirstRender/_slateLeds). --}}
 <div class="cog-rivet tl"></div>
 <div class="cog-rivet tr"></div>
 <div class="cog-rivet bl"></div>
 <div class="cog-rivet br"></div>
 
-<div class="cog-plate-row">
-  <span class="cog-plate">Инфопланшет модели XIL</span>
-  <div class="cog-leds">
-    <i class="cog-led cog-led-green on"></i>
-    <i class="cog-led cog-led-amber {{#if derived.routed}}on{{/if}}"></i>
-    <i class="cog-led cog-led-red {{#if derived.broken}}on{{/if}}"></i>
+<div class="cog-screen b-screen">
+<i class="b-glass"></i>
+<aside class="b-rail fm-rail">
+  <div class="b-portrait-box">
+    <img class="b-portrait profile-img fm-portrait" data-action="portrait" src="{{actor.img}}" title="{{actor.name}}"/>
   </div>
-</div>
+  <input class="actor-name b-name" style="--len:{{actor.name.length}}" name="name" type="text" value="{{actor.name}}" placeholder="Название формирования" aria-label="Название"/>
 
-<div class="cog-screen">
-{{!-- ═══════════════ ШАПКА (по образцу листа персонажа) ═══════════════ --}}
-<header class="sheet-header fm-header">
-  <div class="portrait-block">
-    <img class="profile-img fm-portrait" data-action="portrait" src="{{actor.img}}" title="{{actor.name}}"/>
-  </div>
-  <div class="header-main">
-    <div class="header-name-row">
-      <label class="header-label">Часть</label>
-      <input class="actor-name" name="name" type="text" value="{{actor.name}}" placeholder="Название формирования"/>
+  <div class="header-resources">
+    {{!-- Численность — главный «хит-пул» формирования --}}
+    <div class="header-cell fm-res-cell">
+      <label title="10% от общего количества людей в составе">Численность</label>
+      <div class="fate-values">
+        <input type="number" name="system.numbers.value" value="{{system.numbers.value}}" min="0" class="fm-num-input"/>
+        <span class="fate-sep">/</span>
+        <input type="number" name="system.numbers.max" value="{{system.numbers.max}}" min="0"/>
+      </div>
+      <div class="fm-bar" title="Численность {{derived.numbersPct}}%">
+        <div class="fm-bar-fill fm-bar-num" style="width:{{derived.numbersPct}}%;"></div>
+      </div>
     </div>
-    <div class="header-grid">
-      <div class="header-cell">
-        <label>Род войск</label>
+    {{!-- Боевой дух --}}
+    <div class="header-cell fm-res-cell">
+      <label title="Готовность солдат сражаться; падает вместе с потерями">Боевой дух</label>
+      <div class="fate-values">
+        <input type="number" name="system.morale.value" value="{{system.morale.value}}" min="0"
+               class="fm-mor-input{{#if derived.atQuarter}} fm-crit{{else}}{{#if derived.atHalf}} fm-warn{{/if}}{{/if}}"/>
+        <span class="fate-sep">/</span>
+        <input type="number" name="system.morale.max" value="{{system.morale.max}}" min="0"/>
+      </div>
+      <div class="fm-bar" title="Боевой дух {{derived.moralePct}}%">
+        <div class="fm-bar-fill fm-bar-mor{{#if derived.atQuarter}} fm-bar-crit{{else}}{{#if derived.atHalf}} fm-bar-warn{{/if}}{{/if}}" style="width:{{derived.moralePct}}%;"></div>
+      </div>
+    </div>
+    <div class="header-cell" title="Урон = кости по размеру + Сила"><label>Урон</label><b class="fm-dmg-display">{{derived.damageFormula}}</b></div>
+    <div class="header-cell fm-stat-strip">
+      <span class="fm-stat" title="Сила: род войск + технический уровень + качество снаряжения">Сила <b>{{derived.strength}}</b></span>
+      <span class="fm-stat" title="Оборона равна удвоенной Силе и работает как броня">Об. <b>{{derived.defence}}</b></span>
+      <span class="fm-stat" title="Ландшафт + окопы + прикрытие ПВО">Укр. <b>{{derived.cover}}</b></span>
+      <span class="fm-stat" title="Километров за стратегический раунд (с учётом ландшафта и приказа)">Скор. <b>{{derived.speed}}</b> км</span>
+      <span class="fm-stat" title="Дальность поражения. «С» — обычное соприкосновение в 1 км{{#if derived.rangeNote}} · {{derived.rangeNote}}{{/if}}">Дальн. <b>{{derived.rangeLabel}}</b></span>
+      <span class="fm-stat" title="1к10 + бонус характеристики войск (Выучка/10)">Иниц. <b>+{{system.initiative}}</b></span>
+    </div>
+    {{#if (or currentOrder derived.penalty status.surprised derived.routed derived.broken derived.fearless)}}
+    <div class="header-cell fm-header-chips">
+      {{#if currentOrder}}<span class="fm-chip fm-chip-on" title="Приказ на этот стратегический ход">{{currentOrder.label}}</span>{{/if}}
+      {{#if derived.penalty}}<span class="fm-chip fm-chip-warn" title="За каждые 20 потерянных очков боевого духа — −5 к тестам">Истощение {{derived.penalty}}</span>{{/if}}
+      {{#if status.surprised}}<span class="fm-chip fm-chip-bad">Внезапность</span>{{/if}}
+      {{#if derived.routed}}<span class="fm-chip fm-chip-bad">Бегство</span>{{/if}}
+      {{#if derived.broken}}<span class="fm-chip fm-chip-bad">Разбито</span>{{/if}}
+      {{#if derived.fearless}}<span class="fm-chip fm-chip-on" title="Богомашины неспособны удариться в панику">Без боевого духа</span>{{/if}}
+    </div>
+    {{/if}}
+  </div>
+
+  {{!-- Класс tabs обязателен: по нему ядро находит навигацию в changeTab. --}}
+  <nav class="tabs b-nav" data-group="primary">
+    <div class="b-group"><div class="b-group-title">Часть</div>
+      <a class="b-item {{#if (eq tab "unit")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="unit">Часть</a>
+      <a class="b-item {{#if (eq tab "orders")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="orders">Приказы</a>
+      <a class="b-item {{#if (eq tab "battle")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="battle">Бой</a>
+      <a class="b-item {{#if (eq tab "events")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="events">События</a>
+    </div>
+    <div class="b-group"><div class="b-group-title">Справка</div>
+      <a class="b-item {{#if (eq tab "reference")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="reference">Справочник</a>
+      <a class="b-item {{#if (eq tab "notes")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="notes">Записи</a>
+    </div>
+  </nav>
+</aside>
+
+<div class="sheet-body">
+
+  {{!-- ───────────────── ЧАСТЬ ───────────────── --}}
+  <div class="tab fm-tab {{#if (eq tab "unit")}}active{{/if}}" data-tab="unit" data-group="primary">
+
+    {{!-- Досье: по гайдлайну живёт не в шапке, а на первой странице. --}}
+    <section class="dos-part fm-who">
+      <h3 class="dos-head">Досье</h3>
+      <div class="dos-row"><small>Род войск</small>
         <select name="system.troopType">
           {{#each troopGroups as |g|}}
           <optgroup label="{{g.label}}{{#unless g.allowed}} — недоступен на этом мире{{/unless}}">
@@ -40,104 +97,33 @@
           {{/each}}
         </select>
       </div>
-      <div class="header-cell">
-        <label>Размер</label>
+      <div class="dos-row"><small>Размер</small>
         <select name="system.size">
           {{#each sizes as |s|}}<option value="{{s.key}}" {{#if s.selected}}selected{{/if}} title="{{s.headcount}}">{{s.label}} · {{s.dice}}к10</option>{{/each}}
         </select>
       </div>
-      {{> "systems/warhammer-dbc/templates/actor/parts/faction-field.hbs"}}
-
-      {{!-- Численность — главный «хит-пул» формирования --}}
-      <div class="header-cell fate-cell fm-res-cell">
-        <label title="10% от общего количества людей в составе">Численность</label>
-        <div class="fate-values">
-          <input type="number" name="system.numbers.value" value="{{system.numbers.value}}" min="0" class="fm-num-input"/>
-          <span>/</span>
-          <input type="number" name="system.numbers.max" value="{{system.numbers.max}}" min="0"/>
-        </div>
-        <div class="fm-bar" title="Численность {{derived.numbersPct}}%">
-          <div class="fm-bar-fill fm-bar-num" style="width:{{derived.numbersPct}}%;"></div>
-        </div>
-      </div>
-
-      <div class="header-cell">
-        <label>Мир</label>
+      <div class="dos-row"><small>Мир</small>
         <select name="system.techLevel">
           {{#each techLevels as |t|}}<option value="{{t.key}}" {{#if t.selected}}selected{{/if}} title="{{t.allows}}">{{t.label}} · S {{signedNum t.s}}</option>{{/each}}
         </select>
       </div>
-      <div class="header-cell">
-        <label>Подготовка</label>
+      <div class="dos-row"><small>Подготовка</small>
         <select name="system.training">
           {{#each trainings as |t|}}<option value="{{t.key}}" {{#if t.selected}}selected{{/if}} title="{{t.desc}}">{{t.label}} · Выучка {{t.skill}}</option>{{/each}}
         </select>
       </div>
-
-      {{!-- Боевой дух --}}
-      <div class="header-cell fate-cell fm-res-cell">
-        <label title="Готовность солдат сражаться; падает вместе с потерями">Боевой дух</label>
-        <div class="fate-values">
-          <input type="number" name="system.morale.value" value="{{system.morale.value}}" min="0"
-                 class="fm-mor-input{{#if derived.atQuarter}} fm-crit{{else}}{{#if derived.atHalf}} fm-warn{{/if}}{{/if}}"/>
-          <span>/</span>
-          <input type="number" name="system.morale.max" value="{{system.morale.max}}" min="0"/>
-        </div>
-        <div class="fm-bar" title="Боевой дух {{derived.moralePct}}%">
-          <div class="fm-bar-fill fm-bar-mor{{#if derived.atQuarter}} fm-bar-crit{{else}}{{#if derived.atHalf}} fm-bar-warn{{/if}}{{/if}}" style="width:{{derived.moralePct}}%;"></div>
-        </div>
-      </div>
-
-      <div class="header-cell">
-        <label>Снаряжение</label>
+      <div class="dos-row"><small>Снаряжение</small>
         <select name="system.gearQuality">
           {{#each gearLevels as |g|}}<option value="{{g.key}}" {{#if g.selected}}selected{{/if}} title="{{g.examples}}">{{g.label}} · S {{signedNum g.s}} {{g.moraleDie}}</option>{{/each}}
         </select>
       </div>
-      <div class="header-cell">
-        <label>Ландшафт</label>
+      <div class="dos-row"><small>Ландшафт</small>
         <select name="system.terrain">
           {{#each terrains as |t|}}<option value="{{t.key}}" {{#if t.selected}}selected{{/if}} title="{{t.desc}}">{{t.label}} · укр. {{t.cover}}</option>{{/each}}
         </select>
       </div>
-      <div class="header-cell fate-cell fm-res-cell">
-        <label title="Урон = кости по размеру + Сила">Урон</label>
-        <div class="fm-dmg-display">{{derived.damageFormula}}</div>
-      </div>
-    </div>
-
-    <div class="header-checks fm-header-checks">
-      <div class="fm-stat-strip">
-        <span class="fm-stat" title="Сила: род войск + технический уровень + качество снаряжения">Сила <b>{{derived.strength}}</b></span>
-        <span class="fm-stat" title="Оборона равна удвоенной Силе и работает как броня">Об. <b>{{derived.defence}}</b></span>
-        <span class="fm-stat" title="Ландшафт + окопы + прикрытие ПВО">Укр. <b>{{derived.cover}}</b></span>
-        <span class="fm-stat" title="Километров за стратегический раунд (с учётом ландшафта и приказа)">Скор. <b>{{derived.speed}}</b> км</span>
-        <span class="fm-stat" title="Дальность поражения. «С» — обычное соприкосновение в 1 км{{#if derived.rangeNote}} · {{derived.rangeNote}}{{/if}}">Дальн. <b>{{derived.rangeLabel}}</b></span>
-        <span class="fm-stat" title="1к10 + бонус характеристики войск (Выучка/10)">Иниц. <b>+{{system.initiative}}</b></span>
-      </div>
-      <div class="fm-header-chips">
-        {{#if currentOrder}}<span class="fm-chip fm-chip-on" title="Приказ на этот стратегический ход">{{currentOrder.label}}</span>{{/if}}
-        {{#if derived.penalty}}<span class="fm-chip fm-chip-warn" title="За каждые 20 потерянных очков боевого духа — −5 к тестам">Истощение {{derived.penalty}}</span>{{/if}}
-        {{#if status.surprised}}<span class="fm-chip fm-chip-bad">Внезапность</span>{{/if}}
-        {{#if derived.routed}}<span class="fm-chip fm-chip-bad">Бегство</span>{{/if}}
-        {{#if derived.broken}}<span class="fm-chip fm-chip-bad">Разбито</span>{{/if}}
-        {{#if derived.fearless}}<span class="fm-chip fm-chip-on" title="Богомашины неспособны удариться в панику">Без боевого духа</span>{{/if}}
-      </div>
-    </div>
-  </div>
-</header>
-
-{{!-- ═══════════════ ВКЛАДКИ ═══════════════ --}}
-<nav class="sheet-tabs tabs" data-group="primary">
-  {{#each tabs as |t|}}
-  <a class="item {{#if (eq ../tab t.id)}}active{{/if}}" data-action="tab" data-group="primary" data-tab="{{t.id}}">{{t.label}}</a>
-  {{/each}}
-</nav>
-
-<div class="sheet-body">
-
-  {{!-- ───────────────── ЧАСТЬ ───────────────── --}}
-  <div class="tab fm-tab {{#if (eq tab "unit")}}active{{/if}}" data-tab="unit" data-group="primary">
+      <div class="dos-row b-faction-row">{{> "systems/warhammer-dbc/templates/actor/parts/faction-field.hbs"}}</div>
+    </section>
 
     {{#if featureOff}}
     <div class="fm-feature-off">
@@ -242,7 +228,7 @@
         </div>
 
         <div class="fm-troop-card">
-          <div class="fm-troop-name">{{troop.label}} <span class="fm-troop-r" title="Значение колонки «R» из таблицы родов войск. Книга не описывает его применение — используйте по договорённости с ГМом (как редкость или затратность при наборе).">R {{derived.rating}}</span></div>
+          <div class="fm-troop-name">{{troop.label}} <span class="fm-troop-r" title="Значение колонки «R» из таблицы родов войск. Книга не описывает его применение — используйте по договорённости с МИ (как редкость или затратность при наборе).">R {{derived.rating}}</span></div>
           <div class="fm-troop-examples">{{troop.examples}}</div>
           {{#if troop.rngNote}}<div class="fm-troop-note">Дальность: {{troop.rngNote}}</div>{{/if}}
           {{#if derived.isAA}}<div class="fm-troop-note">Зенитное прикрытие: {{derived.aaGrant}} очков укрытия против воздушных атак всем дружественным формированиям в радиусе {{derived.aaRadius}} км.</div>{{/if}}
@@ -566,7 +552,7 @@
     </div>
     {{#if isGM}}
     <div class="stat-panel fm-panel fm-panel-gm">
-      <div class="panel-title">ЗАМЕТКИ ГМА</div>
+      <div class="panel-title">ЗАМЕТКИ МИ</div>
       <div class="panel-body">
         <prose-mirror name="system.gmNotes" class="fm-textarea" toggled
                       value="{{system.gmNotes}}">{{{gmNotesEnriched}}}</prose-mirror>
@@ -574,8 +560,5 @@
     </div>
     {{/if}}
   </div>
-
 </div>
 </div>
-
-<div class="cog-status-row"></div>

@@ -5,14 +5,14 @@
   "folder": "XQTwqV10jlH7dy8I",
   "system": {
     "kind": "drive",
-    "power": -93,
+    "power": -97,
     "space": 17,
     "sp": 2,
     "rarity": 2,
     "quality": "common",
     "hulls": "Гранд-крейсеры",
-    "aspects": "",
-    "description": "",
+    "aspects": "Robust Design (4)",
+    "description": "<p>Марсианская вариация юпитерианской модели «класса 8» для гранд-крейсеров. Прототипу с Юпитера не уступает ни в чём, но отличается большей компактностью.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -50,7 +50,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Плазменные двигатели», стр. 53"
   },
   "_id": "8PgletjDEnYBkaBl",
   "effects": [],

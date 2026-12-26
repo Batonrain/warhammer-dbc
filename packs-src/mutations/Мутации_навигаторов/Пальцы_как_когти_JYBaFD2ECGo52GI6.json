@@ -1,0 +1,51 @@
+{
+  "name": "Пальцы как когти",
+  "type": "mutation",
+  "img": "systems/warhammer-dbc/assets/item-icons/mutation.svg",
+  "folder": "crvl68G5Aviuzksx",
+  "system": {
+    "benefit": "Фаланги ваших пальцев вытянулись и отвердели, превратившись в когти. Вы получаете черту Natural Weapons (1, Когти).",
+    "roll": "76–80",
+    "source": "Таблица Мутаций навигаторов",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Мутации навигаторов», стр. 151",
+    "notes": ""
+  },
+  "_id": "JYBaFD2ECGo52GI6",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "navMut76",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "navMut76-0",
+              "kind": "trait",
+              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.SvLCLe1hbxSaWy3s",
+              "sourceName": "Natural Weapons / Естественное Оружие",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+              "sourceHasRating": true,
+              "rating": 1,
+              "specialization": "Когти"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!JYBaFD2ECGo52GI6"
+}

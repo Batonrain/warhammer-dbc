@@ -41,6 +41,6 @@ export function canInspire({ sameActor, relation, inSight } = {}) {
  */
 export function inspireBlockReason({ pool, canSpend } = {}) {
   if (!(Number(pool) >= 1)) return "У Чемпиона нет Очков Бесчестия";
-  if (!canSpend) return "Списать чужое Очко некому: нет ГМа в игре";
+  if (!canSpend) return "Списать чужое Очко некому: нет МИ в игре";
   return "";
 }

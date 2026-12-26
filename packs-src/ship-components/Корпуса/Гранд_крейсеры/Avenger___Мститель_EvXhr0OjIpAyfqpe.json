@@ -6,7 +6,7 @@
   "system": {
     "hullClass": "Гранд-крейсеры",
     "sp": 70,
-    "rarity": 0,
+    "rarity": 5,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
@@ -15,21 +15,23 @@
     "notes": "",
     "shipProps": [],
     "hull": {
-      "spaceMax": 90,
+      "spaceMax": 94,
       "powerGen": 0,
       "turnArc": "45°",
       "weaponCapacity": "ПБ3, ЛБ3",
-      "hullIntegrity": 90
+      "hullIntegrity": 95,
+      "crew": 141000
     },
     "chars": {
       "speed": 5,
       "manoeuvrability": -5,
-      "detection": 10,
+      "detection": 0,
       "voidShields": 0,
       "armour": 21,
-      "turretRating": 3
+      "turretRating": 3,
+      "hdw": 6
     },
-    "bookSource": "DoomBC — Книга Пустоты, Гранд-крейсеры, стр. 173-181"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Гранд-крейсеры», стр. 40"
   },
   "_id": "EvXhr0OjIpAyfqpe",
   "effects": [],

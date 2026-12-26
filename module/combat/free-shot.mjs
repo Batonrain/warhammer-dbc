@@ -137,6 +137,8 @@ export function bayonetShotButtonsHtml(actor) {
 
 /** Раз-в-Раунд возможность Независимого оружия (книга, свойство Independent). */
 export const INDEPENDENT_SHOT_ROUND_FLAG = "weaponProperty.independentShot";
+/** «Раз в Раунд … выстрел из ЭТОГО оружия» — метка у каждого Независимого оружия своя (отчёт игрока 25.12). */
+export const independentShotFlag = itemId => `${INDEPENDENT_SHOT_ROUND_FLAG}.${itemId ?? ""}`;
 
 /**
  * Независимое ли оружие: свойство Independent в итоговом списке свойств — с учётом
@@ -157,8 +159,8 @@ export function isIndependentWeapon(item, actor = item?.parent) {
  */
 export function independentShotOfferHtml(actor, { attackingItem = null, freeShotKind = "" } = {}) {
   if (freeShotKind === FREE_SHOT_KINDS.independent) return "";
-  if (!isRoundCapabilityAvailable(actor, INDEPENDENT_SHOT_ROUND_FLAG)) return "";
-  const guns = equippedWeaponsWhere(actor, i => isIndependentWeapon(i, actor) && i.id !== attackingItem?.id);
+  const guns = equippedWeaponsWhere(actor, i => isIndependentWeapon(i, actor) && i.id !== attackingItem?.id
+    && isRoundCapabilityAvailable(actor, independentShotFlag(i.id)));
   if (!guns.length) return "";
   return guns.map(g => `<button class="wh-free-shot-btn" type="button" data-kind="independent" data-actor-uuid="${actor.uuid}" data-item-id="${g.id}" title="Раз в Раунд, вдобавок к любой атаке: выстрел из Независимого оружия, без траты ОД">🦾 Выстрел наплечным: ${esc(g.name)}</button>`).join("");
 }
@@ -213,7 +215,7 @@ export function shotOpts(item, kind) {
 export async function activateFreeShot(actorUuid, kind, itemId = "") {
   const actor = await fromUuid(actorUuid).catch(() => null);
   if (!actor) return ui.notifications?.warn("Бесплатный выстрел: персонаж не найден.");
-  if (actor.isOwner === false) return ui.notifications?.warn("Бесплатный выстрел: решать может только владелец персонажа (или ГМ).");
+  if (actor.isOwner === false) return ui.notifications?.warn("Бесплатный выстрел: решать может только владелец персонажа (или МИ).");
   if (kind === FREE_SHOT_KINDS.hipShooting) {
     if (!actor.getFlag?.(NS, HIP_SHOOTING_FLAG)) return ui.notifications?.warn("Стрельба от Бедра: выстрел уже сделан или Ход закончился.");
     const item = (itemId && actor.items.get(itemId)) || hipShootingWeapon(actor);
@@ -245,7 +247,7 @@ export async function activateFreeShot(actorUuid, kind, itemId = "") {
   if (kind === FREE_SHOT_KINDS.independent) {
     const item = actor.items.get(itemId);
     if (!item || !isIndependentWeapon(item, actor)) return ui.notifications?.warn("Независимое оружие не найдено.");
-    if (!isRoundCapabilityAvailable(actor, INDEPENDENT_SHOT_ROUND_FLAG)) return ui.notifications?.warn("Независимое оружие: в этом Раунде уже стреляло.");
+    if (!isRoundCapabilityAvailable(actor, independentShotFlag(item.id))) return ui.notifications?.warn("Независимое оружие: в этом Раунде уже стреляло.");
     const { showAttackDialog } = await import("../sheets/attack-dialog.mjs");
     return showAttackDialog(actor, item, shotOpts(item, kind));
   }
@@ -284,7 +286,7 @@ export function freeShotBlockReason(actor, kind, item = null) {
   if (kind === FREE_SHOT_KINDS.hipShooting && !actor.getFlag?.(NS, HIP_SHOOTING_FLAG)) return "Стрельба от Бедра: выстрел уже сделан";
   if (kind === FREE_SHOT_KINDS.drawFire && !isRoundCapabilityAvailable(actor, DRAW_FIRE_ROUND_FLAG)) return "Огонь с Вытягивания: в этом Раунде уже использован";
   if (kind === "coveringFire" && !actor.getFlag?.(NS, COVERING_FIRE_OFFER_FLAG)) return "Прикрывающий Огонь: очередь уже сделана";
-  if (kind === FREE_SHOT_KINDS.independent && !isRoundCapabilityAvailable(actor, INDEPENDENT_SHOT_ROUND_FLAG)) return "Независимое оружие: в этом Раунде уже стреляло";
+  if (kind === FREE_SHOT_KINDS.independent && !isRoundCapabilityAvailable(actor, independentShotFlag(item?.id))) return "Независимое оружие: в этом Раунде уже стреляло";
   if (kind === FREE_SHOT_KINDS.runAndGun && !actor.getFlag?.(NS, RUN_AND_GUN_PENDING_FLAG)) return "Стрельба на Бегу: выстрел уже сделан";
   if (kind === FREE_SHOT_KINDS.bayonetCharge && !actor.getFlag?.(NS, BAYONET_SHOT_PENDING_FLAG)) return "Штыковая Атака: выстрел уже сделан";
   if (kind === FREE_SHOT_KINDS.runningThrow && !actor.getFlag?.(NS, RUNNING_THROW_PENDING_FLAG)) return "Бросок на Бегу: бросок уже сделан";
@@ -298,7 +300,7 @@ export function freeShotBlockReason(actor, kind, item = null) {
  */
 export async function consumeFreeShot(actor, kind, item = null) {
   if (kind === FREE_SHOT_KINDS.drawFire) await markRoundCapabilityUsed(actor, DRAW_FIRE_ROUND_FLAG);
-  if (kind === FREE_SHOT_KINDS.independent) await markRoundCapabilityUsed(actor, INDEPENDENT_SHOT_ROUND_FLAG);
+  if (kind === FREE_SHOT_KINDS.independent) await markRoundCapabilityUsed(actor, independentShotFlag(item?.id));
   if (kind === FREE_SHOT_KINDS.hipShooting) await consumeHipShooting(actor);
   if (kind === FREE_SHOT_KINDS.runAndGun) {
     await actor.unsetFlag(NS, RUN_AND_GUN_PENDING_FLAG);

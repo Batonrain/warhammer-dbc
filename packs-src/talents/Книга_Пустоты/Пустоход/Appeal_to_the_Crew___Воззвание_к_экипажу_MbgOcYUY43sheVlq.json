@@ -4,11 +4,11 @@
   "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
   "folder": "MYOD0OOi7KxbCTzK",
   "system": {
-    "description": "",
-    "notes": "Не смоделировано: эффект срабатывает по условию/триггеру или сочетает несколько эффектов сразу (конкретная ситуация, ограниченная частота, конкретное оружие/стойка/статус) — безусловный testMod исказил бы механику, применяясь всегда.",
-    "benefit": "При совершении Длительного Действия Навались персонаж получает +10 на этот тест.",
+    "description": "<p>Персонаж знает, как разжечь сердца экипажа, взывая к их вере или чести пустоходов. При совершении Длительного Действия Навались! он получает +10 на этот тест.</p>",
+    "notes": "Реализовано (24.12.2026): галочка в окне броска — ставит игрок, когда условие выполнено (само условие система не видит): +10 к тесту Запугивание / Очарование — Длительное Действие «Навались!».",
+    "benefit": "+10 на Навались!",
     "tier": 1,
-    "requirement": "F 40, Trade (Voidfarer) или Forbidden Lore (Heresy) или Common Lore (Imperial Creed)",
+    "requirement": "F 40, Trade (Voidfarer) или For.Lore (Heresy) или Com.Lore (Imperial Creed)",
     "aptitudes": [
       "fel",
       "social"
@@ -27,7 +27,7 @@
       "fearRating": 0,
       "speedMod": 0
     },
-    "bookSource": "DoomBC — Книга Пустоты, Таланты Навигаторов (Пустоход), стр. 360"
+    "bookSource": "DoomBC — Книга Пустоты, Глава XII: Таланты, «Пустоход», стр. 164"
   },
   "_id": "MbgOcYUY43sheVlq",
   "effects": [],
@@ -38,7 +38,35 @@
   },
   "flags": {
     "warhammer-dbc": {
-      "migratedEffect": true
+      "migratedEffect": true,
+      "mechanics": [
+        {
+          "id": "I5zuGtGCGIC58B6T",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "OCWWqw5qX4JxdtIp",
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 10,
+              "label": "Воззвание к экипажу: Запугивание — Длительное Действие «Навались!»",
+              "skillKey": "intimidate",
+              "askOnly": true
+            },
+            {
+              "id": "otJ7UyaOoaRPP9vP",
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 10,
+              "label": "Воззвание к экипажу: Очарование — Длительное Действие «Навались!»",
+              "skillKey": "charm",
+              "askOnly": true
+            }
+          ]
+        }
+      ]
     }
   },
   "_stats": {

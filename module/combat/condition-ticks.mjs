@@ -699,7 +699,7 @@ export async function processConditionTurnStart(actor) {
     // снимает сама — остаётся на решение ГМа.
     await actor.update({ [`flags.${NS}.-=${SUFFOCATION_FLAG}`]: null });
     if (suffState.phase === "unconscious") {
-      lines.push(`<div class="roll-threshold">${rollIcon("run","#8fb0c4")}Удушье снято — вздохнул, смерть от удушья отменена (Без сознания снимает ГМ)</div>`);
+      lines.push(`<div class="roll-threshold">${rollIcon("run","#8fb0c4")}Удушье снято — вздохнул, смерть от удушья отменена (Без сознания снимает МИ)</div>`);
     }
   }
 

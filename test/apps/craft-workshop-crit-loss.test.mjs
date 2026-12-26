@@ -51,7 +51,7 @@ beforeEach(() => {
 });
 
 describe("craftCritLoss — чистое правило", () => {
-  it("число ГМа зажато в 5–15, пусто → 10", () => {
+  it("число МИ зажато в 5–15, пусто → 10", () => {
     expect(craftCritLossBase(undefined)).toBe(10);
     expect(craftCritLossBase("")).toBe(10);
     expect(craftCritLossBase("abc")).toBe(10);
@@ -80,7 +80,7 @@ describe("Мастерская: смена с Критическим Прова�
     expect(newCraftProject().critLoss).toBe(10);
   });
 
-  it("Критический Провал снимает число ГМа из банка", async () => {
+  it("Критический Провал снимает число МИ из банка", async () => {
     const app = newApp({ accumulated: 20, critLoss: 7 });
     captured.nextRoll = 99;
     await app._rollShift("p1");

@@ -67,14 +67,14 @@ export async function kataphaticHymn(actor) {
   if (have < pick.cost) return ui.notifications.warn(`⚠️ Нужно ${pick.cost} ⚙ Когниции, есть ${have}.`);
   // Проверка до списания: союзник не свой, а Мастера нет — продлить некому.
   if (!canWriteImperative(pick.carriers.map(c => c.actor)))
-    return ui.notifications.warn("⚠️ Императив держится на чужих союзниках, а Мастера нет в игре — продлить некому, ⚙ не списана.");
+    return ui.notifications.warn("⚠️ Императив держится на чужих союзниках, а МИ нет в игре — продлить некому, ⚙ не списана.");
   await actor.update({ "system.cognition.value": have - pick.cost });
   await markCapabilityUsed(actor, USE_KEY, "round");
   const lines = [];
   for (const { actor: target } of pick.carriers) {
     const viaGm = target.isOwner === false && !game.user?.isGM;
     await extendImperative(target, { sourceUuid: pick.sourceUuid, caster: actor, extensions: pick.extensions + 1 });
-    lines.push(`«${esc(target.name)}»: Императив держится ещё Ход${viaGm ? " (продлевает Мастер)" : ""}.`);
+    lines.push(`«${esc(target.name)}»: Императив держится ещё Ход${viaGm ? " (продлевает МИ)" : ""}.`);
   }
   await cultCard(actor, "Катафатический Гимн", [
     `«${esc(pick.label)}» продлён на 1 Ход: Когниция −<b>${pick.cost}</b> ⚙ (${have} → ${have - pick.cost})${pick.extensions ? `, продлений до этого: ${pick.extensions}` : ""}.`,

@@ -118,7 +118,12 @@
               "label": "",
               "code": "",
               "kind": "trait",
-              "id": "e0"
+              "id": "e0",
+              "when": {
+                "predicates": {
+                  "manifestedGift": "Руки на Спине"
+                }
+              }
             },
             {
               "corruptionValue": "1",
@@ -197,7 +202,12 @@
               "label": "",
               "code": "",
               "kind": "trait",
-              "id": "e1"
+              "id": "e1",
+              "when": {
+                "predicates": {
+                  "manifestedGift": "Руки на Спине"
+                }
+              }
             }
           ]
         }

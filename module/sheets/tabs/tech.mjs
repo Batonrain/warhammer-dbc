@@ -319,7 +319,7 @@ export async function activateTechMiracle(actor, item, { logisTargetUuid = "" } 
   }
   // Императив на чужих союзников накладывает ГМ — нет его в игре, ⚙ не тратим.
   if (findTechImperative(item) && !canWriteImperative(hatredTargets.filter(Boolean))) {
-    ui.notifications.warn(`«${item.name}»: цели Императива не ваши, а Мастера нет в игре — наложить некому, ⚙ не списана.`);
+    ui.notifications.warn(`«${item.name}»: цели Императива не ваши, а МИ нет в игре — наложить некому, ⚙ не списана.`);
     return;
   }
 
@@ -662,7 +662,7 @@ export async function activateTechMiracle(actor, item, { logisTargetUuid = "" } 
     // Сбой размещения не должен обрывать карточку: ⚙/⚡ уже списаны (ревью пачки Ж).
     const region = await placeTechZone(actor, item, ib).catch(e => { console.error(e); return false; });
     // Запрос ушёл ГМу — «размещён» писать рано (мелочь ревью пачки Ж).
-    timedLine += region === "relayed" ? `${timedLine ? " " : ""}Шаблон ${Math.max(1, ib)} м передан Мастеру: появится на карте после его подтверждения и будет действовать, пока чудо в Процессах.`
+    timedLine += region === "relayed" ? `${timedLine ? " " : ""}Шаблон ${Math.max(1, ib)} м передан МИ: появится на карте после его подтверждения и будет действовать, пока чудо в Процессах.`
       : region ? `${timedLine ? " " : ""}Шаблон ${Math.max(1, ib)} м размещён: действует на задетых, пока чудо в Процессах.`
       : `${timedLine ? " " : ""}Шаблон не размещён — эффект не действует (ПКМ/нет сцены).`;
   }
@@ -771,7 +771,7 @@ export async function activateTechMiracle(actor, item, { logisTargetUuid = "" } 
     // Императив (Х): «воздействует на до Х согласных целей» — лишние отсекаются.
     const maxTargets = xRating > 0 ? xRating : targets.length;
     const cut = targets.length > maxTargets ? targets.splice(maxTargets) : [];
-    const noGmImperative = `<div class="roll-threshold" style="font-size:0.85em;">${rollIcon("warn","#ffb84d")}Императив: цели не ваши, а Мастера нет в игре — наложить некому.</div>`;
+    const noGmImperative = `<div class="roll-threshold" style="font-size:0.85em;">${rollIcon("warn","#ffb84d")}Императив: цели не ваши, а МИ нет в игре — наложить некому.</div>`;
     const cutNote = cut.length ? `<div class="roll-threshold" style="font-size:0.85em;">Императив (${maxTargets}): лишние цели не затронуты — ${cut.map(t => esc(t.name)).join(", ")}.</div>` : "";
     if (!targets.length) {
       imperativeSection = `<div class="roll-threshold" style="font-size:0.85em;">${rollIcon("warn","#ffb84d")}Императив: цели не выбраны — наведите Foundry-таргет на согласных целей и активируйте снова.</div>`;
@@ -1376,7 +1376,7 @@ export async function rollTechScan(actor, rollSkill) {
       if (decompile) {
         await actor.update({ "system.cognition.value": cogNow - DECOMPILE_COST });
         await techNote(actor, "Декомпиляция",
-          `${techIcon("cognition")} Когниция −<b>${DECOMPILE_COST}</b>: засечённое неизвестное Техночудо распознано, как если бы ${esc(actor.name)} знал(а) его сам(а) — ГМ раскрывает его название и действие.`);
+          `${techIcon("cognition")} Когниция −<b>${DECOMPILE_COST}</b>: засечённое неизвестное Техночудо распознано, как если бы ${esc(actor.name)} знал(а) его сам(а) — МИ раскрывает его название и действие.`);
       }
     }
   }

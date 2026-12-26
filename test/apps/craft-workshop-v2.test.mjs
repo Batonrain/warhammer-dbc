@@ -62,7 +62,7 @@ globalThis.game.actors = Object.assign([], { get: () => null });
 globalThis.game.user.isGM = false;
 
 describe("_prepareContext", () => {
-  it("собирает базовый контекст: проекты, иконки, флаг ГМ", async () => {
+  it("собирает базовый контекст: проекты, иконки, флаг МИ", async () => {
     const app = appLike();
     const ctx = await CraftWorkshop.prototype._prepareContext.call(app, {});
     expect(ctx.projects).toHaveLength(1);

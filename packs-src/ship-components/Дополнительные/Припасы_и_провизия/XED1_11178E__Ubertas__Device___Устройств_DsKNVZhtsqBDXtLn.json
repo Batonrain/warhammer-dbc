@@ -1,0 +1,82 @@
+{
+  "name": "XED1.11178E «Ubertas» Device / Устройство XED1.11178E «Убертас»",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "rHnRNxRgLy8pzwUx",
+  "system": {
+    "kind": "supplemental",
+    "power": 3,
+    "space": 1,
+    "sp": 10,
+    "rarity": 5,
+    "quality": "common",
+    "hulls": "Все",
+    "aspects": "Archeotech, High Spirit (+5), Control Features (+10/Medicae при болезнях на борту), Особое",
+    "description": "<p>Чрезвычайно сложная машина размером примерно с планетарный шаттл, это громоздкое приспособление способно заставить любые растения в определённом радиусе расти с невероятной скоростью, во много сотен раз превышающей стандартный рост.</p><p>Активация: устройство работает как узел корабля, но запустить его можно только за один день работы и тестом Forbidden Lore (Archeotech)(I) −20.</p><p><strong>Обилие: пока устройство работает, оно полностью обеспечивает продовольствием одно судно</strong>, и экипаж никогда не страдает от голода или других последствий недоедания. Кроме того, здоровый и сытый экипаж с меньшей вероятностью распространит болезнь.</p><p><strong>Припасы</strong>: пока устройство работает, экипаж кормится тем, что растёт на борту, и корабль не тратит еды. Расход провизии равен 0, поэтому ни пищевые склады, ни трюм не расходуются, а голод на таком корабле невозможен.</p>",
+    "notes": "",
+    "essential": false,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "",
+    "modValue": 0,
+    "shipProps": [
+      {
+        "key": "archeotech"
+      },
+      {
+        "key": "highSpirit",
+        "rating": 5
+      },
+      {
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Medicae при болезнях на борту"
+      }
+    ],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 0,
+      "damage": "",
+      "crit": 0,
+      "range": 0,
+      "arc": ""
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Припасы и провизия», стр. 84"
+  },
+  "_id": "DsKNVZhtsqBDXtLn",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!DsKNVZhtsqBDXtLn"
+}

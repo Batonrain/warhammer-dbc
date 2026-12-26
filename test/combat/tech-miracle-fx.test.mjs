@@ -38,11 +38,78 @@ describe("Псалом Бдительного Ока", () => {
 });
 
 import { checkTargetWrite } from "../../module/combat/gm-relay.mjs";
-describe("лечение Техночудом чужой цели через ГМа (ревью пачки Ж)", () => {
+describe("лечение Техночудом чужой цели через МИ (ревью пачки Ж)", () => {
   it("op techHeal: Раны 1…20, без лишних полей", () => {
     expect(checkTargetWrite({ kind: "techHeal", amount: 3 }, { initiatorOwned: true }).ok).toBe(true);
     expect(checkTargetWrite({ kind: "techHeal", amount: 0 }, { initiatorOwned: true }).ok).toBe(false);
     expect(checkTargetWrite({ kind: "techHeal", amount: 3, extra: 1 }, { initiatorOwned: true }).ok).toBe(false);
     expect(checkTargetWrite({ kind: "techHeal", amount: 3 }, { initiatorOwned: false }).ok).toBe(false);
+  });
+});
+
+// Аудит 25.12, «досчитать руками»: Эликсир Старца Альбуса (core стр. 380) — +30 I и Unnatural I (6),
+// в начале каждого Хода −5 и −1.
+import { applyTechMiracleFx, albusElixirTurnStart } from "../../module/combat/tech-miracle-fx.mjs";
+describe("Эликсир Старца Альбуса", () => {
+  const techpriest = () => {
+    const effects = [];
+    const mk = d => ({ ...d, id: `e${effects.length}`, getFlag: (s, k) => d.flags?.[s]?.[k] });
+    const a = { name: "Техножрец", items: [], effects, system: { cognition: { value: 1, max: 9 } },
+      update: async () => {},
+      createEmbeddedDocuments: async (_t, list) => list.map(d => { const e = mk(d); effects.push(e); return e; }),
+      deleteEmbeddedDocuments: async (_t, ids) => { for (const id of ids) effects.splice(effects.findIndex(e => e.id === id), 1); },
+      updateEmbeddedDocuments: async (_t, list) => { for (const u of list) {
+        const e = effects.find(x => x.id === u._id);
+        e.system.changes = u["system.changes"]; e.flags["warhammer-dbc"].albusElixir = u["flags.warhammer-dbc.albusElixir"];
+      } } };
+    return a;
+  };
+  const vals = a => a.effects[0]?.system.changes.map(c => c.value);
+  it("+30 I и +6 к I.b, каждый Ход −5/−1, на шестом снят", async () => {
+    const a = techpriest();
+    const lines = await applyTechMiracleFx(a, { name: "Elixir of Elder Albus / Эликсир", type: "techPower" });
+    expect(lines[0]).toContain("уже в листе");
+    expect(vals(a)).toEqual([30, 6]);
+    await albusElixirTurnStart(a);
+    expect(vals(a)).toEqual([25, 5]);
+    for (let i = 0; i < 4; i++) await albusElixirTurnStart(a);
+    expect(vals(a)).toEqual([5, 1]);
+    await albusElixirTurnStart(a);
+    expect(a.effects).toHaveLength(0);
+  });
+});
+
+// Аудит 25.12, «досчитать руками»: Мозаика (core стр. 377) — кроме Расклинивания, Аблативная Броня,
+// Реактивные Пластины и АР от Corrosive.
+import { captured, fakeForm } from "../support/foundry-stub.mjs";
+import { spentReactivePlates } from "../../module/combat/tech-miracle-fx.mjs";
+describe("Псалом Недостающей Мозаики", () => {
+  const patient = () => {
+    const plate = { id: "p1", name: "Reactive Plates / Реактивные Пластины", system: { spent: true } };
+    const a = { name: "Скитарий", isOwner: true, items: Object.assign([plate], { get: () => null }),
+      system: { ablativeApShield: { value: 1, max: 4 }, armorCorrosion: { head: 0, body: 2 } }, upd: [], itemUpd: [],
+      update: async p => { a.upd.push(p); }, updateEmbeddedDocuments: async (_t, l) => { a.itemUpd.push(...l); } };
+    return a;
+  };
+  const run = async (a, pick) => {
+    const p = applyTechMiracleFx(a, { name: "Psalm of the Missing Mosaic", type: "techPower" }, { targets: [a] });
+    await new Promise(r => setTimeout(r, 0));
+    const labels = captured.dialog.content;
+    await captured.press("ok", fakeForm({ '[name="w"]': pick }));
+    return { lines: await p, labels };
+  };
+  it("предлагает Аблативную Броню, пластины и АР; выбранное записывается", async () => {
+    expect(spentReactivePlates(patient()).map(i => i.id)).toEqual(["p1"]);
+    let a = patient();
+    const { lines, labels } = await run(a, "ablative");
+    expect(labels).toContain("Аблативная Броня: 1 → 4");
+    expect(labels).toContain("Реактивные Пластины: вернуть 1");
+    expect(labels).toContain("Corrosive");
+    expect(a.upd).toEqual([{ "system.ablativeApShield.value": 4 }]);
+    expect(lines[0]).toContain("восстановлена до 4");
+    a = patient(); await run(a, "plates");
+    expect(a.itemUpd).toEqual([{ _id: "p1", "system.spent": false }]);
+    a = patient(); await run(a, "corrosion");
+    expect(a.upd).toEqual([{ "system.armorCorrosion.head": 0, "system.armorCorrosion.body": 0 }]);
   });
 });

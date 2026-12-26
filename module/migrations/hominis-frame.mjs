@@ -91,7 +91,7 @@ async function migrateOneActor(actor, ctx) {
 }
 
 export async function migrateHominisFrame({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Фрейм Хоминис у Электрожрецов: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Фрейм Хоминис у Электрожрецов: только для МИ."); return; }
   const ctx = buildHominisContext(await allItemPackDocs());
   if (!ctx) {
     console.warn("Warhammer DBC | Фрейм Хоминис: в компендиумах нет Черты или архетипа (пересоберите паки) — прогон повторится при следующей загрузке.");

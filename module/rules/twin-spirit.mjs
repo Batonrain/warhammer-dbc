@@ -375,7 +375,7 @@ export function symbiosisChange({ from = 0, to = 0, limit = 5, isGM = false } = 
   const a = Math.max(0, Math.min(5, Number(from) || 0)), b = Math.max(0, Math.min(5, Number(to) || 0));
   if (b === a) return { ok: true, xp: 0, reason: "" };
   if (b > a && b > limit && !isGM) return { ok: false, xp: 0, reason: `Симбиоз выше ${limit} нельзя: не выше Inf/15 или Cor/15 (окр.▼)` };
-  return { ok: true, xp: (b - a) * SYMBIOSIS_XP, reason: b > limit ? `выше предела ${limit} — решение ГМа` : "" };
+  return { ok: true, xp: (b - a) * SYMBIOSIS_XP, reason: b > limit ? `выше предела ${limit} — решение МИ` : "" };
 }
 
 // ── Подмена WS/BS (597-r0) ─────────────────────────────────────────────────

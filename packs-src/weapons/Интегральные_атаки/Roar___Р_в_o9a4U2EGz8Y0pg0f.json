@@ -23,7 +23,7 @@
     "weaponProps": [
       {
         "key": "concussive",
-        "rating": 2
+        "rating": -2
       },
       {
         "key": "independent"

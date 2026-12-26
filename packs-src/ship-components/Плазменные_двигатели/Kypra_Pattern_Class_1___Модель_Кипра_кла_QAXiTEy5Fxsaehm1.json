@@ -5,13 +5,13 @@
   "folder": "XQTwqV10jlH7dy8I",
   "system": {
     "kind": "drive",
-    "power": -30,
+    "power": -34,
     "space": 10,
     "sp": 2,
     "rarity": 5,
     "quality": "common",
     "hulls": "Транспорты",
-    "aspects": "",
+    "aspects": "Void Shadow (+15/+15)",
     "description": "",
     "notes": "",
     "essential": true,
@@ -22,9 +22,6 @@
     "modChar": "",
     "modValue": 0,
     "shipProps": [
-      {
-        "key": "archeotech"
-      },
       {
         "key": "voidShadow",
         "rating": 15,
@@ -54,7 +51,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Плазменные двигатели», стр. 53"
   },
   "_id": "QAXiTEy5Fxsaehm1",
   "effects": [],

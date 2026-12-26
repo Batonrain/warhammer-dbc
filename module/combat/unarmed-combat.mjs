@@ -172,13 +172,13 @@ export async function rollStrikeOn(target, { weapon, sbActor, location, source, 
  */
 export async function performUnarmedRiposte(defender, { weaponId, improvised = false, attackerUuid = "",
                                                         attackerWeaponUuid = "", banked = false, message = null } = {}) {
-  if (!defender?.isOwner) return ui.notifications.warn("⚠️ Ответный удар наносит владелец парировавшего (или ГМ).");
+  if (!defender?.isOwner) return ui.notifications.warn("⚠️ Ответный удар наносит владелец парировавшего (или МИ).");
   if (message?.getFlag("warhammer-dbc", UNARMED_RIPOSTE_USED_FLAG))
     return ui.notifications.warn("⚠️ Ответный удар по этому Парированию уже нанесён.");
   // Флаг на чужую карточку (её бросил ГМ) игрок записать не может — тогда
   // пусть бьёт ГМ: иначе однократность держалась бы лишь на одном клиенте.
   if (message && !message.canUserModify(game.user, "update"))
-    return ui.notifications.warn("⚠️ Карточку Парирования бросал ГМ — ответный удар нажимает он.");
+    return ui.notifications.warn("⚠️ Карточку Парирования бросал МИ — ответный удар нажимает он.");
   const item = defender?.items?.get(weaponId);
   const weapon = improvised ? (item ? gunAsParryWeapon(item) : null) : item;
   if (!weapon) return ui.notifications.warn("⚠️ Оружие ответного удара не найдено или больше не годится для рукопашной.");

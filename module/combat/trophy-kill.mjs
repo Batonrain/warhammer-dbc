@@ -33,7 +33,7 @@ export function trophyButtonHtml({ killerUuid, victimName = "", victimInf = 0 })
   return `<div class="roll-defense-section">
     <button class="wh-trophy-btn" type="button"
       data-killer-uuid="${esc(killerUuid)}" data-victim-name="${esc(victimName)}" data-victim-inf="${Number(victimInf) || 0}"
-      title="Трофей: решает ГМ — достойна ли цель (офицер, чемпион, чудовище). Очки считаются по Inf цели (Трофеи Триумфа: 30–59 — 2, 60–79 — 3, 80+ — 4), максимум P.b.">
+      title="Трофей: решает МИ — достойна ли цель (офицер, чемпион, чудовище). Очки считаются по Inf цели (Трофеи Триумфа: 30–59 — 2, 60–79 — 3, 80+ — 4), максимум P.b.">
       ${rollIcon("skull")}Трофей: ${esc(victimName)}
     </button>
   </div>`;
@@ -52,7 +52,7 @@ export async function offerTrophyAfterKill(victim, weapon) {
     icon: rollIcon("skull", "#c9a24a"),
     title: `Трофей — ${esc(victim?.name ?? "цель")} убит(а)`,
     lines: [
-      `<div class="roll-threshold">${esc(killer.name)}: достойна ли цель трофея (офицер, чемпион, чудовище) — решает ГМ.</div>`,
+      `<div class="roll-threshold">${esc(killer.name)}: достойна ли цель трофея (офицер, чемпион, чудовище) — решает МИ.</div>`,
       trophyButtonHtml({ killerUuid: killer.uuid, victimName: victim?.name ?? "", victimInf: infOf(victim) }),
       // Трофеи Приговора: если убитый — казнённый по приговору член банды, ГМ возвращает Очко второй кнопкой.
       ...(hasTrophiesOfJudgement(killer) ? [judgementButtonHtml({ killerUuid: killer.uuid })] : [])
@@ -98,7 +98,7 @@ export async function trophyWorthyDecision({ title = "Достойна троф�
     window: { title },
     classes: ["warhammer-dbc", "wh-holo"],
     content: `<p style="margin:4px 6px;">${intro ? `${esc(intro)}<br>` : ""}`
-      + `<b>${esc(victimName || "цель")}</b> — достойна ли цель трофея (офицер, чемпион, чудовище)? Решает ГМ.</p>${infField}`,
+      + `<b>${esc(victimName || "цель")}</b> — достойна ли цель трофея (офицер, чемпион, чудовище)? Решает МИ.</p>${infField}`,
     rejectClose: false,
     buttons: [
       { action: "ok", label: okLabel, default: true,
@@ -139,7 +139,7 @@ export const JUDGEMENT_CARD_FLAG = "trophyJudgementUsed";
 export function judgementButtonHtml({ killerUuid }) {
   return `<div class="roll-defense-section">
     <button class="wh-trophy-judgement-btn" type="button" data-killer-uuid="${esc(killerUuid)}"
-      title="Трофеи Приговора: если убитый — член банды (не раб и не слуга), нарушивший её законы, вина определена честно, приговор к смерти вынесен и исполнен — ГМ возвращает 1 Очко Трофеев.">
+      title="Трофеи Приговора: если убитый — член банды (не раб и не слуга), нарушивший её законы, вина определена честно, приговор к смерти вынесен и исполнен — МИ возвращает 1 Очко Трофеев.">
       ${rollIcon("skull")}Приговор исполнен (+1 Очко)
     </button>
   </div>`;

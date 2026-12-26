@@ -1,0 +1,46 @@
+{
+  "name": "Freeze the Soul / Замораживание души",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "mZfzV6evlOhMNfxp",
+  "system": {
+    "description": "<p>Мастера Пустоты, по легендам, замораживают человека взглядом. Их жертвы покрываются льдом и рассыпаются осколками.</p><p>Все в радиусе 2×<strong>PR</strong> метров от выбранной точки в поле зрения получают 2d10 +<strong>PR</strong> + уровень Усталости цели <strong>E</strong> урона, <strong>Pen</strong> 6+<strong>PR</strong>. Атака имеет свойство <strong>Snare (эPR)</strong>: жертв сковывает корка льда. Уклоняются от неё как от Психического Взрыва (Основная книга).</p>",
+    "notes": "Урон — из карточки (прибавку «+ уровень Усталости цели» — добавить руками); прочие эффекты по тексту применяет МИ/игрок; в списке «Разобрать».",
+    "cost": 400,
+    "discipline": "void",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "blast",
+    "extraTypes": [],
+    "requirement": "Breathstealing Barrage",
+    "prRequired": 5,
+    "testChar": "wp",
+    "testMod": -20,
+    "action": "full",
+    "range": "10 м × PR",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "2d10+PR",
+    "damageType": "energy",
+    "penetration": "6+PR",
+    "effect": "Атака, Психический Взрыв (2×PR), Стрельба. Психотест: W −20. Треб.: PR 5+, Breathstealing Barrage. Мастера Пустоты, по легендам, замораживают человека взглядом. Их жертвы покрываются льдом и рассыпаются осколками. Все в радиусе 2×PR метров от выбранной точки в поле зрения получают 2d10 +PR + уровень Усталости цели E урона, Pen 6+PR. Атака имеет свойство Snare (эPR): жертв сковывает корка льда. Уклоняются от неё как от Психического Взрыва (Основная книга).",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Новые дисциплины», стр. 183"
+  },
+  "_id": "Gu1Sv1yNCEKEG0q2",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!Gu1Sv1yNCEKEG0q2"
+}

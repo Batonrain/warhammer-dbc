@@ -10,26 +10,37 @@
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "",
+    "aspects": "Thrust (+1), Surveyor (5)",
     "description": "",
     "notes": "",
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "thrust",
+        "rating": 1
+      },
+      {
+        "key": "surveyor",
+        "rating": 5
+      }
+    ],
     "hull": {
-      "spaceMax": 29,
+      "spaceMax": 33,
       "powerGen": 0,
       "turnArc": "90°",
       "weaponCapacity": "НП1",
-      "hullIntegrity": 25
+      "hullIntegrity": 25,
+      "crew": 7500
     },
     "chars": {
       "speed": 11,
       "manoeuvrability": 30,
-      "detection": 25,
+      "detection": 15,
       "voidShields": 0,
       "armour": 14,
-      "turretRating": 1
+      "turretRating": 1,
+      "hdw": 10
     },
-    "bookSource": "DoomBC — Книга Пустоты, Рейдеры, стр. 105-117"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Рейдеры», стр. 17"
   },
   "_id": "tV0iCi66FrnWiiyr",
   "effects": [],

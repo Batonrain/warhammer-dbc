@@ -1,0 +1,34 @@
+/* Врезка «Логис-кельи» в книгах: где в Foundry нажать (tools/book-notes.mjs). */
+.journal-entry-page blockquote.wh-logis-note {
+  position: relative;
+  margin: 0.75rem 0;
+  padding: 8px 12px 8px 52px;
+  min-height: 40px;
+  border: 1px solid #2f8f5e;
+  border-left-width: 4px;
+  border-radius: 4px;
+  background: #08160e;
+  color: #b8ffd8;
+  font-style: normal;
+}
+.journal-entry-page blockquote.wh-logis-note::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  width: 28px;
+  height: 28px;
+  background: url("../../assets/ui-icons/adeptus-mechanicus.webp") center / contain no-repeat;
+  filter: brightness(2);
+}
+.journal-entry-page blockquote.wh-logis-note p { margin: 0; }
+.journal-entry-page blockquote.wh-logis-note strong { color: #ffd98a; }
+.journal-entry-page blockquote.wh-logis-note a.content-link {
+  background: none;
+  border-color: #2f8f5e;
+  color: #6fe6ff;
+}
+
+/* Гайды главы «Логис-келья»: только воздух между пунктами и заголовками. */
+.journal-entry-page section.wh-logis-guide li { margin-bottom: 0.35rem; }
+.journal-entry-page section.wh-logis-guide h2 { margin-top: 1rem; }

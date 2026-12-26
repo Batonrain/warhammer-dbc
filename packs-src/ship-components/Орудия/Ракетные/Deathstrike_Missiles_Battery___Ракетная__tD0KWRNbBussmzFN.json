@@ -11,8 +11,8 @@
     "rarity": 3,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "",
-    "description": "",
+    "aspects": "Slow Reload",
+    "description": "<p>Ракеты «Смертельный удар» хорошо известны Астра Милитарум, но нашли своё применение и на имперских кораблях. Залп самонаводящихся ракет из установленной на борту корабля батареи может разорвать вражеский корабль на куски не хуже, чем целую наземную армию.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -21,7 +21,11 @@
     "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "slowReload"
+      }
+    ],
     "hull": {
       "spaceMax": 0,
       "powerGen": 0,
@@ -39,13 +43,15 @@
     },
     "weapon": {
       "wType": "macrobattery",
-      "strength": 3,
+      "strength": 6,
       "damage": "1d10+3",
       "crit": 5,
       "range": 9,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 71"
   },
   "_id": "tD0KWRNbBussmzFN",
   "effects": [],

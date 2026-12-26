@@ -43,7 +43,7 @@ beforeEach(() => {
 });
 
 describe("processShooterTurnStart", () => {
-  it("не-ГМ — ничего не делает", async () => {
+  it("не-МИ — ничего не делает", async () => {
     globalThis.game.user.isGM = false;
     const behavior = fakeBehavior();
     const scene = fakeScene([{ id: "r1", behaviors: [behavior] }]);

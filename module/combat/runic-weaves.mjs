@@ -31,7 +31,7 @@ export async function crownOfThornsRetaliation(wearer, caster, ctx) {
   const ok = await writeToTarget(caster, { kind: "crownOfThorns", amount: roll.total }, wearer);
   return `<div class="roll-threshold">${rollIcon("burst", "#ff6b6b")}Корона Шипов: <b>${esc(caster.name)}</b> получает `
     + `<b>${roll.total}</b> (${CROWN_OF_THORNS_DAMAGE}) непоглощаемого X Dmg в голову`
-    + `${ok ? "" : " — записать некому (нет Мастера), спишите вручную"}.</div>`;
+    + `${ok ? "" : " — записать некому (нет МИ), спишите вручную"}.</div>`;
 }
 
 /**
@@ -151,7 +151,7 @@ export async function randomBestiaryDemon(rank, god = "") {
 
 async function spawnHostileDemon(rank, god, nearUuid) {
   const name = await randomBestiaryDemon(rank, god);
-  if (!name) return "демона подходящего ранга нет в Бестиарии — Мастер выставляет вручную";
+  if (!name) return "демона подходящего ранга нет в Бестиарии — МИ выставляет вручную";
   const { defaultSpawnDemonFn } = await import("../apps/demon-summon.mjs");
   await defaultSpawnDemonFn(name, nearUuid);
   return `является <b>${esc(name)}</b> (враждебен; токен — рядом с выбранным токеном)`;
@@ -169,7 +169,7 @@ export function labyrinthButtonsHtml(actor, { peril = false, ePR = 0 } = {}) {
 
 export async function handleLabyrinthClick(message, btn) {
   const actor = await fromUuid(btn.dataset.actorUuid).catch(() => null);
-  if (!actor?.isOwner) { ui.notifications?.warn("Лабиринт Трещин применяет владелец псайкера (или ГМ)."); return false; }
+  if (!actor?.isOwner) { ui.notifications?.warn("Лабиринт Трещин применяет владелец псайкера (или МИ)."); return false; }
   const weave = weaveItemWithKey(actor, LABYRINTH_KEY);
   if (!weave) { ui.notifications?.warn("Вязь «Лабиринт Трещин» выгорела или снята."); return false; }
   const peril = btn.dataset.peril === "1";
@@ -213,7 +213,7 @@ export function blackTongueButtonsHtml(actor) {
 
 export async function handleBlackTongueClick(message, btn) {
   const actor = await fromUuid(btn.dataset.actorUuid).catch(() => null);
-  if (!actor?.isOwner) { ui.notifications?.warn("Чёрный Язык применяет владелец псайкера (или ГМ)."); return false; }
+  if (!actor?.isOwner) { ui.notifications?.warn("Чёрный Язык применяет владелец псайкера (или МИ)."); return false; }
   const item = actor.items.get(btn.dataset.itemId);
   const d = item?.flags?.["warhammer-dbc"]?.fetish;
   if (!d || !(Number(d.charges) > 0)) { ui.notifications?.warn("У Чёрного Языка нет Зарядов."); return false; }
@@ -303,7 +303,7 @@ export async function offerMirror(target, { label = "Психосила", caster
   await postTestCard(target, `<div class="wh-roll-result">
     <div class="roll-header">${rollIcon("shield", "#8fd0ff")}Зеркало Р'Сулейра — ${esc(target.name)}</div>
     <div class="roll-threshold">«${esc(label)}» аннулирована — и на прочих целях, получивших её вместе с ${esc(target.name)} или после. Тест Сопротивления не нужен.</div>
-    ${strike ? `<div class="roll-threshold">Сила обращена против псайкера${caster ? ` <b>${esc(caster.name)}</b>` : ""}: её эффект применяется к нему (Мастер наносит по карточке силы).</div>` : ""}
+    ${strike ? `<div class="roll-threshold">Сила обращена против псайкера${caster ? ` <b>${esc(caster.name)}</b>` : ""}: её эффект применяется к нему (МИ наносит по карточке силы).</div>` : ""}
     <div class="roll-threshold" style="font-size:0.85em;">Следующее применение — через 9 дней.</div>
   </div>`, { sound: false });
   return true;
@@ -385,14 +385,14 @@ export async function springHazofetTrap(item) {
   } else {
     const binding = hazofetBinding(out.deg);
     const weapon = await pickHazofetWeapon(wearer);
-    if (!weapon) lines.push(`Демон вселяется в оружие ${esc(wearer.name)} (Связывание ${binding}) — подходящего оружия нет, Мастер решает вручную.`);
+    if (!weapon) lines.push(`Демон вселяется в оружие ${esc(wearer.name)} (Связывание ${binding}) — подходящего оружия нет, МИ решает вручную.`);
     else {
       const { bindDemonIntoWeapon } = await import("../apps/demon-weapon-forge.mjs");
       const ch = demon.system?.characteristics ?? {};
       const done = await bindDemonIntoWeapon(weapon, { god: demon.system?.allegiance || "undivided", demonName: demon.name,
         demonWb: Number(ch.wp?.bonus) || Math.floor((Number(ch.wp?.total) || 0) / 10), demonW: Number(ch.wp?.total) || 0, demonInf: Number(ch.inf?.total) || 0, binding });
       lines.push(done ? `Демон заключён в «${esc(weapon.name)}» — Демоническое оружие, Связывание <b>${binding}</b>.`
-        : `Выбор свойств отменён — «${esc(weapon.name)}» не осквернено; Мастер решает вручную.`);
+        : `Выбор свойств отменён — «${esc(weapon.name)}» не осквернено; МИ решает вручную.`);
     }
   }
   await item.update(burnedWeavePatch());

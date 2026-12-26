@@ -425,7 +425,7 @@ describe("пометка эффектов Конструктора", () => {
   });
 
   it("чужой эффект метки не получает", async () => {
-    const item = itemDoc({ flags: { mechanics: mech }, fx: [{ name: "Ручной ГМа", system: { changes: [
+    const item = itemDoc({ flags: { mechanics: mech }, fx: [{ name: "Ручной МИ", system: { changes: [
       { key: "system.fearRating", type: "upgrade", value: 2, phase: "final", priority: 0 }] } }] });
 
     expect(await adoptMechanicsEffects(item)).toBe(0);
@@ -630,7 +630,7 @@ describe("миграция мира", () => {
     expect(lock).toEqual([false, true]);
   });
 
-  it("пак, открытый ГМом до миграции, остаётся открытым", async () => {
+  it("пак, открытый МИ до миграции, остаётся открытым", async () => {
     const lock = [];
     globalThis.game.packs = new Map([["warhammer-dbc.homeworlds", packStub(lock, { locked: false })]]);
 

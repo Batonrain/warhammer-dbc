@@ -124,7 +124,7 @@ describe("временный эффект: срок", () => {
     delete globalThis.game.combats;
   });
 
-  it("onTimedEffectExpired: только по отметке ядра, только активный ГМ, только в бою", async () => {
+  it("onTimedEffectExpired: только по отметке ядра, только активный МИ, только в бою", async () => {
     const del = [];
     const effect = { flags: { "warhammer-dbc": { [TIMED_EFFECT_FLAG]: { key: "k" } } }, delete: async () => del.push(1) };
     globalThis.game.users = { activeGM: { isSelf: true } };

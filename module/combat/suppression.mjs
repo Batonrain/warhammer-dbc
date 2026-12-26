@@ -207,7 +207,7 @@ export async function postSuppressionRecoveryPrompt(actor) {
     content: `
       <div class="wh-roll-result">
         <div class="roll-header">${rollIcon("target","#ff9a4d")}${esc(actor.name)} Подавлен(а) — конец Хода</div>
-        <div class="roll-threshold">Тест W+0 на преодоление Подавления (+30, если сам и округа 10м не обстреливались с конца предыдущего Хода — решает ГМ).</div>
+        <div class="roll-threshold">Тест W+0 на преодоление Подавления (+30, если сам и округа 10м не обстреливались с конца предыдущего Хода — решает МИ).</div>
         <div class="roll-defense-btns">
           <button class="wh-suppression-recovery-btn" type="button" data-actor-uuid="${actor.uuid}" data-bonus="0">Тест (+0)</button>
           <button class="wh-suppression-recovery-btn" type="button" data-actor-uuid="${actor.uuid}" data-bonus="30">Тест (+30, тихо)</button>

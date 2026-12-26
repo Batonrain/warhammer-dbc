@@ -15,7 +15,7 @@
 import { formatImperialDateParts, formatClock, currentEnabledPhases, DEFAULT_CALENDAR_CONFIG, WATCH_PRESETS,
   checkDigitTooltip, DATE_PART_TOOLTIPS, watchPresetRegistry, formatDuration, visibleFutureEvents,
   SECONDS_PER_HOUR, SECONDS_PER_YEAR, SECONDS_PER_FRACTION_UNIT, imperialToWorldTime,
-  SCREEN_FONT_PRESETS, screenFontStack }
+  SCREEN_FONT_PRESETS, screenFontStack, worldTimeToImperial, settingsEpoch }
   from "../constants/imperial-calendar.mjs";
 import { triggerNewScene, showFateTurnBanner } from "./game-session.mjs";
 import { openSessionRewards } from "./session-rewards-app.mjs";
@@ -48,10 +48,15 @@ async function _setTimeFlowState(patch) {
   await game.settings.set("warhammer-dbc", "timeFlow", { ...timeFlowState(), ...patch });
 }
 
+/** Идёт ли где-то начатый бой. */
+const combatRunning = () => !!game.combats?.some?.(c => c.started);
+
 export async function _timeFlowTick() {
   const state = timeFlowState();
   // Двигает время один главный ГМ: при двух ГМах оно шло бы вдвое быстрее.
-  if (!_isPrimaryGM() || !state.running) { _timeFlowLastTs = null; _timeFlowCarry = 0; return; }
+  // В идущем бою часы стоят: время в бою идёт Раундами, а тик раз в 2 с гонял обход всех акторов
+  // и держал смену Хода до минуты (QA 24.12, Сергей «1 да»). После боя — с нового такта, без скачка.
+  if (!_isPrimaryGM() || !state.running || combatRunning()) { _timeFlowLastTs = null; _timeFlowCarry = 0; return; }
   const now = Date.now();
   if (_timeFlowLastTs == null) { _timeFlowLastTs = now; return; }   // первый тик после Старта — не прыгаем, просто засекаем момент
   const realElapsedSec = (now - _timeFlowLastTs) / 1000;
@@ -439,8 +444,10 @@ const slugify = (s) => "custom_" + String(s || "").toLowerCase().replace(/[^a-z�
 const _watchSig = (watches) => (watches || []).map(w => `${w.id}|${w.icon || ""}|${w.label || ""}|${w.hours}`).join(";");
 
 export async function openCalendarSettings() {
-  if (!game.user.isGM) return ui.notifications?.info("Настройки календаря доступны только Мастеру.");
+  if (!game.user.isGM) return ui.notifications?.info("Настройки календаря доступны только МИ.");
   const cfg = calendarConfig();
+  // Поля «Эпохи» и «Точной даты» события — текущая дата, а не сохранённая когда-то эпоха.
+  const shownDate = worldTimeToImperial(game.time.worldTime, cfg);
 
   // Состояние диалога и root — объявлены здесь (не внутри render:), потому
   // что buttons.save.callback — ОТДЕЛЬНЫЙ колбэк Dialog (не вложен в render),
@@ -502,9 +509,9 @@ export async function openCalendarSettings() {
 
     <section data-tab-panel="epoch" class="active">
       <div class="wh-cal-settings-row">
-        <label>Тысячелетие эпохи (М)</label><input type="number" class="cal-epoch-mill" value="${cfg.epochMillennium}" min="1"/>
-        <label>Год</label><input type="number" class="cal-epoch-year" value="${cfg.epochYear}" min="0" max="999"/>
-        <label>Доля</label><input type="number" class="cal-epoch-frac" value="${cfg.epochFraction}" min="0" max="999"/>
+        <label>Тысячелетие эпохи (М)</label><input type="number" class="cal-epoch-mill" value="${shownDate.millennium}" min="1"/>
+        <label>Год</label><input type="number" class="cal-epoch-year" value="${shownDate.year}" min="0" max="999"/>
+        <label>Доля</label><input type="number" class="cal-epoch-frac" value="${shownDate.fraction}" min="0" max="999"/>
       </div>
       <div class="wh-cal-settings-hint">Это дата, которая соответствует текущему worldTime игры прямо сейчас — т.е. «сколько сейчас», не «когда началась игра». Смена этих полей сдвигает календарь, не трогая сами часы.</div>
       <div class="wh-cal-settings-row">
@@ -546,7 +553,7 @@ export async function openCalendarSettings() {
           <button type="button" class="wh-cal-event-count-btn" data-dir="1">+</button>
         </span>
       </div>
-      <div class="wh-cal-settings-hint">0 — строка Событий скрыта. Показываются ближайшие N из тех, что видны текущему пользователю, отсортированные по возрастанию времени (ближайшее — сверху). ГМ дополнительно видит скрытые от игроков события (со значком 🔒).</div>
+      <div class="wh-cal-settings-hint">0 — строка Событий скрыта. Показываются ближайшие N из тех, что видны текущему пользователю, отсортированные по возрастанию времени (ближайшее — сверху). МИ дополнительно видит скрытые от игроков события (со значком 🔒).</div>
 
       <div class="wh-cal-settings-subtitle">События</div>
       <div class="wh-cal-event-list"></div>
@@ -568,9 +575,9 @@ export async function openCalendarSettings() {
         </div>
         <div class="wh-cal-settings-hint wh-cal-ev-relative">Заполняйте только нужные поля — остальные можно оставить нулём, они складываются.</div>
         <div class="wh-cal-settings-row wh-cal-ev-absolute" style="display:none;">
-          <label>М</label><input type="number" class="wh-cal-ev-mill" value="${cfg.epochMillennium}" min="1"/>
-          <label>Год</label><input type="number" class="wh-cal-ev-year" value="${cfg.epochYear}" min="0" max="999"/>
-          <label>Доля</label><input type="number" class="wh-cal-ev-frac" value="${cfg.epochFraction}" min="0" max="999"/>
+          <label>М</label><input type="number" class="wh-cal-ev-mill" value="${shownDate.millennium}" min="1"/>
+          <label>Год</label><input type="number" class="wh-cal-ev-year" value="${shownDate.year}" min="0" max="999"/>
+          <label>Доля</label><input type="number" class="wh-cal-ev-frac" value="${shownDate.fraction}" min="0" max="999"/>
           <label>Ч</label><input type="number" class="wh-cal-ev-hour" value="0" min="0" max="23"/>
           <label>Мин</label><input type="number" class="wh-cal-ev-minute" value="0" min="0" max="59"/>
         </div>
@@ -597,10 +604,11 @@ export async function openCalendarSettings() {
             .map(cb => cb.dataset.key);
           const newCfg = {
             ...cfg,
-            epochWorldTime: game.time.worldTime,
-            epochMillennium: Number(html[0].querySelector(".cal-epoch-mill").value) || 1,
-            epochYear: Math.max(0, Math.min(999, Number(html[0].querySelector(".cal-epoch-year").value) || 0)),
-            epochFraction: Math.max(0, Math.min(999, Number(html[0].querySelector(".cal-epoch-frac").value) || 0)),
+            ...settingsEpoch(cfg, game.time.worldTime, {
+              millennium: Number(html[0].querySelector(".cal-epoch-mill").value) || 1,
+              year: Math.max(0, Math.min(999, Number(html[0].querySelector(".cal-epoch-year").value) || 0)),
+              fraction: Math.max(0, Math.min(999, Number(html[0].querySelector(".cal-epoch-frac").value) || 0))
+            }, shownDate),
             checkDigit: Math.max(0, Math.min(9, Number(html[0].querySelector(".cal-check-digit").value) || 0)),
             enabledPresets: enabled,
             customPresets: state.customPresets,

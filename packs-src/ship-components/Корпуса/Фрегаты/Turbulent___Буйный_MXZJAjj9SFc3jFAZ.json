@@ -6,38 +6,46 @@
   "system": {
     "hullClass": "Фрегаты",
     "sp": 42,
-    "rarity": 0,
+    "rarity": 1,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "Control Features: Command/-5",
+    "aspects": "Control Features (−5/Command), Breathing Heat (−2), Thrust (+1)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "controlFeatures"
+        "key": "controlFeatures",
+        "rating": -5,
+        "rating2": "Command"
       },
       {
         "key": "breathingHeat",
-        "rating": 2
+        "rating": -2
+      },
+      {
+        "key": "thrust",
+        "rating": 1
       }
     ],
     "hull": {
-      "spaceMax": 42,
+      "spaceMax": 46,
       "powerGen": 0,
       "turnArc": "90°",
       "weaponCapacity": "НП2",
-      "hullIntegrity": 40
+      "hullIntegrity": 40,
+      "crew": 25000
     },
     "chars": {
       "speed": 7,
       "manoeuvrability": 18,
-      "detection": 15,
+      "detection": 5,
       "voidShields": 0,
       "armour": 20,
-      "turretRating": 1
+      "turretRating": 1,
+      "hdw": 8
     },
-    "bookSource": "DoomBC — Книга Пустоты, Фрегаты, стр. 118-128"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Фрегаты», стр. 22"
   },
   "_id": "MXZJAjj9SFc3jFAZ",
   "effects": [],

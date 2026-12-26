@@ -152,7 +152,7 @@ describe("sweepAllConditionClocks", () => {
     globalThis.game.users = []; globalThis.game.user = {};
   });
 
-  it("только основной ГМ", async () => {
+  it("только основной МИ", async () => {
     const a = makeActor({ fatigue: 9, conditions: { unconscious: true, fatigueFaintWakeAt: 1000 } });
     Object.assign(globalThis.game, { actors: [a], users: { activeGM: { id: "gm1" } }, user: { id: "pl1" } });
     await sweepAllConditionClocks(1100, 200);

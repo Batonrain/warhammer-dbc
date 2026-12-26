@@ -179,7 +179,7 @@ describe("измеритель считает только то, что токе
     expect(v).toMatchObject({ used: 0, allowed: true });
   });
 
-  it("отрезки, которые передвинул ГМ, бюджет игрока не едят", () => {
+  it("отрезки, которые передвинул МИ, бюджет игрока не едят", () => {
     globalThis.game.users = { get: id => ({ isGM: id === "gm" }) };
     const v = verdict(moveWp({ history: [wp(0, 0), wp(3, 0, { cost: 3, userId: "gm" })], passed: [wp(4, 0, { cost: 1 })] }));
     expect(v).toMatchObject({ used: 0, step: 1, allowed: true });
@@ -191,7 +191,7 @@ describe("измеритель считает только то, что токе
     expect(v.step).toBe(3);
   });
 
-  it("свои отрезки считаются и после чужих: игрок 2 м, ГМ 5 м, снова игрок 2 м — всего 4", () => {
+  it("свои отрезки считаются и после чужих: игрок 2 м, МИ 5 м, снова игрок 2 м — всего 4", () => {
     globalThis.game.users = { get: id => ({ isGM: id === "gm" }) };
     const hist = [wp(0, 0), wp(2, 0, { cost: 2 }), wp(7, 0, { cost: 5, userId: "gm" }), wp(9, 0, { cost: 2 })];
     const v = verdict(moveWp({ history: hist, passed: [wp(10, 0, { cost: 1 })] }));
@@ -237,14 +237,14 @@ describe("onPreMoveToken: блок и уведомление", () => {
     expect(onPreMoveToken(fakeToken(), move({ step: 1 }))).toBe(false);
   });
 
-  it("ГМ не блокируется, но перебор отмечается уведомлением", () => {
+  it("МИ не блокируется, но перебор отмечается уведомлением", () => {
     globalThis.game.user = { id: "gm", isGM: true };
     expect(onPreMoveToken(fakeToken(), move({ used: 3, step: 4 }))).toBeUndefined();
     expect(captured.warnings).toEqual([]);
-    expect(infos.some(m => m.includes("ГМ") && m.includes("4 м"))).toBe(true);
+    expect(infos.some(m => m.includes("МИ") && m.includes("4 м"))).toBe(true);
   });
 
-  it("ГМ: напоминание о переборе один раз за Ход токена, а не на каждое перетаскивание", () => {
+  it("МИ: напоминание о переборе один раз за Ход токена, а не на каждое перетаскивание", () => {
     globalThis.game.user = { id: "gm", isGM: true };
     const tok = fakeToken();
     onPreMoveToken(tok, move({ used: 3, step: 4 }));
@@ -257,7 +257,7 @@ describe("onPreMoveToken: блок и уведомление", () => {
     expect(infos).toHaveLength(2);
   });
 
-  it("ГМ в пределах лимита — без уведомлений", () => {
+  it("МИ в пределах лимита — без уведомлений", () => {
     globalThis.game.user = { id: "gm", isGM: true };
     expect(onPreMoveToken(fakeToken(), move({ step: 1 }))).toBeUndefined();
     expect(infos).toEqual([]);
@@ -293,7 +293,7 @@ describe("принудительный сдвиг: флаг whDBC.forcedMove и�
     expect(onPreMoveToken(fakeToken(), move({ used: 3, step: 5 }), { whDBC: { forcedMove: false } })).toBe(false);
   });
 
-  it("ГМ: принудительный сдвиг не вызывает и напоминания о переборе", () => {
+  it("МИ: принудительный сдвиг не вызывает и напоминания о переборе", () => {
     globalThis.game.user = { id: "gm", isGM: true };
     expect(onPreMoveToken(fakeToken(), move({ used: 3, step: 5 }), forced)).toBeUndefined();
     expect(infos).toEqual([]);

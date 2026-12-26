@@ -11,8 +11,8 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "",
-    "description": "",
+    "aspects": "Aimer (+10), Control Features (+5/Operate и Navigation на мостике)",
+    "description": "<p>Мостик линейного корабля создавался лишь для одной цели — военных побед.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -25,6 +25,11 @@
       {
         "key": "aimer",
         "rating": 10
+      },
+      {
+        "key": "controlFeatures",
+        "rating": 5,
+        "rating2": "Operate и Navigation на мостике"
       }
     ],
     "hull": {
@@ -50,7 +55,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Мостик», стр. 62"
   },
   "_id": "i9DxukQfdIORZYBC",
   "effects": [],

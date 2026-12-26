@@ -1,0 +1,49 @@
+{
+  "name": "Иссохшее тело",
+  "type": "mutation",
+  "img": "systems/warhammer-dbc/assets/item-icons/mutation.svg",
+  "folder": "crvl68G5Aviuzksx",
+  "system": {
+    "benefit": "Вы ужасно худы, а ваша плоть свободно свисает с костей. Вы навсегда лишаетесь 10 очков S, а SPD падает вдвое. Если у вас уже было Раздутое тело, перебросьте этот результат.",
+    "roll": "56–60",
+    "source": "Таблица Мутаций навигаторов",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Мутации навигаторов», стр. 151",
+    "notes": "Механика — по книге; руками: SPD вдвое — учитывает МИ."
+  },
+  "_id": "HeXo1Tir1GbolkVO",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "navMut56",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "navMut56-0",
+              "kind": "characteristic",
+              "charKey": "s",
+              "field": "total",
+              "op": "add",
+              "value": -10
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!HeXo1Tir1GbolkVO"
+}

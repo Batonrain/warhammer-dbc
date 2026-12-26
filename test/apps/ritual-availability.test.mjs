@@ -70,7 +70,8 @@ describe("данные: Ритуалы пака", () => {
       if (rec > 0) { withRecord++; expect(av, doc.name).toBe(rec); }
       else expect(av, doc.name).toBeNull();
     }
-    // 140 Ритуалов: 51 без Записи, 89 с Записью R1..R5 (16/15/30/18/10).
-    expect(withRecord).toBe(89);
+    // 152 Ритуала: 140 основной книги (51 без Записи, 89 с Записью R1..R5:
+    // 16/15/30/18/10) и 12 Книги Пустоты v4 (3 с Записью 0, 9 с Записью 1–3).
+    expect(withRecord).toBe(98);
   }, PACK_SCAN_TIMEOUT);
 });

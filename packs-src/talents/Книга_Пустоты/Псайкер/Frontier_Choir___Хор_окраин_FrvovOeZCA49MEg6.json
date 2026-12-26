@@ -1,0 +1,72 @@
+{
+  "name": "Frontier Choir / Хор окраин",
+  "type": "talent",
+  "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+  "folder": "ZT23bn9yxCFMrJBE",
+  "system": {
+    "description": "<p><strong>Уровень:</strong> 1, <strong>Бог:</strong> Неделимый | <strong>Скл.:</strong> P, Psy</p><p><strong>Требования:</strong> Astral Telepathy, Survival</p><p>Персонаж служил в маленьком хоре дальней колонии, где псайкеру приходится и выживать, и читать знамения для всего поселения. Он получает +10 к тестам <strong>Survival</strong> и +10 к психотестам корабельных техник Прорицания.</p>",
+    "notes": "Реализовано (24.12.2026): галочка в окне броска — ставит игрок, когда условие выполнено (само условие система не видит): +10 к тесту Выживание — по тексту таланта. Не смоделировано: +10 к психотестам техник Прорицания — ставит МИ.",
+    "benefit": "+10 к Survival и к психотестам техник Прорицания.",
+    "tier": 1,
+    "requirement": "Astral Telepathy, Survival",
+    "aptitudes": [
+      "per",
+      "psyker"
+    ],
+    "aptSource": "",
+    "aspirations": [],
+    "god": "Неделимый",
+    "specialization": "",
+    "cost": 0,
+    "purchased": false,
+    "granted": false,
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "initMod": 0,
+      "fearRating": 0,
+      "speedMod": 0
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава XII: Таланты, «Псайкер», стр. 169"
+  },
+  "_id": "FrvovOeZCA49MEg6",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "mnHKA03T8PpbVKHK",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "VMH9mpgbYGraCRlc",
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 10,
+              "label": "Хор окраин: Выживание — по тексту таланта",
+              "skillKey": "survival",
+              "askOnly": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782160740113,
+    "modifiedTime": 1786121976926,
+    "lastModifiedBy": "4Q6l1C4FQOMQVofr"
+  },
+  "_key": "!items!FrvovOeZCA49MEg6"
+}

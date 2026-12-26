@@ -46,7 +46,8 @@ function person({ items = [], fatigue = 0, t = 40, wp = 30, medicae = 40 } = {})
       },
       skills: { medicae: { total: medicae } }
     },
-    update: async data => { updates.push(data); applyPaths(a, data); return data; },
+    // flags.<ns>.<key> в update ложится туда же, куда setFlag (как в Foundry): медик пишет метки одной записью.
+    update: async data => { updates.push(data); for (const [k, v] of Object.entries(data)) if (k.startsWith("flags.")) { const [, ns, ...r] = k.split("."); flags[`${ns}.${r.join(".")}`] = v; } applyPaths(a, Object.fromEntries(Object.entries(data).filter(([k]) => !k.startsWith("flags.")))); return data; },
     getFlag: (ns, key) => flags[`${ns}.${key}`],
     setFlag: async (ns, key, value) => { flags[`${ns}.${key}`] = value; return value; }
   };

@@ -171,7 +171,7 @@ describe("Затронутый Варпом (1): враг в Ярости — С
     expect(captured.dialog.content).toContain('id="fear-prop-unignorable" type="checkbox" checked');
   });
 
-  it("диалог: у персонажа с субмутацией без цели галочка есть, но не отмечена — ГМ отметит сам", () => {
+  it("диалог: у персонажа с субмутацией без цели галочка есть, но не отмечена — МИ отметит сам", () => {
     openFearDialog(warpTouched());
     expect(captured.dialog.content).toContain('id="fear-prop-unignorable" type="checkbox"');
     expect(captured.dialog.content).not.toContain('id="fear-prop-unignorable" type="checkbox" checked');

@@ -10,30 +10,32 @@
     "sp": 4,
     "rarity": 4,
     "quality": "common",
-    "hulls": "Все",
-    "aspects": "Effective Distance: 5; авгуры. Особое",
-    "description": "",
+    "hulls": "Рейдеры, Фрегаты, Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+    "aspects": "External, Xenotech (Stryxis/D), Особое",
+    "description": "<p>Этот загадочный ксенотех стриксис  действует дальше подавляющего большинства имперских авгуров и использует непостижимый способ сканирования, не засекаемый технологиями Марса.</p><p><strong>Призрачный глаз</strong>: судно выполняет любые действия авгурии без риска выдать себя.</p>",
     "notes": "",
     "essential": true,
-    "external": false,
+    "external": true,
     "damaged": false,
     "lcBonus": 0,
     "pcBonus": 0,
-    "modChar": "",
-    "modValue": 0,
+    "modChar": "detection",
+    "modValue": 15,
     "shipProps": [
       {
         "key": "external"
       },
       {
-        "key": "xenotech"
+        "key": "xenotech",
+        "rating": "Stryxis",
+        "rating2": "D"
       },
       {
         "key": "sensitive",
         "rating": 5
       },
       {
-        "key": "effectiveDistance",
+        "key": "longRange",
         "rating": 5
       }
     ],
@@ -60,7 +62,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Комплекс авгуров», стр. 65"
   },
   "_id": "WvD4Tgy5WaaNBeCX",
   "effects": [],

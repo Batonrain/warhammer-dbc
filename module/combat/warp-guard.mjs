@@ -90,7 +90,7 @@ export async function tryShieldOfContempt(target, caster, { indirect = false } =
       </div>`, { sound: false });
     return false;
   }
-  let casterLine = "Кастера нет — W+0 за псайкера бросает ГМ.";
+  let casterLine = "Кастера нет — W+0 за псайкера бросает МИ.";
   if (caster) {
     const cWp = Number(caster.system?.characteristics?.wp?.total) || 0;
     const r2 = await new Roll("1d100").evaluate();

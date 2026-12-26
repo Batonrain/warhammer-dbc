@@ -11,8 +11,8 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "",
-    "description": "",
+    "aspects": "High Spirit (+2)",
+    "description": "<p>Корабль оборудован комплексом по перегонке браги из гидропонных злаков и водорослей в амасек и рвотгут. Конечно же, возможность запить свои беды повышает дух пустоходов.</p><p><strong>Припасы</strong>: чарка амасека скрашивает урезанный паёк. Поэтому, пока работает винокурня, <strong>Впроголодь</strong> снижает <strong>CM</strong> на 1, а не на 2. Однако этот эффект не складывается с талантом <strong>Ration</strong><strong> </strong><strong>Rationing</strong>.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -50,7 +50,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Припасы и провизия», стр. 84"
   },
   "_id": "f7Mw2OCrWAZF0CbF",
   "effects": [],

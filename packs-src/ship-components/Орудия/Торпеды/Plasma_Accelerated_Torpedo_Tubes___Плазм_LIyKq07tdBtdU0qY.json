@@ -11,8 +11,8 @@
     "rarity": 5,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Location Requirements: Н, К. Penetrating: Void Shields",
-    "description": "",
+    "aspects": "Location Requirements (Н, К), Archeotech, Penetrating (Void Shields), Особое",
+    "description": "<p>Определение «Плазменно ускоренный торпедный аппарат» относится к типу запуска торпед, а не к конкретной модели. Подобное оружие использует плазму из корабельных двигателей для «горячего запуска» торпед, а интегральные системы наведения постоянно обновляют профили целей в машинных духах торпед. Благодаря множественным усиленным адамантием противовзрывным люкам они даже безопаснее своих коллег.</p><p><strong>Горячий запуск</strong>: выпущенные из этого Узла торпеды в тот ход, в котором они выпущены, получают <strong>Fast</strong><strong> (+4)</strong>. В следующий ход они теряют это свойство.</p><p><strong>Точность авгуров:</strong> торпеды, выпущенные этим узлом, получают бонус +10 к попаданию.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -30,11 +30,11 @@
         "key": "archeotech"
       },
       {
-        "key": "explosive"
-      },
-      {
         "key": "penetrating",
         "rating": "voidShields"
+      },
+      {
+        "key": "explosive"
       }
     ],
     "hull": {
@@ -58,9 +58,11 @@
       "damage": "",
       "crit": 0,
       "range": 0,
-      "arc": ""
+      "arc": "",
+      "gr": 16,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Торпедные аппараты», стр. 78"
   },
   "_id": "LIyKq07tdBtdU0qY",
   "effects": [],

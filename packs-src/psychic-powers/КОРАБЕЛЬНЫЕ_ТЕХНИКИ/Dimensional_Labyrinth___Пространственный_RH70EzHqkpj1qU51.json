@@ -1,0 +1,46 @@
+{
+  "name": "Dimensional Labyrinth / Пространственный лабиринт",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psy-telekinesis.svg",
+  "folder": "dbTDhBc03Nrs3Kds",
+  "system": {
+    "description": "<p>Псайкер искривляет пространство своего корабля и создаёт проходы в реальности, чтобы сбить с толку атакующих, будь то абордажники или канониры. При Успехе корабль на 1 СХ за каждый Успех считается оснащённым Тенебро-лабиринтом.</p>",
+    "notes": "Корабельная техника: изучать не нужно — доступна, когда выполнены требования (в хоре — у хормейстера). После манифестации псайкер получает 1d5−1 уровней Усталости. Эффект на корабли — МИ по тексту; в списке «Разобрать».",
+    "cost": 0,
+    "discipline": "telekinesis",
+    "subtype": "Корабельная техника",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Fold Space",
+    "prRequired": 1,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "extended",
+    "range": "Корабль",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Корабельная техника · Психотест: Психотест: W −30 · Треб.: Fold Space. Псайкер искривляет пространство своего корабля и создаёт проходы в реальности, чтобы сбить с толку атакующих, будь то абордажники или канониры. При Успехе корабль на 1 СХ за каждый Успех считается оснащённым Тенебро-лабиринтом.",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Корабельные психотехники», стр. 182"
+  },
+  "_id": "RH70EzHqkpj1qU51",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!RH70EzHqkpj1qU51"
+}

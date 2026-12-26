@@ -16,7 +16,7 @@ export class WastelandZoneBehaviorType extends foundry.data.regionBehaviors.Regi
   }
 
   static async #onEnter(event) {
-    if (!game.user.isGM) return;
+    if (!game.users.activeGM?.isSelf) return;   // два ГМа в сети — две проверки (аудит 25.12, порция 3, п.15)
     const token = event.data?.token;
     if (!token?.actor || this.tested?.[token.id]) return;
     await this.behavior.update({ [`system.tested.${token.id}`]: true });

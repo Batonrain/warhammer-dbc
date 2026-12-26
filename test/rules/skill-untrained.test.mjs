@@ -1,6 +1,6 @@
 // test/rules/skill-untrained.test.mjs — Sahara task-8f82: гейт «нельзя неизученным» вне листа.
 import { describe, it, expect, vi } from "vitest";
-import { skillBlockedUntrained, warnSkillBlockedUntrained } from "../../module/rules/skill-untrained.mjs";
+import { skillBlockedUntrained, warnSkillBlockedUntrained, untrainedSpecChoices } from "../../module/rules/skill-untrained.mjs";
 
 const actor = (skills) => ({ name: "Орда", system: { skills } });
 
@@ -21,5 +21,35 @@ describe("Навыки, недоступные неизученными, вне 
     expect(warnSkillBlockedUntrained(actor({}), "psyniscience")).toBe(true);
     expect(warn).toHaveBeenCalledOnce();
     delete globalThis.ui;
+  });
+});
+
+// Просьба Сергея 25.12: специализацию группы, которую книга позволяет бросать неизученной
+// (стр. 57: −20, кроме сноски ²), можно бросить и без записи на листе — выбором из списка.
+describe("untrainedSpecChoices — что можно бросить неизученным", () => {
+  const actor = (groupSkills = {}, bonus = {}) => ({ system: {
+    characteristics: { int: { total: 40 }, ag: { total: 35 }, per: { total: 30 }, fel: { total: 25 } },
+    groupSkills, groupSkillUntrainedBonus: bonus } });
+
+  it("Вождение: только Наземное (Полёт и Корабль — сноска ²), на A −20", () => {
+    const c = untrainedSpecChoices(actor(), "operate");
+    expect(c.map(x => x.specKey)).toEqual(["surface"]);
+    expect(c[0]).toMatchObject({ specialty: "Surface", char: "ag", total: 15 });
+  });
+  it("Запретные знания — вся группа под сноской ², списка нет", () => {
+    expect(untrainedSpecChoices(actor(), "forbiddenLore")).toEqual([]);
+  });
+  it("Навигация: изученная специализация из списка уходит, остальные — на I −20", () => {
+    const c = untrainedSpecChoices(actor({ navigation: [{ specKey: "warp", specialty: "Warp", rank: "trained" }] }), "navigation");
+    expect(c.map(x => x.specKey)).toEqual(["surface", "stellar"]);
+    expect(c.every(x => x.total === 20)).toBe(true);
+  });
+  it("своя Характеристика специализации и смягчённый штраф группы (−10)", () => {
+    const c = untrainedSpecChoices(actor({}, { trade: -10 }), "trade");
+    expect(c.find(x => x.specKey === "cook")).toMatchObject({ char: "per", total: 20 });
+    expect(c.find(x => x.specKey === "region")).toBeUndefined();
+  });
+  it("специализации с подстановкой (<Регион>) в список не идут", () => {
+    expect(untrainedSpecChoices(actor(), "commonLore").some(x => x.specKey === "region")).toBe(false);
   });
 });

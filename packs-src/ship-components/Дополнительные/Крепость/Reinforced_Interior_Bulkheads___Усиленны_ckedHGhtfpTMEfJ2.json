@@ -11,8 +11,8 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Транспорты, Рейдеры, Фрегаты",
-    "aspects": "",
-    "description": "",
+    "aspects": "Rugged Hull (+3)",
+    "description": "<p>Дополнительные адамантиевые плиты, размещённые в ключевых местах, делают уничтожение судна сложнее.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -50,7 +50,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Прочность», стр. 87"
   },
   "_id": "ckedHGhtfpTMEfJ2",
   "effects": [],

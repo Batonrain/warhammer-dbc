@@ -44,7 +44,7 @@ describe("rollThinAirTest", () => {
     expect(captured.chat).toHaveLength(0);
   });
 
-  it("провал — Провалы урона во все Характеристики, модификатор ГМа в Пороге", async () => {
+  it("провал — Провалы урона во все Характеристики, модификатор МИ в Пороге", async () => {
     globalThis.game.scenes = { current: { getFlag: () => ({ lowOxygen: true, oxygenMod: -10 }) } };
     const a = makeActor(40);
     captured.nextRoll = 51; // Порог 30, провал на 3
@@ -52,7 +52,7 @@ describe("rollThinAirTest", () => {
     expect(res).toEqual({ success: false, deg: 3 });
     expect(a.system.charLoss.ws).toBe(3);
     expect(a.system.charLoss.fel).toBe(3);
-    expect(captured.chat[0].content).toContain("модификатор ГМа");
+    expect(captured.chat[0].content).toContain("модификатор МИ");
   });
 
   it("частота задана — второй тест раньше срока не катается", async () => {

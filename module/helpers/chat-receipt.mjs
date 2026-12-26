@@ -64,12 +64,12 @@ export function receiptKind({ title = "", text = "", flags = {}, has = () => fal
 
 /** Кому видно сообщение, словами. userOf(id) — пользователь мира. */
 export function seenBy({ whisper = [], blind = false }, userOf) {
-  if (blind) return "Слепой бросок, результат у Мастера";
+  if (blind) return "Слепой бросок, результат у МИ";
   const users = whisper.map(userOf).filter(Boolean);
   if (!users.length) return "";
   const players = users.filter(u => !u.isGM).map(u => u.name);
-  if (!players.length) return "Видит только Мастер";
-  if (users.length > players.length) return `Видят только ${players.join(", ")} и Мастер`;
+  if (!players.length) return "Видит только МИ";
+  if (users.length > players.length) return `Видят только ${players.join(", ")} и МИ`;
   return `${players.length > 1 ? "Видят" : "Видит"} только ${players.join(", ")}`;
 }
 

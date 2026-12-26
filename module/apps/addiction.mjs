@@ -50,7 +50,7 @@ export async function useSatisfyAddiction(item) {
   if (roll === "4" && actor) {
     const species = await foundry.applications.api.DialogV2.prompt({
       window: { title: "Прах ксеноса" },
-      content: `<label>Какой вид ксеносов? <small>(решает ГМ)</small>
+      content: `<label>Какой вид ксеносов? <small>(решает МИ)</small>
         <input type="text" name="species" autofocus/></label>`,
       ok: { label: "Утолить", callback: (_ev, btn) => btn.form.elements.species.value.trim() }
     }).catch(() => null);

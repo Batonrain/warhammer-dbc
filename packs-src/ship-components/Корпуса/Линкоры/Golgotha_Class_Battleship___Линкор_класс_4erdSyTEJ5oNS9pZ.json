@@ -1,0 +1,67 @@
+{
+  "name": "Golgotha Class Battleship / Линкор класса «Голгофа»",
+  "type": "shipHull",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "7XIWvIQncI4e71zW",
+  "system": {
+    "hullClass": "Линкоры",
+    "sp": 115,
+    "rarity": 5,
+    "quality": "common",
+    "qualityPicks": [],
+    "qualityCustom": false,
+    "aspects": "Dreadnought, Rugged Hull (+10), Internal Defense (+10)",
+    "description": "",
+    "notes": "",
+    "shipProps": [
+      {
+        "key": "dreadnought"
+      },
+      {
+        "key": "ruggedHull",
+        "rating": 10
+      },
+      {
+        "key": "internalDefense",
+        "rating": 10
+      }
+    ],
+    "hull": {
+      "spaceMax": 174,
+      "powerGen": 0,
+      "turnArc": "45°",
+      "weaponCapacity": "Н1, НП2, ПБ3, ЛБ3",
+      "hullIntegrity": 210,
+      "crew": 180000
+    },
+    "chars": {
+      "speed": 3,
+      "manoeuvrability": -20,
+      "detection": 5,
+      "voidShields": 0,
+      "armour": 24,
+      "turretRating": 5,
+      "hdw": 5
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линкоры», стр. 50"
+  },
+  "_id": "4erdSyTEJ5oNS9pZ",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782051270642,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!4erdSyTEJ5oNS9pZ"
+}

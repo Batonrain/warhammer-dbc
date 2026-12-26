@@ -11,20 +11,30 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "PC (2; ксеносы)",
-    "description": "",
+    "aspects": "Enduring Spirit (−2), PC (2; ксеносы), Control Features (+10/Charm с ксеносами на борту)",
+    "description": "<p>Для Империума работа с ксеносами — страшная ересь, но вольный торговец не позволит ей встать на пути к прибыли. Отсеки, которые могут симулировать окружение инопланетных миров, могут ещё больше облегчить отношения.</p>",
     "notes": "",
     "essential": false,
     "external": false,
     "damaged": false,
     "lcBonus": 0,
-    "pcBonus": 2,
+    "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
     "shipProps": [
       {
-        "key": "weakSpirit",
-        "rating": 2
+        "key": "enduringSpirit",
+        "rating": -2
+      },
+      {
+        "key": "pc",
+        "rating": 2,
+        "rating2": "ксеносы"
+      },
+      {
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Charm с ксеносами на борту"
       }
     ],
     "hull": {
@@ -50,7 +60,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пассажирские отсеки», стр. 83"
   },
   "_id": "JZ2CfEuIG2Wai4nO",
   "effects": [],

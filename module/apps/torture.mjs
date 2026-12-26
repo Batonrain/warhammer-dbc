@@ -186,7 +186,7 @@ async function tortureBotch(target, deg, torturer = null, formula = "1d10") {
   if (target.isOwner === false && !game.user?.isGM) {
     // Чужая жертва — урон и «непригодна сутки» пишет ГМ по сокету.
     const sent = await writeToTarget(target, { kind: "torture", mark: "unfit", amount: amount }, torturer ?? target);
-    return `${rollIcon("skull","#ff6b6b")}<b>${deg} Провала</b>: жертве ${amount} непоглощаемого урона и непригодна для пыток сутки${sent ? " (записывает ГМ)" : " — ГМа нет в игре, применить некому"}.`;
+    return `${rollIcon("skull","#ff6b6b")}<b>${deg} Провала</b>: жертве ${amount} непоглощаемого урона и непригодна для пыток сутки${sent ? " (записывает МИ)" : " — МИ нет в игре, применить некому"}.`;
   }
   const loss = await performTortureWrite(target, { kind: "torture", mark: "unfit", amount: amount });
   return `${rollIcon("skull","#ff6b6b")}<b>${deg} Провала</b>: жертве <b>${amount}</b> непоглощаемого урона (Раны ${loss.currentWounds} → ${loss.newWounds}${loss.gotCritical ? `, крит. ${loss.newCritical}` : ""}); непригодна для пыток сутки.`;

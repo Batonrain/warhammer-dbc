@@ -1,0 +1,46 @@
+{
+  "name": "Black Mark / Чёрная метка",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psy-telepathy.svg",
+  "folder": "dbTDhBc03Nrs3Kds",
+  "system": {
+    "description": "<p>В ответ на вражеский абордаж псайкер вселяет в абордажную команду противника неестественный ужас. При Успехе на манифестацию псайкер наносит кораблю противника 1d5 урона <strong>CM</strong> и ещё 1 за каждый Успех. Техника занимает Длительное Действие псайкера в этом СР. Поэтому, если он уже совершил Длительное Действие в этом СР, применить её нельзя.</p>",
+    "notes": "Корабельная техника: изучать не нужно — доступна, когда выполнены требования (в хоре — у хормейстера). После манифестации псайкер получает 1d5−1 уровней Усталости. Эффект на корабли — МИ по тексту; в списке «Разобрать».",
+    "cost": 0,
+    "discipline": "telepathy",
+    "subtype": "Корабельная техника",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Terrify",
+    "prRequired": 1,
+    "testChar": "wp",
+    "testMod": -40,
+    "action": "extended",
+    "range": "Корабль",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Корабельная техника · Психотест: Психотест: W −40 · Треб.: Terrify. В ответ на вражеский абордаж псайкер вселяет в абордажную команду противника неестественный ужас. При Успехе на манифестацию псайкер наносит кораблю противника 1d5 урона CM и ещё 1 за каждый Успех. Техника занимает Длительное Действие псайкера в этом СР. Поэтому, если он уже совершил Длительное Действие в этом СР, применить её нельзя.",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Корабельные психотехники», стр. 181"
+  },
+  "_id": "FAmSN0GefwDAH08i",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!FAmSN0GefwDAH08i"
+}

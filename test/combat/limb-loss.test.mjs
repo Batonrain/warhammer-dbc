@@ -34,7 +34,7 @@ beforeEach(resetCaptured);
 describe("sweepLimbLossGangrene", () => {
   afterEach(() => { delete globalThis.game.actors; delete globalThis.game.users; delete globalThis.game.user; });
 
-  it("основной ГМ, просроченный таймер, неудачный бросок (>8) — снимает таймер, Гангрены нет", async () => {
+  it("основной МИ, просроченный таймер, неудачный бросок (>8) — снимает таймер, Гангрены нет", async () => {
     captured.dice = [9]; // 1d10 = 9 → 9-10 безопасно (80% = 1-8)
     const actor = makeActor("Раненый", { rightHand: { lost: true, gangreneAt: 1000 } });
     Object.assign(globalThis.game, { actors: [actor], users: { activeGM: { id: "gm1" } }, user: { id: "gm1" } });
@@ -46,7 +46,7 @@ describe("sweepLimbLossGangrene", () => {
     expect(captured.chat).toHaveLength(1);
   });
 
-  it("основной ГМ, просроченный таймер, неудачный бросок (≤8) — накладывает Гангрену", async () => {
+  it("основной МИ, просроченный таймер, неудачный бросок (≤8) — накладывает Гангрену", async () => {
     captured.dice = [3];
     const actor = makeActor("Раненый", { rightLeg: { lost: true, gangreneAt: 1000 } });
     Object.assign(globalThis.game, { actors: [actor], users: { activeGM: { id: "gm1" } }, user: { id: "gm1" } });
@@ -67,7 +67,7 @@ describe("sweepLimbLossGangrene", () => {
     expect(captured.chat).toHaveLength(0);
   });
 
-  it("не основной ГМ (другой клиент) — ничего не делает", async () => {
+  it("не основной МИ (другой клиент) — ничего не делает", async () => {
     const actor = makeActor("Раненый", { rightHand: { lost: true, gangreneAt: 1000 } });
     Object.assign(globalThis.game, { actors: [actor], users: { activeGM: { id: "gm1" } }, user: { id: "player1" } });
 

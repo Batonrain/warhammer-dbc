@@ -110,7 +110,7 @@ describe("пустые компендиумы системы", () => {
       .toEqual(["warhammer-dbc.races"]);
   });
 
-  it("ГМу говорится один раз и с командой починки", () => {
+  it("МИ говорится один раз и с командой починки", () => {
     resetCaptured();
     warnEmptySystemPacks([indexed("warhammer-dbc.races", 0, { label: "Расы" })]);
 
@@ -148,7 +148,7 @@ describe("правка пака под снятым замком и привед
     expect(weapons.locked).toBe(true);
   });
 
-  it("открытый ГМом пак правка оставляет открытым", async () => {
+  it("открытый МИ пак правка оставляет открытым", async () => {
     const weapons = packStub("warhammer-dbc.weapons", false);
     await withUnlockedPack(weapons, async () => {});
     expect(weapons.calls).toEqual([]);

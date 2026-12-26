@@ -62,7 +62,7 @@ export async function takedownKnockdown(message, attackerUuid, targetUuid) {
   const target = targetUuid ? await fromUuid(targetUuid).catch(() => null) : null;
   if (!attacker || !target) { ui.notifications?.warn("⚠️ Атакующий или цель не найдены."); return false; }
   if (!game.user?.isGM && !attacker.isOwner) {
-    ui.notifications?.warn("⚠️ Сбить с ног может владелец атакующего или Мастер.");
+    ui.notifications?.warn("⚠️ Сбить с ног может владелец атакующего или МИ.");
     return false;
   }
   if (!hasTakedown(attacker)) {
@@ -79,11 +79,11 @@ export async function takedownKnockdown(message, attackerUuid, targetUuid) {
     // (combat/command-state.mjs::updateOrRelay) — иначе клик падал бы «нет прав».
     if (!game.user?.isGM && !target.isOwner) {
       if (!game.users?.activeGM) {
-        ui.notifications?.warn("⚠️ Цель не ваша, а Мастера нет в игре — сбить с ног некому.");
+        ui.notifications?.warn("⚠️ Цель не ваша, а МИ нет в игре — сбить с ног некому.");
         return false;
       }
       sendToGM("takedownKnockdown", { attackerUuid, targetUuid });
-      ui.notifications?.info(`Вырубание: Мастер сбивает с ног ${target.name}.`);
+      ui.notifications?.info(`Вырубание: МИ сбивает с ног ${target.name}.`);
       return true;
     }
     return applyTakedown(attacker, target);
