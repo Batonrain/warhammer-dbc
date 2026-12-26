@@ -11,8 +11,8 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "",
-    "description": "",
+    "aspects": "Robust Design (4)",
+    "description": "<p>Вторая модель батареи образца «Гелиос» сохранила основное преимущество оригинала и, пускай и заплатила дальнобойностью, стала ещё более мощным вооружением. В конце концов, для кораблей прорыва и авангарда дистанция не так важна.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -48,9 +48,11 @@
       "damage": "1d10+2",
       "crit": 4,
       "range": 5,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 66"
   },
   "_id": "VwgYuM8eUzIgVcTU",
   "effects": [],

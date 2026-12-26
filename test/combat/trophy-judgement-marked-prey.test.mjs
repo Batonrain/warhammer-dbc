@@ -90,17 +90,17 @@ describe("опознание Талантов по точному имени", (
   });
 });
 
-describe("Трофеи Приговора: возврат Очка по решению ГМа", () => {
+describe("Трофеи Приговора: возврат Очка по решению МИ", () => {
   const yes = async () => true;
 
-  it("ГМ подтвердил: +1 Очко (не выше P.b), в чате карточка", async () => {
+  it("МИ подтвердил: +1 Очко (не выше P.b), в чате карточка", async () => {
     const a = actorWith([JUDGEMENT()], { perBase: 40, value: 1 });
     expect(await restoreJudgementTrophy(a, { decide: yes })).toMatchObject({ restored: true, added: 1 });
     expect(a.system.trophyPoints.value).toBe(2);
     expect(captured.chat.at(-1).content).toContain("Трофеи Приговора");
   });
 
-  it("пул полон — Очко не добавляется, ГМ даже не спрашивают", async () => {
+  it("пул полон — Очко не добавляется, МИ даже не спрашивают", async () => {
     const a = actorWith([JUDGEMENT()], { perBase: 40, value: 4 });
     let asked = false;
     expect(await restoreJudgementTrophy(a, { decide: async () => { asked = true; return true; } })).toMatchObject({ restored: false, reason: "full" });
@@ -108,13 +108,13 @@ describe("Трофеи Приговора: возврат Очка по реше
     expect(a.system.trophyPoints.value).toBe(4);
   });
 
-  it("ГМ отказал — ничего не записано", async () => {
+  it("МИ отказал — ничего не записано", async () => {
     const a = actorWith([JUDGEMENT()], { value: 0 });
     expect(await restoreJudgementTrophy(a, { decide: async () => false })).toMatchObject({ restored: false, reason: "declined" });
     expect(a.system.trophyPoints.value).toBe(0);
   });
 
-  it("не ГМ — отказ (возврат по усмотрению ГМа): диалога нет, Очко не добавлено", async () => {
+  it("не МИ — отказ (возврат по усмотрению МИ): диалога нет, Очко не добавлено", async () => {
     globalThis.game.user = { id: "p", isGM: false };
     const a = actorWith([JUDGEMENT()], { value: 0 });
     let asked = false;
@@ -128,7 +128,7 @@ describe("Трофеи Приговора: возврат Очка по реше
     expect(await restoreJudgementTrophy(a, { decide: yes })).toMatchObject({ restored: false, reason: "noTalent" });
   });
 
-  it("диалог ГМа называет условия книги и возвращает решение", async () => {
+  it("диалог МИ называет условия книги и возвращает решение", async () => {
     const p = judgementDecision({ killerName: "Мастер Казней" });
     await new Promise(r => setTimeout(r, 0));
     expect(captured.dialog.content).toContain("раб");
@@ -159,7 +159,7 @@ describe("Отмеченная Добыча: отметить цель за Оч
   const prey = (patch = {}) => actorWith([], { name: "Чемпион", uuid: "Actor.v", infBase: 55, ...patch });
   const yes = async () => ({ inf: 55 });
 
-  it("ГМ: цель достойна — Очко списано, цель отмечена, в чате карточка", async () => {
+  it("МИ: цель достойна — Очко списано, цель отмечена, в чате карточка", async () => {
     const a = actorWith([MARKED()], { value: 2 });
     expect(await markPrey(a, prey(), { targetTokenUuid: "Scene.s.Token.v", decide: yes })).toMatchObject({ marked: true });
     expect(a.system.trophyPoints.value).toBe(1);
@@ -201,7 +201,7 @@ describe("Отмеченная Добыча: отметить цель за Оч
     expect(holder().system.trophyPoints.value).toBe(2);
   });
 
-  it("диалог ГМа не спрашивает Inf (метке он не нужен)", async () => {
+  it("диалог МИ не спрашивает Inf (метке он не нужен)", async () => {
     const a = actorWith([MARKED()], { value: 1 });
     let info = null;
     await markPrey(a, prey(), { decide: async i => { info = i; return yes(); } });

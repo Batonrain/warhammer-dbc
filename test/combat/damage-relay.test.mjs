@@ -38,13 +38,13 @@ beforeEach(() => {
 const data = o => ({ rawDamage: 12, sourceMessageId: "m1", cardButton: 1, attackerUuid: hero.uuid, ...o });
 
 describe("applyCardDamage: клиент", () => {
-  it("игрок по чужому NPC — просьба ГМу с номером кнопки, сам не пишет", async () => {
+  it("игрок по чужому NPC — просьба МИ с номером кнопки, сам не пишет", async () => {
     await applyCardDamage(npcToken, data({ shieldOutOfArc: true }));
     expect(applied).toEqual([]);
     expect(sent).toEqual([{ action: "cardDamage", messageId: "m1", button: 1, targetUuid: "Scene.s.Token.t", shieldOutOfArc: true }]);
   });
 
-  it("свой актор и ГМ — пишут сами", async () => {
+  it("свой актор и МИ — пишут сами", async () => {
     await applyCardDamage({ ...npc, isOwner: true }, data());
     game.user = { id: "gm", isGM: true };
     await applyCardDamage(npcToken, data());
@@ -52,7 +52,7 @@ describe("applyCardDamage: клиент", () => {
     expect(sent).toEqual([]);
   });
 
-  it("чужая атака или нет ГМа — понятное предупреждение, а не тишина", async () => {
+  it("чужая атака или нет МИ — понятное предупреждение, а не тишина", async () => {
     await applyCardDamage(npcToken, data({ attackerUuid: "Actor.other" }));
     game.users.activeGM = null;
     await applyCardDamage(npcToken, data());
@@ -61,7 +61,7 @@ describe("applyCardDamage: клиент", () => {
   });
 });
 
-describe("applyCardDamageRelay: ГМ", () => {
+describe("applyCardDamageRelay: МИ", () => {
   it("нажимает названную кнопку своей карточки по названной цели", async () => {
     expect(await applyCardDamageRelay({ messageId: "m1", button: 1, targetUuid: "Scene.s.Token.t", shieldOutOfArc: true }, player)).toBe(true);
     expect(clicks).toEqual([{ attackerUuid: hero.uuid, relayTarget: "Scene.s.Token.t" }]);

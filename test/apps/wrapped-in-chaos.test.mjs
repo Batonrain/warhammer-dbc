@@ -338,7 +338,7 @@ describe("Сладкий Туман (\"6\") — газ радиусом 3м, с�
 describe("sweepSweetMistExpiry", () => {
   afterEach(() => { delete globalThis.game.actors; delete globalThis.game.users; delete globalThis.game.user; });
 
-  it("основной ГМ снимает истёкшее Состояние", async () => {
+  it("основной МИ снимает истёкшее Состояние", async () => {
     const actor = makeActor("Носитель");
     actor.system.conditions = { sweetMist: true, sweetMistExpiresAt: 1000 };
     Object.assign(globalThis.game, { actors: [actor], users: { activeGM: { id: "gm1" } }, user: { id: "gm1" } });
@@ -359,7 +359,7 @@ describe("sweepSweetMistExpiry", () => {
     expect(actor.system.conditions.sweetMist).toBe(true);
   });
 
-  it("не основной ГМ (другой клиент) — ничего не делает", async () => {
+  it("не основной МИ (другой клиент) — ничего не делает", async () => {
     const actor = makeActor("Носитель");
     actor.system.conditions = { sweetMist: true, sweetMistExpiresAt: 1000 };
     Object.assign(globalThis.game, { actors: [actor], users: { activeGM: { id: "gm1" } }, user: { id: "player1" } });

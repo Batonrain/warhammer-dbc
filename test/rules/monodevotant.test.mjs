@@ -47,7 +47,7 @@ describe("Черта в паке", () => {
   });
 });
 
-describe("исход ломки — развилка ГМа (Sahara 582)", () => {
+describe("исход ломки — развилка МИ (Sahara 582)", () => {
   const noticed = (t, pen) => { t.flags["warhammer-dbc"][NOTICED_FLAG] = pen; return t; };
   it("спрашивается, когда штраф появился или вырос, и не повторяется на той же ступени", () => {
     expect(withdrawalNoticeDue(trait(0, 5), 4 * DAY)).toBe(0);

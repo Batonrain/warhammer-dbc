@@ -42,7 +42,7 @@
 </div>
 
 <div class="item-section">
-  <div class="item-section-title" title="Каждая строка — путь передачи со своим Порогом: на листе актора кнопка «Заражение» бросает T±N выбранного пути. Пусто — Порога нет («на усмотрение МИ»), заражает ГМ вручную.">ТЕСТЫ ЗАРАЖЕНИЯ</div>
+  <div class="item-section-title" title="Каждая строка — путь передачи со своим Порогом: на листе актора кнопка «Заражение» бросает T±N выбранного пути. Пусто — Порога нет («на усмотрение МИ»), заражает МИ вручную.">ТЕСТЫ ЗАРАЖЕНИЯ</div>
   {{#each system.vectorTests as |v i|}}
   <div class="weapon-row disease-row" data-row="{{i}}">
     <input type="text" class="wr-input-md disease-vector-field" data-field="label" value="{{v.label}}" placeholder="Путь (напр. Кожа-к-коже)"/>
@@ -96,7 +96,7 @@
   <div class="weapon-row">
     <label class="wr-label">Как лечится</label>
     <select name="system.cureMode" class="wr-select disease-cure-mode">
-      <option value=""     {{#unless system.cureMode}}selected{{/unless}}>— вручную (решает ГМ) —</option>
+      <option value=""     {{#unless system.cureMode}}selected{{/unless}}>— вручную (решает МИ) —</option>
       <option value="bank" {{#if (eq system.cureMode "bank")}}selected{{/if}}>Расширенный тест Medicae</option>
       <option value="days" {{#if (eq system.cureMode "days")}}selected{{/if}}>Проходит сама</option>
       <option value="rest" {{#if (eq system.cureMode "rest")}}selected{{/if}}>Неделя отдыха и тест (Вздох Смерти)</option>

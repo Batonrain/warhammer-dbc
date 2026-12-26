@@ -93,7 +93,7 @@
               "equipQty": 1,
               "equipSourceUuid": "Compendium.warhammer-dbc.weapons.Item.6WcaNaveRx2HrNjU",
               "equipSourceName": "Кислотный Плевок (Железа Бетчера)",
-              "equipSourceImg": "systems/warhammer-dbc/assets/item-icons/weapon-ranged.svg",
+              "equipSourceImg": "systems/warhammer-dbc/assets/item-icons/weapon-basic.svg",
               "equipCategoryPack": "weapons",
               "equipWeaponType": "",
               "equipWeaponProp": "",

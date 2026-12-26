@@ -17,7 +17,7 @@ const walls  = [plain, warp, sacred];
 const flagsOf = list => list.map(w => w.flag).sort();
 
 describe("barrierWallsToDraw", () => {
-  it("ГМ в слое Стен видит Золотую и освящённую, обычные — нет", () => {
+  it("МИ в слое Стен видит Золотую и освящённую, обычные — нет", () => {
     expect(flagsOf(barrierWallsToDraw({ gmLayer: true, walls }))).toEqual([SACRED_WALL_FLAG, WARP_WALL_FLAG].sort());
   });
   it("игрок без «Сквозь стены» ничего не видит", () => {

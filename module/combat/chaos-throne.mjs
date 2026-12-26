@@ -106,7 +106,7 @@ export function throneIgnoreButtonHtml(actor) {
 export async function handleThroneIgnoreClick(message, btn) {
   const doc = await fromUuid(btn.dataset.actorUuid || "").catch(() => null);
   const actor = doc?.actor ?? doc;
-  if (!actor?.isOwner) { ui.notifications?.warn("Щит трона тратит владелец чемпиона (или ГМ)."); return false; }
+  if (!actor?.isOwner) { ui.notifications?.warn("Щит трона тратит владелец чемпиона (или МИ)."); return false; }
   const throne = activeThrone(actor, isItemActive);
   const shield = throne ? throneShieldNow(throne) : 0;
   if (!throne || shield < CHAOS_THRONE_IGNORE_COST) { ui.notifications?.warn("Трон Хаоса не действует или в щите меньше 10 Ран."); return false; }

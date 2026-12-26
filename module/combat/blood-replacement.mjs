@@ -108,7 +108,7 @@ export async function resolveBloodWoundRolls(carrierUuid, sub, victimUuids = [])
   if (n === 1) {
     const until = now() + BLOOD_ALCOHOL_SECONDS;
     for (const a of victims) {
-      if (!a.isOwner) { lines.push(`«${esc(a.name)}» — отметит ГМ.`); continue; }
+      if (!a.isOwner) { lines.push(`«${esc(a.name)}» — отметит МИ.`); continue; }
       await a.setFlag(NS, BLOOD_ALCOHOL_FLAG, until);
       lines.push(`«${esc(a.name)}» облит спиртом: тест против Загорания проваливается сам, Горение +1 кубик (1 Раунд).`);
     }
@@ -119,7 +119,7 @@ export async function resolveBloodWoundRolls(carrierUuid, sub, victimUuids = [])
     const dmg = await import("./damage.mjs");
     const { hasRuleFlag } = await import("../rules/flags.mjs");
     for (const a of victims) {
-      if (!a.isOwner) { lines.push(`«${esc(a.name)}» — бросит ГМ.`); continue; }
+      if (!a.isOwner) { lines.push(`«${esc(a.name)}» — бросит МИ.`); continue; }
       const r = await rollConditionCharTest(a, t.char, t.mod);
       const head = `«${esc(a.name)}»: A${t.mod} (<b>${r.eff}</b>): <b>${r.rv}</b>`;
       if (r.success) { lines.push(`${head} — увернулся.`); continue; }
@@ -144,7 +144,7 @@ export async function markBloodWarpHex(actorUuid) {
   const d = await fromUuid(actorUuid).catch(() => null);
   const a = d?.actor ?? d;
   if (!a) return ui.notifications.warn("⚠️ Задетый не найден.");
-  if (!a.isOwner) return ui.notifications.warn(`⚠️ Нет прав менять «${a.name}» — отметит ГМ.`);
+  if (!a.isOwner) return ui.notifications.warn(`⚠️ Нет прав менять «${a.name}» — отметит МИ.`);
   const next = bloodWarpHexCount(a) + 1;
   await a.setFlag(NS, BLOOD_WARP_HEX_FLAG, next);
   ui.notifications.info(`${a.name}: ${BLOOD_WARP_HEX_STEP * next} к тестам против психосил и выжигания души до конца боя.`);
@@ -166,7 +166,7 @@ export async function larvaeCorrode(weaponUuid, carrier) {
     ? `«${esc(weapon.name)}» и так Poor.Q — личинки сделали его бесполезным до починки.`
     : weapon.isOwner
       ? `«${esc(weapon.name)}» покрыто коррозией: Качество ${QL[was] ?? was} → ${QL[next]} до починки.`
-      : `«${esc(weapon.name)}»: Качество ${QL[was] ?? was} → ${QL[next]} до починки — снизит владелец или ГМ.`;
+      : `«${esc(weapon.name)}»: Качество ${QL[was] ?? was} → ${QL[next]} до починки — снизит владелец или МИ.`;
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor: carrier }),
     content: `<div class="wh-roll-result"><div class="roll-header">🩸 Замена Крови: Личинки</div><div class="roll-threshold">${text}</div></div>`

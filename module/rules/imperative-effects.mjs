@@ -58,9 +58,10 @@ export function imperativeTargetChanges(target, config = {}) {
     const d = spdDelta > 0 ? spdDelta : -Math.min(-spdDelta, Math.max(0, spd - 1));
     if (d) add("system.movement.spdBonus", d);
   }
-  // Характеристика (Песнь Беспощадного Кулака: +20 к S) — по готовому итогу, фаза final.
+  // Характеристика (Песнь Беспощадного Кулака: +20 к S) — в totalFx, фаза initial: так растут
+  // и S.b, и рукопашный урон, и Навыки от S (по готовому total в final менялся только тест S).
   for (const [k, v] of Object.entries(config.charTotal ?? {})) {
-    if (Number(v)) changes.push({ key: `system.characteristics.${k}.total`, type: "add", value: String(Number(v)), phase: "final", priority: 0 });
+    if (Number(v)) changes.push({ key: `system.characteristics.${k}.totalFx`, type: "add", value: String(Number(v)), phase: "initial", priority: 0 });
   }
   return changes;
 }

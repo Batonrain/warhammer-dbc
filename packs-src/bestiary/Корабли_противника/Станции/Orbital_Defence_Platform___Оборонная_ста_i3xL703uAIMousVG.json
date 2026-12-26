@@ -1,0 +1,977 @@
+{
+  "name": "Orbital Defence Platform / Оборонная станция",
+  "type": "ship",
+  "img": "systems/warhammer-dbc/assets/actor-icons/ship.svg",
+  "folder": "Q4CBHpwzf58v7OyI",
+  "system": {
+    "shipType": "other",
+    "shipRelation": "enemy",
+    "voidShieldsDown": false,
+    "origin": "Станции",
+    "captain": "",
+    "influence": 0,
+    "spMax": 5,
+    "passengersAboard": 0,
+    "supplies": {
+      "value": 6
+    },
+    "defilement": 0,
+    "crewIsChaos": false,
+    "gallerpoxInfected": false,
+    "distortions": [],
+    "hullIntegrity": {
+      "value": 115,
+      "max": 115
+    },
+    "crew": {
+      "population": 100,
+      "morale": 100,
+      "moraleMax": 100,
+      "rating": "Искусный (40)"
+    },
+    "officers": [],
+    "history": {
+      "key": "",
+      "shipProps": []
+    },
+    "spirit": {
+      "key": "",
+      "shipProps": []
+    },
+    "notes": "<p><strong>Оборонная станция HI: 115</strong></p><p><strong>Свойства:</strong> Control Features (+10/Tech-Use при ремонте, пока мостик цел; +20/Command при перевозке войск, включая абордаж и Ударил-отступил)</p><p>Огневой мешок: по кораблю, который ведёт Орбитальную бомбардировку в её зоне, станция стреляет с +10.</p><p>Сеть: планету охраняют 1d5 платформ. Гибель одной из них не мешает остальным.</p><p>Источник: DoomBC — Книга Пустоты, Глава XVI: Противник, «Оборонная станция».</p>"
+  },
+  "items": [
+    {
+      "name": "Корпус: Оборонная станция",
+      "type": "shipHull",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "hullClass": "Оборонная станция HI: 115",
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник",
+        "qualityCustom": false,
+        "hull": {
+          "spaceMax": 56,
+          "powerGen": -18,
+          "turnArc": "—",
+          "weaponCapacity": "К4",
+          "hullIntegrity": 115
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 10,
+          "voidShields": 0,
+          "armour": 22,
+          "turretRating": 4,
+          "hdw": 0
+        }
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "YQfKe3DNDjabM1PZ",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!i3xL703uAIMousVG.YQfKe3DNDjabM1PZ"
+    },
+    {
+      "name": "Jupiter Pattern Class 8.4 / Модель Юпитер класса 8.4",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "drive",
+        "power": -97,
+        "space": 20,
+        "sp": 1,
+        "rarity": 1,
+        "quality": "common",
+        "hulls": "Гранд-крейсеры",
+        "aspects": "Robust Design (4)",
+        "description": "<p>Четвёртый в серии двигателей «класса 8», производимых на юпитерианских верфях, предназначен для гранд-крейсеров. Из-за сложности производства их ставят лишь на немногие уцелевшие гранд-крейсеры.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "robustDesign",
+            "rating": 4
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Плазменные двигатели», стр. 53"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "8yQvYFiA6bwhaxvr",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!i3xL703uAIMousVG.8yQvYFiA6bwhaxvr"
+    },
+    {
+      "name": "Segmented Void Shield Array / Сегментированный блок пустотных щитов",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "voidShield",
+        "power": 6,
+        "space": 3,
+        "sp": 1,
+        "rarity": 2,
+        "quality": "common",
+        "hulls": "Линейные крейсеры, Гранд-крейсеры, Линкоры",
+        "aspects": "Особое",
+        "description": "<p>Сегментированные пустотные щиты могут перераспределять энергию от децентрализованных массивов пустотных щитов для усиления защиты с одной из сторон.</p><p><strong>Перенаправленные щиты:</strong> массив сам стягивает энергию к той стороне, откуда капитан ждёт удара. В начале своего СХ он бесплатно и без теста выполняет Сместить щиты с +1 VS на сторону, которую выбрал капитан. В отличие от обычного действия, попадания с других сторон массив тоже гасит, тратя щиты из того же запаса VS. Однако до начала своего следующего СХ он гасит не больше одного попадания с каждой другой стороны.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "voidShields",
+        "modValue": 3,
+        "shipProps": [],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пустотные щиты», стр. 57"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "JHTbVrsLpEqa8QkS",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!i3xL703uAIMousVG.JHTbVrsLpEqa8QkS"
+    },
+    {
+      "name": "Combat Bridge (Cruisers+) / Боевой мостик (Крейсеры+)",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "bridge",
+        "power": 2,
+        "space": 2,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+        "aspects": "Control Features (+10/Tech-Use при ремонте, пока мостик цел)",
+        "description": "<p>Наследие дней, когда корабль состоял на службе Флота, этот мостик был спроектирован и оборудован для боя.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "controlFeatures",
+            "rating": 10,
+            "rating2": "Tech-Use при ремонте, пока мостик цел"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Мостик», стр. 62"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "WqAwyKgl9YfnnMj0",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!i3xL703uAIMousVG.WqAwyKgl9YfnnMj0"
+    },
+    {
+      "name": "Life Sustainer Vitae Pattern (Cruisers+) / СЖО Схема Витэ (Крейсеры+)",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "lifeSustainer",
+        "power": 5,
+        "space": 3,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+        "aspects": "",
+        "description": "<p>Система жизнеобеспечения основана на СШК и повсеместно используется во Флоте.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Система жизнеобеспечения», стр. 60"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "1xCsVLjtc5rfGZeY",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!i3xL703uAIMousVG.1xCsVLjtc5rfGZeY"
+    },
+    {
+      "name": "Voidsman Quarters / Каюты пустоходов (Гранд/Линкоры)",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "quarters",
+        "power": 3,
+        "space": 5,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Гранд-крейсеры, Линкоры",
+        "aspects": "",
+        "description": "<p>Стандартные жилые помещения для пустоходов, находящихся в подчинении торговца, путешествующего на дальние дистанции.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Жилые отсеки», стр. 61"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "3zs18bFAk3UfvB3L",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!i3xL703uAIMousVG.3zs18bFAk3UfvB3L"
+    },
+    {
+      "name": "Mark-201.b Auger Array / Комплекс авгуров «Марк-201.b»",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "augur",
+        "power": 5,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Рейдеры, Фрегаты, Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+        "aspects": "External",
+        "description": "<p>Модифицированная версия стандартного комплекса сенсоров Имперского Флота с улучшенным широкополосным усилителем.</p>",
+        "notes": "",
+        "essential": true,
+        "external": true,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "detection",
+        "modValue": 15,
+        "shipProps": [
+          {
+            "key": "external"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Комплекс авгуров», стр. 65"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "AujCQWEGT745s1Hh",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!i3xL703uAIMousVG.AujCQWEGT745s1Hh"
+    },
+    {
+      "name": "Barracks / Бараки",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "hold",
+        "power": 2,
+        "space": 4,
+        "sp": 2,
+        "rarity": 1,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "PC (10; солдаты), Control Features (+20/Command при перевозке войск, включая абордаж и Ударил-отступил)",
+        "description": "<p>Для поистине предприимчивого вольного торговца война — это просто очередное деловое предприятие. Бараки позволяют ему попробовать себя в этом деле — наполнив корабль тысячами солдат.</p>",
+        "notes": "",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "pc",
+            "rating": 10,
+            "rating2": "солдаты"
+          },
+          {
+            "key": "controlFeatures",
+            "rating": 20,
+            "rating2": "Command при перевозке войск, включая абордаж и Ударил-отступил"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пассажирские отсеки», стр. 83"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "Rut4Q3G7J9kjhcGf",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!i3xL703uAIMousVG.Rut4Q3G7J9kjhcGf"
+    },
+    {
+      "name": "Ammunition Vaults / Глубокие крюйт-камеры",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "supplemental",
+        "power": 0,
+        "space": 1,
+        "sp": 1,
+        "rarity": 1,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Deep Gun Room (10)",
+        "description": "<p>Расширенные крюйт-камеры, общие для всех орудийных узлов корабля, значительно расширяют хранимый в них боезапас.</p>",
+        "notes": "",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "deepGunRoom",
+            "rating": 10
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Вооружение», стр. 92"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "CVoNzsWY0FdEylfB",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!i3xL703uAIMousVG.CVoNzsWY0FdEylfB"
+    },
+    {
+      "name": "«Sun Hammer» Lance Battery / Лэнс-батарея «Молот Солнца»",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 6,
+        "space": 5,
+        "sp": 0,
+        "rarity": 1,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Penetrating (Armour)",
+        "description": "<p>Одно лэнс-орудие «Молот Солнца» оказалось достаточно успешным, чтобы были также созданы лэнс-батареи.</p>",
+        "notes": "Свойства текстом: Penetrating: Armour. Эскадрильи: не тратит.",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "penetrating"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "lance",
+          "strength": 2,
+          "damage": "1d10+3",
+          "crit": 3,
+          "range": 9,
+          "arc": "keel",
+          "rangeMin": 0,
+          "noAmmo": true,
+          "gr": 0,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "HGOkkHCxQwafQE01",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!i3xL703uAIMousVG.HGOkkHCxQwafQE01"
+    },
+    {
+      "name": "Орудие Мезоа (Макроорудие)",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 6,
+        "space": 5,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "GR: 100/100.",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник",
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 4,
+          "damage": "1d10+3",
+          "crit": 5,
+          "range": 5,
+          "arc": "keel",
+          "rangeMin": 0,
+          "noAmmo": false,
+          "gr": 100,
+          "spent": 0
+        }
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "u02NvGZ0CNPvMMj7",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!i3xL703uAIMousVG.u02NvGZ0CNPvMMj7"
+    },
+    {
+      "name": "Орудие Мезоа (Макроорудие)",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 6,
+        "space": 4,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "GR: 100/100.",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник",
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 4,
+          "damage": "1d10+3",
+          "crit": 5,
+          "range": 5,
+          "arc": "keel",
+          "rangeMin": 0,
+          "noAmmo": false,
+          "gr": 100,
+          "spent": 0
+        }
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "n4DAnZQdpGKHqZ3z",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!i3xL703uAIMousVG.n4DAnZQdpGKHqZ3z"
+    },
+    {
+      "name": "Mars-Pattern Torpedo Tubes / Торпедный аппарат системы Марс",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 5,
+        "space": 4,
+        "sp": 0,
+        "rarity": 1,
+        "quality": "common",
+        "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+        "aspects": "Explosive, Penetrating (Void Shields), Terminal Penetration (3)",
+        "description": "<p>Большие суда могут оснащаться куда более массивными торпедными аппаратами. В дополнение к большей мощности боеприпасов, эти Узлы способны выполнить залп из шести торпед.</p>",
+        "notes": "Свойства текстом: Penetrating: Void Shields. GR: 52/52 (плазменные торпеды; SPD 10, стандартная система наведения).",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "explosive"
+          },
+          {
+            "key": "penetrating"
+          },
+          {
+            "key": "terminalPenetration",
+            "rating": 3
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "torpedo",
+          "strength": 6,
+          "damage": "2d10+14",
+          "crit": 10,
+          "range": 60,
+          "arc": "keel",
+          "gr": 52,
+          "noAmmo": false,
+          "rangeMin": 0,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "Mnt0RW5BK3vByiR3",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!i3xL703uAIMousVG.Mnt0RW5BK3vByiR3"
+    }
+  ],
+  "prototypeToken": {
+    "name": "Orbital Defence Platform / Оборонная станция",
+    "displayName": 30,
+    "actorLink": false,
+    "width": 1,
+    "height": 1,
+    "texture": {
+      "src": "systems/warhammer-dbc/assets/actor-icons/ship.svg",
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "fit": "contain",
+      "scaleX": 1,
+      "scaleY": 1,
+      "tint": "#ffffff",
+      "alphaThreshold": 0.75
+    },
+    "lockRotation": false,
+    "rotation": 0,
+    "alpha": 1,
+    "disposition": -1,
+    "displayBars": 0,
+    "bar1": {
+      "attribute": null
+    },
+    "bar2": {
+      "attribute": null
+    }
+  },
+  "_id": "i3xL703uAIMousVG",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!actors!i3xL703uAIMousVG"
+}

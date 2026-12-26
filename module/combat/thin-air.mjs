@@ -76,7 +76,7 @@ export async function rollThinAirTest(actor) {
   await postTestCard(actor, {
     icon: rollIcon("warn", "#9fd8ff"),
     title: `Мало кислорода — ${esc(actor.name)}`,
-    threshold: rollStatLine({ label: "T", base: t, parts: [`${gm >= 0 ? "+" : ""}${gm} модификатор ГМа`, ...ruleMods.parts].map(esc), threshold, rv: roll.total }),
+    threshold: rollStatLine({ label: "T", base: t, parts: [`${gm >= 0 ? "+" : ""}${gm} модификатор МИ`, ...ruleMods.parts].map(esc), threshold, rv: roll.total }),
     outcome: success
       ? `<span class="roll-success">Успех</span>`
       : `<span class="roll-failure">Провал (${deg}) — урон во все Характеристики: ${esc(lost.join(", ") || "—")}${died ? " — умирает" : ""}</span>

@@ -6,37 +6,41 @@
   "system": {
     "hullClass": "Крейсеры",
     "sp": 60,
-    "rarity": 0,
+    "rarity": 2,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Бронированный нос, 1/0. In-build: Нова-орудие Марс (нос), 1/3",
+    "aspects": "In-build (Бронированный нос, 1/0), In-build (Нова-орудие образца «Марс» (Н), 1/3)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Бронированный нос, 1/0"
       },
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Нова-орудие образца «Марс» (Н), 1/3"
       }
     ],
     "hull": {
-      "spaceMax": 64,
+      "spaceMax": 68,
       "powerGen": 0,
       "turnArc": "45°",
-      "weaponCapacity": "Н1, ЛБ2, ПБ2",
-      "hullIntegrity": 70
+      "weaponCapacity": "Н1, ПБ2, ЛБ2",
+      "hullIntegrity": 70,
+      "crew": 95000
     },
     "chars": {
       "speed": 5,
       "manoeuvrability": 10,
-      "detection": 10,
+      "detection": 0,
       "voidShields": 0,
       "armour": 20,
-      "turretRating": 2
+      "turretRating": 2,
+      "hdw": 6
     },
-    "bookSource": "DoomBC — Книга Пустоты, Крейсеры, стр. 142-159"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Крейсеры», стр. 30"
   },
   "_id": "o2AYrc7Gqdc3wlqZ",
   "effects": [],

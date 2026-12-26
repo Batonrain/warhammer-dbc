@@ -6,11 +6,11 @@
   "system": {
     "hullClass": "Гранд-крейсеры",
     "sp": 80,
-    "rarity": 0,
+    "rarity": 5,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Корпус Варпомор, 1/0. Warp Speed: /2. Особое",
+    "aspects": "Aimer (+10), In-build (Корпус «Варпомор», 1/1), Warp Speed (/2), Особое",
     "description": "",
     "notes": "",
     "shipProps": [
@@ -19,28 +19,32 @@
         "rating": 10
       },
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Корпус «Варпомор», 1/1"
       },
       {
-        "key": "warpSpeed"
+        "key": "warpSpeed",
+        "rating": "/2"
       }
     ],
     "hull": {
-      "spaceMax": 80,
+      "spaceMax": 84,
       "powerGen": 0,
       "turnArc": "45°",
-      "weaponCapacity": "1К, 1ЛБ, 1ПБ, 1Н",
-      "hullIntegrity": 90
+      "weaponCapacity": "Н1, НП1, ПБ2, ЛБ2",
+      "hullIntegrity": 90,
+      "crew": 170000
     },
     "chars": {
       "speed": 5,
       "manoeuvrability": 0,
-      "detection": 30,
+      "detection": 10,
       "voidShields": 0,
       "armour": 19,
-      "turretRating": 3
+      "turretRating": 3,
+      "hdw": 6
     },
-    "bookSource": "DoomBC — Книга Пустоты, Гранд-крейсеры, стр. 173-181"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Гранд-крейсеры», стр. 40"
   },
   "_id": "dV0PW1V7TxAv03pC",
   "effects": [],

@@ -6,13 +6,13 @@
   "system": {
     "kind": "weapon",
     "power": 6,
-    "space": 5,
+    "space": 3,
     "sp": 5,
     "rarity": 4,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Penetrating: Armour. Особое",
-    "description": "",
+    "aspects": "Xenotech (Eldar/D), Penetrating (Armour), Особое",
+    "description": "<p>Фантомные лэнсы, используемые как азурианами, так и друкхари, схожие с имперскими излучателями, требуют меньше энергии и потому устанавливаются на малые корабли.</p><p><strong>Прожигающее</strong>: чем точнее выстрел, тем глубже ожог. За каждый Успех при стрельбе урон попадания растёт на 1d10, но не больше чем на +2d10.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -23,7 +23,9 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "xenotech"
+        "key": "xenotech",
+        "rating": "Eldar",
+        "rating2": "D"
       },
       {
         "key": "penetrating",
@@ -50,10 +52,12 @@
       "strength": 1,
       "damage": "1d10+2",
       "crit": 3,
-      "range": 4,
-      "arc": ""
+      "range": 6,
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Лэнсы», стр. 75"
   },
   "_id": "ywuIZqk5AXCPOwWo",
   "effects": [],

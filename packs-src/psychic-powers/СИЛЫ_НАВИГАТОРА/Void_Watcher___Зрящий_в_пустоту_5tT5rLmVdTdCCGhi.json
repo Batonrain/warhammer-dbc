@@ -1,0 +1,43 @@
+{
+  "name": "Void Watcher / Зрящий в пустоту",
+  "type": "navigatorPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/navigatorpower.svg",
+  "folder": "44Ml1MZpocd19DOu",
+  "system": {
+    "notes": "",
+    "isSustained": false,
+    "sustainedDegree": null,
+    "damage": "",
+    "damageType": "energy",
+    "penetration": 0,
+    "xpCost": 100,
+    "requirement": "P 35",
+    "action": "half",
+    "sustainable": true,
+    "testChar": "per",
+    "testMod": 0,
+    "opposed": false,
+    "range": "2× P.b. ПЕ",
+    "powerKind": "Ментальное, Концентрация",
+    "effect": "Обзор пустоты на 2×P.b. ПЕ",
+    "description": "<p>Используя эту силу, навигатор вглядывается в пустоту вокруг корабля и изучает её. Так он может заметить, как врагов — пустотных существ, поджидающие в засаде корабли или мины — так и более привычные опасности, вроде астероидов и космического мусора. Взгляд умелого и опытного навигатора может пронзать миллионы километров космоса и видеть всё в мельчайших деталях.</p><p>Навигатор предпринимает тест P, чтобы увидеть объекты на расстоянии 2×P.b. ПЕ. Модификаторы за расстояние и возможные находки остаются на усмотрение МИ. Об «увиденных» посредством этой силы находках навигатор узнаёт лишь то, что можно узнать при обычном осмотре.</p><p><em>Поддержание «Свободное»: можно поддерживать, применяя другие Силы навигатора.</em></p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Силы навигаторов», стр. 154"
+  },
+  "_id": "5tT5rLmVdTdCCGhi",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!5tT5rLmVdTdCCGhi"
+}

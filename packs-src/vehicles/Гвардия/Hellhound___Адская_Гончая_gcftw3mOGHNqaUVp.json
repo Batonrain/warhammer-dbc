@@ -614,7 +614,8 @@
             "key": "spray"
           },
           {
-            "key": "linger"
+            "key": "linger",
+            "rating": "1d5"
           }
         ],
         "needsRecharge": false,

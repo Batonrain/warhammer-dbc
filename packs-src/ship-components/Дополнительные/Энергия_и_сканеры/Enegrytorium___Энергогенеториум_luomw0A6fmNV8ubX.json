@@ -11,8 +11,8 @@
     "rarity": 3,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Вырабатывает +10 энергии.",
-    "description": "",
+    "aspects": "",
+    "description": "<p>Энергогенеториум дополняет плазменный двигатель корабля и производит +10 энергии сверх того, что даёт двигатель.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -45,7 +45,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Энергия и сканеры», стр. 99"
   },
   "_id": "luomw0A6fmNV8ubX",
   "effects": [],

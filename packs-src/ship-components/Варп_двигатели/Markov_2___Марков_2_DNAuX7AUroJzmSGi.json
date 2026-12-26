@@ -11,8 +11,8 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Лёгкие крейсеры",
-    "aspects": "Warp Speed: -1d10 дней",
-    "description": "",
+    "aspects": "Warp Speed (−1d5 дней за каждую полную неделю)",
+    "description": "<p>«Марков-2» был адаптирован для уменьшения времени варп-переходов лёгких крейсеров. Тем не менее, некоторые проблемы с масштабированием конструкции привели к снижению эффективности по сравнению с «Марковым-1».</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -23,7 +23,8 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "warpSpeed"
+        "key": "warpSpeed",
+        "rating": "-1d5 дней за каждую полную неделю"
       }
     ],
     "hull": {
@@ -49,7 +50,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Варп-двигатели», стр. 56"
   },
   "_id": "DNAuX7AUroJzmSGi",
   "effects": [],

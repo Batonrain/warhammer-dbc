@@ -67,7 +67,7 @@ export async function pariahTouch(pariah, targets = []) {
     const ok = await writeToTarget(target, { kind: "pariahTouch", amount }, pariah);
     await postTestCard(target, {
       title: `Касание Парии — ${esc(target.name)}`,
-      outcome: outcomeHtml(false, `Автопровал (${out.kind === "daemon" ? "демон" : "псайкер"}) — ${amount} непоглощаемого R Dmg в Торс${ok ? "" : " (не применено: нет Мастера)"}`),
+      outcome: outcomeHtml(false, `Автопровал (${out.kind === "daemon" ? "демон" : "псайкер"}) — ${amount} непоглощаемого R Dmg в Торс${ok ? "" : " (не применено: нет МИ)"}`),
       lines: [`<div class="roll-threshold">${out.kind === "daemon" ? "3d10" : "бPR"}: ${amount}. ${NO_HEAL_NOTE}</div>`]
     }, { rolls: [roll] });
     results.push({ target, kind: out.kind, amount, applied: ok });

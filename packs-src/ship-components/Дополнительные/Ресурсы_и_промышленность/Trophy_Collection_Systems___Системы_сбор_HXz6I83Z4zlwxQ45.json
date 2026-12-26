@@ -11,7 +11,7 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Транспорты, Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "Особое",
+    "aspects": "Maneuverable (−5), Особое",
     "description": "<p>Транспорты, Легкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры</p>",
     "notes": "",
     "essential": false,
@@ -23,8 +23,8 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "clumsy",
-        "rating": 5
+        "key": "maneuverable",
+        "rating": -5
       }
     ],
     "hull": {
@@ -50,7 +50,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Ресурсы и промышленность», стр. 104"
   },
   "_id": "HXz6I83Z4zlwxQ45",
   "effects": [],

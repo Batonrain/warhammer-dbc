@@ -121,7 +121,7 @@ describe("castRitual: Завеса слишком плотна", () => {
   /** Проверка Завесы с заданной сценой и источником ауры (по умолчанию — без ауры). */
   const veilGateFn = (scene, nFree = 0) => (item, a) => ritualVeilGate(item, a, { scene, resolve: resolveAura(nFree) });
 
-  it("ГМ отказался продолжать — бросок не идёт, карточки нет; в вопросе — Завеса и требование", async () => {
+  it("МИ отказался продолжать — бросок не идёт, карточки нет; в вопросе — Завеса и требование", async () => {
     captured.confirmAnswer = false;
     const res = await castRitual(baseR(), ritualistIn(null), { item: ritualItem(LORD()), veilGateFn: veilGateFn(sceneOf({ base: 2 })) });
     expect(res).toBeNull();
@@ -131,7 +131,7 @@ describe("castRitual: Завеса слишком плотна", () => {
     expect(captured.dialog.content).toContain("+3");
   });
 
-  it("ГМ подтвердил — ритуал проводится как обычно", async () => {
+  it("МИ подтвердил — ритуал проводится как обычно", async () => {
     captured.confirmAnswer = true;
     captured.dice = [1];
     const res = await castRitual(baseR(), ritualistIn(null), { item: ritualItem(LORD()), veilGateFn: veilGateFn(sceneOf({ base: 2 })) });
@@ -139,7 +139,7 @@ describe("castRitual: Завеса слишком плотна", () => {
     expect(captured.chat.length).toBe(1);
   });
 
-  it("игрок (не ГМ): отказ без вопроса, бросок и требования не трогаются", async () => {
+  it("игрок (не МИ): отказ без вопроса, бросок и требования не трогаются", async () => {
     globalThis.game.user = { isGM: false };
     let unmetAsked = false;
     const item = { ...ritualItem(LORD()), getFlag: (_s, k) => (k === "req"

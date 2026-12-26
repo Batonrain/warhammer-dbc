@@ -1,0 +1,34 @@
+{
+  "name": "Вытянутое тело",
+  "type": "mutation",
+  "img": "systems/warhammer-dbc/assets/item-icons/mutation.svg",
+  "folder": "crvl68G5Aviuzksx",
+  "system": {
+    "benefit": "Вы ненормально высокий и болезненно худощавый. Вы навсегда теряете 1d5 очков T и получаете столько же очков к A. Если у вас уже было Раздутое тело, перебросьте этот результат.",
+    "roll": "16–30",
+    "source": "Таблица Мутаций навигаторов",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Мутации навигаторов», стр. 151",
+    "notes": "Не смоделировано: −1d5 T и +1d5 A навсегда — бросает и вписывает МИ."
+  },
+  "_id": "uqAgONEvpf8wGVEZ",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": []
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!uqAgONEvpf8wGVEZ"
+}

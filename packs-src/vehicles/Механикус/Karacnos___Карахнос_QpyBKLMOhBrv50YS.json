@@ -147,6 +147,13 @@
           {
             "key": "toxic",
             "rating": 4
+          },
+          {
+            "key": "cognis"
+          },
+          {
+            "key": "rad",
+            "rating": "1d10"
           }
         ],
         "needsRecharge": false,
@@ -240,10 +247,14 @@
         "weaponProps": [
           {
             "key": "arc",
-            "rating": 7
+            "rating": 7,
+            "rating2": "2d10"
           },
           {
             "key": "shocking"
+          },
+          {
+            "key": "cognis"
           }
         ],
         "needsRecharge": false,
@@ -337,10 +348,14 @@
         "weaponProps": [
           {
             "key": "arc",
-            "rating": 7
+            "rating": 7,
+            "rating2": "2d10"
           },
           {
             "key": "shocking"
+          },
+          {
+            "key": "cognis"
           }
         ],
         "needsRecharge": false,

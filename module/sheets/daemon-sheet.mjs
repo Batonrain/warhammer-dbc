@@ -56,7 +56,7 @@ export class WarhammerDaemonSheet extends WarhammerCharacterSheet {
     body: {
       template: "systems/warhammer-dbc/templates/actor/daemon-sheet.hbs",
       root: true,
-      scrollable: [".sheet-body", ".skills-advance-scroll", ".advance-aptitudes .panel-scroll", ".advance-talents .panel-scroll"]
+      scrollable: [".sheet-body", ".b-rail", ".skills-advance-scroll", ".advance-aptitudes .panel-scroll", ".advance-talents .panel-scroll"]
     }
   };
 
@@ -66,6 +66,7 @@ export class WarhammerDaemonSheet extends WarhammerCharacterSheet {
     primary: {
       initial: "stats",
       tabs: [
+        { id: "dossier",    label: "ДОСЬЕ" },
         { id: "stats",      label: "ПОКАЗАТЕЛИ" },
         { id: "combat",     label: "БОЙ" },
         { id: "abilities",  label: "СПОСОБНОСТИ" },
@@ -259,7 +260,7 @@ export class WarhammerDaemonSheet extends WarhammerCharacterSheet {
       rerollNote, critLine: outcome.critLine,
       outcome: success
         ? `<span class="roll-success">Удержался — ${deg} ст.</span>`
-        : `<span class="roll-failure">Дестабилизация — ${deg} ст.: варп-урон / изгнание в Варп (по решению ГМа).</span>`,
+        : `<span class="roll-failure">Дестабилизация — ${deg} ст.: варп-урон / изгнание в Варп (по решению МИ).</span>`,
       sections: [outcome.extendedLine, outcome.opposedLine]
     }, { rolls: [roll], ...(outcome.failUndo ? { flags: { "warhammer-dbc": { failUndo: cardFailUndo(this.actor, outcome.failUndo) } } } : {}) });
   }

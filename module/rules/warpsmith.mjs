@@ -20,6 +20,27 @@ export const CELL_FLAG = "cellOfShame";
 export const WHIP_FLAG = "empyreanWhip";
 export const RUN_DOWN_FLAG = "runDownMark";
 export const RUN_DOWN_THROTTLE = "warpsmith-run-down";
+/**
+ * Беспомощность Техники после «Загнать»: { combatId, untilRound, untilTurn } — у Техники нет
+ * хранимых Состояний. Срок N Раундов меряется как у эффекта Состояния: до того же места
+ * в порядке Ходов N Раундов спустя (возврат QA 25.12: «до конца Раунда round+N» отнимал
+ * у машины лишний Ход). Метка без untilTurn (до правки) — до конца Раунда, как раньше.
+ */
+export const RUN_DOWN_HELPLESS_FLAG = "runDownHelpless";
+
+/** Метка «Загнать» на N Раундов от текущего места боя. */
+export function runDownHelplessMark(combat, rounds) {
+  return { combatId: combat.id, untilRound: (Number(combat.round) || 0) + Number(rounds), untilTurn: Number(combat.turn) || 0 };
+}
+
+/** Беспомощна ли сейчас Техника по «Загнать» (тот же бой, срок не вышел). */
+export function runDownVehicleHelpless(flags, combat = globalThis.game?.combat) {
+  const m = flags?.["warhammer-dbc"]?.[RUN_DOWN_HELPLESS_FLAG];
+  if (!(m && combat?.started && combat.id === m.combatId)) return false;
+  const round = Number(combat.round) || 0, until = Number(m.untilRound) || 0;
+  if (round !== until) return round < until;
+  return m.untilTurn == null || (Number(combat.turn) || 0) < Number(m.untilTurn);
+}
 export const REGEN_CARRY_FLAG = "warpforgedRegenCarry";
 export const FORGE_LOG_FLAG = "forgeOfOneLog";
 

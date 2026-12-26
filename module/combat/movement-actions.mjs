@@ -308,7 +308,7 @@ export async function togglePathLimitOff(actor) {
   else await actor.setFlag("warhammer-dbc", PATH_LIMIT_OFF_FLAG, true);
   ui.notifications.info(off
     ? `${actor.name}: лимит пути за Ход снова действует.`
-    : `${actor.name}: лимит пути за Ход снят (ГМ).`);
+    : `${actor.name}: лимит пути за Ход снят (МИ).`);
 }
 
 // Полёт (стр. 30) доступен только актору с Чертой Flyer/Hoverer (module/rules/
@@ -2261,7 +2261,7 @@ export function movementMenuItems(actor) {
     const off = !!actor.getFlag?.("warhammer-dbc", PATH_LIMIT_OFF_FLAG);
     items.push({
       key: "pathLimitToggle",
-      label: off ? "Лимит пути: вернуть (ГМ)" : "Лимит пути: снять (ГМ)",
+      label: off ? "Лимит пути: вернуть (МИ)" : "Лимит пути: снять (МИ)",
       cost: "",
       action: () => togglePathLimitOff(actor)
     });
@@ -2287,7 +2287,7 @@ export function showMovementMenu(actor) {
 
 // Токены техники/Орды/Отряда/Формации не участвуют в этом разделе —
 // у них своя механика движения (module/combat/vehicle.mjs и т.п.).
-const MOVEMENT_MENU_EXCLUDED_TYPES = ["vehicle", "ship", "horde", "squad", "formation", "starSystem"];
+const MOVEMENT_MENU_EXCLUDED_TYPES = ["vehicle", "ship", "horde", "squad", "formation", "starSystem", "planet"];
 
 export function initMovementActionsHud() {
   Hooks.on("renderTokenHUD", (hud, html, data) => {

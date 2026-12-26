@@ -13,8 +13,8 @@
     "qualityPicks": [],
     "qualityCustom": false,
     "hulls": "Все",
-    "aspects": "Heretech: Daemons. Особое",
-    "description": "",
+    "aspects": "Heretech (Daemons), Особое",
+    "description": "<p>Помещение превратилось в логово демона, соединяющегося биотехническими кабелями с системами варп-навигации и варп-двигателем.</p><p><strong>Демон-проводник</strong>: через варп корабль ведёт сам демон, по правилам навигации для демонов (<strong>Глава IX: Варп-путешествия</strong>, раздел Проводники). Однако демон в клети не получает штрафа −30 на Выход из варпа, а все встречные тесты на то, чтобы подчинить его, получают +10.</p><p><strong>Окно в варп</strong>: любой персонаж с <strong>Forbidden</strong><strong> </strong><strong>Lore</strong><strong> (</strong><strong>Daemons</strong><strong>)</strong> может использовать демона как прослойку между собой и варпом. В этом случае персонаж сам ведёт корабль через варп, заменяя все тесты Psyniscience и Navigation (Warp) на Forbidden Lore (Daemons)(W).</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -26,7 +26,8 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "heretech"
+        "key": "heretech",
+        "rating": "Daemons"
       }
     ],
     "hull": {
@@ -52,7 +53,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Оккулум навигатора», стр. 63"
   },
   "_id": "mDDp5WdtDUzYDzi0",
   "effects": [],

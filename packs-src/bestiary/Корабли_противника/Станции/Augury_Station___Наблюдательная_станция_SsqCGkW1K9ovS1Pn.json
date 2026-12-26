@@ -1,0 +1,827 @@
+{
+  "name": "Augury Station / Наблюдательная станция",
+  "type": "ship",
+  "img": "systems/warhammer-dbc/assets/actor-icons/ship.svg",
+  "folder": "Q4CBHpwzf58v7OyI",
+  "system": {
+    "shipType": "other",
+    "shipRelation": "enemy",
+    "voidShieldsDown": false,
+    "origin": "Станции",
+    "captain": "",
+    "influence": 0,
+    "spMax": 7,
+    "passengersAboard": 0,
+    "supplies": {
+      "value": 6
+    },
+    "defilement": 0,
+    "crewIsChaos": false,
+    "gallerpoxInfected": false,
+    "distortions": [],
+    "hullIntegrity": {
+      "value": 35,
+      "max": 35
+    },
+    "crew": {
+      "population": 100,
+      "morale": 100,
+      "moraleMax": 100,
+      "rating": "Умелый (30)"
+    },
+    "officers": [],
+    "history": {
+      "key": "",
+      "shipProps": []
+    },
+    "spirit": {
+      "key": "",
+      "shipProps": []
+    },
+    "notes": "<p><strong>Наблюдательная станция HI: 35</strong></p><p><strong>Свойства:</strong> Control Features (+10/Trade (Astrographer), Navigation (Stellar) и анализ звёздных феноменов; +10/Астропатия; +10/Прокладка курса и Курс на упреждение)</p><p>Всевидящее око: станция видит любой корабль в системе, кроме тех, что идут Тихим ходом дальше 20 ПЕ от неё.</p><p>Тревога: за 1 СР станция поднимает тревогу по воксу, и оборона системы прибывает через 1d5 часов. За пределы системы сигнал отправляет астропат.</p><p>Архив: если персонажи получили доступ к архиву станции, их тесты Scholastic Lore (Astromancy)(I) по системе и её окрестностям получают +20.</p><p>Источник: DoomBC — Книга Пустоты, Глава XVI: Противник, «Наблюдательная станция».</p>"
+  },
+  "items": [
+    {
+      "name": "Корпус: Наблюдательная станция",
+      "type": "shipHull",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "hullClass": "Наблюдательная станция HI: 35",
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник",
+        "qualityCustom": false,
+        "hull": {
+          "spaceMax": 24,
+          "powerGen": 0,
+          "turnArc": "—",
+          "weaponCapacity": "К1",
+          "hullIntegrity": 35
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 20,
+          "voidShields": 0,
+          "armour": 14,
+          "turretRating": 2,
+          "hdw": 0
+        }
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "kb1F5UVqTKEnswTB",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!SsqCGkW1K9ovS1Pn.kb1F5UVqTKEnswTB"
+    },
+    {
+      "name": "Jupiter Pattern Class 2 / Модель Юпитер класса 2",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "drive",
+        "power": -49,
+        "space": 10,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Рейдеры, Фрегаты",
+        "aspects": "",
+        "description": "<p>Двигатель стандарта СШК для боевых кораблей эскортных габаритов.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Плазменные двигатели», стр. 53"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "FyaMzVmkOEXDD9tO",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!SsqCGkW1K9ovS1Pn.FyaMzVmkOEXDD9tO"
+    },
+    {
+      "name": "Single Shield Complex / Одиночный комплекс щитов",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "voidShield",
+        "power": 5,
+        "space": 1,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "",
+        "description": "<p>Один пустотный щит.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "voidShields",
+        "modValue": 1,
+        "shipProps": [],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пустотные щиты», стр. 57"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "i708feAObaiQAcKM",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!SsqCGkW1K9ovS1Pn.i708feAObaiQAcKM"
+    },
+    {
+      "name": "Exploration Bridge (Cruisers+) / Исследовательский мостик (Крейсеры+)",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "bridge",
+        "power": 4,
+        "space": 2,
+        "sp": 1,
+        "rarity": 1,
+        "quality": "common",
+        "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+        "aspects": "Control Features (+10/Trade (Astrographer), Navigation (Stellar) и анализ звёздных феноменов), Особое",
+        "description": "<p>Этот мостик одобрен эксплораторами Механикус: его логическая схема обеспечивает оптимальный интерфейс с гололитическими диаграммами и массивами авгуров.</p><p><strong>Сканирование на большие расстояния</strong>: схемы мостика сводят данные всех авгуров в одну картину. Поэтому корабль получает +5 к <strong>DT</strong> при Активной авгурии.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "controlFeatures",
+            "rating": 10,
+            "rating2": "Trade (Astrographer), Navigation (Stellar) и анализ звёздных феноменов"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Мостик», стр. 62"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "q8UDBithqi9i52rS",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!SsqCGkW1K9ovS1Pn.q8UDBithqi9i52rS"
+    },
+    {
+      "name": "Life Sustainer Vitae Pattern (Cruisers+) / СЖО Схема Витэ (Крейсеры+)",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "lifeSustainer",
+        "power": 5,
+        "space": 3,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+        "aspects": "",
+        "description": "<p>Система жизнеобеспечения основана на СШК и повсеместно используется во Флоте.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Система жизнеобеспечения», стр. 60"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "HckD3pEEWMLRt8op",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!SsqCGkW1K9ovS1Pn.HckD3pEEWMLRt8op"
+    },
+    {
+      "name": "Voidsman Quarters / Каюты пустоходов (Гранд/Линкоры)",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "quarters",
+        "power": 3,
+        "space": 5,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Гранд-крейсеры, Линкоры",
+        "aspects": "",
+        "description": "<p>Стандартные жилые помещения для пустоходов, находящихся в подчинении торговца, путешествующего на дальние дистанции.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Жилые отсеки», стр. 61"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "N3IS8zaulMgB9Rbk",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!SsqCGkW1K9ovS1Pn.N3IS8zaulMgB9Rbk"
+    },
+    {
+      "name": "Deep Void Augur Array / Комплекс глубокопустотных авгуров",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "augur",
+        "power": 7,
+        "space": 0,
+        "sp": 1,
+        "rarity": 1,
+        "quality": "common",
+        "hulls": "Рейдеры, Фрегаты, Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+        "aspects": "External",
+        "description": "<p>Попросту говоря, это одни из самых лучших сенсоров, созданных Адептус Механикус, которые они сохраняют для собственных кораблей и кораблей разведки Имперского Флота.</p>",
+        "notes": "",
+        "essential": true,
+        "external": true,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "detection",
+        "modValue": 20,
+        "shipProps": [
+          {
+            "key": "external"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Комплекс авгуров», стр. 65"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "9NPZyhvDAYzD9KQp",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!SsqCGkW1K9ovS1Pn.9NPZyhvDAYzD9KQp"
+    },
+    {
+      "name": "Astropathic Choir Chambers / Камеры астропатического хора",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "astropathic",
+        "power": 1,
+        "space": 1,
+        "sp": 1,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Особое, PC (1; псайкеры), Control Features (+10/Астропатия)",
+        "description": "<p>У некоторых кораблей есть обширные камеры, специально предназначенные для усиления астропатических сигналов и повышения мощности и эффективности трансцендентного астропата корабля.</p><p><img src=\"systems/warhammer-dbc/assets/art/void/astropathic-choir-chambers-kamery-astropaticheskogo-hora.webp\" alt=\"Astropathic Choir-Chambers/Камеры астропатического хора\" width=\"499\" height=\"287\"><strong>Пси-локус:</strong> камеры подхватывают мысль астропата и уносят её дальше. Если астропат занимает этот Узел во время космического боя, дальность его психосил и корабельных техник увеличивается на 5 ПЕ. Однако безопасно в Камерах действует только один хор. Улучшение до <strong>Good.Q</strong> или <strong>Best.Q</strong> может вместо обычного эффекта поднять этот лимит до 2 или 3 хоров. Если же хоров больше, каждый хор сверх лимита вызывает Прорыв (Основная книга, раздел Феномены и Прорывы).</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "pc",
+            "rating": 1,
+            "rating2": "псайкеры"
+          },
+          {
+            "key": "controlFeatures",
+            "rating": 10,
+            "rating2": "Астропатия"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Астропатический узел», стр. 64"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "vMy8sYXQkY67uVGF",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!SsqCGkW1K9ovS1Pn.vMy8sYXQkY67uVGF"
+    },
+    {
+      "name": "Auger-Probe Launch Silos / Пусковые шахты авгур-зондов",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "supplemental",
+        "power": 1,
+        "space": 1,
+        "sp": 3,
+        "rarity": 2,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Особое",
+        "description": "<p>Полусамостоятельные зонды, разработанные для авгурии, нередко встречаются на кораблях, ходящих в опасных регионах и ожидающих засад.</p><p><strong>Авгур-зонды</strong>: количество хранящихся в шахтах зондов зависит от класса корабля. На рейдерах их 2, фрегаты и транспорты несут по 3, лёгкий крейсер вмещает 7, крейсер — 10, линейные и гранд-крейсеры — по 15, а линкор — 25 зондов. После запуска зонд движется по прямой со скоростью 10 ПЕ за СХ в точку назначения и активен в течение 12 СХ. Дальность авгуров зонда — 12 ПЕ. Навык зонда равен 40, а при обнаружении судов, идущих Тихим ходом, он получает +20. Через зонд можно использовать навыки авгурии, и тесты проходят по навыку зонда.</p><p><strong>Припасы</strong>: зонды из описания узла входят в его встроенный припас. Потерянные зонды экипаж пополняет в любом порту тестом реквизиции по R узла −1, и модификатор порта для него такой же, как для снарядов. За 1 Груз порт выдаёт 5 зондов.</p>",
+        "notes": "",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Энергия и сканеры», стр. 99"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "ugD6qr6RKq5PFU9x",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!SsqCGkW1K9ovS1Pn.ugD6qr6RKq5PFU9x"
+    },
+    {
+      "name": "Astrographic Cogitator / Астрографический когитатор",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "supplemental",
+        "power": 1,
+        "space": 1,
+        "sp": 1,
+        "rarity": 1,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Control Features (+10/Прокладка курса и Курс на упреждение), Особое",
+        "description": "<p>Древняя машина хранит гололиты лоций, а её сервиторы день и ночь пересчитывают орбиты.</p><p><strong>Лоции:</strong> когитатор запоминает системы, где корабль уже бывал. В такой системе деканы всех известных элементов считаются известными, и штурману не нужно искать их заново.</p>",
+        "notes": "",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "controlFeatures",
+            "rating": 10,
+            "rating2": "Прокладка курса и Курс на упреждение"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Схоластика», стр. 97"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "17ynsnDzaDoLZXzW",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!SsqCGkW1K9ovS1Pn.17ynsnDzaDoLZXzW"
+    },
+    {
+      "name": "Орудие Удар грома (Макроорудие)",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "GR: 45/45.",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник",
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 3,
+          "damage": "1d10+1",
+          "crit": 6,
+          "range": 4,
+          "arc": "keel",
+          "rangeMin": 0,
+          "noAmmo": false,
+          "gr": 45,
+          "spent": 0
+        }
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "f0OHBCubn6oETE4Q",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!SsqCGkW1K9ovS1Pn.f0OHBCubn6oETE4Q"
+    }
+  ],
+  "prototypeToken": {
+    "name": "Augury Station / Наблюдательная станция",
+    "displayName": 30,
+    "actorLink": false,
+    "width": 1,
+    "height": 1,
+    "texture": {
+      "src": "systems/warhammer-dbc/assets/actor-icons/ship.svg",
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "fit": "contain",
+      "scaleX": 1,
+      "scaleY": 1,
+      "tint": "#ffffff",
+      "alphaThreshold": 0.75
+    },
+    "lockRotation": false,
+    "rotation": 0,
+    "alpha": 1,
+    "disposition": -1,
+    "displayBars": 0,
+    "bar1": {
+      "attribute": null
+    },
+    "bar2": {
+      "attribute": null
+    }
+  },
+  "_id": "SsqCGkW1K9ovS1Pn",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!actors!SsqCGkW1K9ovS1Pn"
+}

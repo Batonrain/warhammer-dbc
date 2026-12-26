@@ -87,6 +87,14 @@ describe("psychicPowersActingOn", () => {
     globalThis.game = { actors: [me, caster] };
     expect(psychicPowersActingOn(me)).toBe(1);
   });
+  it("сила врага-токена (несвязанный актор сцены, не в game.actors) тоже считается — аудит 25.12, баг 6", () => {
+    const me = { uuid: "Actor.me", items: [], system: {} };
+    const foe = { uuid: "Scene.s.Token.t.Actor.f", items: [power("aura", { sustainedTargetUuid: "Actor.me" })], system: {} };
+    const prevCanvas = globalThis.canvas;
+    globalThis.canvas = { scene: { tokens: [{ actorLink: false, actor: foe }, { actorLink: true, actor: me }] } };
+    globalThis.game = { actors: [me] };
+    try { expect(psychicPowersActingOn(me)).toBe(1); } finally { globalThis.canvas = prevCanvas; }
+  });
   it("доп. тип из extraTypes тоже считается", () => {
     const me = { uuid: "Actor.me", items: [power("attack", { extraTypes: [{ type: "infusion" }] })], system: {} };
     globalThis.game = { actors: [me] };
@@ -317,7 +325,7 @@ describe("Щит Презрения: W+0", () => {
 });
 
 describe("кнопки предложений", () => {
-  it("Тайный бросок ГМ шепчет ГМам и называет порог Awareness−10", async () => {
+  it("Тайный бросок МИ шепчет МИ и называет порог Awareness−10", async () => {
     resetCaptured();
     captured.dice = [20];
     const a = holder(["Don_t_Trust"]);

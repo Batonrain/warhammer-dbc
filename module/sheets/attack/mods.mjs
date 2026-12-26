@@ -30,7 +30,7 @@ import { isActorsOwnTurn } from "../../combat/delay-action.mjs";
 import { meleeEffectiveRange, parseGrips } from "../../constants/combat.mjs";
 import { longerWeaponBonus, closeQuartersPenalty, closeQuartersRange } from "../../rules/weapon-length.mjs";
 import { isMechadendriteWeapon } from "../../rules/mechadendrites.mjs";
-import { sysWithMeleeProfileReach } from "../../combat/weapon-profiles.mjs";
+import { sysWithMeleeProfileReach, sysWithProfileFire } from "../../combat/weapon-profiles.mjs";
 import { getHeldHand, weaponHandsRequired } from "../../rules/hands.mjs";
 import { BODY_SIDES, fingersLostOn } from "../../rules/limb-loss.mjs";
 import { longRangeImmunityReason, runicArtilleryMarks } from "../../rules/range-penalty-immunity.mjs";
@@ -146,6 +146,7 @@ export function situationalMods(v) {
   const bulgingBicepsActive = hasRuleFlag(actor, "rangedCore.core.bulgingBiceps");
   // Гиро-стабилизация: свойство оружия или гироскопы Ординатора с оружием техники в руках (решение 21.11.2026).
   const gyro = !!wp.gyroStabilized || ordinatorVehicleGun(actor, weapon);
+  const heavyFire = (weapon?.system ? sysWithProfileFire(weapon.system, weaponProfile)?.weaponClass : null) === "heavy";
   // Таланты глав «Рукопашные»/«Стрелок» (rules/damage-talents.mjs; Sahara
   // 3-8dc5/3-5fbf): Надёжная Стойка и Гурьбой — строки рукопашных модификаторов,
   // Выбор Целей — строка стрелковых ниже. Имя ИЛИ ключ (hasAbility): персонаж, купивший
@@ -706,13 +707,15 @@ export function situationalMods(v) {
     // rangedCore.core.bulgingBiceps): «не получает штрафов за стрельбу из
     // тяжёлого оружия без Закрепления» — снимает именно эту строку целиком,
     // «стрельба на ходу» ниже книга с этим Талантом не связывает.
+    // Класс — выбранного ствола (fireClass профиля): Бластмастер [Альт] «basic», а альт.
+    // режим стреляет как тяжёлое (core стр. 188, возврат QA 25.12).
     { label: "Тяжёлое оружие: без Закрепления",
       value: bulgingBicepsActive ? 0 : (gyro ? -10 : -30),
       immune: bulgingBicepsActive,
-      autoCheck: !bulgingBicepsActive && weapon?.system?.weaponClass === "heavy" && !isBraced(actor, weapon),
+      autoCheck: !bulgingBicepsActive && heavyFire && !isBraced(actor, weapon),
       note: bulgingBicepsActive ? "снято: Bulging Biceps/Бугрящиеся Мышцы"
           : gyro ? (wp.gyroStabilized ? "Гиро-стаб.: –30 снижено до –10" : "Ординатор (гироскопы): –30 снижено до –10")
-          : (weapon?.system?.weaponClass === "heavy" && isBraced(actor, weapon) ? "Закреплено" : undefined) },
+          : (heavyFire && isBraced(actor, weapon) ? "Закреплено" : undefined) },
     // Ординатор с оружием техники в руках: гироскопы работают как Гиро-
     // стабилизация (решение Сергея 21.11.2026) — переменная gyro выше.
     { label: "Тяжёлое оружие: стрельба на ходу", value: gyro ? 0 : -10, immune: gyro,

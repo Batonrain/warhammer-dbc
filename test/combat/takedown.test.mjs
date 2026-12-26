@@ -190,7 +190,7 @@ describe("Нажатие кнопки: цель падает, метка — т�
     expect(target.updates).toEqual([]);
   });
 
-  it("чужой игрок (не владелец атакующего, не ГМ) — отказ", async () => {
+  it("чужой игрок (не владелец атакующего, не МИ) — отказ", async () => {
     const attacker = person({ talents: [TAKEDOWN], uuid: "Actor.atk", isOwner: false });
     const target = person({ uuid: "Actor.tgt" });
     registry["Actor.atk"] = attacker; registry["Actor.tgt"] = target;
@@ -198,7 +198,7 @@ describe("Нажатие кнопки: цель падает, метка — т�
     expect(target.updates).toEqual([]);
   });
 
-  it("ГМ может нажать за любого", async () => {
+  it("МИ может нажать за любого", async () => {
     globalThis.game.user = { isGM: true };
     const attacker = person({ talents: [TAKEDOWN], uuid: "Actor.atk", isOwner: false });
     const target = person({ uuid: "Actor.tgt" });
@@ -209,7 +209,7 @@ describe("Нажатие кнопки: цель падает, метка — т�
 
 });
 
-describe("Игрок не владеет целью: правку делает Мастер через сокет", () => {
+describe("Игрок не владеет целью: правку делает МИ через сокет", () => {
   let emitted;
   let prevSocket, prevUsers;
   beforeEach(() => {
@@ -228,7 +228,7 @@ describe("Игрок не владеет целью: правку делает �
     return { attacker, target };
   };
 
-  it("клик игрока: в цель сам не пишет, просит ГМа, карточка помечена", async () => {
+  it("клик игрока: в цель сам не пишет, просит МИ, карточка помечена", async () => {
     const { target } = duo();
     const msg = fakeMessage();
     expect(await takedownKnockdown(msg, "Actor.atk", "Actor.tgt")).toBe(true);
@@ -236,7 +236,7 @@ describe("Игрок не владеет целью: правку делает �
     expect(emitted).toEqual([{ action: "takedownKnockdown", attackerUuid: "Actor.atk", targetUuid: "Actor.tgt" }]);
   });
 
-  it("ГМа в игре нет — отказ, карточка не помечена", async () => {
+  it("МИ в игре нет — отказ, карточка не помечена", async () => {
     globalThis.game.users = { activeGM: null };
     const { target } = duo();
     expect(await takedownKnockdown(fakeMessage(), "Actor.atk", "Actor.tgt")).toBe(false);
@@ -244,7 +244,7 @@ describe("Игрок не владеет целью: правку делает �
     expect(target.updates).toEqual([]);
   });
 
-  it("ГМ по запросу сбивает цель и ставит метку «Ещё Не Всё»", async () => {
+  it("МИ по запросу сбивает цель и ставит метку «Ещё Не Всё»", async () => {
     const { attacker, target } = duo({ attackerTalents: [TAKEDOWN, THATS_NOT_ALL], targetOver: { conditions: { stunned: true } } });
     attacker.testUserPermission = () => true;
     await applyTakedownRelay({ attackerUuid: "Actor.atk", targetUuid: "Actor.tgt" }, { isGM: false });
@@ -252,21 +252,21 @@ describe("Игрок не владеет целью: правку делает �
     expect(target.getFlag("warhammer-dbc", LEAP_UP_DENIED_FLAG)).toBe(true);
   });
 
-  it("ГМ отклоняет запрос того, кто не владеет атакующим", async () => {
+  it("МИ отклоняет запрос того, кто не владеет атакующим", async () => {
     const { attacker, target } = duo({ targetOver: { conditions: { stunned: true } } });
     attacker.testUserPermission = () => false;
     await applyTakedownRelay({ attackerUuid: "Actor.atk", targetUuid: "Actor.tgt" }, { isGM: false });
     expect(target.updates).toEqual([]);
   });
 
-  it("ГМ отклоняет запрос по цели, которая не Оглушена", async () => {
+  it("МИ отклоняет запрос по цели, которая не Оглушена", async () => {
     const { attacker, target } = duo();
     attacker.testUserPermission = () => true;
     await applyTakedownRelay({ attackerUuid: "Actor.atk", targetUuid: "Actor.tgt" }, { isGM: false });
     expect(target.updates).toEqual([]);
   });
 
-  it("ГМ отклоняет запрос атакующего без Вырубания", async () => {
+  it("МИ отклоняет запрос атакующего без Вырубания", async () => {
     const { attacker, target } = duo({ attackerTalents: [], targetOver: { conditions: { stunned: true } } });
     attacker.testUserPermission = () => true;
     await applyTakedownRelay({ attackerUuid: "Actor.atk", targetUuid: "Actor.tgt" }, { isGM: false });

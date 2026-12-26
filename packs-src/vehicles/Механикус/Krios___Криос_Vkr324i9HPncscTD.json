@@ -88,6 +88,9 @@
           },
           {
             "key": "shocking"
+          },
+          {
+            "key": "cognis"
           }
         ],
         "needsRecharge": false,
@@ -183,6 +186,9 @@
           {
             "key": "deflagrate",
             "rating": 4
+          },
+          {
+            "key": "cognis"
           }
         ],
         "needsRecharge": false,
@@ -277,6 +283,9 @@
           {
             "key": "deflagrate",
             "rating": 4
+          },
+          {
+            "key": "cognis"
           }
         ],
         "needsRecharge": false,

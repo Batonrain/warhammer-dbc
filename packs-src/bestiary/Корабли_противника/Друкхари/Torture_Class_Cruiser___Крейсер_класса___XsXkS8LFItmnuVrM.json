@@ -1,0 +1,988 @@
+{
+  "name": "Torture Class Cruiser / Крейсер класса «Пытка»",
+  "type": "ship",
+  "img": "systems/warhammer-dbc/assets/actor-icons/ship.svg",
+  "folder": "9ooJTzT2b3DC6yOz",
+  "system": {
+    "shipType": "cruiser",
+    "shipRelation": "enemy",
+    "voidShieldsDown": false,
+    "origin": "Друкхари",
+    "captain": "",
+    "influence": 0,
+    "spMax": 5,
+    "passengersAboard": 0,
+    "supplies": {
+      "value": 6
+    },
+    "defilement": 0,
+    "crewIsChaos": false,
+    "gallerpoxInfected": false,
+    "distortions": [],
+    "hullIntegrity": {
+      "value": 60,
+      "max": 60
+    },
+    "crew": {
+      "population": 100,
+      "morale": 96,
+      "moraleMax": 96,
+      "rating": "Ветеранский (50)"
+    },
+    "officers": [],
+    "history": {
+      "key": "",
+      "shipProps": []
+    },
+    "spirit": {
+      "key": "",
+      "shipProps": []
+    },
+    "notes": "<p><strong>Крейсер | «Пытка» | T 45° | HI: 60</strong></p><p><strong>Свойства:</strong> Shooting On The Move, Void Shadow (+20/+20), Aimer (+10), Control Features (+5/Command; +5/Intimidate в Длительных Действиях; +10/Inf и Commerce при торговле рабами, если клети не пусты), Enduring Spirit (−1)</p><p><em>Узлы без записи в компендиуме (только название, без бонусов; числа профиля уже итоговые):</em> Пустотные щиты: Генератор теневого поля (Xenotech (Drukhari/D), Void Shadow (+20/+20)†, Replacer (Пустотные щиты), стрельба по кораблю получает −20, Ударил-отступил против него — −30); Мостик: Мостик архонта (Aimer (+5)†, Control Features (+5/Command)†, Robust Design (3)); Система жизнеобеспечения: Жизнеобеспечение друкхари (как «M-1.r»; Enduring Spirit (−1)†); Пыточные камеры (High Spirit (+1)†, PC (10; рабы/заключённые)†, Control Features (+5/Intimidate)†, Control Features (+10/Inf и Commerce)†, каждый занятый PC — 50 едоков, а не 100); Кристаллические фокусирующие линзы (Long Range (+2; лэнсы)†, Xenotech (Eldar/D)); Рунный когитатор наведения (Aimer (+5)†, Xenotech (Eldar/D)).</p><p>Источник: DoomBC — Книга Пустоты, Глава XVI: Противник, «Крейсер класса «Пытка»».</p>"
+  },
+  "items": [
+    {
+      "name": "Корпус: Крейсер класса «Пытка»",
+      "type": "shipHull",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "hullClass": "Крейсер",
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник",
+        "qualityCustom": false,
+        "hull": {
+          "spaceMax": 33,
+          "powerGen": 0,
+          "turnArc": "45°",
+          "weaponCapacity": "Н2, ПБ1, ЛБ1",
+          "hullIntegrity": 60
+        },
+        "chars": {
+          "speed": 8,
+          "manoeuvrability": 25,
+          "detection": 20,
+          "voidShields": 0,
+          "armour": 19,
+          "turretRating": 1,
+          "hdw": 0
+        }
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "len2vdOPjDjfSs2a",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!XsXkS8LFItmnuVrM.len2vdOPjDjfSs2a"
+    },
+    {
+      "name": "Eldar Solar Sails «Aconite» (Cruisers) / Солнечные паруса эльдар «Аконит» (Крейсера)",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "drive",
+        "power": -94,
+        "space": 0,
+        "sp": 5,
+        "rarity": 5,
+        "quality": "common",
+        "hulls": "Крейсеры",
+        "aspects": "Xenotech (Eldar/D), External, Self-Sustaining, Shooting On The Move, Fast (+1), Maneuverable (+3)",
+        "description": "<p>Аэльдари презирают использование грубых плазменных двигателей. Вместо этого, их суда скользят через пустоту, пользуясь энергией света звёзд, пойманной большими солнечными парусами, похожими на крылья. Солнечные паруса приводят судно в движение и обеспечивают его энергией. Опытный экипаж успевает спрятать их, резко замедляясь для удара по врагу, и вновь поднять для мгновенного продолжения маневрирования.</p>",
+        "notes": "",
+        "essential": true,
+        "external": true,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "xenotech",
+            "rating": "Eldar",
+            "rating2": "D"
+          },
+          {
+            "key": "external"
+          },
+          {
+            "key": "selfSustaining"
+          },
+          {
+            "key": "shootingOnMove"
+          },
+          {
+            "key": "fast",
+            "rating": 1
+          },
+          {
+            "key": "maneuverable",
+            "rating": 3
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Плазменные двигатели», стр. 53"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "zHLNlzUBkxQKe4P6",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!XsXkS8LFItmnuVrM.zHLNlzUBkxQKe4P6"
+    },
+    {
+      "name": "Пустотные щиты: Генератор теневого поля (Xenotech (Drukhari/D), Void Shadow (+20/+20)†, Replacer (Пустотные щиты), стрельба по кораблю получает −20, Ударил-отступил против него — −30)",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "voidShield",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "UjDV9B8VnV3ZfmnT",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!XsXkS8LFItmnuVrM.UjDV9B8VnV3ZfmnT"
+    },
+    {
+      "name": "Мостик: Мостик архонта (Aimer (+5)†, Control Features (+5/Command)†, Robust Design (3))",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "bridge",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "3A0ETcGlG6zT84Qc",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!XsXkS8LFItmnuVrM.3A0ETcGlG6zT84Qc"
+    },
+    {
+      "name": "Система жизнеобеспечения: Жизнеобеспечение друкхари (как «M-1.r»; Enduring Spirit (−1)†)",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "lifeSustainer",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "MM4JgZD6j52LvGFv",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!XsXkS8LFItmnuVrM.MM4JgZD6j52LvGFv"
+    },
+    {
+      "name": "Slave Quarters / Каюты рабов (Гранд/Линкоры)",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "quarters",
+        "power": 2,
+        "space": 4,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Гранд-крейсеры, Линкоры",
+        "aspects": "High Spirit (−5)",
+        "description": "<p>Для некоторых судов есть гораздо более ценные ресурсы, чем экипаж. Для некоторых офицеров более важно, чтобы их помещения были экстравагантными, чем то, чтобы каюты были пригодны для жизни большей части экипажа. Для любой философии эти убогие и опасные помещения дают почти достаточно места для команды, чтобы спать, когда они не на дежурстве.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "highSpirit",
+            "rating": -5
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Жилые отсеки», стр. 61"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "yhj5GZvibI2myFnW",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!XsXkS8LFItmnuVrM.yhj5GZvibI2myFnW"
+    },
+    {
+      "name": "M-201.b Augur Array / Комплекс авгуров «M-201.b» (Транспорты)",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "augur",
+        "power": 5,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Транспорты",
+        "aspects": "External",
+        "description": "<p>Модифицированная версия стандартного комплекса сенсоров Имперского Флота с улучшенным широкополосным усилителем.</p>",
+        "notes": "",
+        "essential": true,
+        "external": true,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "detection",
+        "modValue": 5,
+        "shipProps": [
+          {
+            "key": "external"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Комплекс авгуров», стр. 65"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "p5UzgUKEEM3sesns",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!XsXkS8LFItmnuVrM.p5UzgUKEEM3sesns"
+    },
+    {
+      "name": "Пыточные камеры",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "supplemental",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "Пыточные камеры (High Spirit (+1)†, PC (10; рабы/заключённые)†, Control Features (+5/Intimidate)†, Control Features (+10/Inf и Commerce)†, каждый занятый PC — 50 едоков, а не 100)",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "CNAaym4UKf6R9YjA",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!XsXkS8LFItmnuVrM.CNAaym4UKf6R9YjA"
+    },
+    {
+      "name": "Кристаллические фокусирующие линзы",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "supplemental",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "Кристаллические фокусирующие линзы (Long Range (+2; лэнсы)†, Xenotech (Eldar/D))",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "W77X9601w1kPCSqa",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!XsXkS8LFItmnuVrM.W77X9601w1kPCSqa"
+    },
+    {
+      "name": "Рунный когитатор наведения",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "supplemental",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "Рунный когитатор наведения (Aimer (+5)†, Xenotech (Eldar/D))",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "vWXSljvYGNMil1SI",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!XsXkS8LFItmnuVrM.vWXSljvYGNMil1SI"
+    },
+    {
+      "name": "Eldar Phantom Lance / Фантомный лэнс эльдар",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 7,
+        "space": 6,
+        "sp": 0,
+        "rarity": 4,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Xenotech (Eldar/D), Penetrating (Armour), Прожигающее",
+        "description": "<p>Фантомные лэнсы, используемые как азурианами, так и друкхари, схожие с имперскими излучателями, требуют меньше энергии и потому устанавливаются на малые корабли.</p><p><strong>Прожигающее</strong>: чем точнее выстрел, тем глубже ожог. За каждый Успех при стрельбе урон попадания растёт на 1d10, но не больше чем на +2d10.</p>",
+        "notes": "Свойства текстом: Xenotech: Eldar/D; Penetrating: Armour; Прожигающее.",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "xenotech"
+          },
+          {
+            "key": "penetrating"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "lance",
+          "strength": 1,
+          "damage": "1d10+2",
+          "crit": 3,
+          "range": 8,
+          "arc": "prow",
+          "rangeMin": 0,
+          "noAmmo": true,
+          "gr": 0,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "S2ZYao22ugzQH5I0",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!XsXkS8LFItmnuVrM.S2ZYao22ugzQH5I0"
+    },
+    {
+      "name": "Eldar Phantom Lance / Фантомный лэнс эльдар",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 7,
+        "space": 6,
+        "sp": 0,
+        "rarity": 4,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Xenotech (Eldar/D), Penetrating (Armour), Прожигающее",
+        "description": "<p>Фантомные лэнсы, используемые как азурианами, так и друкхари, схожие с имперскими излучателями, требуют меньше энергии и потому устанавливаются на малые корабли.</p><p><strong>Прожигающее</strong>: чем точнее выстрел, тем глубже ожог. За каждый Успех при стрельбе урон попадания растёт на 1d10, но не больше чем на +2d10.</p>",
+        "notes": "Свойства текстом: Xenotech: Eldar/D; Penetrating: Armour; Прожигающее.",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "xenotech"
+          },
+          {
+            "key": "penetrating"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "lance",
+          "strength": 1,
+          "damage": "1d10+2",
+          "crit": 3,
+          "range": 8,
+          "arc": "prow",
+          "rangeMin": 0,
+          "noAmmo": true,
+          "gr": 0,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "8wGGGWN5gRevZLZy",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!XsXkS8LFItmnuVrM.8wGGGWN5gRevZLZy"
+    },
+    {
+      "name": "Mars-Pattern Torpedo Tubes / Торпедный аппарат системы Марс",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 7,
+        "space": 6,
+        "sp": 0,
+        "rarity": 1,
+        "quality": "common",
+        "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+        "aspects": "Explosive, Penetrating (Void Shields), Terminal Penetration (3)",
+        "description": "<p>Большие суда могут оснащаться куда более массивными торпедными аппаратами. В дополнение к большей мощности боеприпасов, эти Узлы способны выполнить залп из шести торпед.</p>",
+        "notes": "Свойства текстом: Penetrating: Void Shields. GR: 24/24 (плазменные торпеды или «Кровопийцы друкхари», у которых нет DMG и Crit; SPD 10, самонаводящаяся система наведения).",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "explosive"
+          },
+          {
+            "key": "penetrating"
+          },
+          {
+            "key": "terminalPenetration",
+            "rating": 3
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "torpedo",
+          "strength": 4,
+          "damage": "2d10+14",
+          "crit": 10,
+          "range": 60,
+          "arc": "prow",
+          "gr": 24,
+          "noAmmo": false,
+          "rangeMin": 0,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "5DfQO3ERcajNRHk0",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!XsXkS8LFItmnuVrM.5DfQO3ERcajNRHk0"
+    },
+    {
+      "name": "Пусковая палуба друкхари (Ангарный отсекИстребители «Ворон» (SR 15, SPD 12, Размер 12, Excellent Pilots), штурмовые лодки «Работорговец» (SR 5, SPD 12, Размер 10, Excellent Pilots))",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 6,
+        "space": 6,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник",
+        "weapon": {
+          "wType": "bay",
+          "strength": 2,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": "star",
+          "rangeMin": 0,
+          "noAmmo": true,
+          "gr": 0,
+          "spent": 0
+        }
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "AHVuaTrjLSEAOveF",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!XsXkS8LFItmnuVrM.AHVuaTrjLSEAOveF"
+    },
+    {
+      "name": "Пусковая палуба друкхари (Ангарный отсек)",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 6,
+        "space": 5,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "Эскадрильи: Истребители «Ворон» (SR 15, SPD 12, Размер 12, Excellent Pilots), штурмовые лодки «Работорговец» (SR 5, SPD 12, Размер 10, Excellent Pilots).",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник",
+        "weapon": {
+          "wType": "bay",
+          "strength": 2,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": "port",
+          "rangeMin": 0,
+          "noAmmo": true,
+          "gr": 0,
+          "spent": 0
+        }
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "Hlv5FDM4DNn2QOCV",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!XsXkS8LFItmnuVrM.Hlv5FDM4DNn2QOCV"
+    }
+  ],
+  "prototypeToken": {
+    "name": "Torture Class Cruiser / Крейсер класса «Пытка»",
+    "displayName": 30,
+    "actorLink": false,
+    "width": 1,
+    "height": 1,
+    "texture": {
+      "src": "systems/warhammer-dbc/assets/actor-icons/ship.svg",
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "fit": "contain",
+      "scaleX": 1,
+      "scaleY": 1,
+      "tint": "#ffffff",
+      "alphaThreshold": 0.75
+    },
+    "lockRotation": false,
+    "rotation": 0,
+    "alpha": 1,
+    "disposition": -1,
+    "displayBars": 0,
+    "bar1": {
+      "attribute": null
+    },
+    "bar2": {
+      "attribute": null
+    }
+  },
+  "_id": "XsXkS8LFItmnuVrM",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!actors!XsXkS8LFItmnuVrM"
+}

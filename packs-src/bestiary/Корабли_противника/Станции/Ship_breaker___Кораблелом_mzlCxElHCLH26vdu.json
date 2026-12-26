@@ -1,0 +1,779 @@
+{
+  "name": "Ship-breaker / Кораблелом",
+  "type": "ship",
+  "img": "systems/warhammer-dbc/assets/actor-icons/ship.svg",
+  "folder": "Q4CBHpwzf58v7OyI",
+  "system": {
+    "shipType": "other",
+    "shipRelation": "enemy",
+    "voidShieldsDown": false,
+    "origin": "Станции",
+    "captain": "",
+    "influence": 0,
+    "spMax": 7,
+    "passengersAboard": 0,
+    "supplies": {
+      "value": 6
+    },
+    "defilement": 0,
+    "crewIsChaos": false,
+    "gallerpoxInfected": false,
+    "distortions": [],
+    "hullIntegrity": {
+      "value": 90,
+      "max": 90
+    },
+    "crew": {
+      "population": 100,
+      "morale": 97,
+      "moraleMax": 97,
+      "rating": "Неумелый (20)"
+    },
+    "officers": [],
+    "history": {
+      "key": "",
+      "shipProps": []
+    },
+    "spirit": {
+      "key": "",
+      "shipProps": []
+    },
+    "notes": "<p><strong>Кораблелом HI: 90</strong></p><p><strong>Свойства:</strong> Aimer (+5), Enduring Spirit (−1), Tempered Flesh (+2; мин. 0; только разгерметизация), Control Features (+5/Command)</p><p>Утиль: за неделю работы с остовом персонажи получают 1d5 Грузов Материалов. Кроме того, бросьте 1d10: при результате 10 они находят уцелевший узел (по выбору МИ).</p><p>Захваты: станция может удержать корабль размером до лёгкого крейсера. Чтобы вырваться, экипаж проходит тест Operate (Voidship)(I) −20.</p><p>Источник: DoomBC — Книга Пустоты, Глава XVI: Противник, «Кораблелом».</p>"
+  },
+  "items": [
+    {
+      "name": "Корпус: Кораблелом",
+      "type": "shipHull",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "hullClass": "Кораблелом HI: 90",
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник",
+        "qualityCustom": false,
+        "hull": {
+          "spaceMax": 28,
+          "powerGen": -18,
+          "turnArc": "—",
+          "weaponCapacity": "К1",
+          "hullIntegrity": 90
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 5,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 18,
+          "turretRating": 2,
+          "hdw": 0
+        }
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "5pcqOJazYatbseh3",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!mzlCxElHCLH26vdu.5pcqOJazYatbseh3"
+    },
+    {
+      "name": "Jupiter Pattern Class 8.4 / Модель Юпитер класса 8.4",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "drive",
+        "power": -97,
+        "space": 20,
+        "sp": 1,
+        "rarity": 1,
+        "quality": "common",
+        "hulls": "Гранд-крейсеры",
+        "aspects": "Robust Design (4)",
+        "description": "<p>Четвёртый в серии двигателей «класса 8», производимых на юпитерианских верфях, предназначен для гранд-крейсеров. Из-за сложности производства их ставят лишь на немногие уцелевшие гранд-крейсеры.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "robustDesign",
+            "rating": 4
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Плазменные двигатели», стр. 53"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "ChthQf49UbL8iv5U",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!mzlCxElHCLH26vdu.ChthQf49UbL8iv5U"
+    },
+    {
+      "name": "Single Shield Complex / Одиночный комплекс щитов",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "voidShield",
+        "power": 5,
+        "space": 1,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "",
+        "description": "<p>Один пустотный щит.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "voidShields",
+        "modValue": 1,
+        "shipProps": [],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пустотные щиты», стр. 57"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "UNsALDHhgjFqGvte",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!mzlCxElHCLH26vdu.UNsALDHhgjFqGvte"
+    },
+    {
+      "name": "Command Bridge (Рейдеры/Фрегаты) / Командный мостик",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "bridge",
+        "power": 2,
+        "space": 1,
+        "sp": 1,
+        "rarity": 2,
+        "quality": "common",
+        "hulls": "Рейдеры, Фрегаты",
+        "aspects": "Aimer (+5), Control Features (+5/Command), Robust Design (3)",
+        "description": "<p>Мостик был модифицирован для того, чтобы предоставить хозяину корабля полный контроль над его судном.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "aimer",
+            "rating": 5
+          },
+          {
+            "key": "controlFeatures",
+            "rating": 5,
+            "rating2": "Command"
+          },
+          {
+            "key": "robustDesign",
+            "rating": 3
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Мостик», стр. 62"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "xzxaABYdxXnXpwMO",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!mzlCxElHCLH26vdu.xzxaABYdxXnXpwMO"
+    },
+    {
+      "name": "Life Sustainer «Mark 1.r» (Транспорты/Рейдеры/Фрегаты) / СЖО «Марк 1.r» (Транспорты/Рейдеры/Фрегаты)",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "lifeSustainer",
+        "power": 3,
+        "space": 1,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Транспорты, Рейдеры, Фрегаты",
+        "aspects": "Enduring Spirit (−1)",
+        "description": "<p>При создании этой системы жизнеобеспечения целью была надёжность, потому она не сильно способствует избавлению от запаха масла и выделений варп-двигателя.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "enduringSpirit",
+            "rating": -1
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Система жизнеобеспечения», стр. 60"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "fnsuKfMWr0JXb4q8",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!mzlCxElHCLH26vdu.fnsuKfMWr0JXb4q8"
+    },
+    {
+      "name": "Bilge Rat Quarters / Каюты трюмных крыс (Транспорты/Рейдеры/Фрегаты)",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "quarters",
+        "power": 1,
+        "space": 1,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Транспорты, Рейдеры, Фрегаты",
+        "aspects": "High Spirit (−3), Tempered Flesh (+2; мин. 0; только разгерметизация)",
+        "description": "<p>Большинство рядовых моряков спят недалеко от своих постов. Однако некоторые капитаны настаивают на том, чтобы члены экипажа спали, используя гамаки и раскладушки, рядом с ядром судна, где они защищены лучше, чем на уязвимых палубах, примыкающих к холодной бездне. Это несколько снижает потери экипажа при пробое корпуса, но убогие, кишащие крысами условия непопулярны у экипажей.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "highSpirit",
+            "rating": -3
+          },
+          {
+            "key": "temperedFlesh",
+            "rating": 2
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Жилые отсеки», стр. 61"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "RDcE3XpINgJr7Y1D",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!mzlCxElHCLH26vdu.RDcE3XpINgJr7Y1D"
+    },
+    {
+      "name": "Mark-100 Auger Array / Комплекс авгуров «Марк-100»",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "augur",
+        "power": 3,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Рейдеры, Фрегаты, Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+        "aspects": "External",
+        "description": "<p>Стандартные сенсоры Имперского Флота.</p>",
+        "notes": "",
+        "essential": true,
+        "external": true,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "detection",
+        "modValue": 10,
+        "shipProps": [
+          {
+            "key": "external"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Комплекс авгуров», стр. 65"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "kp3lcGUVz5A5RK1j",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!mzlCxElHCLH26vdu.kp3lcGUVz5A5RK1j"
+    },
+    {
+      "name": "Towing Grip / Буксировочный захват",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "supplemental",
+        "power": 2,
+        "space": 0,
+        "sp": 2,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Особое, External",
+        "description": "<p>Хотя любой корабль, в теории, может начать буксировку, специальное оборудование значительно облегчает этот процесс. Внешние клешни, захваты и километровые адамантиевые цепи дополняются специальными когитаторами, проводящими расчёты манёвров, нагрузки и траектории буксируемого судна.</p><p><strong>Надёжные крепления</strong>: захват избавляет корабль от стыковки с целью. Он берёт её с ходу тестом Operate (Voidship)(I) + MN +0, а не −20 (см. Буксировка). Кроме того, корабль может вести огонь и с правого, и с левого борта, а закрепление судна занимает лишь 1 СР. Во время буксировки корабль получает лишь <strong>Maneuverable</strong><strong> (−15)</strong>, а отцепить буксируемое судно можно Свободным действием.</p>",
+        "notes": "",
+        "essential": false,
+        "external": true,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "external"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Другое», стр. 105"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "7g9WiBahTRV2lP6w",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!mzlCxElHCLH26vdu.7g9WiBahTRV2lP6w"
+    },
+    {
+      "name": "Trophy Collection Systems / Системы сбора трофеев",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "supplemental",
+        "power": 3,
+        "space": 4,
+        "sp": 3,
+        "rarity": 2,
+        "quality": "common",
+        "hulls": "Транспорты, Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+        "aspects": "Maneuverable (−5), Особое",
+        "description": "<p>Транспорты, Легкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры</p>",
+        "notes": "",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "maneuverable",
+            "rating": -5
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Ресурсы и промышленность», стр. 104"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "QTXKvZc0Cl9rirfi",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!mzlCxElHCLH26vdu.QTXKvZc0Cl9rirfi"
+    },
+    {
+      "name": "Орудие Удар грома (Макроорудие)",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 5,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "GR: 45/45.",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник",
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 3,
+          "damage": "1d10+1",
+          "crit": 6,
+          "range": 4,
+          "arc": "keel",
+          "rangeMin": 0,
+          "noAmmo": false,
+          "gr": 45,
+          "spent": 0
+        }
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "0EIaL0GKJISzCpzC",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!mzlCxElHCLH26vdu.0EIaL0GKJISzCpzC"
+    }
+  ],
+  "prototypeToken": {
+    "name": "Ship-breaker / Кораблелом",
+    "displayName": 30,
+    "actorLink": false,
+    "width": 1,
+    "height": 1,
+    "texture": {
+      "src": "systems/warhammer-dbc/assets/actor-icons/ship.svg",
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "fit": "contain",
+      "scaleX": 1,
+      "scaleY": 1,
+      "tint": "#ffffff",
+      "alphaThreshold": 0.75
+    },
+    "lockRotation": false,
+    "rotation": 0,
+    "alpha": 1,
+    "disposition": -1,
+    "displayBars": 0,
+    "bar1": {
+      "attribute": null
+    },
+    "bar2": {
+      "attribute": null
+    }
+  },
+  "_id": "mzlCxElHCLH26vdu",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!actors!mzlCxElHCLH26vdu"
+}

@@ -24,6 +24,8 @@ import { unjamPatch } from "../rules/rogue-talents.mjs";
 import { healActor } from "./heal-target.mjs";
 import { esc } from "../helpers/utils.mjs";
 
+const NS = "warhammer-dbc";
+
 const MACHINE_NAMES = ["Machine", "Mechanicum Implants", "Skitarii War Plate"];
 
 /** Кто лечится и сколько: { who: "self"|"target", amount, machineOnly } или null — не это чудо. */
@@ -68,23 +70,83 @@ export function jammedWeapons(actor) {
   return [...(actor?.items ?? [])].filter(i => i?.type === "weapon" && i.system?.jammed);
 }
 
+/** Потраченные Реактивные Пластины персонажа (моды щита с system.spent). */
+export function spentReactivePlates(actor) {
+  return [...(actor?.items ?? [])].filter(i => i?.system?.spent === true && /reactive plate|реактивн/i.test(String(i.name ?? "")));
+}
+
+/**
+ * Псалом Недостающей Мозаики (core стр. 377), «выберите только одно»: Расклинить оружие, восстановить
+ * Аблативную Броню, потраченные Реактивные Пластины или АР, съеденный Corrosive. Починка поломки
+ * до 1 смены работы — по тексту чуда (поломки в данных нет).
+ */
 async function mosaicUnjam(patient) {
-  const jammed = jammedWeapons(patient);
-  const rest = "Починка поломки, Аблативной Брони, Реактивных Пластин и АР — по тексту чуда (не автоматизировано).";
-  if (!jammed.length) return `${esc(patient.name)}: заклинившего оружия нет. ${rest}`;
-  if (patient.isOwner === false) return `${esc(patient.name)}: оружие чужое — Расклинить его может владелец или Мастер. ${rest}`;
-  // Книга: «выберите только одно» — Расклинить или другой вариант; спрашиваем всегда (ревью пачки Ж п.4).
-  const id = await foundry.applications.api.DialogV2.wait({
+  const sys = patient.system ?? {};
+  const ablative = sys.ablativeApShield ?? {};
+  const corroded = Object.values(sys.armorCorrosion ?? {}).some(v => Number(v) > 0);
+  const plates = spentReactivePlates(patient);
+  const options = [
+    ...jammedWeapons(patient).map(w => ({ value: `jam:${w.id}`, label: `Расклинить: ${esc(w.name)}` })),
+    ...((Number(ablative.value) || 0) < (Number(ablative.max) || 0) ? [{ value: "ablative", label: `Аблативная Броня: ${Number(ablative.value) || 0} → ${Number(ablative.max) || 0}` }] : []),
+    ...(plates.length ? [{ value: "plates", label: `Реактивные Пластины: вернуть ${plates.length}` }] : []),
+    ...(corroded ? [{ value: "corrosion", label: "АР брони, съеденный Corrosive — восстановить" }] : [])
+  ];
+  const repair = "Починка поломки брони или оружия (до 1 смены работы) — по тексту чуда.";
+  if (!options.length) return `${esc(patient.name)}: чинить нечего (нет заклинившего оружия, пустой Аблативной Брони, пластин и разъеденного АР). ${repair}`;
+  if (patient.isOwner === false) return `${esc(patient.name)}: снаряжение чужое — применить Мозаику может владелец или МИ. ${repair}`;
+  // Книга: «выберите только одно»; спрашиваем всегда (ревью пачки Ж п.4).
+  const pick = await foundry.applications.api.DialogV2.wait({
     window: { title: "Псалом Недостающей Мозаики" },
-    content: `<p>Что делает Мозаика (только одно):</p><select name="w">${jammed.map(w => `<option value="${w.id}">Расклинить: ${esc(w.name)}</option>`).join("")}<option value="other">Другое — починка / Аблативная Броня / Пластины / АР (вручную)</option></select>`,
+    content: `<p>Что делает Мозаика (только одно):</p><select name="w">${options.map(o => `<option value="${o.value}">${o.label}</option>`).join("")}<option value="other">Другое — починка поломки (вручную)</option></select>`,
     buttons: [{ action: "ok", label: "Выбрать", default: true, callback: (_e, b) => b.form.querySelector('[name="w"]')?.value },
       { action: "cancel", label: "Отмена", callback: () => null }],
     rejectClose: false
   });
-  const weapon = jammed.find(w => w.id === id);
-  if (!weapon) return `${esc(patient.name)}: оружие не расклинено — ${id === "other" ? "выбран другой вариант" : "отменено"}. ${rest}`;
+  if (pick === "ablative") {
+    await patient.update({ "system.ablativeApShield.value": Number(ablative.max) || 0 });
+    return `${esc(patient.name)}: Аблативная Броня восстановлена до ${Number(ablative.max) || 0}.`;
+  }
+  if (pick === "plates") {
+    await patient.updateEmbeddedDocuments("Item", plates.map(p => ({ _id: p.id, "system.spent": false })));
+    return `${esc(patient.name)}: Реактивные Пластины восстановлены (${plates.length}).`;
+  }
+  if (pick === "corrosion") {
+    await patient.update(Object.fromEntries(Object.keys(sys.armorCorrosion).map(k => [`system.armorCorrosion.${k}`, 0])));
+    return `${esc(patient.name)}: АР брони, съеденный Corrosive, восстановлен.`;
+  }
+  const weapon = String(pick ?? "").startsWith("jam:") ? patient.items.get(pick.slice(4)) : null;
+  if (!weapon) return `${esc(patient.name)}: ${pick === "other" ? "выбрана починка поломки" : "Мозаика отменена"}. ${repair}`;
   await weapon.update({ ...unjamPatch(weapon), ...(weapon.flags?.["warhammer-dbc"]?.sabotageKnife ? { "flags.warhammer-dbc.-=sabotageKnife": null } : {}) });
   return `${esc(patient.name)}: «${esc(weapon.name)}» Расклинено.`;
+}
+
+// Эликсир Старца Альбуса (core стр. 380): +30 к I и Unnatural I (6); в начале каждого Хода
+// бонус −5, рейтинг −1 — через 6 Ходов эффект кончается. Шаг убывания — во флаге эффекта.
+// shortcut: «не складывается с Кортикальным Имплантом» не проверяется — МИ снимает лишнее вручную.
+const ALBUS_KEY = "albusElixir";
+const albusChanges = step => [
+  { key: "system.characteristics.int.totalFx", type: "add", value: 30 - 5 * step, phase: "initial", priority: 0 },
+  { key: "system.characteristics.int.bonusFx", type: "add", value: 6 - step, phase: "initial", priority: 0 }
+];
+const albusEffect = actor => [...(actor?.effects ?? [])].find(e => e.getFlag?.(NS, ALBUS_KEY) != null) ?? null;
+
+async function grantAlbusElixir(actor) {
+  const old = albusEffect(actor);
+  if (old) await actor.deleteEmbeddedDocuments("ActiveEffect", [old.id]);
+  await actor.createEmbeddedDocuments("ActiveEffect", [{
+    name: "Эликсир Старца Альбуса: +30 I, Unnatural I (6)", img: "icons/svg/pill.svg",
+    system: { changes: albusChanges(0) }, flags: { [NS]: { [ALBUS_KEY]: 0 } }
+  }]);
+}
+
+/** Начало Хода носителя: Эликсир слабеет на шаг (I −5, Unnatural I −1), на шестом — снят. */
+export async function albusElixirTurnStart(actor) {
+  const effect = albusEffect(actor);
+  if (!effect) return;
+  const step = (Number(effect.getFlag(NS, ALBUS_KEY)) || 0) + 1;
+  if (step >= 6) return actor.deleteEmbeddedDocuments("ActiveEffect", [effect.id]);
+  await actor.updateEmbeddedDocuments("ActiveEffect", [{ _id: effect.id, "system.changes": albusChanges(step),
+    name: `Эликсир Старца Альбуса: +${30 - 5 * step} I, Unnatural I (${6 - step})`, [`flags.${NS}.${ALBUS_KEY}`]: step }]);
 }
 
 /** Может ли цель получить Молитву Компенсации. */
@@ -101,7 +163,8 @@ export async function applyTechMiracleFx(actor, item, { deg = 1, ib = 0, targets
   if (itemHasName(item, "Elixir of Elder Albus")) {
     const cog = actor.system?.cognition ?? {};
     await actor.update({ "system.cognition.value": Number(cog.max) || 0 });
-    lines.push(`Эликсир Старца Альбуса: Когниция восстановлена до ${Number(cog.max) || 0} ⚙. Бонус +30 I и Unnatural I (6) — вручную.`);
+    await grantAlbusElixir(actor);
+    lines.push(`Эликсир Старца Альбуса: Когниция восстановлена до ${Number(cog.max) || 0} ⚙; +30 I и Unnatural I (6) уже в листе, каждый Ход −5 и −1.`);
   }
   // ЭФМ Стремительность: +1 полудействие (1 ОД) в этот Ход; можно активировать несколько раз.
   if (itemHasName(item, "EFM Celerity")) {
@@ -132,7 +195,7 @@ export async function applyTechMiracleFx(actor, item, { deg = 1, ib = 0, targets
   if (patient.isOwner === false && !globalThis.game?.user?.isGM) {
     const { writeToTarget } = await import("./gm-relay.mjs");
     const sent = await writeToTarget(patient, { kind: "techHeal", amount: Math.min(20, Math.floor(heal.amount)) }, actor);
-    lines.push(sent ? `${esc(patient.name)}: восстановление ${heal.amount} Ран — передано Мастеру.` : `${esc(patient.name)}: лечить некому — Мастера нет в игре.`);
+    lines.push(sent ? `${esc(patient.name)}: восстановление ${heal.amount} Ран — передано МИ.` : `${esc(patient.name)}: лечить некому — МИ нет в игре.`);
     return lines;
   }
   const res = await healActor(patient, heal.amount, { healer: actor });

@@ -13,11 +13,11 @@
     "qualityPicks": [],
     "qualityCustom": false,
     "hulls": "Все",
-    "aspects": "External. PC (1, псайкеры). Особое",
-    "description": "",
+    "aspects": "External, PC (1; псайкеры), Transmitter",
+    "description": "<p>Массивная надстройка с собственным экранированным ядром, через которую астропаты способны передать астропатическое послание почти в тот же момент, когда его примут. Корабль с такой башней сам становится узлом сети — а то, через что проходят чужие тайны, редко остаётся безопасным местом.</p>",
     "notes": "",
     "essential": true,
-    "external": false,
+    "external": true,
     "damaged": false,
     "status": "intact",
     "lcBonus": 0,
@@ -27,6 +27,14 @@
     "shipProps": [
       {
         "key": "external"
+      },
+      {
+        "key": "pc",
+        "rating": 1,
+        "rating2": "псайкеры"
+      },
+      {
+        "key": "transmitter"
       }
     ],
     "hull": {
@@ -52,7 +60,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Астропатический узел», стр. 64"
   },
   "_id": "tZtIevm5iahxPCOL",
   "effects": [],

@@ -310,14 +310,14 @@ export function maxHands(actor) {
  * других источников (extraHands без Черты) сама Атаку не добавляет.
  * Пинок с Полёта сюда не входит (maxHands его ног не считает) — у него своя
  * прибавка, rules/pugilist-talents.mjs flyingKickAttackBonus.
- * ПРИБЛИЖЕНИЕ: книга делает доп. атаку частью ОДНОГО действия, лимит же
- * считает клики «Бросок!» — вторая атака стоит своё ОД (как у Пинка с Полёта).
+ * Атака другой парой — часть того же действия, без своих ОД (отчёт игрока 25.12,
+ * combat/attack-limit.mjs::armsPairFreeAttack). Точный Телекинез — «и,
+ * соответственно, Трейт Multiple Arms (+2)» (стр. 316): пару даёт и без Черты.
  * Потолок «не более 2+P.b рук за Ход» — handsUsablePerTurn ниже (55-15).
- * Не реализовано: независимые пары (выстрел одной парой + рукопашная
- * другой), счёт по парам для Талантов группы «Два оружия».
+ * Не реализовано: счёт по парам для Талантов группы «Два оружия».
  */
 export function multipleArmsAttackBonus(actor) {
-  if (![...(actor?.items ?? [])].some(isMultipleArmsTrait) && !brotherhoodArms(actor)) return 0;
+  if (![...(actor?.items ?? [])].some(isMultipleArmsTrait) && !brotherhoodArms(actor) && !precisionTelekinesisArms(actor)) return 0;
   return Math.max(0, Math.ceil(handsUsablePerTurn(actor) / 2) - 1);
 }
 

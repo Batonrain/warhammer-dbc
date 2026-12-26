@@ -57,7 +57,7 @@ export function cleaveFarWarning(origin, target, grid) {
   if (!origin || !target || origin === target) return "";
   const m = tokenDocEdgeDistance(origin, target, grid);
   return cleaveTooFar(m)
-    ? `Разрубить: ${target.name ?? "цель"} в ${Math.round(m * 10) / 10} м от выведенной из строя — дальше ${CLEAVE_NEAR_M} м, «рядом» ли это, решает ГМ.`
+    ? `Разрубить: ${target.name ?? "цель"} в ${Math.round(m * 10) / 10} м от выведенной из строя — дальше ${CLEAVE_NEAR_M} м, «рядом» ли это, решает МИ.`
     : "";
 }
 

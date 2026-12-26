@@ -40,6 +40,13 @@
       },
       {
         "key": "twinLinked"
+      },
+      {
+        "key": "cognis"
+      },
+      {
+        "key": "flame",
+        "rating": "2d10"
       }
     ],
     "needsRecharge": false,

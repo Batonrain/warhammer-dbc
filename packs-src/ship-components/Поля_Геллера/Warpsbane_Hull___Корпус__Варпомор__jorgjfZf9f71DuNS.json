@@ -11,8 +11,8 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Control Features: Navigation (Warp)/+10",
-    "description": "",
+    "aspects": "Control Features (+10/Navigation (Warp)), Scent in Warp (−15), Sacred (3/1)",
+    "description": "<p>Весь корпус судна покрывается серебряными, вручную нанесёнными гексаграмматическими оберегами. Это усиливает Поле Геллера, генерируемое пятидесятиметровой статуей имперского святого, расположенной на носу корабля.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -23,7 +23,9 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "controlFeatures"
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Navigation (Warp)"
       },
       {
         "key": "scentInWarp",
@@ -58,7 +60,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Поле Геллера», стр. 59"
   },
   "_id": "jorgjfZf9f71DuNS",
   "effects": [],

@@ -1,0 +1,43 @@
+{
+  "name": "Seek the Path / Поиск пути",
+  "type": "navigatorPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/navigatorpower.svg",
+  "folder": "44Ml1MZpocd19DOu",
+  "system": {
+    "notes": "",
+    "isSustained": false,
+    "sustainedDegree": null,
+    "damage": "",
+    "damageType": "energy",
+    "penetration": 0,
+    "xpCost": 200,
+    "requirement": "P 40",
+    "action": "half",
+    "sustainable": false,
+    "testChar": "per",
+    "testMod": 0,
+    "opposed": false,
+    "range": "Сам",
+    "powerKind": "Концентрация",
+    "effect": "P вместо WS и BS в атаках",
+    "description": "<p>Навигатор ищет в течениях варпа удар, на который враг не успеет ответить, и любые попытки защититься оказываются бессмысленны.</p><p>Пройдя тест <strong>P</strong><strong> +0</strong>, навигатор использует <strong>P</strong> вместо <strong>WS</strong><strong> </strong>и <strong>BS</strong><strong> </strong>в тестах атаки. Эффект длится до конца его следующего хода и ещё ход за каждый Успех.</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Силы навигаторов», стр. 155"
+  },
+  "_id": "mMZQ8UEthWfF4FNQ",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!mMZQ8UEthWfF4FNQ"
+}

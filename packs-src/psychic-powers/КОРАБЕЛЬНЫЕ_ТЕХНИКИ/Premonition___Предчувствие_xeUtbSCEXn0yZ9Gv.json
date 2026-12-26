@@ -1,0 +1,46 @@
+{
+  "name": "Premonition / Предчувствие",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psy-divination.svg",
+  "folder": "dbTDhBc03Nrs3Kds",
+  "system": {
+    "description": "<p>Псайкер на мостике заранее видит, куда враг будет стрелять. До конца следующего СХ корабля все атаки по нему получают −10, при 3 и больше Успехах — −20. Технику можно применить раз за СР.</p>",
+    "notes": "Корабельная техника: изучать не нужно — доступна, когда выполнены требования (в хоре — у хормейстера). После манифестации псайкер получает 1d5−1 уровней Усталости. Эффект на корабли — МИ по тексту; в списке «Разобрать».",
+    "cost": 0,
+    "discipline": "divination",
+    "subtype": "Корабельная техника",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Precognition",
+    "prRequired": 1,
+    "testChar": "per",
+    "testMod": -30,
+    "action": "extended",
+    "range": "Корабль",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Корабельная техника · Психотест: Психотест: Psyniscience(P) −30 · Треб.: Precognition. Псайкер на мостике заранее видит, куда враг будет стрелять. До конца следующего СХ корабля все атаки по нему получают −10, при 3 и больше Успехах — −20. Технику можно применить раз за СР.",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Корабельные психотехники», стр. 182"
+  },
+  "_id": "xeUtbSCEXn0yZ9Gv",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!xeUtbSCEXn0yZ9Gv"
+}

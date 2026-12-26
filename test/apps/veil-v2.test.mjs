@@ -134,7 +134,7 @@ describe("_onRender: вкладки и общие поля", () => {
     expect(app.renders).toBe(1);
   });
 
-  it("Ритуал: [name=ritGmMod] (change) парсит число в ritual.gmMod (доступно без ГМа)", () => {
+  it("Ритуал: [name=ritGmMod] (change) парсит число в ritual.gmMod (доступно без МИ)", () => {
     const handlers = {};
     const app = appLike({ handlers, nodes: { "[name=ritGmMod]": [qnode(handlers, "[name=ritGmMod]")] } });
     VeilMystic.prototype._onRender.call(app, {}, {});
@@ -192,8 +192,8 @@ describe("_onRender: вкладка «Осквернение» (своя вет�
   });
 });
 
-describe("_onRender: блок ГМа (Завеса/Ритуалы сцены — за `if (!isGM) return;`)", () => {
-  it("не-ГМ не получает обработчик [data-act=godpick]", () => {
+describe("_onRender: блок МИ (Завеса/Ритуалы сцены — за `if (!isGM) return;`)", () => {
+  it("не-МИ не получает обработчик [data-act=godpick]", () => {
     const handlers = {};
     const app = appLike({
       isGM: false, handlers,
@@ -203,7 +203,7 @@ describe("_onRender: блок ГМа (Завеса/Ритуалы сцены —
     expect(app.element.handlers["[data-act=godpick]:click"]).toBeUndefined();
   });
 
-  it("ГМ: клик [data-act=godpick] переключает открытость выбора Бога", () => {
+  it("МИ: клик [data-act=godpick] переключает открытость выбора Бога", () => {
     const handlers = {};
     const app = appLike({
       isGM: true, handlers,

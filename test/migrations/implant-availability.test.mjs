@@ -20,7 +20,7 @@ describe("implantAvailabilityPatch", () => {
     expect(patch).toEqual({ "system.availability": 4 });
   });
 
-  it("Доступность уже проставлена ГМом — НЕ перетирается книжной", () => {
+  it("Доступность уже проставлена МИ — НЕ перетирается книжной", () => {
     const patch = implantAvailabilityPatch(implant({ availability: 2 }), book({ availability: 4 }));
     expect(patch).toBeNull();
   });

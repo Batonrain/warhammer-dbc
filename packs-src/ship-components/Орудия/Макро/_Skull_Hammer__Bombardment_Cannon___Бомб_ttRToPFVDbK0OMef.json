@@ -5,14 +5,14 @@
   "folder": "tHLKwp83X1oMGA6D",
   "system": {
     "kind": "weapon",
-    "power": 5,
+    "power": 3,
     "space": 5,
     "sp": 3,
     "rarity": 3,
     "quality": "common",
-    "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "",
-    "description": "",
+    "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры",
+    "aspects": "Heretech (Warp), Death From the Sky",
+    "description": "<p>«Молот Черепов» — внушающее ужас бомбардировочное орудие. Как и другие виды этого типа макроорудий, оно предназначено для сокрушения планетарной защиты… но редко когда несущие «Молот Черепов» корабли удовлетворяются этим и обрушивают смерть на поля, беззащитные городки и деревни — цели, никак не способные дать отпор.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -22,6 +22,10 @@
     "modChar": "",
     "modValue": 0,
     "shipProps": [
+      {
+        "key": "heretech",
+        "rating": "Warp"
+      },
       {
         "key": "deathFromSky"
       }
@@ -46,10 +50,12 @@
       "strength": 3,
       "damage": "1d10+6",
       "crit": 2,
-      "range": 3,
-      "arc": ""
+      "range": 4,
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 68"
   },
   "_id": "ttRToPFVDbK0OMef",
   "effects": [],

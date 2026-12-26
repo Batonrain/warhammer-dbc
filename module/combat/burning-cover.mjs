@@ -28,6 +28,7 @@ import {
   coverIgnitionPatch, coverExtinguishPatch, regionsOverlapBySampling
 } from "../rules/burning-cover.mjs";
 import { sendToGM } from "../helpers/gm-socket.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 /** Это зона Укрытия (поведение cover, не отключённое)? */
 export function isCoverRegion(region) {
@@ -94,12 +95,12 @@ export async function igniteCoversUnderTemplate(templateRegion, { attackerName =
   } else if (game.users?.activeGM) {
     sendToGM("burnCovers", payload);
   } else {
-    ui.notifications.warn("⚠️ Пироман: Мастера нет в игре — укрытия подожечь некому.");
+    ui.notifications.warn("⚠️ Пироман: МИ нет в игре — укрытия подожечь некому.");
     return [];
   }
 
   const names = regions.map(r => esc(r.name)).join(", ");
-  await ChatMessage.create({
+  await ChatMessage.create(rollModeData({
     speaker: { alias: attackerName || "Пироман" },
     content: `<div class="wh-roll-result">
       <div class="roll-header">🔥 Пироман: горящие укрытия</div>
@@ -108,7 +109,7 @@ export async function igniteCoversUnderTemplate(templateRegion, { attackerName =
     </div>`,
     rolls: [roll],
     sound: CONFIG.sounds.dice
-  });
+  }));
   return regions;
 }
 

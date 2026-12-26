@@ -25,7 +25,7 @@ export const MASTERY_CRIT_DEGREES = 5;
 
 /** Строка карточки: Критический Успех от Мастерства. */
 export const MASTERY_CRIT_LINE =
-  `<div class="roll-crit roll-crit-success">⚡ Критический Успех! <span class="roll-dlg-note">(Мастерство: ${MASTERY_CRIT_DEGREES}+ Успехов — до 3 стандартных эффектов с разрешения ГМа)</span></div>`;
+  `<div class="roll-crit roll-crit-success">⚡ Критический Успех! <span class="roll-dlg-note">(Мастерство: ${MASTERY_CRIT_DEGREES}+ Успехов — до 3 стандартных эффектов с разрешения МИ)</span></div>`;
 
 /** Это Талант «Мастерство»? */
 export function isMastery(item) {

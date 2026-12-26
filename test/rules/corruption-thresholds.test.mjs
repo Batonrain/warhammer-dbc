@@ -38,7 +38,7 @@ describe("Насыщение, Cor 100, Чистые", () => {
     expect(corruptionSaturated({ cor: 95, source: "ritualCost" })).toBe(false);
     expect(corruptionSaturated({ cor: 95, source: "peril", alignment: "loyalist" })).toBe(false);
   });
-  it("Cor 100: Inf 80 — Отродье, Inf 100 — на усмотрение Мастера, лоялист — отдельно", () => {
+  it("Cor 100: Inf 80 — Отродье, Inf 100 — на усмотрение МИ, лоялист — отдельно", () => {
     expect(cor100Outcome({ inf: 80 })).toBe("spawn");
     expect(cor100Outcome({ inf: 100 })).toBe("brink");
     expect(cor100Outcome({ alignment: "loyalist", inf: 120 })).toBe("loyalist");
@@ -133,7 +133,7 @@ describe("Чистые: новая мутация заменяет старую"
   it("прежней нет — заменять нечего", () => {
     expect(pureReplaceTarget([mut("new")], "new")).toEqual({ replace: null, ambiguous: false });
   });
-  it("несколько прежних — не угадываем, решает Мастер", () => {
+  it("несколько прежних — не угадываем, решает МИ", () => {
     expect(pureReplaceTarget([mut("a"), mut("b"), mut("new")], "new")).toEqual({ replace: null, ambiguous: true });
   });
   it("Дары Богов, выданные предметом мутации и не-мутации не считаются", () => {

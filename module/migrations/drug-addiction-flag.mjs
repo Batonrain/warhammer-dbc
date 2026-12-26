@@ -89,7 +89,7 @@ async function migrateOneActor(actor, items = actor.items) {
  * вызывающим кодом только при полном успехе.
  */
 export async function migrateDrugAddictionFlag({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Зависимость наркотиков (флаг актора): только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Зависимость наркотиков (флаг актора): только для МИ."); return; }
   let fixed = 0;
   let failed = 0;
   const guarded = async (what, fn) => {

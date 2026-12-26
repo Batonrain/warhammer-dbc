@@ -357,7 +357,7 @@ describe("_confirmGear: выдача по книге сама", () => {
     expect(created).toHaveLength(0);
   });
 
-  it("Скакун — не предмет: Обозреватель не открывается, строка остаётся ГМу", async () => {
+  it("Скакун — не предмет: Обозреватель не открывается, строка остаётся МИ", async () => {
     openCompendiumBrowser.mockReset();
     const { app, created } = deliveryApp({ gearText: "Скакун до R1 и набор брони до R1(базово) для него" });
     await P._confirmGear.call(app);

@@ -246,7 +246,7 @@ describe("Возложение Рук", () => {
 });
 
 describe("Мученик и Смертный Инструмент", () => {
-  it("демона выбирает Апостол на 4+ Успеха, ГМ — на 1–3", () => {
+  it("демона выбирает Апостол на 4+ Успеха, МИ — на 1–3", () => {
     expect(martyrChooser(4)).toBe("apostle");
     expect(martyrChooser(7)).toBe("apostle");
     expect(martyrChooser(3)).toBe("gm");

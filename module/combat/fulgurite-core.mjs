@@ -25,6 +25,7 @@ import { testOutcome } from "../rules/roll-outcome.mjs";
 import { energyShortfall } from "../rules/tech-process.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { hasOmnimnesis, COGNITION_REROLL_COST } from "../rules/technomystic-talents.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 /** Можно ли перебросить тест Ядра Омнимнезисом: Талант есть и ⚙ хватает. */
 export function omnimnesisRerollAllowed(actor) {
@@ -116,10 +117,10 @@ export async function fulguriteCoreNegates(actor, { damageSubtype = "", rawDamag
     lines.push("Ядро не сработало — попадание идёт как обычно, ⚡ не потрачена.");
   }
 
-  await ChatMessage.create({
+  await ChatMessage.create(rollModeData({
     speaker: ChatMessage.getSpeaker({ actor }),
     rolls,
     content: `<div class="wh-roll-result"><div class="roll-header">Фульгуритовое Ядро (Реакция)</div>${lines.map(l => `<div class="roll-threshold">${l}</div>`).join("")}</div>`
-  });
+  }));
   return success;
 }

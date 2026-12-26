@@ -14,6 +14,7 @@ import { isBreathOfLifeItem, breathOfLifeAvailable, breathOfLifeSelfWounds,
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
+import { handOffToGM } from "../combat/gm-run.mjs";
 import { noteWoundsRestored, woundsRestored } from "../combat/heal-target.mjs";
 
 export { isBreathOfLifeItem };
@@ -21,7 +22,7 @@ export { isBreathOfLifeItem };
 const NS = "warhammer-dbc";
 
 /** Нажатие кнопки «Вдохнуть жизнь» на листе Дара. */
-export async function useBreathOfLife(actor, item) {
+export async function useBreathOfLife(actor, item, { target: given = null } = {}) {
   if (!isBreathOfLifeItem(item) || !actor) return;
 
   const spent = !!actor.getFlag(NS, BREATH_SPENT_FLAG);
@@ -29,9 +30,10 @@ export async function useBreathOfLife(actor, item) {
     return ui.notifications?.warn("Дыхание Жизни: недоступно, пока Раны не вылечены полностью.");
 
   const target = game.user.targets?.first?.() ?? [...(game.user.targets ?? [])][0];
-  const targetActor = target?.actor;
+  const targetActor = given ?? target?.actor;
   if (!targetActor)
     return ui.notifications?.warn("Дыхание Жизни: выберите цель — токен трупа, в который вдыхают жизнь.");
+  if (handOffToGM(actor, "breathOfLife", { itemId: item.id, targetUuid: targetActor.uuid }, [targetActor])) return;
 
   const selfWounds = breathOfLifeSelfWounds(actor.system);
   const selfUpdate = { [`flags.${NS}.${BREATH_SPENT_FLAG}`]: true };
@@ -47,7 +49,7 @@ export async function useBreathOfLife(actor, item) {
   try {
     mistrust = await noteWoundsRestored(targetActor, actor, woundsRestored(woundsBefore, targetActor.system?.wounds));
   } catch {
-    mistrust = "Недоверие к Лечению: нет прав на лист цели — штраф −10 (кроме T) на 1 час отметить вручную (нужен ГМ).";
+    mistrust = "Недоверие к Лечению: нет прав на лист цели — штраф −10 (кроме T) на 1 час отметить вручную (нужен МИ).";
   }
 
   await postTestCard(actor, {

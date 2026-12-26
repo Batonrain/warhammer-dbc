@@ -1130,7 +1130,66 @@
       "ownership": {
         "default": 0
       },
-      "flags": {},
+      "flags": {
+        "warhammer-dbc": {
+          "mechanics": [
+            {
+              "id": "iCKF0U4KaIQgjva5",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "sUKthtBwHo1UaRsj",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "fear.immune",
+                  "label": "Иммунитет к Страху: тесты Страха проходятся автоматически",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                },
+                {
+                  "id": "ze0LCW8kZrglY3sl",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "suppression.immune",
+                  "label": "Иммунитет к Подавлению: тест проходится автоматически",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                },
+                {
+                  "id": "j4FZUH3G62oCIuiI",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "panic.immune",
+                  "label": "Иммунитет к Панике: тест проходится автоматически",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                },
+                {
+                  "id": "fjuNeGNVbKmOHA3I",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "psychic.mindImmune",
+                  "label": "Иммунитет к психосилам на разум (Мезмеризм, Иллюзионизм), если сам не пожелает",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
       "_stats": {
         "compendiumSource": null,
         "duplicateSource": null,
@@ -1452,7 +1511,30 @@
       "ownership": {
         "default": 0
       },
-      "flags": {},
+      "flags": {
+        "warhammer-dbc": {
+          "mechanics": [
+            {
+              "id": "pvfPg6Wgj1L9Sb1A",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "5g4FiQxvbHuHJ8Wp",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "wounds.warpInstability",
+                  "label": "Тест W+0 в конце Хода при уроне без ответного урона; изгнание при Ранах ниже 0",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
       "_stats": {
         "compendiumSource": null,
         "duplicateSource": null,
@@ -1473,7 +1555,7 @@
       "system": {
         "description": "",
         "notes": "Автоматическое засекание Незримых психических атак — реализовано (module/rules/unseen-attack.mjs::hasWarpSight, wdbc-1rno.2). Остальное (полный обзор течений Варпа, иммунитет к безумию от взгляда в Эмпиреи, тест Awareness на дальние потоки) — не смоделировано, флейвор-описание восприятия.",
-        "benefit": "Персонаж способен видеть течения Варпа с той же лёгкостью, как другие видят свет, и его разум защищён от безумия, обычно вызываемого незащищённым взглядом в Эмпиреи. Он видит потоки Варпа вокруг него по обе стороны Барьера и автоматически засекает все психосилы и прочие эффекты, вызванные энергиями Варпа, видя их как потоки света и тьмы. Это, кроме прочего, позволяет ему автоматически засекать Незримые психические атаки. Это отдельное чувство, независимое от обычного зрения, и только психические барьеры мешают ему, хотя чтобы разобрать потоки Варпа вдали (если только они не огромные) ГМ может затребовать тест Awareness со штрафом от расстояния. Варп-зрение направленное, как обычное зрение, но шлемы и доспехи не ограничивают его обзор. Персонаж всё ещё должен иметь нужные Навыки группы Forbidden Lore, чтобы понимать значение потоков Варпа, которые он видит.",
+        "benefit": "Персонаж способен видеть течения Варпа с той же лёгкостью, как другие видят свет, и его разум защищён от безумия, обычно вызываемого незащищённым взглядом в Эмпиреи. Он видит потоки Варпа вокруг него по обе стороны Барьера и автоматически засекает все психосилы и прочие эффекты, вызванные энергиями Варпа, видя их как потоки света и тьмы. Это, кроме прочего, позволяет ему автоматически засекать Незримые психические атаки. Это отдельное чувство, независимое от обычного зрения, и только психические барьеры мешают ему, хотя чтобы разобрать потоки Варпа вдали (если только они не огромные) МИ может затребовать тест Awareness со штрафом от расстояния. Варп-зрение направленное, как обычное зрение, но шлемы и доспехи не ограничивают его обзор. Персонаж всё ещё должен иметь нужные Навыки группы Forbidden Lore, чтобы понимать значение потоков Варпа, которые он видит.",
         "source": "демон",
         "hasRating": false,
         "rating": 0,
@@ -1916,7 +1998,25 @@
       "ownership": {
         "default": 0
       },
-      "flags": {},
+      "flags": {
+        "warhammer-dbc": {
+          "mechanics": [
+            {
+              "id": "ambidextrous1",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "ambidextrousE",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "dualWield.core.ambidextrous",
+                  "label": "Нет штрафа за неосновную руку, парный штраф −10"
+                }
+              ]
+            }
+          ]
+        }
+      },
       "_stats": {
         "compendiumSource": null,
         "duplicateSource": null,
@@ -1963,7 +2063,25 @@
       "ownership": {
         "default": 0
       },
-      "flags": {},
+      "flags": {
+        "warhammer-dbc": {
+          "mechanics": [
+            {
+              "id": "bladeDancer1",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "bladeDancerE",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "dualWield.core.bladeDancer",
+                  "label": "Парный штраф −10 на паре мечей"
+                }
+              ]
+            }
+          ]
+        }
+      },
       "_stats": {
         "compendiumSource": null,
         "duplicateSource": null,
@@ -2198,7 +2316,29 @@
       "ownership": {
         "default": 0
       },
-      "flags": {},
+      "flags": {
+        "warhammer-dbc": {
+          "mechanics": [
+            {
+              "id": "gDivineProt001",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "eDivineProt001",
+                  "kind": "capability",
+                  "capabilityKey": "psyResist.core.divineProtection",
+                  "capabilityMode": "flag",
+                  "label": "Божественная Защита: раз в Раунд d10, на 10 эффект Варпа игнорируется",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
       "_stats": {
         "compendiumSource": null,
         "duplicateSource": null,

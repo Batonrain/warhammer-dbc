@@ -337,7 +337,7 @@ export function requisitionModifier({ rarity = 0, quantity = 1, quality = "commo
   else if (tier.shifted) parts.push(`Количество (${tier.label}, расходное): 0`);
   if (qMod) parts.push(`Качество ${ITEM_QUALITY[quality]?.abbr ?? quality}: ${sgn(qMod)}`);
   if (pMod) parts.push(`Место (${placeLabel || "таблица мест"}): ${sgn(pMod)}`);
-  if (lMod) parts.push(`ГМ (местная распространённость): ${sgn(lMod)}`);
+  if (lMod) parts.push(`МИ (местная распространённость): ${sgn(lMod)}`);
 
   return { rarityMod: rMod, quantityMod: qtyMod, qualityMod: qMod, localMod: lMod, placeMod: pMod,
     total: rMod + qtyMod + qMod + pMod + lMod, unrated, tier, node: nodeKey, parts };
@@ -426,6 +426,6 @@ export function requisitionSummaryLines(plan) {
   lines.push(plan.node
     ? `Модификатор Реквизиции узла (Книга Пустоты, таблицы Реквизиции узлов; Редкость и Качество — стр. 165): ${sgn(plan.total)}`
     : `Модификатор таблиц книги (стр. 165): ${sgn(plan.total)}`);
-  if (plan.unrated) lines.push("У предмета нет Редкости — взята R0; доступность решает ГМ.");
+  if (plan.unrated) lines.push("У предмета нет Редкости — взята R0; доступность решает МИ.");
   return lines;
 }

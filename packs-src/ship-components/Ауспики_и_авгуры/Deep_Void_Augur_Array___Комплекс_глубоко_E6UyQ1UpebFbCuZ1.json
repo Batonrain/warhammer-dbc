@@ -10,24 +10,20 @@
     "sp": 1,
     "rarity": 1,
     "quality": "common",
-    "hulls": "Все",
-    "aspects": "",
-    "description": "",
+    "hulls": "Рейдеры, Фрегаты, Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+    "aspects": "External",
+    "description": "<p>Попросту говоря, это одни из самых лучших сенсоров, созданных Адептус Механикус, которые они сохраняют для собственных кораблей и кораблей разведки Имперского Флота.</p>",
     "notes": "",
     "essential": true,
-    "external": false,
+    "external": true,
     "damaged": false,
     "lcBonus": 0,
     "pcBonus": 0,
-    "modChar": "",
-    "modValue": 0,
+    "modChar": "detection",
+    "modValue": 20,
     "shipProps": [
       {
         "key": "external"
-      },
-      {
-        "key": "sensitive",
-        "rating": 10
       }
     ],
     "hull": {
@@ -53,7 +49,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Комплекс авгуров», стр. 65"
   },
   "_id": "E6UyQ1UpebFbCuZ1",
   "effects": [],

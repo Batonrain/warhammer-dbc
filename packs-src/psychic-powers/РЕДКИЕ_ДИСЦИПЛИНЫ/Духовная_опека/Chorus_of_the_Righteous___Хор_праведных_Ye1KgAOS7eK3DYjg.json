@@ -1,0 +1,46 @@
+{
+  "name": "Chorus of the Righteous / Хор праведных",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "9kIVM1shSIxahc5n",
+  "system": {
+    "description": "<p>Псайкер и имперские эмблемы вспыхивают ослепительным светом, союзники слышат хор астропатов, и их охватывает праведная ярость. Псайкер выбирает в пределах дальности одного союзника или до ½PR союзников (окр. ▲), себя выбрать нельзя. Пока сила поддерживается, они получают +5 к <strong>WS</strong> и <strong>BS</strong> и ещё +5 за каждый Успех псайкера (не больше +5×<strong>PR</strong>).</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок; в списке «Разобрать».",
+    "cost": 200,
+    "discipline": "soulWard",
+    "subtype": "",
+    "powerType": "concentration",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Know Thy Place",
+    "prRequired": 3,
+    "testChar": "wp",
+    "testMod": 0,
+    "action": "half",
+    "range": "2 м × PR",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Концентрация. Психотест: W +0. Треб.: PR 3+, Know Thy Place. Псайкер и имперские эмблемы вспыхивают ослепительным светом, союзники слышат хор астропатов, и их охватывает праведная ярость. Псайкер выбирает в пределах дальности одного союзника или до ½PR союзников (окр. ▲), себя выбрать нельзя. Пока сила поддерживается, они получают +5 к WS и BS и ещё +5 за каждый Успех псайкера (не больше +5×PR).",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Новые дисциплины», стр. 184"
+  },
+  "_id": "Ye1KgAOS7eK3DYjg",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!Ye1KgAOS7eK3DYjg"
+}

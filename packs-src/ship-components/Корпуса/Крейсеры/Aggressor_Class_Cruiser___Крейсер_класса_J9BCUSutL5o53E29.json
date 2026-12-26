@@ -1,0 +1,68 @@
+{
+  "name": "Aggressor Class Cruiser / Крейсер класса «Агрессор»",
+  "type": "shipHull",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "KhRTQU1eH580NrdK",
+  "system": {
+    "hullClass": "Крейсеры",
+    "sp": 54,
+    "rarity": 1,
+    "quality": "common",
+    "qualityPicks": [],
+    "qualityCustom": false,
+    "aspects": "Thrust (+1), Easy to Repair (2), Aimer (−5)",
+    "description": "",
+    "notes": "",
+    "shipProps": [
+      {
+        "key": "thrust",
+        "rating": 1
+      },
+      {
+        "key": "easyToRepair",
+        "rating": 2
+      },
+      {
+        "key": "aimer",
+        "rating": -5
+      }
+    ],
+    "hull": {
+      "spaceMax": 60,
+      "powerGen": 0,
+      "turnArc": "45°",
+      "weaponCapacity": "Н1, ПБ1, ЛБ1",
+      "hullIntegrity": 58,
+      "crew": 54000
+    },
+    "chars": {
+      "speed": 6,
+      "manoeuvrability": 12,
+      "detection": 5,
+      "voidShields": 0,
+      "armour": 19,
+      "turretRating": 2,
+      "hdw": 7
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Крейсеры», стр. 32"
+  },
+  "_id": "J9BCUSutL5o53E29",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782051270642,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!J9BCUSutL5o53E29"
+}

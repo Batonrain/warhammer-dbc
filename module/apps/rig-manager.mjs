@@ -29,10 +29,10 @@ export class RigManager extends HandlebarsApplicationMixin(ApplicationV2) {
   };
 
   constructor(actor, options = {}) {
-    super({ id: `wh-rig-${actor.id}`, ...options });
-    this.actorId = actor.id;
+    super({ id: `wh-rig-${actor.uuid.replaceAll(".", "-")}`, ...options });
+    this.actorId = actor.uuid;   // uuid: у несвязанного токена свой актор, не заготовка мира
   }
-  get actor() { return game.actors.get(this.actorId); }
+  get actor() { return fromUuidSync(this.actorId); }
   get title() { return `Разгрузка — ${this.actor?.name || ""}`; }
 
   async close(options) {
@@ -160,8 +160,8 @@ const _rigManagers = new Map();
 
 export function openRigManager(actor) {
   if (!actor) return null;
-  let app = _rigManagers.get(actor.id);
-  if (!app) { app = new RigManager(actor); _rigManagers.set(actor.id, app); }
+  let app = _rigManagers.get(actor.uuid);
+  if (!app) { app = new RigManager(actor); _rigManagers.set(actor.uuid, app); }
   app.render(true);
   return app;
 }

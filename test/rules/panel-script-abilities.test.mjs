@@ -36,6 +36,14 @@ describe("скрипт-кнопки на панели «Возможности �
   // Процесса и без срока считается выключенным (isItemActive), и сбор правил
   // пропускал его целиком. Кнопка такого чуда и есть его применение — она
   // видна, пока чудо известно; прочие записи выключенного чуда не действуют.
+  // Возврат QA 25.12 (пачка Г, 4): кнопка Доктрины Лорентика жила только в листе чуда.
+  it("Доктрина Лорентика — кнопка «до 3 Энергии в Unnatural S/A»", () => {
+    const d = packDocuments("tech-powers", "techPower").map(x => x.doc).find(x => x.name.startsWith("Doctrina Lorentica"));
+    const [btn, ...rest] = panelAbilities(d);
+    expect(rest).toEqual([]);
+    expect(btn.label).toMatch(/Доктрина Лорентика/);
+  });
+
   it("Гимн на панели и у выключенного чуда (настоящая проверка активности)", () => {
     const d = packDocuments("tech-powers", "techPower").map(x => x.doc).find(x => x.name.startsWith("Kataphatic Hymn"));
     const item = { ...d, id: d._id };

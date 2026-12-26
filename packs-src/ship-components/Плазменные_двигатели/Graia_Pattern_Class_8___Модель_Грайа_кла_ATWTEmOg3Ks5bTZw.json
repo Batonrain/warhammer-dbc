@@ -5,14 +5,14 @@
   "folder": "XQTwqV10jlH7dy8I",
   "system": {
     "kind": "drive",
-    "power": -105,
+    "power": -109,
     "space": 20,
     "sp": 1,
     "rarity": 0,
     "quality": "common",
     "hulls": "Линкоры",
     "aspects": "",
-    "description": "",
+    "description": "<p>Производимые на мире-кузне Грайя плазменные двигатели для линкоров являются компромиссом между более распространёнными моделями сатурнианского и юпитерианского производства.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -45,7 +45,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Плазменные двигатели», стр. 53"
   },
   "_id": "ATWTEmOg3Ks5bTZw",
   "effects": [],

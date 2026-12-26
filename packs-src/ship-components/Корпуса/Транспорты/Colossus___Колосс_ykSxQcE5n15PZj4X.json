@@ -6,36 +6,47 @@
   "system": {
     "hullClass": "Транспорты",
     "sp": 55,
-    "rarity": 0,
+    "rarity": 2,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Главный грузовой трюм, 1/2. Hybrid Ship: плазменные двигатели/гранд-крейсера. Hybrid Ship: пустотные щиты, варп-двигатели, системы жизнеобеспечения, жилые отсеки/крейсера. Limited: Fast",
+    "aspects": "In-build (Главный грузовой трюм, 1/2), Hybrid Ship (плазменные двигатели/гранд-крейсеры), Hybrid Ship (пустотные щиты, варп-двигатели, системы жизнеобеспечения, жилые отсеки/крейсеры), Limited (Fast), Dreadnought, Thrust (+1)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Главный грузовой трюм, 1/2"
       },
       {
-        "key": "hybridShip"
+        "key": "hybridShip",
+        "rating": "плазменные двигатели",
+        "rating2": "гранд-крейсеры"
       },
       {
-        "key": "hybridShip"
+        "key": "hybridShip",
+        "rating": "пустотные щиты, варп-двигатели, системы жизнеобеспечения, жилые отсеки",
+        "rating2": "крейсеры"
       },
       {
-        "key": "limited"
+        "key": "limited",
+        "rating": "Fast"
       },
       {
         "key": "dreadnought"
+      },
+      {
+        "key": "thrust",
+        "rating": 1
       }
     ],
     "hull": {
-      "spaceMax": 125,
+      "spaceMax": 129,
       "powerGen": 0,
       "turnArc": "45°",
       "weaponCapacity": "НП1, ПБ1, ЛБ1",
-      "hullIntegrity": 110
+      "hullIntegrity": 160,
+      "crew": 170000
     },
     "chars": {
       "speed": 2,
@@ -43,9 +54,10 @@
       "detection": 8,
       "voidShields": 0,
       "armour": 14,
-      "turretRating": 2
+      "turretRating": 2,
+      "hdw": 5
     },
-    "bookSource": "DoomBC — Книга Пустоты, Транспорты, стр. 80-104"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Транспорты», стр. 12"
   },
   "_id": "ykSxQcE5n15PZj4X",
   "effects": [],

@@ -414,7 +414,7 @@ export async function grantStartingDisorder(actor, sourceItem, { severityMin = n
   const item = await rollDisorder(actor, {
     system: { severity: 0, severityMin: floor, incurable: !!incurable }, flags, note
   });
-  if (!item) return { ok: false, reason: "Выпавшее расстройство уже есть на листе — ГМ выбирает другое." };
+  if (!item) return { ok: false, reason: "Выпавшее расстройство уже есть на листе — МИ выбирает другое." };
   if (sourceItem?.setFlag) await sourceItem.setFlag("warhammer-dbc", "startingDisorderId", item.id);
   return { ok: true, item };
 }

@@ -1,0 +1,74 @@
+{
+  "name": "Warp-navigation system «Fascia» / Система варп-навигации «Фасция»",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "nul6BI5ccw1jEJWM",
+  "system": {
+    "kind": "supplemental",
+    "power": 1,
+    "space": 0,
+    "sp": 2,
+    "rarity": 1,
+    "quality": "common",
+    "hulls": "Все",
+    "aspects": "Integral (Оккулум), Особое",
+    "description": "<p>Оснащение оккулума системой «Фасция» гарантирует безопасность экипажа и навигатора. Устройство выполнено в виде шлема: оно позволяет проводнику смотреть в варп без риска для окружающих. Данное решение позволяет постоянно содержать в оккулуме охрану для защиты навигатора, своевременного оказания медицинской помощи и ухода за его телом в период длительного варп-перехода.</p><p><strong>Уход за телом</strong>: за каждые полные 35 дней в варпе (а не 30) Проводник получает один уровень Усталости. Охрана и медики в оккулуме не рискуют встретить взгляд Третьего глаза.</p>",
+    "notes": "",
+    "essential": false,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "",
+    "modValue": 0,
+    "shipProps": [
+      {
+        "key": "integral",
+        "rating": "Оккулум"
+      }
+    ],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 0,
+      "damage": "",
+      "crit": 0,
+      "range": 0,
+      "arc": ""
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Варп», стр. 102"
+  },
+  "_id": "Nge4Y4B9xRZOjRi4",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!Nge4Y4B9xRZOjRi4"
+}

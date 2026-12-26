@@ -1,0 +1,71 @@
+{
+  "name": "Basileus Class Battle Barge / Боевая баржа класса «Базилевс»",
+  "type": "shipHull",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "7XIWvIQncI4e71zW",
+  "system": {
+    "hullClass": "Линкоры",
+    "sp": 125,
+    "rarity": 5,
+    "quality": "common",
+    "qualityPicks": [],
+    "qualityCustom": false,
+    "aspects": "In-build (Кельи Астартес, 3/6), In-build (Пусковые установки десантных капсул «Шторм», 1/1), Rugged Hull (+10), Dreadnought",
+    "description": "",
+    "notes": "",
+    "shipProps": [
+      {
+        "key": "inbuild",
+        "rating": "Кельи Астартес, 3/6"
+      },
+      {
+        "key": "inbuild",
+        "rating": "Пусковые установки десантных капсул «Шторм», 1/1"
+      },
+      {
+        "key": "ruggedHull",
+        "rating": 10
+      },
+      {
+        "key": "dreadnought"
+      }
+    ],
+    "hull": {
+      "spaceMax": 144,
+      "powerGen": 0,
+      "turnArc": "45°",
+      "weaponCapacity": "Н1, НП2, ПБ3, ЛБ3",
+      "hullIntegrity": 145,
+      "crew": 260000
+    },
+    "chars": {
+      "speed": 4,
+      "manoeuvrability": -5,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 26,
+      "turretRating": 5,
+      "hdw": 5
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линкоры», стр. 51"
+  },
+  "_id": "5fuoJgbruiiuZ4SD",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782051270642,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!5fuoJgbruiiuZ4SD"
+}

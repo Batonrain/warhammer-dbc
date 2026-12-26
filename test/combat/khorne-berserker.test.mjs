@@ -373,7 +373,7 @@ describe("Кровавое Подношение и Подношение Чере
   it("Подношение Черепов без Реакции не принимается; метки лидера и лорда подсказываются в карточке", async () => {
     const scene = killScene({ killerItems: [itemOf(SKULL_OFFERING)], victimFlags: { leaderOrChampion: true } });
     await registerKhorneKill(scene.victim, scene.hand);
-    expect(lastCard()).toContain("Лидер или чемпион по метке ГМа");
+    expect(lastCard()).toContain("Лидер или чемпион по метке МИ");
     globalThis.game.combat = { id: "c1", started: true, round: 1 };
     scene.killer.system.reactions.value = 0;
     expect(await claimSkullOffering(scene.killer, { decapitated: false })).toBe(false);

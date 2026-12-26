@@ -1,0 +1,43 @@
+{
+  "name": "Vigil in the Void / Бдение в пустоте",
+  "type": "navigatorPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/navigatorpower.svg",
+  "folder": "44Ml1MZpocd19DOu",
+  "system": {
+    "notes": "",
+    "isSustained": false,
+    "sustainedDegree": null,
+    "damage": "",
+    "damageType": "energy",
+    "penetration": 0,
+    "xpCost": 200,
+    "requirement": "P 40",
+    "action": "full",
+    "sustainable": true,
+    "testChar": "per",
+    "testMod": 0,
+    "opposed": false,
+    "range": "100×P.b. км или P.b. ПЕ в космосе",
+    "powerKind": "Ментальное, Концентрация",
+    "effect": "Варп-угрозы в дальности, +10 к Navigation (Warp)",
+    "description": "<p>Навигатор может чувствовать сильные возмущения в варпе — открытые порталы, входящие и выходящие из него корабли, варп-разломы, потоки варпа в штормах и пр. масштабные варп-феномены.</p><p><strong>Успех</strong>: пока навигатор поддерживает силу, он видит угрозы варпа в пределах Дальности и получает +10 к тестам <strong>Navigation</strong><strong> (</strong><strong>Warp</strong><strong>)</strong>.</p><p><em>Поддержание «Свободное»: можно поддерживать, применяя другие Силы навигатора.</em></p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Силы навигаторов», стр. 154"
+  },
+  "_id": "d0ub8DEWoE2aEplm",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!d0ub8DEWoE2aEplm"
+}

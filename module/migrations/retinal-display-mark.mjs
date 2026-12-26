@@ -100,7 +100,7 @@ async function migrateOneActor(actor, index, items = actor.items) {
  * только при полном успехе.
  */
 export async function migrateRetinalDisplayMark({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Встроенный ретинальный дисплей: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Встроенный ретинальный дисплей: только для МИ."); return; }
   const index = buildRetinalIndex(await allItemPackDocs());
   let fixed = 0;
   let failed = 0;

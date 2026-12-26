@@ -1,0 +1,34 @@
+{
+  "name": "Бледная и безволосая кожа",
+  "type": "mutation",
+  "img": "systems/warhammer-dbc/assets/item-icons/mutation.svg",
+  "folder": "crvl68G5Aviuzksx",
+  "system": {
+    "benefit": "Ваша кожа совершенно лишена волос и бледна настолько, что под ней чётко видны сосуды.",
+    "roll": "31–45",
+    "source": "Таблица Мутаций навигаторов",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Мутации навигаторов», стр. 151",
+    "notes": "Не смоделировано: косметическая мутация."
+  },
+  "_id": "1GFnHGFlnMLTXwCa",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": []
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!1GFnHGFlnMLTXwCa"
+}

@@ -72,7 +72,7 @@ export class VehicleData extends foundry.abstract.TypeDataModel {
       stations:     new ArrayField(new ObjectField(), { label: "Места экипажа" }),
       damageStates: new ArrayField(new ObjectField(), { label: "Состояния повреждений" }),
       notes:        new HTMLField({ initial: "", label: "Заметки" }),
-      gmNotes:      new HTMLField({ initial: "", label: "Заметки ГМ" }),
+      gmNotes:      new HTMLField({ initial: "", label: "Заметки МИ" }),
       // Доступность машины: в template.json объявлена не была, но лежит у всех
       // 56 машин пака.
       availability: num(0, "Доступность")

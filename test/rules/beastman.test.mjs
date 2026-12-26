@@ -219,7 +219,7 @@ describe("субрасы в паке", () => {
     expect(docs.slaangor.system.removesTraits).toEqual(["Digitigrade"]);
   });
 
-  it("сдвиги характеристик субрасы не входят в базу Мастера (их даёт Механика)", () => {
+  it("сдвиги характеристик субрасы не входят в базу МИ (их даёт Механика)", () => {
     const race = { chars: { ag: 25 } };
     expect(creationCharSum({ race, sub: { charMods: { ag: 5 } } }).ag).toBe(25);
   });

@@ -115,12 +115,12 @@ describe("Черта скакуна Stand/Стойка: Оседлать/Спе�
 // wdbc-bjy1.12: ГМ, по ошибке посадивший персонажа в седло, должен суметь
 // откатить это без ОД — но только явным подтверждением, иначе ГМ за НПЦ
 // молча обходил бы правило в честной игре.
-describe("clearMount: аварийный выход ГМа без ОД", () => {
+describe("clearMount: аварийный выход МИ без ОД", () => {
   let savedUser;
   beforeEach(() => { savedUser = globalThis.game.user; captured.dialog = null; });
   afterEach(() => { globalThis.game.user = savedUser; captured.confirmAnswer = undefined; });
 
-  it("ГМ подтвердил исправление — связь снята, ОД не тронуты", async () => {
+  it("МИ подтвердил исправление — связь снята, ОД не тронуты", async () => {
     globalThis.game.combat = { started: true };
     globalThis.game.user = { ...savedUser, isGM: true };
     captured.confirmAnswer = true;
@@ -131,7 +131,7 @@ describe("clearMount: аварийный выход ГМа без ОД", () => {
     expect(rider.system.actionPoints.value).toBe(0);
   });
 
-  it("ГМ отказался — связь остаётся", async () => {
+  it("МИ отказался — связь остаётся", async () => {
     globalThis.game.combat = { started: true };
     globalThis.game.user = { ...savedUser, isGM: true };
     captured.confirmAnswer = false;

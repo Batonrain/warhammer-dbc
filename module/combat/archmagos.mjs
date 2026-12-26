@@ -121,7 +121,7 @@ export async function useDoctrinaCalibration(actor) {
     lines: [
       `${CHARACTERISTICS[p.plus]?.abbr ?? p.plus} <b>+${v}</b>, ${CHARACTERISTICS[p.minus]?.abbr ?? p.minus} <b>−${v}</b> (3×I.b) до начала следующего Хода.`,
       done.length ? `Получили: ${done.map(esc).join(", ")}.` : "",
-      foreign.length ? `Не ваши — наложите вручную или попросите ГМа: ${foreign.map(esc).join(", ")}.` : "",
+      foreign.length ? `Не ваши — наложите вручную или попросите МИ: ${foreign.map(esc).join(", ")}.` : "",
       skipped.length ? `Не машинные слуги, пропущены: ${skipped.map(a => esc(a.name)).join(", ")}.` : ""
     ].filter(Boolean)
   });
@@ -175,13 +175,13 @@ export async function useAvatarOfMetal(actor) {
       system: { changes: avatarChanges(servant, archI) },
       flags: { [NS]: { [AVATAR_EFFECT_FLAG]: actor.uuid } }
     }]);
-  } else note = `${esc(servant.name)} не ваш: WS и BS = ${archI} пишет клиент Мастера.`;
+  } else note = `${esc(servant.name)} не ваш: WS и BS = ${archI} пишет клиент МИ.`;
   await mech1Card(actor, {
     icon: "🤖", title: "Аватар Металла",
     lines: [
       `Под прямым контролем: <b>${esc(servant.name)}</b>. Свободное действие, Когниция −<b>${cost}</b>${hasArchDominus(actor) ? " (Архи-Доминус −1)" : ""}.`,
       `WS и BS слуги = I Архимагоса (<b>${archI}</b>). Процесс: ${cost} ⚙ в Ход — списывает кнопка «↻» вкладки ТЕХ.`,
-      "Контроль, права на лист слуги, Инициатива сразу после Архимагоса и Очко Бесчестия в начале каждого Хода — сами (Мастер в игре).",
+      "Контроль, права на лист слуги, Инициатива сразу после Архимагоса и Очко Бесчестия в начале каждого Хода — сами (МИ в игре).",
       note
     ].filter(Boolean)
   });

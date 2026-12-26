@@ -1,0 +1,36 @@
+{
+  "name": "Boarding Torpedo / Абордажная боеголовка",
+  "type": "cargo",
+  "img": "systems/warhammer-dbc/assets/item-icons/cargo.svg",
+  "folder": "9IUXJFJLiOCRnPuh",
+  "system": {
+    "cargoType": "ammo",
+    "lc": 1,
+    "quantity": 1,
+    "quality": "common",
+    "baseRarity": "",
+    "rarity": 2,
+    "description": "<p><strong>SPD 10 · Урон 2d10+11 · RNG 60 ПЕ · Terminal Penetration (2), Особое</strong></p><p>Это скорее пилотируемые космические корабли, чем торпеды: они выполняют роль десантных катеров. Тем не менее, абордажные торпеды менее манёвренны и хуже бронированы, чем десантные катера. В качестве компенсации они также намного меньшие цели. Экипаж такой торпеды способен вносить некоторые изменения в траекторию полёта торпеды. Следовательно, они всегда считаются Управляемыми торпедами, эту функцию не нужно реквизировать отдельно. Рейтинг торпеды у них такой же, как у Управляемой (+20, Таблица Систем наведения). На эти торпеды невозможно установить никакие дополнительные системы наведения.</p><p>Если абордажная торпеда успешно поражает целевое судно, совершите нормальный бросок на повреждение от оружия. Если урон превышает броню цели, торпеда не наносит урона <strong>HI</strong>. Вместо этого выполните действие Ударил-отступил.</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIII: Снаряжение, «Торпеды», стр. 174"
+  },
+  "_id": "q6d4zZ9ozgzKhSwt",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0,
+    "ezwAfZRyYM6SLFHL": 3
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782082311827,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!q6d4zZ9ozgzKhSwt"
+}

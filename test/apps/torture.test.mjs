@@ -271,7 +271,7 @@ describe("Индоктринация", () => {
   // Ревью core-12: пленник — NPC ГМа. Метки раньше молча не писались, когда
   // игрок не владел жертвой: перерыв W.b дней, «сутки после пытки» и кнопка
   // «Прекратить» не работали.
-  describe("чужая жертва — метки пишет ГМ по сокету", () => {
+  describe("чужая жертва — метки пишет МИ по сокету", () => {
     let prev;
     const emitted = [];
     beforeEach(() => {
@@ -283,7 +283,7 @@ describe("Индоктринация", () => {
     });
     afterEach(() => { Object.assign(globalThis.game, prev); });
 
-    it("Индоктринация и «Прекратить» уходят ГМу с пленителем-инициатором", async () => {
+    it("Индоктринация и «Прекратить» уходят МИ с пленителем-инициатором", async () => {
       const me = actor("me", { wp: 60, interrogate: "trained" });
       const v = { ...actor("v"), isOwner: false };
       captured.dice = [10, 90];
@@ -293,7 +293,7 @@ describe("Индоктринация", () => {
       expect(emitted.at(-1).op).toEqual({ kind: "torture", mark: "stop" });
     });
 
-    it("ГМ: сам ставит срок W.b дней и пленителя; клиент значений не задаёт", async () => {
+    it("МИ: сам ставит срок W.b дней и пленителя; клиент значений не задаёт", async () => {
       const v = actor("v", { wp: 40 });
       globalThis.game.time = { worldTime: 1000 };
       await performTortureWrite(v, { kind: "torture", mark: "indoctrination" }, { uuid: "Actor.me" });

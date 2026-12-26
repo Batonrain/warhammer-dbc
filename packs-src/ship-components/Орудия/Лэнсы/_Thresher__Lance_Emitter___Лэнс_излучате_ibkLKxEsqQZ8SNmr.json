@@ -11,8 +11,8 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Penetrating: Armour",
-    "description": "",
+    "aspects": "Penetrating (Armour), Особое",
+    "description": "<p><img src=\"systems/warhammer-dbc/assets/art/void/thresher-lance-weapon-lens-izluchatel-molotilka.webp\" alt=\"Thresher Lance Weapon/Лэнс-излучатель «Молотилка»\" width=\"706\" height=\"345\">В отличие от большинства других лэнсов, «Молотилка» испускает целую серию коротких лазерных импульсов, обрушивающихся на пустотные щиты.</p><p>Молотилка: импульсы быстро выбивают щиты. Каждое попадание этого лэнса, погашенное пустотными щитами, гасит 2 щита вместо 1.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -48,9 +48,11 @@
       "damage": "1d10+2",
       "crit": 4,
       "range": 5,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Лэнсы», стр. 75"
   },
   "_id": "ibkLKxEsqQZ8SNmr",
   "effects": [],

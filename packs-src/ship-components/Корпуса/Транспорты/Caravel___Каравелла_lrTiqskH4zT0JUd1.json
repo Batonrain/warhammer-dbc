@@ -10,20 +10,26 @@
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "Limited: Armored, варп-двигатели",
+    "aspects": "Limited (Armored, варп-двигатели, поле Геллера, оккулум навигатора), Thrust (−3)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "limited"
+        "key": "limited",
+        "rating": "Armored, варп-двигатели, поле Геллера, оккулум навигатора"
+      },
+      {
+        "key": "thrust",
+        "rating": -3
       }
     ],
     "hull": {
-      "spaceMax": 25,
+      "spaceMax": 29,
       "powerGen": 0,
       "turnArc": "90°",
       "weaponCapacity": "Н1",
-      "hullIntegrity": 5
+      "hullIntegrity": 5,
+      "crew": 1125
     },
     "chars": {
       "speed": 10,
@@ -31,9 +37,10 @@
       "detection": 3,
       "voidShields": 0,
       "armour": 9,
-      "turretRating": 0
+      "turretRating": 0,
+      "hdw": 5
     },
-    "bookSource": "DoomBC — Книга Пустоты, Транспорты, стр. 80-104"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Транспорты», стр. 12"
   },
   "_id": "lrTiqskH4zT0JUd1",
   "effects": [],

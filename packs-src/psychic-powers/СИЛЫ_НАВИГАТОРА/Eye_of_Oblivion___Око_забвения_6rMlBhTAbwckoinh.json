@@ -1,0 +1,43 @@
+{
+  "name": "Eye of Oblivion / Око забвения",
+  "type": "navigatorPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/navigatorpower.svg",
+  "folder": "44Ml1MZpocd19DOu",
+  "system": {
+    "notes": "",
+    "isSustained": false,
+    "sustainedDegree": null,
+    "damage": "",
+    "damageType": "energy",
+    "penetration": 0,
+    "xpCost": 200,
+    "requirement": "P 40",
+    "action": "full",
+    "sustainable": false,
+    "testChar": "per",
+    "testMod": 0,
+    "opposed": false,
+    "range": "в поле зрения",
+    "powerKind": "Концентрация",
+    "effect": "Первая атака по цели за ход +P.b. урона",
+    "description": "<p>Третий глаз видит нити, что связывают смертную оболочку врага с его волей к жизни. Удар по этим нитям ранит саму природу противника.</p><p>Пройдя тест <strong>P +0</strong>, навигатор отмечает уязвимые места одной цели в поле зрения. Первая атака навигатора по этой цели в каждом ходу наносит дополнительно <strong>P.b.</strong> урона. Это может быть стрелковая или рукопашная атака, но не сила навигатора. Эффект длится до конца следующего хода и ещё ход за каждый Успех.</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Силы навигаторов», стр. 154"
+  },
+  "_id": "6rMlBhTAbwckoinh",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!6rMlBhTAbwckoinh"
+}

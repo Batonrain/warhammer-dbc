@@ -6,34 +6,37 @@
   "system": {
     "hullClass": "Гранд-крейсеры",
     "sp": 71,
-    "rarity": 0,
+    "rarity": 3,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Ангарный отсек системы Юпитера (ПБ, ЛБ), 2/2",
+    "aspects": "In-build (Ангарный отсек образца «Юпитер» (ПБ и ЛБ), 2/2)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Ангарный отсек образца «Юпитер» (ПБ и ЛБ), 2/2"
       }
     ],
     "hull": {
-      "spaceMax": 80,
+      "spaceMax": 84,
       "powerGen": 0,
       "turnArc": "45°",
       "weaponCapacity": "ПБ3, ЛБ3",
-      "hullIntegrity": 85
+      "hullIntegrity": 90,
+      "crew": 112000
     },
     "chars": {
       "speed": 4,
       "manoeuvrability": 4,
-      "detection": 9,
+      "detection": -1,
       "voidShields": 0,
       "armour": 20,
-      "turretRating": 3
+      "turretRating": 3,
+      "hdw": 5
     },
-    "bookSource": "DoomBC — Книга Пустоты, Гранд-крейсеры, стр. 173-181"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Гранд-крейсеры», стр. 40"
   },
   "_id": "8SLsh5nqTRfEibBm",
   "effects": [],

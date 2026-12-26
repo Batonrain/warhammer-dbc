@@ -24,7 +24,7 @@ describe("countInSight", () => {
     expect(r.neutral.map(d => d.id)).toEqual(["n"]);
     expect(groupNames(r.enemy)).toBe("Культист ×2");
   });
-  it("дальше дальности зрения, скрытые ГМом и невидимые клиенту — не в счёт", () => {
+  it("дальше дальности зрения, скрытые МИ и невидимые клиенту — не в счёт", () => {
     const r = countInSight(me, [tok("far", 1500, { disposition: -1 }), tok("hid", 300, { disposition: -1, hidden: true }),
       tok("wall", 400, { disposition: -1 })], grid, { visible: d => d.id !== "wall" });
     expect(r.total).toBe(0);

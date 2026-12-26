@@ -61,7 +61,7 @@ describe("Когнис: допуск и цена", () => {
     const d = cognisDecision({ implants: false, onVehicle: false, isGM: false, charKey: "bs", cognition: 2 });
     expect(d.blocked).toBe(true);
   });
-  it("ГМ без Трейта — предупреждение, но не блок", () => {
+  it("МИ без Трейта — предупреждение, но не блок", () => {
     const d = cognisDecision({ implants: false, onVehicle: false, isGM: true, charKey: "bs", cognition: 0 });
     expect(d.blocked).toBe(false);
     expect(d.warn).toContain("Mechanicum Implants");
@@ -105,6 +105,23 @@ describe("Независимое оружие: выстрел раз в Раун
     const strip = { id: "x", name: "Strip", type: "weaponMod",
       system: { installedOn: "p1", effects: { addProps: [], removeProps: ["independent"] } } };
     expect(isIndependentWeapon(pistol, actorWith([pistol, mod, strip]))).toBe(false);
+  });
+  // Отчёт игрока 25.12: «Странный Язык» и «Вихрь Клинков» — оба Independent; книга: «раз в Раунд …
+  // выстрел из ЭТОГО оружия» — лимит у каждого оружия свой, а не один на актора.
+  it("два Независимых: одно отстрелялось в Раунде — второе всё ещё предлагается", async () => {
+    const { freeShotBlockReason } = await import("../../module/combat/free-shot.mjs");
+    const prevCombat = globalThis.game.combat;
+    globalThis.game.combat = { id: "c", round: 3, turn: 0, turns: [] };
+    try {
+      const tongue = gun("t1", [{ key: "independent" }]), blades = gun("b1", [{ key: "independent" }]);
+      const a = { ...actorWith([gun("m1", []), tongue, blades]),
+        getFlag: (ns, key) => key === "usageLimits.weaponProperty-independentShot-t1" ? { round: 3 } : undefined };
+      const html = independentShotOfferHtml(a, { attackingItem: gun("m1", []) });
+      expect(html).toContain('data-item-id="b1"');
+      expect(html).not.toContain('data-item-id="t1"');
+      expect(freeShotBlockReason(a, "independent", tongue)).not.toBe("");
+      expect(freeShotBlockReason(a, "independent", blades)).toBe("");
+    } finally { globalThis.game.combat = prevCombat; }
   });
   it("без Независимого оружия — пусто", () => {
     expect(independentShotOfferHtml(actorWith([gun("m1", [])]), {})).toBe("");

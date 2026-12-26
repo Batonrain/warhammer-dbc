@@ -103,7 +103,7 @@ describe("Маг-Каннибал: выцеленный труп", () => {
 });
 
 describe("Вампир знает, когда умер его Раб", () => {
-  it("шёпот хозяину и ГМу, чужим — нет", async () => {
+  it("шёпот хозяину и МИ, чужим — нет", async () => {
     const master = actor("Вампир");
     globalThis.fromUuid = async uuid => (uuid === master.uuid ? master : null);
     game.users = [{ id: "gm", isGM: true }, { id: "owner" }, { id: "other" }];

@@ -11,8 +11,8 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры",
-    "aspects": "",
-    "description": "",
+    "aspects": "High Spirit (−2)",
+    "description": "<p>Хозяева судна немного сделали для того, чтобы улучшить жилые помещения, оставшиеся с дней военной службы корабля.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -23,8 +23,8 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "lowSpirit",
-        "rating": 2
+        "key": "highSpirit",
+        "rating": -2
       }
     ],
     "hull": {
@@ -50,7 +50,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Жилые отсеки», стр. 61"
   },
   "_id": "uAKpYUqOytZY3DDK",
   "effects": [],

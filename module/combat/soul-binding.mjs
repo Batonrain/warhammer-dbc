@@ -103,7 +103,7 @@ export async function bindSoulsFromCard(actor, deg) {
     // «Видеть глазами Миньонов»: Ритуалисту — право Наблюдателя на связанного (зрение токена ведёт Foundry).
     if (okA && (target.type === "minion" || target.system?.masterUuid)) await writeViaGM(target, { kind: "observerGrant" }, actor);
     lines.push(`<div class="roll-threshold">Души связаны: общие чувства и сенсорные Навыки/Таланты, Врасплох — только обоих сразу; связь держится до ${soulBondRangeKm(actor, target)} км (сумма W.b). Урон Выжигания Души и Варп-Оружия делится поровну автоматически.</div>`);
-    if (!okA || !okT) lines.push(`<div class="roll-threshold">Связь у ${esc(!okA ? actor.name : target.name)} отметит ГМ (нет прав на лист).</div>`);
+    if (!okA || !okT) lines.push(`<div class="roll-threshold">Связь у ${esc(!okA ? actor.name : target.name)} отметит МИ (нет прав на лист).</div>`);
   }
   await postTestCard(actor, {
     icon: ICON, title: `Связывание Души — ${esc(actor.name)} и ${esc(target.name)}`,
@@ -132,7 +132,7 @@ export async function shareSoulBondDamage(actor, damage) {
     if (!share) continue;
     // Чужой партнёр — долю пишет ГМ по сокету; раньше она терялась у клиента без прав.
     const ok = await writeToTarget(partners[i], { kind: "soulBondShare", amount: share }, actor);
-    parts.push(`${esc(partners[i].name)} −${share}${ok ? "" : " (впишет ГМ)"}`);
+    parts.push(`${esc(partners[i].name)} −${share}${ok ? "" : " (впишет МИ)"}`);
   }
   return { net: split.self, note: `🔗 Связь Душ: урон ${damage} делится поровну — ${esc(actor.name)} −${split.self}, ${parts.join(", ")}.` };
 }

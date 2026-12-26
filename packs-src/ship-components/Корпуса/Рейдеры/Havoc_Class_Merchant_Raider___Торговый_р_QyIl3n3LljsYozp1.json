@@ -1,5 +1,5 @@
 {
-  "name": "Havoc Class Merchant Raider / Торговый рейдер класса «Опустошение»",
+  "name": "Havoc Class Merchant Raider / Торговый рейдер класса «Погром»",
   "type": "shipHull",
   "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
   "folder": "aIu3pJTuNwSeYJoY",
@@ -10,26 +10,33 @@
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "",
+    "aspects": "Thrust (+1)",
     "description": "",
     "notes": "",
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "thrust",
+        "rating": 1
+      }
+    ],
     "hull": {
-      "spaceMax": 40,
+      "spaceMax": 44,
       "powerGen": 0,
       "turnArc": "90°",
       "weaponCapacity": "Н1, НП1",
-      "hullIntegrity": 30
+      "hullIntegrity": 30,
+      "crew": 20000
     },
     "chars": {
       "speed": 9,
       "manoeuvrability": 25,
-      "detection": 10,
+      "detection": 0,
       "voidShields": 0,
       "armour": 16,
-      "turretRating": 1
+      "turretRating": 1,
+      "hdw": 9
     },
-    "bookSource": "DoomBC — Книга Пустоты, Рейдеры, стр. 105-117"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Рейдеры», стр. 18"
   },
   "_id": "QyIl3n3LljsYozp1",
   "effects": [],

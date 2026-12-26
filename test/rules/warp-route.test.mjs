@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { pickAttachSlot, slotOf, routeKnowledgeMod } from "../../module/rules/warp-route.mjs";
+import { pickAttachSlot, slotOf, routeKnowledgeMod, routeDetachUpdate, prunedKnownRoutes } from "../../module/rules/warp-route.mjs";
 
 describe("warp-route: привязка маршрута к системе", () => {
   it("оба конца пусты — занимает системAUuid", () => {
@@ -40,5 +40,19 @@ describe("warp-route: уровни Знания маршрута Проводн�
   it("незнакомый/пустой уровень — как Неизвестный", () => {
     expect(routeKnowledgeMod("")).toBe(-10);
     expect(routeKnowledgeMod(undefined)).toBe(-10);
+  });
+});
+
+describe("warp-route: синхронизация при удалении (V6-3)", () => {
+  it("удалена система — освобождается её конец, чужой маршрут не трогается", () => {
+    expect(routeDetachUpdate({ systemAUuid: "Actor.x", systemBUuid: "Actor.y" }, "Actor.x")).toEqual({ "system.systemAUuid": "" });
+    expect(routeDetachUpdate({ systemAUuid: "Actor.y", systemBUuid: "Actor.x" }, "Actor.x")).toEqual({ "system.systemBUuid": "" });
+    expect(routeDetachUpdate({ systemAUuid: "Actor.y", systemBUuid: "" }, "Actor.x")).toBeNull();
+  });
+  it("удалён маршрут — Проводник его забывает", () => {
+    const known = [{ routeUuid: "Item.r1", level: "known" }, { routeUuid: "Item.r2", level: "familiar" }];
+    expect(prunedKnownRoutes(known, "Item.r1")).toEqual([{ routeUuid: "Item.r2", level: "familiar" }]);
+    expect(prunedKnownRoutes(known, "Item.r3")).toBeNull();
+    expect(prunedKnownRoutes(undefined, "Item.r1")).toBeNull();
   });
 });

@@ -100,6 +100,15 @@ export function applyWoundLoss(actor, amount, opts) {
   return woundQueue(actor, () => writeWoundLoss(actor, amount, opts));
 }
 
+/**
+ * Запись Ран мимо потери (лечение, регенерация) — в той же очереди: урон и лечение в один
+ * миг читали одни старые Раны, и лечение пропадало (аудит 25.12, порция 3, п.7).
+ * fn не должна сама звать applyWoundLoss того же актора — запрётся на себе.
+ */
+export function withWoundLock(actor, fn) {
+  return woundQueue(actor, fn);
+}
+
 async function writeWoundLoss(actor, amount, { ablativeHeld = 0 } = {}) {
   const currentWounds   = Number(actor.system?.wounds?.value)    || 0;
   const currentCritical = Number(actor.system?.wounds?.critical) || 0;

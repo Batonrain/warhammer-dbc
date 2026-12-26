@@ -36,6 +36,12 @@
       {
         "key": "proven",
         "rating": 4
+      },
+      {
+        "key": "tearing"
+      },
+      {
+        "key": "twinLinked"
       }
     ],
     "needsRecharge": false,

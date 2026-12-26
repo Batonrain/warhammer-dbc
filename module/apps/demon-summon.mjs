@@ -205,7 +205,7 @@ export async function defaultSpawnDemonFn(name, ritualistUuid, { asMinion = fals
     return res;
   }
   if (!game.users?.activeGM) {
-    ui.notifications?.warn("Нет активного Мастера — токен демона не размещён, разместите вручную.");
+    ui.notifications?.warn("Нет активного МИ — токен демона не размещён, разместите вручную.");
     return { ok: false };
   }
   sendToGM("summonDemon", { name, ritualistUuid, asMinion, veilThinner, startDestabilize, budget, successes, demonUuid, hostile, immuneSuccesses });

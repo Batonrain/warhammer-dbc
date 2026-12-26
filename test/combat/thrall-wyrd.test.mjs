@@ -28,7 +28,7 @@ describe("Тралл-Вирд", () => {
     globalThis.game.actors = [];
     expect(thrallWyrdButtonHtml(psyker)).toBe("");
   });
-  it("ГМ убивает только Тралл-Вирда этого хозяина", async () => {
+  it("МИ убивает только Тралл-Вирда этого хозяина", async () => {
     const mine = thrall(), stranger = thrall("Actor.t9", "Actor.other");
     await performThrallWyrdDeath(stranger, psyker);
     expect(stranger.getFlag("warhammer-dbc", "deceased")).toBe(false);

@@ -8,6 +8,7 @@ import { homeworldSheetContext } from "../apps/homeworlds.mjs";
 import { divinationSheetContext } from "../apps/divinations.mjs";
 import { WarhammerCharacterSheet, onSkillRoll, onPanelCollapse } from "./actor-sheet.mjs";
 import { whenEditable, onTab, onAvatar } from "./v2-helpers.mjs";
+import { SLATE_ACTIONS } from "./tabs/slate.mjs";
 import { onConvertToHorde } from "../apps/horde-convert.mjs";
 import { onMinionCreate } from "../apps/minion-creator.mjs";
 import { DP_GODS, dpGodMeta, DP_ASCENSION, DP_IMMORTALITY, DP_RETINUE,
@@ -67,6 +68,8 @@ export class WarhammerDemonPrinceSheet extends WarhammerCharacterSheet {
       dpFavorPlus:     whenEditable(onFavorPlus),
       dpFavorMinus:    whenEditable(onFavorMinus),
       dpAvatar:        whenEditable(onAvatar),
+      // Полоса Бесчестия раскрывается из стойки, как у Персонажа.
+      infamyToggle:    SLATE_ACTIONS.infamyToggle,
       dpInstability:   whenEditable(onInstability),
       dpFavorInfamy:   whenEditable(onFavorInfamy),
       dpFavorEscape:   whenEditable(onFavorEscape),
@@ -93,7 +96,7 @@ export class WarhammerDemonPrinceSheet extends WarhammerCharacterSheet {
     body: {
       template: "systems/warhammer-dbc/templates/actor/demon-prince-sheet.hbs",
       root: true,
-      scrollable: [".sheet-body", ".skills-advance-scroll", ".advance-aptitudes .panel-scroll", ".advance-talents .panel-scroll"]
+      scrollable: [".sheet-body", ".b-rail", ".skills-advance-scroll", ".advance-aptitudes .panel-scroll", ".advance-talents .panel-scroll"]
     }
   };
 
@@ -104,6 +107,7 @@ export class WarhammerDemonPrinceSheet extends WarhammerCharacterSheet {
     primary: {
       initial: "stats",
       tabs: [
+        { id: "dossier",    label: "ДОСЬЕ" },
         { id: "stats",      label: "ПОКАЗАТЕЛИ" },
         { id: "combat",     label: "БОЙ" },
         { id: "effects",    label: "ТЕЛО" },
@@ -308,7 +312,7 @@ export class WarhammerDemonPrinceSheet extends WarhammerCharacterSheet {
           <div class="wh-dp-card-r">${rollStatLine({ label: "Сила Воли", base: wp, parts: ruleMods.parts, threshold, rv: roll.total })} · Warp Instability (${rating})</div>
           <div class="wh-dp-card-r">${success
             ? `<span class="ok">Реальность держится — ${deg} ст.</span>`
-            : `<span class="bad">Дестабилизация — ${deg} ст.: варп-урон / изгнание в Варп (по решению ГМа).</span>`}</div>
+            : `<span class="bad">Дестабилизация — ${deg} ст.: варп-урон / изгнание в Варп (по решению МИ).</span>`}</div>
         </div>`,
       rolls: [roll], sound: CONFIG.sounds.dice
     }, rollMode));

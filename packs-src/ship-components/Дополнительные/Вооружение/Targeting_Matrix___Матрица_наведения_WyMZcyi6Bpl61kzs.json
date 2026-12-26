@@ -11,8 +11,8 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "",
-    "description": "",
+    "aspects": "Aimer (+5)",
+    "description": "<p>Командные когитаторы канониров оснащены продвинутой матрицей наведения и захвата цели, которая значительно ускоряет и упрощает расчёты траектории для всех бортовых макробатарей и лэнсов.</p><p><em><strong>Poor</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: бонус к </em><em><strong>BS</strong></em><em> распространяется только на одно заданное орудие.</em></p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -50,7 +50,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Вооружение», стр. 91"
   },
   "_id": "WyMZcyi6Bpl61kzs",
   "effects": [],

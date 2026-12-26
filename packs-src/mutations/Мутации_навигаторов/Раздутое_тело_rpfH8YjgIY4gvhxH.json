@@ -1,0 +1,56 @@
+{
+  "name": "Раздутое тело",
+  "type": "mutation",
+  "img": "systems/warhammer-dbc/assets/item-icons/mutation.svg",
+  "folder": "crvl68G5Aviuzksx",
+  "system": {
+    "benefit": "Ваши телеса необъятны, а руки и ноги невероятно толстые. Вы получаете +5 Ран и черту Sturdy, но лишаетесь возможности Бегать. Если у вас уже было Вытянутое тело или Иссохшее тело, перебросьте этот результат.",
+    "roll": "61–65",
+    "source": "Таблица Мутаций навигаторов",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Мутации навигаторов», стр. 151",
+    "notes": "Механика — по книге; руками: запрет Бега — учитывает МИ."
+  },
+  "_id": "rpfH8YjgIY4gvhxH",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "navMut61",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "navMut61-0",
+              "kind": "wounds",
+              "woundsValue": "5"
+            },
+            {
+              "id": "navMut61-1",
+              "kind": "trait",
+              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.ZPrppKroO0nNHfMf",
+              "sourceName": "Sturdy / Надёжный",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "specialization": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!rpfH8YjgIY4gvhxH"
+}

@@ -126,7 +126,7 @@ describe("Скорость Сокола: «не двигался» меряет�
     expect(await declareTalentMove(a, "speedOfTheFaolchu", "reactionHalf")).toBe(false);
   });
 
-  it("ГМ условие обходит", async () => {
+  it("МИ условие обходит", async () => {
     globalThis.game.user = { id: "gm", isGM: true };
     const a = fighter([DOCS.faolchu()], { reactions: 2 });
     await a.setFlag(NS, "movedThisTurn", true);

@@ -13,8 +13,8 @@
     "qualityPicks": [],
     "qualityCustom": false,
     "hulls": "Все",
-    "aspects": "",
-    "description": "",
+    "aspects": "Scent in Warp (−10), Sacred (2/1)",
+    "description": "<p>Этот узел скорее можно назвать храмом, выполняющим функции оккулума. Император защищает навигатора от порчи и происков Губительных Сил, следя за ним, пока тот вглядывается в бушующий эфир.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -58,7 +58,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Оккулум навигатора», стр. 63"
   },
   "_id": "QfxV48uxNJCM07kO",
   "effects": [],

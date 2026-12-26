@@ -1,0 +1,46 @@
+{
+  "name": "Mask of the Void / Пустотные миражи",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psy-telepathy.svg",
+  "folder": "dbTDhBc03Nrs3Kds",
+  "system": {
+    "description": "<p>Псайкер искажает показания вражеских авгуров, и его корабль будто находится в нескольких местах сразу. Он выбирает корабль в пределах 2×<strong>эPR</strong> ПЕ. В свой следующий СХ этот корабль стреляет по кораблю псайкера с −5 к BS за каждый Успех манифестации. Технику можно применить раз за СР.</p>",
+    "notes": "Корабельная техника: изучать не нужно — доступна, когда выполнены требования (в хоре — у хормейстера). После манифестации псайкер получает 1d5−1 уровней Усталости. Эффект на корабли — МИ по тексту; в списке «Разобрать».",
+    "cost": 0,
+    "discipline": "telepathy",
+    "subtype": "Корабельная техника",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Delude",
+    "prRequired": 1,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "extended",
+    "range": "Корабль",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Корабельная техника · Психотест: Психотест: W −30 · Треб.: Delude. Псайкер искажает показания вражеских авгуров, и его корабль будто находится в нескольких местах сразу. Он выбирает корабль в пределах 2×эPR ПЕ. В свой следующий СХ этот корабль стреляет по кораблю псайкера с −5 к BS за каждый Успех манифестации. Технику можно применить раз за СР.",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Корабельные психотехники», стр. 182"
+  },
+  "_id": "wawtrhIDpsZBVFAC",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!wawtrhIDpsZBVFAC"
+}

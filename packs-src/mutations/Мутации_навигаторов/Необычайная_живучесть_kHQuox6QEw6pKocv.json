@@ -1,0 +1,51 @@
+{
+  "name": "Необычайная живучесть",
+  "type": "mutation",
+  "img": "systems/warhammer-dbc/assets/item-icons/mutation.svg",
+  "folder": "crvl68G5Aviuzksx",
+  "system": {
+    "benefit": "Вам присуща несоразмерная с вашим обликом стойкость и живучесть — раны кровоточат чем-то прозрачным и быстро затягиваются, кости срастаются, даже будучи ужасно переломаны. Вы получаете черту Regeneration (2).",
+    "roll": "91–95",
+    "source": "Таблица Мутаций навигаторов",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Мутации навигаторов», стр. 151",
+    "notes": ""
+  },
+  "_id": "kHQuox6QEw6pKocv",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "navMut91",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "navMut91-0",
+              "kind": "trait",
+              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.6cf11ucGdzYt6ndt",
+              "sourceName": "Regeneration / Регенерация (X)",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+              "sourceHasRating": true,
+              "rating": 2,
+              "specialization": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!kHQuox6QEw6pKocv"
+}

@@ -81,7 +81,7 @@ export async function spawnHunterHound(championUuid, itemId) {
   const championToken = champion.getActiveTokens?.(false, true)?.[0];
   const nearest = championToken ? nearestVisiblePsyker(championToken) : null;
   const hintLine = nearest
-    ? `<div class="roll-threshold">Ближайший видимый псайкер: <b>${esc(nearest.token.actor?.name || nearest.token.name || "?")}</b> (${nearest.distance.toFixed(1)} м) — атаку проводит игрок/ГМ вручную, обычной атакой Гончей.</div>`
+    ? `<div class="roll-threshold">Ближайший видимый псайкер: <b>${esc(nearest.token.actor?.name || nearest.token.name || "?")}</b> (${nearest.distance.toFixed(1)} м) — атаку проводит игрок/МИ вручную, обычной атакой Гончей.</div>`
     : "";
   await postTestCard(champion, {
     icon: rollIcon("burst", "#ff6b6b"), title: `Загонщик — ${esc(champion.name)}`,
@@ -101,7 +101,7 @@ export async function defaultSpawnHunterHoundFn(championUuid, itemId) {
     return;
   }
   if (!game.users?.activeGM) {
-    ui.notifications?.warn("Нет активного Мастера — Гончую нужно призвать вручную.");
+    ui.notifications?.warn("Нет активного МИ — Гончую нужно призвать вручную.");
     return;
   }
   sendToGM("summonHunterHound", { championUuid, itemId });

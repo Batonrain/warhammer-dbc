@@ -5,17 +5,17 @@
   "folder": "hr9cYhHt3WsoS6KR",
   "system": {
     "kind": "supplemental",
-    "power": 6,
+    "power": 2,
     "space": 0,
     "sp": 1,
     "rarity": 0,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Особое",
-    "description": "",
+    "aspects": "External, Особое",
+    "description": "<p>Когитаторы и авгуры настроены таким образом, что их духи машины особо чутко реагируют на столь ценимые человечеством ресурсы. С особой жадностью сканеры вгрызаются в планеты и метеориты в поиске драгоценной добычи.</p><p><strong>Жадное око: при сканировании</strong> небесных тел, таких как планеты и астероиды, <strong>DT</strong> +15.</p>",
     "notes": "",
     "essential": false,
-    "external": false,
+    "external": true,
     "damaged": false,
     "lcBonus": 0,
     "pcBonus": 0,
@@ -49,7 +49,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Энергия и сканеры», стр. 99"
   },
   "_id": "9fDfmnRWkIzWBTLD",
   "effects": [],

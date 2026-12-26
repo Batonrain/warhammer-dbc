@@ -70,6 +70,13 @@
 //      чудо обязано лежать у инициатора, бонусы и срок собирает ГМ.
 //    • electroCoronaSpent — Литания Электроманта (combat/electro-corona.mjs): атакующий развеял корону
 //      на цели — с флага жреца снимается одна цель; по сокету только uuid защитника, корона обязана быть.
+//    • abilityMark — метка приёма на цели (аудит 25.12): Финт (нет Избегания от атак инициатора), Аватар
+//      Резни, Блистательные Одеяния («видит только …»), Проклятая Метка шамана. По сокету только вид метки;
+//      содержимое собирает ГМ из инициатора (ABILITY_MARKS), нужная Черта/Дар/Талант у инициатора сверяется.
+//    • putOut — Потушить товарища / Фронтовой Медик (combat/extinguish.mjs): снять Горение цели (и сбить её с ног
+//      Падай и Перекатывайся); цель обязана гореть не психосилой «Верхом на Пламени», Повал — только с этим Талантом.
+//    • rigSteal — «Забрать с разгрузки» (combat/rig-steal.mjs): перенос одного предмета жертвы инициатору; ГМ
+//      сверяет, что предмет на разгрузке жертвы и не в руках (stealableItems), и переносит сам.
 //  Просящий обязан владеть актором-инициатором (ГМ сверяет сам).
 //
 //  Порядок у вызывающего: сперва запись в цель (writeToTarget вернул false —
@@ -78,6 +85,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { hasRuleFlag } from "../rules/flags.mjs";
+import { hasResilienceTalent } from "../rules/resilience-talents.mjs";
 import { keyedQueue } from "../helpers/serial-queue.mjs";
 import { hasItemNamed } from "../rules/req-atom.mjs";
 import { coronaEntry, performCoronaSpent } from "./electro-corona.mjs";
@@ -151,7 +159,9 @@ export const RELAY_TARGET_FLAGS = Object.freeze([
   "astartesBoon.morale", "astartesBoon.herald",
   // Демоническое Владычество (apps/demonic-dominion.mjs, core-8 п.1.4): кто держит демона и до когда.
   // Значения сверяет dominionRelayError ниже — только свой uuid, только демону, сроки в пределах.
-  "dominionMaster", "dominionMasterName", "dominionUntil", "dominionDeg"
+  "dominionMaster", "dominionMasterName", "dominionUntil", "dominionDeg",
+  // Убийца Ведьм (combat/vitkis.mjs): атака получателя Личной Команды Виткиса — Sanctified.
+  "witchslayerNext"
 ]);
 const DOMINION_RELAY_KEYS = ["dominionMaster", "dominionMasterName", "dominionUntil", "dominionDeg"];
 /** Самый долгий срок Владычества/блокировки через ГМа: W.b или W.b+Inf.b — дни, не годы. */
@@ -192,9 +202,69 @@ const COND_PREFIX = "system.conditions.";
  * @param {{initiatorOwned?:boolean, initiator?:object}} ctx
  * @returns {{ok:boolean, reason?:string}}
  */
+/** Метки приёмов на цели: флаг, его значение из инициатора и право инициатора на приём. */
+const hasTalentNamed = (a, en) => [...(a?.items ?? [])].some(i => i?.type === "talent" && String(i.name ?? "").includes(en));
+export const ABILITY_MARKS = Object.freeze({
+  feint:   { flag: "feintNoEvade",          value: i => ({ byUuid: i.uuid, byName: i.name }), ok: () => true },
+  avatar:  { flag: "avatarOfSlaughterMark", value: i => ({ berserkerUuid: i.uuid }),
+             ok: i => hasAbility(i, "ability.avatarOfSlaughter", "Avatar of Slaughter", "trait") },
+  raiment: { flag: "seesOnlyCaster",        value: i => ({ casterUuid: i.uuid }),
+             ok: i => hasAbility(i, "ability.resplendentRaiment", "Resplendent Raiment", "mutation") },
+  hexMark: { flag: "hexMarkedPrey",
+             value: async i => ({ shamanUuid: i.uuid, god: (await import("./beastman-shaman.mjs")).activeGodBranch(i) }),
+             ok: i => hasTalentNamed(i, "Hex-Marked Prey") }
+});
+
+/**
+ * Медик лечит чужого персонажа (решение Сергея 25.12, вопрос 4А): запись идёт через
+ * МИ, как Финт. Пропускается только лечебное — снять Кровотечение, Кому, Калечение,
+ * «Без сознания», таймер обрубка, снаряды Проникающего, вернуть часть тела бионикой
+ * (адаптация), поднять Раны до 0 с Оглушением на Раунд (Реанимировать). Чистая функция.
+ * @returns {string} "" — годится, иначе причина отказа
+ */
+const MEDIC_CLEAR = new Set(["bleeding", "coma", "crippling", "unconscious"]);
+const isOff = v => v === false || v === 0 || v === "";
+export function medicDataError(data) {
+  if (!data || typeof data !== "object" || !Object.keys(data).length) return "пустая правка";
+  for (const [key, value] of Object.entries(data)) {
+    let m;
+    if ((m = /^system\.conditions\.(\w+)$/.exec(key))) {
+      const c = m[1];
+      if (MEDIC_CLEAR.has(c) || c === "bleedingLevel" || c === "fatigueFaintWakeAt") { if (isOff(value)) continue; }
+      else if (c === "stunned" && value === true) continue;
+      else if (c === "stunnedRounds" && (value === 0 || value === 1)) continue;
+      return `Состояние вне лечения: ${key}`;
+    }
+    if (/^system\.piercingWounds\.\w+$/.test(key) || /^system\.lostLimbs\.\w+\.\w+$/.test(key)
+        || key === "system.wounds.value" || key === "system.wounds.critical") {
+      if (isOff(value)) continue;
+      return `недопустимое значение: ${key}`;
+    }
+    if ((m = /^system\.uselessLimbs\.\w+\.(\w+)$/.exec(key))) {
+      if (isOff(value) || (m[1] === "state" && value === "splinted") || (m[1] === "healAt" && Number.isFinite(value) && value > 0)) continue;
+      return `недопустимое значение: ${key}`;
+    }
+    if (key === `flags.${NS}.-=susAnActive` && value === null) continue;
+    if (key === `flags.${NS}.deceased` && value === false) continue;
+    if (key === `flags.${NS}.comaTestAt` && Number.isFinite(value)) continue;
+    if (key === `flags.${NS}.roundCondOwnTurn.stunned` && value === true) continue;
+    return `путь вне лечения: ${key}`;
+  }
+  return "";
+}
+
+/** Лечебная запись в пациента: свой/МИ — сразу, чужой — через МИ. false — МИ нет в игре. */
+export function medicWrite(patient, data, medic) {
+  return writeToTarget(patient, { kind: "medic", data }, medic);
+}
+
 export function checkTargetWrite(op, ctx = {}) {
   if (!op || typeof op !== "object") return { ok: false, reason: "нет операции" };
   if (!ctx.initiatorOwned) return { ok: false, reason: "просящий не владеет инициатором" };
+  if (op.kind === "medic") {
+    const err = medicDataError(op.data);
+    return err ? { ok: false, reason: err } : { ok: true };
+  }
 
   // Стадия 5 Ревенанта: душа Заклятого Врага пожрана — спасения от этой смерти нет.
   if (op.kind === "soulDevoured") {
@@ -555,6 +625,25 @@ export function checkTargetWrite(op, ctx = {}) {
     return { ok: true };
   }
 
+  if (op.kind === "rigSteal") {
+    if (Object.keys(op).some(k => !["kind", "itemId"].includes(k)) || typeof op.itemId !== "string") return { ok: false, reason: "rigSteal: поля" };
+    return { ok: true };
+  }
+  if (op.kind === "putOut") {
+    if (Object.keys(op).some(k => !["kind", "prone"].includes(k)) || typeof op.prone !== "boolean") return { ok: false, reason: "putOut: поля" };
+    if (!ctx.target?.system?.conditions?.burning) return { ok: false, reason: "putOut: цель не горит" };
+    if (op.prone && !hasResilienceTalent(ctx.initiator, "dropAndRoll")) {
+      return { ok: false, reason: "putOut: у инициатора нет Падай и Перекатывайся" };
+    }
+    return { ok: true };
+  }
+  if (op.kind === "abilityMark") {
+    if (Object.keys(op).some(k => !["kind", "mark"].includes(k))) return { ok: false, reason: "abilityMark: лишние поля" };
+    const m = Object.hasOwn(ABILITY_MARKS, op.mark) ? ABILITY_MARKS[op.mark] : null;
+    if (!m) return { ok: false, reason: `abilityMark: неизвестная метка ${op.mark}` };
+    return m.ok(ctx.initiator) ? { ok: true } : { ok: false, reason: `abilityMark: у инициатора нет приёма (${op.mark})` };
+  }
+
   // Перерезать путы Связывающего (combat/snare.mjs): только СНЯТИЕ Беспомощности, полезной нагрузки нет.
   if (op.kind === "snareCut") {
     if (Object.keys(op).some(k => k !== "kind")) return { ok: false, reason: "snareCut: лишние поля" };
@@ -743,7 +832,7 @@ export function performTargetWrite(target, op, initiator = null) {
 }
 
 async function _performTargetWrite(target, op, initiator) {
-  if (op.kind === "update") return target.update(op.data);
+  if (op.kind === "update" || op.kind === "medic") return target.update(op.data);
   if (op.kind === "soulDevoured") return target.setFlag(NS, FATE_SAVE_FAILED_FLAG, true);
   if (op.kind === "namtharThorn") return (await import("./psychic-gear.mjs")).clearCooldowns(target);
   if (op.kind === "flameEaterAbsorb") return (await import("./flame-eater.mjs")).performFlameEaterAbsorb(target, op);
@@ -774,6 +863,21 @@ async function _performTargetWrite(target, op, initiator) {
     // Путы психосилы перерезаны — запись пленника (combat/psy-tails.mjs) снимается вместе с ними.
     if (op.kind === "snareCut" && target.flags?.[NS]?.psyBound?.length) await (await import("./psy-tails.mjs")).forgetSnareBindings(target);
     return Object.keys(fields).length ? target.update(fields) : null;
+  }
+  if (op.kind === "rigSteal") return (await import("./rig-steal.mjs")).performRigSteal(target, op, initiator);
+  if (op.kind === "putOut") {
+    const [{ unquenchable }, { conditionApplyFields, conditionRemoveFields }, { BURNING_FORMULA_FLAG }] = await Promise.all([
+      import("../rules/psy-arms.mjs"), import("../sheets/tabs/conditions.mjs"), import("./condition-ticks.mjs")]);
+    if (unquenchable(target)) return null;
+    return target.update({
+      ...conditionRemoveFields("burning"),
+      ...(target.getFlag?.(NS, BURNING_FORMULA_FLAG) ? { [`flags.${NS}.-=${BURNING_FORMULA_FLAG}`]: null } : {}),
+      ...(op.prone && !target.system?.conditions?.prone ? conditionApplyFields("prone", null, target) : {})
+    });
+  }
+  if (op.kind === "abilityMark") {
+    const m = ABILITY_MARKS[op.mark];
+    return initiator && m ? target.setFlag(NS, m.flag, await m.value(initiator)) : null;
   }
   if (op.kind === "legacyMark") {
     if (op.mark === "distracting") return target.setFlag(NS, DISTRACTING_LEGACY_FLAG, true);
@@ -978,7 +1082,7 @@ export async function writeToTarget(target, op, initiator) {
     return true;
   }
   if (!game.users?.activeGM) {
-    ui.notifications?.warn(`⚠️ ${target.name} не ваш, а Мастера нет в игре — записать на него действие некому.`);
+    ui.notifications?.warn(`⚠️ ${target.name} не ваш, а МИ нет в игре — записать на него действие некому.`);
     return false;
   }
   sendToGM(TARGET_WRITE_ACTION, { initiatorUuid: initiator?.uuid ?? "", targetUuid: target.uuid, op });

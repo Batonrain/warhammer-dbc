@@ -1,0 +1,46 @@
+{
+  "name": "Unseen Standard / Незримый знаменосец",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psy-telepathy.svg",
+  "folder": "dbTDhBc03Nrs3Kds",
+  "system": {
+    "description": "<p>Псайкеры, владеющие техникой вдохновения союзников, могут использовать её для помощи в абордажах. Для использования этой корабельной техники персонаж должен находиться вблизи абордажников, участвующих в действии «Ударил-отступил», не обязательно сопровождая их во время вылета. За каждые 2 Успеха в манифестации этой техники псайкер даёт бонус +10 либо к тесту <strong>Operate</strong><strong> (</strong><strong>Voidship</strong><strong>)(</strong><strong>I</strong><strong>)</strong>, либо <strong>Command</strong><strong>(</strong><strong>F</strong><strong>)</strong> во время действия «Ударил-отступил», но не больше <strong>P</strong><strong>.</strong><strong>b</strong><strong>.</strong> таких бонусов. Эту технику можно применить и в случае абордажей кораблей, но в этом случае бонус уменьшается вдвое из-за масштаба происходящих боёв.</p>",
+    "notes": "Корабельная техника: изучать не нужно — доступна, когда выполнены требования (в хоре — у хормейстера). После манифестации псайкер получает 1d5−1 уровней Усталости. Эффект на корабли — МИ по тексту; в списке «Разобрать».",
+    "cost": 0,
+    "discipline": "telepathy",
+    "subtype": "Корабельная техника",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Inspire",
+    "prRequired": 1,
+    "testChar": "wp",
+    "testMod": 0,
+    "action": "extended",
+    "range": "Корабль",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Корабельная техника · Психотест: Психотест: W +0 · Треб.: Inspire. Псайкеры, владеющие техникой вдохновения союзников, могут использовать её для помощи в абордажах. Для использования этой корабельной техники персонаж должен находиться вблизи абордажников, участвующих в действии «Ударил-отступил», не обязательно сопровождая их во время вылета. За каждые 2 Успеха в манифестации этой техники псайкер даёт бонус +10 либо к тесту Operate (Voidship)(I), либо Command(F) во время действия «Ударил-отступил», но не больше P.b. таких бонусов. Эту технику можно применить и в случае абордажей кораблей, но в этом случае бонус уменьшается вдвое из-за масштаба происходящих боёв.",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Корабельные психотехники», стр. 182"
+  },
+  "_id": "phDfC2JKDOSge5a5",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!phDfC2JKDOSge5a5"
+}

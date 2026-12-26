@@ -1,0 +1,51 @@
+{
+  "name": "Master Enginseer / Мастер-машиновед",
+  "type": "talent",
+  "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+  "folder": "lVHy1MIDBmyMR8Kb",
+  "system": {
+    "description": "<p>Гул плазменного реактора для персонажа подобен биению собственного сердца, а духи машин корабля доверяют ему свои тайны. Потратив Очко Бесчестия, персонаж выбирает одно из двух. Либо весь Длительный ремонт становится успешным, и все его тесты считаются пройденными. Либо срок установки или улучшения одного узла сокращается вдвое (окр. ▲).</p>",
+    "notes": "Не смоделировано: эффект срабатывает по условию/триггеру корабельного действия (Книга Пустоты v4) — безусловный testMod исказил бы механику, применяясь всегда.",
+    "benefit": "Очко Бесчестия — весь Длительный ремонт успешен или срок установки либо улучшения узла ÷2.",
+    "tier": 3,
+    "requirement": "Tech-Use +20, Trade (Shipwright) +20, Mechanicum Implants",
+    "aptitudes": [
+      "int",
+      "tech"
+    ],
+    "aptSource": "",
+    "aspirations": [],
+    "god": "Неделимый",
+    "specialization": "",
+    "cost": 0,
+    "purchased": false,
+    "granted": false,
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "initMod": 0,
+      "fearRating": 0,
+      "speedMod": 0
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава XII: Таланты, «Дух машины», стр. 168"
+  },
+  "_id": "cdGsXN3dH718QI7a",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782160740113,
+    "modifiedTime": 1786121976926,
+    "lastModifiedBy": "4Q6l1C4FQOMQVofr"
+  },
+  "_key": "!items!cdGsXN3dH718QI7a"
+}

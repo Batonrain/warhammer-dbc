@@ -38,7 +38,7 @@ export async function useGrandAgitator(actor) {
   await actor.update({ [`flags.${NS}.${AGITATOR_FLAG}`]: { magnitude, until } });
   await cultCard(actor, "Великий Агитатор: Орда", [
     `Орда Магнитудой <b>${magnitude}</b> (10 × ${r.deg} Успехов) под командованием на <b>${AGITATOR_HOURS} часа</b> или пока не сломлена.`,
-    "Характеристики Орды — по аудитории (ГМ выставляет Орду на сцену). Кровь Мучеников действует, пока срок не вышел."
+    "Характеристики Орды — по аудитории (МИ выставляет Орду на сцену). Кровь Мучеников действует, пока срок не вышел."
   ], { icon: ICON });
   return false;
 }
@@ -75,7 +75,7 @@ export async function useLivingTide(actor) {
   await cultCard(actor, `Живая Волна — Орда «${horde.name}»`, [
     `Бонус к тестам Атлетики: <b>+${t.athleticsBonus}</b> (Магнитуда ${magnitude} + 10 × ${s - 4}).`,
     `За ${s} Успехов: сдвинуть <b>${t.moveKg} кг</b>, перевернуть <b>${t.flipKg} кг</b> или нанести взятому в Захват <b>${sb + t.grappleDamage}</b> урона (S.b ${sb} + ${s}) мимо брони и половины T.b.`,
-    `Давка: ${t.selfDamage} = <b>${roll.total}</b> урона в Магнитуду — ${magnitude} → ${after}${wrote ? "" : " (внесёт ГМ)"}.`
+    `Давка: ${t.selfDamage} = <b>${roll.total}</b> урона в Магнитуду — ${magnitude} → ${after}${wrote ? "" : " (внесёт МИ)"}.`
   ], { icon: "🌊" });
   return false;
 }
@@ -98,7 +98,7 @@ export async function useMobJustice(actor) {
     const start = Number(h.system?.magnitude?.start) || 0;
     const after = start > 0 ? Math.min(start, value + roll.total) : value + roll.total;
     const wrote = await writeOrWarn(h, { "system.magnitude.value": after }, "восстановление Магнитуды");
-    lines.push(`«${esc(h.name)}»: ${mobJusticeHeal(r.deg)} = <b>${roll.total}</b> → Магнитуда ${value} → ${after}${wrote ? "" : " (внесёт ГМ)"}.`);
+    lines.push(`«${esc(h.name)}»: ${mobJusticeHeal(r.deg)} = <b>${roll.total}</b> → Магнитуда ${value} → ${after}${wrote ? "" : " (внесёт МИ)"}.`);
   }
   if (!hordes.length) lines.push(`Дружественные Орды, что видели, восстанавливают ${mobJusticeHeal(r.deg)} Магнитуды — выберите их (T) до нажатия, и система применит сама.`);
   await cultCard(actor, "Правосудие Толпы", lines, { icon: "⚖️" });
@@ -110,7 +110,7 @@ export async function useZealousMasses(actor) {
   if (!hasZealousMasses(actor)) return ui.notifications.warn("⚠️ Нет Таланта Фанатичные Толпы.");
   const horde = firstTarget();
   if (horde?.type !== "horde") return ui.notifications.warn("⚠️ Фанатичные Толпы: выберите Орду (T на токене).");
-  if (!(game.user?.isGM || horde.isOwner)) return ui.notifications.warn("⚠️ Орда не ваша — нажмёт ГМ.");
+  if (!(game.user?.isGM || horde.isOwner)) return ui.notifications.warn("⚠️ Орда не ваша — нажмёт МИ.");
   const frenzy = await fromUuid("Compendium.warhammer-dbc.talents.Item.FP1xN9yNXHr9vWw8").catch(() => null);
   const combat = game.combat?.started ? game.combat : null;
   if (frenzy && !horde.items?.some(i => i.type === "talent" && i.name === frenzy.name)) {

@@ -112,7 +112,7 @@ describe("Копия, выданная до правки пака", () => {
     expect(modWornRequirementMet(actorWith([targeter, armour]), targeter)).toBe(true);
   });
 
-  it("переименованная ГМом броня опознаётся по uuid источника; без uuid — уже нет", () => {
+  it("переименованная МИ броня опознаётся по uuid источника; без uuid — уже нет", () => {
     const doc = byEn("Mk X Primaris");
     const renamed = staleCopy(doc, { name: "Доспех брата Тарка" });
     expect(retinalMarkPatch(renamed, INDEX)).not.toBeNull();
@@ -149,7 +149,7 @@ describe("Копия, выданная до правки пака", () => {
     expect(retinalMarkPatch(item, INDEX)).toBeNull();
   });
 
-  it("ГМ снял метку, уже приняв её через «Обновить мир» (она в опоре), — не возвращаем", () => {
+  it("МИ снял метку, уже приняв её через «Обновить мир» (она в опоре), — не возвращаем", () => {
     const doc = byEn("Kabalite Armour");
     const item = staleCopy(doc);
     item.flags[SYS].contentSync = { mechanicsBaseline: structuredClone(doc.flags[SYS].mechanics) };

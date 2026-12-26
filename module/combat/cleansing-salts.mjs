@@ -10,6 +10,7 @@ import { rollIcon } from "../constants/roll-icons.mjs";
 import { CHARACTERISTICS } from "../constants/characteristics.mjs";
 import { applyCharDamage } from "./char-damage.mjs";
 import { saltsFormulas, saltsEscapeMod, saltsGrantsWard, SALTS_CHARS, SALTS_FLAG, SALTS_RECOVERY_HOURS, SALTS_WEEK } from "../rules/cleansing-salts.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -51,7 +52,7 @@ export async function useCleansingSalts(item) {
       const res = await applyCharDamage(actor, key, r.total, { portion: { hours: SALTS_RECOVERY_HOURS, source: "Очищающие Соли" }, cause: "toughness" });
       hit.push(`${CHARACTERISTICS[key]?.abbr || key} ${res.before}→${res.after}`);
       if (res.died) died = true;
-      if (key === "wp" && res.after <= 0) lines.push(`<div class="roll-threshold" style="color:#a33;">W упала до 0: персонаж навсегда теряет одну случайную мутацию и Черту Psyker, если она есть (снимает Мастер).</div>`);
+      if (key === "wp" && res.after <= 0) lines.push(`<div class="roll-threshold" style="color:#a33;">W упала до 0: персонаж навсегда теряет одну случайную мутацию и Черту Psyker, если она есть (снимает МИ).</div>`);
     }
     lines.push(`<div class="roll-threshold">Урон во все Характеристики: <b>${r.total}</b> (${f.damage}) — ${hit.join(", ")}; восстанавливается 1 в ${SALTS_RECOVERY_HOURS} часа.</div>`);
     if (died) lines.push(`<div class="roll-threshold" style="color:#a33;"><b>T упала до 0 — персонаж умирает</b>; Бесчестием эту смерть не отменить.</div>`);
@@ -66,10 +67,10 @@ export async function useCleansingSalts(item) {
   const qty = Number(item.system?.quantity) || 1;
   if (qty > 1) await item.update({ "system.quantity": qty - 1 });
   else await item.delete();
-  await ChatMessage.create({
+  await ChatMessage.create(rollModeData({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="wh-roll-result"><div class="roll-header">${rollIcon("heart", "#e8e0b0")} Очищающие Соли — ${esc(actor.name)}</div>${lines.join("")}</div>`,
     rolls, sound: CONFIG.sounds.dice
-  });
+  }));
   return { interrupted };
 }

@@ -87,11 +87,11 @@ export async function requestTwinDemonSheet(host) {
     return res;
   }
   if (!game.users?.activeGM) {
-    ui.notifications?.warn("Нет активного Мастера — лист демона создаст ГМ.");
+    ui.notifications?.warn("Нет активного МИ — лист демона создаст МИ.");
     return { ok: false };
   }
   sendToGM("createTwinDemon", { hostUuid: host.uuid });
-  ui.notifications?.info("Запрос отправлен Мастеру — лист демона появится через мгновение.");
+  ui.notifications?.info("Запрос отправлен МИ — лист демона появится через мгновение.");
   return { ok: true, pending: true };
 }
 
@@ -223,7 +223,7 @@ export async function rollIntrospection(host) {
   if (!isCapabilityAvailable(host, INTROSPECTION_TURN_FLAG, "turn")) return ui.notifications?.warn("Интроспекция уже была в этом Ходу.");
   const skill = await foundry.applications.api.DialogV2.wait({
     window: { title: "Интроспекция" },
-    content: `<p>Тест против W демона (${twinDemonStats(demon).wp}). Навык выбирает ГМ — по характеру и настроению демона.</p>`,
+    content: `<p>Тест против W демона (${twinDemonStats(demon).wp}). Навык выбирает МИ — по характеру и настроению демона.</p>`,
     buttons: [{ action: "charm", label: "Charm" }, { action: "logic", label: "Logic" }],
     rejectClose: false
   }).catch(() => null);
@@ -365,7 +365,7 @@ export async function ascendTwinDemon(host, kind) {
   const talent = kind === "greater" ? "Greater Possessed" : "Rising Together";
   if (!hasTalent(host, talent)) return ui.notifications?.warn(`Нет Таланта ${talent}.`);
   const upd = demonAscensionUpdate(kind, host, demon);
-  if (!(game.user?.isGM || demon.isOwner)) return ui.notifications?.warn("Лист демона правит ГМ.");
+  if (!(game.user?.isGM || demon.isOwner)) return ui.notifications?.warn("Лист демона правит МИ.");
   await demon.update(upd);
   if (kind === "greater" && !host.system?.possession?.greaterPossessed) await host.update({ "system.possession.greaterPossessed": true });
   const lines = kind === "greater"

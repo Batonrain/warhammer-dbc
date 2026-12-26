@@ -33,7 +33,7 @@ const lastCard = () => String(captured.chat.at(-1)?.content ?? "");
 beforeEach(() => resetCaptured());
 
 describe("Тест Лояльности: бросок и карточка", () => {
-  it("успех: один бросок, порог — Лояльность с модификатором ГМа", async () => {
+  it("успех: один бросок, порог — Лояльность с модификатором МИ", async () => {
     const rollFn = dice(35);
     const r = await rollLoyaltyTest(minion(), { master: master(), reason: "risk", mod: -5, rollFn });
     expect(r).toMatchObject({ success: true, threshold: 35, rerolled: false, gmControl: false });
@@ -42,18 +42,18 @@ describe("Тест Лояльности: бросок и карточка", () =
     expect(lastCard()).toMatch(/Рискнуть жизнью/);
   });
 
-  it("провал в бою — строка о перехвате контроля ГМом", async () => {
+  it("провал в бою — строка о перехвате контроля МИ", async () => {
     const r = await rollLoyaltyTest(minion(), { master: master(), reason: "mission", inCombat: true, rollFn: dice(80) });
     expect(r).toMatchObject({ success: false, gmControl: true });
     expect(lastCard()).toMatch(/перехватывает контроль/);
   });
 
-  it("провал в бою: бросил ГМ — Миньон перехвачен сразу, бросил игрок — кнопка для ГМа", async () => {
+  it("провал в бою: бросил МИ — Миньон перехвачен сразу, бросил игрок — кнопка для МИ", async () => {
     const seized = [];
     await rollLoyaltyTest(minion(), { master: master(), reason: "mission", inCombat: true, rollFn: dice(80),
       seizeFn: async a => { seized.push(a.uuid); return true; } });
     expect(seized).toEqual(["Actor.m"]);
-    expect(lastCard()).toContain("под контролем ГМа");
+    expect(lastCard()).toContain("под контролем МИ");
     await rollLoyaltyTest(minion(), { master: master(), reason: "mission", inCombat: true, rollFn: dice(80),
       seizeFn: async () => false });
     expect(lastCard()).toContain("wh-loyalty-seize-btn");

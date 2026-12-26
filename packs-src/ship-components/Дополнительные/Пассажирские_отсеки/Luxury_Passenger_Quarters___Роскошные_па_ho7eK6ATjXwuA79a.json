@@ -11,20 +11,30 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "PC (5; богачи и знать)",
-    "description": "",
+    "aspects": "High Spirit (−3), PC (5; богачи и знать), Control Features (+10/Inf и Charm с пассажирами покоев)",
+    "description": "<p>Покои дают пассажирам удобное жильё с тронами. Однако они же дразнят завистливую команду.</p>",
     "notes": "",
     "essential": false,
     "external": false,
     "damaged": false,
     "lcBonus": 0,
-    "pcBonus": 5,
+    "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
     "shipProps": [
       {
-        "key": "lowSpirit",
-        "rating": 3
+        "key": "highSpirit",
+        "rating": -3
+      },
+      {
+        "key": "pc",
+        "rating": 5,
+        "rating2": "богачи и знать"
+      },
+      {
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Inf и Charm с пассажирами покоев"
       }
     ],
     "hull": {
@@ -50,7 +60,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пассажирские отсеки», стр. 83"
   },
   "_id": "ho7eK6ATjXwuA79a",
   "effects": [],

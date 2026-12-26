@@ -12,6 +12,7 @@ import { getHeldHand } from "../rules/hands.mjs";
 import { ironGardenQuality } from "../rules/iron-garden.mjs";
 import { withRulesCache } from "../rules/collect.mjs";
 import { SKILLS_DEF, GROUP_SKILLS_DEF }              from "../constants/skills.mjs";
+import { untrainedSpecChoices }                    from "../rules/skill-untrained.mjs";
 import { SKILL_DESCRIPTIONS }                        from "../constants/skill-descriptions.mjs";
 import { SKILL_SPECIALIZATIONS }                     from "../constants/skill-specializations.mjs";
 import { skillActionOf }                             from "../constants/skill-actions.mjs";
@@ -41,7 +42,7 @@ import { TALENT_LIBRARY }                            from "../constants/talents-
 import { charAptitudeSet, APTITUDES_TOTAL } from "../constants/advancement.mjs";
 import { canClearJam }                                from "../combat/weapon-properties.mjs";
 import { openingThreshold }                           from "../combat/attack-threshold.mjs";
-import { isBraced }                                   from "../combat/brace-weapon.mjs";
+import { isBraced, hasHeavyFire }                     from "../combat/brace-weapon.mjs";
 import { ASPIRATION_TABLES } from "../constants/aspirations.mjs";
 import { aspirationOptions, aspirationByKey, aspirationPickState } from "../apps/aspirations.mjs";
 import { supportsInfoguard } from "../apps/infoguard.mjs";
@@ -68,6 +69,7 @@ import { modRange, modePen, modeDamage, modBalance, modReloadApCost } from "../r
 import { integratedProfileOf, INTEGRATE_UI, BARREL_SWAP, barrelSwapOk } from "../rules/integrated-gun.mjs";
 import { qualityEffects, armorQualityView, wornArmorQuality } from "../constants/quality.mjs";
 import { armorFigureView } from "./armor-figure.mjs";
+import { hasTwinMagazines, twinMagView }            from "../rules/twin-magazine.mjs";
 import { ammoFitsWeapon }                           from "../rules/ammo-override.mjs";
 import { _buildAmmoModString, shortLabel }           from "../helpers/utils.mjs";
 import { SHIELD_STATUS }                             from "../constants/shields.mjs";
@@ -605,6 +607,11 @@ function buildGetDataUncached(actor) {
       groupKey,
       label: def.label,
       tip:   groupTip(groupKey, def),
+      // Список «бросить неизученным» под заголовком плитки (просьба Сергея 25.12).
+      cannotUntrained: !!def.cannotUntrained,
+      untrained: def.cannotUntrained ? [] : untrainedSpecChoices(actor, groupKey).map(c => ({
+        specKey: c.specKey, name: c.label.slice(def.label.length + 2), total: c.total })),
+      untrainedBonus: system.groupSkillUntrainedBonus?.[groupKey] ?? -20,
       entries: entries.map((entry, idx) => ({
         entryIndex: idx,
         specialty:  shortSpecialty(entry.specialty),   // полное имя — в подсказке строки
@@ -815,6 +822,8 @@ function buildGetDataUncached(actor) {
       attackThreshold: openingThreshold(actor, i),
       compatAmmo, magLow, magEmpty,
       magLabel:     magazineLabel(i, effClipMax || 0),
+      // Два магазина Комби-/Шторм-Болтера (core стр. 171): блоки «Л/П» и «⇄ Сменить» (.weapon-mag-switch).
+      mags:         !melee && hasTwinMagazines(i) ? twinMagView(i, effClipMax || 0) : null,
       // Заклинило (wdbc-vwfk) — блокирует «Атака» тем же приёмом, что magEmpty;
       // «Расклинить» показывается только пока canClearJam не лжив (см.
       // combat/weapon-properties.mjs — блокировка Reformation Song на раунд).
@@ -840,8 +849,8 @@ function buildGetDataUncached(actor) {
       // перезакрепление на новом развороте/позиции разрешено книгой без
       // явного «сперва снимите старое»).
       // Лафет (мод И-12): оружие всегда Закреплено — кнопка «Закрепить» не нужна (возврат QA 01.12).
-      canBrace:     !melee && s.weaponClass === "heavy" && !onGunCarriage(actor, i),
-      braced:       !melee && s.weaponClass === "heavy" && isBraced(actor, i)
+      canBrace:     !melee && hasHeavyFire(i) && !onGunCarriage(actor, i),
+      braced:       !melee && hasHeavyFire(i) && isBraced(actor, i)
     };
   };
 

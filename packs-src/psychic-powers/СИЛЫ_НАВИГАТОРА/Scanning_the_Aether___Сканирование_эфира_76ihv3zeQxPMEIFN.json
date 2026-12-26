@@ -1,0 +1,43 @@
+{
+  "name": "Scanning the Aether / Сканирование эфира",
+  "type": "navigatorPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/navigatorpower.svg",
+  "folder": "44Ml1MZpocd19DOu",
+  "system": {
+    "notes": "",
+    "isSustained": false,
+    "sustainedDegree": null,
+    "damage": "",
+    "damageType": "energy",
+    "penetration": 0,
+    "xpCost": 150,
+    "requirement": "P 35, Psyniscience +10",
+    "action": "extended",
+    "sustainable": false,
+    "testChar": "per",
+    "testMod": -10,
+    "opposed": false,
+    "range": "3× P.b. ПЕ",
+    "powerKind": "Концентрация",
+    "effect": "Бонусы Активной авгурии на 3×P.b. ПЕ",
+    "description": "<p>Навигатор прощупывает третьим глазом течения варпа вокруг корабля и видит то, что скрыто от авгуров.</p><p>Пройдя тест <strong>Psyniscience</strong><strong>(</strong><strong>P</strong><strong>) −10</strong>, навигатор до начала следующего СХ корабля даёт ему те же бонусы, что и Активная авгурия, но на дальности силы. Если комплекс авгуров корабля повреждён или уничтожен, до начала следующего СХ корабля он считается исправным.</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Силы навигаторов», стр. 155"
+  },
+  "_id": "76ihv3zeQxPMEIFN",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!76ihv3zeQxPMEIFN"
+}

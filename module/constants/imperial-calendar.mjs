@@ -187,6 +187,23 @@ export function imperialToWorldTime({ millennium, year, fraction }, cfg = DEFAUL
 }
 
 /**
+ * Эпоха после «Сохранить» в настройках Календаря. Поля «Эпохи» показывают ТЕКУЩУЮ дату
+ * (shown — на момент открытия окна); не тронуты — эпоха остаётся прежней (возврат QA
+ * 25.12: окно показывало сохранённую когда-то эпоху 815/351, и «Сохранить» без правок
+ * откатывало 816 → 815). Изменены — «сейчас» становится введённой датой, а смещение
+ * внутри текущей доли года сохраняется, чтобы смена доли не сдвинулась.
+ */
+export function settingsEpoch(cfg, worldTime, entered, shown = worldTimeToImperial(worldTime, cfg)) {
+  const keep = { epochWorldTime: cfg.epochWorldTime, epochMillennium: cfg.epochMillennium,
+    epochYear: cfg.epochYear, epochFraction: cfg.epochFraction };
+  if (entered.millennium === shown.millennium && entered.year === shown.year && entered.fraction === shown.fraction) return keep;
+  const now = worldTimeToImperial(worldTime, cfg);
+  const offset = worldTime - imperialToWorldTime(now, cfg);
+  return { epochWorldTime: worldTime - offset, epochMillennium: entered.millennium,
+    epochYear: entered.year, epochFraction: entered.fraction };
+}
+
+/**
  * Дата "К.ДДД.ГГГ.МXX", разложенная на части готовыми строками — виджет
  * навешивает отдельную подсказку на каждую ("К.", долю года, год,
  * тысячелетие), а не на дату целиком.

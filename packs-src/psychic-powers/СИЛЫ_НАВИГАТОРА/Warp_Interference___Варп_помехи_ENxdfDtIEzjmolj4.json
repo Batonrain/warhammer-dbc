@@ -1,0 +1,43 @@
+{
+  "name": "Warp Interference / Варп-помехи",
+  "type": "navigatorPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/navigatorpower.svg",
+  "folder": "44Ml1MZpocd19DOu",
+  "system": {
+    "notes": "",
+    "isSustained": false,
+    "sustainedDegree": null,
+    "damage": "",
+    "damageType": "energy",
+    "penetration": 0,
+    "xpCost": 200,
+    "requirement": "P 40",
+    "action": "extended",
+    "sustainable": false,
+    "testChar": "per",
+    "testMod": -20,
+    "opposed": false,
+    "range": "P.b. ПЕ",
+    "powerKind": "Концентрация",
+    "effect": "Корабль в P.b. ПЕ получает −10 DT на СХ, +СХ за Успех",
+    "description": "<p>Навигатор ведёт корабль между волнами имматериума и прячет его от чужих авгуров.</p><p>Навигатор применяет эту силу в космическом бою. Пройдя тест <strong>P −20</strong>, он выбирает один вражеский корабль в пределах дальности, и этот корабль получает −10 к <strong>DT</strong> на один СХ и ещё на один СХ за каждый Успех.</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Силы навигаторов», стр. 155"
+  },
+  "_id": "ENxdfDtIEzjmolj4",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!ENxdfDtIEzjmolj4"
+}

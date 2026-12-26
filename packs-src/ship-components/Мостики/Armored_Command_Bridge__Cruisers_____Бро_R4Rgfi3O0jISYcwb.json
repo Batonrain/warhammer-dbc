@@ -11,8 +11,8 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "",
-    "description": "",
+    "aspects": "Robust Design (4; от обесточенного)",
+    "description": "<p>Мостики боевых кораблей зачастую усиливаются дополнительной бронёй, чтобы обеспечить выживание их экипажа.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -50,7 +50,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Мостик», стр. 62"
   },
   "_id": "R4Rgfi3O0jISYcwb",
   "effects": [],

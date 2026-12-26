@@ -11,8 +11,8 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "Location Requirements: Н, К. Penetrating: Void Shields",
-    "description": "",
+    "aspects": "Location Requirements (Н, К), Explosive, Penetrating (Void Shields), Особое",
+    "description": "<p>Модель «Фортис» — модифицированный вариант «Марса, но предназначены для стрельбы в ускоренном режиме. Эта модель была скопирована и в настоящее время используется при переоборудовании на марсианских и юпитерианских верфях.</p><p><strong>Расширенные магнитные катушки</strong>: торпеды в тот ход, в котором они выпущены, получают <strong>Fast</strong><strong> (+2)</strong>. В следующий ход они теряют это свойство.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -55,9 +55,11 @@
       "damage": "",
       "crit": 0,
       "range": 0,
-      "arc": ""
+      "arc": "",
+      "gr": 42,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Торпедные аппараты», стр. 66"
   },
   "_id": "fVt36ZZXl5LNJCMU",
   "effects": [],

@@ -88,7 +88,7 @@ export async function rollFieldExecutionContest(attacker, target, { attackerMod 
         ? `<span class="roll-success">Успех, margin ${margin} — цель теперь Беспомощна для этой атаки (отметьте галочку в окне атаки).</span>`
         : winner === "theirs"
         ? `<span class="roll-failure">Провал, margin ${margin} — цель сохраняет самообладание.</span>`
-        : `<span>Ничья — решает ГМ.</span>`}</div>
+        : `<span>Ничья — решает МИ.</span>`}</div>
       ${success ? `<div class="sq-chat-note">Если атака убьёт её или опустит в Отрицательные Раны — кнопка снимет Шок/Подавление у остальных подчинённых («запуган»/«отступает» решает стол).
         <button type="button" class="wh-field-execution-clear" data-executioner-uuid="${attacker.uuid}">Казнена — снять Шок/Подавление у отряда</button></div>` : ""}
     </div>`,

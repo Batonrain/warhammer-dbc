@@ -16,6 +16,7 @@ import { tempInfamyInfo, tempInfamyAmount, spendTempInfamy } from "../rules/temp
 import { chaosPatronMeta } from "../constants/chaos-patron.mjs";
 import { inPariahVoid, supernaturalHealAllowed, PARIAH_SCAR_FLAG } from "../rules/null-zones.mjs";
 import { cruelSunBlocksFate } from "../rules/cruel-sun.mjs";
+import { hasHeirloomCurse } from "../rules/cursed-heirloom.mjs";
 import { hasRuleFlag } from "../rules/flags.mjs";
 import { infamyBoostNotes } from "../rules/infamy-fail-success.mjs";
 import { focusedWrathBarNote } from "../rules/focused-wrath.mjs";
@@ -25,6 +26,7 @@ import { knowledgeOfAgesButtonHtml } from "./knowledge-of-ages.mjs";
 import { resourcePoolDefs, infamyResourceOptions } from "../rules/resource-pools.mjs";
 import { actorRoundKey, chooseInfamyPayment, spendResource } from "./resource-pools.mjs";
 import { trophyInfamyOption, trophyUpdate, trophyValue, trophyMax } from "../rules/trophy-points.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 /**
  * Текущие Очки Бесчестия актора — тот же путь, что и лист (actor-sheet.mjs
@@ -151,7 +153,20 @@ export async function changeInfamy(actor, ipFullPath, ipMax, delta) {
  * @returns {{tempSpent:number, poolSpent:number, poolValue:number, tempSource:string, tempRestriction:string}}
  *   poolValue — новое значение обычного пула после вычета poolSpent.
  */
-export async function spendFromInfamyPool(actor, amount, poolFullPath, { forced = false, corThreshold = 0, test = null } = {}) {
+export async function spendFromInfamyPool(actor, amount, poolFullPath, opts = {}) {
+  const res = await spendFromInfamyPoolRaw(actor, amount, poolFullPath, opts);
+  if (!res || opts.forced || !hasHeirloomCurse(actor, "illFate")) return res;
+  // Проклятое Наследство «Злой Рок» (Арсенал стр. 62): d10 при каждой трате, на 1 — Очко ушло без эффекта.
+  const roll = await new Roll("1d10").evaluate();
+  if (roll.total !== 1) return res;
+  if (res.poolSpent) await actor.update({ [poolFullPath]: res.poolValue });
+  await ChatMessage.create(rollModeData({ speaker: ChatMessage.getSpeaker?.({ actor }),
+    content: `<div class="wh-roll-result"><div class="roll-outcome"><span class="roll-failure">Злой Рок (Проклятое Наследство): d10 = 1 — ${esc(actor.name)} тратит Очко без всякого эффекта.</span></div></div>`,
+    rolls: [roll] }));
+  return null;
+}
+
+async function spendFromInfamyPoolRaw(actor, amount, poolFullPath, { forced = false, corThreshold = 0, test = null } = {}) {
   // Пустота Парии (rules/null-zones.mjs): «не могут использовать Очки
   // Бесчестия или Очки Судьбы». null — трата не состоялась, вызывающий
   // прерывает действие. forced — принудительная потеря (штраф), не трата.

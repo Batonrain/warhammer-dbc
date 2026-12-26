@@ -11,8 +11,8 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Effective Distance: 2; лэнсы",
-    "description": "",
+    "aspects": "Long Range (+2; лэнсы)",
+    "description": "<p>«Просветлённые», в терминологии Механикус, фокусирующие линзы сужают лэнс-лучи, уменьшая степень их рассеивания, что значительно увеличивает эффективную дистанцию поражения.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -23,9 +23,9 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "effectiveDistance",
+        "key": "longRange",
         "rating": 2,
-        "rating2": "lance"
+        "rating2": "лэнсы"
       }
     ],
     "hull": {
@@ -51,7 +51,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Вооружение», стр. 92"
   },
   "_id": "8bsf2mueBT3BeZRJ",
   "effects": [],

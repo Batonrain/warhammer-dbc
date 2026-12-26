@@ -13,8 +13,8 @@
     "qualityPicks": [],
     "qualityCustom": false,
     "hulls": "Все",
-    "aspects": "PC (1, псайкеры). Archeotech. Control Features: Астропатия/+25",
-    "description": "",
+    "aspects": "PC (1; псайкеры), Archeotech, Control Features (+25/Астропатия)",
+    "description": "<p>Архаичный зал, выстроенный вокруг ядра психомистики Тёмной эры технологий, где сами стены отзываются эхом астропатических посланий.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -26,11 +26,17 @@
     "modValue": 0,
     "shipProps": [
       {
+        "key": "pc",
+        "rating": 1,
+        "rating2": "псайкеры"
+      },
+      {
         "key": "archeotech"
       },
       {
         "key": "controlFeatures",
-        "rating": 25
+        "rating": 25,
+        "rating2": "Астропатия"
       }
     ],
     "hull": {
@@ -56,7 +62,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Астропатический узел», стр. 64"
   },
   "_id": "biuBd7IIZV8kpF7f",
   "effects": [],

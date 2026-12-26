@@ -108,3 +108,19 @@ export function stepRunner({ warnMs = 1000, limitMs = 5000, tag = "" } = {}) {
     return late ? "late" : "done";
   };
 }
+
+/**
+ * Пропускать вызовы внутри одной игровой минуты: (worldTime, dt) → null (пропуск) или сумма dt
+ * с прошлого пропущенного запуска. Первая же минута после сдвига назад (перемотка) тоже запускает.
+ */
+export function sweepEveryMinute(step = 60) {
+  let lastSlot = null, held = 0;
+  return (worldTime, dt) => {
+    held += Number(dt) || 0;
+    const slot = Math.floor((Number(worldTime) || 0) / step);
+    if (slot === lastSlot) return null;
+    lastSlot = slot;
+    const out = held; held = 0;
+    return out;
+  };
+}

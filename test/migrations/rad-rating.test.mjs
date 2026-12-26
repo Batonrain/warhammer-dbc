@@ -94,8 +94,8 @@ describe("Рад проставлен там, где в книге он есть
   });
 
   it("свойства Twin Rad Cleanser и Karachnos не потеряны при вставке Рад", () => {
-    expect(props("Twin Rad Cleanser").map(p => p.key)).toEqual(["felling", "rad", "spray", "twinLinked", "unseen", "radiationSourced"]);
-    expect(props("Karachnos Missile Battery").map(p => p.key)).toEqual(["arcing", "blast", "flush", "rad", "tearing", "toxic"]);
+    expect(props("Twin Rad Cleanser").map(p => p.key)).toEqual(["felling", "rad", "spray", "twinLinked", "unseen", "radiationSourced", "cognis"]);
+    expect(props("Karachnos Missile Battery").map(p => p.key)).toEqual(["arcing", "blast", "flush", "rad", "tearing", "toxic", "cognis"]);   // Когнис — аудит 25.12, порция 4
   });
 });
 
@@ -175,7 +175,7 @@ describe("Копия, выданная до правки пака", () => {
     }
   });
 
-  it("рейтинг, вписанный ГМом, не перетирается", () => {
+  it("рейтинг, вписанный МИ, не перетирается", () => {
     const item = staleCopy(byEn("Radium Carbine"));
     radOf(item).rating = "2d5";
     expect(radRatingPatch(item, INDEX)).toBeNull();

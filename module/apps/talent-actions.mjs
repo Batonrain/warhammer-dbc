@@ -101,7 +101,7 @@ export function talentActionsHtml(item, actor) {
   if (isMeltdownItem(item)) {
     return `<div class="talent-action-panel">
       <button type="button" class="talent-action-btn" data-talent-action="meltdown" data-item-id="${esc(item.id)}"
-        title="Полудействие: лаз-оружие в руках с Power Setting и металлический нож — тест Tech-Use+10. Провал — оружие сломано; Успех — взрыв через 1d5 Раундов в начале Хода (3d10+10, Pen 14, Blast 3); 1–4 Успеха срок бросает ГМ втайне; Критический Провал — взрыв сразу.">
+        title="Полудействие: лаз-оружие в руках с Power Setting и металлический нож — тест Tech-Use+10. Провал — оружие сломано; Успех — взрыв через 1d5 Раундов в начале Хода (3d10+10, Pen 14, Blast 3); 1–4 Успеха срок бросает МИ втайне; Критический Провал — взрыв сразу.">
         ${rollIcon("bolt", "#ffb84d")}Расплавить лаз-оружие (полудействие)
       </button>
     </div>`;

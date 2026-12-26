@@ -10,7 +10,7 @@ import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { NS, SUBSTANCE_AT_FLAG, GRACE_DAYS_FLAG, GRACE_FORMULA, NOTICED_FLAG, monodevotantTrait,
          monodevotantPenalty, withdrawalNoticeDue, withdrawalOutcomeUpdate } from "../rules/monodevotant.mjs";
-import { postTestCard } from "../helpers/test-card.mjs";
+import { postTestCard, rollModeData } from "../helpers/test-card.mjs";
 
 /** Субстанция получена: сейчас + бросок срока 1d10+W.b дней. */
 export async function giveMonodevotantSubstance(actor, trait = null) {
@@ -24,7 +24,7 @@ export async function giveMonodevotantSubstance(actor, trait = null) {
   await t.setFlag(NS, SUBSTANCE_AT_FLAG, now);
   await t.setFlag(NS, GRACE_DAYS_FLAG, grace);
   if (t.getFlag(NS, NOTICED_FLAG)) await t.unsetFlag(NS, NOTICED_FLAG);
-  await ChatMessage.create({
+  await ChatMessage.create(rollModeData({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="wh-roll-result">
       <div class="roll-header">${rollIcon("heart", "#c98bff")}${esc(actor.name)} — получил субстанцию</div>
@@ -32,7 +32,7 @@ export async function giveMonodevotantSubstance(actor, trait = null) {
         wasPenalty ? ` Штраф ломки −${wasPenalty} снят.` : ""}</div>
     </div>`,
     rolls: [roll], sound: CONFIG.sounds?.dice
-  });
+  }));
   return { ok: true, grace };
 }
 

@@ -20,6 +20,7 @@ beforeEach(async () => {
   worldTime = 0;
   game.user = { id: "gm-1", isGM: true };
   game.users = { activeGM: { id: "gm-1" } };
+  game.combats = [];
   // Округление ядра: BaseWorldTime — целое NumberField.
   game.time = { advance: async s => { worldTime = Math.round(worldTime + s); } };
   game.settings.get = (scope, key) => key === "timeFlow" ? flow : origGet(scope, key);
@@ -34,9 +35,19 @@ describe("авто-течение времени", () => {
     expect(Math.abs(await realHour() - 3600 * speed)).toBeLessThanOrEqual(1);
   });
 
-  it("второй ГМ время не двигает", async () => {
+  it("второй МИ время не двигает", async () => {
     flow = { running: true, speed: 1 };
     game.user = { id: "gm-2", isGM: true };
     expect(await realHour()).toBe(0);
+  });
+
+  it("в начатом бою часы стоят, после боя идут дальше без скачка", async () => {
+    flow = { running: true, speed: 1 };
+    game.combats = [{ started: true }];
+    expect(await realHour()).toBe(0);
+    game.combats = [{ started: false }];
+    await _timeFlowTick();                    // засекает момент
+    vi.advanceTimersByTime(10000); await _timeFlowTick();
+    expect(worldTime).toBe(10);
   });
 });

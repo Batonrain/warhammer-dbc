@@ -100,7 +100,7 @@ describe("выдача стартовых навыков", () => {
     expect(arr.find(e => e.wildSlot)).toMatchObject({ rank: "trained", grantedRank: "trained" });
   });
 
-  it("повторный прогон Мастера не удваивает свободные слоты", async () => {
+  it("повторный прогон МИ не удваивает свободные слоты", async () => {
     const a = actor();
     const src = { race: { skills: "Common Lore (любое 2)" } };
     await grantCreationSkills(a, src);
@@ -117,7 +117,7 @@ describe("выдача стартовых навыков", () => {
     expect(a.system.groupSkills.commonLore.map(e => e.specialty)).toEqual(["Империум"]);
   });
 
-  it("нераспознанная запись не теряется молча — ГМ получает предупреждение", async () => {
+  it("нераспознанная запись не теряется молча — МИ получает предупреждение", async () => {
     const a = actor();
     await grantCreationSkills(a, { race: { skills: "Ловля бабочек" } });
     expect(captured.warnings.join(" ")).toContain("Ловля бабочек");

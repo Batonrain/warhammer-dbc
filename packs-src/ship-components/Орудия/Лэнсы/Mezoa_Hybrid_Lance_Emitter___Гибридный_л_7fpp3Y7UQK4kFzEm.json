@@ -11,8 +11,8 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Penetrating: Armour",
-    "description": "",
+    "aspects": "Penetrating (Armour)",
+    "description": "<p><img src=\"systems/warhammer-dbc/assets/art/void/mezoa-pattern-hybrid-lance-weapon-gibridnyy-lens-obrazca-mez.webp\" alt=\"Mezoa-Pattern Hybrid Lance Weapon/Гибридный лэнс образца «Мезоа»\" width=\"436\" height=\"778\">Эта недавняя разработка с Мезоа остаётся весьма спорной. За счёт интеграции эмиттера в дизайн лэнса, оружие жертвует дальнобойностью ради боевого потенциала.</p><p>Капитаны некоторых кораблей выражают недовольство, поскольку уменьшенная дистанция требует изменения судовой тактики.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -48,9 +48,11 @@
       "damage": "1d10+5",
       "crit": 4,
       "range": 4,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Лэнсы», стр. 66"
   },
   "_id": "7fpp3Y7UQK4kFzEm",
   "effects": [],

@@ -896,3 +896,7 @@ body.wh-classic-ui .wh-slate .window-title { display: block; }
   .gear-cog .gl-index, .gear-cog .gl-pct, .gear-ignore-hands .gih-gm, .gear-mod-uninstall, .shield-type-badge,
   .gear-infoguard-roll-btn, .gear-infoguard-delegate-btn, .wh-craft-sugg, .wh-craft-modline
 ) { font-size: 12px; }
+
+/* Портрет Персонажа — квадратная рамка (Сергей 25.12): квадратный портрет виден целиком, портрет в рост — голова и плечи. */
+.wh-slate.character-sheet .b-portrait-box { flex: 0 0 auto; aspect-ratio: 1 / 1; }
+.wh-slate.character-sheet .b-portrait { object-position: 50% 0; }

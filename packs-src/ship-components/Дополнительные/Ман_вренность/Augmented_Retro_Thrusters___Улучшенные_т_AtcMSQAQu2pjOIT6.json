@@ -11,11 +11,11 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Транспорты, Лёгкие крейсеры",
-    "aspects": "",
-    "description": "",
+    "aspects": "External, Maneuverable (+5)",
+    "description": "<p>Составные маневровые двигатели требуют огромного количества энергии, но взамен предоставляют впечатляющие лётные качества.</p>",
     "notes": "",
     "essential": false,
-    "external": false,
+    "external": true,
     "damaged": false,
     "lcBonus": 0,
     "pcBonus": 0,
@@ -53,7 +53,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Манёвренность», стр. 85"
   },
   "_id": "AtcMSQAQu2pjOIT6",
   "effects": [],

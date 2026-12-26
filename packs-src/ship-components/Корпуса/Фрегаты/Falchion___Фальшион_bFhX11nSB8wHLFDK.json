@@ -6,34 +6,41 @@
   "system": {
     "hullClass": "Фрегаты",
     "sp": 42,
-    "rarity": 0,
+    "rarity": 1,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Торпедный аппарат Восс (Н), 1/1",
+    "aspects": "In-build (Торпедный аппарат образца «Восс» (Н), 1/1), Thrust (+1)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Торпедный аппарат образца «Восс» (Н), 1/1"
+      },
+      {
+        "key": "thrust",
+        "rating": 1
       }
     ],
     "hull": {
-      "spaceMax": 34,
+      "spaceMax": 38,
       "powerGen": 0,
       "turnArc": "90°",
       "weaponCapacity": "Н1, НП2",
-      "hullIntegrity": 36
+      "hullIntegrity": 36,
+      "crew": 27000
     },
     "chars": {
       "speed": 8,
       "manoeuvrability": 17,
-      "detection": 14,
+      "detection": 4,
       "voidShields": 0,
       "armour": 18,
-      "turretRating": 1
+      "turretRating": 1,
+      "hdw": 8
     },
-    "bookSource": "DoomBC — Книга Пустоты, Фрегаты, стр. 118-128"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Фрегаты», стр. 22"
   },
   "_id": "bFhX11nSB8wHLFDK",
   "effects": [],

@@ -99,7 +99,7 @@ export const terrorSuppressKey = i => (Number.isInteger(i) && i >= 0 && i < TERR
 export async function rollTerrorSniperSuppression(actorUuid, attackerUuid, knows) {
   const actor = await fromUuid(actorUuid).catch(() => null);
   if (!actor) { ui.notifications.warn("⚠️ Цель не найдена."); return false; }
-  if (!actor.isOwner && !game.user?.isGM) { ui.notifications.warn(`⚠️ Нет прав бросать за ${actor.name} — тест проведёт его владелец или ГМ.`); return false; }
+  if (!actor.isOwner && !game.user?.isGM) { ui.notifications.warn(`⚠️ Нет прав бросать за ${actor.name} — тест проведёт его владелец или МИ.`); return false; }
   const sourceActor = await fromUuid(attackerUuid || "").catch(() => null);
   await rollSuppressionTest(actor, { mod: terrorSniperSuppressMod(knows), sourceLabel: "Снайпер Ужаса", sourceActor });
   return true;

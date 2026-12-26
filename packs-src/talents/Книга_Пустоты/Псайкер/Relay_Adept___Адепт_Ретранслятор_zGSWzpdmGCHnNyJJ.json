@@ -1,0 +1,50 @@
+{
+  "name": "Relay Adept / Адепт-Ретранслятор",
+  "type": "talent",
+  "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+  "folder": "ZT23bn9yxCFMrJBE",
+  "system": {
+    "description": "<p><strong>Уровень:</strong> 3, <strong>Бог:</strong> Неделимый | <strong>Скл.:</strong> P, Psy</p><p><strong>Требования:</strong> Astral Telepathy, Astral Listener, Psyniscience +10</p><p>Персонаж годами служил на астропатической станции, принимая и пересылая чужие сообщения. Принятое сообщение он пересылает дальше без нового психотеста с тем же числом Успехов, что было при приёме, а тесты Astral Listener получают +10.</p>",
+    "notes": "Не смоделировано: эффект срабатывает по условию/триггеру корабельного действия (Книга Пустоты v4) — безусловный testMod исказил бы механику, применяясь всегда.",
+    "benefit": "Пересылка принятого сообщения без нового психотеста, с Успехами приёма; +10 к Astral Listener.",
+    "tier": 3,
+    "requirement": "Astral Telepathy, Astral Listener, Psyniscience +10",
+    "aptitudes": [
+      "per"
+    ],
+    "aptSource": "",
+    "aspirations": [],
+    "god": "Неделимый",
+    "specialization": "",
+    "cost": 0,
+    "purchased": false,
+    "granted": false,
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "initMod": 0,
+      "fearRating": 0,
+      "speedMod": 0
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава XII: Таланты, «Псайкер», стр. 169"
+  },
+  "_id": "zGSWzpdmGCHnNyJJ",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782160740113,
+    "modifiedTime": 1786121976926,
+    "lastModifiedBy": "4Q6l1C4FQOMQVofr"
+  },
+  "_key": "!items!zGSWzpdmGCHnNyJJ"
+}

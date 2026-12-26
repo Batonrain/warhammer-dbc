@@ -49,6 +49,10 @@ const IN_FLIGHT = new Set(["ground", "low", "high"]);
  */
 export function prepareMovementDerived(actor, system, { chars, agBonus, traitSizeMod,
                                                         traitSizeModNoSpd, traitSpeedMod: walkSpeedMod }) {
+  // Гипотермия (книга стр. 353): A.b вдвое меньше (окр. вверх) — и для SPD. Эффект Черты
+  // делит Бонус в фазе final, уже после этого расчёта (combat/hypothermia.mjs), — делим здесь.
+  const hasHypothermia = [...(actor?.items ?? [])].some(i => i?.flags?.["warhammer-dbc"]?.hypothermia);
+  if (hasHypothermia) agBonus = Math.ceil((Number(agBonus) || 0) / 2);
   // ── Движение (авторасчёт) ─────────────────────────────────────────────
   // 0 = Человек; трейт Размера сдвигает SPD (прямой мод). Трейт «Size/Hulking»
   // выдаётся как embedded ActiveEffect с ключом system.sizeMod, фаза "initial"
@@ -282,6 +286,9 @@ export function prepareMovementDerived(actor, system, { chars, agBonus, traitSiz
   const heavyBody = flightSpd === null && heavyBodyLimitsRun(actor);
   const heavyBodyDef = heavyBody ? heavyBodyOf(actor) : null;
   if (heavyBody) ({ halfMove, move, charge, run } = heavyBodyMovementCap({ halfMove, move, charge, run, spd: spdNow }, heavyBodyDef));
+  // Гипотермия (стр. 353): движение за Ход не больше 2×SPD — от уже уменьшенного SPD
+  // (QA 25.12: потолок, записанный в Черту при выдаче, брал SPD до деления).
+  if (hasHypothermia) { charge = Math.min(charge, spdNow * 2); run = Math.min(run, spdNow * 2); sprintRun = Math.min(sprintRun, spdNow * 2); }
 
   system.movement.halfMove = halfMove;
   // Не в схеме (производное): текущий SPD без множителей Черт — для подсказок листа (нарративная

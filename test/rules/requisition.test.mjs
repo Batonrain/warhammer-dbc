@@ -211,10 +211,10 @@ describe("requisitionModifier — сумма трёх таблиц", () => {
   it("R5, 1001+, Best: −70 −60 −20 = −150", () => {
     expect(requisitionModifier({ rarity: 5, quantity: 2000, quality: "best" }).total).toBe(-150);
   });
-  it("модификатор ГМа (местная распространённость) прибавляется и подписывается", () => {
+  it("модификатор МИ (местная распространённость) прибавляется и подписывается", () => {
     const m = requisitionModifier({ rarity: 0, quantity: 3, quality: "common", local: -20 });
     expect(m.total).toBe(-20);
-    expect(m.parts.some(p => /ГМ|мест/i.test(p))).toBe(true);
+    expect(m.parts.some(p => /МИ|мест/i.test(p))).toBe(true);
   });
   it("подписи слагаемых для карточки, нулевые не показываются", () => {
     const m = requisitionModifier({ rarity: 0, quantity: 3, quality: "common" });

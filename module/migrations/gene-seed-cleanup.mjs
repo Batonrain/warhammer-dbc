@@ -63,7 +63,7 @@ async function migrateOneActorGeneSeed(actor, items = actor.items) {
  * обработку следующих: остатки у разных персонажей друг от друга не зависят.
  */
 export async function migrateRemoveGeneSeed({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Чистка Геносемени: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Чистка Геносемени: только для МИ."); return; }
   let actorCount = 0, worldCount = 0, failed = 0;
 
   // Мировые акторы. Связанные токены (actorLink:true) используют тот же

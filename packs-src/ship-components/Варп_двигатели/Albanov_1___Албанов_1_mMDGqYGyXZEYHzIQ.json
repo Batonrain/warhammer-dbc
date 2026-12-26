@@ -11,8 +11,8 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Транспорты, Рейдеры, Фрегаты",
-    "aspects": "Warp Speed: x2. Control Features: +10/Выход из варпа",
-    "description": "",
+    "aspects": "Warp Speed (×2), Scent in Warp (−20), Control Features (+10/Выход из варпа)",
+    "description": "<p>Для некоторых судов безопасное путешествие гораздо важнее, чем своевременное. Риски путешествия через варп огромны, и всё, что может компенсировать эти риски, может иметь огромную ценность, потому что корабли и их грузы являются феноменально дорогими активами. С другой стороны, сам перегон корабля стоит дорого. Чем дольше путь, тем больше должна быть прибыль, чтобы компенсировать затраты на техническое обслуживание, поставки и персонал.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -23,14 +23,17 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "warpSpeed"
+        "key": "warpSpeed",
+        "rating": "×2"
       },
       {
         "key": "scentInWarp",
         "rating": -20
       },
       {
-        "key": "controlFeatures"
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Выход из варпа"
       }
     ],
     "hull": {
@@ -56,7 +59,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Варп-двигатели», стр. 56"
   },
   "_id": "mMDGqYGyXZEYHzIQ",
   "effects": [],

@@ -1,6 +1,6 @@
 
 import {
-  BROKEN_FLAG, CELL_FLAG, WHIP_FLAG, RUN_DOWN_FLAG, RUN_DOWN_THROTTLE, REGEN_CARRY_FLAG, FORGE_LOG_FLAG,
+  BROKEN_FLAG, CELL_FLAG, WHIP_FLAG, RUN_DOWN_FLAG, RUN_DOWN_HELPLESS_FLAG, runDownHelplessMark, RUN_DOWN_THROTTLE, REGEN_CARRY_FLAG, FORGE_LOG_FLAG,
   CELL_TURNS, CELL_WP_LOSS, CELL_INF_LOSS, FORGE_MAX_RARITY,
   RUN_DOWN_STRUCTURE, RUN_DOWN_HELPLESS, RUN_DOWN_WP_LOSS, RUN_DOWN_BONUS,
   CELL_DEVICE_TYPES,
@@ -155,7 +155,7 @@ export async function useIronCage(actor, target = targetedActor()) {
   let note = "";
   if (win) {
     const ok = await writeToTarget(target, { kind: "warpsmith", action: "cage" }, actor);
-    note = ok ? "" : " Метку записать некому (нет ГМа) — отметьте Клеть вручную.";
+    note = ok ? "" : " Метку записать некому (нет МИ) — отметьте Клеть вручную.";
   }
   await postTestCard(actor, {
     icon: ICON(), title: `Железная Клеть — ${esc(actor.name)} → ${esc(target.name)}`,
@@ -253,7 +253,7 @@ export async function useCellOfShame(actor, target = targetedActor()) {
   let note = "";
   if (success) {
     const ok = await writeToTarget(target, { kind: "warpsmith", action: "cell", deviceName: device?.name ?? "" }, actor);
-    if (!ok) note = " Потерю W и Inf записать некому (нет ГМа) — внесите вручную.";
+    if (!ok) note = " Потерю W и Inf записать некому (нет МИ) — внесите вручную.";
     if (device) await device.setFlag(NS, CELL_FLAG, cellFlag(actor, target, device.name));
   }
   await postTestCard(actor, {
@@ -424,12 +424,27 @@ export async function useRunDown(actor, target = targetedActor()) {
         ? `<div class="roll-threshold">Потрачено: Очко Бесчестия. ${esc(target.name)}: +${RUN_DOWN_BONUS} к Силе шасси (других Характеристик у Техники в системе нет — +${RUN_DOWN_BONUS} к тестам демона-пилота вручную) и 1 Очко Бесчестия до начала следующего Хода Кузнеца.</div>`
         : `<div class="roll-threshold">Потрачено: Очко Бесчестия. ${esc(target.name)}: +${RUN_DOWN_BONUS} ко всем Характеристикам и 1 Очко Бесчестия до начала следующего Хода Кузнеца.</div>`,
       vehicle
-        ? `<div class="roll-threshold">В начале следующего Хода Кузнеца машина сама потеряет ${RUN_DOWN_STRUCTURE} Структуры. Беспомощность на ${RUN_DOWN_HELPLESS} Раундов и потерю ${RUN_DOWN_WP_LOSS} W демоном внутри система Технике не ведёт — карточка расплаты назовёт числа, внесите вручную.</div>`
+        ? `<div class="roll-threshold">В начале следующего Хода Кузнеца машина сама потеряет ${RUN_DOWN_STRUCTURE} Структуры и станет Беспомощной на ${RUN_DOWN_HELPLESS} Раундов. Потерю ${RUN_DOWN_WP_LOSS} W демоном внутри Технике система не ведёт — карточка расплаты назовёт число.</div>`
         : `<div class="roll-threshold">В начале следующего Хода Кузнеца машина теряет ${RUN_DOWN_STRUCTURE} Структуры, становится Беспомощной на ${RUN_DOWN_HELPLESS} Раундов, а демон внутри навсегда теряет ${RUN_DOWN_WP_LOSS} W — это произойдёт само.</div>`
     ],
     outcome: outcomeHtml(true, "Узы впились в дух демона")
   }, { sound: false });
   return true;
+}
+
+/**
+ * Беспомощность «Загнать» — производное Состояние Техники (documents/actor.mjs) от метки и
+ * места боя; данные актора сами не пересчитываются на смене Хода. Каждый клиент на смене
+ * Хода/Раунда пересчитывает помеченные машины боя, иначе срок истекал бы только на
+ * следующей правке актора (возврат QA 25.12).
+ */
+export function refreshRunDownHelpless(combat) {
+  for (const c of combat?.combatants ?? []) {
+    const actor = c.actor;
+    if (!actor?.getFlag?.(NS, RUN_DOWN_HELPLESS_FLAG)) continue;
+    actor.reset?.();
+    if (actor.sheet?.rendered) actor.sheet.render(false);
+  }
 }
 
 export async function runDownTurnStart(actor) {
@@ -448,8 +463,8 @@ export async function runDownTurnStart(actor) {
     const ok = await writeToTarget(target, { kind: "warpsmith", action: "runDownPay", structure, helpless, wp }, actor);
     await postTestCard(actor, {
       icon: ICON(), title: `Загнать — расплата ${esc(target.name)}`,
-      lines: [`<div class="roll-threshold">${esc(target.name)} теряет <b>${structure}</b> Структуры (${RUN_DOWN_STRUCTURE}), Беспомощна <b>${helpless}</b> Раунд(ов), демон навсегда теряет <b>${wp}</b> W.${ok ? "" : " Записать некому (нет ГМа) — внесите вручную."}</div>`,
-        target.type === "vehicle" ? `<div class="roll-threshold">Записана только Структура: Состояний и W у Техники в системе нет — Беспомощность ${helpless} Раунд(ов) отметьте на столе, −${wp} W внесите вручную демону-пилоту.</div>` : ""]
+      lines: [`<div class="roll-threshold">${esc(target.name)} теряет <b>${structure}</b> Структуры (${RUN_DOWN_STRUCTURE}), Беспомощна <b>${helpless}</b> Раунд(ов), демон навсегда теряет <b>${wp}</b> W.${ok ? "" : " Записать некому (нет МИ) — внесите вручную."}</div>`,
+        target.type === "vehicle" ? `<div class="roll-threshold">Структура и Беспомощность (${helpless} Раунд(ов), в бою) записаны; W у Техники нет — −${wp} W внесите демону-пилоту вручную.</div>` : ""]
     }, { sound: false });
     paid++;
   }
@@ -503,7 +518,9 @@ export async function performWarpsmithWrite(target, op, initiator) {
       await clearTempInfamy(target);
       if (target.type === "vehicle") {
         const cur = Number(target.system?.structure?.value) || 0;
-        await target.update({ "system.structure.value": Math.max(0, cur - op.structure) });
+        const combat = game.combat?.started ? game.combat : null;
+        await target.update({ "system.structure.value": Math.max(0, cur - op.structure),
+          ...(combat && op.helpless > 0 ? { [`flags.${NS}.${RUN_DOWN_HELPLESS_FLAG}`]: runDownHelplessMark(combat, op.helpless) } : {}) });
       } else if (isCreature(target)) {
         await applyWoundLoss(target, op.structure);
         if (op.helpless > 0) await applyConditionWithDuration(target, "helpless", { value: op.helpless, unit: "rounds" });

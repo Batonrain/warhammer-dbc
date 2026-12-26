@@ -12,7 +12,7 @@
     "quality": "common",
     "hulls": "Все",
     "aspects": "",
-    "description": "",
+    "description": "<p>Один пустотный щит.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -45,7 +45,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пустотные щиты», стр. 57"
   },
   "_id": "DxwBByZdGBpB8BSF",
   "effects": [],

@@ -104,7 +104,7 @@ export async function useWormwalker(actor) {
     await writeOrWarn(t.actor, { [`flags.${NS}.wormwalker`]: { king: actor.uuid, collapseAt: (Number(game.time?.worldTime) || 0) + 7 * 3600 } }, "метку Червехода");
   }
   lines.push("Через 7 часов каждый Червеход разваливается в свободный Извивающийся Рой с 10 Ранами.");
-  if (scene && !game.user?.isGM) lines.push("Характеристики Червеходов на их листах правит ГМ.");
+  if (scene && !game.user?.isGM) lines.push("Характеристики Червеходов на их листах правит МИ.");
   await cultCard(actor, "Червеход", lines, { icon: "🧟" });
   return false;
 }

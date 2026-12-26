@@ -19,8 +19,9 @@ import { ritualFailureKindUpdate } from "../../module/migrations/ritual-failure-
 
 beforeEach(() => { resetCaptured(); globalThis.game.user = {}; });
 
+// I 0: без Навыка порог = I −20 = −20 — на нём посчитаны Провалы бросков ниже.
 const actor = (over = {}) => ({ id: "act-1", uuid: "Actor.rit", name: "Каэль Ворн", type: "character",
-  system: { characteristics: { int: { total: 40 } }, skills: {}, groupSkills: {} }, ...over });
+  system: { characteristics: { int: { total: 0 } }, skills: {}, groupSkills: {} }, ...over });
 const baseR = over => ({
   name: "Тест", type: "summon", skillValue: "", testChar: "int", gmMod: -20,
   assistants: 0, assistBonus: 10, summon: {}, curseFam: "close", curseSymp: {},
@@ -260,7 +261,7 @@ describe("миграция: вид Цены Ошибки копиям ритуа
     expect(ritualFailureKindUpdate(copy({ name: win.name, system: { failureKind: "", aversionPerFail: 10 } }), byUuid, byName))
       .toEqual({ _id: "c1", "system.failureKind": "phenomenon" });
   });
-  it("уже проставленный вид, свой ритуал ГМа и не-ритуал — без правки", () => {
+  it("уже проставленный вид, свой ритуал МИ и не-ритуал — без правки", () => {
     expect(ritualFailureKindUpdate(copy({ system: { failureKind: "aversion" } }), byUuid, byName)).toBeNull();
     expect(ritualFailureKindUpdate(copy({ name: "Свой ритуал" }), byUuid, byName)).toBeNull();
     expect(ritualFailureKindUpdate(copy({ type: "talent" }), byUuid, byName)).toBeNull();

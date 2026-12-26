@@ -179,7 +179,8 @@
   <div class="ss-res-grid">
     {{#each cbResources as |o|}}
     <label class="ss-res" title="{{o.cat}} · база + бонус улучшений"><span>{{#if o.icon}}<img class="ss-res-ico" src="{{o.icon}}"/>{{/if}}{{o.label}}{{#if o.bonus}} <em class="ss-res-bonus">+{{o.bonus}}</em>{{/if}}</span>
-      <input type="number" name="system.resources.{{o.key}}" value="{{lookup @root.system.resources o.key}}" min="0" class="wr-input-xs"/></label>
+      <input type="number" name="system.resources.{{o.key}}" value="{{lookup @root.system.resources o.key}}" min="0" class="wr-input-xs"/>
+      {{#if (and @root.cbHasColony o.value)}}<button type="button" class="cb-income" data-action="cbColonyIncome" data-res="{{o.key}}" title="Доход колонии за месяц: Грузы по численности, Изобилие падает по Таблице Истощения">⛏</button>{{/if}}</label>
     {{/each}}
   </div>
   <div class="ss-res-legend">Изобилие — усл. рейтинг богатства (RT): 0 нет · 25 скудно · 50 умеренно · 75 богато · 90+ колоссально. <em>+N — бонус от улучшений колонии (поверх базы).</em></div>
@@ -206,7 +207,7 @@
 
 {{#if cbShowSecret}}
 <div class="item-section ss-secret">
-  <div class="item-section-title">{{#if cbIsGM}}🔒 ТОЛЬКО ГМ · {{/if}}СЕКРЕТНЫЕ ДАННЫЕ</div>
+  <div class="item-section-title">{{#if cbIsGM}}🔒 ТОЛЬКО МИ · {{/if}}СЕКРЕТНЫЕ ДАННЫЕ</div>
   {{#if cbIsGM}}
   <label class="ss-reveal-toggle"><input type="checkbox" name="system.revealed" {{#if system.revealed}}checked{{/if}}/> Показать эти данные игрокам (по мере разведки)</label>
   {{/if}}

@@ -1,0 +1,72 @@
+{
+  "name": "Blessing of the Drill / Благословение бура",
+  "type": "talent",
+  "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+  "folder": "lVHy1MIDBmyMR8Kb",
+  "system": {
+    "description": "<p>Персонаж знает литании, которыми умащают буры и успокаивают духов машины добывающего узла. Если он проводит одну смену в сутки у добывающего узла, тесты Добычи этим узлом в эти сутки получают +10.</p>",
+    "notes": "Реализовано (24.12.2026): галочка в окне броска — ставит игрок, когда условие выполнено (само условие система не видит): +10 к тесту Ремесло — Добыча за смену у добывающего узла.",
+    "benefit": "+10 к Добыче за смену у добывающего узла.",
+    "tier": 1,
+    "requirement": "For.Lore (Mechanicum) +10 или Trade (Earthworks) +10",
+    "aptitudes": [
+      "wp",
+      "knowledge"
+    ],
+    "aptSource": "",
+    "aspirations": [],
+    "god": "Неделимый",
+    "specialization": "",
+    "cost": 0,
+    "purchased": false,
+    "granted": false,
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "initMod": 0,
+      "fearRating": 0,
+      "speedMod": 0
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава XII: Таланты, «Дух машины», стр. 168"
+  },
+  "_id": "sDuAOM8Bxlku7stA",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "xMwPvvl5pMGsKw0C",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "UZoPij9wI3EKLeD6",
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 10,
+              "label": "Благословение бура: Ремесло — Добыча за смену у добывающего узла",
+              "skillKey": "trade",
+              "askOnly": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782160740113,
+    "modifiedTime": 1786121976926,
+    "lastModifiedBy": "4Q6l1C4FQOMQVofr"
+  },
+  "_key": "!items!sDuAOM8Bxlku7stA"
+}

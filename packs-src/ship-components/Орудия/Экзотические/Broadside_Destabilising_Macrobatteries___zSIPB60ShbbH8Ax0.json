@@ -11,7 +11,7 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "Location Requirements: ПБ, ЛБ",
+    "aspects": "Location Requirements (ПБ, ЛБ), Non-lethal, Особое",
     "description": "<p>Легкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры</p>",
     "notes": "",
     "essential": false,
@@ -25,6 +25,9 @@
       {
         "key": "locationReq",
         "rating": "star,port"
+      },
+      {
+        "key": "nonLethal"
       }
     ],
     "hull": {
@@ -48,9 +51,11 @@
       "damage": "1d10+1",
       "crit": 0,
       "range": 5,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 72"
   },
   "_id": "zSIPB60ShbbH8Ax0",
   "effects": [],

@@ -6,13 +6,13 @@
   "system": {
     "kind": "voidShield",
     "power": 8,
-    "space": 1,
+    "space": 2,
     "sp": 0,
     "rarity": 0,
     "quality": "common",
     "hulls": "Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "",
-    "description": "",
+    "aspects": "Repulsion Effect",
+    "description": "<p>Эти стандартные массивы пустотных экранов были настроены так, чтобы лучше отталкивать звёздный мусор и обломки.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -49,7 +49,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пустотные щиты», стр. 57"
   },
   "_id": "Q5QKJ4LhRKzzg2qy",
   "effects": [],

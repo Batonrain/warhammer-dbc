@@ -11,20 +11,26 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Особое. PC (1, псайкеры). Control Features: Астропатия/+10",
-    "description": "",
+    "aspects": "Особое, PC (1; псайкеры), Control Features (+10/Астропатия)",
+    "description": "<p>У некоторых кораблей есть обширные камеры, специально предназначенные для усиления астропатических сигналов и повышения мощности и эффективности трансцендентного астропата корабля.</p><p><img src=\"systems/warhammer-dbc/assets/art/void/astropathic-choir-chambers-kamery-astropaticheskogo-hora.webp\" alt=\"Astropathic Choir-Chambers/Камеры астропатического хора\" width=\"499\" height=\"287\"><strong>Пси-локус:</strong> камеры подхватывают мысль астропата и уносят её дальше. Если астропат занимает этот Узел во время космического боя, дальность его психосил и корабельных техник увеличивается на 5 ПЕ. Однако безопасно в Камерах действует только один хор. Улучшение до <strong>Good.Q</strong> или <strong>Best.Q</strong> может вместо обычного эффекта поднять этот лимит до 2 или 3 хоров. Если же хоров больше, каждый хор сверх лимита вызывает Прорыв (Основная книга, раздел Феномены и Прорывы).</p>",
     "notes": "",
     "essential": true,
     "external": false,
     "damaged": false,
     "lcBonus": 0,
-    "pcBonus": 1,
+    "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
     "shipProps": [
       {
+        "key": "pc",
+        "rating": 1,
+        "rating2": "псайкеры"
+      },
+      {
         "key": "controlFeatures",
-        "rating": 10
+        "rating": 10,
+        "rating2": "Астропатия"
       }
     ],
     "hull": {
@@ -50,7 +56,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Астропатический узел», стр. 64"
   },
   "_id": "zqtmejXWMXQjGSW7",
   "effects": [],

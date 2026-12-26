@@ -22,6 +22,7 @@ import {
   TORN_OFF_DAMAGE_FORMULA, parasiticContactSourceUuid, parasiteHostsOf
 } from "../rules/parasite-trait.mjs";
 import { writeToTarget } from "../combat/gm-relay.mjs";
+import { handOffToGM } from "../combat/gm-run.mjs";
 import { spendActionPoints, apCostForActionType } from "../combat/action-economy.mjs";
 import { MAGGOT_PARASITE_CAPABILITY } from "../rules/maggot-parasite.mjs";
 import { captureNewHost } from "./maggot-parasite.mjs";
@@ -69,12 +70,13 @@ export async function leaveParasiticHost(parasiteActor) {
  * (стол вводит число — нет автоматического скана брони именно ТОЧКИ
  * контакта; естественное оружие может выбрать любую).
  */
-export async function beginParasiticContact(parasiteActor, { armorRounds = 0 } = {}) {
-  const target = [...(game.user?.targets ?? [])][0]?.actor ?? null;
+export async function beginParasiticContact(parasiteActor, { armorRounds = 0, target: given = null } = {}) {
+  const target = given ?? [...(game.user?.targets ?? [])][0]?.actor ?? null;
   if (!target) {
     ui.notifications?.warn("Нет выбранной цели — контакт не установлен.");
     return;
   }
+  if (handOffToGM(parasiteActor, "parasiticContact", { armorRounds, targetUuid: target.uuid }, [target])) return;
 
   const roll = await new Roll("1d5").evaluate();
   const bonus = Math.max(0, Number(armorRounds) || 0);

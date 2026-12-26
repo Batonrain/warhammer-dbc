@@ -11,8 +11,8 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Особое",
-    "description": "",
+    "aspects": "Heretech (Warp), Особое",
+    "description": "<p>Бесконечные богохульные псалмы и нескончаемые крики измученных душ создают нечестивую психическую какофонию.</p><p><strong>Вопли в варпе</strong>: псайкеры и навигаторы в 1 ПЕ от корабля (если он не Полуразрушен) получают штраф −10 ко всем тестам, включающим использование психических способностей и третьего глаза.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -21,7 +21,12 @@
     "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "heretech",
+        "rating": "Warp"
+      }
+    ],
     "hull": {
       "spaceMax": 0,
       "powerGen": 0,
@@ -45,7 +50,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Варп», стр. 102"
   },
   "_id": "UJ3rp7VFp9OVAJc1",
   "effects": [],

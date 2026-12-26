@@ -178,7 +178,7 @@ export async function applyWallOfDiscord(actor, casterToken) {
     const prone = await knockProne(target, actor);
     const dest = wallPushDestination(casterToken, tokenDoc, grid, geom.knockback);
     const pushed = await writeToTarget(target, { kind: "wallPush", tokenUuid: tokenDoc.uuid, x: dest.x, y: dest.y }, actor);
-    lines.push(`${esc(target.name)}: ${verdict} — ${prone ? "Ничком" : "Ничком не наложено"}, ${pushed ? `отброшен(а) на ${geom.knockback} м` : "отброс записать некому (нет ГМа)"}`);
+    lines.push(`${esc(target.name)}: ${verdict} — ${prone ? "Ничком" : "Ничком не наложено"}, ${pushed ? `отброшен(а) на ${geom.knockback} м` : "отброс записать некому (нет МИ)"}`);
   }
   await postTestCard(actor, {
     icon: rollIcon("bolt", "#c98bff"), title: `Стена Диссонанса — ${esc(actor.name)} (радиус ${geom.radius} м)`,
@@ -245,13 +245,13 @@ export async function resolveSingForMe(torturer, victim, { onlookers = [], tortu
     tNote,
     `<div>${rollIcon("target", "#8a8a8a")}${esc(victim.name)}: <b>${vRv}</b> vs ${vThr} ${theirs.success ? "(успех)" : "(провал)"}${vMods.auto && vRv > vThr ? ` — ${esc(vMods.auto.label)}` : ""}</div>`,
     vNote,
-    `<div>${rollIcon("skull", "#ff6b6b")}${esc(victim.name)} получает <b>${dmgRoll.total}</b> (${SING_FOR_ME_DAMAGE}) непоглощаемого R урона${hurt ? "" : " — записать некому (нет ГМа), спишите вручную"}.</div>`
+    `<div>${rollIcon("skull", "#ff6b6b")}${esc(victim.name)} получает <b>${dmgRoll.total}</b> (${SING_FOR_ME_DAMAGE}) непоглощаемого R урона${hurt ? "" : " — записать некому (нет МИ), спишите вручную"}.</div>`
   ];
   if (success) {
     const boon = [torturer, ...onlookers];
     for (const a of boon) {
       const ok = await writeToTarget(a, { kind: "singForMeBoon" }, torturer);
-      lines.push(`<div>${esc(a.name)}: +1 Очко Бесчестия, вся Усталость снята${ok ? "" : " — записать некому (нет ГМа)"}</div>`);
+      lines.push(`<div>${esc(a.name)}: +1 Очко Бесчестия, вся Усталость снята${ok ? "" : " — записать некому (нет МИ)"}</div>`);
     }
   } else {
     lines.push(`<div><b>Жертва выстояла</b> — наслаждения не вышло.</div>`);

@@ -1,0 +1,51 @@
+{
+  "name": "Нечеловеческое лицо",
+  "type": "mutation",
+  "img": "systems/warhammer-dbc/assets/item-icons/mutation.svg",
+  "folder": "crvl68G5Aviuzksx",
+  "system": {
+    "benefit": "Ваше лицо не похоже на человеческое. Нос превратился в два разреза, уши — в небольшие отверстия, а глаза больше не моргают. Вы получаете черту Fear (1).",
+    "roll": "71–75",
+    "source": "Таблица Мутаций навигаторов",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Мутации навигаторов», стр. 151",
+    "notes": ""
+  },
+  "_id": "r8SyBohDzNKfiuzq",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "navMut71",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "navMut71-0",
+              "kind": "trait",
+              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.ntYh2fH5Tv8GH4qA",
+              "sourceName": "Fear / Страх (X)",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+              "sourceHasRating": true,
+              "rating": 1,
+              "specialization": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!r8SyBohDzNKfiuzq"
+}

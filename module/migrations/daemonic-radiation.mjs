@@ -192,7 +192,7 @@ async function migrateOneActor(actor, ctx, items = actor.items) {
  * нечего»: иначе версия встала бы навсегда над пустым прогоном.
  */
 export async function migrateDaemonicRadiation({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Иммунитеты Daemonic: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Иммунитеты Daemonic: только для МИ."); return; }
   const ctx = buildDaemonicContext(await allItemPackDocs());
   if (!daemonicContextComplete(ctx)) {
     const missing = DAEMONIC_IMMUNITIES.filter(imm => !ctx.groups[imm.key]).map(imm => imm.label).join(", ");

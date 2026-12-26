@@ -99,7 +99,7 @@ function confirmUnmet(doc, check) {
         <p>Персонаж не отвечает требованиям Элитного архетипа:</p>
         <ul class="elite-warn-list">${list.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
         ${check.manual.length
-          ? `<p class="elite-warn-manual">Проверяется ГМом: ${check.manual.map(esc).join("; ")}</p>` : ""}
+          ? `<p class="elite-warn-manual">Проверяется МИ: ${check.manual.map(esc).join("; ")}</p>` : ""}
         <p>Взять всё равно?</p>
       </form>`,
       buttons: {

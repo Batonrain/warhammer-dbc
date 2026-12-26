@@ -5,14 +5,14 @@
   "folder": "XQTwqV10jlH7dy8I",
   "system": {
     "kind": "drive",
-    "power": -65,
+    "power": -69,
     "space": 14,
     "sp": 2,
     "rarity": 2,
     "quality": "common",
     "hulls": "Лёгкие крейсеры",
     "aspects": "",
-    "description": "",
+    "description": "<p>Верфи Юпитера производят этот плазменный двигатель скудными партиями, зарезервировав его для военных кораблей, которые должны выдерживать экстремальную потребность в обширных стрелковых вооружениях.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -45,7 +45,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Плазменные двигатели», стр. 53"
   },
   "_id": "J8Jan0DMSrerVonT",
   "effects": [],

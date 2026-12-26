@@ -420,3 +420,23 @@
 .warhammer-dbc.vehicle-sheet .veh-crit-summary { color: var(--cg); text-transform: uppercase; letter-spacing: 0.05em; }
 .warhammer-dbc.vehicle-sheet .veh-crit-lvl { color: var(--cg); text-shadow: 0 0 5px rgba(77,255,166,0.4); }
 .warhammer-dbc.vehicle-sheet .veh-hit-table th { background: linear-gradient(180deg, rgba(77,255,166,0.15), rgba(77,255,166,0.03)); color: #b6ffd8; text-shadow: 0 0 5px rgba(77,255,166,0.35); }
+
+/* ── Раскладка «Стойка» (гайдлайн session-state/ui-gajdlajn-listov.md) ──────────── */
+.wh-slate.vehicle-sheet:not(.minimized) { min-width: 900px; min-height: 480px; }
+.wh-slate.vehicle-sheet .b-rail .header-cell:is(.veh-struct-cell, .veh-defence-cell) { flex-wrap: wrap; }
+.wh-slate.vehicle-sheet .b-rail .header-cell.veh-gauge { border: 0; border-top: 1px solid var(--cg-line); box-shadow: none; background: none; }
+.wh-slate.vehicle-sheet .b-rail .veh-struct-vals input { width: 40px; height: 22px; font-size: 1em; }
+.wh-slate.vehicle-sheet .b-rail .veh-struct-bar { flex: 1 1 100%; height: 4px; margin: 2px 0 0; }
+.wh-slate.vehicle-sheet .b-rail .veh-struct-foot { flex: 1 1 100%; display: flex; justify-content: space-between; align-items: center; margin: 0; }
+.wh-slate.vehicle-sheet .b-rail .veh-struct-crit input { width: 34px; height: 20px; }
+.wh-slate.vehicle-sheet .b-rail .veh-defence-cell > :not(label) { flex: 1 1 100%; }
+.wh-slate.vehicle-sheet .b-rail .veh-void-shields { margin: 0; }
+/* Страницы: плоские разделы с подчёркнутым заголовком, как «Досье» Персонажа. */
+.wh-slate.vehicle-sheet .sheet-body .veh-panel { border: 0; border-radius: 0; padding: 0; background: none; box-shadow: none; }
+.wh-slate.vehicle-sheet .sheet-body .veh-states-panel.veh-panel { box-shadow: none; }
+.wh-slate.vehicle-sheet .sheet-body .veh-panel::before,
+.wh-slate.vehicle-sheet .sheet-body .veh-panel::after { display: none; }
+.wh-slate.vehicle-sheet .sheet-body :is(.veh-panel-title, .veh-section-head) {
+  font-size: 0.86em; text-shadow: none; padding-bottom: 5px; border-bottom: 1px solid var(--cg-line);
+}
+.wh-slate.vehicle-sheet .veh-overview-grid { gap: 22px 28px; }

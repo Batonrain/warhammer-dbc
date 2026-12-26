@@ -33,7 +33,7 @@ async function migrateOne(owner, items, lib) {
 }
 
 export async function migrateVehicleWeaponRange({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Дальность орудий техники: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Дальность орудий техники: только для МИ."); return; }
   const pack = game.packs?.get("warhammer-dbc.vehicle-weapons");
   const docs = pack ? await pack.getDocuments() : [];
   const lib = new Map(docs.filter(d => d.type === "weapon").map(d => [d.name.trim().toLowerCase(), Number(d.system?.range) || 0]));

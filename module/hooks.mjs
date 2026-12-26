@@ -3,7 +3,8 @@ import { sizeOf } from "./rules/predicates.mjs";
 import { swappedDamage } from "./rules/die-swap.mjs";
 import { SALTS_FLAG, saltsWardedCorruption, saltsWardEnds } from "./rules/cleansing-salts.mjs";
 import { NO_HEAL_FLAG, ASPHYX_FLAG, markActive, roundsMark, blockWoundRecovery, isAsphyxAmmoName, asphyxPiercesImmunity } from "./rules/ammo-hit.mjs";
-import { coalesced, stepRunner } from "./helpers/serial-queue.mjs";
+import { coalesced, stepRunner, sweepEveryMinute } from "./helpers/serial-queue.mjs";
+import { needsTimeSweep } from "./rules/time-sweep-gate.mjs";
 import { _tokenRelationshipOf, _performDodge, _performParry, _performSprayCancel, _performCompression, _performExtendBodyPart, _performEtherealSwarm, _performPsychicParry, COUNTER_ATTACK_CAPABILITY } from "./combat/defense.mjs";
 import { clearBloodOfHeroes } from "./combat/fate-abilities.mjs";
 import { clearMomentum } from "./combat/momentum.mjs";
@@ -35,7 +36,7 @@ import { painIsPleasureTurnEnd, clearPainIsPleasure } from "./combat/noise-marin
 import { processMiasmaTurnStart, resolvePlagueMarineCombatEnd, rollAbominableFear, processWastelandRequest } from "./combat/plague-marine.mjs";
 import { syncNexusInitiatives, regenerationTurnStart, rollRegeneration, regenerationReplacedSuccess, usePsychicEcho, clearRebornStupor } from "./combat/rubric-sorcerer.mjs";
 import { syncTraitShields, needsTraitShieldSync } from "./combat/trait-shield.mjs";
-import { syncMechanicumImplants, releaseCellDemon, clearWhipOnCombatEnd, runDownTurnStart } from "./combat/warpsmith.mjs";
+import { syncMechanicumImplants, releaseCellDemon, clearWhipOnCombatEnd, runDownTurnStart, refreshRunDownHelpless } from "./combat/warpsmith.mjs";
 import { isCellDevice } from "./rules/warpsmith.mjs";
 import { offerStatusResist } from "./combat/status-resist.mjs";
 import { useFinalPush, useNeverDie, usePainIllusion, useUnstoppableWrath, finalPushTurnEnd, finalPushCombatEnd,
@@ -192,7 +193,7 @@ import { clearAdaptationBonuses } from "./combat/adaptation.mjs";
 import { clearEyeOfEnvyOnCombatEnd } from "./rules/eye-of-envy.mjs";
 import { clearExpiredTempGrants } from "./rules/temp-grant.mjs";
 import { clearExpiredPsyTimed } from "./combat/psychic-sustain.mjs";
-import { sweepMemoryThief } from "./apps/omophagea.mjs";
+import { sweepMemoryThief, COGITOR_KNOWLEDGE_FLAG } from "./apps/omophagea.mjs";
 import { sweepExpiredControl, releaseControlOnCombatEnd } from "./rules/actor-control.mjs";
 import { controlDirty, syncControl, syncAvatarControl, controllerDied, controlSourceChanged, plateChanged, plateClock, controlInitiative, controlActorGone, controlReady, sweepCombatControl } from "./combat/actor-control-sync.mjs";
 import { checkMimicWireSurgery, cutMimicWire, startMimicWireSurgery, confirmMimicWireExtraction, captureWithMimicWire } from "./apps/volunteer-actor.mjs";
@@ -257,7 +258,7 @@ import { skillTotal, resolveVaultContestClick, declareLegacyBraveHeartMove, reso
 import { showHealingDialog } from "./sheets/tabs/healing.mjs";
 import { rollInfoguard } from "./apps/infoguard.mjs";
 import { CHARACTERISTICS } from "./constants/characteristics.mjs";
-import { SKILLS_DEF } from "./constants/skills.mjs";
+import { SKILLS_DEF, GROUP_SKILLS_DEF } from "./constants/skills.mjs";
 import { warnSkillBlockedUntrained } from "./rules/skill-untrained.mjs";
 import { performUnarmedRiposte, UNARMED_RIPOSTE_USED_FLAG } from "./combat/unarmed-combat.mjs";
 import { resolveResistClick, resolvePirouetteClick } from "./combat/opposed-contest.mjs";
@@ -343,6 +344,8 @@ import { jacksToDisconnect } from "./rules/autosense-jacks.mjs";
 import { nurgleIconTurnStart } from "./combat/exalted-icon.mjs";
 import { hasDarkArts } from "./rules/warlock-talents.mjs";
 import { testOutcome } from "./rules/roll-outcome.mjs";
+import { actorsInPlay } from "./rules/psy-casters.mjs";
+import { rollModeData } from "./helpers/test-card.mjs";
 
 // Последний обработанный ходящий на Combat.id — экономика действий (см. блок
 // updateCombat ниже) сама отслеживает, чей Ход только что закончился.
@@ -465,10 +468,21 @@ export function registerHooks() {
     if (typeof sheet?._rollSkill !== "function") {
       return ui.notifications?.warn(`У актора «${executorActor.name}» нет обычного листа персонажа — тест навыка так не открыть.`);
     }
+    // Групповой навык — по рангам исполнителя; нет специализации — −20 к характеристике,
+    // а без обучения нельзя (Запретные знания) — теста нет.
+    if (testKind === "groupSkill" && payload.group) {
+      const { skillTotalWith } = await import("./combat/mech1-rolls.mjs");
+      const { group, specialty } = payload;
+      const total = skillTotalWith(executorActor, { group, specialty: specialty || "" });
+      if (total == null) return ui.notifications?.warn(`${executorActor.name}: ${label} нельзя использовать неизученным — тест не проводится.`);
+      return sheet._rollSkill(label, total, GROUP_SKILLS_DEF[group]?.char ?? charKey ?? "int", { group, specialty },
+        { effectTargetActor, presetModifier: Number(presetModifier) || 0 });
+    }
     if (warnSkillBlockedUntrained(executorActor, skillKey)) return;
     const def = SKILLS_DEF[skillKey];
     const total = executorActor.system.skills?.[skillKey]?.total ?? -20;
-    return sheet._rollSkill(label, total, def?.char ?? charKey ?? "ag", { skill: skillKey }, { effectTargetActor });
+    return sheet._rollSkill(label, total, def?.char ?? charKey ?? "ag", { skill: skillKey },
+      { effectTargetActor, presetModifier: Number(presetModifier) || 0 });
   });
 
   // Ответ соперника во встречном тесте (wdbc-j814) — не «тест за другого»,
@@ -955,13 +969,13 @@ export function registerHooks() {
       btn.addEventListener("click", async ev => {
         ev.preventDefault();
         const el = ev.currentTarget;
-        if (!game.user.isGM) { ui.notifications?.warn("Забрать Миньона под контроль может только ГМ."); return; }
+        if (!game.user.isGM) { ui.notifications?.warn("Забрать Миньона под контроль может только МИ."); return; }
         const actor = await fromUuid(el.dataset.actorUuid).catch(() => null);
         if (!actor) { ui.notifications?.warn("Миньон не найден."); return; }
         const { seizeMinion } = await import("./combat/minion-gm-control.mjs");
         if (await seizeMinion(actor)) {
           el.disabled = true;
-          ui.notifications?.info(`${actor.name}: под контролем ГМа до конца боя.`);
+          ui.notifications?.info(`${actor.name}: под контролем МИ до конца боя.`);
         }
       });
     });
@@ -1005,7 +1019,7 @@ export function registerHooks() {
         const attacker = await fromUuid(el.dataset.attackerUuid || "").catch(() => null);
         const weapon = await fromUuid(el.dataset.weaponUuid || "").catch(() => null);
         if (!attacker || !weapon) return ui.notifications.warn("⚠️ Атакующий или его оружие не найдены.");
-        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Разрубить проводит владелец атакующего (или ГМ).");
+        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Разрубить проводит владелец атакующего (или МИ).");
         if (cardOnceUsed(message, CLEAVE_CARD_FLAG)) return ui.notifications.warn("Разрубить с этой карточки уже использовано.");
         game.user.targets.forEach(t => t.setTarget(false, { user: game.user, releaseOthers: false }));
         await attacker.sheet._showAttackDialog?.(weapon, { modifier: CLEAVE_PENALTY, forceBase: "standard", cleave: true,
@@ -1036,7 +1050,7 @@ export function registerHooks() {
         const defender = await fromUuid(el.dataset.defenderUuid || "").catch(() => null);
         const binderWeapon = await fromUuid(el.dataset.attackerWeaponUuid || "").catch(() => null);
         if (!attacker || !defender || !binderWeapon) return ui.notifications.warn("⚠️ Атакующий, парировавший или оружие не найдены.");
-        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Сцепление проводит владелец атакующего (или ГМ).");
+        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Сцепление проводит владелец атакующего (или МИ).");
         if (cardOnceUsed(message, BLADE_BINDING_CARD_FLAG)) return ui.notifications.warn("Сцепление с этой карточки уже использовано.");
         await startBladeBinding(attacker, defender, {
           binderWeapon, parryWeaponId: el.dataset.parryWeaponId || "",
@@ -1056,7 +1070,7 @@ export function registerHooks() {
         const attacker = await fromUuid(el.dataset.attackerUuid || "").catch(() => null);
         const weapon = await fromUuid(el.dataset.weaponUuid || "").catch(() => null);
         if (!attacker || !weapon) return ui.notifications.warn("⚠️ Атакующий или его оружие не найдены.");
-        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Жнеца проводит владелец атакующего (или ГМ).");
+        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Жнеца проводит владелец атакующего (или МИ).");
         if (cardOnceUsed(message, REAPER_CARD_FLAG)) return ui.notifications.warn("Жнец с этой карточки уже использован.");
         const opened = await startReaperFollow(attacker, weapon, {
           killedTokenUuid: el.dataset.killedTokenUuid || "",
@@ -1075,7 +1089,7 @@ export function registerHooks() {
       btn.addEventListener("click", async ev => {
         ev.preventDefault();
         const el = ev.currentTarget;
-        if (!game.user.isGM) return ui.notifications.warn("⚠️ Трофей засчитывает ГМ — достойна ли цель, решает он.");
+        if (!game.user.isGM) return ui.notifications.warn("⚠️ Трофей засчитывает МИ — достойна ли цель, решает он.");
         const killer = await fromUuid(el.dataset.killerUuid || "").catch(() => null);
         if (!killer) return ui.notifications.warn("⚠️ Убийца не найден.");
         let outcome = null;
@@ -1102,7 +1116,7 @@ export function registerHooks() {
       btn.addEventListener("click", async ev => {
         ev.preventDefault();
         const el = ev.currentTarget;
-        if (!game.user.isGM) return ui.notifications.warn("⚠️ Трофеи Приговора возвращает ГМ — приговор оценивает он.");
+        if (!game.user.isGM) return ui.notifications.warn("⚠️ Трофеи Приговора возвращает МИ — приговор оценивает он.");
         const killer = await fromUuid(el.dataset.killerUuid || "").catch(() => null);
         if (!killer) return ui.notifications.warn("⚠️ Убийца не найден.");
         let outcome = null;
@@ -1126,7 +1140,7 @@ export function registerHooks() {
         const attacker = await fromUuid(el.dataset.attackerUuid || "").catch(() => null);
         const weapon = await fromUuid(el.dataset.weaponUuid || "").catch(() => null);
         if (!attacker || !weapon) return ui.notifications.warn("⚠️ Атакующий или его оружие не найдены.");
-        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Казнь проводит владелец атакующего (или ГМ).");
+        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Казнь проводит владелец атакующего (или МИ).");
         if (cardOnceUsed(message, EXECUTION_CARD_FLAG)) return ui.notifications.warn("Казнь с этой карточки уже использована.");
         await startExecutionFollow(attacker, weapon, {
           targetUuid: el.dataset.targetUuid || "", targetTokenUuid: el.dataset.targetTokenUuid || "",
@@ -1175,7 +1189,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const target = await fromUuid(el.dataset.targetUuid || "").then(d => d?.actor ?? d).catch(() => null);
         if (!target) return ui.notifications.warn("⚠️ Цель Страха не найдена.");
-        if (!target.isOwner) return ui.notifications.warn("⚠️ Тест Страха бросает владелец цели (или ГМ).");
+        if (!target.isOwner) return ui.notifications.warn("⚠️ Тест Страха бросает владелец цели (или МИ).");
         el.disabled = true;
         await rollAbominableFear(target, el.dataset.fearRating);
       });
@@ -1188,7 +1202,7 @@ export function registerHooks() {
         ev.preventDefault();
         const el = ev.currentTarget;
         const actor = await fromUuid(el.dataset.actorUuid || "").catch(() => null);
-        if (!actor?.isOwner) return ui.notifications.warn("Решает владелец Повелителя Червей (или ГМ).");
+        if (!actor?.isOwner) return ui.notifications.warn("Решает владелец Повелителя Червей (или МИ).");
         const done = await runCardOnce(message, "wormUpkeepDone", () => wormUpkeep(actor, el.dataset.mode || ""),
           "Эта карточка поддержания Роя уже решена.");
         if (done) el.closest(".roll-defense-btns")?.querySelectorAll("button").forEach(b => { b.disabled = true; });
@@ -1201,7 +1215,7 @@ export function registerHooks() {
       btn.addEventListener("click", async ev => {
         ev.preventDefault();
         const el = ev.currentTarget;
-        if (!game.user?.isGM) return ui.notifications.warn("Исход ломки решает ГМ.");
+        if (!game.user?.isGM) return ui.notifications.warn("Исход ломки решает МИ.");
         const actor = await fromUuid(el.dataset.actorUuid || "").catch(() => null);
         const { resolveMonodevotantWithdrawal } = await import("./combat/monodevotant.mjs");
         const done = await runCardOnce(message, "monodevotantDone", () => resolveMonodevotantWithdrawal(actor, el.dataset.mode || ""),
@@ -1218,7 +1232,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const doc = await fromUuid(el.dataset.actorUuid).catch(() => null);
         const target = doc?.actor ?? doc;
-        if (!target?.isOwner) return ui.notifications.warn("Регенерацию бросает владелец (или ГМ).");
+        if (!target?.isOwner) return ui.notifications.warn("Регенерацию бросает владелец (или МИ).");
         const auto = el.dataset.auto === "1";
         const done = await runCardOnce(message, "regenerationDone", () => rollRegeneration(target, { auto }).then(() => true),
           "Эта карточка Регенерации уже решена.");
@@ -1231,7 +1245,7 @@ export function registerHooks() {
       btn.addEventListener("click", async ev => {
         ev.preventDefault();
         const el = ev.currentTarget;
-        if (!game.user.isGM) return ui.notifications.warn("Демона по этой карточке выбирает ГМ.");
+        if (!game.user.isGM) return ui.notifications.warn("Демона по этой карточке выбирает МИ.");
         const done = await runCardOnce(message, "martyrDemonPicked", () => gmPickMartyrDemon(el.dataset.apostleUuid, el.dataset.faithfulUuid),
           "Демон по этой карточке уже выбран.");
         if (done) el.disabled = true;
@@ -1243,7 +1257,7 @@ export function registerHooks() {
       btn.addEventListener("click", async ev => {
         ev.preventDefault();
         const el = ev.currentTarget;
-        if (!game.user.isGM) return ui.notifications.warn("Ответ Богов выбирает ГМ.");
+        if (!game.user.isGM) return ui.notifications.warn("Ответ Богов выбирает МИ.");
         const doc = await fromUuid(el.dataset.actorUuid).catch(() => null);
         const apostle = doc?.actor ?? doc;
         if (!apostle) return ui.notifications.warn("Апостол не найден.");
@@ -1264,7 +1278,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const doc = await fromUuid(el.dataset.actorUuid).catch(() => null);
         const caster = doc?.actor ?? doc;
-        if (!caster?.isOwner) return ui.notifications.warn("Эхо применяет владелец колдуна (или ГМ).");
+        if (!caster?.isOwner) return ui.notifications.warn("Эхо применяет владелец колдуна (или МИ).");
         const done = await runCardOnce(message, "psychicEchoUsed", () => usePsychicEcho(caster),
           "Эхо с этой карточки уже применено.");
         if (done) el.disabled = true;
@@ -1278,7 +1292,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const killer = await fromUuid(el.dataset.killerUuid || "").catch(() => null);
         if (!killer) return ui.notifications.warn("⚠️ Убийца не найден.");
-        if (!game.user.isGM && !killer.isOwner) return ui.notifications.warn("⚠️ Страх (2) выдаёт ГМ или владелец убийцы.");
+        if (!game.user.isGM && !killer.isOwner) return ui.notifications.warn("⚠️ Страх (2) выдаёт МИ или владелец убийцы.");
         const done = await runCardOnce(message, FINAL_EXECUTION_FEAR_CARD_FLAG, () => grantFinalExecutionFear(killer),
           "Страх (2) с этой карточки уже выдан.");
         if (done) el.disabled = true;
@@ -1297,7 +1311,7 @@ export function registerHooks() {
         const weapon = await fromUuid(el.dataset.weaponUuid || "").catch(() => null);
         const target = await fromUuid(el.dataset.targetUuid || "").catch(() => null);
         if (!attacker || !weapon) return ui.notifications.warn("⚠️ Атакующий или его оружие не найдены.");
-        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Свободную атаку Рисовки проводит владелец атакующего (или ГМ).");
+        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Свободную атаку Рисовки проводит владелец атакующего (или МИ).");
         if (cardOnceUsed(message, SHOW_OFF_CARD_FLAG)) return ui.notifications.warn("Свободная атака с этой карточки уже использована.");
         const token = canvas.tokens?.placeables?.find(t => t.actor?.uuid === target?.uuid);
         game.user.targets.forEach(t => t.setTarget(false, { user: game.user, releaseOthers: false }));
@@ -1331,7 +1345,7 @@ export function registerHooks() {
         const attacker = await fromUuid(el.dataset.attackerUuid || "").catch(() => null);
         const weapon = await fromUuid(el.dataset.weaponUuid || "").catch(() => null);
         if (!attacker || !weapon) return ui.notifications.warn("⚠️ Атакующий или его оружие не найдены.");
-        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Упорство проводит владелец атакующего (или ГМ).");
+        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Упорство проводит владелец атакующего (или МИ).");
         const state = {
           attacksThisTurn: Number(attacker.getFlag("warhammer-dbc", "attackActionsThisTurn")) || 0,
           damageDealt: !!attacker.getFlag("warhammer-dbc", MELEE_DAMAGE_DEALT_FLAG)
@@ -1374,7 +1388,7 @@ export function registerHooks() {
         const attacker = await fromUuid(el.dataset.attackerUuid || "").catch(() => null);
         const target = await fromUuid(el.dataset.targetUuid || "").catch(() => null);
         if (!attacker || !target) return ui.notifications.warn("⚠️ Атакующий или цель не найдены.");
-        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Подрезать Сухожилья проводит владелец атакующего (или ГМ).");
+        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Подрезать Сухожилья проводит владелец атакующего (или МИ).");
         if (!isRoundCapabilityAvailable(attacker, HAMSTRING_ROUND_FLAG)) {
           return ui.notifications.warn("⚠️ Подрезать Сухожилья уже использовано в этом Раунде.");
         }
@@ -1401,7 +1415,7 @@ export function registerHooks() {
         const attacker = await fromUuid(el.dataset.attackerUuid || "").catch(() => null);
         const weapon = await fromUuid(el.dataset.weaponUuid || "").catch(() => null);
         if (!attacker || !weapon) return ui.notifications.warn("⚠️ Атакующий или его оружие не найдены.");
-        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Яростный Штурм проводит владелец атакующего (или ГМ).");
+        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Яростный Штурм проводит владелец атакующего (или МИ).");
         if (cardOnceUsed(message, FURIOUS_ASSAULT_CARD_FLAG)) return ui.notifications.warn("Яростный Штурм с этой карточки уже использован.");
         const technique = el.dataset.technique || "";
         // Цель не сбрасывается: «еще одну атаку» книга ведёт по той же цели (игрок вправе выбрать другую).
@@ -1425,7 +1439,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const attacker = await fromUuid(el.dataset.attackerUuid || "").catch(() => null);
         if (!attacker) return ui.notifications.warn("⚠️ Боксёр карточки не найден.");
-        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Тяжёлый Хук проводит владелец персонажа (или ГМ).");
+        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Тяжёлый Хук проводит владелец персонажа (или МИ).");
         if (cardOnceUsed(onceMsg, HAYMAKER_CARD_FLAG)) return ui.notifications.warn("Тяжёлый Хук с этой атаки уже проведён.");
         const { startHaymaker } = await import("./combat/pugilist-strikes.mjs");
         await startHaymaker(attacker, el.dataset.targetUuid || "", {
@@ -1442,7 +1456,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const actor = await fromUuid(el.dataset.attackerUuid || "").catch(() => null);
         if (!actor) return ui.notifications.warn("⚠️ Боксёр карточки не найден.");
-        if (!actor.isOwner) return ui.notifications.warn("⚠️ Давление проводит владелец персонажа (или ГМ).");
+        if (!actor.isOwner) return ui.notifications.warn("⚠️ Давление проводит владелец персонажа (или МИ).");
         if (cardOnceUsed(message, GOADING_CARD_FLAG)) return ui.notifications.warn("Давление с этой карточки уже проведено.");
         const { startGoadingPress } = await import("./combat/pugilist-strikes.mjs");
         await startGoadingPress(actor, el.dataset.targetUuid || "", {
@@ -1460,7 +1474,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const actor = await fromUuid(el.dataset.actorUuid || "").catch(() => null);
         if (!actor) return ui.notifications.warn("⚠️ Борец карточки не найден.");
-        if (!actor.isOwner) return ui.notifications.warn("⚠️ Удар с Колена проводит владелец персонажа (или ГМ).");
+        if (!actor.isOwner) return ui.notifications.warn("⚠️ Удар с Колена проводит владелец персонажа (или МИ).");
         if (cardOnceUsed(message, KNEE_STRIKE_CARD_FLAG)) return ui.notifications.warn("Удар с Колена с этой карточки уже нанесён.");
         const { startKneeStrike } = await import("./combat/pugilist-strikes.mjs");
         await startKneeStrike(actor, { head: el.dataset.head === "1", messageId: message.id });
@@ -1478,7 +1492,7 @@ export function registerHooks() {
         const attacker = await fromUuid(ev.currentTarget.dataset.attackerUuid || "").catch(() => null);
         if (!attacker) return ui.notifications.warn("⚠️ Носитель Таланта не найден.");
         if (cardOnceUsed(message, "attackRerolled")) return ui.notifications.warn("Эта атака переброшена — подведите итог на новой карточке.");
-        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Итог Таланта подводит владелец персонажа (или ГМ).");
+        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Итог Таланта подводит владелец персонажа (или МИ).");
         if (cardOnceUsed(message, ONE_WILL_GO_DOWN_CARD_FLAG)) return ui.notifications.warn("Итог Один Из Нас Падёт с этой карточки уже подведён.");
         const choice = await foundry.applications.api.DialogV2.wait({
           window: { title: "Один Из Нас Падёт — итог удара" },
@@ -1773,7 +1787,7 @@ export function registerHooks() {
         const attacker = await fromUuid(el.dataset.attackerUuid || "").catch(() => null);
         const defender = await fromUuid(el.dataset.defenderUuid || "").catch(() => null);
         if (!attacker || !defender) return ui.notifications.warn("⚠️ Атакующий или парировавший не найден.");
-        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Пересилить проводит владелец атакующего (или ГМ).");
+        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Пересилить проводит владелец атакующего (или МИ).");
         if (cardOnceUsed(message, OVERPOWER_CARD_FLAG)) return ui.notifications.warn("Пересилить с этой карточки уже использовано.");
         await startOverpower(attacker, defender, {
           pay: () => runCardOnce(message, OVERPOWER_CARD_FLAG, async () => true, "Пересилить с этой карточки уже использовано.")
@@ -1989,7 +2003,7 @@ export function registerHooks() {
         const targetUuid = ev.currentTarget.dataset.targetUuid || "";
         const actor = attackerUuid ? (await fromUuid(attackerUuid).catch(() => null)) : null;
         if (!actor) return ui.notifications.warn("⚠️ Пинающий персонаж карточки не найден.");
-        if (!actor.isOwner) return ui.notifications.warn("⚠️ Пинок с Разворота проводит владелец персонажа (или ГМ).");
+        if (!actor.isOwner) return ui.notifications.warn("⚠️ Пинок с Разворота проводит владелец персонажа (или МИ).");
         if (cardOnceUsed(message, "roundhouseUsed")) return ui.notifications.warn("Пинок с Разворота с этой карточки уже проведён.");
         const { startRoundhouse } = await import("./combat/roundhouse.mjs");
         await startRoundhouse(actor, {
@@ -2009,7 +2023,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const actor = el.dataset.actorUuid ? (await fromUuid(el.dataset.actorUuid).catch(() => null)) : null;
         if (!actor) return ui.notifications.warn("⚠️ Борец карточки не найден.");
-        if (!actor.isOwner) return ui.notifications.warn("⚠️ Швырнуть проводит владелец персонажа (или ГМ).");
+        if (!actor.isOwner) return ui.notifications.warn("⚠️ Швырнуть проводит владелец персонажа (или МИ).");
         const { slamAction } = await import("./combat/grapple.mjs");
         await runCardOnce(message, "slamUsed", () => slamAction(actor, el.dataset.mode),
           "Швырнуть с этой карточки уже использован.");
@@ -2027,7 +2041,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const actor = el.dataset.actorUuid ? (await fromUuid(el.dataset.actorUuid).catch(() => null)) : null;
         if (!actor) return ui.notifications.warn("⚠️ Борец карточки не найден.");
-        if (!actor.isOwner) return ui.notifications.warn("⚠️ Наскок проводит владелец персонажа (или ГМ).");
+        if (!actor.isOwner) return ui.notifications.warn("⚠️ Наскок проводит владелец персонажа (или МИ).");
         if (cardOnceUsed(message, onceKey)) return ui.notifications.warn("Эта часть Наскока уже проведена.");
         const { pounceAction } = await import("./combat/grapple.mjs");
         await pounceAction(actor, el.dataset.stage, {
@@ -2046,7 +2060,7 @@ export function registerHooks() {
         const attacker = el.dataset.attackerUuid ? (await fromUuid(el.dataset.attackerUuid).catch(() => null)) : null;
         const weapon = el.dataset.weaponUuid ? (await fromUuid(el.dataset.weaponUuid).catch(() => null)) : null;
         if (!attacker || !weapon) return ui.notifications.warn("⚠️ Оружие цели или нападавший карточки не найдены.");
-        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Саботаж применяет владелец нападавшего (или ГМ).");
+        if (!attacker.isOwner) return ui.notifications.warn("⚠️ Саботаж применяет владелец нападавшего (или МИ).");
         const { applySabotage } = await import("./combat/sabotage.mjs");
         await runCardOnce(message, "sabotageApplied", () => applySabotage(attacker, weapon, { knife: attacker.items?.get(el.dataset.knifeId) ?? null }),
           "Саботаж с этой карточки уже применён.");
@@ -2060,7 +2074,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const actor = el.dataset.jockeyUuid ? (await fromUuid(el.dataset.jockeyUuid).catch(() => null)) : null;
         if (!actor) return ui.notifications.warn("⚠️ Жокей карточки не найден.");
-        if (!actor.isOwner) return ui.notifications.warn("⚠️ Спешивается владелец персонажа (или ГМ).");
+        if (!actor.isOwner) return ui.notifications.warn("⚠️ Спешивается владелец персонажа (или МИ).");
         el.disabled = true;
         const { endJockey } = await import("./combat/jockey.mjs");
         await endJockey(actor);
@@ -2311,7 +2325,7 @@ export function registerHooks() {
         const ds = el.dataset;
         const actor = await fromUuid(ds.actorUuid).catch(() => null);
         if (!actor?.isOwner) {
-          return ui.notifications.warn("Тест проходит владелец всадника (или ГМ).");
+          return ui.notifications.warn("Тест проходит владелец всадника (или МИ).");
         }
         const reroll = el.classList.contains("wh-saddle-reroll-btn");
         if (reroll) el.disabled = true;
@@ -2332,7 +2346,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const actor = await fromUuid(el.dataset.actorUuid).catch(() => null);
         if (!actor?.isOwner) {
-          return ui.notifications.warn("Тест проходит владелец всадника (или ГМ).");
+          return ui.notifications.warn("Тест проходит владелец всадника (или МИ).");
         }
         // Кнопка стоит в карточке ДО Избеганий, а Талант работает после них и тратит
         // попытку из ½P.b за Раунд — нажатая рано, она сожгла бы попытку впустую.
@@ -2352,7 +2366,7 @@ export function registerHooks() {
         ev.preventDefault();
         const el = ev.currentTarget;
         const actor = await fromUuid(el.dataset.actorUuid).catch(() => null);
-        if (!actor?.isOwner) return ui.notifications.warn("Спрыгивает владелец всадника (или ГМ).");
+        if (!actor?.isOwner) return ui.notifications.warn("Спрыгивает владелец всадника (или МИ).");
         el.disabled = true;
         await skilledRiderLeap(actor, { bike: el.dataset.bike === "1", formula: el.dataset.formula || "1d10" });
       });
@@ -2365,7 +2379,7 @@ export function registerHooks() {
         const ds = el.dataset;
         const actor = await fromUuid(ds.actorUuid).catch(() => null);
         if (!actor?.isOwner) {
-          return ui.notifications.warn("Бросить урон падения может владелец всадника (или ГМ).");
+          return ui.notifications.warn("Бросить урон падения может владелец всадника (или МИ).");
         }
         el.disabled = true;
         await applyFall(actor, ds.formula || "1d10");
@@ -2399,7 +2413,7 @@ export function registerHooks() {
         if (!atk) return;
         const atkActor = attackCardActor(atk);
         if (!atkActor?.isOwner) {
-          return ui.notifications.warn("Сдвинуть место попадания может только сам атакующий (или ГМ).");
+          return ui.notifications.warn("Сдвинуть место попадания может только сам атакующий (или МИ).");
         }
         await replayAttackCard(message, { locationShift: parseInt(ev.currentTarget.dataset.shift) || 0 });
       });
@@ -2421,7 +2435,7 @@ export function registerHooks() {
         if (!atk) return;
         const atkActor = attackCardActor(atk);
         if (!atkActor?.isOwner) {
-          return ui.notifications.warn("Пересчитать Тирантикос может только сам атакующий (или ГМ).");
+          return ui.notifications.warn("Пересчитать Тирантикос может только сам атакующий (или МИ).");
         }
         const firstHit = firstHandHitNow(game.messages?.contents ?? game.messages, atk.opts?.dualPairId);
         if (firstHit == null) {
@@ -2453,9 +2467,9 @@ export function registerHooks() {
         const target = await fromUuid(message.flags?.["warhammer-dbc"]?.attack?.targetUuid || "").catch(() => null);
         const defActor = target?.actor ?? target;
         if (!defActor) return ui.notifications.warn("⚠️ Цель этой атаки не найдена.");
-        if (!defActor.isOwner) return ui.notifications.warn("Бросить может только защищающийся (или ГМ).");
+        if (!defActor.isOwner) return ui.notifications.warn("Бросить может только защищающийся (или МИ).");
         if (message.isOwner) { el.disabled = true; return rollGorget(message); }
-        if (!game.users?.activeGM) return ui.notifications.warn("Карточка не ваша, а Мастера нет в игре — поправить её некому.");
+        if (!game.users?.activeGM) return ui.notifications.warn("Карточка не ваша, а МИ нет в игре — поправить её некому.");
         el.disabled = true;
         sendToGM("gorgetRoll", { messageId: message.id });
       });
@@ -2475,7 +2489,7 @@ export function registerHooks() {
         const atkActor = attackCardActor(atk);
         if (!atkActor) return;
         if (!atkActor.isOwner) {
-          return ui.notifications.warn("Определить сочленения по памяти может только сам атакующий (или ГМ).");
+          return ui.notifications.warn("Определить сочленения по памяти может только сам атакующий (или МИ).");
         }
         el.disabled = true;
         const outcome = await resolveHiddenJointsClick(atkActor);
@@ -2494,7 +2508,7 @@ export function registerHooks() {
         const btnEl = ev.currentTarget;
         const actor = await fearCardActor(ctx);
         if (!actor?.isOwner) {
-          return ui.notifications.warn("Перебросить может только владелец персонажа (или ГМ).");
+          return ui.notifications.warn("Перебросить может только владелец персонажа (или МИ).");
         }
         if (cardOnceUsed(message, FAIL_UNDO_SETTLED_FLAG)) {
           return ui.notifications.warn("Провал этой карточки уже преодолён (командир поднял бойца) — перебрасывать нечего.");
@@ -2653,7 +2667,7 @@ export function registerHooks() {
         const btnEl = ev.currentTarget;
         const actor = await fearCardActor(ctx);
         if (!actor?.isOwner) {
-          return ui.notifications.warn("Использовать может только владелец персонажа (или ГМ).");
+          return ui.notifications.warn("Использовать может только владелец персонажа (или МИ).");
         }
         if (isRuleUsageUsed(actor, FAITH_FLAG)) {
           return ui.notifications.warn(`«${ctx.label}» уже использована в этом столкновении.`);
@@ -2726,7 +2740,7 @@ export function registerHooks() {
         if (!ctx) return;
         const actor = ctx.actorUuid ? await fromUuid(ctx.actorUuid).catch(() => null) : game.actors?.get(ctx.actorId);
         if (!actor?.isOwner) {
-          return ui.notifications.warn("Решить может только владелец персонажа (или ГМ).");
+          return ui.notifications.warn("Решить может только владелец персонажа (или МИ).");
         }
         btn.closest(".roll-defense-btns")?.querySelectorAll("button").forEach(b => { b.disabled = true; });
         if (btn.classList.contains("wh-pacifism-test-btn")) {
@@ -3003,7 +3017,7 @@ export function registerHooks() {
             // Урон получает актор токена, и платить обязан он же: у несвязанного токена Реакции и «раз в Раунд»
             // лежат в его дельте, а карточка (особенно старая) могла назвать мирового актора.
             const fanatic = actor !== named && actorIdentityUuids(actor).has(named.uuid) ? actor : named;
-            if (!fanatic.isOwner) return ui.notifications.warn("Перехватывает владелец носителя (или ГМ).");
+            if (!fanatic.isOwner) return ui.notifications.warn("Перехватывает владелец носителя (или МИ).");
             const { payFanaticIntercept } = await import("./combat/fanatic-redirect.mjs");
             const paid = await payFanaticIntercept(fanatic, message);
             if (!paid.ok) return ui.notifications.warn(`${fanatic.name}: нет Реакции — перехват невозможен.`);
@@ -3046,7 +3060,7 @@ export function registerHooks() {
         const applyBtn = group?.querySelector(".wh-apply-dmg-btn");
         const doc = attackerUuid ? await fromUuid(attackerUuid).catch(() => null) : null;
         const attacker = doc?.actor ?? doc ?? null;
-        if (!attacker?.isOwner) return ui.notifications.warn("Мясник: потратить кубики может владелец атакующего (или ГМ).");
+        if (!attacker?.isOwner) return ui.notifications.warn("Мясник: потратить кубики может владелец атакующего (или МИ).");
         const weapon = weaponUuid ? await fromUuid(weaponUuid).catch(() => null) : null;
         const { addButcherDice } = await import("./combat/beastman-subrace.mjs");
         const res = await addButcherDice(attacker, weapon);
@@ -3279,16 +3293,13 @@ export function registerHooks() {
           const gravExtra = (ds.graviton === "1" && !isCone) ? gravitonBehaviors(ds.attackerUuid || "", meters) : [];
           // Борей: остающийся шаблон — Трудный Ландшафт.
           if (parseInt(ds.psyTerrain || "0")) gravExtra.push({ name: `Трудный ландшафт (${ds.psyTerrain})`, type: DIFFICULT_TERRAIN_TYPE, system: { extraMod: parseInt(ds.psyTerrain) } });
+          // Поток на огнемёте с Linger (Assault Flamer, Dragon's Breath): дальность и видимость
+          // сверяются до создания зоны — снести созданную игрок не может (её ставит ГМ).
           const region = await placeLingerZone(shape, damageData, rounds, drift,
             ds.weaponName || "Остаётся", isCone ? null : meters, gravExtra,
-            { endless: lingerEndless, driftFormula, mode: lingerMode, radiusMeters: isCone ? 0 : meters });
-          if (!region) return; // ГМ отменил размещение (ПКМ)
-          // Поток и Пироман на огнемёте с Linger (Assault Flamer, Dragon's Breath): зона здесь постоянная,
-          // поэтому отказ Потока её удаляет, а поджог укрытий идёт тем же вызовом, что у разового шаблона.
-          if (ds.torrentMax && await _torrentPlacementRefused(region, ds, px)) {
-            try { await region.delete(); } catch (e) { console.warn("warhammer-dbc | torrent linger region", e); }
-            return;
-          }
+            { endless: lingerEndless, driftFormula, mode: lingerMode, radiusMeters: isCone ? 0 : meters,
+              prepare: async full => !(ds.torrentMax && await _torrentPlacementRefused(full, ds, px)) });
+          if (!region) return; // отменено (ПКМ, Поток) или ставить некому
           if (ds.pyromaniac === "1") await igniteCoversUnderTemplate(region, { attackerName: ds.attacker || "" });
           await placePromethiumVeil(region);
           if (lingerMode === LINGER_MODES.nanite) {
@@ -3572,7 +3583,7 @@ export function registerHooks() {
         const ds = ev.currentTarget.dataset;
         const item = await fromUuid(ds.itemUuid || "").catch(() => null);
         if (!item) return ui.notifications.warn("Предмет не найден.");
-        if (!item.isOwner) return ui.notifications.warn("Выбор делает владелец персонажа или ГМ.");
+        if (!item.isOwner) return ui.notifications.warn("Выбор делает владелец персонажа или МИ.");
         const { resolveActivationRenew } = await import("./apps/item-activation.mjs");
         await resolveActivationRenew(item, ds.choice);
       });
@@ -3608,7 +3619,7 @@ export function registerHooks() {
         const doc = ds.actorUuid ? await fromUuid(ds.actorUuid).catch(() => null) : null;
         const actor = doc?.actor ?? doc;
         if (!actor) return ui.notifications.warn("Ритуалист карточки не найден.");
-        if (!actor.isOwner) return ui.notifications.warn("Владычество проводит сам Ритуалист (его владелец или Мастер).");
+        if (!actor.isOwner) return ui.notifications.warn("Владычество проводит сам Ритуалист (его владелец или МИ).");
         let mods = []; try { mods = JSON.parse(ds.mods || "[]"); } catch { mods = []; }
         const { rollDemonicDominion, targetedDemons } = await import("./apps/demonic-dominion.mjs");
         // «Сразу после призыва… за свободное действие» — один раз с карточки (повтор — уже без бонусов ритуала).
@@ -3653,15 +3664,15 @@ export function registerHooks() {
         if (!actor.isOwner) {
           // Цель чужая (пленник ГМа на карточке Пытки и т.п., QA прогон 33): урон бросает и пишет ГМ.
           // Инициатор — свой персонаж игрока (его владение сверяет ГМ).
-          if (danceAttackerUuid) return ui.notifications.warn("Нанести урон может владелец цели (или ГМ).");
+          if (danceAttackerUuid) return ui.notifications.warn("Нанести урон может владелец цели (или МИ).");
           const initiator = game.user?.character ?? canvas?.tokens?.controlled?.[0]?.actor ?? null;
-          if (!initiator?.isOwner) return ui.notifications.warn("Выберите своего персонажа (токен) — урон чужой цели записывает ГМ.");
+          if (!initiator?.isOwner) return ui.notifications.warn("Выберите своего персонажа (токен) — урон чужой цели записывает МИ.");
           const { writeToTarget } = await import("./combat/gm-relay.mjs");
           const sent = await writeToTarget(actor, { kind: "charDamage", keys: String(ds.keys || "").split(",").filter(Boolean),
             formula: ds.formula || "", amount: ds.amount === "" || ds.amount == null ? null : Number(ds.amount),
             permanent: ds.permanent === "1", source: String(ds.source || "").slice(0, 80),
             untilHours: Number(ds.untilHours) || 0, lock: ds.lock || "" }, initiator);
-          if (sent) { el.disabled = true; ui.notifications.info(`Урон в Характеристику ${actor.name} записывает ГМ.`); }
+          if (sent) { el.disabled = true; ui.notifications.info(`Урон в Характеристику ${actor.name} записывает МИ.`); }
           return;
         }
         const apply = () => applyCharDamageButton(actor, {
@@ -3690,7 +3701,7 @@ export function registerHooks() {
         const ds = el.dataset;
         const actor = await fromUuid(ds.actorUuid).catch(() => null);
         if (!actor?.isOwner) {
-          return ui.notifications.warn("Наложить состояние может владелец цели (или ГМ).");
+          return ui.notifications.warn("Наложить состояние может владелец цели (или МИ).");
         }
         el.disabled = true;
         await applyCritEffectPill(actor, {
@@ -3708,7 +3719,7 @@ export function registerHooks() {
     const talentActorOf = async el => {
       const doc = await fromUuid(el.dataset.actorUuid).catch(() => null);
       const target = doc?.actor ?? doc;
-      if (!target?.isOwner) { ui.notifications.warn("Таланты Стойкости использует владелец цели (или ГМ)."); return null; }
+      if (!target?.isOwner) { ui.notifications.warn("Таланты Стойкости использует владелец цели (или МИ)."); return null; }
       return target;
     };
     html.querySelectorAll(".wh-final-push-btn").forEach(btn => {
@@ -3749,7 +3760,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const doc = await fromUuid(el.dataset.actorUuid).catch(() => null);
         const target = doc?.actor ?? doc;
-        if (!target?.isOwner) return ui.notifications.warn("Решить может только владелец персонажа (или ГМ).");
+        if (!target?.isOwner) return ui.notifications.warn("Решить может только владелец персонажа (или МИ).");
         const give = el.classList.contains("wh-nails-give-btn");
         const done = await runCardOnce(message, "nailsGateResolved", async () => {
           if (give) await giveInToNails(target); else await rollNailsTest(target);
@@ -3766,7 +3777,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const doc = await fromUuid(el.dataset.killerUuid).catch(() => null);
         const killer = doc?.actor ?? doc;
-        if (!killer?.isOwner) return ui.notifications.warn("Принять Подношение может владелец убийцы (или ГМ).");
+        if (!killer?.isOwner) return ui.notifications.warn("Принять Подношение может владелец убийцы (или МИ).");
         const decapitated = el.dataset.decapitated === "1";
         const done = await runCardOnce(message, "skullOfferingClaimed", () => claimSkullOffering(killer, { decapitated }),
           "Подношение с этой карточки уже принято.");
@@ -3814,7 +3825,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const doc = await fromUuid(el.dataset.actorUuid).catch(() => null);
         const target = doc?.actor ?? doc;
-        if (!target?.isOwner) return ui.notifications.warn("Тест на смерть от шока бросает владелец цели (или ГМ).");
+        if (!target?.isOwner) return ui.notifications.warn("Тест на смерть от шока бросает владелец цели (или МИ).");
         el.disabled = true;
         const ds = el.dataset;
         if (!(await rollShockDeath(target, { char: ds.char || "t", mod: Number(ds.mod) || 0, cause: ds.cause || "шока", message }))) el.disabled = false;
@@ -3828,7 +3839,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const doc = await fromUuid(el.dataset.actorUuid).catch(() => null);
         const target = doc?.actor ?? doc;
-        if (!target?.isOwner) return ui.notifications.warn("Тест Кровотечения бросает владелец цели (или ГМ).");
+        if (!target?.isOwner) return ui.notifications.warn("Тест Кровотечения бросает владелец цели (или МИ).");
         el.disabled = true;
         const ds = el.dataset;
         if (!(await rollBleedingTest(target, { char: ds.char || "t", mod: Number(ds.mod) || 0, message }))) el.disabled = false;
@@ -3845,7 +3856,7 @@ export function registerHooks() {
         const actor = await fromUuid(el.dataset.actorUuid).catch(() => null);
         const target = actor?.actor ?? actor;
         if (!target?.isOwner) {
-          return ui.notifications.warn("Сладкое Страдание тратит владелец цели (или ГМ).");
+          return ui.notifications.warn("Сладкое Страдание тратит владелец цели (или МИ).");
         }
         el.disabled = true;
         if (!(await spendPatronAbility(target, "slaaneshCrit"))) { el.disabled = false; return; }
@@ -3871,7 +3882,7 @@ export function registerHooks() {
         const doc = await fromUuid(el.dataset.actorUuid || "").catch(() => null);
         const target = doc?.actor ?? doc;
         if (!target) return ui.notifications.warn("⚠️ Цель не найдена.");
-        if (!target.isOwner) return ui.notifications.warn("⚠️ Штраф записывает владелец цели (или ГМ).");
+        if (!target.isOwner) return ui.notifications.warn("⚠️ Штраф записывает владелец цели (или МИ).");
         el.disabled = true;
         const { applyCritPenalty } = await import("./combat/crit-penalties.mjs");
         const run = () => applyCritPenalty(target, JSON.parse(el.dataset.penalty || "{}")).then(r => !!r);
@@ -3890,7 +3901,7 @@ export function registerHooks() {
         const targets = [...(game.user?.targets ?? [])].map(t => t.actor).filter(Boolean);
         if (!targets.length) return ui.notifications.warn("⚠️ Отметьте цели (или разместите шаблон).");
         const blocked = targets.filter(a => !a.isOwner);
-        if (blocked.length) return ui.notifications.warn(`⚠️ ЭМИ применяет ГМ или владелец: ${blocked.map(a => a.name).join(", ")}.`);
+        if (blocked.length) return ui.notifications.warn(`⚠️ ЭМИ применяет МИ или владелец: ${blocked.map(a => a.name).join(", ")}.`);
         el.disabled = true;
         const { _applyHaywire } = await import("./combat/damage.mjs");
         const { hasWeaponPropertyImmunity } = await import("./combat/weapon-properties.mjs");
@@ -3905,8 +3916,8 @@ export function registerHooks() {
         // Поле остаётся на карте (стр. 168: «каждый Ход затухает на 2») — кнопкой, ставит Мастер.
         const fieldBtn = haywireFieldButtonHtml({ power: roll.total, radius: Number(el.dataset.rating) || 0,
           damage2: el.dataset.dmg2 || "", weaponName: el.dataset.weaponName || "", affected: targets.map(a => a.uuid) });
-        await ChatMessage.create({ speaker: ChatMessage.getSpeaker(), rolls: [roll],
-          content: `<div class="wh-roll-result"><div class="roll-header">📡 ${esc(el.dataset.weaponName || "ЭМИ")}: поле ${Number(el.dataset.rating) || 0} м, мощность <b>${roll.total}</b></div>${notes.join("")}${fieldBtn ? `<div class="roll-apply-dmg-section">${fieldBtn}</div>` : ""}</div>` });
+        await ChatMessage.create(rollModeData({ speaker: ChatMessage.getSpeaker(), rolls: [roll],
+          content: `<div class="wh-roll-result"><div class="roll-header">📡 ${esc(el.dataset.weaponName || "ЭМИ")}: поле ${Number(el.dataset.rating) || 0} м, мощность <b>${roll.total}</b></div>${notes.join("")}${fieldBtn ? `<div class="roll-apply-dmg-section">${fieldBtn}</div>` : ""}</div>` }));
       });
     });
     // Износ укрытий (макет UI п.4, combat/cover-wear.mjs): выстрелы Насыщения по зоне Укрытия.
@@ -3930,7 +3941,7 @@ export function registerHooks() {
         ev.preventDefault();
         const el = ev.currentTarget;
         const priest = await fromUuid(el.dataset.actorUuid || "").catch(() => null);
-        if (!priest?.isOwner) return ui.notifications.warn("⚠️ Процесс отключает владелец техножреца или ГМ.");
+        if (!priest?.isOwner) return ui.notifications.warn("⚠️ Процесс отключает владелец техножреца или МИ.");
         const { disableTechProcess } = await import("./sheets/tabs/tech.mjs");
         const name = await disableTechProcess(priest, el.dataset.itemId);
         el.disabled = true;
@@ -3955,7 +3966,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const ds = { ...el.dataset };
         const det = await fromUuid(ds.actorUuid || "").catch(() => null);
-        if (!det?.isOwner) return ui.notifications.warn("⚠️ Пси-чутьё бросает владелец персонажа или ГМ.");
+        if (!det?.isOwner) return ui.notifications.warn("⚠️ Пси-чутьё бросает владелец персонажа или МИ.");
         el.disabled = true;
         const { warpSensePsySense } = await import("./combat/psy-detect.mjs");
         await warpSensePsySense(det, { casterName: ds.casterName || "", powerName: ds.powerName || "", discipline: ds.discipline || "",
@@ -3975,7 +3986,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const ds = { ...el.dataset };
         const det = await fromUuid(ds.actorUuid || "").catch(() => null);
-        if (!det?.isOwner) return ui.notifications.warn("⚠️ Пси-капюшон бросает владелец персонажа или ГМ.");
+        if (!det?.isOwner) return ui.notifications.warn("⚠️ Пси-капюшон бросает владелец персонажа или МИ.");
         el.disabled = true;
         const { psyHoodReact } = await import("./combat/psy-detect.mjs");
         await psyHoodReact(det, { casterName: ds.casterName || "", powerName: ds.powerName || "" });
@@ -3988,7 +3999,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const ds = { ...el.dataset };
         const actor = await fromUuid(ds.actorUuid || "").catch(() => null);
-        if (!actor?.isOwner) return ui.notifications.warn("⚠️ Вмешательство бросает владелец персонажа или ГМ.");
+        if (!actor?.isOwner) return ui.notifications.warn("⚠️ Вмешательство бросает владелец персонажа или МИ.");
         el.disabled = true;
         const { interfereReact } = await import("./combat/psy-detect.mjs");
         await interfereReact(actor, { casterName: ds.casterName || "", powerName: ds.powerName || "" });
@@ -4000,7 +4011,7 @@ export function registerHooks() {
         ev.preventDefault();
         const el = ev.currentTarget;
         const priest = await fromUuid(el.dataset.actorUuid || "").catch(() => null);
-        if (!priest?.isOwner) return ui.notifications.warn("⚠️ Энергию жрецу начисляет его владелец или ГМ.");
+        if (!priest?.isOwner) return ui.notifications.warn("⚠️ Энергию жрецу начисляет его владелец или МИ.");
         const en = priest.system?.energy ?? {};
         // Потолок — с имплантами и Катушками (maxTotal), как в остальном коде (ревью пачки Ж п.1).
         const max = Number(en.maxTotal ?? en.max) || 0, now = Number(en.value) || 0;
@@ -4034,7 +4045,7 @@ export function registerHooks() {
         const actor = doc?.actor ?? doc;
         const item = actor?.items?.get(el.dataset.itemId);
         if (!actor || !item) return ui.notifications.warn("⚠️ Больной или болезнь не найдены.");
-        if (!actor.isOwner) return ui.notifications.warn("⚠️ Медитирует владелец (или ГМ).");
+        if (!actor.isOwner) return ui.notifications.warn("⚠️ Медитирует владелец (или МИ).");
         el.disabled = true;
         await (await import("./combat/disease-course.mjs")).diseaseMeditate(actor, item);
       });
@@ -4048,7 +4059,7 @@ export function registerHooks() {
         const target = tdoc?.actor ?? tdoc;
         const src = await fromUuid(el.dataset.diseaseUuid || "").catch(() => null);
         if (!target || !src) return ui.notifications.warn("⚠️ Цель или болезнь не найдены.");
-        if (!target.isOwner) return ui.notifications.warn("⚠️ Тест бросает владелец цели (или ГМ).");
+        if (!target.isOwner) return ui.notifications.warn("⚠️ Тест бросает владелец цели (или МИ).");
         el.disabled = true;
         // Тест заражения — раз на цель: повторный клик (ГМ и владелец) давал второй шанс провалиться (ревью).
         const onceKey = el.dataset.once;
@@ -4077,7 +4088,7 @@ export function registerHooks() {
         const doc = await fromUuid(el.dataset.actorUuid || "").catch(() => null);
         const target = doc?.actor ?? doc;
         if (!target) return ui.notifications.warn("⚠️ Больной не найден.");
-        if (!target.isOwner) return ui.notifications.warn("⚠️ Тест бросает владелец (или ГМ).");
+        if (!target.isOwner) return ui.notifications.warn("⚠️ Тест бросает владелец (или МИ).");
         await (await import("./combat/disease-course.mjs")).diseasePainTest(target, el.dataset.char || "wp", Number(el.dataset.mod) || 0);
       });
     });
@@ -4088,7 +4099,7 @@ export function registerHooks() {
         const doc = await fromUuid(el.dataset.actorUuid || "").catch(() => null);
         const target = doc?.actor ?? doc;
         if (!target) return ui.notifications.warn("⚠️ Цель не найдена.");
-        if (!target.isOwner) return ui.notifications.warn("⚠️ Применяет владелец цели (или ГМ).");
+        if (!target.isOwner) return ui.notifications.warn("⚠️ Применяет владелец цели (или МИ).");
         el.disabled = true;
         const { applyCritExtra } = await import("./combat/crit-penalties.mjs");
         const run = () => applyCritExtra(target, el.dataset.kind, JSON.parse(el.dataset.extra || "{}")).then(() => true);
@@ -4103,7 +4114,7 @@ export function registerHooks() {
         ev.preventDefault();
         const el = ev.currentTarget;
         const actor = await fromUuid(el.dataset.actorUuid).catch(() => null);
-        if (!actor?.isOwner) return ui.notifications.warn("Выронить может владелец цели (или ГМ).");
+        if (!actor?.isOwner) return ui.notifications.warn("Выронить может владелец цели (или МИ).");
         el.disabled = true;
         const dropped = await dropFromHand(actor, el.dataset.side, { reason: "крит-эффект" });
         if (!dropped.length) ui.notifications.info(`${actor.name}: в этой руке ничего не было.`);
@@ -4116,7 +4127,7 @@ export function registerHooks() {
     html.querySelectorAll(".wh-divine-protection-lift").forEach(btn => {
       btn.addEventListener("click", async (ev) => {
         ev.preventDefault();
-        if (!game.user.isGM) return ui.notifications.warn("Снять Божественную Защиту может только ГМ.");
+        if (!game.user.isGM) return ui.notifications.warn("Снять Божественную Защиту может только МИ.");
         const el = ev.currentTarget;
         const actor = await fromUuid(el.dataset.actorUuid).catch(() => null);
         if (!actor) return;
@@ -4130,7 +4141,7 @@ export function registerHooks() {
         ev.preventDefault();
         const el = ev.currentTarget;
         const actor = await fromUuid(el.dataset.actorUuid || "").catch(() => null);
-        if (!actor?.isOwner) return ui.notifications.warn("Решает владелец (или ГМ).");
+        if (!actor?.isOwner) return ui.notifications.warn("Решает владелец (или МИ).");
         el.disabled = true;
         await (await import("./combat/undying.mjs")).checkUndying(actor, { force: true });
       });
@@ -4141,7 +4152,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const actor = await fromUuid(el.dataset.actorUuid).catch(() => null);
         if (!actor?.isOwner) {
-          return ui.notifications.warn("Констатировать смерть может владелец цели (или ГМ).");
+          return ui.notifications.warn("Констатировать смерть может владелец цели (или МИ).");
         }
         el.disabled = true;
         // Неумирающий (Черта, core-12-m п.9): не умирает сразу — без сознания 1d5 Раундов.
@@ -4184,7 +4195,7 @@ export function registerHooks() {
         const target = await fromUuid(ds.actorUuid).catch(() => null);
         const attackerActor = await fromUuid(ds.attackerUuid).catch(() => null);
         if (!attackerActor?.isOwner) {
-          return ui.notifications.warn("Поцелуй Мимика доступен владельцу атакующего (или ГМ).");
+          return ui.notifications.warn("Поцелуй Мимика доступен владельцу атакующего (или МИ).");
         }
         el.disabled = true;
         const blockPowers = await foundry.applications.api.DialogV2.confirm({
@@ -4200,7 +4211,7 @@ export function registerHooks() {
         ev.preventDefault();
         const el = ev.currentTarget;
         const actor = await fromUuid(el.dataset.actorUuid).catch(() => null);
-        if (!actor?.isOwner) return ui.notifications.warn("Оборвать нить может владелец цели (или ГМ).");
+        if (!actor?.isOwner) return ui.notifications.warn("Оборвать нить может владелец цели (или МИ).");
         el.disabled = true;
         await cutMimicWire(actor);
       });
@@ -4211,7 +4222,7 @@ export function registerHooks() {
         ev.preventDefault();
         const el = ev.currentTarget;
         const actor = await fromUuid(el.dataset.actorUuid).catch(() => null);
-        if (!actor?.isOwner) return ui.notifications.warn("Начать операцию может владелец цели (или ГМ).");
+        if (!actor?.isOwner) return ui.notifications.warn("Начать операцию может владелец цели (или МИ).");
         el.disabled = true;
         await startMimicWireSurgery(actor);
       });
@@ -4222,7 +4233,7 @@ export function registerHooks() {
         ev.preventDefault();
         const el = ev.currentTarget;
         const actor = await fromUuid(el.dataset.actorUuid).catch(() => null);
-        if (!actor?.isOwner) return ui.notifications.warn("Подтвердить извлечение может владелец цели (или ГМ).");
+        if (!actor?.isOwner) return ui.notifications.warn("Подтвердить извлечение может владелец цели (или МИ).");
         el.disabled = true;
         await confirmMimicWireExtraction(actor);
       });
@@ -4237,7 +4248,7 @@ export function registerHooks() {
         ev.preventDefault();
         const el = ev.currentTarget;
         const actor = await fromUuid(el.dataset.actorUuid).catch(() => null);
-        if (!actor?.isOwner) return ui.notifications.warn("Начать заражение может владелец паразита (или ГМ).");
+        if (!actor?.isOwner) return ui.notifications.warn("Начать заражение может владелец паразита (или МИ).");
         el.disabled = true;
         await beginParasiticContact(actor);
       });
@@ -4250,7 +4261,7 @@ export function registerHooks() {
         ev.preventDefault();
         const el = ev.currentTarget;
         const actor = await fromUuid(el.dataset.actorUuid).catch(() => null);
-        if (!actor?.isOwner) return ui.notifications.warn("Начать заражение может владелец паразита (или ГМ).");
+        if (!actor?.isOwner) return ui.notifications.warn("Начать заражение может владелец паразита (или МИ).");
         el.disabled = true;
         await beginParasiticContact(actor);
       });
@@ -4263,7 +4274,7 @@ export function registerHooks() {
         ev.preventDefault();
         const el = ev.currentTarget;
         const actor = await fromUuid(el.dataset.actorUuid).catch(() => null);
-        if (!actor?.isOwner) return ui.notifications.warn("Сорвать паразита может владелец жертвы (или ГМ).");
+        if (!actor?.isOwner) return ui.notifications.warn("Сорвать паразита может владелец жертвы (или МИ).");
         el.disabled = true;
         await tearOffParasite(actor);
       });
@@ -4278,7 +4289,7 @@ export function registerHooks() {
         ev.preventDefault();
         const el = ev.currentTarget;
         const actor = await fromUuid(el.dataset.actorUuid).catch(() => null);
-        if (!actor?.isOwner) return ui.notifications.warn("Подсунуть прокси-личность может владелец Когнитэ (или ГМ).");
+        if (!actor?.isOwner) return ui.notifications.warn("Подсунуть прокси-личность может владелец Когнитэ (или МИ).");
         // Успехи атакующего — из кнопки, окна числа нет: отмены не бывает, тест брошен → true.
         const done = await runCardOnce(message, "veilProxyUsed", async () => {
           await useVeilOfLiesProxy(actor, { attackerSuccesses: Number(el.dataset.successes) || 0, attackerName: el.dataset.attackerName || "" });
@@ -4300,7 +4311,7 @@ export function registerHooks() {
         ev.preventDefault();
         const el = ev.currentTarget;
         const eater = await fromUuid(el.dataset.eaterUuid).catch(() => null);
-        if (!eater?.isOwner) return ui.notifications.warn("Бросок доступен владельцу Пожирателя Боли (или ГМу).");
+        if (!eater?.isOwner) return ui.notifications.warn("Бросок доступен владельцу Пожирателя Боли (или МИ).");
         const critValue = Number(el.dataset.critValue) || 0;
         if (!await runCardOnce(message, onceKey, async () => true, "Пожиратель Боли с этой карточки уже бросал.")) return;
         el.disabled = true;
@@ -4326,7 +4337,7 @@ export function registerHooks() {
         ev.preventDefault();
         const el = ev.currentTarget;
         const eater = await fromUuid(el.dataset.eaterUuid).catch(() => null);
-        if (!eater?.isOwner) return ui.notifications.warn("Выбрать преимущество может владелец Пожирателя Боли (или ГМ).");
+        if (!eater?.isOwner) return ui.notifications.warn("Выбрать преимущество может владелец Пожирателя Боли (или МИ).");
         if (!await runCardOnce(message, "eaterOfPainChosen", async () => true, "Преимущество с этой карточки уже выбрано.")) return;
         html.querySelectorAll(".wh-eater-of-pain-choice-btn").forEach(b => { b.disabled = true; });
         const choice = el.dataset.choice;
@@ -4454,7 +4465,7 @@ export function registerHooks() {
         ev.preventDefault();
         const el = ev.currentTarget;
         const actor = await fromUuid(el.dataset.actorUuid || "").catch(() => null);
-        if (!actor?.isOwner) return ui.notifications.warn("Падение применяет владелец (или ГМ).");
+        if (!actor?.isOwner) return ui.notifications.warn("Падение применяет владелец (или МИ).");
         el.disabled = true;
         await (await import("./combat/movement-actions.mjs")).applyFlightFall(actor);
       });
@@ -4478,7 +4489,7 @@ export function registerHooks() {
         const ds = { ...el.dataset };
         const actor = ds.actorUuid ? (await fromUuid(ds.actorUuid).catch(() => null)) : null;
         if (!actor) return ui.notifications.warn("⚠️ Шокированный персонаж не найден.");
-        if (!actor.isOwner) return ui.notifications.warn("Бросить может владелец персонажа (или ГМ).");
+        if (!actor.isOwner) return ui.notifications.warn("Бросить может владелец персонажа (или МИ).");
         const done = await runCardOnce(message, "shockRecoveryRolled", async () => !(await rollShockRecovery(actor)).blocked,
           "Тест выхода из Шока с этой карточки уже брошен.");
         if (done) el.disabled = true;
@@ -4492,7 +4503,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const actor = el.dataset.actorUuid ? (await fromUuid(el.dataset.actorUuid).catch(() => null)) : null;
         if (!actor) return ui.notifications.warn("⚠️ Персонаж не найден.");
-        if (!actor.isOwner) return ui.notifications.warn("Бросить может владелец персонажа (или ГМ).");
+        if (!actor.isOwner) return ui.notifications.warn("Бросить может владелец персонажа (или МИ).");
         const done = await runCardOnce(message, "heartAttackRolled", async () => { await rollHeartAttack(actor); return true; },
           "Тест сердечного приступа с этой карточки уже брошен.");
         if (done) el.disabled = true;
@@ -4518,7 +4529,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const commander = await fromUuid(el.dataset.commanderUuid || "").catch(() => null);
         if (!commander) return ui.notifications.warn("⚠️ Отдающий Команду не найден.");
-        if (!commander.isOwner) return ui.notifications.warn("Раздать может владелец отдающего (или ГМ).");
+        if (!commander.isOwner) return ui.notifications.warn("Раздать может владелец отдающего (или МИ).");
         el.disabled = true;
         const { grantFanaticTrait } = await import("./combat/fanatic-redirect.mjs");
         const given = await grantFanaticTrait(commander);
@@ -4534,7 +4545,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const executioner = await fromUuid(el.dataset.executionerUuid || "").catch(() => null);
         if (!executioner) return ui.notifications.warn("⚠️ Исполнитель не найден.");
-        if (!executioner.isOwner) return ui.notifications.warn("Снять статусы может владелец исполнителя (или ГМ).");
+        if (!executioner.isOwner) return ui.notifications.warn("Снять статусы может владелец исполнителя (или МИ).");
         el.disabled = true;
         const { applyFieldExecutionClear } = await import("./combat/field-execution.mjs");
         // Подчинённые на несвязанных токенах — тоже (Sahara fanatic-back-to-back п.1).
@@ -4555,7 +4566,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const fanatic = await fromUuid(el.dataset.fanaticUuid || "").catch(() => null);
         if (!fanatic) return ui.notifications.warn("⚠️ Носитель Fanatic не найден.");
-        if (!fanatic.isOwner) return ui.notifications.warn("Отметить может владелец носителя (или ГМ).");
+        if (!fanatic.isOwner) return ui.notifications.warn("Отметить может владелец носителя (или МИ).");
         el.disabled = true;
         const { markBackToBackFreeUseUsed } = await import("./combat/fanatic-redirect.mjs");
         await markBackToBackFreeUseUsed(fanatic);
@@ -4570,7 +4581,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const fanatic = await fromUuid(el.dataset.fanaticUuid || "").catch(() => null);
         if (!fanatic) return ui.notifications.warn("⚠️ Носитель Fanatic не найден.");
-        if (!fanatic.isOwner) return ui.notifications.warn("Обмен местами делает владелец носителя (или ГМ).");
+        if (!fanatic.isOwner) return ui.notifications.warn("Обмен местами делает владелец носителя (или МИ).");
         const { fanaticSavior } = await import("./combat/master-of-executions.mjs");
         const done = await runCardOnce(message, "mistSaviorSwapped", () => fanaticSavior(fanatic, el.dataset.targetTokenUuid),
           "С этой карточки обмен местами уже сделан.");
@@ -4586,7 +4597,7 @@ export function registerHooks() {
         const el = ev.currentTarget;
         const minion = await fromUuid(el.dataset.minionUuid || "").catch(() => null);
         if (!minion) return ui.notifications.warn("⚠️ Миньон не найден.");
-        if (!minion.isOwner) return ui.notifications.warn("Бросает владелец Миньона (или ГМ).");
+        if (!minion.isOwner) return ui.notifications.warn("Бросает владелец Миньона (или МИ).");
         el.disabled = true;
         const master = await fromUuid(el.dataset.masterUuid || "").catch(() => null);
         const { rollUnholyDevotion } = await import("./combat/unholy-devotion.mjs");
@@ -4619,7 +4630,7 @@ export function registerHooks() {
         ev.preventDefault();
         const ds = { ...ev.currentTarget.dataset };
         const actor = await fromUuid(ds.actorUuid || "").catch(() => null);
-        if (!actor?.isOwner) return ui.notifications.warn("Ложный Натиск проводит владелец персонажа (или ГМ).");
+        if (!actor?.isOwner) return ui.notifications.warn("Ложный Натиск проводит владелец персонажа (или МИ).");
         if (cardOnceUsed(message, "falseAdvanceUsed")) return ui.notifications.warn("Ложный Натиск с этого движения уже использован.");
         const { _showContestDialog } = await import("./combat/techniques.mjs");
         const { MELEE_CONTESTS } = await import("./constants/combat.mjs");
@@ -4967,7 +4978,7 @@ export function registerHooks() {
         const ds = ev.currentTarget.dataset;
         const actor = ds.actorUuid ? await fromUuid(ds.actorUuid).catch(() => null) : game.actors.get(ds.actorId);
         if (!actor) return ui.notifications.warn("⚠️ Машина не найдена.");
-        if (!actor.isOwner) return ui.notifications.warn("Урон машине применяет её владелец (или ГМ).");
+        if (!actor.isOwner) return ui.notifications.warn("Урон машине применяет её владелец (или МИ).");
         const dmg = parseInt(ds.dmg || "0") || 0;
         const { currentValue, newValue } = await applyStructureLoss(actor, dmg);
         ui.notifications.info(`${actor.name}: Ходовая повреждена — Структура ${currentValue} → ${newValue} (−${dmg}).`);
@@ -5007,8 +5018,15 @@ export function registerHooks() {
         const selected = (canvas.tokens?.controlled ?? []).map(t => t.actor).find(a => a?.type === "ship");
         const actor = targeted || selected;
         if (!actor) return ui.notifications.warn("⚠️ Отметьте или выберите токен корабля-цели!");
-        await actor.update({ "system.voidShieldsDown": true });
-        ui.notifications.info(`${actor.name}: пустотные щиты схлопнуты (VS = 0). Восстановите на листе, когда накопятся.`);
+        // Прочность щитов (rules/ship-power.mjs): погашенные попадания снимают щиты, на нуле — схлопнулись.
+        const absorbed = Number(ev.currentTarget.dataset.absorbed);
+        const { shieldsAfterAbsorb } = await import("./rules/ship-power.mjs");
+        const upd = absorbed > 0 ? shieldsAfterAbsorb(actor.system, actor.system.derived?.voidShieldsBase, absorbed)
+          : { "system.voidShieldsDown": true };
+        await actor.update(upd);
+        ui.notifications.info(upd["system.voidShieldsDown"]
+          ? `${actor.name}: пустотные щиты схлопнулись — в начале его СХ поднимется половина VS.`
+          : `${actor.name}: щитов осталось ${actor.system.derived?.chars?.voidShields ?? 0}.`);
       });
     });
 
@@ -5040,6 +5058,15 @@ async function _applyShipHullDamage(dmg) {
   const { cur, next, lost } = await applyHullDamage(actor, dmg);
   const half = next === 0 ? " — ПОЛУРАЗРУШЕН!" : "";
   ui.notifications.info(`${actor.name}: Прочность ${cur} → ${next} (−${Number(dmg) || 0})${lost ? `, экипаж −${lost} CP/CM` : ""}${half}`);
+  // Полуразрушенный корабль: урон сквозь броню — Критическое попадание по величине урона (гл. V).
+  const { crippledCritIndex, getShipCrit } = await import("./constants/ship-combat.mjs");
+  const idx = crippledCritIndex(cur, dmg);
+  const ce = idx ? getShipCrit(idx) : null;
+  if (ce) await postTestCard(actor, {
+    icon: "💥", title: `${foundry.utils.escapeHTML(actor.name)}: Критическое попадание (полуразрушен)`,
+    lines: [`<div class="roll-threshold">Урон сквозь броню ${Number(dmg) || 0} → строка ${idx}</div>`],
+    sections: [`<div class="roll-damage-section"><div class="roll-damage-label"><b>${esc(ce.name)}</b></div><div class="roll-distort-desc">${ce.text}</div></div>`]
+  });
 }
 
 // ── Применение эффекта свойства оружия (Оглушающее, Ослепляющее и т.п.) ──────
@@ -5091,7 +5118,7 @@ export async function _applyWeaponPropEffect(ds, { messageId = "", force = false
     // пропадал бы, ничего не объясняя. Проверяем ДО броска и отказываем
     // понятным сообщением, не трогая кубики вовсе.
     if (!actor.isOwner) {
-      return ui.notifications.warn(`⚠️ Нет прав менять ${actor.name} — эффект применит владелец или ГМ.`);
+      return ui.notifications.warn(`⚠️ Нет прав менять ${actor.name} — эффект применит владелец или МИ.`);
     }
   } else {
     actor = requireControlledActor("⚠️ Выберите токен цели на сцене!");
@@ -6526,8 +6553,9 @@ function _attachFateContextMenu(message, html) {
   // Тест W+Магнитуда требуется за массивный урон «в один Раунд», поэтому
   // накопитель живёт ровно один Раунд боя. Чистит только ГМ: флаги пишет
   // владелец документа, и дублировать запись с каждого клиента незачем.
-  Hooks.on("updateCombat", async (combat, changed) => {
+  Hooks.on("updateCombat", async (combat, changed, options) => {
     if (!game.users.activeGM?.isSelf || changed?.round === undefined) return;
+    if (options?.direction < 0) return;   // «Предыдущий Ход/Раунд» — не новый Ход/Раунд (аудит 25.12)
     const step = stepRunner({ tag: "новый Раунд: ", limitMs: 60_000 });
     for (const combatant of combat.combatants ?? []) {
       const actor = combatant.actor;
@@ -6626,6 +6654,7 @@ function _attachFateContextMenu(message, html) {
     await step("wakeDivineProtected", () => wakeDivineProtected(combat.combatants?.map?.(c => c.actor) ?? []));
     // Метка Аватара Резни живёт «до конца боя» — снять со всех комбатантов.
     await step("clearAvatarOfSlaughterMarks", () => clearAvatarOfSlaughterMarks(combat));
+    await step("clearRaimentMarks", async () => (await import("./combat/resplendent-raiment.mjs")).clearRaimentMarks());
     // Адская Живучесть (Талант Стойкости): бонус «до конца Хода» не переживает бой.
     await step("clearHellishResilience", () => clearHellishResilience(combat));
     await step("clearEndurance", async () => (await import("./combat/endurance.mjs")).clearEndurance(combat));
@@ -6729,17 +6758,39 @@ function _attachFateContextMenu(message, html) {
   // восстановления Ран «Физиологии Громилы», и для затухания поля Haywire
   // вокруг BONE-Head. Раунд в этой системе worldTime не двигает (см. ниже),
   // поэтому часы Календаря этих секунд не видят.
-  Hooks.on("updateCombat", async (combat, changed) => {
+  Hooks.on("updateCombat", async (combat, changed, options) => {
     if (!game.users.activeGM?.isSelf || changed?.round === undefined) return;
+    if (options?.direction < 0) return;   // «Предыдущий Ход/Раунд» — не новый Ход/Раунд (аудит 25.12)
     await ogrynRegenCombatRound(combat, changed);
     await shriekerCombatRound(combat, changed);
     await decayHaywireFields(combat, changed);
     await decayHaywireZones(combat, changed);
   });
+  // «Загнать»: срок Беспомощности машины меряется Ходами — пересчёт на каждом клиенте.
+  Hooks.on("updateCombat", (combat, changed) => {
+    if (changed?.round !== undefined || changed?.turn !== undefined) refreshRunDownHelpless(combat);
+  });
   // BONE-Head: вошёл в ауру Дискорданта (Haywire 7) — Ступор на 1 Раунд.
   // Только у клиента, выдавшего Черту-метку, — иначе Ступор наложил бы каждый.
   Hooks.on("createItem", async (item, options, userId) => {
     if (userId === game.user?.id) await onDiscordantFieldEntered(item);
+  });
+  // Варп-маршруты (V6-3): удалена система — освободить конец маршрута; удалён маршрут — Проводники его забывают.
+  Hooks.on("deleteActor", async actor => {
+    if (actor?.type === "starSystem") await (await import("./apps/route-sync.mjs")).onStarSystemDeleted(actor);
+    if (actor?.type === "starSystem" || actor?.type === "planet") await (await import("./apps/planet-actor.mjs")).onPlanetLinksDeleted(actor);
+  });
+  // Планета-актор и её отметка в системе зеркалят друг друга (V6-1, главные данные — у актора).
+  Hooks.on("updateActor", async (actor, changes, options, userId) => {
+    if (actor?.type === "planet") await (await import("./apps/planet-actor.mjs")).onPlanetMirror(actor, changes, options, userId);
+    if (actor?.type === "starSystem" && changes?.ownership && game.users.activeGM?.isSelf)
+      await (await import("./apps/planet-actor.mjs")).onSystemOwnershipChanged(actor);
+  });
+  Hooks.on("updateItem", async (item, changes, options, userId) => {
+    if (item?.type === "celestialBody" && item.system?.planetUuid) await (await import("./apps/planet-actor.mjs")).onPlanetMirror(item, changes, options, userId);
+  });
+  Hooks.on("deleteItem", async item => {
+    if (item?.type === "warpRoute") await (await import("./apps/route-sync.mjs")).onWarpRouteDeleted(item);
   });
   // Безумие (психосила): Черта-Ярость истекла — Ярость снята.
   Hooks.on("deleteItem", async (item, options, userId) => {
@@ -6786,8 +6837,9 @@ function _attachFateContextMenu(message, html) {
     await onFieldMarkDeleted(item);
   });
   // Начало Хода в поле: счётчик до заклинивания механики.
-  Hooks.on("updateCombat", async (combat, changed) => {
+  Hooks.on("updateCombat", async (combat, changed, options) => {
     if (!game.users.activeGM?.isSelf) return;
+    if (options?.direction < 0) return;   // «Предыдущий Ход/Раунд» — не новый Ход/Раунд (аудит 25.12)
     if (changed?.round === undefined && changed?.turn === undefined) return;
     if (!combat.combatant?.actor) return;
     const { fieldTurnStart } = await import("./combat/discordant-field.mjs");
@@ -6808,8 +6860,9 @@ function _attachFateContextMenu(message, html) {
   // Пылающее Тело (combat/burning-body.mjs, wdbc-1rno.16): противник в Борьбе
   // с носителем горит в начале своего Хода; подавленное пламя через час
   // возвращается само.
-  Hooks.on("updateCombat", async (combat, changed) => {
+  Hooks.on("updateCombat", async (combat, changed, options) => {
     if (!game.users.activeGM?.isSelf) return;
+    if (options?.direction < 0) return;   // «Предыдущий Ход/Раунд» — не новый Ход/Раунд (аудит 25.12)
     if (changed?.round === undefined && changed?.turn === undefined) return;
     if (!combat.combatant?.actor) return;
     const { burningGrappleTurnStart } = await import("./combat/burning-body.mjs");
@@ -6837,8 +6890,9 @@ function _attachFateContextMenu(message, html) {
   // И на смену Раунда, не на конец боя. Сканирует только комбатантов —
   // temp-grant вне боя (истечение по worldTime у актора не в бою) отловит
   // updateWorldTime-хук ниже отдельно.
-  Hooks.on("updateCombat", async (combat, changed) => {
+  Hooks.on("updateCombat", async (combat, changed, options) => {
     if (!game.users.activeGM?.isSelf) return;
+    if (options?.direction < 0) return;   // «Предыдущий Ход/Раунд» — не новый Ход/Раунд (аудит 25.12)
     // Контроль чужого токена (wdbc-ux8a): срок в Раундах этого боя.
     if (changed?.round !== undefined || changed?.turn !== undefined) await sweepCombatControl(combat);
     // Смена Хода без смены Раунда: только temp-grant со сроком до Хода (expiresAtTurn — Страх Окончательной
@@ -7017,11 +7071,19 @@ function _attachFateContextMenu(message, html) {
   // запуск, иначе срок Дестабилизации не сдвинулся бы на пропущенное время.
   const actorTimeStep = stepRunner({ tag: "время мира, обход: " });
   const carriedDt = new Map();
+  // Не чаще раза в игровую минуту (Сергей 24.12 «да оба»): сроки здесь — минуты, часы, сутки, а обход
+  // всех акторов на каждый сдвиг времени держал клиент ГМа. dt пропущенных сдвигов копится и уходит в обход.
+  const minuteGate = sweepEveryMinute();
   Hooks.on("updateWorldTime", coalesced(async (worldTime, dt) => {
     if (!game.users.activeGM?.isSelf) return;
     const now = game.time.worldTime, combat = game.combat;
-    for (const actor of game.actors ?? []) {
-    const tickDt = (Number(dt) || 0) + (carriedDt.get(actor.uuid) ?? 0);
+    const sweepDt = minuteGate(now, dt);
+    if (sweepDt === null) return;
+    // Мир и открытая сцена: обход дорогой (~2,4 с на актора, замер QA 24.12); сроки абсолютные (>=) — токен с другой карты догонит, когда карту откроют.
+    for (const actor of actorsInPlay()) {
+    // Без единого срока — мимо: ruleFlags() ниже дорогой (rules/time-sweep-gate.mjs, аудит 25.12).
+    if (!needsTimeSweep(actor)) { carriedDt.delete(actor.uuid); continue; }
+    const tickDt = sweepDt + (carriedDt.get(actor.uuid) ?? 0);
     carriedDt.delete(actor.uuid);
     const ran = await actorTimeStep(`актор «${actor.name}» ${actor.uuid}`, async () => {
       // Возможности — одним сбором на актора: каждый hasRuleFlag обходит все его
@@ -7085,6 +7147,8 @@ function _attachFateContextMenu(message, html) {
       // Вор Памяти (Геносемя, 3-b530): краденые Навыки Омофагеи на I.b суток —
       // тем же тактом, что кража Пожирателя Знаний ниже.
       await sweepMemoryThief(actor, now);
+      // Знание Когитора на 9 часов (Стадия Пакта 2) — та же запись и откат.
+      await sweepMemoryThief(actor, now, { flag: COGITOR_KNOWLEDGE_FLAG, title: "Знание на 9 часов" });
 
       // Devourer of Knowledge/Пожиратель Знаний (Тзинч, wdbc-1rno): кража
       // Навыка на «1 день» — список активных краж лежит на НОСИТЕЛЕ (кто
@@ -7119,17 +7183,36 @@ function _attachFateContextMenu(message, html) {
   // Орд/Сус-ан выше (те резолвят по Раунду), ни _lastTurnCombatant
   // экономики действий ниже (тому «чей ход» нужен только для разницы
   // prev/next, здесь достаточно текущего combat.combatant).
-  Hooks.on("updateCombat", async (combat, changed) => {
+  Hooks.on("updateCombat", async (combat, changed, options) => {
     if (!game.users.activeGM?.isSelf) return;
+    if (options?.direction < 0) return;   // «Предыдущий Ход/Раунд» — не новый Ход/Раунд (аудит 25.12)
     if (changed?.round === undefined && changed?.turn === undefined) return;
     if (combat.combatant) await processShooterTurnStart(combat.combatant);
     // «До начала следующего Хода» (Шумовой Редуктор и др., apps/item-activation.mjs).
     if (combat.combatant) await (await import("./apps/item-activation.mjs")).clearActivationsOnTurnStart(combat);
+    // «Заворожён» Блистательных Одеяний — до начала следующего Хода носителя.
+    const raimentCaster = combat.combatant?.actor?.uuid;
+    if (raimentCaster) await (await import("./combat/resplendent-raiment.mjs")).clearRaimentMarks(raimentCaster);
+  });
+
+  // Перезарядка пустотных щитов (Книга Пустоты v4, гл. V; rules/ship-power.mjs): в начале СХ
+  // корабля щиты поднимаются — до половины VS, если с прошлого СХ схлопнулись или были опущены.
+  Hooks.on("updateCombat", async (combat, changed, options) => {
+    if (!game.users.activeGM?.isSelf) return;
+    if (options?.direction < 0) return;   // «Предыдущий Ход/Раунд» — не новый Ход/Раунд (аудит 25.12)
+    if (changed?.round === undefined && changed?.turn === undefined) return;
+    const ship = combat.combatant?.actor;
+    if (ship?.type !== "ship") return;
+    const s = ship.system;
+    if (!s.voidShieldsDown && !s.shieldsHalf && !(Number(s.shieldsSpent) > 0)) return;
+    const { shieldsTurnStart } = await import("./rules/ship-power.mjs");
+    await ship.update(shieldsTurnStart(s));
   });
 
   // Педаль в Пол (combat/pedal-to-metal.mjs): истёкшая метка снимается в начале Хода, чтобы SPD машины пересчитался.
-  Hooks.on("updateCombat", async (combat, changed) => {
+  Hooks.on("updateCombat", async (combat, changed, options) => {
     if (!game.users.activeGM?.isSelf) return;
+    if (options?.direction < 0) return;   // «Предыдущий Ход/Раунд» — не новый Ход/Раунд (аудит 25.12)
     if (changed?.round === undefined && changed?.turn === undefined) return;
     const { expirePedalMarks } = await import("./combat/pedal-to-metal.mjs");
     await expirePedalMarks(combat);
@@ -7138,16 +7221,18 @@ function _attachFateContextMenu(message, html) {
   // Гравитонные зоны (module/regions/graviton-zone.mjs, wdbc-wlwf) — тот же
   // триггер, что и у «Остаётся»: усыхание на 1м привязано к началу Хода
   // именно СТРЕЛКА, своя отдельная пара Hooks.on по тому же принципу.
-  Hooks.on("updateCombat", async (combat, changed) => {
+  Hooks.on("updateCombat", async (combat, changed, options) => {
     if (!game.users.activeGM?.isSelf) return;
+    if (options?.direction < 0) return;   // «Предыдущий Ход/Раунд» — не новый Ход/Раунд (аудит 25.12)
     if (changed?.round === undefined && changed?.turn === undefined) return;
     if (combat.combatant) await processGravitonShooterTurnStart(combat.combatant);
   });
 
   // Корона Красной Бронзы (regions/aura-ward.mjs, стр. 241): в начале Хода псайкера,
   // поддерживающего ауру, носители щита внутри бросают его заново.
-  Hooks.on("updateCombat", async (combat, changed) => {
+  Hooks.on("updateCombat", async (combat, changed, options) => {
     if (!game.users.activeGM?.isSelf) return;
+    if (options?.direction < 0) return;   // «Предыдущий Ход/Раунд» — не новый Ход/Раунд (аудит 25.12)
     if (changed?.round === undefined && changed?.turn === undefined) return;
     const caster = combat.combatant?.actor;
     const scene = combat.scene ?? canvas?.scene;
@@ -7161,8 +7246,9 @@ function _attachFateContextMenu(message, html) {
   // «начало Хода», но привязан к ТЕКУЩЕМУ КОНТРОЛЁРУ (combatant.actor), а не
   // изначальному кастеру — контроль над Вихрем может переходить другому
   // псайкеру Реакцией.
-  Hooks.on("updateCombat", async (combat, changed) => {
+  Hooks.on("updateCombat", async (combat, changed, options) => {
     if (!game.users.activeGM?.isSelf) return;
+    if (options?.direction < 0) return;   // «Предыдущий Ход/Раунд» — не новый Ход/Раунд (аудит 25.12)
     if (changed?.round === undefined && changed?.turn === undefined) return;
     if (combat.combatant) await processVortexTurnStart(combat.combatant);
   });
@@ -7170,8 +7256,9 @@ function _attachFateContextMenu(message, html) {
   // Отложенные взрывы (Расплавление / Meltdown, combat/delayed-blast.mjs): срок записей актора убавляется
   // в начале ЕГО Хода — «через 1d5 Раундов (в начале Хода персонажа)»; дошедшие взрываются. Пишет
   // один активный ГМ: при двух ГМах онлайн заряд взрывался бы дважды.
-  Hooks.on("updateCombat", async (combat, changed) => {
+  Hooks.on("updateCombat", async (combat, changed, options) => {
     if (!game.users.activeGM?.isSelf) return;
+    if (options?.direction < 0) return;   // «Предыдущий Ход/Раунд» — не новый Ход/Раунд (аудит 25.12)
     if (changed?.round === undefined && changed?.turn === undefined) return;
     if (combat.combatant) await processDelayedBlastsTurnStart(combat.combatant);
   });
@@ -7222,8 +7309,9 @@ function _attachFateContextMenu(message, html) {
   // Психический Рывок, брошенный вне боя, ждёт на акторе: хук combatStart звучит до обновления боя
   // (round ещё 0, ядро Foundry пометило бы срок эффекта от нулевого Раунда), поэтому ждущий результат
   // превращается в эффект первым обновлением боя в Раунд 1 — combat/psychic-sprint.mjs.
-  Hooks.on("updateCombat", async (combat, changed) => {
+  Hooks.on("updateCombat", async (combat, changed, options) => {
     if (!game.users.activeGM?.isSelf || changed?.round !== 1 || !combat.started) return;
+    if (options?.direction < 0) return;   // «Предыдущий Ход/Раунд» — не новый Ход/Раунд (аудит 25.12)
     await processPsychicSprintCombatStart(combat);
   });
 
@@ -7233,16 +7321,30 @@ function _attachFateContextMenu(message, html) {
     await convertPsychicSprintPending(combat, combatant, combat.round);
   });
 
-  Hooks.on("updateCombat", async (combat, changed) => {
+  // После F5 ГМа карта пуста — первый конец Хода пропал бы (аудит 25.12): текущий боец и есть «прежний».
+  Hooks.once("ready", () => {
+    for (const c of game.combats ?? []) if (c.combatant) _lastTurnCombatant.set(c.id, c.combatant.id);
+  });
+  // Мастер удалил из трекера бойца, чей был Ход: ядро двигает Ход без updateCombat (только
+  // combatTurnChange) — у следующего не начинался Ход. Отдаём системе тот же сигнал смены Хода.
+  Hooks.on("combatTurnChange", (combat, previous, current) => {
+    if (!game.users.activeGM?.isSelf || !previous?.combatantId) return;
+    if (combat.combatants.has(previous.combatantId) || current?.combatantId === previous.combatantId) return;
+    Hooks.callAll("updateCombat", combat, { turn: combat.turn }, { wdbcSynthetic: true, direction: 1 }, game.user.id);
+  });
+
+  Hooks.on("updateCombat", async (combat, changed, options) => {
     // Один активный ГМ: при двух ГМах онлайн начало Хода (вакуум, тест Ярости…) отрабатывало бы дважды.
     if (!game.users.activeGM?.isSelf) return;
+    // «Предыдущий Ход/Раунд» (аудит 25.12) — откат, а не новый Ход: только запомнить, чей он теперь.
+    if (options?.direction < 0) { if (combat.combatant) _lastTurnCombatant.set(combat.id, combat.combatant.id); return; }
     const step = stepRunner({ tag: "смена Хода: ", limitMs: 60_000 });
     if (changed?.round === undefined && changed?.turn === undefined) return;
     // Замер (QA лист 7: карточка «Начало Хода» приходила через 1,5–3 мин): этапы
     // обработчика у ГМа в консоль, если весь путь до карточки дольше 3 с.
     const turnLap = makeTurnLap();
     const nextCombatant = combat.combatant;
-    const prevId = _lastTurnCombatant.get(combat.id);
+    const prevId = _lastTurnCombatant.get(combat.id) ?? combat.previous?.combatantId;
     // Сразу, а не в конце: сбой или новый переход Хода посреди обработчика не должен отдать
     // следующий «конец Хода» не тому бойцу.
     if (nextCombatant) _lastTurnCombatant.set(combat.id, nextCombatant.id);
@@ -7474,6 +7576,8 @@ function _attachFateContextMenu(message, html) {
       // и Усталостью). То же, что кнопка «↻»; метка processCostPaidThisTurn уже
       // снята resetActionEconomy выше, а после списания не даст «↻» взять второй раз.
       await step("cognitionRest", async () => (await import("./sheets/tabs/tech.mjs")).cognitionRest(nextCombatant.actor, { auto: true }));
+      // Эликсир Старца Альбуса: бонус к I слабеет каждый Ход (core стр. 380).
+      await step("albusElixirTurnStart", async () => (await import("./combat/tech-miracle-fx.mjs")).albusElixirTurnStart(nextCombatant.actor));
       // Щит Цепей (Дикий Псайкер): регенерация тPR/бPR и метки Талантов «до следующего Хода».
       await step("processWildPsykerTurnStart", () => processWildPsykerTurnStart(nextCombatant.actor));
       // Тёмные Искусства (Чернокнижник): счётчик «как обычный псайкер» Мага-Каннибала / Последнего Эха.
@@ -7551,6 +7655,17 @@ function _attachFateContextMenu(message, html) {
       await syncInventoryOverloadTimer(item.actor);
     }
   });
+
+  // Броня надета/снята, бионика поставлена/извлечена — пересобрать эффекты записей
+  // с условием по снаряжению (Доктрина Лорентика). Только у того, кто правил.
+  const gearGated = async (item, userId) => {
+    if (userId !== game.user?.id || !item.actor || (item.type !== "armor" && item.type !== "implant")) return;
+    const { syncGearGatedEffects } = await import("./apps/mechanics.mjs");
+    await syncGearGatedEffects(item.actor);
+  };
+  Hooks.on("createItem", (item, options, userId) => gearGated(item, userId));
+  Hooks.on("updateItem", (item, changes, options, userId) => gearGated(item, userId));
+  Hooks.on("deleteItem", (item, options, userId) => gearGated(item, userId));
 
   // Мутация Loss of Limb/Потеря Конечности (wdbc-1rno.6.1): выпавшая строка
   // субмутации ставит потерю на своей стороне, смена строки/удаление мутации
@@ -7683,7 +7798,7 @@ function _attachFateContextMenu(message, html) {
     };
     const resolve = uuid => fromUuid(uuid).then(d => d?.actor ?? d).catch(() => null);
     const casters = new Set([moved]);
-    for (const a of game.actors ?? []) {
+    for (const a of actorsInPlay()) {
       if ([...(a.items ?? [])].some(i => i.type === "psychicPower" && i.system?.isSustained && i.system?.sustainedTargetUuid === moved.uuid)) casters.add(a);
     }
     for (const c of casters) await dropSustainOutOfRange(c, resolve, measure);
@@ -7968,12 +8083,12 @@ function _attachFateContextMenu(message, html) {
       // и gateRolls (детонация 1d10=10, которая и привела сюда), и сам
       // бросок урона — иначе карточка «💥 детонация!» показывала бы только
       // урон, без кубика, который решил саму детонацию.
-      await ChatMessage.create({
+      await ChatMessage.create(rollModeData({
         speaker: ChatMessage.getSpeaker({ actor: item.actor }),
         content: `<div class="wh-roll-result"><div class="roll-header">💥 ${esc(item.name)} — ${note}</div>
           <div class="roll-threshold">Урон Прочности: <b>${roll.total}</b> (${explosionDamage}): ${cur} → ${next}${lost ? `, экипаж −${lost} CP/CM` : ""}</div></div>`,
         rolls: [...gateRolls, roll], sound: CONFIG.sounds.dice
-      });
+      }));
     } else if (note) {
       // Карточка в чат, а не только ui.notifications (wdbc-shr, находка 11):
       // robustDesign — реальный спасбросок 1d10, который решает судьбу узла
@@ -7982,12 +8097,12 @@ function _attachFateContextMenu(message, html) {
       // fragileEngine (форс без броска) — gateRolls пуст, карточка чисто
       // информационная, тем же способом, что и остальные текстовые находки
       // проекта (wdbc-kuun).
-      await ChatMessage.create({
+      await ChatMessage.create(rollModeData({
         speaker: ChatMessage.getSpeaker({ actor: item.actor }),
         content: `<div class="wh-roll-result"><div class="roll-header">${esc(item.name)}</div>
           <div class="roll-threshold">${esc(note)}</div></div>`,
         rolls: gateRolls, sound: gateRolls.length ? CONFIG.sounds.dice : undefined
-      });
+      }));
     }
   });
 

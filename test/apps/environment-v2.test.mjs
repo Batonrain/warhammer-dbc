@@ -85,14 +85,14 @@ describe("_onRender: разводка кнопок", () => {
     expect(rendered).toBe(true);
   });
 
-  it("игроку (не ГМ) не вешает редактирование — data-weather не регистрируется", () => {
+  it("игроку (не МИ) не вешает редактирование — data-weather не регистрируется", () => {
     game.user = { isGM: false };
     const app = appLike(() => ({ "[data-weather]": [{ dataset: { weather: "storm" } }] }));
     EnvironmentApp.prototype._onRender.call(app, {}, {});
     expect(app.element.handlers["[data-weather]:click"]).toBeUndefined();
   });
 
-  it("ГМу data-weather зовёт _patch с ключом погоды и сбросом своего текста", () => {
+  it("МИ data-weather зовёт _patch с ключом погоды и сбросом своего текста", () => {
     game.user = { isGM: true };
     const app = appLike(() => ({ "[data-weather]": [{ dataset: { weather: "storm" } }] }));
     const calls = [];

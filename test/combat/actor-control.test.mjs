@@ -39,9 +39,9 @@ describe("флаг и значки", () => {
       .toEqual({ controllerUuid: "Actor.c", sourceItemUuid: "Item.p", permanent: false, unit: "round", kind: "lash", combatId: "c1", expiresAtRound: 4 });
   });
   it("«Под контролем» и «Контролирует» читают свои флаги", () => {
-    const t = under("harbinger", { controllerUuid: "", controllerName: "ГМ" });
+    const t = under("harbinger", { controllerUuid: "", controllerName: "МИ" });
     expect(readMirror(t, "controlled")).toBe(true);
-    expect(mirrorHint(t, "controlled")).toBe("Предвестник — ГМ");
+    expect(mirrorHint(t, "controlled")).toBe("Предвестник — МИ");
     const c = actor({ controls: [{ uuid: "Actor.t", name: "Жертва", kind: "lash" }] });
     expect(readMirror(c, "controlling")).toBe(true);
     expect(mirrorHint(c, "controlling")).toBe("Плеть Подчинения — Жертва");

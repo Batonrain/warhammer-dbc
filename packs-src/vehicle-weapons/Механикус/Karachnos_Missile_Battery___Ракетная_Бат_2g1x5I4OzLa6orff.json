@@ -47,6 +47,9 @@
       {
         "key": "toxic",
         "rating": 4
+      },
+      {
+        "key": "cognis"
       }
     ],
     "needsRecharge": false,

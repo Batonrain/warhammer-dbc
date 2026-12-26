@@ -44,7 +44,7 @@ export function omophageaPanelHtml(item, actor) {
   const ib = Number(actor.system?.characteristics?.int?.bonus) || 0;
   return `<div class="omophagea-panel">
     <button type="button" class="omophagea-btn" data-item-id="${esc(item.id)}"
-      title="Съев мозг разумного существа — тест I+0 (Испробовать Душу: +½ P окр.▲). Число Успехов определяет, сколько воспоминаний выудил десантник — ГМ решает какие.${thief ? " Вор Памяти: при успехе можно взять Навык жертвы — наведите на неё таргет (T) до нажатия." : ""}">
+      title="Съев мозг разумного существа — тест I+0 (Испробовать Душу: +½ P окр.▲). Число Успехов определяет, сколько воспоминаний выудил десантник — МИ решает какие.${thief ? " Вор Памяти: при успехе можно взять Навык жертвы — наведите на неё таргет (T) до нажатия." : ""}">
       ${rollIcon("skull", "#c98bff")}Омофагея: съесть мозг
     </button>
     ${thief ? `<div class="omophagea-status">Вор Памяти: ${active.length} из ${memoryThiefMax(ib)} краденых Навыков${active.length ? " — " + active.map(r => esc(r.label)).join(", ") : ""}.</div>` : ""}
@@ -70,16 +70,20 @@ async function pickCandidate(candidates, victimName) {
  * Перенять Навык жертвы на I.b суток. Возвращает строку для карточки или null.
  * Пишет в актора ступень и запись во флаг — чтобы тик Календаря откатил её.
  */
-export async function grantMemoryThiefSkill(actor, cand) {
+/** Флаг временных Навыков Знания Когитора (Стадия Пакта 2, 9 часов) — тот же формат, что у Вора Памяти. */
+export const COGITOR_KNOWLEDGE_FLAG = "cogitorKnowledge";
+
+export async function grantMemoryThiefSkill(actor, cand, { flag = MEMORY_THIEF_FLAG, seconds = null } = {}) {
   const ib = Number(actor.system?.characteristics?.int?.bonus) || 0;
-  const list = actor.getFlag?.(NS, MEMORY_THIEF_FLAG) ?? [];
-  if (!memoryThiefHasRoom(list, ib)) {
+  const list = actor.getFlag?.(NS, flag) ?? [];
+  // Лимит ½ I.b — правило Вора Памяти; у Знания Когитора своего лимита нет (seconds задан).
+  if (seconds == null && !memoryThiefHasRoom(list, ib)) {
     ui.notifications?.warn(`Вор Памяти: уже ${list.length} из ${memoryThiefMax(ib)} краденых Навыков — дождитесь истечения срока.`);
     return null;
   }
   const now = game.time?.worldTime ?? 0;
   const rec = { key: foundry.utils.randomID(8), kind: cand.kind, skillKey: cand.skillKey, specialty: cand.specialty,
-    specKey: cand.specKey, label: cand.label, expiresAt: now + memoryThiefDurationSeconds(ib), prev: null, granted: cand.rank };
+    specKey: cand.specKey, label: cand.label, expiresAt: now + (seconds ?? memoryThiefDurationSeconds(ib)), prev: null, granted: cand.rank };
 
   if (cand.kind === "plain") {
     const cur = actor.system.skills?.[cand.skillKey] ?? {};
@@ -101,13 +105,14 @@ export async function grantMemoryThiefSkill(actor, cand) {
     }
     await actor.update({ [`system.groupSkills.${cand.skillKey}`]: arr });
   }
-  await actor.setFlag(NS, MEMORY_THIEF_FLAG, [...list, rec]);
+  await actor.setFlag(NS, flag, [...list, rec]);
+  if (seconds != null) return `«${esc(cand.label)}» на +0 до истечения срока по Календарю.`;
   return `Вор Памяти: «${esc(cand.label)}» на ${ib} сут. (до истечения срока по Календарю).`;
 }
 
 /** Тик Календаря: откатить истёкшие краденые Навыки. */
-export async function sweepMemoryThief(actor, worldTime) {
-  const list = actor?.getFlag?.(NS, MEMORY_THIEF_FLAG) ?? [];
+export async function sweepMemoryThief(actor, worldTime, { flag = MEMORY_THIEF_FLAG, title = "Вор Памяти" } = {}) {
+  const list = actor?.getFlag?.(NS, flag) ?? [];
   const expired = expiredMemoryThief(list, worldTime);
   if (!expired.length) return;
   const kept = new Set();
@@ -132,9 +137,9 @@ export async function sweepMemoryThief(actor, worldTime) {
     }
   }
   const gone = new Set(expired.map(r => r.key));
-  await actor.setFlag(NS, MEMORY_THIEF_FLAG, list.filter(r => !gone.has(r.key)));
+  await actor.setFlag(NS, flag, list.filter(r => !gone.has(r.key)));
   await postTestCard(actor, {
-    icon: rollIcon("skull", "#c98bff"), title: `Вор Памяти — ${esc(actor.name)}`,
+    icon: rollIcon("skull", "#c98bff"), title: `${esc(title)} — ${esc(actor.name)}`,
     threshold: `<div class="roll-threshold">Срок истёк, краденое забыто: ${expired.map(r => esc(r.label) + (kept.has(r.key) ? " (ступень докуплена поверх — остаётся)" : "")).join("; ")}.</div>`
   }, { sound: false });
 }
@@ -166,7 +171,7 @@ export async function runOmophagea(actor, item) {
     icon: rollIcon("skull", "#c98bff"), title: `Омофагея — ${esc(actor.name)}`,
     threshold: rollStatLine({ label: "I", base: int, parts: ruleMods.parts, threshold, rv }),
     outcome: success
-      ? outcomeHtml(true, `Успех (${deg}): воспоминаний тем больше, чем больше Успехов — ГМ решает, какие и сколько`)
+      ? outcomeHtml(true, `Успех (${deg}): воспоминаний тем больше, чем больше Успехов — МИ решает, какие и сколько`)
       : outcomeHtml(false, "Неудача: ничего полезного из туманных видений выудить не удалось"),
     sections
   }, { rolls: [roll] });

@@ -3,7 +3,7 @@
 import "../support/foundry-stub.mjs";
 import { captured, resetCaptured } from "../support/foundry-stub.mjs";
 import { describe, it, expect, beforeEach } from "vitest";
-import { autosanguineRegenClock, AUTOSANGUINE_BANK_FLAG } from "../../module/combat/autosanguine-regen.mjs";
+import { autosanguineRegenClock, AUTOSANGUINE_BANK_FLAG, sarcophagusRegenClock, SARCOPHAGUS_BANK_FLAG } from "../../module/combat/autosanguine-regen.mjs";
 import { CONDITION_CLOCK_HANDLERS } from "../../module/combat/condition-clock.mjs";
 
 beforeEach(() => resetCaptured());
@@ -36,5 +36,19 @@ describe("Автосангвина: регенерация по Календар
     expect(await autosanguineRegenClock(actorWith("poor"), { from: 0, to: 8 * 3600 })).toBe(0);
     expect(await autosanguineRegenClock(actorWith("best", { installed: false }), { from: 0, to: 3600 })).toBe(0);
     expect(CONDITION_CLOCK_HANDLERS.some(h => h.run === autosanguineRegenClock)).toBe(true);
+  });
+});
+
+// Аудит 25.12, удобство п.2: Саркофаг Дредноута (Книга Машин стр. 57) — 1 Рана каждые 10 минут.
+describe("Саркофаг Дредноута: регенерация по Календарю", () => {
+  const pilot = interred => { const a = actorWith("common", { value: 3 }); a.items = []; a.system.sarcophagusInterred = interred; return a; };
+  it("заключённый: час — 6 Ран, остаток копится; не заключённый — ничего", async () => {
+    const a = pilot(true);
+    expect(await sarcophagusRegenClock(a, { from: 0, to: 3600 + 300 })).toBe(6);
+    expect(a.system.wounds.value).toBe(9);
+    expect(a.getFlag("warhammer-dbc", SARCOPHAGUS_BANK_FLAG)).toBe(300);
+    expect(await sarcophagusRegenClock(pilot(false), { from: 0, to: 3600 })).toBe(0);
+    expect(CONDITION_CLOCK_HANDLERS.some(h => h.run === sarcophagusRegenClock)).toBe(true);
+    expect(captured.chat.at(-1)?.content ?? "").toContain("Саркофаг Дредноута");
   });
 });

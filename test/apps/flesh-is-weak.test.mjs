@@ -186,7 +186,7 @@ describe("«Плоть Слаба» после «Обновить мир»", () 
     expect(ap(m).every(v => v === 4)).toBe(true);
   });
 
-  it("без пересчёта вызов ничего не делает; ручная правка рейтинга ГМом не прибавляет +N второй раз", async () => {
+  it("без пересчёта вызов ничего не делает; ручная правка рейтинга МИ не прибавляет +N второй раз", async () => {
     const m = machine("m");
     const a = actorWith([m, fiw("a")]);
     await syncFleshIsWeak(a);
@@ -222,7 +222,7 @@ describe("«Плоть Слаба» после «Обновить мир»", () 
       expect(await statusFor(undefined, 3)).toBeNull();
       expect(await statusFor(undefined, 5)).toBe("clean");
     });
-    it("ГМ правил рейтинг руками (6 при опоре 3 и вкладе 1) — по-прежнему конфликт", async () => {
+    it("МИ правил рейтинг руками (6 при опоре 3 и вкладе 1) — по-прежнему конфликт", async () => {
       const m = machine("m");
       await syncFleshIsWeak(actorWith([m, fiw("a")]));
       m.flags["warhammer-dbc"].contentSync = { baseline: { rating: 3 } };
@@ -235,6 +235,8 @@ describe("«Плоть Слаба» после «Обновить мир»", () 
     const m = machine("m");
     await syncFleshIsWeak(actorWith([m, fiw("a")]));                  // рейтинг 4, флаг 1
     m.flags["warhammer-dbc"].contentSync = { baseline: { rating: 3 } };
+    // Рейтинг Черты сверка больше не предлагает (аудит 25.12, порции 5–6): строка собрана руками —
+    // здесь проверяется только возврат вклада Таланта, когда рейтинг всё же перезаписан.
     const pack = { uuid: "u-m", name: MACHINE.name, type: "trait", system: { rating: 5 } };
     const actor = {
       id: "a1", name: "Механикум", items: [m],
@@ -246,9 +248,9 @@ describe("«Плоть Слаба» после «Обновить мир»", () 
       }
     };
     actor.items.get = id => actor.items.find(i => i.id === id);
-    const report = buildSyncReport([actor], buildPackIndex([pack]));
-    const row = report.rows.find(r => r.path === "rating");
-    expect(row.entries[0].status).toBe("clean");
+    const report = { rows: [{ key: "u-m::rating", packUuid: "u-m", path: "rating", packVal: 5,
+      entries: [{ entryKey: "a1::m::rating", actorId: "a1", itemId: m.id, actorVal: m.system.rating, baseVal: 3, status: "clean" }] }] };
+    const row = report.rows[0];
     globalThis.game = { actors: { get: () => actor } };
     await applySyncReport(report, new Set([row.entries[0].entryKey]));
     expect(m.system.rating).toBe(6);
@@ -256,7 +258,7 @@ describe("«Плоть Слаба» после «Обновить мир»", () 
     const written = m.flags["warhammer-dbc"]["contentSync.baseline.rating"];
     expect(written).toBe(5);
     m.flags["warhammer-dbc"].contentSync = { baseline: { rating: written } };
-    // Следующий прогон «Обновить мир» расхождения не видит.
+    // Рейтинг Черты «Обновить мир» не предлагает вовсе.
     expect(buildSyncReport([actor], buildPackIndex([pack])).rows.find(r => r.path === "rating")).toBeUndefined();
   });
 });

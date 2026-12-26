@@ -1,7 +1,7 @@
 {
   "name": "Summon Herd Spirits / Призыв Духов Стада",
   "type": "ritual",
-  "img": "systems/warhammer-dbc/assets/item-icons/ritual.svg",
+  "img": "icons/svg/book.svg",
   "system": {
     "description": "<p>Ритуал Элитного Архетипа «Шаман Зверолюдей» — открывается Талантом Summon Herd Spirits / Призыв Духов Стада.</p>",
     "notes": "",

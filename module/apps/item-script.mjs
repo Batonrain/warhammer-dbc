@@ -53,7 +53,7 @@ import { buildCountenanceFearFlag } from "../rules/countenance-of-gods.mjs";
 // Арифметика Ступеней при краже Навыка «Пожирателем Знаний» живёт в модуле,
 // а не внутри скрипта пака: внутри скрипта её не видит ни один тест.
 import { devouredSkillRank, nextDevourerStreak, pruneDevourerStreaks } from "../rules/devourer-of-knowledge.mjs";
-import { purityOfBattleWave } from "../combat/purity-of-battle.mjs";
+import { purityOfBattleWave, purityOfBattleCard } from "../combat/purity-of-battle.mjs";
 import { activateItemUntil, deactivateItem } from "./item-activation.mjs";
 import { useGyroAnchors, restartEmbeddedRefractor, useElderCage } from "../combat/mechanicus-implants.mjs";
 import { giveMonodevotantSubstance } from "../combat/monodevotant.mjs";
@@ -80,6 +80,7 @@ import { useLivingBanner } from "../combat/living-banner.mjs";
 import { useWormMaster } from "../combat/worm-master.mjs";
 import { fusePossessionWeapon } from "../combat/possession-fusion.mjs";
 import { usePedalToMetal } from "../combat/pedal-to-metal.mjs";
+import { useLorenticBoost } from "../combat/lorentic-doctrine.mjs";
 import { usePutThatOut } from "../combat/put-that-out.mjs";
 import { useFrontlineMedic } from "../combat/frontline-medic.mjs";
 import { studyPsychicLocus } from "../combat/psychic-locus.mjs";
@@ -280,7 +281,7 @@ export async function executeItemCode(item, code, event, extra = {}) {
     startEyeOfChallenge, clearEyeOfChallenge, eyeOfChallengeInfo, canSpendActionPoints, spendActionPoints,
     nearestVisiblePsyker, defaultSpawnHunterHoundFn, nearestVisibleHatredTarget, testOutcome, resolveOpposed,
     woundDeathThreshold, computeWoundHealing, healActor, grantExtraTurn, hasExtraTurn, endOfOrderInitiative,
-    mergedVictimUuids, grantArmourOfTheGods, resolveBurnedSenses, buildCountenanceFearFlag, purityOfBattleWave,
+    mergedVictimUuids, grantArmourOfTheGods, resolveBurnedSenses, buildCountenanceFearFlag, purityOfBattleWave, purityOfBattleCard,
     devouredSkillRank, nextDevourerStreak, pruneDevourerStreaks, activateFruitOfFlesh, eatHealFruit,
     useSoulSeer, activateWrappedInChaos, attemptPossessionAttack, leavePossessionHost, useAdaptiveVenom,
     useExplosiveAction, activateBattleForm, endBattleForm, emergencyMaintenance, scroungeSupplies,
@@ -294,7 +295,7 @@ export async function executeItemCode(item, code, event, extra = {}) {
     useFanOut, chooseDreamingPower, cookMixes, giveCookMix, makeAntivenom, giveAntivenom, makeDeepDetox,
     giveDeepDetox, usePlacebo, prepareScapegoat, useDivineMask, useBrainwashing, useTzaangorDisc, useWarpGifted,
     useFetish, linkScapegoatWeave, springHazofetTrap, speakEnunciation, inspiredRest, gainResource,
-    spendResource, resourcePoolDef,
+    spendResource, resourcePoolDef, useLorenticBoost,
     ...ELITE_SCRIPT_API,
     ...extra
   };

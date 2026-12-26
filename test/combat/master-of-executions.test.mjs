@@ -197,7 +197,7 @@ describe("Туманный Прыжок: в базовый контакт с д�
     expect(captured.dialog).toBeNull(); // отмеченная добыча уже признана достойной — ГМ не спрашивают
   });
 
-  it("ГМ решил «не достойна» — ничего не потрачено", async () => {
+  it("МИ решил «не достойна» — ничего не потрачено", async () => {
     const { hunter, hTok } = leapKit();
     const p = declareTalentMove(hunter, "mistLeap", "leap");
     await pressWhenOpen("no");
@@ -424,7 +424,7 @@ describe("Спаситель Туманов: перехват удара Fanatic
     return { fanatic, victim, fTok, vTok };
   }
 
-  it("Fanatic и цель меняются местами, ГМ-релей двигает токен цели", async () => {
+  it("Fanatic и цель меняются местами, МИ-релей двигает токен цели", async () => {
     const { fanatic, fTok, vTok } = fanaticKit();
     expect(await fanaticSavior(fanatic, vTok.uuid)).toBe(true);
     expect(fTok.x).toBeCloseTo(0);
@@ -470,7 +470,7 @@ describe("Спаситель Туманов: перехват удара Fanatic
   });
 });
 
-describe("ГМ-релей saviorSwap", () => {
+describe("МИ-релей saviorSwap", () => {
   const initiatorWithSavior = () => makeActor([DOCS.savior()], { uuid: "Actor.fan" });
 
   it("допускает только узкую запись и только инициатора с Талантом", () => {
@@ -514,7 +514,7 @@ describe("ГМ-релей saviorSwap", () => {
     expect(fTok.moves).toHaveLength(1);
   });
 
-  it("токен инициатора ищется на сцене цели, а не на холсте ГМа", async () => {
+  it("токен инициатора ищется на сцене цели, а не на холсте МИ", async () => {
     const init = initiatorWithSavior();
     const ally = makeActor([], { uuid: "Actor.ally" });
     const iTok = addToken(init, 300, 0);
@@ -559,7 +559,7 @@ describe("Взор Охотника", () => {
     ]);
   });
 
-  it("шёпот уходит владельцу и ГМу, а не всему столу", async () => {
+  it("шёпот уходит владельцу и МИ, а не всему столу", async () => {
     const hunter = makeActor([DOCS.sight(), DOCS.senses(20)]);
     addToken(hunter, 0, 0);
     const other = makeActor([], { name: "Некто", uuid: "Actor.z" });

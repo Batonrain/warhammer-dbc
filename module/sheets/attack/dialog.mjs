@@ -35,7 +35,7 @@ import { attackedThisTurn } from "../../rules/turn-flags.mjs";
 import { isDendriteShield } from "../../rules/testudo.mjs";
 import { BATPACK_ROF } from "../../rules/batpack-dump.mjs";
 import { POWER_MODE_FLAG } from "../../rules/power-setting.mjs";
-import { canTakeAttackAction, takeAttackAction } from "../../combat/attack-limit.mjs";
+import { canTakeAttackAction, takeAttackAction, armsPairFreeAttack, recordArmsPairAttack } from "../../combat/attack-limit.mjs";
 import { isGrappled } from "../../rules/predicates.mjs";
 import { grappleAttackBlockReason, blessedWithPusAttackReroll } from "../../combat/grapple.mjs";
 import { jockeyAttackBlockReason } from "../../combat/jockey.mjs";
@@ -61,7 +61,7 @@ import { createMaximalRangeSync } from "./maximal-range.mjs";
 import { activateReceipt, linesHtml, menuNotes } from "./receipt.mjs";
 import { activateOptionPopups } from "../option-popup.mjs";
 import { wideBurstSummary } from "../../rules/wide-burst.mjs";
-import { attackIsMelee, profileHasOwnFire, weaponProfiles as atkProfilesOf } from "../../combat/weapon-profiles.mjs";
+import { attackIsMelee, profileHasOwnMagazine, weaponProfiles as atkProfilesOf } from "../../combat/weapon-profiles.mjs";
 import { weaponThresholdPart } from "../../combat/attack-threshold.mjs";
 import { getModEffects } from "../../combat/weapon-mods.mjs";
 import { withEyeOfEnvy } from "../../rules/eye-of-envy.mjs";
@@ -566,6 +566,7 @@ export function openAttackDialog(ctx) {
               return false;
             }
           }
+          let armsRecord = null;
           if (dendriteReaction && whirlwind) {
             const cogNow = Number(actor.system?.cognition?.value) || 0;
             if (cogNow < whirlwind.cost) { ui.notifications.warn("⚠️ Псалом Железного Вихря: не хватает ⚙."); return false; }
@@ -608,7 +609,11 @@ export function openAttackDialog(ctx) {
               ? dualWieldActionType(ownActionType, offActionType(dualOff))
               : ownActionType);
             const apCost = (isMelee && baseIsCharge(sel.baseKey)) ? movementApCost(actor, baseApCost) : baseApCost;
-            if (!await spendActionPoints(actor, apCost, { physical: true, attack: true })) {
+            // Многорукий (стр. 108): атака другой парой рук — часть уже оплаченного действия.
+            armsRecord = { free: armsPairFreeAttack(actor, item, apCost), ap: apCost };
+            if (armsRecord.free) {
+              ui.notifications?.info(`${actor.name}: Многорукий — атака другой парой рук в том же действии, ОД не списаны.`);
+            } else if (!await spendActionPoints(actor, apCost, { physical: true, attack: true })) {
               ui.notifications.warn("⚠️ Не хватает ОД.");
               return false;
             }
@@ -623,6 +628,7 @@ export function openAttackDialog(ctx) {
           // Ресурс (ОД или Реакция Запрещённого Приёма) списан — атака состоялась,
           // засчитываем её в лимит Хода (стр. 12, wdbc-x1nz.2.30).
           if (!sabreSecond && !uncountedAttack && freeShotCountsAsAttack(freeShot)) await takeAttackAction(actor);
+          if (armsRecord) await recordArmsPairAttack(actor, item, { ...armsRecord, offItem: dualOff });
           // Быстрая/Молниеносная этим оружием — метка ставится, только когда атака состоялась (ревью core-12).
           if (swiftTech) await markSwiftWeapon(actor, item.id);
           if (dendriteFocusNew) await actor.setFlag("warhammer-dbc", DENDRITE_FOCUS_FLAG, true);
@@ -1096,8 +1102,11 @@ export function openAttackDialog(ctx) {
       const selectionEls = ["maneuver", "base", "stance", "grip", "length", "profile"]
         .map(key => [key, form.querySelector(`#atk-${key}`)]).filter(([, el]) => el);
       let lastSelection = "";
-      const refreshSelection = sel => {
-        const now = [sel.stanceKey, sel.baseKey, sel.maneuverKey, sel.gKey, sel.pIdx, sel.length].join("|");
+      // Ключ несёт и дуплет (Максимальный/Спаренный залп): он меняет Отдачу и тем самым
+      // доступность «1р» (возврат QA 25.12, Обрез при S.b 5).
+      const refreshSelection = (sel, f = {}) => {
+        const now = [sel.stanceKey, sel.baseKey, sel.maneuverKey, sel.gKey, sel.pIdx, sel.length,
+          !!f.maximal, f.twinVolley === true].join("|");
         if (now === lastSelection) return;
         lastSelection = now;
         const options = selectionOptions(sel);
@@ -1144,6 +1153,9 @@ export function openAttackDialog(ctx) {
         refreshWideBurst();
         syncMaximalRange(form.querySelector("#atk-maximal")?.checked);
         let f = readAttackForm(form, ammoConds);
+        // Дуплет (core стр. 171): строка видна, пока отмечен Максимальный режим или Спаренный залп.
+        const dupletNote = form.querySelector("#atk-duplet-note");
+        if (dupletNote) dupletNote.hidden = !(f.maximal || f.twinVolley === true);
         // Стойка/База/Приём/Хват/Профиль меняются прямо в форме — предупреждения
         // и сводки эффектов должны обновляться вместе с порогом, иначе они
         // показывают устаревший выбор до следующего открытия окна.
@@ -1176,7 +1188,7 @@ export function openAttackDialog(ctx) {
         // посчитаны от ствола, с которым окно открыто, — переоткрываем окно
         // на выбранном профиле, а не подменяем полокна.
         if (profChanged && reopenWithProfile) {
-          const fireKey = i => (i >= 0 && profileHasOwnFire(atkProfilesOf(item)[i])) ? `p${i}` : "main";
+          const fireKey = i => (i >= 0 && profileHasOwnMagazine(atkProfilesOf(item)[i])) ? `p${i}` : "main";
           if (fireKey(sel.pIdx) !== fireKey(lastProfIdx)) {
             lastProfIdx = sel.pIdx;
             dialog.close();
@@ -1185,7 +1197,7 @@ export function openAttackDialog(ctx) {
           }
         }
         lastProfIdx = sel.pIdx;
-        refreshSelection(sel);
+        refreshSelection(sel, f);
         refreshNumbers();
         showExtras();
         showField(offRofEl, f.dualWield && offRofEl?.options?.length);

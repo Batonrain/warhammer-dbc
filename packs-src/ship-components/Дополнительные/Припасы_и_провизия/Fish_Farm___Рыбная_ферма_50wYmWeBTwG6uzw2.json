@@ -11,8 +11,8 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Travel Supplies: +1",
-    "description": "",
+    "aspects": "High Spirit (+1), Travel Supplies (+1), Harvest (2)",
+    "description": "<p>Этот узел содержит множество бассейнов и баков, где в промышленных масштабах разводится различная рыба. Конечно же, большая часть попадает на стол высшего офицерского состава, но кое-что перепадает и обычным пустоходам, что значительно разнообразит их рацион.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -27,7 +27,12 @@
         "rating": 1
       },
       {
-        "key": "travelSupplies"
+        "key": "travelSupplies",
+        "rating": 1
+      },
+      {
+        "key": "harvest",
+        "rating": 2
       }
     ],
     "hull": {
@@ -53,7 +58,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Припасы и провизия», стр. 84"
   },
   "_id": "50wYmWeBTwG6uzw2",
   "effects": [],

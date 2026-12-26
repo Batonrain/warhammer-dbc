@@ -11,8 +11,8 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "Location Requirements: Н, К. Penetrating: Void Shields",
-    "description": "",
+    "aspects": "Location Requirements (Н, К), Explosive, Penetrating (Void Shields)",
+    "description": "<p>Большие суда могут оснащаться куда более массивными торпедными аппаратами. В дополнение к большей мощности боеприпасов, эти Узлы способны выполнить залп из шести торпед.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -55,9 +55,11 @@
       "damage": "",
       "crit": 0,
       "range": 0,
-      "arc": ""
+      "arc": "",
+      "gr": 42,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Торпедные аппараты», стр. 66"
   },
   "_id": "vmJ7KRIeR7468ieQ",
   "effects": [],

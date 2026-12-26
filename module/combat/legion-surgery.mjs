@@ -10,6 +10,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { esc } from "../helpers/utils.mjs";
+import { medicWrite } from "./gm-relay.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 import { actorInfamyPath, actorInfamyValue, spendFromInfamyPool } from "../apps/infamy-points.mjs";
@@ -74,11 +75,8 @@ export async function offerSusAnWake(medic, patient) {
     `${esc(patient.name)} в Замедленной Анимации, Раны не ниже −7. Потратить Очко Бесчестия, чтобы пробудить его из анабиоза?`,
     "Пробудить");
   if (!ok || !(await spendOne(medic))) return "";
-  try {
-    await patient.update({ ...conditionRemoveFields("unconscious"), [`flags.${NS}.-=${SUS_AN_ACTIVE_FLAG}`]: null });
-  } catch {
-    return `${rollIcon("warn", "#ffb84d")}Хирургия Легиона: Очко потрачено, но нет прав на лист пациента — снимите «Без сознания» вручную (нужен ГМ).`;
-  }
+  if (!(await medicWrite(patient, { ...conditionRemoveFields("unconscious"), [`flags.${NS}.-=${SUS_AN_ACTIVE_FLAG}`]: null }, medic)))
+    return `${rollIcon("warn", "#ffb84d")}Хирургия Легиона: Очко потрачено, но МИ нет в игре — записать на пациента некому — снимите «Без сознания» вручную.`;
   return `${rollIcon("spark", "#4dffa6")}<b>Хирургия Легиона</b>: потрачено Очко Бесчестия — ${esc(patient.name)} пробуждается из Замедленной Анимации.`;
 }
 

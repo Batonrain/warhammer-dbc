@@ -36,7 +36,7 @@ import { hitCount, hitLocation, locationForHit, meleeStrengthBonus,
          attackHitOutcome }                          from "./attack-outcome.mjs";
 import { effectiveDamage, mergeExtraProps, weaponOffEffects, dropDamageDice, swapDamageDie } from "./attack-weapon.mjs";
 import { attackIsMelee, IMPROVISED_MELEE_LABEL, everythingAWeaponStrips, FIRED_BRACED_FLAG, firedBracedHeavyIds,
-         profileHasOwnFire, sysWithProfileFire, authoredProfileIndex, profileFireUpdate } from "./weapon-profiles.mjs";
+         profileHasOwnMagazine, sysWithProfileFire, authoredProfileIndex, profileFireUpdate } from "./weapon-profiles.mjs";
 import { isBraced } from "./brace-weapon.mjs";
 import { tandemReliabilityPenalty } from "../rules/tandem.mjs";
 import { hasBatpackDump, batpackStormRating, BATPACK_BONUS_DICE, BATPACK_ROF } from "../rules/batpack-dump.mjs";
@@ -399,7 +399,7 @@ export async function _executeAttackRoll(actor, item, charKey, threshold, rofMod
   // Свой ствол профиля (комби-оружие, wdbc-jho9, combat/weapon-profiles.mjs):
   // скорострельность, магазин и боеприпас второго ствола подменяют поля
   // оружия ДО всего остального — счёт попаданий, расход патронов, клин.
-  const ownFireIdx = profileHasOwnFire(opts.profile)
+  const ownFireIdx = profileHasOwnMagazine(opts.profile)
     ? authoredProfileIndex(item, opts.profile, opts.profileIdx) : -1;
   let   sys     = legacyWrathEffectiveRof(sysWithProfileFire(rawSys, opts.profile), item);
   // Куда писать остаток магазина: в профиль (свой ствол) или в оружие.

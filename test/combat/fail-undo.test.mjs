@@ -148,7 +148,7 @@ describe("карточка → откат", () => {
     expect(await revertCardFailure(fakeMessage())).toEqual([]);
   });
 
-  it("«failUndoSettled» есть в белом списке флагов карточки (ретрансляция ГМу)", () => {
+  it("«failUndoSettled» есть в белом списке флагов карточки (ретрансляция МИ)", () => {
     expect(CARD_ONCE_FLAGS).toContain("failUndoSettled");
   });
 });

@@ -74,7 +74,7 @@ describe("провал → успех: одна карточка — одно О
     expect(message.flags[NS].infamyFailSuccessUsed).toBe(true);
   });
 
-  it("карточка ГМа, жмёт игрок: Очко списано, итог есть, отметку ставит ГМ сокетом", async () => {
+  it("карточка МИ, жмёт игрок: Очко списано, итог есть, отметку ставит МИ сокетом", async () => {
     const actor = fakeActor();
     const message = fakeMessage({ isOwner: false });
     expect(await spendInfamyForFailSuccess(actor, CAP, { message })).toBe(true);
@@ -87,7 +87,7 @@ describe("провал → успех: одна карточка — одно О
     expect(actor.updates).toHaveLength(1);
   });
 
-  it("карточка чужая и Мастера нет — Очко не списывается вовсе", async () => {
+  it("карточка чужая и МИ нет — Очко не списывается вовсе", async () => {
     game.users = Object.assign([], { activeGM: null });
     const actor = fakeActor();
     expect(await spendInfamyForFailSuccess(actor, CAP, { message: fakeMessage({ isOwner: false }) })).toBe(false);

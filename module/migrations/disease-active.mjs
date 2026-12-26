@@ -99,7 +99,7 @@ async function migrateOneActor(actor, items = actor.items) {
  * версия штампуется вызывающим кодом только при полном успехе.
  */
 export async function migrateDiseaseActive({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Болезни (действует): только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Болезни (действует): только для МИ."); return; }
   let fixed = 0;
   let failed = 0;
   const guarded = async (what, fn) => {

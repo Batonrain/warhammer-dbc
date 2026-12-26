@@ -1,0 +1,68 @@
+{
+  "name": "Vanguard Class Light Cruiser / Лёгкий крейсер класса «Авангард»",
+  "type": "shipHull",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "NfawZJdCJMS3OCWj",
+  "system": {
+    "hullClass": "Лёгкие крейсеры",
+    "sp": 54,
+    "rarity": 3,
+    "quality": "common",
+    "qualityPicks": [],
+    "qualityCustom": false,
+    "aspects": "In-build (Кельи Астартес, 1/2), Internal Defense (+15), Thrust (+1)",
+    "description": "",
+    "notes": "",
+    "shipProps": [
+      {
+        "key": "inbuild",
+        "rating": "Кельи Астартес, 1/2"
+      },
+      {
+        "key": "internalDefense",
+        "rating": 15
+      },
+      {
+        "key": "thrust",
+        "rating": 1
+      }
+    ],
+    "hull": {
+      "spaceMax": 69,
+      "powerGen": 0,
+      "turnArc": "45°",
+      "weaponCapacity": "Н1, НП1",
+      "hullIntegrity": 65,
+      "crew": 50000
+    },
+    "chars": {
+      "speed": 8,
+      "manoeuvrability": 18,
+      "detection": 5,
+      "voidShields": 0,
+      "armour": 19,
+      "turretRating": 3,
+      "hdw": 8
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Лёгкие крейсеры», стр. 29"
+  },
+  "_id": "JUt33UNOAjL2kdBC",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782051270642,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!JUt33UNOAjL2kdBC"
+}

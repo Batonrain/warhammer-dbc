@@ -71,7 +71,7 @@ describe("у всех семи архетипов требования заве�
       expect(r.secondary.some(e => ["characteristic", "skill", "talent", "trait", "psyRating"].includes(e.kind))).toBe(true);
     });
 
-    it(`${key}: «Становление» из книги лежит в карточке и в требованиях строкой для ГМ`, () => {
+    it(`${key}: «Становление» из книги лежит в карточке и в требованиях строкой для МИ`, () => {
       const d = doc(key);
       expect(d.system.notes).toMatch(/^Становление \(книга\):/);
       const manual = d.system.requirements.secondary.filter(e => e.kind === "other" && /^Становление:/.test(e.text));

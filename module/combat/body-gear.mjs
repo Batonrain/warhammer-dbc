@@ -23,6 +23,7 @@ import { rollConditionCharTest } from "./condition-ticks.mjs";
 import { applyConditionWithDuration } from "./condition-effects.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 const NS = "warhammer-dbc";
 const note = html => `<div class="dmg-tb-note">${html}</div>`;
@@ -61,7 +62,7 @@ export async function ciliceTransfer(actor, net) {
     // Чужой носитель — Раны пишет ГМ по сокету (ревью #24: иначе урон пропадал целиком).
     const { writeToTarget } = await import("./gm-relay.mjs");
     const sent = await writeToTarget(pair.actor, { kind: "ciliceDamage", amount: Math.min(80, got) }, actor);
-    tail = sent ? " (записывает ГМ)" : "";
+    tail = sent ? " (записывает МИ)" : "";
     if (!sent) return { own: net, note: "" }; // ГМа нет — урон остаётся на цели, не пропадает
   }
   const text = `🧵 ${esc(pair.mine.name)}: ${share.own ? `${esc(actor.name)} получает ${share.own}, ` : ""}${got} непоглощённого урона переходит на ${esc(pair.actor.name)}${tail}.`;
@@ -215,8 +216,8 @@ export async function useNightmareChoir(item) {
   const { healActor } = await import("./heal-target.mjs");
   const r = await healActor(actor, heal.total, { supernatural: true, extra: { "system.fatigue.value": 0 } });
   const best = item.system?.quality === "best" ? " Best.Q: рейтинг Страха 1 до начала следующего Хода." : "";
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [heal],
+  await ChatMessage.create(rollModeData({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [heal],
     content: `<div class="wh-roll-result"><div class="roll-header">🎶 Кошмарный Хор — ${esc(actor.name)}</div>
       <div class="roll-threshold">Осколок выпущен (осталось ${souls - 1}): восстановлено ${r.applied} из ${heal.total} Ран, вся Усталость снята.
-      Слаанешиты, слышащие рёв, до начала следующего Хода ${esc(actor.name)} — без штрафа Усталости, Оглушения и Критических Эффектов (кроме смерти и потери органов).${best}</div></div>` });
+      Слаанешиты, слышащие рёв, до начала следующего Хода ${esc(actor.name)} — без штрафа Усталости, Оглушения и Критических Эффектов (кроме смерти и потери органов).${best}</div></div>` }));
 }

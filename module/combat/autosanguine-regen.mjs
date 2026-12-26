@@ -14,6 +14,7 @@ import { isImplantActive } from "../rules/item-gates.mjs";
 import { itemHasName } from "../rules/predicates.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { withWoundLock } from "../rules/wounds.mjs";
 
 const NS = "warhammer-dbc";
 export const AUTOSANGUINE_BANK_FLAG = "autosanguineBank";
@@ -25,15 +26,29 @@ export function autosanguineOf(actor) {
 }
 
 /** Обработчик часов Состояний: отрезок (from, to] Календаря. @returns сколько Ран восстановлено */
-export async function autosanguineRegenClock(actor, { from, to }) {
-  const seconds = Number(to) - Number(from);
+export function autosanguineRegenClock(actor, range) {
+  // Чтение Ран и запись — в очереди Ран (аудит 25.12, порция 3, п.7).
+  return withWoundLock(actor, () => autosanguineRegenClockNow(actor, range));
+}
+
+async function autosanguineRegenClockNow(actor, range) {
   const implant = autosanguineOf(actor);
-  if (!implant || !actor?.system?.wounds || !(seconds > 0)) return 0;
+  if (!implant) return 0;
   const period = AUTOSANGUINE_PERIOD[implant.system?.quality] ?? AUTOSANGUINE_PERIOD.common;
-  const bank = Number(actor.getFlag?.(NS, AUTOSANGUINE_BANK_FLAG)) || 0;
+  return bankRegenNow(actor, range, { period, flag: AUTOSANGUINE_BANK_FLAG, title: "Автосангвина" });
+}
+
+/**
+ * Банк секунд «1 Рана за period» по Календарю: остаток копится во флаге flag, карточка — title.
+ * Общий для Автосангвины и Саркофага Дредноута. Вызывать внутри withWoundLock.
+ */
+export async function bankRegenNow(actor, { from, to }, { period, flag, title }) {
+  const seconds = Number(to) - Number(from);
+  if (!actor?.system?.wounds || !(seconds > 0)) return 0;
+  const bank = Number(actor.getFlag?.(NS, flag)) || 0;
   const res = ogrynRegenStep(actor.system, bank, seconds, () => period);
   const patch = {};
-  if (res.bank !== bank) patch[`flags.${NS}.${AUTOSANGUINE_BANK_FLAG}`] = res.bank;
+  if (res.bank !== bank) patch[`flags.${NS}.${flag}`] = res.bank;
   if (res.healed > 0) {
     patch["system.wounds.value"] = res.wounds.value;
     patch["system.wounds.critical"] = res.wounds.critical;
@@ -45,10 +60,21 @@ export async function autosanguineRegenClock(actor, { from, to }) {
     await ChatMessage.create(ChatMessage.applyRollMode({
       speaker: ChatMessage.getSpeaker({ actor }),
       content: `<div class="wh-roll-result">
-        <div class="roll-header">${rollIcon("heart", "#ff8a8a")}${esc(actor.name)} — Автосангвина</div>
+        <div class="roll-header">${rollIcon("heart", "#ff8a8a")}${esc(actor.name)} — ${esc(title)}</div>
         <div class="roll-threshold">Регенерация за прошедшее время: <b>+${res.healed}</b> ${res.healed === 1 ? "Рана" : "Ран"}.</div>
       </div>`
     }, rollMode));
   }
   return res.healed;
+}
+
+export const SARCOPHAGUS_BANK_FLAG = "sarcophagusRegenBank";
+/** Книга Машин стр. 57: «Восстанавливает 1 Рану каждые 10 минут» — системой жизнеобеспечения саркофага. */
+export const SARCOPHAGUS_REGEN_PERIOD = 600;
+
+/** Обработчик часов Состояний: заключённый в Саркофаг лечится и вне машины — система жизнеобеспечения при нём. */
+export function sarcophagusRegenClock(actor, range) {
+  if (!actor?.system?.sarcophagusInterred) return 0;
+  return withWoundLock(actor, () => bankRegenNow(actor, range,
+    { period: SARCOPHAGUS_REGEN_PERIOD, flag: SARCOPHAGUS_BANK_FLAG, title: "Саркофаг Дредноута" }));
 }

@@ -126,7 +126,7 @@ describe("стрельба", () => {
     expect(weapon.system.jammed).toBe(false);
   });
 
-  it("подавление: попаданий не бросает, а подсказывает их число ГМ-у", async () => {
+  it("подавление: попаданий не бросает, а подсказывает их число МИ", async () => {
     const weapon = weaponFor({ rof_full: 6 });
     const actor  = actorFor({ items: [weapon] });
     captured.dice = [5];

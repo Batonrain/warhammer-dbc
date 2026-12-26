@@ -11,10 +11,36 @@
     "balance": 0,
     "grips": "2р",
     "profileLabel": "",
-    "profiles": [],
-    "reload": "–",
-    "magazineCur": 30,
-    "magazineMax": 30,
+    "profiles": [
+      {
+        "label": "Режим 2",
+        "ownFire": true,
+        "range": 80,
+        "rof_single": 1,
+        "rof_semi": 2,
+        "rof_full": 0,
+        "damage": "3d10+12",
+        "damageType": "blast",
+        "penetration": 6,
+        "weaponProps": [
+          {
+            "key": "imprecise"
+          },
+          {
+            "key": "surge",
+            "rating": 6
+          },
+          {
+            "key": "wrecker",
+            "rating": 4
+          }
+        ],
+        "sharedMagazine": true
+      }
+    ],
+    "reload": "5",
+    "magazineCur": 60,
+    "magazineMax": 60,
     "rof_single": 1,
     "rof_semi": 3,
     "rof_full": 5,
@@ -23,7 +49,7 @@
     "penetration": 3,
     "quality": "common",
     "bookSource": "DoomBC — Основная книга, IV. Арсенал («Стрелковое оружие», стр. 188-198)",
-    "availability": 0,
+    "availability": 1,
     "weight": 15,
     "attackBonus": 0,
     "special": "Режим 2: S/2/–, 3d10+12 X, Pen 6, Imprecise, Surge (6), Wrecker (4).",

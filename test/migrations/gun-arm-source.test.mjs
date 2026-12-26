@@ -32,7 +32,7 @@ describe("простановка вросшего оружия «Руки-Пуш
       .toEqual({ action: "mark", weaponId: "bolt" });
   });
 
-  it("несколько стволов — выбирает ГМ, движок не угадывает", () => {
+  it("несколько стволов — выбирает МИ, движок не угадывает", () => {
     const d = gunArmDecision([gift(), weapon("pistol1"), weapon("rifle1", "basic")]);
     expect(d.action).toBe("ask");
     expect(d.count).toBe(2);

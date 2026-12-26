@@ -94,7 +94,7 @@ describe("права", () => {
     expect(t.ownership).toEqual({ default: 0, p2: 3 });
     expect(c.flags[NS].controls).toBeUndefined();
   });
-  it("Миньону ГМ возвращает карту целиком", async () => {
+  it("Миньону МИ возвращает карту целиком", async () => {
     const m = actor("Actor.m", { ownership: { default: 0, p1: 2, p2: 2 }, flags: { [NS]: { gmControl: { ownership: { default: 0, p1: 3 } } } } });
     await releaseMinion(m);
     expect(m.ownership).toEqual({ default: 0, p1: 3 });

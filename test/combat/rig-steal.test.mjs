@@ -9,7 +9,7 @@ import "../support/foundry-stub.mjs";
 import { captured, resetCaptured } from "../support/foundry-stub.mjs";
 
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { hasTelekinesis, inMeleeContact, stealableItems, useStealFromRig, initRigStealHud }
+import { hasTelekinesis, inMeleeContact, stealableItems, useStealFromRig, initRigStealHud, stealFromTarget }
   from "../../module/combat/rig-steal.mjs";
 
 function token({ x = 0, y = 0, width = 1, height = 1 } = {}) {
@@ -254,7 +254,7 @@ describe("initRigStealHud — гейт кнопки Token HUD", () => {
     for (const fn of handlers.renderTokenHUD ?? []) fn(hud, [el]);
   }
 
-  it("victim ≠ актор под контролем (даже victim.isOwner:true, как у ГМ) — кнопка добавляется", () => {
+  it("victim ≠ актор под контролем (даже victim.isOwner:true, как у МИ) — кнопка добавляется", () => {
     const victim = { id: "npc-1", type: "character", isOwner: true };
     const hud = { object: { document: { actor: victim } } };
     globalThis.canvas = { tokens: { controlled: [{ actor: { id: "pc-1" } }] } };
@@ -285,5 +285,23 @@ describe("initRigStealHud — гейт кнопки Token HUD", () => {
     fireRenderTokenHUD(hud, el);
 
     expect(el.children.length).toBe(1);
+  });
+});
+
+describe("stealFromTarget — кнопка на вкладке «Бой» (аудит 25.12: меню чужого токена игроку не открывается)", () => {
+  beforeEach(() => resetCaptured());
+  afterEach(() => { globalThis.game.user.targets = undefined; });
+
+  it("без выделенной цели — подсказка про клавишу T, окно не открывается", () => {
+    globalThis.game.user.targets = new Set();
+    stealFromTarget({ id: "pc-1" });
+    expect(captured.warnings.at(-1)).toMatch(/клавишей T/);
+    expect(captured.dialog).toBeNull();
+  });
+
+  it("цель — сам вор — забирать нечего", () => {
+    globalThis.game.user.targets = new Set([{ actor: { id: "pc-1", type: "character" } }]);
+    stealFromTarget({ id: "pc-1" });
+    expect(captured.warnings.at(-1)).toMatch(/нечего/);
   });
 });

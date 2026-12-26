@@ -118,7 +118,12 @@
               "label": "",
               "code": "",
               "kind": "integralAttack",
-              "id": "e0"
+              "id": "e0",
+              "when": {
+                "predicates": {
+                  "manifestedGift": "Огромная Пасть"
+                }
+              }
             }
           ]
         }

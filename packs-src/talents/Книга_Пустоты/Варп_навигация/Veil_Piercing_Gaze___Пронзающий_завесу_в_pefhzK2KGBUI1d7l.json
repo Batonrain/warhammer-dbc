@@ -1,0 +1,51 @@
+{
+  "name": "Veil-Piercing Gaze / Пронзающий завесу взгляд",
+  "type": "talent",
+  "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+  "folder": "LjsqJMH26Qgo0CQE",
+  "system": {
+    "description": "<p>Мастер своего дела выводит корабль из варпа туда, куда велит капитан: в тень газового гиганта, подальше от вражеского флота или прямо к румбу нужного мира. При Точном выходе Проводник не бросает румб, а выбирает его сам. При Слегка отклонившемся выходе, даже не исправленном, МИ бросает румб дважды, и Проводник выбирает один из результатов.</p>",
+    "notes": "Не смоделировано: эффект срабатывает по условию/триггеру корабельного действия (Книга Пустоты v4) — безусловный testMod исказил бы механику, применяясь всегда.",
+    "benefit": "При Точном выходе румб выбирается, а не бросается.",
+    "tier": 3,
+    "requirement": "Weight of Stars, Navigation (Warp) +20, Psyniscience +20",
+    "aptitudes": [
+      "per",
+      "finesse"
+    ],
+    "aptSource": "",
+    "aspirations": [],
+    "god": "Тзинч",
+    "specialization": "",
+    "cost": 0,
+    "purchased": false,
+    "granted": false,
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "initMod": 0,
+      "fearRating": 0,
+      "speedMod": 0
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава XII: Таланты, «Варп-навигация», стр. 171"
+  },
+  "_id": "pefhzK2KGBUI1d7l",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782160740113,
+    "modifiedTime": 1786121976926,
+    "lastModifiedBy": "4Q6l1C4FQOMQVofr"
+  },
+  "_key": "!items!pefhzK2KGBUI1d7l"
+}

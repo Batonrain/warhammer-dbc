@@ -1,0 +1,74 @@
+{
+  "name": "Geologis Cogitator / Геологический когитатор",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "hr9cYhHt3WsoS6KR",
+  "system": {
+    "kind": "supplemental",
+    "power": 2,
+    "space": 1,
+    "sp": 1,
+    "rarity": 2,
+    "quality": "common",
+    "hulls": "Все",
+    "aspects": "Surveyor (5)",
+    "description": "<p><img src=\"systems/warhammer-dbc/assets/art/void/geologis-cogitator-geologicheskiy-kogitator.webp\" alt=\"Geologis Cogitator/Геологический когитатор\" width=\"255\" height=\"374\">Когитатор хранит спектры сотен известных руд и сличает их с показаниями авгуров.</p>",
+    "notes": "",
+    "essential": false,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "",
+    "modValue": 0,
+    "shipProps": [
+      {
+        "key": "surveyor",
+        "rating": 5
+      }
+    ],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 0,
+      "damage": "",
+      "crit": 0,
+      "range": 0,
+      "arc": ""
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Энергия и сканеры», стр. 99"
+  },
+  "_id": "jyyHcJHeDbqqLOeA",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!jyyHcJHeDbqqLOeA"
+}

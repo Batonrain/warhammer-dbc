@@ -11,8 +11,8 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Location Requirements: Н, К. Penetrating: Void Shields",
-    "description": "",
+    "aspects": "Location Requirements (Н, К), Explosive, Penetrating (Void Shields)",
+    "description": "<p>Мир-кузня Восс известен своим «Триумвиратом Восс» — тремя различными конструкциями лёгких крейсеров, предназначенных для эскорта линейных кораблей и крупных конвоев, а также малых эскортных судов класса «Фальшион». Большинство моделей кораблей Восс вооружены парой торпедных аппаратов, в дополнение к другому оружию.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -55,9 +55,11 @@
       "damage": "",
       "crit": 0,
       "range": 0,
-      "arc": ""
+      "arc": "",
+      "gr": 12,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Торпедные аппараты», стр. 66"
   },
   "_id": "tTYk8CEvZieoczgt",
   "effects": [],

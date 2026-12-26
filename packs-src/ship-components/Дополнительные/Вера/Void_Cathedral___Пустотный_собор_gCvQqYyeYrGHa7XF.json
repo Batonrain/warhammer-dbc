@@ -11,8 +11,8 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Control Features: +10/SL(Imperial Creed) или FL(Heresy). Особое",
-    "description": "",
+    "aspects": "High Spirit (+5), Enduring Spirit (+1), Control Features (+10/Scholastic Lore (Imperial Creed) или Forbidden Lore (Heresy)), Warp Reflection (20), Особое",
+    "description": "<p>Не просто святилище, но настоящий пустотный собор создан из переборок и палуб. Тысячи просителей могут прийти сюда на молитву — словом, это место поклонения не уступает соборам иных миров-храмов.</p><p><strong>Паства: </strong>персонажи с этого корабля, если об этом известно, получают Peer (последователи веры) и Enemy (враги веры).</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -31,7 +31,13 @@
         "rating": 1
       },
       {
-        "key": "controlFeatures"
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Scholastic Lore (Imperial Creed) или Forbidden Lore (Heresy)"
+      },
+      {
+        "key": "warpReflection",
+        "rating": 20
       }
     ],
     "hull": {
@@ -57,7 +63,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Вера», стр. 96"
   },
   "_id": "gCvQqYyeYrGHa7XF",
   "effects": [],

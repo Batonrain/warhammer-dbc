@@ -176,7 +176,7 @@ describe("Победа во встречном тесте", () => {
   });
 });
 
-describe("ГМ-релей: запись apDebt", () => {
+describe("МИ-релей: запись apDebt", () => {
   const ctx = { initiatorOwned: true, initiator: person({ talents: [HAMSTRING] }) };
   it("с Талантом у инициатора и без полезной нагрузки — допустима", () => {
     expect(checkTargetWrite({ kind: "apDebt" }, ctx)).toEqual({ ok: true });

@@ -1,0 +1,74 @@
+{
+  "name": "Pict Scribes / Пикт-писцы",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "zJ86UDsUHt0Z1hKW",
+  "system": {
+    "kind": "supplemental",
+    "power": 2,
+    "space": 2,
+    "sp": 3,
+    "rarity": 3,
+    "quality": "common",
+    "hulls": "Все",
+    "aspects": "Internal Defense (+10)",
+    "description": "<p>Все основные узлы и логистические артерии корабля оснащены разветвлённой сетью пикт-писцов. Это помогает координировать отражения нападений на корабль и быстро реагировать на чрезвычайные происшествия. Систему пикт-писцов также можно использовать для поиска диверсантов или незаконной деятельности, совершая тесты с разрешения МИ.</p>",
+    "notes": "",
+    "essential": false,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "",
+    "modValue": 0,
+    "shipProps": [
+      {
+        "key": "internalDefense",
+        "rating": 10
+      }
+    ],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 0,
+      "damage": "",
+      "crit": 0,
+      "range": 0,
+      "arc": ""
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Оборонные меры», стр. 89"
+  },
+  "_id": "F3Hz03h8gJBJ4Le8",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!F3Hz03h8gJBJ4Le8"
+}

@@ -445,7 +445,7 @@ describe("startDestabilize — аура Раны в Реальности ист�
 });
 
 describe("маршрутизация вызова (defaultSpawnDemonFn)", () => {
-  it("ГМ — вызывает напрямую (Актор/токен создаются на его клиенте)", async () => {
+  it("МИ — вызывает напрямую (Актор/токен создаются на его клиенте)", async () => {
     globalThis.game.user = { isGM: true };
     globalThis.game.packs.set("warhammer-dbc.bestiary", bestiaryPack([{ _id: "d1", name: "Кровожад" }]));
     const created = [];
@@ -457,7 +457,7 @@ describe("маршрутизация вызова (defaultSpawnDemonFn)", () => 
     expect(captured.warnings).toEqual([]);
   });
 
-  it("не ГМ, есть активный ГМ — шлёт сокет-релей, ничего не создаёт сам", async () => {
+  it("не МИ, есть активный МИ — шлёт сокет-релей, ничего не создаёт сам", async () => {
     globalThis.game.user = { isGM: false, id: "user-1" };
     globalThis.game.users.activeGM = { id: "gm-1" };
     const emitted = [];
@@ -487,7 +487,7 @@ describe("маршрутизация вызова (defaultSpawnDemonFn)", () => 
     expect(emitted[0].data.asMinion).toBe(true);
   });
 
-  it("не ГМ, нет активного ГМа — предупреждает, не бросает и не шлёт сокет", async () => {
+  it("не МИ, нет активного МИ — предупреждает, не бросает и не шлёт сокет", async () => {
     globalThis.game.user = { isGM: false, id: "user-1" };
     globalThis.game.users.activeGM = null;
     const emitted = [];
@@ -496,7 +496,7 @@ describe("маршрутизация вызова (defaultSpawnDemonFn)", () => 
     await defaultSpawnDemonFn("Кровожад", "Actor.rit-1");
 
     expect(emitted).toEqual([]);
-    expect(captured.warnings.some(w => /активного Мастера/.test(w))).toBe(true);
+    expect(captured.warnings.some(w => /активного МИ/.test(w))).toBe(true);
   });
 
   it("пустое имя демона — ничего не делает", async () => {

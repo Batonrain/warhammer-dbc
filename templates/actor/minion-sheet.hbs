@@ -1,61 +1,131 @@
-{{!-- Лист Миньона: шапка своя (стр. 111-113), вкладки от персонажа.
-      Вкладок «СОЦИУМ» здесь нет: Миньоны не могут брать своих Миньонов, а
-      Отношения слуге ведёт Хозяин. Фракция — своя, отдельным полем в шапке
-      (minion-header.hbs), не завязана на Хозяина (по просьбе пользователя,
-      22.08.2026).
+{{!-- Лист Миньона: раскладка «Стойка» (как у Персонажа, styles/sheets/actor-slate.css) —
+      слева стойка (parts/minion-header.hbs: портрет с Хозяином, имя, запасы, навигация),
+      справа страница. Вкладки — от персонажа. «СОЦИУМА» нет: Миньоны не могут брать своих
+      Миньонов, а Отношения слуге ведёт Хозяин. Фракция — своя, на странице «Досье».
 
-      Обшивка «инфопланшет» (wdbc-ri8b, тот же приём — skill dbc-housing):
-      cog-frame навешан в actor-sheet.mjs (_applyThemeClasses, allow-list по
-      actor.type — PARTS.body.root=true отбрасывает классы прямо из шаблона).
-      Общие вкладки-партиалы уже когитаторные сами по себе (те же файлы, что
-      у character-sheet.hbs) — здесь достаточно обернуть шапку/вкладки/тело
-      тем же .cog-screen. --}}
+      Классы cog-frame/wh-slate навешивает actor-sheet.mjs (_applyThemeClasses):
+      PARTS.body.root=true отбрасывает классы корня шаблона. Шильдик и светодиоды —
+      в заголовке окна (_mountPlate). --}}
 <div class="warhammer-dbc character-sheet minion-sheet">
   <div class="cog-rivet tl"></div>
   <div class="cog-rivet tr"></div>
   <div class="cog-rivet bl"></div>
   <div class="cog-rivet br"></div>
 
-  <div class="cog-plate-row">
-    <span class="cog-plate">Инфопланшет модели XIL</span>
-    <div class="cog-leds">
-      <i class="cog-led cog-led-green on"></i>
-      <i class="cog-led cog-led-amber {{#if (eq actor.system.wounds.tier "heavy")}}on{{/if}}"></i>
-      <i class="cog-led cog-led-red {{#if (eq actor.system.wounds.tier "dying")}}on{{/if}}"></i>
+  <div class="cog-screen b-screen">
+    <i class="b-glass"></i>
+    {{> "systems/warhammer-dbc/templates/actor/parts/minion-header.hbs"}}
+
+    <div class="sheet-body">
+      {{!-- ── Досье: кто этот слуга ─────────────────────────────────────────── --}}
+      <div class="tab dossier-tab minion-dossier {{#if (eq tab "dossier")}}active{{/if}}" data-tab="dossier" data-group="primary">
+        <section class="dos-part">
+          <h3 class="dos-head">Личность</h3>
+          <div class="dos-row">
+            <small>Раса</small>
+            <div class="wh-slot{{#unless raceSlot}} empty{{/unless}}" data-slot="race">
+              {{#if raceSlot}}
+              <img class="wh-slot-img" src="{{raceSlot.img}}" alt=""/>
+              <span class="wh-slot-name{{#unless raceSlot.applied}} pending{{/unless}}">{{raceSlot.name}}</span>
+              {{#if raceSlot.applied}}
+              <button type="button" class="wh-slot-btn" data-action="raceOpen" title="Открыть лист расы">⤢</button>
+              {{else}}
+              <button type="button" class="wh-slot-btn" data-action="raceApply" title="Применить расу">Применить</button>
+              {{/if}}
+              <button type="button" class="wh-slot-btn" data-action="raceClear" title="Снять расу">✕</button>
+              {{else}}
+              <button type="button" class="wh-slot-add" data-action="racePick" title="Перетащите расу сюда или нажмите, чтобы выбрать">+ выбрать</button>
+              {{/if}}
+            </div>
+          </div>
+          {{#if showSubrace}}
+          <div class="dos-row">
+            <small>Субраса</small>
+            <div class="wh-slot{{#unless subraceSlot}} empty{{/unless}}{{#if subraceHint}} locked{{/if}}" data-slot="subrace">
+              {{#if subraceSlot}}
+              <img class="wh-slot-img" src="{{subraceSlot.img}}" alt=""/>
+              <span class="wh-slot-name{{#unless subraceSlot.applied}} pending{{/unless}}">{{subraceSlot.name}}</span>
+              {{#if subraceSlot.applied}}
+              <button type="button" class="wh-slot-btn" data-action="subraceOpen" title="Открыть лист субрасы">⤢</button>
+              {{else}}
+              <button type="button" class="wh-slot-btn" data-action="subraceApply" title="Применить субрасу">Применить</button>
+              {{/if}}
+              <button type="button" class="wh-slot-btn" data-action="subraceClear" title="Снять субрасу">✕</button>
+              {{else}}
+              {{#if subraceHint}}
+              <span class="wh-slot-none" title="{{subraceHint}}">{{subraceHint}}</span>
+              {{else}}
+              <button type="button" class="wh-slot-add" data-action="subracePick" title="Перетащите субрасу сюда или нажмите, чтобы выбрать">+ выбрать</button>
+              {{/if}}
+              {{/if}}
+            </div>
+          </div>
+          {{/if}}
+          {{#if isAstartes}}
+          <div class="dos-row" title="Геносемя и Культура задаются мастером создания (меню листа → «Перезапустить мастера создания»)">
+            <small>Геносемя</small>
+            <div>{{#if headerGeneSeedName}}{{headerGeneSeedName}}{{else}}<span class="dos-none">—</span>{{/if}}</div>
+          </div>
+          <div class="dos-row" title="Геносемя и Культура задаются мастером создания (меню листа → «Перезапустить мастера создания»)">
+            <small>Культура</small>
+            <div>{{#if headerCultureName}}{{headerCultureName}}{{else}}<span class="dos-none">—</span>{{/if}}</div>
+          </div>
+          {{/if}}
+        </section>
+
+        <section class="dos-part">
+          <h3 class="dos-head">Служба</h3>
+          <div class="dos-row">
+            {{!-- Подсказка о речи (группа «Животное» и т.п.) — во всплывашке подписи. --}}
+            <small title="Чем этот слуга думает: от группы идут Лояльность и максимум Миньонов{{#if minion.speech}}. {{minion.speech}}{{/if}}">Тип Миньона{{#if minion.speech}} <i class="fas fa-comment-slash minion-speech-icon"></i>{{/if}}</small>
+            <select name="system.minionType" class="minion-group-select">
+              <option value="">— выберите —</option>
+              {{#each minion.groupOptions as |g|}}
+              <option value="{{g.key}}" {{#if g.selected}}selected{{/if}}>{{g.label}}</option>
+              {{/each}}
+            </select>
+          </div>
+          <div class="dos-row">
+            <small title="Сила задаёт уровень Таланта, бюджеты создания и Редкость снаряжения">Сила Миньона</small>
+            <select name="system.minionTier" class="minion-tier-select">
+              <option value="">— выберите —</option>
+              {{#each minion.tierOptions as |t|}}
+              <option value="{{t.key}}" {{#if t.selected}}selected{{/if}}>{{t.label}}</option>
+              {{/each}}
+            </select>
+          </div>
+          <div class="dos-row">
+            <small>Хозяин</small>
+            <div>{{#if minion.master}}<button type="button" class="dos-name" data-action="minionOpenMaster" title="Открыть лист Хозяина">{{minion.master.name}}</button>{{else}}<span class="dos-none">не назначен — слуга заводится кнопкой «+» в блоке МИНЬОНЫ на вкладке СОЦИУМ Хозяина</span>{{/if}}</div>
+          </div>
+          <div class="dos-row">
+            <small>Особое</small>
+            <div class="minion-flags">
+              <label class="minion-flag" title="Слуга — Космодесантник: Древний Воин Хозяина даёт ему +10 к Лояльности. После смены галочки нажмите «🔄 Хозяин» у Лояльности.">
+                <input type="checkbox" name="system.isAstartes" {{checked system.isAstartes}}/>Астартес
+              </label>
+              <label class="minion-flag" title="Ритуал Связывания Души: Миньон автоматически проходит все тесты Лояльности">
+                <input type="checkbox" name="flags.warhammer-dbc.soulBound" {{checked minion.soulBound}}/>Связан душой
+              </label>
+            </div>
+          </div>
+          {{!-- Фракция — своя у Миньона (предметы-Фракции, module/apps/actor-factions.mjs). --}}
+          <div class="dos-row b-faction-row">
+            {{>"systems/warhammer-dbc/templates/actor/parts/faction-field.hbs"}}
+          </div>
+        </section>
+      </div>
+
+      {{> "systems/warhammer-dbc/templates/actor/parts/tab-stats.hbs"}}
+      {{> "systems/warhammer-dbc/templates/actor/parts/tab-combat.hbs"}}
+      {{> "systems/warhammer-dbc/templates/actor/parts/tab-abilities.hbs"}}
+      {{#if (or system.isPsyker psyPowers.length)}}
+      {{> "systems/warhammer-dbc/templates/actor/parts/tab-psy.hbs"}}
+      {{/if}}
+      {{> "systems/warhammer-dbc/templates/actor/parts/tab-gear.hbs"}}
+      {{> "systems/warhammer-dbc/templates/actor/parts/tab-advance.hbs"}}
+      {{> "systems/warhammer-dbc/templates/actor/parts/tab-notes.hbs"}}
+      {{> "systems/warhammer-dbc/templates/actor/parts/tab-effects.hbs"}}
     </div>
   </div>
-
-  <div class="cog-screen">
-  {{> "systems/warhammer-dbc/templates/actor/parts/minion-header.hbs"}}
-
-  <nav class="sheet-tabs tabs" data-group="primary">
-    <a class="item {{#if (eq tab "stats")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="stats">ПОКАЗАТЕЛИ</a>
-    <a class="item {{#if (eq tab "combat")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="combat">БОЙ</a>
-    <a class="item {{#if (eq tab "effects")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="effects">ТЕЛО</a>
-    <a class="item {{#if (eq tab "abilities")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="abilities">СПОСОБНОСТИ</a>
-    {{#if (or system.isPsyker psyPowers.length)}}
-    <a class="item {{#if (eq tab "psy")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="psy">МИСТИКА</a>
-    {{/if}}
-    <a class="item {{#if (eq tab "gear")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="gear">СНАРЯЖЕНИЕ</a>
-    <a class="item {{#if (eq tab "advance")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="advance">РАЗВИТИЕ</a>
-    <a class="item {{#if (eq tab "notes")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="notes">ЗАПИСИ</a>
-  </nav>
-
-  <div class="sheet-body">
-    {{> "systems/warhammer-dbc/templates/actor/parts/tab-stats.hbs"}}
-    {{> "systems/warhammer-dbc/templates/actor/parts/tab-combat.hbs"}}
-    {{> "systems/warhammer-dbc/templates/actor/parts/tab-abilities.hbs"}}
-    {{#if (or system.isPsyker psyPowers.length)}}
-    {{> "systems/warhammer-dbc/templates/actor/parts/tab-psy.hbs"}}
-    {{/if}}
-    {{> "systems/warhammer-dbc/templates/actor/parts/tab-gear.hbs"}}
-    {{> "systems/warhammer-dbc/templates/actor/parts/tab-advance.hbs"}}
-    {{> "systems/warhammer-dbc/templates/actor/parts/tab-notes.hbs"}}
-    {{> "systems/warhammer-dbc/templates/actor/parts/tab-effects.hbs"}}
-
-    <div class="screen-status-line"><i class="cog-status-dot"></i><span>Дух машины пробуждён</span></div>
-  </div>
-  </div>
-
-  <div class="cog-status-row"></div>
 </div>

@@ -90,7 +90,7 @@ describe.each(Object.entries(BOOK))("Архетип %s против книги",
     expect(doc.system.wounds).toBe(book.wounds);
   });
 
-  it("текст снаряжения повторяет книгу (его разбирает Этап 5 Мастера)", () => {
+  it("текст снаряжения повторяет книгу (его разбирает Этап 5 МИ)", () => {
     expect(doc.system.gear).toBe(book.gear);
   });
 

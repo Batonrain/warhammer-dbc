@@ -78,7 +78,7 @@ describe("rollOverpenetration", () => {
     expect(captured.chat).toHaveLength(1);
     const card = captured.chat.at(-1).content;
     expect(card).toContain("Снаряд летит дальше: Болтер");
-    expect(card).toContain("вторую цель выбирает ГМ");
+    expect(card).toContain("вторую цель выбирает МИ");
     expect(card).toContain("wh-apply-dmg-btn");
     expect(card).toContain('data-weapon-uuid="Item.bolter-1"');
     expect(card).toContain('data-penetration="4"');

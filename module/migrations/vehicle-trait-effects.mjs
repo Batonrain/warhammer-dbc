@@ -98,7 +98,7 @@ async function migrateOneActorVehicleTraitEffects(actor, docs, items = actor.ite
  * следующих: Черты разных машин друг от друга не зависят.
  */
 export async function migrateVehicleTraitEffects({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Черты техники: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Черты техники: только для МИ."); return; }
   const pack = game.packs?.get(PACK);
   if (!pack) { console.warn("Warhammer DBC | Черты техники: пак недоступен, проход пропущен"); return { patchedActors: 0, patchedTraits: 0, failed: 0 }; }
   const docs = await pack.getDocuments();

@@ -11,11 +11,11 @@
     "rarity": 4,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Особое",
-    "description": "",
+    "aspects": "Xenotech (любое/D), External, Flak Screen (+2)",
+    "description": "<p>Гораздо большая версия наперстного энергетического вооружения, используемого дворянами и знаменитостями Империума, эта решётка — взаимосвязанная сеть сотен миниатюрных лазерных турелей, разбросанных по корпусу корабля. Лазеры, не будучи мощными сами по себе, используются для отстрела приближающихся снарядов и малых кораблей.</p>",
     "notes": "",
     "essential": false,
-    "external": false,
+    "external": true,
     "damaged": false,
     "lcBonus": 0,
     "pcBonus": 0,
@@ -23,10 +23,16 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "xenotech"
+        "key": "xenotech",
+        "rating": "любое",
+        "rating2": "D"
       },
       {
         "key": "external"
+      },
+      {
+        "key": "flakScreen",
+        "rating": 2
       }
     ],
     "hull": {
@@ -52,7 +58,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Оборонные меры», стр. 89"
   },
   "_id": "y231nfsc8YO6Kwbg",
   "effects": [],

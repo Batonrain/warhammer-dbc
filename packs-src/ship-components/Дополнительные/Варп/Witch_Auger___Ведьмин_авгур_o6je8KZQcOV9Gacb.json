@@ -11,11 +11,11 @@
     "rarity": 5,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Особое",
-    "description": "",
+    "aspects": "Archeotech, External, Особое",
+    "description": "<p>Вспомогательный узел к множеству авгуров на корабле, Ведьмин авгур даёт кораблю способность воспринимать объекты в варпе поблизости. Хотя его диапазон ограничен, устройство может предложить огромное стратегическое преимущество.</p><p><img src=\"systems/warhammer-dbc/assets/art/void/witch-augur-vedmin-avgur.webp\" alt=\"Witch Augur/Ведьмин авгур\" width=\"697\" height=\"292\"><strong>Вне </strong><strong>имматериума</strong><strong>:</strong> с помощью этого устройства Проводник может пройти тест Awareness(P) +0. При Успехе он распознаёт суда и другие крупные объекты в варпе в пределах примерно часа пути и оценивает, когда и где они выйдут из варпа.</p>",
     "notes": "",
     "essential": false,
-    "external": false,
+    "external": true,
     "damaged": false,
     "lcBonus": 0,
     "pcBonus": 0,
@@ -52,7 +52,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Варп», стр. 101"
   },
   "_id": "o6je8KZQcOV9Gacb",
   "effects": [],

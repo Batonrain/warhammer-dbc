@@ -104,7 +104,7 @@ export class HordeData extends foundry.abstract.TypeDataModel {
       }, { label: "Состояния" }),
       traits:  str("Черты"),
       notes:   new HTMLField({ initial: "", label: "Заметки" }),
-      gmNotes: new HTMLField({ initial: "", label: "Заметки ГМ" })
+      gmNotes: new HTMLField({ initial: "", label: "Заметки МИ" })
     };
   }
 }

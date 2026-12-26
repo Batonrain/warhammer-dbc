@@ -33,6 +33,9 @@
       {
         "key": "blast",
         "rating": 12
+      },
+      {
+        "key": "cognis"
       }
     ],
     "needsRecharge": false,

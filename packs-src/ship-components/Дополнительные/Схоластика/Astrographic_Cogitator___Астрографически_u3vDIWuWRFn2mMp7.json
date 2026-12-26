@@ -1,0 +1,75 @@
+{
+  "name": "Astrographic Cogitator / Астрографический когитатор",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "Ew8frxRH953DlwyD",
+  "system": {
+    "kind": "supplemental",
+    "power": 1,
+    "space": 1,
+    "sp": 1,
+    "rarity": 1,
+    "quality": "common",
+    "hulls": "Все",
+    "aspects": "Control Features (+10/Прокладка курса и Курс на упреждение), Особое",
+    "description": "<p>Древняя машина хранит гололиты лоций, а её сервиторы день и ночь пересчитывают орбиты.</p><p><strong>Лоции:</strong> когитатор запоминает системы, где корабль уже бывал. В такой системе деканы всех известных элементов считаются известными, и штурману не нужно искать их заново.</p>",
+    "notes": "",
+    "essential": false,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "",
+    "modValue": 0,
+    "shipProps": [
+      {
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Прокладка курса и Курс на упреждение"
+      }
+    ],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 0,
+      "damage": "",
+      "crit": 0,
+      "range": 0,
+      "arc": ""
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Схоластика», стр. 97"
+  },
+  "_id": "u3vDIWuWRFn2mMp7",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!u3vDIWuWRFn2mMp7"
+}

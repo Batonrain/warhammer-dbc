@@ -77,13 +77,13 @@ describe("meleeContactCount: враги в контакте с атакующи�
 // остаётся на откуп ГМу» — actorBaseSizeCells (и синк токена, который на неё
 // опирается) должны вернуть null и ничего не трогать для такого актора,
 // независимо от расы/брони.
-describe("actorBaseSizeCells: Размер 2+ — на откуп ГМу", () => {
+describe("actorBaseSizeCells: Размер 2+ — на откуп МИ", () => {
   it("Огрин (largeBase раса) с обычным system.size — 3×3, как раньше", () => {
     const actor = { system: { race: "ogryn", size: 1 }, items: [] };
     expect(actorBaseSizeCells(actor)).toBe(3);
   });
 
-  it("system.size 2 — null, даже у Огрина (largeBase не переопределяет откуп ГМу)", () => {
+  it("system.size 2 — null, даже у Огрина (largeBase не переопределяет откуп МИ)", () => {
     const actor = { system: { race: "ogryn", size: 2 }, items: [] };
     expect(actorBaseSizeCells(actor)).toBeNull();
   });
@@ -145,7 +145,7 @@ describe("applyBookDiagonalDefaultOnce", () => {
     };
   }
 
-  it("не ГМ — ничего не делает", async () => {
+  it("не МИ — ничего не делает", async () => {
     globalThis.game.user = { isGM: false };
     globalThis.game.settings = fakeSettings({ "core.gridDiagonals": 0 });
     await applyBookDiagonalDefaultOnce();
@@ -153,7 +153,7 @@ describe("applyBookDiagonalDefaultOnce", () => {
     expect(globalThis.game.settings.get("warhammer-dbc", "diagonalDefaultApplied")).toBeUndefined();
   });
 
-  it("ГМ, ещё не применялось, стоит дефолт ядра (0) — ставит APPROXIMATE (2) и флаг", async () => {
+  it("МИ, ещё не применялось, стоит дефолт ядра (0) — ставит APPROXIMATE (2) и флаг", async () => {
     globalThis.game.user = { isGM: true };
     globalThis.game.settings = fakeSettings({ "core.gridDiagonals": 0 });
     await applyBookDiagonalDefaultOnce();
@@ -161,7 +161,7 @@ describe("applyBookDiagonalDefaultOnce", () => {
     expect(globalThis.game.settings.get("warhammer-dbc", "diagonalDefaultApplied")).toBe(true);
   });
 
-  it("ГМ уже выбрал своё значение — не трогает core-настройку, но флаг всё равно ставит (once — значит once)", async () => {
+  it("МИ уже выбрал своё значение — не трогает core-настройку, но флаг всё равно ставит (once — значит once)", async () => {
     globalThis.game.user = { isGM: true };
     globalThis.game.settings = fakeSettings({ "core.gridDiagonals": 3 }); // RECTILINEAR, например
     await applyBookDiagonalDefaultOnce();

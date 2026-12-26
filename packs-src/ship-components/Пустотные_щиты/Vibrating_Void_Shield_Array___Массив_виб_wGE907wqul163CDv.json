@@ -5,14 +5,14 @@
   "folder": "5PUNOmt8UmcR1Vsy",
   "system": {
     "kind": "voidShield",
-    "power": 15,
-    "space": 5,
-    "sp": 5,
-    "rarity": 4,
+    "power": 20,
+    "space": 6,
+    "sp": 6,
+    "rarity": 5,
     "quality": "common",
     "hulls": "Линкоры",
-    "aspects": "",
-    "description": "",
+    "aspects": "Archeotech",
+    "description": "<p>Вершина инженерной мысли касательно пустотных щитов, этот массив значительно увеличен для самой надёжной защиты, предоставляемой Империумом.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -20,8 +20,12 @@
     "lcBonus": 0,
     "pcBonus": 0,
     "modChar": "voidShields",
-    "modValue": 5,
-    "shipProps": [],
+    "modValue": 6,
+    "shipProps": [
+      {
+        "key": "archeotech"
+      }
+    ],
     "hull": {
       "spaceMax": 0,
       "powerGen": 0,
@@ -45,7 +49,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пустотные щиты», стр. 57"
   },
   "_id": "wGE907wqul163CDv",
   "effects": [],

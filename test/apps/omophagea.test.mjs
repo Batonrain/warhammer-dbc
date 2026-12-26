@@ -150,6 +150,20 @@ describe("Вор Памяти: перенять и откатить", () => {
     expect(a.system.groupSkills.lore[0].rank).toBe("veteran");
   });
 
+  // Аудит 25.12, «досчитать руками»: Знание Когитора (core стр. 164) — Навык Lore/Linguistics/Trade на +0 на 9 часов.
+  it("Знание Когитора: свой флаг, 9 часов, без лимита Вора Памяти, откат", async () => {
+    const a = marine({ int: 20 });
+    const g = { kind: "group", skillKey: "forbiddenLore", specialty: "Ксенос", rank: "knows", label: "Запретные знания (Ксенос)" };
+    const opts = { flag: "cogitorKnowledge", seconds: 9 * 3600 };
+    expect(await grantMemoryThiefSkill(a, g, opts)).toContain("на +0");
+    expect(await grantMemoryThiefSkill(a, { ...g, skillKey: "trade", specialty: "Химик" }, opts)).not.toBeNull();
+    expect(a.getFlag("warhammer-dbc", "memoryThiefSkills") ?? []).toEqual([]);
+    expect(a.system.groupSkills.forbiddenLore).toEqual([expect.objectContaining({ specialty: "Ксенос", rank: "knows" })]);
+    await sweepMemoryThief(a, 1000 + 9 * 3600, { flag: "cogitorKnowledge", title: "Знание на 9 часов" });
+    expect(a.system.groupSkills.forbiddenLore).toHaveLength(0);
+    expect(captured.chat.at(-1).content).toContain("Знание на 9 часов");
+  });
+
   it("лимит ½ I.b: сверх лимита отказ, ничего не меняется", async () => {
     const a = marine({ int: 20, skills: { medicae: { rank: "untrained" }, athletics: { rank: "untrained" } } }); // I.b 2 → максимум 1
     await grantMemoryThiefSkill(a, cand);

@@ -40,6 +40,7 @@ import { JOURNEY_DURATION, GUIDE_ESTIMATE, ENTRY_LOCATIONS, jumpDurationMult,
          WARP_ENCOUNTERS, WARP_INVASIONS, INACCURATE_EXIT, WARP_STORMS, lookupTable, degWord }
   from "../constants/warp-travel.mjs";
 import { ROUTE_ILLUMINATION, routeNavigationCap, routeEncounterCap } from "../rules/warp-route-traits.mjs";
+import { omenAccuracy, exitNeedsTest, exitStep } from "../rules/warp-exit.mjs";
 import { routeKnowledgeMod } from "../rules/warp-route.mjs";
 import { resolveRouteRows, routeKnowledgeLevelFor, effectiveIlluminationFor, allWarpRoutes }
   from "./warp-route.mjs";
@@ -77,6 +78,8 @@ export function _newJourney() {
     // а не хранятся здесь отдельными полями — иначе они разошлись бы, если
     // ГМ поменяет маршрут посреди странствия.
     routeUuid: "", beaconSearched: false, omensUnsuppressed: false,
+    // Точность выхода по Чтению знамений и «видел ли Проводник Маяк» — Шаг 5 v4.
+    omenAccuracy: "", beaconSeen: false,
     // Проводники не-навигаторы (wdbc-r0w9): человеческая часть одержимого
     // подключилась к навигации — отменяет демонические штрафы Шага 4/5, но
     // добавляет свою Порчу (module/rules/warp-guide.mjs::guideDecadeUpkeep).
@@ -281,7 +284,8 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     const pick = (cur, hints) => {
       if (skills.find(s => s.value === cur)) return cur;
       const m = skills.find(s => hints.some(h => s.label.toLowerCase().includes(h)));
-      return (m || skills[0])?.value || "";
+      // Нужного навыка нет — «не обучен», а не первый попавшийся (раньше вставала Акробатика).
+      return m?.value || "";
     };
     J.senseSkill = pick(J.senseSkill, ["psynisc", "псио", "психонаук", "чуть"]);
     J.navSkill   = pick(J.navSkill,   ["navig", "навиг"]);
@@ -290,7 +294,8 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     // Обработки данных, Trade (Astrographer) для Записи черновиков.
     J.astroSkill        = pick(J.astroSkill,        ["astromancy", "астроманти"]);
     J.astrographerSkill = pick(J.astrographerSkill, ["astrograph", "астрограф"]);
-    const opts = (cur) => skills.map(s => ({ value: s.value, label: s.label, selected: s.value === cur }));
+    const opts = (cur) => [{ value: "", label: "— нет навыка —", selected: !cur },
+      ...skills.map(s => ({ value: s.value, label: s.label, selected: s.value === cur }))];
 
     // Варп-маршрут (wdbc-r0w9) — выбирается на Шаге 0 вместо броска Стабильности
     // (сам маршрут — мировой предмет, генерируется на своём листе заранее).
@@ -589,7 +594,7 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
       { label: "Резонанс сосуда", val: resonanceTotal },
       ...(isMount ? mountRitualMods(D.demonFormula) : []),
       ...(D.sacrificedAssist ? [{ label: `Жертвы-ассистенты ×${D.sacrificedAssist}`, val: D.sacrificedAssist * 10 }] : []),
-      ...(D.gmMod ? [{ label: "ГМ-модификатор", val: Number(D.gmMod) }] : [])
+      ...(D.gmMod ? [{ label: "МИ-модификатор", val: Number(D.gmMod) }] : [])
     ].map(r => ({ ...r, signed: sgn(r.val) }));
     const threshold = rows.reduce((s, r) => s + r.val, 0);
 
@@ -1188,7 +1193,7 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     const dRoll = await new Roll(row.formula).evaluate();
     const route = this._journeyRouteItem();
     const rows = resolveRouteRows(route);
-    const mult = rows.category?.durMult || 1;
+    const mult = (rows.category?.durMult || 1) * (this.journey.warpEngineDmg ? 2 : 1);
     const base = dRoll.total * mult;
     this.journey.baseDuration = base;
     this.render(false);
@@ -1211,8 +1216,10 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
       parts: [mod ? `${mod >= 0 ? "+" : ""}${mod}` : "", ...ruleMods.parts],
       threshold: res.eff, rv: res.rv
     });
+    const g = res.success ? null : GUIDE_ESTIMATE[Math.floor(Math.random() * 5)];
+    this.journey.omenAccuracy = omenAccuracy(res.success, g?.roll);
     if (res.success) body += `<div class="roll-outcome"><span class="roll-success">Знамения ясны — ${res.deg} ${degWord(res.deg)}. Судно готово ко входу.</span></div>`;
-    else { const g = GUIDE_ESTIMATE[Math.floor(Math.random() * 5)]; body += `<div class="roll-outcome"><span class="roll-failure">Знамения смутны.</span></div><div class="roll-threshold">Оценка Проводника: длительность ${g.mult}, Астрономикон: ${esc(g.astro)}</div>`; }
+    else { body += `<div class="roll-outcome"><span class="roll-failure">Знамения смутны.</span></div><div class="roll-threshold">Оценка Проводника: длительность ${g.mult}, Астрономикон: ${esc(g.astro)}</div>`; }
     await this._jPost(`${veilIcon("eye")} Чтение знамений — ${esc(a.name)}`, "stable", body, [res.roll]);
   }
   async _enterWarp() {
@@ -1248,7 +1255,7 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     const ruleMods = collectTestMods(a, { kind: "skill", skill: "psyniscience", char: "per" });
     const res = await this._roll(base + mod + ruleMods.total);
     const bm = (res.success ? 1 : -1) * Math.floor(Math.abs(res.deg) / 2) * 10;
-    this.journey.beaconMod = bm; this.journey.beaconSearched = true; this.render(false);
+    this.journey.beaconMod = bm; this.journey.beaconSearched = true; this.journey.beaconSeen = res.success; this.render(false);
     await this._jPost(`${veilIcon("star")} Поиск Астрономикона${repeat ? " (повторно)" : ""} — ${esc(a.name)}`, "stable",
       `${rollStatLine({
         label: "Psyniscience", base,
@@ -1484,23 +1491,36 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     // результат сам (книга буквально «выбирает», не «берёт худший») —
     // показываем оба, не решаем за стол.
     const twice = guideRollsEncounterTwice(kind, this.journey.possessedHumanCoNav);
-    const r = await new Roll("1d100").evaluate();
-    const r2 = twice ? await new Roll("1d100").evaluate() : null;
-    const total = Math.max(1, Math.min(100, r.total + mod));
-    const total2 = r2 ? Math.max(1, Math.min(100, r2.total + mod)) : null;
+    const gellar = this.journey.gellar;
+    const gellarWorst = gellar === "damaged" || gellar === "off";
+    const gellarMod = gellar === "off" ? 40 : 0;
+    const rollOne = async () => {
+      const a = await new Roll("1d100").evaluate();
+      if (!gellarWorst) return { total: a.total, rolls: [a] };
+      const b = await new Roll("1d100").evaluate();
+      return { total: Math.max(a.total, b.total), rolls: [a, b] };
+    };
+    const r = await rollOne();
+    const r2 = twice ? await rollOne() : null;
+    const total = Math.max(1, Math.min(100, r.total + mod + gellarMod));
+    const total2 = r2 ? Math.max(1, Math.min(100, r2.total + mod + gellarMod)) : null;
+    const gNote = gellarWorst ? ` (поле Геллера ${gellar === "off" ? "не работает: худший из двух +40" : "повреждено: худший из двух"})` : "";
+    const allMod = mod + gellarMod;
+    // Сбой поля Геллера (91–95): поле считается повреждённым до ремонта.
+    if (gellar === "ok" && [total, total2].some(t => t >= 91 && t <= 95)) { this.journey.gellar = "damaged"; this.render(false); }
     const row = lookupTable(WARP_ENCOUNTERS, total);
     const tierOf = t => t <= 20 ? "stable" : (t >= 71 ? "torn" : "thin");
-    const dice = `<div class="roll-dice">1d100: <b>${r.total}</b>${mod ? ` ${mod >= 0 ? "+" : ""}${mod} = ${total}` : ""}</div>`;
+    const dice = `<div class="roll-dice">1d100: <b>${r.total}</b>${gNote}${allMod ? ` ${allMod >= 0 ? "+" : ""}${allMod} = ${total}` : ""}</div>`;
     if (!twice) {
       await this._jPost(`${veilIcon("warning")} Варп-столкновение — ${esc(row.name)}`, tierOf(total),
-        `${dice}<div class="roll-threshold">${esc(row.text)}</div>`, [r]);
+        `${dice}<div class="roll-threshold">${esc(row.text)}</div>`, r.rolls);
       return;
     }
     const rowB = lookupTable(WARP_ENCOUNTERS, total2);
     await this._jPost(`${veilIcon("warning")} Варп-столкновение (демон бросает дважды, выберите результат)`, tierOf(Math.max(total, total2)),
       `${dice}<div class="roll-threshold"><b>Вариант А:</b> ${esc(row.name)} — ${esc(row.text)}</div>
-       <div class="roll-dice">1d100 (второй): <b>${r2.total}</b>${mod ? ` ${mod >= 0 ? "+" : ""}${mod} = ${total2}` : ""}</div>
-       <div class="roll-threshold"><b>Вариант Б:</b> ${esc(rowB.name)} — ${esc(rowB.text)}</div>`, [r, r2]);
+       <div class="roll-dice">1d100 (второй): <b>${r2.total}</b>${allMod ? ` ${allMod >= 0 ? "+" : ""}${allMod} = ${total2}` : ""}</div>
+       <div class="roll-threshold"><b>Вариант Б:</b> ${esc(rowB.name)} — ${esc(rowB.text)}</div>`, [...r.rolls, ...r2.rolls]);
   }
   async _warpInvasion() {
     const g = this.journey.gellar;
@@ -1520,25 +1540,44 @@ export class VeilMystic extends HandlebarsApplicationMixin(ApplicationV2) {
     const mod = this._occNavMod() - 20 + guideMod;
     // Тот же общий сбор, что у _directShip и _rollNavigation (wdbc-9jj7).
     const ruleMods = collectTestMods(a, { kind: "skill", group: "navigation", char: "int" });
-    const res = await this._roll(base + mod + ruleMods.total);
-    let body = rollStatLine({
-      label: "Navigation (Warp) −20", base,
-      parts: [`${mod >= 0 ? "+" : ""}${mod}`, ...ruleMods.parts],
-      threshold: res.eff, rv: res.rv
-    });
-    if (res.success) {
-      body += `<div class="roll-outcome"><span class="roll-success">Точный выход — ${res.deg} ${degWord(res.deg)}.</span></div>`;
-      await this._jPost(`${veilIcon("door")} Выход из варпа — ${esc(a.name)}`, "stable", body, [res.roll]);
-      // Точность выхода для Начертания маршрута (wdbc-r0w9.2, chartingModifier)
-      // — «Быстрый способ» книги упрощён до исхода ЭТОГО броска, без отдельного
-      // отслеживания качества Оценки Шага 1 (честно не смоделировано).
-      this.journey.lastExitAccuracy = "exact";
-    } else {
-      const er = await new Roll("1d100").evaluate(); const row = lookupTable(INACCURATE_EXIT, er.total);
-      body += `<div class="roll-outcome"><span class="roll-failure">Отклонение от курса.</span></div><div class="roll-threshold">Неаккуратный выход (1d100: ${er.total}): ${esc(row.text)}</div>`;
-      await this._jPost(`${veilIcon("door")} Выход из варпа — ${esc(a.name)}`, "torn", body, [res.roll, er]);
-      this.journey.lastExitAccuracy = er.total <= 75 ? "slight" : "significant";
+    // «Быстрый способ» v4: точность задало Чтение знамений; не читали — как
+    // Слегка отклонившийся с виденным Маяком (один тест −20, как было раньше).
+    const J = this.journey;
+    const accLabel = { exact: "Точный", slight: "Слегка отклонившийся", significant: "Значительно отклонившийся" };
+    let acc = J.omenAccuracy || "slight";
+    const seen = J.omenAccuracy ? !!J.beaconSeen : true;
+    const rolls = [];
+    let body = `<div class="roll-threshold">Курс по знамениям: <b>${accLabel[acc]}</b>; Маяк ${seen ? "виден" : "не виден"}.</div>`;
+    let step, success = null;
+    for (let guard = 0; guard < 3; guard++) {
+      success = null;
+      if (exitNeedsTest(acc, seen)) {
+        const res = await this._roll(base + mod + ruleMods.total);
+        rolls.push(res.roll);
+        success = res.success;
+        body += rollStatLine({
+          label: "Navigation (Warp) −20", base,
+          parts: [`${mod >= 0 ? "+" : ""}${mod}`, ...ruleMods.parts],
+          threshold: res.eff, rv: res.rv
+        });
+      }
+      step = exitStep(acc, success);
+      if (!step.next) break;
+      acc = step.next;
+      body += `<div class="roll-threshold">Курс выправлен до «${accLabel[acc]}».</div>`;
     }
+    if (step.exit === "exact") {
+      body += `<div class="roll-outcome"><span class="roll-success">Точный выход.</span></div>`;
+      J.lastExitAccuracy = "exact";
+    } else {
+      const er = await new Roll("1d100").evaluate(); rolls.push(er);
+      const total = er.total + step.rollMod;
+      const row = lookupTable(INACCURATE_EXIT, total);
+      body += `<div class="roll-outcome"><span class="roll-failure">Отклонение от курса.</span></div><div class="roll-threshold">Неаккуратный выход (1d100: ${er.total}${step.rollMod ? ` +${step.rollMod} = ${total}` : ""}): ${esc(row.text)}</div>`;
+      J.lastExitAccuracy = step.rollMod ? "significant" : "slight";
+    }
+    await this._jPost(`${veilIcon("door")} Выход из варпа — ${esc(a.name)}`, step.exit === "exact" ? "stable" : "torn", body, rolls);
+    const res = { success: step.exit === "exact" };
     // Прокладка (wdbc-r0w9.1): +1 гарантированное очко за то, что довёл судно
     // из точки А в точку Б — вне зависимости от точности выхода.
     const exitRoute = this._journeyRouteItem();

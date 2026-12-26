@@ -83,7 +83,7 @@ describe("Противоядие", () => {
     expect(medic.system.fate.value).toBe(1);
   });
 
-  it("ввести чужому без ГМа — доза остаётся в запасе", async () => {
+  it("ввести чужому без МИ — доза остаётся в запасе", async () => {
     const medic = makeActor("Медик", {
       items: [{ type: "talent", name: "Antivenom / Противоядие" }],
       flags: { medicStock: { antivenom: { Яд: 2 } } }

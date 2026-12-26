@@ -75,7 +75,7 @@ export async function applyPsyVariant({ actor, power, kind, picks, deg = 1, pr =
     lines.push(line([...(picks.sample ?? [])].length ? "Внешность цели — идеальное сходство (образец плоти или крови)."
       : `Внешность цели: для сходства — тест Deceive +${guiseDeceiveBonus(deg)}.`));
   if (kind === "livingCarapace" || kind === "fleshMould" || kind === "bioCannon")
-    lines.push(line("Носимая броня без «Второй Кожи» может мешать — решает ГМ."));
+    lines.push(line("Носимая броня без «Второй Кожи» может мешать — решает МИ."));
   if (kind === "daemonMantle") lines.push(line("Раны 0 — Мантия развеивается, Оглушение на 1 Раунд."));
   await postTestCard(actor, { title: `${esc(power.name)} — ${esc(psyVariantSummary(kind, picks, { pr }) || "вариант")}`, lines }, { sound: false });
   return names;

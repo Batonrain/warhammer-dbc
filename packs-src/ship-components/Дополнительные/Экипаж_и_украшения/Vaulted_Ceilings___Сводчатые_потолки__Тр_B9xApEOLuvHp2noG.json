@@ -1,0 +1,74 @@
+{
+  "name": "Vaulted Ceilings / Сводчатые потолки (Транспорты, Фрегаты)",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "bwpdMAMjkhFRxcw8",
+  "system": {
+    "kind": "supplemental",
+    "power": 0,
+    "space": 2,
+    "sp": 3,
+    "rarity": 1,
+    "quality": "common",
+    "hulls": "Транспорты, Фрегаты",
+    "aspects": "High Spirit (+5)",
+    "description": "<p>Имперские корабли, как всем известно, обликом напоминают соборы. Некоторые капитаны готовы даже жертвовать свободным местом на борту, чтобы выстроить на своих судах коридоры с высокими сводчатыми потолками, что больше подошли бы наземному храму, чем звёздному кораблю. Порой своды покрывают богатыми фресками, изображающими подвиги и свершения предков — настоящие или мнимые.</p><p><em><strong>Poor</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: занимают на 1 </em><em><strong>SPC</strong></em><em> больше.</em></p><p><em><strong>Good.Q</strong></em><em><strong>: High Spirit (+7).</strong></em></p><p><em><strong>Best.Q</strong></em><em><strong>: High Spirit (+10).</strong></em></p>",
+    "notes": "",
+    "essential": false,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "",
+    "modValue": 0,
+    "shipProps": [
+      {
+        "key": "highSpirit",
+        "rating": 5
+      }
+    ],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 0,
+      "damage": "",
+      "crit": 0,
+      "range": 0,
+      "arc": ""
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Экипаж и украшения», стр. 93"
+  },
+  "_id": "B9xApEOLuvHp2noG",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!B9xApEOLuvHp2noG"
+}

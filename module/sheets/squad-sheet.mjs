@@ -172,8 +172,8 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
   static DEFAULT_OPTIONS = {
     // squad-sheet-form — на самой форме листа: CSS цепляется за
     // «.warhammer-dbc.squad-sheet-form», а у V1 этот класс нёс <form> в шаблоне.
-    classes: ["warhammer-dbc", "sheet", "actor", "squad-sheet", "wh-holo", "squad-sheet-form"],
-    position: { width: 840, height: 900 },
+    classes: ["warhammer-dbc", "sheet", "actor", "squad-sheet", "wh-holo", "squad-sheet-form", "wh-slate", "cog-frame"],
+    position: { width: 1000, height: 820 },
     window: { resizable: true },
     form: { submitOnChange: true, closeOnSubmit: false },
     actions: {
@@ -209,7 +209,7 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
   };
 
   static PARTS = {
-    body: { template: "systems/warhammer-dbc/templates/actor/squad-sheet.hbs", root: true, scrollable: [".sheet-body"] }
+    body: { template: "systems/warhammer-dbc/templates/actor/squad-sheet.hbs", root: true, scrollable: [".sheet-body", ".b-rail"] }
   };
 
   static TABS = {
@@ -318,7 +318,7 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
     // (нашли живьём: лист откатывался на «ОТРЯД» вместо вкладки игрока), берём
     // за истину то, что фактически было на экране, а не внутреннее состояние.
     const liveTab = this.element
-      ?.querySelector('.sheet-tabs[data-group="primary"] .item.active')?.dataset.tab;
+      ?.querySelector('.b-nav[data-group="primary"] .b-item.active')?.dataset.tab;
     if (liveTab && this.tabGroups) this.tabGroups.primary = liveTab;
 
     const context = await super._prepareContext(options);
@@ -462,6 +462,12 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
     return context;
   }
 
+  /** Лампы корпуса: жёлтая — Слаженность на исходе, красная — исчерпана. */
+  _slateLeds() {
+    const band = this.actor.system.derived?.cohesionBand;
+    return { amber: band === "strained", red: band === "spent" };
+  }
+
   _onRender(context, options) {
     super._onRender?.(context, options);
     const el = this.element;
@@ -523,7 +529,7 @@ export class WarhammerSquadSheet extends WarhammerStructuralSheet {
       squadUuid: this.actor.uuid,
       posts:   update["system.posts"]   ?? foundry.utils.deepClone(this.actor.system.posts   || {}),
       members: update["system.members"] ?? foundry.utils.deepClone(this.actor.system.members || [])
-    }, "Нужен активный ГМ на сессии, чтобы войти в чужой отряд.");
+    }, "Нужен активный МИ на сессии, чтобы войти в чужой отряд.");
   }
 
   async _onDropActor(event, data) {

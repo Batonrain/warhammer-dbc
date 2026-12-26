@@ -142,7 +142,7 @@ const BOOK_TABLE = [
   ["Люди · Дикарь", "Xeno Hides + Jack Chains (Best.Q) + Carapace Helm",
     [["выдаётся сам","выдаётся сам · Высшее","выдаётся сам"]]],
   ["Люди · Дикарь", "Скакун до R1 и набор брони до R1(базово) для него",
-    [["Скакун — зверь из Бестиария: выбирается в окне Мастера; набор брони для него ГМ выдаёт отдельно"]]],
+    [["Скакун — зверь из Бестиария: выбирается в окне Мастера; набор брони для него МИ выдаёт отдельно"]]],
   ["Люди · Благородный", "2 Любых рукопашных оружия R1(Best.Q) или R2(Good.Q) или R3",
     [["список: Оружие · Рукопашное · 2 шт. · Редкость ≤ 3 · Качество по Редкости: R1 Высшее / R2 Хорошее / R3 Обычное"]]],
   ["Люди · Благородный", "Hotshot Pistol(Best.Q) или Orthlak Duel Revolver(Good.Q) или Needler Pistol",
@@ -224,7 +224,7 @@ const BOOK_TABLE = [
 ];
 const BOOK_ROWS = BOOK_TABLE.map(r => r[1]);
 
-describe("Стартовое снаряжение книги: что Мастер делает с каждой строкой", () => {
+describe("Стартовое снаряжение книги: что МИ делает с каждой строкой", () => {
   it.each(BOOK_TABLE)("%s: «%s»", (_src, row, expected) => {
     expect(plan(row)).toEqual(expected);
   });
@@ -278,7 +278,7 @@ describe("Нынешние тексты паков (до правки агент
 describe("Записи Ритуалов: выбор с суммой Редкости (wdbc-zaesd)", () => {
   const ROW = "Записи Ритуалов на суммарную Редкость 11, но не выше R3 каждый.";
 
-  it("это выбор из пака Ритуалов, а не указание ГМу", () => {
+  it("это выбор из пака Ритуалов, а не указание МИ", () => {
     const [spec] = parseGearEntry(ROW);
     expect(spec.kind).toBe("pick");
     expect(spec.packs).toEqual(["rituals"]);
@@ -450,7 +450,7 @@ const packDocs = pack => fs.readdirSync(path.join(ROOT, "packs-src", pack), { wi
   .map(e => JSON.parse(fs.readFileSync(path.join(e.parentPath ?? e.path, e.name), "utf8")));
 
 describe("Опоры разбора в packs-src", () => {
-  it("папки категорий существуют и называются так, как их подписывает Мастер", () => {
+  it("папки категорий существуют и называются так, как их подписывает МИ", () => {
     const folders = new Map();
     for (const pack of ["weapons", "gear", "tools"]) for (const d of packDocs(pack)) {
       if (String(d._key).startsWith("!folders")) folders.set(d._id, d.name);

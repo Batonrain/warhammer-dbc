@@ -1,0 +1,82 @@
+{
+  "name": "Archeotech Plasma Battery / Археотех-плазменная батарея",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "K9HyPPkIRq944bcs",
+  "system": {
+    "kind": "weapon",
+    "power": 12,
+    "space": 5,
+    "sp": 4,
+    "rarity": 5,
+    "quality": "common",
+    "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+    "aspects": "Archeotech, Location Requirements (ПБ, ЛБ), Vapourisation",
+    "description": "<p>Бортовая плазменная батарея Тёмной эры технологий. Её заряды держат форму на огромных расстояниях.</p>",
+    "notes": "",
+    "essential": false,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "",
+    "modValue": 0,
+    "shipProps": [
+      {
+        "key": "archeotech"
+      },
+      {
+        "key": "locationReq",
+        "rating": "star,port"
+      },
+      {
+        "key": "vapourisation"
+      }
+    ],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 5,
+      "damage": "1d10+5",
+      "crit": 4,
+      "range": 11,
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 69"
+  },
+  "_id": "5UAoNCStQ72ufwxx",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!5UAoNCStQ72ufwxx"
+}

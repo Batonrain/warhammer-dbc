@@ -33,6 +33,8 @@ import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
+import { writeToTarget } from "./gm-relay.mjs";
+import { worldAndTokenActors } from "../migrations/unlinked-tokens.mjs";
 
 const FLAG = "resplendentRaiment";
 
@@ -65,12 +67,16 @@ export async function applyResplendentRaiment(caster, casterToken, excludedIds =
   // Очко Бесчестия — условие активации: без него не срабатывает и лимит цел.
   const fate = caster.system.fate?.value ?? 0;
   if (fate <= 0) return ui.notifications?.warn("Нет Очка Бесчестия — Блистательное Одеяние не активировано.");
-  await caster.update({ "system.fate.value": fate - 1 });
-  await markThrottleUsed(caster, FLAG, unit);
 
   const scene = casterToken?.parent;
   const candidates = (scene?.tokens?.contents ?? [])
     .filter(t => t.actor && t.id !== casterToken?.id && !excludedIds.has(t.id));
+  // Чужие цели пишет ГМ; без ГМа в игре — не тратить Очко впустую (аудит 25.12).
+  if (!game.user?.isGM && !game.users?.activeGM && candidates.some(t => t.actor.isOwner === false)) {
+    return ui.notifications?.warn("МИ нет в игре — записать эффект на чужих персонажей некому.");
+  }
+  await caster.update({ "system.fate.value": fate - 1 });
+  await markThrottleUsed(caster, FLAG, unit);
 
   const lines = [];
   for (const tokenDoc of candidates) {
@@ -81,7 +87,7 @@ export async function applyResplendentRaiment(caster, casterToken, excludedIds =
     const roll = await new Roll("1d100").evaluate();
     const { success } = testOutcome(roll.total, threshold);
     if (success) { lines.push(`${esc(targetActor.name)}: устоял(а) (${roll.total} vs ${threshold})`); continue; }
-    await targetActor.setFlag("warhammer-dbc", "seesOnlyCaster", { casterUuid: caster.uuid });
+    await writeToTarget(targetActor, { kind: "abilityMark", mark: "raiment" }, caster);
     lines.push(`${esc(targetActor.name)}: провал (${roll.total} vs ${threshold}) — видит только ${esc(caster.name)}`);
   }
 
@@ -92,4 +98,16 @@ export async function applyResplendentRaiment(caster, casterToken, excludedIds =
       ...(lines.length ? lines.map(l => `<div>${l}</div>`) : ["<div><i>Больше никого на сцене</i></div>"])
     ]
   }, { sound: false });
+}
+
+/**
+ * Снять «Заворожён» (seesOnlyCaster), наложенный носителем: срок — «до начала следующего Хода носителя»
+ * (аудит 25.12, порция 3, п.9: метка не снималась никогда). casterUuid — конкретный носитель,
+ * без него — все метки (конец боя, конец сцены).
+ */
+export async function clearRaimentMarks(casterUuid = null) {
+  for (const a of worldAndTokenActors()) {
+    const mark = a.getFlag?.("warhammer-dbc", "seesOnlyCaster");
+    if (mark && (!casterUuid || mark.casterUuid === casterUuid)) await a.unsetFlag("warhammer-dbc", "seesOnlyCaster");
+  }
 }

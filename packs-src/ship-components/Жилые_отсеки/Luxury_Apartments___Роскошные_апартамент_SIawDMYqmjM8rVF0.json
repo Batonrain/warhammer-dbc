@@ -11,8 +11,8 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Транспорты, Рейдеры, Фрегаты",
-    "aspects": "",
-    "description": "",
+    "aspects": "High Spirit (+5), Crowded (−4)",
+    "description": "<p>Наряду с более тесными каютами, офицерский состав получает по-настоящему роскошные каюты из нескольких комнат с личным санузлом, отделанные по высшему разряду.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -27,8 +27,8 @@
         "rating": 5
       },
       {
-        "key": "paucity",
-        "rating": 4
+        "key": "crowded",
+        "rating": -4
       }
     ],
     "hull": {
@@ -54,7 +54,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Жилые отсеки», стр. 61"
   },
   "_id": "SIawDMYqmjM8rVF0",
   "effects": [],

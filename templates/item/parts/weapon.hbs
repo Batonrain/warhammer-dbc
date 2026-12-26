@@ -328,7 +328,7 @@
             <option value="">— выберите Историю —</option>
             {{#each legacy.histories as |h|}}<option value="{{h.roll}}" {{#if h.selected}}selected{{/if}}>{{h.roll}} — {{h.name}}</option>{{/each}}
           </select>
-          <button type="button" class="wms-btn legacy-roll-history">🎲 1d10</button>
+          <button type="button" class="wms-btn legacy-roll-history" title="Бросить 1d10 на Историю оружия">🎲 1d10</button>
         </div>
         {{/if}}
       </div>

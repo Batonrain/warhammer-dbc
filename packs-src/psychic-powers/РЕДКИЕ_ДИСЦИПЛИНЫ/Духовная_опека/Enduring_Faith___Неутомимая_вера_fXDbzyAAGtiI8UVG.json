@@ -1,0 +1,46 @@
+{
+  "name": "Enduring Faith / Неутомимая вера",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "9kIVM1shSIxahc5n",
+  "system": {
+    "description": "<p>Легенды говорят, что хоры астропатов, знавшие эту силу, годами работали без отдыха. Псайкер касается союзника (не себя) и снимает с него по 1 уровню Усталости за каждый Успех. Сила действует и на других союзников, которые касаются псайкера, но не больше чем на половину <strong>PR</strong> (окр. ▲). Усталость от варп-транса сила снимает только после выхода корабля из варпа.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок; в списке «Разобрать».",
+    "cost": 300,
+    "discipline": "soulWard",
+    "subtype": "",
+    "powerType": "concentration",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Chorus of the Righteous",
+    "prRequired": 4,
+    "testChar": "wp",
+    "testMod": -10,
+    "action": "full",
+    "range": "касание",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Концентрация. Психотест: W −10. Треб.: PR 4+, Chorus of the Righteous. Легенды говорят, что хоры астропатов, знавшие эту силу, годами работали без отдыха. Псайкер касается союзника (не себя) и снимает с него по 1 уровню Усталости за каждый Успех. Сила действует и на других союзников, которые касаются псайкера, но не больше чем на половину PR (окр. ▲). Усталость от варп-транса сила снимает только после выхода корабля из варпа.",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Новые дисциплины», стр. 184"
+  },
+  "_id": "fXDbzyAAGtiI8UVG",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!fXDbzyAAGtiI8UVG"
+}

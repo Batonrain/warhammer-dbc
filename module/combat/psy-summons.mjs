@@ -37,7 +37,7 @@ async function darkSummoning(actor, power, { deg, lesser }) {
     if (!name || name === "no") return;
     const { defaultSpawnDemonFn } = await import("../apps/demon-summon.mjs");
     const res = await defaultSpawnDemonFn(name, actor.uuid, { startDestabilize: true, budget: "vilest", successes: count });
-    if (res?.ok !== false) await card(actor, power, [`Призваны без ритуала: <b>${esc(name)}</b> ×${count}${res?.relayed ? " (токены ставит клиент Мастера)" : ""}.`]);
+    if (res?.ok !== false) await card(actor, power, [`Призваны без ритуала: <b>${esc(name)}</b> ×${count}${res?.relayed ? " (токены ставит клиент МИ)" : ""}.`]);
     return;
   }
   const soul = soulEntries(actor), rituals = ritualEntries(actor);

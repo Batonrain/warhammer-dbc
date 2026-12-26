@@ -22,6 +22,7 @@ import { postTestCard } from "../helpers/test-card.mjs";
 import { healActor } from "../combat/heal-target.mjs";
 import { SECONDS_PER_DAY } from "../constants/imperial-calendar.mjs";
 import { sustainRangeText } from "../rules/psy-range.mjs";
+import { handOffToGM, sceneActors } from "../combat/gm-run.mjs";
 
 const MATURITY_FLAG    = "fruitOfFleshMaturesAt";
 const CAPACITY_FLAG    = "fruitOfFleshCapacity";
@@ -264,6 +265,7 @@ function shardRatingsOf(actorSys) {
 }
 
 async function activateShardFruit(actor, item, tokenDoc) {
+  if (handOffToGM(actor, "fruitOfFlesh", { itemId: item.id, kind: "shard", tokenUuid: tokenDoc?.uuid }, sceneActors(tokenDoc))) return;
   const corB = Number(actor.system?.characteristics?.cor?.bonus) || 0;
   const nearby = tokenDoc?.parent ? tokensWithinRadius(tokenDoc, corB, { includeSelf: false }) : [];
   const targets = [actor, ...nearby.map(t => t.actor).filter(Boolean)];
@@ -342,6 +344,7 @@ async function activateSpellLockFruit(actor, item) {
 async function activateFlameFruit(actor, item, tokenDoc) {
   const conds = actor.system?.conditions;
   if (!conds?.burning) return ui.notifications?.warn("Плод Плоти (Пламя): персонаж не Горит — нечего тушить.");
+  if (handOffToGM(actor, "fruitOfFlesh", { itemId: item.id, kind: "flame", tokenUuid: tokenDoc?.uuid }, sceneActors(tokenDoc))) return;
 
   // Себя тушит всегда; радиус — только если есть токен на сцене (нет
   // геометрии — не повод отказывать в тушении СЕБЯ, только соседей не найти).
@@ -378,6 +381,7 @@ async function activateToxicRadFruit(actor, item, tokenDoc) {
   if (!conds?.poisoned && !conds?.radiation) {
     return ui.notifications?.warn("Плод Плоти (Яд/Радиация): нет ни Отравления, ни Радиации — нечего втягивать.");
   }
+  if (handOffToGM(actor, "fruitOfFlesh", { itemId: item.id, kind: "toxicRad", tokenUuid: tokenDoc?.uuid }, sceneActors(tokenDoc))) return;
   const corB = Number(actor.system?.characteristics?.cor?.bonus) || 0;
   const nearby = tokenDoc?.parent ? tokensWithinRadius(tokenDoc, corB, { includeSelf: false }) : [];
   const targets = [actor, ...nearby.map(t => t.actor).filter(Boolean)];
@@ -449,6 +453,14 @@ async function promptMultiChoice(multi) {
       { action: "cancel", label: "Отмена", callback: () => null }
     ]
   });
+}
+
+/** ГМ (combat/gm-run.mjs): тот же плод за игрока — только вид, выпавший этому предмету. */
+export async function runFruitKind(actor, item, kind, tokenDoc) {
+  const run = { shard: activateShardFruit, flame: activateFlameFruit, toxicRad: activateToxicRadFruit }[kind];
+  const labels = [item?.system?.submutation?.label, ...(item?.system?.submutation?.multi ?? []).map(e => e?.label)];
+  if (!run || !actor || !labels.some(l => l && fruitKindByLabel(l) === kind)) return null;
+  return run(actor, item, tokenDoc);
 }
 
 /** Диспетчер по конкретной подписи субмутации — общий для обычной строки и для выбора внутри Тройного Плода. */

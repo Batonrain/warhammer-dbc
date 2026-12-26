@@ -85,3 +85,35 @@ describe("Тяжёлое оружие: галочка «без Закрепле�
     expect(atkMod("Тяжёлое оружие: без Закрепления")).toMatchObject({ value: 0, checked: false });
   });
 });
+
+// Возврат QA 25.12 (пачка Г, 3): Бластмастер [Альт] — оружие «basic», а свой ствол
+// «Альт. режим» стреляет как тяжёлое (fireClass, core стр. 188). Штраф −30 берётся
+// по классу выбранного профиля, а не предмета.
+describe("Класс профиля: альт. режим тяжёлым оружием", () => {
+  const altWeapon = () => weaponFor({ weaponClass: "basic", profiles: [
+    { label: "Альт. режим", ownFire: true, range: 150, rof_single: 1, damage: "3d10+10", penetration: 8, fireClass: "heavy" }
+  ] }, { id: "w1" });
+
+  it("выбран альт. режим — галочка отмечена, −30", () => {
+    const weapon = altWeapon();
+    const actor = braceActor({ items: [weapon], fatigue: { value: 0 }, aiming: "none" });
+    showAttackDialog(actor, weapon, { profileIdx: 0 });
+    expect(atkMod("Тяжёлое оружие: без Закрепления")).toMatchObject({ value: -30, checked: true });
+  });
+
+  it("альт. режим Закреплён — галочка снята (Закрепление доступно оружию с тяжёлым стволом)", async () => {
+    const weapon = altWeapon();
+    const actor = braceActor({ items: [weapon], fatigue: { value: 0 }, aiming: "none" });
+    globalThis.canvas.tokens.placeables.push({ actor, document: { x: 0, y: 0, width: 1, height: 1, rotation: 0 } });
+    await declareBrace(actor, weapon);
+    showAttackDialog(actor, weapon, { profileIdx: 0 });
+    expect(atkMod("Тяжёлое оружие: без Закрепления")).toMatchObject({ value: -30, checked: false });
+  });
+
+  it("основной ствол — галочка снята", () => {
+    const weapon = altWeapon();
+    const actor = braceActor({ items: [weapon], fatigue: { value: 0 }, aiming: "none" });
+    showAttackDialog(actor, weapon);
+    expect(atkMod("Тяжёлое оружие: без Закрепления")).toMatchObject({ checked: false });
+  });
+});

@@ -69,6 +69,39 @@ describe("Корпус корабля — производные данные", 
     expect(system.derived.chars.turretRating).toBe(4);
   });
 
+  it("Крейсерский ход (HDW, Книга Пустоты v4) — ⌈SPD/2⌉ + 3 + Thrust", () => {
+    // SPD 5 → 3 + 3 = 6; табличное hdw Корпуса (99) в расчёт не идёт.
+    const hull = shipHull({ chars: { speed: 5, manoeuvrability: -20, detection: 10, voidShields: 0, armour: 40, turretRating: 4, hdw: 99 } });
+    expect(shipWith([hull]).derived.chars.hdw).toBe(6);
+    expect(shipWith([hull, component({ modChar: "hdw", modValue: 1 })]).derived.chars.hdw).toBe(7);
+    expect(shipWith([hull, component({ shipProps: [{ key: "thrust", rating: -2 }] })]).derived.chars.hdw).toBe(4);
+    expect(shipWith([hull, component({ shipProps: [{ key: "fast", rating: 2 }] })]).derived.chars.hdw).toBe(7);
+    expect(shipWith([]).derived.chars.hdw).toBe(0);
+  });
+
+  it("Свойства Книги Пустоты v4: щиты, завеса, LC/PC, составное Loadz uv Boyz", () => {
+    const hull = shipHull();
+    const shields = component({ modChar: "voidShields", modValue: 2 });
+    const adv = component({ shipProps: [{ key: "advancedShields", rating: 1 }] });
+    // Без узла щитов Продвинутые щиты не действуют.
+    expect(shipWith([hull, adv]).derived.chars.voidShields).toBe(0);
+    expect(shipWith([hull, shields, adv]).derived.chars.voidShields).toBe(3);
+    expect(shipWith([hull, shields, component({ shipProps: [{ key: "advancedShields", rating: -5 }] })]).derived.chars.voidShields).toBe(0);
+    expect(shipWith([hull, component({ shipProps: [{ key: "flakScreen", rating: 2 }] })]).derived.chars.turretRating).toBe(6);
+    const cargo = shipWith([hull, component({ shipProps: [{ key: "lc", rating: 30 }, { key: "pc", rating: 4, rating2: "знать" }] })]).derived;
+    expect([cargo.lc.bonus, cargo.pc.bonus]).toEqual([30, 4]);
+    expect(shipWith([hull, component({ shipProps: [{ key: "loadzUvBoyz" }] })]).derived.crewMods.cpLoss).toBe(-1);
+  });
+
+  it("Запас провианта — 6 ± X месяцев, Свойства складываются; Дредноут даёт Internal Defense (+20)", () => {
+    const hull = shipHull();
+    expect(shipWith([hull]).derived.supplies.max).toBe(6);
+    const ts = r => component({ shipProps: [{ key: "travelSupplies", rating: r }] });
+    expect(shipWith([hull, ts(2), ts(3)]).derived.supplies.max).toBe(11);
+    expect(shipWith([hull, ts(-1)]).derived.supplies.max).toBe(5);
+    expect(shipWith([shipHull({ shipProps: [{ key: "dreadnought" }] })]).derived.crewMods.boardingDef).toBe(20);
+  });
+
   it("hasHull/hullName отражают предмет-Корпус", () => {
     const withHull = shipWith([shipHull()]);
     expect(withHull.derived.hasHull).toBe(true);

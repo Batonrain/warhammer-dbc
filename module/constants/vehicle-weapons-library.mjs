@@ -23,7 +23,7 @@ const PKEY = {
   "Accurate": "accurate", "Imprecise": "imprecise", "Inaccurate": "inaccurate",
   "Devastating": "devastating", "Razor Sharp": "razorSharp", "Hefty": "hefty",
   "Recoil": "recoil", "Snare": "snare", "Piercing": "piercing", "Anti-Air": "antiAir",
-  "Anti–Air": "antiAir", "Rad": "rad", "Graviton": "grav", "Grav": "grav", "Haywire": "haywire",
+  "Anti–Air": "antiAir", "Rad": "rad", "Graviton": "graviton", "Grav": "grav", "Haywire": "haywire",
   "Felling": "felling", "Lance": "lance", "Scatter": "scatter", "Crippling": "crippling",
   "Toxic": "toxic", "Corrosive": "corrosive", "Shocking": "shocking", "Sanctified": "sanctified",
   "Warp Weapon": "warpWeapon", "Force": "force", "Deflagrate": "deflagrate",

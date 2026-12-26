@@ -14,6 +14,12 @@ import { postTestCard } from "../helpers/test-card.mjs";
 import { statusApplyFields } from "./status-resist.mjs";
 import { applyDamageButton, actorToken } from "./astartes-elite-ui.mjs";
 import { NS, CANCEL, firstTarget, cultCard, rollCultTest, askChoice } from "./cult-common.mjs";
+import { grantMemoryThiefSkill, COGITOR_KNOWLEDGE_FLAG } from "../apps/omophagea.mjs";
+import { GROUP_SKILLS_DEF } from "../constants/skills.mjs";
+
+/** Стадия 2: группы Lore, Linguistics и Trade; срок — 9 часов. */
+const KNOWLEDGE_GROUPS = ["commonLore", "scholasticLore", "forbiddenLore", "linguistics", "trade"];
+const KNOWLEDGE_SECONDS = 9 * 3600;
 import {
   COGITOR_ACCEL_FLAG, cogitorStage, cogitorRestore, cogitorStunnedByVoid, cogitorTurnsHalfIntoReaction
 } from "../rules/cogitor-accel.mjs";
@@ -61,10 +67,26 @@ export async function useCogitorKnowledge(actor) {
     { value: "skill", label: "Навык Lore, Linguistics или Trade на +0" },
     { value: "gear", label: "Навыки и Таланты для снаряжения, оружия, брони или машины" }]);
   if (!pick) return CANCEL;
+  // Навык: группа и специализация — до траты Вдохновения, отмена ничего не списывает.
+  let cand = null;
+  if (pick === "skill") {
+    const group = await askChoice("Знание на 9 часов", "Группа Навыка:", KNOWLEDGE_GROUPS
+      .map(k => ({ value: k, label: `${GROUP_SKILLS_DEF[k].label} (${GROUP_SKILLS_DEF[k].en})` })));
+    if (!group) return CANCEL;
+    const specialty = String(await foundry.applications.api.DialogV2.prompt({
+      window: { title: "Знание на 9 часов" },
+      content: `<div class="atk-dlg-row"><label>Специализация:</label><input type="text" name="spec" class="pm-input"/></div>`,
+      ok: { label: "Применить", callback: (_e, b) => b.form.elements.spec.value },
+      rejectClose: false
+    }).catch(() => "") ?? "").trim();
+    if (!specialty) return CANCEL;
+    cand = { kind: "group", skillKey: group, specialty, rank: "knows", label: `${GROUP_SKILLS_DEF[group].label} (${specialty})` };
+  }
   if (!(await spendResource(actor, "inspiration", 1, { label: "Знание на 9 часов" }))) return CANCEL;
-  await cultCard(actor, "Знание на 9 часов", [pick === "skill"
-    ? "Выбранный Навык группы Lore, Linguistics или Trade — на +0, 9 часов: впишите его на лист."
-    : "Минимальные Навыки и Таланты для выбранного снаряжения — 9 часов."], { icon: "💡" });
+  const line = cand
+    ? await grantMemoryThiefSkill(actor, cand, { flag: COGITOR_KNOWLEDGE_FLAG, seconds: KNOWLEDGE_SECONDS })
+    : "Минимальные Навыки и Таланты для выбранного снаряжения — 9 часов (по тексту Стадии).";
+  await cultCard(actor, "Знание на 9 часов", [line], { icon: "💡" });
   return false;
 }
 

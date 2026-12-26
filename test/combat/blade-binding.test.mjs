@@ -124,7 +124,7 @@ describe("Победа: сцепление записывается, запре�
     expect(boundWeaponIds(binder, resolve).size).toBe(1);
   });
 
-  it("противник не ваш и ГМа нет — запись отказана, сцепления нет", async () => {
+  it("противник не ваш и МИ нет — запись отказана, сцепления нет", async () => {
     const binder = fighter("Actor.binder", { items: [talentByKey(KEY)] });
     const foe = fighter("Actor.foe"); foe.isOwner = false;
     registry["Actor.binder"] = binder; registry["Actor.foe"] = foe;
@@ -214,7 +214,7 @@ describe("ревью: устаревший указатель и «Разойт�
     expect(isWeaponBound(foeA, "wf", resolve)).toBe(false);
   });
 
-  it("сцепленная сторона жмёт «Разойтись», цепляющий не её: чужой флаг снимает ГМ по сокету, а не прямой записью", async () => {
+  it("сцепленная сторона жмёт «Разойтись», цепляющий не её: чужой флаг снимает МИ по сокету, а не прямой записью", async () => {
     const binder = fighter("Actor.binder", { items: [talentByKey(KEY)] }); binder.isOwner = false;
     const foe = fighter("Actor.foe");
     registry["Actor.binder"] = binder; registry["Actor.foe"] = foe;

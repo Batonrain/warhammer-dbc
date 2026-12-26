@@ -137,7 +137,7 @@ async function spawnHerdAllocation(counts, patronGod, ritualistUuid) {
  * кнопкой в карточке успешного проведения (см. ritual-cast.mjs/hooks.mjs). */
 export async function showHerdSpiritsAllocationDialog(actor, successes, { ritualistUuid = "" } = {}) {
   if (!game.user?.isGM) {
-    ui.notifications?.warn("Распределение Духов Стада — действие Мастера (Бестиарий скрыт от игроков).");
+    ui.notifications?.warn("Распределение Духов Стада — действие МИ (Бестиарий скрыт от игроков).");
     return;
   }
   const batches = getHerdSpiritsBatches(actor);

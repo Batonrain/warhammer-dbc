@@ -22,6 +22,7 @@ import { showAttackDialog } from "../attack-dialog.mjs";
 import { _showContestDialog } from "../../combat/techniques.mjs";
 import { showGrappleDialog } from "../../combat/grapple.mjs";
 import { rollRecognizeStance } from "../../combat/recognize-stance.mjs";
+import { stealFromTarget } from "../../combat/rig-steal.mjs";
 import { beginTargeting } from "../../combat/aim.mjs";
 import { meleeStanceAllowed } from "../../rules/melee-stance-gate.mjs";
 import { showHealingDialog } from "./healing.mjs";
@@ -585,6 +586,7 @@ export function activateCombatListeners(root, actor) {
   // ── Стойки (стр. 15, wdbc-x1nz.2.66.11): «Раз в Ход… тест Awareness(WS)+20,
   // чтобы понять чужие стойки». Цель — выцеленный токен (game.user.targets).
   on(root, ".recognize-stance-btn", "click", () => rollRecognizeStance(actor));
+  on(root, ".rig-steal-btn", "click", () => stealFromTarget(actor));
 
   // ── Экономика действий (стр. 12): ручная трата для действий без своей
   // кнопки в другом месте листа — Уклонение/Парирование уже тратят Реакцию

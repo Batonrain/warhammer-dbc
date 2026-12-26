@@ -21,6 +21,7 @@
 import { applyCharDamage } from "./char-damage.mjs";
 import { CHARACTERISTICS } from "../constants/characteristics.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 /** Сокращения книги → ключи Характеристик. */
 export const BOOK_CHAR_ABBR = {
@@ -101,7 +102,7 @@ export async function applyCharDamageButton(actor, { keys = [], formula = "", am
   // genome — надбавка Нестабильного Генома Сплайса (combat/char-damage.mjs):
   // игрок видит, почему списалось больше, чем на кнопке.
   const lines = results.map(r => `${esc(CHARACTERISTICS[r.key]?.label || r.key)}: <b>${r.before}</b> → <b>${r.after}</b>${r.genome ? ` (+${r.genome} Нестабильный Геном)` : ""}${r.died ? " — <b>смерть</b>" : ""}`);
-  await ChatMessage.create({
+  await ChatMessage.create(rollModeData({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="wh-roll-result">
       <div class="roll-header">🩸 Урон в Характеристики → ${esc(actor.name)}</div>
@@ -109,6 +110,6 @@ export async function applyCharDamageButton(actor, { keys = [], formula = "", am
       ${lines.map(l => `<div class="roll-threshold">${l}</div>`).join("")}
     </div>`,
     rolls: roll ? [roll] : []
-  });
+  }));
   return { amount: value, results };
 }

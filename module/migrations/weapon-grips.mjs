@@ -154,7 +154,7 @@ export function weaponPatch(doc, force) {
 
 // Основная миграция. force — переписать даже заполненные вручную поля.
 export async function migrateWeaponGrips({ force = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Миграция оружия: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Миграция оружия: только для МИ."); return; }
   let packCount = 0, worldCount = 0, actorCount = 0, failed = 0;
 
   // 1) Компендиум warhammer-dbc.weapons

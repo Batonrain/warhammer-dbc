@@ -6,35 +6,46 @@
   "system": {
     "hullClass": "Рейдеры",
     "sp": 30,
-    "rarity": 0,
+    "rarity": 1,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "",
+    "aspects": "Vicious Design (1), Long Range (+1; макробатареи), Thrust (+4)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
         "key": "viciousDesign",
         "rating": 1
+      },
+      {
+        "key": "longRange",
+        "rating": 1,
+        "rating2": "макробатареи"
+      },
+      {
+        "key": "thrust",
+        "rating": 4
       }
     ],
     "hull": {
-      "spaceMax": 40,
+      "spaceMax": 44,
       "powerGen": 0,
       "turnArc": "90°",
       "weaponCapacity": "Н1, НП1",
-      "hullIntegrity": 30
+      "hullIntegrity": 30,
+      "crew": 20000
     },
     "chars": {
       "speed": 8,
       "manoeuvrability": 20,
-      "detection": 12,
+      "detection": 2,
       "voidShields": 0,
       "armour": 16,
-      "turretRating": 1
+      "turretRating": 1,
+      "hdw": 11
     },
-    "bookSource": "DoomBC — Книга Пустоты, Рейдеры, стр. 105-117"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Рейдеры», стр. 17"
   },
   "_id": "vwkv4KfIAdUBkNwM",
   "effects": [],

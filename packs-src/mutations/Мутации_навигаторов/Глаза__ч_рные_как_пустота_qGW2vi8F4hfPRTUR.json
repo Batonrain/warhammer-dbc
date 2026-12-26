@@ -1,0 +1,51 @@
+{
+  "name": "Глаза, чёрные как пустота",
+  "type": "mutation",
+  "img": "systems/warhammer-dbc/assets/item-icons/mutation.svg",
+  "folder": "crvl68G5Aviuzksx",
+  "system": {
+    "benefit": "Ваши глаза совершенно черны и лишены радужек. Вы получаете черту Dark Sight.",
+    "roll": "46–55",
+    "source": "Таблица Мутаций навигаторов",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Мутации навигаторов», стр. 151",
+    "notes": ""
+  },
+  "_id": "qGW2vi8F4hfPRTUR",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "navMut46",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "navMut46-0",
+              "kind": "trait",
+              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.MlSi5w3BAFj20nYV",
+              "sourceName": "Dark Sight / Ночное Зрение",
+              "sourceImg": "systems/warhammer-dbc/assets/item-icons/trait.svg",
+              "sourceHasRating": false,
+              "rating": "",
+              "specialization": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!qGW2vi8F4hfPRTUR"
+}

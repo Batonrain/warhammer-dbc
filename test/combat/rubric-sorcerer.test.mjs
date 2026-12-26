@@ -315,7 +315,7 @@ describe("Повелитель Големов: создание", () => {
     expect(lastCard()).toContain("Голем не создан");
   });
 
-  it("обряд вселения — 9 часов в Календарь (у игрока — просьба к ГМу)", async () => {
+  it("обряд вселения — 9 часов в Календарь (у игрока — просьба к МИ)", async () => {
     const a = hero({ items: [itemOf(GOLEM_MASTER)] });
     globalThis.game.actors = [a];
     const advanced = [];
@@ -434,7 +434,7 @@ describe("Повелитель Големов: создание", () => {
     expect(captured.rolls).toEqual([]);
   });
 
-  it("игрок: план уходит Мастеру, снаряжение не трогается до создания Голема", async () => {
+  it("игрок: план уходит МИ, снаряжение не трогается до создания Голема", async () => {
     const armour = armourItem();
     const bolter = bolterBlade();
     const a = hero({ items: [itemOf(GOLEM_MASTER), armour, bolter] });
@@ -451,11 +451,11 @@ describe("Повелитель Големов: создание", () => {
       expect(res.relayed).toBe(true);
       expect(a.deleted).toEqual([]);
       expect(emitted[0].plan.spentItemIds).toEqual([armour.id, bolter.id]);
-      expect(lastCard()).toContain("Мастер");
+      expect(lastCard()).toContain("МИ");
     } finally { Object.assign(globalThis.game, prev); }
   });
 
-  it("сторона ГМа: снаряжение списывается только после успешного создания Голема", async () => {
+  it("сторона МИ: снаряжение списывается только после успешного создания Голема", async () => {
     const armour = armourItem();
     const a = hero({ items: [itemOf(GOLEM_MASTER), armour] });
     globalThis.game.actors = [a];
@@ -468,7 +468,7 @@ describe("Повелитель Големов: создание", () => {
     expect(a.deleted).toEqual([armour.id]);
   });
 
-  it("сторона ГМа: чужой хозяин по запросу игрока — Голема нет, снаряжение цело", async () => {
+  it("сторона МИ: чужой хозяин по запросу игрока — Голема нет, снаряжение цело", async () => {
     const armour = armourItem();
     const a = hero({ items: [itemOf(GOLEM_MASTER), armour] });
     a.testUserPermission = () => false;
@@ -738,7 +738,7 @@ describe("Инфернальные Снаряды", () => {
     expect(lastCard()).toContain("Инферно-болтами Тзинча");
   });
 
-  it("час резьбы двигает Календарь у ГМа (остаток PR #596)", async () => {
+  it("час резьбы двигает Календарь у МИ (остаток PR #596)", async () => {
     stubPack();
     const advanced = [];
     globalThis.game.time.advance = async sec => { advanced.push(sec); };

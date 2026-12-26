@@ -174,7 +174,7 @@ describe("лист предмета", () => {
   }
 
   // Игроку поле «Заметки» не показывается вовсе: ни кнопка вкладки, ни сама вкладка.
-  it("«Записи» — только у Мастера", () => {
+  it("«Записи» — только у МИ", () => {
     const places = [...html.matchAll(/data-tab="notes"|name="system\.notes"/g)];
     expect(places).toHaveLength(3);   // кнопка, вкладка, поле
     for (const m of places) expect(openIfs(m.index)).toContain("isGM");

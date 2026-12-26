@@ -1,72 +1,82 @@
-{{!-- Обшивка «инфопланшет» (wdbc-70g5) — top-level siblings, как у Отряда/
-     Орды/Формирования: root:true всё равно распаковывает верхний уровень в
-     this.element, обёртка снаружи не нужна (skill dbc-housing).
-     .warhammer-dbc.star-system-sheet уже статикой в DEFAULT_OPTIONS.classes
-     (самостоятельный лист, без подклассов). Янтарный/красный LED тут
-     сознательно не завязаны ни на что — у Звёздной системы нет аналога
-     wounds/tier/crippled/broken (это пассивный лист состояния мира, не
-     боевой актор), выдумывать несуществующую «опасность» не стал. --}}
+{{!-- Лист Звёздной системы: раскладка «Стойка», как у Персонажа (гайдлайн
+     session-state/ui-gajdlajn-listov.md, styles/sheets/actor-slate.css + actor-slate-shell.css).
+     Слева стойка: карта, название, сектор и регион, сводка тел и заселённость, меню; справа
+     страница. Сектор, регион, звезда и фракция — разделом «Досье» на «Обзоре». Корня-div нет:
+     root=true переносит top-level теги детьми this.element (.star-system-sheet.wh-slate.cog-frame
+     из DEFAULT_OPTIONS.classes). Лампы окна всегда погашены — у системы нет «опасности»
+     (пассивный лист мира), шильдик — structural-sheet.mjs → _onFirstRender. --}}
 <div class="cog-rivet tl"></div>
 <div class="cog-rivet tr"></div>
 <div class="cog-rivet bl"></div>
 <div class="cog-rivet br"></div>
 
-<div class="cog-plate-row">
-  <span class="cog-plate">Инфопланшет модели XIL</span>
-  <div class="cog-leds">
-    <i class="cog-led cog-led-green on"></i>
-    <i class="cog-led cog-led-amber"></i>
-    <i class="cog-led cog-led-red"></i>
+<div class="cog-screen b-screen">
+<i class="b-glass"></i>
+<aside class="b-rail ss-rail">
+  <div class="b-portrait-box">
+    <img class="b-portrait ss-portrait" src="{{actor.img}}" data-action="portrait" data-edit="img" title="Карта системы"/>
   </div>
-</div>
+  <input class="actor-name b-name ss-name" style="--len:{{actor.name.length}}" type="text" name="name" value="{{actor.name}}" placeholder="Название системы" aria-label="Название"/>
+  <div class="b-sub ss-rail-sub">{{#if system.sector}}{{system.sector}}{{else}}сектор не указан{{/if}}{{#if system.region}} · {{system.region}}{{/if}}</div>
 
-<div class="cog-screen">
-<header class="ship-header">
-  <img class="ship-portrait" src="{{actor.img}}" data-action="portrait" data-edit="img" title="Карта системы"/>
-  <div class="ship-head-fields">
-    <input class="ship-name" type="text" name="name" value="{{actor.name}}" placeholder="Название системы"/>
-    <div class="ship-head-row">
-      <label>Сектор <input type="text" name="system.sector" value="{{system.sector}}" placeholder="напр. Коронус"/></label>
-      <label>Регион
-        <select name="system.region">
-          <option value="">— выбрать —</option>
-          {{#each regions}}
-          <option value="{{this}}" {{#if (eq this ../system.region)}}selected{{/if}}>{{this}}</option>
-          {{/each}}
-        </select>
-      </label>
+  <div class="header-resources">
+    <div class="header-cell ss-count-cell">
+      <label>Тела</label>
+      <div class="ss-rail-stats">
+        <span class="ship-stat" title="Всего тел">{{derived.total}} тел</span>
+        <span class="ship-stat" title="Звёзд{{#if system.starConfig}}: {{system.starConfig}}{{/if}}">{{derived.stars}} ★</span>
+        <span class="ship-stat" title="Обитаемых миров">{{derived.habitable}} обит.</span>
+      </div>
+      {{#if typeCounts.length}}<div class="ss-rail-types">{{#each typeCounts}}<span class="ss-count" title="{{label}}">{{icon}}{{count}}</span>{{/each}}</div>{{/if}}
     </div>
-    <div class="ship-head-row">
-      <label>Главная звезда <input type="text" name="system.dominantStar" value="{{system.dominantStar}}"/></label>
+    {{#if inhabitantLabels}}
+    <div class="header-cell ss-pop-cell">
+      <label>Заселённость</label>
+      <div class="b-note ss-pop">{{inhabitantLabels}}{{#if xenosLabel}}<br>Ксеносы: {{xenosLabel}}{{/if}}</div>
     </div>
-    {{> "systems/warhammer-dbc/templates/actor/parts/faction-field.hbs"}}
-    <div class="ss-summary">
-      Тел: <b>{{derived.total}}</b> · Звёзд: <b>{{derived.stars}}</b>{{#if system.starConfig}} (<b>{{system.starConfig}}</b>){{/if}} · Обитаемых: <b>{{derived.habitable}}</b>
-      {{#if typeCounts.length}} · {{#each typeCounts}}<span class="ss-count" title="{{label}}">{{icon}}{{count}}</span> {{/each}}{{/if}}
-    </div>
-    {{#if inhabitantLabels}}<div class="ss-summary">Заселённость: <b>{{inhabitantLabels}}</b>{{#if xenosLabel}} · Ксеносы: <b>{{xenosLabel}}</b>{{/if}}</div>{{/if}}
+    {{/if}}
   </div>
-</header>
 
-<nav class="sheet-tabs ship-tabs tabs" data-group="primary">
-  {{#each tabs as |t|}}
-  <a class="item {{#if (eq ../tab t.id)}}active{{/if}}" data-action="tab" data-group="primary" data-tab="{{t.id}}"><i class="{{t.icon}}"></i> {{t.label}}</a>
-  {{/each}}
-</nav>
+  {{!-- Класс tabs обязателен: по нему ядро находит навигацию в changeTab. --}}
+  <nav class="tabs b-nav" data-group="primary">
+    <div class="b-group"><div class="b-group-title">Система</div>
+      <a class="b-item {{#if (eq tab "overview")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="overview">Обзор</a>
+    </div>
+    <div class="b-group"><div class="b-group-title">Справка</div>
+      <a class="b-item {{#if (eq tab "notes")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="notes">Записи</a>
+    </div>
+  </nav>
+</aside>
 
 <section class="sheet-body">
 
   {{!-- ───────────── ОБЗОР ───────────── --}}
   <div class="tab ship-tab {{#if (eq tab "overview")}}active{{/if}}" data-tab="overview" data-group="primary">
 
-    <div class="ss-toolbar">
+    <section class="dos-part ss-who">
+      <h3 class="dos-head">Досье</h3>
+      <div class="dos-row"><small>Сектор</small><input type="text" name="system.sector" value="{{system.sector}}" placeholder="напр. Коронус"/></div>
+      <div class="dos-row"><small>Регион</small>
+        <select name="system.region">
+          <option value="">— выбрать —</option>
+          {{#each regions}}
+          <option value="{{this}}" {{#if (eq this ../system.region)}}selected{{/if}}>{{this}}</option>
+          {{/each}}
+        </select>
+      </div>
+      <div class="dos-row"><small>Главная звезда</small><input type="text" name="system.dominantStar" value="{{system.dominantStar}}"/></div>
+      {{> "systems/warhammer-dbc/templates/actor/parts/faction-field.hbs"}}
+    </section>
+
+    {{#if editable}}<div class="ss-toolbar">
       <button type="button" class="body-create" data-action="bodyCreate"><i class="fas fa-plus"></i> Тело</button>
       <button type="button" class="system-generate" data-action="systemGenerate"><i class="fas fa-dice"></i> Сгенерировать</button>
       {{#if isGM}}<button type="button" class="system-anomaly" data-action="systemAnomaly"><i class="fas fa-atom"></i> Аномалия</button>
       <button type="button" class="system-encounter" data-action="systemEncounter"><i class="fas fa-satellite-dish"></i> Встреча</button>{{/if}}
+      {{#if promotable}}<button type="button" class="system-promote" data-action="systemPromote" title="Вынести все планеты, луны и газовые гиганты системы в отдельные акторы со своим листом ({{promotable}})"><i class="fas fa-globe"></i> Планеты в акторы ({{promotable}})</button>{{/if}}
       <button type="button" class="system-clear" data-action="systemClear"><i class="fas fa-trash"></i> Очистить</button>
       <button type="button" class="system-journal" data-action="systemJournal"><i class="fas fa-map-pin"></i> {{#if hasJournal}}Открыть журнал-пин{{else}}Журнал-пин{{/if}}</button>
-    </div>
+    </div>{{/if}}
 
     <div class="item-section">
       <div class="item-section-title">ОСОБЕННОСТИ СИСТЕМЫ</div>
@@ -100,6 +110,7 @@
         {{#if tithe}}<span class="ss-tithe" title="Имперская десятина">🏛 {{tithe}}</span>{{/if}}
         <span class="ss-body-type">{{typeLabel}}{{#if presence}} · {{presence}}{{/if}}{{#if parentName}} · спутник {{parentName}}{{/if}}</span>
         {{#if showScout}}<span class="ss-scout-flag" title="{{#if scouted}}Разведано — видно игрокам{{else}}Не разведано игроками{{/if}}"><i class="fas {{#if scouted}}fa-binoculars{{else}}fa-question{{/if}}"></i></span>{{/if}}
+        {{#if canPromote}}<button type="button" class="body-promote{{#if planetActor}} on{{/if}}" data-action="bodyPromote" title="{{#if planetActor}}Открыть лист планеты{{else}}Вынести в актор: у планеты будет свой лист{{/if}}"><i class="fas {{#if planetActor}}fa-up-right-from-square{{else}}fa-globe{{/if}}"></i></button>{{/if}}
         {{#if showLock}}<button type="button" class="body-reveal" data-action="bodyReveal" title="{{#if revealed}}Тайны видны игрокам — нажмите, чтобы скрыть{{else}}Тайны скрыты — нажмите, чтобы раскрыть{{/if}}"><i class="fas {{#if revealed}}fa-eye{{else}}fa-eye-slash{{/if}}"></i></button>{{/if}}
       </div>
       {{#if summary}}<div class="ss-body-summary" style="padding-left:{{pad}}px;">{{summary}}</div>{{/if}}
@@ -109,8 +120,8 @@
       {{#if hasDossier}}
       <div class="ss-body-dossier" style="margin-left:{{pad}}px;">
         {{#if dossier.blocked}}<div class="ss-dossier-nodata">НЕТ ДАННЫХ</div>{{else}}
-          {{#if dossier.desc}}<div class="ss-dossier-desc{{#if dossier.descDim}} ss-pl-dim{{/if}}">{{dossier.desc}}</div>{{/if}}
-          {{#if dossier.lore}}<div class="ss-dossier-lore{{#if dossier.loreDim}} ss-pl-dim{{/if}}">{{dossier.lore}}</div>{{/if}}
+          {{#if dossier.desc}}<div class="ss-dossier-desc{{#if dossier.descDim}} ss-pl-dim{{/if}}">{{{dossier.desc}}}</div>{{/if}}
+          {{#if dossier.lore}}<div class="ss-dossier-lore{{#if dossier.loreDim}} ss-pl-dim{{/if}}">{{{dossier.lore}}}</div>{{/if}}
           {{#unless dossier.desc}}{{#unless dossier.lore}}<div class="ss-dossier-nodata">Нет дополнительных сведений.</div>{{/unless}}{{/unless}}
         {{/if}}
       </div>
@@ -142,7 +153,7 @@
     {{#if orphanZones.length}}
     <div class="ss-star-group">
       <div class="ss-star-head">
-        <button type="button" class="ss-star-toggle" data-action="starToggle"><i class="fas fa-caret-down"></i></button>
+        <button type="button" class="ss-star-toggle" data-action="starToggle" title="Свернуть или развернуть звезду"><i class="fas fa-caret-down"></i></button>
         <span class="ss-star-line"><span class="ss-body-icon">•</span><span class="ss-body-name">Прочие объекты</span></span>
       </div>
       <div class="ss-star-inner">
@@ -188,7 +199,7 @@
       </div>
     </div>
     <div class="item-section">
-      <div class="item-section-title">ЗАМЕТКИ ГМа</div>
+      <div class="item-section-title">ЗАМЕТКИ МИ</div>
       <prose-mirror name="system.gmNotes" class="item-textarea item-textarea-tall" toggled
                     value="{{system.gmNotes}}">{{{gmNotesEnriched}}}</prose-mirror>
     </div>
@@ -196,5 +207,3 @@
 
 </section>
 </div>
-
-<div class="cog-status-row"></div>

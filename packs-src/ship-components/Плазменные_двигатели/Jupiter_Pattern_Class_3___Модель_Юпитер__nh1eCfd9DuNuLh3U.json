@@ -5,14 +5,14 @@
   "folder": "XQTwqV10jlH7dy8I",
   "system": {
     "kind": "drive",
-    "power": -60,
+    "power": -64,
     "space": 12,
     "sp": 0,
     "rarity": 0,
     "quality": "common",
     "hulls": "Лёгкие крейсеры",
     "aspects": "",
-    "description": "",
+    "description": "<p>Двигатель стандарта СШК для лёгких крейсеров.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -45,7 +45,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Плазменные двигатели», стр. 53"
   },
   "_id": "nh1eCfd9DuNuLh3U",
   "effects": [],

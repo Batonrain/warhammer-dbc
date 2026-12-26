@@ -523,7 +523,7 @@ describe("Усталость по книге («Раны и Урон» → «С�
   });
 
   // п.4 + решение 2: отдых и сон двигают Календарь, но только у ГМа.
-  it("Час отдыха у ГМа сдвигает Календарь на 1 ч.", async () => {
+  it("Час отдыха у МИ сдвигает Календарь на 1 ч.", async () => {
     const advanced = [];
     globalThis.game.time = { worldTime: 0, advance: async s => { advanced.push(s); } };
     globalThis.game.user = { isGM: true };
@@ -533,7 +533,7 @@ describe("Усталость по книге («Раны и Урон» → «С�
     expect(advanced).toEqual([3600]);
   });
 
-  it("Час отдыха у игрока — Усталость снята, время не двигается, карточка зовёт ГМа", async () => {
+  it("Час отдыха у игрока — Усталость снята, время не двигается, карточка зовёт МИ", async () => {
     const advanced = [];
     globalThis.game.time = { worldTime: 0, advance: async s => { advanced.push(s); } };
     globalThis.game.user = { isGM: false };
@@ -541,7 +541,7 @@ describe("Усталость по книге («Раны и Урон» → «С�
     await fatiguePeriodRest(a);
     expect(a.system.fatigue.value).toBe(1);
     expect(advanced).toEqual([]);
-    expect(captured.chat.at(-1).content).toContain("Время двигает ГМ");
+    expect(captured.chat.at(-1).content).toContain("Время двигает МИ");
   });
 
   it("Сон: человек — 8 ч., космодесантник — 3 ч.", async () => {
@@ -557,7 +557,7 @@ describe("Усталость по книге («Раны и Урон» → «С�
 
   // wdbc-t3c3t.10: ГМ укладывает отряд — отдых идёт параллельно, Календарь
   // сдвигается один раз, а не на каждого персонажа.
-  it("Сон отряда у ГМа сдвигает Календарь один раз; повторный отдых того же персонажа — снова", async () => {
+  it("Сон отряда у МИ сдвигает Календарь один раз; повторный отдых того же персонажа — снова", async () => {
     const advanced = [];
     const time = { worldTime: 1000, advance: async s => { advanced.push(s); time.worldTime += s; } };
     globalThis.game.time = time;

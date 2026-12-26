@@ -12,6 +12,7 @@ import { sideOfLimb } from "../rules/limb-loss.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { combatOfActor } from "./actor-combat.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -52,13 +53,13 @@ export function critExtraButtonsHtml(text, actorUuid, { secondary = false } = {}
   const senses = parseCritSenseLoss(text);
   if (senses) out.push(btn(actorUuid, "senses", { rounds: senses }, `🙈 Ослеплён и Оглох (${senses} Р.)`, "Одной кнопкой"));
   const splash = parseCritSplash(text);
-  if (splash) out.push(btn(actorUuid, "splash", splash, `💦 Брызги: A+0 в радиусе ${esc(splash.radius)} м${splash.gmRadius ? " (по решению ГМа)" : ""}`, "Все токены в радиусе от цели — тест A+0, провал −10 WS/BS на 1 Раунд"));
+  if (splash) out.push(btn(actorUuid, "splash", splash, `💦 Брызги: A+0 в радиусе ${esc(splash.radius)} м${splash.gmRadius ? " (по решению МИ)" : ""}`, "Все токены в радиусе от цели — тест A+0, провал −10 WS/BS на 1 Раунд"));
   return out.length ? `<div class="wh-crit-pills">${out.join("")}</div>` : "";
 }
 
 async function card(actor, line, rolls = []) {
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls,
-    content: `<div class="wh-roll-result"><div class="roll-header">🩸 Крит — ${esc(actor.name)}</div><div class="roll-threshold">${line}</div></div>` });
+  await ChatMessage.create(rollModeData({ speaker: ChatMessage.getSpeaker({ actor }), rolls,
+    content: `<div class="wh-roll-result"><div class="roll-header">🩸 Крит — ${esc(actor.name)}</div><div class="roll-threshold">${line}</div></div>` }));
 }
 
 async function rollTest(actor, char, mod) {
@@ -136,7 +137,7 @@ export function critNoRunBan(actor) {
 
 /** Брызги: токены в радиусе от цели — тест A+0, провал −10 WS/BS на 1 Раунд. Только ГМ (пишет чужим). */
 async function critSplash(actor, { radius }) {
-  if (!game.user?.isGM) return ui.notifications.warn("Брызги разыгрывает ГМ: тесты и штрафы пишутся чужим персонажам.");
+  if (!game.user?.isGM) return ui.notifications.warn("Брызги разыгрывает МИ: тесты и штрафы пишутся чужим персонажам.");
   const r = await new Roll(String(radius || "4")).evaluate();
   const center = actor.getActiveTokens?.()?.[0];
   if (!center) return ui.notifications.warn("Токен цели не найден на сцене.");
@@ -151,7 +152,7 @@ async function critSplash(actor, { radius }) {
     const inCombat = !!combatOfActor(t.actor);
     if (!test.success && inCombat) await applyCritPenalty(t.actor, { label: "−10 к WS и BS (брызги)", value: -10, scope: ["ws", "bs"], formula: "1" }, { quiet: true });
     lines.push(`${esc(t.actor.name)}: A+0 (${test.thr}) — ${test.rv} ${test.success ? "успех"
-      : inCombat ? "<b>провал</b> → −10 WS/BS на 1 Раунд" : "<b>провал</b> (не в бою — −10 WS/BS на 1 Раунд по решению ГМа)"}`);
+      : inCombat ? "<b>провал</b> → −10 WS/BS на 1 Раунд" : "<b>провал</b> (не в бою — −10 WS/BS на 1 Раунд по решению МИ)"}`);
   }
   return card(actor, `Брызги в радиусе <b>${r.total}</b> м:<br/>${lines.join("<br/>") || "никого рядом"}`, r.dice?.length ? [r] : []);
 }
@@ -200,10 +201,10 @@ export async function applyCritPenalty(actor, p, { quiet = false } = {}) {
   const list = [...(actor.getFlag(NS, CRIT_PENALTY_FLAG) ?? []), entry];
   await actor.setFlag(NS, CRIT_PENALTY_FLAG, list);
   if (quiet) return entry;
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: roll && roll.dice?.length ? [roll] : [],
+  await ChatMessage.create(rollModeData({ speaker: ChatMessage.getSpeaker({ actor }), rolls: roll && roll.dice?.length ? [roll] : [],
     content: `<div class="wh-roll-result"><div class="roll-header">🩸 Крит — ${esc(actor.name)}</div>
       <div class="roll-threshold">${esc(p.label)}: ${p.untilHealed ? (p.careOnly ? "до лечения (снимает Мед. уход)" : "до медпомощи (Первая Помощь снимает)")
-        : hours ? `${hours} ч${p.firstAidClears ? " (или до Первой Помощи)" : ""}` : `${turns} Ход(ов) — снимется сам`}.</div></div>` });
+        : hours ? `${hours} ч${p.firstAidClears ? " (или до Первой Помощи)" : ""}` : `${turns} Ход(ов) — снимется сам`}.</div></div>` }));
   return entry;
 }
 

@@ -8,7 +8,7 @@ import { packDocById } from "../support/pack-doc.mjs";
 import {
   nameKeys, sameValue, buildPackIndex, matchPackSource,
   diffItemAgainstPack, buildSyncReport, applySyncReport,
-  MECH_PATH, EFFECTS_PATH, effectsOf, fieldLabel, describeValue
+  MECH_PATH, EFFECTS_PATH, NAME_PATH, effectsOf, fieldLabel, describeValue
 } from "../../module/apps/content-sync.mjs";
 
 const doc = (uuid, name, type, system = {}) => ({ uuid, name, type, system });
@@ -129,7 +129,7 @@ describe("diffItemAgainstPack", () => {
 
   it("пак изменил поле, актёр тоже отклонился от опоры — conflict", () => {
     const pack = doc("u1", "Болтер", "weapon", { dmg: "1d10+5" });
-    const it1 = item({ system: { dmg: "1d10+9 (ГМ)" }, baseline: { dmg: "1d10+4" } });
+    const it1 = item({ system: { dmg: "1d10+9 (МИ)" }, baseline: { dmg: "1d10+4" } });
     const diffs = diffItemAgainstPack(it1, pack);
     expect(diffs[0].status).toBe("conflict");
   });
@@ -156,7 +156,7 @@ describe("buildSyncReport / applySyncReport", () => {
   };
   const actorB = {
     id: "a2", name: "Актёр Б",
-    items: [item({ id: "i2", name: "Болтер", type: "weapon", src: "u1", system: { dmg: "1d10+9 (ГМ)", cost: 100 }, baseline: { dmg: "1d10+4", cost: 100 } })]
+    items: [item({ id: "i2", name: "Болтер", type: "weapon", src: "u1", system: { dmg: "1d10+9 (МИ)", cost: 100 }, baseline: { dmg: "1d10+4", cost: 100 } })]
   };
   const actorC = {
     id: "a3", name: "Актёр В",
@@ -197,6 +197,7 @@ describe("buildSyncReport / applySyncReport", () => {
     expect(updateCalls).toHaveLength(1);
     expect(updateCalls[0].updates).toEqual([{
       _id: cleanEntry.itemId,
+      "flags.warhammer-dbc.contentSync.accepted.dmg": true,
       "system.dmg": "1d10+5",
       "flags.warhammer-dbc.contentSync.baseline.dmg": "1d10+5"
     }]);
@@ -328,16 +329,16 @@ describe("Механика Конструктора участвует в све
     expect(diffItemAgainstPack(it0, pack).find(d => d.path === MECH_PATH)).toBeUndefined();
   });
 
-  it("ГМ правил механику на предмете актёра — конфликт, а не молчаливое затирание", () => {
+  it("МИ правил механику на предмете актёра — конфликт, а не молчаливое затирание", () => {
     const pack = mechDoc("u9", "Боевое Построение", "talent", mech("Построение"));
     const it0  = mechItem({
       src: "u9",
-      mechanics:    mech("Правка ГМа"),
+      mechanics:    mech("Правка МИ"),
       mechBaseline: mech("Старое паковое")
     });
     const row = diffItemAgainstPack(it0, pack).find(d => d.path === MECH_PATH);
     expect(row.status).toBe("conflict");
-    expect(row.actorVal).toEqual(mech("Правка ГМа"));
+    expect(row.actorVal).toEqual(mech("Правка МИ"));
   });
 
   it("в паке механики нет и у предмета нет — не показываем пустое расхождение", () => {
@@ -370,7 +371,8 @@ describe("Механика Конструктора участвует в све
     expect(updateCalls[0].u).toEqual([{
       _id: "m9",
       "flags.warhammer-dbc.mechanics": mech("Построение"),
-      "flags.warhammer-dbc.contentSync.mechanicsBaseline": mech("Построение")
+      "flags.warhammer-dbc.contentSync.mechanicsBaseline": mech("Построение"),
+      "flags.warhammer-dbc.contentSync.accepted.@mechanics": true
     }]);
   });
 
@@ -480,7 +482,7 @@ describe("атаки Медузы «Обновить мир» выдаёт, а �
     expect(upd["flags.warhammer-dbc.mechanicsApplied"]).toBeUndefined();
   });
 
-  it("Глазная Вспышка уже на листе (ГМ перетащил) — отменена только она", async () => {
+  it("Глазная Вспышка уже на листе (МИ перетащил) — отменена только она", async () => {
     const upd = await run([{ id: "w1", type: "weapon", name: "Eyeburst / Глазная Вспышка" }]);
     expect(upd["flags.warhammer-dbc.equipWaived"]).toEqual(["Ls4Km6wHuHZxMj7y"]);
   });
@@ -516,7 +518,7 @@ describe("новая ИЛИ-группа: уже лежащая на листе 
     expect(ru["flags.warhammer-dbc.mechanicsApplied"]).toEqual(["kh"]);
   });
 
-  it("ни одной ветки на листе — отметки нет, выбор остаётся за ГМом", async () => {
+  it("ни одной ветки на листе — отметки нет, выбор остаётся за МИ", async () => {
     const upd = await run([{ id: "x", type: "weapon", name: "Mockery of Life" }]);
     expect(Object.keys(upd)).not.toContain("flags.warhammer-dbc.mechanicsApplied");
   });
@@ -548,7 +550,7 @@ const fxItem = ({ id = "a1", name = "Латы", type = "armor", system = {},
 const fxDoc = (uuid, name, type, effects, system = {}) => ({ uuid, name, type, system, effects });
 
 describe("Эффекты предмета участвуют в сверке (wdbc-9aj9)", () => {
-  it("у персонажа эффект со старым числом, в паке новое — строка есть, решает ГМ", () => {
+  it("у персонажа эффект со старым числом, в паке новое — строка есть, решает МИ", () => {
     // Именно «решает ГМ», а не «чисто»: опоры у эффектов нет ни у одного
     // предмета в мире, а значит утверждать «актёр не правил» не на чем.
     // Живой замер: у двух персонажей ГМ вручную вписал верную степень
@@ -578,7 +580,7 @@ describe("Эффекты предмета участвуют в сверке (wd
     expect(diffItemAgainstPack(item, pack).find(d => d.path === EFFECTS_PATH)).toBeUndefined();
   });
 
-  it("ГМ правил эффект на предмете актёра — конфликт, а не молчаливое затирание", () => {
+  it("МИ правил эффект на предмете актёра — конфликт, а не молчаливое затирание", () => {
     const pack = fxDoc("u1", "Латы", "armor", [fx("Латы", [ch("system.armour.body", 6)])]);
     const item = fxItem({
       src: "u1",
@@ -625,5 +627,32 @@ describe("Эффекты предмета участвуют в сверке (wd
     expect(shown).toContain("Латы");
     expect(shown).toContain("system.armour.body");
     expect(describeValue(EFFECTS_PATH, [])).toBe("—");
+  });
+});
+
+describe("Название корабельного предмета участвует в сверке (Книга Пустоты v4)", () => {
+  const hull = doc("Compendium.warhammer-dbc.ship-components.Item.h1", "Sword Frigate / Фрегат «Меч»", "component", { sp: 40 });
+  const names = rows => rows.filter(r => r.path === NAME_PATH);
+
+  it("переименованный в паке узел: строка «Название», без опоры — решает МИ", () => {
+    const old = item({ name: "Sword-class Frigate / Фрегат класса «Меч»", type: "component", system: { sp: 40 }, src: hull.uuid });
+    const [row] = names(buildSyncReport([{ id: "a1", name: "Корабль", items: [old] }], buildPackIndex([hull])).rows);
+    expect(row).toMatchObject({ packVal: hull.name, entries: [{ actorVal: old.name, status: "conflict" }] });
+    expect(fieldLabel(NAME_PATH)).toBe("Название");
+  });
+  it("имя, совпадающее с паком, строки не даёт; у оружия персонажа имя не сверяется", () => {
+    const same = item({ name: hull.name, type: "component", system: { sp: 40 }, src: hull.uuid });
+    expect(names(diffItemAgainstPack(same, hull))).toEqual([]);
+    const sword = doc("u1", "Sword / Меч", "weapon");
+    expect(names(diffItemAgainstPack(item({ name: "Мой меч", type: "weapon", src: "u1" }), sword))).toEqual([]);
+  });
+  it("применение пишет имя и опору имени", async () => {
+    const old = item({ id: "i9", name: "Старое", type: "component", system: { sp: 40 }, src: hull.uuid });
+    const report = buildSyncReport([{ id: "a1", name: "Корабль", items: [old] }], buildPackIndex([hull]));
+    const updates = [];
+    globalThis.game = { actors: { get: () => ({ items: { get: () => old }, updateEmbeddedDocuments: async (_t, list) => updates.push(...list) }) } };
+    await applySyncReport(report, new Set([`a1::i9::${NAME_PATH}`]));
+    expect(updates).toEqual([{ _id: "i9", name: hull.name, "flags.warhammer-dbc.contentSync.nameBaseline": hull.name }]);
+    delete globalThis.game;
   });
 });

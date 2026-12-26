@@ -33,10 +33,10 @@ function world(me, foe) {
 const relay = (op, requester = REQUESTER) =>
   applyTargetWriteRelay({ initiatorUuid: "Actor.me", targetUuid: "Actor.foe", op }, requester);
 
-describe("релей урона приёма (ГМ)", () => {
+describe("релей урона приёма (МИ)", () => {
   const mine = flags => actor("Actor.me", flags, { testUserPermission: (u, l) => u === REQUESTER && l === "OWNER" });
 
-  it("партнёр по Борьбе (флаг у инициатора): ГМ применяет урон к цели с теми же полями", async () => {
+  it("партнёр по Борьбе (флаг у инициатора): МИ применяет урон к цели с теми же полями", async () => {
     world(mine({ grapplePartnerUuid: "Actor.foe" }), actor("Actor.foe"));
     expect(await relay({ kind: "applyDamage", source: "grapple", damage: dmg() })).toBe(true);
     // Урон приёма Борьбы помечен: купол и сквозной щит против него не срабатывают (стр. 240).

@@ -5,14 +5,14 @@
   "folder": "uAcNrAEAaTsG5EhG",
   "system": {
     "kind": "weapon",
-    "power": 6,
-    "space": 4,
+    "power": 9,
+    "space": 6,
     "sp": 1,
     "rarity": 0,
     "quality": "common",
-    "hulls": "Все",
-    "aspects": "Location Requirements: ПБ, ЛБ",
-    "description": "",
+    "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+    "aspects": "Location Requirements (ПБ, ЛБ)",
+    "description": "<p>Обладая достаточной мощностью, линейный корабль может нести целый борт лазерных орудий дальнего радиуса действия, что обеспечивает ему внушительную дальность атаки.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -44,13 +44,15 @@
     },
     "weapon": {
       "wType": "macrobattery",
-      "strength": 4,
+      "strength": 6,
       "damage": "1d10+2",
       "crit": 4,
       "range": 9,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 66"
   },
   "_id": "Ys9n1CDPzStdFksf",
   "effects": [],

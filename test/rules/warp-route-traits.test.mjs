@@ -32,7 +32,7 @@ describe("таблицы признаков маршрута: полное по�
   });
 });
 
-describe("routeNavigationCap: потолок −60..+40 (Тип+Изученность+Знание)", () => {
+describe("routeNavigationCap: потолок −50..+40 (Тип+Изученность+Знание, v4)", () => {
   it("сумма в пределах — возвращается как есть", () => {
     expect(routeNavigationCap(10, 10, 10)).toBe(30);
   });
@@ -40,7 +40,7 @@ describe("routeNavigationCap: потолок −60..+40 (Тип+Изученно
     expect(routeNavigationCap(10, 10, 30)).toBe(40);
   });
   it("ниже −60 — капается", () => {
-    expect(routeNavigationCap(-10, -30, -30)).toBe(-60);
+    expect(routeNavigationCap(-10, -30, -30)).toBe(-50);
   });
 });
 

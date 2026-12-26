@@ -196,7 +196,7 @@ function pickDialog(item, actor, table) {
     new Dialog({
       title: `🧬 Субмутация — ${item.name}`,
       content: `<form class="wh-attack-form" style="padding:6px;">
-        <div class="atk-dlg-note">Строки этой таблицы не бросаются — субмутация определяется покровителем персонажа. Покровитель не выбран, поэтому строку назначает ГМ.</div>
+        <div class="atk-dlg-note">Строки этой таблицы не бросаются — субмутация определяется покровителем персонажа. Покровитель не выбран, поэтому строку назначает МИ.</div>
         <div class="atk-dlg-row"><label>Субмутация:</label>
           <select id="sm-pick" class="pm-input">${opts}</select></div>
       </form>`,

@@ -13,15 +13,15 @@
     "qualityPicks": [],
     "qualityCustom": false,
     "hulls": "Все",
-    "aspects": "External. Control Features: Commerce и Charm с проводником и его домом/+20. High Spirit (2). PC +3",
-    "description": "",
+    "aspects": "External, Control Features (+20/Commerce и Charm с Проводником), High Spirit (+2), PC (3; свита навигатора)",
+    "description": "<p>Над палубой корабля возвышается полноценный шпиль, отведённый для Проводника, оккулума, личных покоев и покоев слуг, с казармами дома гвардии — фактически, отдельное царство навигатора. Подобное уважение и почтение не только привлекает навигаторов, облегчая заключение сделок и располагая их к капитану, но и повышает дух экипажа, ведь суеверным пустоходам не приходится постоянно сталкиваться с пугающими «трёхглазыми».</p>",
     "notes": "",
     "essential": true,
-    "external": false,
+    "external": true,
     "damaged": false,
     "status": "intact",
     "lcBonus": 0,
-    "pcBonus": 3,
+    "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
     "shipProps": [
@@ -30,11 +30,17 @@
       },
       {
         "key": "controlFeatures",
-        "rating": 20
+        "rating": 20,
+        "rating2": "Commerce и Charm с Проводником"
       },
       {
         "key": "highSpirit",
         "rating": 2
+      },
+      {
+        "key": "pc",
+        "rating": 3,
+        "rating2": "свита навигатора"
       }
     ],
     "hull": {
@@ -60,7 +66,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Оккулум навигатора», стр. 63"
   },
   "_id": "K0dGwcScxk0ch2v2",
   "effects": [],

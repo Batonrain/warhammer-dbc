@@ -28,6 +28,7 @@ import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { collectTestMods } from "../rules/roll-mods.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
+import { writeToTarget } from "./gm-relay.mjs";
 
 const FLAG = "avatarOfSlaughter";
 
@@ -52,8 +53,6 @@ export async function applyAvatarOfSlaughter(berserker, target) {
   // без него способность не срабатывает и лимит за бой не списывается.
   const fate = berserker.system.fate?.value ?? 0;
   if (fate <= 0) return ui.notifications?.warn("Нет Очка Бесчестия — Аватар Резни не активирован.");
-  await berserker.update({ "system.fate.value": fate - 1 });
-  await markCapabilityUsed(berserker, FLAG, "battle");
 
   // Общий сбор модификаторов (wdbc-ct65.3) — по ЦЕЛИ: сопротивляется она.
   const wp = Number(target.system?.characteristics?.wp?.total) || 0;
@@ -62,9 +61,10 @@ export async function applyAvatarOfSlaughter(berserker, target) {
   const roll = await new Roll("1d100").evaluate();
   const { success } = testOutcome(roll.total, threshold);
 
-  if (!success) {
-    await target.setFlag("warhammer-dbc", "avatarOfSlaughterMark", { berserkerUuid: berserker.uuid });
-  }
+  // Сперва метка на цели (чужая — через ГМа), потом своя цена: отказ записи не съедает Очко и применение (аудит 25.12).
+  if (!success && !(await writeToTarget(target, { kind: "abilityMark", mark: "avatar" }, berserker))) return;
+  await berserker.update({ "system.fate.value": fate - 1 });
+  await markCapabilityUsed(berserker, FLAG, "battle");
 
   // Карточка — общим сборщиком (wdbc-kuun). Строка Порога теперь показывает
   // Волю цели и −10 отдельными слагаемыми: раньше видно было только итоговое

@@ -115,10 +115,10 @@ async function postCor100Card(actor, inf) {
 
 /** Кнопки карточек порогов (hooks.mjs). */
 export async function handleCorruptionButton(kind, actor, ds = {}) {
-  if (!actor?.isOwner) { ui.notifications?.warn("Это решает владелец персонажа или Мастер."); return false; }
+  if (!actor?.isOwner) { ui.notifications?.warn("Это решает владелец персонажа или МИ."); return false; }
   // Судьбу на Cor 100 решает Мастер: Возвышение, «на грани», обращение Чистого.
   if (["brink", "ascend", "turn"].includes(kind) && !game.user?.isGM) {
-    ui.notifications?.warn("Исход Порчи 100 решает Мастер."); return false;
+    ui.notifications?.warn("Исход Порчи 100 решает МИ."); return false;
   }
   switch (kind) {
     case "mutation": {
@@ -133,7 +133,7 @@ export async function handleCorruptionButton(kind, actor, ds = {}) {
       return true;
     case "ascend":
       if (typeof actor.sheet?._performAscension === "function") { await actor.sheet._performAscension(); return true; }
-      ui.notifications?.info("Возвышение в Демон-Принца проводится на листе Демон-Принца (кнопка «Возвышение»); иные Возвышения — по решению Мастера.");
+      ui.notifications?.info("Возвышение в Демон-Принца проводится на листе Демон-Принца (кнопка «Возвышение»); иные Возвышения — по решению МИ.");
       return false;
     case "turn": {
       await actor.update({ "system.alignment": "heretic", "system.corruption.value": 10 });
@@ -156,7 +156,7 @@ export async function faithCor100Test(actor) {
   await postTestCard(actor, { icon: `${rollIcon("shield", "#ffd27a")} `, title: `Император Хранит — ${esc(actor.name)}`,
     lines: [`<div class="roll-threshold">Сила Воли (<b>${r.eff}</b>): <b>${r.rv}</b> — ${r.success ? "Успех" : "Провал"}</div>`,
       r.success
-        ? `<div class="roll-threshold"><span class="roll-success">${esc(actor.name)} может попытаться убить себя, прежде чем Порча поглотит его (решают игрок и Мастер). Иначе — обращение.</span></div>`
+        ? `<div class="roll-threshold"><span class="roll-success">${esc(actor.name)} может попытаться убить себя, прежде чем Порча поглотит его (решают игрок и МИ). Иначе — обращение.</span></div>`
         : `<div class="roll-threshold"><span class="roll-failure">Порча берёт своё: обычный исход Чистого.</span></div>`,
       btn("wh-cor-turn-btn", actor, "Стать Хаоситом (Cor 10)")] },
     { rolls: r.roll ? [r.roll] : [] });

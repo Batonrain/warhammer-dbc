@@ -36,6 +36,9 @@
       },
       {
         "key": "twinLinked"
+      },
+      {
+        "key": "cognis"
       }
     ],
     "needsRecharge": false,

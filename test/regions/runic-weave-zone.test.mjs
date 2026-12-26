@@ -42,7 +42,7 @@ beforeEach(() => {
 });
 
 describe("sweepRunicWeaveZones", () => {
-  it("не-ГМ — ничего не делает", async () => {
+  it("не-МИ — ничего не делает", async () => {
     globalThis.game.user.isGM = false;
     const actor = fakeActor("Actor.a1");
     const scene = { regions: [fakeRegion("r1")], tokens: { contents: [fakeToken(actor)] } };

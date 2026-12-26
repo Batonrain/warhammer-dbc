@@ -11,8 +11,8 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Транспорты, Рейдеры, Фрегаты",
-    "aspects": "Travel Supplies: +2",
-    "description": "",
+    "aspects": "Crowded (+2), Travel Supplies (+2), Harvest (2; на крупных корпусах 3)",
+    "description": "<p><img src=\"systems/warhammer-dbc/assets/art/void/arboretum-dendrariy.webp\" alt=\"Arboretum/Дендрарий\" width=\"373\" height=\"499\">Только самые богатые кораблестроители могут позволить себе так много места и ресурсов для выращивания садов на борту своего судна.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -27,7 +27,12 @@
         "rating": 2
       },
       {
-        "key": "travelSupplies"
+        "key": "travelSupplies",
+        "rating": 2
+      },
+      {
+        "key": "harvest",
+        "rating": 2
       }
     ],
     "hull": {
@@ -53,7 +58,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Припасы и провизия», стр. 84"
   },
   "_id": "RH4UbRLLqkhwMBNN",
   "effects": [],

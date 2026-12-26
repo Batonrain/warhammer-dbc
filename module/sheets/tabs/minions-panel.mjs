@@ -96,6 +96,11 @@ export function activateMinionPanelListeners(html, actor, root = null) {
       return ui.notifications?.warn(
         `${target.name} не может быть слугой: Хозяин назначается существам, а не технике или кораблю.`);
     }
+    // Чужой актор (обычно существо МИ): игрок не может писать в его лист — Foundry
+    // отказал бы молча. Слуг назначает МИ (аудит 25.12, удобство п.3).
+    if (target.isOwner === false) {
+      return ui.notifications?.warn(`${target.name} не ваш: слугу назначает МИ — попросите МИ перетащить его на ваш лист.`);
+    }
     await target.update({ "system.masterUuid": actor.uuid });
   });
 }

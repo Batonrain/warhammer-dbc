@@ -165,7 +165,7 @@ export function effectiveIllumination(illumRow, knowledgeLevel) {
  */
 export function routeNavigationCap(typeMod, loreMod, knowledgeMod) {
   const sum = (Number(typeMod) || 0) + (Number(loreMod) || 0) + (Number(knowledgeMod) || 0);
-  return Math.max(-60, Math.min(40, sum));
+  return Math.max(-50, Math.min(40, sum));
 }
 
 /**

@@ -881,9 +881,9 @@
         "grips": "",
         "profileLabel": "",
         "profiles": [],
-        "reload": "2",
-        "magazineCur": 15,
-        "magazineMax": 15,
+        "reload": "–",
+        "magazineCur": 0,
+        "magazineMax": 0,
         "rof_single": 1,
         "rof_semi": 0,
         "rof_full": 0,
@@ -894,7 +894,7 @@
         "availability": 0,
         "weight": 0,
         "attackBonus": 0,
-        "special": "Linger (1d5). В Борьбе можно использовать как атаку укусом, если из него не стреляли в этот Ход.",
+        "special": "Боезапас: ∞ (энергия/подача). Linger (1d5). В Борьбе можно использовать как атаку укусом, если из него не стреляли в этот Ход.",
         "equipped": false,
         "loadedAmmoId": "",
         "weaponProps": [
@@ -905,7 +905,8 @@
             "key": "spray"
           },
           {
-            "key": "linger"
+            "key": "linger",
+            "rating": "1d5"
           }
         ],
         "needsRecharge": false,
@@ -982,9 +983,9 @@
         "grips": "",
         "profileLabel": "",
         "profiles": [],
-        "reload": "2",
-        "magazineCur": 200,
-        "magazineMax": 200,
+        "reload": "–",
+        "magazineCur": 0,
+        "magazineMax": 0,
         "rof_single": 1,
         "rof_semi": 4,
         "rof_full": 0,
@@ -995,7 +996,7 @@
         "availability": 2,
         "weight": 0,
         "attackBonus": 0,
-        "special": "Hefty (R)",
+        "special": "Боезапас: ∞ (энергия/подача). Hefty (R)",
         "equipped": false,
         "loadedAmmoId": "",
         "weaponProps": [

@@ -624,13 +624,13 @@ const TYPES = {
     migratedAway: ["effects.charBonusStat", "effects.charBonusValue"]
   },
   navigatorPower: {
-    // Предметов этого типа в паках нет — силы Навигатора заводит сам ГМ.
-    pack: null,
+    // 25 сил Книги Пустоты v4 — папка СИЛЫ_НАВИГАТОРА пака психосил (24.12.2026).
+    pack: "psychic-powers",
     defaults: {
       description: "", notes: "", xpCost: 0, requirement: "", action: "half",
       sustainable: false, isSustained: false, sustainedDegree: null, testChar: "wp", testMod: 0,
       opposed: false, range: "", powerKind: "Концентрация, Ментальное",
-      damage: "", damageType: "energy", penetration: 0, effect: ""
+      damage: "", damageType: "energy", penetration: 0, effect: "", bookSource: ""
     }
   },
 
@@ -641,11 +641,11 @@ const TYPES = {
       kind: "supplemental", power: 0, space: 0, sp: 0, rarity: 0,
       quality: "common", qualityPicks: [], qualityCustom: false,
       hulls: "", aspects: "", bookSource: "", description: "", notes: "",
-      essential: false, external: false, damaged: false, status: "intact",
+      essential: false, external: false, damaged: false, status: "intact", onFire: false, depressurized: false,
       lcBonus: 0, pcBonus: 0, modChar: "", modValue: 0, shipProps: [],
       hull:  { spaceMax: 0, powerGen: 0, turnArc: "90°", weaponCapacity: "", hullIntegrity: 0 },
-      chars: { speed: 0, manoeuvrability: 0, detection: 0, voidShields: 0, armour: 0, turretRating: 0 },
-      weapon: { wType: "macrobattery", strength: 0, damage: "", crit: 0, range: 0, arc: "" }
+      chars: { speed: 0, manoeuvrability: 0, detection: 0, voidShields: 0, armour: 0, turretRating: 0, hdw: 0 },
+      weapon: { wType: "macrobattery", strength: 0, damage: "", crit: 0, range: 0, rangeMin: 0, arc: "", gr: 0, noAmmo: false, spent: 0 }
     }
   },
   shipHull: {
@@ -655,8 +655,8 @@ const TYPES = {
     defaults: {
       hullClass: "", sp: 0, rarity: 0, quality: "common", qualityPicks: [], qualityCustom: false,
       aspects: "", bookSource: "", description: "", notes: "", shipProps: [],
-      hull:  { spaceMax: 0, powerGen: 0, turnArc: "90°", weaponCapacity: "", hullIntegrity: 0 },
-      chars: { speed: 0, manoeuvrability: 0, detection: 0, voidShields: 0, armour: 0, turretRating: 0 }
+      hull:  { spaceMax: 0, powerGen: 0, turnArc: "90°", weaponCapacity: "", hullIntegrity: 0, crew: 0 },   // crew — паспорт корпуса, Книга Пустоты v4 (24.12.2026)
+      chars: { speed: 0, manoeuvrability: 0, detection: 0, voidShields: 0, armour: 0, turretRating: 0, hdw: 0 }
     }
   },
   cargo: {
@@ -687,7 +687,7 @@ const TYPES = {
       orbitalFeatures: "", territories: "", government: "", threat: "",
       stationType: "", presence: "", allegiance: "", xenosSpecies: "",
       xenosCustom: "", gmNotes: "", signal: false, scouted: false,
-      revealed: false, dynasty: "", extractiums: [],
+      revealed: false, dynasty: "", extractiums: [], planetUuid: "",
       defense:    { weapons: "", garrison: "", patrols: "", strength: "", notes: "" },
       population: { species: "", size: "", notes: "" },
       improvements: [],

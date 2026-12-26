@@ -25,9 +25,9 @@ describe("tempEffect — холод без своей таблицы", () => {
     expect(e.test).toBeNull();
     expect(e.freq).toBe("");
   });
-  it("мороз подписан как холод на усмотрение ГМа", () => {
+  it("мороз подписан как холод на усмотрение МИ", () => {
     expect(tempEffect(-20)).toMatchObject({ kind: "cold" });
-    expect(tempEffect(-20).label).toMatch(/ГМ/);
+    expect(tempEffect(-20).label).toMatch(/МИ/);
   });
   it("envView: у холода нет «T±N» на виджете", () => {
     expect(envView(normalizeEnv({ temp: -40 })).temp.testSigned).toBe("");

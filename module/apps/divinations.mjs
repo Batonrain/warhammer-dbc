@@ -189,7 +189,7 @@ async function grantDivination(actor, key, def, entry, picks, rolled) {
     await changeInfamy(actor, "system.fate.value", ipMax, def.grants.infamyPoint);
     extra.push(`<b>Очки Бесчестья:</b> +${def.grants.infamyPoint} (начислено)`);
   }
-  if (def.phobia) extra.push(`<b>Фобия (−${def.phobia}):</b> согласуйте с ГМом конкретный страх`);
+  if (def.phobia) extra.push(`<b>Фобия (−${def.phobia}):</b> согласуйте с МИ конкретный страх`);
   if (def.giftRoll) extra.push("<b>Дары:</b> сделайте один бросок по таблице Даров");
   if (def.mutationInfBonus) extra.push(`<b>Мутации:</b> при бросках считайте Inf.b на ${def.mutationInfBonus} выше`);
   if (def.bookNote) extra.push(`<i>${def.bookNote}</i>`);

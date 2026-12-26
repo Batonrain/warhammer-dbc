@@ -15,7 +15,7 @@ function moduleTexts() {
     .map(e => ({ file: path.join(e.parentPath ?? e.path, e.name), text: fs.readFileSync(path.join(e.parentPath ?? e.path, e.name), "utf8") }));
 }
 
-describe("отправка ГМу", () => {
+describe("отправка МИ", () => {
   it("sendToGM — канал системы и действие; кто просит, подставляет сервер", () => {
     const sent = [];
     const prev = { socket: game.socket, user: game.user };
@@ -25,7 +25,7 @@ describe("отправка ГМу", () => {
     expect(sent).toEqual([[SOCKET, { action: "burnCovers", sceneId: "s" }], [SOCKET, { action: "burnCovers" }]]);
   });
 
-  it("у каждого действия, что код шлёт ГМу, есть обработчик в таблице", () => {
+  it("у каждого действия, что код шлёт МИ, есть обработчик в таблице", () => {
     const sent = new Set();
     for (const { text } of moduleTexts()) {
       for (const m of text.matchAll(/sendToGM\("(\w+)"/g)) sent.add(m[1]);
@@ -62,7 +62,7 @@ describe("приём: onSocketMessage", () => {
     game.users = Object.assign([gm, player], { activeGM: gm, get: id => [gm, player].find(u => u.id === id) });
   });
 
-  it("просьбу исполняет только активный ГМ, с тем, кто просил", async () => {
+  it("просьбу исполняет только активный МИ, с тем, кто просил", async () => {
     game.user = player;
     await onSocketMessage({ action: "__testAction" }, "p1");
     expect(spy).not.toHaveBeenCalled();

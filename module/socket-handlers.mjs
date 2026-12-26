@@ -132,6 +132,9 @@ export const GM_HANDLERS = {
   // combat/gm-relay.mjs сверяет список полей и владение инициатором.
   targetActorWrite: async (data, requester) =>
     (await import("./combat/gm-relay.mjs")).applyTargetWriteRelay(data, requester),
+  // Приём целиком у ГМа (Дыхание Жизни, Вой, Чистота Битвы…): combat/gm-run.mjs сверяет владение и приём.
+  abilityRun: async (data, requester) =>
+    (await import("./combat/gm-run.mjs")).applyGMRun(data, requester),
   // «Применить урон» по чужому токену: ГМ нажимает ту же кнопку на своей копии карточки.
   cardDamage: async (data, requester) =>
     (await import("./combat/damage-relay.mjs")).applyCardDamageRelay(data, requester),
@@ -161,6 +164,8 @@ export const GM_HANDLERS = {
   caltropsZonePlace: async data =>
     (await import("./regions/difficult-terrain.mjs")).createCaltropsZone(data.shape, data.name, { sceneId: data.sceneId }),
   // Шаблон Техночуда: Region с поведением создаёт только ГМ — regions/tech-zone.mjs сверяет владение и I.b.
+  // Стоячая зона (Остаётся, дым, Гравитонное, Вихрь, Клеть) — Region с поведением ставит ГМ.
+  zoneRegionPlace: async (data, requester) => (await import("./regions/zone-place.mjs")).createZoneRegion(data, requester),
   techZonePlace: async (data, requester) => (await import("./regions/tech-zone.mjs")).createTechZone(data, requester),
   extinguishCovers: async data => (await import("./combat/extinguisher.mjs")).extinguishCoversRelay(data),
   // Наниты отключены оператором-игроком: зоны удаляет активный ГМ.

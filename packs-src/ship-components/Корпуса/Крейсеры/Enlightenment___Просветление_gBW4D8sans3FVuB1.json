@@ -6,34 +6,49 @@
   "system": {
     "hullClass": "Крейсеры",
     "sp": 63,
-    "rarity": 0,
+    "rarity": 2,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Бронированный нос, 1/0",
+    "aspects": "In-build (Бронированный нос, 1/0), Thrust (+2), Surveyor (10), In-build (Отсек геозондов, 1/2)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Бронированный нос, 1/0"
+      },
+      {
+        "key": "thrust",
+        "rating": 2
+      },
+      {
+        "key": "surveyor",
+        "rating": 10
+      },
+      {
+        "key": "inbuild",
+        "rating": "Отсек геозондов, 1/2"
       }
     ],
     "hull": {
-      "spaceMax": 65,
+      "spaceMax": 67,
       "powerGen": 0,
       "turnArc": "45°",
-      "weaponCapacity": "Н1, ПБ2, ЛБ2, НП1",
-      "hullIntegrity": 74
+      "weaponCapacity": "Н1, ПБ2, ЛБ2",
+      "hullIntegrity": 66,
+      "crew": 60000
     },
     "chars": {
       "speed": 5,
       "manoeuvrability": 7,
-      "detection": 20,
+      "detection": 10,
       "voidShields": 0,
-      "armour": 20,
-      "turretRating": 2
+      "armour": 18,
+      "turretRating": 2,
+      "hdw": 8
     },
-    "bookSource": "DoomBC — Книга Пустоты, Крейсеры, стр. 142-159"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Крейсеры», стр. 30"
   },
   "_id": "gBW4D8sans3FVuB1",
   "effects": [],

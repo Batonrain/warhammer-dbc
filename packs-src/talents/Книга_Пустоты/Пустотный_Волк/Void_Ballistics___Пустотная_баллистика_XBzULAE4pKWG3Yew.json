@@ -1,0 +1,51 @@
+{
+  "name": "Void Ballistics / Пустотная баллистика",
+  "type": "talent",
+  "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+  "folder": "HaggfreEznYtJu21",
+  "system": {
+    "description": "<p>Опыт персонажа в космических сражениях позволяет рассчитывать скорость космических кораблей и время полёта снарядов, и благодаря этому бить по целям на опережение. Он может вести стрельбу из Орудий по целям, находящимся на экстремальной дистанции (от <strong>RNG</strong>×2 до <strong>RNG</strong>×3) с модификатором −30.</p>",
+    "notes": "Не смоделировано: эффект срабатывает по условию/триггеру корабельного действия (Книга Пустоты v4) — безусловный testMod исказил бы механику, применяясь всегда.",
+    "benefit": "Орудия могут стрелять на RNG×3 со штрафом −30.",
+    "tier": 2,
+    "requirement": "BS 50, I 45, Logic +20",
+    "aptitudes": [
+      "bs",
+      "knowledge"
+    ],
+    "aptSource": "",
+    "aspirations": [],
+    "god": "Тзинч",
+    "specialization": "",
+    "cost": 0,
+    "purchased": false,
+    "granted": false,
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "initMod": 0,
+      "fearRating": 0,
+      "speedMod": 0
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава XII: Таланты, «Пустотный волк», стр. 167"
+  },
+  "_id": "XBzULAE4pKWG3Yew",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782160740113,
+    "modifiedTime": 1786121976926,
+    "lastModifiedBy": "4Q6l1C4FQOMQVofr"
+  },
+  "_key": "!items!XBzULAE4pKWG3Yew"
+}

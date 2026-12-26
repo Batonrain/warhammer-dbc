@@ -244,7 +244,7 @@ describe("Шип Намтар", () => {
     expect(log.writes.map(([n, op]) => [n, op.kind, op.formula ?? op.amount])).toEqual([["Колющий", "charDamage", "2d5"]]);
   });
 
-  it("чужая цель: счётчики снимает ГМ по запросу, урон 1d5 цели и себе", async () => {
+  it("чужая цель: счётчики снимает МИ по запросу, урон 1d5 цели и себе", async () => {
     const a = thornActor();
     const victim = mkActor({ name: "Жертва", isOwner: false, flags: { usageLimits: { y: 1 } } });
     targets(victim);

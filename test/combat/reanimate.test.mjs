@@ -24,7 +24,8 @@ function actor({ id, fate = 3, corBonus = 3, deceased = false, diedAt = null } =
     id, name: id, updates, items: [], type: "character",
     corruptionBonusProbe: corBonus,
     system: { fate: { value: fate, max: fate }, corruptionBonus: corBonus, conditions: {}, wounds: { value: -3, max: 10, critical: 3 }, characteristics: {} },
-    update: async d => { updates.push(d); applyPaths(a, d); return d; },
+    // flags.<ns>.<key> в update — туда же, куда setFlag (как в Foundry): смерть снимается той же записью.
+    update: async d => { updates.push(d); for (const [k, v] of Object.entries(d)) if (k.startsWith("flags.")) { const [, ns, ...r] = k.split("."); flags[`${ns}.${r.join(".")}`] = v; } applyPaths(a, Object.fromEntries(Object.entries(d).filter(([k]) => !k.startsWith("flags.")))); return d; },
     getFlag: (ns, k) => flags[`${ns}.${k}`],
     setFlag: async (ns, k, v) => { flags[`${ns}.${k}`] = v; return v; },
     flags

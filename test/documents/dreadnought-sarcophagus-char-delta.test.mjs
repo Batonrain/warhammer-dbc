@@ -161,4 +161,12 @@ describe("Саркофаг Дредноута: sarcophagusHelplessNow на ли�
     clearRuleSources();
     expect(characterWith({ pilot: false, interred: true }).sarcophagusHelplessNow).toBe(true);
   });
+
+  // Аудит 25.12, удобство п.2: Беспомощность ставится сама, пока заключённый не подключён.
+  it("Состояние «Беспомощный» — производное: отключён да, подключён нет", () => {
+    clearRuleSources();
+    expect(characterWith({ pilot: false, interred: true }).conditions.helpless).toBe(true);
+    clearRuleSources();
+    expect(characterWith({ pilot: true, interred: true }).conditions.helpless).toBeFalsy();
+  });
 });

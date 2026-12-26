@@ -1,0 +1,57 @@
+{
+  "name": "Безмолвный Крик",
+  "type": "ritual",
+  "img": "icons/svg/book.svg",
+  "folder": "T6Kdq3KLL9MkY0xo",
+  "system": {
+    "notes": "",
+    "extraMods": [],
+    "conditionsGranted": [],
+    "description": "<p>Отрезать врага от астропатической связи — прекрасный ход для того, чтобы разделаться с целью, неспособной позвать на помощь.</p><p><strong>Требования:</strong> Запись (1), Forbidden Lore (Warp) +20 или Forbidden Lore (Psykers) +20.</p><p><strong>Ассистенты:</strong> 0–4, Forbidden Lore (Warp) +10 или Forbidden Lore (Psykers) +10.</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Ритуалы», стр. 178",
+    "source": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Ритуалы»",
+    "ritualType": "void",
+    "record": 1,
+    "assistMin": 0,
+    "assistMax": 4,
+    "procedure": "для проведения ритуала необходима жертва с психическим потенциалом (за саму жертву бонуса к тесту нет). Ритуально мучая её в течение получаса, в конце концов ритуалист приносит её в жертву. В начале ритуала все звуки начинают гаснуть, пока помещение вовсе не погрузится в абсолютную тишину. И лишь после смерти жертвы все замершие звуки вырываются наружу и втягиваются в варп, разносясь воплем агонии по имматериуму.\n\nПосле смерти жертвы ритуалист делает тест Forbidden Lore (Warp)(I) −50 или Forbidden Lore (Psykers)(I) −50.\n\nЕсли он или кто-либо из ассистентов владеет навыком Interrogate, тест получает +10.\n\nЕсли у кого-то из ассистентов есть Forbidden Lore (Psykers), тест получает +10. Тот же бонус даёт этот навык и самому ритуалисту, если он проходит тест по Forbidden Lore (Warp).\n\nЕсли жертва-псайкер имеет черту Soul-Bound (Император) — тест получает +20.",
+    "result": "вопль умирающего псайкера улетает в варп. На 1d5 часов все попытки послать астропатическое сообщение из этой системы получают штраф −10 за каждый Успех.",
+    "cost": "вне зависимости от успешности, необходимо дважды кинуть на Феномен и выбрать наивысшее значение. Ритуалист и ассистенты, у которых Cor меньше 40, получают 1d5 очков Порчи.",
+    "failureCost": "автоматический бросок по Таблице Варп-Прорывов (Основная книга) с +10 за каждый Провал, и все участники получают 1d5 очков Порчи от Провала.",
+    "failureKind": "peril",
+    "noTest": false,
+    "testSkillScope": "group",
+    "testSkillKey": "forbiddenLore",
+    "testSpecialty": "Warp",
+    "testChar": "int",
+    "testMod": -50,
+    "rollPaths": [
+      {
+        "scope": "group",
+        "key": "forbiddenLore",
+        "specialty": "Psykers",
+        "char": "int",
+        "mod": -50,
+        "label": ""
+      }
+    ],
+    "failureType": "other"
+  },
+  "_id": "FbaDKVE7MLEn0WG7",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!FbaDKVE7MLEn0WG7"
+}

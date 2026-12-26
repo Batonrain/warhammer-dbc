@@ -105,7 +105,7 @@ export async function psyFieldOnSuccess(key, { actor, item, pr }) {
 /** Операция с зоной: сам, если активный ГМ, иначе — просьба ему. */
 async function zoneOp(data) {
   if (game.user?.isGM) return applyPsyZone(data, game.user);
-  if (!game.users?.activeGM) { ui.notifications?.warn("Зону ставит Мастер — его нет в игре."); return null; }
+  if (!game.users?.activeGM) { ui.notifications?.warn("Зону ставит МИ — его нет в игре."); return null; }
   sendToGM("psyZone", data);
   return "relayed";
 }
@@ -164,7 +164,7 @@ export async function applyPsyZone({ op, sceneId, itemUuid, x, y, pr }, requeste
   const { SECONDS_PER_ROUND } = await import("../rules/condition-duration.mjs");
   const [region] = await scene.createEmbeddedDocuments("Region", [{
     name: item.name, color: spec.color, shapes: [{ type: "circle", x: num(x), y: num(y), radius: radius * ppm }],
-    highlightMode: "coverage", displayMeasurements: true,
+    highlightMode: "coverage", displayMeasurements: true, visibility: CONST.REGION_VISIBILITY.ALWAYS,
     flags: { [NS]: { psyZone: itemUuid, psyField: { key, pr: safePr, casterUuid: caster.uuid, sight: item.flags?.[NS]?.psyAura?.exclude ?? [],
       ...(spec.rounds ? { left: rounds } : {}), ...(spec.shrink ? { radius } : {}),
       ...(rounds ? { until: num(game.time?.worldTime) + rounds * SECONDS_PER_ROUND } : {}) } } }
@@ -443,7 +443,7 @@ async function warnAlly(caster, pr) {
       flags: { psyField: "vigilanceWarned", psyFieldMods: ["skill:dodge", "skill:parry"].map(t => ({ target: t, value: 2 * pr, label: "Бдительность", auto: true })) } });
   }
   await postTestCard(caster, { title: `Бдительность → ${esc(target.name)}`, threshold: `Command+${5 * pr}: порог <b>${thr}</b>, бросок <b>${roll.total}</b>`,
-    outcome: ok ? `<span class="roll-success">${mine ? "Союзник получил Реакцию" : "Владелец или ГМ: дайте союзнику Реакцию"} и +${2 * pr} к Избеганию ею.</span>` : `<span class="roll-failure">Предупреждение пропало.</span>` }, { rolls: [roll] });
+    outcome: ok ? `<span class="roll-success">${mine ? "Союзник получил Реакцию" : "Владелец или МИ: дайте союзнику Реакцию"} и +${2 * pr} к Избеганию ею.</span>` : `<span class="roll-failure">Предупреждение пропало.</span>` }, { rolls: [roll] });
 }
 
 /** Вопль: оглохшие на Раунд. */
@@ -460,7 +460,7 @@ async function howl(caster, item, pr) {
   }
   await postTestCard(caster, { title: `${esc(item?.name ?? "Вопль")} — ${esc(caster.name)}`, lines: [
     line(`Какофония ${5 * pr} м до начала следующего Хода: слышны лишь взрывы и выстрелы. Оглохли: ${done.length ? done.map(esc).join(", ") : "никто"}.`),
-    ...(left.length ? [line(`Нажмёт владелец или ГМ: ${left.map(esc).join(", ")}.`)] : [])] }, { sound: false });
+    ...(left.length ? [line(`Нажмёт владелец или МИ: ${left.map(esc).join(", ")}.`)] : [])] }, { sound: false });
 }
 
 /** Гравитационное Поле: ухватиться за опору. */

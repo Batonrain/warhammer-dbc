@@ -1,34 +1,89 @@
-{{!-- Обшивка «инфопланшет» (wdbc-zuf4, skill dbc-housing). Пергаментная тема
-     листа (ship-panel-title градиент и т.п.) не трогается — та же логика,
-     что у Отряда (wdbc-0owk): housing оборачивает готовые .ship-tabs/
-     .sheet-body без редизайна под Проводник. .ship-sheet — свой класс без
-     подклассов, безопасен без доп. JS-маркера. --}}
+{{!-- Лист Корабля: раскладка «Стойка», как у Персонажа (гайдлайн session-state/ui-gajdlajn-listov.md,
+     styles/sheets/actor-slate.css + actor-slate-shell.css). Слева стойка: портрет, название, корпус,
+     Прочность с полосой, щиты/броня/ход, экипаж, осквернение и меню разделов; справа страница.
+     Тип, корпус, бюджет, капитан, происхождение и Странности (Предыстория, машинный дух) — разделом
+     «Классификация» на «Обзоре». Корня-div нет: root=true переносит top-level теги детьми this.element
+     (.ship-sheet.wh-slate.cog-frame из DEFAULT_OPTIONS.classes). Шильдик и лампы — в заголовке окна
+     (structural-sheet.mjs → _onFirstRender, ship-sheet.mjs → _slateLeds). --}}
 <div class="cog-rivet tl"></div>
 <div class="cog-rivet tr"></div>
 <div class="cog-rivet bl"></div>
 <div class="cog-rivet br"></div>
 
-<div class="cog-plate-row">
-  <span class="cog-plate">Инфопланшет модели XIL</span>
-  <div class="cog-leds">
-    <i class="cog-led cog-led-green on"></i>
-    <i class="cog-led cog-led-amber {{#if derived.crippled}}on{{/if}}"></i>
-    <i class="cog-led cog-led-red {{#if derived.defilement.isDaemon}}on{{/if}}"></i>
+<div class="cog-screen b-screen">
+<i class="b-glass"></i>
+<aside class="b-rail ship-rail">
+  <div class="b-portrait-box">
+    <img class="b-portrait ship-portrait" src="{{actor.img}}" data-action="portrait" data-edit="img" title="Портрет корабля"/>
   </div>
-</div>
+  <input class="actor-name b-name ship-name" style="--len:{{actor.name.length}}" type="text" name="name" value="{{actor.name}}" placeholder="Название корабля" aria-label="Название"/>
+  <div class="b-sub ship-rail-sub">{{#if hullSlot}}{{hullSlot.name}}{{else}}корпус не выбран{{/if}}</div>
 
-<div class="cog-screen">
-<header class="ship-header">
-  <img class="ship-portrait" src="{{actor.img}}" data-action="portrait" data-edit="img" title="Портрет корабля"/>
-  <div class="ship-head-fields">
-    <input class="ship-name" type="text" name="name" value="{{actor.name}}" placeholder="Название корабля"/>
-    <div class="ship-head-row">
-      <label>Тип
+  <div class="header-resources">
+    <div class="header-cell ship-gauge ship-hi-cell sl-{{hiLevel}}">
+      <label>Прочность</label>
+      <div class="fate-values ship-hi-vals">
+        <input type="number" name="system.hullIntegrity.value" value="{{system.hullIntegrity.value}}" title="Прочность корпуса (HI)"/>
+        <span class="fate-sep">/</span>
+        <span class="ship-hi-max" title="Макс. от корпуса и узлов">{{derived.hullIntegrityMax}}</span>
+      </div>
+      <div class="ship-hi-bar"><div class="ship-hi-fill" style="width:{{hiPct}}%"></div></div>
+      <div class="b-note ship-hi-foot">{{hiStatus}}</div>
+    </div>
+    <div class="header-cell ship-stats-cell">
+      <label>Корабль</label>
+      <div class="ship-rail-stats">
+        <span class="ship-stat {{#if derived.voidShieldsDown}}off{{/if}}" title="Пустотные щиты">{{derived.chars.voidShields}} VS</span>
+        <span class="ship-stat" title="Броня">{{derived.chars.armour}} ARM</span>
+        <span class="ship-stat" title="Скорость">{{derived.chars.speed}} SPD</span>
+        <span class="ship-stat" title="Манёвренность">{{derived.chars.manoeuvrability}} MN</span>
+        {{#unless (eq power.mode "even")}}<span class="ship-stat pwr" title="Распределение энергии: {{power.hint}}">⚡ {{#each power.modes as |p|}}{{#if p.on}}{{p.label}}{{/if}}{{/each}}</span>{{/unless}}
+        {{#if burningNodes}}<span class="ship-stat crit" title="Горящих узлов — вкладка «Узлы»"><i class="fas fa-fire"></i> {{burningNodes}}</span>{{/if}}
+        {{#if ventedNodes}}<span class="ship-stat vent" title="Разгерметизированных узлов"><i class="fas fa-wind"></i> {{ventedNodes}}</span>{{/if}}
+      </div>
+    </div>
+    <div class="header-cell ship-crew-cell">
+      <label>Экипаж</label>
+      <div class="ship-rail-stats">
+        <span class="ship-stat" title="Численность экипажа">{{system.crew.population}} CP</span>
+        <span class="ship-stat" title="Мораль экипажа">{{system.crew.morale}} CM</span>
+        {{#if system.defilement}}<span class="ship-stat dp {{#if derived.defilement.isDaemon}}crit{{/if}}" title="Очки Осквернения">{{system.defilement}} DP</span>{{/if}}
+        {{#if derived.overBudget}}<span class="ship-stat crit" title="Превышен бюджет энергии, пространства или очков">ПЕРЕГРУЗ</span>{{/if}}
+      </div>
+    </div>
+  </div>
+
+  {{!-- Класс tabs обязателен: по нему ядро находит навигацию в changeTab. --}}
+  <nav class="tabs b-nav" data-group="primary">
+    <div class="b-group"><div class="b-group-title">Корабль</div>
+      <a class="b-item {{#if (eq tab "overview")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="overview">Обзор</a>
+      <a class="b-item {{#if (eq tab "components")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="components">Узлы</a>
+      <a class="b-item {{#if (eq tab "crew")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="crew">Экипаж</a>
+      <a class="b-item {{#if (eq tab "cargo")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="cargo">Грузы</a>
+    </div>
+    <div class="b-group"><div class="b-group-title">Бой</div>
+      <a class="b-item {{#if (eq tab "combat")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="combat">Бой</a>
+    </div>
+    <div class="b-group"><div class="b-group-title">Справка</div>
+      <a class="b-item {{#if (eq tab "notes")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="notes">Записи</a>
+    </div>
+  </nav>
+</aside>
+
+<section class="sheet-body">
+
+  {{!-- ───────────── ОБЗОР ───────────── --}}
+  <div class="tab ship-tab {{#if (eq tab "overview")}}active{{/if}}" data-tab="overview" data-group="primary">
+
+    {{!-- Классификация (у других листов — «Досье» или «Личность»): по гайдлайну живёт не в шапке, а на первой странице. --}}
+    <section class="dos-part ship-who">
+      <h3 class="dos-head">Классификация</h3>
+      <div class="dos-row"><small>Тип</small>
         <select name="system.shipType">
           {{#each shipTypes as |l k|}}<option value="{{k}}" {{#if (eq @root.system.shipType k)}}selected{{/if}}>{{l}}</option>{{/each}}
         </select>
-      </label>
-      <label>Корпус
+      </div>
+      <div class="dos-row"><small>Корпус</small>
         <div class="wh-slot{{#unless hullSlot}} empty{{/unless}}" data-slot="hull">
           {{#if hullSlot}}
           <img class="wh-slot-img" src="{{hullSlot.img}}" alt=""/>
@@ -39,46 +94,37 @@
           <button type="button" class="wh-slot-add" data-action="hullPick">+ выберите Корпус</button>
           {{/if}}
         </div>
-      </label>
-    </div>
-    <div class="ship-head-row">
-      <label>Очки Корабля (макс.) <input type="number" name="system.spMax" value="{{system.spMax}}" min="0" title="Бюджет Очков Корабля"/></label>
-    </div>
-    <div class="ship-head-row">
-      <label>Капитан <input type="text" name="system.captain" value="{{system.captain}}"/></label>
-      <label>Происхождение <input type="text" name="system.origin" value="{{system.origin}}"/></label>
-    </div>
-    {{> "systems/warhammer-dbc/templates/actor/parts/faction-field.hbs"}}
-    {{!-- Сводка состояния: видна с любой вкладки, без перехода в «Обзор». --}}
-    <div class="ship-status-strip">
-      <span class="ship-stat hi {{#if derived.crippled}}crit{{/if}}" title="Прочность корпуса">
-        <b>{{system.hullIntegrity.value}}</b>/{{derived.hullIntegrityMax}} HI
-      </span>
-      <span class="ship-stat {{#if derived.voidShieldsDown}}off{{/if}}" title="Пустотные щиты">
-        {{derived.chars.voidShields}} VS
-      </span>
-      <span class="ship-stat" title="Броня">{{derived.chars.armour}} ARM</span>
-      <span class="ship-stat" title="Скорость / Манёвренность">{{derived.chars.speed}} SPD · {{derived.chars.manoeuvrability}} MN</span>
-      <span class="ship-stat" title="Экипаж: численность и мораль">{{system.crew.population}} CP · {{system.crew.morale}} CM</span>
-      {{#if system.defilement}}<span class="ship-stat dp {{#if derived.defilement.isDaemon}}crit{{/if}}" title="Очки Осквернения">{{system.defilement}} DP</span>{{/if}}
-      {{#if derived.overBudget}}<span class="ship-stat crit" title="Превышен бюджет энергии, пространства или очков">ПЕРЕГРУЗ</span>{{/if}}
-    </div>
-  </div>
-</header>
+      </div>
+      <div class="dos-row"><small>Очки Корабля</small><input type="number" name="system.spMax" value="{{system.spMax}}" min="0" title="Бюджет Очков Корабля (макс.)"/></div>
+      <div class="dos-row"><small>Капитан</small><input type="text" name="system.captain" value="{{system.captain}}"/></div>
+      <div class="dos-row"><small>Происхождение</small><input type="text" name="system.origin" value="{{system.origin}}"/></div>
+      {{> "systems/warhammer-dbc/templates/actor/parts/faction-field.hbs"}}
+      {{!-- Странности (Книга Пустоты v4, rules/ship-quirks.mjs): строка таблицы и её постоянные
+           Свойства. Выбор вручную или броском; условное по тексту строки решает ГМ. --}}
+      <div class="dos-row ship-quirk-row"><small>Предыстория</small>
+        <select class="ship-quirk-select" data-quirk="history" aria-label="Предыстория">
+          <option value="">— нет —</option>
+          {{#each historyOptions as |o|}}<option value="{{o.key}}" {{#if (eq @root.system.history.key o.key)}}selected{{/if}}>{{o.label}}</option>{{/each}}
+        </select>
+        <span class="ship-quirk-acts">
+<button type="button" class="ship-quirk-roll" data-action="rollHistory" data-mode="d100" title="Бросить Предысторию: 1d100 по таблице главы I"><i class="fas fa-dice-d20"></i> 1d100</button>
+        <button type="button" class="ship-quirk-roll" data-action="rollHistory" data-mode="build" title="Новый корабль: Обстоятельства постройки, 1d10 (гл. VIII)"><i class="fas fa-hammer"></i> Постройка 1d10</button>
+        </span>
+      </div>
+      {{#if historyProps}}<div class="b-note ship-quirk-props">Свойства: {{historyProps}}</div>{{/if}}
+      <div class="dos-row ship-quirk-row"><small>Машинный дух</small>
+        <select class="ship-quirk-select" data-quirk="spirit" aria-label="Характер машинного духа">
+          <option value="">— нет —</option>
+          {{#each spiritOptions as |o|}}<option value="{{o.key}}" {{#if (eq @root.system.spirit.key o.key)}}selected{{/if}}>{{o.label}}</option>{{/each}}
+        </select>
+        <span class="ship-quirk-acts">
+<button type="button" class="ship-quirk-roll" data-action="rollSpirit" title="Бросить Характер машинного духа: 1d10"><i class="fas fa-dice-d10"></i> 1d10</button>
+        <button type="button" class="ship-quirk-roll" data-action="rollSpirit" data-twice="1" title="«Освящённый спуск»: бросить дважды и выбрать"><i class="fas fa-dice"></i> Дважды</button>
+        </span>
+      </div>
+      {{#if spiritProps}}<div class="b-note ship-quirk-props">Свойства: {{spiritProps}}</div>{{/if}}
+    </section>
 
-<nav class="sheet-tabs ship-tabs tabs" data-group="primary">
-  <a class="item {{#if (eq tab "overview")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="overview">Обзор</a>
-  <a class="item {{#if (eq tab "components")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="components">Узлы</a>
-  <a class="item {{#if (eq tab "combat")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="combat">Бой</a>
-  <a class="item {{#if (eq tab "crew")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="crew">Экипаж</a>
-  <a class="item {{#if (eq tab "cargo")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="cargo">Грузы</a>
-  <a class="item {{#if (eq tab "notes")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="notes">Записи</a>
-</nav>
-
-<section class="sheet-body">
-
-  {{!-- ───────────── ОБЗОР ───────────── --}}
-  <div class="tab ship-tab {{#if (eq tab "overview")}}active{{/if}}" data-tab="overview" data-group="primary">
     <div class="ship-overview-grid">
 
     <div class="ship-panel ship-col-full">
@@ -95,10 +141,6 @@
       <div class="ship-chars-extra">
         <span class="ship-char-extra"><span class="ship-char-extra-k">Поворот (T)</span><b>{{derived.turnArc}}</b></span>
         <span class="ship-char-extra"><span class="ship-char-extra-k">Оснащённость (WC)</span><b>{{derived.weaponCapacity}}</b></span>
-        <span class="ship-char-extra ship-hi-extra" title="Прочность корпуса — макс. от корпуса и узлов">
-          <span class="ship-char-extra-k">Прочность (HI)</span>
-          <span class="ship-hi-inline"><input type="number" name="system.hullIntegrity.value" value="{{system.hullIntegrity.value}}"/> / <b>{{derived.hullIntegrityMax}}</b></span>
-        </span>
       </div>
     </div>
 
@@ -185,6 +227,14 @@
         УЗЛЫ (КОМПОНЕНТЫ)
         <button type="button" class="ship-create-component btn-add-small" data-action="createComponent">+ узел</button>
       </div>
+      {{#if derived.plasma}}
+      <div class="ship-plasma{{#if derived.plasma.fumes}} fumes{{/if}}" title="Плазменный бак: топливо реакторов и двигателя">
+        <span class="ship-plasma-lbl"><i class="fas fa-gas-pump"></i> Плазма</span>
+        <span class="ship-plasma-bar"><i style="width:{{derived.plasma.pct}}%"></i></span>
+        <input type="number" name="system.plasma.value" value="{{derived.plasma.value}}" min="0" max="{{derived.plasma.max}}" aria-label="Плазма в баке"/><b>/ {{derived.plasma.max}}</b>
+      </div>
+      {{/if}}
+      {{#if derived.plasma.fumes}}<div class="ship-warn ship-fumes"><i class="fas fa-power-off"></i> НА ПЛАЗМЕННЫХ ПАРАХ — реакторы погасли, выработка энергии 0. Работают только двигатель, мостик, жизнеобеспечение и авгуры, но без своих бонусов (SPD 1, HDW 1, MN −10); остальные узлы обесточены.</div>{{/if}}
       <div class="ship-budgets compact">
         <div class="ship-budget {{#if (lt derived.power.free 0)}}over{{/if}}">Энергия {{derived.power.used}}/{{derived.power.generated}}</div>
         <div class="ship-budget {{#if (lt derived.space.free 0)}}over{{/if}}">Простр. {{derived.space.used}}/{{derived.space.max}}</div>
@@ -199,19 +249,26 @@
           <th class="cc-num">SPC</th><th class="cc-num">SP</th>
           <th class="cc-dmg" title="Внешний — снаружи корпуса">Внеш</th>
           <th class="cc-dmg" title="Повреждён — не работает">Повр</th>
+          <th class="cc-flags" title="Пожар и разгерметизация: отметка сама снимает CP/CM экипажа">Отсек</th>
         </tr></thead>
         <tbody>
         {{#each components as |c|}}
-        <tr class="ship-comp-row {{#if c.damaged}}comp-damaged{{/if}}" data-item-id="{{c.id}}">
+        <tr class="ship-comp-row {{#if c.damaged}}comp-damaged{{/if}}{{#if c.unpowered}} comp-unpowered{{/if}}" data-item-id="{{c.id}}">
           <td class="cc-name"><a class="ship-comp-open" data-action="itemOpen"><img class="cc-img" src="{{c.img}}"/> {{c.name}}</a></td>
           <td class="cc-cat">{{c.kindLabel}}</td>
-          <td class="cc-num">{{c.power}}</td>
+          <td class="cc-num cc-power">{{#if c.unpowered}}<span class="cc-nopower" title="Обесточен: пустой плазменный бак (нужно {{c.power}})"><i class="fas fa-power-off"></i></span>{{else}}{{c.power}}{{/if}}</td>
           <td class="cc-num">{{c.space}}</td>
           <td class="cc-num">{{c.sp}}</td>
           <td class="cc-dmg"><input class="ship-comp-toggle" type="checkbox" data-flag="external" {{#if c.external}}checked{{/if}}/></td>
           <td class="cc-dmg"><input class="ship-comp-toggle" type="checkbox" data-flag="damaged" {{#if c.damaged}}checked{{/if}}/></td>
+          <td class="cc-flags">
+            <label class="ship-node-flag fire{{#if c.onFire}} on{{/if}}" title="Пожар: сразу CP −1d5, CM −1d10; не потушен за СХ — узел повреждён. Снять отметку — пожар потушен">
+              <input class="ship-comp-toggle" type="checkbox" data-flag="onFire" {{#if c.onFire}}checked{{/if}} aria-label="Пожар"/><i class="fas fa-fire"></i></label>
+            <label class="ship-node-flag vent{{#if c.depressurized}} on{{/if}}" title="Разгерметизирован: CP −1d10, CM −1d5; узел работает. Отметить у горящего узла — выстудить отсек: огонь гаснет, CP −1d5, CM −2d10">
+              <input class="ship-comp-toggle" type="checkbox" data-flag="depressurized" {{#if c.depressurized}}checked{{/if}} aria-label="Разгерметизирован"/><i class="fas fa-wind"></i></label>
+          </td>
         </tr>
-        {{#if c.aspects}}<tr class="ship-comp-special {{#if c.damaged}}comp-damaged{{/if}}" data-item-id="{{c.id}}"><td colspan="7">{{c.aspects}}</td></tr>{{/if}}
+        {{#if c.aspects}}<tr class="ship-comp-special {{#if c.damaged}}comp-damaged{{/if}}" data-item-id="{{c.id}}"><td colspan="8">{{c.aspects}}</td></tr>{{/if}}
         {{/each}}
         </tbody>
       </table>
@@ -234,7 +291,25 @@
         <div class="ship-char"><div class="ship-char-abbr">TR</div><div class="ship-char-val">{{derived.chars.turretRating}}</div><div class="ship-char-label">Турели</div></div>
         <div class="ship-char"><div class="ship-char-abbr">HI</div><div class="ship-char-val">{{system.hullIntegrity.value}}/{{derived.hullIntegrityMax}}</div><div class="ship-char-label">Прочность</div></div>
       </div>
-      {{#if halfWrecked}}<div class="ship-warn">⚠️ ПОЛУРАЗРУШЕН (Прочность 0): −10 к MN и DT, SPD вдвое, S всех орудий вдвое (округление вверх). Любое пробивающее броню попадание = Критическое (эффект = пробившему урону, 1–11).</div>{{/if}}
+      {{!-- Распределение энергии (Книга Пустоты v4, гл. V): режим до начала следующего СХ. --}}
+      <div class="ship-power">
+        <span class="ship-power-label">Энергия</span>
+        <div class="ship-power-seg" role="radiogroup" aria-label="Распределение энергии">
+          {{#each power.modes as |p|}}
+          <label class="ship-power-opt{{#if p.on}} on{{/if}}" title="{{p.hint}}">
+            <input type="radio" name="system.powerMode" value="{{p.key}}" {{#if p.on}}checked{{/if}}/>{{p.label}}
+          </label>
+          {{/each}}
+        </div>
+        {{#if power.isGuns}}
+        <select class="ship-power-gun" name="system.powerGun" aria-label="Орудие под усиленной энергией">
+          <option value="" {{#unless power.gun}}selected{{/unless}}>— орудие —</option>
+          {{#each weapons as |w|}}<option value="{{w.id}}" {{#if (eq @root.power.gun w.id)}}selected{{/if}}>{{w.name}}</option>{{/each}}
+        </select>
+        {{/if}}
+      </div>
+      <div class="ship-power-hint{{#if power.blocked}} blocked{{/if}}">{{#if power.blocked}}⚠ {{power.blocked}}{{else}}{{power.hint}}{{/if}}</div>
+      {{#if halfWrecked}}<div class="ship-warn">⚠️ ПОЛУРАЗРУШЕН{{#if halfWreckedWhy}} ({{halfWreckedWhy}}){{/if}}: −10 к MN и DT, SPD вдвое, S всех орудий вдвое (округление вверх). Любое пробивающее броню попадание = Критическое (эффект = пробившему урону, 1–11).</div>{{/if}}
       {{#if derived.aimer}}<div class="ship-hint">🎯 Целеуказатель корабля: +{{derived.aimer}} к BS всех орудий.</div>{{/if}}
     </div>
 
@@ -278,6 +353,7 @@
           <th class="cc-num">Урон</th><th class="cc-num">Крит</th>
           <th class="cc-num">Дальн.</th><th class="cc-cat">Дуга</th>
           <th class="cc-num" title="Бонус к BS (Целеуказатель)">BS+</th>
+          <th class="cc-ammo" title="Крюйт-камера: осталось / вмещает">Заряды</th>
           <th class="cc-fire"></th>
         </tr></thead>
         <tbody>
@@ -296,16 +372,22 @@
             </select>
           </td>
           <td class="cc-num">{{#if w.bsBonus}}+{{w.bsBonus}}{{else}}—{{/if}}</td>
-          <td class="cc-fire">{{#unless w.damaged}}<button type="button" class="ship-fire-weapon ship-fire-btn" data-action="fireWeapon" data-item-id="{{w.id}}">Огонь</button>{{/unless}}</td>
+          <td class="cc-ammo">
+            {{#if w.ammo.tracked}}
+            <span class="ship-ammo{{#if w.ammo.empty}} empty{{/if}}" title="{{w.ammo.note}}"><b>{{w.ammo.left}}</b>/{{w.ammo.max}}</span>
+            {{#if w.ammo.spent}}<button type="button" class="ship-ammo-refill mini" data-action="ammoRefill" data-item-id="{{w.id}}" title="Пополнить крюйт-камеру до полной (Длительное действие «Переоснастить ордонанс» или из трюма)"><i class="fas fa-rotate-left"></i></button>{{/if}}
+            {{else}}<span class="ship-ammo-none" title="{{w.ammo.note}}">—</span>{{/if}}
+          </td>
+          <td class="cc-fire">{{#unless w.damaged}}<button type="button" class="ship-fire-weapon ship-fire-btn" data-action="fireWeapon" data-item-id="{{w.id}}" {{#if w.ammo.empty}}disabled title="Крюйт-камера пуста"{{/if}}>Огонь</button>{{/unless}}</td>
         </tr>
-        {{#if w.props}}<tr class="ship-comp-special" data-item-id="{{w.id}}"><td colspan="9">{{w.props}}</td></tr>{{/if}}
+        {{#if w.props}}<tr class="ship-comp-special" data-item-id="{{w.id}}"><td colspan="10">{{w.props}}</td></tr>{{/if}}
         {{/each}}
         </tbody>
       </table>
       {{else}}
       <div class="ship-empty">Орудий нет. Добавьте узел типа «Орудие» (макробатарея/лэнс/нова/торпеды/ангар) и задайте Силу/Урон/Крит/Дальность/Дугу на его листе.</div>
       {{/if}}
-      <details class="ship-note"><summary>Как считается стрельба</summary>«Огонь» открывает лист стрельбы: вводите BS канонира, прицел, дальность, щиты/броню цели — попадания, урон, броня, щиты и крит считаются автоматически. Готовый урон применяется к выбранному токену-кораблю кнопкой в чате.</details>
+      <details class="ship-note"><summary>Как считается стрельба</summary>«Огонь» открывает лист стрельбы: вводите BS канонира, прицел, дальность, щиты/броню цели — попадания, урон, броня, щиты и крит считаются автоматически. Готовый урон применяется к выбранному токену-кораблю кнопкой в чате. Каждый выстрел тратит заряды крюйт-камеры: макробатарея — по заряду на ствол залпа (залп можно сократить), нова — 1 боеголовку; торпеды списываются из боезапаса ниже. Лэнсы и орудия от двигателя не тратят ничего. С пустой крюйт-камерой узел не стреляет.</details>
     </div>
 
     <div class="ship-panel">
@@ -400,11 +482,11 @@
     {{/if}}
 
     <details class="ship-panel ship-ref-panel">
-      <summary class="ship-panel-title">МАНЁВРЫ (СПРАВКА)</summary>
+      <summary class="ship-panel-title">МАНЁВРЫ</summary>
       <div class="ship-ref-list">
         {{#each shipManeuvers as |m|}}
         <div class="ship-ref-row">
-          <span class="ship-ref-name">{{m.name}}</span>
+          <span class="ship-ref-name">{{#if m.roll}}<button type="button" class="ship-mv-roll" data-action="maneuverRoll" data-idx="{{m.idx}}" title="Бросить тест рулевого: Operate (Voidship)(I) + MN"><i class="fas fa-dice-d20"></i></button>{{/if}}{{m.name}}</span>
           <span class="ship-ref-test">{{m.test}}</span>
           <span class="ship-ref-desc">{{m.desc}}</span>
         </div>
@@ -701,9 +783,5 @@
                     value="{{system.notes}}">{{{notesEnriched}}}</prose-mirror>
     </div>
   </div>
-
-  <div class="screen-status-line"><i class="cog-status-dot"></i><span>Дух машины корабля спокоен</span></div>
 </section>
 </div>
-
-<div class="cog-status-row"></div>

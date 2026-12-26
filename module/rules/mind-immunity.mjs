@@ -32,7 +32,8 @@ export function isMindPower(discipline, subtype) {
 
 /** Гасит ли иммунитет эту силу у этой цели (до вопроса «пустить?»). */
 export function mindImmunityBlocksPower(targetActor, discipline, subtype) {
-  // «Извне» (Медуза) — и по имени: старая копия без ключа (приёмка #581). Имя
-  // русское: английское «From Beyond» носят и демоны бестиария с другим текстом.
+  // «Извне» (Медуза) — и по имени: старая копия без ключа (приёмка #581). Демоны
+  // бестиария с Чертой «From Beyond» — та же Черта книги (core p.107); их копии
+  // несут ключ из Механики библиотеки (аудит 25.12, баг 1), имя для них не нужно.
   return isMindPower(discipline, subtype) && hasAbility(targetActor, MIND_IMMUNE_CAPABILITY, "Извне", "trait");
 }

@@ -21,7 +21,7 @@ describe("Рубрика Аримана: переброс старых мута�
     expect(() => new Function("rerollOldMutations", "actor", `return (async function(){${s.code}})`)).not.toThrow();
     expect(typeof PSYKER_API.rerollOldMutations).toBe("function");
   });
-  it("разово: после переброса игроку — отказ, ГМу — можно; без Черты — нельзя", () => {
+  it("разово: после переброса игроку — отказ, МИ — можно; без Черты — нельзя", () => {
     const trait = { type: "trait", name: "Rubric of Ahriman / Рубрика Аримана", system: {} };
     const sorcerer = flags => ({ items: [trait], flags: { [NS]: flags } });
     expect(rubricRerollAllowed(sorcerer({})).ok).toBe(true);

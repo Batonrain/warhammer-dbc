@@ -24,6 +24,7 @@ import { rollIcon } from "../constants/roll-icons.mjs";
 import { CHARACTERISTICS, charBookAbbr } from "../constants/characteristics.mjs";
 import { DISORDER_LIBRARY } from "../constants/fear-tables.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 import {
   WITHDRAWAL_FLAG, addictionRecords, addictionSnapshot, drugKey, parseFrequency, periodBoundaries, freshEntry,
   readWithdrawalEntries, breakTestMod, parsePenaltyMods, formatMod, withdrawalDisorders
@@ -167,7 +168,7 @@ export async function markBreakTested(actor, item, completed) {
 }
 
 export async function postRollNote(actor, header, body, rolls = []) {
-  await ChatMessage.create({
+  await ChatMessage.create(rollModeData({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="wh-roll-result">
       <div class="roll-header">${header}</div>
@@ -175,7 +176,7 @@ export async function postRollNote(actor, header, body, rolls = []) {
     </div>`,
     rolls,
     sound: rolls.length ? CONFIG.sounds.dice : null
-  });
+  }));
 }
 
 /**

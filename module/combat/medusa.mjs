@@ -60,7 +60,7 @@ export async function medusaHungerClock(actor, { from, to }) {
   await trait.setFlag(NS, "medusaHungerWarned", fed);
   await infoCard(actor, "Медуза голодна", [
     line("Больше месяца без сильной эмоции: медуза <b>дематериализуется в имматериум, убивая носителя</b>."),
-    line("ГМ: примените исход. Если эмоция всё же была — кнопка Черты «Медуза» → «напиталась».")
+    line("МИ: примените исход. Если эмоция всё же была — кнопка Черты «Медуза» → «напиталась».")
   ], { icon: "🪼" });
 }
 
@@ -87,7 +87,7 @@ export async function useEmotionalExplosion(actor) {
   if (target.isOwner || game.user?.isGM) {
     const applied = await applyShockRow(target, row);
     if (applied?.html) lines.push(applied.html);
-  } else lines.push(line("ГМ: строка Шока наносится цели (нет прав на неё)."));
+  } else lines.push(line("МИ: строка Шока наносится цели (нет прав на неё)."));
   if (total >= 101) {
     const combatId = isEncounterActive() ? game.combat?.id : null;
     const st = actor.getFlag(NS, EXPLOSION_FLAG);

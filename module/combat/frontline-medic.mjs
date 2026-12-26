@@ -23,6 +23,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { esc } from "../helpers/utils.mjs";
+import { medicWrite } from "./gm-relay.mjs";
 import { itemHasName } from "../rules/predicates.mjs";
 import { hasTalentCapability } from "../rules/ability-by-key.mjs";
 import { FAST_STITCHES_CAP } from "../rules/medic-talents.mjs";
@@ -107,12 +108,10 @@ async function removeCrippling(medic, patient) {
   if (success) {
     const crip = !!patient.system?.conditions?.crippling, keys = piercedKeys(patient);
     const upd = { ...(crip ? conditionRemoveFields("crippling") : {}), ...Object.fromEntries(keys.map(k => [`system.piercingWounds.${k}`, 0])) };
-    try {
-      await patient.update(upd);
+    if (await medicWrite(patient, upd, medic)) {
       if (crip) lines.push(line("Калечение снято."));
       if (keys.length) lines.push(line("Снаряды Проникающего извлечены — без урона выдёргивания."));
-    }
-    catch { lines.push(line(`Нет прав на лист ${esc(patient.name)} — снимите Калечение/снаряды вручную.`)); }
+    } else lines.push(line(`МИ нет в игре — записать на пациента некому (${esc(patient.name)}) — снимите Калечение/снаряды вручную.`));
   }
   await postTestCard(medic, {
     icon: rollIcon("heart", "#ff8a8a"), title: `Фронтовой Медик: Калечение — ${esc(patient.name)}`,

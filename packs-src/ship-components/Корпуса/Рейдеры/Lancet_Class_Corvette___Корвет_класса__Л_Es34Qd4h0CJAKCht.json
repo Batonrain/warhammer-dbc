@@ -1,0 +1,64 @@
+{
+  "name": "Lancet Class Corvette / Корвет класса «Ланцет»",
+  "type": "shipHull",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "aIu3pJTuNwSeYJoY",
+  "system": {
+    "hullClass": "Рейдеры",
+    "sp": 32,
+    "rarity": 1,
+    "quality": "common",
+    "qualityPicks": [],
+    "qualityCustom": false,
+    "aspects": "Limited (Н только лэнсы), Thrust (+1)",
+    "description": "",
+    "notes": "",
+    "shipProps": [
+      {
+        "key": "limited",
+        "rating": "Н только лэнсы"
+      },
+      {
+        "key": "thrust",
+        "rating": 1
+      }
+    ],
+    "hull": {
+      "spaceMax": 40,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "Н1, НП1",
+      "hullIntegrity": 30,
+      "crew": 16000
+    },
+    "chars": {
+      "speed": 8,
+      "manoeuvrability": 18,
+      "detection": 2,
+      "voidShields": 0,
+      "armour": 16,
+      "turretRating": 1,
+      "hdw": 8
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Рейдеры», стр. 20"
+  },
+  "_id": "Es34Qd4h0CJAKCht",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782051270642,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!Es34Qd4h0CJAKCht"
+}

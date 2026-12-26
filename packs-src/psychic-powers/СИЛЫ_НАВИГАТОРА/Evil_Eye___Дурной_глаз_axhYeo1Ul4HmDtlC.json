@@ -1,0 +1,43 @@
+{
+  "name": "Evil Eye / Дурной глаз",
+  "type": "navigatorPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/navigatorpower.svg",
+  "folder": "44Ml1MZpocd19DOu",
+  "system": {
+    "notes": "",
+    "isSustained": false,
+    "sustainedDegree": null,
+    "damage": "",
+    "damageType": "energy",
+    "penetration": 0,
+    "xpCost": 150,
+    "requirement": "W 35",
+    "action": "full",
+    "sustainable": false,
+    "testChar": "wp",
+    "testMod": 0,
+    "opposed": true,
+    "range": "P.b. метров",
+    "powerKind": "Ментальное, Концентрация",
+    "effect": "Оружие цели Unreliable, цель −10 ко всем тестам",
+    "description": "<p>Во многих мирах детей пугают трёхглазыми мутантами, что проклинают одним взглядом. В этих сказках есть доля правды: навигатор может превратить человека в маяк для голодных духов варпа, и те понемногу пожирают его разум и удачу.</p><p>Навигатор проходит встречный тест <strong>W +0</strong> vs <strong>W +0</strong> цели. Если он побеждает, всё оружие цели получает свойство <strong>Unreliable</strong>, а сама цель — −10 ко всем тестам. Сразу после этого цель один раз проходит тест <strong>W −20</strong>, и при Успехе проклятие спадает. Иначе оно держится 1d5 дней и ещё день за каждый Успех навигатора. Раньше срока его снимает только трата Очка Бесчестия. На одной цели может лежать только одно такое проклятие.</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Силы навигаторов», стр. 154"
+  },
+  "_id": "axhYeo1Ul4HmDtlC",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!axhYeo1Ul4HmDtlC"
+}

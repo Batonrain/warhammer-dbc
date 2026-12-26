@@ -41,6 +41,7 @@ import { ITEM_DATA_MODELS,
 import { WarhammerCharacterSheet }    from "./module/sheets/actor-sheet.mjs";
 import { WarhammerShipSheet }         from "./module/sheets/ship-sheet.mjs";
 import { WarhammerStarSystemSheet }   from "./module/sheets/star-system-sheet.mjs";
+import { WarhammerPlanetSheet }       from "./module/sheets/planet-sheet.mjs";
 import { WarhammerHordeSheet }        from "./module/sheets/horde-sheet.mjs";
 import { WarhammerVehicleSheet }      from "./module/sheets/vehicle-sheet.mjs";
 import { WarhammerDaemonSheet }       from "./module/sheets/daemon-sheet.mjs";
@@ -62,7 +63,7 @@ import { applyItemMechanics, syncMechanicsEffects, reconcileCohesionForActor, in
          mechanicsRelevantChange, syncGrantedEquipment, syncIntegralAttacksOnEquip, onItemQualityChanged,
          syncNullZoneSuppression, syncArchetypeSuppression, syncGrantedAbilities, hasWhenGatedAbilityGrant,
          getItemMechanics, findMechEntryById, hasPendingWhenEntries, syncAuraFlag,
-         syncPsyPowerMechanics } from "./module/apps/mechanics.mjs";
+         syncPsyPowerMechanics, formulaInputsChanged, refreshActorFormulaMechanics, refreshFormulasOnInputChange } from "./module/apps/mechanics.mjs";
 import { psyMechanicsChange } from "./module/rules/psy-grants.mjs";
 import { entryWhenOk } from "./module/rules/mech-when.mjs";
 import { isItemActive, syncOrphanedModEffects, syncWhenGatedEffects } from "./module/apps/effects.mjs";
@@ -182,6 +183,7 @@ import { migrateSightAngle } from "./module/migrations/sight-angle.mjs";
 import { migrateStringListRestore } from "./module/migrations/string-list-restore.mjs";
 import { migrateLimbLossSides } from "./module/migrations/limb-loss-sides.mjs";
 import { migrateRadRating } from "./module/migrations/rad-rating.mjs";
+import { migrateShipSignedProps } from "./module/migrations/ship-signed-props.mjs";
 import { migrateDaemonicRadiation } from "./module/migrations/daemonic-radiation.mjs";
 import { migrateMachineImmunities } from "./module/migrations/machine-immunities.mjs";
 import { migrateAdvancePricing } from "./module/migrations/advance-pricing-baseline.mjs";
@@ -213,11 +215,25 @@ import { migrateDrugAddictionFlag } from "./module/migrations/drug-addiction-fla
 import { stampContentSyncBaseline } from "./module/migrations/content-sync-baseline.mjs";
 import { runMigrationGate } from "./module/migrations/unlinked-tokens.mjs";
 import { ContentSyncApp, openContentSync } from "./module/apps/content-sync-app.mjs";
+import { shipOrder, shipNpcCrit } from "./module/combat/ship-fleet.mjs";
+import { shipTravel } from "./module/combat/ship-travel.mjs";
+import { shipEncounter } from "./module/combat/ship-encounter.mjs";
+import { shipCrewRepair } from "./module/combat/ship-repair.mjs";
+import { shipEnvironment, shipCrossPhenomenon } from "./module/combat/ship-phenomena.mjs";
+import { shipPossessNode } from "./module/combat/ship-possessed.mjs";
+import { colonyIncome } from "./module/combat/colony-income.mjs";
+import { starSystemEvent } from "./module/combat/system-events.mjs";
+import { migrateStarSystemsV4 } from "./module/migrations/star-systems-v4.mjs";
+import { migrateLogisPackFolder } from "./module/migrations/logis-pack-folder.mjs";
+import { promoteToPlanet } from "./module/apps/planet-actor.mjs";
 import { SessionRewardsApp, openSessionRewards } from "./module/apps/session-rewards-app.mjs";
 import { runActorSetup } from "./module/apps/actor-setup.mjs";
 
 import { registerFeatureSettings, registerSettingsSections } from "./module/constants/features.mjs";
 import { registerDuplicateGrantSettings, initTalentGroupIndex } from "./module/rules/duplicate-grants.mjs";
+import { registerShipPowerSettings } from "./module/rules/ship-power.mjs";
+import { registerShipNodeStateHooks } from "./module/combat/ship-node-states.mjs";
+import { registerShipCrewHooks } from "./module/combat/ship-crew.mjs";
 import { registerAdvancePricingSettings, initTalentGodIndex } from "./module/constants/patronage.mjs";
 import { registerCreationMethodSetting } from "./module/constants/creation-method.mjs";
 import { registerSystemFonts, registerFontSettings, applySystemFont } from "./module/constants/fonts.mjs";
@@ -246,6 +262,7 @@ import { diseaseCreateBlocked } from "./module/rules/new-men.mjs";
 import { syncVoltagheistShield, syncAllVoltagheistShields } from "./module/combat/voltagheist.mjs";
 import { isVoltagheistShieldMiracle } from "./module/rules/voltagheist.mjs";
 import { ammoScarPatch } from "./module/rules/ammo-scar.mjs";
+import { PLAGUE_GARDENER_QUERY, plagueGardenerQuery } from "./module/combat/plague-marine.mjs";
 import { tidyLegacyPackFolders } from "./module/apps/pack-folders.mjs";
 
 // ─── Инициализация ────────────────────────────────────────────────────────────
@@ -257,6 +274,9 @@ Hooks.once("init", () => {
   // Регистрируем первыми: ниже по коду их значения уже могут читаться.
   registerFeatureSettings();
   registerDuplicateGrantSettings();
+  registerShipPowerSettings();
+  registerShipNodeStateHooks();
+  registerShipCrewHooks();
   registerDiagonalDefaultSetting();
   registerTokenAutoRotateDefaultSetting();
   registerAdvancePricingSettings();
@@ -469,6 +489,11 @@ Hooks.once("init", () => {
     }
   );
   foundry.documents.collections.Actors.registerSheet("warhammer-dbc",
+    WarhammerPlanetSheet, {
+      types: ["planet"], makeDefault: true, label: "Лист планеты WH"
+    }
+  );
+  foundry.documents.collections.Actors.registerSheet("warhammer-dbc",
     WarhammerHordeSheet, {
       types: ["horde"], makeDefault: true, label: "Лист орды WH"
     }
@@ -607,7 +632,8 @@ Hooks.once("init", () => {
     "warpGiftedRatingTokensVersion",
     "strangeTechniqueEffectTokensVersion",
     "grantedPowerCostsTokensVersion",
-    "drugAddictionFlagTokensVersion"
+    "drugAddictionFlagTokensVersion",
+    "shipSignedPropsTokensVersion"
   ]) {
     game.settings.register("warhammer-dbc", key, { scope: "world", config: false, type: Number, default: 0 });
   }
@@ -740,6 +766,16 @@ Hooks.once("init", () => {
 
   // Версия довыдачи носителей Механики Стремлениям, выбранным до автоматизации (одноразовая)
   game.settings.register("warhammer-dbc", "aspirationGrantsVersion", {
+    scope: "world", config: false, type: Number, default: 0
+  });
+
+  // Версия перевода Звёздных систем на Книгу Пустоты v4 (одноразовая, V6-9)
+  game.settings.register("warhammer-dbc", "starSystemsV4Version", {
+    scope: "world", config: false, type: Number, default: 0
+  });
+
+  // Версия переноса компендиума «Логис-келья» в свою папку (одноразовая, ЛК-14)
+  game.settings.register("warhammer-dbc", "logisPackFolderVersion", {
     scope: "world", config: false, type: Number, default: 0
   });
 
@@ -919,6 +955,12 @@ Hooks.once("init", () => {
   // Версия переноса зависимости от наркотиков из поля предмета в флаг актора
   // (одноразовая, task-9717)
   game.settings.register("warhammer-dbc", "drugAddictionFlagVersion", {
+    scope: "world", config: false, type: Number, default: 0
+  });
+
+  // Версия перевода «отрицательных» Свойств кораблей в Свойства со знаком
+  // (одноразовая, Книга Пустоты v4, V2-3)
+  game.settings.register("warhammer-dbc", "shipSignedPropsVersion", {
     scope: "world", config: false, type: Number, default: 0
   });
 
@@ -1135,7 +1177,7 @@ Hooks.once("ready", async () => {
 // ── Кнопка «Обзор звёздных систем» в меню управления сценой ───────────────────
 // Доступ-фолбэк (на случай иной версии API контролов): game.warhammerDBC.openSystemsOverview()
 Hooks.once("ready", () => {
-  game.warhammerDBC = foundry.utils.mergeObject(game.warhammerDBC || {}, { importBooks, openSystemsOverview, openCraftWorkshop, openCogitatorManager, openTarotReader, openRigManager, openSurgeon, openVeilMystic, veilShift, openSceneNexus, openSceneSettings, migrateWeaponGrips, migrateRemoveGeneSeed, migrateDuplicateOrigins, migrateShipHulls, migrateCharDamageSign, migrateTechPowerCosts, migrateGearEquipped, migrateGunArmSource, migrateLegionGeneSeedSize, migrateImplantAvailability, migrateBornForWarDivination, migrateWarpforgedPlate, migrateNimbleRating, migrateSightAngle, migrateStringListRestore, migrateLimbLossSides, migrateRadRating, migrateDaemonicRadiation, migrateMachineImmunities, migrateRetinalDisplayMark, migrateDrugAddictionFields, migrateDrugAddictionFlag, migrateDiseaseActive, migrateDiseaseActiveAll, migratePlagueMarineRot, migrateHominisFrame, migrateTraitShields, migratePactDisorderGrant, migrateValourOwn, migrateNoosphereConnect, migrateTechPackFlags, migrateGearPackFlags, migrateIntegralWeaponMods, migrateDanglingWeaponMods, migrateLegacyDynamicBonus, migrateRitualFailureKind, migrateVehicleWeaponRange, migrateDarkSoulFear, migrateWarpGiftedRating, migrateStrangeTechniqueEffect, migrateGrantedPowerCosts, migrateAdvancePricing, runActorSetup, backfillAspirationGrants, backfillMinionAptSource, stampContentSyncBaseline, openContentSync });
+  game.warhammerDBC = foundry.utils.mergeObject(game.warhammerDBC || {}, { importBooks, openSystemsOverview, openCraftWorkshop, openCogitatorManager, openTarotReader, openRigManager, openSurgeon, openVeilMystic, veilShift, openSceneNexus, openSceneSettings, migrateWeaponGrips, migrateRemoveGeneSeed, migrateDuplicateOrigins, migrateShipHulls, migrateCharDamageSign, migrateTechPowerCosts, migrateGearEquipped, migrateGunArmSource, migrateLegionGeneSeedSize, migrateImplantAvailability, migrateBornForWarDivination, migrateWarpforgedPlate, migrateNimbleRating, migrateSightAngle, migrateStringListRestore, migrateLimbLossSides, migrateRadRating, migrateShipSignedProps, migrateDaemonicRadiation, migrateMachineImmunities, migrateRetinalDisplayMark, migrateDrugAddictionFields, migrateDrugAddictionFlag, migrateDiseaseActive, migrateDiseaseActiveAll, migratePlagueMarineRot, migrateHominisFrame, migrateTraitShields, migratePactDisorderGrant, migrateValourOwn, migrateNoosphereConnect, migrateTechPackFlags, migrateGearPackFlags, migrateIntegralWeaponMods, migrateDanglingWeaponMods, migrateLegacyDynamicBonus, migrateRitualFailureKind, migrateVehicleWeaponRange, migrateDarkSoulFear, migrateWarpGiftedRating, migrateStrangeTechniqueEffect, migrateGrantedPowerCosts, migrateAdvancePricing, runActorSetup, backfillAspirationGrants, backfillMinionAptSource, stampContentSyncBaseline, openContentSync, shipOrder, shipNpcCrit, shipTravel, shipEncounter, shipCrewRepair, shipEnvironment, shipCrossPhenomenon, shipPossessNode, colonyIncome, starSystemEvent, migrateStarSystemsV4, migrateLogisPackFolder, promoteToPlanet });
 });
 
 // ── Одноразовые обновления мира ──────────────────────────────────────────────
@@ -1265,6 +1307,9 @@ const WORLD_MIGRATIONS = [
   // существующей записи сохраняются); отдельный ключ — миграция
   // drug-addiction-fields уже выпущена (wdbc-gbd3).
   { key: "drugAddictionFlagVersion", label: "Зависимость наркотиков (флаг актора)", run: migrateDrugAddictionFlag, tokens: true },
+  // Книга Пустоты v4 (V2-3): Slowed → Fast (−X) и ещё 9 Свойств кораблей — на знак.
+  // Идемпотентна (migrations/ship-signed-props.mjs). Ручной перезапуск: game.warhammerDBC.migrateShipSignedProps()
+  { key: "shipSignedPropsVersion", label: "Свойства кораблей со знаком", run: migrateShipSignedProps, tokens: true },
   // ── Одноразово: выданные болезни с записями Конструктора включаются (active:true) —
   // с 25.10.2026 болезнь действует только когда включена, а выдавались они
   // выключенными; без прохода текущие больные потеряли бы эффект (wdbc-dbveg) ──
@@ -1359,6 +1404,12 @@ const WORLD_MIGRATIONS = [
   // ── Одноразовая довыдача: aptSource Миньонам Хаоса, купленным до фикса цены ───
   // Ручной перезапуск: game.warhammerDBC.backfillMinionAptSource()
   { key: "minionAptSourceVersion", label: "Довыдача aptSource Миньонам", run: backfillMinionAptSource },
+  // ── Одноразовый перевод: Звёздные системы на Книгу Пустоты v4, с резервной копией (V6-9) ──
+  // Ручной перезапуск: game.warhammerDBC.migrateStarSystemsV4()
+  { key: "starSystemsV4Version", label: "Звёздные системы на v4", run: migrateStarSystemsV4 },
+  // ── Одноразовый перенос: компендиум «Логис-келья» в свою папку в старом мире (ЛК-14); v2 — первой, родителю «вручную» ──
+  // Ручной перезапуск: game.warhammerDBC.migrateLogisPackFolder()
+  { key: "logisPackFolderVersion", label: "Папка «Логис-кельи»", run: () => migrateLogisPackFolder(), version: 2 },
 ];
 Hooks.once("ready", async () => {
   if (!game.users.activeGM?.isSelf) return;
@@ -1390,6 +1441,8 @@ Hooks.once("ready", () => applySystemFont());
 Hooks.once("ready", () => initHUD());
 // Варианты облика токена: кнопка в меню токена (игрок выбирает сам).
 Hooks.once("init", () => initTokenVariants());
+// Запросы игроку от клиента МИ (User#query): Чумной Садовник — выбор болезни у владельца носителя.
+Hooks.once("init", () => { CONFIG.queries[PLAGUE_GARDENER_QUERY] = plagueGardenerQuery; });
 Hooks.once("init", () => initDifficultTerrainHud());
 Hooks.once("init", () => initMovementActionsHud());
 Hooks.once("init", () => initRigStealHud());
@@ -1815,6 +1868,7 @@ Hooks.on("preCreateActor", (doc, data) => {
   // Иконки по умолчанию для типов системы (вместо дефолтной mystery-man Foundry).
   const ICONS = {
     starSystem: "systems/warhammer-dbc/assets/map-icons/system.svg",
+    planet:     "systems/warhammer-dbc/assets/map-icons/system.svg",
     character:  "systems/warhammer-dbc/assets/actor-icons/character.svg",
     ship:       "systems/warhammer-dbc/assets/actor-icons/ship.svg",
     horde:      "systems/warhammer-dbc/assets/actor-icons/horde.svg",
@@ -2331,8 +2385,23 @@ Hooks.on("updateItem", async (item, changed, options, userId) => {
   // Срок без Процесса (пачка Ж) — та же метка psyTimed, что у психосил.
   if (changed?.system?.sustained === undefined && changed?.system?.compiled === undefined
       && !psyMechanicsChange(changed).sync) return;
-  await syncPsyPowerMechanics(item);
+  // epr: при включении пересчитать и эффекты Механики — иначе формула «X» чуда оставалась
+  // с числом прошлого включения (аудит 25.12, баг 1).
+  await syncPsyPowerMechanics(item, { epr: true });
 });
+
+// Бонусы-формулы и эффекты/предметы (риск 2 аудита 25.12): эффект выключен, предмет снят —
+// Cor.b/характеристики/PR могли смениться. Только клиент, сделавший правку; сверка отпечатка — внутри.
+for (const kind of ["create", "update", "delete"]) {
+  Hooks.on(`${kind}ActiveEffect`, (effect, ...rest) => {
+    if (game.user.id !== rest.at(-1)) return;
+    const p = effect.parent;
+    refreshFormulasOnInputChange(p instanceof Actor ? p : p?.parent);
+  });
+  Hooks.on(`${kind}Item`, (item, ...rest) => {
+    if (game.user.id === rest.at(-1)) refreshFormulasOnInputChange(item.parent);
+  });
+}
 
 // Выдача Черт/Талантов с условием «Когда Ярость/Тир Ран/Состояние/Покровитель» (wdbc-0diqq)
 // зависит от состояния АКТОРА, а не предмета: на смену этого состояния
@@ -2342,11 +2411,16 @@ Hooks.on("updateActor", async (actor, changed, options, userId) => {
   if (game.user.id !== userId) return;
   // Рана в Реальности: Порча меняет Cor.b, а с ним радиус ауры (Cor.b×2 м).
   await onWoundRelevantActorChange(actor, changed);
+  // Бонусы-формулы (Cor.b, характеристики, PR) — за новым значением (аудит 25.12, баг 1).
+  if (formulaInputsChanged(changed)) await refreshActorFormulaMechanics(actor);
   const sys = changed?.system;
   if (!sys || (sys.inRage === undefined && sys.wounds === undefined
-      && sys.conditions === undefined && sys.patronGod === undefined)) return;
+      && sys.conditions === undefined && sys.patronGod === undefined && sys.possession?.manifested === undefined)) return;
   for (const item of actor.items.contents ?? [...actor.items]) {
-    if (hasWhenGatedAbilityGrant(item)) await syncGrantedAbilities(item);
+    if (!hasWhenGatedAbilityGrant(item)) continue;
+    await syncGrantedAbilities(item);
+    // Интегральная атака Дара (Копыта Звериных Ног) — тоже только в Проявлении.
+    await syncGrantedEquipment(item);
   }
 });
 

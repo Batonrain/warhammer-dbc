@@ -19,6 +19,7 @@ import { COVER_TYPE } from "../regions/cover.mjs";
 import { coverApMaxOf, coverBlastMult, coverShotPierces, coverWearLoss, isStarPhantomsCulture } from "../rules/cover-wear.mjs";
 import { cultureKeyOf } from "../rules/legion-culture.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 const NEAR_M = 2;
 
@@ -75,7 +76,7 @@ export async function fireCoverShots(ds) {
   if (zones.length > 1) {
     const idx = await foundry.applications.api.DialogV2.wait({
       window: { title: "Выстрелы в укрытие: какая зона" },
-      content: `<select name="z">${zones.map((z, i) => `<option value="${i}">${esc(z.region.name || "Укрытие")} — AP ${Number(z.behavior.system?.coverAp) || 0}${z.inside ? " (цель в ней)" : z.near ? " (в 2 м)" : " (дальше — с разрешения ГМа)"}</option>`).join("")}</select>`,
+      content: `<select name="z">${zones.map((z, i) => `<option value="${i}">${esc(z.region.name || "Укрытие")} — AP ${Number(z.behavior.system?.coverAp) || 0}${z.inside ? " (цель в ней)" : z.near ? " (в 2 м)" : " (дальше — с разрешения МИ)"}</option>`).join("")}</select>`,
       buttons: [{ action: "ok", label: "Стрелять", default: true, callback: (_e, b) => b.form.querySelector('[name="z"]')?.value },
         { action: "cancel", label: "Отмена", callback: () => null }],
       rejectClose: false
@@ -102,11 +103,11 @@ export async function fireCoverShots(ds) {
     if (game.user?.isGM) {
       await pick.behavior.update({ "system.coverAp": res.left, "system.coverApMax": coverApMaxOf(sys) });
       tail = `Зона «${esc(pick.region.name || "Укрытие")}»: AP ${before} → <b>${res.left}</b>.`;
-    } else tail = `Зона «${esc(pick.region.name || "Укрытие")}»: ГМ — снимите ${res.lost} AP (${before} → ${res.left}).`;
+    } else tail = `Зона «${esc(pick.region.name || "Укрытие")}»: МИ — снимите ${res.lost} AP (${before} → ${res.left}).`;
   } else tail = `Зона «${esc(pick.region.name || "Укрытие")}» не пострадала (AP ${before}).`;
-  await ChatMessage.create({
+  await ChatMessage.create(rollModeData({
     speaker: ChatMessage.getSpeaker({ actor: attacker ?? undefined }), rolls,
     content: `<div class="wh-roll-result"><div class="roll-header">🧱 ${esc(ds.weaponName || "Выстрелы")}: в укрытие — ${n}</div>${res.lines.map(l => `<div class="roll-threshold" style="font-size:0.85em;">${esc(l)}</div>`).join("")}<div class="roll-threshold">${tail}</div></div>`
-  });
+  }));
   return true;
 }

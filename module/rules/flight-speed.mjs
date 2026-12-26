@@ -25,7 +25,13 @@ const FLIGHT_ITEM_TYPES = new Set(["trait", "vehicleTrait"]);
 
 /** Рейтинг Черты «сейчас»: формула из флага — по rollData, иначе system.rating. */
 export function liveTraitRating(item, rollData = {}) {
-  const formula = item?.flags?.["warhammer-dbc"]?.[RATING_FORMULA_FLAG];
+  const flags = item?.flags?.["warhammer-dbc"];
+  const formula = flags?.[RATING_FORMULA_FLAG];
+  // Черта от поддерживаемой психосилы («Flyer (2×PR)» Wings of Glory): PR — эPR каста,
+  // как при выдаче (mechItemRollData), а не базовый Пси-Рейтинг актора.
+  const src = flags?.grantedByItem ? item?.parent?.items?.get?.(flags.grantedByItem) : null;
+  if (formula && src?.type === "psychicPower" && src.system?.sustainedEpr != null)
+    rollData = { ...rollData, pr: Number(src.system.sustainedEpr) || 0, deg: Math.max(0, Number(src.system.sustainedDegree) || 0) };
   if (formula) return mechFormulaTotalSafe(formula, rollData);
   return Number(item?.system?.rating) || 0;
 }

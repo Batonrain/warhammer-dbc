@@ -50,11 +50,23 @@ describe("SHIP_PROPERTIES", () => {
   });
 });
 
+describe("реестр = список Свойств Книги Пустоты v4 (гл. II)", () => {
+  it("каждое Свойство книги есть в реестре, и лишних нет", async () => {
+    const fs = await import("node:fs");
+    const book = JSON.parse(fs.readFileSync(new URL("../../packs-src/books/void.json", import.meta.url), "utf8"));
+    const ch = book.entries.find(e => e.name.startsWith("Глава II:"));
+    const en = s => s.split("/")[0].replace(/\s*\(.*$/, "").trim().toLowerCase();
+    const inBook = new Set(ch.pages.slice(1).map(p => en(p.name)));
+    const inReg = new Set(SHIP_PROPERTIES_LIST.map(p => en(p.en)));
+    expect([...inBook].filter(k => !inReg.has(k)), "нет в реестре").toEqual([]);
+    expect([...inReg].filter(k => !inBook.has(k)), "нет в книге").toEqual([]);
+  });
+});
+
 describe("WTYPE_OPTIONS", () => {
-  it("значения уникальны и совпадают с rating2Options у devastating/effectiveDistance", () => {
+  it("значения уникальны и совпадают с rating2Options у devastating", () => {
     const values = WTYPE_OPTIONS.map(o => o.value);
     expect(new Set(values).size).toBe(values.length);
     expect(SHIP_PROPERTIES.devastating.rating2Options).toBe(WTYPE_OPTIONS);
-    expect(SHIP_PROPERTIES.effectiveDistance.rating2Options).toBe(WTYPE_OPTIONS);
   });
 });

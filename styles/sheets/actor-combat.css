@@ -1874,3 +1874,10 @@
 }
 .warhammer-dbc .mount-action-btn:disabled { opacity: .4; cursor: default; }
 .warhammer-dbc .mount-drop-zone { min-height: 44px; padding: 6px; }
+
+/* Два магазина Комби-/Шторм Болтера (аудит 25.12) */
+.rwc-mag-twin { gap: 3px; }
+.rwc-mag-twin:not(.is-active) { opacity: 0.6; }
+.rwc-mag-twin.is-active { border-color: #c89a30; }
+.rwc-mag-key { font-size: 0.85em; color: var(--wh-text-mid); }
+.rwc-mag-switch-btn { white-space: nowrap; flex-shrink: 0; height: 22px; padding: 0 6px; font-size: 0.8em; }

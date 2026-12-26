@@ -86,7 +86,7 @@ export async function useLeitmotif(actor) {
   const res = await rollTestCard(actor, {
     icon: "🎵", title: "Лейтмотив", label: "Trade (Musician)(P)", base: mus.value, ctx: { kind: "skill", char: "per", skill: "trade" },
     lines: r => [`Оба слышат мелодию на ${deg} ${_degWord(deg)} (вживую).`,
-      r.success ? `ГМ в общих чертах расскажет об особенностях боевого стиля и тактики ${esc(champ.name)}.` : "Мелодия ничего не открыла."]
+      r.success ? `МИ в общих чертах расскажет об особенностях боевого стиля и тактики ${esc(champ.name)}.` : "Мелодия ничего не открыла."]
   });
   if (!res.success) return;
   const gms = game.users?.filter?.(u => u.isGM).map(u => u.id) ?? [];
@@ -94,6 +94,6 @@ export async function useLeitmotif(actor) {
   await postTestCard(actor, {
     icon: "🎵", title: `Лейтмотив: тайны ${esc(champ.name)}`,
     lines: [`<div class="roll-threshold"><b>Таланты:</b> ${names("talent")}<br><b>Черты:</b> ${names("trait")}</div>`,
-      `<div class="roll-threshold">ГМ: в общих чертах рассказать о стиле и тактике чемпиона.</div>`]
+      `<div class="roll-threshold">МИ: в общих чертах рассказать о стиле и тактике чемпиона.</div>`]
   }, { sound: false, whisper: gms });
 }

@@ -1,0 +1,43 @@
+{
+  "name": "Vision of Hell / Образы преисподней",
+  "type": "navigatorPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/navigatorpower.svg",
+  "folder": "44Ml1MZpocd19DOu",
+  "system": {
+    "notes": "",
+    "isSustained": false,
+    "sustainedDegree": null,
+    "damage": "",
+    "damageType": "energy",
+    "penetration": 0,
+    "xpCost": 200,
+    "requirement": "W 40, The Lidless Stare",
+    "action": "full",
+    "sustainable": false,
+    "testChar": "wp",
+    "testMod": 0,
+    "opposed": true,
+    "range": "15 м",
+    "powerKind": "Концентрация, Атака",
+    "effect": "Проигравший бросает по Таблице Hallucinogenic",
+    "description": "<p>Одни навигаторы в бою просто ранят реальность Немигающим взором. Другие учатся показывать врагу истинный ужас варпа, и от такого зрелища на колени падают даже бесстрашные.</p><p>Навигатор проходит встречный тест <strong>W +0</strong> со всеми, кто смотрит в его варп-глаз. Демоны, машины и неживые существа этой силе не подвержены. Проигравший немедленно бросает 1d10 по таблице свойства <strong>Hallucinogenic</strong> (Основная книга, <strong>Глава IV: Арсенал</strong>). Эффект длится столько раундов, на сколько Успехов навигатор его превзошёл (до минимума в 1). Сам навигатор получает 1 уровень Усталости. Отвернуться от взгляда можно по тем же правилам, что и у Немигающего взора.</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Силы навигаторов», стр. 154"
+  },
+  "_id": "l2RZiTexfFrk7tRZ",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!l2RZiTexfFrk7tRZ"
+}

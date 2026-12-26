@@ -8,11 +8,11 @@
     "power": 8,
     "space": 10,
     "sp": 0,
-    "rarity": 0,
+    "rarity": 1,
     "quality": "common",
     "hulls": "Транспорты, Рейдеры, Фрегаты",
     "aspects": "",
-    "description": "",
+    "description": "<p>Облегчённый вариант H-616.b для малых кораблей. Без экспериментальных узлов он не ускоряет переход, зато и не тянет за собой порождения варпа.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -45,7 +45,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Варп-двигатели», стр. 56"
   },
   "_id": "DJOvppCrh8pzqdGy",
   "effects": [],

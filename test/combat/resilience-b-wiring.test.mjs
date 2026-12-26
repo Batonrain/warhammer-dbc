@@ -20,7 +20,7 @@ beforeEach(resetCaptured);
 afterEach(() => { delete globalThis.game.user.isGM; });
 
 describe("«Значимый персонаж» в «Настройках листа» (Взор Богов)", () => {
-  it("ГМ видит пункт, игрок — нет", () => {
+  it("МИ видит пункт, игрок — нет", () => {
     const sheet = sheetOf(WarhammerCharacterSheet, { type: "character" });
     globalThis.game.user.isGM = false;
     expect(sheet._notableEntries()).toEqual([]);

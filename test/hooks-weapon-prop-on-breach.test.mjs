@@ -59,7 +59,7 @@ describe("эффект «при пробитии брони»", () => {
     expect(captured.rolls.length).toBeGreaterThan(0);
   });
 
-  it("Shift (force) — ГМ накладывает вручную без проверки", async () => {
+  it("Shift (force) — МИ накладывает вручную без проверки", async () => {
     const actor = target({ lastBreach: null });
     globalThis.fromUuid = async () => actor;
     await _applyWeaponPropEffect(toxicBtn(actor), { messageId: "msg1", force: true });

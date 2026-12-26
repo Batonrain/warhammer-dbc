@@ -75,7 +75,7 @@ export async function handleVampireClick(message, btn) {
   let actor = null;
   try { actor = await fromUuid(attackerUuid); } catch { actor = null; }
   if (actor && !(actor instanceof Actor)) actor = actor.actor ?? null;
-  if (!actor?.isOwner) { ui.notifications?.warn("Поглотить душу может только владелец псайкера (или ГМ)."); return false; }
+  if (!actor?.isOwner) { ui.notifications?.warn("Поглотить душу может только владелец псайкера (или МИ)."); return false; }
   if (!isCapabilityAvailable(actor, VAMPIRE_USAGE_KEY, "round")) { ui.notifications?.warn(vampireWhy("round")); return false; }
   if (!(await askSoul(targetName))) return false;
 

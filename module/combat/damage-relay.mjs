@@ -14,15 +14,15 @@ export async function applyCardDamage(target, damageData) {
   if (!actor) return;
   if (game.user?.isGM || actor.isOwner !== false) return applyDamageToActor(actor, damageData);
   if (!game.users?.activeGM) {
-    return void ui.notifications.warn(`⚠️ ${actor.name} не ваш, а Мастера нет в игре — применить урон некому.`);
+    return void ui.notifications.warn(`⚠️ ${actor.name} не ваш, а МИ нет в игре — применить урон некому.`);
   }
   const message = game.messages?.get(damageData.sourceMessageId);
   if (!message || !(damageData.cardButton >= 0) || !mayApply(message, damageData.attackerUuid, game.user)) {
-    return void ui.notifications.warn(`⚠️ ${actor.name} не ваш: урон этой атаки применяет атакующий или Мастер.`);
+    return void ui.notifications.warn(`⚠️ ${actor.name} не ваш: урон этой атаки применяет атакующий или МИ.`);
   }
   sendToGM("cardDamage", { messageId: message.id, button: damageData.cardButton,
     targetUuid: (target.document ?? target).uuid, shieldOutOfArc: !!damageData.shieldOutOfArc });
-  ui.notifications.info(`Урон по ${actor.name} передан Мастеру и применяется.`);
+  ui.notifications.info(`Урон по ${actor.name} передан МИ и применяется.`);
 }
 
 /** Просить вправе автор карточки или владелец атакующего. */

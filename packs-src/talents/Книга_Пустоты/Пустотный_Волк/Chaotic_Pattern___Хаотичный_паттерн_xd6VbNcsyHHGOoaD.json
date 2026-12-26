@@ -4,9 +4,9 @@
   "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
   "folder": "HaggfreEznYtJu21",
   "system": {
-    "description": "",
+    "description": "<p>Рулевой представляет, какие манёвры уклонения ожидает от него противник, и обладает чутьём, когда необходимо изменить паттерн прежде, чем вражеские канониры разгадают его. Он получает +10 к тестам Манёвра уклонения.</p>",
     "notes": "",
-    "benefit": "Персонаж получает +10 к тестам маневра Уклонение.",
+    "benefit": "+10 к тестам Манёвра уклонения.",
     "tier": 1,
     "requirement": "Logic, Operate (Voidship)",
     "aptitudes": [
@@ -27,7 +27,7 @@
       "fearRating": 0,
       "speedMod": 0
     },
-    "bookSource": "DoomBC — Книга Пустоты, Таланты Навигаторов (Пустотный Волк), стр. 361"
+    "bookSource": "DoomBC — Книга Пустоты, Глава XII: Таланты, «Пустотный волк», стр. 166"
   },
   "_id": "xd6VbNcsyHHGOoaD",
   "effects": [],

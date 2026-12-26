@@ -69,7 +69,7 @@ describe("initForceMoveHud — гейт кнопки Token HUD", () => {
     expect(el.children.length).toBe(1);
   });
 
-  it("чужой токен, не ГМ — кнопки нет", () => {
+  it("чужой токен, не МИ — кнопки нет", () => {
     const a = actor();
     a.isOwner = false;
     globalThis.game.user.isGM = false;
@@ -78,7 +78,7 @@ describe("initForceMoveHud — гейт кнопки Token HUD", () => {
     expect(el.children.length).toBe(0);
   });
 
-  it("чужой токен, ГМ — кнопка добавляется (может решать за NPC)", () => {
+  it("чужой токен, МИ — кнопка добавляется (может решать за NPC)", () => {
     const a = actor();
     a.isOwner = false;
     globalThis.game.user.isGM = true;

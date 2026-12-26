@@ -33,7 +33,7 @@ async function migrateOneActor(actor) {
 }
 
 export async function migrateValourOwn({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Соглашение Доблести: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Соглашение Доблести: только для МИ."); return; }
   let fixed = 0, failed = 0;
   const guarded = async (what, fn) => {
     try { fixed += await fn(); }

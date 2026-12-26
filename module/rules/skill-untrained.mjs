@@ -5,7 +5,8 @@
 // blockedUntrained); здесь та же проверка для обходных путей — делегированный
 // тест от эффекта, ответ во встречном тесте, лист Орды (Sahara task-8f82).
 
-import { SKILLS_DEF } from "../constants/skills.mjs";
+import { SKILLS_DEF, GROUP_SKILLS_DEF } from "../constants/skills.mjs";
+import { SKILL_SPECIALIZATIONS } from "../constants/skill-specializations.mjs";
 
 /** Нельзя бросать: одиночный Навык с cannotUntrained и rank «untrained». */
 export function skillBlockedUntrained(actor, skillKey) {
@@ -20,4 +21,30 @@ export function warnSkillBlockedUntrained(actor, skillKey) {
   const label = SKILLS_DEF[skillKey]?.label ?? skillKey;
   globalThis.ui?.notifications?.warn(`${actor?.name ?? ""}: ${label} нельзя использовать неизученным — тест не проводится.`);
   return true;
+}
+
+// ── Неизученная специализация группы (просьба Сергея 25.12) ──────────────────
+// Книга, стр. 57: «Большая часть Навыков может быть использована, даже когда они
+// не изучены, но тест получает штраф −20»; нельзя только по сноске ² — вся группа
+// Forbidden Lore, у Operate — Aeronautica и Voidship. Список того, что можно
+// бросить у группы без записи на листе. Штраф группы — system.groupSkillUntrainedBonus
+// (rules/character.mjs: −20, смягчённый, «не ниже +0» Вложенных Знаний, зомби).
+
+
+/** [{ specKey, specialty, label, char, total }] — специализации группы, доступные неизученными. */
+export function untrainedSpecChoices(actor, groupKey) {
+  const def = GROUP_SKILLS_DEF[groupKey];
+  if (!def || def.cannotUntrained) return [];
+  const sys = actor?.system ?? {};
+  const own = Array.isArray(sys.groupSkills?.[groupKey]) ? sys.groupSkills[groupKey] : [];
+  const has = spec => own.some(e => e?.specKey === spec.key
+    || String(e?.specialty ?? "").trim().toLowerCase() === spec.label.toLowerCase());
+  const bonus = Number(sys.groupSkillUntrainedBonus?.[groupKey] ?? -20);
+  return (SKILL_SPECIALIZATIONS[groupKey] ?? [])
+    .filter(spec => !spec.free && !spec.cannotUntrained && !has(spec))
+    .map(spec => {
+      const char = spec.char || def.char;
+      return { specKey: spec.key, specialty: spec.label, label: `${def.label}: ${spec.ru}`, char,
+        total: (Number(sys.characteristics?.[char]?.total) || 0) + bonus };
+    });
 }

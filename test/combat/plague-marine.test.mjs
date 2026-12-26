@@ -316,6 +316,25 @@ describe("Заразные Миазмы", () => {
     expect(infection.calls).toHaveLength(1);
     expect(infection.calls[0].item.name).toBe("Другая / Другая");
   });
+
+  // Удобство п.1 (аудит 25.12): окно выбора — у игрока-носителя, не у МИ, считающего заражение.
+  it("Чумной Садовник: выбор спрашивается у владельца носителя запросом", async () => {
+    const second = { ...ROT, _id: "OtherDisease0001", name: "Другая / Другая", system: { ...ROT.system } };
+    const gardener = body({ uuid: "Actor.gp", docs: [ROT, second, TALENT("Plague Gardener")] });
+    gardener.items.filter(i => i.type === "disease").forEach(i => { i.system.active = true; });
+    const asked = [];
+    const player = { id: "u1", active: true, isSelf: false,
+      query: async (name, data) => { asked.push({ name, data }); return data.ids[1]; } };
+    gardener.testUserPermission = u => u === player;
+    const users = globalThis.game.users;
+    globalThis.game.users = Object.assign([player], { players: [player] });
+    try {
+      infection.calls = [];
+      await infectVictims(gardener, [body({ uuid: "Actor.e3" })], "Миазмы");
+    } finally { globalThis.game.users = users; }
+    expect(asked).toEqual([{ name: "warhammer-dbc.plagueGardener", data: { carrierUuid: "Actor.gp", ids: gardener.items.filter(i => i.type === "disease").map(i => i.id) } }]);
+    expect(infection.calls[0].item.name).toBe("Другая / Другая");
+  });
 });
 
 describe("Жёлчный Плевок и Благословенный Гноем: заражение в конце боя", () => {
@@ -405,7 +424,7 @@ describe("Ходячая Пустошь", () => {
     actor.getActiveTokens = () => [{ x: 1000, y: 1000, width: 1, height: 1, parent: sc }];
   };
 
-  it("непоглощённый урон в бою оставляет заявку; ГМ превращает её в Область 100×100 м на 7 суток", async () => {
+  it("непоглощённый урон в бою оставляет заявку; МИ превращает её в Область 100×100 м на 7 суток", async () => {
     const pm = body({ name: "Чумной", uuid: "Actor.pm", docs: [TALENT("Walking Wasteland"), ROT] });
     pm.items.find(i => i.type === "disease").system.active = true;
     const sc = sceneWith();
@@ -635,7 +654,7 @@ describe("Благословенный Гноем: Toxic(0) после каса�
   };
   afterEach(() => { delete globalThis.game.socket; });
 
-  it("игрок бьёт свою цель: урон прошёл в Раны — Toxic(0) наложен, как у ГМа", async () => {
+  it("игрок бьёт свою цель: урон прошёл в Раны — Toxic(0) наложен, как у МИ", async () => {
     const victim = body({ uuid: "Actor.victim", name: "Жертва" });
     const pm = touch(victim);
     captured.dice = [8];
@@ -645,7 +664,7 @@ describe("Благословенный Гноем: Toxic(0) после каса�
     expect(toxic.calls[0].ds.wpForceActorUuid).toBe("Actor.victim");
   });
 
-  it("игрок бьёт чужую цель: урон уходит ГМу, в карточке — кнопка Toxic(0) по этой цели", async () => {
+  it("игрок бьёт чужую цель: урон уходит МИ, в карточке — кнопка Toxic(0) по этой цели", async () => {
     const victim = body({ uuid: "Actor.victim", name: "Жертва" });
     victim.isOwner = false;
     const emitted = [];

@@ -11,8 +11,8 @@
     "rarity": 3,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры",
-    "aspects": "Location Requirements: ПБ, ЛБ",
-    "description": "",
+    "aspects": "Robust Design (4), Location Requirements (ПБ, ЛБ)",
+    "description": "<p>Мезоа довела свою идею до конца: целый борт крейсера отдан под укороченные, но тяжёлые макроорудия. Бьют они ближе марсианских, зато сильнее. Беречь такой борт непросто: батарея прочная, но обслуживать её дорого.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -22,6 +22,10 @@
     "modChar": "",
     "modValue": 0,
     "shipProps": [
+      {
+        "key": "robustDesign",
+        "rating": 4
+      },
       {
         "key": "locationReq",
         "rating": "star,port"
@@ -48,9 +52,11 @@
       "damage": "1d10+3",
       "crit": 5,
       "range": 5,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 66"
   },
   "_id": "h2CqFz96aJCGHLDz",
   "effects": [],

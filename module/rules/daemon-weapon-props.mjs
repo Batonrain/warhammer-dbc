@@ -137,7 +137,7 @@ export function daemonAuraRules(actor, sources = [], patronOf = a => {
 // «Убив живое существо, владелец немедленно восстанавливает 1d10 Ран или 1d5
 // Усталости». Живое — не демон, не Машина, не техника. Такт — «смерть
 // констатирована» (sheets/tabs/body.mjs), исполнитель — combat/daemon-weapon-props.mjs.
-const NOT_LIVING_TYPES = new Set(["vehicle", "ship", "starSystem", "formation", "daemon", "demonPrince"]);
+const NOT_LIVING_TYPES = new Set(["vehicle", "ship", "starSystem", "planet", "formation", "daemon", "demonPrince"]);
 export function slaughterFedApplies(weapon, victim) {
   if (!daemonPropNames(weapon).includes("питаемый бойней") || !victim) return false;
   if (NOT_LIVING_TYPES.has(victim.type)) return false;

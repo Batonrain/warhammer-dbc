@@ -29,6 +29,7 @@ import { commandersOf } from "./command-state.mjs";
 import { runCardOnce, cardOnceUsed, markCardOnce } from "./card-once.mjs";
 import { FAIL_UNDO_SETTLED_FLAG } from "../rules/fail-undo.mjs";
 import { writeToTarget } from "./gm-relay.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 const NS = "warhammer-dbc";
 export const COMMANDER_RESCUE_FLAG = "commanderRescue";
@@ -52,7 +53,7 @@ export function commanderRescueHtml(flag) {
   return `<div class="roll-defense-section roll-commander-rescue">
     <div class="roll-defense-title">Командир может поднять бойца (Intimidate: Успехов больше, чем ${flag.dof} Провал.)</div>
     <div class="roll-defense-btns">
-      <button type="button" class="wh-commander-rescue-btn" title="Жмёт владелец командира или ГМ">🎖 Командир: Intimidate</button>
+      <button type="button" class="wh-commander-rescue-btn" title="Жмёт владелец командира или МИ">🎖 Командир: Intimidate</button>
     </div></div>`;
 }
 
@@ -64,7 +65,7 @@ export async function rollCommanderRescue(message) {
   const subActor = sub?.actor ?? sub;
   if (!subActor) { ui.notifications?.warn("⚠️ Боец не найден."); return false; }
   const mine = commandersOf(subActor).filter(c => game.user?.isGM || c.isOwner);
-  if (!mine.length) { ui.notifications?.warn("⚠️ Жмёт командир этого бойца (его владелец) или ГМ."); return false; }
+  if (!mine.length) { ui.notifications?.warn("⚠️ Жмёт командир этого бойца (его владелец) или МИ."); return false; }
   const commander = mine[0];
   if (cardOnceUsed(message, FAIL_UNDO_SETTLED_FLAG)) {
     ui.notifications?.warn("Последствия этой карточки уже сняты или переданы переброшенной карточке.");
@@ -82,12 +83,12 @@ export async function rollCommanderRescue(message) {
     if (win) {
       const sent = await writeToTarget(subActor, { kind: "commanderRescue", messageId: message.id }, commander);
       line += sent ? `<br/>↩ <b>${esc(subActor.name)} преодолевает ${ctx.kind === "fear" ? "Страх" : "Подавление"}</b>: страх перед командиром сильнее.`
-        : "<br/>Последствия снять некому (нет ГМа в игре).";
+        : "<br/>Последствия снять некому (нет МИ в игре).";
     } else {
       line += "<br/>Не хватило — провал остаётся.";
     }
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: commander }), rolls: [roll],
-      content: `<div class="wh-roll-result"><div class="roll-header">🎖 Командир поднимает бойца</div><div class="roll-threshold">${line}</div></div>` });
+    await ChatMessage.create(rollModeData({ speaker: ChatMessage.getSpeaker({ actor: commander }), rolls: [roll],
+      content: `<div class="wh-roll-result"><div class="roll-header">🎖 Командир поднимает бойца</div><div class="roll-threshold">${line}</div></div>` }));
     return true;
   }, "Командир уже пробовал поднять бойца с этой карточки.");
 }
@@ -114,7 +115,7 @@ export async function performCommanderRescue(target, op, initiator) {
   const ctx = message?.getFlag?.(NS, COMMANDER_RESCUE_FLAG);
   if (!ctx || ctx.actorUuid !== target.uuid) return null;
   if (!trustedRescueCard(message, target)) {
-    console.warn("Warhammer DBC | commanderRescue: карточка не от ГМа и не от владельца бойца — отклонено");
+    console.warn("Warhammer DBC | commanderRescue: карточка не от МИ и не от владельца бойца — отклонено");
     return null;
   }
   if (!initiator || !commandersOf(target).some(c => c.uuid === initiator.uuid)) return null;

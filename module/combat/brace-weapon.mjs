@@ -72,12 +72,23 @@ export function isBraced(actor, weapon) {
 registerBraceCheck(isBraced);
 
 /**
+ * Тяжёлое ли оружие для Закрепления: класс предмета или свой ствол профиля с
+ * fireClass "heavy" (Бластмастер [Альт] «basic», альт. режим — тяжёлый, core
+ * стр. 188; возврат QA 25.12) — иначе −30 альт. режима нечем снять.
+ */
+export function hasHeavyFire(weapon) {
+  if (weapon?.system?.weaponClass === "heavy") return true;
+  const profiles = Array.isArray(weapon?.system?.profiles) ? weapon.system.profiles : [];
+  return profiles.some(p => p?.ownFire && p.fireClass === "heavy");
+}
+
+/**
  * «Закрепление»: Полудействие (1 ОД). Только тяжёлое оружие (weaponClass
  * "heavy") — лёгкому/среднему книга Закрепления не предлагает вовсе.
  */
 export async function declareBrace(actor, weapon) {
   if (!actor || !weapon) return;
-  if (weapon.system?.weaponClass !== "heavy") {
+  if (!hasHeavyFire(weapon)) {
     return ui.notifications?.warn(`${weapon.name}: Закрепление — только для тяжёлого оружия.`);
   }
   const token = actorToken(actor);

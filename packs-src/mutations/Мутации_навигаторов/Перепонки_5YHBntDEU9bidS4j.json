@@ -1,0 +1,49 @@
+{
+  "name": "Перепонки",
+  "type": "mutation",
+  "img": "systems/warhammer-dbc/assets/item-icons/mutation.svg",
+  "folder": "crvl68G5Aviuzksx",
+  "system": {
+    "benefit": "Между вашими конечностями и пальцами растут перепонки, а кожа висит складками. Вы теряете 5 очков F, но в жидкости можете двигаться с полной SPD (а не половиной, как обычно) и без теста Athletics.",
+    "roll": "66–70",
+    "source": "Таблица Мутаций навигаторов",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Мутации навигаторов», стр. 151",
+    "notes": "Механика — по книге; руками: полная SPD в жидкости без теста Athletics — учитывает МИ."
+  },
+  "_id": "5YHBntDEU9bidS4j",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "navMut66",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "navMut66-0",
+              "kind": "characteristic",
+              "charKey": "fel",
+              "field": "total",
+              "op": "add",
+              "value": -5
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!5YHBntDEU9bidS4j"
+}

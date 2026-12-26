@@ -75,7 +75,7 @@ describe("корона на жреце", () => {
     expect(coronaAfterSpent(flag, "A")).toEqual({ itemId: "lit", targets: ["B"] });
     expect(coronaAfterSpent({ itemId: "lit", targets: ["A"] }, "A")).toBeNull();
   });
-  it("ГМ снимает корону по сокету только существующую и без лишних полей", () => {
+  it("МИ снимает корону по сокету только существующую и без лишних полей", () => {
     const target = priest({ itemId: "lit", targets: ["Actor.ally"] });
     const ctx = { initiatorOwned: true, initiator: {}, target };
     expect(checkTargetWrite({ kind: "electroCoronaSpent", defenderUuid: "Actor.ally" }, ctx)).toEqual({ ok: true });

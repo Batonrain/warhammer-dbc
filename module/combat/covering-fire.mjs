@@ -58,7 +58,7 @@ export async function offerCoveringFire(actor) {
 export async function activateCoveringFire(actorUuid, tokenUuid) {
   const actor = await fromUuid(actorUuid).catch(() => null);
   if (!actor) return ui.notifications?.warn("Прикрывающий Огонь: персонаж не найден.");
-  if (actor.isOwner === false) return ui.notifications?.warn("Прикрывающий Огонь: решать может только владелец персонажа (или ГМ).");
+  if (actor.isOwner === false) return ui.notifications?.warn("Прикрывающий Огонь: решать может только владелец персонажа (или МИ).");
   const offer = actor.getFlag?.(NS, COVERING_FIRE_OFFER_FLAG);
   if (!Array.isArray(offer) || !offer.length) return ui.notifications?.warn("Прикрывающий Огонь: очередь уже сделана или Ход закончился.");
   const item = coveringFireWeapon(actor);

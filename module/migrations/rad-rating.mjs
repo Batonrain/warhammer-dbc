@@ -112,7 +112,7 @@ async function migrateOneActor(actor, index, items = actor.items) {
  * пропускается; версия штампуется вызывающим кодом только при полном успехе.
  */
 export async function migrateRadRating({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Рейтинг Рад (X): только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Рейтинг Рад (X): только для МИ."); return; }
   const index = buildRadIndex(await allItemPackDocs());
   let fixed = 0;
   let failed = 0;

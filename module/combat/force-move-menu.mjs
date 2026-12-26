@@ -77,7 +77,7 @@ export function showForceMoveMenu(actor) {
   }, { classes: ["dialog", "wh-attack-dialog"], width: 360 }).render(true);
 }
 
-const FORCE_MOVE_EXCLUDED_TYPES = ["vehicle", "ship", "horde", "squad", "formation", "starSystem"];
+const FORCE_MOVE_EXCLUDED_TYPES = ["vehicle", "ship", "horde", "squad", "formation", "starSystem", "planet"];
 
 /** Кнопка Token HUD — «Через Силу» на СВОЁМ токене (по образцу initMovementActionsHud). */
 export function initForceMoveHud() {

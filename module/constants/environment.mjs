@@ -66,7 +66,7 @@ const FROST_MAX = 0;
 export function tempEffect(t) {
   const c = Number(t);
   for (const row of HEAT_TABLE) if (c >= row.min) return { ...row, active: true };
-  if (c <= FROST_MAX) return { kind: "cold", test: null, freq: "", label: "Холод — тест T, модификатор и частоту назначает ГМ", active: false };
+  if (c <= FROST_MAX) return { kind: "cold", test: null, freq: "", label: "Холод — тест T, модификатор и частоту назначает МИ", active: false };
   return { kind: "ok", test: null, freq: "", label: "Комфортная зона", active: false };
 }
 // Цвет по температуре (плавный: синий холод → бирюза норма → красный жар).

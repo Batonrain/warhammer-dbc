@@ -160,8 +160,8 @@ export async function defaultBindDemonMountFn(mountUuid, riderActor, demonName, 
     return res;
   }
   if (!game.users?.activeGM) {
-    ui.notifications?.warn("Нет активного Мастера — скакун/техника не осквернены, свяжите демона вручную во вкладке «Осквернение».");
-    return { ok: false, reason: "Нет активного Мастера." };
+    ui.notifications?.warn("Нет активного МИ — скакун/техника не осквернены, свяжите демона вручную во вкладке «Осквернение».");
+    return { ok: false, reason: "Нет активного МИ." };
   }
   sendToGM("bindDemonMount", { mountUuid, riderUuid: riderActor?.uuid || "", demonName, god });
   // За сокетом результат недоступен по устройству: вселение выполнит ГМ у

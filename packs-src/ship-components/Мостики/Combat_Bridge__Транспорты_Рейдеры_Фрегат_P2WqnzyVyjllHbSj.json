@@ -11,8 +11,8 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Транспорты, Рейдеры, Фрегаты",
-    "aspects": "Особое",
-    "description": "",
+    "aspects": "Control Features (+10/Tech-Use при ремонте, пока мостик цел)",
+    "description": "<p>Наследие дней, когда корабль состоял на службе Флота, этот мостик был спроектирован и оборудован для боя.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -21,7 +21,13 @@
     "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Tech-Use при ремонте, пока мостик цел"
+      }
+    ],
     "hull": {
       "spaceMax": 0,
       "powerGen": 0,
@@ -45,7 +51,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Мостик», стр. 62"
   },
   "_id": "P2WqnzyVyjllHbSj",
   "effects": [],

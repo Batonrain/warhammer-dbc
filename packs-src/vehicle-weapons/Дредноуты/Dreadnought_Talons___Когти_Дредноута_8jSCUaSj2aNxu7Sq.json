@@ -30,6 +30,10 @@
     "weaponProps": [
       {
         "key": "powerField"
+      },
+      {
+        "key": "devastating",
+        "rating": 3
       }
     ],
     "needsRecharge": false,

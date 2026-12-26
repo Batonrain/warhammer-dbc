@@ -11,8 +11,8 @@
     "rarity": 5,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Особое. Penetrating: Holofields",
-    "description": "",
+    "aspects": "Xenotech (Necrons/D), Penetrating (Holofields), Overreach",
+    "description": "<p>Этот орудийный узел некронов работает по загадочным и древним технологиям. Он генерирует шторм зелёных молний, почти мгновенно поражающих вражеский корабль.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -23,11 +23,16 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "xenotech"
+        "key": "xenotech",
+        "rating": "Necrons",
+        "rating2": "D"
       },
       {
         "key": "penetrating",
         "rating": "holofields"
+      },
+      {
+        "key": "overreach"
       }
     ],
     "hull": {
@@ -51,9 +56,11 @@
       "damage": "1d10+4",
       "crit": 4,
       "range": 6,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": true
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 72"
   },
   "_id": "Vsds8XXPXNyW2gfw",
   "effects": [],

@@ -107,7 +107,7 @@ describe("шаблон огнемёта и зоны Укрытия", () => {
     expect(coverRegionsUnderTemplate(template([50, 50, 300, 300]), scene).map(r => r.id)).toEqual(["a"]);
   });
 
-  it("игрок бросает 1d5+1, просит ГМа сокетом и пишет карточку; в бою нужно", async () => {
+  it("игрок бросает 1d5+1, просит МИ сокетом и пишет карточку; в бою нужно", async () => {
     const hit = fakeRegion({ id: "a" });
     globalThis.canvas.scene = sceneOf([hit]);
     globalThis.game.user = { isGM: false, id: "u1" };
@@ -125,7 +125,7 @@ describe("шаблон огнемёта и зоны Укрытия", () => {
     expect(captured.chat.at(-1).content).toContain("Бочки");
   });
 
-  it("ГМ-клиент пишет сам, без сокета; шаблон без укрытий — ничего", async () => {
+  it("МИ-клиент пишет сам, без сокета; шаблон без укрытий — ничего", async () => {
     const hit = fakeRegion({ id: "a" });
     globalThis.canvas.scene = sceneOf([hit]);
     globalThis.game.scenes = { get: id => (id === "s1" ? globalThis.canvas.scene : null), [Symbol.iterator]: function* () { yield globalThis.canvas.scene; } };
@@ -192,7 +192,7 @@ describe("конец Хода в горящем укрытии и гашение
     expect(zone.lastPatch).toMatchObject({ color: "#3366cc", visibility: 4, "flags.warhammer-dbc.-=burningCover": null });
   });
 
-  it("зона чужого боя гаснет; не-ГМ ничего не делает", async () => {
+  it("зона чужого боя гаснет; не-МИ ничего не делает", async () => {
     const stale = fakeRegion({ flag: { ...burningFlag, combatId: "old" } });
     await processBurningCoverTurnChange(combatOf([stale], 2), { turn: 0 }, null);
     expect(stale.update).toHaveBeenCalled();
@@ -202,7 +202,7 @@ describe("конец Хода в горящем укрытии и гашение
     expect(z2.update).not.toHaveBeenCalled();
   });
 
-  it("без укрытий под шаблоном вне боя предупреждения нет; не активный ГМ ничего не пишет", async () => {
+  it("без укрытий под шаблоном вне боя предупреждения нет; не активный МИ ничего не пишет", async () => {
     globalThis.canvas.scene = sceneOf([fakeRegion({ id: "far", rect: [900, 900, 950, 950] })]);
     await igniteCoversUnderTemplate(template([0, 0, 50, 50]));
     expect(captured.warnings.length).toBe(0);

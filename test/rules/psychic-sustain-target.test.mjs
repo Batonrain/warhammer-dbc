@@ -31,6 +31,13 @@ describe("psychicSustainTargetRules", () => {
     expect(rules[0].effects).toEqual([{ kind: "grantFlag", target: "psyShield" }]);
   });
 
+  it("сила врага-токена (несвязанный актор сцены) тоже даёт флаг — аудит 25.12, баг 6", () => {
+    const prevCanvas = globalThis.canvas;
+    globalThis.canvas = { scene: { tokens: [{ actorLink: false, actor: caster([power()]) }] } };
+    globalThis.game = { actors: [] };
+    try { expect(psychicSustainTargetRules(target)).toHaveLength(1); } finally { globalThis.canvas = prevCanvas; }
+  });
+
   it("сила не поддерживается или нацелена на другого — ничего", () => {
     globalThis.game = { actors: [caster([power({ sustained: false }), power({ target: "Actor.other" })])] };
     expect(psychicSustainTargetRules(target)).toEqual([]);

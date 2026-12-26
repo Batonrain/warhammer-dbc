@@ -86,7 +86,7 @@ export async function handleCalmWarpClick(message, btn) {
   let actor = null;
   try { actor = await fromUuid(actorUuid); } catch { actor = null; }
   if (actor && !(actor instanceof Actor)) actor = actor.actor ?? null;
-  if (!actor?.isOwner) return ui.notifications.warn("Перебросить может только владелец псайкера (или ГМ).");
+  if (!actor?.isOwner) return ui.notifications.warn("Перебросить может только владелец псайкера (или МИ).");
 
   const usedKey = free ? "freePeril" : table;
   const used = message.getFlag?.(FLAG, "calmWarpUsed") || {};

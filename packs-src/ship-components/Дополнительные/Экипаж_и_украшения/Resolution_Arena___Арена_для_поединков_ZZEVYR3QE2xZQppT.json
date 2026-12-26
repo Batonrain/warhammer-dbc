@@ -1,0 +1,74 @@
+{
+  "name": "Resolution Arena / Арена для поединков",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "bwpdMAMjkhFRxcw8",
+  "system": {
+    "kind": "supplemental",
+    "power": 0,
+    "space": 1,
+    "sp": 1,
+    "rarity": 0,
+    "quality": "common",
+    "hulls": "Все",
+    "aspects": "High Spirit (+3)",
+    "description": "<p>Некоторые капитаны позволяют пустоходам самим улаживать разногласия, а иные и вовсе считают, что из этого можно сделать развлечение и полезный урок для остальных. Арена позволяет членам экипажа разрешать горячие споры перед лицом товарищей. Прилюдный поединок не только улаживает конфликт, но и многое говорит о природе его участников. Такое кровавое развлечение, проводимое с молчаливого одобрения командования, показывает пустоходам, что правосудие может быть очень скорым.</p><p><em><strong>Poor.Q</strong></em><em><strong>: High Spirit (+2).</strong></em></p><p><em><strong>Good</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: </em><em><strong>Control</strong></em><em><strong> </strong></em><em><strong>Features</strong></em><em><strong> (+10/</strong></em><em><strong>подавление</strong></em><em><strong> </strong></em><em><strong>бунта</strong></em><em><strong>)</strong></em><em>.</em></p><p><em><strong>Best</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: </em><em><strong>Control</strong></em><em><strong> </strong></em><em><strong>Features</strong></em><em><strong> (+10/</strong></em><em><strong>подавление</strong></em><em><strong> </strong></em><em><strong>бунта</strong></em><em><strong>)</strong></em><em>, </em><em><strong>High Spirit (+5).</strong></em></p>",
+    "notes": "",
+    "essential": false,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "",
+    "modValue": 0,
+    "shipProps": [
+      {
+        "key": "highSpirit",
+        "rating": 3
+      }
+    ],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 0,
+      "damage": "",
+      "crit": 0,
+      "range": 0,
+      "arc": ""
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Экипаж и украшения», стр. 95"
+  },
+  "_id": "ZZEVYR3QE2xZQppT",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!ZZEVYR3QE2xZQppT"
+}

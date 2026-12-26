@@ -1,0 +1,51 @@
+{
+  "name": "Slingshot Master / Мастер пращи",
+  "type": "talent",
+  "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+  "folder": "MYOD0OOi7KxbCTzK",
+  "system": {
+    "description": "<p>Персонаж бросает корабль в гравитационный колодец так, будто играет в мяч с самими мирами. Он получает +10 к тесту Гравитационного манёвра. Успешный манёвр у планеты сокращает путь на 1 сутки за каждые 2 Успеха, а предел выигрыша у газового гиганта растёт до 4 суток. Однако предел «не больше чем вдвое» остаётся в силе.</p>",
+    "notes": "Не смоделировано: эффект срабатывает по условию/триггеру корабельного действия (Книга Пустоты v4) — безусловный testMod исказил бы механику, применяясь всегда.",
+    "benefit": "+10 к Гравитационному манёвру, больше выигрыш суток.",
+    "tier": 2,
+    "requirement": "Navigation (Stellar), Operate (Voidship)",
+    "aptitudes": [
+      "ag",
+      "finesse"
+    ],
+    "aptSource": "",
+    "aspirations": [],
+    "god": "Слаанеш",
+    "specialization": "",
+    "cost": 0,
+    "purchased": false,
+    "granted": false,
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "initMod": 0,
+      "fearRating": 0,
+      "speedMod": 0
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава XII: Таланты, «Пустоход», стр. 165"
+  },
+  "_id": "jsF6X1Y6omx7NUG2",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782160740113,
+    "modifiedTime": 1786121976926,
+    "lastModifiedBy": "4Q6l1C4FQOMQVofr"
+  },
+  "_key": "!items!jsF6X1Y6omx7NUG2"
+}

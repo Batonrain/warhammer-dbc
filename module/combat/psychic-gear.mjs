@@ -106,7 +106,7 @@ const coldfireKey = heart => !["good", "best"].includes(heart?.system?.quality) 
 export async function handleColdfireClick(message, btn) {
   const doc = await fromUuid(btn.dataset.actorUuid || "").catch(() => null);
   const actor = doc?.actor ?? doc;
-  if (!actor?.isOwner) { ui.notifications?.warn("Сердце Холодного Пламени применяет владелец псайкера (или ГМ)."); return false; }
+  if (!actor?.isOwner) { ui.notifications?.warn("Сердце Холодного Пламени применяет владелец псайкера (или МИ)."); return false; }
   const heart = coldfireHeartOf(actor, isItemActive);
   if (!heart) { ui.notifications?.warn("Сердца Холодного Пламени нет или оно не действует."); return false; }
   const [flag, unit] = coldfireKey(heart);
@@ -217,7 +217,7 @@ export async function useGoldenEye(item) {
       const pr = Number(tk.actor.system?.psyker?.rating) || 0;
       const wb = Number(tk.actor.system?.characteristics?.wp?.bonus) || 0;
       const disc = (tk.actor.system?.psyker?.focusDisciplines ?? []).map(k => PSY_DISCIPLINES[k]?.label ?? k).join(", ") || "—";
-      return `<li><b>${esc(tk.actor.name)}</b>: бPR ${poor ? `${Math.max(0, pr - wb)}–${pr + wb}` : pr}; Фокус: ${esc(poor ? "(Poor.Q — дисциплина случайной известной силы, решает ГМ)" : disc)}</li>`;
+      return `<li><b>${esc(tk.actor.name)}</b>: бPR ${poor ? `${Math.max(0, pr - wb)}–${pr + wb}` : pr}; Фокус: ${esc(poor ? "(Poor.Q — дисциплина случайной известной силы, решает МИ)" : disc)}</li>`;
     });
     outcome = outcomeHtml(true, psykers.length ? "Псайкеры в поле зрения:" : "Псайкеров в поле зрения нет.");
     if (rows.length) lines.push(`<ul>${rows.join("")}</ul>`);

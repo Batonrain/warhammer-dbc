@@ -90,10 +90,13 @@ describe("becomeParasiteHost", () => {
     const item = giftItem();
     await becomeParasiteHost(actor, item);
 
-    expect(actor.updates.at(-1)).toEqual({
-      "system.characteristics.s.value": 10, "system.characteristics.t.value": 10,
-      "system.characteristics.ag.value": 10, "system.wounds.max": 7
-    });
+    // Поля value у характеристики нет — пишется base, вклад и улучшение обнуляются (аудит 25.12, баг 7).
+    const upd = actor.updates.at(-1);
+    expect(upd["system.wounds.max"]).toBe(7);
+    for (const k of ["s", "t", "ag"]) {
+      expect(upd[`system.characteristics.${k}.base`]).toBe(10);
+      expect(upd[`system.characteristics.${k}.advance`]).toBe(0);
+    }
     expect(item.getFlag("warhammer-dbc", "maggotParasiteTransformed")).toBe(true);
     expect(captured.chat.at(-1).content).toContain("Опарыш поглощает тело");
   });
@@ -123,14 +126,14 @@ describe("captureNewHost", () => {
     expect(requestRevokeControlOwnership).toHaveBeenCalledWith(oldHost, oldHost);
     expect(globalThis.game.users._updated).toEqual({ character: "host-2" });
 
-    expect(target.updates.at(-1)).toMatchObject({ "system.characteristics.s.value": 10, "system.wounds.max": 7 });
+    expect(target.updates.at(-1)).toMatchObject({ "system.characteristics.s.base": 10, "system.wounds.max": 7 });
     expect(oldHost.getFlag("warhammer-dbc", ABANDONED_HOST_DEATH_FLAG)).toBe(1000 + 7 * 3600);
 
     const card = captured.chat.at(-1).content;
     expect(card).toContain("Опарыш захватил новое тело");
   });
 
-  it("не ГМ и не сам игрок-владелец — активный лист не меняется, предупреждение", async () => {
+  it("не МИ и не сам игрок-владелец — активный лист не меняется, предупреждение", async () => {
     const oldHost = hostActor();
     const target = hostActor({ id: "host-2", uuid: "Actor.target" });
     globalThis.game.users.find = () => ({ id: "someone-else" });

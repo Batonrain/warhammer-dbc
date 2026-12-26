@@ -60,6 +60,7 @@ import { hasTeacherTalent, clearMindTeachBonus } from "../rules/training-advanta
 import { hookUpAvailable, hookUpCraftMod } from "../rules/drug-doses.mjs";
 // Поток (Талант Огнемётчика): смена с Tech-Use над выбранным огнемётом отмечается флагом на самом оружии.
 import { isFlamerWeapon, shiftCountsForTorrent, torrentWorkedShifts, TORRENT_WORKED_FLAG } from "../rules/flamer-talents.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 /**
  * Огнемёты, над которыми можно «работать смену» (Поток): оружие тех персонажей,
@@ -897,7 +898,7 @@ export class CraftWorkshop extends HandlebarsApplicationMixin(ApplicationV2) {
         lines.push(`${esc(assistantActor.name)} запомнил(а), что ассистировал(а).`);
       } catch (e) {
         console.warn("warhammer-dbc | craft memory (assistant)", e);
-        lines.push(`Отметить ассистента ${esc(assistantActor.name)} не удалось (нет прав) — пусть отметит Мастер.`);
+        lines.push(`Отметить ассистента ${esc(assistantActor.name)} не удалось (нет прав) — пусть отметит МИ.`);
       }
     }
     return lines.join(" ");
@@ -943,7 +944,7 @@ export class CraftWorkshop extends HandlebarsApplicationMixin(ApplicationV2) {
       return `Поток: над огнемётом «${esc(weapon.name)}» отработана смена (всего ${n}) — Талант Поток для этого оружия доступен.`;
     } catch (e) {
       console.warn("warhammer-dbc | torrent shift mark", e);
-      return `Поток: отметить смену на «${esc(weapon.name)}» не удалось (нет прав на оружие) — пусть отметит Мастер.`;
+      return `Поток: отметить смену на «${esc(weapon.name)}» не удалось (нет прав на оружие) — пусть отметит МИ.`;
     }
   }
 
@@ -1103,14 +1104,14 @@ export class CraftWorkshop extends HandlebarsApplicationMixin(ApplicationV2) {
     proj.courseLog = [...(proj.courseLog || []), { target: T.target.label, teacherDos, students: results }].slice(-10);
     proj.sessionCount = 0;
 
-    await ChatMessage.create({
+    await ChatMessage.create(rollModeData({
       speaker: ChatMessage.getSpeaker({ actor: T.teacher }),
       content: `<div class="wh-craft-msg">
         <div class="wh-craft-msg-head">${craftIcon("teach")}Курс обучения завершён — ${esc(T.teacher.name)}, «${esc(T.target.label)}»</div>
         ${lines.join("")}
       </div>`,
       rolls, sound: CONFIG.sounds.dice
-    });
+    }));
     this.render(false);
   }
 }

@@ -1,0 +1,51 @@
+{
+  "name": "Orbital Reckoner / Знаток орбит",
+  "type": "talent",
+  "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+  "folder": "MYOD0OOi7KxbCTzK",
+  "system": {
+    "description": "<p>Для персонажа космическая механика — открытая книга: он прекрасно понимает, где через неделю будет каждая луна системы. Он получает модификатор +10 к тесту Курса на упреждение. А Действие Прокладка курса может сократить путь не на четверть, а на треть (окр. ▼).</p>",
+    "notes": "Не смоделировано: эффект срабатывает по условию/триггеру корабельного действия (Книга Пустоты v4) — безусловный testMod исказил бы механику, применяясь всегда.",
+    "benefit": "+10 к Курсу на упреждение; Прокладка курса сокращает путь на треть.",
+    "tier": 1,
+    "requirement": "Navigation (Stellar) +10, Logic +10",
+    "aptitudes": [
+      "int",
+      "knowledge"
+    ],
+    "aptSource": "",
+    "aspirations": [],
+    "god": "Тзинч",
+    "specialization": "",
+    "cost": 0,
+    "purchased": false,
+    "granted": false,
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "initMod": 0,
+      "fearRating": 0,
+      "speedMod": 0
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава XII: Таланты, «Пустоход», стр. 164"
+  },
+  "_id": "RsGi8uCtXuwRgC84",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782160740113,
+    "modifiedTime": 1786121976926,
+    "lastModifiedBy": "4Q6l1C4FQOMQVofr"
+  },
+  "_key": "!items!RsGi8uCtXuwRgC84"
+}

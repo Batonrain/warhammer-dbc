@@ -89,6 +89,19 @@ describe("registerHooks() реально подключает делегиров
     expect(opts.rollContext).toBeNull();
   });
 
+  it("genericTest — навык несёт модификатор, групповой навык идёт по рангам исполнителя (аудит 25.12, п.2)", async () => {
+    const executor = actorWithSheet({ characteristics: { int: { total: 40 } }, skills: { awareness: { total: 30 } },
+      groupSkills: { forbiddenLore: [{ specialty: "Демоны", total: 50 }] } });
+    await openDelegatedTestDirect("genericTest", executor, null, { testKind: "skill", skillKey: "awareness", label: "Бдительность", presetModifier: 10 });
+    expect(executor.sheet._rollSkill.mock.calls[0][4].presetModifier).toBe(10);
+    await openDelegatedTestDirect("genericTest", executor, null, {
+      testKind: "groupSkill", group: "forbiddenLore", specialty: "Демоны", label: "Запретные знания: Демоны", presetModifier: -10 });
+    const [, total, , ctx, opts] = executor.sheet._rollSkill.mock.calls[1];
+    expect(total).toBe(50);
+    expect(ctx).toEqual({ group: "forbiddenLore", specialty: "Демоны" });
+    expect(opts.presetModifier).toBe(-10);
+  });
+
   it("genericTest — сопротивление психосиле несёт тег psychicThreat в rollContext (Талант Сопротивление)", async () => {
     const executor = actorWithSheet({ characteristics: { wp: { total: 40 } } });
     const target = { id: "t1", name: "Цель" };

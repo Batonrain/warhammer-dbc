@@ -35,7 +35,8 @@ export class ShipHullData extends foundry.abstract.TypeDataModel {
         powerGen:       num(0, "Генерация Мощности"),
         turnArc:        str("90°", "Угол разворота"),
         weaponCapacity: str("", "Оружейные слоты"),
-        hullIntegrity:  num(0, "Прочность корпуса")
+        hullIntegrity:  num(0, "Прочность корпуса"),
+        crew:           num(0, "Экипаж (чел.)")
       }, { label: "Корпус" }),
       chars: new SchemaField({
         speed:           num(0, "Скорость"),
@@ -43,7 +44,8 @@ export class ShipHullData extends foundry.abstract.TypeDataModel {
         detection:       num(0, "Обнаружение"),
         voidShields:     num(0, "Пустотные щиты"),
         armour:          num(0, "Броня"),
-        turretRating:    num(0, "Рейтинг турелей")
+        turretRating:    num(0, "Рейтинг турелей"),
+        hdw:             num(0, "Крейсерский ход (HDW)")
       }, { label: "Характеристики корабля" })
     };
   }

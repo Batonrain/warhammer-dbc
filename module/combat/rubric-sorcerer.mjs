@@ -248,7 +248,7 @@ export async function defaultSpawnGolemFn(plan) {
     return res;
   }
   if (!game.users?.activeGM) {
-    ui.notifications?.warn("Нет активного Мастера — Голема нужно создать вручную.");
+    ui.notifications?.warn("Нет активного МИ — Голема нужно создать вручную.");
     return { ok: false };
   }
   sendToGM("createGolem", { plan });
@@ -297,7 +297,7 @@ export async function startGolemCreation(master) {
   const content = `
     <p>Свободных душ: <b>${st.free}</b> из ${st.max}. ${st.slot ? "Свободный слот Миньона есть." : "<b>Свободного слота Миньона нет.</b>"}</p>
     <div class="atk-dlg-row"><label>Комплект брони (будет потрачен):</label>
-      <select name="armour" class="pm-input"><option value="">— не тратить (ГМ решает) —</option>${armourRows}</select></div>
+      <select name="armour" class="pm-input"><option value="">— не тратить (МИ решает) —</option>${armourRows}</select></div>
     ${sekhmet ? `<div class="atk-dlg-row"><label title="Сехмет: Голем в Терминаторских Доспехах — выбранная выше броня переходит Голему, +10 WS и S, Regeneration 6, аблативные Раны брони — в Раны"><input type="checkbox" name="terminator"/> Сехмет: Голем в Терминаторских Доспехах (броня из списка выше — Терминаторская)</label></div>` : ""}
     <div class="atk-dlg-row"><label>Оружие, которым вооружить Голема (уйдёт к нему):</label></div>
     <div style="max-height:140px;overflow:auto">${weaponRows || "<i>Оружия нет.</i>"}</div>
@@ -365,7 +365,7 @@ export async function startGolemCreation(master) {
   const lines = [
     `<div class="roll-threshold">Обряд занял ${GOLEM_POSSESSION_HOURS} часов (${await advanceRiteClock(GOLEM_POSSESSION_HOURS)}). Потрачено: ${armour ? esc(armour.name) : "комплект брони не отмечен"}${chosenWeapons.length ? `; оружие Голема: ${chosenWeapons.map(w => esc(w.name)).join(", ")}` : ""}.</div>`,
     `<div class="roll-threshold">Свободных душ осталось: <b>${Math.max(0, st.free - 1)}</b> из ${st.max}. Лояльность Голема ${GOLEM_LOYALTY}${plan.terminatorArmour ? "; Терминаторский Голем: +10 WS и S, Regeneration 6" : ""}.</div>`,
-    res?.relayed ? `<div class="roll-threshold">Голема и токен создаёт Мастер; снаряжение спишется с листа, только когда Голем будет создан.</div>` : ""
+    res?.relayed ? `<div class="roll-threshold">Голема и токен создаёт МИ; снаряжение спишется с листа, только когда Голем будет создан.</div>` : ""
   ];
   await postTestCard(master, {
     icon: ICON(), title: `Повелитель Големов — ${esc(master.name)}`, threshold: statLine, lines,

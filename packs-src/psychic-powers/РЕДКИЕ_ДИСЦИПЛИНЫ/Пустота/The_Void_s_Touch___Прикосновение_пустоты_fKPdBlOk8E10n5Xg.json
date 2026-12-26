@@ -1,0 +1,46 @@
+{
+  "name": "The Void's Touch / Прикосновение пустоты",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "mZfzV6evlOhMNfxp",
+  "system": {
+    "description": "<p>Псайкер вытягивает тепло из пола и стен между собой и врагом. Полоса инея ползёт к цели, всё ускоряясь, и псайкер на ходу меняет её направление.</p><p>Цель в поле зрения получает 1d5 +<strong>PR</strong> E урона, <strong>Pen</strong> 6+<strong>PR</strong>, и 1 уровень Усталости. Укрытие от этой атаки не защищает. От неё можно уклониться, но если в конце уклонения цель касается той же поверхности, её <strong>Dodge</strong> получает −5 за каждый Успех псайкера. Получивший урон проходит тест T +0, при Провале его скорость падает вдвое до конца следующего Раунда.</p>",
+    "notes": "Урон — из карточки; прочие эффекты по тексту применяет МИ/игрок; в списке «Разобрать».",
+    "cost": 200,
+    "discipline": "void",
+    "subtype": "",
+    "powerType": "attack",
+    "shootSubtype": "projectile",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 3,
+    "testChar": "wp",
+    "testMod": 0,
+    "action": "half",
+    "range": "5 м × PR",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "1d5+PR",
+    "damageType": "energy",
+    "penetration": "6+PR",
+    "effect": "Атака, Психический Снаряд, Стрельба. Психотест: W +0. Треб.: PR 3+. Псайкер вытягивает тепло из пола и стен между собой и врагом. Полоса инея ползёт к цели, всё ускоряясь, и псайкер на ходу меняет её направление. Цель в поле зрения получает 1d5 +PR E урона, Pen 6+PR, и 1 уровень Усталости. Укрытие от этой атаки не защищает. От неё можно уклониться, но если в конце уклонения цель касается той же поверхности, её Dodge получает −5 за каждый Успех псайкера. Получивший урон проходит тест T +0, при Провале его скорость падает вдвое до конца следующего Раунда.",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Новые дисциплины», стр. 183"
+  },
+  "_id": "fKPdBlOk8E10n5Xg",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!fKPdBlOk8E10n5Xg"
+}

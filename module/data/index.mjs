@@ -60,6 +60,7 @@ import { SquadData }       from "./actor/squad.mjs";
 import { FormationData }   from "./actor/formation.mjs";
 import { ShipData }       from "./actor/ship.mjs";
 import { StarSystemData } from "./actor/star-system.mjs";
+import { PlanetData } from "./actor/planet.mjs";
 import { CharacterData }  from "./actor/character.mjs";
 
 /** Тип предмета → класс схемы. Раскладывается в CONFIG.Item.dataModels в init. */
@@ -134,6 +135,7 @@ export const ACTOR_DATA_MODELS = {
   // Корабль и звёздная система (wdbc-ff4.1.8)
   ship:        ShipData,
   starSystem:  StarSystemData,
+  planet:      PlanetData,
   // Персонаж последним (wdbc-ff4.1.9)
   character:   CharacterData
 };

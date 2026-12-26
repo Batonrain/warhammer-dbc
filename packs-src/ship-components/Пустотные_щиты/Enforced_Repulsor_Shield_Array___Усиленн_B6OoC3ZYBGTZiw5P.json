@@ -11,8 +11,8 @@
     "rarity": 5,
     "quality": "common",
     "hulls": "Линкоры",
-    "aspects": "",
-    "description": "",
+    "aspects": "Archeotech, Repulsion Effect",
+    "description": "<p>Древняя и редкая модификация множественного массива пустотных щитов, сочетающая репульсивный эффект и большое число пустотных щитов.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -22,6 +22,9 @@
     "modChar": "voidShields",
     "modValue": 4,
     "shipProps": [
+      {
+        "key": "archeotech"
+      },
       {
         "key": "repulsionEffect"
       }
@@ -49,7 +52,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пустотные щиты», стр. 57"
   },
   "_id": "B6OoC3ZYBGTZiw5P",
   "effects": [],

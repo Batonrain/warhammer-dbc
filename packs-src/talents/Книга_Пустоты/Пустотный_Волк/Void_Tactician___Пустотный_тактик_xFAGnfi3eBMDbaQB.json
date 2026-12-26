@@ -1,0 +1,51 @@
+{
+  "name": "Void Tactician / Пустотный тактик",
+  "type": "talent",
+  "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+  "folder": "HaggfreEznYtJu21",
+  "system": {
+    "description": "<p><strong>Уровень: 3, Бог: Тзинч | Скл.: </strong><strong>BS</strong><strong>, </strong><strong>Knw</strong></p><p>Персонаж мыслит в трёх измерениях пустоты и видит бой кораблей как единое целое. Он получает +10 к тестам <strong>BS</strong> при Стрельбе из корабельных орудий.</p>",
+    "notes": "Не смоделировано: эффект срабатывает по условию/триггеру корабельного действия (Книга Пустоты v4) — безусловный testMod исказил бы механику, применяясь всегда.",
+    "benefit": "+10 к BS при Стрельбе из корабельных орудий.",
+    "tier": 3,
+    "requirement": "I 35",
+    "aptitudes": [
+      "bs",
+      "knowledge"
+    ],
+    "aptSource": "",
+    "aspirations": [],
+    "god": "Тзинч",
+    "specialization": "",
+    "cost": 0,
+    "purchased": false,
+    "granted": false,
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "initMod": 0,
+      "fearRating": 0,
+      "speedMod": 0
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава XII: Таланты, «Пустотный волк», стр. 167"
+  },
+  "_id": "xFAGnfi3eBMDbaQB",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782160740113,
+    "modifiedTime": 1786121976926,
+    "lastModifiedBy": "4Q6l1C4FQOMQVofr"
+  },
+  "_key": "!items!xFAGnfi3eBMDbaQB"
+}

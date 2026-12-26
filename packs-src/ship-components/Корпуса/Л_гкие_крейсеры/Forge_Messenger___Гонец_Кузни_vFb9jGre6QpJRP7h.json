@@ -6,30 +6,37 @@
   "system": {
     "hullClass": "Лёгкие крейсеры",
     "sp": 55,
-    "rarity": 0,
+    "rarity": 2,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "",
+    "aspects": "Thrust (+3)",
     "description": "",
     "notes": "",
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "thrust",
+        "rating": 3
+      }
+    ],
     "hull": {
-      "spaceMax": 42,
+      "spaceMax": 46,
       "powerGen": 0,
       "turnArc": "45°",
-      "weaponCapacity": "Н1, ПБ1, ЛБ1, НП1",
-      "hullIntegrity": 50
+      "weaponCapacity": "Н1, НП1, ПБ1, ЛБ1",
+      "hullIntegrity": 50,
+      "crew": 34000
     },
     "chars": {
       "speed": 4,
       "manoeuvrability": -5,
-      "detection": 12,
+      "detection": 2,
       "voidShields": 0,
       "armour": 18,
-      "turretRating": 2
+      "turretRating": 2,
+      "hdw": 8
     },
-    "bookSource": "DoomBC — Книга Пустоты, Лёгкие крейсеры, стр. 129-141"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Лёгкие крейсеры», стр. 26"
   },
   "_id": "vFb9jGre6QpJRP7h",
   "effects": [],

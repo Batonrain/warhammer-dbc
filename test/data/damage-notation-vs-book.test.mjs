@@ -127,10 +127,14 @@ describe("тип и подвид урона — как в книжной таб�
         if (!groups.length) continue;
         const profiles = Array.isArray(s.profiles) ? s.profiles : [];
         const ownDice = [normDice(s.damage), ...profiles.map(pr => normDice(pr.damage))];
+        // Книга иногда даёт режимы отдельными строками («Сейсмическая Пушка (режим 1)/(режим 2)», core стр. 171):
+        // бросок профиля ищется во всех группах того же имени.
+        const sameName = [...new Set(nameKeys(doc.name).flatMap(k => rows.get(k) ?? []))]
+          .filter(r => NAME_COLLISIONS.get(doc.name) !== r.book).flatMap(r => r.group?.modes ?? []);
         const issuesOf = group => {
           const issues = [];
           for (const pr of profiles) {
-            const modes = group.modes.filter(m => m.dice.includes(normDice(pr.damage)));
+            const modes = (group.modes.some(m => m.dice.includes(normDice(pr.damage))) ? group.modes : sameName).filter(m => m.dice.includes(normDice(pr.damage)));
             if (!modes.length) { issues.push(`режим «${pr.label}» ${pr.damage} — в книге нет такого броска`); continue; }
             if (!modes.some(m => m.type === pr.damageType && m.sub === (pr.damageSubtype || "")))
               issues.push(`режим «${pr.label}»: ${pr.damageType}/${pr.damageSubtype || "-"}, книга «${modes[0].raw}»`);

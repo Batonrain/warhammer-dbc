@@ -1,38 +1,21 @@
-{{!-- Обёртка — <div>: форма теперь корневой элемент окна (ApplicationV2,
-     PARTS.body.root=true) — классы/стиль корня сюда не попадают на реальный
-     DOM (см. character-sheet.hbs/daemon-sheet.hbs и skill dbc-housing).
-     Раньше здесь висели dp-god-{{dp.godKey}} и инлайн --gc/--gc2/--glow —
-     они НИКОГДА не применялись (тот же баг, что и у Демона, найден и
-     исправлен при wdbc-xzvt): любой Демон-Принц красился в дефолт
-     «Неделимый» независимо от Патрона. Теперь класс/переменные навешивает
-     demon-prince-sheet.mjs → _applyDpTheme() на this.element после рендера.
+{{!-- Лист Принца Демона: раскладка «Стойка» (как у Персонажа, styles/sheets/actor-slate.css) —
+     слева стойка (сигил Патрона, имя, эпитет, Бесчестие, Фавор, действия, навигация), справа
+     страница. Патрон, Предсказание, Происхождение, смертное и Истинное Имя — на «Досье».
 
-     .cog-frame/.cog-rivet/.cog-plate-row/.cog-screen/.cog-status-row —
-     обшивка «инфопланшет» (wdbc-xzvt), тот же слой styles/sheets/
-     actor-housing.css. .screen-status-line сюда НЕ идёт — по мокапу
-     Демон/Демон-Принц эту строку не получают. --}}
+     Обёртка — <div>: PARTS.body.root=true отбрасывает классы и стиль корня. Цвет Патрона
+     навешивает demon-prince-sheet.mjs → _applyDpTheme(); cog-frame и wh-slate —
+     actor-sheet.mjs (_applyThemeClasses). Шильдик и светодиоды — в заголовке окна. --}}
 <div class="warhammer-dbc demon-prince">
   <div class="cog-rivet tl"></div>
   <div class="cog-rivet tr"></div>
   <div class="cog-rivet bl"></div>
   <div class="cog-rivet br"></div>
 
-  <div class="cog-plate-row">
-    <span class="cog-plate">Инфопланшет модели XIL</span>
-    <div class="cog-leds">
-      <i class="cog-led cog-led-green on"></i>
-      <i class="cog-led cog-led-amber {{#if (eq actor.system.wounds.tier "heavy")}}on{{/if}}"></i>
-      <i class="cog-led cog-led-red {{#if (eq actor.system.wounds.tier "dying")}}on{{/if}}"></i>
-    </div>
-  </div>
-
-  <div class="cog-screen">
-  {{!-- ── ШАПКА-АПОФЕОЗ: чистый Варп ────────────────────────────────────── --}}
-  <header class="dp-header">
-    <div class="dp-warp-layer dp-warp-a"></div>
-    <div class="dp-warp-layer dp-warp-b"></div>
-    <div class="dp-warp-veins"></div>
-    <div class="dp-header-content">
+  <div class="cog-screen b-screen">
+  <i class="b-glass"></i>
+  {{!-- ── СТОЙКА ─────────────────────────────────────────────────────────── --}}
+  <aside class="b-rail dp-rail">
+    <div class="b-portrait-box dp-portrait">
       <div class="dp-sigil" data-action="dpAvatar" title="{{dp.god.label}} — {{dp.god.epithet}} · клик, чтобы сменить аватар (ПКМ — вернуть сигил)">
         <div class="dp-sigil-ring"></div>
         <div class="dp-sigil-ring dp-sigil-ring2"></div>
@@ -42,84 +25,116 @@
         <div class="dp-sigil-mask" style="-webkit-mask:url('{{dp.god.sigil}}') center/contain no-repeat; mask:url('{{dp.god.sigil}}') center/contain no-repeat;"></div>
         {{/if}}
       </div>
+    </div>
+    <input class="actor-name b-name" style="--len:{{actor.name.length}}" name="name" type="text" value="{{actor.name}}" placeholder="Имя Демон-Принца" aria-label="Имя"/>
+    <div class="b-sub dp-epithet">{{dp.god.epithet}}</div>
 
-      <div class="dp-id">
-        <input type="text" class="dp-name" name="name" value="{{actor.name}}" placeholder="Имя Демон-Принца"/>
-        <div class="dp-epithet">{{dp.god.epithet}}</div>
-        <div class="dp-selrow">
-          <label>Патрон
-            <select name="system.allegiance">{{#each dp.godOptions as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select>
-          </label>
-          {{#if divination}}<label class="dp-homeworld" title="Предсказание судьбы">Предсказание
-            <select class="dv-select"><option value="">— не выбрано —</option><option value="random">🎲 Бросить к100</option>{{#each divination.options as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}} data-effect="{{o.effect}}">{{o.name}}</option>{{/each}}</select>
-          </label>{{/if}}
-          {{#if homeworld}}<label class="dp-homeworld" title="Родной мир: три модификатора Характеристик и Особенность">Происхождение
-            <select class="hw-select"><option value="">— не выбрано —</option><option value="random">🎲 Выбрать случайно</option>{{#each homeworld.options as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}} data-mods="{{o.chars}}" data-effect="{{o.effect}}">{{o.label}} ({{o.chars}})</option>{{/each}}</select>
-          </label>{{/if}}
-          <label title="Имя в смертной жизни">Смертное имя
-            <input type="text" name="system.dp.mortalName" value="{{dp.mortalName}}" placeholder="— забыто —"/>
-          </label>
-          <label class="dp-inst" title="Рейтинг Warp Instability">Нестабильн.
-            <input type="number" name="system.instabilityRating" value="{{dp.instability}}" min="0"/>
-          </label>
-          <label class="dp-psy-cb" title="Демонический Псайкер — вкладка МИСТИКА">
+    {{#if dp.infamy}}
+    <button type="button" class="b-fate" data-action="infamyToggle" aria-expanded="false" title="Очки Бесчестия. Нажмите, чтобы открыть, на что их потратить">
+      <span class="bar-fate-label">Бесчестие</span>
+      <span class="fate-pips">{{#each dp.infamy.ipPips as |on|}}<i class="fate-pip{{#if on}} on{{/if}}"></i>{{/each}}</span>
+      <span class="bar-fate-val">{{dp.infamy.ip}}<i>/{{dp.infamy.ipMax}}</i></span>
+    </button>
+    {{/if}}
+
+    <div class="header-resources">
+      <div class="header-cell dp-favor-cell" title="Фавор — милость патрона. Тратится на Демонические Дары.">
+        <label>Фавор</label>
+        <div class="fate-values dp-favor">
+          <button type="button" class="wh-slot-btn dp-favor-minus" data-action="dpFavorMinus" title="−1 Фавор">−</button>
+          <b class="dp-favor-value">{{dp.favor}}</b>
+          <button type="button" class="wh-slot-btn dp-favor-plus" data-action="dpFavorPlus" title="+1 Фавор">+</button>
+        </div>
+        <div class="dp-favor-pips">{{#each dp.favorPips as |on|}}<span class="dp-pip {{#if on}}on{{/if}}"></span>{{/each}}</div>
+      </div>
+      <div class="header-cell"><label>Раны</label><b>{{system.wounds.value}}<small>/{{system.wounds.max}}</small></b></div>
+      <div class="header-cell">
+        <label title="Рейтинг Warp Instability">Нестабильность</label>
+        <div class="fate-values"><input type="number" name="system.instabilityRating" value="{{dp.instability}}" min="0"/></div>
+      </div>
+      <div class="header-cell"><label>Размер</label><b>{{system.size}}</b></div>
+    </div>
+
+    <div class="b-acts">
+      <button type="button" class="b-main dp-instability-btn" data-action="dpInstability" title="Тест Варп-Нестабильности (W)">Тест Нестабильности</button>
+      <button type="button" class="dp-favor-escape-btn" data-action="dpFavorEscape" title="1 Фавор: избежать изгнания в Варп">Спасение</button>
+      <button type="button" class="dp-instability-btn horde-convert-btn" data-action="convertToHorde" title="Создать копию этого Принца как Орду: Раны станут Магнитудой, Характеристики, Навыки, Таланты, Черты и снаряжение переедут">В Орду</button>
+    </div>
+
+    {{!-- Класс tabs обязателен: по нему ядро находит навигацию в changeTab. --}}
+    <nav class="tabs b-nav" data-group="primary">
+      <div class="b-group"><div class="b-group-title">Принц</div>
+        <a class="b-item {{#if (eq tab "dossier")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="dossier" title="Патрон, Предсказание, Происхождение, Истинное Имя">Досье</a>
+        <a class="b-item {{#if (eq tab "stats")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="stats">Показатели</a>
+        <a class="b-item {{#if (eq tab "abilities")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="abilities">Способности</a>
+        <a class="b-item {{#if (eq tab "advance")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="advance">Развитие</a>
+        <a class="b-item dp-tab-apotheosis {{#if (eq tab "apotheosis")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="apotheosis" title="Фавор, Дары, Возвышение">Апофеоз</a>
+        <a class="b-item {{#if (eq tab "notes")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="notes">Записи</a>
+      </div>
+      <div class="b-group"><div class="b-group-title">Бой</div>
+        <a class="b-item {{#if (eq tab "combat")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="combat">Бой</a>
+        <a class="b-item {{#if (eq tab "effects")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="effects">Тело</a>
+      </div>
+      {{#if (or dp.showPsy psyPowers.length)}}
+      <div class="b-group"><div class="b-group-title">Силы</div>
+        <a class="b-item {{#if (eq tab "psy")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="psy">Мистика</a>
+      </div>
+      {{/if}}
+      <div class="b-group"><div class="b-group-title">Мир</div>
+        <a class="b-item {{#if (eq tab "social")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="social">Социум</a>
+        <a class="b-item {{#if (eq tab "gear")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="gear">Снаряжение</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="sheet-body">
+    {{!-- Очки Бесчестия (корбук 438) нужны в миг траты: полоса открывается из стойки. --}}
+    {{#if dp.infamy}}<div class="b-infamy-panel">{{> "systems/warhammer-dbc/templates/actor/parts/infamy-strip.hbs" dp.infamy}}</div>{{/if}}
+
+    {{!-- ── ДОСЬЕ: кто этот Принц ─────────────────────────────────────────── --}}
+    <div class="tab dossier-tab dp-dossier {{#if (eq tab "dossier")}}active{{/if}}" data-tab="dossier" data-group="primary">
+      <section class="dos-part">
+        <h3 class="dos-head">Личность</h3>
+        <div class="dos-row"><small>Патрон</small>
+          <select name="system.allegiance">{{#each dp.godOptions as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select>
+        </div>
+        <div class="dos-row"><small>Смертное имя</small>
+          <input type="text" name="system.dp.mortalName" value="{{dp.mortalName}}" placeholder="— забыто —" title="Имя в смертной жизни"/>
+        </div>
+        {{#if homeworld}}
+        <div class="dos-row" title="Родной мир: три модификатора Характеристик и Особенность"><small>Происхождение</small>
+          <select class="hw-select"><option value="">— не выбрано —</option><option value="random">🎲 Выбрать случайно</option>{{#each homeworld.options as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}} data-mods="{{o.chars}}" data-effect="{{o.effect}}">{{o.label}} ({{o.chars}})</option>{{/each}}</select>
+        </div>
+        {{/if}}
+        {{#if divination}}
+        <div class="dos-row" title="Предсказание судьбы"><small>Предсказание</small>
+          <select class="dv-select"><option value="">— не выбрано —</option><option value="random">🎲 Бросить к100</option>{{#each divination.options as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}} data-effect="{{o.effect}}">{{o.name}}</option>{{/each}}</select>
+        </div>
+        {{/if}}
+        <div class="dos-row"><small>Пси-пробуждение</small>
+          <label class="dos-check dp-psy-cb" title="Демонический Псайкер — вкладка МИСТИКА">
             <input type="checkbox" name="system.isPsyker" {{#if dp.showPsy}}checked{{/if}}/> Псайкер
           </label>
         </div>
-        {{!-- Фракции переехали на вкладку СОЦИУМ: там карточка с аватаром, описанием и переходом на предмет. --}}
-      </div>
+      </section>
 
-      <div class="dp-vitals">
-        <div class="dp-favor" title="Фавор — милость патрона. Тратится на Демонические Дары.">
-          <span class="dp-favor-label">ФАВОР</span>
-          <button type="button" class="dp-favor-minus" data-action="dpFavorMinus" title="−1 Фавор">−</button>
-          <span class="dp-favor-value">{{dp.favor}}</span>
-          <button type="button" class="dp-favor-plus" data-action="dpFavorPlus" title="+1 Фавор">+</button>
+      {{!-- Истинное Имя: слоги-руны бегут цветом бога. --}}
+      <section class="dos-part dp-truename-part">
+        <h3 class="dos-head">Истинное Имя <span>слоги: 5 или 1 за каждые 20 Inf при Возвышении</span></h3>
+        <div class="dos-row"><small>Имя</small>
+          <input type="text" class="dp-truename-input" name="system.trueName" value="{{dp.trueName}}" placeholder="— непроизносимо —" title="Истинное Имя даёт власть над демоном"/>
+          <label class="dos-check dp-tn-cb"><input type="checkbox" name="system.trueNameKnown" {{#if dp.trueNameKnown}}checked{{/if}}/> раскрыто смертным</label>
         </div>
-        <div class="dp-favor-pips">
-          {{#each dp.favorPips as |on|}}<span class="dp-pip {{#if on}}on{{/if}}"></span>{{/each}}
+        <div class="dos-row"><small>Слоги</small>
+          <div class="dp-syllables" title="Слоги Истинного Имени">
+            {{#each dp.sylRunes as |r|}}<span class="dp-rune" style="animation-delay:{{@index}}00ms">{{r}}</span>{{/each}}
+            <input type="number" name="system.dp.syllables" value="{{dp.syllables}}" min="0" title="Число слогов"/>
+          </div>
         </div>
-        <div class="dp-vrow"><span>Раны</span><b>{{system.wounds.value}}/{{system.wounds.max}}</b></div>
-        <div class="dp-vrow"><span>Размер</span><b>{{system.size}}</b></div>
-        <div class="dp-btns">
-          <button type="button" class="dp-instability-btn" data-action="dpInstability" title="Тест Варп-Нестабильности (W)">Нестабильность</button>
-          <button type="button" class="dp-favor-escape-btn" data-action="dpFavorEscape" title="1 Фавор: избежать изгнания в Варп">Спасение</button>
-          <button type="button" class="dp-instability-btn horde-convert-btn" data-action="convertToHorde" title="Создать копию этого Принца как Орду: Раны станут Магнитудой, Характеристики, Навыки, Таланты, Черты и снаряжение переедут">В Орду</button>
-        </div>
-      </div>
+      </section>
+      {{!-- Фракции — на вкладке СОЦИУМ: там карточка с аватаром, описанием и переходом на предмет. --}}
     </div>
-  </header>
 
-  {{!-- Истинное Имя: слоги-руны бегут цветом бога --}}
-  <div class="dp-truename-strip">
-    <label class="dp-truename" title="Истинное Имя даёт власть над демоном. Слоги: 5 или 1 за каждые 20 Inf при Возвышении.">
-      ИСТИННОЕ ИМЯ
-      <input type="text" name="system.trueName" value="{{dp.trueName}}" placeholder="— непроизносимо —"/>
-    </label>
-    <div class="dp-syllables" title="Слоги Истинного Имени">
-      {{#each dp.sylRunes as |r|}}<span class="dp-rune" style="animation-delay:{{@index}}00ms">{{r}}</span>{{/each}}
-      <input type="number" name="system.dp.syllables" value="{{dp.syllables}}" min="0" title="Число слогов"/>
-    </div>
-    <span class="dp-tn-cb"><input type="checkbox" name="system.trueNameKnown" {{#if dp.trueNameKnown}}checked{{/if}}/> раскрыто смертным</span>
-  </div>
-
-  {{!-- ── ОЧКИ БЕСЧЕСТИЯ (корбук 438): общий партиал, тема Бога --}}
-  {{> "systems/warhammer-dbc/templates/actor/parts/infamy-strip.hbs" dp.infamy}}
-
-  {{!-- ── ВКЛАДКИ ─────────────────────────────────────────────────────────── --}}
-  <nav class="sheet-tabs tabs" data-group="primary">
-    <a class="item {{#if (eq tab "stats")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="stats">ПОКАЗАТЕЛИ</a>
-    <a class="item {{#if (eq tab "combat")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="combat">БОЙ</a>
-    <a class="item {{#if (eq tab "effects")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="effects">ТЕЛО</a>
-    <a class="item {{#if (eq tab "abilities")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="abilities">СПОСОБНОСТИ</a> <a class="item {{#if (eq tab "social")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="social">СОЦИУМ</a>
-    {{#if (or dp.showPsy psyPowers.length)}}<a class="item {{#if (eq tab "psy")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="psy">МИСТИКА</a>{{/if}}
-    <a class="item {{#if (eq tab "gear")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="gear">СНАРЯЖЕНИЕ</a>
-    <a class="item {{#if (eq tab "advance")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="advance">РАЗВИТИЕ</a>
-    <a class="item dp-tab-apotheosis {{#if (eq tab "apotheosis")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="apotheosis">АПОФЕОЗ</a>
-    <a class="item {{#if (eq tab "notes")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="notes">ЗАПИСИ</a>
-  </nav>
-
-  <div class="sheet-body">
     {{> "systems/warhammer-dbc/templates/actor/parts/tab-stats.hbs"}}
     {{> "systems/warhammer-dbc/templates/actor/parts/tab-combat.hbs"}}
     {{> "systems/warhammer-dbc/templates/actor/parts/tab-effects.hbs"}}
@@ -291,5 +306,4 @@
   </div>
   </div>
 
-  <div class="cog-status-row"></div>
 </div>

@@ -5,17 +5,17 @@
   "folder": "XQTwqV10jlH7dy8I",
   "system": {
     "kind": "drive",
-    "power": -50,
+    "power": -54,
     "space": 0,
     "sp": 5,
     "rarity": 5,
     "quality": "common",
     "hulls": "Рейдеры, Фрегаты",
-    "aspects": "",
-    "description": "",
+    "aspects": "Xenotech (Eldar/D), External, Self-Sustaining, Shooting On The Move, Fast (+2), Maneuverable (+5)",
+    "description": "<p>Аэльдари презирают использование грубых плазменных двигателей. Вместо этого, их суда скользят через пустоту, пользуясь энергией света звёзд, пойманной большими солнечными парусами, похожими на крылья. Солнечные паруса приводят судно в движение и обеспечивают его энергией. Опытный экипаж успевает спрятать их, резко замедляясь для удара по врагу, и вновь поднять для мгновенного продолжения маневрирования.</p>",
     "notes": "",
     "essential": true,
-    "external": false,
+    "external": true,
     "damaged": false,
     "lcBonus": 0,
     "pcBonus": 0,
@@ -23,13 +23,26 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "xenotech"
+        "key": "xenotech",
+        "rating": "Eldar",
+        "rating2": "D"
       },
       {
         "key": "external"
       },
       {
+        "key": "selfSustaining"
+      },
+      {
         "key": "shootingOnMove"
+      },
+      {
+        "key": "fast",
+        "rating": 2
+      },
+      {
+        "key": "maneuverable",
+        "rating": 5
       }
     ],
     "hull": {
@@ -55,7 +68,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Плазменные двигатели», стр. 53"
   },
   "_id": "yre6udmLFNQejw2O",
   "effects": [],

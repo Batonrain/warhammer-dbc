@@ -6,11 +6,11 @@
   "system": {
     "hullClass": "Лёгкие крейсеры",
     "sp": 55,
-    "rarity": 0,
+    "rarity": 2,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Молот Черепов (нос), 1/5. Vicious Design (1). Особое",
+    "aspects": "Orbital Strike (10), In-build (Бомбардировочное орудие «Молот Черепов» (Н), 1/3), Vicious Design (1), Thrust (+1)",
     "description": "",
     "notes": "",
     "shipProps": [
@@ -19,29 +19,36 @@
         "rating": 10
       },
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Бомбардировочное орудие «Молот Черепов» (Н), 1/3"
       },
       {
         "key": "viciousDesign",
         "rating": 1
+      },
+      {
+        "key": "thrust",
+        "rating": 1
       }
     ],
     "hull": {
-      "spaceMax": 60,
+      "spaceMax": 64,
       "powerGen": 0,
       "turnArc": "45°",
-      "weaponCapacity": "Н1, НП1, ЛБ1,ПБ1",
-      "hullIntegrity": 56
+      "weaponCapacity": "Н1, НП1, ПБ1, ЛБ1",
+      "hullIntegrity": 56,
+      "crew": 40000
     },
     "chars": {
       "speed": 8,
       "manoeuvrability": 15,
-      "detection": 20,
+      "detection": 10,
       "voidShields": 0,
       "armour": 18,
-      "turretRating": 1
+      "turretRating": 1,
+      "hdw": 8
     },
-    "bookSource": "DoomBC — Книга Пустоты, Лёгкие крейсеры, стр. 129-141"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Лёгкие крейсеры», стр. 26"
   },
   "_id": "LIUVYhUS7l9dxH9Y",
   "effects": [],

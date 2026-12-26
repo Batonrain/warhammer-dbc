@@ -50,6 +50,7 @@ const ISOLATED = fs.readdirSync("test", { recursive: true })
 // взять старый код.
 const INLINE_MJS = String.raw`^(?!.*node_modules).*\.mjs$`;
 const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, ch => "\\" + ch);
+const toArr = v => v == null ? [] : Array.isArray(v) ? v : [v];
 const nativeModules = {
   name: "wdbc-native-module",
   configureVitest({ project, vitest }) {
@@ -62,7 +63,14 @@ const nativeModules = {
     }
     const dirs = escapeRe(project.config.root.replaceAll("\\", "/") + "/") + "(?:module|test)/";
     deps.inline[i] = new RegExp(String.raw`^(?!.*node_modules)(?!.*${dirs}).*\.mjs$`, "i");
-    deps.external = [...(deps.external ?? []), new RegExp(String.raw`${dirs}.*\.mjs$`, "i")];
+    // setup-файлы — мимо внешних: vitest перезапускает их перед каждым файлом.
+    // Его исключение (server.deps.inlineFiles) на Windows не срабатывает, если в
+    // пути пробел («Foundry VTT»): там file://-адрес с %20, а сверяется с пробелом.
+    // Тогда Node грузил их один раз на воркер, сброс глобалей между файлами не
+    // шёл, и тысячи тестов падали ложно («game is not defined»).
+    const setups = toArr(project.config.setupFiles).map(f => escapeRe(String(f).replaceAll("\\", "/").split("/").pop()));
+    const skipSetup = setups.length ? String.raw`(?!.*/(?:${setups.join("|")})$)` : "";
+    deps.external = [...(deps.external ?? []), new RegExp(String.raw`${dirs}${skipSetup}.*\.mjs$`, "i")];
   }
 };
 

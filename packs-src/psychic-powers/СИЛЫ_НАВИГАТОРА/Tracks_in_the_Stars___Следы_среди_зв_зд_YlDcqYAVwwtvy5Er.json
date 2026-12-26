@@ -1,0 +1,43 @@
+{
+  "name": "Tracks in the Stars / Следы среди звёзд",
+  "type": "navigatorPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/navigatorpower.svg",
+  "folder": "44Ml1MZpocd19DOu",
+  "system": {
+    "notes": "",
+    "isSustained": false,
+    "sustainedDegree": null,
+    "damage": "",
+    "damageType": "energy",
+    "penetration": 0,
+    "xpCost": 250,
+    "requirement": "Psyniscience +10",
+    "action": "half",
+    "sustainable": true,
+    "testChar": "per",
+    "testMod": 0,
+    "opposed": false,
+    "range": "2×P.b. ПЕ",
+    "powerKind": "Концентрация, Ментальное",
+    "effect": "Идёт по варп-следу корабля недельной/месячной/годичной давности",
+    "description": "<p>Когда корабль движется, и в обычном космосе, и в варпе, он оставляет среди звёзд слабый след — медленно гаснущую тень варп-двигателя. Полагаясь на третий глаз, навигатор может видеть этот след и идти по нему.</p><p>Используя тест P +0, навигатор может взять варп-след корабля в обычном космосе так же, как если бы он использовал навык Survival. Навигатор способен взять след, оставленный количество недель (+0), месяцев (−10) или лет (−30) назад, не превышающее его <strong>P</strong><strong>.</strong><strong>b</strong><strong>.</strong>, хотя размеры и мощность корабля могут изменить это ограничение. Этот след должен проходить в 2×P.b. пустотных единиц от корабля навигатора.</p><p><em>Поддержание «Свободное»: можно поддерживать, применяя другие Силы навигатора.</em></p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Силы навигаторов», стр. 153"
+  },
+  "_id": "YlDcqYAVwwtvy5Er",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!YlDcqYAVwwtvy5Er"
+}

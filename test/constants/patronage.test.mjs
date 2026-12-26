@@ -55,7 +55,7 @@ describe("Бог Таланта (из TALENT_LIBRARY)", () => {
     expect(talentGodKeyOf("Combat Sense / Чувство Боя")).toBe("undivided");
     expect(talentGodKeyOf("Lightning Reflexes / Молниеносные Рефлексы")).toBe("slaanesh");
   });
-  it("незнакомое имя (Элитный Архетип, руками заведённый ГМом) — Неделимый/Нейтрально", () => {
+  it("незнакомое имя (Элитный Архетип, руками заведённый МИ) — Неделимый/Нейтрально", () => {
     expect(talentGodKeyOf("Такого таланта нет")).toBe("undivided");
   });
   // Цену считает подпись Бога из пака: английский ключ («khorne») словарь

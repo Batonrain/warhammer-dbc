@@ -54,7 +54,7 @@ export function thrallWyrdButtonHtml(psyker) {
 
 /** Клик: проверки, Реакция, смерть Тралл-Вирда, карточка. */
 export async function useThrallWyrd(message, psyker) {
-  if (!psyker?.isOwner) { ui.notifications?.warn("Приказывает владелец псайкера (или ГМ)."); return false; }
+  if (!psyker?.isOwner) { ui.notifications?.warn("Приказывает владелец псайкера (или МИ)."); return false; }
   const range = thrallWyrdRange(psyker);
   const { measureTokens } = await import("./tactical-map.mjs");
   const myTok = psyker.getActiveTokens?.()?.[0];

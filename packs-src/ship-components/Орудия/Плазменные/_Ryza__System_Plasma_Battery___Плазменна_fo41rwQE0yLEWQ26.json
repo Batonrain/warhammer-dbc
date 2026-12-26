@@ -11,8 +11,8 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "",
-    "description": "",
+    "aspects": "Vapourisation",
+    "description": "<p>Эти орудия — редкие и дорогие работы плазменных дел мастеров Ризы. Их энергопотребление велико, но эффективность ей соответствует.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -47,9 +47,11 @@
       "damage": "1d10+4",
       "crit": 4,
       "range": 5,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 66"
   },
   "_id": "fo41rwQE0yLEWQ26",
   "effects": [],

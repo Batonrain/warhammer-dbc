@@ -40,7 +40,7 @@ export async function sharedPainOffer(actor, netDamage) {
   const left = (Number(dw.value) || 0) - (net - 1);
   if (hasPool) upd["system.possession.demonWounds.value"] = left;
   if (Object.keys(upd).length) await actor.update(upd);
-  const tail = !hasPool ? "(ГМ учитывает)"
+  const tail = !hasPool ? "(МИ учитывает)"
     : left < 0 ? `— Раны демона ${left}: Одержимый выходит из Проявления и не войдёт, пока демон не восстановит 1 Рану`
     : `— Раны демона ${left}/${dw.max}`;
   return { net: 1, note: `👥 Общая Боль: Очко Бесчестия, непоглощённый урон ${net} → 1; ${net - 1} урона принимает дух демона ${tail}.` };

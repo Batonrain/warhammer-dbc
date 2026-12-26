@@ -8,11 +8,11 @@
     "power": 6,
     "space": 7,
     "sp": 5,
-    "rarity": 5,
+    "rarity": 4,
     "quality": "common",
     "hulls": "Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "Location Requirements: Н",
-    "description": "",
+    "aspects": "Archeotech, Location Requirements (Н), Slow Reload, Core Architecture, Aimer (+5)",
+    "description": "<p>Одно из редчайших нова-орудий, чьи гравиметрические импеллеры откалиброваны с точностью, недостижимой для современных верфей. Снаряд «Юпитера» разрывается почти точно там, куда его послал канонир.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -36,7 +36,8 @@
         "key": "coreArchitecture"
       },
       {
-        "key": "explosive"
+        "key": "aimer",
+        "rating": 5
       }
     ],
     "hull": {
@@ -60,9 +61,12 @@
       "damage": "2d5+7",
       "crit": 0,
       "range": 35,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 6,
+      "gr": 20,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Нова-орудия», стр. 66"
   },
   "_id": "D19c32fKMwV9YiwE",
   "effects": [],

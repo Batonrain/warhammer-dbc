@@ -76,7 +76,8 @@ export const RITUAL_ITEM_TYPES = [
   { key: "control",      label: "Контроль" },
   { key: "witchWard",    label: "Ведьмограждение" },
   { key: "necromancy",   label: "Некромантия" },
-  { key: "archetype",    label: "Архетипа" }
+  { key: "archetype",    label: "Архетипа" },
+  { key: "void",         label: "Пустота" }
 ];
 export const RITUAL_ITEM_TYPES_MAP = Object.fromEntries(RITUAL_ITEM_TYPES.map(t => [t.key, t]));
 
@@ -153,7 +154,7 @@ export const WARP_AVERSION = [
     text: "Сырые энергии Варпа поражают тело и душу: попадание 2d10 E, Pen 2, Warp Weapon (нельзя Избегать, игнорирует силовые щиты) + 1d10 Порчи.",
     damage: "2d10", corruption: "1d10" },
   { min: 91,  max: 100, key: "assault",    name: "Нападение",
-    text: "Низший демон по выбору ГМа манифестируется в центре ритуала в Истинной Форме, уничтожая круги. Враждебен и иммунен к Владычеству. Если ритуал был на призыв — приходит именно тот демон." },
+    text: "Низший демон по выбору МИ манифестируется в центре ритуала в Истинной Форме, уничтожая круги. Враждебен и иммунен к Владычеству. Если ритуал был на призыв — приходит именно тот демон." },
   { min: 101, max: 120, key: "possession", name: "Одержимость",
     text: "Случайный Герольд/Демон-Принц/Высший Демон манифестируется в Истинной Форме, нематериален (Incorporeal + Possession), игнорирует круги и атакует Ритуалиста Одержимостью. Не покидает помещение, кроме как в хосте." },
   { min: 121, max: 9999, key: "consumed",  name: "Поглощён",
@@ -222,10 +223,9 @@ export function specMatches(label, spec) {
 function resolveSkillValue(skills, scope, key, specialty) {
   if (scope === "group" && key) {
     const pref = `group:${key}:`;
-    const match = skills.find(o => o.value.startsWith(pref) && specMatches(o.label, specialty));
-    // Нужной специализации у актора может не быть — тогда любая из той же
-    // группы ближе к правде, чем первый навык списка.
-    return (match || skills.find(o => o.value.startsWith(pref)))?.value || "";
+    // Специализация — свой навык (QA 24.12): нет нужной — тест нетренированным
+    // (характеристика −20, см. ritualThreshold), а не по чужой специализации группы.
+    return skills.find(o => o.value.startsWith(pref) && specMatches(o.label, specialty))?.value || "";
   } else if (key) {
     return skills.find(o => o.value === `skill:${key}`)?.value || "";
   }

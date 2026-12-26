@@ -165,13 +165,19 @@ function onPick(event, target)      { return this._openItemPicker(target.dataset
 /** Психологический тест: массивные потери, Страх, Запугивание. */
 function onPsychTest(event, target) { return this._psychTestDialog(target.dataset.kind); }
 
+/** Строка-описание Черты/Таланта в списке Орды: текст benefit без разметки, одной строкой. */
+export function hordeRowSummary(sys = {}) {
+  const html = sys.benefit || sys.summary || sys.description || "";
+  return String(html).replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+}
+
 export class WarhammerHordeSheet extends WarhammerStructuralSheet {
 
   static DEFAULT_OPTIONS = {
     // wh-horde — на самой форме листа: у V1 её нёс <form> в шаблоне, и вся
     // вёрстка (.wh-horde { height: 100% }) считает этот элемент корнем.
-    classes: ["warhammer-dbc", "sheet", "actor", "horde", "wh-holo", "wh-horde"],
-    position: { width: 720, height: 820 },
+    classes: ["warhammer-dbc", "sheet", "actor", "horde", "wh-holo", "wh-horde", "wh-slate", "cog-frame"],
+    position: { width: 1000, height: 800 },
     window: { resizable: true },
     // Как у V1 ActorSheet: правка поля сразу уходит в документ, окно не закрывается.
     form: { submitOnChange: true, closeOnSubmit: false },
@@ -199,7 +205,7 @@ export class WarhammerHordeSheet extends WarhammerStructuralSheet {
   // root: содержимое кладётся прямо в форму, без промежуточной обёртки — иначе
   // между .wh-horde и её потомками появляется div, и height: 100% рвётся.
   static PARTS = {
-    body: { template: "systems/warhammer-dbc/templates/actor/horde-sheet.hbs", root: true, scrollable: [".horde-body"] }
+    body: { template: "systems/warhammer-dbc/templates/actor/horde-sheet.hbs", root: true, scrollable: [".horde-body", ".b-rail"] }
   };
 
   static TABS = {
@@ -276,7 +282,8 @@ export class WarhammerHordeSheet extends WarhammerStructuralSheet {
         ap: i.system?.body ?? 0, equipped: !!i.system?.equipped }));
     context.talents = this.actor.items.filter(i => i.type === "talent" || i.type === "trait")
       .map(i => ({ id: i.id, name: i.name, img: i.img, type: i.type,
-        summary: i.system?.summary || i.system?.description || "" }));
+        // Текст Черт и Талантов — в benefit (HTML); summary/description у них нет (аудит 25.12, порция 3, п.14).
+        summary: hordeRowSummary(i.system) }));
 
     context.stateLabel = { steady: "Боеспособна", weakened: "Ослаблена потерями", broken: "Сломлена — рассыпается" }[context.d.state] || "";
 
@@ -320,8 +327,14 @@ export class WarhammerHordeSheet extends WarhammerStructuralSheet {
     });
   }
 
+  /** Лампы корпуса: жёлтая — Орда ослаблена потерями, красная — сломлена. */
+  _slateLeds() {
+    const state = this.actor.system.derived?.state;
+    return { amber: state === "weakened", red: state === "broken" };
+  }
+
   /**
-   * Поле «Фракция» в шапке. Своими слушателями, а не через actions: у него
+   * Поле «Фракция» на «Показателях». Своими слушателями, а не через actions: у него
    * есть зона дропа, а перетаскивание объявлением [data-action] не описать.
    */
   _onRender(context, options) {

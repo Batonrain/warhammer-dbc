@@ -16,8 +16,10 @@
 //   • Отверженный — правила library/core.mjs (предикаты targetIsDaemon,
 //     targetHasTalent).
 //
-//  Чистый модуль без Foundry; читает game.actors только для чужих сил.
+//  Чистый модуль без Foundry; читает game.actors и токены сцены (psy-casters.mjs) только для чужих сил.
 // ════════════════════════════════════════════════════════════════════════════
+
+import { castersInPlay } from "./psy-casters.mjs";
 
 export const DIVINE_PROTECTION_CAP = "psyResist.core.divineProtection";
 
@@ -59,7 +61,7 @@ const powerIsOfTypes = (item, types) =>
 export function psychicPowersActingOn(actor, types = COCOON_POWER_TYPES) {
   if (!actor || typeof game === "undefined") return 0;
   let n = 0;
-  for (const caster of game.actors ?? []) {
+  for (const caster of castersInPlay()) {
     const own = !!actor.uuid && caster === actor;
     for (const item of caster?.items ?? []) {
       if (item?.type !== "psychicPower" || !item.system?.isSustained) continue;
@@ -80,7 +82,7 @@ export const SHIELD_CAP = "psyResist.core.shieldOfContempt";
 /** Кнопки карточки сопротивления: Талант → действие, которое жмёт игрок/ГМ. */
 export const WARP_OFFERS = [
   { cap: NEURAL_TRIGGERS_CAP, action: "neural", label: "Нейральные Триггеры: стать Беспомощным на 1 Раунд" },
-  { cap: DONT_TRUST_CAP, action: "perception", label: "Не Верь Глазам Своим: тайный бросок ГМ (Awareness−10)" },
+  { cap: DONT_TRUST_CAP, action: "perception", label: "Не Верь Глазам Своим: тайный бросок МИ (Awareness−10)" },
   { cap: PSYCHIC_COLLAPSE_CAP, action: "collapse", label: "Психический Обвал: развеять свою силу и чужую на себе (полудействие, Феномен)" }
 ];
 

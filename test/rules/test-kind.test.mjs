@@ -27,7 +27,7 @@ describe("resolveOpposed", () => {
     ["равная степень — решает более высокий Предел, победа с 1 степенью",
       { deg: 3, success: true, threshold: 80 }, { deg: 3, success: true, threshold: 50 }, {},
       { winner: "mine", margin: 1 }],
-    ["равная степень и равный Предел — полная ничья, решает ГМ",
+    ["равная степень и равный Предел — полная ничья, решает МИ",
       { deg: 2, success: true, threshold: 60 }, { deg: 2, success: true, threshold: 60 }, {},
       { winner: null, margin: 0 }],
     ["безопасный (vss): Провалы проигравшего не идут в margin победителя",

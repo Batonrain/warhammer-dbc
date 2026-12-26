@@ -132,7 +132,7 @@ export function isDaemonActor(actor) {
  * Machine/Robot) и техника (лист машины/корабля) души не имеют — социальный
  * штраф Парии против них не действует (предикат targetSoulless).
  */
-const SOULLESS_TYPES = new Set(["vehicle", "ship", "starSystem", "formation"]);
+const SOULLESS_TYPES = new Set(["vehicle", "ship", "starSystem", "planet", "formation"]);
 const SOULLESS_TRAITS = /^(pariah|machine|robot)\b/i;
 export function isSoullessActor(actor) {
   if (!actor) return false;
@@ -417,6 +417,25 @@ export function blindsightActive(actor) {
 function hasInstalledImplant(actor, name) {
   return itemsOf(actor).some(i => i?.type === "implant" && itemHasName(i, name) &&
     i?.flags?.["warhammer-dbc"]?.installed && !i?.flags?.["warhammer-dbc"]?.disabled);
+}
+
+/** Категории имплантов-конечностей (constants/body-map.mjs: bionic — старые записи без подвида). */
+const BIONIC_LIMB_CATEGORIES = new Set(["bionic", "bionic-arm", "bionic-leg"]);
+/**
+ * Типы брони, которые считаются металлической (Доктрина Лорентика, core стр. 373:
+ * «конечности в металлической броне»): Панцирная и Силовая. Флак и Сетчатая —
+ * ткань и синтетика, Аспектная — психопластик эльдар.
+ * shortcut: признака «металл» у брони нет, «simple» (кольчуга, латы) сюда не входит; завести поле, если книга потребует.
+ */
+const METAL_ARMOUR_TYPES = new Set(["carapace", "power"]);
+
+/** Установленная бионическая конечность или надетая металлическая броня (Доктрина Лорентика). */
+export function hasBionicLimbOrMetalArmour(actor) {
+  return itemsOf(actor).some(i => {
+    if (i?.type === "implant") return BIONIC_LIMB_CATEGORIES.has(i.system?.category)
+      && !!i.flags?.["warhammer-dbc"]?.installed && !i.flags?.["warhammer-dbc"]?.disabled;
+    return i?.type === "armor" && !!i.system?.equipped && METAL_ARMOUR_TYPES.has(i.system?.armorType);
+  });
 }
 
 /**
@@ -869,6 +888,10 @@ export const PREDICATES = {
   // чемпион. Гейт записей, которых у Рядовых по книге нет (Черты Человека).
   rankAndFile: (actor, ctx, value) => !!actor?.system?.rankAndFile === (value !== false),
 
+  // Бионическая конечность или металлическая броня (Доктрина Лорентика, core стр. 373).
+  // Долговечные записи с этим условием пересобирает syncGearGatedEffects (apps/mechanics.mjs).
+  bionicOrMetalArmour: (actor, ctx, value) => hasBionicLimbOrMetalArmour(actor) === (value !== false),
+
   // То же самое, но про цель броска (ctx.targetActor) — «атаки по Поваленной
   // цели» и подобные правила со стороны атакующего.
   targetHasCondition: (actor, ctx, value) =>
@@ -1058,15 +1081,31 @@ export function canManifestPossession(actor) {
  */
 export const GIFT_NAME_PREFIX = "Дар: ";
 
-/** Множество активных имён Даров (без префикса) — предметы-таланты актора. */
+/** Флаг выключенного Дара (кнопка на вкладке «Одержимость»): Дар остаётся на листе, но не действует. */
+export const GIFT_OFF_FLAG = "giftOff";
+
+/** Имя Дара из имени предмета «… / Дар: X» или "". */
+export function giftNameOfItem(i) {
+  if (i?.type !== "talent") return "";
+  for (const part of String(i?.name ?? "").split("/")) {
+    const p = part.trim();
+    if (p.startsWith(GIFT_NAME_PREFIX)) return p.slice(GIFT_NAME_PREFIX.length).trim();
+  }
+  return "";
+}
+
+/** Имена Даров на акторе — включая выключенные (каталог: «есть на листе»). */
+export function ownedGiftNamesOf(actor) {
+  return new Set([...(actor?.items ?? [])].map(giftNameOfItem).filter(Boolean));
+}
+
+/** Имена ВКЛЮЧЁННЫХ Даров: выключенный Дар не даёт бонусов и не входит в предел активных. */
 export function giftNamesOf(actor) {
   const out = new Set();
   for (const i of actor?.items ?? []) {
-    if (i?.type !== "talent") continue;
-    for (const part of String(i?.name ?? "").split("/")) {
-      const p = part.trim();
-      if (p.startsWith(GIFT_NAME_PREFIX)) { out.add(p.slice(GIFT_NAME_PREFIX.length).trim()); break; }
-    }
+    if (i?.flags?.["warhammer-dbc"]?.[GIFT_OFF_FLAG]) continue;
+    const name = giftNameOfItem(i);
+    if (name) out.add(name);
   }
   return out;
 }

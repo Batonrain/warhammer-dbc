@@ -70,7 +70,7 @@ export async function useWormMaster(actor) {
   } else if (game.users?.activeGM) {
     sendToGM("summonWormSwarm", { masterUuid: actor.uuid, bonusWounds: bonus });
   } else {
-    ui.notifications.warn(`Нет активного Мастера — Рой (+${bonus} Ран) нужно разместить вручную.`);
+    ui.notifications.warn(`Нет активного МИ — Рой (+${bonus} Ран) нужно разместить вручную.`);
   }
   return r;
 }
@@ -111,7 +111,7 @@ export async function dismissWormSwarms(actor) {
   const swarms = activeSwarmsOf(actor);
   if (!swarms.length) return 0;
   if (!game.user?.isGM) {
-    if (!game.users?.activeGM) { ui.notifications?.warn("Нет активного Мастера — Рои уберите вручную."); return 0; }
+    if (!game.users?.activeGM) { ui.notifications?.warn("Нет активного МИ — Рои уберите вручную."); return 0; }
     sendToGM("dismissWormSwarms", { masterUuid: actor.uuid });
     return swarms.length;
   }

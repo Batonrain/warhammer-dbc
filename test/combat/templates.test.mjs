@@ -102,7 +102,7 @@ describe("tokenDocsInRegion: сцена без канваса", () => {
     globalThis.canvas = undefined;
     expect(tokenDocsInRegion(region)).toEqual([inside]);
   });
-  it("sweepTechZones не отказывается от сцены, которую ГМ не смотрит", async () => {
+  it("sweepTechZones не отказывается от сцены, которую МИ не смотрит", async () => {
     const fs = await import("node:fs");
     const src = fs.readFileSync("module/regions/tech-zone.mjs", "utf8");
     expect(src).not.toMatch(/scene !== globalThis\.canvas\?\.scene/);

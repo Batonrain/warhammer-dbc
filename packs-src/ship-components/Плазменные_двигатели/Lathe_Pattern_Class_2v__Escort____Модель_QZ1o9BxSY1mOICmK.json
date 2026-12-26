@@ -5,14 +5,14 @@
   "folder": "XQTwqV10jlH7dy8I",
   "system": {
     "kind": "drive",
-    "power": -47,
+    "power": -51,
     "space": 14,
     "sp": 2,
     "rarity": 2,
     "quality": "common",
     "hulls": "Рейдеры, Фрегаты",
-    "aspects": "",
-    "description": "",
+    "aspects": "Maneuverable (+3), Fast (+1)",
+    "description": "<p>Успех двигателя «Быстроходный торговец» привёл к аналогичным модификациям приводов военных судов.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -54,7 +54,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Плазменные двигатели», стр. 53"
   },
   "_id": "QZ1o9BxSY1mOICmK",
   "effects": [],

@@ -90,7 +90,7 @@ describe("resolveBurnedSenses", () => {
     expect(captured.chat.at(-1).content).toContain("механики этой потери в системе нет");
   });
 
-  it("одинаковые чувства (оба Зрение) — условие НЕ применяется, чат объясняет решение ГМа", async () => {
+  it("одинаковые чувства (оба Зрение) — условие НЕ применяется, чат объясняет решение МИ", async () => {
     const actor = makeActor();
     const item = makeItem("Зрение");
     captured.dice = [1]; // тоже Зрение
@@ -100,6 +100,6 @@ describe("resolveBurnedSenses", () => {
     expect(actor.system.conditions.blinded).toBeUndefined();
     const card = captured.chat.at(-1).content;
     expect(card).toContain("возвращается слегка");
-    expect(card).toContain("решение ГМа");
+    expect(card).toContain("решение МИ");
   });
 });

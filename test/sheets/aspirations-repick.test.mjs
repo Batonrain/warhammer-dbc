@@ -73,7 +73,7 @@ describe("Стремления с выбором: отмена и перевыб
     expect(grant).not.toHaveBeenCalled();
   });
 
-  it("выдача идёт через обёртку-коллектор Мастера", async () => {
+  it("выдача идёт через обёртку-коллектор МИ", async () => {
     grant.mockResolvedValue("granted");
     const actor = actorWith([{ id: "" }, { id: "" }, { id: "" }]);
     const wrap = vi.fn(fn => fn());

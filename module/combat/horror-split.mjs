@@ -94,7 +94,7 @@ export async function requestHorrorSplit(actorUuid, count, into) {
     if (!res.ok) ui.notifications?.warn(res.reason);
     return res;
   }
-  if (!game.users?.activeGM) { ui.notifications?.warn("Нет активного Мастера — Ужасов разместит ГМ."); return { ok: false }; }
+  if (!game.users?.activeGM) { ui.notifications?.warn("Нет активного МИ — Ужасов разместит МИ."); return { ok: false }; }
   sendToGM("horrorSplit", { actorUuid, count, into });
   return { ok: true, pending: true };
 }

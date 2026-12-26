@@ -1,0 +1,75 @@
+{
+  "name": "Arrester Engines / Двигательные гасители",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "IVKXcmObWAIHiGgB",
+  "system": {
+    "kind": "supplemental",
+    "power": 0,
+    "space": 0,
+    "sp": 2,
+    "rarity": 1,
+    "quality": "common",
+    "hulls": "Все",
+    "aspects": "Control Features (+10/Operate (Voidship) при Смене скорости, Смене курса и скорости и Манёвре уклонения), Особое",
+    "description": "<p>Эти древние устройства-отражатели устанавливаются вокруг двигателей. Они способны перенаправлять тягу и эффективно гасить импульс корабля. Модифицированные таким образом суда способны намного быстрее сбрасывать скорость.</p><p><strong>Сброс скорости</strong>: такие обширные системы требуют постоянной заботы. Если тест Operate (Voidship)(I), в котором использовались гасители, даст 3+ Провала, они будут повреждены, а корабль получит <strong>Fast</strong><strong> (−1)</strong>, пока их не починят.</p><p><em><strong>Poor</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: ломаются при 2+ Провалах.</em></p><p><em><strong>Good</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: модификатор становится +15.</em></p><p><em><strong>Best</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: модификатор становится +20, а поломка происходит при 4+ Провалах.</em></p>",
+    "notes": "",
+    "essential": false,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "",
+    "modValue": 0,
+    "shipProps": [
+      {
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Operate (Voidship) при Смене скорости, Смене курса и скорости и Манёвре уклонения"
+      }
+    ],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 0,
+      "damage": "",
+      "crit": 0,
+      "range": 0,
+      "arc": ""
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Манёвренность», стр. 86"
+  },
+  "_id": "APyHVElkLCGg8SBJ",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!APyHVElkLCGg8SBJ"
+}

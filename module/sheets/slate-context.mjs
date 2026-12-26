@@ -49,7 +49,7 @@ function stepView(actor, { level, granted, max, paid, costOf, target, stepName, 
     pips: advanceTrack(level, granted, max),
     canUndo: level > granted,
     buyTitle: next.maxed ? "" : block || (next.short
-      ? `Не хватает ${next.short} опыта. Нажмите, если Мастер разрешил брать в долг`
+      ? `Не хватает ${next.short} опыта. Нажмите, если МИ разрешил брать в долг`
       : `Купить: ${stepName(level + 1)}`)
   };
 }

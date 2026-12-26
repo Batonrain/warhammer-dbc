@@ -153,7 +153,7 @@ describe("план правок", () => {
     expect(plan.warnings.length).toBe(2);
   });
 
-  it("выбор записан в журнале — его же увидит ГМ на листе", () => {
+  it("выбор записан в журнале — его же увидит МИ на листе", () => {
     const plan = buildSetupPlan(setup, { groups: { variant: ["berserk"], chem: ["stimm"] } });
 
     expect(plan.chosen).toEqual({ variant: ["berserk"], chem: ["stimm"] });

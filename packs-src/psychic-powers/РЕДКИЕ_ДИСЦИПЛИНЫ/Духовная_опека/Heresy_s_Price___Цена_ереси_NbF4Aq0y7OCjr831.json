@@ -1,0 +1,46 @@
+{
+  "name": "Heresy's Price / Цена ереси",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "9kIVM1shSIxahc5n",
+  "system": {
+    "description": "<p>Сияние славы Императора отвлекает врагов, и их рассеянность становится их погибелью. Псайкер проходит встречный тест W с целью в поле зрения. Пока сила поддерживается, цель получает к <strong>WS</strong>, <strong>BS</strong> и <strong>Dodge</strong> штраф −3×PR (не больше −30). В начале каждого своего хода цель Свободным Действием может пройти тот же встречный тест, чтобы освободиться.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок; в списке «Разобрать».",
+    "cost": 100,
+    "discipline": "soulWard",
+    "subtype": "",
+    "powerType": "concentration",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 1,
+    "testChar": "wp",
+    "testMod": 0,
+    "action": "full",
+    "range": "5 м × PR",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Ментальное, Концентрация. Психотест: W +0 vs W +0. Треб.: PR 1+. Сияние славы Императора отвлекает врагов, и их рассеянность становится их погибелью. Псайкер проходит встречный тест W с целью в поле зрения. Пока сила поддерживается, цель получает к WS, BS и Dodge штраф −3×PR (не больше −30). В начале каждого своего хода цель Свободным Действием может пройти тот же встречный тест, чтобы освободиться.",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Новые дисциплины», стр. 184"
+  },
+  "_id": "NbF4Aq0y7OCjr831",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!NbF4Aq0y7OCjr831"
+}

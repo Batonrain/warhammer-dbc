@@ -354,7 +354,7 @@
       "_key": "!actors.items!KGv6kUYRRgIyS6uP.mDDaznJOCJYRwxaE"
     },
     {
-      "name": "Dreadnought Talons / Когти Дредноута",
+      "name": "Talons / Когти",
       "type": "weapon",
       "img": "systems/warhammer-dbc/assets/actor-icons/vehicle.svg",
       "system": {
@@ -377,9 +377,9 @@
         "rof_single": 0,
         "rof_semi": 0,
         "rof_full": 0,
-        "damage": "2d10+16",
+        "damage": "2d10+20",
         "damageType": "energy",
-        "penetration": 5,
+        "penetration": 6,
         "quality": "common",
         "availability": 3,
         "weight": 0,
@@ -448,7 +448,7 @@
       "_key": "!actors.items!KGv6kUYRRgIyS6uP.OWHhfXdQkqHig8ow"
     },
     {
-      "name": "Dreadnought Talons / Когти Дредноута",
+      "name": "Talons / Когти",
       "type": "weapon",
       "img": "systems/warhammer-dbc/assets/actor-icons/vehicle.svg",
       "system": {
@@ -471,9 +471,9 @@
         "rof_single": 0,
         "rof_semi": 0,
         "rof_full": 0,
-        "damage": "2d10+16",
+        "damage": "2d10+20",
         "damageType": "energy",
-        "penetration": 5,
+        "penetration": 6,
         "quality": "common",
         "availability": 3,
         "weight": 0,
@@ -583,7 +583,8 @@
             "key": "spray"
           },
           {
-            "key": "linger"
+            "key": "linger",
+            "rating": "1d5"
           }
         ],
         "needsRecharge": false,

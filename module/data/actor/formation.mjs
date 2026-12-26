@@ -59,7 +59,7 @@ export class FormationData extends foundry.abstract.TypeDataModel {
       attached:      new ArrayField(new ObjectField(), { label: "Приданные части" }),
       initiativeMod: num(0, "Модификатор Инициативы"),
       notes:         new HTMLField({ initial: "", label: "Заметки" }),
-      gmNotes:       new HTMLField({ initial: "", label: "Заметки ГМ" })
+      gmNotes:       new HTMLField({ initial: "", label: "Заметки МИ" })
     };
   }
 }

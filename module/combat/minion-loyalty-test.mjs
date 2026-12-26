@@ -56,9 +56,9 @@ export async function loyaltyTestDialog(minion, master) {
       <select id="wh-loyalty-reason" name="reason">
         ${reasons.map((r, i) => `<option value="${r.key}"${i === 0 ? " selected" : ""}>${esc(r.label)}</option>`).join("")}
       </select></div>
-    <div class="form-group"><label for="wh-loyalty-mod">Модификатор ГМа</label>
+    <div class="form-group"><label for="wh-loyalty-mod">Модификатор МИ</label>
       <input id="wh-loyalty-mod" name="mod" type="number" step="5" value="0"/></div>
-    <div class="form-group"><label for="wh-loyalty-combat">В бою (провал — Миньон под контролем ГМа до конца боя)</label>
+    <div class="form-group"><label for="wh-loyalty-combat">В бою (провал — Миньон под контролем МИ до конца боя)</label>
       <input id="wh-loyalty-combat" name="inCombat" type="checkbox"${inCombat ? " checked" : ""}/></div>
     ${reasons.some(r => r.key === "adoringCrowds") ? `<p class="hint">Обожание Толпы: Миньон тратит Реакцию; Успех восстанавливает Хозяину 1 Очко Бесчестия.</p>` : ""}
   </div>`;
@@ -146,7 +146,7 @@ export async function rollLoyaltyTest(minion, {
   if (cons.restoreMasterInfamy && master) {
     const restore = restoreInfamyFn ?? (async (a, d) => (await import("../apps/infamy-points.mjs")).changeActorInfamy(a, d));
     if (master.isOwner === false) {
-      sections.push(`<div class="roll-threshold">Очко Бесчестия ${esc(master.name)} начислить некому: у вас нет прав на его лист — ГМ, добавьте вручную.</div>`);
+      sections.push(`<div class="roll-threshold">Очко Бесчестия ${esc(master.name)} начислить некому: у вас нет прав на его лист — МИ, добавьте вручную.</div>`);
     } else {
       const r = await restore(master, cons.restoreMasterInfamy);
       infamyRestored = r?.changed ? r.after - r.before : 0;
@@ -159,8 +159,8 @@ export async function rollLoyaltyTest(minion, {
     sections.push(`<div class="roll-threshold"><b>${LOYALTY_COMBAT_FAIL_TEXT}</b></div>`);
     const seized = await seizeFn(minion);
     sections.push(seized
-      ? `<div class="roll-threshold">⛓ ${esc(minion.name)} под контролем ГМа: игроки до конца боя только наблюдают, права вернутся сами.</div>`
-      : `<button type="button" class="wh-loyalty-seize-btn" data-actor-uuid="${esc(minion.uuid)}">⛓ ГМ: забрать ${esc(minion.name)} до конца боя</button>`);
+      ? `<div class="roll-threshold">⛓ ${esc(minion.name)} под контролем МИ: игроки до конца боя только наблюдают, права вернутся сами.</div>`
+      : `<button type="button" class="wh-loyalty-seize-btn" data-actor-uuid="${esc(minion.uuid)}">⛓ МИ: забрать ${esc(minion.name)} до конца боя</button>`);
   }
 
   const rerollNote = res.rerolled
@@ -171,7 +171,7 @@ export async function rollLoyaltyTest(minion, {
     title: `Тест Лояльности — ${esc(minion.name)}`,
     actorUuid: minion.uuid,
     lines: [`<div class="roll-threshold">Повод: ${esc(def.label)}${master ? ` · Хозяин: ${esc(master.name)}` : ""}</div>`],
-    threshold: rollStatLine({ label: "Лояльность", base, parts: [mod ? `${mod > 0 ? "+" : ""}${mod} (ГМ)` : ""], threshold, rv: res.rv }),
+    threshold: rollStatLine({ label: "Лояльность", base, parts: [mod ? `${mod > 0 ? "+" : ""}${mod} (МИ)` : ""], threshold, rv: res.rv }),
     rerollNote,
     outcome: outcomeHtml(res.success, `${res.success ? "Успех" : "Провал"} (${res.deg} ст.) — ${esc(cons.text)}`),
     sections

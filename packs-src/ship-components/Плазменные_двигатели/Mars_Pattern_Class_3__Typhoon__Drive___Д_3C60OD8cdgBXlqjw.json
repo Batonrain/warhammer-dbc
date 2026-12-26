@@ -1,0 +1,78 @@
+{
+  "name": "Mars-Pattern Class 3 «Typhoon» Drive / Двигатель образца «Марс» класса 3 «Тайфун»",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "XQTwqV10jlH7dy8I",
+  "system": {
+    "kind": "drive",
+    "power": -64,
+    "space": 13,
+    "sp": 2,
+    "rarity": 3,
+    "quality": "common",
+    "hulls": "Лёгкие крейсеры",
+    "aspects": "Fast (+3), Maneuverable (−10)",
+    "description": "<p>Форсированный марсианский двигатель для лёгких крейсеров. Он разгоняет корабль до скорости эсминца, но хуже слушается руля.</p>",
+    "notes": "",
+    "essential": true,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "",
+    "modValue": 0,
+    "shipProps": [
+      {
+        "key": "fast",
+        "rating": 3
+      },
+      {
+        "key": "maneuverable",
+        "rating": -10
+      }
+    ],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 0,
+      "damage": "",
+      "crit": 0,
+      "range": 0,
+      "arc": ""
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Плазменные двигатели», стр. 55"
+  },
+  "_id": "3C60OD8cdgBXlqjw",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!3C60OD8cdgBXlqjw"
+}

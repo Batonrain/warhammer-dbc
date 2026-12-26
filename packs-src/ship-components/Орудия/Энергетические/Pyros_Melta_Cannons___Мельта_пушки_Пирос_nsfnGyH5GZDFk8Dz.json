@@ -11,8 +11,8 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "",
-    "description": "",
+    "aspects": "Incendiary",
+    "description": "<p>Эти приземистые, некрупные и высокоизолированные макроорудия предназначены специально для стрельбы снарядами, заряженными мощными мельта-зарядами, которые детонируют с адским жаром.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -21,7 +21,11 @@
     "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "incendiary"
+      }
+    ],
     "hull": {
       "spaceMax": 0,
       "powerGen": 0,
@@ -43,9 +47,11 @@
       "damage": "1d10+4",
       "crit": 4,
       "range": 4,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 70"
   },
   "_id": "nsfnGyH5GZDFk8Dz",
   "effects": [],

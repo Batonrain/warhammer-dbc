@@ -78,10 +78,10 @@ describe("Императив Защитника в бросках", () => {
 });
 
 describe("Песнь Беспощадного Кулака (стр. 384, пачка Ж)", () => {
-  it("+20 к S по готовому итогу (final) и Преимущество на тесты S", () => {
+  it("+20 к S до вывода S.b (totalFx, initial) и Преимущество на тесты S", () => {
     const chant = imp("Chant of Remorseless Fist");
     const [c] = imperativeTargetChanges(target([]), chant);
-    expect(c).toMatchObject({ key: "system.characteristics.s.total", type: "add", value: "20", phase: "final" });
+    expect(c).toMatchObject({ key: "system.characteristics.s.totalFx", type: "add", value: "20", phase: "initial" });
     expect(chant.rules[0]).toMatchObject({ kind: "rollMode", target: "basedon:s", mode: "keepBest" });
   });
 });

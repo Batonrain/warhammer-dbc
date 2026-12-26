@@ -11,8 +11,8 @@
     "rarity": 4,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры",
-    "aspects": "Location Requirements: ПБ, ЛБ",
-    "description": "",
+    "aspects": "Location Requirements (ПБ, ЛБ), Slow Reload, Aimer (+10), Особое",
+    "description": "<p><img src=\"systems/warhammer-dbc/assets/art/void/deathstrike-missiles-broadside-battery-bortovaya-raketnaya-b.webp\" alt=\"Deathstrike Missiles Broadside Battery/Бортовая ракетная батарея «Смертельный удар»\" width=\"565\" height=\"575\">Логическое завершение идеи массированного залпа — борт крейсера, усеянный пусковыми установками. Плотность огня, обеспечиваемая одним залпом, во многих ситуациях избыточна, но оказывается крайне полезной тогда, когда попадание необходимо любой ценой.</p><p><strong>Стена огня</strong>: ракеты идут плотным роем. Штрафы на попадание по цели, связанные с видимостью (такие как голополя эльдар), уменьшаются на 10. Однако свойство Aimer этого узла применяется только к его выстрелам.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -25,6 +25,13 @@
       {
         "key": "locationReq",
         "rating": "star,port"
+      },
+      {
+        "key": "slowReload"
+      },
+      {
+        "key": "aimer",
+        "rating": 10
       }
     ],
     "hull": {
@@ -44,13 +51,15 @@
     },
     "weapon": {
       "wType": "macrobattery",
-      "strength": 6,
+      "strength": 8,
       "damage": "1d10+3",
       "crit": 5,
       "range": 9,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 71"
   },
   "_id": "QO13SMrwm4THpAnJ",
   "effects": [],

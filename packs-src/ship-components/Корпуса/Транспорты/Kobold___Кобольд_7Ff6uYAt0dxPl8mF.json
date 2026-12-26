@@ -10,20 +10,38 @@
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Главный грузовой трюм, 1/2",
+    "aspects": "In-build (Главный грузовой трюм, 1/2), Thrust (+2), Surveyor (5), In-build (Комплекс разработки астероидов, 1/6), Travel Supplies (+6)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Главный грузовой трюм, 1/2"
+      },
+      {
+        "key": "thrust",
+        "rating": 2
+      },
+      {
+        "key": "surveyor",
+        "rating": 5
+      },
+      {
+        "key": "inbuild",
+        "rating": "Комплекс разработки астероидов, 1/6"
+      },
+      {
+        "key": "travelSupplies",
+        "rating": 6
       }
     ],
     "hull": {
-      "spaceMax": 45,
+      "spaceMax": 39,
       "powerGen": 0,
       "turnArc": "90°",
       "weaponCapacity": "НП1",
-      "hullIntegrity": 45
+      "hullIntegrity": 45,
+      "crew": 35000
     },
     "chars": {
       "speed": 2,
@@ -31,9 +49,10 @@
       "detection": 5,
       "voidShields": 0,
       "armour": 11,
-      "turretRating": 1
+      "turretRating": 1,
+      "hdw": 6
     },
-    "bookSource": "DoomBC — Книга Пустоты, Транспорты, стр. 80-104"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Транспорты», стр. 12"
   },
   "_id": "7Ff6uYAt0dxPl8mF",
   "effects": [],

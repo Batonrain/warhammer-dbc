@@ -62,7 +62,7 @@ export async function useHypnoProgramming(actor) {
     const need = hypnoPersonalityNeed(victim);
     const total = hypnoProgress(victim, actor.uuid) + s;
     const wrote = await writeOrWarn(victim, { [`flags.${NS}.${HYPNO_PROGRESS_FLAG}`]: { by: actor.uuid, total } }, "копилку гипноза");
-    lines.push(`Длительное воздействие: <b>${total}</b> из ${need} (10×W.b)${total >= need ? " — <b>личность жертвы изменена</b>" : ""}${wrote ? "" : " (внесёт ГМ)"}.`);
+    lines.push(`Длительное воздействие: <b>${total}</b> из ${need} (10×W.b)${total >= need ? " — <b>личность жертвы изменена</b>" : ""}${wrote ? "" : " (внесёт МИ)"}.`);
   } else {
     lines.push(`Потратьте ${s} Успехов: 1 — ответ на вопрос, скрыть воспоминание или заложить команду с условием; 3 — заменить воспоминание другим.`);
     if (pick.checks.astropath && s >= CORRUPTED_CALL_COST) {
@@ -78,10 +78,10 @@ export async function useHypnoProgramming(actor) {
   return false;
 }
 
-/** Гипно-Программирование: ступень навыка (Неделимый: +0/+10/+20/+30). Опыт — по обычным правилам. */
+/** Гипно-Программирование: ступень навыка (Неделимый: +0/+10/+20/+30). Опыт считается листом сам (hypnoXpSpent). */
 export async function setHypnoAdvance(actor, item) {
   const v = await askChoice("Гипно-Программирование", "Ступень навыка:", [0, 10, 20, 30].map(n => ({ value: String(n), label: `+${n}` })),
-    { hint: `Сейчас +${hypnoAdvance(actor)}. Опыт за развитие списывается вручную (как у Неделимого Навыка).` });
+    { hint: `Сейчас +${hypnoAdvance(actor)}. Опыт за ступени (Нейтральная цена: +10 — 350, +20 — 500, +30 — 750) лист спишет сам.` });
   if (v == null) return CANCEL;
   const trait = item ?? actor.items.find(i => i.type === "trait" && hasHypnoProgramming({ items: [i] }));
   await trait?.setFlag(NS, HYPNO_ADVANCE_FLAG, Number(v));
@@ -93,7 +93,7 @@ export async function eightSpokesVision(actor) {
   if (!hasEightSpokes(actor)) return ui.notifications.warn("⚠️ Нет Черты Ритуал Восьми Спиц.");
   const vision = await foundry.applications.api.DialogV2.prompt({
     window: { title: "Ритуал Восьми Спиц — видение" },
-    content: `<div class="atk-dlg-row"><label>Жертва (со слов ГМ):</label><input type="text" name="v" class="pm-input"/></div>`,
+    content: `<div class="atk-dlg-row"><label>Жертва (со слов МИ):</label><input type="text" name="v" class="pm-input"/></div>`,
     ok: { label: "Записать", callback: (ev, b) => String(b.form.elements.v.value || "").trim() }, rejectClose: false
   }).catch(() => null);
   if (vision == null) return CANCEL;
@@ -134,7 +134,7 @@ export async function usePerfectMask(actor) {
   }).catch(() => "");
   const wrote = await writeOrWarn(wearer, { [`flags.${NS}.${PERFECT_MASK_FLAG}`]: { by: actor.uuid, as: as || "", until: now() + WEEK } }, "Совершенную Маску");
   await cultCard(actor, "Совершенная Маска", [
-    `«${esc(wearer.name)}» выглядит как <b>${esc(as || "другой персонаж")}</b> для всех чувств, чтения разума и истинного зрения${wrote ? "" : " (внесёт ГМ)"}.`,
+    `«${esc(wearer.name)}» выглядит как <b>${esc(as || "другой персонаж")}</b> для всех чувств, чтения разума и истинного зрения${wrote ? "" : " (внесёт МИ)"}.`,
     "Без калибровки — неделя (кнопка «Калибровать маску»)."
   ], { icon: "🎭" });
   return false;
@@ -176,7 +176,7 @@ export async function useThousandPapercuts(actor) {
   const res = await changeActorInfamy(actor, -n);
   const target = firstTarget();
   await cultCard(actor, "Тысяча Бумажных Порезов", [
-    `Потрачено <b>${n}</b> Очков Бесчестия (${res.before} → ${res.after})${target ? ` против «${esc(target.name)}»` : ""}: проверки, ревизии, диспуты о собственности, вплоть до внимания Арбитров и Инквизиции — чем больше Очков, тем сильнее. Итог описывает ГМ.`
+    `Потрачено <b>${n}</b> Очков Бесчестия (${res.before} → ${res.after})${target ? ` против «${esc(target.name)}»` : ""}: проверки, ревизии, диспуты о собственности, вплоть до внимания Арбитров и Инквизиции — чем больше Очков, тем сильнее. Итог описывает МИ.`
   ], { icon: "📜" });
   return false;
 }

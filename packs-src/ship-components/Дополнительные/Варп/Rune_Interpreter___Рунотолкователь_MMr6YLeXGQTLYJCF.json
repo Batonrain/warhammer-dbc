@@ -11,8 +11,8 @@
     "rarity": 4,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Warp Speed: /2. Control Features: +20/Navigation (Warp). Особое",
-    "description": "",
+    "aspects": "Xenotech (Eldar/D), Warp Speed (/2), Control Features (+20/Navigation (Warp)), Unpowered",
+    "description": "<p>Ещё один пример технологий эльдар, рунные толкователи обычно используются в больших, потаённых покоях. В центре такого помещения множество рунных камней плавают, поддерживаемые широкими кристальными линзами. Исследователи ксенотеха нашли этим устройствам своё предназначение, отличное от неизвестного изначального. По каким-то необъяснимым причинам, устройство почти пророческое: оно помогает навигаторам избегать варп-штормов имматериума.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -23,13 +23,21 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "xenotech"
+        "key": "xenotech",
+        "rating": "Eldar",
+        "rating2": "D"
       },
       {
-        "key": "warpSpeed"
+        "key": "warpSpeed",
+        "rating": "/2"
       },
       {
-        "key": "controlFeatures"
+        "key": "controlFeatures",
+        "rating": 20,
+        "rating2": "Navigation (Warp)"
+      },
+      {
+        "key": "unpowered"
       }
     ],
     "hull": {
@@ -55,7 +63,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Варп», стр. 101"
   },
   "_id": "MMr6YLeXGQTLYJCF",
   "effects": [],

@@ -1,0 +1,58 @@
+{
+  "name": "Пугающая аура",
+  "type": "mutation",
+  "img": "systems/warhammer-dbc/assets/item-icons/mutation.svg",
+  "folder": "crvl68G5Aviuzksx",
+  "system": {
+    "benefit": "Что-то в вас вызывает у всех живых существ странные ощущения — будто нечто неприятное касается их кожи, в ушах звучит пронзительный плач, а во рту появляется привкус металла. Все ваши тесты, предпринятые для дружелюбного взаимодействия, получают штраф −10, а все тесты, направленные на запугивание и вселение страха — бонус +10.",
+    "roll": "96–00",
+    "source": "Таблица Мутаций навигаторов",
+    "bookSource": "DoomBC — Книга Пустоты, Глава X: Навигаторы, «Мутации навигаторов», стр. 151",
+    "notes": "Механика — по книге; руками: +10 к прочим тестам вселения страха — ставит МИ."
+  },
+  "_id": "zQUpsKJtVo9uZpNJ",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "navMut96",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "navMut96-0",
+              "kind": "testMod",
+              "modScope": "social",
+              "modValueMode": "flat",
+              "value": -10,
+              "label": "Пугающая аура: дружелюбное взаимодействие"
+            },
+            {
+              "id": "navMut96-1",
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 10,
+              "label": "Пугающая аура: запугивание",
+              "skillKey": "intimidate"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!zQUpsKJtVo9uZpNJ"
+}

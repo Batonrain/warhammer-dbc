@@ -11,17 +11,33 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Особое. PC (1; астартес)",
-    "description": "",
+    "aspects": "PC (1; астартес), Control Features (+20/переговоры о перевозке, службе и размещении астартес), Control Features (+30/Command при абордаже, его отражении, Ударил-отступил и подавлении бунта, если на борту астартес)",
+    "description": "<p>Целые секции корабля отведены под проживание и ежедневные процедуры Астартес. Одна такая секция может комфортно разместить на корабле около роты космодесантников.</p><p><em><strong>Poor</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em><strong>: </strong></em><em>кельи теряют Control </em><em>Features</em><em> (+20/переговоры о перевозке, службе и размещении </em><em>астартес</em><em>).</em></p><p><em><strong>Good</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em><strong>:</strong></em><em> одно из: </em><em>P</em><em> −1, </em><em><strong>SPC</strong></em><em> −1, Control </em><em>Features</em><em> переговоров становится +30.</em></p><p><em><strong>Best</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em><strong>:</strong></em><em> два из: </em><em>P</em><em> −2, </em><em><strong>SPC</strong></em><em> −2, Control </em><em>Features</em><em> переговоров становится +30, Control </em><em>Features</em><em> абордажа становится +40.</em></p>",
     "notes": "",
     "essential": false,
     "external": false,
     "damaged": false,
     "lcBonus": 0,
-    "pcBonus": 1,
+    "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "pc",
+        "rating": 1,
+        "rating2": "астартес"
+      },
+      {
+        "key": "controlFeatures",
+        "rating": 20,
+        "rating2": "переговоры о перевозке, службе и размещении астартес"
+      },
+      {
+        "key": "controlFeatures",
+        "rating": 30,
+        "rating2": "Command при абордаже, его отражении, Ударил-отступил и подавлении бунта, если на борту астартес"
+      }
+    ],
     "hull": {
       "spaceMax": 0,
       "powerGen": 0,
@@ -45,7 +61,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пассажирские отсеки», стр. 83"
   },
   "_id": "WsyhDRH94N8WhiPR",
   "effects": [],

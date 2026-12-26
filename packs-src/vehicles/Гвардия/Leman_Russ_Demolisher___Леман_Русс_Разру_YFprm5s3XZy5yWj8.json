@@ -13,7 +13,7 @@
     "size": 3,
     "chassis": {
       "type": "tracked",
-      "spd": 12,
+      "spd": 10,
       "spdDamage": 0,
       "manoeuvreDamage": 0,
       "strength": 0,

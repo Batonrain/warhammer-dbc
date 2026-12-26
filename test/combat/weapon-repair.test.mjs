@@ -30,14 +30,14 @@ describe("repairDestroyedWeapon", () => {
     expect(captured.chat.at(-1).content).toContain("починено");
   });
 
-  it("ГМ может чинить чужое оружие", async () => {
+  it("МИ может чинить чужое оружие", async () => {
     globalThis.game.user.isGM = true;
     const w = gun();
     expect(await repairDestroyedWeapon(owner(false), w)).toBe(true);
     expect(w.system.destroyed).toBe(false);
   });
 
-  it("не владелец и не ГМ — отказ, метка остаётся", async () => {
+  it("не владелец и не МИ — отказ, метка остаётся", async () => {
     const w = gun();
     expect(await repairDestroyedWeapon(owner(false), w)).toBe(false);
     expect(w.system.destroyed).toBe(true);

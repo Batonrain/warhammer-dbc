@@ -52,7 +52,7 @@ export async function useSoulDrinker(actor) {
   if (game.user?.isGM || victim.isOwner) {
     await setDeceased(victim, true);
     await victim.update({ [`flags.${NS}.${SOUL_DRUNK_FLAG}`]: actor.uuid });
-  } else lines.push("Смерть жертвы отметит ГМ.");
+  } else lines.push("Смерть жертвы отметит МИ.");
   const t = await gainResource(actor, "thirst", g.thirst, { silent: true });
   lines.push(`Жажда +${g.thirst}${t ? `: ${t.after} / ${t.max}` : ""}.`);
   for (const pick of picks) switch (pick) {

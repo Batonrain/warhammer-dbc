@@ -13,6 +13,7 @@ import { woundLossUpdates as computeWoundDamage } from "../../rules/wounds.mjs";
 import { woundLevel } from "../../rules/wound-tier.mjs";
 import { esc } from "../../helpers/utils.mjs";
 import { postTestCard } from "../../helpers/test-card.mjs";
+import { medicWrite } from "../../combat/gm-relay.mjs";
 import { SECONDS_PER_DAY } from "../../constants/imperial-calendar.mjs";
 import { openSurgeon } from "../../apps/surgeon.mjs";
 import { addFatigue, conditionApplyFields, conditionRemoveFields } from "./conditions.mjs";
@@ -275,7 +276,7 @@ export async function showHealingDialog(medic, { forcedPatient = null } = {}) {
       </div>
       <div class="atk-dlg-row" data-mode="disease"><label>Болезнь:</label><select id="heal-disease-item"><option value="">— не указано —</option></select></div>
       <div class="atk-dlg-row"><label>Мод. теста:</label><input type="number" id="heal-mod" value="0" style="width:60px;"/></div>
-      <div class="atk-dlg-row" data-mode="firstAid,rest,bedRest,passive"><label title="Прочие бонусы по решению ГМа. Мастер-Хирургеон (+2) учитывается сам — не вписывайте">Доп. Раны:</label><input type="number" id="heal-bonus" value="0" style="width:60px;"/></div>
+      <div class="atk-dlg-row" data-mode="firstAid,rest,bedRest,passive"><label title="Прочие бонусы по решению МИ. Мастер-Хирургеон (+2) учитывается сам — не вписывайте">Доп. Раны:</label><input type="number" id="heal-bonus" value="0" style="width:60px;"/></div>
       <div class="atk-dlg-row" data-mode="rest,bedRest,passive"><label title="Лечащая психосила, Дар, техночудо: вылечил ДРУГОЙ своей силой — для Недоверия к Лечению (Затронутый Варпом) это лечение «от другого»"><input type="checkbox" id="heal-by-power"/> Лечил своей силой (психосила, Дар)</label></div>
       <div id="heal-note" class="atk-range-info" style="font-size:0.84em;"></div>
       ${refHtml}
@@ -723,9 +724,8 @@ async function applyStumpCare(medic, patient, { mod, limb, bodySide = "" }) {
   ].filter(Boolean);
   if (success) {
     lines.push("Обрубок обработан — угроза Гангрены снята.");
-    try { await patient.update(clearStumpTimerFields(def.flag, side)); } catch {
-      lines.push(`${rollIcon("warn","#ffb84d")}Нет прав на изменение листа цели — снимите таймер вручную.`);
-    }
+    if (!(await medicWrite(patient, clearStumpTimerFields(def.flag, side), medic)))
+      lines.push(`${rollIcon("warn","#ffb84d")}МИ нет в игре — записать на пациента некому — снимите таймер вручную.`);
   } else {
     lines.push("Провал — угроза Гангрены остаётся, обрубок можно попробовать обработать снова.");
   }
@@ -779,13 +779,12 @@ async function applyStopBleeding(medic, patient, { mod, tourniquet, patientActiv
   const pMod = patientHealingMod(patient);
   const eff = medicaeEff(medic, patient, mod + bookMod);
   if (autoPass) {
-    try {
-      await patient.update(conditionRemoveFields("bleeding"));
+    if (await medicWrite(patient, conditionRemoveFields("bleeding"), medic)) {
       await sendHealChatMsg(medic, patient, rollIcon("blood","#ff6b6b"), "Остановить Кровотечение",
         [...pMod.lines, `${rollIcon("blood","#ff6b6b")}<b>Остановить Кровотечение</b> без теста (${esc(autoPass)}).`, "Кровотечение остановлено."], []);
-    } catch {
+    } else {
       await sendHealChatMsg(medic, patient, rollIcon("blood","#ff6b6b"), "Остановить Кровотечение",
-        [`${rollIcon("warn","#ffb84d")}Без теста (${esc(autoPass)}), но нет прав на изменение листа цели — снимите Кровотечение вручную.`], []);
+        [`${rollIcon("warn","#ffb84d")}Без теста (${esc(autoPass)}), но МИ нет в игре — записать на пациента некому — снимите Кровотечение вручную.`], []);
     }
     return { success: true, auto: true };
   }
@@ -804,12 +803,8 @@ async function applyStopBleeding(medic, patient, { mod, tourniquet, patientActiv
     ls.line
   ].filter(Boolean);
   if (success) {
-    try {
-      await patient.update(conditionRemoveFields("bleeding"));
-      lines.push("Кровотечение остановлено.");
-    } catch {
-      lines.push(`${rollIcon("warn","#ffb84d")}Нет прав на изменение листа цели — снимите Кровотечение вручную.`);
-    }
+    if (await medicWrite(patient, conditionRemoveFields("bleeding"), medic)) lines.push("Кровотечение остановлено.");
+    else lines.push(`${rollIcon("warn","#ffb84d")}МИ нет в игре — записать на пациента некому — снимите Кровотечение вручную.`);
   } else {
     lines.push("Кровь не остановлена — можно попробовать снова.");
   }
@@ -923,12 +918,9 @@ async function applyComaWake(medic, patient, { mod }) {
     `${rollIcon("spark","#4dffa6")}<b>Вывод из комы</b>: Медицина−40${mod ? `${mod >= 0 ? "+" : ""}${mod}` : ""} → порог <b>${eff}</b>, бросок <b>${roll.total}</b> — ${rolled ? `<span class="roll-success">Успех — пациент приходит в себя</span>` : `<span class="roll-failure">Провал</span>`}`,
     ls.line
   ].filter(Boolean);
-  try { await patient.setFlag(NS, "comaTestAt", game.time.worldTime); } catch {}
-  if (success) {
-    try { await patient.update(conditionRemoveFields("coma")); } catch {
-      lines.push(`${rollIcon("warn","#ffb84d")}Нет прав на изменение листа цели — снимите Кому вручную.`);
-    }
-  }
+  const comaPatch = { [`flags.${NS}.comaTestAt`]: game.time.worldTime, ...(success ? conditionRemoveFields("coma") : {}) };
+  if (!(await medicWrite(patient, comaPatch, medic)) && success)
+    lines.push(`${rollIcon("warn","#ffb84d")}МИ нет в игре — записать на пациента некому — снимите Кому вручную.`);
   await sendHealChatMsg(medic, patient, rollIcon("spark","#4dffa6"), "Вывод из комы", lines, [roll]);
 }
 
@@ -1100,12 +1092,9 @@ export async function resolveBionicTest(medic, patient, { mod, limb, bodySide = 
     } else if (def && side) {
       const recovery = recoveryPatch(limb, side, days);
       const updates = { ...lostSideFields(def.flag, side, { lost: false }), ...recovery };
-      try {
-        await patient.update(updates);
+      if (await medicWrite(patient, updates, medic))
         lines.push(`Часть тела (${def.label}${sideTag(side)}) восстановлена бионикой${Object.keys(recovery).length ? " — бесполезна, пока идёт адаптация" : ""}.`);
-      } catch {
-        lines.push(`${rollIcon("warn","#ffb84d")}Нет прав на изменение листа цели — снимите «${def.label}» вручную.`);
-      }
+      else lines.push(`${rollIcon("warn","#ffb84d")}МИ нет в игре — записать на пациента некому — снимите «${def.label}» вручную.`);
     } else if (def) {
       lines.push(`${rollIcon("warn","#ffb84d")}У пациента нет утраченной «${def.label}» — установлено как обычный имплант.`);
     }
@@ -1143,7 +1132,7 @@ export async function assignCare(medic, patient) {
   try {
     await patient.update({ "system.healing.caregiver": same ? "" : medic.uuid });
   } catch {
-    ui.notifications.warn("Нет прав на изменение листа пациента — попросите ГМа.");
+    ui.notifications.warn("Нет прав на изменение листа пациента — попросите МИ.");
     return;
   }
   await sendHealChatMsg(medic, patient, rollIcon("heart","#ff8a8a"), "Мед. уход", [same
@@ -1334,8 +1323,8 @@ export async function applyHealing(medic, patient, rawOpts) {
       healer: !!healingHealer(mode, { care, byPower: opts.byPower }, medic), restartSeconds }, medic);
     if (care && sent) await (await import("../../combat/crit-penalties.mjs")).critPenaltyFirstAid(patient, "care", medic);
     if (applied > 0) lines.push(sent
-      ? `${rollIcon("heart","#ff8a8a")}Восстановлено Ран: <b>${applied}</b>${applied < heal ? " (ограничено нехваткой)" : ""} — записывает ГМ.`
-      : `${rollIcon("warn","#ffb84d")}ГМа нет в игре — восстановите <b>${applied}</b> Ран вручную.`);
+      ? `${rollIcon("heart","#ff8a8a")}Восстановлено Ран: <b>${applied}</b>${applied < heal ? " (ограничено нехваткой)" : ""} — записывает МИ.`
+      : `${rollIcon("warn","#ffb84d")}МИ нет в игре — восстановите <b>${applied}</b> Ран вручную.`);
   } else if (applied > 0) {
     try {
       // Общая точка лечения Ран (combat/heal-target.mjs, wdbc-1rno.26): запись Ран
@@ -1351,9 +1340,9 @@ export async function applyHealing(medic, patient, rawOpts) {
       if (care) await (await import("../../combat/crit-penalties.mjs")).critPenaltyFirstAid(patient, "care", medic);
       lines.push(`${rollIcon("heart","#ff8a8a")}Восстановлено Ран: <b>${applied}</b>${applied < heal ? " (ограничено нехваткой)" : ""}.`);
       if (res.mistrust) lines.push(res.mistrust);
-      if (res.mistrustFailed) lines.push(`${rollIcon("warn","#ffb84d")}Недоверие к Лечению: нет прав на лист цели — штраф −10 (кроме T) на 1 час отметить вручную (нужен ГМ).`);
+      if (res.mistrustFailed) lines.push(`${rollIcon("warn","#ffb84d")}Недоверие к Лечению: нет прав на лист цели — штраф −10 (кроме T) на 1 час отметить вручную (нужен МИ).`);
     } catch {
-      lines.push(`${rollIcon("warn","#ffb84d")}Нет прав на изменение листа цели — восстановите <b>${applied}</b> Ран вручную (нужен ГМ).`);
+      lines.push(`${rollIcon("warn","#ffb84d")}Нет прав на изменение листа цели — восстановите <b>${applied}</b> Ран вручную (нужен МИ).`);
     }
   }
   // Хирургия Легиона: «Если он Первой помощью поднял Раны вошедшего в

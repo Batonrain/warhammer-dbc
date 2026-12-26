@@ -1,0 +1,57 @@
+{
+  "name": "Сосредоточение",
+  "type": "ritual",
+  "img": "icons/svg/book.svg",
+  "folder": "T6Kdq3KLL9MkY0xo",
+  "system": {
+    "notes": "",
+    "extraMods": [],
+    "conditionsGranted": [],
+    "description": "<p>Дальняя передача требует от псайкера ясного разума. Перед ней астропаты часами молятся, поют литании и усмиряют плоть, пока не почувствуют получателя сквозь бурю имматериума.</p><p><strong>Требования:</strong> Запись (0), психосила Astral Telepathy, Forbidden Lore (Psykers) +10 или Common Lore (Adeptus Astra Telepathica) +10.</p><p><strong>Ассистенты:</strong> 0–4, Psyniscience +0 или Scholastic Lore (Imperial Creed) +0 или Forbidden Lore (Psykers) +10 или Common Lore (Adeptus Astra Telepathica) +10.</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Ритуалы», стр. 180",
+    "source": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Ритуалы»",
+    "ritualType": "void",
+    "record": 0,
+    "assistMin": 0,
+    "assistMax": 4,
+    "procedure": "псайкер уединяется в астропатическом покое или ином тихом месте и сосредотачивается на получателе. Затем он проходит тест Forbidden Lore (Psykers)(I) +0 или Common Lore (Adeptus Astra Telepathica)(I) +0 (по выбору ритуалиста). В непривычном месте тест получает −10, а если псайкеру мешают, −30. Талант Meditation даёт +10 к этому тесту. Ритуал длится 5 часов, каждый Успех сокращает его на час (минимум час), а каждый Провал удлиняет на час.\n\nПсайкер может добавить к ритуалу самоистязание. Тогда тест ритуала получает +20 за 1d5 Усталости. Усталость начисляется после броска ритуала, поэтому штраф −10 от Усталости ложится уже на психотест передачи сообщения. Этот урон Усталости нельзя поглотить или нивелировать каким-либо образом — иначе самоистязание проходит впустую и модификатор к ритуалу не применяется.",
+    "result": "следующая передача сообщения, начатая сразу после ритуала, получает +5 × число Успехов к психотесту, один Феномен при ней можно перебросить, а бросок по Таблице Воздействия варпа получает −20.",
+    "cost": "ритуал отнимает часы, а если псайкер выбрал самоистязание, ещё и приносит Усталость.",
+    "failureCost": "псайкер передаёт сообщение по обычным правилам психосилы или начинает ритуал заново.",
+    "failureKind": "custom",
+    "noTest": false,
+    "testSkillScope": "group",
+    "testSkillKey": "forbiddenLore",
+    "testSpecialty": "Psykers",
+    "testChar": "int",
+    "testMod": 0,
+    "rollPaths": [
+      {
+        "scope": "group",
+        "key": "commonLore",
+        "specialty": "Adeptus Astra Telepathica",
+        "char": "int",
+        "mod": 0,
+        "label": ""
+      }
+    ],
+    "failureType": "other"
+  },
+  "_id": "nmnOotMAWrI3Q2BZ",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!nmnOotMAWrI3Q2BZ"
+}

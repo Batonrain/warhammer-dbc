@@ -5,14 +5,14 @@
   "folder": "XQTwqV10jlH7dy8I",
   "system": {
     "kind": "drive",
-    "power": -50,
+    "power": -54,
     "space": 12,
     "sp": 1,
     "rarity": 0,
     "quality": "common",
     "hulls": "Транспорты",
-    "aspects": "",
-    "description": "",
+    "aspects": "Fast (−1), Maneuverable (−3)",
+    "description": "<p>Этот двигатель, предназначенный для транспортных судов, ориентирован на различные тяжеловозы или пустотные корабли-фабрики, требующие много энергии. За увеличенную энерговыработку двигатель платит массивностью, сказывающейся как на скорости, так и на манёвренности корабля.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -23,12 +23,12 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "slowed",
-        "rating": 1
+        "key": "fast",
+        "rating": -1
       },
       {
-        "key": "clumsy",
-        "rating": 3
+        "key": "maneuverable",
+        "rating": -3
       }
     ],
     "hull": {
@@ -54,7 +54,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Плазменные двигатели», стр. 53"
   },
   "_id": "4QSHCsZVXhh5ImxQ",
   "effects": [],

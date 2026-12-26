@@ -87,7 +87,7 @@ export async function delaySummon(actor, { demonName, successes, budget = "", st
 export async function releaseDelayedSummon(actorUuid, entryId, { spawnDemonFn = null } = {}) {
   const doc = await fromUuid(actorUuid).catch(() => null);
   const actor = doc?.actor ?? doc;
-  if (!actor?.isOwner) { ui.notifications?.warn("Выпустить призыв может Главный Ритуалист (или Мастер)."); return false; }
+  if (!actor?.isOwner) { ui.notifications?.warn("Выпустить призыв может Главный Ритуалист (или МИ)."); return false; }
   const list = delayedSummonsOf(actor);
   const entry = list.find(e => e.id === entryId);
   if (!entry) { ui.notifications?.warn("Этого отложенного призыва больше нет (выпущен или сорвался)."); return false; }
@@ -103,12 +103,12 @@ export async function releaseDelayedSummon(actorUuid, entryId, { spawnDemonFn = 
   const { postTestCard } = await import("../helpers/test-card.mjs");
   if (bottle) {
     await postTestCard(actor, { icon: "🏺 ", title: `Сосуд разбит — ${esc(entry.demonName)}`,
-      lines: [`<div class="roll-threshold">Демон является в Истинной Форме у растёкшейся крови${res?.relayed ? " (токен ставит клиент Мастера)" : ""}: враждебен ко всему живому и ${5 * entry.successes} Ходов иммунен к Владычеству.</div>`]
+      lines: [`<div class="roll-threshold">Демон является в Истинной Форме у растёкшейся крови${res?.relayed ? " (токен ставит клиент МИ)" : ""}: враждебен ко всему живому и ${5 * entry.successes} Ходов иммунен к Владычеству.</div>`]
     }, { sound: false });
     return true;
   }
   await postTestCard(actor, { icon: "👹 ", title: `Призыв выпущен — ${esc(entry.demonName)}`,
-    lines: [`<div class="roll-threshold">${esc(actor.name)} завершает отложенный ритуал${entry.ritualName ? ` «${esc(entry.ritualName)}»` : ""}: ${entry.successes} Усп.${res?.relayed ? " — запрошено у Мастера: токен ставит его клиент (не встал — причина в уведомлении у Мастера)." : entry.budget ? " — токены по Успехам размещены." : " — токен на сцене."}</div>`,
+    lines: [`<div class="roll-threshold">${esc(actor.name)} завершает отложенный ритуал${entry.ritualName ? ` «${esc(entry.ritualName)}»` : ""}: ${entry.successes} Усп.${res?.relayed ? " — запрошено у МИ: токен ставит его клиент (не встал — причина в уведомлении у МИ)." : entry.budget ? " — токены по Успехам размещены." : " — токен на сцене."}</div>`,
       `<div class="roll-threshold" style="font-size:0.85em;"><button type="button" class="wh-dominion-btn" data-actor-uuid="${esc(actor.uuid)}"
         data-mods="${esc(JSON.stringify(entry.dominionMods ?? []))}" title="Отметьте (T) призванных демонов и нажмите">👁 Демоническое Владычество (свободное действие)</button></div>`]
   }, { sound: false });

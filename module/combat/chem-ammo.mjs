@@ -15,6 +15,7 @@ import { esc } from "../helpers/utils.mjs";
 import { tokenDocDistance } from "../rules/token-distance.mjs";
 import { bloodHitLocation } from "../rules/blood-replacement.mjs";
 import { HIT_LOCATIONS } from "../constants/combat.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 import {
   FLUOR_CLOUD, CHEMPACK_BLAST, isFluorinated, isChempack, loadedAmmoOf, chempackHalfSpent, chempackJamExplodes,
   fluorEffectProps, chempackEffectProps
@@ -83,10 +84,10 @@ export async function chempackJamBlast(actor, weapon, { known = false } = {}) {
     const fx = await effectButtons(chempackEffectProps(), r);
     blocks.push(`<div class="roll-threshold">${esc(r.name)}:</div>${btn}${fx}`);
   }
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls, content: `<div class="wh-roll-result">
+  await ChatMessage.create(rollModeData({ speaker: ChatMessage.getSpeaker({ actor }), rolls, content: `<div class="wh-roll-result">
     <div class="roll-header">💥 Химпак взрывается — ${esc(weapon.name)}</div>
     <div class="roll-threshold">Клин с полуразряженной батареей: ${CHEMPACK_BLAST.damage} E, Pen ${CHEMPACK_BLAST.penetration}, Blast (${CHEMPACK_BLAST.blast}), Toxic (${CHEMPACK_BLAST.toxic}) — всем в ${CHEMPACK_BLAST.blast} м от стрелка. ${esc(weapon.name)} бесполезно, пока его не починят сменой работы (без теста; снимите «Уничтожено»).</div>
-    <div class="roll-apply-dmg-section">${blocks.join("")}</div></div>` });
+    <div class="roll-apply-dmg-section">${blocks.join("")}</div></div>` }));
   return true;
 }
 

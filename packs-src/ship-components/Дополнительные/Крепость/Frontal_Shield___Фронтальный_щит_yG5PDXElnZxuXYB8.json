@@ -11,8 +11,8 @@
     "rarity": 3,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Armored: 4; нос",
-    "description": "",
+    "aspects": "Xenotech (Orks/D), Armored (+4; нос)",
+    "description": "<p>Часто орки на нос корабля устанавливают колоссальные щиты из склёпанных листов металлолома, расписанные клановыми глифами, отражающие идущие спереди залпы врага. Чаще всего такие щиты можно увидеть на кораблях прорыва и авангарда.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -23,10 +23,14 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "xenotech"
+        "key": "xenotech",
+        "rating": "Orks",
+        "rating2": "D"
       },
       {
-        "key": "armored"
+        "key": "armored",
+        "rating": 4,
+        "side": "prow"
       }
     ],
     "hull": {
@@ -52,7 +56,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Прочность», стр. 87"
   },
   "_id": "yG5PDXElnZxuXYB8",
   "effects": [],

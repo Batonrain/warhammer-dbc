@@ -11,7 +11,36 @@
     "balance": 0,
     "grips": "2р",
     "profileLabel": "",
-    "profiles": [],
+    "profiles": [
+      {
+        "label": "Альт. режим",
+        "ownFire": true,
+        "range": 150,
+        "rof_single": 1,
+        "rof_semi": 0,
+        "rof_full": 0,
+        "magazineMax": 0,
+        "magazineCur": 0,
+        "reload": "†",
+        "damage": "3d10+10",
+        "damageType": "blast",
+        "penetration": 8,
+        "weaponProps": [
+          {
+            "key": "blast",
+            "rating": 4
+          },
+          {
+            "key": "devastating",
+            "rating": 2
+          },
+          {
+            "key": "legion"
+          }
+        ],
+        "fireClass": "heavy"
+      }
+    ],
     "reload": "†",
     "magazineCur": 0,
     "magazineMax": 0,

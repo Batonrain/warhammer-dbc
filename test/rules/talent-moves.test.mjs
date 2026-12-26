@@ -144,7 +144,7 @@ describe("talentMoveGate", () => {
     expect(talentMoveGate(leap, { inCombat: false, ap: 0, trophy: 0 }).ok).toBe(false);
   });
 
-  it("Скорость Сокола: «не двигался» меряется флагом «двигался»; ГМ обходит", () => {
+  it("Скорость Сокола: «не двигался» меряется флагом «двигался»; МИ обходит", () => {
     const half = by("speedOfTheFaolchu", "reactionHalf");
     expect(talentMoveGate(half, { inCombat: true, reactions: 1, moved: false }).ok).toBe(true);
     const moved = talentMoveGate(half, { inCombat: true, reactions: 1, moved: true });

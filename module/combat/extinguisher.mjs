@@ -26,6 +26,7 @@ import { spendActionPoints } from "./action-economy.mjs";
 import { tokenDocDistance } from "../rules/token-distance.mjs";
 import { extinguisherOutcome, isStandardFlame } from "../rules/extinguisher.mjs";
 import { sendToGM } from "../helpers/gm-socket.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 const NS = "warhammer-dbc";
 
@@ -41,7 +42,7 @@ async function sprayOne(target, initiator) {
   const mode = extinguisherOutcome(formula, roll?.total);
   const ok = await writeToTarget(target, { kind: "extinguish", mode }, initiator);
   const who = `<b>${esc(target.name)}</b>`;
-  if (!ok) return { line: `<div class="roll-threshold">${who}: записать некому (нет Мастера)</div>`, roll };
+  if (!ok) return { line: `<div class="roll-threshold">${who}: записать некому (нет МИ)</div>`, roll };
   const line = mode === "out"
     ? `<div class="roll-threshold">${rollIcon("fire", "#8fd0ff")}${who}: пламя погасло${roll ? ` (${esc(formula)} = <b>${roll.total}</b> ≤ 10)` : " (стандартное 1d10)"}</div>`
     : `<div class="roll-threshold">${rollIcon("fire", "#ff8a3a")}${who}: ${esc(formula)} = <b>${roll.total}</b> > 10 — горит дальше, но ближайший тик на кубик меньше</div>`;
@@ -97,11 +98,11 @@ export async function placeExtinguisherSpray({ meters, attackerUuid, weaponName 
   const covers = await extinguishCoversUnder(result.region);
   if (covers.length) lines.push(`<div class="roll-threshold">${rollIcon("fire", "#8fd0ff")}Горящие укрытия погасли: ${covers.map(r => esc(r.name)).join(", ")}</div>`);
   if (!lines.length) lines.push(`<div class="roll-threshold">В шаблоне ничего не горит.</div>`);
-  await ChatMessage.create({
+  await ChatMessage.create(rollModeData({
     speaker: actor ? ChatMessage.getSpeaker({ actor }) : ChatMessage.getSpeaker(),
     content: `<div class="wh-roll-result"><div class="roll-header">🧯 ${esc(weaponName)}: струя</div>${lines.join("")}</div>`,
     rolls, sound: rolls.length ? CONFIG.sounds.dice : undefined
-  });
+  }));
   return lines;
 }
 
@@ -115,7 +116,7 @@ export async function useFireproof(actor) {
   const ok = await writeToTarget(target.actor, { kind: "extinguish", mode: "out" }, actor);
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="wh-roll-result"><div class="roll-header">🧯 Огнеупорный — ${esc(actor.name)}</div><div class="roll-threshold">${ok ? `<b>${esc(target.actor.name)}</b>: пламя погасло.` : "Записать некому (нет Мастера)."}</div></div>`
+    content: `<div class="wh-roll-result"><div class="roll-header">🧯 Огнеупорный — ${esc(actor.name)}</div><div class="roll-threshold">${ok ? `<b>${esc(target.actor.name)}</b>: пламя погасло.` : "Записать некому (нет МИ)."}</div></div>`
   });
   return undefined;
 }

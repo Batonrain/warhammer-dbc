@@ -17,6 +17,7 @@ import { hasTalentCapability } from "../rules/ability-by-key.mjs";
 import { REANIMATE_CAP, roundsSinceDeath, reanimateWindow } from "../rules/medic-talents.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { medicWrite } from "./gm-relay.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
 import { spendActionPoints } from "./action-economy.mjs";
 import { isRuleUsageUsed, markRuleUsageUsed } from "../apps/game-session.mjs";
@@ -24,7 +25,6 @@ import { actorInfamyPath, actorInfamyValue, spendFromInfamyPool } from "../apps/
 import { tempInfamyAmount } from "../rules/temp-infamy.mjs";
 import { inPariahVoid } from "../rules/null-zones.mjs";
 import { conditionApplyFields } from "../sheets/tabs/conditions.mjs";
-import { setDeceased } from "../sheets/tabs/body.mjs";
 import { DECEASED_AT_FLAG } from "../sheets/tabs/death.mjs";
 import { noteWoundsRestored, woundsRestored } from "./heal-target.mjs";
 
@@ -88,13 +88,9 @@ export async function runReanimate(medic, patient, { reanimateOk = false } = {})
   ];
   const woundsBefore = { value: patient.system?.wounds?.value, critical: patient.system?.wounds?.critical };
   let revived = false;
-  try {
-    await patient.update(patch);
-    revived = true;
-    await setDeceased(patient, false);
-  } catch {
-    lines.push(`${rollIcon("warn", "#ffb84d")}Нет прав на изменение листа цели — снимите смерть и выставьте Раны 0 вручную (нужен ГМ).`);
-  }
+  // Смерть снимается той же записью — чужого пациента правит МИ (решение 4А, 25.12).
+  revived = await medicWrite(patient, { ...patch, [`flags.${NS}.deceased`]: false }, medic);
+  if (!revived) lines.push(`${rollIcon("warn", "#ffb84d")}МИ нет в игре — записать на пациента некому — снимите смерть и выставьте Раны 0 вручную.`);
   // Труп встаёт — это лечение от другого: «Недоверие к Лечению» (Затронутый
   // Варпом, wdbc-1rno.26) через общую точку лечения Ран (combat/heal-target.mjs).
   // Только если Раны реально подняты (patient.update прошёл).
@@ -103,7 +99,7 @@ export async function runReanimate(medic, patient, { reanimateOk = false } = {})
       const mistrust = await noteWoundsRestored(patient, medic, woundsRestored(woundsBefore, patient.system?.wounds));
       if (mistrust) lines.push(mistrust);
     } catch {
-      lines.push(`${rollIcon("warn", "#ffb84d")}Недоверие к Лечению: нет прав на лист цели — штраф −10 (кроме T) на 1 час отметить вручную (нужен ГМ).`);
+      lines.push(`${rollIcon("warn", "#ffb84d")}Недоверие к Лечению: нет прав на лист цели — штраф −10 (кроме T) на 1 час отметить вручную (нужен МИ).`);
     }
   }
   await post(medic, patient, lines);

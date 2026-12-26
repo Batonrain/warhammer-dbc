@@ -19,7 +19,7 @@
 //  отдельно вспоминать про маленькую стрелку «▸ N акт.».
 // ════════════════════════════════════════════════════════════════════════
 
-import { buildLiveSyncReport, applySyncReport, fieldLabel, describeValue } from "./content-sync.mjs";
+import { buildLiveSyncReport, defaultSyncSelection, applySyncReport, fieldLabel, describeValue } from "./content-sync.mjs";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -77,19 +77,14 @@ export class ContentSyncApp extends HandlebarsApplicationMixin(ApplicationV2) {
     super(options);
     /** @type {{rows: object[], unmatched: object[]} | null} */
     this.report = null;
-    this.selected = new Set();   // entryKey = "<itemId>::<path>"
+    this.selected = new Set();   // entryKey = "<actorId>::<itemId>::<path>"
     this.expanded = new Set();   // row.key раскрытых групп
   }
 
   async _ensureReport() {
     if (this.report) return;
     this.report = await buildLiveSyncReport();
-    this.selected = new Set();
-    for (const row of this.report.rows) {
-      for (const entry of row.entries) {
-        if (entry.status === "clean") this.selected.add(entry.entryKey);
-      }
-    }
+    this.selected = defaultSyncSelection(this.report.rows);
     // Конфликт вперемешку с чистыми записями внутри одной группы — раскрыть
     // сразу, до первого клика ГМа (wdbc-1ccm). ДОБАВЛЯЕМ в this.expanded, а не
     // заменяем его целиком (wdbc-5tz): «Обновить список»/«Применить» сбрасывают
@@ -218,6 +213,6 @@ export class ContentSyncApp extends HandlebarsApplicationMixin(ApplicationV2) {
 }
 
 export function openContentSync() {
-  if (!game.user.isGM) { ui.notifications?.warn("«Обновить мир» — только для ГМа."); return; }
+  if (!game.user.isGM) { ui.notifications?.warn("«Обновить мир» — только для МИ."); return; }
   new ContentSyncApp().render(true);
 }

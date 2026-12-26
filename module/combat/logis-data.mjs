@@ -54,7 +54,7 @@ export async function logisTurnStart(actor, tokenDoc, combat) {
   // Зрение считается по холсту — а ГМ может смотреть другую сцену (ревью 01.12 п.9): тогда не начисляем.
   if (canvas?.scene?.id !== me.parent?.id) {
     return postTestCard(actor, { icon: "🧮", title: `Логис-Данные — ${esc(actor.name)}`,
-      lines: [`<div class="roll-threshold">Мастер смотрит другую сцену — ЛД в этот Ход не начислены.</div>`] }, { whisper: ownersAndGM(actor), sound: false });
+      lines: [`<div class="roll-threshold">МИ смотрит другую сцену — ЛД в этот Ход не начислены.</div>`] }, { whisper: ownersAndGM(actor), sound: false });
   }
   const candidates = (canvas?.tokens?.placeables ?? []).map(t => t.document)
     .filter(d => d && d.id !== me.id && d.actor && !d.hidden && d.actor.uuid !== actor.uuid

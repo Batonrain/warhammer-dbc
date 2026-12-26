@@ -70,7 +70,7 @@ async function migrateOneActorGear(actor, items = actor.items) {
  * персонажей, и они друг от друга не зависят.
  */
 export async function migrateGearEquipped({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Надетое снаряжение: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Надетое снаряжение: только для МИ."); return; }
 
   let updated = 0;
   let failed = 0;

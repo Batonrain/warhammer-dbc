@@ -11,8 +11,8 @@
     "rarity": 4,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Особое",
-    "description": "",
+    "aspects": "Archeotech, Maneuverable (+5), Thrust Vectoring (2)",
+    "description": "<p>Эта система из Тёмной эры технологий использует антиграв-технологии в масштабе, непостижимом современным Империумом. Изменяя и генерируя гравитационные поля, она не только увеличивает манёвренность корабля, но и позволяет ему закладывать виражи, непредставимые для его класса.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -28,6 +28,10 @@
       {
         "key": "maneuverable",
         "rating": 5
+      },
+      {
+        "key": "thrustVectoring",
+        "rating": 2
       }
     ],
     "hull": {
@@ -53,7 +57,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Манёвренность», стр. 86"
   },
   "_id": "gIm7PkZOqryZeNmI",
   "effects": [],

@@ -32,6 +32,9 @@
       },
       {
         "key": "imprecise"
+      },
+      {
+        "key": "cognis"
       }
     ],
     "needsRecharge": false,

@@ -11,8 +11,8 @@
     "rarity": 4,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры",
-    "aspects": "Location Requirements: ПБ, ЛБ",
-    "description": "",
+    "aspects": "Aimer (−5), Chain Reaction (2), Location Requirements (ПБ, ЛБ)",
+    "description": "<p>Бортовая версия фазированной плазменной батареи. Вслед за каждым плазменным сгустком летит капсула охлаждающего газа. Когда пробитый корпус наполняется плазмой и газом одновременно, отсеки за бронёй взрываются один за другим. Дальность у этого орудия огромная, но точно навести целый борт сложно.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -23,8 +23,12 @@
     "modValue": 0,
     "shipProps": [
       {
+        "key": "aimer",
+        "rating": -5
+      },
+      {
         "key": "chainReaction",
-        "rating": 1
+        "rating": 2
       },
       {
         "key": "locationReq",
@@ -52,9 +56,11 @@
       "damage": "1d10+2",
       "crit": 4,
       "range": 12,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 69"
   },
   "_id": "DL83tS02ZzFRryvR",
   "effects": [],

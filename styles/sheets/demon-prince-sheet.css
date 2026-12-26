@@ -543,3 +543,41 @@
   .warhammer-dbc .dp-gift-list { grid-template-columns: 1fr; }
   .warhammer-dbc .dp-manifest-row { flex-direction: column; align-items: stretch; }
 }
+
+/* ── Раскладка «Стойка» (actor-slate.css, гайдлайн session-state/ui-gajdlajn-listov.md) ──
+   Стекло, стойка и Досье пишутся зелёным и сдвигаются в цвет Бога одним фильтром, как вкладки
+   выше. Сигил уже залит --gc: его разворачиваем обратно. Апофеоз красится --gc напрямую. */
+.wh-slate.demon-prince-sheet :is(.b-glass, .b-rail, .dossier-tab, .b-infamy-panel) {
+  filter: hue-rotate(var(--dp-hue)) saturate(1.05);
+}
+.wh-slate.demon-prince-sheet .b-infamy-panel .dp-ip-strip { filter: hue-rotate(calc(-1 * var(--dp-hue))); }
+.wh-slate.demon-prince-sheet .dp-portrait {
+  display: flex; align-items: center; justify-content: center;
+  filter: hue-rotate(calc(-1 * var(--dp-hue)));
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--gc) 20%, transparent), #07030d 75%);
+}
+.wh-slate.demon-prince-sheet .dp-sigil { width: 120px; height: 120px; }
+.wh-slate.demon-prince-sheet .dp-epithet { animation: none; color: var(--wh-text-mid); }
+.wh-slate.demon-prince-sheet .dp-rail .header-cell > b small { font-weight: 400; color: var(--wh-text-mid); }
+/* Фавор в стойке: зелёные переменные, фильтр стойки переводит их в цвет Бога. */
+.wh-slate.demon-prince-sheet .dp-favor-cell { flex-wrap: wrap; }
+.wh-slate.demon-prince-sheet .dp-favor { gap: 4px; }
+.wh-slate.demon-prince-sheet .dp-favor-value {
+  min-width: 26px; text-align: center; font-size: 1.15em; color: var(--wh-text-dark);
+  text-shadow: none; animation: none;
+}
+.wh-slate.demon-prince-sheet .dp-favor-pips { flex: 1 1 100%; justify-content: flex-start; max-width: none; margin-top: 4px; }
+.wh-slate.demon-prince-sheet .dp-pip { border-color: var(--cg-line); }
+.wh-slate.demon-prince-sheet .dp-pip.on { background: var(--cg); box-shadow: 0 0 5px var(--cg); animation: none; }
+/* Истинное Имя на Досье */
+.wh-slate.demon-prince-sheet .dp-truename-input { flex: 1; max-width: 420px; height: 28px; color: #ffd9a0; }
+.wh-slate.demon-prince-sheet .dp-rune { color: var(--cg); text-shadow: 0 0 8px var(--cg); }
+.wh-slate.demon-prince-sheet .dp-syllables input { border-color: var(--cg-line); color: var(--wh-text-dark); }
+.wh-slate.demon-prince-sheet .dp-favor button {
+  background: rgba(77,255,166,0.08); border-color: var(--cg-line); color: var(--wh-text-dark); box-shadow: none;
+}
+.wh-slate.demon-prince-sheet .dp-favor button:hover { background: rgba(77,255,166,0.18); }
+.wh-slate.demon-prince-sheet .b-rail .dp-tab-apotheosis { color: var(--cg) !important; text-shadow: 0 0 8px var(--cg); }
+/* Бесчестие в стойке — цветом Бога (огонь Персонажа под сдвигом тона ушёл бы в чужой цвет). */
+.wh-slate.demon-prince-sheet .b-fate .fate-pip.on { background: var(--cg); border-color: var(--cg); box-shadow: 0 0 6px -1px var(--cg); }
+.wh-slate.demon-prince-sheet .b-fate .bar-fate-val { color: var(--cg); }

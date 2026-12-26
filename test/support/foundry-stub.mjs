@@ -337,6 +337,8 @@ globalThis.foundry = {
 };
 
 globalThis.CONST = {
+  // common/constants.mjs (v14): видимость Region.
+  REGION_VISIBILITY: { LAYER: 0, GAMEMASTER: 1, ALWAYS: 2, OBSERVER: 3, LAYER_UNLOCKED: 4 },
   REGION_EVENTS: {
     BEHAVIOR_VIEWED: "behaviorViewed", BEHAVIOR_UNVIEWED: "behaviorUnviewed",
     REGION_BOUNDARY: "regionBoundary", TOKEN_MOVE_IN: "tokenMoveIn",

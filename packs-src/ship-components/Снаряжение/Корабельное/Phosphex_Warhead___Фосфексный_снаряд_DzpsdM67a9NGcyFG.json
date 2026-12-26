@@ -1,0 +1,33 @@
+{
+  "name": "Phosphex Warhead / Фосфексный снаряд",
+  "type": "cargo",
+  "img": "systems/warhammer-dbc/assets/item-icons/cargo.svg",
+  "folder": "A5wlQLwdGs16QtMC",
+  "system": {
+    "cargoType": "ammo",
+    "lc": 1,
+    "quantity": 1,
+    "quality": "common",
+    "baseRarity": "",
+    "rarity": 4,
+    "description": "<p><strong>Урон 2d5+3 · Explosive, Penetrating (Armour), Incendiary, Особое · Штук за Успех: 2</strong></p><p>Боеголовка снаряжена фосфексом — проскрибированным составом, что прожигает броню и обшивку не хуже кислоты, а после детонации ещё долго продолжает полыхать.</p><p><strong>Ревущее инферно</strong>: потери <strong>CP</strong> и <strong>CM</strong> от попадания удваиваются. После удачного попадания броня цели снижается на 1d5 до ремонта. Пожар! от него можно потушить только разгерметизацией горящего узла.</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIII: Снаряжение, «Снаряды нова-орудия», стр. 173"
+  },
+  "_id": "DzpsdM67a9NGcyFG",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!DzpsdM67a9NGcyFG"
+}

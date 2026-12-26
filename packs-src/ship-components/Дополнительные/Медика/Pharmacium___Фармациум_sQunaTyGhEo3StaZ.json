@@ -11,8 +11,8 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Особое",
-    "description": "",
+    "aspects": "Control Features (+30/Medicae и Trade (Chymist) при создании лекарств)",
+    "description": "<p>При наличии сырых органических материалов этот Узел может синтезировать любое лекарство, для которого он имеет известную структуру. Лекарства, производимые на этом заводе, могут быть предназначены для лечебных или рекреационных целей. Узел способен синтезировать достаточно любого вещества, чтобы обеспечить адекватную дозировку для экипажа судна каждый день.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -21,7 +21,13 @@
     "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "controlFeatures",
+        "rating": 30,
+        "rating2": "Medicae и Trade (Chymist) при создании лекарств"
+      }
+    ],
     "hull": {
       "spaceMax": 0,
       "powerGen": 0,
@@ -45,7 +51,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Медика», стр. 98"
   },
   "_id": "sQunaTyGhEo3StaZ",
   "effects": [],

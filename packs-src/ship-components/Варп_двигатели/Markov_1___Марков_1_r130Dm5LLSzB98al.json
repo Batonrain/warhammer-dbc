@@ -11,8 +11,8 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Транспорты, Рейдеры, Фрегаты",
-    "aspects": "Warp Speed: -1d5 недель",
-    "description": "",
+    "aspects": "Warp Speed (−1d10 дней за каждую полную неделю)",
+    "description": "<p>Варп-двигатели серии Марков предназначены для более быстрого продвижения небольших курьерских судов через имматериум.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -23,7 +23,8 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "warpSpeed"
+        "key": "warpSpeed",
+        "rating": "-1d10 дней за каждую полную неделю"
       }
     ],
     "hull": {
@@ -49,7 +50,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Варп-двигатели», стр. 56"
   },
   "_id": "r130Dm5LLSzB98al",
   "effects": [],

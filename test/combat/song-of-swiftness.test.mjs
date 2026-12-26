@@ -72,11 +72,11 @@ describe("songOfSwiftnessBonus", () => {
   it("область, обычная техника — +½F.b (окр.▲) SPD, +F.b Манёвренность", () => {
     expect(songOfSwiftnessBonus(bonesinger({ felBonus: 5 }), 3, "area")).toEqual({ spd: 3, man: 5 });
   });
-  it("сверхтяжёлая (Размер 6+) без Мастера — +⅓F.b (окр.▲) SPD, ½F.b (окр.▲) Манёвренность, любая ветка", () => {
+  it("сверхтяжёлая (Размер 6+) без МИ — +⅓F.b (окр.▲) SPD, ½F.b (окр.▲) Манёвренность, любая ветка", () => {
     expect(songOfSwiftnessBonus(bonesinger({ felBonus: 5 }), 6, "single")).toEqual({ spd: 2, man: 3 });
     expect(songOfSwiftnessBonus(bonesinger({ felBonus: 5 }), 6, "area")).toEqual({ spd: 2, man: 3 });
   });
-  it("сверхтяжёлая с Мастером — как обычная техника", () => {
+  it("сверхтяжёлая с МИ — как обычная техника", () => {
     const master = bonesinger({ felBonus: 4, paths: [{ key: "bonesinger", grade: "master" }] });
     expect(songOfSwiftnessBonus(master, 6, "single")).toEqual({ spd: 4, man: 8 });
   });

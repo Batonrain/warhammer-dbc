@@ -73,7 +73,7 @@ describe("capabilityAutoHint — подпись колонки «Считает�
   it("без читателя: вручную плюс что именно делать", () => {
     const hint = capabilityAutoHint(false, "Иммунитет к радиации");
     expect(hint.text).toBe("вручную");
-    expect(hint.hint).toContain("ГМ не применяет");
+    expect(hint.hint).toContain("МИ не применяет");
   });
 
   it("без читателя и без узнанной формы — общая, но честная подсказка", () => {

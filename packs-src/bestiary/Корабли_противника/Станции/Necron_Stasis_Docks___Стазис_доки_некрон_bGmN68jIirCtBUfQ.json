@@ -1,0 +1,756 @@
+{
+  "name": "Necron Stasis Docks / Стазис-доки некронов",
+  "type": "ship",
+  "img": "systems/warhammer-dbc/assets/actor-icons/ship.svg",
+  "folder": "Q4CBHpwzf58v7OyI",
+  "system": {
+    "shipType": "other",
+    "shipRelation": "enemy",
+    "voidShieldsDown": false,
+    "origin": "Станции",
+    "captain": "",
+    "influence": 0,
+    "spMax": 3,
+    "passengersAboard": 0,
+    "supplies": {
+      "value": 6
+    },
+    "defilement": 0,
+    "crewIsChaos": false,
+    "gallerpoxInfected": false,
+    "distortions": [],
+    "hullIntegrity": {
+      "value": 250,
+      "max": 250
+    },
+    "crew": {
+      "population": 100,
+      "morale": 100,
+      "moraleMax": 100,
+      "rating": "Ветеранский (50)"
+    },
+    "officers": [],
+    "history": {
+      "key": "",
+      "shipProps": []
+    },
+    "spirit": {
+      "key": "",
+      "shipProps": []
+    },
+    "notes": "<p><strong>Стазис-доки некронов HI: 250</strong></p><p><strong>Свойства:</strong> Robust Design (6; весь урон), Aimer (+10), Internal Defense (+10), Tempered Flesh (+1), Control Features (+5/Command)</p><p>Живой металл: каждый СХ док восстанавливает 1d5 HI.</p><p>Пробуждение: если персонажи шумят (бой, абордаж, тесты Tech-Use с Провалом), бросьте 1d10. При 1 просыпается спящий корабль (по решению МИ).</p><p><em>Узлы без записи в компендиуме (только название, без бонусов; числа профиля уже итоговые):</em> Генераторий: Генераторы-гробницы (Xenotech (Necrons/D), Self-Sustaining); Мостик: Мостик-криптограф (Aimer (+5)†, Control Features (+5/Command)†, Robust Design (3)); Комплекс авгуров: Сенсоры гробниц (External, RNG 20); Целеуказательная матрица (Aimer (+5)†, Xenotech (Necrons/D)); Стражевые протоколы (Internal Defense (+10)†, Tempered Flesh (+1)†, Xenotech (Necrons/D)).</p><p>Источник: DoomBC — Книга Пустоты, Глава XVI: Противник, «Стазис-доки некронов».</p>"
+  },
+  "items": [
+    {
+      "name": "Корпус: Стазис-доки некронов",
+      "type": "shipHull",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "hullClass": "Стазис-доки некронов HI: 250",
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник",
+        "qualityCustom": false,
+        "hull": {
+          "spaceMax": 33,
+          "powerGen": 94,
+          "turnArc": "—",
+          "weaponCapacity": "К4",
+          "hullIntegrity": 250
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 15,
+          "voidShields": 0,
+          "armour": 30,
+          "turretRating": 4,
+          "hdw": 0
+        }
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "ELkNhYyWEgzdVvKu",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!bGmN68jIirCtBUfQ.ELkNhYyWEgzdVvKu"
+    },
+    {
+      "name": "Генераторий: Генераторы-гробницы (Xenotech (Necrons/D), Self-Sustaining)",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "drive",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "oFNwnX44EMlkZMor",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!bGmN68jIirCtBUfQ.oFNwnX44EMlkZMor"
+    },
+    {
+      "name": "Necron Quantum Shield Projectors (Raiders…Battlecruisers) / Проекторы квантового щита некронов (Рейдеры…Линейные)",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "voidShield",
+        "power": 6,
+        "space": 2,
+        "sp": 3,
+        "rarity": 5,
+        "quality": "common",
+        "hulls": "Рейдеры, Фрегаты",
+        "aspects": "Xenotech (Necrons/D), Robust Design (6; весь урон), Особое",
+        "description": "<p>Квантовое экранирование — это таинственная защитная технология некронов, которая не поддаётся изучению. Квантовые щиты состоят из слоёв дополнительного защитного энергетического экрана, который существует вне фазы остальной части корабля до момента, когда вражеские снаряды ударяются о корпус. Таким образом, квантовое экранирование по-настоящему существует только в нормальном пространственно-временном континууме в момент отклонения — во все остальные моменты нет никаких признаков его присутствия.</p><p><strong>Квантовое экранирование:</strong> щит возникает там, куда приходится удар, и прикрывает корабль целиком. Поэтому Robust Design (6; весь урон) этого узла распространяется на весь корабль и все его узлы.</p>",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "voidShields",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "xenotech",
+            "rating": "Necrons",
+            "rating2": "D"
+          },
+          {
+            "key": "robustDesign",
+            "rating": 6
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 0,
+          "damage": "",
+          "crit": 0,
+          "range": 0,
+          "arc": ""
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Пустотные щиты», стр. 57"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "WXtQLiQQYf99g48f",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!bGmN68jIirCtBUfQ.WXtQLiQQYf99g48f"
+    },
+    {
+      "name": "Мостик: Мостик-криптограф (Aimer (+5)†, Control Features (+5/Command)†, Robust Design (3))",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "bridge",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "5GdpvJokoaDiiws9",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!bGmN68jIirCtBUfQ.5GdpvJokoaDiiws9"
+    },
+    {
+      "name": "Комплекс авгуров: Сенсоры гробниц (External, RNG 20)",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "augur",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "",
+        "essential": true,
+        "external": true,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "5u4gh0KHQUSyPpqe",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!bGmN68jIirCtBUfQ.5u4gh0KHQUSyPpqe"
+    },
+    {
+      "name": "Целеуказательная матрица",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "supplemental",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "Целеуказательная матрица (Aimer (+5)†, Xenotech (Necrons/D))",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "Nz5DfYdKwYKJFLCO",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!bGmN68jIirCtBUfQ.Nz5DfYdKwYKJFLCO"
+    },
+    {
+      "name": "Стражевые протоколы",
+      "type": "component",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "kind": "supplemental",
+        "power": 0,
+        "space": 0,
+        "sp": 0,
+        "rarity": 0,
+        "quality": "common",
+        "hulls": "",
+        "aspects": "",
+        "description": "",
+        "notes": "Стражевые протоколы (Internal Defense (+10)†, Tempered Flesh (+1)†, Xenotech (Necrons/D))",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [],
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "VAORpoVVlvorZePC",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!bGmN68jIirCtBUfQ.VAORpoVVlvorZePC"
+    },
+    {
+      "name": "Necron Lightning Arc / Молниевая дуга некронов",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 10,
+        "space": 8,
+        "sp": 0,
+        "rarity": 5,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Xenotech (Necrons/D), Penetrating (Holofields), Overreach",
+        "description": "<p>Этот орудийный узел некронов работает по загадочным и древним технологиям. Он генерирует шторм зелёных молний, почти мгновенно поражающих вражеский корабль.</p>",
+        "notes": "Свойства текстом: Xenotech: Necrons/D; Penetrating: Holofields. GR: 60/60.",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "xenotech"
+          },
+          {
+            "key": "penetrating"
+          },
+          {
+            "key": "overreach"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 4,
+          "damage": "1d10+4",
+          "crit": 4,
+          "range": 6,
+          "arc": "keel",
+          "rangeMin": 0,
+          "noAmmo": false,
+          "gr": 60,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "uX5K8ThQgt3EOoa7",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!bGmN68jIirCtBUfQ.uX5K8ThQgt3EOoa7"
+    },
+    {
+      "name": "Necron Lightning Arc / Молниевая дуга некронов",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 10,
+        "space": 8,
+        "sp": 0,
+        "rarity": 5,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Xenotech (Necrons/D), Penetrating (Holofields), Overreach",
+        "description": "<p>Этот орудийный узел некронов работает по загадочным и древним технологиям. Он генерирует шторм зелёных молний, почти мгновенно поражающих вражеский корабль.</p>",
+        "notes": "Свойства текстом: Xenotech: Necrons/D; Penetrating: Holofields. GR: 60/60.",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "xenotech"
+          },
+          {
+            "key": "penetrating"
+          },
+          {
+            "key": "overreach"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 4,
+          "damage": "1d10+4",
+          "crit": 4,
+          "range": 6,
+          "arc": "keel",
+          "rangeMin": 0,
+          "noAmmo": false,
+          "gr": 60,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "JPf2S5A21aTbfuXf",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!bGmN68jIirCtBUfQ.JPf2S5A21aTbfuXf"
+    },
+    {
+      "name": "Necron Lightning Arc / Молниевая дуга некронов",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 10,
+        "space": 8,
+        "sp": 0,
+        "rarity": 5,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Xenotech (Necrons/D), Penetrating (Holofields), Overreach",
+        "description": "<p>Этот орудийный узел некронов работает по загадочным и древним технологиям. Он генерирует шторм зелёных молний, почти мгновенно поражающих вражеский корабль.</p>",
+        "notes": "Свойства текстом: Xenotech: Necrons/D; Penetrating: Holofields. GR: 60/60.",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "xenotech"
+          },
+          {
+            "key": "penetrating"
+          },
+          {
+            "key": "overreach"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 4,
+          "damage": "1d10+4",
+          "crit": 4,
+          "range": 6,
+          "arc": "keel",
+          "rangeMin": 0,
+          "noAmmo": false,
+          "gr": 60,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "OLF5aKuqBa4HzgGR",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!bGmN68jIirCtBUfQ.OLF5aKuqBa4HzgGR"
+    },
+    {
+      "name": "Necron Star Pulse Generator / Генератор звездных импульсов некронов",
+      "type": "component",
+      "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+      "system": {
+        "kind": "weapon",
+        "power": 10,
+        "space": 7,
+        "sp": 0,
+        "rarity": 4,
+        "quality": "common",
+        "hulls": "Все",
+        "aspects": "Xenotech (Necrons/D), Разрушительный импульс",
+        "description": "<p>Эта загадочная технология используется некронами не только для непосредственной атаки по вражеским кораблям. Генерируемые ею импульсы способны уничтожать все небольшие космические управляемые объекты в радиусе действия. Опытные капитаны видели, как некроны использовали генератор звёздных импульсов, стреляя в пустоту — лишь для того, чтобы сжечь все подступающие к ним торпеды и эскадры бомбардировщиков.</p><p><strong>Разрушительный импульс</strong>: волна энергии выжигает всё мелкое вокруг корабля. Поэтому, когда генератор срабатывает, все торпеды и малые суда в дальности орудия, кроме некронских, уничтожаются.</p>",
+        "notes": "Свойства текстом: Xenotech: Necrons/D; Разрушительный импульс. GR: 15/15.",
+        "essential": false,
+        "external": false,
+        "damaged": false,
+        "lcBonus": 0,
+        "pcBonus": 0,
+        "modChar": "",
+        "modValue": 0,
+        "shipProps": [
+          {
+            "key": "xenotech"
+          }
+        ],
+        "hull": {
+          "spaceMax": 0,
+          "powerGen": 0,
+          "turnArc": "90°",
+          "weaponCapacity": "",
+          "hullIntegrity": 0
+        },
+        "chars": {
+          "speed": 0,
+          "manoeuvrability": 0,
+          "detection": 0,
+          "voidShields": 0,
+          "armour": 0,
+          "turretRating": 0
+        },
+        "weapon": {
+          "wType": "macrobattery",
+          "strength": 1,
+          "damage": "1d10",
+          "crit": 3,
+          "range": 4,
+          "arc": "keel",
+          "rangeMin": 0,
+          "noAmmo": false,
+          "gr": 15,
+          "spent": 0
+        },
+        "bookSource": "DoomBC — Книга Пустоты, Глава XVI: Противник"
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "vX2xXxiDIe2BAjJD",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!bGmN68jIirCtBUfQ.vX2xXxiDIe2BAjJD"
+    }
+  ],
+  "prototypeToken": {
+    "name": "Necron Stasis Docks / Стазис-доки некронов",
+    "displayName": 30,
+    "actorLink": false,
+    "width": 1,
+    "height": 1,
+    "texture": {
+      "src": "systems/warhammer-dbc/assets/actor-icons/ship.svg",
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "fit": "contain",
+      "scaleX": 1,
+      "scaleY": 1,
+      "tint": "#ffffff",
+      "alphaThreshold": 0.75
+    },
+    "lockRotation": false,
+    "rotation": 0,
+    "alpha": 1,
+    "disposition": -1,
+    "displayBars": 0,
+    "bar1": {
+      "attribute": null
+    },
+    "bar2": {
+      "attribute": null
+    }
+  },
+  "_id": "bGmN68jIirCtBUfQ",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!actors!bGmN68jIirCtBUfQ"
+}

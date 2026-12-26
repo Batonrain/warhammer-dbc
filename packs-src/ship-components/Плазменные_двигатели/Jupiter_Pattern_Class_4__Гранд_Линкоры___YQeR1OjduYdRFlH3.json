@@ -5,14 +5,14 @@
   "folder": "XQTwqV10jlH7dy8I",
   "system": {
     "kind": "drive",
-    "power": -85,
+    "power": -89,
     "space": 16,
     "sp": 0,
     "rarity": 0,
     "quality": "common",
     "hulls": "Гранд-крейсеры, Линкоры",
     "aspects": "",
-    "description": "",
+    "description": "<p>Двигатель стандарта СШК для боевых кораблей крейсерских габаритов.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -45,7 +45,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Плазменные двигатели», стр. 53"
   },
   "_id": "YQeR1OjduYdRFlH3",
   "effects": [],

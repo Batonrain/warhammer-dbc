@@ -23,15 +23,14 @@
 //  чтобы не дублировать код Трудного Ландшафта, который уже работает и уже
 //  читается showDifficultTerrainDialog/getTerrainInfoForToken без изменений.
 //
-//  «5+ Провалов — подброс 1d10м» НЕ автоматизировано — тот же прецедент, что
-//  и обычный провал Трудного Ландшафта («книга не формализует урон от
-//  падения — оставлено ГМу», movement-terrain.mjs): чат-заметка при
-//  размещении зоны напоминает ГМу считать вручную.
+//  «5+ Провалов — подброс 1d10м»: тест Трудного Ландшафта (movement-terrain.mjs)
+//  видит зону по этому поведению и сам зовёт падение с 1d10м (_resolveFallDamage).
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { pxPerMeter, tokensInRegion } from "../combat/templates.mjs";
 import { DIFFICULT_TERRAIN_TYPE } from "./difficult-terrain.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { placeZoneRegion } from "./zone-place.mjs";
 
 // Foundry v14: системный тип, без префикса пакета — см. комментарий у LINGER_ZONE_TYPE.
 export const GRAVITON_ZONE_TYPE = "gravitonZone";
@@ -81,12 +80,13 @@ export async function placeGravitonZone(shape, meters, attackerUuid, name = "Г�
   // elevation:{bottom:0, top:meters} — та же сфера-приближение, что у
   // placeAttackTemplate/placeLingerZone (wdbc-x1nz.2): без неё Region не
   // ограничен по высоте, и летящий над зоной персонаж усыхал бы вместе с ней.
-  const region = await canvas.regions.placeRegion({
+  const region = await placeZoneRegion({
     name,
     shapes: [shape],
     color: game.user.color.toString(),
     highlightMode: "coverage",
     displayMeasurements: true,
+    visibility: CONST.REGION_VISIBILITY.ALWAYS,
     elevation: { bottom: 0, top: Number(meters) || 0 },
     behaviors: gravitonBehaviors(attackerUuid, meters)
   });
@@ -96,8 +96,8 @@ export async function placeGravitonZone(shape, meters, attackerUuid, name = "Г�
     speaker: { alias: "Система" },
     content: `<div class="wh-roll-result">
       <div class="roll-outcome">🕳 Гравитонная зона «${esc(region.name)}» размещена (${meters}м, Трудный Ландшафт−30,
-      радиус тает на 1м каждый ход стрелка). Провалившие тест на 5+ Провалов — подброс на 1d10м вместо
-      сбивания с ног (ГМ считает вручную, как и обычное падение в Трудном Ландшафте).</div>
+      радиус тает на 1м каждый ход стрелка). Провалившие тест на 5+ Провалов подбрасываются на 1d10м
+      вместо сбивания с ног — падение и урон считаются сами.</div>
     </div>`
   });
 

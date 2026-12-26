@@ -10,20 +10,26 @@
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "Limited: Armored",
+    "aspects": "Limited (Armored), Thrust (+4)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "limited"
+        "key": "limited",
+        "rating": "Armored"
+      },
+      {
+        "key": "thrust",
+        "rating": 4
       }
     ],
     "hull": {
-      "spaceMax": 28,
+      "spaceMax": 32,
       "powerGen": 0,
       "turnArc": "90°",
       "weaponCapacity": "Нет",
-      "hullIntegrity": 15
+      "hullIntegrity": 15,
+      "crew": 4000
     },
     "chars": {
       "speed": 11,
@@ -31,9 +37,10 @@
       "detection": 8,
       "voidShields": 0,
       "armour": 12,
-      "turretRating": 1
+      "turretRating": 1,
+      "hdw": 13
     },
-    "bookSource": "DoomBC — Книга Пустоты, Транспорты, стр. 80-104"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Транспорты», стр. 12"
   },
   "_id": "DTXXGGWlF8HZPIq5",
   "effects": [],

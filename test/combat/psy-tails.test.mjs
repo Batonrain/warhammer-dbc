@@ -89,10 +89,10 @@ describe("пленники", () => {
 });
 
 describe("Гипотермия и Корона", () => {
-  it("временная Черта: S.b/A.b пополам, предел движения, срок в Раундах", () => {
-    const d = hypothermiaItemData({ rounds: 3, combat: { id: "c", round: 2, turn: 1 }, move: 8 });
+  it("временная Черта: S.b/A.b пополам, срок в Раундах (предел движения — test/rules/hypothermia-speed)", () => {
+    const d = hypothermiaItemData({ rounds: 3, combat: { id: "c", round: 2, turn: 1 } });
     expect(d.flags[NS].tempGrant).toMatchObject({ unit: "round", combatId: "c", expiresAtRound: 5 });
-    expect(d.effects[0].system.changes.map(c => c.key)).toEqual(expect.arrayContaining(["system.characteristics.s.bonus", "system.characteristics.ag.bonus", "system.movement.run"]));
+    expect(d.effects[0].system.changes.map(c => c.key)).toEqual(expect.arrayContaining(["system.characteristics.s.bonus", "system.characteristics.ag.bonus"]));
   });
   it("вне боя ауры молчат", async () => {
     await psyAuraOnMove({ id: "t", parent: { tokens: [] } }, { x: 1 });

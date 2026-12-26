@@ -1013,7 +1013,66 @@
       "ownership": {
         "default": 0
       },
-      "flags": {},
+      "flags": {
+        "warhammer-dbc": {
+          "mechanics": [
+            {
+              "id": "iCKF0U4KaIQgjva5",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "sUKthtBwHo1UaRsj",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "fear.immune",
+                  "label": "Иммунитет к Страху: тесты Страха проходятся автоматически",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                },
+                {
+                  "id": "ze0LCW8kZrglY3sl",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "suppression.immune",
+                  "label": "Иммунитет к Подавлению: тест проходится автоматически",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                },
+                {
+                  "id": "j4FZUH3G62oCIuiI",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "panic.immune",
+                  "label": "Иммунитет к Панике: тест проходится автоматически",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                },
+                {
+                  "id": "fjuNeGNVbKmOHA3I",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "psychic.mindImmune",
+                  "label": "Иммунитет к психосилам на разум (Мезмеризм, Иллюзионизм), если сам не пожелает",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
       "_stats": {
         "compendiumSource": null,
         "duplicateSource": null,
@@ -1227,7 +1286,30 @@
       "ownership": {
         "default": 0
       },
-      "flags": {},
+      "flags": {
+        "warhammer-dbc": {
+          "mechanics": [
+            {
+              "id": "pvfPg6Wgj1L9Sb1A",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "5g4FiQxvbHuHJ8Wp",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "wounds.warpInstability",
+                  "label": "Тест W+0 в конце Хода при уроне без ответного урона; изгнание при Ранах ниже 0",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
       "_stats": {
         "compendiumSource": null,
         "duplicateSource": null,
@@ -1248,7 +1330,7 @@
       "system": {
         "description": "",
         "notes": "Автоматическое засекание Незримых психических атак — реализовано (module/rules/unseen-attack.mjs::hasWarpSight, wdbc-1rno.2). Остальное (полный обзор течений Варпа, иммунитет к безумию от взгляда в Эмпиреи, тест Awareness на дальние потоки) — не смоделировано, флейвор-описание восприятия.",
-        "benefit": "Персонаж способен видеть течения Варпа с той же лёгкостью, как другие видят свет, и его разум защищён от безумия, обычно вызываемого незащищённым взглядом в Эмпиреи. Он видит потоки Варпа вокруг него по обе стороны Барьера и автоматически засекает все психосилы и прочие эффекты, вызванные энергиями Варпа, видя их как потоки света и тьмы. Это, кроме прочего, позволяет ему автоматически засекать Незримые психические атаки. Это отдельное чувство, независимое от обычного зрения, и только психические барьеры мешают ему, хотя чтобы разобрать потоки Варпа вдали (если только они не огромные) ГМ может затребовать тест Awareness со штрафом от расстояния. Варп-зрение направленное, как обычное зрение, но шлемы и доспехи не ограничивают его обзор. Персонаж всё ещё должен иметь нужные Навыки группы Forbidden Lore, чтобы понимать значение потоков Варпа, которые он видит.",
+        "benefit": "Персонаж способен видеть течения Варпа с той же лёгкостью, как другие видят свет, и его разум защищён от безумия, обычно вызываемого незащищённым взглядом в Эмпиреи. Он видит потоки Варпа вокруг него по обе стороны Барьера и автоматически засекает все психосилы и прочие эффекты, вызванные энергиями Варпа, видя их как потоки света и тьмы. Это, кроме прочего, позволяет ему автоматически засекать Незримые психические атаки. Это отдельное чувство, независимое от обычного зрения, и только психические барьеры мешают ему, хотя чтобы разобрать потоки Варпа вдали (если только они не огромные) МИ может затребовать тест Awareness со штрафом от расстояния. Варп-зрение направленное, как обычное зрение, но шлемы и доспехи не ограничивают его обзор. Персонаж всё ещё должен иметь нужные Навыки группы Forbidden Lore, чтобы понимать значение потоков Варпа, которые он видит.",
         "source": "демон",
         "hasRating": false,
         "rating": 0,
@@ -1887,7 +1969,201 @@
       },
       "flags": {
         "warhammer-dbc": {
-          "migratedEffect": true
+          "migratedEffect": true,
+          "mechanics": [
+            {
+              "id": "7YEykIPigwgXbVIs",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "z6OXEWA9rEDa07kZ",
+                  "kind": "capability",
+                  "group": null,
+                  "corruptionValue": "1",
+                  "woundsValue": "1",
+                  "cohesionRole": "any",
+                  "cohesionValue": "1",
+                  "charKey": "s",
+                  "field": "total",
+                  "op": "add",
+                  "value": 1,
+                  "sourceUuid": "",
+                  "sourceName": "",
+                  "sourceImg": "",
+                  "sourceHasRating": false,
+                  "rating": "",
+                  "specialization": "",
+                  "minionGroup": "",
+                  "minionTier": "",
+                  "skillScope": "plain",
+                  "skillKey": "",
+                  "specKey": "",
+                  "specialty": "",
+                  "specChoiceKeys": [],
+                  "specChoiceCount": 1,
+                  "rank": "untrained",
+                  "weightScope": "all",
+                  "weightMode": "kg",
+                  "weightValue": 1,
+                  "movementTarget": "spd",
+                  "movementValue": 1,
+                  "armourLocation": "body",
+                  "armourValue": 1,
+                  "ignoreTerrainProps": [],
+                  "rerollScope": "all",
+                  "rerollChar": "ag",
+                  "rerollMode": "keepBest",
+                  "modScope": "all",
+                  "modValueMode": "flat",
+                  "modCharBonus": "inf",
+                  "rerollWho": "self",
+                  "capabilityKey": "general.core.paranoia",
+                  "capabilityCostPool": "",
+                  "capabilityCostAmount": 0,
+                  "fatigueAction": "threshold",
+                  "fatigueThresholdChar": "t",
+                  "equipMode": "direct",
+                  "equipQty": 1,
+                  "equipSourceUuid": "",
+                  "equipSourceName": "",
+                  "equipSourceImg": "",
+                  "equipCategoryPack": "weapons",
+                  "equipWeaponType": "",
+                  "equipWeaponProp": "",
+                  "equipArmorType": "",
+                  "equipMaxAvailability": 5,
+                  "equipQuality": "common",
+                  "equipTalentTier": "",
+                  "equipMaxPsyRating": "",
+                  "equipImplantCategory": "",
+                  "equipBudgetMode": "count",
+                  "equipBudgetValue": 1,
+                  "loyaltyMinionType": "",
+                  "loyaltyOp": "add",
+                  "loyaltyValue": 1,
+                  "auraRadius": "1",
+                  "auraAffects": "allies",
+                  "auraIncludesSelf": false,
+                  "weaponPropAction": "add",
+                  "weaponPropKey": "",
+                  "weaponPropLabel": "",
+                  "weaponPropHasRating": false,
+                  "weaponPropHasRating2": false,
+                  "weaponPropValue": "1",
+                  "weaponPropValue2": "0",
+                  "weaponPropNewKey": "",
+                  "weaponPropNewLabel": "",
+                  "weaponPropNewHasRating": false,
+                  "weaponPropNewHasRating2": false,
+                  "weaponPropNewValue": "1",
+                  "weaponPropNewValue2": "0",
+                  "label": "+2 к Инициативе, тайный тест P/Awareness",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                },
+                {
+                  "id": "SPPFtFnCHeJmTZaY",
+                  "kind": "script",
+                  "group": null,
+                  "corruptionValue": "1",
+                  "woundsValue": "1",
+                  "cohesionRole": "any",
+                  "cohesionValue": "1",
+                  "charKey": "s",
+                  "field": "total",
+                  "op": "add",
+                  "value": 1,
+                  "sourceUuid": "",
+                  "sourceName": "",
+                  "sourceImg": "",
+                  "sourceHasRating": false,
+                  "rating": "",
+                  "specialization": "",
+                  "minionGroup": "",
+                  "minionTier": "",
+                  "skillScope": "plain",
+                  "skillKey": "",
+                  "specKey": "",
+                  "specialty": "",
+                  "specChoiceKeys": [],
+                  "specChoiceCount": 1,
+                  "rank": "untrained",
+                  "weightScope": "all",
+                  "weightMode": "kg",
+                  "weightValue": 1,
+                  "movementTarget": "spd",
+                  "movementValue": 1,
+                  "armourLocation": "body",
+                  "armourValue": 1,
+                  "ignoreTerrainProps": [],
+                  "rerollScope": "all",
+                  "rerollChar": "ag",
+                  "rerollMode": "keepBest",
+                  "modScope": "all",
+                  "modValueMode": "flat",
+                  "modCharBonus": "inf",
+                  "rerollWho": "self",
+                  "capabilityKey": "",
+                  "capabilityCostPool": "",
+                  "capabilityCostAmount": 0,
+                  "fatigueAction": "threshold",
+                  "fatigueThresholdChar": "t",
+                  "equipMode": "direct",
+                  "equipQty": 1,
+                  "equipSourceUuid": "",
+                  "equipSourceName": "",
+                  "equipSourceImg": "",
+                  "equipCategoryPack": "weapons",
+                  "equipWeaponType": "",
+                  "equipWeaponProp": "",
+                  "equipArmorType": "",
+                  "equipMaxAvailability": 5,
+                  "equipQuality": "common",
+                  "equipTalentTier": "",
+                  "equipMaxPsyRating": "",
+                  "equipImplantCategory": "",
+                  "equipBudgetMode": "count",
+                  "equipBudgetValue": 1,
+                  "loyaltyMinionType": "",
+                  "loyaltyOp": "add",
+                  "loyaltyValue": 1,
+                  "auraRadius": "1",
+                  "auraAffects": "allies",
+                  "auraIncludesSelf": false,
+                  "weaponPropAction": "add",
+                  "weaponPropKey": "",
+                  "weaponPropLabel": "",
+                  "weaponPropHasRating": false,
+                  "weaponPropHasRating2": false,
+                  "weaponPropValue": "1",
+                  "weaponPropValue2": "0",
+                  "weaponPropNewKey": "",
+                  "weaponPropNewLabel": "",
+                  "weaponPropNewHasRating": false,
+                  "weaponPropNewHasRating2": false,
+                  "weaponPropNewValue": "1",
+                  "weaponPropNewValue2": "0",
+                  "label": "Тайный тест на угрозу (P или Awareness, видит только МИ)",
+                  "code": "// Паранойя (стр. 62): «МИ может тайно провести Тест на P или Awareness, чтобы узнать, ощутил ли персонаж скрытую угрозу».\n// Бросок за персонажа d100 против лучшего из P и Awareness; результат шепчется только МИ.\nconst per = Number(actor.system?.characteristics?.per?.total) || 0;\nconst aw = Number(actor.system?.skills?.awareness?.total);\nconst useAw = Number.isFinite(aw) && aw > per;\nconst threshold = useAw ? aw : per;\nconst roll = await new Roll(\"1d100\").evaluate();\nconst ok = roll.total <= threshold;\nconst deg = ok ? Math.max(1, Math.floor((threshold - roll.total) / 10) + 1) : Math.floor((roll.total - threshold) / 10) + 1;\nawait ChatMessage.create({\n  speaker,\n  whisper: ChatMessage.getWhisperRecipients(\"GM\").map(u => u.id),\n  content: `<div class=\"wh-roll-result\">\n    <div class=\"roll-header\">Паранойя (тайно) — ${actor.name}</div>\n    <div class=\"roll-dice\">Бросок: <b>${roll.total}</b> против ${useAw ? \"Awareness\" : \"P\"} <b>${threshold}</b></div>\n    <div class=\"roll-outcome\">${ok ? `<span class=\"roll-success\">Успех — ${deg} ст.: персонаж ощутил скрытую угрозу</span>` : `<span class=\"roll-failure\">Провал — ${deg} ст.: ничего не почувствовал</span>`}</div>\n    <div class=\"roll-threshold\">Видно только МИ: сообщите игроку результат сами.</div>\n  </div>`\n});",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  },
+                  "capabilityMode": "flag",
+                  "capabilityAptScope": "skill",
+                  "capabilityAptMatch": "",
+                  "capabilityAptAlign": "ally",
+                  "equipPrRequiredDelta": 0,
+                  "auraImmuneTraits": "",
+                  "scriptThrottleUnit": "",
+                  "scriptThrottleMax": 0
+                }
+              ]
+            }
+          ]
         }
       },
       "_stats": {
@@ -1983,7 +2259,27 @@
       "ownership": {
         "default": 0
       },
-      "flags": {},
+      "flags": {
+        "warhammer-dbc": {
+          "mechanics": [
+            {
+              "id": "tQ0xXXyxdLrJgy1c",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "5K0sxSNGKVuG4VVW",
+                  "kind": "testMod",
+                  "modScope": "attack",
+                  "modValueMode": "flat",
+                  "value": 30,
+                  "label": "Стрелок-Трюкач: необычная цель (не больше её штрафа)",
+                  "askOnly": true
+                }
+              ]
+            }
+          ]
+        }
+      },
       "_stats": {
         "compendiumSource": null,
         "duplicateSource": null,

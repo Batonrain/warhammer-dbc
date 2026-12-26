@@ -24,6 +24,8 @@ import { INTEGRAL_CHOSEN_FLAG } from "./integral-rating.mjs";
 import { RATING_FORMULA_FLAG } from "./flight-speed.mjs";
 
 const PLAIN_NUMBER = /^\s*-?\d+(\.\d+)?\s*$/;
+// «Swarm (1d5)»: бросается один раз при выдаче (apps/mechanics.mjs::isDiceRating), живой формулой не пересчитывается.
+export const DICE_RATING = /^\s*\d*d\d+(\s*[+-]\s*\d+)?\s*$/i;
 
 /**
  * Флаги warhammer-dbc для Черты, выдаваемой записью `entry`.
@@ -35,7 +37,7 @@ export function grantedTraitFlags(entry) {
   if (Array.isArray(entry.integralChosen) && entry.integralChosen.length)
     out[INTEGRAL_CHOSEN_FLAG] = [...entry.integralChosen];
   const r = entry.rating;
-  if (typeof r === "string" && r.trim() !== "" && !PLAIN_NUMBER.test(r))
+  if (typeof r === "string" && r.trim() !== "" && !PLAIN_NUMBER.test(r) && !DICE_RATING.test(r))
     out[RATING_FORMULA_FLAG] = r.trim();
   return out;
 }

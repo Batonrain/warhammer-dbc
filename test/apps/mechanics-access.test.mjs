@@ -23,7 +23,7 @@ const itemWithMech = (extra = {}) => ({
   ...extra
 });
 
-describe("Механика предмета: настраивают все, а не только Мастер", () => {
+describe("Механика предмета: настраивают все, а не только МИ", () => {
   it("предмет можно править — кнопки записей и живые поля", () => {
     const html = buildMechanicsTabHtml(itemWithMech(), true);
 
@@ -53,7 +53,7 @@ describe("Механика предмета: настраивают все, а �
     expect(emit).not.toHaveBeenCalled();
   });
 
-  it("чужой предмет — правка уходит Мастеру, а не пропадает", async () => {
+  it("чужой предмет — правка уходит МИ, а не пропадает", async () => {
     const setFlag = vi.fn();
     const item = itemWithMech({ isOwner: false, setFlag });
     const emit = vi.fn();

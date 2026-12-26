@@ -43,7 +43,7 @@ export class StarSystemData extends foundry.abstract.TypeDataModel {
       systemFeatures: new ArrayField(new StringField(), { label: "Особенности системы" }),
       inhabitants:    new ArrayField(new StringField(), { label: "Обитатели" }),
       xenosSpecies:   str("Ксеносы"),
-      gmNotes:        html("Заметки ГМ"),
+      gmNotes:        html("Заметки МИ"),
       journalUuid:    str("Журнал"),
       discovered:     new BooleanField({ initial: false, label: "Открыта" }),
       inProtectorate: new BooleanField({ initial: false, label: "В протекторате" }),

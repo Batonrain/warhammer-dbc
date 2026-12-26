@@ -233,7 +233,7 @@ describe("resolveTrancesForCombat", () => {
     expect(actor.system.corruption.value).toBe(100);
   });
 
-  it("не-ГМ ничего не трогает", async () => {
+  it("не-МИ ничего не трогает", async () => {
     globalThis.game.user = { isGM: false };
     const { actor, combat } = pendingSetup();
     await resolveTrancesForCombat(combat);

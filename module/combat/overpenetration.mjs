@@ -30,7 +30,7 @@ import { postTestCard } from "../helpers/test-card.mjs";
 export function overpenetrationButtonHtml(itemUuid) {
   if (!itemUuid) return "";
   return `<button class="wh-overpenetration-btn" type="button" data-item-uuid="${itemUuid}">
-    💨 Снаряд летит дальше — задеть следующую цель (решает ГМ)
+    💨 Снаряд летит дальше — задеть следующую цель (решает МИ)
   </button>`;
 }
 
@@ -83,7 +83,7 @@ export async function rollOverpenetration(item) {
     icon: rollIcon("burst", "#ff8a4d"),
     title: `Снаряд летит дальше: ${weaponName}`,
     lines: [
-      `<div class="roll-threshold" style="color:#ffb86b;">⚠️ 1 попадание, случайное место тела — вторую цель выбирает ГМ (стр. 12).</div>`,
+      `<div class="roll-threshold" style="color:#ffb86b;">⚠️ 1 попадание, случайное место тела — вторую цель выбирает МИ (стр. 12).</div>`,
       `<div class="roll-threshold">Урон ${dmgRoll.total} ${damageType} Pen ${pen}${hasExtreme ? `, Экстремальный d5: ${extremeLevel}` : ""}</div>`,
       critHtml
     ],

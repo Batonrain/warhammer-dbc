@@ -11,8 +11,8 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "",
-    "description": "",
+    "aspects": "Heretech (Warp)",
+    "description": "<p>Это макроорудие основано на древних шаблонах, применявшихся в оснастке кораблей Великого крестового похода. Но еретические техники производства и влияние безумия варпа адских кузниц превратили его в богохульную пародию на благородные орудия древности.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -21,7 +21,12 @@
     "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "heretech",
+        "rating": "Warp"
+      }
+    ],
     "hull": {
       "spaceMax": 0,
       "powerGen": 0,
@@ -43,9 +48,11 @@
       "damage": "1d10+3",
       "crit": 4,
       "range": 6,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 66"
   },
   "_id": "0nB9Usy9GmFPO7Sv",
   "effects": [],

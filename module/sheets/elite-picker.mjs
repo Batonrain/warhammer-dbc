@@ -109,7 +109,7 @@ function reqsHtml({ doc, check, fated }) {
   const bad = new Set(check.secondaryUnmet), manual = new Set(check.manual);
   return entries.map(e => describeEliteReq(e)).filter(Boolean).map(text => {
     const [tone, title] = bad.has(text) ? ["no", "Не выполнено"]
-      : manual.has(text) && !fated ? ["ask", "Проверяет ГМ"]
+      : manual.has(text) && !fated ? ["ask", "Проверяет МИ"]
       : ["ok", manual.has(text) ? "Предначертанный Путь: выполняется само" : "Выполнено"];
     return `<span class="duo-req ${tone}" title="${title}">${esc(text)}</span>`;
   }).join("");
@@ -118,7 +118,7 @@ function reqsHtml({ doc, check, fated }) {
 function noteOf({ doc, check, fated }) {
   if (check.secondaryUnmet.length) return { note: `не хватает требований: ${check.secondaryUnmet.length}`, tone: "no" };
   if (fated) return { note: "★ предначертанный", tone: "ok" };
-  if (check.manual.length || (doc.system?.req && !doc.system?.requirements?.secondary?.length)) return { note: "требования проверяет ГМ" };
+  if (check.manual.length || (doc.system?.req && !doc.system?.requirements?.secondary?.length)) return { note: "требования проверяет МИ" };
   return { note: "подходит", tone: "ok" };
 }
 
@@ -128,7 +128,7 @@ function moneyText(actor, cost) {
 }
 
 function infoHtml(actor, row) {
-  if (!row) return `<h2>Свой архетип</h2><p>Элитный архетип, которого нет в библиотеке: из другой книги или придуманный с Мастером. Он ляжет на лист предметом, Черты и бонусы заведёте на его листе.</p>
+  if (!row) return `<h2>Свой архетип</h2><p>Элитный архетип, которого нет в библиотеке: из другой книги или придуманный с МИ. Он ляжет на лист предметом, Черты и бонусы заведёте на его листе.</p>
     <label>Название<input type="text" name="name" autocomplete="off"></label>
     <label>Цена по книге<input type="number" name="cost" min="0" step="50" value="0"></label>
     <p>За каждый уже взятый архетип цена удваивается, как у книжных.</p>`;

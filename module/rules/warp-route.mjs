@@ -48,3 +48,19 @@ export function slotOf(routeSystem, systemUuid) {
   if (routeSystem?.systemBUuid === systemUuid) return "systemBUuid";
   return null;
 }
+
+/** Удалили Звёздную систему: какие концы маршрута освободить (V6-3). null — маршрут её не касался. */
+export function routeDetachUpdate(routeSystem, deletedUuid) {
+  if (!deletedUuid) return null;
+  const up = {};
+  if (routeSystem?.systemAUuid === deletedUuid) up["system.systemAUuid"] = "";
+  if (routeSystem?.systemBUuid === deletedUuid) up["system.systemBUuid"] = "";
+  return Object.keys(up).length ? up : null;
+}
+
+/** Удалили маршрут: список Знаний Проводника без него, или null, если менять нечего (V6-3). */
+export function prunedKnownRoutes(known, routeUuid) {
+  const list = Array.isArray(known) ? known : [];
+  const next = list.filter(k => k?.routeUuid !== routeUuid);
+  return next.length === list.length ? null : next;
+}

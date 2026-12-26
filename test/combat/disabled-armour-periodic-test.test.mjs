@@ -88,7 +88,7 @@ describe("syncDisabledArmourOverloadTimer", () => {
     expect(actor.getFlag(FLAG, OVERLOAD_TEST_AT_FLAG)).toBeUndefined();
   });
 
-  it("не ГМ — не пишет флаг, даже если перевес появился", async () => {
+  it("не МИ — не пишет флаг, даже если перевес появился", async () => {
     globalThis.game.user = { isGM: false };
     const actor = actorWith({ overload: { tier: 1 } });
     await syncDisabledArmourOverloadTimer(actor);

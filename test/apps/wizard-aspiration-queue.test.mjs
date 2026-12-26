@@ -24,7 +24,7 @@ function wizard() {
 
 const orItem = (name, ...ids) => ({ item: { name }, entries: ids.map(i => ({ id: i })) });
 
-describe("Мастер: очередь ИЛИ-выборов Стремлений (task-30f8)", () => {
+describe("МИ: очередь ИЛИ-выборов Стремлений (task-30f8)", () => {
   it("второй вопрос подряд не затирает первый: оба получают ответ", async () => {
     const app = wizard();
     const collector = app._mechCollectorImmediate();

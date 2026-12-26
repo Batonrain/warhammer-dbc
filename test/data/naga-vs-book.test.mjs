@@ -50,7 +50,7 @@ describe("Нага: раса против книги", () => {
     expect(RACES.naga.skills).toBe("Common Lore (любые 3), Linguistics (Low Gothic)");
   });
 
-  it("снаряжение — дословно книга (его разбирает Этап 5 Мастера), выдачи Конструктором нет", () => {
+  it("снаряжение — дословно книга (его разбирает Этап 5 МИ), выдачи Конструктором нет", () => {
     const gear = "4 элемента Снаряжения и Инструментов до R1, из них 1 Good.Q и 1 Best.Q";
     expect(race.system.gear).toBe(gear);
     expect(RACES.naga.gear).toBe(gear);

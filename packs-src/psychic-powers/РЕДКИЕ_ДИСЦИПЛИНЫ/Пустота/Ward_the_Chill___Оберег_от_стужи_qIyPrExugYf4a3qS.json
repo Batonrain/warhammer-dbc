@@ -1,0 +1,46 @@
+{
+  "name": "Ward the Chill / Оберег от стужи",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "mZfzV6evlOhMNfxp",
+  "system": {
+    "description": "<p>Первый шаг к пониманию пустоты — научиться в ней выживать. Одни астропаты делают его чутьём, другие — только тогда, когда за бортом их ждёт смерть.</p><p>Псайкер создаёт вокруг себя пузырь тепла и воздуха и выживает в вакууме, пока сила поддерживается. За каждый Успех он укрывает в пузыре ещё одного человека.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок; в списке «Разобрать».",
+    "cost": 100,
+    "discipline": "void",
+    "subtype": "",
+    "powerType": "concentration",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 1,
+    "testChar": "per",
+    "testMod": 0,
+    "action": "full",
+    "range": "1 м × PR",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Концентрация. Психотест: Psyniscience(P) +0. Треб.: PR 1+. Первый шаг к пониманию пустоты — научиться в ней выживать. Одни астропаты делают его чутьём, другие — только тогда, когда за бортом их ждёт смерть. Псайкер создаёт вокруг себя пузырь тепла и воздуха и выживает в вакууме, пока сила поддерживается. За каждый Успех он укрывает в пузыре ещё одного человека.",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Новые дисциплины», стр. 183"
+  },
+  "_id": "qIyPrExugYf4a3qS",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!qIyPrExugYf4a3qS"
+}

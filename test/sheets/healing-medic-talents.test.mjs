@@ -304,7 +304,7 @@ describe("Первая Помощь чужому бойцу", () => {
     globalThis.game.user = { id: "u1", isGM: false };
   });
   afterEach(() => Object.assign(globalThis.game, prev));
-  it("пациент не свой — запись уходит ГМу (Раны и метка Первой Помощи), сам лист не трогается", async () => {
+  it("пациент не свой — запись уходит МИ (Раны и метка Первой Помощи), сам лист не трогается", async () => {
     const patient = person(); patient.system.wounds = { value: 5, max: 10, critical: 0 };
     patient.isOwner = false;
     patient.uuid = "Actor.patient";

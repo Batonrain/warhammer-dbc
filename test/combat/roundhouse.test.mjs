@@ -165,7 +165,7 @@ describe("resolveRoundhouseSuccess", () => {
     expect(captured.chat.at(-1).content).toContain("токен сдвинут");
   });
 
-  it("ГМ не двигает дальше ½S.b м инициатора", async () => {
+  it("МИ не двигает дальше ½S.b м инициатора", async () => {
     const { performRoundhousePush } = await import("../../module/combat/roundhouse.mjs");
     const initiator = body({ sb: 4 }), target = body();
     const moves = [];

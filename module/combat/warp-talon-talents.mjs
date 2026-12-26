@@ -18,6 +18,7 @@ import {
   warpTrailMod, veilRenderPayOptions
 } from "../rules/warp-talon-talents.mjs";
 import { basePsyRating } from "../rules/shield-gates.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 import {
   chooseOne, infoCard, payActions, rollSkillCard, targetedActors, tokensAround, setTargets, applyDamageButton
 } from "./astartes-elite-ui.mjs";
@@ -69,7 +70,7 @@ export async function warpFlash(actor) {
       ${esc(t.name)}: тест P+0 или Ослеплён</button>`);
   await infoCard(actor, "🌑", "Варп Вспышка", [
     `Не-свет пожирает освещение: все в радиусе ${r} м (Cor.b) — тест P+0, при Провале Ослеплены до конца своего следующего Хода (снимается само в конце Хода цели).`,
-    toks.length ? "Тест бросает владелец цели или ГМ — кнопкой ниже." : "В радиусе никого нет."
+    toks.length ? "Тест бросает владелец цели или МИ — кнопкой ниже." : "В радиусе никого нет."
   ], { sections: btns.length ? [`<div class="roll-wprop-btns">${btns.join("")}</div>`] : [] });
 }
 
@@ -119,8 +120,8 @@ export async function useRift(actor) {
     const { defaultSpawnDemonFn } = await import("../apps/demon-summon.mjs");
     for (const s of summons) {
       const d5 = await new Roll("1d5").evaluate();
-      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [d5], sound: CONFIG.sounds?.dice,
-        content: `<div class="wh-roll-result"><div class="roll-threshold">Разлом: ${esc(s.daemon)} — 1d5 = <b>${d5.total}</b></div></div>` });
+      await ChatMessage.create(rollModeData({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [d5], sound: CONFIG.sounds?.dice,
+        content: `<div class="wh-roll-result"><div class="roll-threshold">Разлом: ${esc(s.daemon)} — 1d5 = <b>${d5.total}</b></div></div>` }));
       // budget "vilest" = ровно successes демонов одним Актором, токены раскладываются вокруг.
       await defaultSpawnDemonFn(s.bestiary, actor.uuid, { hostile: true, budget: "vilest", successes: d5.total });
     }
@@ -140,7 +141,7 @@ export async function useSpeedOfThought(actor) {
   });
   if (res.crit === "failure" && !res.success) {
     await infoCard(actor, "🌌", "Со Скоростью Мысли: Критический Провал", [
-      "Дезориентирован и пропадает в Варпе до конца боя/сцены, затем выпадает в реальность в случайном обитаемом месте звёздной системы (выбирает ГМ)."
+      "Дезориентирован и пропадает в Варпе до конца боя/сцены, затем выпадает в реальность в случайном обитаемом месте звёздной системы (выбирает МИ)."
     ]);
   }
   return undefined;

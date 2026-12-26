@@ -117,3 +117,25 @@ describe("ИЛИ-выбор, сделанный раньше, переживае
     expect(item.effects.map(f => f.getFlag(FLAG, "mechEntry"))).toEqual(["str"]);
   });
 });
+
+// QA 24.12 (V3-6): ветки ИЛИ-группы «Дом навигатора» — подгруппы. Отметку
+// получают их листья, а не сама подгруппа, и выбор Дома считался несделанным:
+// на «Готово» Мастера окно Домов открывалось снова и выдавало второй Дом.
+describe("ИЛИ-выбор из подгрупп не спрашивается второй раз", () => {
+  beforeEach(() => { resetCaptured(); globalThis.game.user = { isGM: true }; });
+
+  it("отыгран лист одной ветки-подгруппы — окно не открывается, второй Дом не выдаётся", async () => {
+    const house = (id, w) => ({ id, kind: "group", group: { operator: "AND", entries: [wounds(`${id}-w`), wounds(w)] } });
+    const item = numenItem({
+      mechanics: [orGroup(house("wander", "wander-x"), house("ruler", "ruler-x"))],
+      applied: ["wander-w", "wander-x"]
+    });
+
+    const run = applyItemMechanics(item);
+    await flush();
+
+    expect(captured.dialog).toBeNull();
+    await run;
+    expect(item.parent.system.wounds.max).toBe(10);
+  });
+});

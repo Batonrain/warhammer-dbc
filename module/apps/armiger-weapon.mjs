@@ -88,8 +88,8 @@ export async function defaultBindArmigerWeaponFn(weaponUuid, demonName, god) {
     return res;
   }
   if (!game.users?.activeGM) {
-    ui.notifications?.warn("Нет активного Мастера — оружие не осквернено, свяжите демона вручную во вкладке «Осквернение».");
-    return { ok: false, reason: "Нет активного Мастера." };
+    ui.notifications?.warn("Нет активного МИ — оружие не осквернено, свяжите демона вручную во вкладке «Осквернение».");
+    return { ok: false, reason: "Нет активного МИ." };
   }
   sendToGM("bindArmigerWeapon", { weaponUuid, demonName, god });
   // За сокетом результат недоступен по устройству: вселение выполнит ГМ у себя.

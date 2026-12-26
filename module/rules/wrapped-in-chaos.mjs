@@ -31,6 +31,7 @@
 
 import { itemIs } from "./item-marker.mjs";
 import { tokenDocDistance } from "./token-distance.mjs";
+import { actorsInPlay } from "./psy-casters.mjs";
 
 const NAME = "Wrapped in Chaos";
 
@@ -103,7 +104,7 @@ export function realityRendingPenalty(actor) {
   if (!myToken?.parent) return 0;
 
   let penalty = 0;
-  for (const owner of game.actors ?? []) {
+  for (const owner of actorsInPlay()) {
     if (!owner || owner.uuid === actor.uuid) continue;
     const source = [...(owner.items ?? [])].find(isRealityRendingItem);
     if (!source) continue;
@@ -168,7 +169,7 @@ export function wrathHeatAttackPenalty(targetActor, isMelee = true) {
   if (typeof game === "undefined") return 0;
   const targetToken = targetActor.getActiveTokens?.(false, true)?.[0];
   if (!targetToken?.parent) return 0;
-  for (const holder of game.actors ?? []) {
+  for (const holder of actorsInPlay()) {
     if (!holder || holder.uuid === targetActor.uuid) continue;
     if (![...(holder.items ?? [])].some(isWrathHeatItem)) continue;
     const holderToken = holder.getActiveTokens?.(false, true)?.[0];

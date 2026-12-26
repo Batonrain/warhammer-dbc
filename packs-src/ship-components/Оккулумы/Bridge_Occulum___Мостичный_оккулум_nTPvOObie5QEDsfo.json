@@ -13,8 +13,8 @@
     "qualityPicks": [],
     "qualityCustom": false,
     "hulls": "Все",
-    "aspects": "Integral: мостик",
-    "description": "",
+    "aspects": "Integral (мостик)",
+    "description": "<p><img src=\"systems/warhammer-dbc/assets/art/void/bridge-occulum-mostichnyy-okkulum.webp\" alt=\"Bridge Occulum/Мостичный оккулум\" width=\"238\" height=\"414\">Самая стандартная версия оккулума встроена непосредственно в мостик и обычно выглядит как подвешенная под потолком сфера или отдельная ложа на одной из галерей. С одной стороны, такие оккулумы действуют, пока работает мостик, и в случае чего гвардия мостика может быстро добраться до навигатора. С другой, любой варп-ужас, нашедший путь в разум навигатора, быстро перекинется и на мостик.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -26,7 +26,8 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "integral"
+        "key": "integral",
+        "rating": "мостик"
       }
     ],
     "hull": {
@@ -52,7 +53,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Оккулум навигатора», стр. 63"
   },
   "_id": "nTPvOObie5QEDsfo",
   "effects": [],

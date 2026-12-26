@@ -29,10 +29,14 @@
     "weaponProps": [
       {
         "key": "arc",
-        "rating": 7
+        "rating": 7,
+        "rating2": "2d10"
       },
       {
         "key": "shocking"
+      },
+      {
+        "key": "cognis"
       }
     ],
     "needsRecharge": false,

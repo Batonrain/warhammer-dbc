@@ -277,7 +277,7 @@ export async function postSkullOfferingCard(killer, victim, { notable = false } 
   return postTestCard(killer, {
     icon: rollIcon("skull", "#ff6b6b"), title: `Подношение Черепов — ${esc(killer.name)}`, actorUuid: killer.uuid,
     lines: [`<div class="roll-threshold">${esc(killer.name)} убил(а) ${esc(victim.name)} в рукопашной. `
-      + (notable ? "Лидер или чемпион по метке ГМа — достойный противник. " : "Достойный ли это противник (командир, чемпион, лорд, массивное чудовище), решает ГМ. ")
+      + (notable ? "Лидер или чемпион по метке МИ — достойный противник. " : "Достойный ли это противник (командир, чемпион, лорд, массивное чудовище), решает МИ. ")
       + `Если так — Реакцией обезглавить труп и получить <b>+${SKULL_OFFERING_BONUS} Dmg</b> ко всему рукопашному урону до конца боя `
       + `(без Реакции, если смертельный удар и так обезглавил).</div>`],
     sections: [`<div class="roll-defense-section wh-owner-only" data-actor-uuid="${esc(killer.uuid)}">

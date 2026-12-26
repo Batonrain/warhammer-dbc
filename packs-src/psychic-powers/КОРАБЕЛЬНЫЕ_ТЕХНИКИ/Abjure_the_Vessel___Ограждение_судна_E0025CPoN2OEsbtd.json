@@ -1,0 +1,46 @@
+{
+  "name": "Abjure the Vessel / Ограждение судна",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psy-thaumaturgy.svg",
+  "folder": "dbTDhBc03Nrs3Kds",
+  "system": {
+    "description": "<p>Псайкер встаёт щитом между своим кораблём и чужой волей. Он может манифестировать эту технику, когда обнаруживает корабельную технику, действующую на его корабль. Успехи этой манифестации вычитаются из Успехов обнаруженной техники, и если у той остаётся 0 Успехов или меньше, её эффект отменяется. Так же можно отменить силу навигатора, действующую на корабль.</p>",
+    "notes": "Корабельная техника: изучать не нужно — доступна, когда выполнены требования (в хоре — у хормейстера). После манифестации псайкер получает 1d5−1 уровней Усталости. Эффект на корабли — МИ по тексту; в списке «Разобрать».",
+    "cost": 0,
+    "discipline": "thaumaturgy",
+    "subtype": "Корабельная техника",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Psyker, Forbidden Lore (Psykers) +10",
+    "prRequired": 1,
+    "testChar": "wp",
+    "testMod": -30,
+    "action": "extended",
+    "range": "Корабль",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Корабельная техника · Психотест: Психотест: W −30 · Треб.: Psyker, Forbidden Lore (Psykers) +10. Псайкер встаёт щитом между своим кораблём и чужой волей. Он может манифестировать эту технику, когда обнаруживает корабельную технику, действующую на его корабль. Успехи этой манифестации вычитаются из Успехов обнаруженной техники, и если у той остаётся 0 Успехов или меньше, её эффект отменяется. Так же можно отменить силу навигатора, действующую на корабль.",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Корабельные психотехники», стр. 181"
+  },
+  "_id": "E0025CPoN2OEsbtd",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!E0025CPoN2OEsbtd"
+}

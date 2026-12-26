@@ -30,7 +30,7 @@ async function askDemon(title) {
   const t = targetedActors()[0];
   const tName = t?.name ?? "";
   const tWb = Number(t?.system?.characteristics?.wp?.bonus) || 0;
-  const html = `<p>${t ? `Цель: ${esc(tName)}.` : "Цель не выделена — впишите демона. W.b возьмётся из Бестиария по имени; если Бестиарий закрыт, впишите W.b, который назовёт ГМ."}</p>
+  const html = `<p>${t ? `Цель: ${esc(tName)}.` : "Цель не выделена — впишите демона. W.b возьмётся из Бестиария по имени; если Бестиарий закрыт, впишите W.b, который назовёт МИ."}</p>
     <div class="form-group"><label>Демон</label><input type="text" name="dn" value="${esc(tName)}"></div>
     <div class="form-group"><label>W.b демона</label><input type="number" name="dwb" min="0" value="${tWb || ""}" placeholder="из цели или Бестиария"></div>`;
   const res = await foundry.applications.api.DialogV2.prompt({
@@ -153,7 +153,7 @@ export async function useUnforge(actor) {
   await actor.setFlag(NS, ENSLAVED_FLAG, removeEnslaved(enslavedList(actor), demonName));
   await infoCard(actor, "💥", "Расковать", [
     `${esc(weapon.name)} взрывается: <b>${roll.total}</b> E (${esc(formula)}), Warp Weapon — всем в ${UNFORGE_RADIUS} м (цели выделены), кроме самого Кузнеца.`,
-    `${esc(demonName)} материализуется в Истинной Форме на месте оружия — токен ставится сам, если демон с таким именем есть в Бестиарии (иначе выставляет ГМ). Порабощённые Кузнецом демоны в радиусе не задеты.`
+    `${esc(demonName)} материализуется в Истинной Форме на месте оружия — токен ставится сам, если демон с таким именем есть в Бестиарии (иначе выставляет МИ). Порабощённые Кузнецом демоны в радиусе не задеты.`
   ], { rolls: [roll], sections: btns.length ? [btns.join("")] : [] });
   // Освобождённый демон — на сцену тем же путём, что ритуальный призыв (ГМ напрямую, игрок — сокетом).
   if (dw.demonName) await (await import("../apps/demon-summon.mjs")).defaultSpawnDemonFn(dw.demonName, actor.uuid, { hostile: true });

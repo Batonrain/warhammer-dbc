@@ -11,8 +11,8 @@
     "rarity": 3,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры",
-    "aspects": "Control Features: +10/Fellowship",
-    "description": "",
+    "aspects": "Armored (−3), Control Features (+10/Fellowship)",
+    "description": "<p>Некоторые капитаны ставят богатство и стиль превыше практичности и защищённости. Эти личности имеют привычку одеваться ярко, носят впечатляющую, но непрактичную броню, и предпочитают роскошное оружие, более уместное на стене трофейной залы, чем на поле боя. Зачастую подобные люди любят украшать корпуса своих судов, порой жертвуя защитой ради величественности.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -23,11 +23,13 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "weakArmor",
-        "rating": 3
+        "key": "armored",
+        "rating": -3
       },
       {
-        "key": "controlFeatures"
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Fellowship"
       }
     ],
     "hull": {
@@ -53,7 +55,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Экипаж и украшения», стр. 95"
   },
   "_id": "SKDYzWH5LlKEIdyL",
   "effects": [],

@@ -80,14 +80,14 @@ describe("чистые части", () => {
 });
 
 describe("броски задетых", () => {
-  it("Алкоголь: носитель и задетые облиты на Раунд; чужих отметит ГМ", async () => {
+  it("Алкоголь: носитель и задетые облиты на Раунд; чужих отметит МИ", async () => {
     const c = person("Мутант"), v = person("Сосед"), foreign = person("Чужой", { owner: false });
     reg(c, v, foreign);
     const lines = await resolveBloodWoundRolls(c.uuid, 1, [c.uuid, v.uuid, foreign.uuid]);
     expect(alcoholSoaked(c, 106)).toBe(true);
     expect(alcoholSoaked(v, 106)).toBe(true);
     expect(alcoholSoaked(foreign, 106)).toBe(false);
-    expect(lines.join(" ")).toMatch(/Чужой.*ГМ/);
+    expect(lines.join(" ")).toMatch(/Чужой.*МИ/);
   });
 
   it("Личинки: провал A−20 — рана Crippling (3); успех — ничего", async () => {

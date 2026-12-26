@@ -43,7 +43,7 @@ async function migrateItems(items) {
 }
 
 export async function migrateLegacyDynamicBonus({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Оружие Наследия: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Оружие Наследия: только для МИ."); return; }
   let fixed = 0, failed = 0;
   const guarded = async (what, fn) => {
     try { fixed += await fn(); }

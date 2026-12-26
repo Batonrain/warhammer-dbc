@@ -73,11 +73,11 @@ afterAll(() => clearFactionIndex());
 const strip = s => s.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, "");
 const bookRows = (() => {
   const text = fs.readFileSync(path.join(PACKS_SRC, "books", "void.json"), "utf8");
-  const m = text.match(/<td><strong>Таблица Модификаторов реквизиции<\/strong><\/td><\/tr>[\s\S]*?<\/tbody><\/table>/);
+  // v4 (24.12.2026): заголовок таблицы и шапка колонок — строки <th>
+  const m = text.match(/Таблица Модификаторов реквизиции<\/th>[\s\S]*?<\/table>/);
   if (!m) throw new Error("таблица «Модификаторов реквизиции» в Книге Пустоты не найдена");
-  const rows = [...m[0].matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(r => [...r[1].matchAll(/<td>([\s\S]*?)<\/td>/g)].map(c => c[1]));
-  // первые две строки — заголовок таблицы и «Место / Правила / Установка»
-  return rows.filter(r => r.length === 3).slice(1);
+  const rows = [...m[0].matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(r => [...r[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(c => c[1]));
+  return rows.filter(r => r.length === 3);
 })();
 
 describe("таблица мест совпадает с текстом книги (void.json)", () => {
@@ -102,8 +102,8 @@ describe("таблица мест совпадает с текстом книг�
     }
     // «−10 к тестам реквизиции» — ровно у двух мест: станция и пиратская станция
     expect(REQUISITION_PLACES.filter(p => p.testMod).map(p => p.key)).toEqual(["deepStation", "pirateStation"]);
-    expect(strip(bookRows[3][1])).toMatch(/^-10ктестамреквизиции/);
-    expect(strip(bookRows[10][1])).toMatch(/тестыреквизицииполучают-10/);
+    expect(strip(bookRows[3][1])).toMatch(/^[-−]10ктестамреквизиции/);
+    expect(strip(bookRows[10][1])).toMatch(/тестыреквизицииполучают[-−]10/);
   });
 });
 
@@ -253,7 +253,7 @@ describe("условия строк: Peer на листе и отмеченны�
     expect(a.shifts).toEqual([]);
   });
   it("Дикий/феодальный: отказ с причиной для любого узла", () => {
-    for (const n of Object.values(N)) expect(placeEffect("savage", { item: n }).blocked).toMatch(/Дикий\/феодальный: узлы недоступны/);
+    for (const n of Object.values(N)) expect(placeEffect("savage", { item: n }).blocked).toMatch(/Дикий\/феодальный, изолированный мир: узлы недоступны/);
   });
   it("мусорный ключ места и пустой ввод — Цивилизованный мир, ничего не меняется", () => {
     for (const k of ["", undefined, null, "xxx"]) {
@@ -296,7 +296,7 @@ describe("requisitionPlan с местом", () => {
     expect(p.total).toBe(base.total - 10);
     expect(p.mods.placeMod).toBe(-10);
   });
-  it("Поправка ГМа остаётся отдельно и прибавляется поверх места", () => {
+  it("Поправка МИ остаётся отдельно и прибавляется поверх места", () => {
     const n = mac({ rarity: 1 });
     const p = requisitionPlan(a, { item: n, node: true, place: "deepStation", local: 5 });
     expect(p.total).toBe(rarityMod(1) - 10 + 5);

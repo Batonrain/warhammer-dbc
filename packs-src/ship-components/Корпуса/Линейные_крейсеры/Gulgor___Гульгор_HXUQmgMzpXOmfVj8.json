@@ -5,31 +5,46 @@
   "folder": "iXOvwOEpK2IF4XXq",
   "system": {
     "hullClass": "Линейные крейсеры",
-    "sp": 72,
-    "rarity": 0,
+    "sp": 76,
+    "rarity": 4,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "",
+    "aspects": "In-build (Пусковые установки десантных капсул «Шторм», 1/1), Internal Defense (+10), Thrust (−1)",
     "description": "",
     "notes": "",
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "inbuild",
+        "rating": "Пусковые установки десантных капсул «Шторм», 1/1"
+      },
+      {
+        "key": "internalDefense",
+        "rating": 10
+      },
+      {
+        "key": "thrust",
+        "rating": -1
+      }
+    ],
     "hull": {
       "spaceMax": 50,
       "powerGen": 0,
       "turnArc": "45°",
-      "weaponCapacity": "Н1, НП2",
-      "hullIntegrity": 70
+      "weaponCapacity": "Н1, НП2, ПБ1, ЛБ1",
+      "hullIntegrity": 70,
+      "crew": 120000
     },
     "chars": {
       "speed": 7,
       "manoeuvrability": 10,
-      "detection": 0,
+      "detection": -10,
       "voidShields": 0,
       "armour": 23,
-      "turretRating": 1
+      "turretRating": 1,
+      "hdw": 6
     },
-    "bookSource": "DoomBC — Книга Пустоты, Линейные крейсеры, стр. 160-172"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линейные крейсеры», стр. 35"
   },
   "_id": "HXUQmgMzpXOmfVj8",
   "effects": [],

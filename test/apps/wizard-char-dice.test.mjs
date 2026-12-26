@@ -29,7 +29,7 @@ function wizard(actor) {
   return app;
 }
 
-describe("Мастер: кубики Генерации переживают повторное открытие", () => {
+describe("МИ: кубики Генерации переживают повторное открытие", () => {
   it("второе окно берёт те же кубики и ничего не бросает", () => {
     const actor = actorWithFlags();
     const first = wizard(actor);

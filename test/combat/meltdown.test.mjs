@@ -77,7 +77,7 @@ describe("Расплавление: тест и последствия", () => {
     expect(captured.warnings.length).toBe(3);
   });
 
-  it("Успех 1–4 Успеха: взрыв в очереди скрыт, срок = бросок 1d5, ГМу — шёпот", async () => {
+  it("Успех 1–4 Успеха: взрыв в очереди скрыт, срок = бросок 1d5, МИ — шёпот", async () => {
     const a = who();
     captured.dice = [55, 3];                       // Tech-Use 50 + 10 = 60: 55 → 1 Успех; таймер 3
     expect(await startMeltdown(a)).toBe("hidden");

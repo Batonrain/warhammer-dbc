@@ -11,8 +11,8 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Control Features (2): Command и Стрельба. Enduring Flesh (/2). Особое",
-    "description": "",
+    "aspects": "Control Features (−10/Command и Стрельба), Особое",
+    "description": "<p>Большая часть экипажа корабля была превращена в сервиторов. Не ведающие страха и сомнений полумашины, однако, медленнее и хуже реагируют на команды.</p><p><strong>Технорабы</strong><strong>:</strong> корабль не несёт потерь CM, а потери CP уменьшаются вдвое (окр. ▲). Медицинскую помощь сервиторам оказывают тестами Tech-Use(I). <strong>CR</strong> считается 35 и может меняться лишь благодаря Сопряжению когитаторов или улучшениям, что МИ сочтёт уместными для сервиторов.</p><p><em><strong>Poor</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: </em><em><strong>CR</strong></em><em> снижается до 30.</em></p><p><em><strong>Good</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: </em><em><strong>CR</strong></em><em> повышается до 40.</em></p><p><em><strong>Best</strong></em><em><strong>.</strong></em><em><strong>Q</strong></em><em>: </em><em><strong>CR</strong></em><em> повышается до 45.</em></p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -24,7 +24,8 @@
     "shipProps": [
       {
         "key": "controlFeatures",
-        "rating": -10
+        "rating": -10,
+        "rating2": "Command и Стрельба"
       }
     ],
     "hull": {
@@ -50,7 +51,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Экипаж и украшения», стр. 95"
   },
   "_id": "CQ0nnbDA5TFRQ8Ya",
   "effects": [],

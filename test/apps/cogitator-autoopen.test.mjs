@@ -73,7 +73,7 @@ describe("registerCogitatorAutoOpen", () => {
     } finally { game.journal = savedJournal; }
   });
 
-  it("ГМ без includeGm: флаг есть, но journal.get не вызывается — терминал не лезет к ГМу без спроса", () => {
+  it("МИ без includeGm: флаг есть, но journal.get не вызывается — терминал не лезет к МИ без спроса", () => {
     const savedJournal = game.journal, savedUser = game.user;
     try {
       let getCalls = 0;
@@ -86,7 +86,7 @@ describe("registerCogitatorAutoOpen", () => {
     } finally { game.journal = savedJournal; game.user = savedUser; }
   });
 
-  it("ГМ с includeGm: доходит до journal.get и isCog, но НЕ проверяет testUserPermission (ГМ видит всё)", () => {
+  it("МИ с includeGm: доходит до journal.get и isCog, но НЕ проверяет testUserPermission (МИ видит всё)", () => {
     const savedJournal = game.journal, savedUser = game.user;
     try {
       const j = fakeJournal({ isCogitator: true });

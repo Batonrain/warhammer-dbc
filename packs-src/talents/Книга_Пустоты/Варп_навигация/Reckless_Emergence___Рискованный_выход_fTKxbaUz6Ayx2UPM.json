@@ -1,0 +1,51 @@
+{
+  "name": "Reckless Emergence / Рискованный выход",
+  "type": "talent",
+  "img": "systems/warhammer-dbc/assets/item-icons/talent.svg",
+  "folder": "LjsqJMH26Qgo0CQE",
+  "system": {
+    "description": "<p>Лоции запрещают выходить из варпа ближе точки Мандевиля: тяжесть звезды рвёт завесу и сбивает корабль с курса. Лишь немногие Проводники решаются нарушить запрет и срезать недели пути. При Точном выходе Проводник может вывести корабль не на край системы, а в ближние Внешние пределы — в декан «Гамма» выбранного румба. Для этого он делает тест Navigation (Warp)(I) −20.</p><p><strong>Успех</strong>: корабль выходит в выбранном декане «Гамма», и путь дальше считается от этого декана по <strong>Таблице Дальности</strong>.</p><p><strong>Провал</strong>: корабль выходит на краю системы в случайном румбе и получает 1d5 урона <strong>HI</strong>, минуя пустотные щиты.</p><p><strong>3+ Провала: выход</strong> считается Значительно отклонившимся.</p>",
+    "notes": "Не смоделировано: эффект срабатывает по условию/триггеру корабельного действия (Книга Пустоты v4) — безусловный testMod исказил бы механику, применяясь всегда.",
+    "benefit": "Выход в декане «Гамма» тестом Navigation (Warp) −20.",
+    "tier": 3,
+    "requirement": "Veil-Piercing Gaze, Navigation (Warp) +20, For.Lore (Warp) +10",
+    "aptitudes": [
+      "wp",
+      "finesse"
+    ],
+    "aptSource": "",
+    "aspirations": [],
+    "god": "Нургл",
+    "specialization": "",
+    "cost": 0,
+    "purchased": false,
+    "granted": false,
+    "effects": {
+      "charBonusStat": "",
+      "charBonusValue": 0,
+      "initMod": 0,
+      "fearRating": 0,
+      "speedMod": 0
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава XII: Таланты, «Варп-навигация», стр. 171"
+  },
+  "_id": "fTKxbaUz6Ayx2UPM",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782160740113,
+    "modifiedTime": 1786121976926,
+    "lastModifiedBy": "4Q6l1C4FQOMQVofr"
+  },
+  "_key": "!items!fTKxbaUz6Ayx2UPM"
+}

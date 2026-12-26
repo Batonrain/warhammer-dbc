@@ -791,7 +791,7 @@ async function _resolveRepair(actor, { skill, cond, pace, mod, per, stateId }) {
       ${clearedLabel ? `<div class="roll-allout-note">Снята поломка: <b>${clearedLabel}</b>.</div>` : ""}`;
   } else {
     body = `<div class="roll-outcome"><span class="roll-failure">Провал — ${deg} ${_degWord(deg)}${critFail ? " (Крит.Провал!)" : ""}. Структура не восстановлена.</span></div>
-      ${critFail ? `<div class="roll-allout-note">Крит. Провал: ГМ может усугубить поломку или потратить материалы впустую.</div>` : ""}`;
+      ${critFail ? `<div class="roll-allout-note">Крит. Провал: МИ может усугубить поломку или потратить материалы впустую.</div>` : ""}`;
   }
 
   await postTestCard(actor, {

@@ -8,6 +8,7 @@ import { esc } from "../helpers/utils.mjs";
 import { openContextMenu } from "./context-menu.mjs";
 import { whenEditable, onTab, onPortrait } from "./v2-helpers.mjs";
 import { WarhammerStructuralSheet } from "./structural-sheet.mjs";
+import { promoteToPlanet } from "../apps/planet-actor.mjs";
 import { linkedWarpRoutes, attachRouteToSystem, detachRouteFromSystem, pickWarpRouteDialog }
   from "../apps/warp-route.mjs";
 
@@ -143,6 +144,13 @@ function onBodyReveal(event, target) {
   if (item) return item.update({ "system.revealed": !item.system.revealed });
 }
 
+// «Вынести в актор»: у тела — свой лист Планеты (уже вынесенное открывается), на панели — все планеты разом.
+function onBodyPromote(event, target) {
+  const item = this.actor.items.get(target.closest("[data-item-id]")?.dataset.itemId);
+  if (item) return promoteToPlanet(item);
+}
+function onSystemPromote() { return promoteToPlanet(this.actor); }
+
 function onBodyCreate()      { return this._createBodyDialog(); }
 function onSystemGenerate()  { return this._generateDialog(); }
 function onSystemAnomaly()   { return this._addAnomaly(); }
@@ -174,8 +182,8 @@ export class WarhammerStarSystemSheet extends WarhammerStructuralSheet {
   static DEFAULT_OPTIONS = {
     // star-system-sheet — на самой форме листа: CSS цепляется за
     // «.warhammer-dbc.star-system-sheet», а у V1 этот класс нёс <form> в шаблоне.
-    classes: ["warhammer-dbc", "sheet", "actor", "star-system", "wh-holo", "star-system-sheet"],
-    position: { width: 740, height: 740 },
+    classes: ["warhammer-dbc", "sheet", "actor", "star-system", "wh-holo", "star-system-sheet", "wh-slate", "cog-frame"],
+    position: { width: 1000, height: 800 },
     window: { resizable: true },
     form: { submitOnChange: true, closeOnSubmit: false },
     actions: {
@@ -185,6 +193,8 @@ export class WarhammerStarSystemSheet extends WarhammerStructuralSheet {
       starToggle: onStarToggle,
       bodyToggle: onBodyToggle,
       bodyReveal:      whenEditable(onBodyReveal),
+      bodyPromote:     onBodyPromote,
+      systemPromote:   whenEditable(onSystemPromote),
       bodyCreate:      whenEditable(onBodyCreate),
       systemGenerate:  whenEditable(onSystemGenerate),
       systemAnomaly:   whenEditable(onSystemAnomaly),
@@ -198,7 +208,7 @@ export class WarhammerStarSystemSheet extends WarhammerStructuralSheet {
   };
 
   static PARTS = {
-    body: { template: "systems/warhammer-dbc/templates/actor/star-system-sheet.hbs", root: true, scrollable: [".sheet-body"] }
+    body: { template: "systems/warhammer-dbc/templates/actor/star-system-sheet.hbs", root: true, scrollable: [".sheet-body", ".b-rail"] }
   };
 
   static TABS = {
@@ -210,6 +220,12 @@ export class WarhammerStarSystemSheet extends WarhammerStructuralSheet {
       ]
     }
   };
+
+  /** Ядро гасит у зрителя все кнопки (DocumentSheetV2); открыть лист планеты и свернуть звезду он вправе. */
+  _toggleDisabled(disabled) {
+    super._toggleDisabled?.(disabled);
+    for (const el of this.element.querySelectorAll('.body-promote.on, button[data-action="starToggle"]')) el.disabled = false;
+  }
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
@@ -240,6 +256,7 @@ export class WarhammerStarSystemSheet extends WarhammerStructuralSheet {
     context.regions = regions;
 
     const bodies = this.actor.items.filter(i => i.type === "celestialBody");
+    context.promotable = isGM ? bodies.filter(b => ["planet", "moon", "gasGiant"].includes(b.system.bodyType) && !b.system.planetUuid).length : 0;
     const byId = new Map(bodies.map(b => [b.id, b]));
     const mk = (b, depth, parentName) => {
       const s = b.system || {};
@@ -290,7 +307,10 @@ export class WarhammerStarSystemSheet extends WarhammerStructuralSheet {
         // Секрет (оборона / истинная природа) виден ГМу всегда; игрокам — после раскрытия.
         hasSecret, revealed: !!s.revealed,
         showLock: isGM && hasSecret,
-        showScout: isGM
+        showScout: isGM,
+        // Свой лист Планеты: у ГМа — вынести или открыть, у игрока — только открыть вынесенное.
+        planetActor: !!s.planetUuid,
+        canPromote: ["planet", "moon", "gasGiant"].includes(s.bodyType) && (isGM || !!s.planetUuid)
       };
     };
     const isStar = (b) => b.system.bodyType === "star";
@@ -452,14 +472,14 @@ export class WarhammerStarSystemSheet extends WarhammerStructuralSheet {
   async _addAnomaly() {
     const body = generateAnomaly({ avoid: worldNames() });
     const [it] = await this.actor.createEmbeddedDocuments("Item", [body], { keepId: true });
-    ui.notifications.info("Аномалия добавлена (детали — в листе тела, раздел ГМа).");
+    ui.notifications.info("Аномалия добавлена (детали — в листе тела, раздел МИ).");
     it?.sheet.render(true);
   }
 
   async _addEncounter() {
     const body = generateEncounter({ avoid: worldNames() });
     const [it] = await this.actor.createEmbeddedDocuments("Item", [body], { keepId: true });
-    ui.notifications.info("Встреча добавлена (подвох — в заметках ГМа).");
+    ui.notifications.info("Встреча добавлена (подвох — в заметках МИ).");
     it?.sheet.render(true);
   }
 
@@ -722,7 +742,7 @@ export class WarhammerStarSystemSheet extends WarhammerStructuralSheet {
         </section>
         <section class="ss-gen-sec ss-gen-cols">
           <label class="ss-gen-field"><span>Звёзд в системе</span>
-            <select id="gen-stars"><option value="0" selected>Случайно (1–3)</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+            <select id="gen-stars"><option value="0" selected>Случайно</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
           <label class="ss-gen-field"><span>Класс главной</span><select id="gen-starclass">${scopts}</select></label>
           <label class="ss-gen-field"><span>Плотность тел</span>
             <select id="gen-dens"><option value="sparse">Разрежённая</option><option value="normal" selected>Обычная</option><option value="rich">Богатая</option></select></label>

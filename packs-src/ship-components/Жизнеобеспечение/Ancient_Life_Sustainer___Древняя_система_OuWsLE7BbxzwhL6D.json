@@ -11,8 +11,8 @@
     "rarity": 5,
     "quality": "common",
     "hulls": "Транспорты, Рейдеры, Фрегаты",
-    "aspects": "",
-    "description": "",
+    "aspects": "Archeotech, High Spirit (+2), Tempered Flesh (+1; небоевые причины)",
+    "description": "<p>Для выполнения работы по очистке воздуха и воды эта система жизнеобеспечения использует улучшенные каналы и очистители с помощью методов, давно утерянных Механикус.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -57,7 +57,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Система жизнеобеспечения», стр. 60"
   },
   "_id": "OuWsLE7BbxzwhL6D",
   "effects": [],

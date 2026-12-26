@@ -99,7 +99,7 @@ beforeEach(() => {
   globalThis.game.users = { activeGM: globalThis.game.user };
   globalThis.game.actors = [];
   globalThis.canvas = { scene: null };
-  globalThis.game.scenes = { current: null };
+  globalThis.game.scenes = Object.assign([], { current: null });   // как коллекция Foundry: итерируется
   globalThis.game.combat = undefined;
   globalThis.game.socket = { emit: () => {} };
   globalThis.Actor.create = async data => {
@@ -200,14 +200,14 @@ describe("spawnSunderingCopies", () => {
 });
 
 describe("defaultSpawnSunderingFn", () => {
-  it("ГМ — создаёт напрямую", async () => {
+  it("МИ — создаёт напрямую", async () => {
     makeActor({ id: "champ", name: "Чемпион" });
     globalThis.canvas.scene = stubScene();
     await defaultSpawnSunderingFn("Actor.champ");
     expect(createdActors.length).toBe(2);
   });
 
-  it("не ГМ, есть активный ГМ — сокет-релей", async () => {
+  it("не МИ, есть активный МИ — сокет-релей", async () => {
     globalThis.game.user = { isGM: false, id: "player-1" };
     globalThis.game.users = { activeGM: { id: "gm-1" } };
     let emitted = null;
@@ -218,7 +218,7 @@ describe("defaultSpawnSunderingFn", () => {
     expect(createdActors.length).toBe(0);
   });
 
-  it("не ГМ, нет активного ГМа — предупреждение, ничего не отправляется", async () => {
+  it("не МИ, нет активного МИ — предупреждение, ничего не отправляется", async () => {
     globalThis.game.user = { isGM: false, id: "player-1" };
     globalThis.game.users = { activeGM: null };
     let emitted = false;
@@ -261,6 +261,35 @@ describe("revertSunderingOnSceneEnd", () => {
     expect(championToken.x).toBe(300);
     expect(championToken.y).toBe(300);
     expect(championToken.hidden).toBe(false);
+  });
+
+  // Возврат QA 25.12 (пачка Б): конец сцены при открытой другой сцене — токены копий
+  // оставались на прежней (без актора), токен чемпиона там же оставался скрытым.
+  it("открыта другая сцена: токены копий удалены, чемпион возвращён на своей сцене", async () => {
+    const sceneA = { id: "A", tokens: [] };
+    const tok = (actorId, x, hidden = false) => {
+      const tk = { id: `t-${actorId}`, uuid: `Scene.A.Token.t-${actorId}`, actorId, x, y: x, hidden, parent: sceneA };
+      tk.update = async data => Object.assign(tk, data);
+      tk.delete = async () => { sceneA.tokens.splice(sceneA.tokens.indexOf(tk), 1); };
+      sceneA.tokens.push(tk);
+      return tk;
+    };
+    tok("copy1", 300); tok("copy2", 400);
+    const champTok = tok("champ", 100, true);
+    actorRegistry.set(champTok.uuid, champTok);
+    const copy1 = makeActor({ id: "copy1", name: "Копия 1" });
+    const copy2 = makeActor({ id: "copy2", name: "Копия 2" });
+    const champion = makeActor({ id: "champ", name: "Чемпион", system: { wounds: { value: -5, max: 12, critical: -3 } } });
+    await champion.setFlag("warhammer-dbc", SUNDERING_ACTIVE_FLAG,
+      { copyUuids: [copy1.uuid, copy2.uuid], tokenHidden: true, championTokenUuid: champTok.uuid });
+    globalThis.game.actors = [champion, copy1, copy2];
+    globalThis.game.scenes = [sceneA, { id: "B", tokens: [] }];
+    globalThis.Dialog = class { constructor(cfg) { this._cfg = cfg; } render() { this._cfg.buttons.second.callback(); } };
+    try {
+      await revertSunderingOnSceneEnd();
+    } finally { delete globalThis.game.scenes; }
+    expect(sceneA.tokens.map(x => x.actorId)).toEqual(["champ"]);
+    expect(champTok).toMatchObject({ hidden: false, x: 400 });
   });
 
   it("нет флага активного Разделения на других акторах — их токены/раны не трогает", async () => {

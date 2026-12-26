@@ -1,0 +1,68 @@
+{
+  "name": "Endurance Class Light Cruiser / Лёгкий крейсер класса «Стойкость»",
+  "type": "shipHull",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "NfawZJdCJMS3OCWj",
+  "system": {
+    "hullClass": "Лёгкие крейсеры",
+    "sp": 58,
+    "rarity": 1,
+    "quality": "common",
+    "qualityPicks": [],
+    "qualityCustom": false,
+    "aspects": "In-build (Торпедный аппарат образца «Восс» (Н), 1/1), Limited (ПБ и ЛБ только лэнсы), Thrust (+1)",
+    "description": "",
+    "notes": "",
+    "shipProps": [
+      {
+        "key": "inbuild",
+        "rating": "Торпедный аппарат образца «Восс» (Н), 1/1"
+      },
+      {
+        "key": "limited",
+        "rating": "ПБ и ЛБ только лэнсы"
+      },
+      {
+        "key": "thrust",
+        "rating": 1
+      }
+    ],
+    "hull": {
+      "spaceMax": 61,
+      "powerGen": 0,
+      "turnArc": "45°",
+      "weaponCapacity": "Н2, ПБ1, ЛБ1",
+      "hullIntegrity": 60,
+      "crew": 56000
+    },
+    "chars": {
+      "speed": 6,
+      "manoeuvrability": 12,
+      "detection": 5,
+      "voidShields": 0,
+      "armour": 20,
+      "turretRating": 2,
+      "hdw": 7
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Лёгкие крейсеры», стр. 28"
+  },
+  "_id": "kKMf0SJZZwR3pP69",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782051270642,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!kKMf0SJZZwR3pP69"
+}

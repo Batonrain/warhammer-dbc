@@ -6,37 +6,44 @@
   "system": {
     "hullClass": "Крейсеры",
     "sp": 53,
-    "rarity": 0,
+    "rarity": 3,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Ангар системы Юпитера (ПБ и ЛБ), 2/2",
+    "aspects": "In-build (Ангарный отсек образца «Юпитер» (ПБ и ЛБ), 2/2), Repair Deck, Thrust (−1)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Ангарный отсек образца «Юпитер» (ПБ и ЛБ), 2/2"
       },
       {
         "key": "repairDeck"
+      },
+      {
+        "key": "thrust",
+        "rating": -1
       }
     ],
     "hull": {
-      "spaceMax": 64,
+      "spaceMax": 68,
       "powerGen": 0,
       "turnArc": "45°",
-      "weaponCapacity": "1Н, 1ПБ, 1ЛБ, 1НП",
-      "hullIntegrity": 60
+      "weaponCapacity": "Н1, НП1, ПБ1, ЛБ1",
+      "hullIntegrity": 60,
+      "crew": 82000
     },
     "chars": {
       "speed": 8,
       "manoeuvrability": 0,
-      "detection": 10,
+      "detection": 0,
       "voidShields": 0,
       "armour": 16,
-      "turretRating": 4
+      "turretRating": 4,
+      "hdw": 6
     },
-    "bookSource": "DoomBC — Книга Пустоты, Крейсеры, стр. 142-159"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Крейсеры», стр. 30"
   },
   "_id": "Yc2Gd7PVTMMqHR7b",
   "effects": [],

@@ -53,7 +53,7 @@ export const SURGICAL_CARD_FLAG = "surgicalPrecisionUsed";
  * добавленный урон или null (тест не брошен).
  */
 export async function runSurgicalPrecision(attacker, { applyBtn, el, message }) {
-  if (!attacker?.isOwner) { ui.notifications?.warn("Хирургическая Точность: тест может бросить владелец атакующего (или ГМ)."); return null; }
+  if (!attacker?.isOwner) { ui.notifications?.warn("Хирургическая Точность: тест может бросить владелец атакующего (или МИ)."); return null; }
   if (!hasTalentCapability(attacker, SURGICAL_PRECISION_CAP)) { ui.notifications?.warn(`${attacker.name}: нет Таланта «Хирургическая Точность».`); return null; }
   let added = null;
   await runCardOnce(message, SURGICAL_CARD_FLAG, async () => {

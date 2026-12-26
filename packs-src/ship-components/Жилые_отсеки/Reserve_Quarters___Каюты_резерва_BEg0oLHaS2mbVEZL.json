@@ -11,7 +11,7 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Транспорты, Рейдеры, Фрегаты, Лёгкие крейсеры, Крейсеры, Линейные крейсеры",
-    "aspects": "Control Features: Пополнение CP/+10",
+    "aspects": "Control Features (+10/реквизиция и вербовка при пополнении CP)",
     "description": "<p>Транспорты, Рейдеры, Фрегаты, Лёгкие крейсеры, Крейсеры, Линейные крейсеры</p>",
     "notes": "",
     "essential": true,
@@ -23,7 +23,9 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "controlFeatures"
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "реквизиция и вербовка при пополнении CP"
       }
     ],
     "hull": {
@@ -49,7 +51,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Жилые отсеки», стр. 61"
   },
   "_id": "BEg0oLHaS2mbVEZL",
   "effects": [],

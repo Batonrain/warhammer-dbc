@@ -5,14 +5,14 @@
   "folder": "XQTwqV10jlH7dy8I",
   "system": {
     "kind": "drive",
-    "power": -93,
+    "power": -97,
     "space": 20,
     "sp": 1,
     "rarity": 1,
     "quality": "common",
     "hulls": "Гранд-крейсеры",
-    "aspects": "",
-    "description": "",
+    "aspects": "Robust Design (4)",
+    "description": "<p>Четвёртый в серии двигателей «класса 8», производимых на юпитерианских верфях, предназначен для гранд-крейсеров. Из-за сложности производства их ставят лишь на немногие уцелевшие гранд-крейсеры.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -50,7 +50,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Плазменные двигатели», стр. 53"
   },
   "_id": "W3aqa9icd0a4jGZD",
   "effects": [],

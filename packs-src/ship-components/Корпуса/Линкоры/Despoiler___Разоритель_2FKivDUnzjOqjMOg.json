@@ -6,20 +6,21 @@
   "system": {
     "hullClass": "Линкоры",
     "sp": 120,
-    "rarity": 0,
+    "rarity": 4,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Ангарный отсек Доминация (ПБ, ЛБ), 2/4",
+    "aspects": "In-build (Ангарный отсек образца «Доминация» (ПБ и ЛБ), 2/4), Warp Luring (/2), Vicious Design (1)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Ангарный отсек образца «Доминация» (ПБ и ЛБ), 2/4"
       },
       {
         "key": "warpLuring",
-        "rating": 2
+        "rating": "/2"
       },
       {
         "key": "viciousDesign",
@@ -27,21 +28,23 @@
       }
     ],
     "hull": {
-      "spaceMax": 110,
+      "spaceMax": 114,
       "powerGen": 0,
       "turnArc": "45°",
       "weaponCapacity": "Н1, НП1, ПБ3, ЛБ3",
-      "hullIntegrity": 120
+      "hullIntegrity": 120,
+      "crew": 230000
     },
     "chars": {
       "speed": 4,
       "manoeuvrability": -5,
-      "detection": 12,
+      "detection": 2,
       "voidShields": 0,
       "armour": 21,
-      "turretRating": 4
+      "turretRating": 4,
+      "hdw": 5
     },
-    "bookSource": "DoomBC — Книга Пустоты, Линкоры, стр. 182-198"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линкоры», стр. 44"
   },
   "_id": "2FKivDUnzjOqjMOg",
   "effects": [],

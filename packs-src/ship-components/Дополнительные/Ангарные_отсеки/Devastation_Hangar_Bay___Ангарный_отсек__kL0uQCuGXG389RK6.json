@@ -11,8 +11,8 @@
     "rarity": 3,
     "quality": "common",
     "hulls": "Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "Location Requirements: ПБ, ЛБ. Control Features: Переоснастить Ордонанс; +10",
-    "description": "",
+    "aspects": "Location Requirements (ПБ, ЛБ), Repair Deck, Control Features (+10/Переоснастить ордонанс)",
+    "description": "<p>Ангарный отсек образца «Опустошение» обычно встречается лишь у пиратов и последователей Губительных Сил. Он может выпустить немалое количество малых судов и оборудован полноценными возможностями для ремонта и перевооружения таких кораблей.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -30,7 +30,9 @@
         "key": "repairDeck"
       },
       {
-        "key": "controlFeatures"
+        "key": "controlFeatures",
+        "rating": 10,
+        "rating2": "Переоснастить ордонанс"
       }
     ],
     "hull": {
@@ -54,9 +56,10 @@
       "damage": "",
       "crit": 0,
       "range": 0,
-      "arc": ""
+      "arc": "",
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Ангарные отсеки», стр. 66"
   },
   "_id": "kL0uQCuGXG389RK6",
   "effects": [],

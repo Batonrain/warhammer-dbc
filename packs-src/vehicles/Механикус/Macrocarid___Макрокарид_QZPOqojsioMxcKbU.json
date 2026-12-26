@@ -175,6 +175,9 @@
         "weaponProps": [
           {
             "key": "tearing"
+          },
+          {
+            "key": "cognis"
           }
         ],
         "needsRecharge": false,

@@ -19,6 +19,9 @@ import { wearsGasProtection } from "../rules/predicates.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { postTestCard } from "../helpers/test-card.mjs";
+import { handOffToGM, sceneActors } from "../combat/gm-run.mjs";
+import { actorsInPlay } from "../rules/psy-casters.mjs";
+import { worldAndTokenActors } from "../migrations/unlinked-tokens.mjs";
 
 const SMOKE_RADIUS_M = 5;
 const SHADOW_RADIUS_M = 10;
@@ -140,6 +143,7 @@ async function activateShadowTeleport(actor, item, tokenDoc) {
  * виджет Календаря (warhammer-dbc.mjs, по прямому указанию пользователя).
  */
 async function activateSweetMist(actor, item, tokenDoc) {
+  if (handOffToGM(actor, "sweetMist", { itemId: item.id, tokenUuid: tokenDoc?.uuid }, sceneActors(tokenDoc))) return;
   const targets = [actor];
   if (tokenDoc?.parent) {
     for (const t of tokensWithinRadius(tokenDoc, SWEET_MIST_RADIUS_M, { includeSelf: false })) {
@@ -176,11 +180,17 @@ async function activateSweetMist(actor, item, tokenDoc) {
  */
 export async function sweepSweetMistExpiry(worldTime) {
   if (!game.users?.activeGM || game.user?.id !== game.users.activeGM.id) return;
-  for (const actor of game.actors ?? []) {
+  for (const actor of worldAndTokenActors()) {
     const expiresAt = Number(actor.system?.conditions?.sweetMistExpiresAt) || 0;
     if (!actor.system?.conditions?.sweetMist || !expiresAt || worldTime < expiresAt) continue;
     await actor.update({ "system.conditions.sweetMist": false, "system.conditions.sweetMistExpiresAt": 0 });
   }
+}
+
+/** ГМ (combat/gm-run.mjs): Сладкий Туман за игрока — только если он выпал этому предмету. */
+export async function runSweetMist(actor, item, tokenDoc) {
+  if (!actor || !isWrappedInChaosItem(item) || wrappedInChaosKindByLabel(item.system?.submutation?.label || "") !== "sweetMist") return null;
+  return activateSweetMist(actor, item, tokenDoc);
 }
 
 /** Кнопка «Активировать» — диспетчер по выпавшей субмутации. */
@@ -233,7 +243,7 @@ async function promptExcluded(candidates, current) {
 /** Нажатие кнопки на листе Мутации — выбор исключённых союзников. */
 export async function useStabilizeRealityRending(actor, item) {
   if (!isWrappedInChaosItem(item) || wrappedInChaosKindByLabel(item.system?.submutation?.label) !== "realityRending") return;
-  const candidates = [...(game.actors ?? [])].filter(a => a.uuid !== actor?.uuid && a.getActiveTokens?.(false, true)?.length);
+  const candidates = actorsInPlay().filter(a => a.uuid !== actor?.uuid && a.getActiveTokens?.(false, true)?.length);
   const current = item.getFlag("warhammer-dbc", REALITY_RENDING_EXCLUDED_FLAG) || [];
   const picked = await promptExcluded(candidates, current);
   if (!Array.isArray(picked)) return; // отмена — DialogV2.wait может отдать литерал action, не null

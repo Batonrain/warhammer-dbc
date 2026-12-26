@@ -37,6 +37,7 @@ import { applyWoundLoss } from "../rules/wounds.mjs";
 import { CHARACTERISTICS } from "../constants/characteristics.mjs";
 import { rollIcon } from "../constants/roll-icons.mjs";
 import { esc } from "../helpers/utils.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 
 const ICON = () => rollIcon("skull", "#9fd08a");
 const SIGN = n => (n >= 0 ? `+${n}` : `${n}`);
@@ -292,7 +293,7 @@ export async function diseaseFatigueWave(actor) {
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
       content: `<div class="wh-roll-result"><div class="roll-header">${ICON()}🦠 ${esc(item.name)} — ${esc(actor.name)}</div>
         <div class="roll-threshold">Получена Усталость — психическая волна в радиусе ${Number(w.radius)} м: все существа — тест ${esc(CHARACTERISTICS[w.char]?.abbr ?? w.char)}${SIGN(Number(w.mod) || 0)} или заражение.</div>
-        ${near.length ? near.map((t, i) => infectButtonHtml(t.actor, item, { char: w.char || "t", mod: w.mod, label }, i)).join("") : `<div class="roll-threshold">${tok ? "Рядом никого." : "Токена на сцене нет — кого задело, решает ГМ."}</div>`}</div>` });
+        ${near.length ? near.map((t, i) => infectButtonHtml(t.actor, item, { char: w.char || "t", mod: w.mod, label }, i)).join("") : `<div class="roll-threshold">${tok ? "Рядом никого." : "Токена на сцене нет — кого задело, решает МИ."}</div>`}</div>` });
   }
 }
 
@@ -408,7 +409,7 @@ async function riseAsZombie(actor, rise) {
   for (const t of actor.items.filter(i => i.type === "talent")) await syncItemEffectsDisabled(t);
   await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="wh-roll-result"><div class="roll-header">${ICON()}🧟 ${esc(rise.source)} — ${esc(actor.name)}</div>
-      <div class="roll-threshold">Мёртвое тело поднимается${granted ? `: <b>${esc(granted)}</b>` : ""}.${rise.doubleWounds ? ` Раны восстановлены и удвоены: <b>${max * 2}</b>.` : ""} Действует ГМ.</div></div>` });
+      <div class="roll-threshold">Мёртвое тело поднимается${granted ? `: <b>${esc(granted)}</b>` : ""}.${rise.doubleWounds ? ` Раны восстановлены и удвоены: <b>${max * 2}</b>.` : ""} Действует МИ.</div></div>` });
 }
 
 /** Карточка ГМу: из трупа призывается Чумонос (или Герольд при Inf 50+). */
@@ -424,7 +425,7 @@ async function offerDeathSummon(actor, item, sm) {
 
 /** Кнопка «Призвать на сцену» (только ГМ): актор из Бестиария в мир и токен рядом с трупом. */
 export async function diseaseSummonFromButton(actorId, corpse) {
-  if (!game.user?.isGM) return ui.notifications.warn("⚠️ Призывает ГМ.");
+  if (!game.user?.isGM) return ui.notifications.warn("⚠️ Призывает МИ.");
   const pack = game.packs?.get("warhammer-dbc.bestiary");
   if (!pack) return;
   const summoned = await game.actors.importFromCompendium(pack, actorId);
@@ -495,11 +496,11 @@ export async function onInfectStep(actor, item) {
       const gain = grantedWoundsGain(actor, o.failTraitId);
       if (gain) await actor.update({ "system.wounds.value": (Number(actor.system?.wounds?.value) || 0) + gain });
     }
-    if (granted) lines.push(`Получена Черта <b>${esc(granted)}</b> — телом правит чуждая воля (действует ГМ, пока носитель не присягнёт Нурглу).`);
+    if (granted) lines.push(`Получена Черта <b>${esc(granted)}</b> — телом правит чуждая воля (действует МИ, пока носитель не присягнёт Нурглу).`);
   }
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [t.roll],
+  await ChatMessage.create(rollModeData({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [t.roll],
     content: `<div class="wh-roll-result"><div class="roll-header">${ICON()}🦠 ${esc(item.name)} — ${esc(actor.name)}</div>
-      ${lines.map(l => `<div class="roll-threshold">${l}</div>`).join("")}</div>` });
+      ${lines.map(l => `<div class="roll-threshold">${l}</div>`).join("")}</div>` }));
 }
 
 /**
@@ -623,9 +624,9 @@ export async function strainStuporTest(actor) {
     await actor.update(conditionApplyFields("stunned", 1 + deg, actor));
     tail = `<span class="roll-failure">провал (${deg})</span> — ступор от боли: <b>Оглушён</b> на ${1 + deg} Раунд.`;
   }
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [t.roll],
+  await ChatMessage.create(rollModeData({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [t.roll],
     content: `<div class="wh-roll-result"><div class="roll-header">${ICON()}🦠 Долорус — ${esc(actor.name)}</div>
-      <div class="roll-threshold">Боль от раны — тест W+0 (<b>${t.eff}</b>): <b>${t.rv}</b> — ${tail}</div></div>` });
+      <div class="roll-threshold">Боль от раны — тест W+0 (<b>${t.eff}</b>): <b>${t.rv}</b> — ${tail}</div></div>` }));
 }
 
 /** Кнопка «Тест боли» (Трескающиеся Кости): провал — Беспомощен на минуту. */
@@ -637,9 +638,9 @@ export async function diseasePainTest(actor, char, mod) {
     await applyConditionWithDuration(actor, "helpless", { value: 1, unit: "minutes" });
     tail = `<span class="roll-failure">провал</span> — боль заполняет разум: <b>Беспомощен</b> на минуту, действие не совершено`;
   }
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [t.roll],
+  await ChatMessage.create(rollModeData({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [t.roll],
     content: `<div class="wh-roll-result"><div class="roll-header">${ICON()}🦴 Тест боли — ${esc(actor.name)}</div>
-      <div class="roll-threshold">${esc(CHARACTERISTICS[char]?.abbr ?? char)}${SIGN(Number(mod) || 0)} (<b>${t.eff}</b>): <b>${t.rv}</b> — ${tail}</div></div>` });
+      <div class="roll-threshold">${esc(CHARACTERISTICS[char]?.abbr ?? char)}${SIGN(Number(mod) || 0)} (<b>${t.eff}</b>): <b>${t.rv}</b> — ${tail}</div></div>` }));
 }
 
 const RANGED_CLASSES = new Set(["pistol", "basic", "heavy", "launcher", "ranged"]);
@@ -686,7 +687,7 @@ async function obliteratorStep(actor, item, now, rolls) {
   for (let s = was + 1; s <= stage; s++) {
     if (s === 2) lines.push("Стрелковое оружие, удержанное в руке дольше 2 Ходов, прирастает к ней.");
     if (s === 3) lines.push("Приросшее оружие уже не оторвать; больной срастается с бронёй — она больше не требует питания.");
-    if (s === 4) lines.push("Может втягивать и отращивать приросшее оружие до пистолета (копии оружия выдаёт ГМ). " + await permI("1d10", "knows"));
+    if (s === 4) lines.push("Может втягивать и отращивать приросшее оружие до пистолета (копии оружия выдаёт МИ). " + await permI("1d10", "knows"));
     if (s === 5) {
       lines.push("Может втягивать любое стрелковое оружие и поглощать металл. " + await permI("2d10", "trained"));
       const granted = await grantPackTrait(actor, item, OBLITERATOR_FUSION_TRAIT);
@@ -705,7 +706,7 @@ async function obliteratorStep(actor, item, now, rolls) {
       }
       if ((Number(actor.system?.characteristics?.int?.total) || 0) < 50) {
         const mad = await grantPackTrait(actor, item, OBLITERATOR_MADNESS_TRAIT);
-        if (mad) lines.push(`I ниже 50 — <b>${esc(mad)}</b>: атакует всех без разбору (действует ГМ).`);
+        if (mad) lines.push(`I ниже 50 — <b>${esc(mad)}</b>: атакует всех без разбору (действует МИ).`);
       }
     }
   }
@@ -735,9 +736,9 @@ export async function diseaseTurnEnd(actor) {
       if (r.applied) parts.push(`${CHARACTERISTICS[k]?.abbr ?? k} −${r.applied}`);
     }
     await item.setFlag("warhammer-dbc", "allApHit", true);
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: roll.dice?.length ? [roll] : [],
+    await ChatMessage.create(rollModeData({ speaker: ChatMessage.getSpeaker({ actor }), rolls: roll.dice?.length ? [roll] : [],
       content: `<div class="wh-roll-result"><div class="roll-header">${ICON()}🦠 ${esc(item.name)} — ${esc(actor.name)}</div>
-        <div class="roll-threshold">Потрачены все ОД за Ход: ${esc(String(formula))} = <b>${roll.total}</b> → ${parts.join(", ") || "урон не лёг"}.</div></div>` });
+        <div class="roll-threshold">Потрачены все ОД за Ход: ${esc(String(formula))} = <b>${roll.total}</b> → ${parts.join(", ") || "урон не лёг"}.</div></div>` }));
   }
 }
 
@@ -836,7 +837,7 @@ async function escalationStep(actor, item, now) {
         return { line: `${burst} — смерть отведена (защита/«Пусть течёт»), болезнь начинается заново.`, died: false };
       }
       return { line: astartes
-        ? `${burst} — ${cycle}-й цикл: <b>смерть</b> от истощения (или иное — решает ГМ).`
+        ? `${burst} — ${cycle}-й цикл: <b>смерть</b> от истощения (или иное — решает МИ).`
         : `${burst} — <b>смерть</b>.`, died: true };
     }
     await actor.update({ "system.wounds.value": 0 });

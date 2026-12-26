@@ -1,0 +1,46 @@
+{
+  "name": "The Emperor's Guidance / Наставление Императора",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psychicpower.svg",
+  "folder": "9kIVM1shSIxahc5n",
+  "system": {
+    "description": "<p>Псайкер делится с союзниками благодатью Императора, и их вера в своё дело крепнет. Все союзники в радиусе 10 × <strong>PR</strong> метров, кроме самого псайкера, получают +10 к <strong>W</strong>. С 3 и больше Успехами они ещё и перебрасывают проваленные тесты Страха.</p>",
+    "notes": "Не автоматизировано: эффект по тексту силы применяет МИ/игрок; в списке «Разобрать».",
+    "cost": 100,
+    "discipline": "soulWard",
+    "subtype": "",
+    "powerType": "concentration",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "",
+    "prRequired": 1,
+    "testChar": "per",
+    "testMod": 0,
+    "action": "full",
+    "range": "10 м × PR",
+    "sustainable": true,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Концентрация. Психотест: Psyniscience(P) +0. Треб.: PR 1+. Псайкер делится с союзниками благодатью Императора, и их вера в своё дело крепнет. Все союзники в радиусе 10 × PR метров, кроме самого псайкера, получают +10 к W. С 3 и больше Успехами они ещё и перебрасывают проваленные тесты Страха.",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Новые дисциплины», стр. 184"
+  },
+  "_id": "TixMx95YXH8mB1FT",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!TixMx95YXH8mB1FT"
+}

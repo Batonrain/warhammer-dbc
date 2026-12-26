@@ -179,7 +179,7 @@ describe("migrateBornForWarDivination", () => {
     expect(other.effects[0].system.changes[0].type).toBe("add"); // не Предсказание — не тронут
   });
 
-  it("не ГМ — предупреждает, ничего не трогает", async () => {
+  it("не МИ — предупреждает, ничего не трогает", async () => {
     const bad = divinationItem({
       effects: [effect({ id: "e1", changes: [{ key: T_KEY, type: "add", value: 3, phase: "initial", priority: 0 }] })]
     });

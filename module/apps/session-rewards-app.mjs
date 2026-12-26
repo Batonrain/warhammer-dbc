@@ -169,7 +169,7 @@ export class SessionRewardsApp extends HandlebarsApplicationMixin(ApplicationV2)
 
   /** Подпись вилки книги для подсказки поля: «вилка книги 50–250». */
   _rangeLabel(c) {
-    return c.range ? `вилка книги ${c.range.from}–${c.range.to}` : "число на усмотрение ГМ";
+    return c.range ? `вилка книги ${c.range.from}–${c.range.to}` : "число на усмотрение МИ";
   }
 
   _onRender(context, options) {

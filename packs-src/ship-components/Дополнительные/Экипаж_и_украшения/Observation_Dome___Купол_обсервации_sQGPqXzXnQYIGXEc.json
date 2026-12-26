@@ -11,8 +11,8 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "",
-    "description": "",
+    "aspects": "High Spirit (+1)",
+    "description": "<p>Гигантский купол обсервации, сделанный из алмазных граней и бронированного стекла, украшает хребет корабля и предоставляет неограниченный обзор окружающих пустот.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -50,7 +50,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Экипаж и украшения», стр. 95"
   },
   "_id": "sQGPqXzXnQYIGXEc",
   "effects": [],

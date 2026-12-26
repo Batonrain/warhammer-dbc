@@ -210,7 +210,7 @@ describe("spawnHunterHound", () => {
 });
 
 describe("defaultSpawnHunterHoundFn", () => {
-  it("ГМ — призывает напрямую", async () => {
+  it("МИ — призывает напрямую", async () => {
     const champion = makeActor({ id: "champ", name: "Чемпион" });
     globalThis.game.packs.set("warhammer-dbc.bestiary",
       bestiaryPack([{ _id: "d1", name: "Гончая Плоти" }]));
@@ -221,7 +221,7 @@ describe("defaultSpawnHunterHoundFn", () => {
     expect(createdActors.length).toBe(1);
   });
 
-  it("не ГМ, есть активный ГМ — сокет-релей с championUuid/itemId", async () => {
+  it("не МИ, есть активный МИ — сокет-релей с championUuid/itemId", async () => {
     globalThis.game.user = { isGM: false, id: "player-1" };
     globalThis.game.users = { activeGM: { id: "gm-1" } };
     let emitted = null;
@@ -234,7 +234,7 @@ describe("defaultSpawnHunterHoundFn", () => {
     expect(createdActors.length).toBe(0); // не выполняется на этом клиенте
   });
 
-  it("не ГМ, нет активного ГМа — предупреждение, ничего не отправляется", async () => {
+  it("не МИ, нет активного МИ — предупреждение, ничего не отправляется", async () => {
     globalThis.game.user = { isGM: false, id: "player-1" };
     globalThis.game.users = { activeGM: null };
     let emitted = false;

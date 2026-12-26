@@ -5,31 +5,43 @@
   "folder": "iXOvwOEpK2IF4XXq",
   "system": {
     "hullClass": "Линейные крейсеры",
-    "sp": 72,
-    "rarity": 0,
+    "sp": 76,
+    "rarity": 3,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "Особое",
+    "aspects": "Thrust (−1), Power Hungry (−¼; лэнсы)",
     "description": "",
     "notes": "",
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "thrust",
+        "rating": -1
+      },
+      {
+        "key": "powerHungry",
+        "rating": "-¼",
+        "rating2": "лэнсы"
+      }
+    ],
     "hull": {
       "spaceMax": 100,
       "powerGen": 0,
       "turnArc": "45°",
-      "weaponCapacity": "Н1, НП1, ПБ1, ЛБ1",
-      "hullIntegrity": 80
+      "weaponCapacity": "Н1, НП1, ПБ2, ЛБ2",
+      "hullIntegrity": 80,
+      "crew": 125000
     },
     "chars": {
       "speed": 7,
       "manoeuvrability": 10,
-      "detection": 10,
+      "detection": 0,
       "voidShields": 0,
       "armour": 20,
-      "turretRating": 2
+      "turretRating": 2,
+      "hdw": 6
     },
-    "bookSource": "DoomBC — Книга Пустоты, Линейные крейсеры, стр. 160-172"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линейные крейсеры», стр. 35"
   },
   "_id": "Vmz1hIWiIbTK1nxY",
   "effects": [],

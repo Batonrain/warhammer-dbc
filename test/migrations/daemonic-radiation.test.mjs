@@ -222,7 +222,7 @@ describe("daemonicRadiationPatch: копия до правки пака", () => 
     expect(daemonicRadiationPatch(item, CTX)).toBeNull();
   });
 
-  it("опора «Обновить мир» помнит все три — ГМ снял иммунитеты осознанно, не возвращаем; помнит два — третий догоняется", () => {
+  it("опора «Обновить мир» помнит все три — МИ снял иммунитеты осознанно, не возвращаем; помнит два — третий догоняется", () => {
     const item = staleCopy(bestiaryItem());
     item.flags = { [FLAG]: { mechanics: [CTX.groups.poison],
       contentSync: { mechanicsBaseline: [CTX.groups.poison, CTX.groups.radiation, CTX.groups.disease] } } };
@@ -277,7 +277,7 @@ describe("daemonicRadiationPatch: копия до правки пака", () => 
     expect(item.flags[FLAG].mechanics).toEqual([mine, ...ALL]);
   });
 
-  it("иммунитеты, уже вписанные ГМом руками (в любых группах), не дублируются", () => {
+  it("иммунитеты, уже вписанные МИ руками (в любых группах), не дублируются", () => {
     const item = staleCopy(bestiaryItem());
     item.flags = { [FLAG]: { mechanics: [
       { id: "g1", operator: "AND", entries: [{ id: "e1", kind: "condition", condMode: "immunity", condKey: "radiation" }] },
@@ -304,7 +304,7 @@ describe("daemonicRadiationPatch: копия до правки пака", () => 
     expect(daemonicRadiationPatch(item, CTX)).not.toBeNull();
   });
 
-  it("опора «Обновить мир» догоняется той же группой; если ГМ принял и снял иммунитет сам — не возвращается", () => {
+  it("опора «Обновить мир» догоняется той же группой; если МИ принял и снял иммунитет сам — не возвращается", () => {
     const withBaseline = staleCopy(bestiaryItem());
     withBaseline.flags = { [FLAG]: { contentSync: { mechanicsBaseline: [] } } };
     const patch = daemonicRadiationPatch(withBaseline, CTX);

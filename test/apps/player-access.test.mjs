@@ -68,7 +68,7 @@ describe("«Начать создание персонажа»", () => {
     expect(actor).toBe(created);
   });
 
-  it("без права — просьба уходит Мастеру, а не ошибка прав", async () => {
+  it("без права — просьба уходит МИ, а не ошибка прав", async () => {
     const emit = vi.fn();
     globalThis.Actor = { create: vi.fn() };
     globalThis.game = {
@@ -85,7 +85,7 @@ describe("«Начать создание персонажа»", () => {
     expect(actor).toBeNull();
   });
 
-  it("без права и без Мастера в игре — предупреждение, запрос никуда не уходит", async () => {
+  it("без права и без МИ в игре — предупреждение, запрос никуда не уходит", async () => {
     const emit = vi.fn();
     const warn = vi.fn();
     globalThis.Actor = { create: vi.fn() };

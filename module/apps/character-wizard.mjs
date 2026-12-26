@@ -259,14 +259,14 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
   };
 
   constructor(actor, options = {}) {
-    super({ id: `wh-char-wizard-${actor.id}`, ...options });
-    this.actorId = actor.id;
+    super({ id: `wh-char-wizard-${actor.uuid.replaceAll(".", "-")}`, ...options });
+    this.actorId = actor.uuid;   // uuid: у несвязанного токена свой актор, не заготовка мира
     this.stepIndex = 0;
     // Поле Фракции (activateFactionFieldListeners, ./actor-factions.mjs)
     // создаёт/удаляет embedded-предмет само, без обратного вызова к нам —
     // без этих хуков новая фишка не появилась бы в форме шага до следующего
     // «ручного» render() от чего-то другого.
-    const onFactionItemChange = item => { if (item?.parent?.id === this.actorId && item.type === "faction") this.render(false); };
+    const onFactionItemChange = item => { if (item?.parent?.uuid === this.actorId && item.type === "faction") this.render(false); };
     this._factionHookIds = [
       { hook: "createItem", id: Hooks.on("createItem", onFactionItemChange) },
       { hook: "deleteItem", id: Hooks.on("deleteItem", onFactionItemChange) }
@@ -359,7 +359,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
     this._dvTargetState = { factionTargets: {} };
   }
 
-  get actor() { return game.actors.get(this.actorId); }
+  get actor() { return fromUuidSync(this.actorId); }
   get title() { return `Мастер создания — ${this.actor?.name || ""}`; }
   get step()  { return WIZARD_STEPS[this.stepIndex]; }
 
@@ -1303,7 +1303,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
       ? `<div class="roll-threshold">Набор ${i + 1}: ${a.join(", ")} → 9 старших: <b>${this.charSets[i].vals.join(", ")}</b> (Σ ${this.charSets[i].sum})</div>`
       : "").filter(Boolean);
     if (!rows.length || typeof ChatMessage === "undefined") return;
-    const title = rerolled != null ? `ГМ перебросил набор ${rerolled + 1}`
+    const title = rerolled != null ? `МИ перебросил набор ${rerolled + 1}`
       : first ? "Генерация Характеристик: 2d10 × (9 + Бонусные Броски)" : "Генерация: докинуты Бонусные Броски";
     ChatMessage.create({
       content: testCardHtml({ title: `${esc(title)} — ${esc(this.actor.name)}`, sections: rows }),
@@ -1884,7 +1884,7 @@ export class CharacterWizard extends HandlebarsApplicationMixin(ApplicationV2) {
           if (spec.grant === "mount") {
             const mount = await grantMount(actor, spec.maxAvailability);
             t.done = !!mount;
-            notes[i].push(mount ? `Скакун «${mount.name}» взят, всадник посажен в седло; ${spec.note.split(";")[1]?.trim() ?? "набор брони — ГМ"}` : spec.note);
+            notes[i].push(mount ? `Скакун «${mount.name}» взят, всадник посажен в седло; ${spec.note.split(";")[1]?.trim() ?? "набор брони — МИ"}` : spec.note);
           } else notes[i].push(spec.note);
           continue;
         }
@@ -2833,8 +2833,8 @@ const _wizards = new Map();
 
 export function openCharacterWizard(actor) {
   if (!actor) return null;
-  let app = _wizards.get(actor.id);
-  if (!app) { app = new CharacterWizard(actor); _wizards.set(actor.id, app); }
+  let app = _wizards.get(actor.uuid);
+  if (!app) { app = new CharacterWizard(actor); _wizards.set(actor.uuid, app); }
   app.render(true);
   return app;
 }

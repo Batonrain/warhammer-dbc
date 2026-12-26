@@ -1,0 +1,57 @@
+{
+  "name": "Нисхождение в пустоту",
+  "type": "ritual",
+  "img": "icons/svg/book.svg",
+  "folder": "T6Kdq3KLL9MkY0xo",
+  "system": {
+    "notes": "",
+    "extraMods": [],
+    "conditionsGranted": [],
+    "description": "<p>Одержимость корабельных узлов таит в себе множество преимуществ — и опасностей. Несмотря на это, некоторые намеренно стремятся подселять в отсеки корабля порождения варпа.</p><p><strong>Требования:</strong> Запись (3), Forbidden Lore (Daemons) +20 или Forbidden Lore (Heresy) +30, Trade (Voidfarer) +10 или Trade (Shipwright) +0</p><p><strong>Ассистенты:</strong> 6–8, Forbidden Lore (Daemons) +10 или Forbidden Lore (Heresy) +20</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Ритуалы», стр. 179",
+    "source": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Ритуалы»",
+    "ritualType": "void",
+    "record": 3,
+    "assistMin": 6,
+    "assistMax": 8,
+    "procedure": "ритуал проводится непосредственно в узле, предназначенном для одержимости. Ритуалист исписывает в течение смены работы узел нечестивыми глифами, подготавливаясь к масштабному ритуалу. Само таинство занимает ещё одну смену работы, в конце которой он проходит тест Forbidden Lore (Daemons)(W) −50 или Forbidden Lore (Heresy)(W) −60. Этот ритуал не требует призывать демона отдельно и получает все обычные бонусы и штрафы от призыва демонов.",
+    "result": "узел становится Одержимым. МИ прибавляет к числу Успехов ритуала DP.b. корабля и Inf.b. демона, и столько очков черт получает узел.",
+    "cost": "все участники, у кого Cor менее 60, получают 1d10 Порчи. Корабль получает 1d5 DP.",
+    "failureCost": "все участники получают 2d10 Порчи вне зависимости от текущего значения Cor, и она считается полученной от Провала. Узел становится Повреждённым.",
+    "failureKind": "custom",
+    "noTest": false,
+    "testSkillScope": "group",
+    "testSkillKey": "forbiddenLore",
+    "testSpecialty": "Daemons",
+    "testChar": "wp",
+    "testMod": -50,
+    "rollPaths": [
+      {
+        "scope": "group",
+        "key": "forbiddenLore",
+        "specialty": "Heresy",
+        "char": "wp",
+        "mod": -60,
+        "label": ""
+      }
+    ],
+    "failureType": "other"
+  },
+  "_id": "HoCF4n1tQaOKt5PR",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!HoCF4n1tQaOKt5PR"
+}

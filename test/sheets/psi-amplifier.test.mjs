@@ -235,7 +235,7 @@ describe("Best.Q: выборы, кроме «Чистого канала»", () 
 });
 
 describe("Феномен и Прорыв при провале ритуала", () => {
-  const R = failureKind => ({ name: "Тест", type: "summon", skillValue: "", testChar: "int", gmMod: 40, failureKind,
+  const R = failureKind => ({ name: "Тест", type: "summon", skillValue: "", testChar: "int", gmMod: 0, failureKind,   // порог 20: Int 40 − 20 (Навык не изучен)
     assistants: 0, assistBonus: 10, summon: {}, curseFam: "close", curseSymp: {}, numerology: {}, numMod: 0, psyker: false, psykerBonus: 0, aversionPerFail: 5 });
   const ritual = async (kind, items, d100 = 40) => {
     resetCaptured();

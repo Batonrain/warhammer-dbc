@@ -37,7 +37,7 @@ export async function dischargeAetheric({ weaponUuid, targetUuid, hitLocation = 
   const mod = aethericModOn(weapon);
   if (!mod) { ui.notifications?.warn("Эфирный Накопитель пуст или снят — разряжать нечего."); return false; }
   if (!target) { ui.notifications?.warn("Цель попадания не найдена."); return false; }
-  if (!target.isOwner) { ui.notifications?.warn("Урон разряда списывает Мастер или владелец цели."); return false; }
+  if (!target.isOwner) { ui.notifications?.warn("Урон разряда списывает МИ или владелец цели."); return false; }
   const holder = weapon.parent;
   const formula = aethericDamageFormula(target, { hasDaemonic: hasDaemonicTrait });
   const roll = await new Roll(formula).evaluate();

@@ -1,108 +1,113 @@
-{{!-- Обёртка — <div>: форма теперь корневой элемент окна (ApplicationV2,
-     PARTS.body.root=true) — классы/стиль, написанные прямо здесь на корне,
-     на реальный DOM не попадают (см. character-sheet.hbs и skill
-     dbc-housing). Раньше здесь висели daemon-god-{{daemon.alg.key}} и
-     инлайн --gc/--gc2/--glow/--dp-hue — они НИКОГДА не применялись (bug,
-     найден и исправлен при wdbc-nzn7): каждый демон визуально красился в
-     дефолт «Неделимый» независимо от выбранного Патрона. Теперь класс/
-     переменные навешивает daemon-sheet.mjs → _applyDaemonTheme() на
-     this.element после рендера — как _applyChaosPatronTheme() у Персонажа.
+{{!-- Лист Демона: раскладка «Стойка» (как у Персонажа, styles/sheets/actor-slate.css) —
+     слева стойка (сигил Патрона, имя, портфолио, запасы, действия, навигация), справа
+     страница. Патрон, Ранг, Форма и Истинное Имя — на странице «Досье».
 
-     .cog-frame/.cog-rivet/.cog-plate-row/.cog-screen/.cog-status-row —
-     обшивка «инфопланшет» (wdbc-nzn7), тот же слой styles/sheets/
-     actor-housing.css, что у Персонажа/Миньона. .screen-status-line
-     («Дух машины пробуждён») сюда НЕ идёт — по мокапу Демон/Демон-Принц
-     эту строку не получают (машинный дух — не демоническая метафора). --}}
+     Обёртка — <div>: PARTS.body.root=true отбрасывает классы и стиль корня. Цвет Патрона
+     (daemon-god-*, --gc/--gc2/--glow/--dp-hue) навешивает daemon-sheet.mjs →
+     _applyDaemonTheme() на this.element; cog-frame и wh-slate — actor-sheet.mjs
+     (_applyThemeClasses). Шильдик и светодиоды — в заголовке окна (_mountPlate). --}}
 <div class="warhammer-dbc daemon">
   <div class="cog-rivet tl"></div>
   <div class="cog-rivet tr"></div>
   <div class="cog-rivet bl"></div>
   <div class="cog-rivet br"></div>
 
-  <div class="cog-plate-row">
-    <span class="cog-plate">Инфопланшет модели XIL</span>
-    <div class="cog-leds">
-      <i class="cog-led cog-led-green on"></i>
-      <i class="cog-led cog-led-amber {{#if (eq actor.system.wounds.tier "heavy")}}on{{/if}}"></i>
-      <i class="cog-led cog-led-red {{#if (eq actor.system.wounds.tier "dying")}}on{{/if}}"></i>
+  <div class="cog-screen b-screen">
+  <i class="b-glass"></i>
+  {{!-- ── СТОЙКА ─────────────────────────────────────────────────────────── --}}
+  <aside class="b-rail daemon-rail">
+    <div class="b-portrait-box daemon-portrait">
+      <div class="daemon-sigil" data-action="daemonAvatar" title="{{daemon.alg.label}} — клик, чтобы сменить аватар (ПКМ — вернуть сигил)">
+        {{#if daemon.customImg}}
+        <img class="daemon-avatar" src="{{daemon.img}}" alt=""/>
+        {{else}}
+        <div class="daemon-sigil-mask" style="-webkit-mask:url('{{daemon.alg.sigil}}') center/contain no-repeat; mask:url('{{daemon.alg.sigil}}') center/contain no-repeat;"></div>
+        {{/if}}
+      </div>
     </div>
-  </div>
+    <input class="actor-name b-name" style="--len:{{actor.name.length}}" name="name" type="text" value="{{actor.name}}" placeholder="Имя демона" aria-label="Имя"/>
+    <input type="text" class="b-sub daemon-portfolio" name="system.portfolio" value="{{daemon.portfolio}}" placeholder="эмоция / концепт (портфолио)" aria-label="Портфолио"/>
 
-  <div class="cog-screen">
-  {{!-- ── ДЕМОНИЧЕСКАЯ ШАПКА ──────────────────────────────────────────────── --}}
-  <header class="daemon-header">
-    <div class="daemon-warp-layer"></div><div class="daemon-warp-layer daemon-warp-b"></div>
-    <div class="daemon-sigil" data-action="daemonAvatar" title="{{daemon.alg.label}} — клик, чтобы сменить аватар (ПКМ — вернуть сигил)">
-      {{#if daemon.customImg}}
-      <img class="daemon-avatar" src="{{daemon.img}}" alt=""/>
-      {{else}}
-      <div class="daemon-sigil-mask" style="-webkit-mask:url('{{daemon.alg.sigil}}') center/contain no-repeat; mask:url('{{daemon.alg.sigil}}') center/contain no-repeat;"></div>
+    <div class="header-resources">
+      <div class="header-cell"><label>Раны</label><b>{{system.wounds.value}}<small>/{{system.wounds.max}}</small></b></div>
+      <div class="header-cell">
+        <label title="Рейтинг Warp Instability">Нестабильность</label>
+        <div class="fate-values"><input type="number" name="system.instabilityRating" value="{{daemon.instability}}" min="0"/></div>
+      </div>
+      <div class="header-cell"><label>Размер</label><b>{{system.size}}</b></div>
+      <div class="header-cell" title="Длительность до изгнания"><label>Форма</label><span class="b-note">{{daemon.formDur}}</span></div>
+    </div>
+
+    <div class="b-acts">
+      <button type="button" class="b-main daemon-instability-btn" data-action="daemonInstability" title="Тест Варп-Нестабильности (W)">Тест Нестабильности</button>
+      <button type="button" class="daemon-instability-btn" data-action="daemonVsExorcism" title="Встречный тест против Экзорцизма/Чистой Демонологии (W+0)">Против Экзорцизма</button>
+      <button type="button" class="daemon-infamy-btn" data-action="daemonInfamy" title="Сгенерировать Бесчестие по рангу">Бесчестие</button>
+      <button type="button" class="daemon-infamy-btn horde-convert-btn" data-action="convertToHorde" title="Создать копию этого демона как Орду: Раны станут Магнитудой, Характеристики, Навыки, Таланты, Черты и снаряжение переедут">В Орду</button>
+    </div>
+
+    {{!-- Класс tabs обязателен: по нему ядро находит навигацию в changeTab. --}}
+    <nav class="tabs b-nav" data-group="primary">
+      <div class="b-group"><div class="b-group-title">Демон</div>
+        <a class="b-item {{#if (eq tab "dossier")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="dossier" title="Патрон, Ранг, Форма, Истинное Имя">Досье</a>
+        <a class="b-item {{#if (eq tab "stats")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="stats">Показатели</a>
+        <a class="b-item {{#if (eq tab "abilities")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="abilities">Способности</a>
+        <a class="b-item {{#if (eq tab "advance")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="advance">Развитие</a>
+        <a class="b-item {{#if (eq tab "daemonlore")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="daemonlore">Демонология</a>
+        <a class="b-item {{#if (eq tab "notes")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="notes">Записи</a>
+      </div>
+      <div class="b-group"><div class="b-group-title">Бой</div>
+        <a class="b-item {{#if (eq tab "combat")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="combat">Бой</a>
+      </div>
+      {{#if (or daemon.showPsy psyPowers.length)}}
+      <div class="b-group"><div class="b-group-title">Силы</div>
+        <a class="b-item {{#if (eq tab "psy")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="psy">Мистика</a>
+      </div>
       {{/if}}
-    </div>
-    <div class="daemon-id">
-      <input type="text" class="daemon-name" name="name" value="{{actor.name}}" placeholder="Имя демона"/>
-      <div class="daemon-sub">
-        <input type="text" name="system.portfolio" value="{{daemon.portfolio}}" class="daemon-portfolio" placeholder="эмоция / концепт (портфолио)"/>
+      <div class="b-group"><div class="b-group-title">Мир</div>
+        <a class="b-item {{#if (eq tab "social")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="social">Социум</a>
+        <a class="b-item {{#if (eq tab "gear")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="gear">Снаряжение</a>
       </div>
-      <div class="daemon-selrow">
-        <label>Патрон
-          <select name="system.allegiance">{{#each daemon.allegianceOptions as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select>
-        </label>
-        <label>Ранг
-          <select name="system.rank">{{#each daemon.rankOptions as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select>
-        </label>
-        <label>Форма
-          <select name="system.form">{{#each daemon.formOptions as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select>
-        </label>
-        <label class="daemon-inst" title="Рейтинг Warp Instability">Нестабильн.
-          <input type="number" name="system.instabilityRating" value="{{daemon.instability}}" min="0"/>
-        </label>
-      </div>
-      {{!-- Фракции переехали на вкладку СОЦИУМ: там карточка с аватаром, описанием и переходом на предмет. --}}
-    </div>
-    <div class="daemon-vitals">
-      <div class="daemon-vrow"><span>Раны</span><b>{{system.wounds.value}}/{{system.wounds.max}}</b></div>
-      <div class="daemon-vrow"><span>Размер</span><b>{{system.size}}</b></div>
-      <div class="daemon-vrow"><span>T.b</span><b>{{system.characteristics.t.bonus}}</b></div>
-      <div class="daemon-vrow small" title="Длительность до изгнания">{{daemon.formDur}}</div>
-      <div class="daemon-btns">
-        <button type="button" class="daemon-instability-btn" data-action="daemonInstability" title="Тест Варп-Нестабильности (W)">Нестабильность</button>
-        <button type="button" class="daemon-instability-btn" data-action="daemonVsExorcism" title="Встречный тест против Экзорцизма/Чистой Демонологии (W+0)">Против Экзорцизма</button>
-        <button type="button" class="daemon-infamy-btn" data-action="daemonInfamy" title="Сгенерировать Бесчестие по рангу">Бесчестие</button>
-        <button type="button" class="daemon-infamy-btn horde-convert-btn" data-action="convertToHorde" title="Создать копию этого демона как Орду: Раны станут Магнитудой, Характеристики, Навыки, Таланты, Черты и снаряжение переедут">В Орду</button>
-      </div>
-    </div>
-  </header>
+    </nav>
+  </aside>
 
-  {{!-- Истинное Имя + божественный трейт --}}
-  <div class="daemon-strip">
-    <label class="daemon-truename" title="Истинное Имя даёт власть над демоном (+30 W/F, Команды)">
-      Истинное Имя
-      <input type="text" name="system.trueName" value="{{daemon.trueName}}" placeholder="— неизвестно —"/>
-      <span class="daemon-tn-cb"><input type="checkbox" name="system.trueNameKnown" {{#if daemon.trueNameKnown}}checked{{/if}}/> раскрыто</span>
-    </label>
-    {{#if daemon.canPsyker}}
-    <label class="daemon-psy-cb" title="Пси-пробуждение: демон использует Психосилы (появится вкладка МИСТИКА)">
-      <input type="checkbox" name="system.isPsyker" {{#if daemon.isPsykerRaw}}checked{{/if}}/> Псайкер
-    </label>
-    {{/if}}
-    {{#if daemon.alg.divineTrait}}
-    <div class="daemon-divine"><b>{{daemon.alg.divineTrait}}:</b> {{daemon.alg.note}}</div>
-    {{/if}}
-  </div>
-
-  {{!-- ── ВКЛАДКИ (переиспользуют части листа персонажа) ──────────────────── --}}
-  <nav class="sheet-tabs tabs" data-group="primary">
-    <a class="item {{#if (eq tab "stats")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="stats">ПОКАЗАТЕЛИ</a>
-    <a class="item {{#if (eq tab "combat")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="combat">БОЙ</a>
-    <a class="item {{#if (eq tab "abilities")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="abilities">СПОСОБНОСТИ</a> <a class="item {{#if (eq tab "social")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="social">СОЦИУМ</a>
-    {{#if (or daemon.showPsy psyPowers.length)}}<a class="item {{#if (eq tab "psy")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="psy">МИСТИКА</a>{{/if}}
-    <a class="item {{#if (eq tab "gear")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="gear">СНАРЯЖЕНИЕ</a>
-    <a class="item {{#if (eq tab "advance")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="advance">РАЗВИТИЕ</a>
-    <a class="item {{#if (eq tab "daemonlore")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="daemonlore">ДЕМОНОЛОГИЯ</a>
-    <a class="item {{#if (eq tab "notes")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="notes">ЗАПИСИ</a>
-  </nav>
   <div class="sheet-body">
+    {{!-- ── ДОСЬЕ: кто этот демон ─────────────────────────────────────────── --}}
+    <div class="tab dossier-tab daemon-dossier {{#if (eq tab "dossier")}}active{{/if}}" data-tab="dossier" data-group="primary">
+      <section class="dos-part">
+        <h3 class="dos-head">Личность</h3>
+        <div class="dos-row"><small>Патрон</small>
+          <select name="system.allegiance">{{#each daemon.allegianceOptions as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select>
+        </div>
+        <div class="dos-row"><small>Ранг</small>
+          <select name="system.rank">{{#each daemon.rankOptions as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select>
+        </div>
+        <div class="dos-row"><small>Форма</small>
+          <select name="system.form">{{#each daemon.formOptions as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select>
+        </div>
+        {{#if daemon.alg.divineTrait}}
+        <div class="dos-row"><small>Дар Патрона</small>
+          <div class="daemon-divine"><b>{{daemon.alg.divineTrait}}</b><p>{{daemon.alg.note}}</p></div>
+        </div>
+        {{/if}}
+        {{#if daemon.canPsyker}}
+        <div class="dos-row"><small>Пси-пробуждение</small>
+          <label class="dos-check daemon-psy-cb" title="Пси-пробуждение: демон использует Психосилы (появится вкладка МИСТИКА)">
+            <input type="checkbox" name="system.isPsyker" {{#if daemon.isPsykerRaw}}checked{{/if}}/> Псайкер
+          </label>
+        </div>
+        {{/if}}
+      </section>
+
+      <section class="dos-part">
+        <h3 class="dos-head">Истинное Имя <span>даёт власть над демоном: +30 W/F, Команды</span></h3>
+        <div class="dos-row"><small>Имя</small>
+          <input type="text" class="daemon-truename-input" name="system.trueName" value="{{daemon.trueName}}" placeholder="— неизвестно —"/>
+          <label class="dos-check daemon-tn-cb"><input type="checkbox" name="system.trueNameKnown" {{#if daemon.trueNameKnown}}checked{{/if}}/> раскрыто</label>
+        </div>
+      </section>
+      {{!-- Фракции — на вкладке СОЦИУМ: там карточка с аватаром, описанием и переходом на предмет. --}}
+    </div>
+
     {{> "systems/warhammer-dbc/templates/actor/parts/tab-stats.hbs"}}
     {{> "systems/warhammer-dbc/templates/actor/parts/tab-combat.hbs"}}
     {{> "systems/warhammer-dbc/templates/actor/parts/tab-abilities.hbs"}}
@@ -144,5 +149,4 @@
   </div>
   </div>
 
-  <div class="cog-status-row"></div>
 </div>

@@ -5,41 +5,46 @@
   "folder": "iXOvwOEpK2IF4XXq",
   "system": {
     "hullClass": "Линейные крейсеры",
-    "sp": 71,
-    "rarity": 0,
+    "sp": 75,
+    "rarity": 3,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Ангарный отсек системы Юпитера (ПБ и ЛБ), 2/2. In-build: нова-орудие системы Марса (нос), 1/3. In-build: Бронированный нос, 1/0",
+    "aspects": "In-build (Ангарный отсек образца «Юпитер» (ПБ и ЛБ), 2/2), In-build (Нова-орудие образца «Марс» (Н), 1/3), In-build (Бронированный нос, 1/0)",
     "description": "<p>Легкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры</p>\n<p>Location Requirements (Н, К), Explosive, Penetrating (Void Shields)</p>",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Ангарный отсек образца «Юпитер» (ПБ и ЛБ), 2/2"
       },
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Нова-орудие образца «Марс» (Н), 1/3"
       },
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Бронированный нос, 1/0"
       }
     ],
     "hull": {
       "spaceMax": 54,
       "powerGen": 0,
       "turnArc": "45°",
-      "weaponCapacity": "Н1, ПБ2, ЛБ2, НП1",
-      "hullIntegrity": 70
+      "weaponCapacity": "Н1, НП1, ПБ2, ЛБ2",
+      "hullIntegrity": 70,
+      "crew": 107000
     },
     "chars": {
       "speed": 5,
       "manoeuvrability": 10,
-      "detection": 10,
+      "detection": 0,
       "voidShields": 0,
       "armour": 20,
-      "turretRating": 2
+      "turretRating": 2,
+      "hdw": 6
     },
-    "bookSource": "DoomBC — Книга Пустоты, Линейные крейсеры, стр. 160-172"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линейные крейсеры», стр. 35"
   },
   "_id": "7gepXeUCtx2kx1xw",
   "effects": [],

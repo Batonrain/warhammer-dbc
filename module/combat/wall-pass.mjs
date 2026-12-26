@@ -142,7 +142,7 @@ function onMoveToken(tokenDoc, movement, _operation, user) {
   const payload = { sceneId: tokenDoc.parent?.id, actorUuid: tokenDoc.actor?.uuid, mode: info.leaves,
     width: Math.round((Number(tokenDoc.width) || 1) * (canvas?.grid?.size || 100)), cuts };
   if (game.user?.isGM) return applyWallCut(payload, game.user);
-  if (!game.users?.activeGM) return ui.notifications?.warn("Стену после прохода правит Мастер — его нет в игре: проём не создан.");
+  if (!game.users?.activeGM) return ui.notifications?.warn("Стену после прохода правит МИ — его нет в игре: проём не создан.");
   sendToGM("wallCut", payload);
 }
 

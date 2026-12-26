@@ -347,7 +347,7 @@ describe("срок в Раундах — до конца Хода наложив
     expect(r.expired).toEqual(["stunned"]);
   });
 
-  it("отметка ядра «истёк» снимает эффект обработчиком — только у активного ГМа", async () => {
+  it("отметка ядра «истёк» снимает эффект обработчиком — только у активного МИ", async () => {
     const actor = makeActor();
     await applyConditionWithDuration(actor, "stunned", { value: 1, unit: "rounds" });
     const fx = actor.effects[0];

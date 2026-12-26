@@ -140,7 +140,7 @@ async function _postIntimidateMsg(attacker, target, data) {
     ? `<span class="roll-success">${esc(attacker.name)} побеждает, margin <b>${margin}</b></span>`
     : winner === "theirs"
     ? `<span class="roll-failure">${esc(target.name)} сохраняет самообладание, margin <b>${margin}</b></span>`
-    : `<span>Ничья — решает ГМ</span>`;
+    : `<span>Ничья — решает МИ</span>`;
 
   const rollMode = game.settings.get("core", "rollMode");
   await ChatMessage.create(ChatMessage.applyRollMode({
@@ -156,7 +156,7 @@ async function _postIntimidateMsg(attacker, target, data) {
         ${tgtRerollNote}
         <div class="roll-outcome">${outcomeLine}</div>
         ${hordePsych > 0 ? `<div class="roll-threshold">Орда: психологический урон <b>${hordePsych}</b> Магнитуды (Провалы×1)</div>` : ""}
-        <div class="roll-threshold">Исход по книге решает ГМ: подчинение требуемому, паническое бегство или Шок.</div>
+        <div class="roll-threshold">Исход по книге решает МИ: подчинение требуемому, паническое бегство или Шок.</div>
       </div>`,
     rolls, sound: CONFIG.sounds.dice
   }, rollMode));

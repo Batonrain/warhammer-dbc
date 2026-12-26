@@ -445,7 +445,7 @@ describe("Выход из Ярости: тест W+0", () => {
     await attemptRageExit(a, { choice: choice({ turns: 3, battleRage: true }) });
     expect(thresholdOf(lastCard())).toBe(50 + 30 + 30);
     expect(lastCard()).toContain("3 Хода после боя");
-    expect(lastCard()).toContain("Боевой Гнев (с позволения ГМа)");
+    expect(lastCard()).toContain("Боевой Гнев (с позволения МИ)");
   });
 
   it("галочка «бонус потерян» убирает +10 за Ходы, но не +30; запоминается на акторе", async () => {
@@ -659,7 +659,7 @@ describe("Реестры: метки, карточки и Возможности
     expect(hooks).toContain("rerollRageExit(message)");
   });
 
-  it("начало Хода и конец боя исполняет один активный ГМ: при двух ГМах тест Ярости, вакуум и взрыв не дублируются", () => {
+  it("начало Хода и конец боя исполняет один активный МИ: при двух МИ тест Ярости, вакуум и взрыв не дублируются", () => {
     const handlers = fs.readFileSync("module/hooks.mjs", "utf8").split("Hooks.on(");
     for (const call of ["processRageTurnStart(", "processVacuumTurnStart(", "processDelayedBlastsTurnStart(", "clearDragonKnight(", "stampRageCombatEnd("]) {
       const h = handlers.filter(x => x.includes(`() => ${call}`) || x.includes(`await ${call}`));

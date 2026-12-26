@@ -1,94 +1,75 @@
-{{!-- Обшивка «инфопланшет» (wdbc-0owk, тот же приём, что character-sheet.hbs —
-     wdbc-m6as/skill dbc-housing). У этого листа PARTS.body.root=true, но
-     шаблон и без того рендерит несколько соседних тегов на верхнем уровне
-     (header/nav/div), а не единственный корневой div — Foundry просто
-     переносит их все детьми в this.element, который уже несёт класс
-     .squad-sheet (DEFAULT_OPTIONS.classes, у листа нет подклассов — сам
-     класс безопасен как CSS-скоуп, доп. JS-маркер не нужен). Отряд НЕ
-     когитаторный (нет squad-*-cog.css) — обшивка вокруг обычной пергаментной
-     темы, не перекрашивать в зелёный. --}}
+{{!-- Лист Отряда: раскладка «Стойка», как у Персонажа (гайдлайн session-state/ui-gajdlajn-listov.md,
+     styles/sheets/actor-slate.css + actor-slate-shell.css). Слева стойка: портрет, название,
+     подразделение, Слаженность с кнопками, состав под Командованием, меню разделов; справа страница.
+     Лист без единого корневого div: root=true переносит все top-level теги детьми this.element,
+     который несёт .squad-sheet.wh-slate.cog-frame (DEFAULT_OPTIONS.classes). Шильдик и лампы —
+     в заголовке окна (structural-sheet.mjs → _onFirstRender/_slateLeds). --}}
 <div class="cog-rivet tl"></div>
 <div class="cog-rivet tr"></div>
 <div class="cog-rivet bl"></div>
 <div class="cog-rivet br"></div>
 
-<div class="cog-plate-row">
-  <span class="cog-plate">Инфопланшет модели XIL</span>
-  <div class="cog-leds">
-    <i class="cog-led cog-led-green on"></i>
-    <i class="cog-led cog-led-amber {{#if (eq derived.cohesionBand "strained")}}on{{/if}}"></i>
-    <i class="cog-led cog-led-red {{#if (eq derived.cohesionBand "spent")}}on{{/if}}"></i>
+<div class="cog-screen b-screen">
+<i class="b-glass"></i>
+<aside class="b-rail sq-rail">
+  <div class="b-portrait-box">
+    <img class="b-portrait profile-img sq-portrait" data-action="portrait" src="{{actor.img}}" title="{{actor.name}}"/>
   </div>
-</div>
+  <input class="actor-name b-name" style="--len:{{actor.name.length}}" name="name" type="text" value="{{actor.name}}" placeholder="Название отряда" aria-label="Название"/>
+  <input class="b-sub" type="text" name="system.designation" value="{{system.designation}}" placeholder="Полк / рота / банда" aria-label="Подразделение"/>
 
-<div class="cog-screen">
-
-{{!-- ═══════════════ ШАПКА (по образцу листа персонажа) ═══════════════ --}}
-<header class="sheet-header sq-header">
-  <div class="portrait-block">
-    <img class="profile-img sq-portrait" data-action="portrait" src="{{actor.img}}" title="{{actor.name}}"/>
+  <div class="header-resources">
+    {{!-- Слаженность — главный ресурс отряда, как Судьба у персонажа --}}
+    <div class="header-cell sq-coh-cell">
+      <label title="Модификатор на все тесты Команд">Слаженность</label>
+      <div class="fate-values sq-coh-values">
+        <button type="button" class="wh-slot-btn sq-coh-btn sq-coh-down" data-action="cohDown" title="−5 (Shift/Ctrl — −10)">−</button>
+        {{!-- Без name: канонический инпут Слаженности живёт во вкладке «Отряд»,
+              дубль имени в одной форме ломает сбор данных. Пишем через listener. --}}
+        <input type="number" value="{{system.cohesion.value}}" class="sq-coh-input sq-coh-live sq-coh-txt-{{derived.cohesionBand}}"
+               min="-{{cohesionLimit}}" max="{{cohesionLimit}}" title="Текущая Слаженность"/>
+        <button type="button" class="wh-slot-btn sq-coh-btn sq-coh-up" data-action="cohUp" title="+5 (Shift/Ctrl — +10)">+</button>
+      </div>
+      <div class="sq-coh-bar" title="{{derived.cohesionLabel}}">
+        <div class="sq-coh-zero"></div>
+        <div class="sq-coh-fill sq-coh-band-{{derived.cohesionBand}}" style="width:{{derived.cohesionPct}}%;"></div>
+      </div>
+      <div class="b-note sq-coh-state sq-coh-band-{{derived.cohesionBand}}" title="{{derived.cohesionHint}}">{{derived.cohesionLabel}}</div>
+    </div>
+    <div class="header-cell {{#if capacityOver}}sq-cell-warn{{/if}}" title="Command воздействует одновременно не более чем на F.b × 2 подчинённых (F.b × 20 с Air of Authority)">
+      <label>Под Командованием</label><b>{{memberCount}}{{#if capacity}}<small>/{{capacity}}</small>{{/if}}</b>
+    </div>
+    {{#if (or presenceActive pack chant shortActive derived.broken)}}
+    <div class="header-cell sq-header-chips">
+      {{#if presenceActive}}<span class="sq-chip sq-chip-on" title="Командное Присутствие активно">Присутствие</span>{{/if}}
+      {{#if pack}}<span class="sq-chip sq-chip-on" title="Сознание Стаи (Йигори): бонусы Команд вдвое, все три эффекта Командного Присутствия без Командира (W {{pack.wp}} — наибольшая в стае), Реакция члена стаи в 3 м на Уклонение">Стая Йигори</span>{{/if}}
+      {{#if chant}}<span class="sq-chip sq-chip-on" title="Боевая Песнь ({{chant.singer}}): все три эффекта Командного Присутствия без выбора, до {{chant.cap}} подчинённых по порядку списка (W.b×2, W.b×20 с Air of Authority), W певца — {{chant.wp}}">Песня</span>{{/if}}
+      {{#if shortActive}}<span class="sq-chip sq-chip-on" title="{{shortLabel}}: +{{shortBonus}}">Кор. Команда +{{shortBonus}}</span>{{/if}}
+      {{#if derived.broken}}<span class="sq-chip sq-chip-bad" title="Отрицательная Слаженность — члены отряда проходят тесты Сломленного Отряда">Сломленный Отряд</span>{{/if}}
+    </div>
+    {{/if}}
   </div>
-  <div class="header-main">
-    <div class="header-name-row">
-      <label class="header-label">Отряд</label>
-      <input class="actor-name" name="name" type="text" value="{{actor.name}}" placeholder="Название отряда"/>
-    </div>
-    <div class="header-grid">
-      {{!-- Подразделение и принадлежность — одна колонка: фракция читается
-            как уточнение к подразделению, а не как соседнее поле. --}}
-      <div class="sq-head-col">
-        <div class="header-cell">
-          <label>Подразделение</label>
-          <input type="text" name="system.designation" value="{{system.designation}}" placeholder="Полк / рота / банда"/>
-        </div>
-        {{> "systems/warhammer-dbc/templates/actor/parts/faction-field.hbs"}}
-      </div>
 
-      {{!-- Слаженность — главный ресурс отряда, справа как Судьба у персонажа --}}
-      <div class="header-cell fate-cell sq-coh-cell">
-        <label title="Модификатор на все тесты Команд">Слаженность</label>
-        <div class="fate-values sq-coh-values">
-          <button type="button" class="sq-coh-btn sq-coh-down" data-action="cohDown" title="−5 (Shift/Ctrl — −10)">−</button>
-          {{!-- Без name: канонический инпут Слаженности живёт во вкладке «Отряд»,
-                дубль имени в одной форме ломает сбор данных. Пишем через listener. --}}
-          <input type="number" value="{{system.cohesion.value}}" class="sq-coh-input sq-coh-live sq-coh-txt-{{derived.cohesionBand}}"
-                 min="-{{cohesionLimit}}" max="{{cohesionLimit}}" title="Текущая Слаженность"/>
-          <button type="button" class="sq-coh-btn sq-coh-up" data-action="cohUp" title="+5 (Shift/Ctrl — +10)">+</button>
-        </div>
-        <div class="sq-coh-bar" title="{{derived.cohesionLabel}}">
-          <div class="sq-coh-zero"></div>
-          <div class="sq-coh-fill sq-coh-band-{{derived.cohesionBand}}" style="width:{{derived.cohesionPct}}%;"></div>
-        </div>
-        <div class="sq-coh-state sq-coh-band-{{derived.cohesionBand}}" title="{{derived.cohesionHint}}">{{derived.cohesionLabel}}</div>
-      </div>
+  {{!-- Класс tabs обязателен: по нему ядро находит навигацию в changeTab. --}}
+  <nav class="tabs b-nav" data-group="primary">
+    <div class="b-group"><div class="b-group-title">Отряд</div>
+      <a class="b-item {{#if (eq tab "roster")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="roster">Отряд</a>
+      <a class="b-item {{#if (eq tab "commands")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="commands">Команды</a>
+      <a class="b-item {{#if (eq tab "morale")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="morale">Мораль</a>
     </div>
-
-    <div class="header-checks sq-header-checks">
-      <div class="sq-header-chips">
-        <span class="sq-chip {{#if capacityOver}}sq-chip-warn{{/if}}" title="Command воздействует одновременно не более чем на F.b × 2 подчинённых (F.b × 20 с Air of Authority)">
-          Под Командованием: <b>{{memberCount}}</b>{{#if capacity}} / {{capacity}}{{/if}}
-        </span>
-        {{#if presenceActive}}<span class="sq-chip sq-chip-on" title="Командное Присутствие активно">Присутствие</span>{{/if}}
-        {{#if pack}}<span class="sq-chip sq-chip-on" title="Сознание Стаи (Йигори): бонусы Команд вдвое, все три эффекта Командного Присутствия без Командира (W {{pack.wp}} — наибольшая в стае), Реакция члена стаи в 3 м на Уклонение">Стая Йигори</span>{{/if}}
-        {{#if chant}}<span class="sq-chip sq-chip-on" title="Боевая Песнь ({{chant.singer}}): все три эффекта Командного Присутствия без выбора, до {{chant.cap}} подчинённых по порядку списка (W.b×2, W.b×20 с Air of Authority), W певца — {{chant.wp}}">Песня</span>{{/if}}
-        {{#if shortActive}}<span class="sq-chip sq-chip-on" title="{{shortLabel}}: +{{shortBonus}}">Кор. Команда +{{shortBonus}}</span>{{/if}}
-        {{#if derived.broken}}<span class="sq-chip sq-chip-bad" title="Отрицательная Слаженность — члены отряда проходят тесты Сломленного Отряда">Сломленный Отряд</span>{{/if}}
-      </div>
+    <div class="b-group"><div class="b-group-title">Справка</div>
+      <a class="b-item {{#if (eq tab "reference")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="reference">Справочник</a>
+      <a class="b-item {{#if (eq tab "notes")}}active{{/if}}" data-action="tab" data-group="primary" data-tab="notes">Записи</a>
     </div>
-  </div>
-</header>
-
-{{!-- ═══════════════ ВКЛАДКИ ═══════════════ --}}
-<nav class="sheet-tabs tabs" data-group="primary">
-  {{#each tabs as |t|}}
-  <a class="item {{#if (eq ../tab t.id)}}active{{/if}}" data-action="tab" data-group="primary" data-tab="{{t.id}}">{{t.label}}</a>
-  {{/each}}
-</nav>
+  </nav>
+</aside>
 
 <div class="sheet-body">
 
   {{!-- ───────────────── ОТРЯД ───────────────── --}}
   <div class="tab sq-tab {{#if (eq tab "roster")}}active{{/if}}" data-tab="roster" data-group="primary">
+
+    <div class="dos-row b-faction-row sq-faction-row">{{> "systems/warhammer-dbc/templates/actor/parts/faction-field.hbs"}}</div>
 
     <div class="stat-panel sq-panel">
       <div class="panel-title">КОМАНДНАЯ ВЕРТИКАЛЬ</div>
@@ -187,7 +168,7 @@
       <div class="panel-body">
         <div class="sq-coh-grid">
           <div class="sq-coh-field">
-            <label title="Постоянная Слаженность отряда: ГМ меняет её между миссиями (±30)">Базовая</label>
+            <label title="Постоянная Слаженность отряда: МИ меняет её между миссиями (±30)">Базовая</label>
             <input type="number" name="system.cohesion.base" value="{{system.cohesion.base}}" min="-{{cohesionStartCap}}" max="{{cohesionStartCap}}"/>
           </div>
           <div class="sq-coh-field">
@@ -217,7 +198,7 @@
           </button>
           {{/each}}
         </div>
-        <div class="sq-hint">Обычное событие двигает Слаженность на ±5 (предел ±40), особо впечатляющее — на ±10. После миссии ГМ может изменить базовую Слаженность.</div>
+        <div class="sq-hint">Обычное событие двигает Слаженность на ±5 (предел ±40), особо впечатляющее — на ±10. После миссии МИ может изменить базовую Слаженность.</div>
       </div>
     </div>
   </div>
@@ -232,7 +213,7 @@
     <div class="stat-panel sq-panel">
       <div class="panel-title">УРОВЕНЬ РИСКА</div>
       <div class="panel-body">
-        <div class="sq-hint">Чем меньше Командир разделяет риск, тем ниже потолок Успехов. Уровень определяет ГМ. Полная таблица — на вкладке «Справочник».</div>
+        <div class="sq-hint">Чем меньше Командир разделяет риск, тем ниже потолок Успехов. Уровень определяет МИ. Полная таблица — на вкладке «Справочник».</div>
         <select name="system.risk" class="sq-risk-select">
           {{#each riskLevels as |r|}}
           <option value="{{r.level}}" {{#if r.selected}}selected{{/if}} title="{{r.label}}">{{r.level}} · Max.У {{r.capLabel}}</option>
@@ -359,7 +340,7 @@
           <button type="button" class="sq-btn sq-btn-roll sq-briefing-roll" data-action="briefingRoll" title="Комбинированный тест Command(I)−10 и Logic(I)−10">
             <i class="fas fa-map"></i> Предбоевой брифинг
           </button>
-          <button type="button" class="sq-btn sq-btn-roll sq-feat-roll" data-action="featRoll" title="После Подвига Лидера (решает ГМ): Присутствие и Короткая Команда свободным действием, Command+0 даже неизученный, через F, W или Характеристику подвига">
+          <button type="button" class="sq-btn sq-btn-roll sq-feat-roll" data-action="featRoll" title="После Подвига Лидера (решает МИ): Присутствие и Короткая Команда свободным действием, Command+0 даже неизученный, через F, W или Характеристику подвига">
             <i class="fas fa-medal"></i> Подвиг
           </button>
           <button type="button" class="sq-btn sq-btn-roll sq-heroic-roll" data-action="heroicRoll" title="Command(W)+0 vs Intimidate(W)+0 того, кто вывел командира из боя">
@@ -430,7 +411,7 @@
     <div class="stat-panel sq-panel">
       <div class="panel-title">РИСК КОМАНДИРА</div>
       <div class="panel-body">
-        <div class="sq-hint">Есть предел тому, насколько командир может вдохновить соратников, которые видят, как он отсиживается в тылу. Уровень Риска определяет ГМ.</div>
+        <div class="sq-hint">Есть предел тому, насколько командир может вдохновить соратников, которые видят, как он отсиживается в тылу. Уровень Риска определяет МИ.</div>
         <table class="items-table sq-risk-table">
           <thead><tr><th style="width:52px">Риск</th><th class="col-wide">Положение командира</th><th style="width:74px">Max. У</th></tr></thead>
           <tbody>
@@ -473,7 +454,7 @@
     </div>
     {{#if isGM}}
     <div class="stat-panel sq-panel sq-panel-gm">
-      <div class="panel-title">ЗАМЕТКИ ГМА</div>
+      <div class="panel-title">ЗАМЕТКИ МИ</div>
       <div class="panel-body">
         <prose-mirror name="system.gmNotes" class="sq-textarea" toggled
                       value="{{system.gmNotes}}">{{{gmNotesEnriched}}}</prose-mirror>
@@ -482,9 +463,5 @@
     {{/if}}
   </div>
 
-  <div class="screen-status-line"><i class="cog-status-dot"></i><span>Вокс-связь с отрядом установлена</span></div>
 </div>
-
 </div>
-
-<div class="cog-status-row"></div>

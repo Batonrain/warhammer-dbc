@@ -11,8 +11,8 @@
     "rarity": 4,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Особое",
-    "description": "",
+    "aspects": "Control Features (+70/Medicae в узле), Control Features (+30/Forbidden Lore (Astartes Implants) при операциях в узле)",
+    "description": "<p>Подразделение Биологис Адептус Механикус — вершина человеческого исследования тайн плоти. Их лаборатории представляют собой не только превосходные апотекарионы, но и невероятное хранилище машин для всех биологических изысканий.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -21,7 +21,18 @@
     "pcBonus": 0,
     "modChar": "",
     "modValue": 0,
-    "shipProps": [],
+    "shipProps": [
+      {
+        "key": "controlFeatures",
+        "rating": 70,
+        "rating2": "Medicae в узле"
+      },
+      {
+        "key": "controlFeatures",
+        "rating": 30,
+        "rating2": "Forbidden Lore (Astartes Implants) при операциях в узле"
+      }
+    ],
     "hull": {
       "spaceMax": 0,
       "powerGen": 0,
@@ -45,7 +56,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Медика», стр. 98"
   },
   "_id": "PrsGwAYqaLK92sah",
   "effects": [],

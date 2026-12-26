@@ -11,7 +11,7 @@
     "rarity": 4,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "Devastating: 2; плазменное. Effective Distance: 3; плазменное",
+    "aspects": "Devastating (2; плазменное), Long Range (+3; плазменное)",
     "description": "<p>Легкие крейсера, Крейсера, Линейные крейсера, Гранд-крейсера, Линкоры</p>\n<p>Devastating (2; плазменное), Effective Distance (3; плазменное)</p>",
     "notes": "",
     "essential": false,
@@ -25,12 +25,12 @@
       {
         "key": "devastating",
         "rating": 2,
-        "rating2": "macrobattery"
+        "rating2": "плазменное"
       },
       {
-        "key": "effectiveDistance",
+        "key": "longRange",
         "rating": 3,
-        "rating2": "macrobattery"
+        "rating2": "плазменное"
       }
     ],
     "hull": {
@@ -56,7 +56,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Вооружение», стр. 92"
   },
   "_id": "otjBRt4huViRMvDH",
   "effects": [],

@@ -126,7 +126,7 @@ describe("migrateDuplicateOrigins", () => {
     expect(bad.items.map(i => i.id).sort()).toEqual(["hw-1", "hw-2"]); // не тронут
   });
 
-  it("не-ГМ — предупреждает и ничего не делает", async () => {
+  it("не-МИ — предупреждает и ничего не делает", async () => {
     const actor = actorWith("a5", [fakeItem("hw-1", "homeworld"), fakeItem("hw-2", "homeworld")]);
     globalThis.game = { user: { isGM: false }, actors: [actor], scenes: [] };
     let warned = "";
@@ -135,7 +135,7 @@ describe("migrateDuplicateOrigins", () => {
     const res = await migrateDuplicateOrigins();
 
     expect(res).toBeUndefined();
-    expect(warned).toContain("только для ГМа");
+    expect(warned).toContain("только для МИ");
     expect(actor.items.map(i => i.id).sort()).toEqual(["hw-1", "hw-2"]);
   });
 

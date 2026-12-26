@@ -16,7 +16,7 @@ describe("окно «Хор: ждём согласия»", () => {
     for (const s of ["waiting", "accepted", "refused", "timeout", "skipped", "absent"]) expect(CHOIR_WAIT_STATUS[s]?.label).toBeTruthy();
   });
 
-  it("подпись «чьё ожидание» только в зеркале у ГМа", () => {
+  it("подпись «чьё ожидание» только в зеркале у МИ", () => {
     const base = { masterName: "Квинт", choristers, statuses: {}, left: 10 };
     expect(choirWaitHtml({ ...base, remote: true, hostUserName: "Вася" })).toContain("Хормейстер Квинт · ждёт игрок Вася");
     expect(choirWaitHtml(base)).not.toContain("ждёт игрок");

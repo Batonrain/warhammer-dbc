@@ -76,8 +76,8 @@
           <label class="wv-mini">База<input type="number" name="base" value="{{base}}"/></label>
           <label class="wv-mini">Сдвиг<input type="number" name="manual" value="{{manual}}"/></label>
           <div class="wv-nudge-btns">
-            <button type="button" data-nudge="-1">−1</button>
-            <button type="button" data-nudge="1">+1</button>
+            <button type="button" data-nudge="-1" title="Ручной сдвиг Завесы −1">−1</button>
+            <button type="button" data-nudge="1" title="Ручной сдвиг Завесы +1">+1</button>
           </div>
         </div>
         <div class="wv-events">
@@ -492,7 +492,7 @@
     </div>
 
     {{#if isReading}}
-      {{#unless ../isGM}}<div class="tr-playerhint">🎲 Вы можете бросить случайные карты. Ручной выбор карты — только у Мастера.</div>{{/unless}}
+      {{#unless ../isGM}}<div class="tr-playerhint">🎲 Вы можете бросить случайные карты. Ручной выбор карты — только у МИ.</div>{{/unless}}
       <div class="tr-top">
         <div class="tr-row">
           <label class="tr-lbl">Расклад
@@ -635,7 +635,7 @@
       </div>
       <div class="dfl-row3">
         <label class="dfl-lbl">Жертвы-ассистенты (+10 каждый)<input type="number" name="defSacrifice" value="{{sacrificedAssist}}" min="0"/></label>
-        <label class="dfl-lbl">ГМ-мод<input type="number" name="defGmMod" value="{{gmMod}}"/></label>
+        <label class="dfl-lbl">МИ-мод<input type="number" name="defGmMod" value="{{gmMod}}"/></label>
         <div class="dfl-checks">
           <label class="dfl-check"><input type="checkbox" name="defTrueName" {{#if trueNameKnown}}checked{{/if}}/> Истинное Имя (+20)</label>
           <label class="dfl-check"><input type="checkbox" name="defWilling" {{#if demonWilling}}checked{{/if}}/> Демон желает (+10)</label>

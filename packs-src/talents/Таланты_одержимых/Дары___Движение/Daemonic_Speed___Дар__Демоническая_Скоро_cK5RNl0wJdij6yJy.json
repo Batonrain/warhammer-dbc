@@ -118,86 +118,12 @@
               "label": "",
               "code": "",
               "kind": "talent",
-              "id": "e0"
-            },
-            {
-              "corruptionValue": "1",
-              "woundsValue": "1",
-              "cohesionRole": "any",
-              "cohesionValue": "1",
-              "charKey": "s",
-              "field": "total",
-              "op": "add",
-              "value": 1,
-              "sourceUuid": "Compendium.warhammer-dbc.traits.Item.ok17pN4ZMgFp1JIF",
-              "sourceName": "Unnatural Agility (X) / Сверхъестественная Ловкость (X)",
-              "sourceImg": "systems/warhammer-dbc/assets/item-icons/trait.svg",
-              "sourceHasRating": true,
-              "rating": "½Cor.b, окр.▼",
-              "specialization": "",
-              "minionGroup": "",
-              "minionTier": "",
-              "skillScope": "plain",
-              "skillKey": "",
-              "specKey": "",
-              "specialty": "",
-              "specChoiceKeys": [],
-              "specChoiceCount": 1,
-              "rank": "untrained",
-              "weightScope": "all",
-              "weightMode": "kg",
-              "weightValue": 1,
-              "movementTarget": "spd",
-              "movementValue": 1,
-              "armourLocation": "body",
-              "armourValue": 1,
-              "ignoreTerrainProps": [],
-              "rerollScope": "all",
-              "rerollChar": "ag",
-              "rerollMode": "keepBest",
-              "modScope": "all",
-              "modValueMode": "flat",
-              "modCharBonus": "inf",
-              "rerollWho": "self",
-              "capabilityKey": "",
-              "fatigueAction": "threshold",
-              "fatigueThresholdChar": "t",
-              "equipMode": "direct",
-              "equipQty": 1,
-              "equipSourceUuid": "",
-              "equipSourceName": "",
-              "equipSourceImg": "",
-              "equipCategoryPack": "weapons",
-              "equipWeaponType": "",
-              "equipWeaponProp": "",
-              "equipArmorType": "",
-              "equipMaxAvailability": 5,
-              "equipQuality": "common",
-              "equipTalentTier": "",
-              "equipMaxPsyRating": "",
-              "equipImplantCategory": "",
-              "equipBudgetMode": "count",
-              "equipBudgetValue": 1,
-              "loyaltyMinionType": "",
-              "loyaltyOp": "add",
-              "loyaltyValue": 1,
-              "weaponPropAction": "add",
-              "weaponPropKey": "",
-              "weaponPropLabel": "",
-              "weaponPropHasRating": false,
-              "weaponPropHasRating2": false,
-              "weaponPropValue": "1",
-              "weaponPropValue2": "0",
-              "weaponPropNewKey": "",
-              "weaponPropNewLabel": "",
-              "weaponPropNewHasRating": false,
-              "weaponPropNewHasRating2": false,
-              "weaponPropNewValue": "1",
-              "weaponPropNewValue2": "0",
-              "label": "",
-              "code": "",
-              "kind": "trait",
-              "id": "e1"
+              "id": "e0",
+              "when": {
+                "predicates": {
+                  "manifestedGift": "Демоническая Скорость"
+                }
+              }
             },
             {
               "corruptionValue": "1",
@@ -276,7 +202,27 @@
               "label": "",
               "code": "",
               "kind": "trait",
-              "id": "e2"
+              "id": "e2",
+              "when": {
+                "predicates": {
+                  "manifestedGift": "Демоническая Скорость"
+                }
+              }
+            },
+            {
+              "id": "dsAcro20",
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "modAuto": true,
+              "value": 20,
+              "label": "Демоническая Скорость: Акробатика",
+              "skillKey": "acrobatics",
+              "when": {
+                "predicates": {
+                  "manifestedGift": "Демоническая Скорость"
+                }
+              }
             }
           ]
         }

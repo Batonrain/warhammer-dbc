@@ -1,0 +1,74 @@
+{
+  "name": "Ark Mechanicus Explorator / Ковчег Механикус «Эксплоратор»",
+  "type": "shipHull",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "7XIWvIQncI4e71zW",
+  "system": {
+    "hullClass": "Линкоры",
+    "sp": 130,
+    "rarity": 4,
+    "quality": "common",
+    "qualityPicks": [],
+    "qualityCustom": false,
+    "aspects": "Dreadnought, Thrust (+1), Efficient Drive, Surveyor (20), In-build (Отсек геозондов, 1/2)",
+    "description": "",
+    "notes": "",
+    "shipProps": [
+      {
+        "key": "dreadnought"
+      },
+      {
+        "key": "thrust",
+        "rating": 1
+      },
+      {
+        "key": "efficientDrive"
+      },
+      {
+        "key": "surveyor",
+        "rating": 20
+      },
+      {
+        "key": "inbuild",
+        "rating": "Отсек геозондов, 1/2"
+      }
+    ],
+    "hull": {
+      "spaceMax": 184,
+      "powerGen": 0,
+      "turnArc": "45°",
+      "weaponCapacity": "Н1, НП2, ПБ2, ЛБ2",
+      "hullIntegrity": 120,
+      "crew": 110000
+    },
+    "chars": {
+      "speed": 3,
+      "manoeuvrability": -10,
+      "detection": 10,
+      "voidShields": 0,
+      "armour": 18,
+      "turretRating": 5,
+      "hdw": 6
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Линкоры», стр. 51"
+  },
+  "_id": "djfIaxRE8xk9VrXP",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782051270642,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!djfIaxRE8xk9VrXP"
+}

@@ -42,6 +42,7 @@ import { criticalOutcome, testOutcome } from "../rules/roll-outcome.mjs";
 import { resolveKindOutcome } from "../rules/kind-outcome.mjs";
 import { cardFailUndo } from "../rules/fail-undo.mjs";
 import { combinedThreshold } from "../rules/test-kind.mjs";
+import { actorsInPlay } from "../rules/psy-casters.mjs";
 import { testKindHtml, diceModeHtml, critLineHtml, readTestKind, readDiceChoice,
          mergeReroll, wireTestKindLive, rollD100WithReroll } from "../rules/test-kind-widget.mjs";
 import {
@@ -150,7 +151,7 @@ async function mountContext(rider) {
   }
   const traits  = mountTraits(mount);
   const control = riderControl(rider, mount, traits);
-  const riders  = game.actors?.contents ?? [];
+  const riders  = actorsInPlay();
   return {
     mount, traits, control,
     speedKey: speedKeyOf(rider),

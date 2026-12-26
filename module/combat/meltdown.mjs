@@ -109,18 +109,18 @@ export async function startMeltdown(actor) {
   await postTestCard(actor, { icon, title, threshold: statLine,
     outcome: outcomeHtml(true, `Успех (${deg} ${_degWord(deg)}) — «${esc(weapon.name)}» перегружено и скоро взорвётся`),
     lines: [hidden
-      ? `<div class="roll-threshold">⏳ Время до взрыва (1d5 Раундов, 1–4 Успеха) бросает ГМ втайне — игрок его не знает. Взрыв — в начале Хода персонажа.</div>`
+      ? `<div class="roll-threshold">⏳ Время до взрыва (1d5 Раундов, 1–4 Успеха) бросает МИ втайне — игрок его не знает. Взрыв — в начале Хода персонажа.</div>`
       : `<div class="roll-threshold">⏳ 5+ Успехов: время до взрыва бросает игрок — <b>${timer.total}</b> ${timer.total === 1 ? "Раунд" : "Раунда(ов)"}. Взрыв — в начале Хода персонажа.</div>`],
     sections: [diceSection] }, { rolls: [roll, ...(hidden ? [] : [timer])] });
   if (hidden) {
     // Пустой список адресатов в Foundry значит «всем» — тайную записку без ГМ-получателей не шлём вовсе.
     const gms = gmWhisper();
     if (gms.length) {
-      await postTestCard(actor, { icon, title: `Расплавление (только ГМ) — ${esc(actor.name)}`,
+      await postTestCard(actor, { icon, title: `Расплавление (только МИ) — ${esc(actor.name)}`,
         lines: [`<div class="roll-threshold">🔒 Тайный бросок 1d5: взрыв через <b>${timer.total}</b> Раунд(а/ов) — в начале Хода ${esc(actor.name)}. Оружие: ${esc(weapon.name)}.</div>`] },
       { rolls: [timer], whisper: gms, sound: false, blind: true });
     } else {
-      ui.notifications?.warn("Расплавление: ГМ не в сети — срок взрыва записан скрыто, объявите его по карточке взрыва.");
+      ui.notifications?.warn("Расплавление: МИ не в сети — срок взрыва записан скрыто, объявите его по карточке взрыва.");
     }
   }
   return outcome;

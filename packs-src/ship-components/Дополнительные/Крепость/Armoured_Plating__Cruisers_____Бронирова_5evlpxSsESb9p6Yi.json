@@ -11,8 +11,8 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "",
-    "description": "",
+    "aspects": "Armored (+1), Maneuverable (−2), Limited (другие обшивки)",
+    "description": "<p>Корпус обшивают дополнительными адамантиевыми плитами, и они принимают на себя удары врага.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -27,8 +27,12 @@
         "rating": 1
       },
       {
-        "key": "clumsy",
-        "rating": 2
+        "key": "maneuverable",
+        "rating": -2
+      },
+      {
+        "key": "limited",
+        "rating": "другие обшивки"
       }
     ],
     "hull": {
@@ -54,7 +58,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Прочность», стр. 87"
   },
   "_id": "5evlpxSsESb9p6Yi",
   "effects": [],

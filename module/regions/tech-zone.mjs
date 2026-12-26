@@ -111,7 +111,7 @@ export async function placeTechZone(caster, item, ib) {
   const payload = { sceneId: canvas.scene.id, x: Number(shape.x) || 0, y: Number(shape.y) || 0,
     techItemUuid: item.uuid, casterUuid: caster.uuid, ib: Math.max(0, Number(ib) || 0) };
   if (game.user.isGM) return !!(await createTechZone(payload, game.user));
-  if (!game.users?.activeGM) { ui.notifications?.warn("Шаблон Техночуда ставит Мастер — его нет в игре."); return false; }
+  if (!game.users?.activeGM) { ui.notifications?.warn("Шаблон Техночуда ставит МИ — его нет в игре."); return false; }
   sendToGM("techZonePlace", payload);
   return "relayed";
 }
@@ -136,7 +136,7 @@ export async function createTechZone({ sceneId, x, y, techItemUuid, casterUuid, 
   const [region] = await scene.createEmbeddedDocuments("Region", [{
     name: `Шаблон: ${item.name}`, color: (requester?.color ?? game.user.color).toString(),
     shapes: [{ type: "circle", x: Number(x) || 0, y: Number(y) || 0, radius: meters * ppm }],
-    highlightMode: "coverage", displayMeasurements: true, elevation: { bottom: 0, top: meters },
+    highlightMode: "coverage", displayMeasurements: true, visibility: CONST.REGION_VISIBILITY.ALWAYS, elevation: { bottom: 0, top: meters },
     behaviors: [{ name: item.name, type: TECH_ZONE_TYPE, system: { techItemUuid: item.uuid, casterUuid: caster.uuid, ib: safeIb } }]
   }]);
   return region ?? null;

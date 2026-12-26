@@ -91,7 +91,7 @@ export function temperatureTestSpec(actor, kind, effect, env = {}) {
   } else {
     const gm = Math.round(Number(env.coldMod) || 0);
     mod = gm;
-    parts.push(`${gm >= 0 ? "+" : ""}${gm} модификатор ГМа`);
+    parts.push(`${gm >= 0 ? "+" : ""}${gm} модификатор МИ`);
     if (locks.hunger) { mod -= 20; parts.push("−20 Усталость от голода"); }
     // Частота «по решению ГМа»: не задана — тест без ожидания.
     interval = env.coldFreq ? tempHazardIntervalSeconds(env.coldFreq) : 0;

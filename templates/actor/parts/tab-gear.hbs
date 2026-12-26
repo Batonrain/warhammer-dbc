@@ -43,7 +43,7 @@
       <span class="gear-cat-count">{{gearWeapons.length}}</span>
     </div>
     <div class="gear-cat-body">
-      {{#if @root.isGM}}<label class="gear-ignore-hands" title="НПС держит в руках всё оружие сразу: взять оружие можно, даже когда руки заняты; при потере руки падает только оружие этой руки"><input type="checkbox" name="flags.warhammer-dbc.ignoreHands" {{checked @root.actor.flags.[warhammer-dbc].ignoreHands}}/> <b>Не считать руки</b> <span class="gih-hint">— держит всё оружие сразу</span> <span class="gih-gm">ГМ</span></label>{{/if}}
+      {{#if @root.isGM}}<label class="gear-ignore-hands" title="НПС держит в руках всё оружие сразу: взять оружие можно, даже когда руки заняты; при потере руки падает только оружие этой руки"><input type="checkbox" name="flags.warhammer-dbc.ignoreHands" {{checked @root.actor.flags.[warhammer-dbc].ignoreHands}}/> <b>Не считать руки</b> <span class="gih-hint">— держит всё оружие сразу</span> <span class="gih-gm">МИ</span></label>{{/if}}
       <table class="items-table gear-table">
         <thead><tr>
           <th class="gear-equip-th">Экип.</th><th class="gear-stored-th" title="Хранится — не при себе (склад/кузов/каюта), не учитывается в Нагрузке">Хран.</th><th>Оружие</th><th>Класс</th><th>Тип</th>

@@ -11,8 +11,8 @@
     "rarity": 2,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Devastating: 2; плазменное",
-    "description": "",
+    "aspects": "Devastating (2; плазменное)",
+    "description": "<p>Эта модификация устанавливает на плазменные орудия дополнительное реле, разогревающее плазму ещё сильнее, что повышает опасность в случае удачного попадания.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -25,7 +25,7 @@
       {
         "key": "devastating",
         "rating": 2,
-        "rating2": "macrobattery"
+        "rating2": "плазменное"
       }
     ],
     "hull": {
@@ -51,7 +51,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Вооружение», стр. 91"
   },
   "_id": "8Z6IKrav3rz8z5w5",
   "effects": [],

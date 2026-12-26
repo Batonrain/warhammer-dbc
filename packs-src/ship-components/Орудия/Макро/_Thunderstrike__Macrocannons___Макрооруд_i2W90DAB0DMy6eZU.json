@@ -12,7 +12,7 @@
     "quality": "common",
     "hulls": "Все",
     "aspects": "",
-    "description": "",
+    "description": "<p>Этим макроорудиям, более старой версии конструкции Марса, недостаёт дальности и мощи. Чаще всего их можно встретить на транспортных судах.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -43,9 +43,11 @@
       "damage": "1d10+1",
       "crit": 6,
       "range": 4,
-      "arc": ""
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 68"
   },
   "_id": "i2W90DAB0DMy6eZU",
   "effects": [],

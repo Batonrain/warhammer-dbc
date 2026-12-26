@@ -85,11 +85,11 @@ export class SurgeonWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   };
 
   constructor(actor, options = {}) {
-    super({ id: `wh-surgeon-${actor.id}`, ...options });
-    this.actorId = actor.id;
+    super({ id: `wh-surgeon-${actor.uuid.replaceAll(".", "-")}`, ...options });
+    this.actorId = actor.uuid;   // uuid: у несвязанного токена свой актор, не заготовка мира
     this._lib = null;
   }
-  get actor() { return game.actors.get(this.actorId); }
+  get actor() { return fromUuidSync(this.actorId); }
   get title() { return `Хирургеон — имплантация — ${this.actor?.name || ""}`; }
 
   async close(options) {
@@ -356,8 +356,8 @@ const _surgeons = new Map();
 
 export function openSurgeon(actor) {
   if (!actor) return null;
-  let app = _surgeons.get(actor.id);
-  if (!app) { app = new SurgeonWindow(actor); _surgeons.set(actor.id, app); }
+  let app = _surgeons.get(actor.uuid);
+  if (!app) { app = new SurgeonWindow(actor); _surgeons.set(actor.uuid, app); }
   app.render(true);
   return app;
 }

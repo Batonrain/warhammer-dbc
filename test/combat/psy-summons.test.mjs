@@ -93,7 +93,7 @@ describe("Арсенал и Зов", () => {
     expect(palmsFree(holder([blade("1"), dendrite("d1"), dendrite("d2")]))).toBe(1);
     expect(palmsFree(holder([blade("1"), blade("2"), dendrite("d1"), dendrite("d2")]))).toBe(0);
   });
-  it("с чужого листа — по метке, через ГМа", async () => {
+  it("с чужого листа — по метке, через МИ", async () => {
     const item = { flags: mark("arsenal"), toObject: () => ({ _id: "x", name: "Меч", type: "weapon", system: { equipped: false, stored: true }, flags: mark("arsenal") }), delete: async () => { item.gone = true; } };
     const owner = { uuid: "Actor.b", items: { get: id => (id === "x" ? item : undefined) } };
     const made = [];

@@ -11,8 +11,8 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Все",
-    "aspects": "Location Requirements: Н, К. Penetrating: Void Shields",
-    "description": "",
+    "aspects": "Location Requirements (Н, К), Explosive, Penetrating (Void Shields)",
+    "description": "<p>Наиболее распространённой моделью для эсминцев, рейдеров и других небольших торпедоносцев является модель «Грифон». Она почти всегда устанавливается в качестве основного носового орудия. Этот Узел способен выполнить залп из четырёх торпед.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -55,9 +55,11 @@
       "damage": "",
       "crit": 0,
       "range": 0,
-      "arc": ""
+      "arc": "",
+      "gr": 24,
+      "noAmmo": false
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Орудийные», стр. 210-220"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Торпедные аппараты», стр. 66"
   },
   "_id": "4LPuiWGjYzDmGyLe",
   "effects": [],

@@ -54,7 +54,7 @@ describe("новые поля Зависимости у старых копий"
     expect(patch["system.addiction.periodCharDamage"]).toEqual({ stat: "per", formula: "1d5-1" });
   });
 
-  it("правка ГМа главнее пака: уже заполненное поле не перезаписывается", () => {
+  it("правка МИ главнее пака: уже заполненное поле не перезаписывается", () => {
     const copy = staleCopy(byEn("Recaf"));
     copy.system.addiction.penaltyMods = "all=-5";
     const patch = drugAddictionPatch(copy, INDEX);
@@ -81,7 +81,7 @@ describe("книжные числа: исправляются только пр�
     }
   });
 
-  it("число, которое ГМ поменял сам (не прежнее пака), не трогается", () => {
+  it("число, которое МИ поменял сам (не прежнее пака), не трогается", () => {
     const copy = staleCopy(byEn("Mortis"));
     copy.system.addiction.frequency = "3 дня";
     const patch = drugAddictionPatch(copy, INDEX);
@@ -121,7 +121,7 @@ describe("Струп: пост-эффект старых копий", () => {
     expect(drugAddictionPatch(copy, INDEX)).toBeNull();
   });
 
-  it("правка ГМа не трогается: другой урон в T и свои кубы остаются", () => {
+  it("правка МИ не трогается: другой урон в T и свои кубы остаются", () => {
     const copy = staleScab();
     copy.system.afterEffectCharDamage = { stat: "t", formula: "1d5" };
     copy.system.afterEffectDice = "1d5";

@@ -40,7 +40,7 @@ export function sceneSightAngleFixes(scene) {
  */
 export async function migrateSightAngle() {
   if (!game.user?.isGM) {
-    ui.notifications?.warn("Угол обзора 210°: только для ГМа.");
+    ui.notifications?.warn("Угол обзора 210°: только для МИ.");
     return;
   }
   let actors = 0;

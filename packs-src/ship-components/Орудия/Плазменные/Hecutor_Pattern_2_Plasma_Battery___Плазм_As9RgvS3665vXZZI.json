@@ -1,0 +1,75 @@
+{
+  "name": "Hecutor-Pattern 2 Plasma Battery / Плазменная батарея образца «Гекутор-2»",
+  "type": "component",
+  "img": "systems/warhammer-dbc/assets/item-icons/component.svg",
+  "folder": "K9HyPPkIRq944bcs",
+  "system": {
+    "kind": "weapon",
+    "power": 9,
+    "space": 3,
+    "sp": 3,
+    "rarity": 3,
+    "quality": "common",
+    "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
+    "aspects": "Vapourisation",
+    "description": "<p>Поздняя модель «Гекутора» с усиленными фокусирующими кольцами. Бьёт так же далеко, но заметно сильнее.</p>",
+    "notes": "",
+    "essential": false,
+    "external": false,
+    "damaged": false,
+    "lcBonus": 0,
+    "pcBonus": 0,
+    "modChar": "",
+    "modValue": 0,
+    "shipProps": [
+      {
+        "key": "vapourisation"
+      }
+    ],
+    "hull": {
+      "spaceMax": 0,
+      "powerGen": 0,
+      "turnArc": "90°",
+      "weaponCapacity": "",
+      "hullIntegrity": 0
+    },
+    "chars": {
+      "speed": 0,
+      "manoeuvrability": 0,
+      "detection": 0,
+      "voidShields": 0,
+      "armour": 0,
+      "turretRating": 0
+    },
+    "weapon": {
+      "wType": "macrobattery",
+      "strength": 3,
+      "damage": "1d10+3",
+      "crit": 4,
+      "range": 11,
+      "arc": "",
+      "rangeMin": 0,
+      "noAmmo": false
+    },
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Макробатареи», стр. 69"
+  },
+  "_id": "As9RgvS3665vXZZI",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782058869090,
+    "modifiedTime": 1782752981064,
+    "lastModifiedBy": "0avJJRhWNcjVNZyk"
+  },
+  "_key": "!items!As9RgvS3665vXZZI"
+}

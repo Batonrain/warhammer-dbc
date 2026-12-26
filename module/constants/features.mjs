@@ -36,6 +36,21 @@ export const FEATURES = {
     sheetTypes: ["character"],
     group: "extra"
   },
+  voidBook: {
+    key: "voidBook",
+    name: "«Книга Пустоты»",
+    hint: "Корабли и звёздные системы, навигаторы и их силы, дисциплины «Пустота» и «Духовная опека», ритуалы, таланты и снаряжение Книги Пустоты. Уже созданное в мире остаётся.",
+    default: true,
+    actorTypes: ["ship", "starSystem", "planet"],
+    subraceKeys: ["navigator"],
+    disciplineKeys: ["void", "soulWard"],
+    // Типы предметов, которые есть только в этой книге: прячутся из обозревателя компендиумов.
+    itemTypes: ["navigatorPower", "component", "shipHull", "cargo", "torpedo", "smallCraft",
+                "celestialBody", "warpRoute"],
+    // Прочий контент книги (таланты гл. XII, психосилы, ритуалы, мутации навигаторов) —
+    // по «Книге-источнику».
+    bookSource: "Книга Пустоты"
+  },
   homeworlds: {
     key: "homeworlds",
     name: "Происхождения",
@@ -86,7 +101,7 @@ export function featureKeysInGroup(group) {
   return FEATURE_ORDER.filter(k => FEATURES[k]?.group === group);
 }
 
-export const FEATURE_ORDER = ["battleBook", "aeldariBook", "homeworlds", "divinations",
+export const FEATURE_ORDER = ["battleBook", "aeldariBook", "voidBook", "homeworlds", "divinations",
                               "helmetless", "armourHistories"];
 
 /** Включена ли подсистема. До готовности настроек — значение по умолчанию. */
@@ -118,6 +133,34 @@ export function disabledRaceKeys() {
     if (!isFeatureEnabled(f.key)) out.push(...(f.raceKeys || []));
   }
   return out;
+}
+
+const offFeatures = () => Object.values(FEATURES).filter(f => !isFeatureEnabled(f.key));
+
+/** Субраса выключенной подсистемы (Навигатор без Книги Пустоты). */
+export function isSubraceDisabled(key) {
+  return offFeatures().some(f => (f.subraceKeys || []).includes(key));
+}
+
+/** Дисциплина выключенной подсистемы — в Фокус не предлагается. */
+export function isDisciplineDisabled(key) {
+  return offFeatures().some(f => (f.disciplineKeys || []).includes(key));
+}
+
+/**
+ * Документ компендиума (или запись индекса: type + system.bookSource) из
+ * выключенной подсистемы — обозреватель его не показывает.
+ */
+export function isContentDisabled(doc) {
+  const src = String(doc?.system?.bookSource ?? "");
+  return offFeatures().some(f => (f.actorTypes || []).includes(doc?.type)
+    || (f.itemTypes || []).includes(doc?.type)
+    || (!!f.bookSource && src.includes(f.bookSource)));
+}
+
+/** Слепок выключателей — ключ кэшей, собранных с их учётом. */
+export function featureSignature() {
+  return FEATURE_ORDER.map(k => (isFeatureEnabled(k) ? 1 : 0)).join("");
 }
 
 /** Все типы акторов, отключённые сейчас настройками. */

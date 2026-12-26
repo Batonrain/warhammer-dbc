@@ -215,7 +215,7 @@ describe("Симбиоз за опыт (596-r3, стр. 129)", () => {
     expect(symbiosisLimit(47, 62)).toBe(3);
     expect(symbiosisLimit(99, 99)).toBe(5);
   });
-  it("поднять на 2 — 500 xp; выше предела игроку нельзя, ГМу можно с пометкой; снизить — возврат", () => {
+  it("поднять на 2 — 500 xp; выше предела игроку нельзя, МИ можно с пометкой; снизить — возврат", () => {
     expect(symbiosisChange({ from: 1, to: 3, limit: 3 })).toMatchObject({ ok: true, xp: 500 });
     expect(symbiosisChange({ from: 3, to: 4, limit: 3 }).ok).toBe(false);
     expect(symbiosisChange({ from: 3, to: 4, limit: 3, isGM: true })).toMatchObject({ ok: true, xp: 250 });

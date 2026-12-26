@@ -1,0 +1,43 @@
+{
+  "name": "Бомбардировщик «Манта»",
+  "type": "smallCraft",
+  "img": "systems/warhammer-dbc/assets/item-icons/small-craft.svg",
+  "folder": "mp9fhbosEQH89jNu",
+  "system": {
+    "description": "",
+    "notes": "",
+    "rarity": 0,
+    "qty": 1,
+    "state": "stored",
+    "strength": "full",
+    "turnsOut": 0,
+    "role": "independent",
+    "craftKind": "bomber",
+    "faction": "Тау",
+    "cr": 6,
+    "crAlt": 10,
+    "spd": 6,
+    "squadronSize": 4,
+    "props": "Multipurpose Craft (бомбардировщик; штурмовая лодка, 10), Robust Craft",
+    "bookSource": "DoomBC — Книга Пустоты, Глава V: Корабельные бои, «Суда», стр. 115"
+  },
+  "_id": "9C1cmfJZS5pifXJ5",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "13.346",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "createdTime": 1782073287057,
+    "modifiedTime": 1782073287057,
+    "lastModifiedBy": "ezwAfZRyYM6SLFHL"
+  },
+  "_key": "!items!9C1cmfJZS5pifXJ5"
+}

@@ -226,7 +226,7 @@ export async function markCardOnce(message, key) {
 export async function runCardOnce(message, key, run, usedWarning = "С этой карточки это уже сделано.", { persist = true } = {}) {
   if (cardOnceUsed(message, key)) { ui.notifications?.warn(usedWarning); return false; }
   if (!message.isOwner && !game.users?.activeGM) {
-    ui.notifications?.warn("Карточка не ваша, а Мастера нет в игре — отметить её некому, действие не выполнено.");
+    ui.notifications?.warn("Карточка не ваша, а МИ нет в игре — отметить её некому, действие не выполнено.");
     return false;
   }
   const k = localKey(message, key);

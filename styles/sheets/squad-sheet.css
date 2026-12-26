@@ -434,3 +434,16 @@
   background: rgba(120, 95, 40, 0.2); border-radius: 8px; padding: 0 6px; margin-left: 5px;
 }
 .wh-roll-result.sq-chat .sq-chat-missed { color: #ffd98a; border-left: 3px solid #6a5a2a; padding-left: 7px; }
+
+/* ── Раскладка «Стойка» (гайдлайн session-state/ui-gajdlajn-listov.md) ───────────
+   Корпус, стойку и меню даёт actor-slate.css + actor-slate-shell.css; здесь — Слаженность в
+   стойке и плоские панели страниц. */
+.wh-slate.squad-sheet:not(.minimized) { min-width: 900px; min-height: 480px; }
+.wh-slate.squad-sheet .sq-coh-cell { flex-wrap: wrap; }
+.wh-slate.squad-sheet .sq-coh-input { width: 44px; height: 22px; text-align: center; }
+.wh-slate.squad-sheet .sq-coh-bar { flex: 1 1 100%; width: auto; height: 4px; }
+.wh-slate.squad-sheet .header-cell > b small { font-weight: 400; color: var(--wh-text-mid); }
+.wh-slate.squad-sheet .sq-cell-warn > b { color: var(--cg-fire); }
+.wh-slate.squad-sheet .sq-header-chips { justify-content: flex-start; padding-block: 6px; }
+.wh-slate.squad-sheet .sq-faction-row { margin-bottom: 14px; }
+.wh-slate.squad-sheet .b-rail .sq-coh-state { flex: 1 1 100%; text-align: left; background: none; }

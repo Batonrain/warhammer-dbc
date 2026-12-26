@@ -385,6 +385,15 @@ export function profileHasOwnFire(profile) {
   return !!profile?.ownFire;
 }
 
+/**
+ * Свой магазин у профиля: свой ствол без `sharedMagazine`. Режим с общим магазином (второй режим
+ * Сейсмической Пушки, core стр. 171 — 60 выстрелов на оба) берёт дальность и очередь свои,
+ * а патроны, перезарядку и боеприпас — оружия.
+ */
+export function profileHasOwnMagazine(profile) {
+  return !!profile?.ownFire && !profile.sharedMagazine;
+}
+
 /** system оружия, каким его видит атака/перезарядка этим профилем. */
 export function sysWithProfileFire(sys, profile) {
   // Примкнутый штык (rules/integrated-gun.mjs, core стр. 199): удар — рукопашная атака телом штыка
@@ -392,14 +401,14 @@ export function sysWithProfileFire(sys, profile) {
   if (profile?.meleeBody) return { ...sys, ...profile.meleeBody };
   if (!profileHasOwnFire(profile)) return sys;
   const n = k => Number(profile[k]) || 0;
+  const shared = !profileHasOwnMagazine(profile);
   return {
     ...sys,
     rof_single: n("rof_single"), rof_semi: n("rof_semi"), rof_full: n("rof_full"),
-    magazineMax: n("magazineMax"), magazineCur: n("magazineCur"),
-    reload: profile.reload ?? sys.reload,
+    ...(shared ? {} : { magazineMax: n("magazineMax"), magazineCur: n("magazineCur"), reload: profile.reload ?? sys.reload }),
     ...(n("range") > 0 ? { range: n("range") } : {}),
     weaponType: profile.weaponType || sys.weaponType,
-    loadedAmmoId: profile.loadedAmmoId || "",
+    ...(shared ? {} : { loadedAmmoId: profile.loadedAmmoId || "" }),
     // Встроенный ствол — свой подвид урона, даже пустой (не лазерный подвид винтовки-носителя).
     ...(profile.integrated ? { damageSubtype: profile.damageSubtype ?? "" } : {}),
     // Встроенный ствол рукопашного оружия (Древкопушка/Ствол-рукоятка, rules/integrated-gun.mjs):

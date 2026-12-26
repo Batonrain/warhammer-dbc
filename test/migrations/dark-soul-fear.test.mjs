@@ -21,7 +21,7 @@ describe("darkSoulFearPlan", () => {
     expect(MECH.flatMap(g => g.entries).some(e => e.capabilityKey === DARK_SOUL_FEAR_KEY)).toBe(true);
   });
 
-  it("старая копия: выдача Страха → Возможность, свои записи ГМа остаются; удаляется только выданный ею Страх", () => {
+  it("старая копия: выдача Страха → Возможность, свои записи МИ остаются; удаляется только выданный ею Страх", () => {
     const items = [
       oldSoul([{ id: "g", operator: "AND", entries: [FEAR_GRANT, GM_ENTRY] }]),
       trait("fearSoul", "Fear / Страх (1)", "soul"),         // выдан мутацией — снять

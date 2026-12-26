@@ -92,7 +92,7 @@ describe("Метка Тзинча: запись «связанный, если �
 
   // «Обновить мир» дописывает эту запись в Метку, выданную ДО неё: запись ещё не
   // в mechanicsApplied и отыгрывается, а ГМ мог давно выставить «Несвязанный».
-  it("повторный прогон у старой Метки не трогает класс, выставленный ГМом", async () => {
+  it("повторный прогон у старой Метки не трогает класс, выставленный МИ", async () => {
     const actor = fakeActor({ cls: "unbound", items: [psykerTrait("mark1")] });
     const oldIds = MARK.flags[SYS].mechanics.flatMap(g => g.entries).filter(e => e.kind !== "script").map(e => e.id);
     const oldMark = { ...markItem(actor), getFlag: (s, k) => (s === SYS && k === "mechanicsApplied" ? oldIds : undefined) };

@@ -1,0 +1,57 @@
+{
+  "name": "Посвящение мира",
+  "type": "ritual",
+  "img": "icons/svg/book.svg",
+  "folder": "T6Kdq3KLL9MkY0xo",
+  "system": {
+    "notes": "",
+    "extraMods": [],
+    "conditionsGranted": [],
+    "description": "<p>Тёмный ритуал, которым открытую систему отдают одному из Богов: кровь льётся на поверхность главного мира, а в эфир уходит клятва.</p><p><strong>Требования:</strong> Запись (2), Cor 30+, Forbidden Lore (Heresy) +10 или Forbidden Lore (Daemons) +10</p><p><strong>Ассистенты:</strong> 0–8, используемый навык на +0</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Ритуалы», стр. 179",
+    "source": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Ритуалы»",
+    "ritualType": "void",
+    "record": 2,
+    "assistMin": 0,
+    "assistMax": 8,
+    "procedure": "три дня ритуалист и ассистенты освящают поверхность главного мира системы. В конце третьего дня приносятся в жертву 1d10 CP или пленники, после чего делается тест Forbidden Lore (Heresy)(W) −20 или Forbidden Lore (Daemons)(W) −30.",
+    "result": "система получает Особенность «Зловещая».",
+    "cost": "ритуалист и ассистенты, у кого Cor меньше 50, получают 1d5 очков Порчи. На главном мире появляется территория с чертой Разрушенная.",
+    "failureCost": "сделайте бросок по Таблице Отвращения варпа (Основная книга). В системе появляется новая аномалия категории Демоническая.",
+    "failureKind": "aversion",
+    "noTest": false,
+    "testSkillScope": "group",
+    "testSkillKey": "forbiddenLore",
+    "testSpecialty": "Heresy",
+    "testChar": "wp",
+    "testMod": -20,
+    "rollPaths": [
+      {
+        "scope": "group",
+        "key": "forbiddenLore",
+        "specialty": "Daemons",
+        "char": "wp",
+        "mod": -30,
+        "label": ""
+      }
+    ],
+    "failureType": "other"
+  },
+  "_id": "6XguEs8G2GgdMUg8",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!6XguEs8G2GgdMUg8"
+}

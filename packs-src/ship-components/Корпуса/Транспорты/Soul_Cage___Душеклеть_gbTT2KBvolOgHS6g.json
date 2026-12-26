@@ -6,31 +6,38 @@
   "system": {
     "hullClass": "Транспорты",
     "sp": 35,
-    "rarity": 0,
+    "rarity": 2,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Главный грузовой трюм, 1/2. In-build: Крик душ",
+    "aspects": "In-build (Главный грузовой трюм, 1/2), Vicious Design (1), In-build (Крик душ, 1/0), Thrust (+2)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Главный грузовой трюм, 1/2"
       },
       {
         "key": "viciousDesign",
         "rating": 1
       },
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Крик душ, 1/0"
+      },
+      {
+        "key": "thrust",
+        "rating": 2
       }
     ],
     "hull": {
-      "spaceMax": 40,
+      "spaceMax": 44,
       "powerGen": 0,
       "turnArc": "90°",
-      "weaponCapacity": "НП1, Н1",
-      "hullIntegrity": 35
+      "weaponCapacity": "Н1, НП1",
+      "hullIntegrity": 35,
+      "crew": 30000
     },
     "chars": {
       "speed": 3,
@@ -38,9 +45,10 @@
       "detection": 5,
       "voidShields": 0,
       "armour": 15,
-      "turretRating": 1
+      "turretRating": 1,
+      "hdw": 7
     },
-    "bookSource": "DoomBC — Книга Пустоты, Транспорты, стр. 80-104"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Транспорты», стр. 12"
   },
   "_id": "gbTT2KBvolOgHS6g",
   "effects": [],

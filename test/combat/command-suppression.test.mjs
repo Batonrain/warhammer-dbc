@@ -92,7 +92,7 @@ describe("цель Рисовки не получает Командования
     expect(commandSuppressedActive(soldier)).toBe(false);
     expect(commandNodesFor(soldier)).toHaveLength(1);
   });
-  it("цель без права записи (чужой актор) — правка уходит ГМу по сокету", async () => {
+  it("цель без права записи (чужой актор) — правка уходит МИ по сокету", async () => {
     const emitted = [];
     const realSocket = game.socket;
     game.socket = { emit: (ch, payload) => emitted.push({ ch, payload }) };
@@ -138,8 +138,8 @@ describe("срок: до начала следующего Хода Рисующ
   });
 });
 
-describe("ГМ-релей правки командования", () => {
-  it("метку запрета ГМ принимает (игрок цели не владеет)", async () => {
+describe("МИ-релей правки командования", () => {
+  it("метку запрета МИ принимает (игрок цели не владеет)", async () => {
     await applyRelayedCommandUpdate({ uuid: "Actor.s", update: { [`flags.warhammer-dbc.${COMMAND_SUPPRESSED_FLAG}`]: { giverUuid: "Actor.show", combatId: "cb", round: 3 } } });
     expect(commandSuppressedActive(soldier)).toBe(true);
   });
@@ -160,7 +160,7 @@ describe("ГМ-релей правки командования", () => {
     [{ "flags.warhammer-dbc.-=warpInstabHurt": null, "flags.warhammer-dbc.-=warpInstabDealt": null }],
     [{ "system.inRage": true }],
     [{ "flags.warhammer-dbc.danceOfPainThisTurn": true }]
-  ])("боевые отметки ГМ принимает: %o", async (update) => {
+  ])("боевые отметки МИ принимает: %o", async (update) => {
     soldier.updates.length = 0;
     await applyRelayedCommandUpdate({ uuid: "Actor.s", update });
     expect(soldier.updates).toEqual([update]);
@@ -174,7 +174,7 @@ describe("ГМ-релей правки командования", () => {
     [{ "system.inRage": false }],
     [{ "flags.warhammer-dbc.danceOfPainThisTurn": 5 }],
     [{ "system.inRage": true, "system.wounds.value": 0 }]
-  ])("боевые отметки с чужим значением ГМ отклоняет: %o", async (update) => {
+  ])("боевые отметки с чужим значением МИ отклоняет: %o", async (update) => {
     soldier.updates.length = 0;
     await applyRelayedCommandUpdate({ uuid: "Actor.s", update });
     expect(soldier.updates).toEqual([]);

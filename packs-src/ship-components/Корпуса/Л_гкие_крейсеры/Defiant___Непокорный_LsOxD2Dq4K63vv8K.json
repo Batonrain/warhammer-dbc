@@ -6,34 +6,41 @@
   "system": {
     "hullClass": "Лёгкие крейсеры",
     "sp": 58,
-    "rarity": 0,
+    "rarity": 2,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "In-build: Ангарный отсек системы Юпитера (ПБ и ЛБ), 2/2",
+    "aspects": "In-build (Ангарный отсек образца «Юпитер» (ПБ и ЛБ), 2/2), Thrust (+1)",
     "description": "<p>: этот корабль никому не покорится просто так. Порой ему нравится путать хозяевам карты. Раз за игровую встречу в космическом бою МИ может случайно выбрать один узел. Этот узел считается Обесточенным до тех пор, пока не будет отремонтирован.</p>",
     "notes": "",
     "shipProps": [
       {
-        "key": "inbuild"
+        "key": "inbuild",
+        "rating": "Ангарный отсек образца «Юпитер» (ПБ и ЛБ), 2/2"
+      },
+      {
+        "key": "thrust",
+        "rating": 1
       }
     ],
     "hull": {
-      "spaceMax": 55,
+      "spaceMax": 59,
       "powerGen": 0,
       "turnArc": "45°",
       "weaponCapacity": "Н1, ПБ1, ЛБ1",
-      "hullIntegrity": 60
+      "hullIntegrity": 60,
+      "crew": 61500
     },
     "chars": {
       "speed": 6,
       "manoeuvrability": 12,
-      "detection": 15,
+      "detection": 5,
       "voidShields": 0,
-      "armour": 20,
-      "turretRating": 2
+      "armour": 18,
+      "turretRating": 2,
+      "hdw": 7
     },
-    "bookSource": "DoomBC — Книга Пустоты, Лёгкие крейсеры, стр. 129-141"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Лёгкие крейсеры», стр. 26"
   },
   "_id": "LsOxD2Dq4K63vv8K",
   "effects": [],

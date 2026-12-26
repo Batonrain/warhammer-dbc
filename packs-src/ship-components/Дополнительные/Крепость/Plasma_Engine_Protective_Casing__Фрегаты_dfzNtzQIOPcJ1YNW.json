@@ -5,14 +5,14 @@
   "folder": "jLcHdh9jQMma4SY5",
   "system": {
     "kind": "supplemental",
-    "power": -1,
+    "power": 1,
     "space": 1,
     "sp": 1,
     "rarity": 2,
     "quality": "common",
     "hulls": "Фрегаты, Лёгкие крейсеры, Крейсеры, Линейные крейсеры",
-    "aspects": "Robust Design: 4; плазменный двигатель. Integral: Plasma Drive",
-    "description": "",
+    "aspects": "Robust Design (4; плазменный двигатель), Integral (Плазменный двигатель)",
+    "description": "<p>Мало какое повреждение хуже, чем поломка плазменного двигателя. Используя редкие материалы и убедив духа машины принять этот покров, инженеры Механикус создают специальный бронированный кожух, не мешающий работе двигателя, но защищающий его от внешних повреждений.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -23,10 +23,12 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "robustDesign"
+        "key": "robustDesign",
+        "rating": 4
       },
       {
-        "key": "integral"
+        "key": "integral",
+        "rating": "Плазменный двигатель"
       }
     ],
     "hull": {
@@ -52,7 +54,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Прочность», стр. 88"
   },
   "_id": "dfzNtzQIOPcJ1YNW",
   "effects": [],

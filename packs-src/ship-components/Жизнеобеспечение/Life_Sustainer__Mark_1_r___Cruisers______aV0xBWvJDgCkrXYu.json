@@ -11,8 +11,8 @@
     "rarity": 0,
     "quality": "common",
     "hulls": "Лёгкие крейсеры, Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "",
-    "description": "",
+    "aspects": "Enduring Spirit (−1)",
+    "description": "<p>При создании этой системы жизнеобеспечения целью была надёжность, потому она не сильно способствует избавлению от запаха масла и выделений варп-двигателя.</p>",
     "notes": "",
     "essential": true,
     "external": false,
@@ -23,8 +23,8 @@
     "modValue": 0,
     "shipProps": [
       {
-        "key": "weakSpirit",
-        "rating": 1
+        "key": "enduringSpirit",
+        "rating": -1
       }
     ],
     "hull": {
@@ -50,7 +50,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Необходимые», стр. 201-209"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Система жизнеобеспечения», стр. 60"
   },
   "_id": "aV0xBWvJDgCkrXYu",
   "effects": [],

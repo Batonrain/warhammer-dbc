@@ -75,7 +75,7 @@ describe("offerTrophyAfterKill: карточка после констатаци
     expect(html).toContain('data-killer-uuid="Actor.k"');
     expect(html).toContain('data-victim-name="Чемпион"');
     expect(html).toContain('data-victim-inf="55"');
-    expect(html).toContain("решает ГМ");
+    expect(html).toContain("решает МИ");
   });
 
   it("убийца не носитель пула — карточки нет; сам себя убил — нет; без оружия — нет", async () => {
@@ -95,7 +95,7 @@ describe("offerTrophyAfterKill: карточка после констатаци
   });
 });
 
-describe("awardTrophy: начисление ГМом после его решения", () => {
+describe("awardTrophy: начисление МИ после его решения", () => {
   it("Собиратель Трофеев: +1; пул растёт, не выше P.b", async () => {
     const killer = actorWith([TROPHY_TAKER()], { perBase: 40, value: 0 }); // P.b 4
     expect(await awardTrophy(killer, { inf: 20, decide: async () => true })).toMatchObject({ awarded: true, amount: 1, added: 1 });
@@ -117,13 +117,13 @@ describe("awardTrophy: начисление ГМом после его реше�
     expect(killer.system.trophyPoints.value).toBe(4);
   });
 
-  it("ГМ решил «не достойна» — ничего не записано", async () => {
+  it("МИ решил «не достойна» — ничего не записано", async () => {
     const killer = actorWith([TROPHY_TAKER()], { value: 1 });
     expect(await awardTrophy(killer, { inf: 50, decide: async () => false })).toMatchObject({ awarded: false, reason: "declined" });
     expect(killer.system.trophyPoints.value).toBe(1);
   });
 
-  it("решению ГМа передаются сумма и Inf цели (диалог показывает, что будет)", async () => {
+  it("решению МИ передаются сумма и Inf цели (диалог показывает, что будет)", async () => {
     const killer = actorWith([TROPHY_TAKER(), TRIUMPH()], { perBase: 90 });
     let seen = null;
     await awardTrophy(killer, { inf: 64, victimName: "Чудовище", decide: async info => { seen = info; return true; } });
@@ -131,7 +131,7 @@ describe("awardTrophy: начисление ГМом после его реше�
   });
 });
 
-describe("диалог ГМа", () => {
+describe("диалог МИ", () => {
   it("кнопки «Засчитать» / «Не достойна»: DialogV2 возвращает решение", async () => {
     const info = { amount: 2, inf: 45, victimName: "Чемпион", triumph: true, killerName: "Мастер Казней" };
     const p = trophyKillDecision(info);

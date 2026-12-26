@@ -29,7 +29,8 @@ export class NavigatorPowerData extends foundry.abstract.TypeDataModel {
       damage:      new StringField({ initial: "", label: "Урон" }),
       damageType:  new StringField({ initial: "energy", label: "Тип урона" }),
       penetration: num(0, "Пробитие"),
-      effect:      new StringField({ initial: "", label: "Эффект" })
+      effect:      new StringField({ initial: "", label: "Эффект" }),
+      bookSource:  new StringField({ initial: "", label: "Книга-источник" })
     };
   }
 }

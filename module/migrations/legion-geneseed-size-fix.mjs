@@ -136,7 +136,7 @@ async function migrateOneActorLegionGeneSeedSize(actor, sizeModByEffName, items 
  * зависят.
  */
 export async function migrateLegionGeneSeedSize({ tokensOnly = false } = {}) {
-  if (!game.user?.isGM) { ui.notifications?.warn("Правка Размера Геносемени: только для ГМа."); return; }
+  if (!game.user?.isGM) { ui.notifications?.warn("Правка Размера Геносемени: только для МИ."); return; }
   const sizeModByEffName = currentSizeModByEffName();
   let fixed = 0;
   let failed = 0;

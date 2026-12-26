@@ -6,19 +6,22 @@
   "system": {
     "hullClass": "Гранд-крейсеры",
     "sp": 69,
-    "rarity": 0,
+    "rarity": 4,
     "quality": "common",
     "qualityPicks": [],
     "qualityCustom": false,
-    "aspects": "Limited: Armored. Control Features: Navigation (Warp)/-10",
+    "aspects": "Limited (Armored), Control Features (−10/Navigation (Warp)), Vicious Design (2)",
     "description": "",
     "notes": "",
     "shipProps": [
       {
-        "key": "limited"
+        "key": "limited",
+        "rating": "Armored"
       },
       {
-        "key": "controlFeatures"
+        "key": "controlFeatures",
+        "rating": -10,
+        "rating2": "Navigation (Warp)"
       },
       {
         "key": "viciousDesign",
@@ -26,21 +29,23 @@
       }
     ],
     "hull": {
-      "spaceMax": 90,
+      "spaceMax": 94,
       "powerGen": 0,
       "turnArc": "45°",
-      "weaponCapacity": "Н1, ПБ2, ЛБ2, НП1",
-      "hullIntegrity": 85
+      "weaponCapacity": "Н1, НП1, ПБ2, ЛБ2",
+      "hullIntegrity": 85,
+      "crew": 134000
     },
     "chars": {
       "speed": 5,
       "manoeuvrability": 8,
-      "detection": 10,
+      "detection": 0,
       "voidShields": 0,
       "armour": 19,
-      "turretRating": 3
+      "turretRating": 3,
+      "hdw": 6
     },
-    "bookSource": "DoomBC — Книга Пустоты, Гранд-крейсеры, стр. 173-181"
+    "bookSource": "DoomBC — Книга Пустоты, Глава III: Корпуса, «Гранд-крейсеры», стр. 40"
   },
   "_id": "JMxtEa3hPPRJpLQJ",
   "effects": [],

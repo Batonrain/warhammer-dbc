@@ -1,0 +1,57 @@
+{
+  "name": "Гавань Безумия",
+  "type": "ritual",
+  "img": "icons/svg/book.svg",
+  "folder": "T6Kdq3KLL9MkY0xo",
+  "system": {
+    "notes": "",
+    "extraMods": [],
+    "conditionsGranted": [],
+    "description": "<p>Варп-разломы для последователей Хаоса — неприступная для псов лже-Императора крепость. Однако сложности в путешествиях по ним подвергают риску их жизни не меньше, чем столкновение с лоялистами. Для решения этой проблемы и был разработан ритуал Гавани Безумия.</p><p><strong>Требования:</strong> Запись (1), хаосит, Forbidden Lore (Warp) +0 или Forbidden Lore (Heresy) +10.</p><p><strong>Ассистенты:</strong> 0–4, Forbidden Lore (Warp) +0 или Forbidden Lore (Heresy) +0.</p>",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Ритуалы», стр. 178",
+    "source": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Ритуалы»",
+    "ritualType": "void",
+    "record": 1,
+    "assistMin": 0,
+    "assistMax": 4,
+    "procedure": "ритуалист в течение 5 смен работы (по одной в день), находясь в избранном варп-разломе, проводит освящение корпуса и палуб, настраивая судно на резонанс с этим регионом варпа. Подношения эти могут зависеть от характера варп-разлома, что может дать бонусы за резонанс (+10). Наличие у ритуалиста Psyniscience +0 также даёт бонус +10, как и Common Lore (выбранный варп-разлом). Если у него есть черта Navigator’s Gene, он получает +20 к итоговому тесту ритуала. За каждую единицу Inf.b. выше 6 ритуалист также получает +10 к тестам.\n\nВ конце пятой смены приносятся в жертву 1d10 CP, чья кровь и тела идут на освящение палуб. После этого делается тест Forbidden Lore (Warp)(I) −10 или Forbidden Lore (Heresy)(W) −20.",
+    "result": "корабль считает все зоны в конкретном варп-разломе Почти материумом, кроме самых неистовых и бурлящих варпом (по усмотрению МИ). Этот эффект можно снять лишь Ритуалом Очищения с дополнительным штрафом −10.",
+    "cost": "корабль получает 1d5 DP, а главный ритуалист теряет 1 очко Inf.",
+    "failureCost": "все участники получают 1d5 очков Порчи, а корабль — 1d10 DP. Этот ритуал можно будет провести вновь лишь после преодоления следующего Порога искажения корабля.",
+    "failureKind": "custom",
+    "noTest": false,
+    "testSkillScope": "group",
+    "testSkillKey": "forbiddenLore",
+    "testSpecialty": "Warp",
+    "testChar": "int",
+    "testMod": -10,
+    "rollPaths": [
+      {
+        "scope": "group",
+        "key": "forbiddenLore",
+        "specialty": "Heresy",
+        "char": "wp",
+        "mod": -20,
+        "label": ""
+      }
+    ],
+    "failureType": "other"
+  },
+  "_id": "awbvn9fy1gAl5Z6f",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!awbvn9fy1gAl5Z6f"
+}

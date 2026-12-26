@@ -1,0 +1,46 @@
+{
+  "name": "Control the Weak Mind / Контроль слабых разумов",
+  "type": "psychicPower",
+  "img": "systems/warhammer-dbc/assets/item-icons/psy-telepathy.svg",
+  "folder": "dbTDhBc03Nrs3Kds",
+  "system": {
+    "description": "<p>Псайкер подчиняет разум стрелка на вражеском корабле. Он выбирает одно орудие вражеского корабля, который находится не дальше чем в 1 ПЕ за каждый Успех. Это орудие сразу стреляет туда, куда укажет псайкер, хоть в пустоту, и не стреляет в следующий СХ своего корабля.</p>",
+    "notes": "Корабельная техника: изучать не нужно — доступна, когда выполнены требования (в хоре — у хормейстера). После манифестации псайкер получает 1d5−1 уровней Усталости. Эффект на корабли — МИ по тексту; в списке «Разобрать».",
+    "cost": 0,
+    "discipline": "telepathy",
+    "subtype": "Корабельная техника",
+    "powerType": "other",
+    "shootSubtype": "",
+    "extraTypes": [],
+    "requirement": "Compel",
+    "prRequired": 1,
+    "testChar": "wp",
+    "testMod": -40,
+    "action": "extended",
+    "range": "Корабль",
+    "sustainable": false,
+    "sustainAction": "free",
+    "damage": "",
+    "damageType": "energy",
+    "penetration": "0",
+    "effect": "Корабельная техника · Психотест: Психотест: W −40 · Треб.: Compel. Псайкер подчиняет разум стрелка на вражеском корабле. Он выбирает одно орудие вражеского корабля, который находится не дальше чем в 1 ПЕ за каждый Успех. Это орудие сразу стреляет туда, куда укажет псайкер, хоть в пустоту, и не стреляет в следующий СХ своего корабля.",
+    "bookSource": "DoomBC — Книга Пустоты, Глава XIV: Мистика, «Корабельные психотехники», стр. 182"
+  },
+  "_id": "8A2dSuBuuhLE69Rr",
+  "effects": [],
+  "sort": 0,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.365",
+    "systemId": "warhammer-dbc",
+    "systemVersion": "0.1.0",
+    "lastModifiedBy": null
+  },
+  "_key": "!items!8A2dSuBuuhLE69Rr"
+}

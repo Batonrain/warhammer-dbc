@@ -25,7 +25,7 @@ export class CoverBehaviorType extends foundry.data.regionBehaviors.RegionBehavi
       coverMod: new fields.NumberField({
         required: true, integer: true, initial: 0, nullable: false,
         label: "Модификатор атаки",
-        hint: "К порогу теста атаки по цели в этом Укрытии (обычно отрицательный — ГМ ставит по книжной таблице Укрытий, стр. 30-31)."
+        hint: "К порогу теста атаки по цели в этом Укрытии (обычно отрицательный — МИ ставит по книжной таблице Укрытий, стр. 30-31)."
       }),
       // AP укрытия (стр. 12, «Отскок» — wdbc-9wvm): отдельное от coverMod
       // число — та же зона Укрытия одновременно штрафует ПОРОГ атаки по цели

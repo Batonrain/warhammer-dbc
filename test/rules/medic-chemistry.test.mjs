@@ -69,7 +69,7 @@ describe("групповой Навык химии", () => {
   });
 });
 
-describe("запись через ГМа", () => {
+describe("запись через МИ", () => {
   const medic = { items: [T("Placebo / Плацебо"), T("Cook / Повар")] };
   it("пропускает Плацебо в пределах и отказывает без Таланта", () => {
     expect(checkTargetWrite({ kind: "medicChem", action: "placebo", rounds: 3 }, { initiatorOwned: true, initiator: medic }).ok).toBe(true);

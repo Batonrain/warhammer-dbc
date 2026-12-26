@@ -5,12 +5,13 @@
 import { esc } from "../helpers/utils.mjs";
 import { stationOf } from "../rules/vehicle.mjs";
 import { PEDAL_FLAG, hasPedalToMetal, pedalOf, pedalExpired } from "../rules/pedal-to-metal.mjs";
+import { actorsInPlay } from "../rules/psy-casters.mjs";
 
 const DRIVER_ROLES = ["driver", "pilot"];
 
 export async function usePedalToMetal(driver) {
   if (!driver || !hasPedalToMetal(driver)) return ui.notifications.warn("⚠️ У актора нет Таланта Педаль в Пол.");
-  const at = stationOf(driver.uuid, [...(game.actors ?? [])]);
+  const at = stationOf(driver.uuid, actorsInPlay());
   const role = String(at?.station?.role ?? "").trim().toLowerCase();
   if (!at || !DRIVER_ROLES.includes(role)) return ui.notifications.warn(`⚠️ ${driver.name} не за рулём: посадите его водителем на вкладке «Экипаж» машины.`);
   const vehicle = at.vehicle;

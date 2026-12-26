@@ -47,7 +47,7 @@ export class CelestialBodyData extends foundry.abstract.TypeDataModel {
       allegiance:         str("Принадлежность"),
       xenosSpecies:       str("Ксеносы"),
       xenosCustom:        str("Ксеносы (своё)"),
-      gmNotes:            html("Заметки ГМ"),
+      gmNotes:            html("Заметки МИ"),
       signal:             bool("Сигнал на карте"),
       scouted:            bool("Разведано"),
       revealed:           bool("Тайны раскрыты"),
@@ -82,7 +82,9 @@ export class CelestialBodyData extends foundry.abstract.TypeDataModel {
         xenotech:    res("Ксенотех"),
         heretek:     res("Еретех"),
         notes:       str("Заметки")
-      }, { label: "Ресурсы" })
+      }, { label: "Ресурсы" }),
+      // Тело вынесено в отдельный актор Планеты (V6-1) — его UUID; пусто — данные живут здесь.
+      planetUuid:         str("Актор планеты")
     };
   }
 }

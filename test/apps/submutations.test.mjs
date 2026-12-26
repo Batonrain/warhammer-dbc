@@ -111,7 +111,7 @@ describe("бросок субмутации", () => {
     expect(written(item)).toMatchObject({ name: "Нургл", god: "nurgle" });
   });
 
-  it("та же таблица без покровителя спрашивает ГМа", async () => {
+  it("та же таблица без покровителя спрашивает МИ", async () => {
     const item = mutationItem("Стальное Сердце");
     const done = rollSubmutation(item, { actor: owner(0) });
     await press("ok", { "#sm-pick": "Кхорн" });

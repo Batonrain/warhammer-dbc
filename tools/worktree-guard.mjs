@@ -3,8 +3,7 @@
 //  СТОРОЖ МЕСТА ДЛЯ WORKTREE (wdbc-ncm7): не завелась ли рабочая копия
 //  прямо внутри Data/systems/.
 //
-//  И `git-scribe` (шаг 7 git-цикла), и раздел «Git и трекер» скилла
-//  `dbc-workflow` создают временный worktree командой
+//  Раздел «Git и трекер» скилла `dbc-workflow` создаёт временный worktree командой
 //  `git worktree add <path> -b pr/<тема> origin/main` — БЕЗ абсолютного
 //  пути в примере. cwd сессии — это и есть Data/systems/warhammer-dbc
 //  (сама система лежит прямо в папке, которую Foundry сканирует на

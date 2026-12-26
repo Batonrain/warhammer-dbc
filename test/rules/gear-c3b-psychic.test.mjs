@@ -107,7 +107,7 @@ describe("Вихревая Подвеска, Шип Намтар, Кошмаро
     // Старая плоская форма не теряется.
     expect(nightmarescopeMarksAdd({ "Actor.v": 6 }, "Actor.w", 3)).toEqual([{ uuid: "Actor.w", value: 3 }]);
   });
-  it("ГМ-релей: Шип и Подвеска только у носителя предмета", () => {
+  it("МИ-релей: Шип и Подвеска только у носителя предмета", () => {
     const own = { initiatorOwned: true };
     expect(checkTargetWrite({ kind: "namtharThorn" }, { ...own, initiator: { items: [item("namtharThorn")] } }).ok).toBe(true);
     expect(checkTargetWrite({ kind: "namtharThorn" }, { ...own, initiator: { items: [] } }).ok).toBe(false);

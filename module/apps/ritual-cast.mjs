@@ -153,7 +153,8 @@ export function ritualThreshold(R, actor, item) {
 
   const charAdj = (skillOpt && testChar !== skillOpt.char)
     ? ((chars[testChar]?.total ?? 0) - (chars[skillOpt.char]?.total ?? 0)) : 0;
-  const baseVal = skillOpt ? skillOpt.total + charAdj : -20;
+  // Навыка нет — нетренированный тест: характеристика пути −20 (а не голые −20).
+  const baseVal = skillOpt ? skillOpt.total + charAdj : (chars[testChar]?.total ?? 0) - 20;
 
   const isCurse = R.type === "curse";
   const isSummonLike = ["summon", "dominion", "binding", "gate"].includes(R.type);
@@ -236,7 +237,7 @@ export function ritualThreshold(R, actor, item) {
   const threshold = baseVal + (R.gmMod || 0) + assistTotal + summonTotal + autoTotal + famVal + sympTotal + prBonus + numMod + extraTotal + demonMod + ringMod + fleshMod + grudgeMod;
 
   const rows = [
-    { label: skillOpt ? `${skillOpt.label} (${charAbbr(testChar)})` : "— навык —", val: baseVal, primary: true },
+    { label: skillOpt ? `${skillOpt.label} (${charAbbr(testChar)})` : `Навык не изучен (${charAbbr(testChar)} −20)`, val: baseVal, primary: true },
     { label: "Сложность ритуала", val: R.gmMod || 0 },
     ...(assistTotal ? [{ label: `Жертва ассистентов ×${sacrificed}`, val: assistTotal }] : []),
     ...(summonTotal ? [{ label: "Модификаторы призыва", val: summonTotal }] : []),
@@ -617,7 +618,7 @@ export async function castRitual(R, actor, {
   const veilGate = veilGateFn(item, actor);
   if (!veilGate.ok) {
     if (!game.user?.isGM) {
-      ui.notifications?.warn(`${ritualVeilMessage(veilGate, item?.name)} Попросите Мастера изменить Завесу или провести ритуал за вас.`);
+      ui.notifications?.warn(`${ritualVeilMessage(veilGate, item?.name)} Попросите МИ изменить Завесу или провести ритуал за вас.`);
       return null;
     }
     if (!await confirmVeil(veilGate, item?.name)) return null;
@@ -789,7 +790,7 @@ export async function castRitual(R, actor, {
   }
   const demonHtml = delayedHtml || (contest?.line ?? "") || ((success && R.demonName)
     ? `<div class="roll-threshold" style="font-size:0.85em;">Демон: <b>${esc(R.demonName)}</b>${R.type === "summon"
-      ? (budget ? ` — токены по ${deg} Успех(ам) размещает Мастер (сколько хватит Успехов).` : " — токен размещён на сцене.") : ""}</div>`
+      ? (budget ? ` — токены по ${deg} Успех(ам) размещает МИ (сколько хватит Успехов).` : " — токен размещён на сцене.") : ""}</div>`
     : "");
   // «Сразу после призыва Главный Ритуалист может провести Демоническое
   // Владычество над призванным демоном за свободное действие» — со всеми
@@ -870,7 +871,7 @@ async function castNoTestRitual(R, actor, { spawnDemonFn, bindWeaponFn, bindMoun
       const res = await bindWeaponFn(weapon.uuid, R.demonName, R.demonGod);
       // relayed — вселение ушло сокетом активному ГМу и выполнится у него;
       // утверждать «вселён» здесь нечестно, результат нам недоступен.
-      weaponHtml = `<div class="roll-threshold" style="font-size:0.85em;">Оруженосец ${res?.relayed ? "передан Мастеру для вселения в оружие" : "вселён в оружие"}: <b>${esc(weapon.name)}</b>${res?.ok === false ? ` — ${esc(res.reason || "не осквернено")}` : ""}</div>`;
+      weaponHtml = `<div class="roll-threshold" style="font-size:0.85em;">Оруженосец ${res?.relayed ? "передан МИ для вселения в оружие" : "вселён в оружие"}: <b>${esc(weapon.name)}</b>${res?.ok === false ? ` — ${esc(res.reason || "не осквернено")}` : ""}</div>`;
     } else {
       weaponHtml = `<div class="roll-threshold" style="font-size:0.85em;">Оружие для вселения не выбрано — Оруженосец остаётся в Истинной Форме.</div>`;
     }
@@ -885,7 +886,7 @@ async function castNoTestRitual(R, actor, { spawnDemonFn, bindWeaponFn, bindMoun
     const mountUuid = R.mountUuid || actor.system?.mount?.uuid || "";
     if (mountUuid) {
       const res = await bindMountFn(mountUuid, actor, R.demonName, R.demonGod);
-      mountHtml = `<div class="roll-threshold" style="font-size:0.85em;">${esc(R.demonName)} ${res?.relayed ? "передан Мастеру для вселения в скакуна/технику" : "вселён в скакуна/технику"}${res?.mountName ? `: <b>${esc(res.mountName)}</b>` : ""}${res?.ok === false ? ` — ${esc(res.reason || "не осквернено")}` : ""}</div>`;
+      mountHtml = `<div class="roll-threshold" style="font-size:0.85em;">${esc(R.demonName)} ${res?.relayed ? "передан МИ для вселения в скакуна/технику" : "вселён в скакуна/технику"}${res?.mountName ? `: <b>${esc(res.mountName)}</b>` : ""}${res?.ok === false ? ` — ${esc(res.reason || "не осквернено")}` : ""}</div>`;
     } else {
       mountHtml = `<div class="roll-threshold" style="font-size:0.85em;">Скакун/техника не выбраны — ${esc(R.demonName)} остаётся в Истинной Форме.</div>`;
     }

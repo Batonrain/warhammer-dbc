@@ -67,7 +67,7 @@ export const LOYALTY_REASONS = {
     adoringCrowds: true
   },
   other: {
-    label: "Другое (на усмотрение ГМа)",
+    label: "Другое (на усмотрение МИ)",
     failText: "Миньон проявляет своеволие или не до конца понимает приказ — что-то идёт не так.",
     combatFailControl: true
   }
@@ -77,7 +77,7 @@ export const LOYALTY_REASONS = {
 export const LOYALTY_SUCCESS_TEXT = "Миньон выполняет то, что ему приказано.";
 
 /** Текст перехвата контроля (стр. 113). */
-export const LOYALTY_COMBAT_FAIL_TEXT = "Провал в бою: ГМ перехватывает контроль над Миньоном до конца боя.";
+export const LOYALTY_COMBAT_FAIL_TEXT = "Провал в бою: МИ перехватывает контроль над Миньоном до конца боя.";
 
 /** Монозависимый ли Миньон (переброс неудачных тестов Лояльности). */
 export function hasMonodevotant(minion) {

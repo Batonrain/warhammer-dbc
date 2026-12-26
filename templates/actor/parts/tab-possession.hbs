@@ -174,7 +174,9 @@
       <div class="poss-gift-group-title">{{grp.group}}</div>
       <div class="poss-gift-list">
         {{#each grp.gifts as |g|}}
-        <div class="poss-gift {{#if g.active}}is-active{{/if}}" title="{{g.text}}">
+        <div class="poss-gift {{#if g.active}}is-active{{/if}}{{#if g.owned}} is-owned{{#unless g.active}} is-off{{/unless}}{{/if}}" title="{{g.text}}">
+          {{#if g.owned}}<button type="button" class="poss-gift-toggle {{#if g.active}}is-on{{/if}}" data-gift="{{g.name}}" {{#if g.locked}}disabled{{/if}}
+                  title="{{#if g.active}}Выключить Дар — остаётся на листе, но не действует{{else if g.locked}}Активных Даров уже {{../../possession.giftLimit}}: сначала выключите другой{{else}}Включить Дар{{/if}}{{#if ../../possession.manifested}} (полудействие){{/if}}"></button>{{/if}}
           {{#if g.active}}<span class="poss-gift-dot">⛧</span>{{/if}}
           <span class="poss-gift-name">{{g.name}}</span>
           <span class="poss-gift-cost">{{g.cost}}{{#if g.sym}} · С{{g.sym}}{{/if}}</span>

@@ -11,8 +11,8 @@
     "rarity": 1,
     "quality": "common",
     "hulls": "Крейсеры, Линейные крейсеры, Гранд-крейсеры, Линкоры",
-    "aspects": "Deadly Ramming: 1d10. Limited: носовые орудия. Armored: 4; нос",
-    "description": "",
+    "aspects": "Deadly Ramming (1d10), Armored (+4; нос)",
+    "description": "<p>Отличительная черта крейсеров и линкоров Имперского Флота, тяжёлые листы адамантия двадцатиметровой толщины, покрывающие нос судна.</p>",
     "notes": "",
     "essential": false,
     "external": false,
@@ -27,10 +27,9 @@
         "rating": "1d10"
       },
       {
-        "key": "limited"
-      },
-      {
-        "key": "armored"
+        "key": "armored",
+        "rating": 4,
+        "side": "prow"
       }
     ],
     "hull": {
@@ -56,7 +55,7 @@
       "range": 0,
       "arc": ""
     },
-    "bookSource": "DoomBC — Книга Пустоты, «Дополнительные», стр. 221-238"
+    "bookSource": "DoomBC — Книга Пустоты, Глава IV: Узлы, «Прочность», стр. 88"
   },
   "_id": "tsZ4A5A0hXpN7QRO",
   "effects": [],

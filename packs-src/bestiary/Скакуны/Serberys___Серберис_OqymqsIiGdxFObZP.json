@@ -530,7 +530,66 @@
       "ownership": {
         "default": 0
       },
-      "flags": {},
+      "flags": {
+        "warhammer-dbc": {
+          "mechanics": [
+            {
+              "id": "iCKF0U4KaIQgjva5",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "sUKthtBwHo1UaRsj",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "fear.immune",
+                  "label": "Иммунитет к Страху: тесты Страха проходятся автоматически",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                },
+                {
+                  "id": "ze0LCW8kZrglY3sl",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "suppression.immune",
+                  "label": "Иммунитет к Подавлению: тест проходится автоматически",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                },
+                {
+                  "id": "j4FZUH3G62oCIuiI",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "panic.immune",
+                  "label": "Иммунитет к Панике: тест проходится автоматически",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                },
+                {
+                  "id": "fjuNeGNVbKmOHA3I",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "psychic.mindImmune",
+                  "label": "Иммунитет к психосилам на разум (Мезмеризм, Иллюзионизм), если сам не пожелает",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
       "_stats": {
         "compendiumSource": null,
         "duplicateSource": null,
@@ -910,7 +969,30 @@
       "ownership": {
         "default": 0
       },
-      "flags": {},
+      "flags": {
+        "warhammer-dbc": {
+          "mechanics": [
+            {
+              "id": "7h3kUxNTdfNgLywM",
+              "operator": "AND",
+              "entries": [
+                {
+                  "id": "ngdT5TMdUVyns0ai",
+                  "kind": "capability",
+                  "group": null,
+                  "capabilityKey": "resist.sturdy",
+                  "label": "+20 к сопротивлению Борьбе/Оглушению, +30 к сопротивлению сбиванию/отбрасыванию",
+                  "code": "",
+                  "when": {
+                    "negate": false,
+                    "conditions": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
       "_stats": {
         "compendiumSource": null,
         "duplicateSource": null,

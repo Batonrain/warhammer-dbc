@@ -169,7 +169,7 @@ async function spellBreaker(actor, weaponUuid) {
       await eff.delete();
       lines.push(line(`<span class="roll-success">Нить разрублена:</span> с ${esc(target.name)} снят эффект «${esc(eff.name)}».`));
     } else {
-      lines.push(line(`<span class="roll-success">Нить разрублена:</span> ГМ — снимите с ${esc(target.name)} эффект «${esc(eff.name)}» (нет прав на цель).`));
+      lines.push(line(`<span class="roll-success">Нить разрублена:</span> МИ — снимите с ${esc(target.name)} эффект «${esc(eff.name)}» (нет прав на цель).`));
     }
   }
   await infoCard(actor, `Разрушитель Чар → ${target.name}`, lines, { icon: "✂", rolls: [mine.roll, theirs.roll] });
@@ -202,7 +202,7 @@ async function syncSharedInitiative(actor, memberUuids) {
   });
   const list = near.filter(c => picked?.includes?.(c.id));
   if (!list.length) return;
-  if (!game.user.isGM && list.some(c => !c.isOwner)) return ui.notifications.warn("⚠️ Менять Инициативу чужих бойцов может ГМ.");
+  if (!game.user.isGM && list.some(c => !c.isOwner)) return ui.notifications.warn("⚠️ Менять Инициативу чужих бойцов может МИ.");
   const avg = sharedInitiative([me, ...list].map(c => c.initiative));
   for (const c of [me, ...list]) await combat.setInitiative(c.id, avg);
   await infoCard(actor, "Общее Сознание", [

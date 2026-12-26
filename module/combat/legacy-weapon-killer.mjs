@@ -9,6 +9,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { LEGACY_KILLER_FELLING_FLAG } from "../rules/legacy-weapon.mjs";
+import { worldAndTokenActors } from "../migrations/unlinked-tokens.mjs";
 
 /**
  * Снимает временный грант Felling Убийцы со всех Оружий Наследия участников
@@ -26,7 +27,7 @@ export async function clearLegacyKillerBuffs(combat) {
  * (apps/game-session.mjs), тем же тактом, что breakBloodFlameOnSceneEnd.
  */
 export async function revertLegacyKillerOnSceneEnd() {
-  for (const actor of game.actors ?? []) await revertLegacyKillerFelling(actor);
+  for (const actor of worldAndTokenActors()) await revertLegacyKillerFelling(actor);
 }
 
 async function revertLegacyKillerFelling(actor) {

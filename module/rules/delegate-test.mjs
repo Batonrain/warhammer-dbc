@@ -62,7 +62,7 @@ export function myLikelyActor() {
 export async function requestDelegatedTest({ requesterActor, executorActor, effectTargetActor, kind, label, buttonLabel, extra = {} }) {
   const owner = activeOwnerOf(executorActor);
   if (!owner) {
-    ui.notifications?.warn(`У «${executorActor?.name ?? "исполнителя"}» нет активного игрока-владельца — попросите ГМа выполнить тест вручную.`);
+    ui.notifications?.warn(`У «${executorActor?.name ?? "исполнителя"}» нет активного игрока-владельца — попросите МИ выполнить тест вручную.`);
     return false;
   }
   const payload = { kind, targetActorUuid: effectTargetActor.uuid, requesterActorUuid: requesterActor?.uuid ?? null, executorActorUuid: executorActor.uuid, ...extra };

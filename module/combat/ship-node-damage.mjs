@@ -15,7 +15,9 @@
 //  как module/combat/armor-properties.mjs.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const ENGINE_KINDS = ["drive", "warp"];
+// Книга Пустоты v4: Fragile Engine — криты «Поломка маневровых двигателей» и
+// «Отказ двигателей», то есть плазменный двигатель; варп-двигатель не в счёт.
+const ENGINE_KINDS = ["drive"];
 
 /**
  * @param {{key:string, rating?:number, def:object}[]} props  resolveShipProps(item)
@@ -28,7 +30,12 @@ const ENGINE_KINDS = ["drive", "warp"];
 export async function resolveNodeDamage(props, kind, oldStatus, newStatus, rollFn) {
   if (oldStatus === newStatus) return {};
 
-  // Хрупкий Двигатель: крит по двигателю/варп-двигателю всегда считается как
+  // Автономное питание (Книга Пустоты v4): узел никогда не бывает Обесточен.
+  if (newStatus === "unpowered" && props.some(p => p.key === "unpowered")) {
+    return { revertStatus: oldStatus, note: "Автономное питание: узел не обесточивается." };
+  }
+
+  // Хрупкий Двигатель: крит по плазменному двигателю всегда считается как
   // разрушение (результат 8–10 таблицы «Пролом в корпусе»), не «Повреждён».
   if (newStatus === "damaged" && ENGINE_KINDS.includes(kind) && props.some(p => p.key === "fragileEngine")) {
     return { forceStatus: "destroyed", note: "Хрупкий Двигатель: повреждение сразу считается разрушением." };

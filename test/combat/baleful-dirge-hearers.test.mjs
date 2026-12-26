@@ -41,7 +41,7 @@ describe("Мрачный Плач — кто слышит", () => {
     expect(html).not.toContain("Далеко");
   });
 
-  it("спрятанный ГМом токен не называется; имя — токена, а не актора", async () => {
+  it("спрятанный МИ токен не называется; имя — токена, а не актора", async () => {
     const singer = actor("Певец", { items: [DIRGE] });
     const sTok = token(singer, 0);
     singer.getActiveTokens = () => [sTok];

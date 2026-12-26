@@ -28,7 +28,7 @@ import { runCardOnce } from "./card-once.mjs";
 export const CLOBBER_CARD_FLAG = "clobberRolled";
 
 /** Типы акторов, которых нельзя «сбить с ног»: техника, Орды, корабли, отряды, построения. */
-const NOT_KNOCKABLE = new Set(["vehicle", "horde", "ship", "starSystem", "squad", "formation"]);
+const NOT_KNOCKABLE = new Set(["vehicle", "horde", "ship", "starSystem", "planet", "squad", "formation"]);
 
 /**
  * Что предложить на карточке попадания метательным.

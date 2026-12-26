@@ -75,7 +75,7 @@ export async function corruptedNoosphereDrain(techPriest, lord, before, after) {
   const can = globalThis.game?.user?.isGM || lord.isOwner;
   if (can && value < max) await lord.update({ "system.cognition.value": value + 1 });
   await say(techPriest, "Порченная Ноосфера", [
-    `Когниция опустилась до 0 в ауре ${esc(lord.name)} — Лорд получает 1 Когницию${can ? (value < max ? ` (${value} → ${value + 1})` : " (но уже на максимуме)") : " — Мастер, прибавьте её Лорду"}.`
+    `Когниция опустилась до 0 в ауре ${esc(lord.name)} — Лорд получает 1 Когницию${can ? (value < max ? ` (${value} → ${value + 1})` : " (но уже на максимуме)") : " — МИ, прибавьте её Лорду"}.`
   ]);
 }
 

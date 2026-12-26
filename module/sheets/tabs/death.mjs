@@ -285,10 +285,10 @@ async function _resolveFateSave(actor, kind, cfg, { eternalWarrior = null, confi
       updates["system.wounds.value"] = back.value;
       updates["system.wounds.critical"] = back.critical;
       lines.push(`Смертельный удар откатан — Раны возвращены к <b>${back.value}</b>${back.critical ? ` (крит. ${back.critical})` : ""}, как до попадания. `
-        + "Потерю конечностей и прочие последствия этого удара ГМ снимает руками.");
+        + "Потерю конечностей и прочие последствия этого удара МИ снимает руками.");
     } else {
       Object.assign(updates, _healToZero(actor));
-      if (cause === "toughness") lines.push("Смерть от падения T до 0 — сколько урона в T вернуть, решает ГМ.");
+      if (cause === "toughness") lines.push("Смерть от падения T до 0 — сколько урона в T вернуть, решает МИ.");
     }
     if (cause === "suffocating") lines.push("До конца сцены персонаж чудом может дышать в вакууме, под водой или в удушающей хватке.");
   } else {
@@ -309,7 +309,7 @@ async function _resolveFateSave(actor, kind, cfg, { eternalWarrior = null, confi
       lines.push(`Inf ${newValue} ≥ ${DIVINE_TELEPORT_MIN_INF}: если есть безопасная база (крепость, корабль, логово) — можно чудом перенестись туда.`);
     }
     lines.push(`<button type="button" class="wh-divine-protection-lift" data-actor-uuid="${esc(actor.uuid ?? "")}">`
-      + "Снять Защиту досрочно (ГМ: остался во власти врагов без союзников)</button>");
+      + "Снять Защиту досрочно (МИ: остался во власти врагов без союзников)</button>");
   }
   await _postCard(actor, title, lines, allRolls);
 }
@@ -459,7 +459,7 @@ export async function doResurrect(actor) {
   });
   await _postCard(actor, "Воскрешение", [
     "Кардиомонитор перезапущен вручную — персонаж воскрешён.",
-    "Формулы в книге для этого нет (стр. 233 — чистый нарратив): что, как и какой ценой его вернуло, решают ГМ и игроки."
+    "Формулы в книге для этого нет (стр. 233 — чистый нарратив): что, как и какой ценой его вернуло, решают МИ и игроки."
   ]);
 }
 

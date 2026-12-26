@@ -813,3 +813,8 @@
   fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round;
 }
 .warhammer-dbc .body-implants .imp-bone-j { fill: currentColor; opacity: 0.8; }
+
+/* Хирургеон полосой под Био-сканом (Сергей 25.12): строка во всю ширину колонки, подпись рядом. */
+.warhammer-dbc .bc-surgeon-btn--under { width: 100%; min-height: 0; flex: 0 0 auto; flex-direction: row; gap: 10px; padding: 8px 12px; }
+.warhammer-dbc .bc-surgeon-btn--under .bc-surgeon-ic { width: 26px; height: 26px; }
+.warhammer-dbc .bc-surgeon-btn--under .bc-surgeon-btn-label { font-size: 0.84em; letter-spacing: 1.5px; }
