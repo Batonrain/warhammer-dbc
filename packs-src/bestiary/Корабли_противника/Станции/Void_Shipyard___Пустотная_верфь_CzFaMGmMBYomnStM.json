@@ -27,7 +27,7 @@
       "population": 100,
       "morale": 100,
       "moraleMax": 100,
-      "rating": "Искусный (40)"
+      "rating": "Искусный"
     },
     "officers": [],
     "history": {
@@ -46,7 +46,7 @@
       "type": "shipHull",
       "img": "icons/svg/item-bag.svg",
       "system": {
-        "hullClass": "Пустотная верфь HI: 150",
+        "hullClass": "Пустотная верфь",
         "sp": 0,
         "rarity": 0,
         "quality": "common",

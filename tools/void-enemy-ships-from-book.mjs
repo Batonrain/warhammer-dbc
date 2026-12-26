@@ -19,7 +19,7 @@ import { createHash } from "node:crypto";
 import { packFileName } from "./pack-file-name.mjs";
 import { parseShipProps } from "../module/constants/ship-components.mjs";
 import { prepareShipDerived } from "../module/rules/ship.mjs";
-import { WC_CODE } from "../module/constants/ship.mjs";
+import { WC_CODE, CREW_RATING_TABLE } from "../module/constants/ship.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const OUT = path.join(ROOT, "packs-src/bestiary/Корабли_противника");
@@ -312,6 +312,27 @@ function nodeItems(r, actorId) {
 const SHIP_TYPE = [[/линкор|сфер|луна/i, "battleship"], [/гранд/i, "grandCruiser"], [/лёгкий крейсер|легкий крейсер/i, "lightCruiser"],
   [/крейсер|касмал|крузер|булыг/i, "cruiser"], [/фрегат|эсминец/i, "frigate"], [/рейдер/i, "raider"], [/транспорт/i, "transport"]];
 
+/** Выучка «Ветеранский (50)» → подпись списка на листе (CREW_RATING_TABLE): чужую форма листа стирала. */
+export const crewRating = raw => CREW_RATING_TABLE.find(r => r.skill === Number(String(raw).match(/\d+/)?.[0]))?.label ?? "";
+
+/** Класс корпуса из шапки профиля → класс библиотеки корпусов («Крейсер» → «Крейсеры»); у станций хвост «HI: N» лишний. */
+const HULL_CLASS = { "Фрегат": "Фрегаты", "Крейсер": "Крейсеры", "Лёгкий крейсер": "Лёгкие крейсеры", "Рейдер": "Рейдеры", "Транспорт": "Транспорты",
+  "Линейный крейсер": "Линейные крейсеры", "Боевая сфера линкор": "Линкоры", "Баивая луна": "Линкоры" };
+export const hullClassOf = raw => { const c = String(raw ?? "").replace(/\s*HI:.*$/, "").trim(); return HULL_CLASS[c] ?? c; };
+
+/** Происхождение: по нему считается броня сторон (rules/ship-armour.mjs), поэтому станции орков и некронов названы. */
+const originOf = r => (r.section !== "Станции" ? r.section : /некрон/i.test(r.name) ? "Станции (некроны)" : /^Ork /.test(r.name) ? "Станции (орки)" : r.section);
+
+/** Торпеды к аппаратам профиля: полная крюйт-камера (в профиле не указана — один залп); у рак'голов абордажные (гл. XVI). */
+function torpedoItem(r, weapons, actorId) {
+  const tubes = weapons.filter(w => w.system.weapon?.wType === "torpedo");
+  if (!tubes.length) return [];
+  const quantity = tubes.reduce((n, w) => n + (Number(w.system.weapon.gr) || Number(w.system.weapon.strength) || 0), 0);
+  const boarding = /рак.?гол/i.test(r.section);
+  return [finishItem({ name: boarding ? "Абордажная торпеда" : "Плазменная торпеда", type: "torpedo",
+    system: { warhead: boarding ? "boarding" : "plasma", navSystem: boarding ? "guided" : "standard", quantity, description: "", notes: "" } }, actorId, "torpedo")];
+}
+
 /** Актор-корабль по профилю. */
 export function buildActor(r, folder) {
   const _id = shipId(r.name);
@@ -319,13 +340,13 @@ export function buildActor(r, folder) {
   const nodes = nodeItems(r, _id);
   const weapons = r.weapons.flatMap((w, i) => weaponItems(w, _id, i, r.paras));
   const hullSrc = hullHit ? structuredClone(hullHit.doc) : { name: `Корпус: ${ruOf(r.name)}`, type: "shipHull", img: "icons/svg/item-bag.svg",
-    system: { hullClass: r.hullClass, sp: 0, rarity: 0, quality: "common", aspects: "", description: "", notes: "", shipProps: [], bookSource: SOURCE } };
+    system: { hullClass: hullClassOf(r.hullClass), sp: 0, rarity: 0, quality: "common", aspects: "", description: "", notes: "", shipProps: [], bookSource: SOURCE } };
   const hs = hullSrc.system;
   hs.quality = "common"; hs.qualityCustom = false; hs.shipProps = [];   // свойства корпуса уже в числах профиля (†)
   hs.hull = { spaceMax: 0, powerGen: 0, turnArc: r.turn || "—", weaponCapacity: r.crew.wc, hullIntegrity: 0 };
   hs.chars = Object.fromEntries([...CHAR_KEYS, "hdw"].map(k => [k, 0]));
   const hullItem = finishItem(hullSrc, _id, "hull");
-  const items = [hullItem, ...nodes.items, ...weapons];
+  const items = [hullItem, ...nodes.items, ...weapons, ...torpedoItem(r, weapons, _id)];
 
   // Сколько дают узлы — столько вычесть из Корпуса, чтобы итог совпал с профилем.
   const sys0 = { hullIntegrity: { value: r.hi }, supplies: { value: 6 }, history: {}, spirit: {} };   // целый корабль: не полуразрушен
@@ -368,9 +389,9 @@ export function buildActor(r, folder) {
   ].filter(Boolean).join("");
   const shipType = r.station ? "other" : (SHIP_TYPE.find(([re]) => re.test(r.hullClass))?.[1] ?? "other");
   return { name: r.name, type: "ship", img: "systems/warhammer-dbc/assets/actor-icons/ship.svg", folder,
-    system: { shipType, shipRelation: "enemy", voidShieldsDown: false, origin: r.section, captain: "", influence: 0, spMax: d.sp.spent, passengersAboard: 0,
+    system: { shipType, shipRelation: "enemy", voidShieldsDown: false, origin: originOf(r), captain: "", influence: 0, spMax: d.sp.spent, passengersAboard: 0,
       supplies: { value: 6 }, defilement: 0, crewIsChaos: /хаос/i.test(r.section), gallerpoxInfected: false, distortions: [],
-      hullIntegrity: { value: r.hi, max: r.hi }, crew: { population: r.crew.cp.value || 100, morale: r.crew.cm.value || 100, moraleMax: r.crew.cm.max || 100, rating: r.crew.cr },
+      hullIntegrity: { value: r.hi, max: r.hi }, crew: { population: r.crew.cp.value || 100, morale: r.crew.cm.value || 100, moraleMax: r.crew.cm.max || 100, rating: crewRating(r.crew.cr) },
       officers: [], history: { key: "", shipProps: [] }, spirit: { key: "", shipProps: [] }, notes },
     items, prototypeToken: token(r.name), _id, effects: [], sort: 0, ownership: { default: 0 }, flags: {}, _stats: STATS, _key: `!actors!${_id}`,
     unmatched: nodes.unmatched, hdwBook: r.chars.hdw };

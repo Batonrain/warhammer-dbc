@@ -14,7 +14,7 @@
     "extraTypes": [],
     "requirement": "Psyker, Forbidden Lore (Psykers) +10",
     "prRequired": 1,
-    "testChar": "per",
+    "testChar": "psyniscience",
     "testMod": 0,
     "action": "extended",
     "range": "Корабль",

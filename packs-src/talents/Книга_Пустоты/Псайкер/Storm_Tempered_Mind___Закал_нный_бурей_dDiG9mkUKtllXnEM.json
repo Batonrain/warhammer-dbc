@@ -10,7 +10,8 @@
     "tier": 1,
     "requirement": "Astral Telepathy, W 35",
     "aptitudes": [
-      "wp"
+      "wp",
+      "psyker"
     ],
     "aptSource": "",
     "aspirations": [],

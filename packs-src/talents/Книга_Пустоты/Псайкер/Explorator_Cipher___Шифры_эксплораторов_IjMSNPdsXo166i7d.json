@@ -10,7 +10,8 @@
     "tier": 1,
     "requirement": "Dream Deciphering, Tech-Use",
     "aptitudes": [
-      "int"
+      "int",
+      "psyker"
     ],
     "aptSource": "",
     "aspirations": [],

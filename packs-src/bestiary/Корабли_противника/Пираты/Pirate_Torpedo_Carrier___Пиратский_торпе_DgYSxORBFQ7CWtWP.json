@@ -27,7 +27,7 @@
       "population": 100,
       "morale": 98,
       "moraleMax": 98,
-      "rating": "Умелый (30)"
+      "rating": "Умелый"
     },
     "officers": [],
     "history": {
@@ -936,6 +936,36 @@
         "default": 0
       },
       "_key": "!actors.items!DgYSxORBFQ7CWtWP.nXrY9BOdF5dCHn4N"
+    },
+    {
+      "name": "Плазменная торпеда",
+      "type": "torpedo",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "warhead": "plasma",
+        "navSystem": "standard",
+        "quantity": 34,
+        "description": "",
+        "notes": ""
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "m999QMt5YY2EjeSi",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!DgYSxORBFQ7CWtWP.m999QMt5YY2EjeSi"
     }
   ],
   "prototypeToken": {

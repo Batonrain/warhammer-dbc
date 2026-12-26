@@ -10,7 +10,8 @@
     "tier": 3,
     "requirement": "PR 8 или Forbidden Lore (Warp) +30",
     "aptitudes": [
-      "wp"
+      "wp",
+      "psyker"
     ],
     "aptSource": "",
     "aspirations": [],

@@ -27,7 +27,7 @@
       "population": 100,
       "morale": 101,
       "moraleMax": 101,
-      "rating": "Ветеранский (50)"
+      "rating": "Ветераны"
     },
     "officers": [],
     "history": {
@@ -46,7 +46,7 @@
       "type": "shipHull",
       "img": "icons/svg/item-bag.svg",
       "system": {
-        "hullClass": "Крейсер",
+        "hullClass": "Крейсеры",
         "sp": 0,
         "rarity": 0,
         "quality": "common",
@@ -811,6 +811,36 @@
         "default": 0
       },
       "_key": "!actors.items!GlfHmJhXoTjhNGdE.eJ5wer5vIUEqev8p"
+    },
+    {
+      "name": "Плазменная торпеда",
+      "type": "torpedo",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "warhead": "plasma",
+        "navSystem": "standard",
+        "quantity": 15,
+        "description": "",
+        "notes": ""
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "lDNlxzy5IXhTdaIy",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!GlfHmJhXoTjhNGdE.lDNlxzy5IXhTdaIy"
     }
   ],
   "prototypeToken": {

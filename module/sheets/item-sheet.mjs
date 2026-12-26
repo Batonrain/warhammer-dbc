@@ -62,7 +62,7 @@ import { WEAPON_PROPERTIES,
 import { SHIP_PROPERTIES,
          SHIP_PROPERTIES_LIST }                      from "../constants/ship-properties.mjs";
 import { buildCargoTypeOptions, getCargoType }       from "../constants/ship.mjs";
-import { TORPEDO_WARHEADS, TORPEDO_NAV_SYSTEMS, torpedoProfile } from "../constants/ship-combat.mjs";
+import { TORPEDO_WARHEADS, TORPEDO_NAV_SYSTEMS, getTorpedoWarhead, getTorpedoNav, torpedoPartCargo, torpedoProfile } from "../constants/ship-combat.mjs";
 import { DISEASE_GODS } from "../constants/diseases.mjs";
 import { celestialBodyContext }                from "./celestial-body-context.mjs";
 import { setRouteSlot, resolveLinkedSystem, pickStarSystemDialog, generateRouteTraitsDialog, resolveRouteRows }
@@ -1419,8 +1419,8 @@ export class WarhammerItemSheet
       const navLabel = (TORPEDO_NAV_SYSTEMS.find(n => n.id === sysT.navSystem) || {}).label || "";
       const navNeeded = sysT.navSystem !== "standard";   // Стандартная — в комплекте с боеголовкой
       if (parent && parent.type === "ship") {
-        const whCargo  = parent.items.find(i => i.type === "cargo" && i.name === `Боеголовка: ${whLabel}`);
-        const navCargo = parent.items.find(i => i.type === "cargo" && i.name === `Система наведения: ${navLabel}`);
+        const whCargo  = torpedoPartCargo(parent.items, getTorpedoWarhead(sysT.warhead), "Боеголовка");
+        const navCargo = torpedoPartCargo(parent.items, getTorpedoNav(sysT.navSystem), "Система наведения");
         context.torpedoStock = {
           onShip: true, navNeeded,
           whName: `Боеголовка: ${whLabel}`, navName: `Система наведения: ${navLabel}`,
@@ -1924,8 +1924,8 @@ export class WarhammerItemSheet
     const whLabel  = (TORPEDO_WARHEADS.find(t => t.id === sysT.warhead) || {}).label || "";
     const navLabel = (TORPEDO_NAV_SYSTEMS.find(nv => nv.id === sysT.navSystem) || {}).label || "";
     const navNeeded = sysT.navSystem !== "standard";
-    const whCargo  = parent.items.find(i => i.type === "cargo" && i.name === `Боеголовка: ${whLabel}`);
-    const navCargo = navNeeded ? parent.items.find(i => i.type === "cargo" && i.name === `Система наведения: ${navLabel}`) : null;
+    const whCargo  = torpedoPartCargo(parent.items, getTorpedoWarhead(sysT.warhead), "Боеголовка");
+    const navCargo = navNeeded ? torpedoPartCargo(parent.items, getTorpedoNav(sysT.navSystem), "Система наведения") : null;
     const whQty  = whCargo  ? (Number(whCargo.system.quantity)  || 0) : 0;
     const navQty = navCargo ? (Number(navCargo.system.quantity) || 0) : 0;
     if (!whCargo || whQty < n)

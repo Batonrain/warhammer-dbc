@@ -12,7 +12,7 @@ const by = n => rows.find(r => r.name.startsWith(n));
 
 describe("псайкана Книги Пустоты v4", () => {
   it("психотест и урон из строки книги", () => {
-    expect(parseTest("Psyniscience(P) −20")).toEqual({ testChar: "per", testMod: -20 });
+    expect(parseTest("Psyniscience(P) −20")).toEqual({ testChar: "psyniscience", testMod: -20 });   // тест Навыка, не голое P
     expect(parseTest("W +0 vs W +0")).toEqual({ testChar: "wp", testMod: 0 });
     expect(parseDamage("получает 1d5 +PR E урона, Pen 6+PR, и")).toMatchObject({ damage: "1d5+PR", damageType: "energy", penetration: "6+PR", plusFatigue: false });
     expect(parseDamage("наносит 1d10 +PR + уровень Усталости цели E урона, Pen 4+PR")).toMatchObject({ damage: "1d10+PR", plusFatigue: true });

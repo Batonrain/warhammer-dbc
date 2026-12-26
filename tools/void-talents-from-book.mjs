@@ -25,7 +25,7 @@ const DRY = process.argv.includes("--dry");
 const APT = {
   WS: "ws", BS: "bs", S: "s", T: "t", A: "ag", I: "int", P: "per", W: "wp",
   F: "fel", Inf: "inf", FC: "fieldcraft", Fin: "finesse", Def: "defence",
-  Off: "offence", Gen: "general", Soc: "social", Knw: "knowledge", Tec: "tech", Psi: "psyker"
+  Off: "offence", Gen: "general", Soc: "social", Knw: "knowledge", Tec: "tech", Psi: "psyker", Psy: "psyker"
 };
 const GOD = { N: "Нургл", T: "Тзинч", U: "Неделимый", K: "Кхорн", S: "Слаанеш" };
 

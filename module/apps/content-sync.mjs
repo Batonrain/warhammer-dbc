@@ -98,7 +98,7 @@ const EFFECTS_BASELINE_PATH = "contentSync.effectsBaseline";
 /** Виртуальный путь названия предмета. */
 export const NAME_PATH = "@name";
 const NAME_BASELINE_PATH = "contentSync.nameBaseline";
-const NAME_SYNC_TYPES = new Set(["component", "smallCraft"]);
+const NAME_SYNC_TYPES = new Set(["component", "smallCraft", "shipHull", "cargo"]);
 
 /** Список эффектов документа: настоящая коллекция Foundry или простой массив. */
 function effectDocs(doc) {

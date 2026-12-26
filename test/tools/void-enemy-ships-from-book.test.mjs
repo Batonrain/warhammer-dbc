@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { readProfiles, buildActor, findNode, profileByHull, linkSquadronTable } from "../../tools/void-enemy-ships-from-book.mjs";
 import { prepareShipDerived } from "../../module/rules/ship.mjs";
+import { CREW_RATING_TABLE } from "../../module/constants/ship.mjs";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const book = JSON.parse(fs.readFileSync(path.join(root, "packs-src/books/void.json"), "utf8"));
@@ -34,6 +35,19 @@ describe("корабли противника из гл. XVI", () => {
       if (d.hullIntegrityMax !== r.hi) bad.push(`${r.name}: HI ${d.hullIntegrityMax} ≠ ${r.hi}`);
     }
     expect(bad).toEqual([]);
+  });
+
+  it("лист понимает Выучку и класс корпуса, аппараты заряжены торпедами", () => {
+    const labels = CREW_RATING_TABLE.map(r => r.label), bad = [];
+    for (const r of rows) {
+      const a = buildActor(r, "F"), hull = a.items.find(i => i.type === "shipHull");
+      if (a.system.crew.rating && !labels.includes(a.system.crew.rating)) bad.push(`${r.name}: Выучка ${a.system.crew.rating}`);
+      if (/HI:/.test(hull.system.hullClass)) bad.push(`${r.name}: класс ${hull.system.hullClass}`);
+      const tubes = a.items.some(i => i.type === "component" && i.system.weapon?.wType === "torpedo" && i.system.kind === "weapon");
+      if (tubes !== a.items.some(i => i.type === "torpedo" && i.system.quantity > 0)) bad.push(`${r.name}: торпеды`);
+    }
+    expect(bad).toEqual([]);
+    expect(rows.map(r => buildActor(r, "F").system.crew.rating).filter(Boolean)).toHaveLength(66);
   });
 
   it("узлы находятся по имени книги v4, синонимы и размер корпуса учтены", () => {

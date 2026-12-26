@@ -10,7 +10,8 @@
     "tier": 3,
     "requirement": "Astral Telepathy, Astral Listener, Psyniscience +10",
     "aptitudes": [
-      "per"
+      "per",
+      "psyker"
     ],
     "aptSource": "",
     "aspirations": [],

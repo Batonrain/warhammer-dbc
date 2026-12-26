@@ -27,7 +27,7 @@
       "population": 100,
       "morale": 100,
       "moraleMax": 100,
-      "rating": "Ветеранский (50)"
+      "rating": "Ветераны"
     },
     "officers": [],
     "history": {
@@ -46,7 +46,7 @@
       "type": "shipHull",
       "img": "icons/svg/item-bag.svg",
       "system": {
-        "hullClass": "Орбитальная крепость-монастырь HI: 300",
+        "hullClass": "Орбитальная крепость-монастырь",
         "sp": 0,
         "rarity": 0,
         "quality": "common",
@@ -1529,6 +1529,36 @@
         "default": 0
       },
       "_key": "!actors.items!tEM7WSJgTot6h51V.BBgbhCSAVBFhFgBg"
+    },
+    {
+      "name": "Плазменная торпеда",
+      "type": "torpedo",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "warhead": "plasma",
+        "navSystem": "standard",
+        "quantity": 84,
+        "description": "",
+        "notes": ""
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "gAEv0nEG7MLmUquV",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!tEM7WSJgTot6h51V.gAEv0nEG7MLmUquV"
     }
   ],
   "prototypeToken": {

@@ -43,18 +43,21 @@ export function getShipCrit(roll) {
   return SHIP_CRIT_TABLE.find(c => v >= c.min && v <= c.max) || null;
 }
 
-// Боеголовки торпед: dmg/crit (порог на кубике)/rng/tp (Terminal Penetration —
-// игнор брони), special — текст особых эффектов.
+// Боеголовки торпед (Книга Пустоты v4, гл. XIII): dmg/crit (порог на кубике)/rng/tp (Terminal
+// Penetration), ignoreArmour — Penetrating (Armour), hits — сколько попаданий dmg наносит одна
+// торпеда (урон складывается), special — текст особых эффектов, cargo — английское имя груза в паке.
+// Циклонные (Экстерминатус) бьют только по планете — в стрельбе по кораблям их нет.
 export const TORPEDO_WARHEADS = [
-  { id: "plasma",   label: "Плазменная",        spd: 10, dmg: "2d10+14",  crit: 10, rng: 60, tp: 3, r: 1, special: "" },
-  { id: "boarding", label: "Абордажная",        spd: 10, dmg: "2d10+11",  crit: 0,  rng: 60, tp: 2, r: 2, special: "" },
-  { id: "melta",    label: "Мельта",            spd: 10, dmg: "2d10+15",  crit: 9,  rng: 60, tp: 4, r: 3, special: "" },
-  { id: "virus",    label: "Вирусная",          spd: 10, dmg: "2d10+10",  crit: 0,  rng: 60, tp: 1, r: 4, special: "" },
-  { id: "vortex",   label: "Вортексная",        spd: 10, dmg: "2d10+5",   crit: 6,  rng: 60, tp: 5, r: 5, special: "" },
-  { id: "atomic",   label: "Атомная",           spd: 10, dmg: "(1d10+5)*6", crit: 7, rng: 60, tp: 0, r: 4, special: "Хранение требует ритуалов; при Повреждении торпедных аппаратов — мгновенно уничтожается. Tech-Use(−10): провал → корабль получает половину урона." },
-  { id: "drukhari", label: "Кровопийца (друкхари)", spd: 10, dmg: "",     crit: 0,  rng: 60, tp: 0, r: 5, special: "Цель: −2 SPD и −30 к броскам на увеличение скорости за каждую попавшую торпеду. Снять — экстренным ремонтом (1 торпеда +1 за 2 СУ)." },
-  { id: "sonic",    label: "Звуковая (эльдар)", spd: 10, dmg: "2d10+5",   crit: 10, rng: 20, tp: 0, r: 5, special: "Урон игнорирует броню." },
-  { id: "hacker",   label: "Взломщик",          spd: 10, dmg: "",         crit: 0,  rng: 60, tp: 0, r: 4, special: "1d5 (+1 за СУ) случайных систем выводятся из строя хакерской атакой." }
+  { id: "plasma",   label: "Плазменная",        spd: 10, dmg: "2d10+14",  crit: 10, rng: 60, tp: 3, r: 1, special: "", cargo: "Plasma Warhead" },
+  { id: "boarding", label: "Абордажная",        spd: 10, dmg: "2d10+11",  crit: 0,  rng: 60, tp: 2, r: 2, special: "Урон выше брони — HI не теряется, вместо этого Ударил-отступил.", cargo: "Boarding Torpedo" },
+  { id: "melta",    label: "Мельта",            spd: 10, dmg: "2d10+15",  crit: 9,  rng: 60, tp: 4, r: 3, special: "Попадание всегда вызывает и Критическое попадание «Пожар!».", cargo: "Melta Torpedo" },
+  { id: "virus",    label: "Вирусная",          spd: 10, dmg: "2d10+10",  crit: 0,  rng: 60, tp: 1, r: 4, special: "", cargo: "Virus Torpedo" },
+  { id: "vortex",   label: "Вортексная",        spd: 10, dmg: "2d10+5",   crit: 6,  rng: 60, tp: 0, ignoreArmour: true, r: 5, special: "Урон игнорирует броню; каждое попадание ещё −1d5 CM.", cargo: "Vortex Torpedo" },
+  { id: "atomic",   label: "Атомная",           spd: 10, dmg: "1d10+6", hits: "1d5+4", crit: 9, rng: 60, tp: 0, r: 4, special: "Торпеда наносит 1d5+4 попаданий, урон складывается как один залп. Нанесён урон корпусу — цель теряет ещё 1d5 CP от радиации. Повреждён аппарат с ними — боеголовки испорчены, −1d5 CP.", cargo: "Atomic Warhead" },
+  { id: "drukhari", label: "Кровопийца (друкхари)", spd: 10, dmg: "",     crit: 0,  rng: 60, tp: 0, r: 5, special: "Цель: −2 SPD и −30 к броскам на увеличение скорости за каждую попавшую торпеду. Снять — экстренным ремонтом (1 торпеда +1 за 2 СУ).", cargo: "Drukhari Leech Torpedo" },
+  { id: "sonic",    label: "Звуковая (эльдар)", spd: 10, dmg: "2d10+5",   crit: 10, rng: 20, tp: 0, ignoreArmour: true, r: 5, special: "Урон игнорирует броню.", cargo: "Eldar Sonic Torpedo" },
+  { id: "neutron",  label: "Нейтронная (эльдар)", spd: 12, dmg: "2d10+10", crit: 8, rng: 60, tp: 4, r: 5, special: "Игнорирует голополя цели.", cargo: "Eldar Neutron Warhead" },
+  { id: "hacker",   label: "Взломщик",          spd: 10, dmg: "",         crit: 0,  rng: 60, tp: 0, r: 4, special: "1d5 (+1 за СУ) случайных систем выводятся из строя хакерской атакой.", cargo: "Breacher Warhead" }
 ];
 export function getTorpedoWarhead(id) { return TORPEDO_WARHEADS.find(t => t.id === id) || null; }
 
@@ -67,6 +70,13 @@ export const TORPEDO_NAV_SYSTEMS = [
 ];
 export function getTorpedoNav(id) { return TORPEDO_NAV_SYSTEMS.find(n => n.id === id) || null; }
 
+/** Груз трюма с этой боеголовкой или системой наведения: имя пака (обе половины) или прежнее «Боеголовка: Плазменная». */
+export function torpedoPartCargo(items, part, prefix) {
+  if (!part) return null;
+  const names = new Set([part.cargo, `${prefix}: ${part.label}`]);
+  return [...(items ?? [])].find(i => i.type === "cargo" && String(i.name).split("/").some(n => names.has(n.trim()))) ?? null;
+}
+
 // Сборка торпеды: боеголовка + система наведения. Возвращает совмещённый профиль.
 export function torpedoProfile(warheadId, navId) {
   const wh  = getTorpedoWarhead(warheadId);
@@ -78,7 +88,7 @@ export function torpedoProfile(warheadId, navId) {
     dmg: wh.dmg, crit: Number(wh.crit) || 0, rng: wh.rng,
     tp:  Number(wh.tp) || 0, spd: (Number(wh.spd) || 0) + (Number(nav.spd) || 0),
     navTR: Number(nav.tr) || 0,
-    ignoreArmour: wh.id === "sonic",
+    hits: wh.hits || "", ignoreArmour: !!wh.ignoreArmour,
     special: [wh.special, nav.id !== "standard" ? nav.desc : ""].filter(Boolean).join(" ")
   };
 }

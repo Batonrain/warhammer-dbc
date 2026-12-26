@@ -14,7 +14,7 @@ import { SHIP_RELATIONS } from "../combat/ship-tokens.mjs";
 import { CRAFT_KINDS } from "../constants/small-craft.mjs";
 import { resolveShipProps, aggregateShipAttackAuto, hitsAfterShields,
          terminalPenetrationTargets, terminalPenetrationAdjustment,
-         resolveShipAttackDamage, resolveShipCritRoll, lifetakerDamage } from "../combat/ship-attack.mjs";
+         resolveShipAttackDamage, resolveShipCritRoll, lifetakerDamage, devastatingFor } from "../combat/ship-attack.mjs";
 import { isCapabilityAvailable, markCapabilityUsed } from "../rules/cooldown.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
@@ -1258,8 +1258,15 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
       let dmgParts = [], critByNova = 0;
       for (let i = 0; i < hitsAfter; i++) {
         let dr;
+        // Атомная боеголовка: одна торпеда — 1d5+4 попаданий, урон складывается (броня вычитается один раз).
+        let shotF = dmgF;
+        if (torp?.hits) {
+          const hr = await (new Roll(torp.hits)).evaluate();
+          allRolls.push(hr);
+          shotF = `${hr.total}d10 + ${hr.total * 6}`;
+        }
         try {
-          dr = await (new Roll(dmgF)).evaluate();
+          dr = await (new Roll(shotF)).evaluate();
         } catch (e) {
           ui.notifications.warn(`Неверная формула урона орудия «${item.name}»: «${w.damage}». Использую 1d10.`);
           dr = await (new Roll("1d10")).evaluate();
@@ -1291,7 +1298,7 @@ export class WarhammerShipSheet extends WarhammerStructuralSheet {
       // Броня + Разрушительное (Devastating, wdbc-qhwb): +X к урону ВСЕХ атак
       // узлов типа wt — флотский баф с любого узла корабля, не обязательно
       // стреляющего; арифметика — module/combat/ship-attack.mjs.
-      const devastatingBonus = Number(this.actor.system.derived?.devastatingByType?.[wt]) || 0;
+      const devastatingBonus = devastatingFor(item, wt, der.devastatingByType);
       let totalHI = resolveShipAttackDamage({ dmgParts, ignoreArmour, effArmour, sumDamage, devastatingBonus, hitsAfter });
 
       // Критическое попадание. Нова/торпеда может дать N критов за один залп

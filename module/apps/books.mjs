@@ -46,7 +46,8 @@ const STOP_NAMES = new Set([
   "Кровь", "Шок", "Металл", "Зверь", "Демон", "Псайкер", "Человек", "Мутация",
   "Knife", "Sword", "Shield", "Armour", "Armor", "Weapon", "Axe", "Spear", "Bow",
   "Net", "Whip", "Poison", "Fire", "Fear", "Force", "Will", "Blood", "Shock",
-  "Beast", "Daemon", "Psyker", "Human", "Mutation", "Common", "Basic", "Melee"
+  "Beast", "Daemon", "Psyker", "Human", "Mutation", "Common", "Basic", "Melee",
+  "Дракон", "Сосредоточение"   // корабль эльдар и ритуал Пустоты: в книгах это почти всегда другое
 ]);
 
 // ── Индекс ссылок ────────────────────────────────────────────────────────

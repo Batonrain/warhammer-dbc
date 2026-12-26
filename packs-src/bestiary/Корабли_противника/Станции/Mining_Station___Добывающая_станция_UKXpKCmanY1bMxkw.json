@@ -27,7 +27,7 @@
       "population": 100,
       "morale": 97,
       "moraleMax": 97,
-      "rating": "Неумелый (20)"
+      "rating": "Неумелый"
     },
     "officers": [],
     "history": {
@@ -46,7 +46,7 @@
       "type": "shipHull",
       "img": "icons/svg/item-bag.svg",
       "system": {
-        "hullClass": "Добывающая станция HI: 100",
+        "hullClass": "Добывающая станция",
         "sp": 0,
         "rarity": 0,
         "quality": "common",

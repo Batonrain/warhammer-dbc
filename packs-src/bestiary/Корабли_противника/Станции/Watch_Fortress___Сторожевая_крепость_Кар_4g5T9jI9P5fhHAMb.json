@@ -27,7 +27,7 @@
       "population": 100,
       "morale": 100,
       "moraleMax": 100,
-      "rating": "Ветеранский (50)"
+      "rating": "Ветераны"
     },
     "officers": [],
     "history": {
@@ -46,7 +46,7 @@
       "type": "shipHull",
       "img": "icons/svg/item-bag.svg",
       "system": {
-        "hullClass": "Сторожевая крепость Караула Смерти HI: 200",
+        "hullClass": "Сторожевая крепость Караула Смерти",
         "sp": 0,
         "rarity": 0,
         "quality": "common",
@@ -930,6 +930,36 @@
         "default": 0
       },
       "_key": "!actors.items!4g5T9jI9P5fhHAMb.nDKb6l2xgdU587fZ"
+    },
+    {
+      "name": "Плазменная торпеда",
+      "type": "torpedo",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "warhead": "plasma",
+        "navSystem": "standard",
+        "quantity": 42,
+        "description": "",
+        "notes": ""
+      },
+      "effects": [],
+      "sort": 0,
+      "flags": {},
+      "_stats": {
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null,
+        "coreVersion": "14.365",
+        "systemId": "warhammer-dbc",
+        "systemVersion": "0.1.0",
+        "lastModifiedBy": null
+      },
+      "_id": "tXMMtetZFtG31d67",
+      "folder": null,
+      "ownership": {
+        "default": 0
+      },
+      "_key": "!actors.items!4g5T9jI9P5fhHAMb.tXMMtetZFtG31d67"
     }
   ],
   "prototypeToken": {

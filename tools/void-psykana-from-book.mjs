@@ -44,7 +44,8 @@ const nameOf = h5 => strip(h5).replace("’", "'").split("/").map(s => s.trim())
 /** «W −30», «Psyniscience(P) +0», «W +0 vs W +0» → характеристика и модификатор. */
 export function parseTest(t) {
   const m = String(t).replace(/[−–]/g, "-").match(/(?:Psyniscience\s*)?\(?\b(W|P|I|T|S|Fel)\)?\s*([+-]\s?\d+)?/);
-  return { testChar: CHAR[m?.[1]] ?? "wp", testMod: Number((m?.[2] ?? "0").replace(/\s/g, "")) || 0 };
+  // Тест Навыка Psyniscience(P), а не голого Восприятия: ранг и запрет без изучения действуют (стр. 17).
+  return { testChar: /Psyniscience/.test(String(t)) ? "psyniscience" : CHAR[m?.[1]] ?? "wp", testMod: Number((m?.[2] ?? "0").replace(/\s/g, "")) || 0 };
 }
 
 /** «1d5 +PR E урона, Pen 6+PR» → урон, тип, пробитие (для атакующих сил). */

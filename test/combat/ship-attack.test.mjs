@@ -263,3 +263,19 @@ describe("lifetakerDamage — Забирающее жизни, стр. 42", () =
     expect(lifetakerDamage(2, 4)).toBe(8);
   });
 });
+
+describe("Разрушительное по виду орудия (приёмка #611)", () => {
+  const gun = (name, shipProps = []) => ({ name, system: { shipProps } });
+  it("«плазменное» — только плазменным орудиям, по типу — всем этого типа", async () => {
+    const { devastatingFor } = await import("../../module/combat/ship-attack.mjs");
+    const by = { macrobattery: 1, "плазменное": 2 };
+    expect(devastatingFor(gun("Ryza Plasma Battery / Плазменная батарея Ризы"), "macrobattery", by)).toBe(3);
+    expect(devastatingFor(gun("Mars Macrocannons / Макропушки"), "macrobattery", by)).toBe(1);
+  });
+  it("«это орудие» — прибавка только самому узлу", async () => {
+    const { devastatingFor } = await import("../../module/combat/ship-attack.mjs");
+    const own = [{ key: "devastating", rating: 2, rating2: "это орудие" }];
+    expect(devastatingFor(gun("Нова", own), "nova", { "это орудие": 2 })).toBe(2);
+    expect(devastatingFor(gun("Другая нова"), "nova", { "это орудие": 2 })).toBe(0);
+  });
+});
