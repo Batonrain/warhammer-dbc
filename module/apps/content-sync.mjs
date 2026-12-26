@@ -301,7 +301,7 @@ export const STATE_FIELDS = new Set(["equipped", "installedOn", "specialization"
   "legacyWeapon", "daemonWeapon", "vehicleMount",
   // порция 6, п.4: тоже меняет игра
   "jammed", "destroyed", "stored", "needsRecharge", "rechargeTurnsRemaining", "sustained", "compiled", "sustainedDegree",
-  "activeEffect", "spent", "wear", "breached", "submutation", "infectedAt", "comaAt", "damaged", "onFire", "state", "qty"]);
+  "activeEffect", "spent", "wear", "breached", "submutation", "infectedAt", "comaAt", "damaged", "onFire", "depressurized", "state", "qty"]);
 const RATING_FIELDS = new Set(["rating", "rating2", "rating3"]);
 
 /** Своя опора поля — та, что записала сама сверка при применении (не снимок миграции с предмета). */
@@ -440,7 +440,7 @@ export function buildSyncReport(actors, index) {
           actorVal: d.actorVal, baseVal: d.baseVal, status: d.status,
           // Без своей опоры или найдено только по имени — сверке нечем доказать «актёр не правил»:
           // строку видно, галочка не ставится (аудит 25.12, порция 5, п.1б).
-          soft: byName || !hasOwnBaseline(item, d.path)
+          soft: byName || !hasOwnBaseline(item, d.path), byName
         });
       }
     }
@@ -457,6 +457,15 @@ export function defaultSyncSelection(rows) {
   for (const row of rows) for (const e of row.entries)
     if (e.status === "clean" && !e.soft && e.actorType !== "ship") out.add(e.entryKey);
   return out;
+}
+
+/**
+ * Кнопка «Отметить без правок»: поле на персонаже не меняли, источник найден точно, не корабль.
+ * Сама сверка их не отмечает (опора не своя, см. soft) — решает МИ одним нажатием, а не построчно.
+ */
+export function cleanSyncSelection(rows) {
+  return new Set(rows.flatMap(r => r.entries)
+    .filter(e => e.status === "clean" && !e.byName && e.actorType !== "ship").map(e => e.entryKey));
 }
 
 /** Полные документы всех паков-библиотек предметов системы (Document Item). */
@@ -648,6 +657,8 @@ export async function applySyncReport(report, selectedKeys) {
         waiveNewOneShots(upd, game.actors.get(entry.actorId)?.items?.get?.(entry.itemId), entry, row.packVal);
       } else {
         upd[`system.${row.path}`] = withDeletedStaleKeys(entry.actorVal, row.packVal);
+        // Израсходованный боезапас орудия корабля — состояние внутри поля weapon: паком не обнуляется.
+        if (row.path === "weapon" && entry.actorVal?.spent !== undefined) upd["system.weapon"] = { ...upd["system.weapon"], spent: entry.actorVal.spent };
         upd[`flags.${FLAG}.${BASELINE_PATH}.${row.path}`] = withDeletedStaleKeys(entry.baseVal, row.packVal);
         upd[`flags.${FLAG}.contentSync.accepted.${row.path}`] = true;   // своя опора: принято из пака сверкой
       }

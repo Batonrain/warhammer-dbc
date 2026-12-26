@@ -26,6 +26,7 @@ import { describeV2Sheet } from "../support/v2-sheet-contract.mjs";
 const buildLiveSyncReport = vi.fn();
 vi.mock("../../module/apps/content-sync.mjs", async importOriginal => ({
   defaultSyncSelection: (await importOriginal()).defaultSyncSelection,
+  cleanSyncSelection: (await importOriginal()).cleanSyncSelection,
   buildLiveSyncReport: (...args) => buildLiveSyncReport(...args),
   applySyncReport: vi.fn(),
   fieldLabel: p => p,

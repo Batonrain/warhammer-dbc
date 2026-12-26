@@ -497,6 +497,7 @@ import { INTEGRAL_CHOSEN_FLAG, RATING_TEMPLATE_FLAG, sourceRating, ratingTemplat
 import { parseSubmutations } from "../rules/submutations.mjs";
 import { mechFormulaTotal, mechFormulaTotalSafe, mechRollData, mechItemRollData } from "../rules/mech-formula.mjs";
 import { psyGrantsToRegrant }                from "../rules/psy-grants.mjs";
+import { contribOf }                         from "../rules/flesh-is-weak.mjs";
 import { hasEliteArchetype }                  from "../rules/predicates.mjs";
 import { dreadUuidForRating, isDreadUuid }    from "../rules/daemonic-dread.mjs";
 import { esc } from "../helpers/utils.mjs";
@@ -3384,16 +3385,28 @@ const lastFormulaSig = new WeakMap();
 
 /**
  * Риск 2 аудита 25.12: Cor.b, характеристики и PR меняют не только правки актора, но и эффекты и
- * предметы (снял пояс +10 S, выключил эффект). Пересчёт — только если отпечаток входов сменился:
- * собственные записи пересчёта входов не меняют, поэтому цикла нет. Очередь — та же, по актору.
+ * предметы (снял пояс +10 S, выключил эффект). Пересчёт — только если отпечаток входов сменился.
+ * Записи самого пересчёта входы обычно не меняют; формула от собственного результата («Бонус S» =
+ * S.b) меняет их каждый раз и крутилась бы вечно — после FORMULA_CHAIN_LIMIT проходов подряд стоп
+ * с предупреждением. Очередь — та же, по актору.
  */
+const FORMULA_CHAIN_LIMIT = 10, FORMULA_CHAIN_GAP_MS = 1000;
+const formulaChain = new WeakMap();   // актор → { n, at }: проходы, идущие один за другим
 export function refreshFormulasOnInputChange(actor) {
   if (!(actor instanceof Actor)) return;
   return queueByItem(actor, async () => {
     const sig = formulaInputSignature(actor);
     if (lastFormulaSig.get(actor) === sig) return;
+    const prev = formulaChain.get(actor);
+    const n = prev && Date.now() - prev.at < FORMULA_CHAIN_GAP_MS ? prev.n + 1 : 1;
+    formulaChain.set(actor, { n, at: Date.now() });
+    if (n > FORMULA_CHAIN_LIMIT) {
+      if (n === FORMULA_CHAIN_LIMIT + 1) ui.notifications?.warn(`⚠️ ${actor.name}: формула Механики зависит от собственного результата — пересчёт остановлен. Проверьте записи Конструктора на его предметах.`);
+      return;
+    }
     lastFormulaSig.set(actor, sig);
     await _refreshActorFormulaMechanics(actor);
+    formulaChain.set(actor, { n, at: Date.now() });
   });
 }
 
@@ -3425,10 +3438,12 @@ async function _refreshActorFormulaMechanics(actor) {
     const granted = actor.items.filter(i => i.getFlag(FLAG, "grantedByItem") === item.id);
     const rd = mechItemRollData(actor, item);
     const byId = new Map(direct.map(e => [e.id, e]));
-    for (const id of psyGrantsToRegrant(direct, granted, rd)) {
-      const trait = actor.items.get(id);
-      const e = byId.get(trait?.getFlag(FLAG, "abilityEntryId"));
-      if (trait && e) await rerateGrantedTrait(trait, mechFormulaTotalSafe(e.rating, rd));
+    for (const trait of granted) {
+      const e = byId.get(trait.getFlag(FLAG, "abilityEntryId"));
+      if (e?.kind !== "trait" || !("rating" in (trait.system ?? {}))) continue;
+      // Рейтинг Machine несёт и вклад «Плоти Слабой» (флаг на Черте) — пересчёт формулы его не стирает.
+      const rating = mechFormulaTotalSafe(e.rating, rd) + contribOf(trait);
+      if (Number(trait.system.rating) !== rating) await rerateGrantedTrait(trait, rating);
     }
   }
 }

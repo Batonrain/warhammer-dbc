@@ -1722,7 +1722,7 @@ export class WarhammerItemSheet
       context.wrpTraits = [["category", "Категория"], ["routeType", "Тип"], ["lore", "Изученность"],
         ["illumination", "Освещённость"], ["stability", "Стабильность"]].map(([key, title]) => {
         const r = rows[key];
-        return { key, title, rating: sys[key]?.rating ?? 0, label: sys[key]?.label || r?.label || "",
+        return { key, title, rating: sys[key]?.rating ?? 0, label: sys[key]?.label || "", tableLabel: r?.label || "подпись по таблице",
           mod: r ? modOf[key](r) : "", effect: r?.effect || "" };
       });
       context.wrpLength = sys.category?.label || rows.category?.label || "";

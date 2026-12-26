@@ -19,7 +19,7 @@
 //  отдельно вспоминать про маленькую стрелку «▸ N акт.».
 // ════════════════════════════════════════════════════════════════════════
 
-import { buildLiveSyncReport, defaultSyncSelection, applySyncReport, fieldLabel, describeValue } from "./content-sync.mjs";
+import { buildLiveSyncReport, defaultSyncSelection, cleanSyncSelection, applySyncReport, fieldLabel, describeValue } from "./content-sync.mjs";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -190,6 +190,11 @@ export class ContentSyncApp extends HandlebarsApplicationMixin(ApplicationV2) {
     el.querySelector("[data-act=refresh]")?.addEventListener("click", () => {
       this.report = null;
       this.render(true);
+    });
+
+    el.querySelector("[data-act=select-clean]")?.addEventListener("click", () => {
+      for (const key of cleanSyncSelection(this.report?.rows ?? [])) this.selected.add(key);
+      this.render(false);
     });
 
     el.querySelector("[data-act=apply]")?.addEventListener("click", () => this._applySelected());

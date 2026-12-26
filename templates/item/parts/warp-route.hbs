@@ -44,7 +44,7 @@
     <div class="wrp-trait" title="{{t.effect}}">
       <div class="wrp-trait-head"><small>{{t.title}}</small>
         <input type="number" name="system.{{t.key}}.rating" value="{{t.rating}}" min="0" max="10" class="wrp-trait-roll" aria-label="{{t.title}}: бросок 1d10"/></div>
-      <input type="text" name="system.{{t.key}}.label" value="{{t.label}}" class="wrp-trait-label" placeholder="подпись по таблице"/>
+      <input type="text" name="system.{{t.key}}.label" value="{{t.label}}" class="wrp-trait-label" placeholder="{{t.tableLabel}}"/>
       {{#if t.mod}}<div class="wrp-trait-mod">{{t.mod}}</div>{{/if}}
     </div>
     {{/each}}

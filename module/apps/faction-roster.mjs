@@ -16,6 +16,7 @@
 //  Foundry и проверяется тестом.
 // ════════════════════════════════════════════════════════════════════════
 
+import { isSystemBackup } from "../migrations/star-systems-v4.mjs";
 import { factionKey, factionChildren, factionServants, factionChain,
          factionAncestors, getFactionIndex } from "../rules/factions.mjs";
 import { packActors } from "./faction-cache.mjs";
@@ -61,7 +62,7 @@ export function groupRoster(key, actors = [], children = [], labelForType = t =>
 
   for (const actor of actors) {
     const item = factionItemOf(actor, want);
-    if (!item) continue;
+    if (!item || isSystemBackup(actor)) continue;
     const block = blockForActorType(actor.type);
     if (!block) continue;
     byBlock[block.key].push({

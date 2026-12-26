@@ -232,8 +232,17 @@ export async function toggleGift(actor, giftName) {
     }
     if (!await spendActionPoints(actor, 1, { physical: false })) return false;
   }
+  // «Гигант» в Проявлении: ±10 к текущим Ранам вместе с максимумом — как при входе и выходе (toggleManifest).
+  const w = actor.system?.wounds ?? {}, cur = Number(w.value) || 0, max = Number(w.effectiveMax ?? w.max) || 0;
+  const giant = manifested && giftName === "Гигант"
+    ? { "system.wounds.value": turnOn ? Math.min(max + 10, cur + 10) : Math.min(cur, Math.max(0, max - 10)) } : null;
   await item.update({ [`flags.warhammer-dbc.${turnOn ? "-=" : ""}${GIFT_OFF_FLAG}`]: turnOn ? null : true });
   await syncItemEffectsDisabledNow(item);
+  if (giant) await actor.update(giant);
+  // Выданное Даром (Когти, Рога, Черты) приходит и уходит вместе с ним: хук updateItem смену флага не видит.
+  const { syncGrantedAbilities, syncGrantedEquipment } = await import("../../apps/mechanics.mjs");
+  await syncGrantedAbilities(item);
+  await syncGrantedEquipment(item);
   if (manifested) {
     const meta = twinSpiritMeta(p.demon || "katart");
     await ChatMessage.create({

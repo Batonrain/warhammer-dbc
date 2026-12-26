@@ -1,6 +1,7 @@
 <div class="wh-cs">
   <div class="wh-cs-toolbar">
     <button type="button" data-act="refresh" title="Пересчитать заново"><i class="fa-solid fa-rotate"></i> Обновить список</button>
+    <button type="button" data-act="select-clean" {{#unless hasRows}}disabled{{/unless}} title="Отметить поля, которые на персонаже никто не менял. Корабли и предметы, найденные только по имени, не отмечаются">Отметить без правок</button>
     <span class="wh-cs-dim">Отмечено полей: {{selectedCount}}</span>
     <button type="button" class="wh-cs-apply" data-act="apply" {{#unless hasRows}}disabled{{/unless}}>Применить</button>
   </div>

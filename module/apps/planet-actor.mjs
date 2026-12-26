@@ -15,7 +15,9 @@ const BODY_TYPES_FOR_ACTOR = ["planet", "moon", "gasGiant"];
 export function planetActorData(body, systemUuid, ownership = null) {
   const system = foundry.utils.deepClone(body.system?.toObject?.() ?? body.system ?? {});
   delete system.planetUuid;
-  const data = { name: body.name, type: "planet", img: body.img, system: { ...system, systemUuid: systemUuid || "" } };
+  const data = { name: body.name, type: "planet", system: { ...system, systemUuid: systemUuid || "" } };
+  // У тела без своей картинки — «мешок» предмета; тогда картинку ставит preCreateActor.
+  if (body.img && !/item-bag\.svg$/.test(body.img)) data.img = body.img;
   // Права — как у Звёздной системы: кто видит систему, открывает и лист её планеты (QA 19:12).
   if (ownership) data.ownership = foundry.utils.deepClone(ownership);
   return data;
@@ -37,6 +39,7 @@ export async function onSystemOwnershipChanged(system) {
 
 export async function promoteToPlanet(body) {
   if (body?.type === "starSystem") {
+    if (body.isToken) body = body.token?.baseActor ?? body;
     const out = [];
     let fresh = 0;
     for (const b of body.items.filter(i => i.type === "celestialBody" && BODY_TYPES_FOR_ACTOR.includes(i.system.bodyType))) {
@@ -51,6 +54,8 @@ export async function promoteToPlanet(body) {
 }
 
 async function promoteOne(body, { render = true } = {}) {
+  // Лист открыт с несвязанного токена: связь ставится у самой системы, иначе она осталась бы в дельте токена.
+  if (body?.parent?.isToken) body = body.parent.token?.baseActor?.items.get(body.id) ?? body;
   if (body?.type !== "celestialBody" || !BODY_TYPES_FOR_ACTOR.includes(body.system.bodyType))
     return ui.notifications.warn("Отдельным актором выносится планета, луна или газовый гигант из Звёздной системы.");
   const existing = body.system.planetUuid ? await fromUuid(body.system.planetUuid).catch(() => null) : null;
@@ -79,9 +84,14 @@ export function mirroredChanges(changes) {
   return Object.keys(out).length ? out : null;
 }
 
-/** Правка актора Планеты → тело-отметка в системе; правка отметки → актор. Тот клиент, что правил. */
+/**
+ * Правка актора Планеты → тело-отметка в системе; правка отметки → актор. Пишет активный МИ
+ * (у владельца одной планеты прав на систему нет), без него — тот клиент, что правил.
+ */
 export async function onPlanetMirror(doc, changes, options, userId) {
-  if (options?.[SYNC] || userId !== game.user?.id) return;
+  if (options?.[SYNC]) return;
+  const gm = game.users?.activeGM;
+  if (gm ? !gm.isSelf : userId !== game.user?.id) return;
   const up = mirroredChanges(changes);
   if (!up) return;
   if (doc.documentName === "Actor" && doc.type === "planet" && doc.system.systemUuid) {

@@ -676,6 +676,9 @@ function genPlanetTraits(zone, isGiant, opts = {}) {
   const t = { bodySize: p.body.size, gravity: p.grav.key, atmospherePresence: p.atmo.presence, habitability: p.habitability };
   if (p.atmo.type) t.atmosphereType = p.atmo.type;
   if (p.climate) t.climate = p.climate;
+  // Экзотическая жизнь (гл. XV «Обитаемость»): гигант и мир без пригодной атмосферы — 1d100, на 01–05.
+  // Мир остаётся Негостеприимным.
+  if ((isGiant || !["tainted", "pure"].includes(p.atmo.type)) && d(100) <= 5) t.exotic = true;
   const notes = [...p.orbit.features];
   if (p.atmo.kind) notes.push(`Атмосфера ${p.atmo.kind.toLowerCase()}${p.atmo.kindEffect && p.atmo.kindEffect !== "—" ? ` (${p.atmo.kindEffect})` : ""}`);
   if (p.continents) notes.push("Несколько континентов");
@@ -859,7 +862,9 @@ const POP_TEMPORARY = ["горстка", "горстка", "горстка", "н
 function addPopulation(bodies, primaries, starId, inhKeys, xenosSpecies, features, useNames, avoid, dynasty, forcedClasses) {
   const colonizable = primaries.filter(p => p.system.bodyType === "planet");
   const habitable   = colonizable.filter(p => p.system.habitability && p.system.habitability !== "inhospitable");
-  const pool = habitable.length ? habitable : colonizable;
+  // Миры аборигенов фракции сами не занимают: захват — решение МИ (гл. XV «Обитатели»).
+  const vacant = list => list.filter(p => !p.system.population?.species);
+  const pool = vacant(habitable).length ? vacant(habitable) : vacant(colonizable).length ? vacant(colonizable) : colonizable;
   const claimed = new Set();   // чтобы разные фракции не перезаписывали одну и ту же планету
   const forcedQ = Array.isArray(forcedClasses) ? forcedClasses.filter(c => WORLD_PROFILE[c]) : []; // очередь гарантированных классов
   const IMP_BRANCH = ["imperium", "mechanicus", "astartes", "rogueTrader"];
@@ -1015,6 +1020,7 @@ export function ruinUpdate(s) {
     "system.presence": ruinPresence,
     "system.population.species": species,
     "system.population.size": big ? "руины" : "развалины",
+    "system.worldClass": "", "system.tithe": "",   // по v4 исчезают вместе с цивилизацией — и платить десятину некому
     "system.defense": { weapons: "", garrison: "", patrols: "", strength: "разрушена", notes: "оборона уничтожена" },
     "system.gmNotes": `${s.gmNotes ? s.gmNotes + "\n\n" : ""}[Уничтожено] Цивилизация стёрта; на её месте остались ${isStation ? "дрейфующие обломки" : "руины"}.`
   };
@@ -1339,10 +1345,13 @@ export function generateSystem(o = {}) {
   };
   // Территории, ориентиры, фауна (в «Заметки» тела) и разумные обитатели (гл. XV).
   const addWorldLife = (sys, isGiant) => {
-    const world = { size: sys.bodySize, isGiant, climate: sys.climate, habitability: sys.habitability, atmospherePresence: sys.atmospherePresence };
+    // Каменистый мир с экзотической жизнью получает фауну и территории как Ограниченная экосистема.
+    const world = { size: sys.bodySize, isGiant, climate: sys.climate, atmospherePresence: sys.atmospherePresence,
+      habitability: sys.exotic && !isGiant ? "limitedEcosystem" : sys.habitability };
     const life = describeWorldLife(world);
     if (life) sys.notes = life;
-    if (isGiant) return;
+    // «Необитаемая» и «Планеты с жизнью: Нет» — выбор МИ, аборигенов не бросаем.
+    if (isGiant || inhabitants.includes("uninhabited") || o.life === "none") return;
     const inh = rollInhabitants(sys.habitability);
     if (!inh) return;
     sys.population = { species: inh.species, size: "", notes: `${inh.development}${inh.native ? "" : " (переселенцы)"}` };
@@ -1441,7 +1450,7 @@ export function generateSystem(o = {}) {
   const lifeType = o.lifeType || "any";
   const isLifeBody = (b) => ["planet", "moon", "gasGiant"].includes(b.system.bodyType) && (isLifeHab(b.system.habitability) || b.system.exotic);
   if (lifeMode === "none") {
-    for (const b of bodies) if (isLifeBody(b)) { b.system.habitability = "inhospitable"; b.system.exotic = false; if (b.system.description) b.system.description = ""; }
+    for (const b of bodies) if (isLifeBody(b)) { b.system.habitability = "inhospitable"; b.system.exotic = false; if (b.system.description) b.system.description = ""; b.system.notes = ""; }
   } else if (lifeMode !== "auto") {
     const want = lifeMode === "few" ? 1 + (d(10) >= 6 ? 1 : 0) : lifeMode === "many" ? 3 + d(5) : (Number(lifeMode) || 0);
     const lifeZone = mainZones.includes("primaryBiosphere") ? "primaryBiosphere" : anyZone();

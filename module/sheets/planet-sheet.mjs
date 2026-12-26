@@ -69,6 +69,12 @@ export class WarhammerPlanetSheet extends WarhammerStructuralSheet {
     return { amber: !s.scouted, red: !!String(s.threat || "").trim() };
   }
 
+  /** Ядро гасит у зрителя все кнопки (DocumentSheetV2); перейти к системе он вправе. */
+  _toggleDisabled(disabled) {
+    super._toggleDisabled?.(disabled);
+    for (const el of this.element.querySelectorAll('button[data-action="systemOpen"], button[data-action="routeOpen"]')) el.disabled = false;
+  }
+
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     const sys = this.actor.system;

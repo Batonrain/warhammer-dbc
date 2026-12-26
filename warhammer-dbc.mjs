@@ -1886,6 +1886,9 @@ Hooks.on("preCreateActor", (doc, data) => {
     doc.updateSource(upd);
   }
 
+  // Система и планета — по одной на мир: токен несёт самого актора, а не копию.
+  if (["starSystem", "planet"].includes(data?.type)) doc.updateSource({ prototypeToken: { actorLink: true } });
+
   // Новые звёздные системы НЕ входят в протекторат (только ручное добавление).
   if (data?.type === "starSystem") {
     const upd = { "system.inProtectorate": false, "system.discovered": false };

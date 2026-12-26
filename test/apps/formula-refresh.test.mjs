@@ -94,6 +94,17 @@ describe("пересчёт формул от эффектов и предмет�
     await refreshFormulasOnInputChange(actor);
     expect(item.effects[0].system.changes[0].value).toBe(99);
   });
+  it("формула от собственного результата не крутится вечно: стоп с предупреждением (приёмка #611)", async () => {
+    const { actor, item } = setup({ mechanics: [charEntry()] });
+    await syncMechanicsEffects(item);
+    const warned = []; const old = globalThis.ui.notifications.warn;
+    globalThis.ui.notifications.warn = t => warned.push(t);
+    // Хук эффекта зовёт пересчёт снова, а входы каждый раз новые — как «Бонус S» = S.b.
+    for (let i = 10; i < 60; i++) { actor.system.corruptionBonus = i; await refreshFormulasOnInputChange(actor); }
+    globalThis.ui.notifications.warn = old;
+    expect(item.effects[0].system.changes[0].value).toBe(19);   // десять проходов — и всё
+    expect(warned).toHaveLength(1);
+  });
   it("характеристика несвязанного токена тоже в отпечатке", () => {
     const a = { system: { corruptionBonus: 1, characteristics: { s: { total: 30, bonus: 3 } } } };
     const before = formulaInputSignature(a);

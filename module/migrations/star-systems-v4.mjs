@@ -8,12 +8,15 @@
 //   • Планета или луна с пустыми «Заметками» получает территории, ориентиры
 //     и фауну по гл. XV (у живых миров).
 // Перед правкой система копируется целиком в папку резервных копий; копии
-// помечены флагом и сами не переводятся.
+// помечены флагом, видны только МИ, в обзоре систем и выборе маршрута не участвуют
+// (isSystemBackup) и сами не переводятся.
 // Ручной перезапуск: game.warhammerDBC.migrateStarSystemsV4()
 
 import { describeWorldLife } from "../rules/world-life.mjs";
 
 const NS = "warhammer-dbc";
+/** Резервная копия системы, снятая этим переводом: не часть игры. */
+export const isSystemBackup = a => !!a?.flags?.[NS]?.voidV2Backup;
 const BACKUP_FOLDER = "Резервные копии систем (Книга Пустоты v2)";
 const GIANT_GRAVITY = { low: "weak", normal: "strong", high: "powerful" };
 
@@ -45,12 +48,15 @@ export async function migrateStarSystemsV4() {
         .filter(Boolean);
       if (!updates.length) continue;
       folder ??= await backupFolder();
+      // Копия с прошлой попытки (перевод сорвался после неё) — вторая не нужна.
+      const saved = game.actors.some(a => a.flags?.[NS]?.voidV2Backup === actor.id);
       const data = actor.toObject();
       delete data._id;
+      data.ownership = { default: 0 };
       data.name = `${actor.name} (копия v2)`;
       data.folder = folder.id;
-      foundry.utils.setProperty(data, `flags.${NS}.voidV2Backup`, true);
-      await Actor.create(data, { keepEmbeddedIds: true });
+      data.flags = { ...data.flags, [NS]: { ...data.flags?.[NS], voidV2Backup: actor.id } };
+      if (!saved) await Actor.create(data, { keepEmbeddedIds: true });
       await actor.updateEmbeddedDocuments("Item", updates);
       migrated++;
     } catch (e) {
