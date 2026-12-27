@@ -48,6 +48,7 @@ import { ringingBellOf, BELL_RANG_FLAG } from "../rules/lost-hope-bell.mjs";
 import { tempormortisActionReason } from "../rules/tempormortis.mjs";
 import { tempormortisSlowing } from "./tempormortis.mjs";
 import { isLashed, harbingerPr, controlBlocksMental } from "../rules/actor-control.mjs";
+import { ruleGate, rulesSoft } from "../rules/rule-gate.mjs";
 
 /** Типы акторов, несущих экономику действий (общая часть — _creature.mjs). */
 export const ACTION_ECONOMY_ACTOR_TYPES = ["character", "daemon", "demonPrince", "minion", "horde"];
@@ -474,11 +475,16 @@ export async function _maybeClearAiming(actor) {
  * (wdbc-x1nz.2.87/.88) — «не хватает ОД» вызывающей стороны тогда лишь вторит.
  */
 export async function spendActionPoints(actor, cost, { physical, sustained = false, attack = false } = {}) {
+  // forced — правило обошли по настройке «Строгость правил» (rules/rule-gate.mjs): ОД уходят до нуля, не в минус.
+  let forced = false;
   if (!canSpendActionPoints(actor, cost, { physical, sustained, attack })) {
     const gated = cost && isEncounterActive() && hasActionEconomy(actor);
     const reason = gated ? actionBlockReason(actor, { physical }) : "";
     const delay = gated && !reason ? apDelayReason(actor) : "";
-    if (reason) warnBlocked(actor, reason, "Действие");
+    const why = !gated ? "" : reason ? `${reason} — действие невозможно` : delay
+      || `не хватает ОД: нужно ${effectiveApCost(actor, cost, { physical, sustained })}, есть ${Number(actor.system.actionPoints?.value) || 0}`;
+    if (why && await ruleGate(actor, why)) forced = true;
+    else if (reason) warnBlocked(actor, reason, "Действие");
     else if (delay) globalThis.ui?.notifications?.warn?.(`⚠️ ${actor?.name ?? "Персонаж"}: ${delay}.`);
     else if (cost && effectiveApCost(actor, cost, { physical, sustained }) > effectiveActionPointsMax(actor)) {
       const eff = effectiveApCost(actor, cost, { physical, sustained });
@@ -487,7 +493,7 @@ export async function spendActionPoints(actor, cost, { physical, sustained = fal
         ? `⚠️ ${actor?.name ?? "Персонаж"}: BONE-Head, имплант сбоит — ментальное действие вдвое дольше и в один Ход не влезает; проведите его Длительным действием.`
         : `⚠️ ${actor?.name ?? "Персонаж"}: действие стоит ${eff} ОД — больше, чем есть за Ход (${effectiveActionPointsMax(actor)}); проведите его Длительным действием.`);
     }
-    return false;
+    if (!forced) return false;
   }
   if (cost && isEncounterActive() && hasActionEconomy(actor)) {
     const value = Number(actor.system.actionPoints?.value) || 0;
@@ -498,7 +504,7 @@ export async function spendActionPoints(actor, cost, { physical, sustained = fal
     const barred = apBarred(actor, { physical, attack });
     if (!actionPointsOn()) {
       // Настройка мира: ОД не списываются, остальное («совершил действие») ниже — как обычно.
-    } else if (value - barred < paid) {
+    } else if (value - barred < paid && !forced) {
       // Своих ОД нет — платит полудействие Полного Движения (проверено в canSpendActionPoints).
       await actor.unsetFlag("warhammer-dbc", FULL_MOVE_HALF_FLAG);
     } else {
@@ -584,8 +590,11 @@ export function canSpendReaction(actor, { forDefense = false, attackId = "", phy
 export async function spendReaction(actor, { forDefense = false, attackId = "", physical, strange = false, parryAgainst = null, against = null } = {}) {
   if (!canSpendReaction(actor, { forDefense, attackId, physical, strange, parryAgainst, against })) {
     const reason = isEncounterActive() && hasActionEconomy(actor) ? actionBlockReason(actor, { physical }) : "";
-    if (reason) warnBlocked(actor, reason, "Реакция");
-    return false;
+    // Обход по «Строгости правил» (rules/rule-gate.mjs): Реакция тратится из общего пула, не ниже нуля.
+    if (!await ruleGate(actor, reason ? `${reason} — Реакция невозможна` : reactionDenyText(actor, attackId, forDefense))) {
+      if (reason) warnBlocked(actor, reason, "Реакция");
+      return false;
+    }
   }
   if (!isEncounterActive() || !hasActionEconomy(actor)) return true;
 
@@ -629,7 +638,8 @@ export function apSpendGate(actor, cost, { physical, attack = false } = {}) {
   const reason = actionBlockReason(actor, { physical });
   const need = effectiveApCost(actor, cost, { physical });
   return {
-    disabled: true,
+    // Мягкая «Строгость правил»: кнопка жива, решает ruleGate при клике; подсказка остаётся.
+    disabled: !rulesSoft(),
     title: reason || `Не хватает ОД: нужно ${need}${need !== Number(cost) ? " (имплант сбоит — вдвое)" : ""}, есть ${Number(actor.system.actionPoints?.value) || 0}`
   };
 }
@@ -638,5 +648,13 @@ export function apSpendGate(actor, cost, { physical, attack = false } = {}) {
 export function reactionSpendGate(actor, { physical } = {}) {
   const ok = canSpendReaction(actor, { physical });
   if (ok) return { disabled: false, title: "" };
-  return { disabled: true, title: actionBlockReason(actor, { physical }) || "Не хватает Реакций" };
+  return { disabled: !rulesSoft(), title: actionBlockReason(actor, { physical }) || "Не хватает Реакций" };
+}
+
+/** Причина отказа Реакции без Состояния — для строки «вопреки правилу» (повторяет порядок canSpendReaction). */
+function reactionDenyText(actor, attackId, forDefense) {
+  if (actor.getFlag?.("warhammer-dbc", "running") && !(forDefense && hasDodgeTalent(actor, "speedAwareness"))) return "бежал — Реакций до начала своего Хода нет (стр. 32)";
+  if (actor.type === "horde" && !isOwnTurn(actor)) return "Орда тратит Реакции только в свой Ход";
+  if (hasReactedToAttack(actor, attackId)) return "на это действие Реакция уже была (стр. 12)";
+  return "Реакций не осталось";
 }

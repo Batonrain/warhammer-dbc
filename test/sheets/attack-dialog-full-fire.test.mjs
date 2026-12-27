@@ -151,7 +151,7 @@ describe("Полный Огонь в окне атаки", () => {
     const pistol = weaponFor({ weaponClass: "pistol", equipped: true }, { id: "pi", name: "Пистолет" });
     const a = shooter([w, pistol, FULL]);
     const p = showAttackDialog(a, w);
-    await captured.press("roll", form({ "#atk-full-fire-with": "p:0", "#atk-dual-wield": true, "#atk-off-hand": "pi" }));
+    await captured.press("roll", form({ "#atk-full-fire-with": "p:0", "#atk-dual-wield": { checked: true, value: "on", dataset: { offId: "pi" }, addEventListener: () => {} } }));
     expect(captured.warnings.some(m => m.includes("Обе руки"))).toBe(true);
     expect(thresholds()).toHaveLength(0);
     captured.dismiss();

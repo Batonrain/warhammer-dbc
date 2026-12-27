@@ -322,3 +322,13 @@ describe("Смена Качества других предметов не тр�
     expect(names(actor)).toEqual([]);
   });
 });
+
+// Шквал (core стр. 282): «Трейты Unnatural S/T» препарата — только пока он действует, не навсегда с покупкой.
+describe("Черты препарата ведутся живьём", () => {
+  it("препарат с записью-Чертой — живая синхронизация, без Черт — нет", () => {
+    const mech = entries => ({ [FLAG]: { mechanics: [{ id: "g", operator: "AND", entries }] } });
+    const drug = flags => ({ type: "drug", system: {}, flags, getFlag: (_s, k) => flags[FLAG]?.[k] });
+    expect(hasLiveSyncedGrants(drug(mech([{ id: "e", kind: "trait", sourceName: "Unnatural Strength / Сверхъестественная Сила (X)", sourceUuid: "Compendium.warhammer-dbc.traits.Item.rSU3EzCeVbGZU8mv", rating: 5 }])))).toBe(true);
+    expect(hasLiveSyncedGrants(drug(mech([{ id: "e", kind: "poolMax", poolTarget: "ablativeWounds", value: "2*t" }])))).toBe(false);
+  });
+});

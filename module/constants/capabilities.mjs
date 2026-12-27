@@ -2610,7 +2610,7 @@ export const CAPABILITIES = {
   },
   "dualWield.core.twoWeaponWielder": {
     label: "Персонаж может совершать атаки с обеих рук как одну атаку, занимающую наибольшее действие из двух, но эти атаки получают −20.",
-    source: "Two Weapon Wielder / Два Оружия", reader: "module/rules/dual-wield.mjs — canDualWield (галочка «Обе руки» в окне атаки); module/sheets/attack/dialog.mjs — одно действие на пару и второй бросок"
+    source: "Two Weapon Wielder / Два Оружия", reader: "module/rules/dual-wield.mjs — canDualWield (галочка «С двух рук» в окне атаки, штраф пары); module/combat/off-hand-attack.mjs — вторая рука своим окном по кнопке карточки, без ОД и вне лимита Атак (фидбек 27.12 п. 4.3)"
   },
   // ── Пси-стойкость
   "psyResist.core.aetherCocoon": {
@@ -4413,7 +4413,7 @@ export const CAPABILITIES = {
   "techPower.cybertheurgy.psalmOfGuidance": {
     label: "По ½ Когниции вместо Полудействия/Полного действия на Полу-/Полное Прицеливание оружием со свойством Cognis; можно посреди атаки с нескольких рук",
     source: "Psalm of the Guidance / Псалом Наставления",
-    reader: "module/rules/psalm-of-guidance.mjs (hasPsalmOfGuidance/actorHasEquippedCognisWeapon/psalmCognitionCost/canSpendCognition/spendCognition/psalmSecondHandAim), module/combat/aiming-action.mjs (declareAim/aimCostLabel), module/sheets/attack-dialog.mjs (радио «Обеим»), module/sheets/attack/dialog.mjs (psalmBothCost)"
+    reader: "module/rules/psalm-of-guidance.mjs (hasPsalmOfGuidance/actorHasEquippedCognisWeapon/psalmCognitionCost/canSpendCognition/spendCognition/psalmSecondHandAim), module/combat/aiming-action.mjs (declareAim/aimCostLabel), module/sheets/attack-dialog.mjs (галочка «Псалом Наставления» в окне второй руки), module/sheets/attack/dialog.mjs (psalmBothCost)"
   },
   // РЕАЛИЗОВАНО (wdbc-1rno.5, wdbc-1rno.34): пока сила поддерживается (item.system.isSustained) И актор
   // тяжело/критически ранен (woundTier heavy/dying) И носит экипированное психосиловое оружие (weaponProp

@@ -103,15 +103,10 @@ export function readAttackForm(form, ammoConds) {
     autoSuccess: all(".atk-mod-cb[data-autosuccess]:checked").length > 0,
     char:       el("#atk-char")?.value,
     modifier:   parseInt(el("#atk-modifier")?.value) || 0,
-    // Обе руки одним действием (wdbc-3jlm). Само число штрафа форма не
-    // считает — она только сообщает выбор; штраф собирает rules/dual-wield.mjs
-    // по Талантам и паре оружия, а вписывает его в порог attack-dialog.mjs.
-    dualWield:  !!el("#atk-off-hand")?.value,
-    offHandId:  el("#atk-off-hand")?.value || "",
-    // Режим огня второй руки (wdbc-pb60, «Огонь из Всех Орудий»): свой
-    // независимый контрол, по умолчанию «Одиночный» — то же поведение, что
-    // было жёстко зашито раньше, просто теперь явное и переключаемое.
-    offRofMode: el("#atk-off-rof")?.value || "single",
+    // Обе руки (wdbc-3jlm): галочка «С двух рук» — эта атака первая рука пары; offHandId — оружие, с которым
+    // окно считало пару (сама вторая рука бьёт своим окном, combat/off-hand-attack.mjs). Штраф — rules/dual-wield.mjs.
+    dualWield:  !!el("#atk-dual-wield")?.checked,
+    offHandId:  el("#atk-dual-wield")?.checked ? (el("#atk-dual-wield")?.dataset?.offId || "") : "",
     // Полный Огонь (rules/full-fire.mjs): второй ствол пары и его режим огня.
     fullFire:     !!el("#atk-full-fire-with")?.value,
     fullFireWith: el("#atk-full-fire-with")?.value || "",
@@ -172,6 +167,7 @@ export function readAttackForm(form, ammoConds) {
     // видна только этому подтипу и только верхом (attack-dialog.mjs::
     // sabreSecondAttackHtml); отменяет +20 Базы в thresholdParts живьём.
     sabreSecondAttack: el("#atk-sabre-second-attack")?.checked || false,
+    offPsalm: el("#atk-off-psalm")?.checked || false,
     // Кромсающее, Оружие Наследия (wdbc-1rno.35, стр. 427), второе
     // предложение — галочка видна только при наличии Мутации и Очков
     // Бесчестия (attack-dialog.mjs::legacyCleavingHtml).
@@ -222,10 +218,6 @@ export function readAttackForm(form, ammoConds) {
     // commonMods (sheets/attack/mods.mjs): именованный флаг нужен Quiet
     // Elimination и подобным находкам, не только сумме в общий Порог.
     targetSurprised: on("#atk-mod-surprised"),
-    // Прицеливание при «Обе руки» (стр. 12, wdbc-x1nz.2.41): «только ОДНА из
-    // атак получает бонус» — выбор руки, по умолчанию основная (списка может
-    // не быть в форме вовсе, если Прицеливание не активно — тогда "main").
-    aimHand: el("#atk-aim-hand")?.value || "main",
     // Перемены (Change, стр. 74 Книги Аэльдари): цель бездушна/техника → +X Pen.
     changeSoulless: on("#atk-change-soulless"),
     weaponOff:  on("#atk-weaponoff"),

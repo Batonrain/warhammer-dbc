@@ -26,7 +26,7 @@ import { cleaveFarWarning } from "../../combat/cleave.mjs";
 import { _executeAttackRoll } from "../../combat/attack.mjs";
 import { spendActionPoints, apCostForActionType, spendReaction, canSpendReaction } from "../../combat/action-economy.mjs";
 import { movementApCost } from "../../combat/psychic-sprint.mjs";
-import { fullFireOptionByValue, fullFireSecondThreshold, fullFireSecondBlockReason, secondRofBonus } from "../../rules/full-fire.mjs";
+import { fullFireOptionByValue, fullFireSecondThreshold, fullFireSecondBlockReason } from "../../rules/full-fire.mjs";
 import { weaponTrainingPenalty } from "../../rules/weapon-training.mjs";
 import { isVengeanceWeapon } from "../../rules/revenant.mjs";
 import { isMechadendriteWeapon, dendriteAttackBlock, DENDRITE_FOCUS_FLAG, DENDRITE_REACTION_FLAG } from "../../rules/mechadendrites.mjs";
@@ -35,7 +35,7 @@ import { attackedThisTurn } from "../../rules/turn-flags.mjs";
 import { isDendriteShield } from "../../rules/testudo.mjs";
 import { BATPACK_ROF } from "../../rules/batpack-dump.mjs";
 import { POWER_MODE_FLAG } from "../../rules/power-setting.mjs";
-import { canTakeAttackAction, takeAttackAction, armsPairFreeAttack, recordArmsPairAttack } from "../../combat/attack-limit.mjs";
+import { attackLimitGate, takeAttackAction, armsPairFreeAttack, recordArmsPairAttack } from "../../combat/attack-limit.mjs";
 import { isGrappled } from "../../rules/predicates.mjs";
 import { grappleAttackBlockReason, blessedWithPusAttackReroll } from "../../combat/grapple.mjs";
 import { jockeyAttackBlockReason } from "../../combat/jockey.mjs";
@@ -53,17 +53,18 @@ import { hateAttackApplies } from "../../rules/patron-abilities.mjs";
 import { hateAttackDegrees } from "../../rules/focused-wrath.mjs";
 import { logisLogarithmSpend } from "../../rules/logis-phase2.mjs";
 import { actorHasInfamyPoint, spendPatronAbility, INFAMY_ATTACK_TEST } from "../../apps/infamy-points.mjs";
-import { dualWieldMods, dualWieldActionType, missingSpecs, targetSpreadExceeded,
+import { missingSpecs, targetSpreadExceeded,
          SPEC_LABELS, TARGET_SPREAD_LIMIT_M } from "../../rules/dual-wield.mjs";
-import { allGunsBlazingMod, tyranthikosSecondAttackDice, DUAL_HAND_MAIN, DUAL_HAND_OFF } from "../../rules/dual-wield-talents.mjs";
+import { allGunsBlazingMod, tyranthikosSecondAttackDice, firstHandHitNow, DUAL_HAND_MAIN, DUAL_HAND_OFF } from "../../rules/dual-wield-talents.mjs";
+import { canSpendCognition, spendCognition } from "../../rules/psalm-of-guidance.mjs";
+import { armOffHandAttack, consumeOffHandAttack, offHandAttackBlockReason, OFF_HAND_PENDING_FLAG, NS as OFF_HAND_NS } from "../../combat/off-hand-attack.mjs";
 import { measureTokens } from "../../combat/tactical-map.mjs";
 import { createMaximalRangeSync } from "./maximal-range.mjs";
 import { activateReceipt, linesHtml, menuNotes } from "./receipt.mjs";
 import { activateOptionPopups } from "../option-popup.mjs";
 import { wideBurstSummary } from "../../rules/wide-burst.mjs";
-import { attackIsMelee, profileHasOwnMagazine, weaponProfiles as atkProfilesOf } from "../../combat/weapon-profiles.mjs";
+import { profileHasOwnMagazine, weaponProfiles as atkProfilesOf } from "../../combat/weapon-profiles.mjs";
 import { weaponThresholdPart } from "../../combat/attack-threshold.mjs";
-import { getModEffects } from "../../combat/weapon-mods.mjs";
 import { withEyeOfEnvy } from "../../rules/eye-of-envy.mjs";
 import { AIM_FOCUS_EXTENDED_FLAG } from "../../rules/aim-focus.mjs";
 import { commitRerollUse } from "../../combat/angel-hunters.mjs";
@@ -82,7 +83,6 @@ import { reverseStrikeSecondProfileIdx, freeMeleeFlags, freeAttackLockProblem } 
 import { phoenicianMainProfile } from "../../rules/terminator-talents.mjs";
 import { haymakerBlocksSecondHand } from "../../rules/pugilist-talents.mjs";
 import { baseIsCharge } from "../../rules/melee-base.mjs";
-import { psalmSecondHandAim, canSpendCognition, spendCognition } from "../../rules/psalm-of-guidance.mjs";
 
 /**
  * Два условия книги на парную атаку (стр. 62, wdbc-3jlm), которые до этого
@@ -198,6 +198,7 @@ export function openAttackDialog(ctx) {
     thresholdParts,
     resolveSelectionSafe,
     resolveVehicleSide,
+    offPsalm = null,
     fullFireOpts = [],
     batpackOn = false,
     maximalRange = null,
@@ -218,7 +219,7 @@ export function openAttackDialog(ctx) {
   // Продолжение Казни в оплаченной серии — взведено сразу (finalExecutionAutoArm, Sahara 2-3d54).
   let finalExecutionPending = finalExecutionAutoArm(actor, techniqueOpts);
   return foundry.applications.api.DialogV2.wait({
-    window: { title: `Атака: ${item.name}` },
+    window: { title: techniqueOpts?.offHandAttack ? `Атака: ${item.name} — вторая рука` : `Атака: ${item.name}` },
     classes: ["warhammer-dbc", "wh-holo", "wh-attack-dialog", "wh-atk-dialog"],
     position: { width: 740 },
     content,
@@ -349,6 +350,19 @@ export function openAttackDialog(ctx) {
           // тратит. Условия перепроверяются на броске, а не только на кнопке:
           // пока окно было открыто, Ход мог смениться, а цель — остаться той же.
           const sabreSecond = !!techniqueOpts?.sabreSecondAttack;
+          // Вторая рука (combat/off-hand-attack.mjs): то же действие, что и первая атака пары, — ни ОД,
+          // ни места в лимите Атак. Метка перепроверяется: пока окно было открыто, Ход мог кончиться.
+          const offHandPending = techniqueOpts?.offHandAttack ? actor.getFlag?.(OFF_HAND_NS, OFF_HAND_PENDING_FLAG) : null;
+          if (techniqueOpts?.offHandAttack) {
+            const why = offHandAttackBlockReason(actor);
+            if (why) { ui.notifications.warn(`⚠️ Вторая рука: ${why}.`); return false; }
+          }
+          // Псалом Наставления: Прицеливание второй руке за Когницию — проверка до любых списаний.
+          const offPsalmCost = (offPsalm && f.offPsalm) ? offPsalm.cost : null;
+          if (offPsalmCost != null && !canSpendCognition(actor, offPsalmCost)) {
+            ui.notifications.warn(`⚠️ Псалом Наставления: не хватает Когниции (нужно ${offPsalmCost}).`);
+            return false;
+          }
           // Упорство (combat/tenacity.mjs): повтор атаки — свободное действие, ни ОД, ни Лимит Атак не тратит.
           // Рисовка (свободная атака «не считается атакой») — то же; Жнец — продолжение Натиска, Яростный Штурм —
           // «еще одна атака за свободное действие»: ни ОД, ни лимита; Разрубить — то же (rules/melee-talents.mjs::freeMeleeFlags).
@@ -385,7 +399,7 @@ export function openAttackDialog(ctx) {
           // Сосредоточение объявлено этой атакой: Multiple Arms (X) уже действует на проверку Лимита
           // (canTakeAttackAction ниже), а метка ставится только после списания ОД — отказ её не оставляет.
           const dendriteFocusNew = dendriteMode === "focus" && !actor.getFlag?.("warhammer-dbc", DENDRITE_FOCUS_FLAG);
-          const uncountedAttack = freeMelee.uncounted || dendriteReaction;
+          const uncountedAttack = freeMelee.uncounted || dendriteReaction || !!offHandPending;
           // Метка до списания: вторая атака Гусара (не Сабли) — карточка называет её «Гусар».
           const sabrePendingHussar = !!actor.getFlag?.(SABRE_NS, SABRE_PENDING_FLAG)?.hussar;
           if (sabreSecond) {
@@ -413,7 +427,7 @@ export function openAttackDialog(ctx) {
           const chainCool = chainShotCooldownReason(actor.getFlag?.("warhammer-dbc", CHAIN_SHOT_FLAG), item.id,
             { combatId: game.combat?.started ? game.combat.id : "", round: game.combat?.round ?? 0, chainShot: freeShot === "chainShot" });
           if (chainCool) { ui.notifications.warn(`⚠️ ${chainCool}.`); return false; }
-          if (!sabreSecond && !uncountedAttack && freeShotCountsAsAttack(freeShot) && !canTakeAttackAction(actor, { dendriteFocus: dendriteMode === "focus" })) {
+          if (!sabreSecond && !uncountedAttack && freeShotCountsAsAttack(freeShot) && !(await attackLimitGate(actor, { dendriteFocus: dendriteMode === "focus", celerity: isMelee || item.system?.weaponClass === "thrown" }))) {
             await ChatMessage.create({
               speaker: ChatMessage.getSpeaker({ actor: actor }),
               content: `<div class="wh-roll-result">
@@ -438,7 +452,7 @@ export function openAttackDialog(ctx) {
           // действием считать пару.
           const dualOff = f.dualWield ? (actor.items.get(f.offHandId) ?? null) : null;
           // Тяжёлый Хук — отказ от атаки второй рукой: «Обе руки» с ним не выбираются и после него в этом Ходу закрыты.
-          const haymakerBlock = haymakerBlocksSecondHand(actor, { toggles: f.talentToggles, dual: !!dualOff });
+          const haymakerBlock = haymakerBlocksSecondHand(actor, { toggles: f.talentToggles, dual: !!dualOff || !!offHandPending });
           if (haymakerBlock) {
             ui.notifications.warn(`⚠️ ${haymakerBlock}.`);
             return false;
@@ -472,31 +486,6 @@ export function openAttackDialog(ctx) {
             }
             finalExecutionPending = { n: feGate.n, cost: feGate.cost };
           }
-          // Прицеливание при «Обе руки» (стр. 12, wdbc-x1nz.2.41): «только
-          // ОДНА атака получает бонус» — thresholdOf(f) несёт его в основной
-          // руке по построению (thresholdParts включает aimingBonus), вторая
-          // рука иначе наследовала бы его бесплатно из той же суммы. Гасим
-          // его там, куда игрок НЕ выбрал положить бонус.
-          // Псалом Наставления (wdbc-1rno.32): «Обеим» — вторая рука (тоже Cognis) получает
-          // то же Прицеливание за Когницию; гасить бонус ни у одной руки не нужно.
-          const psalmBothCost = (dualOff && f.aimHand === "both" && !wp.noAim)
-            ? psalmSecondHandAim(actor, item, dualOff, currentAiming) : null;
-          if (dualOff && f.aimHand === "both" && !wp.noAim) {
-            if (psalmBothCost == null) {
-              ui.notifications.warn("⚠️ Прицеливание обеим рукам: Псалом Наставления действует, только если оба оружия — Cognis.");
-              return false;
-            }
-            if (!canSpendCognition(actor, psalmBothCost)) {
-              ui.notifications.warn(`⚠️ Прицеливание обеим рукам: не хватает Когниции (нужно ${psalmBothCost}).`);
-              return false;
-            }
-          }
-          const aimAdjust = (dualOff && currentAiming !== "none" && !wp.noAim && psalmBothCost == null) ? aimingBonus : 0;
-          // Вторая рука бьёт Стандартной Атакой / одиночным выстрелом, то есть
-          // Полудействием: приём, база и режим огня из окна относятся к
-          // основному оружию и на неё не переносятся.
-          const offActionType = () => "Полудействие";
-
           // Экономика действий (стр. 12, wdbc-niv7): рукопашная атака тратит
           // ОД по actionType выбранной Базы (MELEE_BASES) — Натиск/Полная
           // Атака и т.п. уже несут это поле. Стрелковые режимы (стр. 32,
@@ -559,7 +548,7 @@ export function openAttackDialog(ctx) {
             ui.notifications.warn(`⚠️ ${techniqueOpts.payOnRoll.label}: ${payProblem}`);
             return false;
           }
-          if (isMelee && baseIsCharge(sel.baseKey) && !sabreSecond && !freeShot && !freeMelee.skipChargeGate) {
+          if (isMelee && baseIsCharge(sel.baseKey) && !sabreSecond && !freeShot && !freeMelee.skipChargeGate && !offHandPending) {
             chargeGate = await chargeAttackGate(actor);
             if (!chargeGate.ok) {
               ui.notifications.warn(chargeGate.reason ? `⚠️ ${actor.name}: ${chargeGate.reason}` : `⚠️ ${actor.name}: тест Подавления (Прикрывающий Огонь) провален — Натиск не удался.`);
@@ -567,6 +556,7 @@ export function openAttackDialog(ctx) {
             }
           }
           let armsRecord = null;
+          let paidAp = 0;   // ОД за действие этой атаки — вторая рука доплачивает только разницу
           if (dendriteReaction && whirlwind) {
             const cogNow = Number(actor.system?.cognition?.value) || 0;
             if (cogNow < whirlwind.cost) { ui.notifications.warn("⚠️ Псалом Железного Вихря: не хватает ⚙."); return false; }
@@ -600,18 +590,20 @@ export function openAttackDialog(ctx) {
                   ? "Полное действие" : sel.bDef.actionType)
               // Иглошторм (rules/gunsmith-talents.mjs): подавление Флешетным/Игловым — Полудействие.
               : (f.rofMode === "suppression" ? suppressionActionType(actor, item) : "Полудействие");
-            // Обе руки одним действием (wdbc-3jlm): пара ударов занимает
-            // НАИБОЛЬШЕЕ действие из двух, а не два своих. Ровно в этом смысл
-            // Таланта «Два Оружия», и ровно этого не было: после Натиска
-            // второй удар упирался в «не хватает ОД», хотя по книге входил в
-            // то же действие.
-            const baseApCost = apCostForActionType(dualOff
-              ? dualWieldActionType(ownActionType, offActionType(dualOff))
-              : ownActionType);
-            const apCost = (isMelee && baseIsCharge(sel.baseKey)) ? movementApCost(actor, baseApCost) : baseApCost;
+            const baseApCost = apCostForActionType(ownActionType);
+            const fullApCost = (isMelee && baseIsCharge(sel.baseKey)) ? movementApCost(actor, baseApCost) : baseApCost;
+            // Обе руки (wdbc-3jlm): пара занимает НАИБОЛЬШЕЕ действие из двух — первая рука заплатила своё,
+            // вторая (своим окном, combat/off-hand-attack.mjs) доплачивает только разницу, обычно ноль.
+            const apCost = offHandPending ? Math.max(0, fullApCost - (Number(offHandPending.mainAp) || 0)) : fullApCost;
+            paidAp = fullApCost;
             // Многорукий (стр. 108): атака другой парой рук — часть уже оплаченного действия.
-            armsRecord = { free: armsPairFreeAttack(actor, item, apCost), ap: apCost };
-            if (armsRecord.free) {
+            armsRecord = offHandPending ? null : { free: armsPairFreeAttack(actor, item, apCost), ap: apCost };
+            if (offHandPending) {
+              if (apCost > 0 && !await spendActionPoints(actor, apCost, { physical: true, attack: true })) {
+                ui.notifications.warn(`⚠️ Вторая рука тяжелее первой: доплата ${apCost} ОД — не хватает ОД.`);
+                return false;
+              }
+            } else if (armsRecord.free) {
               ui.notifications?.info(`${actor.name}: Многорукий — атака другой парой рук в том же действии, ОД не списаны.`);
             } else if (!await spendActionPoints(actor, apCost, { physical: true, attack: true })) {
               ui.notifications.warn("⚠️ Не хватает ОД.");
@@ -623,8 +615,6 @@ export function openAttackDialog(ctx) {
             ui.notifications.warn("⚠️ Не хватает Реакций (Полный Огонь).");
             return false;
           }
-          // Псалом Наставления: Прицеливание второй руки — Когниция, когда ОД уже списаны.
-          if (psalmBothCost != null) await spendCognition(actor, psalmBothCost);
           // Ресурс (ОД или Реакция Запрещённого Приёма) списан — атака состоялась,
           // засчитываем её в лимит Хода (стр. 12, wdbc-x1nz.2.30).
           if (!sabreSecond && !uncountedAttack && freeShotCountsAsAttack(freeShot)) await takeAttackAction(actor);
@@ -741,6 +731,15 @@ export function openAttackDialog(ctx) {
               content: `<div class="wh-roll-result"><div class="roll-threshold">⚜ Усиление: ${f.infamyBoost} Очк. Бесчестия — +${paid.bonus} к атаке «${esc(item.name)}» (осталось ${paid.poolValue}).</div></div>` });
           }
 
+          // Обе руки: первая рука взводит вторую до конца Хода, вторая — расходует (combat/off-hand-attack.mjs).
+          // После всех отказов окна (Танец, Казнь, оплата Таланта, Ненависть, Усиление): отказ метку не тратит.
+          const dualPairId = dualOff ? foundry.utils.randomID() : (offHandPending?.pairId || undefined);
+          if (offHandPending) await consumeOffHandAttack(actor);
+          else if (dualOff) await armOffHandAttack(actor, item, { pairId: dualPairId, offId: dualOff.id,
+            mainRof: isMelee ? "melee" : (batpackUsed ? "full" : (f.rofMode || "")), mainMelee: isMelee, mainAp: paidAp,
+            targetUuid: targetActor?.uuid ?? "", aiming: wp.noAim ? "none" : currentAiming });
+          if (offPsalmCost != null) await spendCognition(actor, offPsalmCost);
+
           // Bring It Down!/Валите Это! (rules/leadership-talents.mjs): Отряд
           // атакующего мог срезать бонус Общей Команды на бонусные кубы урона
           // именно по ЭТОЙ цели — считается раз на оба хвата одной атаки.
@@ -770,17 +769,28 @@ export function openAttackDialog(ctx) {
           // снимает его ПОСЛЕ, если персонаж не потратил (см. rules/eye-of-
           // envy.mjs). Без Дара/без совпадения — no-op, поведение то же, что
           // раньше.
-          // Итог основной руки нужен второй (Тирантикос: «попадает из обоих»).
           // Опции броска держим в переменной: Обратный Удар (Талант «Рукопашных») бросает вторую атаку с теми же.
           let mainRollOpts;
           // Общий номер пары рук: по нему карточка второй руки находит ПОСЛЕДНЮЮ карточку первой, если ту
           // перебросили после (Тирантикос, rules/dual-wield-talents.mjs::firstHandHitNow). Опции едут на
           // карточку-перебросок сами (hooks.mjs копирует atk.opts).
-          const dualPairId = dualOff ? foundry.utils.randomID() : undefined;
+          // Вторая рука: Тирантикос ждёт попадания первой (её карточку находит по номеру пары),
+          // Огонь из Всех Орудий — режимы обеих рук (режим первой записан в метке).
+          const offMain = offHandPending ? actor.items.get(offHandPending.mainItemId) : null;
+          const offRof = isMelee ? "melee" : (f.rofMode || rofModes[0]?.value);
+          // «В одну цель … попадает из обоих»: вторая рука по другой цели кубов не получает.
+          const offShots = !!offMain && !offHandPending.mainMelee && !isMelee
+            && (!offHandPending.targetUuid || offHandPending.targetUuid === targetActor?.uuid);
+          const offHandRollOpts = offHandPending ? {
+            allGunsBlazingMod: allGunsBlazingMod(actor, offHandPending.mainRof, offRof),
+            tyranthikosDice: tyranthikosSecondAttackDice(actor, offMain, item, targetActor,
+              offShots && firstHandHitNow(game.messages, dualPairId) === true),
+            tyranthikosEligible: tyranthikosSecondAttackDice(actor, offMain, item, targetActor, offShots)
+          } : {};
           // Логарифм Определённости (Логис): атака по цели с вложенными ЛД — автоуспех с 3 Успехами за ЛД.
           const logisSpend = targetActor ? logisLogarithmSpend(actor, targetActor.uuid) : 0;
-          const mainResult = await withEyeOfEnvy(actor, targetActor, f.char, () => _executeAttackRoll(
-            actor, item, f.char, thresholdOf(f) - (f.aimHand === "off" ? aimAdjust : 0),
+          await withEyeOfEnvy(actor, targetActor, f.char, () => _executeAttackRoll(
+            actor, item, f.char, thresholdOf(f),
             batpackUsed ? "full" : (f.rofMode || rofModes[0]?.value),
             // Удар с Колена (combat/pugilist-strikes.mjs): место задаёт Талант — торс или голова, не выбор окна.
             aimTargets.find(t => t.value === (techniqueOpts?.kneeStrike ? (techniqueOpts.kneeStrike.head ? "head" : "torso") : f.aimVal)),
@@ -792,7 +802,9 @@ export function openAttackDialog(ctx) {
                 : hateUsed ? hateAttackDegrees(actor, { isMelee, targetActor }) : ((autoHitUsed || techniqueOpts?.kneeStrike) ? 1 : undefined),
               ...(logisSpend ? { logisLogarithm: logisSpend } : {}),
               bringItDownDice,
-              ...(dualPairId ? { dualPairId, dualHand: DUAL_HAND_MAIN } : {}),
+              ...(dualPairId ? { dualPairId, dualHand: offHandPending ? DUAL_HAND_OFF : DUAL_HAND_MAIN } : {}),
+              ...offHandRollOpts,
+              offHandArmed: !!dualOff,
               // Прицеливание (wdbc-1rno.5): actor.system.aiming уже сброшен в
               // "none" выше (actorUpdates), значение для Меткого/bonusDamageDice
               // нужно явным параметром, захваченным ДО сброса.
@@ -802,7 +814,7 @@ export function openAttackDialog(ctx) {
               // Быстрая/Молниеносная — теперь Приём (стр. 14), а не отдельная
               // галочка: множитель попаданий включается выбором Приёма.
               isSwift: sel.maneuverKey === "swift", isLightning: sel.maneuverKey === "lightning",
-              isDual: !!dualOff || sel.maneuverKey === "reverseStrike",
+              isDual: !!dualOff || !!offHandPending || sel.maneuverKey === "reverseStrike",
               isAllOut: f.allOut,
               // База рукопашной («Натиск» и т.п.): rofMode у рукопашной всегда
               // "melee", по нему Brutal Charge не отличить (wdbc-ревью стопки 3).
@@ -842,8 +854,11 @@ export function openAttackDialog(ctx) {
               // спор, ради которого просили «одну карточку» — два сообщения
               // подряд читаются как две атаки и два потраченных ОД.
               attackNote: dualOff
-                ? [sel.note, `Обе руки: основная рука, пара с «${dualOff.name}» — одно действие на две атаки`]
+                ? [sel.note, "Обе руки: первая рука — вторая бьёт своим окном, кнопкой ниже, в то же действие"]
                     .filter(Boolean).join(" · ")
+                : offHandPending
+                  ? [sel.note, `Обе руки: вторая рука, пара с «${offHandPending.mainName}» — то же действие, ОД уже списаны первой`]
+                      .filter(Boolean).join(" · ")
                 : fullFireOpt
                   ? [sel.note, `Полный Огонь: основной ствол, пара — «${fullFireOpt.label}»; ОД за этот выстрел, Реакция за второй, оба −10`]
                       .filter(Boolean).join(" · ")
@@ -906,7 +921,7 @@ export function openAttackDialog(ctx) {
                 : resolvedAttack.weaponProps,
               // Окончательная Казнь: убийство такой атакой дарит Страх (2) на 1 Раунд (метка едет на кнопку урона).
               finalExecution: !!finalExecutionPending,
-              aimingLabel: (currentAiming !== "none" && !wp.noAim && f.aimHand !== "off" && !f.onThisMark)
+              aimingLabel: (currentAiming !== "none" && !wp.noAim && !f.onThisMark)
                 ? (currentAiming === "half" ? `Полу-прицеливание (+${aimingBonus})` : `Полное прицеливание (+${aimingBonus})`)
                 : "",
               // Кого выцелили в паре: урон применяют к листу, а на сцене у пары
@@ -936,14 +951,14 @@ export function openAttackDialog(ctx) {
             const staffIdx = phoenician ? -1 : reverseStrikeSecondProfileIdx(item, atkProfilesOf(item));
             if (staffIdx != null) {
               await withEyeOfEnvy(actor, targetActor, f.char, () => _executeAttackRoll(
-                actor, item, f.char, thresholdOf(f) - (f.aimHand === "off" ? aimAdjust : 0),
+                actor, item, f.char, thresholdOf(f),
                 batpackUsed ? "full" : (f.rofMode || rofModes[0]?.value),
                 aimTargets.find(t => t.value === f.aimVal),
                 {
                   ...mainRollOpts,
                   fixedSuccessDeg: undefined, logisLogarithm: undefined,   // автопопадание (Локус/Ненависть/Логарифм) куплено за одну атаку, не за обе
                   profile: staffIdx >= 0 ? atkProfilesOf(item)[staffIdx] : null, profileIdx: staffIdx,
-                  reverseStrikeSecond: true,
+                  reverseStrikeSecond: true, offHandArmed: false,
                   dualPairId: undefined, dualHand: undefined,   // вторая атака посохом — не рука пары Тирантикоса
                   attackNote: phoenician
                     ? "Обратный Удар (Фениксиец): вторая атака основным профилем оружия — те же модификаторы, отдельный бросок; ОД уже списаны первой карточкой (Concussive 0)"
@@ -956,79 +971,6 @@ export function openAttackDialog(ctx) {
             }
           }
 
-          // Вторая рука — тем же действием, отдельным броском (wdbc-3jlm).
-          // Своих ОД не тратит: они уже списаны наибольшим действием выше.
-          // Модификаторы окна к ней НЕ переносятся: режим огня, приём и хват
-          // относятся к оружию основной руки. Прицеливание тоже не должно —
-          // но thresholdOf(f) несёт его по построению (thresholdParts общий
-          // на обе руки), поэтому гасим aimAdjust явно (wdbc-x1nz.2.41),
-          // иначе бонус доставался бы обеим атакам сразу. Своё получает
-          // только парный штраф и штраф неосновной руки.
-          if (dualOff) {
-            const dw = dualWieldMods(actor, item, dualOff);
-            const offMelee = attackIsMelee(dualOff.system, {});
-            // Режим огня второй руки (wdbc-pb60, «Огонь из Всех Орудий»): свой
-            // контрол в окне («Режим огня (2-я рука)»), по умолчанию Одиночный
-            // — раньше здесь стояло жёсткое "single" всегда, и условие Таланта
-            // «обе руки бьют очередью» не могло выполниться в принципе.
-            const offRofMode = offMelee ? "melee" : (f.offRofMode || "single");
-            // Порог второй руки (wdbc-rhr): её собственная характеристика,
-            // Бонус оружия, Свойства, Модификации, Качество и Тренировка — до
-            // этого сюда уходил порог ПЕРВОГО оружия целиком, и меч в левой
-            // руке катился по навыку стрельбы с бонусами пистолета. Обстановка
-            // (укрытие, стойка цели, приём, прицеливание) считается на атаку
-            // целиком и остаётся общей, поэтому меняется только оружейная
-            // часть — разницей, а не пересчётом всего порога.
-            const offChar = offMelee ? "ws" : "bs";
-            const offPart = weaponThresholdPart(actor, dualOff, offChar)
-                          - weaponThresholdPart(actor, item, f.char);
-            // Бонус режима огня (task-f67c): thresholdOf(f) несёт бонус режима ОСНОВНОГО оружия (f.rofBonus, Выпуск
-            // Батареи — тоже его). Второй руке нужен её собственный: режим из окна + «Попадание» её модификаций.
-            // Порог пересчитывается целиком с подменой f.rofBonus, а не вычитанием, чтобы Закалка (ополовинивание
-            // штрафа) считала сумму честно. Рукопашная вторая рука — режим "melee", бонус 0.
-            const offRofBonus = secondRofBonus(offRofMode, getModEffects(actor, dualOff));
-            const offBase = thresholdOf({ ...f, rofBonus: offRofBonus, batpackDump: false });
-            // Модификатор теста Подавления цели — считается ДО броска: обе
-            // атаки пары нужны для условия, а второй карточке они обе уже
-            // известны (f.rofMode — первая рука, offRofMode — вторая).
-            const agbMod = allGunsBlazingMod(actor, f.rofMode, offRofMode);
-            // Тирантикос (Sahara 10-2d10-2): +2d10 первому попаданию второй
-            // руки, если обе тяжёлые, цель Размера 2+ и первая рука попала;
-            // «попала и вторая» досчитывает сам бросок (combat/attack.mjs).
-            // «Стреляет из обоих»: удар тяжёлым оружием как дубиной (профиль
-            // «Ударить оружием») выстрелом не считается.
-            const tyranthikosDice = tyranthikosSecondAttackDice(
-              actor, item, dualOff, targetActor, !!mainResult?.hit && !isMelee && !offMelee);
-            // Всё, что книга требует, кроме попадания первой руки: по этому «праву» карточка второй руки
-            // пересчитывает кубы, если первую перебросят (combat/attack.mjs, кнопка «Пересчитать»).
-            const tyranthikosEligible = tyranthikosSecondAttackDice(
-              actor, item, dualOff, targetActor, !isMelee && !offMelee);
-            // Eye of Envy (wdbc-1rno) — вторая рука та же цель, своя
-            // Характеристика (offChar), свой независимый бросок.
-            await withEyeOfEnvy(actor, targetActor, offChar, () => _executeAttackRoll(
-              actor, dualOff, offMelee ? "ws" : "bs",
-              offBase + dw.offHand + offPart - (f.aimHand === "off" ? 0 : aimAdjust),
-              offRofMode,
-              undefined,
-              {
-                isDual: true,   // Упорство: вторая рука пары — не «одиночная» атака
-                attackNote: `Обе руки: вторая рука, пара с «${item.name}» —`
-                  + ` ОД уже списаны первой карточкой (${dw.pair} за пару`
-                  + (dw.offHand ? `, ${dw.offHand} за неосновную руку` : ", неосновная рука без штрафа")
-                  + (dw.reductions.length ? `; убавили: ${dw.reductions.map(r => r.label).join(", ")}` : "")
-                  + ")",
-                allGunsBlazingMod: agbMod,
-                tyranthikosDice,
-                tyranthikosEligible,
-                dualPairId, dualHand: DUAL_HAND_OFF,
-                bringItDownDice,
-                // Прицеливание положено на вторую руку (wdbc-x1nz.2.41) — метка едет сюда, не основной.
-                aimingLabel: (currentAiming !== "none" && !wp.noAim && (f.aimHand === "off" || psalmBothCost != null))
-                  ? (currentAiming === "half" ? `Полу-прицеливание (+${aimingBonus})` : `Полное прицеливание (+${aimingBonus})`)
-                  : ""
-              }
-            ));
-          }
           // Полный Огонь: второй ствол — отдельным броском, Реакция уже потрачена выше. Порог — порог окна
           // (он несёт −10) с заменой режима огня, оружейной части и Прицеливания на свои: Прицеливание
           // получает только основной выстрел (стр. 12, «несколько атак одним действием», wdbc-x1nz.2.41).
@@ -1092,8 +1034,9 @@ export function openAttackDialog(ctx) {
       const badgesEl        = form.querySelector("#atk-badges");
       const noteEl          = form.querySelector("#atk-gripnote");
       const dualNoteEl      = form.querySelector("#atk-dual-note");
-      const offHandEl       = form.querySelector("#atk-off-hand");
-      const offRofEl        = form.querySelector("#atk-off-rof");
+      // Окно второй руки: условия пары (сторона Таланта) — против оружия первой атаки.
+      const offHandMainItem = techniqueOpts?.offHandAttack
+        ? actor.items.get(actor.getFlag?.(OFF_HAND_NS, OFF_HAND_PENDING_FLAG)?.mainItemId) : null;
       const ffWithEl        = form.querySelector("#atk-full-fire-with");
       const ffRofEl         = form.querySelector("#atk-full-fire-rof");
       const charNumEl       = form.querySelector("#atk-char-num");
@@ -1165,7 +1108,8 @@ export function openAttackDialog(ctx) {
         // Условия парной атаки — только когда вторая рука бьёт: без неё
         // второго оружия нет и предупреждать не о чем.
         if (dualNoteEl) dualNoteEl.innerHTML = f.dualWield
-          ? dualWieldNoteHtml(actor, item, actor.items.get(f.offHandId)) : "";
+          ? dualWieldNoteHtml(actor, item, actor.items.get(f.offHandId))
+          : (offHandMainItem ? dualWieldNoteHtml(actor, offHandMainItem, item) : "");
         // Приём Оглушить (стр. 14, wdbc-x1nz.2.66.3) форсирует «Голову»,
         // Широкий Взмах (стр. 14, wdbc-x1nz.2.66.1) — «— Без прицела —»; тут
         // же, если игрок переключил Приём ПОСЛЕ открытия окна — тот же select,
@@ -1200,8 +1144,6 @@ export function openAttackDialog(ctx) {
         refreshSelection(sel, f);
         refreshNumbers();
         showExtras();
-        showField(offRofEl, f.dualWield && offRofEl?.options?.length);
-        showField(form.querySelector("#atk-aim-hand"), f.dualWield);
         showField(ffRofEl, f.fullFire);
         showField(form.querySelector("#atk-fanning-rof"), f.rofMode === "full");
         const { parts, total } = thresholdParts(f);
@@ -1315,25 +1257,6 @@ export function openAttackDialog(ctx) {
         refreshFinalExecution();
       }
 
-      // Режим огня второй руки (wdbc-pb60): список вариантов зависит от того,
-      // КАКОЕ оружие сейчас выбрано в «Обе руки» — у мечей своего режима нет
-      // вовсе, у пистолета/винтовки набор зависит от rof_semi/rof_full именно
-      // ЭТОГО предмета. Опции лежат заранее посчитанными в data-rof каждого
-      // <option> #atk-off-hand (attack-dialog.mjs::offRofOptionsFor) — здесь
-      // только пересборка #atk-off-rof при смене выбора, без похода в актора.
-      const refreshOffRof = () => {
-        if (!offHandEl || !offRofEl) return;
-        let choices = [];
-        try { choices = JSON.parse(offHandEl.selectedOptions[0]?.dataset?.rof || "[]"); }
-        catch { choices = []; }
-        const prevValue = offRofEl.value;
-        offRofEl.innerHTML = choices.map(o => `<option value="${o.value}">${o.label}</option>`).join("");
-        if (choices.some(o => o.value === prevValue)) offRofEl.value = prevValue;
-      };
-      if (offHandEl) {
-        offHandEl.addEventListener("change", refreshOffRof);
-        refreshOffRof();
-      }
       // Полный Огонь: режимы огня второго ствола зависят от выбранного ствола (data-rof у <option>).
       const refreshFullFireRof = () => {
         if (!ffWithEl || !ffRofEl) return;

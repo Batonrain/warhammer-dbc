@@ -37,7 +37,7 @@ export async function drugExpiryClock(actor, { to }) {
     await postTestCard(actor, {
       icon: rollIcon("spark", "#9fd13f"),
       title: `Срок действия вышел — ${esc(item.name)}`,
-      threshold: `<div class="roll-threshold">Игровое время: ${after ? "пост-эффект" : "действие препарата"} кончился сам (срок ${minutes} мин).</div>`
+      threshold: `<div class="roll-threshold">Игровое время: ${after ? "пост-эффект кончился сам" : "действие препарата кончилось само"} (срок ${minutes} мин).</div>`
     }, { sound: false });
     // Кончился пост-эффект — препарат снят. Кончилось основное действие — дальше
     // пост-эффект, если он есть.
@@ -61,7 +61,7 @@ export async function drugRoundTick(actor) {
     await postTestCard(actor, {
       icon: rollIcon("spark", "#9fd13f"),
       title: `Срок действия вышел — ${esc(item.name)}`,
-      threshold: `<div class="roll-threshold">Раунды боя: ${after ? "пост-эффект" : "действие препарата"} кончился сам.</div>`
+      threshold: `<div class="roll-threshold">Раунды боя: ${after ? "пост-эффект кончился сам" : "действие препарата кончилось само"}.</div>`
     }, { sound: false });
     if (!after && item.system?.hasAfterEffect) await triggerAfterEffect(actor, item);
     else await deactivateDrugEffect(item);

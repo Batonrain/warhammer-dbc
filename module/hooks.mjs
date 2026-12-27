@@ -59,7 +59,7 @@ import { onBeyondHumanCreated }          from "./apps/beyond-human-bind.mjs";
 import { tempInfamyAmount }              from "./rules/temp-infamy.mjs";
 import { inspiringChampionsFor, spendInspiringInfamy } from "./combat/inspiring-presence.mjs";
 import { applyExplosiveActionTurnEnd } from "./combat/explosive-action.mjs";
-import { applyWoundLoss, woundDeathThreshold } from "./rules/wounds.mjs";
+import { applyWoundLoss, woundDeathThreshold, woundLossUpdates } from "./rules/wounds.mjs";
 import { fateBonusOutcome, FATE_BONUS, withoutBoughtSuccess }  from "./rules/fate-bonus.mjs";
 import { attackBoostFor, wrathRerollOpts } from "./rules/focused-wrath.mjs";
 import { focusedWrathOnAttack }            from "./combat/focused-wrath.mjs";
@@ -241,6 +241,7 @@ import { clearLegacyPunisherStacks, markLegacyDeadlyTrapUsed } from "./rules/leg
 import { activateLegacyRegroup, processLegacyRegroupRoundStart } from "./combat/legacy-weapon-regroup.mjs";
 import { processPsychicSprintCombatStart, convertPsychicSprintPending } from "./combat/psychic-sprint.mjs";
 import { activateSabreSecondAttack, clearSabreSecondAttackAtTurnEnd } from "./combat/sabre-second-attack.mjs";
+import { activateOffHandAttack, clearOffHandAttackAtTurnEnd, OFF_HAND_PENDING_FLAG } from "./combat/off-hand-attack.mjs";
 import { rollStunningLegacyCheck } from "./combat/legacy-weapon-stunning.mjs";
 import { rollLegacyReaperTest } from "./combat/legacy-weapon-reaper.mjs";
 import { clearTaintedBladeBuffs } from "./combat/wrapped-in-chaos.mjs";
@@ -541,6 +542,22 @@ export function registerHooks() {
       pill.addEventListener("dragstart", ev => {
         ev.dataTransfer.setData("text/plain", pill.dataset.payload);
         ev.dataTransfer.effectAllowed = "copy";
+      });
+    });
+
+    // Компиляция Славословия (макет UI 27.12): «✓ Скомпилировано — отметить» в карточке
+    // «Компиляция Славословия» — тот же путь, что «⚙ Компилировать» на вкладке ТЕХ.
+    html.querySelectorAll(".tech-compile-card-btn").forEach(btn => {
+      btn.addEventListener("click", async (ev) => {
+        ev.preventDefault();
+        const { actorUuid, itemId } = ev.currentTarget.dataset;
+        const actor = await fromUuid(actorUuid);
+        const item = actor?.items?.get(itemId);
+        if (!item) return ui.notifications?.warn("Техночудо не найдено — возможно, удалено.");
+        if (!actor.isOwner) return ui.notifications?.warn("Отметить компиляцию может только владелец персонажа.");
+        if (item.system?.compiled) return ui.notifications?.info(`«${item.name}» уже скомпилировано.`);
+        const { compileSlavoslovie } = await import("./sheets/tabs/tech.mjs");
+        await compileSlavoslovie(actor, item);
       });
     });
 
@@ -4794,6 +4811,21 @@ export function registerHooks() {
       });
     });
 
+    // Обе руки (combat/off-hand-attack.mjs) — кнопка второй руки на карточке первой. Метка снята
+    // (ударила, Ход кончился) или взведена уже другой парой — кнопка не рисуется.
+    html.querySelectorAll(".wh-off-hand-attack-btn").forEach(btn => {
+      const ds = btn.dataset;
+      const attacker = globalThis.fromUuidSync?.(ds.attackerUuid);
+      if (attacker && attacker.getFlag?.("warhammer-dbc", OFF_HAND_PENDING_FLAG)?.pairId !== ds.pairId) {
+        btn.closest(".wh-off-hand-attack")?.remove();
+        return;
+      }
+      btn.addEventListener("click", async (ev) => {
+        ev.preventDefault();
+        await activateOffHandAttack(ds.attackerUuid);
+      });
+    });
+
     // Ошеломляющее, Оружие Наследия, стрелковая ветка (wdbc-1rno.35, стр.
     // 427) — кнопка на карточке успешного дистанционного Уклонения.
     html.querySelectorAll(".wh-legacy-stunning-btn").forEach(btn => {
@@ -5798,6 +5830,19 @@ export async function _executeSoulBurn(attacker, target, { weaponId = "", heart 
   const kenetaiBlock = await kenetaiSoulBurnGate(attacker);
   if (kenetaiBlock) return ui.notifications.warn(`⚠️ ${kenetaiBlock}`);
   if (sbTag) await attacker.setFlag?.("warhammer-dbc", SOUL_BURN_WEAPONS_FLAG, markSoulBurn(sbState, sbTag, weaponId));
+  const progress = { dealt: false };
+  try {
+    await _soulBurnRolls(attacker, target, progress);
+  } catch (e) {
+    // Сбой посреди Выжигания до урона (фидбек 27.12) — «1 раз в Раунд» не тратится.
+    if (sbTag && !progress.dealt) await (sbState ? attacker.setFlag?.("warhammer-dbc", SOUL_BURN_WEAPONS_FLAG, sbState)
+      : attacker.unsetFlag?.("warhammer-dbc", SOUL_BURN_WEAPONS_FLAG));
+    throw e;
+  }
+}
+
+/** Броски, урон и карточка Выжигания Души — после всех запретов и метки Раунда. */
+async function _soulBurnRolls(attacker, target, progress = {}) {
   // Божественная Защита цели (wdbc-nzzgn): на 10 по d10 эффект игнорируется.
   if (await tryDivineProtection(target, "Выжигание Души")) return;
   const allRolls = [];
@@ -5864,8 +5909,9 @@ export async function _executeSoulBurn(attacker, target, { weaponId = "", heart 
     const cilice = await (await import("./combat/body-gear.mjs")).ciliceTransfer(target, bond.net);
     const dmg   = cilice.own;
     // Непоглощаемый урон напрямую в Раны (затем в Критические)
-    const { currentWounds, newWounds, newCritical, maxWounds, gotCritical } =
-      await applyWoundLoss(target, dmg);
+    const { currentWounds, newWounds, newCritical, maxWounds, gotCritical, relayFailed } =
+      await soulBurnWoundLoss(target, dmg, attacker);
+    progress.dealt = !relayFailed;
 
     const soulDestroyed = newCritical >= woundDeathThreshold(maxWounds);
     dmgNote = `
@@ -5876,7 +5922,7 @@ export async function _executeSoulBurn(attacker, target, { weaponId = "", heart 
         ${infernalClawsButton(attacker, { destroyed: soulDestroyed, wb: target.system.characteristics?.wp?.bonus })}
         ${soulDestroyed ? `<div class="roll-threshold" style="color:#8b0000;"><b>${rollIcon("skull","#ff6b6b")}Душа разорвана на куски — цель уничтожена!</b></div>` : ""}
         ${cilice.note}
-        ${await _reaperWeave(attacker, target, dmg, maxWounds)}
+        ${await _reaperWeave(attacker, target, relayFailed ? 0 : dmg, maxWounds)}
       </div>`;
   }
 
@@ -5900,6 +5946,23 @@ export async function _executeSoulBurn(attacker, target, { weaponId = "", heart 
       `<details class="roll-dice-details"><summary>Показать кубы</summary>${(await Promise.all(allRolls.map(r => r.render()))).join("")}</details>`
     ]
   }, { rolls: allRolls });
+}
+
+// Цель не своя (обычно NPC МИ): Раны пишет МИ через релей, карточка — по тому же расчёту.
+async function soulBurnWoundLoss(target, dmg, attacker) {
+  if (game.user?.isGM || target.isOwner !== false || !(dmg > 0)) return applyWoundLoss(target, dmg);
+  const w = target.system?.wounds ?? {};
+  const upd = woundLossUpdates(target.system, dmg);
+  const { writeToTarget } = await import("./combat/gm-relay.mjs");
+  const currentCritical = Number(w.critical) || 0;
+  // МИ нет в игре — урон не записан: карточка показывает Раны без изменений.
+  if (!await writeToTarget(target, { kind: "soulBurnDamage", amount: dmg }, attacker)) {
+    return { currentWounds: Number(w.value) || 0, newWounds: Number(w.value) || 0, newCritical: currentCritical,
+      maxWounds: Number(w.effectiveMax ?? w.max) || 0, gotCritical: false, relayFailed: true };
+  }
+  const newCritical = upd["system.wounds.critical"];
+  return { currentWounds: Number(w.value) || 0, newWounds: upd["system.wounds.value"], newCritical,
+    maxWounds: Number(w.effectiveMax ?? w.max) || 0, gotCritical: newCritical > (Number(w.critical) || 0) };
 }
 
 /**
@@ -7481,6 +7544,8 @@ function _attachFateContextMenu(message, html) {
         // Сабля (wdbc-f6j9y): несовершённая вторая атака Верховой Атаки
         // сгорает с концом Хода всадника.
         await step("clearSabreSecondAttackAtTurnEnd", () => clearSabreSecondAttackAtTurnEnd(prevActor));
+        // Обе руки: несделанная атака второй рукой сгорает с концом Хода (combat/off-hand-attack.mjs).
+        await step("clearOffHandAttackAtTurnEnd", () => clearOffHandAttackAtTurnEnd(prevActor));
         // Кровотечение/Горение (wdbc-j3yf) — книга бьёт ими «в конце своего
         // Хода», не в начале следующего.
         await step("processConditionTurnEnd", () => processConditionTurnEnd(prevActor));

@@ -12,7 +12,8 @@ import { collectTestMods } from "../../rules/roll-mods.mjs";
 import { antivenomImmune } from "../../rules/medic-chemistry.mjs";
 import { stunTaintFor, STUN_TAINT_ACTOR_FLAG } from "../../rules/stun-taint.mjs";
 import { expiryAtFor } from "../../rules/drug-expiry.mjs";
-import { isTimedUnit, drugExpiryAt, roundsCounterFor, charDamageStats, drugDurationLabel, testModsLabel } from "../../rules/drug-effects.mjs";
+import { isTimedUnit, drugExpiryAt, roundsCounterFor, charDamageStats, drugDurationLabel, testModsLabel, drugAblativeGrant } from "../../rules/drug-effects.mjs";
+import { mechRollData } from "../../rules/mech-formula.mjs";
 import { applyCharDamage } from "../../combat/char-damage.mjs";
 import { computeWoundHealing } from "./wounds.mjs";
 import { woundLossUpdates } from "../../rules/wounds.mjs";
@@ -450,6 +451,10 @@ export async function applyDrug(owner, item, recipient = null) {
 
   const extras = await applyEffectExtras(actor, fx, { halveHeal, poisonSource: sys.drugCategory === "poison", elixir: sys.drugCategory === "elixir" });
   Object.assign(actorUpdates, extras.updates);
+  // Аблатив препарата (Шквал): запись poolMax поднимает максимум, приём наполняет пул.
+  const ablative = drugAblativeGrant(item, mechRollData(actor));
+  if (ablative > 0) actorUpdates["system.wounds.ablative"] =
+    (Number(actorUpdates["system.wounds.ablative"] ?? actor.system.wounds?.ablative) || 0) + ablative;
   if (extras.fatigueDelta) { fat.delta += extras.fatigueDelta; fat.touched = true; }
   const fatRes = drugFatigueChange(actor, fat);
   if (fatRes) Object.assign(actorUpdates, fatRes.fields);

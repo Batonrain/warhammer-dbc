@@ -60,6 +60,7 @@
 //    • observerGrant — «видеть его глазами» (rules/observer-vision.mjs): игрокам-владельцам инициатора право
 //      «Наблюдатель» на цель; цель — связанный душой партнёр или носитель-псайбер инициатора. Права пишет только ГМ
 //      (writeViaGM), поэтому и владелец цели шлёт запись ГМу.
+//    • soulBurnDamage — урон Выжигания Души чужой цели (число Ран, 1…200); инициатор — псайкер.
 //    • crownOfThorns — Корона Шипов (руническая вязь, core-9): 1…10 непоглощаемого урона псайкеру, проигравшему
 //      встречный W носителю; нужна вязь у инициатора.
 //    • voltagheistChapel — Вольтагейст Капелла (core-7 п.6): щит-купол союзнику; без полезной нагрузки,
@@ -113,6 +114,7 @@ import { resonanceCap } from "../rules/resonance.mjs";
 import { takenMutationNames, DISTRACTING_LEGACY_FLAG, LEGACY_GUARDIAN_FLAG, incrementPunisherLegacyStack } from "../rules/legacy-weapon.mjs";
 import { sizeOf } from "../rules/predicates.mjs";
 import { isPariah, pariahTouchOutcome } from "../rules/null-zones.mjs";
+import { isPsykerActor } from "../rules/psyker-only.mjs";
 import { revenantStage, isSwornEnemy } from "../rules/revenant.mjs";
 import { possessingParasiteUuid } from "../rules/parasite-trait.mjs";
 import { FATE_SAVE_FAILED_FLAG } from "../rules/death-save.mjs";
@@ -468,6 +470,13 @@ export function checkTargetWrite(op, ctx = {}) {
     const tu = ctx.target?.uuid;
     const linked = !!tu && (soulBondPartners(ctx.initiator).includes(tu) || getPsychicVessel(ctx.initiator)?.uuid === tu);
     return linked ? { ok: true } : { ok: false, reason: "цель не связана с инициатором" };
+  }
+  // Выжигание Души по чужой цели (стр. 289, hooks.mjs::_executeSoulBurn): только число Ран, только от псайкера.
+  if (op.kind === "soulBurnDamage") {
+    if (Object.keys(op).some(k => k !== "kind" && k !== "amount")) return { ok: false, reason: "soulBurnDamage: лишние поля" };
+    if (!Number.isInteger(op.amount) || op.amount < 1 || op.amount > 200) return { ok: false, reason: "soulBurnDamage: урон вне 1…200" };
+    if (!isPsykerActor(ctx.initiator)) return { ok: false, reason: "инициатор не псайкер" };
+    return { ok: true };
   }
   // Корона Шипов (руническая вязь, core-9): 1d10 непоглощаемого урона псайкеру, проигравшему носителю встречный W.
   if (op.kind === "crownOfThorns") {
@@ -969,7 +978,7 @@ async function _performTargetWrite(target, op, initiator) {
     const { changeActorInfamy } = await import("../apps/infamy-points.mjs");
     return changeActorInfamy(target, 1);
   }
-  if (op.kind === "crownOfThorns") {
+  if (op.kind === "crownOfThorns" || op.kind === "soulBurnDamage") {
     const { applyWoundLoss } = await import("../rules/wounds.mjs");
     return applyWoundLoss(target, Number(op.amount));
   }

@@ -40,7 +40,7 @@ import { grappleDodgeBlockReason, isBiteWeapon } from "./grapple.mjs";
 import { hasPugilistTalent, fistBalanceBonus } from "../rules/pugilist-talents.mjs";
 import { parryWeaponFor, strikeLocation, locationAcc, rollStrikeOn, ARMED_VS_UNARMED_PARRY_BONUS, UNARMED_RIPOSTE_COST } from "./unarmed-combat.mjs";
 import { withWitchsEdge } from "./witchs-edge.mjs";
-import { spendReaction }  from "./action-economy.mjs";
+import { spendReaction, canSpendReaction }  from "./action-economy.mjs";
 import { avoidanceVerdict } from "./full-attack-lock.mjs";
 import { terminatorDodgeVerdict } from "../rules/terminator-armour.mjs";
 import { addEvasionSurplus } from "./evasion-pool.mjs";
@@ -114,6 +114,16 @@ export const COMPRESSION_CAPABILITY = "mutation.compression";
 // spendReaction ничего не считает и всегда отдаёт true, поэтому вне боя
 // кнопки продолжают работать как раньше, без ограничений.
 /** Командование («Прикрытие») — ленивый импорт: command-state тянет источники правил. */
+/**
+ * Реакция на Избегание: своя → Прикрытие отряда → обход по «Строгости правил» (его спрашивает сам spendReaction).
+ * Законное Прикрытие пробуется раньше, чем вопрос «вопреки правилу» (ревью 27.12, п. 4 фидбека).
+ */
+async function payDefenseReaction(actor, opts, coverOpts) {
+  if (canSpendReaction(actor, opts)) return spendReaction(actor, opts);
+  if (await borrowCoverReaction(actor, coverOpts)) return true;
+  return spendReaction(actor, opts);
+}
+
 async function borrowCoverReaction(actor, opts = {}) {
   try { return await (await import("./command-state.mjs")).borrowCoverReaction(actor, opts); }
   catch (e) { console.warn("Warhammer DBC | Прикрытие:", e); return null; }
@@ -369,8 +379,7 @@ export async function _performDodge(actor, {
   }
   if (sharedSoul) await spendSharedDefense(actor, attackId);
   else if (!slipReroll && !reroll && !seraphFree
-      && !(await spendReaction(actor, { forDefense: true, attackId, against: attackerActor }))
-      && !(await borrowCoverReaction(actor, { dodge: true }))) return _noReactionCard(actor, "Уклонение");
+      && !(await payDefenseReaction(actor, { forDefense: true, attackId, against: attackerActor }, { dodge: true }))) return _noReactionCard(actor, "Уклонение");
   if (slip !== "none") await markThrottleUsed(actor, SLIP_AWAY_FLAG, "round");
   // Переброс после провала ещё возможен (Талант есть, в этом Раунде не использован, +30 не брали).
   const slipRerollAvailable = !slipReroll && !reroll && slip === "none" && grappleAttack && hasDodgeTalent(actor, "slipAway")
@@ -1143,8 +1152,7 @@ export async function _performParry(actor, {
 
   if (sharedSoul) await spendSharedDefense(actor, attackId);
   else if (!reroll && !freeReaction
-      && !(await spendReaction(actor, { forDefense: true, attackId, parryAgainst: attackerActor }))
-      && !(await borrowCoverReaction(actor))) return _noReactionCard(actor, "Парирование");
+      && !(await payDefenseReaction(actor, { forDefense: true, attackId, parryAgainst: attackerActor }))) return _noReactionCard(actor, "Парирование");
   await consumePendulum(actor, pendulum, reroll);
   if (reroll) modParts.push(`Переброс: ${esc(reroll.label || "")}`);
   if (freeReaction) modParts.push(`${esc(freeReaction)}: без Реакции`);

@@ -3,6 +3,7 @@ console.log("Warhammer DBC | Загрузка системы...");
 import { getCriticalEffect }          from "./critical-tables.mjs";
 import { VITAL_HAZARDS_SETTING } from "./module/combat/vital-hazards.mjs";
 import { ACTION_POINTS_SETTING } from "./module/combat/action-economy.mjs";
+import { RULE_STRICTNESS_SETTING, RULE_STRICTNESS_CHOICES } from "./module/rules/rule-gate.mjs";
 import { bluntedCorruption } from "./module/rules/blunted.mjs";
 import { releaseFatigueLockFields } from "./module/rules/fatigue-locks.mjs";
 // Источник правил «Адъютант» регистрирует себя сам при загрузке — он
@@ -150,7 +151,7 @@ import { initOverwatchHooks } from "./module/combat/overwatch.mjs";
 import { initFirePointHooks } from "./module/combat/fire-point.mjs";
 import { initShieldAnchorHooks } from "./module/combat/weapon-mod-guard.mjs";
 import { initHeatsinkHooks } from "./module/combat/plasma-heatsink.mjs";
-import { checkAuras, clearAuraGrants } from "./module/regions/auras.mjs";
+import { checkAuras, clearAuraGrants, enqueueSweep } from "./module/regions/auras.mjs";
 import { onWoundRelevantItemChange, onWoundRelevantActorChange } from "./module/combat/wound-in-reality.mjs";
 import { onPsyPowerPreUpdate } from "./module/combat/wild-psyker.mjs";
 import { redrawAuraRings } from "./module/regions/aura-rings.mjs";
@@ -684,6 +685,18 @@ Hooks.once("init", () => {
       + "Оглушение, Реакции и лимит Атак за Ход работают в обоих случаях.",
     scope: "world", config: true, type: Boolean, default: true,
     // Кнопки «−1/−2» и Движения гаснут по ОД при отрисовке листа.
+    onChange: () => { for (const app of foundry.applications.instances.values()) if (app.document?.documentName === "Actor") app.render(false); }
+  });
+
+  // Настройка «Строгость правил» (фидбек игроков 27.12, п. 4; решение Сергея 27.12.2026), rules/rule-gate.mjs.
+  game.settings.register("warhammer-dbc", RULE_STRICTNESS_SETTING, {
+    name: "Строгость правил",
+    hint: "Что делать, когда правило запрещает действие (не хватает ОД, Реакция потрачена, Оглушён, лимит Атак за Ход). "
+      + "Строго — действие не проходит, как в книге. Предупреждать — спросить «Всё равно?». Только подсказка — "
+      + "действие идёт сразу. Обход правила всегда оставляет строку «⚠️ Сделано вопреки правилу» в чате. "
+      + "Ресурсы всё равно тратятся (до нуля), броски не меняются.",
+    scope: "world", config: true, type: String, choices: RULE_STRICTNESS_CHOICES, default: "strict",
+    // Кнопки ОД/Реакций на листе гаснут или оживают по режиму при отрисовке.
     onChange: () => { for (const app of foundry.applications.instances.values()) if (app.document?.documentName === "Actor") app.render(false); }
   });
 
@@ -1562,10 +1575,11 @@ Hooks.once("ready", () => tidyLegacyPackFolders()
 // Авто-обновление окна обзора при изменении систем/планет (экстракциумы, улучшения и т.п.)
 Hooks.on("updateItem", (item) => { if (item?.type === "celestialBody") refreshSystemsOverview(); });
 // Снаряжение С-2: надели/сняли, включили/выключили — Черты предмета следуют живьём (apps/mechanics.mjs::syncLiveGrants).
+// Препарат: принят, начался пост-эффект, кончился — так же (Шквал, Unnatural S/T).
 Hooks.on("updateItem", async (item, changes, options, userId) => {
-  if (userId !== game.user.id || (item?.type !== "gear" && item?.type !== "tool")) return;
+  if (userId !== game.user.id || !["gear", "tool", "drug"].includes(item?.type)) return;
   const s = changes?.system ?? {};
-  if (!("equipped" in s) && !("active" in s) && !("activatable" in s)) return;
+  if (!("equipped" in s) && !("active" in s) && !("activatable" in s) && !("activeEffect" in s)) return;
   const { syncLiveGrants } = await import("./module/apps/mechanics.mjs");
   await syncLiveGrants(item);
 });
@@ -2728,6 +2742,9 @@ registerSceneLiveRecalc({
     filter: item => !item.getFlag("warhammer-dbc", "auraSource"),
   },
 });
+// Сменилась активная сцена: связанным акторам ауры выдаёт активная (auras.mjs, фидбек 27.12) —
+// прогнать обе, каждую своей очередью (checkAuras помнит только последнюю сцену).
+Hooks.on("updateScene", (scene, changes) => { if (game.user.isGM && "active" in changes) enqueueSweep(scene); });
 
 // Зоны психосил (combat/psy-fields.mjs): поставлена, сдвинута, исчезла — пересчёт выданного.
 for (const hook of ["createRegion", "updateRegion", "deleteRegion"]) Hooks.on(hook, region => {

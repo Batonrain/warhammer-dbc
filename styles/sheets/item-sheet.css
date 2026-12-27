@@ -87,10 +87,15 @@
   gap: 4px;
   padding: 4px 8px;
   border-bottom: 1px solid var(--wh-border-light, #b8a882);
-  flex-wrap: nowrap;
+  /* Не влезло в ширину окна — переносится на следующую строку, а не уходит за край
+     (фидбек игроков 27.12, п.9: «Включена» силовой брони сидела за краем окна). */
+  flex-wrap: wrap;
+  row-gap: 4px;
 }
 
 .weapon-row:last-child { border-bottom: none; }
+/* Подпись и её поле переносятся вместе (не «Макс. Ловкость» в конце строки, а число — на следующей). */
+.weapon-row .wr-pair { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 
 .wr-label {
   font-size: 0.8em;
@@ -336,8 +341,8 @@ prose-mirror.item-textarea button.toggle:enabled { display: block; }
   accent-color: var(--wh-red);
   margin: 0;
   cursor: pointer;
-  width: 13px;
-  height: 13px;
+  width: var(--checkbox-size, 13px);
+  height: var(--checkbox-size, 13px);
 }
 
 /* ─── Сетка AP по частям тела ─── */
@@ -593,10 +598,13 @@ prose-mirror.item-textarea button.toggle:enabled { display: block; }
   padding: 1px 0;
 }
 
+/* Галочку Foundry рисует значком размера --checkbox-size (20px): поле той же ширины, иначе квадрат
+   налезает на первую букву подписи (QA 27.12, п.9: «Включена», «Включаемая»). */
 .warhammer-dbc .drug-fx-cb-label input[type="checkbox"] {
   accent-color: var(--wh-red, #8b0000);
-  width: 13px;
-  height: 13px;
+  width: var(--checkbox-size, 13px);
+  height: var(--checkbox-size, 13px);
+  margin: 0;
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -1455,3 +1463,12 @@ prose-mirror.item-textarea button.toggle:enabled { display: block; }
 .warhammer-dbc .wrp-nav { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 3px; border: 1px solid var(--wh-border-light); border-radius: 12px; font-size: 0.88em; }
 .warhammer-dbc .wrp-nav img { width: 20px; height: 20px; border: 0; border-radius: 50%; object-fit: cover; }
 .warhammer-dbc .wrp-nav em { color: var(--wh-text-mid); }
+
+/* Тумблер «Включена» силовой брони — янтарная плашка, чтобы его было видно (макет UI 27.12) */
+.warhammer-dbc .armor-power-toggle {
+  display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px 1px 5px;
+  border: 1px solid #e0a83a; border-radius: 12px; background: color-mix(in srgb, #e0a83a 12%, transparent);
+  cursor: pointer;
+}
+.warhammer-dbc.wh-holo .armor-power-toggle { color: #ffe2a8; }
+.warhammer-dbc .armor-power-toggle input { margin: 0; accent-color: #e0a83a; }

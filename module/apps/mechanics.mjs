@@ -3199,6 +3199,9 @@ export function hasLiveSyncedGrants(item) {
     if (!gearRequiresWearing(sys) && !sys.activatable) return false;
     return collectDirectAbilityEntries(getItemMechanics(item), null, item, { ignoreWhen: true }).some(e => e.kind === "trait");
   }
+  // Препарат (Шквал, core стр. 282: «Трейты Unnatural S и T»): Черта — только пока он действует (isItemActive).
+  if (item?.type === "drug")
+    return collectDirectAbilityEntries(getItemMechanics(item), null, item, { ignoreWhen: true }).some(e => e.kind === "trait");
   if (item?.type !== "implant") return false;
   return collectDirectAbilityEntries(getItemMechanics(item), null, item, { ignoreWhen: true })
     .some(e => whenQuality(e.when).length > 0);

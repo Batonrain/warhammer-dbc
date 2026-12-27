@@ -141,14 +141,16 @@
             <td class="item-name-cell"><span class="tech-power-name">{{m.name}}</span>
               {{#if m.disciplineLabel}}<div class="tech-discipline-sub">{{m.disciplineLabel}}{{#if m.subtype}} · {{m.subtype}}{{/if}}</div>{{/if}}
             </td>
-            <td><span class="tech-type-chip">{{m.typeLabel}}</span></td>
+            <td><span class="tech-type-chip">{{m.typeLabel}}</span>
+              {{#if m.slavo}}{{#if m.compiled}}<button type="button" class="tech-compiled-chip" data-item-id="{{m.id}}" title="Скомпилировано: можно активировать. Снимается само после успешной активации; клик — снять метку вручную.">✓ скомпилировано</button>{{else}}<span class="tech-uncompiled-chip" title="Славословие нужно скомпилировать перед активацией ({{m.compileMin}} минут)">не скомпилировано</span>{{/if}}{{/if}}
+            </td>
             <td class="tech-num-cell tech-num-cog">{{m.cognitionCost}}</td>
             <td class="tech-num-cell tech-num-en">{{#if m.energyCost}}{{m.energyCost}}{{else}}—{{/if}}</td>
             <td>{{m.actionLabel}}</td>
             <td>{{m.range}}</td>
             <td class="tech-num-cell">{{#if m.sustained}}<span class="tech-sust" title="Поддержание: {{m.sustainCost}} Когн./Ход">✓ {{m.sustainCost}}</span>{{else}}—{{/if}}</td>
             <td class="psy-cost-cell"><input type="number" class="tech-cost-input" data-item-id="{{m.id}}" value="{{m.cost}}" min="0" title="Цена в опыте (идёт в «Потрачено на Техночудеса»)"/> <button type="button" class="tech-cost-reset" data-item-id="{{m.id}}" title="Вернуть книжную цену из компендиума">↺</button></td>
-            <td class="psy-actions-cell"><button type="button" class="tech-activate-btn" data-item-id="{{m.id}}" title="Активировать (тест Tech-Use)">Активировать</button></td>
+            <td class="psy-actions-cell">{{#if m.canCompile}}<button type="button" class="tech-compile-btn" data-item-id="{{m.id}}" title="Компиляция Славословия: X×5 = {{m.compileMin}} минут (время ведёт стол). Вотивная Месса и Рекомпиляция — предложит окно.">⚙ Компилировать · {{m.compileMin}} мин</button>{{else}}<button type="button" class="tech-activate-btn" data-item-id="{{m.id}}" title="Активировать (тест Tech-Use)">Активировать</button>{{/if}}</td>
           </tr>
           <tr class="ability-detail-row" data-item-id="{{m.id}}" style="display:none;"><td colspan="10"><div class="ability-detail-text">{{#if m.effect}}{{m.effect}}{{else}}—{{/if}}</div></td></tr>
           {{/each}}

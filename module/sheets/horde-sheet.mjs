@@ -30,7 +30,7 @@ import { targetConditionAttackMods } from "./attack-dialog.mjs";
 import { postTestCard, rollStatLine, outcomeHtml } from "../helpers/test-card.mjs";
 import { FEAR_RATINGS } from "../constants/fear-tables.mjs";
 import { spendActionPoints } from "../combat/action-economy.mjs";
-import { canTakeAttackAction, takeAttackAction } from "../combat/attack-limit.mjs";
+import { attackLimitGate, takeAttackAction } from "../combat/attack-limit.mjs";
 import { evadesHordeAsSingle } from "../rules/horde-single-target.mjs";
 import { talentDamageBonus, talentDamageNote } from "../rules/damage-talents.mjs";
 import { testOutcome } from "../rules/roll-outcome.mjs";
@@ -103,10 +103,14 @@ function targetConditionMod(targetActor, isMelee) {
  * токены (game.user.targets) в порядке нацеливания, не больше лимита.
  * @returns {{picked:object[], dropped:number}}
  */
-export function hordeAttackTargets(targetTokens, limit) {
+export function hordeAttackTargets(targetTokens, limit, { ranged = false } = {}) {
   const all = [...(targetTokens ?? [])].filter(t => t?.actor);
   const cap = Math.max(1, Number(limit) || 0);
-  return { picked: all.slice(0, cap), dropped: Math.max(0, all.length - cap) };
+  const dropped = Math.max(0, all.length - cap);
+  // Стрельба (стр. 54): «стрелять до X» — X выстрелов, не X разных целей. Книга не говорит,
+  // как делить; умолчание — поровну по кругу между нацеленными.
+  if (ranged && all.length) return { picked: Array.from({ length: cap }, (_, i) => all[i % all.length]), dropped };
+  return { picked: all.slice(0, cap), dropped };
 }
 
 /** Рукопашное ли оружие Орды (то же деление, что в окне атаки). */
@@ -678,7 +682,7 @@ export class WarhammerHordeSheet extends WarhammerStructuralSheet {
    */
   async _confirmHordeAttack(form, { w, key, isMelee, targets, blind, meleeTargets, rangedShots }) {
     const actor = this.actor;
-    if (!canTakeAttackAction(actor)) {
+    if (!(await attackLimitGate(actor))) {
       ui.notifications.warn(`⚠️ ${actor.name}: Атака в этот Ход уже была.`);
       return false;
     }
@@ -711,7 +715,7 @@ export class WarhammerHordeSheet extends WarhammerStructuralSheet {
   // Порог окна посчитан с Состояниями первой цели; для остальных он
   // пересчитывается по их собственным Состояниям.
   async _executeHordeAttack(w, key, threshold, isMelee, targets, opts = {}) {
-    const { picked, dropped } = hordeAttackTargets(game.user?.targets, targets);
+    const { picked, dropped } = hordeAttackTargets(game.user?.targets, targets, { ranged: !isMelee });
     if (picked.length <= 1) return rollHordeAttackOn(this.actor, w, key, threshold, isMelee, targets, opts);
     if (dropped) ui.notifications.info(`Орда атакует не больше ${targets} целей — лишние ${dropped} не атакованы.`);
     const base = threshold - targetConditionMod(picked[0].actor, isMelee);

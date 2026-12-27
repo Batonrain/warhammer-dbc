@@ -1623,6 +1623,8 @@ export class WarhammerItemSheet
         type: e.type, x: e.x ?? 0, label: _typeLabel(TYPES, e.type)
       }));
       const used = new Set([primary, ...active.map(e => e.type)]);
+      // Славословие основным или доп. типом — галочка «Скомпилировано» нужна в обоих (гейт — tabs/tech.mjs).
+      context.isSlavoslovie = isTech && used.has("slavoslovie");
       context.extraTypesAvailable = Object.keys(TYPES)
         .filter(k => !used.has(k))
         .map(k => ({ key: k, label: _typeLabel(TYPES, k) }));

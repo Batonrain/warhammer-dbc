@@ -28,6 +28,7 @@ import { getLegion, getChapter, buildChapterOptions,
          buildCultureLegionOptions, resolveCulture } from "../constants/legions.mjs";
 import { TECH_ACTIONS, NOOSPHERE_ACTIONS } from "../constants/tech.mjs";
 import { techTypeLabel } from "../rules/tech-miracle-data.mjs";
+import { frameLitanyRatingMod } from "../rules/frames.mjs";
 import { COIL_FATIGUE_COST } from "../rules/potentia-coil.mjs";
 import { PSY_DISCIPLINES, TECH_DISCIPLINES, canHaveFocusDiscipline } from "../constants/disciplines.mjs";
 import { effectiveFocusDisciplines, ownFocusDisciplines, grantedFocusDisciplines,
@@ -1762,7 +1763,10 @@ function buildGetDataUncached(actor) {
       damageType:    DAMAGE_TYPES[s.damageType] ?? s.damageType ?? "",
       penetration:   s.penetration ?? 0,
       sustained:     s.sustained || false,
-      effect:        s.effect || s.description || ""
+      effect:        s.effect || s.description || "",
+      // Славословие (макет UI 27.12): пока не скомпилировано — «⚙ Компилировать · N мин»
+      // вместо «Активировать», после — метка «✓ скомпилировано» (sheets/tabs/tech.mjs).
+      ...slavoRowState(actor, i)
     };
   });
   const cogVal = system.cognition?.value ?? 0, cogMax = system.cognition?.max ?? 0;
@@ -1864,4 +1868,21 @@ function buildGetDataUncached(actor) {
   context.logisTotal = logisTotal(logisMap);
 
   return context;
+}
+
+
+/**
+ * Состояние компиляции Славословия для строки таблицы ТЕХНОЧУДЕСА.
+ * Ксанитские Врата компилируются только ритуалом призыва — кнопки нет, остаётся «Активировать» с подсказкой.
+ * @returns {{slavo:boolean, compiled:boolean, canCompile:boolean, compileMin:number}}
+ */
+export function slavoRowState(actor, item) {
+  const s = item.system ?? {};
+  const extra = (s.extraTypes || []).find(e => e.type === "slavoslovie");
+  const slavo = s.miracleType === "slavoslovie" || !!extra;
+  if (!slavo) return { slavo: false, compiled: false, canCompile: false, compileMin: 0 };
+  const x = (s.miracleType === "slavoslovie" ? (s.rating || 1) : (extra?.x || 1)) + (frameLitanyRatingMod(actor, item) || 0);
+  const compiled = !!s.compiled;
+  const xanite = /xanite gate|ксанитск/i.test(item.name ?? "");
+  return { slavo: true, compiled, canCompile: !compiled && !xanite, compileMin: x * 5 };
 }

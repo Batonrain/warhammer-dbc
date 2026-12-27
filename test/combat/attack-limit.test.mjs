@@ -140,7 +140,7 @@ describe("сосредоточение на мехадендритах до ме
       expect(at, needle).toBeGreaterThan(spend);
       expect(at - take, needle).toBeLessThan(450);   // рядом с takeAttackAction; запас на комментарии соседних строк (ревью core-12)
     }
-    expect(src).toMatch(/canTakeAttackAction\(actor, \{ dendriteFocus: dendriteMode === "focus" \}\)/);
+    expect(src).toMatch(/attackLimitGate\(actor, \{ dendriteFocus: dendriteMode === "focus"[ ,]/);
   });
 });
 

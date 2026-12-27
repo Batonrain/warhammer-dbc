@@ -224,7 +224,11 @@ export async function sweepAurasOnScene(scene) {
     const actor = t.actor;
     if (seenActors.has(actor.uuid)) continue;   // связанный актор двумя токенами — один проход
     seenActors.add(actor.uuid);
-    const want = desired.get(actor.uuid) ?? new Set();
+    // Связанный актор общий для всех сцен: пока он стоит на активной, эта (МИ её только смотрит)
+    // ему ауры не выдаёт и свои прежние метки снимает — иначе метка действует везде (фидбек 27.12).
+    const elsewhere = t.actorLink && !scene.active
+      && !!game.scenes?.active?.tokens?.some(x => x.actorLink && x.actorId === actor.id);
+    const want = elsewhere ? new Set() : (desired.get(actor.uuid) ?? new Set());
     // Смягчение считается лениво и один раз на актора: проверка Таланта вне пересчёта листа
     // собирает правила актора целиком, а нужна она только при Daemonic Dread.
     let dreadCutCache = null;
@@ -324,7 +328,7 @@ export async function clearAuraGrants(actor, sceneId = null) {
 // createItem/deleteItem планируют следующий прогон через debounce, и без
 // очереди второй прогон читал бы состояние до записей первого — дубли выдач.
 let _sweepChain = Promise.resolve();
-function enqueueSweep(scene) {
+export function enqueueSweep(scene) {
   _sweepChain = _sweepChain
     .then(() => sweepAurasOnScene(scene))
     .catch(e => console.error("warhammer-dbc | ауры:", e));

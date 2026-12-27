@@ -31,6 +31,7 @@ import { cogitorAccelAttackBonus } from "../rules/cogitor-accel.mjs";
 import { flyingKickAttackBonus } from "../rules/pugilist-talents.mjs";
 import { multipleArmsAttackBonus } from "../rules/hands.mjs";
 import { dendriteFocusAttackBonus } from "../rules/mechadendrites.mjs";
+import { ruleGate, flushRuleNote, dropRuleNote } from "../rules/rule-gate.mjs";
 
 const FLAG_SCOPE = "warhammer-dbc";
 const FLAG_KEY = "attackActionsThisTurn";
@@ -41,8 +42,10 @@ const FLAG_KEY = "attackActionsThisTurn";
  * (wdbc-6rj) — редактируется прямо на листе, для исключений без своей записи
  * Конструктора.
  */
-export function attackActionLimit(actor, { dendriteFocus = false } = {}) {
+export function attackActionLimit(actor, { dendriteFocus = false, celerity = true } = {}) {
   return 1 + (determinationToFightExtraAttack(actor) ? 1 : 0)
+    // ЭФМ Стремительность (core стр. 379): по Атаке за активацию, только рукопашной или метательной.
+    + (celerity ? Number(actor?.getFlag?.(FLAG_SCOPE, "celerityAttacks")) || 0 : 0)
     + (Number(actor?.system?.attackLimitBonus) || 0)
     + flyingKickAttackBonus(actor)
     + cogitorAccelAttackBonus(actor)
@@ -54,10 +57,10 @@ export function attackActionLimit(actor, { dendriteFocus = false } = {}) {
  * Хватит ли лимита ещё на одну Атаку в этом Ходу — вне боя лимит не считается вовсе.
  * dendriteFocus — эта атака объявляет сосредоточение на мехадендритах (окно атаки).
  */
-export function canTakeAttackAction(actor, { dendriteFocus = false } = {}) {
+export function canTakeAttackAction(actor, { dendriteFocus = false, celerity = true } = {}) {
   if (!isEncounterActive() || !hasActionEconomy(actor)) return true;
   const used = Number(actor.getFlag(FLAG_SCOPE, FLAG_KEY)) || 0;
-  return used < attackActionLimit(actor, { dendriteFocus });
+  return used < attackActionLimit(actor, { dendriteFocus, celerity });
 }
 
 // ── Многорукий (стр. 108): «дополнительную атаку как часть одного действия за каждую пару
@@ -93,4 +96,16 @@ export async function takeAttackAction(actor) {
   if (!isEncounterActive() || !hasActionEconomy(actor)) return;
   const used = Number(actor.getFlag(FLAG_SCOPE, FLAG_KEY)) || 0;
   await actor.setFlag(FLAG_SCOPE, FLAG_KEY, used + 1);
+  // Атака вопреки лимиту состоялась — теперь пометка в чат (attackLimitGate её отложил).
+  await flushRuleNote(actor);
+}
+
+/**
+ * Лимит Атак с «Строгостью правил» (rules/rule-gate.mjs, фидбек 27.12 п. 4): лимит исчерпан — в мягком
+ * режиме Атака идёт вопреки правилу (с пометкой в чате). false — отказ, вызывающая сторона пишет свой.
+ */
+export async function attackLimitGate(actor, opts = {}) {
+  dropRuleNote(actor);
+  // Пометка — только когда Атака дошла до счётчика (takeAttackAction): окно атаки может отказать позже.
+  return canTakeAttackAction(actor, opts) || ruleGate(actor, "Лимит Атак за этот Ход исчерпан (стр. 12)", { defer: true });
 }

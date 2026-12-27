@@ -62,7 +62,7 @@ import { maxHands, handsOccupied, weaponHandsRequired, twoHandedTestPenalty, TWO
 import { bearingDegrees, relativeBearing } from "../rules/facing.mjs";
 import { hasDodgeTalent, grappleCoverHalfAngle } from "../rules/dodge-talents.mjs";
 import { hasBlessedWithPus } from "../rules/plague-marine.mjs";
-import { canTakeAttackAction, takeAttackAction } from "./attack-limit.mjs";
+import { attackLimitGate, takeAttackAction } from "./attack-limit.mjs";
 import { hasPugilistTalent, pinDownHoldOf, pinDownPenaltyValue, PIN_DOWN_FLAG } from "../rules/pugilist-talents.mjs";
 import { kneeStrikeButtonsHtml } from "./pugilist-strikes.mjs";
 import { jockeySizeBlocked, jockeyChoiceOffered, chooseJockeyMode, resolveJockeySuccess } from "./jockey.mjs";
@@ -1208,7 +1208,7 @@ async function _payThrowOrSwing(actor, label, free = false) {
   // Швырнуть / Slam (Талант Пугилиста): «немедленно за свободное действие» —
   // ни ОД, ни Атака в счётчик Хода не идут.
   if (free) return true;
-  if (!canTakeAttackAction(actor)) {
+  if (!(await attackLimitGate(actor))) {
     ui.notifications.warn(`⚠️ ${label}: Атака в этом Ходу уже была (стр. 12).`);
     return false;
   }
