@@ -146,6 +146,9 @@ export const GM_HANDLERS = {
   // Правка командования чужого документа (Отряд, подчинённый) — с клиента
   // без прав; combat/command-state.mjs::updateOrRelay.
   commandUpdate: (data, requester) => hasOwnActor(requester) ? applyRelayedCommandUpdate(data) : undefined,
+  // Прикрытие отряда: Реакцию товарища, которым игрок не владеет, списывает ГМ — сверяет узел, 3 м и владение.
+  coverReaction: async (data, requester) =>
+    (await import("./combat/command-state.mjs")).applyRelayedCoverReaction(data, requester),
   // Вырубание (Takedown): игрок сбивает с ног чужую цель — писать в неё может только ГМ.
   takedownKnockdown: async (data, requester) =>
     (await import("./combat/takedown.mjs")).applyTakedownRelay(data, requester),

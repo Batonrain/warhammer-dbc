@@ -796,20 +796,34 @@ export async function markVolleyAimUsed(actor) {
  * стаи в 3 м и без «Прикрытия» («могут использовать для Уклонений Реакции
  * других членов стаи в пределах 3м (с их разрешения), если исчерпали свои»).
  */
-export async function borrowCoverReaction(actor, { dodge = false } = {}) {
+/** Узел «Прикрытия»/Сознания Стаи и соратники в 3 м с Реакцией на Избегание — общий отбор клиента и ГМа. */
+async function coverReactionCandidates(actor, { dodge = false } = {}) {
   const node = commandEffectOn(actor, "cover")
     ?? (dodge ? commandNodesFor(actor).find(n => n.pack && !n.overCapacity) ?? null : null);
-  if (!node) return null;
-  const me = tokenOf(actor);
-  if (!me) return null;
+  const me = node ? tokenOf(actor) : null;
+  if (!me) return { node: null, mates: [] };
   const { tokenDistance } = await import("./facing.mjs");
-  const { canSpendReaction, spendReaction } = await import("./action-economy.mjs");
-  for (const mate of nodeMatesOf(actor, node)) {
+  const { canSpendReaction } = await import("./action-economy.mjs");
+  const mates = nodeMatesOf(actor, node).filter(mate => {
     const t = tokenOf(mate);
     const d = t ? tokenDistance(me, t) : null;
-    if (d == null || d > 3) continue;
-    if (!canSpendReaction(mate, { forDefense: true })) continue;
-    if (!await spendReaction(mate, { forDefense: true })) continue;
+    return d != null && d <= 3 && canSpendReaction(mate, { forDefense: true });
+  });
+  return { node, mates };
+}
+
+export async function borrowCoverReaction(actor, { dodge = false } = {}) {
+  const { node, mates } = await coverReactionCandidates(actor, { dodge });
+  if (!node) return null;
+  const { spendReaction } = await import("./action-economy.mjs");
+  // Свои товарищи первыми: их Реакция списывается сразу и разойтись с ГМом не может.
+  for (const mate of [...mates.filter(m => m.isOwner), ...mates.filter(m => !m.isOwner)]) {
+    // Товарищем владеет другой игрок — Реакцию списывает ГМ (applyRelayedCoverReaction, QA 27.12):
+    // прямая запись чужого актора отбивается «lacks permission». Без ГМа в игре списать некому — не берём.
+    if (!mate.isOwner) {
+      if (!game.users?.activeGM) continue;
+      sendToGM("coverReaction", { actorUuid: actor.uuid, mateUuid: mate.uuid, dodge: !!dodge });
+    } else if (!await spendReaction(mate, { forDefense: true })) continue;
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor }),
       content: `<div class="wh-roll-result sq-chat"><div class="roll-threshold">${node.pack && !node.detail?.picks?.includes?.("cover") ? "Сознание Стаи" : "Прикрытие"}: <b>${esc(mate.name)}</b> отдаёт свою Реакцию — ${esc(actor.name)} избегает атаки.</div></div>`
@@ -817,6 +831,28 @@ export async function borrowCoverReaction(actor, { dodge = false } = {}) {
     return mate;
   }
   return null;
+}
+
+/**
+ * Сокет у ГМа: Реакция товарища по «Прикрытию» (Уклонение/Парирование игрока, товарищем он не владеет).
+ * Списывает только Реакцию на Избегание и только того, кого отбор (узел, 3 м, Реакция есть) даёт и у ГМа;
+ * просящий должен владеть защищающимся.
+ */
+export async function applyRelayedCoverReaction(data, requester) {
+  const actor = resolve(data?.actorUuid);
+  if (!actor) return;
+  if (requester && !requester.isGM && !actor.testUserPermission?.(requester, "OWNER"))
+    return console.warn("Warhammer DBC | Прикрытие отклонено: просящий не владеет защищающимся");
+  const { mates } = await coverReactionCandidates(actor, { dodge: !!data.dodge });
+  // Названный товарищ уже без Реакции (одновременные Уклонения) — другой подходящий; никого — стол узнаёт из чата.
+  const named = resolve(data.mateUuid);
+  const mate = mates.find(m => m.uuid === data.mateUuid) ?? mates[0];
+  const say = text => ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="wh-roll-result sq-chat"><div class="roll-threshold">${text}</div></div>` });
+  if (!mate) return say(`Прикрытие не состоялось: у ${esc(named?.name ?? "товарища")} нет Реакции (или он дальше 3 м) — ${esc(actor.name)} Избегает без Реакции, решает стол.`);
+  const { spendReaction } = await import("./action-economy.mjs");
+  await spendReaction(mate, { forDefense: true });
+  if (mate.uuid !== data.mateUuid) await say(`Прикрытие: Реакцию вместо ${esc(named?.name ?? "товарища")} отдаёт <b>${esc(mate.name)}</b>.`);
 }
 
 /** «Прикрытие»: Парирование против врага на 1 Размер крупнее, чем обычно. */
