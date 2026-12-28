@@ -198,6 +198,11 @@ function wearsPowerArmour(actor) {
     i?.type === "armor" && i?.system?.equipped && POWER_ARMOUR_TYPES.has(i?.system?.armorType));
 }
 
+// Стр. 233, «Броня смертных»: эти три «не увеличивают Размер пользователя и не накладывают штраф на тонкие
+// манипуляции» (Nimble по-прежнему теряется — книга его не снимает).
+const LIGHT_POWER_ARMOURS = ["Light Power Armour", "Sabbat Power Armour", "Vrantine Armour"];
+const isLightPowerArmour = item => LIGHT_POWER_ARMOURS.some(n => itemHasName(item, n));
+
 /**
  * Надета включённая Силовая Броня (стр. 233, глава «СИЛОВАЯ БРОНЯ»,
  * wdbc-x1nz.4) — НЕ Аспектная (armorType "aspect"): та Аэльдарская и к этой
@@ -213,7 +218,7 @@ function wearsPowerArmour(actor) {
 export function wearsActivePowerArmour(actor) {
   return itemsOf(actor).some(i =>
     i?.type === "armor" && i?.system?.equipped && i?.system?.armorType === "power" &&
-    i?.system?.active !== false);
+    i?.system?.active !== false && !isLightPowerArmour(i));
 }
 
 /**
@@ -457,7 +462,8 @@ export function hasBlackCarapace(actor) {
  * питание, не зависит от active) И нет установленного Чёрного Панциря.
  */
 export function wearsPowerArmourWithoutBlackCarapace(actor) {
-  return wearsPowerArmour(actor) && !hasBlackCarapace(actor);
+  return itemsOf(actor).some(i => i?.type === "armor" && i?.system?.equipped
+    && POWER_ARMOUR_TYPES.has(i?.system?.armorType) && !isLightPowerArmour(i)) && !hasBlackCarapace(actor);
 }
 
 /**
@@ -716,6 +722,12 @@ export const PREDICATES = {
 
   hasTalent: (actor, ctx, value) => hasNamed(actor, value),
   hasTrait:  (actor, ctx, value) => hasNamed(actor, value),
+  // Модификация/система брони с этим именем стоит на надетой броне: `hasArmourMod: ["Thrusters"]`
+  // (Стабилизатор Анвилус, стр. 238: «Flyer от Сопел 2 → 4» — без Сопел ему нечего усиливать).
+  hasArmourMod: (actor, ctx, value) => list(value).some(name => [...(actor?.items ?? [])].some(i =>
+    i?.type === "armorMod" && itemHasName(i, name) && !!actor.items.get?.(i.system?.installedOn)?.system?.equipped)),
+  // Ни одной из этих модификаций на надетой броне: Сопла дают Flyer (2), только пока нет Анвилуса.
+  lacksArmourMod: (actor, ctx, value) => !PREDICATES.hasArmourMod(actor, null, value),
   // «НЕТ ни одной из этих Черт/Талантов» (сверка главы I, Зверолюд): Символ
   // Власти Шамана снимает часть Отвращения к Порядку — записи Черты гейтятся
   // `when.predicates: { lacksTrait: "Symbol of Power" }`. Список — «ни одной

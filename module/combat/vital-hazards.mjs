@@ -45,7 +45,8 @@ export function vitalHazardCtx(actor) {
 /** Какие потребности у актора вообще есть (Саркофаг Дредноута не ест и не пьёт). */
 function activeVitalKeys(actor) {
   const keys = Object.keys(VITAL_TIME_FIELD);
-  if (hasRuleFlag(actor, "sarcophagus.noFoodWaterAir")) return keys.filter(k => k === "sleep");
+  // Переработчик Питательных Веществ (стр. 237): еда и питьё не нужны — тот же итог.
+  if (hasRuleFlag(actor, "sarcophagus.noFoodWaterAir") || hasRuleFlag(actor, "body.noFoodWater")) return keys.filter(k => k === "sleep");
   return keys;
 }
 

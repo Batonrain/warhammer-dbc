@@ -28,6 +28,9 @@ import { hasRuleFlag } from "../rules/flags.mjs";
 import { doctrinaReaches, isMachineServant, DOCTRINA_TALENT_KEYS } from "../rules/archmagos-talents.mjs";
 import { doctrinaPresence } from "../rules/command-effects.mjs";
 import { BLOOD_GOD_MAX, BLOOD_GOD_STEP } from "../rules/demon-god-traits.mjs";
+import { hasPlagueShepherd, plagueShepherdGrant } from "../rules/plague-shepherd.mjs";
+import { voiceOfGodAvailable, applyVoiceOfGod } from "./voice-of-god.mjs";
+import { tempInfamyInfo, clearTempInfamy } from "../rules/temp-infamy.mjs";
 import { esc } from "../helpers/utils.mjs";
 import { isItemActive } from "../apps/effects.mjs";
 import { itemHasName } from "../rules/predicates.mjs";
@@ -532,16 +535,18 @@ export async function applyBraveryNow(source, { capped = true } = {}) {
 }
 
 /** «Особая Тактика»: выдать Талант подчинённым (внутри лимита получателей) на срок Команды. */
-export async function grantTacticTalent(source, key) {
+export async function grantTacticTalent(source, key, { onlyUuids = null } = {}) {
   const def = TACTIC_TALENTS.find(t => t.key === key);
   if (!def) return [];
   const talent = await fromUuid(`Compendium.warhammer-dbc.talents.Item.${def.id}`).catch(() => null);
   if (!talent) { ui.notifications?.warn(`Талант «${def.label}» не найден в компендиуме.`); return []; }
   const stamp = issueStamp();
-  const given = [];
+  const given = [], foreign = [];
   for (const doc of subordinatesOf(source, { capped: true })) {
+    if (onlyUuids && !onlyUuids.includes(doc.uuid)) continue;
     if (doc.items?.some(i => i.type === "talent" && i.name === talent.name)) continue;
-    if (!doc.isOwner) continue;               // выдача предметов — только владельцу или ГМу
+    // Бойцом владеет другой игрок — Талант выдаёт ГМ (applySquadWriteRelay, QA 27.12).
+    if (!doc.isOwner) { foreign.push(doc); continue; }
     const data = talent.toObject();
     delete data._id;
     data.flags = { ...(data.flags ?? {}), [NS]: { ...(data.flags?.[NS] ?? {}),
@@ -551,18 +556,117 @@ export async function grantTacticTalent(source, key) {
     await doc.createEmbeddedDocuments("Item", [data]);
     given.push(doc.name);
   }
+  if (foreign.length && await relaySquadWrite(source, "tacticGrant", { key, memberUuids: foreign.map(d => d.uuid) },
+    `Особая Тактика «${def.label}» — ${foreign.map(d => d.name).join(", ")}`)) given.push(...foreign.map(d => d.name));
   return given;
 }
 
 /** Снять Таланты «Особой Тактики», выданные этим источником. */
-export async function removeTacticGrants(sourceUuid) {
+export async function removeTacticGrants(sourceUuid, { onlyUuids = null } = {}) {
   const source = resolve(sourceUuid);
   const list = source?.type === "squad"
     ? (source.system.members || []).map(m => m.uuid)
     : (source?.system?.followers || []).map(f => f.uuid);
+  const foreign = [];
   for (const doc of list.flatMap(liveDocsOf)) {
-    const ids = (doc?.items ?? []).filter(i => i.flags?.[NS]?.[TACTIC_FLAG]?.source === sourceUuid).map(i => i.id);
-    if (ids.length && doc.isOwner) await doc.deleteEmbeddedDocuments("Item", ids);
+    if (!doc || (onlyUuids && !onlyUuids.includes(doc.uuid))) continue;
+    const ids = (doc.items ?? []).filter(i => i.flags?.[NS]?.[TACTIC_FLAG]?.source === sourceUuid).map(i => i.id);
+    if (!ids.length) continue;
+    if (doc.isOwner) await doc.deleteEmbeddedDocuments("Item", ids);
+    else foreign.push(doc);
+  }
+  if (foreign.length && source) await relaySquadWrite(source, "tacticRemove", { memberUuids: foreign.map(d => d.uuid) },
+    `Особая Тактика снята не у всех — ${foreign.map(d => d.name).join(", ")}`);
+}
+
+/**
+ * Чумной Пастырь: аблативные Раны одному подчинённому (Нургл), не складываясь с прошлой Командой.
+ * @returns {Promise<boolean>} записано (своим клиентом или ушло ГМу)
+ */
+export async function applyPlagueShepherdTo(source, doc, sux, commanderUuid) {
+  if (!doc.isOwner) return relaySquadWrite(source, "plague", { memberUuid: doc.uuid, sux, commanderUuid },
+    `Чумной Пастырь — ${doc.name}`);
+  const prev = Number(doc.getFlag(NS, "plagueShepherdAblative")) || 0;
+  const { newAblative, newAblativeMax, contribution } = plagueShepherdGrant(doc.system, prev, sux);
+  // ablativeMax двигается вместе с ablative — иначе клэмп prepareCharacterDerived стёр бы грант.
+  await doc.update({ "system.wounds.ablative": newAblative, "system.wounds.ablativeMax": newAblativeMax,
+    [`flags.${NS}.plagueShepherdAblative`]: contribution });
+  return true;
+}
+
+// ── Запись за Отряд в бойцов другого игрока (QA 27.12) ─────────────────────
+
+/**
+ * Боец другого игрока: просьба к ГМу (сокет squadWrite → applySquadWriteRelay). Без ГМа в игре — строка в чат,
+ * а не молчание. @returns {Promise<boolean>} ушло ГМу
+ */
+export async function relaySquadWrite(source, op, data, what) {
+  if (!game.users?.activeGM) {
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: source }),
+      content: `<div class="wh-roll-result sq-chat"><div class="roll-threshold">${esc(what)}: бойцом владеет другой игрок, а МИ нет в игре — записать некому, решает стол.</div></div>` });
+    return false;
+  }
+  sendToGM("squadWrite", { ...data, op, sourceUuid: source.uuid });
+  return true;
+}
+
+const isIntUpTo = (v, hi) => Number.isInteger(v) && v >= 0 && v <= hi;
+const uuidList = v => Array.isArray(v) && v.length <= 100 && v.every(u => typeof u === "string") ? v : null;
+
+/**
+ * Сокет у ГМа: просящий владеет источником (Отряд или командующий); боец — подчинённый этого источника
+ * (Лидер — для Сплотить); остальное ГМ проверяет и считает сам.
+ */
+export async function applySquadWriteRelay(data, requester) {
+  const source = resolve(data?.sourceUuid);
+  const deny = why => console.warn(`Warhammer DBC | запись за Отряд отклонена (${data?.op}): ${why}`);
+  if (!source) return deny("нет источника");
+  // Снятие Тактики безопасно (только Таланты с меткой этого источника) и приходит от командира или запугивающего
+  // (handleMoraleFailure) — ему хватает входной проверки сокета «просящий играет».
+  if (data.op !== "tacticRemove" && requester && !requester.isGM && !source.testUserPermission?.(requester, "OWNER"))
+    return deny("просящий не владеет Отрядом");
+  const subs = () => subordinatesOf(source);
+  switch (data.op) {
+    case "tacticGrant": {
+      const only = uuidList(data.memberUuids);
+      if (!only || !TACTIC_TALENTS.some(t => t.key === data.key)) return deny("неверная тактика");
+      return grantTacticTalent(source, data.key, { onlyUuids: only });
+    }
+    case "tacticRemove": {
+      const only = uuidList(data.memberUuids);
+      return only ? removeTacticGrants(source.uuid, { onlyUuids: only }) : deny("неверный список");
+    }
+    case "rally": {
+      const leader = resolve(data.memberUuid);
+      if (source.type !== "squad" || !leader || !sameActor(leader, source.system.posts?.leader?.uuid)) return deny("не Лидер этого Отряда");
+      const { canSpendReaction, spendReaction } = await import("./action-economy.mjs");
+      if (!canSpendReaction(leader, { physical: false })) return deny("у Лидера нет Реакции");
+      return spendReaction(leader, { physical: false });
+    }
+    case "plague": {
+      const doc = subs().find(d => d.uuid === data.memberUuid);
+      const commander = resolve(data.commanderUuid);
+      const posted = source.type === "squad" && Object.values(source.system.posts ?? {}).some(p => sameActor(commander, p?.uuid));
+      if (!doc || doc.system?.patronGod !== "nurgle") return deny("не подчинённый Нургла");
+      if (!commander || !posted || !hasPlagueShepherd(commander) || !isIntUpTo(data.sux, 30)) return deny("нет Чумного Пастыря");
+      return applyPlagueShepherdTo(source, doc, data.sux, data.commanderUuid);
+    }
+    case "voiceGrant":
+    case "voiceClear": {
+      // Глас Божий: получатель — структурный получатель Личной Команды этого Отряда.
+      const doc = resolve(data.memberUuid);
+      if (source.type !== "squad" || !doc || !sameActor(doc, source.system.shortCommand?.recipientUuid)) return deny("не получатель Личной Команды");
+      if (data.op === "voiceClear")
+        return tempInfamyInfo(doc)?.source === "Voice of God / Глас Божий" ? clearTempInfamy(doc) : undefined;
+      const commander = resolve(data.commanderUuid);
+      // Отдаёт Командир или Лидер (Координатор только советует — как на листе Отряда).
+      const posts = source.system.posts ?? {};
+      if (!commander || !(sameActor(commander, posts.commander?.uuid) || sameActor(commander, posts.leader?.uuid)))
+        return deny("не Командир и не Лидер Отряда");
+      if (!voiceOfGodAvailable(commander, source.system.risk)) return deny("Глас Божий исчерпан");
+      return applyVoiceOfGod(commander, doc);
+    }
+    default: return deny("неизвестное действие");
   }
 }
 

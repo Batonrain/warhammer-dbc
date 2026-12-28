@@ -19,6 +19,9 @@ export const CAGE_TAXIARCH_FLAG = "implant.cageOfElderTaxiarch";
 export const CAGE_TAXIARCH_BEST_FLAG = "implant.cageOfElderTaxiarch.best";
 export const CAGE_TAXIARCH_ACTIVE_FLAG = "implant.cageOfElderTaxiarch.active";
 export const CAGE_TAXIARCH_RADIUS_M = 3;
+/** Аурамитовое Экранирование (стр. 238): «расчётную силу Haywire на эту броню на 6» — Возможность на системе брони. */
+export const AURAMITE_FLAG = "armour.auramiteShielding";
+export const AURAMITE_HAYWIRE_REDUCTION = 6;
 
 /** Обычное ослабление Клети актора (без активации): 3 у Best.Q, 2 у остальных, 0 без Клети. */
 const cageBase = hasFlag => hasFlag(CAGE_TAXIARCH_BEST_FLAG) ? 3 : hasFlag(CAGE_TAXIARCH_FLAG) ? 2 : 0;

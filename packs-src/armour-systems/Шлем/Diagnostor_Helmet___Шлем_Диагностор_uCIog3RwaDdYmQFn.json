@@ -5,7 +5,7 @@
   "folder": "L0a7VMT0FyRw8Kb6",
   "system": {
     "description": "Инструменты апотекарских авточувств: тепловое и рентгеновское зрение (рентген требует фонаря Нартеция), идентификация источников радиации (Awareness+20), +10 к Medicae (+20 для диагностики, +30 с Нартецием).",
-    "notes": "Применена только базовая часть +10 Medicae. Эскалация до +20 (диагностика конкретно) и +30 (с Нартецием) не смоделирована — нет различия «вид Medicae-теста» в testMod; Awareness+20 радиации и рентген-зрение (условно с фонарём) тоже не смоделированы.",
+    "notes": "Механизировано: +10 Medicae; галочки окна теста — диагностика (итог +20) или с Нартецием (итог +30), Внимательность +20 на поиск радиации; тепловое зрение. Рентген (с фонарём Нартеция) — решает МИ.",
     "category": "powerSystem",
     "modGroup": "helmet",
     "requirement": "Установка: Tech-Use+0 или Trade (Armourer)+20 (если не с бронёй).",
@@ -52,7 +52,61 @@
               "skillKey": "medicae",
               "modValueMode": "flat",
               "value": 10,
-              "label": "Шлем Диагностор"
+              "label": "Шлем Диагностор",
+              "modAuto": true
+            }
+          ]
+        },
+        {
+          "id": "as2812",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "as2812e0",
+              "group": null,
+              "kind": "capability",
+              "capabilityKey": "vision.thermal",
+              "label": "Шлем Диагностор: тепловое зрение",
+              "when": {}
+            },
+            {
+              "id": "as2812e1",
+              "group": null,
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 20,
+              "modAuto": false,
+              "label": "Шлем Диагностор: ищу источник радиации",
+              "when": {},
+              "skillKey": "awareness",
+              "askOnly": true
+            },
+            {
+              "id": "as2812e2",
+              "group": null,
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 10,
+              "modAuto": false,
+              "label": "Шлем Диагностор: диагностика (итог +20)",
+              "when": {},
+              "skillKey": "medicae",
+              "askOnly": true
+            },
+            {
+              "id": "as2812e3",
+              "group": null,
+              "kind": "testMod",
+              "modScope": "skill",
+              "modValueMode": "flat",
+              "value": 20,
+              "modAuto": false,
+              "label": "Шлем Диагностор: диагностика с Нартецием (итог +30)",
+              "when": {},
+              "skillKey": "medicae",
+              "askOnly": true
             }
           ]
         }

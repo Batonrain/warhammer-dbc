@@ -50,7 +50,7 @@ function sheetLike(actor, extra = {}) {
 function commanderPers({ hasVoiceOfGod = true, infBonus = 4 } = {}) {
   const flags = {};
   return {
-    name: "Командир", img: "cmd.png", type: "character",
+    name: "Командир", img: "cmd.png", type: "character", isOwner: true,
     items: hasVoiceOfGod ? [{ type: "talent", name: "Voice of God / Глас Божий" }] : [],
     system: {
       characteristics: { fel: { total: 45, bonus: 4 }, wp: { total: 40 }, int: { total: 38 }, inf: { bonus: infBonus } },
@@ -65,7 +65,7 @@ function commanderPers({ hasVoiceOfGod = true, infBonus = 4 } = {}) {
 function subordinate() {
   const flags = {};
   return {
-    name: "Подчинённый", type: "character",
+    name: "Подчинённый", type: "character", isOwner: true,
     getFlag: (scope, key) => flags[`${scope}.${key}`],
     setFlag: async (scope, key, value) => { flags[`${scope}.${key}`] = value; },
     unsetFlag: async (scope, key) => { delete flags[`${scope}.${key}`]; }

@@ -41,7 +41,7 @@ function commanderPers({ hasPlagueShepherd = true, infected = false } = {}) {
   if (hasPlagueShepherd) items.push({ type: "mutation", name: "Plague Shepherd / Чумной Пастырь" });
   if (infected) items.push({ type: "disease", system: { active: true } });
   return {
-    name: "Чумной Командир", img: "cmd.png", type: "character",
+    name: "Чумной Командир", img: "cmd.png", type: "character", isOwner: true,
     items,
     system: {
       characteristics: { fel: { total: 45, bonus: 4 }, wp: { total: 40 }, int: { total: 38 } },
@@ -54,7 +54,7 @@ function commanderPers({ hasPlagueShepherd = true, infected = false } = {}) {
 
 function memberDoc({ uuid, patronGod = "nurgle", ablative = 0, ablativeMax = 0, infected = false } = {}) {
   const doc = {
-    name: `Нурглит ${uuid}`, type: "character",
+    name: `Нурглит ${uuid}`, type: "character", isOwner: true,
     items: infected ? [{ type: "disease", system: { active: true } }] : [],
     system: { characteristics: { wp: { total: 30 }, per: { bonus: 3 } },
               patronGod, wounds: { value: 5, max: 10, ablative, ablativeMax } },

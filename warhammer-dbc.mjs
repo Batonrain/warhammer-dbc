@@ -12,6 +12,8 @@ import { releaseFatigueLockFields } from "./module/rules/fatigue-locks.mjs";
 import "./module/rules/adjutant.mjs";
 // Красное Эхо: источник значения «Завеса от массовых смертей» читает сцену — саморегистрация, как Адъютант.
 import "./module/rules/red-echo-veil.mjs";
+// Зрение токена в темноте по правилам Ночного зрения (решение Сергея 28.12).
+import "./module/combat/token-night-vision.mjs";
 // Источник правил «command» (бонусы Команд к броскам подчинённых, глава
 // «Командование») — тоже саморегистрация, по той же причине, что Адъютант.
 import { RACES, SUBRACES }            from "./module/constants/races.mjs";
@@ -62,12 +64,13 @@ import { onSocketMessage } from "./module/socket-handlers.mjs";
 import { runAutoScripts }             from "./module/apps/item-script.mjs";
 import { applyItemMechanics, syncMechanicsEffects, reconcileCohesionForActor, initEquipmentIndex,
          mechanicsRelevantChange, syncGrantedEquipment, syncIntegralAttacksOnEquip, onItemQualityChanged,
+         syncLiveGrantsOnActiveChange, syncWeightlessGrants, hasLiveSyncedGrants, syncLiveGrants,
          syncNullZoneSuppression, syncArchetypeSuppression, syncGrantedAbilities, hasWhenGatedAbilityGrant,
          getItemMechanics, findMechEntryById, hasPendingWhenEntries, syncAuraFlag,
          syncPsyPowerMechanics, formulaInputsChanged, refreshActorFormulaMechanics, refreshFormulasOnInputChange } from "./module/apps/mechanics.mjs";
 import { psyMechanicsChange } from "./module/rules/psy-grants.mjs";
 import { entryWhenOk } from "./module/rules/mech-when.mjs";
-import { isItemActive, syncOrphanedModEffects, syncWhenGatedEffects } from "./module/apps/effects.mjs";
+import { isItemActive, syncOrphanedModEffects, syncWhenGatedEffects, syncEffectsOnStateChange } from "./module/apps/effects.mjs";
 import { raceKeyOf } from "./module/apps/race-library.mjs"; // + хуки кэша рас (пак читается по готовности мира)
 import { applyRace, applySubrace, SKIP_MECHANICS_HOOK } from "./module/apps/races.mjs";
 import { isIroncladArchetypeItem } from "./module/rules/armour-of-the-gods.mjs";
@@ -1499,8 +1502,15 @@ Hooks.once("init", () => initDialogOpensAtTop());
 // ── Виджет «Окружающая Среда» (левый-нижний угол, видят все) ──────────────────
 Hooks.once("ready",     () => refreshEnvWidget());
 Hooks.on("canvasReady", () => refreshEnvWidget());
+// Окружение группы сцен (мир-настройка) или смена сцены — та же сверка «невесомости».
+Hooks.on("canvasReady", () => { if (game.user.isGM) syncWeightlessGrants(canvas?.scene).catch(e => console.error("Warhammer DBC | невесомость:", e)); });
+Hooks.on("updateSetting", (setting) => {
+  if (game.user.isGM && setting?.key === "warhammer-dbc.sceneGroups") syncWeightlessGrants(canvas?.scene).catch(e => console.error("Warhammer DBC | невесомость:", e));
+});
 Hooks.on("updateScene", (scene) => {
   refreshEnvWidget();                                   // виджет — у всех
+  // Гравитация сцены — условие «невесомость» у Черт модов брони (Сопла: Flyer (2)).
+  if (game.user.isGM) syncWeightlessGrants(scene).catch(e => console.error("Warhammer DBC | невесомость:", e));
   // Окно ГМа — теперь единственное: объединённая страница «Сцена» (wdbc-59if).
   if (scene?.id === (canvas?.scene?.id)) refreshSceneSettings();
 });
@@ -2380,6 +2390,11 @@ Hooks.on("updateItem", async (item, changed, options, userId) => {
   }
   // Интегральная атака надеваемого предмета — пока он надет.
   if (changed?.system?.equipped !== undefined && !mechanicsRelevantChange(changed)) await syncIntegralAttacksOnEquip(item);
+  // Надели броню/включили/вставили мод — живые Черты модификаций брони (Сопла — Flyer).
+  if (!mechanicsRelevantChange(changed)) await syncLiveGrantsOnActiveChange(item, changed);
+  // Надели/включили/вставили не кнопкой листа (та сверяет сама) — эффекты предмета и модов
+  // носителя следом (Бугрящиеся Наручи S +10, Магнетические Подошвы A −10; QA 28.12).
+  if (item.parent instanceof Actor) await syncEffectsOnStateChange(item, changed);
   // Аура психосилы: радиус от эPR каста (core-6 п.3) — новый каст пересчитывает радиус.
   if (item.type === "psychicPower" && changed?.system?.sustainedEpr !== undefined && item.parent instanceof Actor
       && !mechanicsRelevantChange(changed)) return syncAuraFlag(item);
@@ -2542,10 +2557,23 @@ Hooks.on("updateActor", async (actor, changed, options, userId) => {
 // считает, но сохранённый флаг ActiveEffect.disabled сам не пересчитывается:
 // update пришёл удалённому носителю, а не моду. Тот же вызов, что при снятии
 // носителя (sheets/tabs/gear.mjs::setEquipped).
+/** Живые Черты модов брони актора после появления/ухода предмета (сам он — своим путём). */
+async function syncArmourModGrants(actor, changedItem) {
+  if (changedItem.type !== "armor" && changedItem.type !== "armorMod") return;
+  for (const mod of actor.items.filter(m => m.type === "armorMod" && m.id !== changedItem.id))
+    if (hasLiveSyncedGrants(mod)) await syncLiveGrants(mod);
+}
 Hooks.on("deleteItem", async (item, options, userId) => {
   if (game.user.id !== userId) return;
   if (!(item.parent instanceof Actor)) return;
   await syncOrphanedModEffects(item.parent, item.id);
+  // Черты осиротевших модов (Сопла — Flyer) уходят вместе с бронёй; сняли мод —
+  // пересверить соседей (Сопла: Flyer (4) только при Стабилизаторе Анвилус, QA 28.12).
+  await syncArmourModGrants(item.parent, item);
+});
+Hooks.on("createItem", async (item, options, userId) => {
+  if (game.user.id !== userId || item.type !== "armorMod" || !(item.parent instanceof Actor)) return;
+  await syncArmourModGrants(item.parent, item);
 });
 
 // Мутация «Рука Смерти» (wdbc-hftn): удаление ЛЮБОЙ из двух сторон слияния

@@ -5,7 +5,7 @@
   "folder": "O6B4w1qFjZnPFssq",
   "system": {
     "description": "Сетка проводов из переплавленной брони Кустодес: расчётная сила Haywire на эту броню −6 (на 3 строки вверх по таблице Haywire).",
-    "notes": "Не смоделировано: снижение силы Haywire — нет расчёта/таблицы Haywire в системе вообще, нечего снижать.",
+    "notes": "Механизировано: мощность Haywire по носителю −6 (combat/damage.mjs::_applyHaywire).",
     "category": "powerSystem",
     "modGroup": "torso",
     "requirement": "Установка: Tech-Use+0 или Trade (Armourer)+20 (если не с бронёй).",
@@ -38,7 +38,26 @@
     "default": 0,
     "ezwAfZRyYM6SLFHL": 3
   },
-  "flags": {},
+  "flags": {
+    "warhammer-dbc": {
+      "mechanics": [
+        {
+          "id": "as2812",
+          "operator": "AND",
+          "entries": [
+            {
+              "id": "as2812e0",
+              "group": null,
+              "kind": "capability",
+              "capabilityKey": "armour.auramiteShielding",
+              "label": "Аурамитовое Экранирование: Haywire −6",
+              "when": {}
+            }
+          ]
+        }
+      ]
+    }
+  },
   "_stats": {
     "compendiumSource": null,
     "duplicateSource": null,

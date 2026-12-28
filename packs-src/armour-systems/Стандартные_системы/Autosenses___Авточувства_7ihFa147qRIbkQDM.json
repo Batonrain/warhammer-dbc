@@ -5,7 +5,7 @@
   "folder": "PJGdkJLkUXdx2JTp",
   "system": {
     "description": "Сенсорный комплекс шлема: ночное зрение, +10 на зрение и слух, обнаружение радиации, иммунитет к Blinding (затемнение линз) и к оглушительно громким звукам.",
-    "notes": "«+10 на зрение и слух» отображено единым Awareness (ближайший навык восприятия) — не дословно два разных канала. Ночное зрение/обнаружение радиации/иммунитеты не смоделированы (булевы Трейты).",
+    "notes": "Механизировано (справка «Системы брони» 28.12): +10 к тестам Внимательности, где в окне выбрано Зрение или Слух; Ночное зрение (снимает штрафы Слабого света и Тьмы, токен видит тёмную карту); иммунитет к Blinding. Выключаются тумблером мода и гаснут со снятым шлемом. Не смоделировано: обнаружение радиации и иммунитет к оглушительно громким звукам — решает МИ.",
     "category": "powerSystem",
     "modGroup": "helmet",
     "requirement": "Установка: Tech-Use+0 или Trade (Armourer)+20 (если не с бронёй).",
@@ -13,8 +13,8 @@
     "weight": 0,
     "availability": 1,
     "quality": "common",
-    "activatable": false,
-    "active": false,
+    "activatable": true,
+    "active": true,
     "effects": {
       "apAll": 0,
       "apHead": 0,
@@ -43,17 +43,41 @@
     "warhammer-dbc": {
       "mechanics": [
         {
-          "id": "g",
+          "id": "as2812",
           "operator": "AND",
           "entries": [
             {
-              "id": "e1",
+              "id": "as2812e0",
+              "group": null,
               "kind": "testMod",
               "modScope": "skill",
-              "skillKey": "awareness",
               "modValueMode": "flat",
               "value": 10,
-              "label": "Авточувства"
+              "modAuto": true,
+              "label": "Авточувства: +10 на зрение и слух",
+              "when": {
+                "testSense": [
+                  "sight",
+                  "hearing"
+                ]
+              },
+              "skillKey": "awareness"
+            },
+            {
+              "id": "as2812e1",
+              "group": null,
+              "kind": "capability",
+              "capabilityKey": "vision.nightVision",
+              "label": "Авточувства",
+              "when": {}
+            },
+            {
+              "id": "as2812e2",
+              "group": null,
+              "kind": "capability",
+              "capabilityKey": "weaponPropertyImmunity.blindingVisor",
+              "label": "Авточувства: затемнение линз — иммунитет к Blinding",
+              "when": {}
             }
           ]
         }

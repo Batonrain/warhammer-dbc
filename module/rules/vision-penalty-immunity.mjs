@@ -23,6 +23,12 @@ import { itemIs } from "./item-marker.mjs";
 import { sightGrants, SIGHT_EFFECT } from "./sight-effects.mjs";
 import { visionAidBlocked } from "./vision-aids.mjs";
 import { bloodSmokeSight } from "./blood-replacement.mjs";
+import { hasRuleFlag, ruleFlagLabels } from "./flags.mjs";
+
+/** Ночное зрение от предмета (Авточувства, стр. 237) — Возможность на записи Конструктора. */
+export const NIGHT_VISION_CAP = "vision.nightVision";
+/** Тепловое зрение от предмета (Шлем Диагностор, Целеуказатель Фаэтон, стр. 237). */
+export const THERMAL_VISION_CAP = "vision.thermal";
 
 const aimed = aiming => !!aiming && aiming !== "none";
 const shortName = item => String(item?.name ?? "").split("/").pop().trim();
@@ -37,6 +43,8 @@ export function lightPenaltyImmunityReason(actor, installedMods = [], { aiming =
   if (secondSight) return "Второе Зрение";
   const visor = items.find(i => itemIs(i, "gear", null, "Preysense Visor") && i.system?.equipped && !visionAidBlocked(i));
   if (visor) return shortName(visor);
+  // Авточувства и подобное (справка «Системы брони» 28.12): гаснет вместе с предметом (isItemActive).
+  if (hasRuleFlag(actor, NIGHT_VISION_CAP)) return ruleFlagLabels(actor, NIGHT_VISION_CAP)[0] || "Ночное зрение";
   if (aimed(aiming)) {
     const scope = sightGrants(installedMods, SIGHT_EFFECT.lowLight);
     if (scope) return `${shortName(scope)} (Прицеливание)`;

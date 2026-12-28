@@ -605,7 +605,8 @@ export function prepareCharacterDerived(actor, system) {
       }
       // Саркофаг Дредноута (стр. 57, wdbc-drn): не нуждается в еде и воде
       // (Голод/Жажда), но Сон капабилити не упоминает — тот дебафф остаётся.
-      if (hasRuleFlag(actor, "sarcophagus.noFoodWaterAir")) { eff.hunger = 0; eff.thirst = 0; }
+      // Переработчик Питательных Веществ (стр. 237) — то же для Голода/Жажды.
+      if (hasRuleFlag(actor, "sarcophagus.noFoodWaterAir") || hasRuleFlag(actor, "body.noFoodWater")) { eff.hunger = 0; eff.thirst = 0; }
       return eff;
     })()) : {};
     // Слияние с Паразитом (wdbc-bjy1.4): его Характеристики — в этом же

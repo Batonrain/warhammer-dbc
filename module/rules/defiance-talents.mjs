@@ -27,7 +27,9 @@ export const INFERNAL_FAMILIARITY_DREAD_REDUCTION = 5;
 export const RUNIC_DREAD_SHIELDS = {
   "runicWeave.shieldOfRevulsion": 5,
   "runicWeave.shieldOfSerenity": 10,
-  "runicWeave.shieldOfInevitability": Infinity
+  "runicWeave.shieldOfInevitability": Infinity,
+  // Руническая Кольчуга (стр. 232): «штраф W от демонического присутствия −10».
+  "armour.runicMail.dreadShield": 10
 };
 
 /**

@@ -124,9 +124,11 @@ function liveRating(actor, item) {
 export function sensesOf(actor) {
   const items = [...(actor?.items ?? [])];
   const blackEyes = hasBlackEyesDarknessImmunity(actor);
-  const darkSight = blackEyes || items.some(i => itemIs(i, "trait", "trait.darkSight", "Dark Sight"));
+  // Авточувства (стр. 237): Возможность vision.nightVision — гаснет с бронёй/выключателем.
+  const darkSight = blackEyes || items.some(i => itemIs(i, "trait", "trait.darkSight", "Dark Sight")) || hasRuleFlag(actor, "vision.nightVision");
   // Охотничий Визор — тепловое зрение («игнорирует штрафы за плохое освещение»), пока надет и не погашен Рогами.
-  const thermal = items.some(i => itemIs(i, "gear", null, "Preysense Visor") && i.system?.equipped && !visionAidBlocked(i));
+  const thermal = items.some(i => itemIs(i, "gear", null, "Preysense Visor") && i.system?.equipped && !visionAidBlocked(i))
+    || hasRuleFlag(actor, "vision.thermal");
   const sonarItem = ratedItem(actor, SONAR_NAMES);
   const sonar = sonarItem || hasRuleFlag(actor, "trait.sonarSense") ? SONAR_RANGE_M : 0;
   const unItem = ratedItem(actor, UNNATURAL_NAMES);
