@@ -901,17 +901,17 @@ export async function markVolleyAimUsed(actor) {
  * других членов стаи в пределах 3м (с их разрешения), если исчерпали свои»).
  */
 /** Узел «Прикрытия»/Сознания Стаи и соратники в 3 м с Реакцией на Избегание — общий отбор клиента и ГМа. */
-async function coverReactionCandidates(actor, { dodge = false } = {}) {
+async function coverReactionCandidates(actor, { dodge = false, unseen = false } = {}) {
   const node = commandEffectOn(actor, "cover")
     ?? (dodge ? commandNodesFor(actor).find(n => n.pack && !n.overCapacity) ?? null : null);
   const me = node ? tokenOf(actor) : null;
-  if (!me) return { node: null, mates: [] };
+  if (!node || (!me && !unseen)) return { node: null, mates: [] };
   const { tokenDistance } = await import("./facing.mjs");
   const { canSpendReaction } = await import("./action-economy.mjs");
   const mates = nodeMatesOf(actor, node).filter(mate => {
     const t = tokenOf(mate);
-    const d = t ? tokenDistance(me, t) : null;
-    return d != null && d <= 3 && canSpendReaction(mate, { forDefense: true });
+    const d = me && t ? tokenDistance(me, t) : null;
+    return (d != null ? d <= 3 : unseen) && canSpendReaction(mate, { forDefense: true });
   });
   return { node, mates };
 }
@@ -947,10 +947,12 @@ export async function applyRelayedCoverReaction(data, requester) {
   if (!actor) return;
   if (requester && !requester.isGM && !actor.testUserPermission?.(requester, "OWNER"))
     return console.warn("Warhammer DBC | Прикрытие отклонено: просящий не владеет защищающимся");
-  const { mates } = await coverReactionCandidates(actor, { dodge: !!data.dodge });
+  // МИ смотрит другую сцену: токенов бойцов у него нет, 3 м уже отмерил клиент игрока — верим названному товарищу.
+  const unseen = !tokenOf(actor);
+  const { mates } = await coverReactionCandidates(actor, { dodge: !!data.dodge, unseen });
   // Названный товарищ уже без Реакции (одновременные Уклонения) — другой подходящий; никого — стол узнаёт из чата.
   const named = resolve(data.mateUuid);
-  const mate = mates.find(m => m.uuid === data.mateUuid) ?? mates[0];
+  const mate = mates.find(m => m.uuid === data.mateUuid) ?? (unseen ? undefined : mates[0]);
   const say = text => ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="wh-roll-result sq-chat"><div class="roll-threshold">${text}</div></div>` });
   if (!mate) return say(`Прикрытие не состоялось: у ${esc(named?.name ?? "товарища")} нет Реакции (или он дальше 3 м) — ${esc(actor.name)} Избегает без Реакции, решает стол.`);

@@ -238,6 +238,18 @@ export function loadCraftProjects(store) {
   return Array.isArray(saved) && saved.length ? foundry.utils.deepClone(saved) : null;
 }
 
+/**
+ * Проекты поправил другой клиент (МИ на листе игрока): взять их, пока своих незаписанных правок нет. Иначе лист,
+ * открытый в начале вечера, при первой же правке вернул бы старые проекты и стёр набранные Успехи.
+ */
+export function refreshCraftProjects(model) {
+  if (!model?._craftStore || model._craftWriting || JSON.stringify(model.projects ?? []) !== model._craftSavedJson) return;
+  const stored = loadCraftProjects(model._craftStore);
+  if (!stored) return;
+  model.projects = stored;
+  model._craftSavedJson = JSON.stringify(stored);
+}
+
 /** Записать проекты, если они поменялись с прошлой записи (без прав на документ — молча ничего). */
 export function saveCraftProjects(model) {
   const store = model?._craftStore;
@@ -245,7 +257,9 @@ export function saveCraftProjects(model) {
   const json = JSON.stringify(model.projects ?? []);
   if (json === model._craftSavedJson) return;
   model._craftSavedJson = json;
-  store.setFlag("warhammer-dbc", CRAFT_PROJECTS_FLAG, JSON.parse(json)).catch(() => { model._craftSavedJson = null; });
+  model._craftWriting = (model._craftWriting ?? 0) + 1;   // до ответа сервера флаг ещё прежний
+  store.setFlag("warhammer-dbc", CRAFT_PROJECTS_FLAG, JSON.parse(json)).catch(() => { model._craftSavedJson = null; })
+    .finally(() => { model._craftWriting--; });
 }
 
 export class CraftWorkshop extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -568,6 +582,7 @@ export class CraftWorkshop extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   async _prepareContext(options) {
+    refreshCraftProjects(this);
     saveCraftProjects(this);
     return {
       isGM: game.user.isGM,
@@ -629,9 +644,9 @@ export class CraftWorkshop extends HandlebarsApplicationMixin(ApplicationV2) {
     on("[name=vat]", "change", e => upd(e.currentTarget, p => p.vatKey = e.target.value));
     on("[name=bio-target]", "change", e => upd(e.currentTarget, p => p.bioTarget = e.target.value));
     on("[name=bio-skill]", "change", e => upd(e.currentTarget, p => p.bioSkill = e.target.value));
-    on("[name=bio-implant]", "change", e => upd(e.currentTarget, p => { p.bioImplant = e.target.value; p.bioCycle = 0; p.bioLog = []; }));
+    on("[name=bio-implant]", "change", e => upd(e.currentTarget, p => { p.bioImplant = e.target.value; p.bioCycle = 0; p.bioLog = []; p.bioHarvested = false; }));
     on("[data-act=bio-cycle]", "click", e => this._rollCycle(pidOf(e.currentTarget)));
-    on("[data-act=bio-reset]", "click", e => upd(e.currentTarget, p => { p.bioCycle = 0; p.bioLog = []; }));
+    on("[data-act=bio-reset]", "click", e => upd(e.currentTarget, p => { p.bioCycle = 0; p.bioLog = []; p.bioHarvested = false; }));
 
     on("[data-act=shift]", "click", e => this._rollShift(pidOf(e.currentTarget)));
     on("[data-act=reset]", "click", e => upd(e.currentTarget, p => p.project = { accumulated: 0, shifts: 0, fatigue: 0 }));

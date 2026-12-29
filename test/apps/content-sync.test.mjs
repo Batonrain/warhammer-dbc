@@ -204,6 +204,19 @@ describe("buildSyncReport / applySyncReport", () => {
     expect(conflictEntry).toBeTruthy(); // конфликт остался неотмеченным — не в updateCalls
   });
 
+  it("у предмета появился выключатель — включён он или нет, берётся из пака (Авточувства, приёмка #612)", async () => {
+    for (const active of [true, false]) {
+      const src = doc("u9", "Авточувства", "armourSystem", { activatable: true, active });
+      const old = item({ id: "i9", name: "Авточувства", type: "armourSystem", src: "u9", system: { activatable: false, active: false },
+        baseline: { activatable: false } });
+      const report = buildSyncReport([{ id: "a9", name: "Десантник", items: [old] }], buildPackIndex([src]));
+      const calls = [];
+      globalThis.game = { actors: { get: () => ({ updateEmbeddedDocuments: async (_t, u) => calls.push(...u) }) } };
+      await applySyncReport(report, new Set(report.rows.flatMap(r => r.entries).map(e => e.entryKey)));
+      expect(calls[0]).toMatchObject({ "system.activatable": true, "system.active": active });
+    }
+  });
+
   // wdbc-daz п.5: у ObjectField (system.charBonus и т.п.) Foundry
   // (common/data/fields.mjs, ObjectField#_updateDiff) СЛИВАЕТ новое значение
   // со старым через diffObject/mergeObject, а не заменяет целиком — снятый в

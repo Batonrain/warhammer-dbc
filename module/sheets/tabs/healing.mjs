@@ -42,7 +42,7 @@ import { runReanimate } from "../../combat/reanimate.mjs";
 
 /** «Медицина−30» / «Медицина−15 (Новые Люди)» — подпись порога операции. */
 const surgeryLabel = pen => `Медицина−${-pen}${pen !== -30 ? " (Новые Люди: штраф вдвое)" : ""}`;
-import { legionSurgeryPass, offerSusAnWake } from "../../combat/legion-surgery.mjs";
+import { legionSurgeryPass, askLegionSurgeryAhead, offerSusAnWake } from "../../combat/legion-surgery.mjs";
 import { healActor } from "../../combat/heal-target.mjs";
 import { triageCap } from "../../rules/medic-chemistry.mjs";
 import { testOutcome } from "../../rules/roll-outcome.mjs";
@@ -539,7 +539,7 @@ async function applyCauterize(medic, patient, { restrained, limb = "", bodySide 
  * chop — «просто отрубив конечность любым рукопашным оружием с лезвием»:
  * без теста, как провал; chopEnergy — оружие E Dmg не вызывает Кровотечение.
  */
-async function applyAmputate(medic, patient, { mod, limb, narthecium, bodySide = "", chop = false, chopEnergy = false }) {
+async function applyAmputate(medic, patient, { mod, limb, narthecium, bodySide = "", chop = false, chopEnergy = false, legionSurgery }) {
   const def = LIMB_TYPES[limb];
   if (!def) { ui.notifications.warn("Выберите часть тела для ампутации."); return; }
   const side = pickLostSide(patient.system, def.flag, bodySide);
@@ -559,7 +559,7 @@ async function applyAmputate(medic, patient, { mod, limb, narthecium, bodySide =
     success = butcher || testOutcome(roll.total, eff).success;
     lines.push(`${rollIcon("blood","#ff6b6b")}<b>Ампутация</b> (${def.label}): Медицина−10${mod ? `${mod >= 0 ? "+" : ""}${mod}` : ""} → порог <b>${eff}</b>, бросок <b>${roll.total}</b> — ${success ? `<span class="roll-success">Успех</span>` : `<span class="roll-failure">Провал</span>`}`);
     if (butcher) lines.push("Мясник с Нартецием — тест пройден автоматически.");
-    const ls = await legionSurgeryPass(medic, success, "Ампутация");
+    const ls = await legionSurgeryPass(medic, success, "Ампутация", legionSurgery);
     success = ls.success;
     if (ls.line) lines.push(ls.line);
   }
@@ -598,7 +598,7 @@ async function applyAmputate(medic, patient, { mod, limb, narthecium, bodySide =
  * зафиксирована неправильно, попыток до T.b пациента, все провалены —
  * перманентно (ампутация, иначе через T.b дней 60% Гангрены).
  */
-async function applySetLimb(medic, patient, { mod, side, narthecium }) {
+async function applySetLimb(medic, patient, { mod, side, narthecium, legionSurgery }) {
   const entry = patient.system?.uselessLimbs?.[side];
   if (!entry || !settableSides(patient.system).includes(side)) {
     ui.notifications.warn(`${patient.name}: нет бесполезной конечности, которую можно зафиксировать.`);
@@ -612,7 +612,7 @@ async function applySetLimb(medic, patient, { mod, side, narthecium }) {
   const rolls = [roll];
   const butcher = butcherAutoPass(medic, narthecium);
   const rolled = butcher || testOutcome(roll.total, eff).success;
-  const ls = await legionSurgeryPass(medic, rolled, "Фиксация конечности");
+  const ls = await legionSurgeryPass(medic, rolled, "Фиксация конечности", legionSurgery);
   const success = ls.success;
   const modTxt = [limbMod ? `${limbMod} (конечность)` : "", mod ? `${mod >= 0 ? "+" : ""}${mod}` : ""].filter(Boolean).join(" ");
   const lines = [
@@ -645,7 +645,7 @@ async function applySetLimb(medic, patient, { mod, side, narthecium }) {
 }
 
 /** Пришивание конечностей (стр. 231): Medicae−30. */
-async function applyReattach(medic, patient, { mod, limb, bodySide = "", theatre = false }) {
+async function applyReattach(medic, patient, { mod, limb, bodySide = "", theatre = false, legionSurgery }) {
   const def = LIMB_TYPES[limb];
   if (!def) { ui.notifications.warn("Выберите часть тела для пришивания."); return; }
   const side = pickLostSide(patient.system, def.flag, bodySide, { lost: false });
@@ -665,7 +665,7 @@ async function applyReattach(medic, patient, { mod, limb, bodySide = "", theatre
   const roll = await new Roll("1d100").evaluate();
   const rolls = [roll];
   const rolled = testOutcome(roll.total, eff).success;
-  const ls = await legionSurgeryPass(medic, rolled, "Пришивание конечности");
+  const ls = await legionSurgeryPass(medic, rolled, "Пришивание конечности", legionSurgery);
   const success = ls.success;
   const lines = [
     ...pMod.lines,
@@ -831,7 +831,7 @@ const LIMB_WHOLE = { hand: "arm", foot: "leg" };
  * Кровотечение и новый таймер обрубка не ставятся: это плановая операция в
  * операционной, а не травма.
  */
-async function applyGangreneSurgery(medic, patient, { mod, limb, theatre, bodySide = "" }) {
+async function applyGangreneSurgery(medic, patient, { mod, limb, theatre, bodySide = "", legionSurgery }) {
   if (!patient.system.conditions?.gangrene) {
     ui.notifications.warn(`${patient.name}: Гангрены нет.`);
     return;
@@ -845,7 +845,7 @@ async function applyGangreneSurgery(medic, patient, { mod, limb, theatre, bodySi
   const eff = medicaeEff(medic, patient, mod - 30 + field.penalty);
   const roll = await new Roll("1d100").evaluate();
   const rolled = testOutcome(roll.total, eff).success;
-  const ls = await legionSurgeryPass(medic, rolled, "Операция от Гангрены");
+  const ls = await legionSurgeryPass(medic, rolled, "Операция от Гангрены", legionSurgery);
   const success = ls.success;
   const lines = [
     ...pMod.lines,
@@ -1140,6 +1140,9 @@ export async function assignCare(medic, patient) {
     : `${esc(medic.name)} берёт пациента на уход: тест Medicae (+0, критическому −10) в начале каждого периода лечения — успех сокращает его до 8 ч или лечит критического как тяжёлого.${cap != null ? ` Триаж: на уходе ${onCare + 1} из ${cap}.` : ""}`]);
 }
 
+/** Хирургия с тестом Medicae — при провале её спасает Хирургия Легиона. */
+const SURGERY_TESTS = { amputate: "Ампутация", setLimb: "Фиксация конечности", reattach: "Пришивание конечности", gangreneSurgery: "Операция от Гангрены" };
+
 /** Расчёт и применение лечения к пациенту + сообщение в чат. */
 export async function applyHealing(medic, patient, rawOpts) {
   // Ассистенты (+10 к Порогу каждый, макс. 2/4) — в «Мод. теста»; Консилиум —
@@ -1158,6 +1161,8 @@ export async function applyHealing(medic, patient, rawOpts) {
   // Пациент чужой: хирургию и уход целиком выполняет МИ (находка Аудита 25.12).
   if (remotePatient && MEDIC_SURGERY_MODES.has(mode)) {
     const { mode: _m, ...rest } = rawOpts;
+    const test = rest.chop ? "" : SURGERY_TESTS[mode];
+    if (test) rest.legionSurgery = await askLegionSurgeryAhead(medic, test);
     if (await writeToTarget(patient, { kind: "medicSurgery", mode, opts: rest }, medic))
       ui.notifications?.info(`${patient.name}: запрос отправлен МИ, итог появится в чате.`);
     return;

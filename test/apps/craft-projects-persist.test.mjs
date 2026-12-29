@@ -1,7 +1,7 @@
 // Находка Аудита 25.12: проекты Мастерской и вкладки «Крафт» жили до перезагрузки страницы.
 import "../support/foundry-stub.mjs";
 import { describe, it, expect } from "vitest";
-import { loadCraftProjects, saveCraftProjects, CRAFT_PROJECTS_FLAG } from "../../module/apps/craft-workshop.mjs";
+import { loadCraftProjects, saveCraftProjects, refreshCraftProjects, CRAFT_PROJECTS_FLAG } from "../../module/apps/craft-workshop.mjs";
 
 const store = (flags = {}, isOwner = true) => {
   const writes = [];
@@ -19,6 +19,37 @@ describe("проекты Крафта сохраняются", () => {
     expect(s.writes.length).toBe(2);
     expect(loadCraftProjects(s)[0].project.accumulated).toBe(9);
     expect(CRAFT_PROJECTS_FLAG).toBe("craftProjects");
+  });
+  it("правку другого клиента лист берёт, а свою незаписанную не теряет (приёмка #612)", async () => {
+    const s = store({ craftProjects: [{ id: "p1", gmMod: 0, project: { accumulated: 0 } }] });
+    const open = () => { const projects = loadCraftProjects(s); return { _craftStore: s, projects, _craftSavedJson: JSON.stringify(projects) }; };
+    const gm = open(), player = open();
+    player.projects[0].project.accumulated = 17;
+    refreshCraftProjects(player); saveCraftProjects(player);
+    await new Promise(r => setTimeout(r, 0));
+    refreshCraftProjects(gm);                       // лист МИ перерисовался после записи игрока
+    gm.projects[0].gmMod = 10;
+    refreshCraftProjects(gm); saveCraftProjects(gm);
+    expect(loadCraftProjects(s)[0]).toMatchObject({ gmMod: 10, project: { accumulated: 17 } });
+  });
+  it("пока своя запись не дошла до сервера, старый флаг её не откатывает", async () => {
+    let release;
+    const flags = { craftProjects: [{ id: "p1", n: 1 }] };
+    const s = { isOwner: true, getFlag: (_s, k) => flags[k], setFlag: (_s, k, v) => new Promise(r => { release = () => { flags[k] = v; r(); }; }) };
+    const m = { _craftStore: s, projects: [{ id: "p1", n: 2 }], _craftSavedJson: null };
+    saveCraftProjects(m);
+    refreshCraftProjects(m);
+    expect(m.projects[0].n).toBe(2);
+    release();
+  });
+  it("слитый чан и другой имплант снова дают урожай на лист", async () => {
+    const fs = await import("node:fs");
+    for (const f of ["module/apps/craft-workshop.mjs", "module/sheets/tabs/craft.mjs"]) {
+      const src = fs.readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
+      const lines = src.split("\n").filter(l => /name=bio-implant\]|data-act=bio-reset\]/.test(l));
+      expect(lines.length).toBe(2);
+      for (const l of lines) expect(l).toContain("p.bioHarvested = false");
+    }
   });
   it("без прав на актора и без сохранённого — ничего", () => {
     const s = store({}, false);

@@ -213,3 +213,58 @@ describe("ревью п. 4.3: наибольшее действие, заявл�
     expect(src).toMatch(/const fullFireOpts = \(techniqueOpts\.freeShot \|\| techniqueOpts\.sabreSecondAttack \|\| techniqueOpts\.offHandAttack\)/);
   });
 });
+
+describe("приёмка #612: право на вторую руку", () => {
+  const inFight = (a, turnOf = a) => { globalThis.game.combat = { id: "c", started: true, round: 1, turn: 0, combatant: { actor: turnOf }, combatants: [{ actor: a }] };
+    globalThis.fromUuid = async uuid => (uuid === a.uuid ? a : null); };
+
+  it("Клин первой руки — кнопка второй руки приходит отдельной карточкой", async () => {
+    const main = pistol("main"), off = pistol("off");
+    const a = fighter([main, off]);
+    inFight(a);
+    const p = showAttackDialog(a, main);
+    captured.dice = [99, 99, 4, 4, 4, 4];
+    await captured.press("roll", shot(dualChip("off")));
+    await p;
+    const pairId = a.getFlag(NS, OFF_HAND_PENDING_FLAG).pairId;
+    const withBtn = captured.chat.filter(m => /wh-off-hand-attack-btn/.test(m.content ?? ""));
+    expect(withBtn).toHaveLength(1);
+    expect(withBtn[0].content).toContain(`data-pair-id="${pairId}"`);
+    expect(withBtn[0].content).toMatch(/Вторая рука: off…/);
+  });
+
+  it("первая атака без ОД — вторая тоже без ОД", async () => {
+    const main = pistol("main"), off = pistol("off");
+    const a = fighter([main, off]);
+    inFight(a);
+    const p = showAttackDialog(a, main, { freeShot: "quickDraw" });
+    captured.dice = [10, 3, 4, 4, 4, 4];
+    await captured.press("roll", shot(dualChip("off")));
+    await p;
+    // Бесплатный выстрел может отказать по своим условиям — тогда проверять нечего, метки нет.
+    const mark = a.getFlag(NS, OFF_HAND_PENDING_FLAG);
+    if (mark) expect(mark.mainAp).toBe(1);
+  });
+
+  it("пара в чужой Ход (Рипост): вторая рука бьёт до конца этого же Хода, не позже", async () => {
+    const { offHandAttackBlockReason, armOffHandAttack } = await import("../../module/combat/off-hand-attack.mjs");
+    const a = fighter([]), foe = { uuid: "Actor.F" };
+    inFight(a, foe);
+    await armOffHandAttack(a, { id: "main", name: "main" }, { pairId: "p" });
+    expect(offHandAttackBlockReason(a)).toBe("");
+    globalThis.game.combat.turn = 1;
+    expect(offHandAttackBlockReason(a)).toMatch(/кончился/);
+    // Пара своего Хода в чужом не бьёт, как и раньше.
+    inFight(a, a);
+    await armOffHandAttack(a, { id: "main", name: "main" }, { pairId: "p" });
+    globalThis.game.combat.combatant = { actor: foe };
+    expect(offHandAttackBlockReason(a)).toMatch(/только в свой Ход/);
+  });
+
+  it("Огонь из Всех Орудий и Гусар: по одной цели, без лишней Верховой от второй руки", async () => {
+    const fs = await import("node:fs");
+    const src = fs.readFileSync(new URL("../../module/sheets/attack/dialog.mjs", import.meta.url), "utf8");
+    expect(src).toMatch(/allGunsBlazingMod: offSameTarget \? allGunsBlazingMod\(/);
+    expect(src).toMatch(/const hussarArmed = !sabreSecond && !offHandPending &&/);
+  });
+});

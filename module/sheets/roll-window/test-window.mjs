@@ -23,7 +23,7 @@ import { activateReceipt, linesHtml } from "../attack/receipt.mjs";
 import { activateOptionPopups } from "../option-popup.mjs";
 import { testCalc } from "./calc.mjs";
 import { activateHelpers } from "./helpers.mjs";
-import { answerOptions, buildTestContent, ownGroup } from "./markup.mjs";
+import { answerOptions, buildTestContent, ownGroup, ownMenu } from "./markup.mjs";
 import { ownMods } from "./sources.mjs";
 
 /** Ширина чека и всего окна с левой частью. Разница уходит влево: чек стоит на месте. */
@@ -72,13 +72,14 @@ export function showTestWindow(actor, {
     hunterHindranceApplies(actor, ctx.skill) && "Целеустремлённый Охотник: на этот тест Помеха.",
     fullMove && "Полудействие после Полного Движения: тест с Помехой."
   ].filter(Boolean);
-  const witch = witchfinderTestKind(ctx) && hasTalentCapability(actor, WITCHFINDER_CAP) ? witchfinderTestKind(ctx) : null;
+  const witchKind = witchfinderTestKind(ctx) && hasTalentCapability(actor, WITCHFINDER_CAP) ? witchfinderTestKind(ctx) : null;
+  const witch = witchKind && (witchKind === "detect" ? "засекаю проявление психосилы: переброс" : "распознаю психосилу: переброс");
 
   const content = buildTestContent({
     actor, charKey, hideCharSelect, presetModifier, patient, hindrances, foe, owner: activeOwnerOf(foe),
     baseLabel: CHARACTERISTICS[charKey]?.abbr ?? label, answering: opposedRequest,
     own: ownMods(actor, ctx, calc.resolved(ctx)), infamy: infamyBoostOffer(actor),
-    witch: witch && (witch === "detect" ? "засекаю проявление психосилы: переброс" : "распознаю психосилу: переброс"),
+    witch,
     factions: socialFactionPickerShown(actor, ctx) ? socialFactionOptions(actor, getFactionIndex()) : null,
     senses: sensePickerShown(ctx), dice: hindrances.length ? "disadvantage" : "normal",
     kinds: new Set(defaultKind === "base" ? [] : [defaultKind]),
@@ -141,12 +142,12 @@ export function showTestWindow(actor, {
         }
       }])
     ],
-    render: (event, dialog) => activateTestWindow(dialog, { actor, bankActor: effectTargetActor ?? actor, calc, helpers, foe, ctx })
+    render: (event, dialog) => activateTestWindow(dialog, { actor, bankActor: effectTargetActor ?? actor, calc, helpers, foe, ctx, witch })
   });
 }
 
 /** Живая часть: чек пересобирается на каждое изменение, левая часть раздвигает окно. */
-function activateTestWindow(dialog, { actor, bankActor, calc, helpers, foe, ctx }) {
+function activateTestWindow(dialog, { actor, bankActor, calc, helpers, foe, ctx, witch }) {
   const form = dialog.element.querySelector("form"), $ = sel => form.querySelector(sel), on = sel => !!$(sel)?.checked;
   const root = $(".wh-test"), charSelect = $("#skill-char-select");
   $(".wa-act").append($("footer.form-footer"));
@@ -169,7 +170,7 @@ function activateTestWindow(dialog, { actor, bankActor, calc, helpers, foe, ctx 
     if (over > 0 && top > 0) dialog.setPosition({ top: Math.max(0, top - over) });
   };
 
-  let a, b, rerolls = "", second = "";
+  let a, b, rerolls = "", second = "", ownFor = JSON.stringify([undefined, undefined]);
   const paintSide = (side, ids) => {
     $(ids.num).textContent = side.base;
     $(ids.lines).innerHTML = linesHtml(side.lines);
@@ -183,6 +184,19 @@ function activateTestWindow(dialog, { actor, bankActor, calc, helpers, foe, ctx 
     rerolls = html;
     select.innerHTML = html;
     select.hidden = !offered.length;
+  };
+  // Часть своих поправок живёт только с выбранным чувством или собеседником (Режим Охотника: +40 на Зрение).
+  const paintOwn = () => {
+    const key = JSON.stringify([a.ctx.socialFaction, a.ctx.sense]);
+    if (key === ownFor) return;
+    ownFor = key;
+    const boxes = () => [...$("#test-own").querySelectorAll("input")], idOf = el => el.dataset.ruleId || el.id || el.dataset.name;
+    const was = new Map(boxes().map(el => [idOf(el), el.checked]));
+    // Характеристика — исходная: галочка вроде Аналитического Взгляда меняет её сама и пропала бы из списка.
+    const c = { ...a.ctx, char: ctx.char };
+    $("#test-own").innerHTML = ownMenu(ownMods(actor, c, calc.resolved(c)), witch);
+    for (const el of boxes()) if (was.has(idOf(el))) el.checked = was.get(idOf(el));
+    a = calc.a(form);
   };
   const paintSecond = () => {
     $("#cmb-b-check").hidden = !b;
@@ -219,6 +233,7 @@ function activateTestWindow(dialog, { actor, bankActor, calc, helpers, foe, ctx 
     for (const [kind, shown] of Object.entries({ opposed, combined, extended })) $(`#${kind}-block`).hidden = !shown;
     widen(opposed || combined || extended);
     a = calc.a(form);
+    paintOwn();
     b = combined ? calc.b(form) : null;
     for (const show of showExtras) show();
     paintSecond();

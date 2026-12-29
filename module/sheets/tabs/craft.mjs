@@ -136,9 +136,9 @@ export function activateCraftListeners(root, sheet) {
   on(craftRoot, "[name=vat]", "change", e => upd(e.currentTarget, p => p.vatKey = e.target.value));
   on(craftRoot, "[name=bio-target]", "change", e => upd(e.currentTarget, p => p.bioTarget = e.target.value));
   on(craftRoot, "[name=bio-skill]", "change", e => upd(e.currentTarget, p => p.bioSkill = e.target.value));
-  on(craftRoot, "[name=bio-implant]", "change", e => upd(e.currentTarget, p => { p.bioImplant = e.target.value; p.bioCycle = 0; p.bioLog = []; }));
+  on(craftRoot, "[name=bio-implant]", "change", e => upd(e.currentTarget, p => { p.bioImplant = e.target.value; p.bioCycle = 0; p.bioLog = []; p.bioHarvested = false; }));
   on(craftRoot, "[data-act=bio-cycle]", "click", e => model._rollCycle(pidOf(e.currentTarget)));
-  on(craftRoot, "[data-act=bio-reset]", "click", e => upd(e.currentTarget, p => { p.bioCycle = 0; p.bioLog = []; }));
+  on(craftRoot, "[data-act=bio-reset]", "click", e => upd(e.currentTarget, p => { p.bioCycle = 0; p.bioLog = []; p.bioHarvested = false; }));
 
   on(craftRoot, "[data-act=shift]", "click", e => model._rollShift(pidOf(e.currentTarget)));
   on(craftRoot, "[data-act=reset]", "click", e => upd(e.currentTarget, p => p.project = { accumulated: 0, shifts: 0, fatigue: 0 }));

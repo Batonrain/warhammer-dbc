@@ -1503,14 +1503,14 @@ Hooks.once("init", () => initDialogOpensAtTop());
 Hooks.once("ready",     () => refreshEnvWidget());
 Hooks.on("canvasReady", () => refreshEnvWidget());
 // Окружение группы сцен (мир-настройка) или смена сцены — та же сверка «невесомости».
-Hooks.on("canvasReady", () => { if (game.user.isGM) syncWeightlessGrants(canvas?.scene).catch(e => console.error("Warhammer DBC | невесомость:", e)); });
+Hooks.on("canvasReady", () => { if (game.users?.activeGM?.isSelf) syncWeightlessGrants(canvas?.scene).catch(e => console.error("Warhammer DBC | невесомость:", e)); });
 Hooks.on("updateSetting", (setting) => {
-  if (game.user.isGM && setting?.key === "warhammer-dbc.sceneGroups") syncWeightlessGrants(canvas?.scene).catch(e => console.error("Warhammer DBC | невесомость:", e));
+  if (game.users?.activeGM?.isSelf && setting?.key === "warhammer-dbc.sceneGroups") syncWeightlessGrants(canvas?.scene).catch(e => console.error("Warhammer DBC | невесомость:", e));
 });
 Hooks.on("updateScene", (scene) => {
   refreshEnvWidget();                                   // виджет — у всех
   // Гравитация сцены — условие «невесомость» у Черт модов брони (Сопла: Flyer (2)).
-  if (game.user.isGM) syncWeightlessGrants(scene).catch(e => console.error("Warhammer DBC | невесомость:", e));
+  if (game.users?.activeGM?.isSelf) syncWeightlessGrants(scene).catch(e => console.error("Warhammer DBC | невесомость:", e));
   // Окно ГМа — теперь единственное: объединённая страница «Сцена» (wdbc-59if).
   if (scene?.id === (canvas?.scene?.id)) refreshSceneSettings();
 });

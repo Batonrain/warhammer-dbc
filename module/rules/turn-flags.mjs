@@ -45,6 +45,7 @@ const FLAG_SCOPE = "warhammer-dbc";
  */
 export const TURN_SCOPED_FLAGS = {
   celerityAttacks:   "ЭФМ Стремительность (core стр. 379): сколько раз активирована в этот Ход — столько лишних рукопашных/метательных Атак (combat/attack-limit.mjs)",
+  celerityAttacksUsed: "ЭФМ Стремительность: сколько из лишних Атак этого Хода уже ушло на рукопашные/метательные (combat/attack-limit.mjs)",
   ordnanceFired:     "Артиллерия (Ordnance, 05-01): выстрел сделан — все прочие атаки этого существа до начала его следующего Хода −30 (rules/sources.mjs, ordnanceRecoil)",
   exposedAggressive: "Открытая стойка: Агрессивной Стойке нечем было платить Реакцией в конце Хода (стр. 15)",
   running:           "Бег: рывок этого Хода, штрафы и бонусы от него действуют до следующего",

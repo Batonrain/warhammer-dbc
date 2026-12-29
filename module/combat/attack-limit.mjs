@@ -44,8 +44,9 @@ const FLAG_KEY = "attackActionsThisTurn";
  */
 export function attackActionLimit(actor, { dendriteFocus = false, celerity = true } = {}) {
   return 1 + (determinationToFightExtraAttack(actor) ? 1 : 0)
-    // ЭФМ Стремительность (core стр. 379): по Атаке за активацию, только рукопашной или метательной.
-    + (celerity ? Number(actor?.getFlag?.(FLAG_SCOPE, "celerityAttacks")) || 0 : 0)
+    // ЭФМ Стремительность (core стр. 379): по Атаке за активацию, только рукопашной или метательной. Прочим атакам
+    // прибавка — лишь уже занятые ею места: иначе удар, а за ним выстрел отклонялись бы, а выстрел, а за ним удар — нет.
+    + (Number(actor?.getFlag?.(FLAG_SCOPE, celerity ? "celerityAttacks" : "celerityAttacksUsed")) || 0)
     + (Number(actor?.system?.attackLimitBonus) || 0)
     + flyingKickAttackBonus(actor)
     + cogitorAccelAttackBonus(actor)
@@ -91,11 +92,17 @@ export async function recordArmsPairAttack(actor, item, { free = false, ap = 0, 
   else if (st) await actor.unsetFlag(FLAG_SCOPE, ARMS_PAIR_FLAG);
 }
 
-/** Засчитать Атаку в счётчик Хода — вызывать РОВНО ОДИН раз на подтверждённый клик «Бросок!». */
-export async function takeAttackAction(actor) {
+/**
+ * Засчитать Атаку в счётчик Хода — вызывать РОВНО ОДИН раз на подтверждённый клик «Бросок!».
+ * celerity — атака годится для ЭФМ Стремительности (рукопашная, метательная): сперва занимает её место.
+ */
+export async function takeAttackAction(actor, { celerity = true } = {}) {
   if (!isEncounterActive() || !hasActionEconomy(actor)) return;
   const used = Number(actor.getFlag(FLAG_SCOPE, FLAG_KEY)) || 0;
   await actor.setFlag(FLAG_SCOPE, FLAG_KEY, used + 1);
+  const taken = Number(actor.getFlag(FLAG_SCOPE, "celerityAttacksUsed")) || 0;
+  if (celerity && taken < (Number(actor.getFlag(FLAG_SCOPE, "celerityAttacks")) || 0))
+    await actor.setFlag(FLAG_SCOPE, "celerityAttacksUsed", taken + 1);
   // Атака вопреки лимиту состоялась — теперь пометка в чат (attackLimitGate её отложил).
   await flushRuleNote(actor);
 }

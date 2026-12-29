@@ -820,9 +820,12 @@ export const PREDICATES = {
   // Сцена актора в невесомости или микро-гравитации (окно «Окружающая Среда»,
   // гравитация < WEIGHTLESS_BELOW_G): Пустота в Венах Сквата (wdbc-9tpng) —
   // «для тестов ориентации и передвижения в невесомости или микро-гравитации».
-  // Сцена — токена актора, иначе текущая; нет сцены — не невесомость.
+  // Сцена — токена актора, иначе активная, если связанный актор стоит на ней (МИ может смотреть другую), иначе
+  // текущая; нет сцены — не невесомость.
   weightlessScene: (actor, ctx, value) => {
-    const scene = actor?.token?.parent ?? globalThis.canvas?.scene ?? globalThis.game?.scenes?.current ?? null;
+    const live = globalThis.game?.scenes?.active;
+    const onLive = !!actor?.id && [...(live?.tokens ?? [])].some(t => t.actorLink && t.actorId === actor.id);
+    const scene = actor?.token?.parent ?? (onLive ? live : null) ?? globalThis.canvas?.scene ?? globalThis.game?.scenes?.current ?? null;
     const g = scene ? Number(readEnvForScene(scene).gravity) : 1;
     return (Number.isFinite(g) && g < WEIGHTLESS_BELOW_G) === (value !== false);
   },

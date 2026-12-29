@@ -54,15 +54,24 @@ async function ask(title, text, yes) {
  * @param {Actor} medic
  * @param {boolean} success исход броска
  * @param {string} testLabel подпись теста для вопроса
+ * @param {boolean} [preset] ответ игрока, данный до броска (бросает МИ — askLegionSurgeryAhead); нет — спросить сейчас
  * @returns {Promise<{success:boolean, line:string}>}
  */
-export async function legionSurgeryPass(medic, success, testLabel) {
+export async function legionSurgeryPass(medic, success, testLabel, preset) {
   if (!legionSurgeryCanRescue(medic, success) || !hasInfamy(medic)) return { success, line: "" };
-  const ok = await ask("Хирургия Легиона",
+  const ok = preset ?? await ask("Хирургия Легиона",
     `${esc(medic.name)}: тест «${esc(testLabel)}» провален. Потратить Очко Бесчестия, чтобы пройти его с 1 Успехом?`,
     "Потратить Очко");
   if (!ok || !(await spendOne(medic))) return { success, line: "" };
   return { success: true, line: LEGION_SURGERY_LINE };
+}
+
+/** Тест за медика бросит МИ (чужой пациент): Очком распоряжается игрок, поэтому спрашиваем его заранее. */
+export async function askLegionSurgeryAhead(medic, testLabel) {
+  if (!hasLegionSurgery(medic) || !hasInfamy(medic)) return false;
+  return ask("Хирургия Легиона",
+    `${esc(medic.name)}: тест «${esc(testLabel)}» бросит МИ. Если он провалится, потратить Очко Бесчестия, чтобы пройти его с 1 Успехом?`,
+    "Потратить при провале");
 }
 
 /**

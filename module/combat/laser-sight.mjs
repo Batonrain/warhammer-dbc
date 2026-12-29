@@ -103,7 +103,7 @@ export async function rollLaserDotNotice(actorUuid, attackerUuid, knows) {
   if (!actor.isOwner && !game.user?.isGM) { ui.notifications.warn(`⚠️ Нет прав бросать за ${actor.name} — тест проведёт его владелец или МИ.`); return false; }
   const shooter = await fromUuid(attackerUuid || "").catch(() => null);
   const base = awarenessBase(actor) + LASER_DOT_TEST_MOD;
-  const ruleMods = collectTestMods(actor, { kind: "skill", skill: "awareness", char: "per" });
+  const ruleMods = collectTestMods(actor, { kind: "skill", skill: "awareness", char: "per", sense: "sight" });
   const threshold = base + ruleMods.total;
   const roll = await new Roll("1d100").evaluate();
   const rv = roll.total;

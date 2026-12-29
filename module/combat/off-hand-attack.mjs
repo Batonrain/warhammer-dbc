@@ -17,6 +17,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { esc } from "../helpers/utils.mjs";
+import { rollModeData } from "../helpers/test-card.mjs";
 import { offHandCandidates } from "../rules/dual-wield.mjs";
 import { handsOccupied } from "../rules/hands.mjs";
 import { isIntegralAttack } from "./equipped-melee.mjs";
@@ -47,14 +48,29 @@ export async function armOffHandAttack(actor, main, { pairId = "", offId = "", m
   // offId — оружие, с которым считали пару (его окно выбора ставит первым); mainAp — ОД первой руки (вторая
   // доплачивает разницу до большего действия); targetUuid — цель первой (Тирантикос: «в одну цель»);
   // aiming — Прицеливание первой руки (оно ею сброшено): Псалом Наставления даёт его и второй.
-  await actor.setFlag(NS, OFF_HAND_PENDING_FLAG,
-    { mainItemId: main.id, mainName: main.name, pairId, offId, mainRof, mainMelee, mainAp, targetUuid, aiming });
+  // foreignTurn — пара начата в чужой Ход (Рипост, Свободная Атака): вторая рука бьёт до конца этого же Хода.
+  await actor.setFlag(NS, OFF_HAND_PENDING_FLAG, { mainItemId: main.id, mainName: main.name, pairId, offId, mainRof, mainMelee,
+    mainAp, targetUuid, aiming, foreignTurn: isOutOfOwnTurn(actor) ? turnKey() : "" });
+}
+
+const turnKey = () => `${game.combat?.id ?? ""}:${game.combat?.round ?? 0}:${game.combat?.turn ?? 0}`;
+
+/** Карточка атаки не вышла (Клин, Перегрев, Критический Промах) — кнопка второй руки отдельной строкой. */
+export async function postOffHandButtonCard(actor, main, pairId) {
+  const name = offHandWeapons(actor, main)[0]?.name ?? "";
+  await ChatMessage.create(rollModeData({ speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="wh-roll-result"><div class="roll-wprop-effects wh-off-hand-attack">
+      <button class="wh-off-hand-attack-btn" type="button" data-attacker-uuid="${esc(actor.uuid)}" data-pair-id="${esc(pairId)}">⚔ Вторая рука${name ? `: ${esc(name)}` : ""}…</button>
+      <div class="roll-defense-note">Первая рука не ударила, но действие общее: вторая бьёт до конца Хода, ОД не списываются.</div></div></div>` }));
 }
 
 /** Почему вторую руку сейчас нельзя — "" если можно. */
 export function offHandAttackBlockReason(actor) {
-  if (!actor?.getFlag?.(NS, OFF_HAND_PENDING_FLAG)) return "вторая рука уже атаковала или Ход кончился";
-  if (isOutOfOwnTurn(actor)) return "вторая рука атакует только в свой Ход";
+  const pending = actor?.getFlag?.(NS, OFF_HAND_PENDING_FLAG);
+  if (!pending) return "вторая рука уже атаковала или Ход кончился";
+  if (pending.foreignTurn) {
+    if (pending.foreignTurn !== turnKey()) return "Ход, в который начата пара, кончился";
+  } else if (isOutOfOwnTurn(actor)) return "вторая рука атакует только в свой Ход";
   // Тяжёлый Хук — отказ от второй руки в этот Ход (rules/pugilist-talents.mjs).
   const haymaker = haymakerBlocksSecondHand(actor, { dual: true });
   if (haymaker) return haymaker;

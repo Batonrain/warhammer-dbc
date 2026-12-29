@@ -57,7 +57,7 @@ import { missingSpecs, targetSpreadExceeded,
          SPEC_LABELS, TARGET_SPREAD_LIMIT_M } from "../../rules/dual-wield.mjs";
 import { allGunsBlazingMod, tyranthikosSecondAttackDice, firstHandHitNow, DUAL_HAND_MAIN, DUAL_HAND_OFF } from "../../rules/dual-wield-talents.mjs";
 import { canSpendCognition, spendCognition } from "../../rules/psalm-of-guidance.mjs";
-import { armOffHandAttack, consumeOffHandAttack, offHandAttackBlockReason, OFF_HAND_PENDING_FLAG, NS as OFF_HAND_NS } from "../../combat/off-hand-attack.mjs";
+import { armOffHandAttack, consumeOffHandAttack, offHandAttackBlockReason, postOffHandButtonCard, OFF_HAND_PENDING_FLAG, NS as OFF_HAND_NS } from "../../combat/off-hand-attack.mjs";
 import { measureTokens } from "../../combat/tactical-map.mjs";
 import { createMaximalRangeSync } from "./maximal-range.mjs";
 import { activateReceipt, linesHtml, menuNotes } from "./receipt.mjs";
@@ -400,6 +400,7 @@ export function openAttackDialog(ctx) {
           // (canTakeAttackAction ниже), а метка ставится только после списания ОД — отказ её не оставляет.
           const dendriteFocusNew = dendriteMode === "focus" && !actor.getFlag?.("warhammer-dbc", DENDRITE_FOCUS_FLAG);
           const uncountedAttack = freeMelee.uncounted || dendriteReaction || !!offHandPending;
+          const celerityFits = isMelee || item.system?.weaponClass === "thrown";   // ЭФМ Стремительность — только таким атакам
           // Метка до списания: вторая атака Гусара (не Сабли) — карточка называет её «Гусар».
           const sabrePendingHussar = !!actor.getFlag?.(SABRE_NS, SABRE_PENDING_FLAG)?.hussar;
           if (sabreSecond) {
@@ -427,7 +428,7 @@ export function openAttackDialog(ctx) {
           const chainCool = chainShotCooldownReason(actor.getFlag?.("warhammer-dbc", CHAIN_SHOT_FLAG), item.id,
             { combatId: game.combat?.started ? game.combat.id : "", round: game.combat?.round ?? 0, chainShot: freeShot === "chainShot" });
           if (chainCool) { ui.notifications.warn(`⚠️ ${chainCool}.`); return false; }
-          if (!sabreSecond && !uncountedAttack && freeShotCountsAsAttack(freeShot) && !(await attackLimitGate(actor, { dendriteFocus: dendriteMode === "focus", celerity: isMelee || item.system?.weaponClass === "thrown" }))) {
+          if (!sabreSecond && !uncountedAttack && freeShotCountsAsAttack(freeShot) && !(await attackLimitGate(actor, { dendriteFocus: dendriteMode === "focus", celerity: celerityFits }))) {
             await ChatMessage.create({
               speaker: ChatMessage.getSpeaker({ actor: actor }),
               content: `<div class="wh-roll-result">
@@ -556,7 +557,20 @@ export function openAttackDialog(ctx) {
             }
           }
           let armsRecord = null;
-          let paidAp = 0;   // ОД за действие этой атаки — вторая рука доплачивает только разницу
+          // Защитная Стойка + щит (стр. 15, wdbc-x1nz.2.66.6): атака доп.
+          // оружием — Полное действие вместо Полудействия. Меняет только
+          // цену в ОД здесь, НЕ sel.bDef (тот всё ещё несёт свой честный
+          // wsBonus/note — Натиск/Верховая уже Полное действие сами по себе,
+          // трогать нечего, noCharge выше исключил единственный конфликт).
+          const ownActionType = isMelee
+            ? (sel.stDef?.forcesFullAction && sel.bDef.actionType === "Полудействие"
+                ? "Полное действие" : sel.bDef.actionType)
+            // Иглошторм (rules/gunsmith-talents.mjs): подавление Флешетным/Игловым — Полудействие.
+            : (f.rofMode === "suppression" ? suppressionActionType(actor, item) : "Полудействие");
+          const baseApCost = apCostForActionType(ownActionType);
+          // Цена действия первой руки уходит в метку второй и тогда, когда сама атака шла без ОД (Огонь с Вытягивания,
+          // Рипост): пара — одно действие, вторая рука доплачивает только разницу до большего.
+          const fullApCost = (isMelee && baseIsCharge(sel.baseKey)) ? movementApCost(actor, baseApCost) : baseApCost;
           if (dendriteReaction && whirlwind) {
             const cogNow = Number(actor.system?.cognition?.value) || 0;
             if (cogNow < whirlwind.cost) { ui.notifications.warn("⚠️ Псалом Железного Вихря: не хватает ⚙."); return false; }
@@ -580,22 +594,9 @@ export function openAttackDialog(ctx) {
               return false;
             }
           } else {
-            // Защитная Стойка + щит (стр. 15, wdbc-x1nz.2.66.6): атака доп.
-            // оружием — Полное действие вместо Полудействия. Меняет только
-            // цену в ОД здесь, НЕ sel.bDef (тот всё ещё несёт свой честный
-            // wsBonus/note — Натиск/Верховая уже Полное действие сами по себе,
-            // трогать нечего, noCharge выше исключил единственный конфликт).
-            const ownActionType = isMelee
-              ? (sel.stDef?.forcesFullAction && sel.bDef.actionType === "Полудействие"
-                  ? "Полное действие" : sel.bDef.actionType)
-              // Иглошторм (rules/gunsmith-talents.mjs): подавление Флешетным/Игловым — Полудействие.
-              : (f.rofMode === "suppression" ? suppressionActionType(actor, item) : "Полудействие");
-            const baseApCost = apCostForActionType(ownActionType);
-            const fullApCost = (isMelee && baseIsCharge(sel.baseKey)) ? movementApCost(actor, baseApCost) : baseApCost;
             // Обе руки (wdbc-3jlm): пара занимает НАИБОЛЬШЕЕ действие из двух — первая рука заплатила своё,
             // вторая (своим окном, combat/off-hand-attack.mjs) доплачивает только разницу, обычно ноль.
             const apCost = offHandPending ? Math.max(0, fullApCost - (Number(offHandPending.mainAp) || 0)) : fullApCost;
-            paidAp = fullApCost;
             // Многорукий (стр. 108): атака другой парой рук — часть уже оплаченного действия.
             armsRecord = offHandPending ? null : { free: armsPairFreeAttack(actor, item, apCost), ap: apCost };
             if (offHandPending) {
@@ -617,7 +618,7 @@ export function openAttackDialog(ctx) {
           }
           // Ресурс (ОД или Реакция Запрещённого Приёма) списан — атака состоялась,
           // засчитываем её в лимит Хода (стр. 12, wdbc-x1nz.2.30).
-          if (!sabreSecond && !uncountedAttack && freeShotCountsAsAttack(freeShot)) await takeAttackAction(actor);
+          if (!sabreSecond && !uncountedAttack && freeShotCountsAsAttack(freeShot)) await takeAttackAction(actor, { celerity: celerityFits });
           if (armsRecord) await recordArmsPairAttack(actor, item, { ...armsRecord, offItem: dualOff });
           // Быстрая/Молниеносная этим оружием — метка ставится, только когда атака состоялась (ревью core-12).
           if (swiftTech) await markSwiftWeapon(actor, item.id);
@@ -634,7 +635,7 @@ export function openAttackDialog(ctx) {
             await armSabreSecondAttack(actor, item);
           // Гусар (Талант Всадника): первая Верховая Атака любым рукопашным оружием взводит
           // вторую (+20 сохраняется), пока ничего не взведено — combat/sabre-second-attack.mjs.
-          const hussarArmed = !sabreSecond && isMelee && sel.baseKey === "mounted" && hasHussar(actor)
+          const hussarArmed = !sabreSecond && !offHandPending && isMelee && sel.baseKey === "mounted" && hasHussar(actor)
             && !actor.getFlag?.(SABRE_NS, SABRE_PENDING_FLAG);
           if (hussarArmed) await armHussarSecondAttack(actor);
 
@@ -736,7 +737,7 @@ export function openAttackDialog(ctx) {
           const dualPairId = dualOff ? foundry.utils.randomID() : (offHandPending?.pairId || undefined);
           if (offHandPending) await consumeOffHandAttack(actor);
           else if (dualOff) await armOffHandAttack(actor, item, { pairId: dualPairId, offId: dualOff.id,
-            mainRof: isMelee ? "melee" : (batpackUsed ? "full" : (f.rofMode || "")), mainMelee: isMelee, mainAp: paidAp,
+            mainRof: isMelee ? "melee" : (batpackUsed ? "full" : (f.rofMode || "")), mainMelee: isMelee, mainAp: fullApCost,
             targetUuid: targetActor?.uuid ?? "", aiming: wp.noAim ? "none" : currentAiming });
           if (offPsalmCost != null) await spendCognition(actor, offPsalmCost);
 
@@ -779,17 +780,18 @@ export function openAttackDialog(ctx) {
           const offMain = offHandPending ? actor.items.get(offHandPending.mainItemId) : null;
           const offRof = isMelee ? "melee" : (f.rofMode || rofModes[0]?.value);
           // «В одну цель … попадает из обоих»: вторая рука по другой цели кубов не получает.
-          const offShots = !!offMain && !offHandPending.mainMelee && !isMelee
-            && (!offHandPending.targetUuid || offHandPending.targetUuid === targetActor?.uuid);
+          const offSameTarget = !!offHandPending && (!offHandPending.targetUuid || offHandPending.targetUuid === targetActor?.uuid);
+          const offShots = !!offMain && !offHandPending.mainMelee && !isMelee && offSameTarget;
           const offHandRollOpts = offHandPending ? {
-            allGunsBlazingMod: allGunsBlazingMod(actor, offHandPending.mainRof, offRof),
+            // Огонь из Всех Орудий: «по одной цели».
+            allGunsBlazingMod: offSameTarget ? allGunsBlazingMod(actor, offHandPending.mainRof, offRof) : null,
             tyranthikosDice: tyranthikosSecondAttackDice(actor, offMain, item, targetActor,
               offShots && firstHandHitNow(game.messages, dualPairId) === true),
             tyranthikosEligible: tyranthikosSecondAttackDice(actor, offMain, item, targetActor, offShots)
           } : {};
           // Логарифм Определённости (Логис): атака по цели с вложенными ЛД — автоуспех с 3 Успехами за ЛД.
           const logisSpend = targetActor ? logisLogarithmSpend(actor, targetActor.uuid) : 0;
-          await withEyeOfEnvy(actor, targetActor, f.char, () => _executeAttackRoll(
+          const mainRoll = await withEyeOfEnvy(actor, targetActor, f.char, () => _executeAttackRoll(
             actor, item, f.char, thresholdOf(f),
             batpackUsed ? "full" : (f.rofMode || rofModes[0]?.value),
             // Удар с Колена (combat/pugilist-strikes.mjs): место задаёт Талант — торс или голова, не выбор окна.
@@ -940,6 +942,8 @@ export function openAttackDialog(ctx) {
               vehicleSide: vsel.side
             })
           ));
+          // Клин, Перегрев, Критический Промах первой руки: карточки атаки с кнопкой нет, а вторая рука своё право сохраняет.
+          if (dualOff && !mainRoll) await postOffHandButtonCard(actor, item, dualPairId);
 
           // Обратный Удар (Талант «Рукопашных», MELEE_MANEUVERS.reverseStrike): «сразу же делает еще одну атаку с теми же
           // модификаторами, используя профиль посоха» — ОТДЕЛЬНЫЙ бросок и своя карточка (Избегание и Парирование на каждую),

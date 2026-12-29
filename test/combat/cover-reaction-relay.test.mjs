@@ -96,6 +96,16 @@ describe("Прикрытие: Реакция товарища, которым и
     expect(captured.chat.at(-1).content).toMatch(/вместо Actor\.c отдаёт <b>Actor\.mate<\/b>/);
   });
 
+  it("ГМ смотрит другую сцену: токенов нет, верит названному товарищу, но не подставляет другого (приёмка #612)", async () => {
+    me.getActiveTokens = mate.getActiveTokens = () => [];
+    await applyRelayedCoverReaction({ actorUuid: "Actor.me", mateUuid: "Actor.mate" }, player);
+    expect(spent).toEqual(["Actor.mate"]);
+    spent.length = 0;
+    await applyRelayedCoverReaction({ actorUuid: "Actor.me", mateUuid: "Actor.c" }, player);
+    expect(spent).toEqual([]);
+    expect(captured.chat.at(-1).content).toMatch(/Прикрытие не состоялось/);
+  });
+
   it("нет ГМа в игре — товарища чужого игрока не берём; свой товарищ идёт первым", async () => {
     game.users = { activeGM: null };
     expect(await borrowCoverReaction(me)).toBeNull();

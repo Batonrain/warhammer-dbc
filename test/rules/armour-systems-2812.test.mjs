@@ -131,3 +131,55 @@ describe("Режим Охотника (стр. 239)", () => {
     expect(collectTestMods(a, { kind: "skill", skill: "awareness", char: "per", sense: "hearing" }).total).toBe(0);
   });
 });
+
+describe("приёмка #612", () => {
+  const HUNTER = findDoc("packs-src/armour-systems", "Hunter_Mode___");
+
+  it("Режим Охотника: «ищу существ» (+40 к −20) есть в меню, когда выбрано Зрение, — окно пересобирает его на смену чувства", async () => {
+    const { ownMods } = await import("../../module/sheets/roll-window/sources.mjs");
+    const { resolveTest } = await import("../../module/rules/resolve-test.mjs");
+    const a = actorWith(HUNTER);
+    const own = sense => {
+      const ctx = { kind: "skill", skill: "awareness", char: "per", ...(sense ? { sense } : {}) };
+      return ownMods(a, ctx, resolveTest({ actor: a, ...ctx })).map(m => m.value);
+    };
+    expect(own("sight")).toContain(40);
+    expect(own("")).not.toContain(40);
+    const src = fs.readFileSync(abs("module/sheets/roll-window/test-window.mjs"), "utf8");
+    expect(src).toMatch(/a = calc\.a\(form\);\s+paintOwn\(\);/);
+    expect(src).toMatch(/JSON\.stringify\(\[a\.ctx\.socialFaction, a\.ctx\.sense\]\)/);
+  });
+
+  it("бесконечная дальность зрения токена возвращается бесконечной, а не нулём", () => {
+    for (const range of [Infinity, null]) {
+      const on = nightVisionPatch({ sight: { visionMode: "basic", range } }, true);
+      expect(on["sight.range"]).toBeNull();
+      const mark = on["flags.warhammer-dbc.nightVisionSight"];
+      expect(mark.range).toBeNull();
+      const off = nightVisionPatch({ sight: { visionMode: "darkvision", range: Infinity }, flags: { "warhammer-dbc": { nightVisionSight: mark } } }, false);
+      expect(off["sight.range"]).toBeNull();
+      expect(off["sight.visionMode"]).toBe("basic");
+    }
+    expect(nightVisionPatch({ sight: { visionMode: "basic", range: 0 } }, true)["sight.range"]).toBe(NIGHT_RANGE_M);
+  });
+
+  it("невесомость связанного актора — по активной сцене, где он стоит, а не по той, что смотрит МИ", () => {
+    const prev = { scenes: game.scenes, canvas: globalThis.canvas };
+    const env = g => ({ flags: { "warhammer-dbc": { env: { gravity: g } } }, getFlag: (_s, k) => (k === "env" ? { gravity: g } : undefined) });
+    const live = { ...env(1), tokens: [{ actorLink: true, actorId: "a1" }] }, watched = { ...env(0), tokens: [] };
+    try {
+      game.scenes = Object.assign([live, watched], { active: live });
+      globalThis.canvas = { scene: watched };
+      const onLive = PREDICATES.weightlessScene({ id: "a1" }, {}, true);
+      const elsewhere = PREDICATES.weightlessScene({ id: "a2" }, {}, true);
+      // Актор активной сцены не взлетает от чужой; кого на активной нет — судим по открытой, как раньше.
+      expect(onLive).toBe(false);
+      expect(elsewhere).toBe(PREDICATES.weightlessScene({ token: { parent: watched } }, {}, true));
+    } finally { Object.assign(game, { scenes: prev.scenes }); globalThis.canvas = prev.canvas; }
+  });
+
+  it("«Лазерная точка» и «Распознать Стойку» — тесты Зрения", () => {
+    for (const f of ["laser-sight", "recognize-stance"])
+      expect(fs.readFileSync(abs(`module/combat/${f}.mjs`), "utf8")).toMatch(/collectTestMods\(actor, \{[^}]*skill: "awareness"[^}]*sense: "sight"/);
+  });
+});

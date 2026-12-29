@@ -33,12 +33,13 @@ export function nightVisionPatch(tok, want, prefix = "") {
   const sight = tok?.sight ?? {};
   if (want && !saved) {
     if (sight.visionMode === "darkvision") return null;
-    const range = Number(sight.range) > 0 ? Number(sight.range) : NIGHT_RANGE_M;
-    return { [`${prefix}sight.visionMode`]: "darkvision", [`${prefix}sight.range`]: range,
-      [`${prefix}flags.${NS}.${MARK}`]: { visionMode: sight.visionMode || "basic", range: sight.range ?? 0 } };
+    // Пустая дальность у Foundry — без предела; в живом документе это Infinity, а в базу она ложится только как null.
+    const own = sight.range === undefined ? 0 : Number.isFinite(sight.range) ? sight.range : null;
+    return { [`${prefix}sight.visionMode`]: "darkvision", [`${prefix}sight.range`]: own === 0 ? NIGHT_RANGE_M : own,
+      [`${prefix}flags.${NS}.${MARK}`]: { visionMode: sight.visionMode || "basic", range: own } };
   }
   if (!want && saved) {
-    return { [`${prefix}sight.visionMode`]: saved.visionMode || "basic", [`${prefix}sight.range`]: saved.range ?? 0,
+    return { [`${prefix}sight.visionMode`]: saved.visionMode || "basic", [`${prefix}sight.range`]: saved.range === undefined ? 0 : saved.range,
       [`${prefix}flags.${NS}.-=${MARK}`]: null };
   }
   return null;
@@ -67,6 +68,13 @@ for (const kind of ["createItem", "updateItem", "deleteItem"]) {
 // Шлем снят/надет; Второе Зрение и подобное идут через updateItem выше.
 Hooks.on("updateActor", (actor, changed, options, userId) => {
   if (mine(userId) && changed?.system?.helmetOff !== undefined) run(actor);
+});
+// Сцену открыли: токены, стоявшие на ней заранее, пропустили правки предметов (getActiveTokens видит только открытую
+// сцену). Только связанные: у несвязанного токена свой актор, и его предметы меняют на этой же сцене.
+Hooks.on("canvasReady", () => {
+  if (!globalThis.game?.users?.activeGM?.isSelf) return;
+  const actors = new Set([...(globalThis.canvas?.scene?.tokens ?? [])].filter(t => t.actorLink).map(t => t.actor).filter(Boolean));
+  for (const actor of actors) run(actor);
 });
 // Поставленный на сцену токен — по правилам своего актора (мир, где Черта была до этой правки).
 Hooks.on("createToken", (doc, options, userId) => { if (mine(userId) && doc.actor) run(doc.actor); });
