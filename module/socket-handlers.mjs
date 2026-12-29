@@ -221,9 +221,10 @@ export const GM_HANDLERS = {
       successes: Math.max(0, Math.min(30, Number(data.successes) || 0)),
       demonUuid: String(data.demonUuid ?? ""), hostile: !!data.hostile,
       immuneSuccesses: Math.max(0, Math.min(30, Number(data.immuneSuccesses) || 0)) })),
-  // Разделение Ужасов: Бестиарий скрыт от игрока — меньших Ужасов создаёт ГМ.
-  horrorSplit: async (data, requester) => !await requesterOwns(data.actorUuid, requester) ? undefined : warnIfFailed("Разделение Ужасов", await (await import("./combat/horror-split.mjs"))
-    .spawnHorrorSplit(String(data.actorUuid ?? ""), Math.min(3, Math.max(1, Number(data.count) || 2)), String(data.into ?? "").slice(0, 100))),
+  // Разделение Ужасов: Бестиарий скрыт от игрока — меньших Ужасов создаёт ГМ. Кнопку жмёт и сразивший Ужаса игрок,
+  // а демоном он не владеет: ГМ сам сверяет Ужаса и его Раны (combat/horror-split.mjs).
+  horrorSplit: async (data, requester) => !hasOwnActor(requester) ? undefined : warnIfFailed("Разделение Ужасов",
+    await (await import("./combat/horror-split.mjs")).applyHorrorSplitRelay(data)),
   // Существо психосилы: просящий обязан владеть псайкером.
   psyCreature: async (data, requester) => {
     const power = await fromUuidSafe(data.itemUuid);

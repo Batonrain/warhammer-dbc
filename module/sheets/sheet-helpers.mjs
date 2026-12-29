@@ -1504,7 +1504,7 @@ function buildGetDataUncached(actor) {
       // Био-Пушка, Лепка Плоти, Живой Панцирь, Мантия, Веретено Судьбы (6-core, макет UI 04.12).
       variantPick:  psyVariantRow(i, { pr: actor.system?.psyker?.rating }),
       cost:         s.cost ?? 0,
-      disciplineLabel: PSY_DISCIPLINES[s.discipline]?.label ?? "",
+      disciplineLabel: PSY_DISCIPLINES[s.discipline]?.label ?? s.discipline ?? "",
       hasFocus:     _psyFocus.includes(s.discipline),
       subtype:      s.subtype || "",
       actionLabel:  PSY_ACTIONS[s.action] ?? s.action ?? "",

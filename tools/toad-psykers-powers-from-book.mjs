@@ -41,16 +41,28 @@ export function disciplineOf(page) {
 }
 
 // «Полное действие», «Полудействие», «Нет» — в «Жабьей» со строчной буквы, общий разбор Книги Пустоты их не узнаёт.
-const ACT = [[/^полн/i, "full"], [/^полу/i, "half"], [/^реакц/i, "reaction"], [/^свобод/i, "free"], [/^длит/i, "extended"]];
+const ACT = [[/^полн/i, "full"], [/^полу/i, "half"], [/^реакц/i, "reaction"], [/^свобод/i, "free"], [/^дл/i, "extended"]];
 const actOf = t => ACT.find(([re]) => re.test(String(t).trim()))?.[1] ?? "";
-const DMG = { E: "energy", R: "rending", I: "impact", X: "explosive" };
+const DMG = { E: "energy", R: "rending", I: "impact", X: "blast", C: "chemical" };
+const SUBTYPE = { Cr: "crushing", Fr: "fragmentation", El: "electrical", Fl: "flame", Ls: "laser", Tx: "toxic" };
 
-/** Строка таблицы силы «PR×20 | 2d10+PR E(Fl) | PR | Blast…» → урон, тип, пробитие. */
+/** «Logic–30» — Логика (I), «Trade (Dancer)(A)–20» — Ловкость: общий разбор Книги Пустоты их не узнаёт. */
+export function toadTest(t) {
+  const m = String(t).replace(/[−–]/g, "-").match(/^(Logic|Trade \([^)]*\)\(A\))\s*([+-]\d+)/);
+  return m ? { testChar: m[1] === "Logic" ? "int" : "ag", testMod: Number(m[2]) } : parseTest(t);
+}
+
+/**
+ * Строка таблицы силы «PR×20 | 2d10+PR E(Fl) | PR | Blast…» → урон, тип, пробитие.
+ * X (Обиды, присоединившиеся псайкеры) и Порча цели броску неизвестны — такие слагаемые уходят в byHand.
+ */
 export function tableDamage(html) {
-  const m = html.match(/<td>(\d+d\d+[^<]*?)\s+([ERIX])(?:\([^)]*\))?<\/td><td>([^<]*)<\/td>/);
+  const m = html.match(/<td>([^<X]*d10[^<]*?)\s+([ERIXC])(?:\(([^)]*)\))?<\/td><td>([^<]*)<\/td>/);
   if (!m) return null;
-  const f = v => v.replace(/\s/g, "").replace(/×/g, "*");
-  return { damage: f(m[1]), damageType: DMG[m[2]], penetration: f(m[3]) || "0", plusFatigue: false };
+  const byHand = [];
+  const f = (v, what) => v.replace(/\s/g, "").replace(/×/g, "*").replace("½(окр.▲)PR", "½PR(окр.▲)").replace("∞", "999")
+    .replace(/(?:^|\+)(?:\d\*)?(?:X|Cor\.b\*|Cor\.$)(?:\*?\d)?/g, t => { byHand.push(`${what} +${t.replace("+", "").replace("*", "×")}`); return ""; });
+  return { damage: f(m[1], "урон"), damageType: DMG[m[2]], damageSubtype: SUBTYPE[m[3]] ?? "", penetration: f(m[4], "Pen") || "0", plusFatigue: false, byHand };
 }
 
 const strip = h => String(h ?? "").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
@@ -84,7 +96,7 @@ export function readToadPowers(book) {
         const dmg = r.powerType === "attack" ? (r.damage ?? tableDamage(body)) : null;
         out.push({ ...r, prRequired: pr, requirement, veilMin: veil ? Number(veil[1]) : null,
           action: actOf(act) || r.action, sustainable: !!sus && !/^(нет|—|-)/i.test(sus.trim()),
-          sustainAction: actOf(sus) || "free", test, ...parseTest(test), opposed: /vs/.test(test), range: range.trim(), damage: dmg,
+          sustainAction: actOf(sus) || "free", test, ...toadTest(test), opposed: /vs/.test(test), range: range.trim(), damage: dmg,
           garbled: !/Психотест/.test(text) || !r.types.filter(Boolean).length,
           section, entry: e.name, page: p.name, pdfPage });
       }
@@ -99,13 +111,13 @@ export function toadPowerSystem(r, prev = {}) {
   const head = `${r.types.join(", ")}. Психотест: ${r.test}. Треб.: PR ${r.prRequired}+${r.requirement ? `, ${r.requirement}` : ""}.`;
   return { ...prev,
     description: r.body.map(p => `<p>${p}</p>`).join(""),
-    notes: r.damage ? `Урон — из карточки${r.damage.plusFatigue ? " (прибавку «+ уровень Усталости цели» — добавить руками)" : ""}; прочие эффекты по тексту применяет МИ/игрок.`
+    notes: r.damage ? `Урон — из карточки${r.damage.plusFatigue ? " (прибавку «+ уровень Усталости цели» — добавить руками)" : ""}${r.damage.byHand?.length ? ` (добавить руками: ${r.damage.byHand.join(", ")})` : ""}; прочие эффекты по тексту применяет МИ/игрок.`
       : "Не автоматизировано: эффект по тексту силы применяет МИ/игрок.",
     cost: r.cost, discipline: r.discipline, subtype: "",
     powerType: r.powerType, shootSubtype: r.shootSubtype, extraTypes: r.extraTypes,
     requirement: r.requirement, prRequired: r.prRequired, veilMin: r.veilMin, testChar: r.testChar, testMod: r.testMod,
     action: r.action, range: r.range, sustainable: r.sustainable, sustainAction: r.sustainAction,
-    ...(r.damage ? { damage: r.damage.damage, damageType: r.damage.damageType, penetration: r.damage.penetration } : { damage: "", damageType: "energy", penetration: "0" }),
+    ...(r.damage ? { damage: r.damage.damage, damageType: r.damage.damageType, ...(r.damage.damageSubtype ? { damageSubtype: r.damage.damageSubtype } : {}), penetration: r.damage.penetration } : { damage: "", damageType: "energy", penetration: "0" }),
     effect: `${head} ${text}`,
     bookSource: `${SRC}, «${r.page}»${r.pdfPage ? `, стр. ${r.pdfPage}` : ""}` };
 }

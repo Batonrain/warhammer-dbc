@@ -142,7 +142,7 @@ export function resolvePsyCastAttr(actor, sys) {
     return { key, val: actor.system.skills?.psyniscience?.total ?? -20, abbr: "Псинаука" };
   }
   // Техномантия: «Logic(I) вместо W» (06-07, стр. 223) — Навык, не голая I.
-  if (sys.discipline === "technomancy" && key === "int") {
+  if (/^(technomancy$|Техномантия)/.test(sys.discipline ?? "") && key === "int") {
     const logic = actor.system.skills?.logic?.total;
     return { key: "logic", val: logic ?? ((actor.system.characteristics?.int?.total ?? 0) - 20), abbr: "Логика" };
   }

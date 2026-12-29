@@ -113,6 +113,27 @@ describe("приём: onSocketMessage", () => {
     } finally { Object.assign(game, prev); }
   });
 
+  // Приёмка #612: Ужаса сразил игрок, а владеет им МИ — кнопка «Разделение» обязана дойти до спавна.
+  it("Разделение Ужасов: от играющего — и не за своего; Ужаса и его Раны сверяет МИ", async () => {
+    const prev = { actors: game.actors, packs: game.packs }, prevUuid = globalThis.fromUuid;
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const horror = critical => ({ uuid: "Actor.h", name: "Blue Horror / Синий Ужас", items: [{ type: "talent", name: "Разделение" }],
+      system: { wounds: { critical } }, testUserPermission: () => false });
+    game.user = gm; game.packs = { get: () => null };
+    const ask = async (critical, own = true) => {
+      warn.mockClear();
+      game.actors = own ? [{ testUserPermission: u => u === player }] : [];
+      globalThis.fromUuid = async () => horror(critical);
+      await onSocketMessage({ action: "horrorSplit", actorUuid: "Actor.h" }, "p1");
+      return warn.mock.calls.flat().join(" ");
+    };
+    try {
+      expect(await ask(2)).toContain("«Серный Ужас» не найден в Бестиарии");   // дошло до спавна
+      expect(await ask(0)).toContain("не Ужас с Ранами ниже 0");
+      expect(await ask(2, false)).toBe("");
+    } finally { Object.assign(game, prev); globalThis.fromUuid = prevUuid; warn.mockRestore(); }
+  });
+
   // Риск 3 аудита 25.12: просьбы без актора в данных — только от играющего.
   it("зона на карте: просящий без своего токена на сцене — ничего", async () => {
     const { playsOnScene, hasOwnActor, seesMessage } = await import("../module/socket-handlers.mjs");

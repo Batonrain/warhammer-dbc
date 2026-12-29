@@ -34,7 +34,7 @@ const CHAR = { W: "wp", P: "per", I: "int", T: "t", S: "s", Fel: "fel" };
 const ACTION = { "Полное Действие": "full", "Полное": "full", "Полудействие": "half", "Реакция": "reaction", "Свободное": "free" };
 const SHOOT = { "Психический Снаряд": "projectile", "Психический Обстрел": "barrage", "Психический Взрыв": "blast", "Психическое Дыхание": "breath", "Психический Шторм": "storm" };
 const TYPE = { "Концентрация": "concentration", "Касание": "touch", "Вливание": "infusion", "Аура": "aura", "Непрямое": "indirect" };
-const DMG = { E: "energy", R: "rending", I: "impact", X: "explosive" };
+const DMG = { E: "energy", R: "rending", I: "impact", X: "blast" };
 
 const strip = h => String(h ?? "").replace(/<img[^>]*>/g, "").replace(/<br\s*\/?>/g, " ").replace(/<[^>]+>/g, "")
   .replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();

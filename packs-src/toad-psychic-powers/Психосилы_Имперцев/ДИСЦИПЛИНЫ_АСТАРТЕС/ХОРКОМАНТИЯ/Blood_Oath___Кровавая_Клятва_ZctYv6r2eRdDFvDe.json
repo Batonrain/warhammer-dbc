@@ -17,7 +17,7 @@
     "veilMin": null,
     "testChar": "wp",
     "testMod": -100,
-    "action": "half",
+    "action": "extended",
     "range": "Особое",
     "sustainable": false,
     "sustainAction": "free",

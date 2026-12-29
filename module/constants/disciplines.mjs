@@ -181,6 +181,9 @@ export function buildDisciplineContext(REG, curDisc) {
     (groupMap[d.group] ??= []).push({ key, label: d.label });
   }
   const groups = Object.entries(groupMap).map(([label, items]) => ({ label, items }));
+  // Дисциплина вне реестра («Геокинезис» из Жабьей Книги Псайкеров): без своей строки в списке первая же
+  // правка листа записала бы «— нет —» поверх неё.
+  if (curDisc && !REG[curDisc]) groups.push({ label: "Из другой книги", items: [{ key: curDisc, label: curDisc }] });
   const subtypes = REG[curDisc]?.subtypes ?? [];
   return { groups, subtypes };
 }

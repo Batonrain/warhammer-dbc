@@ -147,7 +147,7 @@ export async function announcePsyDetection(caster, power, { whisperX = 0, safe =
     // Тёмные Искусства (Чернокнижник): +40 к Пси-Чутью на его силы.
     bonus: darkArtsDetectBonus(caster)
   };
-  const disciplineLabel = PSY_DISCIPLINES[ev.discipline]?.label ?? "";
+  const disciplineLabel = PSY_DISCIPLINES[ev.discipline]?.label ?? ev.discipline ?? "";
   const summary = [];
   for (const det of sceneActors(caster)) {
     const r = detectionFor(det, ev);
@@ -202,7 +202,7 @@ export async function warpSensePsySense(detector, ev) {
   if (boost) { mark = boost.mark; success = true; deg = boost.mark.deg; }
   if (mark) await markPsySenseUntilNextTurn(detector, mark);
   const r = mark ? detectionFor(detector, { ...ev, safe: false }) : null;
-  const disciplineLabel = PSY_DISCIPLINES[ev.discipline]?.label ?? "";
+  const disciplineLabel = PSY_DISCIPLINES[ev.discipline]?.label ?? ev.discipline ?? "";
   const lines = [boost ? `<div class="roll-threshold">${boost.line}</div>` : ""];
   if (r?.level) lines.push(`<div class="roll-threshold">${esc(psyDetectLine(r.level, { ...ev, disciplineLabel }))}</div>`);
   else if (mark) lines.push(`<div class="roll-threshold">Пси-чутьё активно до начала следующего Хода, но эту силу не засёк (Варповый Шёпот).</div>`);
